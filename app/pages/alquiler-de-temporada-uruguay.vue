@@ -52,10 +52,10 @@
                 «preceptivamente» en tributos, costos y daños y perjuicios es el arrendador. Si lo
                 que buscás es un alquiler para vivir todo el año, el directorio está en
                 <NuxtLink :to="localePath('/alquileres-uruguay')" class="cu-link">
-                  alquileres </NuxtLink
+                  alquileres</NuxtLink
                 >, y los plazos del régimen común en
                 <NuxtLink :to="localePath('/desalojo-de-alquiler-uruguay')" class="cu-link">
-                  desalojo </NuxtLink
+                  desalojo</NuxtLink
                 >.
               </p>
             </VAlert>
@@ -133,7 +133,7 @@
               >, el doble si hay reincidencia. La clausura sólo la puede dictar un juez. Cuánto es
               en pesos depende del valor del día de la unidad indexada: lo pasás en el
               <NuxtLink :to="localePath('/herramientas/conversor-unidad-indexada')" class="cu-link">
-                conversor de UI </NuxtLink
+                conversor de UI</NuxtLink
               >.
             </p>
           </section>
@@ -181,13 +181,13 @@
             <p class="text-body-2 temporada-prose">
               Los impuestos y los riesgos de ser anfitrión están en la guía de
               <NuxtLink :to="localePath('/guias/alquiler-temporario-uruguay')" class="cu-link">
-                alquiler temporario y Airbnb </NuxtLink
+                alquiler temporario y Airbnb</NuxtLink
               >. Por qué la costa concentra la vivienda cerrada nueve meses al año, en
               <NuxtLink :to="localePath('/por-que-no-baja-el-alquiler-uruguay')" class="cu-link">
-                por qué no baja el alquiler </NuxtLink
+                por qué no baja el alquiler</NuxtLink
               >. Y las demás páginas del tema, en
               <NuxtLink :to="localePath('/temas/alquiler-y-vivienda-uruguay')" class="cu-link">
-                Alquilar en Uruguay </NuxtLink
+                Alquilar en Uruguay</NuxtLink
               >.
             </p>
           </section>

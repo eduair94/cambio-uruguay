@@ -10,13 +10,13 @@
 
     <!-- Header -->
     <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
-      <div class="bg-gradient-tool pa-6 on-dark">
+      <div class="cu-band pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">
             <VIcon size="32" color="primary">{{ tool.icon }}</VIcon>
           </VAvatar>
           <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">{{ headingText }}</h1>
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">{{ headingText }}</h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 tool-intro">{{ tool.description }}</p>
           </div>
         </div>
@@ -314,10 +314,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.bg-gradient-tool {
-  background: var(--cu-band-fill);
-}
-
 .tool-intro {
   max-width: 760px;
   line-height: 1.6;

@@ -1,11 +1,11 @@
 <template>
   <VContainer class="rent-cash-page">
-    <nav aria-label="Ruta de navegación" class="text-caption mb-4">
+    <nav aria-label="Ruta de navegación" class="text-caption cu-links mb-4">
       <NuxtLink :to="localePath('/')" class="text-decoration-none">Cambio Uruguay</NuxtLink>
       <span class="mx-1 text-grey">›</span>
-      <NuxtLink :to="localePath('/temas/alquiler-y-vivienda-uruguay')" class="text-decoration-none">
-        Alquilar en Uruguay
-      </NuxtLink>
+      <NuxtLink :to="localePath('/temas/alquiler-y-vivienda-uruguay')"
+        >Alquilar en Uruguay</NuxtLink
+      >
       <span class="mx-1 text-grey">›</span>
       <span class="text-grey">Pagar el alquiler en efectivo</span>
     </nav>
@@ -43,7 +43,7 @@
       <h2 id="linea-de-tiempo" class="text-h5 font-weight-bold mb-4">
         Las tres fechas que explican el enredo
       </h2>
-      <VTimeline side="end" density="compact" truncate-line="both">
+      <VTimeline side="end" align="start" density="compact" truncate-line="both">
         <VTimelineItem
           v-for="event in RENT_PAYMENT_TIMELINE"
           :key="event.on"
@@ -122,7 +122,6 @@
         :key="open.id"
         class="mb-4 pa-5"
         variant="outlined"
-        color="info"
       >
         <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ open.heading }}</h3>
         <p class="text-body-2 rent-cash-detail mb-3">{{ open.body }}</p>
@@ -213,7 +212,7 @@ const statusColor = (status: RentPaymentStatus) =>
   status === 'vigente'
     ? 'success'
     : status === 'derogada'
-      ? 'blue-grey'
+      ? undefined
       : status === 'sin-base-legal'
         ? 'warning'
         : 'info'

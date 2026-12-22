@@ -30,12 +30,16 @@
           v-bind="field"
           @update:model-value="draft.neighborhood = ''"
         />
+        <!-- `null` y no '': con '' el campo se cree elegido y queda en blanco, sin decir «Todos». -->
         <VAutocomplete
-          v-model="draft.neighborhood"
+          :model-value="draft.neighborhood || null"
           :items="neighborhoodItems"
           :label="t('neighborhood')"
+          :placeholder="t('allZones')"
+          persistent-placeholder
           clearable
           v-bind="field"
+          @update:model-value="value => (draft.neighborhood = value ?? '')"
         />
         <DecimalField
           v-model="budget"
@@ -360,7 +364,7 @@ h2 {
 .opportunity-filters__error {
   margin: -8px 0 0;
   font-size: 0.85rem;
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 footer {
   display: grid;

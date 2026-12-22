@@ -578,7 +578,7 @@ useHead({
 }
 
 .wl-section-note {
-  margin: 0 0 16px;
+  margin-bottom: 16px;
   font-size: 0.875rem;
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.72);

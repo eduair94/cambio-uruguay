@@ -159,7 +159,7 @@
           >Polpo ERP</a
         >.
       </p>
-      <VAlert type="warning" variant="tonal" density="comfortable" class="odoo-prose">
+      <VAlert type="warning" variant="tonal" density="comfortable">
         No los actives a la vez en la misma compañía: los dos escriben la tasa del día en la misma
         tabla de Odoo y el último en correr pisa al otro.
       </VAlert>
@@ -202,7 +202,7 @@
       </p>
       <div v-for="file in moduleFiles" :key="file.path" class="odoo-file">
         <div class="odoo-file__head">
-          <code>{{ file.path }}</code>
+          <code><BreakableText :text="file.path" /></code>
           <VBtn
             size="small"
             variant="text"

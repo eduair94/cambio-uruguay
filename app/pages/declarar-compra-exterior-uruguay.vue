@@ -114,7 +114,7 @@
           <strong>US$ 5</strong> por declarar después del arribo y <strong>US$ 1</strong> del 5%
           sobre el impuesto. Declarándolo antes de que llegara habrían sido US$ 22,50.
           <NuxtLink :to="localePath('/herramientas/calculadora-impuestos-importacion')">
-            Calculá tu caso con la gestión incluida </NuxtLink
+            Calculá tu caso con la gestión incluida</NuxtLink
           >.
         </p>
       </VAlert>
@@ -173,7 +173,7 @@
         aunque el Decreto 50/026 los sustituyó por un cupo anual acumulado de US$ 800. Explicamos la
         diferencia y cómo reclamar en
         <NuxtLink :to="localePath('/franquicia-aduana-uruguay')">
-          la guía de franquicia de Aduana </NuxtLink
+          la guía de franquicia de Aduana</NuxtLink
         >.
       </VAlert>
     </section>

@@ -356,7 +356,7 @@ const pesos = new Intl.NumberFormat('es-UY', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 })
-const money = (value: number): string => `$${pesos.format(value)}`
+const money = (value: number): string => `$\u00A0${pesos.format(value)}`
 
 const uiFmt = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 5 })
 const uiFigure = (value: number): string => uiFmt.format(value)
@@ -372,9 +372,9 @@ const feeHeaders: DataTableToolsHeader<TrademarkFee>[] = [
   { title: 'Pesos', key: 'pesos', align: 'end', text: fee => money(uiToUyu(fee.ui)) },
 ]
 
-const uiValueDisplay = `$${new Intl.NumberFormat('es-UY', { minimumFractionDigits: 3 }).format(
-  TRADEMARK_UI_VALUE
-)}`
+const uiValueDisplay = `$\u00A0${new Intl.NumberFormat('es-UY', {
+  minimumFractionDigits: 3,
+}).format(TRADEMARK_UI_VALUE)}`
 
 const displayDate = (iso: string): string =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('es-UY', {

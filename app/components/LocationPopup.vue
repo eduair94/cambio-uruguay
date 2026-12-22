@@ -59,7 +59,7 @@
           <v-spacer />
           <v-btn color="primary" @click="reset">Reset</v-btn>
           <v-btn color="red" @click="dialog = false">{{ $t('cerrar') }}</v-btn>
-          <v-btn color="green darken-3" @click="confirmGeo">{{ $t('confirmar') }}</v-btn>
+          <v-btn color="green-darken-3" @click="confirmGeo">{{ $t('confirmar') }}</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>

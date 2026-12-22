@@ -249,7 +249,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
 
           <p class="budget-rate">
             <template v-if="usdUyuRate">
-              {{ t('chairTiers.budget.rate', { rate: formatPrice(usdUyuRate, 'UYU') }) }}
+              {{ t('chairTiers.budget.rate', { rate: formatChairPrice(usdUyuRate, 'UYU') }) }}
             </template>
             <template v-else>{{ t('chairTiers.budget.rateUnavailable') }}</template>
           </p>
@@ -285,7 +285,9 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
               }}
             </p>
             <div class="budget-result__price">
-              <strong>{{ formatPrice(bestBudgetOption.convertedPrice, budgetCurrency) }}</strong>
+              <strong>{{
+                formatChairPrice(bestBudgetOption.convertedPrice, budgetCurrency)
+              }}</strong>
               <span>
                 {{ bestBudgetOption.offer.seller }} ·
                 {{ t(`chairTiers.condition.${bestBudgetOption.offer.condition}`) }}
@@ -305,7 +307,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
         </div>
 
         <div v-else class="budget-result is-empty">
-          <VIcon icon="mdi-cash-search" size="34" color="primary" />
+          <VIcon icon="mdi-tag-search-outline" size="34" color="primary" />
           <div>
             <h3>{{ t('chairTiers.budget.noFitTitle') }}</h3>
             <p>{{ t('chairTiers.budget.noFitText') }}</p>
@@ -423,7 +425,10 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
                   <span v-if="fromOffer(chair)" class="chair-from">
                     {{
                       t('chairTiers.fromPrice', {
-                        price: formatPrice(fromOffer(chair)!.price, fromOffer(chair)!.currency),
+                        price: formatChairPrice(
+                          fromOffer(chair)!.price,
+                          fromOffer(chair)!.currency
+                        ),
                       })
                     }}
                     <small v-if="approxPrice(fromOffer(chair)!)">
@@ -572,7 +577,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
                     </small>
                   </span>
                   <strong class="offer__price">
-                    {{ formatPrice(offer.price, offer.currency) }}
+                    {{ formatChairPrice(offer.price, offer.currency) }}
                     <small v-if="approxPrice(offer)">{{ approxPrice(offer) }}</small>
                   </strong>
                   <VIcon icon="mdi-open-in-new" size="16" />
@@ -752,7 +757,7 @@ import {
   type ChairTierItem,
   type ChairTierSnapshot,
 } from '~/utils/chairTiers'
-import type { ChairCatalogResponse } from '~/utils/chairCatalog'
+import { formatChairPrice, type ChairCatalogResponse } from '~/utils/chairCatalog'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 
 const { t, locale } = useI18n()
@@ -875,13 +880,6 @@ const formatDate = (date: string) =>
     year: 'numeric',
   }).format(new Date(date))
 
-const formatPrice = (price: number, currency: 'UYU' | 'USD') =>
-  new Intl.NumberFormat(locale.value, {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: currency === 'UYU' ? 0 : 2,
-  }).format(price)
-
 const photoViewerOpen = ref(false)
 const photoViewerPhotos = ref<ChairMedia[]>([])
 const photoViewerTitle = ref('')
@@ -915,7 +913,7 @@ const approxPrice = (offer: ChairPurchaseOffer) => {
   const target = offer.currency === 'USD' ? 'UYU' : 'USD'
   const converted = convertChairOfferPrice(offer, target, usdUyuRate.value)
   if (converted === null) return ''
-  return t('chairTiers.approx', { price: formatPrice(converted, target) })
+  return t('chairTiers.approx', { price: formatChairPrice(converted, target) })
 }
 
 const toneKey = (sentiment: number) => {
@@ -1415,7 +1413,6 @@ h1 {
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.8rem;
   font-weight: 600;
-  text-align: center;
 }
 
 .trust-strip div + div {
@@ -1575,18 +1572,29 @@ h1 {
   margin: 10px 0 0;
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
-  opacity: 0.62;
+  opacity: 0.7;
 }
 
 .budget-result {
   display: grid;
-  grid-template-columns: 148px minmax(0, 1fr) auto;
+  grid-template-columns: 148px minmax(0, 1fr);
   gap: 22px;
   align-items: center;
   padding: 22px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 16px;
   background: rgb(var(--v-theme-background));
+}
+
+/* The button sits on its own row: beside the text it left the reason one word per line. */
+.budget-result > .v-btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* A chair without a photo: the text takes the photo's column too. */
+.budget-result > div:first-child {
+  grid-column: 1 / -1;
 }
 
 .budget-result__eyebrow {
@@ -1627,7 +1635,7 @@ h1 {
 .budget-result__price span {
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
-  opacity: 0.64;
+  opacity: 0.7;
 }
 
 .budget-result.is-empty {
@@ -1776,19 +1784,21 @@ h1 {
 
 .chair-from {
   display: inline-flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 0 6px;
   align-items: baseline;
   color: rgb(var(--v-theme-link));
   font-size: 0.875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .chair-from small {
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
   font-weight: 500;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .chair-result__top p {
@@ -1813,7 +1823,6 @@ h1 {
 
 .chair-score span {
   font-size: 0.8rem;
-  opacity: 0.8;
 }
 
 .chair-result__analytics {
@@ -1901,7 +1910,7 @@ h1 {
 .review-column li {
   display: grid;
   gap: 4px;
-  padding-left: 15px;
+  padding-left: 22px;
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.875rem;
   line-height: 1.5;
@@ -1909,7 +1918,7 @@ h1 {
 
 .review-column li::before {
   position: absolute;
-  margin-left: -15px;
+  margin-left: -22px;
   color: currentColor;
   content: '—';
   opacity: 0.45;
@@ -1918,7 +1927,7 @@ h1 {
 .review-column small {
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
-  opacity: 0.62;
+  opacity: 0.7;
 }
 
 .purchase-panel {
@@ -1940,7 +1949,7 @@ h1 {
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
   line-height: 1.45;
-  opacity: 0.64;
+  opacity: 0.7;
   text-align: right;
 }
 
@@ -2024,7 +2033,7 @@ h1 {
 .offer small {
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
-  opacity: 0.62;
+  opacity: 0.7;
 }
 
 .offer__note {
@@ -2284,11 +2293,6 @@ h1 {
     grid-template-columns: 132px minmax(0, 1fr);
   }
 
-  .budget-result > .v-btn {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-
   .board-intro,
   .budget-tool__intro,
   .budget-tool__body,
@@ -2500,13 +2504,11 @@ h1 {
   }
 
   .budget-result > .v-btn {
-    grid-column: 1 / -1;
     width: 100%;
   }
 
   .tier-row {
     grid-template-columns: minmax(0, 1fr);
-    margin-inline: 18px;
   }
 
   .tier-marker {
@@ -2521,8 +2523,21 @@ h1 {
     padding: 19px 16px;
   }
 
+  /* The verdict drops under the score instead of sharing its narrow column. */
   .chair-result__top {
-    gap: 14px;
+    gap: 0 14px;
+  }
+
+  .chair-result__top > div:first-child {
+    display: contents;
+  }
+
+  .chair-result__top p {
+    grid-column: 1 / -1;
+  }
+
+  .chair-score {
+    grid-area: 1 / 2;
   }
 
   .chair-result__analytics {
@@ -2570,6 +2585,10 @@ h1 {
   .offer__body {
     flex: 1 1 100%;
     order: 3;
+  }
+
+  .offer__title {
+    white-space: normal;
   }
 
   .offer__price {

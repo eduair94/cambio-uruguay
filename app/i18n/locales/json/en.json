@@ -238,7 +238,7 @@
   "here": "on Trustpilot",
   "pay": "You pay",
   "get": "You get",
-  "searchExchangeHouse": "Search exchange house (e.g., Itau, Varlix)",
+  "searchExchangeHouse": "Search exchange house",
   "selectDate": "Select date",
   "resetDate": "Reset to today",
   "resetFilters": "Reset all filters",
@@ -2362,7 +2362,7 @@
         "description": "Criticism outweighs praise."
       }
     },
-    "chairCount": "{count} chairs in this band",
+    "chairCount": "Chairs in this band: {count}",
     "priorityMatch": "matches your priority",
     "scoreAria": "Evidence score: {score} out of 100",
     "opinionMix": "{positive} positive · {neutral} neutral · {negative} negative",

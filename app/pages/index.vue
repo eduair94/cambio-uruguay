@@ -1,7 +1,7 @@
 <template>
   <div class="home-container">
     <!-- Hero Section -->
-    <section class="hero-section pt-0 pt-md-5">
+    <section class="hero-section">
       <!-- La Rambla de Montevideo grabada como la viñeta de un billete (public/img/grabados/,
            DESIGN.md → Engraving). Decoration only: a CSS mask painted in the theme's link ink, so it
            follows light and dark, sits behind the copy, and is sized and placed in px from the top
@@ -82,7 +82,7 @@
                             @update:model-value="onAmountTyped"
                           />
                           <!-- Quick preset amount chips -->
-                          <div class="preset-chips d-flex flex-wrap ga-2 mt-3">
+                          <div class="preset-chips d-flex flex-wrap ga-1 mt-3">
                             <VChip
                               v-for="preset in presetAmounts"
                               :key="`preset-${preset}`"
@@ -128,7 +128,16 @@
                               item-value="value"
                               class="currency-select"
                               clearable
-                            />
+                            >
+                              <template #selection="{ internalItem: item }">
+                                <span class="currency-pick"
+                                  >{{ item.value
+                                  }}<span class="currency-pick__name">
+                                    - {{ t('codes.' + item.value) }}</span
+                                  ></span
+                                >
+                              </template>
+                            </VAutocomplete>
                           </div>
                         </VCol>
 
@@ -172,13 +181,22 @@
                               item-value="value"
                               class="currency-select"
                               clearable
-                            />
+                            >
+                              <template #selection="{ internalItem: item }">
+                                <span class="currency-pick"
+                                  >{{ item.value
+                                  }}<span class="currency-pick__name">
+                                    - {{ t('codes.' + item.value) }}</span
+                                  ></span
+                                >
+                              </template>
+                            </VAutocomplete>
                           </div>
                         </VCol>
                       </VRow>
 
                       <!-- Quick currency-pair shortcuts -->
-                      <div class="shortcut-chips d-flex flex-wrap justify-center ga-2 my-4">
+                      <div class="shortcut-chips d-flex flex-wrap justify-center ga-2">
                         <span class="text-caption text-grey-lighten-1 align-self-center mr-1">
                           {{ t('quickExchangeShortcuts') }}:
                         </span>
@@ -250,7 +268,12 @@
                           <VCol sm="4" class="conversion-side text-center align-self-start">
                             <div class="conversion-display">
                               <span class="amount-text">
-                                {{ formatCurrency(isForward ? amount : leftForReverse) }}
+                                {{
+                                  formatConverterAmount(
+                                    isForward ? amount : leftForReverse,
+                                    selectedCurrency
+                                  )
+                                }}
                               </span>
                               <span
                                 v-if="selectedCurrency"
@@ -275,7 +298,9 @@
                           <VCol sm="4" class="conversion-side text-center align-self-start">
                             <div class="conversion-display">
                               <span class="amount-text converted" data-testid="result-amount">
-                                {{ formatCurrency(desiredRightAmount) }}
+                                {{
+                                  formatConverterAmount(desiredRightAmount, selectedTargetCurrency)
+                                }}
                               </span>
                               <span
                                 v-if="selectedTargetCurrency"
@@ -293,22 +318,22 @@
                         <div class="rate-info text-center">
                           <span v-if="isForward" class="rate-text">
                             1 {{ selectedCurrency }} =
-                            {{ formatCurrency(conversionResult.rate) }}
+                            {{ formatConverterRate(conversionResult.rate) }}
                             {{ selectedTargetCurrency }}
                           </span>
                           <span v-else class="rate-text">
                             1 {{ selectedTargetCurrency }} =
-                            {{ formatCurrency(conversionResult.reverseRate) }}
+                            {{ formatConverterRate(conversionResult.reverseRate) }}
                             {{ selectedCurrency }}
                           </span>
                         </div>
                         <div class="rate-info text-center">
                           <span v-if="isForward" class="rate-text">
-                            {{ formatCurrency(conversionResult.invertedRate) }}
+                            {{ formatConverterRate(conversionResult.invertedRate) }}
                             {{ selectedCurrency }} = 1 {{ selectedTargetCurrency }}
                           </span>
                           <span v-else class="rate-text">
-                            {{ formatCurrency(reverseInvertedRate) }}
+                            {{ formatConverterRate(reverseInvertedRate) }}
                             {{ selectedTargetCurrency }} = 1 {{ selectedCurrency }}
                           </span>
                         </div>
@@ -320,7 +345,7 @@
                               {{ t('quickExchangeForward') }}
                             </div>
                             <div class="text-h6 font-weight-bold text-white">
-                              {{ formatCurrency(dualConversion.forwardToAmount) }}
+                              {{ formatNumber(dualConversion.forwardToAmount) }}
                               <span class="text-caption">{{ selectedTargetCurrency }}</span>
                             </div>
                           </VCol>
@@ -329,7 +354,7 @@
                               {{ t('quickExchangeReverse') }}
                             </div>
                             <div class="text-h6 font-weight-bold text-white">
-                              {{ formatCurrency(dualConversion.reverseNeededAmount) }}
+                              {{ formatNumber(dualConversion.reverseNeededAmount) }}
                               <span class="text-caption">{{ selectedTargetCurrency }}</span>
                             </div>
                             <div class="text-caption text-grey-lighten-1 mt-1">
@@ -712,7 +737,7 @@
       <VContainer>
         <VRow>
           <VCol cols="12" class="section-head mb-4 mb-sm-8">
-            <h2 class="section-title">
+            <h2 class="section-title mb-2">
               {{ t('topExchangeHouses') }}
             </h2>
             <p class="section-subtitle">
@@ -836,7 +861,7 @@
       <VContainer>
         <VRow justify="center">
           <VCol cols="12" md="10" lg="9" class="text-center mb-6">
-            <h2 class="section-title">{{ t('promo.heading') }}</h2>
+            <h2 class="section-title mb-2">{{ t('promo.heading') }}</h2>
             <p class="section-subtitle">{{ t('promo.subtitle') }}</p>
           </VCol>
         </VRow>
@@ -859,7 +884,7 @@
       <VContainer>
         <VRow>
           <VCol cols="12" class="section-head mb-4 mb-sm-8">
-            <h2 class="section-title">
+            <h2 class="section-title mb-2">
               {{ t('howItWorks') }}
             </h2>
           </VCol>
@@ -967,7 +992,7 @@
       <VContainer>
         <VRow>
           <VCol cols="12" class="section-head mb-4 mb-sm-8">
-            <h2 class="section-title">Las guías más leídas</h2>
+            <h2 class="section-title mb-2">Las guías más leídas</h2>
             <p class="section-subtitle">
               Lo que más se consulta en Uruguay además del dólar, según las visitas de esta semana.
             </p>
@@ -1000,7 +1025,7 @@
       <VContainer>
         <VRow>
           <VCol cols="12" class="section-head mb-4 mb-sm-8">
-            <h2 class="section-title">
+            <h2 class="section-title mb-2">
               {{ t('pillar.relatedTitle') }}
             </h2>
           </VCol>
@@ -1106,7 +1131,7 @@
       <VContainer>
         <VRow>
           <VCol cols="12" class="section-head mb-4 mb-sm-8">
-            <h2 class="section-title">
+            <h2 class="section-title mb-2">
               {{ t('whyChooseUs') }}
             </h2>
           </VCol>
@@ -1243,7 +1268,13 @@ import {
 } from '@/utils/exchangeChannel'
 import { dedupeDepartmentNames, sameDepartment } from '@/utils/departments'
 import { replaceQueryInPlace } from '@/utils/historyQuery'
-import { formatUyuCurrency, keepCurrency } from '@/utils/homeConverter'
+import { formatNumber } from '@/utils/format'
+import {
+  formatConverterAmount,
+  formatConverterRate,
+  formatUyuCurrency,
+  keepCurrency,
+} from '@/utils/homeConverter'
 
 /** Cuántas guías muestra la portada. */
 // An ad-free account (/cuenta/sin-publicidad) does not get the promotion labelled as advertising.
@@ -2039,7 +2070,7 @@ const setConversionRate = (preserveRightAmount = false) => {
 const reverseHintText = computed(() =>
   t('quickExchangeReverseHint', {
     // Use left-hand amount for the message; in reverse it's leftForReverse
-    amount: formatCurrency(isForward.value ? amount.value : leftForReverse.value),
+    amount: formatNumber(isForward.value ? amount.value : leftForReverse.value),
     from: selectedCurrency.value,
     to: selectedTargetCurrency.value,
   })
@@ -2156,7 +2187,7 @@ const savingsText = computed(() =>
 const copySnackbar = ref(false)
 // The headline converted figure currently shown on the right side.
 const copyResult = async (): Promise<void> => {
-  const text = formatCurrency(desiredRightAmount.value)
+  const text = formatConverterAmount(desiredRightAmount.value, selectedTargetCurrency.value)
   try {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       await navigator.clipboard.writeText(text)
@@ -3256,6 +3287,15 @@ useSeoMeta({
 
   .currency-section {
     position: relative;
+    container-type: inline-size;
+  }
+}
+
+/* In two columns each field keeps ~60px for its text: «USD - D…» said less than the code alone.
+   The name comes back as soon as it fits (one field per line on a phone or a tablet). */
+@container (max-width: 220px) {
+  .currency-pick__name {
+    display: none;
   }
 }
 
@@ -3658,7 +3698,6 @@ useSeoMeta({
   letter-spacing: -0.015em;
   text-wrap: balance;
   color: var(--ink);
-  margin: 0 0 8px;
 }
 
 .section-subtitle {

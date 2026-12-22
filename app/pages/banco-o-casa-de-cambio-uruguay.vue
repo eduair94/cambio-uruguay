@@ -4,7 +4,7 @@
       <VCol cols="12" md="10" lg="9">
         <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6 on-dark">
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               ¿Conviene cambiar dólares en el banco o en una casa de cambio?
             </h1>
             <p class="hero-sub text-body-1 text-grey-lighten-2 mb-3">
@@ -65,7 +65,7 @@
                   <td data-label="Pizarras" class="text-end">{{ row.count }}</td>
                   <td data-label="Mejor venta" class="text-end">
                     <template v-if="row.bestSell">
-                      ${{ row.bestSell.rate }}
+                      {{ row.bestSell.rate }}
                       <span class="d-block text-caption text-medium-emphasis">
                         {{ row.bestSell.name }}
                       </span>
@@ -73,11 +73,11 @@
                     <template v-else>—</template>
                   </td>
                   <td data-label="Venta mediana" class="text-end">
-                    {{ row.medianSell ? `$${row.medianSell}` : '—' }}
+                    {{ row.medianSell || '—' }}
                   </td>
                   <td data-label="Mejor compra" class="text-end">
                     <template v-if="row.bestBuy">
-                      ${{ row.bestBuy.rate }}
+                      {{ row.bestBuy.rate }}
                       <span class="d-block text-caption text-medium-emphasis">
                         {{ row.bestBuy.name }}
                       </span>
@@ -85,7 +85,7 @@
                     <template v-else>—</template>
                   </td>
                   <td data-label="Compra mediana" class="text-end">
-                    {{ row.medianBuy ? `$${row.medianBuy}` : '—' }}
+                    {{ row.medianBuy || '—' }}
                   </td>
                 </tr>
               </tbody>
@@ -145,21 +145,18 @@
           </VCardText>
         </VCard>
 
-        <VCard variant="elevated" elevation="2">
-          <VCardTitle class="text-subtitle-1 font-weight-bold py-4">Seguí por acá</VCardTitle>
-          <VCardText>
-            <VList density="comfortable" class="bg-transparent">
-              <VListItem
-                v-for="link in relatedLinks"
-                :key="link.to"
-                :to="localePath(link.to)"
-                :prepend-icon="link.icon"
-                :title="link.title"
-                :subtitle="link.subtitle"
-              />
-            </VList>
-          </VCardText>
-        </VCard>
+        <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí por acá</h2>
+        <RowList>
+          <RowItem
+            v-for="link in relatedLinks"
+            :key="link.to"
+            :to="localePath(link.to)"
+            :icon="link.icon"
+          >
+            {{ link.title }}
+            <template #subtitle>{{ link.subtitle }}</template>
+          </RowItem>
+        </RowList>
       </VCol>
     </VRow>
   </VContainer>
@@ -169,6 +166,7 @@
 import type { ExchangeRate } from '~/types/api'
 import { compareInstitutionKinds, differenceOn, type KindSummary } from '~/utils/bankVsCasa'
 import { quotesForCurrency, type CurrencyQuote } from '~/utils/currencyPages'
+import { formatUSD, formatUYU } from '~/utils/format'
 import { OFF_MARKET_PCT } from '~/utils/marketOutlier'
 
 const localePath = useLocalePath()
@@ -236,7 +234,7 @@ const describeSide = (summary: KindSummary, side: 'sell' | 'buy') => {
   const quote = side === 'sell' ? summary.bestSell : summary.bestBuy
   const rate = side === 'sell' ? quote?.sell : quote?.buy
   if (!quote || typeof rate !== 'number') return null
-  return { name: prettyOrigin(quote.origin), rate: fmtRate(rate) }
+  return { name: prettyOrigin(quote.origin), rate: formatUYU(rate) }
 }
 
 const tableRows = computed(() =>
@@ -247,8 +245,8 @@ const tableRows = computed(() =>
     count: summary.count,
     bestSell: describeSide(summary, 'sell'),
     bestBuy: describeSide(summary, 'buy'),
-    medianSell: summary.medianSell === null ? null : fmtRate(summary.medianSell),
-    medianBuy: summary.medianBuy === null ? null : fmtRate(summary.medianBuy),
+    medianSell: summary.medianSell === null ? null : formatUYU(summary.medianSell),
+    medianBuy: summary.medianBuy === null ? null : formatUYU(summary.medianBuy),
   }))
 )
 
@@ -273,7 +271,7 @@ const fintechNote = computed(() => {
   if (!rivals.length || best >= Math.min(...rivals)) return ''
   return (
     `Ojo con la última fila: hoy ${prettyOrigin(fintech.bestSell!.origin)} vende más barato que ` +
-    `cualquier banco o casa de cambio, a $${fmtRate(best)}. No entra en la comparación de arriba ` +
+    `cualquier banco o casa de cambio, a ${formatUYU(best)}. No entra en la comparación de arriba ` +
     `porque ese precio es sólo para sus clientes y dentro de su app, pero si tenés la tarjeta es ` +
     `el número a mirar.`
   )
@@ -299,7 +297,7 @@ const answer = computed(() => {
   if (gap.perUnit === 0) {
     return (
       `Hoy da lo mismo: el dólar más barato de ${winner} y el de ${loser} están en el mismo ` +
-      `precio, $${bestQuote.rate}. Comprando US$ ${fmtMoney(REFERENCE_AMOUNT)} no hay diferencia ` +
+      `precio, ${bestQuote.rate}. Comprando ${formatUSD(REFERENCE_AMOUNT, 0)} no hay diferencia ` +
       `entre los dos grupos, así que decidí por cercanía y horario.`
     )
   }
@@ -307,9 +305,9 @@ const answer = computed(() => {
   const total = differenceOn(gap, REFERENCE_AMOUNT)
   return (
     `Hoy comprar dólares sale más barato en ${winner}: ${bestQuote.name} los vende a ` +
-    `$${bestQuote.rate} y el mejor precio de ${loser} es $${rivalQuote.rate} ` +
-    `(${rivalQuote.name}). Sobre US$ ${fmtMoney(REFERENCE_AMOUNT)} son ` +
-    `$${fmtMoney(total ?? 0)} de diferencia, un ${fmtRate(gap.pct)}%.`
+    `${bestQuote.rate} y el mejor precio de ${loser} es ${rivalQuote.rate} ` +
+    `(${rivalQuote.name}). Sobre ${formatUSD(REFERENCE_AMOUNT, 0)} son ` +
+    `${formatUYU(total ?? 0, 0)} de diferencia, un ${fmtRate(gap.pct)}\u00A0%.`
   )
 })
 
@@ -320,8 +318,8 @@ const medianLine = computed(() => {
   if (!casa?.medianSell || !banco?.medianSell) return ''
   return (
     `Mirando el grupo entero y no sólo al mejor: la venta mediana de ${casa.count} casas de ` +
-    `cambio es $${fmtRate(casa.medianSell)} y la de ${banco.count} bancos, ` +
-    `$${fmtRate(banco.medianSell)}.`
+    `cambio es ${formatUYU(casa.medianSell)} y la de ${banco.count} bancos, ` +
+    `${formatUYU(banco.medianSell)}.`
   )
 })
 

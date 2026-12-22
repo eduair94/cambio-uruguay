@@ -1197,14 +1197,14 @@ function fmtDate(iso: string): string {
   background: rgba(var(--v-theme-error), 0.04);
 }
 .split-box--no .split-tag {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
   opacity: 1;
 }
 .split-box--si {
   background: rgba(var(--v-theme-success), 0.04);
 }
 .split-box--si .split-tag {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
   opacity: 1;
 }
 .split-tag {
@@ -1286,10 +1286,10 @@ function fmtDate(iso: string): string {
   font-size: 0.85em;
 }
 .pos {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .neg {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 .calc-headline {
   display: flex;
@@ -1375,11 +1375,11 @@ function fmtDate(iso: string): string {
   background: rgba(var(--v-theme-primary), 0.06);
 }
 .yes {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
   font-weight: 700;
 }
 .no {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
   font-weight: 700;
 }
 

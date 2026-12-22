@@ -510,7 +510,6 @@ useHead(() => ({
 .body-text,
 .callout-text,
 .note-text {
-  margin-top: 0;
   line-height: 1.6;
   max-width: 72ch;
 }

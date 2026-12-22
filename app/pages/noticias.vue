@@ -19,9 +19,6 @@
           <div class="d-flex align-center mb-3">
             <VIcon color="primary" class="mr-2">mdi-robot-outline</VIcon>
             <span class="text-subtitle-1 font-weight-bold">{{ t('noticias.aiTitle') }}</span>
-            <VChip size="x-small" color="primary" variant="tonal" class="ml-2 font-weight-bold">
-              {{ t('noticias.aiBadge') }}
-            </VChip>
           </div>
           <LoadingState v-if="aiPending" :label="t('noticias.aiLoading')" />
           <!-- eslint-disable-next-line vue/no-v-html -->

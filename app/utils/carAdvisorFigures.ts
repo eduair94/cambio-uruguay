@@ -8,9 +8,9 @@
 //
 // LA PATENTE, leída del PDF del Texto Ordenado del SUCIVE 2026 el 2026-09-24:
 //  * art. 2.1: usados, 4,5 % del valor de mercado; eléctricos usados, 2,25 % del valor SIN IVA;
-//    ningún modelo 1992 o posterior paga menos que la banda 1986/1991 ($ 8.770,10), y los modelos
+//    ningún modelo 1992 o posterior paga menos que la banda 1986/1991 ($\u00A08.770,10), y los modelos
 //    anteriores pagan bandas fijas. No hay alícuota para híbridos: tributan como cualquier auto.
-//  * art. 8: el dólar de la patente 2026 es $ 41,826 (promedio interbancario oct-2024/set-2025),
+//  * art. 8: el dólar de la patente 2026 es $\u00A041,826 (promedio interbancario oct-2024/set-2025),
 //    no el de hoy.
 //  * art. 31: 20 % de bonificación pagando el año entero con la primera cuota, o 10 % pagando cada
 //    cuota en fecha. No se acumulan.
@@ -54,7 +54,7 @@ export const PATENTE_2026 = {
     asOf: '2026-01-01',
     source: 'SUCIVE — Texto Ordenado 2026, arts. 2.1, 8 y 31',
     sourceUrl: TOS_2026_URL,
-    note: 'Usados 4,5 % del valor de mercado, eléctricos usados 2,25 % sin IVA (los híbridos no tienen alícuota propia: pagan como cualquier auto), piso de $ 8.770,10 y dólar a $ 41,826. El valor de mercado oficial (aforo) se consulta por matrícula: acá se estima con la mediana de lo que se pide.',
+    note: 'Usados 4,5 % del valor de mercado, eléctricos usados 2,25 % sin IVA (los híbridos no tienen alícuota propia: pagan como cualquier auto), piso de $\u00A08.770,10 y dólar a $\u00A041,826. El valor de mercado oficial (aforo) se consulta por matrícula: acá se estima con la mediana de lo que se pide.',
   } satisfies TransportFigure,
 } as const
 
@@ -159,7 +159,7 @@ export const CAR_ADVISOR_CHECKLIST: readonly CarAdvisorCheck[] = Object.freeze([
   {
     title: 'Pedí el certificado del Registro',
     detail:
-      'El certificado de información de la Dirección General de Registros muestra prendas, embargos y quién es el titular inscripto ($ 1.265 en trámite común, setiembre de 2026). Si quien vende no es el de la libreta, eso tiene que resolverse por escrito antes de pagar.',
+      'El certificado de información de la Dirección General de Registros muestra prendas, embargos y quién es el titular inscripto ($\u00A01.265 en trámite común, setiembre de 2026). Si quien vende no es el de la libreta, eso tiene que resolverse por escrito antes de pagar.',
     url: 'https://www.gub.uy/tramites/certificados-informacion-bienes-muebles',
     label: 'Certificado de información (gub.uy)',
   },
@@ -221,7 +221,7 @@ export const CAR_ADVISOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-usado',
     question: '¿Cómo se calcula la patente de un auto usado en 2026?',
     answer:
-      'Según el Texto Ordenado del SUCIVE 2026, un auto usado paga el 4,5 % de su valor de mercado oficial (el aforo), pasado a pesos con un dólar fijo de $ 41,826. Un eléctrico usado paga 2,25 % del valor sin IVA; los híbridos no tienen alícuota propia y pagan como cualquier auto. Ningún modelo 1992 o posterior paga menos de $ 8.770,10 al año. Pagando el año entero con la primera cuota hay 20 % de bonificación, o 10 % pagando cada cuota en fecha, sin acumularse. Acá mostramos lo que declaran los avisos de ese modelo y año cuando hay dos o más; si no, estimamos con lo que se pide y lo corregimos, porque el aforo suele quedar arriba del precio pedido. El importe exacto de un auto se consulta en el SUCIVE con su matrícula y padrón.',
+      'Según el Texto Ordenado del SUCIVE 2026, un auto usado paga el 4,5 % de su valor de mercado oficial (el aforo), pasado a pesos con un dólar fijo de $\u00A041,826. Un eléctrico usado paga 2,25 % del valor sin IVA; los híbridos no tienen alícuota propia y pagan como cualquier auto. Ningún modelo 1992 o posterior paga menos de $\u00A08.770,10 al año. Pagando el año entero con la primera cuota hay 20 % de bonificación, o 10 % pagando cada cuota en fecha, sin acumularse. Acá mostramos lo que declaran los avisos de ese modelo y año cuando hay dos o más; si no, estimamos con lo que se pide y lo corregimos, porque el aforo suele quedar arriba del precio pedido. El importe exacto de un auto se consulta en el SUCIVE con su matrícula y padrón.',
   },
   {
     id: 'repuestos',

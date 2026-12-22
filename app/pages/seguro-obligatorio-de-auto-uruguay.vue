@@ -65,16 +65,16 @@
         El artículo 6 enumera quiénes <em>no</em> son terceros. No es una letra chica de la póliza:
         es la ley, y rige igual en cualquier aseguradora.
       </p>
-      <VList class="bg-transparent" density="comfortable">
+      <VList class="soa-list bg-transparent" density="comfortable">
         <VListItem v-for="item in SOA_NON_THIRD_PARTIES" :key="item.id" class="px-0">
           <template #prepend>
             <VIcon color="error">mdi-account-cancel-outline</VIcon>
           </template>
           <VListItemTitle class="font-weight-medium text-wrap">{{ item.label }}</VListItemTitle>
-          <VListItemSubtitle class="text-wrap soa-detail">
+          <p class="text-body-2 text-medium-emphasis soa-detail mb-0">
             {{ item.detail }}
             <a :href="item.url" rel="noopener noreferrer" target="_blank">{{ item.article }}</a>
-          </VListItemSubtitle>
+          </p>
         </VListItem>
       </VList>
     </section>
@@ -109,16 +109,16 @@
         La ley prevé el caso y el damnificado cobra igual. Lo que cambió con el tiempo es quién
         paga.
       </p>
-      <VList class="bg-transparent" density="comfortable">
+      <VList class="soa-list bg-transparent" density="comfortable">
         <VListItem v-for="item in SOA_SPECIAL_COVERAGE" :key="item.id" class="px-0">
           <template #prepend>
             <VIcon color="info">mdi-shield-search</VIcon>
           </template>
           <VListItemTitle class="font-weight-medium text-wrap">{{ item.label }}</VListItemTitle>
-          <VListItemSubtitle class="text-wrap soa-detail">
+          <p class="text-body-2 text-medium-emphasis soa-detail mb-0">
             {{ item.detail }}
             <a :href="item.url" rel="noopener noreferrer" target="_blank">{{ item.article }}</a>
-          </VListItemSubtitle>
+          </p>
         </VListItem>
       </VList>
     </section>
@@ -153,16 +153,16 @@
         La multa no está fijada en pesos sino en veces el precio del propio seguro, así que acá va
         la regla y no una cuenta nuestra.
       </p>
-      <VList class="bg-transparent" density="comfortable">
+      <VList class="soa-list bg-transparent" density="comfortable">
         <VListItem v-for="item in SOA_ENFORCEMENT" :key="item.id" class="px-0">
           <template #prepend>
             <VIcon color="warning">mdi-alert-outline</VIcon>
           </template>
           <VListItemTitle class="font-weight-medium text-wrap">{{ item.label }}</VListItemTitle>
-          <VListItemSubtitle class="text-wrap soa-detail">
+          <p class="text-body-2 text-medium-emphasis soa-detail mb-0">
             {{ item.detail }}
             <a :href="item.url" rel="noopener noreferrer" target="_blank">{{ item.article }}</a>
-          </VListItemSubtitle>
+          </p>
         </VListItem>
       </VList>
     </section>
@@ -173,16 +173,16 @@
         La lista del artículo 3 es corta y cerrada. Un ciclomotor que circula por la vía pública no
         está en ella.
       </p>
-      <VList class="bg-transparent" density="comfortable">
+      <VList class="soa-list bg-transparent" density="comfortable">
         <VListItem v-for="item in SOA_EXCLUDED_VEHICLES" :key="item.id" class="px-0">
           <template #prepend>
             <VIcon color="grey">mdi-minus-circle-outline</VIcon>
           </template>
           <VListItemTitle class="font-weight-medium text-wrap">{{ item.label }}</VListItemTitle>
-          <VListItemSubtitle class="text-wrap soa-detail">
+          <p class="text-body-2 text-medium-emphasis soa-detail mb-0">
             {{ item.detail }}
             <a :href="item.url" rel="noopener noreferrer" target="_blank">{{ item.article }}</a>
-          </VListItemSubtitle>
+          </p>
         </VListItem>
       </VList>
     </section>
@@ -239,7 +239,7 @@
         una estimación nuestra con apariencia de dato. Para el costo mensual de tener un auto, con
         sus supuestos a la vista, está
         <NuxtLink :to="localePath('/conviene-auto-moto-o-omnibus-uruguay')">
-          la comparación entre auto, moto y ómnibus </NuxtLink
+          la comparación entre auto, moto y ómnibus</NuxtLink
         >.
       </p>
     </section>
@@ -478,6 +478,15 @@ useHead(() => ({
 
 .soa-detail {
   margin-top: 0.25rem;
+}
+
+/* The icon names the title, so it stays on its first line however long the detail runs. */
+.soa-list :deep(.v-list-item__prepend) {
+  align-self: start;
+}
+
+.soa-list :deep(.v-list-item) {
+  padding-block: 8px;
 }
 
 .soa-sources {

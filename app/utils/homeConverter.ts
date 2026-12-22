@@ -1,5 +1,7 @@
 // Piezas puras del conversor de la home (`pages/index.vue`), aparte para poder testearlas.
 
+import { formatNumber } from '~/utils/format'
+
 /**
  * Un solo `Intl.NumberFormat` para todo el módulo. La página lo construía en CADA llamada, unas
  * quince por render, y cada toque del conversor re-renderiza la página entera. Los argumentos son
@@ -38,6 +40,21 @@ export function formatUyuCurrency(value: number): string {
   } catch {
     return `$ ${value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
   }
+}
+
+/**
+ * El importe con el signo de SU moneda: con el de peso para todas, el conversor decía que 100
+ * dólares son «$ 100,00». Las monedas sin signo propio en Uruguay van con la cifra sola: el
+ * nombre está escrito al lado.
+ */
+export function formatConverterAmount(value: number, currency: string | null | undefined): string {
+  if (!currency || currency === 'UYU') return formatUyuCurrency(value)
+  return currency === 'USD' ? `US$\u00A0${formatNumber(value)}` : formatNumber(value)
+}
+
+/** Una tasa entre dos códigos ya escritos: «1 USD = 41,40 UYU», «0,0242 USD = 1 UYU». */
+export function formatConverterRate(value: number): string {
+  return formatNumber(value, Math.abs(value) < 1 ? 4 : 2)
 }
 
 /**

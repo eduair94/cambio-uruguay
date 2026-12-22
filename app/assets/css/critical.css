@@ -191,6 +191,12 @@ ins.adsbygoogle {
   order: 1;
 }
 
+/* A piece as wide as the row (a chip that wrapped onto two lines) left no room for the row's gap, so
+   the spacer dropped to the next line WITH the trailing piece and pushed it right again. */
+:where(:has(> .cu-trail)) > :where(:not(.cu-trail)) {
+  max-width: calc(100% - 16px);
+}
+
 /* Segunda capa, que no depende de cómo llame Google a su contenedor: el envoltorio
    cae POR ENCIMA del .v-container y arrastra a la página entera. Cada página vive
    dentro de un .v-container, así que declarar ahí la alineación corta cualquier
@@ -398,6 +404,19 @@ button:focus-visible,
 .v-theme--light .v-card--variant-outlined {
   border-color: rgba(0, 0, 0, 0.12);
 }
+/* An outlined card draws its border in the text colour: almost white on the dark canvas, louder
+   than anything inside it. A card with a colour of its own keeps it. */
+.v-theme--dark
+  .v-card--variant-outlined:not(
+    .text-primary,
+    .text-secondary,
+    .text-info,
+    .text-success,
+    .text-warning,
+    .text-error
+  ) {
+  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
+}
 
 /* `text-grey` (#9e9e9e) overlines/labels fail AA on light surfaces. */
 .v-theme--light .text-grey {
@@ -431,6 +450,12 @@ button:focus-visible,
 .v-theme--light .v-messages__message {
   color: rgba(0, 0, 0, 0.6) !important;
   opacity: 1 !important;
+}
+
+/* A field hint: Vuetify gives it a 12px line for 12px letters inside `overflow: hidden`, which cut
+   the tail of every g, p and ñ. */
+.v-messages__message {
+  line-height: 1.35;
 }
 
 /* Data-table links (casa website, distance, branch-dialog rows) were authored
@@ -568,6 +593,32 @@ button:focus-visible,
      products of /descuentos-con-tarjeta-uruguay (2026-12-18): it lives here now. */
   .v-chip--variant-flat .v-chip__overlay {
     opacity: 0;
+  }
+}
+
+/* Text a reader needs in order to choose goes to a second line; it never ends in an ellipsis.
+   Vuetify keeps a list title, a card title and the chosen option of a select on one line: at 390px
+   «¿Qué es la Base de Prestaciones y Contribuciones?» lost 254px, and a select with the vehicle
+   category lost everything after «2 ejes y 4 ru…» (measured on production, 2026-12-22). In the
+   overrides layer, so `text-truncate` and a page's own rule still win. The options of the open menu
+   already wrap (menus.css). */
+@layer vuetify-overrides.cu-wrap {
+  .v-list-item-title,
+  .v-card-title {
+    white-space: normal;
+    overflow-wrap: break-word;
+    hyphens: manual;
+  }
+  /* `lines="two"` clamps the subtitle even when the page asks for the whole text. */
+  .v-list-item-subtitle.text-wrap {
+    display: block;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+  }
+  .v-select--single .v-select__selection-text {
+    padding-block: 2px;
+    line-height: 1.3;
+    white-space: normal;
   }
 }
 
@@ -762,6 +813,12 @@ textarea {
 .v-theme--dark .v-chip--variant-tonal.text-warning {
   color: color-mix(in srgb, rgb(var(--v-theme-warning)) 88%, rgb(var(--v-theme-on-surface)));
 }
+.v-theme--dark .v-card--variant-tonal.text-secondary,
+.v-theme--dark .v-alert--variant-tonal.text-secondary,
+.v-theme--dark .v-chip--variant-tonal.text-secondary,
+.v-theme--dark .v-btn--variant-tonal.text-secondary {
+  color: color-mix(in srgb, rgb(var(--v-theme-secondary)) 88%, rgb(var(--v-theme-on-surface)));
+}
 .v-theme--dark .v-card--variant-tonal.text-info,
 .v-theme--dark .v-alert--variant-tonal.text-info,
 .v-theme--dark .v-chip--variant-tonal.text-info {
@@ -790,6 +847,12 @@ textarea {
 .v-theme--light .v-alert--variant-tonal.text-warning,
 .v-theme--light .v-chip--variant-tonal.text-warning {
   color: color-mix(in srgb, rgb(var(--v-theme-warning)) 52%, rgb(var(--v-theme-on-surface)));
+}
+.v-theme--light .v-card--variant-tonal.text-secondary,
+.v-theme--light .v-alert--variant-tonal.text-secondary,
+.v-theme--light .v-chip--variant-tonal.text-secondary,
+.v-theme--light .v-btn--variant-tonal.text-secondary {
+  color: color-mix(in srgb, rgb(var(--v-theme-secondary)) 52%, rgb(var(--v-theme-on-surface)));
 }
 .v-theme--light .v-card--variant-tonal.text-info,
 .v-theme--light .v-alert--variant-tonal.text-info,
@@ -858,6 +921,11 @@ textarea {
     rgb(var(--v-theme-error)) var(--cu-ink-error, 100%),
     rgb(var(--v-theme-on-surface))
   );
+}
+/* Amber words outside a tonal panel: 2.28:1 on white. An icon or a progress bar with the same
+   utility is a drawing and keeps the theme's amber; a dark slab keeps it too. */
+.text-warning:not(.v-icon, .v-progress-linear, .v-progress-circular, .on-dark *) {
+  color: var(--cu-warning-ink);
 }
 /* `.text-disabled` is used across the site as quiet TEXT (footnotes, "updated at"), not for
    disabled controls: Vuetify's 38 % measured 2.67:1 on white. 60 % clears AA in both themes. */

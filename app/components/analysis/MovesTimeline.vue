@@ -42,6 +42,7 @@
 <script setup lang="ts">
 import { format, parseISO } from 'date-fns'
 import MoveExplanation from '~/components/analysis/MoveExplanation.vue'
+import { dateLocale } from '~/utils/format'
 
 const props = defineProps<{
   moves: {
@@ -58,13 +59,17 @@ const props = defineProps<{
 
 const emit = defineEmits<{ select: [date: string] }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const ordered = computed(() => [...props.moves].sort((a, b) => b.date.localeCompare(a.date)))
 
 const formatDate = (date: string) => format(parseISO(date), 'dd/MM/yyyy')
 
-const signedPct = (pctChange: number) => `${pctChange >= 0 ? '+' : ''}${pctChange.toFixed(2)}%`
+const signedPct = (pctChange: number) =>
+  `${pctChange >= 0 ? '+' : ''}${pctChange.toLocaleString(dateLocale(locale.value), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}\u00A0%`
 
 const dotClass = (direction: 'up' | 'down' | 'flat') =>
   direction === 'up' ? 'bg-success' : direction === 'down' ? 'bg-error' : 'bg-grey'

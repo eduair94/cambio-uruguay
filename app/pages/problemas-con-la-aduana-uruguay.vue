@@ -20,7 +20,7 @@
         <VIcon size="14" class="mr-1">mdi-calculator-variant-outline</VIcon>
         ¿Todavía no compraste y querés saber si vas a pagar impuestos?
         <NuxtLink :to="localePath('/franquicia-aduana-uruguay')">
-          Andá a la calculadora de franquicia y aduana </NuxtLink
+          Andá a la calculadora de franquicia y aduana</NuxtLink
         >.
       </p>
     </header>
@@ -62,7 +62,7 @@
         </div>
 
         <template v-if="selectedProblem.verified">
-          <p class="block-label">Pasos</p>
+          <p class="block-label mb-1">Pasos</p>
           <StepList class="mb-3" :steps="selectedProblem.steps" />
 
           <VAlert
@@ -125,7 +125,7 @@
       </p>
       <VCard variant="flat" class="tool-card pa-4 pa-sm-6">
         <VRow>
-          <VCol v-for="id in CHARGE_IDS" :key="id" cols="6" sm="4">
+          <VCol v-for="id in CHARGE_IDS" :key="id" cols="12" sm="4">
             <DecimalField
               v-model="chargeAmounts[id]"
               thousands
@@ -146,7 +146,7 @@
             :class="`v-${BACKING_TONE[v.backing]}`"
           >
             <div class="d-flex align-center flex-wrap ga-2 mb-1">
-              <span class="verdict-charge">{{ CHARGE_LABEL[v.id] }} · US$ {{ v.amountUsd }}</span>
+              <span class="verdict-charge">{{ CHARGE_LABEL[v.id] }} · {{ usd(v.amountUsd) }}</span>
               <VChip size="small" :color="BACKING_TONE[v.backing]" variant="flat">
                 {{ BACKING_LABEL[v.backing] }}
               </VChip>
@@ -170,7 +170,7 @@
             </p>
             <p v-if="v.id === 'iva' && v.ivaExemptionHintUsd" class="verdict-hint mb-0 mt-1">
               <VIcon size="13" class="mr-1">mdi-help-circle-outline</VIcon>
-              ¿Tu compra era de EE.UU. y de hasta US$ {{ v.ivaExemptionHintUsd }}? Entonces revisá
+              ¿Tu compra era de EE.UU. y de hasta {{ usd(v.ivaExemptionHintUsd) }}? Entonces revisá
               si te correspondía la
               <NuxtLink :to="localePath('/franquicia-aduana-uruguay')">exoneración</NuxtLink>.
             </p>
@@ -222,7 +222,7 @@
 
         <ul v-if="purchases.length" class="purchase-list cu-list-reset">
           <li v-for="(p, i) in purchases" :key="i">
-            <span>Compra {{ i + 1 }} — US$ {{ p.valueUsd }}</span>
+            <span>Compra {{ i + 1 }} — {{ usd(p.valueUsd) }}</span>
             <VBtn
               icon="mdi-close"
               variant="text"
@@ -250,13 +250,13 @@
             <VCol cols="6" sm="3">
               <div class="stat">
                 <span class="stat-label">Usado</span>
-                <span class="stat-value">US$ {{ franchise.usedUsd }}</span>
+                <span class="stat-value">{{ usd(franchise.usedUsd) }}</span>
               </div>
             </VCol>
             <VCol cols="6" sm="3">
               <div class="stat">
                 <span class="stat-label">Te queda</span>
-                <span class="stat-value">US$ {{ franchise.remainingUsd }}</span>
+                <span class="stat-value">{{ usd(franchise.remainingUsd) }}</span>
               </div>
             </VCol>
             <VCol cols="6" sm="3">
@@ -431,7 +431,7 @@
             <!-- Qué hacer: leads. Somebody whose package is stuck needs the steps before the -->
             <!-- legal write-up — the norm stays fully available, just collapsed below. -->
             <div class="action-block mb-4">
-              <p class="block-label">Qué hacer</p>
+              <p class="block-label mb-1">Qué hacer</p>
               <StepList :steps="p.steps" />
               <VAlert
                 v-if="p.deadline"
@@ -502,12 +502,18 @@
 
           <!-- Lo que cuenta la gente -->
           <div class="testimony-block" data-testid="testimonios">
-            <p class="block-label block-label--muted">Lo que cuenta la gente (no es la norma)</p>
+            <p class="block-label block-label--muted mb-1">
+              Lo que cuenta la gente (no es la norma)
+            </p>
             <ul v-if="p.quotes.length" class="quotes-list">
               <li v-for="(q, i) in p.quotes" :key="i">
                 <a :href="q.permalink" target="_blank" rel="noopener noreferrer nofollow">
-                  “{{ q.text }}”
-                  <span class="q-meta">— {{ q.author }} · {{ q.date }} · {{ q.score }} puntos</span>
+                  “{{ quoteText(q.text) }}”
+                  <span class="q-meta"
+                    >— {{ q.author }} · {{ formatDate(q.date) }} · {{ q.score }}&nbsp;{{
+                      q.score === 1 ? 'punto' : 'puntos'
+                    }}</span
+                  >
                 </a>
               </li>
             </ul>
@@ -763,6 +769,20 @@ function formatDate(iso: string | null | undefined): string {
     year: 'numeric',
     ...(dateOnly ? { timeZone: 'UTC' } : {}),
   })
+}
+
+/** `US$ 1.234,50`: decimals only when the amount has them. */
+function usd(value: number): string {
+  const decimals = Number.isInteger(value) ? 0 : 2
+  return `US$\u00A0${value.toLocaleString('es-UY', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  })}`
+}
+
+/** Reddit bodies arrive as markdown: keep what a link says, drop its address. */
+function quoteText(text: string): string {
+  return text.replace(/\[([^\]]+)\]\([^)]*(?:\)|$)/g, '$1')
 }
 
 function reportsLine(n: number): string {
@@ -1162,11 +1182,10 @@ useHead(() => ({
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.6;
-  margin-bottom: 6px;
+  opacity: 0.7;
 }
 .block-label--muted {
-  opacity: 0.55;
+  opacity: 0.7;
 }
 /* Diagnóstico */
 .scenarios {
@@ -1240,13 +1259,13 @@ useHead(() => ({
 }
 .verdict-hint {
   font-size: 0.78rem;
-  display: flex;
-  align-items: flex-start;
   opacity: 0.85;
 }
 
 /* Contador de franquicias */
 .purchase-input {
+  /* Below this the label is cut: on a phone the button goes to its own row instead. */
+  flex: 1 1 200px;
   max-width: 220px;
 }
 .purchase-list {
@@ -1272,7 +1291,7 @@ useHead(() => ({
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  opacity: 0.6;
+  color: var(--cu-ink-soft);
 }
 .stat-value {
   font-size: 1.25rem;
@@ -1419,7 +1438,7 @@ useHead(() => ({
 }
 .fact-ai-checked {
   font-style: italic;
-  opacity: 0.55;
+  opacity: 0.7;
 }
 /* An auto-published value is machine-updated, not human-verified — it replaces the "verificado
    contra la norma" line, never sits beside it. See AduanaOverride in classes/aduana/types.ts. */

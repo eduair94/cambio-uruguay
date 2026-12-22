@@ -210,7 +210,7 @@
                 </tr>
                 <tr>
                   <td>Interés en la primera cuota</td>
-                  <td class="text-right">{{ r.firstPaymentInterestPct }} %</td>
+                  <td class="text-right">{{ percent(r.firstPaymentInterestPct) }} %</td>
                 </tr>
                 <tr>
                   <td>Costo de oportunidad del anticipo</td>
@@ -228,9 +228,9 @@
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Por qué la deuda parece no bajar</h3>
             <p class="mb-0 text-medium-emphasis">
               De la primera cuota,
-              <strong>{{ r.firstPaymentInterestPct }} % se va en intereses</strong> y el resto
-              amortiza capital. En el sistema francés esa proporción se va dando vuelta con los
-              años, pero al principio la sensación de pagar y que el saldo no se mueva no es una
+              <strong>{{ percent(r.firstPaymentInterestPct) }} % se va en intereses</strong> y el
+              resto amortiza capital. En el sistema francés esa proporción se va dando vuelta con
+              los años, pero al principio la sensación de pagar y que el saldo no se mueva no es una
               impresión: es cómo funciona la tabla.
             </p>
           </VCard>
@@ -378,6 +378,8 @@ const otherMonthly = computed(
 
 const money = (n: number): string =>
   n.toLocaleString('es-UY', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+
+const percent = (n: number): string => n.toLocaleString('es-UY', { maximumFractionDigits: 2 })
 
 const verifiedAt = new Date(BUY_VS_RENT_VERIFIED_AT).toLocaleDateString('es-UY', {
   day: 'numeric',

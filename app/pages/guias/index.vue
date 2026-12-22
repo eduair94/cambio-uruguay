@@ -424,7 +424,6 @@ useHead({
   margin-inline-start: 8px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-  opacity: 0.72;
 }
 
 .gi-theme-select {

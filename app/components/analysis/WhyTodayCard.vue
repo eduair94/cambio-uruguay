@@ -47,6 +47,7 @@
 
 <script setup lang="ts">
 import type { TodaySummary } from '~/utils/attribution'
+import { dateLocale } from '~/utils/format'
 import { readingKeyFor } from '~/utils/driverReadings'
 
 const props = defineProps<{
@@ -55,9 +56,14 @@ const props = defineProps<{
   headlineCount: number
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
-const pct = computed(() => Math.abs(props.summary.pctChange).toFixed(2))
+const pct = computed(() =>
+  Math.abs(props.summary.pctChange).toLocaleString(dateLocale(locale.value), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+)
 
 // Mirrors dolar-hoy.vue's chipColor/chipIcon so an "up" day reads identically
 // across the whole site, not just on this page.

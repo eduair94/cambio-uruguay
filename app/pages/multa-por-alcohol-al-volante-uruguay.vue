@@ -8,8 +8,8 @@
       <p class="lead mb-6">
         El límite es <strong>0,0 gramos por litro</strong> para todos los conductores. Si la
         espirometría da positivo te retienen la libreta en el control, pagás una multa de
-        <strong>UR {{ fineUr }}</strong> igual en todo el país y quedás sin manejar entre 6 y 12
-        meses la primera vez, según cuánto marcó. Y la libreta no vuelve hasta que la multa esté
+        <strong>UR&nbsp;{{ fineUr }}</strong> igual en todo el país y quedás sin manejar entre 6 y
+        12 meses la primera vez, según cuánto marcó. Y la libreta no vuelve hasta que la multa esté
         pagada entera.
       </p>
 
@@ -20,14 +20,14 @@
             <div class="text-overline mb-2">El número que buscabas</div>
             <p class="callout-text mb-0">
               <template v-if="finePesosDisplay">
-                UR {{ fineUr }} son unos <strong>$ {{ finePesosDisplay }}</strong> con la Unidad
-                Reajustable de hoy. Esa multa no tiene descuento por pagar rápido ni rebaja
+                UR&nbsp;{{ fineUr }} son unos <strong>$&nbsp;{{ finePesosDisplay }}</strong> con la
+                Unidad Reajustable de hoy. Esa multa no tiene descuento por pagar rápido ni rebaja
                 departamental, y aunque la financies la libreta sigue suspendida hasta la última
                 cuota.
               </template>
               <template v-else>
-                UR {{ fineUr }}, sin descuento por pagar rápido ni rebaja departamental, y aunque la
-                financies la libreta sigue suspendida hasta la última cuota.
+                UR&nbsp;{{ fineUr }}, sin descuento por pagar rápido ni rebaja departamental, y
+                aunque la financies la libreta sigue suspendida hasta la última cuota.
               </template>
             </p>
           </div>

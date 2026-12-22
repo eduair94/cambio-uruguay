@@ -21,7 +21,7 @@
             <VIcon size="32" color="primary">mdi-file-percent-outline</VIcon>
           </VAvatar>
           <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               Impuestos sobre inversiones en Uruguay: cómo funciona el IRPF Categoría I
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 imp-intro">
@@ -38,6 +38,7 @@
             color="white"
             variant="flat"
             size="small"
+            min-height="44"
           >
             <VIcon start size="small">mdi-calculator-variant-outline</VIcon>
             Calcular mi IRPF de inversiones
@@ -353,8 +354,11 @@
         </p>
       </VAlert>
       <p class="text-caption imp-law mt-3 mb-0">
-        Estado: <strong>{{ CRYPTO_RULE.confidence }}</strong> · {{ CRYPTO_RULE.law }} · verificado
-        el
+        Estado:
+        <strong>{{
+          CRYPTO_RULE.confidence === 'no-resuelto' ? 'sin resolver' : CRYPTO_RULE.confidence
+        }}</strong>
+        · {{ CRYPTO_RULE.law }} · verificado el
         {{ verifiedOnLabel }}
       </p>
     </VCard>
@@ -1424,6 +1428,12 @@ useHead(() => ({
   overflow-x: hidden;
 }
 
+.imp-title,
+.imp-title-reform {
+  display: flex;
+  align-items: baseline;
+}
+
 .imp-intro {
   max-width: 780px;
   line-height: 1.6;
@@ -1471,8 +1481,9 @@ useHead(() => ({
   color: rgba(0, 0, 0, 0.72);
 }
 
+/* El margen de abajo lo pone cada lista (`mb-*`): un `margin: 0` acá se lo comía y el aviso
+   siguiente quedaba pegado. */
 .imp-list {
-  margin: 0;
   padding-left: 1.15rem;
 }
 
@@ -1497,7 +1508,6 @@ useHead(() => ({
 }
 
 .imp-sources {
-  margin: 0;
   padding-left: 1.1rem;
 }
 

@@ -16,7 +16,7 @@
             <VIcon size="32" color="primary">mdi-chart-line</VIcon>
           </VAvatar>
           <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               Dónde invertir en Uruguay: bancos, brokers, renta fija y cripto
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 inversiones-intro">
@@ -52,7 +52,7 @@
         <VCol v-for="card in cards" :key="card.id" cols="12" md="6">
           <div class="custodia-card h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ card.title }}</h3>
-            <ul class="gletir-list">
+            <ul class="gletir-list mb-0">
               <li v-for="line in card.lines" :key="line.id">
                 <strong class="d-block">{{ line.label }}</strong>
                 {{ line.text }}
@@ -295,7 +295,7 @@
             <VIcon start size="small" color="success">mdi-check-circle-outline</VIcon>
             Qué juega a favor
           </h3>
-          <ul class="gletir-list">
+          <ul class="gletir-list mb-0">
             <li v-for="item in GLETIR_SAFETY_ANALYSIS.positives" :key="item">{{ item }}</li>
           </ul>
         </VCol>
@@ -304,7 +304,7 @@
             <VIcon start size="small" color="warning">mdi-alert-circle-outline</VIcon>
             Qué obliga a ser cauteloso
           </h3>
-          <ul class="gletir-list">
+          <ul class="gletir-list mb-0">
             <li v-for="item in GLETIR_SAFETY_ANALYSIS.cautions" :key="item">{{ item }}</li>
           </ul>
         </VCol>
@@ -1058,7 +1058,6 @@ useHead(() => ({
 }
 
 .gletir-list {
-  margin: 0;
   padding-left: 1.2rem;
   font-size: 0.86rem;
 }

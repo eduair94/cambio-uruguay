@@ -496,7 +496,7 @@ useHead(() => ({
 .headlines,
 .news-list,
 .practica-list {
-  margin: 0;
+  margin-bottom: 0;
   padding-left: 1.1rem;
 }
 

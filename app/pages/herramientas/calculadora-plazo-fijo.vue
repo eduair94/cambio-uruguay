@@ -192,7 +192,7 @@
           </tr>
         </tbody>
       </VTable>
-      <p v-else class="ref-note">
+      <p v-else class="ref-note mb-3">
         Ningún banco de la lista publica una tasa en {{ money.name }} para {{ amountText }} a unos
         {{ days }} días. Abajo, qué publica cada uno.
       </p>
@@ -247,7 +247,7 @@
             {{ pct(marketRate) }}
             <span class="text-caption text-medium-emphasis">a personas físicas</span>
           </div>
-          <p class="ref-note">
+          <p class="ref-note mb-3">
             Tramo <strong>{{ marketBucket.label }}</strong
             >, {{ BCU_DEPOSIT_RATES.period }}. Total del sistema (personas y empresas):
             {{ marketTotal == null ? 'sin dato' : pct(marketTotal) }}.
@@ -264,7 +264,7 @@
         </template>
         <template v-else-if="marketBucket">
           <div class="text-h6 font-weight-bold">Sin operaciones</div>
-          <p class="ref-note">
+          <p class="ref-note mb-3">
             En {{ BCU_DEPOSIT_RATES.period }} el BCU informa <em>sin operaciones</em> en el tramo
             <strong>{{ marketBucket.label }}</strong> en {{ money.name }}. No es un cero: no se
             pactó ningún depósito a ese plazo.
@@ -272,14 +272,14 @@
         </template>
         <template v-else-if="!plazoValido">
           <div class="text-h6 font-weight-bold">—</div>
-          <p class="ref-note">Ingresá un plazo en meses para ver la media de mercado.</p>
+          <p class="ref-note mb-3">Ingresá un plazo en meses para ver la media de mercado.</p>
         </template>
         <template v-else>
           <div class="text-h6 font-weight-bold">
             {{ pct(marketSeries.promedioPersonaFisica) }}
             <span class="text-caption text-medium-emphasis">promedio de todos los plazos</span>
           </div>
-          <p class="ref-note">
+          <p class="ref-note mb-3">
             El cuadro de {{ money.name }} corta en <strong>{{ ultimoTramoBcu }}</strong
             >: no hay tramo de más de un año. Lo único publicado para este plazo es el promedio
             general, que mezcla los depósitos cortos con los largos. Tomalo como orden de magnitud,
@@ -903,7 +903,7 @@ const faq = [
 .ref-note {
   font-size: 0.875rem;
   line-height: 1.6;
-  margin: 8px 0 12px;
+  margin-top: 8px;
   color: rgba(255, 255, 255, 0.75);
 }
 

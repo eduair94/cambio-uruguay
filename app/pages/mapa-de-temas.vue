@@ -44,7 +44,7 @@
     </VCard>
 
     <!-- KPIs -->
-    <VRow class="mb-2">
+    <VRow class="mb-8">
       <VCol cols="12" sm="4">
         <VCard class="cu-panel pa-4" variant="flat">
           <div class="kpi-value">{{ TOPIC_DEFS.length }}</div>
@@ -168,7 +168,7 @@
               <div class="mb-3">
                 <div class="d-flex justify-space-between text-caption mb-1">
                   <span class="text-grey-lighten-1">Cobertura de contenido</span>
-                  <span :style="{ color: STATUS_COLOR[selected.status] }" class="font-weight-bold">
+                  <span :style="{ color: STATUS_INK[selected.status] }" class="font-weight-bold">
                     {{ selected.cov }} {{ selected.cov === 1 ? 'guía' : 'guías' }}
                   </span>
                 </div>
@@ -612,12 +612,14 @@ function fmtDate(iso: string): string {
   })
 }
 function trendColor(v: TopicView): string {
-  return v.trend === 'up' ? '#ff7a45' : v.trend === 'down' ? '#4fd1c5' : '#93a4c2'
+  if (v.trend === 'up') return 'var(--cu-warning-ink)'
+  if (v.trend === 'down') return 'var(--cu-info-ink)'
+  return 'rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity))'
 }
 function statusChipStyle(status: import('~/utils/topicColors').CoverageStatus) {
   const c = STATUS_COLOR[status]
   return {
-    color: c,
+    color: STATUS_INK[status],
     background: `color-mix(in srgb, ${c} 15%, transparent)`,
     border: `1px solid color-mix(in srgb, ${c} 34%, transparent)`,
     fontWeight: 600,
@@ -749,7 +751,7 @@ useHead(() => ({
   letter-spacing: -0.02em;
 }
 .kpi-gap {
-  color: #ff5d6c;
+  color: var(--cu-error-ink);
 }
 .kpi-dash {
   color: rgba(var(--v-theme-on-surface), 0.35);
@@ -792,7 +794,7 @@ useHead(() => ({
   font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
   font-size: 10px;
   letter-spacing: 0.12em;
-  color: rgba(var(--v-theme-on-surface), 0.5);
+  color: rgba(var(--v-theme-on-surface), 0.64);
 }
 .ds-v {
   font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
@@ -855,7 +857,7 @@ useHead(() => ({
   font-weight: 600;
 }
 .gap-text {
-  color: #ff5d6c;
+  color: var(--cu-error-ink);
 }
 
 /* AI card */
@@ -939,7 +941,7 @@ useHead(() => ({
   font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
   font-size: 10px;
   letter-spacing: 0.13em;
-  color: rgba(var(--v-theme-on-surface), 0.5);
+  color: rgba(var(--v-theme-on-surface), 0.64);
 }
 .src-chip {
   font-size: 12px;

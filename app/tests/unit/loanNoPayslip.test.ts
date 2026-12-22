@@ -158,16 +158,16 @@ describe('CLEARING_LENDERS: estando en el clearing, con recibo y sin recibo', ()
 
 describe('teaLabelOf', () => {
   it('formats ranges, single rates, ceilings and gaps in Uruguayan notation', () => {
-    expect(teaLabelOf(26, 31)).toBe('26–31 %')
-    expect(teaLabelOf(49, 123.43)).toBe('49–123,43 %')
-    expect(teaLabelOf(36.8, null)).toBe('36,8 %')
-    expect(teaLabelOf(null, 129.92)).toBe('hasta 129,92 %')
+    expect(teaLabelOf(26, 31)).toBe('26–31\u00A0%')
+    expect(teaLabelOf(49, 123.43)).toBe('49–123,43\u00A0%')
+    expect(teaLabelOf(36.8, null)).toBe('36,8\u00A0%')
+    expect(teaLabelOf(null, 129.92)).toBe('hasta 129,92\u00A0%')
     expect(teaLabelOf(null, null)).toBe('No la publica')
-    expect(teaLabelOf(31, 31)).toBe('31 %')
+    expect(teaLabelOf(31, 31)).toBe('31\u00A0%')
   })
 
   it('pctEs uses a comma', () => {
-    expect(pctEs(130.93)).toBe('130,93 %')
+    expect(pctEs(130.93)).toBe('130,93\u00A0%')
   })
 })
 
@@ -242,8 +242,8 @@ describe('buildNoPayslipFaq', () => {
     expect(ids.has('anda') || ids.has('cash')).toBe(false)
     // Las tasas salen de las filas, sin comparativos que ninguna fuente sostiene.
     expect(sin.answer).not.toMatch(/más cara|cerca del tope/)
-    expect(sin.answer).toContain('Volvé publica de 112 % a 141,74 % + IVA')
-    expect(sin.answer).toContain('Cash publica de 54,1 % a 141,7 % + IVA')
+    expect(sin.answer).toContain('Volvé publica de 112\u00A0% a 141,74\u00A0% + IVA')
+    expect(sin.answer).toContain('Cash publica de 54,1\u00A0% a 141,7\u00A0% + IVA')
     expect(clearing.link).toEqual({ label: 'Cómo salir del clearing', to: '/salir-del-clearing' })
   })
 
@@ -306,11 +306,11 @@ describe('the clearing table and the main table agree', () => {
 
   it('Volvé gets its read range when the catalogue has none; a catalogue rate still wins', () => {
     expect(byId('volve').teaPct).toBeNull()
-    expect(rowOf('volve')!.teaLabel).toBe('112–141,74 %')
+    expect(rowOf('volve')!.teaLabel).toBe('112–141,74\u00A0%')
     const priced = LENDER_TIERLIST.map(l =>
       l.id === 'volve' ? ({ ...l, teaPct: 90, teaMaxPct: 100 } as LenderEntity) : l
     )
-    expect(noPayslipLenders(priced).find(r => r.id === 'volve')!.teaLabel).toBe('90–100 %')
+    expect(noPayslipLenders(priced).find(r => r.id === 'volve')!.teaLabel).toBe('90–100\u00A0%')
   })
 
   it('Pago Después: the BCU cap it prints is not labelled as its own rate', () => {
@@ -333,7 +333,7 @@ describe('the clearing table and the main table agree', () => {
   it('builds the rates sentence from the rows and the live cap', () => {
     const s = clearingRatesSentence('77,7 %')
     expect(s).toBe(
-      'sin recibo, Pronto! imprime como máximo el tope del BCU (77,7 % en pesos, menos de 10.000 UI y hasta un año) y Volvé publica de 112 % a 141,74 % + IVA; con recibo, ANDA publica de 26,3 % a 31,5 % + IVA y Cash publica de 54,1 % a 141,7 % + IVA.'
+      'sin recibo, Pronto! imprime como máximo el tope del BCU (77,7 % en pesos, menos de 10.000 UI y hasta un año) y Volvé publica de 112\u00A0% a 141,74\u00A0% + IVA; con recibo, ANDA publica de 26,3\u00A0% a 31,5\u00A0% + IVA y Cash publica de 54,1\u00A0% a 141,7\u00A0% + IVA.'
     )
   })
 })

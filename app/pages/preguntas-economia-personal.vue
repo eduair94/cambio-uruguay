@@ -583,6 +583,12 @@ useHead(() => ({
   scrollbar-width: thin;
 }
 
+@media (min-width: 960px) {
+  .category-filter {
+    flex-wrap: wrap;
+  }
+}
+
 .category-filter :deep(.v-btn) {
   flex: 0 0 auto;
 }
@@ -625,11 +631,11 @@ useHead(() => ({
 }
 
 .evidence-label--norma {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 
 .evidence-label--procedimiento {
-  color: rgb(var(--v-theme-info));
+  color: var(--cu-info-ink);
 }
 
 .evidence-label--dato-oficial {
@@ -637,11 +643,11 @@ useHead(() => ({
 }
 
 .evidence-label--criterio {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 
 .evidence-label--zona-gris {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 
 .common-label {

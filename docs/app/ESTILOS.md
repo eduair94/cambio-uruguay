@@ -70,6 +70,7 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-list`           | sangría de una lista dentro del texto                                          |
 | `.cu-sources`        | lista «Fuentes» al pie (con `.cu-list`)                                        |
 | `.cu-sources-stack`  | fuentes como columna de enlaces sin viñetas                                    |
+| `.cu-band`           | cabecera azul con letra blanca (degradé `--cu-band-fill`, legible en los dos)  |
 | `.cu-num`            | cifra en tabla o desglose: tabular, a la derecha, sin cortar                   |
 | `.cu-term`           | un término de una fórmula                                                      |
 | `.cu-formula`        | la línea de una fórmula: términos y `.cu-formula-op` (operadores) en fila      |
@@ -88,6 +89,8 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-page-title`     | H1 editorial (clamp 1.55–2.5rem, 800, balanceado)                              |
 | `.cu-section-title`  | H2 editorial (clamp 1.35–1.75rem, 700, 1.2)                                    |
 | `.cu-block-title`    | H2 de un bloque de ficha o herramienta (1.25rem, 700, 1.3; sin margen)          |
+| `.cu-tail-block`     | un bloque del pie que pone el layout: línea fina, 40 px arriba, 24 adentro      |
+| `.cu-tail-lead`      | la bajada de ese bloque (0.875rem, tinta media, `--cu-measure`)                 |
 
 Para apartarse, la página agrega su clase y una regla con alcance con SÓLO la diferencia:
 

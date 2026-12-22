@@ -133,7 +133,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
           <p class="text-subtitle-1 font-weight-bold mb-1">{{ verdictTitle }}</p>
           <p class="text-body-2 mb-2">{{ verdictExplanation }}</p>
           <p v-if="estimatedTax !== null" class="verdict-amount mb-1">
-            Impuesto estimado: <strong>US$ {{ estimatedTax.toFixed(2) }}</strong>
+            Impuesto estimado: <strong>US$&nbsp;{{ formatNumber(estimatedTax) }}</strong>
           </p>
           <p class="text-caption text-medium-emphasis mb-0">
             No incluye flete, manejo ni otros cargos del operador.
@@ -209,9 +209,8 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
                 Tus efectos personales y las compras que entran en tu valija no usan la franquicia
                 postal. Hay una franquicia de equipaje y, sobre el excedente, un impuesto del 50%.
                 <NuxtLink :to="localePath('/franquicia-viajero-uruguay')">
-                  Ver la guía de equipaje de viajero
-                </NuxtLink>
-                .
+                  Ver la guía de equipaje de viajero</NuxtLink
+                >.
               </p>
             </div>
           </article>
@@ -246,7 +245,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
             <VIcon size="18">mdi-chevron-right</VIcon>
           </div>
           <div class="route-node route-node--focus">
-            <VIcon size="24">mdi-shield-search-outline</VIcon>
+            <VIcon size="24">mdi-shield-search</VIcon>
             <span>Aduana<br />uruguaya</span>
           </div>
           <div class="route-line" aria-hidden="true">
@@ -400,7 +399,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
         </VExpansionPanels>
       </section>
 
-      <VCard variant="flat" class="sources-card pa-5 pa-sm-6 mb-4">
+      <VCard variant="flat" class="sources-card pa-5 pa-sm-6 mt-8 mb-4">
         <div class="d-flex align-center ga-2 mb-3">
           <VIcon color="primary">mdi-source-branch</VIcon>
           <h2 class="text-h6 font-weight-bold">Fuentes oficiales</h2>
@@ -435,6 +434,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
 import { isSellerRegistryEnforced, resolveRegime } from '~/utils/importRules'
 import { regimeRulesFromPayload } from '~/utils/regimeOverlay'
 import { URUGUAY } from '~/utils/calculators'
+import { formatNumber } from '~/utils/format'
 
 type DocumentStatus = 'foreign' | 'uruguayan'
 type PurchaseOrigin = 'mercosur' | 'usa' | 'other'
@@ -772,6 +772,7 @@ useHead(() => ({
   display: flex;
   align-items: center;
   gap: 0;
+  margin-top: 20px;
 }
 
 .route-strip li {
@@ -784,7 +785,7 @@ useHead(() => ({
 }
 
 .route-strip li:not(:last-child)::after {
-  width: clamp(24px, 5vw, 64px);
+  width: clamp(16px, 3.5vw, 48px);
   height: 1px;
   margin: 0 12px;
   content: '';
@@ -1136,6 +1137,7 @@ useHead(() => ({
   }
 
   .route-line {
+    justify-self: center;
     transform: rotate(90deg);
   }
 

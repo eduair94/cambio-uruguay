@@ -258,6 +258,6 @@ async function submit() {
 }
 .opinion__error {
   font-size: 0.875rem;
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 </style>

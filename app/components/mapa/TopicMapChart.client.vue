@@ -15,10 +15,11 @@ import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { ScatterChart, TreemapChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent } from 'echarts/components'
+import { LabelLayout } from 'echarts/features'
 import VChart from 'vue-echarts'
 
 // Client-only component (.client.vue) → these run only in the browser, never during SSR.
-use([CanvasRenderer, ScatterChart, TreemapChart, GridComponent, TooltipComponent])
+use([CanvasRenderer, ScatterChart, TreemapChart, GridComponent, TooltipComponent, LabelLayout])
 
 export interface MapPoint {
   id: string
@@ -54,8 +55,8 @@ function scatterOption() {
     animationDuration: 500,
     grid: {
       left: 8,
-      right: 22,
-      top: 30,
+      right: 44,
+      top: 48,
       bottom: 44,
       outerBoundsMode: 'same',
       outerBoundsContain: 'axisLabel',
@@ -83,6 +84,7 @@ function scatterOption() {
     yAxis: {
       type: 'value',
       name: 'Momentum 90d',
+      nameGap: 28,
       nameTextStyle: { color: ink.value, fontSize: 11, align: 'left' },
       min: 0,
       max: 100,
@@ -98,6 +100,8 @@ function scatterOption() {
         labelLayout: { hideOverlap: true },
         label: {
           show: true,
+          // The label does not inherit the dimming of its dot.
+          opacity: 1,
           position: 'top',
           color: ink.value,
           fontSize: 10,

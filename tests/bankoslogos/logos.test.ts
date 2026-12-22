@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildLogoInputs, inputsKey } from "../../classes/bankoslogos/candidates";
-import { acceptLogo, imageSize, isAnonymousInstagramPicture, isPlatformImage } from "../../classes/bankoslogos/image";
+import { acceptLogo, imageSize, isAnonymousInstagramPicture, isPlatformCopy, isPlatformImage } from "../../classes/bankoslogos/image";
 import {
   BREAKER_FAILURES,
   createInstagramClient,
@@ -448,6 +448,10 @@ describe("un logo apaisado, vectorial o transparente", () => {
   it("el relleno de una plataforma no es el logo del comercio", () => {
     expect(isPlatformImage("https://x.com/cdn/assets/no-image-2048-a2addb12.gif?v=1", png(200, 200))).toBe(true);
     expect(isPlatformImage("https://x.com/files/mango-logo.svg", png(200, 200))).toBe(false);
+    // Una copia ya guardada se reconoce por su nombre, que es el sha1 del contenido.
+    expect(isPlatformCopy("https://fotos.cambio-uruguay.com/logos/nissi/63d21fce41cb8ee3.png")).toBe(true);
+    expect(isPlatformCopy("https://fotos.cambio-uruguay.com/logos/mango/af874acd2e958fd5.png")).toBe(false);
+    expect(isPlatformCopy(null)).toBe(false);
   });
 
   it("un ícono diminuto no se agranda: lo rechaza acceptLogo por su tamaño real", async () => {
@@ -560,6 +564,17 @@ describe("cuándo se vuelve a buscar", () => {
     // La segunda vez sólo queda la que no se pudo bajar.
     expect(await run()).toEqual({ reviewed: 0, reframed: 0, blank: 0, failed: 1 });
     expect(saved).toHaveLength(3);
+  });
+
+  it("un relleno de plataforma guardado vuelve a la cola aunque ya estuviera encuadrado", async () => {
+    const url = "https://fotos.cambio-uruguay.com/logos/nissi/63d21fce41cb8ee3.png";
+    const brand = input({ brandId: "nissi" });
+    const good = nextRecord(brand, { status: "ok", url, source: "website", sourceUrl: "https://nissi.uy/", instagramSkipped: false, notes: [] }, undefined, NOW);
+    const records = new Map([["nissi", good]]);
+    expect(dueRank(good, brand, NOW, true)).toBeNull();
+    expect(await reframeStored(records, deps({ bytes: { [url]: png(200, 200) } }), async () => {})).toMatchObject({ blank: 1, failed: 0 });
+    expect(records.get("nissi")).toMatchObject({ status: "none", url: null });
+    expect(dueRank(records.get("nissi"), brand, NOW, true)).toBe(1);
   });
 
   it("una marca que revienta queda en error y no corta la corrida; varias seguidas, sí", async () => {

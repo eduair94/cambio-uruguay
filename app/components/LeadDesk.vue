@@ -1044,8 +1044,10 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .lead-desk {
-  padding-top: 28px;
   padding-bottom: 48px;
+}
+.lead-desk__head {
+  margin-bottom: 16px;
 }
 :slotted(.lead-desk__head h1) {
   margin: 0;
@@ -1135,5 +1137,14 @@ onBeforeUnmount(() => {
   font-size: 0.75rem;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   text-align: end;
+}
+/* En tarjeta (celular) el valor va a la izquierda, bajo su etiqueta. */
+@media (max-width: 959.98px) {
+  .lead-price {
+    justify-items: start;
+  }
+  .lead-price__dealer {
+    text-align: start;
+  }
 }
 </style>

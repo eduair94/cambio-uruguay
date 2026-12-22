@@ -188,7 +188,7 @@ export function buildRentalSearchPost(input: SearchPostInput): string {
   const lines = [
     'Busco alquiler en Uruguay',
     '',
-    `• Presupuesto total: ${budget > 0 ? `$${Math.round(budget).toLocaleString('es-UY')} por mes` : 'a conversar'}${budget > 0 ? ' (incluidos gastos comunes)' : ''}`,
+    `• Presupuesto total: ${budget > 0 ? `$\u00A0${Math.round(budget).toLocaleString('es-UY')} por mes` : 'a conversar'}${budget > 0 ? ' (incluidos gastos comunes)' : ''}`,
     `• Zonas: ${input.zones?.trim() || 'flexible'}`,
     `• Tipo: ${input.accommodation?.trim() || 'habitación, pensión o vivienda a evaluar'}`,
     `• Para entrar: ${input.moveDate?.trim() || 'lo antes posible'}`,

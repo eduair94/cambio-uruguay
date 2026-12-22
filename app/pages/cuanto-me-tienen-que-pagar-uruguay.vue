@@ -256,7 +256,7 @@ useHead(() => ({
 }
 .group-n {
   font-variant-numeric: tabular-nums;
-  opacity: 0.6;
+  color: rgba(var(--v-theme-on-surface), 0.7);
   width: 1%;
 }
 </style>

@@ -40,7 +40,7 @@
             No pudimos leer el valor de la UI en este momento, así que el tope queda en unidades
             indexadas, como lo escribe la ley. Lo podés ver en
             <NuxtLink :to="localePath('/indicadores/unidad-indexada')" class="car-abroad-link">
-              la página de la UI </NuxtLink
+              la página de la UI</NuxtLink
             >.
           </p>
           <p class="section-intro">

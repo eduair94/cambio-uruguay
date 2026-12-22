@@ -325,7 +325,7 @@ useHead(() => ({
   color: var(--cu-primary-ink);
 }
 .term-card.is-long .term-n {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 .term-h {
   font-size: 0.78rem;

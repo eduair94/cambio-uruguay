@@ -27,6 +27,7 @@
 // The BCU's official rate rides along as a separate, clearly-official row —
 // never mixed into the casa numbers, because nobody can transact at it.
 import { isPublicRate, BCU_ORIGIN } from "../../rate_source";
+import { offMarketSide } from "../../market_outlier";
 import { makeQuote } from "../quote";
 import type { RegionalQuote, RegionalSourceMeta } from "../types";
 
@@ -47,6 +48,8 @@ export interface LocalRateRow {
   type?: string;
   buy: number;
   sell: number;
+  /** Today's rows only: this board has not moved for days (classes/frozen_marks.ts). */
+  frozen?: boolean;
 }
 
 /** Currencies the regional board carries a Uruguayan price for. */
@@ -107,6 +110,17 @@ export function buildUyQuotes(rows: LocalRateRow[], now = new Date()): RegionalQ
     );
     if (!plausible.length) continue;
 
+    // Who may headline is decided by the site's own rule, the one every page uses to crown "the best
+    // price": a board past its side's band, or one frozen for days that beats every live board, stays
+    // in the sample but does not set the price. Without it a dollar board unmoved since July (39,55)
+    // sat below the best live bid (41,40), the validator read the pair as a broken row and dropped it,
+    // and the Brazil page lost the Uruguayan price it compares against (2026-12-22).
+    const offBuy = offMarketSide(plausible, code, "buy");
+    const offSell = offMarketSide(plausible, code, "sell");
+    const bids = plausible.filter((row) => !offBuy(row));
+    const asks = plausible.filter((row) => !offSell(row));
+    if (!bids.length || !asks.length) continue;
+
     const quote = makeQuote({
       country: "UY",
       market: "casas",
@@ -114,8 +128,8 @@ export function buildUyQuotes(rows: LocalRateRow[], now = new Date()): RegionalQ
       kind: "retail",
       base: code,
       quote: "UYU",
-      buy: Math.max(...plausible.map((row) => row.buy)),
-      sell: Math.min(...plausible.map((row) => row.sell)),
+      buy: Math.max(...bids.map((row) => row.buy)),
+      sell: Math.min(...asks.map((row) => row.sell)),
       sample: plausible.length,
       updatedAt: at,
       source: meta.id,

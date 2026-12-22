@@ -247,6 +247,29 @@ export function imageSize(bytes: Buffer, mime: ShotMime): { width: number; heigh
   }
 }
 
+/** One picture sent as a data URL, checked by its bytes and stripped of metadata, or why not. */
+export function validateReviewShot(value: unknown): ReviewShot | { error: ShotError } {
+  if (typeof value !== 'string' || !value.startsWith('data:')) return { error: 'format' }
+  const bytes = decodeDataUrl(value)
+  if (!bytes) {
+    const tooBig = value.length > Math.ceil((SITE_REVIEW_SHOT_MAX_BYTES * 4) / 3) + 64
+    return { error: tooBig ? 'size' : 'format' }
+  }
+  if (bytes.length > SITE_REVIEW_SHOT_MAX_BYTES) return { error: 'size' }
+  const mime = sniffImage(bytes)
+  if (!mime) return { error: 'type' }
+  const data = stripImageMetadata(bytes, mime)
+  if (!data) return { error: 'corrupt' }
+  const size = imageSize(data, mime)
+  if (!size) return { error: 'corrupt' }
+  if (
+    Math.max(size.width, size.height) > SITE_REVIEW_SHOT_MAX_SIDE ||
+    size.width * size.height > SITE_REVIEW_SHOT_MAX_PIXELS
+  )
+    return { error: 'size' }
+  return { mime, data }
+}
+
 /**
  * The screenshots of a request, validated and stripped, or the first reason one is refused. No
  * screenshots is fine; a refused one refuses the review (the person is told which and why, so a
@@ -260,25 +283,9 @@ export function validateReviewShots(
   if (input.length > SITE_REVIEW_SHOTS_MAX) return { error: 'count', index: SITE_REVIEW_SHOTS_MAX }
   const shots: ReviewShot[] = []
   for (const [index, value] of input.entries()) {
-    if (typeof value !== 'string' || !value.startsWith('data:')) return { error: 'format', index }
-    const bytes = decodeDataUrl(value)
-    if (!bytes) {
-      const tooBig = value.length > Math.ceil((SITE_REVIEW_SHOT_MAX_BYTES * 4) / 3) + 64
-      return { error: tooBig ? 'size' : 'format', index }
-    }
-    if (bytes.length > SITE_REVIEW_SHOT_MAX_BYTES) return { error: 'size', index }
-    const mime = sniffImage(bytes)
-    if (!mime) return { error: 'type', index }
-    const data = stripImageMetadata(bytes, mime)
-    if (!data) return { error: 'corrupt', index }
-    const size = imageSize(data, mime)
-    if (!size) return { error: 'corrupt', index }
-    if (
-      Math.max(size.width, size.height) > SITE_REVIEW_SHOT_MAX_SIDE ||
-      size.width * size.height > SITE_REVIEW_SHOT_MAX_PIXELS
-    )
-      return { error: 'size', index }
-    shots.push({ mime, data })
+    const shot = validateReviewShot(value)
+    if ('error' in shot) return { error: shot.error, index }
+    shots.push(shot)
   }
   return { shots }
 }

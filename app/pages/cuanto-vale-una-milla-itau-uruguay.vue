@@ -62,9 +62,11 @@
           <ul class="known-list">
             <li v-for="r in MILES_EARN" :key="r.card">
               <strong>{{ r.label }}</strong
-              >: 1 milla cada US${{ r.usdPerMile }}
+              >: 1 milla cada US$&nbsp;{{ r.usdPerMile }}
             </li>
-            <li>Anualidad del crédito: UI {{ ITAU_ANNUAL_FEE_UI }} ≈ ${{ fmtPesos(annualFee) }}</li>
+            <li>
+              Anualidad del crédito: UI {{ ITAU_ANNUAL_FEE_UI }} ≈ $&nbsp;{{ fmtPesos(annualFee) }}
+            </li>
             <li>Las millas vencen a los 5 años</li>
           </ul>
         </div>
@@ -185,7 +187,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" sm="6" md="3">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="usdRate"
             type="number"
@@ -198,7 +200,7 @@
             hide-details
           />
         </VCol>
-        <VCol v-if="card === 'debito'" cols="6" sm="6" md="3">
+        <VCol v-if="card === 'debito'" cols="12" sm="6" md="3">
           <VTextField
             v-model.number="transfersPerMonth"
             type="number"
@@ -210,7 +212,7 @@
             hide-details
           />
         </VCol>
-        <VCol v-else cols="6" sm="6" md="3">
+        <VCol v-else cols="12" sm="6" md="3">
           <VTextField
             v-model.number="annualCardFee"
             type="number"
@@ -223,7 +225,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" sm="6" md="3">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="mileValue"
             type="number"
@@ -253,7 +255,7 @@
               <td>
                 Rendimiento que perdés
                 <span class="muted">
-                  (${{ fmtPesos(result.averageIdleUyu) }} parados en el banco)
+                  ($&nbsp;{{ fmtPesos(result.averageIdleUyu) }} parados en el banco)
                 </span>
               </td>
               <td class="num cu-num neg">− $ {{ fmtPesos(result.lostYieldUyu) }}</td>
@@ -346,7 +348,7 @@
             <td data-label="Queda parado">$ {{ fmtPesos(row.idle) }}</td>
             <td data-label="Rendimiento perdido">$ {{ fmtPesos(row.lost) }} / mes</td>
             <td data-label="Tu milla tiene que valer">
-              <strong>${{ fmtMile(row.breakEven) }}</strong>
+              <strong>$ {{ fmtMile(row.breakEven) }}</strong>
             </td>
           </tr>
         </tbody>
@@ -534,7 +536,7 @@ const FINEPRINT = [
   {
     icon: 'mdi-cash-remove',
     title: 'La anualidad del crédito no es chica',
-    body: `El primer año es sin costo; después son UI ${ITAU_ANNUAL_FEE_UI} al año, que al valor de la UI publicado son unos $${fmtPesos(annualFee)}, en tres cuotas con IVA incluido. Prorrateada son casi $${fmtPesos(annualFee / 12)} por mes: casi la mitad de lo que las millas tienen que cubrir en el escenario de crédito. Para el débito no encontramos una anualidad publicada aparte, así que el cálculo la deja en cero.`,
+    body: `El primer año es sin costo; después son UI ${ITAU_ANNUAL_FEE_UI} al año, que al valor de la UI publicado son unos $ ${fmtPesos(annualFee)}, en tres cuotas con IVA incluido. Prorrateada son casi $ ${fmtPesos(annualFee / 12)} por mes: casi la mitad de lo que las millas tienen que cubrir en el escenario de crédito. Para el débito no encontramos una anualidad publicada aparte, así que el cálculo la deja en cero.`,
   },
 ]
 
@@ -813,10 +815,10 @@ function fmtDate(iso: string): string {
   font-size: 0.85em;
 }
 .pos {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .neg {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 
 /* Lever table: un VTable con tarjetas en el teléfono. Los encabezados parten renglón (con

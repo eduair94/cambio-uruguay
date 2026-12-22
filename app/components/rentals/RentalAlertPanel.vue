@@ -140,6 +140,7 @@
   </section>
 </template>
 <script setup lang="ts">
+import { CAR_PARTS_PATH } from '~/utils/carPartsDirectory'
 import { RENTAL_ALERT_KIND_TITLE, rentalAlertMessages } from '~/utils/rentalAlertMessages'
 import RentalAlertSummary from './RentalAlertSummary.vue'
 import { rentalAlertErrorCode } from '~/composables/useRentalAlerts'
@@ -156,6 +157,7 @@ const KIND_ICON: Record<RentalAlertKind, string> = {
   'car-search': 'mdi-car',
   'moto-search': 'mdi-motorbike',
   'sale-search': 'mdi-home-city-outline',
+  'part-search': 'mdi-car-wrench',
   'listing-watch': 'mdi-bell-ring-outline',
   'lead-search': 'mdi-card-account-phone-outline',
 }
@@ -165,6 +167,7 @@ const DIRECTORIES = [
   { label: 'findCars', to: '/autos-usados-uruguay', icon: KIND_ICON['car-search'] },
   { label: 'findSales', to: '/venta-viviendas-uruguay', icon: KIND_ICON['sale-search'] },
   { label: 'findMotos', to: '/motos-usadas-uruguay', icon: KIND_ICON['moto-search'] },
+  { label: 'findParts', to: CAR_PARTS_PATH, icon: KIND_ICON['part-search'] },
   {
     label: 'findOpportunities',
     to: '/oportunidades-inmobiliarias-uruguay?operation=rent',

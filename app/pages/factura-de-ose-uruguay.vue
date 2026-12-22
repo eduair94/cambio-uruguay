@@ -389,7 +389,6 @@ useHead(() => ({
 }
 
 .decree-quote {
-  margin: 0;
   padding-left: 1rem;
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-style: italic;

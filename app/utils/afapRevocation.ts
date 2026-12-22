@@ -179,7 +179,7 @@ export const AFAP_PATHS: readonly AfapPath[] = Object.freeze([
     label: 'Revocar la opción del artículo 8',
     what: 'Dejás sin efecto la opción que hiciste de repartir tus aportes entre el BPS y la AFAP.',
     effect:
-      'No te vas de la AFAP: cambia cómo se distribuyen los aportes. Después de revocar, aportás a la AFAP sólo por la parte del sueldo que supera el tope A ($ 96.279 según el BPS en agosto de 2026).',
+      'No te vas de la AFAP: cambia cómo se distribuyen los aportes. Después de revocar, aportás a la AFAP sólo por la parte del sueldo que supera el tope A ($\u00A096.279 según el BPS en agosto de 2026).',
     icon: 'mdi-undo-variant',
   },
   {

@@ -56,6 +56,9 @@ const day = (iso: string): string => {
       )
     : LONG_DATE.format(date)
 }
+/** "de enero de 2026" para un mes, "del 11 de noviembre" para un día. */
+const tariffDate = (iso: string): string =>
+  `${/^\d{4}-\d{2}$/.test(iso) ? 'de' : 'del'} ${day(iso)}`
 
 const source = computed(() => ARMADOR_SOURCES.find(s => s.id === props.entry.source)!)
 // Relevado a mano no es lo mismo que tarifa publicada: sin precios, sólo se relevó que existe.
@@ -290,7 +293,7 @@ async function loadContact() {
       <span class="ar-row__price-note">
         <template v-if="entry.source === 'editorial'">
           <template v-if="entry.prices[0]"
-            >Tarifa de {{ day(entry.prices[0].observedAt) }} ·
+            >Tarifa {{ tariffDate(entry.prices[0].observedAt) }} ·
           </template>
           <a :href="tariffSource" target="_blank" rel="noopener nofollow">fuente</a>
         </template>
@@ -318,7 +321,7 @@ async function loadContact() {
           v-if="contactState !== 'done'"
           variant="text"
           color="primary"
-          class="cu-btn-flush"
+          class="cu-btn-flush text-none"
           :loading="contactState === 'loading'"
           prepend-icon="mdi-phone-outline"
           @click="loadContact"

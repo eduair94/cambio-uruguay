@@ -8,8 +8,8 @@
       </h1>
       <p class="text-body-1 text-medium-emphasis mb-4">
         Hoy los eléctricos pagan 0 % sin importar el precio. Desde 2027 van a pagar
-        <strong>0, 5 o 9 %</strong> según el <strong>valor en aduana</strong> de la unidad importada
-        —no el precio de venta—, con el corte en <strong>US$ 19.000</strong> y
+        <strong>0, 5 o 9&nbsp;%</strong> según el <strong>valor en aduana</strong> de la unidad
+        importada —no el precio de venta—, con el corte en <strong>US$ 19.000</strong> y
         <strong>US$ 27.000</strong>. Para los híbridos de valor en aduana bajo (hasta US$ 19.000) no
         cambia absolutamente nada: siguen con la misma tasa de hoy.
       </p>
@@ -176,8 +176,8 @@
         <strong>híbridos</strong> del decreto nuevo son <strong>idénticas</strong> a las de hoy — no
         cambia nada. El 0 % del tramo bajo (hasta US$ 19.000) es exclusivo de los
         <strong>eléctricos puros</strong>, que pasan a pagar 5 % o 9 % recién por encima de ese
-        umbral. Para los híbridos, lo que cambia empieza en US$ 19.001: ahí un enchufable de hasta
-        2.500 cc pasa de 2 % a 7 %, y por encima de US$ 27.000 a 11 %.
+        umbral. Para los híbridos, lo que cambia empieza en US$&nbsp;19.001: ahí un enchufable de
+        hasta 2.500 cc pasa de 2 % a 7 %, y por encima de US$&nbsp;27.000 a 11&nbsp;%.
       </VAlert>
     </section>
 
@@ -209,7 +209,7 @@
     <section class="mb-8">
       <h2 class="section-heading mb-1">Por qué "9 % de IMESI" no es "el auto sube 9 %"</h2>
       <VCard variant="flat" class="practica pa-5">
-        <ul class="practica-list">
+        <ul class="practica-list mb-0">
           <li>
             <strong>El hecho generador no sos vos.</strong> El Título 11 del Texto Ordenado 2023
             grava "la primera enajenación" de estos bienes, y los contribuyentes son "los
@@ -251,8 +251,8 @@
           El decreto habla siempre de "valor en aduana en ocasión de la importación", nunca de
           precio de venta. Según <strong>Martín Vallcorba</strong>, subsecretario del MEF
           (1°/7/2026), US$ 19.000 de valor en aduana "equivale a un precio de venta al público de
-          entre 29.000 y 30.000 dólares, dependiendo del modelo", con precios finales "un 50 % o 60
-          % mayores" al valor en aduana. Pero el propio Vallcorba aclaró el límite de esa
+          entre 29.000 y 30.000 dólares, dependiendo del modelo", con precios finales "un 50&nbsp;%
+          o 60&nbsp;% mayores" al valor en aduana. Pero el propio Vallcorba aclaró el límite de esa
           equivalencia: <strong>"no hay una regla única"</strong> para convertir el valor de aduana
           en el precio que le llega al consumidor.
         </p>
@@ -391,7 +391,7 @@
     <section class="mb-8">
       <h2 class="section-heading mb-1">Qué preguntar antes de firmar</h2>
       <VCard variant="flat" class="practica pa-5 mb-4">
-        <ul class="practica-list">
+        <ul class="practica-list mb-0">
           <li>
             <strong>El valor en aduana declarado de esa unidad.</strong> Es el único número que
             decide el tramo. No sirve el precio de lista ni el precio bonificado.
@@ -411,7 +411,7 @@
       </VCard>
 
       <p class="text-body-2 text-medium-emphasis mb-2">Para seguir la cuenta completa:</p>
-      <ul class="practica-list">
+      <ul class="practica-list mb-0">
         <li>
           <NuxtLink to="/guias/costos-de-tener-auto-uruguay">Cuánto cuesta tener un auto</NuxtLink>
           — el gasto mensual, más allá del precio de compra.
@@ -550,7 +550,7 @@ function buildBracketRows(bracket: CustomsBracket): MatrixRow[] {
     },
     ...ENGINE_ROWS.map(row => ({
       label: `${row} · ${rangeLabel(row)}`,
-      electric: 'No aplica',
+      electric: 'No\u00A0aplica',
       a: pct(m.hybrid.a[row]),
       b: pct(m.hybrid.b[row]),
       c: pct(m.hybrid.c[row]),
@@ -574,7 +574,7 @@ const todayRows: MatrixRow[] = [
   },
   ...ENGINE_ROWS.map(row => ({
     label: `${row} · ${rangeLabel(row)}`,
-    electric: 'No aplica',
+    electric: 'No\u00A0aplica',
     a: pct(DECREE_390_2021_CURRENT_RATES.hybrid.a[row]),
     b: pct(DECREE_390_2021_CURRENT_RATES.hybrid.b[row]),
     c: pct(DECREE_390_2021_CURRENT_RATES.hybrid.c[row]),
@@ -660,7 +660,6 @@ useHead(() => ({
   border-radius: 12px;
 }
 .practica-list {
-  margin: 0;
   padding-left: 18px;
   display: flex;
   flex-direction: column;

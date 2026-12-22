@@ -105,7 +105,7 @@
         </VCol>
       </VRow>
 
-      <p class="note-text mt-6 mb-0">
+      <p class="minor-note mb-0">
         <strong>Si el pasaporte es para un menor, el arancel no es todo lo que cambia.</strong> Un
         chico que viaja con pasaporte uruguayo común vigente no necesita el permiso de menor que
         Migración exige cuando viaja con cédula —el artículo 18 del Decreto 394/009 exceptúa
@@ -254,7 +254,7 @@ const localePath = useLocalePath()
 const pares = PASSPORT_PAIRS
 
 const PESOS = new Intl.NumberFormat('es-UY', { minimumFractionDigits: 0 })
-const pesos = (amount: number) => `$${PESOS.format(amount)}`
+const pesos = (amount: number) => `$\u00A0${PESOS.format(amount)}`
 
 /** «2,2» — con una decimal, que es toda la precisión que aguanta un cociente de dos aranceles. */
 const veces = (pair: PassportPair) =>
@@ -409,6 +409,11 @@ useHead(() => ({
 }
 .applicant-link:hover {
   text-decoration: var(--cu-link-hover, underline);
+}
+
+.minor-note {
+  margin-top: 24px;
+  line-height: 1.6;
 }
 
 .sources-list {

@@ -19,7 +19,7 @@
 
     <!-- Entradas -->
     <VCard variant="elevated" class="pa-4 pa-sm-6 mb-6">
-      <div class="cv-section-title">Tu situación</div>
+      <div class="cv-section-title mb-4">Tu situación</div>
       <VRow class="mb-1">
         <VCol cols="12" md="4">
           <VTextField
@@ -34,7 +34,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="12" md="4">
+        <VCol cols="12" md="3">
           <VSelect
             v-model="situation"
             :items="situationItems"
@@ -44,7 +44,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" md="2">
+        <VCol cols="12" sm="6" md="3">
           <VSelect
             v-model="city"
             :items="cityItems"
@@ -54,7 +54,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" md="2">
+        <VCol cols="12" sm="6" md="2">
           <VSelect
             v-model="housing"
             :items="housingItems"
@@ -67,7 +67,7 @@
       </VRow>
 
       <VRow>
-        <VCol v-if="situation === 'familia'" cols="6" md="3">
+        <VCol v-if="situation === 'familia'" cols="12" sm="6" md="3">
           <VTextField
             v-model.number="children"
             type="number"
@@ -79,7 +79,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" md="3">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="savingsNow"
             type="number"
@@ -111,7 +111,7 @@
         </VCol>
       </VRow>
 
-      <div class="cv-section-title mt-5">Tus deudas</div>
+      <div class="cv-section-title mt-5 mb-2">Tus deudas</div>
       <p class="text-body-2 text-medium-emphasis mb-3">
         No hace falta que sepas la tasa: elegí el tipo y se completa con la
         <strong>tasa media</strong> que publica el BCU para ese segmento. Es la media y no el tope,
@@ -121,7 +121,7 @@
 
       <div v-for="(debt, i) in debts" :key="debt.id" class="cv-debt mb-3 pa-3">
         <VRow dense>
-          <VCol cols="12" md="4">
+          <VCol cols="12" class="mb-2">
             <VSelect
               v-model="debt.kind"
               :items="debtKindItems"
@@ -132,7 +132,7 @@
               persistent-hint
             />
           </VCol>
-          <VCol cols="6" md="3">
+          <VCol cols="6" md="4">
             <VTextField
               v-model.number="debt.balance"
               type="number"
@@ -145,7 +145,7 @@
               hide-details
             />
           </VCol>
-          <VCol cols="6" md="2">
+          <VCol cols="6" md="4">
             <VTextField
               v-model.number="debt.minPayment"
               type="number"
@@ -158,7 +158,7 @@
               hide-details
             />
           </VCol>
-          <VCol cols="6" md="2">
+          <VCol cols="6" md="3">
             <VTextField
               v-model.number="debt.annualRatePct"
               type="number"
@@ -249,7 +249,8 @@
       <p class="text-body-2 text-medium-emphasis mb-4">
         De tus {{ formatUYU(plan.budget.income, 0) }}, lo esencial y los mínimos son obligación:
         quedan <strong>{{ formatUYU(plan.pot, 0) }}</strong> para repartir. Un paso con
-        <strong>$0</strong> igual se muestra: que le toque cero este mes es parte de la respuesta.
+        <strong>$&nbsp;0</strong> igual se muestra: que le toque cero este mes es parte de la
+        respuesta.
       </p>
 
       <div class="table-scroll">
@@ -263,7 +264,7 @@
           </thead>
           <tbody>
             <tr v-for="step in plan.steps" :key="step.id">
-              <td data-label="Paso">
+              <td data-label="">
                 <strong>{{ step.label }}</strong>
                 <VChip v-if="step.committed" size="x-small" variant="tonal" class="ml-1">
                   obligación
@@ -314,7 +315,7 @@
           </thead>
           <tbody>
             <tr v-for="row in rateRows" :key="row.label">
-              <td data-label="Tasa">{{ row.label }}</td>
+              <td data-label="">{{ row.label }}</td>
               <td data-label="Valor" class="text-right">{{ row.value }}</td>
               <td data-label="Fuente">{{ row.source }}</td>
             </tr>
@@ -364,7 +365,7 @@ import { VSlider } from 'vuetify/components'
 import { computed, ref } from 'vue'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { estimateBudget, type City, type Housing, type Situation } from '~/utils/costOfLiving'
-import { formatUYU } from '~/utils/format'
+import { formatNumber, formatUYU } from '~/utils/format'
 import {
   LIFE_PLAN_DEBT_KINDS,
   LIFE_PLAN_EMERGENCY_MONTHS_DEFAULT,
@@ -470,7 +471,8 @@ const plan = computed(() =>
 
 const bestPct = computed(() => lifePlanBestRealNet(lifePlanReturns(rates.value))?.pct ?? null)
 
-const pctText = (n: number | null): string => (n === null ? 'sin dato' : `${n.toFixed(2)} %`)
+const pctText = (n: number | null): string =>
+  n === null ? 'sin dato' : `${formatNumber(n)}\u00A0%`
 
 const dateText = (iso: string | null): string => {
   if (!iso) return 'sin fecha'
@@ -654,7 +656,6 @@ useHead(() => ({
 }
 .cv-section-title {
   font-weight: 700;
-  margin-bottom: 0.5rem;
 }
 .cv-label {
   display: block;

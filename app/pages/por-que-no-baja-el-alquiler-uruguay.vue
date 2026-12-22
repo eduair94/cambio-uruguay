@@ -23,12 +23,14 @@
 
     <!-- The counterintuitive fact -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">El 19,5 % que todos citan no está donde se cree</h2>
+      <h2 class="text-h5 font-weight-bold mb-2">
+        El 19,5&nbsp;% que todos citan no está donde se cree
+      </h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         El Censo {{ CENSUS_YEAR }} relevó
         <strong>{{ formatInt(TOTAL_DWELLINGS) }} viviendas</strong> en el país y encontró un
-        <strong>{{ NATIONAL_VACANCY_PCT }} %</strong> desocupadas. Ese promedio esconde dos países
-        distintos.
+        <strong>{{ formatInt(NATIONAL_VACANCY_PCT) }}&nbsp;%</strong> desocupadas. Ese promedio
+        esconde dos países distintos.
       </p>
 
       <VCard variant="flat" class="results-card cu-panel pa-0">
@@ -51,7 +53,7 @@
             >
               <td data-label="" class="font-weight-medium">{{ d.department }}</td>
               <td data-label="Viviendas vacías" class="text-right">
-                <strong>{{ d.vacancyPct }} %</strong>
+                <strong>{{ formatInt(d.vacancyPct) }}&nbsp;%</strong>
               </td>
               <td data-label="Por qué" class="cu-cell-prose text-medium-emphasis">{{ d.note }}</td>
             </tr>
@@ -60,12 +62,12 @@
       </VCard>
 
       <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
-        Montevideo es el departamento con <strong>menos</strong> vivienda vacía del país: 9,6 %, con
-        el 90,4 % de las viviendas ocupadas. El promedio nacional lo empujan Maldonado (45,2 %) y
-        Rocha (42,1 %), donde la vivienda vacía es casa de temporada. Esas casas se alquilan bajo
-        otro régimen: el
+        Montevideo es el departamento con <strong>menos</strong> vivienda vacía del país:
+        9,6&nbsp;%, con el 90,4&nbsp;% de las viviendas ocupadas. El promedio nacional lo empujan
+        Maldonado (45,2&nbsp;%) y Rocha (42,1&nbsp;%), donde la vivienda vacía es casa de temporada.
+        Esas casas se alquilan bajo otro régimen: el
         <NuxtLink :to="localePath('/alquiler-de-temporada-uruguay')" class="cu-link">
-          contrato por temporada </NuxtLink
+          contrato por temporada</NuxtLink
         >, que la ley define por el lugar y por un plazo máximo de 120 días.
       </VAlert>
     </section>
@@ -91,8 +93,12 @@
           <tbody>
             <tr v-for="r in VACANCY_REASONS" :key="r.label">
               <td data-label="" class="font-weight-medium">{{ r.label }}</td>
-              <td data-label="Montevideo" class="text-right">{{ r.montevideoPct }} %</td>
-              <td data-label="Maldonado" class="text-right">{{ r.maldonadoPct }} %</td>
+              <td data-label="Montevideo" class="text-right">
+                {{ formatInt(r.montevideoPct) }}&nbsp;%
+              </td>
+              <td data-label="Maldonado" class="text-right">
+                {{ formatInt(r.maldonadoPct) }}&nbsp;%
+              </td>
               <td data-label="Qué significa" class="cu-cell-prose text-medium-emphasis">
                 {{ r.detail }}
               </td>
@@ -117,7 +123,7 @@
         <VCol v-for="b in PROMOTED_HOUSING_BENEFITS" :key="b.tax" cols="12" md="4">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="benefit-h">{{ b.tax }}</div>
-            <div class="benefit-n">{{ b.benefit }}</div>
+            <div class="benefit-n">{{ b.benefit.replace(' %', '\u00A0%') }}</div>
             <VChip size="x-small" variant="tonal" color="info" class="mb-3">
               {{ b.duration }}
             </VChip>

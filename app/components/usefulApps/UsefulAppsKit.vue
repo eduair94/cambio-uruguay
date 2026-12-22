@@ -190,6 +190,8 @@ function onTab(event: MouseEvent, tab: UsefulAppCategoryId) {
 }
 .ua-kit__body {
   display: grid;
+  flex: 1;
+  align-content: start;
   gap: 8px;
   min-width: 0;
 }
@@ -214,9 +216,10 @@ function onTab(event: MouseEvent, tab: UsefulAppCategoryId) {
   gap: 8px;
   align-items: center;
 }
+/* The name fills the icon line, so the store buttons always share the next one. */
 .ua-kit__app-name {
+  flex: 1 1 calc(100% - 44px);
   min-width: 0;
-  margin-right: 4px;
   color: rgb(var(--v-theme-link));
   font-weight: 600;
 }

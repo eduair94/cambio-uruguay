@@ -179,7 +179,7 @@ async function submit() {
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
   font-size: 0.95rem;
   font-weight: 600;
 }

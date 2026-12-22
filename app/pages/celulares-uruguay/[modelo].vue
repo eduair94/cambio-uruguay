@@ -188,7 +188,7 @@ hay un precio para hoy).
         <DecimalField
           v-model="manualUsPriceUsd"
           thousands
-          label="Precio en EE.UU. (US$, sin impuesto de venta)"
+          label="Precio en EE.UU. (US$)"
           density="compact"
           variant="outlined"
           style="max-width: 320px"
@@ -196,7 +196,7 @@ hay un precio para hoy).
         />
         <p class="hint">
           No tenemos un precio de referencia de EE.UU. para este modelo: escribí el que viste en la
-          tienda para calcular la cuenta.
+          tienda, sin el impuesto de venta, para calcular la cuenta.
         </p>
       </div>
 
@@ -789,10 +789,10 @@ useHead(() => {
   font-weight: 600;
 }
 .offer-move.is-down {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .offer-move.is-up {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 
 /* Bandas */

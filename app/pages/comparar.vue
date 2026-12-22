@@ -10,7 +10,7 @@
                 <v-icon size="32" color="primary">mdi-chart-multiple</v-icon>
               </v-avatar>
               <div>
-                <h1 class="text-h5 text-sm-h4 font-weight-bold text-white mb-1">
+                <h1 class="text-h5 text-sm-h4 font-weight-bold text-white mb-2">
                   {{ $t('compare.title') }}
                 </h1>
                 <p class="text-body-2 text-grey-lighten-2 mb-0">
@@ -90,7 +90,7 @@
     <!-- Empty selection -->
     <v-row v-else-if="selectedOrigins.length === 0">
       <v-col cols="12">
-        <v-alert type="info" variant="tonal" class="ma-2" data-testid="compare-empty">
+        <v-alert type="info" variant="tonal" data-testid="compare-empty">
           {{ $t('compare.pickHouses') }}
         </v-alert>
       </v-col>

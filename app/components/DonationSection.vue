@@ -53,7 +53,7 @@
           <AdFreeLink
             placement="donation-section"
             variant="button"
-            class="ml-1 align-self-center"
+            class="ml-4 align-self-center"
           />
         </div>
       </div>
@@ -87,13 +87,9 @@ const fixTitle = (text: string) => {
   transition: transform 0.2s ease;
 }
 
-.donation_logo:hover img {
-  transform: scale(1.1);
-}
-
 .donation_img {
-  max-width: 50px;
+  width: 50px;
   height: 50px;
-  width: auto;
+  object-fit: contain;
 }
 </style>

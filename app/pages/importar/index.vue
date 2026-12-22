@@ -5,13 +5,13 @@
         <VCol cols="12" md="10" lg="9">
           <!-- Encabezado -->
           <VCard variant="elevated" class="overflow-hidden mb-6" elevation="8">
-            <div class="bg-gradient-tool pa-6 on-dark">
+            <div class="cu-band pa-6 on-dark">
               <div class="d-flex align-center ga-4 flex-wrap">
                 <VAvatar size="56" class="d-none d-md-flex bg-white">
                   <VIcon size="32" color="primary">mdi-package-variant-closed</VIcon>
                 </VAvatar>
                 <div>
-                  <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+                  <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
                     Importar a Uruguay según qué compres
                   </h1>
                   <p class="text-body-1 text-grey-lighten-2 mb-0 hub-lead">
@@ -206,6 +206,8 @@ useHead({
 </script>
 
 <style scoped>
+/* El degradado de este nombre es scoped de ToolShell y acá no llega: sin fondo propio, el texto blanco
+   de la cabecera caía sobre la tarjeta blanca del tema claro. */
 .hub-lead,
 .category-desc {
   line-height: 1.7;

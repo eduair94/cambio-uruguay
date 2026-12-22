@@ -337,6 +337,8 @@ function tableTitle(t: Table): string {
   return t.Nombre.length > 90 ? `${t.Nombre.slice(0, 88)}…` : t.Nombre
 }
 
+const countLabel = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`
+
 async function guard(fn: () => Promise<void>) {
   busy.value = true
   error.value = ''
@@ -359,10 +361,8 @@ async function runExample(ex: IneExample) {
   result.value = null
   await guard(async () => {
     setStatus(0, 0)
-    const r1 = await call(
-      'ine_select_operation',
-      { queries: ex.search },
-      d => `${d.operations.length} operaciones`
+    const r1 = await call('ine_select_operation', { queries: ex.search }, d =>
+      countLabel(d.operations.length, 'operación', 'operaciones')
     )
     operations.value = r1.operations
     const op = r1.operations.find((o: Op) => o.Codigo === ex.operation) ?? r1.operations[0]
@@ -381,7 +381,7 @@ async function loadTables(ex: IneExample | null) {
   const r2 = await call(
     'ine_select_multiple_tables',
     { requests: [{ operation_id: operationId.value }] },
-    d => `${d.results[0].tables.length} tablas disponibles`
+    d => countLabel(d.results[0].tables.length, 'tabla disponible', 'tablas disponibles')
   )
   tables.value = r2.results[0].tables
   const t = pickByWords(tables.value, ex?.table ?? [], tt => `${tt.Nombre} ${tt.Archivo}`)
@@ -740,7 +740,7 @@ onMounted(() => {
 
 .ine-log__entry--blocked .ine-log__reply,
 .ine-log__entry--error .ine-log__reply {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
   font-weight: 600;
 }
 
@@ -749,7 +749,7 @@ onMounted(() => {
   gap: 8px;
   align-items: flex-start;
   margin-top: 16px;
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
   font-size: 0.875rem;
 }
 

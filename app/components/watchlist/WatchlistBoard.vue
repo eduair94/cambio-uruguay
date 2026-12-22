@@ -282,11 +282,11 @@ function driftIcon(pct: number): string {
 }
 
 .wl-drift-good {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 
 .wl-drift-bad {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 
 .wl-actions {

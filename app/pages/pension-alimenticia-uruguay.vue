@@ -312,7 +312,7 @@ const bpc = URUGUAY.bpc
 const floorUyu = universalFloorUyu()
 
 const moneyFmt = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 })
-const money = (n: number) => `$${moneyFmt.format(Math.round(n))}`
+const money = (n: number) => `$\u00A0${moneyFmt.format(Math.round(n))}`
 
 const verifiedAt = new Date(`${CHILD_SUPPORT_VERIFIED_AT}T00:00:00Z`).toLocaleDateString('es-UY', {
   day: 'numeric',

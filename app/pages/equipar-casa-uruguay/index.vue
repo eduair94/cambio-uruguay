@@ -13,7 +13,7 @@ planner is client state only and never persists.
       <p class="eyebrow">{{ c.eyebrow }}</p>
       <h1>{{ c.title }}</h1>
       <p class="lead">{{ c.intro }}</p>
-      <p v-if="asOf" class="as-of">{{ c.updated.replace('{date}', asOf) }}</p>
+      <p v-if="asOf" class="as-of">{{ c.updated.replace('{date}', formatIsoDay(asOf, locale)) }}</p>
       <p class="header-cta">
         <NuxtLink :to="localePath(EQUIPAR_PRODUCTOS_PATH)" class="cat-more">{{
           c.listingsCta
@@ -39,7 +39,7 @@ planner is client state only and never persists.
           <p class="basket-total">
             <span class="amount">{{ equiparMoney(basket.totalUyu) }}</span>
             <span v-if="basket.totalUsd" class="usd">
-              USD {{ basket.totalUsd.toLocaleString('es-UY') }}
+              US$&nbsp;{{ basket.totalUsd.toLocaleString('es-UY') }}
             </span>
           </p>
           <p class="basket-count">
@@ -323,6 +323,7 @@ planner is client state only and never persists.
 
 <script setup lang="ts">
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
+import { formatIsoDay } from '~/utils/format'
 import { EQUIPAR_PATH, EQUIPAR_THREAD } from '~/utils/equiparCopy'
 import { equiparCategoryPage, isEquiparCategorySlug } from '~/utils/equiparCategoryPages'
 import { EQUIPAR_PRODUCTOS_PATH, equiparProductoPath } from '~/utils/equiparProductos'
@@ -777,9 +778,13 @@ useHead(() => ({
   place-items: center;
   /* Reserved from the first paint: a photo that arrives late must not push the prices down. */
   aspect-ratio: 16 / 9;
+  position: relative;
   background: rgba(var(--v-theme-on-surface), 0.04);
 }
+/* Fuera del flujo: una foto vertical estiraba el marco y los nombres de la fila no coincidían. */
 .cat-media img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -888,7 +893,7 @@ useHead(() => ({
 }
 .saving {
   font-weight: 700;
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 /*
  * This is the text that says we do NOT have a price. The first production build had it at
@@ -1021,7 +1026,7 @@ useHead(() => ({
   border-bottom: 1px solid rgba(var(--v-border-color), 0.15);
 }
 .source-list li.failed {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 .related-list {
   display: grid;
@@ -1047,8 +1052,8 @@ useHead(() => ({
 }
 
 /* El enlace al buscador de avisos, debajo del "ver precios" de cada tarjeta y en el encabezado. */
-.cat-more--avisos {
-  margin-left: 12px;
+.cat-more:has(+ .cat-more--avisos) {
+  margin-inline-end: 12px;
 }
 .header-cta {
   margin: 8px 0 0;

@@ -277,7 +277,7 @@ import type { DataTableToolsHeader } from '~/utils/tableTools'
 const localePath = useLocalePath()
 
 const PESOS = new Intl.NumberFormat('es-UY', { minimumFractionDigits: 0 })
-const pesos = (amount: number) => `$${PESOS.format(amount)}`
+const pesos = (amount: number) => `$\u00A0${PESOS.format(amount)}`
 
 const FECHA = new Intl.DateTimeFormat('es-UY', {
   day: 'numeric',

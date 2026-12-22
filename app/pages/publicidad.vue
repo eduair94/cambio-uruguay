@@ -309,16 +309,11 @@ useHead({
   border-radius: 12px;
 }
 
-.publicidad-contact__text,
-.publicidad-contact__note {
-  margin-top: 0;
-}
-
 .publicidad-contact__mail {
   color: var(--cu-primary-ink);
   text-decoration: none;
   font-weight: 700;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .publicidad-contact__mail:hover {
@@ -326,6 +321,11 @@ useHead({
 }
 
 @media (max-width: 599.98px) {
+  /* At the heading size the address does not fit one line of a phone. */
+  .publicidad-contact__mail {
+    font-size: 1rem;
+  }
+
   .publicidad-format__facts {
     grid-template-columns: 1fr;
     gap: 2px 0;

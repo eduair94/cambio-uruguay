@@ -19,7 +19,13 @@
           {{ group.label }}
         </h2>
         <VRow>
-          <VCol v-for="cur in group.items" :key="cur.slug" cols="12" sm="6" md="4">
+          <VCol
+            v-for="cur in group.items"
+            :key="cur.slug"
+            cols="12"
+            sm="6"
+            :md="group.items.length === 4 ? 6 : 4"
+          >
             <VCard
               :to="localePath(`/cotizacion/${cur.slug}`)"
               class="h-100 cur-card"
@@ -33,7 +39,9 @@
                   </VAvatar>
                 </template>
                 <VCardTitle class="text-body-1 font-weight-bold">{{ cur.name }}</VCardTitle>
-                <VCardSubtitle v-if="cur.count">{{ cur.count }} casas de cambio</VCardSubtitle>
+                <VCardSubtitle v-if="cur.count"
+                  >{{ cur.count }} {{ cur.count === 1 ? 'casa' : 'casas' }} de cambio</VCardSubtitle
+                >
                 <VCardSubtitle v-else>Cotización de referencia</VCardSubtitle>
               </VCardItem>
               <VCardText class="pt-0">

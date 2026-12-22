@@ -300,7 +300,7 @@
           <tbody>
             <tr v-for="row in siblingRows" :key="row.key">
               <td data-label="">{{ row.label }}</td>
-              <td data-label="Viviendas" class="text-right">{{ marketCount(row.n) }}</td>
+              <td :data-label="unitCapitalized" class="text-right">{{ marketCount(row.n) }}</td>
               <td data-label="Mediana" class="text-right">
                 {{ marketMoney(row.med, seriesCurrency) }}
               </td>
@@ -331,7 +331,7 @@
               <VBtn
                 variant="text"
                 density="comfortable"
-                class="mover-btn"
+                class="mover-btn cu-btn-flush"
                 @click="selectKey(mover.key)"
               >
                 {{ mover.label
@@ -339,10 +339,12 @@
                   &nbsp;({{ mover.currency === 'UYU' ? 'pesos' : 'dólares' }})</span
                 >
               </VBtn>
-              <span class="mover-pct">{{ marketPct(mover.chg) }}</span>
-              <span class="text-caption text-medium-emphasis"
-                >&nbsp;· {{ marketCount(mover.pairs) }} avisos</span
-              >
+              <span class="text-no-wrap">
+                <span class="mover-pct">{{ marketPct(mover.chg) }}</span>
+                <span class="text-caption text-medium-emphasis"
+                  >&nbsp;· {{ marketCount(mover.pairs) }} avisos</span
+                >
+              </span>
             </li>
           </ul>
         </div>
@@ -891,7 +893,7 @@ const histMissingText = computed(() =>
 .mover-btn {
   text-transform: none;
   letter-spacing: normal;
-  padding-inline: 4px;
+  min-width: 0;
 }
 .mover-pct {
   font-weight: 600;

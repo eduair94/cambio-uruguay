@@ -276,7 +276,7 @@
               persistent-hint
             />
           </VCol>
-          <VCol cols="6" sm="3">
+          <VCol cols="12" sm="6" md="3">
             <VTextField
               v-model.number="antiguedad"
               type="number"
@@ -288,7 +288,7 @@
               hide-details
             />
           </VCol>
-          <VCol cols="6" sm="3">
+          <VCol cols="12" sm="6" md="3">
             <VTextField
               v-model.number="hijos"
               type="number"
@@ -300,7 +300,7 @@
               hide-details
             />
           </VCol>
-          <VCol cols="12" sm="6">
+          <VCol cols="12" md="6">
             <VSwitch
               v-model="conyugeACargo"
               color="primary"
@@ -312,6 +312,7 @@
               v-model="restarIrpf"
               color="primary"
               density="compact"
+              class="mt-2"
               hide-details
               label="Restar también la retención de IRPF del mes (hipótesis, no norma)"
             />
@@ -365,7 +366,7 @@
             <dd>−{{ formatUYU(sim.jubilatorio, 0) }}</dd>
           </div>
           <div class="slip__row is-sub">
-            <dt>FONASA ({{ sim.fonasaRate }} %)</dt>
+            <dt>FONASA ({{ sim.fonasaRate.toLocaleString('es-UY') }}&nbsp;%)</dt>
             <dd>−{{ formatUYU(sim.fonasa, 0) }}</dd>
           </div>
           <div class="slip__row is-sub">
@@ -622,7 +623,6 @@ useHead(() => ({
 .sources-note,
 .sim-note {
   max-width: 72ch;
-  margin-top: 0;
 }
 .callout-text,
 .note-text,
@@ -693,7 +693,7 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
 }
 .slip {
-  margin: 0;
+  margin-bottom: 0;
   display: grid;
   gap: 4px;
   max-width: 560px;

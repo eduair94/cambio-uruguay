@@ -60,12 +60,12 @@
           </div>
           <VTextField
             v-model="draft.ingreso"
-            label="Ingreso del hogar por mes ($, nominal)"
+            label="Ingreso mensual del hogar ($)"
             inputmode="numeric"
             placeholder="Ej. 90000"
             density="comfortable"
             variant="outlined"
-            hint="Lo que figura en los recibos, sumando a todos los que aportan."
+            hint="Nominal: lo que figura en los recibos, sumando a todos los que aportan."
             persistent-hint
           />
           <VTextField
@@ -342,7 +342,7 @@
     </VRow>
 
     <section class="mt-10">
-      <h2 class="text-h5 mb-3">Antes de firmar</h2>
+      <h2 class="text-h5 font-weight-bold mb-3">Antes de firmar</h2>
       <ol class="housing-checklist pl-5">
         <li v-for="item in HOUSING_ADVISOR_CHECKLIST" :key="item.title" class="mb-3">
           <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ item.title }}</h3>
@@ -364,8 +364,8 @@
     </section>
 
     <section class="mt-10">
-      <h2 class="text-h5 mb-3">Cómo se calcula</h2>
-      <ul class="text-body-1 pl-5">
+      <h2 class="text-h5 font-weight-bold mb-3">Cómo se calcula</h2>
+      <ul class="housing-method text-body-1 pl-5 mb-4">
         <li>
           <strong>Los precios.</strong> Para cada barrio, la mediana de lo que se pide por
           {{ bedroomsText }}: alquileres de los avisos de los últimos diez días y ventas de los
@@ -799,6 +799,9 @@ useHead({
   grid-template-columns: 130px 110px 1fr;
   align-items: center;
   gap: 8px;
+}
+.housing-method li + li {
+  margin-top: 12px;
 }
 .housing-checklist {
   max-width: 820px;

@@ -211,7 +211,7 @@
       <p class="renewal-text cu-links text-body-2 text-medium-emphasis mt-4 mb-0">
         Dos ejemplos de página consular:
         <template v-for="(example, index) in ABROAD_EXAMPLES" :key="example.url">
-          <template v-if="index">·</template>
+          <template v-if="index">{{ ' · ' }}</template>
           <a :href="example.url" target="_blank" rel="noopener noreferrer">{{ example.label }}</a>
         </template>
       </p>

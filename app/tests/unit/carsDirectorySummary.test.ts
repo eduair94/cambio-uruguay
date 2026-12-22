@@ -341,7 +341,7 @@ describe('carsDirectoryFaq', () => {
       'El precio mediano pedido es US$ 12.490 y la mitad de los avisos pide entre US$ 8.900 y US$ 18.000. Sale de 19.568 avisos publicados en dólares, medidos el 19 de noviembre de 2026. Son precios pedidos en avisos, no precios de venta cerrados.'
     )
     expect(answer('autos-menos-de')).toContain(
-      '686 avisos publicados en dólares piden menos de US$ 5.000 (3,5 % del total)'
+      '686 avisos publicados en dólares piden menos de US$ 5.000 (3,5\u00A0% del total)'
     )
     expect(answer('autos-menos-de')).toContain('3.089 piden de US$ 5.000 a US$ 7.999')
     expect(answer('autos-presupuesto')).toMatch(
@@ -351,16 +351,16 @@ describe('carsDirectoryFaq', () => {
       /^Chevrolet Onix \(652 avisos, mediana US\$ 12\.700\), Peugeot 208 \(477, US\$ 11\.990\) y Volkswagen Gol \(477, US\$ 10\.000\)\./
     )
     expect(answer('autos-departamentos')).toBe(
-      'De los avisos publicados en dólares, el 49 % está en Montevideo, el 22 % en Canelones y el 6 % en Maldonado. Después vienen Colonia, Paysandú y San José.'
+      'De los avisos publicados en dólares, el 49\u00A0% está en Montevideo, el 22\u00A0% en Canelones y el 6\u00A0% en Maldonado. Después vienen Colonia, Paysandú y San José.'
     )
     expect(answer('autos-fuentes')).toBe(
       'De los 21.950 avisos vigentes que leemos, 17.575 están en Mercado Libre y 3.529 en Facebook Marketplace. El resto se reparte entre Carper (231) y Clasiautos (211). El mismo auto publicado en más de una fuente se muestra una sola vez.'
     )
     expect(answer('autos-automotora-o-dueno')).toBe(
-      'Por el mismo modelo y año, una automotora pide 2,2 % más que un dueño. De los avisos publicados en dólares, el 47 % es de automotoras y el 53 %, de dueños.'
+      'Por el mismo modelo y año, una automotora pide 2,2\u00A0% más que un dueño. De los avisos publicados en dólares, el 47\u00A0% es de automotoras y el 53\u00A0%, de dueños.'
     )
     expect(answer('autos-bajas-de-precio')).toBe(
-      'En los últimos 7 días 306 avisos cambiaron de precio, el 1,1 % de los publicados: 271 bajaron y 35 subieron. Los que bajaron recortaron 4,3 % en la mediana. Son cambios que vimos entre dos lecturas nuestras, no rebajas que el aviso dice tener.'
+      'En los últimos 7 días 306 avisos cambiaron de precio, el 1,1\u00A0% de los publicados: 271 bajaron y 35 subieron. Los que bajaron recortaron 4,3\u00A0% en la mediana. Son cambios que vimos entre dos lecturas nuestras, no rebajas que el aviso dice tener.'
     )
     expect(answer('autos-menos-de')).toContain(
       'Contando los publicados en pesos y los de Facebook con la moneda estimada hay más'
@@ -383,7 +383,9 @@ describe('carsDirectoryFaq', () => {
     const answer = carsDirectoryFaq(s, coverage).find(
       item => item.id === 'autos-automotora-o-dueno'
     )!.answer
-    expect(answer).toBe('Por el mismo modelo y año, una automotora pide 2,2 % más que un dueño.')
+    expect(answer).toBe(
+      'Por el mismo modelo y año, una automotora pide 2,2\u00A0% más que un dueño.'
+    )
     expect(answer).not.toContain('0 %')
   })
 

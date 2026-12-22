@@ -209,7 +209,7 @@
         compra por su banco o por un corredor, y la comisión se cobra aparte. Elegí un monto y un
         plazo para ver qué te queda con cada uno, con las tasas de la última licitación.
       </p>
-      <VRow dense class="mb-2">
+      <VRow class="mb-4">
         <VCol cols="12" sm="6">
           <VTextField
             v-model.number="amount"
@@ -593,7 +593,7 @@ import {
   lrmTitle,
   money,
   noComparableDepositSentence,
-  pct,
+  pct as pctText,
   presentValue,
   shortDay,
   sortedLatest,
@@ -604,6 +604,11 @@ import {
   type LrmSnapshotDoc,
   type LrmTermRef,
 } from '~/utils/lrm'
+
+// En la página la cifra no se separa de su «%» al final del renglón; el título y la descripción que
+// arma lrm.ts siguen con el espacio común.
+const pct = (value: number | null | undefined, decimals?: number): string =>
+  pctText(value, decimals).replace(' %', '\u00A0%')
 
 const localePath = useLocalePath()
 
@@ -896,7 +901,7 @@ const chartOptions = {
   plugins: { legend: { position: 'bottom' } },
   scales: {
     x: { ticks: { maxRotation: 0, autoSkipPadding: 16 } },
-    y: { ticks: { callback: (v: number) => `${v} %` } },
+    y: { ticks: { callback: (v: number) => `${v.toLocaleString('es-UY')} %` } },
   },
 }
 

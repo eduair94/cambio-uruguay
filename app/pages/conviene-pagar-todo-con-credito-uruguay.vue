@@ -62,11 +62,11 @@
         <div class="versus-vs">contra</div>
         <div class="versus-box versus-box--gain">
           <div class="versus-tag">Lo que ganás</div>
-          <div class="versus-num">{{ fmtNum(gainPctOfSpend) }} %</div>
+          <div class="versus-num">{{ fmtNum(gainPctOfSpend) }}&nbsp;%</div>
           <p class="versus-txt">
             del gasto, por dejarlo rindiendo {{ fmtPlain(floatDays) }} días a
-            {{ fmtNum(ratePct) }} % anual. Es el promedio del ciclo, no el plazo del vencimiento: la
-            compra del día 1 espera casi un ciclo más que la del último.
+            {{ fmtNum(ratePct) }}&nbsp;% anual. Es el promedio del ciclo, no el plazo del
+            vencimiento: la compra del día 1 espera casi un ciclo más que la del último.
           </p>
         </div>
       </div>
@@ -89,7 +89,7 @@
         que hace que la maniobra parezca buena.
       </p>
 
-      <VRow dense>
+      <VRow density="comfortable">
         <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="ingreso"
@@ -103,7 +103,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" sm="6" md="3">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="cardPct"
             type="number"
@@ -117,7 +117,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" sm="6" md="3">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="gastroPct"
             type="number"
@@ -131,7 +131,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" sm="6" md="3">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="lostDiscountPct"
             type="number"
@@ -145,10 +145,8 @@
             hide-details
           />
         </VCol>
-      </VRow>
 
-      <VRow dense class="mt-1">
-        <VCol cols="6" sm="6" md="3">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="cycleDays"
             type="number"
@@ -160,7 +158,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" sm="6" md="3">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="graceDays"
             type="number"
@@ -172,7 +170,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" sm="6" md="3">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="ratePct"
             type="number"
@@ -185,7 +183,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" sm="6" md="3">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="feePct"
             type="number"
@@ -209,7 +207,7 @@
         density="comfortable"
         variant="outlined"
         hide-details
-        class="mt-3"
+        class="mt-4"
       />
 
       <div class="calc-result mt-4">
@@ -218,44 +216,44 @@
             <tr>
               <td>
                 Rinde el gasto común
-                <span class="muted">($ {{ fmtPesos(spendGeneral) }} por mes)</span>
+                <span class="muted">($&nbsp;{{ fmtPesos(spendGeneral) }} por mes)</span>
               </td>
-              <td class="cu-num pos">+ $ {{ fmtPesos(general.floatGainUyu) }}</td>
+              <td class="cu-num pos">+ $&nbsp;{{ fmtPesos(general.floatGainUyu) }}</td>
             </tr>
             <tr>
               <td>IVA que resignás <span class="muted">(2 puntos, sólo débito)</span></td>
-              <td class="cu-num neg">− $ {{ fmtPesos(general.ivaForgoneUyu) }}</td>
+              <td class="cu-num neg">− $&nbsp;{{ fmtPesos(general.ivaForgoneUyu) }}</td>
             </tr>
             <tr v-if="general.discountForgoneUyu + gastro.discountForgoneUyu > 0">
               <td>
                 Descuentos que perdés
-                <span class="muted">({{ fmtNum(lostDiscountPct) }}% del gasto)</span>
+                <span class="muted">({{ fmtNum(lostDiscountPct) }}&nbsp;% del gasto)</span>
               </td>
               <td class="cu-num neg">
-                − $ {{ fmtPesos(general.discountForgoneUyu + gastro.discountForgoneUyu) }}
+                − $&nbsp;{{ fmtPesos(general.discountForgoneUyu + gastro.discountForgoneUyu) }}
               </td>
             </tr>
             <tr>
               <td>
                 Rinde gastronomía y turismo
-                <span class="muted">($ {{ fmtPesos(spendGastro) }}, sin resignar IVA)</span>
+                <span class="muted">($&nbsp;{{ fmtPesos(spendGastro) }}, sin resignar IVA)</span>
               </td>
-              <td class="cu-num pos">+ $ {{ fmtPesos(gastro.floatGainUyu) }}</td>
+              <td class="cu-num pos">+ $&nbsp;{{ fmtPesos(gastro.floatGainUyu) }}</td>
             </tr>
             <tr v-if="routeCostUyu > 0">
               <td>Transferencia para pagar la tarjeta</td>
-              <td class="cu-num neg">− $ {{ fmtPesos(routeCostUyu) }}</td>
+              <td class="cu-num neg">− $&nbsp;{{ fmtPesos(routeCostUyu) }}</td>
             </tr>
             <tr class="total">
               <td>Te queda por mes</td>
               <td class="cu-num" :class="monthlyNet >= 0 ? 'pos' : 'neg'">
-                {{ monthlyNet >= 0 ? '+' : '−' }} $ {{ fmtPesos(Math.abs(monthlyNet)) }}
+                {{ monthlyNet >= 0 ? '+' : '−' }} $&nbsp;{{ fmtPesos(Math.abs(monthlyNet)) }}
               </td>
             </tr>
             <tr class="year-row">
               <td>En un año, repitiendo el mismo mes</td>
               <td class="cu-num" :class="monthlyNet >= 0 ? 'pos' : 'neg'">
-                {{ monthlyNet >= 0 ? '+' : '−' }} $ {{ fmtPesos(Math.abs(monthlyNet * 12)) }}
+                {{ monthlyNet >= 0 ? '+' : '−' }} $&nbsp;{{ fmtPesos(Math.abs(monthlyNet * 12)) }}
               </td>
             </tr>
           </tbody>
@@ -269,23 +267,26 @@
         >
           <template v-if="monthlyNet >= 0">
             Con esta mezcla la maniobra deja
-            <strong>$ {{ fmtPesos(monthlyNet) }} por mes</strong>. Fijate que sale de la parte de
-            gastronomía y turismo: es el único tramo donde pagar con crédito no resigna la rebaja.
+            <strong>$&nbsp;{{ fmtPesos(monthlyNet) }} por mes</strong>. Fijate que sale de la parte
+            de gastronomía y turismo: es el único tramo donde pagar con crédito no resigna la
+            rebaja.
           </template>
           <template v-else>
-            Con esta mezcla la maniobra <strong>cuesta</strong> $
-            {{ fmtPesos(Math.abs(monthlyNet)) }} por mes, o $
-            {{ fmtPesos(Math.abs(monthlyNet * 12)) }} al año. La rebaja de IVA que resignás pesa más
-            que todo lo que el flote rinde. Pagando con el débito de la misma billetera, la plata
-            rinde igual hasta el momento de la compra y encima te descuentan los dos puntos.
+            Con esta mezcla la maniobra <strong>cuesta</strong> $&nbsp;{{
+              fmtPesos(Math.abs(monthlyNet))
+            }}
+            por mes, o $&nbsp;{{ fmtPesos(Math.abs(monthlyNet * 12)) }} al año. La rebaja de IVA que
+            resignás pesa más que todo lo que el flote rinde. Pagando con el débito de la misma
+            billetera, la plata rinde igual hasta el momento de la compra y encima te descuentan los
+            dos puntos.
           </template>
         </VAlert>
       </div>
 
       <p class="text-caption text-disabled mt-3 mb-0">
         Estimación educativa. La tasa por defecto es la Tasa de Política Monetaria del BCU, en
-        {{ fmtNum(TPM_PCT) }} % anual, que es la referencia del papel que compran estos fondos y no
-        una tasa prometida: ninguno de los dos productos publica una. El ciclo y el vencimiento
+        {{ fmtNum(TPM_PCT) }}&nbsp;% anual, que es la referencia del papel que compran estos fondos
+        y no una tasa prometida: ninguno de los dos productos publica una. El ciclo y el vencimiento
         salen de tu propia tarjeta, no de un promedio inventado. No es asesoramiento financiero.
       </p>
     </VCard>
@@ -352,8 +353,8 @@
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Las comisiones del fondo van por otro lado y no se ven como línea: el reglamento del fondo
         de BIND (Mercado Pago) fija un tope anual de
-        {{ BIND_FEE_CAP_PCT.toLocaleString('es-UY') }} % más IVA. Es el máximo, no necesariamente lo
-        que se cobra. Lo que rinde ya viene neto de eso.
+        {{ BIND_FEE_CAP_PCT.toLocaleString('es-UY') }}&nbsp;% más IVA. Es el máximo, no
+        necesariamente lo que se cobra. Lo que rinde ya viene neto de eso.
       </p>
     </VCard>
 
@@ -364,11 +365,11 @@
         <h2 class="text-h6 font-weight-bold mb-0">El día que se te pasa el vencimiento</h2>
       </div>
       <p class="text-body-2 mb-3">
-        Toda la maniobra depende de pagar el total el día exacto. Un solo mes de atraso sobre $
-        {{ fmtPesos(spendGeneral + spendGastro) }} cuesta cerca de
-        <strong>$ {{ fmtPesos(oneMonthLateUyu) }}</strong> al {{ fmtNum(MORA_TEA_PCT) }} % anual de
-        mora que publica el tarifario de Santander, contra los
-        <strong>$ {{ fmtPesos(Math.abs(monthlyNet * 12)) }}</strong> que la maniobra
+        Toda la maniobra depende de pagar el total el día exacto. Un solo mes de atraso sobre
+        $&nbsp;{{ fmtPesos(spendGeneral + spendGastro) }} cuesta cerca de
+        <strong>$&nbsp;{{ fmtPesos(oneMonthLateUyu) }}</strong> al {{ fmtNum(MORA_TEA_PCT) }}&nbsp;%
+        anual de mora que publica el tarifario de Santander, contra los
+        <strong>$&nbsp;{{ fmtPesos(Math.abs(monthlyNet * 12)) }}</strong> que la maniobra
         {{ monthlyNet >= 0 ? 'deja' : 'cuesta' }} en un año entero. La relación no es cómoda: se
         arriesga un año de ganancia para ganar décimas por mes.
       </p>
@@ -386,7 +387,7 @@
     />
 
     <!-- FAQ -->
-    <FaqSection :items="faqs" class="mb-5" />
+    <FaqSection :items="faqs" heading="Preguntas frecuentes" class="mb-5" />
 
     <!-- Related -->
     <section class="mb-8">
@@ -768,7 +769,7 @@ function fmtDate(iso: string): string {
 .versus {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  align-items: stretch;
   gap: 1rem;
 }
 @media (max-width: 720px) {
@@ -805,10 +806,11 @@ function fmtDate(iso: string): string {
   margin: 0.4rem 0 0;
 }
 .versus-vs {
+  align-self: center;
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  opacity: 0.6;
+  opacity: 0.75;
   text-align: center;
 }
 
@@ -824,17 +826,16 @@ function fmtDate(iso: string): string {
 .breakdown .year-row td {
   border-bottom: none;
   border-top: 1px dashed rgba(var(--v-border-color), 0.4);
-  opacity: 0.85;
 }
 .breakdown .muted {
   opacity: 0.65;
   font-size: 0.85em;
 }
 .pos {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .neg {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 
 /* Wins */
@@ -869,7 +870,7 @@ function fmtDate(iso: string): string {
 }
 .src-link {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.3rem;
   font-size: 0.85rem;
   color: var(--cu-primary-ink);

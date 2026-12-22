@@ -16,7 +16,7 @@
             <VIcon size="32" color="primary">mdi-hand-coin-outline</VIcon>
           </VAvatar>
           <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">{{ c.title }}</h1>
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">{{ c.title }}</h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 coins-lead">{{ c.description }}</p>
           </div>
         </div>
@@ -268,7 +268,7 @@ useHead(() => ({
 }
 
 .bg-gradient-coins {
-  background: linear-gradient(135deg, #b8860b 0%, #2f81f7 100%);
+  background: linear-gradient(135deg, #7a5907 0%, #1f55a1 100%);
 }
 
 .coins-lead {

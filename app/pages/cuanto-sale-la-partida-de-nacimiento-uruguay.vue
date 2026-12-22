@@ -303,7 +303,7 @@ const comun = PARTIDA_BY_KEY['manuscrita-comun']!
 const urgente = PARTIDA_BY_KEY['manuscrita-urgente']!
 
 const PESOS = new Intl.NumberFormat('es-UY', { minimumFractionDigits: 0 })
-const pesos = (amount: number) => `$${PESOS.format(amount)}`
+const pesos = (amount: number) => `$\u00A0${PESOS.format(amount)}`
 
 /** «4» — sin decimales cuando la división da entera, que es justamente lo que cuenta la página. */
 const veces = recargoUrgente().toLocaleString('es-UY', { maximumFractionDigits: 1 })

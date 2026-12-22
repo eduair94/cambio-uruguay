@@ -790,7 +790,7 @@ useHead(() => ({
 }
 
 .status-cell--leader {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
   background: rgba(var(--v-theme-success), 0.06);
 }
 
@@ -799,7 +799,7 @@ useHead(() => ({
 }
 
 .status-cell--limited {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 
 .status-cell--notDocumented {
@@ -870,7 +870,7 @@ useHead(() => ({
   place-items: center;
   border-radius: 50%;
   background: rgba(var(--v-theme-warning), 0.14);
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 
 .honest-gap h2 {

@@ -24,7 +24,7 @@
       Una aclaración si trabajás en obra: los días son los mismos, pero el pagador no. En la
       industria de la construcción la licencia anual, el salario vacacional y el aguinaldo
       <NuxtLink :to="localePath('/licencia-de-la-construccion-uruguay')" class="cu-link">
-        los paga el BPS y no la empresa </NuxtLink
+        los paga el BPS y no la empresa</NuxtLink
       >, con un calendario propio de tres pagos al año.
     </p>
 
@@ -117,7 +117,7 @@
       convenio de tu grupo de Consejo de Salarios, igual que los días por fallecimiento que la ley
       no cubre.
       <NuxtLink :to="localePath('/guias/trabajar-el-24-y-31-de-diciembre-uruguay')" class="cu-link">
-        Qué dice la ley del 24 y el 31 de diciembre </NuxtLink
+        Qué dice la ley del 24 y el 31 de diciembre</NuxtLink
       >.
     </p>
 

@@ -3,7 +3,7 @@
     <!-- Dev-hub header: open-source + integration entry points, site-chromed. -->
     <VContainer class="py-8">
       <div class="d-flex align-center ga-2 mb-1">
-        <VIcon color="indigo" size="32">mdi-code-tags</VIcon>
+        <VIcon color="primary" size="32">mdi-code-tags</VIcon>
         <h1 class="text-h4 font-weight-bold">{{ t('dev.title') }}</h1>
       </div>
       <p class="text-body-1 text-medium-emphasis mb-6" style="max-width: 760px">
@@ -49,7 +49,7 @@
         <VCol cols="12" sm="6" md="4">
           <VCard variant="outlined" class="pa-4 h-100 d-flex flex-column">
             <div class="d-flex align-center ga-2 mb-2">
-              <VIcon color="indigo">mdi-api</VIcon>
+              <VIcon color="primary">mdi-api</VIcon>
               <span class="text-subtitle-1 font-weight-bold">{{ t('dev.api') }}</span>
             </div>
             <p class="text-body-2 mb-3 flex-grow-1">{{ t('dev.apiText') }}</p>
@@ -70,7 +70,7 @@
                 rel="noopener noreferrer"
                 size="small"
                 variant="tonal"
-                color="indigo"
+                color="primary"
                 prepend-icon="mdi-file-code-outline"
               >
                 {{ t('dev.openapiJson') }}
@@ -91,7 +91,7 @@
         <VCol cols="12" sm="6" md="4">
           <VCard variant="outlined" class="pa-4 h-100 d-flex flex-column">
             <div class="d-flex align-center ga-2 mb-2">
-              <VIcon color="teal">mdi-console</VIcon>
+              <VIcon color="primary">mdi-console</VIcon>
               <span class="text-subtitle-1 font-weight-bold">{{ t('dev.runLocally') }}</span>
             </div>
             <p class="text-body-2 mb-3 flex-grow-1">{{ t('dev.runLocallyText') }}</p>
@@ -103,7 +103,7 @@ npm run dev</code></pre>
         </VCol>
       </VRow>
 
-      <VCard variant="tonal" color="indigo" class="pa-4 mt-6">
+      <VCard variant="tonal" color="primary" class="pa-4 mt-6">
         <div class="d-flex flex-column flex-md-row align-md-center ga-3">
           <div class="flex-grow-1">
             <div class="d-flex align-center ga-2 mb-1">
@@ -114,7 +114,7 @@ npm run dev</code></pre>
           </div>
           <VBtn
             :to="localePath('/empresas')"
-            color="indigo"
+            color="primary"
             variant="flat"
             prepend-icon="mdi-key-plus"
           >
@@ -123,7 +123,7 @@ npm run dev</code></pre>
         </div>
       </VCard>
 
-      <VCard variant="tonal" color="teal" class="pa-4 mt-6">
+      <VCard variant="tonal" color="primary" class="pa-4 mt-6">
         <div class="d-flex flex-column flex-md-row align-md-center ga-3">
           <div class="flex-grow-1">
             <div class="d-flex align-center ga-2 mb-1">
@@ -134,7 +134,7 @@ npm run dev</code></pre>
           </div>
           <VBtn
             :to="localePath('/datos-abiertos-uruguay')"
-            color="teal"
+            color="primary"
             variant="flat"
             prepend-icon="mdi-arrow-right"
           >
@@ -144,7 +144,7 @@ npm run dev</code></pre>
       </VCard>
 
       <!-- Integración lista para un ERP: el módulo de Odoo de integrations/odoo/. -->
-      <VCard variant="tonal" color="deep-purple" class="pa-4 mt-4">
+      <VCard variant="tonal" color="primary" class="pa-4 mt-4">
         <div class="d-flex flex-column flex-md-row align-md-center ga-3">
           <div class="flex-grow-1">
             <div class="d-flex align-center ga-2 mb-1">
@@ -158,7 +158,7 @@ npm run dev</code></pre>
           </div>
           <VBtn
             :to="localePath('/odoo-tipo-de-cambio-uruguay')"
-            color="deep-purple"
+            color="primary"
             variant="flat"
             prepend-icon="mdi-arrow-right"
           >
@@ -168,7 +168,7 @@ npm run dev</code></pre>
       </VCard>
 
       <!-- Agent Skill: skills/cambio-uruguay (script) y plugins/cambio-uruguay (directorio). -->
-      <VCard variant="tonal" color="teal" class="pa-4 mt-4">
+      <VCard variant="tonal" color="primary" class="pa-4 mt-4">
         <div class="d-flex align-center ga-2 mb-1">
           <VIcon>mdi-puzzle-outline</VIcon>
           <h2 class="text-subtitle-1 font-weight-bold">Agent Skill para Claude y otros agentes</h2>
@@ -183,7 +183,7 @@ npm run dev</code></pre>
         ><code>/plugin marketplace add eduair94/cambio-uruguay   # Claude Code
 npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…</code></pre>
         <div class="d-flex flex-wrap ga-2 cu-actions">
-          <VBtn :href="SKILL_ZIP_URL" color="teal" variant="flat" prepend-icon="mdi-download">
+          <VBtn :href="SKILL_ZIP_URL" color="primary" variant="flat" prepend-icon="mdi-download">
             Descargar el .zip
           </VBtn>
           <VBtn
@@ -214,9 +214,9 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
           propia app. RSS 2.0, sin clave, con CORS abierto y el texto completo de cada ítem.
         </p>
         <VList density="compact" bg-color="transparent" class="py-0 mb-3">
-          <VListItem v-for="feed in PUBLIC_FEEDS" :key="feed.id" class="px-0">
+          <VListItem v-for="feed in PUBLIC_FEEDS" :key="feed.id" class="px-0 py-2">
             <VListItemTitle class="font-weight-medium text-wrap">{{ feed.title }}</VListItemTitle>
-            <p class="text-body-2 text-medium-emphasis mt-3 mb-1">
+            <p class="text-body-2 text-medium-emphasis mt-1 mb-1">
               {{ feed.description }} Frecuencia: {{ feed.cadence }}.
             </p>
             <div class="d-flex flex-wrap align-center ga-2">
@@ -249,7 +249,7 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
       </VCard>
 
       <!-- Casos reales: quién ya muestra estos datos (utils/dataShowcase.ts). -->
-      <VCard variant="tonal" color="indigo" class="pa-4 mt-4">
+      <VCard variant="tonal" color="primary" class="pa-4 mt-4">
         <div class="d-flex flex-column flex-md-row align-md-center ga-3">
           <div class="flex-grow-1 d-flex align-center ga-2">
             <VIcon>mdi-account-group-outline</VIcon>
@@ -257,7 +257,7 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
           </div>
           <VBtn
             :to="localePath('/quienes-usan-cambio-uruguay')"
-            color="indigo"
+            color="primary"
             variant="flat"
             prepend-icon="mdi-arrow-right"
           >
@@ -270,7 +270,7 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
         <div class="d-flex flex-column flex-md-row align-md-center ga-3">
           <div class="flex-grow-1">
             <div class="d-flex align-center ga-2 mb-1">
-              <VIcon color="teal">mdi-layers-triple</VIcon>
+              <VIcon color="primary">mdi-layers-triple</VIcon>
               <h2 class="text-subtitle-1 font-weight-bold">
                 {{ t('preferentialRates.developerTitle') }}
               </h2>
@@ -289,7 +289,7 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
               target="_blank"
               rel="noopener noreferrer"
               size="small"
-              color="teal"
+              color="primary"
               variant="tonal"
               prepend-icon="mdi-open-in-new"
             >
@@ -310,7 +310,7 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
       <!-- MCP server config (reuses the shared card used on /conectar). -->
       <div class="mt-6" style="max-width: 640px">
         <p class="text-subtitle-2 font-weight-bold mb-2">
-          <VIcon size="18" color="deep-purple" class="mr-1">mdi-robot-happy</VIcon>
+          <VIcon size="18" color="primary" class="mr-1">mdi-robot-happy</VIcon>
           {{ t('dev.mcp') }}
         </p>
         <p class="text-body-2 text-medium-emphasis mb-3">{{ t('dev.mcpText') }}</p>

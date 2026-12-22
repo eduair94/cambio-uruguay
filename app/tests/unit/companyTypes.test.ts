@@ -49,7 +49,7 @@ const ALL_REGIMES: readonly RegimeId[] = [
 const ui = (n: number) => n * F.uiHoy.value
 
 /** Formats a peso amount exactly like the module's own (private) `uyu()` helper. */
-const uyu = (n: number) => `$${Math.round(n).toLocaleString('es-UY')}`
+const uyu = (n: number) => `$\u00A0${Math.round(n).toLocaleString('es-UY')}`
 
 describe('FIGURES', () => {
   it('exposes every numeric constant as a sourced Figure', () => {

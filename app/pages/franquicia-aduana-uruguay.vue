@@ -29,21 +29,21 @@
         <VIcon size="14" class="mr-1">mdi-bag-suitcase-outline</VIcon>
         ¿Es equipaje que vas a traer físicamente en la valija, no una compra online?
         <NuxtLink :to="localePath('/franquicia-viajero-uruguay')">
-          Es otro régimen — ver franquicia de equipaje de viajero </NuxtLink
+          Es otro régimen — ver franquicia de equipaje de viajero</NuxtLink
         >.
       </p>
       <p class="text-caption text-medium-emphasis mt-2 mb-0">
         <VIcon size="14" class="mr-1">mdi-file-sign</VIcon>
         ¿No sabés dónde se declara o quién hace el trámite?
         <NuxtLink :to="localePath('/declarar-compra-exterior-uruguay')">
-          Ver el paso a paso para Correo, courier, Amazon Global y Temu </NuxtLink
+          Ver el paso a paso para Correo, courier, Amazon Global y Temu</NuxtLink
         >.
       </p>
       <p class="text-caption text-medium-emphasis mt-2 mb-0">
         <VIcon size="14" class="mr-1">mdi-cart-outline</VIcon>
         ¿Comprás en Temu, Shein o AliExpress y querés la cuenta hecha, con BFE Express incluido?
         <NuxtLink :to="localePath('/guias/impuesto-temu-uruguay')">
-          Impuesto Temu: qué es y cuánto pagás </NuxtLink
+          Impuesto Temu: qué es y cuánto pagás</NuxtLink
         >.
       </p>
     </header>
@@ -178,7 +178,7 @@
           </NuxtLink>
           o armá el
           <NuxtLink :to="localePath('/herramientas/carrito-importacion')">
-            carrito de importación </NuxtLink
+            carrito de importación</NuxtLink
           >.
         </p>
         <p class="text-caption text-medium-emphasis mt-2 mb-0">
@@ -261,7 +261,7 @@
         de valor. Es un argumento real si querés discutirlo, pero en el mostrador decide la DNA, no
         la norma. Plan de acción completo en
         <NuxtLink :to="localePath('/problemas-con-la-aduana-uruguay')">
-          qué hacer si tenés problemas con la Aduana </NuxtLink
+          qué hacer si tenés problemas con la Aduana</NuxtLink
         >.
       </VAlert>
     </section>
@@ -348,7 +348,7 @@
         0007) y ante el Correo (0800 2108 o WhatsApp 098 01 2108). Y si ya te lo retuvieron, el paso
         a paso está en
         <NuxtLink :to="localePath('/problemas-con-la-aduana-uruguay')">
-          problemas con la Aduana </NuxtLink
+          problemas con la Aduana</NuxtLink
         >.
       </VAlert>
 
@@ -424,6 +424,7 @@
           </StepListItem>
           <StepListItem :n="2" title="Entrá al formulario.">
             <a
+              class="text-break"
               href="https://luciakit.aduanas.gub.uy/LuciaKit/encomiendaspostales.aspx"
               target="_blank"
               rel="noopener noreferrer"
@@ -477,9 +478,12 @@
         </ul>
         <p class="mb-0 mt-2">
           Y el enlace viejo
-          <code>aplicaciones.aduanas.gub.uy/LuciapubX/…HWCantEncPostales.aspx</code> —que el paso 3
-          de la página del Correo todavía publica, y que esta página también enlazaba— responde
-          <strong>401</strong> y pide usuario y contraseña, medido el 22 de setiembre de 2026.
+          <code class="text-break"
+            >aplicaciones.aduanas.gub.uy/LuciapubX/…HWCantEncPostales.aspx</code
+          >
+          —que el paso 3 de la página del Correo todavía publica, y que esta página también
+          enlazaba— responde <strong>401</strong> y pide usuario y contraseña, medido el 22 de
+          setiembre de 2026.
         </p>
       </VAlert>
 
@@ -596,17 +600,15 @@
         Las dudas que más se repiten sobre el valor que mira la Aduana.
       </p>
 
-      <VCard variant="flat" class="faq pa-2 pa-sm-4">
-        <VExpansionPanels variant="accordion" class="faq-panels">
-          <VExpansionPanel v-for="(f, i) in faqs" :key="i">
-            <VExpansionPanelTitle class="faq-q">{{ f.q }}</VExpansionPanelTitle>
-            <VExpansionPanelText>
-              <!-- eslint-disable-next-line vue/no-v-html -->
-              <div class="faq-a cu-links" v-html="f.a" />
-            </VExpansionPanelText>
-          </VExpansionPanel>
-        </VExpansionPanels>
-      </VCard>
+      <VExpansionPanels variant="accordion">
+        <VExpansionPanel v-for="(f, i) in faqs" :key="i">
+          <VExpansionPanelTitle class="faq-q">{{ f.q }}</VExpansionPanelTitle>
+          <VExpansionPanelText>
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <div class="faq-a cu-links" v-html="f.a" />
+          </VExpansionPanelText>
+        </VExpansionPanel>
+      </VExpansionPanels>
       <VBtn
         :to="localePath('/preguntas-frecuentes-aduana-uruguay')"
         variant="text"
@@ -1223,10 +1225,6 @@ useHead(() => ({
     grid-template-columns: 1fr;
     gap: 4px;
   }
-}
-.faq {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
 }
 .faq-q {
   font-weight: 700;

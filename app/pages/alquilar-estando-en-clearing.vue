@@ -263,7 +263,7 @@
     <p class="text-body-2 text-medium-emphasis mb-4">
       El dato que casi nadie te explica claro: qué proveedor revisa tu historial y cuál ni lo mira.
     </p>
-    <VCard variant="flat" class="section-card pa-2 pa-sm-4 mb-4">
+    <VCard variant="flat" class="section-card overflow-hidden mb-4">
       <div class="table-scroll">
         <VTable density="comfortable" class="cu-mobile-cards">
           <thead>
@@ -359,7 +359,7 @@
     <p class="text-body-2 text-medium-emphasis mb-4">
       Lo que dice cada aseguradora en su propio sitio, con el enlace para que lo confirmes.
     </p>
-    <VCard variant="flat" class="section-card pa-2 pa-sm-4 mb-3">
+    <VCard variant="flat" class="section-card overflow-hidden mb-3">
       <div class="table-scroll">
         <VTable density="comfortable" class="cu-mobile-cards">
           <thead>

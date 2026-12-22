@@ -16,7 +16,7 @@
             <VIcon size="32" color="primary">mdi-cellphone-cog</VIcon>
           </VAvatar>
           <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               Apps de economía y dinero en Uruguay: directorio
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 apps-intro">
@@ -90,11 +90,7 @@
               <div class="d-flex align-start justify-space-between ga-2 mb-1">
                 <span class="text-subtitle-1 font-weight-bold">{{ app.name }}</span>
                 <div class="d-flex flex-column align-end ga-1 flex-shrink-0">
-                  <VChip
-                    :color="app.official ? 'info' : 'secondary'"
-                    size="x-small"
-                    variant="tonal"
-                  >
+                  <VChip :color="app.official ? 'info' : 'warning'" size="x-small" variant="tonal">
                     {{ app.official ? 'Oficial' : 'Comunidad' }}
                   </VChip>
                   <VChip v-if="app.verified" size="x-small" color="success" variant="tonal">

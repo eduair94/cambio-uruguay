@@ -19,6 +19,7 @@ import type { ChannelRead, ChannelVideo } from "../tiktok/creator";
 import { titleFromCaption } from "../tiktok/creator";
 import { classifyTopics } from "./topics";
 import { scoreVideo } from "./refresh";
+import { withoutEmphasis } from "./sources";
 import type { TiktokChannel, VideoChannelStatus, VideoItem, VideoRelatedPage } from "./types";
 
 /**
@@ -48,12 +49,16 @@ export function isTiktokCdn(uri: string): boolean {
 
 /** The caption as the card shows it: hashtags and the closing "comentá X" call to action out. */
 export function captionDescription(caption: string, title: string): string {
-  let text = String(caption || "")
+  let text = withoutEmphasis(String(caption || ""))
     .replace(/#[\p{L}\p{N}_]+/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
   const bare = title.replace(/…$/, "");
-  if (bare && text.startsWith(bare)) text = text.slice(bare.length).trim();
+  if (bare && text.startsWith(bare)) {
+    text = text.slice(bare.length).trim();
+    // The title was cut there, so what follows is the rest of a sentence and says so.
+    if (text && bare !== title) text = `…${text}`;
+  }
   if (text.length > DESCRIPTION_MAX) text = `${text.slice(0, DESCRIPTION_MAX - 1).trimEnd()}…`;
   return text;
 }

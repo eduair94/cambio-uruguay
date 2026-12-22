@@ -89,60 +89,38 @@
         fechas.
       </p>
 
-      <div class="timeline">
-        <div class="milestone">
-          <div class="milestone__head">
-            <span class="milestone__badge">1</span>
-            <div>
-              <p class="milestone__label font-weight-bold mb-1">El día del cese</p>
-              <p class="milestone__when mb-0">Se cierra el cómputo de todas las partidas</p>
-            </div>
-          </div>
-          <p class="milestone__detail text-body-2 mb-0">
+      <StepList>
+        <StepListItem :n="1" title="El día del cese">
+          <p class="milestone__when mb-2">Se cierra el cómputo de todas las partidas</p>
+          <p class="mb-0">
             Ese día quedan fijados los meses de aguinaldo del período en curso y los días de
             licencia generados y no tomados. Todavía no hay nada que reclamar: la deuda existe pero
             no es exigible.
           </p>
-        </div>
-
-        <div class="milestone">
-          <div class="milestone__head">
-            <span class="milestone__badge">2</span>
-            <div>
-              <p class="milestone__label font-weight-bold mb-1">
-                A los {{ PLAZO_EXIGIBILIDAD_DIAS }} días corridos
-              </p>
-              <p class="milestone__when mb-0">La liquidación se vuelve exigible</p>
-            </div>
-          </div>
-          <p class="milestone__source text-caption text-medium-emphasis mb-2">
-            <VIcon icon="mdi-scale-balance" size="14" class="mr-1" />Código Civil, art. 1440, por
-            remisión del MTSS
-          </p>
-          <p class="milestone__detail text-body-2 mb-0">
+        </StepListItem>
+        <StepListItem :n="2" :title="`A los ${PLAZO_EXIGIBILIDAD_DIAS} días corridos`">
+          <p class="milestone__when mb-2">La liquidación se vuelve exigible</p>
+          <p class="mb-2">
             Corridos, no hábiles: el artículo 1440 hace exigible «10 días después de la fecha» la
             obligación que no tiene plazo estipulado. Contar hábiles agrega casi una semana que no
             corresponde, y es el error más común al reclamar.
           </p>
-        </div>
-
-        <div class="milestone">
-          <div class="milestone__head">
-            <span class="milestone__badge">3</span>
-            <div>
-              <p class="milestone__label font-weight-bold mb-1">Desde el día siguiente</p>
-              <p class="milestone__when mb-0">Corre el recargo del 10 % sobre lo adeudado</p>
-            </div>
-          </div>
-          <p class="milestone__source text-caption text-medium-emphasis mb-2">
-            <VIcon icon="mdi-scale-balance" size="14" class="mr-1" />Ley 18.572, art. 29
+          <p class="text-caption text-medium-emphasis mb-0">
+            <VIcon icon="mdi-scale-balance" size="14" class="mr-1" />Código Civil, art. 1440, por
+            remisión del MTSS
           </p>
-          <p class="milestone__detail text-body-2 mb-0">
+        </StepListItem>
+        <StepListItem :n="3" title="Desde el día siguiente">
+          <p class="milestone__when mb-2">Corre el recargo del 10&nbsp;% sobre lo adeudado</p>
+          <p class="mb-2">
             Sobre el monto del crédito adeudado, de forma automática y desde la exigibilidad. Si te
             liquidan tarde, el número correcto ya no es el de la planilla original.
           </p>
-        </div>
-      </div>
+          <p class="text-caption text-medium-emphasis mb-0">
+            <VIcon icon="mdi-scale-balance" size="14" class="mr-1" />Ley 18.572, art. 29
+          </p>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- Cómo verificar -->
@@ -447,10 +425,16 @@ useHead(() => ({
 }
 
 /* Partidas */
+/* Son cuatro: de a dos, para que la que se pierde no quede sola en su fila. */
 .partidas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 16px;
+}
+
+@media (min-width: 600px) {
+  .partidas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .partida {
@@ -469,52 +453,9 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-/* Timeline */
-.timeline {
-  display: grid;
-  gap: 16px;
-}
-
-.milestone {
-  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  padding: 4px 0 4px 18px;
-}
-
-.milestone__head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.milestone__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgba(var(--v-theme-primary), 0.15);
-  color: var(--cu-primary-ink);
-  font-weight: 700;
-  font-size: 0.85rem;
-}
-
-.milestone__label,
-.milestone__when,
-.milestone__source,
-.milestone__detail {
-  margin-top: 0;
-}
-
+/* Las tres fechas */
 .milestone__when {
-  font-size: 0.9rem;
-  opacity: 0.75;
-}
-
-.milestone__detail {
-  line-height: 1.6;
-  max-width: 74ch;
+  color: var(--cu-ink-soft);
 }
 
 /* Fórmulas */

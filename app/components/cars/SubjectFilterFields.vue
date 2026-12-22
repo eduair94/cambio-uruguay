@@ -2,7 +2,7 @@
   <div class="subject-filters">
     <VTextField
       :model-value="model.priceMax"
-      label="Presupuesto máximo (US$)"
+      label="Precio máximo (US$)"
       inputmode="numeric"
       density="comfortable"
       variant="outlined"
@@ -37,7 +37,7 @@
       placeholder="Cualquier combustible"
       persistent-placeholder
       multiple
-      chips
+      :chips="Boolean(model.fuel)"
       closable-chips
       clearable
       density="comfortable"

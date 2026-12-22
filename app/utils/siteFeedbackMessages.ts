@@ -37,7 +37,7 @@ const es = {
       praise: 'Me gustó',
     },
     messageLabel: {
-      suggestion: '¿Qué mejorarías o qué te gustaría encontrar?',
+      suggestion: '¿Qué mejorarías o qué te gustaría ver?',
       bug: '¿Qué pasó? ¿Qué esperabas que pasara?',
       praise: '¿Qué te gustó?',
     },
@@ -113,7 +113,7 @@ const en: Messages = {
       praise: 'I liked it',
     },
     messageLabel: {
-      suggestion: 'What would you improve or like to find?',
+      suggestion: 'What would you improve or like to see?',
       bug: 'What happened? What did you expect?',
       praise: 'What did you like?',
     },
@@ -186,7 +186,7 @@ const pt: Messages = {
       praise: 'Gostei',
     },
     messageLabel: {
-      suggestion: 'O que você melhoraria ou gostaria de encontrar?',
+      suggestion: 'O que você melhoraria ou gostaria de ver?',
       bug: 'O que aconteceu? O que você esperava?',
       praise: 'Do que você gostou?',
     },

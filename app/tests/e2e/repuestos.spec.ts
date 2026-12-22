@@ -265,6 +265,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.locator('.cu-listing-card')).toHaveCount(items.length)
       await expect(page.getByText('Desde 2013')).toBeVisible()
       await expect(page.getByText('A consultar', { exact: true })).toBeVisible()
+      await expect(page.getByTestId('rental-alert-trigger').first()).toBeVisible()
       await expectNoSideScroll(page)
       await expectGridFillsFrame(page)
       await expectFitLinesWhole(page)

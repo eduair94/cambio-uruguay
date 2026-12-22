@@ -14,7 +14,7 @@
       </PageHead>
 
       <VRow>
-        <VCol v-for="item in items" :key="item.slug" cols="12" md="4">
+        <VCol v-for="item in items" :key="item.slug" cols="12" sm="6">
           <VCard
             :to="localePath(`/indicadores/${item.slug}`)"
             class="h-100 indicador-card"
@@ -27,7 +27,9 @@
                   <VIcon>mdi-finance</VIcon>
                 </VAvatar>
               </template>
-              <VCardTitle class="text-body-1 font-weight-bold">{{ item.name }}</VCardTitle>
+              <VCardTitle class="text-body-1 font-weight-bold text-wrap">{{
+                item.name
+              }}</VCardTitle>
               <VCardSubtitle>{{ item.abbr }}</VCardSubtitle>
             </VCardItem>
             <VCardText>
@@ -66,7 +68,7 @@
             <VIcon start>mdi-cash-multiple</VIcon>
             Ver cotizaciones
           </VBtn>
-          <VBtn :to="localePath('/herramientas')" color="secondary" variant="tonal">
+          <VBtn :to="localePath('/herramientas')" color="primary" variant="tonal">
             <VIcon start>mdi-calculator</VIcon>
             Herramientas
           </VBtn>

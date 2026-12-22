@@ -5,7 +5,7 @@
     <li v-for="row in rows" :key="row.slug">
       <a :href="localePath(`/guias/${row.slug}`)" class="guide-row" :data-testid="rowTestid">
         <span class="guide-row-main">
-          <span class="guide-row-title">{{ row.title }}</span>
+          <span class="guide-row-title">{{ row.title.replace(/ %/g, '\u00A0%') }}</span>
           <span class="guide-row-desc">{{ row.description }}</span>
         </span>
         <span class="guide-row-meta">

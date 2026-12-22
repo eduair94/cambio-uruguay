@@ -117,7 +117,7 @@
             <td data-label="Desde">{{ fmtDate(bracket.opensOn) }}</td>
             <td data-label="Hasta">{{ fmtDate(bracket.closesOn) }}</td>
             <td data-label="Hoy">
-              <VChip :color="stateColor(bracket)" size="small" variant="flat">
+              <VChip :color="stateColor(bracket)" size="small" variant="tonal">
                 {{ stateLabel(bracket) }}
               </VChip>
             </td>
@@ -170,7 +170,7 @@
 
     <!-- Lo que NO es este trámite -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">Si lo que te falta es posterior a abril de 1996</h2>
+      <h2 class="text-h5 font-weight-bold mb-4">Si lo que te falta es posterior a abril de 1996</h2>
       <VCard variant="flat" class="note-card pa-5 pa-md-6">
         <p class="mb-3">
           Entonces no es este trámite. Ese período <strong>debería estar registrado</strong>, y lo
@@ -494,7 +494,6 @@ useHead(() => ({
   max-width: 72ch;
   font-size: 0.9rem;
   opacity: 0.7;
-  margin-top: 0;
 }
 
 .src-list {

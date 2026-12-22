@@ -19,7 +19,10 @@
           ><span class="q-mark">“</span>{{ q.text }}<span class="q-mark">”</span></span
         >
         <span class="q-meta">
-          r/{{ q.sub }} · {{ q.date }}<template v-if="showVotes"> · {{ q.score }} votos</template>
+          r/{{ q.sub }} · {{ formatIsoDay(q.date)
+          }}<template v-if="showVotes">
+            · {{ q.score }} {{ q.score === 1 ? 'voto' : 'votos' }}</template
+          >
         </span>
       </a>
     </li>
@@ -28,6 +31,7 @@
 
 <script setup lang="ts">
 import type { RedditQuote } from '~/composables/useRedditSentiment'
+import { formatIsoDay } from '~/utils/format'
 
 const props = withDefaults(
   defineProps<{
@@ -77,7 +81,7 @@ const shown = computed(() => (props.quotes ?? []).slice(0, Math.max(0, props.max
 .q-meta {
   display: block;
   font-size: 0.75rem;
-  opacity: 0.6;
+  opacity: 0.7;
   margin-top: 3px;
 }
 </style>

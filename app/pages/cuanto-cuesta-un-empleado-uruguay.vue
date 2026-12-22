@@ -141,10 +141,10 @@
       </p>
       <VRow>
         <VCol v-for="item in EMPLOYER_NOT_INCLUDED" :key="item.label" cols="12" md="6">
-          <VCard variant="outlined" class="pa-4 h-100">
+          <VCard variant="outlined" class="pa-4 h-100 d-flex flex-column">
             <p class="text-subtitle-2 font-weight-bold mb-2">{{ item.label }}</p>
             <p class="text-body-2 mb-0">{{ item.why }}</p>
-            <p v-if="item.to" class="text-body-2 mt-2 mb-0">
+            <p v-if="item.to" class="text-body-2 mt-auto pt-2 mb-0">
               <NuxtLink :to="localePath(item.to)">Ver cómo se calcula</NuxtLink>
             </p>
           </VCard>

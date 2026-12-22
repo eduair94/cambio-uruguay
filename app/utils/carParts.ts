@@ -206,7 +206,54 @@ export function carPartsRow(value: unknown): PublicCarPartsGrade | null {
 }
 
 /** Lo que devuelve GET /api/cars/repuestos/<marketSlug>?year=Y. */
-export type CarPartsYearResponse = NonNullable<ReturnType<typeof publicPartsYear>>
+/**
+ * La misma pieza en el directorio de repuestos usados (/repuestos-de-autos-uruguay). Sólo las de un
+ * choque y las de una rotura grande: pastillas, embrague, correa, filtro, amortiguador y bomba de agua se
+ * gastan, y el propio directorio recomienda comprarlas nuevas.
+ */
+export const CAR_PARTS_USED_SEARCH: Partial<
+  Record<PublicCarPartKey, { pieza: string; posicion?: 'delantero' | 'trasero' }>
+> = {
+  optica: { pieza: 'faro-delantero' },
+  paragolpe_delantero: { pieza: 'paragolpes', posicion: 'delantero' },
+  paragolpe_trasero: { pieza: 'paragolpes', posicion: 'trasero' },
+  capot: { pieza: 'capot' },
+  guardabarros: { pieza: 'guardabarros', posicion: 'delantero' },
+  espejo: { pieza: 'espejo' },
+  tapa_cilindro: { pieza: 'tapa-cilindros' },
+  radiador: { pieza: 'radiador' },
+  alternador: { pieza: 'alternador' },
+  arranque: { pieza: 'motor-de-arranque' },
+}
+
+/** Cuántas usadas de una pieza se venden hoy y la más barata: un aviso alcanza, no es un precio típico. */
+export interface CarPartUsedOffer {
+  key: PublicCarPartKey
+  count: number
+  fromUyu: number
+}
+
+export function carPartsUsedOffers(
+  rows: ReadonlyArray<{ piece: string | null; position: string | null; priceUyu: number | null }>
+): CarPartUsedOffer[] {
+  return Object.entries(CAR_PARTS_USED_SEARCH).flatMap(([key, search]) => {
+    const prices = rows.flatMap(row =>
+      row.piece === search.pieza &&
+      (!search.posicion || row.position === search.posicion) &&
+      row.priceUyu
+        ? [row.priceUyu]
+        : []
+    )
+    return prices.length
+      ? [{ key: key as PublicCarPartKey, count: prices.length, fromUyu: Math.min(...prices) }]
+      : []
+  })
+}
+
+export type CarPartsYearResponse = NonNullable<ReturnType<typeof publicPartsYear>> & {
+  /** Vacío si no hay o si no se pudo leer: el bloque se lee igual con los precios de las nuevas. */
+  used: CarPartUsedOffer[]
+}
 
 /** Lo que el comparador de modelos necesita de cada año (components en /comparar-autos-usados-uruguay). */
 export interface CarComparePartsGroup {

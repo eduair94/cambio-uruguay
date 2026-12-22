@@ -139,7 +139,7 @@ export const INCOME_IDEAS: IncomeIdea[] = [
     name: 'Venta online (MercadoLibre, marketplaces, redes)',
     category: 'comercio_reventa',
     effort: 'medio',
-    startupCapital: 'Variable ($5.000 en adelante para stock)',
+    startupCapital: 'Variable ($\u00A05.000 en adelante para stock)',
     incomePotential: 'Medio; escala con volumen y margen',
     timeToFirst: '1 a 4 semanas',
     skills: ['Encontrar productos con margen', 'Fotos y descripciones', 'Atención al cliente'],
@@ -376,7 +376,7 @@ export const HEALTH_PILLARS: readonly HealthPillar[] = Object.freeze([
         id: 'deu-cuota-sana',
         label: 'Mis cuotas suman bastante menos de la mitad de mi ingreso',
         weight: 2,
-        tip: 'Como referencia general, mantené las cuotas por debajo del 30–35% del ingreso.',
+        tip: 'Como referencia general, mantené las cuotas por debajo del 30–35\u00A0% del ingreso.',
       },
     ],
   },
@@ -390,7 +390,7 @@ export const HEALTH_PILLARS: readonly HealthPillar[] = Object.freeze([
         id: 'aho-fijo',
         label: 'Ahorro un porcentaje fijo de mis ingresos cada mes',
         weight: 3,
-        tip: 'Regla útil: 50% necesidades, 30% gustos, 20% ahorro.',
+        tip: 'Regla útil: 50\u00A0% necesidades, 30\u00A0% gustos, 20\u00A0% ahorro.',
       },
       {
         id: 'aho-automatico',
@@ -508,7 +508,7 @@ export interface UyFact {
 
 export const UY_FACTS: readonly UyFact[] = Object.freeze([
   {
-    fact: 'El Monotributo (BPS + DGI) unifica en un solo pago los aportes y los impuestos nacionales; está pensado para emprendimientos de reducida dimensión. En 2026 el tope de ingresos anuales es de 183.000 UI (≈ $1.175.537 según DGI) para el monotributista unipersonal y 305.000 UI (≈ $1.959.229) para la sociedad de hecho de 2 socios, con un tope de activos de 152.500 UI (≈ $979.614). El tope en UI se mantiene estable; el equivalente en pesos se actualiza cada año.',
+    fact: 'El Monotributo (BPS + DGI) unifica en un solo pago los aportes y los impuestos nacionales; está pensado para emprendimientos de reducida dimensión. En 2026 el tope de ingresos anuales es de 183.000 UI (≈ $\u00A01.175.537 según DGI) para el monotributista unipersonal y 305.000 UI (≈ $\u00A01.959.229) para la sociedad de hecho de 2 socios, con un tope de activos de 152.500 UI (≈ $\u00A0979.614). El tope en UI se mantiene estable; el equivalente en pesos se actualiza cada año.',
     sourceLabel: 'DGI — Tope de ingresos y activos del monotributo',
     sourceUrl:
       'https://www.gub.uy/direccion-general-impositiva/comunicacion/publicaciones/tope-ingresos-activos-anuales-monotributo',
@@ -527,21 +527,21 @@ export const UY_FACTS: readonly UyFact[] = Object.freeze([
     official: true,
   },
   {
-    fact: 'Desde el 1 de enero de 2025, la facturación electrónica (e-factura) es obligatoria para prácticamente todos los contribuyentes de IVA, incluidos independientes y profesionales. Requiere un certificado digital (costo aproximado $5.300 por 2 años).',
+    fact: 'Desde el 1 de enero de 2025, la facturación electrónica (e-factura) es obligatoria para prácticamente todos los contribuyentes de IVA, incluidos independientes y profesionales. Requiere un certificado digital (costo aproximado $\u00A05.300 por 2 años).',
     sourceLabel: 'DGI — Universalización de la facturación electrónica',
     sourceUrl:
       'https://www.efactura.dgi.gub.uy/principal/ampliacion_de_contenido/universalizacion-de-facturacion-electronica-plazo-para-restantes-contribuyentes-de-iva',
     official: true,
   },
   {
-    fact: 'Un trabajador independiente paga IRPF cuando su ingreso mensual sin IVA supera 7 BPC. Puede deducir un 30% ficto por gastos (o los gastos reales), hace anticipos bimestrales y presenta una declaración jurada anual. Si además tenés un empleo en relación de dependencia, ambos ingresos se combinan y pueden ubicarte en una franja más alta.',
+    fact: 'Un trabajador independiente paga IRPF cuando su ingreso mensual sin IVA supera 7 BPC. Puede deducir un 30\u00A0% ficto por gastos (o los gastos reales), hace anticipos bimestrales y presenta una declaración jurada anual. Si además tenés un empleo en relación de dependencia, ambos ingresos se combinan y pueden ubicarte en una franja más alta.',
     sourceLabel: 'DGI — IRPF para trabajadores independientes',
     sourceUrl:
       'https://www.gub.uy/direccion-general-impositiva/comunicacion/publicaciones/irpf-para-trabajadores-independientes',
     official: true,
   },
   {
-    fact: 'La Base de Prestaciones y Contribuciones (BPC) es de $6.864 desde el 1 de enero de 2026 (en 2025 era $6.576). Es la unidad de referencia de muchos topes tributarios y prestaciones, por lo que conviene tenerla presente al calcular impuestos.',
+    fact: 'La Base de Prestaciones y Contribuciones (BPC) es de $\u00A06.864 desde el 1 de enero de 2026 (en 2025 era $\u00A06.576). Es la unidad de referencia de muchos topes tributarios y prestaciones, por lo que conviene tenerla presente al calcular impuestos.',
     // The URL is the BPS IASS page (which is where the BPC 2026 figure was read); the label
     // must name the page it actually opens, not a page that does not exist.
     sourceLabel: 'BPS — Impuesto de Asistencia a la Seguridad Social (IASS)',
@@ -550,7 +550,7 @@ export const UY_FACTS: readonly UyFact[] = Object.freeze([
     official: true,
   },
   {
-    fact: 'El IRPF sobre el arrendamiento de inmuebles es del 12% sobre la renta NETA (rendimientos de capital inmobiliario): se deducen, entre otros, la comisión de la administradora de propiedades, la Contribución Inmobiliaria y el Impuesto de Enseñanza Primaria. El 10,5% que retiene la administradora es la retención, no la tasa del impuesto; podés dejarla como definitiva o liquidar por lo real. Los ingresos por alquiler —incluido el turístico— deben declararse; la exoneración para pequeños arrendadores exige rentas de hasta 40 BPC anuales y autorizar expresamente el levantamiento del secreto bancario.',
+    fact: 'El IRPF sobre el arrendamiento de inmuebles es del 12\u00A0% sobre la renta NETA (rendimientos de capital inmobiliario): se deducen, entre otros, la comisión de la administradora de propiedades, la Contribución Inmobiliaria y el Impuesto de Enseñanza Primaria. El 10,5\u00A0% que retiene la administradora es la retención, no la tasa del impuesto; podés dejarla como definitiva o liquidar por lo real. Los ingresos por alquiler —incluido el turístico— deben declararse; la exoneración para pequeños arrendadores exige rentas de hasta 40 BPC anuales y autorizar expresamente el levantamiento del secreto bancario.',
     sourceLabel: 'DGI — IRPF rendimientos de capital inmobiliario',
     sourceUrl:
       'https://www.gub.uy/direccion-general-impositiva/comunicacion/publicaciones/irpf-rendimientos-capital-inmobiliario-0',
@@ -563,7 +563,7 @@ export const UY_FACTS: readonly UyFact[] = Object.freeze([
     official: true,
   },
   {
-    fact: 'El Banco Central del Uruguay tiene un rango meta de inflación de 3% a 6% anual (punto medio 4,5%). Esto implica que el dinero en efectivo o en cuentas sin rendimiento pierde poder de compra año a año.',
+    fact: 'El Banco Central del Uruguay tiene un rango meta de inflación de 3\u00A0% a 6\u00A0% anual (punto medio 4,5\u00A0%). Esto implica que el dinero en efectivo o en cuentas sin rendimiento pierde poder de compra año a año.',
     sourceLabel: 'BCU — Política monetaria',
     sourceUrl: 'https://www.bcu.gub.uy/Politica-Economica-y-Mercados/Paginas/Default.aspx',
     official: true,

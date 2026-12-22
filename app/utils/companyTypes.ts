@@ -1542,7 +1542,7 @@ export interface GateOutcome {
   reasons: GateReason[]
 }
 
-const uyu = (n: number) => `$${Math.round(n).toLocaleString('es-UY')}`
+const uyu = (n: number) => `$\u00A0${Math.round(n).toLocaleString('es-UY')}`
 
 /**
  * A rate, rendered from its Figure rather than typed into the prose.

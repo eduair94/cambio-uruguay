@@ -22,7 +22,7 @@
         <VIcon size="14" class="mr-1">mdi-file-sign</VIcon>
         ¿Todavía no sabés quién declara el envío ni cómo?
         <NuxtLink :to="localePath('/declarar-compra-exterior-uruguay')">
-          Mirá el paso a paso de la declaración </NuxtLink
+          Mirá el paso a paso de la declaración</NuxtLink
         >.
       </p>
     </header>

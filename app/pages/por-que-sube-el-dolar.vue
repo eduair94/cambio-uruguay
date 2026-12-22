@@ -4,7 +4,7 @@
       <VCol cols="12" md="9" lg="8">
         <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6">
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               {{ t('porQueDolar.title') }}
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-3">{{ t('porQueDolar.subtitle') }}</p>
@@ -76,7 +76,7 @@
             {{ t('porQueDolar.methodologyBody') }}
           </p>
           <p class="text-caption text-medium-emphasis mb-1">
-            {{ t('porQueDolar.sources', { date: analysis?.asOf ?? '' }) }}
+            {{ t('porQueDolar.sources', { date: asOfLabel }) }}
           </p>
           <p class="text-caption text-medium-emphasis font-italic mb-0">
             {{ t('porQueDolar.disclaimer') }}
@@ -123,6 +123,7 @@ import PriceMovesChart from '~/components/analysis/PriceMovesChart.vue'
 import DollarDriversPanel from '~/components/analysis/DollarDriversPanel.vue'
 import MovesTimeline from '~/components/analysis/MovesTimeline.vue'
 import { todaySummary } from '~/utils/attribution'
+import { dateLocale, siteTimeZone } from '~/utils/format'
 
 interface AnalysisResponse {
   currency: string
@@ -145,7 +146,7 @@ interface DriversResponse {
 }
 
 const localePath = useLocalePath()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const { data: analysis } = await useFetch<AnalysisResponse>('/api/analysis/USD')
 const { data: drivers } = await useFetch<DriversResponse>('/api/drivers')
@@ -164,6 +165,13 @@ const driverSeriesArr = computed(() => drivers.value?.series ?? [])
 const driverSeriesValues = computed<Record<string, number[]>>(() =>
   Object.fromEntries(driverSeriesArr.value.map(s => [s.key, s.points.slice(-30).map(p => p.value)]))
 )
+
+const asOfLabel = computed(() => {
+  const asOf = analysis.value?.asOf
+  return asOf
+    ? new Date(asOf).toLocaleDateString(dateLocale(locale.value), { timeZone: siteTimeZone(asOf) })
+    : ''
+})
 
 const summary = computed(() =>
   todaySummary(analysis.value?.base ?? [], analysis.value?.correlations ?? [])

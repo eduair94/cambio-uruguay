@@ -572,7 +572,7 @@ onUnmounted(() => clearTimeout(noResultTimer))
 
 .search-palette__pinned-value {
   font-size: 0.82rem;
-  color: rgb(var(--v-theme-info));
+  color: var(--cu-info-ink);
 }
 
 .search-palette__did-you-mean {

@@ -476,7 +476,6 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin: 0;
 }
 .moto-specs__table {
   max-width: 560px;

@@ -34,7 +34,7 @@
     <!-- The tool -->
     <h2 class="section-heading mb-1">¿Qué conseguís con lo que podés pagar?</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
-      Respondé seis cosas. Te decimos qué entra con ese presupuesto y ordenamos las rutas de mejor a
+      Respondé ocho cosas. Te decimos qué entra con ese presupuesto y ordenamos las rutas de mejor a
       peor para tu caso, incluidas las gratuitas. No promete un cupo: te dice dónde tenés chance
       real y si la inscripción ya cerró.
     </p>
@@ -57,7 +57,7 @@
             thumb-label
           />
         </VCol>
-        <VCol cols="12" sm="6" md="3">
+        <VCol cols="12" md="6">
           <VSelect
             v-model="form.room"
             :items="roomOptions"
@@ -67,7 +67,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="12" sm="6" md="3">
+        <VCol cols="12" sm="6" md="4">
           <VSelect
             v-model="form.gender"
             :items="genderOptions"
@@ -77,7 +77,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="12" sm="6" md="3">
+        <VCol cols="12" sm="6" md="4">
           <VSelect
             v-model="form.origin"
             :items="originOptions"
@@ -87,7 +87,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="12" sm="6" md="3">
+        <VCol cols="12" sm="6" md="4">
           <VSelect
             v-model="form.studies"
             :items="studiesOptions"
@@ -97,7 +97,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="12" sm="6" md="3">
+        <VCol cols="12" sm="6" md="4">
           <VSelect
             v-model="form.income"
             :items="incomeOptions"
@@ -107,7 +107,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="12" sm="6" md="3">
+        <VCol cols="12" sm="6" md="4">
           <VSelect
             v-model="form.when"
             :items="whenOptions"
@@ -117,7 +117,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="12" sm="6" md="3">
+        <VCol cols="12" sm="6" md="4">
           <VTextField
             v-model.number="form.age"
             type="number"
@@ -544,7 +544,7 @@ const faqItems = STUDENT_HOUSING_FAQS.map((faq, i) => ({
 }))
 
 function uyu(value: number): string {
-  return `$ ${Math.round(value).toLocaleString('es-UY')}`
+  return `$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 }
 
 function fitColor(fit: StudentHousingFit): string {
@@ -716,7 +716,7 @@ useHead(() => ({
   margin: 0;
 }
 .route-list {
-  margin: 0;
+  margin-bottom: 0;
   padding-left: 1.1rem;
   font-size: 0.8125rem;
   line-height: 1.6;
@@ -734,8 +734,7 @@ useHead(() => ({
   color: var(--cu-primary-ink);
 }
 .rule-article {
-  font-size: 0.6875rem;
-  opacity: 0.6;
+  font-size: 0.75rem;
   white-space: nowrap;
 }
 /* Las tres tablas son VTable con tarjetas en el teléfono (responsive-tables.css); el relleno y las

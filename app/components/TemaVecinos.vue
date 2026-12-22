@@ -1,7 +1,8 @@
 <template>
   <nav
     v-if="grupos.length"
-    class="tema-vecinos"
+    class="tema-vecinos cu-tail-block"
+    :class="{ 'tema-vecinos--dos': dos }"
     :aria-label="t('temaVecinos.aria')"
     data-testid="tema-vecinos"
     data-link-area="topic_neighbours"
@@ -13,65 +14,52 @@
       class="tema-vecinos__grupo"
       :aria-labelledby="`tema-vecinos-${grupo.hub.slug}`"
     >
-      <h2
-        :id="`tema-vecinos-${grupo.hub.slug}`"
-        class="tema-vecinos__title text-subtitle-1 font-weight-bold"
-      >
-        <VIcon start size="small" color="primary" aria-hidden="true">{{ grupo.hub.icon }}</VIcon>
+      <h2 :id="`tema-vecinos-${grupo.hub.slug}`" class="tema-vecinos__title cu-block-title">
         {{ t('temaVecinos.titulo', { tema: grupo.hub.title }) }}
       </h2>
 
-      <ul v-if="grupo.links.length" class="tema-vecinos__list cu-list-reset">
-        <li v-for="link in grupo.links.slice(0, VISIBLE)" :key="link.to">
-          <a
-            :href="localePath(link.to)"
-            class="tema-vecinos__link cu-link"
-            @click="trackClick(link.to)"
-          >
-            {{ link.labelKey ? t(link.labelKey) : link.label }}
-          </a>
-        </li>
-      </ul>
-      <!-- El resto del tema va plegado: en el HTML (lo lee un buscador y el vínculo sigue siendo
-           recíproco), pero sin ocupar dos pantallas en un celular — con todas abiertas, una página
-           en dos temas medía 1.629 px a 390 de ancho. -->
-      <CollapsibleSection
-        v-if="grupo.links.length > VISIBLE"
-        class="tema-vecinos__more"
-        :title="t('temaVecinos.verMas', { n: grupo.links.length - VISIBLE })"
-      >
-        <ul class="tema-vecinos__list cu-list-reset">
-          <li v-for="link in grupo.links.slice(VISIBLE)" :key="link.to">
-            <a
-              :href="localePath(link.to)"
-              class="tema-vecinos__link cu-link"
-              @click="trackClick(link.to)"
+      <div>
+        <!-- El resto del tema va plegado: en el HTML (lo lee un buscador y el vínculo sigue siendo
+             recíproco), pero sin ocupar dos pantallas en un celular — con todas abiertas, una página
+             en dos temas medía 1.629 px a 390 de ancho. -->
+        <LinkRows
+          v-if="grupo.rows.length"
+          :items="grupo.rows"
+          :visible="grupo.visible"
+          :more-label="t('temaVecinos.verMas', { n: grupo.rows.length - grupo.visible })"
+          :stack="dos"
+          @pick="trackClick($event.to)"
+        />
+
+        <div class="tema-vecinos__foot">
+          <div v-if="grupo.terms.length" class="tema-vecinos__terms">
+            <p :id="`tema-terminos-${grupo.hub.slug}`" class="tema-vecinos__terms-label">
+              {{ t('temaVecinos.terminos') }}
+            </p>
+            <ul
+              class="tema-vecinos__terms-list cu-list-reset"
+              :aria-labelledby="`tema-terminos-${grupo.hub.slug}`"
             >
-              {{ link.labelKey ? t(link.labelKey) : link.label }}
-            </a>
-          </li>
-        </ul>
-      </CollapsibleSection>
+              <li v-for="term in grupo.terms" :key="term.slug">
+                <a
+                  :href="localePath(`/glosario/${term.slug}`)"
+                  class="tema-vecinos__term"
+                  @click="trackClick(`/glosario/${term.slug}`)"
+                  >{{ term.term }}</a
+                >
+              </li>
+            </ul>
+          </div>
 
-      <p v-if="grupo.terms.length" class="tema-vecinos__terms">
-        <span class="tema-vecinos__terms-label">{{ t('temaVecinos.terminos') }}</span>
-        <template v-for="(term, index) in grupo.terms" :key="term.slug">
           <a
-            :href="localePath(`/glosario/${term.slug}`)"
-            class="tema-vecinos__term"
-            @click="trackClick(`/glosario/${term.slug}`)"
-            >{{ term.term }}</a
-          ><span v-if="index < grupo.terms.length - 1" aria-hidden="true">, </span>
-        </template>
-      </p>
-
-      <a
-        :href="localePath(`/temas/${grupo.hub.slug}`)"
-        class="tema-vecinos__all"
-        @click="trackClick(`/temas/${grupo.hub.slug}`)"
-      >
-        {{ t('temaVecinos.verTema', { tema: grupo.hub.title }) }}
-      </a>
+            :href="localePath(`/temas/${grupo.hub.slug}`)"
+            class="tema-vecinos__all cu-link"
+            @click="trackClick(`/temas/${grupo.hub.slug}`)"
+          >
+            {{ t('temaVecinos.verTema', { tema: grupo.hub.title }) }}
+          </a>
+        </div>
+      </div>
     </section>
   </nav>
 </template>
@@ -85,8 +73,8 @@
 // Server-rendered a propósito (sin <ClientOnly>): los enlaces tienen que estar en el HTML que lee un
 // buscador. No repite lo que ya mostró el bloque de directorios.
 import { createSpaLinkHandler } from '~/utils/spaLinks'
-import { directorioAnalisisParaRuta } from '~/utils/directorioAnalisis'
-import { familiaNavRutas } from '~/utils/familiaNav'
+import { rutasDeLaFamilia } from '~/utils/familiaNav'
+import type { LinkRow } from '~/utils/linkRows'
 import { isExtraLocale } from '~/utils/locales'
 import { temaVecinosParaRuta } from '~/utils/temaVecinos'
 
@@ -107,11 +95,20 @@ const track = useTrack()
 const grupos = computed(() =>
   isExtraLocale(locale.value)
     ? []
-    : temaVecinosParaRuta(route.path, [
-        ...familiaNavRutas(route.path),
-        ...(directorioAnalisisParaRuta(route.path)?.links.map(link => link.to) ?? []),
-      ])
+    : temaVecinosParaRuta(route.path, rutasDeLaFamilia(route.path)).map(grupo => ({
+        ...grupo,
+        // Un pliegue que esconde una sola fila ocupa lo mismo que la fila.
+        visible: grupo.links.length === VISIBLE + 1 ? VISIBLE + 1 : VISIBLE,
+        rows: grupo.links.map((link): LinkRow => ({
+          to: link.to,
+          href: localePath(link.to),
+          label: link.labelKey ? t(link.labelKey) : link.label,
+        })),
+      }))
 )
+
+// Dos temas van en dos columnas, y ahí cada lista es de una fila por renglón.
+const dos = computed(() => grupos.value.length > 1)
 
 function trackClick(destination: string) {
   track('related_click', {
@@ -124,68 +121,65 @@ function trackClick(destination: string) {
 
 <style scoped>
 .tema-vecinos {
-  margin: 2.5rem 0 0.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(var(--v-border-color), 0.2);
+  display: grid;
+  gap: 40px 24px;
 }
-.tema-vecinos__grupo + .tema-vecinos__grupo {
-  margin-top: 1.75rem;
+/* Una página en dos temas: dos listas parejas, una al lado de la otra. Los títulos
+   comparten renglón (subgrid), así las dos listas arrancan a la misma altura aunque un título ocupe
+   dos; desplegar una no mueve la otra. */
+@media (min-width: 960px) {
+  .tema-vecinos--dos {
+    grid-template: auto 1fr / repeat(2, minmax(0, 1fr));
+    row-gap: 0;
+  }
+  .tema-vecinos--dos > .tema-vecinos__grupo {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+  .tema-vecinos--dos .tema-vecinos__title {
+    align-self: end;
+  }
 }
 .tema-vecinos__title {
-  display: flex;
-  align-items: center;
-  margin: 0 0 0.75rem;
+  margin-bottom: 12px;
+  text-wrap: balance;
 }
-.tema-vecinos__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.tema-vecinos__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1px solid rgba(var(--v-border-color), 0.25);
-  border-radius: 12px;
-  background: rgb(var(--v-theme-surface));
-  font-size: 0.875rem;
-  line-height: 1.35;
-}
-.tema-vecinos__link:hover {
-  border-color: rgba(var(--v-theme-primary), 0.5);
-}
-.tema-vecinos__link:focus-visible,
-.tema-vecinos__term:focus-visible,
-.tema-vecinos__all:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 2px;
-}
-.tema-vecinos__more {
-  margin-top: 8px;
-}
-.tema-vecinos__terms {
-  margin: 0.875rem 0 0 !important;
-  font-size: 0.875rem;
-  line-height: 1.9;
+.tema-vecinos__foot {
+  padding-top: 16px;
 }
 .tema-vecinos__terms-label {
-  /* Label (DESIGN.md): metadata. */
-  margin-right: 6px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.0333em;
-  opacity: 0.75;
+  margin-bottom: 0;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+/* Los términos son un complemento: texto corrido en renglones, sin marco, y con aire entre uno y otro
+   en lugar de comas. */
+.tema-vecinos__terms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 20px;
+}
+/* El rótulo es el primero del renglón, no un renglón aparte. */
+.tema-vecinos__terms-list {
+  display: contents;
 }
 .tema-vecinos__term {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   color: rgb(var(--v-theme-link));
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
 .tema-vecinos__all {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-top: 6px;
-  color: rgb(var(--v-theme-link));
+  margin-top: 4px;
   font-size: 0.875rem;
 }
 </style>

@@ -76,8 +76,8 @@ describe('usuryCapOf y usuryPct', () => {
   })
 
   it('imprime dos decimales con coma, como el BCU', () => {
-    expect(usuryPct(133.4915)).toBe('133,49%')
-    expect(usuryPct(66.3245)).toBe('66,32%')
+    expect(usuryPct(133.4915)).toBe('133,49\u00A0%')
+    expect(usuryPct(66.3245)).toBe('66,32\u00A0%')
   })
 })
 

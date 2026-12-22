@@ -11,7 +11,7 @@
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
-              <VIcon start size="small">mdi-account-cane</VIcon>
+              <VIcon start size="small">mdi-human-cane</VIcon>
               Préstamos
             </VChip>
             <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
@@ -24,7 +24,7 @@
               >, al <strong>{{ teaRangeLabel }}</strong> anual según el plazo. El
               <strong>BROU</strong> presta con retención todo el año y hace una campaña para pasivos
               a fin de año, que en 2026 abrió el 9 de noviembre por eBROU. Y pase lo que pase, la
-              ley te deja cobrando en mano al menos el <strong>{{ floorPct }} %</strong> de tu
+              ley te deja cobrando en mano al menos el <strong>{{ floorPct }}&nbsp;%</strong> de tu
               pasividad.
             </p>
             <ShareButtons
@@ -136,19 +136,20 @@
             <p class="text-body-2 retiree-prose mb-3">
               Dos topes que no coinciden, y un piso que manda sobre los dos.
               <strong>La ficha del préstamo</strong> (actualizada el 6/8/2026) dice que la cuota no
-              puede superar el {{ capFicha }} %. <strong>El reglamento</strong> que esa misma ficha
-              enlaza dice {{ capReglamento }} % de la suma de los haberes nominales. No elegimos
-              uno: el que vale en tu caso es el que te muestra el simulador del BPS. Y aparte de los
-              dos, ningún préstamo puede dejarte cobrando menos del {{ floorPct }} % del nominal
-              deducidos el aporte al SNIS y el IASS, contando también las retenciones que ya tengas:
-              pensión alimenticia, garantía de alquiler, la cuota de un préstamo del BROU.
+              puede superar el {{ capFicha }}&nbsp;%. <strong>El reglamento</strong> que esa misma
+              ficha enlaza dice {{ capReglamento }}&nbsp;% de la suma de los haberes nominales. No
+              elegimos uno: el que vale en tu caso es el que te muestra el simulador del BPS. Y
+              aparte de los dos, ningún préstamo puede dejarte cobrando menos del
+              {{ floorPct }}&nbsp;% del nominal deducidos el aporte al SNIS y el IASS, contando
+              también las retenciones que ya tengas: pensión alimenticia, garantía de alquiler, la
+              cuota de un préstamo del BROU.
             </p>
             <VAlert type="info" variant="tonal" density="comfortable" class="mb-5">
               <p class="text-body-2 retiree-alert">
                 <strong>Los seis haberes no entran en cualquier plazo.</strong> En 6 y en 12 cuotas
-                la cuota de seis haberes pasa largo del {{ capFicha }} % del haber, así que lo que
-                limita el monto es la cuota y no los seis haberes. La cuenta para tu pasividad está
-                acá abajo.
+                la cuota de seis haberes pasa largo del {{ capFicha }}&nbsp;% del haber, así que lo
+                que limita el monto es la cuota y no los seis haberes. La cuenta para tu pasividad
+                está acá abajo.
               </p>
             </VAlert>
 
@@ -218,8 +219,8 @@
               </p>
               <p class="text-caption text-medium-emphasis retiree-note mt-3">
                 Monto máximo: seis haberes, el tope de {{ maxAmountLabel }} o una cuota de hasta el
-                {{ capFicha }} % del haber, lo que toque primero, redondeado a la centena. Con el
-                {{ capReglamento }} % del reglamento el monto en 6 y 12 cuotas baja. Es una
+                {{ capFicha }}&nbsp;% del haber, lo que toque primero, redondeado a la centena. Con
+                el {{ capReglamento }}&nbsp;% del reglamento el monto en 6 y 12 cuotas baja. Es una
                 estimación con la tabla de cuotas del BPS: no descuenta las retenciones que ya
                 tengas, que pueden achicarlo. El número final lo da «Gestionar mis préstamos».
               </p>
@@ -272,7 +273,7 @@
                 retireePesos(protesis.maxHaberPesos)
               }}) y presta hasta {{ protesis.maxAmountBpc }} BPC ({{
                 retireePesos(protesis.maxAmountPesos)
-              }}). La cuota por $ 10.000 va de {{ retireePesos(protesis.cuotaPor10k[0]) }} en 6
+              }}). La cuota por $&nbsp;10.000 va de {{ retireePesos(protesis.cuotaPor10k[0]) }} en 6
               cuotas a {{ retireePesos(protesis.cuotaPor10k[3]) }} en 24. También la puede pedir
               quien cobra la asistencia a la vejez del MIDES.
             </p>
@@ -334,7 +335,9 @@
                 <tr v-for="row in brouAges" :key="row.id">
                   <td data-label="Edad">{{ row.label }}</td>
                   <td data-label="Plazo máximo">{{ row.maxMeses }} meses</td>
-                  <td data-label="Afectación máxima del nominal">{{ row.maxAfectacionPct }} %</td>
+                  <td data-label="Afectación máxima del nominal">
+                    {{ row.maxAfectacionPct }}&nbsp;%
+                  </td>
                 </tr>
               </tbody>
             </VTable>
@@ -343,8 +346,8 @@
                 La suma de las cuotas de todos tus préstamos del BROU no puede pasar esa afectación.
               </li>
               <li>
-                Se renueva con el {{ brouRenew }} % de las cuotas pagas, o el
-                {{ brouRenewApoderado }} % si operás con un apoderado.
+                Se renueva con el {{ brouRenew }}&nbsp;% de las cuotas pagas, o el
+                {{ brouRenewApoderado }}&nbsp;% si operás con un apoderado.
               </li>
               <li>
                 El primer descuento se puede diferir hasta 60 días según la fecha en que lo cobres,
@@ -412,8 +415,8 @@
               Fuera del BPS y del BROU, lo que te ofrecen contra la pasividad suele ser un
               <strong>Crédito de Nómina</strong>: un préstamo que se cobra por descuento del recibo,
               con dos límites de la Ley 19.210. La suma de esas cuotas no puede pasar del
-              {{ nominaCap }} % de tus haberes nominales, y la tasa no puede superar en más de un
-              20&nbsp;% la tasa media del BCU. Y el descuento sólo vale si lo autorizaste por
+              {{ nominaCap }}&nbsp;% de tus haberes nominales, y la tasa no puede superar en más de
+              un 20&nbsp;% la tasa media del BCU. Y el descuento sólo vale si lo autorizaste por
               escrito: sin ese consentimiento firmado es nulo. Algunas de las que lo dicen en su
               propio sitio:
             </p>
@@ -458,12 +461,12 @@
             <p class="text-body-1 retiree-prose mb-4">
               La regla la pone el artículo 3 de la Ley 17.829, y vale igual para un sueldo que para
               una pasividad: todos los descuentos juntos no pueden dejarte cobrando menos del
-              <strong>{{ floorPct }} %</strong> del nominal, una vez restados los impuestos a la
-              renta y los aportes. Baja al {{ floorHousingPct }} % si entre los descuentos hay una
-              garantía de alquiler o actos cooperativos. Si no alcanza para todos, la ley fija quién
-              cobra primero: después de la pensión alimenticia, la garantía de alquiler y la cuota
-              sindical vienen los créditos de la División Crédito Social del BROU, antes que la
-              mutualista y que cualquier crédito de nómina.
+              <strong>{{ floorPct }}&nbsp;%</strong> del nominal, una vez restados los impuestos a
+              la renta y los aportes. Baja al {{ floorHousingPct }}&nbsp;% si entre los descuentos
+              hay una garantía de alquiler o actos cooperativos. Si no alcanza para todos, la ley
+              fija quién cobra primero: después de la pensión alimenticia, la garantía de alquiler y
+              la cuota sindical vienen los créditos de la División Crédito Social del BROU, antes
+              que la mutualista y que cualquier crédito de nómina.
             </p>
             <ol class="retiree-order mb-4">
               <li v-for="rank in retentionOrder" :key="rank.position">{{ rank.label }}</li>
@@ -771,7 +774,8 @@ const STATUS_COLOR: Record<RetireeEventStatus, string> = {
   vigente: 'success',
   proximo: 'info',
   anunciado: 'primary',
-  cerrado: 'grey',
+  // `grey` a secas deja la letra blanca en 2,7:1.
+  cerrado: 'grey-darken-1',
   'sin-fecha': 'warning',
 }
 
@@ -945,19 +949,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-/* Vuetify 4 no anula el margen de los bloques de texto y éste no colapsa dentro de una tarjeta ni
-   de un item de flex: cada bloque declara el suyo (DESIGN.md → "The Text Block Owns Its Top
-   Margin Rule"). */
-.retiree-lead,
-.retiree-prose,
-.retiree-alert,
-.retiree-faq,
-.retiree-note,
-.retiree-card-title,
-.retiree-overline {
-  margin-top: 0;
-}
-
 .retiree-lead {
   font-size: 1.0625rem;
   line-height: 1.7;

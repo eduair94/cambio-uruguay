@@ -23,7 +23,7 @@
         </h1>
         <p class="hero-lead">
           Pagaste un ítem de juego de <strong>USD 49,99</strong> y te descontaron
-          <strong>~$2.168</strong>. No es un solo cobro: son
+          <strong>~$&nbsp;2.168</strong>. No es un solo cobro: son
           <strong>dos costos que se apilan</strong> —la comisión por compra en el exterior y el
           margen al pasar tus pesos a dólares—. Acá los separamos, te dejamos una calculadora y
           rankeamos {{ ranked.length }} tarjetas de débito, prepagas y fintech según cuánto te
@@ -54,7 +54,7 @@
         fijo, IVA y —si lo activás— el spread de cambio frente al dólar mayorista.
       </p>
 
-      <VRow dense>
+      <VRow density="comfortable">
         <VCol cols="12" sm="6" md="4">
           <VSelect
             v-model="selectedId"
@@ -98,7 +98,7 @@
         </VCol>
       </VRow>
 
-      <div class="d-flex flex-wrap align-center ga-3 mt-3">
+      <div class="d-flex flex-wrap align-center ga-4 mt-4">
         <VSwitch
           v-model="includeSpread"
           color="primary"
@@ -132,28 +132,28 @@
           <tbody>
             <tr>
               <td>Precio del ítem</td>
-              <td class="cu-num">US$ {{ fmtUsd(cost.purchaseUsd) }}</td>
+              <td class="cu-num">US$&nbsp;{{ fmtUsd(cost.purchaseUsd) }}</td>
             </tr>
             <tr>
               <td>
                 Comisión exterior
                 <span v-if="selectedCard.comisionExteriorPct !== null" class="muted">
-                  ({{ fmtNum(selectedCard.comisionExteriorPct) }}%{{
+                  ({{ fmtNum(selectedCard.comisionExteriorPct) }}&nbsp;%{{
                     selectedCard.cargoFijoUsd
                       ? ` + US$ ${fmtUsd(selectedCard.cargoFijoUsd)} fijo`
                       : ''
                   }})
                 </span>
               </td>
-              <td class="cu-num">US$ {{ fmtUsd(cost.comisionUsd) }}</td>
+              <td class="cu-num">US$&nbsp;{{ fmtUsd(cost.comisionUsd) }}</td>
             </tr>
             <tr v-if="selectedCard.ivaSobreComision">
-              <td>IVA 22% sobre la comisión</td>
-              <td class="cu-num">US$ {{ fmtUsd(cost.ivaUsd) }}</td>
+              <td>IVA 22&nbsp;% sobre la comisión</td>
+              <td class="cu-num">US$&nbsp;{{ fmtUsd(cost.ivaUsd) }}</td>
             </tr>
             <tr class="subtotal">
               <td>Subtotal en dólares</td>
-              <td class="cu-num">US$ {{ fmtUsd(cost.subtotalUsd) }}</td>
+              <td class="cu-num">US$&nbsp;{{ fmtUsd(cost.subtotalUsd) }}</td>
             </tr>
             <tr v-if="includeSpread && cost.spreadPesos !== null">
               <td>
@@ -162,17 +162,17 @@
                   >(venta {{ fmtNum(fxVenta) }} vs mayorista {{ fmtNum(fxMid) }})</span
                 >
               </td>
-              <td class="cu-num">$ {{ fmtPesos(cost.spreadPesos) }}</td>
+              <td class="cu-num">$&nbsp;{{ fmtPesos(cost.spreadPesos) }}</td>
             </tr>
             <tr class="total">
               <td>Total que te descuentan</td>
-              <td class="cu-num">$ {{ fmtPesos(cost.totalPesos) }}</td>
+              <td class="cu-num">$&nbsp;{{ fmtPesos(cost.totalPesos) }}</td>
             </tr>
           </tbody>
         </VTable>
         <div class="calc-headline mt-3">
           <div class="calc-pill">
-            <span class="calc-pill-num">{{ fmtNum(cost.costoEfectivoPct) }}%</span>
+            <span class="calc-pill-num">{{ fmtNum(cost.costoEfectivoPct) }}&nbsp;%</span>
             <span class="calc-pill-lbl">
               de sobreprecio {{ includeSpread ? '(comisión + spread)' : '(sólo comisión)' }}
             </span>
@@ -194,10 +194,12 @@
 
     <!-- Explainer: the two costs -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-3">¿Por qué una compra de USD 49,99 salió $2.168?</h2>
+      <h2 class="text-h6 font-weight-bold mb-3">
+        ¿Por qué una compra de USD 49,99 salió $&nbsp;2.168?
+      </h2>
       <p class="text-body-2 mb-4">
-        La cuenta que hiciste en el post está bien encaminada: no te cobraron “una” comisión del 6,8
-        %, te cobraron <strong>dos cosas que se suman</strong>.
+        La cuenta que hiciste en el post está bien encaminada: no te cobraron “una” comisión del
+        6,8&nbsp;%, te cobraron <strong>dos cosas que se suman</strong>.
       </p>
       <div class="cost-grid">
         <div class="cost-box">
@@ -207,8 +209,9 @@
             El emisor cobra un <strong>porcentaje</strong> sobre la compra internacional, a veces
             con un <strong>cargo fijo</strong> por transacción, y encima aplica
             <strong>IVA sobre esa comisión</strong>. En un ítem de USD 50 con la estructura típica
-            de Prex (2,5 % + US$ 0,50 + IVA) son ~US$ 2,1 ≈ <strong>4,3 %</strong>. El cargo fijo
-            pega fuerte en compras chicas: en un ítem de US$ 5 ese medio dólar solo ya es 10 %.
+            de Prex (2,5&nbsp;% + US$&nbsp;0,50 + IVA) son ~US$&nbsp;2,1 ≈
+            <strong>4,3&nbsp;%</strong>. El cargo fijo pega fuerte en compras chicas: en un ítem de
+            US$&nbsp;5 ese medio dólar solo ya es 10&nbsp;%.
           </p>
         </div>
         <div class="cost-box">
@@ -220,7 +223,7 @@
             <strong>margen (spread)</strong> sobre el dólar mayorista. Ese margen no aparece como
             línea aparte: viene <em>escondido</em> en el tipo de cambio. Sí:
             <strong>te cobran por pasar de pesos a dólares</strong>. Sumado a la comisión, el
-            sobreprecio total termina cerca del <strong>6–7 %</strong> que sentiste.
+            sobreprecio total termina cerca del <strong>6–7&nbsp;%</strong> que sentiste.
           </p>
         </div>
       </div>
@@ -259,6 +262,7 @@
           color="primary"
           variant="flat"
           size="small"
+          class="cu-cta-btn"
         >
           <VIcon start size="small">mdi-arrow-right</VIcon>
           Cómo funciona, qué comisión tiene y cuánto queda tras la inflación
@@ -467,7 +471,7 @@
                 :color="signalColor(s.tone)"
                 class="signal-chip"
               >
-                <strong class="mr-1">{{ s.label }}:</strong> {{ s.value }}
+                <strong>{{ s.label }}:</strong> {{ s.value }}
               </VChip>
             </div>
 
@@ -526,8 +530,8 @@
       <h2 class="text-h6 font-weight-bold mb-1">Comparativa: un ítem de USD 50, lado a lado</h2>
       <p class="text-caption text-medium-emphasis mb-3">
         Costo estimado de comprar un ítem de <strong>US$ 50</strong> pagando con saldo en pesos,
-        convertido a <strong>${{ fmtNum(tableFxVenta) }}/US$</strong> (venta) frente a un mayorista
-        de <strong>${{ fmtNum(tableFxMid) }}</strong
+        convertido a <strong>$&nbsp;{{ fmtNum(tableFxVenta) }}/US$</strong> (venta) frente a un
+        mayorista de <strong>$&nbsp;{{ fmtNum(tableFxMid) }}</strong
         >. Ordenado del más barato al más caro.
       </p>
       <DataTableTools :headers="h2hHeaders" noun="tarjetas" :items="h2hRows" class="h2h">
@@ -541,10 +545,10 @@
         </template>
         <template #item.comisionUsd="{ item: row }">
           <template v-if="row.noOfficial">—</template>
-          <template v-else>US$ {{ fmtUsd(row.comisionUsd) }}</template>
+          <template v-else>US$&nbsp;{{ fmtUsd(row.comisionUsd) }}</template>
         </template>
-        <template #item.totalPesos="{ item: row }">$ {{ fmtPesos(row.totalPesos) }}</template>
-        <template #item.pct="{ item: row }">{{ fmtNum(row.pct) }}%</template>
+        <template #item.totalPesos="{ item: row }">$&nbsp;{{ fmtPesos(row.totalPesos) }}</template>
+        <template #item.pct="{ item: row }">{{ fmtNum(row.pct) }}&nbsp;%</template>
       </DataTableTools>
       <p class="text-caption text-disabled mt-2 mb-0">
         Sobreprecio = cuánto pagás de más frente a comprar esos US$ 50 al mayorista (incluye
@@ -645,8 +649,8 @@
         <h2 class="text-subtitle-1 font-weight-bold mb-0">Fuentes y referencias</h2>
       </div>
       <p class="text-caption text-medium-emphasis mb-3">
-        Verificado por última vez: {{ DEBIT_CARDS_LAST_REVIEWED }}. Las comisiones y tipos de cambio
-        cambian; confirmá siempre con tu emisor.
+        Verificado por última vez: {{ reviewedLabel }}. Las comisiones y tipos de cambio cambian;
+        confirmá siempre con tu emisor.
       </p>
       <ul class="sources">
         <li v-for="(s, i) in DEBIT_SOURCES" :key="i">
@@ -707,6 +711,9 @@ function guiaDescuentos(cardId: string): string {
   const bankPage = bankId ? bankPageForBankId(bankId) : undefined
   return bankPage ? localePath(`/descuentos-con-tarjeta-uruguay/${bankPage.slug}`) : ''
 }
+
+const [reviewYear, reviewMonth, reviewDay] = DEBIT_CARDS_LAST_REVIEWED.split('-').map(Number)
+const reviewedLabel = `${reviewDay}/${reviewMonth}/${reviewYear}`
 
 // ── Ranking ──
 const ranked = rankedCards()
@@ -816,7 +823,7 @@ const h2hHeaders: DataTableToolsHeader<(typeof h2hRows.value)[number]>[] = [
     key: 'pct',
     align: 'end',
     cellProps: { class: 'num' },
-    text: row => `${fmtNum(row.pct)}%`,
+    text: row => `${fmtNum(row.pct)}\u00A0%`,
   },
 ]
 
@@ -1052,7 +1059,7 @@ function fmtPesos(n: number): string {
 }
 .calc-warn {
   font-size: 0.85rem;
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
   display: flex;
   align-items: flex-start;
 }
@@ -1255,7 +1262,9 @@ function fmtPesos(n: number): string {
   min-height: 26px;
   max-width: 100%;
 }
+/* `block`: as a flex row a long value broke into a second column beside its own label. */
 .signal-chip :deep(.v-chip__content) {
+  display: block;
   white-space: normal;
   padding-block: 4px;
   line-height: 1.3;
@@ -1267,6 +1276,11 @@ function fmtPesos(n: number): string {
   gap: 6px;
   font-size: 0.875rem;
   margin-bottom: 3px;
+}
+.pros .v-icon,
+.cons .v-icon {
+  flex-shrink: 0;
+  margin-top: 3px;
 }
 .src-link {
   display: inline-flex;

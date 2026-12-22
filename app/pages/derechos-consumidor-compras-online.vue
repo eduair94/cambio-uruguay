@@ -144,7 +144,7 @@
       </VAlert>
       <VCard variant="flat" class="letter pa-4 pa-sm-5">
         <div class="complaint-builder mb-4">
-          <div class="d-flex align-center ga-2 mb-3">
+          <div class="d-flex align-center ga-2 mb-4">
             <VIcon color="primary">mdi-tune-variant</VIcon>
             <div>
               <p class="builder-title mb-0">{{ delivery.builderTitle }}</p>
@@ -728,7 +728,7 @@ useHead(() => ({
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.6;
+  opacity: 0.7;
   margin-bottom: 6px;
 }
 .block-list {
@@ -775,7 +775,7 @@ useHead(() => ({
   font-weight: 800;
 }
 .builder-caption {
-  margin-top: 12px;
+  margin-top: 2px;
   font-size: 0.75rem;
   line-height: 1.4;
   opacity: 0.68;
@@ -858,7 +858,7 @@ useHead(() => ({
   font-size: 0.85rem;
 }
 .src-pub {
-  opacity: 0.6;
+  opacity: 0.7;
   font-size: 0.78rem;
 }
 

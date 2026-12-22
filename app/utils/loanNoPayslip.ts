@@ -90,21 +90,21 @@ export const NOPAYSLIP_DOORS: readonly NoPayslipDoor[] = Object.freeze([
       {
         lenderId: 'oca',
         lenderName: 'OCA',
-        text: '"Solo con tu cédula. Sin ningún comprobante." Pide un ingreso mensual mínimo de $ 10.000 (soltero) o $ 15.000 (casado), tener entre 18 y 72 años y "no figurar actualmente en el clearing".',
+        text: '"Solo con tu cédula. Sin ningún comprobante." Pide un ingreso mensual mínimo de $\u00A010.000 (soltero) o $\u00A015.000 (casado), tener entre 18 y 72 años y "no figurar actualmente en el clearing".',
         sourceLabel: 'OCA — préstamos para nuevos clientes',
         sourceUrl: 'https://oca.uy/prestamos/nuevo-cliente.html',
       },
       {
         lenderId: 'pronto',
         lenderName: 'Pronto!',
-        text: '"Podrás solicitarlos solo con la cédula", aunque recomienda presentar el recibo de sueldo o de jubilación "para poder acceder a mejores ofertas". Montos de $ 5.000 a $ 600.000 en hasta 48 cuotas.',
+        text: '"Podrás solicitarlos solo con la cédula", aunque recomienda presentar el recibo de sueldo o de jubilación "para poder acceder a mejores ofertas". Montos de $\u00A05.000 a $\u00A0600.000 en hasta 48 cuotas.',
         sourceLabel: 'Pronto! — préstamos en efectivo',
         sourceUrl: 'https://pronto.com.uy/dinero/',
       },
       {
         lenderId: 'creditel',
         lenderName: 'Creditel',
-        text: 'Pide cédula vigente y tener entre 18 y 84 años. "En caso de no tener el comprobante de ingresos, podés presentar tres facturas a tu nombre de UTE, OSE, Antel, otras compañías telefónicas o de cable." Montos de $ 3.000 a $ 240.000 y la primera cuota a los 60 días; no publica la TEA (leído el 20 de noviembre de 2026).',
+        text: 'Pide cédula vigente y tener entre 18 y 84 años. "En caso de no tener el comprobante de ingresos, podés presentar tres facturas a tu nombre de UTE, OSE, Antel, otras compañías telefónicas o de cable." Montos de $\u00A03.000 a $\u00A0240.000 y la primera cuota a los 60 días; no publica la TEA (leído el 20 de noviembre de 2026).',
         sourceLabel: 'Creditel — preguntas frecuentes',
         sourceUrl: 'https://www.creditel.com.uy/centro-ayuda/preguntas-frecuentes',
       },
@@ -168,14 +168,15 @@ export const SOLO_CEDULA_LENDERS: readonly SoloCedulaLender[] = Object.freeze([
     lenderId: 'oca',
     name: 'OCA',
     soloCedula: 'si',
-    pide: 'Tener entre 18 y 72 años y un ingreso mensual mínimo de $ 10.000 (soltero) o $ 15.000 (casado), sin comprobante.',
+    pide: 'Tener entre 18 y 72 años y un ingreso mensual mínimo de $\u00A010.000 (soltero) o $\u00A015.000 (casado), sin comprobante.',
     clearing: 'Exige "no figurar actualmente en el clearing".',
     // Relectura del 2026-11-20: la web pasó de 29–87 % a 32–78 % y el ejemplo de TEA 39 % a 42 %.
     // La cartilla (TasasVigentes.pdf) es "Vigente desde: 01/11/2026" con techo de 78 %; su capa de
     // texto sale revuelta, así que de ella sólo se repite la frase de las 120 UI, leída a ojo.
     readOn: '2026-11-20',
-    tasa: 'TEA entre 32 % y 78 % + IVA según su web. Comisiones de 40 UI (concesión) + 80 UI (administración y cobranza) + IVA y seguro de vida de 0,25 % mensual sobre saldo; según su cartilla, las 120 UI "se cobran al inicio y se suman al capital solicitado". Ejemplo publicado: $ 200.000 a 24 meses con TEA 42 %, cuota $ 12.936, total $ 310.464.',
-    montos: '$ 5.000 a $ 600.000 en 7 a 36 meses (la FAQ online dice $ 6.000 a $ 150.000).',
+    tasa: 'TEA entre 32 % y 78 % + IVA según su web. Comisiones de 40 UI (concesión) + 80 UI (administración y cobranza) + IVA y seguro de vida de 0,25 % mensual sobre saldo; según su cartilla, las 120 UI "se cobran al inicio y se suman al capital solicitado". Ejemplo publicado: $\u00A0200.000 a 24 meses con TEA 42 %, cuota $\u00A012.936, total $\u00A0310.464.',
+    montos:
+      '$\u00A05.000 a $\u00A0600.000 en 7 a 36 meses (la FAQ online dice $\u00A06.000 a $\u00A0150.000).',
     sourceLabel: 'OCA — préstamos para nuevos clientes y cartilla de tasas vigentes',
     sourceUrl: 'https://oca.uy/prestamos/nuevo-cliente.html',
   },
@@ -187,9 +188,9 @@ export const SOLO_CEDULA_LENDERS: readonly SoloCedulaLender[] = Object.freeze([
     clearing:
       'La titula "Préstamos estando en el clearing y sin recibo de sueldo", sujeto a evaluación.',
     readOn: '2026-11-20',
-    tasa: 'Publica como máximos los topes del BCU de noviembre de 2026 (142,7395 % hasta 366 días bajo 10.000 UI; 55,1335 % desde 10.000 UI) y anuncia "desde 29 % + IVA". Ejemplo con recibo: $ 500.000 en 42 cuotas de $ 28.526, TEA 49 % + IVA, precio total financiado $ 1.198.092.',
+    tasa: 'Publica como máximos los topes del BCU de noviembre de 2026 (142,7395 % hasta 366 días bajo 10.000 UI; 55,1335 % desde 10.000 UI) y anuncia "desde 29 % + IVA". Ejemplo con recibo: $\u00A0500.000 en 42 cuotas de $\u00A028.526, TEA 49 % + IVA, precio total financiado $\u00A01.198.092.',
     montos:
-      '$ 5.000 a $ 600.000 en 3 a 48 cuotas, primera cuota hasta 60 días (en /credito/ dice hasta $ 1.000.000).',
+      '$\u00A05.000 a $\u00A0600.000 en 3 a 48 cuotas, primera cuota hasta 60 días (en /credito/ dice hasta $\u00A01.000.000).',
     sourceLabel: 'Pronto! — préstamos estando en el clearing y sin recibo de sueldo',
     sourceUrl: 'https://www.pronto.com.uy/dinero/',
   },
@@ -199,9 +200,9 @@ export const SOLO_CEDULA_LENDERS: readonly SoloCedulaLender[] = Object.freeze([
     soloCedula: 'parcial',
     pide: 'Cédula vigente y 18 a 84 años. Sin comprobante de ingresos acepta "tres facturas a tu nombre de UTE, OSE, Antel, otras compañías telefónicas o de cable"; el monto mayor exige comprobante en sucursal.',
     clearing: 'No lo publica.',
-    tasa: 'No publica la TEA en la FAQ, la home ni /efectivo. En /efectivo ofrece adelanto de sueldo o de jubilación hasta $ 40.000 a devolver a los 30 días.',
+    tasa: 'No publica la TEA en la FAQ, la home ni /efectivo. En /efectivo ofrece adelanto de sueldo o de jubilación hasta $\u00A040.000 a devolver a los 30 días.',
     montos:
-      '$ 3.000 a $ 240.000 (hasta 4 sueldos líquidos), primera cuota a los 60 días; /efectivo también dice "hasta $ 600.000".',
+      '$\u00A03.000 a $\u00A0240.000 (hasta 4 sueldos líquidos), primera cuota a los 60 días; /efectivo también dice "hasta $\u00A0600.000".',
     sourceLabel: 'Creditel — preguntas frecuentes',
     sourceUrl: 'https://www.creditel.com.uy/centro-ayuda/preguntas-frecuentes',
   },
@@ -209,11 +210,11 @@ export const SOLO_CEDULA_LENDERS: readonly SoloCedulaLender[] = Object.freeze([
     lenderId: 'credito-de-la-casa',
     name: 'Crédito de la Casa',
     soloCedula: 'no',
-    pide: 'Lo único "sólo con cédula" es Compra Ágil: 23 a 84 años, cédula vigente, celular propio y firma del contrato por única vez, con tope inicial de $ 5.000 y cuota máxima de $ 600. El efectivo agrega comprobante de ingresos (recibo con al menos 6 meses), constancia de domicilio y firma del vale en sucursal.',
+    pide: 'Lo único "sólo con cédula" es Compra Ágil: 23 a 84 años, cédula vigente, celular propio y firma del contrato por única vez, con tope inicial de $\u00A05.000 y cuota máxima de $\u00A0600. El efectivo agrega comprobante de ingresos (recibo con al menos 6 meses), constancia de domicilio y firma del vale en sucursal.',
     clearing:
       'Hasta Compra Ágil exige "no deberá tener incumplimientos en Infocred o Clearing" y "no figurar en MOCASIST".',
     tasa: 'No la publica en la FAQ. "No operamos" con retención de sueldo.',
-    montos: 'Compra Ágil: tope inicial $ 5.000. Efectivo: sin monto publicado en la FAQ.',
+    montos: 'Compra Ágil: tope inicial $\u00A05.000. Efectivo: sin monto publicado en la FAQ.',
     sourceLabel: 'Crédito de la Casa — preguntas frecuentes',
     sourceUrl: 'https://www.creditodelacasa.com.uy/faq',
   },
@@ -229,8 +230,8 @@ export const SOLO_CEDULA_LENDERS: readonly SoloCedulaLender[] = Object.freeze([
     // va con la validez tal como la imprime el origen: dice "30/11/20026", con un dígito de más en
     // el año, así que acá no se corrige a 2026 ni se da por vigente una fecha que nadie escribió.
     readOn: '2026-11-03',
-    tasa: 'TEA compensatoria 27 % a 32 % (mora 37,5 % a 43,5 %) más cuota social de $ 330 por mes IVA incluido. Ejemplo "Desinteresado" de octubre de 2026: $ 80.000 en 18 cuotas de $ 6.150, TEA 27 %, costo total $ 110.707; su validez la publican como "30/11/20026", con el año mal tipeado en el origen.',
-    montos: '$ 2.000 a $ 600.000 en 6 a 48 cuotas.',
+    tasa: 'TEA compensatoria 27 % a 32 % (mora 37,5 % a 43,5 %) más cuota social de $\u00A0330 por mes IVA incluido. Ejemplo "Desinteresado" de octubre de 2026: $\u00A080.000 en 18 cuotas de $\u00A06.150, TEA 27 %, costo total $\u00A0110.707; su validez la publican como "30/11/20026", con el año mal tipeado en el origen.',
+    montos: '$\u00A02.000 a $\u00A0600.000 en 6 a 48 cuotas.',
     sourceLabel: 'Verde — términos y condiciones',
     sourceUrl: 'https://verde.com.uy/conocenos_mas_transparentes.php',
   },
@@ -244,7 +245,7 @@ export const SOLO_CEDULA_LENDERS: readonly SoloCedulaLender[] = Object.freeze([
       'En sus preguntas frecuentes dice que podés afiliarte y pedir el préstamo "estando en el Clearing de Informes" y que, según el antecedente, puede pedir una garantía. La línea de nómina para pasivos pide "buenos antecedentes crediticios".',
     readOn: '2026-11-20',
     tasa: 'Noviembre de 2026: bajo 10.000 UI, 26,30 % (1 a 10 cuotas) o 31,50 % (12 o más) + IVA; desde 10.000 UI, 27,20 % o 30,60 % + IVA.',
-    montos: '1 a 48 cuotas; 10.000 UI eran $ 66.838 con la UI del 31 de octubre de 2026.',
+    montos: '1 a 48 cuotas; 10.000 UI eran $\u00A066.838 con la UI del 31 de octubre de 2026.',
     sourceLabel: 'ANDA — préstamos',
     sourceUrl: 'https://anda.com.uy/prestamos/',
   },
@@ -317,7 +318,7 @@ export const CLEARING_LENDERS: readonly ClearingLender[] = Object.freeze([
     pide: 'Ser socio, último recibo de sueldo, 6 meses de antigüedad laboral (los pasivos no requieren antigüedad) y cédula vigente. El monto depende de tu "disponible", que se calcula con el recibo.',
     tasa: 'Noviembre de 2026: bajo 10.000 UI, 26,30 % (1 a 10 cuotas) o 31,50 % (12 o más) + IVA; desde 10.000 UI, 27,20 % o 30,60 % + IVA.',
     teaRange: [26.3, 31.5],
-    montos: '1 a 48 cuotas; 10.000 UI eran $ 66.838 con la UI del 31 de octubre de 2026.',
+    montos: '1 a 48 cuotas; 10.000 UI eran $\u00A066.838 con la UI del 31 de octubre de 2026.',
     sourceLabel: 'ANDA — preguntas frecuentes de préstamos',
     sourceUrl: 'https://anda.com.uy/prestamos/preguntas-frecuentes/',
   },
@@ -326,13 +327,13 @@ export const CLEARING_LENDERS: readonly ClearingLender[] = Object.freeze([
     name: 'Cash',
     recibo: 'pide',
     dice: 'En sus requisitos: "Estar en el clearing con antecedentes de incumplimiento no es excluyente para solicitar un crédito", sujeto a aprobación crediticia.',
-    pide: 'Último recibo de ingresos, comprobante de domicilio y cédula vigente. Empleados en relación de dependencia y jubilados mayores de 21 años, con 4 meses de antigüedad laboral e ingreso líquido mayor a $ 10.000.',
+    pide: 'Último recibo de ingresos, comprobante de domicilio y cédula vigente. Empleados en relación de dependencia y jubilados mayores de 21 años, con 4 meses de antigüedad laboral e ingreso líquido mayor a $\u00A010.000.',
     // Sólo el rango: la tabla por celda de su página parece cruzada (134,7 % cae en una celda cuyo
     // tope legal es 55,13 %), y una fuente no se "corrige" acá.
-    tasa: 'TEA de 54,1 % a 141,7 % + IVA según monto y plazo (noviembre de 2026), más gastos de concesión de hasta 40 UI, administrativos de hasta 80 UI y un seguro de 6 por mil mensual sobre saldo. Su ejemplo: $ 10.000 en 10 cuotas fijas de $ 1.661, total $ 16.610.',
+    tasa: 'TEA de 54,1 % a 141,7 % + IVA según monto y plazo (noviembre de 2026), más gastos de concesión de hasta 40 UI, administrativos de hasta 80 UI y un seguro de 6 por mil mensual sobre saldo. Su ejemplo: $\u00A010.000 en 10 cuotas fijas de $\u00A01.661, total $\u00A016.610.',
     teaRange: [54.1, 141.7],
     montos:
-      '$ 5.000 a $ 500.000 en hasta 48 cuotas (sus preguntas frecuentes dicen "hasta $ 250.000").',
+      '$\u00A05.000 a $\u00A0500.000 en hasta 48 cuotas (sus preguntas frecuentes dicen "hasta $\u00A0250.000").',
     sourceLabel: 'Cash — requisitos y documentación',
     sourceUrl: 'https://prestamocash.com.uy/pagina/requisitos-y-documentacion',
   },
@@ -342,9 +343,9 @@ export const CLEARING_LENDERS: readonly ClearingLender[] = Object.freeze([
     recibo: 'no-pide',
     dice: 'Titula su página "Préstamos estando en el clearing y sin recibo de sueldo" y dice que evalúa tu perfil crediticio antes de ofertar.',
     pide: '"Podrás solicitarlos solo con la cédula"; aconseja presentar el recibo de sueldo o de jubilación "para poder acceder a mejores ofertas".',
-    tasa: 'No publica su tasa para este caso: sus términos imprimen como máximos los topes del BCU (la tabla de más abajo). Su ejemplo es con recibo: $ 500.000 en 42 cuotas de $ 28.526, TEA 49 % + IVA, precio total financiado $ 1.198.092.',
+    tasa: 'No publica su tasa para este caso: sus términos imprimen como máximos los topes del BCU (la tabla de más abajo). Su ejemplo es con recibo: $\u00A0500.000 en 42 cuotas de $\u00A028.526, TEA 49 % + IVA, precio total financiado $\u00A01.198.092.',
     capOnly: true,
-    montos: '$ 5.000 a $ 600.000 en hasta 48 cuotas; se retira en una sucursal.',
+    montos: '$\u00A05.000 a $\u00A0600.000 en hasta 48 cuotas; se retira en una sucursal.',
     sourceLabel: 'Pronto! — préstamos estando en el clearing y sin recibo de sueldo',
     sourceUrl: 'https://www.pronto.com.uy/dinero/',
   },
@@ -359,7 +360,7 @@ export const CLEARING_LENDERS: readonly ClearingLender[] = Object.freeze([
     // leído en el pie de https://www.volve.com.uy/ el 2026-11-20, es el que va a la tabla principal.
     teaRange: [112, 141.74],
     montos:
-      'El primero es de $ 1.000 en 3 cuotas; pagándolo en fecha, de $ 1.000 a $ 60.000 en 3 a 24 cuotas.',
+      'El primero es de $\u00A01.000 en 3 cuotas; pagándolo en fecha, de $\u00A01.000 a $\u00A060.000 en 3 a 24 cuotas.',
     sourceLabel: 'Volvé — página principal',
     sourceUrl: 'https://www.volve.com.uy/',
   },
@@ -760,7 +761,7 @@ export interface NoPayslipRow {
 
 /** Uruguayan percentage: `123.43` → `'123,43 %'`. */
 export function pctEs(value: number): string {
-  return `${value.toLocaleString('es-UY', { maximumFractionDigits: 2 })} %`
+  return `${value.toLocaleString('es-UY', { maximumFractionDigits: 2 })}\u00A0%`
 }
 
 /** The published TEA of a lender as a short label. */

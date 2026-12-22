@@ -67,7 +67,12 @@
           <div class="flex-grow-1">
             <div class="d-flex align-center flex-wrap ga-2 mb-1">
               <span class="text-subtitle-1 font-weight-bold">{{ vector.label }}</span>
-              <VChip size="x-small" :color="WEIGHT_COLOR[vector.weight]" variant="flat">
+              <VChip
+                size="x-small"
+                variant="flat"
+                :color="WEIGHT_COLOR[vector.weight]"
+                :class="{ 'text-high-emphasis': WEIGHT_COLOR[vector.weight] === 'surface-variant' }"
+              >
                 {{ WEIGHT_LABEL[vector.weight] }}
               </VChip>
             </div>
@@ -386,7 +391,7 @@ const WEIGHT_LABEL: Record<VectorWeight, string> = {
 const WEIGHT_COLOR: Record<VectorWeight, string> = {
   dominante: 'error',
   frecuente: 'warning',
-  residual: 'info',
+  residual: 'surface-variant',
   teorico: 'surface-variant',
 }
 

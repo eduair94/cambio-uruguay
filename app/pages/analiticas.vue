@@ -8,7 +8,7 @@
               <span class="analytics-hero__pulse" aria-hidden="true" />
               {{ t('rateAnalytics.marketDesk') }}
             </div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               {{ t('rateAnalytics.title') }}
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0">
@@ -309,7 +309,7 @@
               <VBtn
                 variant="text"
                 size="small"
-                prepend-icon="mdi-eye-multiple-outline"
+                prepend-icon="mdi-eye-outline"
                 @click="showAllHouseSeries"
               >
                 {{ t('rateAnalytics.showAll') }}
@@ -1023,7 +1023,7 @@ const formatUYU = (value?: number | null) =>
     : '—'
 const formatForeign = (value?: number | null) =>
   typeof value === 'number' && Number.isFinite(value)
-    ? `${new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(value)} ${
+    ? `${new Intl.NumberFormat(locale.value, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} ${
         displayCurrency.value
       }`
     : '—'
@@ -1477,10 +1477,6 @@ defineOgImageComponent('Cambio', {
 }
 
 @media (max-width: 600px) {
-  .analytics-page {
-    padding-inline: 12px !important;
-  }
-
   .analytics-hero__board > div {
     padding: 11px 9px;
   }
@@ -1491,7 +1487,9 @@ defineOgImageComponent('Cambio', {
   }
 
   .analytics-hero__board strong {
+    overflow: visible;
     font-size: 0.75rem;
+    white-space: normal;
   }
 
   .market-summary {
@@ -1530,10 +1528,10 @@ defineOgImageComponent('Cambio', {
 
   .analytics-house-identity {
     min-width: 0;
-    align-items: flex-end;
+    align-items: flex-start;
     flex-direction: column;
     gap: 5px;
-    text-align: end;
+    text-align: start;
   }
 
   .analytics-house-identity > span {
@@ -1635,7 +1633,7 @@ defineOgImageComponent('Cambio', {
     padding-inline: 5px;
     border-radius: 8px;
     background: rgba(var(--v-theme-warning), 0.16);
-    color: rgb(var(--v-theme-warning));
+    color: var(--cu-warning-ink);
     font-size: 0.65rem;
     font-weight: 800;
   }
