@@ -304,9 +304,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.tiendas-index {
-  max-width: 1120px;
-}
 .tiendas-index p {
   margin: 12px 0 0;
 }

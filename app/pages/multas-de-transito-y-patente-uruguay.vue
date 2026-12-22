@@ -664,9 +664,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.fines-page {
-  max-width: 1180px;
-}
 .fines-page [id] {
   scroll-margin-top: 96px;
 }

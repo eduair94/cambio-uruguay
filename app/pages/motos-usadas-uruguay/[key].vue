@@ -8,7 +8,7 @@ la cifra arriba, las tablas, y el bloque de "cómo leer esto" al final.
 FAMILY: Sólo español; canonical literal y absoluto.
 -->
 <template>
-  <VContainer class="moto-ficha py-6 py-md-10">
+  <VContainer class="moto-ficha py-6 py-md-10 cu-prose">
     <VBreadcrumbs :items="breadcrumbs" class="px-0 pb-2" />
 
     <!-- Un solo h1 en la plantilla, con el texto adaptado: dos <h1> en ramas excluyentes pasan
@@ -466,9 +466,6 @@ useHead(() => ({
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 16px;
   }
-}
-.moto-ficha {
-  max-width: 1000px;
 }
 /* Rol Display de DESIGN.md (el idiom .hero-title). */
 .moto-title {

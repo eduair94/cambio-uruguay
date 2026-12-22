@@ -517,9 +517,6 @@ useHead(() => {
 </script>
 
 <style scoped>
-.modelo-page {
-  max-width: 1120px;
-}
 .modelo-page p {
   margin: 12px 0 0;
 }

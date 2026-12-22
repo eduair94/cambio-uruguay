@@ -477,9 +477,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.health-page {
-  max-width: 1180px;
-}
 .verdict-card.is-ok {
   border-color: rgba(var(--v-theme-success), 0.55);
 }

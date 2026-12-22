@@ -1019,9 +1019,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.cuotas-page {
-  max-width: 1180px;
-}
 /* Verdict */
 .verdict-grid {
   display: grid;

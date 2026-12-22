@@ -1408,13 +1408,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-/* Tipografía y radios salen de la escala de DESIGN.md (Display / Headline / Lead / Body y los
-   cuatro micro-pasos 0,95 · 0,875 · 0,8 · 0,75). El espaciado va en múltiplos de 4px. Inventar un
-   paso para una sola página es exactamente lo que hace que un sitio deje de parecer uno solo. */
-.transporte-page {
-  max-width: 1120px;
-}
-
 .tp-header {
   margin-bottom: 28px;
 }

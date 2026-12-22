@@ -1397,9 +1397,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.mercado-it {
-  max-width: 1080px;
-}
 .eyebrow,
 .kicker {
   font-size: 0.75rem;

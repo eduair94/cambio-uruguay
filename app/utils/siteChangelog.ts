@@ -46,6 +46,12 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-21',
+    kind: 'arreglo',
+    title: 'Todas las páginas con el mismo ancho',
+    body: 'Más de cien páginas tenían un ancho propio y el contenido cambiaba de lugar al pasar de una a otra. Ahora todas empiezan y terminan en los mismos bordes.',
+  },
+  {
+    date: '2026-12-21',
     kind: 'nuevo',
     title: 'Precios de paneles, inversores y baterías',
     body: 'Los equipos solares publicados en Mercado Libre y siete tiendas uruguayas, leídos una vez por día, con el precio por watt, por kW y por kWh para comparar tamaños distintos.',

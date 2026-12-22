@@ -270,9 +270,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.directorios-hub {
-  max-width: 1120px;
-}
 .lead {
   max-width: 68ch;
 }

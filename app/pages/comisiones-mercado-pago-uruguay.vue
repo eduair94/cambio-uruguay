@@ -397,9 +397,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.mp-fees-page {
-  max-width: 1180px;
-}
 .table-wrap {
   overflow-x: auto;
 }

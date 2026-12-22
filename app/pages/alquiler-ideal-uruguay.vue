@@ -861,7 +861,6 @@ onBeforeUnmount(() => {
 </script>
 <style scoped>
 .rental-fit-page {
-  max-width: 1120px;
   padding: 28px 16px 48px;
 }
 .fit-zone-picker {

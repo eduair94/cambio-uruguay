@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="cu-prose rental-guarantee py-6" style="max-width: 960px">
+  <VContainer class="cu-prose rental-guarantee py-6">
     <RentalsFamilyHeader
       :trail="crumbTrail"
       title="Garantía de alquiler en Uruguay: cuánto cuesta cada opción"

@@ -7,7 +7,7 @@
   utils/antelDeuda.ts.
 -->
 <template>
-  <VContainer class="antel py-6" style="max-width: 900px">
+  <VContainer class="antel py-6 cu-prose">
     <VBreadcrumbs
       class="px-0 pb-2"
       :items="[

@@ -1475,9 +1475,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.lowwage-page {
-  max-width: 1180px;
-}
 .section-intro {
   max-width: 72ch;
   margin-top: 0;

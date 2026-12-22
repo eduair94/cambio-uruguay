@@ -459,9 +459,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.moving-page {
-  max-width: 1160px;
-}
 .moving-page h1 {
   margin: 16px 0 0;
   max-width: 30ch;
