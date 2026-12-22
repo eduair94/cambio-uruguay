@@ -105,16 +105,7 @@
     <!-- Preguntas -->
     <section id="preguntas" class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="faq in ZAFRAL_FAQ" :key="faq.question">
-          <VExpansionPanelTitle>
-            <span class="font-weight-bold">{{ faq.question }}</span>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <p class="mb-0">{{ faq.answer }}</p>
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="ZAFRAL_FAQ" />
     </section>
 
     <!-- Seguir por acá -->
@@ -135,18 +126,10 @@
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Contrastado el {{ verifiedAt }} con el MTSS, el BPS y los textos vigentes de IMPO.
-        {{ ZAFRAL_DISCLAIMER }}
-      </p>
-      <ul class="sources-list cu-list cu-sources">
-        <li v-for="fuente in ZAFRAL_SOURCES" :key="fuente.url">
-          <a :href="fuente.url" target="_blank" rel="noopener noreferrer">{{ fuente.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="ZAFRAL_SOURCES">
+      Contrastado el {{ verifiedAt }} con el MTSS, el BPS y los textos vigentes de IMPO.
+      {{ ZAFRAL_DISCLAIMER }}
+    </PageSources>
   </VContainer>
 </template>
 
@@ -292,9 +275,5 @@ useHead(() => ({
 }
 .tight-list li {
   margin-bottom: 0.4rem;
-}
-
-.sources-list {
-  margin-top: 0;
 }
 </style>

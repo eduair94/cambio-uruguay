@@ -666,14 +666,7 @@
     <!-- FAQ -->
     <section id="preguntas" class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="(f, i) in faq" :key="i">
-          <VExpansionPanelTitle class="font-weight-medium">{{ f.question }}</VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <p class="faq-answer mb-0">{{ f.answer }}</p>
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faq" />
     </section>
 
     <!-- Fuentes -->
@@ -944,7 +937,6 @@ useHead(() => ({
 }
 .rule-says,
 .rule-meaning,
-.faq-answer,
 .case-p,
 .check-detail {
   font-size: 0.95rem;

@@ -9,15 +9,9 @@
         equivocado no te redirige: te hace perder meses.
       </p>
 
-      <VCard class="cu-panel warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-numeric-1-circle-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Antes que nada</div>
-            <p class="mb-0">{{ FIRST_STEP_RULE }}</p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-numeric-1-circle-outline" tone="warning" label="Antes que nada">
+        {{ FIRST_STEP_RULE }}
+      </KeyNote>
     </header>
 
     <!-- Routing -->
@@ -131,17 +125,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in ROUTING_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="ROUTING_FAQ" />
     </section>
 
     <!-- Related -->
@@ -271,9 +255,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.warn-card {
-  border-color: rgba(var(--v-theme-warning), 0.5);
-}
 .cannot-card {
   border-color: rgba(var(--v-theme-error), 0.45);
 }

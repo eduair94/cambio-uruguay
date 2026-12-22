@@ -143,17 +143,7 @@
     <!-- Answers -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Las preguntas, una por una</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="a in HOUSING_ANSWERS" :key="a.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ a.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ a.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ a.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="HOUSING_ANSWERS" />
     </section>
 
     <!-- Related -->
@@ -172,18 +162,10 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Datos contrastados el {{ verifiedAt }}. Esta página describe datos públicos y el contenido
-        de una norma; no afirma una relación causal entre el régimen y el precio del alquiler.
-      </p>
-      <ul class="cu-list cu-sources">
-        <li v-for="s in HOUSING_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="HOUSING_SOURCES">
+      Datos contrastados el {{ verifiedAt }}. Esta página describe datos públicos y el contenido de
+      una norma; no afirma una relación causal entre el régimen y el precio del alquiler.
+    </PageSources>
   </VContainer>
 </template>
 

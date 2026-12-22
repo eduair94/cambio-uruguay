@@ -13,24 +13,18 @@
         fardo por courier casi nunca cierra. Cada cifra tiene su fuente al pie.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <p class="warn-title mb-2">En Uruguay, «fardo» no es lo que ves en TikTok</p>
-            <p class="mb-0">
-              Los videos de fardos de 45 kg a precio por kilo son de Chile y Argentina. Chile
-              importó <strong>{{ tonnes(chile.tonnes) }}</strong> de ropa usada en 2024; a Uruguay,
-              según lo que declaran los países que la mandan, llegaron
-              <strong>{{ tonnes(uruguay.tonnes) }}</strong
-              >. Lo que acá se vende como «fardo» es casi siempre un
-              <strong>lote cerrado de 10 a 100 prendas</strong> a precio fijo, de ropa nueva o
-              local. Si llegaste con el precio por kilo chileno en la cabeza, la cuenta de esta
-              página es otra.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-alert-outline"
+        tone="warning"
+        title="En Uruguay, «fardo» no es lo que ves en TikTok"
+      >
+        Los videos de fardos de 45 kg a precio por kilo son de Chile y Argentina. Chile importó
+        <strong>{{ tonnes(chile.tonnes) }}</strong> de ropa usada en 2024; a Uruguay, según lo que
+        declaran los países que la mandan, llegaron <strong>{{ tonnes(uruguay.tonnes) }}</strong
+        >. Lo que acá se vende como «fardo» es casi siempre un
+        <strong>lote cerrado de 10 a 100 prendas</strong> a precio fijo, de ropa nueva o local. Si
+        llegaste con el precio por kilo chileno en la cabeza, la cuenta de esta página es otra.
+      </KeyNote>
     </header>
 
     <!-- Respuesta corta -->
@@ -1067,11 +1061,6 @@ useHead(() => ({
   line-height: 1.6;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-.warn-card {
-  border: 1px solid rgba(var(--v-theme-warning), 0.35);
-  background: rgba(var(--v-theme-warning), 0.07);
-}
-.warn-title,
 .fact-title {
   margin-top: 0;
   font-weight: 700;

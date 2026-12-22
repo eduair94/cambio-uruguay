@@ -176,20 +176,12 @@
       </RowList>
     </section>
 
-    <section id="fuentes">
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <ul class="sources">
-        <li v-for="source in POWER_OUTAGE_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">
-            {{ source.label }}
-          </a>
-        </li>
-      </ul>
-      <p v-if="ranking" class="text-caption text-medium-emphasis mt-3 mb-0">
+    <PageSources :sources="POWER_OUTAGE_SOURCES">
+      <template v-if="ranking" #after>
         Ventana medida: {{ formatOutageDay(ranking.observedFrom) }} a
         {{ formatOutageDay(ranking.observedTo) }}.
-      </p>
-    </section>
+      </template>
+    </PageSources>
   </VContainer>
 </template>
 

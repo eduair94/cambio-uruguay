@@ -54,14 +54,7 @@
     </ul>
 
     <h2 class="text-h6 font-weight-bold mb-2">Preguntas frecuentes</h2>
-    <VExpansionPanels variant="accordion" class="mb-6">
-      <VExpansionPanel v-for="item in FAQ" :key="item.q">
-        <VExpansionPanelTitle>{{ item.q }}</VExpansionPanelTitle>
-        <VExpansionPanelText>
-          <p class="text-body-2 mb-0">{{ item.a }}</p>
-        </VExpansionPanelText>
-      </VExpansionPanel>
-    </VExpansionPanels>
+    <FaqPanels :items="FAQ" class="mb-6" />
 
     <p class="text-body-2 text-medium-emphasis">
       ¿Usás Claude o ChatGPT?

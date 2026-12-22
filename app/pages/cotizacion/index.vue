@@ -64,14 +64,7 @@
           <VIcon start color="primary">mdi-frequently-asked-questions</VIcon>
           Preguntas frecuentes sobre las cotizaciones
         </h2>
-        <VExpansionPanels variant="accordion">
-          <VExpansionPanel v-for="(faq, i) in faqs" :key="i">
-            <VExpansionPanelTitle class="font-weight-medium">
-              {{ faq.question }}
-            </VExpansionPanelTitle>
-            <VExpansionPanelText class="text-body-2">{{ faq.answer }}</VExpansionPanelText>
-          </VExpansionPanel>
-        </VExpansionPanels>
+        <FaqPanels :items="faqs" />
       </section>
 
       <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">

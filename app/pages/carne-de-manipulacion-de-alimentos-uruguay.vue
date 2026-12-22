@@ -13,23 +13,14 @@
         que encontramos, una por departamento, con lo que cada una declara y con lo que no.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-card-account-details-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo que más se confunde</div>
-            <p class="callout-text mb-0">
-              El carné de manipulación y el
-              <NuxtLink :to="localePath('/carne-de-salud-uruguay')">carné de salud</NuxtLink>
-              son documentos distintos y hacen falta los dos. El de salud lo exige una norma
-              nacional a todo el personal de cualquier empresa alimentaria; el de manipulación
-              acredita capacitación en inocuidad y lo da tu intendencia. Lavalleja, de hecho, pide
-              el de salud vigente para dejarte empezar el otro, y San José una fotocopia para
-              inscribirte.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-card-account-details-outline" label="Lo que más se confunde">
+        El carné de manipulación y el
+        <NuxtLink :to="localePath('/carne-de-salud-uruguay')">carné de salud</NuxtLink>
+        son documentos distintos y hacen falta los dos. El de salud lo exige una norma nacional a
+        todo el personal de cualquier empresa alimentaria; el de manipulación acredita capacitación
+        en inocuidad y lo da tu intendencia. Lavalleja, de hecho, pide el de salud vigente para
+        dejarte empezar el otro, y San José una fotocopia para inscribirte.
+      </KeyNote>
     </header>
 
     <!-- La tabla: el dato de cabeza -->
@@ -170,13 +161,7 @@
     <!-- Preguntas -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="faq in faqs" :key="faq.q" :title="faq.q">
-          <template #text>
-            <p class="faq-answer mb-0">{{ faq.a }}</p>
-          </template>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faqs" />
     </section>
 
     <!-- Relacionadas -->
@@ -190,19 +175,10 @@
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Cada fuente oficial se leyó el {{ checkedDisplay }}. Esta página es informativa: quien
-        resuelve tu trámite es la intendencia de tu departamento.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in sources" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-          <span class="text-medium-emphasis"> — {{ s.publisher }}</span>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="sources">
+      Cada fuente oficial se leyó el {{ checkedDisplay }}. Esta página es informativa: quien
+      resuelve tu trámite es la intendencia de tu departamento.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -387,10 +363,8 @@ useHead({
  */
 .lead,
 .section-intro,
-.callout-text,
 .rule-detail,
-.step-detail,
-.faq-answer {
+.step-detail {
   margin-top: 0;
   line-height: 1.75;
   color: rgba(var(--v-theme-on-surface), 0.86);
@@ -403,12 +377,6 @@ useHead({
 
 .section-intro {
   max-width: 72ch;
-}
-
-.warn-card {
-  background: rgba(var(--v-theme-primary), 0.07);
-  border: 1px solid rgba(var(--v-theme-primary), 0.24);
-  border-radius: 12px;
 }
 
 .table-card,
@@ -453,12 +421,6 @@ useHead({
 
 .rule-source {
   margin-top: 0;
-}
-
-.sources-list {
-  margin-top: 0;
-  padding-left: 20px;
-  line-height: 1.9;
 }
 
 .cu-cell-prose {

@@ -446,12 +446,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
         <p class="section-kicker">Dudas frecuentes</p>
         <h2 id="faq-title">Lo que conviene saber antes de presentar</h2>
       </div>
-      <VExpansionPanels variant="accordion" multiple>
-        <VExpansionPanel v-for="faq in SODIMAC_FAQS" :key="faq.q">
-          <VExpansionPanelTitle class="faq-title">{{ faq.q }}</VExpansionPanelTitle>
-          <VExpansionPanelText class="faq-answer">{{ faq.a }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="SODIMAC_FAQS" />
     </section>
 
     <section class="sources-section mb-8" aria-labelledby="sources-title">
@@ -1203,11 +1198,6 @@ useHead(() => ({
 .faq-title {
   font-size: 0.92rem;
   font-weight: 700;
-}
-
-.faq-answer {
-  font-size: 0.88rem;
-  line-height: 1.65;
 }
 
 .sources-list {

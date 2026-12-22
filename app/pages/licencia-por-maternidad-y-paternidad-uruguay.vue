@@ -15,21 +15,13 @@
         los <strong>{{ MEDIO_HORARIO_HASTA_MESES }} meses</strong> del bebé, no al año.
       </p>
 
-      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-calendar-alert" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Ojo con lo que leas afuera: el número cambió</div>
-            <p class="callout-text mb-0">
-              La Ley 20.312 subió la licencia por paternidad de forma escalonada y el
-              <strong>último escalón entró en vigencia el {{ vigenteDesde }}</strong
-              >. Casi todo lo publicado antes de esa fecha sigue diciendo 13 o 14 días. Hoy son
-              {{ PATERNIDAD_DIAS_TOTAL }}, y esa diferencia es una semana entera de licencia que
-              alguien puede no pedir por leer una nota vieja.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-calendar-alert" label="Ojo con lo que leas afuera: el número cambió">
+        La Ley 20.312 subió la licencia por paternidad de forma escalonada y el
+        <strong>último escalón entró en vigencia el {{ vigenteDesde }}</strong
+        >. Casi todo lo publicado antes de esa fecha sigue diciendo 13 o 14 días. Hoy son
+        {{ PATERNIDAD_DIAS_TOTAL }}, y esa diferencia es una semana entera de licencia que alguien
+        puede no pedir por leer una nota vieja.
+      </KeyNote>
     </header>
 
     <!-- Paternidad -->
@@ -290,17 +282,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in LICENCIA_PARENTAL_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="LICENCIA_PARENTAL_FAQ" />
     </section>
 
     <!-- Related -->
@@ -322,20 +304,12 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-body-2 text-medium-emphasis mb-3">
-        Contrastado contra la normativa en IMPO y las páginas oficiales del BPS y del Sistema de
-        Cuidados el {{ verifiedAt }}. Esta página cubre el régimen que paga el BPS: la actividad
-        pública se rige además por el estatuto de cada organismo, y un convenio colectivo de tu rama
-        puede darte más que el mínimo legal, nunca menos.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in LICENCIA_PARENTAL_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="LICENCIA_PARENTAL_SOURCES">
+      Contrastado contra la normativa en IMPO y las páginas oficiales del BPS y del Sistema de
+      Cuidados el {{ verifiedAt }}. Esta página cubre el régimen que paga el BPS: la actividad
+      pública se rige además por el estatuto de cada organismo, y un convenio colectivo de tu rama
+      puede darte más que el mínimo legal, nunca menos.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -477,12 +451,10 @@ useHead(() => ({
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
 .section-intro,
-.formula-note,
-.sources-note {
+.formula-note {
   max-width: 72ch;
   margin-top: 0;
 }
-.callout-text,
 .note-text,
 .fact-text,
 .row-detail,
@@ -490,10 +462,6 @@ useHead(() => ({
 .caso__efecto,
 .caso__source {
   margin-top: 0;
-}
-
-.warn-card {
-  background: rgba(var(--v-theme-primary), 0.06);
 }
 .note-card {
   background: rgba(var(--v-theme-warning), 0.06);
@@ -583,17 +551,5 @@ useHead(() => ({
 .formula-note :deep(a:hover),
 .formula-note a:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  margin-top: 0;
-}
-.sources-list li {
-  margin-bottom: 6px;
-  line-height: 1.5;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 </style>

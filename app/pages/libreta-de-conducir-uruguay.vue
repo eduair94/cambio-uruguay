@@ -13,25 +13,17 @@
         departamento: es <strong>cuántos años te habilitan</strong>, que baja con la edad.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-card-account-details-star-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">El número que buscabas</div>
-            <p class="callout-text mb-0">
-              <template v-if="maxCostPesos">
-                UR {{ maxCostUr }} son unos <strong>$&nbsp;{{ maxCostPesos }}</strong> con la Unidad
-                Reajustable de hoy, y es el techo: la libreta por un año sale la quinta parte. El
-                examen médico y los timbres de tu intendencia van aparte.
-              </template>
-              <template v-else>
-                UR {{ maxCostUr }} es el techo: la libreta por un año sale la quinta parte. El
-                examen médico y los timbres de tu intendencia van aparte.
-              </template>
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-card-account-details-star-outline" label="El número que buscabas">
+        <template v-if="maxCostPesos">
+          UR {{ maxCostUr }} son unos <strong>$&nbsp;{{ maxCostPesos }}</strong> con la Unidad
+          Reajustable de hoy, y es el techo: la libreta por un año sale la quinta parte. El examen
+          médico y los timbres de tu intendencia van aparte.
+        </template>
+        <template v-else>
+          UR {{ maxCostUr }} es el techo: la libreta por un año sale la quinta parte. El examen
+          médico y los timbres de tu intendencia van aparte.
+        </template>
+      </KeyNote>
     </header>
 
     <!-- La escala -->
@@ -219,13 +211,7 @@
     <!-- Preguntas -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="faq in faqs" :key="faq.q" :title="faq.q">
-          <template #text>
-            <p class="faq-answer mb-0">{{ faq.a }}</p>
-          </template>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faqs" />
     </section>
 
     <!-- Relacionadas -->
@@ -239,19 +225,10 @@
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Contrastado el {{ verifiedDisplay }}. Esta página es informativa: quien liquida tu trámite
-        es la intendencia donde lo hacés.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in sources" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-          <span class="text-medium-emphasis"> — {{ s.publisher }}</span>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="sources">
+      Contrastado el {{ verifiedDisplay }}. Esta página es informativa: quien liquida tu trámite es
+      la intendencia donde lo hacés.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -409,9 +386,7 @@ useHead({
  */
 .lead,
 .section-intro,
-.callout-text,
-.rule-detail,
-.faq-answer {
+.rule-detail {
   margin-top: 0;
   line-height: 1.75;
   color: rgba(var(--v-theme-on-surface), 0.86);
@@ -424,12 +399,6 @@ useHead({
 
 .section-intro {
   max-width: 72ch;
-}
-
-.warn-card {
-  background: rgba(var(--v-theme-primary), 0.07);
-  border: 1px solid rgba(var(--v-theme-primary), 0.24);
-  border-radius: 12px;
 }
 
 /* Cinco tramos: dos por fila en el teléfono y los cinco en una sola fila desde
@@ -500,17 +469,6 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.74);
 }
 
-.sources-list {
-  margin-top: 0;
-  padding-left: 1.15rem;
-  line-height: 1.7;
-}
-
-.sources-list li {
-  margin-top: 0.35rem;
-}
-
-.sources-list a,
 .rule-source a,
 .extra-concept a {
   color: var(--cu-primary-ink);

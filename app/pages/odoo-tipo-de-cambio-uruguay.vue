@@ -250,11 +250,7 @@ ODOO_USER=admin@tuempresa.com ODOO_API_KEY=... python actualizar_tipos_odoo.py</
 
     <section class="odoo-section" aria-labelledby="odoo-faq">
       <h2 id="odoo-faq" class="odoo-h2 cu-section-title">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="item in faq" :key="item.q" :title="item.q">
-          <VExpansionPanelText>{{ item.a }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faq" />
     </section>
 
     <VCard variant="tonal" color="primary" class="odoo-section pa-4">

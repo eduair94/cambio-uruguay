@@ -207,26 +207,12 @@
           <!-- 6. Preguntas -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
-            <VExpansionPanels variant="accordion">
-              <VExpansionPanel v-for="faq in faqs" :key="faq.question" :title="faq.question">
-                <VExpansionPanelText>
-                  <p class="text-body-2 mb-0">{{ faq.answer }}</p>
-                </VExpansionPanelText>
-              </VExpansionPanel>
-            </VExpansionPanels>
+            <FaqPanels :items="faqs" />
           </section>
 
           <!-- 7. Fuentes y vecinos -->
-          <section class="mb-4">
-            <h2 class="text-h5 font-weight-bold mb-3">Fuentes</h2>
-            <ul class="cra-list mb-6">
-              <li v-for="source in sources" :key="source.url">
-                <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
-                  source.label
-                }}</a>
-              </li>
-            </ul>
-            <p class="text-body-2 cra-prose cu-links">
+          <PageSources :sources="sources" class="mb-4">
+            <template #after>
               Qué mirar en la cláusula de reajuste antes de firmar está en
               <NuxtLink :to="localePath('/guias/que-revisar-antes-de-firmar-alquiler')"
                 >qué revisar antes de firmar</NuxtLink
@@ -237,8 +223,8 @@
               <NuxtLink :to="localePath('/temas/alquiler-y-vivienda-uruguay')"
                 >Alquilar en Uruguay</NuxtLink
               >.
-            </p>
-          </section>
+            </template>
+          </PageSources>
         </VCol>
       </VRow>
     </VContainer>

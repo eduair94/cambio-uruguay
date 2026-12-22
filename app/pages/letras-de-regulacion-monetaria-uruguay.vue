@@ -531,21 +531,13 @@
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
-    <section class="mt-8 mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Fuentes</h2>
-      <ul class="sources">
-        <li v-for="s in sources" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
-            s.label
-          }}</a>
-        </li>
-      </ul>
-      <p class="text-caption text-medium-emphasis">
+    <PageSources :sources="sources" class="mt-8 mb-8">
+      <template #after>
         Normas, tarifarios, pizarra y páginas de los bancos verificados el
         {{ longDay(LRM_TARIFFS_VERIFIED_AT, true) }}. Las tasas de las licitaciones se leen de la
         planilla del BCU dos veces por día.
-      </p>
-    </section>
+      </template>
+    </PageSources>
 
     <section>
       <h2 class="text-h5 font-weight-bold mb-3">Seguir leyendo</h2>

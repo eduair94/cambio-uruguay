@@ -23,22 +23,17 @@
         los saca de tu fecha de ingreso, también si entraste este año o te vas de la empresa.
       </p>
 
-      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-calculator-variant-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Por qué te dio menos de lo que esperabas</div>
-            <p class="callout-text mb-0">
-              Porque el 100 % no se aplica sobre el sueldo nominal de esos días sino sobre el
-              <strong>jornal líquido de vacaciones</strong>, que el Decreto 615/989 define como el
-              jornal nominal menos los aportes a la seguridad social. Es la confusión más común con
-              esta partida: el salario vacacional <em>siempre</em> queda por debajo del sueldo
-              nominal de la misma cantidad de días, y no por eso está mal liquidado. Y no es un
-              «sueldo doble»: son los días que gozás, a jornal líquido.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-calculator-variant-outline"
+        label="Por qué te dio menos de lo que esperabas"
+      >
+        Porque el 100 % no se aplica sobre el sueldo nominal de esos días sino sobre el
+        <strong>jornal líquido de vacaciones</strong>, que el Decreto 615/989 define como el jornal
+        nominal menos los aportes a la seguridad social. Es la confusión más común con esta partida:
+        el salario vacacional <em>siempre</em> queda por debajo del sueldo nominal de la misma
+        cantidad de días, y no por eso está mal liquidado. Y no es un «sueldo doble»: son los días
+        que gozás, a jornal líquido.
+      </KeyNote>
     </header>
 
     <!-- Cuándo -->
@@ -421,17 +416,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in SALARIO_VACACIONAL_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="SALARIO_VACACIONAL_FAQ" />
     </section>
 
     <!-- Related -->
@@ -458,20 +443,12 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-body-2 text-medium-emphasis mb-3">
-        Contrastado contra la normativa en IMPO y las páginas oficiales del MTSS, la DGI y el BPS el
-        {{ verifiedAt }}. Esta página es informativa: ante una duda puntual vale lo que resuelva el
-        organismo o el juez del caso, y un convenio colectivo de tu rama puede darte más que el
-        mínimo legal.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in SALARIO_VACACIONAL_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="SALARIO_VACACIONAL_SOURCES">
+      Contrastado contra la normativa en IMPO y las páginas oficiales del MTSS, la DGI y el BPS el
+      {{ verifiedAt }}. Esta página es informativa: ante una duda puntual vale lo que resuelva el
+      organismo o el juez del caso, y un convenio colectivo de tu rama puede darte más que el mínimo
+      legal.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -620,19 +597,13 @@ useHead(() => ({
 }
 .section-intro,
 .formula-note,
-.sources-note,
 .sim-note {
   max-width: 72ch;
 }
-.callout-text,
 .note-text,
 .milestone__detail,
 .milestone__when {
   margin-top: 0;
-}
-
-.warn-card {
-  background: rgba(var(--v-theme-primary), 0.06);
 }
 .note-card {
   background: rgba(var(--v-theme-warning), 0.06);
@@ -721,17 +692,5 @@ useHead(() => ({
 .slip__row.is-strong {
   font-weight: 700;
   border-bottom-style: solid;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  margin-top: 0;
-}
-.sources-list li {
-  margin-bottom: 6px;
-  line-height: 1.5;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 </style>

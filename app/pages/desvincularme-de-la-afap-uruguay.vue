@@ -10,15 +10,9 @@
         mucha gente pierda la instancia sin enterarse.
       </p>
 
-      <VCard class="cu-panel warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo primero</div>
-            <p class="mb-0">{{ AFAP_NOT_THE_SAME }}</p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-alert-outline" tone="warning" label="Lo primero">
+        {{ AFAP_NOT_THE_SAME }}
+      </KeyNote>
     </header>
 
     <!-- Two paths -->
@@ -459,17 +453,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in AFAP_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="AFAP_FAQ" />
     </section>
 
     <!-- Related -->
@@ -489,18 +473,10 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Contrastado el {{ verifiedAt }}. Esta página es informativa: lo que resuelve BPS es lo que
-        vale, y el asesoramiento oficial es obligatorio antes de decidir.
-      </p>
-      <ul class="cu-list cu-sources">
-        <li v-for="s in AFAP_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="AFAP_SOURCES">
+      Contrastado el {{ verifiedAt }}. Esta página es informativa: lo que resuelve BPS es lo que
+      vale, y el asesoramiento oficial es obligatorio antes de decidir.
+    </PageSources>
   </VContainer>
 </template>
 

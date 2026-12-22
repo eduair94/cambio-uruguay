@@ -1,0 +1,153 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import {
+  PLACEHOLDER,
+  contentPageIssues,
+  linkPath,
+  type ContentPageMeta,
+} from '../../utils/contentPage'
+import { routeExists } from './helpers/socialCopy'
+
+// Every page built with `<ContentPage>`, checked with its real values. Nothing to register: the test
+// finds the page, follows the import of the object it passes and runs the validator over it.
+//
+// If CI sent you here, the message names the page and what is wrong with its object. The recipe is
+// docs/app/PAGINAS_DE_CONTENIDO.md.
+
+const APP = join(__dirname, '..', '..')
+const PAGES = join(APP, 'pages')
+
+function vueFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) return vueFiles(full)
+    return entry.name.endsWith('.vue') ? [full] : []
+  })
+}
+
+const read = (file: string) => readFileSync(file, 'utf8')
+const kitPages = vueFiles(PAGES)
+  .filter(file => /<ContentPage[\s/>]/.test(read(file)))
+  .map(file => relative(PAGES, file).replaceAll('\\', '/'))
+
+/** `alquiler/[departamento]/index.vue` → a pattern: a link to one value of a family is a real page. */
+const FAMILIES = vueFiles(PAGES)
+  .map(file => relative(PAGES, file).replaceAll('\\', '/'))
+  .filter(file => file.includes('['))
+  .map(file => {
+    const route = file.replace(/(?:\/index)?\.vue$/, '').replace(/\[[^\]]+\]/g, '[^/]+')
+    return new RegExp(`^/${route}$`)
+  })
+const exists = (path: string) =>
+  routeExists(path) || (!path.startsWith('/guias/') && FAMILIES.some(family => family.test(path)))
+
+/** The object a page passes to `<ContentPage :page="X">`, loaded from the catalogue it imports. */
+async function pageObject(file: string): Promise<ContentPageMeta> {
+  const source = read(join(PAGES, file))
+  const name = /<ContentPage\s[^>]*?:page="([A-Z][A-Z0-9_]*)"/.exec(source)?.[1]
+  if (!name)
+    throw new Error(`${file}: <ContentPage> recibe :page="NOMBRE_PAGE", una constante del catálogo`)
+  const from = [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'~\/(utils\/[^']+)'/g)].find(
+    ([, names]) => names!.split(',').some(item => item.trim() === name)
+  )?.[2]
+  if (!from) throw new Error(`${file}: importá ${name} desde su catálogo en ~/utils`)
+  const catalogue = (await import(join(APP, `${from}.ts`))) as Record<string, ContentPageMeta>
+  return catalogue[name]!
+}
+
+describe('las páginas de contenido', () => {
+  it('se encuentran solas', () => {
+    expect(kitPages).toContain('renovar-cedula-de-identidad-uruguay.vue')
+  })
+
+  it.each(kitPages)('%s publica un objeto sin errores', async file => {
+    const page = await pageObject(file)
+    expect(contentPageIssues(page)).toEqual([])
+    expect(page.path, 'la ruta del objeto es la del archivo').toBe(
+      `/${file.replace(/\.vue$/, '').replace(/\/index$/, '')}`
+    )
+  })
+
+  it.each(kitPages)('%s sólo enlaza páginas que existen', async file => {
+    const page = await pageObject(file)
+    const links = [
+      ...(page.related ?? []).map(link => link.to),
+      ...(page.parents ?? []).map(parent => parent.path),
+      ...(page.faqs ?? []).flatMap(faq => (faq.link ? [faq.link.to] : [])),
+    ]
+    expect(links.map(linkPath).filter(path => !exists(path))).toEqual([])
+  })
+
+  // What the frame already writes: a second copy in the page is two canonicals or two «Fuentes».
+  it.each(kitPages)('%s no repite lo que ya pone el marco', file => {
+    const source = read(join(PAGES, file))
+    const repeated = [
+      [/\b(?:useSeoMeta|useHead|usePageSeo|defineOgImageComponent)\s*\(/, 'SEO a mano'],
+      [/<(?:PageHead|h1|VBreadcrumbs|PageSources|PageNextSteps)[\s>]/, 'encabezado o pie propios'],
+      [/<VContainer[\s>]/, 'otro contenedor'],
+      [new RegExp(PLACEHOLDER), 'texto sin escribir'],
+      [/>\s*(?:Fuentes|Seguí por acá)\s*<\/h2>/, 'otra lista de fuentes o de enlaces'],
+    ] as const
+    expect(repeated.filter(([pattern]) => pattern.test(source)).map(([, what]) => what)).toEqual([])
+  })
+})
+
+describe('contentPageIssues', () => {
+  const ok: ContentPageMeta = {
+    path: '/una-pagina-uruguay',
+    title: 'Una página',
+    description:
+      'Una descripción con la respuesta adelante, del largo que Google muestra entero en la búsqueda.',
+    h1: 'Una página',
+    eyebrow: 'TRÁMITES',
+    icon: 'mdi-file',
+    verifiedAt: '2026-12-22',
+    sources: [{ label: 'Una ley', url: 'https://www.impo.com.uy/ley' }],
+  }
+  const issuesOf = (change: Partial<ContentPageMeta>) => contentPageIssues({ ...ok, ...change })
+
+  it('no objeta una página bien armada', () => {
+    expect(contentPageIssues(ok)).toEqual([])
+  })
+
+  it.each<[string, Partial<ContentPageMeta>, RegExp]>([
+    ['una ruta con barra final', { path: '/una-pagina/' }, /ruta/],
+    ['un título que Google corta', { title: 'x'.repeat(44) }, /título mide 61/],
+    ['una descripción larga', { description: 'x'.repeat(156) }, /descripción mide 156/],
+    ['una descripción vacía', { description: '' }, /descripción mide 0/],
+    ['un rótulo en minúsculas', { eyebrow: 'Trámites' }, /mayúsculas/],
+    ['un ícono que no es mdi', { icon: 'file' }, /ícono/],
+    ['una fecha que no existe', { verifiedAt: '2026-13-40' }, /verifiedAt/],
+    ['una página sin fuentes', { sources: [] }, /ninguna fuente/],
+    ['una fuente relativa', { sources: [{ label: 'Ley', url: '/ley' }] }, /URL absoluta/],
+    ['una fuente repetida', { sources: [...ok.sources, ...ok.sources] }, /dos veces/],
+    [
+      'dos preguntas con el mismo id',
+      {
+        faqs: [
+          { id: 'a', question: '¿Uno?', answer: 'Uno.' },
+          { id: 'a', question: '¿Dos?', answer: 'Dos.' },
+        ],
+      },
+      /«a» se repite/,
+    ],
+    [
+      'HTML en una respuesta',
+      { faqs: [{ id: 'a', question: '¿Uno?', answer: 'Ver <a href="/x">esto</a>.' }] },
+      /texto plano/,
+    ],
+    [
+      'un enlace a sí misma',
+      { related: [{ to: '/una-pagina-uruguay#costo', label: 'Costo' }] },
+      /propia página/,
+    ],
+    [
+      'un enlace externo en «Seguí por acá»',
+      { related: [{ to: 'https://x.uy', label: 'X' }] },
+      /ruta interna/,
+    ],
+  ])('detecta %s', (_name, change, expected) => {
+    expect(issuesOf(change).join('\n')).toMatch(expected)
+  })
+})

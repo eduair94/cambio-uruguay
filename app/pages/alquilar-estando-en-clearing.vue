@@ -457,14 +457,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <h2 class="section-heading mb-3">Preguntas frecuentes</h2>
-    <VExpansionPanels variant="accordion" class="faq-panels mb-6">
-      <VExpansionPanel v-for="faq in faqs" :key="faq.q" eager>
-        <VExpansionPanelTitle>{{ faq.q }}</VExpansionPanelTitle>
-        <VExpansionPanelText>
-          <p class="mb-0">{{ faq.a }}</p>
-        </VExpansionPanelText>
-      </VExpansionPanel>
-    </VExpansionPanels>
+    <FaqPanels :items="faqs" class="mb-6" />
 
     <!-- Sources -->
     <VCard variant="flat" class="section-card pa-5 mb-6">
@@ -1060,12 +1053,6 @@ useHead(() => ({
 .script-list .v-icon {
   flex: 0 0 auto;
   margin-top: 1px;
-}
-
-.faq-panels {
-  border: 1px solid rgba(var(--v-border-color), 0.16);
-  border-radius: 16px;
-  overflow: hidden;
 }
 
 .sources-list {

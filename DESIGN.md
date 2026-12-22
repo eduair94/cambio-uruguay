@@ -821,6 +821,13 @@ and one had already lost the rule that kept its source line at the foot.
 
 | The page needs                                   | Use                                                                         | Kept by                       |
 | ------------------------------------------------ | --------------------------------------------------------------------------- | ----------------------------- |
+| A whole editorial page (frame, SEO, FAQ, sources) | `<ContentPage :page>`; recipe: `docs/app/PAGINAS_DE_CONTENIDO.md`           | `contentPages.test.ts`        |
+| The SEO of a page with its own layout            | `usePageSeo()` (meta, canonical, card, JSON-LD)                             | `pageSeo.test.ts`             |
+| A titled section of a page                       | `<PageSection>` (title, intro, `#note`; it owns the space between blocks)   | `contentPages.test.ts`        |
+| What the reader must not miss                    | `<KeyNote>` (`label` or `title`; `tone`)                                    | `pageKit.test.ts`             |
+| Two to four figures in a row                     | `<StatRow>` of `<StatTile>`                                                 | —                             |
+| What a norm says, quoted                         | `<NormCard>`                                                                | —                             |
+| A short table of facts                           | `<FactTable>` (same `headers` / `items` as `DataTableTools`)                | `tablesMobileContract.test.ts` |
 | The head that opens a page (chip, H1, lead)      | `<PageHead>` (`align="start"` for tools and results)                        | `seoContract.test.ts`         |
 | An editorial H1 / H2                             | `.cu-page-title` / `.cu-section-title`                                      | `stylePrimitives.test.ts`     |
 | The title + subtitle that open a home section    | `<HomeSectionHeading>` (left edge, one size; no `centered`)                 | `homeSections.test.ts`        |
@@ -835,10 +842,12 @@ and one had already lost the rule that kept its source line at the foot.
 | The phone of a business with a Google Maps page   | `directory/GooglePhone` (asked live to Google on tap, never stored)          | —                             |
 | A large figure with its label and note           | `<StatTile>`                                                                | —                             |
 | Numbers in a table or breakdown                  | `.cu-num`                                                                   | `styleDebt.test.ts`           |
-| Sources at the foot                              | `.cu-sources` + `.cu-list`; chips that name the origin, `<SourceChips>`     | `styleDebt.test.ts`           |
+| Sources at the foot                              | `<PageSources>`; chips that name the origin inside a block, `<SourceChips>` | `pageKit.test.ts`             |
+| The questions of a page                          | `Faq/FaqSection`; under a heading of its own, `Faq/FaqPanels`               | `pageKit.test.ts`             |
+| The pages to read next, chosen by hand           | `<PageNextSteps>`                                                           | `contentPages.test.ts`        |
 | Steps the reader follows                         | `<StepList>` / `<StepListItem>`                                             | `stepListVuetify.test.ts`     |
-| Something that folds (FAQ, method notes)         | `<CollapsibleSection>` / one `VExpansionPanels`                             | `collapsiblesVuetify.test.ts` |
-| A table of records                               | `<DataTableTools>`; a short one, `VTable`                                   | `nativeControls.test.ts`      |
+| Something that folds (method notes, detail)      | `<CollapsibleSection>` / one `VExpansionPanels`                             | `collapsiblesVuetify.test.ts` |
+| A table of records                               | `<DataTableTools>`; a short one, `<FactTable>`                              | `nativeControls.test.ts`      |
 | Two to four things side by side                  | `<CompareTable>`                                                            | —                             |
 | Three or more links in a row                     | `<RowList>` + `<RowItem>`                                                   | `rowLists.test.ts`            |
 | Links the layout draws under every page          | `<LinkRows>` in a `.cu-tail-block` (plain anchors, the rest folds inside)   | `rowLists.test.ts`            |

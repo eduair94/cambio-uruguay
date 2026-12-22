@@ -221,17 +221,9 @@ completa.
       </RowList>
     </section>
 
-    <section aria-labelledby="fuentes">
-      <h2 id="fuentes" class="cu-block-title mb-2">Fuentes</h2>
-      <p class="ci-small cu-ink-soft mb-2">
-        Todo se leyó el {{ verifiedLabel }} en el sitio {{ authority.genitive }} o en su normativa.
-      </p>
-      <ul class="cu-list cu-sources cu-links mb-0">
-        <li v-for="s in dept.sources" :key="s.id">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="dept.sources">
+      Todo se leyó el {{ verifiedLabel }} en el sitio {{ authority.genitive }} o en su normativa.
+    </PageSources>
   </VContainer>
 </template>
 

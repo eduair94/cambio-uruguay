@@ -198,20 +198,10 @@
         </RowList>
       </section>
 
-      <section>
-        <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-        <p class="foreign-text text-body-2 text-medium-emphasis mb-3">
-          Decretos y programa del banco leídos el {{ programCheckedOn }}. Esta página es
-          informativa: el IVA lo liquida el comercio según el decreto y el descuento lo aplica el
-          banco.
-        </p>
-        <ul class="cu-list cu-sources">
-          <li v-for="source in sources" :key="source.url">
-            <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-            <span class="text-medium-emphasis"> — {{ source.publisher }}</span>
-          </li>
-        </ul>
-      </section>
+      <PageSources :sources="sources">
+        Decretos y programa del banco leídos el {{ programCheckedOn }}. Esta página es informativa:
+        el IVA lo liquida el comercio según el decreto y el descuento lo aplica el banco.
+      </PageSources>
     </VContainer>
   </div>
 </template>

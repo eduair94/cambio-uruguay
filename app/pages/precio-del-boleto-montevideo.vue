@@ -21,30 +21,29 @@
       >.
     </p>
 
-    <VCard variant="flat" class="note-card pa-4 pa-md-5 mb-8">
-      <div class="d-flex align-start">
-        <VIcon icon="mdi-card-account-details-outline" color="primary" class="mr-3 mt-1" />
-        <div>
-          <div class="text-overline mb-2">Tres condiciones que vienen con la tarjeta</div>
-          <p class="note-text mb-0">
-            La tarjeta STM de usuario corriente es <strong>gratuita la primera vez</strong>. Al
-            usuario o usuaria frecuente se le devuelve
-            <strong>{{ pesos(DEVOLUCION_FRECUENTE) }} por cada boleto</strong>, a mes vencido. Y el
-            mínimo de recarga de la tarjeta común es <strong>{{ pesos(RECARGA_MINIMA) }}</strong
-            >. Las tres cosas están publicadas al lado de la tabla de tarifas, no en una letra chica
-            aparte.
-          </p>
-          <p class="note-text mt-3 mb-0">
-            <strong>Dónde recargarla, desde el teléfono.</strong> La app oficial del STM es «Cómo
-            ir», de la propia Intendencia; la más descargada se llama «STM Montevideo» y no es de la
-            IM —la hace un desarrollador independiente con los datos abiertos del sistema— y es la
-            que ubica los puntos de recarga. Las dos están, con el desarrollador que declara cada
-            tienda, en
-            <NuxtLink :to="localePath('/apps-utiles-uruguay')">apps útiles de Uruguay</NuxtLink>.
-          </p>
-        </div>
-      </div>
-    </VCard>
+    <KeyNote
+      icon="mdi-card-account-details-outline"
+      label="Tres condiciones que vienen con la tarjeta"
+      class="mb-8"
+    >
+      <template #block>
+        <p>
+          La tarjeta STM de usuario corriente es <strong>gratuita la primera vez</strong>. Al
+          usuario o usuaria frecuente se le devuelve
+          <strong>{{ pesos(DEVOLUCION_FRECUENTE) }} por cada boleto</strong>, a mes vencido. Y el
+          mínimo de recarga de la tarjeta común es <strong>{{ pesos(RECARGA_MINIMA) }}</strong
+          >. Las tres cosas están publicadas al lado de la tabla de tarifas, no en una letra chica
+          aparte.
+        </p>
+        <p>
+          <strong>Dónde recargarla, desde el teléfono.</strong> La app oficial del STM es «Cómo ir»,
+          de la propia Intendencia; la más descargada se llama «STM Montevideo» y no es de la IM —la
+          hace un desarrollador independiente con los datos abiertos del sistema— y es la que ubica
+          los puntos de recarga. Las dos están, con el desarrollador que declara cada tienda, en
+          <NuxtLink :to="localePath('/apps-utiles-uruguay')">apps útiles de Uruguay</NuxtLink>.
+        </p>
+      </template>
+    </KeyNote>
 
     <!-- Con tarjeta -->
     <section class="mb-10">
@@ -151,25 +150,17 @@
         {{ pesos(metropolitana.enEfectivo) }} en efectivo.
       </p>
 
-      <VCard variant="flat" class="note-card pa-4 pa-md-5">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-calendar-month-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Un mes de ir y volver al trabajo</div>
-            <p class="note-text mb-0">
-              Con el supuesto declarado de <strong>{{ VIAJES_POR_DIA }} viajes por día</strong> y
-              <strong>{{ DIAS_POR_MES }} días por mes</strong>, el boleto de 1 hora son
-              <strong>{{ pesos(mesTarjeta) }}</strong> con tarjeta y
-              <strong>{{ pesos(mesEfectivo) }}</strong> en efectivo:
-              {{ pesos(mesEfectivo - mesTarjeta) }} de diferencia por mes. Es el mismo supuesto que
-              usa el sitio en
-              <NuxtLink :to="localePath('/vivir-con-el-salario-minimo-uruguay')"
-                >vivir con el salario mínimo</NuxtLink
-              >, y no incluye trasbordos ni salidas del fin de semana.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-calendar-month-outline" label="Un mes de ir y volver al trabajo">
+        Con el supuesto declarado de <strong>{{ VIAJES_POR_DIA }} viajes por día</strong> y
+        <strong>{{ DIAS_POR_MES }} días por mes</strong>, el boleto de 1 hora son
+        <strong>{{ pesos(mesTarjeta) }}</strong> con tarjeta y
+        <strong>{{ pesos(mesEfectivo) }}</strong> en efectivo:
+        {{ pesos(mesEfectivo - mesTarjeta) }} de diferencia por mes. Es el mismo supuesto que usa el
+        sitio en
+        <NuxtLink :to="localePath('/vivir-con-el-salario-minimo-uruguay')"
+          >vivir con el salario mínimo</NuxtLink
+        >, y no incluye trasbordos ni salidas del fin de semana.
+      </KeyNote>
     </section>
 
     <!-- Suburbano -->
@@ -360,19 +351,13 @@
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-2">Fuentes</h2>
-      <ul class="plain-list mb-2">
-        <li v-for="source in BOLETO_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-        </li>
-      </ul>
-      <p class="sources-note text-medium-emphasis mb-0">
+    <PageSources :sources="BOLETO_SOURCES">
+      <template #after>
         Verificado el {{ verifiedAt }}. La página oficial declara su última actualización el
         {{ actualizadaAt }} y la vigencia del ajuste el {{ vigenciaLarga }}: son tres fechas
         distintas y acá se muestran por separado.
-      </p>
-    </section>
+      </template>
+    </PageSources>
   </VContainer>
 </template>
 
@@ -581,10 +566,6 @@ useHead(() => ({
   margin-bottom: 0.5rem;
   line-height: 1.55;
   max-width: 76ch;
-}
-.note-card {
-  border: 1px solid rgba(var(--v-theme-primary), 0.28);
-  border-radius: 12px;
 }
 .gap-card {
   border: 1px solid rgba(var(--v-theme-warning), 0.35);

@@ -297,33 +297,15 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in HEALTH_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="HEALTH_FAQ" />
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Movilidad regulada y devolución de FONASA, contrastadas el {{ verifiedAt }}. El bloque de
-        cese laboral, urgencias y obligatoriedad se contrastó el {{ coverageVerifiedAt }}. Esta
-        página es informativa: lo que resuelve BPS o la JUNASA es lo que vale.
-      </p>
-      <ul class="cu-list cu-sources">
-        <li v-for="s in HEALTH_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="HEALTH_SOURCES">
+      Movilidad regulada y devolución de FONASA, contrastadas el {{ verifiedAt }}. El bloque de cese
+      laboral, urgencias y obligatoriedad se contrastó el {{ coverageVerifiedAt }}. Esta página es
+      informativa: lo que resuelve BPS o la JUNASA es lo que vale.
+    </PageSources>
   </VContainer>
 </template>
 

@@ -141,17 +141,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in RESIDENCY_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="RESIDENCY_FAQ" />
     </section>
 
     <!-- Related -->
@@ -173,18 +163,10 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Requisitos y costo contrastados el {{ verifiedAt }}. Es información de referencia: lo que
-        pide y resuelve la Dirección Nacional de Migración es lo que vale.
-      </p>
-      <ul class="cu-list cu-sources">
-        <li v-for="s in RESIDENCY_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="RESIDENCY_SOURCES">
+      Requisitos y costo contrastados el {{ verifiedAt }}. Es información de referencia: lo que pide
+      y resuelve la Dirección Nacional de Migración es lo que vale.
+    </PageSources>
   </VContainer>
 </template>
 

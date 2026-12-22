@@ -235,13 +235,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
           <!-- 6. FAQ -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
-            <VExpansionPanels variant="accordion">
-              <VExpansionPanel v-for="faq in faqs" :key="faq.id" :title="faq.question">
-                <template #text>
-                  <p class="text-body-2 subsidy-faq">{{ faq.answer }}</p>
-                </template>
-              </VExpansionPanel>
-            </VExpansionPanels>
+            <FaqPanels :items="faqs" />
           </section>
 
           <!-- 7. Fuentes y vecinos -->
@@ -511,10 +505,6 @@ useHead(() => ({
 }
 .subsidy-list li {
   margin-top: 0.5rem;
-}
-.subsidy-faq {
-  margin-top: 0;
-  max-width: 72ch;
 }
 .subsidy-table :deep(th) {
   font-weight: 700;

@@ -176,13 +176,7 @@ depende de vos.
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in faq" :key="f.question" :title="f.question">
-          <template #text>
-            <p class="mb-0">{{ f.answer }}</p>
-          </template>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faq" />
     </section>
 
     <!-- Las otras dos del hogar -->
@@ -219,18 +213,10 @@ depende de vos.
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Cifras contrastadas el {{ verifiedAt }}. Las tarifas se aprueban por decreto todos los años:
-        esta página es informativa y el decreto vigente es el que vale.
-      </p>
-      <ul class="cu-list cu-sources">
-        <li v-for="s in sources" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="sources">
+      Cifras contrastadas el {{ verifiedAt }}. Las tarifas se aprueban por decreto todos los años:
+      esta página es informativa y el decreto vigente es el que vale.
+    </PageSources>
   </VContainer>
 </template>
 

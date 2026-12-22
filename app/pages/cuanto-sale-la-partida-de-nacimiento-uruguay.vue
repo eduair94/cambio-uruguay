@@ -15,23 +15,15 @@
         {{ verificado }}.
       </p>
 
-      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-file-certificate-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">La respuesta corta</div>
-            <p class="callout-text mb-0">
-              Inscripta desde 2022 (o desde 2015 si el hecho fue en el extranjero):
-              <strong>$ 0</strong>, digital. Antes de eso:
-              <strong>{{ pesos(comun.arancel) }}</strong> común o
-              <strong>{{ pesos(urgente.arancel) }}</strong> urgente, más el costo del medio de pago
-              que elijas. Y antes de pagar nada, fijate si quien te la pide puede exigirla: el
-              Decreto 353/23 se lo prohíbe a las entidades públicas cuando el dato ya está en un
-              registro digital del Estado.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-file-certificate-outline" label="La respuesta corta">
+        Inscripta desde 2022 (o desde 2015 si el hecho fue en el extranjero):
+        <strong>$ 0</strong>, digital. Antes de eso:
+        <strong>{{ pesos(comun.arancel) }}</strong> común o
+        <strong>{{ pesos(urgente.arancel) }}</strong> urgente, más el costo del medio de pago que
+        elijas. Y antes de pagar nada, fijate si quien te la pide puede exigirla: el Decreto 353/23
+        se lo prohíbe a las entidades públicas cuando el dato ya está en un registro digital del
+        Estado.
+      </KeyNote>
     </header>
 
     <!-- El cuadro -->
@@ -72,21 +64,17 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card cu-surface pa-5 pa-md-6 mt-5" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-cash-clock" color="warning" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Qué estás pagando con el urgente</div>
-            <p class="note-text mb-0">
-              {{ pesos(sobreprecioUrgente()) }} de diferencia, y lo que comprás es tiempo: la
-              manuscrita común pedida por internet se retira a partir de los 7 días hábiles y la
-              urgente a partir de 2. Con agenda presencial la brecha se achica muchísimo —2 días
-              hábiles contra el mismo día—, así que antes de pagar el urgente conviene mirar si
-              conseguís agenda.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-cash-clock"
+        tone="warning"
+        label="Qué estás pagando con el urgente"
+        class="mt-5"
+      >
+        {{ pesos(sobreprecioUrgente()) }} de diferencia, y lo que comprás es tiempo: la manuscrita
+        común pedida por internet se retira a partir de los 7 días hábiles y la urgente a partir de
+        2. Con agenda presencial la brecha se achica muchísimo —2 días hábiles contra el mismo día—,
+        así que antes de pagar el urgente conviene mirar si conseguís agenda.
+      </KeyNote>
     </section>
 
     <!-- La fecha -->
@@ -238,11 +226,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="faq in PARTIDA_FAQ" :key="faq.question" :title="faq.question">
-          <VExpansionPanelText>{{ faq.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="PARTIDA_FAQ" />
     </section>
 
     <!-- Seguir -->
@@ -264,19 +248,11 @@
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-2">Fuentes</h2>
-      <p class="sources-note text-medium-emphasis mb-3">
-        Todos los importes salen del bloque «Costos» de una ficha de trámite de gub.uy, leída el
-        {{ verificado }}. Los aranceles del Estado se actualizan: si vas a hacer el trámite,
-        confirmá el importe en la ficha antes de pagar.
-      </p>
-      <ul class="sources-list">
-        <li v-for="source in PARTIDA_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="PARTIDA_SOURCES">
+      Todos los importes salen del bloque «Costos» de una ficha de trámite de gub.uy, leída el
+      {{ verificado }}. Los aranceles del Estado se actualizan: si vas a hacer el trámite, confirmá
+      el importe en la ficha antes de pagar.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -422,13 +398,10 @@ useHead(() => ({
 <style scoped>
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.section-intro,
-.sources-note {
+.section-intro {
   max-width: 72ch;
   margin-top: 0;
 }
-.callout-text,
-.note-text,
 .waiver-text {
   margin-top: 0;
   line-height: 1.6;
@@ -440,13 +413,6 @@ useHead(() => ({
   line-height: 1.3;
   color: var(--cu-primary-ink);
 }
-
-.answer-card {
-  background: rgba(var(--v-theme-primary), 0.06);
-}
-.note-card {
-  background: rgba(var(--v-theme-warning), 0.06);
-}
 .cut-card {
   background: rgba(var(--v-theme-success), 0.05);
 }
@@ -456,27 +422,5 @@ useHead(() => ({
 }
 .partida-table :deep(td) {
   vertical-align: top;
-}
-
-.sources-list {
-  margin-top: 0;
-  padding-left: 1.2rem;
-  max-width: 80ch;
-}
-.sources-list li {
-  margin-bottom: 0.6rem;
-  line-height: 1.5;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
-  text-decoration: none;
-}
-.sources-list a:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
-
-.faq-panels {
-  border-radius: 12px;
-  overflow: hidden;
 }
 </style>

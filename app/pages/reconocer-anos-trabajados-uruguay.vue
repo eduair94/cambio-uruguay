@@ -13,21 +13,17 @@
         para cada franja.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-calendar-alert-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <p class="warn-title mb-2">Dos generaciones enteras vencen el mismo día</p>
-            <p class="mb-0">
-              Quien nació <strong>hasta el 1/6/1963</strong> y quien nació
-              <strong>entre el 2/6/1963 y el 1/6/1968</strong> tienen el mismo último día:
-              <strong>{{ fmtDate('2027-05-31') }}</strong
-              >. No es un error del cuadro — a la primera franja le extendieron el plazo por el
-              Decreto de MTSS del 21/5/2026 y quedó empatada con la segunda.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-calendar-alert-outline"
+        tone="warning"
+        title="Dos generaciones enteras vencen el mismo día"
+      >
+        Quien nació <strong>hasta el 1/6/1963</strong> y quien nació
+        <strong>entre el 2/6/1963 y el 1/6/1968</strong> tienen el mismo último día:
+        <strong>{{ fmtDate('2027-05-31') }}</strong
+        >. No es un error del cuadro — a la primera franja le extendieron el plazo por el Decreto de
+        MTSS del 21/5/2026 y quedó empatada con la segunda.
+      </KeyNote>
     </header>
 
     <!-- El buscador por fecha de nacimiento -->
@@ -152,20 +148,16 @@
 
     <!-- La trampa de la cita -->
     <section class="mb-12">
-      <VCard variant="flat" class="tip-card pa-5 pa-md-6">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-calendar-check-outline" color="success" class="mr-3 mt-1" />
-          <div>
-            <p class="warn-title mb-2">Lo que tiene que entrar en el plazo es la reserva</p>
-            <p class="mb-0">
-              El BPS dice que quien reside en Uruguay «deberá agendarse antes de finalizar el plazo
-              (aunque la fecha de reserva sea posterior)». Si sacás la cita el último día y te la
-              dan para tres meses después, el plazo está cumplido. Al revés no: llegar con la cita
-              pedida en julio a un plazo que cerró en mayo no sirve.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-calendar-check-outline"
+        tone="success"
+        title="Lo que tiene que entrar en el plazo es la reserva"
+      >
+        El BPS dice que quien reside en Uruguay «deberá agendarse antes de finalizar el plazo
+        (aunque la fecha de reserva sea posterior)». Si sacás la cita el último día y te la dan para
+        tres meses después, el plazo está cumplido. Al revés no: llegar con la cita pedida en julio
+        a un plazo que cerró en mayo no sirve.
+      </KeyNote>
     </section>
 
     <!-- Lo que NO es este trámite -->
@@ -192,12 +184,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="item in WORK_YEARS_FAQ" :key="item.question">
-          <VExpansionPanelTitle class="faq-q">{{ item.question }}</VExpansionPanelTitle>
-          <VExpansionPanelText>{{ item.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="WORK_YEARS_FAQ" />
     </section>
 
     <!-- Seguir leyendo -->
@@ -214,19 +201,11 @@
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="section-intro mb-4">
-        Cada fecha de esta página sale del cuadro que publica el BPS, que declara como última
-        actualización el {{ fmtDate(WORK_YEARS_SOURCE_UPDATED_AT) }}. Lo leímos el
-        {{ fmtDate(WORK_YEARS_VERIFIED_AT) }}.
-      </p>
-      <ul class="src-list">
-        <li v-for="source in WORK_YEARS_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="WORK_YEARS_SOURCES">
+      Cada fecha de esta página sale del cuadro que publica el BPS, que declara como última
+      actualización el {{ fmtDate(WORK_YEARS_SOURCE_UPDATED_AT) }}. Lo leímos el
+      {{ fmtDate(WORK_YEARS_VERIFIED_AT) }}.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -441,21 +420,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.warn-card {
-  border: 1px solid rgba(var(--v-theme-warning), 0.35);
-  background: rgba(var(--v-theme-warning), 0.06);
-}
-
-.tip-card {
-  border: 1px solid rgba(var(--v-theme-success), 0.35);
-  background: rgba(var(--v-theme-success), 0.06);
-}
-
-.warn-title {
-  font-weight: 700;
-  margin-top: 0;
-}
-
 .finder-card,
 .step-card,
 .note-card,
@@ -494,14 +458,5 @@ useHead(() => ({
   max-width: 72ch;
   font-size: 0.9rem;
   opacity: 0.7;
-}
-
-.src-list {
-  margin-top: 0;
-  padding-left: 1.1rem;
-}
-
-.src-list li {
-  margin-bottom: 0.5rem;
 }
 </style>

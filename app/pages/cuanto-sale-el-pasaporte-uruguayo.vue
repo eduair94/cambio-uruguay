@@ -11,21 +11,12 @@
         desde el {{ desde }} y valen igual para las tres vías de ciudadanía.
       </p>
 
-      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-passport" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">La respuesta corta</div>
-            <p class="callout-text mb-0">
-              Renovación común: <strong>{{ pesos(pares.renovacion.comun.arancel) }}</strong> de
-              arancel más <strong>{{ pesos(pares.renovacion.comun.certificado) }}</strong> de
-              certificado. Urgente:
-              <strong>{{ pesos(totalPasaporte(pares.renovacion.urgente)) }}</strong> en total, unas
-              <strong>{{ veces(pares.renovacion) }}</strong> veces lo que sale el común.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-passport" label="La respuesta corta">
+        Renovación común: <strong>{{ pesos(pares.renovacion.comun.arancel) }}</strong> de arancel
+        más <strong>{{ pesos(pares.renovacion.comun.certificado) }}</strong> de certificado.
+        Urgente: <strong>{{ pesos(totalPasaporte(pares.renovacion.urgente)) }}</strong> en total,
+        unas <strong>{{ veces(pares.renovacion) }}</strong> veces lo que sale el común.
+      </KeyNote>
     </header>
 
     <!-- El cuadro -->
@@ -63,21 +54,13 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card cu-surface pa-5 pa-md-6 mt-5" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-clock-fast" color="warning" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo que se paga por apurar</div>
-            <p class="note-text mb-0">
-              El urgente no sube sólo el arancel: el Certificado de Antecedentes Judiciales urgente
-              cuesta {{ pesos(pares.renovacion.urgente.certificado) }} contra
-              {{ pesos(pares.renovacion.comun.certificado) }} del común, ocho veces más. Sumando los
-              dos, la renovación urgente sale {{ veces(pares.renovacion) }} veces la común y la
-              primera vez urgente, {{ veces(pares.primera) }} veces.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-clock-fast" tone="warning" label="Lo que se paga por apurar" class="mt-5">
+        El urgente no sube sólo el arancel: el Certificado de Antecedentes Judiciales urgente cuesta
+        {{ pesos(pares.renovacion.urgente.certificado) }} contra
+        {{ pesos(pares.renovacion.comun.certificado) }} del común, ocho veces más. Sumando los dos,
+        la renovación urgente sale {{ veces(pares.renovacion) }} veces la común y la primera vez
+        urgente, {{ veces(pares.primera) }} veces.
+      </KeyNote>
     </section>
 
     <!-- Las tres fichas -->
@@ -146,20 +129,11 @@
         </tbody>
       </VTable>
 
-      <VCard class="warn-card cu-surface pa-5 pa-md-6 mt-5" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-fire" color="error" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">El plazo que sí conviene anotar</div>
-            <p class="note-text mb-0">
-              «El pasaporte no retirado por su titular dentro de los 60 días siguientes a su
-              expedición será destruido sin previa comunicación al interesado», dice la ficha. Es el
-              único plazo en días que publica para Montevideo, y es el que te hace pagar el trámite
-              de nuevo.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-fire" tone="error" label="El plazo que sí conviene anotar" class="mt-5">
+        «El pasaporte no retirado por su titular dentro de los 60 días siguientes a su expedición
+        será destruido sin previa comunicación al interesado», dice la ficha. Es el único plazo en
+        días que publica para Montevideo, y es el que te hace pagar el trámite de nuevo.
+      </KeyNote>
     </section>
 
     <!-- Lo que no publicamos -->
@@ -190,11 +164,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="faq in PASSPORT_FAQ" :key="faq.question" :title="faq.question">
-          <VExpansionPanelText>{{ faq.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="PASSPORT_FAQ" />
     </section>
 
     <!-- Seguir -->
@@ -216,20 +186,11 @@
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-2">Fuentes</h2>
-      <p class="sources-note text-medium-emphasis mb-3">
-        Todos los importes salen del bloque «Costo» de las fichas del trámite en gub.uy, que
-        encabeza «VALORES A PARTIR DEL 01/07/2026». Verificado el {{ verificado }}. Los aranceles
-        del Estado se actualizan: si vas a hacer el trámite, confirmá el importe en la ficha antes
-        de pagar.
-      </p>
-      <ul class="sources-list">
-        <li v-for="source in PASSPORT_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="PASSPORT_SOURCES">
+      Todos los importes salen del bloque «Costo» de las fichas del trámite en gub.uy, que encabeza
+      «VALORES A PARTIR DEL 01/07/2026». Verificado el {{ verificado }}. Los aranceles del Estado se
+      actualizan: si vas a hacer el trámite, confirmá el importe en la ficha antes de pagar.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -373,26 +334,13 @@ useHead(() => ({
 <style scoped>
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.section-intro,
-.sources-note {
+.section-intro {
   max-width: 72ch;
   margin-top: 0;
 }
-.callout-text,
-.note-text,
 .applicant-text {
   margin-top: 0;
   line-height: 1.6;
-}
-
-.answer-card {
-  background: rgba(var(--v-theme-primary), 0.06);
-}
-.note-card {
-  background: rgba(var(--v-theme-warning), 0.06);
-}
-.warn-card {
-  background: rgba(var(--v-theme-error), 0.06);
 }
 
 .passport-table :deep(th) {
@@ -414,17 +362,5 @@ useHead(() => ({
 .minor-note {
   margin-top: 24px;
   line-height: 1.6;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  margin-top: 0;
-}
-.sources-list li {
-  margin-bottom: 6px;
-  line-height: 1.5;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 </style>

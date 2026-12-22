@@ -15,40 +15,32 @@
         <strong>{{ commonEviction }}</strong> desde el siguiente a la notificación.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6 mb-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-lock-alert-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo primero, porque se pregunta primero</div>
-            <p class="callout-text mb-0">
-              El propietario <strong>no puede desocupar por su cuenta</strong>. En los dos regímenes
-              el lanzamiento lo hace efectivo el Alguacil con una providencia judicial que lo
-              dispone (Ley 19.889, art. 442; Decreto-Ley 14.219, art. 62). Cambiar la cerradura,
-              cortar los servicios o sacar las cosas no es un paso del proceso: no lo es ni siquiera
-              cuando la deuda existe y el contrato venció.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-lock-alert-outline"
+        label="Lo primero, porque se pregunta primero"
+        class="mb-6"
+      >
+        El propietario <strong>no puede desocupar por su cuenta</strong>. En los dos regímenes el
+        lanzamiento lo hace efectivo el Alguacil con una providencia judicial que lo dispone (Ley
+        19.889, art. 442; Decreto-Ley 14.219, art. 62). Cambiar la cerradura, cortar los servicios o
+        sacar las cosas no es un paso del proceso: no lo es ni siquiera cuando la deuda existe y el
+        contrato venció.
+      </KeyNote>
 
-      <VCard class="scope-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-file-sign" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Qué régimen te rige</div>
-            <p class="callout-text mb-3">
-              El régimen rápido de la LUC no se activa por tener poca garantía: exige las
-              <strong>cinco condiciones del artículo 421 a la vez</strong>, y una de ellas es que
-              las dos partes hayan hecho constar expresamente en el contrato que se someten a esa
-              ley. Si falta cualquiera, el arrendamiento se rige por el Decreto-Ley 14.219 o por el
-              Código Civil, según el caso.
-            </p>
-            <ul class="req-list">
-              <li v-for="req in NO_GUARANTEE_REQUIREMENTS" :key="req">{{ req }}</li>
-            </ul>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-file-sign" label="Qué régimen te rige">
+        <template #block>
+          <p>
+            El régimen rápido de la LUC no se activa por tener poca garantía: exige las
+            <strong>cinco condiciones del artículo 421 a la vez</strong>, y una de ellas es que las
+            dos partes hayan hecho constar expresamente en el contrato que se someten a esa ley. Si
+            falta cualquiera, el arrendamiento se rige por el Decreto-Ley 14.219 o por el Código
+            Civil, según el caso.
+          </p>
+          <ul class="req-list">
+            <li v-for="req in NO_GUARANTEE_REQUIREMENTS" :key="req">{{ req }}</li>
+          </ul>
+        </template>
+      </KeyNote>
     </header>
 
     <!-- Los dos regímenes, paso por paso -->
@@ -144,17 +136,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in EVICTION_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="EVICTION_FAQ" />
     </section>
 
     <!-- Related -->
@@ -174,20 +156,12 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-body-2 text-medium-emphasis mb-3">
-        Cotejado contra el texto vigente en impo.com.uy el {{ verifiedAt }}. Esta página es
-        informativa y no sustituye el asesoramiento de un abogado: lo que vale en un expediente es
-        lo que resuelve el juez. Si ya tenés una intimación o una demanda, hay consultorios
-        jurídicos gratuitos.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in EVICTION_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="EVICTION_SOURCES">
+      Cotejado contra el texto vigente en impo.com.uy el {{ verifiedAt }}. Esta página es
+      informativa y no sustituye el asesoramiento de un abogado: lo que vale en un expediente es lo
+      que resuelve el juez. Si ya tenés una intimación o una demanda, hay consultorios jurídicos
+      gratuitos.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -336,12 +310,10 @@ useHead(() => ({
 <style scoped>
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.section-intro,
-.sources-note {
+.section-intro {
   max-width: 72ch;
   margin-top: 0;
 }
-.callout-text,
 .section-law {
   margin-top: 0;
 }
@@ -350,19 +322,11 @@ useHead(() => ({
   max-width: 72ch;
 }
 
-.warn-card,
-.scope-card {
-  border: 1px solid rgba(var(--v-theme-primary), 0.28);
-  background: rgba(var(--v-theme-primary), 0.05);
-}
-
-.req-list,
-.sources-list {
+.req-list {
   margin-top: 0;
   padding-left: 20px;
 }
-.req-list li,
-.sources-list li {
+.req-list li {
   margin-bottom: 6px;
   font-size: 0.9rem;
   line-height: 1.5;
@@ -379,8 +343,7 @@ useHead(() => ({
   max-width: 72ch;
 }
 
-.step-table a,
-.sources-list a {
+.step-table a {
   color: var(--cu-primary-ink);
 }
 </style>

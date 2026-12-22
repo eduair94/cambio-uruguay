@@ -1,0 +1,60 @@
+<!--
+  One section of an editorial page: its h2, an optional line under it and the blocks.
+
+    <PageSection id="costo" title="Cuánto sale" intro="Los importes de la ficha oficial.">
+      <FactTable … />
+      <p>…</p>
+    </PageSection>
+
+  The space between the blocks is the section's (16px): they take no `mt-*` or `mb-*`.
+  `id` is the anchor other pages and the search box link to: short, in Spanish, never changed.
+-->
+<template>
+  <section :id="id" class="mb-10">
+    <h2 class="cu-section-title mb-2">
+      <slot name="title">{{ title }}</slot>
+    </h2>
+    <p v-if="intro || $slots.intro" class="text-medium-emphasis mb-4">
+      <slot name="intro">{{ intro }}</slot>
+    </p>
+    <div class="page-section__body"><slot /></div>
+    <p v-if="note || $slots.note" class="text-body-2 text-medium-emphasis mt-4">
+      <slot name="note">{{ note }}</slot>
+    </p>
+  </section>
+</template>
+
+<script setup lang="ts">
+withDefaults(
+  defineProps<{
+    id?: string
+    title?: string
+    /** What the section answers, in one sentence. The `intro` slot when it carries links. */
+    intro?: string
+    /** The small print under the blocks. The `note` slot when it carries links. */
+    note?: string
+  }>(),
+  { id: undefined, title: '', intro: '', note: '' }
+)
+</script>
+
+<style scoped>
+/* 16px between blocks, 24 over a subtitle and 8 under it. The section owns the space, whatever the
+   block brings, so two pages cannot disagree. */
+.page-section__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cu-space-4);
+}
+.page-section__body > :slotted(*) {
+  margin-block: 0;
+}
+.page-section__body > :slotted(h3),
+.page-section__body > :slotted(h4) {
+  margin-bottom: calc(-1 * var(--cu-space-2));
+}
+.page-section__body > :slotted(h3:not(:first-child)),
+.page-section__body > :slotted(h4:not(:first-child)) {
+  margin-top: var(--cu-space-2);
+}
+</style>

@@ -333,17 +333,11 @@
 
     <FaqSection :items="MINIMUM_WAGE_FAQ" heading="Preguntas frecuentes" :expanded="true" />
 
-    <section class="mt-10 smn-prosa" aria-labelledby="smn-fuentes">
-      <h2 id="smn-fuentes" class="text-h6 mb-2">Fuentes</h2>
-      <ul class="text-body-2 pl-5">
-        <li v-for="fuente in MINIMUM_WAGE_SOURCES" :key="fuente.url">
-          <a :href="fuente.url" target="_blank" rel="noopener">{{ fuente.label }}</a>
-        </li>
-      </ul>
-      <p v-if="data" class="text-caption text-medium-emphasis mb-0">
+    <PageSources :sources="MINIMUM_WAGE_SOURCES" class="mt-10">
+      <template v-if="data" #after>
         Avisos del directorio de alquileres, actualizados el {{ fecha(data.generatedAt) }}.
-      </p>
-    </section>
+      </template>
+    </PageSources>
 
     <AssistantCta topic="hogar" :filters="assistantFilters" class="mt-8" />
   </VContainer>

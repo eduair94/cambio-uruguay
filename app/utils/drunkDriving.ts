@@ -9,14 +9,11 @@
 // el descuento por pronto pago ni la rebaja departamental; y desde el Decreto 18/026 la libreta no
 // vuelve hasta pagar la multa entera, aunque se haya financiado.
 
-/** Una fuente oficial que respalda una afirmación de la página. */
-export interface DrunkDrivingSource {
-  label: string
-  url: string
-  publisher: string
-}
+import type { ContentPageMeta, PageLink } from './contentPage'
+import type { FaqItem } from './faqAnswers'
+import type { PageSource } from './pageSeo'
 
-export const DRUNK_DRIVING_SOURCES: readonly DrunkDrivingSource[] = Object.freeze([
+export const DRUNK_DRIVING_SOURCES: readonly PageSource[] = Object.freeze([
   {
     label:
       'Ley 18.191, artículo 45 (redacción de la Ley 19.360): el límite de 0,0 gramos por litro',
@@ -262,52 +259,71 @@ export const BLOOD_TEST_STEPS: readonly BloodTestStep[] = Object.freeze([
   },
 ])
 
-/** Una pregunta frecuente, emitida además como FAQPage en JSON-LD. */
-export interface DrunkDrivingFaq {
-  q: string
-  a: string
-}
-
-export const DRUNK_DRIVING_FAQS: readonly DrunkDrivingFaq[] = Object.freeze([
+export const DRUNK_DRIVING_FAQS: readonly FaqItem[] = Object.freeze([
   {
-    q: '¿Cuánto es la multa por manejar con alcohol en Uruguay?',
-    a: '15 UR. Es el valor unificado del código 4.2.1 («conducir bajo efectos de alcohol o rehusarse al examen»), que el Sucive aplica en todo el país desde el 1.º de marzo de 2023 y que aprobó el Decreto 303/023. No admite la rebaja del 50\u00A0% por pagar al contado antes de la primera cuota de patente del año siguiente ni la rebaja que cada intendencia puede hacer en otras multas. Además de la multa, la libreta queda suspendida.',
+    id: 'multa-alcohol-cuanto',
+    question: '¿Cuánto es la multa por manejar con alcohol en Uruguay?',
+    answer:
+      '15 UR. Es el valor unificado del código 4.2.1 («conducir bajo efectos de alcohol o rehusarse al examen»), que el Sucive aplica en todo el país desde el 1.º de marzo de 2023 y que aprobó el Decreto 303/023. No admite la rebaja del 50\u00A0% por pagar al contado antes de la primera cuota de patente del año siguiente ni la rebaja que cada intendencia puede hacer en otras multas. Además de la multa, la libreta queda suspendida.',
   },
   {
-    q: '¿Cuánto alcohol puedo tener para manejar?',
-    a: 'Nada. Desde la Ley 19.360 el límite es 0,0 gramos por litro en sangre o su equivalente en espirometría, para todos los conductores y cualquier vehículo. La tabla de suspensión empieza en «más de 0»: cualquier resultado positivo cuenta.',
+    id: 'alcohol-limite',
+    question: '¿Cuánto alcohol puedo tener para manejar?',
+    answer:
+      'Nada. Desde la Ley 19.360 el límite es 0,0 gramos por litro en sangre o su equivalente en espirometría, para todos los conductores y cualquier vehículo. La tabla de suspensión empieza en «más de 0»: cualquier resultado positivo cuenta.',
   },
   {
-    q: '¿Cuánto tiempo me sacan la libreta?',
-    a: 'Depende de cuánto marcó la espirometría. La primera vez: 6 meses hasta 0,6 g/l, 8 meses hasta 1, 10 meses hasta 1,9 y 12 meses por encima de eso. Si reincidís: 18, 20, 22 y 24 meses. En la segunda reincidencia la tabla fija 60 meses, y la ley permite cancelar la libreta después. En todos los casos el plazo se estira hasta que pagues la multa entera.',
+    id: 'alcohol-suspension',
+    question: '¿Cuánto tiempo me sacan la libreta?',
+    answer:
+      'Depende de cuánto marcó la espirometría. La primera vez: 6 meses hasta 0,6 g/l, 8 meses hasta 1, 10 meses hasta 1,9 y 12 meses por encima de eso. Si reincidís: 18, 20, 22 y 24 meses. En la segunda reincidencia la tabla fija 60 meses, y la ley permite cancelar la libreta después. En todos los casos el plazo se estira hasta que pagues la multa entera.',
   },
   {
-    q: '¿Qué pasa si me niego a la espirometría?',
-    a: 'Te retienen la libreta igual y la negativa se presume culpabilidad. El decreto pone la negativa en el tramo más alto de la tabla: 12 meses de suspensión la primera vez y 24 si reincidís. La ley admite una multa de hasta 100 UR por negarse; el valor unificado del código 4.2.1, que incluye rehusarse al examen, es 15 UR.',
+    id: 'alcohol-negarse',
+    question: '¿Qué pasa si me niego a la espirometría?',
+    answer:
+      'Te retienen la libreta igual y la negativa se presume culpabilidad. El decreto pone la negativa en el tramo más alto de la tabla: 12 meses de suspensión la primera vez y 24 si reincidís. La ley admite una multa de hasta 100 UR por negarse; el valor unificado del código 4.2.1, que incluye rehusarse al examen, es 15 UR.',
   },
   {
-    q: '¿Puedo pedir un análisis de sangre si no estoy de acuerdo?',
-    a: 'Sí. El Decreto 285/016 te da derecho a un examen de alcoholemia en sangre para confirmar o corregir la espirometría. La extracción tiene que hacerse dentro de las dos horas, en un prestador integral del sistema de salud, y tenés que llegar al menos media hora antes del vencimiento con la copia del acta de control.',
+    id: 'alcohol-analisis-sangre',
+    question: '¿Puedo pedir un análisis de sangre si no estoy de acuerdo?',
+    answer:
+      'Sí. El Decreto 285/016 te da derecho a un examen de alcoholemia en sangre para confirmar o corregir la espirometría. La extracción tiene que hacerse dentro de las dos horas, en un prestador integral del sistema de salud, y tenés que llegar al menos media hora antes del vencimiento con la copia del acta de control.',
   },
   {
-    q: '¿Puedo pagar la multa en cuotas?',
-    a: 'Sí, por el Sucive, salvo que la multa venga de un siniestro con lesiones graves o fallecidos. Pero la financiación no te devuelve la libreta antes: desde el Decreto 18/026 la suspensión se extiende hasta que el convenio esté cancelado del todo.',
+    id: 'alcohol-cuotas',
+    question: '¿Puedo pagar la multa en cuotas?',
+    answer:
+      'Sí, por el Sucive, salvo que la multa venga de un siniestro con lesiones graves o fallecidos. Pero la financiación no te devuelve la libreta antes: desde el Decreto 18/026 la suspensión se extiende hasta que el convenio esté cancelado del todo.',
   },
   {
-    q: '¿Cómo recupero la libreta?',
-    a: 'Cuando se cumplió el plazo de suspensión y pagaste la multa, se pide en la intendencia con el recibo de pago. En Canelones, por ejemplo, el trámite no tiene costo, exige no tener otras multas impagas y se agenda por correo; si la libreta estuvo retenida más de dos años y venció, hay que rendir de nuevo los exámenes psicofísico, teórico y práctico.',
+    id: 'alcohol-recuperar-libreta',
+    question: '¿Cómo recupero la libreta?',
+    answer:
+      'Cuando se cumplió el plazo de suspensión y pagaste la multa, se pide en la intendencia con el recibo de pago. En Canelones, por ejemplo, el trámite no tiene costo, exige no tener otras multas impagas y se agenda por correo; si la libreta estuvo retenida más de dos años y venció, hay que rendir de nuevo los exámenes psicofísico, teórico y práctico.',
   },
 ])
 
-/** Un enlace interno relacionado. */
-export interface DrunkDrivingRelated {
-  to: string
-  label: string
-}
-
-export const DRUNK_DRIVING_RELATED: readonly DrunkDrivingRelated[] = Object.freeze([
+export const DRUNK_DRIVING_RELATED: readonly PageLink[] = Object.freeze([
   { to: '/indicadores/unidad-reajustable', label: 'Cuánto vale hoy la Unidad Reajustable' },
   { to: '/libreta-de-conducir-uruguay', label: 'Libreta de conducir: cuánto sale sacarla' },
   { to: '/multas-de-transito-y-patente-uruguay', label: 'Multas de tránsito y patente' },
   { to: '/seguro-obligatorio-de-auto-uruguay', label: 'Seguro obligatorio de auto (SOA)' },
 ])
+
+export const DRUNK_DRIVING_PAGE: ContentPageMeta = {
+  path: '/multa-por-alcohol-al-volante-uruguay',
+  title: 'Manejar con alcohol: 15 UR y sin libreta',
+  description:
+    'Límite 0,0 g/l para todos. Multa de 15 UR y de 6 a 12 meses sin libreta la primera vez, según lo que marque. La libreta no vuelve hasta pagar la multa.',
+  h1: 'Multa por manejar con alcohol en Uruguay',
+  eyebrow: 'TRÁNSITO',
+  icon: 'mdi-glass-mug-variant-off',
+  verifiedAt: DRUNK_DRIVING_VERIFIED_AT,
+  card: { tag: 'TRÁNSITO' },
+  sources: DRUNK_DRIVING_SOURCES,
+  sourcesNote:
+    'Esta página es informativa: la multa y la suspensión las resuelve la autoridad que hizo el control.',
+  faqs: DRUNK_DRIVING_FAQS,
+  related: DRUNK_DRIVING_RELATED,
+}

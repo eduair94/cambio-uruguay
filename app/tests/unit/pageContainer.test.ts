@@ -28,6 +28,7 @@ const FULL_BLEED: Record<string, string> = {
 /** Componentes que hacen de raíz de una página y tienen que cumplir el mismo contrato. */
 const SHARED_ROOTS: Record<string, string> = {
   ToolShell: 'components/ToolShell.vue',
+  ContentPage: 'components/ContentPage.vue',
   CasasComparativa: 'components/CasasComparativa.vue',
   PropertySalesDirectory: 'components/property-sales/Directory.vue',
 }
@@ -45,11 +46,13 @@ function pageFiles(dir: string = PAGES_DIR): string[] {
 }
 
 /** Los dos primeros tags del bloque <template> de nivel superior, sin comentarios. */
-function firstTags(source: string): string[] {
+function firstTags(file: string): string[] {
+  // Los comentarios primero: el de un componente puede traer su propio ejemplo con <template>.
+  const source = file.replace(/<!--[\s\S]*?-->/g, '')
   const start = source.indexOf('<template>')
   const end = source.indexOf('\n</template>', start)
   if (start < 0 || end < 0) return []
-  const body = source.slice(start + '<template>'.length, end).replace(/<!--[\s\S]*?-->/g, '')
+  const body = source.slice(start + '<template>'.length, end)
   return [...body.matchAll(/<([a-z][\w-]*)/gi)].map(m => m[1] as string).slice(0, 2)
 }
 

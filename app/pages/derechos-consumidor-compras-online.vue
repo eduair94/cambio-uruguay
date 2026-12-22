@@ -324,12 +324,7 @@
     <!-- FAQ -->
     <section class="mb-8">
       <h2 class="section-heading mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" multiple>
-        <VExpansionPanel v-for="(f, i) in CONSUMER_FAQS" :key="i">
-          <VExpansionPanelTitle class="faq-q">{{ f.q }}</VExpansionPanelTitle>
-          <VExpansionPanelText class="faq-a">{{ f.a }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="CONSUMER_FAQS" />
     </section>
 
     <!-- Share this guide -->
@@ -838,16 +833,6 @@ useHead(() => ({
   font-size: 0.875rem;
   line-height: 1.6;
   opacity: 0.85;
-}
-
-/* FAQ */
-.faq-q {
-  font-weight: 700;
-  font-size: 0.92rem;
-}
-.faq-a {
-  font-size: 0.88rem;
-  line-height: 1.65;
 }
 
 /* Sources */

@@ -186,21 +186,13 @@
       </RowList>
     </section>
 
-    <section id="fuentes">
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <ul class="sources">
-        <li v-for="source in IM_CLAIM_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">
-            {{ source.label }}
-          </a>
-        </li>
-      </ul>
-      <p v-if="ranking" class="text-caption text-medium-emphasis mt-3 mb-0">
+    <PageSources :sources="IM_CLAIM_SOURCES">
+      <template v-if="ranking" #after>
         Ventana contada: {{ formatImClaimDay(ranking.periodFrom) }} a
         {{ formatImClaimDay(ranking.periodTo) }}. Última lectura del libro:
         {{ formatImClaimDay(ranking.generatedAt) }}.
-      </p>
-    </section>
+      </template>
+    </PageSources>
   </VContainer>
 </template>
 

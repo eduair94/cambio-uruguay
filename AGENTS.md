@@ -218,6 +218,9 @@ Root pm2 entrypoints live at repo root: `index.ts`, `sync.ts`, `sync_aduana*.ts`
   sólo a `docs/`. Publicar la FORMA — multiplicadores relativos al promedio del sitio, factores entre
   familias, órdenes de magnitud — dice lo mismo, no expone facturación y además envejece bien.
 
+## Página nueva en el sitio
+- `cd app && npm run new:page -- <brief.json>` la crea y la registra en todos lados; se arma con `<ContentPage>` y sus piezas. Receta: `docs/app/PAGINAS_DE_CONTENIDO.md`.
+
 ## Archivos de trabajo: nunca en la raíz
 - Capturas, logs, páginas bajadas, JSON de prueba, scripts de una vez y carpetas `.sdd-*` van a **`.scratch/<tipo>/`** (gitignored: `screenshots/`, `logs/`, `pages/`, `data/`, `sdd/`, `misc/`) o al scratchpad de la sesión, **nunca a la raíz del repo**. Al pedir una captura a Playwright/CDP pasá una ruta (`.scratch/screenshots/<nombre>.png`), no un nombre suelto: un nombre suelto cae en la raíz. El 7/12/2026 la raíz tenía 1.851 archivos de sesiones viejas (1.440 `.sdd-*`, 327 capturas) y cada sesión sumaba una línea a `.gitignore` para taparlos.
 - `npm run tidy-root` (`scripts/tidy-root.mjs`, `-- --dry` para mirar) mueve a `.scratch/` lo que git ignora en la raíz; no toca lo versionado, lo no ignorado, lo tocado en la última hora (puede ser de otra sesión en curso) ni lo que el backend lee de la raíz en producción (`.env*`, sesiones de bancos, `proxy*.txt`/`.json`, llaves de cuentas de servicio…: lista `KEEP`). Un archivo nuevo que el código lea de la raíz va a `KEEP` en el mismo commit.

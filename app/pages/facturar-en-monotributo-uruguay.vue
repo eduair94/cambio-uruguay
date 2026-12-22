@@ -588,17 +588,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="cu-section-title section-title section-title--tight">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="faq-short">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="FAQ" />
     </section>
 
     <!-- Related -->
@@ -621,20 +611,12 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Contrastado el {{ verifiedAt }} con DGI, BPS y los textos vigentes de IMPO.
-        {{ DISCLAIMER }} Los montos mensuales de 2026 de la sección «Cuánto se paga por mes» y las
-        respuestas de «Qué pasa si…» se verificaron aparte el {{ casosVerifiedAt }} contra BPS, DGI,
-        MIDES e IMPO.
-      </p>
-      <ul class="sources-list cu-list cu-sources">
-        <li v-for="s in SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="SOURCES">
+      Contrastado el {{ verifiedAt }} con DGI, BPS y los textos vigentes de IMPO.
+      {{ DISCLAIMER }} Los montos mensuales de 2026 de la sección «Cuánto se paga por mes» y las
+      respuestas de «Qué pasa si…» se verificaron aparte el {{ casosVerifiedAt }} contra BPS, DGI,
+      MIDES e IMPO.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -1023,11 +1005,6 @@ useHead(() => ({
   opacity: 0.7;
   margin-top: 16px;
   margin-bottom: 0;
-}
-
-.faq-short {
-  font-size: 0.8rem;
-  opacity: 0.7;
 }
 
 .source-link {

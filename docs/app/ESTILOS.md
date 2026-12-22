@@ -16,6 +16,7 @@ Antes de escribir una regla, en este orden:
 3. **Una primitiva `cu-*`** (`app/assets/css/primitives.css`, catálogo abajo).
 4. **Un componente** que ya existe (`DataTableTools`, `CollapsibleSection`, `RecordCard`,
    `RowList`, `StepList`, `DialogHeader`, `FamiliaNav`…). Ver DESIGN.md, «Components».
+   Una página de contenido entera: `ContentPage` y sus piezas (`PAGINAS_DE_CONTENIDO.md`).
 5. **Recién entonces, CSS con alcance** en el componente, y sólo para lo que es de ESE componente
    (su grilla, su foto, su estado). Los valores salen de los tokens.
 

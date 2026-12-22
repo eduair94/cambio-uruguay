@@ -14,21 +14,13 @@
         va sí o sí por otro medio de pago.
       </p>
 
-      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-currency-usd" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Los dólares billete también cuentan</div>
-            <p class="callout-text mb-0">
-              Es el malentendido más caro de este tema. El artículo 35 define el medio de pago en
-              efectivo como «el papel moneda y la moneda metálica
-              <strong>sean nacionales o extranjeros</strong>»: pagar en dólares no esquiva el
-              límite. Un auto pagado con un fajo de verdes está exactamente igual de alcanzado que
-              uno pagado en pesos.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-currency-usd" label="Los dólares billete también cuentan">
+        Es el malentendido más caro de este tema. El artículo 35 define el medio de pago en efectivo
+        como «el papel moneda y la moneda metálica
+        <strong>sean nacionales o extranjeros</strong>»: pagar en dólares no esquiva el límite. Un
+        auto pagado con un fajo de verdes está exactamente igual de alcanzado que uno pagado en
+        pesos.
+      </KeyNote>
     </header>
 
     <!-- La cuenta, en vivo -->
@@ -222,28 +214,14 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in CASH_LIMIT_FAQ" :key="f.question" :title="f.question">
-          <template #text>
-            <p class="faq-answer mb-0">{{ f.answer }}</p>
-          </template>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="CASH_LIMIT_FAQ" />
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-2">Fuentes</h2>
-      <p class="sources-note text-caption text-medium-emphasis mb-3">
-        Todo lo de esta página sale del texto vigente en IMPO, verificado el
-        {{ verifiedOn }}. Es información general y no asesoramiento para tu caso.
-      </p>
-      <ul class="sources-list text-caption text-medium-emphasis">
-        <li v-for="s in CASH_LIMIT_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener nofollow">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="CASH_LIMIT_SOURCES">
+      Todo lo de esta página sale del texto vigente en IMPO, verificado el
+      {{ verifiedOn }}. Es información general y no asesoramiento para tu caso.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -433,16 +411,9 @@ useHead(() => ({
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
 .section-intro,
 .formula-note,
-.sources-note,
-.callout-text,
 .note-text,
-.faq-answer,
 .calc-note {
   max-width: 72ch;
-}
-
-.warn-card {
-  background: rgba(var(--v-theme-primary), 0.06);
 }
 .note-card {
   background: rgba(var(--v-theme-warning), 0.06);
@@ -511,17 +482,5 @@ useHead(() => ({
   align-items: flex-start;
   gap: 8px;
   line-height: 1.55;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  margin-top: 0;
-}
-.sources-list li {
-  margin-bottom: 6px;
-  line-height: 1.5;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 </style>
