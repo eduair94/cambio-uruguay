@@ -53,6 +53,13 @@
           <template #item.median="{ item }">{{
             item.median === null ? '—' : uyu(item.median)
           }}</template>
+          <template #item.usedFrom="{ item }">
+            <!-- `nofollow`: una lista filtrada, `noindex` (nuxt.config.ts, robots). -->
+            <NuxtLink v-if="item.used" :to="item.used.to" rel="nofollow" class="cu-link">{{
+              item.used.label
+            }}</NuxtLink>
+            <template v-else>—</template>
+          </template>
         </DataTableTools>
       </CollapsibleSection>
     </template>
@@ -61,6 +68,9 @@
       Avisos de repuestos nuevos en Mercado Libre que nombran el modelo y sirven para el
       {{ car.year }}<template v-if="readAt">, leídos el {{ formatCarDate(readAt) }}</template
       >. Sin mano de obra ni pintura.
+      <template v-if="detail?.used.length"
+        >La usada es la más barata publicada hoy; confirmá con el vendedor que sirve.</template
+      >
     </p>
   </CarsFigureBlock>
 </template>
@@ -71,12 +81,15 @@ import {
   CAR_PARTS_EASE_LABELS,
   CAR_PARTS_GROUPS,
   CAR_PARTS_GROUP_LABELS,
+  CAR_PARTS_USED_SEARCH,
   carPartsCardText,
   carPartsIndexPhrase,
   carPartsStateText,
   type CarPartsYearResponse,
 } from '~/utils/carParts'
+import { carPartsLocation, carPartsNormalizeQuery } from '~/utils/carPartsDirectory'
 import { formatCarDate } from '~/utils/cars'
+import type { PublicCarPartKey } from '~/utils/carsPublic'
 import type { PublicCarListing } from '~/utils/carsPublic'
 
 /**
@@ -86,6 +99,7 @@ import type { PublicCarListing } from '~/utils/carsPublic'
  * una mala nota. El detalle por pieza se pide al abrir, en el navegador.
  */
 const props = defineProps<{ car: PublicCarListing }>()
+const localePath = useLocalePath()
 
 const { data } = useLazyFetch<CarPartsYearResponse>(
   () => `/api/cars/repuestos/${props.car.marketSlug}`,
@@ -116,17 +130,41 @@ const rows = computed(() =>
   })
 )
 
-const headers = [
+const headers = computed(() => [
   { title: 'Pieza', key: 'label' },
   { title: 'Se consigue', key: 'state' },
-  { title: 'Precio típico', key: 'median', align: 'end' as const },
-]
+  { title: 'Nueva', key: 'median', align: 'end' as const },
+  ...(detail.value?.used.length
+    ? [{ title: 'Usada, desde', key: 'usedFrom', align: 'end' as const }]
+    : []),
+])
+/** «$ 2.400 (3 avisos)», con el salto a esos avisos en el directorio de repuestos. */
+function usedOf(key: PublicCarPartKey) {
+  const offer = detail.value!.used.find(row => row.key === key)
+  if (!offer) return null
+  const { path, query } = carPartsLocation(
+    carPartsNormalizeQuery({
+      marca: props.car.brandSlug,
+      modelo: props.car.marketSlug,
+      anio: String(props.car.year),
+      estado: 'usado',
+      ...CAR_PARTS_USED_SEARCH[key],
+    })
+  )
+  return {
+    label: `${uyu(offer.fromUyu)} (${offer.count} ${offer.count === 1 ? 'aviso' : 'avisos'})`,
+    to: localePath({ path, query }),
+  }
+}
 const items = computed(() =>
   (detail.value?.year.parts ?? []).map(part => ({
     key: part.key,
     label: CAR_PART_LABELS[part.key],
     state: part.state,
     median: part.median,
+    used: usedOf(part.key),
+    // Lo que ordena la columna: la celda dibuja un enlace.
+    usedFrom: detail.value!.used.find(offer => offer.key === part.key)?.fromUyu ?? null,
   }))
 )
 </script>

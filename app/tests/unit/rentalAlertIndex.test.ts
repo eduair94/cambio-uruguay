@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   prices: vi.fn(),
   priceWrite: vi.fn(),
   leases: [] as string[],
+  unchanged: vi.fn(),
 }))
 vi.mock('../../server/models/RentalAlertPrice', () => ({
   RentalAlertPriceModel: {
@@ -29,6 +30,9 @@ vi.mock('../../server/utils/rentalAlertLease', () => ({
 }))
 vi.mock('../../server/utils/rentalAlertCandidates', () => ({
   readAlertInventory: mocks.inventory,
+}))
+vi.mock('../../server/utils/listingAlertSources', () => ({
+  listingAlertInventoryUnchanged: mocks.unchanged,
 }))
 vi.mock('../../server/models/RentalAlertEvent', () => ({
   RentalAlertEventModel: {
@@ -49,7 +53,27 @@ describe('persistent rental novelty index', () => {
     })
     mocks.known.mockResolvedValue([])
     mocks.prices.mockResolvedValue([])
+    mocks.unchanged.mockResolvedValue(false)
     mocks.leases.length = 0
+  })
+
+  it('does not read a directory again while its last publication stands', async () => {
+    const previous = {
+      _id: 'part-search',
+      scannedAt: new Date('2026-01-01'),
+      baselineAt: new Date('2026-01-01'),
+      algorithm: 'v1',
+      sourceVersion: 'g1',
+    }
+    mocks.previous.mockResolvedValue(previous)
+    mocks.unchanged.mockResolvedValue(true)
+    expect(await refreshRentalAlertIndex('part-search')).toEqual({ state: previous, added: [] })
+    expect(mocks.inventory).not.toHaveBeenCalled()
+    expect(mocks.state).not.toHaveBeenCalled()
+    // A dry run is asked for what the reading would find, and rentals have no such version.
+    await refreshRentalAlertIndex('part-search', { dryRun: true })
+    await refreshRentalAlertIndex('rental-search')
+    expect(mocks.inventory).toHaveBeenCalledTimes(2)
   })
 
   it('locks the index per kind so a car alert never waits for the rental scan', async () => {

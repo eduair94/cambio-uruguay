@@ -7,6 +7,18 @@ import type { ListingAlertKind } from '../../utils/listingAlerts'
 import type { RentalAlertCandidate, RentalAlertMoney } from '../../utils/rentalAlerts'
 import { carKeyValid, carPath, carsMatch, normalizeCarsQuery } from '../../utils/cars'
 import {
+  CAR_PARTS_PATH,
+  CAR_PARTS_ROW_PROJECTION,
+  carPartsCarLine,
+  carPartsKindLine,
+  carPartsMatch,
+  carPartsNormalizeQuery,
+  carPartsPlaceLine,
+  carPartsSourceLine,
+  carPartsYearsLine,
+  type CarPartPublicListing,
+} from '../../utils/carPartsDirectory'
+import {
   MOTO_FRESH_DAYS_FALLBACK,
   MOTO_META_ID,
   motoCoverageOf,
@@ -25,6 +37,8 @@ import {
 import { propertySalesStages } from '../../utils/propertySalesQuery'
 import { CarCatalogModel } from '../models/CarCatalog'
 import { CarCatalogMetaModel } from '../models/CarCatalogMeta'
+import { CarPartListingModel } from '../models/CarPartListing'
+import { CarPartMetaModel } from '../models/CarPartMeta'
 import { MotoCatalogModel } from '../models/MotoCatalog'
 import { MotoCatalogMetaModel } from '../models/MotoCatalogMeta'
 import {
@@ -145,6 +159,34 @@ export function saleAlertCandidate(row: Row): RentalAlertCandidate | null {
   )
 }
 
+const PART_ID = /^[a-z]+-[\w-]{1,80}$/i
+/** The five sources of the parts directory: any other address stays out of an email. */
+const PART_ADVERT =
+  /^https:\/\/(?:(?:www\.)?(?:autopartesgil\.com|grupoaler\.com|diegoradiadores\.com\.uy)|(?:[a-z0-9-]+\.)*mercadolibre\.com\.uy|www\.facebook\.com\/marketplace)\/\S*$/i
+/** A part, or a car sold for parts. Without a price it still counts: finding it is the news. */
+export function partAlertCandidate(row: Row): RentalAlertCandidate | null {
+  if (typeof row.listingId !== 'string' || !PART_ID.test(row.listingId)) return null
+  const part = row as CarPartPublicListing
+  const car = carPartsCarLine(part)
+  const years = carPartsYearsLine(part)
+  const url = typeof row.url === 'string' ? row.url : ''
+  return candidate(
+    `part:${row.listingId}`,
+    row,
+    partPrice(row) ?? { amount: 0, currency: 'UYU' },
+    CAR_PARTS_PATH,
+    [
+      carPartsKindLine(part),
+      [car, years].filter(Boolean).join(' '),
+      carPartsPlaceLine(part),
+      carPartsSourceLine(part),
+    ],
+    PART_ADVERT.test(url) && url.length <= 500 ? { link: url } : {}
+  )
+}
+/** `priceUyu` is null when the published price was a filler («1», «111»). */
+const partPrice = (row: Row) => (row.priceUyu ? money(row.price, row.currency) : null)
+
 interface Source {
   prefix: string
   meta: () => Promise<Row | null>
@@ -245,6 +287,49 @@ const SOURCES: Record<ListingAlertKind, Source> = {
     },
     build: saleAlertCandidate,
   },
+  'part-search': {
+    prefix: 'part:',
+    meta: async () =>
+      (await CarPartMetaModel.findOne({ docId: 'public' })
+        .select({ _id: 0, generatedAt: 1 })
+        .lean()) as Row | null,
+    scan: async after => {
+      const rows = (await CarPartListingModel.find(after ? { listingId: { $gt: after } } : {})
+        .select({ _id: 0, listingId: 1, price: 1, currency: 1, priceUyu: 1 })
+        .sort({ listingId: 1 })
+        .limit(PAGE)
+        .maxTimeMS(15_000)
+        .lean()) as Row[]
+      return rows.map(row => ({ ...row, key: row.listingId }))
+    },
+    price: partPrice,
+    validKey: key => PART_ID.test(key),
+    match: async (filters, keys, now) => {
+      const match = carPartsMatch(carPartsNormalizeQuery(filters), new Date(now).toISOString())
+      return (await CarPartListingModel.find({ $and: [match, { listingId: { $in: keys } }] })
+        .select(CAR_PARTS_ROW_PROJECTION)
+        .maxTimeMS(15_000)
+        .lean()) as Row[]
+    },
+    build: partAlertCandidate,
+  },
+}
+
+const listingAlertAlgorithm = (kind: ListingAlertKind) => `${kind}-v1`
+
+/**
+ * Was this observation made on what the directory still publishes? Every publisher writes its rows
+ * and only then the meta, so an unchanged `generatedAt` means nothing new to observe: without this
+ * the parts directory (44.000 rows, one run a day) was read whole every ten minutes.
+ */
+export async function listingAlertInventoryUnchanged(
+  kind: ListingAlertKind,
+  seen: { algorithm: string; sourceVersion: string }
+): Promise<boolean> {
+  if (seen.algorithm !== listingAlertAlgorithm(kind)) return false
+  await connectDb()
+  const generatedAt = (await SOURCES[kind].meta())?.generatedAt
+  return !!generatedAt && String(generatedAt) === seen.sourceVersion
 }
 
 /** Every key with its price, read between two identical catalogue versions. */
@@ -279,7 +364,7 @@ export async function readListingAlertInventory(
   return {
     ids: [...ids].sort(),
     prices,
-    algorithm: `${kind}-v1`,
+    algorithm: listingAlertAlgorithm(kind),
     sourceVersion: String(before.generatedAt),
   }
 }
