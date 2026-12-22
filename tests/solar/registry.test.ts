@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EQUIPAR_STORE_KEYS } from "../../classes/equipar/budget";
-import { categoryFor } from "../../classes/equipar/classify";
+import { categoryFor, variantFor } from "../../classes/equipar/classify";
 import { EQUIPAR_CATEGORIES } from "../../classes/equipar/registry";
 import { RETAIL_STORES } from "../../classes/retail/stores";
 import { SOLAR_CATEGORIES, SOLAR_STORE_KEYS } from "../../classes/solar/registry";
@@ -36,8 +36,35 @@ describe("equipos solares: qué aviso entra en cada tipo", () => {
     "Inversor De Corriente 12v A 110v 2000w",
     "Batería De Auto 12v 65ah",
     "Alquiler De Panel Solar Para Eventos",
+    // Read on 2026-12-22, in the first dry run with MercadoLibre.
+    "Inversor Convertidor De Corriente 12v A 220v 4000w Ph Ventas",
+    "Inversor De Corriente Coche De 1000 W, Convertidor De C...",
+    "Inversor De Corriente Vehículos De 1500w, Inversor De ...",
+    "Inversor De Onda Sinusoidal Pura De 1100 W Cc 12 V Ca 1...",
+    "Inversor Grid Tie Y&h 1400w Mppt Sine Wave Dc16-28v A Ac90-1",
+    "Panel Led Solar 330w Genérico",
+    "Kit Laboratorio Fotovoltaico Censolar Pv Sun + Software Uned",
+    "520015 Kit De Panel Solar Panel De 5 Vatios Abridores D...",
+    "Kit De Panel Solar Monocristalino Ghost Controls De 30 ...",
   ])("no entra: %s", (title) => {
     expect(placeOf(title)).toBeNull();
+  });
+
+  it.each([
+    ["INVERSOR OFF SOROTEC REVO VM II 48V 5500W", "bateria"],
+    ["INVERSOR MPPT 3000VA 24V 60A ONDA PURA", "bateria"],
+    ["Inversor Must  1000 W Pv18-1012 12v", "bateria"],
+    ["Inversor Solar 3 Kw On Grid", "ongrid"],
+    ["Inversor Growatt Min 5000tl-x2", "ongrid"],
+    ["Inversor On Grid 5kw 2 Mppt", "ongrid"],
+    ["Inversor 2000W 12Vcc UNITECH 220Vca Sinusoidal Puro", "de-bateria"],
+    ["Inversor Onda Pura UNITECH 1500W 12V a 230V", "de-bateria"],
+    ["Inversor 12 Volt 2000 Watt Onda Sinusoidal Pura", "de-bateria"],
+    ["Inversor Monofásico Growatt 3 kW", "sin-dato"],
+  ])("el inversor «%s» es de tipo %s", (title, variant) => {
+    const category = categoryFor(title, "", SOLAR_CATEGORIES);
+    expect(category?.key).toBe("solar-inversor");
+    expect(variantFor(category!, title).key).toBe(variant);
   });
 
   it("un kit dice «con instalación» sólo si el aviso lo dice", () => {

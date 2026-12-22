@@ -54,12 +54,19 @@ const PANEL_INCLUDE =
   /^(?:\S+ ){0,3}panel (?=.*\b(?:solar|fotovoltaic[oa]|mono ?cristalino|policristalino|monoc|perc|topcon|bifacial)\b)/;
 /** Several panels for one price, or a panel you fold and carry: neither is "what a panel costs". */
 const NOT_ONE_PANEL =
-  /\b(kits?|pack|lote|pallet|combo|\d+ ?(?:x|unidades|paneles)|x ?\d+ (?:unidades|paneles)|portatil|plegable|flexible|cargador|bateria|baterias|litio|lifepo4|inversor|integrado|consulte)\b/;
+  /\b(kits?|pack|lote|pallet|combo|\d+ ?(?:x|unidades|paneles)|x ?\d+ (?:unidades|paneles)|portatil|plegable|flexible|cargador|bateria|baterias|litio|lifepo4|inversor|integrado|consulte|led)\b/;
 
 const INVERTER_INCLUDE =
   /^(?:\S+ ){0,3}(?:micro ?-?inversor(?:es)?|inversor|inverter)\b|\bgrowatt (?:off|on) ?-?grid\b/;
 /** Modified-wave and plug-in converters for a car socket. */
-const CAR_INVERTER = /\b(onda modificada|modificada|encendedor|para auto|12 ?v a 12 ?v|conversor|transformador|elevador de tension)\b/;
+const CAR_INVERTER = /\b(onda modificada|modificada|encendedor|para auto|coches?|vehiculos?|12 ?v a 12 ?v|convertidor|convierte|conversor|transformador|elevador de tension)\b/;
+/**
+ * MercadoLibre cuts its imported titles at 60 characters ("Inversor De Onda Sinusoidal Pura De 1100 W
+ * Cc 12 V Ca 1..."), and what goes missing is the output voltage: 110 V in the ones read whole.
+ */
+const CUT_TITLE = /\.\.\.$|\b(?:ca|ac|cc) ?-?1$|\bac ?90\b/;
+/** A panel that opens a gate or teaches a class is not a kit for a house. */
+const NOT_HOUSE_KIT = /\b(laboratorio|software|abridor|abridores|porton|portones|ghost controls)\b/;
 
 const BATTERY_INCLUDE = /^(?:\S+ ){0,3}(?:baterias?|acumulador)\b/;
 /** Lead or lithium for storage: "Batería 12V 100Ah" alone is what a truck starts with. */
@@ -102,7 +109,7 @@ export const SOLAR_CATEGORIES: EquiparCategory[] = [
       { key: "bateria", label: "Kit con batería o aislado", fallback: true, rank: 2 },
     ],
     include: KIT_INCLUDE,
-    titleExclude: any(COMMON, CAMPING_ONLY, FOREIGN_VOLTAGE, INSTALLED, /\b(plegable|portatil)\b/),
+    titleExclude: any(COMMON, CAMPING_ONLY, NOT_HOUSE_KIT, FOREIGN_VOLTAGE, INSTALLED, /\b(plegable|portatil)\b/),
     urlHint: /(kit|sistema)/i,
     storeQueries: ["kit solar", "kit autoinstalable"],
     mlQueries: ["kit solar fotovoltaico", "kit solar on grid", "kit solar off grid", "kit paneles solares casa"],
@@ -131,12 +138,14 @@ export const SOLAR_CATEGORIES: EquiparCategory[] = [
     label: "Inversor",
     reason: "Pasa la corriente de los paneles o de la batería a la de la casa.",
     variants: [
-      { key: "bateria", label: "Inversor híbrido o para batería", match: /\bhibrid[oa]|\bhybrid|\boff ?-?grid|\baislad|\bcargador|\bspf ?\d/, rank: 2 },
-      { key: "ongrid", label: "Inversor conectado a la red", match: /\bon ?-?grid|\binterconexion|\bconectad[oa] a|\bmicro ?-?inversor|\b(?:min|mic|mid|mac|max) ?\d+(?:[.,]\d+)?k? ?k?tl|\bfronius\b/, rank: 1 },
-      { key: "sin-dato", label: "Inversor sin tipo declarado", fallback: true, rank: 3 },
+      { key: "bateria", label: "Inversor híbrido o para batería", match: /\bhibrid[oa]|\bhybrid|\boff\b|\baislad|\bcargador|\bups\b|\bspf ?\d|\brevo\b|\bpv18\b|^(?!.*\b(?:on ?-?grid|grid ?tie)\b).*\bmppt\b/, rank: 2 },
+      { key: "ongrid", label: "Inversor conectado a la red", match: /\bon ?-?grid|\bgrid ?tie|\binterconexion|\bconectad[oa] a|\bmicro ?-?inversor|\b(?:min|mic|mid|mac|max) ?\d+(?:[.,]\d+)?k? ?k?tl|\bfronius\b/, rank: 1 },
+      // Only turns a 12 or 24 V battery into 220 V: no input for panels, no charger, no grid.
+      { key: "de-bateria", label: "Inversor simple, de 12 o 24 V a 220 V", match: /\b(?:12|24)(?: ?\/ ?24)? ?(?:v|volt|volts|vcc|vdc)\b/, rank: 3 },
+      { key: "sin-dato", label: "Inversor sin tipo declarado", fallback: true, rank: 4 },
     ],
     include: INVERTER_INCLUDE,
-    titleExclude: any(COMMON, CAR_INVERTER, CAMPING, FOREIGN_VOLTAGE, /^(?:\S+ )?kits?\b|\b(?:panel e inversor|con \d+ paneles|paralelo)\b/),
+    titleExclude: any(COMMON, CAR_INVERTER, CUT_TITLE, CAMPING, FOREIGN_VOLTAGE, /^(?:\S+ )?kits?\b|\b(?:panel e inversor|con \d+ paneles|paralelo)\b/),
     urlHint: /(inversor|inverter)/i,
     storeQueries: ["inversor"],
     mlQueries: ["inversor solar", "inversor on grid", "inversor hibrido solar", "inversor off grid", "inversor growatt", "microinversor solar"],

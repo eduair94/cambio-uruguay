@@ -68,6 +68,10 @@ Quinto consumidor del registro inyectable de equipar, copiado de cortadoras.
   vetos por título, el tamaño mínimo leído del título (100 W, 1 kW, 1 kWh) y los pisos en dólares por
   tipo y por unidad. Los pisos corren ANTES de la banda, porque una docena de juguetes juntos bajan el
   percentil 10 y se aceptan solos.
+- **Un inversor de 12 o 24 V a 220 V va en su propio tipo**: no recibe paneles ni se conecta a la red.
+  Los importados con el título cortado («Ca 1...») quedan afuera: lo que falta es el voltaje de salida.
+- Medido el 22/12/2026 con Mercado Libre: 79 páginas y siete tiendas en 5 min 29 s, 567 avisos leídos,
+  267 publicables.
 - **Sin tamaño declarado no hay fila**: un panel sin watts no se puede comparar.
 - **«Con instalación» sólo si el aviso lo dice.** La tarjeta de un kit aclara que no lo dice.
 - El resumen usa sólo equipos nuevos publicados, con cinco avisos o más, y la página imprime cuántos.
