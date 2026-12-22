@@ -48,7 +48,9 @@ Medido el 21/12/2026 sobre 981 avisos reales: con modelo, Gil 238 de 239, Diego 
 `/repuestos-de-autos-uruguay` y una por marca (`/repuestos-de-autos-uruguay/chevrolet`). La marca es ruta
 porque «repuestos chevrolet» es lo que se busca; modelo, año, pieza, estado, precio y vendedor son filtros en
 la query (`noindex, follow`). `?marca=` en la general redirige a la página de la marca. Una marca con menos de
-60 avisos funciona pero no va al sitemap ni al índice; una que no existe es 404.
+60 avisos funciona pero no va al sitemap ni al índice; una que no existe es 404. Las URLs con filtros están
+cerradas a los rastreadores de IA (`PARTS_FILTERS_DISALLOW` en `nuxt.config.ts`) y la tabla de precios enlaza
+cada pieza con `nofollow`: el día del estreno pidieron 1.240 en 19 minutos.
 
 **Selección múltiple.** `modelo`, `sistema`, `pieza`, `estado`, `lado`, `posicion` y `vendedor`
 (`CAR_PARTS_MULTI_KEYS`) aceptan varias opciones: viajan en un texto separado por comas y en orden fijo
