@@ -11,6 +11,7 @@ import { loadBriefing } from "./classes/banks/store";
 import BCU_Details from "./classes/bcu_details";
 import { cambio_info, NoHistoricalDataError } from "./classes/cambioInfo";
 import CambioFortex from "./classes/cambios/fortex";
+import CambioPando from "./classes/cambios/cambio_pando";
 import CambioPrex from "./classes/cambios/prex";
 import { MongooseServer, mongoose } from "./classes/database";
 import server from "./classes/Express/ExpressSetup";
@@ -85,6 +86,7 @@ import { apiKeyStore, usageDaysRepo } from "./classes/apikeys/mongo";
 import { adminAuth, registerApiKeyRoutes } from "./classes/apikeys/routes";
 import { takeAiRead } from "./classes/utebill/budget";
 import { registerUteBillRoutes } from "./classes/utebill/routes";
+import { registerPushedPageRoute } from "./classes/pushedpages/route";
 import type { RedisLike } from "./classes/apikeys/counters";
 import { notifyAdmin } from "./classes/notify";
 import { ga4Configured } from "./classes/site-analytics/ga4";
@@ -2457,6 +2459,11 @@ const main = async () => {
       return res.status(500).json({ saved: 0, error: (error as Error).message });
     }
     res.json({ saved: rows.length });
+  });
+
+  // Casas que Cloudflare le niega al VPS: el minipc de la casa baja la página y la empuja acá.
+  registerPushedPageRoute(server.getApp(), {
+    parsers: { cambio_pando: (html) => new CambioPando("cambio_pando").parse_board(html) },
   });
 
   /**

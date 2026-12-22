@@ -6,8 +6,15 @@ import { CambioObj } from "../../interfaces/Cambio";
 import { Cambio } from "../cambio";
 import { flaresolverrGet } from "../flaresolverr";
 import { ProxyFileService } from "../ProxyFileService";
+import { loadPushedPage } from "../pushedpages/store";
 
-// Cambio Pando (Astro site, Cloudflare-fronted). Three problems were fixed here:
+// Cambio Pando (Astro site, Cloudflare-fronted).
+//
+// Since 2026-12-21 Cloudflare refuses every datacentre address we have: the three
+// FlareSolverr nodes are up but none solves the challenge, not even in 60 s. A home
+// connection gets a plain 200, so the mini PC pushes the page (scripts/casa-push/,
+// classes/pushedpages/) and this scraper reads that copy first. What follows is the
+// path for when no recent copy exists. Problems fixed in it earlier:
 //   1. HTTP 403 — Cloudflare bot-fight. The rotating-proxy approach borrowed from
 //      Aguerrebere was not enough: measured 2026-08-13, the scraper host AND all
 //      eight rotating SOCKS5 proxies got 403, connections fine. The block keys on
@@ -31,6 +38,9 @@ class CambioPando extends Cambio {
   }
 
   async get_data(): Promise<CambioObj[]> {
+    const pushed = await loadPushedPage(this.origin);
+    if (pushed) return this.parse_board(pushed);
+
     const solved = await flaresolverrGet(this.website);
     if (solved) return this.parse_board(solved);
 
@@ -86,7 +96,8 @@ class CambioPando extends Cambio {
     return web_data;
   }
 
-  private parse_board(web_data: string): CambioObj[] {
+  /** Public: POST /rates/page/:origin runs it to refuse a page without a board. */
+  parse_board(web_data: string): CambioObj[] {
     const $ = load(web_data);
     const result = $("table tbody tr")
       .map((i: number, element) => ({
