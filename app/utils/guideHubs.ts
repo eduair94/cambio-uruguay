@@ -1686,6 +1686,7 @@ export const guideHubs: readonly GuideHub[] = [
       'canasta-fin-de-ano-bps-uruguay',
       'cuanto-cuesta-un-sepelio-uruguay',
       'precio-supergas-garrafa-uruguay',
+      'conviene-poner-paneles-solares-uruguay',
     ],
     resources: [
       {
