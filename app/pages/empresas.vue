@@ -220,7 +220,7 @@ const DATA = [
   },
   {
     title: 'Región',
-    icon: 'mdi-earth-americas',
+    icon: 'mdi-earth',
     color: 'orange',
     text: 'Los dólares de Argentina, Brasil, Paraguay, Chile y Bolivia, sin promediar mercados distintos.',
     endpoint: `${API_PUBLIC_BASE}/regional`,

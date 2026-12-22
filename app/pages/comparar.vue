@@ -90,7 +90,7 @@
     <!-- Empty selection -->
     <v-row v-else-if="selectedOrigins.length === 0">
       <v-col cols="12">
-        <v-alert type="info" variant="tonal" class="ma-2" data-testid="compare-empty">
+        <v-alert type="info" variant="tonal" data-testid="compare-empty">
           {{ $t('compare.pickHouses') }}
         </v-alert>
       </v-col>

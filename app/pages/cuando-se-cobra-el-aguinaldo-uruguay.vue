@@ -22,7 +22,7 @@
       <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-calendar-alert" color="primary" class="mr-3 mt-1" />
-          <div>
+          <div class="callout-body">
             <div class="text-overline mb-2">Lo que cambia todos los años, y lo que no</div>
             <p class="callout-text mb-0">
               El tope de la <strong>primera cuota</strong> no cambia: la norma dice «dentro del mes
@@ -105,8 +105,7 @@
           :href="AGUINALDO_2026_DECREE.url"
           target="_blank"
           rel="noopener noreferrer"
-        >
-          texto del decreto </a
+          >texto del decreto</a
         >), visto el {{ seasonCheckedAt }}. Al cierre de esa lectura no había un comunicado del MTSS
         específico de diciembre de 2026 ni el decreto de diciembre de los funcionarios públicos: si
         salen, la fecha del sector privado sigue siendo la del decreto.
@@ -217,7 +216,7 @@
       <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-office-building-marker-outline" color="primary" class="mr-3 mt-1" />
-          <div>
+          <div class="callout-body">
             <div class="text-overline mb-2">Dónde reclamar</div>
             <p class="callout-text mb-2">
               {{ AGUINALDO_COMPLAINT_CHANNEL.office }}, {{ AGUINALDO_COMPLAINT_CHANNEL.address }}.
@@ -519,6 +518,13 @@ useHead(() => ({
 .milestone__detail,
 .milestone__when {
   margin-top: 0;
+}
+
+/* Al lado del ícono: sin esto el correo del MTSS fija el ancho mínimo y la caja se corta en el
+   teléfono. */
+.callout-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .warn-card {

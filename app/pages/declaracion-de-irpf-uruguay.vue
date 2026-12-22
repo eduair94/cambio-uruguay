@@ -221,7 +221,7 @@
           </VCard>
         </VCol>
       </VRow>
-      <VAlert type="info" variant="tonal" density="comfortable" class="mt-3">
+      <VAlert type="info" variant="tonal" density="comfortable" class="mt-6">
         {{ IRPF_RENTAL_CREDIT_NOTE }}
       </VAlert>
 
@@ -255,8 +255,8 @@
       <p class="text-caption text-medium-emphasis mt-0 mb-4" style="max-width: 80ch">
         {{ IRPF_EXAMPLE_DISCLAIMER }}
         <a :href="irpfSource('simulador').url" target="_blank" rel="noopener noreferrer">
-          Simulador mensual de DGI </a
-        >.
+          Simulador mensual de DGI
+        </a>
       </p>
 
       <VRow>
@@ -456,8 +456,8 @@
       <p class="text-caption text-medium-emphasis mt-0 mb-0">
         Fuente: DGI, «Crédito fiscal por arrendamiento de inmuebles en IRPF».
         <a :href="RENTAL_CREDIT_SOURCE_URL" target="_blank" rel="noopener noreferrer">
-          Ver la publicación completa </a
-        >.
+          Ver la publicación completa
+        </a>
       </p>
     </section>
 
@@ -574,10 +574,11 @@
       <p class="text-caption text-medium-emphasis mt-0 mb-5">
         Tasas publicadas por DGI, leídas el {{ casosVerifiedAt }}; los meses «sin publicar» no
         estaban en la tabla oficial ese día. Para saber el importe exacto antes de generar el
-        boleto,
+        boleto, DGI tiene una
         <a :href="irpfSource('calculadora-recargos').url" target="_blank" rel="noopener noreferrer">
-          DGI tiene una calculadora oficial de multas y recargos </a
-        >.
+          calculadora oficial
+        </a>
+        de multas y recargos.
       </p>
 
       <VRow>
@@ -993,10 +994,10 @@ useHead(() => ({
   margin-bottom: 0.25rem;
 }
 .date-item.is-deadline .date-n {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 .date-item.is-refund .date-n {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 
 .form-code {

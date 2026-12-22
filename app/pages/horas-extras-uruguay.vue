@@ -74,7 +74,7 @@
     </div>
 
     <h2 class="text-h6 font-weight-bold mb-2">Las reglas que casi nadie sabe</h2>
-    <VList density="comfortable" class="mb-6 rules">
+    <VList density="comfortable" class="mb-6 rules border rounded-lg">
       <VListItem v-for="r in REGLAS" :key="r.regla">
         <template #prepend>
           <VIcon icon="mdi-check-circle-outline" color="success" />
@@ -92,7 +92,7 @@
       recargo por el horario, y sale de otra ley. Una misma hora puede ser extra, nocturna, o las
       dos.
     </p>
-    <VList density="comfortable" class="mb-6 rules">
+    <VList density="comfortable" class="mb-6 rules border rounded-lg">
       <VListItem v-for="r in NOCTURNIDAD" :key="r.regla">
         <template #prepend>
           <VIcon icon="mdi-weather-night" color="primary" />

@@ -31,7 +31,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
           búsqueda. Lectura del {{ readAt }}.
         </p>
       </VCardItem>
-      <VCardText>
+      <VCardText class="pt-4">
         <p class="text-h6 mb-4">
           {{ numberFormat(stats.total) }} viviendas publicadas, repartidas así:
         </p>
@@ -84,7 +84,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
           su interfaz seguido; lo de acá se puede comprobar abriendo cualquiera de los dos lados.
         </p>
       </VCardItem>
-      <VCardText>
+      <VCardText class="pt-4">
         <VTable density="comfortable" class="cu-mobile-cards">
           <thead>
             <tr>
@@ -97,16 +97,20 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
             <tr v-for="row in COMPARISON" :key="row.what">
               <td data-label="">{{ row.what }}</td>
               <td data-label="Acá">
-                <VIcon v-if="row.usIcon" :color="row.usIcon.color" size="small" class="mr-1">
-                  {{ row.usIcon.icon }}
-                </VIcon>
-                {{ row.us }}
+                <span class="compare-cell">
+                  <VIcon v-if="row.usIcon" :color="row.usIcon.color" size="small">
+                    {{ row.usIcon.icon }}
+                  </VIcon>
+                  <span>{{ row.us }}</span>
+                </span>
               </td>
               <td data-label="Un portal">
-                <VIcon v-if="row.themIcon" :color="row.themIcon.color" size="small" class="mr-1">
-                  {{ row.themIcon.icon }}
-                </VIcon>
-                {{ row.them }}
+                <span class="compare-cell">
+                  <VIcon v-if="row.themIcon" :color="row.themIcon.color" size="small">
+                    {{ row.themIcon.icon }}
+                  </VIcon>
+                  <span>{{ row.them }}</span>
+                </span>
               </td>
             </tr>
           </tbody>
@@ -219,7 +223,9 @@ const { data: stats } = await useFetch<RentalPortalStats>('/api/rentals/portales
   default: () => null,
 })
 
-const numberFormat = (value: number) => new Intl.NumberFormat(locale.value).format(value)
+// `always`: el español de Intl no agrupa cuatro cifras, y «7923» quedaba al lado de «16.991».
+const numberFormat = (value: number) =>
+  new Intl.NumberFormat(locale.value, { useGrouping: 'always' }).format(value)
 
 const readAt = computed(() => {
   const value = stats.value?.generatedAt
@@ -474,6 +480,14 @@ useHead(() => ({
 </script>
 
 <style scoped>
+.compare-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.compare-cell > .v-icon {
+  flex: none;
+}
 .portal-bars {
   display: flex;
   flex-direction: column;

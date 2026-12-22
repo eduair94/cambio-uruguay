@@ -188,7 +188,7 @@
             v-if="payload.total > payload.perPage"
             :model-value="query.pagina"
             :length="pageCount"
-            :total-visible="3"
+            :total-visible="smAndDown ? 1 : 3"
             class="mt-6"
             @update:model-value="changePage"
           />

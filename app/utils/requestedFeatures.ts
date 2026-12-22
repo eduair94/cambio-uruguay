@@ -102,7 +102,7 @@ export const REQUESTED_FEATURES: readonly RequestedFeature[] = Object.freeze([
     asked:
       'Un estudiante de UTEC pidió poder consultar, además de la cotización del día, cuánto se movió dentro del mismo día.',
     built:
-      '`GET /intraday` devuelve, para un día calendario de Montevideo, la apertura, el último valor, el máximo, el mínimo y la lista completa de cambios reales de cada casa de cambio, más una página que documenta el contrato.',
+      'GET /intraday devuelve, para un día calendario de Montevideo, la apertura, el último valor, el máximo, el mínimo y la lista completa de cambios reales de cada casa de cambio, más una página que documenta el contrato.',
     insight:
       'La fila diaria de la base guarda el CIERRE, no la apertura: se sobrescribe en cada sincronización. Así que la apertura hay que reconstruirla del registro de cambios, y la respuesta trae un campo que dice por cuál de los cuatro caminos posibles se reconstruyó. Un endpoint que devolviera "apertura" sin decir eso estaría inventando precisión.',
     links: [{ to: '/api-cotizacion-intradia', label: 'La API intradía' }],

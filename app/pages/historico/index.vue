@@ -149,14 +149,18 @@
             <!-- Celda de Compra -->
             <template #item.buy="{ item }">
               <div class="text-right">
-                <span class="font-weight-bold text-success"> ${{ formatNumber(item.buy) }} </span>
+                <span class="font-weight-bold text-success"
+                  >$&nbsp;{{ formatNumber(item.buy) }}</span
+                >
               </div>
             </template>
 
             <!-- Celda de Venta -->
             <template #item.sell="{ item }">
               <div class="text-right">
-                <span class="font-weight-bold text-error"> ${{ formatNumber(item.sell) }} </span>
+                <span class="font-weight-bold text-error"
+                  >$&nbsp;{{ formatNumber(item.sell) }}</span
+                >
               </div>
             </template>
 
@@ -172,7 +176,7 @@
             <!-- Celda de Nombre -->
             <template #item.name="{ item }">
               <div class="text-truncate" style="max-width: 200px">
-                {{ item.name || '-' }}
+                {{ displayName(item) }}
               </div>
             </template>
 
@@ -607,6 +611,13 @@ const getCurrencyName = (code: string): string => {
   return currencyNames[code] || code
 }
 
+// Algunas casas publican la ruta de la bandera en vez del nombre («img/dolar.png»).
+const displayName = (item: { code?: string; name?: string }): string => {
+  if (/\.(?:png|jpe?g|gif|svg|webp)$/i.test(item.name || ''))
+    return getCurrencyName(item.code || '')
+  return item.name || '-'
+}
+
 const getTypeColor = (type: string): string => {
   const colors: TypeColor = {
     BILLETE: 'green',
@@ -626,7 +637,7 @@ const getSpreadColor = (spread: number | string): string => {
 }
 
 const formatNumber = (value: number): string => {
-  if (!value || value === 0) return '0.00'
+  if (!value || value === 0) return '0,00'
   return new Intl.NumberFormat('es-UY', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 4,

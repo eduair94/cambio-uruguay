@@ -355,4 +355,4 @@ export function equiparPlan(options: {
 }
 
 export const equiparMoney = (value: number): string =>
-  `$${Math.round(value).toLocaleString('es-UY')}`
+  `$\u00A0${Math.round(value).toLocaleString('es-UY')}`

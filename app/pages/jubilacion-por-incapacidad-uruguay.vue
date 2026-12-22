@@ -77,11 +77,11 @@
             <p class="text-body-1 inc-prose">
               O sea que si ya tenés la edad y los años para la
               <NuxtLink :to="localePath('/cuando-me-puedo-jubilar-uruguay')" class="cu-link">
-                causal común </NuxtLink
+                causal común</NuxtLink
               >, el camino es ése y no éste. Y si te incapacitaste pero no llegás a ninguno de los
               mínimos de abajo, la puerta que queda es la
               <NuxtLink :to="localePath('/pension-a-la-vejez-uruguay')" class="cu-link">
-                pensión por invalidez no contributiva </NuxtLink
+                pensión por invalidez no contributiva</NuxtLink
               >, que el BPS liquida en la misma fila que la pensión a la vejez.
             </p>
           </section>
@@ -157,7 +157,7 @@
               El art. 48, que fija la jubilación por incapacidad total, no escribe ningún mínimo. Lo
               que nombra al lado es el
               <NuxtLink :to="localePath('/suplemento-solidario-bps')" class="cu-link">
-                suplemento solidario </NuxtLink
+                suplemento solidario</NuxtLink
               >, que es otra prestación, tiene sus propias condiciones y se pide aparte.
             </p>
           </section>
@@ -179,7 +179,7 @@
               el único plazo que el BPS publica en todo el trámite, y se pierde por no mirar el
               calendario. Los certificados y constancias del organismo se piden por las vías de
               <NuxtLink :to="localePath('/certificados-bps-uruguay')" class="cu-link">
-                certificados del BPS </NuxtLink
+                certificados del BPS</NuxtLink
               >.
             </p>
           </section>

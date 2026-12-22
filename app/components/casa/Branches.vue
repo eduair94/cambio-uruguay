@@ -154,7 +154,7 @@ const statusOf = (branch: CasaBranchCard) =>
 /* El tono se mezcla hacia la tinta de la superficie para llegar a contraste AA en los dos temas;
    la primera declaración queda para un navegador sin `color-mix`. */
 .chw__status--open {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
   color: color-mix(in srgb, rgb(var(--v-theme-success)) 62%, rgb(var(--v-theme-on-surface)));
 }
 .chw__status--closed {

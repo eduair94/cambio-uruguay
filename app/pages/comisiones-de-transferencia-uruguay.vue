@@ -131,13 +131,13 @@
                     <td data-label="">
                       Diferencia de pizarra
                       <span class="cu-hint d-block">
-                        {{ money(viaBuy) }} −
+                        {{ viaQuote === null ? 'sin pizarra' : money(viaQuote) }} −
                         {{ homeBuy === null ? 'sin pizarra' : money(homeBuy) }}
                         por dólar
                       </span>
                     </td>
                     <td data-label="Importe" class="text-right num">
-                      {{ homeBuy === null ? 'sin dato' : formatUYU(route.gainUyu) }}
+                      {{ hasBothQuotes ? formatUYU(route.gainUyu) : 'sin dato' }}
                     </td>
                   </tr>
                   <tr>
@@ -170,8 +170,8 @@
                   <tr class="total-row">
                     <td data-label=""><strong>Te queda</strong></td>
                     <td data-label="Importe" class="text-right num">
-                      <strong :class="route.netUyu > 0 ? 'text-success' : 'text-error'">
-                        {{ homeBuy === null ? 'sin dato' : formatUYU(route.netUyu) }}
+                      <strong :class="hasBothQuotes && netClass(route.netUyu)">
+                        {{ hasBothQuotes ? formatUYU(route.netUyu) : 'sin dato' }}
                       </strong>
                     </td>
                   </tr>
@@ -183,7 +183,14 @@
           <VCol cols="12" md="5">
             <VCard variant="flat" class="verdict pa-5 h-100 d-flex flex-column justify-center">
               <div class="text-overline mb-1">Punto de equilibrio</div>
-              <template v-if="route.breakevenUsd !== null">
+              <template v-if="viaQuote === null">
+                <p class="big-n mb-2">—</p>
+                <p class="text-body-2 mb-0">
+                  Hoy no tenemos la pizarra de {{ viaLabel }}, así que no hay diferencia que medir.
+                  Las comisiones de la ruta sí se pueden calcular.
+                </p>
+              </template>
+              <template v-else-if="route.breakevenUsd !== null">
                 <p class="big-n mb-2">US$ {{ route.breakevenUsd.toLocaleString('es-UY') }}</p>
                 <p class="text-body-2 mb-0">
                   Por debajo de ese monto, las comisiones de la ruta se comen la diferencia de
@@ -275,7 +282,7 @@
                   variant="text"
                   size="small"
                   color="link"
-                  class="text-none"
+                  class="text-none ms-n3"
                   :aria-pressed="row.origin === via"
                   @click="pickVia(row.origin)"
                 >
@@ -291,7 +298,7 @@
                 {{ row.result.ret ? feeText(row.result.ret) : '—' }}
               </td>
               <td data-label="Te queda" class="text-right num">
-                <strong :class="row.result.netUyu > 0 ? 'text-success' : 'text-error'">
+                <strong :class="homeBuy !== null && netClass(row.result.netUyu)">
                   {{ homeBuy === null ? 'sin dato' : formatUYU(row.result.netUyu) }}
                 </strong>
               </td>
@@ -495,19 +502,29 @@ const via = ref('prex')
 const returnLeg = ref(true)
 
 const homeItems = computed(() => schedules.map(s => ({ title: s.label, value: s.origin })))
-const viaItems = computed(() =>
-  withQuote.value.map(x => ({
+const viaItems = computed(() => {
+  const items = withQuote.value.map(x => ({
     title: `${x.schedule.label} · compra a ${money(x.quote!.buy)}`,
     value: x.schedule.origin,
   }))
-)
+  // La elegida se queda en la lista aunque hoy no tenga pizarra: sin su ítem, el campo mostraba el
+  // identificador interno («prex») en vez del nombre.
+  if (!items.some(item => item.value === via.value)) {
+    items.unshift({ title: `${viaLabel.value} · hoy sin pizarra`, value: via.value })
+  }
+  return items
+})
 
 const homeLabel = computed(() => labelFor(home.value))
 const viaLabel = computed(() => labelFor(via.value))
 const sameInstitution = computed(() => home.value === via.value)
 
 const homeBuy = computed<number | null>(() => quoteFor(home.value)?.buy ?? null)
-const viaBuy = computed<number>(() => quoteFor(via.value)?.buy ?? 0)
+const viaQuote = computed<number | null>(() => quoteFor(via.value)?.buy ?? null)
+const viaBuy = computed<number>(() => viaQuote.value ?? 0)
+/** Sin una de las dos pizarras no hay diferencia que mostrar: un 0 publicaba una pérdida falsa. */
+const hasBothQuotes = computed(() => homeBuy.value !== null && viaQuote.value !== null)
+const netClass = (net: number) => (net > 0 ? 'text-success' : net < 0 ? 'text-error' : '')
 
 const amount = computed(() => Math.max(0, amountUsd.value || 0))
 const amountLabel = computed(() => `US$ ${amount.value.toLocaleString('es-UY')}`)
@@ -826,7 +843,7 @@ useHead(() => ({
   margin-top: 0.15rem;
 }
 .quote-box {
-  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   background: rgba(var(--v-theme-surface), 0.5);
   border-radius: 4px;
 }

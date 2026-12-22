@@ -81,7 +81,7 @@
       </p>
 
       <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6 mb-6">
-        <div class="cu-formula">
+        <div class="cu-formula mb-3">
           <span class="cu-term">nominal</span>
           <span class="cu-formula-op">−</span>
           <span class="cu-term">IRPF o IASS</span>
@@ -144,7 +144,7 @@
           density="compact"
           hide-details
           class="mt-3"
-          :label="`Hay garantía de alquiler o actos cooperativos (el piso pasa a ${RETENTION_FLOOR_PCT_HOUSING} %)`"
+          :label="`Hay garantía de alquiler o actos cooperativos (el piso pasa a ${RETENTION_FLOOR_PCT_HOUSING}\u00a0%)`"
         />
 
         <VDivider class="my-5" />
@@ -171,7 +171,7 @@
           :items="kindOptions"
           item-title="label"
           item-value="kind"
-          label="Si además hay un embargo judicial, ¿por qué motivo?"
+          label="Embargo judicial: ¿por qué motivo?"
           density="comfortable"
           variant="outlined"
           hide-details
@@ -486,7 +486,7 @@ useHead(() => ({
   margin-top: 2px;
 }
 .result-value.is-ok {
-  color: rgb(22, 199, 132);
+  color: var(--cu-success-ink);
 }
 
 .order-list {

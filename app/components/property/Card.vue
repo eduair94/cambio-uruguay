@@ -487,7 +487,7 @@ const imageAttrs = computed(() => ({
   flex: none;
 }
 .property-card__mark.is-good {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 /* La tinta ámbar oscurece el tono en el tema claro, donde el del tema no llega a 4,5:1 a 12 px. */
 .property-card__mark.is-warn {

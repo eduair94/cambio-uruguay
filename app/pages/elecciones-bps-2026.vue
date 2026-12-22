@@ -103,7 +103,7 @@
     <p v-else class="text-caption text-medium-emphasis mb-6">
       Calculado con
       <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
-        el valor de la UR hoy </NuxtLink
+        el valor de la UR hoy</NuxtLink
       >. El monto real es el que liquide el BPS el día del cobro.
     </p>
     <p class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch">
@@ -112,7 +112,7 @@
       inscribirse en la Universidad, presentar un escrito ante el Estado—, y uno de ellos, entrar a
       la Administración Pública, la propia ley dice que no se arregla pagando. Está en
       <NuxtLink :to="localePath('/multa-por-no-votar-uruguay')" class="cu-link">
-        la multa por no votar y los trámites que traba </NuxtLink
+        la multa por no votar y los trámites que traba</NuxtLink
       >, que explica además el régimen general y cómo justificar en vez de pagar.
     </p>
 

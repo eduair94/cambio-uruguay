@@ -46,7 +46,7 @@ describe('rental search post builder', () => {
       household: '1 persona',
     })
 
-    expect(post).toContain('$18.000 por mes')
+    expect(post).toContain('$\u00A018.000 por mes')
     expect(post).toContain('La Paz, Colón o Las Piedras')
     expect(post).toContain('Habitación o pensión')
     expect(post).toContain('esta semana')

@@ -250,7 +250,7 @@ async function choose(value: HelpfulAnswer) {
   outline-offset: 4px;
 }
 .page-helpful__ok {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .page-helpful__choices {
   display: flex;

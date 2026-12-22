@@ -973,11 +973,11 @@ const faq = computed(() => [
   font-weight: 800;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
-  color: #16a34a;
+  color: var(--cu-success-ink);
   margin-bottom: 6px;
 }
 .cv-savings-neg {
-  color: #ef4444;
+  color: var(--cu-error-ink);
 }
 .cv-savings-usd {
   font-size: 1rem;
@@ -1027,7 +1027,7 @@ const faq = computed(() => [
 }
 .cv-deficit-label {
   font-weight: 700;
-  color: #ef4444;
+  color: var(--cu-error-ink);
 }
 
 /* Essential lines */

@@ -375,14 +375,14 @@ function diffText(listing: PropertyInsightListing): string {
 }
 .property-insight__badge--muy-bajo,
 .property-insight__badge--bajo {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .property-insight__badge--justo {
-  color: rgb(var(--v-theme-info));
+  color: var(--cu-info-ink);
 }
 .property-insight__badge--alto,
 .property-insight__badge--muy-alto {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 .property-insight__bar {
   position: relative;

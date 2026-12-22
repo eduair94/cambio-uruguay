@@ -108,7 +108,7 @@ export const rentalZoneMessages = {
     rentHint:
       'Precios pedidos en pesos uruguayos, sin gastos comunes. No son contratos cerrados ni una tasación.',
     noData: 'Sin datos',
-    noMap: 'Sin mapa oficial disponible',
+    noMap: 'Sin mapa oficial',
     mapCoverage:
       'Los límites del mapa corresponden a barrios oficiales de Montevideo. Las demás localidades siguen disponibles en la lista.',
     officialBoundary: 'Límite oficial del barrio',

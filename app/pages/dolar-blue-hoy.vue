@@ -32,7 +32,7 @@
           <VCard variant="tonal" class="blue-page__stat pa-5 h-100">
             <div class="text-caption text-medium-emphasis mb-1">Dólar blue (paralelo)</div>
             <div class="text-h5 font-weight-bold">
-              {{ data?.blue ? `$${formatNumber(data.blue.value, 0)}` : '—' }}
+              {{ data?.blue ? `$\u00A0${formatNumber(data.blue.value, 0)}` : '—' }}
             </div>
             <div class="text-caption text-medium-emphasis">pesos argentinos por dólar</div>
           </VCard>
@@ -41,7 +41,7 @@
           <VCard variant="tonal" class="blue-page__stat pa-5 h-100">
             <div class="text-caption text-medium-emphasis mb-1">Dólar oficial</div>
             <div class="text-h5 font-weight-bold">
-              {{ data?.oficial ? `$${formatNumber(data.oficial.value, 0)}` : '—' }}
+              {{ data?.oficial ? `$\u00A0${formatNumber(data.oficial.value, 0)}` : '—' }}
             </div>
             <div class="text-caption text-medium-emphasis">pesos argentinos por dólar</div>
           </VCard>

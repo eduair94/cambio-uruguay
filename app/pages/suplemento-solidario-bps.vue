@@ -96,7 +96,7 @@
       Con una jubilación baja y sin casa propia, el BPS también tiene viviendas y alquileres para
       pasivos:
       <NuxtLink :to="localePath('/guias/viviendas-para-jubilados-bps-uruguay')" class="cu-link">
-        viviendas del BPS para jubilados </NuxtLink
+        viviendas del BPS para jubilados</NuxtLink
       >.
     </p>
 
@@ -331,7 +331,6 @@ useHead(() => ({
 }
 .plain-list {
   padding-left: 1.1rem;
-  margin: 0 0 16px;
 }
 .plain-list li {
   margin-bottom: 6px;

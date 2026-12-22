@@ -59,8 +59,8 @@
               <h3 class="text-subtitle-1 font-weight-bold mb-2">Cuánto baja la cuenta</h3>
               <p class="foreign-text mb-0">
                 El IVA de esos servicios es 22 %. Sacarlo de un precio que ya lo incluye baja la
-                cuenta <strong class="cu-num">{{ vatDiscount }} %</strong>: de cada $ 1.000, pagás $
-                {{ vatExample }}.
+                cuenta <strong class="cu-num">{{ vatDiscount }} %</strong>: de cada $&nbsp;1.000,
+                pagás $&nbsp;{{ vatExample }}.
               </p>
             </SurfaceCard>
           </VCol>
@@ -136,6 +136,7 @@
                 {{ address }}
               </div>
             </template>
+            <template #item.department="{ item: row }">{{ row.department || '—' }}</template>
             <template #item.percentage="{ item: row }">
               <strong class="cu-num">{{ row.percentage }} %</strong>
             </template>

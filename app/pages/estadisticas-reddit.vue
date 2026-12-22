@@ -17,7 +17,7 @@
 <template>
   <VContainer class="reddit-stats py-6">
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
-      <div class="reddit-stats__hero on-dark pa-6 pa-md-8">
+      <div class="reddit-stats__hero on-dark text-white pa-6 pa-md-8">
         <div class="reddit-stats__hero-grid">
           <div>
             <div class="reddit-stats__eyebrow mb-3">
@@ -94,7 +94,7 @@
         </VCard>
         <VCard variant="outlined" class="pa-4">
           <div class="d-flex align-baseline ga-2">
-            <span class="text-h5 font-weight-bold">{{ avgScore.toFixed(1) }}</span>
+            <span class="text-h5 font-weight-bold">{{ decimal(avgScore, 1) }}</span>
             <span class="text-caption text-medium-emphasis">
               {{ fmt(stats.totals.score) }} {{ t('redditStats.metric.score').toLowerCase() }}
             </span>
@@ -178,7 +178,7 @@
             </VChip>
           </div>
 
-          <p class="reply-text mb-3">{{ a.replyText }}</p>
+          <p class="reply-text mb-3">{{ plainReply(a.replyText) }}</p>
 
           <div class="d-flex flex-wrap ga-3 text-caption">
             <a
@@ -234,7 +234,7 @@
             </VChip>
           </div>
 
-          <p class="reply-text mb-3">{{ d.replyText }}</p>
+          <p class="reply-text mb-3">{{ plainReply(d.replyText) }}</p>
 
           <div class="d-flex flex-wrap ga-3 text-caption">
             <a
@@ -387,7 +387,15 @@ const avgScore = computed(() => (stats.value ? averageScore(stats.value.totals) 
 const peak = computed(() => Math.max(1, ...series.value.map(d => Math.max(d.posted, d.gaps))))
 
 const fmt = (n: number): string => new Intl.NumberFormat(locale.value).format(n || 0)
-const pct = (n: number): string => `${(n || 0).toFixed(n >= 10 ? 0 : 1)} %`
+const decimal = (n: number, digits: number): string =>
+  new Intl.NumberFormat(dateLocale(locale.value), {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(n || 0)
+const pct = (n: number): string => `${decimal(n, n >= 10 ? 0 : 1)} %`
+
+/** Reddit dibuja `**así**` en negrita: acá los asteriscos se veían como texto. */
+const plainReply = (text: string): string => text.replace(/\*\*(.+?)\*\*/gs, '$1')
 const barHeight = (n: number): string => `${Math.max(4, Math.round((n / peak.value) * 100))}%`
 
 /** Cuánto ocupa una fila del ranking respecto de la más grande. */
@@ -532,7 +540,7 @@ useHead({
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.25);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   padding-bottom: 0.4rem;
 }
 .reddit-stats__board span {
@@ -588,10 +596,10 @@ useHead({
   align-items: flex-end;
   gap: 3px;
   height: 160px;
-  overflow-x: auto;
 }
 .bar-col {
-  flex: 1 0 14px;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -620,7 +628,7 @@ useHead({
   display: flex;
   justify-content: space-between;
   font-size: 0.75rem;
-  opacity: 0.6;
+  opacity: 0.75;
   margin-top: 0.35rem;
 }
 .legend {
@@ -662,9 +670,16 @@ useHead({
   font-size: 0.875rem;
 }
 .rank-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+/* En el teléfono la barra y el número dejaban 130 px para un motivo de sesenta letras. */
+@media (max-width: 699.98px) {
+  .rank-row {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+  .rank-name {
+    grid-column: 1 / -1;
+  }
 }
 .rank-bar {
   display: block;

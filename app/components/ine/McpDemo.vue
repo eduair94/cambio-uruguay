@@ -740,7 +740,7 @@ onMounted(() => {
 
 .ine-log__entry--blocked .ine-log__reply,
 .ine-log__entry--error .ine-log__reply {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
   font-weight: 600;
 }
 
@@ -749,7 +749,7 @@ onMounted(() => {
   gap: 8px;
   align-items: flex-start;
   margin-top: 16px;
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
   font-size: 0.875rem;
 }
 

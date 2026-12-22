@@ -471,7 +471,7 @@ useHead({
 }
 .comparison-best {
   font-weight: 700;
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .visually-hidden {
   position: absolute;

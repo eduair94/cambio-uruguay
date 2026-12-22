@@ -562,7 +562,7 @@ export const LOAN_PROFILE_PRESETS: readonly LoanProfilePreset[] = Object.freeze(
   {
     id: 'jubilado',
     label: 'Jubilado o pensionista',
-    icon: 'mdi-account-cane',
+    icon: 'mdi-human-cane',
     dims: ['acceso', 'tasa', 'reputacion'],
     hint: 'Quién presta contra una pasividad, a qué precio y con qué trato.',
   },

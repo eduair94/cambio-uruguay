@@ -495,7 +495,7 @@ const columns = computed(() =>
   font-weight: 600;
 }
 .saved-favorite__change--down {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .saved-search__remove {
   flex: none;

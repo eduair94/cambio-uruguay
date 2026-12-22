@@ -1507,7 +1507,7 @@ legend {
   margin: 0;
   font-size: 0.8rem;
   line-height: 1.4;
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 @media (max-width: 599px) {
   .rental-search__fields {

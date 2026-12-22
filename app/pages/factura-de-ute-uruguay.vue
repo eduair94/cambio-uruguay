@@ -18,7 +18,7 @@
         <div class="bracket-grid">
           <div v-for="(b, i) in simpleBrackets" :key="b.label" class="bracket-item">
             <div class="bracket-h">{{ b.label }}</div>
-            <div class="bracket-n">$ {{ b.pricePerKwh }}</div>
+            <div class="bracket-n">{{ formatUYU(b.pricePerKwh, 3) }}</div>
             <p class="mt-4 mb-0">
               <template v-if="i === 0">
                 Los primeros 100 kWh siempre se pagan a este precio, consumas 100 o 900.
@@ -167,7 +167,7 @@
                     <span v-else class="text-medium-emphasis">—</span>
                   </td>
                   <td data-label="Costo real del kWh" class="text-right">
-                    <span v-if="!r.ineligibleReason">$ {{ r.effectiveKwhCost }}</span>
+                    <span v-if="!r.ineligibleReason">{{ formatUYU(r.effectiveKwhCost) }}</span>
                     <span v-else class="text-medium-emphasis">—</span>
                   </td>
                 </tr>
@@ -238,7 +238,7 @@
         <VCol cols="12" md="4">
           <VCard variant="flat" class="band-card cu-panel pa-5 h-100 is-punta">
             <div class="band-h">Punta</div>
-            <div class="band-n">$ {{ doble.bands?.punta }} <span>/kWh</span></div>
+            <div class="band-n">{{ formatUYU(doble.bands?.punta, 3) }} <span>/kWh</span></div>
             <p class="mb-0 text-body-2">{{ UTE_BANDS.punta }}</p>
           </VCard>
         </VCol>
@@ -246,7 +246,8 @@
           <VCard variant="flat" class="band-card cu-panel pa-5 h-100 is-llano">
             <div class="band-h">Fuera de punta / llano</div>
             <div class="band-n">
-              $ {{ doble.bands?.llano }} <span>a $ {{ triple.bands?.llano }} /kWh</span>
+              {{ formatUYU(doble.bands?.llano, 3) }}
+              <span>a {{ formatUYU(triple.bands?.llano, 3) }} /kWh</span>
             </div>
             <p class="mb-0 text-body-2">{{ UTE_BANDS.fueraDePunta }}</p>
           </VCard>
@@ -254,7 +255,7 @@
         <VCol cols="12" md="4">
           <VCard variant="flat" class="band-card cu-panel pa-5 h-100 is-valle">
             <div class="band-h">Valle</div>
-            <div class="band-n">$ {{ triple.bands?.valle }} <span>/kWh</span></div>
+            <div class="band-n">{{ formatUYU(triple.bands?.valle, 3) }} <span>/kWh</span></div>
             <p class="mb-0 text-body-2">{{ UTE_BANDS.valle }}</p>
           </VCard>
         </VCol>
@@ -301,7 +302,8 @@
         variant="tonal"
         density="comfortable"
       >
-        <ul class="mb-0 pl-4">
+        <template v-if="discount.reasons.length === 1">{{ discount.reasons[0] }}</template>
+        <ul v-else class="mb-0 pl-4">
           <li v-for="(r, i) in discount.reasons" :key="i">{{ r }}</li>
         </ul>
       </VAlert>
@@ -360,7 +362,7 @@
       </p>
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="results-card cu-panel pa-0 h-100">
+          <VCard variant="flat" class="results-card cu-panel pa-0">
             <div class="pa-4 pb-0 text-overline">Cargo fijo de agua, por conexión</div>
             <VTable class="cu-mobile-cards" density="comfortable">
               <tbody>
@@ -373,7 +375,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="results-card cu-panel pa-0 h-100">
+          <VCard variant="flat" class="results-card cu-panel pa-0">
             <div class="pa-4 pb-0 text-overline">Tramos de consumo</div>
             <VTable class="cu-mobile-cards" density="comfortable">
               <tbody>
@@ -403,7 +405,7 @@
          después del 31/3/2027. -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">
-        Plan Redondo: $ 2.500 o $ 5.000 de descuento por un electrodoméstico eficiente
+        Plan Redondo: $&nbsp;2.500 o $&nbsp;5.000 de descuento por un electrodoméstico eficiente
       </h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Es un descuento en la factura de UTE por comprar un equipo con las características que pide
@@ -412,8 +414,8 @@
       <VCard variant="flat" class="results-card cu-panel pa-5">
         <ul class="mb-0 pl-4">
           <li>
-            $ 2.500 IVA incluido por equipo; $ 5.000 para termotanque con bomba de calor y sistemas
-            SAVE.
+            $&nbsp;2.500 IVA incluido por equipo; $&nbsp;5.000 para termotanque con bomba de calor y
+            sistemas SAVE.
           </li>
           <li>Hasta 6 equipos por cliente.</li>
           <li>Clientes residenciales y comerciales con potencia contratada de hasta 40 kW.</li>
@@ -560,7 +562,10 @@ import { formatUYU } from '~/utils/format'
 const localePath = useLocalePath()
 
 /** Potencias monofásicas habituales en un hogar. El cambio entre ellas no tiene costo. */
-const POTENCIA_OPTIONS = [1.4, 2.3, 3.5, 4.6, 5.7, 7, 9]
+const POTENCIA_OPTIONS = [1.4, 2.3, 3.5, 4.6, 5.7, 7, 9].map(value => ({
+  value,
+  title: value.toLocaleString('es-UY'),
+}))
 
 const form = reactive<UteBillInput>({
   kwh: 350,

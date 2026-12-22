@@ -97,7 +97,7 @@
         <VIcon size="14" class="mr-1">mdi-sign-direction</VIcon>
         Si tu problema no es con un banco ni con una aseguradora, el organismo cambia.
         <NuxtLink :to="localePath('/a-quien-le-reclamo-uruguay')">
-          Mirá el ruteo completo por rubro </NuxtLink
+          Mirá el ruteo completo por rubro</NuxtLink
         >.
       </p>
     </section>

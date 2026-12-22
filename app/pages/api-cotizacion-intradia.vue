@@ -170,7 +170,7 @@
       <VCard variant="flat" class="endpoint pa-4 pa-sm-5 mb-5">
         <div class="d-flex flex-wrap align-center ga-2 mb-2">
           <VChip size="small" color="success" variant="flat" label>GET</VChip>
-          <code class="endpoint-url">{{ API_BASE }}/intraday</code>
+          <code class="endpoint-url">{{ API_BASE }}<wbr />/intraday</code>
         </div>
         <p class="text-body-2 text-medium-emphasis mb-0">
           Devuelve una serie por cotización (casa + moneda + tipo) del día pedido, más el resumen
@@ -251,7 +251,7 @@
       </VAlert>
 
       <template v-else>
-        <VRow class="mb-2">
+        <VRow class="mb-6">
           <VCol v-for="tile in summaryTiles" :key="tile.label" cols="6" md="3">
             <VCard variant="outlined" class="pa-3 h-100">
               <p class="text-caption text-medium-emphasis mb-1">{{ tile.label }}</p>
@@ -833,7 +833,7 @@ useHead(() => ({
 }
 .endpoint-url {
   font-size: 1rem;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

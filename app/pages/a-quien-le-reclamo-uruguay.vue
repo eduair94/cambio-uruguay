@@ -53,7 +53,8 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 variant="tonal"
-                size="x-small"
+                color="primary"
+                size="small"
               >
                 Ir al trámite
               </VBtn>

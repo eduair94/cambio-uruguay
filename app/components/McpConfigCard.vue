@@ -45,7 +45,7 @@
       rows="5"
       auto-grow
       hide-details
-      class="mb-2"
+      class="mcp-config mb-2"
       :aria-label="t('acerca.mcpTitle')"
     />
     <VBtn
@@ -85,3 +85,11 @@ const copy = async () => {
 }
 onBeforeUnmount(() => timer && clearTimeout(timer))
 </script>
+
+<style scoped>
+/* Code to copy reads as code, like the widget snippet above it. */
+.mcp-config :deep(textarea) {
+  font-family: 'Courier New', ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+</style>

@@ -130,7 +130,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
                 mapa público de UTE y publica los minutos sin luz por barrio, que es el dato que
                 nadie más guarda:
                 <NuxtLink :to="localePath('/cortes-de-luz-por-barrio-uruguay')" class="cu-link">
-                  cortes de luz por barrio </NuxtLink
+                  cortes de luz por barrio</NuxtLink
                 >. Es nuestra medición, no la de URSEA: no sustituye el cómputo oficial del
                 semestre, pero sirve para saber si lo que te pasa es tu casa o tu zona.
               </p>
@@ -181,13 +181,13 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
               <li>
                 A qué organismo va cada problema y con qué plazo:
                 <NuxtLink :to="localePath('/a-quien-le-reclamo-uruguay')" class="cu-link">
-                  ¿a quién le reclamo? </NuxtLink
+                  ¿a quién le reclamo?</NuxtLink
                 >.
               </li>
               <li>
                 Qué puede hacer por vos y qué no:
                 <NuxtLink :to="localePath('/defensa-al-consumidor-uruguay')" class="cu-link">
-                  Defensa del Consumidor </NuxtLink
+                  Defensa del Consumidor</NuxtLink
                 >.
               </li>
             </ul>

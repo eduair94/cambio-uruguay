@@ -22,14 +22,14 @@
 
     <!-- The comparison -->
     <v-card variant="outlined" class="mb-5">
-      <v-card-item class="pb-0">
+      <v-card-item class="pb-3">
         <h2 class="text-subtitle-1 font-weight-medium">Comparativa</h2>
         <p class="text-caption text-medium-emphasis mb-0">
           Todo lo de la columna Bankos sale de su propia web (bankos.uy) y de la app publicada; lo
           nuestro podés comprobarlo abriendo el mapa.
         </p>
       </v-card-item>
-      <v-card-text>
+      <v-card-text class="pa-0">
         <v-table density="comfortable" class="cu-mobile-cards">
           <thead>
             <tr>

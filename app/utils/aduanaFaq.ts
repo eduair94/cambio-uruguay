@@ -119,13 +119,13 @@ export const ADUANA_FAQ_CATEGORIES: ReadonlyArray<{
     id: 'productos-permisos',
     label: 'Productos y permisos',
     description: 'MSP, MGAP, URSEC, IMESI y restricciones de transporte.',
-    icon: 'mdi-shield-search-outline',
+    icon: 'mdi-shield-search',
   },
   {
     id: 'retenidos-reclamos',
     label: 'Retenidos, demoras y reclamos',
     description: 'Cómo liberar, plazos, documentación, daños y cobros.',
-    icon: 'mdi-package-variant-closed-alert',
+    icon: 'mdi-package-variant-remove',
   },
   {
     id: 'viajeros-mudanzas',

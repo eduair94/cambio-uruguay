@@ -60,7 +60,7 @@
             <div class="text-overline mb-2">Lo que casi todo el mundo entiende mal</div>
             <p class="mb-0">
               El tope no es un umbral de sueldo: es la suma del costo de tu cobertura de salud más
-              un 25 %. Los $ {{ money(latest.workerThreshold) }} que publica el BPS son el sueldo
+              un 25 %. Los {{ money(latest.workerThreshold) }} que publica el BPS son el sueldo
               desde el que te devuelven <em>si estás solo y tuviste cobertura los doce meses</em>.
               Con hijos o cónyuge a cargo tu tope es más alto, así que podés ganar bastante más y no
               tener devolución.
@@ -93,9 +93,9 @@
           <span class="term is-result">tu tope anual</span>
         </div>
         <p class="text-body-2 text-medium-emphasis mb-3 mt-4">
-          El CPE mensual vale $ {{ money(CPE_CURRENT.monthly) }} desde el {{ cpeCurrentFrom }} ({{
+          El CPE mensual vale {{ money(CPE_CURRENT.monthly) }} desde el {{ cpeCurrentFrom }} ({{
             CPE_CURRENT.norm
-          }}); entre enero y junio de 2026 fue de $ {{ money(CPE_JAN_2026.monthly) }} ({{
+          }}); entre enero y junio de 2026 fue de {{ money(CPE_JAN_2026.monthly) }} ({{
             CPE_JAN_2026.norm
           }}). El 1,25 lo pone la ley, no el BPS.
         </p>
@@ -154,10 +154,9 @@
     <section id="calcular" class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Calculá tu tope y tu excedente</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
-        Con el CPE vigente del ejercicio {{ CPE_EXERCISE }} ($
-        {{ money(CPE_CURRENT.monthly) }} desde julio), o sea la devolución que se cobra en
-        {{ CPE_EXERCISE + 1 }}. El aporte personal al FONASA figura en tu recibo de sueldo como
-        descuento por FONASA: sumá los doce meses del año.
+        Con el CPE vigente del ejercicio {{ CPE_EXERCISE }} ({{ money(CPE_CURRENT.monthly) }} desde
+        julio), o sea la devolución que se cobra en {{ CPE_EXERCISE + 1 }}. El aporte personal al
+        FONASA figura en tu recibo de sueldo como descuento por FONASA: sumá los doce meses del año.
       </p>
 
       <VRow>
@@ -244,7 +243,9 @@
                 </tr>
                 <tr>
                   <td data-label="">Retención de IRPF ({{ IRPF_RETENTION_PCT }} %)</td>
-                  <td data-label="Monto" class="text-right">−{{ money(refund.retention) }}</td>
+                  <td data-label="Monto" class="text-right">
+                    {{ refund.retention > 0 ? '−' : '' }}{{ money(refund.retention) }}
+                  </td>
                 </tr>
               </tbody>
             </VTable>
@@ -296,7 +297,7 @@
                 {{ Math.round(e.totalPesos / 1_000_000).toLocaleString('es-UY') }} millones
               </td>
               <td data-label="Promedio mensual" class="cu-cell-prose text-medium-emphasis">
-                Trabajadores: $ {{ money(e.workerThreshold) }} · Jubilados y pensionistas: $
+                Trabajadores: {{ money(e.workerThreshold) }} · Jubilados y pensionistas:
                 {{ money(e.retireeThreshold) }} (valores nominales)
               </td>
             </tr>
@@ -312,7 +313,7 @@
       </h2>
       <VCard variant="flat" class="path-card cu-surface pa-5 pa-md-6">
         <p class="mb-3">
-          El Decreto 317/025 hizo dos cosas en el mismo texto. El artículo 18 fijó el CPE en $
+          El Decreto 317/025 hizo dos cosas en el mismo texto. El artículo 18 fijó el CPE en
           {{ money(CPE_JAN_2026.monthly) }} desde el 1.º de enero de 2026. El artículo 17 sustituyó
           la metodología con la que se calcula: pasó a usar curvas de supervivencia en lugar de una
           única edad de expectativa de vida, y para los mayores de 18 años promedia la cápita de los
@@ -364,7 +365,7 @@
             <tr>
               <td>Tope de cada ticket u orden (tasa moderadora)</td>
               <td v-for="a in HEALTH_PRICE_ADJUSTMENTS" :key="a.norm" :data-label="a.label">
-                $ {{ money(a.moderatorFeeCapPesos) }}
+                {{ money(a.moderatorFeeCapPesos) }}
               </td>
             </tr>
             <tr>
@@ -387,7 +388,7 @@
                 :data-label="a.label"
                 class="font-weight-medium"
               >
-                $ {{ money(a.cpeMonthly) }}
+                {{ money(a.cpeMonthly) }}
               </td>
             </tr>
           </tbody>
@@ -424,8 +425,8 @@
         <p class="mb-3">
           El mínimo es el {{ FONASA_ANTICIPO.minPctOfCpe }} % del costo promedio equivalente:
           <strong>{{ money(FONASA_ANTICIPO.minMonthly) }}</strong> desde el {{ anticipoSince }},
-          calculado por el BPS sobre el CPE de $ {{ money(FONASA_ANTICIPO.cpeBasisMonthly) }} que
-          regía entonces. El CPE subió a $ {{ money(CPE_CURRENT.monthly) }} en julio: el monto que
+          calculado por el BPS sobre el CPE de {{ money(FONASA_ANTICIPO.cpeBasisMonthly) }} que
+          regía entonces. El CPE subió a {{ money(CPE_CURRENT.monthly) }} en julio: el monto que
           vale es el de la factura que emite el BPS.
         </p>
         <p class="mb-3">Por ejemplo, {{ FONASA_ANTICIPO.dueExample }}.</p>
@@ -532,7 +533,7 @@ const refund = computed(() =>
 )
 
 const moneyFmt = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 })
-const money = (n: number) => moneyFmt.format(Math.round(n))
+const money = (n: number) => `$\u00A0${moneyFmt.format(Math.round(n))}`
 /** Porcentajes de los decretos, con dos decimales como los escribe la norma («2,13 %», «1,00 %»). */
 const pctFmt = new Intl.NumberFormat('es-UY', {
   minimumFractionDigits: 2,
@@ -656,7 +657,7 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.06);
 }
 .cobro-list {
-  margin: 0;
+  margin-top: 0;
   padding-left: 1.1rem;
 }
 .cobro-list li {
@@ -683,7 +684,7 @@ useHead(() => ({
 }
 .formula .op {
   font-weight: 700;
-  opacity: 0.55;
+  opacity: 0.7;
 }
 .sources-list {
   margin-top: 0;

@@ -645,7 +645,7 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     group: 'entrega',
     label: 'Llegó incompleto, equivocado o dañado en el envío',
     short: 'Faltan piezas, mandaron otro producto o llegó golpeado.',
-    icon: 'mdi-package-variant-closed-alert',
+    icon: 'mdi-package-variant-remove',
     lever: 'Arts. 14 y 33: la entrega debe coincidir',
     answer:
       'Recibir algo distinto, incompleto o dañado no es cumplimiento. Si el envío era parte de la compra o fue ' +
@@ -917,7 +917,7 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     group: 'cobro',
     label: 'Me cobraron otro precio o un cargo no informado',
     short: 'El total cambió, apareció una comisión o cobraron más cuotas.',
-    icon: 'mdi-receipt-text-alert-outline',
+    icon: 'mdi-receipt-text-remove-outline',
     lever: 'Art. 15: precio total antes de comprar',
     answer:
       'Antes de contratar deben informarte el precio con impuestos, la financiación, cantidad y periodicidad de ' +
@@ -1577,13 +1577,9 @@ ${facts}
 Solicitud:
 ${remedy.request}
 
-Fundo este reclamo en la Ley 17.250 de Relaciones de Consumo (${articles}). Dejo constancia de
-que sus disposiciones son de orden público y de que adjunto la documentación que acredita los
-hechos. Solicito una respuesta concreta por este mismo medio dentro de [48/72] horas.
+Fundo este reclamo en la Ley 17.250 de Relaciones de Consumo (${articles}). Dejo constancia de que sus disposiciones son de orden público y de que adjunto la documentación que acredita los hechos. Solicito una respuesta concreta por este mismo medio dentro de [48/72] horas.
 
-Si no recibo una solución, presentaré el reclamo y la documentación ante la Unidad Defensa del
-Consumidor del Ministerio de Economía y Finanzas, sin perjuicio de las demás acciones que
-correspondan.
+Si no recibo una solución, presentaré el reclamo y la documentación ante la Unidad Defensa del Consumidor del Ministerio de Economía y Finanzas, sin perjuicio de las demás acciones que correspondan.
 
 Adjuntos: [factura o comprobante], [capturas], [fotos o video], [reclamos previos].
 
@@ -1672,8 +1668,7 @@ export function complaintDelivery(scenarioId: string, remedyId?: string): Compla
  */
 function buildCreditVerification(facts: string, remedy: ConsumerRemedy): string {
   return `ATENCIÓN — ESTO NO SE ENVÍA AL COMERCIO NI A DEFENSA DEL CONSUMIDOR.
-Se presenta en el Juzgado del concurso, en escrito dirigido al síndico o al interventor
-(Ley 18.387 art. 95), dentro de los 60 días de la declaración judicial (art. 94).
+Se presenta en el Juzgado del concurso, en escrito dirigido al síndico o al interventor (Ley 18.387 art. 95), dentro de los 60 días de la declaración judicial (art. 94).
 
 [localidad], [fecha]
 

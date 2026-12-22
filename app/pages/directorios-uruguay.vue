@@ -353,7 +353,7 @@ useHead(() => ({
   font-size: 0.85rem;
 }
 .como-leer {
-  padding-top: 8px;
+  padding-top: 24px;
   border-top: 1px solid rgba(var(--v-border-color), 0.2);
 }
 </style>

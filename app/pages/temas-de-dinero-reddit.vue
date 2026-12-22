@@ -344,7 +344,7 @@ useHead(() => ({
 .thread-meta {
   display: block;
   font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.5);
+  color: rgba(var(--v-theme-on-surface), 0.64);
 }
 .related {
   border-top: 1px dashed rgba(var(--v-border-color), 0.22);

@@ -411,9 +411,7 @@ useHead(() => ({
 .unit-line {
   margin-top: 0;
 }
-.section-heading {
-  margin-top: 0;
-}
+
 .sources {
   padding-left: 1.1rem;
   font-size: 0.9rem;
@@ -423,7 +421,6 @@ useHead(() => ({
 }
 .req-list {
   padding-left: 1.1rem;
-  margin: 0;
 }
 .req-list li {
   font-size: 0.9rem;

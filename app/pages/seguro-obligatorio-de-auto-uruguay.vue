@@ -239,7 +239,7 @@
         una estimación nuestra con apariencia de dato. Para el costo mensual de tener un auto, con
         sus supuestos a la vista, está
         <NuxtLink :to="localePath('/conviene-auto-moto-o-omnibus-uruguay')">
-          la comparación entre auto, moto y ómnibus </NuxtLink
+          la comparación entre auto, moto y ómnibus</NuxtLink
         >.
       </p>
     </section>

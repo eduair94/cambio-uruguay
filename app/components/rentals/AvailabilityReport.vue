@@ -410,7 +410,7 @@ onBeforeUnmount(() => {
   font-weight: 700;
 }
 .availability-dialog__error p {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 .availability-dialog footer {
   display: flex;

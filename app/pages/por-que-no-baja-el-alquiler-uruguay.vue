@@ -65,7 +65,7 @@
         Rocha (42,1 %), donde la vivienda vacía es casa de temporada. Esas casas se alquilan bajo
         otro régimen: el
         <NuxtLink :to="localePath('/alquiler-de-temporada-uruguay')" class="cu-link">
-          contrato por temporada </NuxtLink
+          contrato por temporada</NuxtLink
         >, que la ley define por el lugar y por un plazo máximo de 120 días.
       </VAlert>
     </section>

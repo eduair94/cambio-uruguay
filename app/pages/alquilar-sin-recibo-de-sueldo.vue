@@ -83,7 +83,7 @@
           <tbody>
             <tr>
               <th scope="row">Qué te piden</th>
-              <td data-label="Qué te piden">
+              <td data-label="">
                 <ul class="req-list">
                   <li v-for="r in o.requirements" :key="r">{{ r }}</li>
                 </ul>
@@ -91,11 +91,11 @@
             </tr>
             <tr>
               <th scope="row">Techo</th>
-              <td data-label="Techo">{{ o.ceiling }}</td>
+              <td data-label="">{{ o.ceiling }}</td>
             </tr>
             <tr>
               <th scope="row">Costo</th>
-              <td data-label="Costo">{{ o.cost }}</td>
+              <td data-label="">{{ o.cost }}</td>
             </tr>
           </tbody>
         </VTable>
@@ -308,7 +308,7 @@ useHead({
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  opacity: 0.85;
+  color: rgba(255, 255, 255, 0.78);
 }
 .opt-card {
   border-radius: 12px;

@@ -180,7 +180,7 @@ const hiddenRows = computed(
   background: rgba(var(--v-theme-success), 0.08);
 }
 .evidence__best {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .evidence__note {
   padding: 8px 16px 0;

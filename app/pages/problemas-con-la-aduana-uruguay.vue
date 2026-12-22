@@ -20,7 +20,7 @@
         <VIcon size="14" class="mr-1">mdi-calculator-variant-outline</VIcon>
         ¿Todavía no compraste y querés saber si vas a pagar impuestos?
         <NuxtLink :to="localePath('/franquicia-aduana-uruguay')">
-          Andá a la calculadora de franquicia y aduana </NuxtLink
+          Andá a la calculadora de franquicia y aduana</NuxtLink
         >.
       </p>
     </header>
@@ -62,7 +62,7 @@
         </div>
 
         <template v-if="selectedProblem.verified">
-          <p class="block-label">Pasos</p>
+          <p class="block-label mb-1">Pasos</p>
           <StepList class="mb-3" :steps="selectedProblem.steps" />
 
           <VAlert
@@ -431,7 +431,7 @@
             <!-- Qué hacer: leads. Somebody whose package is stuck needs the steps before the -->
             <!-- legal write-up — the norm stays fully available, just collapsed below. -->
             <div class="action-block mb-4">
-              <p class="block-label">Qué hacer</p>
+              <p class="block-label mb-1">Qué hacer</p>
               <StepList :steps="p.steps" />
               <VAlert
                 v-if="p.deadline"
@@ -502,7 +502,9 @@
 
           <!-- Lo que cuenta la gente -->
           <div class="testimony-block" data-testid="testimonios">
-            <p class="block-label block-label--muted">Lo que cuenta la gente (no es la norma)</p>
+            <p class="block-label block-label--muted mb-1">
+              Lo que cuenta la gente (no es la norma)
+            </p>
             <ul v-if="p.quotes.length" class="quotes-list">
               <li v-for="(q, i) in p.quotes" :key="i">
                 <a :href="q.permalink" target="_blank" rel="noopener noreferrer nofollow">
@@ -1162,11 +1164,10 @@ useHead(() => ({
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.6;
-  margin-bottom: 6px;
+  opacity: 0.7;
 }
 .block-label--muted {
-  opacity: 0.55;
+  opacity: 0.7;
 }
 /* Diagnóstico */
 .scenarios {
@@ -1272,7 +1273,7 @@ useHead(() => ({
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 .stat-value {
   font-size: 1.25rem;
@@ -1419,7 +1420,7 @@ useHead(() => ({
 }
 .fact-ai-checked {
   font-style: italic;
-  opacity: 0.55;
+  opacity: 0.7;
 }
 /* An auto-published value is machine-updated, not human-verified — it replaces the "verificado
    contra la norma" line, never sits beside it. See AduanaOverride in classes/aduana/types.ts. */

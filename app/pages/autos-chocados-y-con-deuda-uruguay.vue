@@ -188,7 +188,7 @@
                 v-if="data.total > data.perPage"
                 :model-value="query.page"
                 :length="directoryPageCount(data.total, data.perPage)"
-                :total-visible="3"
+                :total-visible="smAndDown ? 1 : 3"
                 class="mt-6"
                 @update:model-value="page => changePage(page)"
               />
@@ -228,7 +228,7 @@
           target="_blank"
           rel="noopener"
         >
-          Dirección General de Registros </a
+          Dirección General de Registros</a
         >. Verificado el 18/9/2026.
       </p>
     </section>

@@ -7,11 +7,11 @@
       </h1>
       <p class="lead mb-6">
         El aporte está fijado en <strong>BPC</strong>, no en pesos, así que el monto cambia solo
-        cada 1° de enero. Con la BPC de {{ year }} en <strong>$ {{ money(bpc) }}</strong
-        >, la carrera de 4 años o más aporta <strong>$ {{ money(oneBpc) }}</strong> al año entre el
-        quinto y el noveno año del egreso y <strong>$ {{ money(twoBpc) }}</strong> desde el décimo.
-        Y no lo paga todo el mundo: hay un piso de ingresos de
-        <strong>$ {{ money(threshold) }}</strong> por mes.
+        cada 1° de enero. Con la BPC de {{ year }} en <strong>$&nbsp;{{ money(bpc) }}</strong
+        >, la carrera de 4 años o más aporta <strong>$&nbsp;{{ money(oneBpc) }}</strong> al año
+        entre el quinto y el noveno año del egreso y
+        <strong>$&nbsp;{{ money(twoBpc) }}</strong> desde el décimo. Y no lo paga todo el mundo: hay
+        un piso de ingresos de <strong>$&nbsp;{{ money(threshold) }}</strong> por mes.
       </p>
 
       <VCard class="warn-card pa-5 pa-md-6" variant="flat">
@@ -71,16 +71,16 @@
             <td data-label="">{{ row.career }}</td>
             <td data-label="Años desde el egreso">{{ row.window }}</td>
             <td data-label="Aporte" class="text-right">
-              <code>{{ row.bpc }} BPC</code>
+              {{ bpcLabel(row.bpc) }}
             </td>
             <td data-label="En pesos" class="text-right font-weight-bold">
-              $ {{ money(solidarityBpcToUyu(row.bpc, bpc)) }}
+              $&nbsp;{{ money(solidarityBpcToUyu(row.bpc, bpc)) }}
             </td>
           </tr>
         </tbody>
       </VTable>
       <p class="table-note mt-4 mb-0">
-        La BPC de {{ year }} es de $ {{ money(bpc) }} desde el 1° de enero. Podés verla, y su
+        La BPC de {{ year }} es de $&nbsp;{{ money(bpc) }} desde el 1° de enero. Podés verla, y su
         historia, en
         <NuxtLink :to="localePath('/indicadores/bpc')">el indicador de la BPC</NuxtLink>.
       </p>
@@ -124,10 +124,9 @@
 
         <VAlert v-if="verdict.status === 'aporta'" type="info" variant="tonal" class="mt-4">
           <p class="verdict mb-1">
-            Te corresponde aportar <strong>$ {{ money(verdict.uyu) }}</strong> al año ({{
-              verdict.bpc
-            }}
-            BPC), si tus ingresos superan los $ {{ money(threshold) }} por mes.
+            Te corresponde aportar <strong>$&nbsp;{{ money(verdict.uyu) }}</strong> al año ({{
+              bpcLabel(verdict.bpc)
+            }}), si tus ingresos superan los $&nbsp;{{ money(threshold) }} por mes.
           </p>
           <p class="verdict-note mb-0">{{ verdict.bracket }}.</p>
         </VAlert>
@@ -257,7 +256,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels class="faq-panels" variant="accordion">
+      <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="item in SOLIDARITY_FAQ" :key="item.question">
           <VExpansionPanelTitle>{{ item.question }}</VExpansionPanelTitle>
           <VExpansionPanelText>{{ item.answer }}</VExpansionPanelText>
@@ -304,6 +303,7 @@ const localePath = useLocalePath()
 const canonicalUrl = 'https://cambio-uruguay.com/fondo-de-solidaridad-uruguay'
 
 const money = (value: number) => value.toLocaleString('es-UY', { maximumFractionDigits: 0 })
+const bpcLabel = (value: number) => `${value.toLocaleString('es-UY')} BPC`
 
 const bpc = SOLIDARITY_BPC_UYU
 const year = 2026
@@ -505,7 +505,7 @@ useHead(() => ({
 .table-note {
   max-width: 72ch;
   font-size: 0.9rem;
-  opacity: 0.8;
+  color: var(--cu-ink-soft);
 }
 
 .verdict {
@@ -515,7 +515,6 @@ useHead(() => ({
 .verdict-note {
   margin-top: 0.4rem;
   font-size: 0.9rem;
-  opacity: 0.85;
 }
 
 .plain-list,
@@ -527,9 +526,5 @@ useHead(() => ({
 .plain-list li,
 .sources li {
   margin-top: 0.4rem;
-}
-
-.faq-panels {
-  max-width: 80ch;
 }
 </style>
