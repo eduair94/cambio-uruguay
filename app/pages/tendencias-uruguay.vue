@@ -3,7 +3,7 @@
     <!-- Hero -->
     <header class="hero mb-6">
       <p class="eyebrow">Qué busca Uruguay · se actualiza solo</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">Lo que Uruguay busca hoy</h1>
+      <h1 class="cu-page-title mb-2">Lo que Uruguay busca hoy</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">
         Las búsquedas que Google publica como tendencia del día en Uruguay, los hilos que más
         conversación están generando en los foros uruguayos y los titulares de economía de la
@@ -212,7 +212,7 @@
 
       <!-- Method -->
       <section class="mb-8">
-        <h2 class="section-heading mb-1">Cómo se arma esta página</h2>
+        <h2 class="section-heading mb-3">Cómo se arma esta página</h2>
         <VCard variant="flat" class="practica pa-5">
           <ul class="practica-list">
             <li>

@@ -2,9 +2,7 @@
   <VContainer class="aguinaldo-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SUELDO Y APORTES</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        ¿Cuándo se cobra el aguinaldo en Uruguay?
-      </h1>
+      <h1 class="cu-page-title mb-4">¿Cuándo se cobra el aguinaldo en Uruguay?</h1>
       <p class="cu-lead mt-0 mb-6">
         En 2026 el aguinaldo de diciembre se paga
         <strong>hasta el {{ AGUINALDO_2026_DECREE.decemberDeadline }}</strong

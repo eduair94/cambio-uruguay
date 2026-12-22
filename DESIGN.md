@@ -318,7 +318,7 @@ font switching.
   heading whose text is _content_ rather than a written label — a product name, a full sentence, a
   question. It is capped below Display because its length is not ours to control: the same rule at
   Display size turned a 62-character section heading into four lines and a quarter of the viewport.
-  Pair it with a measure of 24–28ch so it breaks at two lines, never four.
+  Pair it with a measure of 24–28ch so it breaks at two lines, never four. Class: `cu-content-title`.
 - **Headline** (700, `clamp(1.35rem, 3vw, 1.75rem)`, 1.2): major section openings inside a page.
 - **Title** (500, 1.25rem, 1.6): card, tool, and dialog titles. Matches Vuetify `text-h6`.
 - **Lead** (400, 1.075rem, 1.65, measure 72ch): the paragraph that answers the page's question
@@ -347,11 +347,13 @@ from a page-local invention — before, the rule lived in this prose only, and e
 read as drift.
 
 **The One Scale Rule.** A new page or component picks its sizes, it does not write them. The H1 is
-`<PageHead>` or `cu-page-title`, a section's H2 is `cu-section-title`, a block's H2 is
-`cu-block-title`, and any other `font-size` is a `--cu-font-*` token. Never `text-h4 text-md-h3` on a
-title: that is how titles of the same rank came to four sizes, and the site to 180 `font-size` values
-(measured 2026-12-22). `app/tests/unit/typeScale.test.ts` fails a new file that breaks it; the older
-ones are listed with what they owe, which only goes down: whoever touches one lowers it.
+`<PageHead>` or `cu-page-title` (`cu-section-title` on a listing sheet, a dense tool or a "not
+found" state; `cu-content-title` when it is a product's name), a section's H2 is `cu-section-title`,
+a block's H2 is `cu-block-title`, and any other `font-size` is a `--cu-font-*` token. Never `text-h4
+text-md-h3` on a title: that is how titles of the same rank came to four sizes, and the site to 180
+`font-size` values (measured 2026-12-22). `app/tests/unit/typeScale.test.ts` fails a new file that
+breaks it; the older ones are listed with what they owe, which only goes down: whoever touches one
+lowers it.
 
 **The Stat Step.** A headline figure in a stat or metric card is `stat` (700, 1.5rem, tabular
 nums) — the one size above Title that is not a heading. It exists because The Number Breathes Rule
@@ -590,8 +592,14 @@ their neighbour, all in four patterns fixed where they live.
 How to space: put the gap on the block that owns it — `mb-*` under a title, `mt-*` on a block that
 opens a new group, `ga-*` in a flex or grid box. A block that needs air from something that is not
 a text block above it (a card after an image, a caption under a `div`) declares it; nothing
-inherits it. `npm run audit:margins` still sweeps for any element spaced by the browser and should
-report nothing.
+inherits it.
+One pair is covered by the base: text that follows a **framed block** (`VTable`, `DataTableTools`,
+`VCard`, `VAlert`, expansion panels, a `VRow` of cards) starts 1rem below its border (owner,
+2026-12-22: «debe haber espaciado siempre»). It is a sibling rule, so it does not reach text whose
+own class zeroes `margin-top` (`margin: 0 0 16px`) nor a frame wrapped in a `<div>` of its own:
+there, write the gap. In a flex or grid box, whose `gap` already spaces them, the text takes `mt-0`
+(margins do not collapse there and the two would add up). `npm run audit:margins` still sweeps for
+any element spaced by the browser and should report nothing.
 
 **The Four-Pixel Grid Rule.** Vuetify's own spacing scale is multiples of four — `pa-1` is 4px,
 `pa-2` is 8px, `ga-3` is 12px — so every gap, padding and margin we author by hand must land on that
@@ -784,7 +792,7 @@ feedback) and four durations (0.14 s feedback, 0.24 s state, 0.56 s arrival, 0.9
 - **Reduced motion** skips every scripted movement and flattens CSS durations; the press feedback
   is removed too. Nothing on the site needs to move to be understood.
 
-- **The 404** (`components/NotFoundView.vue`) spends its one board on the code itself: the 404 rolls
+- **The 404** (`app/components/NotFoundView.vue`) spends its one board on the code itself: the 404 rolls
   into place, and when the page is drawn on the client the street lamp's plate prints in from the
   bottom (`clip-path`, 0.9 s, `EASE_ARRIVE`). Server-rendered, the plate is simply there.
 
@@ -830,6 +838,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A short table of facts                           | `<FactTable>` (same `headers` / `items` as `DataTableTools`)                | `tablesMobileContract.test.ts` |
 | The head that opens a page (chip, H1, lead)      | `<PageHead>` (`align="start"` for tools and results)                        | `seoContract.test.ts`         |
 | An editorial H1 / H2                             | `.cu-page-title` / `.cu-section-title`                                      | `stylePrimitives.test.ts`     |
+| A title that is content (a product, a business)  | `.cu-content-title`                                                         | `stylePrimitives.test.ts`     |
 | The title + subtitle that open a home section    | `<HomeSectionHeading>` (left edge, one size; no `centered`)                 | `homeSections.test.ts`        |
 | A block's H2 in a listing sheet or a tool        | `.cu-block-title`                                                           | `stylePrimitives.test.ts`     |
 | A kicker over a title                            | `.cu-eyebrow`                                                               | `stylePrimitives.test.ts`     |
@@ -859,7 +868,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A popup, drawer or sheet                         | `<DialogHeader>`, `useOverlayHistory(open)` when modal, `useReturnFocus(open)` | `dialogHeader.test.ts`        |
 | A directory's filters                            | `directory/FilterPanel` on `useFilterDrawer`; desktop applies with `useLiveFilters` | `filterDrawer.test.ts`        |
 | A range in a filter (year, price, cc)            | `directory/RangeFields` (one title, «Desde» / «Hasta»)                      | `filterColumnUx.test.ts`      |
-| A filter that takes several values               | `directory/ManySelect` with `utils/multiFilter.ts` (one comma-joined URL value) | `multiFilter.test.ts`         |
+| A filter that takes several values               | `directory/ManySelect` with `app/utils/multiFilter.ts` (one comma-joined URL value) | `multiFilter.test.ts`         |
 | What a filter means                              | `directory/FieldHelp` in the field's `#append-inner`, never a fixed hint    | `filterColumnUx.test.ts`      |
 | A box that scrolls on its own (a filter column)  | `.cu-scroll-stable` (the scrollbar never narrows its fields)                | `stableMenusAndPanels.test.ts` |
 | A number field with decimals (US$, %, rate, kg)  | `<DecimalField>` (`thousands` on amounts: «1.000» is a thousand), never `type="number" step="any"` | `decimalInput.test.ts`        |

@@ -1,6 +1,6 @@
 <template>
   <VContainer class="py-8">
-    <h1 class="text-h4 font-weight-bold mb-1">{{ t('conectar.title') }}</h1>
+    <h1 class="cu-page-title mb-1">{{ t('conectar.title') }}</h1>
     <p class="text-body-1 text-medium-emphasis mb-6">{{ t('conectar.subtitle') }}</p>
 
     <VRow>

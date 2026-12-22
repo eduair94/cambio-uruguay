@@ -9,9 +9,7 @@
     />
 
     <div class="text-overline text-medium-emphasis mb-2">BPS · Prestación no contributiva</div>
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      Pensión a la vejez del BPS: requisitos y monto
-    </h1>
+    <h1 class="cu-page-title mb-3">Pensión a la vejez del BPS: requisitos y monto</h1>
 
     <p class="text-body-1 mb-6" style="max-width: 68ch">
       Es una prestación no contributiva del BPS para personas mayores que no tienen jubilación ni

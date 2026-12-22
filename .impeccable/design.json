@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-12T18:39:59.000Z",
+  "generatedAt": "2026-12-22T18:36:38.000Z",
   "title": "Design System: Cambio Uruguay",
   "extensions": {
     "colorMeta": {
@@ -428,15 +428,15 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The page thesis. Weight 800, clamp(1.55rem, 4.4vw, 2.5rem), balanced wrap — the shared .hero-title idiom."
+        "purpose": "The page thesis. Weight 800, clamp(1.55rem, 4.4vw, 2.5rem), balanced wrap — the shared .hero-title idiom. Class cu-page-title."
       },
       "content-title": {
         "displayName": "Content Title",
-        "purpose": "A heading whose text is content rather than a written label (a product name, a sentence, a question). Capped below Display; pair with a 24–28ch measure so it breaks at two lines."
+        "purpose": "A heading whose text is content rather than a written label (a product name, a sentence, a question). Capped below Display; pair with a 24–28ch measure so it breaks at two lines. Class cu-content-title."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Major section openings inside a page."
+        "purpose": "Major section openings inside a page. Class cu-section-title."
       },
       "title": {
         "displayName": "Title",
@@ -479,7 +479,7 @@
       {
         "name": "quiet-lift",
         "value": "0 6px 16px rgba(0, 0, 0, 0.35)",
-        "purpose": "Interactive cards and compact menus on dark surfaces; light mode uses 0 6px 16px rgba(0, 0, 0, 0.15). Paired with a -3px translateY on hover."
+        "purpose": "Interactive cards and compact menus on dark surfaces; light mode uses 0 6px 16px rgba(0, 0, 0, 0.15). The shadow answers the pointer; the card does not move."
       },
       {
         "name": "overlay-depth",
@@ -506,7 +506,7 @@
       {
         "name": "surface-standard",
         "value": "200ms ease",
-        "purpose": "Surface lift, menu state, and card hover."
+        "purpose": "Menu state and the border, tint or shadow of a hovered card."
       },
       {
         "name": "ease-exponential",
@@ -559,7 +559,7 @@
       "refersTo": "button-primary",
       "description": "The principal action on a surface.",
       "html": "<button class=\"ds-btn-primary\">VER RESULTADOS</button>",
-      "css": ".ds-btn-primary { background:#1976d2; color:#fff; min-height:40px; padding:0 20px; border:0; border-radius:4px; font:600 .875rem/1 'Open Sans',sans-serif; letter-spacing:.09em; text-transform:uppercase; transition:background-color .2s ease,transform .2s ease; } .ds-btn-primary:hover { background:#1565c0; transform:translateY(-2px); } .ds-btn-primary:focus-visible { outline:2px solid #1976d2; outline-offset:2px; } .ds-btn-primary:active { transform:translateY(0); }"
+      "css": ".ds-btn-primary { background:#1976d2; color:#fff; min-height:40px; padding:0 20px; border:0; border-radius:4px; font:600 .875rem/1 'Open Sans',sans-serif; letter-spacing:.09em; text-transform:uppercase; transition:background-color .2s ease; } .ds-btn-primary:hover { background:#1565c0; } .ds-btn-primary:focus-visible { outline:2px solid #1976d2; outline-offset:2px; }"
     },
     {
       "name": "Ghost Button",
@@ -590,15 +590,15 @@
       "kind": "nav",
       "description": "A rounded desktop navigation action. Every route comes from app/utils/siteNav.ts, grouped into topics; the «Más» panel and the phone drawer show each topic's key pages from app/utils/sectionPicks.ts plus a «Ver las N páginas» link, never the whole site.",
       "html": "<a class=\"ds-nav\" href=\"#\">Herramientas</a>",
-      "css": ".ds-nav { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:8px; color:#fff; text-decoration:none; font:600 .875rem/1 'Open Sans',sans-serif; transition:background-color .2s ease,transform .2s ease; } .ds-nav:hover { background:rgba(255,255,255,.08); transform:translateY(-1px); } .ds-nav:focus-visible { outline:2px solid #1976d2; outline-offset:2px; }"
+      "css": ".ds-nav { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:8px; color:#fff; text-decoration:none; font:600 .875rem/1 'Open Sans',sans-serif; transition:background-color .2s ease; } .ds-nav:hover { background:rgba(255,255,255,.08); } .ds-nav:focus-visible { outline:2px solid #1976d2; outline-offset:2px; }"
     },
     {
       "name": "Section Opener",
       "kind": "custom",
       "refersTo": "eyebrow",
-      "description": "The eyebrow + display heading pair that opens an authored section.",
+      "description": "The eyebrow + section title pair that opens an authored section.",
       "html": "<header class=\"ds-opener\"><p class=\"ds-eyebrow\">Banco de evidencia</p><h2>El consenso, con sus matices a la vista</h2></header>",
-      "css": ".ds-opener { font-family:'Open Sans',sans-serif; color:#fff; } .ds-eyebrow { margin:0 0 6px; color:#64b5f6; font-size:.75rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; } .ds-opener h2 { margin:0; max-width:22ch; font-size:clamp(1.55rem,4.4vw,2.5rem); font-weight:800; line-height:1.1; letter-spacing:-.02em; text-wrap:balance; }"
+      "css": ".ds-opener { font-family:'Open Sans',sans-serif; color:#fff; } .ds-eyebrow { margin:0 0 6px; color:#64b5f6; font-size:.75rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; } .ds-opener h2 { margin:0; max-width:22ch; font-size:clamp(1.35rem,3vw,1.75rem); font-weight:700; line-height:1.2; text-wrap:balance; }"
     },
     {
       "name": "Evidence Card",
@@ -661,7 +661,7 @@
       },
       {
         "name": "The Status Ink Rule",
-        "body": "Amber, teal and green as small TEXT (a badge, a verdict, a warning line at 12–13px) are `var(--cu-warning-ink)`, `var(--cu-info-ink)` and `var(--cu-success-ink)` (`app/assets/css/tokens.css`): the theme hue in dark, a darker tone in light, where `#ff8f00` measured 2.28:1 and `#00897b` 4.31:1 on white. The token switches with the theme, so a page never writes a `.v-theme--light X { color: #9a5800 }` mirror again; five did until 2026-12-05. Fills, strokes and dots keep `rgb(var(--v-theme-warning))`.",
+        "body": "Amber, teal, green and red as small TEXT (a badge, a verdict, a warning line at 12–13px) are `var(--cu-warning-ink)`, `var(--cu-info-ink)`, `var(--cu-success-ink)` and `var(--cu-error-ink)` (`app/assets/css/tokens.css`): the theme hue in dark, a darker tone in light, where `#ff8f00` measured 2.28:1 and `#00897b` 4.31:1 on white. The token switches with the theme, so a page never writes a `.v-theme--light X { color: #9a5800 }` mirror again; five did until 2026-12-05. Fills, strokes and dots keep `rgb(var(--v-theme-warning))`.",
         "section": "colors"
       },
       {
@@ -685,13 +685,23 @@
         "section": "typography"
       },
       {
+        "name": "The One Scale Rule",
+        "body": "A new page or component picks its sizes, it does not write them. The H1 is `<PageHead>` or `cu-page-title` (`cu-section-title` on a listing sheet, a dense tool or a \"not found\" state; `cu-content-title` when it is a product's name), a section's H2 is `cu-section-title`, a block's H2 is `cu-block-title`, and any other `font-size` is a `--cu-font-*` token. Never `text-h4 text-md-h3` on a title: that is how titles of the same rank came to four sizes, and the site to 180 `font-size` values (measured 2026-12-22). `app/tests/unit/typeScale.test.ts` fails a new file that breaks it; the older ones are listed with what they owe, which only goes down: whoever touches one lowers it.",
+        "section": "typography"
+      },
+      {
         "name": "The One Eyebrow Rule",
         "body": "A kicker marks a section that earns one. An eyebrow above every block is grammar nobody chose.",
         "section": "typography"
       },
       {
         "name": "The Page Fills Its Column Rule",
-        "body": "The page's `<VContainer>` fills the frame (Vuetify's per-viewport 1000/1400px cap is lifted in `app/layouts/default.vue`, «Reading column»), and next to the desktop ad rail a page's single centred column (`<VRow justify=\"center\"><VCol md=\"10\" lg=\"9\">`) takes the whole ~900px reading column. A page that wants a narrower measure says so on purpose (`max-width: 72ch` on its prose), never through a grid span sized for a wider container — that left /tarjetas-de-debito-uruguay/oca-blue at 669 of 900px (2026-12-01). `npm run audit:column` measures every template.",
+        "body": "One width for every page, and the layout is the only one that sets it (`app/layouts/default.vue`, «Reading column»): 1224px of content, or ~900 beside the desktop ad rail. The page's `<VContainer>` fills the frame, and so does a page's single centred column (`<VRow justify=\"center\"><VCol md=\"10\" lg=\"9\">`), with or without the rail, so its edges always meet the blocks the layout appends after it. **A page root never declares a width**, neither in a scoped rule nor in a `style`: until 2026-12-21, 125 did, with twenty values between 720 and 1440, and /novedades was 860px of page over a 1224px tail. What stays narrow is the text, never the page: `cu-prose` on the container caps paragraphs and plain lists at 72ch, while cards, tables and grids use the width. If that leaves half the page empty, give the space a job (the date column of /novedades, the invitation beside the form in `NewsletterCapture.vue`) instead of shrinking the page. A page that is one short form and nothing else puts `cu-form-column` on its row and its name in the test's list. `app/tests/unit/pageWidth.test.ts` fails on a new one; `npm run audit:column` measures every template.",
+        "section": "layout"
+      },
+      {
+        "name": "The Home Is One Column Rule",
+        "body": "The home is full-bleed only for its tinted bands: every section's content sits on the site's own 1224px column and starts at its left edge, with one H2 size (`cu-section-title`, through `<HomeSectionHeading>`). Only the hero is centred. Until 2026-12-22 it had six H2 sizes (18 to 35px; on a phone, 34px under a 32px H1) and five left edges at 1920px, because sections capped themselves at a 10/8 column or centred their head. A section that looks empty at 1224px gets a second column (`WhereToChange.vue`: the question at the left, the ranking at the right), never a narrower box. `app/tests/unit/homeSections.test.ts` keeps it.",
         "section": "layout"
       },
       {
@@ -701,12 +711,12 @@
       },
       {
         "name": "The Layout Owns The Top Rule",
-        "body": "The same 28px holds above the page: the layout's 12px plus a 16px first container, so content starts the same distance from the app bar as from the edge. The page's own `py-*` no longer reaches the top — each page had chosen 16, 24, 32, 40 or 48 (56 pages shipped `py-6 py-md-10`, 43 shipped `py-8 py-md-12`) and a breadcrumb added Vuetify's 16 on top, so on 2026-09-22 the crumbs of `/celulares-uruguay` sat 67px under the bar and the H1 at 115: the breadcrumb was farther from the bar than from the title it belongs to. A breadcrumb that opens the page is the layout's on both sides: no top padding, 8px below it, the `<ul>`'s browser margin zeroed and the next block's `margin-top` zeroed, with or without the family bar. Measured the same day across the 47 pages that open with one, the crumb-to-title gap was 20, 24, 31, 32 or 40px: `VBreadcrumbs` renders a `<ul>` that keeps its 16px `margin-bottom` (The Text Block Owns Its Top Margin Rule), a direct `<h1>` adds 22.8 that collapse with it, and two headers brought 16–20 of their own. The one thing the rule cannot reach is a margin that collapses _through_ the next block — equipar's eyebrow carried 12px from `.equipar p` and surfaced above its `<header>` — and that is the page's to zero. The rule lives in `app/layouts/default.vue` next to `.container_custom` and is the sibling of the one `FamiliaNav.vue` applies after the family bar: when the bar renders it is the first child and owns the gap; when it does not, the layout does. `app/tests/unit/layoutTop.test.ts` reads the source.",
+        "body": "The same 28px holds above the page: the layout's 12px plus a 16px first container, so content starts the same distance from the app bar as from the edge. The page's own `py-*` no longer reaches the top — each page had chosen 16, 24, 32, 40 or 48 (56 pages shipped `py-6 py-md-10`, 43 shipped `py-8 py-md-12`) and a breadcrumb added Vuetify's 16 on top, so on 2026-09-22 the crumbs of `/celulares-uruguay` sat 67px under the bar and the H1 at 115: the breadcrumb was farther from the bar than from the title it belongs to. A breadcrumb that opens the page is the layout's on both sides: no top padding, 8px below it, the `<ul>`'s browser margin zeroed and the next block's `margin-top` zeroed, with or without the family bar. Measured the same day across the 47 pages that open with one, the crumb-to-title gap was 20, 24, 31, 32 or 40px: `VBreadcrumbs` renders a `<ul>` that kept its 16px `margin-bottom` (before The Spacing Is Declared Rule), a direct `<h1>` adds 22.8 that collapse with it, and two headers brought 16–20 of their own. The one thing the rule cannot reach is a margin that collapses _through_ the next block — equipar's eyebrow carried 12px from `.equipar p` and surfaced above its `<header>` — and that is the page's to zero. The rule lives in `app/layouts/default.vue` next to `.container_custom` and is the sibling of the one `FamiliaNav.vue` applies after the family bar: when the bar renders it is the first child and owns the gap; when it does not, the layout does. `app/tests/unit/layoutTop.test.ts` reads the source.",
         "section": "layout"
       },
       {
         "name": "The Eyebrow Belongs To Its Title Rule",
-        "body": "The centred head that opens an index page — a chip, the `h1`, a lead — is one group, and on a phone it spends its height on content. Measured at 390px on `/contacto` (2026-11-30) the head took 250px for 147 of chip, title and lead: 39px separated the chip from the title it announces (its own 16 plus the 0.67em a browser gives an `h1`, which cannot collapse against an inline chip), and the lead's browser margin added 16 under the header's 24. `.cu-page-head` on that `<header>` (17 pages) zeroes the browser's margins below 960px, inside the reset layer, so the declared utilities are the only spacing left: nothing above the chip (the layout's 28px is the top), 12px from chip to title, 16 to the lead, 24 to what follows — 199px for the same content. From 960px the header's `py-md-*` sets a roomier scene and is not touched.",
+        "body": "The centred head that opens an index page — a chip, the `h1`, a lead — is one group, and on a phone it spends its height on content. Measured at 390px on `/contacto` (2026-11-30) the head took 250px for 147 of chip, title and lead: 39px separated the chip from the title it announces (its own 16 plus the 0.67em a browser gives an `h1`, which cannot collapse against an inline chip), and the lead's browser margin added 16 under the header's 24. `.cu-page-head` on that `<header>` zeroed the browser's margins below 960px and left the desktop alone, and on 2026-12-17 the desktop was the complaint: /buscar at 1287px spent 272px on a chip, a title and a form (40 above the chip, 48 from chip to title, 40 below). Those heads are now one component, `<PageHead>`: nothing above the chip on a phone and 16px from 960px (the layout's 28 is the top), 12px from chip to title, 12 to the lead, 16 to whatever follows, 24 (32 from 960px) to the page. Elsewhere a chip directly over an `h1`/`h2` has its own `mb-*` as the only gap, at every width (The Spacing Is Declared Rule).",
         "section": "layout"
       },
       {
@@ -716,7 +726,7 @@
       },
       {
         "name": "The Directory Frame Rule",
-        "body": "A directory — filters beside a grid of results — is the one page where width is the content: inside the 1280px cap with a rail, a 2048px monitor showed two cards per row and 376px of empty screen on each side (`/autos-usados-uruguay`, 2026-11-22). Such a page declares `definePageMeta({ wide: true })` and the layout swaps the cap for a **frame**: 2200px, centred, with the page AND the rail inside it. So spare width always lands evenly on both sides; never the page flush left with the ad flush right. Its margin grows with the screen, as on any full-width listing (Airbnb steps 24, 40, 80): `clamp(28px, 5vw, 80px)` from the edge to the content — 28 on a phone, the site's usual, 55 at 1100, 72 at 1440, 80 from 1600. A fixed 28 left the grid flush against both edges of a 2048 screen. With the rail, the right side adds the page container's 16 too, so the rail sits exactly as far from the edge as the content does on the left. Inside the frame there is one left edge for everything. What uses the width is what the page marks `cu-listing` (the filter grid, the results, a sticky list bar). Every other block is reading: it stays at 1224px (the tail's inner width) and is **left-aligned**, not centred in a wide column. A loose paragraph in it keeps the 56rem it had in the 900px column. The tail aligns left with them. A child route that is reading (a listing's own page) sets `wide: false`, which wins over its parent's meta. Text pages never take the flag: a guide's measure is its design, and an editorial hub with a directory embedded halfway down stays capped. `app/tests/unit/wideDirectories.test.ts` reads the source.",
+        "body": "A directory — filters beside a grid of results — is the one page where width is the content: inside the 1280px cap with a rail, a 2048px monitor showed two cards per row and 376px of empty screen on each side (`/autos-usados-uruguay`, 2026-11-22). Such a page declares `definePageMeta({ wide: true })` and the layout swaps the cap for a **frame**: 2200px, centred, with the page AND the rail inside it. So spare width always lands evenly on both sides; never the page flush left with the ad flush right. Its margin grows with the screen, as on any full-width listing (Airbnb steps 24, 40, 80): `clamp(28px, 5vw, 80px)` from the edge to the content — 28 on a phone, the site's usual, 55 at 1100, 72 at 1440, 80 from 1600. A fixed 28 left the grid flush against both edges of a 2048 screen. With the rail, the right side adds the page container's 16 too, so the rail sits exactly as far from the edge as the content does on the left. Inside the frame there is one left edge for everything. What uses the width is what the page marks `cu-listing` (the filter grid, the results, a sticky list bar), and the mark only counts on a direct child of the page's container: a component that renders the whole directory has several roots, or carries the mark on its own. Every other block is reading: it stays at 1224px (the tail's inner width) and is **left-aligned**, not centred in a wide column. A loose paragraph in it keeps the 56rem it had in the 900px column. The tail aligns left with them. A child route that is reading (a listing's own page) sets `wide: false`, which wins over its parent's meta. Text pages never take the flag: a guide's measure is its design, and an editorial hub with a directory embedded halfway down stays capped. `app/tests/unit/wideDirectories.test.ts` reads the source.",
         "section": "layout"
       },
       {
@@ -755,8 +765,8 @@
         "section": "layout"
       },
       {
-        "name": "The Text Block Owns Its Top Margin Rule",
-        "body": "Vuetify 4's reset does not zero the margins of `<p>`, `<h1>`–`<h6>`, lists, `<blockquote>` or `<pre>`, so every text block still carries the browser's `margin-block: 1em`. Between stacked siblings it collapses and looks deliberate; inside a padded box or a flex/grid item it cannot collapse, and against a smaller declared gap it simply wins. Both failures read as _our_ spacing, which is why they survived on 20 pages: a callout title rendered 16px below the icon it belongs beside, and an intro asking for 2px rendered at 14px. `critical.css` neutralises the `:first-child` case with a zero-specificity `:where()` rule, so any authored margin — including an `mt-*` utility — still wins. Everything else is on the author: a text block whose vertical position matters declares its own `margin-top`, and a page that wants the whole question closed resets `:is(p, h1, h2, h3, ul, ol, pre) { margin-top: 0 }` in its scoped block and declares each gap (see `app/pages/recibir-regalos-del-exterior-uruguay.vue`). Never read a gap off the screen and assume the CSS asked for it — `npm run audit:margins` reports every element still spaced by the browser rather than by us.",
+        "name": "The Spacing Is Declared Rule",
+        "body": "The browser's stylesheet decides no spacing here. `app/assets/css/reset.css` loads `modern-normalize` and our own base into Vuetify's lowest layer, `vuetify-core`: every `<p>`, heading, list, quote, `pre` and figure starts at `margin: 0`; a text block then leaves room **below** itself (1em after text, 0.5em after a heading, so a title sits closer to what it names than to what came before; 1rem after a figure set in display type) and the last child of any box leaves nothing. Nothing pushes from above by default. Every rule there scores zero in the lowest layer, so a Vuetify component, an `mt-*`/`mb-*`/`ga-*` utility or a page rule always wins — the gap you write is the gap you get. Why it is built this way: Vuetify 4 does not reset text margins, and for months the browser's `margin-block: 1em` produced the same defect in a new position each time — a title 16px under its own icon (first child of a padded box), more air at a card's foot than at its head (last child), a `<h3 class=\"mb-1\">` whose 4px nobody saw because the next paragraph's 16 won the collapse, a chip 48px above its `<h1>`, gaps doubled inside flex and grid boxes. Each was patched by position in `critical.css` and the next position broke. Measured on production before shipping (2026-12-17, 31 routes at 390 and 1280px): restating the browser's margins and trimming only the edges moved one element per page; pushing headings from above moved title rows out of line with their icons; bottom-only spacing removed 100–880px of unrequested air per page and left 66 elements touching their neighbour, all in four patterns fixed where they live. How to space: put the gap on the block that owns it — `mb-*` under a title, `mt-*` on a block that opens a new group, `ga-*` in a flex or grid box. A block that needs air from something that is not a text block above it (a card after an image, a caption under a `div`) declares it; nothing inherits it. `npm run audit:margins` still sweeps for any element spaced by the browser and should report nothing.",
         "section": "layout"
       },
       {
@@ -777,6 +787,11 @@
       {
         "name": "The Flat Until Needed Rule",
         "body": "Content cards are tonal at rest. Depth arrives when a surface can be opened, moved, selected, or hovered.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Still Card Rule",
+        "body": "Nothing moves under the pointer: a hovered card, row, chip or button never changes position or size (owner, 2026-12-21: the jump \"looks horrible\"). A surface that opens something answers with its border, tint or shadow; one that is not a link answers with nothing. A detail inside it may move (an arrow, the zoom of a photo in its frame). `app/tests/unit/noHoverLift.test.ts` enforces it.",
         "section": "elevation"
       },
       {
@@ -811,7 +826,7 @@
       },
       {
         "name": "The Ink Line Rule",
-        "body": "No underline appears under the pointer (since 2026-12-01; the hover line was called horrible twice, first sliding in and then still). A page's hover rule still writes the token, `text-decoration: var(--cu-link-hover, underline)`, and the token is `none`, so the decision lives once in `critical.css`. A link that wears the hairline at rest keeps it under the pointer and inks it to 72 %, at once and without moving (`!important` declarations in the lowest cascade layer, so they sit above every declaration a page could write); on touch the answer is the Action Blue tap highlight. Before 2026-11-30 the site had 198 hover rules, one per page, each switching on a bare `underline`; `app/tests/unit/linkHoverToken.test.ts` fails on a new one. The same holds at rest with `--cu-link-line` and `app/tests/unit/linkRestToken.test.ts`, which also fails if a link's line is ever animated again.",
+        "body": "No link draws a line (the owner called it horrible three times: sliding in on hover until 2026-11-30, still on hover until 2026-12-01, and at rest on the card titles of `/directorios-uruguay` until 2026-12-07). Pages still write the two tokens, `text-decoration: var(--cu-link-hover, underline)` on hover and `text-decoration: var(--cu-link-line)` at rest, and both are `none`, so the decision lives once in `critical.css`. `app/tests/unit/linkHoverToken.test.ts` and `app/tests/unit/linkRestToken.test.ts` fail on a bare `underline` in any page rule, on a token that draws a line again, and on an animated link line.",
         "section": "components"
       }
     ],

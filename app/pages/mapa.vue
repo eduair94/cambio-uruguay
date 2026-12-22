@@ -1,6 +1,6 @@
 <template>
   <v-container fluid class="px-4 py-2 pa-sm-4">
-    <h1 class="text-h5 font-weight-bold mb-2">{{ t('map.title') }}</h1>
+    <h1 class="cu-section-title mb-2">{{ t('map.title') }}</h1>
     <p class="text-body-2 mb-4">{{ t('map.subtitle') }}</p>
 
     <v-row dense class="mb-2">
@@ -93,7 +93,7 @@
           @marker-click="onMarkerClick"
           @map-point="setLocation"
         />
-        <p class="text-caption mt-1 mb-0">{{ t('map.tapMapHint') }}</p>
+        <p class="text-caption mt-2 mb-0">{{ t('map.tapMapHint') }}</p>
         <p class="text-caption mt-1 mb-0">
           <NuxtLink to="/casas-de-cambio-habilitadas-bcu" class="cu-link">
             {{ t('map.registryHint') }}

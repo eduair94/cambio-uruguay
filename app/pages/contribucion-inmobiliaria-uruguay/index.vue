@@ -8,7 +8,7 @@
       ]"
     />
 
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
+    <h1 class="cu-page-title mb-3">
       Contribución inmobiliaria en Uruguay: quién la paga y cuánto es
     </h1>
 

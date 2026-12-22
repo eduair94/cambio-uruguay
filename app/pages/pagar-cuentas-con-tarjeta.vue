@@ -20,7 +20,7 @@
               corner
               text="Pagar cuentas con tarjeta de crédito por Totalnet: ¿suma puntos y conviene?"
             />
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
+            <h1 class="cu-page-title text-white mb-2">
               Pagar cuentas con tarjeta de crédito por Totalnet: ¿suma puntos? ¿conviene?
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 pagar-intro">

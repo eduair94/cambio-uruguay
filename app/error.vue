@@ -22,7 +22,7 @@
     <!-- The same skip link as the layout (critical.css `.skip-link`): the brand link comes first. -->
     <a class="skip-link" href="#error-title">{{ text.skip }}</a>
     <a :href="`${prefix}/`" class="error-brand">Cambio Uruguay</a>
-    <h1 id="error-title" tabindex="-1">{{ text.genericTitle }}</h1>
+    <h1 id="error-title" class="cu-page-title" tabindex="-1">{{ text.genericTitle }}</h1>
     <p>{{ text.genericBody }}</p>
     <button type="button" :disabled="reloading" @click="reload">
       {{ text.reload }}
@@ -195,8 +195,6 @@ input:focus-visible {
 }
 .error-page h1 {
   margin: 24px 0 16px;
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
-  line-height: 1.2;
 }
 .error-page p {
   margin: 0 0 24px;

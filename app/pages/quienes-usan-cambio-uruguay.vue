@@ -2,9 +2,7 @@
   <VContainer class="showcase py-6 py-md-10">
     <header class="mb-8">
       <p class="showcase__eyebrow">Casos reales · verificados</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
-        Quién usa las cotizaciones de Cambio Uruguay
-      </h1>
+      <h1 class="cu-page-title mb-3">Quién usa las cotizaciones de Cambio Uruguay</h1>
       <p class="text-body-1 showcase__lead mb-4">
         Diarios, sitios de noticias, apps y paneles muestran las cotizaciones que publicamos. Acá
         están los que se pueden ir a ver, con lo que dicen de su fuente, y lo que muestran los
@@ -296,7 +294,7 @@ useHead(() => ({
 }
 
 .showcase__quote figcaption {
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 .showcase__list li {

@@ -10,7 +10,7 @@
     />
     <header class="hero on-dark mb-8">
       <p class="eyebrow">Precios de góndola · {{ freshnessLabel }}</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">Precios de supermercado en Uruguay</h1>
+      <h1 class="cu-page-title mb-3">Precios de supermercado en Uruguay</h1>
       <p v-if="hasData" class="hero-lead text-body-1 mb-4">
         Compará el precio de <strong>{{ articleCount }} artículos</strong> en supermercados,
         autoservicios y farmacias de {{ departmentsLabel }}, con lo que los comercios declaran al

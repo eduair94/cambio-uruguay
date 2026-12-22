@@ -5,7 +5,7 @@
       <span>{{ t('back') }}</span>
     </NuxtLink>
     <section v-if="error || !data" aria-live="polite">
-      <h1>{{ t(failureCode === 404 ? 'notFound' : 'unavailable') }}</h1>
+      <h1 class="cu-page-title">{{ t(failureCode === 404 ? 'notFound' : 'unavailable') }}</h1>
       <p>{{ t('notFoundHint') }}</p>
       <VBtn v-if="failureCode !== 404" :loading="pending" variant="outlined" @click="refresh()">{{
         t('retry')
@@ -14,7 +14,7 @@
     <template v-else>
       <header>
         <p>{{ t('source') }}: {{ source }}</p>
-        <h1>{{ data.agency.name }}</h1>
+        <h1 class="cu-page-title">{{ data.agency.name }}</h1>
         <p>{{ data.departments.join(' · ') }}</p>
       </header>
       <p class="agency-count">{{ data.listings.toLocaleString(locale) }} {{ t('listings') }}</p>
@@ -192,8 +192,6 @@ defineOgImageComponent('Cambio', {
   color: rgb(var(--v-theme-link));
 }
 .agency-detail h1 {
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
-  line-height: 1.2;
   margin: 8px 0 12px;
   overflow-wrap: anywhere;
 }

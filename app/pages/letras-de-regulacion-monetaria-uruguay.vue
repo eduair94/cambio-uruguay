@@ -6,7 +6,7 @@
       <VChip color="primary" variant="tonal" size="small" class="mb-3">
         Inversiones · licitaciones del BCU
       </VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+      <h1 class="cu-page-title mb-3">
         Letras de Regulación Monetaria (LRM): tasas y cómo invertir
       </h1>
       <p class="text-body-1 lead">

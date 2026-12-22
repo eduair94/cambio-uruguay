@@ -14,7 +14,7 @@ sin animaciones que retrasen la consulta. Se hereda el sistema visual existente.
   <VContainer class="mutualista-cost-page py-6 py-md-10" data-clarity-mask="True">
     <header class="page-intro mb-7">
       <p class="source-kicker mb-2">{{ t('mutualistaCosts.kicker') }}</p>
-      <h1 class="page-title mb-3">{{ t('mutualistaCosts.title') }}</h1>
+      <h1 class="cu-page-title mb-3">{{ t('mutualistaCosts.title') }}</h1>
       <p class="lead mb-3">{{ t('mutualistaCosts.lead') }}</p>
       <a :href="source.pageUrl" target="_blank" rel="noopener noreferrer" class="source-link">
         {{ t('mutualistaCosts.source') }}
@@ -384,13 +384,7 @@ useHead(() => ({
 .mutualista-cost-page h3 {
   margin-top: 0;
 }
-.page-title {
-  max-width: 27ch;
-  font-size: clamp(1.65rem, 4.4vw, 2.5rem);
-  line-height: 1.16;
-  font-weight: 800;
-  text-wrap: balance;
-}
+
 .lead {
   max-width: 70ch;
   font-size: 1.075rem;

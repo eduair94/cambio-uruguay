@@ -22,7 +22,8 @@
  *    what it names than to what came before — and the last child of any box leaves nothing.
  *    Whatever a page needs beyond that it declares with a utility or its own rule, and that
  *    declaration always wins because everything here scores zero (`:where()`) in the lowest
- *    layer. DESIGN.md, "The Spacing Is Declared Rule"; tests/unit/cssReset.test.ts.
+ *    layer. One pair is the exception, the last rule: text after a framed block. DESIGN.md,
+ *    "The Spacing Is Declared Rule"; tests/unit/cssReset.test.ts.
  */
 @import 'modern-normalize/modern-normalize.css' layer(vuetify-core.reset);
 
@@ -47,5 +48,26 @@
 
   :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, figure):last-child {
     margin-block-end: 0;
+  }
+
+  /* A framed block (table, card, alert, panels, a row of cards) is not text, so it leaves nothing
+     below itself and the sentence after it sat on its border: «Queda pegado texto, debe haber
+     espaciado siempre» (owner, 2026-12-22; 2px on the solar calculator). The text takes the gap
+     because the frame cannot: a card or a table is also a grid cell, a slide, a child of another
+     card. Margins of siblings collapse, so a frame that already has its `mb-*` does not end up
+     with both. */
+  :where(
+      .v-table,
+      .cu-data-tools,
+      .cu-table-frame,
+      .table-scroll,
+      .table-wrap,
+      .v-card,
+      .v-alert,
+      .v-expansion-panels,
+      .v-row
+    )
+    + :where(h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, figure) {
+    margin-block-start: 1rem;
   }
 }

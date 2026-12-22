@@ -9,7 +9,7 @@
     />
 
     <header class="mb-6">
-      <h1 class="text-h4 font-weight-bold mb-2">Calculadora de patente 2027: autos y motos</h1>
+      <h1 class="cu-page-title mb-2">Calculadora de patente 2027: autos y motos</h1>
       <p class="text-body-1 mb-3">
         En 2027 los autos, camionetas y motos a nafta o gasoil pagan
         <strong>lo mismo que en 2026</strong>: el Congreso de Intendentes mantuvo los valores, sin

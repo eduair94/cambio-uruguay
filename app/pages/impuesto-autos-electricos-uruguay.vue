@@ -3,7 +3,7 @@
     <!-- Hero -->
     <header class="hero mb-6">
       <p class="cu-eyebrow">IMESI a autos eléctricos e híbridos · Decreto 147/026</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
+      <h1 class="cu-page-title mb-2">
         Desde el 1° de enero de 2027, el IMESI de los autos eléctricos e híbridos deja de ser plano
       </h1>
       <p class="text-body-1 text-medium-emphasis mb-4">
@@ -207,7 +207,7 @@
          docs/seo/adsense-growth-loop.md, decimotercera iteración). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Por qué "9 % de IMESI" no es "el auto sube 9 %"</h2>
+      <h2 class="section-heading mb-3">Por qué "9 % de IMESI" no es "el auto sube 9 %"</h2>
       <VCard variant="flat" class="practica pa-5">
         <ul class="practica-list mb-0">
           <li>
@@ -245,7 +245,7 @@
 
     <!-- Customs value vs. sticker price -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Valor en aduana vs. precio de vidriera</h2>
+      <h2 class="section-heading mb-3">Valor en aduana vs. precio de vidriera</h2>
       <VCard variant="flat" class="practica pa-5">
         <p class="text-body-2 mb-3">
           El decreto habla siempre de "valor en aduana en ocasión de la importación", nunca de
@@ -269,7 +269,7 @@
 
     <!-- The window until 31/12/2026 and the honest gap -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">
+      <h2 class="section-heading mb-3">
         La ventana hasta el 31/12/2026 (y lo que no está resuelto)
       </h2>
       <VCard variant="flat" class="practica pa-5">
@@ -389,7 +389,7 @@
 
     <!-- What to ask, and where to keep reading -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Qué preguntar antes de firmar</h2>
+      <h2 class="section-heading mb-3">Qué preguntar antes de firmar</h2>
       <VCard variant="flat" class="practica pa-5 mb-4">
         <ul class="practica-list mb-0">
           <li>

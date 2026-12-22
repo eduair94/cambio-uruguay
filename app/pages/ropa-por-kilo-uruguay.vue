@@ -2,7 +2,7 @@
   <VContainer class="ropa-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">EMPRENDER</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
+      <h1 class="cu-page-title mb-4">
         Ropa por kilo y fardos en Uruguay: cuánto se gana y qué es legal
       </h1>
       <p class="lead mb-6">

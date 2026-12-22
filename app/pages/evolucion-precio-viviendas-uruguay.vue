@@ -9,7 +9,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
       <p class="cu-eyebrow">Viviendas en venta · Uruguay</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
+      <h1 class="cu-page-title mb-2">
         Cuánto se mueve el precio de las viviendas en venta en Uruguay
       </h1>
       <p class="text-body-1 text-medium-emphasis mb-2">

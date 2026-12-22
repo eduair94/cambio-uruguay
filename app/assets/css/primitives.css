@@ -222,6 +222,17 @@
   line-height: 1.2;
 }
 
+/* A heading whose text is content, not a label of ours: a product's name, a business, the title of a
+   shared page (DESIGN.md, Content Title). Capped below Display because its length is not ours. */
+.cu-content-title {
+  font-size: clamp(1.5rem, 3vw, 2.125rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.14;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
 /* The H2 of a block inside a listing sheet or a tool (¿Vale lo que piden?, Cuánto cuesta tenerlo,
    Medidas): DESIGN.md's Title size with Headline's weight, the Quick View title. Vuetify's
    `text-h6` gave these 500 next to bold card titles and read as a step down, not up (2026-12-12).

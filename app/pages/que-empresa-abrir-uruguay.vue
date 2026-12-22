@@ -15,7 +15,7 @@
           text="Qué empresa abrir en Uruguay: monotributo, unipersonal, SAS o SRL"
         />
         <p class="hero-eyebrow">Formalizar tu emprendimiento</p>
-        <h1 class="hero-title">¿Qué tipo de empresa me conviene abrir en Uruguay?</h1>
+        <h1 class="cu-page-title hero-title">¿Qué tipo de empresa me conviene abrir en Uruguay?</h1>
         <p class="hero-lead">
           Monotributo, unipersonal, Literal E, SAS, SRL. La diferencia no es de estilo: cambia
           cuánto pagás, si respondés con tu casa, y si podés volver atrás.
@@ -2215,12 +2215,7 @@ useHead(() => ({
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.5rem, 4.2vw, 2.4rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);

@@ -2,7 +2,7 @@
   <VContainer class="permit-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">MIGRACIÓN</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
+      <h1 class="cu-page-title mb-4">
         Permiso de menor para salir de Uruguay: cuándo hace falta y cuánto sale
       </h1>
       <p class="cu-lead mt-0 mb-6">

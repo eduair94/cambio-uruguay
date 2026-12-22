@@ -2,7 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <header class="hero on-dark mb-8">
       <p class="eyebrow">Plan de vida · {{ ratesLabel }}</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">Cómo distribuir tu sueldo</h1>
+      <h1 class="cu-page-title mb-3">Cómo distribuir tu sueldo</h1>
       <p class="hero-lead text-body-1 mb-4">
         No es una regla del 50/30/20. Es un <strong>orden</strong>, y cada paso se justifica con una
         tasa pública y fechada: hoy la deuda de consumo sin descuento del sueldo tiene

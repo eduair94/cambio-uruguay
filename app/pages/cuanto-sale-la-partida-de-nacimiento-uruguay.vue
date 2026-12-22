@@ -2,9 +2,7 @@
   <VContainer class="partida-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">PARTIDAS</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        ¿Cuánto sale la partida de nacimiento en Uruguay?
-      </h1>
+      <h1 class="cu-page-title mb-4">¿Cuánto sale la partida de nacimiento en Uruguay?</h1>
       <p class="cu-lead mt-0 mb-6">
         La pregunta ya no se contesta con un precio sino con una fecha. Si el nacimiento se
         inscribió <strong>desde el 1º de enero de 2022</strong>, la partida es digital y

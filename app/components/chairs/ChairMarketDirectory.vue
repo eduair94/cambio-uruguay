@@ -10,7 +10,12 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
     <header class="market-head">
       <div>
         <p class="market-kicker">{{ t('chairMarket.kicker') }}</p>
-        <component :is="headingTag" id="chair-market-title">{{ t('chairMarket.title') }}</component>
+        <component
+          :is="headingTag"
+          id="chair-market-title"
+          :class="headingTag === 'h1' ? 'cu-page-title' : 'cu-section-title'"
+          >{{ t('chairMarket.title') }}</component
+        >
         <p class="market-lead">{{ t('chairMarket.lead') }}</p>
       </div>
 
@@ -560,14 +565,6 @@ const ratingAria = (product: ChairCatalogCard): string =>
   color: #1565c0;
 }
 
-.market-head :is(h1, h2) {
-  font-size: clamp(1.5rem, 3vw, 2.125rem);
-  font-weight: 700;
-  line-height: 1.16;
-  letter-spacing: -0.02em;
-  max-width: 26ch;
-  text-wrap: balance;
-}
 @layer vuetify-overrides.cu-reset {
   .market-head :is(h1, h2) {
     margin: 0;

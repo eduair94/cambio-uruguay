@@ -8,7 +8,7 @@
       ]"
     />
 
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
+    <h1 class="cu-page-title mb-3">
       Ley de usura en Uruguay: cuál es el tope y qué pasa si te lo pasan
     </h1>
 

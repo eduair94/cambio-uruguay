@@ -375,10 +375,13 @@ function sentence(item: RentalZoneImpact['attributes'][number]) {
   max-width: 72ch;
 }
 .meta {
-  margin-top: 6px !important;
+  margin-top: 8px;
   color: rgba(var(--v-theme-on-surface), 0.76);
   font-size: 0.8rem;
   max-width: 72ch;
+}
+.v-expansion-panels + .meta {
+  margin-top: 16px;
 }
 .notice {
   margin-top: 12px !important;

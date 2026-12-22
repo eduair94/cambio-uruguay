@@ -6,7 +6,7 @@
 <template>
   <v-container class="estado-page py-6">
     <header class="mb-6">
-      <h1 class="text-h4 font-weight-bold mb-2">{{ t('estado.title') }}</h1>
+      <h1 class="cu-page-title mb-2">{{ t('estado.title') }}</h1>
       <p class="text-body-1 text-medium-emphasis mb-3">{{ t('estado.subtitle') }}</p>
       <div v-if="data" class="d-flex flex-wrap align-center ga-3">
         <v-chip :color="healthColor" variant="flat" size="large" class="font-weight-bold">

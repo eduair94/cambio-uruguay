@@ -2,9 +2,7 @@
   <VContainer class="licence-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">TRÁMITES Y COSTOS</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        Cuánto sale la libreta de conducir en Uruguay
-      </h1>
+      <h1 class="cu-page-title mb-4">Cuánto sale la libreta de conducir en Uruguay</h1>
       <p class="lead mb-6">
         Deja de depender de tu intendencia: el Congreso de Intendentes y el Sucive unificaron el
         costo de emisión del Permiso Único Nacional de Conducir en

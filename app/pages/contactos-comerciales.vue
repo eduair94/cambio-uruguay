@@ -9,7 +9,7 @@ FORM: Extension of the existing agency directory; no new visual identity or deco
   <VContainer class="commercial-contacts">
     <header>
       <p class="text-overline mb-1">{{ t('private') }}</p>
-      <h1 class="text-h4 font-weight-bold">{{ t('title') }}</h1>
+      <h1 class="cu-page-title">{{ t('title') }}</h1>
       <p class="contacts-intro">{{ t('intro') }}</p>
     </header>
 

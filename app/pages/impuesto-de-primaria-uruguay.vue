@@ -8,9 +8,7 @@
       ]"
     />
 
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      Impuesto de Primaria en Uruguay: quién lo paga y cuánto es
-    </h1>
+    <h1 class="cu-page-title mb-3">Impuesto de Primaria en Uruguay: quién lo paga y cuánto es</h1>
 
     <p class="lead mb-5">
       Es un impuesto <strong>anual</strong> sobre los inmuebles urbanos, suburbanos y rurales, lo

@@ -3,9 +3,7 @@
     <!-- Hero -->
     <header class="hero mb-6">
       <p class="eyebrow">Compras en el exterior · Ruta</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
-        ¿Envío directo a Uruguay o casillero en Miami o España?
-      </h1>
+      <h1 class="cu-page-title mb-2">¿Envío directo a Uruguay o casillero en Miami o España?</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">
         La respuesta de siempre es "mandalo a Estados Unidos". Con la norma en la mano casi nunca es
         la mejor: la exoneración de IVA sigue al <strong>vendedor</strong>, no al recorrido, y desde

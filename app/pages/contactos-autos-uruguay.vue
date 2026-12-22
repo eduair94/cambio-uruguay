@@ -8,7 +8,7 @@
         <p class="text-overline mb-1">
           Herramienta B2B · datos públicos de clasificados y Mercado Libre
         </p>
-        <h1 class="text-h4 font-weight-bold">Contactos de autos</h1>
+        <h1 class="cu-page-title">Contactos de autos</h1>
         <p class="lead-desk__intro">
           Teléfonos de quienes venden autos —particulares y automotoras— con marca, modelo, año,
           kilómetros y precio del aviso. Los números salen censurados, salvo una muestra gratis: con

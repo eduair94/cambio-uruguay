@@ -11,7 +11,8 @@
 // - the reset is in `vuetify-core` (lower than components, utilities and unlayered page CSS), so
 //   any `mt-*`, `mb-*` or page rule still wins;
 // - every rule scores zero (`:where()`), so inside the layer nothing outranks Vuetify's own base;
-// - no text block gets a top margin by default;
+// - no text block gets a top margin by default, except right after a framed block (a table, a
+//   card, an alert), which is not text and leaves nothing below itself;
 // - it loads right after Vuetify, which declares the layer order.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -30,6 +31,10 @@ function rules(css: string): Array<{ selector: string; body: string }> {
     body: m[2].trim(),
   }))
 }
+
+/** The one rule that spaces from above: `<framed block> + <text>`. */
+const afterFrame = (list: ReturnType<typeof rules>) =>
+  list.find(r => /^:where\([^)]*\.v-table\b[^)]*\)\s*\+\s*:where\([^)]*\)$/.test(r.selector))
 
 describe('CSS reset', () => {
   it('loads modern-normalize into the lowest Vuetify layer', () => {
@@ -69,7 +74,7 @@ describe('CSS reset', () => {
       'pre',
     ])
       expect(zero!.selector, `<${tag}> keeps a browser margin`).toMatch(new RegExp(`\\b${tag}\\b`))
-    for (const { selector, body } of list)
+    for (const { selector, body } of list.filter(r => r.selector !== afterFrame(list)?.selector))
       expect(body, `${selector} pushes from above`).not.toMatch(
         /margin-(?:top|block-start)|margin-block:/
       )
@@ -82,8 +87,27 @@ describe('CSS reset', () => {
     expect(body(/^:where\(h1, h2, h3, h4, h5, h6\)$/)).toMatch(/margin-block-end:\s*0\.5em/)
     const last = list.findIndex(r => r.selector.endsWith(':last-child'))
     expect(list[last].body).toMatch(/margin-block-end:\s*0/)
-    // Same specificity, same layer: the last-child rule must come last to win.
-    expect(last).toBe(list.length - 1)
+    // Same layer: the last-child rule must follow every other rule that sets the bottom margin.
+    expect(list.findLastIndex(r => /margin(?:-block-end)?:/.test(r.body))).toBe(last)
+  })
+
+  // Owner, 2026-12-22: the sentence under a table of the solar calculator sat 2px from its border.
+  it('leaves 1rem between a framed block and the text after it', () => {
+    const rule = afterFrame(rules(CSS.slice(CSS.indexOf('@layer vuetify-core.base'))))
+    expect(rule, 'the rule for text after a framed block').toBeTruthy()
+    expect(rule!.body).toMatch(/^margin-block-start:\s*1rem;?$/)
+    const [frames, texts] = rule!.selector.split('+')
+    for (const frame of [
+      '.v-table',
+      '.cu-data-tools',
+      '.v-card',
+      '.v-alert',
+      '.v-expansion-panels',
+      '.v-row',
+    ])
+      expect(frames, frame).toContain(frame)
+    for (const tag of ['h2', 'h3', 'p', 'ul', 'ol', 'dl'])
+      expect(texts, `<${tag}> can touch the frame above it`).toMatch(new RegExp(`\\b${tag}\\b`))
   })
 
   it('is loaded right after Vuetify, which declares the layer order', () => {

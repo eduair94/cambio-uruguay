@@ -2,9 +2,7 @@
   <VContainer class="feriados-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">FERIADOS</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        ¿Qué feriados se corren al lunes en Uruguay?
-      </h1>
+      <h1 class="cu-page-title mb-4">¿Qué feriados se corren al lunes en Uruguay?</h1>
       <p class="cu-lead mt-0 mb-6">
         Sólo <strong>tres</strong>: el <strong>19 de abril</strong>, el
         <strong>18 de mayo</strong> y el <strong>12 de octubre</strong>. Todos los demás —las ocho

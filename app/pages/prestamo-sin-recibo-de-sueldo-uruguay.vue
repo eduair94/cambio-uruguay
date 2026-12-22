@@ -12,9 +12,7 @@
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
       <div class="loan-np__hero on-dark pa-6 pa-md-8">
         <p class="loan-np__eyebrow mb-3">Préstamos · Sin recibo de sueldo</p>
-        <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-3">
-          Préstamos sin recibo de sueldo en Uruguay
-        </h1>
+        <h1 class="cu-page-title text-white mb-3">Préstamos sin recibo de sueldo en Uruguay</h1>
         <p class="text-body-1 text-grey-lighten-2 mb-0">
           Sin recibo de sueldo <strong class="text-white">sí te prestan</strong>:
           {{ rows.length }} instituciones lo hacen con un certificado de contador, sólo con la

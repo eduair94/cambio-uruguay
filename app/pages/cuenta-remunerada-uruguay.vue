@@ -18,7 +18,7 @@
       <div class="hero pa-6 pa-md-8">
         <ShareButtons corner text="Tu saldo en la billetera no paga intereses: la ley lo prohíbe" />
         <p class="hero-eyebrow">Rendimiento del saldo · Agosto 2026</p>
-        <h1 class="hero-title">
+        <h1 class="cu-page-title hero-title">
           La plata que rinde sola en Uruguay
           <span class="hero-title-accent">(y por qué llamarlo “interés” está mal)</span>
         </h1>
@@ -1124,12 +1124,7 @@ function fmtDate(iso: string): string {
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.5rem, 4.4vw, 2.5rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-title-accent {
   display: block;

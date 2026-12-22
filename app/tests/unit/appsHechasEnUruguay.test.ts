@@ -174,7 +174,7 @@ describe('el índice lee la API', () => {
 
   it('los nombres de los proyectos no se traducen', () => {
     expect(INDEX_SRC).toMatch(/class="ah-card__name" translate="no"/)
-    expect(FICHA_SRC).toMatch(/<h1 class="af-title" translate="no">/)
+    expect(FICHA_SRC).toMatch(/<h1 class="cu-page-title af-title" translate="no">/)
   })
 
   it('enlaza a apps útiles, y apps útiles le devuelve el enlace', () => {

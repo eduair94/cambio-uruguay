@@ -2,9 +2,7 @@
   <VContainer class="bps-cert-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">BPS</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        Certificados del BPS: el común, el especial y cuánto duran
-      </h1>
+      <h1 class="cu-page-title mb-4">Certificados del BPS: el común, el especial y cuánto duran</h1>
       <p class="lead mb-6">
         Son dos documentos distintos y se piden para cosas distintas. Los dos vencen:
         <strong>{{ BPS_CERTIFICATE_VALIDITY_DAYS }} días corridos</strong> contados

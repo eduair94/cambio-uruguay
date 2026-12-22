@@ -2,9 +2,7 @@
   <VContainer class="presc-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">DEUDAS</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        ¿Prescriben las deudas con el Estado?
-      </h1>
+      <h1 class="cu-page-title mb-4">¿Prescriben las deudas con el Estado?</h1>
       <p class="cu-lead cu-ink-soft mb-6">
         Sí, pero casi todo lo que se repite sobre esto está mezclado. Hay
         <strong>tres regímenes distintos</strong> y la gente los aplica indistintamente: los

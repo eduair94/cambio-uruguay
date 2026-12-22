@@ -9,7 +9,7 @@
     />
 
     <header class="mb-8 smn-header">
-      <h1 class="text-h4 font-weight-bold mb-3">
+      <h1 class="cu-page-title mb-3">
         Vivir con el salario mínimo en Uruguay: las formas que cierran
       </h1>
       <p class="cu-lead mb-3">
@@ -162,7 +162,7 @@
               </tr>
             </tbody>
           </VTable>
-          <p class="text-caption text-medium-emphasis mb-0">
+          <p class="text-caption text-medium-emphasis mt-0 mb-0">
             {{ forma.personas === 2 ? 'Dos sueldos mínimos, dos personas. ' : '' }}Comida, ropa y
             varios en el perfil austero del
             <NuxtLink :to="localePath('/herramientas/costo-de-vida')">costo de vida</NuxtLink>

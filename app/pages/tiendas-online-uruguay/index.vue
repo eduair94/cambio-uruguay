@@ -15,7 +15,9 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
       class="px-0 pb-2"
     />
     <header class="tiendas-header">
-      <h1>Tiendas online de Uruguay: opiniones, reclamos y datos verificables</h1>
+      <h1 class="cu-page-title">
+        Tiendas online de Uruguay: opiniones, reclamos y datos verificables
+      </h1>
       <p class="lead">{{ introText }}</p>
       <VAlert
         type="info"
@@ -321,8 +323,6 @@ useHead(() => ({
 }
 .tiendas-header h1 {
   margin: 0;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  line-height: 1.2;
 }
 .lead {
   max-width: 68ch;

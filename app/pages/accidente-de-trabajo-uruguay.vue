@@ -15,7 +15,7 @@
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
       <div class="wacc__hero on-dark pa-6 pa-md-8">
         <p class="wacc__eyebrow mb-3">Trabajo · Accidentes y BSE</p>
-        <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-3">
+        <h1 class="cu-page-title text-white mb-3">
           Accidente de trabajo en Uruguay: qué te corresponde
         </h1>
         <p class="text-body-1 text-grey-lighten-2 mb-0">

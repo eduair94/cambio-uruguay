@@ -4,7 +4,7 @@
       <!-- Header -->
       <header class="about-header">
         <p class="about-eyebrow">{{ t('acerca.tag') }}</p>
-        <h1>{{ t('acerca.h1') }}</h1>
+        <h1 class="cu-page-title">{{ t('acerca.h1') }}</h1>
         <p class="about-intro">{{ t('acerca.intro') }}</p>
         <p class="about-updated">
           {{ t('acerca.lastUpdated', { date: lastUpdatedDisplay }) }}
@@ -539,12 +539,6 @@ useHead({
 
 .about-header h1 {
   margin-top: 16px;
-  max-width: 28ch;
-  font-size: clamp(1.75rem, 5cqi, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 
 .about-intro {

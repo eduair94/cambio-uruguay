@@ -15,7 +15,7 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
       class="opportunities__header"
       :class="{ 'opportunities__header--method-inline': !budgetMode }"
     >
-      <h1>{{ budgetMode ? budgetCopy.title : t('title') }}</h1>
+      <h1 class="cu-section-title">{{ budgetMode ? budgetCopy.title : t('title') }}</h1>
       <p>
         {{
           budgetMode
@@ -741,10 +741,7 @@ useHead(() => ({
   max-width: 880px;
 }
 .opportunities h1 {
-  font-size: clamp(1.6rem, 3.5vw, 2.25rem);
-  line-height: 1.2;
   margin: 0 0 12px;
-  text-wrap: balance;
 }
 .opportunities__header p {
   margin: 0;
@@ -1074,10 +1071,7 @@ useHead(() => ({
     margin: 0 0 4px;
   }
   .opportunities h1 {
-    font-size: 1.375rem;
-    line-height: 1.3;
     margin-bottom: 8px;
-    text-wrap: pretty;
     overflow-wrap: anywhere;
   }
   .opportunities__header p {
@@ -1141,7 +1135,6 @@ useHead(() => ({
    actualizado:» mide 112 px en una columna de 118); ninguna etiqueta del orden se corta a 140 px. */
 @media (max-width: 360px) {
   .opportunities h1 {
-    font-size: 1.25rem;
     margin-bottom: 6px;
   }
   .opportunities__header p,

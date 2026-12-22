@@ -19,7 +19,7 @@
     <div v-if="evolutionData?.localData" class="cu-hist" @click="onAnchorClick">
       <div class="cu-hist__grid">
         <header class="cu-hist__head">
-          <h1 class="cu-hist__h1">
+          <h1 class="cu-section-title">
             {{
               isBcu
                 ? bcuText.detailHeading(currencyLabel)
@@ -352,8 +352,8 @@
                 </VAlert>
 
                 <template v-if="isBcu">
-                  <p v-if="bcuScope" class="cu-hist__soft">{{ bcuScope }}</p>
-                  <p class="mb-0">{{ bcuExplanation }}</p>
+                  <p v-if="bcuScope" class="cu-hist__soft mt-0">{{ bcuScope }}</p>
+                  <p class="mt-0 mb-0">{{ bcuExplanation }}</p>
                   <NuxtLink :to="localePath('/cotizacion-del-bcu')" class="cu-hist__link cu-link">
                     {{ bcuText.methodologyLink }}
                   </NuxtLink>
@@ -2105,12 +2105,6 @@ useHead(() => ({
   }
 }
 
-.cu-hist__h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.25;
-  text-wrap: balance;
-}
 .cu-hist__h2 {
   font-size: 1.125rem;
   font-weight: 700;

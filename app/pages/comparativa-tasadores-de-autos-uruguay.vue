@@ -15,7 +15,7 @@
     />
 
     <header class="mb-6">
-      <h1 class="text-h4 font-weight-bold mb-2">
+      <h1 class="cu-page-title mb-2">
         Dos tasadores de autos usados, los mismos ejemplos: en qué coinciden y en qué no
       </h1>
       <p class="text-body-1 mb-3">

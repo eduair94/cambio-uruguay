@@ -9,7 +9,7 @@
     />
 
     <header class="mb-6 advisor-header">
-      <h1 class="text-h4 font-weight-bold mb-2">¿Qué auto usado comprar?</h1>
+      <h1 class="cu-page-title mb-2">¿Qué auto usado comprar?</h1>
       <p class="text-body-1 mb-3">
         Contanos cuánto tenés, para qué lo vas a usar y qué te importa más. Te decimos qué modelo y
         qué año podés comprar hoy, cuánto te va a costar tenerlo por mes —combustible, patente,
@@ -267,7 +267,7 @@
               <section>
                 <h3 class="advisor-card__label">Repuestos</h3>
                 <template v-if="result.parts && result.partsMeasured">
-                  <p class="text-body-2 mb-1">
+                  <p class="text-body-2 mb-2">
                     <template v-if="result.parts.index !== null">
                       {{ partsIndexText(result.parts.index) }} ·
                     </template>

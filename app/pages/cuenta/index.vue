@@ -1,6 +1,6 @@
 <template>
   <VContainer class="cuenta-page py-6">
-    <h1 class="text-h4 mb-6">{{ $t('account.title') }}</h1>
+    <h1 class="cu-page-title mb-6">{{ $t('account.title') }}</h1>
     <RentalAlertResume />
 
     <VTabs v-model="tab" :grow="smAndDown" class="cuenta-tabs mb-6">

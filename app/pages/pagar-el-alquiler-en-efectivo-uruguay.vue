@@ -15,9 +15,7 @@
         <VIcon start size="small">mdi-cash-sync</VIcon>
         ALQUILER Y MEDIOS DE PAGO
       </VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        Pagar el alquiler en efectivo en Uruguay
-      </h1>
+      <h1 class="cu-page-title mb-4">Pagar el alquiler en efectivo en Uruguay</h1>
       <p class="text-body-1 rent-cash-block mb-4">
         <strong>No es obligatorio pagar el alquiler por transferencia.</strong> Lo fue entre el 1 de
         diciembre de 2015 y 2020: la Ley de Inclusión Financiera mandaba acreditar en una cuenta del

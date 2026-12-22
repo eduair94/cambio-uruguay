@@ -3,7 +3,7 @@
     <VContainer class="py-8 empresas-page">
       <div class="d-flex align-center ga-2 mb-2">
         <VIcon color="indigo" size="32">mdi-domain</VIcon>
-        <h1 class="text-h4 font-weight-bold">Datos de cotizaciones para empresas</h1>
+        <h1 class="cu-page-title">Datos de cotizaciones para empresas</h1>
       </div>
       <p class="text-body-1 text-medium-emphasis mb-4 empresas-page__lead">
         Consultá por API las cotizaciones de más de 40 casas de cambio de Uruguay, actualizadas cada

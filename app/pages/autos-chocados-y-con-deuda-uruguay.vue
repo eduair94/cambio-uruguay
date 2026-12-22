@@ -8,9 +8,7 @@
       class="px-0 mb-2"
     />
     <header class="mb-6">
-      <h1 class="text-h4 font-weight-bold mb-2">
-        Autos con deuda, chocados o con papeles pendientes
-      </h1>
+      <h1 class="cu-page-title mb-2">Autos con deuda, chocados o con papeles pendientes</h1>
       <p class="text-body-1 mb-3">
         Avisos de Uruguay cuyo propio vendedor dice que el auto tiene algo: deuda de patente o
         prenda, papeles que faltan, choque, recupero de seguro, mecánica rota, chapa extranjera o

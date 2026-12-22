@@ -16,7 +16,7 @@
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               {{ categoryLabel }}
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ term.term }}</h1>
+            <h1 class="cu-page-title mb-3">{{ term.term }}</h1>
             <p class="text-body-1 text-grey-lighten-1 term-lead">{{ term.short }}</p>
           </header>
 

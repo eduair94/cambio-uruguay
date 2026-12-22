@@ -2,7 +2,7 @@
   <VContainer class="tolls-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">PEAJES</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
+      <h1 class="cu-page-title mb-4">
         Peajes en Uruguay: cuánto sale cada uno y por qué el mismo paso tiene tres precios
       </h1>
       <p class="lead mb-6">

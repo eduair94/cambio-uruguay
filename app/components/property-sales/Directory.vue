@@ -865,10 +865,6 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
 .sales-directory__header {
   padding: 12px 0 24px;
 }
-.sales-directory h1 {
-  line-height: 1.25;
-  letter-spacing: -0.025em;
-}
 .sales-directory__header > p {
   margin-top: 12px;
   max-width: 850px;

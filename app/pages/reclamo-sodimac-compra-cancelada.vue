@@ -15,7 +15,9 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
     <header class="case-hero on-dark mb-10">
       <div class="hero-copy">
         <p class="eyebrow">Caso Sodimac · Uruguay · 28 de julio de 2026</p>
-        <h1>Sodimac canceló tu compra por un error de precio: qué podés reclamar</h1>
+        <h1 class="cu-page-title">
+          Sodimac canceló tu compra por un error de precio: qué podés reclamar
+        </h1>
         <p class="hero-lead">
           Si recibiste la confirmación, la factura y después un correo de anulación, tenés prueba
           para plantear el caso. Pero la respuesta jurídica depende de una pregunta central:
@@ -833,13 +835,7 @@ useHead(() => ({
 }
 
 .hero-copy h1 {
-  max-width: 19ch;
   margin: 0;
-  font-size: clamp(1.85rem, 4.8vw, 3.5rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  text-wrap: balance;
 }
 
 .hero-lead {
@@ -1310,10 +1306,6 @@ useHead(() => ({
   .case-hero {
     padding: 22px 18px;
     border-radius: 12px;
-  }
-
-  .hero-copy h1 {
-    max-width: none;
   }
 
   .hero-actions {

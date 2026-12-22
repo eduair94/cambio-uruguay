@@ -16,9 +16,7 @@
       ]"
     />
 
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      ¿Qué pasa si no pagás la factura de Antel?
-    </h1>
+    <h1 class="cu-page-title mb-3">¿Qué pasa si no pagás la factura de Antel?</h1>
 
     <p class="text-body-1 mb-4" style="max-width: 68ch">
       Antel no corta por días sino por facturas. En telefonía fija, la primera factura adeudada sólo

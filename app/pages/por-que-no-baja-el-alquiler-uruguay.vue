@@ -2,7 +2,7 @@
   <VContainer class="housing-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">MERCADO</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
+      <h1 class="cu-page-title mb-4">
         Se construye por todos lados: ¿por qué no baja el alquiler?
       </h1>
       <p class="cu-lead cu-ink-soft mb-6">

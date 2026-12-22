@@ -11,7 +11,7 @@ planner is client state only and never persists.
     <VBreadcrumbs :items="crumbs" class="px-0 pb-2" />
     <header class="equipar-header">
       <p class="eyebrow">{{ c.eyebrow }}</p>
-      <h1>{{ c.title }}</h1>
+      <h1 class="cu-page-title">{{ c.title }}</h1>
       <p class="lead">{{ c.intro }}</p>
       <p v-if="asOf" class="as-of">{{ c.updated.replace('{date}', formatIsoDay(asOf, locale)) }}</p>
       <p class="header-cta">
@@ -603,8 +603,6 @@ useHead(() => ({
 }
 .equipar-header h1 {
   margin: 6px 0 0;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  line-height: 1.2;
 }
 .lead {
   max-width: 62ch;

@@ -1,8 +1,6 @@
 <template>
   <v-container fluid class="px-4 py-2 pa-sm-4">
-    <h1 class="text-h5 text-sm-h4 font-weight-bold mb-2">
-      Descuentos con tarjeta en Uruguay: el mapa por banco
-    </h1>
+    <h1 class="cu-page-title mb-2">Descuentos con tarjeta en Uruguay: el mapa por banco</h1>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 70ch">
       Marcá tus tarjetas y mirá en el mapa qué comercios te dan descuento. Podés sumar todas las que
       quieras: se combinan en un solo mapa.

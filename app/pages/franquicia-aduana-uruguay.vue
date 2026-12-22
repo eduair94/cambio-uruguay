@@ -3,7 +3,7 @@
     <!-- Hero -->
     <header class="hero mb-6">
       <p class="cu-eyebrow">Compras en el exterior · verificado el {{ LAST_RESEARCHED_LABEL }}</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">¿Tu compra del exterior paga IVA?</h1>
+      <h1 class="cu-page-title mb-2">¿Tu compra del exterior paga IVA?</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">
         <template v-if="registryEnforced">
           El régimen cambió en 2026 y la fecha que estaba marcada en rojo —el

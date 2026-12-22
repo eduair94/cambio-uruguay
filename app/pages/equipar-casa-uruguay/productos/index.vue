@@ -10,7 +10,7 @@
       class="px-0 mb-2"
     />
     <header class="mb-6">
-      <h1 class="text-h4 font-weight-bold mb-2">Productos para equipar la casa en Uruguay</h1>
+      <h1 class="cu-page-title mb-2">Productos para equipar la casa en Uruguay</h1>
       <p class="text-body-1 mb-2">
         Los avisos de heladeras, colchones, lavarropas, ollas, sábanas y todo lo que una casa vacía
         necesita, de Mercado Libre, Facebook Marketplace y las tiendas uruguayas, en un solo

@@ -12,9 +12,7 @@
 
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">EMPLEADOR</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        ¿Cuánto le cuesta a una empresa un empleado en Uruguay?
-      </h1>
+      <h1 class="cu-page-title mb-4">¿Cuánto le cuesta a una empresa un empleado en Uruguay?</h1>
       <p class="lead">
         Sobre el sueldo nominal, el empleador de un trabajador dependiente de la actividad privada
         paga <strong>{{ EMPLOYER_CESS_TOTAL_DISPLAY }}</strong> de aportes patronales: cuatro

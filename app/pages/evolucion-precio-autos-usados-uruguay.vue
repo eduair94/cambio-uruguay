@@ -9,9 +9,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
       <p class="cu-eyebrow">Autos usados · Uruguay</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
-        Cuánto se mueve el precio de los autos usados en Uruguay
-      </h1>
+      <h1 class="cu-page-title mb-2">Cuánto se mueve el precio de los autos usados en Uruguay</h1>
       <p class="text-body-1 text-medium-emphasis mb-2">
         Todos los días leemos los autos usados publicados en Mercado Libre, Facebook Marketplace y
         las webs de automotoras y particulares, y guardamos, por modelo y año, cuánto se pide y

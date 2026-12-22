@@ -33,6 +33,7 @@ import {
   saveEquiparCatalog,
   saveEquiparListings,
   repairEquiparListingsCurrency,
+  repairEquiparListingsTitles,
   saveStoreSnapshot,
   withHistory,
 } from "./classes/equipar/store";
@@ -244,6 +245,15 @@ async function main(): Promise<void> {
     if (repaired) console.log(`[equipar] moneda de Marketplace: ${repaired} avisos guardados pasados a dólares`);
   } catch (error) {
     console.error("[equipar] no se pudo revisar la moneda de los avisos guardados", error);
+  }
+
+  // Y el teléfono que un vendedor dejó en un título guardado antes del limpiador
+  // (classes/retail/fbTitleStore.ts): la corrida sólo reescribe los avisos que vuelve a leer.
+  try {
+    const cleaned = await repairEquiparListingsTitles(today);
+    if (cleaned) console.log(`[equipar] títulos guardados sin contacto: ${cleaned}`);
+  } catch (error) {
+    console.error("[equipar] no se pudieron limpiar los títulos guardados", error);
   }
 
   // Own try/catch: a failure recording history must never cost the catalogue that was just saved.

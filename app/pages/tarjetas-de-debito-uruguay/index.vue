@@ -21,7 +21,7 @@
           text="Cuánto te cobran de verdad al comprar en dólares con Prex, OCA y otras"
         />
         <p class="hero-eyebrow">Comprar en dólares · Agosto 2026</p>
-        <h1 class="hero-title">
+        <h1 class="cu-page-title hero-title">
           Tarjetas de débito y prepagas para comprar en dólares
           <span class="hero-title-accent">(y por qué un ítem de USD 49,99 te sale más)</span>
         </h1>
@@ -1016,12 +1016,7 @@ function fmtPesos(n: number): string {
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.5rem, 4.4vw, 2.5rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-title-accent {
   display: block;

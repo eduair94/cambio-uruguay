@@ -2,7 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <header class="hero on-dark mb-8">
       <p class="eyebrow">API pública · sin clave · CC BY 4.0</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+      <h1 class="cu-page-title mb-3">
         Datos abiertos de Uruguay: alquileres, viviendas y autos usados
       </h1>
       <p class="hero-lead text-body-1 mb-4">

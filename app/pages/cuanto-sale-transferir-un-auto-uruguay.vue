@@ -2,9 +2,7 @@
   <VContainer class="transfer-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">VEHÍCULOS</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        ¿Cuánto sale transferir un auto en Uruguay?
-      </h1>
+      <h1 class="cu-page-title mb-4">¿Cuánto sale transferir un auto en Uruguay?</h1>
       <p class="cu-lead mt-0 mb-6">
         La transferencia se hace en la intendencia donde está empadronado el auto, y las listas de
         requisitos que publican las intendencias no coinciden. El precio, en cambio, es uno solo: la

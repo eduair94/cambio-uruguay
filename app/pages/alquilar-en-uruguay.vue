@@ -2,7 +2,7 @@
   <VContainer class="rent-page py-6 py-md-10">
     <header class="hero mb-6">
       <p class="eyebrow">Vivienda · Uruguay · Verificado en julio de 2026</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">La guía para alquilar en Uruguay</h1>
+      <h1 class="cu-page-title mb-3">La guía para alquilar en Uruguay</h1>
       <p class="hero-copy text-body-1 text-medium-emphasis mb-4">
         Desde conseguir una habitación para esta semana hasta comparar garantías, revisar una
         vivienda y firmar sin sorpresas. Con rutas concretas, fuentes oficiales y una respuesta útil

@@ -41,6 +41,7 @@ const CATALOG = [
   'cu-scroll-stable',
   'cu-page-title',
   'cu-section-title',
+  'cu-content-title',
   'cu-band',
   'cu-block-title',
   'cu-tail-block',

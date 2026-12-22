@@ -11,7 +11,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
   <VContainer v-if="page" class="mutualista-page py-6 py-md-10" data-clarity-mask="True">
     <header class="page-intro mb-8">
       <p class="kicker mb-2">Tarifario IAMC del MSP · vigente desde el {{ effectiveLabel }}</p>
-      <h1 class="page-title mb-3">{{ page.heading }}</h1>
+      <h1 class="cu-page-title mb-3">{{ page.heading }}</h1>
       <p class="lead mb-4">
         El Ministerio de Salud Pública publica, institución por institución, el
         <strong>máximo autorizado</strong> de cada tasa moderadora. En {{ page.name }} ese máximo es
@@ -330,12 +330,7 @@ useHead({
   font-size: 0.875rem;
   font-weight: 600;
 }
-.page-title {
-  font-size: clamp(1.5rem, 5vw, 2.1rem);
-  line-height: 1.2;
-  font-weight: 750;
-  text-wrap: balance;
-}
+
 .lead,
 .lead-note,
 .reading-width {

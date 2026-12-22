@@ -12,9 +12,7 @@
                     <v-icon size="32" color="primary">mdi-bank-outline</v-icon>
                   </v-avatar>
                   <div>
-                    <h1 class="text-h5 text-md-h3 font-weight-bold text-white mb-2">
-                      🏦 {{ $t('sucursales.titulo') }}
-                    </h1>
+                    <h1 class="cu-page-title text-white mb-2">🏦 {{ $t('sucursales.titulo') }}</h1>
                     <p class="text-body-1 text-grey-lighten-2 mb-0">
                       {{ $t('sucursales.descripcion') }}
                     </p>

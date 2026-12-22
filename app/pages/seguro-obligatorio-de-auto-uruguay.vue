@@ -18,9 +18,7 @@
         <VIcon start size="small">mdi-car-emergency</VIcon>
         SEGURO OBLIGATORIO
       </VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        Seguro obligatorio de auto (SOA) en Uruguay
-      </h1>
+      <h1 class="cu-page-title mb-4">Seguro obligatorio de auto (SOA) en Uruguay</h1>
       <p class="text-body-1 soa-intro mb-4">
         El SOA es obligatorio para circular y cubre el daño personal, la lesión o la muerte de un
         <strong>tercero</strong>. Las dos cosas que más se malinterpretan: no paga los daños del

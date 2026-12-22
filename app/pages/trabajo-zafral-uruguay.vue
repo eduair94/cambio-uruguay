@@ -2,9 +2,7 @@
   <VContainer class="zafral-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">TRABAJO</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        Trabajo zafral o de temporada: qué te corresponde
-      </h1>
+      <h1 class="cu-page-title mb-4">Trabajo zafral o de temporada: qué te corresponde</h1>
       <p class="cu-lead cu-ink-soft mb-6">
         Entrás a un balneario para el verano, a un comercio por las fiestas o a una zafra: el
         contrato tiene fecha de fin, y eso cambia

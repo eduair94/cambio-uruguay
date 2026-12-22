@@ -5,7 +5,7 @@
         <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6 on-dark">
             <ShareButtons corner :text="$t('mejorCasa.h1')" />
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
+            <h1 class="cu-page-title text-white mb-2">
               {{ $t('mejorCasa.h1') }}
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-3">{{ $t('mejorCasa.subtitle') }}</p>

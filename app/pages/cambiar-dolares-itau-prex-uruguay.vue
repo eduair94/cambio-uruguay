@@ -26,7 +26,7 @@
       <VBtn value="comprar">Tengo pesos</VBtn>
     </VBtnToggle>
 
-    <h1 class="ip-title">
+    <h1 class="cu-page-title ip-title">
       <template v-if="direction === 'comprar'">
         <template v-if="state.kind === 'gain'">
           ¿Tenés pesos y querés dólares? Comprá en Prex:
@@ -675,12 +675,7 @@ useHead(() => ({
 }
 
 .ip-title {
-  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
-  line-height: 1.15;
-  font-weight: 700;
   margin: 0 0 16px;
-  max-width: 24ch;
-  text-wrap: balance;
 }
 .ip-lead {
   font-size: 1.125rem;

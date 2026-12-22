@@ -2,9 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-8">
       <p class="eyebrow">Compras en el exterior · Verificado en agosto de 2026</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
-        Cómo declarar una compra del exterior en Uruguay
-      </h1>
+      <h1 class="cu-page-title mb-3">Cómo declarar una compra del exterior en Uruguay</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">
         El trámite cambia según quién trae el paquete: Correo Uruguayo, un courier privado o una
         plataforma con importación gestionada como Amazon Global o Temu.

@@ -28,6 +28,7 @@ import { descriptionsById, enrichCortacespedRow, summaryOf } from "./classes/cor
 import {
   CORTACESPED_FRESH_DAYS,
   countFreshListings,
+  repairCortacespedListingsTitles,
   saveCortacespedListings,
   saveCortacespedMeta,
 } from "./classes/cortacesped/store";
@@ -178,6 +179,15 @@ export async function main(): Promise<void> {
   const remarked = await markDroppedFacebookRows("cortacespedlistings", available.droppedIds, unavailable);
   if (remarked) console.log(`[cortacesped] facebook no disponibles marcadas: ${remarked}`);
   await saveCortacespedMeta(meta);
+
+  // Own try/catch: an advert this run did not read again keeps its stored title, contact included
+  // (classes/retail/fbTitleStore.ts); failing to clean it must not cost the directory just saved.
+  try {
+    const cleaned = await repairCortacespedListingsTitles(today);
+    if (cleaned) console.log(`[cortacesped] títulos guardados sin contacto: ${cleaned}`);
+  } catch (error) {
+    console.error("[cortacesped] no se pudieron limpiar los títulos guardados", error);
+  }
 
   // Own try/catch: a failure recording price history must never cost the directory just saved.
   try {

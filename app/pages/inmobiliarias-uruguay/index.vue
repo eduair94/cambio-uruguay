@@ -9,7 +9,7 @@
       class="px-0 pb-2"
     />
     <header>
-      <h1>{{ t('title') }}</h1>
+      <h1 class="cu-page-title">{{ t('title') }}</h1>
       <p>{{ t('intro') }}</p>
       <NuxtLink
         :to="localePath('/barrios-alquileres-uruguay')"
@@ -273,8 +273,6 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('descriptio
   overflow-wrap: anywhere;
 }
 .agencies-page h1 {
-  font-size: clamp(1.55rem, 3vw, 2.15rem);
-  line-height: 1.2;
   margin: 0 0 12px;
 }
 .agencies-page h2 {

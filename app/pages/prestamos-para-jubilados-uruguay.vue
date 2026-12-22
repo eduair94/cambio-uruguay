@@ -19,7 +19,7 @@
               <VIcon start size="small">mdi-human-cane</VIcon>
               Préstamos
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+            <h1 class="cu-page-title mb-3">
               Préstamos para jubilados y pensionistas en Uruguay: BPS, BROU y cuánto te pueden
               descontar
             </h1>

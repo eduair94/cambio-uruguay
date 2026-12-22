@@ -13,7 +13,7 @@
               <VIcon start size="small">mdi-wheelchair-accessibility</VIcon>
               BPS
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+            <h1 class="cu-page-title mb-3">
               Jubilación por incapacidad y subsidio transitorio: qué paga el BPS si no podés
               trabajar
             </h1>

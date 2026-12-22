@@ -9,7 +9,7 @@
               <VIcon start size="small">mdi-volume-off</VIcon>
               CONVIVENCIA
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+            <h1 class="cu-page-title mb-3">
               {{ t('heading') }}
             </h1>
             <p class="text-body-1 noise-lead">

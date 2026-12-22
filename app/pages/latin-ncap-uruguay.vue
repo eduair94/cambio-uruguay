@@ -15,7 +15,7 @@
 
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SEGURIDAD</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
+      <h1 class="cu-page-title mb-4">
         Latin NCAP: los ensayos de los autos que se venden en Uruguay
       </h1>
       <p class="lead mb-6">

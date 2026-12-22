@@ -3,7 +3,7 @@
     <!-- Hero -->
     <header class="hero mb-6">
       <p class="eyebrow">Derechos · Cobros indebidos</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
+      <h1 class="cu-page-title mb-2">
         Me cobran algo que no autoricé: cómo frenarlo y a quién reclamar
       </h1>
       <p class="text-body-1 text-medium-emphasis mb-4">

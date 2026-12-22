@@ -1,6 +1,6 @@
 <template>
   <VContainer class="nearby py-6 cu-prose">
-    <h1 class="text-h5 font-weight-bold mb-1">¿Tengo descuento acá?</h1>
+    <h1 class="cu-section-title mb-1">¿Tengo descuento acá?</h1>
     <p class="text-body-2 text-medium-emphasis mb-5">
       Un toque y te digo si el comercio donde estás parado tiene descuento con alguna de tus
       tarjetas.

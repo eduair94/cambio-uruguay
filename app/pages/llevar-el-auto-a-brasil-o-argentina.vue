@@ -7,7 +7,7 @@
             <VIcon start size="small">mdi-car-side</VIcon>
             Auto y frontera
           </VChip>
-          <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+          <h1 class="cu-page-title mb-3">
             Llevar el auto a Brasil o Argentina: la carta verde y los papeles que te piden
           </h1>
           <p class="lead">

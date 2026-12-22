@@ -27,7 +27,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
               <VIcon start size="small">mdi-flash-alert-outline</VIcon>
               Derechos
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+            <h1 class="cu-page-title mb-3">
               Compensación por corte de luz: cuándo UTE tiene que pagarte
             </h1>
             <p class="text-body-1 outage-lead">

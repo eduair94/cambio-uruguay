@@ -1,7 +1,7 @@
 <template>
   <VContainer fluid class="ro-page py-6">
     <div class="ro-head mb-1">
-      <h1 class="text-h5 text-sm-h4 font-weight-bold">Hilos para contestar en Reddit</h1>
+      <h1 class="cu-page-title">Hilos para contestar en Reddit</h1>
       <ShareButtons :url="shareUrl" :text="SHARE_TEXT" variant="tonal" color="primary" />
     </div>
     <p class="text-body-2 text-medium-emphasis mb-2 ro-lead">
@@ -202,7 +202,7 @@
       >
         Cargar más
       </VBtn>
-      <p v-else class="text-caption text-medium-emphasis">No hay más hilos.</p>
+      <p v-else class="text-caption text-medium-emphasis mt-0">No hay más hilos.</p>
       <VPagination
         v-if="pages > 1"
         :model-value="currentPage"

@@ -1,6 +1,6 @@
 <template>
   <v-container class="py-4">
-    <h1 class="text-h5 text-sm-h4 mb-2">
+    <h1 class="cu-page-title mb-2">
       Alternativa web a Bankos: descuentos con tarjeta sin instalar nada
     </h1>
     <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">

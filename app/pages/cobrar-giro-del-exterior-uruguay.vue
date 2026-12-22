@@ -5,7 +5,7 @@
         <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6 on-dark">
             <ShareButtons corner text="Dónde cobrar un giro del exterior en Uruguay" />
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
+            <h1 class="cu-page-title text-white mb-2">
               ¿Dónde cobrar un giro del exterior en Uruguay?
             </h1>
             <p class="hero-sub text-body-1 text-grey-lighten-2 mb-3">

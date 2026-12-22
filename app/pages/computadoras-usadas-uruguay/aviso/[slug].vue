@@ -11,7 +11,7 @@ después el desglose, la comparación y las parecidas).
     <VBreadcrumbs :items="breadcrumbs" class="px-0 mb-2" />
 
     <template v-if="!data || !computer">
-      <h1 class="text-h5 font-weight-bold mb-3">
+      <h1 class="cu-section-title mb-3">
         {{
           failureCode === 404
             ? 'Este aviso ya no está en el directorio'
@@ -43,7 +43,7 @@ después el desglose, la comparación y las parecidas).
         </VCol>
         <VCol cols="12" md="7">
           <p class="pc-kind">{{ kindLine }}</p>
-          <h1 class="text-h5 font-weight-bold mb-2 pc-heading">{{ computer.title }}</h1>
+          <h1 class="cu-section-title mb-2 pc-heading">{{ computer.title }}</h1>
           <p class="text-h4 font-weight-bold mb-1">{{ price.main }}</p>
           <p v-if="price.usd" class="text-body-2 text-medium-emphasis mb-1">
             {{ price.usd }} a la cotización de la corrida

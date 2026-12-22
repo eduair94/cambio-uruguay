@@ -18,7 +18,7 @@
             <div class="d-flex align-center ga-3">
               <VIcon size="36">mdi-email-newsletter</VIcon>
               <div>
-                <h1 class="text-h5 font-weight-bold mb-1">{{ $t('newsletter.title') }}</h1>
+                <h1 class="cu-section-title mb-1">{{ $t('newsletter.title') }}</h1>
                 <p class="text-body-2 mb-0 text-grey-lighten-3">{{ $t('newsletter.subtitle') }}</p>
               </div>
             </div>

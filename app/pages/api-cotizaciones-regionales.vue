@@ -3,7 +3,7 @@
     <!-- Hero -->
     <header class="hero on-dark mb-8">
       <p class="eyebrow">Actualización de la API pública · {{ RELEASE_LABEL }}</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">API de cotizaciones de la región</h1>
+      <h1 class="cu-page-title mb-3">API de cotizaciones de la región</h1>
       <p class="hero-lead text-body-1 mb-4">
         Un equipo de estudiantes de la <strong>Universidad Tecnológica (UTEC)</strong> nos escribió
         contando que ampliaron el alcance de su proyecto académico a las cotizaciones de la región y
@@ -264,7 +264,7 @@
 
     <!-- 6. Límites -->
     <section class="mb-10" aria-labelledby="limites">
-      <h2 id="limites" class="section-heading mb-1">Límites, y qué NO garantiza</h2>
+      <h2 id="limites" class="section-heading mb-3">Límites, y qué NO garantiza</h2>
       <VRow>
         <VCol v-for="limit in LIMITS" :key="limit.title" cols="12" md="6">
           <VCard variant="outlined" class="pa-4 h-100">
@@ -280,7 +280,7 @@
 
     <!-- 7. Ejemplos de uso -->
     <section class="mb-10" aria-labelledby="usos">
-      <h2 id="usos" class="section-heading mb-1">Tres llamadas para empezar</h2>
+      <h2 id="usos" class="section-heading mb-3">Tres llamadas para empezar</h2>
       <pre class="code-block"><code>{{ CURL_EXAMPLES }}</code></pre>
       <p class="text-body-2 mt-3 mb-0">
         Para series largas conviene filtrar por <code>country</code> + <code>market</code> +

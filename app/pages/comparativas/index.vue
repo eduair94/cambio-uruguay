@@ -8,9 +8,7 @@
               <VIcon start size="small">mdi-compare-horizontal</VIcon>
               {{ total }} comparaciones
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
-              Comparativas: cuál conviene entre dos
-            </h1>
+            <h1 class="cu-page-title mb-3">Comparativas: cuál conviene entre dos</h1>
             <p class="text-body-1 index-lead">
               Elegir casi nunca es mirar un ranking entero: es tener dos opciones sobre la mesa y
               querer saber cuál rinde más para lo tuyo. Acá está cada par enfrentado con los mismos

@@ -13,7 +13,7 @@
               <VIcon start size="small">mdi-file-document-check-outline</VIcon>
               TRÁMITE
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+            <h1 class="cu-page-title mb-3">
               Certificado de antecedentes judiciales: cuánto sale hoy y cuál de los dos te piden
             </h1>
             <p class="text-body-1 caj-lead">

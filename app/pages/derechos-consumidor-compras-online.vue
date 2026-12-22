@@ -2,7 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
       <p class="cu-eyebrow">Derechos del consumidor · Compras online · Uruguay</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
+      <h1 class="cu-page-title mb-2">
         Problemas con una compra online: qué podés exigir en cada caso
       </h1>
       <p class="text-body-1 text-medium-emphasis mb-4">
@@ -125,7 +125,7 @@
 
     <!-- Reclamo template -->
     <section v-if="active" class="mb-8">
-      <h2 class="section-heading mb-1">{{ delivery.heading }}</h2>
+      <h2 class="section-heading mb-3">{{ delivery.heading }}</h2>
       <!-- La bajada dice a dónde va lo generado, y no siempre es al comercio: si el remedio elegido
            es concursal, el documento se presenta en el Juzgado (Ley 18.387 art. 95) y ahí la bajada
            pasa a ser una advertencia, no una instrucción de envío. -->

@@ -3,9 +3,7 @@
     <!-- Hero -->
     <header class="hero mb-6">
       <p class="cu-eyebrow">Equipaje de viajero · Julio 2026</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
-        ¿Tu equipaje paga impuesto al entrar a Uruguay?
-      </h1>
+      <h1 class="cu-page-title mb-2">¿Tu equipaje paga impuesto al entrar a Uruguay?</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">
         Esto es sobre lo que <strong>cargás físicamente</strong> al entrar por Carrasco (u otro paso
         fronterizo) — no sobre una compra online. Si lo que buscás es si tu compra por courier paga

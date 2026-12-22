@@ -1,8 +1,6 @@
 <template>
   <v-container class="py-4">
-    <h1 class="text-h5 text-sm-h4 font-weight-bold mb-2">
-      ¿Qué banco tiene más descuentos en Uruguay?
-    </h1>
+    <h1 class="cu-page-title mb-2">¿Qué banco tiene más descuentos en Uruguay?</h1>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 72ch">
       Análisis de los descuentos vigentes de Itaú, BROU, Santander, BBVA, Scotiabank, OCA y ANDA:
       cuántas marcas y locales cubre cada emisor, en cuántas sirve el débito, qué marcas son

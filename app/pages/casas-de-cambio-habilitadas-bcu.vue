@@ -8,9 +8,7 @@
               <VIcon start size="small">mdi-bank-check</VIcon>
               Banco Central del Uruguay
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
-              Casas de cambio habilitadas por el BCU
-            </h1>
+            <h1 class="cu-page-title mb-3">Casas de cambio habilitadas por el BCU</h1>
             <p v-if="hasData" class="cu-lead mt-0">
               El Banco Central lista <strong>{{ byCategory.casa }} casas de cambio</strong> y
               <strong>{{ byCategory.esf }} empresas de servicios financieros</strong> habilitadas

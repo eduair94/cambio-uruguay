@@ -13,9 +13,7 @@
               <VIcon start size="small">mdi-trademark</VIcon>
               Emprender
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
-              Registrar una marca en Uruguay: la tasa va por clase
-            </h1>
+            <h1 class="cu-page-title mb-3">Registrar una marca en Uruguay: la tasa va por clase</h1>
             <p class="text-body-1 trm-lead">
               No hay un precio del trámite. La DNPI cobra
               <strong>una tasa por cada clase</strong> de la Clasificación de Niza que se
