@@ -34,6 +34,8 @@ const EXAMPLE = {
   sources: [{ label: 'Nombre de la norma o ficha', url: 'https://…', publisher: 'Organismo' }],
   faqs: [{ id: 'quien', question: '¿…?', answer: 'Texto plano, sin HTML.' }],
   related: [{ to: '/otra-pagina-del-sitio', label: 'Qué encuentra ahí' }],
+  // Only for what no piece of the kit draws; most pages need none.
+  components: [],
   queries: ['permiso de pesca uruguay'],
   hypothesis: 'Qué se espera y cómo se sabrá en 28 días.',
 }

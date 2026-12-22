@@ -6,9 +6,10 @@
   <section v-if="links.length">
     <h2 class="cu-block-title mb-3">{{ title }}</h2>
     <RowList>
-      <RowItem v-for="link in links" :key="link.to" :to="localePath(link.to)">{{
-        link.label
-      }}</RowItem>
+      <RowItem v-for="link in links" :key="link.to" :to="localePath(link.to)">
+        {{ link.label }}
+        <template v-if="link.note" #subtitle>{{ link.note }}</template>
+      </RowItem>
     </RowList>
   </section>
 </template>

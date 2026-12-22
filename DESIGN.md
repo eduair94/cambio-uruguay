@@ -829,9 +829,9 @@ and one had already lost the rule that kept its source line at the foot.
 
 | The page needs                                   | Use                                                                         | Kept by                       |
 | ------------------------------------------------ | --------------------------------------------------------------------------- | ----------------------------- |
-| A whole editorial page (frame, SEO, FAQ, sources) | `<ContentPage :page>`; recipe: `docs/app/PAGINAS_DE_CONTENIDO.md`           | `contentPages.test.ts`        |
+| A whole editorial page (frame, SEO, FAQ, sources) | `<ContentPage :page>`; recipe and its slots for your own components: `docs/app/PAGINAS_DE_CONTENIDO.md` | `contentPages.test.ts`        |
 | The SEO of a page with its own layout            | `usePageSeo()` (meta, canonical, card, JSON-LD)                             | `pageSeo.test.ts`             |
-| A titled section of a page                       | `<PageSection>` (title, intro, `#note`; it owns the space between blocks)   | `contentPages.test.ts`        |
+| A titled section of a page                       | `<PageSection>` (title, intro, `#note`; it owns the space between blocks; `free` for a component with its own layout) | `contentPages.test.ts`        |
 | What the reader must not miss                    | `<KeyNote>` (`label` or `title`; `tone`)                                    | `pageKit.test.ts`             |
 | Two to four figures in a row                     | `<StatRow>` of `<StatTile>`                                                 | —                             |
 | What a norm says, quoted                         | `<NormCard>`                                                                | —                             |

@@ -9,6 +9,9 @@
   Same markup contract as FaqBlock otherwise (`data-faq-id`, `.faq-dl-item`, dt/dd or accordion)
   and the same FAQPage JSON-LD via `useFaqSchema`, so extractors and the e2e selectors see no
   difference.
+
+  The default slot (`items`) draws the questions some other way; the heading, the ad and the JSON-LD
+  stay here.
 -->
 <template>
   <section class="faq-section" data-testid="faq-block">
@@ -35,7 +38,7 @@
     </dl>
 
     <!-- Compact accordion, for pages that only want the questions visible. -->
-    <FaqPanels v-else :items="items" />
+    <slot v-else :items="items"><FaqPanels :items="items" /></slot>
   </section>
 </template>
 

@@ -13,6 +13,8 @@ import { pageTitle, type PageSeo, type PageSource } from './pageSeo'
 export interface PageLink {
   readonly to: string
   readonly label: string
+  /** What it answers, under the name. In a list, all of them or none. */
+  readonly note?: string
 }
 
 export interface ContentPageMeta extends PageSeo {

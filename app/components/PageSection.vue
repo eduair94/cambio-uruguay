@@ -7,17 +7,22 @@
     </PageSection>
 
   The space between the blocks is the section's (16px): they take no `mt-*` or `mb-*`.
+  `free` hands the body over to a component with its own layout: no gap, no margins touched, no
+  reading measure on its text. The heading, the intro and the space around the section stay.
+
+    <PageSection id="calcular" title="Cuánto te toca" free><SeveranceCalculator /></PageSection>
+
   `id` is the anchor other pages and the search box link to: short, in Spanish, never changed.
 -->
 <template>
   <section :id="id" class="mb-10">
-    <h2 class="cu-section-title mb-2">
+    <h2 class="cu-section-title" :class="intro || $slots.intro ? 'mb-2' : 'mb-4'">
       <slot name="title">{{ title }}</slot>
     </h2>
     <p v-if="intro || $slots.intro" class="text-medium-emphasis mb-4">
       <slot name="intro">{{ intro }}</slot>
     </p>
-    <div class="page-section__body"><slot /></div>
+    <div :class="free ? 'page-free' : 'page-section__body'"><slot /></div>
     <p v-if="note || $slots.note" class="text-body-2 text-medium-emphasis mt-4">
       <slot name="note">{{ note }}</slot>
     </p>
@@ -33,8 +38,10 @@ withDefaults(
     intro?: string
     /** The small print under the blocks. The `note` slot when it carries links. */
     note?: string
+    /** The body is a component that lays itself out. */
+    free?: boolean
   }>(),
-  { id: undefined, title: '', intro: '', note: '' }
+  { id: undefined, title: '', intro: '', note: '', free: false }
 )
 </script>
 
