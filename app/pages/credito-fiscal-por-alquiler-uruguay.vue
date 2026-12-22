@@ -125,10 +125,6 @@ import {
 const localePath = useLocalePath()
 
 // The colour tells the law from the regulation at a glance, which is what the page is about.
-const BASIS_COLOR: Record<RentCreditBasis, string> = {
-  ley: 'primary',
-  decreto: 'indigo',
-  resolucion: 'blue-grey',
-  dgi: 'blue-grey',
-}
+// What the DGI adds on its own stays neutral.
+const BASIS_COLOR: Partial<Record<RentCreditBasis, string>> = { ley: 'primary', decreto: 'info' }
 </script>

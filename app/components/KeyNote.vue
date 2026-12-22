@@ -15,8 +15,8 @@
     <div class="d-flex align-start">
       <VIcon :icon="icon" :color="tone" class="mr-3 mt-1" aria-hidden="true" />
       <div class="key-note__body">
-        <p v-if="label" class="key-note__label cu-eyebrow">{{ label }}</p>
-        <p v-if="title" class="key-note__title">{{ title }}</p>
+        <p v-if="label" class="key-note__label cu-eyebrow mb-0">{{ label }}</p>
+        <p v-if="title" class="key-note__title mb-0">{{ title }}</p>
         <slot name="block">
           <p><slot /></p>
         </slot>

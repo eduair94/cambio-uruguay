@@ -49,6 +49,19 @@ for (const path of KIT_PAGES) {
   })
 }
 
+test('the last paragraph of a card leaves no room under it', async ({ page }) => {
+  await page.goto('/credito-fiscal-por-alquiler-uruguay')
+  const paddings = await page.locator('#requisitos .surface-card').evaluateAll(cards =>
+    cards.map(card => {
+      const box = card.getBoundingClientRect()
+      const last = [...card.querySelectorAll('p')].at(-1)!.getBoundingClientRect()
+      return box.bottom - last.bottom - parseFloat(getComputedStyle(card).paddingBottom)
+    })
+  )
+  expect(paddings.length).toBeGreaterThan(3)
+  for (const extra of paddings) expect(extra).toBeLessThan(3)
+})
+
 test('/credito-fiscal-por-alquiler-uruguay: its own calculator answers', async ({ page }) => {
   await page.goto('/credito-fiscal-por-alquiler-uruguay')
   const calculator = page.locator('#calcular')

@@ -83,7 +83,9 @@ withDefaults(
 .surface-card :deep(p) {
   margin-bottom: 12px;
 }
-.surface-card :deep(p:last-child) {
+.surface-card :deep(p:last-child),
+/* VCard closes with an empty span after the slot. */
+.surface-card :deep(p:has(+ .v-card__underlay)) {
   margin-bottom: 0;
 }
 
