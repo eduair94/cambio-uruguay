@@ -19,8 +19,8 @@ import {
   solarResults,
   solarStateFromQuery,
   solarSystemPrice,
-  solarUsdRange,
 } from '../../utils/solarDirectory'
+import { solarUsdRange } from '../../utils/solarFormat'
 
 const state = (over: Partial<SolarState> = {}): SolarState => ({ ...SOLAR_DEFAULT_STATE, ...over })
 const names = (over: Partial<SolarState>) => solarResults(state(over)).companies.map(c => c.id)

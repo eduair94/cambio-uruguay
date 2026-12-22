@@ -406,35 +406,53 @@ export interface UteBillResult {
 
 const round2 = (n: number): number => Math.round(n * 100) / 100
 
+/** Uno solo para todos: `toLocaleString` arma uno por llamada y tarda 25 veces más. */
+const NUMBER_FORMAT = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 3 })
+
 /** Un número suelto dentro de un texto, con coma decimal: `3.5` -> `'3,5'`. */
-const num = (n: number): string => n.toLocaleString('es-UY', { maximumFractionDigits: 3 })
+const num = (n: number): string => NUMBER_FORMAT.format(n)
+
+/** La energía de un tramo o de una franja, en números: el texto lo arma quien lo muestra. */
+interface EnergyCharge {
+  label: string
+  kwh: number
+  pricePerKwh: number
+}
+
+function simpleEnergyCharges(kwh: number): EnergyCharge[] {
+  const charges: EnergyCharge[] = []
+  let remaining = Math.max(0, kwh)
+  let floor = 0
+  for (const b of uteTariff('simple').brackets as readonly EnergyBracket[]) {
+    if (remaining <= 0) break
+    const span = b.upTo === null ? Infinity : b.upTo - floor
+    const take = Math.min(remaining, span)
+    charges.push({ label: `Energía — ${b.label}`, kwh: take, pricePerKwh: b.pricePerKwh })
+    remaining -= take
+    floor = b.upTo ?? floor
+  }
+  return charges
+}
+
+const chargeAmount = (c: EnergyCharge): number => round2(c.kwh * c.pricePerKwh)
+
+const chargeLine = (c: EnergyCharge): UteBillLine => ({
+  label: c.label,
+  amount: chargeAmount(c),
+  taxed: true,
+  detail: `${num(round2(c.kwh))} kWh × $ ${num(c.pricePerKwh)}`,
+})
 
 /**
  * Costo de la energía en la Simple, aplicando los escalones de forma progresiva.
  * Devuelve también el desglose para que la página pueda mostrar dónde se fue la plata.
  */
 export function simpleEnergyCost(kwh: number): { total: number; parts: UteBillLine[] } {
-  const brackets = uteTariff('simple').brackets as readonly EnergyBracket[]
-  const parts: UteBillLine[] = []
-  let remaining = Math.max(0, kwh)
-  let floor = 0
-  let total = 0
-  for (const b of brackets) {
-    if (remaining <= 0) break
-    const span = b.upTo === null ? Infinity : b.upTo - floor
-    const take = Math.min(remaining, span)
-    const amount = take * b.pricePerKwh
-    total += amount
-    parts.push({
-      label: `Energía — ${b.label}`,
-      amount: round2(amount),
-      taxed: true,
-      detail: `${num(round2(take))} kWh × $ ${num(b.pricePerKwh)}`,
-    })
-    remaining -= take
-    floor = b.upTo ?? floor
+  const charges = simpleEnergyCharges(kwh)
+  return {
+    total: round2(charges.reduce((n, c) => n + c.kwh * c.pricePerKwh, 0)),
+    parts: charges.map(chargeLine),
   }
-  return { total: round2(total), parts }
 }
 
 /** Reparte el consumo entre las franjas de una tarifa horaria, normalizando porcentajes locos. */
@@ -460,58 +478,67 @@ export function splitBands(
   }
 }
 
+function energyCharges(tariff: UteTariff, input: UteBillInput): EnergyCharge[] {
+  if (tariff.brackets) return simpleEnergyCharges(input.kwh)
+  if (!tariff.bands) return []
+  const { punta, llano, valle } = tariff.bands
+  const split = splitBands(input, valle !== undefined)
+  const charges = [
+    { label: 'Energía — punta', kwh: split.punta, pricePerKwh: punta },
+    {
+      label: valle === undefined ? 'Energía — fuera de punta' : 'Energía — llano',
+      kwh: split.llano,
+      pricePerKwh: llano,
+    },
+  ]
+  if (valle !== undefined) {
+    charges.push({ label: 'Energía — valle (00 a 07)', kwh: split.valle, pricePerKwh: valle })
+  }
+  return charges
+}
+
+const powerAmount = (tariff: UteTariff, potenciaKw: number): number =>
+  round2(Math.max(0, potenciaKw) * tariff.potenciaPerKw)
+
+function billTotals(tariff: UteTariff, input: UteBillInput, charges: readonly EnergyCharge[]) {
+  const untaxed = round2(tariff.cargoFijo)
+  const taxedBase = round2(
+    charges.reduce((n, c) => n + chargeAmount(c), powerAmount(tariff, input.potenciaKw))
+  )
+  const iva = round2(taxedBase * UTE_IVA_RATE)
+  return { untaxed, taxedBase, iva, total: round2(untaxed + taxedBase + iva) }
+}
+
+/**
+ * Sólo el total de `estimateUteBill`, sin armar los renglones: para quien calcula miles de facturas
+ * de una vez, como la calculadora de paneles solares.
+ */
+export function uteBillTotal(tariffId: UteTariffId, input: UteBillInput): number {
+  const tariff = uteTariff(tariffId)
+  return billTotals(tariff, input, energyCharges(tariff, input)).total
+}
+
 /** Calcula la factura mensual de una tarifa concreta. */
 export function estimateUteBill(tariffId: UteTariffId, input: UteBillInput): UteBillResult {
   const tariff = uteTariff(tariffId)
+  const charges = energyCharges(tariff, input)
+  const totals = billTotals(tariff, input, charges)
   const lines: UteBillLine[] = [
-    { label: 'Cargo fijo', amount: round2(tariff.cargoFijo), taxed: false },
+    { label: 'Cargo fijo', amount: totals.untaxed, taxed: false },
     {
       label: 'Potencia contratada',
-      amount: round2(Math.max(0, input.potenciaKw) * tariff.potenciaPerKw),
+      amount: powerAmount(tariff, input.potenciaKw),
       taxed: true,
       detail: `${num(input.potenciaKw)} kW × $ ${num(tariff.potenciaPerKw)}`,
     },
+    ...charges.map(chargeLine),
   ]
-
-  if (tariff.brackets) {
-    lines.push(...simpleEnergyCost(input.kwh).parts)
-  } else if (tariff.bands) {
-    const split = splitBands(input, tariff.bands.valle !== undefined)
-    lines.push({
-      label: 'Energía — punta',
-      amount: round2(split.punta * tariff.bands.punta),
-      taxed: true,
-      detail: `${num(split.punta)} kWh × $ ${num(tariff.bands.punta)}`,
-    })
-    lines.push({
-      label: tariff.bands.valle === undefined ? 'Energía — fuera de punta' : 'Energía — llano',
-      amount: round2(split.llano * tariff.bands.llano),
-      taxed: true,
-      detail: `${num(split.llano)} kWh × $ ${num(tariff.bands.llano)}`,
-    })
-    if (tariff.bands.valle !== undefined) {
-      lines.push({
-        label: 'Energía — valle (00 a 07)',
-        amount: round2(split.valle * tariff.bands.valle),
-        taxed: true,
-        detail: `${num(split.valle)} kWh × $ ${num(tariff.bands.valle)}`,
-      })
-    }
-  }
-
-  const untaxed = round2(lines.filter(l => !l.taxed).reduce((n, l) => n + l.amount, 0))
-  const taxedBase = round2(lines.filter(l => l.taxed).reduce((n, l) => n + l.amount, 0))
-  const iva = round2(taxedBase * UTE_IVA_RATE)
-  const total = round2(untaxed + taxedBase + iva)
 
   return {
     tariff,
     lines,
-    untaxed,
-    taxedBase,
-    iva,
-    total,
-    effectiveKwhCost: input.kwh > 0 ? round2(total / input.kwh) : 0,
+    ...totals,
+    effectiveKwhCost: input.kwh > 0 ? round2(totals.total / input.kwh) : 0,
     ineligibleReason:
       input.potenciaKw < tariff.potenciaRange.min
         ? `Requiere potencia contratada de al menos ${num(tariff.potenciaRange.min)} kW.`

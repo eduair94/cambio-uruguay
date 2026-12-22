@@ -186,7 +186,7 @@ export async function harvestWooStore(
       const body = await fetchText(url, {
         retries: 2,
         timeoutMs: 30_000,
-        headers: { accept: "application/json" },
+        headers: { accept: "application/json", ...(store.userAgent ? { "user-agent": store.userAgent } : {}) },
       });
       const products = parseWooProducts(body);
       if (!products) break;

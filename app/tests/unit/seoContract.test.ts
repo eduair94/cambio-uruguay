@@ -308,6 +308,8 @@ const NOINDEXED = [
   // un filtro o el orden A–Z se salen, como /guias.
   'paginas/[tema].vue',
   'paginas/index.vue',
+  // Equipos solares: la URL limpia se indexa; filtros, páginas y la espera del primer relevamiento no.
+  'paneles-solares-uruguay/equipos.vue',
   // La ficha por articulo del SIPC es INDEXABLE cuando la muestra alcanza; opta
   // por salir solo cuando menos de 30 locales del pais declaran ese articulo,
   // porque ahi la pagina no puede prometer la comparacion que promete su titulo.

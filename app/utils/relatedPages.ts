@@ -530,6 +530,14 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/tarjetas-de-credito-uruguay',
     '/dolar-hoy',
   ],
+  // Paneles solares: quién los instala, la factura que quieren bajar, con qué plata, y dónde
+  // ponerla si los paneles no convienen.
+  '/herramientas/calculadora-paneles-solares': [
+    '/paneles-solares-uruguay',
+    '/factura-de-ute-uruguay',
+    '/prestamos-uruguay',
+    '/inversiones-uruguay',
+  ],
   '/herramientas/calculadora-plazo-fijo': [
     '/inversiones-uruguay',
     '/impuestos-inversiones-uruguay',
@@ -677,6 +685,12 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/estafas-uruguay',
     '/venta-viviendas-uruguay',
     '/equipar-casa-uruguay',
+  ],
+  '/paneles-solares-uruguay/equipos': [
+    '/factura-de-ute-uruguay',
+    '/estafas-uruguay',
+    '/tiendas-online-uruguay',
+    '/equipar-casa-uruguay/productos',
   ],
   '/computadoras-usadas-uruguay': [
     '/estafas-uruguay',

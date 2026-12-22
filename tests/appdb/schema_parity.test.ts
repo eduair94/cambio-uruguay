@@ -50,6 +50,8 @@ import { CortacespedListingModel } from "../../classes/models/CortacespedListing
 import { CarPartListingModel } from "../../classes/models/CarPartListing";
 import { CarPartMetaModel } from "../../classes/models/CarPartMeta";
 import { CortacespedMetaModel } from "../../classes/models/CortacespedMeta";
+import { SolarListingModel } from "../../classes/models/SolarListing";
+import { SolarMetaModel } from "../../classes/models/SolarMeta";
 import { MotoCatalogModel } from "../../classes/models/MotoCatalog";
 import { MotoCatalogMetaModel } from "../../classes/models/MotoCatalogMeta";
 import { MotoMarketSnapshotModel } from "../../classes/models/MotoMarketSnapshot";
@@ -468,6 +470,16 @@ describe("app-Mongo schema parity", () => {
     expect(Object.keys(CortacespedMetaModel.schema.obj).sort()).toEqual(appFields(appModel("CortacespedMeta")).sort());
     expect(CortacespedMetaModel.collection.name).toBe("cortacespedmetas");
     expect(appModel("CortacespedMeta")).toContain("'cortacespedmetas'");
+  });
+
+  it("las dos colecciones de equipos solares declaran exactamente los campos del app", () => {
+    // /paneles-solares-uruguay/equipos: mismas dos reglas que cortadoras.
+    expect(Object.keys(SolarListingModel.schema.obj).sort()).toEqual(appFields(appModel("SolarListing")).sort());
+    expect(SolarListingModel.collection.name).toBe("solarlistings");
+    expect(appModel("SolarListing")).toContain("'solarlistings'");
+    expect(Object.keys(SolarMetaModel.schema.obj).sort()).toEqual(appFields(appModel("SolarMeta")).sort());
+    expect(SolarMetaModel.collection.name).toBe("solarmetas");
+    expect(appModel("SolarMeta")).toContain("'solarmetas'");
   });
 
   it("TransportSnapshot declares exactly the app's top-level fields", () => {

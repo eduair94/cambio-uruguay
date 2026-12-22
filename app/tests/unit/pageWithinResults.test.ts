@@ -18,6 +18,7 @@ import { normalizeCarRiskQuery } from '~/utils/carsRisk'
 import { carPartsNormalizeQuery } from '~/utils/carPartsDirectory'
 import { computerDealNormalizeQuery, computerNormalizeQuery } from '~/utils/computadoras'
 import { cortacespedNormalizeQuery } from '~/utils/cortacesped'
+import { solarEquipmentNormalize } from '~/utils/solarEquipment'
 import { equiparProductosNormalize } from '~/utils/equiparProductos'
 import { motoNormalizeQuery } from '~/utils/motos'
 import { normalizePropertySalesQuery } from '~/utils/propertySales'
@@ -70,6 +71,7 @@ describe('los directorios leen la página igual', () => {
       (pagina: string) => computerDealNormalizeQuery({ pagina }).pagina,
     ],
     ['cortadoras', (pagina: string) => cortacespedNormalizeQuery({ pagina }).pagina],
+    ['equipos solares', (pagina: string) => solarEquipmentNormalize({ pagina }).pagina],
     ['repuestos', (pagina: string) => carPartsNormalizeQuery({ pagina }).pagina],
     ['equipar', (page: string) => equiparProductosNormalize({ page }).page],
   ])('%s: la página 600 es la 600', (_name, read) => {
@@ -89,6 +91,7 @@ describe('los directorios leen la página igual', () => {
       'pages/computadoras-usadas-uruguay/index.vue',
       'pages/oportunidades-computadoras-usadas-uruguay.vue',
       'pages/cortadoras-de-cesped-uruguay.vue',
+      'pages/paneles-solares-uruguay/equipos.vue',
       'components/repuestos/Directory.vue',
       'components/equipar/Directorio.vue',
     ]) {

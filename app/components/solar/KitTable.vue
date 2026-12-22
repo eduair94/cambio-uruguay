@@ -34,7 +34,8 @@
 
 <script setup lang="ts">
 import { hostnameOf } from '~/utils/outboundUtm'
-import { SOLAR_KITS, SOLAR_VAT_LABEL, solarSellerName, solarUsd } from '~/utils/solarDirectory'
+import { SOLAR_KITS, SOLAR_VAT_LABEL, solarSellerName } from '~/utils/solarDirectory'
+import { solarUsd } from '~/utils/solarFormat'
 
 defineProps<{ checkedLabel: string }>()
 </script>

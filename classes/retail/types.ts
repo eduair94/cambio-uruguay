@@ -96,6 +96,12 @@ export interface RetailStore {
    * product_type still has to clear `exclude`, same as any other listing.
    */
   productTypeInTitle?: boolean;
+  /**
+   * WooCommerce only: the User-Agent for this shop, in place of the shared browser one. For a server
+   * that closes the connection on a client that says it is Chrome and is not, and answers a client
+   * that says who it is.
+   */
+  userAgent?: string;
   /** `sitemap` adapter only: the store's product sitemap (or its index). */
   sitemapUrl?: string;
   enabled: boolean;

@@ -23,6 +23,7 @@ import {
   estimateUteBill,
   simpleEnergyCost,
   splitBands,
+  uteBillTotal,
   uteTariff,
 } from '../../utils/householdBills'
 
@@ -98,6 +99,24 @@ describe('IVA', () => {
     const bill = estimateUteBill('simple', input())
     const naive = (bill.untaxed + bill.taxedBase) * (1 + UTE_IVA_RATE)
     expect(bill.total).toBeLessThan(naive)
+  })
+})
+
+describe('sólo el total', () => {
+  it('da lo mismo que la factura entera, y la suma de sus renglones con IVA', () => {
+    for (const { id } of UTE_TARIFFS)
+      for (const kwh of [0, 37.5, 100, 333.33, 600, 1_250])
+        for (const [puntaPct, vallePct] of [
+          [20, 15],
+          [80, 80],
+        ] as const) {
+          const data = input({ kwh, puntaPct, vallePct })
+          const bill = estimateUteBill(id, data)
+          const taxed = bill.lines.filter(l => l.taxed).reduce((n, l) => n + l.amount, 0)
+          const untaxed = bill.lines.filter(l => !l.taxed).reduce((n, l) => n + l.amount, 0)
+          expect(uteBillTotal(id, data)).toBe(bill.total)
+          expect(bill.total).toBeCloseTo(untaxed + taxed * (1 + UTE_IVA_RATE), 1)
+        }
   })
 })
 

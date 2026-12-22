@@ -8,7 +8,14 @@
 // (`trackSortChange`), con la misma regla.
 
 export type FilterDirectory =
-  'alquileres' | 'ventas' | 'autos' | 'motos' | 'computadoras' | 'cortacesped' | 'repuestos'
+  | 'alquileres'
+  | 'ventas'
+  | 'autos'
+  | 'motos'
+  | 'computadoras'
+  | 'cortacesped'
+  | 'repuestos'
+  | 'solar'
 
 /**
  * Lo que no es un filtro: paginación, orden y vista. Además el punto de referencia de alquileres

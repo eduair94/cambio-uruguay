@@ -29,6 +29,9 @@ export type EquiparRegime = "modelo" | "commodity";
  *
  * `"jardin"` is the fourth: tractores y cortadoras de césped (`classes/cortacesped/registry.ts`),
  * behind /cortadoras-de-cesped-uruguay. Same rule.
+ *
+ * `"solar"` is the fifth: paneles, inversores, baterías y kits (`classes/solar/registry.ts`), behind
+ * /paneles-solares-uruguay/equipos. Same rule.
  */
 export type EquiparRoom =
   | "cocina"
@@ -38,7 +41,8 @@ export type EquiparRoom =
   | "limpieza"
   | "movilidad"
   | "productos-vida"
-  | "jardin";
+  | "jardin"
+  | "solar";
 
 export interface EquiparVariant {
   key: string;

@@ -1693,6 +1693,7 @@ export const guideHubs: readonly GuideHub[] = [
       'canasta-fin-de-ano-bps-uruguay',
       'cuanto-cuesta-un-sepelio-uruguay',
       'precio-supergas-garrafa-uruguay',
+      'conviene-poner-paneles-solares-uruguay',
     ],
     resources: [
       {
@@ -1829,6 +1830,17 @@ export const guideHubs: readonly GuideHub[] = [
         label: 'Paneles solares',
         description: 'Empresas que instalan, dónde trabajan y qué precios publican.',
         to: '/paneles-solares-uruguay',
+      },
+      {
+        label: 'Precios de equipos solares',
+        description:
+          'Paneles, inversores, baterías y kits publicados, con el precio por watt y por kWh.',
+        to: '/paneles-solares-uruguay/equipos',
+      },
+      {
+        label: 'Calculadora de paneles solares',
+        description: 'Si conviene poner paneles en tu casa, según lo que consumís y tu tarifa.',
+        to: '/herramientas/calculadora-paneles-solares',
       },
       {
         label: 'Factura de OSE',
