@@ -53,6 +53,29 @@ describe('servicio del trayecto', () => {
     expect(get).toHaveBeenCalledTimes(2)
   })
 
+  it('un corte de conexión se reintenta una vez, y el registro dice el motivo sin la URL', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const corte = new TypeError('fetch failed https://brouter.de/?lonlats=-56.1', {
+      cause: { code: 'ECONNRESET' },
+    })
+    const osrm = vi.fn().mockResolvedValue(leg)
+    const vuelve = vi.fn().mockRejectedValueOnce(corte).mockResolvedValue(brouter())
+    expect(await createTrayectoService(vuelve, osrm).ruta(A, B)).toMatchObject({ km: 6.3 })
+    expect(osrm).not.toHaveBeenCalled()
+    expect(warn).not.toHaveBeenCalled()
+
+    const cortado = vi.fn().mockRejectedValue(corte)
+    expect(await createTrayectoService(cortado, osrm).ruta(A, B)).toMatchObject({ subidas: null })
+    expect(cortado).toHaveBeenCalledTimes(2)
+    expect(String(warn.mock.calls[0])).toContain('ECONNRESET')
+    expect(String(warn.mock.calls[0])).not.toContain('lonlats')
+
+    const malo = vi.fn().mockRejectedValue(new TrayectoError(503, 502))
+    await createTrayectoService(malo, osrm).ruta(A, B)
+    expect(malo).toHaveBeenCalledTimes(1)
+    expect(String(warn.mock.calls[1])).toContain('http 502')
+  })
+
   it('sin ninguno de los dos lo dice, y no lo guarda', async () => {
     const get = vi.fn().mockResolvedValue({ features: [] })
     const service = createTrayectoService(get, vi.fn().mockResolvedValue(null))

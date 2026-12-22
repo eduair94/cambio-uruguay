@@ -46,7 +46,11 @@ const BROUTER_ATTRIBUTION = {
 }
 
 export class TrayectoError extends Error {
-  constructor(readonly statusCode: 429 | 503) {
+  constructor(
+    readonly statusCode: 429 | 503,
+    /** El HTTP que contestó el servicio, sólo para el registro. */
+    readonly upstream?: number
+  ) {
     super(statusCode === 429 ? 'Limit reached' : 'Temporarily unavailable')
   }
 }
@@ -76,11 +80,21 @@ const fetchJson: FetchJson = async url => {
   })
   if (!response.ok) {
     await response.body?.cancel().catch(() => undefined)
-    throw new TrayectoError(503)
+    throw new TrayectoError(503, response.status)
   }
   const text = await response.text()
   if (text.length > MAX_BODY) throw new TrayectoError(503)
   return JSON.parse(text)
+}
+
+/** `fetch` tira un TypeError cuando la conexión se corta; un tope de tiempo o un HTTP malo, no. */
+const esCorteDeRed = (error: unknown) => error instanceof TypeError
+
+/** Por qué falló, para el registro: un código o un nombre, nunca el mensaje (puede traer la URL). */
+function motivo(error: unknown): string {
+  if (error instanceof TrayectoError) return `http ${error.upstream ?? 'sin datos'}`
+  const code = ((error as Error | null)?.cause as { code?: unknown } | undefined)?.code
+  return typeof code === 'string' ? code : ((error as Error | null)?.name ?? 'desconocido')
 }
 
 const failed = (reason: string): TrayectoResponse => ({
@@ -149,14 +163,21 @@ export function createTrayectoService(
 
   async function track(from: LatLng, to: LatLng): Promise<Track | null> {
     const lonlats = [from, to].map(p => `${p.lng},${p.lat}`).join('%7C')
-    const main = await get(
-      `${BROUTER_URL}?lonlats=${lonlats}&profile=trekking&alternativeidx=0&format=geojson`
-    )
-      .then(brouterTrack)
-      .catch(() => null)
-    if (main) return main
+    const url = `${BROUTER_URL}?lonlats=${lonlats}&profile=trekking&alternativeidx=0&format=geojson`
+    let causa = 'respuesta sin ruta'
+    try {
+      // Un corte de conexión se reintenta una vez: sin BRouter no hay subidas.
+      const raw = await get(url).catch(error => {
+        if (esCorteDeRed(error)) return get(url)
+        throw error
+      })
+      const main = brouterTrack(raw)
+      if (main) return main
+    } catch (error) {
+      causa = motivo(error)
+    }
     // Que el respaldo tape a BRouter no puede ser mudo: sin él no hay subidas. Nunca los puntos.
-    console.warn('[movilidad.trayecto] BRouter sin ruta; se usa OSRM, sin altura')
+    console.warn(`[movilidad.trayecto] BRouter sin ruta (${causa}); se usa OSRM, sin altura`)
     const leg = await osrm(
       'routed-bike',
       { lat: from.lat, lon: from.lng },
