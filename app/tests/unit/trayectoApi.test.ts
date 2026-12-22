@@ -88,10 +88,63 @@ describe('servicio del trayecto', () => {
 
   it('el buscador pide sólo Uruguay, y una caída no es «no lo encontramos»', async () => {
     const get = vi.fn().mockResolvedValue({ features: [] })
-    expect(await createTrayectoService(get, vi.fn()).buscar('Ejido 1234')).toEqual([])
+    const nada = vi.fn().mockResolvedValue([])
+    const service = createTrayectoService(get, vi.fn(), Date.now, nada)
+    expect(await service.buscar('Ejido 1234')).toEqual([])
     expect(get.mock.calls[0]![0]).toContain('countrycode=UY')
-    const down = createTrayectoService(vi.fn().mockRejectedValue(new Error('x')), vi.fn())
+    const falla = vi.fn().mockRejectedValue(new Error('x'))
+    const down = createTrayectoService(falla, vi.fn(), Date.now, falla)
     await expect(down.buscar('Ejido 1234')).rejects.toBeInstanceOf(TrayectoError)
+  })
+
+  const ESQUINA = { id: 'g1', label: 'Rivera & Soca, Montevideo', lat: -34.90313, lng: -56.15602 }
+  const EJIDO = {
+    features: [
+      {
+        properties: { countrycode: 'UY', osm_type: 'N', osm_id: 1, name: 'Ejido 1234' },
+        geometry: { coordinates: [-56.18652, -34.90789] },
+      },
+    ],
+  }
+
+  it('una esquina va a Google; una dirección se queda en Photon', async () => {
+    const get = vi.fn().mockResolvedValue(EJIDO)
+    const google = vi.fn().mockResolvedValue([ESQUINA])
+    const service = createTrayectoService(get, vi.fn(), Date.now, google)
+    expect(await service.buscar('rivera y soca')).toEqual([ESQUINA])
+    expect(get).not.toHaveBeenCalled()
+    expect(await service.buscar('ejido 1234')).toMatchObject([{ label: 'Ejido 1234' }])
+    expect(google).toHaveBeenCalledTimes(1)
+  })
+
+  it('cada buscador cubre al otro cuando no encuentra o no contesta', async () => {
+    const google = vi.fn().mockResolvedValue([ESQUINA])
+    const caido = vi.fn().mockRejectedValue(new Error('x'))
+    const vacio = vi.fn().mockResolvedValue({ features: [] })
+    for (const get of [caido, vacio])
+      expect(
+        await createTrayectoService(get, vi.fn(), Date.now, google).buscar('Ejido 1234')
+      ).toEqual([ESQUINA])
+    const sinGoogle = createTrayectoService(
+      vi.fn().mockResolvedValue(EJIDO),
+      vi.fn(),
+      Date.now,
+      caido
+    )
+    expect(await sinGoogle.buscar('rivera y soca')).toMatchObject([{ label: 'Ejido 1234' }])
+  })
+
+  it('si uno dice que no hay nada y el otro se cae, es «no lo encontramos» y queda en el log', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const service = createTrayectoService(
+      vi.fn().mockResolvedValue({ features: [] }),
+      vi.fn(),
+      Date.now,
+      vi.fn().mockRejectedValue(new Error('PRIVATE Ejido 1234'))
+    )
+    expect(await service.buscar('Ejido 1234')).toEqual([])
+    expect(warn).toHaveBeenCalledOnce()
+    expect(JSON.stringify(warn.mock.calls[0])).not.toContain('Ejido')
   })
 })
 

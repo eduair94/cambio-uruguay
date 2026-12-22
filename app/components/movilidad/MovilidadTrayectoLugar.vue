@@ -14,7 +14,7 @@
     :hide-no-data="!noData"
     item-title="label"
     item-value="id"
-    placeholder="Calle y número, o un lugar"
+    placeholder="Calle y número, esquina o lugar"
     return-object
     no-filter
     clearable
@@ -83,8 +83,7 @@ async function buscar(text: string) {
     })
     if (request !== current) return
     items.value = found.items
-    if (!found.items.length)
-      noData.value = 'No lo encontramos. Si es una esquina, tocala en el mapa.'
+    if (!found.items.length) noData.value = 'No lo encontramos. Tocá el punto en el mapa.'
   } catch {
     if (request === current)
       noData.value = 'El buscador no contesta ahora. Tocá el punto en el mapa.'

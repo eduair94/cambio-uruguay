@@ -1,8 +1,9 @@
 // El trayecto en el mapa del asesor "¿Cuál te conviene?" (bicicletas y monopatines eléctricos): dos
 // puntos → kilómetros por día y subidas, que es lo que el asesor pregunta y casi nadie sabe de memoria.
 //
-// Todo sobre servicios abiertos y gratuitos con datos de OpenStreetMap: la ruta y la altura las da
-// BRouter (perfil de bicicleta), el respaldo sin altura es OSRM de FOSSGIS y el buscador es Photon.
+// Sobre servicios abiertos y gratuitos con datos de OpenStreetMap: la ruta y la altura las da BRouter
+// (perfil de bicicleta), el respaldo sin altura es OSRM de FOSSGIS y el buscador es Photon. Lo único
+// que sale de ahí son las esquinas, que Photon no conoce: ésas las resuelve Google.
 // Los llama el servidor (server/utils/trayecto.ts); acá está sólo la cuenta, sin red.
 import { parseRentalReferencePoint } from './rentalDistance'
 import { haversineKm, type LatLng } from './nearbyRates'
@@ -170,6 +171,23 @@ export function parseTrayectoPunto(value: unknown): LatLng | null {
 
 export const trayectoPuntoParam = (point: LatLng): string =>
   `${point.lat.toFixed(5)},${point.lng.toFixed(5)}`
+
+/** «18 de Julio y Ejido», «Rivera esq. Soca», «Rivera & Soca»: Photon no resuelve cruces de calles. */
+export const trayectoEsEsquina = (text: string): boolean =>
+  /\S\s+(?:y|e|esq\.?|esquina)\s+\S{2}|\S\s*&\s*\S/i.test(text)
+
+/** Lo que devolvió Google, con los cruces («Rivera & Soca») antes que los comercios de la esquina. */
+export function trayectoLugaresDeGoogle(
+  items: readonly (LatLng & { label: string })[],
+  limit = 5
+): TrayectoLugar[] {
+  const cruce = (label: string) => (label.includes('&') ? 0 : 1)
+  return items
+    .map(({ label, lat, lng }) => ({ id: `g${trayectoPuntoParam({ lat, lng })}`, label, lat, lng }))
+    .filter((item, i, all) => all.findIndex(other => other.label === item.label) === i)
+    .sort((a, b) => cruce(a.label) - cruce(b.label))
+    .slice(0, limit)
+}
 
 interface PhotonFeature {
   properties?: Record<string, unknown>

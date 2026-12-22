@@ -5,8 +5,10 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   parseTrayectoPunto,
+  trayectoEsEsquina,
   trayectoKmDia,
   trayectoLugares,
+  trayectoLugaresDeGoogle,
   trayectoPuntoParam,
   trayectoSubidas,
   type TrayectoCoord,
@@ -123,5 +125,27 @@ describe('lugares de Photon', () => {
       })
     ).toEqual([])
     expect(trayectoLugares(null)).toEqual([])
+  })
+})
+
+describe('las esquinas', () => {
+  it('reconoce un cruce y no una dirección ni un lugar', () => {
+    for (const text of ['18 de Julio y Ejido', 'rivera esq. soca', 'Rivera esquina Soca', 'A & B'])
+      expect(trayectoEsEsquina(text), text).toBe(true)
+    for (const text of ['Ejido 1234', 'Yaguarón 1300', 'Tres Cruces', '18 de julio y'])
+      expect(trayectoEsEsquina(text), text).toBe(false)
+  })
+  it('pone el cruce antes que el comercio de la esquina, sin repetir nombres', () => {
+    const at = (label: string, lat: number) => ({ label, lat, lng: -56.156 })
+    const found = trayectoLugaresDeGoogle([
+      at('Bar (Rivera y Soca)', -34.90306),
+      at('Rivera & Soca, Montevideo', -34.90313),
+      at('Rivera & Soca, Montevideo', -34.90316),
+    ])
+    expect(found.map(item => item.label)).toEqual([
+      'Rivera & Soca, Montevideo',
+      'Bar (Rivera y Soca)',
+    ])
+    expect(found[0]).toMatchObject({ id: 'g-34.90313,-56.15600', lat: -34.90313 })
   })
 })

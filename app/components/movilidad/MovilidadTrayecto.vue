@@ -7,7 +7,7 @@
       @usar="…" />
 
   La cuenta y la regla de las subidas están en utils/trayecto.ts; la ruta y el buscador, en
-  server/utils/trayecto.ts (BRouter, OSRM y Photon, sobre OpenStreetMap). Nada se aplica hasta que se
+  server/utils/trayecto.ts (BRouter, OSRM y Photon, sobre OpenStreetMap; esquinas, Google). Nada se aplica hasta que se
   toca «Usar estos datos», y después los controles se siguen moviendo a mano.
 -->
 <template>
@@ -252,11 +252,14 @@ async function calcular() {
 }
 onScopeDispose(() => request?.abort())
 
-const PHOTON = {
-  label: 'Buscador de lugares: Photon, sobre OpenStreetMap',
-  url: 'https://photon.komoot.io/',
-}
-const fuentes = computed(() => [...(ruta.value?.attribution ?? []), PHOTON])
+const BUSCADORES = [
+  {
+    label: 'Buscador de lugares: Photon, sobre OpenStreetMap',
+    url: 'https://photon.komoot.io/',
+  },
+  { label: 'Esquinas: Google Maps', url: 'https://www.google.com/maps' },
+]
+const fuentes = computed(() => [...(ruta.value?.attribution ?? []), ...BUSCADORES])
 
 const km1 = (value: number) => value.toLocaleString('es-UY', { maximumFractionDigits: 1 })
 const cuenta = computed(() =>
