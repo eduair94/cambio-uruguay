@@ -236,7 +236,7 @@
   "here": "در تراست‌پایلوت",
   "pay": "شما پرداخت می‌کنید",
   "get": "شما دریافت می‌کنید",
-  "searchExchangeHouse": "جستجوی صرافی (مثلاً Itau، Varlix)",
+  "searchExchangeHouse": "جستجوی صرافی",
   "selectDate": "تاریخ را انتخاب کنید",
   "resetDate": "تنظیم مجدد به امروز",
   "resetFilters": "تنظیم مجدد همه فیلترها",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "مقایسه ابزارهای ارزیابی خودرو",
     "usedCarAdvisor": "کدام ماشین دست دوم را بخریم؟",
     "usedCarCompare": "مقایسه خودروهای دست دوم",
+    "usedCarQuestions": "سوالات مربوط به خودروهای دست دوم",
     "latinNcap": "ستاره‌های ایمنی لاتین NCAP",
     "sellUsedCar": "ماشین خود را بفروشید",
     "comparadorTransporte": "ماشین، موتورسیکلت یا اتوبوس: کدام یک سودآورتر است؟",
@@ -2305,7 +2306,7 @@
     "specsTitle": "مشخصات",
     "specsLead": "توسط فروشندگان اعلام شده، توسط ما اندازه‌گیری نشده است.",
     "reviewsTitle": "نظرات کاربران",
-    "evidenceTitle": "تمام منابع ردیت مرتبط با {count}",
+    "evidenceTitle": "منابع مرتبط ردیت: {count}",
     "evidenceLead": "شامل پست‌ها، نظرات و پاسخ‌ها می‌شود. هر مطلب به منبع اصلی خود لینک دارد تا بتوانید آن را در متن مطالعه کنید.",
     "relatedTitle": "صندلی‌های دیگر در همین محدوده",
     "metaTitle": "{name}: قیمت‌ها در اروگوئه و نظرات واقعی",
@@ -2374,7 +2375,7 @@
         "description": "انتقاد بر تعریف و تمجید غلبه دارد."
       }
     },
-    "chairCount": "صندلی‌های {count} در این گروه موسیقی",
+    "chairCount": "صندلی‌های این گروه: {count}",
     "priorityMatch": "با اولویت شما مطابقت دارد",
     "scoreAria": "امتیاز شواهد: {score} از 100",
     "opinionMix": "{positive} مثبت · {neutral} خنثی · {negative} منفی",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} در {location}: شعب و ساعات کاری",
   "sucursalesHeadingAll": "{origin}: شعب و ساعات کاری در اروگوئه",
-  "sucursalesCountSource": "شاخه‌های {count} طبق رجیستری BCU",
+  "sucursalesCountSource": "شعب طبق رجیستری BCU: {count}",
   "sucursalesBcuLink": "به موسسه در BCU مراجعه کنید",
   "converterLive": {
     "hint": "نتیجه خود به خود به‌روزرسانی می‌شود",

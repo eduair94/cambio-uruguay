@@ -73,8 +73,11 @@ export const TEMA_VECINOS_MAX_GRUPOS = 2
  *
  * 31 → 32 el 2026-12-22: el mismo tema pasó a 33 recursos con `/desarmaderos-de-autos-uruguay`.
  * Misma razón.
+ *
+ * 32 → 33 el 2026-12-22: el mismo tema pasó a 34 recursos con `/autos-usados-uruguay/preguntas`.
+ * Misma razón.
  */
-export const TEMA_VECINOS_MAX_LINKS = 32
+export const TEMA_VECINOS_MAX_LINKS = 33
 /**
  * Los términos son un complemento, y en el orden del tema van primero los más usados. Con 12, una
  * página en dos temas llegaba a 53 enlaces (`/historico`: 29 páginas + 24 términos); las páginas no

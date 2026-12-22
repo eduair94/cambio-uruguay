@@ -236,7 +236,7 @@
   "here": "在 Trustpilot 上",
   "pay": "你付钱",
   "get": "你得到",
-  "searchExchangeHouse": "搜索外汇兑换公司（例如，Itau、Varlix）",
+  "searchExchangeHouse": "搜索交易所",
   "selectDate": "选择日期",
   "resetDate": "重置为今天",
   "resetFilters": "重置所有筛选器",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "汽车估值工具对比",
     "usedCarAdvisor": "应该买哪辆二手车？",
     "usedCarCompare": "比较二手车",
+    "usedCarQuestions": "二手车问题",
     "latinNcap": "拉丁美洲 NCAP 安全星级",
     "sellUsedCar": "卖掉你的车",
     "comparadorTransporte": "汽车、摩托车还是公共汽车：哪种更划算？",
@@ -2305,7 +2306,7 @@
     "specsTitle": "规格",
     "specsLead": "卖家声明，并非我们测量。",
     "reviewsTitle": "用户意见",
-    "evidenceTitle": "所有与 {count} 相关的 Reddit 来源",
+    "evidenceTitle": "相关Reddit来源：{count}",
     "evidenceLead": "包含帖子、评论和回复。每条内容都链接到其原始出处，以便您阅读原文。",
     "relatedTitle": "同系列的其他椅子",
     "metaTitle": "{name}：乌拉圭的价格和真实评价",
@@ -2374,7 +2375,7 @@
         "description": "批评多于赞扬。"
       }
     },
-    "chairCount": "这个乐队里的 {count} 椅子",
+    "chairCount": "本乐队成员：{count}",
     "priorityMatch": "符合您的优先级",
     "scoreAria": "证据评分：{score}（满分100分）",
     "opinionMix": "{positive} 正极 · {neutral} 中性 · {negative} 负极",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} 在 {location}：分店及营业时间",
   "sucursalesHeadingAll": "{origin}：乌拉圭各分店及营业时间",
-  "sucursalesCountSource": "根据BCU注册信息，{count}是分支机构。",
+  "sucursalesCountSource": "根据 BCU 注册表，分支如下：{count}",
   "sucursalesBcuLink": "请访问BCU的机构。",
   "converterLive": {
     "hint": "结果会自动更新。",

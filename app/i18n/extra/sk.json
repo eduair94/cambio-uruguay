@@ -236,7 +236,7 @@
   "here": "na Trustpilote",
   "pay": "Platíte",
   "get": "Dostanete",
-  "searchExchangeHouse": "Vyhľadať zmenáreň (napr. Itau, Varlix)",
+  "searchExchangeHouse": "Hľadať výmenný dom",
   "selectDate": "Vyberte dátum",
   "resetDate": "Obnoviť na dnes",
   "resetFilters": "Obnoviť všetky filtre",
@@ -817,7 +817,7 @@
     "showingSavedData": "Offline · zobrazujú sa uložené dáta",
     "savedDataAt": "Uložené na {time}",
     "onlineAgain": "Ste opäť online",
-    "noConnection": "Zdá sa, že nemáte internetové pripojenie. Skontrolujte si pripojenie a skúste to znova.",
+    "noConnection": "Zdá sa, že nemáte internetové pripojenie. Skontrolujte pripojenie a skúste to znova.",
     "offlineFeaturesAvailable": "Niektoré funkcie môžu byť dostupné offline",
     "stillOffline": "Stále nie je k dispozícii pripojenie na internet",
     "noConnectionCached": "Nie je k dispozícii žiadne pripojenie a nie sú žiadne údaje uložené v vyrovnávacej pamäti"
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Porovnanie nástrojov na oceňovanie automobilov",
     "usedCarAdvisor": "Ktoré ojazdené auto kúpiť?",
     "usedCarCompare": "Porovnajte ojazdené autá",
+    "usedCarQuestions": "Otázky týkajúce sa ojazdených áut",
     "latinNcap": "Hviezdy bezpečnosti Latin NCAP",
     "sellUsedCar": "Predajte svoje auto",
     "comparadorTransporte": "Auto, motorka alebo autobus: čo sa oplatí",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Špecifikácie",
     "specsLead": "Deklarované predajcami, nie nami zmerané.",
     "reviewsTitle": "Názory používateľov",
-    "evidenceTitle": "Všetky zdroje Redditu súvisiace so {count}",
+    "evidenceTitle": "Súvisiace zdroje na Reddite: {count}",
     "evidenceLead": "Zahŕňa príspevky, komentáre a odpovede. Každý záznam odkazuje na svoj pôvodný zdroj, takže si ho môžete prečítať v kontexte.",
     "relatedTitle": "Ďalšie stoličky v rovnakej kategórii",
     "metaTitle": "{name}: ceny v Uruguaji a skutočné názory",
@@ -2374,7 +2375,7 @@
         "description": "Kritika prevažuje nad chválou."
       }
     },
-    "chairCount": "Stoličky {count} v tomto pásme",
+    "chairCount": "Stoličky v tomto pásme: {count}",
     "priorityMatch": "zodpovedá vašej priorite",
     "scoreAria": "Skóre dôkazov: {score} zo 100",
     "opinionMix": "{positive} pozitívny · {neutral} neutrálny · {negative} negatívny",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} v {location}: pobočky a otváracie hodiny",
   "sucursalesHeadingAll": "{origin}: pobočky a otváracie hodiny v Uruguaji",
-  "sucursalesCountSource": "Pobočky {count} podľa registra BCU",
+  "sucursalesCountSource": "Pobočky podľa registra BCU: {count}",
   "sucursalesBcuLink": "pozrite si inštitúciu na BCU",
   "converterLive": {
     "hint": "Výsledok sa aktualizuje sám",

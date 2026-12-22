@@ -236,7 +236,7 @@
   "here": "ट्रस्टपायलट पर",
   "pay": "तुम भुगतान दो",
   "get": "आपको मिला",
-  "searchExchangeHouse": "एक्सचेंज हाउस खोजें (उदाहरण के लिए, इटौ, वर्लिक्स)",
+  "searchExchangeHouse": "एक्सचेंज हाउस खोजें",
   "selectDate": "तारीख़ चुनें",
   "resetDate": "आज की स्थिति पर रीसेट करें",
   "resetFilters": "सभी फ़िल्टर रीसेट करें",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "कार मूल्यांकन उपकरणों की तुलना",
     "usedCarAdvisor": "कौन सी पुरानी कार खरीदनी चाहिए?",
     "usedCarCompare": "पुरानी कारों की तुलना करें",
+    "usedCarQuestions": "प्रयुक्त कार संबंधी प्रश्न",
     "latinNcap": "लैटिन एनसीएपी सुरक्षा सितारे",
     "sellUsedCar": "अपनी कार बेचें",
     "comparadorTransporte": "कार, मोटरसाइकिल या बस: किसमें फायदा है?",
@@ -2305,7 +2306,7 @@
     "specsTitle": "विशेष विवरण",
     "specsLead": "विक्रेताओं द्वारा घोषित, हमारे द्वारा मापा नहीं गया।",
     "reviewsTitle": "उपयोगकर्ताओं की राय",
-    "evidenceTitle": "{count} से संबंधित सभी Reddit स्रोत",
+    "evidenceTitle": "संबंधित रेडिट स्रोत: {count}",
     "evidenceLead": "इसमें पोस्ट, टिप्पणियाँ और उत्तर शामिल हैं। प्रत्येक प्रविष्टि अपने मूल स्रोत से जुड़ी हुई है ताकि आप उसे संदर्भ सहित पढ़ सकें।",
     "relatedTitle": "इसी श्रेणी की अन्य कुर्सियाँ",
     "metaTitle": "{name}: उरुग्वे में कीमतें और वास्तविक राय",
@@ -2374,7 +2375,7 @@
         "description": "प्रशंसा की तुलना में आलोचना अधिक है।"
       }
     },
-    "chairCount": "इस बैंड में {count} कुर्सियाँ हैं",
+    "chairCount": "इस बैंड में कुर्सियाँ: {count}",
     "priorityMatch": "आपकी प्राथमिकता से मेल खाता है",
     "scoreAria": "साक्ष्य स्कोर: 100 में से {score}",
     "opinionMix": "{positive} सकारात्मक · {neutral} तटस्थ · {negative} नकारात्मक",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} में {location}: शाखाएँ और खुलने का समय",
   "sucursalesHeadingAll": "{origin}: उरुग्वे में शाखाएँ और खुलने का समय",
-  "sucursalesCountSource": "BCU रजिस्ट्री के अनुसार {count} शाखाएँ",
+  "sucursalesCountSource": "BCU रजिस्ट्री के अनुसार शाखाएँ: {count}",
   "sucursalesBcuLink": "BCU पर संस्था देखें",
   "converterLive": {
     "hint": "परिणाम अपने आप अपडेट हो जाता है।",

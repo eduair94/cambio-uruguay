@@ -184,6 +184,29 @@
   width: 100%;
 }
 
+/* Listing cards with a photo, as many per line as fit. */
+.cu-listing-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
+
+/* The three model keys of the car comparison (`cars/compare/*` read them): theme colours mixed towards
+   the ink, so a 2 px line passes 3:1 on white (pure amber does not) and on the night blue. */
+.cu-compare-keys {
+  --compare-key-0: color-mix(
+    in srgb,
+    rgb(var(--v-theme-primary)) 82%,
+    rgb(var(--v-theme-on-surface))
+  );
+  --compare-key-1: color-mix(
+    in srgb,
+    rgb(var(--v-theme-secondary)) 70%,
+    rgb(var(--v-theme-on-surface))
+  );
+  --compare-key-2: color-mix(in srgb, rgb(var(--v-theme-info)) 82%, rgb(var(--v-theme-on-surface)));
+}
+
 /* A row that scrolls sideways fades out on the side that has more (thumbnails, assistant cards).
    The row sets how much: `--cu-edge-fade-start` / `--cu-edge-fade-end` (0px = sharp edge), from
    `useScrollEdges`. A mask and not an overlay, so it works on any background, light or dark. */

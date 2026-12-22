@@ -2622,6 +2622,24 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Las preguntas de compra que se repiten, contestadas con los avisos del día. Cada una es
+        // una página (DYNAMIC_ROUTE_KEYS). Ver docs/app/PREGUNTAS_AUTOS.md.
+        to: '/autos-usados-uruguay/preguntas',
+        labelKey: 'nav.usedCarQuestions',
+        icon: 'mdi-comment-question-outline',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'auto automatico barato',
+          'autos automaticos usados',
+          'autos hibridos usados uruguay',
+          'autos electricos usados uruguay',
+          'que auto usado comprar',
+          'preguntas autos usados',
+        ],
+      },
+      {
         // Los ensayos de Latin NCAP ya estaban en el repo (`utils/latinNcap.ts`, verificados el
         // 24/9/2026) pero sólo se veían DENTRO de la ficha de un modelo del asesor, o sea después
         // de declarar presupuesto y prioridades. Quien busca «cuántas estrellas tiene el Onix» ya
@@ -5968,6 +5986,7 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   // su directorio.
   'computadoras-usadas-uruguay/aviso/[slug]': 'consumer',
   'autos-usados-uruguay/precios/[slug]': 'cars',
+  'autos-usados-uruguay/preguntas/[slug]': 'cars',
   'repuestos-de-autos-uruguay/[marca]': 'cars',
   'inmobiliarias-uruguay/[key]': 'housing',
   'blog/[slug]': 'news',

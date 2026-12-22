@@ -283,7 +283,9 @@
           <NuxtLink :to="localePath(CAR_REPORT_PATH)">informe del mercado</NuxtLink>. Si no sabés
           qué modelo te conviene, el
           <NuxtLink :to="localePath(CAR_ADVISOR_PATH)">asesor de compra</NuxtLink> te dice qué año
-          te alcanza, cuánto sale tenerlo y cuánto cuestan sus repuestos. Si vas a vender, el
+          te alcanza, cuánto sale tenerlo y cuánto cuestan sus repuestos, y las
+          <NuxtLink :to="localePath(CAR_QUESTIONS_PATH)">preguntas de quien compra</NuxtLink> ya
+          están contestadas con los avisos de hoy. Si vas a vender, el
           <NuxtLink :to="localePath(CAR_VALUATION_PATH)">tasador</NuxtLink> te dice cuánto se pide
           hoy por el tuyo y la
           <NuxtLink :to="localePath(CAR_SELL_PATH)">guía para vender</NuxtLink>, qué suma y qué
@@ -346,6 +348,7 @@ import { directoryPageCount } from '~/utils/pageWithinResults'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
 import { CAR_ADVISOR_PATH } from '~/utils/carAdvisorFigures'
+import { CAR_QUESTIONS_PATH } from '~/utils/carQuestions'
 import { CAR_REPORT_PATH, type CarReportResponse } from '~/utils/carsReport'
 import {
   carsDirectoryFaq,

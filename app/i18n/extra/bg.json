@@ -236,7 +236,7 @@
   "here": "на Trustpilot",
   "pay": "Вие плащате",
   "get": "Получаваш",
-  "searchExchangeHouse": "Търсене на борса (напр. Itau, Varlix)",
+  "searchExchangeHouse": "Търсене на къща за обмен",
   "selectDate": "Изберете дата",
   "resetDate": "Възстановяване към днешната дата",
   "resetFilters": "Нулиране на всички филтри",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Сравнение на инструменти за оценка на автомобили",
     "usedCarAdvisor": "Кой употребяван автомобил да купя?",
     "usedCarCompare": "Сравнете употребявани автомобили",
+    "usedCarQuestions": "Въпроси за употребявани автомобили",
     "latinNcap": "Звезди за безопасност на Latin NCAP",
     "sellUsedCar": "Продайте колата си",
     "comparadorTransporte": "Кола, мотоциклет или автобус: какво се отплаща",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Спецификации",
     "specsLead": "Декларирано от продавачите, не измерено от нас.",
     "reviewsTitle": "Мнения на потребители",
-    "evidenceTitle": "Всички източници на Reddit, свързани със {count}",
+    "evidenceTitle": "Свързани източници в Reddit: {count}",
     "evidenceLead": "Включва публикации, коментари и отговори. Всяка публикация е свързана с оригиналния си източник, за да можете да я прочетете в контекст.",
     "relatedTitle": "Други столове от същата серия",
     "metaTitle": "{name}: цени в Уругвай и реални мнения",
@@ -2374,7 +2375,7 @@
         "description": "Критиката надделява над похвалата."
       }
     },
-    "chairCount": "Столове {count} в тази лента",
+    "chairCount": "Столове в тази група: {count}",
     "priorityMatch": "съответства на вашия приоритет",
     "scoreAria": "Резултат от доказателства: {score} от 100",
     "opinionMix": "{positive} положителен · {neutral} неутрален · {negative} отрицателен",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} в {location}: клонове и работно време",
   "sucursalesHeadingAll": "{origin}: клонове и работно време в Уругвай",
-  "sucursalesCountSource": "Клонове {count} според регистъра на BCU",
+  "sucursalesCountSource": "Клонове според регистъра BCU: {count}",
   "sucursalesBcuLink": "вижте институцията в BCU",
   "converterLive": {
     "hint": "Резултатът се актуализира самостоятелно",

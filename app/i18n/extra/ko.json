@@ -236,7 +236,7 @@
   "here": "트러스트파일럿에서",
   "pay": "당신이 지불합니다",
   "get": "당신은 얻게 됩니다",
-  "searchExchangeHouse": "교환학생 프로그램을 운영하는 학교(예: 이타우, 바를릭스)를 검색하세요.",
+  "searchExchangeHouse": "검색 거래소",
   "selectDate": "날짜를 선택하세요",
   "resetDate": "오늘로 재설정",
   "resetFilters": "모든 필터 초기화",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "자동차 가치 평가 도구 비교",
     "usedCarAdvisor": "어떤 중고차를 사야 할까요?",
     "usedCarCompare": "중고차를 비교해 보세요",
+    "usedCarQuestions": "중고차 관련 질문",
     "latinNcap": "라틴 아메리카 NCAP 안전 등급",
     "sellUsedCar": "차를 파세요",
     "comparadorTransporte": "자동차, 오토바이, 버스: 어떤 게 더 경제적일까요?",
@@ -2305,7 +2306,7 @@
     "specsTitle": "명세서",
     "specsLead": "판매자가 제시한 수치이며, 저희가 직접 측정한 것은 아닙니다.",
     "reviewsTitle": "사용자 의견",
-    "evidenceTitle": "{count} 관련 모든 레딧 소스",
+    "evidenceTitle": "관련 Reddit 소스: {count}",
     "evidenceLead": "게시글, 댓글, 답글이 모두 포함되어 있습니다. 모든 항목은 원문 링크가 제공되므로 맥락 속에서 내용을 확인할 수 있습니다.",
     "relatedTitle": "같은 가격대의 다른 의자들",
     "metaTitle": "{name}: 우루과이 가격 및 실제 사용 후기",
@@ -2374,7 +2375,7 @@
         "description": "비판이 칭찬보다 많다."
       }
     },
-    "chairCount": "이 밴드에는 {count} 의자가 있습니다.",
+    "chairCount": "이 밴드의 의자: {count}",
     "priorityMatch": "우선순위에 부합합니다",
     "scoreAria": "증거 점수: 100점 만점에 {score}",
     "opinionMix": "{positive} 긍정적 · {neutral} 중립적 · {negative} 부정적",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{location} 지역의 {origin} 지점 및 영업시간",
   "sucursalesHeadingAll": "{origin}: 우루과이 지점 및 영업시간",
-  "sucursalesCountSource": "BCU 레지스트리에 따르면 {count} 분기는 다음과 같습니다.",
+  "sucursalesCountSource": "BCU 레지스트리에 따른 분기: {count}",
   "sucursalesBcuLink": "BCU에서 해당 기관을 확인하세요",
   "converterLive": {
     "hint": "결과는 자동으로 업데이트됩니다.",

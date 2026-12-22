@@ -236,7 +236,7 @@
   "here": "na Trustpilotu",
   "pay": "Platíte",
   "get": "Dostanete",
-  "searchExchangeHouse": "Vyhledat směnárnu (např. Itau, Varlix)",
+  "searchExchangeHouse": "Hledat směnárnu",
   "selectDate": "Vyberte datum",
   "resetDate": "Obnovit na dnešek",
   "resetFilters": "Obnovit všechny filtry",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Porovnání nástrojů pro oceňování automobilů",
     "usedCarAdvisor": "Který ojetý vůz koupit?",
     "usedCarCompare": "Porovnejte ojeté vozy",
+    "usedCarQuestions": "Dotazy k ojetým vozům",
     "latinNcap": "Hvězdy bezpečnosti Latin NCAP",
     "sellUsedCar": "Prodejte své auto",
     "comparadorTransporte": "Auto, motorka nebo autobus: co se vyplatí",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Specifikace",
     "specsLead": "Deklarováno prodejci, ne změřeno námi.",
     "reviewsTitle": "Názory uživatelů",
-    "evidenceTitle": "Všechny zdroje na Redditu související se {count}",
+    "evidenceTitle": "Související zdroje na Redditu: {count}",
     "evidenceLead": "Zahrnuje příspěvky, komentáře a odpovědi. Každý příspěvek odkazuje na svůj původní zdroj, abyste si ho mohli přečíst v kontextu.",
     "relatedTitle": "Další židle ve stejné řadě",
     "metaTitle": "{name}: ceny v Uruguayi a skutečné názory",
@@ -2374,7 +2375,7 @@
         "description": "Kritika převažuje nad chválou."
       }
     },
-    "chairCount": "Židle {count} v tomto pásmu",
+    "chairCount": "Židle v tomto pásmu: {count}",
     "priorityMatch": "odpovídá vaší prioritě",
     "scoreAria": "Skóre důkazů: {score} ze 100",
     "opinionMix": "{positive} pozitivní · {neutral} neutrální · {negative} negativní",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} v {location}: pobočky a otevírací doba",
   "sucursalesHeadingAll": "{origin}: pobočky a otevírací doba v Uruguayi",
-  "sucursalesCountSource": "Pobočky {count} podle registru BCU",
+  "sucursalesCountSource": "Pobočky dle registru BCU: {count}",
   "sucursalesBcuLink": "podívejte se na instituci na BCU",
   "converterLive": {
     "hint": "Výsledek se aktualizuje sám",

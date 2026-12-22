@@ -236,7 +236,7 @@
   "here": "på Trustpilot",
   "pay": "Du betaler",
   "get": "Du får",
-  "searchExchangeHouse": "Søg efter et byttehus (f.eks. Itau, Varlix)",
+  "searchExchangeHouse": "Søg efter byttehus",
   "selectDate": "Vælg dato",
   "resetDate": "Nulstil til i dag",
   "resetFilters": "Nulstil alle filtre",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Sammenligning af værktøjer til bilvurdering",
     "usedCarAdvisor": "Hvilken brugt bil skal man købe?",
     "usedCarCompare": "Sammenlign brugte biler",
+    "usedCarQuestions": "Spørgsmål om brugte biler",
     "latinNcap": "Latin NCAP sikkerhedsstjerner",
     "sellUsedCar": "Sælg din bil",
     "comparadorTransporte": "Bil, motorcykel eller bus: hvad der betaler sig",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Specifikationer",
     "specsLead": "Deklareret af sælgerne, ikke opmålt af os.",
     "reviewsTitle": "Brugermeninger",
-    "evidenceTitle": "Alle {count}-relaterede Reddit-kilder",
+    "evidenceTitle": "Relaterede Reddit-kilder: {count}",
     "evidenceLead": "Inkluderer indlæg, kommentarer og svar. Hvert indlæg linker til sin oprindelige kilde, så du kan læse det i kontekst.",
     "relatedTitle": "Andre stole i samme serie",
     "metaTitle": "{name}: priser i Uruguay og reelle meninger",
@@ -2374,7 +2375,7 @@
         "description": "Kritik vejer tungere end ros."
       }
     },
-    "chairCount": "{count}-stole i dette band",
+    "chairCount": "Formænd i dette band: {count}",
     "priorityMatch": "matcher din prioritet",
     "scoreAria": "Evidensscore: {score} ud af 100",
     "opinionMix": "{positive} positiv · {neutral} neutral · {negative} negativ",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} i {location}: filialer og åbningstider",
   "sucursalesHeadingAll": "{origin}: filialer og åbningstider i Uruguay",
-  "sucursalesCountSource": "{count}-grene i henhold til BCU-registret",
+  "sucursalesCountSource": "Filialer ifølge BCU-registret: {count}",
   "sucursalesBcuLink": "se institutionen på BCU",
   "converterLive": {
     "hint": "Resultatet opdateres af sig selv",

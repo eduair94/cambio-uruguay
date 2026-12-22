@@ -851,6 +851,10 @@
           "label": "Comparar autos usados"
         },
         {
+          "to": "/autos-usados-uruguay/preguntas",
+          "label": "Preguntas sobre autos usados"
+        },
+        {
           "to": "/cuanto-vale-mi-auto-uruguay",
           "label": "¿Cuánto vale mi auto?"
         },

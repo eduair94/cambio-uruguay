@@ -236,7 +236,7 @@
   "here": "„Trustpilot“ platformoje",
   "pay": "Jūs mokate",
   "get": "Jūs gaunate",
-  "searchExchangeHouse": "Ieškoti mainų namų (pvz., Itau, Varlix)",
+  "searchExchangeHouse": "Ieškoti mainų namų",
   "selectDate": "Pasirinkite datą",
   "resetDate": "Atstatyti į šiandieną",
   "resetFilters": "Atstatyti visus filtrus",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Automobilių vertinimo įrankių palyginimas",
     "usedCarAdvisor": "Kokį naudotą automobilį pirkti?",
     "usedCarCompare": "Palyginkite naudotus automobilius",
+    "usedCarQuestions": "Klausimai apie naudotus automobilius",
     "latinNcap": "Lotynų Amerikos NCAP saugumo žvaigždės",
     "sellUsedCar": "Parduokite savo automobilį",
     "comparadorTransporte": "Automobilis, motociklas ar autobusas: kas atsiperka",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Specifikacijos",
     "specsLead": "Pardavėjų deklaruota, o ne mūsų išmatuota.",
     "reviewsTitle": "Vartotojų nuomonės",
-    "evidenceTitle": "Visi su {count} susiję „Reddit“ šaltiniai",
+    "evidenceTitle": "Susiję „Reddit“ šaltiniai: {count}",
     "evidenceLead": "Apima įrašus, komentarus ir atsakymus. Kiekvienas įrašas turi nuorodą į originalų šaltinį, kad galėtumėte jį perskaityti kontekste.",
     "relatedTitle": "Kitos tos pačios serijos kėdės",
     "metaTitle": "{name}: kainos Urugvajuje ir tikros nuomonės",
@@ -2374,7 +2375,7 @@
         "description": "Kritika nusveria pagyrimus."
       }
     },
-    "chairCount": "{count} kėdės šioje grupėje",
+    "chairCount": "Šios grupės pirmininkai: {count}",
     "priorityMatch": "atitinka jūsų prioritetą",
     "scoreAria": "Įrodymų balas: {score} iš 100",
     "opinionMix": "{positive} teigiamas · {neutral} neutralus · {negative} neigiamas",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} {location} rajone: filialai ir darbo laikas",
   "sucursalesHeadingAll": "{origin}: filialai ir darbo laikas Urugvajuje",
-  "sucursalesCountSource": "{count} filialai pagal BCU registrą",
+  "sucursalesCountSource": "Filialai pagal BCU registrą: {count}",
   "sucursalesBcuLink": "pamatyti įstaigą BCU",
   "converterLive": {
     "hint": "Rezultatas atnaujinamas savaime",

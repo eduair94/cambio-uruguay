@@ -236,7 +236,7 @@
   "here": "trên Trustpilot",
   "pay": "Bạn trả tiền",
   "get": "Bạn nhận được",
-  "searchExchangeHouse": "Tìm kiếm các công ty môi giới chứng khoán (ví dụ: Itau, Varlix)",
+  "searchExchangeHouse": "Tìm kiếm nhà trao đổi",
   "selectDate": "Chọn ngày",
   "resetDate": "Đặt lại về ngày hôm nay",
   "resetFilters": "Đặt lại tất cả bộ lọc",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "So sánh các công cụ định giá xe hơi",
     "usedCarAdvisor": "Nên mua xe ô tô cũ loại nào?",
     "usedCarCompare": "So sánh xe ô tô đã qua sử dụng",
+    "usedCarQuestions": "Câu hỏi về xe ô tô đã qua sử dụng",
     "latinNcap": "Chứng chỉ an toàn NCAP của Mỹ Latinh",
     "sellUsedCar": "Bán xe của bạn",
     "comparadorTransporte": "Ô tô, xe máy hay xe buýt: loại nào mang lại lợi ích hơn?",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Thông số kỹ thuật",
     "specsLead": "Thông số do người bán công bố, không phải do chúng tôi đo đạc.",
     "reviewsTitle": "Ý kiến người dùng",
-    "evidenceTitle": "Tất cả các nguồn Reddit liên quan đến {count}",
+    "evidenceTitle": "Các nguồn Reddit liên quan: {count}",
     "evidenceLead": "Bao gồm các bài đăng, bình luận và phản hồi. Mỗi mục đều có liên kết đến nguồn gốc ban đầu để bạn có thể đọc trong ngữ cảnh.",
     "relatedTitle": "Các loại ghế khác cùng dòng sản phẩm",
     "metaTitle": "{name}: giá cả tại Uruguay và ý kiến thực tế",
@@ -2374,7 +2375,7 @@
         "description": "Lời chỉ trích nhiều hơn lời khen ngợi."
       }
     },
-    "chairCount": "Ghế {count} trong ban nhạc này",
+    "chairCount": "Các thành viên chơi ghế trong ban nhạc này: {count}",
     "priorityMatch": "phù hợp với ưu tiên của bạn",
     "scoreAria": "Điểm bằng chứng: {score} trên 100",
     "opinionMix": "{positive} dương · {neutral} trung tính · {negative} âm",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} tại {location}: các chi nhánh và giờ mở cửa",
   "sucursalesHeadingAll": "{origin}: Chi nhánh và giờ mở cửa tại Uruguay",
-  "sucursalesCountSource": "Các chi nhánh {count} theo sổ đăng ký của BCU",
+  "sucursalesCountSource": "Các nhánh theo sổ đăng ký BCU: {count}",
   "sucursalesBcuLink": "Hãy xem cơ sở này tại BCU.",
   "converterLive": {
     "hint": "Kết quả tự động cập nhật.",

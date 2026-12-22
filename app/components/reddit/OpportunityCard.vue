@@ -89,6 +89,16 @@
         >
           Copiar enlace
         </VBtn>
+        <VBtn
+          v-if="questionSlug"
+          variant="tonal"
+          size="small"
+          prepend-icon="mdi-comment-text-outline"
+          :loading="writing"
+          @click="copyReply"
+        >
+          Copiar respuesta
+        </VBtn>
         <template v-if="admin">
           <VSpacer />
           <VBtn
@@ -159,6 +169,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { carQuestionReply, carQuestionSlugOf, type CarQuestionResponse } from '~/utils/carQuestions'
 import {
   oppAgeLabel,
   OPPS_FAMILY_LABELS,
@@ -174,7 +185,7 @@ import {
 const props = defineProps<{ item: OppItem; busy?: boolean; admin?: boolean; isNew?: boolean }>()
 const emit = defineEmits<{
   (e: 'update-state', payload: { state: OppState; answerUrl?: string }): void
-  (e: 'copy', url: string): void
+  (e: 'copy', text: string, done?: string): void
 }>()
 
 const answering = ref(false)
@@ -188,6 +199,20 @@ const familyLabel = computed(
 )
 const confidence = computed(() => `${Math.round(props.item.confidence * 100)}\u00A0%`)
 const shownUrl = computed(() => oppSuggestedUrl(props.item))
+/** The suggested page answers this very question: its answer of the day can be pasted in the thread. */
+const questionSlug = computed(() => carQuestionSlugOf(props.item.path))
+const writing = ref(false)
+async function copyReply(): Promise<void> {
+  writing.value = true
+  try {
+    const page = await $fetch<CarQuestionResponse>(`/api/cars/questions/${questionSlug.value}`)
+    emit('copy', carQuestionReply(page, shownUrl.value), 'Respuesta copiada')
+  } catch {
+    emit('copy', shownUrl.value, 'No se pudo armar la respuesta: se copió el enlace')
+  } finally {
+    writing.value = false
+  }
+}
 const linkHost = computed(() => {
   try {
     return props.item.linkUrl ? new URL(props.item.linkUrl).hostname.replace(/^www\./, '') : ''

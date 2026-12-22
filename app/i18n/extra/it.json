@@ -236,7 +236,7 @@
   "here": "su Trustpilot",
   "pay": "Tu paghi",
   "get": "Tu ottieni",
-  "searchExchangeHouse": "Cerca un ufficio di cambio (ad esempio, Itau, Varlix)",
+  "searchExchangeHouse": "Cerca casa di scambio",
   "selectDate": "Seleziona la data",
   "resetDate": "Ripristina a oggi",
   "resetFilters": "Reimposta tutti i filtri",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Confronto tra strumenti di valutazione automobilistica",
     "usedCarAdvisor": "Quale auto usata acquistare?",
     "usedCarCompare": "Confronta le auto usate",
+    "usedCarQuestions": "Domande sulle auto usate",
     "latinNcap": "Stelle della sicurezza NCAP latinoamericane",
     "sellUsedCar": "Vendi la tua auto",
     "comparadorTransporte": "Auto, moto o autobus: cosa conviene?",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Schemi",
     "specsLead": "Dati dichiarati dai venditori, non misurati da noi.",
     "reviewsTitle": "Opinioni degli utenti",
-    "evidenceTitle": "Tutte le fonti Reddit relative a {count}",
+    "evidenceTitle": "Fonti correlate su Reddit: {count}",
     "evidenceLead": "Include post, commenti e risposte. Ogni voce è collegata alla sua fonte originale, in modo da poterla leggere nel suo contesto.",
     "relatedTitle": "Altre sedie della stessa gamma",
     "metaTitle": "{name}: prezzi in Uruguay e opinioni reali",
@@ -2374,7 +2375,7 @@
         "description": "Le critiche superano gli elogi."
       }
     },
-    "chairCount": "Le sedie {count} in questa band",
+    "chairCount": "Sedie in questa banda: {count}",
     "priorityMatch": "corrisponde alla tua priorità",
     "scoreAria": "Punteggio di evidenza: {score} su 100",
     "opinionMix": "{positive} positivo · {neutral} neutro · {negative} negativo",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} in {location}: filiali e orari di apertura",
   "sucursalesHeadingAll": "{origin}: filiali e orari di apertura in Uruguay",
-  "sucursalesCountSource": "Filiali {count} secondo il registro BCU",
+  "sucursalesCountSource": "Filiali secondo il registro BCU: {count}",
   "sucursalesBcuLink": "vedere l'istituzione alla BCU",
   "converterLive": {
     "hint": "Il risultato si aggiorna automaticamente",

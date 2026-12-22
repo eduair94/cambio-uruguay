@@ -236,7 +236,7 @@
   "here": "pe Trustpilot",
   "pay": "Plătești",
   "get": "Primești",
-  "searchExchangeHouse": "Căutați o casă de schimb valutar (de exemplu, Itau, Varlix)",
+  "searchExchangeHouse": "Căutare casă de schimb valutar",
   "selectDate": "Selectați data",
   "resetDate": "Resetare la ziua de azi",
   "resetFilters": "Resetați toate filtrele",
@@ -817,7 +817,7 @@
     "showingSavedData": "Offline · se afișează datele salvate",
     "savedDataAt": "Salvat la {time}",
     "onlineAgain": "Ești din nou online",
-    "noConnection": "Se pare că nu aveți conexiune la internet. Vă rugăm să verificați conexiunea și să încercați din nou.",
+    "noConnection": "Se pare că nu aveți o conexiune la internet. Vă rugăm să verificați conexiunea și să încercați din nou.",
     "offlineFeaturesAvailable": "Unele funcții pot fi disponibile offline",
     "stillOffline": "Încă nu există conexiune la internet",
     "noConnectionCached": "Nu există conexiune disponibilă și nu există date stocate în cache"
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Instrumente de evaluare auto comparate",
     "usedCarAdvisor": "Ce mașină second-hand să cumpăr?",
     "usedCarCompare": "Comparați mașinile second-hand",
+    "usedCarQuestions": "Întrebări despre mașini second-hand",
     "latinNcap": "Stelele de siguranță Latin NCAP",
     "sellUsedCar": "Vinde-ți mașina",
     "comparadorTransporte": "Mașină, motocicletă sau autobuz: ce merită",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Specificații",
     "specsLead": "Declarat de vânzători, nu măsurat de noi.",
     "reviewsTitle": "Opiniile utilizatorilor",
-    "evidenceTitle": "Toate sursele Reddit legate de {count}",
+    "evidenceTitle": "Surse Reddit similare: {count}",
     "evidenceLead": "Include postări, comentarii și răspunsuri. Fiecare intrare conține un link către sursa originală, astfel încât să o puteți citi în context.",
     "relatedTitle": "Alte scaune din aceeași gamă",
     "metaTitle": "{name}: prețuri în Uruguay și opinii reale",
@@ -2374,7 +2375,7 @@
         "description": "Criticile depășesc laudele."
       }
     },
-    "chairCount": "Scaune {count} în această bandă",
+    "chairCount": "Președinți în această trupă: {count}",
     "priorityMatch": "se potrivește priorității tale",
     "scoreAria": "Scorul dovezilor: {score} din 100",
     "opinionMix": "{positive} pozitiv · {neutral} neutru · {negative} negativ",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} în {location}: sucursale și ore de deschidere",
   "sucursalesHeadingAll": "{origin}: sucursale și ore de deschidere în Uruguay",
-  "sucursalesCountSource": "Ramurile {count} conform registrului BCU",
+  "sucursalesCountSource": "Ramuri conform registrului BCU: {count}",
   "sucursalesBcuLink": "vezi instituția de la BCU",
   "converterLive": {
     "hint": "Rezultatul se actualizează de la sine",

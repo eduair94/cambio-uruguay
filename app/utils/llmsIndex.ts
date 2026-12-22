@@ -107,6 +107,11 @@ export const LLMS_STABLE_PATTERNS: ReadonlyArray<{
     what: 'qué autos hay hasta ese presupuesto',
   },
   {
+    directorio: 'autos',
+    pattern: '/autos-usados-uruguay/preguntas/<pregunta>',
+    what: 'qué usado comprar con esos requisitos, o cuál de dos modelos, con los avisos del día',
+  },
+  {
     directorio: 'repuestos',
     pattern: '/repuestos-de-autos-uruguay/<marca>',
     what: 'repuestos de la marca y precio típico de cada pieza, usada y nueva',

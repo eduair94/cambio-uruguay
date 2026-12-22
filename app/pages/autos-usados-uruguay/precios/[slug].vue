@@ -139,7 +139,7 @@
             Filtrar en el directorio
           </VBtn>
         </div>
-        <div class="cars-grid">
+        <div class="cu-listing-grid">
           <CarsListingCard v-for="car in data.listings" :key="car.key" :car="car" />
         </div>
       </section>
@@ -294,11 +294,3 @@ useHead(() => ({
     : [],
 }))
 </script>
-
-<style scoped>
-.cars-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 16px;
-}
-</style>

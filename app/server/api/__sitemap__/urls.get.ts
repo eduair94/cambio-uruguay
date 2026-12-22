@@ -48,6 +48,8 @@ import {
   type CarPartMetaDoc,
 } from '../../../utils/carPartsDirectory'
 import { CAR_BUDGETS, carBudgetPath } from '../../../utils/carBudget'
+import { carQuestionPath } from '../../../utils/carQuestions'
+import { loadCarQuestionIndex } from '../../utils/carQuestions'
 import { isStoreDirectoryKey } from '../../../utils/storeDirectory'
 import { storeIndexable, type StorePublicProfile } from '../../../utils/storeProfiles'
 import { ChairCatalogProductModel } from '../../models/ChairCatalogProduct'
@@ -647,6 +649,24 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   CAR_BUDGETS.forEach(budget => {
     urls.push({ loc: carBudgetPath(budget), changefreq: 'daily', priority: 0.6 })
   })
+
+  // --- Used-car questions: only the ones with enough adverts to answer ------------------------
+  try {
+    const { entries } = await loadCarQuestionIndex()
+    entries.forEach(({ slug, analyzedAt }) => {
+      urls.push({
+        loc: carQuestionPath(slug),
+        lastmod: analyzedAt.slice(0, 10),
+        changefreq: 'daily',
+        priority: 0.6,
+      })
+    })
+  } catch (questionError) {
+    complete = false
+    console.warn('Failed to add used-car questions to sitemap:', questionError)
+  } finally {
+    await disconnectDbAfterPrerender()
+  }
 
   // --- Rental price pages per neighborhood: only indexable ones (≥2 cells, fresh snapshot) -----
   // Spanish only, same reasoning as the used-car block: the body is Uruguayan asking prices.

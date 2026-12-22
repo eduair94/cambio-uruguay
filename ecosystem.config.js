@@ -1101,6 +1101,20 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Las preguntas de compra de r/AutosUy, contestadas con los avisos vigentes del directorio:
+      // /autos-usados-uruguay/preguntas/<pregunta>. NO PUBLICA NADA EN REDDIT.
+      //
+      // Diario 10:47 UTC: después de la diaria de autos (07:43) y de la cola de hilos (10:21), a la
+      // que le deja como página sugerida la pregunta exacta. Un año de hilos se lee en ~30 s y sólo
+      // se clasifican los nuevos. Necesita APP_MONGO_URI y las credenciales de Reddit.
+      name: "currency-car-questions",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_car_questions.js",
+      cron_restart: "47 10 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // El plan de ingreso: las oportunidades de Search Console, valuadas por lo que paga la
       // familia de página que recibiría el clic.
       //
