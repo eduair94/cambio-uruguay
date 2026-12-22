@@ -692,10 +692,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.page {
-  max-width: 1080px;
-}
-
 .hero {
   max-width: 900px;
 }

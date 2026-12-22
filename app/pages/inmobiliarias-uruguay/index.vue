@@ -269,7 +269,6 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('descriptio
 </script>
 <style scoped>
 .agencies-page {
-  max-width: 1080px;
   padding: 16px;
   overflow-wrap: anywhere;
 }

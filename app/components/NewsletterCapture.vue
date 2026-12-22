@@ -16,23 +16,21 @@
           :aria-label="t('capture.dismiss')"
           @click="dismiss"
         />
-        <div class="nl-capture-head d-flex align-start ga-3 mb-3">
+        <div class="nl-capture-head d-flex align-start ga-3">
           <VIcon color="primary" size="28">mdi-email-fast-outline</VIcon>
           <div class="nl-capture-text">
             <h2 class="text-subtitle-1 font-weight-bold mb-1">{{ t('capture.title') }}</h2>
             <p class="text-body-2 text-medium-emphasis mb-0">{{ t('capture.lead') }}</p>
+            <NuxtLink
+              :to="localePath('/newsletter/archivo')"
+              class="nl-capture-preview"
+              @click="engage('preview')"
+            >
+              {{ t('readerFollowUp.preview') }}
+            </NuxtLink>
           </div>
         </div>
-        <div class="nl-capture-form">
-          <NewsletterSignup @subscribed="onSubscribed" />
-          <NuxtLink
-            :to="localePath('/newsletter/archivo')"
-            class="nl-capture-preview"
-            @click="engage('preview')"
-          >
-            {{ t('readerFollowUp.preview') }}
-          </NuxtLink>
-        </div>
+        <NewsletterSignup class="nl-capture-form" @subscribed="onSubscribed" />
       </VCard>
     </aside>
   </ClientOnly>
@@ -185,6 +183,7 @@ onBeforeUnmount(() => stopObserving?.())
 
 <style scoped>
 .nl-capture {
+  container-type: inline-size;
   margin: 2rem 0 0.5rem;
 }
 .nl-capture-card {
@@ -203,11 +202,27 @@ onBeforeUnmount(() => stopObserving?.())
   right: 0.35rem;
 }
 .nl-capture-form {
-  max-width: 26rem;
+  margin-top: 16px;
+}
+/* The invitation on the left, the form on the right. By the card's own width, not the window's:
+   next to the ad rail the card is ~900px on a 1366px screen. Until 2026-12-21 the form was capped
+   at 26rem under the text and two thirds of the card were empty on a desktop. */
+@container (min-width: 720px) {
+  .nl-capture-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+    align-items: start;
+  }
+  /* The right margin clears the close button. */
+  .nl-capture-form {
+    margin-top: 0;
+    margin-right: 32px;
+  }
 }
 .nl-capture-preview {
   display: inline-block;
-  margin-top: 16px;
+  margin-top: 12px;
   color: rgb(var(--v-theme-link));
   font-size: 0.875rem;
 }

@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="autoguide-page py-8 py-md-12">
+  <VContainer class="autoguide-page py-8 py-md-12 cu-prose">
     <header class="mb-10">
       <VChip class="mb-3" color="primary" size="small" variant="tonal">
         <VIcon start size="small">{{ guide.icon }}</VIcon>
@@ -207,9 +207,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.autoguide-page {
-  max-width: 900px;
-}
 .lead {
   font-size: 1.08rem;
   line-height: 1.75;

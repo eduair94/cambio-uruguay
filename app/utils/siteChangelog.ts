@@ -46,6 +46,12 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-21',
+    kind: 'arreglo',
+    title: 'Todas las páginas con el mismo ancho',
+    body: 'Más de cien páginas tenían un ancho propio y el contenido cambiaba de lugar al pasar de una a otra. Ahora todas empiezan y terminan en los mismos bordes.',
+  },
+  {
+    date: '2026-12-21',
     kind: 'nuevo',
     title: 'Directorio de paneles solares',
     body: 'Empresas que instalan o venden paneles solares en Uruguay, con lo que hace cada una, dónde trabaja y cómo contactarla. Los precios publicados están en tablas aparte: instalados, y kits sin instalación.',

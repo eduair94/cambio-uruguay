@@ -298,9 +298,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.undeclared-page {
-  max-width: 1180px;
-}
 .idea-card {
   border-color: rgba(var(--v-theme-primary), 0.5);
 }

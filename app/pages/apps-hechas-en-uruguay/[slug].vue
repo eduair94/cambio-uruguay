@@ -332,9 +332,6 @@ useHead(() => ({
     margin-top: 0;
   }
 }
-.af-page {
-  max-width: 1040px;
-}
 .af-eyebrow {
   margin-bottom: 8px;
   color: rgb(var(--v-theme-link));

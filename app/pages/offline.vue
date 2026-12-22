@@ -1,7 +1,7 @@
 <template>
   <div class="offline-page">
     <VContainer class="fill-height">
-      <VRow align="center" justify="center">
+      <VRow align="center" justify="center" class="cu-form-column">
         <VCol cols="12" sm="8" md="6">
           <VCard variant="elevated" class="pa-8 text-center">
             <VIcon size="80" color="warning" class="mb-4"> mdi-wifi-off </VIcon>
