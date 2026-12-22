@@ -75,7 +75,7 @@
               <td data-label="Gastos" class="cu-num">
                 {{ formatNumber(row.saving - row.net, 0) }}
               </td>
-              <td data-label="Acumulado" class="cu-num">{{ formatNumber(row.cumulative, 0) }}</td>
+              <td data-label="Acumulado" class="cu-num">{{ pesos(row.cumulative) }}</td>
             </tr>
           </tbody>
         </VTable>
@@ -102,6 +102,8 @@ const year = computed(() => props.plan.firstYear)
 const horizon = computed(() => props.plan.cashFlow.length - 1)
 const first = computed(() => props.plan.cashFlow[0]!.cumulative)
 const last = computed(() => props.plan.cashFlow[horizon.value]!.cumulative)
+// `|| 0` evita el «-0» del año de la compra cuando se financia todo.
+const pesos = (value: number) => formatNumber(Math.round(value) || 0, 0)
 const share = (part: number, total: number) => formatNumber(total > 0 ? (part / total) * 100 : 0, 0)
 
 // Dos tonos por tema, elegidos para distinguirse también con daltonismo sobre la superficie de cada

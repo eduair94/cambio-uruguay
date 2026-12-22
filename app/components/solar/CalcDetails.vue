@@ -29,7 +29,6 @@
             <th scope="col">Tarifa</th>
             <th scope="col" class="text-right">Factura sin paneles</th>
             <th scope="col" class="text-right">Factura con paneles</th>
-            <th scope="col" class="text-right">Se recuperan en</th>
           </tr>
         </thead>
         <tbody>
@@ -38,7 +37,7 @@
               {{ uteTariff(row.tariff).shortName }}{{ row.isCurrent ? ' (la tuya)' : '' }}
             </td>
             <template v-if="row.ineligibleReason && !row.isCurrent">
-              <td colspan="3" data-label="No disponible">{{ row.ineligibleReason }}</td>
+              <td colspan="2" data-label="No disponible">{{ row.ineligibleReason }}</td>
             </template>
             <template v-else>
               <td data-label="Factura sin paneles" class="cu-num">
@@ -47,15 +46,12 @@
               <td data-label="Factura con paneles" class="cu-num">
                 {{ formatUYU(row.billWith, 0) }}
               </td>
-              <td data-label="Se recuperan en" class="cu-num">
-                {{ solarYears(row.paybackYears, horizon) }}
-              </td>
             </template>
           </tr>
         </tbody>
       </VTable>
       <p class="text-body-2 text-medium-emphasis mt-3 mb-0 cu-measure cu-links">
-        Por mes, con IVA. Supone {{ solarNumber(inputs.puntaPct) }} % del consumo en la punta y
+        Por mes, con IVA y descontado lo que paga UTE por la energía. Supone {{ solarNumber(inputs.puntaPct) }} % del consumo en la punta y
         {{ solarNumber(inputs.vallePct) }} % en el valle. Para comparar sólo tarifas está el
         <NuxtLink :to="localePath('/factura-de-ute-uruguay')"
           >comparador de la factura de UTE</NuxtLink
@@ -124,7 +120,7 @@ const switchText = computed(() => {
   const { tariff, monthlySaving, paybackYears } = props.tariffSwitch
   const current = uteTariff(props.inputs.tariff).shortName
   if (monthlySaving < 1) return `Con este consumo, la ${current} ya es la más barata.`
-  return `Pasarte a la ${uteTariff(tariff).shortName} bajaría la factura unos ${formatUYU(monthlySaving, 0)} por mes sin comprar nada. Si contás sólo lo que los paneles suman por encima de eso, se recuperan en ${solarYears(paybackYears, horizon.value)}.`
+  return `Pasarte a la ${uteTariff(tariff).shortName} bajaría la factura unos ${formatUYU(monthlySaving, 0)} por mes sin comprar nada. Contra esa factura más baja, los paneles en la ${current} se recuperan en ${solarYears(paybackYears, horizon.value)}.`
 })
 </script>
 

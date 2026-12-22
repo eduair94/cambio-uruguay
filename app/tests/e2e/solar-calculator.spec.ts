@@ -32,15 +32,16 @@ async function setKwh(page: Page, value: string) {
   await kwh(page).blur()
 }
 
-/** Lo que se sale del ancho de la página. La barra de carga que Vuetify deja escondida en cada campo
- *  se dibuja más ancha a propósito y la recorta su propio marco: no se ve ni ensancha nada. */
+/** Lo que se sale del ancho de la página. No cuentan dos cosas que su propio marco recorta y nadie ve:
+ *  la barra de carga que Vuetify deja escondida en cada campo y el encabezado de una tabla apilada,
+ *  que en el teléfono queda sólo para el lector de pantalla. */
 const overflowing = (page: Page) =>
   page.evaluate(() => {
     const width = document.documentElement.clientWidth
     if (document.documentElement.scrollWidth > width + 1) return ['la página se desliza de costado']
     return [...document.querySelectorAll('main .v-card *')]
       .filter(el => {
-        if (el.closest('.v-progress-linear')) return false
+        if (el.closest('.v-progress-linear, .cu-mobile-cards thead')) return false
         const box = el.getBoundingClientRect()
         return box.width > 0 && (box.right > width + 1 || box.left < -1)
       })
@@ -118,6 +119,7 @@ for (const [device, viewport] of [
       expect(await overflowing(page)).toEqual([])
       await shot('abierto')
 
+      await page.getByRole('button', { name: 'Al contado' }).click()
       await setKwh(page, '1200')
       await expect(verdict(page)).toContainText('Te conviene')
       await shot('conviene')
