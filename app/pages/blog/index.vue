@@ -212,12 +212,7 @@ useHead({
 <style scoped>
 .post-card {
   text-decoration: none;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.post-card:hover {
-  transform: translateY(-3px);
+  transition: box-shadow 0.2s ease;
 }
 .post-title {
   line-height: 1.4;

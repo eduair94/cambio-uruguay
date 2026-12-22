@@ -1514,9 +1514,5 @@ useHead(() => ({
 
 .cross-link {
   text-decoration: none;
-  transition: transform 0.2s ease;
-}
-.cross-link:hover {
-  transform: translateY(-2px);
 }
 </style>

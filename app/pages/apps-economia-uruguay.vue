@@ -387,13 +387,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.app-card {
-  transition: transform 0.2s ease;
-}
-.app-card:hover {
-  transform: translateY(-2px);
-}
-
 .app-desc {
   font-size: 0.85rem;
   line-height: 1.5;
@@ -415,9 +408,5 @@ useHead(() => ({
 
 .cross-link {
   text-decoration: none;
-  transition: transform 0.2s ease;
-}
-.cross-link:hover {
-  transform: translateY(-2px);
 }
 </style>

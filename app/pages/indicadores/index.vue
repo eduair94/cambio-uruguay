@@ -212,12 +212,6 @@ useHead({
 </script>
 
 <style scoped>
-.indicador-card {
-  transition: transform 0.15s ease;
-}
-.indicador-card:hover {
-  transform: translateY(-2px);
-}
 .cta-indicadores {
   background: rgba(124, 77, 255, 0.1);
   border: 1px solid rgba(124, 77, 255, 0.28);

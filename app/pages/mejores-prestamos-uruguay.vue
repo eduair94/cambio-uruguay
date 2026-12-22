@@ -1449,16 +1449,13 @@ useHead(() => ({
   color: inherit;
   cursor: pointer;
   text-align: left;
-  transition:
-    border-color 150ms ease,
-    transform 150ms ease;
+  transition: border-color 150ms ease;
 }
 
 .tile:hover,
 .tile:focus-visible,
 .tile--open {
   border-color: rgb(var(--v-theme-primary));
-  transform: translateY(-1px);
 }
 
 .tile-mono,
@@ -1771,14 +1768,11 @@ useHead(() => ({
   background: rgba(var(--v-theme-surface), 0.6);
   color: inherit;
   text-decoration: none;
-  transition:
-    border-color 140ms ease,
-    transform 140ms ease;
+  transition: border-color 140ms ease;
 }
 
 .rel-card:hover {
   border-color: rgb(var(--v-theme-primary));
-  transform: translateY(-2px);
 }
 
 .rel-title {

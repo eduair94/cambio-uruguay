@@ -112,10 +112,6 @@ function trackRelatedClick(destination: string) {
 
 .related-card {
   text-decoration: none;
-  transition: transform 0.2s ease;
-}
-.related-card:hover {
-  transform: translateY(-2px);
 }
 
 .related-section {
