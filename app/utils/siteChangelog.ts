@@ -46,6 +46,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-22',
+    kind: 'nuevo',
+    title: 'Calculadora de paneles solares',
+    body: 'Subí tu factura de UTE, o escribí tus kWh o lo que pagás de luz por mes, y te dice si te conviene poner paneles, cuántos, cuánto ahorrarías por mes y en cuántos años los recuperás. Si no te conviene, también lo dice.',
+    to: '/herramientas/calculadora-paneles-solares',
+  },
+  {
+    date: '2026-12-22',
     kind: 'arreglo',
     title: 'Listas y campos que cortaban el texto',
     body: 'En el teléfono, varias listas, filtros y tarjetas dejaban frases por la mitad: ahora se leen enteras. En el conversor de la portada los dólares llevan su signo, US$, y la página para viajar a Brasil vuelve a mostrar el precio de las casas uruguayas.',
@@ -76,13 +83,6 @@ export const SITE_CHANGES: SiteChange[] = [
     kind: 'arreglo',
     title: 'Todas las páginas con el mismo ancho',
     body: 'Más de cien páginas tenían un ancho propio y el contenido cambiaba de lugar al pasar de una a otra. Ahora todas empiezan y terminan en los mismos bordes.',
-  },
-  {
-    date: '2026-12-21',
-    kind: 'nuevo',
-    title: 'Calculadora de paneles solares',
-    body: 'Con los kWh o lo que pagás de luz por mes te dice si te conviene poner paneles, cuántos, cuánto ahorrarías por mes y en cuántos años los recuperás. Si no te conviene, también lo dice.',
-    to: '/herramientas/calculadora-paneles-solares',
   },
   {
     date: '2026-12-21',

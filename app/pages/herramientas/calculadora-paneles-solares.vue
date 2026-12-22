@@ -130,6 +130,12 @@
         {{ simpleBrackets[0]!.upTo }} kWh de la Simple son los más baratos, y un sistema de tres
         paneles cuesta casi lo mismo que uno de cinco.
       </p>
+      <p class="cu-measure">
+        Que el plazo salte de 10 a más de 13 años entre dos consumos parecidos no es un error. En el
+        año {{ exampleInputs.assumptions.inverterYear }} suponemos un cambio de inversor: si para
+        entonces la plata se había recuperado por poco, ese gasto la vuelve a dejar en rojo y
+        contamos desde que sale del todo.
+      </p>
 
       <h2>De dónde sale el precio</h2>
       <p class="cu-measure">
