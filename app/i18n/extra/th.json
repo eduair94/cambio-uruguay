@@ -236,7 +236,7 @@
   "here": "บน Trustpilot",
   "pay": "คุณจ่าย",
   "get": "คุณได้รับ",
-  "searchExchangeHouse": "ค้นหาบริษัทรับแลกเปลี่ยนเงิน (เช่น Itau, Varlix)",
+  "searchExchangeHouse": "ค้นหาบ้านแลกเปลี่ยน",
   "selectDate": "เลือกวันที่",
   "resetDate": "รีเซ็ตเป็นวันนี้",
   "resetFilters": "รีเซ็ตตัวกรองทั้งหมด",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "เปรียบเทียบเครื่องมือประเมินราคารถยนต์",
     "usedCarAdvisor": "ควรซื้อรถมือสองรุ่นไหนดี?",
     "usedCarCompare": "เปรียบเทียบรถยนต์มือสอง",
+    "usedCarQuestions": "คำถามเกี่ยวกับรถยนต์มือสอง",
     "latinNcap": "ดาวความปลอดภัยระดับละติน NCAP",
     "sellUsedCar": "ขายรถของคุณ",
     "comparadorTransporte": "รถยนต์ รถจักรยานยนต์ หรือรถบัส: แบบไหนคุ้มค่ากว่ากัน",
@@ -2305,7 +2306,7 @@
     "specsTitle": "ข้อกำหนด",
     "specsLead": "เป็นข้อมูลที่ผู้ขายแจ้งมา ไม่ใช่ข้อมูลที่เราทำการวัด",
     "reviewsTitle": "ความคิดเห็นของผู้ใช้",
-    "evidenceTitle": "แหล่งข้อมูล Reddit ทั้งหมดที่เกี่ยวข้องกับ {count}",
+    "evidenceTitle": "แหล่งข้อมูล Reddit ที่เกี่ยวข้อง: {count}",
     "evidenceLead": "ประกอบด้วยโพสต์ ความคิดเห็น และการตอบกลับ ทุกรายการจะเชื่อมโยงไปยังแหล่งที่มาดั้งเดิม เพื่อให้คุณสามารถอ่านได้ในบริบทที่ถูกต้อง",
     "relatedTitle": "เก้าอี้อื่นๆ ในกลุ่มเดียวกัน",
     "metaTitle": "{name}: ราคาในอุรุกวัยและความคิดเห็นจริง",
@@ -2374,7 +2375,7 @@
         "description": "คำวิจารณ์มีมากกว่าคำชม"
       }
     },
-    "chairCount": "เก้าอี้ {count} ในวงดนตรีนี้",
+    "chairCount": "สมาชิกวง: {count}",
     "priorityMatch": "ตรงกับลำดับความสำคัญของคุณ",
     "scoreAria": "คะแนนความน่าเชื่อถือ: {score} จาก 100",
     "opinionMix": "{positive} บวก · {neutral} เป็นกลาง · {negative} ลบ",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} ใน {location}: สาขาและเวลาทำการ",
   "sucursalesHeadingAll": "{origin}: สาขาและเวลาทำการในอุรุกวัย",
-  "sucursalesCountSource": "สาขา {count} ตามทะเบียน BCU",
+  "sucursalesCountSource": "สาขาตามทะเบียน BCU: {count}",
   "sucursalesBcuLink": "ดูสถาบันที่ BCU",
   "converterLive": {
     "hint": "ผลลัพธ์จะอัปเดตโดยอัตโนมัติ",

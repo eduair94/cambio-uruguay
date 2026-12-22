@@ -973,6 +973,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/comparar-autos-usados-uruguay',
       },
       {
+        label: 'Preguntas sobre autos usados',
+        description:
+          'Automático por menos de US$ 10.000, híbrido, eléctrico, uno u otro modelo: qué hay hoy y qué cambia si aflojás un requisito.',
+        to: '/autos-usados-uruguay/preguntas',
+      },
+      {
         label: '¿Cuánto vale mi auto?',
         description:
           'El precio de mercado de tu auto con los avisos de hoy y, si te lo ofrecen, si está caro y cuánto cuesta tenerlo.',

@@ -236,7 +236,7 @@
   "here": "vietnē Trustpilot",
   "pay": "Jūs maksājat",
   "get": "Tu saņem",
-  "searchExchangeHouse": "Meklēt valūtas maiņas punktu (piemēram, Itau, Varlix)",
+  "searchExchangeHouse": "Meklēt maiņas punktu",
   "selectDate": "Izvēlieties datumu",
   "resetDate": "Atiestatīt uz šodienu",
   "resetFilters": "Atiestatīt visus filtrus",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Automašīnu novērtēšanas rīku salīdzinājums",
     "usedCarAdvisor": "Kādu lietotu automašīnu pirkt?",
     "usedCarCompare": "Salīdzināt lietotas automašīnas",
+    "usedCarQuestions": "Jautājumi par lietotām automašīnām",
     "latinNcap": "Latīņamerikas NCAP drošības zvaigznes",
     "sellUsedCar": "Pārdod savu automašīnu",
     "comparadorTransporte": "Automašīna, motocikls vai autobuss: kas atmaksājas",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Specifikācijas",
     "specsLead": "Pārdevēju deklarētais, mūsu izmērītais.",
     "reviewsTitle": "Lietotāju viedokļi",
-    "evidenceTitle": "Visi ar {count} saistītie Reddit avoti",
+    "evidenceTitle": "Saistītie Reddit avoti: {count}",
     "evidenceLead": "Ietver ziņas, komentārus un atbildes. Katrs ieraksts ir saistīts ar tā sākotnējo avotu, lai jūs varētu to lasīt kontekstā.",
     "relatedTitle": "Citi krēsli tajā pašā sērijā",
     "metaTitle": "{name}: cenas Urugvajā un reāli viedokļi",
@@ -2374,7 +2375,7 @@
         "description": "Kritika atsver uzslavas."
       }
     },
-    "chairCount": "{count} krēsli šajā grupā",
+    "chairCount": "Šīs grupas krēsli: {count}",
     "priorityMatch": "atbilst jūsu prioritātei",
     "scoreAria": "Pierādījumu vērtējums: {score} no 100",
     "opinionMix": "{positive} pozitīvs · {neutral} neitrāls · {negative} negatīvs",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} {location} rajonā: filiāles un darba laiks",
   "sucursalesHeadingAll": "{origin}: filiāles un darba laiks Urugvajā",
-  "sucursalesCountSource": "{count} filiāles saskaņā ar BCU reģistru",
+  "sucursalesCountSource": "Filiāles saskaņā ar BCU reģistru: {count}",
   "sucursalesBcuLink": "apskatīt iestādi BCU",
   "converterLive": {
     "hint": "Rezultāts atjauninās pats par sevi",

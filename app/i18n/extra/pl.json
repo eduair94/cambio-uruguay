@@ -236,7 +236,7 @@
   "here": "na Trustpilot",
   "pay": "Ty płacisz",
   "get": "Dostajesz",
-  "searchExchangeHouse": "Wyszukaj dom wymiany (np. Itau, Varlix)",
+  "searchExchangeHouse": "Wyszukaj dom wymiany",
   "selectDate": "Wybierz datę",
   "resetDate": "Zresetuj do dziś",
   "resetFilters": "Zresetuj wszystkie filtry",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Porównanie narzędzi do wyceny samochodów",
     "usedCarAdvisor": "Który używany samochód kupić?",
     "usedCarCompare": "Porównaj używane samochody",
+    "usedCarQuestions": "Pytania dotyczące samochodów używanych",
     "latinNcap": "Gwiazdki bezpieczeństwa Latin NCAP",
     "sellUsedCar": "Sprzedaj swój samochód",
     "comparadorTransporte": "Samochód, motocykl czy autobus: co się opłaca",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Specyfikacje",
     "specsLead": "Podane przez sprzedających, nie zmierzone przez nas.",
     "reviewsTitle": "Opinie użytkowników",
-    "evidenceTitle": "Wszystkie źródła Reddita związane z {count}",
+    "evidenceTitle": "Powiązane źródła Reddita: {count}",
     "evidenceLead": "Obejmuje posty, komentarze i odpowiedzi. Każdy wpis zawiera link do oryginalnego źródła, dzięki czemu możesz go przeczytać w kontekście.",
     "relatedTitle": "Inne krzesła z tej samej serii",
     "metaTitle": "{name}: ceny w Urugwaju i prawdziwe opinie",
@@ -2374,7 +2375,7 @@
         "description": "Krytyka przeważa nad pochwałami."
       }
     },
-    "chairCount": "Krzesła {count} w tym zespole",
+    "chairCount": "Krzesła w tym zespole: {count}",
     "priorityMatch": "pasuje do Twoich priorytetów",
     "scoreAria": "Wynik dowodu: {score} na 100",
     "opinionMix": "{positive} dodatnie · {neutral} neutralne · {negative} ujemne",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} w {location}: oddziały i godziny otwarcia",
   "sucursalesHeadingAll": "{origin}: oddziały i godziny otwarcia w Urugwaju",
-  "sucursalesCountSource": "Oddziały {count} według rejestru BCU",
+  "sucursalesCountSource": "Oddziały według rejestru BCU: {count}",
   "sucursalesBcuLink": "zobacz instytucję w BCU",
   "converterLive": {
     "hint": "Wynik aktualizuje się automatycznie",

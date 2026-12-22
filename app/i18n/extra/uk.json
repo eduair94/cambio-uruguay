@@ -236,7 +236,7 @@
   "here": "на Trustpilot",
   "pay": "Ви платите",
   "get": "Ви отримуєте",
-  "searchExchangeHouse": "Пошук обмінного пункту (наприклад, Ітау, Варлікс)",
+  "searchExchangeHouse": "Пошук будинку для обміну",
   "selectDate": "Виберіть дату",
   "resetDate": "Скинути на сьогодні",
   "resetFilters": "Скинути всі фільтри",
@@ -817,7 +817,7 @@
     "showingSavedData": "Офлайн · показ збережених даних",
     "savedDataAt": "Збережено в {time}",
     "onlineAgain": "Ви знову онлайн",
-    "noConnection": "Схоже, у вас немає підключення до Інтернету. Перевірте підключення та спробуйте ще раз.",
+    "noConnection": "Схоже, у вас немає підключення до Інтернету. Перевірте підключення та повторіть спробу.",
     "offlineFeaturesAvailable": "Деякі функції можуть бути доступні офлайн",
     "stillOffline": "Досі немає підключення до Інтернету",
     "noConnectionCached": "Немає з’єднання та кешованих даних"
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Порівняння інструментів оцінки автомобілів",
     "usedCarAdvisor": "Який вживаний автомобіль купити?",
     "usedCarCompare": "Порівняйте вживані автомобілі",
+    "usedCarQuestions": "Питання щодо вживаних автомобілів",
     "latinNcap": "Зірки безпеки Latin NCAP",
     "sellUsedCar": "Продайте свій автомобіль",
     "comparadorTransporte": "Автомобіль, мотоцикл чи автобус: що вигідніше",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Специфікації",
     "specsLead": "Заявлено продавцями, не виміряно нами.",
     "reviewsTitle": "Думки користувачів",
-    "evidenceTitle": "Усі джерела Reddit, пов'язані з {count}",
+    "evidenceTitle": "Пов’язані джерела Reddit: {count}",
     "evidenceLead": "Включає публікації, коментарі та відповіді. Кожен запис містить посилання на оригінальне джерело, щоб ви могли прочитати його в контексті.",
     "relatedTitle": "Інші стільці з того ж асортименту",
     "metaTitle": "{name}: ціни в Уругваї та реальні відгуки",
@@ -2374,7 +2375,7 @@
         "description": "Критика переважає похвалу."
       }
     },
-    "chairCount": "Стільці {count} у цьому діапазоні",
+    "chairCount": "Стільці в цій групі: {count}",
     "priorityMatch": "відповідає вашому пріоритету",
     "scoreAria": "Оцінка доказів: {score} зі 100",
     "opinionMix": "{positive} позитивний · {neutral} нейтральний · {negative} негативний",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} у {location}: відділення та години роботи",
   "sucursalesHeadingAll": "{origin}: філії та години роботи в Уругваї",
-  "sucursalesCountSource": "Гілки {count} згідно з реєстром BCU",
+  "sucursalesCountSource": "Гілки згідно з реєстром BCU: {count}",
   "sucursalesBcuLink": "див. установу в BCU",
   "converterLive": {
     "hint": "Результат оновлюється самостійно",

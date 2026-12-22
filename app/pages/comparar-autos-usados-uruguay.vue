@@ -13,7 +13,7 @@
     presupuesto arrastrable del gráfico, donde cada curva la cruza está el año que esa plata compra.
 -->
 <template>
-  <VContainer fluid class="compare-page">
+  <VContainer fluid class="cu-compare-keys">
     <VBreadcrumbs
       :items="[{ title: 'Autos usados', to: localePath(CARS_PATH) }, { title: 'Comparar modelos' }]"
       class="px-0"
@@ -616,21 +616,6 @@ useHead({
 </script>
 
 <style scoped>
-.compare-page {
-  /* Las tres llaves de modelo: los colores del tema mezclados hacia la tinta, así una línea de 2 px
-     pasa 3:1 sobre el blanco (el ámbar puro no) y sobre el azul noche. */
-  --compare-key-0: color-mix(
-    in srgb,
-    rgb(var(--v-theme-primary)) 82%,
-    rgb(var(--v-theme-on-surface))
-  );
-  --compare-key-1: color-mix(
-    in srgb,
-    rgb(var(--v-theme-secondary)) 70%,
-    rgb(var(--v-theme-on-surface))
-  );
-  --compare-key-2: color-mix(in srgb, rgb(var(--v-theme-info)) 82%, rgb(var(--v-theme-on-surface)));
-}
 /* Sólo los bloques de la página: un selector descendiente acá se filtraba a los componentes hijos
    y le ganaba al margen de "Lo que resignás". */
 @layer vuetify-overrides.cu-reset {

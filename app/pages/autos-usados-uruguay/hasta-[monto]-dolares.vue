@@ -86,7 +86,7 @@
         <p class="text-body-2 text-medium-emphasis mb-3">
           Avisos entre {{ listingFloor }} y {{ usd }}, los de año más nuevo primero.
         </p>
-        <div v-if="data.listings.length" class="budget-grid">
+        <div v-if="data.listings.length" class="cu-listing-grid">
           <CarsListingCard v-for="car in data.listings" :key="car.key" :car="car" />
         </div>
         <VBtn v-else variant="tonal" color="primary" :to="directoryLink">
@@ -264,11 +264,6 @@ useHead(() => ({
 <style scoped>
 .budget-table {
   overflow-x: auto;
-}
-.budget-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 16px;
 }
 .budget-guides {
   padding-left: 1.25rem;

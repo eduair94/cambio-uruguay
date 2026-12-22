@@ -97,7 +97,7 @@
              vivienda, con foto y con alquiler + gastos comunes = total de UN aviso: la página del
              barrio es una página de entrada y antes enlazaba seis avisos de Facebook sin gastos
              comunes, todos `noindex`. -->
-        <div class="barrio-grid">
+        <div class="cu-listing-grid">
           <VCard
             v-for="listing in recentListings"
             :key="listing.key"
@@ -427,11 +427,6 @@ useHead(() => ({
 <style scoped>
 .barrio-table {
   overflow-x: auto;
-}
-.barrio-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 16px;
 }
 .barrio-listing {
   display: flex;

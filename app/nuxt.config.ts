@@ -612,6 +612,9 @@ export default defineNuxtConfig({
     '/alquiler/**': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=300' },
     },
+    '/autos-usados-uruguay/preguntas/**': {
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=900' },
+    },
     '/autos-usados-uruguay/hasta-6000-dolares': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=900' },
     },

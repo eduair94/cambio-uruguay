@@ -631,12 +631,12 @@ async function undo(): Promise<void> {
   }
 }
 
-async function copy(url: string): Promise<void> {
+async function copy(text: string, done = 'Enlace copiado'): Promise<void> {
   try {
-    await navigator.clipboard.writeText(url)
-    toast('Enlace copiado')
+    await navigator.clipboard.writeText(text)
+    toast(done)
   } catch {
-    toast(url)
+    toast(text)
   }
 }
 

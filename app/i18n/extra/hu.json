@@ -236,7 +236,7 @@
   "here": "a Trustpiloton",
   "pay": "Ön fizet",
   "get": "Kapsz",
-  "searchExchangeHouse": "Keressen tőzsdét (pl. Itau, Varlix)",
+  "searchExchangeHouse": "Csereház keresése",
   "selectDate": "Dátum kiválasztása",
   "resetDate": "Visszaállítás a mai napra",
   "resetFilters": "Összes szűrő visszaállítása",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Autóértékelési eszközök összehasonlítása",
     "usedCarAdvisor": "Milyen használt autót vegyek?",
     "usedCarCompare": "Használt autók összehasonlítása",
+    "usedCarQuestions": "Használt autókkal kapcsolatos kérdések",
     "latinNcap": "Latin NCAP biztonsági sztárok",
     "sellUsedCar": "Adja el autóját",
     "comparadorTransporte": "Autó, motor vagy busz: mi kifizetődő?",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Specifikációk",
     "specsLead": "Az eladók szerint, mi nem mértük.",
     "reviewsTitle": "Felhasználói vélemények",
-    "evidenceTitle": "Minden {count}-hez kapcsolódó Reddit-forrás",
+    "evidenceTitle": "Kapcsolódó Reddit források: {count}",
     "evidenceLead": "Tartalmaz bejegyzéseket, hozzászólásokat és válaszokat. Minden bejegyzés az eredeti forrásra mutat, így kontextusban olvashatod.",
     "relatedTitle": "További székek ugyanebben a kollekcióban",
     "metaTitle": "{name}: árak Uruguayban és valós vélemények",
@@ -2374,7 +2375,7 @@
         "description": "A kritika felülmúlja a dicséretet."
       }
     },
-    "chairCount": "{count} székek ebben a zenekarban",
+    "chairCount": "A zenekar elnökei: {count}",
     "priorityMatch": "megfelel a prioritásodnak",
     "scoreAria": "Bizonyíték pontszám: {score} a 100-ból",
     "opinionMix": "{positive} pozitív · {neutral} semleges · {negative} negatív",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} {location}-ben: fiókok és nyitvatartási idők",
   "sucursalesHeadingAll": "{origin}: fiókok és nyitvatartási idők Uruguayban",
-  "sucursalesCountSource": "{count} fióktelepek a BCU nyilvántartás szerint",
+  "sucursalesCountSource": "Fióktelepek a BCU nyilvántartás szerint: {count}",
   "sucursalesBcuLink": "lásd az intézményt a BCU-n",
   "converterLive": {
     "hint": "Az eredmény magától frissül",

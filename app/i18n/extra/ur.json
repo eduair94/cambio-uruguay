@@ -236,7 +236,7 @@
   "here": "ٹرسٹ پائلٹ پر",
   "pay": "تم ادا کرو",
   "get": "آپ حاصل کریں",
-  "searchExchangeHouse": "سرچ ایکسچینج ہاؤس (جیسے، Itau، Varlix)",
+  "searchExchangeHouse": "ایکسچینج ہاؤس تلاش کریں۔",
   "selectDate": "تاریخ منتخب کریں۔",
   "resetDate": "آج پر دوبارہ ترتیب دیں۔",
   "resetFilters": "تمام فلٹرز کو دوبارہ ترتیب دیں۔",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "کار کی تشخیص کے اوزار کے مقابلے",
     "usedCarAdvisor": "کون سی استعمال شدہ کار خریدی؟",
     "usedCarCompare": "استعمال شدہ کاروں کا موازنہ کریں۔",
+    "usedCarQuestions": "استعمال شدہ کار کے سوالات",
     "latinNcap": "لاطینی NCAP حفاظتی ستارے۔",
     "sellUsedCar": "اپنی گاڑی بیچ دو",
     "comparadorTransporte": "کار، موٹرسائیکل یا بس: کیا ادائیگی ہوتی ہے۔",
@@ -2305,7 +2306,7 @@
     "specsTitle": "وضاحتیں",
     "specsLead": "فروخت کنندگان کے ذریعہ اعلان کردہ، ہمارے ذریعہ ماپا نہیں گیا۔",
     "reviewsTitle": "صارف کی رائے",
-    "evidenceTitle": "تمام {count} متعلقہ Reddit ذرائع",
+    "evidenceTitle": "متعلقہ Reddit ذرائع: {count}",
     "evidenceLead": "پوسٹس، تبصرے اور جوابات شامل ہیں۔ ہر اندراج اس کے اصل ماخذ سے منسلک ہوتا ہے تاکہ آپ اسے سیاق و سباق میں پڑھ سکیں۔",
     "relatedTitle": "اسی رینج میں دوسری کرسیاں",
     "metaTitle": "{name}: یوراگوئے میں قیمتیں اور حقیقی رائے",
@@ -2374,7 +2375,7 @@
         "description": "تنقید تعریف سے زیادہ ہوتی ہے۔"
       }
     },
-    "chairCount": "اس بینڈ میں {count} کرسیاں",
+    "chairCount": "اس بینڈ میں کرسیاں: {count}",
     "priorityMatch": "آپ کی ترجیح سے میل کھاتا ہے۔",
     "scoreAria": "ثبوت کا سکور: 100 میں سے {score}",
     "opinionMix": "{positive} مثبت · {neutral} غیر جانبدار · {negative} منفی",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{location} میں {origin}: شاخیں اور کھلنے کے اوقات",
   "sucursalesHeadingAll": "{origin}: یوراگوئے میں شاخیں اور کھلنے کے اوقات",
-  "sucursalesCountSource": "BCU رجسٹری کے مطابق {count} برانچز",
+  "sucursalesCountSource": "BCU رجسٹری کے مطابق شاخیں: {count}",
   "sucursalesBcuLink": "BCU میں ادارہ دیکھیں",
   "converterLive": {
     "hint": "نتیجہ خود ہی اپ ڈیٹ ہوجاتا ہے۔",

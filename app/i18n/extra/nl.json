@@ -236,7 +236,7 @@
   "here": "op Trustpilot",
   "pay": "U betaalt",
   "get": "Je krijgt",
-  "searchExchangeHouse": "Zoek naar een wisselkantoor (bijv. Itau, Varlix)",
+  "searchExchangeHouse": "Zoek een ruilhuis",
   "selectDate": "Selecteer datum",
   "resetDate": "Terugzetten naar vandaag",
   "resetFilters": "Reset alle filters",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Vergelijking van tools voor autowaardering",
     "usedCarAdvisor": "Welke tweedehands auto moet ik kopen?",
     "usedCarCompare": "Vergelijk gebruikte auto's",
+    "usedCarQuestions": "Vragen over tweedehands auto's",
     "latinNcap": "Latijns-Amerikaanse NCAP-veiligheidssterren",
     "sellUsedCar": "Verkoop je auto",
     "comparadorTransporte": "Auto, motor of bus: wat loont de moeite?",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Specificaties",
     "specsLead": "Volgens de verkopers, niet door ons gemeten.",
     "reviewsTitle": "Gebruikersmeningen",
-    "evidenceTitle": "Alle Reddit-bronnen met betrekking tot {count}",
+    "evidenceTitle": "Gerelateerde Reddit-bronnen: {count}",
     "evidenceLead": "Bevat berichten, reacties en antwoorden. Elk item linkt naar de originele bron, zodat je het in de juiste context kunt lezen.",
     "relatedTitle": "Andere stoelen in dezelfde serie",
     "metaTitle": "{name}: prijzen in Uruguay en eerlijke meningen",
@@ -2374,7 +2375,7 @@
         "description": "Kritiek weegt zwaarder dan lof."
       }
     },
-    "chairCount": "{count}-stoelen in deze band",
+    "chairCount": "Stoelen in deze band: {count}",
     "priorityMatch": "komt overeen met uw prioriteit",
     "scoreAria": "Bewijsscore: {score} van de 100",
     "opinionMix": "{positive} positief · {neutral} neutraal · {negative} negatief",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} in {location}: vestigingen en openingstijden",
   "sucursalesHeadingAll": "{origin}: vestigingen en openingstijden in Uruguay",
-  "sucursalesCountSource": "{count}-filialen volgens het BCU-register",
+  "sucursalesCountSource": "Branches volgens het BCU-register: {count}",
   "sucursalesBcuLink": "Bekijk de instelling bij de BCU.",
   "converterLive": {
     "hint": "De resultaten worden automatisch bijgewerkt.",

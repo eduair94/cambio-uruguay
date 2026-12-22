@@ -236,7 +236,7 @@
   "here": "على موقع Trustpilot",
   "pay": "أنت تدفع",
   "get": "ستحصل",
-  "searchExchangeHouse": "ابحث عن شركات الصرافة (مثل إيتاو، فارليكس)",
+  "searchExchangeHouse": "ابحث عن دار الصرافة",
   "selectDate": "حدد التاريخ",
   "resetDate": "إعادة التعيين إلى اليوم",
   "resetFilters": "إعادة ضبط جميع الفلاتر",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "مقارنة أدوات تقييم السيارات",
     "usedCarAdvisor": "أي سيارة مستعملة أشتري؟",
     "usedCarCompare": "قارن بين السيارات المستعملة",
+    "usedCarQuestions": "أسئلة حول السيارات المستعملة",
     "latinNcap": "نجوم السلامة اللاتينية NCAP",
     "sellUsedCar": "بيع سيارتك",
     "comparadorTransporte": "سيارة، دراجة نارية أم حافلة: ما هو الخيار الأجدى؟",
@@ -2305,7 +2306,7 @@
     "specsTitle": "تحديد",
     "specsLead": "تم الإعلان عنها من قبل البائعين، ولم يتم قياسها من قبلنا.",
     "reviewsTitle": "آراء المستخدمين",
-    "evidenceTitle": "جميع مصادر ريديت المتعلقة بـ {count}",
+    "evidenceTitle": "مصادر ذات صلة على موقع Reddit: {count}",
     "evidenceLead": "يشمل ذلك المنشورات والتعليقات والردود. كل منشور مرتبط بمصدره الأصلي حتى تتمكن من قراءته في سياقه.",
     "relatedTitle": "كراسي أخرى في نفس النطاق",
     "metaTitle": "{name}: الأسعار في أوروغواي وآراء حقيقية",
@@ -2374,7 +2375,7 @@
         "description": "الانتقادات تفوق المديح."
       }
     },
-    "chairCount": "كراسي {count} في هذه الفرقة",
+    "chairCount": "الكراسي في هذه المجموعة: {count}",
     "priorityMatch": "يتوافق مع أولوياتك",
     "scoreAria": "درجة الدليل: {score} من 100",
     "opinionMix": "{positive} إيجابي · {neutral} محايد · {negative} سلبي",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} في {location}: الفروع وساعات العمل",
   "sucursalesHeadingAll": "{origin}: الفروع وساعات العمل في أوروغواي",
-  "sucursalesCountSource": "فروع {count} وفقًا لسجل BCU",
+  "sucursalesCountSource": "الفروع وفقًا لسجل BCU: {count}",
   "sucursalesBcuLink": "راجع المؤسسة في BCU",
   "converterLive": {
     "hint": "يتم تحديث النتيجة تلقائيًا",

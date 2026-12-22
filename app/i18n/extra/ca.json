@@ -236,7 +236,7 @@
   "here": "a Trustpilot",
   "pay": "Pagues",
   "get": "Tu obtens",
-  "searchExchangeHouse": "Cerca casa de canvi (per exemple, Itau, Varlix)",
+  "searchExchangeHouse": "Cerca casa de canvi",
   "selectDate": "Selecciona la data",
   "resetDate": "Restableix a avui",
   "resetFilters": "Restableix tots els filtres",
@@ -817,7 +817,7 @@
     "showingSavedData": "Fora de línia · mostrant les dades desades",
     "savedDataAt": "Desat a {time}",
     "onlineAgain": "Ja tornes a estar en línia",
-    "noConnection": "Sembla que no tens connexió a Internet. Verifiqueu la vostra connexió i torneu-ho a provar.",
+    "noConnection": "Sembla que no tens connexió a internet. Si us plau, verifiqueu la vostra connexió i torneu-ho a provar.",
     "offlineFeaturesAvailable": "Algunes funcions poden estar disponibles sense connexió",
     "stillOffline": "Encara no hi ha connexió a internet",
     "noConnectionCached": "No hi ha connexió disponible i no hi ha dades en memòria cau"
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Eines de valoració de cotxes comparades",
     "usedCarAdvisor": "Quin cotxe de segona mà comprar?",
     "usedCarCompare": "Compara cotxes usats",
+    "usedCarQuestions": "Preguntes sobre cotxes usats",
     "latinNcap": "Estrelles de seguretat de Latin NCAP",
     "sellUsedCar": "Ven el teu cotxe",
     "comparadorTransporte": "Cotxe, moto o autobús: què val la pena",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Especificacions",
     "specsLead": "Declarat pels venedors, no mesurat per nosaltres.",
     "reviewsTitle": "Opinions dels usuaris",
-    "evidenceTitle": "Totes les fonts de Reddit relacionades amb {count}",
+    "evidenceTitle": "Fonts relacionades de Reddit: {count}",
     "evidenceLead": "Inclou publicacions, comentaris i respostes. Cada entrada enllaça a la seva font original perquè la puguis llegir en context.",
     "relatedTitle": "Altres cadires de la mateixa gamma",
     "metaTitle": "{name}: preus a l'Uruguai i opinions reals",
@@ -2374,7 +2375,7 @@
         "description": "Les crítiques superen els elogis."
       }
     },
-    "chairCount": "Cadires {count} en aquesta banda",
+    "chairCount": "Cadires en aquesta banda: {count}",
     "priorityMatch": "coincideix amb la teva prioritat",
     "scoreAria": "Puntuació de l'evidència: {score} sobre 100",
     "opinionMix": "{positive} positiu · {neutral} neutre · {negative} negatiu",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} a {location}: sucursals i horaris d'obertura",
   "sucursalesHeadingAll": "{origin}: sucursals i horaris d'obertura a l'Uruguai",
-  "sucursalesCountSource": "Branques {count} segons el registre de la BCU",
+  "sucursalesCountSource": "Branques segons el registre BCU: {count}",
   "sucursalesBcuLink": "veure la institució a la BCU",
   "converterLive": {
     "hint": "El resultat s'actualitza sol",

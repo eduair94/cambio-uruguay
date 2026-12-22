@@ -236,7 +236,7 @@
   "here": "på Trustpilot",
   "pay": "Du betalar",
   "get": "Du får",
-  "searchExchangeHouse": "Sök efter byteshus (t.ex. Itau, Varlix)",
+  "searchExchangeHouse": "Sök byteshus",
   "selectDate": "Välj datum",
   "resetDate": "Återställ till idag",
   "resetFilters": "Återställ alla filter",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Jämförelse av verktyg för bilvärdering",
     "usedCarAdvisor": "Vilken begagnad bil ska man köpa?",
     "usedCarCompare": "Jämför begagnade bilar",
+    "usedCarQuestions": "Frågor om begagnade bilar",
     "latinNcap": "Latin NCAP säkerhetsstjärnor",
     "sellUsedCar": "Sälj din bil",
     "comparadorTransporte": "Bil, motorcykel eller buss: vad som lönar sig",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Specifikationer",
     "specsLead": "Deklarerad av säljarna, inte uppmätt av oss.",
     "reviewsTitle": "Användaråsikter",
-    "evidenceTitle": "Alla {count}-relaterade Reddit-källor",
+    "evidenceTitle": "Relaterade Reddit-källor: {count}",
     "evidenceLead": "Inkluderar inlägg, kommentarer och svar. Varje inlägg länkar till sin ursprungliga källa så att du kan läsa det i sitt sammanhang.",
     "relatedTitle": "Andra stolar i samma sortiment",
     "metaTitle": "{name}: priser i Uruguay och verkliga åsikter",
@@ -2374,7 +2375,7 @@
         "description": "Kritik väger tyngre än beröm."
       }
     },
-    "chairCount": "{count}-stolar i detta band",
+    "chairCount": "Ordförande i detta band: {count}",
     "priorityMatch": "matchar din prioritet",
     "scoreAria": "Evidenspoäng: {score} av 100",
     "opinionMix": "{positive} positiv · {neutral} neutral · {negative} negativ",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} i {location}: filialer och öppettider",
   "sucursalesHeadingAll": "{origin}: filialer och öppettider i Uruguay",
-  "sucursalesCountSource": "{count}-grenar enligt BCU-registret",
+  "sucursalesCountSource": "Filialer enligt BCU-registret: {count}",
   "sucursalesBcuLink": "se institutionen vid BCU",
   "converterLive": {
     "hint": "Resultatet uppdateras av sig självt",

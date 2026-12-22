@@ -98,3 +98,9 @@ node dist/sync_reddit_opportunities.js --judge-max=50  # corrida real con tope d
 
 Un `--dry-run` local sin `APP_MONGO_URI` corre sin índice RAG (sólo reglas) y cree que todo es
 nuevo: sirve para ver el filtro y el juez, no para medir la cola.
+
+## Preguntas de autos
+
+Para los hilos de r/AutosUy que piden qué comprar, `currency-car-questions` reemplaza la página sugerida por
+la de esa pregunta (sólo en los pendientes) y la tarjeta muestra «Copiar respuesta». Ver
+[`PREGUNTAS_AUTOS.md`](PREGUNTAS_AUTOS.md).

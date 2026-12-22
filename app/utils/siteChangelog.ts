@@ -47,6 +47,14 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-22',
     kind: 'nuevo',
+    origin: 'comunidad',
+    title: '¿Qué auto usado compro? Preguntas con respuesta',
+    body: 'Automático por menos de US$ 10.000, híbrido, eléctrico o uno contra otro: las preguntas que más se repiten al comprar un usado, contestadas todos los días con los avisos vigentes y con qué cambia si aflojás un requisito.',
+    to: '/autos-usados-uruguay/preguntas',
+  },
+  {
+    date: '2026-12-22',
+    kind: 'nuevo',
     title: 'Precios de paneles, inversores y baterías',
     body: 'Los equipos solares publicados en Mercado Libre y siete tiendas uruguayas, leídos una vez por día, con el precio por watt, por kW y por kWh para comparar tamaños distintos.',
     to: '/paneles-solares-uruguay/equipos',

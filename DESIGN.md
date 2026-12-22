@@ -879,6 +879,8 @@ and one had already lost the rule that kept its source line at the foot.
 | A property listing                               | `property/Card` (The Property Card)                                         | —                             |
 | One listing over its list                        | `directory/QuickView`                                                       | —                             |
 | A listing's photos (thumbnails, full screen)     | `directory/Gallery` (`framed` on a page); zoom: `directory/PhotoViewer`     | `polishTargets.test.ts`       |
+| A grid of photo listing cards in a page          | `.cu-listing-grid` (`auto-fill`, 210 px)                                    | `stylePrimitives.test.ts`     |
+| Telling compared models apart (up to three)      | `.cu-compare-keys` on the page root (`--cmp-a/b/c`)                         | `stylePrimitives.test.ts`     |
 | A row that scrolls sideways                      | `.cu-edge-fade` + `useScrollEdges(track)` (arrows only when it overflows)   | `stylePrimitives.test.ts`     |
 | A card link that opens the Quick View            | `directory/QuickLink` (title); `directory/CardPhoto` (photo)                | `directoryCardPhoto.test.ts`  |
 | Changing a fuel figure between km/L and L/100 km | `cars/EconomyUnitSwitch` beside the figure; text through `formatEconomy()` | `carConsumption.test.ts`      |

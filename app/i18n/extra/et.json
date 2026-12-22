@@ -236,7 +236,7 @@
   "here": "Trustpilotis",
   "pay": "Sa maksad",
   "get": "Sa saad",
-  "searchExchangeHouse": "Otsi valuutavahetuskohta (nt Itau, Varlix)",
+  "searchExchangeHouse": "Otsi vahetuskohta",
   "selectDate": "Valige kuupäev",
   "resetDate": "Lähtesta tänasesse päeva",
   "resetFilters": "Lähtesta kõik filtrid",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Autode hindamise tööriistade võrdlus",
     "usedCarAdvisor": "Millist kasutatud autot osta?",
     "usedCarCompare": "Võrdle kasutatud autosid",
+    "usedCarQuestions": "Kasutatud autode küsimused",
     "latinNcap": "Ladina NCAP ohutusstaarid",
     "sellUsedCar": "Müü oma auto",
     "comparadorTransporte": "Auto, mootorratas või buss: mis tasub end ära",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Spetsifikatsioonid",
     "specsLead": "Müüjate poolt deklareeritud, meie poolt mõõdetud ei ole.",
     "reviewsTitle": "Kasutajate arvamused",
-    "evidenceTitle": "Kõik {count}-ga seotud Redditi allikad",
+    "evidenceTitle": "Seotud Redditi allikad: {count}",
     "evidenceLead": "Sisaldab postitusi, kommentaare ja vastuseid. Iga kirje lingib algsele allikale, et saaksite seda kontekstis lugeda.",
     "relatedTitle": "Teised samas sarjas olevad toolid",
     "metaTitle": "{name}: hinnad Uruguays ja tegelikud arvamused",
@@ -2374,7 +2375,7 @@
         "description": "Kriitika kaalub üles kiituse."
       }
     },
-    "chairCount": "{count} toolid selles bändis",
+    "chairCount": "Selle bändi toolid: {count}",
     "priorityMatch": "vastab teie prioriteedile",
     "scoreAria": "Tõendusmaterjalide skoor: {score} 100-st",
     "opinionMix": "{positive} positiivne · {neutral} neutraalne · {negative} negatiivne",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} {location}-s: filiaalid ja lahtiolekuajad",
   "sucursalesHeadingAll": "{origin}: filiaalid ja lahtiolekuajad Uruguays",
-  "sucursalesCountSource": "{count} harud vastavalt BCU registrile",
+  "sucursalesCountSource": "Filiaalid vastavalt BCU registrile: {count}",
   "sucursalesBcuLink": "vaata asutust BCU-s",
   "converterLive": {
     "hint": "Tulemus uueneb iseenesest",

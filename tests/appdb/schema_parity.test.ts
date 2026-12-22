@@ -47,6 +47,7 @@ import { ComputerCatalogModel } from "../../classes/models/ComputerCatalog";
 import { ComputerMetaModel } from "../../classes/models/ComputerMeta";
 import { ComputerPartModel } from "../../classes/models/ComputerPart";
 import { CortacespedListingModel } from "../../classes/models/CortacespedListing";
+import { CarQuestionModel } from "../../classes/models/CarQuestion";
 import { CarPartListingModel } from "../../classes/models/CarPartListing";
 import { CarPartMetaModel } from "../../classes/models/CarPartMeta";
 import { CortacespedMetaModel } from "../../classes/models/CortacespedMeta";
@@ -85,6 +86,12 @@ function appFields(src: string): string[] {
 }
 
 describe("app-Mongo schema parity", () => {
+  it("CarQuestion declares exactly the app's top-level fields", () => {
+    expect(Object.keys(CarQuestionModel.schema.obj).sort()).toEqual(appFields(appModel("CarQuestion")).sort());
+    expect(CarQuestionModel.collection.name).toBe("carquestions");
+    expect(appModel("CarQuestion")).toContain("'carquestions'");
+  });
+
   // /emprendimientos-de-instagram-uruguay: el job escribe fichas y meta y lee sugerencias y bajas
   // que escribe el app. Un campo declarado de un solo lado se pierde en silencio.
   it("EmprendimientoListing declares exactly the app's top-level fields", () => {

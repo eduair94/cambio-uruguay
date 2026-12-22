@@ -236,7 +236,7 @@
   "here": "na Trustpilotu",
   "pay": "Plačate",
   "get": "Dobiš",
-  "searchExchangeHouse": "Iskanje menjalnice (npr. Itau, Varlix)",
+  "searchExchangeHouse": "Iskanje menjalnice",
   "selectDate": "Izberite datum",
   "resetDate": "Ponastavi na danes",
   "resetFilters": "Ponastavi vse filtre",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Primerjava orodij za vrednotenje avtomobilov",
     "usedCarAdvisor": "Kateri rabljen avto kupiti?",
     "usedCarCompare": "Primerjajte rabljene avtomobile",
+    "usedCarQuestions": "Vprašanja o rabljenih avtomobilih",
     "latinNcap": "Zvezde varnosti Latin NCAP",
     "sellUsedCar": "Prodajte svoj avto",
     "comparadorTransporte": "Avto, motor ali avtobus: kaj se splača",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Specifikacije",
     "specsLead": "Deklarirano s strani prodajalcev, ne izmerjeno od nas.",
     "reviewsTitle": "Mnenja uporabnikov",
-    "evidenceTitle": "Vsi viri Reddita, povezani z {count}",
+    "evidenceTitle": "Povezani viri Reddita: {count}",
     "evidenceLead": "Vključuje objave, komentarje in odgovore. Vsak vnos vsebuje povezavo do izvirnega vira, tako da ga lahko berete v kontekstu.",
     "relatedTitle": "Drugi stoli v isti ponudbi",
     "metaTitle": "{name}: cene v Urugvaju in resnična mnenja",
@@ -2374,7 +2375,7 @@
         "description": "Kritika prevlada nad pohvalo."
       }
     },
-    "chairCount": "Stoli {count} v tem pasu",
+    "chairCount": "Stoli v tem pasu: {count}",
     "priorityMatch": "ustreza vaši prioriteti",
     "scoreAria": "Rezultat dokazov: {score} od 100",
     "opinionMix": "{positive} pozitivno · {neutral} nevtralno · {negative} negativno",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} in {location}: poslovalnice in odpiralni čas",
   "sucursalesHeadingAll": "{origin}: poslovalnice in odpiralni čas v Urugvaju",
-  "sucursalesCountSource": "Podružnice {count} glede na register BCU",
+  "sucursalesCountSource": "Podružnice glede na register BCU: {count}",
   "sucursalesBcuLink": "Oglejte si institucijo na BCU",
   "converterLive": {
     "hint": "Rezultat se posodablja samodejno",

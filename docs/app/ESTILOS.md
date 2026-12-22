@@ -85,6 +85,8 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-list-reset`     | lista de maquetación: sin viñetas, margen ni sangría                           |
 | `.cu-surface`        | tarjeta sobre el color de superficie con borde fino (grillas, libros)          |
 | `.cu-cover`          | imagen que llena su caja recortando (`object-fit: cover`)                      |
+| `.cu-listing-grid`   | grilla de tarjetas de avisos con foto (`auto-fill`, 210 px)                    |
+| `.cu-compare-keys`   | los tres colores que identifican a cada modelo en `cars/compare/*`             |
 | `.cu-edge-fade`      | fila que se desliza de costado: desvanece el borde que tiene más (`useScrollEdges`) |
 | `.cu-scroll-stable`  | caja con scroll propio (columna de filtros): reserva el lugar de la barra, fina, para que abrir un grupo no angoste los campos |
 | `.cu-page-title`     | H1 editorial (clamp 1.55–2.5rem, 800, balanceado)                              |

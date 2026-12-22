@@ -236,7 +236,7 @@
   "here": "di Trustpilot",
   "pay": "Anda membayar",
   "get": "Anda mendapatkan",
-  "searchExchangeHouse": "Cari di bursa pertukaran (misalnya, Itau, Varlix)",
+  "searchExchangeHouse": "Cari rumah pertukaran",
   "selectDate": "Pilih tanggal",
   "resetDate": "Atur ulang ke hari ini",
   "resetFilters": "Atur ulang semua filter",
@@ -1975,6 +1975,7 @@
     "valuationComparison": "Perbandingan alat penilaian mobil",
     "usedCarAdvisor": "Mobil bekas mana yang sebaiknya dibeli?",
     "usedCarCompare": "Bandingkan mobil bekas",
+    "usedCarQuestions": "Pertanyaan tentang mobil bekas",
     "latinNcap": "Bintang keselamatan NCAP Latin",
     "sellUsedCar": "Jual mobil Anda",
     "comparadorTransporte": "Mobil, sepeda motor, atau bus: mana yang lebih menguntungkan?",
@@ -2305,7 +2306,7 @@
     "specsTitle": "Spesifikasi",
     "specsLead": "Dinyatakan oleh penjual, bukan diukur oleh kami.",
     "reviewsTitle": "Opini pengguna",
-    "evidenceTitle": "Semua sumber Reddit terkait {count}",
+    "evidenceTitle": "Sumber Reddit terkait: {count}",
     "evidenceLead": "Termasuk unggahan, komentar, dan balasan. Setiap entri terhubung ke sumber aslinya sehingga Anda dapat membacanya dalam konteksnya.",
     "relatedTitle": "Kursi lain dalam seri yang sama",
     "metaTitle": "{name}: harga di Uruguay dan opini nyata",
@@ -2374,7 +2375,7 @@
         "description": "Kritik lebih banyak daripada pujian."
       }
     },
-    "chairCount": "Kursi {count} di band ini",
+    "chairCount": "Kursi di band ini: {count}",
     "priorityMatch": "sesuai dengan prioritas Anda",
     "scoreAria": "Skor bukti: {score} dari 100",
     "opinionMix": "{positive} positif · {neutral} netral · {negative} negatif",
@@ -2734,7 +2735,7 @@
   },
   "sucursalesHeading": "{origin} di {location}: cabang dan jam buka",
   "sucursalesHeadingAll": "{origin}: cabang dan jam buka di Uruguay",
-  "sucursalesCountSource": "Cabang {count} menurut registrasi BCU",
+  "sucursalesCountSource": "Cabang menurut registri BCU: {count}",
   "sucursalesBcuLink": "lihat institusi tersebut di BCU",
   "converterLive": {
     "hint": "Hasilnya diperbarui secara otomatis.",
