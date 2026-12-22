@@ -18,6 +18,8 @@ import {
   Tooltip,
 } from 'chart.js'
 import { markRaw, toRaw } from 'vue'
+import { useTheme } from 'vuetify'
+import { withChartInk } from '~/utils/chartInk'
 
 ChartJS.register(
   CategoryScale,
@@ -47,6 +49,9 @@ export default {
       default: '',
     },
   },
+  setup() {
+    return { themeName: useTheme().name }
+  },
   data() {
     return {
       chart: null,
@@ -60,6 +65,14 @@ export default {
       },
     },
     // Removed options watcher to prevent infinite loop
+    // The ink is painted, not styled: a theme switch draws the chart again, once the wrapper
+    // already carries the new theme and the page its new options.
+    themeName: {
+      flush: 'post',
+      handler() {
+        if (this.chart) this.createChart()
+      },
+    },
   },
   mounted() {
     this.createChart()
@@ -93,7 +106,7 @@ export default {
         new ChartJS(ctx, {
           type: 'line',
           data: toRaw(this.chartData),
-          options: this.options,
+          options: withChartInk(canvas.parentElement, this.options),
         })
       )
     },
@@ -115,5 +128,8 @@ export default {
   position: relative;
   width: 100%;
   height: 100%;
+  /* Read by `withChartInk`: axis text and gridlines. No border is drawn. */
+  color: var(--cu-ink-soft);
+  border-color: rgba(var(--v-theme-on-surface), 0.12);
 }
 </style>

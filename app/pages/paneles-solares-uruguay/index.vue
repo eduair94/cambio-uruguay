@@ -315,7 +315,7 @@ const resultsLabel = computed(
 const ordenItems = computed(() => [
   state.departamento
     ? { title: 'Con base ahí primero', short: 'Más cerca', value: 'precios' }
-    : { title: 'Con precio publicado primero', short: 'Con precio', value: 'precios' },
+    : { title: 'Con precio primero', short: 'Con precio', value: 'precios' },
   { title: 'Por nombre', short: 'Por nombre', value: 'nombre' },
 ])
 

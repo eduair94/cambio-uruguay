@@ -53,6 +53,10 @@ export const EQUIPAR_CATEGORIES: EquiparCategory[] = [
       { key: "grande", label: "Grande (más de 330 L)", numeric: { unit: "litros", min: 331, max: 900 }, rank: 3 },
     ],
     include: /\b(heladera|refrigerador|frigobar)\b/,
+    // «Heladera Térmica Mor 18l» is a picnic cooler at $ 700: 23 colours of it took the frigobar
+    // median from about $ 8.000 to $ 1.990 (2026-12-22). Title only: a real fridge's description
+    // talks about its thermal insulation.
+    titleExclude: /\bheladeras? termicas?\b|\bcaixa termica\b/,
     exclude: /\b(conservadora|portatil|de auto|para camion(es)?|12v|vinos|cervecera|exhibidora|mostrador|carnicer)\b/,
     urlHint: /(heladera|frigobar|refrigerador)/i,
     storeQueries: ["heladera", "heladeras", "frigobar"],

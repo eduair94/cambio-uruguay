@@ -464,7 +464,7 @@ const chartOptions = computed(() => ({
     legend: {
       display: true,
       position: 'top' as const,
-      labels: { color: '#e0e0e0', usePointStyle: true, padding: 16 },
+      labels: { usePointStyle: true, padding: 16 },
     },
     tooltip: {
       mode: 'index' as const,
@@ -480,16 +480,13 @@ const chartOptions = computed(() => ({
   },
   scales: {
     x: {
-      ticks: { color: '#9e9e9e', maxTicksLimit: 12 },
-      grid: { color: 'rgba(255, 255, 255, 0.08)' },
+      ticks: { maxTicksLimit: 12 },
     },
     y: {
       ticks: {
-        color: '#9e9e9e',
         callback: (value: string | number) =>
           typeof value === 'number' ? formatCurrency(value) : value,
       },
-      grid: { color: 'rgba(255, 255, 255, 0.08)' },
     },
   },
 }))

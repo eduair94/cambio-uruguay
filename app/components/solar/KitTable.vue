@@ -17,7 +17,7 @@
       <tr v-for="kit in SOLAR_KITS" :key="kit.id">
         <td data-label="">
           <strong>{{ solarSellerName(kit.companyId) }}</strong>
-          <div>{{ kit.product }}</div>
+          <div>{{ solarUnits(kit.product) }}</div>
           <div v-if="kit.note" class="text-caption text-medium-emphasis">{{ kit.note }}</div>
         </td>
         <td data-label="Precio">
@@ -35,7 +35,7 @@
 <script setup lang="ts">
 import { hostnameOf } from '~/utils/outboundUtm'
 import { SOLAR_KITS, SOLAR_VAT_LABEL, solarSellerName } from '~/utils/solarDirectory'
-import { solarUsd } from '~/utils/solarFormat'
+import { solarUnits, solarUsd } from '~/utils/solarFormat'
 
 defineProps<{ checkedLabel: string }>()
 </script>

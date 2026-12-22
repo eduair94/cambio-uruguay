@@ -9,6 +9,7 @@
  */
 import { contactHref } from '~/utils/contactHref'
 import { hostnameOf } from '~/utils/outboundUtm'
+import { solarUnits } from '~/utils/solarFormat'
 import {
   SOLAR_AUDIENCES,
   SOLAR_KINDS,
@@ -104,7 +105,7 @@ const sourceLabel = (url: string): string => {
     <div v-if="company.publishesPrices" class="sol-row__price">
       <template v-if="headline">
         <strong class="sol-row__amount">{{ solarSystemPrice(headline) }}</strong>
-        <span>{{ headline.product }}, instalado</span>
+        <span>{{ solarUnits(headline.product) }}, instalado</span>
         <span class="sol-row__muted">
           {{ SOLAR_VAT_LABEL[headline.vat] }} ·
           <a :href="headline.url" target="_blank" rel="noopener nofollow">fuente</a>
@@ -195,7 +196,9 @@ const sourceLabel = (url: string): string => {
         </dl>
         <ul v-if="otherSystems.length" class="sol-row__systems cu-list-reset">
           <li v-for="system in otherSystems" :key="system.id">
-            <a :href="system.url" target="_blank" rel="noopener nofollow">{{ system.product }}</a>
+            <a :href="system.url" target="_blank" rel="noopener nofollow">{{
+              solarUnits(system.product)
+            }}</a>
             <span class="sol-row__nowrap">{{ solarSystemPrice(system) }}</span>
           </li>
         </ul>
