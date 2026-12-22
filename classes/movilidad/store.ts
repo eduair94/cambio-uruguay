@@ -15,6 +15,7 @@
 import { MovilidadItemModel } from "../models/MovilidadItem";
 import { MovilidadListingModel } from "../models/MovilidadListing";
 import { repairStoredFacebookCurrency } from "../retail/fbCurrencyStore";
+import { repairStoredFacebookTitles } from "../retail/fbTitleStore";
 import { MovilidadMetaModel } from "../models/MovilidadMeta";
 import { MovilidadStoreSnapshotModel } from "../models/MovilidadStoreSnapshot";
 import type { RetailListing } from "../retail/types";
@@ -181,3 +182,7 @@ export const repairMovilidadListingsCurrency = (
   usdUyu: number,
   today: string
 ): Promise<number> => repairStoredFacebookCurrency(MovilidadListingModel, reference, usdUyu, equiparListingPruneCutoff(today));
+
+/** Stored Marketplace titles that still carry a contact (classes/retail/fbTitleStore.ts), cleaned in place. */
+export const repairMovilidadListingsTitles = (today: string): Promise<number> =>
+  repairStoredFacebookTitles(MovilidadListingModel, equiparListingPruneCutoff(today));
