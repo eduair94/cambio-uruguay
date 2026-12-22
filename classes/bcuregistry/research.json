@@ -74,6 +74,46 @@
           "lng": -58.2176986,
           "source": "https://www.google.com/maps/place/Cambio+Iberia/@-33.5302797,-58.2176986,17z",
           "checkedAt": "2026-12-21"
+        },
+        "19": {
+          "lat": -34.8931702,
+          "lng": -56.0802102,
+          "source": "https://www.google.com/maps/place/Cambio+Iberia/@-34.8931702,-56.0802102,17z",
+          "checkedAt": "2026-12-22"
+        }
+      }
+    },
+    "2471": {
+      "brand": "Cambio Maiorano",
+      "website": "https://www.cambiomaiorano.com/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.cambiomaiorano.com/",
+      "status": "operating",
+      "checkedAt": "2026-12-22",
+      "notes": "La sucursal de Young está en Montevideo 3197 (BCU, 22/12/2026). La ficha de Google Maps lleva esa dirección pero marca el punto en la ciudad de Montevideo; el nuestro es el de la dirección en Young.",
+      "pins": {
+        "11": {
+          "lat": -32.7057044,
+          "lng": -57.6314437,
+          "source": "https://www.google.com/maps/place/Montevideo+3197,+65100+Young/@-32.7057044,-57.6314437,17z",
+          "checkedAt": "2026-12-22"
+        }
+      }
+    },
+    "2477": {
+      "brand": "Cambio 3",
+      "website": "https://www.cambio3.com.uy/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.cambio3.com.uy/",
+      "status": "operating",
+      "checkedAt": "2026-12-22",
+      "notes": "Su casa central está en Av. Gral. Artigas 120, Chuy (Google Maps, abierta, 22/12/2026); el BCU la lista en Rocha con localidad «Montevideo».",
+      "pins": {
+        "1": {
+          "lat": -33.6931942,
+          "lng": -53.4554636,
+          "source": "https://www.google.com/maps/place/Cambio+3/@-33.6931942,-53.4554636,17z",
+          "checkedAt": "2026-12-22"
         }
       }
     },
@@ -120,7 +160,15 @@
       "ratesUrl": "https://www.varlix.com.uy/",
       "status": "operating",
       "checkedAt": "2026-12-21",
-      "notes": "Publica su pizarra en la web (origen `varlix`). La sucursal 23 (Melancia Rivera Mall, Sarandí 1700, Rivera) sigue en el BCU con el aviso de cierre preventivo de marzo de 2020; Google Maps la muestra «Cerrado permanentemente» y la web de Varlix ya no la lista (21/12/2026)."
+      "notes": "Publica su pizarra en la web (origen `varlix`). La sucursal 23 (Melancia Rivera Mall, Sarandí 1700, Rivera) sigue en el BCU con el aviso de cierre preventivo de marzo de 2020; Google Maps la muestra «Cerrado permanentemente» y la web de Varlix ya no la lista (21/12/2026).",
+      "pins": {
+        "8": {
+          "lat": -34.9131831,
+          "lng": -54.9613383,
+          "source": "https://www.google.com/maps/place/Disco+Fresh+Market+Av.+Roosevelt/@-34.9131831,-54.9613383,17z",
+          "checkedAt": "2026-12-22"
+        }
+      }
     },
     "2554": {
       "brand": "Cambio Fagalde",
@@ -163,6 +211,12 @@
         "19": {
           "lat": -34.88327,
           "lng": -56.08161,
+          "source": "https://www.indumex.com/sucursales",
+          "checkedAt": "2026-12-22"
+        },
+        "20": {
+          "lat": -34.767867,
+          "lng": -55.767884,
           "source": "https://www.indumex.com/sucursales",
           "checkedAt": "2026-12-22"
         }
