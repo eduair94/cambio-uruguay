@@ -7,7 +7,27 @@
     hide-disclaimer
   >
     <VCard variant="elevated" class="pa-4 pa-sm-6">
-      <SolarCalcForm v-model="form" :kwh-monthly="inputs.kwhMonthly" :reading="reading" />
+      <VBtn
+        variant="tonal"
+        color="primary"
+        prepend-icon="mdi-file-upload-outline"
+        :aria-expanded="billOpen"
+        aria-controls="solar-factura"
+        @click="toggleBill"
+      >
+        Completar con tu factura de UTE
+      </VBtn>
+      <!-- Cerrarlo no pierde lo leído: se esconde, no se desmonta. -->
+      <div v-show="billOpen" id="solar-factura" class="mt-4">
+        <SolarUteBillUpload v-if="billSeen" @reading="applyReading" />
+      </div>
+
+      <SolarCalcForm
+        v-model="form"
+        class="mt-6"
+        :kwh-monthly="inputs.kwhMonthly"
+        :reading="reading"
+      />
 
       <VDivider class="my-6" />
 
@@ -46,7 +66,9 @@
           Es una estimación con precios publicados y promedios de sol, no un presupuesto. Reglas,
           tarifas y precios leídos el {{ verifiedAt }}. Antes de señar, pedí al menos dos
           presupuestos firmados por un técnico registrado en UTE: quién instala está en el
-          <NuxtLink :to="localePath('/paneles-solares-uruguay')">directorio de paneles solares</NuxtLink>.
+          <NuxtLink :to="localePath('/paneles-solares-uruguay')"
+            >directorio de paneles solares</NuxtLink
+          >.
         </p>
       </template>
     </VCard>
@@ -216,7 +238,6 @@ import { solarHeadline, solarNumber, solarYears } from '~/utils/solarText'
 const route = useRoute()
 const localePath = useLocalePath()
 
-// El lector de facturas entra por `applyReading` (composables/useSolarCalculator.ts).
 const {
   form,
   reading,
@@ -229,9 +250,19 @@ const {
   whatIfs,
   tariffs,
   tariffSwitch,
+  applyReading,
   replaceForm,
   clearManualSystem,
 } = useSolarCalculator()
+
+// El lector de facturas entra por `applyReading` (composables/useSolarCalculator.ts) y se carga
+// recién cuando alguien lo abre.
+const billOpen = ref(false)
+const billSeen = ref(false)
+function toggleBill() {
+  billSeen.value = true
+  billOpen.value = !billOpen.value
+}
 
 const tooBig = computed(() => obstacles.value.some(o => o.status === 'bloquea'))
 

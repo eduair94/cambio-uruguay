@@ -54,9 +54,12 @@
 
     <VAlert v-if="reform" type="info" density="compact" class="cu-links mt-5">
       <strong>Ojo con 2027.</strong> Según la prensa, el gobierno estudia pagar mucho menos la
-      energía que entregás a quienes se conecten desde ese año. Con esa regla, este sistema se
-      recuperaría en {{ solarYears(reform.paybackYears, horizon) }}, o más, porque también se habla
-      de un cargo sobre lo que generás para vos. Todavía no hay decreto.
+      energía que entregás a quienes se conecten desde ese año. Con esa regla, este sistema
+      {{
+        reform.paybackYears === null
+          ? `no se recuperaría en ${horizon} años`
+          : `se recuperaría en ${solarYears(reform.paybackYears, horizon)}, o más`
+      }}. También se habla de un cargo sobre lo que generás para vos. Todavía no hay decreto.
       <a :href="solarSourceUrl('reforma-2027')" target="_blank" rel="noopener">Leer la nota</a>
     </VAlert>
   </div>

@@ -178,16 +178,17 @@ describe('las frases', () => {
     return solarHeadline(input, plan, solarObstacles(input, plan), solarTariffSwitch(input, plan))
   }
 
-  it('dice «No te conviene» con poco consumo y «Te conviene» con mucho', () => {
+  it('dice «No te conviene» con poco consumo y «Te conviene» con mucho y buen precio', () => {
     expect(headlineFor({ kwhMonthly: 150 }).title).toBe('No te conviene')
     expect(headlineFor({ kwhMonthly: 230 }).title).toBe('No te conviene')
-    expect(headlineFor({ kwhMonthly: 900 }).title).toBe('Te conviene')
+    expect(headlineFor({ kwhMonthly: 900, priceUsd: 7_500 }).title).toBe('Te conviene')
   })
 
   it('si conviene sólo contra la tarifa cara, manda a cambiar de tarifa primero', () => {
     const headline = headlineFor({ kwhMonthly: 500 })
     expect(headline).toMatchObject({ tone: 'warning', title: 'Primero cambiá de tarifa' })
     expect(headline.body).toContain('7 paneles')
+    expect(headlineFor({ kwhMonthly: 900 }).title).toBe('Primero cambiá de tarifa')
   })
 
   it('nombra el cambio de tarifa sólo cuando mueve la factura', () => {

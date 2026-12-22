@@ -33,7 +33,7 @@
         </thead>
         <tbody>
           <tr v-for="row in tariffs" :key="row.tariff">
-            <td data-label="Tarifa">
+            <td data-label="">
               {{ uteTariff(row.tariff).shortName }}{{ row.isCurrent ? ' (la tuya)' : '' }}
             </td>
             <template v-if="row.ineligibleReason && !row.isCurrent">
@@ -51,7 +51,8 @@
         </tbody>
       </VTable>
       <p class="text-body-2 text-medium-emphasis mt-3 mb-0 cu-measure cu-links">
-        Por mes, con IVA y descontado lo que paga UTE por la energía. Supone {{ solarNumber(inputs.puntaPct) }} % del consumo en la punta y
+        Por mes, con IVA y descontado lo que paga UTE por la energía. Supone
+        {{ solarNumber(inputs.puntaPct) }} % del consumo en la punta y
         {{ solarNumber(inputs.vallePct) }} % en el valle. Para comparar sólo tarifas está el
         <NuxtLink :to="localePath('/factura-de-ute-uruguay')"
           >comparador de la factura de UTE</NuxtLink
@@ -74,7 +75,7 @@
         </thead>
         <tbody>
           <tr v-for="row in whatIfs" :key="row.id">
-            <td data-label="Si…">{{ SOLAR_WHAT_IF_LABELS[row.id] }}</td>
+            <td data-label="">{{ SOLAR_WHAT_IF_LABELS[row.id] }}</td>
             <td data-label="Ahorro por mes" class="cu-num">
               {{ formatUYU(row.monthlySaving, 0) }}
             </td>

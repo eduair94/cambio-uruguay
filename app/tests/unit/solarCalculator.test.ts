@@ -40,6 +40,7 @@ import {
   solarWhatIfs,
   type SolarInputs,
 } from '../../utils/solarCalculator'
+import { SOLAR_SYSTEMS } from '../../utils/solarDirectory'
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0)
 
@@ -291,6 +292,20 @@ describe('potencia y corriente', () => {
 })
 
 describe('precio', () => {
+  it('sólo usa precios que el directorio confirma instalados', () => {
+    // El directorio relee cada aviso: si uno deja de estar confirmado, sale también de esta cuenta.
+    for (const point of SOLAR_PRICE_POINTS) {
+      const listed = SOLAR_SYSTEMS.some(
+        system =>
+          system.installed &&
+          system.url === point.url &&
+          (system.min + system.max) / 2 === point.usd &&
+          (system.vat === 'incluido') === point.ivaClear
+      )
+      expect(listed, `${point.seller}, ${point.kwp} kWp`).toBe(true)
+    }
+  })
+
   it('la mayoría de los precios publicados cae en el rango que se muestra', () => {
     const inside = SOLAR_PRICE_POINTS.filter(p => {
       const range = estimatePriceUsd(p.kwp)

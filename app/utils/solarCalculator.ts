@@ -36,6 +36,7 @@ import {
   SOLAR_DEPARTMENTS,
   SOLAR_PRICE_POINTS,
   SOLAR_PRICE_SPREAD,
+  SOLAR_PRICE_WHAT_IF,
   SOLAR_RULES,
   SPOT_USD_PER_MWH,
   type RoofOrientation,
@@ -737,8 +738,8 @@ export function solarWhatIfs(input: SolarInputs, plan: SolarPlan): SolarWhatIf[]
   }
   const price = (factor: number) => ({ priceUsd: plan.priceUsd * factor, priceIncludesIva: true })
   const rows: SolarWhatIf[] = [
-    run('precio-bajo', price(SOLAR_PRICE_SPREAD.low)),
-    run('precio-alto', price(SOLAR_PRICE_SPREAD.high)),
+    run('precio-bajo', price(SOLAR_PRICE_WHAT_IF.low)),
+    run('precio-alto', price(SOLAR_PRICE_WHAT_IF.high)),
   ]
   if (input.rules === 'actual') {
     rows.push(run('reforma-2027', { rules: 'reforma-2027' }))

@@ -294,9 +294,11 @@ export interface SolarPricePoint {
 }
 
 /**
- * Los sistemas conectados a la red que se ofrecen en Uruguay con precio publicado, leídos el
- * 21/12/2026. Son avisos de venta, no presupuestos: el techo, la estructura y la distancia mueven el
- * precio final. Al precio publicado «más IVA» se le sumó. Voltia publica un rango: va su punto medio.
+ * Los sistemas conectados a la red que se ofrecen en Uruguay instalados y con precio publicado,
+ * leídos el 21/12/2026: los que el directorio marca `installed` y tienen potencia publicada
+ * (`solarDirectoryData.json`; un test compara las dos listas). Son avisos de venta, no presupuestos:
+ * el techo, la estructura y la distancia mueven el precio final. Voltia publica un rango: va su
+ * punto medio.
  */
 export const SOLAR_PRICE_POINTS: readonly SolarPricePoint[] = Object.freeze([
   {
@@ -335,13 +337,6 @@ export const SOLAR_PRICE_POINTS: readonly SolarPricePoint[] = Object.freeze([
     url: 'https://tgc.uy/producto/sistema-4-2kwh-on-grid-completo/',
   },
   {
-    seller: 'Alternativas Sustentables',
-    kwp: 5.1,
-    usd: 7900,
-    ivaClear: false,
-    url: 'https://www.mercadolibre.com.uy/sistema-solar-fotovoltaico-on-grid-casa-51-kwp/up/MLUU3435917394',
-  },
-  {
     seller: 'Aviso en MercadoLibre',
     kwp: 5.5,
     usd: 6950,
@@ -363,20 +358,6 @@ export const SOLAR_PRICE_POINTS: readonly SolarPricePoint[] = Object.freeze([
     url: 'https://tgc.uy/producto/sistema-6kwh-on-grid-completo/',
   },
   {
-    seller: 'Alternativas Sustentables',
-    kwp: 7.2,
-    usd: 8784,
-    ivaClear: true,
-    url: 'https://www.sustentables.com.uy/soluciones/paneles-fvhogar/',
-  },
-  {
-    seller: 'Alternativas Sustentables',
-    kwp: 10.2,
-    usd: 10500,
-    ivaClear: false,
-    url: 'https://www.mercadolibre.com.uy/sistema-solar-fotovoltaico-on-grid-casa-102-kwp/up/MLUU3429158005',
-  },
-  {
     seller: 'Voltia',
     kwp: 11.8,
     usd: 16000,
@@ -386,7 +367,10 @@ export const SOLAR_PRICE_POINTS: readonly SolarPricePoint[] = Object.freeze([
 ])
 
 /** Rango alrededor del precio estimado. Entre estos dos márgenes cae la mayoría de los avisos. */
-export const SOLAR_PRICE_SPREAD = Object.freeze({ low: 0.8, high: 1.25 })
+export const SOLAR_PRICE_SPREAD = Object.freeze({ low: 0.7, high: 1.3 })
+
+/** Los dos precios de «Qué pasa si algo cambia»: 20 % más barato y 25 % más caro. */
+export const SOLAR_PRICE_WHAT_IF = Object.freeze({ low: 0.8, high: 1.25 })
 
 /** Precio de un panel suelto, USD por watt: el medio del rango de once avisos (0,32 a 0,44). */
 export const PANEL_USD_PER_WATT = 0.38
