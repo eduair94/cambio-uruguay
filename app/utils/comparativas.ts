@@ -266,7 +266,8 @@ function debitEntity(card: DebitCard): ComparableEntity {
       { label: 'Comisión por compra en el exterior', value: commission },
       {
         label: 'Cargo fijo por operación',
-        value: card.cargoFijoUsd === null ? 'Ninguno declarado' : `USD\u00A0${money(card.cargoFijoUsd)}`,
+        value:
+          card.cargoFijoUsd === null ? 'Ninguno declarado' : `USD\u00A0${money(card.cargoFijoUsd)}`,
       },
       {
         label: '¿Podés fondearla en dólares?',

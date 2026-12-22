@@ -232,6 +232,7 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
 <script setup lang="ts">
 import {
   movilidadMoney,
+  movilidadOfferNotes,
   movilidadSellerLabel,
   movilidadShortDate,
   movilidadUsd,

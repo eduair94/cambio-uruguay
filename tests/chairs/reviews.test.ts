@@ -48,7 +48,7 @@ describe("factualVerdict", () => {
     // 26.457 reviews from one source is "medium" confidence (combineChairRating), a shown grade.
     const verdict = factualVerdict(product({ stars: 4.6, ratingCount: 26457, confidence: "medium" }));
     expect(verdict).not.toContain("no hay reseñas suficientes");
-    expect(verdict).toContain("4.6");
+    expect(verdict).toContain("4,6");
     expect(verdict).toContain("26.457");
   });
 

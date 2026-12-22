@@ -532,7 +532,8 @@ export const VALUATION_DIFFERENCES: readonly ValuationDifference[] = Object.free
     id: 'veredicto',
     topic: 'Cuándo dice «caro»',
     ours: 'Cinco escalones contra el precio esperable para el año y los km: hasta 5\u00A0% es «en precio», hasta 15\u00A0% «por encima» o «por debajo», y más, «muy».',
-    reference: 'Tres: dentro del rango central es justo; más de 8\u00A0% por fuera, caro u oportunidad.',
+    reference:
+      'Tres: dentro del rango central es justo; más de 8\u00A0% por fuera, caro u oportunidad.',
     effect:
       'La nuestra es más exigente: de los avisos reales, 1 de cada 3 queda «en precio»; con la suya, casi 4 de cada 5. Ninguna está mal: miden cosas distintas.',
   },

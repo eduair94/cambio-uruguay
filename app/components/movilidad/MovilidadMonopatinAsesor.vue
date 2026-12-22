@@ -101,8 +101,8 @@
 
       <div class="asesor__results">
         <p class="asesor__needs">
-          Buscamos al menos <strong>{{ requisitos.autonomiaDeclaradaMin }}&nbsp;km</strong> de autonomía
-          declarada (≈ {{ input.kmDia }}&nbsp;km reales), que soporte
+          Buscamos al menos <strong>{{ requisitos.autonomiaDeclaradaMin }}&nbsp;km</strong> de
+          autonomía declarada (≈ {{ input.kmDia }}&nbsp;km reales), que soporte
           <strong>{{ requisitos.cargaMin }}&nbsp;kg</strong>
           <template v-if="requisitos.potenciaMin">
             y con <strong>{{ requisitos.potenciaMin }}&nbsp;W</strong> o más</template

@@ -216,9 +216,9 @@
             <!-- Celda de Compra -->
             <template #item.buy="{ item }">
               <div class="text-right">
-                <span v-if="item.buy" class="font-weight-bold text-success"
-                  >$&nbsp;{{ formatNumber(item.buy) }}</span
-                >
+                <span v-if="item.buy" class="font-weight-bold text-success">
+                  $&nbsp;{{ formatNumber(item.buy) }}
+                </span>
                 <span v-else class="text-medium-emphasis">—</span>
               </div>
             </template>
@@ -226,9 +226,9 @@
             <!-- Celda de Venta -->
             <template #item.sell="{ item }">
               <div class="text-right">
-                <span v-if="item.sell" class="font-weight-bold text-error"
-                  >$&nbsp;{{ formatNumber(item.sell) }}</span
-                >
+                <span v-if="item.sell" class="font-weight-bold text-error">
+                  $&nbsp;{{ formatNumber(item.sell) }}
+                </span>
                 <span v-else class="text-medium-emphasis">—</span>
               </div>
             </template>
@@ -459,7 +459,7 @@ const headers = computed(() =>
         { title: bcuText.value.recordDate, key: 'date', sortable: true },
         { title: t('nombre'), key: 'name', sortable: true },
       ]
-    : retailHeaders.filter(({ key }) => !blankColumns.value.some(blank => blank === key))
+    : retailHeaders.filter(({ key }) => !blankColumns.value.includes(key))
 )
 
 // Computed properties

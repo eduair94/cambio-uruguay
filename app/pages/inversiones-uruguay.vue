@@ -813,7 +813,7 @@ const custodyVerifiedAt = new Date(CUSTODY_VERIFIED_AT).toLocaleDateString('es-U
   timeZone: 'UTC',
 })
 
-/** «$ 100.000» y «5,60 %» no se cortan entre el signo y la cifra. */
+/** «$ 100.000» y «4,25 %» no se cortan entre el signo y la cifra. */
 const glue = (text: string): string => glueAmounts(text).replace(/(\d) %/g, '$1\u00A0%')
 
 function formatUsd(amount: number): string {

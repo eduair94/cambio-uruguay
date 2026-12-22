@@ -200,7 +200,7 @@
       <div class="d-flex align-center flex-wrap ga-2 mb-2">
         <VIcon size="18" color="primary">mdi-swap-vertical-bold</VIcon>
         <span class="text-subtitle-2 font-weight-bold">Qué cambió en la última revisión</span>
-        <VChip v-if="asOfLabel" size="x-small" variant="tonal" class="ml-auto">
+        <VChip v-if="asOfLabel" size="x-small" variant="tonal" class="cu-trail">
           {{ asOfLabel }}
         </VChip>
       </div>

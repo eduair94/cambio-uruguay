@@ -34,22 +34,22 @@
         <form class="valuation-form" @submit.prevent="apply">
           <VSelect
             :model-value="draft.brand || null"
-            @update:model-value="draft.brand = $event ?? ''"
             :items="brandItems"
             label="Marca"
             density="comfortable"
             variant="outlined"
             hide-details
+            @update:model-value="draft.brand = $event ?? ''"
           />
           <VSelect
             :model-value="draft.model || null"
-            @update:model-value="draft.model = $event ?? ''"
             :items="modelItems"
             :disabled="!draft.brand || !modelItems.length"
             label="Modelo"
             density="comfortable"
             variant="outlined"
             hide-details
+            @update:model-value="draft.model = $event ?? ''"
           />
           <VSelect
             v-model="draft.year"

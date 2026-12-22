@@ -465,10 +465,12 @@ export function ratesForOrigin(rows: readonly ExchangeRate[], origin: string): C
     if (byCode.has(row.code)) return
     byCode.set(row.code, {
       code: row.code,
-      // The catalogue's own name when it knows the code: casas publish «DOLAR EE.UU.» or a bare code.
-      name: Object.hasOwn(CURRENCY_NAMES, row.code)
-        ? currencyDisplayName(row.code as CurrencyCode)
-        : row.name?.trim() || row.code,
+      // Our own name for a code we know: casas publish «DOLAR», «1» or «img/dolar.png» as the name.
+      // Only an online quote keeps its label, because it says which price it is.
+      name:
+        Object.hasOwn(CURRENCY_NAMES, row.code) && !/\bonline\b/i.test(row.name ?? '')
+          ? currencyDisplayName(row.code as CurrencyCode)
+          : row.name?.trim() || row.code,
       buy: typeof row.buy === 'number' ? row.buy : null,
       sell: typeof row.sell === 'number' ? row.sell : null,
     })

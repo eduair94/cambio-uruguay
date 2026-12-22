@@ -350,7 +350,7 @@ describe('cuánto queda según el monto', () => {
 
   it('el plazo fijo e-BROU arranca en el mínimo que imprime la pizarra', () => {
     expect(DEPOSIT_MIN_UYU).toBe(5_000)
-    expect(BROU_DEPOSIT_BOARD.series.UYU.minimum).toBe('$ 5.000')
+    expect(BROU_DEPOSIT_BOARD.series.UYU.minimum).toBe('$\u00A05.000')
   })
 })
 
@@ -438,7 +438,7 @@ describe('preguntas frecuentes', () => {
 
   it('con menos del mínimo: el plazo fijo y las cuentas remuneradas', () => {
     const a = faq.find(f => f.id === 'lrm-menos-del-minimo')!
-    expect(a.answer).toMatch(/\$ 5\.000/)
+    expect(a.answer).toMatch(/\$\u00A05\.000/)
     expect(a.answer).toMatch(/100\.000/)
     expect(a.answer).toMatch(/83 días/)
     expect(a.link?.to).toBe('/cuenta-remunerada-uruguay')

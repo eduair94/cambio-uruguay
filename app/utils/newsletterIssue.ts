@@ -160,7 +160,8 @@ export function formatIssuePct(n: number): string {
 // most common opener of all would have slipped through.
 const AI_PREAMBLE_RE =
   /^\s*(?:[¡!]\s*)?(?:claro|por supuesto|perfecto|entendido|excelente|sure|certainly|of course|here(?:'s| is)|aqu[ií])(?!\p{L})[^\n]*:\s*\n/iu
-const AI_GREETING_RE = /^\s*(?:[¡!]\s*)?claro[!,.]?\s+aqu[ií]\s+(?:tienes|tenés|va|está)(?!\p{L})[^\n]*\n/iu
+const AI_GREETING_RE =
+  /^\s*(?:[¡!]\s*)?claro[!,.]?\s+aqu[ií]\s+(?:tienes|tenés|va|está)(?!\p{L})[^\n]*\n/iu
 
 export function cleanAiCommentary(raw: string): string {
   if (!raw) return ''

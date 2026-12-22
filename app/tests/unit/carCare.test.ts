@@ -174,14 +174,14 @@ describe('carCare', () => {
 
   it('dice el precio en dólares y su equivalente en pesos, redondeado a cien', () => {
     expect(carOfficialPriceText({ km: 10_000, minUsd: 281, maxUsd: 281 }, 40.9)).toBe(
-      'US$ 281 (≈ $ 11.500)'
+      'US$\u00A0281 (≈ $ 11.500)'
     )
     expect(carOfficialPriceText({ km: 40_000, minUsd: 587, maxUsd: 1_004 }, 40)).toBe(
-      'US$ 587 a 1.004 (≈ $ 23.500 a 40.200)'
+      'US$\u00A0587 a 1.004 (≈ $ 23.500 a 40.200)'
     )
-    expect(carOfficialPriceText({ km: 10_000, minUsd: 281, maxUsd: 281 }, 0)).toBe('US$ 281')
+    expect(carOfficialPriceText({ km: 10_000, minUsd: 281, maxUsd: 281 }, 0)).toBe('US$\u00A0281')
     expect(carOfficialPrice({ km: 10_000, minUsd: 281, maxUsd: 281 }, 40.9)).toEqual({
-      usd: 'US$ 281',
+      usd: 'US$\u00A0281',
       uyu: '≈ $ 11.500',
     })
   })

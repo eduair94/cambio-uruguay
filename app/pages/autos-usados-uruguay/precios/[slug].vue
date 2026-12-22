@@ -135,9 +135,9 @@
       <section v-if="data.listings.length" class="mb-8">
         <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
           <h2 class="text-h6 mb-0">Avisos vigentes</h2>
-          <VBtn variant="text" class="cu-btn-flush" :to="directoryLink"
-            >Filtrar en el directorio</VBtn
-          >
+          <VBtn variant="text" class="cu-btn-flush" :to="directoryLink">
+            Filtrar en el directorio
+          </VBtn>
         </div>
         <div class="cars-grid">
           <CarsListingCard v-for="car in data.listings" :key="car.key" :car="car" />

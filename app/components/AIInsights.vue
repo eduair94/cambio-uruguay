@@ -112,7 +112,10 @@
               </v-alert>
 
               <!-- Markdown rendered content -->
-              <div class="insight-content cu-mobile-cards cu-stack-md text-body-1" v-html="renderedInsight" />
+              <div
+                class="insight-content cu-mobile-cards cu-stack-md text-body-1"
+                v-html="renderedInsight"
+              />
 
               <!-- Actions -->
               <div class="insight-actions d-flex justify-space-between align-center mt-4 pt-3">

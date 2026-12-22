@@ -162,10 +162,10 @@ describe('preciosHubSummary: el texto publicado del 2026-11-19', () => {
       'La Pañalera, en Colonia, 16,7 % bajo la mediana, con precio vigente para el 73 % de la canasta.'
     )
     expect(preciosBasketCostSentence(summary.basketCost)).toBe(
-      'sus 33 artículos cuestan $ 9.536 a precio mediano del país.'
+      'sus 33 artículos cuestan $\u00A09.536 a precio mediano del país.'
     )
     expect(preciosWorkedExample(summary.cheapestStore)).toBe(
-      'La Pañalera tiene precio vigente para 24 de los 33 artículos. Por esos 24, en las cantidades de la canasta, cobra $ 4.160; a la mediana del país costarían $ 4.997. Su nivel: 16,7 % bajo la mediana.'
+      'La Pañalera tiene precio vigente para 24 de los 33 artículos. Por esos 24, en las cantidades de la canasta, cobra $\u00A04.160; a la mediana del país costarían $\u00A04.997. Su nivel: 16,7 % bajo la mediana.'
     )
   })
 
@@ -187,7 +187,7 @@ describe('preciosHubSummary: el texto publicado del 2026-11-19', () => {
     expect(
       preciosBasketCostSentence({ total: 9000, itemsPriced: 32, items: 33, food: 0, nonFood: 0 })
     ).toBe(
-      '32 de sus 33 artículos tienen precio en esta lectura y suman $ 9.000 a precio mediano del país (total parcial).'
+      '32 de sus 33 artículos tienen precio en esta lectura y suman $\u00A09.000 a precio mediano del país (total parcial).'
     )
   })
 

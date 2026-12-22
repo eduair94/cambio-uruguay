@@ -228,7 +228,7 @@ describe('motoFilterChips', () => {
 
   it('el chip de precio dice la unidad', () => {
     const chips = motoFilterChips(motoNormalizeQuery({ precioMaxUsd: '2500' }))
-    expect(chips[0]!.label).toContain('USD')
+    expect(chips[0]!.label).toContain('US$')
   })
 })
 

@@ -186,7 +186,13 @@
           No pudimos guardar tu respuesta. Probá de nuevo en un momento.
         </p>
         <div class="rental-feedback__more">
-          <VBtn class="cu-btn-flush" variant="text" color="primary" data-cta="rental-feedback-box" @click="openBox">
+          <VBtn
+            class="cu-btn-flush"
+            variant="text"
+            color="primary"
+            data-cta="rental-feedback-box"
+            @click="openBox"
+          >
             Dejar una sugerencia
           </VBtn>
         </div>

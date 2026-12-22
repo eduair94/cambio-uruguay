@@ -813,7 +813,8 @@ defineOgImageComponent('Precios', {
   title: () => articleName.value,
   eyebrow: () =>
     stats.value?.n ? `${article.value?.group || 'Supermercado'} · ${stats.value.n} locales` : '',
-  subtitle: () => [article.value?.variant, preciosUnitLabel(article.value?.unitRaw)].filter(Boolean).join(' · '),
+  subtitle: () =>
+    [article.value?.variant, preciosUnitLabel(article.value?.unitRaw)].filter(Boolean).join(' · '),
   image: () => photoUrl.value || '',
   stats: () =>
     stats.value?.p50

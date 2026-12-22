@@ -156,7 +156,7 @@
       </VExpansionPanels>
 
       <!-- ── Estilo de vida ── -->
-      <div class="cv-section-title mt-5 mb-4">Tu estilo de vida</div>
+      <div class="cv-section-title mt-5">Tu estilo de vida</div>
       <VRow>
         <VCol cols="12">
           <VSelect

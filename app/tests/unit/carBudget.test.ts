@@ -72,8 +72,8 @@ describe('carBudget', () => {
 
   it('ruta, formato, title, description', () => {
     expect(carBudgetPath(6000)).toBe('/autos-usados-uruguay/hasta-6000-dolares')
-    expect(formatUsd(6000)).toBe('US$ 6.000')
-    expect(carBudgetTitle(6000)).toBe('Autos usados hasta US$ 6.000 en Uruguay')
+    expect(formatUsd(6000)).toBe('US$\u00A06.000')
+    expect(carBudgetTitle(6000)).toBe('Autos usados hasta US$\u00A06.000 en Uruguay')
     const description = carBudgetDescription(response())
     expect(description).toContain('Corsa')
     expect(description).toContain('759')
@@ -90,9 +90,9 @@ describe('carBudget', () => {
   it('FAQ con modelos y años del tramo', () => {
     const faq = carBudgetFaq(response())
     expect(faq.map(item => item.question)).toEqual([
-      '¿Qué auto usado comprar con US$ 6.000?',
-      '¿Cuántos autos usados hay hasta US$ 6.000?',
-      '¿De qué año es un auto usado de US$ 6.000?',
+      '¿Qué auto usado comprar con US$\u00A06.000?',
+      '¿Cuántos autos usados hay hasta US$\u00A06.000?',
+      '¿De qué año es un auto usado de US$\u00A06.000?',
     ])
     expect(new Set(faq.map(item => item.id)).size).toBe(3)
     expect(faq[0]!.answer).toContain('Corsa')

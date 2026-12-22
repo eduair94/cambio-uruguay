@@ -89,9 +89,9 @@
       <section v-if="data.listings.length" class="mb-8">
         <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
           <h2 class="text-h6 mb-0">Avisos recientes en {{ data.neighborhood }}</h2>
-          <VBtn variant="text" class="cu-btn-flush" :to="data.directoryPath"
-            >Ver todos en el directorio</VBtn
-          >
+          <VBtn variant="text" class="cu-btn-flush" :to="data.directoryPath">
+            Ver todos en el directorio
+          </VBtn>
         </div>
         <!-- Sólo viviendas cuya ficha es indexable (server/utils/rentalBarrio.ts), una tarjeta por
              vivienda, con foto y con alquiler + gastos comunes = total de UN aviso: la página del

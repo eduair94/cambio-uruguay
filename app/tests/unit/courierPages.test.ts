@@ -303,8 +303,8 @@ describe('the worked parcel follows each courier’s own note', () => {
       expect(page.quoteNote).toBeTruthy()
       // The only dollar figures it may print are the ones its own calculator printed.
       const printed = page.calculator?.readings.map(reading => reading.value) ?? []
-      for (const amount of page.description.match(/US\$ [\d.,]+\d/g) ?? []) {
-        expect(printed, page.description).toContain(amount)
+      for (const amount of page.description.match(/US\$[ \u00A0][\d.,]+\d/g) ?? []) {
+        expect(printed, page.description).toContain(amount.replace(' ', '\u00A0'))
       }
       const perKg = page.facts.find(fact => fact.label.startsWith('Tarifa por kilo'))
       expect(perKg?.value).not.toContain('US$')
@@ -337,7 +337,7 @@ describe('the worked parcel follows each courier’s own note', () => {
     const page = getCourierPage('usx-cargo')
     expect(page?.name).toBe(usx.name)
     expect(page?.title).toContain('USX Cargo')
-    expect(page?.description).toContain(formatUsd(usx.perKgUsd!))
+    expect(page?.description.replaceAll(' ', '\u00A0')).toContain(formatUsd(usx.perKgUsd!))
   })
 })
 

@@ -222,10 +222,7 @@
                 <v-icon start>mdi-cash-multiple</v-icon>
                 {{ $t('frontera.ctaCurrency', { currency: currencyName }) }}
               </v-btn>
-              <v-btn
-                :to="localePath(`/dolar/${route_.departmentSlug}`)"
-                variant="outlined"
-              >
+              <v-btn :to="localePath(`/dolar/${route_.departmentSlug}`)" variant="outlined">
                 <v-icon start>mdi-map-marker</v-icon>
                 {{ $t('frontera.ctaDepartment', { department: departmentTitle }) }}
               </v-btn>

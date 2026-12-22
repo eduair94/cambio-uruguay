@@ -137,9 +137,9 @@
               </td>
               <td data-label="Costo de emisión">
                 UR {{ formatUr(row.ur) }}
-                <span v-if="row.pesos" class="text-medium-emphasis"
-                  >(≈ $&nbsp;{{ row.pesos }})</span
-                >
+                <span v-if="row.pesos" class="text-medium-emphasis">
+                  (≈ $&nbsp;{{ row.pesos }})
+                </span>
               </td>
               <td data-label="Amparo de la rebaja" class="cu-cell-prose text-medium-emphasis">
                 <template v-if="row.share === 100">Tarifa entera, sin rebaja</template>

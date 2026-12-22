@@ -219,7 +219,9 @@
                 <tbody>
                   <tr v-for="row in histRows" :key="row.key">
                     <td data-label="Tramo">{{ row.range }}</td>
-                    <td :data-label="unitCapitalized" class="text-right">{{ marketCount(row.count) }}</td>
+                    <td :data-label="unitCapitalized" class="text-right">
+                      {{ marketCount(row.count) }}
+                    </td>
                     <td data-label="Del total" class="text-right">{{ row.pct }}&nbsp;%</td>
                   </tr>
                 </tbody>

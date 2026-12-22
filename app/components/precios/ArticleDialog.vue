@@ -65,7 +65,11 @@
 
         <div class="precios-article__body">
           <p class="precios-article__meta">
-            {{ [article.variant, preciosUnitLabel(article.unitRaw), category].filter(Boolean).join(' · ') }}
+            {{
+              [article.variant, preciosUnitLabel(article.unitRaw), category]
+                .filter(Boolean)
+                .join(' · ')
+            }}
           </p>
           <FactsGrid :facts="facts" />
           <p v-if="perUnit" class="precios-article__note">
