@@ -11,7 +11,7 @@
     />
 
     <template v-if="!article">
-      <h1 class="text-h5 font-weight-bold mb-3">Ese artículo no está en el catálogo</h1>
+      <h1 class="cu-section-title mb-3">Ese artículo no está en el catálogo</h1>
       <p class="text-body-1 mb-4">
         El catálogo del SIPC cambia: los comercios dan de baja productos y el sistema oficial los
         retira. Buscá el que necesitás en el comparador.
@@ -33,7 +33,7 @@
             @open="articleOpen = true"
           />
           <div>
-            <h1 class="text-h4 font-weight-bold mb-2">{{ articleName }}</h1>
+            <h1 class="cu-page-title mb-2">{{ articleName }}</h1>
             <p v-if="article.unitRaw" class="text-body-2 text-medium-emphasis mb-0">
               Envase declarado: {{ preciosUnitLabel(article.unitRaw) }}
             </p>

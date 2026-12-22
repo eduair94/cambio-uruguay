@@ -6,7 +6,7 @@
         text="Préstamos peer to peer en Uruguay: qué dice la norma, qué pasó con los intentos anteriores y cuánto queda después de la mora"
       />
       <VChip color="primary" variant="flat" size="small" class="mb-4">CRÉDITO · URUGUAY</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
+      <h1 class="cu-page-title mb-4">
         Préstamos entre personas en Uruguay: qué se puede y qué se pierde
       </h1>
       <p class="cu-lead cu-ink-soft mb-6">

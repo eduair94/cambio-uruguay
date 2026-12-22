@@ -1,7 +1,7 @@
 <template>
   <VContainer fluid class="ui-page py-6">
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-1">
-      <h1 class="text-h4">Uso del sitio</h1>
+      <h1 class="cu-page-title">Uso del sitio</h1>
       <div class="d-flex flex-wrap ga-1">
         <VBtn
           to="/estadisticas-por-pagina"

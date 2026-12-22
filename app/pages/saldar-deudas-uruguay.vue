@@ -12,7 +12,7 @@
     <VCard variant="elevated" class="hero pa-6 pa-md-8 mb-6" rounded="xl">
       <ShareButtons corner text="Saldar deudas en Uruguay: guía y comparativa de servicios" />
       <div class="eyebrow mb-2">Guía práctica · Uruguay</div>
-      <h1 class="hero-title mb-3">
+      <h1 class="cu-page-title mb-3">
         Saldar deudas en Uruguay: cómo negociar, y si conviene ChauDeudas o MiDeuda
       </h1>
       <p class="hero-lead mb-0">
@@ -599,11 +599,7 @@ useHead(() => ({
   font-weight: 700;
   color: var(--cu-primary-ink);
 }
-.hero-title {
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
-  font-weight: 800;
-  line-height: 1.15;
-}
+
 .hero-lead {
   font-size: 1.05rem;
   opacity: 0.9;

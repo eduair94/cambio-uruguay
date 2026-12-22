@@ -8,9 +8,7 @@
       ]"
     />
 
-    <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-      Comisiones de Mercado Pago para cobrar en Uruguay
-    </h1>
+    <h1 class="cu-page-title mb-4">Comisiones de Mercado Pago para cobrar en Uruguay</h1>
 
     <p class="cu-lead mt-0 mb-8">
       Mercado Pago cobra entre 1,15&nbsp;% y 11,99&nbsp;% + IVA por cada venta, según el medio de

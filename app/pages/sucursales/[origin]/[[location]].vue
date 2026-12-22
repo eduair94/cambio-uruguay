@@ -13,7 +13,7 @@
                  «Sucursales - BROU» en todos los departamentos, y en inglés «Branches - BROU». -->
             <!-- `text-wrap`: v-card-title es `nowrap` + `ellipsis` y el h1 lo hereda; en 390 px
                  se cortaba a mitad de palabra («BROU en Montevideo: sucurs»). -->
-            <h1 class="text-h5 text-md-h4 ma-0 text-wrap">
+            <h1 class="cu-page-title ma-0 text-wrap">
               {{
                 location
                   ? $t('sucursalesHeading', { origin: exchangeHouseName, location: locationLabel })

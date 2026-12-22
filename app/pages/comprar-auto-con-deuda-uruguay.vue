@@ -11,9 +11,7 @@
         <VIcon start size="small">mdi-car-off</VIcon>
         AUTO USADO
       </VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        Comprar un auto con deuda de patente o multas en Uruguay
-      </h1>
+      <h1 class="cu-page-title mb-4">Comprar un auto con deuda de patente o multas en Uruguay</h1>
       <p class="cu-lead cu-ink-soft mb-4">
         El auto barato de Marketplace suele ser barato por una razón que no está en la foto. La
         deuda no pasa a ser tuya como obligación personal, pero hace algo peor: mientras exista, el

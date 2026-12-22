@@ -9,7 +9,7 @@
     />
 
     <header class="mb-8 smn-header">
-      <h1 class="text-h4 font-weight-bold mb-3">
+      <h1 class="cu-page-title mb-3">
         Vivir con el salario mínimo en Uruguay: las formas que cierran
       </h1>
       <p class="cu-lead mb-3">

@@ -65,7 +65,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
             <span>{{ t(`chairMarket.category.${product.category}`) }}</span>
           </div>
 
-          <h1>{{ product.name }}</h1>
+          <h1 class="cu-content-title">{{ product.name }}</h1>
 
           <div class="detail-rating">
             <!-- Con pocas opiniones no hay nota: se dice cuántas son y qué dicen (el detalle de la
@@ -812,13 +812,7 @@ useHead(() => ({
 }
 
 .detail-summary h1 {
-  max-width: 26ch;
-  font-size: clamp(1.5rem, 3vw, 2.125rem);
-  font-weight: 400;
-  line-height: 1.14;
-  letter-spacing: -0.02em;
   margin: 0;
-  text-wrap: balance;
 }
 
 .detail-rating {

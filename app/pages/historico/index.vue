@@ -5,7 +5,7 @@
         <v-card variant="elevated">
           <v-card-title class="d-flex align-center flex-wrap ga-3 py-4">
             <v-icon class="mr-2" color="primary">mdi-chart-line</v-icon>
-            <h1 class="historico-title text-h5 text-md-h4">{{ $t('historical.currentQuotes') }}</h1>
+            <h1 class="cu-section-title historico-title">{{ $t('historical.currentQuotes') }}</h1>
             <v-spacer />
             <ClientOnly>
               <Updated />
@@ -715,8 +715,6 @@ onMounted(() => {
    del icono. Se declara acá en vez de confiar en el navegador. */
 .historico-title {
   margin: 0;
-  font-weight: inherit;
-  letter-spacing: inherit;
 }
 
 .v-data-table {

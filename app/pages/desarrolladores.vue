@@ -4,7 +4,7 @@
     <VContainer class="py-8">
       <div class="d-flex align-center ga-2 mb-1">
         <VIcon color="primary" size="32">mdi-code-tags</VIcon>
-        <h1 class="text-h4 font-weight-bold">{{ t('dev.title') }}</h1>
+        <h1 class="cu-page-title">{{ t('dev.title') }}</h1>
       </div>
       <p class="text-body-1 text-medium-emphasis mb-6" style="max-width: 760px">
         {{ t('dev.subtitle') }}

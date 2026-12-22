@@ -11,7 +11,7 @@
     <VBreadcrumbs :items="breadcrumbs" class="px-0 mb-2" />
 
     <template v-if="!data || !car">
-      <h1 class="text-h5 font-weight-bold mb-3">
+      <h1 class="cu-section-title mb-3">
         {{
           failureCode === 404
             ? 'Este aviso ya no está en el directorio'

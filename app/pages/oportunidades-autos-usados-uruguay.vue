@@ -5,7 +5,7 @@
       class="px-0 mb-2"
     />
     <header class="mb-4 mb-md-6">
-      <h1 class="text-h4 font-weight-bold mb-2">Oportunidades en autos usados en Uruguay</h1>
+      <h1 class="cu-page-title mb-2">Oportunidades en autos usados en Uruguay</h1>
       <!-- La advertencia queda a la vista; lo demás se pliega pero viaja en el HTML (eager). -->
       <VAlert type="warning" density="compact" class="mb-3">
         No es una tasación ni una garantía.

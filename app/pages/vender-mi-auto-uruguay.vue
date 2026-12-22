@@ -6,7 +6,7 @@
     />
 
     <header class="mb-6">
-      <h1 class="text-h4 font-weight-bold mb-2">Vender tu auto usado en Uruguay</h1>
+      <h1 class="cu-page-title mb-2">Vender tu auto usado en Uruguay</h1>
       <p class="text-body-1 mb-3">
         Antes de publicar el tuyo, esto es lo que dicen
         <strong v-if="report">{{ report.market.adverts.toLocaleString('es-UY') }} avisos</strong>

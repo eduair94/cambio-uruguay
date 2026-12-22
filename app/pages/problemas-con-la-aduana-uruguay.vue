@@ -3,9 +3,7 @@
     <!-- Hero -->
     <header class="hero mb-6">
       <p class="eyebrow">Compras en el exterior · Envíos y aduana</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
-        Problemas con la aduana en Uruguay: qué hacer en cada caso
-      </h1>
+      <h1 class="cu-page-title mb-2">Problemas con la aduana en Uruguay: qué hacer en cada caso</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">
         Esto no es una clase de derecho aduanero: es un plan de acción. Situaciones típicas — desde
         el paquete retenido hasta el remate — cada una con los pasos exactos, a quién reclamarle y

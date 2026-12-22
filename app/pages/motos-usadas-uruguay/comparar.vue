@@ -14,7 +14,7 @@ URL (`?motos=a,b,c`), así se comparte tal cual.
       >
         Directorio de motos usadas
       </VBtn>
-      <h1 class="text-h4 font-weight-bold mb-3">Comparar motos usadas</h1>
+      <h1 class="cu-page-title mb-3">Comparar motos usadas</h1>
       <p class="comparison-prose text-body-1 mb-0">
         Elegí hasta {{ MOTO_COMPARE_MAX }} avisos y miralos lado a lado: precio, año, kilómetros,
         cilindrada, ficha técnica y lo que declara cada vendedor. El enlace de esta página lleva la

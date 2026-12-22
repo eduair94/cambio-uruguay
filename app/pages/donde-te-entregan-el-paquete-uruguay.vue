@@ -3,9 +3,7 @@
     <!-- Hero -->
     <header class="hero mb-6">
       <p class="eyebrow">Compras en el exterior · Entrega</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
-        ¿Dónde te entregan el paquete del exterior?
-      </h1>
+      <h1 class="cu-page-title mb-2">¿Dónde te entregan el paquete del exterior?</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">
         La pregunta parece de logística —"¿me lo pueden dejar en una agencia en vez de en mi casa?"—
         y en realidad es del régimen: el nombre y el domicilio del destinatario son requisitos de la

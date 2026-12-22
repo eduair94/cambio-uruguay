@@ -9,9 +9,7 @@
     />
 
     <div class="text-overline text-medium-emphasis mb-2">BPS · Prestaciones</div>
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      Fecha de cobro del BPS: cuándo y dónde cobrás
-    </h1>
+    <h1 class="cu-page-title mb-3">Fecha de cobro del BPS: cuándo y dónde cobrás</h1>
 
     <p class="text-body-1 mb-6" style="max-width: 68ch">
       El BPS no tiene un día único para todos: la fecha depende de la prestación y de dónde cobres.

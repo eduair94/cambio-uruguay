@@ -16,9 +16,7 @@
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
       <div class="rent-np__hero on-dark pa-6 pa-md-8">
         <p class="rent-np__eyebrow mb-3">Alquiler · Trabajadores independientes</p>
-        <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-3">
-          Alquilar sin recibo de sueldo en Uruguay
-        </h1>
+        <h1 class="cu-page-title text-white mb-3">Alquilar sin recibo de sueldo en Uruguay</h1>
         <p class="text-body-1 text-grey-lighten-2 mb-0">
           Si trabajás por tu cuenta, el obstáculo no es que tu ingreso varíe:
           <strong class="text-white">es que tenga que ser formal</strong>. Casi todas las garantías

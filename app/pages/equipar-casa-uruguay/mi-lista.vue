@@ -10,7 +10,7 @@
       class="px-0 mb-2"
     />
     <header class="mb-6">
-      <h1 class="text-h4 font-weight-bold mb-2">Mi lista para equipar la casa</h1>
+      <h1 class="cu-page-title mb-2">Mi lista para equipar la casa</h1>
       <p class="text-body-1 mb-0">
         Los avisos que fuiste guardando, en el orden en que una casa los necesita, con el total en
         pesos y lo imprescindible que todavía falta. Vive en este navegador: no la vemos nosotros ni

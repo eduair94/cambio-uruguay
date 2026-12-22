@@ -2,7 +2,9 @@
   <VContainer class="page py-6 py-md-10">
     <header class="hero on-dark mb-8 pa-5 pa-md-8 rounded-lg">
       <p class="hero-eyebrow">Meal prep · precios del SIPC {{ priceDayLabel }}</p>
-      <h1 class="hero-title">Viandas para toda la semana: cociná un día, comé siete</h1>
+      <h1 class="cu-page-title hero-title">
+        Viandas para toda la semana: cociná un día, comé siete
+      </h1>
       <p class="hero-lead">
         Decís cuánto medís, cuánto pesás y qué tenés en la cocina. La página arma
         <strong>desayuno, almuerzo, merienda y cena de lunes a domingo</strong> con cuatro platos
@@ -1114,12 +1116,7 @@ useHead(() => ({
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.5rem, 4.4vw, 2.5rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);

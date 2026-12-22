@@ -4,9 +4,7 @@
 
     <header class="hero mb-10">
       <div class="eyebrow">r/CharruaDevs · {{ corpusLine }}</div>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mt-2 mb-3">
-        ¿Qué tan mal está el mercado IT en Uruguay?
-      </h1>
+      <h1 class="cu-page-title mt-2 mb-3">¿Qué tan mal está el mercado IT en Uruguay?</h1>
       <p class="dek">
         Leímos con IA cada post y cada comentario sobre trabajo del sub de desarrolladores uruguayos
         desde 2021 —{{ fmtInt(relTotal) }} opiniones sobre el mercado y la carrera— y medimos

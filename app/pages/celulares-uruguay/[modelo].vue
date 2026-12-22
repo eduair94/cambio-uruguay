@@ -18,7 +18,7 @@ hay un precio para hoy).
     />
 
     <header class="mb-4">
-      <h1 class="text-h4 font-weight-bold mb-2">{{ model.name }}: precio en Uruguay</h1>
+      <h1 class="cu-page-title mb-2">{{ model.name }}: precio en Uruguay</h1>
       <p class="text-body-1 lead">
         <template v-if="headline">
           {{ model.newSellers }}

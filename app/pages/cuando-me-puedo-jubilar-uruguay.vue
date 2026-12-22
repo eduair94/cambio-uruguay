@@ -2,7 +2,7 @@
   <VContainer class="jubilacion-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">JUBILACIÓN</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">¿Cuándo me puedo jubilar en Uruguay?</h1>
+      <h1 class="cu-page-title mb-4">¿Cuándo me puedo jubilar en Uruguay?</h1>
       <p class="lead mb-6">
         Depende de una sola fecha: el <strong>1 de enero de 1973</strong>. Si naciste antes, seguís
         en el régimen anterior y te jubilás a los <strong>60</strong> con 30 años de trabajo. Si

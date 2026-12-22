@@ -2,7 +2,7 @@
   <VContainer class="passport-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">PASAPORTE</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">¿Cuánto sale el pasaporte uruguayo?</h1>
+      <h1 class="cu-page-title mb-4">¿Cuánto sale el pasaporte uruguayo?</h1>
       <p class="cu-lead mt-0 mb-6">
         Renovarlo son <strong>{{ pesos(totalPasaporte(pares.renovacion.comun)) }}</strong> y sacarlo
         por primera vez, <strong>{{ pesos(totalPasaporte(pares.primera.comun)) }}</strong

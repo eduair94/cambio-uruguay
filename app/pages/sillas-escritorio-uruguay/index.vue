@@ -17,7 +17,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
           <span>{{ t('chairTiers.realComments') }}</span>
         </div>
 
-        <h1 id="chair-title">{{ t('chairTiers.h1') }}</h1>
+        <h1 id="chair-title" class="cu-page-title">{{ t('chairTiers.h1') }}</h1>
         <p class="hero-lead">{{ t('chairTiers.lead') }}</p>
 
         <div class="diagnosis" role="group" :aria-label="t('chairTiers.priorityAria')">
@@ -1110,16 +1110,8 @@ useHead(() => ({
   background: #ff8f00;
 }
 
-/* Display scale follows DESIGN.md (display tops out at 3.75rem) so this page reads as a sibling of
-   /mejores-bancos-uruguay and /temas-de-dinero-reddit instead of a poster. */
 h1 {
-  max-width: 26ch;
   margin: 0;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 300;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
 }
 
 .hero-lead {
@@ -2281,10 +2273,6 @@ h1 {
     min-height: auto;
   }
 
-  h1 {
-    max-width: 20ch;
-  }
-
   .evidence-rig {
     min-height: 0;
   }
@@ -2349,13 +2337,6 @@ h1 {
     gap: 34px;
     padding: 26px 18px 22px;
     border-radius: 0 0 16px 16px;
-  }
-
-  /* No font-size here: the Display clamp already bottoms out at 1.55rem, which is what keeps the
-     thesis to three lines on a phone instead of the four that 9.4vw produced. */
-  h1 {
-    max-width: none;
-    line-height: 1.08;
   }
 
   .hero-lead {

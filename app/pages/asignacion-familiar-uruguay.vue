@@ -2,9 +2,7 @@
   <VContainer class="afam-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">BPS Y PRESTACIONES</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        Asignación familiar en Uruguay: cuánto es y quién la cobra
-      </h1>
+      <h1 class="cu-page-title mb-4">Asignación familiar en Uruguay: cuánto es y quién la cobra</h1>
       <p class="cu-lead mt-0 mb-6">
         Hay <strong>dos prestaciones distintas con el mismo nombre</strong>. La contributiva
         (Decreto Ley 15.084) paga <strong>$ 1.347</strong> o <strong>$ 674</strong> por mes por hijo

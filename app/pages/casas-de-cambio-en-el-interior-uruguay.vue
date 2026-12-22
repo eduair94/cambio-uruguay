@@ -8,7 +8,7 @@
               <VIcon start size="small">mdi-map-marker-multiple</VIcon>
               Sucursales
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+            <h1 class="cu-page-title mb-3">
               Casas de cambio y bancos con mostrador en el interior
             </h1>
             <p v-if="hasData" class="interior-lead">

@@ -3,7 +3,7 @@
     <!-- Hero -->
     <header class="hero on-dark mb-8">
       <p class="eyebrow">Actualización de la API pública · {{ RELEASE_LABEL }}</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">API de cotizaciones de la región</h1>
+      <h1 class="cu-page-title mb-3">API de cotizaciones de la región</h1>
       <p class="hero-lead text-body-1 mb-4">
         Un equipo de estudiantes de la <strong>Universidad Tecnológica (UTEC)</strong> nos escribió
         contando que ampliaron el alcance de su proyecto académico a las cotizaciones de la región y

@@ -25,7 +25,7 @@
                 {{ formatIssueDate(issue.date) }}
               </time>
             </div>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ issue.title }}</h1>
+            <h1 class="cu-page-title mb-3">{{ issue.title }}</h1>
             <p class="text-body-1 text-medium-emphasis issue-page__lead">{{ issue.summary }}</p>
           </header>
 

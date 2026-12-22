@@ -13,7 +13,7 @@
               <VIcon start size="small">mdi-account-child-outline</VIcon>
               Jubilación
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+            <h1 class="cu-page-title mb-3">
               Cómputo por hijo: un año de servicios por cada uno, hasta cinco
             </h1>
             <p class="text-body-1 cch-lead">

@@ -24,7 +24,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
               <VIcon start size="small">mdi-home-heart</VIcon>
               Vivienda
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+            <h1 class="cu-page-title mb-3">
               Subsidio de alquiler en Uruguay: qué paga el Estado y quién entra
             </h1>
             <p class="text-body-1 subsidy-lead">

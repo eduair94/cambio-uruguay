@@ -21,7 +21,7 @@ aviso + noindex.
     <header class="af-header">
       <div class="af-header__text">
         <p class="af-eyebrow">{{ categoryLabel }}</p>
-        <h1 class="af-title" translate="no">{{ app.name }}</h1>
+        <h1 class="cu-page-title af-title" translate="no">{{ app.name }}</h1>
         <p class="af-tagline">{{ capitalize(fichaTagline(app)) }}</p>
         <p class="af-lead">{{ app.what }}</p>
         <ul class="af-chips" aria-label="Dónde se usa">
@@ -340,8 +340,6 @@ useHead(() => ({
 }
 .af-title {
   margin-bottom: 4px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  line-height: 1.1;
 }
 .af-tagline {
   margin-bottom: 12px;

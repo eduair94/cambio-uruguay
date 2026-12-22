@@ -3,9 +3,7 @@
     <!-- Hero -->
     <header class="hero on-dark mb-8">
       <p class="eyebrow">Ruta a Brasil · {{ freshness }}</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
-        ¿Llevo dólares a Brasil o compro reales acá?
-      </h1>
+      <h1 class="cu-page-title mb-3">¿Llevo dólares a Brasil o compro reales acá?</h1>
       <p class="hero-lead text-body-1 mb-4">
         Las dos puntas están medidas: lo que cobra hoy una casa de cambio uruguaya por un real, y lo
         que paga un câmbio brasileño por un dólar. Con esos dos precios la pregunta tiene una

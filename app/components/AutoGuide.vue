@@ -6,7 +6,7 @@
         <VIcon start size="small">{{ guide.icon }}</VIcon>
         {{ guide.topicLabel }}
       </VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">{{ guide.title }}</h1>
+      <h1 class="cu-page-title mb-4">{{ guide.title }}</h1>
       <p class="lead mb-4">{{ guide.intro }}</p>
       <p class="text-caption text-medium-emphasis mt-3">
         Escrita el {{ fmtDate(guide.createdAt) }} a partir de {{ guide.sources.length }} fuentes

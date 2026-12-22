@@ -2,7 +2,7 @@
   <VContainer class="py-6">
     <VRow justify="center">
       <VCol cols="12" md="9" lg="8">
-        <h1 class="text-h5 text-md-h4 font-weight-bold mb-1">{{ $t('dolarRecords.title') }}</h1>
+        <h1 class="cu-page-title mb-1">{{ $t('dolarRecords.title') }}</h1>
         <p class="text-body-1 text-grey-lighten-1 mb-5">{{ $t('dolarRecords.subtitle') }}</p>
 
         <div v-if="pending"><VSkeletonLoader type="table" class="bg-transparent" /></div>

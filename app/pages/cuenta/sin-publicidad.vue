@@ -1,7 +1,7 @@
 <template>
   <VContainer class="sin-publicidad py-6">
     <header class="sin-publicidad__head">
-      <h1 class="text-h4 font-weight-bold mb-3">
+      <h1 class="cu-page-title mb-3">
         {{ directPlan ? `Plan ${PLAN_NAME[directPlan]}` : 'Navegá sin anuncios' }}
       </h1>
       <p v-if="!showCheckout" class="text-body-1 sin-publicidad__lead">

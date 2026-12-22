@@ -8,9 +8,7 @@
       ]"
     />
 
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      Teletrabajo en Uruguay: qué te tiene que dar la empresa
-    </h1>
+    <h1 class="cu-page-title mb-3">Teletrabajo en Uruguay: qué te tiene que dar la empresa</h1>
 
     <p class="text-body-1 mb-4" style="max-width: 68ch">
       El teletrabajo tiene ley propia desde 2021 y reglamento desde 2022, y las preguntas de siempre

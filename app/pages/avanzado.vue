@@ -3,7 +3,7 @@
     <!-- SEO Optimized Header Structure -->
     <div class="px-3">
       <header>
-        <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
+        <h1 class="cu-page-title mb-3">
           {{ t('welcome') }}
         </h1>
         <h2 class="text-h6 mb-3 text-medium-emphasis">

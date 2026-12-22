@@ -13,7 +13,7 @@
     />
 
     <div class="text-overline text-medium-emphasis mb-2">BPS · Pensión de sobrevivencia</div>
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
+    <h1 class="cu-page-title mb-3">
       Pensión por sobrevivencia (viudez) del BPS: quién la cobra y por cuántos años
     </h1>
 

@@ -10,7 +10,7 @@ ficha técnica, historia de precio, comparación, parecidas).
     <VBreadcrumbs :items="breadcrumbs" class="px-0 mb-2" />
 
     <template v-if="!data || !moto">
-      <h1 class="text-h5 font-weight-bold mb-3">
+      <h1 class="cu-section-title mb-3">
         {{
           failureCode === 404
             ? 'Este aviso ya no está en el directorio'
@@ -41,7 +41,7 @@ ficha técnica, historia de precio, comparación, parecidas).
           />
         </VCol>
         <VCol cols="12" md="6">
-          <h1 class="text-h5 font-weight-bold mb-1">{{ motoName(moto) }} {{ moto.year }}</h1>
+          <h1 class="cu-section-title mb-1">{{ motoName(moto) }} {{ moto.year }}</h1>
           <p v-if="sellerTitle" class="text-body-2 text-medium-emphasis mb-2">
             Título del aviso: «{{ sellerTitle }}»
           </p>

@@ -10,7 +10,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
     <header class="hero-grid mb-10">
       <div class="hero-copy">
         <p class="eyebrow">Vivir en Uruguay · Guía para extranjeros · Julio 2026</p>
-        <h1 class="hero-title mb-4">Importar a Uruguay durante una estadía de seis meses</h1>
+        <h1 class="cu-page-title mb-4">Importar a Uruguay durante una estadía de seis meses</h1>
         <p class="hero-lede text-medium-emphasis mb-5">
           Sí, podés recibir compras de Amazon, China o tu país. La diferencia decisiva no es ser
           extranjero: es <strong>tener o no documento de identidad uruguayo</strong>. Sin él podés
@@ -721,15 +721,6 @@ useHead(() => ({
   color: rgb(var(--v-theme-link));
 }
 
-.hero-title {
-  max-width: 19ch;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: 800;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-
 .hero-lede {
   max-width: 67ch;
   font-size: 1.05rem;
@@ -1058,10 +1049,6 @@ useHead(() => ({
     grid-template-columns: 1fr;
   }
 
-  .hero-title {
-    max-width: 22ch;
-  }
-
   .mercosur-section {
     gap: 32px;
   }
@@ -1074,10 +1061,6 @@ useHead(() => ({
 
   .hero-grid {
     gap: 28px;
-  }
-
-  .hero-title {
-    font-size: clamp(2rem, 10vw, 2.6rem);
   }
 
   .answer-slab {

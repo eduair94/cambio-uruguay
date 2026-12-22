@@ -13,9 +13,7 @@
       <div class="bg-gradient-mapa pa-6 on-dark">
         <ShareButtons corner text="Mapa analítico de temas consultados en Uruguay" />
         <span class="mapa-eyebrow">MAPA ANALÍTICO · ACTUALIZACIÓN TRIMESTRAL</span>
-        <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2 mt-1">
-          Qué consultan los uruguayos sobre dinero
-        </h1>
+        <h1 class="cu-page-title text-white mb-2 mt-1">Qué consultan los uruguayos sobre dinero</h1>
         <p class="text-body-1 text-grey-lighten-2 mb-0 mapa-intro">
           Cada 90 días cruzamos la <strong class="text-white">demanda real</strong> —lo que la gente
           pregunta en Reddit sobre plata, con volumen y momentum— contra

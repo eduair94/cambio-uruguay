@@ -2,7 +2,7 @@
   <VContainer class="tf-page py-6 py-md-10">
     <header class="hero pa-5 pa-md-8 rounded-lg mb-8">
       <p class="eyebrow mb-2">Transferencias · {{ reviewedLabel }}</p>
-      <h1 class="hero-title mb-3">Cuánto cuesta mover tu plata entre bancos</h1>
+      <h1 class="cu-page-title mb-3">Cuánto cuesta mover tu plata entre bancos</h1>
       <p class="hero-lead text-body-1 mb-4">
         El sitio publica hace años a cuánto compra dólares cada institución. Lo que nunca publicó es
         la otra mitad de la cuenta: aprovechar esa diferencia exige
@@ -824,11 +824,7 @@ useHead(() => ({
   font-weight: 700;
   color: var(--cu-primary-ink);
 }
-.hero-title {
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
-  font-weight: 800;
-  line-height: 1.15;
-}
+
 .hero-lead {
   max-width: 68ch;
   line-height: 1.6;

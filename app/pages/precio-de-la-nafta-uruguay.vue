@@ -6,7 +6,7 @@
       <VChip color="primary" variant="tonal" size="small" class="mb-3">
         Combustibles<template v-if="month"> · vigente desde el 1.º de {{ month }}</template>
       </VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">Precio de la nafta en Uruguay hoy</h1>
+      <h1 class="cu-page-title mb-3">Precio de la nafta en Uruguay hoy</h1>
       <p class="text-body-1" style="max-width: 68ch">
         La Nafta Súper 95 vale <strong>{{ fmt(latest.super95) }}</strong> el litro y la Premium 97
         <strong>{{ fmt(latest.premium97) }}</strong

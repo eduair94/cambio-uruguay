@@ -9,7 +9,7 @@
     />
 
     <header class="mb-6">
-      <h1 class="text-h4 font-weight-bold mb-2">¿Cuánto vale mi auto usado en Uruguay?</h1>
+      <h1 class="cu-page-title mb-2">¿Cuánto vale mi auto usado en Uruguay?</h1>
       <p class="text-body-1 mb-3">
         Elegí marca, modelo, año y kilómetros, y te decimos cuánto están pidiendo
         <strong>hoy</strong> por autos como el tuyo, corregido por kilometraje. Sale de los avisos

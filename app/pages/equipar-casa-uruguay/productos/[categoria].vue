@@ -10,7 +10,7 @@
       class="px-0 mb-2"
     />
     <header class="mb-6">
-      <h1 class="text-h4 font-weight-bold mb-2">{{ h1 }}</h1>
+      <h1 class="cu-page-title mb-2">{{ h1 }}</h1>
       <p class="text-body-1 mb-2">
         {{ intro }}
         <template v-if="data">

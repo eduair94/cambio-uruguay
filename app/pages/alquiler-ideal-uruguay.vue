@@ -868,16 +868,10 @@ onBeforeUnmount(() => {
 .fit-zone-picker {
   grid-column: 1 / -1;
 }
-h1,
 h2,
 h3,
 p {
   margin: 0;
-}
-h1 {
-  font-size: clamp(1.65rem, 4vw, 2.4rem);
-  line-height: 1.2;
-  font-weight: 800;
 }
 .fit-lead a {
   display: inline-block;

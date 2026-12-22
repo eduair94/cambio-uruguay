@@ -15,7 +15,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
       <p class="cu-eyebrow">CyberLunes y Black Friday · Uruguay</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
+      <h1 class="cu-page-title mb-2">
         CyberLunes y Black Friday 2026 en Uruguay: ¿el descuento es real?
       </h1>
       <p class="text-body-1 text-medium-emphasis mb-2">

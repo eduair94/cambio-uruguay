@@ -1,7 +1,7 @@
 <template>
   <VContainer fluid class="gsc-page py-6">
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-1">
-      <h1 class="text-h4">Search Console</h1>
+      <h1 class="cu-page-title">Search Console</h1>
       <div class="d-flex flex-wrap ga-1">
         <VBtn
           to="/estadisticas-por-pagina"

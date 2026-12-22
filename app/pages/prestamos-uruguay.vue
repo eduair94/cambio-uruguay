@@ -20,7 +20,7 @@
               corner
               text="Dónde pedir un préstamo en Uruguay: comparativa de bancos, financieras y cooperativas"
             />
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
+            <h1 class="cu-page-title text-white mb-2">
               Dónde pedir un préstamo en Uruguay: bancos, financieras y cooperativas
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 prestamos-intro">

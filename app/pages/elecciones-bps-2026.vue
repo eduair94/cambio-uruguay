@@ -8,9 +8,7 @@
       ]"
     />
 
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      Elecciones del BPS 2026: quién vota y cuánto es la multa
-    </h1>
+    <h1 class="cu-page-title mb-3">Elecciones del BPS 2026: quién vota y cuánto es la multa</h1>
 
     <p class="text-body-1 mb-4" style="max-width: 68ch">
       {{ WHAT_IS_ELECTED }} Se vota el domingo {{ electionLongDate }}.

@@ -22,7 +22,7 @@
 
     <header class="casas-header mb-4 mb-md-6">
       <ShareButtons corner :text="pageTitle" />
-      <h1 class="text-h5 text-md-h4 font-weight-bold mb-2">{{ pageTitle }}</h1>
+      <h1 class="cu-page-title mb-2">{{ pageTitle }}</h1>
       <p class="casas-intro mb-1">{{ pageIntro }}</p>
       <p class="casas-meta mb-0">{{ withDate(c.updated) }}</p>
     </header>

@@ -22,7 +22,7 @@
                 Verificado
               </VChip>
             </div>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ page.heading }}</h1>
+            <h1 class="cu-page-title mb-3">{{ page.heading }}</h1>
             <p class="text-body-1 entity-lead mb-0">{{ page.lead }}</p>
             <!-- Las dos acciones de la ficha en una fila, a la misma altura (44 px, el alto de toque
                  del botón de compartir); en el teléfono bajan una debajo de la otra si no entran. -->

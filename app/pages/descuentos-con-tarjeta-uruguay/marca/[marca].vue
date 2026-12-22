@@ -5,9 +5,7 @@
 
       <!-- Lo primero: qué es el comercio y cuántos bancos lo descuentan. -->
       <header class="mb-6">
-        <h1 class="text-h5 text-md-h4 font-weight-bold mb-2">
-          Descuentos en {{ detail.name }} con tarjeta
-        </h1>
+        <h1 class="cu-page-title mb-2">Descuentos en {{ detail.name }} con tarjeta</h1>
         <div class="d-flex flex-wrap align-center ga-2 mb-3">
           <VChip
             v-for="cat in detail.categories.slice(0, 3)"

@@ -1,7 +1,7 @@
 <template>
   <VContainer fluid class="pr-page py-6">
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-1">
-      <h1 class="text-h4">Ranking de páginas</h1>
+      <h1 class="cu-page-title">Ranking de páginas</h1>
       <div class="d-flex flex-wrap ga-1">
         <VBtn to="/estadisticas-de-busqueda" variant="text" size="small" prepend-icon="mdi-magnify">
           Search Console y plan de ingreso

@@ -2,7 +2,7 @@
   <VContainer class="blue-page py-8 py-md-12">
     <header class="mb-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">DÓLAR BLUE</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+      <h1 class="cu-page-title mb-3">
         Dólar blue hoy: cuánto está y qué cambia si cruzás a Argentina
       </h1>
       <p class="text-body-1 text-medium-emphasis blue-page__lead mb-3">

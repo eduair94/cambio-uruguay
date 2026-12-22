@@ -2,9 +2,7 @@
   <VContainer class="carne-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SALUD Y TRABAJO</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        Carné de salud en Uruguay: cuándo es gratis y cuánto sale
-      </h1>
+      <h1 class="cu-page-title mb-4">Carné de salud en Uruguay: cuándo es gratis y cuánto sale</h1>
       <p class="lead mb-6">
         El carné de salud se busca como un precio, y la respuesta es que en tu prestador no tiene
         precio: el Decreto 274/017 obliga a las mutualistas, los seguros integrales y ASSE a

@@ -18,7 +18,7 @@
       <div class="hero pa-6 pa-md-8">
         <ShareButtons corner text="Itaú no publica cuánto vale una milla Volar: así se despeja" />
         <p class="hero-eyebrow">Millas Volar · Setiembre 2026</p>
-        <h1 class="hero-title">
+        <h1 class="cu-page-title hero-title">
           ¿Cuánto vale una milla de Itaú?
           <span class="hero-title-accent"> Itaú no lo publica, así que hay que despejarlo </span>
         </h1>
@@ -700,9 +700,6 @@ function fmtDate(iso: string): string {
   margin-bottom: 0.5rem;
 }
 .hero-title {
-  font-size: clamp(1.45rem, 4vw, 2.1rem);
-  font-weight: 800;
-  line-height: 1.2;
   margin-bottom: 0.75rem;
 }
 .hero-title-accent {

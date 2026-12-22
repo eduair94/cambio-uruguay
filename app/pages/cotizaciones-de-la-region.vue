@@ -3,7 +3,7 @@
     <!-- Hero -->
     <header class="hero on-dark mb-8">
       <p class="eyebrow">Tablero regional · {{ freshness }}</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">Cotizaciones de la región</h1>
+      <h1 class="cu-page-title mb-3">Cotizaciones de la región</h1>
       <p class="hero-lead text-body-1 mb-4">
         El dólar en <strong>Argentina, Brasil, Paraguay, Chile, Bolivia y Uruguay</strong>, con
         todos los mercados que cada país publica: los siete dólares argentinos, el fixing PTAX y el

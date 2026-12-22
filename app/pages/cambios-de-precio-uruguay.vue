@@ -15,9 +15,7 @@ FORM: página de lectura; sin filtros ni estado que el visitante edite.
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
       <p class="eyebrow">Precios · Uruguay</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
-        Qué bajó y qué subió de precio en Uruguay
-      </h1>
+      <h1 class="cu-page-title mb-2">Qué bajó y qué subió de precio en Uruguay</h1>
       <p class="text-body-1 text-medium-emphasis mb-2">
         Seguimos el precio de cada aviso que publicamos —autos usados, alquileres, viviendas en
         venta, cosas para la casa, celulares, sillas y movilidad eléctrica— y anotamos cuánto pide

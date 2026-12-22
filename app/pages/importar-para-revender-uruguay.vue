@@ -14,7 +14,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
     <!-- Hero -->
     <header class="hero mb-6">
       <p class="cu-eyebrow">Importar para revender · Agosto 2026</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
+      <h1 class="cu-page-title mb-2">
         Importar para revender en Uruguay: ¿despachante, empresa y el 60%?
       </h1>
       <p class="text-body-1 text-medium-emphasis mb-4">

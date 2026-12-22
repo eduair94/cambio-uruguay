@@ -8,9 +8,7 @@
       ]"
     />
 
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      Reclamar sin abogado en Uruguay: hasta cuánto y por qué vía
-    </h1>
+    <h1 class="cu-page-title mb-3">Reclamar sin abogado en Uruguay: hasta cuánto y por qué vía</h1>
 
     <p class="text-body-1 mb-4" style="max-width: 68ch">
       La regla del Código General del Proceso es que hay que comparecer con abogado en todos los

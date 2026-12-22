@@ -16,7 +16,7 @@
         text="¿Por qué el BCU quiere que usemos más el peso? Un análisis con fuentes"
       />
       <div class="eyebrow mb-2">Análisis · actualizado el 12 de julio de 2026</div>
-      <h1 class="hero-title mb-3">¿Por qué el BCU quiere que usemos más el peso?</h1>
+      <h1 class="cu-page-title mb-3">¿Por qué el BCU quiere que usemos más el peso?</h1>
       <p class="hero-lead mb-4">
         Qué busca la desdolarización, cómo podría beneficiar a la población y cuáles son sus
         riesgos. Una respuesta al debate sobre el "bimonetarismo" uruguayo, con datos y sin asumir
@@ -629,11 +629,7 @@ defineOgImageComponent('Cambio', {
   font-weight: 700;
   color: var(--cu-primary-ink);
 }
-.hero-title {
-  font-size: clamp(1.6rem, 4.5vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.15;
-}
+
 .hero-lead {
   font-size: 1.05rem;
   opacity: 0.9;

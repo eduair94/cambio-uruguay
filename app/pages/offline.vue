@@ -5,7 +5,7 @@
         <VCard variant="elevated" class="pa-8 text-center">
           <VIcon size="80" color="warning" class="mb-4"> mdi-wifi-off </VIcon>
 
-          <h1 class="text-h4 mb-4">
+          <h1 class="cu-page-title mb-4">
             {{ $t('pwa.offline') || 'Sin conexión a internet' }}
           </h1>
 

@@ -2,9 +2,7 @@
   <VContainer class="bills-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SERVICIOS DEL HOGAR</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        ¿Por qué te vino tan cara la factura de UTE?
-      </h1>
+      <h1 class="cu-page-title mb-4">¿Por qué te vino tan cara la factura de UTE?</h1>
       <p class="cu-lead cu-ink-soft mb-6">
         Casi siempre la respuesta no es «aumentó la tarifa»: es que el consumo extra cae en un
         escalón que vale <strong>56 % más caro</strong> que el primero, y que hay dos cargos que

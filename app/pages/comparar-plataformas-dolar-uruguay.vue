@@ -19,7 +19,7 @@ eea14b93, staged as a verdict followed by a public record.
             <VIcon size="16">mdi-shield-check-outline</VIcon>
             {{ t('platformComparison.eyebrow') }}
           </div>
-          <h1 id="comparison-title">{{ t('platformComparison.title') }}</h1>
+          <h1 id="comparison-title" class="cu-page-title">{{ t('platformComparison.title') }}</h1>
           <p class="comparison-hero__subtitle">{{ t('platformComparison.subtitle') }}</p>
 
           <div class="comparison-actions">
@@ -494,11 +494,6 @@ useHead(() => ({
 .comparison-hero h1 {
   max-width: 780px;
   margin: 0;
-  font-size: clamp(2.45rem, 5vw, 4.8rem);
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
 }
 
 .comparison-hero__subtitle {
@@ -1061,10 +1056,6 @@ useHead(() => ({
 
   .comparison-shell {
     padding-inline: 14px !important;
-  }
-
-  .comparison-hero h1 {
-    font-size: clamp(2.25rem, 12vw, 3.4rem);
   }
 
   .comparison-actions > * {

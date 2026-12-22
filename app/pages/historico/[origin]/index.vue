@@ -32,7 +32,7 @@
                  también en /en y /pt. -->
             <!-- `text-wrap` siempre, no sólo en el BCU: v-card-title es `nowrap` + `ellipsis`
                  y en 390 px el nombre de cualquier casa larga se cortaba a mitad de palabra. -->
-            <h1 class="text-h5 text-md-h4 font-weight-bold ma-0 text-wrap">
+            <h1 class="cu-page-title ma-0 text-wrap">
               {{
                 isBcu ? bcuText.hubHeading : $t('historical.originHeading', { origin: originName })
               }}
