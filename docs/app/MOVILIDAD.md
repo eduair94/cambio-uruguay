@@ -577,14 +577,17 @@ un popup con un mapa: se marca la salida y la llegada (tocando, buscando o arras
 
 - `components/movilidad/MovilidadTrayecto.vue` (botón, popup y resumen), `MovilidadTrayectoLugar.vue`
   (buscador) y `MovilidadTrayectoMap.client.vue` (Leaflet). La cuenta, en `utils/trayecto.ts`.
-- **Sólo servicios abiertos y gratuitos sobre OpenStreetMap**, pedido del dueño: por eso el buscador
-  no es el de alquileres, que usa Google. Ruta y altura, [BRouter](https://brouter.de) (perfil
+- **Servicios abiertos y gratuitos sobre OpenStreetMap**, pedido del dueño, salvo las esquinas. Ruta y altura, [BRouter](https://brouter.de) (perfil
   `trekking`); si no contesta, OSRM de FOSSGIS (`server/utils/osrmRoute.ts`, compartido con
   `/api/transporte/ruta`), que no conoce la altura: las subidas quedan como estaban, no se estiman.
   Buscador, [Photon](https://photon.komoot.io) con `countrycode=UY`. Open-Meteo quedó afuera: su API
   gratuita es sólo para uso no comercial.
-- **Photon no resuelve esquinas** («Rivera y Soca» devuelve la ciudad de Soca): el campo pide calle y
-  número o un lugar, y manda a tocar la esquina en el mapa.
+- **Photon no resuelve esquinas** («Rivera y Soca» devuelve la ciudad de Soca). Desde el 22/12/2026 las
+  resuelve Google por el proxy del sitio, con el buscador de alquileres (`lookupRentalGeocode`), que el
+  dueño autorizó: una búsqueda con forma de cruce (`trayectoEsEsquina`) va primero a Google; el resto,
+  a Photon, y a Google sólo si Photon no encuentra nada o no contesta, porque cada consulta se paga.
+  Tope propio de 60 por minuto. Ese proxy no sirve para la ruta ni la altura: Directions y Elevation
+  contestan 403 (medido el mismo día).
 - Se llaman desde el servidor (`/api/movilidad/trayecto`, `/api/movilidad/lugares`) porque son
   servicios donados: caché en memoria, tope por minuto entre todos y tope por IP. Los puntos no se
   guardan en la base ni van a la caché compartida (`no-store`), y el popup va enmascarado en Clarity.

@@ -5,17 +5,20 @@
 //     desde el VPS: 13 trayectos uruguayos, entre 0,3 y 2,6 s.
 //   * OSRM de FOSSGIS: el respaldo. Da los kilómetros y no la altura; entonces las subidas quedan en
 //     `null` y las elige la persona, no se estiman.
-//   * Photon (komoot): calles con número, barrios y lugares. No resuelve esquinas: ésas se tocan en
-//     el mapa.
+//   * Photon (komoot): calles con número, barrios y lugares. No resuelve esquinas.
+//   * Google, por el proxy del sitio (el buscador de alquileres, server/utils/rentalGeocode.ts): sólo
+//     las esquinas y lo que Photon no encuentra o no contesta, porque cada consulta se paga.
 //
-// Los tres son servicios DONADOS: se llaman desde el servidor y no desde el navegador, para que haya
+// Los tres primeros son servicios DONADOS: se llaman desde el servidor y no desde el navegador, para que haya
 // una caché y un tope por minuto entre todos los visitantes. Los puntos son dato del visitante: no se
 // guardan en la base ni se escriben en los registros, y los errores nunca llevan la URL.
 import { haversineKm, type LatLng } from '../../utils/nearbyRates'
 import {
   TRAYECTO_MAX_DESVIO_KM,
   TRAYECTO_MAX_KM,
+  trayectoEsEsquina,
   trayectoLugares,
+  trayectoLugaresDeGoogle,
   trayectoPuntoParam,
   trayectoSubidas,
   type TrayectoCoord,
@@ -23,6 +26,7 @@ import {
   type TrayectoResponse,
 } from '../../utils/trayecto'
 import { osrmLeg } from './osrmRoute'
+import { lookupRentalGeocode } from './rentalGeocode'
 import { TRANSPORT_ROUTER_ATTRIBUTION } from './transportSnapshot'
 
 const BROUTER_URL = 'https://brouter.de/brouter'
@@ -56,6 +60,13 @@ interface Track {
 
 export type FetchJson = (url: string) => Promise<unknown>
 type Osrm = typeof osrmLeg
+type Google = (text: string) => Promise<TrayectoLugar[]>
+
+/** Con una clave de cliente fija, el tope por cliente de ese buscador es el de todo el trayecto. */
+const buscarEnGoogle: Google = async text =>
+  trayectoLugaresDeGoogle(
+    (await lookupRentalGeocode({ q: text, autocomplete: '1' }, 'movilidad-trayecto')).items
+  )
 
 const fetchJson: FetchJson = async url => {
   const response = await fetch(url, {
@@ -130,7 +141,8 @@ function createBudget<T>(perMinute: number, ttl: number, now: () => number) {
 export function createTrayectoService(
   get: FetchJson = fetchJson,
   osrm: Osrm = osrmLeg,
-  now: () => number = Date.now
+  now: () => number = Date.now,
+  google: Google = buscarEnGoogle
 ) {
   const rutas = createBudget<TrayectoResponse>(MAX_PER_MINUTE.ruta, CACHE_MS.ruta, now)
   const lugares = createBudget<TrayectoLugar[]>(MAX_PER_MINUTE.lugares, CACHE_MS.lugares, now)
@@ -202,19 +214,25 @@ export function createTrayectoService(
 
     /** Lo que se escribe en el buscador. */
     async buscar(text: string): Promise<TrayectoLugar[]> {
-      // Sesgado a Montevideo, donde está la mayoría, sin dejar afuera al resto del país.
-      return lookup(
-        `q:${text.toLocaleLowerCase('es')}`,
-        `/api/?${new URLSearchParams({
-          q: text,
-          limit: '10',
-          countrycode: 'UY',
-          lat: '-34.89',
-          lon: '-56.17',
-          zoom: '12',
-          location_bias_scale: '0.4',
-        })}`
-      )
+      const photon = () => buscarEnPhoton(text)
+      const enGoogle = () => google(text)
+      const [first, second] = trayectoEsEsquina(text) ? [enGoogle, photon] : [photon, enGoogle]
+      let failure: unknown
+      const found = await first().catch(error => {
+        failure = error
+        return []
+      })
+      if (found.length) return found
+      try {
+        return await second()
+      } catch (error) {
+        // Uno contestó que no hay nada: eso es una respuesta. Si fallaron los dos, es una caída.
+        if (failure) throw failure instanceof TrayectoError ? failure : new TrayectoError(503)
+        console.warn('[movilidad.trayecto] segundo buscador sin respuesta', {
+          status: (error as { statusCode?: number }).statusCode ?? null,
+        })
+        return []
+      }
     },
 
     /** Cómo se llama el punto que alguien tocó en el mapa. */
@@ -224,6 +242,22 @@ export function createTrayectoService(
         `/reverse?${new URLSearchParams({ lat: String(point.lat), lon: String(point.lng), limit: '1' })}`
       )
     },
+  }
+
+  function buscarEnPhoton(text: string) {
+    // Sesgado a Montevideo, donde está la mayoría, sin dejar afuera al resto del país.
+    return lookup(
+      `q:${text.toLocaleLowerCase('es')}`,
+      `/api/?${new URLSearchParams({
+        q: text,
+        limit: '10',
+        countrycode: 'UY',
+        lat: '-34.89',
+        lon: '-56.17',
+        zoom: '12',
+        location_bias_scale: '0.4',
+      })}`
+    )
   }
 
   async function lookup(key: string, path: string): Promise<TrayectoLugar[]> {
