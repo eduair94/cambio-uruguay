@@ -4,12 +4,23 @@
   /bicicletas-electricas-uruguay, which wrote the same markup and the same CSS three times.
   The title row is a slot (`#head`) so a page can put a photo beside the name; by default it is
   the variant's name.
+  With `linkFor`, the card opens the listings behind its numbers: visitors were tapping the name and
+  the «usado sale X % menos» line and nothing happened (Clarity, 2026-12-22).
 -->
 <template>
   <div class="variant-grid">
     <article v-for="item in items" :key="item.key" class="variant-card">
       <slot name="head" :item="item">
-        <h3>{{ item.variantLabel }}</h3>
+        <h3>
+          <NuxtLink
+            v-if="linkFor"
+            :to="linkFor(item)"
+            rel="nofollow"
+            class="cu-link cu-stretched-link"
+            >{{ item.variantLabel }}</NuxtLink
+          >
+          <template v-else>{{ item.variantLabel }}</template>
+        </h3>
       </slot>
 
       <template v-if="item.newBand">
@@ -31,6 +42,13 @@
           class="saving"
           >{{ savingText(Math.round(item.usedSavingPct)) }}</span
         >.
+        <NuxtLink
+          v-if="linkFor"
+          :to="linkFor(item, 'usado')"
+          rel="nofollow"
+          class="cu-link variant-used__link"
+          >Ver usados</NuxtLink
+        >
       </p>
       <p v-else class="variant-used muted">Usado: sin datos suficientes.</p>
     </article>
@@ -38,6 +56,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends VariantBandItem">
+import type { RouteLocationRaw } from 'vue-router'
 import type { VariantBandItem } from '~/utils/variantBands'
 
 withDefaults(
@@ -48,9 +67,12 @@ withDefaults(
     usedNotAdvised?: boolean
     /** What follows the used median when it is cheaper, from the rounded percentage. */
     savingText?: (pct: number) => string
+    /** The listings of that variant, optionally only the used ones. */
+    linkFor?: (item: T, condicion?: 'usado') => RouteLocationRaw
   }>(),
   {
     usedNotAdvised: false,
+    linkFor: undefined,
     savingText: (pct: number) => `, alrededor de ${pct} % menos que la mediana nueva`,
   }
 )
@@ -64,6 +86,7 @@ withDefaults(
   margin-top: 18px;
 }
 .variant-card {
+  position: relative;
   padding: 20px;
   border: 1px solid rgba(var(--v-border-color), 0.25);
   border-radius: 12px;
@@ -72,6 +95,16 @@ withDefaults(
 .variant-card h3 {
   margin: 0;
   font-size: 1.05rem;
+}
+.variant-card:has(.cu-stretched-link:hover) {
+  border-color: rgb(var(--v-theme-link));
+}
+/* Above the link that covers the card, so it keeps its own destination. */
+.variant-used__link {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding-block: 4px;
 }
 .variant-card p {
   margin: 12px 0 0;

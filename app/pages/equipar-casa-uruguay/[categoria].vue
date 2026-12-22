@@ -33,6 +33,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
         :money="money"
         :used-not-advised="!page.usedOk"
         :saving-text="pct => `, usado sale ${pct} % menos`"
+        :link-for="variantListings"
       />
     </section>
 
@@ -427,6 +428,13 @@ const generatedAt = computed(() => data.value?.generatedAt ?? null)
 const variants = computed(() =>
   [...items.value].sort((a, b) => (a.variantRank ?? 1) - (b.variantRank ?? 1))
 )
+
+/** Los avisos detrás de cada tarjeta de tipo: el directorio de la categoría, ya filtrado. */
+const variantListings = (item: EquiparItemDoc, condicion?: 'usado') =>
+  localePath({
+    path: equiparProductoPath(slug.value),
+    query: { variante: item.variant, ...(condicion ? { condicion } : {}) },
+  })
 
 // Espacio duro entre el signo y la cifra: en el celular "$ 13.019" no se parte en dos renglones.
 const money = equiparMoney
