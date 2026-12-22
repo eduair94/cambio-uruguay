@@ -122,7 +122,10 @@ for (const theme of ['light', 'dark'] as const) {
 
       const first = page.getByTestId('desarmadero-card').first()
       await expect(first.getByRole('link', { name: 'Ver sus piezas publicadas' })).toBeVisible()
-      await first.getByRole('button', { name: 'Ver teléfono' }).click()
+      const phone = first.getByRole('button', { name: 'Ver teléfono' })
+      const label = await phone.locator('.v-btn__content').boundingBox()
+      expect(label!.height).toBeLessThan(30)
+      await phone.click()
       await expect(first.getByRole('link', { name: '2200 0000' })).toHaveAttribute(
         'href',
         'tel:+59822000000'

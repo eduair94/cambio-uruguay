@@ -82,6 +82,10 @@ async function load() {
 .gp__btn {
   min-height: 44px;
 }
+/* El margen negativo de `cu-btn-flush` achica la caja de la fila y el nombre se partía en dos. */
+.gp__btn :deep(.v-btn__content) {
+  white-space: nowrap;
+}
 .gp__link {
   display: inline-flex;
   gap: 4px;

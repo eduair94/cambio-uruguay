@@ -406,7 +406,7 @@ useHead({
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px 16px;
   align-items: start;
-  margin-top: 12px;
+  margin-top: 24px;
 }
 @media (min-width: 960px) {
   .dz-filters {
