@@ -347,12 +347,13 @@ from a page-local invention — before, the rule lived in this prose only, and e
 read as drift.
 
 **The One Scale Rule.** A new page or component picks its sizes, it does not write them. The H1 is
-`<PageHead>` or `cu-page-title` (`cu-section-title` on a listing sheet, a dense tool or a "not found"
-state; `cu-content-title` when it is a product's name), a section's H2 is `cu-section-title`, a
-block's H2 is `cu-block-title`, and any other `font-size` is a `--cu-font-*` token. Never
-`text-h4 text-md-h3` on a title: that is how titles of the same rank came to four sizes, and the site to 180 `font-size` values
-(measured 2026-12-22). `app/tests/unit/typeScale.test.ts` fails a new file that breaks it; the older
-ones are listed with what they owe, which only goes down: whoever touches one lowers it.
+`<PageHead>` or `cu-page-title` (`cu-section-title` on a listing sheet, a dense tool or a "not
+found" state; `cu-content-title` when it is a product's name), a section's H2 is `cu-section-title`,
+a block's H2 is `cu-block-title`, and any other `font-size` is a `--cu-font-*` token. Never `text-h4
+text-md-h3` on a title: that is how titles of the same rank came to four sizes, and the site to 180
+`font-size` values (measured 2026-12-22). `app/tests/unit/typeScale.test.ts` fails a new file that
+breaks it; the older ones are listed with what they owe, which only goes down: whoever touches one
+lowers it.
 
 **The Stat Step.** A headline figure in a stat or metric card is `stat` (700, 1.5rem, tabular
 nums) — the one size above Title that is not a heading. It exists because The Number Breathes Rule
@@ -785,7 +786,7 @@ feedback) and four durations (0.14 s feedback, 0.24 s state, 0.56 s arrival, 0.9
 - **Reduced motion** skips every scripted movement and flattens CSS durations; the press feedback
   is removed too. Nothing on the site needs to move to be understood.
 
-- **The 404** (`components/NotFoundView.vue`) spends its one board on the code itself: the 404 rolls
+- **The 404** (`app/components/NotFoundView.vue`) spends its one board on the code itself: the 404 rolls
   into place, and when the page is drawn on the client the street lamp's plate prints in from the
   bottom (`clip-path`, 0.9 s, `EASE_ARRIVE`). Server-rendered, the plate is simply there.
 
@@ -852,7 +853,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A popup, drawer or sheet                         | `<DialogHeader>`, `useOverlayHistory(open)` when modal, `useReturnFocus(open)` | `dialogHeader.test.ts`        |
 | A directory's filters                            | `directory/FilterPanel` on `useFilterDrawer`; desktop applies with `useLiveFilters` | `filterDrawer.test.ts`        |
 | A range in a filter (year, price, cc)            | `directory/RangeFields` (one title, «Desde» / «Hasta»)                      | `filterColumnUx.test.ts`      |
-| A filter that takes several values               | `directory/ManySelect` with `utils/multiFilter.ts` (one comma-joined URL value) | `multiFilter.test.ts`         |
+| A filter that takes several values               | `directory/ManySelect` with `app/utils/multiFilter.ts` (one comma-joined URL value) | `multiFilter.test.ts`         |
 | What a filter means                              | `directory/FieldHelp` in the field's `#append-inner`, never a fixed hint    | `filterColumnUx.test.ts`      |
 | A box that scrolls on its own (a filter column)  | `.cu-scroll-stable` (the scrollbar never narrows its fields)                | `stableMenusAndPanels.test.ts` |
 | A number field with decimals (US$, %, rate, kg)  | `<DecimalField>` (`thousands` on amounts: «1.000» is a thousand), never `type="number" step="any"` | `decimalInput.test.ts`        |
