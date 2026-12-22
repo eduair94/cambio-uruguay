@@ -46,13 +46,12 @@
     margin-block-end: 1rem;
   }
 
-  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, figure):last-child {
-    margin-block-end: 0;
-  }
-
-  /* The last text of a card is not its last child: VCard closes with an empty `.v-card__underlay`,
-     so every card had its padding plus a paragraph's margin at the foot. */
-  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, figure):has(+ .v-card__underlay) {
+  /* A VCard closes with an empty `.v-card__underlay`, so its last text is not the last child: until
+     2026-12-22 every card had its padding plus a paragraph's margin at the foot. */
+  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, figure):is(
+    :last-child,
+    :has(+ .v-card__underlay)
+  ) {
     margin-block-end: 0;
   }
 

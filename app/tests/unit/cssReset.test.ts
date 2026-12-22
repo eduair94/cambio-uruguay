@@ -85,7 +85,8 @@ describe('CSS reset', () => {
     const body = (sel: RegExp) => list.find(r => sel.test(r.selector))?.body ?? ''
     expect(body(/^:where\(p, ul/)).toMatch(/margin-block-end:\s*1em/)
     expect(body(/^:where\(h1, h2, h3, h4, h5, h6\)$/)).toMatch(/margin-block-end:\s*0\.5em/)
-    const last = list.findIndex(r => r.selector.endsWith(':last-child'))
+    const last = list.findIndex(r => r.selector.includes(':last-child'))
+    expect(list[last].selector, 'the last text of a VCard').toContain('.v-card__underlay')
     expect(list[last].body).toMatch(/margin-block-end:\s*0/)
     // Same layer: the last-child rule must follow every other rule that sets the bottom margin.
     expect(list.findLastIndex(r => /margin(?:-block-end)?:/.test(r.body))).toBe(last)
