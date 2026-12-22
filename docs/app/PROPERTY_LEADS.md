@@ -1,7 +1,9 @@
-# Contactos para leads B2B (viviendas y autos)
+# Contactos para leads B2B (viviendas, autos y productos)
 
-Dos mesas con la misma cáscara (`components/LeadDesk.vue`): `/contactos-inmobiliarios-uruguay` y
-`/contactos-autos-uruguay`. La de autos cambia filtros y columnas (marca, modelo, año, km,
+Tres mesas con la misma cáscara (`components/LeadDesk.vue`): `/contactos-inmobiliarios-uruguay`,
+`/contactos-autos-uruguay` y, desde el 22/12/2026, `/contactos-productos-uruguay`
+([PRODUCT_LEADS.md](PRODUCT_LEADS.md)). Las rutas de lista y descarga de las tres salen de
+`server/utils/leadDeskRoutes.ts`: cada mesa pone sólo su consulta, sus columnas y su nombre. La de autos cambia filtros y columnas (marca, modelo, año, km,
 combustible, carrocería, vendedor) y su fuente es `carcontacts` (`advert_text`, `dealer_site`,
 `ml_session`, vencimiento 21 días), servida por `/api/car-leads` con la misma censura y el mismo CSV.
 
@@ -51,7 +53,7 @@ ven completos, con copiar y WhatsApp. Ver `SIN_PUBLICIDAD.md`, «Planes».
 **Muestra gratis**: uno de cada `LEAD_SAMPLE_ONE_IN` (20) números se ve completo para todos, con la
 ficha «Muestra gratis» (`isLeadSample`/`presentLeadRow` en `utils/propertyLeads.ts`, `sample: true`
 en la fila). Decide un hash fijo del NÚMERO, no del aviso: el mismo teléfono es muestra en todas sus
-filas y en las dos mesas, y recorrer filtros no destapa más que esa fracción. Sirve de prueba de que
+filas y en todas las mesas, y recorrer filtros no destapa más que esa fracción. Sirve de prueba de que
 los datos existen antes de pagar.
 
 La censura es de la API, no de la plantilla: el HTML trae el número ya tapado. El CSV también baja
@@ -105,7 +107,7 @@ censurado), `lead-desk-whatsapp` (el «Ver los números» del popup de WhatsApp)
 (la libreta). El botón de WhatsApp de cada fila es verde aunque el número esté censurado: saber que
 tiene WhatsApp es parte de lo que se compra; el popup muestra el perfil y el botón para escribir sólo
 con el número completo. Después del pago, la confirmación
-de `/cuenta/sin-publicidad` enlaza las dos mesas.
+de `/cuenta/sin-publicidad` enlaza las tres mesas.
 
 ## Aviso diario de contactos nuevos (desde el 9/12/2026)
 
@@ -125,7 +127,9 @@ los directorios cuyo lector puede trabajar del otro lado del aviso:
 | `/venta-viviendas-uruguay` | viviendas, `operation=sale` + departamento elegido |
 | `/inmobiliarias-uruguay` | viviendas, departamento y operación elegidos |
 | `/autos-usados-uruguay` | autos, marca + departamento + vendedor elegidos |
-| `/empresas` | las dos, como uso «Prospección comercial» |
+| `/motos-usadas-uruguay` | productos, rubro moto + departamentos elegidos |
+| `/computadoras-usadas-uruguay` | productos, computación + departamentos elegidos |
+| `/empresas` | las tres, como uso «Prospección comercial» |
 
 `LeadsCta` muestra conteos vivos de `/api/leads/summary` (total, leídos en 7 días, con WhatsApp
 verificado; NUNCA un teléfono): una agregación por filtro sobre la misma tubería de la tabla, caché
@@ -148,7 +152,7 @@ que una búsqueda se comparte copiando la dirección.
 
 ## ¿Tiene WhatsApp?
 
-Desde el 2026-12-08 cada fila de las dos mesas trae `whatsapp` (`true`/`false`/`null` = sin consultar
+Desde el 2026-12-08 cada fila de las mesas trae `whatsapp` (`true`/`false`/`null` = sin consultar
 todavía) y las APIs aceptan `wa=yes|no|unknown`; el CSV suma la columna `whatsapp`. Lo llena el job
 `currency-wa-check` con la API del WhatsApp Checker en APP DB `phonewachecks`. Desde el 2026-12-09
 el botón de WhatsApp de cada fila abre un popup con el perfil de la cuenta (nombre, foto, «info» y

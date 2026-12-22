@@ -225,6 +225,14 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
             />
           </template>
         </FeedControls>
+        <!-- Para quien compra, repara o revende motos: la mesa de contactos. -->
+        <LeadsCta
+          vertical="productos"
+          :filters="{ category: 'moto', department: query.departamento }"
+          context="de motos"
+          placement="motos-usadas"
+          class="mt-6"
+        />
       </template>
     </CarsSidebarLayout>
     <DirectoryReviewDialogs

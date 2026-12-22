@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// /contactos-inmobiliarios-uruguay (y /contactos-autos-uruguay, la misma mesa en LeadDesk) salió el 8/12/2026 con un `<template #item>` que pisaba TODAS
+// /contactos-inmobiliarios-uruguay (y las de autos y productos, la misma mesa en LeadDesk) salió el 8/12/2026 con un `<template #item>` que pisaba TODAS
 // las filas: en escritorio cada contacto era un <div> suelto dentro de <tbody>, bajo nueve
 // encabezados que no correspondían a nada. Este spec dibuja la tabla con una respuesta fija de la
 // API y mira las dos formas que tiene que tomar: filas de verdad en escritorio y fichas apiladas
@@ -198,6 +198,71 @@ for (const width of [1280, 360]) {
     await page
       .locator('.lead-desk')
       .screenshot({ path: test.info().outputPath(`autos-${width}.png`) })
+  })
+}
+
+const PRODUCT_ROWS = Array.from({ length: 3 }, (_, index) => ({
+  id: `fb:${index}`,
+  phone: '+598 99 *** 456',
+  masked: true,
+  source: 'facebook',
+  category: index === 1 ? 'computadora' : 'moto',
+  categoryLabel: index === 1 ? 'Computadora' : 'Moto',
+  title: 'Yumbo City 125 impecable, papeles al día, con casco y baúl de regalo',
+  condition: 'used',
+  sellerType: 'private',
+  price: 42000,
+  currency: 'UYU',
+  department: 'Canelones',
+  location: 'Las Piedras',
+  observedAt: '2026-12-20T15:00:00.000Z',
+  url: `https://www.facebook.com/marketplace/item/${index}/`,
+  whatsapp: index === 0 ? true : null,
+}))
+
+for (const width of [1280, 740, 360]) {
+  test(`productos a ${width} px: la misma mesa, con varias opciones por filtro`, async ({
+    page,
+  }) => {
+    const asked: string[] = []
+    await page.route('**/api/product-leads?**', route => {
+      asked.push(new URL(route.request().url()).search)
+      return route.fulfill({
+        json: {
+          rows: PRODUCT_ROWS,
+          total: 3,
+          pages: 1,
+          access: { full: false, signedIn: false },
+          categories: [
+            { value: 'moto', label: 'Moto', count: 61 },
+            { value: 'computadora', label: 'Computadora', count: 40 },
+          ],
+        },
+      })
+    })
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/contactos-productos-uruguay')
+    const rows = page.locator('.lead-desk__table tbody > tr')
+    await expect(rows).toHaveCount(PRODUCT_ROWS.length, { timeout: 45_000 })
+    await expect(rows.first().locator('td.cu-cell-title')).toContainText('Yumbo City 125')
+    const tabTops = await page
+      .locator('.lead-desk__tabs .v-tab')
+      .evaluateAll(tabs => tabs.map(tab => Math.round(tab.getBoundingClientRect().top)))
+    expect(tabTops).toHaveLength(3)
+    expect(new Set(tabTops).size).toBe(1)
+    await page.getByRole('button', { name: /Filtros/ }).click()
+    await page.getByTestId('lead-filter-category').locator('input').click()
+    await page.getByRole('option', { name: /Moto/ }).click()
+    await page.getByRole('option', { name: /Computadora/ }).click()
+    await expect
+      .poll(() => asked.some(search => search.includes('category=moto%2Ccomputadora')))
+      .toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('listbox')).toHaveCount(0)
+    expect(await slides(page)).toEqual({ page: false, table: false, wider: [] })
+    await page
+      .locator('.lead-desk')
+      .screenshot({ path: test.info().outputPath(`productos-${width}.png`) })
   })
 }
 

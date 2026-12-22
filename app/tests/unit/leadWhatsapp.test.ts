@@ -69,6 +69,9 @@ vi.mock('../../server/utils/carContacts', () => ({ carContactRateOk: () => true 
 vi.mock('../../server/models/PropertyContact', () => ({
   PropertyContactModel: { find: () => ({ maxTimeMS: () => ({ lean: async () => [] }) }) },
 }))
+vi.mock('../../server/models/AdvertContact', () => ({
+  AdvertContactModel: { find: () => ({ maxTimeMS: () => ({ lean: async () => [] }) }) },
+}))
 vi.mock('../../server/utils/db', () => ({ connectDb: async () => {} }))
 vi.mock('../../server/utils/propertyLeadAccess', () => ({
   leadAccess: async () => ({ full: true }),

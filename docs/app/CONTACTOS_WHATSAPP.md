@@ -1,7 +1,7 @@
 # ¿El teléfono del contacto tiene WhatsApp? Y qué muestra su perfil
 
-Las dos mesas de contactos (`/contactos-inmobiliarios-uruguay` y `/contactos-autos-uruguay`)
-listan teléfonos que salen de los avisos: el texto del vendedor, la página de contacto de una
+Las mesas de contactos (`/contactos-inmobiliarios-uruguay`, `/contactos-autos-uruguay` y
+`/contactos-productos-uruguay`) listan teléfonos que salen de los avisos: el texto del vendedor, la página de contacto de una
 automotora, el botón de InfoCasas y la sesión de Mercado Libre (ver `PROPERTY_LEADS.md` y
 `AUTOS_CONTACTOS.md`). Que un número esté bien escrito no dice si contesta por WhatsApp, que es como
 se contacta acá. Este barrido lo pregunta.
@@ -57,7 +57,7 @@ operador u otras búsquedas. El log del dry-run imprime la clase de cuenta, no n
 
 ## El popup
 
-En las dos mesas, el botón de WhatsApp de cada fila (verde si el número tiene WhatsApp) abre
+En las mesas, el botón de WhatsApp de cada fila (verde si el número tiene WhatsApp) abre
 `components/LeadWhatsappDialog.vue`, que pide `/api/lead-whatsapp?vertical=viviendas|autos&id=…`.
 La fila se identifica por su aviso (`listingId` de viviendas, `key` de autos) y el teléfono se
 resuelve en el servidor, como en la tabla; el pedido va con el token de la sesión (`authFetch`).

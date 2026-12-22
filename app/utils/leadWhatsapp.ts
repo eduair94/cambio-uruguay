@@ -3,9 +3,6 @@
 // job `currency-wa-check` (classes/wacheck/profile.ts) campo por campo; ver
 // docs/app/CONTACTOS_WHATSAPP.md.
 
-export const LEAD_WA_VERTICALS = ['viviendas', 'autos'] as const
-export type LeadWaVertical = (typeof LEAD_WA_VERTICALS)[number]
-
 export type WeekDay = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
 
 export interface LeadWaBusiness {

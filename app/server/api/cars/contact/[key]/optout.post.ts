@@ -3,8 +3,8 @@
 // propósito: sacar un número de la vista es el lado seguro de equivocarse.
 import { carKeyValid } from '../../../../../utils/cars'
 import { CarContactModel } from '../../../../models/CarContact'
-import { CarContactOptOutModel } from '../../../../models/CarContactOptOut'
-import { carContactHash, carContactRateOk } from '../../../../utils/carContacts'
+import { carContactRateOk } from '../../../../utils/carContacts'
+import { optOutPhones } from '../../../../utils/contactOptOut'
 import { connectDb } from '../../../../utils/db'
 
 const requests = new Map<string, { count: number; resetAt: number }>()
@@ -33,17 +33,7 @@ export default defineEventHandler(async event => {
       ),
     ]
     if (!values.length) throw createError({ statusCode: 404, statusMessage: 'Contact not found' })
-    const createdAt = new Date().toISOString()
-    await CarContactOptOutModel.bulkWrite(
-      values.map(value => ({
-        updateOne: {
-          filter: { _id: carContactHash(value) },
-          update: { $setOnInsert: { createdAt, key } },
-          upsert: true,
-        },
-      })),
-      { ordered: false }
-    )
+    await optOutPhones(values, key)
     await CarContactModel.deleteOne({ key })
     return { removed: values.length }
   } catch (error) {

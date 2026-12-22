@@ -22,6 +22,8 @@ const h = vi.hoisted(() => ({
   carFind: vi.fn(),
   propertyAggregate: vi.fn(),
   carAggregate: vi.fn(),
+  productFind: vi.fn(),
+  productAggregate: vi.fn(),
 }))
 vi.mock('../../server/utils/db', () => ({ connectDb: vi.fn().mockResolvedValue(null) }))
 vi.mock('../../server/models/PropertyContact', () => ({
@@ -29,6 +31,10 @@ vi.mock('../../server/models/PropertyContact', () => ({
 }))
 vi.mock('../../server/models/CarContact', () => ({
   CarContactModel: { find: h.carFind, aggregate: h.carAggregate },
+}))
+
+vi.mock('../../server/models/AdvertContact', () => ({
+  AdvertContactModel: { find: h.productFind, aggregate: h.productAggregate },
 }))
 
 const { readLeadAlertInventory, matchLeadAlertCandidates } =
@@ -100,6 +106,10 @@ describe('lead alert helpers', () => {
       id: 'MLU-1',
     })
     expect(parseLeadAlertEventId('v:abc')).toEqual({ vertical: 'viviendas', id: 'abc' })
+    expect(parseLeadAlertEventId(leadAlertEventId('productos', 'fb:123'))).toEqual({
+      vertical: 'productos',
+      id: 'fb:123',
+    })
     expect(parseLeadAlertEventId('x:abc')).toBeNull()
   })
 
@@ -118,13 +128,26 @@ describe('lead alert helpers', () => {
         wa: 'yes',
       })
     ).toEqual(['Contactos inmobiliarios', 'Alquiler', 'Canelones', 'Con WhatsApp'])
+    expect(
+      leadAlertChips({
+        vertical: 'productos',
+        category: 'moto,componente-pc',
+        condition: 'used',
+        department: 'Montevideo,Canelones',
+      })
+    ).toEqual([
+      'Contactos de productos',
+      'Rubro: moto o componente pc',
+      'Usado',
+      'Montevideo o Canelones',
+    ])
   })
 })
 
 describe('leadAlertSource', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('reads both desks into one id space', async () => {
+  it('reads every desk into one id space', async () => {
     h.propertyFind.mockReturnValue(
       query([
         { listingId: 'p1', observedAt: '2026-12-08T10:00:00Z' },
@@ -132,8 +155,11 @@ describe('leadAlertSource', () => {
       ])
     )
     h.carFind.mockReturnValue(query([{ key: 'MLU1', observedAt: '2026-12-09T09:00:00Z' }]))
+    h.productFind.mockReturnValue(
+      query([{ advertId: 'fb:123', observedAt: '2026-12-01T09:00:00Z' }])
+    )
     const inventory = await readLeadAlertInventory(Date.parse('2026-12-09T12:00:00Z'))
-    expect(inventory.ids).toEqual(['a:MLU1', 'v:p1'])
+    expect(inventory.ids).toEqual(['a:MLU1', 'p:fb:123', 'v:p1'])
     expect(inventory.sourceVersion).toBe('2026-12-09T09:00:00Z')
     expect(inventory.algorithm).toBe('lead-search-v1')
   })
@@ -202,6 +228,36 @@ describe('leadAlertSource', () => {
     const [car] = await matchLeadAlertCandidates({ vertical: 'autos' }, ['a:MLU1'])
     expect(car).toMatchObject({ id: 'a:MLU1', price: { amount: 7000, currency: 'USD' } })
     expect(car!.facts).toContain('2015')
+  })
+
+  it('maps product rows by their advert', async () => {
+    h.productAggregate.mockReturnValue({
+      exec: async () => [
+        {
+          rows: [
+            {
+              id: 'fb:123',
+              phone: '+598 98 000 111',
+              title: 'Yumbo City 125',
+              categoryLabel: 'Moto',
+              condition: 'used',
+              price: 30000,
+              currency: 'UYU',
+              department: 'Canelones',
+              url: 'https://www.facebook.com/marketplace/item/123/',
+              whatsapp: true,
+            },
+          ],
+        },
+      ],
+    })
+    const [moto] = await matchLeadAlertCandidates({ vertical: 'productos' }, ['p:fb:123', 'a:x'])
+    expect(moto).toMatchObject({
+      id: 'p:fb:123',
+      title: 'Yumbo City 125',
+      facts: ['Moto', 'Usado', 'Canelones'],
+      lead: { phone: '+598 98 000 111', advertiser: null, whatsapp: true },
+    })
   })
 
   it('matches nothing without ids of its desk', async () => {
