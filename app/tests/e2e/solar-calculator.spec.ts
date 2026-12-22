@@ -41,18 +41,23 @@ async function setPrice(page: Page, value: string) {
   await field.blur()
 }
 
-/** Lo que se sale del ancho de la página. No cuentan dos cosas que su propio marco recorta y nadie ve:
+/** Lo que se sale de la página o de su tarjeta (que lo recorta, así que la página sola no lo nota). No cuentan dos cosas que su propio marco recorta y nadie ve:
  *  la barra de carga que Vuetify deja escondida en cada campo y el encabezado de una tabla apilada,
  *  que en el teléfono queda sólo para el lector de pantalla. */
 const overflowing = (page: Page) =>
   page.evaluate(() => {
     const width = document.documentElement.clientWidth
     if (document.documentElement.scrollWidth > width + 1) return ['la página se desliza de costado']
+    const slid = [...document.querySelectorAll('main .v-card')].filter(
+      card => card.scrollLeft !== 0
+    )
+    if (slid.length) return ['una tarjeta quedó corrida de costado']
     return [...document.querySelectorAll('main .v-card *')]
       .filter(el => {
         if (el.closest('.v-progress-linear, .cu-mobile-cards thead')) return false
         const box = el.getBoundingClientRect()
-        return box.width > 0 && (box.right > width + 1 || box.left < -1)
+        const card = el.parentElement!.closest('.v-card')!.getBoundingClientRect()
+        return box.width > 0 && (box.right > card.right + 1 || box.left < card.left - 1)
       })
       .slice(0, 5)
       .map(el => `${el.tagName}.${el.getAttribute('class') ?? ''}`)
@@ -135,7 +140,7 @@ test('la factura leída completa el formulario y deja corregirlo', async ({ page
   })
   await page.setViewportSize(PHONE)
   await open(page)
-  const button = page.getByRole('button', { name: 'Completar con tu factura de UTE' })
+  const button = page.getByRole('button', { name: 'Usar mi factura de UTE' })
   await expect(button).toHaveAttribute('aria-expanded', 'false')
   await button.click()
   const bill = page.locator('.ute-bill')
@@ -156,8 +161,17 @@ test('la factura leída completa el formulario y deja corregirlo', async ({ page
   await expect(verdict(page)).toContainText('480 kWh')
   await page.getByRole('button', { name: /^Afinar/ }).click()
   await expect(page.getByLabel('Potencia contratada').last()).toHaveValue('5.7')
+  // La ayuda «De tu factura» reemplaza a la de siempre; no se suma.
+  await expect(page.getByText('Si nunca pediste el cambio, tenés la Simple.')).toHaveCount(0)
+  await expect(page.getByText('También está en la factura.')).toHaveCount(0)
   expect(await overflowing(page)).toEqual([])
-  if (SHOTS) await page.screenshot({ path: info.outputPath('factura-usada.png'), fullPage: true })
+  if (SHOTS) {
+    await page.screenshot({
+      path: info.outputPath('factura-usada.png'),
+      fullPage: true,
+      animations: 'disabled',
+    })
+  }
 
   await setKwh(page, '900')
   await expect(verdict(page)).toContainText('900 kWh')

@@ -225,8 +225,10 @@ const cashOptions = computed(() => ({
 </script>
 
 <style scoped>
+/* Sin el mínimo en 0, el lienzo (300 px de fábrica) ensancha la columna y la tarjeta lo recorta a 360 px. */
 .solar-charts {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
 }
 

@@ -75,20 +75,10 @@
           <DecimalField v-model="form.loan.months" label="Cuotas" suffix="meses" hide-details />
         </VCol>
         <VCol cols="6" sm="4">
-          <DecimalField
-            v-model="form.loan.teaPct"
-            label="Tasa anual (TEA)"
-            suffix="%"
-            hide-details
-          />
+          <DecimalField v-model="form.loan.teaPct" label="Tasa (TEA)" suffix="%" hide-details />
         </VCol>
         <VCol cols="6" sm="4">
-          <DecimalField
-            v-model="form.loan.financedPct"
-            label="Parte financiada"
-            suffix="%"
-            hide-details
-          />
+          <DecimalField v-model="form.loan.financedPct" label="Financiás" suffix="%" hide-details />
         </VCol>
         <VCol cols="6" sm="4">
           <DecimalField v-model="form.loan.feePct" label="Comisión" suffix="%" hide-details />
@@ -173,7 +163,7 @@
             <VSelect
               v-model="form.orientation"
               :items="ORIENTATION_ITEMS"
-              label="El techo mira al"
+              label="Orientación"
               hide-details
             />
           </VCol>
@@ -255,7 +245,7 @@
           <VCol cols="12" sm="4">
             <DecimalField
               v-model="form.selfUsePct"
-              label="Lo que usás en el momento"
+              label="Uso en el momento"
               suffix="%"
               clearable
               hint="De lo que generan los paneles. Vacío, lo estimamos."

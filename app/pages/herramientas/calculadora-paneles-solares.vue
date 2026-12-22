@@ -15,7 +15,7 @@
         aria-controls="solar-factura"
         @click="toggleBill"
       >
-        Completar con tu factura de UTE
+        Usar mi factura de UTE
       </VBtn>
       <!-- Cerrarlo no pierde lo leído: se esconde, no se desmonta. -->
       <div v-show="billOpen" id="solar-factura" class="mt-4">
