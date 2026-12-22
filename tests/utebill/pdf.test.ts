@@ -1,6 +1,7 @@
 import jpeg from "jpeg-js";
 import { describe, expect, it } from "vitest";
 import { isPdf, PDF_MAX_PAGES, readPdf } from "../../classes/utebill/pdf";
+import { parseUteBill } from "../../classes/utebill/parse";
 import { billPdf, pdfWith } from "./billPdf";
 
 describe("readPdf", () => {
@@ -19,6 +20,18 @@ describe("readPdf", () => {
     const started = Date.now();
     expect(await readPdf(billPdf(), 1)).toEqual({ error: "timeout" });
     expect(Date.now() - started).toBeLessThan(2_000);
+  });
+
+  it("un renglón enorme sale recortado y no traba la lectura", async () => {
+    const pdf = await readPdf(pdfWith([`BT /F1 8 Tf 30 700 Td (${"1".repeat(300_000)}) Tj ET`]));
+    if (!("pages" in pdf)) throw new Error(pdf.error);
+    const [page] = pdf.pages;
+    expect(page!.text.length).toBeGreaterThan(0);
+    expect(Math.max(...page!.text.split("\n").map((line) => line.length))).toBeLessThanOrEqual(400);
+    expect(Math.max(...page!.items.map((item) => item.text.length))).toBeLessThanOrEqual(400);
+    const started = Date.now();
+    parseUteBill(pdf.pages);
+    expect(Date.now() - started).toBeLessThan(1_000);
   });
 
   it("una página con texto no lleva imagen; una escaneada sale como JPEG", async () => {

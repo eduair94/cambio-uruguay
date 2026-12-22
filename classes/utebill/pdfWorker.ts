@@ -16,6 +16,20 @@ const TEXT_MIN_CHARS = 80;
 /** Un logo o un código de barras no es una página escaneada. */
 const SCAN_MIN_SIDE = 700;
 const MAX_ITEMS = 4000;
+/**
+ * El texto sale de acá con topes porque `parse.ts` lo recorre con expresiones regulares en el hilo de la
+ * API, donde nada lo corta: una sola línea de un millón de dígitos la trababa varios minutos. Un renglón
+ * de la factura no llega a 200 caracteres.
+ */
+const MAX_LINE_CHARS = 400;
+const MAX_TEXT_CHARS = 40_000;
+
+const capText = (text: string): string =>
+  text
+    .slice(0, MAX_TEXT_CHARS)
+    .split("\n")
+    .map((line) => line.slice(0, MAX_LINE_CHARS))
+    .join("\n");
 
 type Raster = { width: number; height: number; kind?: number; data?: Uint8Array | Uint8ClampedArray };
 
@@ -75,7 +89,7 @@ async function readPage(pdf: any, number: number, OPS: Record<string, number>): 
   const page = await pdf.getPage(number);
   const content = await page.getTextContent();
   const items = (content.items as any[]).filter((item) => typeof item.str === "string").slice(0, MAX_ITEMS);
-  const text = items.map((item) => item.str + (item.hasEOL ? "\n" : "")).join("");
+  const text = capText(items.map((item) => item.str + (item.hasEOL ? "\n" : "")).join(""));
   const operators = await page.getOperatorList();
 
   const rects: PdfPage["rects"] = [];
@@ -99,7 +113,12 @@ async function readPage(pdf: any, number: number, OPS: Record<string, number>): 
     text,
     items: items
       .filter((item) => item.str.trim())
-      .map((item) => ({ text: item.str.trim(), x: item.transform[4], y: item.transform[5], width: item.width })),
+      .map((item) => ({
+        text: item.str.trim().slice(0, MAX_LINE_CHARS),
+        x: item.transform[4],
+        y: item.transform[5],
+        width: item.width,
+      })),
     rects,
     image: scan ? toJpeg(scan) : null,
   };
