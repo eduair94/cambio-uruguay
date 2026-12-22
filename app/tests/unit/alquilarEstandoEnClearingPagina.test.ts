@@ -18,7 +18,8 @@ const SCRIPT = SOURCE.slice(SOURCE.indexOf('<script'), SOURCE.indexOf('<style'))
 
 describe('/alquilar-estando-en-clearing', () => {
   it('las respuestas de las preguntas frecuentes llegan al HTML del servidor (eager)', () => {
-    expect(TEMPLATE).toMatch(/<VExpansionPanel\s[^>]*v-for="faq in faqs"[^>]*\seager[\s>]/)
+    // FaqPanels las dibuja todas abiertas o no: faqPanels.test.ts.
+    expect(TEMPLATE).toContain('<FaqPanels :items="faqs"')
   })
 
   it('dibuja el detalle investigado de cada garantía', () => {

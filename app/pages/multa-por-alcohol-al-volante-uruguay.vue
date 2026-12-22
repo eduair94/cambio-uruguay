@@ -33,9 +33,7 @@
       <template #note>
         En la segunda reincidencia la tabla fija {{ secondRepeatMonths }} meses, y con otra más la
         ley permite cancelar la libreta. Todos los plazos se estiran hasta que la multa esté pagada.
-        <a :href="sourceUrl(2)" target="_blank" rel="noopener noreferrer"
-          >Decreto 303/023, artículo 4</a
-        >.
+        <a v-bind="sourceLink(2)">Decreto 303/023, artículo 4</a>.
       </template>
     </PageSection>
 
@@ -64,9 +62,7 @@
     >
       <StepList :steps="BLOOD_TEST_STEPS.map(step => step.text)" />
       <template #note>
-        <a :href="sourceUrl(5)" target="_blank" rel="noopener noreferrer"
-          >Decreto 285/016, artículos 2 a 5</a
-        >
+        <a v-bind="sourceLink(5)">Decreto 285/016, artículos 2 a 5</a>
       </template>
     </PageSection>
   </ContentPage>
@@ -98,6 +94,11 @@ const BAND_HEADERS = [
 ]
 
 const sourceUrl = (index: number) => DRUNK_DRIVING_SOURCES[index]?.url
+const sourceLink = (index: number) => ({
+  href: sourceUrl(index),
+  target: '_blank',
+  rel: 'noopener noreferrer',
+})
 
 // La UR del día, de la misma API que /indicadores; sin ella la página muestra sólo las UR.
 const { data: urValue } = await useAsyncData('alcohol-volante-ur', async () => {

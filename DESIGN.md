@@ -852,7 +852,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A large figure with its label and note           | `<StatTile>`                                                                | —                             |
 | Numbers in a table or breakdown                  | `.cu-num`                                                                   | `styleDebt.test.ts`           |
 | Sources at the foot                              | `<PageSources>`; chips that name the origin inside a block, `<SourceChips>` | `pageKit.test.ts`             |
-| The questions of a page                          | `Faq/FaqSection`; under a heading of its own, `Faq/FaqPanels`               | `pageKit.test.ts`             |
+| The questions of a page                          | `Faq/FaqSection`; under a heading of its own, `Faq/FaqPanels`               | `faqPanels.test.ts`           |
 | The pages to read next, chosen by hand           | `<PageNextSteps>`                                                           | `contentPages.test.ts`        |
 | Steps the reader follows                         | `<StepList>` / `<StepListItem>`                                             | `stepListVuetify.test.ts`     |
 | Something that folds (method notes, detail)      | `<CollapsibleSection>` / one `VExpansionPanels`                             | `collapsiblesVuetify.test.ts` |
