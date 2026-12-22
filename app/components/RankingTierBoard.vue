@@ -119,15 +119,12 @@ function tierStyle(tier: RankingTierId): Record<string, string> {
   background: rgb(var(--v-theme-surface));
   color: inherit;
   text-decoration: none;
-  transition:
-    border-color 150ms ease,
-    transform 150ms ease;
+  transition: border-color 150ms ease;
 }
 
 .ranking-tier-item:hover,
 .ranking-tier-item:focus-visible {
   border-color: rgb(var(--v-theme-primary));
-  transform: translateY(-1px);
 }
 
 .ranking-tier-item:focus-visible {

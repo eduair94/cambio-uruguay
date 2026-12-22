@@ -603,8 +603,7 @@ useSchemaOrg([
   letter-spacing: 0.01em;
   transition:
     background-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
+    color 0.2s ease;
 }
 
 /* Tighten the leading icon's gap inside nav buttons to reclaim width. */
@@ -614,7 +613,6 @@ useSchemaOrg([
 
 .nav-btn:hover {
   background-color: rgba(var(--v-theme-on-surface), 0.08) !important;
-  transform: translateY(-1px);
 }
 
 /* Active route: tinted pill + accent underline so the current section reads

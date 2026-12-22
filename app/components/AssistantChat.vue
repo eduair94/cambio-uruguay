@@ -940,12 +940,10 @@ onMounted(async () => {
   cursor: pointer;
   transition:
     border-color 160ms ease-out,
-    box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .idea:hover {
   border-color: rgb(var(--v-theme-primary));
-  transform: translateY(-3px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
 .idea-kicker {
@@ -1205,9 +1203,6 @@ onMounted(async () => {
 @media (prefers-reduced-motion: reduce) {
   .avatar.working {
     animation: none;
-  }
-  .idea:hover {
-    transform: none;
   }
 }
 </style>
