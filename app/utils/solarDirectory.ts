@@ -147,7 +147,7 @@ export const solarSellerName = (companyId: string | null): string =>
 // ---------------------------------------------------------------- precios
 
 const USD = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 })
-export const solarUsd = (amount: number): string => `USD ${USD.format(amount)}`
+export const solarUsd = (amount: number): string => `USD\u00A0${USD.format(amount)}`
 export const solarUsdRange = (min: number, max: number): string =>
   min === max ? solarUsd(min) : `${solarUsd(min)} a ${USD.format(max)}`
 export const solarSystemPrice = (system: SolarSystem): string =>
@@ -300,6 +300,12 @@ export interface SolarResults {
   /** Con filtro de departamento: las que quedaron afuera porque no dicen hasta dónde trabajan. */
   withoutCoverage: number
 }
+/** Primero quien publica el precio de un sistema instalado, después quien publica sólo equipos. */
+const priceRank = (company: SolarCompany): number => {
+  if (solarCheapestInstalled(company.id)) return 0
+  return company.publishesPrices ? 1 : 2
+}
+
 export function solarResults(
   state: SolarState,
   companies: readonly SolarCompany[] = SOLAR_COMPANIES
@@ -314,7 +320,7 @@ export function solarResults(
     if (state.orden === 'nombre') return byName(a, b)
     return (
       (placeRank(a, departments) ?? 0) - (placeRank(b, departments) ?? 0) ||
-      Number(b.publishesPrices) - Number(a.publishesPrices) ||
+      priceRank(a) - priceRank(b) ||
       byName(a, b)
     )
   })

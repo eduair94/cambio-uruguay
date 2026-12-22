@@ -96,9 +96,10 @@ docs/app/PANELES_SOLARES.md.
           </p>
           <p>
             Aparecer acá no es una recomendación: no contratamos a ninguna, nadie paga por estar y
-            no verificamos la calidad de las obras. Primero van las que publican precios y después
-            el resto por orden alfabético; con un departamento elegido, primero las que tienen la
-            base ahí. Para corregir un dato o sumar una empresa, escribinos desde
+            no verificamos la calidad de las obras. Primero van las que publican el precio de un
+            sistema instalado, luego las que publican otros precios y después el resto por orden
+            alfabético; con un departamento elegido, primero las que tienen la base ahí. Para
+            corregir un dato o sumar una empresa, escribinos desde
             <NuxtLink :to="localePath('/contacto')">contacto</NuxtLink>.
           </p>
         </div>
@@ -261,6 +262,7 @@ import {
   solarResults,
   solarStateFromQuery,
   solarUsd,
+  solarUsdRange,
 } from '~/utils/solarDirectory'
 
 const localePath = useLocalePath()
@@ -376,7 +378,7 @@ const faqItems: FaqItem[] = [
 
 // 60 con la marca: el tope del SERP (seoTitleBudget.test.ts).
 const title = 'Paneles solares Uruguay: empresas y precios'
-const description = `${SOLAR_COMPANIES.length} empresas que instalan o venden paneles solares: qué hacen, dónde trabajan y qué precios publican. De 3 a 6 kWp, ${solarUsd(band.min)} a ${solarUsd(band.max).replace('USD ', '')} por kWp.`
+const description = `${SOLAR_COMPANIES.length} empresas que instalan o venden paneles solares: qué hacen, dónde trabajan y qué precios publican. De 3 a 6 kWp, ${solarUsdRange(band.min, band.max)} por kWp.`
 
 defineOgImageComponent('Cambio', {
   title: 'Paneles solares en Uruguay',

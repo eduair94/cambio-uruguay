@@ -99,9 +99,11 @@ describe('el rango de USD por kWp', () => {
   })
 
   it('un «desde» se dice y un precio único no se repite como rango', () => {
-    expect(solarSystemPrice(SOLAR_SYSTEMS.find(s => s.id === 'as-72kwp')!)).toBe('Desde USD 7.200')
-    expect(solarUsdRange(1000, 1000)).toBe('USD 1.000')
-    expect(solarUsdRange(8000, 10000)).toBe('USD 8.000 a 10.000')
+    expect(solarSystemPrice(SOLAR_SYSTEMS.find(s => s.id === 'as-72kwp')!)).toBe(
+      'Desde USD\u00A07.200'
+    )
+    expect(solarUsdRange(1000, 1000)).toBe('USD\u00A01.000')
+    expect(solarUsdRange(8000, 10000)).toBe('USD\u00A08.000 a 10.000')
   })
 
   it('el precio a la vista de una empresa es de un sistema instalado, nunca de un kit', () => {
@@ -117,6 +119,10 @@ describe('los filtros', () => {
     expect(withoutCoverage).toBe(0)
     const publishes = companies.map(item => item.publishesPrices)
     expect(publishes.lastIndexOf(true)).toBeLessThan(publishes.indexOf(false))
+    // Quien vino a contratar la obra ve antes a las que publican una instalada.
+    const installed = companies.map(item => solarCheapestInstalled(item.id) !== null)
+    expect(installed[0]).toBe(true)
+    expect(installed.lastIndexOf(true)).toBeLessThan(installed.indexOf(false))
   })
 
   it('un departamento trae a las de ahí primero y a las de todo el país después', () => {
