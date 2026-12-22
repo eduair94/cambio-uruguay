@@ -268,7 +268,6 @@ useHead(() => ({
 }
 .regime-who {
   font-weight: 600;
-  margin-bottom: 0.5rem;
 }
 .term-n {
   font-size: 1.5rem;
@@ -277,7 +276,7 @@ useHead(() => ({
   color: var(--cu-primary-ink);
 }
 .term-card.is-long .term-n {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 .term-h {
   font-size: 0.78rem;

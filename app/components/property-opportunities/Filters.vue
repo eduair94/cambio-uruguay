@@ -360,7 +360,7 @@ h2 {
 .opportunity-filters__error {
   margin: -8px 0 0;
   font-size: 0.85rem;
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 footer {
   display: grid;

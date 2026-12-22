@@ -754,7 +754,7 @@ export function isEquiparCategorySlug(slug: string): boolean {
 }
 
 /** `equiparMoney` con el espacio que usa el resto del sitio en precios sueltos ("$ 16.085"). */
-const money = (value: number): string => equiparMoney(value).replace('$', '$ ')
+const money = (value: number): string => equiparMoney(value).replace('\u00A0', ' ')
 
 /**
  * El precio por hora de tener algo prendido, para las dos categorías que declaran `wattsExample`

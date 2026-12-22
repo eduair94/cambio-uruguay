@@ -326,7 +326,6 @@ useHead(() => ({
 }
 .plain-list {
   padding-left: 1.1rem;
-  margin: 0 0 16px;
 }
 .plain-list li {
   margin-bottom: 6px;

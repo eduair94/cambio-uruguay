@@ -64,9 +64,8 @@
       cada ficha—; para entender la lógica general (tasas, exoneraciones, cómo se declara), consultá
       la
       <NuxtLink :to="localePath('/impuestos-inversiones-uruguay')">
-        guía de impuestos sobre inversiones
-      </NuxtLink>
-      .
+        guía de impuestos sobre inversiones</NuxtLink
+      >.
     </VAlert>
 
     <!-- Una empresa pública también emite deuda para pequeños ahorristas: la guía de la de UTE. -->
@@ -81,7 +80,7 @@
 
     <!-- Comparison groups -->
     <div v-for="group in groups" :key="group.category" class="mb-6">
-      <h2 class="text-h6 font-weight-bold mb-3 proyectos-group-title">
+      <h2 class="text-h6 font-weight-bold mb-3 d-flex align-center proyectos-group-title">
         <VIcon start size="small" color="primary">{{ groupIcon(group.category) }}</VIcon>
         {{ group.label }}
       </h2>
@@ -95,8 +94,10 @@
       >
         <div class="d-flex align-start justify-space-between ga-3 flex-wrap mb-2">
           <div class="d-flex align-center ga-2 flex-wrap">
-            <VIcon v-if="p.caution" color="warning" size="small">mdi-alert-outline</VIcon>
-            <span class="text-subtitle-1 font-weight-bold">{{ p.name }}</span>
+            <span class="text-subtitle-1 font-weight-bold">
+              <VIcon v-if="p.caution" start color="warning" size="small">mdi-alert-outline</VIcon>
+              {{ p.name }}
+            </span>
             <VChip
               v-if="p.verified && !p.caution"
               size="x-small"
@@ -461,19 +462,20 @@ useHead(() => ({
   font-size: 0.82rem;
 }
 .risk-bajo {
-  color: #16a34a;
+  color: var(--cu-success-ink);
   background: rgba(22, 163, 74, 0.14);
 }
 .risk-medio {
-  color: #d97706;
+  color: var(--cu-warning-ink);
   background: rgba(217, 119, 6, 0.14);
 }
 .risk-alto {
-  color: #dc2626;
+  color: var(--cu-error-ink);
   background: rgba(220, 38, 38, 0.14);
 }
 .risk-variable {
-  color: #7c4dff;
+  /* Hacia la tinta del tema: aclara en oscuro y oscurece en claro (el violeta crudo mide 3,3:1). */
+  color: color-mix(in srgb, #7c4dff 70%, rgb(var(--v-theme-on-surface)));
   background: rgba(124, 77, 255, 0.14);
 }
 
@@ -492,11 +494,8 @@ useHead(() => ({
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(var(--v-theme-on-surface), 0.66);
   margin-bottom: 2px;
-}
-.v-theme--light .proyecto-specs dt {
-  color: rgba(0, 0, 0, 0.5);
 }
 .proyecto-specs dd {
   margin: 0;

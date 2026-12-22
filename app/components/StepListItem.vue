@@ -53,6 +53,9 @@ withDefaults(
 
 /* La primera línea de texto a la altura del número (punto de 24px, texto a 1.5). */
 .step-list__body {
+  /* Una URL larga en un paso ensanchaba la lista entera en el celular. */
+  min-width: 0;
+  overflow-wrap: anywhere;
   max-width: 72ch;
   padding-top: 1px;
   line-height: 1.5;

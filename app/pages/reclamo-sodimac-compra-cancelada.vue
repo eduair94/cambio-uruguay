@@ -1144,13 +1144,13 @@ useHead(() => ({
 
 .copy-feedback {
   margin: 12px 0 0;
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
   font-size: 0.78rem;
   line-height: 1.5;
 }
 
 .copy-feedback--error {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 
 .route-table {

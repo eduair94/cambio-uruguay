@@ -133,10 +133,9 @@
       <p class="text-caption text-medium-emphasis mt-2 mb-0">
         Precios <strong>pedidos</strong> en avisos, no de cierre. Una cohorte necesita al menos 8
         avisos para tener mediana. Cómo se mide:
-        <NuxtLink :to="localePath('/evolucion-precio-alquileres-uruguay')">
-          evolución del precio de los alquileres
-        </NuxtLink>
-        .
+        <NuxtLink :to="localePath('/evolucion-precio-alquileres-uruguay')"
+          >evolución del precio de los alquileres</NuxtLink
+        >.
       </p>
     </section>
 
@@ -212,12 +211,12 @@
         recomiendan una computadora usada, leen cotizaciones y responden con cualquier página del
         sitio. Es público y no pide clave.
       </p>
-      <pre class="codeblock mb-3"><code>{{ OPEN_DATA_MCP }}            todo
-{{ OPEN_DATA_MCP }}/alquileres alquileres y barrios
-{{ OPEN_DATA_MCP }}/autos      autos usados
-{{ OPEN_DATA_MCP }}/computadoras computadoras usadas
-{{ OPEN_DATA_MCP }}/cambio     cotizaciones
-{{ OPEN_DATA_MCP }}/sitio      todo el sitio</code></pre>
+      <pre class="codeblock mb-3"><code>{{ OPEN_DATA_MCP }}               todo
+{{ OPEN_DATA_MCP }}/alquileres    alquileres y barrios
+{{ OPEN_DATA_MCP }}/autos         autos usados
+{{ OPEN_DATA_MCP }}/computadoras  computadoras usadas
+{{ OPEN_DATA_MCP }}/cambio        cotizaciones
+{{ OPEN_DATA_MCP }}/sitio         todo el sitio</code></pre>
       <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           :to="localePath('/buscar-con-ia')"
@@ -253,8 +252,8 @@
         Las <strong>estadísticas</strong> (medianas, cuartiles, variaciones y conteos de
         <code>/api/datos/mercado/*</code>, y las bandas de autos por modelo, año y versión de
         <code>/api/datos/autos/precios</code>) son elaboración propia y van con licencia
-        <a :href="OPEN_DATA_LICENSE.url" target="_blank" rel="noopener noreferrer">
-          Creative Commons Atribución 4.0 </a
+        <a :href="OPEN_DATA_LICENSE.url" target="_blank" rel="noopener noreferrer"
+          >Creative Commons Atribución 4.0</a
         >: podés usarlas, publicarlas y combinarlas, también con fines comerciales, citando la
         fuente. Si lo publicás en la web, el crédito con enlace es la forma de cumplir:
       </p>
@@ -291,10 +290,9 @@
           apertura, máximo, mínimo y cada movimiento del día.
         </li>
         <li>
-          <NuxtLink :to="localePath('/api-cotizaciones-regionales')">
-            Cotizaciones de la región
-          </NuxtLink>
-          : Argentina, Brasil, Paraguay, Chile y Bolivia.
+          <NuxtLink :to="localePath('/api-cotizaciones-regionales')"
+            >Cotizaciones de la región</NuxtLink
+          >: Argentina, Brasil, Paraguay, Chile y Bolivia.
         </li>
         <li>
           <NuxtLink :to="localePath('/empresas')">Planes para empresas</NuxtLink>, si necesitás
@@ -568,8 +566,12 @@ li code,
 .tight-list li + li {
   margin-top: 6px;
 }
+@layer vuetify-overrides.cu-reset {
+  pre.codeblock {
+    margin: 0;
+  }
+}
 .codeblock {
-  margin: 0;
   padding: 12px 14px;
   border-radius: 12px;
   background: rgba(128, 128, 128, 0.12);

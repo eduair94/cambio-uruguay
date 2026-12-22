@@ -29,8 +29,8 @@
       </p>
 
       <VCard variant="flat" class="picker pa-4 pa-sm-6">
-        <VRow dense>
-          <VCol cols="12" sm="6" md="3">
+        <VRow>
+          <VCol cols="12" sm="6">
             <DecimalField
               v-model="priceUsd"
               thousands
@@ -40,7 +40,7 @@
               hide-details="auto"
             />
           </VCol>
-          <VCol cols="12" sm="6" md="3">
+          <VCol cols="12" sm="6">
             <DecimalField
               v-model="sellerShippingUsd"
               thousands
@@ -51,7 +51,7 @@
               density="comfortable"
             />
           </VCol>
-          <VCol cols="12" sm="6" md="3">
+          <VCol cols="12" sm="6">
             <VTextField
               v-model.number="weightKg"
               type="number"
@@ -64,7 +64,7 @@
               density="comfortable"
             />
           </VCol>
-          <VCol cols="12" sm="6" md="3">
+          <VCol cols="12" sm="6">
             <VSelect
               v-model="sellerRegion"
               :items="SELLER_REGION_ITEMS"
@@ -74,10 +74,7 @@
               hide-details="auto"
             />
           </VCol>
-        </VRow>
-
-        <VRow dense class="mt-1">
-          <VCol cols="12" sm="6" md="3">
+          <VCol cols="12" sm="6">
             <VSelect
               v-model="sellerKind"
               :items="SELLER_KIND_ITEMS"
@@ -87,7 +84,7 @@
               hide-details="auto"
             />
           </VCol>
-          <VCol cols="12" sm="6" md="3">
+          <VCol cols="12" sm="6">
             <DecimalField
               v-model="franchiseAvailable"
               thousands
@@ -97,7 +94,7 @@
               hide-details="auto"
             />
           </VCol>
-          <VCol cols="12" sm="6" md="3">
+          <VCol cols="12" sm="6">
             <VTextField
               v-model.number="shipmentsUsed"
               type="number"
@@ -109,7 +106,7 @@
               hide-details="auto"
             />
           </VCol>
-          <VCol cols="12" sm="6" md="3">
+          <VCol cols="12" sm="6">
             <VSelect
               v-model="regimeChoice"
               :items="REGIME_ITEMS"
@@ -140,8 +137,8 @@
       <h2 class="section-heading mb-1">Lo que termina costando cada ruta</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Puesto en tu casa, con el régimen que elegiste. El flete del casillero usa las tarifas
-        publicadas por USX Cargo ({{ USA_PER_KG }} US$/kg desde Miami, {{ EU_PER_KG }} US$/kg desde
-        Europa); cambiá el peso para ajustarlo.
+        publicadas por USX Cargo ({{ money(USA_PER_KG) }} por kilo desde Miami,
+        {{ money(EU_PER_KG) }} desde Europa); cambiá el peso para ajustarlo.
       </p>
       <VTable class="routes-table cu-mobile-cards">
         <thead>
@@ -163,7 +160,7 @@
                   la más barata
                 </VChip>
               </div>
-              <p v-if="row.leg.buyerProtectionLost" class="text-caption text-warning mb-0 mt-1">
+              <p v-if="row.leg.buyerProtectionLost" class="text-caption no-guarantee mb-0 mt-1">
                 <VIcon size="13">mdi-shield-off-outline</VIcon>
                 Sin garantía de eBay
               </p>
@@ -193,8 +190,8 @@
 
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         El impuesto uruguayo lo calcula el mismo motor que
-        <NuxtLink :to="localePath('/herramientas/calculadora-impuestos-importacion')">
-          la calculadora de importación </NuxtLink
+        <NuxtLink :to="localePath('/herramientas/calculadora-impuestos-importacion')"
+          >la calculadora de importación</NuxtLink
         >, con el piso legal de IVA de US$ 20 por envío incluido.
       </p>
     </section>
@@ -446,7 +443,7 @@ const verdict = computed(() => {
 })
 
 function money(n: number): string {
-  return `US$ ${n.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return `US$\u00a0${n.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 const related = [
@@ -594,6 +591,10 @@ useHead({
 .routes-table th,
 .routes-table td {
   vertical-align: top;
+}
+
+.no-guarantee {
+  color: var(--cu-warning-ink);
 }
 
 .routes-table tbody tr.is-best {

@@ -317,13 +317,13 @@ describe('phoneModelProjection', () => {
 
 describe('phoneMoney / phoneUsd', () => {
   it('formats whole UYU pesos with es-UY grouping', () => {
-    expect(phoneMoney(39_500)).toBe('$39.500')
+    expect(phoneMoney(39_500)).toBe('$\u00A039.500')
   })
   it('rounds a fractional peso', () => {
-    expect(phoneMoney(39_500.6)).toBe('$39.501')
+    expect(phoneMoney(39_500.6)).toBe('$\u00A039.501')
   })
   it("formats whole USD with the site's own grouping convention", () => {
-    expect(phoneUsd(999)).toBe('US$999')
-    expect(phoneUsd(1_299)).toBe('US$1.299')
+    expect(phoneUsd(999)).toBe('US$\u00A0999')
+    expect(phoneUsd(1_299)).toBe('US$\u00A01.299')
   })
 })

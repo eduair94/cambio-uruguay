@@ -501,7 +501,7 @@ watch(
 .sale-search__error {
   grid-column: 1 / -1;
   flex-basis: 100%;
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
   font-size: 0.85rem;
 }
 .sale-search--mobile {

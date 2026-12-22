@@ -24,7 +24,7 @@
               sin motor, carros y cabalgaduras (arts. 19 y 20). Es un costo que la moto no tiene y
               el auto sí, y entra en la cuenta de
               <NuxtLink :to="localePath('/conviene-auto-moto-o-omnibus-uruguay')">
-                si conviene auto, moto u ómnibus </NuxtLink
+                si conviene auto, moto u ómnibus</NuxtLink
               >.
             </p>
           </div>

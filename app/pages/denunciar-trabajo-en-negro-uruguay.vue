@@ -31,11 +31,11 @@
       <VRow>
         <VCol v-for="d in UNDECLARED_DOORS" :key="d.id" cols="12">
           <VCard :id="d.id" variant="flat" class="cu-panel door-card pa-5 pa-md-6 h-100">
-            <div class="d-flex align-start ga-4 mb-3 flex-wrap">
+            <div class="d-flex align-start ga-4 mb-3">
               <div class="door-n">{{ d.n }}</div>
-              <div class="flex-grow-1" style="min-width: 220px">
+              <div class="door-head">
                 <div class="text-overline text-medium-emphasis">{{ d.organism }}</div>
-                <h3 class="text-h6 font-weight-bold mt-5 mb-0">{{ d.goal }}</h3>
+                <h3 class="text-h6 font-weight-bold mt-1 mb-0">{{ d.goal }}</h3>
               </div>
             </div>
 
@@ -52,7 +52,7 @@
                 <div class="text-subtitle-2 font-weight-bold mb-2">Por dónde</div>
                 <ul class="tight-list mb-0">
                   <li v-for="(c, i) in d.channels" :key="i">
-                    <span class="font-weight-medium">{{ c.label }}:</span>
+                    <span class="font-weight-medium">{{ c.label }}:</span>{{ ' ' }}
                     <a v-if="c.url" :href="c.url" target="_blank" rel="noopener noreferrer">
                       {{ c.value }}
                     </a>
@@ -312,6 +312,11 @@ useHead(() => ({
   line-height: 1.2;
   color: var(--cu-primary-ink);
   font-variant-numeric: tabular-nums;
+}
+
+.door-head {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .tight-list {

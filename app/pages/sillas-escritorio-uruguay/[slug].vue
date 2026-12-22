@@ -930,10 +930,10 @@ useHead(() => ({
   font-weight: 600;
 }
 .offer-move.is-down {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .offer-move.is-up {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 .offer-price strong {
   font-variant-numeric: tabular-nums;
@@ -991,11 +991,11 @@ useHead(() => ({
 }
 
 .trend-up {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 
 .trend-down {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 
 .opinion-grid {

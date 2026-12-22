@@ -268,7 +268,7 @@ useHead(() => ({
 }
 
 .bg-gradient-coins {
-  background: linear-gradient(135deg, #b8860b 0%, #2f81f7 100%);
+  background: linear-gradient(135deg, #7a5907 0%, #1f55a1 100%);
 }
 
 .coins-lead {

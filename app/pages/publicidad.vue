@@ -309,11 +309,6 @@ useHead({
   border-radius: 12px;
 }
 
-.publicidad-contact__text,
-.publicidad-contact__note {
-  margin-top: 0;
-}
-
 .publicidad-contact__mail {
   color: var(--cu-primary-ink);
   text-decoration: none;

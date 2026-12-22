@@ -158,7 +158,7 @@ const shortMonth = (m: string): string => monthLabel(`${m}-01`)
 }
 .rank {
   font-variant-numeric: tabular-nums;
-  opacity: 0.55;
+  opacity: 0.7;
   font-size: 0.8rem;
 }
 .who {
@@ -184,7 +184,7 @@ a.user:hover {
   align-items: center;
   justify-content: center;
   color: inherit;
-  opacity: 0.55;
+  opacity: 0.7;
   line-height: 1;
 }
 .mirror:hover {

@@ -219,7 +219,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
               v-if="payload.total > payload.perPage"
               :model-value="query.page"
               :length="pageCount"
-              :total-visible="3"
+              :total-visible="smAndDown ? 1 : 3"
               class="mt-6"
               @update:model-value="changePage"
             />

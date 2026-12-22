@@ -913,7 +913,7 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
 }
 .big-n.neg {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 .stat-cap {
   font-size: 0.8rem;
@@ -924,10 +924,10 @@ useHead(() => ({
 }
 
 .pos {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .neg {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 
 .calc-table :deep(td) {

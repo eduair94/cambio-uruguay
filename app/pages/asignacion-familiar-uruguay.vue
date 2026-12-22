@@ -272,7 +272,7 @@ const localePath = useLocalePath()
 /** Pesos uruguayos, sin centavos cuando el importe es redondo. */
 function pesos(value: number): string {
   const decimals = Number.isInteger(value) ? 0 : 2
-  return `$ ${value.toLocaleString('es-UY', {
+  return `$\u00A0${value.toLocaleString('es-UY', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   })}`

@@ -211,7 +211,7 @@
             <p class="mt-2 mb-0">
               En la factura puede figurar como {{ page.surcharge.aliases }}: es el mismo cargo.
               <NuxtLink :to="localePath(page.surcharge.faqPath)" class="entity-link cu-link">
-                Cómo se calcula y cómo controlarla </NuxtLink
+                Cómo se calcula y cómo controlarla</NuxtLink
               >. Fuente: {{ page.surcharge.source }}.
             </p>
           </VAlert>

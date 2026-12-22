@@ -209,7 +209,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
             <VBtn
               v-if="zones.length > 12"
               variant="text"
-              class="mt-3"
+              class="cu-btn-flush mt-3"
               @click="allZones = !allZones"
               >{{ allZones ? t('showLess') : t('showAll', { n: zones.length }) }}</VBtn
             >
@@ -263,7 +263,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
                     <td :data-label="t('rent')">{{ money(row.rent?.median) }}</td>
                     <td :data-label="t('total')">
                       {{ money(row.monthly?.median)
-                      }}<small>{{ t('count') }}: {{ row.expensesKnownCount }}</small>
+                      }}<small>{{ t('count') }}: {{ integer(row.expensesKnownCount) }}</small>
                     </td>
                     <td :data-label="t('count')">
                       {{ integer(row.count) }}<small v-if="row.count < 8">{{ t('few') }}</small>
@@ -1083,8 +1083,9 @@ useHead(() => ({
     grid-template-columns: 1fr;
   }
 }
-/* Two selects side by side leave ~120px each on a 320px phone: their labels would be cut. */
-@media (max-width: 379px) {
+/* Two selects side by side leave ~150px each on a 390px phone: "Apartamento" and "Pesos
+   uruguayos" would be cut. */
+@media (max-width: 479px) {
   .rental-analysis__filters {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1112,9 +1113,10 @@ useHead(() => ({
     text-align: right;
     font-size: 1.25rem;
   }
-  .rental-analysis__measures p {
+  .rental-analysis__measures .rental-analysis__measure-note {
     grid-column: 1 / -1;
     margin-top: 2px;
+    text-align: start;
   }
   .rental-analysis__section-head {
     flex-direction: column;

@@ -43,7 +43,7 @@
                     hide-details
                   />
                 </VCol>
-                <VCol cols="12" sm="6">
+                <VCol cols="12" sm="6" class="mt-3 mt-sm-0">
                   <VSelect
                     v-model="selectedMonth"
                     :items="monthItems"
@@ -56,9 +56,10 @@
               </VRow>
               <p v-if="result" class="cra-result text-body-1 mt-4 mb-0">
                 Con el coeficiente de <strong>{{ selectedCoefficient }}</strong> de
-                {{ selected.label }}, un alquiler de <strong>${{ money(rentValue) }}</strong> pasa a
-                <strong>${{ money(result) }}</strong
-                >: <strong>${{ money(result - rentValue) }}</strong> más por mes.
+                {{ selected.label }}, un alquiler de
+                <strong>$&nbsp;{{ money(rentValue) }}</strong> pasa a
+                <strong>$&nbsp;{{ money(result) }}</strong
+                >: <strong>$&nbsp;{{ money(result - rentValue) }}</strong> más por mes.
               </p>
               <p v-else class="cra-result text-body-2 text-medium-emphasis mt-4 mb-0">
                 Escribí el alquiler que pagás hoy y elegí el mes del reajuste.
@@ -79,7 +80,7 @@
               cosas en los doce meses anteriores al vencimiento del plazo y quedarse con
               <strong>la menor de las dos variaciones</strong>:
             </p>
-            <ul class="cra-list">
+            <ul class="cra-list mb-0">
               <li>
                 el <strong>Índice de Precios del Consumo</strong> del mes anterior al reajuste
                 contra el mismo mes del año previo;
@@ -111,7 +112,7 @@
                 alquiler reajustado con el coeficiente. No es automático y tiene condiciones
                 estrictas:
               </p>
-              <ul class="cra-list">
+              <ul class="cra-list mb-0">
                 <li>
                   <strong>quince días corridos</strong> desde que el coeficiente se publica en el
                   Diario Oficial;
@@ -228,14 +229,13 @@
               <NuxtLink
                 class="cu-link"
                 :to="localePath('/guias/que-revisar-antes-de-firmar-alquiler')"
-              >
-                qué revisar antes de firmar </NuxtLink
+                >qué revisar antes de firmar</NuxtLink
               >. Cuánto vale hoy la unidad que muchos contratos pactan, en
-              <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
-                Unidad Reajustable </NuxtLink
+              <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link"
+                >Unidad Reajustable</NuxtLink
               >. Y las demás páginas del tema, en
-              <NuxtLink :to="localePath('/temas/alquiler-y-vivienda-uruguay')" class="cu-link">
-                Alquilar en Uruguay </NuxtLink
+              <NuxtLink :to="localePath('/temas/alquiler-y-vivienda-uruguay')" class="cu-link"
+                >Alquilar en Uruguay</NuxtLink
               >.
             </p>
           </section>
@@ -428,6 +428,10 @@ useHead(() => ({
   margin-bottom: 0;
   max-width: 68ch;
 }
+/* El párrafo que abre una tarjeta: su aire ya lo da el relleno de la tarjeta. */
+.v-card > .cra-prose:first-of-type {
+  margin-top: 0;
+}
 
 .cra-result {
   margin-bottom: 0;
@@ -435,7 +439,6 @@ useHead(() => ({
 
 .cra-list {
   margin-top: 12px;
-  margin-bottom: 0;
   padding-left: 1.25rem;
   max-width: 68ch;
 }

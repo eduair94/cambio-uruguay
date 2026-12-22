@@ -57,8 +57,12 @@ FORM: página de lectura; sin filtros ni estado que el visitante edite.
               <td data-label="Avisos seguidos" class="text-right">
                 {{ row.tracked.toLocaleString('es-UY') }}
               </td>
-              <td data-label="Bajaron" class="text-right is-down">{{ row.drops }}</td>
-              <td data-label="Subieron" class="text-right is-up">{{ row.rises }}</td>
+              <td data-label="Bajaron" class="text-right is-down">
+                {{ row.drops.toLocaleString('es-UY') }}
+              </td>
+              <td data-label="Subieron" class="text-right is-up text-error">
+                {{ row.rises.toLocaleString('es-UY') }}
+              </td>
               <td data-label="Medimos desde">
                 {{ row.trackingSince ? priceChangeLongDay(row.trackingSince) : '—' }}
               </td>
@@ -83,8 +87,14 @@ FORM: página de lectura; sin filtros ni estado que el visitante edite.
           {{ PRICE_CHANGE_VERTICAL_LABEL[group.vertical] }}
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
-          {{ group.rows.length }}
-          {{ group.rows.length === 1 ? 'aviso cambió' : 'avisos cambiaron' }} de precio.
+          <template v-if="group.total > group.rows.length">
+            {{ group.total.toLocaleString('es-UY') }} avisos cambiaron de precio; la tabla muestra
+            {{ group.rows.length }}.
+          </template>
+          <template v-else>
+            {{ group.rows.length }}
+            {{ group.rows.length === 1 ? 'aviso cambió' : 'avisos cambiaron' }} de precio.
+          </template>
           <NuxtLink :to="localePath(PRICE_CHANGE_VERTICAL_HOME[group.vertical])"
             >Ver todos los avisos</NuxtLink
           >.
@@ -117,7 +127,7 @@ FORM: página de lectura; sin filtros ni estado que el visitante edite.
               <td
                 data-label="Cambio"
                 class="text-right"
-                :class="row.direction === 'baja' ? 'is-down' : 'is-up'"
+                :class="row.direction === 'baja' ? 'is-down' : 'is-up text-error'"
               >
                 {{ row.direction === 'baja' ? 'bajó' : 'subió' }}
                 {{ Math.abs(row.pct).toLocaleString('es-UY', { maximumFractionDigits: 1 }) }} %
@@ -209,6 +219,10 @@ const groups = computed(() =>
   PRICE_CHANGE_VERTICAL_ORDER.map(vertical => ({
     vertical,
     rows: priceChangesOf(snapshot.value?.changes ?? [], vertical),
+    // La tabla trae una selección: el total es el que suman las columnas de «Cuánto se movió».
+    total: verticalRows.value
+      .filter(row => row.vertical === vertical)
+      .reduce((sum, row) => sum + row.drops + row.rises, 0),
   })).filter(group => group.rows.length)
 )
 
@@ -294,11 +308,10 @@ useHead(() => ({
   opacity: 0.75;
 }
 .is-down {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
   font-weight: 600;
 }
 .is-up {
-  color: rgb(var(--v-theme-error));
   font-weight: 600;
 }
 .method-list {

@@ -219,7 +219,7 @@ const formatPct = (n: number) =>
   line-height: 1.1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 
 .savings__pct {
@@ -255,7 +255,7 @@ const formatPct = (n: number) =>
   color: var(--ink, rgb(var(--v-theme-on-surface)));
 }
 .savings__line--best dd {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 
 .savings__empty {

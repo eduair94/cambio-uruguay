@@ -53,3 +53,45 @@ describe('el azul como texto pasa por --cu-primary-ink', () => {
     expect('.a { color: var(--cu-primary-ink); }'.match(RAW_TEXT)).toBeNull()
   })
 })
+
+/**
+ * Lo mismo para los cuatro colores de estado: `var(--cu-{warning,info,success,error}-ink)`.
+ *
+ * El 22/12/2026, axe sobre las primeras 150 páginas del sitio midió 2,28:1 el ámbar sobre blanco,
+ * 3,65:1 el rojo sobre el navy y 4,38:1 el rojo sobre su propio tinte; había 109 reglas así. Un
+ * ícono, unas estrellas o un `::marker` son dibujo (3:1 alcanza) y siguen con el color del tema.
+ */
+const RAW_STATUS = /(?:^|[;{\s])color:\s*rgb\(var\(--v-theme-(?:warning|info|success|error)\)\)/
+const DRAWING = /icon|stars?\b|::(?:marker|before|after)/i
+const RULE = /([^{}]+)\{([^{}]*)\}/g
+
+function rawStatusText(css: string): string[] {
+  return [...css.matchAll(RULE)]
+    .filter(([, selector, body]) => RAW_STATUS.test(body!) && !DRAWING.test(selector!))
+    .map(([, selector]) => selector!.trim())
+}
+
+describe('ámbar, teal, verde y rojo como texto pasan por su tinta', () => {
+  it('ninguna regla pinta texto con el color de estado crudo', async () => {
+    const files = await glob('{components,pages,layouts,assets}/**/*.{vue,css}', {
+      cwd: appRoot,
+      absolute: true,
+      // critical.css declara las clases `.text-*` tonales: el crudo es el respaldo sin color-mix.
+      ignore: ['**/node_modules/**', '**/critical.css'],
+    })
+    const offenders = files.flatMap(file => {
+      const css = styleOf(readFileSync(file, 'utf8'), file).replace(/\/\*[\s\S]*?\*\//g, '')
+      return rawStatusText(css).map(
+        selector => `${relative(appRoot, file).replace(/\\/g, '/')}: ${selector}`
+      )
+    })
+    expect(offenders).toEqual([])
+  })
+
+  it('el detector distingue letras de dibujo', () => {
+    expect(rawStatusText('.a { color: rgb(var(--v-theme-warning)); }')).toEqual(['.a'])
+    expect(rawStatusText('.a .v-icon { color: rgb(var(--v-theme-warning)); }')).toEqual([])
+    expect(rawStatusText('.a { border-color: rgb(var(--v-theme-error)); }')).toEqual([])
+    expect(rawStatusText('.a { color: var(--cu-error-ink); }')).toEqual([])
+  })
+})

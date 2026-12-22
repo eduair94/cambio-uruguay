@@ -673,7 +673,7 @@
             <strong>exprés (EMS)</strong>— eran los arts. 3 y 4 del Decreto 356/014,
             <strong>derogado</strong>. Cuidado, porque la página del Correo para declarar todavía
             los publica: el detalle está en
-            <NuxtLink :to="localePath('/franquicia-aduana-uruguay')"> franquicia y aduana </NuxtLink
+            <NuxtLink :to="localePath('/franquicia-aduana-uruguay')"> franquicia y aduana</NuxtLink
             >, y las tarifas de cada vía en
             <NuxtLink :to="localePath('/couriers-uruguay')">couriers de Uruguay</NuxtLink>.
           </p>

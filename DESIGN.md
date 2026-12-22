@@ -282,8 +282,8 @@ each theme element (`--cu-ink-primary`, `critical.css`). `.text-primary` uses th
 `app/tests/unit/primaryInkToken.test.ts` keeps a new one out. `.text-disabled` is quiet text here, not a
 disabled control, and sits at 60 % of the ink.
 
-**The Status Ink Rule.** Amber, teal and green as small TEXT (a badge, a verdict, a warning line
-at 12–13px) are `var(--cu-warning-ink)`, `var(--cu-info-ink)` and `var(--cu-success-ink)`
+**The Status Ink Rule.** Amber, teal, green and red as small TEXT (a badge, a verdict, a warning line
+at 12–13px) are `var(--cu-warning-ink)`, `var(--cu-info-ink)`, `var(--cu-success-ink)` and `var(--cu-error-ink)`
 (`app/assets/css/tokens.css`): the theme hue in dark, a darker tone in light, where `#ff8f00`
 measured 2.28:1 and `#00897b` 4.31:1 on white. The token switches with the theme, so a page never
 writes a `.v-theme--light X { color: #9a5800 }` mirror again; five did until 2026-12-05. Fills,
@@ -868,7 +868,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A link with no line; a link that covers its card | `.cu-link` / `.cu-links`; `.cu-stretched-link`                              | `stylePrimitives.test.ts`     |
 | A control that stands alone (24 px floor)        | `.cu-target`                                                                | `stylePrimitives.test.ts`     |
 | A coloured band with light text (a tool head)    | `--cu-band-fill`                                                            | —                             |
-| Small coloured text                              | `--cu-primary-ink`, `--cu-warning-ink`, `--cu-info-ink`, `--cu-success-ink` | `polishTargets.test.ts`       |
+| Small coloured text                              | `--cu-primary-ink`, `--cu-warning-ink`, `--cu-info-ink`, `--cu-success-ink`, `--cu-error-ink` | `primaryInkToken.test.ts` |
 | A price that has not moved in days               | `<StaleRateChip>` in a row, `<StaleRateNotice>` on a casa page              | `staleRateNotice.test.ts`     |
 | Two official sources that disagree on a fact     | `<SourceDiscrepancyAlert>` + a `SourceDiscrepancy` beside the data          | `sourceDiscrepancy.test.ts`   |
 | A chart the reader zooms or picks points on      | `useChartZoom`; clicks snap with `nearestMarkedIndex`                       | `chartMoveMarkers.test.ts`    |

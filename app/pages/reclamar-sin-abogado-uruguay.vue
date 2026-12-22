@@ -37,7 +37,7 @@
       <p v-if="urKnown" class="text-caption text-medium-emphasis mb-0">
         Calculado con
         <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
-          el valor de la UR hoy </NuxtLink
+          el valor de la UR hoy</NuxtLink
         >. Lo que manda es la UR vigente el día del reclamo.
       </p>
       <p v-else class="text-caption text-medium-emphasis mb-0">

@@ -59,7 +59,10 @@
                 />
               </div>
               <p class="rd-counts mb-3">
-                <strong :style="{ color: netHue(e.net) }"
+                <strong
+                  :style="{
+                    color: `color-mix(in srgb, ${netHue(e.net)} 55%, rgb(var(--v-theme-on-surface)))`,
+                  }"
                   >{{ e.net > 0 ? '+' : '' }}{{ e.net }}</strong
                 >
                 · {{ e.opinions }} opiniones ({{ e.positive }} 👍 / {{ e.negative }} 👎) sobre
@@ -210,7 +213,7 @@ function displayName(e: RedditEntitySentiment): string {
 }
 .rd-counts {
   font-size: 0.75rem;
-  opacity: 0.75;
+  color: rgba(var(--v-theme-on-surface), 0.7);
   margin-top: 6px;
 }
 .reddit-summary {

@@ -429,7 +429,7 @@ const variants = computed(() =>
 )
 
 // Espacio duro entre el signo y la cifra: en el celular "$ 13.019" no se parte en dos renglones.
-const money = (value: number): string => `$\u00A0${equiparMoney(value).slice(1)}`
+const money = equiparMoney
 const usd = (value: number): string => `USD\u00A0${Math.round(value).toLocaleString('es-UY')}`
 
 /** `YYYY-MM-DD` se lee como mediodía UTC: a medianoche caería el día anterior en Montevideo. */

@@ -500,11 +500,11 @@ defineOgImageComponent('Cambio', {
 }
 
 .movement-summary__up {
-  color: rgb(var(--v-theme-success)) !important;
+  color: var(--cu-success-ink) !important;
 }
 
 .movement-summary__down {
-  color: rgb(var(--v-theme-error)) !important;
+  color: var(--cu-error-ink) !important;
 }
 
 .change-card__identity {

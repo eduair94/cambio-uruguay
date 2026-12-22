@@ -9,11 +9,17 @@
     </div>
     <div class="agency-card__actions">
       <NuxtLink v-if="item.rentals" :to="localePath(links.rentals)" class="agency-card__link">
-        <span>{{ item.rentals.toLocaleString(locale) }} {{ t('rentals') }}</span>
+        <span
+          >{{ item.rentals.toLocaleString(dateLocale(locale)) }}
+          {{ t(item.rentals === 1 ? 'rentalOne' : 'rentals') }}</span
+        >
         <VIcon icon="mdi-arrow-right" size="18" />
       </NuxtLink>
       <NuxtLink v-if="item.sales" :to="localePath(links.sales)" class="agency-card__link">
-        <span>{{ item.sales.toLocaleString(locale) }} {{ t('sales') }}</span>
+        <span
+          >{{ item.sales.toLocaleString(dateLocale(locale)) }}
+          {{ t(item.sales === 1 ? 'saleOne' : 'sales') }}</span
+        >
         <VIcon icon="mdi-arrow-right" size="18" />
       </NuxtLink>
       <NuxtLink :to="localePath(agencyPath(item.agency.key))" class="agency-card__profile">{{
@@ -25,6 +31,7 @@
 <script setup lang="ts">
 import { agencyCatalogueLinks, agencyPath, type AgencySummary } from '../../utils/agencies'
 import { agencyMessage } from '../../utils/agencyMessages'
+import { dateLocale } from '../../utils/format'
 import { RENTAL_SOURCE_LABEL, type RentalSource } from '../../utils/rentals'
 const props = defineProps<{ item: AgencySummary }>()
 const { locale } = useI18n()
@@ -70,7 +77,7 @@ const source = computed(
   justify-content: flex-end;
   gap: 8px 16px;
   flex-shrink: 0;
-  max-width: 55%;
+  max-width: 65%;
 }
 .agency-card__link,
 .agency-card__profile {

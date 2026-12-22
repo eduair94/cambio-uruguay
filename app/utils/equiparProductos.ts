@@ -537,7 +537,7 @@ function fichaChips(ficha: MovilidadFichaQuery): EquiparFilterChip[] {
 // Money
 
 /** `$ 30.000` with a hard space, so "$" and the figure never split across lines on a phone. */
-export const equiparMoneyNbsp = (value: number): string => `$\u00A0${equiparMoney(value).slice(1)}`
+export const equiparMoneyNbsp = equiparMoney
 
 /** The seller's own price, in the seller's own currency. */
 export function equiparProductoPrecio(

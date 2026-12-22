@@ -16,10 +16,10 @@
                page: it is what most people come here for, and the footer links land on it. -->
           <FeedbackForm anchor-id="sugerencias" :initial-kind="initialKind" class="mb-6" />
 
-          <VCard class="pa-6 mb-6" variant="tonal" color="primary">
+          <VCard class="pa-4 pa-sm-6 mb-6" variant="tonal" color="primary">
             <h2 class="text-h6 font-weight-bold mb-2">{{ t('legal.contact.emailTitle') }}</h2>
             <!-- eslint-disable-next-line vue/max-attributes-per-line -->
-            <a class="contact-email text-h6" href="mailto:admin@cambio-uruguay.com">
+            <a class="contact-email" href="mailto:admin@cambio-uruguay.com">
               admin@cambio-uruguay.com
             </a>
           </VCard>
@@ -139,8 +139,11 @@ useHead({
 .contact-email {
   color: var(--cu-primary-ink);
   text-decoration: none;
+  /* 1.25rem donde entra; en el teléfono baja para que la dirección no se corte en «.co / m». */
+  font-size: clamp(1rem, 4.6vw, 1.25rem);
+  line-height: 1.6;
   font-weight: 700;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 .contact-email:hover {
   text-decoration: var(--cu-link-hover, underline);

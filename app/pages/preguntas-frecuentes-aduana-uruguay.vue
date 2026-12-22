@@ -515,17 +515,17 @@ useHead(() => ({
 }
 
 .evidence-label--norma {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
   background: rgba(var(--v-theme-success), 0.12);
 }
 
 .evidence-label--procedimiento {
-  color: rgb(var(--v-theme-info));
+  color: var(--cu-info-ink);
   background: rgba(var(--v-theme-info), 0.12);
 }
 
 .evidence-label--zona-gris {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
   background: rgba(var(--v-theme-warning), 0.14);
 }
 

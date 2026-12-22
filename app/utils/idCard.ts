@@ -57,7 +57,7 @@ const PESOS = new Intl.NumberFormat('es-UY', { minimumFractionDigits: 0 })
 
 /** «$443»: el formato de los importes en las dos páginas de la cédula. */
 export function idCardPesos(amount: number): string {
-  return `$${PESOS.format(amount)}`
+  return `$\u00A0${PESOS.format(amount)}`
 }
 
 const LONG_DATE = new Intl.DateTimeFormat('es-UY', {

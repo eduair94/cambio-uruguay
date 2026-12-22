@@ -122,7 +122,7 @@
           data-testid="actividad-software"
           label="Produzco software o presto servicios vinculados (desarrollo, mantenimiento, testing, implementación, hosting, soporte)"
         />
-        <p class="q-hint mt-1">
+        <p class="q-hint">
           Hay dos exoneraciones distintas para software y no alcanzan a los mismos contribuyentes:
           la de
           <a
@@ -154,7 +154,7 @@
           class="mt-4"
           data-testid="equipo-de-trabajo"
         />
-        <p class="q-hint mt-1">
+        <p class="q-hint">
           Esto no es un detalle: es lo que decide si tu renta es de trabajo (IRPF) o empresarial
           (IRAE). El
           <a
@@ -2344,7 +2344,7 @@ useHead(() => ({
 }
 .notes {
   padding-left: 18px;
-  margin: 0;
+  margin-bottom: 0;
 }
 .notes li {
   font-size: 0.875rem;
@@ -2399,7 +2399,7 @@ useHead(() => ({
   color: #0d47a1;
 }
 .cell-unknown {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
   font-weight: 600;
 }
 .cell-out {
@@ -2413,7 +2413,6 @@ useHead(() => ({
 }
 .finding-list {
   padding-left: 18px;
-  margin: 0;
 }
 .finding-list li {
   font-size: 0.86rem;
@@ -2465,7 +2464,6 @@ useHead(() => ({
 }
 .apoyo-notes {
   padding-left: 18px;
-  margin: 0;
 }
 .apoyo-notes li {
   font-size: 0.85rem;

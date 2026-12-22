@@ -863,7 +863,7 @@ onBeforeUnmount(() => {
 }
 .rent-estimator__error,
 .rent-estimator__field-error {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 .rent-estimator__idle {
   margin-top: 24px;

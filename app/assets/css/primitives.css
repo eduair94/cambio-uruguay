@@ -83,6 +83,12 @@
   white-space: nowrap;
 }
 
+/* The solid blue band behind a white head (with `.on-dark`). /importar and /importar/<categoria>
+   used the tool shell's scoped class without its rule: white letters on a white card. */
+.cu-band {
+  background: var(--cu-band-fill);
+}
+
 /* One term of a worked formula ("sueldo × 1/12"). */
 .cu-term {
   background: rgba(var(--v-theme-on-surface), 0.06);

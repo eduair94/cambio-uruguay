@@ -386,7 +386,7 @@ const featureRows = computed(() => {
     data.bathrooms.map(row => ({
       key: `bathrooms-${row.bathrooms}`,
       group: t('bathrooms'),
-      label: t('bathroom', { n: row.bathrooms }),
+      label: row.bathrooms === 1 ? t('oneBathroom') : t('bathroom', { n: row.bathrooms }),
       summary: row,
     }))
   if (data.parking.withParking.count)

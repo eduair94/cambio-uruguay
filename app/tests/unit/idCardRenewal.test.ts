@@ -64,7 +64,7 @@ describe('idCardRenewal', () => {
     const costo = ID_CARD_RENEWAL_FAQ.find(f => f.id === 'cedula-costo')!
     for (const key of ['renovacion-comun', 'renovacion-urgente', 'primera-comun']) {
       const fee = ID_CARD_FEES.find(f => f.key === key)!
-      expect(costo.answer).toContain(`$${fee.arancel}`)
+      expect(costo.answer).toContain(`$\u00A0${fee.arancel}`)
     }
   })
 

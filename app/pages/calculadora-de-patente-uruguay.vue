@@ -663,12 +663,12 @@ const outcome = computed(() =>
 const result = computed(() => outcome.value.result)
 const miss = computed(() => outcome.value.miss)
 
-const uyu = (value: number): string => `$ ${Math.round(value).toLocaleString('es-UY')}`
+const uyu = (value: number): string => `$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 const uyuDecimals = (value: number): string =>
-  `$ ${value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`
-const usd = (value: number): string => `US$ ${Math.round(value).toLocaleString('es-UY')}`
+  `$\u00A0${value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`
+const usd = (value: number): string => `US$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 const percent = (value: number): string =>
-  `${(Math.round(value * 10_000) / 100).toLocaleString('es-UY')} %`
+  `${(Math.round(value * 10_000) / 100).toLocaleString('es-UY')}\u00A0%`
 
 const combustion = computed(() => !choice.value.kind.startsWith('electrico'))
 const resultLabel = computed(() =>

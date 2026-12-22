@@ -20,8 +20,8 @@
             <p class="mb-0 text-body-2">
               Y a ese juez podés ir vos: hasta 100 UR, un reclamo de consumo tramita ante el Juzgado
               de Paz sin asistencia letrada obligatoria (Ley 18.507). Está en
-              <NuxtLink :to="localePath('/reclamar-sin-abogado-uruguay')" class="def-link cu-link">
-                reclamar sin abogado: hasta cuánto y por qué vía </NuxtLink
+              <NuxtLink :to="localePath('/reclamar-sin-abogado-uruguay')" class="def-link cu-link"
+                >reclamar sin abogado: hasta cuánto y por qué vía</NuxtLink
               >, con el tope en pesos de hoy, el timbre del 1 % y los plazos de la audiencia.
             </p>
           </div>

@@ -525,7 +525,7 @@ useHead(() => ({
 /* "Best in market" is a status, which is what a signal colour is for. The
    theme's success token is already AA-paired for both themes. */
 .pz-best {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
   font-weight: 700;
 }
 
@@ -548,12 +548,12 @@ useHead(() => ({
 
 .pz-tag--cash {
   border-color: rgba(var(--v-theme-success), 0.45);
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 
 .pz-tag--conditional {
   border-color: rgba(var(--v-theme-warning), 0.45);
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 
 .pz-type {

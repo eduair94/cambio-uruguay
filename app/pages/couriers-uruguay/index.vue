@@ -120,7 +120,7 @@
             </a>
           </template>
         </DataTableTools>
-        <ul class="couriers-notes mt-3">
+        <ul class="couriers-notes">
           <li v-for="c in couriers" :key="c.id">
             <strong>{{ c.name }}:</strong> {{ c.note }}
           </li>
@@ -197,7 +197,7 @@
         En la factura cada courier la escribe distinto —{{ surchargeAliases }}—, pero es el mismo
         cargo, no varios.
         <NuxtLink :to="localePath(POSTAL_SURCHARGE.faqPath)" class="couriers-link cu-link">
-          Cómo se calcula y cómo controlarla en la factura </NuxtLink
+          Cómo se calcula y cómo controlarla en la factura</NuxtLink
         >. Fuente: {{ POSTAL_SURCHARGE.source }}.
       </p>
     </VAlert>
@@ -224,11 +224,11 @@
         courier. Cuidado, eso sí:
         <NuxtLink :to="localePath('/franquicia-aduana-uruguay')" class="couriers-link cu-link">
           la página del Correo para declarar todavía publica un tope viejo de US$ 50 por envío no
-          exprés </NuxtLink
+          exprés</NuxtLink
         >, derogado desde el 1.º de mayo de 2026.
         <NuxtLink
           :to="localePath('/declarar-compra-exterior-uruguay')"
-          class="couriers-link cu-link ml-1"
+          class="couriers-link cu-link"
         >
           Ver cómo declarar el paquete paso a paso.
         </NuxtLink>
@@ -252,9 +252,9 @@
       </ul>
     </VCard>
 
-    <!-- Seguí leyendo: this page used to dead-end into just the calculator -->
+    <!-- Antes de comprar: this page used to dead-end into just the calculator -->
     <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
+      <h2 class="text-subtitle-1 font-weight-bold mb-3">Antes de comprar</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="link in relatedPages"
@@ -382,9 +382,12 @@ const updatedLabel = computed(() =>
     : null
 )
 
-/** Format a USD amount with Uruguayan locale (comma decimals, no trailing zeros). */
+/** Format a USD amount with Uruguayan locale: whole amounts bare, the rest with both decimals. */
 function fmt(n: number): string {
-  return n.toLocaleString('es-UY', { maximumFractionDigits: 2 })
+  return n.toLocaleString('es-UY', {
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })
 }
 
 /** A rate cell: `US$ X` for published rates, `Consultar` when the courier only quotes online. */
@@ -608,6 +611,10 @@ useHead(() => ({
 .couriers-sources {
   margin: 0;
   padding-left: 1.1rem;
+}
+
+.couriers-notes {
+  margin-top: 16px;
 }
 
 .couriers-notes li,

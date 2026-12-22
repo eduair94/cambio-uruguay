@@ -41,7 +41,7 @@
               </ul>
             </div>
 
-            <VRow class="block" density="compact">
+            <VRow class="block">
               <VCol cols="12" sm="6">
                 <div class="block-label">A favor</div>
                 <ul class="tight-list">
@@ -374,7 +374,7 @@
           </SurfaceCard>
         </VCol>
       </VRow>
-      <p class="table-note">
+      <p class="table-note mt-4">
         El tope de activos no aplica a las empresas del Monotributo Social MIDES. En UI, que es como
         los fija la ley: {{ formatNumber(MONO_TOPES_UI.unipersonalUi, 0) }} UI la unipersonal,
         {{ formatNumber(MONO_TOPES_UI.sociedadDeHechoUi, 0) }} UI la sociedad de hecho y
@@ -1010,7 +1010,7 @@ useHead(() => ({
 .caso-sources {
   font-size: 0.8rem;
   line-height: 1.6;
-  opacity: 0.85;
+  color: var(--cu-ink-soft);
 }
 .caso-sources-label {
   font-weight: 600;

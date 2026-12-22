@@ -14,9 +14,6 @@ import { glob } from 'glob'
 // either the utility or the component's CSS, never both.
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const KNOWN: string[] = JSON.parse(
-  readFileSync(resolve(appRoot, 'tests/unit/utilitySpacingConflict.known.json'), 'utf8')
-)
 
 type Side = 'top' | 'right' | 'bottom' | 'left'
 const ALL: Side[] = ['top', 'right', 'bottom', 'left']
@@ -231,18 +228,16 @@ describe('a spacing utility never fights the element’s own CSS', () => {
     expect(conflictsIn(sfc)).toEqual([])
   })
 
-  // The debt that was already there on 2026-11-24, declared one by one. SÓLO PUEDE BAJAR: a new
-  // conflict fails, and fixing one fails too until its line leaves the list, so the list is always
-  // the real one. Most are dead utilities (the page draws the CSS value and looked right to whoever
-  // shipped it); fix one by deleting the losing utility or the CSS side, never with `!important`.
-  it('holds across the app, apart from the declared debt', () => {
+  // The 58 conflicts declared on 2026-11-24 were paid on 2026-12-22, so there is no list any more.
+  // Fix a new one by deleting the losing utility or the CSS side, never with `!important`.
+  it('holds across the app', () => {
     const offenders: string[] = []
     for (const file of sfcs) {
       for (const hit of conflictsIn(readFileSync(file, 'utf8'))) {
         offenders.push(`${relative(appRoot, file).replace(/\\/g, '/')}: ${hit}`)
       }
     }
-    expect(offenders.sort()).toEqual([...KNOWN].sort())
+    expect(offenders.sort()).toEqual([])
     // Parses every page, component and layout: seconds on a loaded CI runner.
   }, 30_000)
 })

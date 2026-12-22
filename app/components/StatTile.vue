@@ -39,6 +39,8 @@ withDefaults(
 <style scoped>
 .stat-tile {
   display: grid;
+  /* En una fila de fichas de igual alto, lo que sobra queda al pie y no entre etiqueta y cifra. */
+  align-content: start;
   gap: 4px;
   min-width: 0;
 }

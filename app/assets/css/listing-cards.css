@@ -176,7 +176,7 @@
   color: var(--cu-success-ink);
 }
 .cu-listing-card__move--up {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 
 @media (min-width: 600px) {

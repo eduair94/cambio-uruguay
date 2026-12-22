@@ -22,6 +22,7 @@
 //   - Los tipos de cambio de compra y venta de cada casa los publica el propio sitio.
 
 import { DEFAULTS, ivaReduccionFrac } from './cuotasVsContado'
+import { formatNumber } from './format'
 
 /** Fecha en que las reglas de este módulo se contrastaron. */
 export const USD_SPENDING_VERIFIED_AT = '2026-08-10'
@@ -35,6 +36,9 @@ export const IVA_BASICA = DEFAULTS.ivaBasica
  * Dos puntos sobre 22 no son «2 % más barato»: son 2/122 = 1,64 %.
  */
 export const ivaDebitoFrac = (): number => ivaReduccionFrac(IVA_DEBITO_PUNTOS, IVA_BASICA)
+
+/** La misma rebaja como se escribe en la página: «1,64». */
+export const ivaDebitoPct = (): string => formatNumber(ivaDebitoFrac() * 100)
 
 // ---------------------------------------------------------------------------
 // Medir el tipo de cambio que te aplicó el banco
@@ -125,7 +129,7 @@ export function compareUsdRoutes(input: UsdRoutesInput): UsdRouteResult[] {
       label: 'Vendo los dólares y pago con débito',
       effectiveCost: round2(spend * (1 - ivaOff)),
       usdNeeded: market > 0 ? round2((spend * (1 - ivaOff)) / market) : 0,
-      why: `Vendés al mejor tipo del mercado y el débito te saca ${IVA_DEBITO_PUNTOS} puntos de IVA (${(ivaDebitoFrac() * 100).toFixed(2)} % del precio).`,
+      why: `Vendés al mejor tipo del mercado y el débito te saca ${IVA_DEBITO_PUNTOS} puntos de IVA (${ivaDebitoPct()} % del precio).`,
     },
     {
       id: 'vender-y-credito',
@@ -207,7 +211,7 @@ export const SPENDING_FAQ: readonly SpendingFaq[] = Object.freeze([
   },
   {
     question: '¿Cuánto me da de descuento pagar con débito?',
-    short: `${IVA_DEBITO_PUNTOS} puntos de IVA, que sobre el precio final son ${(ivaDebitoFrac() * 100).toFixed(2)} %.`,
+    short: `${IVA_DEBITO_PUNTOS} puntos de IVA, que sobre el precio final son ${ivaDebitoPct()} %.`,
     answer:
       'La Ley 19.210 le saca dos puntos de IVA a las compras con débito o dinero electrónico. Ojo con la aritmética: dos puntos sobre una tasa del 22 % no son «2 % más barato», son 2/122 = 1,64 % sobre el precio con IVA incluido. La tarjeta de crédito no tiene ese beneficio, ni pagando en una cuota.',
   },

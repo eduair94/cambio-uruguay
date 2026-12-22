@@ -1207,7 +1207,6 @@ useHead(() => ({
 .crit-weight {
   font-size: 0.75rem;
   font-weight: 700;
-  opacity: 0.85;
   background: rgba(var(--v-border-color), 0.16);
   border-radius: 8px;
   padding: 1px 6px;
@@ -1606,7 +1605,6 @@ useHead(() => ({
   line-height: 1.6;
   color: rgb(var(--v-theme-on-surface));
   opacity: 0.88;
-  margin-bottom: 0;
 }
 .news-teaser {
   display: -webkit-box;
@@ -1625,7 +1623,7 @@ useHead(() => ({
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.6;
+  opacity: 0.7;
   margin-bottom: 10px;
 }
 .corr-list {
@@ -1663,7 +1661,7 @@ useHead(() => ({
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.6;
+  opacity: 0.7;
   margin-bottom: 6px;
 }
 .news-links {

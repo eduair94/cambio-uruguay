@@ -98,7 +98,7 @@ withDefaults(
 }
 .saving {
   font-weight: 700;
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 /* 0.66 es el piso que todavía pasa 4.5:1 sobre el lienzo claro (medido en el hub). */
 .muted {

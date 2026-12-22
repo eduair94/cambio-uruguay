@@ -141,8 +141,10 @@
             <div class="radar">
               <VCard v-for="p in radar" :key="p.id" variant="flat" class="pattern pa-5">
                 <div class="d-flex align-center flex-wrap ga-2 mb-2">
-                  <VIcon size="20" color="warning">{{ p.icon }}</VIcon>
-                  <span class="text-subtitle-1 font-weight-bold">{{ p.label }}</span>
+                  <span class="d-flex align-center ga-2 text-subtitle-1 font-weight-bold">
+                    <VIcon size="20" color="warning">{{ p.icon }}</VIcon>
+                    {{ p.label }}
+                  </span>
                   <VChip
                     v-if="p.recent > 0"
                     size="x-small"
@@ -173,7 +175,7 @@
                   <li v-for="(q, i) in p.quotes" :key="i">
                     <a :href="q.permalink" target="_blank" rel="noopener noreferrer nofollow">
                       “{{ q.text }}”
-                      <span class="q-meta">r/{{ q.sub }} · {{ q.date }}</span>
+                      <span class="q-meta">r/{{ q.sub }} · {{ shortDate(q.date) }}</span>
                     </a>
                   </li>
                 </ul>
@@ -188,7 +190,7 @@
                     rel="noopener noreferrer nofollow"
                     class="thread-link"
                   >
-                    {{ t.date }}
+                    {{ shortDate(t.date) }}
                   </a>
                 </div>
               </VCard>
@@ -351,6 +353,12 @@ const radarAsOf = computed(() => {
       })
 })
 
+/** Los hilos vienen con el día en ISO: acá se lee como en el resto del sitio, 2/12/2026. */
+const shortDate = (iso: string): string => {
+  const d = new Date(iso)
+  return isNaN(d.getTime()) ? iso : d.toLocaleDateString('es-UY', { timeZone: siteTimeZone(iso) })
+}
+
 const WHO_LABEL: Record<WhoPays, string> = {
   emisor: 'Lo paga el emisor',
   usuario: 'Lo pagás vos',
@@ -388,9 +396,7 @@ Notifiqué el hecho a esa institución el [fecha] a las [hora], por [canal].
 ${s.id === 'transferi-a-un-estafador' || s.id === 'transferencia-no-autorizada' ? 'Asimismo, SOLICITO EXPRESAMENTE la inmovilización de los fondos en la cuenta de destino, al amparo del art. 11 de la Ley 20.327.\n' : ''}
 Fundo este reclamo en: ${arts}.
 
-En particular, dejo constancia de que corresponde a esa institución acreditar que la
-operación fue correctamente autenticada y realizada por el suscrito o por un tercero
-autorizado por el suscrito. En caso de no acreditarlo, la responsabilidad es del emisor.
+En particular, dejo constancia de que corresponde a esa institución acreditar que la operación fue correctamente autenticada y realizada por el suscrito o por un tercero autorizado por el suscrito. En caso de no acreditarlo, la responsabilidad es del emisor.
 
 Solicito:
 1) Que se me entregue constancia de recepción de este reclamo, con fecha, hora y número.
@@ -617,15 +623,15 @@ useHead(() => ({
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.6;
+  opacity: 0.7;
   margin-bottom: 6px;
 }
 .block-label--ok {
-  color: #16a34a;
+  color: var(--cu-success-ink);
   opacity: 1;
 }
 .block-label--bad {
-  color: #dc2626;
+  color: var(--cu-error-ink);
   opacity: 1;
 }
 .block-list {
@@ -664,7 +670,7 @@ useHead(() => ({
   padding: 12px 0;
   border-bottom: 1px dashed rgba(var(--v-border-color), 0.18);
 }
-.step-row:last-child {
+.step-row:last-of-type {
   border-bottom: none;
 }
 .step-when {
@@ -685,7 +691,7 @@ useHead(() => ({
 }
 .step-src {
   font-size: 0.75rem;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 /* Live radar */
@@ -707,6 +713,7 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin-bottom: 12px;
 }
 .pattern-quotes a {
   display: block;
@@ -725,7 +732,7 @@ useHead(() => ({
 .q-meta {
   display: block;
   font-size: 0.75rem;
-  opacity: 0.6;
+  opacity: 0.7;
   margin-top: 3px;
 }
 .thread-link {

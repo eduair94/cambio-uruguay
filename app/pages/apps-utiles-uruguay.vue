@@ -488,6 +488,7 @@ useHead(() => ({
 .ua-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  align-items: start;
   gap: 16px;
   max-width: 720px;
   margin-bottom: 24px;

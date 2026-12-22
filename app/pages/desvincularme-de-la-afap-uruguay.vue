@@ -95,7 +95,7 @@
       </VRow>
 
       <VCard variant="flat" class="cu-panel pa-0 mt-5">
-        <div class="pa-4 pb-0 text-overline">Las seis condiciones, completas</div>
+        <div class="px-4 pt-4 pb-2 text-overline">Las seis condiciones, completas</div>
         <VTable class="cu-mobile-cards" density="comfortable">
           <tbody>
             <tr v-for="c in AFAP_CONDITIONS" :key="c.id">
@@ -217,7 +217,7 @@
       </VRow>
 
       <VCard variant="flat" class="cu-panel pa-0 mt-5">
-        <div class="pa-4 pb-0 text-overline">Los cortes, según el BPS ({{ topesMonth }})</div>
+        <div class="px-4 pt-4 pb-2 text-overline">Los cortes, según el BPS ({{ topesMonth }})</div>
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -283,7 +283,7 @@
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">{{ AFAP_WHY_NOT_ABROAD }}</p>
 
       <VCard variant="flat" class="cu-panel pa-0 mb-5">
-        <div class="pa-4 pb-0 text-overline">
+        <div class="px-4 pt-4 pb-2 text-overline">
           Las seis categorías de la ley y su máximo por subfondo (%)
         </div>
         <div class="table-scroll">
@@ -311,7 +311,12 @@
                   </div>
                   <div class="text-caption text-medium-emphasis">{{ a.detail }}</div>
                 </td>
-                <td v-for="s in AFAP_SUBFONDOS" :key="s.id" :data-label="s.label">
+                <td
+                  v-for="s in AFAP_SUBFONDOS"
+                  :key="s.id"
+                  :data-label="s.label"
+                  class="text-no-wrap"
+                >
                   <span class="font-weight-medium">máx. {{ a.max[s.id] }}%</span>
                   <span class="text-caption text-medium-emphasis d-block">
                     usan {{ range(a.used[s.id]) }}
@@ -322,7 +327,12 @@
                 <td data-label="Literal" class="font-weight-medium">
                   Suma de A) a F) colocada en moneda extranjera
                 </td>
-                <td v-for="s in AFAP_SUBFONDOS" :key="s.id" :data-label="s.label">
+                <td
+                  v-for="s in AFAP_SUBFONDOS"
+                  :key="s.id"
+                  :data-label="s.label"
+                  class="text-no-wrap"
+                >
                   <span class="font-weight-medium">máx. {{ AFAP_ME_MAX[s.id] }}%</span>
                   <span class="text-caption text-medium-emphasis d-block">
                     usan {{ range(AFAP_ME_USED[s.id]) }}
@@ -346,7 +356,7 @@
       </VAlert>
 
       <VCard variant="flat" class="cu-panel pa-0">
-        <div class="pa-4 pb-0 text-overline">
+        <div class="px-4 pt-4 pb-2 text-overline">
           Dónde estaba la plata al {{ portfolioDate }} (% del activo total)
         </div>
         <VTable class="cu-mobile-cards" density="comfortable">
@@ -380,7 +390,7 @@
       </VCard>
 
       <VCard variant="flat" class="cu-panel pa-0 mb-5">
-        <div class="pa-4 pb-0 text-overline">Comisión y prima por AFAP, {{ feesMonth }}</div>
+        <div class="px-4 pt-4 pb-2 text-overline">Comisión y prima por AFAP, {{ feesMonth }}</div>
         <div class="table-scroll">
           <VTable class="cu-mobile-cards" density="comfortable">
             <thead>

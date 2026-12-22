@@ -22,6 +22,23 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
   return out
 }
 
+const SOURCE_DIRS = [
+  'components',
+  'composables',
+  'layouts',
+  'pages',
+  'plugins',
+  'server',
+  'stores',
+  'utils',
+]
+
+// Se leen una vez, al recolectar: dos casos recorren los mismos ~1.500 archivos.
+const sources = SOURCE_DIRS.flatMap(dir => sourceFiles(join(APP, dir))).map(file => ({
+  file,
+  text: readFileSync(file, 'utf8'),
+}))
+
 describe('recorte de la fuente de íconos', () => {
   it('lee todos los íconos de @mdi/font', () => {
     const codepoints = iconCodepoints(fullCss)
@@ -50,20 +67,21 @@ describe('recorte de la fuente de íconos', () => {
 
   it('ningún ícono se arma en tiempo de ejecución, que es lo único que el recorte no ve', () => {
     const offenders: string[] = []
-    const dirs = [
-      'components',
-      'composables',
-      'layouts',
-      'pages',
-      'plugins',
-      'server',
-      'stores',
-      'utils',
-    ]
-    for (const file of dirs.flatMap(dir => sourceFiles(join(APP, dir)))) {
-      const text = readFileSync(file, 'utf8')
+    for (const { file, text } of sources) {
       if (/['"`]mdi-['"`]\s*\+|mdi-\$\{/.test(text)) offenders.push(file)
     }
     expect(offenders).toEqual([])
+  })
+
+  // Un nombre que la fuente no tiene no da error: deja un hueco en blanco del tamaño del ícono. El
+  // 22/12/2026 había ocho (`mdi-account-cane`, `mdi-shield-search-outline`…) en diez archivos.
+  it('todo ícono escrito en el código existe en la fuente', () => {
+    const known = iconCodepoints(fullCss)
+    const missing = sources.flatMap(({ file, text }) =>
+      [...iconTokens(text.replace(/\/\/[^\n]*/g, ''))]
+        .filter(name => !known.has(name))
+        .map(name => `${file.slice(APP.length + 1)}: mdi-${name}`)
+    )
+    expect(missing).toEqual([])
   })
 })

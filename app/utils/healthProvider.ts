@@ -335,7 +335,7 @@ export const MOBILITY_EXCEPTIONS: readonly MobilityException[] = Object.freeze([
     when: 'Dentro de los 12 meses de la mudanza',
     detail:
       'No alcanza con cambiar de barrio: la causal es trasladar el domicilio de un departamento a otro, o acreditar dificultades supervinientes de acceso geográfico a los servicios de tu prestador (Decreto 114/023 art. 1 lit. a). Hay que pedirlo antes de que pasen 12 meses de concretada la radicación en el otro departamento o de generada la dificultad, y hay que probarlo.',
-    icon: 'mdi-home-move-outline',
+    icon: 'mdi-home-export-outline',
   },
   {
     title: 'Problemas asistenciales',

@@ -156,7 +156,7 @@
               v-if="data.total > data.perPage"
               :model-value="query.page"
               :length="pageCount"
-              :total-visible="3"
+              :total-visible="smAndDown ? 1 : 3"
               class="mt-6"
               @update:model-value="page => changePage(page)"
             />

@@ -389,7 +389,9 @@ The user delegated design choices. The composition study informs hierarchy, neve
         <p class="field-hint">{{ t('compareHint') }}</p>
         <p class="field-hint">{{ t('servicesHint') }}</p>
       </template>
-      <VBtn variant="text" class="reset-action" @click="resetOpen = true">{{ t('restart') }}</VBtn>
+      <VBtn variant="text" class="reset-action cu-btn-flush" @click="resetOpen = true">{{
+        t('restart')
+      }}</VBtn>
       <VDialog v-model="compareOpen" max-width="1100" scrollable>
         <VCard variant="elevated" data-clarity-mask="true">
           <DialogHeader
@@ -936,7 +938,7 @@ h3 {
 }
 .fit-editor {
   max-width: 790px;
-  margin: 28px auto 0;
+  margin: 28px 0 0;
   scroll-margin-top: 160px;
 }
 .section-hint {
@@ -1113,7 +1115,7 @@ h3 {
 }
 @media (max-width: 599px) {
   .rental-fit-page {
-    padding: 16px 12px 28px;
+    padding: 16px 16px 28px;
   }
   .fit-toolbar {
     top: 64px;

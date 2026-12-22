@@ -100,8 +100,8 @@
                   departamento no quiere decir que ese día tenga billetes de la moneda que buscás,
                   ni que su precio sea el mismo que en Montevideo. El precio del día por
                   departamento está en las páginas de
-                  <NuxtLink :to="localePath('/dolar/montevideo')" class="interior-link cu-link">
-                    dólar por departamento </NuxtLink
+                  <NuxtLink :to="localePath('/dolar/montevideo')" class="interior-link cu-link"
+                    >dólar por departamento</NuxtLink
                   >.
                 </li>
                 <li>

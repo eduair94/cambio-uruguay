@@ -191,6 +191,12 @@ ins.adsbygoogle {
   order: 1;
 }
 
+/* A piece as wide as the row (a chip that wrapped onto two lines) left no room for the row's gap, so
+   the spacer dropped to the next line WITH the trailing piece and pushed it right again. */
+:where(:has(> .cu-trail)) > :where(:not(.cu-trail)) {
+  max-width: calc(100% - 16px);
+}
+
 /* Segunda capa, que no depende de cómo llame Google a su contenedor: el envoltorio
    cae POR ENCIMA del .v-container y arrastra a la página entera. Cada página vive
    dentro de un .v-container, así que declarar ahí la alineación corta cualquier
@@ -431,6 +437,12 @@ button:focus-visible,
 .v-theme--light .v-messages__message {
   color: rgba(0, 0, 0, 0.6) !important;
   opacity: 1 !important;
+}
+
+/* A field hint: Vuetify gives it a 12px line for 12px letters inside `overflow: hidden`, which cut
+   the tail of every g, p and ñ. */
+.v-messages__message {
+  line-height: 1.35;
 }
 
 /* Data-table links (casa website, distance, branch-dialog rows) were authored
@@ -762,6 +774,12 @@ textarea {
 .v-theme--dark .v-chip--variant-tonal.text-warning {
   color: color-mix(in srgb, rgb(var(--v-theme-warning)) 88%, rgb(var(--v-theme-on-surface)));
 }
+.v-theme--dark .v-card--variant-tonal.text-secondary,
+.v-theme--dark .v-alert--variant-tonal.text-secondary,
+.v-theme--dark .v-chip--variant-tonal.text-secondary,
+.v-theme--dark .v-btn--variant-tonal.text-secondary {
+  color: color-mix(in srgb, rgb(var(--v-theme-secondary)) 88%, rgb(var(--v-theme-on-surface)));
+}
 .v-theme--dark .v-card--variant-tonal.text-info,
 .v-theme--dark .v-alert--variant-tonal.text-info,
 .v-theme--dark .v-chip--variant-tonal.text-info {
@@ -790,6 +808,12 @@ textarea {
 .v-theme--light .v-alert--variant-tonal.text-warning,
 .v-theme--light .v-chip--variant-tonal.text-warning {
   color: color-mix(in srgb, rgb(var(--v-theme-warning)) 52%, rgb(var(--v-theme-on-surface)));
+}
+.v-theme--light .v-card--variant-tonal.text-secondary,
+.v-theme--light .v-alert--variant-tonal.text-secondary,
+.v-theme--light .v-chip--variant-tonal.text-secondary,
+.v-theme--light .v-btn--variant-tonal.text-secondary {
+  color: color-mix(in srgb, rgb(var(--v-theme-secondary)) 52%, rgb(var(--v-theme-on-surface)));
 }
 .v-theme--light .v-card--variant-tonal.text-info,
 .v-theme--light .v-alert--variant-tonal.text-info,
@@ -858,6 +882,11 @@ textarea {
     rgb(var(--v-theme-error)) var(--cu-ink-error, 100%),
     rgb(var(--v-theme-on-surface))
   );
+}
+/* Amber words outside a tonal panel: 2.28:1 on white. An icon or a progress bar with the same
+   utility is a drawing and keeps the theme's amber; a dark slab keeps it too. */
+.text-warning:not(.v-icon, .v-progress-linear, .v-progress-circular, .on-dark *) {
+  color: var(--cu-warning-ink);
 }
 /* `.text-disabled` is used across the site as quiet TEXT (footnotes, "updated at"), not for
    disabled controls: Vuetify's 38 % measured 2.67:1 on white. 60 % clears AA in both themes. */

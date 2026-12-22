@@ -38,11 +38,13 @@
             data-testid="blog-card"
           >
             <div class="pa-5 d-flex flex-column flex-grow-1">
-              <div class="d-flex align-center justify-space-between mb-3">
+              <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-3">
                 <VChip size="x-small" color="primary" variant="tonal" class="font-weight-bold">
                   {{ metaFor(post.category).tag }}
                 </VChip>
-                <span class="text-caption text-grey-lighten-1">{{ formatDate(post.date) }}</span>
+                <span class="text-caption text-grey-lighten-1 text-no-wrap">{{
+                  formatDate(post.date)
+                }}</span>
               </div>
               <h2 class="text-subtitle-1 font-weight-bold mb-2 post-title">{{ post.title }}</h2>
               <p class="text-body-2 text-grey-lighten-1 mb-3 post-summary">{{ post.summary }}</p>

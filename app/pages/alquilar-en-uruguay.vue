@@ -42,7 +42,7 @@
 
       <VRow>
         <VCol v-for="resource in urgentResources" :key="resource.title" cols="12" md="4">
-          <VCard class="resource-card pa-5 h-100" variant="flat">
+          <VCard class="resource-card pa-5 h-100 d-flex flex-column align-start" variant="flat">
             <VChip size="small" color="error" variant="tonal" class="mb-3">
               {{ resource.scope }}
             </VChip>
@@ -56,6 +56,7 @@
               variant="text"
               color="primary"
               size="small"
+              class="cu-btn-flush mt-auto"
               append-icon="mdi-open-in-new"
             >
               Ver canal oficial
@@ -931,7 +932,7 @@ useHead(() => ({
   color: #64b5f6;
 }
 .error-kicker {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 .hero-copy {
   font-size: 1.05rem !important;
@@ -956,9 +957,10 @@ useHead(() => ({
   border-radius: 16px;
 }
 .resource-contact {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
   font-size: 1rem;
   font-weight: 800;
+  text-wrap: balance;
 }
 .route-grid {
   display: grid;
@@ -991,7 +993,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .portal-caution {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
   font-size: 0.78rem;
   line-height: 1.45;
 }
@@ -1180,6 +1182,7 @@ useHead(() => ({
   padding: 12px 16px;
 }
 .risk-legend-title {
+  flex-basis: 100%;
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -1191,7 +1194,7 @@ useHead(() => ({
   display: flex;
   gap: 8px;
 }
-.risk-legend-item span {
+.risk-legend-item > span:not(.v-chip) {
   color: rgba(var(--v-theme-on-surface), 0.72);
   font-size: 0.78rem;
   line-height: 1.4;
@@ -1222,7 +1225,7 @@ useHead(() => ({
   border-color: rgba(var(--v-theme-primary), 0.5);
 }
 .channel-kind {
-  color: rgba(var(--v-theme-on-surface), 0.5);
+  color: rgba(var(--v-theme-on-surface), 0.64);
   font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.05em;

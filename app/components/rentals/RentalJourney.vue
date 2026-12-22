@@ -147,7 +147,7 @@ const figures = computed(() =>
 )
 const firstOutlay = computed(() => journeyFirstOutlay(figures.value))
 
-const money = (value: number): string => `$${Math.round(value).toLocaleString('es-UY')}`
+const money = (value: number): string => `$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 </script>
 
 <style scoped>

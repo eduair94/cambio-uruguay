@@ -406,6 +406,9 @@ export interface UteBillResult {
 
 const round2 = (n: number): number => Math.round(n * 100) / 100
 
+/** Un número suelto dentro de un texto, con coma decimal: `3.5` -> `'3,5'`. */
+const num = (n: number): string => n.toLocaleString('es-UY', { maximumFractionDigits: 3 })
+
 /**
  * Costo de la energía en la Simple, aplicando los escalones de forma progresiva.
  * Devuelve también el desglose para que la página pueda mostrar dónde se fue la plata.
@@ -426,7 +429,7 @@ export function simpleEnergyCost(kwh: number): { total: number; parts: UteBillLi
       label: `Energía — ${b.label}`,
       amount: round2(amount),
       taxed: true,
-      detail: `${round2(take)} kWh × $ ${b.pricePerKwh}`,
+      detail: `${num(round2(take))} kWh × $ ${num(b.pricePerKwh)}`,
     })
     remaining -= take
     floor = b.upTo ?? floor
@@ -466,7 +469,7 @@ export function estimateUteBill(tariffId: UteTariffId, input: UteBillInput): Ute
       label: 'Potencia contratada',
       amount: round2(Math.max(0, input.potenciaKw) * tariff.potenciaPerKw),
       taxed: true,
-      detail: `${input.potenciaKw} kW × $ ${tariff.potenciaPerKw}`,
+      detail: `${num(input.potenciaKw)} kW × $ ${num(tariff.potenciaPerKw)}`,
     },
   ]
 
@@ -478,20 +481,20 @@ export function estimateUteBill(tariffId: UteTariffId, input: UteBillInput): Ute
       label: 'Energía — punta',
       amount: round2(split.punta * tariff.bands.punta),
       taxed: true,
-      detail: `${split.punta} kWh × $ ${tariff.bands.punta}`,
+      detail: `${num(split.punta)} kWh × $ ${num(tariff.bands.punta)}`,
     })
     lines.push({
       label: tariff.bands.valle === undefined ? 'Energía — fuera de punta' : 'Energía — llano',
       amount: round2(split.llano * tariff.bands.llano),
       taxed: true,
-      detail: `${split.llano} kWh × $ ${tariff.bands.llano}`,
+      detail: `${num(split.llano)} kWh × $ ${num(tariff.bands.llano)}`,
     })
     if (tariff.bands.valle !== undefined) {
       lines.push({
         label: 'Energía — valle (00 a 07)',
         amount: round2(split.valle * tariff.bands.valle),
         taxed: true,
-        detail: `${split.valle} kWh × $ ${tariff.bands.valle}`,
+        detail: `${num(split.valle)} kWh × $ ${num(tariff.bands.valle)}`,
       })
     }
   }
@@ -511,9 +514,9 @@ export function estimateUteBill(tariffId: UteTariffId, input: UteBillInput): Ute
     effectiveKwhCost: input.kwh > 0 ? round2(total / input.kwh) : 0,
     ineligibleReason:
       input.potenciaKw < tariff.potenciaRange.min
-        ? `Requiere potencia contratada de al menos ${tariff.potenciaRange.min} kW.`
+        ? `Requiere potencia contratada de al menos ${num(tariff.potenciaRange.min)} kW.`
         : input.potenciaKw > tariff.potenciaRange.max
-          ? `Es para potencias de hasta ${tariff.potenciaRange.max} kW.`
+          ? `Es para potencias de hasta ${num(tariff.potenciaRange.max)} kW.`
           : null,
   }
 }
@@ -631,12 +634,12 @@ export function checkUteDiscount(input: { kwh: number; potenciaKw: number }): Di
   const blockers: string[] = []
   if (input.kwh >= UTE_DISCOUNT_KWH_CAP) {
     blockers.push(
-      `El consumo tiene que ser menor a ${UTE_DISCOUNT_KWH_CAP} kWh/mes y estás en ${input.kwh}.`
+      `El consumo tiene que ser menor a ${UTE_DISCOUNT_KWH_CAP} kWh/mes y estás en ${num(input.kwh)}.`
     )
   }
   if (input.potenciaKw > UTE_DISCOUNT_POTENCIA_CAP) {
     blockers.push(
-      `La potencia contratada tiene que ser de hasta ${UTE_DISCOUNT_POTENCIA_CAP} kW y tenés ${input.potenciaKw} kW.`
+      `La potencia contratada tiene que ser de hasta ${num(UTE_DISCOUNT_POTENCIA_CAP)} kW y tenés ${num(input.potenciaKw)} kW.`
     )
   }
   if (blockers.length) return { eligible: false, reasons: blockers }

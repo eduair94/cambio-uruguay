@@ -74,10 +74,10 @@
           >
             <template v-if="measured !== null">
               <div class="text-overline mb-1">Tu tipo de cambio</div>
-              <p class="big-n mb-2">$ {{ measured }}</p>
+              <p class="big-n mb-2">{{ formatUYU(measured) }}</p>
               <p v-if="spread !== null" class="mb-0 text-medium-emphasis">
                 <template v-if="spread > 0">
-                  Está <strong>{{ spread }} %</strong> por debajo del tipo de venta que pusiste
+                  Está <strong>{{ spreadText }} %</strong> por debajo del tipo de venta que pusiste
                   abajo. Esa es la parte que te cuesta no hacer nada.
                 </template>
                 <template v-else-if="spread < 0">
@@ -154,8 +154,8 @@
             <div class="text-overline mb-2">Tu resultado</div>
             <p class="text-h6 font-weight-bold mb-2">
               <template v-if="saves">
-                Te conviene «{{ verdict.best.label.toLowerCase() }}»: ahorrás US$
-                {{ verdict.annualUsdSaved }} por año.
+                Te conviene «{{ verdict.best.label.toLowerCase() }}»: ahorrás
+                {{ formatUSD(verdict.annualUsdSaved) }} por año.
               </template>
               <template v-else>
                 Con estos números, dejar que convierta el banco no te está saliendo caro.
@@ -187,7 +187,7 @@
                     {{ formatUYU(r.effectiveCost) }}
                   </td>
                   <td data-label="Dólares por mes" class="text-right">
-                    <strong>US$ {{ r.usdNeeded }}</strong>
+                    <strong>{{ formatUSD(r.usdNeeded) }}</strong>
                   </td>
                 </tr>
               </tbody>
@@ -209,7 +209,7 @@
           La Ley 19.210 le saca {{ IVA_DEBITO_PUNTOS }} puntos de IVA a las compras con débito o
           dinero electrónico. Pero <strong>dos puntos sobre 22 no son «2 % más barato»</strong>:
         </p>
-        <p class="formula mb-2">2 ÷ 122 = {{ (ivaDebitoFrac() * 100).toFixed(2) }} %</p>
+        <p class="formula mb-2">2 ÷ 122 = {{ ivaDebitoPct() }} %</p>
         <p class="mb-0 text-medium-emphasis">
           Ese es el descuento real sobre el precio con IVA incluido. La tarjeta de crédito no lo
           tiene, ni pagando en una sola cuota.
@@ -255,13 +255,13 @@
 
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
-import { formatUYU } from '~/utils/format'
+import { formatUSD, formatUYU } from '~/utils/format'
 import {
   IVA_DEBITO_PUNTOS,
   MEASURE_STEPS,
   SPENDING_FAQ,
   impliedRate,
-  ivaDebitoFrac,
+  ivaDebitoPct,
   usdRoutesVerdict,
   spreadVsMarket,
 } from '~/utils/usdSpending'
@@ -274,6 +274,9 @@ const form = reactive({ monthlySpendUyu: 80000, bankRate: 38, bestSellRate: 40 }
 const measured = computed(() => impliedRate(measure))
 const spread = computed(() =>
   measured.value === null ? null : spreadVsMarket(measured.value, sane.value.bestSellRate)
+)
+const spreadText = computed(() =>
+  spread.value === null ? '' : spread.value.toLocaleString('es-UY', { maximumFractionDigits: 2 })
 )
 
 /** Un campo numérico vacío es NaN, no 0: el motor nunca debe recibirlo. */

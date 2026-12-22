@@ -14,7 +14,7 @@
           hide-details
         />
       </v-col>
-      <v-col cols="12" sm="4" md="3">
+      <v-col cols="12" sm="4" md="3" class="mt-3 mt-sm-0">
         <v-select
           v-model="direction"
           :items="directionItems"
@@ -126,7 +126,7 @@
       </div>
     </template>
     <v-card v-else variant="outlined" class="pa-6 text-center">
-      {{ t('map.setLocationHint') }}
+      {{ t('map.setLocationPrompt') }}
     </v-card>
   </v-container>
 </template>

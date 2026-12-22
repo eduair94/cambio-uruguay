@@ -305,7 +305,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
         </div>
 
         <div v-else class="budget-result is-empty">
-          <VIcon icon="mdi-cash-search" size="34" color="primary" />
+          <VIcon icon="mdi-tag-search-outline" size="34" color="primary" />
           <div>
             <h3>{{ t('chairTiers.budget.noFitTitle') }}</h3>
             <p>{{ t('chairTiers.budget.noFitText') }}</p>
@@ -1575,7 +1575,7 @@ h1 {
   margin: 10px 0 0;
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
-  opacity: 0.62;
+  opacity: 0.7;
 }
 
 .budget-result {
@@ -1627,7 +1627,7 @@ h1 {
 .budget-result__price span {
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
-  opacity: 0.64;
+  opacity: 0.7;
 }
 
 .budget-result.is-empty {
@@ -1788,7 +1788,7 @@ h1 {
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
   font-weight: 500;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .chair-result__top p {
@@ -1918,7 +1918,7 @@ h1 {
 .review-column small {
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
-  opacity: 0.62;
+  opacity: 0.7;
 }
 
 .purchase-panel {
@@ -1940,7 +1940,7 @@ h1 {
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
   line-height: 1.45;
-  opacity: 0.64;
+  opacity: 0.7;
   text-align: right;
 }
 
@@ -2024,7 +2024,7 @@ h1 {
 .offer small {
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
-  opacity: 0.62;
+  opacity: 0.7;
 }
 
 .offer__note {

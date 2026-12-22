@@ -298,7 +298,7 @@ function reset() {
   outline-offset: 4px;
 }
 .feedback-form__ok {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .feedback-form__text {
   max-width: 65ch;

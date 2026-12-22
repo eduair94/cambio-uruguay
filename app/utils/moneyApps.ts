@@ -489,7 +489,7 @@ export const MONEY_APPS: MoneyApp[] = [
     free: true,
     official: true,
     description:
-      'Casa de inversion regional que en Uruguay opera como gestora de portafolios regulada por el BCU, con app para invertir en bonos, acciones, CEDEARs y fondos.',
+      'Casa de inversión regional que en Uruguay opera como gestora de portafolios regulada por el BCU, con app para invertir en bonos, acciones, CEDEARs y fondos.',
     website: 'https://balanz.com.uy/',
     androidUrl: 'https://play.google.com/store/apps/details?id=com.mobile.balanz.droid',
     iosUrl: 'https://apps.apple.com/uy/app/balanz/id1318206099',
@@ -508,7 +508,7 @@ export const MONEY_APPS: MoneyApp[] = [
       'App del Banco Santander Uruguay para gestionar inversiones (fondos, bonos, acciones) desde la cuenta local; entidad regulada por el BCU.',
     website: 'https://play.google.com/store/apps/details?id=uy.bancosantander.inversiones',
     androidUrl: 'https://play.google.com/store/apps/details?id=uy.bancosantander.inversiones',
-    note: 'Regulada localmente (banco supervisado por el BCU). Solo se confirmo la version Android.',
+    note: 'Regulada localmente (banco supervisado por el BCU). Solo se confirmó la versión Android.',
     verified: true,
   },
   {
@@ -536,10 +536,10 @@ export const MONEY_APPS: MoneyApp[] = [
     free: true,
     official: false,
     description:
-      'Broker internacional de acciones, ETFs y CFDs con app de inversion usada desde Uruguay de forma transfronteriza.',
+      'Broker internacional de acciones, ETFs y CFDs con app de inversión usada desde Uruguay de forma transfronteriza.',
     website: 'https://www.xtb.com/',
     androidUrl: 'https://play.google.com/store/apps/details?id=com.xtb.xmobile2',
-    note: 'No regulada en Uruguay; broker con licencias en Europa. No se confirmo la URL de App Store.',
+    note: 'No regulada en Uruguay; broker con licencias en Europa. No se confirmó la URL de App Store.',
     verified: true,
   },
   {
@@ -553,7 +553,7 @@ export const MONEY_APPS: MoneyApp[] = [
     description:
       'Corredor de bolsa uruguayo (regulado por el BCU) cuya plataforma Gletir Global permite invertir en mercados internacionales desde una cuenta local.',
     website: 'https://www.gletir.com/GletirGlobal',
-    note: 'Regulado localmente por el BCU. No se confirmo app movil dedicada; acceso via plataforma web.',
+    note: 'Regulado localmente por el BCU. No se confirmó app móvil dedicada; acceso vía plataforma web.',
     verified: true,
   },
   {
@@ -567,7 +567,7 @@ export const MONEY_APPS: MoneyApp[] = [
     description:
       'Corredor de bolsa uruguayo (regulado por el BCU) con plataforma para invertir en instrumentos locales e internacionales.',
     website: 'https://nobilis.com.uy/',
-    note: 'Regulado localmente por el BCU. Acceso via plataforma web; no se confirmo app movil dedicada.',
+    note: 'Regulado localmente por el BCU. Acceso vía plataforma web; no se confirmó app móvil dedicada.',
     verified: true,
   },
   {

@@ -494,7 +494,6 @@ useHead(() => ({
   max-width: 72ch;
   font-size: 0.9rem;
   opacity: 0.7;
-  margin-top: 0;
 }
 
 .src-list {

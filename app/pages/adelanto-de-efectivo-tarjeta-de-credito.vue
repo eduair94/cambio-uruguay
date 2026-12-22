@@ -106,8 +106,8 @@
         Separamos cada capa: comisión, IVA de la comisión, interés e IVA del interés.
       </p>
 
-      <VRow dense>
-        <VCol cols="12" sm="6" md="4">
+      <VRow density="comfortable">
+        <VCol cols="12" md="4">
           <VSelect
             v-model="issuerId"
             :items="issuerSelectItems"
@@ -117,7 +117,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" sm="3" md="3">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="monto"
             type="number"
@@ -130,7 +130,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" sm="3" md="3">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="dias"
             type="number"
@@ -176,22 +176,26 @@
             <tbody>
               <tr>
                 <td data-label="">Plata que te llevás</td>
-                <td data-label="Pesos" class="text-right">${{ fmtPesos(advance.montoPesos) }}</td>
+                <td data-label="Pesos" class="text-right">
+                  $&nbsp;{{ fmtPesos(advance.montoPesos) }}
+                </td>
               </tr>
               <tr v-if="advance.comisionSinIva > 0">
                 <td data-label="">Comisión por el adelanto</td>
                 <td data-label="Pesos" class="text-right">
-                  ${{ fmtPesos(advance.comisionSinIva) }}
+                  $&nbsp;{{ fmtPesos(advance.comisionSinIva) }}
                 </td>
               </tr>
               <tr v-if="advance.ivaComision > 0">
                 <td data-label="">IVA sobre la comisión (22 %)</td>
-                <td data-label="Pesos" class="text-right">${{ fmtPesos(advance.ivaComision) }}</td>
+                <td data-label="Pesos" class="text-right">
+                  $&nbsp;{{ fmtPesos(advance.ivaComision) }}
+                </td>
               </tr>
               <tr>
                 <td data-label="">Interés por {{ dias }} días al {{ pct(teaInfo.tea) }} TEA</td>
                 <td data-label="Pesos" class="text-right">
-                  ${{ fmtPesos(advance.interesSinIva) }}
+                  $&nbsp;{{ fmtPesos(advance.interesSinIva) }}
                 </td>
               </tr>
               <tr>
@@ -205,16 +209,18 @@
                     </template>
                   </VTooltip>
                 </td>
-                <td data-label="Pesos" class="text-right">${{ fmtPesos(advance.ivaInteres) }}</td>
+                <td data-label="Pesos" class="text-right">
+                  $&nbsp;{{ fmtPesos(advance.ivaInteres) }}
+                </td>
               </tr>
               <tr v-if="advance.seguro > 0">
                 <td data-label="">Seguro sobre saldos</td>
-                <td data-label="Pesos" class="text-right">${{ fmtPesos(advance.seguro) }}</td>
+                <td data-label="Pesos" class="text-right">$&nbsp;{{ fmtPesos(advance.seguro) }}</td>
               </tr>
               <tr class="total-row">
                 <td data-label=""><strong>Total a pagar</strong></td>
                 <td data-label="Pesos" class="text-right">
-                  <strong>${{ fmtPesos(advance.totalAPagar) }}</strong>
+                  <strong>$&nbsp;{{ fmtPesos(advance.totalAPagar) }}</strong>
                 </td>
               </tr>
             </tbody>
@@ -224,7 +230,7 @@
         <VCol cols="12" md="5">
           <div class="result-box pa-4">
             <p class="result-eyebrow">Te cuesta</p>
-            <p class="result-big">${{ fmtPesos(advance.costoTotal) }}</p>
+            <p class="result-big">$&nbsp;{{ fmtPesos(advance.costoTotal) }}</p>
             <p class="result-sub">
               {{ pct(advance.costoPct) }} de lo que sacaste, en {{ dias }} días
             </p>
@@ -418,7 +424,7 @@
           La rareza más cara del sistema uruguayo, y la que explica por qué “tasa máxima permitida”
           no es un solo número: la Ley 18.212 parte las tasas medias del BCU según el tamaño del
           crédito, con el corte en <strong>10.000 UI</strong> —hoy
-          <strong>${{ fmtPesos(BRACKET_PESOS) }}</strong
+          <strong>$&nbsp;{{ fmtPesos(BRACKET_PESOS) }}</strong
           >—.
         </p>
         <VTable class="cu-mobile-cards cliff-table" density="comfortable">
@@ -432,7 +438,7 @@
           </thead>
           <tbody>
             <tr>
-              <td data-label="Monto del adelanto">Menos de ${{ fmtPesos(BRACKET_PESOS) }}</td>
+              <td data-label="Monto del adelanto">Menos de $&nbsp;{{ fmtPesos(BRACKET_PESOS) }}</td>
               <td data-label="Tasa media BCU" class="text-right">{{ pct(capChico.media) }}</td>
               <td data-label="Tope legal (TEA)" class="text-right">
                 <strong>{{ pct(capChico.tope) }}</strong>
@@ -442,7 +448,7 @@
               </td>
             </tr>
             <tr>
-              <td data-label="Monto del adelanto">${{ fmtPesos(BRACKET_PESOS) }} o más</td>
+              <td data-label="Monto del adelanto">$&nbsp;{{ fmtPesos(BRACKET_PESOS) }} o más</td>
               <td data-label="Tasa media BCU" class="text-right">{{ pct(capGrande.media) }}</td>
               <td data-label="Tope legal (TEA)" class="text-right">
                 <strong>{{ pct(capGrande.tope) }}</strong>
@@ -500,12 +506,12 @@
           <h3 class="text-h6 font-weight-bold mb-0">Comparador: ruta directa vs. ruta cripto</h3>
         </div>
         <p class="text-caption text-medium-emphasis mb-4">
-          Las dos rutas te dejan los mismos <strong>${{ fmtPesos(monto) }}</strong> en la mano.
-          Cambia cuánto te va a pedir el estado de cuenta.
+          Las dos rutas te dejan los mismos <strong>$&nbsp;{{ fmtPesos(monto) }}</strong> en la
+          mano. Cambia cuánto te va a pedir el estado de cuenta.
         </p>
 
-        <VRow dense class="mb-2">
-          <VCol cols="12" sm="6" md="3">
+        <VRow density="comfortable" class="mb-2">
+          <VCol cols="12" sm="6">
             <VTextField
               v-model.number="recargoExteriorPct"
               type="number"
@@ -518,7 +524,7 @@
               hide-details
             />
           </VCol>
-          <VCol cols="12" sm="6" md="3">
+          <VCol cols="12" sm="6">
             <VTextField
               v-model.number="adicionalFxPct"
               type="number"
@@ -531,7 +537,7 @@
               hide-details
             />
           </VCol>
-          <VCol cols="12" sm="6" md="3">
+          <VCol cols="12" sm="6">
             <VTextField
               v-model.number="comisionCriptoPct"
               type="number"
@@ -544,7 +550,7 @@
               hide-details
             />
           </VCol>
-          <VCol cols="12" sm="6" md="3">
+          <VCol cols="12" sm="6">
             <VTextField
               v-model.number="spreadPct"
               type="number"
@@ -573,10 +579,10 @@
           <VCol cols="12" md="6">
             <div class="route-box route-direct pa-4 h-100">
               <p class="route-eyebrow">Ruta directa · cajero</p>
-              <p class="route-big">${{ fmtPesos(advance.totalAPagar) }}</p>
+              <p class="route-big">$&nbsp;{{ fmtPesos(advance.totalAPagar) }}</p>
               <p class="route-sub">te va a pedir el estado de cuenta</p>
               <p class="route-cost">
-                Costo: <strong>${{ fmtPesos(advance.costoTotal) }}</strong> ({{
+                Costo: <strong>$&nbsp;{{ fmtPesos(advance.costoTotal) }}</strong> ({{
                   pct(advance.costoPct)
                 }})
               </p>
@@ -588,10 +594,10 @@
                 Ruta cripto · tarjeta → USDT → P2P
                 <span v-if="quasiCash" class="route-flag">marcada quasi-cash</span>
               </p>
-              <p class="route-big">${{ fmtPesos(crypto.deudaTarjeta) }}</p>
+              <p class="route-big">$&nbsp;{{ fmtPesos(crypto.deudaTarjeta) }}</p>
               <p class="route-sub">te va a pedir el estado de cuenta</p>
               <p class="route-cost">
-                Costo: <strong>${{ fmtPesos(crypto.costoTotal) }}</strong> ({{
+                Costo: <strong>$&nbsp;{{ fmtPesos(crypto.costoTotal) }}</strong> ({{
                   pct(crypto.costoPct)
                 }})
               </p>
@@ -621,12 +627,12 @@
           <tbody>
             <tr v-for="capa in crypto.capas" :key="capa.id">
               <td data-label="Capa">{{ capa.label }}</td>
-              <td data-label="Pesos" class="text-right">${{ fmtPesos(capa.pesos) }}</td>
+              <td data-label="Pesos" class="text-right">$&nbsp;{{ fmtPesos(capa.pesos) }}</td>
             </tr>
             <tr class="total-row">
               <td data-label="Capa"><strong>Total</strong></td>
               <td data-label="Pesos" class="text-right">
-                <strong>${{ fmtPesos(crypto.costoTotal) }}</strong>
+                <strong>$&nbsp;{{ fmtPesos(crypto.costoTotal) }}</strong>
               </td>
             </tr>
           </tbody>
@@ -981,18 +987,18 @@ const verdict = computed(() => {
   if (quasiCash.value) {
     return {
       type: 'error' as const,
-      text: `Marcada como quasi-cash, la ruta cripto sale <strong>$${fmtPesos(Math.abs(diff))} más cara</strong>: pagás el recargo por compra en el exterior <em>y</em> el interés de adelanto desde el día 1. Es estrictamente peor que caminar hasta el cajero.`,
+      text: `Marcada como quasi-cash, la ruta cripto sale <strong>$\u00A0${fmtPesos(Math.abs(diff))} más cara</strong>: pagás el recargo por compra en el exterior <em>y</em> el interés de adelanto desde el día 1. Es estrictamente peor que caminar hasta el cajero.`,
     }
   }
   if (diff > 0) {
     return {
       type: 'warning' as const,
-      text: `Con estos supuestos la ruta cripto sale <strong>$${fmtPesos(diff)} más cara</strong> que sacar la plata directo, y encima le agregás riesgo de contraparte y cero derecho a contracargo.`,
+      text: `Con estos supuestos la ruta cripto sale <strong>$\u00A0${fmtPesos(diff)} más cara</strong> que sacar la plata directo, y encima le agregás riesgo de contraparte y cero derecho a contracargo.`,
     }
   }
   return {
     type: 'info' as const,
-    text: `Con estos supuestos la ruta cripto sale <strong>$${fmtPesos(Math.abs(diff))} más barata</strong> — pero sólo mientras el emisor no la marque como quasi-cash, algo que no controlás y que puede cambiar de un mes al otro. Probá el interruptor de arriba para ver el otro escenario.`,
+    text: `Con estos supuestos la ruta cripto sale <strong>$\u00A0${fmtPesos(Math.abs(diff))} más barata</strong> — pero sólo mientras el emisor no la marque como quasi-cash, algo que no controlás y que puede cambiar de un mes al otro. Probá el interruptor de arriba para ver el otro escenario.`,
   }
 })
 
@@ -1050,7 +1056,7 @@ const issuerRows = computed(() =>
         ? 'no publicado'
         : i.comisionUyuFija === 0 && i.comisionUyuPct === 0
           ? '$0'
-          : `$${fmtPesos(i.comisionUyuFija)}`,
+          : `$\u00A0${fmtPesos(i.comisionUyuFija)}`,
     teaKind: i.teaKind,
     teaNota: i.teaNota,
     // The rate to show, by what the issuer actually publishes. Never inferred
@@ -1316,7 +1322,7 @@ function fmtDate(iso: string): string {
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.16em;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 /* Tables */
@@ -1339,15 +1345,15 @@ function fmtDate(iso: string): string {
 }
 .chip-good {
   background: rgba(var(--v-theme-success), 0.16);
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .chip-warn {
   background: rgba(var(--v-theme-warning), 0.18);
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 .chip-bad {
   background: rgba(var(--v-theme-error), 0.16);
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 .src-link {
   color: var(--cu-primary-ink);
@@ -1441,7 +1447,7 @@ function fmtDate(iso: string): string {
   padding: 1px 7px;
   border-radius: 999px;
   background: rgba(var(--v-theme-error), 0.18);
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
   letter-spacing: 0.04em;
 }
 .route-big {

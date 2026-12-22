@@ -387,7 +387,7 @@
             <div class="result-panel">
               <p class="rp-title">Costo por mes, de menor a mayor</p>
               <ul class="rp-list">
-                <li v-for="row in sortedModes" :key="row.mode" class="rp-row">
+                <li v-for="row in modesByCost" :key="row.mode" class="rp-row">
                   <VIcon :icon="TRANSPORT_VIEW_MODE_ICONS[row.mode]" size="18" class="rp-icon" />
                   <span class="rp-label">{{ row.label }}</span>
                   <span v-if="row.available" class="rp-value">
@@ -472,7 +472,7 @@
                 {{ transportViewMoney(row.monthlyAverageUyu) }}
               </td>
               <td data-label="Por viaje" class="text-right">
-                {{ transportViewMoney(row.perTripUyu, 1) }}
+                {{ transportViewMoney(row.perTripUyu, 2) }}
               </td>
               <td data-label="Por km" class="text-right">
                 {{ transportViewMoney(row.perKmUyu, 2) }}
@@ -551,8 +551,8 @@
                 v-if="directorioDe(row)"
                 :to="localePath(directorioDe(row)!.to)"
                 :aria-label="directorioDe(row)!.aria"
-                >{{ row.price.offers }} avisos relevados</NuxtLink
-              ><template v-else>{{ row.price.offers }} avisos relevados</template
+                >{{ formatNumber(row.price.offers, 0) }} avisos relevados</NuxtLink
+              ><template v-else>{{ formatNumber(row.price.offers, 0) }} avisos relevados</template
               ><template v-if="row.price.asOf"> al {{ transportViewDate(row.price.asOf) }}</template
               >). Banda del catálogo: {{ transportViewMoney(row.price.p25Uyu) }} a
               {{ transportViewMoney(row.price.p75Uyu) }}.
@@ -992,6 +992,15 @@ const result = computed<TransportCompareResult>(() =>
 )
 
 const sortedModes = computed(() => transportViewSortModes(result.value))
+// La comparativa pone al ómnibus primero porque es la referencia; el panel promete «de menor a
+// mayor», así que ahí entra en la escala como uno más. Los modos sin datos siguen al final.
+const modesByCost = computed(() => {
+  const available = sortedModes.value.filter(row => row.available)
+  return [
+    ...available.sort((a, b) => a.monthlyAverageUyu - b.monthlyAverageUyu),
+    ...sortedModes.value.filter(row => !row.available),
+  ]
+})
 // El costo del ómnibus, que el veredicto necesita para no confundir «más barato y más lento»
 // con «más caro y más lento»: caminar sale cero y tarda el triple, y son dos cosas distintas.
 const referenceMonthly = computed(
@@ -1129,7 +1138,7 @@ const liveFigureRows = computed(() => {
       // La ausencia se declara. Un guion acá sería un cero en la cuenta de arriba.
       value: price ? transportViewMoney(price.referenceUyu) : 'sin datos relevados',
       source: price
-        ? `Catálogo propio (${price.source}), ${price.offers} avisos${price.asOf ? ` · ${transportViewDate(price.asOf)}` : ''}`
+        ? `Catálogo propio, ${formatNumber(price.offers, 0)} avisos${price.asOf ? ` · ${transportViewDate(price.asOf)}` : ''}`
         : 'Todavía no relevamos precios de este modo',
     })
   }
@@ -1465,6 +1474,8 @@ useHead(() => ({
 }
 
 .verdict-cell {
+  display: flex;
+  flex-direction: column;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
   padding: 16px;
@@ -1489,8 +1500,8 @@ useHead(() => ({
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 12px;
-  padding-top: 10px;
+  margin-top: auto;
+  padding-top: 12px;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   width: 100%;
   font-size: 0.8125rem;
@@ -1516,20 +1527,20 @@ useHead(() => ({
 }
 
 /* En la tabla el enlace no se pinta de azul: la columna se lee en vertical y cinco enlaces azules
-   seguidos compiten con las cifras, que son lo que hay que comparar. Se subraya al pasar.
+   seguidos compiten con las cifras, que son lo que hay que comparar. Lo distingue el
+   peso, y toma color al pasar.
    Va calificado con `.tp-section` a propósito: la regla de sección de más arriba es `.tp-section a`,
    que con el atributo de scope pesa (0,2,1) y le ganaba a `.td-link` (0,2,0) — medido en producción,
    donde los cinco nombres salían azules igual. */
 .tp-section a.td-link {
   color: inherit;
   text-decoration: none;
-  border-bottom: 1px dotted rgba(var(--v-theme-on-surface), 0.38);
+  font-weight: 600;
 }
 
 .tp-section a.td-link:hover,
 .tp-section a.td-link:focus-visible {
   color: rgb(var(--v-theme-link));
-  border-bottom-color: currentcolor;
 }
 
 .empty-cell .td-link {
@@ -1585,7 +1596,7 @@ useHead(() => ({
 
 .vc-detail {
   margin-top: 0;
-  margin-bottom: 0;
+  margin-bottom: 12px;
   font-size: 0.8rem;
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));

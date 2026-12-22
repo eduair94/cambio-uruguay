@@ -25,7 +25,6 @@ const FORM_PAGES = ['pages/contacto.vue', 'pages/newsletter/index.vue', 'pages/o
 
 /** Bloques centrados con tope propio (≥ 600 px) adentro de una página: `archivo selector`. */
 const CENTRED_BLOCKS = [
-  'pages/alquiler-ideal-uruguay.vue .fit-editor', // formulario por pasos
   'pages/descuentos-con-tarjeta-uruguay/index.vue .fs-note', // aclaración de una línea bajo la lista
   'pages/guias/index.vue .gi-search', // buscador
   'pages/index.vue .exchange-card', // conversor de la portada
