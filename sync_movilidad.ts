@@ -43,6 +43,7 @@ import {
 import type { MovilidadMeta } from "./classes/movilidad/types";
 import { enrichMovilidadRow } from "./classes/movilidad/specs/enrich";
 import { isSpecCategory } from "./classes/movilidad/specs/profiles";
+import { recordTitleContacts } from "./classes/advertcontacts/harvest";
 import { recordPricewatch } from "./classes/pricewatch/record";
 import { dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRows } from "./classes/fbphotos/unavailable";
 import { harvestRetail } from "./classes/retail/harvest";
@@ -215,6 +216,8 @@ export async function main(): Promise<void> {
   };
 
   await saveMovilidadCatalog(stored, meta);
+
+  await recordTitleContacts(guarded.listings, "movilidad");
 
   // Una fila por aviso para el directorio con filtros de las dos páginas. Mismo `registry` que el
   // catálogo, así que una fila guardada acá es una fila que la banda contó allá. Try/catch propio:

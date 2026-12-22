@@ -1,4 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const saveContacts = vi.hoisted(() => vi.fn(async (_contacts: unknown[]) => 1));
+vi.mock("../../classes/advertcontacts/store", () => ({ saveAdvertContacts: saveContacts }));
+
 import { repairStoredFacebookTitles, reviewStoredFacebookTitles } from "../../classes/retail/fbTitleStore";
 
 const keycaps = (digits: string) => [...digits].map((digit) => `${digit}\uFE0F\u20E3`).join("");
@@ -34,6 +38,22 @@ describe("reviewStoredFacebookTitles", () => {
 });
 
 describe("repairStoredFacebookTitles", () => {
+  beforeEach(() => void saveContacts.mockClear());
+
+  it("saves the number before forgetting it, and rewrites nothing if it could not", async () => {
+    const rows = [{ listingId: "fb:123456789", title: DIRTY, lastSeen: "2026-12-01" }, { listingId: "fb:223456789", title: "Tractor 42" }];
+    const { model, calls } = fakeModel(rows);
+    saveContacts.mockRejectedValueOnce(new Error("sin base"));
+    await expect(repairStoredFacebookTitles(model, "2026-11-22")).rejects.toThrow("sin base");
+    expect(calls.writes).toEqual([]);
+
+    expect(await repairStoredFacebookTitles(model, "2026-11-22")).toBe(1);
+    expect(saveContacts.mock.calls.at(-1)![0]).toEqual([
+      expect.objectContaining({ advertId: "fb:123456789", phones: ["+59899123456"], observedAt: "2026-12-01T12:00:00.000Z" }),
+    ]);
+    expect(calls.writes).toHaveLength(1);
+  });
+
   it("reads Marketplace rows of the window and rewrites only the title, only if it did not change", async () => {
     const { model, calls } = fakeModel([{ listingId: "fb:1", title: DIRTY }, { listingId: "fb:2", title: "Tractor 42" }]);
     expect(await repairStoredFacebookTitles(model, "2026-11-22")).toBe(1);

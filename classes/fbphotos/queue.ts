@@ -144,6 +144,35 @@ export function selectTargets(
   ].slice(0, Math.max(0, max));
 }
 
+/** One pending contact every this many reads. */
+export const FB_PHOTOS_PENDING_EVERY = 10;
+
+/**
+ * Adds to a run the items whose phone is still to be read (`advertcontacts` with `pending`), one in
+ * every {@link FB_PHOTOS_PENDING_EVERY} and in place of the least useful reads. Most are old adverts
+ * no directory lists any more, so many of their pages are gone: together at the front they would look
+ * like a block and trip the {@link ReadBreaker}.
+ */
+export function spreadPending(
+  targets: readonly string[],
+  pending: readonly string[],
+  docs: ReadonlyMap<string, QueueDoc>,
+  now: Date,
+  max: number,
+): string[] {
+  const planned = new Set(targets);
+  const extra = pending
+    .filter(id => !planned.has(id) && !blocked(docs.get(id), now))
+    .slice(0, Math.floor(max / FB_PHOTOS_PENDING_EVERY));
+  const kept = targets.slice(0, Math.max(0, max - extra.length));
+  const out: string[] = [];
+  kept.forEach((id, index) => {
+    if (index % (FB_PHOTOS_PENDING_EVERY - 1) === 0 && extra.length) out.push(extra.shift()!);
+    out.push(id);
+  });
+  return out;
+}
+
 /**
  * What to clean up among the items no directory publishes, once nobody asked for them or read them
  * in the last {@link FB_PHOTOS_KEEP_UNLISTED_DAYS} days (a request for an id that was never listed

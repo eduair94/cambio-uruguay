@@ -3,6 +3,8 @@
 // porque `sync_autos` reescribe `carcontacts` entero en cada publicación: un veredicto guardado ahí
 // se borraría cada hora. Las mesas de contactos lo cruzan por `phone`.
 import { appConnection } from "../appdb";
+import { DESK_VERTICALS } from "../advertcontacts/directories";
+import { ADVERT_CONTACT_COLLECTION } from "../advertcontacts/store";
 import { CAR_CONTACTS_COLLECTION, CAR_CONTACT_ML_COLLECTION, loadContactOptOuts } from "../autos/store";
 import { carContactHash } from "../autos/contacts/optout";
 import { PROPERTY_CONTACT_COLLECTION } from "../propertycontacts/store";
@@ -27,22 +29,24 @@ export async function ensureIndexes(): Promise<void> {
 
 /**
  * Todos los teléfonos que hoy muestra alguna mesa de contactos: los de autos (texto del aviso,
- * automotoras y la sesión de Mercado Libre) y los de viviendas. Un número con baja pedida no se
+ * automotoras y la sesión de Mercado Libre), los de viviendas y los de productos. Un número con baja pedida no se
  * consulta: la baja es "no usen mi número", y preguntarle a WhatsApp también es usarlo.
  */
 export async function contactPhones(): Promise<{ phones: string[]; bySource: Record<string, number>; optedOut: number }> {
   await ready();
   const db = appConnection();
-  const [cars, carsMl, properties, optOuts] = await Promise.all([
+  const [cars, carsMl, properties, products, optOuts] = await Promise.all([
     // La línea de sucursal se consulta sólo desde la ficha, no alimenta la mesa.
     db.collection(CAR_CONTACTS_COLLECTION).distinct("phones.value", { origin: { $ne: "dealer_branch" } }),
     db.collection(CAR_CONTACT_ML_COLLECTION).distinct("phones.value"),
     db.collection(PROPERTY_CONTACT_COLLECTION).distinct("phone"),
+    // Sólo los rubros que muestra la mesa de productos.
+    db.collection(ADVERT_CONTACT_COLLECTION).distinct("phone", { vertical: { $in: [...DESK_VERTICALS] } }),
     loadContactOptOuts(),
   ]);
   const all = new Set<string>();
   let optedOut = 0;
-  for (const value of [...cars, ...carsMl, ...properties]) {
+  for (const value of [...cars, ...carsMl, ...properties, ...products]) {
     if (typeof value !== "string" || !value) continue;
     if (optOuts.has(carContactHash(value))) {
       optedOut++;
@@ -52,7 +56,7 @@ export async function contactPhones(): Promise<{ phones: string[]; bySource: Rec
   }
   return {
     phones: [...all],
-    bySource: { autos: cars.length, autosMl: carsMl.length, viviendas: properties.length },
+    bySource: { autos: cars.length, autosMl: carsMl.length, viviendas: properties.length, productos: products.length },
     optedOut,
   };
 }
