@@ -208,6 +208,8 @@ const cashOptions = computed(() => ({
       ticks: { color: palette.value.ink, maxRotation: 0, autoSkip: true, maxTicksLimit: 9 },
     },
     y: {
+      // El cero se ve también cuando la plata no se recupera.
+      suggestedMax: 0,
       border: { display: false },
       grid: {
         color: (context: { tick?: { value: number } }) =>
