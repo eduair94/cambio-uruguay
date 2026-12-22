@@ -1,13 +1,41 @@
 /**
  * CambioRegul - Exchange rate scraper for Cambio Regul S.A.
  *
- * Uses Puppeteer headless browser to scrape real-time exchange rates from https://cambioregulsa.com/
- * Waits for the dynamic content to load and extracts data from the rendered DOM.
+ * The page draws its board from a public Firestore collection (`currency`), read anonymously by every
+ * visitor. We read that same collection and identify each currency by its ISO `code`, never by the
+ * label: on 2026-12-14 the casa recreated the dollar as «dolar» (no accent), the DOM reader only knew
+ * «dólar», and the site lost Regul's USD for eight days without any error, because the other three
+ * currencies kept arriving. Puppeteer over the rendered page stays as the fallback.
  */
 
+import axios from "axios";
 import puppeteer from "puppeteer";
 import { CambioObj } from "../../interfaces/Cambio";
 import { Cambio } from "../cambio";
+
+const BOARD_URL = "https://firestore.googleapis.com/v1/projects/cambioregul-webpage/databases/(default)/documents/currency";
+
+const NAMES: Record<string, string> = { USD: "Dolar", ARS: "Peso", BRL: "Real", EUR: "Euro" };
+
+// Firestore's REST API types every number: 8 arrives as { integerValue: "8" }, 6.75 as { doubleValue: 6.75 }.
+const amount = (field: any): number => Number(field?.doubleValue ?? field?.integerValue ?? field?.stringValue?.replace(",", "."));
+
+/**
+ * Rows of the casa's own board. Throws when the dollar is missing: a board without USD is a reading
+ * gone wrong, and returning the rest would hide it behind a healthy-looking origin.
+ */
+export function regulRows(payload: any): CambioObj[] {
+  const rows: CambioObj[] = [];
+  for (const { fields } of payload?.documents ?? []) {
+    const code = String(fields?.code?.stringValue ?? "").trim().toUpperCase();
+    const buy = amount(fields?.buyPrice);
+    const sell = amount(fields?.sellPrice);
+    if (!NAMES[code] || !(buy > 0) || !(sell > 0) || rows.some((r) => r.code === code)) continue;
+    rows.push({ code, type: "", name: NAMES[code], buy, sell });
+  }
+  if (!rows.some((r) => r.code === "USD")) throw new Error("Cambio Regul: la pizarra no trae el dólar");
+  return rows;
+}
 
 class CambioRegul extends Cambio {
   name = "Cambio Regul";
@@ -34,6 +62,16 @@ class CambioRegul extends Cambio {
   favicon = "https://cambioregulsa.com/";
 
   async get_data(): Promise<CambioObj[]> {
+    try {
+      const { data } = await axios.get(BOARD_URL, { timeout: 15000 });
+      return regulRows(data);
+    } catch (error: any) {
+      console.error("Cambio Regul: falló la lectura directa, se prueba con el navegador:", error?.message);
+    }
+    return this.fromBrowser();
+  }
+
+  private async fromBrowser(): Promise<CambioObj[]> {
     let browser = null;
 
     try {
@@ -96,7 +134,7 @@ class CambioRegul extends Cambio {
                     const sellCell = cells[2].textContent?.trim() || "";
 
                     // Extract currency name and numbers
-                    const currencyMatch = currencyCell.match(/(dólar|peso|real|euro)/i);
+                    const currencyMatch = currencyCell.match(/(d[oó]lar|peso|real|euro)/i);
                     const buyNumber = parseFloat(buyCell.replace(",", "."));
                     const sellNumber = parseFloat(sellCell.replace(",", "."));
 

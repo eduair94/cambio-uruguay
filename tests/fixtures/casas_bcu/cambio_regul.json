@@ -1,0 +1,104 @@
+{
+  "documents": [
+    {
+      "name": "projects/cambioregul-webpage/databases/(default)/documents/currency/ARS",
+      "fields": {
+        "buyPrice": {
+          "doubleValue": 0.02
+        },
+        "name": {
+          "stringValue": "Peso"
+        },
+        "sellPrice": {
+          "doubleValue": 0.035
+        },
+        "order": {
+          "integerValue": "1"
+        },
+        "id": {
+          "stringValue": "ARS"
+        },
+        "code": {
+          "stringValue": "ARS"
+        }
+      },
+      "createTime": "2024-05-29T16:29:51.783Z",
+      "updateTime": "2026-11-18T16:10:15.751560Z"
+    },
+    {
+      "name": "projects/cambioregul-webpage/databases/(default)/documents/currency/BRL",
+      "fields": {
+        "sellPrice": {
+          "integerValue": "8"
+        },
+        "name": {
+          "stringValue": "Real"
+        },
+        "order": {
+          "integerValue": "2"
+        },
+        "id": {
+          "stringValue": "BRL"
+        },
+        "code": {
+          "stringValue": "BRL"
+        },
+        "buyPrice": {
+          "doubleValue": 6.75
+        }
+      },
+      "createTime": "2024-05-29T23:45:29.815909Z",
+      "updateTime": "2026-11-26T15:34:51.328281Z"
+    },
+    {
+      "name": "projects/cambioregul-webpage/databases/(default)/documents/currency/EUR",
+      "fields": {
+        "order": {
+          "integerValue": "3"
+        },
+        "code": {
+          "stringValue": "EUR"
+        },
+        "buyPrice": {
+          "doubleValue": 43.3
+        },
+        "sellPrice": {
+          "doubleValue": 47.3
+        },
+        "id": {
+          "stringValue": "EUR"
+        },
+        "name": {
+          "stringValue": "Euro"
+        }
+      },
+      "createTime": "2024-05-29T23:47:33.571621Z",
+      "updateTime": "2026-12-11T16:41:50.269874Z"
+    },
+    {
+      "name": "projects/cambioregul-webpage/databases/(default)/documents/currency/sbpQNenTWsixiZbFY6xS",
+      "fields": {
+        "id": {
+          "stringValue": "sbpQNenTWsixiZbFY6xS"
+        },
+        "buyPrice": {
+          "doubleValue": 40.4
+        },
+        "name": {
+          "stringValue": "dolar"
+        },
+        "order": {
+          "integerValue": "0"
+        },
+        "sellPrice": {
+          "doubleValue": 42.8
+        },
+        "code": {
+          "stringValue": "USD"
+        }
+      },
+      "createTime": "2026-12-14T17:46:24.850224Z",
+      "updateTime": "2026-12-17T16:10:08.321264Z"
+    }
+  ]
+}
