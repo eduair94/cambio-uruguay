@@ -124,21 +124,22 @@ describe("buildRegistryResponse", () => {
     expect(r.institutions.find((i) => i.nroinst === "1")?.hasRates).toBe(true);
   });
 
-  it("usa el pin de research.json sólo donde el registro no trae punto", () => {
-    const branch = (n: string, geo: { lat: number; lng: number } | null) =>
-      ({ n, name: "", address: "", locality: "", department: "", phone: "", hours: "", notes: "", status: "active", firstSeenAt: "", lastSeenAt: "", closedSeenAt: null, geo: geo && { ...geo, source: "bcu_suc", query: "", formatted: "", at: "" } }) as any;
+  it("el pin de research.json le gana al punto del registro, salvo que sea anterior a la mudanza", () => {
+    const branch = (n: string, geo: { lat: number; lng: number } | null, movedAt?: string) =>
+      ({ n, name: "", address: "", locality: "", department: "", phone: "", hours: "", notes: "", status: "active", firstSeenAt: "", lastSeenAt: "", closedSeenAt: null, geo: geo && { ...geo, source: "bcu_suc", query: "", formatted: "", at: "" }, movedAt }) as any;
     const pin = (lat: number, lng: number) => ({ lat, lng, source: "https://www.google.com/maps/place/X", checkedAt: "2026-12-19" });
     const r = buildRegistryResponse(
-      [doc("5", { branches: [branch("1", null), branch("2", { lat: -34.9, lng: -56.1 }), branch("3", null)] })],
+      [doc("5", { branches: [branch("1", null), branch("2", { lat: -34.9, lng: -56.1 }), branch("3", null), branch("4", { lat: -34.7, lng: -56.2 }, "2026-12-20T11:19:00.000Z")] })],
       [],
       null,
-      { "5": { ratesSource: "none", status: "operating", checkedAt: "2026-12-19", pins: { "1": pin(-34.8, -56.0), "2": pin(-33, -55) } } },
+      { "5": { ratesSource: "none", status: "operating", checkedAt: "2026-12-19", pins: { "1": pin(-34.8, -56.0), "2": pin(-33, -55), "4": pin(-32, -57) } } },
       new Set()
     );
-    const [b1, b2, b3] = r.institutions[0].branches;
+    const [b1, b2, b3, b4] = r.institutions[0].branches;
     expect([b1.lat, b1.lng]).toEqual([-34.8, -56.0]);
-    expect([b2.lat, b2.lng]).toEqual([-34.9, -56.1]);
+    expect([b2.lat, b2.lng]).toEqual([-33, -55]);
     expect([b3.lat, b3.lng]).toEqual([null, null]);
+    expect([b4.lat, b4.lng]).toEqual([-34.7, -56.2]);
   });
 });
 

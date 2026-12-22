@@ -145,8 +145,28 @@
       "ratesSource": "web",
       "ratesUrl": "https://www.indumex.com/",
       "status": "operating",
-      "checkedAt": "2026-12-21",
-      "notes": "Su página de sucursales (21/12/2026) sigue diciendo que la atención presencial de Colonia Shopping está suspendida hasta nuevo aviso (WhatsApp y correo). El 21/12/2026 el BCU pasó esa sucursal a la Terminal de Ómnibus de Colonia (locales S3 y S4); Google Maps todavía no muestra un local de Indumex ahí."
+      "checkedAt": "2026-12-22",
+      "notes": "La sucursal de Colonia pasó del Colonia Shopping a la Terminal de Ómnibus (Buenos Aires esq. Manuel Lobo, locales S3 y S4): lo dicen el BCU (21/12/2026) y su página de sucursales (22/12/2026), y Google Maps la muestra ahí, abierta (22/12/2026).",
+      "pins": {
+        "10": {
+          "lat": -34.472522,
+          "lng": -57.8427105,
+          "source": "https://www.google.com/maps/place/Cambio+Indumex+Colonia/@-34.472522,-57.8427105,17z",
+          "checkedAt": "2026-12-22"
+        },
+        "17": {
+          "lat": -34.8922443,
+          "lng": -54.9753371,
+          "source": "https://www.indumex.com/sucursales",
+          "checkedAt": "2026-12-22"
+        },
+        "19": {
+          "lat": -34.88327,
+          "lng": -56.08161,
+          "source": "https://www.indumex.com/sucursales",
+          "checkedAt": "2026-12-22"
+        }
+      }
     },
     "2564": {
       "brand": "Delta Servicios Financieros",

@@ -30,8 +30,10 @@ export interface RegistryResearch {
   /**
    * Punto del mapa verificado a mano para una sucursal que el BCU no ubica (su "dirección" es
    * "Casa Central" o un hall de aeropuerto, y el geocodificador la rechaza con razón). La clave es
-   * el número de sucursal del BCU (`n`); `source` es la ficha de Google Maps donde se vio el local.
-   * Sólo se usa si el registro no trae punto propio (`api.ts`).
+   * el número de sucursal del BCU (`n`); `source` es la ficha de Google Maps o la
+   * página de la casa donde se vio el local.
+   * Le gana al punto del registro (que puede ser el del local anterior, ver `branchPin`) y llega
+   * también a `bcu_suc`, lo que dibuja `/mapa`.
    */
   pins?: Record<string, RegistryPin>;
 }
@@ -41,6 +43,16 @@ export interface RegistryPin {
   lng: number;
   source: string;
   checkedAt: string;
+}
+
+/**
+ * El pin a mano de una sucursal, o null. Uno verificado antes de la última mudanza señala el local
+ * que la casa dejó, así que no vale.
+ */
+export function branchPin(branch: { n: string; movedAt?: string | null }, pins: RegistryResearch["pins"]): RegistryPin | null {
+  const pin = pins?.[branch.n];
+  if (!pin) return null;
+  return branch.movedAt && pin.checkedAt < branch.movedAt.slice(0, 10) ? null : pin;
 }
 
 // Uruguay con un margen: un punto afuera es un tipeo (lat/lng invertidos, signo perdido).

@@ -3,7 +3,7 @@
 import type { RegistryEvent, StoredBranch } from "./diff";
 import { institutionUrl } from "./fetch";
 import { normalizeWebsite } from "./parse";
-import type { RegistryResearch } from "./research";
+import { branchPin, type RegistryResearch } from "./research";
 import type { RegistryMeta, StoredInstitutionDoc } from "./store";
 
 /** Clave de Redis de `GET /bcu-registry`. El job la borra al guardar, para que la API no sirva media hora la lectura anterior. */
@@ -55,8 +55,8 @@ export interface RegistryResponse {
   events: RegistryEvent[];
 }
 
-// El punto del registro manda; si no hay, el verificado a mano en research.json (`pins`).
-const branchOut = (b: StoredBranch, pins: RegistryResearch["pins"]): RegistryBranchOut => ({
+// El punto verificado a mano en research.json (`pins`) manda; si no hay, el del registro.
+const branchOut = (b: StoredBranch, point: { lat: number; lng: number } | null): RegistryBranchOut => ({
   n: b.n,
   name: b.name,
   address: b.address,
@@ -68,8 +68,8 @@ const branchOut = (b: StoredBranch, pins: RegistryResearch["pins"]): RegistryBra
   status: b.status,
   firstSeenAt: b.firstSeenAt,
   closedSeenAt: b.closedSeenAt,
-  lat: b.geo ? b.geo.lat : (pins?.[b.n]?.lat ?? null),
-  lng: b.geo ? b.geo.lng : (pins?.[b.n]?.lng ?? null),
+  lat: point?.lat ?? null,
+  lng: point?.lng ?? null,
 });
 
 export function buildRegistryResponse(
@@ -100,7 +100,7 @@ export function buildRegistryResponse(
         origin,
         hasRates: !!origin && activeOrigins.has(origin),
         research: r,
-        branches: (d.branches ?? []).map((b) => branchOut(b, r?.pins)).sort((a, b) => Number(a.n) - Number(b.n)),
+        branches: (d.branches ?? []).map((b) => branchOut(b, branchPin(b, r?.pins) ?? b.geo)).sort((a, b) => Number(a.n) - Number(b.n)),
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name, "es"));
