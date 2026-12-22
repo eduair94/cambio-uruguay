@@ -663,6 +663,14 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/cambios-de-precio-uruguay',
     '/ciberlunes-y-black-friday-uruguay',
   ],
+  // Quien mira paneles está por pagar una obra grande en su casa: cómo financiarla, y qué hacer si
+  // sale mal. La factura de UTE no va: es de su mismo tema y ya la muestra «Más sobre este tema».
+  '/paneles-solares-uruguay': [
+    '/mejores-prestamos-uruguay',
+    '/estafas-uruguay',
+    '/venta-viviendas-uruguay',
+    '/equipar-casa-uruguay',
+  ],
   '/computadoras-usadas-uruguay': [
     '/estafas-uruguay',
     '/ciberlunes-y-black-friday-uruguay',

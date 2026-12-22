@@ -1,6 +1,7 @@
 // A dated editorial directory. Reading a page again does not prove its tariff is still valid.
 // Keep quoted units, vehicle dimensions, coverage and source URLs intact; never synthesize a
 // national average from hourly moves, item assembly and storage plans.
+import { contactHref } from './contactHref'
 import snapshot from './movingServicesData.json'
 
 export const MOVING_REVIEWED = '2026-09-14'
@@ -395,19 +396,7 @@ export function filterMovingProviders(
 }
 
 /** A public contact is actionable only if its format is unambiguous. No guessed digit repairs. */
-export function movingContactHref(contact: MovingContact): string | undefined {
-  if (contact.kind === 'email') {
-    return /^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/.test(contact.value)
-      ? `mailto:${contact.value}`
-      : undefined
-  }
-  let number = contact.value.replace(/[\s().-]/g, '')
-  if (/^0[249]\d{7}$/.test(number)) number = `+598${number.slice(1)}`
-  else if (/^[24]\d{7}$/.test(number)) number = `+598${number}`
-  else if (/^598[249]\d{7}$/.test(number)) number = `+${number}`
-  if (!/^\+598[249]\d{7}$/.test(number)) return undefined
-  return contact.kind === 'whatsapp' ? `https://wa.me/${number.slice(1)}` : `tel:${number}`
-}
+export const movingContactHref: (contact: MovingContact) => string | undefined = contactHref
 
 export function movingEvidenceAge(accessedAt: string, today: string): number | null {
   const read = Date.parse(accessedAt)

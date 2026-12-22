@@ -1,0 +1,2293 @@
+{
+  "companies": [
+    {
+      "id": "voltia",
+      "name": "Voltia",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://voltia.com.uy/",
+      "base": "Montevideo",
+      "address": "Río Branco 1585, Montevideo",
+      "nationwide": true,
+      "covers": [],
+      "works": [
+        "Canelones",
+        "Montevideo",
+        "Maldonado",
+        "Colonia",
+        "San José",
+        "Lavalleja",
+        "Tacuarembó",
+        "Río Negro",
+        "Soriano"
+      ],
+      "serves": [
+        "residencial",
+        "empresas",
+        "agro"
+      ],
+      "does": [
+        "con-red",
+        "mantenimiento",
+        "tramite-ute"
+      ],
+      "brands": [
+        "Growatt",
+        "Huawei",
+        "Fronius",
+        "Victron",
+        "JA Solar",
+        "AE Solar"
+      ],
+      "publishesPrices": true,
+      "pricesText": "Precios de referencia con IVA e instalación.",
+      "warranty": "Paneles: 25 años de rendimiento (fabricante). 2 años de mantenimiento incluido. Garantía contra voladura de paneles si se mantiene la instalación.",
+      "financing": "0 % hasta 36 meses, o hasta 5 años con tasa, según su sitio.",
+      "financingSource": "https://voltia.com.uy/",
+      "contacts": [
+        {
+          "kind": "whatsapp",
+          "value": "092 365 636"
+        },
+        {
+          "kind": "email",
+          "value": "contacto@voltia.com.uy"
+        }
+      ],
+      "note": "Declara más de 80 instalaciones y opera desde 2022.",
+      "listed": [
+        {
+          "registry": "ute",
+          "as": null,
+          "departments": [
+            "Canelones"
+          ]
+        }
+      ],
+      "sources": [
+        "https://voltia.com.uy/",
+        "https://voltia.com.uy/cuanto-cuestan-paneles-solares-uruguay/",
+        "https://voltia.com.uy/sobre-nosotros/",
+        "https://voltia.com.uy/on-grid-off-grid-hibrido-uruguay/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "alternativas-sustentables",
+      "name": "Alternativas Sustentables",
+      "legalName": "Alternativas Sustentables S.A.",
+      "kind": "instaladora",
+      "website": "https://www.sustentables.com.uy/",
+      "base": "Montevideo",
+      "address": "Arenal Grande 2092, Montevideo",
+      "nationwide": true,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "sin-red",
+        "baterias",
+        "cargadores",
+        "tramite-ute"
+      ],
+      "brands": [
+        "Growatt",
+        "Trina Solar",
+        "Sonne",
+        "MUST"
+      ],
+      "publishesPrices": true,
+      "pricesText": "Sistemas completos y equipos sueltos.",
+      "warranty": null,
+      "financing": "Hasta 36 cuotas, según su sitio.",
+      "financingSource": "https://www.sustentables.com.uy/",
+      "contacts": [
+        {
+          "kind": "whatsapp",
+          "value": "097 304 896"
+        },
+        {
+          "kind": "phone",
+          "value": "2924 8008"
+        },
+        {
+          "kind": "email",
+          "value": "info@sustentables.com.uy"
+        }
+      ],
+      "note": "También vende bombas de calor. Declara más de 20 años de actividad.",
+      "listed": [
+        {
+          "registry": "ute",
+          "as": "ALTERNATIVAS SUSTENTABLES S.A.",
+          "departments": [
+            "Montevideo"
+          ]
+        },
+        {
+          "registry": "auder",
+          "as": null,
+          "departments": []
+        }
+      ],
+      "sources": [
+        "https://www.sustentables.com.uy/",
+        "https://www.sustentables.com.uy/soluciones/paneles-fvhogar/",
+        "https://www.sustentables.com.uy/soluciones/fuera-de-la-red/",
+        "https://www.sustentables.com.uy/tienda/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "ses",
+      "name": "SES",
+      "legalName": "SES Latam S.R.L.",
+      "kind": "instaladora",
+      "website": "https://www.seslatam.com/",
+      "base": "Canelones",
+      "address": "Dr. Baltasar Brum 711, Las Piedras, Canelones",
+      "nationwide": true,
+      "covers": [],
+      "works": [
+        "Salto",
+        "Canelones",
+        "Montevideo",
+        "Maldonado",
+        "Paysandú",
+        "Colonia"
+      ],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "sin-red",
+        "baterias",
+        "cargadores",
+        "mantenimiento",
+        "tramite-ute"
+      ],
+      "brands": [
+        "FIMER",
+        "Jinko",
+        "Kraper"
+      ],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": "Paneles: 25 años de garantía de fábrica en generación.",
+      "financing": "Hasta el 100 % en hasta 36 meses a 0 %, según su sitio. Menciona convenios con BBVA, Scotiabank e Itaú.",
+      "financingSource": "https://www.seslatam.com/",
+      "contacts": [
+        {
+          "kind": "whatsapp",
+          "value": "092 085 025"
+        },
+        {
+          "kind": "phone",
+          "value": "2366 3905"
+        },
+        {
+          "kind": "email",
+          "value": "info@seslatam.com"
+        }
+      ],
+      "note": "También gestiona proyectos con beneficios de la COMAP.",
+      "listed": [
+        {
+          "registry": "ute",
+          "as": "SES LATAM S.R.L.",
+          "departments": [
+            "Canelones"
+          ]
+        },
+        {
+          "registry": "miem-2021",
+          "as": null,
+          "departments": []
+        }
+      ],
+      "sources": [
+        "https://www.seslatam.com/",
+        "https://www.seslatam.com/contacto/",
+        "https://www.seslatam.com/servicios/instalaciones-fotovoltaicas/",
+        "https://www.seslatam.com/preguntas/ofrecen-financiacion-en-que-consiste-la-financiacion-de-sistemas-fotovoltaicos/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "tgc-trisol",
+      "name": "TGC – The Green Company (Trisol)",
+      "legalName": "The Green Company S.R.L.",
+      "kind": "instaladora",
+      "website": "https://tgc.uy/",
+      "base": "Montevideo",
+      "address": "Estivao 1884, Buceo, Montevideo",
+      "nationwide": false,
+      "covers": [
+        "Montevideo"
+      ],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "sin-red",
+        "baterias",
+        "bombeo",
+        "tramite-ute"
+      ],
+      "brands": [
+        "Growatt",
+        "Trisol",
+        "Unitech",
+        "MPP Solar",
+        "Kaise",
+        "Restarsolar",
+        "Amerisolar"
+      ],
+      "publishesPrices": true,
+      "pricesText": "Tres sistemas on-grid instalados, con IVA, y equipos sueltos.",
+      "warranty": "1 año en la ficha de los sistemas on-grid.",
+      "financing": "0 % hasta 36 cuotas y hasta el 100 %, sujeto a aprobación. Pago directo: 50 %, 40 % y 10 %.",
+      "financingSource": "https://tgc.uy/",
+      "contacts": [
+        {
+          "kind": "whatsapp",
+          "value": "098 732 827"
+        },
+        {
+          "kind": "phone",
+          "value": "2035 1111"
+        },
+        {
+          "kind": "email",
+          "value": "ventas@tgc.uy"
+        }
+      ],
+      "note": "Los viáticos incluidos en sus precios cubren sólo Montevideo; no publica si trabaja en otros departamentos.",
+      "listed": [
+        {
+          "registry": "ute",
+          "as": "THE GREEN COMPANY S.R.L.",
+          "departments": [
+            "Montevideo"
+          ]
+        }
+      ],
+      "sources": [
+        "https://tgc.uy/",
+        "https://tgc.uy/producto/sistema-3kwh-on-grid-completo/",
+        "https://tgc.uy/blog/financiamiento-de-instalaciones-solares-en-uruguay/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "tiempo-al-tiempo",
+      "name": "Tiempo al Tiempo",
+      "legalName": "Tiempoaltiempo SRL",
+      "kind": "instaladora",
+      "website": "https://www.tiempoaltiempo.com.uy/",
+      "base": null,
+      "address": null,
+      "nationwide": false,
+      "covers": [
+        "Montevideo"
+      ],
+      "works": [],
+      "serves": [
+        "residencial"
+      ],
+      "does": [
+        "con-red",
+        "sin-red",
+        "baterias",
+        "tramite-ute"
+      ],
+      "brands": [
+        "Growatt",
+        "Unitech",
+        "Epever"
+      ],
+      "publishesPrices": true,
+      "pricesText": "Dos sistemas on-grid instalados.",
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "094 242 432"
+        },
+        {
+          "kind": "email",
+          "value": "ventas@tiempoaltiempo.com.uy"
+        }
+      ],
+      "note": "El flete incluido llega a Montevideo y la zona metropolitana cercana; más lejos se cotiza. Incluye una visita de chequeo al año. Factura la tienda online de Nexolar.",
+      "listed": [],
+      "sources": [
+        "https://www.tiempoaltiempo.com.uy/",
+        "https://www.tiempoaltiempo.com.uy/producto/sistema-fotovoltaico-on-grid-de-3-kw-llave-en-mano/",
+        "https://nexolar.uy/tienda/terminos-y-condiciones/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "renergy",
+      "name": "Renergy",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://www.renergy.com.uy/",
+      "base": "Montevideo",
+      "address": "Cno. O'Higgins 8926, Montevideo",
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "hibrido",
+        "sin-red",
+        "baterias",
+        "mantenimiento"
+      ],
+      "brands": [
+        "Blue Carbon",
+        "Growatt",
+        "Sorotec",
+        "Green Sun"
+      ],
+      "publishesPrices": true,
+      "pricesText": "Paneles, inversores, baterías y kits para instalar por cuenta propia.",
+      "warranty": null,
+      "financing": "A pedido; no publica las condiciones.",
+      "financingSource": "https://www.renergy.com.uy/",
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "096 662 059"
+        },
+        {
+          "kind": "phone",
+          "value": "097 853 686"
+        },
+        {
+          "kind": "email",
+          "value": "info@renergy.com.uy"
+        }
+      ],
+      "note": "Declara actividad desde 2021. También vende iluminación.",
+      "listed": [],
+      "sources": [
+        "https://www.renergy.com.uy/",
+        "https://www.renergy.com.uy/categoria/kits-solares/",
+        "https://www.renergy.com.uy/categoria/inversores/",
+        "https://www.renergy.com.uy/categoria/baterias/",
+        "https://www.renergy.com.uy/categoria/paneles-solares/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "nexolar",
+      "name": "Nexolar",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://nexolar.uy/",
+      "base": "Montevideo",
+      "address": "Av. Mariscal Francisco Solano López 1632, Montevideo",
+      "nationwide": true,
+      "covers": [],
+      "works": [
+        "Montevideo",
+        "Colonia",
+        "Lavalleja",
+        "Paysandú"
+      ],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "hibrido",
+        "sin-red",
+        "baterias",
+        "cargadores",
+        "tramite-ute"
+      ],
+      "brands": [
+        "Fronius",
+        "Growatt",
+        "JA Solar",
+        "Victron",
+        "Luxor",
+        "Resun"
+      ],
+      "publishesPrices": true,
+      "pricesText": "Kits on-grid, paneles e inversores, sin instalación.",
+      "warranty": "«Garantía oficial escrita» del fabricante; plazo no publicado.",
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "whatsapp",
+          "value": "096 600 333"
+        }
+      ],
+      "note": "Su tienda online la factura Tiempoaltiempo SRL.",
+      "listed": [],
+      "sources": [
+        "https://nexolar.uy/",
+        "https://nexolar.uy/tienda/categoria/kit-solar/",
+        "https://nexolar.uy/tienda/terminos-y-condiciones/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "electrosol",
+      "name": "Electrosol",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://electrosol.uy/",
+      "base": null,
+      "address": null,
+      "nationwide": true,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas",
+        "agro"
+      ],
+      "does": [
+        "con-red",
+        "hibrido",
+        "sin-red",
+        "baterias",
+        "tramite-ute"
+      ],
+      "brands": [
+        "Longi",
+        "JA Solar",
+        "Huawei",
+        "Growatt"
+      ],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": "Paneles: 25 años de rendimiento.",
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "095 045 744"
+        },
+        {
+          "kind": "email",
+          "value": "electrosoluy@gmail.com"
+        }
+      ],
+      "note": "Dice priorizar la zona metropolitana.",
+      "listed": [],
+      "sources": [
+        "https://electrosol.uy/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "electrotecnia-rocha",
+      "name": "Electrotecnia",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://electrotecnia.uy/",
+      "base": "Rocha",
+      "address": "Plaza las Banderas, Ruta 9 km 209, Rocha",
+      "nationwide": false,
+      "covers": [
+        "Rocha",
+        "Maldonado"
+      ],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas",
+        "agro"
+      ],
+      "does": [
+        "con-red",
+        "sin-red",
+        "baterias",
+        "bombeo"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "whatsapp",
+          "value": "099 860 062"
+        },
+        {
+          "kind": "email",
+          "value": "info@electrotecnia.uy"
+        }
+      ],
+      "note": "Declara actividad desde 2001. Otros departamentos, a consultar.",
+      "listed": [],
+      "sources": [
+        "https://electrotecnia.uy/energia-solar-fotovoltaica/",
+        "https://electrotecnia.uy/contacto/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "tienda-solar",
+      "name": "Tienda Solar",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://tiendasolar.uy/",
+      "base": "Montevideo",
+      "address": "Dr. José Pugnalini 1832, Montevideo",
+      "nationwide": false,
+      "covers": [],
+      "works": [
+        "Maldonado",
+        "Rocha",
+        "Salto"
+      ],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "hibrido",
+        "sin-red",
+        "baterias",
+        "bombeo",
+        "mantenimiento",
+        "tramite-ute"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "whatsapp",
+          "value": "099 760 160"
+        },
+        {
+          "kind": "phone",
+          "value": "2202 7259"
+        },
+        {
+          "kind": "email",
+          "value": "comercial@tiendasolar.uy"
+        }
+      ],
+      "note": null,
+      "listed": [
+        {
+          "registry": "ute",
+          "as": null,
+          "departments": [
+            "Montevideo"
+          ]
+        }
+      ],
+      "sources": [
+        "https://tiendasolar.uy/",
+        "https://tiendasolar.uy/contacto/",
+        "https://tiendasolar.uy/kits-solares"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "digital-world",
+      "name": "Digital World",
+      "legalName": "Digital World SRL",
+      "kind": "instaladora",
+      "website": "https://digitalworld.com.uy/",
+      "base": "Montevideo",
+      "address": "Paysandú 1325, Montevideo",
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "mantenimiento",
+        "tramite-ute"
+      ],
+      "brands": [
+        "Growatt"
+      ],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": "Paneles: 25 años. Inversor: 3 años.",
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "whatsapp",
+          "value": "092 372 020"
+        },
+        {
+          "kind": "phone",
+          "value": "2902 1052"
+        }
+      ],
+      "note": "Menciona los trámites ante UTE y el MIEM.",
+      "listed": [
+        {
+          "registry": "ute",
+          "as": "DIGITAL WORLD SRL",
+          "departments": [
+            "Montevideo"
+          ]
+        }
+      ],
+      "sources": [
+        "https://digitalworld.com.uy/paneles-solares-en-uruguay/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "renovables-del-norte",
+      "name": "Renovables del Norte",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://renovablesdelnorte.com.uy/",
+      "base": "Salto",
+      "address": "Agraciada 139, Salto",
+      "nationwide": true,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "mantenimiento",
+        "tramite-ute"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": "Inversor: 5 años.",
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "091 282 188"
+        }
+      ],
+      "note": "Declara autorización de UTE categoría B.",
+      "listed": [
+        {
+          "registry": "miem-2021",
+          "as": null,
+          "departments": []
+        },
+        {
+          "registry": "auder",
+          "as": null,
+          "departments": []
+        }
+      ],
+      "sources": [
+        "https://renovablesdelnorte.com.uy/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "salto-instalaciones",
+      "name": "Salto Instalaciones",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://saltoinstalaciones.com/",
+      "base": "Salto",
+      "address": null,
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "cargadores"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [],
+      "note": "Su foco principal son los cargadores para vehículos eléctricos. Declara técnico autorizado por UTE y más de 20 años de actividad.",
+      "listed": [],
+      "sources": [
+        "https://saltoinstalaciones.com/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "renovables-del-sur",
+      "name": "Renovables del Sur",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://www.renovablesdelsur.com.uy/",
+      "base": "Colonia",
+      "address": "Av. Armand Ugon 1317, Colonia Valdense, Colonia",
+      "nationwide": true,
+      "covers": [],
+      "works": [
+        "Colonia",
+        "Tacuarembó",
+        "Rivera",
+        "Durazno",
+        "Soriano",
+        "Treinta y Tres",
+        "Lavalleja",
+        "San José",
+        "Salto",
+        "Maldonado"
+      ],
+      "serves": [
+        "residencial",
+        "empresas",
+        "agro"
+      ],
+      "does": [
+        "con-red",
+        "hibrido",
+        "sin-red",
+        "baterias",
+        "bombeo",
+        "tramite-ute"
+      ],
+      "brands": [
+        "Longi",
+        "Huawei",
+        "Growatt",
+        "JA Solar",
+        "Bluetti"
+      ],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "091 617 823"
+        },
+        {
+          "kind": "phone",
+          "value": "092 887 524"
+        },
+        {
+          "kind": "phone",
+          "value": "4558 7057"
+        },
+        {
+          "kind": "email",
+          "value": "ventas@renovablesdelsur.com.uy"
+        }
+      ],
+      "note": "Declara actividad desde 2012.",
+      "listed": [
+        {
+          "registry": "ute",
+          "as": null,
+          "departments": [
+            "Colonia"
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.renovablesdelsur.com.uy/",
+        "https://www.renovablesdelsur.com.uy/galeria"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "cuadrotec",
+      "name": "Cuadrotec",
+      "legalName": "Cuadrotec SAS",
+      "kind": "instaladora",
+      "website": "https://www.cuadrotec.uy/",
+      "base": null,
+      "address": null,
+      "nationwide": true,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "sin-red",
+        "baterias",
+        "bombeo",
+        "cargadores"
+      ],
+      "brands": [
+        "Victron",
+        "EcoFlow",
+        "Lorentz"
+      ],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "whatsapp",
+          "value": "099 428 512"
+        },
+        {
+          "kind": "email",
+          "value": "cuadrotecsas@gmail.com"
+        }
+      ],
+      "note": "También hace tratamiento de agua.",
+      "listed": [],
+      "sources": [
+        "https://www.cuadrotec.uy/",
+        "https://www.cuadrotec.uy/off-grid"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "enerplus",
+      "name": "Enerplus",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://www.enerplus.uy/",
+      "base": "Durazno",
+      "address": null,
+      "nationwide": false,
+      "covers": [
+        "Durazno",
+        "Tacuarembó"
+      ],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "cargadores"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "098 485 118"
+        },
+        {
+          "kind": "phone",
+          "value": "093 950 680"
+        },
+        {
+          "kind": "email",
+          "value": "info@enerplus.uy"
+        }
+      ],
+      "note": "Atiende el centro del país. Declara actividad desde 2023. También hace solar térmica y auditorías.",
+      "listed": [],
+      "sources": [
+        "https://www.enerplus.uy/",
+        "https://elacontecer.com.uy/sociedad/docentes-utec-durazno-enerplus-energias-renovables/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "renovables-del-este",
+      "name": "Renovables Del Este",
+      "legalName": "Agua y Energía SAS",
+      "kind": "instaladora",
+      "website": "https://renovablesdeleste.com/",
+      "base": "Maldonado",
+      "address": null,
+      "nationwide": true,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "hibrido",
+        "sin-red",
+        "baterias",
+        "bombeo",
+        "cargadores"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [],
+      "note": "Declara más de 10 años de actividad.",
+      "listed": [],
+      "sources": [
+        "https://renovablesdeleste.com/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "silicon-plant",
+      "name": "Silicon Plant",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://siliconplant.com/",
+      "base": null,
+      "address": null,
+      "nationwide": false,
+      "covers": [],
+      "works": [
+        "Maldonado",
+        "Rocha",
+        "Canelones"
+      ],
+      "serves": [
+        "residencial",
+        "empresas",
+        "agro"
+      ],
+      "does": [
+        "con-red",
+        "sin-red",
+        "baterias"
+      ],
+      "brands": [
+        "Huawei"
+      ],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": "«25 años de garantía», sin detallar qué cubre.",
+      "financing": "Itaú: 0 % en dólares de 24 a 36 meses para personas; también cuotas fijas hasta 60 meses.",
+      "financingSource": "https://www.itau.com.uy/inst/financiacionSustentable.html",
+      "contacts": [
+        {
+          "kind": "whatsapp",
+          "value": "092 478 678"
+        },
+        {
+          "kind": "email",
+          "value": "proyecto@siliconplant.com"
+        }
+      ],
+      "note": "Las obras que muestra son de 15 a 50 kWp. Su cotizador avisa que no recomienda invertir con facturas de menos de $ 4.000 por mes.",
+      "listed": [],
+      "sources": [
+        "https://siliconplant.com/",
+        "https://siliconplant.com/presupuesto",
+        "https://www.itau.com.uy/inst/financiacionSustentable.html"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "solco",
+      "name": "Solco",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://www.solco.com.uy/",
+      "base": null,
+      "address": null,
+      "nationwide": true,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas",
+        "agro"
+      ],
+      "does": [
+        "sin-red",
+        "baterias"
+      ],
+      "brands": [
+        "Victron",
+        "Fronius",
+        "Bergey"
+      ],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [],
+      "note": "Declara actividad desde 1979. Distribuye Victron e importa Fronius.",
+      "listed": [
+        {
+          "registry": "miem-2021",
+          "as": null,
+          "departments": []
+        }
+      ],
+      "sources": [
+        "https://www.solco.com.uy/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "smart-green",
+      "name": "Smart Green Uruguay",
+      "legalName": "SGU S.A.",
+      "kind": "instaladora",
+      "website": "http://www.smartgreenuruguay.com.uy/",
+      "base": "Montevideo",
+      "address": null,
+      "nationwide": true,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas",
+        "agro"
+      ],
+      "does": [
+        "con-red"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "2359 7713"
+        },
+        {
+          "kind": "email",
+          "value": "contacto@smartgreenuruguay.com.uy"
+        }
+      ],
+      "note": null,
+      "listed": [
+        {
+          "registry": "ute",
+          "as": "SGU S.A.",
+          "departments": [
+            "Montevideo"
+          ]
+        },
+        {
+          "registry": "miem-2021",
+          "as": null,
+          "departments": []
+        },
+        {
+          "registry": "auder",
+          "as": null,
+          "departments": []
+        }
+      ],
+      "sources": [
+        "http://www.smartgreenuruguay.com.uy/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "psi",
+      "name": "PSI – Portal Sur Ingeniería",
+      "legalName": "Portal Sur S.R.L.",
+      "kind": "instaladora",
+      "website": "http://www.psi.com.uy/",
+      "base": "Montevideo",
+      "address": "Cno. Carrasco 5902, Montevideo",
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "baterias",
+        "mantenimiento"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "2628 8438"
+        },
+        {
+          "kind": "email",
+          "value": "contacto@psi.com.uy"
+        }
+      ],
+      "note": "Declara más de 70 plantas; su foco es industrial y comercial.",
+      "listed": [
+        {
+          "registry": "ute",
+          "as": "PORTAL SUR S.R.L.",
+          "departments": [
+            "Montevideo"
+          ]
+        },
+        {
+          "registry": "miem-2021",
+          "as": null,
+          "departments": []
+        }
+      ],
+      "sources": [
+        "http://www.psi.com.uy/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "renovables-sa",
+      "name": "Renovables S.A.",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://www.renovables.com.uy/",
+      "base": "Canelones",
+      "address": "Ruta 6 km 24.500, Toledo, Canelones",
+      "nationwide": false,
+      "covers": [],
+      "works": [
+        "Montevideo",
+        "Flores",
+        "San José",
+        "Canelones",
+        "Maldonado",
+        "Colonia",
+        "Florida",
+        "Salto",
+        "Tacuarembó",
+        "Paysandú",
+        "Soriano"
+      ],
+      "serves": [
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "baterias",
+        "mantenimiento"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "whatsapp",
+          "value": "092 475 958"
+        },
+        {
+          "kind": "phone",
+          "value": "092 556 089"
+        },
+        {
+          "kind": "phone",
+          "value": "2296 3504"
+        },
+        {
+          "kind": "email",
+          "value": "ventas@renovables.com.uy"
+        }
+      ],
+      "note": "También hace eólica, geotérmica y biomasa. Su sitio no dice si toma obras en casas.",
+      "listed": [
+        {
+          "registry": "auder",
+          "as": null,
+          "departments": []
+        }
+      ],
+      "sources": [
+        "https://www.renovables.com.uy/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "ergo",
+      "name": "Ergo",
+      "legalName": "Ergo Soluciones Energéticas",
+      "kind": "instaladora",
+      "website": "https://www.ergo.com.uy/",
+      "base": "Montevideo",
+      "address": "Av. Brasil 2420/402, Montevideo",
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "baterias",
+        "cargadores"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [],
+      "note": "Su foco son las empresas; su sitio no dice si toma obras en casas.",
+      "listed": [
+        {
+          "registry": "ute",
+          "as": "ERGO SOLUCIONES ENERGETICAS",
+          "departments": [
+            "Montevideo"
+          ]
+        },
+        {
+          "registry": "auder",
+          "as": null,
+          "departments": []
+        }
+      ],
+      "sources": [
+        "https://www.ergo.com.uy/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "ingenius",
+      "name": "Ingenius",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://www.ingenius.com.uy/",
+      "base": "Montevideo",
+      "address": null,
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [],
+      "does": [
+        "con-red",
+        "sin-red"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [],
+      "note": "El contenido de su sitio tiene varios años.",
+      "listed": [
+        {
+          "registry": "miem-2021",
+          "as": null,
+          "departments": []
+        }
+      ],
+      "sources": [
+        "https://www.ingenius.com.uy/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "sunergys",
+      "name": "Sunergys",
+      "legalName": "Sunergy Group SAS",
+      "kind": "instaladora",
+      "website": "https://sunergys.com/",
+      "base": "Montevideo",
+      "address": "Havre 2210, Montevideo",
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas",
+        "agro"
+      ],
+      "does": [
+        "con-red"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "095 898 008"
+        },
+        {
+          "kind": "email",
+          "value": "contacto@sunergys.com"
+        }
+      ],
+      "note": null,
+      "listed": [
+        {
+          "registry": "ute",
+          "as": "SUNERGY GROUP SAS",
+          "departments": [
+            "Montevideo"
+          ]
+        }
+      ],
+      "sources": [
+        "https://sunergys.com/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "ecoeficiente",
+      "name": "Ecoeficiente",
+      "legalName": "Rodríguez Passano S.R.L.",
+      "kind": "instaladora",
+      "website": "https://ecoeficiente.com.uy/",
+      "base": "Montevideo",
+      "address": "San Martín 3622, Montevideo",
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "sin-red"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "email",
+          "value": "proyectos@ecoeficiente.com.uy"
+        }
+      ],
+      "note": "También vende bombas de calor.",
+      "listed": [
+        {
+          "registry": "ute",
+          "as": "RODRIGUEZ PASSANO S.R.L.",
+          "departments": [
+            "Canelones"
+          ]
+        }
+      ],
+      "sources": [
+        "https://ecoeficiente.com.uy/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "mb-uruguay",
+      "name": "MB Uruguay",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "https://www.mburuguay.com.uy/",
+      "base": null,
+      "address": null,
+      "nationwide": false,
+      "covers": [],
+      "works": [
+        "Maldonado"
+      ],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "hibrido",
+        "sin-red",
+        "baterias",
+        "bombeo"
+      ],
+      "brands": [
+        "Komaes",
+        "EPSolar",
+        "Kaise",
+        "Ultracell"
+      ],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "whatsapp",
+          "value": "097 373 859"
+        },
+        {
+          "kind": "phone",
+          "value": "2505 7414"
+        },
+        {
+          "kind": "email",
+          "value": "mburuguay@mburuguay.com.uy"
+        }
+      ],
+      "note": "Declara actividad desde 1984. Tiene tienda y hace obras.",
+      "listed": [
+        {
+          "registry": "ute",
+          "as": "TAVOLUX S.A.",
+          "departments": [
+            "Montevideo"
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.mburuguay.com.uy/",
+        "http://mburuguay.com.uy/noticias/noticias_masinfo.php?id=141"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "electrosistemas",
+      "name": "Electrosistemas",
+      "legalName": "Electrosistemas S.A.",
+      "kind": "instaladora",
+      "website": "https://www.electrosistemas.com.uy/",
+      "base": "Montevideo",
+      "address": "Zum Felde 1989, Montevideo",
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": "Itaú: 0 % en dólares de 24 a 36 meses para personas.",
+      "financingSource": "https://www.itau.com.uy/inst/financiacionSustentable.html",
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "2613 8514"
+        },
+        {
+          "kind": "email",
+          "value": "electrosistemas@electrosistemas.com.uy"
+        }
+      ],
+      "note": "Su oferta de microgeneración figura en la página de financiación de Itaú. Tiene un centro regional en Mercedes (Soriano).",
+      "listed": [
+        {
+          "registry": "ute",
+          "as": "ELECTROSISTEMAS S.A",
+          "departments": [
+            "Montevideo"
+          ]
+        },
+        {
+          "registry": "miem-2021",
+          "as": null,
+          "departments": []
+        },
+        {
+          "registry": "auder",
+          "as": null,
+          "departments": []
+        }
+      ],
+      "sources": [
+        "https://www.electrosistemas.com.uy/",
+        "https://www.itau.com.uy/inst/financiacionSustentable.html"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "xdt",
+      "name": "XDT Ingeniería",
+      "legalName": null,
+      "kind": "instaladora",
+      "website": "http://xdtingenieria.com.uy/",
+      "base": "Montevideo",
+      "address": "B. Pereira de la Luz 1055, Montevideo",
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "empresas"
+      ],
+      "does": [
+        "con-red"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "2628 2896"
+        },
+        {
+          "kind": "email",
+          "value": "xdt@xdtingenieria.com.uy"
+        }
+      ],
+      "note": "Hace consultoría e ingeniería, con foco en empresas.",
+      "listed": [
+        {
+          "registry": "ute",
+          "as": "XDT INGENIERIA S.R.L.",
+          "departments": [
+            "Montevideo"
+          ]
+        },
+        {
+          "registry": "miem-2021",
+          "as": null,
+          "departments": []
+        }
+      ],
+      "sources": [
+        "http://xdtingenieria.com.uy/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "enerlux",
+      "name": "Enerlux",
+      "legalName": null,
+      "kind": "equipos",
+      "website": "https://www.enerlux.com.uy/",
+      "base": "Florida",
+      "address": "Zona Franca Florida",
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [
+        "residencial",
+        "empresas"
+      ],
+      "does": [
+        "con-red",
+        "baterias"
+      ],
+      "brands": [
+        "SolarEdge",
+        "JA Solar",
+        "Soluna",
+        "Chiko"
+      ],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": "Inversores SolarEdge: 12 años.",
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "email",
+          "value": "contacto@enerlux.com.uy"
+        }
+      ],
+      "note": "Es distribuidora mayorista: su sitio no dice si instala en casas.",
+      "listed": [],
+      "sources": [
+        "https://www.enerlux.com.uy/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "terko",
+      "name": "Terko",
+      "legalName": null,
+      "kind": "equipos",
+      "website": "https://terko.com.uy/",
+      "base": "Montevideo",
+      "address": "Minas 1813, Montevideo",
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [],
+      "does": [
+        "sin-red",
+        "baterias",
+        "bombeo"
+      ],
+      "brands": [
+        "Terko"
+      ],
+      "publishesPrices": true,
+      "pricesText": "Kits de 12 V de 200, 300 y 1.000 W, para usos livianos.",
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "2924 6440"
+        }
+      ],
+      "note": "Vende equipos y bombas: su sitio no dice si instala.",
+      "listed": [],
+      "sources": [
+        "https://terko.com.uy/categoria-producto/energia-solar/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "energygreen",
+      "name": "Energygreen",
+      "legalName": null,
+      "kind": "equipos",
+      "website": "https://www.energygreen.com.uy/",
+      "base": "Montevideo",
+      "address": "Av. Gral. Flores 2860, Montevideo",
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [],
+      "does": [
+        "sin-red",
+        "baterias"
+      ],
+      "brands": [],
+      "publishesPrices": true,
+      "pricesText": "Baterías, inversores y paneles sueltos.",
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "2200 3377"
+        }
+      ],
+      "note": "Vende equipos: su sitio no dice si instala.",
+      "listed": [],
+      "sources": [
+        "https://www.energygreen.com.uy/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "abi-tecnologia",
+      "name": "ABI Tecnología",
+      "legalName": null,
+      "kind": "equipos",
+      "website": "https://abitecnologia.com/",
+      "base": null,
+      "address": null,
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [],
+      "does": [
+        "sin-red"
+      ],
+      "brands": [
+        "ABI"
+      ],
+      "publishesPrices": true,
+      "pricesText": "Paneles y soportes, en Mercado Libre.",
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [],
+      "note": "Es importadora, orientada a equipos sin red y camping.",
+      "listed": [],
+      "sources": [
+        "https://abitecnologia.com/"
+      ],
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "gianni",
+      "name": "Gianni",
+      "legalName": null,
+      "kind": "equipos",
+      "website": "https://www.gianni.com.uy/",
+      "base": null,
+      "address": null,
+      "nationwide": false,
+      "covers": [],
+      "works": [],
+      "serves": [],
+      "does": [
+        "bombeo"
+      ],
+      "brands": [],
+      "publishesPrices": false,
+      "pricesText": null,
+      "warranty": null,
+      "financing": null,
+      "financingSource": null,
+      "contacts": [],
+      "note": "Vende kits de bombeo solar.",
+      "listed": [],
+      "sources": [
+        "https://www.gianni.com.uy/product-category/energias-renovables/kit-energia-solar/"
+      ],
+      "checkedAt": "2026-12-21"
+    }
+  ],
+  "systems": [
+    {
+      "id": "renergy-ml-3kw",
+      "companyId": "renergy",
+      "product": "Sistema con red de 3 kW, 370 kWh por mes",
+      "min": 4850,
+      "max": 4850,
+      "from": false,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "installed": true,
+      "uteProcess": false,
+      "band3to6": false,
+      "usdPerKwp": null,
+      "kwpBasis": null,
+      "note": "Comparte página con el kit sin instalar de la misma empresa: mirá cuál estás viendo.",
+      "url": "https://www.mercadolibre.com.uy/kit-solar-on-grid-autoinstalable-370kw-mensuales/p/MLU2132559408",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "tgc-3kw",
+      "companyId": "tgc-trisol",
+      "product": "Sistema con red de 3 kW (inversor Growatt MIN 3000TL-X)",
+      "min": 7686,
+      "max": 7686,
+      "from": false,
+      "currency": "USD",
+      "vat": "incluido",
+      "installed": true,
+      "uteProcess": true,
+      "band3to6": false,
+      "usdPerKwp": null,
+      "kwpBasis": null,
+      "note": "Exige una potencia contratada de 5 kW o más. La visita técnica se cobra y después se descuenta.",
+      "url": "https://tgc.uy/producto/sistema-3kwh-on-grid-completo/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "tat-3kw",
+      "companyId": "tiempo-al-tiempo",
+      "product": "Sistema con red de 3 kW, 10 paneles de 315 W",
+      "min": 5900,
+      "max": 5900,
+      "from": false,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "installed": true,
+      "uteProcess": true,
+      "band3to6": true,
+      "usdPerKwp": {
+        "min": 1873,
+        "max": 1873
+      },
+      "kwpBasis": "kWp de paneles",
+      "note": "Flete a Montevideo y zona metropolitana cercana.",
+      "url": "https://www.tiempoaltiempo.com.uy/producto/sistema-fotovoltaico-on-grid-de-3-kw-llave-en-mano/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "tat-42kw",
+      "companyId": "tiempo-al-tiempo",
+      "product": "Sistema con red de 4,2 kW de paneles",
+      "min": 8200,
+      "max": 8200,
+      "from": false,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "installed": true,
+      "uteProcess": true,
+      "band3to6": true,
+      "usdPerKwp": {
+        "min": 1952,
+        "max": 1952
+      },
+      "kwpBasis": "kWp de paneles",
+      "note": "Flete a Montevideo y zona metropolitana cercana.",
+      "url": "https://www.tiempoaltiempo.com.uy/producto/sistema-fotovoltaico-on-grid-de-4-5-kw-llave-en-mano/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "tgc-42kw",
+      "companyId": "tgc-trisol",
+      "product": "Sistema con red de 4,2 kW (inversor Growatt MIN 4200TL-X)",
+      "min": 10248,
+      "max": 10248,
+      "from": false,
+      "currency": "USD",
+      "vat": "incluido",
+      "installed": true,
+      "uteProcess": false,
+      "band3to6": true,
+      "usdPerKwp": {
+        "min": 2440,
+        "max": 2440
+      },
+      "kwpBasis": "kW de inversor (kWp no publicado)",
+      "note": "La instalación se lee en la ficha del sistema de 3 kW; ésta sólo dice «completo».",
+      "url": "https://tgc.uy/producto/sistema-4-2kwh-on-grid-completo/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "as-51kwp",
+      "companyId": "alternativas-sustentables",
+      "product": "Sistema con red de 5,1 kWp",
+      "min": 7900,
+      "max": 7900,
+      "from": false,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "installed": true,
+      "uteProcess": true,
+      "band3to6": true,
+      "usdPerKwp": {
+        "min": 1549,
+        "max": 1549
+      },
+      "kwpBasis": "kWp publicado",
+      "note": "El alcance sale del resumen de un buscador, no de la publicación. Traslado a Montevideo y área metropolitana.",
+      "url": "https://www.mercadolibre.com.uy/sistema-solar-fotovoltaico-on-grid-casa-51-kwp/up/MLUU3435917394",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "ml-55kw",
+      "companyId": null,
+      "product": "Sistema con red de 5,5 kW, 745 kWh por mes",
+      "min": 6950,
+      "max": 6950,
+      "from": false,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "installed": true,
+      "uteProcess": false,
+      "band3to6": true,
+      "usdPerKwp": {
+        "min": 1264,
+        "max": 1264
+      },
+      "kwpBasis": "kW nominal del título",
+      "note": "La instalación surge sólo del título del aviso.",
+      "url": "https://www.mercadolibre.com.uy/kit-solar-fotovoltaico-on-grid-55kw-745kwh-mens-instalado/up/MLUU3760611435",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "voltia-10p",
+      "companyId": "voltia",
+      "product": "10 paneles de 550 a 630 W",
+      "min": 8000,
+      "max": 10000,
+      "from": false,
+      "currency": "USD",
+      "vat": "incluido",
+      "installed": true,
+      "uteProcess": true,
+      "band3to6": true,
+      "usdPerKwp": {
+        "min": 1270,
+        "max": 1818
+      },
+      "kwpBasis": "5,5–6,3 kWp calculado de cantidad × potencia de panel",
+      "note": "Rango de referencia de noviembre de 2026, no una oferta cerrada.",
+      "url": "https://voltia.com.uy/cuanto-cuestan-paneles-solares-uruguay/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "tgc-6kw",
+      "companyId": "tgc-trisol",
+      "product": "Sistema con red de 6 kW (inversor Growatt MIN 6000TL-X)",
+      "min": 14640,
+      "max": 14640,
+      "from": false,
+      "currency": "USD",
+      "vat": "incluido",
+      "installed": true,
+      "uteProcess": false,
+      "band3to6": true,
+      "usdPerKwp": {
+        "min": 2440,
+        "max": 2440
+      },
+      "kwpBasis": "kW de inversor (kWp no publicado)",
+      "note": "La instalación se lee en la ficha del sistema de 3 kW; ésta sólo dice «completo».",
+      "url": "https://tgc.uy/producto/sistema-6kwh-on-grid-completo/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "as-72kwp",
+      "companyId": "alternativas-sustentables",
+      "product": "Sistema de 7,2 kWp",
+      "min": 7200,
+      "max": 7200,
+      "from": true,
+      "currency": "USD",
+      "vat": "mas-iva",
+      "installed": false,
+      "uteProcess": false,
+      "band3to6": false,
+      "usdPerKwp": null,
+      "kwpBasis": null,
+      "note": "Sujeto a relevamiento.",
+      "url": "https://www.sustentables.com.uy/soluciones/paneles-fvhogar/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "as-102kwp",
+      "companyId": "alternativas-sustentables",
+      "product": "Sistema con red de 10,2 kWp",
+      "min": 10500,
+      "max": 10500,
+      "from": false,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "installed": false,
+      "uteProcess": false,
+      "band3to6": false,
+      "usdPerKwp": null,
+      "kwpBasis": null,
+      "note": null,
+      "url": "https://www.mercadolibre.com.uy/sistema-solar-fotovoltaico-on-grid-casa-102-kwp/up/MLUU3429158005",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "voltia-20p",
+      "companyId": "voltia",
+      "product": "20 paneles de 550 a 630 W",
+      "min": 15000,
+      "max": 17000,
+      "from": false,
+      "currency": "USD",
+      "vat": "incluido",
+      "installed": true,
+      "uteProcess": true,
+      "band3to6": false,
+      "usdPerKwp": null,
+      "kwpBasis": null,
+      "note": "Rango de referencia de noviembre de 2026, no una oferta cerrada.",
+      "url": "https://voltia.com.uy/cuanto-cuestan-paneles-solares-uruguay/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "voltia-4a8",
+      "companyId": "voltia",
+      "product": "Sistemas de 4 a 8 kWp",
+      "min": 8000,
+      "max": 15000,
+      "from": false,
+      "currency": "USD",
+      "vat": "incluido",
+      "installed": true,
+      "uteProcess": true,
+      "band3to6": false,
+      "usdPerKwp": null,
+      "kwpBasis": null,
+      "note": "Rango de referencia, no una oferta cerrada.",
+      "url": "https://voltia.com.uy/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "ml-400kwh",
+      "companyId": null,
+      "product": "Sistema con red para 400 kWh por mes",
+      "min": 5980,
+      "max": 5980,
+      "from": false,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "installed": true,
+      "uteProcess": false,
+      "band3to6": false,
+      "usdPerKwp": null,
+      "kwpBasis": null,
+      "note": "No publica la potencia.",
+      "url": "https://www.mercadolibre.com.uy/sistema-solar-on-grid-para-400kw-mensuales-instalado/up/MLUU2655810751",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "ml-500kwh",
+      "companyId": null,
+      "product": "Sistema con red para 500 kWh por mes",
+      "min": 6600,
+      "max": 6600,
+      "from": false,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "installed": true,
+      "uteProcess": false,
+      "band3to6": false,
+      "usdPerKwp": null,
+      "kwpBasis": null,
+      "note": "No publica la potencia.",
+      "url": "https://www.mercadolibre.com.uy/sistema-solar-on-grid-para-500kw-mensuales-instalado/up/MLUU2530136197",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "ml-600kwh",
+      "companyId": null,
+      "product": "Sistema con red para 600 kWh por mes",
+      "min": 7400,
+      "max": 7400,
+      "from": false,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "installed": true,
+      "uteProcess": false,
+      "band3to6": false,
+      "usdPerKwp": null,
+      "kwpBasis": null,
+      "note": "No publica la potencia.",
+      "url": "https://www.mercadolibre.com.uy/sistema-solar-on-grid-para-600kw-mensuales-instalado/up/MLUU2530192463",
+      "checkedAt": "2026-12-21"
+    }
+  ],
+  "kits": [
+    {
+      "id": "kit-1",
+      "companyId": "nexolar",
+      "product": "Con red, 3 kW: Growatt 3 kW + 6 JA Solar 620 W + estructura",
+      "type": "con-red",
+      "price": 3980,
+      "currency": "USD",
+      "vat": "incluido",
+      "note": "Incluye la estructura.",
+      "url": "https://nexolar.uy/tienda/producto/kit-solar-on-grid-3-kw-monofasico/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-2",
+      "companyId": "nexolar",
+      "product": "Con red, 5 kW: Fronius Primo 5 kW + 10 JA Solar 620 W + estructura",
+      "type": "con-red",
+      "price": 6800,
+      "currency": "USD",
+      "vat": "incluido",
+      "note": "Incluye la estructura.",
+      "url": "https://nexolar.uy/tienda/producto/kit-solar-on-grid-5-kw-monofasico/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-3",
+      "companyId": "nexolar",
+      "product": "Con red, 6 kW trifásico: Fronius Symo 6 kW + 12 paneles 620 W + estructura",
+      "type": "con-red",
+      "price": 7015,
+      "currency": "USD",
+      "vat": "incluido",
+      "note": "Incluye la estructura.",
+      "url": "https://nexolar.uy/tienda/producto/kit-solar-on-grid-6-kw-trifasico/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-4",
+      "companyId": "renergy",
+      "product": "Con red, 370 kWh por mes: 6 paneles 460 W + inversor 5 kW",
+      "type": "con-red",
+      "price": 1850,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "note": "No incluye la estructura.",
+      "url": "https://www.mercadolibre.com.uy/kit-solar-on-grid-autoinstalable-370kw-mensuales/p/MLU2132559408",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-5",
+      "companyId": "renergy",
+      "product": "232 kWh por mes: inversor de 4 kW y batería de litio de 2,56 kWh",
+      "type": "con-bateria",
+      "price": 2415,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "note": null,
+      "url": "https://www.renergy.com.uy/categoria/kits-solares/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-6",
+      "companyId": "renergy",
+      "product": "345 kWh por mes: inversor de 4 kW y batería de litio de 7,68 kWh",
+      "type": "con-bateria",
+      "price": 4220,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "note": null,
+      "url": "https://www.renergy.com.uy/categoria/kits-solares/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-7",
+      "companyId": "renergy",
+      "product": "464 kWh por mes: inversor de 4 kW y batería de litio de 7,68 kWh",
+      "type": "con-bateria",
+      "price": 4470,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "note": null,
+      "url": "https://www.renergy.com.uy/categoria/kits-solares/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-8",
+      "companyId": "renergy",
+      "product": "465 kWh por mes: inversor de 6 kW y batería de litio de 15,36 kWh",
+      "type": "con-bateria",
+      "price": 5599,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "note": null,
+      "url": "https://www.renergy.com.uy/categoria/kits-solares/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-9",
+      "companyId": "renergy",
+      "product": "465 kWh por mes: inversor de 6 kW y batería de litio de 5,12 kWh",
+      "type": "con-bateria",
+      "price": 3730,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "note": null,
+      "url": "https://www.renergy.com.uy/categoria/kits-solares/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-10",
+      "companyId": "renergy",
+      "product": "1.160 kWh por mes: inversor de 13 kW y batería de litio de 30,72 kWh",
+      "type": "con-bateria",
+      "price": 11590,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "note": null,
+      "url": "https://www.renergy.com.uy/categoria/kits-solares/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-11",
+      "companyId": "renergy",
+      "product": "700 kWh por mes: inversor de 5,5 kW y batería de litio de 15,36 kWh",
+      "type": "con-bateria",
+      "price": 6100,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "note": null,
+      "url": "https://www.renergy.com.uy/categoria/kits-solares/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-12",
+      "companyId": "renergy",
+      "product": "700 kWh por mes: inversor de 6,5 kW y batería de litio de 15,36 kWh",
+      "type": "con-bateria",
+      "price": 6199,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "note": null,
+      "url": "https://www.renergy.com.uy/categoria/kits-solares/",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-13",
+      "companyId": null,
+      "product": "Sin red, 390 kWh por mes con litio",
+      "type": "sin-red",
+      "price": 3650,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "note": null,
+      "url": "https://www.mercadolibre.com.uy/kit-solar-completo-off-grid-390kw-mensuales-litio-lifepo4/up/MLUU2436133253",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-14",
+      "companyId": null,
+      "product": "Sin red, 270 kWh por mes, 3,5 kW, con litio",
+      "type": "sin-red",
+      "price": 2970,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "note": null,
+      "url": "https://www.mercadolibre.com.uy/kit-solar-off-grid-autoinst-270kw-mens-inv-35k-bat-litio/up/MLUU2447369672",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-15",
+      "companyId": null,
+      "product": "Sin red, para cabaña, 2.000 W con litio",
+      "type": "sin-red",
+      "price": 1850,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "note": null,
+      "url": "https://www.mercadolibre.com.uy/kit-solar-fotovoltaico-casa-cabana-inver-2000w-bateria-litio/up/MLUU3129470948",
+      "checkedAt": "2026-12-21"
+    },
+    {
+      "id": "kit-16",
+      "companyId": null,
+      "product": "Sin red, para cabaña, 2.000 W",
+      "type": "sin-red",
+      "price": 1499,
+      "currency": "USD",
+      "vat": "sin-aclarar",
+      "note": null,
+      "url": "https://www.mercadolibre.com.uy/kit-solar-fotovoltaico-casa-cabana-inversor-2000w-off-grid/up/MLUU2441050584",
+      "checkedAt": "2026-12-21"
+    }
+  ]
+}

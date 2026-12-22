@@ -284,6 +284,18 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     fuente: 'relevado',
   },
   {
+    id: 'paneles-solares',
+    to: '/paneles-solares-uruguay',
+    familia: 'compras',
+    titulo: 'Paneles solares',
+    queCompara:
+      'Empresas que instalan o venden paneles solares, con lo que hacen, dónde trabajan y los precios que publican.',
+    icon: 'mdi-solar-power-variant-outline',
+    // La página imprime "{{ SOLAR_COMPANIES.length }} empresas" en su primera frase.
+    unidad: 'empresas',
+    fuente: 'curado',
+  },
+  {
     id: 'emprendimientos',
     to: '/emprendimientos-de-instagram-uruguay',
     familia: 'compras',
