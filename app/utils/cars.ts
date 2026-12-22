@@ -854,6 +854,12 @@ const grouped = (value: number): string =>
   Math.round(value)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+/**
+ * El aviso con su año, una sola vez: la mitad de los títulos ya lo traen («Toyota Corolla XEi 2018»).
+ */
+export const carTitleWithYear = (car: { title: string; year: number }): string =>
+  new RegExp(`(^|\\D)${car.year}(\\D|$)`).test(car.title) ? car.title : `${car.title} ${car.year}`
+
 export const formatCarUsd = (value: number): string => `US$\u00A0${grouped(value)}`
 export const formatCarKm = (km: number | null): string =>
   km === null ? 'km no informado' : `${grouped(km)}\u00A0km`

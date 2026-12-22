@@ -13,6 +13,7 @@ import {
   carsQueryParams,
   carsQueryWithout,
   carsSort,
+  carTitleWithYear,
   formatCarKm,
   formatCarUsd,
   normalizeCarsQuery,
@@ -400,5 +401,19 @@ describe('combustible múltiple', () => {
     // Quitar un chip no toca los demás filtros, tampoco los que son números.
     const budget = normalizeCarsQuery({ priceMax: '15000', yearMin: '2018', fuel: 'nafta' })
     expect(carsQueryWithout(budget, ['fuel'])).toMatchObject({ priceMax: 15000, yearMin: 2018 })
+  })
+})
+
+describe('carTitleWithYear', () => {
+  it('adds the year only when the advert does not already say it', () => {
+    expect(carTitleWithYear({ title: 'Suzuki Swift 1.2 GL', year: 2019 })).toBe(
+      'Suzuki Swift 1.2 GL 2019'
+    )
+    expect(carTitleWithYear({ title: 'Toyota Corolla XEi 2018', year: 2018 })).toBe(
+      'Toyota Corolla XEi 2018'
+    )
+    expect(carTitleWithYear({ title: 'Fiat Uno 120180 km', year: 2018 })).toBe(
+      'Fiat Uno 120180 km 2018'
+    )
   })
 })

@@ -54,7 +54,7 @@
               <ShareButtons
                 corner
                 :url="canonical"
-                :text="`${car.title} ${car.year}`"
+                :text="carTitleWithYear(car)"
                 :description="`${formatCarKm(car.km)} · ${formatCarPrice(car)}`"
               />
               <h1 class="cu-section-title cu-listing-title">{{ car.title }}</h1>
@@ -450,6 +450,7 @@ import {
   CAR_FUEL_LABELS,
   CAR_TRANSMISSION_LABELS,
   CARS_PATH,
+  carTitleWithYear,
   carMarketPath,
   carPath,
   formatCarDate,
@@ -675,12 +676,10 @@ const breadcrumbs = computed(() => [
   { title: data.value?.car.title ?? 'Aviso' },
 ])
 const canonical = computed(() => `https://cambio-uruguay.com${carPath(key.value)}`)
-const title = computed(() =>
-  car.value ? `${car.value.title} ${car.value.year}` : 'Aviso de auto usado'
-)
+const title = computed(() => (car.value ? carTitleWithYear(car.value) : 'Aviso de auto usado'))
 const description = computed(() =>
   car.value
-    ? `${car.value.title}, ${car.value.year}, ${formatCarKm(car.value.km)}: ${formatCarPrice(car.value)}. Comparado contra avisos iguales en Uruguay.`
+    ? `${carTitleWithYear(car.value)}, ${formatCarKm(car.value.km)}: ${formatCarPrice(car.value)}. Comparado contra avisos iguales en Uruguay.`
     : 'Aviso de auto usado en Uruguay.'
 )
 
