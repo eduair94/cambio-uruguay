@@ -14,21 +14,12 @@
         documento distinto: el <strong>cheque de pago diferido</strong>.
       </p>
 
-      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-file-document-alert-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">El dato que casi nadie sabe</div>
-            <p class="callout-text mb-0">
-              Recibir un cheque «en garantía» de un préstamo o de un alquiler
-              <strong>es delito</strong> en Uruguay, y no del que lo firma sino del que lo acepta o
-              lo exige. Está en el artículo 60 desde 1975, con pena de seis a veinticuatro meses de
-              prisión, y con condena penal la obligación que se quiso garantizar se extingue de
-              pleno derecho.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-file-document-alert-outline" label="El dato que casi nadie sabe">
+        Recibir un cheque «en garantía» de un préstamo o de un alquiler
+        <strong>es delito</strong> en Uruguay, y no del que lo firma sino del que lo acepta o lo
+        exige. Está en el artículo 60 desde 1975, con pena de seis a veinticuatro meses de prisión,
+        y con condena penal la obligación que se quiso garantizar se extingue de pleno derecho.
+      </KeyNote>
     </header>
 
     <!-- Plazos -->
@@ -202,15 +193,9 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="warn-card cu-surface pa-5 pa-md-6 mt-6">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-cash-refund" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Pagarlo apaga la causa, pero no siempre</div>
-            <p class="callout-text mb-0">{{ OFFENCE_EXTINCTION.text }}</p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-cash-refund" label="Pagarlo apaga la causa, pero no siempre" class="mt-6">
+        {{ OFFENCE_EXTINCTION.text }}
+      </KeyNote>
     </section>
 
     <!-- No publicamos -->
@@ -235,14 +220,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in CHEQUE_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <span class="font-weight-medium">{{ f.question }}</span>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="CHEQUE_FAQ" />
     </section>
 
     <!-- Related -->
@@ -259,20 +237,12 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-body-2 text-medium-emphasis mb-3">
-        Todo lo de arriba está contrastado artículo por artículo contra el texto actualizado del
-        {{ CHEQUE_LAW.kind }} {{ CHEQUE_LAW.number }} publicado en impo.com.uy, el {{ verifiedAt }}.
-        Es la norma vigente desde el 1.º de octubre de 1975 (art. 78). Esta página es informativa y
-        no sustituye el asesoramiento de un abogado.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in CHEQUE_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="CHEQUE_SOURCES">
+      Todo lo de arriba está contrastado artículo por artículo contra el texto actualizado del
+      {{ CHEQUE_LAW.kind }} {{ CHEQUE_LAW.number }} publicado en impo.com.uy, el {{ verifiedAt }}.
+      Es la norma vigente desde el 1.º de octubre de 1975 (art. 78). Esta página es informativa y no
+      sustituye el asesoramiento de un abogado.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -395,12 +365,10 @@ useHead(() => ({
 <style scoped>
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.section-intro,
-.sources-note {
+.section-intro {
   max-width: 72ch;
   margin-top: 0;
 }
-.callout-text,
 .deadline-case,
 .clause-label,
 .offence-label,
@@ -416,10 +384,6 @@ useHead(() => ({
 }
 .offence-detail {
   margin-top: 10px;
-}
-
-.warn-card {
-  background: rgba(var(--v-theme-primary), 0.06);
 }
 
 .deadline-figure {
@@ -453,8 +417,7 @@ useHead(() => ({
 .kind-table a,
 .clause-card a,
 .offence-card a,
-.step-article,
-.sources-list a {
+.step-article {
   color: var(--cu-primary-ink);
 }
 
@@ -496,14 +459,5 @@ useHead(() => ({
 }
 .withheld-item:last-child {
   border-bottom: none;
-}
-
-.sources-list {
-  padding-left: 18px;
-  margin-top: 0;
-}
-.sources-list li {
-  margin-top: 6px;
-  line-height: 1.5;
 }
 </style>

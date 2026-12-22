@@ -18,21 +18,13 @@
         <strong>siguen hasta el 30 de abril de 2027</strong>.
       </p>
 
-      <VCard class="clock-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-timer-sand" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Prórroga confirmada</div>
-            <p class="callout-text mb-0">
-              El <strong>Decreto 235/026</strong> mantiene los nueve puntos de gastronomía y turismo
-              <strong>hasta el 30 de abril de 2027</strong>. No bajaron a cinco el 1º de octubre de
-              2026. Para los locales de IVA Mínimo, la DGI mantiene el descuento de
-              <strong>7,38 %</strong> del total. Esta prórroga no modifica la rebaja general de dos
-              puntos. Fuentes de gastronomía consultadas el {{ gastronomyVerifiedAt }}.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-timer-sand" label="Prórroga confirmada">
+        El <strong>Decreto 235/026</strong> mantiene los nueve puntos de gastronomía y turismo
+        <strong>hasta el 30 de abril de 2027</strong>. No bajaron a cinco el 1º de octubre de 2026.
+        Para los locales de IVA Mínimo, la DGI mantiene el descuento de <strong>7,38 %</strong> del
+        total. Esta prórroga no modifica la rebaja general de dos puntos. Fuentes de gastronomía
+        consultadas el {{ gastronomyVerifiedAt }}.
+      </KeyNote>
     </header>
 
     <!-- Los dos regímenes -->
@@ -190,16 +182,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="item in IVA_TARJETA_FAQ" :key="item.question">
-          <VExpansionPanelTitle class="font-weight-medium">
-            {{ item.question }}
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <p class="faq-answer text-body-2 text-medium-emphasis mb-0">{{ item.answer }}</p>
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="IVA_TARJETA_FAQ" />
     </section>
 
     <!-- Fuentes -->
@@ -424,21 +407,12 @@ useHead(() => ({
 .formula-note {
   margin-top: 0;
 }
-.callout-text,
 .regime__detail,
 .regime__norm,
 .check__why,
 .check__what,
-.nonres__detail,
-.faq-answer {
+.nonres__detail {
   margin-top: 0;
-}
-
-.clock-card {
-  background: rgba(var(--v-theme-primary), 0.06);
-}
-.callout-text {
-  line-height: 1.6;
 }
 
 .regimes {
@@ -535,15 +509,5 @@ useHead(() => ({
 }
 .sources-list a:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-
-.faq-panels :deep(.v-expansion-panel-title) {
-  line-height: 1.5;
-  padding-top: 0.85rem;
-  padding-bottom: 0.85rem;
-  min-height: 3.25rem;
-}
-.faq-answer {
-  line-height: 1.7;
 }
 </style>

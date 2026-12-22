@@ -343,14 +343,7 @@
             </ul>
           </section>
 
-          <section aria-labelledby="bcu-fuentes">
-            <h2 id="bcu-fuentes" class="text-subtitle-2 font-weight-bold mb-2">Fuentes</h2>
-            <ul class="cu-sources cu-list cu-links">
-              <li v-for="source in BCU_OFFICIAL_LISTS" :key="source.url">
-                <a :href="source.url" target="_blank" rel="noopener">{{ source.label }}</a>
-              </li>
-            </ul>
-          </section>
+          <PageSources :sources="BCU_OFFICIAL_LISTS" />
         </VCol>
       </VRow>
     </VContainer>

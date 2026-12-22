@@ -224,20 +224,12 @@
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        La tabla de comisiones y el Point, contrastados contra mercadopago.com.uy el
-        {{ verifiedAt }}; el recargo por cuotas, los plazos y el retiro, contra su ayuda el
-        {{ helpVerifiedAt }}. El monto que vale es el que muestre tu cuenta: Mercado Pago puede
-        cambiar estos porcentajes sin aviso previo.
-      </p>
-      <ul class="sources-list">
-        <li v-for="src in MP_SOURCES" :key="src.url">
-          <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="MP_SOURCES">
+      La tabla de comisiones y el Point, contrastados contra mercadopago.com.uy el
+      {{ verifiedAt }}; el recargo por cuotas, los plazos y el retiro, contra su ayuda el
+      {{ helpVerifiedAt }}. El monto que vale es el que muestre tu cuenta: Mercado Pago puede
+      cambiar estos porcentajes sin aviso previo.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -405,19 +397,5 @@ useHead(() => ({
 }
 .not-told-list li:last-child {
   margin-bottom: 0;
-}
-.sources-list {
-  margin-top: 0;
-  padding-left: 1.1rem;
-}
-.sources-list li {
-  margin-bottom: 6px;
-}
-.sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-}
-.sources-list a:hover {
-  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

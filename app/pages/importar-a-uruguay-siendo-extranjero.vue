@@ -389,14 +389,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
           <h2 id="faq-title" class="section-heading">Preguntas frecuentes</h2>
         </div>
 
-        <VExpansionPanels variant="accordion" class="faq-panels">
-          <VExpansionPanel v-for="faq in faqs" :key="faq.q">
-            <VExpansionPanelTitle>{{ faq.q }}</VExpansionPanelTitle>
-            <VExpansionPanelText>
-              <p class="faq-answer mb-0">{{ faq.a }}</p>
-            </VExpansionPanelText>
-          </VExpansionPanel>
-        </VExpansionPanels>
+        <FaqPanels :items="faqs" />
       </section>
 
       <VCard variant="flat" class="sources-card pa-5 pa-sm-6 mt-8 mb-4">
@@ -1020,17 +1013,6 @@ useHead(() => ({
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 32px;
-}
-
-.faq-panels {
-  overflow: hidden;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
-}
-
-.faq-answer {
-  max-width: 75ch;
-  line-height: 1.7;
 }
 
 .sources-list {

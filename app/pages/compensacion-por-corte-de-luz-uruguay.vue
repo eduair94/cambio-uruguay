@@ -163,16 +163,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
           />
 
           <!-- 5. Fuentes -->
-          <section class="mt-8" aria-labelledby="fuentes-title">
-            <h2 id="fuentes-title" class="text-h5 font-weight-bold mb-3">Fuentes</h2>
-            <ul class="outage-list">
-              <li v-for="source in sources" :key="source.url">
-                <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">
-                  {{ source.label }}
-                </a>
-              </li>
-            </ul>
-          </section>
+          <PageSources :sources="sources" class="mt-8" />
 
           <!-- 6. Seguir -->
           <section class="mt-8" aria-labelledby="seguir-title">

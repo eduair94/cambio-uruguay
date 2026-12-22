@@ -17,23 +17,14 @@
         vas del trabajo cobrás la parte proporcional, con cualquier antigüedad.
       </p>
 
-      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-calendar-alert" color="primary" class="mr-3 mt-1" />
-          <div class="callout-body">
-            <div class="text-overline mb-2">Lo que cambia todos los años, y lo que no</div>
-            <p class="callout-text mb-0">
-              El tope de la <strong>primera cuota</strong> no cambia: la norma dice «dentro del mes
-              de junio», o sea el 30 de junio. Lo que sale cada año es el
-              <strong>decreto del Poder Ejecutivo</strong> que ejerce esa facultad —en 2026 se firmó
-              el {{ AGUINALDO_2026_DECREE.promulgatedOn }}— y que puede acortar el plazo de
-              diciembre: {{ AGUINALDO_2026_DECREE.wordingNote }} Por eso esta página lleva las
-              fechas con el número del decreto que las fija, y ninguna fecha que un organismo no
-              haya publicado.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-calendar-alert" label="Lo que cambia todos los años, y lo que no">
+        El tope de la <strong>primera cuota</strong> no cambia: la norma dice «dentro del mes de
+        junio», o sea el 30 de junio. Lo que sale cada año es el
+        <strong>decreto del Poder Ejecutivo</strong> que ejerce esa facultad —en 2026 se firmó el
+        {{ AGUINALDO_2026_DECREE.promulgatedOn }}— y que puede acortar el plazo de diciembre:
+        {{ AGUINALDO_2026_DECREE.wordingNote }} Por eso esta página lleva las fechas con el número
+        del decreto que las fija, y ninguna fecha que un organismo no haya publicado.
+      </KeyNote>
     </header>
 
     <!-- Las dos fechas -->
@@ -211,28 +202,24 @@
         </tbody>
       </VTable>
 
-      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-office-building-marker-outline" color="primary" class="mr-3 mt-1" />
-          <div class="callout-body">
-            <div class="text-overline mb-2">Dónde reclamar</div>
-            <p class="callout-text mb-2">
-              {{ AGUINALDO_COMPLAINT_CHANNEL.office }}, {{ AGUINALDO_COMPLAINT_CHANNEL.address }}.
-              {{ AGUINALDO_COMPLAINT_CHANNEL.hours }}.
-            </p>
-            <p class="callout-text mb-3">
-              Email: {{ AGUINALDO_COMPLAINT_CHANNEL.email }}. Teléfonos:
-              {{ AGUINALDO_COMPLAINT_CHANNEL.phones.join(', ') }}.
-            </p>
-            <p class="callout-text mb-3">{{ AGUINALDO_COMPLAINT_CHANNEL.onlyWhileEmployed }}</p>
-            <p class="callout-text mb-3">
-              {{ AGUINALDO_COMPLAINT_CHANNEL.afterLeaving }}
-              {{ AGUINALDO_COMPLAINT_CHANNEL.liquidations }}
-            </p>
-            <p class="callout-text mb-0">{{ AGUINALDO_COMPLAINT_CHANNEL.prescription }}</p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-office-building-marker-outline" label="Dónde reclamar">
+        <template #block>
+          <p>
+            {{ AGUINALDO_COMPLAINT_CHANNEL.office }}, {{ AGUINALDO_COMPLAINT_CHANNEL.address }}.
+            {{ AGUINALDO_COMPLAINT_CHANNEL.hours }}.
+          </p>
+          <p>
+            Email: {{ AGUINALDO_COMPLAINT_CHANNEL.email }}. Teléfonos:
+            {{ AGUINALDO_COMPLAINT_CHANNEL.phones.join(', ') }}.
+          </p>
+          <p>{{ AGUINALDO_COMPLAINT_CHANNEL.onlyWhileEmployed }}</p>
+          <p>
+            {{ AGUINALDO_COMPLAINT_CHANNEL.afterLeaving }}
+            {{ AGUINALDO_COMPLAINT_CHANNEL.liquidations }}
+          </p>
+          <p>{{ AGUINALDO_COMPLAINT_CHANNEL.prescription }}</p>
+        </template>
+      </KeyNote>
     </section>
 
     <!-- En negro -->
@@ -328,17 +315,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in AGUINALDO_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="AGUINALDO_FAQ" />
     </section>
 
     <!-- Related -->
@@ -367,20 +344,12 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-body-2 text-medium-emphasis mb-3">
-        Contrastado contra IMPO, el MTSS, el BPS y la DGI el {{ verifiedAt }}; el calendario de
-        diciembre y las preguntas de licencia, antigüedad y días, de nuevo el {{ seasonCheckedAt }}.
-        Esta página es informativa: las fechas de cada año las fija el decreto del año, y ante una
-        duda puntual vale lo que resuelva el organismo o el juez del caso.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in AGUINALDO_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="AGUINALDO_SOURCES">
+      Contrastado contra IMPO, el MTSS, el BPS y la DGI el {{ verifiedAt }}; el calendario de
+      diciembre y las preguntas de licencia, antigüedad y días, de nuevo el {{ seasonCheckedAt }}.
+      Esta página es informativa: las fechas de cada año las fija el decreto del año, y ante una
+      duda puntual vale lo que resuelva el organismo o el juez del caso.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -506,27 +475,14 @@ useHead(() => ({
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
 .section-intro,
-.formula-note,
-.sources-note {
+.formula-note {
   max-width: 72ch;
   margin-top: 0;
 }
-.callout-text,
 .note-text,
 .milestone__detail,
 .milestone__when {
   margin-top: 0;
-}
-
-/* Al lado del ícono: sin esto el correo del MTSS fija el ancho mínimo y la caja se corta en el
-   teléfono. */
-.callout-body {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.warn-card {
-  background: rgba(var(--v-theme-primary), 0.06);
 }
 .note-card {
   background: rgba(var(--v-theme-warning), 0.06);
@@ -594,17 +550,5 @@ useHead(() => ({
 }
 .section-intro a:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  margin-top: 0;
-}
-.sources-list li {
-  margin-bottom: 6px;
-  line-height: 1.5;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 </style>

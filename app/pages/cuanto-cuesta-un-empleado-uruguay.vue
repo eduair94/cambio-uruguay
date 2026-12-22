@@ -67,24 +67,17 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card pa-5 pa-md-6 mt-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-gift-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <p class="note-title mb-2">
-              El aguinaldo lleva {{ EMPLOYER_CESS_AGUINALDO_DISPLAY }}, no
-              {{ EMPLOYER_CESS_TOTAL_DISPLAY }}
-            </p>
-            <p class="mb-0">
-              Es la única asimetría de la cuenta, y conviene saberla antes de presupuestar
-              diciembre: el aguinaldo está excluido de la base del aporte <em>patronal</em> a FONASA
-              (Decreto 2/008, artículo 4), así que sobre esa partida el empleador paga el
-              jubilatorio, el FRL y el fondo de garantía, y no el 5 % de FONASA. Del lado del
-              trabajador no es igual: su aporte personal a FONASA sí grava el aguinaldo.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-gift-outline"
+        :title="`El aguinaldo lleva ${EMPLOYER_CESS_AGUINALDO_DISPLAY}, no ${EMPLOYER_CESS_TOTAL_DISPLAY}`"
+        class="mt-6"
+      >
+        Es la única asimetría de la cuenta, y conviene saberla antes de presupuestar diciembre: el
+        aguinaldo está excluido de la base del aporte <em>patronal</em> a FONASA (Decreto 2/008,
+        artículo 4), así que sobre esa partida el empleador paga el jubilatorio, el FRL y el fondo
+        de garantía, y no el 5 % de FONASA. Del lado del trabajador no es igual: su aporte personal
+        a FONASA sí grava el aguinaldo.
+      </KeyNote>
     </section>
 
     <section class="mb-8">
@@ -187,20 +180,10 @@
       </VRow>
     </section>
 
-    <section class="mb-4">
-      <h2 class="text-h6 font-weight-bold mb-2">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Cada tasa de esta página se contrastó con su fuente primaria el {{ verifiedAt }}. Los
-        enlaces van al texto del BPS o a la norma en IMPO, no a un resumen nuestro.
-      </p>
-      <ul class="sources">
-        <li v-for="source in EMPLOYER_COST_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer nofollow">
-            {{ source.label }}
-          </a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="EMPLOYER_COST_SOURCES" class="mb-4">
+      Cada tasa de esta página se contrastó con su fuente primaria el {{ verifiedAt }}. Los enlaces
+      van al texto del BPS o a la norma en IMPO, no a un resumen nuestro.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -400,16 +383,6 @@ useHead(() => ({
 
 .total-row td {
   border-top: 2px solid rgba(var(--v-border-color), 0.4);
-}
-
-.note-card {
-  border: 1px solid rgba(var(--v-theme-primary), 0.35);
-  background: rgba(var(--v-theme-primary), 0.06);
-}
-
-.note-title {
-  font-weight: 700;
-  margin-top: 0;
 }
 
 .limits {

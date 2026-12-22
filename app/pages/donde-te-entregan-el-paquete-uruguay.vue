@@ -159,14 +159,7 @@
     <!-- FAQ -->
     <section v-if="faqs.length" class="mb-8" aria-label="Preguntas frecuentes">
       <h2 class="section-heading mb-3">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="(faq, i) in faqs" :key="i">
-          <VExpansionPanelTitle class="font-weight-medium">{{ faq.q }}</VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <p class="text-body-2 text-medium-emphasis faq-answer mb-0">{{ faq.a }}</p>
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faqs" />
     </section>
 
     <!-- Fuentes -->
@@ -399,8 +392,7 @@ useHead({
 }
 
 .option-what,
-.option-detail,
-.faq-answer {
+.option-detail {
   line-height: 1.7;
 }
 
@@ -423,12 +415,5 @@ useHead({
 
 .source-kind {
   color: rgba(var(--v-theme-on-surface), 0.6);
-}
-
-.faq-panels :deep(.v-expansion-panel-title) {
-  line-height: 1.5;
-  padding-top: 0.85rem;
-  padding-bottom: 0.85rem;
-  min-height: 3.25rem;
 }
 </style>

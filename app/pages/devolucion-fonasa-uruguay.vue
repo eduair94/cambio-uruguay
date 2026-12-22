@@ -51,21 +51,12 @@
         </p>
       </VCard>
 
-      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-information-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo que casi todo el mundo entiende mal</div>
-            <p class="mb-0">
-              El tope no es un umbral de sueldo: es la suma del costo de tu cobertura de salud más
-              un 25 %. Los {{ money(latest.workerThreshold) }} que publica el BPS son el sueldo
-              desde el que te devuelven <em>si estás solo y tuviste cobertura los doce meses</em>.
-              Con hijos o cónyuge a cargo tu tope es más alto, así que podés ganar bastante más y no
-              tener devolución.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-information-outline" label="Lo que casi todo el mundo entiende mal">
+        El tope no es un umbral de sueldo: es la suma del costo de tu cobertura de salud más un 25
+        %. Los {{ money(latest.workerThreshold) }} que publica el BPS son el sueldo desde el que te
+        devuelven <em>si estás solo y tuviste cobertura los doce meses</em>. Con hijos o cónyuge a
+        cargo tu tope es más alto, así que podés ganar bastante más y no tener devolución.
+      </KeyNote>
     </header>
 
     <!-- La cuenta -->
@@ -459,18 +450,10 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Contrastado el {{ verifiedAt }}. Esta página es informativa: el monto que vale es el que
-        resuelve y publica el BPS.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in FONASA_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="FONASA_SOURCES">
+      Contrastado el {{ verifiedAt }}. Esta página es informativa: el monto que vale es el que
+      resuelve y publica el BPS.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -648,9 +631,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.warn-card {
-  background: rgba(var(--v-theme-primary), 0.06);
-}
 .consulta-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -684,22 +664,7 @@ useHead(() => ({
   font-weight: 700;
   opacity: 0.7;
 }
-.sources-list {
-  margin-top: 0;
-  padding-left: 1.1rem;
-}
-.sources-list li {
-  margin-bottom: 6px;
-}
-.sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-}
-.sources-list a:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 .path-card p,
-.warn-card p,
 .consulta-card p,
 .cobro-card p,
 .anticipo-card p {

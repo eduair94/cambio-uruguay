@@ -510,34 +510,16 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in BILLS_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="BILLS_FAQ" />
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Precios vigentes desde el {{ effectiveFrom }}. Los precios y tramos de UTE y OSE se
-        contrastaron el {{ verifiedAt }}; el bloque de preguntas y el alcance del saneamiento, el
-        {{ faqVerifiedAt }}. Esta página es informativa: la factura que manda UTE u OSE es la que
-        vale.
-      </p>
-      <ul class="sources-list cu-list cu-sources">
-        <li v-for="s in TARIFF_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="TARIFF_SOURCES">
+      Precios vigentes desde el {{ effectiveFrom }}. Los precios y tramos de UTE y OSE se
+      contrastaron el {{ verifiedAt }}; el bloque de preguntas y el alcance del saneamiento, el
+      {{ faqVerifiedAt }}. Esta página es informativa: la factura que manda UTE u OSE es la que
+      vale.
+    </PageSources>
   </VContainer>
 </template>
 

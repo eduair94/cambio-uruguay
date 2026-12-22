@@ -9,22 +9,18 @@
         <strong>dos palancas en la ley</strong> que casi nadie usa y que sí inclinan el caso.
       </p>
 
-      <VCard class="cu-panel thesis-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo primero</div>
-            <p class="mb-2">{{ DEFENSE_THESIS }}</p>
-            <p class="mb-0 text-body-2 cu-links">
-              Y a ese juez podés ir vos: hasta 100 UR, un reclamo de consumo tramita ante el Juzgado
-              de Paz sin asistencia letrada obligatoria (Ley 18.507). Está en
-              <NuxtLink :to="localePath('/reclamar-sin-abogado-uruguay')"
-                >reclamar sin abogado: hasta cuánto y por qué vía</NuxtLink
-              >, con el tope en pesos de hoy, el timbre del 1 % y los plazos de la audiencia.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-scale-balance" label="Lo primero">
+        <template #block>
+          <p>{{ DEFENSE_THESIS }}</p>
+          <p class="text-body-2 cu-links">
+            Y a ese juez podés ir vos: hasta 100 UR, un reclamo de consumo tramita ante el Juzgado
+            de Paz sin asistencia letrada obligatoria (Ley 18.507). Está en
+            <NuxtLink :to="localePath('/reclamar-sin-abogado-uruguay')"
+              >reclamar sin abogado: hasta cuánto y por qué vía</NuxtLink
+            >, con el tope en pesos de hoy, el timbre del 1 % y los plazos de la audiencia.
+          </p>
+        </template>
+      </KeyNote>
     </header>
 
     <!-- Powers -->
@@ -219,17 +215,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in DEFENSE_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="DEFENSE_FAQ" />
     </section>
 
     <!-- Related -->
@@ -247,19 +233,11 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Artículos, plazos y criterios contrastados el {{ verifiedAt }} con el texto de la Ley 17.250
-        y con las publicaciones del Ministerio de Economía y Finanzas. Es información de referencia,
-        no asesoramiento legal.
-      </p>
-      <ul class="sources-list cu-list cu-sources">
-        <li v-for="s in DEFENSE_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="DEFENSE_SOURCES">
+      Artículos, plazos y criterios contrastados el {{ verifiedAt }} con el texto de la Ley 17.250 y
+      con las publicaciones del Ministerio de Economía y Finanzas. Es información de referencia, no
+      asesoramiento legal.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -372,7 +350,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.thesis-card,
 .highlight-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
 }

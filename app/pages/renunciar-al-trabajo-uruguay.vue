@@ -16,22 +16,13 @@
         <strong>recargo automático del 10 %</strong> si no la pagan.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-cash-clock" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">El dato que casi nadie usa</div>
-            <p class="callout-text mb-0">
-              El recargo del 10 % corre <em>automáticamente</em>. El artículo 29 de la Ley 18.572
-              dispone que «la omisión de pago de los créditos laborales generará automáticamente,
-              desde su exigibilidad, un recargo del 10% sobre el monto del crédito adeudado»: no hay
-              que pedirlo, ni probar mala fe, ni esperar una sentencia que lo declare. Se suma por
-              el solo hecho de no haber pagado a tiempo, y quien liquida tarde suele no tenerlo
-              presente.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-cash-clock" label="El dato que casi nadie usa">
+        El recargo del 10 % corre <em>automáticamente</em>. El artículo 29 de la Ley 18.572 dispone
+        que «la omisión de pago de los créditos laborales generará automáticamente, desde su
+        exigibilidad, un recargo del 10% sobre el monto del crédito adeudado»: no hay que pedirlo,
+        ni probar mala fe, ni esperar una sentencia que lo declare. Se suma por el solo hecho de no
+        haber pagado a tiempo, y quien liquida tarde suele no tenerlo presente.
+      </KeyNote>
     </header>
 
     <RelatedInline class="mb-10" />
@@ -163,24 +154,18 @@
         </VCard>
       </div>
 
-      <VCard class="warn-card pa-5 pa-md-6 mt-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-gavel" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">
-              Un criterio que está en disputa, y conviene saberlo
-            </div>
-            <p class="callout-text mb-0">
-              El propio MTSS señala que, por un decreto del año 2000, «el salario vacacional no
-              debería incluirse como alícuota por no tener naturaleza salarial», y aclara en la
-              misma página que «la doctrina y jurisprudencia mayoritaria entienden que el salario
-              vacacional tiene naturaleza salarial, motivo por el cual correspondería incluirse». No
-              es un número que podamos cerrar acá: es un criterio en disputa. Saber que lo está ya
-              te cambia la conversación antes de firmar.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-gavel"
+        label="Un criterio que está en disputa, y conviene saberlo"
+        class="mt-6"
+      >
+        El propio MTSS señala que, por un decreto del año 2000, «el salario vacacional no debería
+        incluirse como alícuota por no tener naturaleza salarial», y aclara en la misma página que
+        «la doctrina y jurisprudencia mayoritaria entienden que el salario vacacional tiene
+        naturaleza salarial, motivo por el cual correspondería incluirse». No es un número que
+        podamos cerrar acá: es un criterio en disputa. Saber que lo está ya te cambia la
+        conversación antes de firmar.
+      </KeyNote>
     </section>
 
     <!-- Lo que no publicamos -->
@@ -208,28 +193,13 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="faq">
-        <VExpansionPanel v-for="(f, i) in RENUNCIA_FAQ" :key="i">
-          <VExpansionPanelTitle class="font-weight-medium">{{ f.q }}</VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <p class="faq__answer mb-0">{{ f.a }}</p>
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="RENUNCIA_FAQ" />
     </section>
 
     <!-- Fuentes -->
-    <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">Fuentes</h2>
-      <p class="section-intro text-medium-emphasis mb-5">
-        Todo lo de arriba sale de estas páginas oficiales, contrastado el {{ verifiedAt }}.
-      </p>
-      <ul class="sources">
-        <li v-for="s in RENUNCIA_SOURCES" :key="s.url" class="source">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="RENUNCIA_SOURCES" class="mb-12">
+      Todo lo de arriba sale de estas páginas oficiales, contrastado el {{ verifiedAt }}.
+    </PageSources>
 
     <!-- Seguir por acá -->
     <section>
@@ -412,18 +382,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.warn-card {
-  border: 1px solid rgba(var(--v-theme-primary), 0.35);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-primary), 0.06);
-}
-
-.callout-text {
-  line-height: 1.6;
-  max-width: 74ch;
-  margin-top: 0;
-}
-
 /* Partidas */
 /* Son cuatro: de a dos, para que la que se pierde no quede sola en su fila. */
 .partidas {
@@ -509,13 +467,6 @@ useHead(() => ({
 
 .omision__detail {
   line-height: 1.6;
-}
-
-/* FAQ */
-.faq__answer {
-  line-height: 1.65;
-  max-width: 76ch;
-  margin-top: 0;
 }
 
 /* Fuentes */

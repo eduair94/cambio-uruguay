@@ -14,22 +14,13 @@
         que dicen otro número son fichas viejas. Fuentes leídas el {{ verificado }}.
       </p>
 
-      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-car-key" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">La respuesta corta</div>
-            <p class="callout-text mb-0">
-              <strong>{{ pesos(CAR_TRANSFER_DIV_2026) }}</strong> en cualquier departamento, y eso
-              es <strong>lo que cobra la intendencia</strong>: la libreta nueva a nombre del
-              comprador. El escribano, el certificado de libre de prenda y la inspección técnica van
-              aparte: ninguna de las {{ cubiertos }} fuentes los tarifa. Lo único que piden las
-              {{ cubiertos }}: {{ universales }}. Y con deuda de patente o multas no se transfiere
-              en ningún departamento.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-car-key" label="La respuesta corta">
+        <strong>{{ pesos(CAR_TRANSFER_DIV_2026) }}</strong> en cualquier departamento, y eso es
+        <strong>lo que cobra la intendencia</strong>: la libreta nueva a nombre del comprador. El
+        escribano, el certificado de libre de prenda y la inspección técnica van aparte: ninguna de
+        las {{ cubiertos }} fuentes los tarifa. Lo único que piden las {{ cubiertos }}:
+        {{ universales }}. Y con deuda de patente o multas no se transfiere en ningún departamento.
+      </KeyNote>
     </header>
 
     <!-- El cuadro de aranceles -->
@@ -82,15 +73,14 @@
         </template>
       </DataTableTools>
 
-      <VCard class="note-card cu-surface pa-5 mt-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-calendar-alert" color="warning" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Por qué dos fichas dicen otro número</div>
-            <p class="note-text mb-0">{{ CAR_TRANSFER_FEE_SPREAD_NOTE }}</p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-calendar-alert"
+        tone="warning"
+        label="Por qué dos fichas dicen otro número"
+        class="mt-6"
+      >
+        {{ CAR_TRANSFER_FEE_SPREAD_NOTE }}
+      </KeyNote>
     </section>
 
     <!-- Los requisitos comparados -->
@@ -210,11 +200,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels class="faq-panels" variant="accordion">
-        <VExpansionPanel v-for="faq in CAR_TRANSFER_FAQ" :key="faq.question" :title="faq.question">
-          <VExpansionPanelText>{{ faq.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="CAR_TRANSFER_FAQ" />
     </section>
 
     <!-- Seguí leyendo -->
@@ -230,19 +216,11 @@
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h5 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-medium-emphasis mb-4">
-        El importe vigente sale del Texto Ordenado del SUCIVE; lo que publica cada departamento, del
-        bloque «Costos» de su ficha. Todo leído el {{ verificado }}. Ninguna cifra está estimada ni
-        arrastrada de un departamento a otro.
-      </p>
-      <ul class="sources-list">
-        <li v-for="source in CAR_TRANSFER_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="CAR_TRANSFER_SOURCES">
+      El importe vigente sale del Texto Ordenado del SUCIVE; lo que publica cada departamento, del
+      bloque «Costos» de su ficha. Todo leído el {{ verificado }}. Ninguna cifra está estimada ni
+      arrastrada de un departamento a otro.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -466,12 +444,10 @@ useHead(() => ({
 <style scoped>
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.section-intro,
-.sources-note {
+.section-intro {
   max-width: 72ch;
   margin-top: 0;
 }
-.callout-text,
 .note-text,
 .waiver-text {
   margin-top: 0;
@@ -480,9 +456,6 @@ useHead(() => ({
 
 .answer-card {
   background: rgba(var(--v-theme-primary), 0.06);
-}
-.note-card {
-  background: rgba(var(--v-theme-warning), 0.06);
 }
 
 /* Los encabezados parten renglón: con `nowrap` la tabla de importes medía 690 px y se deslizaba de
@@ -522,10 +495,5 @@ useHead(() => ({
 }
 .sources-list a:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-
-.faq-panels {
-  border-radius: 12px;
-  overflow: hidden;
 }
 </style>

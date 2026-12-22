@@ -19,23 +19,17 @@
       >.
     </p>
 
-    <VCard variant="flat" class="note-card pa-4 pa-md-5 mb-8">
-      <div class="d-flex align-start">
-        <VIcon icon="mdi-home-city-outline" color="primary" class="mr-3 mt-1" />
-        <div>
-          <div class="text-overline mb-2">No es el impuesto del que vive en la casa</div>
-          <p class="note-text mb-0">
-            Primaria no es un tributo domiciliario como UTE o OSE, que se pagan por lo que consumís.
-            El contribuyente es el propietario, el poseedor, el promitente comprador o el
-            usufructuario del padrón. Si alquilás y el contrato pretende trasladártelo, es una
-            cláusula para discutir <em>antes</em> de firmar: mirá
-            <NuxtLink :to="localePath('/primer-alquiler-uruguay')"
-              >qué revisar en el contrato</NuxtLink
-            >.
-          </p>
-        </div>
-      </div>
-    </VCard>
+    <KeyNote
+      icon="mdi-home-city-outline"
+      label="No es el impuesto del que vive en la casa"
+      class="mb-8"
+    >
+      Primaria no es un tributo domiciliario como UTE o OSE, que se pagan por lo que consumís. El
+      contribuyente es el propietario, el poseedor, el promitente comprador o el usufructuario del
+      padrón. Si alquilás y el contrato pretende trasladártelo, es una cláusula para discutir
+      <em>antes</em> de firmar: mirá
+      <NuxtLink :to="localePath('/primer-alquiler-uruguay')">qué revisar en el contrato</NuxtLink>.
+    </KeyNote>
 
     <!-- Quiénes -->
     <section class="mb-10">
@@ -92,31 +86,27 @@
         · 3) sobre valores de 1991; el decreto anual es el que las reexpresa en pesos de hoy.
       </p>
 
-      <VCard variant="flat" class="gap-card pa-4 pa-md-5">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-circle-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo que acá no vas a encontrar</div>
-            <p class="note-text mb-2">
-              <strong>Una escala {{ IEP_EJERCICIO_VIGENTE }}.</strong> La DGI ya publicó el monto
-              exonerado del ejercicio nuevo, pero el decreto que reajusta los tramos sigue siendo el
-              del ejercicio {{ IEP_ESCALA_EJERCICIO }}. Multiplicar los tramos por lo mismo que
-              subió el exonerado daría una tabla verosímil y sería un número nuestro, no de la DGI.
-            </p>
-            <p class="note-text mb-0">
-              <strong>Una calculadora del importe.</strong> El decreto da la alícuota de cada tramo
-              pero no dice si se aplica sobre el valor entero o por escalones, y las dos lecturas
-              dan cifras distintas para el mismo padrón. El importe lo liquida la DGI:
-              <a
-                href="https://servicios.dgi.gub.uy/serviciosenlinea/impuesto-primaria/dgi--servicios-en-linea--primaria-consulte-su-deuda"
-                target="_blank"
-                rel="noopener noreferrer"
-                >consultalo por padrón en su servicio en línea</a
-              >.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-alert-circle-outline" tone="warning" label="Lo que acá no vas a encontrar">
+        <template #block>
+          <p>
+            <strong>Una escala {{ IEP_EJERCICIO_VIGENTE }}.</strong> La DGI ya publicó el monto
+            exonerado del ejercicio nuevo, pero el decreto que reajusta los tramos sigue siendo el
+            del ejercicio {{ IEP_ESCALA_EJERCICIO }}. Multiplicar los tramos por lo mismo que subió
+            el exonerado daría una tabla verosímil y sería un número nuestro, no de la DGI.
+          </p>
+          <p>
+            <strong>Una calculadora del importe.</strong> El decreto da la alícuota de cada tramo
+            pero no dice si se aplica sobre el valor entero o por escalones, y las dos lecturas dan
+            cifras distintas para el mismo padrón. El importe lo liquida la DGI:
+            <a
+              href="https://servicios.dgi.gub.uy/serviciosenlinea/impuesto-primaria/dgi--servicios-en-linea--primaria-consulte-su-deuda"
+              target="_blank"
+              rel="noopener noreferrer"
+              >consultalo por padrón en su servicio en línea</a
+            >.
+          </p>
+        </template>
+      </KeyNote>
     </section>
 
     <!-- El piso, año por año -->
@@ -208,18 +198,10 @@
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
-    <section class="mt-10">
-      <h2 class="text-h6 font-weight-bold mb-2">Fuentes</h2>
-      <p class="sources-note text-medium-emphasis mb-3">
-        Todo lo de arriba sale de estas páginas, contrastadas el {{ verifiedAt }}. Ninguna cifra de
-        esta página es una estimación propia.
-      </p>
-      <ul class="plain-list mb-0">
-        <li v-for="source in IEP_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="IEP_SOURCES" class="mt-10">
+      Todo lo de arriba sale de estas páginas, contrastadas el {{ verifiedAt }}. Ninguna cifra de
+      esta página es una estimación propia.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -360,13 +342,11 @@ useHead(() => ({
 }
 .section-intro,
 .note-text,
-.table-note,
-.sources-note {
+.table-note {
   max-width: 76ch;
   margin-top: 0;
 }
-.table-note,
-.sources-note {
+.table-note {
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -378,14 +358,6 @@ useHead(() => ({
   margin-bottom: 0.5rem;
   line-height: 1.55;
   max-width: 76ch;
-}
-.note-card {
-  border: 1px solid rgba(var(--v-theme-primary), 0.28);
-  border-radius: 12px;
-}
-.gap-card {
-  border: 1px solid rgba(var(--v-theme-warning), 0.35);
-  border-radius: 12px;
 }
 .data-table {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

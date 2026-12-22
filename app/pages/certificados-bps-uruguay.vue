@@ -10,19 +10,15 @@
         día de corrimiento es el que hace que alguien llegue tarde por un día a una escritura.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-calendar-alert-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <p class="warn-title mb-2">El vencimiento que vale es el que dice tu certificado</p>
-            <p class="mb-0">
-              El BPS publica los {{ BPS_CERTIFICATE_VALIDITY_DAYS }} días como plazo general y se
-              reserva expresamente las «situaciones especiales». Si estás por firmar, mirá la fecha
-              impresa en el documento y no la cuenta que hiciste vos.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-calendar-alert-outline"
+        tone="warning"
+        title="El vencimiento que vale es el que dice tu certificado"
+      >
+        El BPS publica los {{ BPS_CERTIFICATE_VALIDITY_DAYS }} días como plazo general y se reserva
+        expresamente las «situaciones especiales». Si estás por firmar, mirá la fecha impresa en el
+        documento y no la cuenta que hiciste vos.
+      </KeyNote>
     </header>
 
     <!-- Los dos certificados -->
@@ -113,27 +109,14 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="item in BPS_CERTIFICATE_FAQ" :key="item.question">
-          <VExpansionPanelTitle class="faq-q">{{ item.question }}</VExpansionPanelTitle>
-          <VExpansionPanelText>{{ item.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="BPS_CERTIFICATE_FAQ" />
     </section>
 
     <!-- Fuentes -->
-    <section class="mb-4">
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="section-intro mb-4">
-        Verificadas el {{ verifiedAt }}. Si vas a firmar algo, confirmá contra la página del BPS:
-        los trámites cambian sin aviso.
-      </p>
-      <ul class="src-list">
-        <li v-for="source in BPS_CERTIFICATE_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="BPS_CERTIFICATE_SOURCES" class="mb-4">
+      Verificadas el {{ verifiedAt }}. Si vas a firmar algo, confirmá contra la página del BPS: los
+      trámites cambian sin aviso.
+    </PageSources>
 
     <section>
       <VRow>
@@ -289,16 +272,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.warn-card {
-  border: 1px solid rgba(var(--v-theme-warning), 0.35);
-  background: rgba(var(--v-theme-warning), 0.06);
-}
-
-.warn-title {
-  font-weight: 700;
-  margin-top: 0;
-}
-
 .cert-card,
 .term-card,
 .ops-card,
@@ -353,16 +326,5 @@ useHead(() => ({
 .term-h {
   font-weight: 700;
   margin-bottom: 0.5rem;
-}
-
-.faq-q {
-  font-weight: 600;
-}
-
-.src-list {
-  max-width: 72ch;
-  margin-top: 0;
-  padding-left: 1.2rem;
-  line-height: 1.8;
 }
 </style>

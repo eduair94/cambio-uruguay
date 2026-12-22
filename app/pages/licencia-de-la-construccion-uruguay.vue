@@ -340,29 +340,11 @@
           <!-- 9. FAQ -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
-            <VExpansionPanels variant="accordion" class="constr-panels">
-              <VExpansionPanel v-for="faq in faqs" :key="faq.question">
-                <VExpansionPanelTitle>
-                  <span class="font-weight-medium">{{ faq.question }}</span>
-                </VExpansionPanelTitle>
-                <VExpansionPanelText>
-                  <p class="text-body-2 constr-prose">{{ faq.answer }}</p>
-                </VExpansionPanelText>
-              </VExpansionPanel>
-            </VExpansionPanels>
+            <FaqPanels :items="faqs" />
           </section>
 
           <!-- 10. Fuentes -->
-          <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Fuentes</h2>
-            <ul class="constr-list">
-              <li v-for="source in sources" :key="source.url">
-                <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">
-                  {{ source.label }}
-                </a>
-              </li>
-            </ul>
-          </section>
+          <PageSources :sources="sources" class="mb-8" />
 
           <VDivider class="mb-6" />
 

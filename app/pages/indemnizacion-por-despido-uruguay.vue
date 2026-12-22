@@ -14,22 +14,14 @@
         (Ley 18.091).
       </p>
 
-      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">El tope no es uno solo</div>
-            <p class="callout-text mb-0">
-              La frase que casi siempre se cita a medias es la del art. 4 de la Ley 10.489, y
-              completa dice: «con límite de <strong>tres mensualidades</strong> si tuvieren derecho
-              a jubilación y de <strong>seis mensualidades</strong> como máximo en caso contrario».
-              Para la misma antigüedad, quedar de un lado o del otro de esa línea es cobrar la
-              mitad. El resumen público del MTSS menciona sólo el tope de seis, que es el que le
-              toca a la mayoría, pero el de tres está en el texto vigente.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-scale-balance" label="El tope no es uno solo">
+        La frase que casi siempre se cita a medias es la del art. 4 de la Ley 10.489, y completa
+        dice: «con límite de <strong>tres mensualidades</strong> si tuvieren derecho a jubilación y
+        de <strong>seis mensualidades</strong> como máximo en caso contrario». Para la misma
+        antigüedad, quedar de un lado o del otro de esa línea es cobrar la mitad. El resumen público
+        del MTSS menciona sólo el tope de seis, que es el que le toca a la mayoría, pero el de tres
+        está en el texto vigente.
+      </KeyNote>
     </header>
 
     <!-- La escala -->
@@ -130,20 +122,12 @@
         </p>
       </VCard>
 
-      <VCard variant="flat" class="gap-card cu-surface pa-5">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-help-circle-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Un número que acá no vas a encontrar</div>
-            <p class="callout-text mb-0">
-              Circula una cifra fija de jornales de indemnización por cada año <em>completo</em> del
-              jornalero. No la publicamos: no aparece en el texto de la Ley 10.489, ni en el de la
-              Ley 12.597, ni en las páginas del MTSS que pudimos verificar. Preferimos dejar el
-              hueco antes que darte un número que no podemos sostener con una fuente.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-help-circle-outline" label="Un número que acá no vas a encontrar">
+        Circula una cifra fija de jornales de indemnización por cada año <em>completo</em> del
+        jornalero. No la publicamos: no aparece en el texto de la Ley 10.489, ni en el de la Ley
+        12.597, ni en las páginas del MTSS que pudimos verificar. Preferimos dejar el hueco antes
+        que darte un número que no podemos sostener con una fuente.
+      </KeyNote>
     </section>
 
     <!-- Plazos -->
@@ -283,17 +267,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in DESPIDO_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="DESPIDO_FAQ" />
     </section>
 
     <!-- Related -->
@@ -318,20 +292,12 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-body-2 text-medium-emphasis mb-3">
-        Contrastado contra el texto de las leyes en IMPO y las páginas oficiales del MTSS el
-        {{ verifiedAt }}. Esta página es informativa: ante una duda puntual vale lo que resuelva el
-        organismo o el juez del caso, y un convenio colectivo de tu rama puede darte más que el
-        mínimo legal. Hay además regímenes especiales de despido que esta página no cubre.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in DESPIDO_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="DESPIDO_SOURCES">
+      Contrastado contra el texto de las leyes en IMPO y las páginas oficiales del MTSS el
+      {{ verifiedAt }}. Esta página es informativa: ante una duda puntual vale lo que resuelva el
+      organismo o el juez del caso, y un convenio colectivo de tu rama puede darte más que el mínimo
+      legal. Hay además regímenes especiales de despido que esta página no cubre.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -444,12 +410,10 @@ useHead(() => ({
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
 .section-intro,
-.formula-note,
-.sources-note {
+.formula-note {
   max-width: 72ch;
   margin-top: 0;
 }
-.callout-text,
 .note-text,
 .regla-detail,
 .regla-source,
@@ -457,15 +421,8 @@ useHead(() => ({
 .milestone__when {
   margin-top: 0;
 }
-
-.warn-card {
-  background: rgba(var(--v-theme-primary), 0.06);
-}
 .note-card {
   background: rgba(var(--v-theme-warning), 0.06);
-}
-.gap-card {
-  background: rgba(var(--v-theme-on-surface), 0.04);
 }
 
 .timeline {
@@ -507,17 +464,5 @@ useHead(() => ({
 
 .escala-table :deep(th) {
   white-space: nowrap;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  margin-top: 0;
-}
-.sources-list li {
-  margin-bottom: 6px;
-  line-height: 1.5;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 </style>

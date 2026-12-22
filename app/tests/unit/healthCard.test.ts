@@ -87,17 +87,17 @@ describe('requisitos y preguntas', () => {
   })
 
   it('contesta la consulta de costo y la de vigencia, que son las que traen la visita', () => {
-    const questions = HEALTH_CARD_FAQS.map(faq => faq.q.toLowerCase()).join(' | ')
+    const questions = HEALTH_CARD_FAQS.map(faq => faq.question.toLowerCase()).join(' | ')
     expect(questions).toMatch(/cu[áa]nto sale/)
     expect(questions).toMatch(/cu[áa]nto tiempo dura|vigencia/)
-    for (const faq of HEALTH_CARD_FAQS) expect(faq.a.trim().length).toBeGreaterThan(40)
+    for (const faq of HEALTH_CARD_FAQS) expect(faq.answer.trim().length).toBeGreaterThan(40)
   })
 
   // La página no puede publicar un precio de consultorio privado: no hay fuente
   // oficial que lo fije. Este test es el que impide que alguien lo agregue.
   it('no publica ningún importe en pesos para el carné', () => {
     const prose = [
-      ...HEALTH_CARD_FAQS.flatMap(faq => [faq.q, faq.a]),
+      ...HEALTH_CARD_FAQS.flatMap(faq => [faq.question, faq.answer]),
       ...HEALTH_CARD_RULES.flatMap(rule => [rule.headline, rule.detail, rule.quote]),
       ...HEALTH_CARD_REQUIREMENTS.flatMap(req => [req.item, req.note]),
     ].join(' ')

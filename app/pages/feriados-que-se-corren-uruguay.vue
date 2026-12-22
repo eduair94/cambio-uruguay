@@ -11,20 +11,12 @@
         contrario en todos lados.
       </p>
 
-      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">La regla, tal cual la escribe la ley</div>
-            <p class="callout-text mb-0">
-              «Si coincidieran el <strong>sábado, domingo o lunes</strong>, se observarán esos días;
-              si ocurrieran en <strong>martes o miércoles</strong>, se observarán el lunes inmediato
-              anterior; si ocurrieren en <strong>jueves o viernes</strong>, se observarán el lunes
-              inmediato siguiente.» — Ley 16.805, art. 1, con su modificativa la Ley 17.414.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-scale-balance" label="La regla, tal cual la escribe la ley">
+        «Si coincidieran el <strong>sábado, domingo o lunes</strong>, se observarán esos días; si
+        ocurrieran en <strong>martes o miércoles</strong>, se observarán el lunes inmediato
+        anterior; si ocurrieren en <strong>jueves o viernes</strong>, se observarán el lunes
+        inmediato siguiente.» — Ley 16.805, art. 1, con su modificativa la Ley 17.414.
+      </KeyNote>
     </header>
 
     <!-- Los tres, año por año -->
@@ -164,31 +156,16 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in FERIADOS_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <span class="font-weight-medium">{{ f.question }}</span>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="FERIADOS_FAQ" />
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-body-2 text-medium-emphasis mb-3">
-        Contrastado contra el texto de las normas en IMPO y contra el MTSS el {{ verifiedAt }}. Esta
-        página no publica el calendario completo de feriados uruguayos: la Ley 6.997 de 1919 declaró
-        dieciocho fechas y varias dejaron de observarse hace décadas, así que acá sólo figuran las
-        que una norma posterior y vigente vuelve a nombrar.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in FERIADOS_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="FERIADOS_SOURCES">
+      Contrastado contra el texto de las normas en IMPO y contra el MTSS el {{ verifiedAt }}. Esta
+      página no publica el calendario completo de feriados uruguayos: la Ley 6.997 de 1919 declaró
+      dieciocho fechas y varias dejaron de observarse hace décadas, así que acá sólo figuran las que
+      una norma posterior y vigente vuelve a nombrar.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -336,8 +313,7 @@ useHead(() => ({
 <style scoped>
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.section-intro,
-.sources-note {
+.section-intro {
   max-width: 72ch;
   margin-top: 0;
 }
@@ -345,10 +321,6 @@ useHead(() => ({
 .note-text {
   margin-top: 0;
   line-height: 1.6;
-}
-
-.warn-card {
-  background: rgba(var(--v-theme-primary), 0.06);
 }
 .note-card {
   background: rgba(var(--v-theme-warning), 0.06);
@@ -371,17 +343,5 @@ useHead(() => ({
 }
 .feriados-table :deep(td) {
   vertical-align: top;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  margin-top: 0;
-}
-.sources-list li {
-  margin-bottom: 6px;
-  line-height: 1.5;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 </style>

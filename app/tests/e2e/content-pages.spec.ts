@@ -1,0 +1,71 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// The pages built with `<ContentPage>`, and one whose blocks were moved to the kit's loose pieces
+// (`KeyNote`, `FaqPanels`, `PageSources`), rendered: what a unit test over the source cannot see.
+// With `TABLE_AUDIT_SHOTS=1` (the `shots` input of the e2e workflow) it saves the whole page at each
+// width in both themes.
+const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
+const KIT_PAGES = [
+  '/carne-de-salud-uruguay',
+  '/multa-por-alcohol-al-volante-uruguay',
+  '/renovar-cedula-de-identidad-uruguay',
+]
+const WITH_PIECES = ['/certificado-unico-dgi-uruguay', '/a-quien-le-reclamo-uruguay']
+
+test.setTimeout(150_000)
+
+const sidewaysScroll = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
+
+for (const path of KIT_PAGES) {
+  test(`${path}: one head, written by the frame`, async ({ page }) => {
+    const response = await page.goto(path)
+    expect(response?.status()).toBe(200)
+    await expect(page.locator('h1')).toHaveCount(1)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      `https://cambio-uruguay.com${path}`
+    )
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(1)
+    await expect(page.locator('meta[name="description"]')).toHaveCount(1)
+
+    const types = await page.locator('script[type="application/ld+json"]').evaluateAll(scripts =>
+      scripts.flatMap(script => {
+        const data = JSON.parse(script.textContent ?? '{}')
+        return (data['@graph'] ?? [data]).map((node: { '@type': string }) => node['@type'])
+      })
+    )
+    for (const type of ['BreadcrumbList', 'Article', 'FAQPage'])
+      expect(
+        types.filter(found => found === type),
+        type
+      ).toHaveLength(1)
+
+    await expect(page.getByRole('heading', { level: 2, name: 'Fuentes', exact: true })).toHaveCount(
+      1
+    )
+  })
+}
+
+for (const path of [...KIT_PAGES, ...WITH_PIECES])
+  for (const [width, theme] of [
+    [360, 'light'],
+    [360, 'dark'],
+    [740, 'light'],
+    [1280, 'light'],
+    [1280, 'dark'],
+  ] as const)
+    test(`${path} fits at ${width} px ${theme}`, async ({ page }) => {
+      await page.addInitScript(mode => localStorage.setItem('cu_theme', mode), theme)
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(path)
+      await expect(page.locator('h1')).toBeVisible()
+      expect(await sidewaysScroll(page)).toBe(false)
+      if (SHOTS) {
+        await page.waitForTimeout(600)
+        await page.screenshot({
+          path: test.info().outputPath(`${path.slice(1)}-${width}-${theme}.png`),
+          fullPage: true,
+        })
+      }
+    })

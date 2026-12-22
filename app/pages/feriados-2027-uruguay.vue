@@ -17,23 +17,14 @@
         ningún lado.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">De dónde sale este calendario</div>
-            <p class="callout-text mb-0">
-              No de una publicación oficial del año: el Estado no publica un calendario anual de
-              feriados, publica las <strong>normas</strong>. Las trece fechas de abajo son las que
-              una norma vigente nombra como feriado —las diez del artículo 2 de la Ley 16.805 y las
-              tres de la Ley 6.997 que ese artículo no exceptúa—, con la regla de corrimiento del
-              artículo 1 aplicada a 2027. Las dos que la ley nombra por su posición y no por su
-              fecha, Carnaval y Semana de Turismo, salen de la Pascua, que en 2027 cae el
-              <strong>domingo 28 de marzo</strong>.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-scale-balance" label="De dónde sale este calendario">
+        No de una publicación oficial del año: el Estado no publica un calendario anual de feriados,
+        publica las <strong>normas</strong>. Las trece fechas de abajo son las que una norma vigente
+        nombra como feriado —las diez del artículo 2 de la Ley 16.805 y las tres de la Ley 6.997 que
+        ese artículo no exceptúa—, con la regla de corrimiento del artículo 1 aplicada a 2027. Las
+        dos que la ley nombra por su posición y no por su fecha, Carnaval y Semana de Turismo, salen
+        de la Pascua, que en 2027 cae el <strong>domingo 28 de marzo</strong>.
+      </KeyNote>
     </header>
 
     <!-- El almanaque: los doce meses en grilla, para ver e imprimir (utils/feriadosAnuales.ts,
@@ -253,32 +244,17 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <span class="font-weight-medium">{{ f.question }}</span>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="FAQ" />
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-body-2 text-medium-emphasis mb-3">
-        Las normas se contrastaron contra su texto en IMPO y contra el MTSS el {{ verifiedAt }}. Acá
-        no figura el calendario de 1919 completo: la Ley 6.997 declaró dieciocho fechas y varias
-        dejaron de observarse hace décadas, así que sólo entran las que una norma posterior y
-        vigente vuelve a nombrar. La fecha de Carnaval y de Semana de Turismo no la publica ninguna
-        de esas normas: sale de la Pascua, y la Pascua de 2027 es el 28 de marzo.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in FERIADOS_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="FERIADOS_SOURCES">
+      Las normas se contrastaron contra su texto en IMPO y contra el MTSS el {{ verifiedAt }}. Acá
+      no figura el calendario de 1919 completo: la Ley 6.997 declaró dieciocho fechas y varias
+      dejaron de observarse hace décadas, así que sólo entran las que una norma posterior y vigente
+      vuelve a nombrar. La fecha de Carnaval y de Semana de Turismo no la publica ninguna de esas
+      normas: sale de la Pascua, y la Pascua de 2027 es el 28 de marzo.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -527,7 +503,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.warn-card,
 .pay-card,
 .tramo-card {
   border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
@@ -553,24 +528,6 @@ useHead(() => ({
 .perdidos-list li {
   line-height: 1.7;
   margin-top: 0.35rem;
-}
-
-.sources-note {
-  margin-top: 0;
-}
-
-.sources-list {
-  margin-top: 0;
-  padding-left: 1.25rem;
-}
-
-.sources-list li {
-  line-height: 1.6;
-  margin-top: 0.4rem;
-}
-
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 
 /* El almanaque ------------------------------------------------------------------------------ */

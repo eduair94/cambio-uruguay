@@ -42,23 +42,19 @@
       </p>
     </section>
 
-    <VCard v-if="ventanaAbierta" variant="flat" class="note-card pa-4 pa-md-5 mb-8">
-      <div class="d-flex align-start">
-        <VIcon icon="mdi-calendar-clock-outline" color="primary" class="mr-3 mt-1" />
-        <div>
-          <div class="text-overline mb-2">Hay una decisión abierta ahora mismo</div>
-          <p class="note-text mb-0">
-            Entre el <strong>{{ fecha(CI_VENTANA_OPCION.desde) }}</strong> y el
-            <strong>{{ fecha(CI_VENTANA_OPCION.hasta) }}</strong> la Intendencia de Montevideo deja
-            elegir entre pagar en <strong>1, 3 o 12 cuotas</strong>. Las doce cuotas mensuales son
-            la opción nueva y empiezan a regir en {{ CI_VENTANA_OPCION.rigeDesde }}. En la misma
-            ventana se puede registrar el aviso de factura por WhatsApp: las facturas dejan de
-            enviarse en papel y pasan a estar sólo por medios electrónicos. Quien no elige, sigue
-            con la modalidad que tenía.
-          </p>
-        </div>
-      </div>
-    </VCard>
+    <KeyNote
+      v-if="ventanaAbierta"
+      icon="mdi-calendar-clock-outline"
+      label="Hay una decisión abierta ahora mismo"
+      class="mb-8"
+    >
+      Entre el <strong>{{ fecha(CI_VENTANA_OPCION.desde) }}</strong> y el
+      <strong>{{ fecha(CI_VENTANA_OPCION.hasta) }}</strong> la Intendencia de Montevideo deja elegir
+      entre pagar en <strong>1, 3 o 12 cuotas</strong>. Las doce cuotas mensuales son la opción
+      nueva y empiezan a regir en {{ CI_VENTANA_OPCION.rigeDesde }}. En la misma ventana se puede
+      registrar el aviso de factura por WhatsApp: las facturas dejan de enviarse en papel y pasan a
+      estar sólo por medios electrónicos. Quien no elige, sigue con la modalidad que tenía.
+    </KeyNote>
 
     <!-- Quiénes -->
     <section class="mb-10">
@@ -270,33 +266,28 @@
 
     <!-- Lo que no está -->
     <section class="mb-10">
-      <VCard variant="flat" class="gap-card pa-4 pa-md-5">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-circle-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo que acá no vas a encontrar</div>
-            <p class="note-text mb-2">
-              <strong>Un total a pagar.</strong> La tabla de arriba liquida el impuesto de la escala
-              con el método que describe el documento oficial, y nada más. La factura suma los dos
-              adicionales, la Tasa General —que ni siquiera debe el mismo sujeto— y los otros
-              tributos de pago conjunto. El importe exacto lo liquida la Intendencia y se consulta
-              por padrón:
-              <a
-                href="https://tramites.montevideo.gub.uy/tramites-y-tributos/contribucion-inmobiliaria"
-                target="_blank"
-                rel="noopener noreferrer"
-                >mirá tu cuenta en el portal de trámites</a
-              >.
-            </p>
-            <p class="note-text mb-0">
-              <strong>La escala de los otros dieciocho departamentos.</strong> Cada intendencia fija
-              la suya y cada una la publica por su cuenta. Armar una tabla «nacional» con la de
-              Montevideo sería una cifra nuestra disfrazada de dato oficial, así que acá va sólo la
-              que se pudo contrastar.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-alert-circle-outline" tone="warning" label="Lo que acá no vas a encontrar">
+        <template #block>
+          <p>
+            <strong>Un total a pagar.</strong> La tabla de arriba liquida el impuesto de la escala
+            con el método que describe el documento oficial, y nada más. La factura suma los dos
+            adicionales, la Tasa General —que ni siquiera debe el mismo sujeto— y los otros tributos
+            de pago conjunto. El importe exacto lo liquida la Intendencia y se consulta por padrón:
+            <a
+              href="https://tramites.montevideo.gub.uy/tramites-y-tributos/contribucion-inmobiliaria"
+              target="_blank"
+              rel="noopener noreferrer"
+              >mirá tu cuenta en el portal de trámites</a
+            >.
+          </p>
+          <p>
+            <strong>La escala de los otros dieciocho departamentos.</strong> Cada intendencia fija
+            la suya y cada una la publica por su cuenta. Armar una tabla «nacional» con la de
+            Montevideo sería una cifra nuestra disfrazada de dato oficial, así que acá va sólo la
+            que se pudo contrastar.
+          </p>
+        </template>
+      </KeyNote>
     </section>
 
     <!-- Edificación inapropiada -->
@@ -329,19 +320,11 @@
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
-    <section class="mt-10">
-      <h2 class="text-h6 font-weight-bold mb-2">Fuentes</h2>
-      <p class="sources-note text-medium-emphasis mb-3">
-        Todo lo de arriba sale de estas páginas, contrastadas el {{ verifiedAt }}. Ninguna cifra de
-        esta página es una estimación propia: los importes del ejemplo se calculan con la escala
-        oficial y el método que el propio documento de la Intendencia describe.
-      </p>
-      <ul class="plain-list mb-0">
-        <li v-for="source in CI_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="CI_SOURCES" class="mt-10">
+      Todo lo de arriba sale de estas páginas, contrastadas el {{ verifiedAt }}. Ninguna cifra de
+      esta página es una estimación propia: los importes del ejemplo se calculan con la escala
+      oficial y el método que el propio documento de la Intendencia describe.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -514,13 +497,11 @@ useHead(() => ({
 }
 .section-intro,
 .note-text,
-.table-note,
-.sources-note {
+.table-note {
   max-width: 76ch;
   margin-top: 0;
 }
-.table-note,
-.sources-note {
+.table-note {
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -532,14 +513,6 @@ useHead(() => ({
   margin-bottom: 0.5rem;
   line-height: 1.55;
   max-width: 76ch;
-}
-.note-card {
-  border: 1px solid rgba(var(--v-theme-primary), 0.28);
-  border-radius: 12px;
-}
-.gap-card {
-  border: 1px solid rgba(var(--v-theme-warning), 0.35);
-  border-radius: 12px;
 }
 .data-table {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

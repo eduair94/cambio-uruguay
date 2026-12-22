@@ -13,23 +13,15 @@
         punta barata y la cara hay un <strong>{{ surcharge }}&nbsp;%</strong>.
       </p>
 
-      <VCard class="note-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-motorbike" color="info" class="mr-3 mt-1" />
-          <div>
-            <p class="note-title mb-2">Las motos no pagan peaje</p>
-            <p class="mb-0">
-              El Reglamento exonera a los «vehículos de porte menor» y la enumeración del MTOP
-              incluye expresamente las motos, además de bicicletas, triciclos, cuadriciclos con o
-              sin motor, carros y cabalgaduras (arts. 19 y 20). Es un costo que la moto no tiene y
-              el auto sí, y entra en la cuenta de
-              <NuxtLink :to="localePath('/conviene-auto-moto-o-omnibus-uruguay')">
-                si conviene auto, moto u ómnibus</NuxtLink
-              >.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-motorbike" tone="info" title="Las motos no pagan peaje">
+        El Reglamento exonera a los «vehículos de porte menor» y la enumeración del MTOP incluye
+        expresamente las motos, además de bicicletas, triciclos, cuadriciclos con o sin motor,
+        carros y cabalgaduras (arts. 19 y 20). Es un costo que la moto no tiene y el auto sí, y
+        entra en la cuenta de
+        <NuxtLink :to="localePath('/conviene-auto-moto-o-omnibus-uruguay')">
+          si conviene auto, moto u ómnibus</NuxtLink
+        >.
+      </KeyNote>
     </header>
 
     <!-- El cuadro de tarifas -->
@@ -251,22 +243,18 @@
 
     <!-- Cuándo cambia -->
     <section class="mb-12">
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-calendar-clock" color="warning" class="mr-3 mt-1" />
-          <div>
-            <p class="warn-title mb-2">Estas tarifas cambian el {{ nextAdjustment }}</p>
-            <p class="mb-0">
-              No es una estimación nuestra: la propia página de tarifas del MTOP establece que los
-              valores «se actualizarán semestralmente a la hora cero del 1° de junio y el 1° de
-              diciembre de cada año». Los importes de acá rigen desde el {{ effectiveFrom }} y se
-              verificaron contra la fuente el {{ verifiedAt }}. Lo que no cambia con el ajuste son
-              los porcentajes de bonificación, las exoneraciones y el multiplicador de la multa, que
-              están en el Reglamento y no en el cuadro.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-calendar-clock"
+        tone="warning"
+        :title="`Estas tarifas cambian el ${nextAdjustment}`"
+      >
+        No es una estimación nuestra: la propia página de tarifas del MTOP establece que los valores
+        «se actualizarán semestralmente a la hora cero del 1° de junio y el 1° de diciembre de cada
+        año». Los importes de acá rigen desde el {{ effectiveFrom }} y se verificaron contra la
+        fuente el {{ verifiedAt }}. Lo que no cambia con el ajuste son los porcentajes de
+        bonificación, las exoneraciones y el multiplicador de la multa, que están en el Reglamento y
+        no en el cuadro.
+      </KeyNote>
     </section>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -275,25 +263,11 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels class="faq-panels" variant="accordion">
-        <VExpansionPanel v-for="item in TOLL_FAQ" :key="item.question">
-          <VExpansionPanelTitle class="font-weight-medium">
-            {{ item.question }}
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ item.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="TOLL_FAQ" />
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <ul class="sources">
-        <li v-for="source in TOLL_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="TOLL_SOURCES" />
   </VContainer>
 </template>
 
@@ -455,22 +429,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.note-card {
-  border: 1px solid rgba(var(--v-theme-info), 0.35);
-  background: rgba(var(--v-theme-info), 0.06);
-}
-
-.warn-card {
-  border: 1px solid rgba(var(--v-theme-warning), 0.35);
-  background: rgba(var(--v-theme-warning), 0.06);
-}
-
-.note-title,
-.warn-title {
-  font-weight: 700;
-  margin-top: 0;
-}
-
 .cost-card,
 .plaza-card {
   border: 1px solid rgba(var(--v-border-color), 0.16);
@@ -492,9 +450,5 @@ useHead(() => ({
 .plain-list li,
 .sources li {
   margin-top: 0.4rem;
-}
-
-.faq-panels {
-  max-width: 80ch;
 }
 </style>

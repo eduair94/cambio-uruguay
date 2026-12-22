@@ -23,6 +23,7 @@ import { parse as parseSfc } from '@vue/compiler-sfc'
 import { baseParse, NodeTypes, type ElementNode, type TemplateChildNode } from '@vue/compiler-dom'
 
 import { DYNAMIC_ROUTE_KEYS } from '../../utils/siteNav'
+import { usesPageKit } from './helpers/pageKit'
 
 const PAGES_DIR = join(__dirname, '..', '..', 'pages')
 const SITEMAP = readFileSync(
@@ -538,7 +539,10 @@ const BREADCRUMB_BUDGET = 0
 const routeOf = (file: string) => `/${file.replace(/\.vue$/, '').replace(/\/index$/, '')}`
 
 function missing(predicate: (source: string) => boolean): string[] {
-  return OWES_OWN_SEO.filter(file => predicate(read(file))).sort()
+  return OWES_OWN_SEO.filter(file => {
+    const source = read(file)
+    return !usesPageKit(source) && predicate(source)
+  }).sort()
 }
 
 /**
@@ -550,6 +554,7 @@ function missing(predicate: (source: string) => boolean): string[] {
 const H1_COMPONENTS: Record<string, string> = {
   RentalsFamilyHeader: 'rentals/FamilyHeader.vue',
   PageHead: 'PageHead.vue',
+  ContentPage: 'ContentPage.vue',
 }
 
 /** Count headings that can coexist, including templates placed after script setup. */

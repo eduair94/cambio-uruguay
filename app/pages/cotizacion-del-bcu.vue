@@ -40,23 +40,15 @@
         a coincidir: no son el mismo precio.
       </p>
 
-      <VCard class="rule-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-bank-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">La nota al pie que lo explica todo</div>
-            <p class="callout-text mb-0">
-              «A partir del 2 de enero de 2008, de acuerdo a lo dispuesto por la
-              <strong>Comunicación 2008/001</strong>, el tipo de cambio “dólar fondo” de cierre del
-              día se calcula como el
-              <strong>promedio ponderado de las operaciones efectivamente realizadas</strong> en el
-              mercado que opera BEVSA. Para el dólar billete, peso argentino billete y real billete
-              se sigue un criterio consistente con el anterior, informando
-              <strong>una cotización única</strong>.» — BCU, Área de Estadísticas Económicas.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-bank-outline" label="La nota al pie que lo explica todo">
+        «A partir del 2 de enero de 2008, de acuerdo a lo dispuesto por la
+        <strong>Comunicación 2008/001</strong>, el tipo de cambio “dólar fondo” de cierre del día se
+        calcula como el
+        <strong>promedio ponderado de las operaciones efectivamente realizadas</strong> en el
+        mercado que opera BEVSA. Para el dólar billete, peso argentino billete y real billete se
+        sigue un criterio consistente con el anterior, informando
+        <strong>una cotización única</strong>.» — BCU, Área de Estadísticas Económicas.
+      </KeyNote>
     </header>
 
     <!-- Qué publica el BCU -->
@@ -200,36 +192,28 @@
         </p>
       </VCard>
 
-      <VCard variant="flat" class="limit-card cu-surface pa-5 pa-md-6 mt-6">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-help-circle-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo que no vas a encontrar acá</div>
-            <p class="callout-text mb-0">
-              <strong>Si va la punta compradora o la vendedora.</strong> El texto de la DGI dice «el
-              tipo de cambio interbancario» y no aclara cuál de las dos; la serie que la propia DGI
-              publica es la de <em>compra billete</em>. Para el IRPF de rentas de capital y de
-              trabajo la norma sí lo dice: la
-              <a
-                href="https://www.impo.com.uy/bases/resoluciones-dgi-interes-general/662-2007"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Resolución DGI 662/007</a
-              >
-              (numeral 7) remite al
-              <a
-                href="https://www.impo.com.uy/bases/decretos/150-2007/74"
-                target="_blank"
-                rel="noopener noreferrer"
-                >artículo 74 del Decreto 150/007</a
-              >, que usa la «cotización interbancaria tipo comprador billete» al cierre del día
-              anterior al de la operación. Fuera de ese caso, cuál corresponde es una decisión
-              contable y no la contestamos: preguntale a tu contador y verificá el número en la
-              fuente oficial, que está enlazada abajo.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-help-circle-outline" label="Lo que no vas a encontrar acá" class="mt-6">
+        <strong>Si va la punta compradora o la vendedora.</strong> El texto de la DGI dice «el tipo
+        de cambio interbancario» y no aclara cuál de las dos; la serie que la propia DGI publica es
+        la de <em>compra billete</em>. Para el IRPF de rentas de capital y de trabajo la norma sí lo
+        dice: la
+        <a
+          href="https://www.impo.com.uy/bases/resoluciones-dgi-interes-general/662-2007"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Resolución DGI 662/007</a
+        >
+        (numeral 7) remite al
+        <a
+          href="https://www.impo.com.uy/bases/decretos/150-2007/74"
+          target="_blank"
+          rel="noopener noreferrer"
+          >artículo 74 del Decreto 150/007</a
+        >, que usa la «cotización interbancaria tipo comprador billete» al cierre del día anterior
+        al de la operación. Fuera de ese caso, cuál corresponde es una decisión contable y no la
+        contestamos: preguntale a tu contador y verificá el número en la fuente oficial, que está
+        enlazada abajo.
+      </KeyNote>
     </section>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -238,34 +222,16 @@
     <!-- Preguntas frecuentes -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="faq in BCU_COTIZACION_FAQ" :key="faq.question">
-          <VExpansionPanelTitle class="font-weight-medium">
-            {{ faq.question }}
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <p class="faq-answer mb-0">{{ faq.answer }}</p>
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="BCU_COTIZACION_FAQ" />
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-body-2 text-medium-emphasis mb-3">
-        Contrastado contra los documentos del BCU y de la DGI el {{ verifiedAt }}. Esta página no
-        publica ninguna cotización del Banco Central: este sitio releva el mostrador de las casas de
-        cambio, no la serie del BCU, y presentar un número ajeno como si fuera del BCU sería el
-        mismo error que la página explica. Para el valor del día, el enlace va al BCU.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in BCU_COTIZACION_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-          <span class="text-medium-emphasis"> — {{ s.publisher }}</span>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="BCU_COTIZACION_SOURCES">
+      Contrastado contra los documentos del BCU y de la DGI el {{ verifiedAt }}. Esta página no
+      publica ninguna cotización del Banco Central: este sitio releva el mostrador de las casas de
+      cambio, no la serie del BCU, y presentar un número ajeno como si fuera del BCU sería el mismo
+      error que la página explica. Para el valor del día, el enlace va al BCU.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -451,14 +417,11 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.section-intro,
-.sources-note {
+.section-intro {
   max-width: 72ch;
   margin-top: 0;
 }
-.callout-text,
-.note-text,
-.faq-answer {
+.note-text {
   margin-top: 0;
   line-height: 1.6;
 }
@@ -468,9 +431,6 @@ useHead(() => ({
 }
 .note-card {
   background: rgba(var(--v-theme-warning), 0.06);
-}
-.limit-card {
-  background: rgba(var(--v-theme-info), 0.06);
 }
 
 .rule-list {
@@ -490,21 +450,5 @@ useHead(() => ({
 }
 .bcu-table :deep(td) {
   vertical-align: top;
-}
-
-.faq-panels {
-  max-width: 900px;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  margin-top: 0;
-}
-.sources-list li {
-  margin-bottom: 6px;
-  line-height: 1.5;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 </style>

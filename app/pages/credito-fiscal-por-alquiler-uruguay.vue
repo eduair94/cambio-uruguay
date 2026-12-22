@@ -197,26 +197,12 @@
     <AdSlot placement="in-article" class="mb-6" />
     <section class="mb-8">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="faq in RENT_CREDIT_FAQ" :key="faq.question" :title="faq.question">
-          <VExpansionPanelText>
-            <p class="text-body-2 mb-0">{{ faq.answer }}</p>
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="RENT_CREDIT_FAQ" />
     </section>
 
-    <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-2">Fuentes</h2>
-      <p class="text-body-2 rent-credit-block mb-3">
-        Textos oficiales, cotejados el {{ verifiedAt }}.
-      </p>
-      <ul class="rent-credit-sources text-body-2">
-        <li v-for="source in RENT_CREDIT_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="RENT_CREDIT_SOURCES" class="mb-8">
+      Textos oficiales, cotejados el {{ verifiedAt }}.
+    </PageSources>
 
     <section>
       <h2 class="text-h5 font-weight-bold mb-4">Seguir por acá</h2>
@@ -438,13 +424,5 @@ useHead(() => ({
 
 .rent-credit-detail {
   margin-top: 0.25rem;
-}
-
-.rent-credit-sources {
-  padding-left: 1.25rem;
-}
-
-.rent-credit-sources li {
-  margin-top: 0.35rem;
 }
 </style>

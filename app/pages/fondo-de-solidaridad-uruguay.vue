@@ -14,23 +14,18 @@
         un piso de ingresos de <strong>$&nbsp;{{ money(threshold) }}</strong> por mes.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <p class="warn-title mb-2">La escala que devuelven los buscadores está derogada</p>
-            <p class="mb-0">
-              Muchos resúmenes todavía citan el aporte en
-              <em>salarios mínimos nacionales</em> —cinco tercios, uno y medio— con un piso de 4
-              salarios mínimos. Ése es el texto <strong>original</strong> de la Ley 16.524 y el de
-              la Ley 17.451. El <strong>art. 271 de la Ley 19.535</strong> (2017) le dio nueva
-              redacción al art. 3 de la Ley 16.524, y desde entonces la escala está en BPC y el piso
-              es de 8 BPC. Es la diferencia entre un número correcto y uno equivocado por un factor
-              grande.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-alert-outline"
+        tone="warning"
+        title="La escala que devuelven los buscadores está derogada"
+      >
+        Muchos resúmenes todavía citan el aporte en
+        <em>salarios mínimos nacionales</em> —cinco tercios, uno y medio— con un piso de 4 salarios
+        mínimos. Ése es el texto <strong>original</strong> de la Ley 16.524 y el de la Ley 17.451.
+        El <strong>art. 271 de la Ley 19.535</strong> (2017) le dio nueva redacción al art. 3 de la
+        Ley 16.524, y desde entonces la escala está en BPC y el piso es de 8 BPC. Es la diferencia
+        entre un número correcto y uno equivocado por un factor grande.
+      </KeyNote>
     </header>
 
     <!-- Quién aporta -->
@@ -185,35 +180,24 @@
           </VCard>
         </VCol>
       </VRow>
-      <VCard class="warn-card pa-5 pa-md-6 mb-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <p class="warn-title mb-2">La duración que cuenta no es la de tu plan de hoy</p>
-            <p class="mb-0">
-              Para el adicional, el Fondo mide la carrera con el plan de estudios que regía el
-              <strong>{{ SOLIDARITY_CAREER_LENGTH_DATES.additional }}</strong> (la Ley 17.451); para
-              el aporte de la escala, con el del
-              <strong>{{ SOLIDARITY_CAREER_LENGTH_DATES.fund }}</strong> (la Ley 19.355). Por eso
-              hay egresados de carreras que hoy duran cuatro años y pagan el adicional: si en 2002
-              su carrera duraba cinco, el cobro no es un error.
-            </p>
-          </div>
-        </div>
-      </VCard>
-      <VCard class="note-card pa-5 pa-md-6 mb-8" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-scale-balance" color="info" class="mr-3 mt-1" />
-          <div>
-            <p class="note-title mb-2">¿Lo derogaron? Todavía no</p>
-            <p class="mb-0">
-              El art. 493 de la Ley 20.075 lo bajó un 25 % en 2024 y otro 25 % en 2025, y dejó el
-              resto para la Ley de Presupuesto 2025-2029. Esa ley, la 20.446, no consideró nuevas
-              reducciones, así que en {{ year }} se paga la mitad del monto original.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-alert-outline"
+        tone="warning"
+        title="La duración que cuenta no es la de tu plan de hoy"
+        class="mb-6"
+      >
+        Para el adicional, el Fondo mide la carrera con el plan de estudios que regía el
+        <strong>{{ SOLIDARITY_CAREER_LENGTH_DATES.additional }}</strong> (la Ley 17.451); para el
+        aporte de la escala, con el del
+        <strong>{{ SOLIDARITY_CAREER_LENGTH_DATES.fund }}</strong> (la Ley 19.355). Por eso hay
+        egresados de carreras que hoy duran cuatro años y pagan el adicional: si en 2002 su carrera
+        duraba cinco, el cobro no es un error.
+      </KeyNote>
+      <KeyNote icon="mdi-scale-balance" tone="info" title="¿Lo derogaron? Todavía no" class="mb-8">
+        El art. 493 de la Ley 20.075 lo bajó un 25 % en 2024 y otro 25 % en 2025, y dejó el resto
+        para la Ley de Presupuesto 2025-2029. Esa ley, la 20.446, no consideró nuevas reducciones,
+        así que en {{ year }} se paga la mitad del monto original.
+      </KeyNote>
 
       <h3 class="text-h6 font-weight-bold mb-3">Si te lo cobran y creés que no corresponde</h3>
       <StepList>
@@ -256,26 +240,13 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="item in SOLIDARITY_FAQ" :key="item.question">
-          <VExpansionPanelTitle>{{ item.question }}</VExpansionPanelTitle>
-          <VExpansionPanelText>{{ item.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="SOLIDARITY_FAQ" />
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="section-intro mb-3">
-        Verificadas el {{ verifiedAt }} contra el texto vigente, no contra un resumen.
-      </p>
-      <ul class="sources">
-        <li v-for="source in SOLIDARITY_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="SOLIDARITY_SOURCES">
+      Verificadas el {{ verifiedAt }} contra el texto vigente, no contra un resumen.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -480,18 +451,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.note-card {
-  border: 1px solid rgba(var(--v-theme-info), 0.35);
-  background: rgba(var(--v-theme-info), 0.06);
-}
-
-.warn-card {
-  border: 1px solid rgba(var(--v-theme-warning), 0.35);
-  background: rgba(var(--v-theme-warning), 0.06);
-}
-
-.note-title,
-.warn-title,
 .fact-title {
   font-weight: 700;
   margin-top: 0;

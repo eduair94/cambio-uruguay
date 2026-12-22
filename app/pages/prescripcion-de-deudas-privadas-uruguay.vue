@@ -21,22 +21,18 @@
       </p>
 
       <!-- Lo primero, porque invierte la conclusión de todo lo demás -->
-      <VCard class="cu-panel warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo primero, porque cambia todo</div>
-            <p class="mb-2">{{ NOT_AUTOMATIC }}</p>
-            <a
-              class="text-body-2"
-              :href="NOT_AUTOMATIC_SOURCE"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Ver el artículo 1191 en impo.com.uy</a
-            >
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-alert-outline" tone="warning" label="Lo primero, porque cambia todo">
+        <template #block>
+          <p>{{ NOT_AUTOMATIC }}</p>
+          <a
+            class="text-body-2"
+            :href="NOT_AUTOMATIC_SOURCE"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Ver el artículo 1191 en impo.com.uy</a
+          >
+        </template>
+      </KeyNote>
     </header>
 
     <!-- The six clocks -->
@@ -168,17 +164,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in PRIVATE_DEBT_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="PRIVATE_DEBT_FAQ" />
     </section>
 
     <!-- Related -->
@@ -197,20 +183,12 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Cada plazo de esta página se contrastó contra el texto oficial en impo.com.uy el
-        {{ verifiedAt }}, artículo por artículo. Es información, no asesoramiento: la prescripción
-        se discute en un juicio concreto y antes de reconocer o pagar una deuda vieja —o de dejar de
-        contestar un reclamo— consultá con un profesional.
-      </p>
-      <ul class="sources-list cu-list cu-sources">
-        <li v-for="s in PRIVATE_DEBT_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="PRIVATE_DEBT_SOURCES">
+      Cada plazo de esta página se contrastó contra el texto oficial en impo.com.uy el
+      {{ verifiedAt }}, artículo por artículo. Es información, no asesoramiento: la prescripción se
+      discute en un juicio concreto y antes de reconocer o pagar una deuda vieja —o de dejar de
+      contestar un reclamo— consultá con un profesional.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -311,9 +289,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.warn-card {
-  border-color: rgba(var(--v-theme-warning), 0.5);
-}
 .trap-card {
   border-color: rgba(var(--v-theme-info), 0.45);
 }

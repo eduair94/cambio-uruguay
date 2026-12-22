@@ -254,13 +254,7 @@
           <!-- 10. FAQ -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
-            <VExpansionPanels variant="accordion">
-              <VExpansionPanel v-for="faq in faqs" :key="faq.id" :title="faq.question">
-                <template #text>
-                  <p class="text-body-2 inc-prose">{{ faq.answer }}</p>
-                </template>
-              </VExpansionPanel>
-            </VExpansionPanels>
+            <FaqPanels :items="faqs" />
           </section>
 
           <!-- 11. Lo que no publicamos -->

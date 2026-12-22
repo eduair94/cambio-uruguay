@@ -12,20 +12,16 @@
         alcanza.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-account-check-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <p class="warn-title mb-2">Si sólo cobrás sueldo, no te lo van a emitir</p>
-            <p class="mb-0">
-              El literal d) del art. 1 de la Resolución DGI N° 4127/015 excluye a las personas
-              físicas con rentas de trabajo dependiente, y el literal j) a los contribuyentes del
-              Impuesto a las Transmisiones Patrimoniales. Qué hay que acreditar en una escritura
-              concreta lo determina el <strong>escribano interviniente</strong>, no esta página.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-account-check-outline"
+        tone="warning"
+        title="Si sólo cobrás sueldo, no te lo van a emitir"
+      >
+        El literal d) del art. 1 de la Resolución DGI N° 4127/015 excluye a las personas físicas con
+        rentas de trabajo dependiente, y el literal j) a los contribuyentes del Impuesto a las
+        Transmisiones Patrimoniales. Qué hay que acreditar en una escritura concreta lo determina el
+        <strong>escribano interviniente</strong>, no esta página.
+      </KeyNote>
     </header>
 
     <!-- Los actos que bloquea -->
@@ -83,21 +79,22 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card pa-5 pa-md-6 mt-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-circle-outline" color="info" class="mr-3 mt-1" />
-          <div>
-            <p class="note-title mb-2">No es una lista de exentos: la salvedad manda</p>
-            <p class="mb-3">
-              Los de arriba <strong>sí</strong> pueden pedirlo si además son contribuyentes de
-              alguno de estos impuestos. Basta uno para que corresponda emitirlo.
-            </p>
-            <ul class="mb-0">
-              <li v-for="tax in DGI_ALSO_ELIGIBLE_IF" :key="tax">{{ tax }}</li>
-            </ul>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-alert-circle-outline"
+        tone="info"
+        title="No es una lista de exentos: la salvedad manda"
+        class="mt-6"
+      >
+        <template #block>
+          <p>
+            Los de arriba <strong>sí</strong> pueden pedirlo si además son contribuyentes de alguno
+            de estos impuestos. Basta uno para que corresponda emitirlo.
+          </p>
+          <ul>
+            <li v-for="tax in DGI_ALSO_ELIGIBLE_IF" :key="tax">{{ tax }}</li>
+          </ul>
+        </template>
+      </KeyNote>
     </section>
 
     <!-- Vigencia y suspensión -->
@@ -189,14 +186,7 @@
     <!-- Preguntas -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="item in DGI_CERTIFICATE_FAQ" :key="item.question">
-          <VExpansionPanelTitle class="font-weight-medium">
-            {{ item.question }}
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ item.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="DGI_CERTIFICATE_FAQ" />
     </section>
 
     <!-- Relacionadas -->
@@ -218,18 +208,10 @@
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="section-intro mb-4">
-        Toda cifra y toda prohibición de esta página sale de una de estas páginas oficiales.
-        Verificado el {{ formatIsoDay(DGI_CERTIFICATE_VERIFIED_AT) }}.
-      </p>
-      <ul class="sources mb-0">
-        <li v-for="source in DGI_CERTIFICATE_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="DGI_CERTIFICATE_SOURCES">
+      Toda cifra y toda prohibición de esta página sale de una de estas páginas oficiales.
+      Verificado el {{ formatIsoDay(DGI_CERTIFICATE_VERIFIED_AT) }}.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -338,22 +320,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.warn-card {
-  border: 1px solid rgba(var(--v-theme-warning), 0.35);
-  background: rgba(var(--v-theme-warning), 0.06);
-}
-
-.note-card {
-  border: 1px solid rgba(var(--v-theme-info), 0.35);
-  background: rgba(var(--v-theme-info), 0.06);
-}
-
-.warn-title,
-.note-title {
-  font-weight: 700;
-  margin-top: 0;
-}
-
 .act-card,
 .cost-card {
   border: 1px solid rgba(var(--v-border-color), 0.16);
@@ -383,9 +349,5 @@ useHead(() => ({
 .ops-list li,
 .sources li {
   margin-top: 0.35rem;
-}
-
-.faq-panels {
-  max-width: 80ch;
 }
 </style>

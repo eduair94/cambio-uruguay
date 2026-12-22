@@ -353,22 +353,13 @@
         </div>
       </div>
 
-      <VCard variant="flat" class="cu-panel warn-card pa-5 pa-md-6 mt-5">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Dónde está el corte</div>
-            <p class="mb-0">
-              Debajo de {{ RETIRO_PLACAS_EJERCICIOS }} ejercicios fiscales acumulados el problema es
-              plata, y la plata se negocia en el precio. Desde
-              {{ RETIRO_PLACAS_EJERCICIOS }} ejercicios el vehículo entra en el régimen de retiro de
-              placas y depósito, y eso ya no se arregla con un descuento: lo tiene que sacar el
-              titular registral, con la situación regularizada y pagando los gastos. Al mirar una
-              publicación, contá años antes de mirar el total.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-alert-outline" tone="warning" label="Dónde está el corte" class="mt-5">
+        Debajo de {{ RETIRO_PLACAS_EJERCICIOS }} ejercicios fiscales acumulados el problema es
+        plata, y la plata se negocia en el precio. Desde {{ RETIRO_PLACAS_EJERCICIOS }} ejercicios
+        el vehículo entra en el régimen de retiro de placas y depósito, y eso ya no se arregla con
+        un descuento: lo tiene que sacar el titular registral, con la situación regularizada y
+        pagando los gastos. Al mirar una publicación, contá años antes de mirar el total.
+      </KeyNote>
     </section>
 
     <!-- 6. Las frases del aviso -->
@@ -424,17 +415,7 @@
     <!-- 9. FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in CAR_DEBT_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="CAR_DEBT_FAQ" />
     </section>
 
     <!-- 10. Related -->
@@ -457,21 +438,13 @@
     </section>
 
     <!-- 11. Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Artículos, plazos y porcentajes contrastados el {{ verifiedAt }} contra el Texto Ordenado
-        del SUCIVE 2026, las leyes 18.860 y 19.824 y las publicaciones del Congreso de Intendentes.
-        El texto ordenado se reordena y renumera todos los años, así que los números de artículo son
-        los de la edición 2026. Es información de referencia: lo que resuelve la intendencia es lo
-        que vale.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in CAR_DEBT_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="CAR_DEBT_SOURCES">
+      Artículos, plazos y porcentajes contrastados el {{ verifiedAt }} contra el Texto Ordenado del
+      SUCIVE 2026, las leyes 18.860 y 19.824 y las publicaciones del Congreso de Intendentes. El
+      texto ordenado se reordena y renumera todos los años, así que los números de artículo son los
+      de la edición 2026. Es información de referencia: lo que resuelve la intendencia es lo que
+      vale.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -636,9 +609,6 @@ useHead(() => ({
 .highlight-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
 }
-.warn-card {
-  border-color: rgba(var(--v-theme-warning), 0.5);
-}
 
 .cardebt-stage,
 .cardebt-myth {
@@ -691,13 +661,5 @@ useHead(() => ({
 
 .cardebt-total-row td {
   border-top: 2px solid rgba(var(--v-border-color), 0.3);
-}
-
-.sources-list {
-  padding-left: 1.15rem;
-  line-height: 1.7;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 </style>

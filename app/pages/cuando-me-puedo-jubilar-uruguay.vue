@@ -319,14 +319,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in RETIREMENT_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <span class="font-weight-medium">{{ f.question }}</span>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="RETIREMENT_FAQ" />
     </section>
 
     <!-- Fuentes -->

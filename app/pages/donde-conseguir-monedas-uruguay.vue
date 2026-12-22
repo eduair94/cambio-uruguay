@@ -84,12 +84,7 @@
     <!-- FAQ -->
     <VCard variant="flat" class="coins-section cu-panel mb-4 pa-5">
       <h2 class="text-h6 font-weight-bold mb-3">{{ c.ui.faqTitle }}</h2>
-      <VExpansionPanels variant="accordion" class="coins-faq">
-        <VExpansionPanel v-for="(item, i) in c.faq" :key="i">
-          <VExpansionPanelTitle class="font-weight-medium">{{ item.q }}</VExpansionPanelTitle>
-          <VExpansionPanelText>{{ item.a }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="c.faq" />
     </VCard>
 
     <!-- CTA -->

@@ -13,22 +13,13 @@
         {{ RETENTION_FLOOR_PCT }} % de tu nominal después de impuestos y aportes.
       </p>
 
-      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo que casi todo el mundo confunde</div>
-            <p class="callout-text mb-0">
-              <strong>Embargo</strong> y <strong>retención de haberes</strong> no son lo mismo. El
-              embargo lo ordena un juez y solo procede en los casos del artículo 381. La retención
-              nace de un contrato que vos firmaste: el artículo 5 de la Ley 17.829 exige
-              consentimiento expreso, y el artículo 4 le prohíbe a cualquier empresa retener sin
-              autorización legal. Una deuda con una tarjeta o una financiera no habilita ninguna de
-              las dos por sí sola.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-scale-balance" label="Lo que casi todo el mundo confunde">
+        <strong>Embargo</strong> y <strong>retención de haberes</strong> no son lo mismo. El embargo
+        lo ordena un juez y solo procede en los casos del artículo 381. La retención nace de un
+        contrato que vos firmaste: el artículo 5 de la Ley 17.829 exige consentimiento expreso, y el
+        artículo 4 le prohíbe a cualquier empresa retener sin autorización legal. Una deuda con una
+        tarjeta o una financiera no habilita ninguna de las dos por sí sola.
+      </KeyNote>
     </header>
 
     <RelatedInline class="mb-10" />
@@ -235,17 +226,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in SALARY_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="SALARY_FAQ" />
     </section>
 
     <!-- Related -->
@@ -277,19 +258,11 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-body-2 text-medium-emphasis mb-3">
-        Contrastado contra el texto vigente en impo.com.uy el {{ verifiedAt }}. Esta página es
-        informativa y no sustituye el asesoramiento de un abogado: lo que vale en un expediente es
-        lo que resuelve el juez.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in SALARY_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="SALARY_SOURCES">
+      Contrastado contra el texto vigente en impo.com.uy el {{ verifiedAt }}. Esta página es
+      informativa y no sustituye el asesoramiento de un abogado: lo que vale en un expediente es lo
+      que resuelve el juez.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -441,12 +414,10 @@ useHead(() => ({
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
 .section-intro,
-.formula-note,
-.sources-note {
+.formula-note {
   max-width: 72ch;
   margin-top: 0;
 }
-.callout-text,
 .asset-label,
 .asset-caveat {
   margin-top: 0;
@@ -456,10 +427,6 @@ useHead(() => ({
 }
 .disclaimer {
   margin-top: 8px;
-}
-
-.warn-card {
-  background: rgba(var(--v-theme-primary), 0.06);
 }
 
 .cap-table :deep(th) {
@@ -516,17 +483,5 @@ useHead(() => ({
 }
 .order-label {
   line-height: 1.5;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  margin-top: 0;
-}
-.sources-list li {
-  margin-bottom: 6px;
-  line-height: 1.5;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 </style>

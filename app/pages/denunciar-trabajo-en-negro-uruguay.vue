@@ -155,17 +155,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in UNDECLARED_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="UNDECLARED_FAQ" />
     </section>
 
     <!-- Related -->
@@ -187,18 +177,10 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Contrastado el {{ verifiedAt }} con el MTSS, el BPS, el INAU y los textos vigentes de IMPO.
-        {{ UNDECLARED_DISCLAIMER }}
-      </p>
-      <ul class="cu-list cu-sources">
-        <li v-for="s in UNDECLARED_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="UNDECLARED_SOURCES">
+      Contrastado el {{ verifiedAt }} con el MTSS, el BPS, el INAU y los textos vigentes de IMPO.
+      {{ UNDECLARED_DISCLAIMER }}
+    </PageSources>
   </VContainer>
 </template>
 

@@ -148,14 +148,7 @@
           <!-- 7. FAQ -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
-            <VExpansionPanels variant="accordion" class="teen-faqs">
-              <VExpansionPanel v-for="(faq, i) in faqs" :key="i">
-                <VExpansionPanelTitle class="font-weight-medium">{{ faq.q }}</VExpansionPanelTitle>
-                <VExpansionPanelText>
-                  <p class="text-body-1 teen-prose mb-0">{{ faq.a }}</p>
-                </VExpansionPanelText>
-              </VExpansionPanel>
-            </VExpansionPanels>
+            <FaqPanels :items="faqs" />
           </section>
 
           <!-- 8. Fuentes -->
@@ -350,13 +343,6 @@ useHead({
 
 .teen-requires {
   color: rgba(var(--v-theme-on-surface), 0.62);
-}
-
-.teen-faqs :deep(.v-expansion-panel-title) {
-  line-height: 1.5;
-  padding-top: 0.85rem;
-  padding-bottom: 0.85rem;
-  min-height: 3.25rem;
 }
 
 .teen-table th,

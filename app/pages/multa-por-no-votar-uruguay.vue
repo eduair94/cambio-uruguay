@@ -18,22 +18,14 @@
         se votó.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo que la multa no arregla</div>
-            <p class="callout-text mb-0">
-              De los ocho actos que la ley traba mientras la credencial cívica no tenga el sello,
-              <strong>siete se desbloquean pagando</strong> y uno no:
-              <strong>{{ noSeArregla!.label.toLowerCase() }}</strong
-              >. El literal D del artículo 11 lo dice con todas las letras —«esta prohibición no
-              será subsanada con el pago de la multa prevista en el artículo 8»—, así que ahí lo que
-              corresponde no es pagar sino <em>justificar</em>, y la justificación tiene plazo.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-alert-outline" label="Lo que la multa no arregla">
+        De los ocho actos que la ley traba mientras la credencial cívica no tenga el sello,
+        <strong>siete se desbloquean pagando</strong> y uno no:
+        <strong>{{ noSeArregla!.label.toLowerCase() }}</strong
+        >. El literal D del artículo 11 lo dice con todas las letras —«esta prohibición no será
+        subsanada con el pago de la multa prevista en el artículo 8»—, así que ahí lo que
+        corresponde no es pagar sino <em>justificar</em>, y la justificación tiene plazo.
+      </KeyNote>
     </header>
 
     <RelatedInline class="mb-10" />
@@ -152,24 +144,18 @@
         </VCol>
       </VRow>
 
-      <VCard class="warn-card pa-5 pa-md-6 mt-5" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-file-clock-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">
-              El escrito que entró sin credencial: {{ VOTING_FILING_GRACE_DAYS }}&nbsp;días
-            </div>
-            <p class="callout-text mb-0">
-              El artículo 9 admite el escrito presentado sin la credencial si la constancia llega
-              dentro de los <strong>{{ VOTING_FILING_GRACE_DAYS }}&nbsp;días</strong>. Pasados, el
-              escrito «se tendrá por no presentado» y lo actuado después se anula. Si cayó ante el
-              Poder Judicial o el Tribunal de lo Contencioso Administrativo, contra esa resolución
-              sólo cabe el recurso de reposición. O sea que el plazo no es un trámite: es la
-              diferencia entre tener un expediente y no haberlo presentado nunca.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-file-clock-outline"
+        :label="`El escrito que entró sin credencial: ${VOTING_FILING_GRACE_DAYS} días`"
+        class="mt-5"
+      >
+        El artículo 9 admite el escrito presentado sin la credencial si la constancia llega dentro
+        de los <strong>{{ VOTING_FILING_GRACE_DAYS }}&nbsp;días</strong>. Pasados, el escrito «se
+        tendrá por no presentado» y lo actuado después se anula. Si cayó ante el Poder Judicial o el
+        Tribunal de lo Contencioso Administrativo, contra esa resolución sólo cabe el recurso de
+        reposición. O sea que el plazo no es un trámite: es la diferencia entre tener un expediente
+        y no haberlo presentado nunca.
+      </KeyNote>
     </section>
 
     <!-- Justificar -->
@@ -249,34 +235,17 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="item in FAQ" :key="item.question">
-          <VExpansionPanelTitle class="font-weight-medium">
-            {{ item.question }}
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <p class="faq-answer mb-0">{{ item.answer }}</p>
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="FAQ" />
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-body-2 text-medium-emphasis mb-3">
-        Los artículos se leyeron en IMPO y los montos en pesos en la propia página de la Corte
-        Electoral, el {{ verifiedAt }}. Hay dos cifras que esta página <strong>no publica</strong> a
-        propósito: la multa de la segunda omisión en pesos, porque la Corte Electoral sólo publica
-        la de la primera, y el monto de ninguna elección futura, porque lo fija una resolución que
-        todavía no existe.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in fuentes" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="fuentes">
+      Los artículos se leyeron en IMPO y los montos en pesos en la propia página de la Corte
+      Electoral, el {{ verifiedAt }}. Hay dos cifras que esta página <strong>no publica</strong> a
+      propósito: la multa de la segunda omisión en pesos, porque la Corte Electoral sólo publica la
+      de la primera, y el monto de ninguna elección futura, porque lo fija una resolución que
+      todavía no existe.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -456,16 +425,13 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.warn-card,
 .monto-card,
 .acto-card {
   border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
   border-radius: 12px;
 }
 
-.callout-text,
-.section-intro,
-.faq-answer {
+.section-intro {
   line-height: 1.7;
 }
 
@@ -485,28 +451,5 @@ useHead(() => ({
   font-size: 0.875rem;
   line-height: 1.6;
   margin-top: 0.3rem;
-}
-
-.faq-panels {
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
-  border-radius: 12px;
-}
-
-.sources-note {
-  margin-top: 0;
-}
-
-.sources-list {
-  margin-top: 0;
-  padding-left: 1.25rem;
-}
-
-.sources-list li {
-  line-height: 1.6;
-  margin-top: 0.4rem;
-}
-
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 </style>

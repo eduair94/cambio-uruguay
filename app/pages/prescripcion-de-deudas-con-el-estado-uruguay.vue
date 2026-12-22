@@ -10,15 +10,9 @@
         arruina el cálculo: <strong>la prescripción tributaria no se aplica sola</strong>.
       </p>
 
-      <VCard class="cu-panel warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo primero, porque cambia todo</div>
-            <p class="mb-0">{{ PRESCRIPTION_NOT_AUTOMATIC }}</p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-alert-outline" tone="warning" label="Lo primero, porque cambia todo">
+        {{ PRESCRIPTION_NOT_AUTOMATIC }}
+      </KeyNote>
     </header>
 
     <!-- Three regimes -->
@@ -115,17 +109,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in faq" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faq" />
     </section>
 
     <!-- Related -->
@@ -139,18 +123,10 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Contrastado el {{ verifiedAt }}. Esta página es informativa y no sustituye asesoramiento
-        profesional: antes de reconocer o pagar una deuda vieja, consultá.
-      </p>
-      <ul class="sources-list cu-list cu-sources">
-        <li v-for="s in DGI_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="DGI_SOURCES">
+      Contrastado el {{ verifiedAt }}. Esta página es informativa y no sustituye asesoramiento
+      profesional: antes de reconocer o pagar una deuda vieja, consultá.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -254,9 +230,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.warn-card {
-  border-color: rgba(var(--v-theme-warning), 0.5);
-}
 .trap-card {
   border-color: rgba(var(--v-theme-error), 0.45);
 }

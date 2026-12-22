@@ -33,15 +33,9 @@
         <VBtn href="#reempadronar" variant="text">{{ t('registration') }}</VBtn>
       </nav>
 
-      <VCard class="cu-panel trap-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">La trampa</div>
-            <p class="mb-0">{{ DEADLINE_TRAP }}</p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-alert-outline" tone="warning" label="La trampa">
+        {{ DEADLINE_TRAP }}
+      </KeyNote>
     </header>
 
     <RelatedInline class="mb-10" />
@@ -383,15 +377,14 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="cu-panel warn-card pa-5 pa-md-6 mt-4 mb-4">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-help-circle-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">¿Y el clearing?</div>
-            <p class="mb-0">{{ PATENTE_CLEARING_ABSENCE }}</p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-help-circle-outline"
+        tone="warning"
+        label="¿Y el clearing?"
+        class="mt-4 mb-4"
+      >
+        {{ PATENTE_CLEARING_ABSENCE }}
+      </KeyNote>
 
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6">
         <p class="presc-n mb-1">{{ PATENTE_PRESCRIPTION_YEARS }} años</p>
@@ -465,17 +458,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in FINES_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="FINES_FAQ" />
     </section>
 
     <!-- Related -->
@@ -497,23 +480,15 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Plazos y procedimiento contrastados el {{ verifiedAt }} con la Intendencia de Montevideo y
-        el texto ordenado del SUCIVE. Alícuotas, bandas fijas, vencimientos y bonificaciones de
-        {{ PATENTE_YEAR }} contrastados el {{ patenteVerifiedAt }} con el Congreso de Intendentes y
-        la Intendencia de Montevideo; los valores de patente se revotan todos los años en noviembre,
-        así que el importe manda consultarlo. La consulta de deuda, los medios de pago y el estado
-        de los valores 2027 se contrastaron el {{ deudaVerifiedAt }} con sucive.gub.uy. Es
-        información de referencia: lo que resuelve la intendencia es lo que vale.
-      </p>
-      <ul class="sources-list cu-list cu-sources">
-        <li v-for="s in FINES_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="FINES_SOURCES">
+      Plazos y procedimiento contrastados el {{ verifiedAt }} con la Intendencia de Montevideo y el
+      texto ordenado del SUCIVE. Alícuotas, bandas fijas, vencimientos y bonificaciones de
+      {{ PATENTE_YEAR }} contrastados el {{ patenteVerifiedAt }} con el Congreso de Intendentes y la
+      Intendencia de Montevideo; los valores de patente se revotan todos los años en noviembre, así
+      que el importe manda consultarlo. La consulta de deuda, los medios de pago y el estado de los
+      valores 2027 se contrastaron el {{ deudaVerifiedAt }} con sucive.gub.uy. Es información de
+      referencia: lo que resuelve la intendencia es lo que vale.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -679,7 +654,6 @@ useHead(() => ({
   font-weight: 600;
 }
 
-.trap-card,
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
 }

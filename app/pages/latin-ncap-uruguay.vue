@@ -26,23 +26,19 @@
         momento, no «el modelo».
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <p class="warn-title mb-2">La estrella es del ensayo, no del auto</p>
-            <p class="mb-0">
-              De los {{ stats.tests }} ensayos, sólo
-              <strong>{{ stats.withVersionBoundary }}</strong> dicen en su nombre desde qué fecha o
-              desde qué número de chasis valen. Y
-              <strong>{{ stats.multiTested }} de los {{ stats.models }} modelos</strong> tienen más
-              de un ensayo, con {{ stats.sameYearModels }} que tienen dos del mismo año. Antes de
-              leer una estrella como la del auto que estás mirando, mirá cuál de los ensayos
-              corresponde a esa versión.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-alert-outline"
+        tone="warning"
+        title="La estrella es del ensayo, no del auto"
+      >
+        De los {{ stats.tests }} ensayos, sólo
+        <strong>{{ stats.withVersionBoundary }}</strong> dicen en su nombre desde qué fecha o desde
+        qué número de chasis valen. Y
+        <strong>{{ stats.multiTested }} de los {{ stats.models }} modelos</strong> tienen más de un
+        ensayo, con {{ stats.sameYearModels }} que tienen dos del mismo año. Antes de leer una
+        estrella como la del auto que estás mirando, mirá cuál de los ensayos corresponde a esa
+        versión.
+      </KeyNote>
     </header>
 
     <!-- 1. El caso que no admite otra lectura -->
@@ -109,21 +105,18 @@
           </VCard>
         </VCol>
       </VRow>
-      <VCard class="note-card pa-5 pa-md-6 mt-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-chart-bar" color="info" class="mr-3 mt-1" />
-          <div>
-            <p class="note-title mb-2">El protocolo 2020 reparte en las dos puntas</p>
-            <p class="mb-0">
-              De los {{ stats.modern.tests }} ensayos publicados con el protocolo vigente,
-              <strong>{{ stats.modern.zero }} dieron 0 de 5</strong> y
-              <strong>{{ stats.modern.five }} dieron 5 de 5</strong>: entre esas dos puntas están
-              {{ stats.modern.zero + stats.modern.five }} de {{ stats.modern.tests }}. No es que el
-              promedio sea bajo, es que el resultado casi nunca queda en el medio.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-chart-bar"
+        tone="info"
+        title="El protocolo 2020 reparte en las dos puntas"
+        class="mt-6"
+      >
+        De los {{ stats.modern.tests }} ensayos publicados con el protocolo vigente,
+        <strong>{{ stats.modern.zero }} dieron 0 de 5</strong> y
+        <strong>{{ stats.modern.five }} dieron 5 de 5</strong>: entre esas dos puntas están
+        {{ stats.modern.zero + stats.modern.five }} de {{ stats.modern.tests }}. No es que el
+        promedio sea bajo, es que el resultado casi nunca queda en el medio.
+      </KeyNote>
     </section>
 
     <!-- 3. La tabla entera -->
@@ -408,22 +401,6 @@ useHead(() => ({
   max-width: 72ch;
   color: rgb(var(--v-theme-on-surface));
   opacity: 0.7;
-  margin-top: 0;
-}
-
-.note-card {
-  border: 1px solid rgba(var(--v-theme-info), 0.35);
-  background: rgba(var(--v-theme-info), 0.06);
-}
-
-.warn-card {
-  border: 1px solid rgba(var(--v-theme-warning), 0.35);
-  background: rgba(var(--v-theme-warning), 0.06);
-}
-
-.note-title,
-.warn-title {
-  font-weight: 700;
   margin-top: 0;
 }
 

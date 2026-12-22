@@ -344,9 +344,8 @@ describe('the page', () => {
   // A VExpansionPanelText without `eager` ships an empty body in the server HTML:
   // the answers then exist only inside the JSON-LD, for crawlers and readers alike.
   it('server-renders every FAQ answer', () => {
-    const panels = PAGE.match(/<VExpansionPanelText[^>]*>/g) ?? []
-    expect(panels.length).toBeGreaterThan(0)
-    for (const tag of panels) expect(tag).toMatch(/\beager\b/)
+    // FaqPanels renders each answer although its panel starts closed: faqPanels.test.ts.
+    expect(PAGE).toMatch(/<FaqPanels :items="[^"]+"/)
   })
 })
 

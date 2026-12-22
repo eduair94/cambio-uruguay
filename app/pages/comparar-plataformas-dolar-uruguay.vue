@@ -266,12 +266,7 @@ eea14b93, staged as a verdict followed by a public record.
         <div class="section-heading mb-4">
           <h2 id="faq-title">{{ t('platformComparison.faqTitle') }}</h2>
         </div>
-        <VExpansionPanels variant="accordion">
-          <VExpansionPanel v-for="item in faqItems" :key="item.question">
-            <VExpansionPanelTitle>{{ item.question }}</VExpansionPanelTitle>
-            <VExpansionPanelText>{{ item.answer }}</VExpansionPanelText>
-          </VExpansionPanel>
-        </VExpansionPanels>
+        <FaqPanels :items="faqItems" />
       </section>
 
       <section class="comparison-close on-dark">

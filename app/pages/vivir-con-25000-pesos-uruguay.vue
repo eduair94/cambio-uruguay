@@ -775,17 +775,7 @@
     <!-- ── 7. FAQ ────────────────────────────────────────────────────────── -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in FAQ_COMPLETA" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="FAQ_COMPLETA" />
     </section>
 
     <!-- ── 8. Relacionadas ───────────────────────────────────────────────── -->
@@ -820,21 +810,13 @@
     />
 
     <!-- ── 9. Fuentes ────────────────────────────────────────────────────── -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Normas y montos del sueldo y la jornada, contrastados el {{ verifiedAt }}; los de las
-        prestaciones y tarifas sociales, el {{ apoyosVerifiedAt }}. El Salario Mínimo Nacional se
-        ajusta por decreto, los laudos cambian en cada ronda de Consejos de Salarios y las
-        prestaciones del BPS y del MIDES se actualizan cada enero: si estás leyendo esto mucho
-        después, contrastá el monto antes de usarlo.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in FUENTES_COMPLETAS" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="FUENTES_COMPLETAS">
+      Normas y montos del sueldo y la jornada, contrastados el {{ verifiedAt }}; los de las
+      prestaciones y tarifas sociales, el {{ apoyosVerifiedAt }}. El Salario Mínimo Nacional se
+      ajusta por decreto, los laudos cambian en cada ronda de Consejos de Salarios y las
+      prestaciones del BPS y del MIDES se actualizan cada enero: si estás leyendo esto mucho
+      después, contrastá el monto antes de usarlo.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -1712,11 +1694,5 @@ useHead(() => ({
 .quote {
   font-style: italic;
   opacity: 0.9;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.875rem;
-  line-height: 1.8;
 }
 </style>

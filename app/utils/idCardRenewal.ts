@@ -18,11 +18,14 @@
 // fuentes no dicen no se publica (ver {@link ID_CARD_RENEWAL_UNPUBLISHED}): el plazo de entrega de
 // la renovación, común o urgente, y cuánto tiempo sirve una cédula vencida.
 
+import type { ContentPageMeta, PageLink } from './contentPage'
 import type { FaqItem } from './faqAnswers'
 import {
   ID_CARD_BY_KEY,
   ID_CARD_DEADLINES,
   ID_CARD_PATH,
+  ID_CARD_RENEWAL_PATH,
+  ID_CARD_VERIFIED_AT,
   ID_CARD_WAIVERS,
   idCardDate,
   idCardPesos,
@@ -545,7 +548,7 @@ export const REFUND_NOTE = {
   url: REFUND_URL,
 } as const
 
-export const ID_CARD_RENEWAL_RELATED: readonly { readonly to: string; readonly label: string }[] = [
+export const ID_CARD_RENEWAL_RELATED: readonly PageLink[] = [
   { to: ID_CARD_PATH, label: 'Cuánto sale la cédula, y cuándo es gratis' },
   { to: '/cuanto-sale-el-pasaporte-uruguayo', label: 'Cuánto sale el pasaporte' },
   { to: '/cuanto-sale-la-partida-de-nacimiento-uruguay', label: 'La partida de nacimiento' },
@@ -606,3 +609,34 @@ export const ID_CARD_RENEWAL_SOURCES: readonly IdCardSource[] = [
     url: CONSULATE_CORDOBA_URL,
   },
 ]
+
+export const ID_CARD_RENEWAL_PAGE: ContentPageMeta = {
+  path: ID_CARD_RENEWAL_PATH,
+  title: 'Renovar la cédula: agenda, papeles y costo',
+  description: `Se agenda por internet, Tuapp, el 0900 1080 o en Abitab. Llevás la cédula aunque esté vencida o rota: ${idCardPesos(comun.arancel)}, urgente ${idCardPesos(urgente.arancel)}. Papeles por caso.`,
+  h1: 'Cómo renovar la cédula de identidad en Uruguay',
+  crumb: 'Cómo renovar la cédula de identidad',
+  eyebrow: 'CÉDULA',
+  icon: 'mdi-card-account-details-outline',
+  verifiedAt: ID_CARD_VERIFIED_AT,
+  card: {
+    title: 'Cómo renovar la cédula de identidad',
+    subtitle: `Agenda, papeles por caso y costo: ${idCardPesos(comun.arancel)}, urgente ${idCardPesos(urgente.arancel)}`,
+    tag: 'CÉDULA',
+  },
+  keywords: [
+    'renovar cedula de identidad',
+    'cedula de identidad renovacion',
+    'sacar fecha para la cedula',
+    'agenda cedula de identidad',
+    'requisitos renovar cedula uruguay',
+    'cedula vencida uruguay',
+    'cuantos años dura la cedula',
+    'renovar cedula en el exterior',
+  ],
+  sources: ID_CARD_RENEWAL_SOURCES,
+  sourcesNote:
+    'Los aranceles y los requisitos del Estado cambian: confirmá en la ficha de tu caso antes de pagar.',
+  faqs: ID_CARD_RENEWAL_FAQ,
+  related: ID_CARD_RENEWAL_RELATED,
+}

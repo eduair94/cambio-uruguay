@@ -15,21 +15,13 @@
         cuando el tribunal no tiene información sobre los ingresos del obligado.
       </p>
 
-      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo que casi todo el mundo viene a buscar</div>
-            <p class="callout-text mb-0">
-              «El 30 % del sueldo», «un tercio», «20 % por hijo»: ninguna de esas cifras está en
-              ninguna norma uruguaya. Buscarlas y no encontrarlas <em>es</em> el dato, porque la
-              cuota no sale de una tabla sino de contrastar dos cosas —lo que el obligado puede y lo
-              que el beneficiario necesita— que cambian en cada caso. Lo que sí está escrito, y con
-              artículo al lado, es todo lo demás de esta página.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-scale-balance" label="Lo que casi todo el mundo viene a buscar">
+        «El 30 % del sueldo», «un tercio», «20 % por hijo»: ninguna de esas cifras está en ninguna
+        norma uruguaya. Buscarlas y no encontrarlas <em>es</em> el dato, porque la cuota no sale de
+        una tabla sino de contrastar dos cosas —lo que el obligado puede y lo que el beneficiario
+        necesita— que cambian en cada caso. Lo que sí está escrito, y con artículo al lado, es todo
+        lo demás de esta página.
+      </KeyNote>
     </header>
 
     <RelatedInline class="mb-10" />
@@ -202,25 +194,16 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="warn-card cu-surface pa-5 pa-md-6 mt-6">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">No lo confundas con el Clearing</div>
-            <p class="callout-text mb-0">
-              El Clearing de Informes es una base de datos <strong>privada</strong>, regida por la
-              Ley 18.331: informa antecedentes y ninguna ley obliga a nadie a negarte nada por estar
-              ahí. El registro de deudores alimentarios morosos es
-              <strong>público y sí inhabilita</strong>: recibida la comunicación, las instituciones
-              de intermediación financiera no pueden otorgar ni renovar créditos, abrir cuentas ni
-              emitir o renovar tarjetas.
-              <NuxtLink :to="localePath('/salir-del-clearing')">
-                La diferencia con el Clearing, en detalle</NuxtLink
-              >.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-alert-outline" label="No lo confundas con el Clearing" class="mt-6">
+        El Clearing de Informes es una base de datos <strong>privada</strong>, regida por la Ley
+        18.331: informa antecedentes y ninguna ley obliga a nadie a negarte nada por estar ahí. El
+        registro de deudores alimentarios morosos es <strong>público y sí inhabilita</strong>:
+        recibida la comunicación, las instituciones de intermediación financiera no pueden otorgar
+        ni renovar créditos, abrir cuentas ni emitir o renovar tarjetas.
+        <NuxtLink :to="localePath('/salir-del-clearing')">
+          La diferencia con el Clearing, en detalle</NuxtLink
+        >.
+      </KeyNote>
     </section>
 
     <!-- Lo que no publicamos -->
@@ -245,14 +228,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in CHILD_SUPPORT_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <span class="font-weight-medium">{{ f.question }}</span>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="CHILD_SUPPORT_FAQ" />
     </section>
 
     <!-- Related -->
@@ -270,19 +246,11 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-body-2 text-medium-emphasis mb-3">
-        Contrastado artículo por artículo contra el texto vigente en impo.com.uy el
-        {{ verifiedAt }}. Esta página es informativa y no sustituye el asesoramiento de un abogado:
-        lo que vale en un expediente es lo que resuelve el juez.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in CHILD_SUPPORT_SOURCES" :key="s.url">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="CHILD_SUPPORT_SOURCES">
+      Contrastado artículo por artículo contra el texto vigente en impo.com.uy el
+      {{ verifiedAt }}. Esta página es informativa y no sustituye el asesoramiento de un abogado: lo
+      que vale en un expediente es lo que resuelve el juez.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -408,12 +376,10 @@ useHead(() => ({
 <style scoped>
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.section-intro,
-.sources-note {
+.section-intro {
   max-width: 72ch;
   margin-top: 0;
 }
-.callout-text,
 .item-label,
 .item-detail,
 .lever-label,
@@ -425,10 +391,6 @@ useHead(() => ({
 .floor-note,
 .withheld-why {
   margin-top: 8px;
-}
-
-.warn-card {
-  background: rgba(var(--v-theme-primary), 0.06);
 }
 
 .floor-figure {
@@ -504,17 +466,5 @@ useHead(() => ({
 }
 .withheld-item:last-child {
   border-bottom: none;
-}
-
-.sources-list {
-  padding-left: 18px;
-  margin-top: 0;
-}
-.sources-list li {
-  margin-top: 6px;
-  line-height: 1.5;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 </style>

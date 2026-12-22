@@ -470,16 +470,7 @@
           <!-- 6. FAQ -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
-            <VExpansionPanels variant="accordion" class="noise-faqs">
-              <VExpansionPanel v-for="(faq, i) in faqs" :key="i">
-                <VExpansionPanelTitle class="font-weight-medium">{{ faq.q }}</VExpansionPanelTitle>
-                <!-- `eager`: without it the server HTML ships every answer empty, and the answers
-                     only exist inside the FAQPage JSON-LD (measured in production, 19/11/2026). -->
-                <VExpansionPanelText eager>
-                  <p class="text-body-1 noise-prose mb-0">{{ faq.a }}</p>
-                </VExpansionPanelText>
-              </VExpansionPanel>
-            </VExpansionPanels>
+            <FaqPanels :items="faqs" />
           </section>
 
           <!-- 7. Fuentes -->
@@ -769,13 +760,6 @@ useHead(() => ({
   padding-left: 1.1rem;
   font-size: 0.92rem;
   line-height: 1.6;
-}
-
-.noise-faqs :deep(.v-expansion-panel-title) {
-  line-height: 1.5;
-  padding-top: 0.85rem;
-  padding-bottom: 0.85rem;
-  min-height: 3.25rem;
 }
 
 /* `.noise-table` sits on both the VTables and the DataTableTools tables. The latter's class

@@ -13,22 +13,14 @@
         por una el {{ verificado }}.
       </p>
 
-      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-card-account-details-outline" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">La respuesta corta</div>
-            <p class="callout-text mb-0">
-              Renovación común <strong>{{ pesos(renovacion.arancel) }}</strong
-              >, urgente <strong>{{ pesos(urgente.arancel) }}</strong
-              >, primera vez <strong>{{ pesos(primera.arancel) }}</strong
-              >. Si la perdiste, te la robaron o está rota, no hay un arancel aparte: es la misma
-              renovación de {{ pesos(renovacion.arancel) }} — y si fue hurto o rapiña, es
-              <strong>gratis</strong>.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-card-account-details-outline" label="La respuesta corta">
+        Renovación común <strong>{{ pesos(renovacion.arancel) }}</strong
+        >, urgente <strong>{{ pesos(urgente.arancel) }}</strong
+        >, primera vez <strong>{{ pesos(primera.arancel) }}</strong
+        >. Si la perdiste, te la robaron o está rota, no hay un arancel aparte: es la misma
+        renovación de {{ pesos(renovacion.arancel) }} — y si fue hurto o rapiña, es
+        <strong>gratis</strong>.
+      </KeyNote>
     </header>
 
     <!-- El cuadro -->
@@ -41,21 +33,18 @@
 
       <IdCardFeesTable />
 
-      <VCard class="note-card cu-surface pa-5 pa-md-6 mt-5" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-swap-vertical" color="warning" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">El detalle que sorprende</div>
-            <p class="note-text mb-0">
-              Acá renovar sale <strong>menos</strong> que sacarla por primera vez, pero por
-              {{ pesos(sobreprecioPrimeraVez()) }}: la diferencia es tan chica que no cambia ninguna
-              decisión. La que sí la cambia es el urgente, que son {{ veces }} veces el común y no
-              un recargo. En el pasaporte los dos números son otra cosa, y por eso conviene mirarlos
-              por separado.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-swap-vertical"
+        tone="warning"
+        label="El detalle que sorprende"
+        class="mt-5"
+      >
+        Acá renovar sale <strong>menos</strong> que sacarla por primera vez, pero por
+        {{ pesos(sobreprecioPrimeraVez()) }}: la diferencia es tan chica que no cambia ninguna
+        decisión. La que sí la cambia es el urgente, que son {{ veces }} veces el común y no un
+        recargo. En el pasaporte los dos números son otra cosa, y por eso conviene mirarlos por
+        separado.
+      </KeyNote>
     </section>
 
     <!-- Perdida, rota, vencida -->
@@ -212,11 +201,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="faq in ID_CARD_FAQ" :key="faq.question" :title="faq.question">
-          <VExpansionPanelText>{{ faq.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="ID_CARD_FAQ" />
     </section>
 
     <!-- Seguir -->
@@ -238,19 +223,11 @@
     </section>
 
     <!-- Fuentes -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-2">Fuentes</h2>
-      <p class="sources-note text-medium-emphasis mb-3">
-        Todos los importes salen del bloque «Costos» de una ficha de trámite de gub.uy. Verificado
-        el {{ verificado }}, ficha por ficha. Los aranceles del Estado se actualizan: si vas a hacer
-        el trámite, confirmá el importe en la ficha que te corresponde antes de pagar.
-      </p>
-      <ul class="sources-list">
-        <li v-for="source in ID_CARD_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="ID_CARD_SOURCES">
+      Todos los importes salen del bloque «Costos» de una ficha de trámite de gub.uy. Verificado el
+      {{ verificado }}, ficha por ficha. Los aranceles del Estado se actualizan: si vas a hacer el
+      trámite, confirmá el importe en la ficha que te corresponde antes de pagar.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -394,23 +371,14 @@ useHead(() => ({
 <style scoped>
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.section-intro,
-.sources-note {
+.section-intro {
   max-width: 72ch;
   margin-top: 0;
 }
-.callout-text,
 .note-text,
 .waiver-text {
   margin-top: 0;
   line-height: 1.6;
-}
-
-.answer-card {
-  background: rgba(var(--v-theme-primary), 0.06);
-}
-.note-card {
-  background: rgba(var(--v-theme-warning), 0.06);
 }
 .warn-card {
   background: rgba(var(--v-theme-error), 0.05);
@@ -430,27 +398,5 @@ useHead(() => ({
 }
 .idcard-source-link:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-
-.sources-list {
-  margin-top: 0;
-  padding-left: 1.2rem;
-  max-width: 80ch;
-}
-.sources-list li {
-  margin-bottom: 0.6rem;
-  line-height: 1.5;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
-  text-decoration: none;
-}
-.sources-list a:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
-
-.faq-panels {
-  border-radius: 12px;
-  overflow: hidden;
 }
 </style>

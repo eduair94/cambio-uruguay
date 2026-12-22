@@ -218,14 +218,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <section class="mb-10">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="(faq, i) in SOA_FAQ" :key="i">
-          <VExpansionPanelTitle class="font-weight-medium">
-            {{ faq.question }}
-          </VExpansionPanelTitle>
-          <VExpansionPanelText class="text-body-2">{{ faq.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="SOA_FAQ" />
     </section>
 
     <section class="mb-10">
@@ -256,18 +249,12 @@
       </VRow>
     </section>
 
-    <section class="mb-6">
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <ul class="soa-sources text-body-2">
-        <li v-for="source in SOA_SOURCES" :key="source.url">
-          <a :href="source.url" rel="noopener noreferrer" target="_blank">{{ source.label }}</a>
-        </li>
-      </ul>
-      <p class="text-caption text-medium-emphasis mt-3 mb-0">
+    <PageSources :sources="SOA_SOURCES" class="mb-6">
+      <template #after>
         Cotejado contra el texto vigente el {{ verifiedAt }}. Esta página explica la ley; no es
         asesoramiento legal ni reemplaza a un abogado.
-      </p>
-    </section>
+      </template>
+    </PageSources>
   </VContainer>
 </template>
 
@@ -485,14 +472,6 @@ useHead(() => ({
 
 .soa-list :deep(.v-list-item) {
   padding-block: 8px;
-}
-
-.soa-sources {
-  padding-left: 1.25rem;
-}
-
-.soa-sources li {
-  margin-top: 0.35rem;
 }
 
 .soa-table :deep(td),

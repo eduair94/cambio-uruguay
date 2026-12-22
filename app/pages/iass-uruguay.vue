@@ -12,23 +12,17 @@
         llegaste.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
-          <div>
-            <p class="warn-title mb-2">Los 108 BPC que devuelve Google son del AÑO, no del mes</p>
-            <p class="mb-0">
-              El IASS es «un impuesto anual de carácter personal y directo» (Ley 18.314) y el BPS
-              publica sus franjas en <strong>BPC anuales</strong>: 108, 180 y 600. La retención, en
-              cambio, se hace mes a mes. Leer ese 108 como si fuera mensual deja el mínimo
-              equivocado por un factor de doce: son <strong>{{ pesos(mniAnnual) }} al año</strong>,
-              que mensualizados son <strong>{{ IASS_MNI_BPC_MONTHLY }} BPC</strong> ({{
-                pesos(mniMonthly)
-              }}).
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote
+        icon="mdi-alert-outline"
+        tone="warning"
+        title="Los 108 BPC que devuelve Google son del AÑO, no del mes"
+      >
+        El IASS es «un impuesto anual de carácter personal y directo» (Ley 18.314) y el BPS publica
+        sus franjas en <strong>BPC anuales</strong>: 108, 180 y 600. La retención, en cambio, se
+        hace mes a mes. Leer ese 108 como si fuera mensual deja el mínimo equivocado por un factor
+        de doce: son <strong>{{ pesos(mniAnnual) }} al año</strong>, que mensualizados son
+        <strong>{{ IASS_MNI_BPC_MONTHLY }} BPC</strong> ({{ pesos(mniMonthly) }}).
+      </KeyNote>
     </header>
 
     <!-- Calculadora -->
@@ -435,14 +429,6 @@ useHead(() => ({
   margin-top: 0;
   line-height: 1.6;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.warn-card {
-  border: 1px solid rgba(var(--v-theme-warning), 0.35);
-  background: rgba(var(--v-theme-warning), 0.07);
-}
-.warn-title {
-  margin-top: 0;
-  font-weight: 700;
 }
 .verdict-card {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

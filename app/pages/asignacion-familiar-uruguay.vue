@@ -12,22 +12,14 @@
         con vigencia {{ ASIGNACION_FAMILIAR_VIGENCIA }}.
       </p>
 
-      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
-        <div class="d-flex align-start">
-          <VIcon icon="mdi-swap-horizontal-bold" color="primary" class="mr-3 mt-1" />
-          <div>
-            <div class="text-overline mb-2">Lo que casi nadie menciona</div>
-            <p class="callout-text mb-0">
-              El art. 9 de la Ley 18.227 no solo declara incompatibles las dos asignaciones: agrega
-              que <strong>«se podrá optar en todo momento»</strong> por la del Plan de Equidad, y
-              que esa tiene <strong>preferencia en caso de controversia</strong>. Como por el primer
-              hijo el Plan de Equidad paga casi el doble que la franja más alta de la contributiva,
-              para un hogar que califique en los dos la opción no es neutra. Quién califica lo
-              resuelve BPS, pero la puerta a pedirlo está abierta todo el tiempo.
-            </p>
-          </div>
-        </div>
-      </VCard>
+      <KeyNote icon="mdi-swap-horizontal-bold" label="Lo que casi nadie menciona">
+        El art. 9 de la Ley 18.227 no solo declara incompatibles las dos asignaciones: agrega que
+        <strong>«se podrá optar en todo momento»</strong> por la del Plan de Equidad, y que esa
+        tiene <strong>preferencia en caso de controversia</strong>. Como por el primer hijo el Plan
+        de Equidad paga casi el doble que la franja más alta de la contributiva, para un hogar que
+        califique en los dos la opción no es neutra. Quién califica lo resuelve BPS, pero la puerta
+        a pedirlo está abierta todo el tiempo.
+      </KeyNote>
     </header>
 
     <!-- Comparación -->
@@ -198,17 +190,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in ASIGNACION_FAMILIAR_FAQ" :key="f.question">
-          <VExpansionPanelTitle>
-            <div>
-              <div class="font-weight-medium">{{ f.question }}</div>
-              <div class="text-caption text-medium-emphasis">{{ f.short }}</div>
-            </div>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>{{ f.answer }}</VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="ASIGNACION_FAMILIAR_FAQ" />
     </section>
 
     <!-- Related -->
@@ -230,22 +212,14 @@
     </section>
 
     <!-- Sources -->
-    <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <p class="sources-note text-body-2 text-medium-emphasis mb-3">
-        Contrastado contra las páginas oficiales del BPS y el texto de la Ley 18.227 en IMPO el
-        {{ verifiedAt }}. Todos los importes en pesos son los de la vigencia
-        {{ ASIGNACION_FAMILIAR_VIGENCIA }} y se ajustan por IPC en las mismas oportunidades en que
-        se ajustan las remuneraciones de la Administración Central (Ley 18.227, art. 10): si estás
-        leyendo esto después de un ajuste, el número de BPS manda sobre el de acá. Esta página es
-        informativa; quien resuelve cada caso es el BPS.
-      </p>
-      <ul class="sources-list">
-        <li v-for="s in ASIGNACION_FAMILIAR_SOURCES" :key="s.label">
-          <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
-        </li>
-      </ul>
-    </section>
+    <PageSources :sources="ASIGNACION_FAMILIAR_SOURCES">
+      Contrastado contra las páginas oficiales del BPS y el texto de la Ley 18.227 en IMPO el
+      {{ verifiedAt }}. Todos los importes en pesos son los de la vigencia
+      {{ ASIGNACION_FAMILIAR_VIGENCIA }} y se ajustan por IPC en las mismas oportunidades en que se
+      ajustan las remuneraciones de la Administración Central (Ley 18.227, art. 10): si estás
+      leyendo esto después de un ajuste, el número de BPS manda sobre el de acá. Esta página es
+      informativa; quien resuelve cada caso es el BPS.
+    </PageSources>
   </VContainer>
 </template>
 
@@ -376,8 +350,7 @@ useHead(() => ({
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
 .section-intro,
-.formula-note,
-.sources-note {
+.formula-note {
   max-width: 72ch;
   margin-top: 0;
 }
@@ -402,17 +375,5 @@ useHead(() => ({
   line-height: 1.5;
   padding-top: 10px;
   padding-bottom: 10px;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  margin-top: 0;
-}
-.sources-list li {
-  margin-bottom: 6px;
-  line-height: 1.5;
-}
-.sources-list a {
-  color: var(--cu-primary-ink);
 }
 </style>

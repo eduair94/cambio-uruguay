@@ -664,9 +664,7 @@
     <!-- FAQ -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in faq" :key="f.q" :title="f.q" :text="f.a" />
-      </VExpansionPanels>
+      <FaqPanels :items="faq" />
     </section>
 
     <!-- Links -->

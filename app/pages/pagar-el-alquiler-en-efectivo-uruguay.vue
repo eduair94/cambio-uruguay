@@ -134,16 +134,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <section class="mb-10" aria-labelledby="preguntas">
       <h2 id="preguntas" class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="faq in RENT_PAYMENT_FAQ" :key="faq.question">
-          <VExpansionPanelTitle class="text-subtitle-2 font-weight-bold">
-            {{ faq.question }}
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <p class="text-body-2 mb-0">{{ faq.answer }}</p>
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="RENT_PAYMENT_FAQ" />
     </section>
 
     <section class="mb-10" aria-labelledby="seguir">
@@ -160,19 +151,13 @@
       </VRow>
     </section>
 
-    <section aria-labelledby="fuentes">
-      <h2 id="fuentes" class="text-h5 font-weight-bold mb-4">Fuentes</h2>
-      <ul class="rent-cash-sources text-body-2">
-        <li v-for="source in RENT_PAYMENT_SOURCES" :key="source.url">
-          <a :href="source.url" rel="noopener noreferrer" target="_blank">{{ source.label }}</a>
-        </li>
-      </ul>
-      <p class="text-caption text-medium-emphasis rent-cash-block mb-0">
+    <PageSources :sources="RENT_PAYMENT_SOURCES">
+      <template #after>
         Cotejado el {{ verifiedAt }}. Los dos topes están en unidades que se mueven —BPC al año y UI
         por operación—, así que acá no publicamos su equivalente en pesos: el valor del día vive en
         <NuxtLink :to="localePath('/indicadores')">nuestros indicadores</NuxtLink>.
-      </p>
-    </section>
+      </template>
+    </PageSources>
   </VContainer>
 </template>
 
@@ -357,13 +342,5 @@ useHead(() => ({
   margin-top: 0.25rem;
   padding-left: 0.85rem;
   font-style: italic;
-}
-
-.rent-cash-sources {
-  padding-left: 1.25rem;
-}
-
-.rent-cash-sources li {
-  margin-top: 0.35rem;
 }
 </style>
