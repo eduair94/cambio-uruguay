@@ -4,12 +4,13 @@
 
     <StatRow :stats="[{ label: 'Común', value: '$ 502', note: 'se paga al agendar' }]" />
 
+  `#default="{ stat }"` draws each card's content some other way (a chart, a chip beside the figure).
   Label / value pairs without a headline figure are `<FactsGrid>`.
 -->
 <template>
   <div class="stat-row">
     <SurfaceCard v-for="stat in stats" :key="stat.label" padding="compact" stretch>
-      <StatTile v-bind="stat" />
+      <slot :stat="stat"><StatTile v-bind="stat" /></slot>
     </SurfaceCard>
   </div>
 </template>

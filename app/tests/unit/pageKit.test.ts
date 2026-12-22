@@ -10,7 +10,9 @@ import baseline from './pageKit.baseline.json'
 //
 // `pageKit.baseline.json` lists the pages that still do. It only shrinks: a page not in it fails
 // here, and one that stopped doing it has to be taken off. If CI sent you here with a NEW page, use
-// the component the message names; adding the page to the list is not the fix.
+// the component the message names; adding the page to the list is not the fix. A design none of them
+// covers goes in a component of its own (`components/<topic>/`), which this test does not read: what
+// it stops is the same block typed again inside a page.
 // Recipe: docs/app/PAGINAS_DE_CONTENIDO.md.
 
 const PAGES = join(__dirname, '..', '..', 'pages')
@@ -56,7 +58,7 @@ describe('las páginas usan el kit', () => {
 
     expect(
       found.filter(name => !known.has(name)),
-      `escriben a mano lo que ya hace ${use}`
+      `escriben a mano lo que ya hace ${use}; un diseño propio va en components/<tema>/`
     ).toEqual([])
     expect(
       baseline[rule].filter(name => !found.includes(name)),

@@ -248,7 +248,6 @@ export const TYPE_SCALE_DEBT: Record<string, { h1?: number; h2?: number; size?: 
   'pages/cotizaciones-de-la-region.vue': { h2: 8, size: 3 },
   'pages/couriers-uruguay/[courier].vue': { h2: 8, size: 3 },
   'pages/couriers-uruguay/index.vue': { h2: 6, size: 2 },
-  'pages/credito-fiscal-por-alquiler-uruguay.vue': { h2: 9 },
   'pages/cuando-me-puedo-jubilar-uruguay.vue': { h2: 11, size: 4 },
   'pages/cuando-se-cobra-el-aguinaldo-uruguay.vue': { h2: 12 },
   'pages/cuanto-cuesta-un-empleado-uruguay.vue': { h2: 6, size: 2 },

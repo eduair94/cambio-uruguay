@@ -101,6 +101,23 @@ describe('npm run new:page', () => {
     })
   })
 
+  it('crea los componentes propios que pide el brief y los pone en la página', () => {
+    const files = planPage(
+      { ...brief, components: ['CostCalculator'] },
+      read,
+      '2026-12-22'
+    ) as PlannedFile[]
+    const own = files.find(
+      file =>
+        file.path === 'app/components/pageThatDoesNotExist/PageThatDoesNotExistCostCalculator.vue'
+    )
+    expect(own?.content).toContain(PLACEHOLDER)
+    expect(files[0]!.content).toMatch(/free>\s*<PageThatDoesNotExistCostCalculator \/>/)
+    expect(briefIssues({ ...brief, components: ['cost-calculator'] }).join()).toContain(
+      'PascalCase'
+    )
+  })
+
   it('no pisa una página que existe', () => {
     const existing = { ...brief, path: '/carne-de-salud-uruguay' }
     expect(() => planPage(existing, read, '2026-12-22')).toThrow('ya existe')

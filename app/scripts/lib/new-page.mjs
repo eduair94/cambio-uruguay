@@ -29,6 +29,9 @@ export function briefIssues(brief) {
   if (!brief.sources?.length) issues.push('falta «sources» ({ label, url })')
   if (!brief.hypothesis || !brief.queries?.length)
     issues.push('faltan «queries» e «hypothesis»: la fila de docs/seo/experiments.json')
+  for (const name of brief.components ?? [])
+    if (!/^[A-Z][a-zA-Z0-9]*$/.test(name))
+      issues.push(`components «${name}»: PascalCase y sin el tema adelante («CostCalculator»)`)
   const tier = brief.tier ?? 'contenido'
   if (!(tier in TIER_SETS)) issues.push(`tier «${tier}»: ${Object.keys(TIER_SETS).join(' o ')}`)
   return issues
@@ -92,13 +95,40 @@ ${objectList(brief.related ?? [{ to: PLACEHOLDER, label: PLACEHOLDER }], ['to', 
 `
 }
 
+/** `fishingLicense` + `CostCalculator` → `FishingLicenseCostCalculator`, its file and its tag. */
+export const componentName = (topic, name) =>
+  `${topic.charAt(0).toUpperCase()}${topic.slice(1)}${name}`
+
+/** A component of the page's own, for what no piece of the kit draws. */
+export function componentSource() {
+  return `<!--
+  ${PLACEHOLDER}: what it draws, and why no piece of the kit does it.
+  Built from the site's bases (SurfaceCard, StatTile, FactTable, Vuetify's fields) and the tokens of
+  assets/css/tokens.css: DESIGN.md, «Find it before you write it».
+-->
+<template>
+  <SurfaceCard>
+    <p>${PLACEHOLDER}</p>
+  </SurfaceCard>
+</template>
+`
+}
+
 export function pageSource(brief) {
   const PAGE = `${constantName(brief.topic)}_PAGE`
+  const own = (brief.components ?? [])
+    .map(
+      name => `
+    <PageSection id="${PLACEHOLDER}" title="${PLACEHOLDER}" free>
+      <${componentName(brief.topic, name)} />
+    </PageSection>`
+    )
+    .join('')
   return `<template>
   <ContentPage :page="${PAGE}">
     <PageSection id="${PLACEHOLDER}" title="${PLACEHOLDER}" intro="${PLACEHOLDER}">
       <p>${PLACEHOLDER}</p>
-    </PageSection>
+    </PageSection>${own}
   </ContentPage>
 </template>
 
@@ -248,6 +278,10 @@ export function planPage(brief, read, today) {
     [`app/pages${brief.path}.vue`, pageSource(brief)],
     [`app/utils/${brief.topic}.ts`, catalogueSource(brief, today)],
     [`app/tests/unit/${brief.topic}.test.ts`, testSource(brief)],
+    ...(brief.components ?? []).map(name => [
+      `app/components/${brief.topic}/${componentName(brief.topic, name)}.vue`,
+      componentSource(),
+    ]),
   ].map(([path, content]) => {
     if (read(path) !== null) throw new Error(`${path} ya existe`)
     return { path, content, created: true }
