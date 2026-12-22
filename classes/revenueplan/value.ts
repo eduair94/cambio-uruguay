@@ -222,6 +222,7 @@ export const DIRECTORIO_PATHS = new Set([
   "/repuestos-de-autos-uruguay",
   // Paneles solares (2026-12-21): directorio de empresas relevado a mano, como armadores.
   "/paneles-solares-uruguay",
+  "/paneles-solares-uruguay/equipos",
   "/tiendas-online-uruguay",
   "/sillas-escritorio-uruguay",
   "/precios-de-supermercado-uruguay",

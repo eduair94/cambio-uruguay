@@ -198,6 +198,7 @@ export const CLARITY_RESTART_CAPPED_ROUTES: readonly string[] = Object.freeze([
   '/cortadoras-de-cesped-uruguay',
   '/repuestos-de-autos-uruguay',
   '/paneles-solares-uruguay',
+  '/paneles-solares-uruguay/equipos',
   '/equipar-casa-uruguay/productos',
   '/celulares-uruguay',
   '/venta-viviendas-uruguay',

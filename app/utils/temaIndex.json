@@ -1571,6 +1571,10 @@
           "label": "Paneles solares"
         },
         {
+          "to": "/paneles-solares-uruguay/equipos",
+          "label": "Precios de equipos solares"
+        },
+        {
           "to": "/factura-de-ose-uruguay",
           "label": "Factura de OSE"
         },

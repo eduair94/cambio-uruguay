@@ -671,6 +671,12 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/venta-viviendas-uruguay',
     '/equipar-casa-uruguay',
   ],
+  '/paneles-solares-uruguay/equipos': [
+    '/factura-de-ute-uruguay',
+    '/estafas-uruguay',
+    '/tiendas-online-uruguay',
+    '/equipar-casa-uruguay/productos',
+  ],
   '/computadoras-usadas-uruguay': [
     '/estafas-uruguay',
     '/ciberlunes-y-black-friday-uruguay',

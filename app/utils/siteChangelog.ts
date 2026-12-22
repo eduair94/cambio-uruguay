@@ -47,6 +47,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-21',
     kind: 'nuevo',
+    title: 'Precios de paneles, inversores y baterías',
+    body: 'Los equipos solares publicados en Mercado Libre y siete tiendas uruguayas, leídos una vez por día, con el precio por watt, por kW y por kWh para comparar tamaños distintos.',
+    to: '/paneles-solares-uruguay/equipos',
+  },
+  {
+    date: '2026-12-21',
+    kind: 'nuevo',
     title: 'Directorio de paneles solares',
     body: 'Empresas que instalan o venden paneles solares en Uruguay, con lo que hace cada una, dónde trabaja y cómo contactarla. Los precios publicados están en tablas aparte: instalados, y kits sin instalación.',
     to: '/paneles-solares-uruguay',

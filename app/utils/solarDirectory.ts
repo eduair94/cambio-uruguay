@@ -7,8 +7,8 @@ import type { DirectoryContact } from './contactHref'
 import { EMPRENDIMIENTO_DEPARTAMENTOS } from './emprendimientos'
 import { multiFilterLabel, multiFilterList, multiFilterOf } from './multiFilter'
 import snapshot from './solarDirectoryData.json'
+import { solarUsdRange } from './solarFormat'
 
-export const SOLAR_PATH = '/paneles-solares-uruguay'
 export const SOLAR_REVIEWED = '2026-12-21'
 /** El registro público de UTE. Que una empresa no figure no dice nada: puede estar a nombre de su técnico. */
 export const SOLAR_UTE_LIST = 'https://portal.ute.com.uy/firmas-y-tecnicos-instaladores/listado'
@@ -146,10 +146,6 @@ export const solarSellerName = (companyId: string | null): string =>
 
 // ---------------------------------------------------------------- precios
 
-const USD = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 })
-export const solarUsd = (amount: number): string => `USD\u00A0${USD.format(amount)}`
-export const solarUsdRange = (min: number, max: number): string =>
-  min === max ? solarUsd(min) : `${solarUsd(min)} a ${USD.format(max)}`
 export const solarSystemPrice = (system: SolarSystem): string =>
   `${system.from ? 'Desde ' : ''}${solarUsdRange(system.min, system.max)}`
 

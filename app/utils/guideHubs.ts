@@ -1824,6 +1824,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/paneles-solares-uruguay',
       },
       {
+        label: 'Precios de equipos solares',
+        description:
+          'Paneles, inversores, baterías y kits publicados, con el precio por watt y por kWh.',
+        to: '/paneles-solares-uruguay/equipos',
+      },
+      {
         label: 'Factura de OSE',
         description:
           'El saneamiento vuelve a cobrar cada metro cúbico: es el 100 % del cargo variable del agua.',

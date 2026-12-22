@@ -3871,6 +3871,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Los avisos de equipos (sync_solar.ts, una corrida por día). Sólo en español.
+        to: '/paneles-solares-uruguay/equipos',
+        labelKey: 'nav.panelesSolaresEquipos',
+        icon: 'mdi-solar-panel',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'panel solar precio uruguay',
+          'inversor solar precio',
+          'inversor hibrido uruguay',
+          'bateria de litio solar precio',
+          'panel solar 550w',
+          'kit solar off grid',
+        ],
+      },
+      {
         to: '/meal-prep-uruguay',
         labelKey: 'nav.mealPrep',
         icon: 'mdi-food-takeout-box-outline',

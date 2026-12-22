@@ -10,6 +10,7 @@ import { normalizeCarsQuery } from '~/utils/cars'
 import { carPartsNormalizeQuery } from '~/utils/carPartsDirectory'
 import { computerNormalizeQuery } from '~/utils/computadoras'
 import { cortacespedNormalizeQuery } from '~/utils/cortacesped'
+import { solarEquipmentNormalize } from '~/utils/solarEquipment'
 import { motoNormalizeQuery } from '~/utils/motos'
 import { orderedRange } from '~/utils/orderedRange'
 import { normalizePropertySalesQuery } from '~/utils/propertySales'
@@ -50,6 +51,11 @@ describe('every directory orders its desde/hasta ranges', () => {
     [
       'cortadoras: precio',
       () => cortacespedNormalizeQuery({ precioMinUsd: '2000', precioMaxUsd: '100' }),
+      ['precioMinUsd', 'precioMaxUsd'],
+    ],
+    [
+      'equipos solares: precio',
+      () => solarEquipmentNormalize({ precioMinUsd: '2000', precioMaxUsd: '100' }),
       ['precioMinUsd', 'precioMaxUsd'],
     ],
     [

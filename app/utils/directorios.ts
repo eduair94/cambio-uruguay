@@ -294,6 +294,9 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     // La página imprime "{{ SOLAR_COMPANIES.length }} empresas" en su primera frase.
     unidad: 'empresas',
     fuente: 'curado',
+    tambien: Object.freeze([
+      { to: '/paneles-solares-uruguay/equipos', label: 'Paneles, inversores y baterías en venta' },
+    ]),
   },
   {
     id: 'emprendimientos',
