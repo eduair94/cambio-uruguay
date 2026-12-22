@@ -11,15 +11,19 @@
 // changing what it promises means a new version, and the old records keep the words they agreed to.
 // Pure: shared by the forms, the API and the tests.
 
-export const MARKETING_CONSENT_VERSION = '2026-12-11'
+export const MARKETING_CONSENT_VERSION = '2026-12-22'
 
 export type MarketingLang = 'es' | 'en' | 'pt'
 
-/** The label of the box, word for word what is stored as agreed. */
+/**
+ * The label of the box, word for word what is stored as agreed. Two lines on a desktop form at most:
+ * it names what is sent, how often and that the address is not shared. How to leave is said next to
+ * it by the form (`newsletter.consent`) and by every email.
+ */
 export const MARKETING_CONSENT_TEXT: Readonly<Record<MarketingLang, string>> = Object.freeze({
-  es: 'Quiero recibir por correo novedades de Cambio Uruguay, promociones propias o de empresas que lo apoyan y pedidos de apoyo al sitio. Como mucho dos por mes; no compartimos mi correo y me doy de baja con un clic.',
-  en: 'I want to receive Cambio Uruguay news, its own offers or those of companies that support it, and requests to support the site by email. At most two a month; my address is never shared and I can unsubscribe in one click.',
-  pt: 'Quero receber por e-mail novidades do Cambio Uruguay, promoções próprias ou de empresas que o apoiam e pedidos de apoio ao site. No máximo dois por mês; meu e-mail não é compartilhado e posso cancelar com um clique.',
+  es: 'Quiero novedades, pedidos de apoyo y promociones del sitio o de empresas que lo apoyan. Máximo dos por mes; no compartimos mi correo.',
+  en: 'I want news, offers from the site or companies that support it, and requests to support it. At most two a month; my address is never shared.',
+  pt: 'Quero novidades, pedidos de apoio e promoções do site ou de empresas que o apoiam. No máximo dois por mês; meu e-mail não é compartilhado.',
 })
 
 /** Where the box was ticked: measured, and kept as proof of the permission. */
