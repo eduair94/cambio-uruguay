@@ -85,7 +85,7 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
         </template>
         <template #item.rubros="{ item: store }">{{ rubroLabel(store.rubros) }}</template>
         <template #item.since="{ item: store }">
-          {{ store.since ? storeFormatDate(store.since) : '—' }}
+          {{ sinceCell(store) }}
         </template>
         <template #item.trustpilot="{ item: store }">
           {{ trustpilotCell(store) }}
@@ -153,6 +153,13 @@ function redditCell(store: StoreCard): string {
     : storeEsCount(store.redditMentions)
 }
 
+// Day/month/year in figures: the long date takes three lines in this column.
+function sinceCell(store: StoreCard): string {
+  if (!store.since) return '—'
+  const [year, month, day] = store.since.slice(0, 10).split('-').map(Number)
+  return `${day}/${month}/${year}`
+}
+
 function trustpilotCell(store: StoreCard): string {
   return store.trustpilot
     ? `${storeEsDecimal(store.trustpilot.score)}/5 (${storeEsCount(store.trustpilot.reviews)})`
@@ -175,11 +182,16 @@ const storeHeaders: DataTableToolsHeader<StoreCard>[] = [
   {
     title: 'En línea desde',
     key: 'since',
-    text: store => (store.since ? storeFormatDate(store.since) : '—'),
+    text: sinceCell,
     sortValue: store => (store.since ? new Date(store.since).getTime() : undefined),
   },
-  { title: 'Trustpilot', key: 'trustpilot', text: trustpilotCell },
-  { title: 'Google', key: 'google', text: googleCell },
+  {
+    title: 'Trustpilot',
+    key: 'trustpilot',
+    text: trustpilotCell,
+    cellProps: { class: 'text-no-wrap' },
+  },
+  { title: 'Google', key: 'google', text: googleCell, cellProps: { class: 'text-no-wrap' } },
   { title: 'Menciones en Reddit', key: 'redditMentions', text: redditCell },
   { title: 'Ofertas en nuestros catálogos', key: 'catalogOffers', text: catalogCell },
 ]

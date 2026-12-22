@@ -210,8 +210,8 @@ describe('presentación de un auto', () => {
     expect(presentation.scenes.map(item => item.kind)).toEqual(['cover', 'photo', 'photo', 'outro'])
     const cover = presentation.scenes[0] as CoverScene
     expect(cover.title).toBe('Peugeot 208 Allure 2017')
-    expect(cover.price).toBe('US$ 7.900')
-    expect(cover.chips).toEqual(['100.000 km', 'Manual'])
+    expect(cover.price).toBe('US$\u00A07.900')
+    expect(cover.chips).toEqual(['100.000\u00A0km', 'Manual'])
     expect(cover.narration).toContain('7.900 dólares')
     expect(cover.narration).not.toContain('US$')
     // la galería propia manda; la portada de la tarjeta sólo cuando no hay galería

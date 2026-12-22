@@ -289,7 +289,7 @@ function signalFacts(profile: StorePublicProfile, now: Date): string[] {
     // earlier of crt.sh's certificate and Wayback's first capture (classes/stores/signals/age.ts),
     // which is evidence of the SITE being reachable, not of when the domain was registered — a
     // domain can sit unused for years before anything is ever published on it.
-    facts.push(`En línea desde ${storeFormatDate(profile.age.since)}`)
+    facts.push(`En línea desde el ${storeFormatDate(profile.age.since)}`)
   }
   if (
     profile.site &&

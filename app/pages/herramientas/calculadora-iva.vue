@@ -76,22 +76,22 @@
       <h2 class="mt-0">Cuánto es el IVA en Uruguay</h2>
       <p>
         El IVA tiene dos tasas, fijadas en el artículo 34 del Título 10 del Texto Ordenado 2023: la
-        <strong>básica, de {{ IVA_TASA_BASICA }} %</strong>, que es la de casi todo, y la
-        <strong>mínima, de {{ IVA_TASA_MINIMA }} %</strong>.
+        <strong>básica, de {{ IVA_TASA_BASICA }}&nbsp;%</strong>, que es la de casi todo, y la
+        <strong>mínima, de {{ IVA_TASA_MINIMA }}&nbsp;%</strong>.
       </p>
       <p>
         La mínima es una lista cerrada (artículo 36): pan blanco común, carne y pescado frescos,
         congelados o enfriados, arroz, fideos, aceite, azúcar, yerba, café y té, medicamentos, el
         hospedaje en hoteles y los servicios de salud que se prestan fuera de relación de
         dependencia, entre otros. Como lo resume la DGI, en principio todo paga el
-        {{ IVA_TASA_BASICA }} %, salvo que esté exonerado (artículo 38) o en la lista de la mínima.
-        Tasas del texto vigente en IMPO, consultado el {{ verifiedLabel }}.
+        {{ IVA_TASA_BASICA }}&nbsp;%, salvo que esté exonerado (artículo 38) o en la lista de la
+        mínima. Tasas del texto vigente en IMPO, consultado el {{ verifiedLabel }}.
       </p>
       <p>
         Pagar con tarjeta baja la tasa en algunos casos: con débito o dinero electrónico, la básica
-        pasa de {{ IVA_TASA_BASICA }} % a {{ IVA_TASA_BASICA - debitPoints }} %; en gastronomía y
-        turismo, también con crédito, a {{ IVA_TASA_BASICA - gastroPoints }} % hasta el
-        {{ gastroLastDay }}. Lo explicamos en
+        pasa de {{ IVA_TASA_BASICA }}&nbsp;% a {{ IVA_TASA_BASICA - debitPoints }}&nbsp;%; en
+        gastronomía y turismo, también con crédito, a {{ IVA_TASA_BASICA - gastroPoints }}&nbsp;%
+        hasta el {{ gastroLastDay }}. Lo explicamos en
         <NuxtLink :to="localePath('/descuento-de-iva-con-tarjeta-uruguay')"
           >descuento de IVA con tarjeta</NuxtLink
         >.
@@ -100,7 +100,7 @@
       <h2 id="tabla-mas-iva">Cuánto es cada monto más IVA</h2>
       <p>
         Si el importe todavía no tiene IVA, buscalo en la primera columna: al lado está el IVA al
-        {{ IVA_TASA_BASICA }} % y el total a cada tasa. Para otro monto, usá la calculadora de
+        {{ IVA_TASA_BASICA }}&nbsp;% y el total a cada tasa. Para otro monto, usá la calculadora de
         arriba.
       </p>
       <div
@@ -117,9 +117,9 @@
           <thead>
             <tr>
               <th scope="col" class="text-right">Importe sin IVA</th>
-              <th scope="col" class="text-right">IVA {{ IVA_TASA_BASICA }} %</th>
-              <th scope="col" class="text-right">Total con IVA {{ IVA_TASA_BASICA }} %</th>
-              <th scope="col" class="text-right">Total con IVA {{ IVA_TASA_MINIMA }} %</th>
+              <th scope="col" class="text-right">IVA {{ IVA_TASA_BASICA }}&nbsp;%</th>
+              <th scope="col" class="text-right">Total con IVA {{ IVA_TASA_BASICA }}&nbsp;%</th>
+              <th scope="col" class="text-right">Total con IVA {{ IVA_TASA_MINIMA }}&nbsp;%</th>
             </tr>
           </thead>
           <tbody>
@@ -144,8 +144,9 @@
 
       <h2 id="tabla-sin-iva">Cuánto es un precio sin IVA</h2>
       <p>
-        Del precio final, el IVA es el {{ shareBasica }} % a tasa básica y el {{ shareMinima }} % a
-        la mínima. Si el precio ya incluye el impuesto, esto es lo que queda sin él.
+        Del precio final, el IVA es el {{ shareBasica }}&nbsp;% a tasa básica y el
+        {{ shareMinima }}&nbsp;% a la mínima. Si el precio ya incluye el impuesto, esto es lo que
+        queda sin él.
       </p>
       <div
         class="table-scroll mb-6"
@@ -157,9 +158,9 @@
           <thead>
             <tr>
               <th scope="col" class="text-right">Precio con IVA</th>
-              <th scope="col" class="text-right">Sin IVA ({{ IVA_TASA_BASICA }} %)</th>
-              <th scope="col" class="text-right">IVA incluido ({{ IVA_TASA_BASICA }} %)</th>
-              <th scope="col" class="text-right">Sin IVA ({{ IVA_TASA_MINIMA }} %)</th>
+              <th scope="col" class="text-right">Sin IVA ({{ IVA_TASA_BASICA }}&nbsp;%)</th>
+              <th scope="col" class="text-right">IVA incluido ({{ IVA_TASA_BASICA }}&nbsp;%)</th>
+              <th scope="col" class="text-right">Sin IVA ({{ IVA_TASA_MINIMA }}&nbsp;%)</th>
             </tr>
           </thead>
           <tbody>
@@ -203,14 +204,14 @@
             {{ ivaMoney(exRemove.netMinima) }}.
           </p>
           <p>
-            Restarle el {{ IVA_TASA_BASICA }} % da mal: {{ ivaMoney(exWrong.gross) }} menos
-            {{ IVA_TASA_BASICA }} % son {{ ivaMoney(exWrong.wrong) }}, y el precio sin IVA es
+            Restarle el {{ IVA_TASA_BASICA }}&nbsp;% da mal: {{ ivaMoney(exWrong.gross) }} menos
+            {{ IVA_TASA_BASICA }}&nbsp;% son {{ ivaMoney(exWrong.wrong) }}, y el precio sin IVA es
             {{ ivaMoney(exWrong.right) }}. El impuesto se calcula sobre el precio sin IVA, así que
-            del precio final es el {{ shareBasica }} %.
+            del precio final es el {{ shareBasica }}&nbsp;%.
           </p>
         </section>
         <section>
-          <h2>Qué paga el {{ IVA_TASA_MINIMA }} %</h2>
+          <h2>Qué paga el {{ IVA_TASA_MINIMA }}&nbsp;%</h2>
           <p>La tasa mínima es una lista cerrada (artículo 36 del Título 10):</p>
           <ul>
             <li v-for="item in IVA_MINIMA_ITEMS" :key="item.ref">

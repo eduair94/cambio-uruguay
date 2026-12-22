@@ -64,27 +64,28 @@
       <ul class="empresas-page__list text-body-1 mb-8">
         <li v-for="use in USES" :key="use.title">
           <strong>{{ use.title }}.</strong> {{ use.text }}
-          <VBtn
-            v-if="use.cta"
-            variant="text"
-            size="small"
-            color="primary"
-            class="ml-1"
-            data-cta="empresas-monitor"
-            @click="startKey('#monitor')"
-          >
-            {{ use.cta }}
-          </VBtn>
-          <template v-if="'links' in use">
+          <div v-if="use.cta">
+            <VBtn
+              variant="text"
+              size="small"
+              color="primary"
+              class="cu-btn-flush"
+              data-cta="empresas-monitor"
+              @click="startKey('#monitor')"
+            >
+              {{ use.cta }}
+            </VBtn>
+          </div>
+          <div v-if="'links' in use" class="d-flex flex-wrap ga-4 mt-1">
             <NuxtLink
               v-for="link in use.links"
               :key="link.to"
               :to="localePath(link.to)"
-              class="cu-link ml-2"
+              class="cu-link"
               data-cta="empresas-contactos"
               >{{ link.label }}</NuxtLink
             >
-          </template>
+          </div>
         </li>
       </ul>
 

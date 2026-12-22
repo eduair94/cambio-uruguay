@@ -193,8 +193,8 @@ describe('formato', () => {
     expect(movilidadMoney(13019)).toBe('$\u00A013.019')
   })
 
-  it('movilidadUsd lleva espacio duro y el prefijo USD', () => {
-    expect(movilidadUsd(199)).toBe('USD\u00A0199')
+  it('movilidadUsd lleva espacio duro y el prefijo US$', () => {
+    expect(movilidadUsd(199)).toBe('US$\u00A0199')
   })
 
   it('movilidadLongDate escribe "setiembre", no "septiembre"', () => {

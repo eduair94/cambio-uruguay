@@ -478,7 +478,7 @@ export const RECORDING_CHANNELS: readonly RecordingChannel[] = Object.freeze([
     authority: 'Consultorio Jurídico de la Facultad de Derecho (Udelar)',
     scope:
       'Asesoramiento y patrocinio gratuito en materia civil. NO atiende materia penal ni violencia doméstica.',
-    how: 'Con agenda previa, presencial, en Colonia 1801. Atiende a quien vive en Montevideo y no supera el tope de ingresos que fija cada año (para 2026, $55.000 nominales).',
+    how: 'Con agenda previa, presencial, en Colonia 1801. Atiende a quien vive en Montevideo y no supera el tope de ingresos que fija cada año (para 2026, $\u00A055.000 nominales).',
     free: true,
     needsLawyer: false,
     contact: '0800 3337 · 2408 3311 int. 105 · consultorio.juridico@fder.edu.uy',

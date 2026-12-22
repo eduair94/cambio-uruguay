@@ -14,7 +14,7 @@
 //   - `redacted_description.text`: the seller's own text.
 //
 // Pure: no network, no database. The seller node is never read.
-import { fbNodes, type FbNode } from "./graphql";
+import { facebookTitle, fbNodes, type FbNode } from "./graphql";
 
 /** Fields that only a listing node carries: a node with the item's id and none of them is a stub. */
 const LISTING_FIELDS = ["listing_price", "redacted_description", "marketplace_listing_title", "listing_photos", "attribute_data", "is_sold"] as const;
@@ -115,7 +115,7 @@ export function facebookItemFromTexts(id: string, texts: readonly string[], read
   return {
     ...empty,
     found: true,
-    title: text(node.marketplace_listing_title),
+    title: facebookTitle(node.marketplace_listing_title) || null,
     description: text(node.redacted_description?.text),
     photos: photosOf(node),
     attributes,

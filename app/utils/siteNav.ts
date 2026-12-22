@@ -2487,9 +2487,25 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'repuestos de autos uruguay',
           'autopartes uruguay',
           'repuestos usados uruguay',
-          'desarmadero de autos montevideo',
           'autos para repuestos',
           'autos por partes',
+        ],
+      },
+      {
+        // Negocios con ficha en Google Maps (currency-desarmaderos, 22/12/2026). El directorio de
+        // arriba junta avisos de piezas; éste, a quién llamar cuando la pieza no está publicada.
+        to: '/desarmaderos-de-autos-uruguay',
+        labelKey: 'nav.desarmaderos',
+        icon: 'mdi-car-off',
+        priority: 0.7,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'desarmaderos en uruguay',
+          'desarmadero de autos montevideo',
+          'desarmadero canelones',
+          'casas de autopartes',
+          'donde vender un auto chocado para repuestos',
         ],
       },
       {

@@ -87,8 +87,8 @@
               </tbody>
             </VTable>
             <p v-if="urKnown" class="text-caption text-medium-emphasis cat-note">
-              La tasa catastral está fijada en <strong>{{ TASA_CATASTRAL_UR }} UR</strong>, no en
-              pesos: el equivalente de arriba sale de
+              La tasa catastral está fijada en <strong>{{ urLabel(TASA_CATASTRAL_UR) }}</strong
+              >, no en pesos: el equivalente de arriba sale de
               <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
                 la UR de hoy</NuxtLink
               >. La ficha oficial declara ese valor vigente del {{ vigenciaFrom }} al
@@ -338,6 +338,9 @@ const formatPesos = (n: number): string =>
     maximumFractionDigits: 0,
   })
 
+const urLabel = (ur: number): string =>
+  `${ur.toLocaleString('es-UY', { maximumFractionDigits: 1 })}\u00A0UR`
+
 /** El costo de un trámite en texto: nunca un cero donde falta un dato. */
 const costLabelFor = (cost: CadastralCost): string => {
   switch (cost.kind) {
@@ -346,8 +349,7 @@ const costLabelFor = (cost: CadastralCost): string => {
     case 'tasa': {
       const ur = cost.tasas * TASA_CATASTRAL_UR
       const pesos = pesosForCost(cost, urValue.value)
-      const urText = ur.toLocaleString('es-UY', { maximumFractionDigits: 1 })
-      return pesos === null ? `${urText} UR` : `${urText} UR (${formatPesos(pesos)} hoy)`
+      return pesos === null ? urLabel(ur) : `${urLabel(ur)} (${formatPesos(pesos)} hoy)`
     }
     case 'timbres':
       return `${cost.timbres} timbres profesionales`
@@ -368,8 +370,8 @@ const serviceRows = computed(() =>
 /** La tasa para el párrafo de entrada, con su equivalente si hay UR viva. */
 const tasaLabel = computed(() => {
   const pesos = pesosForUr(TASA_CATASTRAL_UR, urValue.value)
-  const urText = TASA_CATASTRAL_UR.toLocaleString('es-UY', { maximumFractionDigits: 1 })
-  return pesos === null ? `${urText} UR` : `${urText} UR, hoy ${formatPesos(pesos)}`
+  const ur = urLabel(TASA_CATASTRAL_UR)
+  return pesos === null ? ur : `${ur}, hoy ${formatPesos(pesos)}`
 })
 
 const displayDate = (iso: string): string =>

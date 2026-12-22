@@ -130,8 +130,8 @@ describe('la prueba del IVA', () => {
     expect(gap.high).toBeCloseTo(0.168, 3)
     // El texto de pendientes dice esos dos números redondeados: si cambian los casos, cambia.
     const pending = VALUATION_PENDING.join(' ')
-    expect(pending).toContain(`${Math.round(gap.low * 100)} %`)
-    expect(pending).toContain(`${Math.round(gap.high * 100)} %`)
+    expect(pending).toContain(`${Math.round(gap.low * 100)}\u00A0%`)
+    expect(pending).toContain(`${Math.round(gap.high * 100)}\u00A0%`)
     for (const item of VALUATION_PATENTE_CASES) expect(item.taxableUsd).toBeGreaterThan(10_000)
   })
 })

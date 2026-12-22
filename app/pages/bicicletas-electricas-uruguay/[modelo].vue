@@ -105,11 +105,8 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
                   :to="localePath(`/tiendas-online-uruguay/${storeKeyFor(offer)}`)"
                   class="cat-link"
                   >{{ sellerLabel(offer) }}</NuxtLink
-                ><template v-else>{{ sellerLabel(offer) }}</template> ·
-                {{ offer.source === 'store' ? 'Tienda' : 'Mercado Libre' }}
-                <template v-if="offer.officialStore"> · Tienda oficial</template>
-                <template v-if="offer.freeShipping"> · Envío gratis</template>
-                · visto el {{ movilidadShortDate(offer.observedAt) }}
+                ><template v-else>{{ sellerLabel(offer) }}</template>
+                {{ movilidadOfferNotes(offer) }}
               </span>
             </div>
             <div class="offer-row__price">
@@ -122,7 +119,7 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
         </ul>
         <VBtn
           v-if="group.rest.length && !openRest.includes(group.key)"
-          class="mt-2"
+          class="mt-2 cu-btn-flush"
           variant="text"
           size="small"
           append-icon="mdi-chevron-down"
@@ -235,6 +232,7 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
 <script setup lang="ts">
 import {
   movilidadMoney,
+  movilidadOfferNotes,
   movilidadSellerLabel,
   movilidadShortDate,
   movilidadUsd,
@@ -393,7 +391,7 @@ const rinde = computed(() => {
   if (base && v?.rangeKm) {
     out.push({
       key: 'km',
-      head: `${movilidadMoney(base / v.rangeKm)} por km de autonomía`,
+      head: `${movilidadMoney(base / v.rangeKm)} por km de autonomía:`,
       body: 'el precio nuevo más bajo dividido la autonomía declarada, para comparar modelos entre sí.',
     })
   }
@@ -698,6 +696,7 @@ useHead(() => {
 }
 .sibling {
   display: grid;
+  align-content: start;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 8px 12px;
   padding: 16px;

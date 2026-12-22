@@ -223,7 +223,7 @@
     <!-- Vigencia -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto dura, y qué pasa si te arrepentís</h2>
-      <p class="body-text mb-3">
+      <p class="body-text mb-5">
         El permiso vale <strong>hasta {{ PERMIT_MAX_VALIDITY_MONTHS }} meses</strong> —el plazo lo
         fijan los padres dentro de ese techo— y puede cubrir más de un viaje: en el mismo trámite se
         indica cuántas salidas se autorizan y con qué persona mayor de edad. El arancel sube con
@@ -250,7 +250,7 @@
         las muestra de a una; estas son las doce que enumera la ficha general, para que sepas por
         cuál preguntar.
       </p>
-      <VRow>
+      <VRow dense>
         <VCol v-for="variant in PERMIT_VARIANTS" :key="variant" cols="12" sm="6" md="4">
           <div class="variant-item">
             <VIcon icon="mdi-file-document-outline" size="small" class="mr-2" />{{ variant }}

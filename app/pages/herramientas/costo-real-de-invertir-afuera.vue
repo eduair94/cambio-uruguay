@@ -230,7 +230,7 @@
 
       <p class="text-caption tool-muted mt-3 mb-0" data-testid="broker-fuente">
         {{ broker.plan }} · precio comercial leído el {{ readOnLabel
-        }}<template v-if="broker.publishedVersion"> · {{ broker.publishedVersion }} </template>·
+        }}<template v-if="broker.publishedVersion"> · {{ broker.publishedVersion }}</template> ·
         <a
           :href="broker.sourceUrl"
           target="_blank"
@@ -517,7 +517,7 @@
               </template>
               <template v-else>{{ usd(line.amountUsd) }}</template>
             </td>
-            <td class="text-right text-caption" data-label="Qué es">
+            <td class="text-right text-caption text-no-wrap" data-label="Qué es">
               <VChip
                 size="x-small"
                 :color="line.nature === 'alicuota-legal' ? 'primary' : 'default'"
@@ -624,7 +624,7 @@
 
     <!-- ── Las secciones de hechos ─────────────────────────────────────────── -->
     <template #content>
-      <h2>La respuesta corta</h2>
+      <h2 class="mt-0">La respuesta corta</h2>
       <p>
         Con un ETF domiciliado en Estados Unidos, un residente uruguayo paga
         <strong>cero</strong> impuesto estadounidense por la ganancia al vender, y
@@ -943,7 +943,7 @@ const localePath = useLocalePath()
 
 // ── Formato ──────────────────────────────────────────────────────────────────
 const usd = (v: number, decimals = 2) => formatUSD(v, decimals)
-const pct = (n: number) => `${n.toLocaleString('es-UY', { maximumFractionDigits: 2 })}%`
+const pct = (n: number) => `${n.toLocaleString('es-UY', { maximumFractionDigits: 2 })}\u00A0%`
 const formatInt = (n: number) => n.toLocaleString('es-UY')
 const stageLabel = (s: CostStage) => STAGE_LABELS[s]
 const readOnLabel = new Date(FOREIGN_INVESTING_VERIFIED_ON).toLocaleDateString('es-UY', {

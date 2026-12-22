@@ -37,12 +37,11 @@
           <!-- 1. La cuenta del propio artículo, con los hijos de quien lee -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Cuántos años te suma</h2>
-            <VCard variant="tonal" class="pa-4">
-              <VRow dense>
+            <VCard variant="flat" class="cu-panel pa-4">
+              <VRow density="comfortable">
                 <VCol cols="12" sm="6">
                   <VTextField
                     v-model="childrenInput"
-                    variant="filled"
                     label="Hijos nacidos con vida o adoptados"
                     type="number"
                     inputmode="numeric"
@@ -55,7 +54,6 @@
                 <VCol cols="12" sm="6">
                   <VTextField
                     v-model="severeInput"
-                    variant="filled"
                     label="De esos, con discapacidad severa"
                     type="number"
                     inputmode="numeric"
@@ -170,15 +168,16 @@
               <tbody>
                 <tr v-for="scheme in CREDIT_SCHEMES" :key="scheme.id">
                   <td data-label="">
-                    <strong>{{ scheme.name }}</strong>
-                    <VChip
-                      class="ml-2"
-                      size="x-small"
-                      variant="tonal"
-                      :color="scheme.status === 'comprendida' ? 'success' : 'warning'"
-                    >
-                      {{ scheme.status === 'comprendida' ? 'Comprendida' : 'Puede optar' }}
-                    </VChip>
+                    <div class="d-flex flex-wrap align-center ga-2">
+                      <strong>{{ scheme.name }}</strong>
+                      <VChip
+                        size="x-small"
+                        variant="tonal"
+                        :color="scheme.status === 'comprendida' ? 'success' : 'warning'"
+                      >
+                        {{ scheme.status === 'comprendida' ? 'Comprendida' : 'Puede optar' }}
+                      </VChip>
+                    </div>
                   </td>
                   <td data-label="Cómo la alcanza el artículo">{{ scheme.detail }}</td>
                 </tr>
@@ -468,6 +467,10 @@ useHead(() => ({
 .cch-prose {
   margin-top: 1rem;
   margin-bottom: 0;
+}
+
+.v-card > .cch-prose:first-child {
+  margin-top: 0;
 }
 
 .cch-result {

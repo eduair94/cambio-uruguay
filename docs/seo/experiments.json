@@ -5299,6 +5299,31 @@
       "hypothesis": "El sitio tenia autos usados y no tenia donde buscar sus repuestos. DataForSEO (Uruguay) mide 1.600 busquedas por mes de autopartes, 480 de repuestos de autos, 320 de desarmadero de autos y entre 140 y 1.000 de repuestos mas cada marca, y ninguna pagina uruguaya junta usados, nuevos y autos por partes por marca, modelo y anio. Se publica el directorio y una pagina por cada marca con 60 avisos o mas, enlazadas desde las fichas de autos. Ruta nueva: se mide la porcion de clics del sitio que trae /repuestos-de-autos-uruguay a 28 dias archivados del deploy, desde cero."
     },
     {
+      "id": "herramienta-calculadora-paneles-solares",
+      "shippedOn": "2026-12-22",
+      "routes": ["/herramientas/calculadora-paneles-solares"],
+      "queries": [
+        "calculadora paneles solares uruguay",
+        "conviene poner paneles solares uruguay",
+        "cuantos paneles solares necesito",
+        "cuanto se ahorra con paneles solares"
+      ],
+      "hypothesis": "Herramienta nueva. El sitio explicaba la factura de UTE y comparaba las tres tarifas, pero no contestaba si conviene generar la propia luz (grep de panel y fotovoltaica sobre pages/ y utils/ el 21/12/2026: solo la guia de las obligaciones de UTE). Las calculadoras que ofrecen los instaladores multiplican la generacion por el precio del kWh, y en Uruguay eso esta mal: UTE compra lo que sobra sin IVA, con retencion y hasta los kWh que la casa compro en el anio (Decreto 173/010 y contrato de UTE). La herramienta arma la factura de antes y la de despues con el pliego vigente, dice «no te conviene» cuando es asi, muestra que pide UTE, cuanto cambia con otra tarifa y con las reglas que la prensa anuncia para 2027, y publica cada fuente y supuesto. Datos en app/utils/solarAssumptions.ts, cuenta en app/utils/solarCalculator.ts con sus tests. Recibe un enlace de contexto desde /factura-de-ute-uruguay, en la comparacion de tarifas, y entra al tema de los gastos de la casa. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
+    },
+    {
+      "id": "paneles-solares-equipos-nuevo",
+      "shippedOn": "2026-12-22",
+      "routes": ["/paneles-solares-uruguay/equipos"],
+      "queries": [
+        "paneles solares precio",
+        "inversor solar precio uruguay",
+        "bateria litio solar uruguay",
+        "kit solar uruguay precio",
+        "panel solar 550w precio"
+      ],
+      "hypothesis": "El directorio tiene empresas y sistemas completos, pero no el precio de cada equipo suelto. Se publican los avisos de paneles, inversores, baterias y kits de Mercado Libre y siete tiendas, leidos una vez por dia, con el precio por watt, por kW y por kWh. Ruta nueva: se mide la porcion de clics del sitio que trae /paneles-solares-uruguay/equipos a 28 dias archivados del deploy, desde cero."
+    },
+    {
       "id": "paneles-solares-directorio-nuevo",
       "shippedOn": "2026-12-21",
       "routes": ["/paneles-solares-uruguay"],
@@ -5310,6 +5335,31 @@
         "kit solar uruguay"
       ],
       "hypothesis": "El sitio explica la factura de UTE y no tenia a donde mandar a quien quiere bajarla con paneles. Los precios publicados estan repartidos en los sitios de cada empresa y mezclan kits sin instalar con sistemas instalados. Se publica un directorio de 34 empresas relevado a mano, con lo que hace cada una, donde trabaja y los precios publicados separados en instalados y kits, cada dato con su fuente y su fecha, y se lo enlaza desde la factura de UTE. Ruta nueva: se mide la porcion de clics del sitio que trae /paneles-solares-uruguay a 28 dias archivados del deploy, desde cero."
+    },
+    {
+      "id": "desarmaderos-directorio-nuevo",
+      "shippedOn": "2026-12-22",
+      "routes": ["/desarmaderos-de-autos-uruguay"],
+      "queries": [
+        "desarmaderos en uruguay",
+        "desarmadero de autos montevideo",
+        "desarmaderos montevideo",
+        "desarmadero canelones",
+        "casas de autopartes montevideo"
+      ],
+      "hypothesis": "DataForSEO (Uruguay) mide 1.300 busquedas por mes de desarmaderos, 170 de desarmadero de autos montevideo y 140 de desarmaderos en uruguay, y el directorio de repuestos contesta con avisos de piezas, no con a quien llamar. Se publica una lista de negocios con ficha en Google Maps por departamento, con direccion, resenas y telefono, y que pedir al comprar una pieza usada. Exito a 28 dias: impresiones propias en esas consultas y una pagina indexada; no se espera que mueva las de repuestos, que mide su propia fila."
+    },
+    {
+      "id": "guia-dar-de-baja-un-vehiculo",
+      "shippedOn": "2026-12-22",
+      "routes": ["/guias/dar-de-baja-un-vehiculo-uruguay"],
+      "queries": [
+        "dar de baja un vehiculo uruguay",
+        "baja de vehiculo montevideo",
+        "baja de vehiculo canelones",
+        "entregar chapas del auto uruguay"
+      ],
+      "hypothesis": "La demanda medida es chica (10 a 20 busquedas por mes de baja de vehiculo) y la guia no se escribe por volumen: es el paso que falta entre vender un auto para repuestos y dejar de pagar su patente, y ninguna pagina junta lo que piden las intendencias con el Registro de Automotores. Exito a 28 dias: indexada y con impresiones en consultas de baja, y entradas desde el directorio de desarmaderos."
     }
   ]
 }

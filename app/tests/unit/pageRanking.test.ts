@@ -145,6 +145,7 @@ describe('formato', () => {
     expect(prSeconds(45)).toBe('45 s')
     expect(prSeconds(479)).toBe('7 min 59 s')
     expect(prSeconds(3105)).toBe('51 min 45 s')
+    expect(prSeconds(120)).toBe('2 min')
     expect(prSeconds(0)).toBe('0 s')
   })
 

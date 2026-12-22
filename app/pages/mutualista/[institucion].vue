@@ -10,7 +10,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
 <template>
   <VContainer v-if="page" class="mutualista-page py-6 py-md-10" data-clarity-mask="True">
     <header class="page-intro mb-8">
-      <p class="kicker mb-2">Tarifario IAMC del MSP · vigente desde {{ effectiveLabel }}</p>
+      <p class="kicker mb-2">Tarifario IAMC del MSP · vigente desde el {{ effectiveLabel }}</p>
       <h1 class="page-title mb-3">{{ page.heading }}</h1>
       <p class="lead mb-4">
         El Ministerio de Salud Pública publica, institución por institución, el
@@ -117,19 +117,19 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
         <h3 class="regime-title mb-2">{{ concept.label }}</h3>
         <ul v-if="concept.regimes.length" class="regime-list">
           <li v-for="regime in concept.regimes" :key="regime.affiliation">
-            <strong>{{ regime.label }}</strong>
+            <strong>{{ regime.label }}:</strong>{{ ' ' }}
             <template v-if="regime.lowestUyu !== null && regime.highestUyu !== null">
               <template v-if="regime.lowestUyu === regime.highestUyu">
-                : {{ money(regime.lowestUyu) }} en {{ columnsLabel(regime.pricedColumns) }} con
+                {{ money(regime.lowestUyu) }} en {{ columnsLabel(regime.pricedColumns) }} con
                 importe, de {{ columnsLabel(regime.columns) }} del régimen.
               </template>
               <template v-else>
-                : de {{ money(regime.lowestUyu) }} a {{ money(regime.highestUyu) }} en
+                de {{ money(regime.lowestUyu) }} a {{ money(regime.highestUyu) }} en
                 {{ columnsLabel(regime.pricedColumns) }} con importe, de
                 {{ columnsLabel(regime.columns) }} del régimen.
               </template>
             </template>
-            <template v-else>: sin ningún importe mayor que cero en el archivo.</template>
+            <template v-else>sin ningún importe mayor que cero en el archivo.</template>
             <span v-if="regime.zeroColumns" class="regime-note">
               {{ columnsLabel(regime.zeroColumns) }} con $ 0,00, que el MSP publica así y no es una
               exoneración probada.
@@ -248,9 +248,9 @@ const headline = computed(() => ({
 /** «más bajo», «más alto» o «la mediana»: el puesto solo no dice de qué lado está. */
 function rankNote(concept: MutualistaConceptSummary): string {
   if (concept.maximumUyu === null || concept.medianUyu === null) return ''
-  if (concept.maximumUyu > concept.medianUyu) return '· sobre la mediana'
-  if (concept.maximumUyu < concept.medianUyu) return '· bajo la mediana'
-  return '· en la mediana'
+  if (concept.maximumUyu > concept.medianUyu) return 'sobre la mediana'
+  if (concept.maximumUyu < concept.medianUyu) return 'bajo la mediana'
+  return 'en la mediana'
 }
 
 const columnsLabel = (count: number) => `${count} ${count === 1 ? 'columna' : 'columnas'}`
@@ -376,9 +376,14 @@ useHead({
   min-height: 44px;
 }
 .tariff-table td {
-  padding-top: 14px !important;
-  padding-bottom: 14px !important;
   vertical-align: top;
+}
+/* Sólo como tabla: en el teléfono las filas se apilan y este aire abría un hueco entre dato y dato. */
+@media (min-width: 600px) {
+  .tariff-table td {
+    padding-top: 14px !important;
+    padding-bottom: 14px !important;
+  }
 }
 .amount {
   font-variant-numeric: tabular-nums;
@@ -386,10 +391,9 @@ useHead({
 }
 .value-note {
   max-width: 28ch;
-  margin-top: 6px;
+  margin: 6px 0 0 auto;
   font-size: 0.8125rem;
   line-height: 1.5;
-  text-align: left;
   white-space: normal;
 }
 .rank-note {
@@ -435,6 +439,7 @@ useHead({
 @media (max-width: 599px) {
   .value-note {
     max-width: none;
+    margin-left: 0;
   }
   .next-step {
     margin-top: 36px;

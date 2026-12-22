@@ -84,7 +84,7 @@
             class="mt-1"
           >
             <template #append>
-              <span class="calc-value">{{ rewardRatePct.toFixed(1) }}%</span>
+              <span class="calc-value">{{ pct(rewardRatePct, 1) }}</span>
             </template>
           </VSlider>
           <p class="text-caption text-grey-lighten-1 mb-0">
@@ -103,7 +103,7 @@
             class="mt-1"
           >
             <template #append>
-              <span class="calc-value">{{ surchargePct.toFixed(2) }}%</span>
+              <span class="calc-value">{{ pct(surchargePct, 2) }}</span>
             </template>
           </VSlider>
           <p class="text-caption text-grey-lighten-1 mb-0">
@@ -131,7 +131,7 @@
               </div>
               <div class="d-flex justify-space-between">
                 <span>Pagás de recargo</span
-                ><span class="font-weight-bold">−{{ fmt(result.yearlySurcharge) }}</span>
+                ><span class="font-weight-bold">{{ signed(-result.yearlySurcharge) }}</span>
               </div>
             </div>
           </div>
@@ -336,9 +336,11 @@ const verdictClass = computed(() =>
   result.value.net > 0 ? 'is-good' : result.value.net < 0 ? 'is-bad' : 'is-neutral'
 )
 
-const fmt = (n: number) => '$ ' + Math.round(n).toLocaleString('es-UY')
-const signed = (n: number) =>
-  (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n)).replace('$ ', '$ ')
+const fmt = (n: number) => '$\u00A0' + Math.round(n).toLocaleString('es-UY')
+const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n))
+const pct = (n: number, digits: number) =>
+  n.toLocaleString('es-UY', { minimumFractionDigits: digits, maximumFractionDigits: digits }) +
+  '\u00A0%'
 
 const payables = [
   'UTE (luz)',
@@ -535,7 +537,7 @@ useHead(() => ({
   color: rgba(255, 255, 255, 0.6);
 }
 .v-theme--light .calc-result-label {
-  color: rgba(0, 0, 0, 0.55);
+  color: rgba(0, 0, 0, 0.66);
 }
 .calc-net {
   font-size: 2.1rem;

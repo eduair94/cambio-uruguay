@@ -23,7 +23,7 @@
             <v-spacer />
             <v-chip color="success" size="small">
               <v-icon start size="small">mdi-map-marker</v-icon>
-              {{ location || $t('todasLasUbicaciones') }}
+              {{ locationLabel || $t('todasLasUbicaciones') }}
             </v-chip>
           </v-card-title>
 
@@ -100,9 +100,12 @@
     <!-- Data Table -->
     <v-row v-else>
       <v-col v-if="mapBranches.length" cols="12">
+        <!-- `fit-to-markers`: without it the map opens on Montevideo for every casa and
+             department, so Salto was a map of Montevideo with no pin. -->
         <LocationsMap
           :branches="mapBranches"
           :zoom="mapBranches.length === 1 ? 14 : 10"
+          fit-to-markers
           height="50vh"
           :directions-label="t('map.directions')"
         />
@@ -112,21 +115,20 @@
           <v-card-title>
             <v-icon start>mdi-table</v-icon>
             {{ $t('listaSucursales') }}
-            <v-spacer />
-            <!-- La cifra nombra su fuente: el padrón de instituciones del BCU (`/api/branches`,
-                 el mismo dato del que sale el título), no el largo de la tabla de abajo. -->
-            <span class="text-caption">
-              {{ $t('sucursalesCountSource', { count: branchCount }) }}
-              <a
-                v-if="bcuRegistryUrl"
-                :href="bcuRegistryUrl"
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-              >
-                {{ $t('sucursalesBcuLink') }}
-              </a>
-            </span>
           </v-card-title>
+          <!-- La cifra nombra su fuente: el padrón de instituciones del BCU (`/api/branches`,
+               el mismo dato del que sale el título), no el largo de la tabla de abajo. -->
+          <p class="text-body-2 text-medium-emphasis px-4 pb-3 mb-0">
+            {{ $t('sucursalesCountSource', { count: branchCount }) }}
+            <a
+              v-if="bcuRegistryUrl"
+              :href="bcuRegistryUrl"
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+            >
+              {{ $t('sucursalesBcuLink') }}
+            </a>
+          </p>
 
           <VDataTable
             v-if="branchesData?.length"
@@ -148,6 +150,10 @@
               <v-chip size="small" color="primary" variant="tonal">
                 {{ (item as any).NroSucursal }}
               </v-chip>
+            </template>
+
+            <template #item.Departamento="{ item }">
+              {{ deptLabel((item as any).Departamento || '') }}
             </template>
 
             <template #item.Direccion="{ item }">
@@ -559,9 +565,15 @@ const headers = computed(() => [
   { title: t('codigo'), key: 'NroSucursal', width: 100, sortable: true },
   { title: t('nombre'), key: 'Nombre', sortable: true, cellProps: { class: 'cu-cell-title' } },
   { title: t('departamento'), key: 'Departamento', sortable: true },
-  { title: t('localidad'), key: 'Localidad', sortable: true },
+  // A casa that publishes no locality gets no empty column (an empty label per card on a phone).
+  ...((branchesData.value ?? []).some(row => row.Localidad)
+    ? [{ title: t('localidad'), key: 'Localidad', sortable: true }]
+    : []),
   { title: t('direccion'), key: 'Direccion', sortable: false },
-  { title: t('telefono'), key: 'Telefono', sortable: false },
+  // Same for the phone: most casas publish none here.
+  ...((branchesData.value ?? []).some(row => row.Telefono)
+    ? [{ title: t('telefono'), key: 'Telefono', sortable: false }]
+    : []),
   { title: t('horarios'), key: 'Horarios', sortable: false },
 ])
 

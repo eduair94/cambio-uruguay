@@ -156,10 +156,10 @@ describe('decideFromHint', () => {
 
 describe('formatAdFreeAmount', () => {
   it('writes pesos and dollars the way the site does', () => {
-    expect(formatAdFreeAmount(400, 'UYU')).toBe('$ 400')
-    expect(formatAdFreeAmount(1200, 'UYU')).toBe('$ 1.200')
-    expect(formatAdFreeAmount(10, 'USD')).toBe('US$ 10')
-    expect(formatAdFreeAmount(4.5, 'USD')).toBe('US$ 4,50')
+    expect(formatAdFreeAmount(400, 'UYU')).toBe('$\u00A0400')
+    expect(formatAdFreeAmount(1200, 'UYU')).toBe('$\u00A01.200')
+    expect(formatAdFreeAmount(10, 'USD')).toBe('US$\u00A010')
+    expect(formatAdFreeAmount(4.5, 'USD')).toBe('US$\u00A04,50')
   })
 })
 

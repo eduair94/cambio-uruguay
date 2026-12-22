@@ -73,7 +73,7 @@
                       {{ row.what }}
                     </span>
                   </td>
-                  <td class="num cu-num" data-label="Peso">{{ row.weight }}%</td>
+                  <td class="num cu-num" data-label="Peso">{{ row.weight }}&nbsp;%</td>
                   <td class="num cu-num" data-label="Puntaje">{{ row.score }}</td>
                 </tr>
               </tbody>

@@ -1167,7 +1167,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
         },
         {
           name: 'Registrate ante la DNA si querés adelantarte',
-          text: 'La franquicia exige ser persona física mayor de edad con documento uruguayo, uso personal sin fines comerciales, un máximo de 3 envíos por año y registro por única vez ante la DNA con identidad digital (RG DNA 10/2026, sistema LUCIA KIT). Al 2026-08-15 ese registro es voluntario.',
+          text: 'La franquicia exige ser persona física mayor de edad con documento uruguayo, uso personal sin fines comerciales, un máximo de 3 envíos por año y registro por única vez ante la DNA con identidad digital (RG DNA 10/2026, sistema LUCIA KIT). Al 15/8/2026 ese registro es voluntario.',
         },
         {
           name: 'Pagá dentro de los 30 días',

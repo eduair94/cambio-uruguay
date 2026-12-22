@@ -215,7 +215,8 @@ useSeoMeta({
 .widget-brand {
   font-size: 0.78rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-link));
+  /* `link` es el del tema del SITIO (claro en el iframe): azul oscuro sobre este fondo oscuro. */
+  color: #90caf9;
   letter-spacing: 0.2px;
 }
 
@@ -312,7 +313,7 @@ useSeoMeta({
 }
 
 .widget-link:hover {
-  color: rgb(var(--v-theme-link));
+  color: #90caf9;
   text-decoration: var(--cu-link-hover, underline);
 }
 
@@ -361,6 +362,10 @@ useSeoMeta({
 
 .widget--light .widget-link {
   color: rgba(0, 0, 0, 0.6);
+}
+
+.widget--light .widget-link:hover {
+  color: #1565c0;
 }
 
 /* ── Tabla (varias monedas o pizarra del BROU) ─────────────────────────────── */

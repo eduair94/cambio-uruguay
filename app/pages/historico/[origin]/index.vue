@@ -32,12 +32,12 @@
                  también en /en y /pt. -->
             <!-- `text-wrap` siempre, no sólo en el BCU: v-card-title es `nowrap` + `ellipsis`
                  y en 390 px el nombre de cualquier casa larga se cortaba a mitad de palabra. -->
-            <h1 class="text-h5 text-md-h4 ma-0 text-wrap">
+            <h1 class="text-h5 text-md-h4 font-weight-bold ma-0 text-wrap">
               {{
                 isBcu ? bcuText.hubHeading : $t('historical.originHeading', { origin: originName })
               }}
             </h1>
-            <v-spacer />
+            <v-spacer class="d-none d-sm-block" />
             <ClientOnly v-if="!isBcu">
               <Updated />
             </ClientOnly>
@@ -178,10 +178,11 @@
                 v-if="item.origin && item.code"
                 :to="getLink(item)"
                 variant="text"
-                color="secondary"
+                color="link"
                 size="small"
               >
-                <v-avatar size="20" class="mr-2">
+                <v-icon v-if="item.code === 'XAU'" size="20" class="mr-2">mdi-gold</v-icon>
+                <v-avatar v-else size="20" class="mr-2">
                   <img :src="getCurrencyFlag(item.code)" alt="" width="20" height="20" />
                 </v-avatar>
                 {{ item.code }}
@@ -215,23 +216,35 @@
             <!-- Celda de Compra -->
             <template #item.buy="{ item }">
               <div class="text-right">
-                <span class="font-weight-bold text-success"> ${{ formatNumber(item.buy) }} </span>
+                <span v-if="item.buy" class="font-weight-bold text-success">
+                  $&nbsp;{{ formatNumber(item.buy) }}
+                </span>
+                <span v-else class="text-medium-emphasis">—</span>
               </div>
             </template>
 
             <!-- Celda de Venta -->
             <template #item.sell="{ item }">
               <div class="text-right">
-                <span class="font-weight-bold text-error"> ${{ formatNumber(item.sell) }} </span>
+                <span v-if="item.sell" class="font-weight-bold text-error">
+                  $&nbsp;{{ formatNumber(item.sell) }}
+                </span>
+                <span v-else class="text-medium-emphasis">—</span>
               </div>
             </template>
 
             <!-- Celda de Spread -->
             <template #item.spread="{ item }">
               <div class="text-right">
-                <v-chip size="small" :color="getSpreadColor(item.spread)" variant="tonal">
-                  {{ formatNumber(item.spread) }}%
+                <v-chip
+                  v-if="item.buy && item.sell"
+                  size="small"
+                  :color="getSpreadColor(item.spread)"
+                  variant="tonal"
+                >
+                  {{ formatNumber(item.spread) }}&nbsp;%
                 </v-chip>
+                <span v-else class="text-medium-emphasis">—</span>
               </div>
             </template>
 
@@ -427,6 +440,11 @@ const retailHeaders = [
     width: '200px',
   },
 ]
+// Hay casas que no publican ni el tipo ni el nombre: una columna sólo de guiones no se dibuja.
+const blankColumns = computed(() => {
+  const rows = items.value.filter(item => item.origin === route.params.origin)
+  return (['type', 'name'] as const).filter(key => !rows.some(row => row[key]))
+})
 const headers = computed(() =>
   isBcu.value
     ? [
@@ -441,7 +459,7 @@ const headers = computed(() =>
         { title: bcuText.value.recordDate, key: 'date', sortable: true },
         { title: t('nombre'), key: 'name', sortable: true },
       ]
-    : retailHeaders
+    : retailHeaders.filter(({ key }) => !blankColumns.value.includes(key))
 )
 
 // Computed properties
@@ -564,7 +582,12 @@ const getCurrencyFlag = (code: string): string => {
     CHF: 'https://flagcdn.com/w20/ch.png',
     GBP: 'https://flagcdn.com/w20/gb.png',
     PYG: 'https://flagcdn.com/w20/py.png',
-    XAU: '🥇',
+    AUD: 'https://flagcdn.com/w20/au.png',
+    CAD: 'https://flagcdn.com/w20/ca.png',
+    CLP: 'https://flagcdn.com/w20/cl.png',
+    COP: 'https://flagcdn.com/w20/co.png',
+    JPY: 'https://flagcdn.com/w20/jp.png',
+    PEN: 'https://flagcdn.com/w20/pe.png',
     UR: 'https://flagcdn.com/w20/uy.png',
     UP: 'https://flagcdn.com/w20/uy.png',
     UI: 'https://flagcdn.com/w20/uy.png',
@@ -599,7 +622,8 @@ const formatNumber = (value: number): string => {
   if (!value || value === 0) return '0.00'
   return new Intl.NumberFormat(numberLocale.value, {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 4,
+    // Cuatro decimales sirven para la UI o el peso argentino; en el oro («157.186,758») son ruido.
+    maximumFractionDigits: value >= 100 ? 2 : 4,
   }).format(value)
 }
 

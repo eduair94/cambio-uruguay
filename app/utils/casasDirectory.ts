@@ -317,8 +317,8 @@ export const CASAS_REPUTATION: CasaReputation[] = [
     branchNote: 'BROU tiene decenas de fichas separadas en Google Maps (una por sucursal).',
     founded: '1896',
     services: [
-      'Cotización online diaria de múltiples monedas en',
-      'Compra/venta de dólares 100% online 24 h vía eBROU con',
+      'Cotización online diaria de múltiples monedas',
+      'Compra/venta de dólares 100% online 24 h vía eBROU',
       'App móvil eBROU',
       'Transferencias internacionales',
       'Red de sucursales en los 19 departamentos',
@@ -898,7 +898,7 @@ export const CASAS_REPUTATION: CasaReputation[] = [
       'operaciones por WhatsApp: servicio DolarBank',
       'pago de facturas como agente Abitab',
       'cotización preferencial para clientes BROU',
-      'horario extendido: casa central lun-sáb 8:00-21:00 y',
+      'horario extendido: casa central lun-sáb 8:00-21:00',
       'red de 8 sucursales/corresponsales en Lavalleja',
     ],
     strengths: [
@@ -1446,7 +1446,7 @@ export const CASAS_REPUTATION: CasaReputation[] = [
       'Pizarra de cotizaciones online en su web',
       'Compra/venta de divisas sin ir a sucursal por medios',
       'Red de cobranzas y pagos Redpagos',
-      'Transferencias internacionales vía More Money Transfers y',
+      'Transferencias internacionales vía More Money Transfers',
       'Tarjeta prepaga internacional MiDinero',
       'Venta de entradas',
     ],

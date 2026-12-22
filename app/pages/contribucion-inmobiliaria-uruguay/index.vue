@@ -260,7 +260,7 @@
           >impuestos sobre inversiones y rentas</NuxtLink
         >, y cuánto se paga por mes y cómo se pide la exoneración, en
         <NuxtLink :to="localePath('/guias/irpf-de-alquileres-uruguay')"
-          >IRPF de alquileres: el 10,5 % o la exoneración</NuxtLink
+          >IRPF de alquileres: el 10,5&nbsp;% o la exoneración</NuxtLink
         >. Si la deuda ya viene de años, mirá
         <NuxtLink :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
           >cómo prescriben las deudas con el Estado</NuxtLink
@@ -407,10 +407,10 @@ const porcentaje = (n: number, decimales = 2): string =>
   `${(n * 100).toLocaleString('es-UY', {
     minimumFractionDigits: decimales,
     maximumFractionDigits: decimales,
-  })} %`
+  })}\u00A0%`
 
 const porMil = (n: number): string =>
-  `${(n * 1000).toLocaleString('es-UY', { maximumFractionDigits: 2 })} ‰`
+  `${(n * 1000).toLocaleString('es-UY', { maximumFractionDigits: 2 })}\u00A0‰`
 
 const fechaLarga = (iso: string): string =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('es-UY', {

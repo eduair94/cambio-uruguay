@@ -934,6 +934,7 @@ export const guideHubs: readonly GuideHub[] = [
       'transferir-un-auto-uruguay',
       'pagar-patente-sucive-uruguay',
       'titulo-del-auto-uruguay',
+      'dar-de-baja-un-vehiculo-uruguay',
     ],
     resources: [
       {
@@ -946,6 +947,12 @@ export const guideHubs: readonly GuideHub[] = [
         description:
           'Piezas usadas y nuevas y autos por partes, por marca, modelo y año, con lo que se pide.',
         to: '/repuestos-de-autos-uruguay',
+      },
+      {
+        label: 'Desarmaderos de autos',
+        description:
+          'A quién llamar por una pieza usada, por departamento, con dirección y teléfono.',
+        to: '/desarmaderos-de-autos-uruguay',
       },
       {
         label: 'El mercado de autos usados',
@@ -1828,6 +1835,11 @@ export const guideHubs: readonly GuideHub[] = [
         description:
           'Paneles, inversores, baterías y kits publicados, con el precio por watt y por kWh.',
         to: '/paneles-solares-uruguay/equipos',
+      },
+      {
+        label: 'Calculadora de paneles solares',
+        description: 'Si conviene poner paneles en tu casa, según lo que consumís y tu tarifa.',
+        to: '/herramientas/calculadora-paneles-solares',
       },
       {
         label: 'Factura de OSE',

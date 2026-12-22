@@ -171,16 +171,16 @@ describe('orden y páginas', () => {
 
 describe('lo que se muestra', () => {
   it('cada aviso en su moneda, con los dólares al lado si está en pesos', () => {
-    expect(solarEquipmentPrice(row())).toEqual({ main: 'USD\u00A0170', usd: null })
+    expect(solarEquipmentPrice(row())).toEqual({ main: 'US$\u00A0170', usd: null })
     expect(solarEquipmentPrice(kit())).toEqual({
       main: '$\u00A060.000',
-      usd: 'unos USD\u00A01.500',
+      usd: 'unos US$\u00A01.500',
     })
   })
 
   it('el precio por unidad, sólo donde compara', () => {
-    expect(solarEquipmentUnit(row())).toBe('USD\u00A00,31 por W')
-    expect(solarEquipmentUnit(inverter())).toBe('USD\u00A0180 por kW')
+    expect(solarEquipmentUnit(row())).toBe('US$\u00A00,31 por W')
+    expect(solarEquipmentUnit(inverter())).toBe('US$\u00A0180 por kW')
     expect(solarEquipmentUnit(kit())).toBeNull()
   })
 
@@ -199,7 +199,7 @@ describe('lo que se muestra', () => {
     expect(solarEquipmentChips(query, list().facets).map(chip => chip.label)).toEqual([
       'Baterías',
       'Growatt',
-      'Desde USD\u00A0100',
+      'Desde US$\u00A0100',
     ])
   })
 })
@@ -219,12 +219,12 @@ describe('la corrida', () => {
 
   it('la respuesta de precios usa los números de la tabla, o no da ninguno', () => {
     expect(solarEquipmentPriceRows(META)[0]).toMatchObject({
-      median: 'USD\u00A0180',
-      range: 'USD\u00A0160 a 220',
-      unit: 'USD\u00A00,32 por W',
+      median: 'US$\u00A0180',
+      range: 'US$\u00A0160 a 220',
+      unit: 'US$\u00A00,32 por W',
       n: 12,
     })
-    expect(solarEquipmentPriceAnswer(META)).toContain('USD\u00A0180')
+    expect(solarEquipmentPriceAnswer(META)).toContain('US$\u00A0180')
     expect(solarEquipmentPriceAnswer(META)).toContain('si es de más de 500 W')
     expect(solarEquipmentPriceAnswer(null)).not.toMatch(/\d/)
   })

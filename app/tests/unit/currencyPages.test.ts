@@ -497,3 +497,15 @@ describe('channelQuote', () => {
     expect(channelQuote(half, 'brou', 'EBROU', 'USD')).toBeNull()
   })
 })
+
+describe('ratesForOrigin: el nombre de la moneda', () => {
+  it('usa el del sitio cuando la casa publica un código, una imagen o mayúsculas', () => {
+    for (const name of ['1', 'img/dolar.png', 'DOLAR', '']) {
+      const [rate] = ratesForOrigin(
+        [{ origin: 'x', date: '2026-12-22', type: '', code: 'USD', name, buy: 40, sell: 42 }],
+        'x'
+      )
+      expect(rate?.name, name).toBe('Dólar')
+    }
+  })
+})

@@ -7,17 +7,18 @@
     heading="Calculadora del subsidio por enfermedad del BPS"
   >
     <VCard variant="elevated" class="pa-4 pa-sm-6">
-      <VRow class="g-input" align="center">
+      <VRow class="g-input" align="start">
         <VCol cols="12" sm="7">
           <VTextField
             v-model.number="monthlyBase"
             type="number"
             min="0"
-            label="Sueldo nominal mensual (promedio de los últimos 180 días)"
+            label="Sueldo nominal mensual"
+            hint="El promedio de los últimos 180 días"
+            persistent-hint
             prefix="$"
             variant="outlined"
             density="comfortable"
-            hide-details
           />
         </VCol>
         <VCol cols="12" sm="5">
@@ -120,7 +121,7 @@
     </VCard>
 
     <template #content>
-      <h2>Cuánto paga el BPS cuando te certifican</h2>
+      <h2 class="mt-0">Cuánto paga el BPS cuando te certifican</h2>
       <p>
         El subsidio por enfermedad es el <strong>{{ ratePct }}</strong> de lo que cobrás, y no sale
         de tu último sueldo: el BPS lo calcula sobre «el equivalente al {{ ratePct }} de todos sus
@@ -166,8 +167,8 @@
         Se cobra aparte: el decreto-ley se lo reconoce al beneficiario (art. 28) y su reglamento
         manda pagar «la doceava parte» junto con el subsidio (Decreto 7/976, art. 12). Es la línea
         que esta cuenta suma al final. En un accidente de trabajo la cosa cambia de organismo: el
-        Banco de Seguros del Estado cubre dos tercios del jornal (66,67 %) y el BPS agrega el 3,33 %
-        restante hasta llegar al {{ ratePct }}.
+        Banco de Seguros del Estado cubre dos tercios del jornal (66,67&nbsp;%) y el BPS agrega el
+        3,33&nbsp;% restante hasta llegar al {{ ratePct }}.
       </p>
       <h2>Cuánto puede durar</h2>
       <p>
@@ -236,7 +237,7 @@ const averageWindow = SICK_LEAVE_AVERAGE_WINDOW_DAYS
 const maxYears = SICK_LEAVE_MAX_YEARS
 const extensionYears = SICK_LEAVE_EXTENSION_YEARS
 const accumulationWindow = SICK_LEAVE_ACCUMULATION_WINDOW_YEARS
-const ratePct = `${(SICK_LEAVE_RATE * 100).toLocaleString('es-UY', { maximumFractionDigits: 2 })} %`
+const ratePct = `${(SICK_LEAVE_RATE * 100).toLocaleString('es-UY', { maximumFractionDigits: 2 })}\u00A0%`
 
 const sources = [
   {

@@ -290,7 +290,7 @@ export function solarEquipmentPrice(row: Pick<SolarEquipment, 'price' | 'currenc
   }
 }
 
-/** «USD 0,34 por W»: lo que compara dos tamaños distintos de la misma cosa. */
+/** «US$ 0,34 por W»: lo que compara dos tamaños distintos de la misma cosa. */
 export function solarEquipmentUnit(row: Pick<SolarEquipment, 'kind' | 'unitUsd'>): string | null {
   const unit = UNIT[row.kind]
   if (row.unitUsd == null || !unit) return null
@@ -298,7 +298,7 @@ export function solarEquipmentUnit(row: Pick<SolarEquipment, 'kind' | 'unitUsd'>
     minimumFractionDigits: unit === 'W' ? 2 : 0,
     maximumFractionDigits: unit === 'W' ? 2 : 0,
   })
-  return `USD\u00A0${value} por ${unit}`
+  return `US$\u00A0${value} por ${unit}`
 }
 
 /** Lo que dice el título del aviso, en el orden en que se compara: tamaño, tipo, lo demás. */

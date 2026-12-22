@@ -210,38 +210,36 @@
     <h2 class="section-heading">Las plataformas, comparadas</h2>
     <p class="mb-3 text-body-2 text-medium-emphasis">
       Puntaje 0–100 calculado con una rúbrica ponderada ({{
-        RELIEF_RUBRIC.map(d => `${d.label} ${d.weight}%`).join(' · ')
+        RELIEF_RUBRIC.map(d => `${d.label} ${d.weight}\u00A0%`).join(' · ')
       }}). La línea base "negociar directo" es el patrón contra el que se miden las plataformas.
     </p>
-    <div style="overflow-x: auto">
-      <VTable density="comfortable" class="cu-mobile-cards">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Servicio</th>
-            <th>Quién está detrás</th>
-            <th>¿Quién paga?</th>
-            <th>¿BCU?</th>
-            <th class="text-right">Puntaje</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="s in ranked" :key="s.id">
-            <td data-label="#">{{ medal(s.rank) || s.rank }}</td>
-            <td class="font-weight-medium" data-label="">{{ s.name }}</td>
-            <td class="text-caption" data-label="Quién está detrás">{{ s.operador }}</td>
-            <td class="text-caption" data-label="¿Quién paga?">{{ s.quienPaga }}</td>
-            <td data-label="¿BCU?">{{ s.bcuRegulado ? 'Sí' : 'No' }}</td>
-            <td class="text-right font-weight-bold" data-label="Puntaje">{{ s.overall }}</td>
-          </tr>
-        </tbody>
-      </VTable>
-    </div>
+    <VTable density="comfortable" class="cu-mobile-cards cu-stack-md">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Servicio</th>
+          <th>Quién está detrás</th>
+          <th>¿Quién paga?</th>
+          <th>¿BCU?</th>
+          <th class="text-right">Puntaje</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="s in ranked" :key="s.id">
+          <td data-label="Puesto">{{ medal(s.rank) || s.rank }}</td>
+          <td class="font-weight-medium" data-label="">{{ s.name }}</td>
+          <td class="text-caption" data-label="Quién está detrás">{{ s.operador }}</td>
+          <td class="text-caption" data-label="¿Quién paga?">{{ s.quienPaga }}</td>
+          <td data-label="¿BCU?">{{ s.bcuRegulado ? 'Sí' : 'No' }}</td>
+          <td class="text-right font-weight-bold" data-label="Puntaje">{{ score(s.overall) }}</td>
+        </tr>
+      </tbody>
+    </VTable>
     <VExpansionPanels variant="accordion" class="mt-3 mb-2">
       <VExpansionPanel v-for="s in ranked" :key="s.id">
         <VExpansionPanelTitle
           >{{ medal(s.rank) || `${s.rank}.` }} {{ s.name }} —
-          {{ s.overall }}/100</VExpansionPanelTitle
+          {{ score(s.overall) }}/100</VExpansionPanelTitle
         >
         <VExpansionPanelText>
           <p class="mb-2">{{ s.transparencia }}</p>
@@ -287,7 +285,7 @@
       ¿Necesitás consolidar? Compará opciones de refinanciación en
       <NuxtLink :to="localePath('/prestamos-uruguay')">préstamos en Uruguay</NuxtLink>.
     </p>
-    <VTable density="comfortable" class="mt-2 cu-mobile-cards">
+    <VTable density="comfortable" class="mt-2 cu-mobile-cards cu-stack-md">
       <thead>
         <tr>
           <th>Institución</th>
@@ -313,9 +311,9 @@
         <VCard class="pa-4 h-100" variant="outlined" rounded="lg">
           <div class="font-weight-bold mb-1">Usura (Ley 18.212)</div>
           <p class="mb-0 text-body-2">
-            Se compara la tasa real (TIR), no la nominal. El tope es la tasa media del BCU + 55% (o
-            + 80% en mora) para créditos chicos. Si te cobraron de más, caduca el derecho a cobrarte
-            intereses y el juez lo releva de oficio.
+            Se compara la tasa real (TIR), no la nominal. El tope es la tasa media del BCU +
+            55&nbsp;% (o + 80&nbsp;% en mora) para créditos chicos. Si te cobraron de más, caduca el
+            derecho a cobrarte intereses y el juez lo releva de oficio.
           </p>
         </VCard>
       </VCol>
@@ -429,6 +427,7 @@ const yearsMonths = (months: number) => {
 
 // --- Ranked services (computed from the rubric) ---
 const ranked = rankedServices()
+const score = (n: number) => n.toLocaleString('es-UY', { maximumFractionDigits: 1 })
 const medal = (rank: number) => (rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '')
 
 // --- Usury cap (non-blocking) ---

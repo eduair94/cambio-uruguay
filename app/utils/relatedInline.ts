@@ -45,6 +45,7 @@ export const RELATED_INLINE_ROUTES: readonly string[] = Object.freeze([
   '/herramientas/calculadora-irpf',
   '/herramientas/calculadora-iva',
   '/herramientas/calculadora-licencia-y-salario-vacacional',
+  '/herramientas/calculadora-paneles-solares',
   '/herramientas/calculadora-plazo-fijo',
   '/herramientas/calculadora-prestamo',
   '/herramientas/calculadora-presupuesto-viaje',

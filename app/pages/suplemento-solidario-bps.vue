@@ -15,8 +15,8 @@
 
     <p class="text-body-1 mb-6" style="max-width: 68ch">
       Es un complemento para las pasividades bajas del régimen nuevo (Ley 20.130): el BPS paga la
-      diferencia entre un valor base de {{ formatUYU(BASE_2026, 0) }} y el {{ DEDUCTION_PCT }} % de
-      lo que ya cobrás, junto con la jubilación o pensión.
+      diferencia entre un valor base de {{ formatUYU(BASE_2026, 0) }} y el
+      {{ DEDUCTION_PCT }}&nbsp;% de lo que ya cobrás, junto con la jubilación o pensión.
     </p>
 
     <!-- Calculadora -->
@@ -25,7 +25,7 @@
       Es una estimación: el BPS considera todos tus ingresos, y esta cuenta sólo cubre la jubilación
       o pensión de origen y un otro ingreso declarado.
     </p>
-    <VRow class="mb-2">
+    <VRow class="mb-6">
       <VCol cols="12" md="5">
         <VCard variant="flat" class="calc-card cu-surface pa-5">
           <VTextField
@@ -37,6 +37,7 @@
             density="comfortable"
             variant="outlined"
             class="mb-4"
+            hide-details
           />
           <VTextField
             v-model.number="otherIncome"
@@ -57,11 +58,10 @@
             max="110"
             density="comfortable"
             variant="outlined"
-            class="mt-4"
             hide-details
           />
           <p v-if="!hasAge" class="text-caption text-medium-emphasis mt-2 mb-0">
-            Sin edad, asumimos 65 años o más (descuento del {{ DEDUCTION_PCT }} % sobre otros
+            Sin edad, asumimos 65 años o más (descuento del {{ DEDUCTION_PCT }}&nbsp;% sobre otros
             ingresos).
           </p>
         </VCard>
@@ -75,10 +75,10 @@
             <template v-else>No te correspondería suplemento con estos datos.</template>
           </p>
           <p class="mb-0 text-medium-emphasis text-body-2">
-            Estimación conservadora. Al valor base se le descuenta el {{ DEDUCTION_PCT }} % de tu
-            pasividad y el {{ DEDUCTION_PCT }} % de todos los otros ingresos que declares si tenés
-            65 años o más, o el 100 % si tenés menos. El BPS aplica sobre esos otros ingresos un
-            tope que no publica en esa página, así que la cifra real puede ser mayor.
+            Estimación conservadora. Al valor base se le descuenta el {{ DEDUCTION_PCT }}&nbsp;% de
+            tu pasividad y el {{ DEDUCTION_PCT }}&nbsp;% de todos los otros ingresos que declares si
+            tenés 65 años o más, o el 100&nbsp;% si tenés menos. El BPS aplica sobre esos otros
+            ingresos un tope que no publica en esa página, así que la cifra real puede ser mayor.
           </p>
         </VCard>
       </VCol>
@@ -86,7 +86,7 @@
 
     <!-- ¿Te corresponde? -->
     <h2 class="text-h6 font-weight-bold mb-2">¿Te corresponde?</h2>
-    <ul class="plain-list mb-2">
+    <ul class="plain-list mb-4">
       <li v-for="e in ELIGIBLE" :key="e">{{ e }}</li>
     </ul>
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-6">
@@ -103,8 +103,8 @@
     <!-- Cómo se calcula -->
     <h2 class="text-h6 font-weight-bold mb-2">Cómo se calcula</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
-      Valor base menos el {{ DEDUCTION_PCT }} % de tus prestaciones previsionales. Estos ejemplos
-      salen de la misma fórmula que usa la calculadora, sin otros ingresos.
+      Valor base menos el {{ DEDUCTION_PCT }}&nbsp;% de tus prestaciones previsionales. Estos
+      ejemplos salen de la misma fórmula que usa la calculadora, sin otros ingresos.
     </p>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
@@ -153,7 +153,7 @@
           <tr>
             <td data-label="">Aumento general de pasividades 2026</td>
             <td data-label="Valor" class="font-weight-medium">
-              {{ formatNumber(AUMENTO_2026_PCT) }} % desde el {{ aumentoDesde }}
+              {{ formatNumber(AUMENTO_2026_PCT) }}&nbsp;% desde el {{ aumentoDesde }}
             </td>
           </tr>
         </tbody>

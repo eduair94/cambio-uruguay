@@ -11,14 +11,14 @@
         Uruguay.
       </p>
       <p v-if="blueDate" class="text-caption text-medium-emphasis mb-0">
-        Cotizaciones argentinas al {{ blueDate }} · casas de cambio uruguayas actualizadas hoy
+        Cotizaciones argentinas al {{ blueDay }} · casas de cambio uruguayas actualizadas hoy
       </p>
 
       <!-- The Argentine series comes from a third party through a daily task.
            When either stalls, say the date we actually have instead of letting
            the page imply the number is from this morning. -->
       <VAlert v-if="data?.argStale && blueDate" type="warning" variant="tonal" class="mt-4">
-        El último dato argentino que tenemos es del {{ blueDate }}. Las cuentas de abajo usan ese
+        El último dato argentino que tenemos es del {{ blueDay }}. Las cuentas de abajo usan ese
         valor, así que tomalas como referencia y verificá el precio del día antes de operar.
       </VAlert>
     </header>
@@ -29,7 +29,7 @@
 
       <VRow v-if="data?.blue || data?.oficial">
         <VCol cols="12" sm="4">
-          <VCard variant="tonal" class="blue-page__stat pa-5 h-100">
+          <VCard variant="flat" class="blue-page__stat cu-panel pa-5 h-100">
             <div class="text-caption text-medium-emphasis mb-1">Dólar blue (paralelo)</div>
             <div class="text-h5 font-weight-bold">
               {{ data?.blue ? `$\u00A0${formatNumber(data.blue.value, 0)}` : '—' }}
@@ -38,7 +38,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" sm="4">
-          <VCard variant="tonal" class="blue-page__stat pa-5 h-100">
+          <VCard variant="flat" class="blue-page__stat cu-panel pa-5 h-100">
             <div class="text-caption text-medium-emphasis mb-1">Dólar oficial</div>
             <div class="text-h5 font-weight-bold">
               {{ data?.oficial ? `$\u00A0${formatNumber(data.oficial.value, 0)}` : '—' }}
@@ -47,10 +47,10 @@
           </VCard>
         </VCol>
         <VCol cols="12" sm="4">
-          <VCard variant="tonal" class="blue-page__stat pa-5 h-100">
+          <VCard variant="flat" class="blue-page__stat cu-panel pa-5 h-100">
             <div class="text-caption text-medium-emphasis mb-1">Brecha entre las dos</div>
             <div class="text-h5 font-weight-bold">
-              {{ brecha !== null ? `${formatNumber(brecha, 1)}%` : '—' }}
+              {{ brecha !== null ? `${formatNumber(brecha, 1)}\u00A0%` : '—' }}
             </div>
             <div class="text-caption text-medium-emphasis">
               cuánto más caro es el paralelo que el oficial
@@ -66,15 +66,15 @@
 
       <p v-if="brecha !== null" class="text-body-2 text-medium-emphasis mt-4 mb-0">
         <template v-if="brecha < 10">
-          Una brecha de {{ formatNumber(brecha, 1) }}% es chica para lo que fue la historia
-          argentina: en 2023 llegó a superar el 100%, y ahí sí convenía muchísimo entrar con
+          Una brecha de {{ formatNumber(brecha, 1) }}&nbsp;% es chica para lo que fue la historia
+          argentina: en 2023 llegó a superar el 100&nbsp;%, y ahí sí convenía muchísimo entrar con
           dólares. Hoy la diferencia entre el paralelo y el oficial casi no mueve la aguja —
           <strong>lo que sí la mueve es dónde comprás los pesos</strong>, que es lo que compara la
           tabla de abajo.
         </template>
         <template v-else>
-          Con una brecha de {{ formatNumber(brecha, 1) }}%, el mercado paralelo y el oficial son dos
-          precios bien distintos, y de qué lado se opere cambia el resultado final.
+          Con una brecha de {{ formatNumber(brecha, 1) }}&nbsp;%, el mercado paralelo y el oficial
+          son dos precios bien distintos, y de qué lado se opere cambia el resultado final.
         </template>
       </p>
     </section>
@@ -99,20 +99,20 @@
         <tbody>
           <tr v-for="route in comparison.routes" :key="route.id">
             <td data-label="">
-              <span class="font-weight-medium">{{ route.label }}</span>
+              <span class="font-weight-medium mr-2">{{ route.label }}</span>
               <VChip
                 v-if="route.id === comparison.best.id"
                 size="x-small"
                 color="success"
                 variant="tonal"
-                class="ml-2 font-weight-bold"
+                class="font-weight-bold"
               >
                 más barato
               </VChip>
             </td>
             <td data-label="Te cuesta" class="text-right">
               <span class="font-weight-bold">{{ formatNumber(route.costPerArs, 4) }}</span>
-              <div class="text-caption text-medium-emphasis">UYU por ARS</div>
+              <div class="text-caption text-medium-emphasis text-no-wrap">UYU por ARS</div>
             </td>
             <td data-label="La cuenta" class="cu-cell-prose text-caption">{{ route.detail }}</td>
           </tr>
@@ -126,8 +126,9 @@
         class="mt-4"
       >
         Comprar pesos argentinos directamente en una casa de cambio uruguaya te sale hoy
-        <strong>{{ formatNumber(comparison.directSurchargePct, 1) }}% más caro</strong> que llevar
-        dólares y cambiarlos allá. Sobre 100.000 pesos argentinos son {{ extraCostPer100k }} de más.
+        <strong>{{ formatNumber(comparison.directSurchargePct, 1) }}&nbsp;% más caro</strong> que
+        llevar dólares y cambiarlos allá. Sobre 100.000 pesos argentinos son
+        {{ extraCostPer100k }} de más.
       </VAlert>
 
       <p class="text-caption text-medium-emphasis mt-4 mb-0">
@@ -177,7 +178,7 @@
           {{ q.buy > 0 ? formatNumber(q.buy, 4) : '—' }}
         </template>
         <template #item.spread="{ item: q }">
-          {{ spreadOf(q) !== null ? `${formatNumber(spreadOf(q)!, 0)}%` : '—' }}
+          {{ spreadOf(q) !== null ? `${formatNumber(spreadOf(q)!, 0)}\u00A0%` : '—' }}
         </template>
       </DataTableTools>
 
@@ -193,9 +194,9 @@
       >
         Mirá la columna de diferencia antes de operar. Entre lo que una casa te vende el peso y lo
         que te lo compra hay hoy hasta
-        <strong>{{ formatNumber(data.widestSpread.pct, 0) }}%</strong> de distancia — muchísimo más
-        que en el dólar, porque casi ninguna casa uruguaya quiere quedarse con pesos argentinos. Si
-        comprás y te arrepentís el mismo día, esa diferencia la perdés entera.
+        <strong>{{ formatNumber(data.widestSpread.pct, 0) }}&nbsp;%</strong> de distancia —
+        muchísimo más que en el dólar, porque casi ninguna casa uruguaya quiere quedarse con pesos
+        argentinos. Si comprás y te arrepentís el mismo día, esa diferencia la perdés entera.
       </VAlert>
     </section>
 
@@ -204,25 +205,26 @@
       <h2 class="text-h6 font-weight-bold mb-4">Cómo viene el blue</h2>
       <VRow>
         <VCol cols="12" sm="6">
-          <VCard variant="tonal" class="blue-page__stat pa-5 h-100">
+          <VCard variant="flat" class="blue-page__stat cu-panel pa-5 h-100">
             <div class="text-caption text-medium-emphasis mb-1">Último mes</div>
             <div class="text-h6 font-weight-bold">
               {{ data?.blueChange30d !== null ? signed(data!.blueChange30d!) : '—' }}
             </div>
             <div v-if="data?.blueMonthAgo" class="text-caption text-medium-emphasis">
-              estaba $ {{ formatNumber(data.blueMonthAgo.value, 0) }} el
-              {{ data.blueMonthAgo.date }}
+              estaba $&nbsp;{{ formatNumber(data.blueMonthAgo.value, 0) }} el
+              {{ formatIsoDay(data.blueMonthAgo.date) }}
             </div>
           </VCard>
         </VCol>
         <VCol cols="12" sm="6">
-          <VCard variant="tonal" class="blue-page__stat pa-5 h-100">
+          <VCard variant="flat" class="blue-page__stat cu-panel pa-5 h-100">
             <div class="text-caption text-medium-emphasis mb-1">Último año</div>
             <div class="text-h6 font-weight-bold">
               {{ data?.blueChange365d !== null ? signed(data!.blueChange365d!) : '—' }}
             </div>
             <div v-if="data?.blueYearAgo" class="text-caption text-medium-emphasis">
-              estaba $ {{ formatNumber(data.blueYearAgo.value, 0) }} el {{ data.blueYearAgo.date }}
+              estaba $&nbsp;{{ formatNumber(data.blueYearAgo.value, 0) }} el
+              {{ formatIsoDay(data.blueYearAgo.date) }}
             </div>
           </VCard>
         </VCol>
@@ -269,8 +271,8 @@
         <VCol v-for="link in RELATED" :key="link.to" cols="12" sm="6" md="4">
           <VCard
             :to="localePath(link.to)"
-            variant="tonal"
-            class="blue-page__related pa-4 h-100"
+            variant="flat"
+            class="blue-page__related cu-panel pa-4 h-100"
             hover
           >
             <div class="font-weight-medium mb-1">{{ link.title }}</div>
@@ -293,7 +295,7 @@
 // ("¿cambio pesos acá o llevo dólares?") with two numbers the site already
 // refreshes daily, so the page re-prices itself without any new pipeline.
 import { computed } from 'vue'
-import { formatNumber } from '~/utils/format'
+import { formatIsoDay, formatNumber } from '~/utils/format'
 import type { DataTableToolsHeader } from '~/utils/tableTools'
 import { brechaPct, spreadPct, type ArsQuote } from '~/utils/blueDollar'
 
@@ -336,6 +338,7 @@ const brecha = computed(() => {
 const comparison = computed(() => data.value?.comparison ?? null)
 const arsQuotes = computed(() => data.value?.arsQuotes ?? [])
 const blueDate = computed(() => data.value?.blue?.date ?? '')
+const blueDay = computed(() => (blueDate.value ? formatIsoDay(blueDate.value) : ''))
 const excludedCount = computed(() => data.value?.arsExcludedCount ?? 0)
 
 const spreadOf = (q: ArsQuote) => spreadPct(q)
@@ -359,11 +362,11 @@ const arsHeaders: DataTableToolsHeader<ArsQuote>[] = [
     align: 'end',
     text: q => {
       const spread = spreadOf(q)
-      return spread !== null ? `${formatNumber(spread, 0)}%` : '—'
+      return spread !== null ? `${formatNumber(spread, 0)}\u00A0%` : '—'
     },
   },
 ]
-const signed = (n: number) => `${n > 0 ? '+' : ''}${formatNumber(n, 1)}%`
+const signed = (n: number) => `${n > 0 ? '+' : ''}${formatNumber(n, 1)}\u00A0%`
 
 /** What 100.000 ARS of surcharge actually costs, so the percent lands. */
 const extraCostPer100k = computed(() => {

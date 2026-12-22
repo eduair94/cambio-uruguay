@@ -164,7 +164,7 @@
                 {{ row.name }}
               </NuxtLink>
               <span v-if="row.unitRaw" class="d-block text-caption text-medium-emphasis">
-                {{ row.unitRaw }}
+                {{ preciosUnitLabel(row.unitRaw) }}
               </span>
             </td>
             <td data-label="Precio" class="text-right">
@@ -206,7 +206,7 @@
         @clear="clearFilters"
       />
       <p v-if="sortedRows.length > visibleRows.length" class="mt-3">
-        <VBtn variant="text" size="small" class="text-none" @click="showAll = true">
+        <VBtn variant="text" size="small" class="text-none cu-btn-flush" @click="showAll = true">
           Ver los {{ sortedRows.length }} artículos
         </VBtn>
       </p>
@@ -274,6 +274,7 @@ import {
   PRECIOS_FRESHNESS_COLOR,
   preciosSlug,
   type PreciosArticleRow,
+  preciosUnitLabel,
 } from '~/utils/preciosCatalog'
 import { preciosNormalize, preciosSortBy, type PreciosSortDir } from '~/utils/preciosTable'
 import {
@@ -480,7 +481,11 @@ watch([query, hideStale], () => {
 function money(value?: number | null): string {
   return value === undefined || value === null
     ? '—'
-    : `$ ${value.toLocaleString('es-UY', { maximumFractionDigits: 2 })}`
+    : `$\u00A0${value.toLocaleString('es-UY', {
+        // Two decimals or none: «$ 109,90», never «$ 109,9».
+        minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+        maximumFractionDigits: 2,
+      })}`
 }
 
 // ---------------------------------------------------------------------------

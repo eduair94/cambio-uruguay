@@ -93,14 +93,14 @@
       <!-- Advanced -->
       <VExpansionPanels variant="default" flat class="adv-panels mt-2">
         <VExpansionPanel eager>
-          <VExpansionPanelTitle class="px-0">
+          <VExpansionPanelTitle>
             <span class="text-body-2 font-weight-medium">
               <VIcon size="small" start>mdi-tune</VIcon>
               Otras deducciones (opcional)
             </span>
           </VExpansionPanelTitle>
-          <VExpansionPanelText class="px-0">
-            <VRow>
+          <VExpansionPanelText>
+            <VRow class="g-input">
               <VCol cols="12" sm="4">
                 <VTextField
                   v-model.number="cuotaHipotecariaAnual"
@@ -212,22 +212,21 @@
         Esta calculadora es de <strong>IRPF Categoría II</strong> (rentas del trabajo). Si lo que
         querés saber es cuánto pagás por un plazo fijo, un dividendo, un alquiler o tu cuenta en un
         bróker del exterior, eso es <strong>Categoría I</strong>:
-        <NuxtLink :to="localePath('/herramientas/calculadora-impuestos-inversiones')">
-          calculadora de impuestos sobre inversiones
-        </NuxtLink>
-        .
+        <NuxtLink :to="localePath('/herramientas/calculadora-impuestos-inversiones')"
+          >calculadora de impuestos sobre inversiones</NuxtLink
+        >.
       </VAlert>
 
       <!-- IRPF detail -->
       <VExpansionPanels variant="default" flat class="adv-panels mt-4">
         <VExpansionPanel eager>
-          <VExpansionPanelTitle class="px-0">
+          <VExpansionPanelTitle>
             <span class="text-body-2 font-weight-medium">
               <VIcon size="small" start>mdi-calculator-variant-outline</VIcon>
               Cómo salió el IRPF ({{ formatUYU(r.irpf.tax) }})
             </span>
           </VExpansionPanelTitle>
-          <VExpansionPanelText class="px-0">
+          <VExpansionPanelText>
             <p class="text-body-2 mb-3">
               El IRPF se calcula por franjas sobre el <strong>nominal</strong> (más un 6 % si supera
               10 BPC), y después se le resta un <strong>crédito</strong> igual a tus deducciones por
@@ -742,7 +741,7 @@ const faq = [
 }
 .slip-row {
   display: grid;
-  grid-template-columns: 1fr 70px 130px;
+  grid-template-columns: minmax(0, 1fr) 70px 130px;
   gap: 8px;
   align-items: center;
   padding: 10px 14px;

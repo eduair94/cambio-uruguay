@@ -33,10 +33,17 @@
             <strong>{{ c.excludes }}:</strong> {{ firstPrice.excludes.join('; ') }}
           </p>
           <p class="provider-meta">
-            {{ firstPrice.publishedAt ? `${c.published}: ${firstPrice.publishedAt}` : c.undated }} ·
-            <a :href="firstPrice.sourceUrl" target="_blank" rel="noopener noreferrer">{{
-              c.source
-            }}</a>
+            {{
+              firstPrice.publishedAt
+                ? `${c.published}: ${sourceDate(firstPrice.publishedAt)}`
+                : c.undated
+            }}
+            <span class="text-no-wrap"
+              >·
+              <a :href="firstPrice.sourceUrl" target="_blank" rel="noopener noreferrer">{{
+                c.source
+              }}</a></span
+            >
           </p>
           <p class="provider-meta" :lang="locale">
             {{ c.priceCount.replace('{count}', String(prices.length)) }}
@@ -155,7 +162,9 @@
               </p>
               <p v-if="price.conditions">{{ price.conditions }}</p>
               <p class="provider-meta">
-                {{ price.publishedAt ? `${c.published}: ${price.publishedAt}` : c.undated }}
+                {{
+                  price.publishedAt ? `${c.published}: ${sourceDate(price.publishedAt)}` : c.undated
+                }}
               </p>
               <a :href="price.sourceUrl" target="_blank" rel="noopener noreferrer" :lang="locale">{{
                 c.source
@@ -175,7 +184,9 @@
       <ul class="provider-sources">
         <li v-for="source in provider.sources" :key="source.url">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
-          <span class="provider-meta"> · {{ c.reviewed }}: {{ source.accessedAt }}</span>
+          <span class="provider-meta">
+            · {{ c.reviewed }}: {{ sourceDate(source.accessedAt) }}</span
+          >
           <p v-if="source.notes" class="provider-meta">{{ source.notes }}</p>
         </li>
       </ul>
@@ -184,6 +195,7 @@
 </template>
 
 <script setup lang="ts">
+import { dateLocale, formatIsoDay } from '~/utils/format'
 import {
   movingContactHref,
   movingPricesFor,
@@ -227,6 +239,15 @@ watch(
     allPrices.value = false
   }
 )
+/** A source's date as the catalogue keeps it: a day ("2025-02-03") or only a month ("2026-01"). */
+function sourceDate(iso: string): string {
+  if (!/^\d{4}-\d{2}$/.test(iso)) return formatIsoDay(iso, locale.value)
+  return new Date(`${iso}-01T12:00:00Z`).toLocaleDateString(dateLocale(locale.value), {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
 function formatPrice(price: MovingPrice): string {
   const number = (value: number) =>
     new Intl.NumberFormat(
@@ -237,7 +258,8 @@ function formatPrice(price: MovingPrice): string {
     price.kind === 'range' && price.maxAmount !== undefined
       ? `${number(price.amount)}–${number(price.maxAmount)}`
       : number(price.amount)
-  return `${price.kind === 'from' ? `${c.value.from} ` : ''}${price.currency} ${amount} / ${c.value.units[price.unit]}`
+  const symbol = price.currency === 'UYU' ? '$' : 'US$'
+  return `${price.kind === 'from' ? `${c.value.from} ` : ''}${symbol}\u00A0${amount} / ${c.value.units[price.unit]}`
 }
 </script>
 

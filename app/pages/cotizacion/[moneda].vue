@@ -24,7 +24,8 @@
           </div>
 
           <v-card-text class="d-flex align-center flex-wrap ga-2 py-4">
-            <v-chip color="primary" variant="tonal" size="small">
+            <!-- El mensaje no tiene singular: con una sola casa, la tabla de abajo ya la nombra. -->
+            <v-chip v-if="quotes.length !== 1" color="primary" variant="tonal" size="small">
               <v-icon start size="small">mdi-bank</v-icon>
               {{ $t('cotizacion.housesCount', { count: quotes.length }) }}
             </v-chip>
@@ -43,7 +44,7 @@
     </v-row>
 
     <!-- Best buy / best sell highlights -->
-    <v-row v-if="bestBuy || bestSell" class="mt-2">
+    <v-row v-if="bestBuy || bestSell" class="mt-4">
       <v-col v-if="bestSell" cols="12" md="6">
         <v-card class="pa-4" color="success" variant="tonal" data-testid="cotizacion-best-sell">
           <div class="text-overline">{{ $t('cotizacion.bestToBuy') }}</div>
@@ -77,7 +78,7 @@
       <!-- Gold only: price per gram by karat, derived from the per-ounce quote. Goes FIRST: the
            page's searches ask for the gram (18k, 24k), and below the per-casa table it sat under
            four identical rows (GSC 28 d to 12/12/2026: 9,4k impressions, CTR 0,5 %). -->
-      <v-row v-if="goldGrams.length" class="mt-2" data-testid="cotizacion-gold-grams">
+      <v-row v-if="goldGrams.length" class="mt-4" data-testid="cotizacion-gold-grams">
         <v-col cols="12">
           <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3 text-wrap">
@@ -112,7 +113,7 @@
         </v-col>
       </v-row>
 
-      <v-row class="mt-2">
+      <v-row class="mt-4">
         <v-col cols="12">
           <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3 text-wrap">
@@ -129,27 +130,17 @@
               data-testid="cotizacion-quotes"
             >
               <template #item.name="{ item }">
-                <span class="font-weight-medium" data-testid="cotizacion-house-name">
-                  {{ item.name }}
-                </span>
-                <v-chip
-                  v-if="item.bestBuy"
-                  color="primary"
-                  size="x-small"
-                  variant="flat"
-                  class="ms-2"
-                >
-                  {{ $t('cotizacion.tagBestBuy') }}
-                </v-chip>
-                <v-chip
-                  v-if="item.bestSell"
-                  color="success"
-                  size="x-small"
-                  variant="flat"
-                  class="ms-2"
-                >
-                  {{ $t('cotizacion.tagBestSell') }}
-                </v-chip>
+                <div class="d-flex flex-wrap align-center ga-2">
+                  <span class="font-weight-medium" data-testid="cotizacion-house-name">
+                    {{ item.name }}
+                  </span>
+                  <v-chip v-if="item.bestBuy" color="primary" size="x-small" variant="flat">
+                    {{ $t('cotizacion.tagBestBuy') }}
+                  </v-chip>
+                  <v-chip v-if="item.bestSell" color="success" size="x-small" variant="flat">
+                    {{ $t('cotizacion.tagBestSell') }}
+                  </v-chip>
+                </div>
               </template>
               <template #item.buy="{ item }">
                 <span :class="{ 'font-weight-bold text-primary': item.bestBuy }">
@@ -202,7 +193,7 @@
 
       <!-- Montos habituales a pesos con la mejor compra y venta de hoy; cada fila lleva a su
            página de /convertir. Sólo dólar, euro, real y peso argentino tienen esas páginas. -->
-      <v-row v-if="pesoRows.length" class="mt-2" data-testid="cotizacion-peso-amounts">
+      <v-row v-if="pesoRows.length" class="mt-4" data-testid="cotizacion-peso-amounts">
         <v-col cols="12">
           <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3 text-wrap">
@@ -247,14 +238,14 @@
       </v-row>
 
       <!-- Termómetro del mercado: dólar, euro, real y peso argentino; las demás no tienen serie. -->
-      <v-row v-if="trendRenders(trend)" class="mt-2">
+      <v-row v-if="trendRenders(trend)" class="mt-4">
         <v-col cols="12">
           <MarketTrendVerdict :doc="trend" :eyebrow="`${currencyName} · tendencia`" />
         </v-col>
       </v-row>
 
       <!-- Per-currency context: unique SEO copy so each page is substantive -->
-      <v-row v-if="context" class="mt-2">
+      <v-row v-if="context" class="mt-4">
         <v-col cols="12">
           <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3 text-wrap">
@@ -269,7 +260,7 @@
       </v-row>
 
       <!-- Live, data-grounded FAQ (majors only) with FAQPage schema -->
-      <v-row v-if="currencyFaqs.length" class="mt-2">
+      <v-row v-if="currencyFaqs.length" class="mt-4">
         <v-col cols="12">
           <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3 text-wrap">
@@ -291,7 +282,7 @@
       </v-row>
 
       <!-- SEO copy + CTAs -->
-      <v-row class="mt-2">
+      <v-row class="mt-4">
         <v-col cols="12">
           <v-card class="cu-callout pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2 text-white">
@@ -305,7 +296,7 @@
                 <v-icon start>mdi-chart-line</v-icon>
                 {{ $t('cotizacion.ctaButton') }}
               </v-btn>
-              <v-btn :to="localePath('/comparar')" color="secondary" variant="tonal">
+              <v-btn :to="localePath('/comparar')" variant="outlined">
                 <v-icon start>mdi-compare-horizontal</v-icon>
                 {{ $t('cotizacion.ctaCompare') }}
               </v-btn>
@@ -315,7 +306,7 @@
       </v-row>
 
       <!-- Internal linking: border departments where this currency is traded -->
-      <v-row v-if="fronteraLinks.length" class="mt-2">
+      <v-row v-if="fronteraLinks.length" class="mt-4">
         <v-col cols="12">
           <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3 text-wrap">
@@ -341,7 +332,7 @@
       </v-row>
 
       <!-- Internal linking: other currencies -->
-      <v-row v-if="relatedCurrencies.length" class="mt-2">
+      <v-row v-if="relatedCurrencies.length" class="mt-4">
         <v-col cols="12">
           <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3 text-wrap">

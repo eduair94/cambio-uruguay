@@ -85,7 +85,7 @@ hay un precio para hoy).
                      sujeto es el vendedor, allá la banda de todo el mercado del modelo. -->
                 <span
                   v-if="offerMove(offer)"
-                  class="offer-move"
+                  class="offer-move d-block"
                   :class="offerMove(offer)!.down ? 'is-down' : 'is-up'"
                 >
                   {{ offerMove(offer)!.text }}
@@ -184,7 +184,7 @@ hay un precio para hoy).
           >.
         </p>
       </div>
-      <div v-else class="section-intro">
+      <div v-else class="section-intro mt-3">
         <DecimalField
           v-model="manualUsPriceUsd"
           thousands
@@ -206,6 +206,7 @@ hay un precio para hoy).
           :key="option.id"
           :label="option.label"
           :value="option.id"
+          class="me-4"
         />
       </VRadioGroup>
 
@@ -269,9 +270,9 @@ hay un precio para hoy).
         </p>
         <p class="section-intro fine-print">
           Es una estimación con las reglas de importación vigentes al {{ rulesVerifiedAtLabel }}. El
-          total de cada camino, arriba, ya incluye el certificado URSEC ($
-          {{ importEstimate.ursecUyu }}). No calcula el régimen general (compras por encima de la
-          franquicia de courier).
+          total de cada camino, arriba, ya incluye el certificado URSEC ({{
+            phoneMoney(importEstimate.ursecUyu)
+          }}). No calcula el régimen general (compras por encima de la franquicia de courier).
         </p>
       </template>
     </section>
@@ -292,7 +293,7 @@ hay un precio para hoy).
     <!-- ── Otros almacenamientos y modelos de la marca ───────────────────── -->
     <section v-if="detail.siblings.length" class="detail-section" aria-labelledby="hermanos-title">
       <h2 id="hermanos-title" class="cu-section-title">Otros modelos de {{ model.brandLabel }}</h2>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 mt-3">
         <NuxtLink
           v-for="sibling in detail.siblings"
           :key="sibling.slug"
@@ -784,7 +785,6 @@ useHead(() => {
   margin-top: 12px;
 }
 .offer-move {
-  display: block;
   font-size: 0.75rem;
   font-weight: 600;
 }

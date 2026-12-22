@@ -46,6 +46,47 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-22',
+    kind: 'nuevo',
+    title: 'Precios de paneles, inversores y baterías',
+    body: 'Los equipos solares publicados en Mercado Libre y siete tiendas uruguayas, leídos una vez por día, con el precio por watt, por kW y por kWh para comparar tamaños distintos.',
+    to: '/paneles-solares-uruguay/equipos',
+  },
+  {
+    date: '2026-12-22',
+    kind: 'nuevo',
+    title: 'Calculadora de paneles solares',
+    body: 'Subí el recibo de UTE, o escribí tus kWh o lo que pagás de luz por mes, y te dice si te conviene poner paneles, cuántos, cuánto ahorrarías por mes y en cuántos años los recuperás. Si no te conviene, también lo dice.',
+    to: '/herramientas/calculadora-paneles-solares',
+  },
+  {
+    date: '2026-12-22',
+    kind: 'nuevo',
+    title: 'Directorio de desarmaderos',
+    body: 'Desarmaderos y casas de autopartes de todo el país, por departamento, con dirección, reseñas de Google y teléfono. Para cuando la pieza que buscás no está publicada en ningún aviso.',
+    to: '/desarmaderos-de-autos-uruguay',
+  },
+  {
+    date: '2026-12-22',
+    kind: 'nuevo',
+    title: 'Guía para dar de baja un vehículo',
+    body: 'Qué pide y cuánto cobra cada intendencia, qué deudas hay que pagar antes y cómo evitar que te sigan llegando la patente y las multas de un auto que vendiste para repuestos.',
+    to: '/guias/dar-de-baja-un-vehiculo-uruguay',
+  },
+  {
+    date: '2026-12-22',
+    kind: 'arreglo',
+    title: 'Montos, porcentajes y nombres mejor escritos',
+    body: 'Los precios usan siempre coma decimal, un monto ya no se parte entre el signo y la cifra, y las casas y monedas aparecen con su nombre y sus tildes. En el teléfono, las tablas del asistente y del análisis con IA se leen sin deslizar.',
+  },
+  {
+    date: '2026-12-22',
+    kind: 'arreglo',
+    title: 'Computadoras averiadas, fuera de las oportunidades',
+    body: 'Un aviso que dice «averiada» ahora cuenta como una computadora con fallas: no entra en las oportunidades ni en las comparaciones de precio.',
+    to: '/oportunidades-computadoras-usadas-uruguay',
+  },
+  {
+    date: '2026-12-22',
     kind: 'arreglo',
     title: 'Listas y campos que cortaban el texto',
     body: 'En el teléfono, varias listas, filtros y tarjetas dejaban frases por la mitad: ahora se leen enteras. En el conversor de la portada los dólares llevan su signo, US$, y la página para viajar a Brasil vuelve a mostrar el precio de las casas uruguayas.',
@@ -76,13 +117,6 @@ export const SITE_CHANGES: SiteChange[] = [
     kind: 'arreglo',
     title: 'Todas las páginas con el mismo ancho',
     body: 'Más de cien páginas tenían un ancho propio y el contenido cambiaba de lugar al pasar de una a otra. Ahora todas empiezan y terminan en los mismos bordes.',
-  },
-  {
-    date: '2026-12-21',
-    kind: 'nuevo',
-    title: 'Precios de paneles, inversores y baterías',
-    body: 'Los equipos solares publicados en Mercado Libre y siete tiendas uruguayas, leídos una vez por día, con el precio por watt, por kW y por kWh para comparar tamaños distintos.',
-    to: '/paneles-solares-uruguay/equipos',
   },
   {
     date: '2026-12-21',

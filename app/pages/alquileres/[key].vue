@@ -909,7 +909,7 @@ useHead(() => ({
             data-testid="rental-source-description"
           />
           <p v-else>{{ t('descriptionEmpty') }}</p>
-          <p class="rental-page__note">
+          <p v-if="selectedOffer.details?.description" class="rental-page__note">
             {{ t('descriptionSource', { source: source(selectedOffer) }) }}
           </p>
         </section>
@@ -1976,8 +1976,6 @@ useHead(() => ({
 /* The budget planner sits between two sections; the next section's rule is its closing line. */
 .rental-page :deep(.rental-budget) {
   margin-top: 32px;
-  border-bottom: 0;
-  padding-block: 12px 8px;
 }
 
 /* Visit checklist and provenance. */

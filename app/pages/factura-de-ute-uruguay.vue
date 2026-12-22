@@ -178,6 +178,13 @@
             «Costo real del kWh» reparte el cargo fijo, la potencia y el IVA sobre los kWh que
             consumiste. Es el único número que se puede comparar entre tarifas.
           </p>
+          <p class="cu-links mt-4 mb-0">
+            ¿Pensás en generar tu propia luz? La
+            <NuxtLink :to="localePath('/herramientas/calculadora-paneles-solares')"
+              >calculadora de paneles solares</NuxtLink
+            >
+            dice si te conviene con este consumo y en cuántos años se pagan.
+          </p>
         </VCol>
       </VRow>
     </section>

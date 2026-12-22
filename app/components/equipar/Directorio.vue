@@ -51,7 +51,7 @@
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
           <!-- El conteo y, a su lado, de dónde sale: «Fuentes y cobertura» abre un popup porque
                la sección que lo explica queda debajo de una lista que crece al bajar. -->
-          <div class="d-flex flex-wrap align-center gc-4 gr-0">
+          <div class="eq-toolbar__title d-flex flex-wrap align-center gc-4 gr-0">
             <h2 :id="anchorId" class="text-h6 mb-0 eq-anchor">
               {{ data ? `${data.total.toLocaleString('es-UY')} avisos` : 'Avisos' }}
               <span v-if="data?.suspect" class="text-caption text-medium-emphasis eq-suspect">
@@ -414,6 +414,13 @@ const review = useDirectoryReview<EquiparProductoPublic>({
 </script>
 
 <style scoped>
+/* The count wraps inside its own column, so «Ordenar» stays on the title's line. */
+@media (min-width: 960px) {
+  .eq-toolbar__title {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
 .eq-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

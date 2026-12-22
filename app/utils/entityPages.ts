@@ -131,9 +131,9 @@ export function formatNumberEs(value: number): string {
   return value.toLocaleString('es-UY', { maximumFractionDigits: 2 })
 }
 
-/** A dollar amount with cents: `17.5` → `US$ 17,50`. */
+/** A dollar amount with cents: `17.5` → `US$ 17,50`, with a hard space. */
 export function formatUsd(value: number): string {
-  return `US$ ${value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return `US$\u00A0${value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 /** A 0–5 rating with one decimal: `4.9` → `4,9`. */

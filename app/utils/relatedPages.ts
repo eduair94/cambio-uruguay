@@ -362,6 +362,13 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/estafas-uruguay',
     '/comprar-auto-con-deuda-uruguay',
   ],
+  // Quien llega a un desarmadero trae una pieza que no consigue o un auto que quiere entregar.
+  '/desarmaderos-de-autos-uruguay': [
+    '/repuestos-de-autos-uruguay',
+    '/autos-chocados-y-con-deuda-uruguay',
+    '/vender-mi-auto-uruguay',
+    '/estafas-uruguay',
+  ],
   '/autos-usados-uruguay': [
     '/oportunidades-autos-usados-uruguay',
     '/comprar-auto-con-deuda-uruguay',
@@ -522,6 +529,14 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/mejores-bancos-uruguay',
     '/tarjetas-de-credito-uruguay',
     '/dolar-hoy',
+  ],
+  // Paneles solares: quién los instala, la factura que quieren bajar, con qué plata, y dónde
+  // ponerla si los paneles no convienen.
+  '/herramientas/calculadora-paneles-solares': [
+    '/paneles-solares-uruguay',
+    '/factura-de-ute-uruguay',
+    '/prestamos-uruguay',
+    '/inversiones-uruguay',
   ],
   '/herramientas/calculadora-plazo-fijo': [
     '/inversiones-uruguay',

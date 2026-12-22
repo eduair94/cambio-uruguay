@@ -788,6 +788,7 @@ useSchemaOrg([
    contenido (12 + 16 = 28 px del borde). Sin esto, a 1958 px en /alquileres-uruguay las tarjetas
    quedaban a 12 px del borde y el bloque medía 1919 de ancho. */
 .layout-tail {
+  width: 100%;
   max-width: 1256px;
   margin-inline: auto;
   padding-inline: 16px;

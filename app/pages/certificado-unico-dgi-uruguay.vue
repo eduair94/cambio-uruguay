@@ -38,7 +38,7 @@
         obtener antes el certificado único de vigencia anual.
       </p>
       <VRow>
-        <VCol v-for="act in DGI_BLOCKED_ACTS" :key="act.key" cols="12" md="6">
+        <VCol v-for="act in DGI_BLOCKED_ACTS" :key="act.key" cols="12" md="6" class="act-col">
           <VCard variant="flat" class="act-card pa-5 h-100">
             <div class="act-h mb-2">{{ act.act }}</div>
             <p class="mb-0 text-medium-emphasis">{{ act.detail }}</p>
@@ -145,7 +145,7 @@
 
     <!-- Cómo se pide y qué cuesta -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">Cómo se pide y qué cuesta</h2>
+      <h2 class="text-h5 font-weight-bold mb-4">Cómo se pide y qué cuesta</h2>
       <VRow>
         <VCol cols="12" md="6">
           <VCard variant="flat" class="cost-card pa-5 h-100">
@@ -156,8 +156,8 @@
             </p>
             <p class="mb-0">
               Lleva un timbre profesional de
-              <strong>$ {{ DGI_TIMBRE_UYU }}</strong>
-              , el valor que la tabla de la DGI fija hasta el 31 de diciembre de 2026.
+              <strong>$&nbsp;{{ DGI_TIMBRE_UYU }}</strong
+              >, el valor que la tabla de la DGI fija hasta el 31 de diciembre de 2026.
             </p>
           </VCard>
         </VCol>
@@ -177,9 +177,9 @@
       </VRow>
       <p class="mt-5 mb-0 text-medium-emphasis">
         Una aclaración sobre el importe, porque acá es fácil equivocarse: la ficha del trámite en
-        gub.uy publica un timbre de $ 260 con validez «del 01 julio 2025 al 31 diciembre 2025», o
-        sea un valor vencido. El que vale es el de la tabla «Valor de los timbres», que se actualiza
-        por período.
+        gub.uy publica un timbre de $&nbsp;260 con validez «del 01 julio 2025 al 31 diciembre 2025»,
+        o sea un valor vencido. El que vale es el de la tabla «Valor de los timbres», que se
+        actualiza por período.
       </p>
     </section>
 
@@ -222,7 +222,7 @@
       <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
       <p class="section-intro mb-4">
         Toda cifra y toda prohibición de esta página sale de una de estas páginas oficiales.
-        Verificado el {{ DGI_CERTIFICATE_VERIFIED_AT }}.
+        Verificado el {{ formatIsoDay(DGI_CERTIFICATE_VERIFIED_AT) }}.
       </p>
       <ul class="sources mb-0">
         <li v-for="source in DGI_CERTIFICATE_SOURCES" :key="source.url">
@@ -246,6 +246,7 @@ import {
   DGI_SUSPENSION_GROUNDS,
   DGI_TIMBRE_UYU,
 } from '~/utils/dgiCertificate'
+import { formatIsoDay } from '~/utils/format'
 
 const localePath = useLocalePath()
 const canonicalUrl = 'https://cambio-uruguay.com/certificado-unico-dgi-uruguay'
@@ -356,6 +357,11 @@ useHead(() => ({
 .act-card,
 .cost-card {
   border: 1px solid rgba(var(--v-border-color), 0.16);
+}
+
+/* Cinco actos en dos columnas: el último toma la fila entera en vez de dejar un hueco al lado. */
+.act-col:last-child:nth-child(odd) {
+  flex-basis: 100%;
 }
 
 .act-h {

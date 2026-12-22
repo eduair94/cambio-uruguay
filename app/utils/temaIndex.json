@@ -835,6 +835,10 @@
           "label": "Repuestos de autos"
         },
         {
+          "to": "/desarmaderos-de-autos-uruguay",
+          "label": "Desarmaderos de autos"
+        },
+        {
           "to": "/mercado-de-autos-usados-uruguay",
           "label": "El mercado de autos usados"
         },
@@ -961,7 +965,8 @@
         "costos-de-tener-auto-uruguay",
         "transferir-un-auto-uruguay",
         "pagar-patente-sucive-uruguay",
-        "titulo-del-auto-uruguay"
+        "titulo-del-auto-uruguay",
+        "dar-de-baja-un-vehiculo-uruguay"
       ],
       "terms": [
         {
@@ -1573,6 +1578,10 @@
         {
           "to": "/paneles-solares-uruguay/equipos",
           "label": "Precios de equipos solares"
+        },
+        {
+          "to": "/herramientas/calculadora-paneles-solares",
+          "label": "Calculadora de paneles solares"
         },
         {
           "to": "/factura-de-ose-uruguay",

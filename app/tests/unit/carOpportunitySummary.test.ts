@@ -329,8 +329,8 @@ describe('formatCarUsdSpan / formatCarYearSpan / formatCarCount', () => {
   })
 
   it('prints one value when both ends are equal', () => {
-    expect(formatCarUsdSpan(6500, 8900)).toBe('US$ 6.500 – US$ 8.900')
-    expect(formatCarUsdSpan(6500, 6500)).toBe('US$ 6.500')
+    expect(formatCarUsdSpan(6500, 8900)).toBe('US$\u00A06.500 – US$\u00A08.900')
+    expect(formatCarUsdSpan(6500, 6500)).toBe('US$\u00A06.500')
     expect(formatCarYearSpan(2014, 2019)).toBe('2014–2019')
     expect(formatCarYearSpan(2014, 2014)).toBe('2014')
   })
@@ -348,20 +348,20 @@ describe('carOpportunityFaq', () => {
 
   it('answers with the published, formatted numbers', () => {
     expect(answer('oportunidades-autos-mas-barato')).toBe(
-      'Un Fiat Uno Way 2012 con 100.000 km a US$ 5.000: 30 % menos que la mediana (US$ 7.200) de 6 avisos iguales, con comparación exploratoria. Cálculo del 19 de noviembre de 2026.'
+      'Un Fiat Uno Way 2012 con 100.000\u00A0km a US$\u00A05.000: 30 % menos que la mediana (US$\u00A07.200) de 6 avisos iguales, con comparación exploratoria. Cálculo del 19 de noviembre de 2026.'
     )
     expect(answer('oportunidades-autos-cuantas')).toBe(
       '5: 2 con comparación sólida y 3 con comparación exploratoria, sobre 27.550 avisos leídos, de los que 2.254 tenían suficientes comparables. Cálculo del 19 de noviembre de 2026.'
     )
     expect(answer('oportunidades-autos-por-presupuesto')).toBe(
-      '1 pide hasta US$ 6.000, 3 hasta US$ 10.000 y 4 hasta US$ 15.000. La más cara de la lista pide US$ 20.800 y la mediana es US$ 9.300.'
+      '1 pide hasta US$\u00A06.000, 3 hasta US$\u00A010.000 y 4 hasta US$\u00A015.000. La más cara de la lista pide US$\u00A020.800 y la mediana es US$\u00A09.300.'
     )
     expect(answer('oportunidades-autos-cuanto-menos')).toContain(
       'La diferencia mediana es de 20 % y la mayor de la lista del 19 de noviembre de 2026, de 36 %. Entran a la lista desde 12 % con comparación exploratoria y desde 15 % con comparación sólida; una diferencia de más de 45 %'
     )
     // Cada condición de `tierFor`, para las dos: una lista incompleta se lee como suficiente.
     expect(answer('oportunidades-autos-solida-exploratoria')).toBe(
-      'La sólida exige 8 avisos iguales o más de al menos 4 vendedores distintos, un precio 15 % o más por debajo de la mediana y 5 % o más por debajo del precio que separa al cuarto más barato de la muestra, y que la diferencia siga en 10 % o más aunque se saque de la muestra a cualquier vendedor. La exploratoria pide desde 5 avisos de al menos 3 vendedores, un precio 12 % o más por debajo de la mediana y no más caro que el precio que separa al cuarto más barato de la muestra, y que la diferencia siga en 8 % o más sin cualquier vendedor. En las dos, la mitad central de los precios de la muestra no puede abarcar más de 30 % de la mediana, y el auto no puede estar entre el cuarto con más kilómetros de sus comparables. Iguales quiere decir mismo modelo, año, versión, motor y caja, con kilómetros dentro de 20.000 km o 30 %, lo que sea mayor.'
+      'La sólida exige 8 avisos iguales o más de al menos 4 vendedores distintos, un precio 15 % o más por debajo de la mediana y 5 % o más por debajo del precio que separa al cuarto más barato de la muestra, y que la diferencia siga en 10 % o más aunque se saque de la muestra a cualquier vendedor. La exploratoria pide desde 5 avisos de al menos 3 vendedores, un precio 12 % o más por debajo de la mediana y no más caro que el precio que separa al cuarto más barato de la muestra, y que la diferencia siga en 8 % o más sin cualquier vendedor. En las dos, la mitad central de los precios de la muestra no puede abarcar más de 30 % de la mediana, y el auto no puede estar entre el cuarto con más kilómetros de sus comparables. Iguales quiere decir mismo modelo, año, versión, motor y caja, con kilómetros dentro de 20.000\u00A0km o 30 %, lo que sea mayor.'
     )
     expect(answer('oportunidades-autos-actualizacion')).toBe(
       'Se recalcula cada hora; el cálculo publicado es del 19 de noviembre de 2026. Un aviso que no volvimos a ver en 2 días sale de la lista, y cada oportunidad dice qué día se revisó su ficha.'
@@ -376,10 +376,10 @@ describe('carOpportunityFaq', () => {
     ])
     const list = carOpportunityFaq(noKm, policy, stats, snapshot.generatedAt)
     expect(list.find(entry => entry.id === 'oportunidades-autos-mas-barato')!.answer).toContain(
-      'con km no informado a US$ 5.500'
+      'con km no informado a US$\u00A05.500'
     )
     expect(list.find(entry => entry.id === 'oportunidades-autos-por-presupuesto')!.answer).toMatch(
-      /^2 piden hasta US\$ 6\.000\. La más cara de la lista pide US\$ 12\.000/
+      /^2 piden hasta US\$\u00A06\.000\. La más cara de la lista pide US\$\u00A012\.000/
     )
   })
 

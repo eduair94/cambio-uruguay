@@ -64,10 +64,10 @@
         <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon">
           <p class="text-subtitle-1 font-weight-bold mb-1">{{ verdictTitle }}</p>
           <p class="mb-0 text-body-2">
-            Franquicia: <strong>US$ {{ decision.franchiseUsd }}</strong>
+            Franquicia: <strong>US$&nbsp;{{ decision.franchiseUsd }}</strong>
             <template v-if="!decision.withinFranchise">
-              — excedente: <strong>US$ {{ decision.excessUsd.toFixed(2) }}</strong
-              >, impuesto estimado (50%): <strong>US$ {{ decision.taxUsd.toFixed(2) }}</strong>
+              — excedente: <strong>US$&nbsp;{{ formatUsd(decision.excessUsd) }}</strong
+              >, impuesto estimado (50%): <strong>US$&nbsp;{{ formatUsd(decision.taxUsd) }}</strong>
             </template>
           </p>
         </VAlert>
@@ -119,7 +119,7 @@
         icon="mdi-bag-suitcase-outline"
       >
         Además de esta franquicia, si comprás en <strong>Tiendas Libres</strong> de llegada tenés
-        una franquicia adicional de <strong>US$ 850</strong> (Decreto 376/022, art. 1) — no se
+        una franquicia adicional de <strong>US$&nbsp;850</strong> (Decreto 376/022, art. 1) — no se
         mezcla con la de equipaje.
       </VAlert>
     </section>
@@ -205,8 +205,9 @@
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Verificado contra fuente primaria el {{ LAST_RESEARCHED_LABEL }}. Ojo: varias páginas de
         aduanas.gub.uy son de 2014 y todavía muestran la franja vieja por país de origen (300/500)
-        en vez del USD 500 plano vigente — y una cita "Decreto 49/019" para este régimen, que es un
-        error: ese decreto es sobre compensaciones de peaje de Vialidad, sin relación con aduana.
+        en vez del US$&nbsp;500 plano vigente — y una cita "Decreto 49/019" para este régimen, que
+        es un error: ese decreto es sobre compensaciones de peaje de Vialidad, sin relación con
+        aduana.
       </p>
     </VCard>
 
@@ -231,6 +232,9 @@ const valueUsd = ref(650)
 const decision = computed(() =>
   resolveBaggageTax({ entryMode: entryMode.value, valueUsd: valueUsd.value || 0 })
 )
+
+const formatUsd = (value: number) =>
+  value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 const verdictTone = computed(() => (decision.value.withinFranchise ? 'success' : 'info'))
 const verdictIcon = computed(() =>

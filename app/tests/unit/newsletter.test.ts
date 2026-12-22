@@ -184,7 +184,7 @@ describe('buildDailyEmail', () => {
   it('says how to support the site in the Spanish issue only, with the real minimum', () => {
     const unsub = 'https://cambio-uruguay.com/api/newsletter/unsubscribe?token=abc'
     const es = buildDailyEmail(sample, 'es', unsub)
-    expect(es.text).toContain('Leelo sin anuncios desde $ 199 por 12 meses')
+    expect(es.text).toContain('Leelo sin anuncios desde $\u00A0199 por 12 meses')
     expect(es.html).toContain('/cuenta/sin-publicidad?utm_source=newsletter')
     expect(buildDailyEmail(sample, 'en', unsub).html).not.toContain('/cuenta/sin-publicidad')
   })

@@ -39,6 +39,7 @@ import { invertirEnUteGuide } from './guideInvertirEnUte'
 import { cajaProfesionalesGuide } from './guideCajaProfesionales'
 import { bonosGlobalesGuide } from './guideBonosGlobales'
 import { periodoDePruebaGuide } from './guidePeriodoDePrueba'
+import { bajaVehiculoGuide } from './guideBajaVehiculo'
 import { lactanciaEnElTrabajoGuide } from './guideLactanciaEnElTrabajo'
 
 /** An optional comparison table rendered below a section's prose. */
@@ -1160,7 +1161,7 @@ export const guides: readonly Guide[] = [
       },
       {
         heading: 'De la onza al gramo y por quilates',
-        body: 'El oro 24k es oro puro. El 18k tiene un 75% de oro (18/24) y el 14k aproximadamente un 58% (14/24). Por eso un gramo de oro 18k vale alrededor de tres cuartas partes de un gramo de 24k, y el 14k bastante menos. Si vas a vender una cadena o un anillo, te conviene saber sus quilates: el precio que te paguen va a partir del valor del gramo puro ajustado por esa pureza, menos el margen de quien compra.',
+        body: 'El oro 24k es oro puro. El 18k tiene un 75 % de oro (18/24) y el 14k aproximadamente un 58 % (14/24). Por eso un gramo de oro 18k vale alrededor de tres cuartas partes de un gramo de 24k, y el 14k bastante menos. Si vas a vender una cadena o un anillo, te conviene saber sus quilates: el precio que te paguen va a partir del valor del gramo puro ajustado por esa pureza, menos el margen de quien compra.',
       },
       {
         heading: 'Qué mueve el precio del oro',
@@ -1800,7 +1801,7 @@ export const guides: readonly Guide[] = [
       },
       {
         heading: 'Una estrategia mejor que pronosticar',
-        body: 'En lugar de adivinar, definí tu horizonte y comprá de forma escalonada: dividir la compra en el tiempo promedia el precio y baja el riesgo de comprar todo en un mal momento. Mirá el histórico para ubicar si el precio de hoy está alto o bajo respecto de las últimas semanas, comparÁ entre casas para conseguir el mejor precio y seguí las noticias del dólar para tener contexto. Con horizonte, comparación y compras escalonadas decidís mejor que con cualquier pronóstico.',
+        body: 'En lugar de adivinar, definí tu horizonte y comprá de forma escalonada: dividir la compra en el tiempo promedia el precio y baja el riesgo de comprar todo en un mal momento. Mirá el histórico para ubicar si el precio de hoy está alto o bajo respecto de las últimas semanas, compará entre casas para conseguir el mejor precio y seguí las noticias del dólar para tener contexto. Con horizonte, comparación y compras escalonadas decidís mejor que con cualquier pronóstico.',
       },
     ],
     related: [
@@ -1891,6 +1892,8 @@ export const guides: readonly Guide[] = [
   periodoDePruebaGuide,
   // Lactancia en el trabajo (Decreto 234/018, Ley 19.530, Ley 19.121 art. 12), 2026-12-21: datos en `utils/lactanciaEnElTrabajo.ts`.
   lactanciaEnElTrabajoGuide,
+  // Dar de baja un vehículo (cinco intendencias, SUCIVE 2027, Ley 16.871 art. 24), 2026-12-22: datos en `utils/bajaVehiculo.ts`.
+  bajaVehiculoGuide,
 ]
 
 /**

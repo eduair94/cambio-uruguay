@@ -1,11 +1,11 @@
 <template>
   <VContainer class="health-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-4">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SALUD Y PLATA</VChip>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Cambiar de mutualista: cuándo te toca y la devolución de FONASA
       </h1>
-      <p class="cu-lead cu-ink-soft mb-6">
+      <p class="cu-lead cu-ink-soft mb-0">
         Para pasarte a otra mutualista no se puede cambiar cuando uno quiere: hay un mes fijo por
         año según el <strong>último dígito de tu cédula</strong>, y hay que llevar
         <strong>{{ MIN_PERMANENCE_MONTHS }} meses</strong> en el prestador actual. Pero si a donde
@@ -105,7 +105,7 @@
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Qué te va a pedir BPS</h2>
       <VRow>
-        <VCol v-for="r in MOBILITY_REQUIREMENTS" :key="r.label" cols="12" md="6">
+        <VCol v-for="r in MOBILITY_REQUIREMENTS" :key="r.label" class="pair-col" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ r.label }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ r.detail }}</p>
@@ -121,7 +121,7 @@
         Si estás en alguna de estas, no tenés que esperar a tu mes.
       </p>
       <VRow>
-        <VCol v-for="e in MOBILITY_EXCEPTIONS" :key="e.title" cols="12" md="6">
+        <VCol v-for="e in MOBILITY_EXCEPTIONS" :key="e.title" class="pair-col" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-start mb-2">
               <VIcon :icon="e.icon" color="primary" class="mr-3 mt-1" />
@@ -145,7 +145,7 @@
         plata propia, no un beneficio.
       </p>
       <VRow class="mb-4">
-        <VCol v-for="f in REFUND_FACTS" :key="f.title" cols="12" md="6">
+        <VCol v-for="f in REFUND_FACTS" :key="f.title" class="pair-col" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-start">
               <VIcon :icon="f.icon" color="primary" class="mr-3 mt-1" />
@@ -164,7 +164,7 @@
           en promedio cubrir a una persona. El tope anual de tu aporte se arma así:
         </p>
         <p class="formula mb-3">
-          $ {{ formatUYU(CPE_MENSUAL) }} × personas que cubrís × 12 meses + 25 % =
+          {{ formatUYU(CPE_MENSUAL) }} × personas que cubrís × 12 meses + 25 % =
           <strong>{{ formatUYU(topeAnualAporte(1)) }}</strong> para una persona sola
         </p>
         <p class="mb-0 text-medium-emphasis">
@@ -477,6 +477,11 @@ useHead(() => ({
 </script>
 
 <style scoped>
+/* Cinco tarjetas de a dos: la última ocupa la fila en vez de quedar sola con media vacía. */
+.pair-col:last-child:nth-child(odd) {
+  flex-basis: 100%;
+}
+
 .verdict-card.is-ok {
   border-color: rgba(var(--v-theme-success), 0.55);
 }

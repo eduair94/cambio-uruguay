@@ -53,7 +53,7 @@
           </div>
           <div class="d-flex align-baseline ga-2">
             <span class="text-h4 font-weight-bold">{{
-              formatCount(live.activeUsers, locale)
+              formatCount(live.activeUsers, countLocale)
             }}</span>
             <span class="text-body-2 text-medium-emphasis">{{ t('siteStats.liveUsers') }}</span>
           </div>
@@ -80,7 +80,7 @@
           <div v-for="page in live.pages.slice(0, 5)" :key="page.title" class="live-page-row">
             <span class="live-page-row__title text-body-2">{{ liveTitle(page.title) }}</span>
             <span class="live-page-row__count text-body-2 font-weight-bold">
-              {{ formatCount(page.activeUsers, locale) }}
+              {{ formatCount(page.activeUsers, countLocale) }}
             </span>
           </div>
         </div>
@@ -172,25 +172,13 @@
             <h2 class="text-h6 font-weight-bold mb-1">{{ t('siteStats.trendTitle') }}</h2>
             <p class="text-body-2 text-medium-emphasis mb-0">{{ t('siteStats.trendHint') }}</p>
           </div>
-          <div class="d-flex flex-wrap ga-2">
-            <VBtnToggle
-              v-model="chartMetric"
-              mandatory
-              density="comfortable"
-              variant="outlined"
-              divided
-            >
+          <div class="site-stats__controls">
+            <VBtnToggle v-model="chartMetric" mandatory color="primary" class="cu-btn-grid">
               <VBtn value="activeUsers">{{ t('siteStats.metric.activeUsers') }}</VBtn>
               <VBtn value="sessions">{{ t('siteStats.metric.sessions') }}</VBtn>
               <VBtn value="screenPageViews">{{ t('siteStats.metric.screenPageViews') }}</VBtn>
             </VBtnToggle>
-            <VBtnToggle
-              v-model="chartDays"
-              mandatory
-              density="comfortable"
-              variant="outlined"
-              divided
-            >
+            <VBtnToggle v-model="chartDays" mandatory color="primary" class="cu-btn-grid">
               <VBtn :value="30">30 d</VBtn>
               <VBtn :value="90">90 d</VBtn>
             </VBtnToggle>
@@ -215,7 +203,7 @@
           {{
             t('siteStats.peak', {
               date: formatDay(peak.date, locale),
-              users: formatCount(peak.activeUsers, locale),
+              users: formatCount(peak.activeUsers, countLocale),
             })
           }}
         </p>
@@ -248,10 +236,10 @@
                 <div class="text-caption text-medium-emphasis">{{ page.path }}</div>
               </td>
               <td :data-label="t('siteStats.table.views')" class="text-right">
-                {{ formatCount(page.views, locale) }}
+                {{ formatCount(page.views, countLocale) }}
               </td>
               <td :data-label="t('siteStats.table.users')" class="text-right">
-                {{ formatCount(page.users, locale) }}
+                {{ formatCount(page.users, countLocale) }}
               </td>
               <td :data-label="t('siteStats.table.time')" class="text-right">
                 {{ formatDuration(page.avgEngagementSeconds, durationUnits) }}
@@ -346,10 +334,10 @@
                 </VChip>
               </td>
               <td :data-label="t('siteStats.table.count')" class="text-right">
-                {{ formatCount(row.count, locale) }}
+                {{ formatCount(row.count, countLocale) }}
               </td>
               <td :data-label="t('siteStats.table.users')" class="text-right">
-                {{ formatCount(row.users, locale) }}
+                {{ formatCount(row.users, countLocale) }}
               </td>
             </tr>
           </tbody>
@@ -431,6 +419,8 @@ import { siteStatsScopeMessages } from '~/utils/siteStatsScopeMessages'
 const { t, locale } = useI18n()
 const { t: scopeT } = useI18n({ useScope: 'local', messages: siteStatsScopeMessages })
 const localePath = useLocalePath()
+// The bare 'es' writes 1734 without its thousands dot; 'es-UY' writes 1.734.
+const countLocale = computed(() => dateLocale(locale.value))
 const theme = useTheme()
 
 // Not lazy: the numbers are the page, so they must be in the server-rendered HTML — the endpoint is
@@ -599,7 +589,7 @@ const chartOptions = computed(() => ({
       ticks: {
         color: axisColor.value,
         callback: (value: string | number) =>
-          typeof value === 'number' ? formatCount(value, locale.value) : value,
+          typeof value === 'number' ? formatCount(value, countLocale.value) : value,
       },
       grid: { color: gridColor.value },
     },
@@ -652,7 +642,7 @@ function deltaColor(direction: TrendDirection): string {
 function metricValue(metric: SummaryMetric): string {
   if (metric.format === 'percent') return formatPercent(metric.value, locale.value)
   if (metric.format === 'duration') return formatDuration(metric.value, durationUnits.value)
-  return formatCount(metric.value, locale.value)
+  return formatCount(metric.value, countLocale.value)
 }
 
 const title = 'Estadísticas del sitio'
@@ -788,9 +778,12 @@ useHead(() => ({
     animation: none;
   }
 }
+/* Su propia fila entera: al lado del título, `auto-fit` no tenía ancho que repartir y apilaba los
+   tres datos en una columna. */
 .site-stats__board {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  flex: 1 1 100%;
+  grid-template-columns: repeat(auto-fit, minmax(140px, max-content));
   gap: 12px 24px;
 }
 .site-stats__board span {
@@ -871,6 +864,20 @@ useHead(() => ({
   }
   .live-spark__bars {
     height: 48px;
+  }
+}
+.site-stats__controls {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+@media (min-width: 960px) {
+  .site-stats__controls {
+    grid-template-columns: 27rem 9rem;
+    width: auto;
+  }
+  .site-stats__controls > :last-child {
+    --cu-btn-grid-min: 4rem;
   }
 }
 .site-stats__chart {

@@ -325,6 +325,7 @@ function variantLabelOf(id: string): string | null {
   column-gap: 24px;
   row-gap: 8px;
   align-items: flex-start;
+  margin-top: 12px;
 }
 .vida-tips {
   flex-basis: 100%;
@@ -356,7 +357,7 @@ function variantLabelOf(id: string): string | null {
 .vida-related .v-icon,
 .vida-search .v-icon {
   margin-inline-start: 4px;
-  vertical-align: -3px;
+  vertical-align: middle;
 }
 
 /* ---- La capa de los precios: un panel fechado ---- */

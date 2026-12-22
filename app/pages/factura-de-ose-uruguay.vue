@@ -129,20 +129,20 @@ depende de vos.
         <div class="floor-grid">
           <div class="floor-item">
             <div class="floor-h">Ajuste total</div>
-            <div class="floor-n">{{ adjustment.total }} %</div>
+            <div class="floor-n">{{ formatPct(adjustment.total) }}&nbsp;%</div>
             <p class="mb-0">Desde el {{ decree.vigenciaDesde }}.</p>
           </div>
           <div class="floor-item">
             <div class="floor-h">Inflación proyectada</div>
-            <div class="floor-n">{{ adjustment.inflacionProyectada }} %</div>
+            <div class="floor-n">{{ formatPct(adjustment.inflacionProyectada) }}&nbsp;%</div>
             <p class="mb-0">La parte que sigue a los precios del año.</p>
           </div>
           <div class="floor-item">
             <div class="floor-h">Desequilibrio estructural</div>
-            <div class="floor-n">{{ adjustment.desequilibrioEstructural }} %</div>
+            <div class="floor-n">{{ formatPct(adjustment.desequilibrioEstructural) }}&nbsp;%</div>
             <p class="mb-0">
-              El {{ nonInflationShare }} % del ajuste: no responde a la inflación esperada sino a
-              las cuentas del organismo.
+              El {{ nonInflationShare }}&nbsp;% del ajuste: no responde a la inflación esperada sino
+              a las cuentas del organismo.
             </p>
           </div>
         </div>
@@ -255,6 +255,7 @@ const fixed = OSE_FIXED_CHARGES
 const rule = SANEAMIENTO_RULE
 const decree = OSE_DECREE
 const adjustment = OSE_2026_ADJUSTMENT
+const formatPct = (value: number) => value.toLocaleString('es-UY')
 const components = OSE_BILL_COMPONENTS
 const faq = OSE_FAQ
 const sources = OSE_SOURCES

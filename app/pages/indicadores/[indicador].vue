@@ -5,8 +5,8 @@
       <v-col cols="12">
         <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-indicador pa-6 on-dark">
-            <div class="d-flex align-center ga-4 flex-wrap">
-              <v-avatar size="56" class="d-none d-md-flex bg-white">
+            <div class="d-flex align-center ga-4">
+              <v-avatar size="56" class="d-none d-md-flex flex-shrink-0 bg-white">
                 <v-icon size="32" color="primary">mdi-finance</v-icon>
               </v-avatar>
               <div>
@@ -57,14 +57,14 @@
     </v-row>
 
     <!-- Two-way converter -->
-    <v-row class="mt-2">
+    <v-row class="mt-6">
       <v-col cols="12">
         <v-card variant="elevated">
           <v-card-title class="d-flex align-center py-3">
             <v-icon start>mdi-calculator-variant</v-icon>
             Conversor de {{ indicator.abbr }} a pesos
           </v-card-title>
-          <v-card-text>
+          <v-card-text class="pt-3">
             <v-row align="center">
               <v-col cols="12" sm="5">
                 <DecimalField
@@ -106,7 +106,7 @@
     <RelatedInline />
 
     <!-- Equivalence table + month-by-month series -->
-    <v-row v-if="equivalences.length || hasHistory" class="mt-2">
+    <v-row v-if="equivalences.length || hasHistory" class="mt-6">
       <v-col v-if="equivalences.length" cols="12" :md="hasHistory ? 6 : 12">
         <v-card variant="elevated" class="h-100">
           <v-card-title tag="h2" class="d-flex align-center py-3 text-h6">
@@ -241,7 +241,7 @@
     </v-row>
 
     <!-- What it is -->
-    <v-row class="mt-2">
+    <v-row class="mt-6">
       <v-col cols="12" md="7">
         <v-card variant="elevated" class="h-100">
           <v-card-title class="d-flex align-center py-3">
@@ -305,7 +305,7 @@
               <dd>
                 {{ formatPesos(indicator.legal.previous.value, indicator.decimals) }}
                 ({{ indicator.legal.previous.act }}): subió
-                {{ formatNumber(indicator.legal.previous.changePct, 2) }} %
+                {{ formatNumber(indicator.legal.previous.changePct, 2) }}&nbsp;%
               </dd>
               <dt>Por qué cambia</dt>
               <dd>{{ indicator.legal.basis }}</dd>
@@ -323,7 +323,7 @@
     </v-row>
 
     <!-- FAQ -->
-    <v-row class="mt-2">
+    <v-row class="mt-6">
       <v-col cols="12">
         <v-card variant="elevated">
           <v-card-title class="d-flex align-center py-3">
@@ -345,7 +345,7 @@
     </v-row>
 
     <!-- Related links -->
-    <v-row class="mt-2">
+    <v-row class="mt-6">
       <v-col cols="12">
         <v-card variant="elevated">
           <v-card-title class="d-flex align-center py-3">

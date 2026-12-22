@@ -64,7 +64,7 @@ describe('carKeyFacts', () => {
   it('lists year, km, fuel, gearbox and place, in that order', () => {
     expect(carKeyFacts(car()).map(fact => fact.text)).toEqual([
       '2018',
-      '198.000 km',
+      '198.000\u00A0km',
       'Diésel',
       'Manual',
       'Carmelo, Colonia',

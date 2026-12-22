@@ -71,7 +71,7 @@ describe('nextMonthLabel', () => {
 
 describe('formatUyu', () => {
   it('usa coma decimal y el signo de pesos', () => {
-    expect(formatUyu(88.67)).toBe('$ 88,67')
+    expect(formatUyu(88.67)).toBe('$\u00A088,67')
     expect(formatUyu(null)).toBe('—')
   })
 })
@@ -151,7 +151,7 @@ describe('buildFuelFaq', () => {
     }
   })
   it('las respuestas llevan los números vigentes', () => {
-    expect(faq.map(f => f.answer).join(' ')).toContain('$ 88,67')
+    expect(faq.map(f => f.answer).join(' ')).toContain('$\u00A088,67')
     expect(faq.map(f => f.answer).join(' ')).toContain('setiembre de 2026')
   })
   it('sin vigencia anterior escribe respuestas enteras, sin undefined ni huecos', () => {

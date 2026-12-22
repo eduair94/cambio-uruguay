@@ -195,7 +195,7 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
         </li>
         <li>
           <strong>Dejamos afuera los kits de juguete.</strong> Hay avisos de «10.000 W» a menos de
-          USD 300 que prenden una lámpara y cargan un celular. También quedan afuera las luminarias,
+          US$ 300 que prenden una lámpara y cargan un celular. También quedan afuera las luminarias,
           los cargadores, las bombas de agua y los equipos de 110 V.
         </li>
         <li>

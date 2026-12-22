@@ -101,7 +101,7 @@
               {{ c.isFree ? 'Gratis' : 'Paga' }}
             </v-chip>
             <v-chip size="x-small" variant="outlined">{{ CATEGORY_LABEL[c.category] }}</v-chip>
-            <v-chip v-if="c.confidence !== 'alta'" size="x-small" variant="text" color="grey">
+            <v-chip v-if="c.confidence !== 'alta'" size="x-small" variant="outlined">
               dato {{ c.confidence === 'baja' ? 'poco firme' : 'a confirmar' }}
             </v-chip>
           </div>
@@ -156,7 +156,7 @@
     <v-card variant="outlined" class="mb-6">
       <v-card-item class="pb-1">
         <h2 class="text-subtitle-1 font-weight-medium">Lo que no existe (aunque lo busques)</h2>
-        <p class="text-caption text-medium-emphasis mb-0">
+        <p class="text-caption text-medium-emphasis mb-2">
           Programas que la gente da por hecho y que, al ir a buscarlos, no están. Te ahorramos la
           búsqueda.
         </p>

@@ -79,7 +79,9 @@
       <section class="mb-8">
         <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
           <h2 class="text-h6 mb-0">Avisos vigentes hasta {{ usd }}</h2>
-          <VBtn variant="text" :to="directoryLink">Ver todos en el directorio</VBtn>
+          <VBtn variant="text" class="cu-btn-flush" :to="directoryLink">
+            Ver todos en el directorio
+          </VBtn>
         </div>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Avisos entre {{ listingFloor }} y {{ usd }}, los de año más nuevo primero.

@@ -196,7 +196,7 @@
           </td>
           <td class="mt-range" data-label="Rango central">
             <span class="mt-range-text">
-              {{ formatCarUsd(row.p25) }} – {{ formatCarUsd(row.p75).replace('US$ ', '') }}
+              {{ formatCarUsd(row.p25) }} – {{ formatCarUsd(row.p75).replace(/^US\$\s/, '') }}
             </span>
             <span v-if="scale" class="mt-band" aria-hidden="true">
               <span

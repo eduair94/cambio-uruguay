@@ -148,7 +148,7 @@ export function formatAdFreeAmount(amount: number, currency: AdFreeCurrency): st
   const rest = Math.abs(cents % 100)
   const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
   const decimals = rest ? `,${String(rest).padStart(2, '0')}` : ''
-  return `${currency === 'USD' ? 'US$' : '$'} ${grouped}${decimals}`
+  return `${currency === 'USD' ? 'US$' : '$'}\u00A0${grouped}${decimals}`
 }
 
 export function validateAmount(

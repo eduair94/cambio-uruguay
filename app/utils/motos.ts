@@ -737,7 +737,7 @@ export function motoMoney(value: number, currency: MotoPublicCurrency = 'UYU'): 
 }
 
 export function motoUsd(value: number): string {
-  return `USD\u00A0${Math.round(value).toLocaleString('es-UY')}`
+  return `US$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 }
 
 export function motoDisplacementLabel(displacement: number | null | undefined): string {

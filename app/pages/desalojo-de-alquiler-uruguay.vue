@@ -75,7 +75,9 @@
               <strong>{{ step.deadline }}</strong>
             </td>
             <td data-label="Norma" class="text-caption text-medium-emphasis">
-              <a :href="step.url" target="_blank" rel="noopener noreferrer">{{ step.article }}</a>
+              <a :href="step.url" target="_blank" rel="noopener noreferrer">{{
+                articleText(step.article)
+              }}</a>
             </td>
           </tr>
         </tbody>
@@ -124,7 +126,9 @@
             <td data-label="Plazo">
               <strong>{{ term.deadline }}</strong>
             </td>
-            <td data-label="Norma" class="text-caption text-medium-emphasis">{{ term.article }}</td>
+            <td data-label="Norma" class="text-caption text-medium-emphasis">
+              {{ articleText(term.article) }}
+            </td>
           </tr>
         </tbody>
       </VTable>
@@ -217,6 +221,9 @@ const asUyDate = (iso: string) =>
     year: 'numeric',
     timeZone: 'UTC',
   })
+
+/** «art. 55» no se parte: el número quedaba solo en el segundo renglón de la columna. */
+const articleText = (article: string) => article.replace(/\b(arts?\.) /g, '$1\u00A0')
 
 const verifiedAt = asUyDate(EVICTION_VERIFIED_AT)
 const cutoffText = asUyDate(DL14219_SCOPE_CUTOFF)
@@ -359,6 +366,11 @@ useHead(() => ({
   margin-bottom: 6px;
   font-size: 0.9rem;
   line-height: 1.5;
+}
+
+/* El plazo y la norma empiezan con el nombre del paso, no al medio de su explicación. */
+.step-table tbody td {
+  vertical-align: top;
 }
 
 .step-detail {

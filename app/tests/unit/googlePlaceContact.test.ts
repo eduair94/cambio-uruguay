@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createArmadorContactService } from '../../server/utils/armadorContact'
+import { createPlaceContactService } from '../../server/utils/googlePlaceContact'
 
 const PLACE = 'ChIJ3_In-kSBn5URWefZSs8yexo'
 const details = {
@@ -17,10 +17,10 @@ function service(
   fetcher = vi.fn(async () => details),
   allowed = async (id: string) => id === PLACE
 ) {
-  return { fetcher, read: createArmadorContactService({ fetcher, allowed, now: () => 0 }).read }
+  return { fetcher, read: createPlaceContactService({ fetcher, allowed, now: () => 0 }).read }
 }
 
-describe('contacto de un armador de Google, en vivo', () => {
+describe('contacto de un negocio de Google, en vivo', () => {
   it('devuelve teléfono, sitio y ficha, y pide sólo esos campos', async () => {
     const { fetcher, read } = service()
     const result = await read({ placeId: PLACE, ip: '1.1.1.1', gmapsBase: 'http://proxy:2221' })

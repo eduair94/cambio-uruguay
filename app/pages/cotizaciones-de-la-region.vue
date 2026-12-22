@@ -88,12 +88,7 @@
               <li v-for="market in marketsOf(row)" :key="market.id" class="market-item">
                 <span class="market-name">
                   {{ market.label }}
-                  <VChip
-                    size="x-small"
-                    variant="tonal"
-                    :color="kindColor(market.kind)"
-                    class="ml-1"
-                  >
+                  <VChip size="x-small" variant="tonal" :color="kindColor(market.kind)">
                     {{ kindLabel(market.kind) }}
                   </VChip>
                 </span>
@@ -159,7 +154,7 @@
         así que los costos se multiplican — y aun así suele ganar.
       </p>
 
-      <VCard variant="tonal" class="pa-4 mb-4">
+      <VCard variant="flat" class="cu-panel pa-4 mb-4">
         <div class="d-flex flex-wrap align-center ga-3">
           <VTextField
             v-model.number="amountUyu"
@@ -188,7 +183,10 @@
               </span>
             </div>
 
-            <p class="verdict text-body-2 mb-3">{{ regionalRouteVerdict(comparison) }}</p>
+            <!-- Con una punta faltante lo dice el aviso de abajo, que además nombra cuál. -->
+            <p v-if="!comparison.missing.length" class="verdict text-body-2 mb-3">
+              {{ regionalRouteVerdict(comparison) }}
+            </p>
 
             <VTable v-if="comparison.routes.length" density="compact" class="route-table">
               <tbody>
@@ -340,7 +338,7 @@
       </p>
       <VRow v-if="catalogueSummary" class="mb-4">
         <VCol v-for="tile in sourceTiles" :key="tile.label" cols="6" md="3">
-          <VCard variant="tonal" class="pa-3 h-100">
+          <VCard variant="flat" class="cu-panel pa-3 h-100">
             <p class="text-caption text-medium-emphasis mb-1">{{ tile.label }}</p>
             <p class="tile-value text-h6 font-weight-bold mb-0">{{ tile.value }}</p>
           </VCard>
@@ -599,7 +597,8 @@ function marketsOf(row: RegionalBoardRow): RegionalQuote[] {
 function gapPhrase(row: RegionalBoardRow): string {
   if (!row.gap) return ''
   const sign = row.gap.gapPct >= 0 ? 'por encima' : 'por debajo'
-  return `${row.gap.label}: ${regionalPct(Math.abs(row.gap.gapPct), false)} ${sign} del oficial`
+  const gap = regionalPct(Math.abs(row.gap.gapPct), false).replace(' %', '\u00A0%')
+  return `${row.gap.label}: ${gap} ${sign} del oficial`
 }
 
 const SPARK_KEYS: Partial<Record<RegionalCountry, string>> = {

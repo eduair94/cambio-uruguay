@@ -11,7 +11,7 @@
 -->
 <template>
   <section class="category-board mt-8">
-    <h2 class="text-h6 mb-1">Descuentos por rubro</h2>
+    <h2 class="text-h6 font-weight-bold mb-1">Descuentos por rubro</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 75ch">
       ¿Con qué tarjeta conviene el supermercado, la farmacia o salir a comer? El emisor con más
       marcas adheridas en cada rubro y los dos que le siguen.
@@ -35,7 +35,7 @@
             </td>
             <td class="cu-num" data-label="Marcas">
               <BankosShareBar :value="row.brands" :max="maxBrands" />
-              {{ fmt(row.brands) }}
+              <span class="category-board__count">{{ fmt(row.brands) }}</span>
             </td>
             <td data-label="Lidera">
               <span v-if="row.podium[0]" class="podium podium--lead">
@@ -130,6 +130,11 @@ const loosePages = computed(() => {
 </script>
 
 <style scoped>
+/* Un ancho fijo para la cifra: sin él, cada barra arrancaba en un lugar distinto. */
+.category-board__count {
+  display: inline-block;
+  min-width: 5ch;
+}
 .bank-dot {
   display: inline-block;
   width: 10px;

@@ -302,7 +302,7 @@
                     >
                       {{ formatDate(move.date) }}
                       <span class="cu-hist__jump-pct">
-                        {{ formatChangePct(move.pctChange, localeTag) }}
+                        {{ formatChangePct(move.pctChange, localeTag) }}&nbsp;%
                       </span>
                     </VChip>
                   </VChipGroup>
@@ -463,17 +463,17 @@
               <span v-if="row.sellChanged" class="cu-change__move">
                 <span>{{ $t('rateChanges.sell') }}</span>
                 <b>
-                  ${{ row.previousSell }}
+                  $&nbsp;{{ row.previousSell }}
                   <VIcon size="14" aria-hidden="true">mdi-arrow-right</VIcon>
-                  ${{ row.sell }}
+                  $&nbsp;{{ row.sell }}
                 </b>
               </span>
               <span v-if="row.buyChanged" class="cu-change__move">
                 <span>{{ $t('rateChanges.buy') }}</span>
                 <b>
-                  ${{ row.previousBuy }}
+                  $&nbsp;{{ row.previousBuy }}
                   <VIcon size="14" aria-hidden="true">mdi-arrow-right</VIcon>
-                  ${{ row.buy }}
+                  $&nbsp;{{ row.buy }}
                 </b>
               </span>
             </li>
@@ -497,7 +497,7 @@
             <div class="cu-record">
               <dt>{{ $t('records.max') }}</dt>
               <dd>
-                ${{
+                $&nbsp;{{
                   isBcu
                     ? formatBcuNumber(periodRecords.max.value, locale)
                     : formatRate(periodRecords.max.value, localeTag)
@@ -508,7 +508,7 @@
             <div class="cu-record">
               <dt>{{ $t('records.min') }}</dt>
               <dd>
-                ${{
+                $&nbsp;{{
                   isBcu
                     ? formatBcuNumber(periodRecords.min.value, locale)
                     : formatRate(periodRecords.min.value, localeTag)
@@ -519,7 +519,7 @@
             <div v-if="periodRecords.biggest" class="cu-record">
               <dt>{{ $t('records.biggestMove') }}</dt>
               <dd>
-                {{ formatChangePct(periodRecords.biggest.pct, localeTag) }} %
+                {{ formatChangePct(periodRecords.biggest.pct, localeTag) }}&nbsp;%
                 <span class="cu-record__note">{{ formatDay(periodRecords.biggest.date) }}</span>
               </dd>
             </div>
@@ -554,7 +554,7 @@
               <dd>
                 {{ formatCurrency(stats.buy.current) }}
                 <span class="cu-record__note">
-                  {{ $t('cambio') }}: {{ formatChangePct(stats.buy.change, localeTag) }} %
+                  {{ $t('cambio') }}: {{ formatChangePct(stats.buy.change, localeTag) }}&nbsp;%
                 </span>
               </dd>
             </div>
@@ -563,7 +563,7 @@
               <dd>
                 {{ formatCurrency(stats.sell.current) }}
                 <span class="cu-record__note">
-                  {{ $t('cambio') }}: {{ formatChangePct(stats.sell.change, localeTag) }} %
+                  {{ $t('cambio') }}: {{ formatChangePct(stats.sell.change, localeTag) }}&nbsp;%
                 </span>
               </dd>
             </div>
@@ -695,7 +695,7 @@
       <v-col v-if="evolutionData?.localData" cols="12" class="text-center">
         <v-btn
           link
-          class="mb-4"
+          class="cu-cta-btn mb-4"
           color="primary"
           variant="tonal"
           size="large"
@@ -1056,8 +1056,13 @@ const headers = computed(() =>
         { title: t('compra'), key: 'buy', sortable: true },
         { title: t('venta'), key: 'sell', sortable: true },
         { title: 'Spread', key: 'spread', sortable: true },
-        { title: t('tipoLabel'), key: 'type', sortable: false },
-        { title: t('nombre'), key: 'name', sortable: false },
+        // Sólo si la casa los publica: hay series sin tipo y con un número interno por nombre («4»).
+        ...(tableData.value.some(row => row.type)
+          ? [{ title: t('tipoLabel'), key: 'type', sortable: false }]
+          : []),
+        ...(tableData.value.some(row => /[a-z]/i.test(row.name || ''))
+          ? [{ title: t('nombre'), key: 'name', sortable: false }]
+          : []),
       ]
 )
 

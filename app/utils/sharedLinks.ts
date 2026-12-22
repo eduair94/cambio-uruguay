@@ -100,6 +100,7 @@ const queryKeys: Record<string, Set<string>> = {
     'tipo evidencia marcaEquipo precioMaxUsd fuente orden pagina'
   ),
   '/repuestos-de-autos-uruguay': partsFilters,
+  '/desarmaderos-de-autos-uruguay': keys('q departamento tipo orden'),
   '/alquileres-uruguay': rentalFilters,
   '/venta-viviendas-uruguay': propertyFilters,
   '/oportunidades-inmobiliarias-uruguay': keys(

@@ -1502,6 +1502,19 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Desarmaderos y casas de autopartes (/desarmaderos-de-autos-uruguay): las fichas de Google Maps
+      // cuyo nombre dice el rubro, por el proxy :2221 (93 consultas, ~1 min; no usa los puentes de ML ni
+      // de Facebook). Días 1 y 15, 08:27 UTC: estos negocios cambian poco y cada consulta gasta cuota. Si
+      // pm2 lo lanza al registrarlo o recrearlo y la última lectura es de esta semana, sale sin leer.
+      // Needs APP_MONGO_URI.
+      name: "currency-desarmaderos",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_desarmaderos.js",
+      cron_restart: "27 8 1,15 * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Productos que te cambian la vida (/productos-que-te-cambian-la-vida-uruguay): lo que nombró
       // r/uruguay en el hilo del 19/11/2026 con su precio de hoy, SÓLO Mercado Libre por el puente
       // :9656 (classes/productosvida/registry.ts). El minuto :13 es el hueco libre del puente

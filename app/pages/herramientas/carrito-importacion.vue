@@ -101,7 +101,7 @@
                 color="primary"
                 density="compact"
                 hide-details
-                class="mb-2"
+                class="mb-4 ms-1"
               />
               <VTextField
                 v-if="store.settings.useFranchise"
@@ -114,7 +114,7 @@
                 variant="outlined"
                 density="compact"
                 hide-details
-                class="mb-4"
+                class="mb-5"
               />
 
               <VSelect
@@ -124,7 +124,7 @@
                 variant="outlined"
                 density="compact"
                 hide-details
-                class="mb-3"
+                class="mb-5"
               />
               <VTextField
                 v-model.number="manualShipping"
@@ -208,6 +208,7 @@
 <script setup lang="ts">
 import type { CartItem } from '~/utils/importCart'
 import { computeCart } from '~/utils/importCart'
+import { formatUSD } from '~/utils/format'
 import { ESTIMATOR_COURIERS, getCourier, shippingCostUsd } from '~/utils/courierShipping'
 import { useImportCartStore } from '~/stores/importCart'
 import { useAuthStore } from '~/stores/auth'
@@ -247,7 +248,7 @@ const usdRate = computed(() => bestSell('USD'))
 const courierId = ref('gripper')
 const manualShipping = ref<number | null>(null)
 const courierItems = ESTIMATOR_COURIERS.map(c => ({
-  title: `${c.name} (~US$${c.perKgUsd}/kg)`,
+  title: `${c.name} (~${formatUSD(c.perKgUsd)}/kg)`,
   value: c.id,
 }))
 

@@ -41,7 +41,7 @@
           Desde cualquier aviso del buscador, «Agregar a mi lista» lo trae acá. Empezá por lo que la
           casa no puede esperar: heladera, colchón, cocina, calefón.
         </p>
-        <div class="d-flex flex-wrap ga-2">
+        <div class="cu-actions">
           <VBtn color="primary" :to="localePath(EQUIPAR_PRODUCTOS_PATH)" prepend-icon="mdi-magnify">
             Buscar avisos
           </VBtn>

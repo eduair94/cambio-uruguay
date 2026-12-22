@@ -116,7 +116,7 @@ sin animaciones que retrasen la consulta. Se hereda el sistema visual existente.
           <strong
             >{{ t('mutualistaCosts.maximum') }}: {{ money(institution.maxima[conceptId]) }}</strong
           >
-          <span class="table-detail"> · {{ maximumCell }}</span>
+          <span class="table-detail">&nbsp;· {{ maximumCell }}</span>
         </p>
         <p class="mb-0">{{ t('mutualistaCosts.maximumNotice') }}</p>
       </div>
@@ -303,7 +303,7 @@ const numberLocale = computed(() =>
 function money(value: number | null) {
   return value === null
     ? t('mutualistaCosts.noData')
-    : `$ ${new Intl.NumberFormat(numberLocale.value, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)}`
+    : `$\u00A0${new Intl.NumberFormat(numberLocale.value, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)}`
 }
 function date(value: string) {
   return new Date(`${value}T00:00:00Z`).toLocaleDateString(numberLocale.value, {
@@ -452,8 +452,8 @@ useHead(() => ({
 .value-note {
   max-width: 27ch;
   margin-top: 6px;
+  margin-inline-start: auto;
   font-size: 0.8125rem;
-  text-align: left;
   line-height: 1.5;
 }
 .contradiction {
@@ -478,7 +478,7 @@ useHead(() => ({
   max-width: 460px;
 }
 .table-caption {
-  padding: 12px 0;
+  padding: 12px 16px;
   text-align: left;
   caption-side: top;
   line-height: 1.5;
@@ -527,6 +527,7 @@ useHead(() => ({
   }
   .value-note {
     max-width: none;
+    text-align: start;
   }
   .comparison-table .source-cell {
     font-size: 0.8rem;

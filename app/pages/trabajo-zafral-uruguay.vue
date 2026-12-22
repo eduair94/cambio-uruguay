@@ -31,11 +31,11 @@
       <VRow>
         <VCol v-for="partida in ZAFRAL_PARTIDAS" :key="partida.id" cols="12">
           <VCard :id="partida.id" variant="flat" class="cu-panel pa-5 pa-md-6">
-            <div class="d-flex align-start ga-4 mb-3 flex-wrap">
+            <div class="d-flex align-start ga-4 mb-3">
               <VIcon :color="colorDe(partida.corresponde)" size="28">
                 {{ iconoDe(partida.corresponde) }}
               </VIcon>
-              <div class="flex-grow-1" style="min-width: 220px">
+              <div class="flex-grow-1">
                 <h3 class="text-h6 font-weight-bold mb-1">{{ partida.partida }}</h3>
                 <p class="corta mb-0">{{ partida.corta }}</p>
               </div>

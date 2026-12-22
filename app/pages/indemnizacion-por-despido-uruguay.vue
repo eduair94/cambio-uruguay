@@ -221,7 +221,13 @@
       </p>
 
       <VRow>
-        <VCol v-for="r in DESPIDO_REGLAS" :key="r.key" cols="12" md="6">
+        <!-- Con cantidad impar, la última regla ocupa la fila entera. -->
+        <VCol
+          v-for="(r, i) in DESPIDO_REGLAS"
+          :key="r.key"
+          cols="12"
+          :md="i % 2 === 0 && i === DESPIDO_REGLAS.length - 1 ? 12 : 6"
+        >
           <VCard variant="flat" class="cu-surface pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ r.label }}</h3>
             <p class="regla-source text-caption text-medium-emphasis mb-2">

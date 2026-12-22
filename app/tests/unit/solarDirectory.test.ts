@@ -100,10 +100,10 @@ describe('el rango de USD por kWp', () => {
 
   it('un «desde» se dice y un precio único no se repite como rango', () => {
     expect(solarSystemPrice(SOLAR_SYSTEMS.find(s => s.id === 'as-72kwp')!)).toBe(
-      'Desde USD\u00A07.200'
+      'Desde US$\u00A07.200'
     )
-    expect(solarUsdRange(1000, 1000)).toBe('USD\u00A01.000')
-    expect(solarUsdRange(8000, 10000)).toBe('USD\u00A08.000 a 10.000')
+    expect(solarUsdRange(1000, 1000)).toBe('US$\u00A01.000')
+    expect(solarUsdRange(8000, 10000)).toBe('US$\u00A08.000 a 10.000')
   })
 
   it('el precio a la vista de una empresa es de un sistema instalado, nunca de un kit', () => {

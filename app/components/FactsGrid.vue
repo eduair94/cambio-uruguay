@@ -20,10 +20,15 @@ defineProps<{ facts: ReadonlyArray<{ label: string; value: string }> }>()
 </script>
 
 <style scoped>
+/* In the reset layer, so a caller's mb-3 wins. */
+@layer vuetify-overrides.cu-reset {
+  .facts-grid {
+    margin: 0;
+  }
+}
 .facts-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin: 0;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
   overflow: hidden;

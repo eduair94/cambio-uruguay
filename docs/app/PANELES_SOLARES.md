@@ -43,10 +43,10 @@ El hub `/directorios-uruguay` muestra el largo de la misma lista (`CURADOS`), co
 - **Los kits sin instalación van en su propia tabla** y nunca entran en el rango ni en la cifra que
   muestra la fila de una empresa.
 
-## Enlaces pendientes
+## Enlaces
 
-`SOLAR_RELATED_TOOLS` está vacío a propósito: cuando exista
-`/herramientas/calculadora-paneles-solares`, se suma ahí y aparece en «En esta página».
+`SOLAR_RELATED_TOOLS` lleva las otras herramientas solares del sitio, como
+`/herramientas/calculadora-paneles-solares`, y aparece en «En esta página».
 
 ## Equipos en venta (`/paneles-solares-uruguay/equipos`)
 
@@ -71,7 +71,7 @@ Quinto consumidor del registro inyectable de equipar, copiado de cortadoras.
 - **Un inversor de 12 o 24 V a 220 V va en su propio tipo**: no recibe paneles ni se conecta a la red.
   Los importados con el título cortado («Ca 1...») quedan afuera: lo que falta es el voltaje de salida.
 - Medido el 22/12/2026 con Mercado Libre: 79 páginas y siete tiendas en 5 min 29 s, 567 avisos leídos,
-  267 publicables.
+  265 publicables.
 - **Sin tamaño declarado no hay fila**: un panel sin watts no se puede comparar.
 - **«Con instalación» sólo si el aviso lo dice.** La tarjeta de un kit aclara que no lo dice.
 - El resumen usa sólo equipos nuevos publicados, con cinco avisos o más, y la página imprime cuántos.

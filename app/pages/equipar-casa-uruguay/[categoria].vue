@@ -162,8 +162,8 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
                   "
                   class="cat-link"
                   >{{ row.offer.seller }}</NuxtLink
-                ><template v-else>{{ row.offer.seller }}</template> · {{ row.variantLabel }} ·
-                {{ shortDate(row.offer.observedAt) }}</span
+                ><template v-else>{{ row.offer.seller }}</template> ·
+                {{ row.variantLabel }} ·&nbsp;{{ shortDate(row.offer.observedAt) }}</span
               >
               <span class="offer-price"
                 >{{ money(row.offer.priceUyu)
@@ -191,8 +191,8 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
                   "
                   class="cat-link"
                   >{{ row.offer.seller }}</NuxtLink
-                ><template v-else>{{ row.offer.seller }}</template> · {{ row.variantLabel }} ·
-                {{ shortDate(row.offer.observedAt) }}</span
+                ><template v-else>{{ row.offer.seller }}</template> ·
+                {{ row.variantLabel }} ·&nbsp;{{ shortDate(row.offer.observedAt) }}</span
               >
               <span class="offer-price"
                 >{{ money(row.offer.priceUyu)
@@ -764,8 +764,8 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
 }
 .offer-meta {
   grid-column: 1;
+  color: var(--cu-ink-soft);
   font-size: 0.75rem;
-  opacity: 0.72;
 }
 .offer-usd {
   display: block;
