@@ -185,7 +185,7 @@ function driftIcon(pct: number): string {
 
 <style scoped>
 .wl-group + .wl-group {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 
 .wl-group-head {

@@ -73,7 +73,7 @@
       </div>
     </VAlert>
 
-    <section class="search-workbench mb-9" aria-labelledby="search-title">
+    <section class="search-workbench cu-gap-below" aria-labelledby="search-title">
       <div class="search-workbench__heading">
         <div>
           <h2 id="search-title" class="text-h6 font-weight-bold mb-1">Encontrá tu caso</h2>
@@ -128,7 +128,7 @@
           v-for="group in groups"
           :id="`tema-${group.category}`"
           :key="group.category"
-          class="faq-group mb-10"
+          class="faq-group cu-gap-below"
           :aria-labelledby="`title-${group.category}`"
         >
           <div class="faq-group__heading mb-4">
@@ -209,13 +209,13 @@
         v-else
         title="Ninguna respuesta con esos términos"
         clearable
-        class="my-10"
+        class="cu-gap-above cu-gap-below"
         @clear="clearFilters"
       >
         Probá con una palabra más general.
       </EmptyResults>
 
-      <section class="method-note mt-12" aria-labelledby="method-title">
+      <section class="method-note cu-gap-above" aria-labelledby="method-title">
         <div>
           <p class="faq-kicker mb-2">Método editorial</p>
           <h2 id="method-title" class="text-h5 font-weight-bold mb-3">
@@ -231,7 +231,7 @@
         <VIcon size="42" color="primary">mdi-shield-check-outline</VIcon>
       </section>
 
-      <section class="source-index mt-10" aria-labelledby="sources-title">
+      <section class="source-index cu-gap-above" aria-labelledby="sources-title">
         <div class="source-index__heading">
           <div>
             <h2 id="sources-title" class="text-h5 font-weight-bold mb-1">

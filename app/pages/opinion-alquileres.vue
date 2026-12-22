@@ -224,7 +224,7 @@ async function submit() {
   display: grid;
   /* Between questions 40px, inside a question 8px: the questions read as groups. */
   gap: 40px;
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .opinion__question {
   min-width: 0;

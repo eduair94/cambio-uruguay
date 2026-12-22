@@ -69,16 +69,10 @@ useFaqSchema(
 /* Separación superior propia. FaqBlock la trae en su `py-8`; esta variante no renderiza container
    ni columna, así que sin esto el <h2> queda pegado al bloque anterior (era el caso en las 6
    páginas que la usan, y una de ellas ya lo parchaba con un `mt-8` local).
-   40px = spacing.xl de DESIGN.md, un escalón por encima del `mt-8` (32px) que separa las secciones
-   internas: el FAQ cierra la página, no es una sección más. Es `margin`, no `padding`, para que
-   colapse con el margen inferior del hermano anterior y nunca sume el doble. */
+   Es `margin`, no `padding`, para que colapse con el margen inferior del hermano anterior y nunca
+   sume el doble. */
 .faq-section {
-  margin-block-start: 40px;
-}
-@media (max-width: 599.98px) {
-  .faq-section {
-    margin-block-start: 32px;
-  }
+  margin-block-start: var(--cu-section-gap);
 }
 
 /* La unidad abre la sección con su propio margen (32px, AdSlot.vue); el título va debajo. */
@@ -94,6 +88,10 @@ useFaqSchema(
 .faq-dl-item dd {
   margin-inline-start: 0;
   color: rgba(var(--v-theme-on-surface), 0.75);
+}
+/* The last answer ends the block: what comes after sets the distance. */
+.faq-dl-item:last-child dd {
+  margin-bottom: 0;
 }
 
 /* The optional per-answer link (fix round F1, item 14): inline after the answer text, same

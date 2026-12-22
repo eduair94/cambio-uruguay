@@ -466,7 +466,7 @@ useHead(() => ({
 .comparison-section,
 .sources-section,
 .next-step {
-  margin-top: 48px;
+  margin-top: var(--cu-section-gap);
 }
 .comparison-select {
   max-width: 460px;
@@ -525,12 +525,6 @@ useHead(() => ({
   }
   .comparison-table .source-cell {
     font-size: 0.8rem;
-  }
-  .explanation-section,
-  .comparison-section,
-  .sources-section,
-  .next-step {
-    margin-top: 36px;
   }
 }
 </style>

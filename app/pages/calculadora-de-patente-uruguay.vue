@@ -238,7 +238,7 @@
       </VCol>
     </VRow>
 
-    <section id="patente-2027" class="mt-10">
+    <section id="patente-2027" class="cu-gap-above">
       <h2 class="text-h5 mb-3">Qué se resolvió para 2027</h2>
       <ul class="text-body-1 pl-5">
         <li>
@@ -270,7 +270,7 @@
       </p>
     </section>
 
-    <section class="mt-10">
+    <section class="cu-gap-above">
       <h2 class="text-h5 mb-3">Cómo se calcula, paso a paso</h2>
       <StepList class="text-body-1">
         <StepListItem :n="1">
@@ -303,7 +303,7 @@
       </StepList>
     </section>
 
-    <section class="mt-10">
+    <section class="cu-gap-above">
       <h2 class="text-h5 mb-3">Alícuotas de la patente</h2>
       <VTable class="cu-mobile-cards cu-roomy" density="comfortable">
         <thead>
@@ -328,7 +328,7 @@
       </p>
     </section>
 
-    <section class="mt-10">
+    <section class="cu-gap-above">
       <h2 class="text-h5 mb-3">Patente según el valor del auto</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Auto o camioneta usado a nafta o gasoil. Vale para 2026 y para 2027.
@@ -355,7 +355,7 @@
       </VTable>
     </section>
 
-    <section v-if="modelRows.length" class="mt-10">
+    <section v-if="modelRows.length" class="cu-gap-above">
       <h2 class="text-h5 mb-3">Patente estimada de los autos más publicados</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Con el precio mediano que se pide hoy por cada modelo en su año más común, más lo que el
@@ -385,7 +385,7 @@
       </p>
     </section>
 
-    <section class="mt-10">
+    <section class="cu-gap-above">
       <h2 class="text-h5 mb-3">Cuándo vence cada cuota</h2>
       <p class="text-body-1 mb-2">
         Las cuotas vencen el día 20 de los meses impares. Si el 20 cae sábado, domingo o feriado, no
@@ -401,7 +401,7 @@
       </p>
     </section>
 
-    <section id="motos" class="mt-10">
+    <section id="motos" class="cu-gap-above">
       <h2 class="text-h5 mb-3">La patente de las motos</h2>
       <p class="text-body-1 mb-3">{{ MOTO_CILINDRADA_RULE }}</p>
       <p class="text-body-2 text-medium-emphasis mb-2">
@@ -439,10 +439,9 @@
       :items="[...PATENTE_CALCULATOR_FAQ]"
       heading="Preguntas frecuentes"
       :expanded="true"
-      class="mt-10"
     />
 
-    <section class="mt-10">
+    <section class="cu-gap-above">
       <h2 class="text-h6 mb-2">Fuentes</h2>
       <ul class="text-body-2 pl-5 mb-0">
         <li v-for="source in SOURCES" :key="source.href">

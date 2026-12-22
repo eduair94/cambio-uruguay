@@ -24,7 +24,7 @@
     </header>
 
     <!-- The two Argentine reference rates -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-4">Las dos cotizaciones argentinas</h2>
 
       <VRow v-if="data?.blue || data?.oficial">
@@ -80,7 +80,7 @@
     </section>
 
     <!-- The join: what a peso costs by route -->
-    <section v-if="comparison" class="mb-10">
+    <section v-if="comparison" class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">
         Cuánto te sale un peso argentino, según cómo lo consigas
       </h2>
@@ -140,7 +140,7 @@
     </section>
 
     <!-- ARS in Uruguayan casas -->
-    <section v-if="arsQuotes.length" class="mb-10">
+    <section v-if="arsQuotes.length" class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Pesos argentinos en casas de cambio uruguayas</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Ordenado por el precio de venta, que es el que pagás si vas a comprar pesos. Mostramos
@@ -201,7 +201,10 @@
     </section>
 
     <!-- Context -->
-    <section v-if="data?.blueChange30d !== null || data?.blueChange365d !== null" class="mb-10">
+    <section
+      v-if="data?.blueChange30d !== null || data?.blueChange365d !== null"
+      class="cu-gap-below"
+    >
       <h2 class="text-h6 font-weight-bold mb-4">Cómo viene el blue</h2>
       <VRow>
         <VCol cols="12" sm="6">
@@ -232,7 +235,7 @@
     </section>
 
     <!-- Explainer -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-4">Qué es el dólar blue, en criollo</h2>
       <div class="blue-page__prose">
         <p>

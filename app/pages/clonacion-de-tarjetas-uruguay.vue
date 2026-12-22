@@ -48,7 +48,7 @@
     </VCard>
 
     <!-- Vectores -->
-    <section id="como-pasa" class="mb-10">
+    <section id="como-pasa" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-1">Cómo pasa, ordenado por cuánto pasa</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 body-text">
         La columna que decide es la segunda: <strong>qué necesita</strong> quien lo hace. Si lo que
@@ -103,7 +103,7 @@
     </section>
 
     <!-- Matriz de controles -->
-    <section id="emisores" class="mb-10">
+    <section id="emisores" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-1">Qué control te da cada emisor</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 body-text">
         {{ issuerCount }} emisores uruguayos, {{ controlIds.length }} controles, todo contrastado
@@ -208,7 +208,7 @@
     </section>
 
     <!-- Mitos -->
-    <section id="mitos" class="mb-10">
+    <section id="mitos" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-1">Lo que circula, y lo que hace</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 body-text">
         Cada respuesta trae el mecanismo adelante, porque «no sirve» sin explicación se olvida. Y
@@ -237,7 +237,7 @@
     </section>
 
     <!-- Lo que discutió la comunidad -->
-    <section id="comunidad" class="mb-10">
+    <section id="comunidad" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-1">Lo que discutieron en el hilo</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 body-text">
         Esta página se publicó en el hilo que le dio origen y volvió con correcciones. Van todas,
@@ -269,7 +269,7 @@
     </section>
 
     <!-- Primera hora -->
-    <section id="primera-hora" class="mb-10">
+    <section id="primera-hora" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-1">Si ya pasó: la primera hora</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 body-text">
         El detalle legal —qué te deben devolver, con el artículo al lado— está en
@@ -296,7 +296,7 @@
     </section>
 
     <!-- Huecos -->
-    <section id="huecos" class="mb-10">
+    <section id="huecos" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-1">Lo que no sabemos</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 body-text">
         Una página de seguridad que no publica sus huecos está vendiendo una sensación de cobertura

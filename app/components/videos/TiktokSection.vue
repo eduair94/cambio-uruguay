@@ -7,7 +7,7 @@
   full when the site's index found one.
 -->
 <template>
-  <section v-if="videos.length" class="mb-10" :aria-labelledby="headingId">
+  <section v-if="videos.length" class="cu-gap-below" :aria-labelledby="headingId">
     <h2 :id="headingId" class="section-heading mb-1">
       <VIcon size="small" class="mr-1" aria-hidden="true">mdi-cellphone-play</VIcon>
       {{ heading }}

@@ -1,6 +1,6 @@
 <template>
   <VContainer class="bvr-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">VIVIENDA</VChip>
       <h1 class="cu-page-title mb-4">¿Comprar con crédito hipotecario o seguir alquilando?</h1>
       <p class="cu-lead cu-ink-soft mb-6">
@@ -24,7 +24,7 @@
     </header>
 
     <!-- Calculator -->
-    <section id="comparador" class="mb-12">
+    <section id="comparador" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El comparador</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Poné tus números. Los importes van todos en la misma moneda: si el precio lo pensás en
@@ -237,7 +237,7 @@
     </section>
 
     <!-- Forgotten costs -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Los cuatro costos que la cuenta casera olvida</h2>
       <VRow>
         <VCol v-for="f in FORGOTTEN_COSTS" :key="f.title" cols="12" md="6">
@@ -254,13 +254,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="BUY_VS_RENT_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/guias/credito-hipotecario-uruguay')">

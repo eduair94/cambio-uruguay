@@ -144,11 +144,12 @@ watch(
 </script>
 
 <style scoped>
-/* Abajo también: es lo último de la página cuando no hay anuncio de cierre (sin relleno, sin
-   anuncios o en rutas sin anuncios), y sin margen la tarjeta quedaba pegada al pie. Con el anuncio
-   detrás los márgenes colapsan y el aire entre los dos sigue siendo el del anuncio. */
+/* Compartir y la invitación, con el mismo hueco que separa los demás bloques del final. El aire de
+   arriba y de abajo es de la columna (`.layout-tail`), no de esta pieza. */
 .reader-followup {
-  margin-block: 32px 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cu-block-gap);
 }
 .reader-followup-share {
   display: flex;
@@ -156,7 +157,7 @@ watch(
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
-  padding-block: 24px;
+  padding-top: var(--cu-space-5);
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.12);
 }
 .reader-followup h2 {

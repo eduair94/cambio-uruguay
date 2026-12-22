@@ -29,12 +29,12 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 
       <!-- Debajo de la lista, como «Precios por modelo» en autos: la marca se elige en los filtros, y
            estos enlaces llevan a la página de cada una. -->
-      <section v-if="brands.length" class="mt-10" aria-labelledby="cr-marcas">
+      <section v-if="brands.length" class="cu-gap-above" aria-labelledby="cr-marcas">
         <h2 id="cr-marcas" class="cu-section-title mb-3">Repuestos por marca</h2>
         <RepuestosBrandLinks :brands="brands" />
       </section>
 
-      <section class="mt-10">
+      <section class="cu-gap-above">
         <h2 class="cu-section-title mb-3">Antes de comprar un repuesto usado</h2>
         <ul class="cr-list">
           <li>
@@ -66,7 +66,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
         </ul>
       </section>
 
-      <section class="mt-10">
+      <section class="cu-gap-above">
         <h2 class="cu-section-title mb-3">Si todavía no compraste el auto</h2>
         <VRow dense>
           <VCol v-for="card in cards" :key="card.to" cols="12" md="4">
@@ -85,7 +85,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
       heading="Preguntas frecuentes"
       :expanded="true"
       :ad="false"
-      class="mt-10 mb-8"
+      class="cu-gap-above mb-8"
     />
   </VContainer>
 </template>

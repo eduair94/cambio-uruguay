@@ -40,7 +40,7 @@
           Crear una clave gratis
         </VBtn>
       </div>
-      <p class="text-body-2 mb-10">
+      <p class="text-body-2 cu-gap-below">
         Si necesitás un cupo a medida o querés revender o redistribuir los datos,
         <a :href="mailto" class="cu-link" data-cta="empresas-contacto">pedí un acuerdo por correo</a
         >.

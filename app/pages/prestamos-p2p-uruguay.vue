@@ -1,6 +1,6 @@
 <template>
   <VContainer class="p2p-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <ShareButtons
         corner
         text="Préstamos peer to peer en Uruguay: qué dice la norma, qué pasó con los intentos anteriores y cuánto queda después de la mora"
@@ -43,7 +43,7 @@
     </header>
 
     <!-- Lo que pasó -->
-    <section id="que-paso" class="mb-12">
+    <section id="que-paso" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Qué pasó, exactamente</h2>
       <VRow>
         <VCol cols="12" md="7">
@@ -109,7 +109,7 @@
     </section>
 
     <!-- Calculadora -->
-    <section id="calculadora" class="mb-12">
+    <section id="calculadora" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué queda de la tasa que te ofrecen</h2>
       <p class="text-medium-emphasis mb-5 measure">
         La tasa pactada es el techo, no el rendimiento. De ahí salen los créditos que no pagan, la
@@ -283,7 +283,7 @@
     </section>
 
     <!-- La norma -->
-    <section id="norma" class="mb-12">
+    <section id="norma" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El régimen, artículo por artículo</h2>
       <p class="text-medium-emphasis mb-5 measure">
         Todo lo que sigue está en la Recopilación vigente, con la Circular 2.307 al pie de cada
@@ -387,7 +387,7 @@
     </section>
 
     <!-- Historia -->
-    <section id="historia" class="mb-12">
+    <section id="historia" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Ocho años de licencia sin usar: la historia uruguaya
       </h2>
@@ -414,7 +414,7 @@
     </section>
 
     <!-- Casos uruguayos -->
-    <section id="casos" class="mb-12">
+    <section id="casos" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que sí salió mal en Uruguay</h2>
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-5" icon="mdi-tag-outline">
         <strong
@@ -459,7 +459,7 @@
     </section>
 
     <!-- Mundo -->
-    <section id="mundo" class="mb-12">
+    <section id="mundo" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         El préstamo entre personas ya se probó en el mundo, y casi siempre se replegó
       </h2>
@@ -507,7 +507,7 @@
     </section>
 
     <!-- Comparativa prestamista -->
-    <section id="alternativas-prestar" class="mb-12">
+    <section id="alternativas-prestar" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Si querés poner plata: contra qué compite</h2>
       <p class="text-medium-emphasis mb-5 measure">
         El piso sin riesgo en Uruguay hoy está entre 2,3% y 3,0% real anual en Notas del Tesoro en
@@ -574,7 +574,7 @@
     </section>
 
     <!-- Comparativa tomador -->
-    <section id="alternativas-pedir" class="mb-12">
+    <section id="alternativas-pedir" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Si necesitás pedir: contra qué compite</h2>
       <p class="text-medium-emphasis mb-5 measure">
         En Uruguay el precio del crédito no lo define la urgencia sino el requisito que podés
@@ -624,7 +624,7 @@
     </section>
 
     <!-- Checklists -->
-    <section id="checklist" class="mb-12">
+    <section id="checklist" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-5">Antes de entrar</h2>
       <VRow>
         <VCol cols="12" md="7">
@@ -664,7 +664,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section id="preguntas" class="mb-12">
+    <section id="preguntas" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
       <FaqPanels :items="faq" />
     </section>

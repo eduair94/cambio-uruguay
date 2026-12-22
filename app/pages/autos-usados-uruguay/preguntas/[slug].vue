@@ -5,7 +5,7 @@
 <template>
   <VContainer class="py-6 py-md-10">
     <VBreadcrumbs :items="breadcrumbs" class="px-0 mb-2" />
-    <PageHead :title="heading" align="start" class="mb-8">
+    <PageHead :title="heading" align="start" class="mb-6 mb-md-8">
       <template #share><ShareButtons corner :url="canonicalUrl" /></template>
       {{ answer }}
       <template #after>
@@ -19,10 +19,10 @@
     <CarsQuestionsSearchAnswer v-if="page.kind === 'search'" :page="page" />
     <CarsQuestionsCompareAnswer v-else :page="page" />
 
-    <PageSection v-if="page.related.length" title="Otras preguntas" class="mt-10">
+    <PageSection v-if="page.related.length" title="Otras preguntas" class="cu-gap-above">
       <CarsQuestionsLinks :links="page.related" />
     </PageSection>
-    <PageNextSteps :links="CAR_QUESTION_NEXT" title="Antes de señar" class="mb-10" />
+    <PageNextSteps :links="CAR_QUESTION_NEXT" title="Antes de señar" class="cu-gap-below" />
     <AssistantCta topic="autos" :filters="filters" />
   </VContainer>
 </template>

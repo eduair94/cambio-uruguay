@@ -1,6 +1,6 @@
 <template>
   <VContainer class="cheque-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">BANCOS Y PAGOS</VChip>
       <h1 class="cu-page-title mb-4">
         Cheques en Uruguay: plazos para cobrarlos y qué pasa si rebotan
@@ -23,7 +23,7 @@
     </header>
 
     <!-- Plazos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto tiempo tenés para presentarlo</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         No es un plazo: son cuatro, y el que te toca depende de dónde se libró el cheque y en qué
@@ -55,7 +55,7 @@
     </section>
 
     <!-- Común vs diferido -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cheque común y cheque de pago diferido</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Son las dos únicas clases que reconoce el artículo 1.º. El diferido no es «un cheque con
@@ -91,7 +91,7 @@
     </section>
 
     <!-- Cláusulas -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que se le escribe encima para protegerlo</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Cuatro cláusulas que la ley reconoce y que cambian quién puede cobrarlo. Se escriben a mano
@@ -115,7 +115,7 @@
     </section>
 
     <!-- Rebote -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Rebotó: qué pasa de cada lado</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Las dos preguntas que llegan cuando un cheque no tiene fondos son distintas —«¿y ahora cómo
@@ -170,7 +170,7 @@
     </section>
 
     <!-- Penal -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los dos delitos del capítulo penal</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El decreto-ley no se queda en la sanción bancaria: tiene su propio capítulo penal. El
@@ -199,7 +199,7 @@
     </section>
 
     <!-- No publicamos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no publica, y por qué</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Tres datos que se buscan y que acá no vas a encontrar. Preferimos el hueco antes que un
@@ -218,13 +218,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="CHEQUE_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/salir-del-clearing')"> Salir del clearing </RowItem>

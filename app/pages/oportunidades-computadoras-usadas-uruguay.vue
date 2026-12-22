@@ -594,7 +594,7 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .pc-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .pc-section h2 {
   margin: 0 0 12px;

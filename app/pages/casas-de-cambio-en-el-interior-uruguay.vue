@@ -30,7 +30,7 @@
           </VAlert>
 
           <template v-else>
-            <section class="mb-10">
+            <section class="cu-gap-below">
               <h2 class="text-h5 font-weight-bold mb-1">Quién llega a más departamentos</h2>
               <p class="text-body-2 text-medium-emphasis interior-note mb-4">
                 Ordenado por departamentos alcanzados y no por cantidad de mostradores: la pregunta
@@ -68,7 +68,7 @@
               </DataTableTools>
             </section>
 
-            <section class="mb-10">
+            <section class="cu-gap-below">
               <h2 class="text-h5 font-weight-bold mb-1">Departamento por departamento</h2>
               <p class="text-body-2 text-medium-emphasis interior-note mb-4">
                 {{ totals.counters }} mostradores en {{ totals.departments }} de los
@@ -92,7 +92,7 @@
               </DataTableTools>
             </section>
 
-            <section class="cu-panel mb-10 pa-4 pa-md-5">
+            <section class="cu-panel cu-gap-below pa-4 pa-md-5">
               <h2 class="text-h6 font-weight-bold mb-0">Lo que este cuadro no dice</h2>
               <ul class="interior-list cu-links">
                 <li>

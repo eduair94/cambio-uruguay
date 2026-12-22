@@ -644,7 +644,7 @@ useHead(() => ({
   text-decoration: var(--cu-link-hover, underline);
 }
 .equipar-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .equipar-section h2 {
   font-size: clamp(1.35rem, 3vw, 1.75rem);

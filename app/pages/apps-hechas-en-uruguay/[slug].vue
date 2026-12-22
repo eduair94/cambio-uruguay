@@ -379,7 +379,7 @@ useHead(() => ({
   min-height: 44px;
 }
 .af-block {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .af-section-title {
   margin-bottom: 16px;

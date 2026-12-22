@@ -14,6 +14,8 @@ const read = (path: string) => readFileSync(resolve(appRoot, path), 'utf8')
 
 const CATALOG = [
   'cu-panel',
+  'cu-gap-above',
+  'cu-gap-below',
   'cu-listing-title',
   'cu-listing-price',
   'cu-callout',

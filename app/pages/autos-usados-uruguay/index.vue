@@ -248,7 +248,7 @@
       @apply="applyShortcut"
     />
 
-    <section v-if="data?.coverage.models.length" class="mt-10">
+    <section v-if="data?.coverage.models.length" class="cu-gap-above">
       <h2 class="text-h5 mb-3">Precios por modelo</h2>
       <p class="text-body-2 mb-3">
         Cuánto se pide por cada modelo según el año y la versión, con el rango central de los
@@ -267,7 +267,7 @@
       </div>
     </section>
 
-    <section id="como-leer" class="mt-10">
+    <section id="como-leer" class="cu-gap-above">
       <h2 class="text-h5 mb-3">Cómo leer estos datos</h2>
       <ul class="text-body-1 pl-5">
         <li>Son precios <strong>pedidos</strong> en avisos, no precios de venta cerrados.</li>
@@ -316,7 +316,6 @@
       heading="Preguntas frecuentes"
       :expanded="true"
       :ad="false"
-      class="mt-10"
     />
     <DirectoryCoverageDialog
       v-model:open="coverageOpen"

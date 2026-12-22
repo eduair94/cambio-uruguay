@@ -1,6 +1,6 @@
 <template>
   <VContainer class="manipulacion-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SALUD Y TRABAJO</VChip>
       <h1 class="cu-page-title mb-4">
         Carné de manipulación de alimentos: cuánto sale y cuánto dura en cada departamento
@@ -24,7 +24,7 @@
     </header>
 
     <!-- La tabla: el dato de cabeza -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Lo que cobra y lo que dura cada intendencia que lo publica
       </h2>
@@ -78,7 +78,7 @@
     </section>
 
     <!-- Los departamentos sin fuente en la tabla -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Los otros {{ withoutSheet.length }} departamentos: preguntá en la intendencia
       </h2>
@@ -97,7 +97,7 @@
     </section>
 
     <!-- Lo que sí es nacional -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que sí dice la norma nacional</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El Reglamento Bromatológico Nacional (Decreto 315/994) regula al personal que manipula
@@ -126,7 +126,7 @@
     </section>
 
     <!-- Montevideo, el caso que más gente busca -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Montevideo: gratis, en línea y por cinco años</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Junto con Rivera, es de los que no cobran nada, y de las fuentes de esta tabla es la única
@@ -159,13 +159,13 @@
     <AdSlot placement="in-article" class="mb-6" />
 
     <!-- Preguntas -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="faqs" />
     </section>
 
     <!-- Relacionadas -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguí por acá</h2>
       <RowList>
         <RowItem v-for="link in related" :key="link.to" :to="localePath(link.to)">{{

@@ -13,7 +13,7 @@
       <span class="text-grey">Latin NCAP</span>
     </nav>
 
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SEGURIDAD</VChip>
       <h1 class="cu-page-title mb-4">
         Latin NCAP: los ensayos de los autos que se venden en Uruguay
@@ -42,7 +42,7 @@
     </header>
 
     <!-- 1. El caso que no admite otra lectura -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         El mismo modelo, el mismo año, dos resultados distintos
       </h2>
@@ -88,7 +88,7 @@
     </section>
 
     <!-- 2. Los protocolos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las notas de dos protocolos no se comparan</h2>
       <p class="section-intro mb-5">
         Latin NCAP cambió cómo califica. Hasta 2019 publicaba dos notas separadas —ocupante adulto y
@@ -120,7 +120,7 @@
     </section>
 
     <!-- 3. La tabla entera -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Todos los ensayos, marca por marca</h2>
       <p class="section-intro mb-5">
         Cada ensayo con su nombre completo tal como lo publica Latin NCAP —ahí está la cantidad de
@@ -160,7 +160,7 @@
     </section>
 
     <!-- 4. Los límites -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no dice</h2>
       <ul class="plain-list">
         <li>

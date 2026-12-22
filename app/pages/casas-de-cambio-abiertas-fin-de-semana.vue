@@ -44,7 +44,7 @@
               </p>
             </VAlert>
 
-            <section class="mb-10">
+            <section class="cu-gap-below">
               <div class="d-flex align-center flex-wrap ga-2 mb-1">
                 <h2 class="text-h5 font-weight-bold mb-0">Abiertas los sábados</h2>
                 <VChip size="x-small" variant="tonal" color="primary">{{ saturdayCount }}</VChip>
@@ -84,7 +84,7 @@
               </section>
             </section>
 
-            <section class="mb-10">
+            <section class="cu-gap-below">
               <div class="d-flex align-center flex-wrap ga-2 mb-1">
                 <h2 class="text-h5 font-weight-bold mb-0">Abiertas los domingos</h2>
                 <VChip size="x-small" variant="tonal" color="primary">{{ sundayCount }}</VChip>

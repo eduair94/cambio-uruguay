@@ -73,7 +73,7 @@
 
     <template v-else>
       <!-- Resumen: la respuesta en frases, antes que las tablas -->
-      <section v-if="hasSummary" id="resumen" class="mb-10">
+      <section v-if="hasSummary" id="resumen" class="cu-gap-below">
         <h2 class="text-h5 font-weight-bold mb-2">Qué supermercado es más barato</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Lectura del {{ summary.dayLabel }}. El nivel de precios compara lo que cobra cada local
@@ -115,7 +115,7 @@
       </section>
 
       <!-- Buscador -->
-      <section id="buscador" class="mb-10">
+      <section id="buscador" class="cu-gap-below">
         <h2 class="text-h5 font-weight-bold mb-2">Buscá un producto</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           {{ articleCount }} artículos con precio mínimo, mediana y máximo del país. La diferencia
@@ -310,10 +310,10 @@
         </p>
       </section>
 
-      <AssistantCta topic="super" class="mb-10" />
+      <AssistantCta topic="super" class="cu-gap-below" />
 
       <!-- Canasta -->
-      <section v-if="basket" id="canasta" class="mb-10">
+      <section v-if="basket" id="canasta" class="cu-gap-below">
         <h2 class="text-h5 font-weight-bold mb-2">La canasta, y qué se puede comparar</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Una canasta fija de <strong>{{ basket.basketItems }} artículos</strong> fijada el
@@ -613,10 +613,14 @@
       </section>
 
       <!-- Quien compara la góndola también compara lo que pide: Antojo, precios de platos -->
-      <AntojoPromo placement="supermercado" content="precios-de-supermercado" class="mb-10" />
+      <AntojoPromo
+        placement="supermercado"
+        content="precios-de-supermercado"
+        class="cu-gap-below"
+      />
 
       <!-- Método -->
-      <section id="metodo" class="mb-10">
+      <section id="metodo" class="cu-gap-below">
         <h2 class="text-h5 font-weight-bold mb-3">Cómo se mide, y qué se descarta</h2>
         <VRow>
           <VCol v-for="card in methodCards" :key="card.title" cols="12" md="6">
@@ -628,7 +632,12 @@
         </VRow>
       </section>
 
-      <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" class="mb-10" />
+      <FaqSection
+        :items="faqItems"
+        heading="Preguntas frecuentes"
+        :expanded="true"
+        class="cu-gap-below"
+      />
 
       <section class="mb-4">
         <h2 class="text-h5 font-weight-bold mb-3">Seguí con el resto del presupuesto</h2>

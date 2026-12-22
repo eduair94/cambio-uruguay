@@ -57,7 +57,7 @@
     </KeyNote>
 
     <!-- Quiénes -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Quiénes son contribuyentes</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         El documento de la intendencia y el artículo A.439 del Texto Ordenado nombran cuatro
@@ -76,7 +76,7 @@
     </section>
 
     <!-- La escala -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">
         La escala de {{ CI_DEPARTAMENTO }}, ejercicio {{ CI_EJERCICIO }}
       </h2>
@@ -173,7 +173,7 @@
     </section>
 
     <!-- Lo que suma la factura -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Por qué la factura da más que la alícuota</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Porque la alícuota es sólo el impuesto. Encima van dos adicionales, los dos calculados sobre
@@ -193,7 +193,7 @@
     </section>
 
     <!-- Tasa general -->
-    <section id="tasa-general" class="mb-10">
+    <section id="tasa-general" class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">La Tasa General, que no la paga el propietario</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Viaja en la misma factura y es otro tributo, con otro sujeto pasivo: el artículo A.526 dice
@@ -224,7 +224,7 @@
     </section>
 
     <!-- Cómo se paga -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">En cuántas cuotas y dónde se paga</h2>
       <VTable density="compact" class="cu-mobile-cards data-table mb-3">
         <thead>
@@ -265,7 +265,7 @@
     </section>
 
     <!-- Lo que no está -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <KeyNote icon="mdi-alert-circle-outline" tone="warning" label="Lo que acá no vas a encontrar">
         <template #block>
           <p>
@@ -291,7 +291,7 @@
     </section>
 
     <!-- Edificación inapropiada -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Si hay obra sin permiso, se cobra encima</h2>
       <p class="section-intro text-medium-emphasis mb-0">
         El Impuesto a la Edificación Inapropiada —el numeral 2.º del mismo artículo 297 de la
@@ -306,7 +306,7 @@
     </section>
 
     <!-- El campo -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">El campo es la excepción</h2>
       <p class="section-intro text-medium-emphasis mb-0">
         El mismo numeral 1.º del artículo 297 invierte la regla para la propiedad rural: los
@@ -320,7 +320,7 @@
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
-    <PageSources :sources="CI_SOURCES" class="mt-10">
+    <PageSources :sources="CI_SOURCES" class="cu-gap-above">
       Todo lo de arriba sale de estas páginas, contrastadas el {{ verifiedAt }}. Ninguna cifra de
       esta página es una estimación propia: los importes del ejemplo se calculan con la escala
       oficial y el método que el propio documento de la Intendencia describe.

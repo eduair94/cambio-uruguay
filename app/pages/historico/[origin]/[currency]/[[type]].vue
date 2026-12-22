@@ -2097,7 +2097,7 @@ useHead(() => ({
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 @layer vuetify-overrides.cu-reset {
   :where(.cu-hist) :where(h1, h2, h3, p, ul, ol, dl, dd) {

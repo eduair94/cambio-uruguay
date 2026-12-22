@@ -217,7 +217,6 @@ async function choose(value: HelpfulAnswer) {
 .page-helpful {
   display: grid;
   gap: 16px;
-  margin: 32px 0 8px;
   padding: 16px 20px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;

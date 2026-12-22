@@ -1,7 +1,7 @@
 <template>
   <VContainer class="cuotas-page py-8 py-md-12">
     <!-- Verdict -->
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">ANÁLISIS</VChip>
       <h1 class="cu-page-title mb-4">¿Conviene comprar en 24 cuotas e invertir el efectivo?</h1>
       <p class="cu-lead cu-ink-soft mb-6">
@@ -50,7 +50,7 @@
     </header>
 
     <!-- The rule -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">La pregunta correcta no es "¿cuotas o contado?"</h2>
       <p class="mb-4">
         Es <strong>"¿cuál es la tasa implícita?"</strong>. Y no te la van a decir: en Uruguay el
@@ -79,7 +79,7 @@
     </section>
 
     <!-- Calculator -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Calculalo con tu caso</h2>
       <p class="text-medium-emphasis mb-5">
         Sirve para cualquier compra grande, no solo un celular: heladera, tele, moto, lo que sea.
@@ -309,7 +309,7 @@
     </section>
 
     <!-- Monte Carlo -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Y si tenés suerte?</h2>
       <p class="mb-5">
         El rendimiento del fondo no lo sabés de antemano, y tampoco sabés si vas a poder pagar las
@@ -373,7 +373,7 @@
     </section>
 
     <!-- Debunk -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-5">Tres cosas que casi todos calculan mal</h2>
 
       <div class="cu-panel myth mb-5">
@@ -427,7 +427,7 @@
     </section>
 
     <!-- The 1% question -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">
         El 1% de BROU Recompensa: sí existe, y no cambia nada
       </h2>
@@ -460,7 +460,7 @@
     </section>
 
     <!-- What to ask -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">La pregunta que tenés que hacer en el local</h2>
       <p class="mb-4">
         Antel publicita <strong>24 cuotas sin recargo</strong> con tarjeta Visa Itaú, solo en
@@ -493,7 +493,7 @@
     </section>
 
     <!-- Market -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El mismo celular, cuatro tasas distintas</h2>
       <p class="text-medium-emphasis mb-5">
         Precios verificados el 12 de julio de 2026. Las promos en Uruguay rotan todas las semanas:
@@ -529,7 +529,7 @@
     </section>
 
     <!-- What actually matters -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que sí te mueve la aguja</h2>
       <p class="mb-5">
         Toda la discusión de cuotas se juega por unos $&nbsp;2.000 en dos años. Estas dos cosas
@@ -594,7 +594,7 @@
     </section>
 
     <!-- Where to park -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         ¿Dónde poner la plata, si igual la vas a invertir?
       </h2>
@@ -637,7 +637,7 @@
     </section>
 
     <!-- Bad numbers -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Números que vas a encontrar y están mal</h2>
       <p class="text-medium-emphasis mb-5">
         Los buscamos y los verificamos uno por uno. Estos son los que más aparecen y los que más
@@ -662,7 +662,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="faq" />
     </section>

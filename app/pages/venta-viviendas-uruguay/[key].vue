@@ -546,8 +546,8 @@ defineOgImageComponent('Cambio', {
 }
 .sale-detail__section {
   --price-history-gap: 16px;
-  padding-top: 24px;
-  margin-top: 24px;
+  padding-top: var(--cu-block-gap);
+  margin-top: var(--cu-block-gap);
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.14);
 }
 .sale-detail__section > p {
@@ -607,7 +607,7 @@ defineOgImageComponent('Cambio', {
   font-size: 0.85rem;
 }
 .sale-detail__similar {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .sale-detail__similar > div {
   display: grid;

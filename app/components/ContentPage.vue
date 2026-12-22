@@ -50,11 +50,11 @@
         v-if="page.faqs?.length"
         :items="faqs"
         heading="Preguntas frecuentes"
-        class="mb-10"
+        class="cu-gap-below"
       >
         <slot name="faq" :items="faqs"><FaqPanels :items="faqs" /></slot>
       </FaqSection>
-      <PageNextSteps v-if="page.related?.length" :links="page.related" class="mb-10" />
+      <PageNextSteps v-if="page.related?.length" :links="page.related" class="cu-gap-below" />
       <PageSources
         :sources="page.sources"
         :verified-at="page.verifiedAt"

@@ -15,8 +15,9 @@ describe('el pie y el riel lateral de Auto Ads', () => {
 
   it('la invitación final deja aire antes del pie', () => {
     // Sin anuncio de cierre es lo último de la página: la tarjeta quedaba pegada al pie (1/12/2026).
-    expect(read('components/ReaderFollowUp.vue')).toMatch(
-      /\.reader-followup \{\s*margin-block: 32px 40px;/
+    // Desde el 22/12/2026 ese aire es de la columna, sea cual sea el último bloque.
+    expect(read('layouts/default.vue')).toMatch(
+      /\.layout-tail \{[^}]*padding-block: var\(--cu-block-gap\) calc\(var\(--cu-block-gap\) - 12px\);/
     )
   })
 })

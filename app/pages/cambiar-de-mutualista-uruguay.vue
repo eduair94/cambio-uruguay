@@ -23,7 +23,7 @@
     />
 
     <!-- Checker -->
-    <section id="cuando-me-toca" class="mb-12">
+    <section id="cuando-me-toca" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Cuándo te toca?</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         El último dígito de tu cédula es el que va después del guión (el verificador).
@@ -102,7 +102,7 @@
     </section>
 
     <!-- Requirements -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Qué te va a pedir BPS</h2>
       <VRow>
         <VCol v-for="r in MOBILITY_REQUIREMENTS" :key="r.label" class="pair-col" cols="12" md="6">
@@ -115,7 +115,7 @@
     </section>
 
     <!-- Exceptions -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las cinco salidas fuera de fecha</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Si estás en alguna de estas, no tenés que esperar a tu mes.
@@ -137,7 +137,7 @@
     </section>
 
     <!-- Refund -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">La devolución de FONASA</h2>
       <p class="mb-5" style="max-width: 72ch">
         Aportás al FONASA un porcentaje de tu ingreso, pero la cobertura que comprás tiene un costo
@@ -206,7 +206,7 @@
     </section>
 
     <!-- Cuando se corta el trabajo -->
-    <section id="si-se-cae-el-amparo" class="mb-12">
+    <section id="si-se-cae-el-amparo" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Si se te cae el amparo: renuncia, despido, fin del paro
       </h2>
@@ -247,7 +247,7 @@
     </section>
 
     <!-- Urgencia y emergencia -->
-    <section id="urgencia-y-emergencia" class="mb-12">
+    <section id="urgencia-y-emergencia" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Urgencia y emergencia en un prestador que no es el tuyo
       </h2>
@@ -271,7 +271,7 @@
     </section>
 
     <!-- Obligatoriedad -->
-    <section id="es-obligatorio" class="mb-12">
+    <section id="es-obligatorio" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Es obligatorio el FONASA?</h2>
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-5">
         <p class="mb-2">{{ FONASA_MANDATORY_RULE }}</p>
@@ -295,7 +295,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="HEALTH_FAQ" />
     </section>

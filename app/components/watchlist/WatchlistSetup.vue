@@ -420,7 +420,7 @@ function applyAdminZone() {
 
 <style scoped>
 .wl-step + .wl-step {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 
 .wl-step-head {

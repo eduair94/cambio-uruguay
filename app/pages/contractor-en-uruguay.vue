@@ -1,6 +1,6 @@
 <template>
   <VContainer class="contractor-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">TRABAJO</VChip>
       <h1 class="cu-page-title mb-4">
         Contractor en Uruguay: la cuenta contra un sueldo, y qué pasa con tu jubilación
@@ -22,7 +22,7 @@
     </header>
 
     <!-- Calculator -->
-    <section id="la-cuenta" class="mb-12">
+    <section id="la-cuenta" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Cuánto tenés que facturar para empatar?</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Un dependiente cobra <strong>trece sueldos al año</strong> contando el aguinaldo. Facturar
@@ -114,7 +114,7 @@
     </section>
 
     <!-- Lost benefits -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que no viene con la facturación</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         No es un argumento en contra —muchas veces la tarifa compensa de sobra— pero es lo que hay
@@ -143,7 +143,7 @@
     </section>
 
     <!-- Jubilación -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">La jubilación del contractor</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <p class="mb-3">{{ CONTRACTOR_BASE_RULE }}</p>
@@ -179,13 +179,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="CONTRACTOR_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">El lado tributario y las herramientas</h2>
       <RowList>
         <RowItem :to="localePath('/guias/trabajar-para-el-exterior-desde-uruguay')">

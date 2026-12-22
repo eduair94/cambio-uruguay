@@ -266,7 +266,7 @@
       </VCol>
     </VRow>
 
-    <section class="mt-10">
+    <section class="cu-gap-above">
       <h2 class="text-h5 font-weight-bold mb-3">Cómo se calcula</h2>
       <ul class="text-body-1 pl-5">
         <li>
@@ -321,12 +321,7 @@
       </p>
     </section>
 
-    <FaqSection
-      :items="[...MOTO_VALUATION_FAQ]"
-      heading="Preguntas frecuentes"
-      :expanded="true"
-      class="mt-10"
-    />
+    <FaqSection :items="[...MOTO_VALUATION_FAQ]" heading="Preguntas frecuentes" :expanded="true" />
   </VContainer>
 </template>
 

@@ -1,6 +1,6 @@
 <template>
   <VContainer class="parental-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SUELDO Y APORTES</VChip>
       <h1 class="cu-page-title mb-4">
         Licencia por maternidad y paternidad en Uruguay: días, fechas y quién paga
@@ -25,7 +25,7 @@
     </header>
 
     <!-- Paternidad -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Paternidad: los mismos 20 días, dos pagadores</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El total no depende de si sos dependiente o trabajás por tu cuenta: son
@@ -75,7 +75,7 @@
     </section>
 
     <!-- Maternidad + calendario -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Maternidad: en qué días concretos cae</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         {{ MATERNIDAD_DIAS_PREPARTO }} días antes de la fecha presunta de parto y
@@ -145,7 +145,7 @@
     </section>
 
     <!-- Medio horario -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El medio horario se corta a los 6 meses</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Es la confusión más cara de esta familia de trámites: mucha gente planifica la vuelta al
@@ -212,7 +212,7 @@
     </section>
 
     <!-- Casos especiales -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuando el parto no viene como estaba previsto</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La Ley 20.000 y el artículo 2-BIS de la Ley 19.161 alargan los períodos en cuatro
@@ -231,7 +231,7 @@
     </section>
 
     <!-- Monto -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto se cobra, y por qué acá no hay un número</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El subsidio no es «tu sueldo»: es un promedio, y eso puede jugarte a favor o en contra según
@@ -280,13 +280,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="LICENCIA_PARENTAL_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/salario-vacacional-uruguay')">

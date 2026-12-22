@@ -435,7 +435,7 @@ async function submit() {
   display: grid;
   /* Between sections 48px, between questions of a section 28px: the sections read as groups. */
   gap: 48px;
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .review__group {
   display: grid;

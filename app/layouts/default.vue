@@ -756,6 +756,10 @@ useSchemaOrg([
   padding: 0;
   max-width: none;
 }
+/* Sin los 12 px del marco, la columna del final los pone ella. */
+.index_main .layout-tail {
+  padding-bottom: var(--cu-block-gap);
+}
 .mapa_main .container_custom,
 .sucursales_main .container_custom,
 .sucursales-origin-location_main .container_custom,
@@ -792,6 +796,14 @@ useSchemaOrg([
   max-width: 1256px;
   margin-inline: auto;
   padding-inline: 16px;
+  /* Una pila: el aire entre la página, cada bloque y el pie es UN hueco, el de esta grilla, y ningún
+     bloque trae margen propio. Hasta el 22/12/2026 cada uno sumaba el suyo (64 px entre «Compartir»
+     y el anuncio en 37 de 46 páginas medidas, 137 en la ficha de un auto). Con los 12 px del layout
+     debajo, el último bloque queda del pie a la misma distancia que los demás entre sí. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cu-block-gap);
+  padding-block: var(--cu-block-gap) calc(var(--cu-block-gap) - 12px);
 }
 </style>
 
@@ -838,6 +850,53 @@ useSchemaOrg([
 .container_custom > .v-container > .v-breadcrumbs:first-child + *,
 .container_custom > :not(.v-container) > .v-container:first-child > .v-breadcrumbs:first-child + * {
   margin-top: 0 !important;
+}
+
+/* El aire DEBAJO de la página también lo pone el layout: es el `padding-top` de `.layout-tail`. La raíz
+   de cada página traía entre 16 y 104 px propios (pb-8, py-md-10, py-md-12, 64 de una ficha) y su
+   último bloque otro margen más: 53 a 156 px vacíos antes de «Seguí leyendo» en casi todas (medido el
+   22/12/2026 en 46 páginas). `.v-application` está para ganarle al estilo con scope de la página sin
+   !important. DESIGN.md → "The One Gap Rule". */
+.v-application .container_custom > .v-container,
+.v-application .container_custom > :not(.v-container, .layout-tail) > .v-container:last-child {
+  padding-bottom: 0;
+}
+.v-application .container_custom > .v-container > :last-child,
+.v-application
+  .container_custom
+  > .v-container
+  > .v-row:last-child
+  > .v-col:last-child
+  > :last-child,
+.v-application
+  .container_custom
+  > :not(.v-container, .layout-tail)
+  > .v-container:last-child
+  > :last-child,
+.v-application
+  .container_custom
+  > :not(.v-container, .layout-tail)
+  > .v-container:last-child
+  > .v-row:last-child
+  > .v-col:last-child
+  > :last-child {
+  margin-bottom: 0;
+}
+/* Los bloques del final no traen margen: el hueco es el de la columna. El anuncio de cierre sí lo trae
+   (AdSlot.vue, 32 px, el que separa una unidad del texto adentro de una página), y acá sobra. Los
+   lugares que <ClientOnly> deja vacíos no abren un hueco. */
+.v-application .layout-tail > .cu-ad {
+  margin-block: 0;
+}
+.layout-tail > :empty {
+  display: none;
+}
+/* Una ficha con la barra de acción fija abajo (`cu-bottom-bar`): el pie de página termina más abajo y
+   su último renglón se alcanza a leer. */
+@media (max-width: 959px) {
+  .v-application:has(.cu-bottom-bar) .cu-footer.v-footer {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
 }
 
 /* El riel de escritorio sale de la columna, no la ensancha (DESIGN.md → "The Rail Is Not The

@@ -1,6 +1,6 @@
 <template>
   <VContainer class="solidarity-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">EGRESADOS</VChip>
       <h1 class="cu-page-title mb-4">
         Fondo de Solidaridad: cuánto se paga en 2026 y desde cuándo
@@ -29,7 +29,7 @@
     </header>
 
     <!-- Quién aporta -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Quién aporta</h2>
       <p class="section-intro mb-5">
         Las tres condiciones del art. 3 son acumulativas: hay que cumplir las tres.
@@ -46,7 +46,7 @@
     </section>
 
     <!-- La escala -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">La escala, fila por fila</h2>
       <p class="section-intro mb-5">
         Las cuatro filas que distingue la norma. El aporte es <strong>anual</strong>, no mensual, y
@@ -82,7 +82,7 @@
     </section>
 
     <!-- Calculadora -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Y en tu caso?</h2>
       <p class="section-intro mb-5">
         Poné cuánto duraba tu carrera y cuántos años pasaron desde que egresaste. La cuenta es la
@@ -151,7 +151,7 @@
     </section>
 
     <!-- Hasta cuándo -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Hasta cuándo se aporta</h2>
       <p class="section-intro mb-5">
         Se deja de aportar cuando ocurre <strong>lo primero</strong> de estas cuatro cosas. Son los
@@ -163,7 +163,7 @@
     </section>
 
     <!-- El adicional -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         El adicional: quién lo paga y cuánto en {{ year }}
       </h2>
@@ -208,7 +208,7 @@
     </section>
 
     <!-- Dónde entra en tu bolsillo -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Dónde aparece en tu bolsillo</h2>
       <p class="section-intro mb-5">
         El aporte es una deducción admitida del IRPF, así que no se paga «encima» del impuesto: baja
@@ -238,7 +238,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="SOLIDARITY_FAQ" />
     </section>

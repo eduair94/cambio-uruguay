@@ -1,6 +1,6 @@
 <template>
   <VContainer class="wage-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SUELDO</VChip>
       <h1 class="cu-page-title mb-4">¿Cuánto me tienen que pagar como mínimo?</h1>
       <p class="cu-lead cu-ink-soft mb-6">
@@ -16,7 +16,7 @@
     </header>
 
     <!-- Layers -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Tu mínimo sale de tres capas</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Sin entender esto es imposible encontrar el laudo propio, y es donde casi todos se equivocan
@@ -34,7 +34,7 @@
     </section>
 
     <!-- Steps -->
-    <section id="como-lo-busco" class="mb-12">
+    <section id="como-lo-busco" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cómo encontrar el tuyo</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         No publicamos tablas de laudos a propósito: son decenas de grupos por subgrupos por
@@ -59,7 +59,7 @@
     </section>
 
     <!-- Groups -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los grupos de industria y comercio</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Los 20 que publica el MTSS bajo «Industria, Comercio y actividades en general». En el sitio
@@ -81,7 +81,7 @@
     </section>
 
     <!-- Beyond -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El laudo te da más que un número</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Es habitual que alguien cobre el mínimo correcto y no esté cobrando una prima que su
@@ -98,13 +98,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="WAGE_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/guias/salario-minimo-uruguay-cuanto-es')">

@@ -879,7 +879,7 @@ useHead(() => ({
 }
 
 .detail-block {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 
 .detail-block h2 {

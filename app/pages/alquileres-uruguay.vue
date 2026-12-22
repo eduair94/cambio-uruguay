@@ -1916,7 +1916,6 @@ watch(
   /* El directorio es sidebar + grilla: con 1280 fijos un monitor de 2560 mostraba 2 tarjetas y
      media pantalla vacía. El tope ya no va acá: es el marco de 2200 del layout (`wide`), que
      contiene también al riel, así el aire sobrante queda parejo a los dos lados. */
-  padding-bottom: 48px;
 }
 .rentals--mobile {
   padding-bottom: 32px;
@@ -2235,7 +2234,7 @@ watch(
   max-width: 65ch;
 }
 .rentals-notes {
-  margin-top: 56px;
+  margin-top: var(--cu-section-gap);
   max-width: 78ch;
   /* «Fuentes y cobertura» salta acá: que el título no quede bajo la cabecera fija. */
   scroll-margin-top: 88px;

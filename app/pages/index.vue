@@ -2853,12 +2853,13 @@ useSeoMeta({
   --radius-lg: 16px;
   --radius-md: 12px;
   /* One section rhythm for the whole page: every block at its top level pads itself by this, so
-     two neighbours stand 2 × pad apart — 48 px on a phone, 80 px from 1143 px up. Until
+     two neighbours stand 2 × pad apart: 40 px on a phone, 48 on a desktop (it was 48 and 80 until
+     2026-12-22; the sections already read apart by their title). Until
      2026-11-30 the page mixed three systems: this token at up to 104 px (208 px between two
      bands), Vuetify's `py-8 py-sm-12` on the sections components bring, and `py-4` containers that
      kept their 32 px when the promotion they hold rendered nothing; measured gaps ran 46–112 px
      on a phone and 55–196 px on a desktop. */
-  --section-pad: clamp(24px, 3.5vw, 40px);
+  --section-pad: clamp(20px, 2.5vw, 24px);
 
   background-color: rgb(var(--v-theme-background));
 }
@@ -2996,7 +2997,7 @@ useSeoMeta({
 /* Secondary hero band: SEO answer and share at the left, the savings card at the right, on the
    converter's own width. It was a 720 px column under a 1180 px card. */
 .hero-secondary {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
   display: grid;
   gap: 24px;
 }
@@ -3568,6 +3569,12 @@ useSeoMeta({
   padding-block: var(--section-pad) !important;
 }
 
+/* The slot already pads the ad: with the unit's own 32px the hole was 80 px on a phone and 112 on a
+   desktop, on each side. */
+.home-slot .home-ad {
+  margin-block: 0;
+}
+
 /* A promotion or ad slot that renders nothing leaves no gap behind (an ad-free account, no
    paid row booked): its children are then only Vue's comment placeholders, which `:empty` ignores. */
 .home-container > .home-slot:empty {
@@ -3886,7 +3893,7 @@ useSeoMeta({
   overflow: hidden;
   isolation: isolate;
   width: min(100% - 32px, 1224px);
-  margin: 0 auto var(--section-pad);
+  margin: 0 auto;
   background: #121a2e;
   border-radius: var(--radius-lg);
 }

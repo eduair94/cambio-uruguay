@@ -542,7 +542,7 @@
       </ul>
     </div>
 
-    <section class="mt-10 sin-publicidad__why" aria-labelledby="sp-why">
+    <section class="cu-gap-above sin-publicidad__why" aria-labelledby="sp-why">
       <h2 id="sp-why" class="text-h6 font-weight-bold mb-3">Por qué aportar</h2>
       <p class="text-body-1">
         Cambio Uruguay es gratis y se sostiene con los anuncios: las cotizaciones de más de 40 casas
@@ -552,7 +552,7 @@
       </p>
     </section>
 
-    <section v-if="summary?.donations.length" class="mt-10" aria-labelledby="sp-history">
+    <section v-if="summary?.donations.length" class="cu-gap-above" aria-labelledby="sp-history">
       <h2 id="sp-history" class="text-h6 font-weight-bold mb-3">Tus aportes</h2>
       <VTable density="comfortable" class="cu-mobile-cards sin-publicidad__table">
         <thead>
@@ -576,7 +576,7 @@
       </VTable>
     </section>
 
-    <section class="mt-10 sin-publicidad__faq" aria-labelledby="sp-faq">
+    <section class="cu-gap-above sin-publicidad__faq" aria-labelledby="sp-faq">
       <h2 id="sp-faq" class="text-h6 font-weight-bold mb-3">Preguntas</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel title="¿Es una suscripción?">

@@ -1439,7 +1439,7 @@ useHead(() => ({
 }
 
 .tp-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 
 .tp-section h2 {

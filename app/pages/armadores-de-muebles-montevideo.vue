@@ -696,7 +696,7 @@ useHead(() => ({
   }
 }
 .am-block {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
   scroll-margin-top: 84px;
 }
 .am-section-title {
@@ -739,7 +739,7 @@ useHead(() => ({
   margin-top: 16px;
 }
 .am-group + .am-group {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .am-group__title {
   margin-bottom: 4px;

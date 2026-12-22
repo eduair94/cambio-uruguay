@@ -1,6 +1,6 @@
 <template>
   <VContainer class="housing-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">MERCADO</VChip>
       <h1 class="cu-page-title mb-4">
         Se construye por todos lados: ¿por qué no baja el alquiler?
@@ -22,7 +22,7 @@
     </header>
 
     <!-- The counterintuitive fact -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         El 19,5&nbsp;% que todos citan no está donde se cree
       </h2>
@@ -73,7 +73,7 @@
     </section>
 
     <!-- Why vacant -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Y las que están vacías, por qué lo están?</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Acá se ve que Montevideo y Maldonado son mercados distintos: en la capital la vivienda vacía
@@ -112,7 +112,7 @@
     </section>
 
     <!-- The incentive -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué premia exactamente el régimen</h2>
       <p class="mb-5" style="max-width: 72ch">
         La Ley 18.795 promueve la inversión privada en vivienda con exoneraciones tributarias. Vale
@@ -141,13 +141,13 @@
     </section>
 
     <!-- Answers -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Las preguntas, una por una</h2>
       <FaqPanels :items="HOUSING_ANSWERS" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Si lo tuyo es alquilar o comprar</h2>
       <RowList>
         <RowItem :to="localePath('/alquilar-en-uruguay')"> Guía para alquilar </RowItem>

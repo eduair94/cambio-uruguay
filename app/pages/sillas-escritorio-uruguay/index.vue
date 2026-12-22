@@ -1123,7 +1123,7 @@ h1 {
 }
 
 .diagnosis {
-  margin-top: clamp(36px, 6vw, 62px);
+  margin-top: var(--cu-section-gap);
 }
 
 .diagnosis__question {
@@ -1422,7 +1422,7 @@ h1 {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 28px clamp(28px, 5vw, 64px);
   align-items: center;
-  margin-top: clamp(56px, 8vw, 96px);
+  margin-top: var(--cu-section-gap);
   padding: clamp(26px, 4vw, 44px);
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 16px;
@@ -1507,7 +1507,7 @@ h1 {
 }
 
 .budget-tool {
-  margin-top: clamp(72px, 9vw, 112px);
+  margin-top: var(--cu-section-gap);
   padding: clamp(26px, 5vw, 52px);
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 16px;
@@ -1639,7 +1639,7 @@ h1 {
 }
 
 .tier-board {
-  margin-top: clamp(78px, 10vw, 130px);
+  margin-top: var(--cu-section-gap);
 }
 
 .board-intro {
@@ -1647,7 +1647,7 @@ h1 {
   grid-template-columns: minmax(280px, 0.8fr) minmax(320px, 1.2fr);
   gap: 40px;
   align-items: end;
-  margin-bottom: 46px;
+  margin-bottom: var(--cu-block-gap);
 }
 
 .board-intro h2,
@@ -2174,7 +2174,7 @@ h1 {
 .watchlist,
 .method,
 .page-close {
-  margin-top: clamp(76px, 10vw, 128px);
+  margin-top: var(--cu-section-gap);
 }
 
 .watchlist {
@@ -2229,7 +2229,7 @@ h1 {
 .tier-loading {
   display: grid;
   gap: 18px;
-  margin-top: 80px;
+  margin-top: var(--cu-section-gap);
 }
 
 .empty-state {

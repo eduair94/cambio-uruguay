@@ -3,7 +3,9 @@
   línea que lo explica y el paso siguiente, siempre a mano mientras se lee. En escritorio no existe:
   la columna de la ficha ya tiene el precio y el botón a la vista.
 
-  Deja en el flujo un espacio de su misma altura, así el pie de la página no queda debajo.
+  `cu-bottom-bar` le pide al layout que el pie de página termine 72 px más abajo, así su último
+  renglón no queda detrás (layouts/default.vue). Hasta el 22/12/2026 dejaba un espacio en el flujo,
+  que caía en el medio de la página: 137 px vacíos antes de «Seguí leyendo».
   z-index 1003: debajo de la barra del sitio (1004), el velo (1005) y el menú (1006), para que el
   menú abierto la tape (tests/unit/fixedBarsBelowDrawer.test.ts).
 
@@ -17,9 +19,8 @@
     </ListingMobileBar>
 -->
 <template>
-  <div class="listing-mobile-bar__spacer" aria-hidden="true" />
   <div
-    class="listing-mobile-bar"
+    class="listing-mobile-bar cu-bottom-bar"
     :class="{ 'listing-mobile-bar--hidden': covered }"
     :inert="covered || undefined"
     data-testid="listing-mobile-bar"
@@ -73,15 +74,10 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <style scoped>
-.listing-mobile-bar,
-.listing-mobile-bar__spacer {
+.listing-mobile-bar {
   display: none;
 }
 @media (max-width: 959px) {
-  .listing-mobile-bar__spacer {
-    display: block;
-    height: calc(72px + env(safe-area-inset-bottom));
-  }
   .listing-mobile-bar {
     position: fixed;
     z-index: 1003;

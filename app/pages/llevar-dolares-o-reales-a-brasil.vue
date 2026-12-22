@@ -45,7 +45,7 @@
     </VAlert>
 
     <!-- 1. La cuenta -->
-    <section id="cuenta" class="mb-10" aria-labelledby="cuenta-h">
+    <section id="cuenta" class="cu-gap-below" aria-labelledby="cuenta-h">
       <h2 id="cuenta-h" class="section-heading mb-1">La cuenta, con los precios de hoy</h2>
       <p class="section-lead text-body-2 mb-4">
         Cuántos reales te quedan por la misma plata, según cómo la muevas. Cambiá el monto si querés
@@ -109,10 +109,10 @@
       </VAlert>
     </section>
 
-    <RelatedInline class="mb-10" />
+    <RelatedInline class="cu-gap-below" />
 
     <!-- 2. Los tres dólares de Brasil -->
-    <section class="mb-10" aria-labelledby="tres">
+    <section class="cu-gap-below" aria-labelledby="tres">
       <h2 id="tres" class="section-heading mb-1">
         Brasil tiene más de un dólar, y la diferencia se paga
       </h2>
@@ -159,7 +159,7 @@
     </section>
 
     <!-- 3. El real acá -->
-    <section class="mb-10" aria-labelledby="aca">
+    <section class="cu-gap-below" aria-labelledby="aca">
       <h2 id="aca" class="section-heading mb-1">Lo que cobra una casa uruguaya por un real</h2>
       <p class="section-lead text-body-2 mb-4">
         La otra punta sale del tablero propio: {{ localBrl?.sample || 'varias' }} casas que
@@ -218,7 +218,7 @@
     </section>
 
     <!-- 4. La serie -->
-    <section v-if="ptaxValues.length > 1" class="mb-10" aria-labelledby="serie">
+    <section v-if="ptaxValues.length > 1" class="cu-gap-below" aria-labelledby="serie">
       <h2 id="serie" class="section-heading mb-1">El real, últimos 180 días</h2>
       <p class="section-lead text-body-2 mb-4">
         La serie es el fixing PTAX del Banco Central de Brasil, que es el número contra el que se
@@ -247,7 +247,7 @@
     </section>
 
     <!-- 5. Cuándo conviene la otra -->
-    <section class="mb-10" aria-labelledby="cuando">
+    <section class="cu-gap-below" aria-labelledby="cuando">
       <h2 id="cuando" class="section-heading mb-1">Cuándo conviene igual comprar reales acá</h2>
       <p class="section-lead text-body-2 mb-4">
         La diferencia de precio no es lo único que decide. Estos casos empujan para el otro lado, y
@@ -283,7 +283,7 @@
     </section>
 
     <!-- 6. Frontera -->
-    <section class="mb-10" aria-labelledby="frontera">
+    <section class="cu-gap-below" aria-labelledby="frontera">
       <h2 id="frontera" class="section-heading mb-1">Si cruzás por tierra</h2>
       <p class="section-lead text-body-2 mb-4">
         En la frontera la pregunta cambia de forma: en Rivera, Chuy o Artigas hay casas que operan
@@ -304,7 +304,7 @@
     </section>
 
     <!-- 7. FAQ -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <FaqSection :items="FAQ" heading="Preguntas frecuentes" :expanded="true" />
     </section>
 

@@ -15,7 +15,7 @@
         <section
           v-for="group in groups"
           :key="group.kind"
-          class="mb-10"
+          class="cu-gap-below"
           :aria-labelledby="group.id"
         >
           <h2 :id="group.id" class="text-h5 font-weight-bold mb-2">{{ group.title }}</h2>

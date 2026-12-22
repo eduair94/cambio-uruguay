@@ -1,6 +1,6 @@
 <template>
   <VContainer class="feriados-anio py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">FERIADOS</VChip>
       <h1 class="cu-page-title mb-4">
         Feriados 2027 en Uruguay: calendario con las 15 fechas y los 6 fines de semana largos
@@ -29,7 +29,7 @@
 
     <!-- El almanaque: los doce meses en grilla, para ver e imprimir (utils/feriadosAnuales.ts,
          `almanaqueDe`). Va primero porque es lo que pide quien busca "calendario 2027". -->
-    <section class="almanaque mb-12" aria-labelledby="almanaque-titulo">
+    <section class="almanaque cu-gap-below" aria-labelledby="almanaque-titulo">
       <div class="almanaque-cabeza mb-2">
         <h2 id="almanaque-titulo" class="text-h5 font-weight-bold mb-0">
           Calendario 2027 con feriados
@@ -99,7 +99,7 @@
     </section>
 
     <!-- Fines de semana largos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los {{ tramos.length }} fines de semana largos</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Tramos de tres días o más sin un día hábil en medio, contando sábado y domingo como no
@@ -124,7 +124,7 @@
     </section>
 
     <!-- El calendario -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El calendario, día por día</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La columna que importa para planificar es <strong>«se observa»</strong>: es el día en que el
@@ -189,7 +189,7 @@
     </section>
 
     <!-- Lo que 2027 se come -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Los {{ resumen.enFinDeSemana }} feriados que 2027 se come
       </h2>
@@ -215,7 +215,7 @@
     </section>
 
     <!-- Para cambiar plata -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Si el feriado te agarra necesitando cambiar plata
       </h2>
@@ -242,7 +242,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="FAQ" />
     </section>

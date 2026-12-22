@@ -29,7 +29,7 @@ directorios está vacío de verdad y un cero diría algo falso sobre él.
     <section
       v-for="group in grupos"
       :key="group.familia"
-      class="familia mb-10"
+      class="familia cu-gap-below"
       :aria-labelledby="`familia-${group.familia}`"
     >
       <h2 :id="`familia-${group.familia}`" class="text-h6 font-weight-bold mb-4">

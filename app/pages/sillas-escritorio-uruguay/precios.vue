@@ -160,8 +160,8 @@ useHead(() => ({
   gap: 24px 40px;
   align-items: flex-end;
   justify-content: space-between;
-  margin-top: clamp(56px, 8vw, 96px);
-  padding-top: clamp(24px, 4vw, 40px);
+  margin-top: var(--cu-block-gap);
+  padding-top: var(--cu-block-gap);
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 

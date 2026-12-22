@@ -22,7 +22,7 @@
     </VAlert>
 
     <template v-else-if="report">
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="text-h5 mb-3">1. Cuánto pedir</h2>
         <p class="text-body-1 mb-3">
           El precio de tu auto no lo fija una tabla sino los otros avisos del mismo modelo y año,
@@ -50,7 +50,7 @@
         </p>
       </section>
 
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="text-h5 mb-3">2. Qué suma y qué resta en el precio</h2>
         <p class="text-body-1 mb-3">
           Medido <strong>dentro del mismo modelo y año</strong>: cuánto más o menos se pide por un
@@ -84,7 +84,7 @@
         </p>
       </section>
 
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="text-h5 mb-3">3. Cómo elegir el número</h2>
         <p class="text-body-1 mb-3">
           El mercado ya eligió cómo terminan los precios. Publicar con la misma terminación que los
@@ -101,7 +101,7 @@
         </div>
       </section>
 
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="text-h5 mb-3">4. Cuánto vas a terminar bajando</h2>
         <p class="text-body-1 mb-2">
           En los últimos {{ report.negotiation.windowDays }} días vimos cambiar el precio a
@@ -119,7 +119,7 @@
         </p>
       </section>
 
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="text-h5 mb-3">5. Cuánto te cuesta esperar</h2>
         <p class="text-body-1 mb-3">
           Cada año de antigüedad el mismo modelo se pide más barato. Si estás dudando en vender,
@@ -147,7 +147,7 @@
         </p>
       </section>
 
-      <section id="automotora" class="mb-10 vender-anchor">
+      <section id="automotora" class="cu-gap-below vender-anchor">
         <h2 class="text-h5 mb-3">6. Automotora o por tu cuenta</h2>
         <p v-if="report.sellerGaps.median !== null" class="text-body-1 mb-2">
           Por el mismo modelo y año, una automotora pide
@@ -176,7 +176,7 @@
         </p>
       </section>
 
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="text-h5 mb-3">7. Cuánta competencia vas a tener</h2>
         <p class="text-body-1 mb-3">
           Con un modelo de mucha oferta tu aviso se compara contra cientos: el precio manda y los
@@ -191,7 +191,7 @@
         </div>
       </section>
 
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="text-h5 mb-3">8. Qué tiene que tener tu aviso</h2>
         <ul class="text-body-1 pl-5">
           <li class="mb-2">
@@ -230,7 +230,7 @@
         </ul>
       </section>
 
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="text-h5 mb-3">Lo que todavía no sabemos</h2>
         <ul class="text-body-1 pl-5">
           <li class="mb-1">

@@ -338,8 +338,8 @@ const date = (value: string | null) =>
 <style scoped>
 .rental-comparison {
   scroll-margin-top: 100px;
-  margin-top: 36px;
-  padding-top: 28px;
+  margin-top: var(--cu-block-gap);
+  padding-top: var(--cu-block-gap);
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.18);
 }
 @layer vuetify-overrides.cu-reset {

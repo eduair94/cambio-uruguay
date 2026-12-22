@@ -1,6 +1,6 @@
 <template>
   <VContainer class="ropa-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">EMPRENDER</VChip>
       <h1 class="cu-page-title mb-4">
         Ropa por kilo y fardos en Uruguay: cuánto se gana y qué es legal
@@ -28,7 +28,7 @@
     </header>
 
     <!-- Respuesta corta -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-5">La respuesta corta</h2>
       <VRow>
         <VCol v-for="fact in shortFacts" :key="fact.title" cols="12" sm="6">
@@ -44,7 +44,7 @@
     </section>
 
     <!-- Calculadora de lote -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto deja un lote</h2>
       <p class="section-intro mb-5">
         Elegí un lote real —con el precio que tenía publicado— o cargá el tuyo. El número que más
@@ -216,7 +216,7 @@
     </section>
 
     <!-- Fardo por courier -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Y si traigo un fardo yo?</h2>
       <p class="section-intro mb-5">
         La vía legal más corta para una persona es un envío por courier bajo la
@@ -338,7 +338,7 @@
     </section>
 
     <!-- Abastecimiento -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">De dónde sacan la ropa los feriantes</h2>
       <p class="section-intro mb-5">
         No hay un estudio uruguayo que lo mida. Esto es lo que se puede documentar, de la fuente más
@@ -394,7 +394,7 @@
     </section>
 
     <!-- Canales -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Por dónde se vende y cuánto se queda cada canal</h2>
       <p class="section-intro mb-5">
         La ropa de lote se vende barata —en la feria, «todo a partir de 100 pesos»; en una tienda de
@@ -431,7 +431,7 @@
     </section>
 
     <!-- Legal -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que dice la norma</h2>
       <p class="section-intro mb-5">
         Leído en IMPO y en las páginas de la DNA el {{ verifiedAt }}. Lo que circula en internet
@@ -467,7 +467,7 @@
     </section>
 
     <!-- Estadísticas -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El negocio en números</h2>
       <p class="section-intro mb-5">
         El comercio mundial de ropa usada según BACI (CEPII), que reconcilia lo que declara el país
@@ -586,7 +586,7 @@
     <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
 
     <!-- Lo que no publicamos -->
-    <section class="mb-12 mt-12">
+    <section class="cu-gap-below cu-gap-above">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no te va a decir</h2>
       <p class="section-intro mb-5">
         Datos que buscamos y no encontramos en una fuente que se pueda citar. Preferimos el hueco a

@@ -37,7 +37,7 @@
 
     <!-- La línea de tiempo primero: sin las tres fechas, la conclusión de arriba parece una
          opinión. Con ellas es la lectura de tres textos. -->
-    <section class="mb-10" aria-labelledby="linea-de-tiempo">
+    <section class="cu-gap-below" aria-labelledby="linea-de-tiempo">
       <h2 id="linea-de-tiempo" class="text-h5 font-weight-bold mb-4">
         Las tres fechas que explican el enredo
       </h2>
@@ -57,7 +57,7 @@
       </VTimeline>
     </section>
 
-    <section class="mb-10" aria-labelledby="que-rige">
+    <section class="cu-gap-below" aria-labelledby="que-rige">
       <h2 id="que-rige" class="text-h5 font-weight-bold mb-2">
         Qué rige hoy, artículo por artículo
       </h2>
@@ -87,7 +87,7 @@
       </VCard>
     </section>
 
-    <section class="mb-10" aria-labelledby="por-que-rastro">
+    <section class="cu-gap-below" aria-labelledby="por-que-rastro">
       <h2 id="por-que-rastro" class="text-h5 font-weight-bold mb-2">
         Por qué conviene que el pago deje rastro igual
       </h2>
@@ -109,7 +109,7 @@
       </VRow>
     </section>
 
-    <section class="mb-10" aria-labelledby="sin-respuesta">
+    <section class="cu-gap-below" aria-labelledby="sin-respuesta">
       <h2 id="sin-respuesta" class="text-h5 font-weight-bold mb-2">Lo que no podemos afirmar</h2>
       <p class="text-body-2 text-medium-emphasis rent-cash-block mb-5">
         Dos preguntas que el texto de las normas no contesta. Van publicadas porque una página que
@@ -132,12 +132,12 @@
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
-    <section class="mb-10" aria-labelledby="preguntas">
+    <section class="cu-gap-below" aria-labelledby="preguntas">
       <h2 id="preguntas" class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="RENT_PAYMENT_FAQ" />
     </section>
 
-    <section class="mb-10" aria-labelledby="seguir">
+    <section class="cu-gap-below" aria-labelledby="seguir">
       <h2 id="seguir" class="text-h5 font-weight-bold mb-4">Seguir por acá</h2>
       <VRow>
         <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6" md="4">

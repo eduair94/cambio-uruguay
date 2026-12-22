@@ -196,7 +196,7 @@
       </template>
     </CarsSidebarLayout>
 
-    <section class="mt-10">
+    <section class="cu-gap-above">
       <h2 class="text-h5 mb-3">Qué pedir antes de señar, según lo que diga el aviso</h2>
       <VTable class="cu-mobile-cards" density="comfortable">
         <thead>
@@ -231,7 +231,7 @@
       </p>
     </section>
 
-    <section class="mt-10">
+    <section class="cu-gap-above">
       <h2 class="text-h5 mb-3">Si lo vas a arreglar</h2>
       <p class="text-body-1 mb-3">
         Antes de ofertar por un chocado, fijate si las piezas que le faltan se consiguen y cuánto se
@@ -246,7 +246,7 @@
       >
     </section>
 
-    <section class="mt-10">
+    <section class="cu-gap-above">
       <h2 class="text-h5 mb-3">Cómo se arma esta lista</h2>
       <ul class="text-body-1 pl-5">
         <li>

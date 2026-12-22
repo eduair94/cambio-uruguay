@@ -1,6 +1,6 @@
 <template>
   <VContainer class="despido-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SUELDO Y APORTES</VChip>
       <h1 class="cu-page-title mb-4">
         Indemnización por despido en Uruguay: cuánto es y hasta cuándo se reclama
@@ -25,7 +25,7 @@
     </header>
 
     <!-- La escala -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuántas mensualidades te tocan</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Un mes por año o fracción, hasta el tope que te corresponda. Las dos columnas son la misma
@@ -72,7 +72,7 @@
     </section>
 
     <!-- Derecho a jubilación -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué significa «tener derecho a jubilación»</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         No es una frase abierta a interpretación: el art. 5 de la Ley 12.597 la define con dos
@@ -98,7 +98,7 @@
     </section>
 
     <!-- Jornaleros -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Si trabajás a jornal</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La Ley 12.597 resuelve el caso del año incompleto, que es el que más se da y el que más
@@ -131,7 +131,7 @@
     </section>
 
     <!-- Plazos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Hasta cuándo podés reclamar</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Es donde se pierden los reclamos que tenían razón: por calendario. La Ley 18.091 maneja dos
@@ -198,7 +198,7 @@
     </section>
 
     <!-- Reglas -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las reglas que deciden el número</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Cada una sale de un artículo concreto, y varias contradicen lo que se suele dar por sentado.
@@ -226,7 +226,7 @@
     <!-- Los contratos que quedan fuera de todo lo anterior. Va acá, en flujo y a mitad de página,
          y no en «Seguir por acá»: lo que esta sección acaba de graduar no existe para un zafral, y
          el pie está a once mil píxeles (docs/app/INTERCONEXIONES.md). -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <VCard variant="flat" class="cu-surface pa-5 pa-md-6">
         <h2 class="text-h6 font-weight-bold mb-2">
           Los contratos a los que nada de esto se aplica
@@ -265,13 +265,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="DESPIDO_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/seguro-de-paro-uruguay')"> Seguro de paro </RowItem>

@@ -1,6 +1,6 @@
 <template>
   <VContainer class="afap-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">JUBILACIÓN</VChip>
       <h1 class="cu-page-title mb-4">¿Cómo me desvinculo de una AFAP?</h1>
       <p class="cu-lead cu-ink-soft mb-6">
@@ -16,7 +16,7 @@
     </header>
 
     <!-- Two paths -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Las dos cosas que no son la misma</h2>
       <VRow>
         <VCol v-for="p in AFAP_PATHS" :key="p.id" cols="12" md="6">
@@ -37,7 +37,7 @@
     </section>
 
     <!-- Checker -->
-    <section id="me-corresponde" class="mb-12">
+    <section id="me-corresponde" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Te da para revocar?</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Hay dos condiciones que podés chequear vos y otras que sólo puede confirmar BPS.
@@ -102,7 +102,7 @@
     </section>
 
     <!-- Steps -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">El trámite, paso a paso</h2>
       <StepList>
         <StepListItem v-for="s in AFAP_STEPS" :key="s.n" :n="s.n" :title="s.title">
@@ -115,7 +115,7 @@
     </section>
 
     <!-- ¿Desde qué sueldo va plata a la AFAP? -->
-    <section id="desde-que-sueldo" class="mb-12">
+    <section id="desde-que-sueldo" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Desde qué sueldo va plata a la AFAP?</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">{{ AFAP_TOPE_ANSWER }}</p>
 
@@ -270,7 +270,7 @@
     </section>
 
     <!-- ¿En qué está invertida la plata? -->
-    <section id="donde-esta-la-plata" class="mb-12">
+    <section id="donde-esta-la-plata" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         ¿En qué está invertida la plata y por qué no va afuera?
       </h2>
@@ -373,7 +373,7 @@
     </section>
 
     <!-- ¿Sobre qué te cobran? -->
-    <section id="que-te-cobran" class="mb-12">
+    <section id="que-te-cobran" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Sobre qué te cobra la AFAP?</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">{{ AFAP_FEE_MYTH }}</p>
 
@@ -451,13 +451,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="AFAP_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/guias/reforma-jubilatoria-uruguay-que-cambia')">

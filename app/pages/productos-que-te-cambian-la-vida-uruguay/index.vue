@@ -532,7 +532,7 @@ useSchemaOrg([
   font-weight: 600;
 }
 .vida-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .vida-section__title {
   margin-bottom: 8px;

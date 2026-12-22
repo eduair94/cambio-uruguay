@@ -448,13 +448,7 @@ useHead(() => ({
 
 /* ── Sections ── */
 .ine-section {
-  margin-top: 64px;
-}
-
-@media (max-width: 599px) {
-  .ine-section {
-    margin-top: 48px;
-  }
+  margin-top: var(--cu-section-gap);
 }
 
 .ine-block {
@@ -475,7 +469,7 @@ useHead(() => ({
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.4;
-  margin: 40px 0 16px;
+  margin: 32px 0 16px;
 }
 
 .ine-prose {

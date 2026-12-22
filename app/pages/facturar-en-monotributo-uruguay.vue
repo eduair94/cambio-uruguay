@@ -1,6 +1,6 @@
 <template>
   <VContainer class="mono-invoicing-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">EMPRESAS</VChip>
       <h1 class="cu-page-title mb-4">Facturar en Monotributo: talonario o factura electrónica</h1>
       <p class="cu-lead cu-ink-soft mb-6">
@@ -18,7 +18,7 @@
     </header>
 
     <!-- Los dos caminos -->
-    <section id="caminos" class="mb-12">
+    <section id="caminos" class="cu-gap-below">
       <h2 class="cu-section-title section-title">Los dos caminos, con sus costos reales</h2>
       <p class="section-intro">
         No compiten en igualdad de condiciones: uno es un gasto de imprenta que se repite cuando se
@@ -63,7 +63,7 @@
     </section>
 
     <!-- Calculadora -->
-    <section id="calculadora" class="mb-12">
+    <section id="calculadora" class="cu-gap-below">
       <h2 class="cu-section-title section-title">Cuánto te sale cada uno, con tus números</h2>
       <p class="section-intro">
         Ni las imprentas ni los facturadores publican tarifas: se cotiza caso por caso. Por eso acá
@@ -242,7 +242,7 @@
     </section>
 
     <!-- Montos 2026 -->
-    <section id="montos-2026" class="mb-12">
+    <section id="montos-2026" class="cu-gap-below">
       <h2 class="cu-section-title section-title">Cuánto se paga por mes en 2026</h2>
       <p class="section-intro">
         La cuota no depende de cuánto facturás: depende de si sumás FONASA, si tenés cónyuge o
@@ -382,7 +382,7 @@
     </section>
 
     <!-- Qué pasa si… -->
-    <section id="que-pasa-si" class="mb-12">
+    <section id="que-pasa-si" class="cu-gap-below">
       <h2 class="cu-section-title section-title">Qué pasa si…</h2>
       <p class="section-intro">
         Lo que se pregunta cuando el monotributo ya está abierto: no facturé, me excedí en la
@@ -442,7 +442,7 @@
     </section>
 
     <!-- Mitos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="cu-section-title section-title">Lo que se dice y lo que dice DGI</h2>
       <p class="section-intro">
         Media internet uruguaya afirma que desde 2025 el talonario murió para todos. Esa frase, para
@@ -462,7 +462,7 @@
     </section>
 
     <!-- Paso a paso -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="cu-section-title section-title">El trámite del talonario, en orden</h2>
       <p class="section-intro">
         El orden importa por un detalle chico: la constancia que DGI emite para imprimir vale
@@ -494,7 +494,7 @@
     </section>
 
     <!-- Palancas de costo -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="cu-section-title section-title">Cómo bajar el precio de verdad</h2>
       <p class="section-intro">
         Como el trámite ante DGI no cuesta nada, todo lo que pagás es precio de imprenta. Eso es una
@@ -564,7 +564,7 @@
     </section>
 
     <!-- Contexto del régimen -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="cu-section-title section-title">Para dimensionar el gasto</h2>
       <p class="section-intro">
         El talonario es un gasto de una vez; el aporte es todos los meses. En el Monotributo Social
@@ -584,13 +584,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="cu-section-title section-title section-title--tight">Preguntas frecuentes</h2>
       <FaqPanels :items="FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/que-empresa-abrir-uruguay')"> Qué empresa abrir </RowItem>
