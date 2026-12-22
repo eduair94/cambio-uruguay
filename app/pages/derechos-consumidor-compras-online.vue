@@ -125,7 +125,7 @@
 
     <!-- Reclamo template -->
     <section v-if="active" class="mb-8">
-      <h2 class="section-heading mb-1">{{ delivery.heading }}</h2>
+      <h2 class="section-heading mb-3">{{ delivery.heading }}</h2>
       <!-- La bajada dice a dónde va lo generado, y no siempre es al comercio: si el remedio elegido
            es concursal, el documento se presenta en el Juzgado (Ley 18.387 art. 95) y ahí la bajada
            pasa a ser una advertencia, no una instrucción de envío. -->

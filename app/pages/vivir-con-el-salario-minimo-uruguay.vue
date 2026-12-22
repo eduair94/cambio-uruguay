@@ -162,7 +162,7 @@
               </tr>
             </tbody>
           </VTable>
-          <p class="text-caption text-medium-emphasis mb-0">
+          <p class="text-caption text-medium-emphasis mt-0 mb-0">
             {{ forma.personas === 2 ? 'Dos sueldos mínimos, dos personas. ' : '' }}Comida, ropa y
             varios en el perfil austero del
             <NuxtLink :to="localePath('/herramientas/costo-de-vida')">costo de vida</NuxtLink>

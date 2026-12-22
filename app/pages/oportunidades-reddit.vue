@@ -202,7 +202,7 @@
       >
         Cargar más
       </VBtn>
-      <p v-else class="text-caption text-medium-emphasis">No hay más hilos.</p>
+      <p v-else class="text-caption text-medium-emphasis mt-0">No hay más hilos.</p>
       <VPagination
         v-if="pages > 1"
         :model-value="currentPage"

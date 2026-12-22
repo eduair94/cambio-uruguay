@@ -212,7 +212,7 @@
 
       <!-- Method -->
       <section class="mb-8">
-        <h2 class="section-heading mb-1">Cómo se arma esta página</h2>
+        <h2 class="section-heading mb-3">Cómo se arma esta página</h2>
         <VCard variant="flat" class="practica pa-5">
           <ul class="practica-list">
             <li>

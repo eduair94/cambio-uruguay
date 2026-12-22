@@ -264,7 +264,7 @@
 
     <!-- 6. Límites -->
     <section class="mb-10" aria-labelledby="limites">
-      <h2 id="limites" class="section-heading mb-1">Límites, y qué NO garantiza</h2>
+      <h2 id="limites" class="section-heading mb-3">Límites, y qué NO garantiza</h2>
       <VRow>
         <VCol v-for="limit in LIMITS" :key="limit.title" cols="12" md="6">
           <VCard variant="outlined" class="pa-4 h-100">
@@ -280,7 +280,7 @@
 
     <!-- 7. Ejemplos de uso -->
     <section class="mb-10" aria-labelledby="usos">
-      <h2 id="usos" class="section-heading mb-1">Tres llamadas para empezar</h2>
+      <h2 id="usos" class="section-heading mb-3">Tres llamadas para empezar</h2>
       <pre class="code-block"><code>{{ CURL_EXAMPLES }}</code></pre>
       <p class="text-body-2 mt-3 mb-0">
         Para series largas conviene filtrar por <code>country</code> + <code>market</code> +

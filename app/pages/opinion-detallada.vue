@@ -92,7 +92,7 @@
             <ul
               v-if="shots.length"
               ref="shotList"
-              class="review__shots"
+              class="review__shots mt-0"
               aria-label="Capturas elegidas"
             >
               <li v-for="(shot, index) in shots" :key="shot.id" class="review__shot">
