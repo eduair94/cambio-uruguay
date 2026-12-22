@@ -63,20 +63,18 @@ const shown = computed(() => (props.quotes ?? []).slice(0, Math.max(0, props.max
   padding: 6px 8px;
   background: rgba(var(--v-border-color), 0.08);
   color: rgb(var(--v-theme-on-surface));
-  opacity: 0.92;
   /* Reddit text is user-written: URLs and long tokens must never widen the card. */
   overflow-wrap: anywhere;
 }
 .reddit-quotes a:hover,
 .reddit-quotes a:focus-visible {
   background: rgba(var(--v-theme-primary), 0.1);
-  opacity: 1;
 }
 .q-text {
   display: block;
 }
 .q-mark {
-  opacity: 0.45;
+  opacity: 0.7;
 }
 .q-meta {
   display: block;

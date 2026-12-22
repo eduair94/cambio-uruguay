@@ -162,7 +162,7 @@
         </p>
       </v-card-item>
       <v-card-text>
-        <div v-for="m in myths" :key="m.name" class="mb-3">
+        <div v-for="(m, i) in myths" :key="m.name" :class="{ 'mt-3': i > 0 }">
           <div class="text-body-2 font-weight-medium">{{ m.name }}</div>
           <div class="text-body-2 text-medium-emphasis">{{ m.finding }}</div>
         </div>

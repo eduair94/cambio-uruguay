@@ -51,7 +51,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
         <template v-else-if="topChair">
           <div class="rig-head">
             <span>{{ t('chairTiers.strongestSignal') }}</span>
-            <VChip size="small" :color="tierColor(topChair.tier)" variant="flat">
+            <VChip size="small" :color="tierColor(topChair.tier)" variant="flat" class="tier-chip">
               Tier {{ topChair.tier }}
             </VChip>
           </div>
@@ -1169,6 +1169,10 @@ h1 {
   background: #ff8f00;
 }
 
+/* The five tier hues are light: white letters on them measured 3:1, dark ones pass 6:1. */
+.tier-chip {
+  color: #0b1320 !important;
+}
 .rig-head {
   display: flex;
   align-items: center;

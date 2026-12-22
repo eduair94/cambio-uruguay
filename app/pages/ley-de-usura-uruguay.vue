@@ -107,7 +107,7 @@
         <VListItemTitle class="font-weight-medium text-wrap">{{ r.titulo }}</VListItemTitle>
         <VListItemSubtitle class="d-block text-wrap text-body-2">
           {{ r.texto }}
-          <span class="text-caption text-medium-emphasis d-block">{{ r.articulo }}</span>
+          <span class="text-caption d-block">{{ r.articulo }}</span>
         </VListItemSubtitle>
       </VListItem>
     </VList>

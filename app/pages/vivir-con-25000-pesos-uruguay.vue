@@ -658,7 +658,7 @@
               :type="a.type"
               variant="tonal"
               density="comfortable"
-              class="mb-2"
+              :class="{ 'mt-2': i > 0 }"
             >
               {{ a.text }}
             </VAlert>

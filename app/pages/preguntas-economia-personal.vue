@@ -737,7 +737,7 @@ useHead(() => ({
 }
 
 .source-index__list small {
-  color: rgba(var(--v-theme-on-surface), 0.58);
+  color: rgba(var(--v-theme-on-surface), 0.66);
   font-size: 0.75rem;
 }
 

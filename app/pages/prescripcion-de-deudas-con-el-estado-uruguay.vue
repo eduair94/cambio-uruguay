@@ -26,7 +26,9 @@
           <VCard variant="flat" class="cu-panel pa-5 h-100 d-flex flex-column">
             <div class="regime-h mb-2">{{ r.label }}</div>
             <p class="regime-who mb-3">{{ r.who }}</p>
-            <p class="mb-3 text-medium-emphasis flex-grow-1">{{ r.rule }}</p>
+            <p class="text-medium-emphasis flex-grow-1" :class="r.to ? 'mb-3' : 'mb-0'">
+              {{ r.rule }}
+            </p>
             <VBtn
               v-if="r.to"
               :to="localePath(r.to)"

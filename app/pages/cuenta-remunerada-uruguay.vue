@@ -1402,10 +1402,12 @@ function fmtDate(iso: string): string {
 .cons li > .v-icon {
   margin-top: 0.25rem;
 }
+.tips li:not(:last-child) {
+  margin-bottom: 0.85rem;
+}
 .tips li {
   display: flex;
   align-items: flex-start;
-  margin-bottom: 0.85rem;
   font-size: 0.92rem;
   line-height: 1.6;
 }

@@ -150,7 +150,12 @@
           <VCard variant="flat" class="cu-surface pa-5 h-100 d-flex flex-column">
             <div class="text-overline mb-2">{{ lever.norm }}</div>
             <p class="lever-label font-weight-medium mb-2">{{ lever.label }}</p>
-            <p class="lever-detail text-body-2 text-medium-emphasis mb-4">{{ lever.detail }}</p>
+            <p
+              class="lever-detail text-body-2 text-medium-emphasis"
+              :class="lever.to ? 'mb-4' : 'mb-0'"
+            >
+              {{ lever.detail }}
+            </p>
             <VBtn
               v-if="lever.to"
               :to="localePath(lever.to)"
