@@ -36,3 +36,11 @@ describe('conversor de UI: copiar el resultado', () => {
     expect(fn.slice(write, tracked)).toMatch(/catch \{[\s\S]*return/)
   })
 })
+
+describe('los campos del conversor de UI', () => {
+  it('admiten la coma: «1,5» no puede quedar en 15 ni «10.000,50» en 10', () => {
+    expect(page).toMatch(/<DecimalField\s+v-model="amount"\s+thousands/)
+    expect(page).toMatch(/<DecimalField\s+v-model="uiValue"/)
+    expect(page).not.toContain('type="number"')
+  })
+})
