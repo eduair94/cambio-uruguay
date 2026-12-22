@@ -63,12 +63,20 @@ export function captionTitle(lines: readonly string[]): string {
 
 // --- Rejection -------------------------------------------------------------------------------
 
-export function captionRejection(text: string): string | null {
+/** The advert itself says the home is taken, in the words publishers edit into it. */
+export function takenStatus(text: string): "reservado" | "alquilado" | null {
   const flat = flatten(text);
-  if (/\bno\s+disponible\b/.test(flat)) return "no disponible";
   // "cochera reservada", "lugar reservado para moto" describe the dwelling, not its status.
   if (/(?<!\b(?:cochera|lugar|garaje|garage|estacionamiento|espacio|sitio)\s)\breservad[oa]s?\b/.test(flat)) return "reservado";
   if (/\balquilad[oa]s?\b/.test(flat)) return "alquilado";
+  return null;
+}
+
+export function captionRejection(text: string): string | null {
+  const flat = flatten(text);
+  if (/\bno\s+disponible\b/.test(flat)) return "no disponible";
+  const taken = takenStatus(text);
+  if (taken) return taken;
   if (/\btraspaso\b/.test(flat)) return "traspaso";
   if (/\b(?:busco|buscamos|necesito|solicito)\b/.test(flat)) return "busco";
   if (/\b(?:vendo|venta|se vende|permuta|remato)\b/.test(flat) && !/\balquil/.test(flat)) return "venta";
