@@ -4,9 +4,11 @@ export interface ChartInk {
   borderColor: string
 }
 
+type Part = Record<string, unknown>
+type Axis = Part & { ticks?: Part; grid?: Part; border?: Part; title?: Part }
+
 /**
- * Chart.js paints ticks, legend and axis titles with `options.color` and gridlines with
- * `options.borderColor`, and out of the box those are #666 and 10 % black: axes nobody could read
+ * Out of the box Chart.js paints a chart in #666 with 10 % black gridlines: axes nobody could read
  * on the dark theme, on every page that did not write its own colours. The canvas cannot inherit
  * CSS, so the wrapper (`.chart-container`) declares both as theme tokens and they are read here.
  */
@@ -15,7 +17,27 @@ export function chartInk(wrapper: Element): ChartInk {
   return { color: style.color, borderColor: style.borderTopColor }
 }
 
-/** The page's options over the theme's ink: a page that sets its own colour keeps it. */
-export function withChartInk<T extends object>(wrapper: Element, options: T): ChartInk & T {
-  return { ...chartInk(wrapper), ...options }
+/**
+ * The page's options over the theme's ink: a page that sets its own colour keeps it.
+ *
+ * The legend reads `options.color`, but the axes do NOT: Chart.js routes ticks, titles and
+ * gridlines to the library-wide defaults, so each axis gets the ink written on it. `x` and `y` are
+ * always there, declared by the page or not.
+ */
+export function withChartInk<T extends object>(wrapper: Element, options: T) {
+  const { color, borderColor } = chartInk(wrapper)
+  const declared = (options as { scales?: Record<string, Axis | undefined> }).scales ?? {}
+  const scales = Object.fromEntries(
+    Object.entries({ x: {}, y: {}, ...declared }).map(([id, axis = {}]: [string, Axis?]) => [
+      id,
+      {
+        ...axis,
+        ticks: { color, ...axis.ticks },
+        title: { color, ...axis.title },
+        grid: { color: borderColor, ...axis.grid },
+        border: { color: borderColor, ...axis.border },
+      },
+    ])
+  )
+  return { color, borderColor, ...options, scales }
 }
