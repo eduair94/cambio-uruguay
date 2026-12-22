@@ -47,6 +47,45 @@ export function reconcileLocationIds(
   return { currentStatusById, idsToClose };
 }
 
+const sameText = (value: unknown): string =>
+  locationSlug(String(value ?? ""));
+
+/** El BCU cambió la dirección de una sucursal ya guardada: su punto del mapa es el del local viejo. */
+export function branchAddressChanged(storedAddress: unknown, currentAddress: unknown): boolean {
+  const before = sameText(storedAddress);
+  const now = sameText(currentAddress);
+  return !!before && !!now && before !== now;
+}
+
+export interface BranchPoint {
+  latitude: number;
+  longitude: number;
+  source: "google-geocode" | "research";
+}
+
+/**
+ * Qué coordenadas escribir en `bcu_suc`. Un punto verificado a mano (`research`) manda siempre; uno
+ * geocodificado sólo completa lo que falta, para no pisar uno cargado a mano. Si la sucursal se
+ * mudó, el punto guardado ya no vale: se reemplaza o se borra, porque un local dibujado en la
+ * dirección que dejó es peor que uno sin dibujar. `point: null` es «se buscó y no hay»; sin `point`
+ * (los bancos, que nadie geocodifica) no se borra nada.
+ */
+export function branchCoordsUpdate(
+  stored: { Direccion?: unknown; latitude?: unknown; longitude?: unknown } | undefined,
+  currentAddress: unknown,
+  point?: BranchPoint | null
+): Record<string, unknown> {
+  const moved = branchAddressChanged(stored?.Direccion, currentAddress);
+  const hasPoint = !!(Number(stored?.latitude) && Number(stored?.longitude));
+  const stale = moved ? { map: null } : {};
+  if (point && Number.isFinite(point.latitude) && Number.isFinite(point.longitude)) {
+    if (point.source === "research" || moved || !hasPoint) {
+      return { ...stale, latitude: point.latitude, longitude: point.longitude, coordsSource: point.source };
+    }
+  }
+  return moved && hasPoint && point === null ? { ...stale, latitude: null, longitude: null, coordsSource: null } : {};
+}
+
 export function locationSlug(value: string): string {
   return value
     .normalize("NFD")

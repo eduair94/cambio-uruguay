@@ -28,6 +28,8 @@ export interface StoredBranch extends BranchDetail {
   geo: BranchGeo | null;
   /** Último intento de geocodificar sin éxito, para no reintentar todos los días. */
   geoFailedAt?: string | null;
+  /** Última vez que el BCU le cambió la dirección: un pin a mano anterior a esto ya no vale. */
+  movedAt?: string | null;
 }
 
 export interface StoredInstitution {
@@ -194,6 +196,7 @@ export function diffRegistry({ prev, fetched, listsComplete, now }: DiffInput): 
           // Una mudanza invalida el punto del mapa: se vuelve a geocodificar.
           geo: moved ? null : was.geo,
           geoFailedAt: moved ? null : was.geoFailedAt ?? null,
+          ...(moved ? { movedAt: now } : {}),
         });
       }
       for (const gone of oldByN.values()) {

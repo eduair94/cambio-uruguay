@@ -199,7 +199,7 @@ class CambioInfo extends Cambio {
   }
   async get_distances(latitude: number, longitude: number) {
     const sucs = await this.db_suc.allEntries({
-      latitude: { $exists: true },
+      latitude: { $exists: true, $ne: null },
       status: { $ne: 0 },
     });
     let origins = {};

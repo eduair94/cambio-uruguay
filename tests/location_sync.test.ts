@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  branchAddressChanged,
+  branchCoordsUpdate,
   locationSlug,
   reconcileLocationIds,
 } from "../classes/location_sync";
@@ -44,5 +46,34 @@ describe("location reconciliation", () => {
     expect(locationSlug("Nueva Sucursal San José")).toBe(
       "nueva-sucursal-san-jose"
     );
+  });
+});
+
+// Indumex Colonia (2558-10), 21/12/2026: el BCU la pasó del shopping a la terminal y el mapa la
+// siguió dibujando en el shopping, a un kilómetro.
+describe("branchCoordsUpdate", () => {
+  const stored = { Direccion: "Acceso Estacionamiento (LUC Nº 3)", latitude: -34.4656, longitude: -57.8348 };
+  const terminal = "Terminal de Ómnibus de Colonia - Buenos Aires S/N";
+  const google = { latitude: -34.4725, longitude: -57.8427, source: "google-geocode" as const };
+
+  it("no confunde un cambio de tildes o signos con una mudanza", () => {
+    expect(branchAddressChanged("Sarandí 556 - ", "SARANDI 556")).toBe(false);
+    expect(branchAddressChanged("", terminal)).toBe(false);
+    expect(branchAddressChanged(stored.Direccion, terminal)).toBe(true);
+  });
+
+  it("una mudanza reemplaza el punto viejo, o lo borra si no hay uno nuevo", () => {
+    expect(branchCoordsUpdate(stored, terminal, google)).toMatchObject({ latitude: -34.4725, longitude: -57.8427 });
+    expect(branchCoordsUpdate(stored, terminal, null)).toMatchObject({ latitude: null, longitude: null });
+  });
+
+  it("sin nadie que geocodifique (los bancos) no borra el punto", () => {
+    expect(branchCoordsUpdate(stored, terminal)).toEqual({});
+  });
+
+  it("sin mudanza, Google sólo completa lo que falta y el pin a mano manda", () => {
+    expect(branchCoordsUpdate(stored, stored.Direccion, google)).toEqual({});
+    expect(branchCoordsUpdate({ Direccion: terminal }, terminal, google)).toMatchObject({ coordsSource: "google-geocode" });
+    expect(branchCoordsUpdate(stored, stored.Direccion, { ...google, source: "research" })).toMatchObject({ coordsSource: "research", latitude: -34.4725 });
   });
 });

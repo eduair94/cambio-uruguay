@@ -7,7 +7,7 @@ import { CambioObj } from "../interfaces/Cambio";
 import { implausibleReason, rateKey, shouldAlert } from "./rate_plausibility";
 import { notifyAdmin } from "./notify";
 import { MongooseServer, Schema } from "./database";
-import { reconcileLocationIds } from "./location_sync";
+import { branchCoordsUpdate, reconcileLocationIds, type BranchPoint } from "./location_sync";
 import {
   detectRateChanges,
   loadLatestRateStates,
@@ -162,7 +162,7 @@ abstract class Cambio {
    */
   async applyBcuBranches(
     intNumber: string,
-    details: Array<{ n: string; sucursal: Record<string, unknown>; latitude?: number; longitude?: number }>,
+    details: Array<{ n: string; sucursal: Record<string, unknown>; point?: BranchPoint | null }>,
     bcu: string
   ): Promise<string[]> {
     if (details.length === 0) {
@@ -179,14 +179,11 @@ abstract class Cambio {
     const existingById = new Map(existing.map((e: any) => [e.id, e]));
     const verifiedAt = new Date();
     const departments: string[] = [];
-    for (const { n, sucursal, latitude, longitude } of details) {
+    for (const { n, sucursal, point } of details) {
       const department = sucursal.Departamento as string | undefined;
       const id = intNumber + "-" + n;
       const status = reconciliation.currentStatusById.get(id) ?? 1;
       const stored: any = existingById.get(id);
-      // Coordenadas: sólo se completan si la sucursal no tenía (nunca se pisa una cargada a mano).
-      const fillCoords =
-        Number.isFinite(latitude) && Number.isFinite(longitude) && !(Number(stored?.latitude) && Number(stored?.longitude));
       await this.db_suc.getAnUpdateEntryAlt(
         { id },
         {
@@ -196,7 +193,7 @@ abstract class Cambio {
           source: "bcu",
           sourceUrl: bcu,
           sourceLastSeenAt: verifiedAt,
-          ...(fillCoords ? { latitude, longitude, coordsSource: "google-geocode" } : {}),
+          ...branchCoordsUpdate(stored, sucursal.Direccion, point),
           ...(status === 1 ? { closedAt: null, closedSource: null } : {}),
         }
       );

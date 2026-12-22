@@ -8,11 +8,12 @@
 //  5. y para las instituciones seguidas que no están en esas dos listas (los bancos), corre la
 //     lectura de siempre (`getLocations`).
 import type { Cambio } from "../cambio";
+import { branchAddressChanged, type BranchPoint } from "../location_sync";
 import { locationOrigins, origins } from "../origins";
 import { diffRegistry, isListComplete, type FetchedInstitution, type StoredBranch } from "./diff";
 import { bcuRegistryClient, fetchBranches, fetchInstitution, fetchRegistryList, institutionUrl, REGISTRY_LISTS, sleep } from "./fetch";
 import { geocodeBranch } from "./geocode";
-import { closedResearchOrigins, loadResearch } from "./research";
+import { branchPin, closedResearchOrigins, loadResearch } from "./research";
 import type { BranchDetail, RegistryCategory } from "./parse";
 import { appendEvents, loadInstitutions, loadRegistryMeta, saveInstitutions, saveRegistryMeta, type RegistryMeta, type StoredInstitutionDoc } from "./store";
 
@@ -108,7 +109,9 @@ export async function refreshRegistry(opts: RefreshOptions = {}): Promise<Regist
     return { ...i, origin: list[0] ?? null, origins: list };
   });
 
-  // Puntos del mapa: primero el que `bcu_suc` ya tenía, después Google con presupuesto.
+  // Puntos del mapa: el pin a mano, si no el que `bcu_suc` ya tenía (salvo que sea de la dirección
+  // anterior: `bcu_suc` se escribe recién más abajo), y después Google con presupuesto.
+  const research = loadResearch();
   const { cambio_info } = await import("../cambioInfo");
   const sucs: any[] = await cambio_info.getAllMarkets();
   const sucById = new Map(sucs.map((s) => [String(s.id), s]));
@@ -117,11 +120,11 @@ export async function refreshRegistry(opts: RefreshOptions = {}): Promise<Regist
   const retryBefore = Date.now() - GEO_RETRY_DAYS * 86400e3;
   for (const inst of docs) {
     for (const b of inst.branches as StoredBranch[]) {
-      if (b.status !== "active" || b.geo) continue;
+      if (b.status !== "active" || b.geo || branchPin(b, research[inst.nroinst]?.pins)) continue;
       const suc = sucById.get(`${inst.nroinst}-${b.n}`);
       const lat = Number(suc?.latitude);
       const lng = Number(suc?.longitude);
-      if (lat && lng && Number.isFinite(lat) && Number.isFinite(lng)) {
+      if (lat && lng && Number.isFinite(lat) && Number.isFinite(lng) && !branchAddressChanged(suc?.Direccion, b.address)) {
         b.geo = { lat, lng, source: "bcu_suc", query: "", formatted: String(suc?.Direccion || ""), at: now };
         continue;
       }
@@ -156,12 +159,19 @@ export async function refreshRegistry(opts: RefreshOptions = {}): Promise<Regist
             // Ya leída en esta corrida: se escribe sin volver a pedir nada al BCU.
             if (!f.branches || f.branches.length === 0) continue;
             const stored = docById.get(nroinst);
-            const geoByN = new Map((stored?.branches ?? []).map((b) => [b.n, b.geo]));
+            const storedByN = new Map((stored?.branches ?? []).map((b) => [b.n, b]));
+            const pins = research[nroinst]?.pins;
             await exchange.applyBcuBranches(
               nroinst,
               f.branches.map((b) => {
-                const geo = geoByN.get(b.n);
-                return { n: b.n, sucursal: rawSucursal(nroinst, b), ...(geo?.source === "google-geocode" ? { latitude: geo.lat, longitude: geo.lng } : {}) };
+                const geo = storedByN.get(b.n)?.geo;
+                const pin = branchPin(storedByN.get(b.n) ?? b, pins);
+                const point: BranchPoint | null = pin
+                  ? { latitude: pin.lat, longitude: pin.lng, source: "research" }
+                  : geo?.source === "google-geocode"
+                    ? { latitude: geo.lat, longitude: geo.lng, source: "google-geocode" }
+                    : null;
+                return { n: b.n, sucursal: rawSucursal(nroinst, b), point };
               }),
               institutionUrl(nroinst)
             );
@@ -181,7 +191,7 @@ export async function refreshRegistry(opts: RefreshOptions = {}): Promise<Regist
   // Negocios que la investigación dio por cerrados (sin scraper activo): fuera del mapa.
   if (opts.syncTracked !== false && !opts.dryRun) {
     const { cambio_info } = await import("../cambioInfo");
-    for (const { nroinst, origin } of closedResearchOrigins(loadResearch(), new Set(Object.keys(origins)))) {
+    for (const { nroinst, origin } of closedResearchOrigins(research, new Set(Object.keys(origins)))) {
       try {
         const closed = await cambio_info.retireOriginBranches(origin, "research", institutionUrl(nroinst));
         if (closed > 0) log(`${origin}: ${closed} sucursal(es) fuera del mapa (negocio cerrado según research.json)`);

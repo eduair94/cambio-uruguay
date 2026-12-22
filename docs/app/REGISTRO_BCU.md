@@ -24,7 +24,8 @@ Las listas son grillas de ASP.NET **paginadas de a 30 por postback** (`__doPostB
 Hasta este job, `bcu_suc` (lo que dibuja `/mapa` y las páginas de sucursales) sólo se actualizaba cuando una persona corría `npm run get_locations`, y una sucursal nueva entraba sin coordenadas, o sea invisible en el mapa. Ahora el job:
 
 1. escribe `bcu_suc` de cada casa seguida con la MISMA reconciliación de `get_locations` (`Cambio.applyBcuBranches`), sin volver a pedir las sucursales; las instituciones seguidas que no están en las dos listas (los bancos) siguen con `getLocations()`;
-2. geocodifica las sucursales sin punto por el proxy de Google del sitio, hasta 60 por corrida, con la regla de alquileres (`acceptGeocode`) más una propia: el departamento de la respuesta tiene que ser el del BCU. Una sucursal que no pasa se reintenta a los 30 días; una mudanza borra el punto. Nunca pisa coordenadas cargadas a mano.
+2. geocodifica las sucursales sin punto por el proxy de Google del sitio, hasta 60 por corrida, con la regla de alquileres (`acceptGeocode`) más una propia: el departamento de la respuesta tiene que ser el del BCU. Una sucursal que no pasa se reintenta a los 30 días; una mudanza borra el punto, también el de `bcu_suc` (hasta el 22/12/2026 se volvía a tomar de ahí el del local viejo: Indumex Colonia siguió dibujada en el shopping después de pasar a la terminal). Sin mudanza, nunca pisa coordenadas cargadas a mano;
+3. escribe en `bcu_suc` los `pins` de `research.json`, que le ganan a cualquier otro punto. Un pin con `checkedAt` anterior a la última mudanza (`movedAt` de la sucursal) deja de valer.
 
 ## Lo que el BCU no dice: `research.json`
 
