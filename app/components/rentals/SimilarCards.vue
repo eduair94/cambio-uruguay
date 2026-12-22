@@ -83,14 +83,11 @@ const specs = (entry: RentalPublicProperty) =>
   border-radius: 12px;
   overflow: hidden;
   background: rgb(var(--v-theme-surface));
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease;
+  transition: box-shadow 180ms ease;
 }
 /* Sólo con puntero que flota: en el teléfono el toque dejaba la tarjeta levantada al volver atrás. */
 @media (hover: hover) {
   .rental-similar-cards li:hover {
-    transform: translateY(-3px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
   }
 }
@@ -157,9 +154,6 @@ const specs = (entry: RentalPublicProperty) =>
 @media (prefers-reduced-motion: reduce) {
   .rental-similar-cards li {
     transition: none;
-  }
-  .rental-similar-cards li:hover {
-    transform: none;
   }
 }
 </style>

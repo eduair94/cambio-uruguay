@@ -620,26 +620,18 @@ useHead(() => ({
 
 /* Card hover effects - optimized */
 .exchange-house-card {
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-  will-change: transform, box-shadow;
+  transition: box-shadow 0.2s ease;
 }
 
 .exchange-house-card:hover {
-  transform: translateY(-2px);
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15) !important;
 }
 
 .location-card {
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-  will-change: transform, box-shadow;
+  transition: box-shadow 0.2s ease;
 }
 
 .location-card:hover {
-  transform: translateY(-1px);
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1) !important;
 }
 </style>

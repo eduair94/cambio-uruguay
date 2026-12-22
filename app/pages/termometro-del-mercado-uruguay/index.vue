@@ -893,12 +893,9 @@ useHead(() => ({
   background: rgb(var(--v-theme-surface));
   color: inherit;
   text-decoration: none;
-  transition:
-    transform 0.24s cubic-bezier(0.2, 0, 0, 1),
-    box-shadow 0.24s cubic-bezier(0.2, 0, 0, 1);
+  transition: box-shadow 0.24s cubic-bezier(0.2, 0, 0, 1);
 }
 .report-link:hover {
-  transform: translateY(-3px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
 .report-link__text {

@@ -86,7 +86,7 @@ describe('los datos del directorio solar', () => {
 describe('el rango de USD por kWp', () => {
   it('sale sólo de sistemas instalados de 3 a 6 kWp', () => {
     const band = solarBandReference()!
-    expect(band).toEqual({ min: 1264, max: 2440, n: 7, sellers: 5, withVat: 3 })
+    expect(band).toEqual({ min: 1264, max: 2440, n: 6, sellers: 4, withVat: 3 })
     for (const system of SOLAR_SYSTEMS) {
       if (system.band3to6) expect(system.installed, system.id).toBe(true)
       // Un precio por kWp fuera del tramo se leería como comparable, y no lo es.

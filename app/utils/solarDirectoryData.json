@@ -1894,15 +1894,12 @@
       "from": false,
       "currency": "USD",
       "vat": "sin-aclarar",
-      "installed": true,
-      "uteProcess": true,
-      "band3to6": true,
-      "usdPerKwp": {
-        "min": 1549,
-        "max": 1549
-      },
-      "kwpBasis": "kWp publicado",
-      "note": "El alcance sale del resumen de un buscador, no de la publicación. Traslado a Montevideo y área metropolitana.",
+      "installed": false,
+      "uteProcess": false,
+      "band3to6": false,
+      "usdPerKwp": null,
+      "kwpBasis": null,
+      "note": "Traslado a Montevideo y área metropolitana.",
       "url": "https://www.mercadolibre.com.uy/sistema-solar-fotovoltaico-on-grid-casa-51-kwp/up/MLUU3435917394",
       "checkedAt": "2026-12-21"
     },
