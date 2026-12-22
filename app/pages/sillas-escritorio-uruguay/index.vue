@@ -2329,14 +2329,9 @@ h1 {
 }
 
 @media (max-width: 599px) {
-  .chair-page {
-    margin-inline: -12px;
-  }
-
   .chair-hero {
     gap: 34px;
     padding: 26px 18px 22px;
-    border-radius: 0 0 16px 16px;
   }
 
   .hero-lead {

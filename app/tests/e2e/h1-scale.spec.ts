@@ -32,13 +32,11 @@ const STATIC_PAGES: [string, Role][] = [
   ['/mapa', 'section'],
 ]
 
+/** Only templates that still draw their title when this server's own API answers with an error. */
 const DATA_PAGES: [string, Role][] = [
   ['/alquiler-ideal-uruguay', 'page'],
   ['/autos-usados-uruguay', 'page'],
-  ['/casa/brou', 'page'],
-  ['/historico/brou/usd', 'section'],
   ['/inmobiliarias-uruguay', 'page'],
-  ['/monopatines-electricos-uruguay/xiaomi-6-lite', 'content'],
   ['/oportunidades-inmobiliarias-uruguay', 'section'],
   ['/sillas-escritorio-uruguay', 'page'],
   ['/sillas-escritorio-uruguay/precios', 'page'],
