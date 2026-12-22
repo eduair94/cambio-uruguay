@@ -3851,6 +3851,26 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Relevado a mano (utils/solarDirectoryData.json), con la fecha de revisión en la página. Sólo
+        // en español: la canónica es la URL española.
+        to: '/paneles-solares-uruguay',
+        labelKey: 'nav.panelesSolares',
+        icon: 'mdi-solar-power-variant-outline',
+        priority: 0.8,
+        changefreq: 'monthly',
+        fresh: true,
+        keywords: [
+          'paneles solares uruguay',
+          'paneles solares precio uruguay',
+          'cuanto cuesta instalar paneles solares',
+          'instaladores de paneles solares',
+          'energia solar fotovoltaica uruguay',
+          'empresas de energia solar uruguay',
+          'microgeneracion ute',
+          'kit solar uruguay',
+        ],
+      },
+      {
         to: '/meal-prep-uruguay',
         labelKey: 'nav.mealPrep',
         icon: 'mdi-food-takeout-box-outline',

@@ -170,7 +170,7 @@ describe('GET /api/directorios', () => {
 
   it('si no se pudo leer NINGUNA cifra relevada, la respuesta no se cachea', async () => {
     const { cifras } = await handler({})
-    expect(Object.keys(cifras).sort()).toEqual(['apps', 'casas', 'couriers', 'tarjetas'])
+    expect(Object.keys(cifras).sort()).toEqual(['apps', 'casas', 'couriers', 'solar', 'tarjetas'])
     expect(cacheControl()).toBe('no-store')
   })
 })
