@@ -48,7 +48,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-22',
     kind: 'nuevo',
     title: 'Calculadora de paneles solares',
-    body: 'Subí tu factura de UTE, o escribí tus kWh o lo que pagás de luz por mes, y te dice si te conviene poner paneles, cuántos, cuánto ahorrarías por mes y en cuántos años los recuperás. Si no te conviene, también lo dice.',
+    body: 'Subí el recibo de UTE, o escribí tus kWh o lo que pagás de luz por mes, y te dice si te conviene poner paneles, cuántos, cuánto ahorrarías por mes y en cuántos años los recuperás. Si no te conviene, también lo dice.',
     to: '/herramientas/calculadora-paneles-solares',
   },
   {
