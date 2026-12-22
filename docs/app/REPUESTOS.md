@@ -52,6 +52,11 @@ la query (`noindex, follow`). `?marca=` en la general redirige a la página de l
 cerradas a los rastreadores de IA (`PARTS_FILTERS_DISALLOW` en `nuxt.config.ts`) y la tabla de precios enlaza
 cada pieza con `nofollow`: el día del estreno pidieron 1.240 en 19 minutos.
 
+**Mismo diseño que `/autos-usados-uruguay`.** Encabezado con «Fuentes y cobertura» y «Guardados», filtros y
+grilla enseguida, y debajo de la lista las marcas, los precios por pieza (en la página de cada marca) y los
+textos. `components/repuestos/Directory.vue` tiene varias raíces a propósito: dentro de un `<div>` el layout
+cortaba la grilla a 1224 px y en 2560 quedaban 800 vacíos a la derecha (`wideDirectories.test.ts`).
+
 **Selección múltiple.** `modelo`, `sistema`, `pieza`, `estado`, `lado`, `posicion` y `vendedor`
 (`CAR_PARTS_MULTI_KEYS`) aceptan varias opciones: viajan en un texto separado por comas y en orden fijo
 (`pieza=capot,puerta`), con las mismas funciones que computadoras (`app/utils/multiFilter.ts`) y el mismo

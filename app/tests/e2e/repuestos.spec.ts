@@ -12,7 +12,7 @@ import type {
 // width is captured in both themes.
 const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
 const HUB = '/repuestos-de-autos-uruguay'
-const WIDTHS = [360, 740, 1440]
+const WIDTHS = [360, 740, 1440, 2560]
 
 test.setTimeout(150_000)
 test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
@@ -224,6 +224,18 @@ async function expectNoSideScroll(page: Page) {
   expect(overflow.page).toBeLessThanOrEqual(1)
 }
 
+/** A wide screen is for the grid: its right edge is the frame's, not the 1224px of the text. */
+async function expectGridFillsFrame(page: Page) {
+  const gap = await page.evaluate(() => {
+    const right = (selector: string) =>
+      document.querySelector(selector)!.getBoundingClientRect().right
+    const container = document.querySelector('.container_custom--wide > .v-container')!
+    const inner = right('.container_custom--wide > .v-container')
+    return inner - parseFloat(getComputedStyle(container).paddingRight) - right('.cars-layout')
+  })
+  expect(Math.abs(gap)).toBeLessThanOrEqual(1)
+}
+
 /** Which car, which side and which OEM number decide whether a part fits: never cut with an ellipsis. */
 async function expectFitLinesWhole(page: Page) {
   const cut = await page.evaluate(() =>
@@ -254,6 +266,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByText('Desde 2013')).toBeVisible()
       await expect(page.getByText('A consultar', { exact: true })).toBeVisible()
       await expectNoSideScroll(page)
+      await expectGridFillsFrame(page)
       await expectFitLinesWhole(page)
       await shot(page, `hub-${width}-${theme}`, true)
 
@@ -264,8 +277,8 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page).toHaveURL(new RegExp(`${HUB}/chevrolet$`))
       await expect(page.locator('h1')).toHaveText('Repuestos Chevrolet en Uruguay')
       await expect(page.getByTestId('cr-cars-link')).toContainText('2.210')
-      await page.getByRole('button', { name: /Cuánto se pide por cada pieza/ }).click()
       await expect(page.getByTestId('cr-piece-prices')).toBeVisible()
+      await expectGridFillsFrame(page)
       await expectNoSideScroll(page)
       await shot(page, `marca-${width}-${theme}`, true)
     })
