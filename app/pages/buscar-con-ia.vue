@@ -10,9 +10,7 @@
     />
 
     <div class="text-overline text-medium-emphasis mb-2">Asistentes de IA · MCP</div>
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      Buscá alquiler, auto o productos con tu IA
-    </h1>
+    <h1 class="cu-page-title mb-3">Buscá alquiler, auto o productos con tu IA</h1>
     <p class="text-body-1 mb-4" style="max-width: 68ch">
       Conectá Claude, ChatGPT o tu editor a los datos de este sitio y pedile lo que necesitás con
       tus palabras: «somos dos, trabajamos en el Centro, tenemos un perro y hasta $ 35.000». La IA

@@ -2,7 +2,7 @@
   <VContainer class="feriados-anio py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">FERIADOS</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
+      <h1 class="cu-page-title mb-4">
         Feriados 2027 en Uruguay: calendario con las 15 fechas y los 6 fines de semana largos
       </h1>
       <p class="lead mb-6">

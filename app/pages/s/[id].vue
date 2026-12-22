@@ -119,7 +119,7 @@ defineOgImageComponent('Shared', {
         <VIcon size="20" aria-hidden="true">mdi-link-variant</VIcon>
         {{ t('shared') }}
       </p>
-      <h1 id="shared-title" class="shared-page__title">{{ shared.title }}</h1>
+      <h1 id="shared-title" class="cu-content-title shared-page__title">{{ shared.title }}</h1>
       <p class="shared-page__description">{{ description }}</p>
 
       <div class="shared-page__actions">
@@ -144,7 +144,7 @@ defineOgImageComponent('Shared', {
     </article>
 
     <section v-else class="shared-page__preview" aria-labelledby="shared-error">
-      <h1 id="shared-error" class="shared-page__title">{{ title }}</h1>
+      <h1 id="shared-error" class="cu-content-title shared-page__title">{{ title }}</h1>
       <p class="shared-page__description">
         {{ t(missing ? 'unavailableHelp' : 'failedHelp') }}
       </p>
@@ -184,13 +184,7 @@ defineOgImageComponent('Shared', {
 
 .shared-page__title {
   margin: 0;
-  font-family: Sora, sans-serif;
-  font-size: clamp(1.75rem, 4.8vw, 2.75rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 
 .shared-page__description {

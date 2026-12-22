@@ -25,7 +25,7 @@ FIRST VIEWPORT: migas, foto, H1, "nuevo desde" con vendedores, la franja de fich
       </div>
       <div class="modelo-hero__text">
         <p class="modelo-hero__eyebrow">{{ variantLabel }} · {{ model.listings }} avisos</p>
-        <h1 class="modelo-hero__title">{{ model.name }}: precio en Uruguay</h1>
+        <h1 class="cu-content-title modelo-hero__title">{{ model.name }}: precio en Uruguay</h1>
         <p class="lead">
           <template v-if="model.newBand">
             Nuevo desde
@@ -518,12 +518,6 @@ useHead(() => {
 /* Content Title: el nombre del modelo es contenido, no un rótulo nuestro (DESIGN.md). */
 .modelo-hero__title {
   margin: 4px 0 0;
-  max-width: 28ch;
-  font-size: clamp(1.5rem, 3vw, 2.125rem);
-  font-weight: 300;
-  line-height: 1.14;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .lead {
   max-width: 64ch;

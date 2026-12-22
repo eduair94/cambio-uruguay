@@ -18,9 +18,7 @@
         <VIcon start size="small">mdi-home-percent-outline</VIcon>
         IRPF Y ALQUILER
       </VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        Crédito fiscal de IRPF por alquiler en Uruguay
-      </h1>
+      <h1 class="cu-page-title mb-4">Crédito fiscal de IRPF por alquiler en Uruguay</h1>
       <p class="text-body-1 rent-credit-intro mb-4">
         Si alquilás tu vivienda permanente podés imputar el
         <strong>{{ RENT_CREDIT_PERCENT }} %</strong> del alquiler al pago de tu IRPF. Las dos cosas

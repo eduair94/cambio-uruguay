@@ -14,7 +14,7 @@
               </v-avatar>
               <div class="flex-grow-1">
                 <ShareButtons corner :url="canonicalUrl" :text="metaTitle" />
-                <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
+                <h1 class="cu-page-title text-white mb-2">
                   {{ $t('frontera.h1', { currency: currencyName, department: departmentTitle }) }}
                 </h1>
                 <p class="text-body-1 text-grey-lighten-2 mb-0 frontera-intro">

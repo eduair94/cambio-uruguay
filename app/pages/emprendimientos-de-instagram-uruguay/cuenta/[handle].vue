@@ -25,7 +25,7 @@ fichas finas no suman. Se comparte y se navega; el directorio y los rubros son l
         initial
       }}</span>
       <div class="emp-profile__text">
-        <h1 class="emp-profile__name">{{ listing.name }}</h1>
+        <h1 class="cu-content-title emp-profile__name">{{ listing.name }}</h1>
         <p class="emp-profile__handle notranslate" translate="no">@{{ listing.handle }}</p>
         <p class="emp-profile__meta">
           <span v-if="rubroInfo">{{ rubroInfo.label }}</span>
@@ -367,12 +367,7 @@ useHead({
   min-width: 0;
 }
 .emp-profile__name {
-  font-size: clamp(1.5rem, 3vw, 2.125rem);
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  line-height: 1.14;
   overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 .emp-profile__handle {
   color: rgb(var(--v-theme-link));

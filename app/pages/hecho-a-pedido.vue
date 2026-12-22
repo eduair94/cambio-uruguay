@@ -5,7 +5,7 @@
       <p class="eyebrow">
         {{ REQUESTED_FEATURES.length }} cosas que existen porque alguien las pidió
       </p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">Hecho a pedido</h1>
+      <h1 class="cu-page-title mb-3">Hecho a pedido</h1>
       <p class="hero-lead text-body-1 mb-4">
         Buena parte de lo que este sitio hace no salió de una hoja de ruta: salió de un correo, de
         un issue en GitHub o de una pregunta que alguien hizo en público y que acá no estaba

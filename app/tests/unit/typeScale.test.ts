@@ -8,7 +8,8 @@ import { TYPE_SCALE_DEBT } from './typeScale.baseline'
 // One type scale for the whole site (DESIGN.md, "The One Scale Rule"). Measured on 2026-12-22: 180
 // different `font-size` values in pages and components, and titles of the same rank at four sizes,
 // because every page picked its own. A new file starts at zero:
-//   - its <h1> is `<PageHead>` or carries `cu-page-title`;
+//   - its <h1> is `<PageHead>` or carries `cu-page-title` (`cu-section-title` on a listing sheet, a
+//     dense tool or a "not found" state; `cu-content-title` when the text is a product's name);
 //   - each <h2> carries `cu-section-title` or `cu-block-title` (or is `d-sr-only`);
 //   - each `font-size` is a `--cu-font-*` token or one of their values.
 // The files that predate the rule are listed with what they owe, and may only go down. After
@@ -36,8 +37,8 @@ const tokens = new Set([
 ])
 
 const TITLE = {
-  h1: /\b(?:cu-page-title|d-sr-only)\b/,
-  h2: /\b(?:cu-section-title|cu-block-title|cu-page-title|d-sr-only)\b/,
+  h1: /\b(?:cu-page-title|cu-section-title|cu-content-title|d-sr-only)\b/,
+  h2: /\b(?:cu-section-title|cu-block-title|cu-page-title|cu-content-title|d-sr-only)\b/,
 }
 
 /** A glyph read as a picture (an emoji, a medal) is sized like an icon: `/* glyph *\/` says so. */

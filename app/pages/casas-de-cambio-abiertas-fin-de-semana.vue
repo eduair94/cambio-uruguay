@@ -8,7 +8,7 @@
               <VIcon start size="small">mdi-calendar-weekend</VIcon>
               Fin de semana
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+            <h1 class="cu-page-title mb-3">
               Casas de cambio abiertas los sábados y domingos en Uruguay
             </h1>
             <p v-if="hasWeekendData" class="text-body-1 weekend-lead">

@@ -2,9 +2,7 @@
   <VContainer class="fonasa-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SALUD Y APORTES</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        Devolución de FONASA: quién cobra, cuánto y cuándo
-      </h1>
+      <h1 class="cu-page-title mb-4">Devolución de FONASA: quién cobra, cuánto y cuándo</h1>
       <p class="cu-lead mt-0 mb-6">
         Una vez por año el BPS compara lo que aportaste al FONASA con un tope, y si lo pasaste te
         devuelve la diferencia. Por el ejercicio {{ latest.year }}

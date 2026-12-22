@@ -3,9 +3,7 @@
     <!-- Verdict -->
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">ANÁLISIS</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        ¿Conviene comprar en 24 cuotas e invertir el efectivo?
-      </h1>
+      <h1 class="cu-page-title mb-4">¿Conviene comprar en 24 cuotas e invertir el efectivo?</h1>
       <p class="cu-lead cu-ink-soft mb-6">
         Es una discusión vieja y la respuesta no es sí ni no: depende de un solo número que los
         comercios casi nunca te dicen. Acá lo calculamos, y de paso mostramos por qué la jugada gana

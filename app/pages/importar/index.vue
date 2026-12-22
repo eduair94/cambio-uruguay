@@ -12,7 +12,7 @@
                 </VAvatar>
                 <div class="flex-grow-1">
                   <ShareButtons corner text="Importar a Uruguay según qué compres" />
-                  <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
+                  <h1 class="cu-page-title text-white mb-2">
                     Importar a Uruguay según qué compres
                   </h1>
                   <p class="text-body-1 text-grey-lighten-2 mb-0 hub-lead">

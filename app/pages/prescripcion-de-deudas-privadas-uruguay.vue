@@ -10,7 +10,7 @@
 
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">DEUDAS</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
+      <h1 class="cu-page-title mb-4">
         ¿Cuándo prescribe una deuda con un banco, una tarjeta o una financiera?
       </h1>
       <p class="cu-lead cu-ink-soft mb-6">

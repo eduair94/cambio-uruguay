@@ -17,7 +17,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
         text="¿Cuánto gastar en un sommier de 2 plazas? Precios de hoy en Uruguay"
       />
       <p class="eyebrow">Equipar la casa</p>
-      <h1>{{ SOMMIER_H1 }}</h1>
+      <h1 class="cu-page-title">{{ SOMMIER_H1 }}</h1>
       <p class="lead">{{ answer }}</p>
       <p class="criterion">
         La otra mitad de la pregunta —hasta dónde es inversión— no tiene una cifra, pero sí un
@@ -674,9 +674,6 @@ useHead(() => ({
 }
 .sommier-header h1 {
   margin: 4px 0 0;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  line-height: 1.2;
-  text-wrap: balance;
 }
 .lead {
   max-width: 68ch;

@@ -8,9 +8,7 @@
       ]"
     />
 
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      Licencias especiales en Uruguay: los días que te da la ley
-    </h1>
+    <h1 class="cu-page-title mb-3">Licencias especiales en Uruguay: los días que te da la ley</h1>
 
     <p class="text-body-1 mb-4" style="max-width: 68ch">
       Además de los 20 días de licencia anual, la Ley 18.345 le da a todo trabajador de la actividad

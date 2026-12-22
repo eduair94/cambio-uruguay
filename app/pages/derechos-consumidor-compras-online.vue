@@ -2,7 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
       <p class="cu-eyebrow">Derechos del consumidor · Compras online · Uruguay</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
+      <h1 class="cu-page-title mb-2">
         Problemas con una compra online: qué podés exigir en cada caso
       </h1>
       <p class="text-body-1 text-medium-emphasis mb-4">

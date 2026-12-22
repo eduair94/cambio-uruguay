@@ -1,6 +1,6 @@
 <template>
   <v-container class="py-4">
-    <h1 class="text-h5 text-sm-h4 mb-2">
+    <h1 class="cu-page-title mb-2">
       Tarjetas de socio y programas de beneficios en Uruguay (sin ser de crédito ni de débito)
     </h1>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 74ch">

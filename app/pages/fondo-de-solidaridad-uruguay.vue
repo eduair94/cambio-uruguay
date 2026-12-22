@@ -2,7 +2,7 @@
   <VContainer class="solidarity-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">EGRESADOS</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
+      <h1 class="cu-page-title mb-4">
         Fondo de Solidaridad: cuánto se paga en 2026 y desde cuándo
       </h1>
       <p class="lead mb-6">

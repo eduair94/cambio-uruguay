@@ -3,7 +3,7 @@
     <VBreadcrumbs :items="breadcrumbs" class="px-0 mb-2" />
 
     <template v-if="!data">
-      <h1 class="text-h5 font-weight-bold mb-3">
+      <h1 class="cu-section-title mb-3">
         {{
           failureCode === 404
             ? 'No hay datos publicados para este presupuesto'
@@ -15,7 +15,7 @@
 
     <template v-else>
       <header class="mb-6">
-        <h1 class="text-h4 font-weight-bold mb-2">{{ heading }}</h1>
+        <h1 class="cu-page-title mb-2">{{ heading }}</h1>
         <p class="text-body-1 mb-1">{{ intro }}</p>
         <p v-if="dataDate" class="text-body-2 text-medium-emphasis mb-0">
           Precios pedidos en avisos vigentes de Mercado Libre, Facebook Marketplace y webs de

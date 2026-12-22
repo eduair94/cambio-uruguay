@@ -26,7 +26,7 @@
                 Datos del {{ page.verifiedLabel }}
               </VChip>
             </div>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ page.heading }}</h1>
+            <h1 class="cu-page-title mb-3">{{ page.heading }}</h1>
             <p class="text-body-1 entity-lead mb-0">{{ page.lead }}</p>
           </header>
 

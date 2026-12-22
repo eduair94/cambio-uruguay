@@ -12,7 +12,7 @@
     <VCard variant="elevated" class="overflow-hidden mb-5 hero-card" elevation="8">
       <div class="hero on-dark pa-4 pa-md-6">
         <p class="hero-eyebrow">Tier list · Actualizada en agosto de 2026</p>
-        <h1 class="hero-title">
+        <h1 class="cu-page-title hero-title">
           Los mejores bancos de Uruguay
           <span class="hero-title-accent">(y las fintech que ya les compiten)</span>
         </h1>
@@ -1142,12 +1142,7 @@ useHead(() => ({
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.6rem, 4.6vw, 2.75rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-title-accent {
   display: block;

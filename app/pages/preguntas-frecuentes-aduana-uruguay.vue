@@ -15,7 +15,7 @@
     <header class="faq-hero mb-8">
       <div class="faq-hero__copy">
         <p class="faq-kicker mb-2">Aduana · importaciones · Uruguay</p>
-        <h1 class="faq-title mb-4">Preguntas frecuentes de aduana e importaciones</h1>
+        <h1 class="cu-page-title mb-4">Preguntas frecuentes de aduana e importaciones</h1>
         <p class="faq-lede text-medium-emphasis mb-4">
           Las dudas que se repiten en r/uruguay, agrupadas por intención y respondidas con normas y
           procedimientos oficiales. Reddit nos dice <em>qué falta explicar</em>; nunca se usa como
@@ -394,15 +394,6 @@ useHead(() => ({
   text-transform: uppercase;
 }
 
-.faq-title {
-  max-width: 18ch;
-  font-size: clamp(2.25rem, 5vw, 4.25rem);
-  font-weight: 850;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-
 .faq-lede {
   max-width: 68ch;
   font-size: 1.05rem;
@@ -629,19 +620,11 @@ useHead(() => ({
     grid-template-columns: 1fr;
     align-items: start;
   }
-
-  .faq-title {
-    max-width: 20ch;
-  }
 }
 
 @media (max-width: 600px) {
   .aduana-faq-page {
     padding-inline: 16px;
-  }
-
-  .faq-title {
-    font-size: clamp(2rem, 11vw, 3rem);
   }
 
   .search-workbench {

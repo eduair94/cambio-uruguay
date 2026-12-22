@@ -21,7 +21,7 @@
           text="Cómo entrar a la Sala VIP del aeropuerto de Carrasco (y cuánto cuesta de verdad)"
         />
         <p class="hero-eyebrow">Salas VIP de aeropuerto · Agosto 2026</p>
-        <h1 class="hero-title">
+        <h1 class="cu-page-title hero-title">
           Sala VIP en el aeropuerto de Uruguay
           <span class="hero-title-accent">
             Hay una sola sala en Carrasco. Entrar cuesta entre US$&nbsp;10 y US$&nbsp;90 según con
@@ -701,10 +701,6 @@ useHead(() => ({
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.6rem, 4.2vw, 2.6rem);
   margin-bottom: 0.75rem;
 }
 .hero-title-accent {

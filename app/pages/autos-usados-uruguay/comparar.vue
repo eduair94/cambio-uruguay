@@ -16,7 +16,7 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
       >
         {{ t('directory') }}
       </VBtn>
-      <h1 class="text-h4 font-weight-bold mb-3">{{ t('title') }}</h1>
+      <h1 class="cu-page-title mb-3">{{ t('title') }}</h1>
       <p class="comparison-prose text-body-1 mb-0">{{ t('intro') }}</p>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">
         {{ t('modelsLead') }}

@@ -10,9 +10,7 @@
     />
 
     <div class="text-overline text-medium-emphasis mb-2">Asistente con IA · gratis</div>
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      Un asistente que conoce todo el sitio y busca por vos
-    </h1>
+    <h1 class="cu-page-title mb-3">Un asistente que conoce todo el sitio y busca por vos</h1>
     <p class="text-body-1 mb-4" style="max-width: 68ch">
       Preguntale como se lo preguntarías a alguien: cuánto podés traer por courier, cómo se calcula
       el aguinaldo, dónde conviene cambiar dólares hoy, o que te busque un alquiler, un auto o el

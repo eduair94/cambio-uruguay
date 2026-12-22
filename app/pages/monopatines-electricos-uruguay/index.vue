@@ -13,7 +13,7 @@
     <VBreadcrumbs class="px-0 pb-2" :items="crumbs" />
 
     <header class="catalog-header">
-      <h1>Precio de monopatines eléctricos en Uruguay</h1>
+      <h1 class="cu-page-title">Precio de monopatines eléctricos en Uruguay</h1>
       <p class="lead">{{ intro }}</p>
       <p v-if="asOf" class="as-of">Actualizado el {{ movilidadLongDate(asOf) }}.</p>
     </header>

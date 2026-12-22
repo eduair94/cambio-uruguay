@@ -4,7 +4,7 @@
 
     <header class="hero mb-8">
       <div class="eyebrow">r/CharruaDevs · ranking de autores</div>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mt-2 mb-3">
+      <h1 class="cu-page-title mt-2 mb-3">
         Quiénes son los más negativos (y los más positivos) del sub
       </h1>
       <p class="dek">

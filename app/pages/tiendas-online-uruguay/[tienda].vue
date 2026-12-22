@@ -9,7 +9,7 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
     <VBreadcrumbs class="px-0 pb-2" :items="crumbs" />
 
     <header class="tienda-header">
-      <h1>{{ headingText }}</h1>
+      <h1 class="cu-page-title">{{ headingText }}</h1>
       <p class="lead">{{ summary }}</p>
     </header>
 
@@ -551,9 +551,6 @@ useHead(() => ({
 }
 .tienda-header h1 {
   margin: 0;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  line-height: 1.2;
-  text-wrap: balance;
 }
 .lead {
   max-width: 68ch;

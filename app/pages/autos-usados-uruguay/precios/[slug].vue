@@ -9,7 +9,7 @@
     />
 
     <template v-if="!data">
-      <h1 class="text-h5 font-weight-bold mb-3">
+      <h1 class="cu-section-title mb-3">
         {{
           failureCode === 404
             ? 'No hay suficientes avisos de este modelo'
@@ -21,7 +21,7 @@
 
     <template v-else>
       <header class="mb-6">
-        <h1 class="text-h4 font-weight-bold mb-2">{{ heading }}</h1>
+        <h1 class="cu-page-title mb-2">{{ heading }}</h1>
         <p class="text-body-1">
           {{ data.market.listings }} avisos vigentes de {{ data.market.brand }}
           {{ data.market.model }} usado en Mercado Libre, Facebook Marketplace y webs de

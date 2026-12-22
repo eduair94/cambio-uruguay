@@ -6,7 +6,7 @@
 -->
 <template>
   <VContainer fluid class="op-admin py-6">
-    <h1 class="text-h4">Opiniones de alquileres</h1>
+    <h1 class="cu-page-title">Opiniones de alquileres</h1>
     <p class="text-body-2 text-medium-emphasis mt-1 mb-3">
       Panel privado. Las respuestas de los últimos 120 días: la pregunta al final de los resultados
       y de la ficha, la caja de sugerencias y la encuesta (correos de alertas y newsletter). Sólo lo

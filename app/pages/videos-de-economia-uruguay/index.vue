@@ -3,9 +3,7 @@
     <!-- Hero -->
     <header class="hero mb-6">
       <p class="eyebrow">Videos de economía · se actualiza solo</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
-        Videos de economía en Uruguay, al día
-      </h1>
+      <h1 class="cu-page-title mb-2">Videos de economía en Uruguay, al día</h1>
       <p class="text-body-1 text-medium-emphasis mb-4 lead">
         Lo último que se publicó en YouTube sobre el dólar, la inflación, los sueldos, los
         impuestos, las inversiones y todo lo que toca el bolsillo en Uruguay. Leemos los canales de

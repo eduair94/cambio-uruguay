@@ -15,7 +15,7 @@
     <header class="faq-hero mb-8">
       <div>
         <p class="faq-kicker mb-2">Economía cotidiana · Uruguay</p>
-        <h1 class="faq-title mb-4">Preguntas frecuentes sobre dinero en Uruguay</h1>
+        <h1 class="cu-page-title mb-4">Preguntas frecuentes sobre dinero en Uruguay</h1>
         <p class="faq-lede text-medium-emphasis mb-5">
           Reunimos las dudas que aparecen una y otra vez en comunidades uruguayas y las respondemos
           con la norma, el dato o el procedimiento oficial al lado. Reddit sirve para descubrir
@@ -441,15 +441,6 @@ useHead(() => ({
   text-transform: uppercase;
 }
 
-.faq-title {
-  max-width: 17ch;
-  font-size: clamp(2.25rem, 5vw, 4.35rem);
-  font-weight: 850;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
-}
-
 .faq-lede {
   max-width: 68ch;
   font-size: 1.05rem;
@@ -764,10 +755,6 @@ useHead(() => ({
 @media (max-width: 600px) {
   .money-faq-page {
     padding-inline: 16px;
-  }
-
-  .faq-title {
-    font-size: clamp(2.15rem, 12vw, 3.15rem);
   }
 
   .scope-note__content,

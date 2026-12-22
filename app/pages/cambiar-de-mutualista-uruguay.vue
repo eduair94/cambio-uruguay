@@ -2,7 +2,7 @@
   <VContainer class="health-page py-8 py-md-12">
     <header class="mb-4">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SALUD Y PLATA</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
+      <h1 class="cu-page-title mb-4">
         Cambiar de mutualista: cuándo te toca y la devolución de FONASA
       </h1>
       <p class="cu-lead cu-ink-soft mb-0">

@@ -2,9 +2,7 @@
   <VContainer class="wage-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SUELDO</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        ¿Cuánto me tienen que pagar como mínimo?
-      </h1>
+      <h1 class="cu-page-title mb-4">¿Cuánto me tienen que pagar como mínimo?</h1>
       <p class="cu-lead cu-ink-soft mb-6">
         «¿Cuánto se gana?» no tiene respuesta oficial: los números de los hilos de salarios son
         autorreportes, útiles como referencia pero sin valor legal. La que sí tiene respuesta es

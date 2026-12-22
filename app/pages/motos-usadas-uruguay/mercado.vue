@@ -9,7 +9,7 @@
     />
 
     <header class="mb-6">
-      <h1 class="text-h4 font-weight-bold mb-2">El mercado de motos usadas en Uruguay</h1>
+      <h1 class="cu-page-title mb-2">El mercado de motos usadas en Uruguay</h1>
       <p class="text-body-1 mb-3">
         Qué hay a la venta hoy, en qué cilindrada, de qué marca, a qué precio y cuánto pierde por
         año cada modelo.

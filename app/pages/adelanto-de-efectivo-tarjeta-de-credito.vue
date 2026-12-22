@@ -21,7 +21,7 @@
           text="Cuánto cuesta de verdad sacar efectivo con la tarjeta de crédito en Uruguay"
         />
         <p class="hero-eyebrow">Sacar plata con la tarjeta · Agosto 2026</p>
-        <h1 class="hero-title">
+        <h1 class="cu-page-title hero-title">
           Adelanto de efectivo con tarjeta de crédito en Uruguay
           <span class="hero-title-accent">
             La comisión es cero. La tasa, no: es otra, y corre desde el día 1.
@@ -1198,12 +1198,7 @@ function fmtDate(iso: string): string {
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.5rem, 4.4vw, 2.5rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-title-accent {
   display: block;

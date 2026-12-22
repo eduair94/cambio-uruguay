@@ -2,7 +2,7 @@
   <VContainer class="routing-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">RECLAMOS</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">¿A quién le reclamo?</h1>
+      <h1 class="cu-page-title mb-4">¿A quién le reclamo?</h1>
       <p class="cu-lead cu-ink-soft mb-6">
         Defensa del Consumidor no es competente para todo. Si tu problema es con la luz, el agua, el
         celular, un banco o el trabajo, hay un organismo específico — y presentarlo en el lugar

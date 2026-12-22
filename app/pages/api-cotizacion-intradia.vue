@@ -3,9 +3,7 @@
     <!-- Hero -->
     <header class="hero on-dark mb-8">
       <p class="eyebrow">Actualización de la API pública · {{ RELEASE_LABEL }}</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
-        API de cotización y variación intradía
-      </h1>
+      <h1 class="cu-page-title mb-3">API de cotización y variación intradía</h1>
       <p class="hero-lead text-body-1 mb-4">
         Un estudiante de la <strong>Universidad Tecnológica (UTEC)</strong> nos escribió por correo
         pidiendo poder consultar, además de la cotización del día, cuánto se movió dentro del mismo

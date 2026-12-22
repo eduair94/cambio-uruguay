@@ -19,7 +19,7 @@
         <span class="bank-dot" :style="{ background: bank?.color }" />
         {{ bank?.name }} · descuentos vigentes
       </p>
-      <h1 class="text-h5 text-sm-h4 font-weight-bold mb-2">{{ page.h1 }}</h1>
+      <h1 class="cu-page-title mb-2">{{ page.h1 }}</h1>
       <p class="text-body-1 text-medium-emphasis lead mb-4">{{ page.intro }}</p>
 
       <!-- Los números NO están escritos en ningún lado: salen de la lectura de este minuto.

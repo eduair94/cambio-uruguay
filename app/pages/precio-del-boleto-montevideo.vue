@@ -8,9 +8,7 @@
       ]"
     />
 
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      Precio del boleto en Montevideo: cuánto sale cada viaje
-    </h1>
+    <h1 class="cu-page-title mb-3">Precio del boleto en Montevideo: cuánto sale cada viaje</h1>
 
     <p class="lead mb-5">
       El boleto de <strong>1 hora</strong> cuesta <strong>{{ pesos(unaHoraTarjeta) }}</strong> con

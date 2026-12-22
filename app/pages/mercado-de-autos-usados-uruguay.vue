@@ -9,7 +9,7 @@
     />
 
     <header class="mb-6">
-      <h1 class="text-h4 font-weight-bold mb-2">El mercado de autos usados en Uruguay</h1>
+      <h1 class="cu-page-title mb-2">El mercado de autos usados en Uruguay</h1>
       <p v-if="data" class="text-body-1 mb-3">
         Qué hay a la venta hoy, a qué precio, cuánto pierde por año cada modelo y dónde queda margen
         para negociar. Sale de

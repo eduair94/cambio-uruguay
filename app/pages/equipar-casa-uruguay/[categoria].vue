@@ -10,7 +10,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
     <VBreadcrumbs class="px-0 pb-2" :items="crumbs" />
 
     <header class="catalog-header">
-      <h1>{{ page.h1 }}</h1>
+      <h1 class="cu-page-title">{{ page.h1 }}</h1>
       <p class="lead">{{ summary }}</p>
       <p class="header-cta">
         <NuxtLink :to="localePath(equiparProductoPath(slug))" class="cat-link header-cta__link">

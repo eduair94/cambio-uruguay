@@ -13,7 +13,7 @@
               <VIcon start size="small">mdi-account-school-outline</VIcon>
               TRABAJO ADOLESCENTE
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+            <h1 class="cu-page-title mb-3">
               Trabajo para menores de edad en Uruguay: cómo ganar plata a los 15
             </h1>
             <p class="text-body-1 teen-lead">

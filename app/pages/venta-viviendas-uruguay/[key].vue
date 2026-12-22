@@ -18,7 +18,9 @@
       {{ t('back') }}
     </NuxtLink>
     <section v-if="error || !data" class="sale-detail__failure" aria-live="polite">
-      <h1>{{ t(failureCode === 404 ? 'detailNotFoundTitle' : 'detailUnavailableTitle') }}</h1>
+      <h1 class="cu-section-title">
+        {{ t(failureCode === 404 ? 'detailNotFoundTitle' : 'detailUnavailableTitle') }}
+      </h1>
       <p>{{ t(failureCode === 404 ? 'detailNotFoundHint' : 'detailUnavailableHint') }}</p>
       <VBtn v-if="failureCode !== 404" color="primary" :loading="pending" @click="refresh()">
         {{ t('retry') }}
@@ -33,7 +35,7 @@
               .join(' · ')
           }}
         </p>
-        <h1>{{ property.title }}</h1>
+        <h1 class="cu-section-title">{{ property.title }}</h1>
         <div class="sale-detail__header-actions">
           <span>
             {{ propertySaleSourceName(property.source) }}
@@ -461,10 +463,6 @@ defineOgImageComponent('Cambio', {
   color: rgba(var(--v-theme-on-surface), 0.7);
 }
 .sale-detail h1 {
-  font-size: clamp(1.5rem, 3.8vw, 2.3rem);
-  line-height: 1.35;
-  font-weight: 800;
-  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
   margin-top: 8px;
 }

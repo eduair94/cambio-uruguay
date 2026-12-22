@@ -19,7 +19,7 @@
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               {{ guide.tag }}
             </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ glue(guide.title) }}</h1>
+            <h1 class="cu-page-title mb-3">{{ glue(guide.title) }}</h1>
             <p class="text-body-1 text-grey-lighten-1 guide-lead">{{ glue(guide.description) }}</p>
             <!-- El video corto del canal propio que resume esta guía, si lo hay
                  (utils/ownVideos.ts): va antes de la lectura, como gancho. -->

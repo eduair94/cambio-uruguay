@@ -15,7 +15,7 @@
           <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
             <div class="bg-gradient-convert pa-6 on-dark">
               <ShareButtons corner :text="title" />
-              <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">{{ title }}</h1>
+              <h1 class="cu-page-title text-white mb-2">{{ title }}</h1>
               <LoadingState v-if="pending" on-dark label="Cargando cotización en vivo…" />
               <template v-else>
                 <div class="text-h3 font-weight-bold text-white">

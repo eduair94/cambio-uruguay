@@ -12,7 +12,7 @@
 
     <header class="mb-6">
       <p class="cu-eyebrow">{{ kindWord }} · {{ place }}</p>
-      <h1 class="text-h4 font-weight-bold mb-2">{{ label }}</h1>
+      <h1 class="cu-page-title mb-2">{{ label }}</h1>
       <p v-if="store?.address" class="text-body-1 text-medium-emphasis mb-3">
         {{ store.address }}{{ place ? `, ${place}` : '' }}
       </p>

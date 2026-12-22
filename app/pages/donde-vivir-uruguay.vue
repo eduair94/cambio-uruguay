@@ -9,9 +9,7 @@
     />
 
     <header class="mb-6 housing-header">
-      <h1 class="text-h4 font-weight-bold mb-2">
-        ¿Dónde vivir? Alquilar o comprar, barrio por barrio
-      </h1>
+      <h1 class="cu-page-title mb-2">¿Dónde vivir? Alquilar o comprar, barrio por barrio</h1>
       <p class="text-body-1 mb-3">
         Contanos qué buscás, cuánto entra en tu hogar y qué te importa más. Te decimos en qué
         barrios lo que necesitás entra en tu plata, cuánto sale por mes y de entrada, si ahí

@@ -2,9 +2,7 @@
   <VContainer class="garnish-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">DEUDAS Y SUELDO</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        Embargo de sueldo en Uruguay: cuánto te pueden descontar
-      </h1>
+      <h1 class="cu-page-title mb-4">Embargo de sueldo en Uruguay: cuánto te pueden descontar</h1>
       <p class="cu-lead mt-0 mb-6">
         El sueldo es, por regla, <strong>inembargable</strong>. El artículo 381 del Código General
         del Proceso lo dice en su primera línea y recién después abre dos excepciones tasadas:

@@ -13,7 +13,7 @@
       <div class="hero pa-6 pa-md-8 on-dark">
         <ShareButtons corner text="Tier list: dónde conviene pedir un préstamo en Uruguay" />
         <p class="hero-eyebrow">Tier list · se revisa sola todas las semanas</p>
-        <h1 class="hero-title">
+        <h1 class="cu-page-title hero-title">
           Los mejores lugares para pedir un préstamo en Uruguay
           <span class="hero-title-accent">(y cuáles te prestan estando en el clearing)</span>
         </h1>
@@ -1323,10 +1323,6 @@ useHead(() => ({
 
 .hero-title {
   color: #fff;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 900;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
 }
 
 .hero-title-accent {

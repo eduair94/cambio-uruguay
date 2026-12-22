@@ -18,7 +18,7 @@ directorios está vacío de verdad y un cero diría algo falso sobre él.
     />
 
     <header class="mb-8">
-      <h1 class="text-h4 font-weight-bold mb-2">Directorios: todo lo que comparamos en Uruguay</h1>
+      <h1 class="cu-page-title mb-2">Directorios: todo lo que comparamos en Uruguay</h1>
       <p class="text-body-1 lead">
         {{ DIRECTORIOS.length }} directorios que armamos leyendo tiendas, portales y fuentes
         oficiales: casas de cambio, viviendas, autos, celulares, tiendas online y más. Cada cifra

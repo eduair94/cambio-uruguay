@@ -9,9 +9,7 @@
     />
 
     <div class="text-overline text-medium-emphasis mb-2">BPS · Ley 20.130</div>
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      Suplemento solidario del BPS: quién lo cobra y cuánto
-    </h1>
+    <h1 class="cu-page-title mb-3">Suplemento solidario del BPS: quién lo cobra y cuánto</h1>
 
     <p class="text-body-1 mb-6" style="max-width: 68ch">
       Es un complemento para las pasividades bajas del régimen nuevo (Ley 20.130): el BPS paga la

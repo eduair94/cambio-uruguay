@@ -8,7 +8,7 @@
           · último mes publicado: {{ latestLabel }}</template
         >
       </VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+      <h1 class="cu-page-title mb-3">
         Salario real en Uruguay: ¿los sueldos le ganan a la inflación?
       </h1>
       <p v-if="verdictText" class="text-body-1" style="max-width: 68ch">{{ verdictText }}</p>

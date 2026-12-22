@@ -1,6 +1,6 @@
 <template>
   <VContainer class="py-4 benefits-page">
-    <h1 class="text-h5 text-sm-h4 mb-2">
+    <h1 class="cu-page-title mb-2">
       Apps y programas de beneficios en Uruguay: descuentos, puntos y clubes
     </h1>
     <p class="text-body-2 text-medium-emphasis mb-4 benefits-intro">

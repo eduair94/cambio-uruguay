@@ -15,7 +15,7 @@
                   :url="canonicalUrl"
                   :text="`Valor de la ${indicator.name} hoy`"
                 />
-                <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
+                <h1 class="cu-page-title text-white mb-2">
                   Valor de la {{ indicator.name }} ({{ indicator.abbr }})
                   {{ staticYear ? `${staticYear} en Uruguay` : 'hoy en Uruguay' }}
                 </h1>

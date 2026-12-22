@@ -2,7 +2,7 @@
   <VContainer class="iva-page py-8 py-md-12">
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">IVA Y MEDIOS DE PAGO</VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
+      <h1 class="cu-page-title mb-4">
         ¿Cuánto IVA te descuentan por pagar con tarjeta en Uruguay?
       </h1>
       <p class="cu-lead mt-0 mb-6">

@@ -25,7 +25,7 @@
               corner
               text="Invertir en proyectos uruguayos: crowdfunding, deuda, fideicomisos, agro y más"
             />
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
+            <h1 class="cu-page-title text-white mb-2">
               Invertir en proyectos uruguayos: crowdfunding, deuda de empresas, fideicomisos, agro y
               más
             </h1>
