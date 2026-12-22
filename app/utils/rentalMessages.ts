@@ -150,6 +150,8 @@ export const rentalMessages = {
     neighborhoods: 'Barrios o localidades',
     neighborhoodHint: 'Podés elegir más de uno.',
     excludeNeighborhoods: 'Excluir barrios o localidades',
+    onlyChosenNeighborhoods:
+      'Vas a ver sólo los barrios que elegiste: no hace falta excluir los demás.',
     excludeTypes: 'Excluir tipos',
     excludeTypesHint:
       'Se resta de lo elegido: «Viviendas» sin «Habitación» deja solo casas y apartamentos.',
@@ -551,6 +553,8 @@ export const rentalMessages = {
     neighborhoods: 'Neighborhoods or towns',
     neighborhoodHint: 'You can choose more than one.',
     excludeNeighborhoods: 'Exclude neighborhoods or towns',
+    onlyChosenNeighborhoods:
+      'You will only see the neighborhoods you chose: no need to exclude the others.',
     excludeTypes: 'Exclude types',
     excludeTypesHint:
       'Subtracted from your choice: “Homes” without “Room” leaves only houses and apartments.',
@@ -949,6 +953,8 @@ export const rentalMessages = {
     neighborhoods: 'Bairros ou localidades',
     neighborhoodHint: 'Você pode escolher mais de um.',
     excludeNeighborhoods: 'Excluir bairros ou localidades',
+    onlyChosenNeighborhoods:
+      'Você verá só os bairros que escolheu: não é preciso excluir os outros.',
     excludeTypes: 'Excluir tipos',
     excludeTypesHint:
       'É descontado do que você escolheu: «Moradias» sem «Quarto» deixa só casas e apartamentos.',

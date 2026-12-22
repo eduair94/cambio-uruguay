@@ -24,12 +24,16 @@ const { store, fetchRange, classifyPosts, classifyComments } = vi.hoisted(() => 
 }));
 
 vi.mock("../../classes/charruadevs/store", () => store);
-vi.mock("../../classes/charruadevs/harvest", () => ({ fetchRange }));
+vi.mock("../../classes/charruadevs/harvest", async (importActual) => ({
+  ...(await importActual<typeof import("../../classes/charruadevs/harvest")>()),
+  fetchRange,
+}));
 vi.mock("../../classes/charruadevs/classify", () => ({ CLASSIFIER_MODEL: "m", classifyPosts, classifyComments }));
 vi.mock("../../classes/charruadevs/fred", () => ({ fetchFred: async () => null }));
 vi.mock("../../classes/reddit", () => ({ fetchInfoLive: async () => null }));
 
-import { isThin, runRefresh } from "../../classes/charruadevs/refresh";
+import { ArcticUnavailableError } from "../../classes/charruadevs/harvest";
+import { isThin, outageTolerated, runRefresh } from "../../classes/charruadevs/refresh";
 
 const emptyLex = { no_hay_laburo: 0, saturado: 0, despidos: 0, reemplazo_ia: 0, ia_menciones: 0, optimismo: 0 };
 const NOW = new Date("2026-09-15T12:00:00Z");
@@ -45,6 +49,30 @@ describe("refresh", () => {
     store.loadState.mockResolvedValue({
       months: [{ m: "2026-08", posts: 9, comments: 99, candidates: 50, classified: 50, lex: emptyLex, lexN: 99 }],
     });
+  });
+
+  it("skips the day, writing nothing, while Arctic Shift is down and the last good run is recent", async () => {
+    store.loadState.mockResolvedValue({ months: [], lastRunAt: "2026-09-14T12:14:00Z" });
+    fetchRange.mockRejectedValue(new ArcticUnavailableError("HTTP 500"));
+    const report = await runRefresh({ now: NOW });
+    expect(report).toMatchObject({ sourceDown: true, wrote: false });
+    expect(report.reason).toContain("HTTP 500");
+    expect(store.saveState).not.toHaveBeenCalled();
+    expect(store.saveSnapshot).not.toHaveBeenCalled();
+  });
+
+  it("still fails when the outage outlasts the grace, or when the error is not an outage", async () => {
+    fetchRange.mockRejectedValue(new ArcticUnavailableError("HTTP 500"));
+    store.loadState.mockResolvedValue({ months: [], lastRunAt: "2026-09-07T12:14:00Z" });
+    await expect(runRefresh({ now: NOW })).rejects.toThrow(/HTTP 500/);
+    store.loadState.mockResolvedValue({ months: [], lastRunAt: "2026-09-14T12:14:00Z" });
+    fetchRange.mockRejectedValue(new Error("arctic-shift HTTP 400: bad"));
+    await expect(runRefresh({ now: NOW })).rejects.toThrow(/HTTP 400/);
+  });
+
+  it("never tolerates an outage without a known last good run", () => {
+    expect(outageTolerated(undefined, NOW)).toBe(false);
+    expect(outageTolerated("2026-09-09T12:00:00Z", NOW)).toBe(true);
   });
 
   it("refuses to run without a seeded state", async () => {

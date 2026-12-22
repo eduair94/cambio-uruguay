@@ -12,10 +12,11 @@
 //
 // LO QUE DELIBERADAMENTE NO SE PUBLICA:
 //
-//   1. NINGUNA TARIFA DEL INTERIOR NI INTERDEPARTAMENTAL. El STM es el sistema de Montevideo y
-//      esta tabla es la de la Intendencia de Montevideo. Las tarifas interdepartamentales las fija
-//      el MTOP y las urbanas de cada departamento su propia intendencia: son otras fuentes y
-//      otra página. Acá se dice Montevideo en el título y no se insinúa cobertura nacional.
+//   1. NINGUNA TARIFA DEL INTERIOR. El STM es el sistema de Montevideo; las tarifas urbanas de
+//      cada departamento las fija su propia intendencia y las de larga distancia el MTOP: son otras
+//      fuentes y otra página. La excepción, desde el 22/12/2026, es el SUBURBANO: sale de Montevideo
+//      hacia Canelones y San José, quien pregunta por «el boleto» también pregunta por ése, y va en
+//      su propia sección con su propia fuente (resolución del MTOP), nunca mezclado con la tabla IM.
 //
 //   2. NINGÚN PRECIO PROYECTADO NI «TARIFA 2027». El ajuste rige desde el 5 de enero de 2026 y la
 //      Intendencia no publica el siguiente hasta que lo resuelve. Multiplicar por la inflación
@@ -199,6 +200,54 @@ export const TARIFAS_TUS: readonly TarifaTus[] = Object.freeze([
     devolucion: 21,
   },
 ])
+
+// ---------------------------------------------------------------------------
+// Suburbano (metropolitano): lo fija la Dirección Nacional de Transporte del MTOP, no la Intendencia
+// ---------------------------------------------------------------------------
+
+export const SUBURBANO_SOURCE_URL =
+  'https://www.gub.uy/ministerio-transporte-obras-publicas/institucional/normativa/resolucion-sn026-ajuste-tarifas-transporte-suburbano-pasajeros'
+export const SUBURBANO_SOURCE_LABEL =
+  'MTOP, Dirección Nacional de Transporte — Resolución S/N/026 del 26 de noviembre de 2026: tarifas del transporte suburbano'
+export const SUBURBANO_VIGENTE_DESDE = '2026-12-01'
+export const SUBURBANO_VERIFIED_AT = '2026-12-22'
+
+/** Un tramo de la resolución: hasta cuántos kilómetros y cuánto sale. */
+export interface TramoSuburbano {
+  readonly hastaKm: number
+  readonly precio: number
+}
+
+/** Numeral 1.b: viajes que suben o bajan en Montevideo y cruzan el límite. El índice + 1 es el anillo. */
+export const SUBURBANO_ANILLOS: readonly TramoSuburbano[] = Object.freeze([
+  { hastaKm: 32, precio: 110 },
+  { hastaKm: 40, precio: 131 },
+  { hastaKm: 52, precio: 143 },
+  { hastaKm: 60, precio: 158 },
+  { hastaKm: 72, precio: 176 },
+  { hastaKm: 84, precio: 200 },
+  { hastaKm: 96, precio: 218 },
+])
+
+/** Numeral 1.a: recorridos enteramente fuera del departamento de Montevideo. */
+export const SUBURBANO_FUERA_DE_MONTEVIDEO: readonly TramoSuburbano[] = Object.freeze([
+  { hastaKm: 8, precio: 61 },
+  { hastaKm: 16, precio: 72 },
+  { hastaKm: 24, precio: 87 },
+  { hastaKm: 28, precio: 91 },
+  { hastaKm: 36, precio: 97 },
+  { hastaKm: 44, precio: 107 },
+  { hastaKm: 52, precio: 132 },
+  { hastaKm: 60, precio: 143 },
+])
+
+/** Numeral 1.c: un solo viaje dentro de Montevideo en un ómnibus suburbano. */
+export const SUBURBANO_PROTECCION = 89
+/** Numeral 2: viaje mínimo de jubilados y pensionistas (Decreto 371/018). */
+export const SUBURBANO_JUBILADOS_MINIMO = 47
+/** Numeral 6: recargo por pagar en efectivo, y desde cuándo. */
+export const SUBURBANO_RECARGO_EFECTIVO_PCT = 5
+export const SUBURBANO_RECARGO_DESDE = '2027-03-01'
 
 /** El supuesto declarado del costo mensual: ida y vuelta, cinco días por semana. */
 export const VIAJES_POR_DIA = 2

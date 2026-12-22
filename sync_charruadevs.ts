@@ -39,6 +39,10 @@ async function main(): Promise<void> {
     const report = await runRefresh({ seedDir, authorsFile, dryRun: process.argv.includes("--dry-run") });
     console.log(`[charruadevs] ${JSON.stringify(report)}`);
     if (report.failed) console.warn(`[charruadevs] ${report.failed} textos sin etiqueta (Gemini); se reintentan en la próxima corrida`);
+    if (report.sourceDown) {
+      console.warn(`[charruadevs] día salteado: ${report.reason}`);
+      process.exit(0);
+    }
     if (report.reason && report.reason !== "dry-run") console.error(`[charruadevs] no se pisó el snapshot: ${report.reason}`);
     process.exit(report.wrote || report.reason === "dry-run" ? 0 : 1);
   } catch (err) {

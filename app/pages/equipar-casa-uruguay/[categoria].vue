@@ -33,6 +33,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
         :money="money"
         :used-not-advised="!page.usedOk"
         :saving-text="pct => `, usado sale ${pct} % menos`"
+        :link-for="variantListings"
       />
     </section>
 
@@ -428,6 +429,13 @@ const variants = computed(() =>
   [...items.value].sort((a, b) => (a.variantRank ?? 1) - (b.variantRank ?? 1))
 )
 
+/** Los avisos detrás de cada tarjeta de tipo: el directorio de la categoría, ya filtrado. */
+const variantListings = (item: EquiparItemDoc, condicion?: 'usado') =>
+  localePath({
+    path: equiparProductoPath(slug.value),
+    query: { variante: item.variant, ...(condicion ? { condicion } : {}) },
+  })
+
 // Espacio duro entre el signo y la cifra: en el celular "$ 13.019" no se parte en dos renglones.
 const money = equiparMoney
 const usd = (value: number): string => `USD\u00A0${Math.round(value).toLocaleString('es-UY')}`
@@ -652,11 +660,12 @@ const productsLd = computed(() =>
   productRows.value
     .map(row => {
       const offer = [...row.product.offers].sort((a, b) => a.priceUyu - b.priceUyu)[0]
-      if (!offer?.url || !(offer.priceUyu > 0)) return null
+      // Sin foto Google rechaza el `Offer` entero (utils/productLd.ts).
+      if (!offer?.url || !(offer.priceUyu > 0) || !row.product.image) return null
       return {
         '@type': 'Product',
         name: row.product.name,
-        ...(row.product.image ? { image: row.product.image } : {}),
+        image: row.product.image,
         ...(row.product.brand ? { brand: { '@type': 'Brand', name: row.product.brand } } : {}),
         offers: {
           '@type': 'Offer',

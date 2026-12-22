@@ -46,10 +46,10 @@
            (Clarity, 9-12/12/2026). En escritorio sigue debajo de los dos campos. -->
       <VRow class="g-input" align="center">
         <VCol cols="12" sm="7" order="1">
-          <VTextField
-            v-model.number="amount"
-            type="number"
-            min="0"
+          <!-- «1,5 UI» y «10.000,50» se leen como se escriben: un campo de enteros sacaba la coma. -->
+          <DecimalField
+            v-model="amount"
+            thousands
             :label="mode === 'uiToPesos' ? 'Cantidad de UI' : 'Monto en pesos'"
             :prefix="mode === 'uiToPesos' ? 'UI' : '$'"
             variant="outlined"
@@ -86,11 +86,8 @@
           </div>
         </VCol>
         <VCol cols="12" sm="5" order="3" order-sm="2">
-          <VTextField
-            v-model.number="uiValue"
-            type="number"
-            min="0.0001"
-            step="0.0001"
+          <DecimalField
+            v-model="uiValue"
             label="Valor de la UI (BCU)"
             prefix="$"
             variant="outlined"
@@ -196,8 +193,8 @@ const { data: live } = await useAsyncData('conversor-ui-live', async () => {
 const liveDay = computed(() => (live.value?.date ? dayLabelEs(live.value.date) : null))
 
 const mode = ref<'uiToPesos' | 'pesosToUi'>('uiToPesos')
-const amount = ref(1000)
-const uiValue = ref(live.value?.value ?? reference)
+const amount = ref<number | null>(1000)
+const uiValue = ref<number | null>(live.value?.value ?? reference)
 
 const sources = [
   { label: 'INE — Unidad Indexada (valor diario oficial)', url: 'https://www.ine.gub.uy' },
@@ -211,8 +208,8 @@ const result = computed(() => {
   const v = uiValue.value || 0
   if (v <= 0) return 0
   return mode.value === 'uiToPesos'
-    ? round((amount.value || 0) * v)
-    : round((amount.value || 0) / v, 2)
+    ? round(Math.max(amount.value ?? 0, 0) * v)
+    : round(Math.max(amount.value ?? 0, 0) / v, 2)
 })
 
 /** Lo que va al portapapeles: el número tal como se lee en Uruguay, sin «$» ni «UI». */

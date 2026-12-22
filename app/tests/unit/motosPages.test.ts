@@ -260,7 +260,9 @@ describe('[key].vue: la ficha', () => {
     // `AggregateOffer` y no `Offer`: lo que se publica es una banda sobre varios avisos de
     // terceros, no una venta nuestra. Y ninguna calificación: el sitio no mide reseñas de motos.
     const code = stripComments(detailSrc)
-    expect(code).toContain("'@type': 'AggregateOffer'")
+    // El `AggregateOffer` lo arma `modelProductLd` (productLd.test.ts), y sin banda no hay `Product`.
+    expect(code).toContain('modelProductLd({')
+    expect(code).not.toContain("'@type': 'Product'")
     expect(code).not.toContain('aggregateRating')
     expect(code).not.toContain('ratingValue')
   })

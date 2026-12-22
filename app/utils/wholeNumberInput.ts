@@ -1,3 +1,5 @@
+import { parseDecimalInput } from '~/utils/decimalInput'
+
 /**
  * «20.000» en un campo de números enteros es veinte mil, no veinte.
  *
@@ -66,11 +68,25 @@ export interface InsertLike {
 
 /**
  * ¿Hay que frenar esta tecla? Sólo el punto o la coma tecleados en un campo de enteros. Lo pegado
- * («45.000» entero, `insertFromPaste`) sí entra y lo corrige el listener de `input`.
+ * («45.000» entero, `insertFromPaste`) lo arregla `wholeAmountInserted`.
  */
 export function blocksSeparatorKey(event: InsertLike): boolean {
   if (event.inputType !== 'insertText' || (event.data !== '.' && event.data !== ',')) return false
   return wholeNumberField(event.target) !== null
+}
+
+/**
+ * Un monto entero que entra de una vez («10.000,50» o «US$ 1.500,50», pegado o autocompletado) →
+ * lo que tiene que quedar en el campo, o null si no hay que tocarlo. El navegador borra lo que no
+ * entiende y sigue: «10.000,50» quedaba en 10.0005, o sea diez pesos (medido el 22/12/2026 en la
+ * calculadora de plazo fijo). Sólo con un grupo de miles a la vista, que es donde no hay duda; los
+ * centavos no entran en un campo de enteros.
+ */
+export function wholeAmountInserted(event: InsertLike): string | null {
+  if (!event.data || !/\d\.\d{3}(?!\d)/.test(event.data) || !wholeNumberField(event.target))
+    return null
+  const value = parseDecimalInput(event.data, true)
+  return value === null ? null : String(Math.trunc(value))
 }
 
 /**
@@ -82,7 +98,13 @@ export function listenWholeNumberThousands(root: Document): () => void {
     fixWholeNumberField(event.target)
   }
   const onBeforeInput = (event: Event) => {
-    if (blocksSeparatorKey(event as InputEvent)) event.preventDefault()
+    if (blocksSeparatorKey(event as InputEvent)) return event.preventDefault()
+    const whole = wholeAmountInserted(event as InputEvent)
+    if (whole === null) return
+    event.preventDefault()
+    // `insertText` respeta la selección y dispara el `input` que el v-model escucha; un campo
+    // `number` no deja leer dónde está el cursor para hacerlo a mano.
+    root.execCommand('insertText', false, whole)
   }
   root.addEventListener('beforeinput', onBeforeInput, true)
   root.addEventListener('input', onInput, true)

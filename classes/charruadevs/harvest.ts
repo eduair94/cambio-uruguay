@@ -12,6 +12,14 @@ const COMMENT_FIELDS = "id,link_id,parent_id,created_utc,body,author,score";
 const WINDOW_S = 7 * 86400;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Arctic Shift no contestó tras todos los reintentos: caída suya, no una consulta mal hecha. */
+export class ArcticUnavailableError extends Error {
+  constructor(cause: string) {
+    super(`arctic-shift sin respuesta: ${cause}`);
+    this.name = "ArcticUnavailableError";
+  }
+}
+
 async function getPage(url: string): Promise<Array<{ id: string; created_utc: number }>> {
   let last = "";
   for (let attempt = 0; attempt < 6; attempt++) {
@@ -45,7 +53,7 @@ async function getPage(url: string): Promise<Array<{ id: string; created_utc: nu
     const json = (await res.json()) as { data?: Array<{ id: string; created_utc: number }> | null };
     return json.data ?? [];
   }
-  throw new Error(`arctic-shift sin respuesta: ${last}`);
+  throw new ArcticUnavailableError(last);
 }
 
 export async function fetchRange<T extends { id: string; created_utc: number }>(

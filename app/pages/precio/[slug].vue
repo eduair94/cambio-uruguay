@@ -854,20 +854,21 @@ useHead(() => ({
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
         '@graph': [
-          {
-            '@type': 'Product',
-            '@id': `${canonicalUrl.value}#producto`,
-            name: articleName.value,
-            description: description.value,
-            url: canonicalUrl.value,
-            ...(photoUrl.value ? { image: photoUrl.value } : {}),
-            // El SIPC parte el artículo en grupo (qué es) y variante (la marca).
-            ...(article.value?.variant
-              ? { brand: { '@type': 'Brand', name: article.value.variant } }
-              : {}),
-            ...(article.value?.group ? { category: article.value.group } : {}),
-            ...(stats.value?.p50 && cheapest.value
-              ? {
+          // Sin precio de hoy no hay `Product`: Google exige al menos una oferta.
+          ...(stats.value?.p50 && cheapest.value
+            ? [
+                {
+                  '@type': 'Product',
+                  '@id': `${canonicalUrl.value}#producto`,
+                  name: articleName.value,
+                  description: description.value,
+                  url: canonicalUrl.value,
+                  ...(photoUrl.value ? { image: photoUrl.value } : {}),
+                  // El SIPC parte el artículo en grupo (qué es) y variante (la marca).
+                  ...(article.value?.variant
+                    ? { brand: { '@type': 'Brand', name: article.value.variant } }
+                    : {}),
+                  ...(article.value?.group ? { category: article.value.group } : {}),
                   offers: {
                     '@type': 'AggregateOffer',
                     priceCurrency: 'UYU',
@@ -876,9 +877,9 @@ useHead(() => ({
                     offerCount: stats.value.n,
                     availability: 'https://schema.org/InStock',
                   },
-                }
-              : {}),
-          },
+                },
+              ]
+            : []),
           {
             '@type': 'BreadcrumbList',
             itemListElement: [

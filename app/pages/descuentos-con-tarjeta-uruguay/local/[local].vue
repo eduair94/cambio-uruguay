@@ -9,13 +9,14 @@
         </h1>
         <div class="d-flex flex-wrap align-center ga-2 mb-3">
           <VChip
-            v-for="cat in detail.categories.slice(0, 3)"
-            :key="cat"
+            v-for="cat in categoryChips"
+            :key="cat.label"
+            :to="cat.to"
             size="small"
             variant="tonal"
             color="primary"
           >
-            {{ cat }}
+            {{ cat.label }}
           </VChip>
           <span v-if="ratingText" class="text-body-2">
             <VIcon icon="mdi-star" size="small" color="amber-darken-2" aria-hidden="true" />
@@ -305,6 +306,16 @@ const brandOnMap = computed(() =>
     : null
 )
 
+const rubroPath = (slug: string) => localePath(`/descuentos-con-tarjeta-uruguay/rubro/${slug}`)
+
+/** Los rubros de arriba llevan a su página: sin enlace parecían un botón que no respondía. */
+const categoryChips = computed(() =>
+  detail.value.categories.slice(0, 3).map(label => {
+    const page = categoryPageForCategory(label)
+    return { label, to: page ? rubroPath(page.slug) : undefined }
+  })
+)
+
 /** La página del rubro de la marca, si existe (migas visibles y del JSON-LD). */
 const rubroPage = computed(() => {
   const page = categoryPageForCategory(detail.value.categories[0] || '')
@@ -319,7 +330,7 @@ const breadcrumbs = computed(() => [
     ? [
         {
           title: rubroPage.value.label,
-          to: localePath(`/descuentos-con-tarjeta-uruguay/rubro/${rubroPage.value.slug}`),
+          to: rubroPath(rubroPage.value.slug),
         },
       ]
     : []),

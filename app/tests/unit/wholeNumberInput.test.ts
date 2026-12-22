@@ -9,6 +9,8 @@ import {
   blocksSeparatorKey,
   fixWholeNumberField,
   wholeNumberThousands,
+  listenWholeNumberThousands,
+  wholeAmountInserted,
 } from '~/utils/wholeNumberInput'
 
 describe('acceptsOnlyWholeNumbers', () => {
@@ -97,5 +99,45 @@ describe('blocksSeparatorKey', () => {
     expect(blocksSeparatorKey(key('45.000', field(''), 'insertFromPaste'))).toBe(false)
     expect(blocksSeparatorKey(key('.', field('', { step: 'any' })))).toBe(false)
     expect(blocksSeparatorKey(key('.', field('', { type: 'text' })))).toBe(false)
+  })
+})
+
+describe('wholeAmountInserted', () => {
+  const paste = (data: string | null, target = field('')) => ({
+    target,
+    inputType: 'insertFromPaste',
+    data,
+  })
+
+  it('reads a pasted Uruguayan amount instead of letting the browser mangle it', () => {
+    expect(wholeAmountInserted(paste('10.000,50'))).toBe('10000')
+    expect(wholeAmountInserted(paste('US$ 1.500,50'))).toBe('1500')
+    expect(wholeAmountInserted(paste('$ 1.250.000'))).toBe('1250000')
+    expect(wholeAmountInserted(paste('-5.000'))).toBe('-5000')
+  })
+
+  it('stays out when there is no thousands group, no data or a decimal field', () => {
+    for (const data of ['1500', '1,5', '12.05', '0.0005', 'abc', '', null])
+      expect(wholeAmountInserted(paste(data))).toBeNull()
+    expect(wholeAmountInserted(paste('10.000,50', field('', { step: 'any' })))).toBeNull()
+    expect(wholeAmountInserted(paste('10.000,50', field('', { type: 'text' })))).toBeNull()
+  })
+
+  it('inserts the clean number in place of the pasted text', () => {
+    const listeners = new Map<string, (event: unknown) => void>()
+    const inserted: string[] = []
+    listenWholeNumberThousands({
+      addEventListener: (type: string, fn: (event: unknown) => void) => listeners.set(type, fn),
+      removeEventListener: () => {},
+      execCommand: (_command: string, _ui: boolean, text: string) => inserted.push(text),
+    } as unknown as Document)
+    let prevented = 0
+    const send = (data: string) =>
+      listeners.get('beforeinput')!({ ...paste(data), preventDefault: () => prevented++ })
+    send('10.000,50')
+    // El texto ya limpio vuelve a pasar por el mismo listener y no se intercepta otra vez.
+    send('10000')
+    expect(inserted).toEqual(['10000'])
+    expect(prevented).toBe(1)
   })
 })

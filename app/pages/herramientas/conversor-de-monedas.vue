@@ -3,10 +3,10 @@
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input" align="center">
         <VCol cols="12" sm="5">
-          <VTextField
-            v-model.number="amount"
-            type="number"
-            min="0"
+          <!-- «1,5» daba 15 y «1.500,50», 150.050: un campo de enteros saca la coma. -->
+          <DecimalField
+            v-model="amount"
+            thousands
             label="Monto"
             variant="outlined"
             density="comfortable"
@@ -55,8 +55,8 @@
         </div>
 
         <p class="text-caption text-grey mt-4 mb-0">
-          Cotización en vivo de la mejor casa de cambio para {{ amount }} {{ plural }}. Compará
-          todas las casas en la
+          Cotización en vivo de la mejor casa de cambio para {{ units.toLocaleString('es-UY') }}
+          {{ plural }}. Compará todas las casas en la
           <NuxtLink :to="localePath('/')" class="tool-link">portada</NuxtLink>.
         </p>
 
@@ -64,8 +64,8 @@
           <SaveResultButton
             kind="conversion"
             tool-slug="conversor-de-monedas"
-            :title="`${amount} ${code}`"
-            :inputs="{ amount, code }"
+            :title="`${units} ${code}`"
+            :inputs="{ amount: units, code }"
             :result="{ buyResult, sellResult }"
             :rates="saveRates"
           />
@@ -100,7 +100,9 @@ import { CONVERT_CURRENCIES } from '~/utils/convert'
 import type { SavedRateRef } from '~/composables/useSavedDrift'
 
 const localePath = useLocalePath()
-const amount = ref(100)
+const amount = ref<number | null>(100)
+/** Vacío o negativo cuenta como cero: no hay nada que convertir. */
+const units = computed(() => Math.max(amount.value ?? 0, 0))
 const code = ref<CurrencyCode>('USD')
 
 const currencyItems = (['USD', 'EUR', 'BRL', 'ARS'] as CurrencyCode[]).map(c => ({
@@ -112,8 +114,8 @@ const { bestSell, bestBuy, pending } = useExchangeRates()
 
 const sellRate = computed(() => bestSell(code.value)) // price to BUY the currency
 const buyRate = computed(() => bestBuy(code.value)) // price to SELL the currency
-const buyResult = computed(() => (sellRate.value ? (amount.value || 0) * sellRate.value : null))
-const sellResult = computed(() => (buyRate.value ? (amount.value || 0) * buyRate.value : null))
+const buyResult = computed(() => (sellRate.value ? units.value * sellRate.value : null))
+const sellResult = computed(() => (buyRate.value ? units.value * buyRate.value : null))
 
 const singular = computed(() => CONVERT_CURRENCIES[code.value].singular)
 const plural = computed(() => CONVERT_CURRENCIES[code.value].plural)

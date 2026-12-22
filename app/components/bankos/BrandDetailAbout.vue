@@ -30,7 +30,18 @@
     </p>
 
     <div v-if="info.tags.length" class="d-flex flex-wrap ga-2 mb-3">
-      <VChip v-for="tag in info.tags" :key="tag" size="small" variant="tonal">{{ tag }}</VChip>
+      <!-- Cada etiqueta abre el mapa con esa búsqueda: los otros comercios que venden lo mismo. Sin
+           enlace la gente las tocaba y no pasaba nada (Clarity, 22/12/2026). nofollow: es una
+           búsqueda, no una página. -->
+      <VChip
+        v-for="tag in info.tags"
+        :key="tag"
+        :to="localePath({ path: BANKOS_HUB_PATH, query: { q: tag } })"
+        rel="nofollow"
+        size="small"
+        variant="tonal"
+        >{{ tag }}</VChip
+      >
     </div>
 
     <div v-if="info.website || info.instagram" class="d-flex flex-wrap ga-2 mb-2 cu-actions">
@@ -67,9 +78,11 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import type { BankosBrandInfo } from '~/utils/bankosBrandDetail'
+import { BANKOS_HUB_PATH, type BankosBrandInfo } from '~/utils/bankosBrandDetail'
 
 const props = defineProps<{ info: BankosBrandInfo | null; name: string }>()
+
+const localePath = useLocalePath()
 
 /** Fotos que el sitio de origen ya no sirve: se ocultan en vez de dejar un ícono roto. */
 const failed = ref<string[]>([])

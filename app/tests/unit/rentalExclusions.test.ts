@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   buildRentalFilter,
@@ -305,5 +307,36 @@ describe('likely per-night prices can be hidden', () => {
     expect(normalizeRentalAlertFilters('rental-search', { sinNoche: '1' })).toEqual({
       sinNoche: '1',
     })
+  })
+})
+
+// Clarity, 22/12/2026 (1ef9jc9/18lii79): con «Parque Batlle» elegido, una persona excluyó otros 70
+// barrios de a uno durante dos minutos. La exclusión no cambiaba nada y la pantalla no lo decía.
+describe('excluding barrios when some are already chosen', () => {
+  it('changes nothing in the search, so the panel must not ask for it', () => {
+    const chosen = { department: 'Montevideo', neighborhood: 'Parque Batlle' }
+    const alone = buildRentalFilter(normalizeRentalQuery(chosen), 10).filter
+    const both = buildRentalFilter(
+      normalizeRentalQuery({ ...chosen, sinBarrios: 'Centro,Aguada' }),
+      10
+    ).filter
+    const matches = (filter: Record<string, unknown>, barrio: string) => {
+      const rule = filter.neighborhood as string | { $in?: string[]; $nin?: string[] }
+      if (typeof rule === 'string') return rule === barrio
+      return (!rule.$in || rule.$in.includes(barrio)) && !rule.$nin?.includes(barrio)
+    }
+    for (const barrio of ['Parque Batlle', 'Centro', 'Aguada', 'Pocitos'])
+      expect(matches(both, barrio)).toBe(matches(alone, barrio))
+  })
+
+  it('hides the exclude field and says why', () => {
+    const panel = readFileSync(
+      join(__dirname, '..', '..', 'components', 'rentals', 'SearchFilters.vue'),
+      'utf8'
+    )
+    expect(panel).toMatch(
+      /v-if="!draft\.neighborhoods\.length \|\| draft\.excludeNeighborhoods\.length"\s*v-model="draft\.excludeNeighborhoods"/
+    )
+    expect(panel).toMatch(/v-if="draft\.neighborhoods\.length"[\s\S]{0,160}rental-only-chosen/)
   })
 })

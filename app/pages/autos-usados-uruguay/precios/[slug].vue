@@ -247,6 +247,24 @@ useSeoMeta({
   robots: () => (data.value?.indexable ? ROBOTS_INDEXABLE : 'noindex, follow'),
 })
 
+const productLd = computed(() => {
+  const market = data.value?.market
+  if (!market) return null
+  return modelProductLd({
+    name: `${name.value} usado`,
+    brand: market.brand,
+    url: canonical.value,
+    currency: 'USD',
+    range: market.years.length
+      ? {
+          low: Math.min(...market.years.map(row => row.p25)),
+          high: Math.max(...market.years.map(row => row.p75)),
+          count: market.listings,
+        }
+      : null,
+  })
+})
+
 useHead(() => ({
   link: [{ rel: 'canonical', href: canonical.value }],
   script: data.value
@@ -256,23 +274,7 @@ useHead(() => ({
           innerHTML: JSON.stringify({
             '@context': 'https://schema.org',
             '@graph': [
-              {
-                '@type': 'Product',
-                name: `${name.value} usado`,
-                brand: { '@type': 'Brand', name: data.value.market.brand },
-                url: canonical.value,
-                ...(data.value.market.years.length
-                  ? {
-                      offers: {
-                        '@type': 'AggregateOffer',
-                        priceCurrency: 'USD',
-                        lowPrice: Math.min(...data.value.market.years.map(row => row.p25)),
-                        highPrice: Math.max(...data.value.market.years.map(row => row.p75)),
-                        offerCount: data.value.market.listings,
-                      },
-                    }
-                  : {}),
-              },
+              ...(productLd.value ? [productLd.value] : []),
               {
                 '@type': 'BreadcrumbList',
                 itemListElement: [
