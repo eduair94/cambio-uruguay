@@ -143,16 +143,19 @@ export function createOverlayHistory(env: OverlayHistoryEnv) {
     env.pauseRouter()
   }
   /**
-   * Queda algo abierto: el traslado siguiente tampoco es del router. Dos veces a propósito. La
+   * Queda algo abierto, u otro traslado nuestro en camino (cerrar el cajón de filtros y retirar la
+   * entrada del mapa a pantalla completa en el mismo paso): el siguiente tampoco es del router. La
+   * pausa vale por UN `popstate`, no por los que se pidieron. Dos veces a propósito. La
    * pausa se gasta cuando el oyente DEL ROUTER recibe el `popstate`; si un navegador nos entrega
    * el evento antes que a él, la de ahora se gasta en este mismo evento y vale la del turno
    * siguiente.
    */
   function rearm() {
-    if (!stack.length) return
+    const pending = () => stack.length > 0 || expected > 0
+    if (!pending()) return
     arm()
     env.setTimeout(() => {
-      if (stack.length) arm()
+      if (pending()) arm()
     }, 0)
   }
 

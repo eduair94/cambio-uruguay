@@ -368,6 +368,26 @@ describe('createOverlayHistory', () => {
     expect(browser.seenByRouter).toEqual([])
   })
 
+  // Filtrar desde el mapa a pantalla completa: el cajón se cierra (un traslado) y en el mismo paso
+  // la navegación retira la entrada del mapa (otro). El segundo llegaba con el router sin pausa, lo
+  // tomaba por una navegación y cancelaba la búsqueda.
+  it('cerrar el de arriba y navegar en el mismo paso: el router no ve ninguno de los dos traslados', async () => {
+    const browser = fakeBrowser(page(3))
+    const stack = createOverlayHistory(browser.env)
+    const map = overlay()
+    const filters = overlay()
+    await stack.open(map.handle, () => map.state.open)
+    await stack.open(filters.handle, () => filters.state.open)
+    stack.close(filters.handle)
+    let arrived = false
+    const waiting = stack.unwind().then(() => (arrived = true))
+    await browser.settle()
+    await waiting
+    expect(arrived).toBe(true)
+    expect(browser.index).toBe(0)
+    expect(browser.seenByRouter).toEqual([])
+    expect(browser.routerPaused).toBe(false)
+  })
   it('si el navegador descarta el traslado, el tiempo límite destraba la navegación', async () => {
     const browser = fakeBrowser(page(0, { current: '/' }), 'router-first', '/')
     browser.routerPush('/alquileres-uruguay', 1)
