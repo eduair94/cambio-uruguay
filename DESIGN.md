@@ -825,6 +825,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A table of records                               | `<DataTableTools>`; a short one, `VTable`                                   | `nativeControls.test.ts`      |
 | Two to four things side by side                  | `<CompareTable>`                                                            | —                             |
 | Three or more links in a row                     | `<RowList>` + `<RowItem>`                                                   | `rowLists.test.ts`            |
+| Links the layout draws under every page          | `<LinkRows>` in a `.cu-tail-block` (plain anchors, the rest folds inside)   | `rowLists.test.ts`            |
 | A record the reader owns; an on/off state        | `<RecordCard>`; `<StateSwitch>`                                             | `rowLists.test.ts`            |
 | Removing something                               | `<RemoveBtn>`, `useUndo()` + `<UndoSnackbar>`, `<ConfirmRemoveDialog>`      | `rowLists.test.ts`            |
 | A call to action whose label may wrap            | `.cu-cta-btn`                                                               | —                             |
@@ -922,6 +923,10 @@ taking off a filter stay neutral, so the red still warns. Owner's approval of th
   widths: one 1px frame at 12px, 48px rows, semibold ink and a chevron; in columns on a wide screen
   with the last line always full (four go two and two). Never inside a card: two frames. Categories
   and filters stay buttons: they are chosen, not read.
+- **The foot of every page is the same rows** (`<LinkRows>`, since 2026-12-21): where the data comes
+  from, the topic, what to read next. One look for all of them: a `cu-block-title`, one frame, ink
+  labels, and past the sixth link a last row that opens the rest inside the frame. Two topics sit side
+  by side from 960px. Blue is left for the glossary terms and the way to the whole topic.
 - **Rows with their own controls** (a switch, a trash can) take `stack`: one per line at any width.
 - **`<RecordCard>`** is one record the reader owns: icon, name, status line, a switch at the end, the
   facts, and a foot of equal 48px cells. Pausing is the switch, never a button. Two per line when they
