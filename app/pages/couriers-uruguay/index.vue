@@ -643,14 +643,8 @@ useHead(() => ({
 
 .courier-rate {
   font-weight: 700;
-  color: #16c784;
+  color: var(--cu-success-ink);
   white-space: nowrap;
-}
-
-/* Bright brand green (#16c784 ≈ 2:1 on white) fails AA on the near-white mobile
-   card in light mode. Darken to an accessible emerald; dark mode keeps the tone. */
-.v-theme--light .courier-rate {
-  color: #0b7a4a;
 }
 
 .courier-rate small {
@@ -697,7 +691,7 @@ useHead(() => ({
 }
 
 .v-theme--light .courier-specs dt {
-  color: rgba(0, 0, 0, 0.5);
+  color: rgba(0, 0, 0, 0.62);
 }
 
 .v-theme--light .courier-specs dd {

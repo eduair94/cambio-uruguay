@@ -1059,7 +1059,7 @@ function fmtPesos(n: number): string {
 }
 .breakdown .muted,
 .muted {
-  color: rgba(var(--v-theme-on-surface), 0.55);
+  color: rgba(var(--v-theme-on-surface), 0.66);
   font-weight: 400;
 }
 .breakdown tr.subtotal td {
@@ -1221,7 +1221,7 @@ function fmtPesos(n: number): string {
 }
 .rank-score-den {
   font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.55);
+  color: rgba(var(--v-theme-on-surface), 0.66);
 }
 .fee-line {
   display: flex;

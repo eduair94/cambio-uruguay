@@ -8,7 +8,7 @@
             <h1 class="cu-page-title text-white mb-2">
               {{ t('porQueDolar.title') }}
             </h1>
-            <p class="text-body-1 text-grey-lighten-2 mb-3">{{ t('porQueDolar.subtitle') }}</p>
+            <p class="text-body-1 text-grey-lighten-2 mb-0">{{ t('porQueDolar.subtitle') }}</p>
           </div>
         </VCard>
 

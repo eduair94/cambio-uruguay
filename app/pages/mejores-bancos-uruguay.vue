@@ -1157,7 +1157,7 @@ useHead(() => ({
   max-width: 760px;
   line-height: 1.6;
   font-size: 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0;
 }
 /* Link + spoiler sit on one row with a real gap, and wrap cleanly on mobile. */
 .hero-meta {

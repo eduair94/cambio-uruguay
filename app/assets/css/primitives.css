@@ -105,7 +105,7 @@
   font-size: 0.95rem;
 }
 .cu-formula-op {
-  opacity: 0.6;
+  opacity: 0.75;
 }
 .cu-term-law {
   background: rgba(var(--v-theme-primary), 0.16);

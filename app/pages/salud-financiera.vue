@@ -562,7 +562,7 @@ useHead(() => ({
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.55);
+  color: rgba(var(--v-theme-on-surface), 0.66);
 }
 .fig-value {
   font-size: 1.25rem;
@@ -613,7 +613,7 @@ useHead(() => ({
   line-height: 1.4;
 }
 .v-theme--light .salud-tip {
-  color: rgba(0, 0, 0, 0.55);
+  color: rgba(0, 0, 0, 0.62);
 }
 
 /* Income idea cards */

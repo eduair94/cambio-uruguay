@@ -1106,7 +1106,7 @@ useHead(() => ({
 
 .investment-risk {
   font-weight: 700;
-  color: #0f766e;
+  color: var(--cu-info-ink);
   white-space: nowrap;
   background: rgba(15, 118, 110, 0.14);
   padding: 2px 8px;
@@ -1128,7 +1128,7 @@ useHead(() => ({
   color: rgba(255, 255, 255, 0.5);
 }
 .v-theme--light .investment-specs dt {
-  color: rgba(0, 0, 0, 0.5);
+  color: rgba(0, 0, 0, 0.62);
 }
 
 .investment-specs dd {

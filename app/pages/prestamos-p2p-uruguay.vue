@@ -1105,11 +1105,10 @@ useHead(() => ({
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
-  margin-bottom: 1.25rem;
   min-width: 0;
 }
-.check-item:last-child {
-  margin-bottom: 0;
+.check-item + .check-item {
+  margin-top: 1.25rem;
 }
 .check-icon {
   margin-top: 3px;

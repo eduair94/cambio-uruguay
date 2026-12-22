@@ -63,7 +63,7 @@
       <div v-if="item.preferentialRate" class="preferential-condition py-2">
         <VChip
           size="x-small"
-          color="teal-lighten-1"
+          color="teal-darken-2"
           variant="flat"
           prepend-icon="mdi-layers-triple"
           class="mb-1"
@@ -309,7 +309,7 @@ const formatDistance = (distance: number) => {
   color: rgba(0, 0, 0, 0.87) !important;
 }
 .v-theme--light .published-rate {
-  color: rgba(0, 0, 0, 0.58);
+  color: rgba(0, 0, 0, 0.62);
 }
 .v-theme--light .text-teal-lighten-2 {
   color: #00695c !important;

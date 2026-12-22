@@ -1158,8 +1158,10 @@ useHead(() => ({
   margin-bottom: 0.6rem;
 }
 .myth p {
-  margin-bottom: 0.75rem;
   line-height: 1.6;
+}
+.myth p:not(:last-child) {
+  margin-bottom: 0.75rem;
 }
 
 /* Ask */

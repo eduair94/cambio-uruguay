@@ -459,8 +459,10 @@ useHead(() => ({
   margin-top: 0.75rem;
   padding-left: 1.25rem;
 }
-.plain-list li {
+.plain-list li:not(:last-child) {
   margin-bottom: 0.75rem;
+}
+.plain-list li {
   line-height: 1.55;
   max-width: 76ch;
 }

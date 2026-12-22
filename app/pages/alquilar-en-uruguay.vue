@@ -1065,7 +1065,7 @@ useHead(() => ({
   grid-template-columns: repeat(2, 1fr);
 }
 .guarantee-grid dt {
-  color: rgba(var(--v-theme-on-surface), 0.58);
+  color: rgba(var(--v-theme-on-surface), 0.66);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;

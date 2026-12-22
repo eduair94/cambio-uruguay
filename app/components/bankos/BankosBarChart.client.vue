@@ -1,5 +1,12 @@
 <template>
-  <VChart class="bankos-echart" :option="option" autoresize role="img" :aria-label="ariaLabel" />
+  <VChart
+    class="bankos-echart"
+    :style="{ height: `${chartHeight}px` }"
+    :option="option"
+    autoresize
+    role="img"
+    :aria-label="ariaLabel"
+  />
 </template>
 
 <script setup lang="ts">
@@ -33,6 +40,14 @@ const props = withDefaults(
   }>(),
   { seriesName: '', series2Name: '', dark: true, unit: '' }
 )
+
+// A definite height, one step per bar: vue-echarts draws inside a host of `height: 100%`, and 100 % of
+// a box that only has a `min-height` is 0. The three charts of the page were blank from 2026-09-30,
+// when the package added that host, to 2026-12-22 (tests/unit/echartsHeight.test.ts).
+const chartHeight = computed(() => {
+  const grouped = props.rows.some(r => typeof r.value2 === 'number')
+  return Math.max(260, props.rows.length * (grouped ? 36 : 26) + 48)
+})
 
 const axisColor = computed(() => (props.dark ? '#9aa4b2' : '#5b6472'))
 const splitColor = computed(() => (props.dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'))
@@ -113,7 +128,5 @@ const option = computed(() => {
 <style scoped>
 .bankos-echart {
   width: 100%;
-  height: 100%;
-  min-height: 260px;
 }
 </style>
