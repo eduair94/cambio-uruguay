@@ -40,7 +40,7 @@ import { detectRegionalChanges, summariseChanges } from "./classes/regional/chan
 import { backfillPyReferencial, backfillUyBoard } from "./classes/regional/deep_history";
 import { backfillHistory, snapshotHistoryPoints } from "./classes/regional/history";
 import { refreshRegional } from "./classes/regional/refresh";
-import type { LocalRateRow } from "./classes/regional/sources/uy_local";
+import { withLastBcuClose, type LocalRateRow } from "./classes/regional/sources/uy_local";
 import {
   countRegionalChanges,
   countRegionalHistory,
@@ -51,11 +51,15 @@ import {
   saveRegionalSnapshot,
 } from "./classes/regional/store";
 
-/** Today's Uruguayan board, or an empty list if it cannot be read. */
+/** Today's Uruguayan board with the BCU's last close, or an empty list if it cannot be read. */
 async function loadLocalRows(): Promise<LocalRateRow[]> {
   try {
-    const rows = await cambio_info.get_data();
-    return (rows as unknown as LocalRateRow[]) || [];
+    const rows = ((await cambio_info.get_data()) as unknown as LocalRateRow[]) || [];
+    return await withLastBcuClose(rows, async (daysAgo) => {
+      const day = moment.tz("America/Montevideo").startOf("day").subtract(daysAgo, "days");
+      const earlier = await cambio_info.get_data(day.toDate());
+      return { rows: earlier as unknown as LocalRateRow[], closedAt: day.endOf("day").toISOString() };
+    });
   } catch (error) {
     console.error("[regional] no se pudo leer el tablero uruguayo:", error);
     return [];
