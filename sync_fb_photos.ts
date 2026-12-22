@@ -75,7 +75,10 @@ async function main(): Promise<void> {
   const state = await readRunState();
   const max = dryRun ? Math.min(5, number("FB_PHOTOS_MAX", 40)) : number("FB_PHOTOS_MAX", 40);
   // A failure to read the pending list only postpones it: the photos do not depend on it.
-  const pending = await loadPendingFacebookItems().catch(() => []);
+  const pending = await loadPendingFacebookItems().catch((error): string[] => {
+    console.log(`[fb-photos] sin contactos pendientes: ${String((error as Error)?.name || "Error")}`);
+    return [];
+  });
   summary.pendingContacts = pending.length;
   const targets = spreadPending(selectTargets(listed, docs, now, max, watched), pending, docs, now, max);
   summary.targets = targets.length;

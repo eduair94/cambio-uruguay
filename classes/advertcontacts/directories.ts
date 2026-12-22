@@ -39,7 +39,7 @@ export interface AdvertDirectory {
   idField: string;
   /** How this directory writes an advert id, or null when it does not list that source. */
   idOf(advertId: string): string | null;
-  projection: Record<string, 1>;
+  projection: Record<string, 0 | 1>;
   facts(row: Row, id: string): AdvertListing;
 }
 
