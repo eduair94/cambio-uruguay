@@ -57,9 +57,10 @@ defineProps<{ facts: ReadonlyArray<{ label: string; value: string }> }>()
   grid-column: 1 / -1;
   border-right: 0;
 }
+/* 24 px de alto desde los 2 px: termina donde empieza el renglón del valor. */
 .facts-grid__action {
   position: absolute;
-  top: 4px;
+  top: 2px;
   right: 4px;
 }
 .facts-grid__fact dt {

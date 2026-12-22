@@ -825,6 +825,11 @@ useHead(() => ({
   display: grid;
   gap: 8px;
 }
+/* El de comparar trae el margen de las tarjetas; acá va a la altura del botón del aviso. */
+.car-page__actions .car-compare-link {
+  align-self: stretch;
+  margin-top: 0;
+}
 .car-page__facts {
   display: grid;
   gap: 8px;

@@ -273,6 +273,8 @@ for (const theme of ['light', 'dark'] as const) {
       return false
     })
     expect(overlaps).toBe(false)
+    await cell.evaluate(node => node.scrollIntoView({ block: 'center' }))
+    if (SHOTS) await page.screenshot({ path: `test-results/gallery/car-facts-${theme}.png` })
     await unit.click()
     await expect(cell).toContainText('7,0 L/100 km')
     expect(await page.evaluate(() => localStorage.getItem('cu-car-economy-unit'))).toBe('per100')

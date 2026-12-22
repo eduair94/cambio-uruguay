@@ -57,6 +57,12 @@ const { t } = useI18n({
 .economy-switch :deep(.v-btn__prepend) {
   margin-inline: 0 4px;
 }
+/* En una celda de menos de 150 px el ícono no entra al lado del rótulo: queda la unidad. */
+@media (max-width: 359.98px) {
+  .economy-switch:not(.economy-switch--icon) :deep(.v-btn__prepend) {
+    display: none;
+  }
+}
 .economy-switch--icon {
   flex: none;
   padding: 0;
