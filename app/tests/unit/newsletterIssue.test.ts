@@ -278,6 +278,17 @@ describe('cleanAiCommentary', () => {
     }
   })
 
+  it('drops a greeting that closes with a full stop or an emoji', () => {
+    for (const opener of [
+      '¡Claro! Aquí tienes el análisis del mercado de hoy.',
+      '¡Claro! Aquí tienes el análisis del mercado de hoy 📊',
+    ]) {
+      expect(cleanAiCommentary(`${opener}\n\nCuerpo real.`), opener).toBe('Cuerpo real.')
+    }
+    const kept = 'Claro descenso del dólar en la semana.\n\nCuerpo real.'
+    expect(cleanAiCommentary(kept)).toBe(kept)
+  })
+
   it('never eats a first line that carries information', () => {
     // A real sentence must survive even when it happens to end in a colon.
     const kept = 'El dólar cerró en tres niveles distintos:\n\nprimero…'

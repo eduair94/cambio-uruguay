@@ -65,6 +65,7 @@ const title = computed(() =>
   padding: 2px 0;
   cursor: pointer;
   white-space: nowrap;
+  vertical-align: middle;
 }
 .precios-sort-btn:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));

@@ -150,7 +150,7 @@ import type {
   PropertyInsightVerdict,
 } from '~/utils/propertyInsight'
 import { propertyInsightMessages } from '~/utils/propertyInsightMessages'
-import { rentalMoney } from '~/utils/rentalPresentation'
+import { rentalMoney, rentalTight } from '~/utils/rentalPresentation'
 
 const props = defineProps<{
   operation: 'alquiler' | 'venta'
@@ -236,9 +236,10 @@ const PICK_KEYS: Record<PropertyInsightPickKind, string> = {
   'closest-similar': 'pickClosest',
 }
 
-const money = (value: number) => rentalMoney(value, insight.value?.unit ?? 'UYU', locale.value)
+const money = (value: number) =>
+  rentalTight(rentalMoney(value, insight.value?.unit ?? 'UYU', locale.value))
 const shownMoney = (listing: PropertyInsightListing) =>
-  rentalMoney(listing.shown.amount, listing.shown.currency, locale.value)
+  rentalTight(rentalMoney(listing.shown.amount, listing.shown.currency, locale.value))
 const number = (value: number) =>
   new Intl.NumberFormat(
     locale.value === 'en' ? 'en-US' : locale.value === 'pt' ? 'pt-BR' : 'es-UY',
@@ -453,14 +454,34 @@ function diffText(listing: PropertyInsightListing): string {
   right: 0;
   transform: none;
 }
+/* Same grid as the cars' PriceInsight: the two ends stay at their edges and the middle takes its own
+   line on a phone; with `flex-wrap` the maximum fell alone to the line below. */
 .property-insight__scale {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'min mid max';
+  gap: 4px 8px;
   font-size: 0.75rem;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin-bottom: 12px;
+}
+.property-insight__scale > :nth-child(1) {
+  grid-area: min;
+}
+.property-insight__scale > :nth-child(2) {
+  grid-area: mid;
+  text-align: center;
+}
+.property-insight__scale > :nth-child(3) {
+  grid-area: max;
+  text-align: end;
+}
+@media (max-width: 599.98px) {
+  .property-insight__scale {
+    grid-template-columns: auto auto;
+    grid-template-areas: 'min max' 'mid mid';
+    justify-content: space-between;
+  }
 }
 .property-insight__picks {
   display: grid;

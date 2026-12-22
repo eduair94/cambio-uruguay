@@ -360,7 +360,7 @@ describe('catálogo', () => {
   it('la nota de mínimos coincide con las pizarras de cada banco', () => {
     const n = (v: number) => v.toLocaleString('es-UY')
     expect(pf.feesNote).toContain(
-      `BROU $ ${n(BROU_MINIMUMS.UYU)}, US$ ${n(BROU_MINIMUMS.USD)} o UI ${n(BROU_MINIMUMS.UI)}`
+      `BROU $\u00A0${n(BROU_MINIMUMS.UYU)}, US$\u00A0${n(BROU_MINIMUMS.USD)} o UI ${n(BROU_MINIMUMS.UI)}`
     )
     const lowestOnline = (bankId: string, currency: 'UYU' | 'USD') =>
       Math.min(
@@ -372,7 +372,7 @@ describe('catálogo', () => {
       expect(lowestOnline(bank, 'UYU')).toBe(10_000)
       expect(lowestOnline(bank, 'USD')).toBe(1_000)
     }
-    expect(pf.feesNote).toContain('$ 10.000 o US$ 1.000')
+    expect(pf.feesNote).toContain('$\u00A010.000 o US$\u00A01.000')
     expect(pf.feesNote).not.toContain('Itaú sugiere')
   })
   it('"Sin mínimo" sólo donde la fila lo afirma', () => {

@@ -253,5 +253,5 @@ export function iassSeoDescription(bpcUyu: number): string {
 
 /** `$ 61.776`, con el separador de miles uruguayo y sin decimales. */
 export function pesos(amount: number): string {
-  return `$ ${Math.round(amount).toLocaleString('es-UY', { maximumFractionDigits: 0 })}`
+  return `$\u00A0${Math.round(amount).toLocaleString('es-UY', { maximumFractionDigits: 0 })}`
 }

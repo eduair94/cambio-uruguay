@@ -84,12 +84,20 @@ const props = defineProps<{
   onlyDiff: boolean
 }>()
 
+/** Una fila sin un solo dato (todo "—") no compara nada: no se dibuja ni cuenta como oculta. */
+const measuredGroups = computed(() =>
+  props.groups.map(group => ({
+    ...group,
+    rows: group.rows.filter(row => row.cells.some(cell => cell.text !== '—')),
+  }))
+)
+
 /** Una fila "cambia" si alguien gana, o si es informativa y no dice lo mismo en todas. */
 const differs = (row: CarCompareRow): boolean =>
   row.decided || (row.better === null && new Set(row.cells.map(cell => cell.text)).size > 1)
 
 const visibleGroups = computed(() =>
-  props.groups
+  measuredGroups.value
     .map(group => ({
       ...group,
       rows: props.onlyDiff ? group.rows.filter(differs) : group.rows,
@@ -98,7 +106,7 @@ const visibleGroups = computed(() =>
 )
 const hiddenRows = computed(
   () =>
-    props.groups.reduce((sum, group) => sum + group.rows.length, 0) -
+    measuredGroups.value.reduce((sum, group) => sum + group.rows.length, 0) -
     visibleGroups.value.reduce((sum, group) => sum + group.rows.length, 0)
 )
 </script>

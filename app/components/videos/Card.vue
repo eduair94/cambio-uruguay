@@ -38,10 +38,10 @@
         >
         <span v-else class="video-card__channel">{{ video.channelName }}</span>
         <span class="video-card__sep">·</span>
-        <time :datetime="video.publishedAt">{{ publishedLabel }}</time>
+        <time class="text-no-wrap" :datetime="video.publishedAt">{{ publishedLabel }}</time>
         <template v-if="viewsLabel">
           <span class="video-card__sep">·</span>
-          <span>{{ viewsLabel }}</span>
+          <span class="text-no-wrap">{{ viewsLabel }}</span>
         </template>
       </p>
 
@@ -140,8 +140,8 @@ const viewsLabel = computed(() => {
   if (!n || n < 100) return ''
   const unit = isTiktok.value ? 'reproducciones' : 'vistas'
   if (n >= 1_000_000)
-    return `${(n / 1_000_000).toFixed(1).replace('.', ',').replace(',0', '')} M de ${unit}`
-  if (n >= 1000) return `${Math.round(n / 1000)} mil ${unit}`
+    return `${(n / 1_000_000).toFixed(1).replace('.', ',').replace(',0', '')}\u00A0M de ${unit}`
+  if (n >= 1000) return `${Math.round(n / 1000)}\u00A0mil ${unit}`
   return `${n} ${unit}`
 })
 </script>
@@ -214,6 +214,8 @@ const viewsLabel = computed(() => {
   line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  /* Las descripciones traen direcciones largas: sin cortarlas se perdían por el costado. */
+  overflow-wrap: anywhere;
 }
 
 .video-card__related {

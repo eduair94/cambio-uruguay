@@ -122,7 +122,7 @@
         v-if="rowsDesc.length > 12"
         variant="text"
         size="small"
-        class="mt-2"
+        class="cu-btn-flush mt-2"
         @click="showAll = !showAll"
       >
         {{ showAll ? 'Ver sólo el último año' : `Ver las ${rowsDesc.length} vigencias` }}
@@ -205,7 +205,8 @@ const rowsDesc = computed(() => [...rowsAsc.value].reverse())
 const showAll = ref(false)
 const visibleRows = computed(() => (showAll.value ? rowsDesc.value : rowsDesc.value.slice(0, 12)))
 
-const fmt = formatUyu
+/** A hard space keeps `$` on the line of its figure. */
+const fmt = (value: number | null | undefined) => formatUyu(value).replace('$ ', '$\u00A0')
 // "setiembre de 2026": estas dos van dentro de la frase «1.º de …». Las celdas de la tabla siguen
 // con `monthLabel` ("setiembre 2026"), que es una etiqueta y no una oración.
 const month = computed(() => monthOfYearLabel(latest.value.from))

@@ -20,7 +20,7 @@ test('channel filter is shareable and narrows the best-rates grid', async ({ pag
     const text = await gridText(page)
     expect(text.length).toBeGreaterThan(20)
     // Online = you need an account there. Walk-in casas must be gone.
-    expect(text).not.toMatch(/Cambio Fenix|Cambio Principal|Baluma/i)
+    expect(text).not.toMatch(/Cambio F[eé]nix|Cambio Principal|Baluma/i)
   }).toPass({ timeout: 45_000 })
 
   await page.goto('/?canal=presencial')

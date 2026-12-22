@@ -109,14 +109,14 @@
 
       <div class="asesor__results">
         <p class="asesor__needs">
-          Buscamos al menos <strong>{{ requisitos.autonomiaDeclaradaMin }} km</strong> de autonomía
-          declarada (≈ {{ input.kmDia }} km reales), que soporte
-          <strong>{{ requisitos.cargaMin }} kg</strong>
+          Buscamos al menos <strong>{{ requisitos.autonomiaDeclaradaMin }}&nbsp;km</strong> de
+          autonomía declarada (≈ {{ input.kmDia }}&nbsp;km reales), que soporte
+          <strong>{{ requisitos.cargaMin }}&nbsp;kg</strong>
           <template v-if="requisitos.potenciaMin">
-            y con <strong>{{ requisitos.potenciaMin }} W</strong> o más</template
+            y con <strong>{{ requisitos.potenciaMin }}&nbsp;W</strong> o más</template
           ><template v-if="requisitos.acelerador">, con <strong>acelerador</strong></template
-          ><template v-if="input.presupuesto">
-            , por hasta <strong>{{ equiparMoneyNbsp(input.presupuesto) }}</strong></template
+          ><template v-if="input.presupuesto"
+            >, por hasta <strong>{{ equiparMoneyNbsp(input.presupuesto) }}</strong></template
           >.
         </p>
 
@@ -196,6 +196,7 @@
             color="primary"
             variant="tonal"
             prepend-icon="mdi-filter-variant"
+            class="cu-cta-btn"
             data-testid="bicicleta-asesor-ver"
             @click="verEnDirectorio"
           >

@@ -17,7 +17,7 @@
 -->
 <template>
   <section id="comparacion-por-emisor" class="issuer-board mt-8">
-    <h2 class="text-h6 mb-1">Descuentos por banco</h2>
+    <h2 class="text-h6 font-weight-bold mb-1">Descuentos por banco</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 75ch">
       <template v-if="readLabel"
         >Cobertura de cada emisor en la lectura del {{ readLabel }}. </template
@@ -55,7 +55,7 @@
         <tbody>
           <tr v-for="row in hub.issuers" :key="row.bankId">
             <td data-label="">
-              <span class="bank-dot mr-1" :style="{ background: row.color }" aria-hidden="true" />
+              <span class="bank-dot mr-2" :style="{ background: row.color }" aria-hidden="true" />
               <a
                 v-if="cardBankIds.has(row.bankId)"
                 class="cu-link"
@@ -66,7 +66,7 @@
             </td>
             <td class="cu-num" data-label="Marcas">
               <BankosShareBar :value="row.brands" :max="maxBrands" />
-              {{ fmt(row.brands) }}
+              <span class="issuer-board__count">{{ fmt(row.brands) }}</span>
             </td>
             <td class="cu-num" data-label="Locales">{{ fmt(row.locations) }}</td>
             <td class="cu-num" data-label="Con débito">
@@ -304,6 +304,11 @@ function issuerQuotes(issuer: HubIssuer): IssuerQuote[] {
   margin: 0;
   padding-inline-start: 20px;
   max-width: 75ch;
+}
+/* Un ancho fijo para la cifra: sin él, cada barra arrancaba en un lugar distinto. */
+.issuer-board__count {
+  display: inline-block;
+  min-width: 5ch;
 }
 .bank-dot {
   display: inline-block;

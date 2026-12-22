@@ -204,7 +204,7 @@ export const MP_POINT_DEVICES: readonly MpPointDevice[] = [
     price: 3699,
     priceNote: 'en oferta al 17/12/2026 (26 % de descuento sobre el precio de lista)',
     rutPrice: 1999,
-    note: 'Se puede pagar en 12 cuotas de $ 308,25. Envío gratis a todo el país. Incluye rollos de impresión gratis de por vida, SIM 4G gratis, QR impreso gratis y 1 año de garantía. Pantalla táctil 6,0", batería 3.300 mAh, 4G + WiFi, Android 12. Point Mini y Point Tap no están a la venta en Uruguay.',
+    note: 'Se puede pagar en 12 cuotas de $\u00A0308,25. Envío gratis a todo el país. Incluye rollos de impresión gratis de por vida, SIM 4G gratis, QR impreso gratis y 1 año de garantía. Pantalla táctil 6,0", batería 3.300 mAh, 4G + WiFi, Android 12. Point Mini y Point Tap no están a la venta en Uruguay.',
   },
 ]
 
@@ -295,7 +295,7 @@ export const MP_FAQ: readonly FaqItem[] = [
     id: 'cuanto-sale-point',
     question: '¿Cuánto sale el lector Point de Mercado Pago?',
     answer:
-      'El único modelo a la venta en Uruguay es el Point Smart (2), a $ 3.699 de oferta (26 % off sobre $ 5.000 de lista) o 12 cuotas de $ 308,25, con envío gratis. Si lo comprás desde una cuenta de Mercado Pago registrada con RUT, sale $ 1.999. Point Mini y Point Tap no están disponibles en Uruguay.',
+      'El único modelo a la venta en Uruguay es el Point Smart (2), a $\u00A03.699 de oferta (26 % off sobre $\u00A05.000 de lista) o 12 cuotas de $\u00A0308,25, con envío gratis. Si lo comprás desde una cuenta de Mercado Pago registrada con RUT, sale $ 1.999. Point Mini y Point Tap no están disponibles en Uruguay.',
   },
   {
     id: 'iva-de-la-comision',

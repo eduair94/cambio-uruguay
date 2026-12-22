@@ -85,7 +85,7 @@
             <VIcon start>mdi-chart-line</VIcon>
             Ir al comparador
           </VBtn>
-          <VBtn :to="localePath('/convertir')" color="secondary" variant="tonal">
+          <VBtn :to="localePath('/convertir')" variant="outlined">
             <VIcon start>mdi-cash-sync</VIcon>
             Convertir montos
           </VBtn>

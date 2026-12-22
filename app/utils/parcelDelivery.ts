@@ -285,7 +285,7 @@ export const DELIVERY_OPTIONS: DeliveryOption[] = [
     what: 'Una casilla con número propio en el local que elijas, que funciona como dirección postal.',
     verdict: 'depende',
     detail:
-      'Es lo único parecido que existe publicado, y la ley postal la reconoce expresamente: la entrega incluye "la actividad de distribución o entrega en apartados o casillas postales". El Correo la alquila a uruguayos, extranjeros y empresas en cualquier local habilitado, en planes de 6, 12 o 24 meses, y lista entre sus beneficios "recibir compras realizadas por Internet" y "asegurar la privacidad de su domicilio habitual". Su tarifario incluso contempla que lleguen paquetes: cobra almacenaje de $50 por kilo cuando se superan el plazo o las dimensiones contratadas. Tamaños y precios vigentes desde el 01/11/2025: chica 13 × 14 × 36 cm desde $1.558 por 6 meses, y grande 27 × 30 × 36 cm hasta $6.157 por 24 meses. Los dos peros son de tamaño y de silencio: no entra cualquier paquete, ninguna fuente oficial dice qué pasa con un envío internacional que pasó por Aduana, y no encontramos una sola experiencia contada de alguien que lo haya hecho.',
+      'Es lo único parecido que existe publicado, y la ley postal la reconoce expresamente: la entrega incluye "la actividad de distribución o entrega en apartados o casillas postales". El Correo la alquila a uruguayos, extranjeros y empresas en cualquier local habilitado, en planes de 6, 12 o 24 meses, y lista entre sus beneficios "recibir compras realizadas por Internet" y "asegurar la privacidad de su domicilio habitual". Su tarifario incluso contempla que lleguen paquetes: cobra almacenaje de $\u00A050 por kilo cuando se superan el plazo o las dimensiones contratadas. Tamaños y precios vigentes desde el 01/11/2025: chica 13 × 14 × 36 cm desde $\u00A01.558 por 6 meses, y grande 27 × 30 × 36 cm hasta $\u00A06.157 por 24 meses. Los dos peros son de tamaño y de silencio: no entra cualquier paquete, ninguna fuente oficial dice qué pasa con un envío internacional que pasó por Aduana, y no encontramos una sola experiencia contada de alguien que lo haya hecho.',
     channels: ['correo-simple', 'correo-ems'],
     sources: [S.leyPostal, S.correoCasilla, S.correoTarifas],
   },
@@ -325,7 +325,7 @@ export const DELIVERY_OPTIONS: DeliveryOption[] = [
     what: 'Comprarlo vos y ponerlo a nombre de quien lo va a recibir.',
     verdict: 'no',
     detail:
-      'Esto sí rompe la franquicia. El decreto exige una cadena de tres: el titular de la tarjeta, el titular de la compra y el destinatario del envío tienen que ser la misma persona. Si no coinciden, ese envío pierde la franquicia y se liquida la prestación única del 60%, con un mínimo de US$ 20. El consuelo es que no te frena el paquete y —esto casi nadie lo sabe— esa operación tampoco te consume uno de los 3 envíos anuales ni cupo de los US$ 800. En junio de 2026 alguien contó el caso exacto: puso su casilla en una compra que iba a nombre de su pareja y quedó con la factura a un nombre y el envío a otro.',
+      'Esto sí rompe la franquicia. El decreto exige una cadena de tres: el titular de la tarjeta, el titular de la compra y el destinatario del envío tienen que ser la misma persona. Si no coinciden, ese envío pierde la franquicia y se liquida la prestación única del 60%, con un mínimo de US$\u00A020. El consuelo es que no te frena el paquete y —esto casi nadie lo sabe— esa operación tampoco te consume uno de los 3 envíos anuales ni cupo de los US$\u00A0800. En junio de 2026 alguien contó el caso exacto: puso su casilla en una compra que iba a nombre de su pareja y quedó con la factura a un nombre y el envío a otro.',
     channels: ['correo-simple', 'correo-ems', 'courier'],
     sources: [S.decreto4, S.decreto15, S.redditDireccion],
   },
@@ -369,7 +369,7 @@ export const ADDRESS_RISKS: AddressRisk[] = [
     action: 'Lo ponés a nombre de otra persona',
     consequence:
       'Se rompe la cadena titular de la tarjeta = titular de la compra = destinatario, y ese envío pierde la franquicia.',
-    cost: 'Prestación única: 60% del valor, mínimo US$ 20. No consume cupo ni envíos del año.',
+    cost: 'Prestación única: 60% del valor, mínimo US$\u00A020. No consume cupo ni envíos del año.',
     sources: [S.decreto4, S.decreto15],
   },
   {
@@ -377,7 +377,7 @@ export const ADDRESS_RISKS: AddressRisk[] = [
     action: 'Lo pagás con la tarjeta de otro',
     consequence:
       'Mismo problema, por el otro extremo de la cadena: el titular del medio de pago tiene que ser el mismo que compra y recibe.',
-    cost: 'Prestación única: 60%, mínimo US$ 20.',
+    cost: 'Prestación única: 60%, mínimo US$\u00A020.',
     sources: [S.decreto4],
   },
   {
@@ -393,7 +393,7 @@ export const ADDRESS_RISKS: AddressRisk[] = [
     action: 'No tenés cédula uruguaya',
     consequence:
       'La franquicia exige persona física mayor de edad con documento nacional uruguayo, así que no accedés. Pero podés recibir igual: la prestación única la paga "el titular de la operación", sin exigir documento uruguayo ni residencia.',
-    cost: 'Prestación única: 60%, mínimo US$ 20.',
+    cost: 'Prestación única: 60%, mínimo US$\u00A020.',
     sources: [S.decreto4, S.ley627, S.redditSinCedula],
   },
   {
@@ -401,7 +401,7 @@ export const ADDRESS_RISKS: AddressRisk[] = [
     action: 'Lo recibe una empresa',
     consequence:
       'Una persona jurídica no puede usar la franquicia nunca. Sí puede importar por el régimen del 60%, que admite expresamente personas jurídicas.',
-    cost: 'Prestación única: 60%, mínimo US$ 20.',
+    cost: 'Prestación única: 60%, mínimo US$\u00A020.',
     sources: [S.decreto4, S.rg11],
   },
 ]

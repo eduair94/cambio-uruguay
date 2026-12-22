@@ -280,7 +280,7 @@ export const DISABILITY_BENEFITS: readonly DisabilityBenefit[] = [
     duration:
       'Tres años, o hasta cumplir la edad y los años de trabajo para configurar causal jubilatoria, lo que ocurra antes. Si al vencer se confirma incapacidad total y no hay otra causal, pasa a ser jubilación por incapacidad total.',
     amountNote:
-      'Se calcula según los artículos 44 a 46 de la Ley 20.130, con un adicional del 20 % para quienes tienen hijos a cargo.',
+      'Se calcula según los artículos 44 a 46 de la Ley 20.130, con un adicional del 20\u00A0% para quienes tienen hijos a cargo.',
   },
 ]
 
@@ -320,7 +320,7 @@ export const RETIREMENT_FAQ: readonly RetirementFaqItem[] = [
   {
     question: '¿Cuál es la jubilación mínima en 2026?',
     answer:
-      'La jubilación mínima general es de $ 20.935 por mes en 2026. Si te jubilás a los 60 años, el mínimo inicial es $ 10.795; si te jubilás a los 70 años o más, $ 23.749. También hay tope máximo, y es distinto según el régimen: $ 79.430 en el régimen de solidaridad intergeneracional y $ 117.460 en el régimen de transición, con un tope aparte de $ 166.080 para quien acumula más de una pasividad en el régimen de transición. El ajuste de pasividades de 2026 fue del 5,97 %.',
+      'La jubilación mínima general es de $\u00A020.935 por mes en 2026. Si te jubilás a los 60 años, el mínimo inicial es $\u00A010.795; si te jubilás a los 70 años o más, $\u00A023.749. También hay tope máximo, y es distinto según el régimen: $\u00A079.430 en el régimen de solidaridad intergeneracional y $\u00A0117.460 en el régimen de transición, con un tope aparte de $\u00A0166.080 para quien acumula más de una pasividad en el régimen de transición. El ajuste de pasividades de 2026 fue del 5,97\u00A0%.',
   },
   {
     question: '¿Qué diferencia hay entre jubilación por incapacidad y pensión por invalidez?',

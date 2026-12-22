@@ -120,18 +120,18 @@ describe('Página de aportes', () => {
     const { root, get, track } = mount({ plan: 'empresa' })
     expect(root.querySelector('h1')?.textContent).toContain('Empresa')
     expect(get('ad-free-founder')).toBeNull()
-    expect(get('direct-price')?.textContent).toContain('$ 2.000')
-    expect(root.textContent).toContain('$ 1.588')
+    expect(get('direct-price')?.textContent).toContain('$\u00A02.000')
+    expect(root.textContent).toContain('$\u00A01.588')
     expect(root.textContent).not.toContain('Prefiero aportar otro monto')
     root.querySelectorAll<HTMLButtonElement>('.sin-publicidad__provider')[1]!.click()
     await nextTick()
-    expect(get('direct-price')?.textContent).toContain('US$ 50')
-    expect(root.textContent).toContain('US$ 58')
+    expect(get('direct-price')?.textContent).toContain('US$\u00A050')
+    expect(root.textContent).toContain('US$\u00A058')
     get('compare-plans')!.click()
     await nextTick()
     for (const plan of adFree.AD_FREE_PLAN_ORDER) expect(get('plan-' + plan)).not.toBeNull()
     expect(root.textContent).toContain('Prefiero aportar otro monto')
-    expect(get('ad-free-pay')?.textContent).toContain('US$ 50')
+    expect(get('ad-free-pay')?.textContent).toContain('US$\u00A050')
     expect(track).toHaveBeenCalledTimes(1)
   })
 
@@ -162,7 +162,7 @@ describe('Página de aportes', () => {
       periodo: 'mes',
       medio: 'paypal',
     })
-    expect(get('direct-price')?.textContent).toContain('US$ 4')
+    expect(get('direct-price')?.textContent).toContain('US$\u00A04')
     get('ad-free-pay')!.click()
     expect(store.openDialog).toHaveBeenCalledWith('ad-free')
     expect(push).not.toHaveBeenCalled()
@@ -172,7 +172,7 @@ describe('Página de aportes', () => {
     expect(push).toHaveBeenCalledWith(
       '/cuenta/sin-publicidad?periodo=mes&plan=completo&medio=paypal'
     )
-    expect(get('ad-free-pay')?.textContent).toContain('US$ 4 por mes con PayPal')
+    expect(get('ad-free-pay')?.textContent).toContain('US$\u00A04 por mes con PayPal')
     expect(authFetch).not.toHaveBeenCalled()
   })
 
@@ -184,7 +184,7 @@ describe('Página de aportes', () => {
     )
     const { get, root, authFetch, track } = mount({ orden, cancelado: '1' }, true)
     await vi.waitFor(() => expect(root.querySelector('h1')?.textContent).toContain('Empresa'))
-    expect(get('ad-free-pay')?.textContent).toContain('US$ 9 por mes con PayPal')
+    expect(get('ad-free-pay')?.textContent).toContain('US$\u00A09 por mes con PayPal')
     expect(authFetch).not.toHaveBeenCalled()
     expect(track).not.toHaveBeenCalled()
   })
@@ -207,7 +207,7 @@ describe('Página de aportes', () => {
     checked.value = true
     await nextTick()
     expect(get('ad-free-pay')?.hasAttribute('disabled')).toBe(false)
-    expect(get('ad-free-pay')?.textContent).toContain('$ 29 por mes')
+    expect(get('ad-free-pay')?.textContent).toContain('$\u00A029 por mes')
   })
 
   it('mide el precio fundador después de consultar la oferta real', async () => {
@@ -236,7 +236,7 @@ describe('Página de aportes', () => {
       },
     })
     await vi.waitFor(() => expect(root.textContent).toContain('El pago no se completó'))
-    expect(get('ad-free-pay')?.textContent).toContain('$ 99 por mes con Mercado Pago')
+    expect(get('ad-free-pay')?.textContent).toContain('$\u00A099 por mes con Mercado Pago')
     expect(track).not.toHaveBeenCalled()
   })
 

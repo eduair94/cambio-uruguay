@@ -38,7 +38,12 @@
               Cada botón abre la página oficial {{ ofIssuer }} en otra pestaña.
             </p>
             <VRow dense>
-              <VCol v-for="(channel, i) in guide.channels" :key="channel.href + i" cols="12" sm="6">
+              <VCol
+                v-for="(channel, i) in guide.channels"
+                :key="channel.href + i"
+                cols="12"
+                :sm="i === guide.channels.length - 1 && i % 2 === 0 ? 12 : 6"
+              >
                 <VCard variant="flat" class="cu-panel pa-4 h-100 d-flex flex-column">
                   <p class="guide-sublabel mb-1">{{ CHANNEL_LABEL[channel.type] }}</p>
                   <p class="text-subtitle-1 font-weight-bold mt-0 mb-2">{{ channel.label }}</p>

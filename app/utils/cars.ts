@@ -853,11 +853,11 @@ const grouped = (value: number): string =>
   Math.round(value)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-export const formatCarUsd = (value: number): string => `US$ ${grouped(value)}`
+export const formatCarUsd = (value: number): string => `US$\u00A0${grouped(value)}`
 export const formatCarKm = (km: number | null): string =>
-  km === null ? 'km no informado' : `${grouped(km)} km`
+  km === null ? 'km no informado' : `${grouped(km)}\u00A0km`
 export const formatCarPrice = (car: Pick<PublicCarListing, 'price' | 'currency'>): string =>
-  car.currency === 'USD' ? formatCarUsd(car.price) : `$ ${grouped(car.price)}`
+  car.currency === 'USD' ? formatCarUsd(car.price) : `$\u00A0${grouped(car.price)}`
 /**
  * When the advert states a cash price different from the number the portal lists, `price` is the
  * cash price and this says what the portal shows. The listed number is often the down payment

@@ -418,14 +418,13 @@ export function priceEventDayLabel(day: string, today: string): string {
 }
 
 /**
- * Formatea un porcentaje como lo escribe Uruguay: coma decimal, un decimal fijo, sin espacio antes
- * del `%` — mismo criterio que `formatPctEs` (`utils/casaIntents.ts`) y el formateador de
- * `utils/costOfLiving.ts`. `dropPct`/`share` ya vienen redondeados a 1 decimal desde
- * `classes/priceevents/aggregate.ts`; esto sólo controla cómo se IMPRIME esa cifra (`11.3` -> `11,3%`),
+ * Formatea un porcentaje como el resto del sitio: coma decimal, un decimal fijo y espacio duro antes
+ * del `%`, para que no se parta en dos renglones. `dropPct`/`share` ya vienen redondeados a 1 decimal desde
+ * `classes/priceevents/aggregate.ts`; esto sólo controla cómo se IMPRIME esa cifra (`11.3` -> `11,3 %`),
  * nunca la redondea de nuevo.
  */
 export function priceEventPct(value: number): string {
-  return `${value.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
+  return `${value.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00A0%`
 }
 
 /**

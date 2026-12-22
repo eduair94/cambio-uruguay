@@ -31,8 +31,8 @@
     <template v-if="otherPicks.length || insight.alternatives.length">
       <h3 class="text-subtitle-1 font-weight-bold mb-2">Otros modelos por la misma plata</h3>
       <p v-if="insight.band" class="text-body-2 text-medium-emphasis mt-0 mb-4">
-        Avisos de {{ formatCarUsd(insight.band.from) }} a {{ formatCarUsd(insight.band.to) }}
-        <template v-if="insight.band.body">
+        Avisos de {{ formatCarUsd(insight.band.from) }} a {{ formatCarUsd(insight.band.to)
+        }}<template v-if="insight.band.body">
           con carrocería {{ CAR_BODY_LABELS[insight.band.body].toLowerCase() }}</template
         >.
       </p>

@@ -127,10 +127,10 @@ function metricClass(u: Row): string {
 const themeLine = (u: Row): string =>
   u.themes
     .slice(0, 3)
-    .map(t => (THEME_LABELS[t.th] ?? t.th).toLowerCase())
+    .map(t => (THEME_LABELS[t.th] ?? t.th).replace(/^\p{Lu}(?=\p{Ll})/u, c => c.toLowerCase()))
     .join(' · ')
 
-const shortMonth = (m: string): string => monthLabel(`${m}-01`)
+const shortMonth = (m: string): string => monthLabel(`${m}-01`).replace(' ', '\u00A0')
 </script>
 
 <style scoped>

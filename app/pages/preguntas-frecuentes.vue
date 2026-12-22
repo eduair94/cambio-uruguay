@@ -1,12 +1,12 @@
 <template>
   <main class="faq-page">
-    <VContainer class="text-center py-8">
+    <VContainer class="py-8">
       <h1 class="text-h4 font-weight-bold mb-3">{{ t('faq.title') }}</h1>
-      <p class="text-body-1 text-grey-lighten-1 mx-auto" style="max-width: 720px">
+      <p class="text-body-1 text-medium-emphasis cu-prose">
         {{ t('faq.intro') }}
       </p>
+      <FaqSection :items="items" :emit-schema="true" :expanded="true" :ad="false" />
     </VContainer>
-    <FaqBlock :items="items" :emit-schema="true" :expanded="true" />
   </main>
 </template>
 
@@ -30,7 +30,7 @@ const canonicalUrl = computed(
 )
 
 // Branded, copyright-free OG image (the FAQPage schema already ships via
-// FaqBlock); the page previously had no social/Search preview image.
+// FaqSection); the page previously had no social/Search preview image.
 defineOgImageComponent('Cambio', {
   title: () => t('faq.title'),
   tag: 'FAQ',

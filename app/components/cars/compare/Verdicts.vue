@@ -208,6 +208,8 @@ const listingsQuery = (index: number) =>
 }
 .verdict__variant-select {
   max-width: 320px;
+  /* Lugar para el rótulo flotante, que si no toca el nombre del modelo. */
+  margin-top: 8px;
 }
 .verdict__stat {
   display: flex;

@@ -72,7 +72,9 @@
                 variant="outlined"
                 label
               >
-                <strong class="mr-1">{{ signal.label }}:</strong> {{ signal.value }}
+                <span
+                  ><strong>{{ signal.label }}:</strong> {{ signal.value }}</span
+                >
               </VChip>
             </div>
           </section>
@@ -143,7 +145,7 @@
                       {{ row.what }}
                     </span>
                   </td>
-                  <td class="cu-num" data-label="Peso">{{ row.weight }}%</td>
+                  <td class="cu-num" data-label="Peso">{{ row.weight }}&nbsp;%</td>
                   <td class="cu-num" data-label="Puntaje">{{ row.score }}</td>
                 </tr>
               </tbody>

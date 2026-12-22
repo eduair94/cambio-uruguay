@@ -223,7 +223,7 @@ const MONTEVIDEO: CiDepartamento = {
   summary: [
     {
       label: 'Cómo se calcula',
-      text: 'Por tramos sobre el valor imponible de Catastro: de 0,25 % a 1,80 % en 2026.',
+      text: 'Por tramos sobre el valor imponible de Catastro: de 0,25\u00A0% a 1,80\u00A0% en 2026.',
     },
     {
       label: 'Cuándo vence',
@@ -249,11 +249,11 @@ const MONTEVIDEO: CiDepartamento = {
         source: 'calculo',
       },
       {
-        text: `Si el valor imponible es menor a $ ${CI_TASA_ESPECIAL_TOPE.toLocaleString('es-UY')}, el primer tramo paga 0,18 % en vez de 0,25 % (Decreto 38.156).`,
+        text: `Si el valor imponible es menor a $\u00A0${CI_TASA_ESPECIAL_TOPE.toLocaleString('es-UY')}, el primer tramo paga 0,18\u00A0% en vez de 0,25\u00A0% (Decreto 38.156).`,
         source: 'calculo',
       },
       {
-        text: 'La intendencia toma como referencia una contribución promedio de unos $ 26.000 al año: en 12 cuotas serían poco más de $ 2.000 por mes.',
+        text: 'La intendencia toma como referencia una contribución promedio de unos $\u00A026.000 al año: en 12 cuotas serían poco más de $\u00A02.000 por mes.',
         source: 'doce-cuotas',
       },
     ],
@@ -306,7 +306,7 @@ const MONTEVIDEO: CiDepartamento = {
       source: 'tramite',
     },
     {
-      text: 'Los ganadores del sorteo no hacen ningún trámite: la exoneración se aplica sola y la factura siguiente llega en $ 0.',
+      text: 'Los ganadores del sorteo no hacen ningún trámite: la exoneración se aplica sola y la factura siguiente llega en $\u00A00.',
       source: 'sorteo',
     },
   ],
@@ -344,11 +344,11 @@ const MONTEVIDEO: CiDepartamento = {
   ],
   late: [
     {
-      text: 'Hasta el día 30 después del vencimiento: multa de 0,5 % por día, lineal, sobre lo que quedó sin pagar.',
+      text: 'Hasta el día 30 después del vencimiento: multa de 0,5\u00A0% por día, lineal, sobre lo que quedó sin pagar.',
       source: 'mora',
     },
     {
-      text: 'Desde el día 30: la multa pasa a ser de 15 %, y el monto se ajusta por IPC.',
+      text: 'Desde el día 30: la multa pasa a ser de 15\u00A0%, y el monto se ajusta por IPC.',
       source: 'mora',
     },
     {
@@ -362,7 +362,7 @@ const MONTEVIDEO: CiDepartamento = {
       source: 'adicionales',
     },
     {
-      text: `En el mismo papel viaja la Tasa General: ${(CI_TASA_GENERAL.alicuota * 1000).toLocaleString('es-UY')} ‰ del aforo con un mínimo de $ ${CI_TASA_GENERAL.minimoMensual} por mes, y no la debe el propietario sino quien ocupa la vivienda.`,
+      text: `En el mismo papel viaja la Tasa General: ${(CI_TASA_GENERAL.alicuota * 1000).toLocaleString('es-UY')}\u00A0‰ del aforo con un mínimo de $\u00A0${CI_TASA_GENERAL.minimoMensual} por mes, y no la debe el propietario sino quien ocupa la vivienda.`,
       source: 'tasa-general',
     },
   ],
@@ -399,7 +399,7 @@ const MONTEVIDEO: CiDepartamento = {
       id: 'atraso-mvd',
       question: '¿Qué pasa si pago tarde?',
       answer:
-        'Hasta el día 30 después del vencimiento la multa es de 0,5 % por día sobre lo impago; desde el día 30 pasa a 15 % y el monto se ajusta por IPC. Encima corre un recargo desde el día siguiente al vencimiento. Lo dice el artículo A.53 del Texto Ordenado de Montevideo.',
+        'Hasta el día 30 después del vencimiento la multa es de 0,5\u00A0% por día sobre lo impago; desde el día 30 pasa a 15\u00A0% y el monto se ajusta por IPC. Encima corre un recargo desde el día siguiente al vencimiento. Lo dice el artículo A.53 del Texto Ordenado de Montevideo.',
     },
   ],
   sources: MVD_SOURCES,
@@ -424,7 +424,7 @@ const CAN_SOURCES = sourcesReadOn([
   {
     id: 'beneficios-2026',
     label:
-      'Gobierno de Canelones — Beneficios vigentes del 10 % y 15 % para pagos de la contribución urbana y suburbana (19/1/2026)',
+      'Gobierno de Canelones — Beneficios vigentes del 10\u00A0% y 15\u00A0% para pagos de la contribución urbana y suburbana (19/1/2026)',
     url: 'https://www.imcanelones.gub.uy/noticias/beneficios-vigentes-del-10-15-pagos-contribucion-urbana-suburbana',
   },
   {
@@ -461,7 +461,7 @@ const CANELONES: CiDepartamento = {
   title: 'Contribución inmobiliaria Canelones: descuentos y pago',
   description: `Canelones descuenta ${pct(CAN_BUEN_PAGADOR)} al buen pagador y ${pct(CAN_CONTADO)} por pagar el año entero antes del primer vencimiento: hasta ${pct(stackedDiscount([CAN_BUEN_PAGADOR, CAN_CONTADO]))}. Cuotas, dónde pagar y la deuda.`,
   heading: 'Contribución inmobiliaria en Canelones: descuentos, cuotas y dónde se paga',
-  lead: `En Canelones la contribución urbana y suburbana se paga en seis cuotas, una cada dos meses, y tiene dos descuentos que se suman: ${pct(CAN_BUEN_PAGADOR)} si el padrón terminó el año anterior al día y ${pct(CAN_CONTADO)} si pagás el año entero antes del primer vencimiento. Juntos dan ${pct(stackedDiscount([CAN_BUEN_PAGADOR, CAN_CONTADO]))}, no 25 %, porque el segundo se calcula sobre lo que deja el primero.`,
+  lead: `En Canelones la contribución urbana y suburbana se paga en seis cuotas, una cada dos meses, y tiene dos descuentos que se suman: ${pct(CAN_BUEN_PAGADOR)} si el padrón terminó el año anterior al día y ${pct(CAN_CONTADO)} si pagás el año entero antes del primer vencimiento. Juntos dan ${pct(stackedDiscount([CAN_BUEN_PAGADOR, CAN_CONTADO]))}, no 25\u00A0%, porque el segundo se calcula sobre lo que deja el primero.`,
   summary: [
     {
       label: 'Cómo se calcula',
@@ -491,7 +491,7 @@ const CANELONES: CiDepartamento = {
         source: 'aforo',
       },
       {
-        text: 'Si la diferencia entre el aforo de Catastro y el valor real de un padrón supera el 100 %, la intendencia puede tomar el valor real como aforo.',
+        text: 'Si la diferencia entre el aforo de Catastro y el valor real de un padrón supera el 100\u00A0%, la intendencia puede tomar el valor real como aforo.',
         source: 'aforo',
       },
     ],

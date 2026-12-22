@@ -706,7 +706,7 @@ describe('la regla de precios', () => {
 describe('montos y fechas', () => {
   it('montos con espacio duro', () => {
     expect(productosVidaMoney(31270.4)).toBe(`$${NBSP}31.270`)
-    expect(productosVidaUsd(845.06)).toBe(`USD${NBSP}845`)
+    expect(productosVidaUsd(845.06)).toBe(`US$${NBSP}845`)
   })
 
   it('un día YYYY-MM-DD se lee al mediodía y no se corre', () => {

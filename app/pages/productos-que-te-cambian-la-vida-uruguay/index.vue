@@ -458,6 +458,12 @@ useSchemaOrg([
   .vida-crumbs {
     flex-wrap: nowrap;
   }
+  /* Sólo se acorta el último: «Inicio» y «Directorios» se partían a mitad de palabra. */
+  .vida-crumbs :deep(.v-breadcrumbs-item:not(.v-breadcrumbs-item--disabled)),
+  .vida-crumbs :deep(.v-breadcrumbs-divider) {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
   .vida-crumbs :deep(.v-breadcrumbs-item--disabled) {
     display: block;
     min-width: 0;

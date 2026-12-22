@@ -32,7 +32,7 @@
           <p class="text-h5 font-weight-bold mb-1">{{ signless(summary.medianGap, 1) }}</p>
           <p class="text-body-2 mb-0">
             es la diferencia mediana entre los dos precios. En {{ summary.within5 }} de
-            {{ summary.cars }} autos, menos de 5 %.
+            {{ summary.cars }} autos, menos de 5&nbsp;%.
           </p>
         </div>
         <div class="comparison__fact">
@@ -94,12 +94,12 @@
         choque declarados. Cada rango abre la página de donde sale.
       </p>
       <p class="text-body-1 mt-4 mb-0">
-        En {{ summary.within2 }} de {{ summary.cars }} la diferencia es menor a 2 %. La mayor es la
-        {{ summary.widest.name }} ({{ signed(summary.widest.gap, 0) }}), y no es casualidad: con
-        238.000 km «típicos» y versiones 4x2 y 4x4 mezcladas, los dos rangos son enormes —el suyo va
-        de US$ 30.900 a 45.600 y el nuestro de 30.762 a 48.229—. Cuando dos tasadores coinciden, el
-        precio está bien establecido; cuando no, lo que hay es poca muestra o autos distintos con el
-        mismo nombre, y ningún número reemplaza abrir los avisos.
+        En {{ summary.within2 }} de {{ summary.cars }} la diferencia es menor a 2&nbsp;%. La mayor
+        es la {{ summary.widest.name }} ({{ signed(summary.widest.gap, 0) }}), y no es casualidad:
+        con 238.000 km «típicos» y versiones 4x2 y 4x4 mezcladas, los dos rangos son enormes —el
+        suyo va de US$&nbsp;30.900 a 45.600 y el nuestro de 30.762 a 48.229—. Cuando dos tasadores
+        coinciden, el precio está bien establecido; cuando no, lo que hay es poca muestra o autos
+        distintos con el mismo nombre, y ningún número reemplaza abrir los avisos.
       </p>
     </section>
 
@@ -237,11 +237,11 @@
         </tbody>
       </VTable>
       <p class="text-body-1 mt-3 mb-0">
-        Un Onix 2019 con 90.000 km a US$ 11.800 es «justo» para ellos (su rango llega a 12.200) y
-        «por encima del mercado» para nosotros (8 % sobre los US$ 10.953 esperables). Los dos dicen
-        la verdad: el precio está dentro de lo que se pide, y también está en la mitad cara. Si
-        querés saber si hay margen para negociar, sirve más la regla exigente; si querés saber si te
-        están cobrando un disparate, la otra.
+        Un Onix 2019 con 90.000 km a US$&nbsp;11.800 es «justo» para ellos (su rango llega a 12.200)
+        y «por encima del mercado» para nosotros (8 % sobre los US$&nbsp;10.953 esperables). Los dos
+        dicen la verdad: el precio está dentro de lo que se pide, y también está en la mitad cara.
+        Si querés saber si hay margen para negociar, sirve más la regla exigente; si querés saber si
+        te están cobrando un disparate, la otra.
       </p>
     </section>
 
@@ -484,8 +484,8 @@
         En cinco de las ocho la diferencia ronda el 5 % o menos, y en dos más el 10 %: para tres o
         cuatro avisos por año, eso es coincidir. La que no cierra es la {{ fz.name }} {{ fz.year }},
         y ahí el error era nuestro: dábamos {{ usd(fz.ours.midBefore ?? fz.ours.mid) }} cuando los
-        dos avisos de 2014 que teníamos pedían US$ 1.750 y 2.100. Los otros seis del grupo eran FZ
-        de 2018 a 2026, otra generación, y pesaban lo mismo. Después de corregirlo da
+        dos avisos de 2014 que teníamos pedían US$&nbsp;1.750 y 2.100. Los otros seis del grupo eran
+        FZ de 2018 a 2026, otra generación, y pesaban lo mismo. Después de corregirlo da
         {{ usd(fz.ours.mid) }}.
       </p>
       <p class="text-body-2 text-medium-emphasis mb-0">
@@ -632,12 +632,12 @@ const localePath = useLocalePath()
 const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' }
 
 const grouped = (value: number): string => Math.round(value).toLocaleString('es-UY')
-const usd = (value: number): string => `US$ ${grouped(value)}`
-const uyu = (value: number): string => `$ ${grouped(value)}`
+const usd = (value: number): string => `US$\u00A0${grouped(value)}`
+const uyu = (value: number): string => `$\u00A0${grouped(value)}`
 const uyuDecimals = (value: number): string =>
-  `$ ${value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`
+  `$\u00A0${value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`
 const percent = (value: number, digits: number): string =>
-  `${(value * 100).toFixed(digits).replace('.', ',')} %`
+  `${(value * 100).toFixed(digits).replace('.', ',')}\u00A0%`
 const signless = (value: number, digits: number): string => percent(Math.abs(value), digits)
 /** Con signo y con el menos tipográfico: «+1,4 %», «−3,9 %». */
 const signed = (value: number, digits: number): string => {

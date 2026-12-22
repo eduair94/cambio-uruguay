@@ -104,7 +104,7 @@
 
     <!-- Exoneraciones -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">Los dos casos en que sale $0</h2>
+      <h2 class="text-h5 font-weight-bold mb-2">Los dos casos en que sale $&nbsp;0</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Las dos exoneraciones están publicadas, y ninguna de las dos se pide en el mismo mostrador
         donde se paga el trámite: hay que ir antes a otro lado.

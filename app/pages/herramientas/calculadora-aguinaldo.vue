@@ -59,7 +59,7 @@
         </VCol>
       </VRow>
 
-      <div class="d-flex flex-wrap column-gap-6 mt-3">
+      <div class="d-flex flex-wrap gc-6 mt-3">
         <VCheckbox
           v-model="conHijos"
           label="Tengo hijos a cargo"
@@ -149,14 +149,14 @@
       </p>
       <h2>Cuánto te descuentan del aguinaldo</h2>
       <p>
-        El aguinaldo no se cobra entero. Lleva el <strong>aporte jubilatorio del 15 %</strong>, el
-        <strong>FONASA</strong> y el <strong>FRL del 0,10 %</strong>, igual que el sueldo: el BPS lo
-        dice en su comunicado del ajuste anual del IRPF (las deducciones por aportes jubilatorios,
-        Seguro Nacional de Salud y FRL «deben incluir los aportes personales por concepto de
-        aguinaldo»). La tasa de FONASA es la que te toca por tu sueldo del mes, porque la prueba de
-        las 2,5 BPC se hace sin el aguinaldo. El <strong>IRPF</strong> va aparte: la DGI grava el
-        aguinaldo legal a una tasa fija, la marginal más alta que ya pagás por el resto de tu
-        sueldo, así que no te sube de franja; con un sueldo de hasta 7 BPC ({{
+        El aguinaldo no se cobra entero. Lleva el <strong>aporte jubilatorio del 15&nbsp;%</strong>,
+        el <strong>FONASA</strong> y el <strong>FRL del 0,10&nbsp;%</strong>, igual que el sueldo:
+        el BPS lo dice en su comunicado del ajuste anual del IRPF (las deducciones por aportes
+        jubilatorios, Seguro Nacional de Salud y FRL «deben incluir los aportes personales por
+        concepto de aguinaldo»). La tasa de FONASA es la que te toca por tu sueldo del mes, porque
+        la prueba de las 2,5 BPC se hace sin el aguinaldo. El <strong>IRPF</strong> va aparte: la
+        DGI grava el aguinaldo legal a una tasa fija, la marginal más alta que ya pagás por el resto
+        de tu sueldo, así que no te sube de franja; con un sueldo de hasta 7 BPC ({{
           formatUYU(sieteBpc)
         }}) es cero. La cuenta de arriba hace exactamente eso.
       </p>
@@ -226,7 +226,7 @@ const pct = (rate: number) => `${rate.toLocaleString('es-UY', { maximumFractionD
 const faq = [
   {
     q: '¿Cómo se calcula el aguinaldo en Uruguay?',
-    a: 'El aguinaldo equivale al total nominal ganado en el semestre dividido entre 12. Por ejemplo, si en seis meses cobraste $300.000 nominales, el aguinaldo es de $25.000.',
+    a: 'El aguinaldo equivale al total nominal ganado en el semestre dividido entre 12. Por ejemplo, si en seis meses cobraste $ 300.000 nominales, el aguinaldo es de $ 25.000.',
   },
   {
     q: '¿Cuándo se cobra el aguinaldo?',

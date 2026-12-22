@@ -127,7 +127,7 @@ export interface LatinNcapEntry {
 /** "3 estrellas (protocolo 2020)" o "4 adulto, 3 niño (protocolo 2016-2019)". */
 export function latinNcapLabel(entry: LatinNcapEntry): string {
   if (entry.protocol === '2020+') return `${entry.stars} de 5 estrellas (ensayo ${entry.testYear})`
-  return `${entry.adultStars} estrellas adulto y ${entry.childStars} niño (ensayo ${entry.testYear}, protocolo ${entry.protocol})`
+  return `${entry.adultStars} ${entry.adultStars === 1 ? 'estrella' : 'estrellas'} adulto y ${entry.childStars} niño (ensayo ${entry.testYear}, protocolo ${entry.protocol})`
 }
 
 // ---------------------------------------------------------------------------------------------

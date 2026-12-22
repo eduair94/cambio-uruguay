@@ -147,7 +147,7 @@ export const solarSellerName = (companyId: string | null): string =>
 // ---------------------------------------------------------------- precios
 
 const USD = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 })
-export const solarUsd = (amount: number): string => `USD\u00A0${USD.format(amount)}`
+export const solarUsd = (amount: number): string => `US$\u00A0${USD.format(amount)}`
 export const solarUsdRange = (min: number, max: number): string =>
   min === max ? solarUsd(min) : `${solarUsd(min)} a ${USD.format(max)}`
 export const solarSystemPrice = (system: SolarSystem): string =>

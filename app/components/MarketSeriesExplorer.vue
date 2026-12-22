@@ -219,8 +219,10 @@
                 <tbody>
                   <tr v-for="row in histRows" :key="row.key">
                     <td data-label="Tramo">{{ row.range }}</td>
-                    <td data-label="Avisos" class="text-right">{{ marketCount(row.count) }}</td>
-                    <td data-label="Del total" class="text-right">{{ row.pct }} %</td>
+                    <td :data-label="unitCapitalized" class="text-right">
+                      {{ marketCount(row.count) }}
+                    </td>
+                    <td data-label="Del total" class="text-right">{{ row.pct }}&nbsp;%</td>
                   </tr>
                 </tbody>
               </VTable>
@@ -270,7 +272,7 @@
         <tbody>
           <tr v-for="row in historyRows" :key="row.d">
             <td data-label="Día">{{ marketDay(row.d) }}</td>
-            <td data-label="Avisos" class="text-right">{{ marketCount(row.n) }}</td>
+            <td :data-label="unitCapitalized" class="text-right">{{ marketCount(row.n) }}</td>
             <td data-label="Mediana" class="text-right">
               {{ marketMoney(row.med, seriesCurrency) }}
             </td>
@@ -846,11 +848,11 @@ const tailNote = computed(() => {
   const parts: string[] = []
   if (shape.below)
     parts.push(
-      `${marketCount(shape.below)} piden menos de ${marketMoney(shape.edges[0], seriesCurrency.value)}`
+      `${marketCount(shape.below)} ${shape.below === 1 ? 'pide' : 'piden'} menos de ${marketMoney(shape.edges[0], seriesCurrency.value)}`
     )
   if (shape.above)
     parts.push(
-      `${marketCount(shape.above)} piden más de ${marketMoney(shape.edges[shape.edges.length - 1], seriesCurrency.value)}`
+      `${marketCount(shape.above)} ${shape.above === 1 ? 'pide' : 'piden'} más de ${marketMoney(shape.edges[shape.edges.length - 1], seriesCurrency.value)}`
     )
   return `Fuera del gráfico, que va del percentil 1 al 99: ${parts.join(' y ')}.`
 })
@@ -889,6 +891,8 @@ const histMissingText = computed(() =>
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  column-gap: 8px;
 }
 .mover-btn {
   text-transform: none;
@@ -897,6 +901,5 @@ const histMissingText = computed(() =>
 }
 .mover-pct {
   font-weight: 600;
-  margin-inline-start: 4px;
 }
 </style>

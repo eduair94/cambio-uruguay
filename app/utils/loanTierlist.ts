@@ -1935,7 +1935,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     reputacion: 52,
     signals: [
       { label: 'TEA de referencia', value: '~46%', tone: 'neutral' },
-      { label: 'monto', value: '$5.000–$60.000', tone: 'neg' },
+      { label: 'monto', value: '$\u00A05.000–$\u00A060.000', tone: 'neg' },
       { label: 'cobro', value: 'descuento del salario', tone: 'neg' },
     ],
     bestFor: 'Socio del interior que necesita un monto chico y trabaja donde hay convenio.',
@@ -1985,7 +1985,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     reputacion: 58,
     signals: [
       { label: 'acreditación en la tarjeta', value: 'inmediata', tone: 'pos' },
-      { label: 'monto', value: '$1.000–$50.000', tone: 'neutral' },
+      { label: 'monto', value: '$\u00A01.000–$\u00A050.000', tone: 'neutral' },
       { label: 'la tasa solo aparece en el vale individual', value: 'no publicada', tone: 'neg' },
     ],
     bestFor: 'Usuario de Prex que necesita tapar un hueco chico hoy mismo.',

@@ -142,13 +142,13 @@ export interface ComparableEntity {
 /**
  * Trim a catalogue name down to what fits in a heading.
  *
- * Drops an em-dash tail, a trailing parenthetical and the "Tarjeta de Crédito"
- * prefix that every card program repeats.
+ * Drops everything from the first parenthesis, a dash tail and the "Tarjeta de Crédito" prefix that
+ * every card program repeats. The dash needs a space on each side: "co-branded" is not a tail.
  */
 export function shortenEntityName(name: string): string {
   const trimmed = name
-    .replace(/\s*[—–-]\s*(?:\S.*)?$/, '')
-    .replace(/\s*\([^)]*\)\s*$/, '')
+    .replace(/\s*\(.*$/, '')
+    .replace(/\s+[—–-]\s.*$/, '')
     .replace(/^Tarjeta de (?:Crédito|Débito)\s+/i, '')
     .trim()
   return trimmed.length >= 3 ? trimmed : name.trim()
@@ -172,6 +172,10 @@ export interface ComparativaFamilyMeta {
   /** Hub page the family was extracted from. */
   hub: string
 }
+
+/** A rating out of 5 with the site's decimal comma: 4,2. */
+const formatScore = (value: number): string =>
+  value.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 const money = (value: number): string =>
   value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -262,7 +266,8 @@ function debitEntity(card: DebitCard): ComparableEntity {
       { label: 'Comisión por compra en el exterior', value: commission },
       {
         label: 'Cargo fijo por operación',
-        value: card.cargoFijoUsd === null ? 'Ninguno declarado' : `USD ${money(card.cargoFijoUsd)}`,
+        value:
+          card.cargoFijoUsd === null ? 'Ninguno declarado' : `USD\u00A0${money(card.cargoFijoUsd)}`,
       },
       {
         label: '¿Podés fondearla en dólares?',
@@ -289,7 +294,7 @@ function debitEntity(card: DebitCard): ComparableEntity {
 
 /** `USD 75,00 (hasta 800)`: a fee a courier's note publishes, in this page's format. */
 function courierFeeText(fee: CourierExtraFee): string {
-  return `${fee.approximate ? '~' : ''}USD ${money(fee.usd)}${fee.when ? ` (${fee.when})` : ''}`
+  return `${fee.approximate ? '~' : ''}USD\u00A0${money(fee.usd)}${fee.when ? ` (${fee.when})` : ''}`
 }
 
 /** `envío al interior de ~USD 7,50`: published fees grouped by label, for running prose. */
@@ -316,7 +321,7 @@ function courierParcelBasis(courier: Courier, quote: CourierParcelQuote): string
 function courierParcelFact(courier: Courier, quote: CourierParcelQuote): string {
   const conditional = quote.pendingFees.filter(fee => fee.kind === 'conditional')
   const optional = quote.pendingFees.filter(fee => fee.kind === 'optional')
-  const total = `USD ${money(quote.totalUsd)} (${courierParcelBasis(courier, quote)})`
+  const total = `USD\u00A0${money(quote.totalUsd)} (${courierParcelBasis(courier, quote)})`
   if (conditional.length) {
     const labels = joinList([...new Set(conditional.map(fee => lowerFirst(fee.label)))])
     return `${total}, sin ${labels}; aparte, ${conditional.map(courierFeeText).join(' o ')}`
@@ -336,7 +341,7 @@ function courierCalculatorText(courier: Courier): string | null {
   const check = courierCheck(courier.id)
   const reading = check?.calculator?.readings.find(entry => entry.kg === COURIER_REFERENCE_KG)
   if (!check?.calculator || !reading) return null
-  return `USD ${money(reading.totalUsd)} por ${COURIER_REFERENCE_KG} kg el ${dateEs(check.checkedAt)}, con ${check.calculator.inputs}`
+  return `USD\u00A0${money(reading.totalUsd)} por ${COURIER_REFERENCE_KG} kg el ${dateEs(check.checkedAt)}, con ${check.calculator.inputs}`
 }
 
 /** `Su sitio avisa que suspendió los vuelos…`, dated, for a courier that says it is not flying. */
@@ -359,14 +364,14 @@ function courierEntity(courier: Courier): ComparableEntity {
       value:
         courier.perKgUsd === null
           ? 'Solo cotiza por su calculadora'
-          : `USD ${money(courier.perKgUsd)} por kilo`,
+          : `USD\u00A0${money(courier.perKgUsd)} por kilo`,
     },
     {
       label: 'Cargo fijo por envío',
       value:
         courier.baseUsd === null
           ? 'No publica cargo fijo'
-          : `USD ${money(courier.baseUsd)}${courier.baseIvaExcluded ? ' + IVA' : ''}`,
+          : `USD\u00A0${money(courier.baseUsd)}${courier.baseIvaExcluded ? ' + IVA' : ''}`,
     },
     // The parcel total, priced by the same `courierParcelQuote` as the courier's own page: every
     // pair page shows both sides' totals, and they are the ones those pages show.
@@ -395,7 +400,7 @@ function courierEntity(courier: Courier): ComparableEntity {
   }
   if (courier.transit) facts.push({ label: 'Demora típica', value: courier.transit })
   if (typeof courier.rating === 'number') {
-    facts.push({ label: 'Reputación', value: `${courier.rating.toFixed(1)} / 5` })
+    facts.push({ label: 'Reputación', value: `${formatScore(courier.rating)} / 5` })
   }
   if (courier.reviewsNote)
     facts.push({ label: 'Qué dicen los usuarios', value: courier.reviewsNote })
@@ -861,7 +866,7 @@ function courierSummary(pair: ComparativaPair): string {
     const incomplete = sides.filter(side => side.quote && !side.quote.complete)
     if (grounded.length) {
       parts.push(
-        `Para un paquete de ${kg} kilos: USD ${money(costA)} con ${nameA} y USD ${money(costB)} con ${nameB}.`
+        `Para un paquete de ${kg} kilos: USD\u00A0${money(costA)} con ${nameA} y USD\u00A0${money(costB)} con ${nameB}.`
       )
       parts.push(...incomplete.map(courierPendingSentence))
       parts.push(
@@ -869,7 +874,7 @@ function courierSummary(pair: ComparativaPair): string {
       )
     } else if (incomplete.length) {
       parts.push(
-        `Para un paquete de ${kg} kilos: USD ${money(costA)} con ${nameA} y USD ${money(costB)} con ${nameB}.`
+        `Para un paquete de ${kg} kilos: USD\u00A0${money(costA)} con ${nameA} y USD\u00A0${money(costB)} con ${nameB}.`
       )
       parts.push(...incomplete.map(courierPendingSentence))
       parts.push(
@@ -881,15 +886,15 @@ function courierSummary(pair: ComparativaPair): string {
       const gap = Math.abs(costA - costB)
       if (gap < 1) {
         parts.push(
-          `Para un paquete de ${kg} kilos los dos salen prácticamente lo mismo: USD ${money(costA)} con ${nameA} y USD ${money(costB)} con ${nameB}. La diferencia la van a hacer la demora y la atención, no el precio.`
+          `Para un paquete de ${kg} kilos los dos salen prácticamente lo mismo: USD\u00A0${money(costA)} con ${nameA} y USD\u00A0${money(costB)} con ${nameB}. La diferencia la van a hacer la demora y la atención, no el precio.`
         )
       } else {
         const cheaper = costA < costB ? nameA : nameB
         const dearer = costA < costB ? nameB : nameA
         parts.push(
-          `Para un paquete de ${kg} kilos sale más barato ${cheaper}: USD ${money(
+          `Para un paquete de ${kg} kilos sale más barato ${cheaper}: USD\u00A0${money(
             Math.min(costA, costB)
-          )} contra USD ${money(Math.max(costA, costB))} de ${dearer}. Son USD ${money(gap)} de diferencia en ese envío.`
+          )} contra USD\u00A0${money(Math.max(costA, costB))} de ${dearer}. Son USD\u00A0${money(gap)} de diferencia en ese envío.`
         )
       }
     }
@@ -898,7 +903,7 @@ function courierSummary(pair: ComparativaPair): string {
     const other = sideA.quote ? sideB : sideA
     const quote = quoted.quote as CourierParcelQuote
     parts.push(
-      `${quoted.entity.shortName} publica tarifa: un paquete de ${kg} kilos sale USD ${money(
+      `${quoted.entity.shortName} publica tarifa: un paquete de ${kg} kilos sale USD\u00A0${money(
         quote.totalUsd
       )} (${courierParcelBasis(quoted.courier, quote)}).`
     )
@@ -951,9 +956,9 @@ function courierSummary(pair: ComparativaPair): string {
   if (typeof ratingA === 'number' && typeof ratingB === 'number') {
     const better = ratingA >= ratingB ? pair.a : pair.b
     parts.push(
-      `En reputación puntúa mejor ${better.shortName} (${Math.max(ratingA, ratingB).toFixed(
-        1
-      )} contra ${Math.min(ratingA, ratingB).toFixed(1)} sobre 5).`
+      `En reputación puntúa mejor ${better.shortName} (${formatScore(
+        Math.max(ratingA, ratingB)
+      )} contra ${formatScore(Math.min(ratingA, ratingB))} sobre 5).`
     )
   }
 
@@ -1035,11 +1040,11 @@ function courierVerdictShort(pair: ComparativaPair): string {
   if (!sideA || !sideB) return ''
   const grounded = sides.find(side => !courierOperating(side.courier.id))
   const priced = (side: (typeof sides)[number]) => {
-    if (side.quote) return `USD ${money(side.quote.totalUsd)} con ${side.entity.shortName}`
+    if (side.quote) return `USD\u00A0${money(side.quote.totalUsd)} con ${side.entity.shortName}`
     const calculated = calculatorTotal(side.courier)
     return calculated === null
       ? `${side.entity.shortName} cotiza en su sitio`
-      : `${side.entity.shortName} no publica tarifa y su calculadora cobró USD ${money(calculated)}`
+      : `${side.entity.shortName} no publica tarifa y su calculadora cobró USD\u00A0${money(calculated)}`
   }
   if (grounded) {
     const other = sides.find(side => side !== grounded)!
@@ -1052,12 +1057,12 @@ function courierVerdictShort(pair: ComparativaPair): string {
       return `para ${kg} kg, ${priced(sideA)} y ${priced(sideB)}, sin cargos que se cobran aparte`
     }
     if (Math.abs(costA - costB) < 1) {
-      return `para ${kg} kg salen casi lo mismo: USD ${money(costA)} y USD ${money(costB)}`
+      return `para ${kg} kg salen casi lo mismo: USD\u00A0${money(costA)} y USD\u00A0${money(costB)}`
     }
     const [cheap, dear] = costA < costB ? [sideA, sideB] : [sideB, sideA]
-    return `para ${kg} kg sale menos ${cheap.entity.shortName}: USD ${money(
+    return `para ${kg} kg sale menos ${cheap.entity.shortName}: USD\u00A0${money(
       cheap.quote!.totalUsd
-    )} contra USD ${money(dear.quote!.totalUsd)} de ${dear.entity.shortName}`
+    )} contra USD\u00A0${money(dear.quote!.totalUsd)} de ${dear.entity.shortName}`
   }
   // At most one side has a quote here: lead with it, the calculator or "cotiza" side after.
   const [first, second] = sideB.quote && !sideA.quote ? [sideB, sideA] : [sideA, sideB]
@@ -1065,9 +1070,9 @@ function courierVerdictShort(pair: ComparativaPair): string {
   const secondText =
     calculated === null
       ? `${second.entity.shortName} cotiza en su sitio`
-      : `la calculadora de ${second.entity.shortName} cobró USD ${money(calculated)}`
+      : `la calculadora de ${second.entity.shortName} cobró USD\u00A0${money(calculated)}`
   return first.quote
-    ? `para ${kg} kg, USD ${money(first.quote.totalUsd)} con ${first.entity.shortName}; ${secondText}`
+    ? `para ${kg} kg, USD\u00A0${money(first.quote.totalUsd)} con ${first.entity.shortName}; ${secondText}`
     : `para ${kg} kg, ${priced(first)} y ${priced(second)}`
 }
 

@@ -218,7 +218,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
               />
               <VTextField
                 v-model="form.invoiceNumber"
-                label="Número de factura o e-ticket"
+                label="Factura o e-ticket"
                 variant="outlined"
                 density="comfortable"
                 autocomplete="off"
@@ -805,6 +805,7 @@ useHead(() => ({
   padding: clamp(24px, 5vw, 56px);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
+  color: #fff;
   background: #121a2e;
   box-shadow: 16px 24px 48px rgba(0, 0, 0, 0.24);
 }
@@ -827,6 +828,13 @@ useHead(() => ({
   letter-spacing: 0.12em;
   line-height: 1.4;
   text-transform: uppercase;
+}
+
+/* El azul del tema claro no se lee sobre el fondo del caso, que es oscuro en los dos temas. */
+.case-hero .eyebrow,
+.case-hero .question-label {
+  /* on-dark */
+  color: #90caf9;
 }
 
 .hero-copy h1 {
@@ -1045,6 +1053,11 @@ useHead(() => ({
   padding: clamp(18px, 3vw, 32px);
 }
 
+/* Hijo de una columna flex: VAlert trae `flex: 1 1` y se encogía hasta cortar su texto. */
+.builder-form > :deep(.v-alert) {
+  flex: 0 0 auto;
+}
+
 .builder-form fieldset {
   display: flex;
   min-width: 0;
@@ -1160,7 +1173,7 @@ useHead(() => ({
 
 .route-table > div {
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr) 190px;
+  grid-template-columns: 210px minmax(0, 1fr) 240px;
   gap: 18px;
   align-items: center;
   padding: 16px 0;
@@ -1304,11 +1317,6 @@ useHead(() => ({
 }
 
 @media (max-width: 599px) {
-  .case-page {
-    padding-right: 12px;
-    padding-left: 12px;
-  }
-
   .case-hero {
     padding: 22px 18px;
     border-radius: 12px;

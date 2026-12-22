@@ -210,11 +210,12 @@
       <h2 class="text-h6 font-weight-bold mb-2">Fuente</h2>
       <ul class="sources">
         <li>
-          Latin NCAP —
+          Los
           <a :href="LATIN_NCAP_SOURCE" target="_blank" rel="noopener noreferrer nofollow">
-            resultados publicados
+            resultados publicados por Latin NCAP
           </a>
-          . Cada fila de esta página se verificó contra la página de su propio resultado el
+          son la fuente. Cada fila de esta página se verificó contra la página de su propio
+          resultado el
           {{ verifiedAt }}; el enlace de cada ensayo va a esa página y no a un resumen nuestro.
         </li>
       </ul>

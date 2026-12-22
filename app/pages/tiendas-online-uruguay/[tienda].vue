@@ -153,7 +153,8 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
             thread.title
           }}</a>
           <span class="thread-meta"
-            >{{ storeFormatDate(thread.date) }} · {{ thread.score }} puntos</span
+            >{{ storeFormatDate(thread.date) }} · {{ thread.score }}
+            {{ thread.score === 1 ? 'punto' : 'puntos' }}</span
           >
         </li>
       </ul>

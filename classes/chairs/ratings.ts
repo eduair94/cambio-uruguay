@@ -76,7 +76,7 @@ export function redditSignal(item: ChairTierItem | null | undefined): ChairRatin
     stars: round1(clamp(shrink(mean, item.sources), 1, 5)),
     sampleSize: item.sources,
     weight: 0,
-    detail: `${item.sources} opinion${item.sources === 1 ? "" : "es"} en r/CharruaDevs (${item.positive} a favor, ${item.negative} en contra)`,
+    detail: `${item.sources} ${item.sources === 1 ? "opinión" : "opiniones"} en r/CharruaDevs (${item.positive} a favor, ${item.negative} en contra)`,
   };
 }
 

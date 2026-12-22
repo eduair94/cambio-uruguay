@@ -61,6 +61,19 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-22',
     kind: 'arreglo',
+    title: 'Montos, porcentajes y nombres mejor escritos',
+    body: 'Los precios usan siempre coma decimal, un monto ya no se parte entre el signo y la cifra, y las casas y monedas aparecen con su nombre y sus tildes. En el teléfono, las tablas del asistente y del análisis con IA se leen sin deslizar.',
+  },
+  {
+    date: '2026-12-22',
+    kind: 'arreglo',
+    title: 'Computadoras averiadas, fuera de las oportunidades',
+    body: 'Un aviso que dice «averiada» ahora cuenta como una computadora con fallas: no entra en las oportunidades ni en las comparaciones de precio.',
+    to: '/oportunidades-computadoras-usadas-uruguay',
+  },
+  {
+    date: '2026-12-22',
+    kind: 'arreglo',
     title: 'Listas y campos que cortaban el texto',
     body: 'En el teléfono, varias listas, filtros y tarjetas dejaban frases por la mitad: ahora se leen enteras. En el conversor de la portada los dólares llevan su signo, US$, y la página para viajar a Brasil vuelve a mostrar el precio de las casas uruguayas.',
     to: '/llevar-dolares-o-reales-a-brasil',

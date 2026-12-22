@@ -50,7 +50,7 @@
     </v-row>
 
     <!-- Best buy / best sell highlights -->
-    <v-row v-if="bestBuy || bestSell" class="mt-2">
+    <v-row v-if="bestBuy || bestSell" class="mt-4">
       <v-col v-if="bestSell" cols="12" md="6">
         <v-card class="pa-4" color="success" variant="tonal" data-testid="frontera-best-sell">
           <div class="text-overline">
@@ -85,7 +85,7 @@
 
     <!-- Quotes table -->
     <template v-else>
-      <v-row class="mt-2">
+      <v-row class="mt-4">
         <v-col cols="12">
           <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3 text-wrap">
@@ -184,7 +184,7 @@
       </v-row>
 
       <!-- Border context: unique SEO copy so each frontera page is substantive -->
-      <v-row class="mt-2">
+      <v-row class="mt-4">
         <v-col cols="12">
           <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3 text-wrap">
@@ -204,7 +204,7 @@
       </v-row>
 
       <!-- SEO copy + CTAs -->
-      <v-row class="mt-2">
+      <v-row class="mt-4">
         <v-col cols="12">
           <v-card class="cta-frontera pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2 text-white">
@@ -222,11 +222,7 @@
                 <v-icon start>mdi-cash-multiple</v-icon>
                 {{ $t('frontera.ctaCurrency', { currency: currencyName }) }}
               </v-btn>
-              <v-btn
-                :to="localePath(`/dolar/${route_.departmentSlug}`)"
-                color="secondary"
-                variant="tonal"
-              >
+              <v-btn :to="localePath(`/dolar/${route_.departmentSlug}`)" variant="outlined">
                 <v-icon start>mdi-map-marker</v-icon>
                 {{ $t('frontera.ctaDepartment', { department: departmentTitle }) }}
               </v-btn>
@@ -236,7 +232,7 @@
       </v-row>
 
       <!-- Internal linking: sibling frontera pages for the same currency -->
-      <v-row v-if="siblingRoutes.length" class="mt-2">
+      <v-row v-if="siblingRoutes.length" class="mt-4">
         <v-col cols="12">
           <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3 text-wrap">

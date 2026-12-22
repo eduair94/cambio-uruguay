@@ -257,11 +257,10 @@
         </VTable>
         <p class="text-caption text-medium-emphasis mt-2 mb-0">
           "Exclusivas" son las marcas que ningún otro emisor del mapa descuenta: es lo que realmente
-          suma agregar esa tarjeta a las que ya tenés.
+          suma agregar esa tarjeta a las que ya tenés. Mirá
           <NuxtLink :to="localePath('/que-banco-tiene-mas-descuentos-uruguay')">
-            El análisis completo, con gráficas
-          </NuxtLink>
-          .
+            el análisis completo, con gráficas</NuxtLink
+          >.
         </p>
       </section>
     </template>

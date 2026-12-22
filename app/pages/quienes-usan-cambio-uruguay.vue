@@ -315,7 +315,8 @@ useHead(() => ({
 .showcase__endpoint {
   font-size: 0.8rem;
   color: rgba(var(--v-theme-on-surface), 0.7);
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .showcase__stage {

@@ -20,7 +20,8 @@
         <h1 class="hero-title">
           Sala VIP en el aeropuerto de Uruguay
           <span class="hero-title-accent">
-            Hay una sola sala en Carrasco. Entrar cuesta entre US$ 10 y US$ 90 según con qué entres.
+            Hay una sola sala en Carrasco. Entrar cuesta entre US$&nbsp;10 y US$&nbsp;90 según con
+            qué entres.
           </span>
         </h1>
         <p class="hero-lead">
@@ -57,20 +58,23 @@
       <ul class="answer-list">
         <li>
           <strong>La vía barata es Itaú, y por lejos.</strong> Visa Platinum, Visa Infinite y
-          Mastercard Black traen una bolsa de <strong>diez accesos a US$ 10 cada uno</strong> por la
-          app (Visa Airport Companion o Mastercard Airport Experiences). Ningún otro emisor uruguayo
-          publica una tarifa preferencial: el resto da N gratis y después silencio.
+          Mastercard Black traen una bolsa de
+          <strong>diez accesos a US$&nbsp;10 cada uno</strong> por la app (Visa Airport Companion o
+          Mastercard Airport Experiences). Ningún otro emisor uruguayo publica una tarifa
+          preferencial: el resto da N gratis y después silencio.
         </li>
         <li>
-          <strong>La vía sin tarjeta es pagar la entrada: US$ {{ WALK_IN_USD }}</strong> por persona
-          en la tienda del aeropuerto, exenta de IVA, para cualquier pasajero sin importar aerolínea
-          ni clase. Con carné de socio del Club El País o de Medicina Personalizada baja
-          <strong>20 %</strong> (US$ {{ Math.round(WALK_IN_USD * 0.8) }}), con reserva 48 h antes.
+          <strong>La vía sin tarjeta es pagar la entrada: US$&nbsp;{{ WALK_IN_USD }}</strong> por
+          persona en la tienda del aeropuerto, exenta de IVA, para cualquier pasajero sin importar
+          aerolínea ni clase. Con carné de socio del Club El País o de Medicina Personalizada baja
+          <strong>20&nbsp;%</strong> (US$&nbsp;{{ Math.round(WALK_IN_USD * 0.8) }}), con reserva
+          48&nbsp;h antes.
         </li>
         <li>
           <strong>Los menores de {{ CHILD_FREE_UNDER }} entran gratis</strong> con un adulto con
-          pasaje válido. Dos adultos y dos chicos pagan US$ {{ WALK_IN_USD * 2 }}, no US$
-          {{ WALK_IN_USD * 4 }}. Es lo que hace que la membresía casi nunca cierre para una familia.
+          pasaje válido. Dos adultos y dos chicos pagan US$&nbsp;{{ WALK_IN_USD * 2 }}, no
+          US$&nbsp;{{ WALK_IN_USD * 4 }}. Es lo que hace que la membresía casi nunca cierre para una
+          familia.
         </li>
         <li>
           <strong>Más accesos gratis: Scotiabank Amex Platinum</strong> (10 al año para el titular y
@@ -141,13 +145,15 @@
         density="comfortable"
         class="mt-4 mb-0 text-body-2"
       >
-        Con <strong>{{ visits }}</strong> ingreso{{ visits === 1 ? '' : 's' }} al año
-        <span v-if="guests > 0">
+        Con <strong>{{ visits }}</strong> ingreso{{ visits === 1 ? '' : 's' }} al año<span
+          v-if="guests > 0"
+        >
           y {{ guests }} acompañante{{ guests === 1 ? '' : 's' }} cada vez</span
         >, lo más barato es <strong>{{ best.route.provider }} — {{ best.route.product }}</strong
-        >: <strong>US$ {{ fmtUsd(best.cost.total || 0) }}</strong> al año
-        <span v-if="visits > 0">
-          (US$ {{ fmtUsd(costPerVisit(best.cost, visits) || 0) }} por ingreso tuyo)</span
+        >: <strong>US$&nbsp;{{ fmtUsd(best.cost.total || 0) }}</strong> al año<span
+          v-if="visits > 0"
+        >
+          (US$&nbsp;{{ fmtUsd(costPerVisit(best.cost, visits) || 0) }} por ingreso tuyo)</span
         >.
         <span v-if="best.route.kind === 'tarjeta'">
           Es un beneficio de tarjeta: no incluye el cargo anual del plástico, que se paga igual uses
@@ -173,12 +179,12 @@
           <span class="text-caption">{{ row.cost.steps.join(' + ') || 'Sin costo' }}</span>
         </template>
         <template #item.total="{ item: row }">
-          <strong v-if="row.cost.total !== null">US$ {{ fmtUsd(row.cost.total) }}</strong>
+          <strong v-if="row.cost.total !== null">US$&nbsp;{{ fmtUsd(row.cost.total) }}</strong>
           <span v-else class="text-medium-emphasis">no publicado</span>
         </template>
         <template #item.perVisit="{ item: row }">
           <span v-if="costPerVisit(row.cost, visits) !== null">
-            US$ {{ fmtUsd(costPerVisit(row.cost, visits) as number) }}
+            US$&nbsp;{{ fmtUsd(costPerVisit(row.cost, visits) as number) }}
           </span>
           <span v-else class="text-medium-emphasis">—</span>
         </template>
@@ -221,12 +227,12 @@
         </template>
         <template #item.extraUsd="{ item: route }">
           <span v-if="route.extraUsd !== null">
-            <strong>US$ {{ route.extraUsd }}</strong>
+            <strong>US$&nbsp;{{ route.extraUsd }}</strong>
             <span v-if="route.extraPool" class="text-caption text-medium-emphasis">
               ×{{ route.extraPool }}</span
             >
             <div v-if="route.overflowUsd" class="text-caption text-medium-emphasis">
-              después US$ {{ route.overflowUsd }}
+              después US$&nbsp;{{ route.overflowUsd }}
             </div>
           </span>
           <span v-else class="text-medium-emphasis">no publicado</span>
@@ -239,8 +245,10 @@
             rel="noopener nofollow"
             class="text-caption"
           >
-            {{ shortHost(route.sources[0].url) }}
-            <VIcon size="12">mdi-open-in-new</VIcon>
+            <BreakableText :text="shortHost(route.sources[0].url)" at="." before />&nbsp;<VIcon
+              size="12"
+              >mdi-open-in-new</VIcon
+            >
           </a>
         </template>
       </DataTableTools>
@@ -272,7 +280,7 @@
                 rel="noopener nofollow"
                 class="text-caption"
               >
-                {{ src.label }} <VIcon size="12">mdi-open-in-new</VIcon>
+                {{ src.label }}&nbsp;<VIcon size="12">mdi-open-in-new</VIcon>
               </a>
             </div>
           </VExpansionPanelText>
@@ -294,8 +302,10 @@
                 <div class="text-caption text-medium-emphasis">{{ route.provider }}</div>
               </div>
               <div class="text-right">
-                <div v-if="route.annualUsd" class="price-tag">US$ {{ route.annualUsd }}</div>
-                <div v-else-if="route.extraUsd" class="price-tag">US$ {{ route.extraUsd }}</div>
+                <div v-if="route.annualUsd" class="price-tag">US$&nbsp;{{ route.annualUsd }}</div>
+                <div v-else-if="route.extraUsd" class="price-tag">
+                  US$&nbsp;{{ route.extraUsd }}
+                </div>
                 <div class="text-caption text-medium-emphasis">
                   {{ route.annualUsd ? 'por año' : route.extraUsd ? 'por ingreso' : '' }}
                 </div>
@@ -315,7 +325,7 @@
                 rel="noopener nofollow"
                 class="text-caption"
               >
-                {{ src.label }} <VIcon size="12">mdi-open-in-new</VIcon>
+                {{ src.label }}&nbsp;<VIcon size="12">mdi-open-in-new</VIcon>
               </a>
             </div>
           </VCard>
@@ -339,7 +349,7 @@
               <li>{{ lounge.hours }}</li>
               <li>Estadía máxima: {{ lounge.maxStayHours }} horas.</li>
               <li v-if="lounge.walkInUsd">
-                Ingreso suelto: US$ {{ lounge.walkInUsd }} por persona.
+                Ingreso suelto: US$&nbsp;{{ lounge.walkInUsd }} por persona.
               </li>
               <li>Menores de {{ CHILD_FREE_UNDER }}: sin cargo con un adulto.</li>
             </ul>
@@ -367,7 +377,7 @@
                 rel="noopener nofollow"
                 class="text-caption"
               >
-                {{ src.label }} <VIcon size="12">mdi-open-in-new</VIcon>
+                {{ src.label }}&nbsp;<VIcon size="12">mdi-open-in-new</VIcon>
               </a>
             </div>
           </VCard>
@@ -585,7 +595,7 @@ function shortHost(url: string): string {
 }
 
 function fmtUsd(n: number): string {
-  return n % 1 === 0 ? String(n) : n.toFixed(0)
+  return Math.round(n).toLocaleString('es-UY')
 }
 
 function fmtDate(iso: string): string {

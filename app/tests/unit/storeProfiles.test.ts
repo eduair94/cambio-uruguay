@@ -254,7 +254,7 @@ describe('storeSignalSummary', () => {
       age: { since: '2019-09-30', source: 'crt.sh', checkedAt: daysAgo(1) },
     })
     const summary = storeSignalSummary(profile, NOW)
-    expect(summary).toContain(`En línea desde ${storeFormatDate('2019-09-30')}`)
+    expect(summary).toContain(`En línea desde el ${storeFormatDate('2019-09-30')}`)
     expect(summary).not.toContain('dominio registrado')
     expect(summary).not.toContain('2019-09-30')
   })

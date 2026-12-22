@@ -289,7 +289,7 @@
         <p class="ref-note mb-0">
           Es lo que se pactó de verdad en el mes en todo el sistema bancario, no algo que puedas
           contratar: sirve para ver si una pizarra está por arriba o por debajo de plaza. Media del
-          BCU verificada el {{ DEPOSIT_REFERENCE_VERIFIED_AT }}.
+          BCU verificada el {{ formatIsoDay(DEPOSIT_REFERENCE_VERIFIED_AT) }}.
         </p>
       </div>
     </VCard>
@@ -523,7 +523,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { compoundInterest } from '~/utils/calculators'
-import { formatNumber, formatUSD, formatUYU } from '~/utils/format'
+import { formatIsoDay, formatNumber, formatUSD, formatUYU } from '~/utils/format'
 import {
   BCU_DEPOSIT_RATES,
   BROU_DEPOSIT_BOARD,

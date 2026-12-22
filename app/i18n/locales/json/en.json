@@ -2293,7 +2293,7 @@
     "specsTitle": "Specifications",
     "specsLead": "Declared by the sellers, not measured by us.",
     "reviewsTitle": "User opinions",
-    "evidenceTitle": "All {count} related Reddit sources",
+    "evidenceTitle": "Related Reddit sources: {count}",
     "evidenceLead": "Includes posts, comments, and replies. Every entry links to its original source so you can read it in context.",
     "relatedTitle": "Other chairs in the same range",
     "metaTitle": "{name}: prices in Uruguay and real opinions",
@@ -2722,7 +2722,7 @@
   },
   "sucursalesHeading": "{origin} in {location}: branches and opening hours",
   "sucursalesHeadingAll": "{origin}: branches and opening hours in Uruguay",
-  "sucursalesCountSource": "{count} branches according to the BCU registry",
+  "sucursalesCountSource": "Branches according to the BCU registry: {count}",
   "sucursalesBcuLink": "see the institution at the BCU",
   "converterLive": {
     "hint": "The result updates on its own",

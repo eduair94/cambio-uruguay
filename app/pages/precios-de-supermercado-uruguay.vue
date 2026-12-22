@@ -32,7 +32,13 @@
         dos semanas no puede encabezar un «más barato».
       </p>
       <div class="d-flex flex-wrap ga-2 cu-actions">
-        <VBtn color="white" variant="flat" size="small" prepend-icon="mdi-magnify" href="#buscador">
+        <VBtn
+          color="primary"
+          variant="flat"
+          size="small"
+          prepend-icon="mdi-magnify"
+          href="#buscador"
+        >
           Buscar un producto
         </VBtn>
         <VBtn
@@ -241,7 +247,7 @@
                   </NuxtLink>
                   <span class="d-block text-caption text-medium-emphasis">
                     {{
-                      [row.unitRaw, preciosCategoryLabel(preciosCategory(row))]
+                      [preciosUnitLabel(row.unitRaw), preciosCategoryLabel(preciosCategory(row))]
                         .filter(Boolean)
                         .join(' · ')
                     }}
@@ -288,7 +294,7 @@
         </div>
 
         <p v-if="filteredArticles.length > visibleArticles.length" class="mt-3">
-          <VBtn variant="text" size="small" @click="showAll = true">
+          <VBtn variant="text" size="small" class="cu-btn-flush" @click="showAll = true">
             Ver los {{ filteredArticles.length }} artículos
           </VBtn>
         </p>
@@ -649,6 +655,7 @@ import {
   preciosSlug,
   preciosSpread,
   type PreciosArticleRow,
+  preciosUnitLabel,
 } from '~/utils/preciosCatalog'
 import {
   PRECIOS_ARTICLE_SORTS,
@@ -1147,7 +1154,10 @@ usePreciosQuerySync(() => ({
 const money = (value?: number): string =>
   value === undefined || value === null
     ? '—'
-    : `$ ${value.toLocaleString('es-UY', { maximumFractionDigits: 2 })}`
+    : `$\u00A0${value.toLocaleString('es-UY', {
+        minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+        maximumFractionDigits: 2,
+      })}`
 
 const scopeName = (scope: string): string => scope.replace(/^(dept|chain):/, '')
 

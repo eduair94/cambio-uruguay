@@ -42,7 +42,9 @@
               <tr v-for="row in month.rows" :key="row.id">
                 <td data-label="" class="font-weight-medium">{{ row.how }}</td>
                 <td data-label="Para quién" class="cu-cell-prose">{{ row.who }}</td>
-                <td data-label="Cuándo" class="font-weight-bold">{{ bpsPaymentRange(row) }}</td>
+                <td data-label="Cuándo" class="font-weight-bold text-no-wrap">
+                  {{ bpsPaymentRange(row) }}
+                </td>
               </tr>
             </tbody>
           </VTable>
@@ -130,7 +132,7 @@
     </p>
     <VRow class="mb-6">
       <VCol cols="12" md="5">
-        <VCard variant="flat" class="cu-surface pa-5">
+        <VCard variant="flat" class="cu-surface pa-5 h-100">
           <VTextField
             v-model="cedula"
             label="Tu cédula"
@@ -243,7 +245,7 @@
         </tbody>
       </VTable>
     </div>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 68ch">
       Los pagos a domicilio en Montevideo y las giras de pago en el interior siguen como siempre.
     </p>
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-6">

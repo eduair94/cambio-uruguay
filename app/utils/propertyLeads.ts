@@ -153,6 +153,17 @@ export function maskPhone(phone: string): string {
   return `+598 ${head} *** ${tail}`
 }
 
+/** `+59895017142` → `+598 95 017 142`, con espacios duros. Lo que no es un número uruguayo queda igual. */
+export function leadPhoneText(phone: string): string {
+  if (phone.includes('*')) return phone.replace(/ /g, '\u00A0')
+  const national = phone.replace(/\D/g, '').replace(/^598/, '')
+  if (national.length !== 8) return phone
+  const parts = national.startsWith('9')
+    ? [national.slice(0, 2), national.slice(2, 5), national.slice(5)]
+    : [national.slice(0, 4), national.slice(4)]
+  return ['+598', ...parts].join('\u00A0')
+}
+
 /**
  * La muestra gratis (2026-12-09): uno de cada LEAD_SAMPLE_ONE_IN números se ve completo para todos,
  * marcado como muestra, para que quien no aportó vea que los datos existen antes de pagar. Decide

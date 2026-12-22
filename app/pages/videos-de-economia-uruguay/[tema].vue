@@ -58,7 +58,7 @@
 
     <VAlert v-else type="info" variant="tonal" class="mb-10" icon="mdi-video-off-outline">
       <p class="mb-1 font-weight-bold">
-        Ahora mismo no hay videos recientes sobre {{ topic.label.toLowerCase() }}
+        Ahora mismo no hay videos recientes sobre {{ topicInSentence(topic.label) }}
       </p>
       <p class="mb-0 text-body-2">
         Los canales que leemos no publicaron nada del tema en los últimos {{ MAX_AGE_DAYS }} días, o
@@ -97,7 +97,7 @@
           </div>
           <p class="channel-count">
             {{ channel.count }} video{{ channel.count === 1 ? '' : 's' }} de
-            {{ topic.label.toLowerCase() }} en esta lectura.
+            {{ topicInSentence(topic.label) }} en esta lectura.
           </p>
         </div>
       </div>
@@ -156,6 +156,9 @@ definePageMeta({
 const MAX_AGE_DAYS = 120
 
 const localePath = useLocalePath()
+
+/** «Jubilaciones y AFAP» en medio de una oración: sólo baja la primera letra, la sigla no. */
+const topicInSentence = (label: string) => label.charAt(0).toLowerCase() + label.slice(1)
 const route = useRoute()
 
 const slug = computed(() => String(route.params.tema ?? ''))

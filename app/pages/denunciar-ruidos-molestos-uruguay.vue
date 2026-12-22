@@ -13,14 +13,14 @@
             </h1>
             <p class="text-body-1 noise-lead">
               Si el ruido está pasando ahora, en Montevideo la Intendencia recibe denuncias las 24
-              horas en el <strong>{{ nightLine }}</strong
+              horas en el <strong class="text-no-wrap">{{ nightLine }}</strong
               >, también por fiestas o reuniones en una vivienda. Si es una fiesta que no para, la
               ley obliga a la Policía a hacerla cesar: llamá al <strong>911</strong>. Fuera de
               Montevideo, Canelones atiende en el <strong>1828 interno 83</strong> y Maldonado en el
-              <strong>4222 3333</strong>, su línea de solicitudes, las 24 horas. La obligación de la
-              Policía rige en todo el país. Abajo, qué hacer según quién hace el ruido, el límite en
-              decibeles, las multas, qué canales no tienen costo y una plantilla lista para
-              completar y enviar.
+              <strong class="text-no-wrap">4222 3333</strong>, su línea de solicitudes, las 24
+              horas. La obligación de la Policía rige en todo el país. Abajo, qué hacer según quién
+              hace el ruido, el límite en decibeles, las multas, qué canales no tienen costo y una
+              plantilla lista para completar y enviar.
             </p>
             <OwnVideoHook page="/denunciar-ruidos-molestos-uruguay" class="mt-4" />
             <nav
@@ -334,7 +334,7 @@
                 <VCol cols="12" sm="6">
                   <VTextField
                     v-model="form.sourceAddress"
-                    label="Calle y número del local o vivienda denunciada"
+                    label="Calle y número denunciados"
                     variant="outlined"
                     density="comfortable"
                     hide-details
@@ -343,7 +343,8 @@
                 <VCol cols="12" sm="6">
                   <VTextField
                     v-model="form.noiseKind"
-                    label="Tipo de ruido (música, maquinaria, ladridos…)"
+                    label="Tipo de ruido"
+                    placeholder="Música, maquinaria, ladridos…"
                     variant="outlined"
                     density="comfortable"
                     hide-details
@@ -388,7 +389,8 @@
                 <VCol cols="12">
                   <VTextarea
                     v-model="form.log"
-                    label="Registro de episodios (uno por línea: fecha, hora de inicio y de fin)"
+                    label="Registro de episodios"
+                    placeholder="Uno por línea: fecha, hora de inicio y de fin"
                     variant="outlined"
                     density="comfortable"
                     rows="3"

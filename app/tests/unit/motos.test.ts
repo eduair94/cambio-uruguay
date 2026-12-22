@@ -228,7 +228,7 @@ describe('motoFilterChips', () => {
 
   it('el chip de precio dice la unidad', () => {
     const chips = motoFilterChips(motoNormalizeQuery({ precioMaxUsd: '2500' }))
-    expect(chips[0]!.label).toContain('USD')
+    expect(chips[0]!.label).toContain('US$')
   })
 })
 
@@ -313,7 +313,7 @@ describe('motoMatch', () => {
     expect(motoFilterChips(query).map(chip => chip.label)).toEqual([
       '"Electrica"',
       '150–300 cc',
-      'Desde USD\u00A01.500',
+      'Desde US$\u00A01.500',
       'Hasta 20.000 km',
       'Rojo',
       'Últimos 7 días',
@@ -435,7 +435,7 @@ describe('motoKeyValid / motoFichaSlug', () => {
 describe('etiquetas', () => {
   it('el monto lleva espacio duro para que el celular no lo parta en dos líneas', () => {
     expect(motoMoney(95_000)).toBe('$\u00A095.000')
-    expect(motoUsd(2_300)).toBe('USD\u00A02.300')
+    expect(motoUsd(2_300)).toBe('US$\u00A02.300')
   })
 
   it('sin kilómetros dice "no informado", nunca cero', () => {

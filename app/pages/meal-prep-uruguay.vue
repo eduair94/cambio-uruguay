@@ -78,7 +78,7 @@
             data-testid="mp-weight"
           />
         </VCol>
-        <VCol cols="6" sm="3" md="3">
+        <VCol cols="12" sm="3" md="3">
           <VSelect
             v-model="options.people"
             :items="peopleItems"
@@ -346,8 +346,9 @@
               <td class="text-right" data-label="Total">
                 <strong>{{ n0(day.totals.kcal) }} kcal</strong>
                 <span class="d-block text-caption text-medium-emphasis">
-                  {{ day.totals.protein }} g prot · {{ day.totals.carbs }} g carb ·
-                  {{ day.totals.fat }} g grasa · {{ day.totals.fiber }} g fibra
+                  {{ day.totals.protein }}&nbsp;g&nbsp;prot ·
+                  {{ day.totals.carbs }}&nbsp;g&nbsp;carb · {{ day.totals.fat }}&nbsp;g&nbsp;grasa ·
+                  {{ day.totals.fiber }}&nbsp;g&nbsp;fibra
                 </span>
               </td>
             </tr>
@@ -1162,6 +1163,16 @@ useHead(() => ({
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 0.75rem;
+}
+/* Ocho datos: de a cuatro como mucho, para que la última fila no quede con dos sueltos. */
+.mp-stats:not(.mp-stats--money) {
+  grid-template-columns: repeat(auto-fit, minmax(max(140px, 22%), 1fr));
+}
+/* Cinco cifras de a dos en el teléfono: la última ocupa su fila entera. */
+@media (max-width: 599.98px) {
+  .mp-stats--money > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 .mp-stat {
   border: 1px solid rgb(var(--v-border-color), var(--v-border-opacity));

@@ -222,9 +222,9 @@ describe('carsDirectorySummary', () => {
   })
 
   it('escribe la franja con el tope exclusivo y la abre en el buscador con los mismos topes', () => {
-    expect(carsDirectoryBandLabel({ from: 0, to: 5000 })).toBe('menos de US$ 5.000')
-    expect(carsDirectoryBandLabel({ from: 5000, to: 8000 })).toBe('US$ 5.000 a US$ 7.999')
-    expect(carsDirectoryBandLabel({ from: 40_000, to: null })).toBe('US$ 40.000 o más')
+    expect(carsDirectoryBandLabel({ from: 0, to: 5000 })).toBe('menos de US$\u00A05.000')
+    expect(carsDirectoryBandLabel({ from: 5000, to: 8000 })).toBe('US$\u00A05.000 a US$\u00A07.999')
+    expect(carsDirectoryBandLabel({ from: 40_000, to: null })).toBe('US$\u00A040.000 o más')
     expect(carsDirectoryBandParams({ from: 0, to: 5000 })).toEqual({ priceMax: '4999' })
     expect(carsDirectoryBandParams({ from: 5000, to: 8000 })).toEqual({
       priceMin: '5000',
@@ -243,7 +243,7 @@ describe('carsDirectorySummary', () => {
     expect(carsDirectoryCount(19_568)).toBe('19.568')
     expect(carsDirectoryCount(930)).toBe('930')
     expect(carsDirectoryLead(summary())).toBe(
-      'En los avisos publicados en dólares el precio mediano pedido es US$ 12.490, y la mitad pide entre US$ 8.900 y US$ 18.000.'
+      'En los avisos publicados en dólares el precio mediano pedido es US$\u00A012.490, y la mitad pide entre US$\u00A08.900 y US$\u00A018.000.'
     )
     expect(carsDirectoryProfile(summary())).toBe(
       'La mitad de los publicados es modelo 2018 o más nuevo y la mitad de los que informan los kilómetros declara menos de 109.593 km.'
@@ -265,9 +265,11 @@ describe('carsDirectorySummary', () => {
     expect(budgets[1]!.hasPage).toBe(false)
     expect(budgets[2]!.top).toBeNull()
     expect(carsDirectoryBudgetLine(budgets[0]!)).toBe(
-      '991 avisos entre US$ 4.800 y US$ 6.000. El modelo con más avisos en esa franja es Suzuki Alto, con año mediano 2018.'
+      '991 avisos entre US$\u00A04.800 y US$\u00A06.000. El modelo con más avisos en esa franja es Suzuki Alto, con año mediano 2018.'
     )
-    expect(carsDirectoryBudgetLine(budgets[2]!)).toBe('40 avisos entre US$ 24.000 y US$ 30.000.')
+    expect(carsDirectoryBudgetLine(budgets[2]!)).toBe(
+      '40 avisos entre US$\u00A024.000 y US$\u00A030.000.'
+    )
   })
 
   it('descarta marcas con un slug inválido y departamentos que no existen', () => {
@@ -338,17 +340,17 @@ describe('carsDirectoryFaq', () => {
     expect(faq.map(item => item.id)).toEqual(ids)
     const answer = (id: string) => faq.find(item => item.id === id)!.answer
     expect(answer('autos-precio-tipico')).toBe(
-      'El precio mediano pedido es US$ 12.490 y la mitad de los avisos pide entre US$ 8.900 y US$ 18.000. Sale de 19.568 avisos publicados en dólares, medidos el 19 de noviembre de 2026. Son precios pedidos en avisos, no precios de venta cerrados.'
+      'El precio mediano pedido es US$\u00A012.490 y la mitad de los avisos pide entre US$\u00A08.900 y US$\u00A018.000. Sale de 19.568 avisos publicados en dólares, medidos el 19 de noviembre de 2026. Son precios pedidos en avisos, no precios de venta cerrados.'
     )
     expect(answer('autos-menos-de')).toContain(
-      '686 avisos publicados en dólares piden menos de US$ 5.000 (3,5\u00A0% del total)'
+      '686 avisos publicados en dólares piden menos de US$\u00A05.000 (3,5\u00A0% del total)'
     )
-    expect(answer('autos-menos-de')).toContain('3.089 piden de US$ 5.000 a US$ 7.999')
+    expect(answer('autos-menos-de')).toContain('3.089 piden de US$\u00A05.000 a US$\u00A07.999')
     expect(answer('autos-presupuesto')).toMatch(
-      /^Con US\$ 6\.000, Suzuki Alto 2018; con US\$ 10\.000, Renault Kwid 2020\. /
+      /^Con US\$\u00A06\.000, Suzuki Alto 2018; con US\$\u00A010\.000, Renault Kwid 2020\. /
     )
     expect(answer('autos-modelos')).toMatch(
-      /^Chevrolet Onix \(652 avisos, mediana US\$ 12\.700\), Peugeot 208 \(477, US\$ 11\.990\) y Volkswagen Gol \(477, US\$ 10\.000\)\./
+      /^Chevrolet Onix \(652 avisos, mediana US\$\u00A012\.700\), Peugeot 208 \(477, US\$\u00A011\.990\) y Volkswagen Gol \(477, US\$\u00A010\.000\)\./
     )
     expect(answer('autos-departamentos')).toBe(
       'De los avisos publicados en dólares, el 49\u00A0% está en Montevideo, el 22\u00A0% en Canelones y el 6\u00A0% en Maldonado. Después vienen Colonia, Paysandú y San José.'
@@ -536,7 +538,7 @@ describe('CarsDirectoryMarket en el HTML del servidor', () => {
     expect(html).toContain('href="/autos-usados-uruguay/hasta-6000-dolares"')
     expect(html).not.toContain('hasta-10000-dolares')
     // El enlace termina en el monto: el doble punto va pegado, sin un espacio adentro del enlace.
-    expect(html).toMatch(/>Con US\$ 6\.000<\/a>: 991 avisos/)
+    expect(html).toMatch(/>Con US\$\u00A06\.000<\/a>: 991 avisos/)
     expect(text).toContain('Chevrolet 2.719 US$ 11.000 2018')
     expect(text).toContain('Cuántos de los 21.947 avisos vigentes hay en cada departamento')
     expect(text).toContain('(los que no informan el dato no entran en ninguno)')

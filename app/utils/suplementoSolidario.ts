@@ -33,7 +33,7 @@ export const APPLY_STEPS: readonly { title: string; detail: string }[] = [
   {
     title: 'El BPS calcula el monto',
     detail:
-      'Al valor base le descuenta el 33 % de tus prestaciones previsionales y, si tenés otros ingresos, la parte que corresponda según tu edad.',
+      'Al valor base le descuenta el 33\u00A0% de tus prestaciones previsionales y, si tenés otros ingresos, la parte que corresponda según tu edad.',
   },
   {
     title: 'Lo cobrás junto con la pasividad',
@@ -83,7 +83,7 @@ export const SUPLEMENTO_SOURCES: readonly { label: string; url: string }[] = [
   { label: 'Ley 20.130 (BPS)', url: 'https://www.bps.gub.uy/20600/' },
   { label: 'Decreto 232/023 (BPS)', url: 'https://www.bps.gub.uy/20802/' },
   {
-    label: 'El Observador — BPS paga un suplemento de más de $ 17 mil en 2026',
+    label: 'El Observador — BPS paga un suplemento de más de $\u00A017 mil en 2026',
     url: 'https://www.elobservador.com.uy/nacional/bps-paga-un-suplemento-mas-17-mil-2026-quienes-pueden-cobrarlo-y-cuales-son-los-requisitos-n6056845',
   },
 ]
@@ -93,7 +93,7 @@ export const SUPLEMENTO_FAQ: readonly FaqItem[] = [
     id: 'que-es',
     question: '¿Qué es el suplemento solidario del BPS?',
     answer:
-      'Es un complemento que la Ley 20.130 creó para las pasividades bajas del sistema nuevo: el BPS paga la diferencia entre un valor base ($ 17.591 en 2026) y una parte de lo que ya cobrás, junto con la jubilación o pensión.',
+      'Es un complemento que la Ley 20.130 creó para las pasividades bajas del sistema nuevo: el BPS paga la diferencia entre un valor base ($\u00A017.591 en 2026) y una parte de lo que ya cobrás, junto con la jubilación o pensión.',
   },
   {
     id: 'quien-cobra',
@@ -105,19 +105,19 @@ export const SUPLEMENTO_FAQ: readonly FaqItem[] = [
     id: 'cuanto-es',
     question: '¿Cuánto es el suplemento solidario en 2026?',
     answer:
-      'El valor base es de $ 17.591. Lo que cobrás es ese valor menos el 33 % de tus prestaciones previsionales y, si tenés otros ingresos, una deducción adicional. Con una jubilación de $ 30.000 quedan unos $ 7.691.',
+      'El valor base es de $\u00A017.591. Lo que cobrás es ese valor menos el 33\u00A0% de tus prestaciones previsionales y, si tenés otros ingresos, una deducción adicional. Con una jubilación de $\u00A030.000 quedan unos $\u00A07.691.',
   },
   {
     id: 'como-se-calcula',
     question: '¿Cómo se calcula?',
     answer:
-      'Base menos el 33 % del total de tus jubilaciones y pensiones. La calculadora descuenta además el 33 % de todos tus otros ingresos si tenés 65 años o más, o el 100 % si tenés menos. El BPS aplica sobre esos otros ingresos un tope que no publica en esa página, así que es una estimación conservadora: la cifra real puede ser mayor. Con $ 53.306 de pasividad el suplemento se agota.',
+      'Base menos el 33\u00A0% del total de tus jubilaciones y pensiones. La calculadora descuenta además el 33\u00A0% de todos tus otros ingresos si tenés 65 años o más, o el 100\u00A0% si tenés menos. El BPS aplica sobre esos otros ingresos un tope que no publica en esa página, así que es una estimación conservadora: la cifra real puede ser mayor. Con $\u00A053.306 de pasividad el suplemento se agota.',
   },
   {
     id: 'regimen-viejo',
     question: '¿Lo cobran los jubilados del régimen anterior?',
     answer:
-      'No. Está reservado a quienes se jubilan por el Sistema Previsional Común de la Ley 20.130. Las pasividades del régimen anterior tienen la jubilación mínima ($ 20.935 en 2026) como piso, no el suplemento.',
+      'No. Está reservado a quienes se jubilan por el Sistema Previsional Común de la Ley 20.130. Las pasividades del régimen anterior tienen la jubilación mínima ($\u00A020.935 en 2026) como piso, no el suplemento.',
   },
   {
     id: 'como-se-pide',
@@ -129,6 +129,6 @@ export const SUPLEMENTO_FAQ: readonly FaqItem[] = [
     id: 'pension-vejez',
     question: '¿Es lo mismo que la pensión a la vejez?',
     answer:
-      'No. La pensión por vejez e invalidez ($ 18.575 en 2026) es una prestación no contributiva para quien no tiene jubilación; el suplemento solidario complementa una jubilación o pensión del sistema nuevo que quedó baja.',
+      'No. La pensión por vejez e invalidez ($\u00A018.575 en 2026) es una prestación no contributiva para quien no tiene jubilación; el suplemento solidario complementa una jubilación o pensión del sistema nuevo que quedó baja.',
   },
 ]

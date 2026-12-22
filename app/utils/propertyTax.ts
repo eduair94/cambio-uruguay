@@ -239,7 +239,7 @@ export const CI_ADICIONALES: readonly AdicionalCi[] = Object.freeze([
     nombre: 'Adicional Pluviales',
     proporcion: 0.12,
     destino:
-      'Operación, mantenimiento y desarrollo del sistema de evacuación de aguas pluviales. Fijado en 12 % por resolución sobre el adicional del artículo 88 del Decreto 20.524.',
+      'Operación, mantenimiento y desarrollo del sistema de evacuación de aguas pluviales. Fijado en 12\u00A0% por resolución sobre el adicional del artículo 88 del Decreto 20.524.',
   },
 ])
 
@@ -354,7 +354,7 @@ export const CI_FAQ: readonly CiFaq[] = Object.freeze([
     id: 'cuanto-es',
     question: '¿Cuánto es la contribución inmobiliaria?',
     answer:
-      'Depende del departamento, porque la escala la fija cada intendencia. En Montevideo, ejercicio 2026, va de 0,25 % hasta $ 992.630 de valor imponible a 1,80 % por encima de $ 17.103.510, y se aplica por tramos: la alícuota del tramo siguiente grava sólo la diferencia por la que el padrón lo supera, no el total. Si el valor imponible es menor a $ 2.481.577, el primer tramo baja de 0,25 % a 0,18 %.',
+      'Depende del departamento, porque la escala la fija cada intendencia. En Montevideo, ejercicio 2026, va de 0,25\u00A0% hasta $\u00A0992.630 de valor imponible a 1,80\u00A0% por encima de $\u00A017.103.510, y se aplica por tramos: la alícuota del tramo siguiente grava sólo la diferencia por la que el padrón lo supera, no el total. Si el valor imponible es menor a $\u00A02.481.577, el primer tramo baja de 0,25\u00A0% a 0,18\u00A0%.',
   },
   {
     id: 'por-que-no-hay-una-sola',
@@ -378,7 +378,7 @@ export const CI_FAQ: readonly CiFaq[] = Object.freeze([
     id: 'adicionales',
     question: '¿Por qué la factura me da más que la alícuota de la tabla?',
     answer:
-      'Porque la alícuota es sólo el impuesto. Encima van dos adicionales calculados sobre ese mismo importe: 10 % para el Fondo Permanente de Obras de Pavimentación y Saneamiento, que se abona desde 1973, y 12 % de Adicional Pluviales. Y el propio documento de la intendencia avisa que la factura «incluye otros tributos de pago conjunto». Por eso acá no se publica un total: el exacto se consulta por padrón.',
+      'Porque la alícuota es sólo el impuesto. Encima van dos adicionales calculados sobre ese mismo importe: 10\u00A0% para el Fondo Permanente de Obras de Pavimentación y Saneamiento, que se abona desde 1973, y 12\u00A0% de Adicional Pluviales. Y el propio documento de la intendencia avisa que la factura «incluye otros tributos de pago conjunto». Por eso acá no se publica un total: el exacto se consulta por padrón.',
   },
   {
     id: 'cuotas',
@@ -396,7 +396,7 @@ export const CI_FAQ: readonly CiFaq[] = Object.freeze([
     id: 'subio-sin-motivo',
     question: 'Me subió la factura y no hice nada. ¿Qué pudo pasar?',
     answer:
-      'Tres cosas, y ninguna exige haber comprado ni construido. Una: el valor imponible se reajusta y la escala también, así que el padrón puede cruzar a un tramo más alto solo. Dos: la disposición especial del primer tramo sólo rige por debajo de $ 2.481.577 de valor imponible, y cruzar ese tope devuelve el primer tramo a 0,25 %. Tres: si hay obra sin permiso, el Impuesto a la Edificación Inapropiada se cobra como un porcentaje de la propia contribución —entre 10 % y 75 % para padrones de valor catastral inferior a $ 889.281—.',
+      'Tres cosas, y ninguna exige haber comprado ni construido. Una: el valor imponible se reajusta y la escala también, así que el padrón puede cruzar a un tramo más alto solo. Dos: la disposición especial del primer tramo sólo rige por debajo de $\u00A02.481.577 de valor imponible, y cruzar ese tope devuelve el primer tramo a 0,25\u00A0%. Tres: si hay obra sin permiso, el Impuesto a la Edificación Inapropiada se cobra como un porcentaje de la propia contribución —entre 10\u00A0% y 75\u00A0% para padrones de valor catastral inferior a $\u00A0889.281—.',
   },
   {
     id: 'vender',

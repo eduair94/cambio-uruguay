@@ -8,7 +8,7 @@
       <p class="lead mb-6">
         No hay un precio nacional porque no hay un carné nacional. Lo emite cada intendencia, y por
         eso el mismo documento <strong>no se cobra en Montevideo</strong> y sale
-        <strong>$ 962 en Salto</strong>, y vale <strong>5 años</strong> en Montevideo y
+        <strong>$&nbsp;962 en Salto</strong>, y vale <strong>5&nbsp;años</strong> en Montevideo y
         <strong>3</strong> en Canelones. Acá están las {{ departments.length }} fuentes oficiales
         que encontramos, una por departamento, con lo que cada una declara y con lo que no.
       </p>
@@ -259,7 +259,7 @@ const MVD_STEPS = [
       'El curso es 100 % virtual y autogestionado, desde el celular o la computadora, y queda abierto 3 meses desde la inscripción.',
   },
   {
-    when: '+~15 días hábiles',
+    when: '~15 días hábiles más',
     title: 'Se emite el certificado',
     detail:
       'Después de aprobar la evaluación final. El estado se consulta con el número de documento, y vale 5 años.',

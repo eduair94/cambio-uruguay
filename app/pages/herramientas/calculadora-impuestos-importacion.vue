@@ -146,7 +146,7 @@
       </VSelect>
 
       <!-- Status: IVA treatment, required procedures, prohibitions -->
-      <div class="d-flex flex-wrap align-center ga-2 mb-2">
+      <div class="d-flex flex-wrap align-center ga-2 mb-5">
         <VChip
           size="small"
           variant="tonal"
@@ -510,13 +510,16 @@
         <tbody>
           <tr v-for="(line, i) in result.breakdown" :key="i">
             <td>{{ line.label }}</td>
-            <td class="text-right font-weight-medium" :class="{ 'text-success': line.amount < 0 }">
+            <td
+              class="text-right font-weight-medium text-no-wrap"
+              :class="{ 'text-success': line.amount < 0 }"
+            >
               {{ formatUSD(line.amount) }}
             </td>
           </tr>
           <tr class="total-row">
             <td class="font-weight-bold">{{ totalRowLabel }}</td>
-            <td class="text-right font-weight-bold text-success">
+            <td class="text-right font-weight-bold text-success text-no-wrap">
               {{ formatUSD(result.landedCost) }}
             </td>
           </tr>

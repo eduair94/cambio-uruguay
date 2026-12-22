@@ -1,6 +1,8 @@
 <template>
   <v-container class="py-4">
-    <h1 class="text-h5 text-sm-h4 mb-2">¿Qué banco tiene más descuentos en Uruguay?</h1>
+    <h1 class="text-h5 text-sm-h4 font-weight-bold mb-2">
+      ¿Qué banco tiene más descuentos en Uruguay?
+    </h1>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 72ch">
       Análisis de los descuentos vigentes de Itaú, BROU, Santander, BBVA, Scotiabank, OCA y ANDA:
       cuántas marcas y locales cubre cada emisor, en cuántas sirve el débito, qué marcas son
@@ -26,27 +28,27 @@
       <v-row dense class="mb-2">
         <v-col cols="6" md="3">
           <v-card variant="tonal" class="pa-3 h-100">
-            <div class="text-h6">{{ analysis.totals.discountedBrands }}</div>
+            <div class="text-h6">{{ int(analysis.totals.discountedBrands) }}</div>
             <div class="text-caption">marcas con algún descuento</div>
           </v-card>
         </v-col>
         <v-col cols="6" md="3">
           <v-card variant="tonal" class="pa-3 h-100">
-            <div class="text-h6">{{ analysis.totals.locations }}</div>
+            <div class="text-h6">{{ int(analysis.totals.locations) }}</div>
             <div class="text-caption">locales en el mapa</div>
           </v-card>
         </v-col>
         <v-col cols="6" md="3">
           <v-card variant="tonal" class="pa-3 h-100">
             <div class="text-h6">{{ leader?.name || '—' }}</div>
-            <div class="text-caption">cubre más marcas ({{ leader?.brands ?? 0 }})</div>
+            <div class="text-caption">cubre más marcas ({{ int(leader?.brands ?? 0) }})</div>
           </v-card>
         </v-col>
         <v-col cols="6" md="3">
           <v-card variant="tonal" class="pa-3 h-100">
             <div class="text-h6">{{ exclusiveLeader?.name || '—' }}</div>
             <div class="text-caption">
-              más marcas exclusivas ({{ exclusiveLeader?.exclusive ?? 0 }})
+              más marcas exclusivas ({{ int(exclusiveLeader?.exclusive ?? 0) }})
             </div>
           </v-card>
         </v-col>
@@ -131,7 +133,7 @@
         <v-card-item class="pb-0">
           <h2 class="text-subtitle-1 font-weight-medium">Tabla comparativa</h2>
         </v-card-item>
-        <v-card-text>
+        <v-card-text class="pt-3">
           <DataTableTools
             :tools="false"
             :headers="bankHeaders"
@@ -144,19 +146,30 @@
                 <span class="bank-dot mr-2" :style="{ background: item.color }" />{{ item.name }}
               </NuxtLink>
             </template>
+            <template #item.brands="{ item }">{{ int(item.brands) }}</template>
+            <template #item.locations="{ item }">{{ int(item.locations) }}</template>
+            <template #item.credit="{ item }">{{ int(item.credit) }}</template>
+            <template #item.debit="{ item }">{{ int(item.debit) }}</template>
+            <template #item.exclusive="{ item }">{{ int(item.exclusive) }}</template>
             <template #item.debitShare="{ item }">
               {{ item.brands ? pct(item.debitShare) : '—' }}
             </template>
             <template #item.coverage="{ item }">{{ pct(item.coverage) }}</template>
             <template #item.map="{ item }">
-              <v-btn size="x-small" variant="text" color="primary" :to="mapForBank(item.bankId)">
+              <v-btn
+                size="x-small"
+                variant="text"
+                color="primary"
+                class="cu-btn-flush"
+                :to="mapForBank(item.bankId)"
+              >
                 Ver locales
               </v-btn>
             </template>
           </DataTableTools>
           <p class="text-caption text-medium-emphasis mt-2 mb-1">
             Cobertura = porcentaje de todas las marcas con descuento que cubre ese emisor. Una marca
-            puede tener descuento con varios bancos, así que la suma supera el 100%.
+            puede tener descuento con varios bancos, así que la suma supera el 100&nbsp;%.
           </p>
           <p v-if="bankosWithoutDiscounts.length" class="text-caption text-medium-emphasis mb-0">
             {{ bankosWithoutDiscounts.map(b => b.name).join(', ') }}
@@ -176,7 +189,7 @@
             Si comprás sobre todo en un rubro, el banco que más te sirve es el que lo lidera acá.
           </p>
         </v-card-item>
-        <v-card-text>
+        <v-card-text class="pt-3">
           <v-table density="comfortable" class="cu-mobile-cards">
             <thead>
               <tr>
@@ -195,17 +208,20 @@
                     {{ c.category }}
                   </NuxtLink>
                 </td>
-                <td data-label="Marcas" class="text-right">{{ c.brands }}</td>
+                <td data-label="Marcas" class="text-right">{{ int(c.brands) }}</td>
                 <td data-label="Podio">
-                  <span v-for="r in c.ranking.slice(0, 3)" :key="r.bankId" class="mr-1">
+                  <div class="d-flex flex-wrap ga-1">
                     <v-chip
+                      v-for="r in c.ranking.slice(0, 3)"
+                      :key="r.bankId"
                       size="x-small"
+                      variant="flat"
                       label
                       :to="mapForCategory(c.category, r.bankId)"
                       :style="{ background: r.color, color: readableText(r.color) }"
-                      >{{ r.name }} · {{ r.brands }}</v-chip
+                      >{{ r.name }} · {{ int(r.brands) }}</v-chip
                     >
-                  </span>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -351,7 +367,10 @@ function mapForCategory(category: string, bankId?: string): string {
 }
 
 function pct(n: number): string {
-  return `${Math.round(n * 100)}%`
+  return `${Math.round(n * 100)}\u00A0%`
+}
+function int(n: number): string {
+  return n.toLocaleString('es-UY')
 }
 function formatDate(iso: string): string {
   try {
@@ -359,7 +378,9 @@ function formatDate(iso: string): string {
       timeZone: siteTimeZone(iso),
       day: '2-digit',
       month: 'short',
-    }).format(new Date(iso))
+    })
+      .format(new Date(iso))
+      .replace(/\.$/, '') // «22 dic.» cerraba la frase con dos puntos seguidos
   } catch {
     return iso
   }

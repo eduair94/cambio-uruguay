@@ -108,7 +108,7 @@ describe('el FAQPage descarta las pizarras fuera de mercado, como el resto del s
 
   it('no anuncia el precio de la pizarra descartada', () => {
     const rate = buildFaqItems([...sanas, rota], 'es', { today }).find(i => i.id === 'rate-USD')!
-    expect(rate.answer).not.toContain('$35')
+    expect(rate.answer).not.toContain('$\u00A035,00')
     expect(rate.answer).not.toContain('Pizarra Rota')
   })
 
@@ -122,7 +122,7 @@ describe('el FAQPage descarta las pizarras fuera de mercado, como el resto del s
     // Tres casas: por debajo de MIN_SAMPLE el detector se calla y el mínimo real se publica.
     const finas = sanas.slice(0, 3)
     const rate = buildFaqItems([...finas, rota], 'es', { today }).find(i => i.id === 'rate-USD')!
-    expect(rate.answer).toContain('$35')
+    expect(rate.answer).toContain('$\u00A035,00')
   })
 })
 
@@ -132,8 +132,8 @@ describe('buildFaqItems', () => {
     const rate = items.find(i => i.id === 'rate-USD')!
     expect(rate).toBeTruthy()
     // min sell 41 (houseC), max buy 41 (houseB); bcu/interbank excluded
-    expect(rate.answer).toContain('41.00')
-    expect(rate.answer).not.toContain('41.20') // interbank sell must not leak
+    expect(rate.answer).toContain('41,00')
+    expect(rate.answer).not.toContain('41,20') // interbank sell must not leak
     expect(rate.question.toLowerCase()).toContain('dólar')
   })
 
@@ -141,7 +141,7 @@ describe('buildFaqItems', () => {
     const items = buildFaqItems(rates, 'es', { today })
     const buy = items.find(i => i.id === 'buy-USD')!
     expect(buy.answer).toContain('House C') // lowest sell 41, nombrada por su origin
-    expect(buy.answer).toContain('41.00')
+    expect(buy.answer).toContain('41,00')
   })
 
   it('uses the plural noun in buy/sell copy ("comprar dólares", not "dólar")', () => {

@@ -112,7 +112,10 @@
               </v-alert>
 
               <!-- Markdown rendered content -->
-              <div class="insight-content text-body-1" v-html="renderedInsight" />
+              <div
+                class="insight-content cu-mobile-cards cu-stack-md text-body-1"
+                v-html="renderedInsight"
+              />
 
               <!-- Actions -->
               <div class="insight-actions d-flex justify-space-between align-center mt-4 pt-3">
@@ -257,7 +260,7 @@ const renderedInsight = computed(() => {
     ALLOW_ARIA_ATTR: false,
   })
 
-  return html
+  return labelTableCells(html)
 })
 
 const selectType = (type: string) => {
@@ -426,8 +429,6 @@ defineExpose({ isAvailable })
   border-collapse: collapse;
   font-size: 0.9rem;
   margin: 0.5rem 0;
-  overflow-x: auto;
-  display: block;
 }
 
 .insight-content :deep(th),
@@ -435,7 +436,6 @@ defineExpose({ isAvailable })
   padding: 0.45rem 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.15);
   text-align: left;
-  white-space: nowrap;
 }
 
 .insight-content :deep(th) {

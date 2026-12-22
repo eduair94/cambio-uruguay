@@ -30,7 +30,8 @@
             <div class="verdict-h">Cuotas sin recargo real (0%)</div>
             <div class="verdict-n">Empate</div>
             <p>
-              Acá está la sorpresa. Sobre el papel ganás ~$2.000 en un celular de $46.000. Pero el
+              Acá está la sorpresa. Sobre el papel ganás ~$&nbsp;2.000 en un celular de
+              $&nbsp;46.000. Pero el
               <strong>seguro sobre saldo deudor</strong> y la
               <strong>rebaja de IVA que perdés</strong> por pagar con crédito en vez de débito se lo
               comen casi entero. No es "la mejor jugada": es empatar tomando riesgo.
@@ -41,9 +42,9 @@
             <div class="verdict-n">Cuotas</div>
             <p>
               0% real <em>y</em> tu tarjeta no cobra seguro sobre saldo deudor <em>y</em> ya tenías
-              la tarjeta <em>y</em> no vas a gastar la plata. Ahí sí ganás — entre $1.000 y $2.000
-              en dos años. Que es, más o menos, una pizza por mes de recompensa por dos años de
-              disciplina.
+              la tarjeta <em>y</em> no vas a gastar la plata. Ahí sí ganás — entre $&nbsp;1.000 y
+              $&nbsp;2.000 en dos años. Que es, más o menos, una pizza por mes de recompensa por dos
+              años de disciplina.
             </p>
           </div>
         </div>
@@ -72,10 +73,10 @@
         </p>
       </VCard>
       <p class="mb-0">
-        Con la Tasa de Política Monetaria del BCU en <strong>{{ rates.tpm }}%</strong> y la
-        inflación en <strong>{{ rates.inflacion }}%</strong>, lo mejor que podés conseguir sin
-        correr riesgo son <strong>~5,4% al año</strong>. Ese es el número a batir. Todo lo demás es
-        aritmética.
+        Con la Tasa de Política Monetaria del BCU en <strong>{{ decimal(rates.tpm) }}%</strong> y la
+        inflación en <strong>{{ decimal(rates.inflacion) }}%</strong>, lo mejor que podés conseguir
+        sin correr riesgo son <strong>~5,4% al año</strong>. Ese es el número a batir. Todo lo demás
+        es aritmética.
       </p>
     </section>
 
@@ -90,7 +91,7 @@
         <VRow>
           <VCol cols="12" md="7">
             <div class="text-overline mb-3">La compra</div>
-            <VRow dense>
+            <VRow density="comfortable">
               <VCol cols="12" sm="6">
                 <VTextField
                   v-model.number="form.precioContado"
@@ -172,7 +173,7 @@
               <VExpansionPanel>
                 <VExpansionPanelTitle>Supuestos (podés cambiarlos)</VExpansionPanelTitle>
                 <VExpansionPanelText>
-                  <VRow dense>
+                  <VRow density="comfortable">
                     <VCol cols="12" sm="6">
                       <VTextField
                         v-model.number="form.seguroSaldoPermil"
@@ -380,7 +381,7 @@
       <div class="cu-panel myth mb-5">
         <div class="myth-h">
           <VIcon icon="mdi-close-circle-outline" color="error" class="mr-2" />
-          "La compra se licúa con la inflación <em>y</em> el fondo crece"
+          <span>"La compra se licúa con la inflación <em>y</em> el fondo crece"</span>
         </div>
         <p>
           Es el argumento más votado del hilo de Reddit que originó esta página, y cuenta dos veces
@@ -402,11 +403,12 @@
           "El celular va a estar más caro si espero"
         </div>
         <p class="mb-0">
-          No. La inflación general es {{ rates.inflacion }}%, pero la empujan los combustibles y los
-          servicios. Un celular es un <strong>bien transable</strong>, y los transables corren a
-          <strong>{{ MACRO.inflacionTransables.value }}% anual</strong>. En dólares, la electrónica
-          <em>baja</em> de precio con el tiempo. Apurar la compra "antes de que suba" no tiene
-          sustento en los datos.
+          No. La inflación general es {{ decimal(rates.inflacion) }}%, pero la empujan los
+          combustibles y los servicios. Un celular es un <strong>bien transable</strong>, y los
+          transables corren a
+          <strong>{{ decimal(MACRO.inflacionTransables.value) }}% anual</strong>. En dólares, la
+          electrónica <em>baja</em> de precio con el tiempo. Apurar la compra "antes de que suba" no
+          tiene sustento en los datos.
         </p>
       </div>
 
@@ -432,9 +434,9 @@
         El 1% de BROU Recompensa: sí existe, y no cambia nada
       </h2>
       <p class="mb-4">
-        Es cierto: la tarjeta de <strong>crédito</strong> BROU Recompensa da 1 punto cada $100, y
-        cada punto vale $1. Es exactamente <strong>1,00%</strong>. En un celular de $46.000 son $462
-        de vuelta.
+        Es cierto: la tarjeta de <strong>crédito</strong> BROU Recompensa da 1 punto cada
+        $&nbsp;100, y cada punto vale $&nbsp;1. Es exactamente <strong>1,00%</strong>. En un celular
+        de $&nbsp;46.000 son $&nbsp;462 de vuelta.
       </p>
       <VAlert type="warning" variant="tonal" class="mb-4">
         Pero los términos de BROU dicen, textual, que
@@ -446,7 +448,7 @@
       </VAlert>
       <p class="mb-4">
         Y hay una trampa: la versión <strong>débito</strong> de la misma tarjeta paga
-        <strong>0,33%</strong>, no 1% (1 punto cada $300).
+        <strong>0,33%</strong>, no 1% (1 punto cada $&nbsp;300).
       </p>
       <p class="mb-0">
         Lo contraintuitivo es lo que pasa cuando sumás el IVA. Pagando
@@ -471,14 +473,14 @@
       </p>
       <div class="ask-grid">
         <VCard variant="flat" class="ask-card is-good pa-5">
-          <div class="ask-q">Si la cuota es de $1.925</div>
+          <div class="ask-q">Si la cuota es de $&nbsp;1.925</div>
           <p class="mb-0">
             Es 46.190 ÷ 24. El 0% va sobre el precio contado: es <strong>real</strong>, y es el
             mejor deal disponible. Tomalo.
           </p>
         </VCard>
         <VCard variant="flat" class="ask-card is-bad pa-5">
-          <div class="ask-q">Si la cuota es de $2.389</div>
+          <div class="ask-q">Si la cuota es de $&nbsp;2.389</div>
           <p class="mb-0">
             Es el PTF dividido 24. El "sin recargo" está montado sobre un precio ya recargado 24%.
             El 0% es <strong>una ficción</strong>: estás pagando la tasa igual.
@@ -532,15 +534,16 @@
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que sí te mueve la aguja</h2>
       <p class="mb-5">
-        Toda la discusión de cuotas se juega por unos $2.000 en dos años. Estas dos cosas valen
-        entre cinco y veinte veces más, y nadie las discute.
+        Toda la discusión de cuotas se juega por unos $&nbsp;2.000 en dos años. Estas dos cosas
+        valen entre cinco y veinte veces más, y nadie las discute.
       </p>
 
       <VCard variant="flat" class="cu-panel pa-5 mb-5">
         <div class="matters-h">1. El descuento del comercio</div>
         <p class="mb-2">
-          El 20% de OCA en Claro vale <strong>$13.200</strong> sobre un celular de $66.000. Eso es
-          <strong>seis veces</strong> todo lo que se gana o se pierde eligiendo cuotas.
+          El 20% de OCA en Claro vale <strong>$&nbsp;13.200</strong> sobre un celular de
+          $&nbsp;66.000. Eso es <strong>seis veces</strong> todo lo que se gana o se pierde
+          eligiendo cuotas.
         </p>
         <p class="mb-0 text-medium-emphasis">
           Y ojo con la intuición argentina: acá el descuento grande está atado a
@@ -598,7 +601,7 @@
         ¿Dónde poner la plata, si igual la vas a invertir?
       </h2>
       <p class="text-medium-emphasis mb-5">
-        Rendimientos para ~$50.000 a 24 meses. El "neto" ya descuenta comisión e IRPF.
+        Rendimientos para ~$&nbsp;50.000 a 24 meses. El "neto" ya descuenta comisión e IRPF.
       </p>
       <VTable class="inv-table cu-mobile-cards">
         <thead>
@@ -617,7 +620,7 @@
               <div v-if="i.nota" class="text-caption text-medium-emphasis">{{ i.nota }}</div>
             </td>
             <td data-label="Bruto" class="num">{{ i.bruto.toFixed(2).replace('.', ',') }}%</td>
-            <td data-label="IRPF" class="num">{{ i.irpf }}%</td>
+            <td data-label="IRPF" class="num">{{ decimal(i.irpf) }}%</td>
             <td data-label="Neto" class="num">
               <strong>{{ i.neto.toFixed(2).replace('.', ',') }}%</strong>
             </td>
@@ -671,7 +674,7 @@
     <!-- Links -->
     <section class="mb-6">
       <h2 class="text-h6 font-weight-bold mb-4">Seguir leyendo</h2>
-      <VRow dense>
+      <VRow density="comfortable">
         <VCol v-for="l in enlaces" :key="l.to" cols="12" sm="6" md="4">
           <VBtn :to="localePath(l.to)" variant="tonal" color="primary" block class="justify-start">
             <VIcon :icon="l.icon" start />{{ l.label }}
@@ -793,6 +796,7 @@ const money = (n: number, signed = false) => {
   if (n < 0) return `−${s}`
   return s
 }
+const decimal = (n: number) => n.toLocaleString('es-UY', { maximumFractionDigits: 2 })
 const fmtPct = (n: number) => `${n.toFixed(1).replace('.', ',')}%`
 const signClass = (n: number) => (n > 0 ? 'is-pos' : n < 0 ? 'is-neg' : '')
 
@@ -855,7 +859,7 @@ const chartData = computed(() => ({
   // Labels are pre-formatted here rather than in a tick callback: this is a CATEGORY scale, so
   // a callback receives the bucket INDEX, not the peso value — formatting that gave an axis
   // reading "$0 … $21" on a chart whose real range was −$20.312 to −$8.799.
-  labels: mc.value.histograma.map(b => formatUYU(Math.round((b.desde + b.hasta) / 2))),
+  labels: mc.value.histograma.map(b => formatUYU(Math.round((b.desde + b.hasta) / 2), 0)),
   datasets: [
     {
       label: 'Escenarios',
@@ -888,7 +892,7 @@ const chartOptions = {
   scales: {
     x: {
       title: { display: true, text: 'Resultado de financiar, en pesos' },
-      ticks: { maxTicksLimit: 8, autoSkip: true, maxRotation: 0 },
+      ticks: { maxTicksLimit: 6, autoSkip: true, maxRotation: 0 },
       grid: { display: false },
     },
     y: { title: { display: true, text: 'Escenarios' }, beginAtZero: true },
@@ -925,11 +929,11 @@ const pfBrou = INSTRUMENTOS.find(i => i.id === 'brou-pf-ebrou')!
 const faq = [
   {
     q: '¿Conviene comprar en cuotas si las cuotas son sin interés?',
-    a: 'Sobre el papel sí, pero mucho menos de lo que parece. En un celular de $46.000 a 24 cuotas sin recargo, invertir la plata al 4,5% te deja unos $2.000 en dos años. Ahora restá el seguro sobre saldo deudor (unos $1.700) y la rebaja de 2 puntos de IVA que perdés por pagar con crédito en vez de débito (unos $760): el resultado queda en cero. Solo gana si tu tarjeta no cobra seguro sobre saldo deudor.',
+    a: 'Sobre el papel sí, pero mucho menos de lo que parece. En un celular de $\u00A046.000 a 24 cuotas sin recargo, invertir la plata al 4,5% te deja unos $\u00A02.000 en dos años. Ahora restá el seguro sobre saldo deudor (unos $\u00A01.700) y la rebaja de 2 puntos de IVA que perdés por pagar con crédito en vez de débito (unos $\u00A0760): el resultado queda en cero. Solo gana si tu tarjeta no cobra seguro sobre saldo deudor.',
   },
   {
     q: '¿Cuál es la tasa real de financiar el celular con Antel?',
-    a: 'El 23,97% efectivo anual. Antel publica el precio contado ($46.190) y el precio total financiado ($57.339) pero no la tasa; sale de resolver la TIR de 24 cuotas de $2.389. El factor es el mismo en los 11 planes y a 6, 12, 18 o 24 cuotas, así que no hay un plazo más barato.',
+    a: 'El 23,97% efectivo anual. Antel publica el precio contado ($\u00A046.190) y el precio total financiado ($\u00A057.339) pero no la tasa; sale de resolver la TIR de 24 cuotas de $\u00A02.389. El factor es el mismo en los 11 planes y a 6, 12, 18 o 24 cuotas, así que no hay un plazo más barato.',
   },
   {
     q: '¿Qué rendimiento puedo conseguir en pesos uruguayos hoy?',
@@ -937,7 +941,7 @@ const faq = [
   },
   {
     q: '¿La devolución del 1% de BROU Recompensa cambia la cuenta?',
-    a: 'No. Es real (1 punto cada $100, y cada punto vale $1), pero los términos de BROU dicen que en una compra en cuotas los puntos se acreditan de una sola vez por el valor total en la primera cuota. Cobrás el mismo 1% pagando en 1 cuota o en 24, así que se cancela de los dos lados de la comparación. Ojo: la versión débito de esa tarjeta paga 0,33%, no 1%.',
+    a: 'No. Es real (1 punto cada $\u00A0100, y cada punto vale $\u00A01), pero los términos de BROU dicen que en una compra en cuotas los puntos se acreditan de una sola vez por el valor total en la primera cuota. Cobrás el mismo 1% pagando en 1 cuota o en 24, así que se cancela de los dos lados de la comparación. Ojo: la versión débito de esa tarjeta paga 0,33%, no 1%.',
   },
   {
     q: '¿Pagar con débito es más barato que con crédito?',
@@ -1073,7 +1077,7 @@ useHead(() => ({
 .tea-sub {
   font-size: 0.9rem;
   font-weight: 500;
-  opacity: 0.7;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .tea.is-zero {
   color: var(--cu-success-ink);
@@ -1098,8 +1102,10 @@ useHead(() => ({
   gap: 1rem;
   padding: 0.35rem 0;
 }
+.bd-row strong {
+  white-space: nowrap;
+}
 .bd-row.is-extra {
-  opacity: 0.85;
   font-size: 0.85rem;
 }
 .bd-row.is-total {
@@ -1117,7 +1123,7 @@ useHead(() => ({
 .mc-headline {
   font-size: 3rem;
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.2;
   letter-spacing: -0.03em;
   color: var(--cu-primary-ink);
 }

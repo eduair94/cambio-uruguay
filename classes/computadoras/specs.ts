@@ -448,6 +448,8 @@ const FAULTS: Array<[Fault, RegExp]> = [
       String.raw`(?:\b(?:con|tiene|presenta)|\bc/)\s*(?:una\s*|un\s*|algunas?\s*|algunos?\s*|pequenos?\s*|leves?\s*|minimos?\s*)?(?:fallas?|detalles?)\b${DESIGN_DETAIL}` +
         String.raw`|\bdetalles?\s*(?:en|de)\s*(?:la\s*|el\s*)?(?:pantalla|carcasa|teclado|bateria|bisagra|placa|tapa)\b` +
         String.raw`|\bdetalles?\s*estetic[oa]s?\b|\bunico\s*detalle\b` +
+        // «Rtx 3050 6gb averiada en caja original»: salió como oportunidad el 22/12/2026.
+        String.raw`|(?<!\bno\s*esta\s*)\baveriad[oa]s?\b` +
         String.raw`|\bcarpeta\s*con\s*signo\b|\bpara\s*revisar\b`,
     ),
   ],

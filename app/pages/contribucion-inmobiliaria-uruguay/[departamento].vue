@@ -196,7 +196,7 @@ completa.
 
     <VAlert type="info" variant="tonal" class="mb-10">
       <div class="font-weight-bold mb-2">
-        Lo que {{ dept.authority }} todavía no publicó (al {{ verifiedLabel }})
+        Lo que {{ authority.subject }} todavía no publicó (al {{ verifiedLabel }})
       </div>
       <ul class="cu-list mb-0">
         <li v-for="item in dept.notPublished" :key="item">{{ item }}</li>
@@ -224,7 +224,7 @@ completa.
     <section aria-labelledby="fuentes">
       <h2 id="fuentes" class="cu-block-title mb-2">Fuentes</h2>
       <p class="ci-small cu-ink-soft mb-2">
-        Todo se leyó el {{ verifiedLabel }} en el sitio de {{ dept.authority }} o en su normativa.
+        Todo se leyó el {{ verifiedLabel }} en el sitio {{ authority.genitive }} o en su normativa.
       </p>
       <ul class="cu-list cu-sources cu-links mb-0">
         <li v-for="s in dept.sources" :key="s.id">
@@ -263,6 +263,14 @@ const route = useRoute()
 
 const dept = computed(() => getCiDepartamento(String(route.params.departamento ?? '')))
 
+// «la Intendencia de…», «el Gobierno de…»: el nombre propio llega sin artículo.
+const authority = computed(() => {
+  const name = dept.value?.authority ?? ''
+  return name.startsWith('Gobierno')
+    ? { subject: `el ${name}`, genitive: `del ${name}` }
+    : { subject: `la ${name}`, genitive: `de la ${name}` }
+})
+
 if (!dept.value) {
   throw createError({ statusCode: 404, statusMessage: 'Departamento no encontrado' })
 }
@@ -293,7 +301,7 @@ const porcentaje = (n: number, decimales = 2): string =>
   `${(n * 100).toLocaleString('es-UY', {
     minimumFractionDigits: decimales,
     maximumFractionDigits: decimales,
-  })} %`
+  })}\u00A0%`
 
 const verifiedLabel = new Date(`${CI_DEPT_VERIFIED_AT}T12:00:00Z`).toLocaleDateString('es-UY', {
   day: 'numeric',

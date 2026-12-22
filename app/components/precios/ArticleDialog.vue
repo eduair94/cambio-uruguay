@@ -65,7 +65,11 @@
 
         <div class="precios-article__body">
           <p class="precios-article__meta">
-            {{ [article.variant, article.unitRaw, category].filter(Boolean).join(' · ') }}
+            {{
+              [article.variant, preciosUnitLabel(article.unitRaw), category]
+                .filter(Boolean)
+                .join(' · ')
+            }}
           </p>
           <FactsGrid :facts="facts" />
           <p v-if="perUnit" class="precios-article__note">
@@ -108,7 +112,7 @@
 </template>
 
 <script setup lang="ts">
-import { preciosSlug, type PreciosArticleRow } from '~/utils/preciosCatalog'
+import { preciosSlug, preciosUnitLabel, type PreciosArticleRow } from '~/utils/preciosCatalog'
 import { PRECIOS_PHOTO_SIZE, preciosPhotoSrc } from '~/utils/preciosStores'
 import { preciosDayLabel } from '~/utils/preciosSummary'
 import { preciosCategory, preciosCategoryLabel, preciosMedianPerUnit } from '~/utils/preciosTable'
