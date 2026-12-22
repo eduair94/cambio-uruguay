@@ -16,6 +16,7 @@
 //   * El seguro voluntario arranca apagado. No hay tarifa publicada por modelo, y un porcentaje del
 //     valor sería inventado (la prima casi no crece con el precio del auto). Si la persona lo suma, se
 //     usa el rango que declaran los avisos para autos de ese precio, o lo que ella escribe que paga.
+import { DEFAULT_CAR_ECONOMY_UNIT, formatEconomy, type CarEconomyUnit } from './carEconomyUnits'
 import type { CarInsightCosts } from './carInsight'
 import {
   CAR_COST_COVER_HINTS,
@@ -65,6 +66,8 @@ export interface VehicleCostItem {
   annualUyu: number | null
   /** Sale del bolsillo: todo menos la pérdida de valor. */
   cash: boolean
+  /** La nota dice un consumo: el renglón lleva el botón para cambiarlo de unidad. */
+  economy?: 'fuel' | 'electric'
 }
 
 export interface VehicleCostSummary {
@@ -290,6 +293,8 @@ export interface VehicleCostOptions {
   extraMonthlyUyu?: number
   /** El consumo que la persona mide en SU vehículo (L o kWh cada 100 km); manda sobre el estimado. */
   consumption?: number | null
+  /** En qué unidad se escribe el consumo en la nota; la cuenta va siempre cada 100 km. */
+  economyUnit?: CarEconomyUnit
   /** Cobertura voluntaria que se suma, con lo que declaran los avisos (sólo autos). */
   cover?: VehicleCover
   /** Lo que le cotizaron por año, con `cover: 'own'`. */
@@ -298,12 +303,18 @@ export interface VehicleCostOptions {
   zone?: VehicleZone
 }
 
-/** Un consumo creíble escrito por la persona, o null: «6,5» y «6.5» valen; «65» de un auto no. */
-export function vehicleCostConsumption(value: unknown): number | null {
+/**
+ * Un consumo creíble escrito por la persona, en unidades cada 100 km, o null: «6,5» y «6.5» valen;
+ * «65» de un auto no. Escrito en km por litro no se redondea: 15 km/L tienen que seguir siendo 15.
+ */
+export function vehicleCostConsumption(
+  value: unknown,
+  unit: CarEconomyUnit = 'per100'
+): number | null {
   const parsed = Number(String(value ?? '').replace(',', '.'))
-  return Number.isFinite(parsed) && parsed >= 1 && parsed <= 30
-    ? Math.round(parsed * 10) / 10
-    : null
+  if (!Number.isFinite(parsed) || parsed <= 0) return null
+  const per100 = unit === 'per100' ? Math.round(parsed * 10) / 10 : 100 / parsed
+  return per100 >= 1 && per100 <= 30 ? per100 : null
 }
 
 /** Qué avisos hay detrás de un rango de seguro, con lo que hace falta saber para no leerlo de más. */
@@ -389,15 +400,21 @@ export function carCostItems(
     options.consumption && costs.consumption && costs.consumption > 0 ? options.consumption : null
   const consumptionRatio = own ? own / costs.consumption! : 1
   const used = own ?? costs.consumption
-  const consumption = used === null ? '' : decimal(used)
+  const consumption =
+    used === null
+      ? 'Consumo sin dato'
+      : formatEconomy(used, options.economyUnit ?? DEFAULT_CAR_ECONOMY_UNIT, {
+          electric,
+          long: true,
+        })
   const origin = own
     ? 'el que escribiste'
     : costs.consumptionEstimated
       ? 'consumo típico'
       : 'consumo del modelo'
   const energyNote = electric
-    ? `${consumption} kWh cada 100 km${own ? ' (el que escribiste)' : ''}, cargando en casa con la tarifa residencial de UTE`
-    : `${consumption} L cada 100 km (${origin}), ${costs.fuel === 'diesel' ? 'gasoil' : 'nafta'} a $ ${decimal(perUnit)}`
+    ? `${consumption}${own ? ' (el que escribiste)' : ''}, cargando en casa con la tarifa residencial de UTE`
+    : `${consumption} (${origin}), ${costs.fuel === 'diesel' ? 'gasoil' : 'nafta'} a $ ${decimal(perUnit)}`
   return [
     // Primero, porque es lo que la persona acaba de elegir.
     ...voluntaryItem(costs, options),
@@ -407,6 +424,7 @@ export function carCostItems(
       note: energyNote,
       annualUyu: costs.fuelUyu * ratio * consumptionRatio,
       cash: true,
+      ...(used === null ? {} : { economy: electric ? 'electric' : 'fuel' }),
     },
     {
       id: 'patente',
@@ -478,9 +496,14 @@ export function motoCostItems(
     own ?? (input.electric ? MOTO_COST_KWH_PER_100_KM : moto.consumptionPer100Km.value)
   const assumed = own === null
   const unitPrice = input.electric ? CAR_ADVISOR_FIGURES.kwhUyu.value : input.super95
+  const consumptionText = formatEconomy(
+    consumption,
+    options.economyUnit ?? DEFAULT_CAR_ECONOMY_UNIT,
+    { electric: input.electric, long: true }
+  )
   const energyNote = input.electric
-    ? `${decimal(consumption)} kWh cada 100 km (${assumed ? 'supuesto del sitio' : 'el que escribiste'}), cargando en casa con la tarifa residencial de UTE`
-    : `${decimal(consumption)} L cada 100 km (${assumed ? 'supuesto del sitio para una moto de ciudad: poné el de la tuya' : 'el que escribiste'}), nafta a $ ${decimal(unitPrice)}`
+    ? `${consumptionText} (${assumed ? 'supuesto del sitio' : 'el que escribiste'}), cargando en casa con la tarifa residencial de UTE`
+    : `${consumptionText} (${assumed ? 'supuesto del sitio para una moto de ciudad: poné el de la tuya' : 'el que escribiste'}), nafta a $ ${decimal(unitPrice)}`
   const patente = calculatePatente({
     kind: 'moto-usada',
     valueUyu: patenteValueFromUsd(input.priceUsd),

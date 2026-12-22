@@ -16,12 +16,14 @@ import {
   CAR_FUEL_LABELS,
   CAR_SELLER_LABELS,
   CAR_TRANSMISSION_LABELS,
+  carTitleWithYear,
   formatCarBody,
   formatCarFuelEconomy,
   formatCarKm,
   formatCarPrice,
   formatCarUsd,
 } from './cars'
+import { DEFAULT_CAR_ECONOMY_UNIT, type CarEconomyUnit } from './carEconomyUnits'
 import type { PublicCarListing, PublicCarMarketRow } from './carsPublic'
 import { carEquipmentGroups } from './carsSpecs'
 import type { PriceHistorySeries } from './priceHistory'
@@ -242,7 +244,11 @@ function finish(kind: PresentationKind, title: string, scenes: PresentationScene
 
 // ---------------------------------------------------------------------------------------- autos
 
-export function carPresentation(car: PublicCarListing, cohort: PublicCarMarketRow | null) {
+export function carPresentation(
+  car: PublicCarListing,
+  cohort: PublicCarMarketRow | null,
+  economyUnit: CarEconomyUnit = DEFAULT_CAR_ECONOMY_UNIT
+) {
   const photos = unique(car.pictures?.length ? car.pictures : [car.picture]).slice(
     0,
     PRESENTATION_MAX_PHOTOS
@@ -255,7 +261,7 @@ export function carPresentation(car: PublicCarListing, cohort: PublicCarMarketRo
       id: 'cover',
       kind: 'cover',
       photo: photos[0] ?? null,
-      title: `${car.title} ${car.year}`,
+      title: carTitleWithYear(car),
       price,
       priceNote: car.listedPrice != null ? 'Precio de contado según el aviso' : null,
       location,
@@ -315,12 +321,16 @@ export function carPresentation(car: PublicCarListing, cohort: PublicCarMarketRo
       : null,
     car.fuelEconomy
       ? {
-          label: formatCarFuelEconomy(car.fuelEconomy)!,
+          label: formatCarFuelEconomy(car.fuelEconomy, economyUnit)!,
           detail:
             car.fuelEconomy.basis === 'advert' ? 'Consumo según el aviso' : 'Consumo estimado',
-          narration: `Hace ${formatCarFuelEconomy(car.fuelEconomy)!
+          narration: `${economyUnit === 'per100' ? 'Gasta' : 'Hace'} ${formatCarFuelEconomy(
+            car.fuelEconomy,
+            economyUnit
+          )!
             .replace('≈ ', 'unos ')
-            .replace(' km/L', ' kilómetros por litro')}`,
+            .replace(' km/L', ' kilómetros por litro')
+            .replace(' L/100 km', ' litros cada 100 kilómetros')}`,
         }
       : null,
     car.specs?.powerHp
@@ -726,8 +736,11 @@ export function salePresentationOf(
   return finish('sale', property.title, scenes)
 }
 
-export function buildPresentation(source: PresentationSource): ListingPresentation {
-  if (source.kind === 'car') return carPresentation(source.car, source.cohort)
+export function buildPresentation(
+  source: PresentationSource,
+  economyUnit?: CarEconomyUnit
+): ListingPresentation {
+  if (source.kind === 'car') return carPresentation(source.car, source.cohort, economyUnit)
   if (source.kind === 'rental')
     return rentalPresentationOf(source.property, source.offer, source.market)
   return salePresentationOf(source.property, source.priceHistory)

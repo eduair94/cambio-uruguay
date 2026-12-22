@@ -132,7 +132,11 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
           :remove-text="t('removeShort')"
           :remove-label="name => t('remove', { name })"
           @remove="key => setKeys(keys.filter(value => value !== key))"
-        />
+        >
+          <template #label-action="{ row }">
+            <CarsEconomyUnitSwitch v-if="row.key === 'consumption'" />
+          </template>
+        </CompareTable>
         <p v-if="!shownRows.length" class="text-body-2 mt-3 mb-0">{{ t('noDifferences') }}</p>
         <p v-if="silent.length" class="text-body-2 text-medium-emphasis mt-3 mb-0">
           {{ t('nobodySays', { list: silent.join(', ') }) }}
@@ -376,7 +380,9 @@ const {
       : Promise.resolve(null),
   { watch: [searchQuery, canSearch] }
 )
-const searchChips = computed(() => carsFilterChips(searchQuery.value, searchData.value?.facets))
+const searchChips = computed(() =>
+  carsFilterChips(searchQuery.value, searchData.value?.facets, unit.value)
+)
 const searchSortItems = computed<Array<{ title: string; value: CarSort }>>(() => [
   { title: t('sortRecent'), value: 'recent' },
   { title: t('sortLabels.price'), value: 'price_asc' },

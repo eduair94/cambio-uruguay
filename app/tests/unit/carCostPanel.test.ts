@@ -6,6 +6,7 @@ import ts from 'typescript'
 import * as vue from 'vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { carOwnershipCosts } from '../../utils/carAdvisor'
+import * as carEconomyUnits from '../../utils/carEconomyUnits'
 import * as carOwnershipUtils from '../../utils/carOwnership'
 import * as carsUtils from '../../utils/cars'
 import type { PublicCarListing } from '../../utils/carsPublic'
@@ -19,6 +20,7 @@ import type { CarCostChoice, VehicleCostOptions } from '../../utils/vehicleCosts
 type Attrs = Record<string, unknown>
 
 const smAndDown = vue.ref(false)
+const economyUnit = vue.ref<carEconomyUnits.CarEconomyUnit>('per100')
 const preference = vue.ref<CarCostChoice | null>(null)
 /** Lo último que recibió cada componente de afuera, para mirarlo y para disparar sus eventos. */
 const received: Record<string, Attrs> = {}
@@ -41,6 +43,7 @@ const modules: Record<string, unknown> = {
   vue,
   vuetify: { useDisplay: () => ({ smAndDown }) },
   'vuetify/components': { VBottomSheet: overlay('VBottomSheet'), VMenu: overlay('VMenu') },
+  '~/utils/carEconomyUnits': carEconomyUnits,
   '~/utils/carOwnership': carOwnershipUtils,
   '~/utils/cars': carsUtils,
   '~/utils/patenteCalculator': patenteCalculator,
@@ -62,6 +65,7 @@ function load(path: string): vue.Component {
     useId: vue.useId,
     useLocalePath: () => (to: string) => to,
     useCarCostPreference: () => preference,
+    useCarEconomyUnit: () => ({ unit: economyUnit }),
   }
   new Function('exports', 'require', ...Object.keys(globals), outputText)(
     exports,

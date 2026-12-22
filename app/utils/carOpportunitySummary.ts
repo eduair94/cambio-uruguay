@@ -12,6 +12,7 @@ import { CAR_BUDGETS, type CarBudget } from './carBudget'
 import {
   CAR_OPPORTUNITY_FRESH_DAYS,
   carPercent,
+  carTitleWithYear,
   formatCarDate,
   formatCarKm,
   formatCarUsd,
@@ -266,7 +267,7 @@ export function carOpportunityFaq(
     faq.push({
       id: 'oportunidades-autos-mas-barato',
       question: '¿Cuál es el auto usado más barato de la lista?',
-      answer: `Un ${cheapest.title} ${cheapest.year} con ${formatCarKm(cheapest.km)} a ${formatCarUsd(cheapest.priceUsd)}: ${carPercent(cheapest.gap)} menos que la mediana (${formatCarUsd(cheapest.median)}) de ${count(cheapest.n)} avisos iguales, con comparación ${tierLabel(cheapest.tier)}. Cálculo del ${date}.`,
+      answer: `Un ${carTitleWithYear(cheapest)} con ${formatCarKm(cheapest.km)} a ${formatCarUsd(cheapest.priceUsd)}: ${carPercent(cheapest.gap)} menos que la mediana (${formatCarUsd(cheapest.median)}) de ${count(cheapest.n)} avisos iguales, con comparación ${tierLabel(cheapest.tier)}. Cálculo del ${date}.`,
     })
   }
 

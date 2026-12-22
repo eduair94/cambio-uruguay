@@ -35,6 +35,7 @@
       <tr v-for="row in group.rows" :key="row.key" role="row" class="evidence__row">
         <th scope="row" role="rowheader" class="evidence__label">
           {{ row.label }}
+          <CarsEconomyUnitSwitch v-if="row.key === 'consumo'" />
           <span v-if="row.hint" class="evidence__hint">{{ row.hint }}</span>
         </th>
         <td

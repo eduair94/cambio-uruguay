@@ -1,7 +1,7 @@
 <template>
   <div class="sale-facts">
     <p class="sale-facts__label">{{ t('price') }}</p>
-    <p class="sale-facts__price">{{ money(property.price.amount, property.price.currency) }}</p>
+    <p class="cu-listing-price">{{ money(property.price.amount, property.price.currency) }}</p>
     <p v-if="selectedArea" class="sale-facts__muted">
       {{
         t('perArea', {
@@ -67,12 +67,6 @@ const money = (amount: number, currency: 'USD' | 'UYU') =>
 .sale-facts__muted {
   font-size: 0.8rem;
   color: rgba(var(--v-theme-on-surface), 0.72);
-}
-.sale-facts__price {
-  font-size: clamp(1.4rem, 3vw, 1.9rem);
-  font-weight: 800;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
 }
 .sale-facts .sale-facts__expenses {
   margin-top: 8px;

@@ -100,6 +100,7 @@
         <span class="car-card__kml-label">Consumo</span>
         <span class="car-card__kml-value">{{ fuelEconomy }}</span>
         <span v-if="car.fuelEconomy?.basis !== 'advert'" class="car-card__kml-note">estimado</span>
+        <CarsEconomyUnitSwitch icon-only />
       </p>
       <!-- Velocidad de venta estimada (utils/carSaleSpeed.ts): el tramo; la cifra y su base, en la ficha. -->
       <p
@@ -205,7 +206,7 @@ const emit = defineEmits<{ 'quick-view': []; 'use-costs': [preference: CarCostPr
 const listedNote = computed(() => carListedPriceNote(props.car))
 const safetyLine = computed(() => safetyCardLine(props.car.safety))
 const partsLine = computed(() => carPartsCardValue(props.car.parts))
-// km/L o L/100 km, lo que la persona eligió en la vista rápida o en la ficha.
+// km/L o L/100 km, lo que la persona eligió acá, en la vista rápida o en la ficha.
 const { unit: economyUnit } = useCarEconomyUnit()
 const fuelEconomy = computed(() => formatCarFuelEconomy(props.car.fuelEconomy, economyUnit.value))
 const fuelEconomySource = computed(() =>

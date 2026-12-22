@@ -394,7 +394,10 @@ automotora ("Consumo medio en ruta: 19 km/l. Consumo medio en ciudad: 17 km/l.")
 formas de particulares ("16km Por litro", "En ciudad 11km x lt / En Ruta 14km x lt", "6,5 l/100 km").
 `classes/autos/fuelEconomy.ts`:
 
-- **Se mide y se muestra en litros cada 100 km** (pedido del usuario). Los vendedores escriben km/l
+- **Se mide y se filtra en litros cada 100 km; se muestra en km/L o en L/100 km**, lo que eligió la persona
+  (`useCarEconomyUnit`, recordado en el navegador, km/L de entrada). Desde el 22/12/2026 el botón
+  `<CarsEconomyUnitSwitch>` va junto a cada cifra: celda de la ficha, tarjeta, comparadores, costos y
+  asesor; los filtros y sus chips siguen la misma unidad. Los vendedores escriben km/l
   casi siempre: cada cifra se convierte una sola vez, en el lector, y se redondea al final.
 - **`readFuelEconomy`** separa ciudad / ruta / combinado según la palabra que precede a cada cifra, y
   la cifra única para comparar es el combinado, si no el promedio de ciudad y ruta, si no la que haya.

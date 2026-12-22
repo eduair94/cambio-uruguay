@@ -33,7 +33,14 @@ const car: PublicCarListing = {
   currencyInferred: false,
   transmission: 'automatica',
   fuel: 'nafta',
-  fuelEconomy: null,
+  fuelEconomy: {
+    litersPer100Km: 7,
+    city: null,
+    highway: null,
+    combined: null,
+    basis: 'model_engine',
+    sellers: 6,
+  },
   body: null,
   doors: 4,
   color: 'gris',
@@ -217,5 +224,67 @@ for (const theme of ['light', 'dark'] as const) {
     ).toBe(true)
     await shot(page, `car-phone-${theme}`)
     await context.close()
+  })
+  test(`car page head on a phone (${theme}): share beside the title, consumption in either unit`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await openCar(page, theme)
+    const head = page.locator('.car-page__heading')
+    const share = head.getByRole('button', { name: 'Compartir' })
+    await expect(share).toBeVisible()
+    // It takes no line of its own: it starts at the title's first line, at the right edge.
+    const [button, title] = await Promise.all([
+      share.boundingBox(),
+      head.locator('h1').boundingBox(),
+    ])
+    expect(Math.abs(button!.y - title!.y)).toBeLessThan(16)
+    await head.scrollIntoViewIfNeeded()
+    if (SHOTS)
+      await page.screenshot({
+        path: `test-results/gallery/car-head-${theme}.png`,
+        fullPage: true,
+        animations: 'disabled',
+      })
+
+    const cell = page.locator('.car-page__facts')
+    const unit = cell.getByTestId('economy-unit-switch')
+    await expect(cell).toContainText('14,3 km/L')
+    // The button sits in the cell's corner without covering its label or its figure.
+    const overlaps = await unit.evaluate(node => {
+      const box = node.getBoundingClientRect()
+      const range = document.createRange()
+      const texts = document.createTreeWalker(
+        node.closest('.facts-grid__fact')!,
+        NodeFilter.SHOW_TEXT,
+        text => (node.contains(text) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
+      )
+      while (texts.nextNode()) {
+        range.selectNodeContents(texts.currentNode)
+        for (const r of range.getClientRects())
+          if (
+            r.left < box.right - 1 &&
+            r.right > box.left + 1 &&
+            r.top < box.bottom - 1 &&
+            r.bottom > box.top + 1
+          )
+            return true
+      }
+      return false
+    })
+    expect(overlaps).toBe(false)
+    await cell.evaluate(node => node.scrollIntoView({ block: 'center' }))
+    if (SHOTS) await page.screenshot({ path: `test-results/gallery/car-facts-${theme}.png` })
+    await unit.click()
+    await expect(cell).toContainText('7,0 L/100 km')
+    expect(await page.evaluate(() => localStorage.getItem('cu-car-economy-unit'))).toBe('per100')
+
+    await share.click()
+    await expect(page.getByRole('dialog')).toContainText('WhatsApp')
+    if (SHOTS)
+      await page.screenshot({
+        path: `test-results/gallery/car-share-${theme}.png`,
+        animations: 'disabled',
+      })
   })
 }

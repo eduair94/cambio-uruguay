@@ -3,6 +3,7 @@ import {
   CAR_ECONOMY_UNIT_LABELS,
   DEFAULT_CAR_ECONOMY_UNIT,
   carFuelEconomySourceIn,
+  economyCapLabel,
   formatEconomyNumber,
   type CarEconomyUnit,
 } from './carEconomyUnits'
@@ -853,6 +854,12 @@ const grouped = (value: number): string =>
   Math.round(value)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+/**
+ * El aviso con su año, una sola vez: la mitad de los títulos ya lo traen («Toyota Corolla XEi 2018»).
+ */
+export const carTitleWithYear = (car: { title: string; year: number }): string =>
+  new RegExp(`(^|\\D)${car.year}(\\D|$)`).test(car.title) ? car.title : `${car.title} ${car.year}`
+
 export const formatCarUsd = (value: number): string => `US$\u00A0${grouped(value)}`
 export const formatCarKm = (km: number | null): string =>
   km === null ? 'km no informado' : `${grouped(km)}\u00A0km`
@@ -937,7 +944,8 @@ export interface CarFilterChip {
  */
 export function carsFilterChips(
   query: CarsQuery,
-  facets?: { brands?: CarFacet[]; models?: CarFacet[]; sources?: CarFacet[] }
+  facets?: { brands?: CarFacet[]; models?: CarFacet[]; sources?: CarFacet[] },
+  economyUnit: CarEconomyUnit = DEFAULT_CAR_ECONOMY_UNIT
 ): CarFilterChip[] {
   const chips: CarFilterChip[] = []
   const add = (key: string, label: string, keys: Array<keyof CarsQuery>) =>
@@ -986,7 +994,7 @@ export function carsFilterChips(
   else if (query.priceMax) add('priceMax', `Hasta ${usd(query.priceMax)}`, ['priceMax'])
 
   if (query.kmMax) add('kmMax', `Hasta ${query.kmMax.toLocaleString('es-UY')} km`, ['kmMax'])
-  if (query.l100Max) add('l100Max', `Hasta ${query.l100Max} L/100 km`, ['l100Max'])
+  if (query.l100Max) add('l100Max', economyCapLabel(query.l100Max, economyUnit), ['l100Max'])
   if (query.costMax) add('costMax', `Hasta ${formatCarUyu(query.costMax)} por mes`, ['costMax'])
   if (query.patenteMax)
     add('patenteMax', `Patente hasta ${formatCarUyu(query.patenteMax)}`, ['patenteMax'])

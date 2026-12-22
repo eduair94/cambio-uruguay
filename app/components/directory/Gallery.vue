@@ -68,6 +68,7 @@
           prepend-icon="mdi-arrow-expand"
           size="small"
           variant="flat"
+          class="text-none"
           :title="t('fullscreen')"
           data-testid="gallery-fullscreen"
           @click="viewerOpen = true"

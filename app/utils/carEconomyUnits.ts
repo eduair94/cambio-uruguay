@@ -45,6 +45,29 @@ export const economyValue = (per100: number, unit: CarEconomyUnit): number =>
 export const formatEconomyNumber = (per100: number, unit: CarEconomyUnit): string =>
   oneDecimal(economyValue(per100, unit))
 
+/** La otra unidad: a la que pasa el botón de la celda. */
+export const otherEconomyUnit = (unit: CarEconomyUnit): CarEconomyUnit =>
+  unit === 'distance' ? 'per100' : 'distance'
+
+/** "14,3 km/L", o "14,3 km por litro" con `long`; en un eléctrico, por kWh. */
+export const formatEconomy = (
+  per100: number,
+  unit: CarEconomyUnit,
+  options: { electric?: boolean; long?: boolean } = {}
+): string => {
+  const label = CAR_ECONOMY_UNIT_LABELS[options.electric ? 'electric' : 'fuel'][unit]
+  return `${formatEconomyNumber(per100, unit)} ${options.long ? label.long : label.short}`
+}
+
+/**
+ * El tope del filtro de consumo, que se guarda en litros cada 100 km: gastar «hasta 7 L/100 km» es
+ * hacer «al menos 14,3 km/L».
+ */
+export const economyCapLabel = (per100: number, unit: CarEconomyUnit): string =>
+  unit === 'per100'
+    ? `Hasta ${per100.toLocaleString('es-UY')} ${CAR_ECONOMY_UNIT_LABELS.fuel.per100.short}`
+    : `Al menos ${formatEconomy(per100, unit)}`
+
 /** De dónde sale el consumo, dicho entero, en la unidad pedida. Una estimación nunca se presenta
  * como dato del aviso: dice cuántos vendedores la sostienen y de qué autos. */
 export function carFuelEconomySourceIn(

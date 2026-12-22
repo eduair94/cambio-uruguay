@@ -91,6 +91,8 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-section-title`  | H2 editorial (clamp 1.35–1.75rem, 700, 1.2)                                    |
 | `.cu-content-title`  | título que es contenido: un producto, un comercio (clamp 1.5–2.125rem, 300)    |
 | `.cu-block-title`    | H2 de un bloque de ficha o herramienta (1.25rem, 700, 1.3; sin margen)          |
+| `.cu-listing-title`  | H1 de la ficha de un aviso, junto a `cu-section-title`: sin margen, parte palabras |
+| `.cu-listing-price`  | lo que pide el aviso, la única cifra grande (clamp 1.5–2.125rem, 800, 1.15)     |
 | `.cu-tail-block`     | un bloque del pie que pone el layout: línea fina, 40 px arriba, 24 adentro      |
 | `.cu-tail-lead`      | la bajada de ese bloque (0.875rem, tinta media, `--cu-measure`)                 |
 
