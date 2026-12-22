@@ -36,10 +36,14 @@ describe('the promotions permission: what is shown is what is stored', () => {
   it('has the agreed text in every language the box is offered in', () => {
     for (const lang of ['es', 'en', 'pt'] as const) {
       expect(MARKETING_CONSENT_TEXT[lang].length).toBeGreaterThan(60)
+      // A label nobody reads to the end is not an informed permission.
+      expect(MARKETING_CONSENT_TEXT[lang].length).toBeLessThanOrEqual(145)
     }
     expect(MARKETING_CONSENT_TEXT.es).toContain('dos por mes')
     expect(MARKETING_CONSENT_TEXT.es).toContain('no compartimos mi correo')
-    expect(MARKETING_CONSENT_TEXT.es).toContain('baja con un clic')
+    for (const what of ['novedades', 'pedidos de apoyo', 'promociones', 'empresas que lo apoyan']) {
+      expect(MARKETING_CONSENT_TEXT.es).toContain(what)
+    }
   })
 
   it('stores the text of the current version, where and when', () => {
@@ -66,6 +70,10 @@ describe('the promotions permission: what is shown is what is stored', () => {
     const form = readFileSync(join(APP, 'components/NewsletterSignup.vue'), 'utf8')
     expect(form).toContain('const marketing = ref(false)')
     expect(form).toContain('MARKETING_CONSENT_TEXT[')
+    // The way out is said by the form itself, under the button.
+    expect(form).toContain("$t('newsletter.consent')")
+    const es = JSON.parse(readFileSync(join(APP, 'i18n/locales/json/es.json'), 'utf8'))
+    expect(es.newsletter.consent).toContain('cancelar cuando quieras')
     const panel = readFileSync(join(APP, 'components/account/MarketingPanel.vue'), 'utf8')
     expect(panel).toContain('const on = ref(false)')
     expect(panel).toContain('MARKETING_CONSENT_TEXT[')

@@ -66,7 +66,8 @@ defensa del consumidor):
   (`components/NewsletterSignup.vue`) y un interruptor en la cuenta, pestaña de alertas, junto a los
   canales (`components/account/MarketingPanel.vue`). El texto de la casilla es, palabra por palabra,
   `MARKETING_CONSENT_TEXT` de la versión vigente, y eso se guarda con cada permiso. Cambiar lo que
-  promete exige una versión nueva; los permisos viejos conservan el texto que aceptaron.
+  promete exige una versión nueva; los permisos viejos conservan el texto que aceptaron. Desde el
+  22/12/2026 es más corto (dos renglones): la baja la dice la línea bajo el botón y cada correo.
 - **Cuándo vale**: desde el formulario queda `pending` hasta que la persona abre el enlace de
   confirmación del newsletter (el correo lo dice); desde la cuenta, al toque si el correo está
   verificado. Retirarlo (cuenta, enlace de cada correo `/api/marketing/unsubscribe` o la baja de una
