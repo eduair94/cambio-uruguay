@@ -3,6 +3,8 @@
 // renglón se pierda, que ninguno se invente y que lo único calculado —el sobreprecio de pagar en
 // efectivo— se calcule sólo con los dos números publicados de cada renglón.
 
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -16,6 +18,10 @@ import {
   DIFERENCIAL_DISCREPANCIA,
   DIAS_POR_MES,
   RECARGA_MINIMA,
+  SUBURBANO_ANILLOS,
+  SUBURBANO_FUERA_DE_MONTEVIDEO,
+  SUBURBANO_JUBILADOS_MINIMO,
+  SUBURBANO_PROTECCION,
   TARIFAS_CON_TARJETA,
   TARIFAS_EN_EFECTIVO,
   TARIFAS_TUS,
@@ -69,6 +75,38 @@ describe('la tabla oficial transcrita', () => {
     for (const t of TARIFAS_EN_EFECTIVO) {
       expect(t.precio).toBeGreaterThanOrEqual(tarjeta.get(t.id)!)
     }
+  })
+})
+
+describe('el boleto suburbano (resolución del MTOP del 26/11/2026)', () => {
+  it('transcribe los siete anillos y los ocho tramos de carretera', () => {
+    expect(SUBURBANO_ANILLOS.map(t => [t.hastaKm, t.precio])).toEqual([
+      [32, 110],
+      [40, 131],
+      [52, 143],
+      [60, 158],
+      [72, 176],
+      [84, 200],
+      [96, 218],
+    ])
+    expect(SUBURBANO_FUERA_DE_MONTEVIDEO.map(t => [t.hastaKm, t.precio])).toEqual([
+      [8, 61],
+      [16, 72],
+      [24, 87],
+      [28, 91],
+      [36, 97],
+      [44, 107],
+      [52, 132],
+      [60, 143],
+    ])
+  })
+
+  it('el mínimo de jubilados es el 77 % del tramo de 8 km, como dice la resolución', () => {
+    expect(SUBURBANO_JUBILADOS_MINIMO).toBe(
+      Math.round(SUBURBANO_FUERA_DE_MONTEVIDEO[0]!.precio * 0.77)
+    )
+    // El viaje «protección» encarece usar un suburbano dentro de Montevideo, pero menos que cruzar.
+    expect(SUBURBANO_PROTECCION).toBeLessThan(SUBURBANO_ANILLOS[0]!.precio)
   })
 })
 
@@ -196,5 +234,13 @@ describe('la procedencia', () => {
       expect(source.url).toMatch(/^https:\/\/([a-z.]+\.)?montevideo\.gub\.uy\//)
     }
     expect(BOLETO_SOURCES.some(s => s.url === BOLETO_SOURCE_URL)).toBe(true)
+  })
+})
+
+describe('el buscador del sitio', () => {
+  it('encuentra la página por «boleto suburbano»', () => {
+    const nav = readFileSync(resolve(__dirname, '../../utils/siteNav.ts'), 'utf8')
+    const entry = nav.slice(nav.indexOf("to: '/precio-del-boleto-montevideo'"))
+    expect(entry.slice(0, entry.indexOf('],'))).toContain("'boleto suburbano'")
   })
 })

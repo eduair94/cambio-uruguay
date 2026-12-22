@@ -172,6 +172,77 @@
       </VCard>
     </section>
 
+    <!-- Suburbano -->
+    <section id="suburbano" class="mb-10">
+      <h2 class="text-h6 font-weight-bold mb-2">
+        Boleto suburbano: cuánto sale según la distancia
+      </h2>
+      <p class="section-intro text-medium-emphasis mb-3">
+        El ómnibus que sale de Montevideo hacia Canelones o San José no usa la tabla de la
+        Intendencia: el precio lo fija el Ministerio de Transporte por kilómetros. Desde el
+        <strong>{{ suburbanoDesde }}</strong> el viaje más corto que cruza el límite sale
+        <strong>{{ pesos(SUBURBANO_ANILLOS[0]!.precio) }}</strong
+        >, y un viaje que empieza y termina en Montevideo arriba de un suburbano,
+        <strong>{{ pesos(SUBURBANO_PROTECCION) }}</strong
+        >.
+      </p>
+
+      <h3 class="text-subtitle-1 font-weight-bold mb-2">Si subís o bajás en Montevideo</h3>
+      <VTable density="comfortable" class="cu-mobile-cards data-table mb-5">
+        <thead>
+          <tr>
+            <th>Recorrido</th>
+            <th class="text-right">Precio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(tramo, i) in SUBURBANO_ANILLOS" :key="tramo.hastaKm">
+            <td data-label="">Hasta {{ tramo.hastaKm }} km (anillo {{ i + 1 }})</td>
+            <td data-label="Precio" class="text-right font-weight-bold">
+              {{ pesos(tramo.precio) }}
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
+
+      <h3 class="text-subtitle-1 font-weight-bold mb-2">Si todo el viaje es fuera de Montevideo</h3>
+      <VTable density="comfortable" class="cu-mobile-cards data-table mb-3">
+        <thead>
+          <tr>
+            <th>Recorrido</th>
+            <th class="text-right">Precio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="tramo in SUBURBANO_FUERA_DE_MONTEVIDEO" :key="tramo.hastaKm">
+            <td data-label="">Hasta {{ tramo.hastaKm }} km</td>
+            <td data-label="Precio" class="text-right font-weight-bold">
+              {{ pesos(tramo.precio) }}
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
+
+      <p class="note-text mb-3">
+        Para jubilados y pensionistas comprendidos en el Decreto 371/018 el viaje mínimo es de
+        <strong>{{ pesos(SUBURBANO_JUBILADOS_MINIMO) }}</strong
+        >. Algunas líneas tienen además viajes zonales más baratos dentro de una misma localidad: la
+        lista completa está en la resolución.
+      </p>
+      <p class="note-text mb-3">
+        <strong>Desde el {{ recargoDesde }}, pagar en efectivo cuesta más.</strong> La misma
+        resolución fija un recargo del {{ SUBURBANO_RECARGO_EFECTIVO_PCT }} % sobre estos precios
+        para el boleto en efectivo; con medios electrónicos se sigue pagando el precio común.
+      </p>
+      <p class="sources-note text-medium-emphasis mb-0">
+        Fuente:
+        <a :href="SUBURBANO_SOURCE_URL" target="_blank" rel="noopener noreferrer">{{
+          SUBURBANO_SOURCE_LABEL
+        }}</a
+        >. Leída el {{ suburbanoLeida }}.
+      </p>
+    </section>
+
     <!-- TUS -->
     <section class="mb-10">
       <h2 class="text-h6 font-weight-bold mb-2">Boleto TUS: la devolución del MIDES</h2>
@@ -244,7 +315,7 @@
             <p class="note-text mb-2">
               <strong>Tarifas del interior.</strong> El STM es el sistema de Montevideo y ésta es la
               tabla de su Intendencia. Las urbanas de cada departamento las fija su propia
-              intendencia y las interdepartamentales el MTOP: son otras fuentes.
+              intendencia y las de larga distancia el MTOP: son otras fuentes.
             </p>
             <p class="note-text mb-2">
               <strong>Una tarifa del año que viene.</strong> El ajuste publicado rige desde el
@@ -316,6 +387,16 @@ import {
   DIAS_POR_MES,
   DIFERENCIAL_DISCREPANCIA,
   RECARGA_MINIMA,
+  SUBURBANO_ANILLOS,
+  SUBURBANO_FUERA_DE_MONTEVIDEO,
+  SUBURBANO_JUBILADOS_MINIMO,
+  SUBURBANO_PROTECCION,
+  SUBURBANO_RECARGO_DESDE,
+  SUBURBANO_RECARGO_EFECTIVO_PCT,
+  SUBURBANO_SOURCE_LABEL,
+  SUBURBANO_SOURCE_URL,
+  SUBURBANO_VERIFIED_AT,
+  SUBURBANO_VIGENTE_DESDE,
   TARIFAS_CON_TARJETA,
   TARIFAS_EN_EFECTIVO,
   TARIFAS_TUS,
@@ -355,6 +436,9 @@ const fecha = (iso: string): string =>
 const verifiedAt = fecha(BOLETO_VERIFIED_AT)
 const actualizadaAt = fecha(BOLETO_FUENTE_ACTUALIZADA)
 const vigenciaLarga = fecha(BOLETO_VIGENTE_DESDE)
+const suburbanoDesde = fecha(SUBURBANO_VIGENTE_DESDE)
+const suburbanoLeida = fecha(SUBURBANO_VERIFIED_AT)
+const recargoDesde = fecha(SUBURBANO_RECARGO_DESDE)
 
 const precio = (tabla: readonly { id: string; precio: number }[], id: string): number =>
   tabla.find(t => t.id === id)!.precio
@@ -446,14 +530,17 @@ useHead(() => ({
             headline: title,
             description,
             inLanguage: 'es-UY',
-            dateModified: BOLETO_VERIFIED_AT,
+            dateModified: SUBURBANO_VERIFIED_AT,
             mainEntityOfPage: canonicalUrl,
             publisher: {
               '@type': 'Organization',
               name: 'Cambio Uruguay',
               url: 'https://cambio-uruguay.com',
             },
-            citation: BOLETO_SOURCES.map(s => ({
+            citation: [
+              ...BOLETO_SOURCES,
+              { label: SUBURBANO_SOURCE_LABEL, url: SUBURBANO_SOURCE_URL },
+            ].map(s => ({
               '@type': 'CreativeWork',
               name: s.label,
               url: s.url,

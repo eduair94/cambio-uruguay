@@ -2781,6 +2781,9 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'tarjeta stm precio',
           'recarga minima tarjeta stm',
           'combinacion metropolitana precio',
+          'boleto suburbano',
+          'precio boleto canelones montevideo',
+          'boleto interdepartamental san jose',
         ],
       },
       {
