@@ -760,6 +760,9 @@ onBeforeUnmount(() => boundaryRequest?.abort())
 }
 .zone-explorer.is-standalone {
   --zone-pin: var(--v-layout-top, 0px);
+  /* The full height is the dialog's. On the page the container is a stretched grid item, so 100% is
+     the height of everything in it and the sections after the explorer landed on the page's foot. */
+  height: auto;
 }
 /* No top padding: a sticky child pins to the scroller's content edge, so a padded top left a
    strip above the toolbar where the list showed through. The search field carries the offset. */
