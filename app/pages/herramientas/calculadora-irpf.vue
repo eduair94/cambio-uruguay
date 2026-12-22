@@ -45,7 +45,7 @@
         </div>
         <div class="result-box">
           <div class="text-overline text-grey">Tasa efectiva</div>
-          <div class="text-h5 font-weight-bold">{{ r.effectiveRate }}%</div>
+          <div class="text-h5 font-weight-bold">{{ formatNumber(r.effectiveRate) }}&nbsp;%</div>
         </div>
         <div class="result-box">
           <div class="text-overline text-grey">Neto aproximado (solo IRPF)</div>
@@ -67,7 +67,7 @@
             <td data-label="">
               {{ formatUYU(d.from, 0) }} – {{ d.to === null ? '∞' : formatUYU(d.to, 0) }}
             </td>
-            <td class="text-right" data-label="Tasa">{{ d.rate }}%</td>
+            <td class="text-right" data-label="Tasa">{{ d.rate }}&nbsp;%</td>
             <td class="text-right" data-label="Gravado">{{ formatUYU(d.taxable, 0) }}</td>
             <td class="text-right font-weight-medium" data-label="Impuesto">
               {{ formatUYU(d.tax) }}
@@ -80,10 +80,9 @@
         Esta calculadora es de <strong>IRPF Categoría II</strong> (rentas del trabajo). Si lo que
         querés saber es cuánto pagás por un plazo fijo, un dividendo, un alquiler o tu cuenta en un
         bróker del exterior, eso es <strong>Categoría I</strong>:
-        <NuxtLink :to="localePath('/herramientas/calculadora-impuestos-inversiones')">
-          calculadora de impuestos sobre inversiones
-        </NuxtLink>
-        .
+        <NuxtLink :to="localePath('/herramientas/calculadora-impuestos-inversiones')"
+          >calculadora de impuestos sobre inversiones</NuxtLink
+        >.
       </VAlert>
     </VCard>
 
@@ -110,8 +109,9 @@
 
     <template #disclaimer>
       Estimación de referencia sobre el nominal, sin deducciones. El cálculo oficial considera
-      deducciones y topes que pueden reducir el impuesto. Valores 2026 con BPC de $6.864 (mínimo no
-      imponible de 7 BPC = $48.048/mes). Consultá la DGI o tu contador para tu caso concreto.
+      deducciones y topes que pueden reducir el impuesto. Valores 2026 con BPC de $&nbsp;6.864
+      (mínimo no imponible de 7 BPC = $&nbsp;48.048/mes). Consultá la DGI o tu contador para tu caso
+      concreto.
     </template>
   </ToolShell>
 </template>
@@ -119,7 +119,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { irpfBracketsUyu, progressiveTax, URUGUAY } from '~/utils/calculators'
-import { formatUYU } from '~/utils/format'
+import { formatNumber, formatUYU } from '~/utils/format'
 
 const localePath = useLocalePath()
 const salary = ref(80000)

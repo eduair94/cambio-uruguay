@@ -157,7 +157,7 @@
               <th scope="row">Mínimo</th>
               <td data-label="Mínimo">
                 <template v-if="p.minInvestmentUyu">
-                  Sin carga mínima para activar; partidas de inversión desde ${{
+                  Sin carga mínima para activar; partidas de inversión desde $&nbsp;{{
                     fmtPesos(p.minInvestmentUyu)
                   }}
                 </template>
@@ -172,9 +172,9 @@
               <th scope="row">Comisión dentro del fondo</th>
               <td data-label="Comisión dentro del fondo">
                 <strong v-if="p.fundFeeMaxPct !== null" class="text-warning">
-                  Tope de {{ fmtNum(p.fundFeeMaxPct) }}% anual + IVA ({{
+                  Tope de {{ fmtNum(p.fundFeeMaxPct) }}&nbsp;% anual + IVA ({{
                     fmtNum(feeWithIva(p.fundFeeMaxPct))
-                  }}% con IVA).
+                  }}&nbsp;% con IVA).
                 </strong>
                 {{ p.fundFeeNote }}
               </td>
@@ -194,7 +194,7 @@
           </tbody>
         </VTable>
 
-        <VRow class="mt-1" density="compact">
+        <VRow class="mt-3" density="compact">
           <VCol cols="12" sm="6">
             <ul class="pros cu-list-reset">
               <li v-for="(x, i) in p.pros" :key="i">
@@ -211,7 +211,7 @@
           </VCol>
         </VRow>
 
-        <div class="mt-1">
+        <div class="d-flex flex-column align-start ga-1 mt-3">
           <a
             v-for="(s, i) in p.sources"
             :key="i"
@@ -220,7 +220,7 @@
             rel="noopener noreferrer"
             class="src-link"
           >
-            <VIcon size="12">mdi-open-in-new</VIcon>{{ s.publisher }}
+            <VIcon size="12">mdi-open-in-new</VIcon>{{ s.label }}
           </a>
         </div>
       </VCard>
@@ -385,7 +385,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="6" sm="6" md="3">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="feePct"
             type="number"
@@ -415,7 +415,7 @@
               hide-details
             />
           </VCol>
-          <VCol cols="6" sm="6" md="4">
+          <VCol cols="12" sm="6" md="4">
             <VTextField
               v-model.number="ratePct"
               type="number"
@@ -428,7 +428,7 @@
               hide-details
             />
           </VCol>
-          <VCol cols="6" sm="6" md="4">
+          <VCol cols="12" sm="6" md="4">
             <VTextField
               v-model.number="feePct"
               type="number"
@@ -551,10 +551,11 @@
         <VBtn variant="tonal" size="small" @click="loadScenario('tope')">
           <VIcon start size="small">mdi-alert-outline</VIcon>Tope BIND ({{
             fmtNum(BIND_FEE_CAP_PCT)
-          }}% + IVA)
+          }}&nbsp;% + IVA)
         </VBtn>
         <VBtn variant="tonal" size="small" @click="loadScenario('fondo')">
-          <VIcon start size="small">mdi-bank-outline</VIcon>Fondo con comisión publicada (1,4%)
+          <VIcon start size="small">mdi-bank-outline</VIcon>Fondo con comisión publicada
+          (1,4&nbsp;%)
         </VBtn>
       </div>
 
@@ -567,7 +568,7 @@
             </tr>
             <tr>
               <td>
-                Comisión del fondo <span class="muted">({{ fmtNum(feePct) }}% anual)</span>
+                Comisión del fondo <span class="muted">({{ fmtNum(feePct) }}&nbsp;% anual)</span>
               </td>
               <td class="num cu-num neg">− $ {{ fmtPesos(result.feeUyu) }}</td>
             </tr>
@@ -578,7 +579,7 @@
             <tr>
               <td>
                 Lo que hacía falta solo para empatar
-                <span class="muted">(inflación {{ fmtNum(IPC_INTERANUAL_PCT) }}%)</span>
+                <span class="muted">(inflación {{ fmtNum(IPC_INTERANUAL_PCT) }}&nbsp;%)</span>
               </td>
               <td class="num cu-num">$ {{ fmtPesos(result.breakEvenUyu) }}</td>
             </tr>
@@ -592,14 +593,14 @@
         </VTable>
         <div class="calc-headline mt-3">
           <div class="calc-pill" :class="{ 'calc-pill--neg': result.realRatePct < 0 }">
-            <span class="calc-pill-num">{{ fmtNum(result.realRatePct) }}%</span>
+            <span class="calc-pill-num">{{ fmtNum(result.realRatePct) }}&nbsp;%</span>
             <span class="calc-pill-lbl">de tasa real anual</span>
           </div>
           <p class="text-caption text-medium-emphasis mb-0">
-            Tasa neta {{ fmtNum(result.netRatePct) }}% descontada la inflación de
-            {{ fmtNum(IPC_INTERANUAL_PCT) }}% ({{ IPC_PERIOD }}, INE). Se calcula con la relación
-            exacta (1+neta)/(1+inflación)−1, no restando una de otra: restar siempre exagera el
-            resultado.
+            Tasa neta {{ fmtNum(result.netRatePct) }}&nbsp;% descontada la inflación de
+            {{ fmtNum(IPC_INTERANUAL_PCT) }}&nbsp;% ({{ IPC_PERIOD }}, INE). Se calcula con la
+            relación exacta (1+neta)/(1+inflación)−1, no restando una de otra: restar siempre
+            exagera el resultado.
           </p>
         </div>
       </div>
@@ -613,7 +614,7 @@
             </tr>
             <tr>
               <td>
-                Comisión del fondo <span class="muted">({{ fmtNum(feePct) }}% anual)</span>
+                Comisión del fondo <span class="muted">({{ fmtNum(feePct) }}&nbsp;% anual)</span>
               </td>
               <td class="num cu-num neg">− $ {{ fmtPesos(monthResult.feeUyu) }}</td>
             </tr>
@@ -624,7 +625,7 @@
             <tr>
               <td>
                 Lo que hacía falta solo para empatar
-                <span class="muted">(inflación {{ fmtNum(IPC_INTERANUAL_PCT) }}%)</span>
+                <span class="muted">(inflación {{ fmtNum(IPC_INTERANUAL_PCT) }}&nbsp;%)</span>
               </td>
               <td class="num cu-num">$ {{ fmtPesos(monthResult.breakEvenUyu) }}</td>
             </tr>
@@ -643,7 +644,7 @@
         </VTable>
         <div class="calc-headline mt-3">
           <div class="calc-pill" :class="{ 'calc-pill--neg': monthResult.realRatePct < 0 }">
-            <span class="calc-pill-num">{{ fmtNum(monthResult.realRatePct) }}%</span>
+            <span class="calc-pill-num">{{ fmtNum(monthResult.realRatePct) }}&nbsp;%</span>
             <span class="calc-pill-lbl">de tasa real anual</span>
           </div>
           <p class="text-caption text-medium-emphasis mb-0">
@@ -663,14 +664,14 @@
       >
         Con esa comisión, el rendimiento no le gana a la inflación: la plata crece en pesos y encoge
         en poder de compra. Es exactamente por qué la comisión del fondo importa tanto cuando la
-        tasa de partida está cerca del {{ fmtNum(TPM_PCT) }}%.
+        tasa de partida está cerca del {{ fmtNum(TPM_PCT) }}&nbsp;%.
       </VAlert>
 
       <p class="text-caption text-disabled mt-3 mb-0">
         Estimación educativa. La tasa por defecto es la
         <NuxtLink :to="localePath('/guias/tasa-de-politica-monetaria-uruguay')"
           >Tasa de Política Monetaria del BCU</NuxtLink
-        >, en {{ fmtNum(TPM_PCT) }}% anual: el COPOM la dejó en ese nivel en su comunicado del
+        >, en {{ fmtNum(TPM_PCT) }}&nbsp;% anual: el COPOM la dejó en ese nivel en su comunicado del
         {{ fmtDate(TPM_CONFIRMED) }}. Es la referencia del papel que compran estos fondos, no una
         tasa que alguien te prometa. No es asesoramiento financiero.
       </p>
@@ -724,15 +725,15 @@
             <td class="num" data-label="Tasa anual">Variable, sin publicar</td>
             <td data-label="¿Disponible hoy?"><span class="yes">Sí</span></td>
             <td data-label="Detalle">
-              Prex y Mercado Pago. Referencia: la TPM, {{ fmtNum(TPM_PCT) }}% anual.
+              Prex y Mercado Pago. Referencia: la TPM, {{ fmtNum(TPM_PCT) }}&nbsp;% anual.
             </td>
           </tr>
           <tr v-for="b in BENCHMARKS" :key="b.id">
             <td data-label="Dónde está la plata">{{ b.name }}</td>
             <td class="num" data-label="Tasa anual">
               <template v-if="b.ratePct === null">Variable, según el fondo</template>
-              <template v-else-if="b.ratePct === 0">0%</template>
-              <template v-else>{{ fmtNum(b.ratePct) }}%</template>
+              <template v-else-if="b.ratePct === 0">0&nbsp;%</template>
+              <template v-else>{{ fmtNum(b.ratePct) }}&nbsp;%</template>
             </td>
             <td data-label="¿Disponible hoy?">
               <span :class="b.liquid ? 'yes' : 'no'">{{ b.liquid ? 'Sí' : 'No' }}</span>
@@ -998,7 +999,7 @@ const faqs = [
   },
   {
     q: '¿Los bancos tienen algo equivalente?',
-    a: 'No sobre el saldo: la caja de ahorro común en pesos no paga interés. Sí existen <strong>fondos de liquidez</strong> del mismo tipo que hay detrás de estos productos, contratables por tu cuenta en bancos y brókers. Piden mínimo y no viven dentro de la billetera, pero suelen publicar la comisión: <strong>BLZ Liquidez Pesos</strong> de Balanz pide $5.000, cobra 1,4 % anual con IVA incluido y rescata el mismo día (T+0) si pedís antes de las 11:30.',
+    a: 'No sobre el saldo: la caja de ahorro común en pesos no paga interés. Sí existen <strong>fondos de liquidez</strong> del mismo tipo que hay detrás de estos productos, contratables por tu cuenta en bancos y brókers. Piden mínimo y no viven dentro de la billetera, pero suelen publicar la comisión: <strong>BLZ Liquidez Pesos</strong> de Balanz pide $\u00A05.000, cobra 1,4 % anual con IVA incluido y rescata el mismo día (T+0) si pedís antes de las 11:30.',
   },
 ]
 
@@ -1266,6 +1267,13 @@ function fmtDate(iso: string): string {
   .spec--kv td {
     display: block;
     width: auto;
+    /* Vuetify le da a la celda el alto de una línea: en bloque, el valor largo se montaba sobre la
+       clave siguiente. */
+    height: auto;
+  }
+  .spec--kv th {
+    border-bottom: 0;
+    padding-bottom: 0;
   }
 }
 
@@ -1396,6 +1404,11 @@ function fmtDate(iso: string): string {
   gap: 0.4rem;
   margin-bottom: 0.2rem;
 }
+/* El ícono va al medio de la primera línea, no pegado a su borde de arriba. */
+.pros li > .v-icon,
+.cons li > .v-icon {
+  margin-top: 0.25rem;
+}
 .tips li {
   display: flex;
   align-items: flex-start;
@@ -1409,11 +1422,9 @@ function fmtDate(iso: string): string {
   gap: 0.25rem;
   font-size: 0.75rem;
   margin-right: 0.9rem;
-  opacity: 0.75;
   text-decoration: none;
 }
 .src-link:hover {
-  opacity: 1;
   text-decoration: var(--cu-link-hover, underline);
 }
 .sources {

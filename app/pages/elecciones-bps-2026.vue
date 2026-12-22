@@ -41,7 +41,7 @@
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       Hay tres órdenes con padrón propio, cada uno con su corte al 28 de febrero de 2026.
     </p>
-    <VRow class="mb-2">
+    <VRow class="mb-4">
       <VCol v-for="v in VOTERS" :key="v.orden" cols="12" md="4">
         <VCard variant="flat" class="cu-surface pa-4 h-100">
           <div class="text-subtitle-1 font-weight-bold mb-2">{{ v.orden }}</div>
@@ -59,7 +59,7 @@
 
     <VAlert type="info" variant="tonal" class="mb-6" density="comfortable">
       <div class="text-subtitle-2 font-weight-bold mb-1">No están obligados a votar</div>
-      <ul class="mb-0">
+      <ul class="cu-list text-body-2 mb-0">
         <li v-for="e in EXEMPT" :key="e">{{ e }}</li>
       </ul>
     </VAlert>

@@ -39,7 +39,7 @@
                 hide-details
                 class="nf__search-input"
               />
-              <VBtn type="submit" color="primary" variant="flat" height="56">
+              <VBtn type="submit" color="primary" variant="flat" height="48">
                 {{ t('search') }}
               </VBtn>
             </form>

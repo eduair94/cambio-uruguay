@@ -12,25 +12,26 @@
     </p>
     <!-- El mapa se pide sólo en el navegador: Leaflet no tiene por qué pesar en el primer pintado
          de una página que se lee. -->
-    <ClientOnly>
-      <LocationsMap
-        :branches="branches"
-        height="52vh"
-        :zoom="points.length > 20 ? 7 : 12"
-        :center="center"
-        :fit-to-markers="points.length > 1"
-        :popup-for="popupFor"
-        class="mb-4"
-      />
-      <template #fallback>
-        <LoadingState
-          label="Cargando el mapa de locales"
-          variant="skeleton"
-          type="image"
-          min-height="52vh"
+    <div class="mb-4">
+      <ClientOnly>
+        <LocationsMap
+          :branches="branches"
+          height="52vh"
+          :zoom="points.length > 20 ? 7 : 12"
+          :center="center"
+          :fit-to-markers="points.length > 1"
+          :popup-for="popupFor"
         />
-      </template>
-    </ClientOnly>
+        <template #fallback>
+          <LoadingState
+            label="Cargando el mapa de locales"
+            variant="skeleton"
+            type="image"
+            min-height="52vh"
+          />
+        </template>
+      </ClientOnly>
+    </div>
 
     <!-- Con muchos locales la pregunta es «¿cuál me queda más cerca?»: la lista venía en el orden
          del catálogo (Farmashop, 105 locales). La posición se usa una vez, en el navegador. -->

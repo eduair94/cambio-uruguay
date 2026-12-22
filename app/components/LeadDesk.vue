@@ -466,7 +466,7 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
       <template #item.phone="{ item }">
         <div class="lead-phone">
           <span class="lead-phone__value" :class="{ 'is-masked': item.masked }">{{
-            item.phone
+            leadPhoneText(item.phone)
           }}</span>
           <VChip
             v-if="item.sample"
@@ -556,6 +556,7 @@ import {
   LEAD_FILTER_KEYS,
   LEAD_SAMPLE_ONE_IN,
   leadExportLimits,
+  leadPhoneText,
   type LeadExportFormat,
 } from '~/utils/propertyLeads'
 import { LEAD_ALERT_LIMITS } from '~/utils/leadAlerts'
@@ -1108,6 +1109,9 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+.lead-phone__sample {
+  margin-inline-start: 6px;
 }
 .lead-ad__title {
   display: -webkit-box;

@@ -304,14 +304,14 @@ export const VALUATION_PATENTE_PROOF = Object.freeze({
 export const VALUATION_PATENTE_CASES = Object.freeze([
   {
     car: 'Chevrolet Onix HB 1.0T 2025',
-    stated: 'patente 2026 sin descuentos $ 40.467',
+    stated: 'patente 2026 sin descuentos $\u00A040.467',
     taxableUsd: 21_500,
     askingUsd: 18_900,
     askingNote: 'mediana de 7 avisos Premier 1.0T automático 2025',
   },
   {
     car: 'Kia Rio 2018 AT Plus sedán',
-    stated: 'aforo 2026 $ 719.000, patente con 20 % de descuento $ 25.900',
+    stated: 'aforo 2026 $\u00A0719.000, patente con 20\u00A0% de descuento $\u00A025.900',
     taxableUsd: 17_190,
     askingUsd: null,
     askingNote: 'no hay cinco avisos de esa versión para comparar',
@@ -357,25 +357,25 @@ export const VALUATION_COST_LINES: readonly ValuationCostLine[] = Object.freeze(
     label: 'Patente',
     referenceUyu: 1_300,
     oursUyu: 1_718,
-    note: 'La suya, sobre el valor sin IVA y con el 10 % por pagar en fecha; la nuestra, sobre el valor entero y sin bonificar.',
+    note: 'La suya, sobre el valor sin IVA y con el 10\u00A0% por pagar en fecha; la nuestra, sobre el valor entero y sin bonificar.',
   },
   {
     label: 'Seguro',
     referenceUyu: 2_100,
     oursUyu: 603,
-    note: 'Ellos estiman un todo riesgo (4 % del valor, mínimo $ 25.000 al año). La cifra nuestra es la de arranque, con sólo el obligatorio (SOA); desde diciembre se puede sumar terceros o todo riesgo con lo que declaran avisos uruguayos.',
+    note: 'Ellos estiman un todo riesgo (4\u00A0% del valor, mínimo $\u00A025.000 al año). La cifra nuestra es la de arranque, con sólo el obligatorio (SOA); desde diciembre se puede sumar terceros o todo riesgo con lo que declaran avisos uruguayos.',
   },
   {
     label: 'Service y mantenimiento',
     referenceUyu: 2_200,
     oursUyu: 2_846,
-    note: 'Dos supuestos distintos: el suyo, US$ 180 cada 10.000 km más US$ 0,025 por km; el nuestro, un fijo anual más un tanto por km que sube con el precio de los repuestos del modelo.',
+    note: 'Dos supuestos distintos: el suyo, US$\u00A0180 cada 10.000 km más US$\u00A00,025 por km; el nuestro, un fijo anual más un tanto por km que sube con el precio de los repuestos del modelo.',
   },
   {
     label: 'Pérdida de valor',
     referenceUyu: 3_200,
     oursUyu: 1_798,
-    note: 'Ellos aplican una curva general por antigüedad (de 15 % a 5 % anual); nosotros, la caída medida de ESE modelo en los avisos.',
+    note: 'Ellos aplican una curva general por antigüedad (de 15\u00A0% a 5\u00A0% anual); nosotros, la caída medida de ESE modelo en los avisos.',
   },
 ])
 
@@ -514,11 +514,11 @@ export const VALUATION_DIFFERENCES: readonly ValuationDifference[] = Object.free
   {
     id: 'calculo',
     topic: 'Cómo se llega al número',
-    ours: 'La mediana de esos avisos, corregida por tus km con lo que el mercado entero dice que pesan 10.000 km (1,5 %, medido en 391 grupos de modelo y año). La corrección nunca pasa del 25 %.',
+    ours: 'La mediana de esos avisos, corregida por tus km con lo que el mercado entero dice que pesan 10.000 km (1,5\u00A0%, medido en 391 grupos de modelo y año). La corrección nunca pasa del 25\u00A0%.',
     reference:
       'Una recta por modelo: cuánto baja el precio por km y por año, calculada con los avisos de ese modelo.',
     effect:
-      'Una recta por modelo se adapta a cada uno, pero con pocos avisos se tuerce: en su página del Corolla 2016 (12 avisos) cada año de antigüedad restaba US$ 2.100, y en la del Hilux 2019 el rango iba de US$ 30.900 a 45.600.',
+      'Una recta por modelo se adapta a cada uno, pero con pocos avisos se tuerce: en su página del Corolla 2016 (12 avisos) cada año de antigüedad restaba US$\u00A02.100, y en la del Hilux 2019 el rango iba de US$\u00A030.900 a 45.600.',
   },
   {
     id: 'limpios',
@@ -526,21 +526,21 @@ export const VALUATION_DIFFERENCES: readonly ValuationDifference[] = Object.free
     ours: 'Los que DECLARAN deuda, choque, problemas de papeles o chapa extranjera en el título o en la descripción, los de moneda dudosa y los de precio imposible para ese auto. Se ven en el directorio, marcados, pero no entran en ninguna mediana.',
     reference: 'Anticipos, precios en cuotas y errores de carga.',
     effect:
-      'El 29 de noviembre, el primero de su lista de Onix «más convenientes» era un 2025 con 6.000 km a US$ 6.900, «50 % abajo de lo típico». Es el mismo aviso que en nuestro directorio está marcado: su descripción dice que está chocado.',
+      'El 29 de noviembre, el primero de su lista de Onix «más convenientes» era un 2025 con 6.000 km a US$\u00A06.900, «50\u00A0% abajo de lo típico». Es el mismo aviso que en nuestro directorio está marcado: su descripción dice que está chocado.',
   },
   {
     id: 'veredicto',
     topic: 'Cuándo dice «caro»',
-    ours: 'Cinco escalones contra el precio esperable para el año y los km: hasta 5 % es «en precio», hasta 15 % «por encima» o «por debajo», y más, «muy».',
-    reference: 'Tres: dentro del rango central es justo; más de 8 % por fuera, caro u oportunidad.',
+    ours: 'Cinco escalones contra el precio esperable para el año y los km: hasta 5\u00A0% es «en precio», hasta 15\u00A0% «por encima» o «por debajo», y más, «muy».',
+    reference: 'Tres: dentro del rango central es justo; más de 8\u00A0% por fuera, caro u oportunidad.',
     effect:
       'La nuestra es más exigente: de los avisos reales, 1 de cada 3 queda «en precio»; con la suya, casi 4 de cada 5. Ninguna está mal: miden cosas distintas.',
   },
   {
     id: 'patente',
     topic: 'La patente de un usado',
-    ours: '4,5 % del valor de mercado ENTERO, al dólar fijo del Texto Ordenado ($ 41,826), con el mínimo y las bandas por año.',
-    reference: '4,5 % del valor SIN IVA, al dólar del día.',
+    ours: '4,5\u00A0% del valor de mercado ENTERO, al dólar fijo del Texto Ordenado ($\u00A041,826), con el mínimo y las bandas por año.',
+    reference: '4,5\u00A0% del valor SIN IVA, al dólar del día.',
     effect:
       'La nuestra da cerca de una quinta parte más. El SUCIVE cobra sobre el valor entero (ver el caso más abajo), y aun así las dos quedan cortas: el aforo oficial suele estar por encima de lo que se pide hoy.',
   },
@@ -549,9 +549,9 @@ export const VALUATION_DIFFERENCES: readonly ValuationDifference[] = Object.free
     topic: 'La patente de una moto chica',
     ours: 'Sin número: por debajo de 500 cc no hay fórmula nacional y cada intendencia cobra distinto. El renglón queda vacío, con su motivo.',
     reference:
-      'La aproxima con 3 % del valor sin IVA, mínimo $ 1.000 al año, y avisa que es aproximada.',
+      'La aproxima con 3\u00A0% del valor sin IVA, mínimo $\u00A01.000 al año, y avisa que es aproximada.',
     effect:
-      'Un número aproximado sirve para hacerse una idea; uno vacío no confunde. En un hilo de r/uruguay de enero de 2026, una 125 cc de 2020 pagaba $ 1.811 con descuento, y otra persona contaba que una moto del mismo año y cilindrada que la suya pagaba la mitad.',
+      'Un número aproximado sirve para hacerse una idea; uno vacío no confunde. En un hilo de r/uruguay de enero de 2026, una 125 cc de 2020 pagaba $\u00A01.811 con descuento, y otra persona contaba que una moto del mismo año y cilindrada que la suya pagaba la mitad.',
   },
   {
     id: 'seguro',
@@ -566,7 +566,7 @@ export const VALUATION_DIFFERENCES: readonly ValuationDifference[] = Object.free
 // ── Qué hace mejor cada uno ──────────────────────────────────────────────────────────────────
 
 export const VALUATION_REFERENCE_STRENGTHS: readonly string[] = Object.freeze([
-  'Contestaba casi siempre cuando el nuestro no: su método, reimplementado sobre nuestros avisos, daba número para el 91 % de ellos, y nuestro tasador, hasta el 30 de noviembre, para el 67 %. Fue lo que nos hizo cambiarlo.',
+  'Contestaba casi siempre cuando el nuestro no: su método, reimplementado sobre nuestros avisos, daba número para el 91\u00A0% de ellos, y nuestro tasador, hasta el 30 de noviembre, para el 67\u00A0%. Fue lo que nos hizo cambiarlo.',
   'Tiene una página fija por modelo y año, con el rango, la patente y el costo por mes ya calculados: se llega con un enlace, sin llenar nada.',
   'Estima el seguro voluntario por cobertura para cualquier auto, desde el arranque. Es un porcentaje y no una cotización, y lo dice. El nuestro hay que elegirlo, y sólo aparece si hay avisos suficientes que lo declaren.',
   'Compara cada usado con el 0 km del mismo modelo.',
@@ -576,7 +576,7 @@ export const VALUATION_REFERENCE_STRENGTHS: readonly string[] = Object.freeze([
 export const VALUATION_OURS_STRENGTHS: readonly string[] = Object.freeze([
   'Diez fuentes en vez de tres, y cada aviso con su ficha: los comparables se pueden abrir uno por uno.',
   'Aparta los avisos que declaran deuda, choque o problemas de papeles: uno de cada once del catálogo.',
-  'Deja elegir la versión, el motor y la caja cuando hay avisos suficientes. Pesa: un Onix 2025 Premier automático se pide 38 % más que un LS manual del mismo año.',
+  'Deja elegir la versión, el motor y la caja cuando hay avisos suficientes. Pesa: un Onix 2025 Premier automático se pide 38\u00A0% más que un LS manual del mismo año.',
   'Publica su margen de error, medido sobre los propios avisos, al lado de cada resultado.',
   'La patente sigue el Texto Ordenado del SUCIVE: el valor entero, el dólar fijo, el mínimo y las bandas de los autos viejos.',
   'La pérdida de valor es la medida de ese modelo, no una curva general.',
@@ -601,7 +601,7 @@ export const VALUATION_IMPROVEMENTS: readonly ValuationImprovement[] = Object.fr
     after:
       'Suma los avisos de los años vecinos (a uno, dos o tres de distancia, lo primero que junte cinco), llevados al año pedido, y dice cuáles usó y con qué margen.',
     measured:
-      'Pasa de contestar el 67 % al 91 % de los casos, lo mismo que alcanza el otro método. El margen medido sube de 8 % con el año propio a 10 %, 11 % y 12 % según la distancia, y la página lo muestra.',
+      'Pasa de contestar el 67\u00A0% al 91\u00A0% de los casos, lo mismo que alcanza el otro método. El margen medido sube de 8\u00A0% con el año propio a 10\u00A0%, 11\u00A0% y 12\u00A0% según la distancia, y la página lo muestra.',
   },
   {
     id: 'veredicto-km',
@@ -611,26 +611,26 @@ export const VALUATION_IMPROVEMENTS: readonly ValuationImprovement[] = Object.fr
     after:
       'Cuando los km se saben y son creíbles, la etiqueta va contra el precio esperable para esos km: el mismo número que ya mostrábamos debajo.',
     measured:
-      'En los avisos a más de 50.000 km del kilometraje típico de su año, la mediana sin corregir se equivoca 13 %; corregida, 10 %.',
+      'En los avisos a más de 50.000 km del kilometraje típico de su año, la mediana sin corregir se equivoca 13\u00A0%; corregida, 10\u00A0%.',
   },
   {
     id: 'motos-anios',
     title: 'En motos, los avisos del año pedido pesan más',
     before:
-      'Con pocos avisos se juntaban todos los años del modelo con el mismo peso. Una Yamaha FZ 2014 salía en US$ 2.759 con dos avisos reales de 2014 a US$ 1.750 y 2.100.',
+      'Con pocos avisos se juntaban todos los años del modelo con el mismo peso. Una Yamaha FZ 2014 salía en US$\u00A02.759 con dos avisos reales de 2014 a US$\u00A01.750 y 2.100.',
     after:
       'Cada comparable pesa según cuán cerca está su año: el del mismo año vale 1; a un año, la mitad; a tres, un cuarto.',
     measured:
-      'El error del escalón de marca y cilindrada baja de 16 % a 15 %, y de 19 % a 15 % cuando hay que juntar todos los años.',
+      'El error del escalón de marca y cilindrada baja de 16\u00A0% a 15\u00A0%, y de 19\u00A0% a 15\u00A0% cuando hay que juntar todos los años.',
   },
 ])
 
 /** Lo que queda por hacer del lado nuestro, dicho como pendiente y no como promesa con fecha. */
 export const VALUATION_PENDING: readonly string[] = Object.freeze([
-  'La patente estimada queda corta: el aforo oficial se fija con una tabla de valores de hace más de un año y suele estar por encima de lo que se pide hoy. En los dos casos confirmados que tienen avisos comparables, entre 14 % y 17 % más. La calculadora ahora lo avisa; no lo corrige con un porcentaje porque dos casos no alcanzan para fijar uno.',
+  'La patente estimada queda corta: el aforo oficial se fija con una tabla de valores de hace más de un año y suele estar por encima de lo que se pide hoy. En los dos casos confirmados que tienen avisos comparables, entre 14\u00A0% y 17\u00A0% más. La calculadora ahora lo avisa; no lo corrige con un porcentaje porque dos casos no alcanzan para fijar uno.',
   'El seguro voluntario de un auto sale de lo que declaran los avisos, no de un tarifario: no distingue conductor, zona ni deducible. En motos todavía no lo estimamos.',
   'No tenemos una página por modelo y año: el tasador pide llenar el formulario.',
-  'En motos, el margen sigue siendo de 12 % a 15 %: hay 1.200 avisos repartidos en cientos de modelos.',
+  'En motos, el margen sigue siendo de 12\u00A0% a 15\u00A0%: hay 1.200 avisos repartidos en cientos de modelos.',
 ])
 
 export const VALUATION_COMPARISON_FAQ: readonly FaqItem[] = Object.freeze([
@@ -638,7 +638,7 @@ export const VALUATION_COMPARISON_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'cual-usar',
     question: '¿Cuál de los dos tasadores conviene usar?',
     answer:
-      'Para el precio, cualquiera de los dos: en doce autos probados con los mismos kilómetros, el centro de los dos rangos quedó a menos de 2 % en siete y a menos de 5 % en nueve. Si te dan parecido, ese es el precio que se pide. Si te dan distinto, casi siempre es un modelo con pocos avisos o con versiones muy distintas (una Hilux 4x2 y una 4x4), y ahí conviene mirar los avisos uno por uno.',
+      'Para el precio, cualquiera de los dos: en doce autos probados con los mismos kilómetros, el centro de los dos rangos quedó a menos de 2\u00A0% en siete y a menos de 5\u00A0% en nueve. Si te dan parecido, ese es el precio que se pide. Si te dan distinto, casi siempre es un modelo con pocos avisos o con versiones muy distintas (una Hilux 4x2 y una 4x4), y ahí conviene mirar los avisos uno por uno.',
   },
   {
     id: 'por-que-distinto',
@@ -650,7 +650,7 @@ export const VALUATION_COMPARISON_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-cual',
     question: '¿Qué calculadora de patente acierta más?',
     answer:
-      'La que aplica 4,5 % sobre el valor entero. El SUCIVE le saca el IVA al valor sólo cuando el auto es 0 km: un Celerio comprado en 2024 pagó ese año 5 % sobre su valor sin IVA y en 2026, ya usado, exactamente 4,5 % de su valor imponible completo. Aun así, cualquier calculadora que parta de los avisos queda corta, porque el aforo oficial suele estar por encima de lo que se pide hoy. El número exacto está en la consulta del SUCIVE, con matrícula y padrón.',
+      'La que aplica 4,5\u00A0% sobre el valor entero. El SUCIVE le saca el IVA al valor sólo cuando el auto es 0 km: un Celerio comprado en 2024 pagó ese año 5\u00A0% sobre su valor sin IVA y en 2026, ya usado, exactamente 4,5\u00A0% de su valor imponible completo. Aun así, cualquier calculadora que parta de los avisos queda corta, porque el aforo oficial suele estar por encima de lo que se pide hoy. El número exacto está en la consulta del SUCIVE, con matrícula y padrón.',
   },
   {
     id: 'precio-real',

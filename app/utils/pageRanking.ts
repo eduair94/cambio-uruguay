@@ -223,7 +223,8 @@ export function prTrend(t: number | null): string {
 export function prSeconds(s: number): string {
   const total = Math.max(0, Math.round(s || 0))
   if (total < 60) return `${total} s`
-  return `${Math.floor(total / 60)} min ${total % 60} s`
+  const minutes = `${Math.floor(total / 60)} min`
+  return total % 60 ? `${minutes} ${total % 60} s` : minutes
 }
 
 /** Alturas 0..1 de las barritas semanales, relativas a la semana más alta de la fila. */

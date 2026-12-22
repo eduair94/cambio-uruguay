@@ -286,7 +286,7 @@ export const ID_CARD_DISCREPANCIES: readonly IdCardDiscrepancy[] = [
     ficha: 'Primera vez — personas amparadas a la Comisión de Refugiados (CORE)',
     dice: '«443 $ · Valores a partir del 01/07/2025»',
     lectura:
-      'Es la única de las seis fichas de primera vez que sigue en el importe anterior: su última actualización es del 02/01/2026, y las otras cinco ya publican $456.',
+      'Es la única de las seis fichas de primera vez que sigue en el importe anterior: su última actualización es del 02/01/2026, y las otras cinco ya publican $\u00A0456.',
     url: 'https://www.gub.uy/tramites/documento-nacional-identidad-primera-vez-personas-amparadas-comision-refugiados-core',
   },
   {
@@ -294,7 +294,7 @@ export const ID_CARD_DISCREPANCIES: readonly IdCardDiscrepancy[] = [
     ficha: 'Renovación y primera vez — personas nacionales uruguayas (Ley Nº 16.021)',
     dice: '«Valores a partir del 01/07/2025» en la de renovación y «01/01/2026» en la de primera vez',
     lectura:
-      'Los importes son los mismos que en el resto ($443/$886 y $456): lo que quedó desactualizado es el rótulo de la fecha, no el precio.',
+      'Los importes son los mismos que en el resto ($\u00A0443/$\u00A0886 y $\u00A0456): lo que quedó desactualizado es el rótulo de la fecha, no el precio.',
     url: 'https://www.gub.uy/tramites/documento-nacional-identidad-renovacion-personas-nacionales-uruguayas-ley-no-16021',
   },
 ]
@@ -345,17 +345,17 @@ export const ID_CARD_FAQ: readonly IdCardFaq[] = [
   {
     question: '¿Cuánto sale renovar la cédula de identidad uruguaya?',
     answer:
-      'El trámite común son $443 y el urgente $886, exactamente el doble. Son los valores que publican las diez fichas de renovación del Documento Nacional de Identidad en gub.uy, vigentes desde el 1 de enero de 2026.',
+      'El trámite común son $\u00A0443 y el urgente $\u00A0886, exactamente el doble. Son los valores que publican las diez fichas de renovación del Documento Nacional de Identidad en gub.uy, vigentes desde el 1 de enero de 2026.',
   },
   {
     question: '¿Sale más caro sacarla por primera vez?',
     answer:
-      'Sí, pero por muy poco: $456 contra $443 de la renovación, o sea $13 de diferencia. Es al revés que el pasaporte, donde la primera vez cuesta bastante más que renovar. La primera vez no tiene modalidad urgente: las fichas publican un único importe.',
+      'Sí, pero por muy poco: $\u00A0456 contra $\u00A0443 de la renovación, o sea $\u00A013 de diferencia. Es al revés que el pasaporte, donde la primera vez cuesta bastante más que renovar. La primera vez no tiene modalidad urgente: las fichas publican un único importe.',
   },
   {
     question: '¿Cuánto sale la cédula si la perdí o me la robaron?',
     answer:
-      'Es la renovación común, $443, con la constancia de hurto o extravío de la seccional policial. No hay un arancel de duplicado ni de deterioro: la ficha acepta renovar el documento cualquiera sea su vigencia y estado de conservación. Y si fuiste víctima de hurto o rapiña, la renovación común está exonerada.',
+      'Es la renovación común, $\u00A0443, con la constancia de hurto o extravío de la seccional policial. No hay un arancel de duplicado ni de deterioro: la ficha acepta renovar el documento cualquiera sea su vigencia y estado de conservación. Y si fuiste víctima de hurto o rapiña, la renovación común está exonerada.',
   },
   {
     question: '¿En qué casos la cédula es gratis?',
@@ -365,7 +365,7 @@ export const ID_CARD_FAQ: readonly IdCardFaq[] = [
   {
     question: '¿Cambia el precio según cómo tenga la ciudadanía o la residencia?',
     answer:
-      'No. Las dieciséis fichas —una por vía de ciudadanía o de residencia, entre renovación y primera vez— publican los mismos importes. Lo que cambia entre ellas es la documentación que hay que presentar. La única excepción es la ficha de personas amparadas a la Comisión de Refugiados, que en primera vez sigue mostrando el valor anterior de $443.',
+      'No. Las dieciséis fichas —una por vía de ciudadanía o de residencia, entre renovación y primera vez— publican los mismos importes. Lo que cambia entre ellas es la documentación que hay que presentar. La única excepción es la ficha de personas amparadas a la Comisión de Refugiados, que en primera vez sigue mostrando el valor anterior de $\u00A0443.',
   },
   {
     question: '¿Cómo se paga?',

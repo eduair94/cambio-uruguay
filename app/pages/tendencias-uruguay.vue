@@ -182,7 +182,7 @@
               <td data-label="Comunidad">r/{{ post.subreddit }}</td>
               <td data-label="Comentarios">{{ post.comments }}</td>
               <td data-label="¿De plata?">
-                <VChip :color="moneyColor(post.money)" size="small" variant="tonal">
+                <VChip :color="moneyColor(post.money)" size="small" variant="tonal" class="verdict">
                   {{ moneyLabel(post.money) }}
                 </VChip>
               </td>
@@ -489,8 +489,14 @@ useHead(() => ({
   gap: 0.35rem;
 }
 
+/* Es una nota y no una pastilla: sin el padding del chip arranca alineada con las otras dos cuando
+   baja de renglón en el teléfono. */
 .matched {
-  font-size: 0.72rem;
+  padding-inline: 4px 0;
+}
+
+.verdict {
+  white-space: nowrap;
 }
 
 .headlines,

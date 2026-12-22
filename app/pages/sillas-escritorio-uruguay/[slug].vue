@@ -73,14 +73,14 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
             <span v-if="!fewOpinions" class="stars" role="img" :aria-label="ratingAria">
               <StarGlyphs :value="Math.round((shownStars(product) ?? 0) * 2) / 2" size="20" />
             </span>
-            <strong v-if="shownStars(product) !== null">{{ product.stars!.toFixed(1) }}</strong>
+            <strong v-if="shownStars(product) !== null">{{ oneDecimal(product.stars!) }}</strong>
             <span class="rating-count">
               {{
                 fewOpinions
                   ? (product.ratingSignals[0]?.detail ??
                     t('chairMarket.fewOpinions', { count: product.ratingCount }))
                   : product.ratingCount
-                    ? t('chairMarket.ratingCount', { count: product.ratingCount })
+                    ? t('chairMarket.ratingCount', { count: formatNumber(product.ratingCount, 0) })
                     : t('chairMarket.noRating')
               }}
             </span>
@@ -148,7 +148,10 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
           <h3>
             <VIcon :icon="chairSourceIcon(group.source)" size="18" />
             {{ t(`chairMarket.source.${group.source}`) }}
-            <span>{{ t('chairDetail.offerCount', { count: group.offers.length }) }}</span>
+            <!-- With one offer the row says it, and the message has no singular («1 ofertas»). -->
+            <span v-if="group.offers.length > 1">{{
+              t('chairDetail.offerCount', { count: group.offers.length })
+            }}</span>
           </h3>
 
           <VTable class="offer-table cu-mobile-cards">
@@ -190,17 +193,17 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
                 </td>
                 <td :data-label="t('chairDetail.price')" class="offer-price">
                   <strong>{{ formatChairPrice(offer.price, offer.currency) }}</strong>
-                  <span v-if="offer.currency === 'USD'" class="offer-meta">
+                  <span v-if="offer.currency === 'USD'" class="offer-meta cu-cell-note">
                     ≈ {{ formatChairPrice(offer.priceUyu) }}
                   </span>
-                  <span v-if="!offer.available" class="offer-meta">{{
+                  <span v-if="!offer.available" class="offer-meta cu-cell-note">{{
                     t('chairDetail.outOfStock')
                   }}</span>
                   <!-- La variación de ESTE aviso. La serie de más abajo es la del producto: se mueve
                        también cuando entra o sale un vendedor, y no dice que alguien bajó su precio. -->
                   <span
                     v-if="offerMove(offer)"
-                    class="offer-move"
+                    class="offer-move cu-cell-note"
                     :class="offerMove(offer)!.down ? 'is-down' : 'is-up'"
                     >{{ offerMove(offer)!.text }}</span
                   >
@@ -213,7 +216,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
         <p class="disclaimer">
           {{
             t('chairDetail.priceDisclaimer', {
-              rate: meta?.usdUyu?.toFixed(2) ?? '—',
+              rate: meta?.usdUyu ? formatNumber(meta.usdUyu) : '—',
               date: observedDate,
             })
           }}
@@ -229,7 +232,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
         <p class="block-lead">
           {{ t('chairDetail.historyLead', { days: product.history.length }) }}
           <strong v-if="trend !== null" :class="trend > 0 ? 'trend-up' : 'trend-down'">
-            {{ trend > 0 ? '+' : '' }}{{ trend }}%
+            {{ trend > 0 ? '+' : '' }}{{ oneDecimal(trend) }}&nbsp;%
           </strong>
         </p>
         <!-- A price chart with no price axis asks the reader to trust a shape. The high and low
@@ -266,8 +269,8 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
           </span>
         </div>
         <p class="sparkline-legend">
-          <span>{{ product.history[0]?.date }}</span>
-          <span>{{ product.history[product.history.length - 1]?.date }}</span>
+          <span>{{ formatIsoDay(product.history[0]!.date, locale) }}</span>
+          <span>{{ formatIsoDay(product.history[product.history.length - 1]!.date, locale) }}</span>
         </p>
       </section>
 
@@ -321,8 +324,8 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
           >
             <div class="signal-head">
               <strong>{{ t(`chairDetail.signal.${signal.source}`) }}</strong>
-              <span v-if="!fewOpinions">{{ signal.stars.toFixed(1) }} ★</span>
-              <span class="signal-weight">{{ Math.round(signal.weight * 100) }}%</span>
+              <span v-if="!fewOpinions">{{ oneDecimal(signal.stars) }} ★</span>
+              <span class="signal-weight">{{ Math.round(signal.weight * 100) }}&nbsp;%</span>
             </div>
             <p>{{ signal.detail }}</p>
           </VCard>
@@ -430,9 +433,9 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
                 <strong>{{ item.name }}</strong>
                 <span v-if="shownStars(item) !== null" class="related-card__rating">
                   <VIcon icon="mdi-star" size="14" />
-                  {{ item.stars!.toFixed(1) }}
+                  {{ oneDecimal(item.stars!) }}
                   <span v-if="item.ratingCount">
-                    {{ t('chairMarket.ratingCount', { count: item.ratingCount }) }}
+                    {{ t('chairMarket.ratingCount', { count: formatNumber(item.ratingCount, 0) }) }}
                   </span>
                 </span>
                 <span v-if="item.price" class="related-card__price">
@@ -470,6 +473,7 @@ import {
   type ChairCatalogOffer,
   type ChairCatalogProduct,
 } from '~/utils/chairCatalog'
+import { formatIsoDay, formatNumber } from '~/utils/format'
 import { chairProductJsonLd } from '~/utils/chairProductLd'
 import { storeSlugForSeller } from '~/utils/storeDirectory'
 
@@ -520,6 +524,7 @@ const storeKeyFor = (seller: string, source?: string): string | null => {
   const key = storeSlugForSeller(seller)
   return key && storeProfileKeys.value.includes(key) ? key : null
 }
+const oneDecimal = (value: number): string => formatNumber(value, 1)
 const trend = computed(() => (product.value ? priceTrend(product.value) : null))
 
 const confidenceColor = computed(() =>
@@ -541,7 +546,7 @@ const ratingAria = computed(() =>
     : fewOpinions.value
       ? t('chairMarket.fewOpinions', { count: product.value.ratingCount })
       : t('chairMarket.ratingAria', {
-          stars: product.value.stars.toFixed(1),
+          stars: oneDecimal(product.value.stars),
           count: product.value.ratingCount,
         })
 )
@@ -559,8 +564,8 @@ const observedDate = computed(() => {
   return raw
     ? new Date(raw).toLocaleDateString(dateLocale(locale.value), {
         timeZone: siteTimeZone(raw),
-        day: '2-digit',
-        month: 'short',
+        day: 'numeric',
+        month: 'long',
       })
     : '—'
 })
@@ -785,7 +790,7 @@ useHead(() => ({
 
 .photo-credit {
   font-size: 0.75rem;
-  opacity: 0.7;
+  color: rgba(var(--v-theme-on-surface), 0.7);
   margin: 0;
 }
 

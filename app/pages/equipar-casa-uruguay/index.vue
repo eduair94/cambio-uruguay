@@ -846,7 +846,12 @@ useHead(() => ({
   opacity: 0.85;
   text-wrap: pretty;
 }
+/* Una sola grilla para la lista: con una por fila, «Nuevo» y «Usado» caían en un lugar distinto en
+   cada renglón según el largo de sus precios. */
 .var-list {
+  display: grid;
+  grid-template-columns: minmax(72px, 1.1fr) auto minmax(min-content, 1fr);
+  column-gap: 10px;
   margin: 4px 0 0;
   padding: 0;
   list-style: none;
@@ -854,8 +859,8 @@ useHead(() => ({
 .var-head,
 .var-row {
   display: grid;
-  grid-template-columns: minmax(90px, 1.1fr) 1fr 1fr;
-  gap: 4px 10px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: baseline;
   padding: 8px 0;
 }

@@ -15,6 +15,8 @@
 // Every figure here is derived from those two, and nothing is estimated: when a
 // side is missing the comparison returns null instead of guessing.
 
+import { formatNumber } from './format'
+
 /** One point of a driver series (`{date, value}`), as `/api/drivers` serves it. */
 export interface BluePoint {
   date: string
@@ -87,6 +89,11 @@ export interface Route {
   detail: string
 }
 
+/** `41,86 UYU por dólar ÷ 1.690 ARS por dólar`: written the way the rest of the page writes money. */
+function dollarRouteDetail(usdSell: number, arsPerUsd: number): string {
+  return `${formatNumber(usdSell)} UYU por dólar ÷ ${formatNumber(arsPerUsd, 0)} ARS por dólar`
+}
+
 export interface RouteComparison {
   routes: Route[]
   /** Cheapest route. */
@@ -121,7 +128,7 @@ export function compareRoutes(
         id: 'via-dolar-blue',
         label: 'Comprar dólares en Uruguay y cambiarlos en el paralelo argentino',
         costPerArs: viaBlue,
-        detail: `${usdSell} UYU por dólar ÷ ${rates.blue} ARS por dólar`,
+        detail: dollarRouteDetail(usdSell, rates.blue),
       })
     }
     const viaOficial = isPos(rates.oficial) ? costViaDollars(usdSell, rates.oficial) : null
@@ -130,7 +137,7 @@ export function compareRoutes(
         id: 'via-dolar-oficial',
         label: 'Comprar dólares en Uruguay y cambiarlos al oficial argentino',
         costPerArs: viaOficial,
-        detail: `${usdSell} UYU por dólar ÷ ${rates.oficial} ARS por dólar`,
+        detail: dollarRouteDetail(usdSell, rates.oficial),
       })
     }
   }
@@ -141,7 +148,7 @@ export function compareRoutes(
       id: 'directo',
       label: 'Comprar pesos argentinos en una casa de cambio uruguaya',
       costPerArs: arsSell,
-      detail: `${arsSell} UYU por peso argentino, precio de venta al público`,
+      detail: `${formatNumber(arsSell, 4)} UYU por peso argentino, precio de venta al público`,
     }
     routes.push(direct)
   }

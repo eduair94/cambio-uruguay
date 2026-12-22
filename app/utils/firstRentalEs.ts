@@ -58,7 +58,7 @@ export const firstRentalEs: FirstRentalCopy = {
     {
       id: 'rent',
       title: 'Alquiler y comisión de CGN · Todos los meses',
-      text: 'CGN-SGA cobra al inquilino un 3 % del alquiler por mes. Ejemplo ilustrativo: $25.000 de alquiler + $750 de comisión = $25.750 antes de servicios. La comisión del propietario es independiente: no se suma otro 3 % a tu cuenta.',
+      text: 'CGN-SGA cobra al inquilino un 3 % del alquiler por mes. Ejemplo ilustrativo: $\u00A025.000 de alquiler + $\u00A0750 de comisión = $\u00A025.750 antes de servicios. La comisión del propietario es independiente: no se suma otro 3 % a tu cuenta.',
       sources: ['cgnFee'],
     },
     {
@@ -70,7 +70,7 @@ export const firstRentalEs: FirstRentalCopy = {
     {
       id: 'tax',
       title: 'Tributo domiciliario · Cada dos meses en Montevideo',
-      text: 'Es el llamado impuesto de puerta y CGN lo incluye entre los accesorios del inquilino. Pedí el número de cuenta y una factura ordinaria. Si llega por $1.200 cada dos meses, reservá $600 por mes; es un ejemplo de organización, no una tarifa.',
+      text: 'Es el llamado impuesto de puerta y CGN lo incluye entre los accesorios del inquilino. Pedí el número de cuenta y una factura ordinaria. Si llega por $\u00A01.200 cada dos meses, reservá $\u00A0600 por mes; es un ejemplo de organización, no una tarifa.',
       sources: ['homeTax', 'cgnBills'],
     },
     {

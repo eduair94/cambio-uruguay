@@ -185,8 +185,8 @@ describe('the shared copy helpers', () => {
 
   it('formats dates, numbers and money the es-UY way', () => {
     expect(dateLabel('2026-06-18')).toBe('18/06/2026')
-    expect(formatUsd(17.5)).toBe('US$ 17,50')
-    expect(formatUsd(0)).toBe('US$ 0,00')
+    expect(formatUsd(17.5)).toBe('US$\u00A017,50')
+    expect(formatUsd(0)).toBe('US$\u00A00,00')
     expect(formatNumberEs(2.5)).toBe('2,5')
     expect(formatRating(4)).toBe('4,0')
   })

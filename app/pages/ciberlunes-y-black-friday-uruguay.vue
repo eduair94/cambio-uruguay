@@ -212,9 +212,11 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
           Por rubro:
           <template v-for="(stat, index) in verticalStats" :key="stat.vertical">
             {{ index > 0 ? '; ' : '' }}{{ stat.label }} {{ stat.eligible.toLocaleString('es-UY') }}
-            {{ priceEventPlural(stat.eligible, 'oferta', 'ofertas') }} ({{ stat.drops }}
+            {{ priceEventPlural(stat.eligible, 'oferta', 'ofertas') }} ({{
+              stat.drops.toLocaleString('es-UY')
+            }}
             {{ priceEventPlural(stat.drops, 'baja', 'bajas') }},
-            {{ stat.inflated }}
+            {{ stat.inflated.toLocaleString('es-UY') }}
             {{
               priceEventPlural(stat.inflated, 'tachado por encima', 'tachados por encima')
             }})</template
@@ -777,6 +779,7 @@ useHead(() => ({
   display: flex;
   flex-wrap: wrap;
   gap: 4px 10px;
+  white-space: nowrap;
 }
 
 .drops-table .price,

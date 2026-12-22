@@ -211,10 +211,9 @@
       <ul class="sources">
         <li>
           Latin NCAP —
-          <a :href="LATIN_NCAP_SOURCE" target="_blank" rel="noopener noreferrer nofollow">
-            resultados publicados
-          </a>
-          . Cada fila de esta página se verificó contra la página de su propio resultado el
+          <a :href="LATIN_NCAP_SOURCE" target="_blank" rel="noopener noreferrer nofollow"
+            >resultados publicados</a
+          >. Cada fila de esta página se verificó contra la página de su propio resultado el
           {{ verifiedAt }}; el enlace de cada ensayo va a esa página y no a un resumen nuestro.
         </li>
       </ul>

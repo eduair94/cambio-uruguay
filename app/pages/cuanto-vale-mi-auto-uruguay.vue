@@ -33,7 +33,8 @@
       <VCol cols="12" md="4">
         <form class="valuation-form" @submit.prevent="apply">
           <VSelect
-            v-model="draft.brand"
+            :model-value="draft.brand || null"
+            @update:model-value="draft.brand = $event ?? ''"
             :items="brandItems"
             label="Marca"
             density="comfortable"
@@ -41,7 +42,8 @@
             hide-details
           />
           <VSelect
-            v-model="draft.model"
+            :model-value="draft.model || null"
+            @update:model-value="draft.model = $event ?? ''"
             :items="modelItems"
             :disabled="!draft.brand || !modelItems.length"
             label="Modelo"
@@ -78,12 +80,12 @@
           />
           <VTextField
             v-model="draft.price"
-            label="Precio que te piden (US$, opcional)"
+            label="Precio que te piden (US$)"
             inputmode="numeric"
             placeholder="Ej. 11500"
             density="comfortable"
             variant="outlined"
-            hint="Si lo estás por comprar: te decimos si está caro."
+            hint="Opcional. Si lo estás por comprar: te decimos si está caro."
             persistent-hint
             data-testid="valuation-price"
           />
@@ -222,7 +224,7 @@
 
         <section v-else class="valuation-empty">
           <p class="text-body-1 mb-2">
-            Elegí el auto a la izquierda. Si el año no junta avisos suficientes, lo calculamos con
+            Elegí el auto en el formulario. Si el año no junta avisos suficientes, lo calculamos con
             los años vecinos y te lo decimos: en la lista aparecen marcados.
           </p>
           <p v-if="deepestModels" class="text-body-2 text-medium-emphasis mb-0">
@@ -244,8 +246,8 @@
             class="text-body-2 text-medium-emphasis mt-4 mb-0"
             data-testid="valuation-price-prompt"
           >
-            ¿Te lo están ofreciendo? Poné a la izquierda el precio que te piden y te decimos si está
-            caro, y qué otros autos hay por esa plata.
+            ¿Te lo están ofreciendo? Poné en el formulario el precio que te piden y te decimos si
+            está caro, y qué otros autos hay por esa plata.
           </p>
 
           <VehiclesCostBreakdown
@@ -312,7 +314,7 @@
     </VRow>
 
     <section class="mt-10">
-      <h2 class="text-h5 mb-3">Cómo se calcula</h2>
+      <h2 class="text-h5 font-weight-bold mb-3">Cómo se calcula</h2>
       <ul class="text-body-1 pl-5">
         <li>
           Se toman los avisos vigentes del <strong>mismo modelo y año</strong> —o de la misma
@@ -323,7 +325,8 @@
           Esos precios se corrigen por tus kilómetros con lo que el propio mercado dice que pesan:
           en autos del mismo modelo y año, cada 10.000 km de diferencia se piden
           {{ carReportPercent(coefficients?.km.value ?? null, 1) }} más baratos (mediana de
-          {{ coefficients?.km.cohorts ?? 'varias' }} cohortes). La corrección nunca pasa del 25 %.
+          {{ coefficients?.km.cohorts ?? 'varias' }} cohortes). La corrección nunca pasa del
+          25&nbsp;%.
         </li>
         <li>
           Los precios sugeridos se redondean a como redondea el mercado: seis de cada diez avisos
@@ -348,10 +351,11 @@
           <strong>Si ponés el precio que te piden</strong>, se lo compara con los avisos de la misma
           versión y año —o del mismo año, o de un año de diferencia, lo primero que junte cinco— que
           no declaran deuda ni choque. Es el mismo análisis que muestra la ficha de cada aviso del
-          <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>: hasta 5 % es
-          «en precio», y más de 15 % es «muy por encima» o «muy por debajo». Si pusiste los
-          kilómetros, el veredicto va contra el precio esperable para esos kilómetros y no contra la
-          mediana pelada: un auto con muchos más km que sus pares no es una ganga por pedir menos.
+          <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>: hasta
+          5&nbsp;% es «en precio», y más de 15&nbsp;% es «muy por encima» o «muy por debajo». Si
+          pusiste los kilómetros, el veredicto va contra el precio esperable para esos kilómetros y
+          no contra la mediana pelada: un auto con muchos más km que sus pares no es una ganga por
+          pedir menos.
         </li>
         <li>
           ¿Otro tasador te dio otro número?

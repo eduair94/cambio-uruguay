@@ -114,15 +114,15 @@
               vivo.
             </p>
             <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
-              <VBtn :to="localePath('/cotizacion/dolar')" color="primary" variant="elevated">
-                <VIcon start>mdi-chart-line</VIcon>
-                Cotización del dólar
-              </VBtn>
               <VBtn
-                :to="localePath('/herramientas/conversor-de-monedas')"
-                color="secondary"
-                variant="tonal"
+                :to="localePath(`/cotizacion/${currencySlug(foreign as CurrencyCode)}`)"
+                color="primary"
+                variant="elevated"
               >
+                <VIcon start>mdi-chart-line</VIcon>
+                Cotización del {{ CONVERT_CURRENCIES[foreign].singular }}
+              </VBtn>
+              <VBtn :to="localePath('/herramientas/conversor-de-monedas')" variant="outlined">
                 <VIcon start>mdi-cash-sync</VIcon>
                 Conversor de monedas
               </VBtn>
@@ -149,7 +149,7 @@ import {
   convertSeoTitle,
   type ConvertCode,
 } from '~/utils/convert'
-import type { CurrencyCode } from '~/utils/currencyPages'
+import { currencySlug, type CurrencyCode } from '~/utils/currencyPages'
 import type { SavedRateRef } from '~/composables/useSavedDrift'
 
 definePageMeta({

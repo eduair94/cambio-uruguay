@@ -573,7 +573,7 @@ export function monopatinModelFaq(model: MonopatinModelDoc): FaqItem[] {
   if (v?.weightKg || v?.maxLoadKg) {
     const parts: string[] = []
     if (v.weightKg) parts.push(`Pesa ${num(v.weightKg)} kg`)
-    if (v.maxLoadKg) parts.push(`soporta hasta ${num(v.maxLoadKg)} kg`)
+    if (v.maxLoadKg) parts.push(`${v.weightKg ? 'soporta' : 'Soporta'} hasta ${num(v.maxLoadKg)} kg`)
     faq.push({
       id: 'monopatin-modelo-peso',
       question: `¿Cuánto pesa el ${short} y cuánto peso aguanta?`,

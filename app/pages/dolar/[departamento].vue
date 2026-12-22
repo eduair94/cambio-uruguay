@@ -47,7 +47,7 @@
 
     <!-- Houses table -->
     <template v-else>
-      <v-row class="mt-2">
+      <v-row class="mt-4">
         <v-col cols="12">
           <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3 text-wrap">
@@ -105,7 +105,7 @@
       </v-row>
 
       <!-- SEO copy + comparator CTA -->
-      <v-row class="mt-2">
+      <v-row class="mt-4">
         <v-col cols="12">
           <v-card class="cu-callout pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2 text-white">
@@ -123,7 +123,7 @@
       </v-row>
 
       <!-- Internal linking: other departments -->
-      <v-row v-if="relatedDepartments.length" class="mt-2">
+      <v-row v-if="relatedDepartments.length" class="mt-4">
         <v-col cols="12">
           <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3 text-wrap">
@@ -140,7 +140,7 @@
                 size="small"
                 link
               >
-                {{ titleCaseDepartment(dept.name) }}
+                {{ rentalPlaceTitleCase(dept.name) }}
               </v-chip>
             </v-card-text>
           </v-card>
@@ -163,6 +163,7 @@ import {
   type DepartmentEntry,
   type LocalDataMap,
 } from '~/utils/departments'
+import { rentalPlaceTitleCase } from '~/utils/rentalDisplayPlace'
 import { pickOriginRate } from '~/utils/rateSource'
 import { bestOf, pickDescription, pickTitle, seoRate } from '~/utils/liveRateSeo'
 import { actionsHeaderLabel } from '~/utils/a11yLabels'
@@ -285,7 +286,7 @@ if (!data.value) {
 // `data` is populated past this point; computeds stay null-safe for the SSR
 // error-path render that may still run before the thrown 404 propagates.
 const departmentName = computed(() => data.value?.departmentName ?? '')
-const departmentTitle = computed(() => titleCaseDepartment(departmentName.value))
+const departmentTitle = computed(() => rentalPlaceTitleCase(departmentName.value))
 const houses = computed<DepartmentHouseRow[]>(() => data.value?.houses ?? [])
 const relatedDepartments = computed<DepartmentEntry[]>(() => data.value?.related ?? [])
 
@@ -295,12 +296,6 @@ const headers = computed(() => [
   { title: t('dolarDepto.colSell'), key: 'sell', sortable: true, align: 'end' as const },
   { title: '', key: 'actions', sortable: false, align: 'end' as const },
 ])
-
-// Title-case an UPPERCASE department name for display (e.g. "CERRO LARGO" ->
-// "Cerro Largo"). Pure presentation; the slug/match logic stays in the util.
-function titleCaseDepartment(name: string): string {
-  return name.toLocaleLowerCase('es').replace(/\b\p{L}/gu, ch => ch.toLocaleUpperCase('es'))
-}
 
 const formatRate = (value: number | null): string => {
   if (typeof value !== 'number' || Number.isNaN(value)) return '-'

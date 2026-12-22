@@ -51,7 +51,9 @@
 
       <div class="result-grid">
         <div class="result-box">
-          <div class="text-overline text-grey">Valor nominal en {{ years }} años</div>
+          <div class="text-overline text-grey">
+            Valor nominal en {{ years }} {{ years === 1 ? 'año' : 'años' }}
+          </div>
           <div class="text-h5 font-weight-bold text-primary">{{ formatUYU(r.nominal) }}</div>
           <div class="text-caption text-grey-lighten-1">Lo que costaría lo mismo, más caro</div>
         </div>

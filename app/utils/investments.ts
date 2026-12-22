@@ -334,7 +334,7 @@ export const INVESTMENTS: InvestmentOption[] = [
     riskLevel: 'bajo',
     minInvestment: { amount: 5000, currency: 'UYU' },
     feesNote:
-      'Sin comisión de entrada/salida típica. El mínimo lo publica cada banco y no lo fija el BCU: BROU $ 5.000, US$ 500 o UI 1.500; Itaú (Itaú Link) y BBVA (online) $ 10.000 o US$ 1.000',
+      'Sin comisión de entrada/salida típica. El mínimo lo publica cada banco y no lo fija el BCU: BROU $\u00A05.000, US$\u00A0500 o UI 1.500; Itaú (Itaú Link) y BBVA (online) $\u00A010.000 o US$\u00A01.000',
     regulation: 'bcu',
     regulationNote:
       'Depósito bancario supervisado por el BCU; los bancos deben divulgar la TEA y cualquier mínimo de depósito',
@@ -1264,7 +1264,7 @@ export const BROU_DEPOSIT_BOARD: Readonly<{
   series: Object.freeze({
     UYU: Object.freeze({
       currency: 'UYU',
-      minimum: '$ 5.000',
+      minimum: '$\u00A05.000',
       minimumPeriodic: '$ 10.000',
       periodicity: 'mensual',
       vigenciaMoneda: '01/10/2026',

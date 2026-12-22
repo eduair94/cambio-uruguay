@@ -1,6 +1,8 @@
 <template>
   <v-container fluid class="px-4 py-2 pa-sm-4">
-    <h1 class="text-h5 text-sm-h4 mb-2">Descuentos con tarjeta en Uruguay: el mapa por banco</h1>
+    <h1 class="text-h5 text-sm-h4 font-weight-bold mb-2">
+      Descuentos con tarjeta en Uruguay: el mapa por banco
+    </h1>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 70ch">
       Marcá tus tarjetas y mirá en el mapa qué comercios te dan descuento. Podés sumar todas las que
       quieras: se combinan en un solo mapa.
@@ -239,7 +241,7 @@
       </v-card-item>
       <v-card-text>
         <StepList :steps="GUIDE_STEPS" />
-        <div class="guide__actions mt-2">
+        <div class="guide__actions mt-4">
           <v-btn color="primary" prepend-icon="mdi-cards-outline" @click="selectAllAndShow">
             Ver con todas las tarjetas
           </v-btn>
@@ -1151,7 +1153,7 @@
     <BankosCategoryBoard :categories="hub.categories" />
 
     <section v-if="hub.topBrands.length" class="mt-8">
-      <h2 class="text-h6 mb-1">Marcas con descuento en Uruguay</h2>
+      <h2 class="text-h6 font-weight-bold mb-1">Marcas con descuento en Uruguay</h2>
       <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 70ch">
         Las cadenas con más locales del catálogo. Cada una abre su página: qué emisor da el
         beneficio, si aplica con débito y el mapa de sus locales.

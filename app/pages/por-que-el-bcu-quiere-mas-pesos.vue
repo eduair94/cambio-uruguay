@@ -81,7 +81,7 @@
     </VRow>
 
     <!-- Fact strip -->
-    <VRow class="mt-2">
+    <VRow class="mt-6">
       <VCol v-for="f in facts" :key="f.label" cols="12" sm="4">
         <VCard variant="outlined" rounded="lg" class="pa-4 h-100 text-center">
           <div class="stat-num">{{ f.value }}</div>
@@ -143,10 +143,10 @@
     <VCard variant="tonal" color="primary" rounded="lg" class="pa-5 mt-4">
       <div class="eyebrow mb-2">Ejemplo simple</div>
       <p class="mb-0 text-body-2">
-        Una panadería vende en pesos. Si se endeuda en dólares y el dólar sube 20%, su deuda medida
-        en ventas también sube 20%. Un préstamo en pesos o UI puede tener otra tasa, pero elimina
-        ese salto cambiario. Para un exportador que cobra en dólares, en cambio, endeudarse en
-        dólares puede ser perfectamente razonable.
+        Una panadería vende en pesos. Si se endeuda en dólares y el dólar sube 20&nbsp;%, su deuda
+        medida en ventas también sube 20&nbsp;%. Un préstamo en pesos o UI puede tener otra tasa,
+        pero elimina ese salto cambiario. Para un exportador que cobra en dólares, en cambio,
+        endeudarse en dólares puede ser perfectamente razonable.
       </p>
     </VCard>
 
@@ -192,7 +192,9 @@
         <tbody>
           <tr v-for="risk in risks" :key="risk.name">
             <td class="font-weight-medium" data-label="">
-              <VIcon :icon="risk.icon" color="warning" size="18" class="mr-1" />{{ risk.name }}
+              <span class="d-flex align-start ga-1">
+                <VIcon :icon="risk.icon" color="warning" size="18" />{{ risk.name }}
+              </span>
             </td>
             <td class="text-body-2 cu-cell-prose" data-label="Qué exigir para mitigarlo">
               {{ risk.guardrail }}
@@ -323,7 +325,7 @@ const claimColor = (tone: string) =>
 const facts = [
   { value: '≈ 7 de cada 10', label: 'depósitos estaban en dólares' },
   { value: '≈ 1 de cada 2', label: 'créditos estaba en dólares' },
-  { value: '31% del PIB', label: 'era el crédito privado en 2025' },
+  { value: '31\u00A0% del PIB', label: 'era el crédito privado en 2025' },
 ]
 
 const mechanism = [
@@ -466,7 +468,7 @@ const measures = [
   {
     when: '12 jun. 2026',
     title: 'Profundización gradual',
-    text: 'El BCU redujo progresivamente las alícuotas de encaje sobre obligaciones de corto plazo en pesos y UI, con convergencia a 12% desde setiembre, y profundizó el ajuste para moneda extranjera.',
+    text: 'El BCU redujo progresivamente las alícuotas de encaje sobre obligaciones de corto plazo en pesos y UI, con convergencia a 12\u00A0% desde setiembre, y profundizó el ajuste para moneda extranjera.',
     source: sourcesBase.bcuMeasures,
     sourceLabel: 'Comunicado del BCU',
   },

@@ -40,7 +40,7 @@
         <div class="result-box">
           <div class="text-overline text-grey">Spread %</div>
           <div class="text-h5 font-weight-bold text-success">
-            {{ r.pct === null ? '-' : r.pct + '%' }}
+            {{ r.pct === null ? '-' : `${formatNumber(r.pct)}\u00A0%` }}
           </div>
         </div>
         <div class="result-box">

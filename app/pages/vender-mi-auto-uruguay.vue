@@ -67,7 +67,7 @@
           </thead>
           <tbody>
             <tr v-for="row in levers" :key="row.label">
-              <td data-label="Lo que tiene tu auto">{{ row.label }}</td>
+              <td data-label="">{{ row.label }}</td>
               <td data-label="Efecto en el precio">
                 <strong>{{ row.effect }}</strong>
               </td>
@@ -361,7 +361,9 @@ const levers = computed(() => {
           : row && row.p25Gap !== null && row.p75Gap !== null && row.p25Gap <= 0 && row.p75Gap >= 0
             ? 'sin diferencia clara'
             : signed(-gap, 'más', 'menos'),
-      basis: row ? `${row.measured} avisos con comparables` : 'sin datos',
+      basis: row
+        ? `${row.measured} ${row.measured === 1 ? 'aviso' : 'avisos'} con comparables`
+        : 'sin datos',
     })
   }
   if (report.value.sellerGaps.median !== null) {
@@ -472,7 +474,12 @@ useHead({
 .vender-anchor {
   scroll-margin-top: 80px;
 }
-.sell-endings,
+/* Cajas del mismo ancho: al ancho de su texto, en el teléfono quedaban cinco escalones. */
+.sell-endings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
 .sell-chips {
   display: flex;
   flex-wrap: wrap;

@@ -305,10 +305,11 @@ describe.each(MARKETS)('$name: todas las superficies coronan lo mismo', market =
 
     const faq = buildFaqItems(asRates, 'es', { today: new Date('2026-11-11T12:00:00Z') })
     const answer = faq.find(item => item.id === 'rate-USD')!.answer
-    expect(answer).toContain(`se vende desde $${usd.sell.toFixed(2)}`)
-    expect(answer).toContain(`se paga hasta $${usd.buy.toFixed(2)}`)
+    const pesos = (value: number) => `$\u00A0${value.toFixed(2).replace('.', ',')}`
+    expect(answer).toContain(`se vende desde ${pesos(usd.sell)}`)
+    expect(answer).toContain(`se paga hasta ${pesos(usd.buy)}`)
     const ars = faq.find(item => item.id === 'rate-ARS')
-    if (ars) expect(ars.answer).not.toContain('$0.15')
+    if (ars) expect(ars.answer).not.toContain(pesos(0.15))
   })
 
   it('el newsletter', () => {

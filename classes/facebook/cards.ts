@@ -5,7 +5,7 @@
 // A search node carries no condition (nuevo/usado): measured 2026-10-09 on "silla de escritorio",
 // 0 of 24 cards had one. It does carry the seller's real name, which this parser returns only for
 // the rentals reader's own private use; retail never copies it.
-import { fbBlobs, fbId, fbWalk, type FbNode } from "./graphql";
+import { facebookTitle, fbBlobs, fbId, fbWalk, type FbNode } from "./graphql";
 
 export interface MarketplaceCard {
   id: string;
@@ -43,7 +43,7 @@ export function marketplaceCardsFromText(text: string): MarketplaceCard[] {
     const seller = node.marketplace_listing_seller?.name;
     cards.set(id, {
       id,
-      title: String(node.marketplace_listing_title || node.custom_title || "").replace(/\s+/g, " ").trim().slice(0, 300),
+      title: facebookTitle(node.marketplace_listing_title || node.custom_title).slice(0, 300),
       url: `https://www.facebook.com/marketplace/item/${id}/`,
       price: { amount: Number.isFinite(amount) ? amount : undefined, currency: currencyOf(node.listing_price) },
       image: typeof picture === "string" ? picture : null,

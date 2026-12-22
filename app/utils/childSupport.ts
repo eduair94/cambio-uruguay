@@ -246,7 +246,7 @@ export const NON_PAYMENT_LEVERS: readonly NonPaymentLever[] = [
   {
     key: 'embargo',
     label: 'El embargo llega más lejos que en cualquier otra deuda',
-    norm: 'CGP (Ley 15.982), art. 381 num. 1',
+    norm: 'CGP (Ley 15.982), art. 381 num.\u00A01',
     detail:
       'El sueldo es, por regla, inembargable, y un acreedor común no lo toca aunque tenga sentencia. La pensión alimenticia es una de las dos excepciones tasadas, y cuando es de menores o incapaces servida por sus ascendientes el tope sube a la mitad.',
     to: '/embargo-de-sueldo-uruguay',
@@ -297,7 +297,7 @@ export const REGISTRY_RULES: readonly RegistryRule[] = [
     label: 'La consecuencia es financiera',
     detail:
       'El Registro comunica al Banco Central del Uruguay y a la Auditoría Interna de la Nación dentro de los treinta días corridos, y esas instituciones avisan a las que regulan. Recibida la comunicación, no pueden otorgar ni renovar créditos, abrir cuentas bancarias ni emitir o renovar tarjetas de crédito a favor del inscripto.',
-    article: 'Ley 18.244 arts. 1 y 2',
+    article: 'Ley 18.244 arts.\u00A01\u00A0y\u00A02',
   },
   {
     key: 'duracion',

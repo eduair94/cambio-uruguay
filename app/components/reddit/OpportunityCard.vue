@@ -23,7 +23,7 @@
         </span>
         <span v-if="isNew" class="ro-new" title="Entró en la última actualización">Nuevo</span>
         <span v-if="item.lang === 'en'" class="ro-tag">EN</span>
-        <span v-if="item.flair" class="ro-flair">{{ item.flair }}</span>
+        <span v-if="flair" class="ro-flair">{{ flair }}</span>
       </div>
 
       <h3 class="ro-title">
@@ -181,10 +181,12 @@ const answering = ref(false)
 const answerUrl = ref('')
 
 const age = computed(() => oppAgeLabel(props.item.createdAt))
+/** Reddit writes its emoji as codes (":redditgold: Consulta"): the words stay, the codes go. */
+const flair = computed(() => (props.item.flair ?? '').replace(/:[\w-]+:/g, '').trim())
 const familyLabel = computed(
   () => OPPS_FAMILY_LABELS[props.item.family] ?? OPPS_FAMILY_LABELS.otros
 )
-const confidence = computed(() => `${Math.round(props.item.confidence * 100)} %`)
+const confidence = computed(() => `${Math.round(props.item.confidence * 100)}\u00A0%`)
 const shownUrl = computed(() => oppSuggestedUrl(props.item))
 const linkHost = computed(() => {
   try {
@@ -349,10 +351,8 @@ const dateLabel = (iso: string) =>
 }
 .ro-flair {
   font-weight: 400;
-  max-width: 14ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .ro-title {
   font-size: 1rem;
@@ -401,22 +401,25 @@ const dateLabel = (iso: string) =>
 }
 .ro-suggest-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
   font-size: 0.75rem;
   line-height: 1.4;
   margin-bottom: 4px;
 }
 .ro-suggest-label {
+  flex: none;
   font-weight: 700;
   letter-spacing: 0.0333em;
   color: rgba(var(--v-theme-on-surface), 0.72);
 }
 .ro-family {
+  min-width: 0;
   color: rgb(var(--v-theme-link));
   font-weight: 700;
 }
 .ro-confidence {
+  flex: none;
   margin-left: auto;
   font-variant-numeric: tabular-nums;
   color: rgba(var(--v-theme-on-surface), 0.72);
@@ -485,7 +488,7 @@ const dateLabel = (iso: string) =>
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px 12px;
+  padding: 8px 16px 12px;
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.1);
 }
 .ro-answer {

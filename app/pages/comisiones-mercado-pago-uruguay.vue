@@ -13,11 +13,11 @@
     </h1>
 
     <p class="cu-lead mt-0 mb-8">
-      Mercado Pago cobra entre 1,15 % y 11,99 % + IVA por cada venta, según el medio de cobro
-      (código QR, link de pago, checkout, suscripción o el lector Point), cómo paga el cliente y el
-      plazo que elegís para tener el dinero disponible. Acá está la tabla oficial de Mercado Pago,
-      medio por medio, cuánto te queda de cada venta, lo que sale el aparato Point y cuándo y cómo
-      se retira la plata. Última lectura:
+      Mercado Pago cobra entre 1,15&nbsp;% y 11,99&nbsp;% + IVA por cada venta, según el medio de
+      cobro (código QR, link de pago, checkout, suscripción o el lector Point), cómo paga el cliente
+      y el plazo que elegís para tener el dinero disponible. Acá está la tabla oficial de Mercado
+      Pago, medio por medio, cuánto te queda de cada venta, lo que sale el aparato Point y cuándo y
+      cómo se retira la plata. Última lectura:
       {{ verifiedAt }}.
     </p>
 
@@ -63,13 +63,13 @@
             <VTable class="cu-mobile-cards mb-0" density="comfortable">
               <tbody>
                 <tr>
-                  <td data-label="">Comisión ({{ pctLabel(selectedRow.pct) }} %)</td>
+                  <td data-label="">Comisión ({{ pctLabel(selectedRow.pct) }}&nbsp;%)</td>
                   <td data-label="Monto" class="text-right">
                     −{{ result ? formatUYU(result.fee) : '—' }}
                   </td>
                 </tr>
                 <tr>
-                  <td data-label="">IVA de la comisión (22 %)</td>
+                  <td data-label="">IVA de la comisión (22&nbsp;%)</td>
                   <td data-label="Monto" class="text-right">
                     −{{ result ? formatUYU(result.iva) : '—' }}
                   </td>
@@ -91,9 +91,9 @@
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">La tabla oficial, medio por medio</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
-        Todos los porcentajes son <strong>+ IVA</strong>. "Te quedan" es el neto de una venta de $
-        1.000, comisión e IVA ya descontados. Las tarjetas internacionales tienen sus propias tasas,
-        más altas que las locales: están en la tabla, en las filas del Point.
+        Todos los porcentajes son <strong>+ IVA</strong>. "Te quedan" es el neto de una venta de
+        $&nbsp;1.000, comisión e IVA ya descontados. Las tarjetas internacionales tienen sus propias
+        tasas, más altas que las locales: están en la tabla, en las filas del Point.
       </p>
       <div class="table-wrap">
         <DataTableTools
@@ -102,7 +102,7 @@
           :items="MP_FEES"
           label="la tabla de comisiones"
         >
-          <template #item.pct="{ item: row }">{{ pctLabel(row.pct) }} %</template>
+          <template #item.pct="{ item: row }">{{ pctLabel(row.pct) }}&nbsp;%</template>
           <template #item.net="{ item: row }">
             {{ formatUYU(feeForSale(1000, row.pct)?.net ?? 0) }}
           </template>
@@ -116,9 +116,9 @@
       <p class="mb-0" style="max-width: 72ch">
         Ofrecer cuotas sin interés en código QR, link de pago o checkout suma un cargo fijo aparte
         de la comisión base, sea que el comprador elija 3, 6, 9 o 12 cuotas:
-        <strong>{{ pctLabel(MP_INSTALLMENT_SURCHARGE.qr) }} % + IVA</strong> en QR y
-        <strong>{{ pctLabel(MP_INSTALLMENT_SURCHARGE.link) }} % + IVA</strong> en link de pago y
-        checkout. En Point Smart no hay recargo aparte: el costo de la financiación ya está
+        <strong>{{ pctLabel(MP_INSTALLMENT_SURCHARGE.qr) }}&nbsp;% + IVA</strong> en QR y
+        <strong>{{ pctLabel(MP_INSTALLMENT_SURCHARGE.link) }}&nbsp;% + IVA</strong> en link de pago
+        y checkout. En Point Smart no hay recargo aparte: el costo de la financiación ya está
         integrado en el porcentaje según el tramo de cuotas de la tabla de arriba. El recargo sale
         de la ayuda de Mercado Pago leída el {{ helpVerifiedAt }}.
       </p>
@@ -126,7 +126,7 @@
 
     <!-- Point: el aparato -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">Point: el aparato</h2>
+      <h2 class="text-h5 font-weight-bold mb-4">Point: el aparato</h2>
       <VCard
         v-for="device in MP_POINT_DEVICES"
         :key="device.name"
@@ -154,7 +154,7 @@
 
     <!-- Cuándo cobrás y cómo retirás -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuándo cobrás y cómo retirás</h2>
+      <h2 class="text-h5 font-weight-bold mb-4">Cuándo cobrás y cómo retirás</h2>
       <VRow>
         <VCol cols="12" md="6">
           <VCard variant="flat" class="release-card cu-surface pa-5 h-100">
@@ -182,9 +182,9 @@
 
     <!-- Lo que no te dicen -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que no te dicen</h2>
+      <h2 class="text-h5 font-weight-bold mb-4">Lo que no te dicen</h2>
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-0">
-        <ul class="not-told-list mb-0">
+        <ul class="not-told-list cu-links mb-0">
           <li>
             El porcentaje que muestra la app y el sitio es <strong>sin IVA</strong>: Mercado Pago
             factura la comisión con el 22 % agregado, así que el costo real siempre es mayor al
@@ -196,10 +196,9 @@
           </li>
           <li>
             Antes de activar Mercado Pago para un cobro puntual, compará contra una
-            <NuxtLink :to="localePath('/comisiones-de-transferencia-uruguay')" class="cu-link">
-              transferencia bancaria
-            </NuxtLink>
-            : para montos altos entre cuentas propias, una transferencia gratuita puede salir más
+            <NuxtLink :to="localePath('/comisiones-de-transferencia-uruguay')"
+              >transferencia bancaria</NuxtLink
+            >: para montos altos entre cuentas propias, una transferencia gratuita puede salir más
             barata que cualquiera de estos porcentajes.
           </li>
         </ul>
@@ -296,7 +295,7 @@ const feeHeaders: DataTableToolsHeader<MpFeeRow>[] = [
     key: 'release',
     sortValue: row => (row.release === 'instante' ? 0 : Number.parseInt(row.release, 10)),
   },
-  { title: 'Comisión (+ IVA)', key: 'pct', text: row => `${pctLabel(row.pct)} %` },
+  { title: 'Comisión (+ IVA)', key: 'pct', text: row => `${pctLabel(row.pct)}\u00A0%` },
   {
     title: 'Te quedan de $ 1.000',
     key: 'net',

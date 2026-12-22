@@ -102,7 +102,7 @@ export const rentalPageMessages = {
       '{n} resultados del índice en {zone}, del mismo tipo y con la misma cantidad de dormitorios. No incluye esta ficha.',
     median: 'Mediana de alquiler',
     middleRange: 'La mitad central de los alquileres',
-    marketDifference: 'Este aviso está {n}% {direction} de la mediana.',
+    marketDifference: 'Este aviso está {n}\u00A0% {direction} de la mediana.',
     above: 'por encima',
     below: 'por debajo',
     atMedian: 'Este aviso está cerca de la mediana de la muestra.',

@@ -42,7 +42,7 @@
 .section-intro {
   max-width: 70ch;
   font-size: 0.95rem;
-  opacity: 0.88;
+  color: rgba(var(--v-theme-on-surface), 0.88);
 }
 /* Small links: the theme's link blue, which passes AA in both modes (never primary). */
 .cat-link {

@@ -57,57 +57,15 @@ URL (`?motos=a,b,c`), así se comparte tal cual.
         </VBtn>
       </VAlert>
 
-      <div v-if="entries.length" class="comparison-table-wrap">
-        <VTable class="comparison-table">
-          <thead>
-            <tr>
-              <th scope="col"><span class="visually-hidden">Dato</span></th>
-              <th v-for="entry in entries" :key="entry.moto.key" scope="col">
-                <div class="comparison-head">
-                  <img
-                    v-if="entry.moto.picture"
-                    :src="entry.moto.picture"
-                    :alt="entry.moto.title"
-                    width="160"
-                    height="110"
-                    referrerpolicy="no-referrer"
-                  />
-                  <NuxtLink
-                    :to="localePath(motoAvisoPath(entry.moto.key))"
-                    class="comparison-title"
-                  >
-                    {{ entry.moto.title }}
-                  </NuxtLink>
-                  <span v-if="entry.stale" class="text-caption text-medium-emphasis">
-                    Hace días que no lo vemos: puede estar vendido.
-                  </span>
-                  <VBtn
-                    variant="text"
-                    size="small"
-                    prepend-icon="mdi-close"
-                    @click="setKeys(keys.filter(key => key !== entry.moto.key))"
-                  >
-                    Sacar
-                  </VBtn>
-                </div>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in rows" :key="row.id">
-              <th scope="row">{{ row.label }}</th>
-              <td
-                v-for="(cell, index) in row.cells"
-                :key="entries[index]!.moto.key"
-                :class="{ 'comparison-best': cell.best }"
-              >
-                {{ cell.value }}
-                <span v-if="cell.note" class="comparison-note">{{ cell.note }}</span>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <CompareTable
+        v-if="entries.length"
+        photos
+        label="Motos comparadas"
+        :columns="columns"
+        :rows="rows"
+        :unknown="unknown"
+        @remove="key => setKeys(keys.filter(value => value !== key))"
+      />
       <p v-if="entries.length === 1" class="text-body-2 mt-3">
         Agregá al menos otra moto para compararlas.
       </p>
@@ -130,7 +88,7 @@ URL (`?motos=a,b,c`), así se comparte tal cual.
           hide-details
           clearable
         />
-        <VBtn type="submit" color="primary">Buscar</VBtn>
+        <VBtn type="submit" color="primary" height="48">Buscar</VBtn>
       </form>
       <VAlert v-if="searchError" type="warning" variant="outlined" class="mb-4">
         No pudimos buscar ahora mismo.
@@ -199,6 +157,7 @@ import {
   type MotoListResponse,
 } from '~/utils/motos'
 import type { MotoPublicListing } from '~/utils/motosPublic'
+import type { CompareCellDetail, CompareColumn, CompareRow } from '~/utils/compareTable'
 
 const route = useRoute()
 const router = useRouter()
@@ -256,23 +215,31 @@ function submitSearch() {
   else searchQuery.value = next
 }
 
-type Cell = { value: string; note?: string; best?: boolean }
 const unknown = 'No informado'
 const yesNo = (value: boolean | null | undefined) => (value == null ? unknown : value ? 'Sí' : 'No')
 
 /** El mejor valor de una fila numérica: sólo si hay dos o más con dato y no empatan todos. */
-function bestOf(values: Array<number | null>, prefer: 'min' | 'max'): Set<number> {
+function bestOf(values: Array<number | null>, prefer: 'min' | 'max'): number[] {
   const known = values.map((value, index) => ({ value, index })).filter(item => item.value != null)
-  if (known.length < 2) return new Set()
+  if (known.length < 2) return []
   const target =
     prefer === 'min'
       ? Math.min(...known.map(item => item.value!))
       : Math.max(...known.map(item => item.value!))
   const winners = known.filter(item => item.value === target)
-  return winners.length === known.length ? new Set() : new Set(winners.map(item => item.index))
+  return winners.length === known.length ? [] : winners.map(item => item.index)
 }
 
-const rows = computed(() => {
+const columns = computed<CompareColumn[]>(() =>
+  entries.value.map(({ moto }) => ({
+    key: moto.key,
+    name: moto.title,
+    image: moto.picture,
+    to: localePath(motoAvisoPath(moto.key)),
+  }))
+)
+
+const rows = computed<CompareRow[]>(() => {
   const motos = entries.value.map(entry => entry.moto)
   const cheapest = bestOf(
     motos.map(moto => moto.priceUsd),
@@ -289,26 +256,29 @@ const rows = computed(() => {
   const definitions: Array<{
     id: string
     label: string
-    cell: (moto: MotoPublicListing, index: number) => Cell
+    cell: (moto: MotoPublicListing, index: number) => CompareCellDetail
+    best?: number[]
   }> = [
     {
       id: 'price',
       label: 'Precio',
-      cell: (moto, index) => ({
+      cell: moto => ({
         value: motoMoney(moto.price, moto.currency),
         note: moto.priceConverted ? `≈ ${motoUsd(moto.priceUsd)}` : undefined,
-        best: cheapest.has(index),
       }),
+      best: cheapest,
     },
     {
       id: 'year',
       label: 'Año',
-      cell: (moto, index) => ({ value: String(moto.year), best: newest.has(index) }),
+      cell: moto => ({ value: String(moto.year) }),
+      best: newest,
     },
     {
       id: 'km',
       label: 'Kilómetros',
-      cell: (moto, index) => ({ value: motoKmLabel(moto.km), best: fewestKm.has(index) }),
+      cell: moto => ({ value: motoKmLabel(moto.km) }),
+      best: fewestKm,
     },
     {
       id: 'cc',
@@ -369,12 +339,22 @@ const rows = computed(() => {
             .join(' · ') || unknown,
       }),
     },
-    { id: 'seen', label: 'Visto desde', cell: moto => ({ value: motoLongDate(moto.firstSeen) }) },
+    {
+      id: 'seen',
+      label: 'Visto desde',
+      cell: (moto, index) => ({
+        value: motoLongDate(moto.firstSeen),
+        note: entries.value[index]?.stale
+          ? 'Hace días que no lo vemos: puede estar vendido.'
+          : undefined,
+      }),
+    },
   ]
   return definitions.map(definition => ({
-    id: definition.id,
+    key: definition.id,
     label: definition.label,
     cells: motos.map((moto, index) => definition.cell(moto, index)),
+    best: definition.best ?? [],
   }))
 })
 
@@ -429,57 +409,6 @@ useHead({
 <style scoped>
 .comparison-prose {
   max-width: 72ch;
-}
-.comparison-table-wrap {
-  overflow-x: auto;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
-}
-.comparison-table th,
-.comparison-table td {
-  vertical-align: top;
-}
-.comparison-table thead th {
-  min-width: 180px;
-}
-.comparison-table tbody th {
-  font-weight: 600;
-  white-space: nowrap;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.comparison-head {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: flex-start;
-}
-.comparison-head img {
-  width: 160px;
-  max-width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 11;
-  object-fit: cover;
-  border-radius: 8px;
-}
-.comparison-title {
-  font-weight: 700;
-}
-.comparison-note {
-  display: block;
-  font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.comparison-best {
-  font-weight: 700;
-  color: var(--cu-success-ink);
-}
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 .comparison-search {
   display: flex;

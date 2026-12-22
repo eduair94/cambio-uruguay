@@ -212,6 +212,8 @@ describe("«detalles» en el título: medido sobre 6.783 avisos, 56 títulos lo 
   it("«(detalles)» al final del título es una falla declarada: salió como oportunidad", () => {
     expect(faultsOf("Apple Macbook Pro (13-inch, 2017, Sin Touch Bar) (detalles)")).toContain("falla");
     expect(faultsOf("Computadora detalles en fotos")).toContain("falla");
+    expect(faultsOf("Rtx 3050 6gb averiada en caja original")).toContain("falla");
+    expect(faultsOf("Notebook Dell, no está averiada")).toEqual([]);
     expect(faultsOf("Acer Aspire 3, detalles en las imágenes.")).toContain("falla");
   });
 

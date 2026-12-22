@@ -301,7 +301,7 @@ export const USURY_CAPS: readonly UsuryRow[] = Object.freeze([
     currency: 'UYU',
     meanPct: 41.02,
     capPct: 63.581,
-    note: 'Pasar el umbral de UI 10.000 (unos $ 66.350) baja el techo legal a la mitad.',
+    note: 'Pasar el umbral de UI 10.000 (unos $\u00A066.350) baja el techo legal a la mitad.',
   },
   {
     segment: 'Consumo, UI 10.000 o más, 367 días o más, sin autorización de descuento',
@@ -733,7 +733,7 @@ export const P2P_TIMELINE: readonly TimelineEvent[] = Object.freeze([
     date: '2015–2017',
     label: 'Cuatro plataformas sin licencia',
     detail:
-      'Inversionate (operativa desde fines de 2015, unos 300 usuarios y retorno proyectado cercano al 47%), Prezzta (préstamos de $5.000 a $50.000, comisión total del 10%, TIR proyectada de 65% a diciembre de 2016), TuTasa y Socius operan sin regulación específica. Hoy ninguna de las cuatro sigue en el rubro.',
+      'Inversionate (operativa desde fines de 2015, unos 300 usuarios y retorno proyectado cercano al 47%), Prezzta (préstamos de $\u00A05.000 a $\u00A050.000, comisión total del 10%, TIR proyectada de 65% a diciembre de 2016), TuTasa y Socius operan sin regulación específica. Hoy ninguna de las cuatro sigue en el rubro.',
     tone: 'neutral',
     source:
       'https://www.elobservador.com.uy/nota/el-negocio-de-los-uber-financieros-en-uruguay-201764500',
@@ -1119,7 +1119,7 @@ export function buildBorrowerChecklist(chico: string, grande: string): readonly 
   return Object.freeze([
     {
       title: 'Compará contra el techo legal, no contra la oferta',
-      detail: `Para un préstamo de consumo chico en pesos, el tope de usura vigente es ${chico} y para uno de UI 10.000 o más (unos $ 66.350) baja a ${grande}. Una tasa “dentro de lo permitido” puede seguir siendo carísima.`,
+      detail: `Para un préstamo de consumo chico en pesos, el tope de usura vigente es ${chico} y para uno de UI 10.000 o más (unos $\u00A066.350) baja a ${grande}. Una tasa “dentro de lo permitido” puede seguir siendo carísima.`,
     },
     {
       title: 'Fijate si podés bajar de escalón',

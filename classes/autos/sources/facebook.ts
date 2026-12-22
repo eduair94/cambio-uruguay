@@ -5,6 +5,7 @@
 // text, the currency is read from the text or deduced against the same car's reference, and the
 // seller's NAME is never copied anywhere (only its opaque id, for the per-seller cap).
 import type { CarDictionary } from "../catalog/dictionary";
+import { facebookTitle } from "../../facebook/graphql";
 import { declaredCurrencyFor, matchCar } from "../catalog/match";
 import { CAR_DEPARTMENTS, descriptionFlags, fold } from "../normalize";
 import type { CarCurrency, CarDetail, RawCarListing } from "../types";
@@ -94,7 +95,7 @@ export function fbCardsFromText(text: string): FbCard[] {
     const picture = node.primary_listing_photo?.image?.uri;
     cards.set(id, {
       id,
-      title: String(node.marketplace_listing_title || node.custom_title || "").replace(/\s+/g, " ").trim().slice(0, 200),
+      title: facebookTitle(node.marketplace_listing_title || node.custom_title).slice(0, 200),
       amount: amountOf(node.listing_price?.amount),
       city: typeof node.location?.reverse_geocode?.city_page?.display_name === "string" ? node.location.reverse_geocode.city_page.display_name : null,
       createdAt: Number.isFinite(created) && created > 0 ? new Date(created * 1000).toISOString() : null,
@@ -120,7 +121,7 @@ export function fbItemFromTexts(id: string, texts: readonly string[], readAt: st
   if (!node) return null;
   return {
     id,
-    title: typeof node.marketplace_listing_title === "string" ? node.marketplace_listing_title : null,
+    title: facebookTitle(node.marketplace_listing_title) || null,
     description: String(node.redacted_description.text).slice(0, 5_000),
     amount: amountOf(node.listing_price?.amount),
     isLive: node.is_live !== false,

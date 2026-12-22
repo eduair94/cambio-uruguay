@@ -8,7 +8,7 @@
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <!-- ── Situación ── -->
       <div class="cv-section-title">Tu situación</div>
-      <VRow class="mb-1">
+      <VRow class="mb-5">
         <VCol cols="12">
           <label class="cv-label">Convivencia</label>
           <VBtnToggle
@@ -156,7 +156,7 @@
       </VExpansionPanels>
 
       <!-- ── Estilo de vida ── -->
-      <div class="cv-section-title mt-5">Tu estilo de vida</div>
+      <div class="cv-section-title mt-5 mb-4">Tu estilo de vida</div>
       <VRow>
         <VCol cols="12">
           <VSelect
@@ -199,7 +199,7 @@
 
       <!-- ── Ingreso ── -->
       <div class="cv-section-title mt-5">Tu ingreso</div>
-      <VRow class="align-center">
+      <VRow>
         <VCol cols="12" sm="4" md="3">
           <label class="cv-label">Moneda</label>
           <VBtnToggle
@@ -389,9 +389,10 @@
         </div>
         <p class="text-body-2 mb-3">
           Precios declarados al SIPC, el sistema oficial del Ministerio de Economía, leídos el
-          {{ measured.day }} en {{ measured.stores }} bocas del país. A precios medianos, esa lista
-          de alimentos sale <strong>{{ formatUYU(measured.food, 0) }}</strong> por mes para dos
-          personas, y la limpieza y la higiene otros {{ formatUYU(measured.nonFood, 0) }}.
+          {{ formatIsoDay(measured.day) }} en {{ measured.stores }} bocas del país. A precios
+          medianos, esa lista de alimentos sale
+          <strong>{{ formatUYU(measured.food, 0) }}</strong> por mes para dos personas, y la
+          limpieza y la higiene otros {{ formatUYU(measured.nonFood, 0) }}.
         </p>
         <VAlert
           type="info"
@@ -411,6 +412,7 @@
         <VBtn
           variant="outlined"
           size="small"
+          class="cu-cta-btn"
           prepend-icon="mdi-magnify"
           :to="localePath('/precios-de-supermercado-uruguay')"
         >
@@ -506,7 +508,7 @@
         :to="localePath('/alquilar-en-uruguay')"
         variant="tonal"
         color="primary"
-        class="mt-4"
+        class="cu-cta-btn mt-4"
         block
       >
         <VIcon start>mdi-home-search-outline</VIcon>
@@ -594,7 +596,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { formatUYU } from '~/utils/format'
+import { formatIsoDay, formatUYU } from '~/utils/format'
 import {
   estimateBudget,
   realityChecks,
@@ -753,7 +755,7 @@ const toUsd = (uyu: number) =>
 const quickIncomes = computed(() => {
   if (currency.value === 'USD') {
     return [500, 1000, 1500, 2500, 4000].map(v => ({
-      label: `US$${v.toLocaleString('es-UY')}`,
+      label: `US$\u00A0${v.toLocaleString('es-UY')}`,
       value: v,
     }))
   }
@@ -762,13 +764,13 @@ const quickIncomes = computed(() => {
       label: `Mínimo ${Math.round(salaryRef.value.minimoNacional / 1000)}k`,
       value: salaryRef.value.minimoNacional,
     },
-    { label: '$40k', value: 40000 },
+    { label: '$\u00A040k', value: 40000 },
     {
       label: `Mediana ${Math.round(salaryRef.value.medianaLiquidoAprox / 1000)}k`,
       value: salaryRef.value.medianaLiquidoAprox,
     },
-    { label: '$60k', value: 60000 },
-    { label: '$90k', value: 90000 },
+    { label: '$\u00A060k', value: 60000 },
+    { label: '$\u00A090k', value: 90000 },
   ]
 })
 
@@ -871,12 +873,12 @@ const householdLine3 = computed(() => INE_HOUSEHOLD_LINES[city.value].inquilinos
 const puntaDelEste =
   INE_RENT_MALDONADO_LOCALITIES.find(l => l.localidad === 'Punta del Este')?.vigentes ?? 0
 
-const pesos = (n: number) => '$' + Math.round(n).toLocaleString('es-UY')
+const pesos = (n: number) => '$\u00A0' + Math.round(n).toLocaleString('es-UY')
 
 const faq = computed(() => [
   {
     q: '¿Cuánto sueldo necesito para vivir solo en Montevideo?',
-    a: 'Depende muchísimo de la zona, el transporte y el estilo de vida. Un monoambiente en una zona económica, moviéndote en bondi y con un estilo austero puede cerrar cerca de $40.000-$48.000; en Pocitos o Carrasco con auto y estilo cómodo trepa por encima de $70.000. Compartir apartamento baja mucho el número. Por eso el buscador te deja ajustar cada variable en vez de darte un promedio.',
+    a: 'Depende muchísimo de la zona, el transporte y el estilo de vida. Un monoambiente en una zona económica, moviéndote en bondi y con un estilo austero puede cerrar cerca de $\u00A040.000-$\u00A048.000; en Pocitos o Carrasco con auto y estilo cómodo trepa por encima de $\u00A070.000. Compartir apartamento baja mucho el número. Por eso el buscador te deja ajustar cada variable en vez de darte un promedio.',
   },
   {
     q: '¿Cuánto es la canasta básica en Uruguay?',
@@ -918,7 +920,7 @@ const faq = computed(() => [
 }
 .cv-verdict-eyebrow {
   letter-spacing: 0.08em;
-  opacity: 0.6;
+  opacity: 0.75;
 }
 .cv-verdict-msg {
   line-height: 1.55;

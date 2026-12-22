@@ -166,7 +166,7 @@
               tope. La ventana entera es tiempo de trabajo.
             </p>
             <p class="mb-0 text-medium-emphasis">
-              Resultado: 42,5 horas semanales y media hora extra por día, con 100 % de recargo.
+              Resultado: 42,5 horas semanales y media hora extra por día, con 100&nbsp;% de recargo.
             </p>
           </VCard>
         </VCol>
@@ -232,14 +232,14 @@
         <p class="mb-3">
           {{ BOARD_CENSUS.conSalarioMensual }} de los {{ BOARD_CENSUS.avisos }} avisos traían un
           salario mensual. Pero {{ BOARD_CENSUS.centinela111111 }} de ésos declaran
-          <strong>$ 111.111</strong> o $ 111.110: no es un sueldo, es relleno para pasar un campo
-          obligatorio, y lo usan {{ BOARD_CENSUS.centinelaEmpresas }} empresas distintas de la
-          muestra. Aparece en puestos donde el número es imposible.
+          <strong>$&nbsp;111.111</strong> o $&nbsp;111.110: no es un sueldo, es relleno para pasar
+          un campo obligatorio, y lo usan {{ BOARD_CENSUS.centinelaEmpresas }} empresas distintas de
+          la muestra. Aparece en puestos donde el número es imposible.
         </p>
         <p class="mb-3">
           Limpiando eso quedan {{ BOARD_CENSUS.muestraLimpia }} avisos con un monto legible: el
-          {{ BOARD_CENSUS.pctConSueldoUtil }} % del total, uno de cada siete. Entre ellos la mediana
-          es {{ uyu(BOARD_CENSUS.mediana) }} y el primer cuartil {{ uyu(BOARD_CENSUS.p25) }}.
+          {{ pctConSueldo }} del total, uno de cada siete. Entre ellos la mediana es
+          {{ uyu(BOARD_CENSUS.mediana) }} y el primer cuartil {{ uyu(BOARD_CENSUS.p25) }}.
         </p>
         <p class="mb-0 text-medium-emphasis">
           Esa mediana hay que leerla con pinzas: publicar el sueldo es una herramienta de
@@ -383,7 +383,7 @@
                 <div class="cu-cell-note text-medium-emphasis">
                   {{
                     a.vivienda
-                      ? `${Math.round(a.viviendaPctIngreso)} % del líquido`
+                      ? `${Math.round(a.viviendaPctIngreso)}\u00A0% del líquido`
                       : 'sin alquiler'
                   }}
                 </div>
@@ -398,7 +398,7 @@
               </td>
               <td data-label="Te queda" class="text-right num">
                 <div class="queda" :class="a.cierra ? 'text-success' : 'money-neg'">
-                  {{ a.cierra ? uyu(a.sobra) : `− ${uyu(Math.abs(a.sobra))}` }}
+                  {{ uyu(a.sobra) }}
                 </div>
                 <div class="cu-cell-note text-medium-emphasis">{{ sobraEnCosas(a) }}</div>
               </td>
@@ -546,7 +546,7 @@
 
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6 mb-6">
         <VRow density="compact">
-          <VCol cols="6" md="3">
+          <VCol cols="12" sm="6" md="3">
             <VSelect
               v-model.number="menores"
               :items="rango(0, 6)"
@@ -556,7 +556,7 @@
               hide-details
             />
           </VCol>
-          <VCol cols="6" md="3">
+          <VCol cols="12" sm="6" md="3">
             <VSelect
               v-model.number="menoresEnMedia"
               :items="rango(0, menores)"
@@ -567,7 +567,7 @@
               :disabled="menores === 0"
             />
           </VCol>
-          <VCol cols="6" md="3">
+          <VCol cols="12" sm="6" md="3">
             <VSelect
               v-model.number="menores03"
               :items="rango(0, menores)"
@@ -578,7 +578,7 @@
               :disabled="menores === 0"
             />
           </VCol>
-          <VCol cols="6" md="3">
+          <VCol cols="12" sm="6" md="3">
             <VSelect
               v-model.number="personasHogar"
               :items="rango(1, 8)"
@@ -588,7 +588,7 @@
               hide-details
             />
           </VCol>
-          <VCol cols="6" md="3">
+          <VCol cols="12" sm="6" md="3">
             <VSelect
               v-model.number="sueldosEnElHogar"
               :items="rango(1, 3)"
@@ -598,7 +598,7 @@
               hide-details
             />
           </VCol>
-          <VCol cols="6" md="3">
+          <VCol cols="12" sm="6" md="3">
             <VTextField
               v-model.number="facturaLuz"
               type="number"
@@ -904,7 +904,10 @@ const opcionesCorte = [
 ]
 
 const uyu = (n: number) =>
-  `$ ${Math.round(n).toLocaleString('es-UY', { maximumFractionDigits: 0 })}`
+  `${n <= -0.5 ? '−\u00A0' : ''}$\u00A0${Math.abs(Math.round(n)).toLocaleString('es-UY')}`
+
+/** El porcentaje del relevamiento, con coma y sin cortarse del signo. */
+const pctConSueldo = `${BOARD_CENSUS.pctConSueldoUtil.toLocaleString('es-UY')}\u00A0%`
 
 const formatHoras = (h: number) => {
   const horas = Math.floor(h)
@@ -1013,7 +1016,7 @@ const veredictos = computed(() => {
       type: 'warning',
       text:
         `Pasás el tope diario de 8 horas: trabajás ${formatHoras(j.horasDia)}. Eso genera ` +
-        `${formatHoras(j.extrasSemana)} extra por semana con 100 % de recargo, aunque la semana ` +
+        `${formatHoras(j.extrasSemana)} extra por semana con 100\u00A0% de recargo, aunque la semana ` +
         `cierre en ${formatHoras(j.horasSemana)} y el tope de tu rama sea de ${j.topeSemanal} h.`,
     })
   }
@@ -1137,7 +1140,7 @@ const planLineas = computed(() => {
     label: 'Descuento de UTE (Bono Social)',
     value:
       p.descuentoUte > 0
-        ? `− ${uyu(p.descuentoUte)}`
+        ? `−\u00A0${uyu(p.descuentoUte)}`
         : calificaMides.value
           ? 'poné tu factura'
           : 'no aplica sin MIDES',
@@ -1182,7 +1185,7 @@ const avisosApoyos = computed(() => {
   if (menores.value > 0 && sueldosEnElHogar.value > 1 && p.asignacion.contributiva.franja === 2) {
     out.push({
       type: 'warning',
-      text: `Ojo con el tope: la asignación contributiva mira la SUMA de los ingresos salariales del hogar. Con ${sueldos(sueldosEnElHogar.value)} de ${uyu(nominal.value || 0)} el hogar pasa los $ 50.502 del primer tramo y cada hijo cobra $ 674 en vez de $ 1.347.`,
+      text: `Ojo con el tope: la asignación contributiva mira la SUMA de los ingresos salariales del hogar. Con ${sueldos(sueldosEnElHogar.value)} de ${uyu(nominal.value || 0)} el hogar pasa los $\u00A050.502 del primer tramo y cada hijo cobra $\u00A0674 en vez de $\u00A01.347.`,
     })
   }
 
@@ -1278,14 +1281,14 @@ const RESPUESTA_CORTA = [
 const cuentaMinima = [
   { label: 'Salario Mínimo Nacional (nominal, desde julio)', value: uyu(SMN_VIGENTE), tone: '' },
   {
-    label: 'Menos aportes personales (19,6 %)',
-    value: `− ${uyu(SMN_VIGENTE - smnSolo.liquido)}`,
+    label: 'Menos aportes personales (19,6\u00A0%)',
+    value: `−\u00A0${uyu(SMN_VIGENTE - smnSolo.liquido)}`,
     tone: '',
   },
   { label: 'Te queda en la mano', value: uyu(smnSolo.liquido), tone: 'strong' },
   {
     label: `Alquiler promedio, contrato nuevo en Montevideo (INE, ${SURVIVAL_PERIODS.alquiler})`,
-    value: `− ${uyu(smnSolo.alquilerNuevo)}`,
+    value: `−\u00A0${uyu(smnSolo.alquilerNuevo)}`,
     tone: '',
   },
   { label: 'Queda para todo lo demás', value: uyu(smnSolo.restaTrasAlquiler), tone: 'bad' },
@@ -1392,7 +1395,7 @@ const supuestos = [
 const censusStats = [
   { value: String(BOARD_CENSUS.avisos), label: 'avisos relevados' },
   {
-    value: `${BOARD_CENSUS.pctConSueldoUtil} %`,
+    value: pctConSueldo,
     label: 'publica un sueldo que se pueda leer',
   },
   { value: uyu(BOARD_CENSUS.mediana), label: 'mediana de los que sí lo dicen' },
@@ -1603,6 +1606,7 @@ useHead(() => ({
    no estire la columna. `white-space: normal` porque .num la fija en nowrap. */
 .chip-line {
   margin-top: 0.35rem;
+  min-width: 6.5rem;
   white-space: normal;
 }
 .chip-line :deep(.v-chip) {
@@ -1642,7 +1646,7 @@ useHead(() => ({
 .fijos-list {
   display: grid;
   gap: 0.15rem 2.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
 }
 .fijos-list li {
   display: flex;
@@ -1661,7 +1665,14 @@ useHead(() => ({
 .fijos-value {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+  text-align: end;
   white-space: nowrap;
+}
+/* «$ 2.288 · en el interior $ 1.602» no entra entero al lado de su rótulo en un teléfono. */
+@media (max-width: 599.98px) {
+  .fijos-value {
+    white-space: normal;
+  }
 }
 .fijos-note {
   margin-top: 1rem;

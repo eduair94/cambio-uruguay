@@ -39,8 +39,9 @@
           </div>
         </div>
         <p v-if="bars.length >= 3" class="text-caption text-medium-emphasis mt-1 mb-0">
-          Precio mediano pedido por año de modelo; resaltado, el {{ car.year
-          }}<template v-if="thisYear"> ({{ formatCarUsd(thisYear.medianUsd) }})</template>.
+          Precio mediano pedido por año de modelo<template v-if="thisYear"
+            >; resaltado, el {{ car.year }} ({{ formatCarUsd(thisYear.medianUsd) }})</template
+          >.
         </p>
       </VCol>
     </VRow>

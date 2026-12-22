@@ -43,13 +43,13 @@ describe('nudgeVariant', () => {
 
 describe('monthlyEquivalent', () => {
   it('spreads the twelve months, rounding pesos to whole pesos', () => {
-    expect(monthlyEquivalent(400, 'UYU')).toBe('$ 33')
-    expect(monthlyEquivalent(200, 'UYU')).toBe('$ 17')
+    expect(monthlyEquivalent(400, 'UYU')).toBe('$\u00A033')
+    expect(monthlyEquivalent(200, 'UYU')).toBe('$\u00A017')
   })
 
   it('keeps cents for dollars', () => {
-    expect(monthlyEquivalent(10, 'USD')).toBe('US$ 0,83')
-    expect(monthlyEquivalent(12, 'USD')).toBe('US$ 1')
+    expect(monthlyEquivalent(10, 'USD')).toBe('US$\u00A00,83')
+    expect(monthlyEquivalent(12, 'USD')).toBe('US$\u00A01')
   })
 })
 

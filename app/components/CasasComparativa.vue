@@ -20,7 +20,7 @@
       </template>
     </div>
 
-    <header class="casas-header mb-4">
+    <header class="casas-header mb-4 mb-md-6">
       <h1 class="text-h5 text-md-h4 font-weight-bold mb-2">{{ pageTitle }}</h1>
       <p class="casas-intro mb-1">{{ pageIntro }}</p>
       <p class="casas-meta mb-0">{{ withDate(c.updated) }}</p>
@@ -89,7 +89,7 @@
           class="casas-link cu-link casas-tap"
           data-testid="casas-dept-link"
         >
-          {{ c.deptPageLink.replace('{department}', titleCase(selectedDept!)) }}
+          {{ c.deptPageLink.replace('{department}', deptLabel(selectedDept!)) }}
         </NuxtLink>
         <VBtn
           v-if="hasFilters"
@@ -144,14 +144,16 @@
           <tbody>
             <tr v-for="r in visibleRows" :key="r.code" data-testid="casas-row">
               <td data-label="">
-                <NuxtLink
-                  :to="localePath(`/casa/${r.code}`)"
-                  class="casas-link cu-link font-weight-medium"
-                  >{{ r.name }}</NuxtLink
-                >
-                <VChip size="x-small" variant="tonal" class="ms-2">
-                  {{ categoryLabel(r.category) }}
-                </VChip>
+                <div class="d-flex flex-wrap align-center gc-2 gr-1">
+                  <NuxtLink
+                    :to="localePath(`/casa/${r.code}`)"
+                    class="casas-link cu-link font-weight-medium"
+                    >{{ r.name }}</NuxtLink
+                  >
+                  <VChip size="x-small" variant="tonal">
+                    {{ categoryLabel(r.category) }}
+                  </VChip>
+                </div>
               </td>
               <td :data-label="c.colRating">
                 <template v-if="r.googleRating != null">
@@ -168,7 +170,7 @@
                     />
                   </span>
                   <span class="text-caption ms-1"
-                    >{{ r.googleRating.toFixed(1) }} ({{ r.googleReviewCount }})</span
+                    >{{ ratingLabel(r.googleRating) }} ({{ r.googleReviewCount }})</span
                   >
                   <VChip
                     v-if="isLowSample(r)"
@@ -194,7 +196,7 @@
                 <StaleRateChip :entry="usdFrozen(r)" dense class="d-block ms-auto mt-1" />
               </td>
               <td class="text-right" :data-label="c.colSpread">
-                {{ r.usd ? `${fmt(r.usd.spreadPct)}%` : '—' }}
+                {{ r.usd ? `${fmt(r.usd.spreadPct)}\u00A0%` : '—' }}
               </td>
               <td :data-label="c.colOperation">
                 <template v-if="r.usd">
@@ -226,27 +228,29 @@
               <td :data-label="c.colCoverage">
                 {{ r.deptCount ? coverageLabel(r.deptCount) : '—' }}
               </td>
-              <td class="casas-actions" :data-label="c.colLinks">
-                <a
-                  v-if="r.website"
-                  :href="r.website"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="casas-link cu-link text-caption"
-                  >{{ c.websiteLink }}</a
-                >
-                <NuxtLink
-                  :to="localePath(`/sucursales/${r.code}`)"
-                  class="casas-link cu-link text-caption"
-                >
-                  {{ c.branchesLink }}
-                </NuxtLink>
-                <NuxtLink
-                  :to="localePath(`/historico/${r.code}`)"
-                  class="casas-link cu-link text-caption"
-                >
-                  {{ c.historyLink }}
-                </NuxtLink>
+              <td :data-label="c.colLinks">
+                <div class="casas-actions">
+                  <a
+                    v-if="r.website"
+                    :href="r.website"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="casas-link cu-link text-caption"
+                    >{{ c.websiteLink }}</a
+                  >
+                  <NuxtLink
+                    :to="localePath(`/sucursales/${r.code}`)"
+                    class="casas-link cu-link text-caption"
+                  >
+                    {{ c.branchesLink }}
+                  </NuxtLink>
+                  <NuxtLink
+                    :to="localePath(`/historico/${r.code}`)"
+                    class="casas-link cu-link text-caption"
+                  >
+                    {{ c.historyLink }}
+                  </NuxtLink>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -286,7 +290,7 @@
               <StarGlyphs :value="r.googleRating" size="14" active-color="amber" color="grey" />
             </span>
             <span class="text-caption ms-1"
-              >{{ r.googleRating.toFixed(1) }} ({{ r.googleReviewCount }})</span
+              >{{ ratingLabel(r.googleRating) }} ({{ r.googleReviewCount }})</span
             >
             <VChip
               v-if="isLowSample(r)"
@@ -315,7 +319,7 @@
             </div>
             <div>
               <dt>{{ c.colSpread }}</dt>
-              <dd>{{ r.usd ? `${fmt(r.usd.spreadPct)}%` : '—' }}</dd>
+              <dd>{{ r.usd ? `${fmt(r.usd.spreadPct)}\u00A0%` : '—' }}</dd>
             </div>
             <div>
               <dt>{{ c.colCoverage }}</dt>
@@ -384,7 +388,7 @@
         link
         data-testid="casas-type-all"
       >
-        {{ c.typeAllLabel }} ({{ rows.length }})
+        {{ c.typeAllLabel }} ({{ allRows.length }})
       </VChip>
       <VChip
         v-for="nav in typeNav"
@@ -418,8 +422,8 @@
           >
             {{ pick.name }}
           </NuxtLink>
-          <span v-else class="text-subtitle-1 font-weight-bold">—</span>
-          <div class="casas-meta">{{ pick.detail }}</div>
+          <div v-else class="casas-meta">{{ c.noData }}</div>
+          <div v-if="pick.detail" class="casas-meta">{{ pick.detail }}</div>
         </VCard>
       </VCol>
     </VRow>
@@ -437,7 +441,7 @@
             <div class="d-flex align-center ga-2 flex-wrap">
               <span class="font-weight-medium">{{ r.name }}</span>
               <span v-if="r.googleRating != null" class="text-caption text-grey">
-                {{ r.googleRating.toFixed(1) }}★ ({{ r.googleReviewCount }})
+                {{ ratingLabel(r.googleRating) }}★ ({{ r.googleReviewCount }})
               </span>
               <VChip v-if="r.founded" size="x-small" variant="tonal">
                 {{ c.foundedLabel }} {{ r.founded }}
@@ -506,7 +510,7 @@
                 link
               >
                 <VIcon start size="small">mdi-star-check</VIcon>
-                Trustpilot {{ r.trustpilot.score.toFixed(1) }}★ ({{ r.trustpilot.count }})
+                Trustpilot {{ ratingLabel(r.trustpilot.score) }}★ ({{ r.trustpilot.count }})
               </VChip>
               <VChip
                 v-if="r.bcu"
@@ -585,7 +589,7 @@
           variant="outlined"
           link
         >
-          {{ titleCase(d.name) }}
+          {{ deptLabel(d.name) }}
         </VChip>
       </div>
     </VCard>
@@ -672,6 +676,7 @@ import {
 import type { StoredTrustpilot } from '~/utils/casasReviews'
 import { frozenAheadIn } from '~/utils/marketOutlier'
 import { frozenForCode } from '~/utils/frozenQuotes'
+import { deptLabel } from '~/utils/branches'
 import { dedupeDepartmentNames, slugifyDepartment } from '~/utils/departments'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { servesDepartment } from '~/utils/exchangeChannel'
@@ -1075,7 +1080,7 @@ const bestPicks = computed(() => {
       detail: bestRate?.usd
         ? `${c.value.colSell}: ${rateLabel(bestRate.usd.sell)}` +
           (bestRate.usd.requiresAccount ? ` · ${c.value.requiresAccount}` : '')
-        : '—',
+        : '',
     },
     {
       id: 'rated',
@@ -1084,8 +1089,8 @@ const bestPicks = computed(() => {
       code: bestRated?.code ?? null,
       name: bestRated?.name ?? '',
       detail: bestRated
-        ? `${bestRated.googleRating!.toFixed(1)}★ (${bestRated.googleReviewCount})`
-        : '—',
+        ? `${ratingLabel(bestRated.googleRating!)}★ (${bestRated.googleReviewCount})`
+        : '',
     },
     {
       id: 'coverage',
@@ -1093,7 +1098,7 @@ const bestPicks = computed(() => {
       label: c.value.bestForCoverage,
       code: bestCoverage?.code ?? null,
       name: bestCoverage?.name ?? '',
-      detail: bestCoverage ? coverageLabel(bestCoverage.deptCount) : '—',
+      detail: bestCoverage ? coverageLabel(bestCoverage.deptCount) : '',
     },
     {
       id: 'digital',
@@ -1101,7 +1106,7 @@ const bestPicks = computed(() => {
       label: c.value.bestForDigital,
       code: bestDigital?.code ?? null,
       name: bestDigital?.name ?? '',
-      detail: bestDigital ? bestDigital.services.slice(0, 3).join(' · ') : '—',
+      detail: bestDigital ? bestDigital.services.slice(0, 3).join(' · ') : '',
     },
   ]
 })
@@ -1150,20 +1155,17 @@ const allSources = computed(() => {
 function fmt(n: number): string {
   return n.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
+function ratingLabel(n: number): string {
+  return n.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+}
 function rateLabel(n: number | null | undefined): string {
-  return n == null ? '—' : `$ ${fmt(n)}`
+  return n == null ? '—' : `$\u00A0${fmt(n)}`
 }
 function coverageLabel(n: number): string {
   return `${n} ${n === 1 ? c.value.departmentsSuffixOne : c.value.departmentsSuffix}`
 }
 function fmtCount(n: number): string {
   return c.value.resultCount.replace('{count}', String(n))
-}
-/** `SAN JOSÉ` -> `San José`; departments are stored uppercase. */
-function titleCase(name: string): string {
-  return name
-    .toLocaleLowerCase('es')
-    .replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toLocaleUpperCase('es'))
 }
 const categoryLabel = (cat: CasaCategory): string =>
   cat === 'banco'
@@ -1448,7 +1450,6 @@ useHead(() => ({
   display: flex;
   gap: 10px;
   align-items: center;
-  border-bottom: none !important;
 }
 
 .casas-methodology {
@@ -1479,6 +1480,10 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.82);
   line-height: 1.7;
   font-size: 0.95rem;
+}
+
+.casas-prose:last-child {
+  margin-bottom: 0;
 }
 
 .casas-link:hover,

@@ -80,8 +80,9 @@ nombre); el botón de Instagram va aparte, por encima, para no anidar enlaces.
       </ul>
       <p class="emp-card__meta">
         <span v-if="lastPost">{{ lastPost }}</span>
-        <span v-if="lastPost && followers" aria-hidden="true"> · </span>
-        <span v-if="followers">{{ followers }}</span>
+        <span v-if="followers" class="text-no-wrap"
+          ><template v-if="lastPost"> · </template>{{ followers }}</span
+        >
       </p>
     </div>
   </article>

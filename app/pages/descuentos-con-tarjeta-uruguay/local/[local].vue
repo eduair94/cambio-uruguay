@@ -47,7 +47,7 @@
         <h2 id="location-where-title" class="text-h6 font-weight-bold mb-2">Dónde queda</h2>
         <div class="d-flex flex-wrap align-center ga-3 mb-3">
           <div class="text-body-1">
-            <VIcon icon="mdi-map-marker-outline" size="small" aria-hidden="true" />
+            <VIcon icon="mdi-map-marker-outline" size="small" class="mr-1" aria-hidden="true" />
             <template v-if="address">
               {{ address }}
               <div class="text-caption text-medium-emphasis">{{ addressNote }}</div>
@@ -59,26 +59,28 @@
               </div>
             </template>
           </div>
-          <VBtn
-            :href="directionsUrl(detail.lat, detail.lng)"
-            target="_blank"
-            rel="noopener"
-            color="primary"
-            class="text-none cu-trail"
-            prepend-icon="mdi-directions"
-          >
-            Cómo llegar
-          </VBtn>
-          <VBtn
-            :href="place.mapsUrl"
-            target="_blank"
-            rel="noopener"
-            variant="outlined"
-            class="text-none cu-trail"
-            prepend-icon="mdi-google-maps"
-          >
-            {{ place.mapsKind === 'listing' ? 'Ver en Google Maps' : 'Buscar en Google Maps' }}
-          </VBtn>
+          <div class="cu-actions cu-trail">
+            <VBtn
+              :href="directionsUrl(detail.lat, detail.lng)"
+              target="_blank"
+              rel="noopener"
+              color="primary"
+              class="text-none"
+              prepend-icon="mdi-directions"
+            >
+              Cómo llegar
+            </VBtn>
+            <VBtn
+              :href="place.mapsUrl"
+              target="_blank"
+              rel="noopener"
+              variant="outlined"
+              class="text-none"
+              prepend-icon="mdi-google-maps"
+            >
+              {{ place.mapsKind === 'listing' ? 'Ver en Google Maps' : 'Buscar en Google Maps' }}
+            </VBtn>
+          </div>
         </div>
         <ClientOnly>
           <LocationsMap
@@ -105,7 +107,7 @@
       <BrandDetailAbout :info="info" :name="detail.brandName" class="mb-8" />
 
       <section class="mb-8" aria-labelledby="location-issuers-title">
-        <h2 id="location-issuers-title" class="text-h6 font-weight-bold mb-1">
+        <h2 id="location-issuers-title" class="text-h6 font-weight-bold mb-3">
           Qué tarjetas tienen descuento en {{ detail.brandName }}
         </h2>
         <VAlert type="info" density="compact" class="mb-3">

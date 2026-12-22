@@ -22,6 +22,7 @@ import {
   type CurrencyCode,
   type CurrencySlug,
 } from './currencyPages'
+import { formatNumber } from './format'
 import { offMarketSide } from './marketOutlier'
 
 /** The fixed, non-currency intents a casa page can be sliced into. */
@@ -549,9 +550,9 @@ export function intentDescription(intent: CasaIntent, facts: CasaFacts): string 
       currency.sellRank && currency.marketSize > 1
         ? ` Está ${currency.sellRank}º de ${currency.marketSize} casas que lo cotizan.`
         : ''
-    return `${facts.name} compra el ${name.toLocaleLowerCase('es')} a $ ${formatRateEs(
+    return `${facts.name} compra el ${name.toLocaleLowerCase('es')} a $\u00A0${formatRateEs(
       currency.buy
-    )} y lo vende a $ ${formatRateEs(currency.sell)}.${rank} Comparado con el resto del mercado, y dónde operar${where}.`.slice(
+    )} y lo vende a $\u00A0${formatRateEs(currency.sell)}.${rank} Comparado con el resto del mercado, y dónde operar${where}.`.slice(
       0,
       300
     )
@@ -563,21 +564,23 @@ export function intentDescription(intent: CasaIntent, facts: CasaFacts): string 
         withHours === 1 ? 'sucursal' : 'sucursales'
       }${where}, día por día, con la dirección y el teléfono de cada una.`
     case 'telefono':
+      if (withPhone === 1)
+        return `Teléfono de ${facts.name}${where}, con la dirección y el horario de atención del local.`
       return `Teléfonos de ${facts.name}: ${withPhone} ${
         withPhone === 1 ? 'número' : 'números'
       } de contacto por sucursal${where}, con dirección y horario de atención de cada local.`
     case 'opiniones': {
       const rating = facts.rating
-        ? `Calificación de ${facts.rating.score.toFixed(1)} sobre ${facts.rating.count} reseñas de Google`
+        ? `Calificación de ${formatNumber(facts.rating.score, 1)} sobre ${facts.rating.count} reseñas de Google`
         : 'Reputación'
       return `${rating}, registro en el Banco Central y qué tan competitiva es hoy la pizarra de ${facts.name} frente al resto del mercado.`
     }
     case 'comprar-dolares': {
-      const price = facts.usd ? `Hoy vende el dólar a $ ${formatRateEs(facts.usd.sell)}. ` : ''
+      const price = facts.usd ? `Hoy vende el dólar a $\u00A0${formatRateEs(facts.usd.sell)}. ` : ''
       return `${price}Cuánto te cuesta comprar dólares en ${facts.name} frente a la casa más barata del día, en qué puesto del mercado está y dónde operar${where}.`
     }
     case 'vender-dolares': {
-      const price = facts.usd ? `Hoy compra el dólar a $ ${formatRateEs(facts.usd.buy)}. ` : ''
+      const price = facts.usd ? `Hoy compra el dólar a $\u00A0${formatRateEs(facts.usd.buy)}. ` : ''
       return `${price}Cuánto te pagan por tus dólares en ${facts.name} frente a la casa que mejor paga hoy, y cuánto perdés si vendés en el lugar equivocado.`
     }
   }
@@ -623,14 +626,14 @@ export function marketPositionSentence(
     if (facts.marketBestSell === null) return ''
     const gap = facts.usd.sell - facts.marketBestSell
     if (facts.usd.frozen && gap <= 0.0001) {
-      return `Hoy ${facts.name} publica una venta de $ ${formatRateEs(facts.usd.sell)}, pero su pizarra ${frozenFor(
+      return `Hoy ${facts.name} publica una venta de $\u00A0${formatRateEs(facts.usd.sell)}, pero su pizarra ${frozenFor(
         facts.usd.frozenDays
-      )}: la casa más barata con el precio al día vende a $ ${formatRateEs(
+      )}: la casa más barata con el precio al día vende a $\u00A0${formatRateEs(
         facts.marketBestSell
       )}. ${FROZEN_BOARD_ADVICE}`
     }
     if (gap < -0.0001) {
-      return `Hoy ${facts.name} publica una venta de $ ${formatRateEs(facts.usd.sell)}, muy por debajo del resto del mercado: la casa más barata entre las demás vende a $ ${formatRateEs(
+      return `Hoy ${facts.name} publica una venta de $\u00A0${formatRateEs(facts.usd.sell)}, muy por debajo del resto del mercado: la casa más barata entre las demás vende a $\u00A0${formatRateEs(
         facts.marketBestSell
       )}. ${STALE_BOARD_ADVICE}`
     }
@@ -641,9 +644,9 @@ export function marketPositionSentence(
       facts.sellRank && facts.marketSize
         ? ` Está ${facts.sellRank}º de ${facts.marketSize} casas.`
         : ''
-    return `Hoy ${facts.name} vende a $ ${formatRateEs(facts.usd.sell)} y la casa más barata vende a $ ${formatRateEs(
+    return `Hoy ${facts.name} vende a $\u00A0${formatRateEs(facts.usd.sell)} y la casa más barata vende a $\u00A0${formatRateEs(
       facts.marketBestSell
-    )}: son $ ${formatRateEs(gap)} más por dólar, unos $ ${formatPesosEs(
+    )}: son $\u00A0${formatRateEs(gap)} más por dólar, unos $\u00A0${formatPesosEs(
       gap * 1000
     )} extra en una compra de 1.000 dólares.${rank}`
   }
@@ -651,14 +654,14 @@ export function marketPositionSentence(
   if (facts.marketBestBuy === null) return ''
   const gap = facts.marketBestBuy - facts.usd.buy
   if (facts.usd.frozen && gap <= 0.0001) {
-    return `Hoy ${facts.name} publica que paga $ ${formatRateEs(facts.usd.buy)} por dólar, pero su pizarra ${frozenFor(
+    return `Hoy ${facts.name} publica que paga $\u00A0${formatRateEs(facts.usd.buy)} por dólar, pero su pizarra ${frozenFor(
       facts.usd.frozenDays
-    )}: quien mejor paga con el precio al día da $ ${formatRateEs(
+    )}: quien mejor paga con el precio al día da $\u00A0${formatRateEs(
       facts.marketBestBuy
     )}. ${FROZEN_BOARD_ADVICE}`
   }
   if (gap < -0.0001) {
-    return `Hoy ${facts.name} publica que paga $ ${formatRateEs(facts.usd.buy)} por dólar, muy por encima del resto del mercado: la casa que mejor paga entre las demás da $ ${formatRateEs(
+    return `Hoy ${facts.name} publica que paga $\u00A0${formatRateEs(facts.usd.buy)} por dólar, muy por encima del resto del mercado: la casa que mejor paga entre las demás da $\u00A0${formatRateEs(
       facts.marketBestBuy
     )}. ${STALE_BOARD_ADVICE}`
   }
@@ -669,9 +672,9 @@ export function marketPositionSentence(
     facts.buyRank && facts.buyMarketSize
       ? ` Está ${facts.buyRank}º de ${facts.buyMarketSize} casas.`
       : ''
-  return `Hoy ${facts.name} paga $ ${formatRateEs(facts.usd.buy)} por dólar y el que mejor paga da $ ${formatRateEs(
+  return `Hoy ${facts.name} paga $\u00A0${formatRateEs(facts.usd.buy)} por dólar y el que mejor paga da $\u00A0${formatRateEs(
     facts.marketBestBuy
-  )}: son $ ${formatRateEs(gap)} menos por dólar, unos $ ${formatPesosEs(
+  )}: son $\u00A0${formatRateEs(gap)} menos por dólar, unos $\u00A0${formatPesosEs(
     gap * 1000
   )} de diferencia si vendés 1.000 dólares.${rank}`
 }
@@ -693,7 +696,7 @@ export function currencyPositionSentence(facts: CasaFacts): string {
   const kind = currencyKindNoun(currency.code)
   const stock = currencyStockNoun(currency.code)
   const parts: string[] = [
-    `Hoy ${facts.name} compra el ${name} a $ ${formatRateEs(currency.buy)} y lo vende a $ ${formatRateEs(
+    `Hoy ${facts.name} compra el ${name} a $\u00A0${formatRateEs(currency.buy)} y lo vende a $\u00A0${formatRateEs(
       currency.sell
     )}. La diferencia entre las dos puntas —el spread— es de ${formatPctEs(
       currency.spreadPct
@@ -707,14 +710,14 @@ export function currencyPositionSentence(facts: CasaFacts): string {
     if (currency.frozen && gap <= 0.0001) {
       frozenAhead = true
       parts.push(
-        `Publica una venta de $ ${formatRateEs(currency.sell)}, pero la pizarra ${frozenFor(
+        `Publica una venta de $\u00A0${formatRateEs(currency.sell)}, pero la pizarra ${frozenFor(
           currency.frozenDays
-        )}: la casa más barata con el precio al día lo vende a $ ${formatRateEs(currency.bestSell)}.`
+        )}: la casa más barata con el precio al día lo vende a $\u00A0${formatRateEs(currency.bestSell)}.`
       )
     } else if (gap < -0.0001) {
       offMarket = true
       parts.push(
-        `Su venta está muy por debajo del resto del mercado: la casa más barata entre las demás lo vende a $ ${formatRateEs(
+        `Su venta está muy por debajo del resto del mercado: la casa más barata entre las demás lo vende a $\u00A0${formatRateEs(
           currency.bestSell
         )}.`
       )
@@ -725,7 +728,7 @@ export function currencyPositionSentence(facts: CasaFacts): string {
     } else {
       const rank = currency.sellRank ? ` Está ${currency.sellRank}º de ${currency.marketSize}.` : ''
       parts.push(
-        `La casa más barata lo vende a $ ${formatRateEs(currency.bestSell)}, así que acá pagás $ ${formatRateEs(
+        `La casa más barata lo vende a $\u00A0${formatRateEs(currency.bestSell)}, así que acá pagás $\u00A0${formatRateEs(
           gap
         )} más por ${unit}.${rank}`
       )
@@ -741,14 +744,14 @@ export function currencyPositionSentence(facts: CasaFacts): string {
         : `la pizarra ${frozenFor(currency.frozenDays)}`
       frozenAhead = true
       parts.push(
-        `Y publica que lo compra a $ ${formatRateEs(currency.buy)}, pero ${why}: quien mejor paga con el precio al día da $ ${formatRateEs(
+        `Y publica que lo compra a $\u00A0${formatRateEs(currency.buy)}, pero ${why}: quien mejor paga con el precio al día da $\u00A0${formatRateEs(
           currency.bestBuy
         )} por ${unit}.`
       )
     } else if (gap < -0.0001) {
       offMarket = true
       parts.push(
-        `Y su compra está muy por encima de lo que paga el resto: quien mejor paga entre las demás da $ ${formatRateEs(
+        `Y su compra está muy por encima de lo que paga el resto: quien mejor paga entre las demás da $\u00A0${formatRateEs(
           currency.bestBuy
         )} por ${unit}.`
       )
@@ -756,7 +759,7 @@ export function currencyPositionSentence(facts: CasaFacts): string {
       parts.push(`Y es quien mejor lo paga: nadie te da más si venís a vender.`)
     } else {
       parts.push(
-        `Del otro lado, quien mejor paga da $ ${formatRateEs(currency.bestBuy)} por ${unit}, $ ${formatRateEs(
+        `Del otro lado, quien mejor paga da $\u00A0${formatRateEs(currency.bestBuy)} por ${unit}, $\u00A0${formatRateEs(
           gap
         )} más que acá.`
       )

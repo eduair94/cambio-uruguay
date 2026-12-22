@@ -465,7 +465,10 @@ export function ratesForOrigin(rows: readonly ExchangeRate[], origin: string): C
     if (byCode.has(row.code)) return
     byCode.set(row.code, {
       code: row.code,
-      name: row.name && row.name.trim() ? row.name : row.code,
+      // The catalogue's own name when it knows the code: casas publish «DOLAR EE.UU.» or a bare code.
+      name: Object.hasOwn(CURRENCY_NAMES, row.code)
+        ? currencyDisplayName(row.code as CurrencyCode)
+        : row.name?.trim() || row.code,
       buy: typeof row.buy === 'number' ? row.buy : null,
       sell: typeof row.sell === 'number' ? row.sell : null,
     })

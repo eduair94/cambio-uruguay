@@ -42,9 +42,9 @@
             <td data-label="Punto" class="font-weight-medium" style="min-width: 250px">
               {{ r.titulo }}
             </td>
-            <td data-label="Qué dice" class="text-body-2">{{ r.texto }}</td>
-            <td data-label="Norma" class="text-caption text-medium-emphasis text-right">
-              {{ r.articulo }}
+            <td data-label="Qué dice" class="cu-cell-prose text-body-2">{{ r.texto }}</td>
+            <td data-label="Norma" class="text-caption text-medium-emphasis">
+              {{ articleText(r.articulo) }}
             </td>
           </tr>
         </tbody>
@@ -60,7 +60,7 @@
         <VListItemTitle class="font-weight-medium text-wrap">{{ r.titulo }}</VListItemTitle>
         <VListItemSubtitle class="text-wrap text-body-2">
           {{ r.texto }}
-          <span class="text-caption text-medium-emphasis d-block">{{ r.articulo }}</span>
+          <span class="text-caption d-block mt-1">{{ articleText(r.articulo) }}</span>
         </VListItemSubtitle>
       </VListItem>
     </VList>
@@ -122,6 +122,9 @@ import {
 import type { FaqItem } from '~/utils/faqAnswers'
 
 const localePath = useLocalePath()
+
+/** «art. 14» stays on one line. */
+const articleText = (articulo: string) => articulo.replace(/art\. /g, 'art.\u00A0')
 
 const verifiedAt = new Date(`${GASTOS_COMUNES_VERIFIED_AT}T12:00:00Z`).toLocaleDateString('es-UY', {
   day: 'numeric',

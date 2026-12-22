@@ -481,7 +481,7 @@ export const REFUND_FACTS: readonly RefundFact[] = Object.freeze([
   {
     title: 'Desde 2026 el cálculo cambió y devuelve a menos gente',
     detail:
-      'Un decreto de fines de 2025 subió el CPE de $ 4.828 a $ 6.693, lo que sube el tope y deja a menos aportantes por encima de él. Los aportes de 2025 se devuelven con el régimen anterior; el cambio pega recién en la devolución de 2027.',
+      'Un decreto de fines de 2025 subió el CPE de $\u00A04.828 a $\u00A06.693, lo que sube el tope y deja a menos aportantes por encima de él. Los aportes de 2025 se devuelven con el régimen anterior; el cambio pega recién en la devolución de 2027.',
     icon: 'mdi-trending-down',
   },
   {

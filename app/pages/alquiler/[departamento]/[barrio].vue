@@ -2,7 +2,7 @@
   <VContainer class="cu-prose py-6 py-md-10">
     <RentalsFamilyHeader :trail="crumbTrail" :title="data ? heading : failureTitle">
       <template v-if="data" #default>
-        <p>{{ intro }}</p>
+        <p>{{ glueAmounts(intro) }}</p>
         <p v-if="dataDate" class="text-body-2 text-medium-emphasis">
           Precios pedidos en avisos vigentes, actualizados el {{ dataDate }}. No son precios de
           contratos firmados.
@@ -89,7 +89,9 @@
       <section v-if="data.listings.length" class="mb-8">
         <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
           <h2 class="text-h6 mb-0">Avisos recientes en {{ data.neighborhood }}</h2>
-          <VBtn variant="text" :to="data.directoryPath">Ver todos en el directorio</VBtn>
+          <VBtn variant="text" class="cu-btn-flush" :to="data.directoryPath"
+            >Ver todos en el directorio</VBtn
+          >
         </div>
         <!-- Sólo viviendas cuya ficha es indexable (server/utils/rentalBarrio.ts), una tarjeta por
              vivienda, con foto y con alquiler + gastos comunes = total de UN aviso: la página del
@@ -193,6 +195,7 @@
 import { cardPhotoUrl } from '~/utils/photoSizes'
 import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
 import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { glueAmounts } from '~/utils/ogCardText'
 import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import type { RentalBarrioListing, RentalBarrioResponse } from '~/server/utils/rentalBarrio'
 import type { FaqItem } from '~/utils/faqAnswers'
@@ -293,7 +296,12 @@ const heading = computed(() =>
 const description = computed(() => (data.value ? rentalBarrioDescription(data.value) : ''))
 const intro = computed(() => (data.value ? rentalBarrioIntro(data.value) : ''))
 const rankSentence = computed(() => (data.value ? rentalBarrioRankSentence(data.value) : null))
-const faq = computed<FaqItem[]>(() => (data.value ? rentalBarrioFaq(data.value) : []))
+const faq = computed<FaqItem[]>(() =>
+  (data.value ? rentalBarrioFaq(data.value) : []).map(item => ({
+    ...item,
+    answer: glueAmounts(item.answer),
+  }))
+)
 const canonical = computed(() =>
   data.value ? `${SITE}${data.value.path}` : `${SITE}/alquiler/${department.value}/${barrio.value}`
 )

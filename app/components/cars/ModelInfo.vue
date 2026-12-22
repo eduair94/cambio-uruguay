@@ -111,8 +111,13 @@ const wikiNamesModel = computed(
 }
 .car-model-info__videos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 16px;
+}
+/* Up to four videos: 2 + 2, never 3 + 1. */
+@media (min-width: 600px) {
+  .car-model-info__videos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .car-model-info__video {
   margin: 0;

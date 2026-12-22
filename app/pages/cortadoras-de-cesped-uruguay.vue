@@ -719,8 +719,10 @@ useHead(() => ({
   gap: 8px;
 }
 /* Un VBtn por tarjeta (filtra la lista): el contenido en columna y alineado a la izquierda, y el
-   borde fino de las tarjetas del sitio en vez del currentColor del variant outlined. */
+   borde fino de las tarjetas del sitio en vez del currentColor del variant outlined. Arriba y no al medio: con una
+   etiqueta de dos renglones, las vecinas quedaban corridas. */
 .cc-tile {
+  align-items: start;
   justify-content: flex-start;
   padding: 12px;
   border-radius: 12px;

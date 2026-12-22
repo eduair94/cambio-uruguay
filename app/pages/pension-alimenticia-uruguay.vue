@@ -195,7 +195,7 @@
         </thead>
         <tbody>
           <tr v-for="r in REGISTRY_RULES" :key="r.key">
-            <td data-label="Paso">
+            <td data-label="">
               <span class="font-weight-medium">{{ r.label }}</span>
             </td>
             <td data-label="Qué dice" class="text-body-2">{{ r.detail }}</td>

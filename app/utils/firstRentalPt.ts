@@ -58,7 +58,7 @@ export const firstRentalPt: FirstRentalCopy = {
     {
       id: 'rent',
       title: 'Aluguel e comissão da CGN · Todo mês',
-      text: 'A CGN-SGA cobra do inquilino 3 % do aluguel por mês. Exemplo ilustrativo: $25.000 de aluguel + $750 de comissão = $25.750 antes dos serviços. A comissão do proprietário é independente: não se acrescentam outros 3 % à sua conta.',
+      text: 'A CGN-SGA cobra do inquilino 3 % do aluguel por mês. Exemplo ilustrativo: $\u00A025.000 de aluguel + $\u00A0750 de comissão = $\u00A025.750 antes dos serviços. A comissão do proprietário é independente: não se acrescentam outros 3 % à sua conta.',
       sources: ['cgnFee'],
     },
     {
@@ -70,7 +70,7 @@ export const firstRentalPt: FirstRentalCopy = {
     {
       id: 'tax',
       title: 'Tributo domiciliar · A cada dois meses em Montevidéu',
-      text: 'É o chamado imposto de porta, que a CGN inclui entre as despesas acessórias do inquilino. Peça o número da conta e uma fatura habitual. Se a cobrança for de $1.200 a cada dois meses, reserve $600 por mês; é um exemplo de organização, não uma tarifa.',
+      text: 'É o chamado imposto de porta, que a CGN inclui entre as despesas acessórias do inquilino. Peça o número da conta e uma fatura habitual. Se a cobrança for de $\u00A01.200 a cada dois meses, reserve $\u00A0600 por mês; é um exemplo de organização, não uma tarifa.',
       sources: ['homeTax', 'cgnBills'],
     },
     {

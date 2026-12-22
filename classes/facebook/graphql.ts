@@ -50,3 +50,8 @@ export function fbNodes(texts: readonly string[], test: (node: FbNode) => boolea
 }
 
 export const fbId = (value: unknown): string | null => (typeof value === "string" && /^\d{6,20}$/.test(value) ? value : null);
+
+/** A listing title as people wrote it: Facebook puts «[hidden information]» where it hid a phone or a link. */
+export function facebookTitle(value: unknown): string {
+  return typeof value === "string" ? value.replace(/\[hidden information\]/gi, " ").replace(/\s+/g, " ").trim() : "";
+}

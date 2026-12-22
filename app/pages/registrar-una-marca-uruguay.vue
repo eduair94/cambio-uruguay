@@ -391,7 +391,7 @@ const faqs = [
   {
     question: '¿Cuánto sale registrar una marca en Uruguay?',
     answer:
-      'No hay un precio único: la tasa se cobra por cada clase de la Clasificación de Niza. Con la tabla de la DNPI de noviembre de 2026, una clase de marca denominativa sale $7.494,12 y una de marca emblemática o mixta $10.491,77. Cada clase adicional agrega $4.496,47 en la denominativa y $5.995,30 en la mixta, y el título del registro concedido tiene su propia tasa de $2.997,65.',
+      'No hay un precio único: la tasa se cobra por cada clase de la Clasificación de Niza. Con la tabla de la DNPI de noviembre de 2026, una clase de marca denominativa sale $\u00A07.494,12 y una de marca emblemática o mixta $\u00A010.491,77. Cada clase adicional agrega $\u00A04.496,47 en la denominativa y $\u00A05.995,30 en la mixta, y el título del registro concedido tiene su propia tasa de $\u00A02.997,65.',
   },
   {
     question: '¿Por qué las tasas cambian todos los meses?',
@@ -406,7 +406,7 @@ const faqs = [
   {
     question: '¿Cuánto dura una marca registrada?',
     answer:
-      'Diez años, indefinidamente renovables por períodos iguales (Ley 17.011, art. 18). La renovación se pide dentro de los seis meses previos al vencimiento y después queda un plazo de gracia de seis meses contados desde el día siguiente. Renovar en la gracia cuesta el triple: $22.482,37 por clase contra $7.494,12.',
+      'Diez años, indefinidamente renovables por períodos iguales (Ley 17.011, art. 18). La renovación se pide dentro de los seis meses previos al vencimiento y después queda un plazo de gracia de seis meses contados desde el día siguiente. Renovar en la gracia cuesta el triple: $\u00A022.482,37 por clase contra $\u00A07.494,12.',
   },
   {
     question: '¿Puedo perder la marca si no la uso?',
@@ -416,12 +416,12 @@ const faqs = [
   {
     question: '¿Cuánto tiempo tiene otro para oponerse a mi marca?',
     answer:
-      'Treinta días corridos contados desde el día siguiente a la publicación de la solicitud en el Boletín de la Propiedad Industrial (Ley 17.011, art. 23). Presentar una oposición tiene su propia tasa: $10.491,77 por clase con la tabla de noviembre de 2026.',
+      'Treinta días corridos contados desde el día siguiente a la publicación de la solicitud en el Boletín de la Propiedad Industrial (Ley 17.011, art. 23). Presentar una oposición tiene su propia tasa: $\u00A010.491,77 por clase con la tabla de noviembre de 2026.',
   },
   {
     question: '¿Las Pymes pagan menos?',
     answer:
-      'La página del trámite declara un 80 % de descuento en las tasas de registro para quien tenga certificado Pyme, que se consulta previamente en DINAPYME. Con ese descuento, una clase denominativa pasa de $7.494,12 a $1.498,82.',
+      'La página del trámite declara un 80 % de descuento en las tasas de registro para quien tenga certificado Pyme, que se consulta previamente en DINAPYME. Con ese descuento, una clase denominativa pasa de $\u00A07.494,12 a $\u00A01.498,82.',
   },
 ]
 

@@ -109,6 +109,7 @@ import { propertyCardDay, propertyCardPlace, type PropertyCardMark } from '~/uti
 import { rentFigures, type RentBasis } from '~/utils/propertyRentability'
 import { propertySaleRentTexts, rentPercent } from '~/utils/propertySaleRentText'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
+import { rentalTight } from '~/utils/rentalPresentation'
 
 const props = withDefaults(
   defineProps<{
@@ -152,7 +153,7 @@ const facts = computed(() => {
     .join(' · ')
 })
 /** Rentabilidad estimada (docs/app/PROPERTY_YIELD.md): bruta, y la de un enero en zona de temporada. */
-const percent = (value: number) => rentPercent(value, locale.value)
+const percent = (value: number) => rentalTight(rentPercent(value, locale.value))
 const yieldLine = computed(() => {
   const estimate = props.property.rentability
   if (!estimate) return ''
@@ -202,7 +203,8 @@ const readDate = computed(() =>
 <style scoped>
 .sale-card__yield {
   display: flex;
-  align-items: center;
+  /* El ícono va con el primer renglón: el texto ocupa dos o tres en la tarjeta angosta. */
+  align-items: flex-start;
   gap: 4px;
 }
 /* Un recuadro quieto, sin borde ni sombra: es una estimación nuestra, no un dato del aviso. Del

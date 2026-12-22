@@ -2285,7 +2285,7 @@
     "specsTitle": "Ficha técnica",
     "specsLead": "Dados declarados pelos vendedores, não medidos por nós.",
     "reviewsTitle": "Opiniões de usuários",
-    "evidenceTitle": "As {count} fontes relacionadas do Reddit",
+    "evidenceTitle": "Fontes relacionadas do Reddit: {count}",
     "evidenceLead": "Inclui posts, comentários e respostas. Cada item abre a fonte original para você ler no contexto.",
     "relatedTitle": "Outras cadeiras na mesma faixa",
     "metaTitle": "{name}: preços no Uruguai e opiniões reais",
@@ -2714,7 +2714,7 @@
   },
   "sucursalesHeading": "{origin} em {location}: agências e horários",
   "sucursalesHeadingAll": "{origin}: agências e horários no Uruguai",
-  "sucursalesCountSource": "{count} agências segundo o cadastro do BCU",
+  "sucursalesCountSource": "Agências segundo o cadastro do BCU: {count}",
   "sucursalesBcuLink": "ver a instituição no BCU",
   "converterLive": {
     "hint": "O resultado se atualiza sozinho",

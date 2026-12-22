@@ -132,10 +132,13 @@
                 </div>
               </div>
               <div class="change-card__badges">
-                <span class="institution-badge">{{ categoryLabel(change.origin) }}</span>
+                <!-- El BCU publica cotizaciones pero no es una casa, ni un banco comercial. -->
+                <span v-if="change.origin !== 'bcu'" class="institution-badge">
+                  {{ categoryLabel(change.origin) }}
+                </span>
                 <span class="currency-badge">
                   <strong>{{ change.code }}</strong>
-                  <span>{{ change.name }}</span>
+                  <span v-if="currencyName(change)">{{ currencyName(change) }}</span>
                 </span>
               </div>
             </div>
@@ -156,9 +159,9 @@
                     </strong>
                   </div>
                   <div class="rate-transition__values">
-                    <span class="old-rate">{{ formatRate(change.previousBuy) }}</span>
+                    <span class="old-rate">{{ formatRate(change.previousBuy, change.buy) }}</span>
                     <VIcon class="rate-transition__arrow" size="17">mdi-arrow-right</VIcon>
-                    <span class="new-rate">{{ formatRate(change.buy) }}</span>
+                    <span class="new-rate">{{ formatRate(change.buy, change.previousBuy) }}</span>
                   </div>
                 </div>
               </VCol>
@@ -177,9 +180,9 @@
                     </strong>
                   </div>
                   <div class="rate-transition__values">
-                    <span class="old-rate">{{ formatRate(change.previousSell) }}</span>
+                    <span class="old-rate">{{ formatRate(change.previousSell, change.sell) }}</span>
                     <VIcon class="rate-transition__arrow" size="17">mdi-arrow-right</VIcon>
-                    <span class="new-rate">{{ formatRate(change.sell) }}</span>
+                    <span class="new-rate">{{ formatRate(change.sell, change.previousSell) }}</span>
                   </div>
                 </div>
               </VCol>
@@ -198,6 +201,12 @@
 
 <script setup lang="ts">
 import { CASAS_REPUTATION } from '~/utils/casasDirectory'
+import {
+  CURRENCY_SLUG_TO_CODE,
+  currencyDisplayName,
+  type CurrencyCode,
+  type CurrencyLang,
+} from '~/utils/currencyPages'
 
 type InstitutionCategory = 'all' | 'casa' | 'banco' | 'fintech'
 
@@ -247,6 +256,15 @@ const categoryLabel = (origin: string) => {
   const suffix = `${category.charAt(0).toUpperCase()}${category.slice(1)}`
   return t(`rateChanges.category${suffix}`)
 }
+/**
+ * The currency in words, from its ISO code. `change.name` is whatever the casa's own site carries:
+ * Indumex numbers them («1»), Aeromar publishes the flag's file («img/dolar.png»), others nothing.
+ */
+const NAMED_CODES: readonly string[] = Object.values(CURRENCY_SLUG_TO_CODE)
+const currencyName = (change: RateChange): string =>
+  NAMED_CODES.includes(change.code)
+    ? currencyDisplayName(change.code as CurrencyCode, locale.value as CurrencyLang)
+    : change.name
 const houseOptions = computed(() =>
   [
     ...new Set(
@@ -292,15 +310,15 @@ const movementSummary = computed(() => {
   return { total: up + down, up, down }
 })
 
-const numberFormatter = computed(
-  () =>
-    new Intl.NumberFormat(locale.value, {
-      style: 'currency',
-      currency: 'UYU',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 4,
-    })
-)
+const rateFormatter = (maximumFractionDigits: number) =>
+  new Intl.NumberFormat(locale.value, {
+    style: 'currency',
+    currency: 'UYU',
+    minimumFractionDigits: 2,
+    maximumFractionDigits,
+  })
+const numberFormatter = computed(() => rateFormatter(4))
+const fineNumberFormatter = computed(() => rateFormatter(6))
 const dateFormatter = computed(
   () =>
     new Intl.DateTimeFormat(dateLocale(locale.value), {
@@ -319,7 +337,16 @@ const timeFormatter = computed(
     })
 )
 
-const formatRate = (value: number) => numberFormatter.value.format(value)
+/**
+ * Four decimals, or six when the two prices of a movement would print the same: the Unidad
+ * Previsional moves in the fifth, and «1,822 → 1,822» reads as no change at all.
+ */
+const formatRate = (value: number, other: number) => {
+  const label = numberFormatter.value.format(value)
+  return value !== other && label === numberFormatter.value.format(other)
+    ? fineNumberFormatter.value.format(value)
+    : label
+}
 const formatDateTime = (value: string) => dateFormatter.value.format(new Date(value))
 const formatTime = (value: string) => timeFormatter.value.format(new Date(value))
 const rateDeltaPct = (previous: number, current: number) =>
@@ -330,7 +357,7 @@ const formatPct = (value: number) => {
   return `${value > 0 ? '+' : ''}${new Intl.NumberFormat(locale.value, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
-  }).format(value)}%`
+  }).format(value)}\u00A0%`
 }
 const directionIcon = (previous: number, current: number) =>
   current > previous ? 'mdi-arrow-up' : 'mdi-arrow-down'
@@ -565,6 +592,7 @@ defineOgImageComponent('Cambio', {
 
 .rate-transition {
   --movement-color: var(--v-theme-success);
+  --movement-ink: var(--cu-success-ink);
   min-height: 84px;
   padding: 12px 14px;
   border: 1px solid rgba(var(--movement-color), 0.24);
@@ -574,6 +602,7 @@ defineOgImageComponent('Cambio', {
 
 .rate-transition--down {
   --movement-color: var(--v-theme-error);
+  --movement-ink: var(--cu-error-ink);
 }
 
 .rate-transition__heading,
@@ -596,7 +625,7 @@ defineOgImageComponent('Cambio', {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  color: rgb(var(--movement-color));
+  color: var(--movement-ink);
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
@@ -614,7 +643,7 @@ defineOgImageComponent('Cambio', {
 }
 
 .new-rate {
-  color: rgb(var(--movement-color));
+  color: var(--movement-ink);
   font-weight: 800;
 }
 
@@ -628,16 +657,11 @@ defineOgImageComponent('Cambio', {
 }
 
 .old-rate {
-  color: rgb(var(--v-theme-on-surface));
-  opacity: 0.52;
+  color: rgba(var(--v-theme-on-surface), 0.66);
   text-decoration: line-through;
 }
 
 @media (max-width: 700px) {
-  .changes-page {
-    padding-inline: 12px !important;
-  }
-
   .changes-hero__layout,
   .filter-panel__header,
   .change-card__header {

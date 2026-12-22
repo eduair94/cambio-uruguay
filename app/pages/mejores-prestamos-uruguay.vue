@@ -197,7 +197,7 @@
 
     <!-- What moved this week -->
     <VCard v-if="changes.length" variant="flat" class="changes-card pa-4 pa-sm-5 mb-6">
-      <div class="d-flex align-center ga-2 mb-2">
+      <div class="d-flex align-center flex-wrap ga-2 mb-2">
         <VIcon size="18" color="primary">mdi-swap-vertical-bold</VIcon>
         <span class="text-subtitle-2 font-weight-bold">Qué cambió en la última revisión</span>
         <VChip v-if="asOfLabel" size="x-small" variant="tonal" class="ml-auto">
@@ -279,7 +279,7 @@
               variant="text"
               size="small"
               color="primary"
-              class="text-none cu-btn-flush"
+              class="text-none text-start cu-btn-flush cu-cta-btn"
               @click="openFicha(item.id)"
             >
               {{ item.name }}
@@ -897,11 +897,15 @@ function scoreHue(score: number): string {
 }
 
 const nf = new Intl.NumberFormat('es-UY')
+const pctFormat = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 2 })
 
 function teaLabel(l: LenderEntity): string {
   if (l.teaPct == null) return 'No la publica'
+  const low = pctFormat.format(l.teaPct)
   const base =
-    l.teaMaxPct && l.teaMaxPct > l.teaPct ? `${l.teaPct}–${l.teaMaxPct}%` : `${l.teaPct}%`
+    l.teaMaxPct && l.teaMaxPct > l.teaPct
+      ? `${low}–${pctFormat.format(l.teaMaxPct)}\u00A0%`
+      : `${low}\u00A0%`
   return l.ivaOnInterest ? `${base} + IVA` : base
 }
 
@@ -1477,22 +1481,19 @@ useHead(() => ({
 
 .tile-name {
   display: block;
-  overflow: hidden;
   font-size: 0.8rem;
   font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
 }
 
 .tile-kind {
   display: block;
-  color: rgb(var(--v-theme-on-surface));
+  color: rgba(var(--v-theme-on-surface), 0.7);
   font-size: 0.75rem;
-  opacity: 0.7;
 }
 
 .tile-clear {
-  color: #35d07f;
+  color: var(--cu-success-ink);
   font-weight: 700;
 }
 
@@ -1513,20 +1514,21 @@ useHead(() => ({
   opacity: 0.7;
 }
 
+/* El tono puro no llega a 4,5:1 en los dos temas: mezclado con la tinta del tema, sí. */
 .sc-5 {
-  color: #16a34a;
+  color: color-mix(in srgb, #16a34a 60%, rgb(var(--v-theme-on-surface)));
 }
 .sc-4 {
-  color: #65a30d;
+  color: color-mix(in srgb, #65a30d 60%, rgb(var(--v-theme-on-surface)));
 }
 .sc-3 {
-  color: #ca8a04;
+  color: color-mix(in srgb, #ca8a04 60%, rgb(var(--v-theme-on-surface)));
 }
 .sc-2 {
-  color: #ea580c;
+  color: color-mix(in srgb, #ea580c 60%, rgb(var(--v-theme-on-surface)));
 }
 .sc-1 {
-  color: #dc2626;
+  color: color-mix(in srgb, #dc2626 60%, rgb(var(--v-theme-on-surface)));
 }
 
 .tile-move,
