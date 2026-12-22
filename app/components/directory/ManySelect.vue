@@ -19,6 +19,10 @@
     <template #chip="{ item, props: chip }">
       <VChip v-bind="chip" :text="item.label ?? item.title" />
     </template>
+    <!-- La ayuda del filtro (`DirectoryFieldHelp`), adentro del campo como en los demás. -->
+    <template v-if="$slots['append-inner']" #append-inner>
+      <slot name="append-inner" />
+    </template>
   </component>
 </template>
 

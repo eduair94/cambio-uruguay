@@ -26,7 +26,11 @@
  * Un grupo NO da pertenencia: la barra no aparece en la página de una guía, y así `/venta-viviendas`
  * puede seguir teniendo su propia familia.
  */
-import { navEntryForPath } from './directorioAnalisis'
+import {
+  directorioAnalisisParaRuta,
+  navEntryForPath,
+  type DirectorioAnalisisBloque,
+} from './directorioAnalisis'
 import { DIRECTORIOS, type DirectorioEntry } from './directorios'
 import { normalizeRelatedPath } from './relatedPages'
 import { NAV_SECTIONS } from './siteNav'
@@ -326,5 +330,34 @@ export function familiaNavRutas(path: string): string[] {
   return [
     ...nav.items.map(item => item.to),
     ...nav.grupos.flatMap(grupo => grupo.items.map(item => item.to)),
+  ]
+}
+
+/**
+ * El bloque directorio ↔ análisis tal como se DIBUJA al pie de `path`: sin lo que la barra de la
+ * familia ya enlaza arriba y sin las rutas que no se promocionan (`INTERNAL`), o `null` si no queda
+ * nada.
+ *
+ * La barra ya dejaba afuera las internas y el bloque no, así que en las páginas de la familia de
+ * casas de cambio lo único que sobrevivía al filtro era `/estado`: un título «De dónde salen estos
+ * datos», una bajada que prometía el directorio y UNA tarjeta que decía «Estado» (reportado el
+ * 2026-12-21 sobre `/historico`).
+ */
+export function directorioAnalisisVisible(path: string): DirectorioAnalisisBloque | null {
+  const bloque = directorioAnalisisParaRuta(path)
+  if (!bloque) return null
+  const enLaBarra = new Set(familiaNavRutas(path))
+  const links = bloque.links.filter(link => !enLaBarra.has(link.to) && !INTERNAL.has(link.to))
+  return links.length ? { ...bloque, links } : null
+}
+
+/**
+ * Lo que la barra y el bloque directorio ↔ análisis ya enlazan en `path`: los bloques que vienen
+ * después ("Más sobre este tema", "Seguí leyendo") lo excluyen para no repetirlo.
+ */
+export function rutasDeLaFamilia(path: string): string[] {
+  return [
+    ...familiaNavRutas(path),
+    ...(directorioAnalisisVisible(path)?.links.map(link => link.to) ?? []),
   ]
 }

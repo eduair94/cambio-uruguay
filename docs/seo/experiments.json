@@ -5309,6 +5309,19 @@
         "cuanto se ahorra con paneles solares"
       ],
       "hypothesis": "Herramienta nueva. El sitio explicaba la factura de UTE y comparaba las tres tarifas, pero no contestaba si conviene generar la propia luz (grep de panel y fotovoltaica sobre pages/ y utils/ el 21/12/2026: solo la guia de las obligaciones de UTE). Las calculadoras que ofrecen los instaladores multiplican la generacion por el precio del kWh, y en Uruguay eso esta mal: UTE compra lo que sobra sin IVA, con retencion y hasta los kWh que la casa compro en el anio (Decreto 173/010 y contrato de UTE). La herramienta arma la factura de antes y la de despues con el pliego vigente, dice «no te conviene» cuando es asi, muestra que pide UTE, cuanto cambia con otra tarifa y con las reglas que la prensa anuncia para 2027, y publica cada fuente y supuesto. Datos en app/utils/solarAssumptions.ts, cuenta en app/utils/solarCalculator.ts con sus tests. Recibe un enlace de contexto desde /factura-de-ute-uruguay, en la comparacion de tarifas, y entra al tema de los gastos de la casa. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
+    },
+    {
+      "id": "paneles-solares-directorio-nuevo",
+      "shippedOn": "2026-12-21",
+      "routes": ["/paneles-solares-uruguay"],
+      "queries": [
+        "paneles solares uruguay",
+        "paneles solares precio uruguay",
+        "instaladores de paneles solares uruguay",
+        "empresas de energia solar uruguay",
+        "kit solar uruguay"
+      ],
+      "hypothesis": "El sitio explica la factura de UTE y no tenia a donde mandar a quien quiere bajarla con paneles. Los precios publicados estan repartidos en los sitios de cada empresa y mezclan kits sin instalar con sistemas instalados. Se publica un directorio de 34 empresas relevado a mano, con lo que hace cada una, donde trabaja y los precios publicados separados en instalados y kits, cada dato con su fuente y su fecha, y se lo enlaza desde la factura de UTE. Ruta nueva: se mide la porcion de clics del sitio que trae /paneles-solares-uruguay a 28 dias archivados del deploy, desde cero."
     }
   ]
 }

@@ -60,6 +60,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-21',
     kind: 'nuevo',
+    title: 'Directorio de paneles solares',
+    body: 'Empresas que instalan o venden paneles solares en Uruguay, con lo que hace cada una, dónde trabaja y cómo contactarla. Los precios publicados están en tablas aparte: instalados, y kits sin instalación.',
+    to: '/paneles-solares-uruguay',
+  },
+  {
+    date: '2026-12-21',
+    kind: 'nuevo',
     title: 'Directorio de repuestos de autos',
     body: 'Piezas usadas de desarmadoras, repuestos nuevos y autos que se venden por partes, en una sola lista por marca, modelo y año. Cada marca muestra cuánto se pide por cada pieza, usada y nueva por separado. En cada filtro podés elegir varias opciones a la vez.',
     to: '/repuestos-de-autos-uruguay',

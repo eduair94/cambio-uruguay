@@ -1817,6 +1817,12 @@ export const guideHubs: readonly GuideHub[] = [
           'Qué tarifa te conviene: los escalones del kWh son progresivos y la potencia se paga sin consumir.',
         to: '/factura-de-ute-uruguay',
       },
+      // Al lado de la factura que vienen a bajar.
+      {
+        label: 'Paneles solares',
+        description: 'Empresas que instalan, dónde trabajan y qué precios publican.',
+        to: '/paneles-solares-uruguay',
+      },
       {
         label: 'Calculadora de paneles solares',
         description: 'Si conviene poner paneles en tu casa, según lo que consumís y tu tarifa.',

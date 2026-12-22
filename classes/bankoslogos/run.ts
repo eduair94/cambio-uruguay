@@ -6,7 +6,7 @@
 // que marca la duración. Así lo que se puede resolver en minutos no espera detrás de horas de cola.
 import { inputsKey } from "./candidates";
 import { PUBLIC_PHOTOS_BASE } from "../media/b2";
-import { isPlatformImage } from "./image";
+import { isPlatformCopy, isPlatformImage } from "./image";
 import { BlankImage, squareLogo } from "./raster";
 import { logoObjectName, resolveBySearch, resolveKnown, searchable, type ResolveDeps, type ResolveResult } from "./resolve";
 import { LOGO_METHOD, type BrandLogoRecord, type LogoInput } from "./types";
@@ -113,7 +113,8 @@ async function pooled<T>(items: T[], workers: number, work: (item: T) => Promise
 /**
  * Los logos guardados antes de abrir WebP y de recortar márgenes, encuadrados desde la copia propia:
  * no se le vuelve a pedir nada a nadie. Cada uno se mira una vez; el que está vacío o
- * es el relleno de una plataforma vuelve a la cola.
+ * es el relleno de una plataforma vuelve a la cola (éste también si ya estaba encuadrado: la lista
+ * de rellenos conocidos crece).
  */
 export async function reframeStored(
   records: Map<string, BrandLogoRecord>,
@@ -121,14 +122,15 @@ export async function reframeStored(
   save: (record: BrandLogoRecord) => Promise<void>
 ): Promise<{ reviewed: number; reframed: number; blank: number; failed: number }> {
   const summary = { reviewed: 0, reframed: 0, blank: 0, failed: 0 };
-  const stored = [...records.values()].filter((r) => r.status === "ok" && !r.framed && r.source !== "instagram" && /\.(webp|png)$/.test(r.url ?? ""));
+  const unframed = (r: BrandLogoRecord): boolean => !r.framed && r.source !== "instagram" && /\.(webp|png)$/.test(r.url ?? "");
+  const stored = [...records.values()].filter((r) => r.status === "ok" && (unframed(r) || isPlatformCopy(r.url)));
   await pooled(stored, KNOWN_WORKERS, async (record) => {
     const bytes = await deps.fetchBytes(record.url!).catch(() => null);
     // Lo que no se pudo leer o copiar queda como está y se reintenta en la próxima corrida.
     if (!bytes) return void summary.failed++;
     let next: BrandLogoRecord = { ...record, framed: true };
     try {
-      if (isPlatformImage(record.url!, bytes)) throw new BlankImage();
+      if (isPlatformCopy(record.url) || isPlatformImage(record.url!, bytes)) throw new BlankImage();
       const square = await squareLogo(bytes);
       if (square) {
         const name = logoObjectName(record.brandId, square, "png");

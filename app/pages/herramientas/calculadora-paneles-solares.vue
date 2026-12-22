@@ -42,10 +42,11 @@
           </VBtn>
           <span class="text-body-2 text-medium-emphasis" role="status">{{ copyStatus }}</span>
         </div>
-        <p class="text-body-2 text-medium-emphasis cu-measure mt-4 mb-0">
+        <p class="text-body-2 text-medium-emphasis cu-measure cu-links mt-4 mb-0">
           Es una estimación con precios publicados y promedios de sol, no un presupuesto. Reglas,
           tarifas y precios leídos el {{ verifiedAt }}. Antes de señar, pedí al menos dos
-          presupuestos firmados por un técnico registrado en UTE.
+          presupuestos firmados por un técnico registrado en UTE: quién instala está en el
+          <NuxtLink :to="localePath('/paneles-solares-uruguay')">directorio de paneles solares</NuxtLink>.
         </p>
       </template>
     </VCard>
@@ -213,6 +214,7 @@ import { hasSolarQuery, solarFormFromQuery, solarFormToQuery } from '~/utils/sol
 import { solarHeadline, solarNumber, solarYears } from '~/utils/solarText'
 
 const route = useRoute()
+const localePath = useLocalePath()
 
 // El lector de facturas entra por `applyReading` (composables/useSolarCalculator.ts).
 const {
