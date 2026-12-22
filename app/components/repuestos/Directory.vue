@@ -117,17 +117,26 @@
           {{ payload.total === 1 ? 'aviso' : 'avisos' }}
           <span class="results-kind">· {{ listLabel }}</span>
         </h2>
-        <VSelect
-          v-if="!smAndDown && !query.tipo"
-          :model-value="query.orden"
-          :items="sortItems"
-          label="Ordenar"
-          density="compact"
-          variant="outlined"
-          hide-details
-          class="sort-select"
-          @update:model-value="value => update({ ...query, orden: value, pagina: 1 })"
-        />
+        <div class="d-flex align-center ga-3">
+          <!-- La pieza que hoy no está: avisar cuando aparece, como en autos y motos. -->
+          <RentalAlertButton
+            kind="part-search"
+            :filters="carPartsQueryParams(query)"
+            :compact="smAndDown"
+            notify
+          />
+          <VSelect
+            v-if="!smAndDown && !query.tipo"
+            :model-value="query.orden"
+            :items="sortItems"
+            label="Ordenar"
+            density="compact"
+            variant="outlined"
+            hide-details
+            class="sort-select"
+            @update:model-value="value => update({ ...query, orden: value, pagina: 1 })"
+          />
+        </div>
       </div>
       <p class="results-note">
         {{ CAR_PARTS_FIT_NOTE }}
@@ -158,8 +167,9 @@
         @clear="update(carPartsNormalizeQuery({ tipo: query.tipo, orden: query.orden }))"
       >
         <template v-if="chips.length">
-          Sacá un filtro y mirá cuántos aparecen. Que no haya un aviso no quiere decir que la pieza
-          no se consiga: muchas casas venden sólo por teléfono.
+          Con «Avisarme» te escribimos cuando aparezca. También podés sacar un filtro y mirar
+          cuántos hay. Que no haya un aviso no quiere decir que la pieza no se consiga: muchas casas
+          venden sólo por teléfono.
         </template>
       </EmptyResults>
 
@@ -202,6 +212,8 @@
     :offset="feed.offset"
     icon="mdi-car-wrench"
   />
+
+  <RentalAlertDialogHost />
 
   <slot />
 
@@ -253,6 +265,8 @@
 <script setup lang="ts">
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
+import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
+import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import {
   CAR_PARTS_MEDIAN_MIN,
   CAR_PARTS_SORT_ITEMS,
@@ -295,6 +309,13 @@ function update(next: CarPartsQuery) {
   filtersOpen.value = false
   emit('update', next)
 }
+
+// La invitación del final (experimento A/B `seguimiento`) ofrece la alerta de ESTA búsqueda.
+declareFollowUpAlert(() => ({
+  kind: 'part-search',
+  filters: carPartsQueryParams(props.query),
+  hasHost: true,
+}))
 
 const pageCount = computed(() => directoryPageCount(props.payload.total, props.payload.perPage))
 // Pasado el final (un enlace viejo, ?pagina=99999) va a la última página que existe.
