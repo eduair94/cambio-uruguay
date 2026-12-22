@@ -126,6 +126,19 @@ export const OWN_VIDEOS: readonly OwnVideo[] = Object.freeze([
     until: '2027-01-20',
   },
   {
+    videoId: 'fZ1FTwnJKOE',
+    title: '¿El 24 de diciembre es feriado en Uruguay? No: el 25 se paga doble',
+    publishedAt: '2026-12-22',
+    seconds: 35,
+    page: '/guias/trabajar-el-24-y-31-de-diciembre-uruguay',
+    hook: '¿Trabajás el 25? Se paga doble. ¿Y el 24?',
+    summary:
+      'Qué días de las fiestas se pagan doble, cuánto es si sos mensual o jornalero y de dónde sale el medio día del 24.',
+    readLabel: 'Ver qué abre y qué dicen los convenios',
+    // Habla de estas fiestas: pasado el 1.º de enero ya no responde nada.
+    until: '2027-01-01',
+  },
+  {
     videoId: 'U6npyoHL35g',
     title: 'Cambio Uruguay: el dólar y tu plata, en claro',
     publishedAt: '2026-12-18',
