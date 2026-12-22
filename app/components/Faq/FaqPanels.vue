@@ -4,6 +4,9 @@
 
   Every answer travels in the server HTML although its panel starts closed (`eager`, the same rule
   as CollapsibleSection), so a crawler and the browser's own search read the answers.
+
+  `#answer="{ item }"` draws an answer with something else than text (a table, a link in the middle).
+  The JSON-LD keeps publishing `item.answer`, so both have to say the same.
 -->
 <template>
   <VExpansionPanels variant="accordion">
@@ -16,10 +19,12 @@
         <template v-else>{{ item.question }}</template>
       </VExpansionPanelTitle>
       <VExpansionPanelText>
-        {{ item.answer }}
-        <NuxtLink v-if="item.link" :to="localePath(item.link.to)" class="faq-panels__link">{{
-          item.link.label
-        }}</NuxtLink>
+        <slot name="answer" :item="item">
+          {{ item.answer }}
+          <NuxtLink v-if="item.link" :to="localePath(item.link.to)" class="faq-panels__link">{{
+            item.link.label
+          }}</NuxtLink>
+        </slot>
       </VExpansionPanelText>
     </VExpansionPanel>
   </VExpansionPanels>

@@ -7,6 +7,7 @@ import {
   linkPath,
   type ContentPageMeta,
 } from '../../utils/contentPage'
+import { frameIssues } from './helpers/pageKit'
 import { routeExists } from './helpers/socialCopy'
 
 // Every page built with `<ContentPage>`, checked with its real values. Nothing to register: the test
@@ -17,6 +18,7 @@ import { routeExists } from './helpers/socialCopy'
 
 const APP = join(__dirname, '..', '..')
 const PAGES = join(APP, 'pages')
+const COMPONENTS = join(APP, 'components')
 
 function vueFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -30,6 +32,37 @@ const read = (file: string) => readFileSync(file, 'utf8')
 const kitPages = vueFiles(PAGES)
   .filter(file => /<ContentPage[\s/>]/.test(read(file)))
   .map(file => relative(PAGES, file).replaceAll('\\', '/'))
+
+const withoutComments = (source: string) => source.replace(/<!--[\s\S]*?-->/g, '')
+
+/** Every component of the site by the tag a page writes: `cars/CarCard.vue` is `CarCard`, and
+ *  `solar/CalcForm.vue` is `SolarCalcForm`. */
+const COMPONENT_FILES = new Map(
+  vueFiles(COMPONENTS).flatMap(file => {
+    const [name, ...folders] = relative(COMPONENTS, file)
+      .replaceAll('\\', '/')
+      .replace(/(?:\.client|\.server)?\.vue$/, '')
+      .split('/')
+      .reverse()
+    const prefix = folders
+      .reverse()
+      .flatMap(folder => folder.split('-'))
+      .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+      .join('')
+    return [
+      [name!, file],
+      [`${prefix}${name}`, file],
+    ] as [string, string][]
+  })
+)
+
+/** The site's components a page uses, by tag, without their comments. */
+const componentsOf = (source: string) =>
+  new Map(
+    [...source.matchAll(/<([A-Z]\w+)/g)]
+      .filter(([, tag]) => COMPONENT_FILES.has(tag!))
+      .map(([, tag]) => [tag!, withoutComments(read(COMPONENT_FILES.get(tag!)!))])
+  )
 
 /** `alquiler/[departamento]/index.vue` → a pattern: a link to one value of a family is a real page. */
 const FAMILIES = vueFiles(PAGES)
@@ -79,17 +112,71 @@ describe('las páginas de contenido', () => {
     expect(links.map(linkPath).filter(path => !exists(path))).toEqual([])
   })
 
-  // What the frame already writes: a second copy in the page is two canonicals or two «Fuentes».
-  it.each(kitPages)('%s no repite lo que ya pone el marco', file => {
+  it.each(kitPages)('%s usa el marco sin repetirlo ni dejarlo a medias', async file => {
+    const page = await pageObject(file)
+    const source = withoutComments(read(join(PAGES, file)))
+    expect(
+      frameIssues({
+        source,
+        components: componentsOf(source),
+        faqs: !!page.faqs?.length,
+        related: !!page.related?.length,
+      })
+    ).toEqual([])
+  })
+
+  it.each(kitPages)('%s no deja nada sin escribir, ni en sus componentes', file => {
     const source = read(join(PAGES, file))
-    const repeated = [
-      [/\b(?:useSeoMeta|useHead|usePageSeo|defineOgImageComponent)\s*\(/, 'SEO a mano'],
-      [/<(?:PageHead|h1|VBreadcrumbs|PageSources|PageNextSteps)[\s>]/, 'encabezado o pie propios'],
-      [/<VContainer[\s>]/, 'otro contenedor'],
-      [new RegExp(PLACEHOLDER), 'texto sin escribir'],
-      [/>\s*(?:Fuentes|Seguí por acá)\s*<\/h2>/, 'otra lista de fuentes o de enlaces'],
-    ] as const
-    expect(repeated.filter(([pattern]) => pattern.test(source)).map(([, what]) => what)).toEqual([])
+    const files = new Map([[file, source], ...componentsOf(source)])
+    expect(
+      [...files].filter(([, code]) => code.includes(PLACEHOLDER)).map(([name]) => name)
+    ).toEqual([])
+  })
+})
+
+describe('frameIssues', () => {
+  const issues = (body: string, components: [string, string][] = []) =>
+    frameIssues({
+      source: `<ContentPage :page="X_PAGE">${body}</ContentPage>`,
+      components: new Map(components),
+      faqs: true,
+      related: false,
+    })
+
+  it.each<[string, string, [string, string][]]>([
+    [
+      'cualquier componente en el cuerpo',
+      '<MyMap /><PageSection free><MyChart /></PageSection>',
+      [],
+    ],
+    ['un encabezado propio', '<template #head><PageHead title="X" /></template>', []],
+    [
+      'un encabezado que dibuja un componente suyo',
+      '<template #head><MyHero /></template>',
+      [['MyHero', '<template><h1>X</h1></template>']],
+    ],
+    [
+      'un pie en otro orden, completo',
+      '<template #foot><PageSources :sources="S" /><MyMap /><FaqSection :items="F" /></template>',
+      [],
+    ],
+  ])('acepta %s', (_name, body, components) => {
+    expect(issues(body, components)).toEqual([])
+  })
+
+  it.each<[string, string, RegExp]>([
+    ['dos encabezados', '<PageHead title="X" />', /#head/],
+    ['un encabezado propio sin h1', '<template #head><MyHero /></template>', /ningún h1/],
+    ['un pie sin fuentes', '<template #foot><FaqSection :items="F" /></template>', /PageSources/],
+    [
+      'un pie sin preguntas',
+      '<template #foot><PageSources :sources="S" /></template>',
+      /FaqSection/,
+    ],
+    ['las fuentes dos veces', '<PageSources :sources="S" />', /repite las fuentes/],
+    ['SEO a mano', '<script setup>useSeoMeta({})</script>', /SEO a mano/],
+  ])('detecta %s', (_name, body, expected) => {
+    expect(issues(body).join('\n')).toMatch(expected)
   })
 })
 

@@ -5,11 +5,14 @@
               article="Ley 18.191, art. 46" :url="…" />
 
   The quote is literal, without the «» (they are drawn here). In a grid, one per `VCol`.
+  What it means goes in the default slot when `detail` is not enough (a link, a list, a figure).
 -->
 <template>
   <SurfaceCard stretch>
     <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ headline }}</h3>
-    <p v-if="detail">{{ detail }}</p>
+    <slot>
+      <p v-if="detail">{{ detail }}</p>
+    </slot>
     <blockquote class="norm-card__quote">«{{ quote }}»</blockquote>
     <template #footer>
       <p class="text-body-2 text-medium-emphasis">

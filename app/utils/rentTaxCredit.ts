@@ -49,6 +49,10 @@
 //
 // MÓDULO PURO (sin Vue/Nuxt) para que vitest-node lo cargue con imports relativos.
 
+import type { ContentPageMeta } from './contentPage'
+import type { FaqItem } from './faqAnswers'
+import type { PageSource } from './pageSeo'
+
 /** Fecha en la que se cotejó todo este archivo contra las fuentes oficiales. */
 export const RENT_CREDIT_VERIFIED_AT = '2026-10-10'
 
@@ -67,11 +71,6 @@ export const RENT_CREDIT_PUBLISHED_EXERCISE = 2025
 
 /** La fecha de esa ficha, tal como la muestra gub.uy. */
 export const RENT_CREDIT_DGI_SHEET_DATE = '2026-01-26'
-
-export interface RentCreditSource {
-  readonly label: string
-  readonly url: string
-}
 
 /**
  * De dónde sale cada afirmación de la página.
@@ -301,43 +300,45 @@ export const RENT_CREDIT_RATE_HISTORY: readonly RentCreditRateStep[] = Object.fr
   },
 ])
 
-export interface RentCreditFaq {
-  readonly question: string
-  readonly answer: string
-}
-
-export const RENT_CREDIT_FAQ: readonly RentCreditFaq[] = Object.freeze([
+export const RENT_CREDIT_FAQ: readonly FaqItem[] = Object.freeze([
   {
+    id: 'devolucion',
     question: '¿Me devuelven el 8 % de lo que pago de alquiler?',
     answer:
       'No. El 8 % es el techo de un crédito que se descuenta del impuesto del año, no un reintegro del alquiler. Se imputa hasta la concurrencia con el IRPF del ejercicio por rentas de trabajo y, si sobra, ese excedente no se traslada al año siguiente ni da derecho a devolución (Decreto 148/007, art. 77 bis). Lo que sí puede volverte es la retención de más que te hicieron durante el año, que es otra cosa.',
   },
   {
+    id: 'sin-irpf',
     question: '¿Puedo computarlo si no genero IRPF?',
     answer:
       'No sirve de nada: el crédito se descuenta de un impuesto, así que sin IRPF por rentas de trabajo (o sin IASS) no hay de dónde descontarlo. La DGI lo pone como requisito: hay que haber generado el impuesto en el ejercicio.',
   },
   {
+    id: 'menos-de-un-anio',
     question: '¿Sirve un contrato por menos de un año?',
     answer:
       'No. Una resolución de la DGI excluye el arrendamiento cuyo plazo pactado sea inferior a un año (Res. 702/012, art. 3). Conviene saber que esa condición no está en la ley ni en el decreto, que piden identificar al arrendador y tener contrato escrito.',
   },
   {
+    id: 'vencido-o-sin-inscribir',
     question: '¿Y si el contrato está vencido o no está inscripto?',
     answer:
       'Las dos situaciones admiten el crédito. La DGI acepta los contratos celebrados por escrito «aunque se encuentren vencidos» y dice expresamente que no es condición necesaria que el contrato esté inscripto.',
   },
   {
+    id: 'datos-del-propietario',
     question: '¿Qué datos del propietario necesito?',
     answer:
       'Nombre o razón social, número de cédula, N.I.E. o RUC, y domicilio; además hay que identificar el inmueble por departamento, localidad, padrón y unidad (Res. DGI 702/012, art. 1). Sin esos datos no se puede computar, y es el motivo por el que un alquiler de palabra queda afuera.',
   },
   {
+    id: 'como-se-reclama',
     question: '¿Cómo se reclama?',
     answer:
       'Presentando la declaración jurada de IRPF —formulario 1102 o 1103—, donde se declaran el alquiler pagado y los datos del arrendador y del inmueble. Si además cobrás jubilación o pensión gravada, el excedente se imputa al IASS.',
   },
   {
+    id: 'entre-varios',
     question: '¿Alquilamos entre varios: lo computa cada uno?',
     answer:
       'No entero. Los coarrendatarios reparten el crédito de común acuerdo y, en defecto de acuerdo, en partes iguales (Decreto 148/007, art. 77 bis).',
@@ -345,7 +346,7 @@ export const RENT_CREDIT_FAQ: readonly RentCreditFaq[] = Object.freeze([
 ])
 
 /** Las fuentes, en el orden en que la página las usa. */
-export const RENT_CREDIT_SOURCES: readonly RentCreditSource[] = Object.freeze([
+export const RENT_CREDIT_SOURCES: readonly PageSource[] = Object.freeze([
   {
     label:
       'T.O. 2023, Título 7 (IRPF), art. 51 — «Crédito fiscal por arrendamiento de inmuebles»: hasta el 8 % del precio del arrendamiento, siempre que se identifique el arrendador',
@@ -401,4 +402,80 @@ export function rentCreditCeilingFromMonthly(monthlyRent: number, months = 12): 
   if (!Number.isFinite(monthlyRent) || monthlyRent <= 0) return null
   if (!Number.isInteger(months) || months <= 0 || months > 12) return null
   return rentCreditCeiling(monthlyRent * months)
+}
+
+export const RENT_CREDIT_PAGE: ContentPageMeta = {
+  path: '/credito-fiscal-por-alquiler-uruguay',
+  title: 'Crédito fiscal por alquiler: 8 % al IRPF',
+  description:
+    'El 8 % del alquiler pagado se descuenta de tu IRPF y no se devuelve: pide contrato escrito de un año o más y la cédula y el padrón del propietario.',
+  h1: 'Crédito fiscal de IRPF por alquiler en Uruguay',
+  crumb: 'Crédito fiscal por alquiler',
+  parents: [
+    {
+      label: 'Sueldo, trabajo e impuestos',
+      path: '/temas/sueldo-trabajo-e-impuestos-uruguay',
+    },
+  ],
+  eyebrow: 'IRPF Y ALQUILER',
+  icon: 'mdi-home-percent-outline',
+  verifiedAt: RENT_CREDIT_VERIFIED_AT,
+  card: {
+    title: 'Crédito fiscal de IRPF por alquiler',
+    subtitle: 'El 8 % del alquiler, y los requisitos que no están en la ley',
+    tag: 'IMPUESTOS',
+  },
+  keywords: [
+    'credito fiscal alquiler uruguay',
+    'irpf alquiler',
+    'deducir alquiler irpf',
+    '8 por ciento alquiler irpf',
+    'credito fiscal arrendamiento',
+    'descontar alquiler del irpf',
+    'requisitos credito fiscal alquiler',
+    'ley 20124',
+    'resolucion 702/012',
+    'credito alquiler iass',
+  ],
+  sources: RENT_CREDIT_SOURCES,
+  sourcesNote:
+    'Todo lo de esta página sale de la Ley 20.124, del Decreto 148/007 y de las resoluciones y fichas de la DGI. Cada dato lleva su norma.',
+  faqs: RENT_CREDIT_FAQ,
+  related: [
+    {
+      to: '/declaracion-de-irpf-uruguay',
+      label: 'Declaración de IRPF',
+      note: 'Quién está obligado, formularios y plazos.',
+    },
+    {
+      to: '/herramientas/calculadora-irpf',
+      label: 'Calculadora de IRPF',
+      note: 'Cuánto te toca por franjas, con deducciones.',
+    },
+    {
+      to: '/guias/irpf-de-alquileres-uruguay',
+      label: 'IRPF de alquileres',
+      note: 'Lo que paga el dueño: el 10,5 % o la exoneración.',
+    },
+    {
+      to: '/alquileres-uruguay',
+      label: 'Alquileres en Uruguay',
+      note: 'Avisos vigentes con precio y gastos comunes.',
+    },
+    {
+      to: '/garantia-de-alquiler-uruguay',
+      label: 'Garantías de alquiler',
+      note: 'Qué pide cada una y cuánto sale.',
+    },
+    {
+      to: '/primer-alquiler-uruguay',
+      label: 'Tu primer alquiler',
+      note: 'Qué firmás, qué pagás y qué reclamás.',
+    },
+    {
+      to: '/devolucion-fonasa-uruguay',
+      label: 'Devolución de FONASA',
+      note: 'El otro crédito que se pide en la misma declaración.',
+    },
+  ],
 }

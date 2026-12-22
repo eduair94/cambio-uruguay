@@ -9,6 +9,8 @@ const KIT_PAGES = [
   '/carne-de-salud-uruguay',
   '/multa-por-alcohol-al-volante-uruguay',
   '/renovar-cedula-de-identidad-uruguay',
+  // With a component of its own in the body.
+  '/credito-fiscal-por-alquiler-uruguay',
 ]
 const WITH_PIECES = ['/certificado-unico-dgi-uruguay', '/a-quien-le-reclamo-uruguay']
 
@@ -46,6 +48,15 @@ for (const path of KIT_PAGES) {
     )
   })
 }
+
+test('/credito-fiscal-por-alquiler-uruguay: its own calculator answers', async ({ page }) => {
+  await page.goto('/credito-fiscal-por-alquiler-uruguay')
+  const calculator = page.locator('#calcular')
+  await expect(async () => {
+    await calculator.getByLabel('Alquiler por mes (en pesos)').fill('20.000')
+    await expect(calculator.getByText('Hasta $ 19.200')).toBeVisible({ timeout: 2_000 })
+  }).toPass()
+})
 
 for (const path of [...KIT_PAGES, ...WITH_PIECES])
   for (const [width, theme] of [

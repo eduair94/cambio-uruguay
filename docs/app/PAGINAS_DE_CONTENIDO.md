@@ -68,7 +68,52 @@ Qué usar para cada cosa:
 | Un comentario al pasar                    | `<VAlert>`                                                        |
 | Invitar a otra página en medio del texto  | un enlace en la oración, o `.cu-callout`                          |
 
-Ejemplos reales: `carne-de-salud-uruguay.vue`, `multa-por-alcohol-al-volante-uruguay.vue` y
+### Cuando ninguna pieza alcanza: un componente propio
+
+El cuerpo de la página es libre: adentro de `<ContentPage>` va cualquier componente. Elegí el primer
+escalón que resuelva lo que necesitás:
+
+1. **La pieza, con sus props.**
+2. **La pieza, con lo de adentro cambiado por un slot:**
+
+   | Pieza         | Slot                          | Qué reemplaza                                   |
+   | ------------- | ----------------------------- | ----------------------------------------------- |
+   | `PageSection` | `#title` `#intro` `#note`     | Cada texto, para poner enlaces o cifras         |
+   | `KeyNote`     | `#block`                      | El párrafo: varios, una lista, un botón         |
+   | `StatRow`     | `#default="{ stat }"`         | El contenido de cada tarjeta                    |
+   | `FactTable`   | `#item.<columna>="{ value }"` | Una celda                                       |
+   | `NormCard`    | por defecto                   | La explicación; la cita y el artículo quedan    |
+   | `FaqPanels`   | `#answer="{ item }"`          | Una respuesta; el JSON-LD publica `item.answer` |
+   | `PageSources` | por defecto y `#after`        | El texto de arriba y de abajo de la lista       |
+
+3. **Un componente tuyo**, en `app/components/<tema>/<Tema><Nombre>.vue`. Con
+   `"components": ["CostCalculator"]` en el brief, `new:page` lo crea y lo pone en la página. Va en una
+   sección `free`, que le deja el espacio y el texto sin tocar:
+
+   ```vue
+   <PageSection id="calcular" title="Cuánto te toca" free>
+     <RentTaxCreditCalculator />
+   </PageSection>
+   ```
+
+4. **Otra parte del marco**, con un slot de `<ContentPage>`. El título, la canónica y el JSON-LD se
+   escriben igual:
+
+   | Slot               | Reemplaza                            | Lo que tiene que traer                                                       |
+   | ------------------ | ------------------------------------ | ---------------------------------------------------------------------------- |
+   | `#head`            | El encabezado entero                 | El único `h1` de la página                                                   |
+   | `#faq="{ items }"` | Cómo se dibujan las preguntas        | Las respuestas a la vista del buscador (en el HTML del servidor)             |
+   | `#foot`            | Preguntas, «Seguí por acá» y fuentes | `<FaqSection>`, `<PageNextSteps>` y `<PageSources>`, en el orden que quieras |
+
+   Si falta algo de eso, `contentPages.test.ts` lo dice.
+
+Un componente propio decide su forma, no su estilo: se arma con las bases del sitio (`SurfaceCard`,
+`StatTile`, `DecimalField`, los campos de Vuetify) y los tokens de `assets/css/tokens.css`. Los
+tests de estilo (tamaños de letra, colores, anchos, nada que salte al pasar el mouse) leen
+`components/` igual que `pages/`. Cuando una segunda página lo necesita, deja de ser del tema: se
+sube a `components/`, con props para lo que cambia, y se agrega a la tabla de arriba y a `DESIGN.md`.
+
+Ejemplos reales: `credito-fiscal-por-alquiler-uruguay.vue` (con calculadora propia), `carne-de-salud-uruguay.vue`, `multa-por-alcohol-al-volante-uruguay.vue` y
 `renovar-cedula-de-identidad-uruguay.vue`. El índice completo de piezas está en `DESIGN.md`, «Find it
 before you write it».
 
@@ -91,12 +136,13 @@ armado, y usa las piezas sueltas: `usePageSeo(() => ({ … }))` para todo el SEO
 npx vitest run tests/unit/contentPages.test.ts tests/unit/pageKit.test.ts
 ```
 
-| Test                   | Qué cuida                                                                                                                                                  |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `contentPages.test.ts` | Encuentra la página sola: largo de título y descripción, fuentes con URL, enlaces que existen, ids sin repetir, nada sin escribir, nada repetido del marco |
-| `pageKit.test.ts`      | Que ninguna página nueva escriba a mano SEO, fuentes, preguntas o nota destacada                                                                           |
-| `newPage.test.ts`      | Que `new:page` siga encajando en los registros de hoy                                                                                                      |
-| `pageSeo.test.ts`      | Lo que escribe `usePageSeo`: meta, canónica y JSON-LD                                                                                                      |
+| Test                       | Qué cuida                                                                                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `contentPages.test.ts`     | Encuentra la página sola: largo de título y descripción, fuentes con URL, enlaces que existen, ids sin repetir, nada sin escribir, el marco completo y sin repetir |
+| `pageKit.test.ts`          | Que ninguna página nueva escriba a mano SEO, fuentes, preguntas o nota destacada                                                                                   |
+| `newPage.test.ts`          | Que `new:page` siga encajando en los registros de hoy                                                                                                              |
+| `contentPageSlots.test.ts` | Que cada slot del kit reemplace lo que dice y nada más                                                                                                             |
+| `pageSeo.test.ts`          | Lo que escribe `usePageSeo`: meta, canónica y JSON-LD                                                                                                              |
 
 `pageKit.baseline.json` lista las páginas viejas que todavía escriben eso a mano. Sólo se achica: una
 página nueva no se agrega ahí, y al pasar una vieja al kit se la saca.

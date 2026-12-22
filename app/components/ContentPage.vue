@@ -17,29 +17,50 @@
   page has a parent, the h1, and at the foot the questions, «Seguí por acá» and the sources. The page
   writes its sections. `utils/contentPage.ts` says what goes in the object and checks it.
 
+  Any component goes in the body. Three slots replace a part of the frame when the page needs its
+  own, and the head tags and the structured data stay written either way:
+
+    #head   the whole head: a hero, a tool with its result. It has to carry the page's only h1.
+    #faq    how the questions are drawn (`items`). Their heading, their ad and their JSON-LD stay.
+    #foot   everything after the body, to add a block or change the order. The page then places
+            `FaqSection`, `PageNextSteps` and `PageSources` itself.
+
+  Inside an element with the class `page-free` (or `<PageSection free>`) the text rules below do not
+  apply: a component with a layout of its own arrives untouched.
+
   Recipe with every step of a new page: docs/app/PAGINAS_DE_CONTENIDO.md.
 -->
 <template>
   <VContainer class="content-page">
     <VBreadcrumbs v-if="page.parents?.length" :items="crumbs" class="px-0 pb-2" />
-    <PageHead align="start" :eyebrow="page.eyebrow" :icon="page.icon" :title="page.h1">
-      <slot name="lead">{{ page.lead }}</slot>
-      <template v-if="share" #share>
-        <ShareButtons corner :url="canonicalUrl" />
-      </template>
-      <template v-if="$slots.after" #after><slot name="after" /></template>
-    </PageHead>
+    <slot name="head">
+      <PageHead align="start" :eyebrow="page.eyebrow" :icon="page.icon" :title="page.h1">
+        <slot name="lead">{{ page.lead }}</slot>
+        <template v-if="share" #share>
+          <ShareButtons corner :url="canonicalUrl" />
+        </template>
+        <template v-if="$slots.after" #after><slot name="after" /></template>
+      </PageHead>
+    </slot>
 
     <slot />
 
-    <FaqSection
-      v-if="page.faqs?.length"
-      :items="faqs"
-      heading="Preguntas frecuentes"
-      class="mb-10"
-    />
-    <PageNextSteps v-if="page.related?.length" :links="page.related" class="mb-10" />
-    <PageSources :sources="page.sources" :verified-at="page.verifiedAt" :note="page.sourcesNote" />
+    <slot name="foot">
+      <FaqSection
+        v-if="page.faqs?.length"
+        :items="faqs"
+        heading="Preguntas frecuentes"
+        class="mb-10"
+      >
+        <slot name="faq" :items="faqs"><FaqPanels :items="faqs" /></slot>
+      </FaqSection>
+      <PageNextSteps v-if="page.related?.length" :links="page.related" class="mb-10" />
+      <PageSources
+        :sources="page.sources"
+        :verified-at="page.verifiedAt"
+        :note="page.sourcesNote"
+      />
+    </slot>
   </VContainer>
 </template>
 
@@ -73,16 +94,17 @@ const crumbs = computed(() => {
 <style scoped>
 /* The page's text at the reading measure and with a line that breathes, whatever tag it is in: a
    page writes plain <p> and <ul> and adds no class. Tables, cards and grids keep the whole width.
-   Zero-weight selectors: any component's own rule wins. */
-:where(.content-page) :deep(:where(p, :is(ul, ol):not([class]) > li)) {
+   Zero-weight selectors: any component's own rule wins, and `.page-free` opts out of them. */
+:where(.content-page) :deep(:where(p, :is(ul, ol):not([class]) > li):where(:not(.page-free *))) {
   line-height: 1.7;
 }
-:where(.content-page) :deep(:where(p, blockquote, :is(ul, ol):not([class]))) {
+:where(.content-page)
+  :deep(:where(p, blockquote, :is(ul, ol):not([class])):where(:not(.page-free *))) {
   max-width: var(--cu-measure);
 }
 /* The indent the reset took away. */
 @layer vuetify-overrides.cu-reset {
-  :where(.content-page) :deep(:where(:is(ul, ol):not([class]))) {
+  :where(.content-page) :deep(:where(:is(ul, ol):not([class])):where(:not(.page-free *))) {
     padding-left: 1.1rem;
   }
 }
