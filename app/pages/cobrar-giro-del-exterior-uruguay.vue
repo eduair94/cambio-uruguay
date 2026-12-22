@@ -4,6 +4,7 @@
       <VCol cols="12" md="10" lg="9">
         <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6 on-dark">
+            <ShareButtons corner text="Dónde cobrar un giro del exterior en Uruguay" />
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               ¿Dónde cobrar un giro del exterior en Uruguay?
             </h1>
@@ -12,9 +13,6 @@
               ser agentes de una red internacional. Acá está cuáles, con la frase y el enlace de
               donde sale cada una.
             </p>
-            <div class="d-flex justify-start justify-md-end">
-              <ShareButtons text="Dónde cobrar un giro del exterior en Uruguay" />
-            </div>
           </div>
 
           <!-- La respuesta va renderizada en el servidor y arriba de todo: quien busca "dónde cobro

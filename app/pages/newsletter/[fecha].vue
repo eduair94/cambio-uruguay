@@ -16,6 +16,7 @@
           </div>
 
           <header class="mb-5">
+            <ShareButtons corner :url="canonicalUrl" :text="issue.title" />
             <div class="d-flex align-center ga-2 mb-3 flex-wrap">
               <VChip color="primary" size="small" variant="tonal" class="font-weight-bold">
                 EDICIÓN DIARIA
@@ -26,7 +27,6 @@
             </div>
             <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ issue.title }}</h1>
             <p class="text-body-1 text-medium-emphasis issue-page__lead">{{ issue.summary }}</p>
-            <ShareButtons class="mt-4" :url="canonicalUrl" :text="issue.title" />
           </header>
 
           <VDivider class="mb-6" />

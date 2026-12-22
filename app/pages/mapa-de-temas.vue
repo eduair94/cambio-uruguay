@@ -11,6 +11,7 @@
     <!-- Header -->
     <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-mapa pa-6 on-dark">
+        <ShareButtons corner text="Mapa analítico de temas consultados en Uruguay" />
         <span class="mapa-eyebrow">MAPA ANALÍTICO · ACTUALIZACIÓN TRIMESTRAL</span>
         <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2 mt-1">
           Qué consultan los uruguayos sobre dinero
@@ -37,8 +38,6 @@
             <VIcon start size="14">mdi-calendar-refresh-outline</VIcon>
             Próximo en {{ nextRefreshDays }} días
           </VChip>
-          <VSpacer class="d-none d-md-block" />
-          <ShareButtons text="Mapa analítico de temas consultados en Uruguay" />
         </div>
       </div>
     </VCard>

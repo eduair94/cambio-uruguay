@@ -4,6 +4,13 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <RentalsFamilyHeader :trail="crumbTrail">
+            <template #share>
+              <ShareButtons
+                corner
+                :url="canonicalUrl"
+                text="El coeficiente legal de reajuste de alquileres, mes por mes y con su decreto"
+              />
+            </template>
             <template #title>
               Coeficiente de reajuste de alquileres: {{ latestPercent }} en {{ latest.label }}
             </template>
@@ -15,11 +22,6 @@
               <strong>{{ latestCoefficient }}</strong
               >, o sea <strong>{{ latestPercent }}</strong> de aumento.
             </p>
-            <ShareButtons
-              class="mt-2"
-              :url="canonicalUrl"
-              text="El coeficiente legal de reajuste de alquileres, mes por mes y con su decreto"
-            />
             <p class="text-caption text-medium-emphasis">
               Cada coeficiente se leyó en el artículo 4 de su propio decreto, en impo.com.uy, el
               {{ verifiedDisplay }}. Ninguna cifra de esta página se calcula acá.

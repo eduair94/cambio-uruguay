@@ -13,13 +13,13 @@
 
           <!-- Header -->
           <header class="mb-6">
+            <ShareButtons corner :url="canonicalUrl" :text="hub.title" />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">{{ hub.icon }}</VIcon>
               {{ hub.tag }}
             </VChip>
             <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ hub.title }}</h1>
             <p class="text-body-1 text-grey-lighten-1 hub-lead">{{ hub.description }}</p>
-            <ShareButtons class="mt-4 mb-2" :url="canonicalUrl" :text="hub.title" />
           </header>
 
           <VDivider class="mb-6" />

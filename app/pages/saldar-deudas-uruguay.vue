@@ -10,16 +10,16 @@
     </VBtn>
 
     <VCard variant="elevated" class="hero pa-6 pa-md-8 mb-6" rounded="xl">
+      <ShareButtons corner text="Saldar deudas en Uruguay: guía y comparativa de servicios" />
       <div class="eyebrow mb-2">Guía práctica · Uruguay</div>
       <h1 class="hero-title mb-3">
         Saldar deudas en Uruguay: cómo negociar, y si conviene ChauDeudas o MiDeuda
       </h1>
-      <p class="hero-lead mb-4">
+      <p class="hero-lead mb-0">
         Conseguiste trabajo y querés ponerte al día para mejorar tu historial. Esta guía te muestra
         qué hacer gratis primero, cómo negociar una quita vos mismo, y qué son realmente las
         plataformas de "solución de deudas" — con datos, no promesas.
       </p>
-      <ShareButtons text="Saldar deudas en Uruguay: guía y comparativa de servicios" />
     </VCard>
 
     <!-- TL;DR -->

@@ -20,6 +20,10 @@ history.replaceState.
     />
 
     <header class="ua-header">
+      <ShareButtons
+        corner
+        text="Las apps del Estado que todos deberían tener y las útiles del día a día"
+      />
       <p class="ua-eyebrow">Directorio</p>
       <h1 class="ua-title cu-page-title">
         Apps útiles en Uruguay: las del Estado y las del día a día
@@ -214,14 +218,6 @@ history.replaceState.
     </section>
 
     <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
-
-    <div class="ua-share">
-      <ShareButtons
-        text="Las apps del Estado que todos deberían tener y las útiles del día a día"
-        variant="tonal"
-        color="primary"
-      />
-    </div>
   </VContainer>
 </template>
 
@@ -617,8 +613,5 @@ useHead(() => ({
 }
 .ua-steps li + li {
   margin-top: 8px;
-}
-.ua-share {
-  margin-top: 32px;
 }
 </style>

@@ -2,6 +2,11 @@
   <VContainer class="cardebt-page py-8 py-md-12">
     <!-- Hero -->
     <header class="mb-10">
+      <ShareButtons
+        corner
+        :url="canonicalUrl"
+        text="Comprar un auto con deuda de patente o multas en Uruguay"
+      />
       <VChip class="mb-3" color="warning" size="small" variant="tonal">
         <VIcon start size="small">mdi-car-off</VIcon>
         AUTO USADO
@@ -16,11 +21,6 @@
         persona, y las sanciones por circular caen sobre vos. Acá está qué se bloquea, cuándo deja
         de ser un problema de plata, y cómo averiguar la deuda real antes de señar.
       </p>
-      <ShareButtons
-        class="mt-4"
-        :url="canonicalUrl"
-        text="Comprar un auto con deuda de patente o multas en Uruguay"
-      />
       <p class="text-caption text-medium-emphasis mt-3">
         Artículos y montos verificados contra su fuente el {{ verifiedAt }}.
       </p>

@@ -16,6 +16,7 @@
     <!-- Hero -->
     <VCard variant="elevated" class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
       <div class="hero pa-6 pa-md-8">
+        <ShareButtons corner text="Itaú no publica cuánto vale una milla Volar: así se despeja" />
         <p class="hero-eyebrow">Millas Volar · Setiembre 2026</p>
         <h1 class="hero-title">
           ¿Cuánto vale una milla de Itaú?
@@ -37,9 +38,6 @@
               Con débito el umbral son centavos. Con crédito hay que creerle mucho más a la milla.
             </span>
           </span>
-        </div>
-        <div class="d-flex justify-start justify-md-end mt-4">
-          <ShareButtons text="Itaú no publica cuánto vale una milla Volar: así se despeja" />
         </div>
       </div>
     </VCard>

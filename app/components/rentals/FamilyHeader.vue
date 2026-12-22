@@ -17,9 +17,12 @@
   />
   <header class="rental-family-header cu-keep-together">
     <p v-if="eyebrow" class="rental-family-header__eyebrow">{{ eyebrow }}</p>
-    <h1 class="cu-page-title">
-      <slot name="title">{{ title }}</slot>
-    </h1>
+    <div class="rental-family-header__title">
+      <slot name="share" />
+      <h1 class="cu-page-title">
+        <slot name="title">{{ title }}</slot>
+      </h1>
+    </div>
     <div v-if="$slots.default" class="rental-family-header__lead cu-lead">
       <slot />
     </div>
@@ -54,7 +57,8 @@ const items = useRentalFamilyCrumbs(() => props.trail)
   gap: 12px;
   margin-bottom: 24px;
 }
-.rental-family-header > * {
+.rental-family-header > *,
+.rental-family-header__title > h1 {
   margin: 0;
 }
 /* Eyebrow, Display and Lead roles (DESIGN.md, Hierarchy). */

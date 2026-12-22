@@ -11,6 +11,10 @@
 
     <!-- Hero -->
     <VCard variant="elevated" class="hero pa-6 pa-md-8 mb-6" rounded="xl">
+      <ShareButtons
+        corner
+        text="¿Por qué el BCU quiere que usemos más el peso? Un análisis con fuentes"
+      />
       <div class="eyebrow mb-2">Análisis · actualizado el 12 de julio de 2026</div>
       <h1 class="hero-title mb-3">¿Por qué el BCU quiere que usemos más el peso?</h1>
       <p class="hero-lead mb-4">
@@ -18,7 +22,7 @@
         riesgos. Una respuesta al debate sobre el "bimonetarismo" uruguayo, con datos y sin asumir
         que el Banco Central tiene razón por definición.
       </p>
-      <div class="d-flex flex-wrap ga-3 mb-4 cu-actions">
+      <div class="d-flex flex-wrap ga-3 cu-actions">
         <VBtn href="#respuesta" color="primary" rounded="pill">
           Ir a la respuesta
           <VIcon end icon="mdi-arrow-down" />
@@ -34,7 +38,6 @@
           <VIcon end size="17" icon="mdi-open-in-new" />
         </VBtn>
       </div>
-      <ShareButtons text="¿Por qué el BCU quiere que usemos más el peso? Un análisis con fuentes" />
     </VCard>
 
     <!-- En una frase -->

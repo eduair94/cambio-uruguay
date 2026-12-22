@@ -18,6 +18,11 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons
+              corner
+              :url="canonicalUrl"
+              text="Compensación por corte de luz en Uruguay: no se pide, se descuenta de la factura"
+            />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-flash-alert-outline</VIcon>
               Derechos
@@ -40,11 +45,6 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
               {{ promedioMeses }} meses <strong>por cada día de atraso</strong>. Y pasados
               <strong>{{ esperaDias }} días hábiles</strong> el reclamo se puede llevar a URSEA.
             </p>
-            <ShareButtons
-              class="mt-4"
-              :url="canonicalUrl"
-              text="Compensación por corte de luz en Uruguay: no se pide, se descuenta de la factura"
-            />
             <p class="text-caption text-medium-emphasis mt-3">
               Artículos y plazos cotejados contra el texto del Reglamento en IMPO y las fichas de
               URSEA en gub.uy el {{ verifiedDisplay }}. El Reglamento está vigente desde 2003 y en

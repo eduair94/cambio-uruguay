@@ -9,7 +9,12 @@
               <v-avatar size="56" class="d-none d-md-flex flex-shrink-0 bg-white">
                 <v-icon size="32" color="primary">mdi-finance</v-icon>
               </v-avatar>
-              <div>
+              <div class="flex-grow-1">
+                <ShareButtons
+                  corner
+                  :url="canonicalUrl"
+                  :text="`Valor de la ${indicator.name} hoy`"
+                />
                 <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
                   Valor de la {{ indicator.name }} ({{ indicator.abbr }})
                   {{ staticYear ? `${staticYear} en Uruguay` : 'hoy en Uruguay' }}
@@ -32,7 +37,7 @@
             </div>
           </div>
 
-          <v-card-text class="py-4">
+          <v-card-text v-if="indicator.legal || indicator.createdBy" class="py-4">
             <div class="cu-keep-together cu-keep-together--row align-center flex-wrap ga-4">
               <div v-if="indicator.legal" class="text-caption text-grey indicador-note">
                 Fuente:
@@ -48,8 +53,6 @@
                 }}</a>
                 (IMPO), publicada el {{ isoDayLabelEs(indicator.createdBy.published) }}
               </div>
-              <v-spacer class="d-none d-sm-flex" />
-              <ShareButtons :url="canonicalUrl" :text="`Valor de la ${indicator.name} hoy`" />
             </div>
           </v-card-text>
         </v-card>

@@ -4,6 +4,7 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons corner :url="canonicalUrl" text="Apostillar un documento en Uruguay" />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-stamper</VIcon>
               TRÁMITE
@@ -19,11 +20,6 @@
               registrada ante el Ministerio, así que según quién haya firmado tu documento hay otro
               organismo antes, con su propio arancel y su propia agenda.
             </p>
-            <ShareButtons
-              class="mt-4"
-              :url="canonicalUrl"
-              text="Apostillar un documento en Uruguay"
-            />
             <p class="text-caption text-medium-emphasis mt-3">
               Aranceles verificados contra su fuente el {{ verifiedDisplay }}. Apostilla y legaliza
               el {{ organismo }}.

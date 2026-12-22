@@ -16,6 +16,10 @@
     <!-- Hero -->
     <VCard variant="elevated" class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
       <div class="hero pa-6 pa-md-8">
+        <ShareButtons
+          corner
+          text="Cómo entrar a la Sala VIP del aeropuerto de Carrasco (y cuánto cuesta de verdad)"
+        />
         <p class="hero-eyebrow">Salas VIP de aeropuerto · Agosto 2026</p>
         <h1 class="hero-title">
           Sala VIP en el aeropuerto de Uruguay
@@ -40,11 +44,6 @@
               que ningún emisor publica está listado como tal.
             </span>
           </span>
-        </div>
-        <div class="d-flex justify-start justify-md-end mt-4">
-          <ShareButtons
-            text="Cómo entrar a la Sala VIP del aeropuerto de Carrasco (y cuánto cuesta de verdad)"
-          />
         </div>
       </div>
     </VCard>

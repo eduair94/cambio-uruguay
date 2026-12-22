@@ -1,6 +1,10 @@
 <template>
   <VContainer class="p2p-page py-8 py-md-12">
     <header class="mb-10">
+      <ShareButtons
+        corner
+        text="Préstamos peer to peer en Uruguay: qué dice la norma, qué pasó con los intentos anteriores y cuánto queda después de la mora"
+      />
       <VChip color="primary" variant="flat" size="small" class="mb-4">CRÉDITO · URUGUAY</VChip>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Préstamos entre personas en Uruguay: qué se puede y qué se pierde
@@ -36,12 +40,6 @@
         Datos verificados el {{ verifiedLabel }} · UI de {{ uiLabel }} · inflación de referencia
         {{ fmt(INFLATION_YOY_PCT, 2) }}&nbsp;% ({{ INFLATION_PERIOD }})
       </p>
-
-      <div class="d-flex justify-start mt-4">
-        <ShareButtons
-          text="Préstamos peer to peer en Uruguay: qué dice la norma, qué pasó con los intentos anteriores y cuánto queda después de la mora"
-        />
-      </div>
     </header>
 
     <!-- Lo que pasó -->
@@ -694,12 +692,6 @@
         </p>
       </VCard>
     </section>
-
-    <div class="d-flex justify-center">
-      <ShareButtons
-        text="Préstamos peer to peer en Uruguay: qué dice la norma, qué pasó con los intentos anteriores y cuánto queda después de la mora"
-      />
-    </div>
   </VContainer>
 </template>
 

@@ -8,8 +8,8 @@
       <v-col cols="12">
         <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-dolar pa-6 on-dark">
-            <div class="d-flex align-center ga-4 flex-wrap">
-              <v-avatar size="56" class="d-none d-md-flex bg-white">
+            <div class="d-flex align-center ga-4">
+              <v-avatar size="56" class="d-none d-md-flex flex-shrink-0 bg-white">
                 <v-icon size="32" color="primary">mdi-map-marker-radius</v-icon>
               </v-avatar>
               <div>

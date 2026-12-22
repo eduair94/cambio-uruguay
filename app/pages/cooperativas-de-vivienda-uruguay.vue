@@ -4,6 +4,11 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons
+              corner
+              :url="canonicalUrl"
+              text="Cooperativas de vivienda en Uruguay: el tope de ingresos, en pesos"
+            />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-home-group</VIcon>
               Vivienda
@@ -20,11 +25,6 @@
               >. Y para hogares de una y dos personas
               <strong>las dos fichas oficiales no dicen lo mismo</strong>.
             </p>
-            <ShareButtons
-              class="mt-4"
-              :url="canonicalUrl"
-              text="Cooperativas de vivienda en Uruguay: el tope de ingresos, en pesos"
-            />
             <p class="text-caption text-medium-emphasis mt-3">
               Requisitos y pasos cotejados contra las fichas del MVOT y de la ANV en gub.uy el
               {{ verifiedDisplay }}.

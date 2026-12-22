@@ -11,7 +11,7 @@
         exacta con la cotización en vivo de más de 40 casas de cambio. Elegí un monto frecuente o
         usá el
         <NuxtLink :to="localePath('/herramientas/conversor-de-monedas')">conversor</NuxtLink>.
-        <template #after><ShareButtons :url="canonicalUrl" /></template>
+        <template #share><ShareButtons corner :url="canonicalUrl" /></template>
       </PageHead>
 
       <section v-for="group in groups" :key="group.key" class="mb-8">

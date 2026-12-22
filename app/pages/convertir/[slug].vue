@@ -14,6 +14,7 @@
           <!-- Header card with the headline result -->
           <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
             <div class="bg-gradient-convert pa-6 on-dark">
+              <ShareButtons corner :text="title" />
               <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">{{ title }}</h1>
               <LoadingState v-if="pending" on-dark label="Cargando cotización en vivo…" />
               <template v-else>
@@ -22,9 +23,6 @@
                 </div>
                 <p class="text-body-2 text-grey-lighten-2 mb-0 mt-1">{{ headlineNote }}</p>
               </template>
-              <div class="d-flex justify-start justify-md-end mt-3">
-                <ShareButtons :text="title" />
-              </div>
             </div>
           </VCard>
 

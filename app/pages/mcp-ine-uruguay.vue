@@ -35,6 +35,7 @@
           <VBtn variant="text" prepend-icon="mdi-chat-processing-outline" :to="assistantLink">
             Preguntarle al asistente
           </VBtn>
+          <ShareButtons :url="canonicalUrl" :text="title" :description="description" />
         </div>
       </div>
       <div class="ine-hero__art" aria-hidden="true">
@@ -187,16 +188,6 @@
         </template>
       </dl>
     </section>
-
-    <div class="ine-section ine-share">
-      <ShareButtons
-        :url="canonicalUrl"
-        :text="title"
-        :description="description"
-        variant="tonal"
-        color="primary"
-      />
-    </div>
   </VContainer>
 </template>
 

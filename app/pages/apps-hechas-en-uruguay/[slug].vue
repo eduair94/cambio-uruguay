@@ -57,6 +57,7 @@ aviso + noindex.
           >
             {{ link.label }}
           </VBtn>
+          <ShareButtons :text="`${app.name}: ${fichaTagline(app)}`" />
         </div>
       </div>
     </header>
@@ -185,10 +186,6 @@ aviso + noindex.
         <FeedbackForm embedded lock-kind initial-kind="suggestion" anchor-id="corregir-ficha" />
       </SurfaceCard>
     </section>
-
-    <div class="af-share">
-      <ShareButtons :text="`${app.name}: ${fichaTagline(app)}`" variant="tonal" color="primary" />
-    </div>
   </VContainer>
 </template>
 
@@ -493,8 +490,5 @@ useHead(() => ({
 .af-related__tag {
   font-size: 0.875rem;
   color: rgba(var(--v-theme-on-surface), 0.7);
-}
-.af-share {
-  margin-top: 40px;
 }
 </style>

@@ -18,6 +18,7 @@ paginada. Al final: sumar una cuenta, cómo cuidarse antes de pagar y cómo se a
     />
 
     <header class="emp-header">
+      <ShareButtons corner :text="shareText" />
       <h1 class="emp-title cu-page-title">Emprendimientos uruguayos que venden por Instagram</h1>
       <p class="emp-lead cu-lead">{{ lead }}</p>
       <p v-if="asof" class="emp-asof">{{ asof }}</p>
@@ -77,10 +78,6 @@ paginada. Al final: sumar una cuenta, cómo cuidarse antes de pagar y cómo se a
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
-
-    <div class="emp-share">
-      <ShareButtons :text="shareText" variant="tonal" color="primary" />
-    </div>
   </VContainer>
 </template>
 
@@ -227,9 +224,9 @@ useSchemaOrg([
     margin: 0;
   }
 }
-.emp-header {
-  display: grid;
-  gap: 10px;
+/* Block, not grid: the share button floats in its corner. */
+.emp-header > p {
+  margin-top: 10px;
 }
 .emp-title {
   max-width: 30ch;
@@ -258,9 +255,5 @@ useSchemaOrg([
   max-width: 72ch;
   padding-left: 1.2em;
   line-height: 1.55;
-}
-.emp-share {
-  display: flex;
-  justify-content: center;
 }
 </style>

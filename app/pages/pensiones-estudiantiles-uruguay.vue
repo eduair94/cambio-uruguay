@@ -15,6 +15,10 @@
     <!-- Hero -->
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero on-dark pa-6 pa-md-8">
+        <ShareButtons
+          corner
+          text="Pensiones y residencias estudiantiles en Uruguay: precios y becas"
+        />
         <p class="hero-eyebrow">Vivienda · Estudiantes · Relevado en agosto de 2026</p>
         <h1 class="hero-title cu-page-title">Pensiones y residencias estudiantiles en Uruguay</h1>
         <p class="hero-lead">
@@ -25,9 +29,6 @@
           alojamiento de la Udelar, que paga
           <strong>{{ uyu(2 * STUDENT_HOUSING_BPC) }} por mes</strong>.
         </p>
-        <div class="d-flex justify-start justify-md-end mt-4">
-          <ShareButtons text="Pensiones y residencias estudiantiles en Uruguay: precios y becas" />
-        </div>
       </div>
     </VCard>
 

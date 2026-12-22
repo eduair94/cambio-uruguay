@@ -4,7 +4,7 @@
       <!-- Header -->
       <PageHead :eyebrow="t('importCart.tag')" icon="mdi-cart-outline" :title="t('importCart.h1')">
         {{ t('importCart.intro') }}
-        <template #after><ShareButtons :url="canonicalUrl" /></template>
+        <template #share><ShareButtons corner :url="canonicalUrl" /></template>
       </PageHead>
 
       <VRow>

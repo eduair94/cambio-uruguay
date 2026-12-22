@@ -10,7 +10,7 @@
         Compará la cotización de compra y venta del dólar, el euro, el real y muchas otras monedas
         —incluido el oro— entre las casas de cambio de Uruguay. Precios actualizados automáticamente
         para que encuentres dónde comprar y vender al mejor precio.
-        <template #after><ShareButtons :url="canonicalUrl" /></template>
+        <template #share><ShareButtons corner :url="canonicalUrl" /></template>
       </PageHead>
 
       <section v-for="group in groups" :key="group.titleKey" class="mb-8">

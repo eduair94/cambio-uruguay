@@ -19,6 +19,10 @@ el teléfono.
     />
 
     <header class="am-header">
+      <ShareButtons
+        corner
+        text="Armadores de muebles en Montevideo: cuánto cobran por mueble y quién trabaja en tu zona"
+      />
       <h1 class="am-title cu-page-title">
         Armadores de muebles en Montevideo: precios y quién trabaja en tu zona
       </h1>
@@ -323,14 +327,6 @@ el teléfono.
     </section>
 
     <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
-
-    <div class="am-share">
-      <ShareButtons
-        text="Armadores de muebles en Montevideo: cuánto cobran por mueble y quién trabaja en tu zona"
-        variant="tonal"
-        color="primary"
-      />
-    </div>
   </VContainer>
 </template>
 
@@ -821,8 +817,5 @@ useHead(() => ({
 }
 .am-muted {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.am-share {
-  margin-top: 40px;
 }
 </style>

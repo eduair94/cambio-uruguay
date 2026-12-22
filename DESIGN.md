@@ -865,7 +865,7 @@ and one had already lost the rule that kept its source line at the foot.
 | No results; still loading                        | `<EmptyResults>`; `<LoadingState>`                                          | —                             |
 | A directory's results while a search loads       | `directory/ResultsLoading`; first load, `directory/ListingSkeleton`         | `resultsLoading.test.ts`      |
 | A calculator or tool page                        | `<ToolShell>`                                                               | —                             |
-| Closing share row                                | `<ShareButtons>`                                                            | —                             |
+| The share button of a page's head                | `<ShareButtons corner>`, or the `share` slot of the head component          | `shareCorner.test.ts`         |
 | The site's own short video of a page (the hook)  | `<OwnVideoHook>` + its row in `app/utils/ownVideos.ts`                      | `ownVideos.test.ts`           |
 | A link with no line; a link that covers its card | `.cu-link` / `.cu-links`; `.cu-stretched-link`                              | `stylePrimitives.test.ts`     |
 | A control that stands alone (24 px floor)        | `.cu-target`                                                                | `stylePrimitives.test.ts`     |
@@ -1220,8 +1220,14 @@ labelled tone tag (dot + word), never by hue alone.
 
 ### Share Row
 
-`ShareButtons` closes 41 pages: a single row of share targets in the page's own voice, placed with
-the closing call to action rather than floating over the content.
+`ShareButtons` never takes a line of its own (owner, 2026-12-22): 70 pages gave it a row under the
+lead, about 60px of blank for one button. In a page's head it goes in the corner,
+`<ShareButtons corner>` as the first child of the text block, before the title: it floats to the
+right edge, the title wraps beside it, and a phone shows only the icon. `PageHead` and
+`RentalsFamilyHeader` take it in their `share` slot. The block that holds it is not flex or grid (a
+float is ignored there). Anywhere else it joins a row that already exists (chips, actions). The end
+of every page already invites to share (`ReaderFollowUp`), so a page does not close with a second one.
+Guarded by `shareCorner.test.ts`.
 
 ## Do's and Don'ts
 

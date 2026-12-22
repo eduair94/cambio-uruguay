@@ -4,13 +4,11 @@
       <VCol cols="12" md="10" lg="9">
         <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6 on-dark">
+            <ShareButtons corner :text="$t('mejorCasa.h1')" />
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               {{ $t('mejorCasa.h1') }}
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-3">{{ $t('mejorCasa.subtitle') }}</p>
-            <div class="d-flex justify-start justify-md-end">
-              <ShareButtons :text="$t('mejorCasa.h1')" />
-            </div>
           </div>
 
           <!-- The answer, server-rendered: the named winner and what you save.

@@ -4,6 +4,11 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons
+              corner
+              :url="canonicalUrl"
+              text="Trabajo para menores de edad en Uruguay"
+            />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-account-school-outline</VIcon>
               TRABAJO ADOLESCENTE
@@ -16,11 +21,6 @@
               habilita cada edad, qué documentos pide el trámite, cuántas horas podés trabajar, qué
               tareas están prohibidas y qué vías legales hay para ganar dinero.
             </p>
-            <ShareButtons
-              class="mt-4"
-              :url="canonicalUrl"
-              text="Trabajo para menores de edad en Uruguay"
-            />
             <p class="text-caption text-medium-emphasis mt-3">
               Normas y trámites verificados contra su fuente el {{ verifiedDisplay }}.
             </p>

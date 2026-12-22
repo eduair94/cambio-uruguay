@@ -20,7 +20,8 @@
                 <VAvatar size="56" class="d-none d-md-flex flex-shrink-0 bg-white">
                   <VIcon size="32" color="primary">{{ category.icon }}</VIcon>
                 </VAvatar>
-                <div>
+                <div class="flex-grow-1">
+                  <ShareButtons corner :text="category.title" />
                   <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
                     {{ category.title }}
                   </h1>
@@ -28,9 +29,6 @@
                     {{ category.description }}
                   </p>
                 </div>
-              </div>
-              <div class="d-flex justify-start justify-md-end mt-3">
-                <ShareButtons :text="category.title" />
               </div>
             </div>
           </VCard>

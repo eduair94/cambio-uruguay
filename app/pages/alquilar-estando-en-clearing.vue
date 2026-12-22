@@ -15,6 +15,7 @@
     <!-- Hero -->
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
+        <ShareButtons corner text="Cómo alquilar estando en el clearing en Uruguay" />
         <p class="hero-eyebrow">Vivienda · Clearing · Verificado en {{ reviewedMonthLabel }}</p>
         <h1 class="hero-title cu-page-title">{{ t('clearing.title') }}</h1>
         <p class="hero-lead">
@@ -25,9 +26,6 @@
           toleran, y ANDA y FIDECIU publican que estudian tu caso. Acá está cuál te sirve, con la
           fuente de cada dato.
         </p>
-        <div class="d-flex justify-start justify-md-end mt-4">
-          <ShareButtons text="Cómo alquilar estando en el clearing en Uruguay" />
-        </div>
       </div>
     </VCard>
 

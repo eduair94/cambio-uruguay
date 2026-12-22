@@ -4,6 +4,7 @@
       <VCol cols="12" md="10" lg="9">
         <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6 on-dark">
+            <ShareButtons corner text="¿Banco o casa de cambio? La diferencia de hoy, medida" />
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               ¿Conviene cambiar dólares en el banco o en una casa de cambio?
             </h1>
@@ -11,9 +12,6 @@
               La respuesta no es una opinión: sale de comparar hoy las pizarras de los bancos con
               las de las casas de cambio, mostrador contra mostrador.
             </p>
-            <div class="d-flex justify-start justify-md-end">
-              <ShareButtons text="¿Banco o casa de cambio? La diferencia de hoy, medida" />
-            </div>
           </div>
 
           <!-- La respuesta, renderizada en el servidor: quién gana hoy y cuánto. Es justo lo que

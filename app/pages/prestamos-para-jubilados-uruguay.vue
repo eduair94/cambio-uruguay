@@ -10,6 +10,11 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons
+              corner
+              :url="canonicalUrl"
+              text="Préstamos para jubilados en Uruguay: BPS, BROU y cuánto te pueden descontar"
+            />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-human-cane</VIcon>
               Préstamos
@@ -27,11 +32,6 @@
               ley te deja cobrando en mano al menos el <strong>{{ floorPct }}&nbsp;%</strong> de tu
               pasividad.
             </p>
-            <ShareButtons
-              class="mt-4"
-              :url="canonicalUrl"
-              text="Préstamos para jubilados en Uruguay: BPS, BROU y cuánto te pueden descontar"
-            />
             <p class="text-caption text-medium-emphasis mt-3">
               Tasas, topes y requisitos leídos en las páginas del BPS, del BROU, de ANDA y de Verde,
               y en impo.com.uy, el {{ verifiedDisplay }}. Cada dato lleva su fuente al pie.

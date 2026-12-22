@@ -4,6 +4,11 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons
+              corner
+              :url="canonicalUrl"
+              text="Cuántos años de servicios suma cada hijo para la jubilación, según el artículo que rige hoy"
+            />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-account-child-outline</VIcon>
               Jubilación
@@ -19,11 +24,6 @@
               esos dos años <strong>no entran en el tope de cinco</strong>. Lo dice el artículo 43
               de la Ley 20.130.
             </p>
-            <ShareButtons
-              class="mt-4"
-              :url="canonicalUrl"
-              text="Cuántos años de servicios suma cada hijo para la jubilación, según el artículo que rige hoy"
-            />
             <p class="text-caption text-medium-emphasis mt-3">
               Los artículos y las dos páginas del BPS que sostienen esta página se abrieron uno por
               uno el {{ verifiedDisplay }}. No hay ninguna cifra calculada por nosotros: los años

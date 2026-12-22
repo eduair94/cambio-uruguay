@@ -18,6 +18,10 @@ docs/app/PANELES_SOLARES.md.
     />
 
     <header>
+      <ShareButtons
+        corner
+        text="Paneles solares en Uruguay: empresas que instalan, dónde trabajan y qué precios publican"
+      />
       <h1 class="sol-title cu-page-title">
         Paneles solares en Uruguay: empresas que instalan y precios publicados
       </h1>
@@ -237,14 +241,6 @@ docs/app/PANELES_SOLARES.md.
     </section>
 
     <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
-
-    <div class="sol-share">
-      <ShareButtons
-        text="Paneles solares en Uruguay: empresas que instalan, dónde trabajan y qué precios publican"
-        variant="tonal"
-        color="primary"
-      />
-    </div>
   </VContainer>
 </template>
 
@@ -525,8 +521,5 @@ useHead({
   max-width: 72ch;
   margin-bottom: 16px;
   padding-left: 24px;
-}
-.sol-share {
-  margin-top: 40px;
 }
 </style>

@@ -10,6 +10,10 @@
     <!-- ══ HERO ══ -->
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
+        <ShareButtons
+          corner
+          text="Qué empresa abrir en Uruguay: monotributo, unipersonal, SAS o SRL"
+        />
         <p class="hero-eyebrow">Formalizar tu emprendimiento</p>
         <h1 class="hero-title">¿Qué tipo de empresa me conviene abrir en Uruguay?</h1>
         <p class="hero-lead">
@@ -18,9 +22,6 @@
           <strong>Toda cifra de esta página lleva la norma que la respalda</strong>, y donde la ley
           no cierra, lo decimos en vez de inventar.
         </p>
-        <div class="d-flex justify-start justify-md-end mt-4">
-          <ShareButtons text="Qué empresa abrir en Uruguay: monotributo, unipersonal, SAS o SRL" />
-        </div>
       </div>
     </VCard>
 

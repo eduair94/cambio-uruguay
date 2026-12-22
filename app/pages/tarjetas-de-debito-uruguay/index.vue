@@ -16,6 +16,10 @@
     <!-- Hero -->
     <VCard variant="elevated" class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
       <div class="hero pa-6 pa-md-8">
+        <ShareButtons
+          corner
+          text="Cuánto te cobran de verdad al comprar en dólares con Prex, OCA y otras"
+        />
         <p class="hero-eyebrow">Comprar en dólares · Agosto 2026</p>
         <h1 class="hero-title">
           Tarjetas de débito y prepagas para comprar en dólares
@@ -34,11 +38,6 @@
             <VIcon size="16" class="mr-2">mdi-information-outline</VIcon>
             <span>Datos con fuente donde existe; las estimaciones van rotuladas.</span>
           </span>
-        </div>
-        <div class="d-flex justify-start justify-md-end mt-4">
-          <ShareButtons
-            text="Cuánto te cobran de verdad al comprar en dólares con Prex, OCA y otras"
-          />
         </div>
       </div>
     </VCard>
