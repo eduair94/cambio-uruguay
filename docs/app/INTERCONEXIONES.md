@@ -116,13 +116,16 @@ exige), y sumar una página a un tema la conecta con todo el tema sin tocar ning
 
 - El orden es el del tema en `guideHubs.ts`, que es editorial: primero lo que se pregunta después
   de esa página. Una regla mecánica ("datos primero") ponía en autos usados monopatines y bicicletas
-  antes que "comprar un auto con deuda". Cada tema muestra seis páginas y pliega el resto en un
-  `<details>` (sigue en el HTML): con todas abiertas, una página en dos temas medía 1.629 px en un
+  antes que "comprar un auto con deuda". Cada tema muestra seis páginas y pliega el resto en la
+  última fila del mismo marco (`LinkRows`; sigue en el HTML): con todas abiertas, una página en dos temas medía 1.629 px en un
   celular.
 - Una página puede estar en dos temas (una evolución es de su mercado y de "economía y mercado");
   el bloque muestra hasta dos. Una página de DATOS nunca puede estar en más (lo exige el test), para
   que no pierda el vínculo con ninguno.
-- Las rutas fuera del sitemap (el tablero de `/estado`) no se promocionan en un bloque de lectura.
+- Las rutas fuera del sitemap (el tablero de `/estado`) no se promocionan en un bloque de lectura. El
+  bloque directorio ↔ análisis se la saltaba y en `/historico` quedaba con «Estado» como única
+  tarjeta: lo que se dibuja sale de `directorioAnalisisVisible()` y lo que excluyen los bloques
+  siguientes, de `rutasDeLaFamilia()` (`utils/familiaNav.ts`).
 
 ## Por qué hay un `temaIndex.json`
 
