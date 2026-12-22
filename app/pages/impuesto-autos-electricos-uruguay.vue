@@ -550,7 +550,7 @@ function buildBracketRows(bracket: CustomsBracket): MatrixRow[] {
     },
     ...ENGINE_ROWS.map(row => ({
       label: `${row} · ${rangeLabel(row)}`,
-      electric: 'No\u00a0aplica',
+      electric: 'No\u00A0aplica',
       a: pct(m.hybrid.a[row]),
       b: pct(m.hybrid.b[row]),
       c: pct(m.hybrid.c[row]),
@@ -574,7 +574,7 @@ const todayRows: MatrixRow[] = [
   },
   ...ENGINE_ROWS.map(row => ({
     label: `${row} · ${rangeLabel(row)}`,
-    electric: 'No\u00a0aplica',
+    electric: 'No\u00A0aplica',
     a: pct(DECREE_390_2021_CURRENT_RATES.hybrid.a[row]),
     b: pct(DECREE_390_2021_CURRENT_RATES.hybrid.b[row]),
     c: pct(DECREE_390_2021_CURRENT_RATES.hybrid.c[row]),

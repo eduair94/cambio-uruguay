@@ -533,7 +533,7 @@ const refund = computed(() =>
 )
 
 const moneyFmt = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 })
-const money = (n: number) => `$\u00a0${moneyFmt.format(Math.round(n))}`
+const money = (n: number) => `$\u00A0${moneyFmt.format(Math.round(n))}`
 /** Porcentajes de los decretos, con dos decimales como los escribe la norma («2,13 %», «1,00 %»). */
 const pctFmt = new Intl.NumberFormat('es-UY', {
   minimumFractionDigits: 2,

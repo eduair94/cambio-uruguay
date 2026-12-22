@@ -443,7 +443,7 @@ const verdict = computed(() => {
 })
 
 function money(n: number): string {
-  return `US$\u00a0${n.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return `US$\u00A0${n.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 const related = [

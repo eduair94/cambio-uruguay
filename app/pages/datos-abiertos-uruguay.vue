@@ -252,9 +252,10 @@
         Las <strong>estadísticas</strong> (medianas, cuartiles, variaciones y conteos de
         <code>/api/datos/mercado/*</code>, y las bandas de autos por modelo, año y versión de
         <code>/api/datos/autos/precios</code>) son elaboración propia y van con licencia
-        <a :href="OPEN_DATA_LICENSE.url" target="_blank" rel="noopener noreferrer"
-          >Creative Commons Atribución 4.0</a
-        >: podés usarlas, publicarlas y combinarlas, también con fines comerciales, citando la
+        <a :href="OPEN_DATA_LICENSE.url" target="_blank" rel="noopener noreferrer">
+          Creative Commons Atribución 4.0
+        </a>
+        y podés usarlas, publicarlas y combinarlas, también con fines comerciales, citando la
         fuente. Si lo publicás en la web, el crédito con enlace es la forma de cumplir:
       </p>
       <pre class="codeblock mb-2"><code>{{ OPEN_DATA_ATTRIBUTION.html }}</code></pre>

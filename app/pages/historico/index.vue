@@ -613,7 +613,8 @@ const getCurrencyName = (code: string): string => {
 
 // Algunas casas publican la ruta de la bandera en vez del nombre («img/dolar.png»).
 const displayName = (item: { code?: string; name?: string }): string => {
-  if (/\.(png|jpe?g|gif|svg|webp)$/i.test(item.name || '')) return getCurrencyName(item.code || '')
+  if (/\.(?:png|jpe?g|gif|svg|webp)$/i.test(item.name || ''))
+    return getCurrencyName(item.code || '')
   return item.name || '-'
 }
 

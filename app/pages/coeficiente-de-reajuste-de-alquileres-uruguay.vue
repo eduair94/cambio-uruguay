@@ -224,17 +224,15 @@
                 }}</a>
               </li>
             </ul>
-            <p class="text-body-2 cra-prose">
+            <p class="text-body-2 cra-prose cu-links">
               Qué mirar en la cláusula de reajuste antes de firmar está en
-              <NuxtLink
-                class="cu-link"
-                :to="localePath('/guias/que-revisar-antes-de-firmar-alquiler')"
+              <NuxtLink :to="localePath('/guias/que-revisar-antes-de-firmar-alquiler')"
                 >qué revisar antes de firmar</NuxtLink
               >. Cuánto vale hoy la unidad que muchos contratos pactan, en
-              <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link"
+              <NuxtLink :to="localePath('/indicadores/unidad-reajustable')"
                 >Unidad Reajustable</NuxtLink
               >. Y las demás páginas del tema, en
-              <NuxtLink :to="localePath('/temas/alquiler-y-vivienda-uruguay')" class="cu-link"
+              <NuxtLink :to="localePath('/temas/alquiler-y-vivienda-uruguay')"
                 >Alquilar en Uruguay</NuxtLink
               >.
             </p>

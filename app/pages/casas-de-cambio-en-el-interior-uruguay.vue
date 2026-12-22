@@ -94,15 +94,13 @@
 
             <section class="cu-panel mb-10 pa-4 pa-md-5">
               <h2 class="text-h6 font-weight-bold mb-0">Lo que este cuadro no dice</h2>
-              <ul class="interior-list">
+              <ul class="interior-list cu-links">
                 <li>
                   <strong>Un mostrador no es una promesa.</strong> Que una casa tenga sucursal en un
                   departamento no quiere decir que ese día tenga billetes de la moneda que buscás,
                   ni que su precio sea el mismo que en Montevideo. El precio del día por
                   departamento está en las páginas de
-                  <NuxtLink :to="localePath('/dolar/montevideo')" class="interior-link cu-link"
-                    >dólar por departamento</NuxtLink
-                  >.
+                  <NuxtLink :to="localePath('/dolar/montevideo')">dólar por departamento</NuxtLink>.
                 </li>
                 <li>
                   <strong>La unidad es el departamento, no la ciudad.</strong> El registro trae un

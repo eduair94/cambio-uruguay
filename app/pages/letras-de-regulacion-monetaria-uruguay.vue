@@ -608,7 +608,7 @@ import {
 // En la página la cifra no se separa de su «%» al final del renglón; el título y la descripción que
 // arma lrm.ts siguen con el espacio común.
 const pct = (value: number | null | undefined, decimals?: number): string =>
-  pctText(value, decimals).replace(' %', '\u00a0%')
+  pctText(value, decimals).replace(' %', '\u00A0%')
 
 const localePath = useLocalePath()
 

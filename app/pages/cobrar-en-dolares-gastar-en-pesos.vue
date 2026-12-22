@@ -77,8 +77,8 @@
               <p class="big-n mb-2">{{ formatUYU(measured) }}</p>
               <p v-if="spread !== null" class="mb-0 text-medium-emphasis">
                 <template v-if="spread > 0">
-                  Está <strong>{{ spreadText }} %</strong> por debajo del tipo de venta que pusiste
-                  abajo. Esa es la parte que te cuesta no hacer nada.
+                  Está <strong>{{ spreadText }}&nbsp;%</strong> por debajo del tipo de venta que
+                  pusiste abajo. Esa es la parte que te cuesta no hacer nada.
                 </template>
                 <template v-else-if="spread < 0">
                   Está por encima del tipo de venta que pusiste abajo: en ese caso, la tarjeta te
@@ -209,7 +209,7 @@
           La Ley 19.210 le saca {{ IVA_DEBITO_PUNTOS }} puntos de IVA a las compras con débito o
           dinero electrónico. Pero <strong>dos puntos sobre 22 no son «2 % más barato»</strong>:
         </p>
-        <p class="formula mb-2">2 ÷ 122 = {{ ivaDebitoPct() }} %</p>
+        <p class="formula mb-2">2 ÷ 122 = {{ ivaDebitoPct() }}&nbsp;%</p>
         <p class="mb-0 text-medium-emphasis">
           Ese es el descuento real sobre el precio con IVA incluido. La tarjeta de crédito no lo
           tiene, ni pagando en una sola cuota.
