@@ -2,7 +2,7 @@
   <!-- What the assistant is doing right now, one line per tool it called: the wait is a minute at
        worst (rank_rentals_for_household), and a spinner alone says nothing about why. -->
   <ol class="progress cu-list-reset" aria-live="polite">
-    <li v-for="(step, i) in steps" :key="i" :class="['step', step.state]">
+    <li v-for="step in steps" :key="step.id" :class="['step', step.state]">
       <span class="step-icon">
         <VProgressCircular
           v-if="step.state === 'running'"

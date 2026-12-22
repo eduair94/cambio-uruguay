@@ -30,3 +30,21 @@ Verificación: pruebas unitarias de `assistantDirectories`, `assistantPrompt`,
 `assistant-directories.spec.ts` con proveedor y MCP simulados (sin consumir cuota).
 El paquete `mcp/` tiene sus propias pruebas y build, y requiere su despliegue
 separado para publicar cambios en herramientas.
+
+## Un turno siempre termina
+
+Desde el 22/12/2026. El dueño mandó una captura del teléfono con dos «Buscando autos» girando para
+siempre y el envío apagado. Eran tres cosas:
+
+- **Los renglones nunca se cerraban.** El paso se buscaba comparando el objeto original contra los de un
+  `ref` profundo, que devuelve proxies: nunca coincidía. `utils/assistantSteps.ts` los busca por id.
+- **Ninguna llamada tenía límite propio.** `puter.ai.chat` espera 15 minutos sin un byte antes de
+  rendirse (`IDLE_TIMEOUT_MS` en su `networkUtils.js`; el paquete servido ese día trae el mismo `9e5`)
+  y el `fetch` del buscador, sin límite. `utils/turnGuard.ts` envuelve las tres: IA 90 s, herramienta
+  45 s (90 s el ranking para un hogar), conexión 25 s, ventana de ingreso 4 minutos.
+- **No había salida.** Ahora está «Detener», y la pregunta sin respuesta queda en su lugar con el motivo
+  y «Reintentar». Una IA que se quedó sin tiempo pasa al final de la lista: el reintento usa la otra.
+
+Al volver del segundo plano, un pedido viejo tiene 15 s para dar señales y después se repite UNA vez,
+conservando las búsquedas ya hechas (todas sólo leen). Una herramienta que falla se le cuenta a la IA; un
+turno detenido, no. Una sesión de Puter caída vuelve al botón «Empezar» con la pregunta guardada.

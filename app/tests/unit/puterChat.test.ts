@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ROUND_LIMIT_TEXT } from '../../utils/geminiChat'
+import { TurnStopped, TurnTimeout, guardCall, type CallGuard } from '../../utils/turnGuard'
 import {
   PLACEHOLDER_SIGNATURE,
   messageText,
@@ -249,5 +250,67 @@ describe('Gemini thought signatures through Puter', () => {
     expect((chat.mock.calls[2]![2] as { model: string }).model).toBe('gpt-5-nano')
     expect(blocks(seen[2]![2]!)[0]!.extra_content).toBeUndefined()
     expect(out.text).toBe('listo')
+  })
+})
+
+describe('una IA que no contesta, un turno detenido y una sesión cerrada', () => {
+  const timeout =
+    (ms = 20): CallGuard =>
+    run =>
+      guardCall(run, { timeoutMs: ms, timeoutMessage: 'La IA no contestó.' })
+
+  // El caso del 22/12/2026: las dos búsquedas terminaron y la llamada siguiente a la IA quedó colgada.
+  it('después de las herramientas, el turno termina con el mensaje del límite', async () => {
+    const search = {
+      id: 'c1',
+      function: { name: 'search_used_cars', arguments: '{"brand":"citroen"}' },
+    }
+    const { puter, chat } = fakePuter([
+      {
+        message: { role: 'assistant', content: '', tool_calls: [search, { ...search, id: 'c2' }] },
+      },
+    ])
+    chat.mockImplementationOnce(chat.getMockImplementation()!)
+    chat.mockImplementationOnce(() => new Promise(() => {}))
+    const callTool = vi.fn(async () => ({ text: '3 autos', isError: false }))
+    const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash']
+    const turn = runPuterTurn(opts(puter, { models, callTool, guard: timeout() }))
+    await expect(turn).rejects.toBeInstanceOf(TurnTimeout)
+    expect(callTool).toHaveBeenCalledTimes(2)
+    // «Reintentar» asks the other model first.
+    expect(models).toEqual(['gemini-3.8-flash', 'gemini-3.5-flash-lite'])
+  })
+
+  it('le pasa a Puter la señal que cancela el pedido', async () => {
+    const { puter, chat } = fakePuter([])
+    let signal: AbortSignal | undefined
+    chat.mockImplementationOnce((...args) => {
+      signal = (args[2] as { signal: AbortSignal }).signal
+      return new Promise(() => {})
+    })
+    await runPuterTurn(opts(puter, { guard: timeout() })).catch(() => {})
+    expect(signal?.aborted).toBe(true)
+  })
+
+  it('detenido durante una búsqueda, no le cuenta la detención a la IA', async () => {
+    const { puter, chat } = fakePuter([
+      {
+        message: {
+          role: 'assistant',
+          tool_calls: [{ id: 'c1', function: { name: 'search_used_cars', arguments: '{}' } }],
+        },
+      },
+    ])
+    const callTool = async () => {
+      throw new TurnStopped()
+    }
+    await expect(runPuterTurn(opts(puter, { callTool }))).rejects.toBeInstanceOf(TurnStopped)
+    expect(chat).toHaveBeenCalledTimes(1)
+  })
+
+  it('una sesión caída manda de vuelta al ingreso; el cupo agotado, no', () => {
+    expect(puterError({ status: 401, message: 'Unauthorized' }).needsSignIn).toBe(true)
+    expect(puterError({ error: { code: 'auth_canceled', message: 'x' } }).needsSignIn).toBe(true)
+    expect(puterError({ error: { code: 'insufficient_funds' } }).needsSignIn).toBe(false)
   })
 })

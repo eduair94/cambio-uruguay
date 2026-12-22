@@ -7,9 +7,11 @@ import {
   MAX_TOOL_ROUNDS,
   ROUND_LIMIT_TEXT,
   TOOL_STATUS,
+  demoteSlowModel,
   toFunctionDeclarations,
   type McpTool,
 } from './geminiChat'
+import { TurnStopped, isTurnError, unguarded, type CallGuard } from './turnGuard'
 
 export const PUTER_SCRIPT = 'https://js.puter.com/v2/'
 
@@ -60,7 +62,7 @@ export interface PuterLike {
     chat(
       messages: OpenAiMessage[],
       testMode: boolean,
-      options: { model: string; tools?: OpenAiTool[] }
+      options: { model: string; tools?: OpenAiTool[]; signal?: AbortSignal }
     ): Promise<{ message?: OpenAiMessage }>
   }
 }
@@ -87,13 +89,17 @@ export function messageText(message: OpenAiMessage | undefined): string {
   return ''
 }
 
-/** A Puter failure, phrased for the visitor. `modelUnavailable` lets the loop try the next model. */
+/**
+ * A Puter failure, phrased for the visitor. `modelUnavailable` lets the loop try the next model;
+ * `needsSignIn` sends the chat back to its button, with the question kept.
+ */
 export class PuterChatError extends Error {
-  constructor(
-    message: string,
-    readonly modelUnavailable = false
-  ) {
+  readonly modelUnavailable: boolean
+  readonly needsSignIn: boolean
+  constructor(message: string, { modelUnavailable = false, needsSignIn = false } = {}) {
     super(message)
+    this.modelUnavailable = modelUnavailable
+    this.needsSignIn = needsSignIn
   }
 }
 
@@ -111,17 +117,21 @@ export function puterError(error: unknown): PuterChatError {
     )
   if (/closed|cancel|popup|window/.test(text))
     return new PuterChatError(
-      'Se cerró la ventana de ingreso. Tocá «Empezar» para intentar de nuevo.'
+      'Se cerró la ventana de ingreso. Tocá «Empezar» para intentar de nuevo.',
+      { needsSignIn: true }
     )
   if (/not.?signed|unauthori[sz]ed|\b401\b|sign.?in|session/.test(text))
-    return new PuterChatError('Tu sesión de Puter se cerró. Tocá «Empezar» para volver a entrar.')
+    return new PuterChatError('Tu sesión de Puter se cerró. Tocá «Empezar» para volver a entrar.', {
+      needsSignIn: true,
+    })
   if (/upstream|all ai providers|provider/.test(text))
-    return new PuterChatError(
-      'La IA no pudo responder esta vez. Probá de nuevo en un momento.',
-      true
-    )
+    return new PuterChatError('La IA no pudo responder esta vez. Probá de nuevo en un momento.', {
+      modelUnavailable: true,
+    })
   if (/model|not.?found|unsupported|unavailable/.test(text))
-    return new PuterChatError('Ese modelo no está disponible en Puter en este momento.', true)
+    return new PuterChatError('Ese modelo no está disponible en Puter en este momento.', {
+      modelUnavailable: true,
+    })
   return new PuterChatError(
     `La IA no respondió${text ? ` (${text.slice(0, 120)})` : ''}. Probá de nuevo en un momento.`
   )
@@ -167,6 +177,8 @@ export interface PuterTurnOptions {
   ) => Promise<{ text: string; isError: boolean }>
   onStatus?: (status: string) => void
   maxRounds?: number
+  /** The limit of each call to the model (utils/turnGuard.ts). */
+  guard?: CallGuard
 }
 
 export interface PuterTurnResult {
@@ -215,12 +227,19 @@ async function chat(opts: PuterTurnOptions, conversation: OpenAiMessage[], allow
   while (opts.models.length) {
     const model = opts.models[0]!
     try {
-      const response = await opts.puter.ai.chat(prepareForModel(conversation, model), false, {
-        model,
-        ...(allowTools ? { tools: opts.tools } : {}),
-      })
+      const response = await (opts.guard ?? unguarded)(signal =>
+        opts.puter.ai.chat(prepareForModel(conversation, model), false, {
+          model,
+          signal,
+          ...(allowTools ? { tools: opts.tools } : {}),
+        })
+      )
       return { message: response?.message, model }
     } catch (error) {
+      if (isTurnError(error)) {
+        demoteSlowModel(opts.models, error)
+        throw error
+      }
       // Puter explains which providers it tried and why; keep it in the console for diagnosis.
       const detail = error as { attempts?: unknown; fields?: { attempts?: unknown } }
       console.warn(
@@ -281,6 +300,8 @@ export async function runPuterTurn(opts: PuterTurnOptions): Promise<PuterTurnRes
       try {
         result = await opts.callTool(name, parseArgs(call.function?.arguments))
       } catch (error) {
+        // A tool that failed is told to the model; a stopped turn is over.
+        if (error instanceof TurnStopped) throw error
         result = { text: error instanceof Error ? error.message : String(error), isError: true }
       }
       conversation.push({
