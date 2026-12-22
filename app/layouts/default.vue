@@ -958,6 +958,8 @@ useSchemaOrg([
     :where(p, blockquote, ul:not([class]), ol:not([class])) {
     max-width: 72ch;
   }
+}
+@layer vuetify-overrides.cu-reset {
   .container_custom
     > .v-container
     > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
