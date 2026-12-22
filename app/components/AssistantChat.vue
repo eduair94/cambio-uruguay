@@ -23,7 +23,7 @@
           <div class="chat-heading">
             <span v-if="fullscreen || turns.length" class="chat-title">
               <AssistantMark :size="20" />
-              <span class="chat-title-text" data-testid="assistant-chat-title">{{
+              <span class="chat-title-text" data-notranslate data-testid="assistant-chat-title">{{
                 chat.title || 'Asistente'
               }}</span>
             </span>
@@ -91,7 +91,7 @@
           <div class="log">
             <template v-for="(item, i) in turns" :key="item.id">
               <div class="turn user">
-                <div class="bubble">{{ item.question }}</div>
+                <div class="bubble" data-notranslate>{{ item.question }}</div>
                 <!-- The question stays where it was asked, with what happened and a way to ask again. -->
                 <VAlert
                   v-if="item.unanswered"
@@ -428,6 +428,8 @@ const turns = computed(() => chat.value.turns)
 /** Answered since the page opened: the rest came from storage, with the prices of another moment. */
 const fresh = reactive(new Set<string>())
 const listOpen = ref(false)
+/** The conversation on screen, once it is a saved one: if it leaves the list, it was deleted. */
+let listed = ''
 
 const barActions = computed(() => [
   ...(chats.list.value.length || turns.value.length
@@ -507,6 +509,7 @@ async function openChat(id: string): Promise<boolean> {
     if (!found) return false
     if (chat.value.id !== found.id) turnRefs.clear()
     show(found)
+    listed = found.id
     return true
   } catch {
     error.value = 'No se pudo abrir esa conversación. Revisá tu conexión y probá de nuevo.'
@@ -563,7 +566,6 @@ async function restore() {
 }
 
 /** What another tab or device did to the conversation on screen: it grew, got a name, was deleted. */
-let listed = ''
 async function followList() {
   const { id, updatedAt, renamedAt } = chat.value
   if (busy.value || !turns.value.length) return

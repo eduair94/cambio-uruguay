@@ -134,6 +134,7 @@ const OWN = {
   AssistantChats: load('assistant/Chats.vue'),
   AssistantConnect: load('assistant/Connect.vue'),
   HistoryRow: load('HistoryRow.vue'),
+  RemoveBtn: load('RemoveBtn.vue'),
 }
 
 /** Puter as the visitor's session: each reply is what the model says; without one, it never answers. */
@@ -358,6 +359,22 @@ describe('las conversaciones guardadas', () => {
     expect(rows()).toEqual(['¿A cuánto está el dólar?', QUESTION])
     await openRow(1)
     expect(bubbles()).toEqual([QUESTION])
+  })
+
+  it('borrar la que se acaba de abrir desde la lista la saca de la pantalla', async () => {
+    replies = [says('Hay tres Citroën.')]
+    await mount()
+    await ask(QUESTION)
+    button('Nueva conversación')!.click()
+    await settle()
+    replies = [says('A 40.')]
+    await ask('¿A cuánto está el dólar?')
+    await openRow(1)
+    expect(bubbles()).toEqual([QUESTION])
+    button(`Borrar la conversación ${QUESTION}`)!.click()
+    await settle()
+    expect(rows()).toEqual(['¿A cuánto está el dólar?'])
+    expect(bubbles()).toEqual([])
   })
 
   it('una conversación vacía no se guarda, y recargar en una nueva no trae la vieja', async () => {
