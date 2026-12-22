@@ -3,12 +3,14 @@
 //
 // The saved form is OpenAI's (Puter speaks it); Gemini's is converted from it and back.
 import type { ChatTurn } from './assistantChats'
+import { askedText } from './assistantImages'
 import { formatSiteDateTime } from './format'
-import type { GeminiContent, GeminiPart } from './geminiChat'
+import { geminiUserParts, type GeminiContent, type GeminiPart } from './geminiChat'
 import {
   PLACEHOLDER_SIGNATURE,
   messageText,
   parseArgs,
+  userMessage,
   type OpenAiMessage,
   type OpenAiToolCall,
 } from './puterChat'
@@ -19,7 +21,13 @@ import {
  */
 export const HISTORY_CHARS = 120_000
 
-const chars = (messages: OpenAiMessage[]) => JSON.stringify(messages).length
+/** What a picture costs the visitor, in characters of text: about 1,500 tokens. */
+const IMAGE_CHARS = 6_000
+
+const chars = (messages: OpenAiMessage[]) =>
+  JSON.stringify(messages, (name, value) =>
+    name === 'image_url' ? 'x'.repeat(IMAGE_CHARS) : value
+  ).length
 
 /** The model's side of an answer, ending in what the visitor read. */
 function traceOf({ answer }: ChatTurn, model: string): OpenAiMessage[] {
@@ -47,13 +55,21 @@ function traceOf({ answer }: ChatTurn, model: string): OpenAiMessage[] {
  * The answered turns, oldest first. The latest go whole; further back they are question and answer
  * without the search results, and past the limit they are left out. A question that got no answer is
  * skipped: two questions in a row confuse the model, and the visitor asks it again if it matters.
+ *
+ * `pictures` are the ones that go again (utils/assistantImages.ts); the question says it had the others.
  */
-export function modelHistory(turns: ChatTurn[], model: string, limit = HISTORY_CHARS) {
+export function modelHistory(
+  turns: ChatTurn[],
+  model: string,
+  pictures: ReadonlyMap<string, string> = new Map(),
+  limit = HISTORY_CHARS
+) {
   const groups: OpenAiMessage[][] = []
   let used = 0
   for (const turn of [...turns].reverse()) {
     if (!turn.answer) continue
-    const question: OpenAiMessage = { role: 'user', content: turn.question }
+    const sent = (turn.images ?? []).flatMap(image => pictures.get(image.id) ?? [])
+    const question = userMessage(askedText(turn, sent.length), sent)
     let group = [question, ...traceOf(turn, model)]
     // Two thirds of the room for whole turns, the rest for what was said before them.
     if (used + chars(group) > (limit * 2) / 3)
@@ -136,7 +152,10 @@ export function toGemini(messages: OpenAiMessage[]): GeminiContent[] {
       continue
     }
     if (message.role !== 'assistant') {
-      contents.push({ role: 'user', parts: [{ text: said }] })
+      const images = Array.isArray(message.content)
+        ? message.content.flatMap(part => part.image_url?.url ?? [])
+        : []
+      contents.push({ role: 'user', parts: geminiUserParts(said, images) })
       continue
     }
     names = new Map(message.tool_calls?.map(call => [call.id, call.function.name]))

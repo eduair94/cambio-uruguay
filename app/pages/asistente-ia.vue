@@ -22,8 +22,9 @@
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-6 on-dark">
       <p class="text-body-2 mb-0">
         Es gratis: la IA la provee Puter, que le da a cada cuenta un cupo mensual sin costo, y el
-        uso se descuenta de tu cupo, no de nadie más. Lo que escribís pasa por Puter y por el
-        proveedor del modelo (Google Gemini); no escribas datos que no quieras compartir.
+        uso se descuenta de tu cupo, no de nadie más. Lo que escribís y las imágenes que mandás
+        pasan por Puter y por el proveedor del modelo (Google Gemini u OpenAI); no mandes datos que
+        no quieras compartir.
       </p>
     </VAlert>
 
@@ -97,12 +98,16 @@ const FAQ = [
     a: 'Sí, solas: al volver seguís donde estabas. Con el botón «Conversaciones» las abrís, les cambiás el nombre, las borrás de a una o todas juntas. Quedan las 50 más recientes, y las que no usás en seis meses se borran. En una respuesta guardada, los precios y los avisos son los del día en que se leyeron, y la respuesta dice cuál.',
   },
   {
+    q: '¿Puedo mandarle una imagen?',
+    a: 'Sí, hasta 3 por mensaje: la captura de un aviso, la foto de un auto o de una factura. Se adjuntan con el botón de la imagen, se pegan o se arrastran (JPG, PNG, WebP o GIF). Tu navegador las achica antes de mandarlas y les saca los datos del archivo, como el lugar donde se tomó la foto. Se guardan con la conversación, quedan las 60 más recientes y se borran con ella. Tapá lo que no quieras compartir: documentos, direcciones, números de tarjeta.',
+  },
+  {
     q: '¿De dónde saca las respuestas?',
     a: 'De cambio-uruguay.com: el texto de sus unas 3.300 páginas (guías, herramientas, glosario y fichas), las cotizaciones del día y los directorios de alquileres, autos, computadoras usadas y productos. Las páginas se releen cada noche y cada respuesta trae el link a la página de donde sale, para que la verifiques. Si el sitio no cubre algo, te lo dice.',
   },
   {
     q: '¿Qué pasa con lo que escribo?',
-    a: 'Pasa por Puter y por el proveedor del modelo para generar la respuesta, según sus propias políticas. Para buscar alcanza con barrio, presupuesto y requisitos: evitá datos sensibles.',
+    a: 'Pasa, con las imágenes que mandes, por Puter y por el proveedor del modelo para generar la respuesta, según sus propias políticas. Para buscar alcanza con barrio, presupuesto y requisitos: evitá datos sensibles.',
   },
   {
     q: '¿Puedo usar mi propia clave de Gemini?',

@@ -5,6 +5,7 @@
 // version). The chat never depends on it: without a database it keeps the conversations in memory and
 // `persistent` says so.
 import type { AssistantChat, ChatSummary } from './assistantChats'
+import { keptImages } from './assistantImages'
 
 /** What the list needs, without reading every conversation. */
 export interface ChatHead {
@@ -18,6 +19,10 @@ export interface ChatHead {
   /** Deleted here: kept without its text until the account knows, and so another tab does not revive it. */
   deletedAt?: number
   summary: ChatSummary
+  /** The pictures its questions name; a chat saved before there were any has none. */
+  images?: string[]
+  /** Which of them the account already has. */
+  sentImages?: string[]
 }
 
 export interface ChatRecord extends ChatHead {
@@ -36,10 +41,31 @@ export interface ChatStore {
     id: string,
     change: (current: ChatRecord | undefined) => ChatRecord | null | undefined
   ): Promise<ChatRecord | undefined>
+  /** The pictures, as data URLs, apart from the conversations that name them. */
+  image(id: string): Promise<string | undefined>
+  putImage(id: string, data: string): Promise<void>
+  /** Drops every picture that is not one of these. */
+  sweepImages(kept: ReadonlySet<string>): Promise<void>
+}
+
+/** Longer than the notice of useUndo (six seconds). */
+export const UNDO_WINDOW_MS = 15_000
+
+/** Sweeps the pictures no conversation names. A deleted one still does while it can be undone. */
+export async function sweepImages(store: ChatStore, now = Date.now()): Promise<void> {
+  const live = (await store.heads()).filter(
+    head => !head.deletedAt || now - head.deletedAt < UNDO_WINDOW_MS
+  )
+  const kept = keptImages(
+    live.map(head => ({ images: head.images, usedAt: head.summary.updatedAt }))
+  )
+  // What is not swept today is swept with the next conversation.
+  await store.sweepImages(kept).catch(() => {})
 }
 
 export function memoryChatStore(): ChatStore {
   const records = new Map<string, ChatRecord>()
+  const images = new Map<string, string>()
   const copy = <T>(value: T): T => (value === undefined ? value : JSON.parse(JSON.stringify(value)))
   return {
     persistent: false,
@@ -51,14 +77,22 @@ export function memoryChatStore(): ChatStore {
       else if (next) records.set(id, copy(next))
       return copy(records.get(id))
     },
+    image: async id => images.get(id),
+    async putImage(id, data) {
+      images.set(id, data)
+    },
+    async sweepImages(kept) {
+      for (const id of images.keys()) if (!kept.has(id)) images.delete(id)
+    },
   }
 }
 
 const DB_NAME = 'cu-assistant'
 /** Raise it with a migration in `onupgradeneeded`; an older tab closes itself (`onversionchange`). */
-const DB_VERSION = 1
+const DB_VERSION = 2
 const HEADS = 'heads'
 const BODIES = 'bodies'
+const IMAGES = 'images'
 const OPEN_TIMEOUT_MS = 4_000
 
 const done = <T>(request: IDBRequest<T>) =>
@@ -72,9 +106,12 @@ function openDb(): Promise<IDBDatabase> {
     // Safari has left an open request unanswered after a crash: the chat does not wait for it.
     const timer = setTimeout(() => reject(new Error('IndexedDB did not open')), OPEN_TIMEOUT_MS)
     const request = indexedDB.open(DB_NAME, DB_VERSION)
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore(HEADS, { keyPath: 'id' })
-      request.result.createObjectStore(BODIES, { keyPath: 'id' })
+    request.onupgradeneeded = ({ oldVersion }) => {
+      if (oldVersion < 1) {
+        request.result.createObjectStore(HEADS, { keyPath: 'id' })
+        request.result.createObjectStore(BODIES, { keyPath: 'id' })
+      }
+      if (oldVersion < 2) request.result.createObjectStore(IMAGES)
     }
     request.onsuccess = () => {
       clearTimeout(timer)
@@ -112,6 +149,14 @@ export async function openChatStore(): Promise<ChatStore> {
   }
   watched(db)
 
+  /** A change is done when it is on disk, not when it was asked for: a full disk fails at the commit. */
+  const committed = (tx: IDBTransaction) =>
+    new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error)
+      tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'))
+    })
+
   return {
     persistent: true,
     async heads() {
@@ -128,35 +173,49 @@ export async function openChatStore(): Promise<ChatStore> {
     },
     async update(id, change) {
       const tx = (await connection()).transaction([HEADS, BODIES], 'readwrite')
-      return new Promise((resolve, reject) => {
-        const heads = tx.objectStore(HEADS)
-        const bodies = tx.objectStore(BODIES)
-        const head = heads.get(id)
-        const body = bodies.get(id)
-        let result: ChatRecord | undefined
-        body.onsuccess = () => {
-          const current: ChatRecord | undefined = head.result && {
-            ...head.result,
-            chat: body.result,
-          }
-          const next = change(current)
-          result = next === undefined ? current : (next ?? undefined)
-          if (next === undefined) return
-          if (next === null) {
-            heads.delete(id)
-            bodies.delete(id)
-            return
-          }
-          const { chat, ...rest } = next
-          heads.put(rest)
-          if (chat) bodies.put(chat)
-          else bodies.delete(id)
+      const heads = tx.objectStore(HEADS)
+      const bodies = tx.objectStore(BODIES)
+      const head = heads.get(id)
+      const body = bodies.get(id)
+      let result: ChatRecord | undefined
+      body.onsuccess = () => {
+        const current: ChatRecord | undefined = head.result && {
+          ...head.result,
+          chat: body.result,
         }
-        // Resolved when it is on disk, not when it was asked for: a full disk fails at the commit.
-        tx.oncomplete = () => resolve(result)
-        tx.onerror = () => reject(tx.error)
-        tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'))
-      })
+        const next = change(current)
+        result = next === undefined ? current : (next ?? undefined)
+        if (next === undefined) return
+        if (next === null) {
+          heads.delete(id)
+          bodies.delete(id)
+          return
+        }
+        const { chat, ...rest } = next
+        heads.put(rest)
+        if (chat) bodies.put(chat)
+        else bodies.delete(id)
+      }
+      await committed(tx)
+      return result
+    },
+    async image(id) {
+      const tx = (await connection()).transaction(IMAGES)
+      return done<string | undefined>(tx.objectStore(IMAGES).get(id))
+    },
+    async putImage(id, data) {
+      const tx = (await connection()).transaction(IMAGES, 'readwrite')
+      tx.objectStore(IMAGES).put(data, id)
+      await committed(tx)
+    },
+    async sweepImages(kept) {
+      const tx = (await connection()).transaction(IMAGES, 'readwrite')
+      const images = tx.objectStore(IMAGES)
+      const keys = images.getAllKeys()
+      keys.onsuccess = () => {
+        for (const id of keys.result) if (!kept.has(String(id))) images.delete(id)
+      }
+      await committed(tx)
     },
   }
 }
@@ -169,4 +228,5 @@ export async function forgetAccountChats(store: ChatStore, keep = ''): Promise<v
   for (const head of await store.heads())
     if (head.owner && head.owner !== keep)
       await store.update(head.id, current => (current?.dirty ? undefined : null))
+  await sweepImages(store)
 }

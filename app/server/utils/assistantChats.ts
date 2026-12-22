@@ -11,10 +11,13 @@ import {
   sameChat,
   type AssistantChat,
 } from '../../utils/assistantChats'
+import { MAX_IMAGE_BYTES, imageIds, keptImages } from '../../utils/assistantImages'
 import { AssistantChatModel, type AssistantChatDoc } from '../models/AssistantChat'
+import { AssistantImageModel } from '../models/AssistantImage'
 import { requireUser } from './auth'
 import { connectDb } from './db'
 import { createIpRateLimit } from './ipRateLimit'
+import { validateReviewShot } from './reviewShots'
 import { isDuplicateKeyError } from './upsertRace'
 
 /** Kept and deleted together: the deleted ones are empty and leave on their own (`expiresAt`). */
@@ -51,6 +54,7 @@ const columns = (chat: AssistantChat) => ({
   startedAt: chat.createdAt,
   activityAt: chat.updatedAt,
   body: JSON.stringify(chat),
+  images: imageIds(chat),
   expiresAt: expiry(chat.updatedAt),
 })
 
@@ -103,7 +107,65 @@ async function makeRoom(uid: string, chat: AssistantChat): Promise<boolean> {
     deletedAt: null,
     chatId: { $in: over.map(row => row.chatId) },
   })
+  await sweepImages(uid)
   return true
+}
+
+// ── The pictures ──
+
+/** The ones the account keeps: named by a live conversation, the newest first. */
+async function namedImages(uid: string): Promise<Set<string>> {
+  const rows = await AssistantChatModel.find({ uid, deletedAt: null })
+    .select('-_id images activityAt')
+    .lean()
+    .exec()
+  return keptImages(rows.map(row => ({ images: row.images, usedAt: row.activityAt })))
+}
+
+async function sweepImages(uid: string): Promise<void> {
+  await AssistantImageModel.deleteMany({ uid, imageId: { $nin: [...(await namedImages(uid))] } })
+}
+
+/** After a conversation with pictures changed: they last as long as it does. */
+async function followImages(uid: string, chat: AssistantChat, before: string[]) {
+  const images = imageIds(chat)
+  if (images.length)
+    await AssistantImageModel.updateMany(
+      { uid, imageId: { $in: images } },
+      { $set: { expiresAt: expiry(chat.updatedAt) } }
+    )
+  if (before.some(id => !images.includes(id))) await sweepImages(uid)
+}
+
+export async function readImage(uid: string, imageId: string): Promise<string | null> {
+  const row = await AssistantImageModel.findOne({ uid, imageId }).exec()
+  return row && `data:${row.mime};base64,${row.data.toString('base64')}`
+}
+
+/** Keeps a picture one of the account's conversations names; any other has no way in. */
+export async function writeImage(uid: string, imageId: string, data: unknown): Promise<void> {
+  const picture = validateReviewShot(data)
+  if ('error' in picture)
+    throw createError({ statusCode: 400, statusMessage: 'Not a valid picture' })
+  if (picture.data.length > MAX_IMAGE_BYTES)
+    throw createError({ statusCode: 413, statusMessage: 'The picture is too big' })
+  if (!(await namedImages(uid)).has(imageId))
+    throw createError({ statusCode: 404, statusMessage: 'No conversation has this picture' })
+  const { mime, data: bytes } = picture
+  try {
+    await AssistantImageModel.create({
+      uid,
+      imageId,
+      mime,
+      data: bytes,
+      expiresAt: expiry(Date.now()),
+    })
+  } catch (error) {
+    // Sent twice (another tab, a retry): a picture never changes under its id.
+    if (!isDuplicateKeyError(error)) throw error
+  }
+  // Deleted, or pushed out by newer ones, while it was arriving.
+  await sweepImages(uid)
 }
 
 export type ChatWrite = { goneAt: number } | { rev: number; chat?: AssistantChat }
@@ -136,20 +198,25 @@ export async function writeChat(uid: string, chat: AssistantChat): Promise<ChatW
       { uid, chatId: chat.id, rev: row.rev, deletedAt: null },
       { $set: { ...columns(merged), rev: row.rev + 1 } }
     )
-    if (modifiedCount) return { rev: row.rev + 1, ...back }
+    if (modifiedCount) {
+      await followImages(uid, merged, row.images ?? [])
+      return { rev: row.rev + 1, ...back }
+    }
   }
   throw createError({ statusCode: 503, statusMessage: 'The conversation is being saved elsewhere' })
 }
 
 const emptied = () => {
   const now = Date.now()
-  return { $set: { deletedAt: now, body: '', title: '', expiresAt: expiry(now) } }
+  return { $set: { deletedAt: now, body: '', title: '', images: [], expiresAt: expiry(now) } }
 }
 
 export async function deleteChat(uid: string, chatId: string): Promise<void> {
   await AssistantChatModel.updateOne({ uid, chatId, deletedAt: null }, emptied())
+  await sweepImages(uid)
 }
 
 export async function deleteAllChats(uid: string): Promise<void> {
   await AssistantChatModel.updateMany({ uid, deletedAt: null }, emptied())
+  await sweepImages(uid)
 }
