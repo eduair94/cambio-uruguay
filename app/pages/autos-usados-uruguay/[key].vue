@@ -50,14 +50,14 @@
 
         <div class="car-page__summary">
           <header class="car-page__heading cu-keep-together">
-            <div class="cu-listing-title">
+            <div>
               <ShareButtons
                 corner
                 :url="canonical"
                 :text="`${car.title} ${car.year}`"
                 :description="`${formatCarKm(car.km)} · ${formatCarPrice(car)}`"
               />
-              <h1 class="cu-section-title">{{ car.title }}</h1>
+              <h1 class="cu-section-title cu-listing-title">{{ car.title }}</h1>
             </div>
             <ListingKeyFacts :facts="keyFacts" label="Datos clave del auto" />
           </header>

@@ -62,6 +62,6 @@ const { t } = useI18n({
   padding: 0;
 }
 .economy-switch--icon :deep(.v-icon) {
-  font-size: 18px;
+  font-size: 18px; /* glyph */
 }
 </style>

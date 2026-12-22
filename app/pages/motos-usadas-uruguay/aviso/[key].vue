@@ -41,14 +41,14 @@ ficha técnica, historia de precio, comparación, parecidas).
           />
         </VCol>
         <VCol cols="12" md="6">
-          <div class="cu-listing-title cu-keep-together mb-1">
+          <div class="cu-keep-together mb-1">
             <ShareButtons
               corner
               :url="canonical"
               :text="`${motoName(moto)} ${moto.year}`"
               :description="`${motoKmLabel(moto.km)} · ${motoMoney(moto.price, moto.currency)}`"
             />
-            <h1 class="cu-section-title">{{ motoName(moto) }} {{ moto.year }}</h1>
+            <h1 class="cu-section-title cu-listing-title">{{ motoName(moto) }} {{ moto.year }}</h1>
           </div>
           <p v-if="sellerTitle" class="text-body-2 text-medium-emphasis mb-2">
             Título del aviso: «{{ sellerTitle }}»

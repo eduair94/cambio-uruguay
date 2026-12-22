@@ -84,7 +84,9 @@ describe('las fichas de aviso se pueden compartir', () => {
     'pages/computadoras-usadas-uruguay/aviso/[slug].vue',
   ])('%s: el botón va antes del título y el precio usa la clase común', path => {
     const page = readFileSync(join(APP, path), 'utf8')
-    expect(page).toMatch(/class="cu-listing-title[^>]*>\s*<ShareButtons\s+corner[\s\S]*?<h1/)
+    expect(page).toMatch(
+      /<ShareButtons\s+corner[^>]*>\s*<h1 class="cu-section-title cu-listing-title"/
+    )
     expect(page).toContain('cu-listing-price')
   })
 })

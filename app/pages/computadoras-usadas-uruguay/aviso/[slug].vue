@@ -43,14 +43,14 @@ después el desglose, la comparación y las parecidas).
         </VCol>
         <VCol cols="12" md="7">
           <p class="pc-kind">{{ kindLine }}</p>
-          <div class="cu-listing-title cu-keep-together mb-2">
+          <div class="cu-keep-together mb-2">
             <ShareButtons
               corner
               :url="canonical"
               :text="computer.title"
               :description="price.main"
             />
-            <h1 class="cu-section-title">{{ computer.title }}</h1>
+            <h1 class="cu-section-title cu-listing-title">{{ computer.title }}</h1>
           </div>
           <p class="cu-listing-price mb-1">{{ price.main }}</p>
           <p v-if="price.usd" class="text-body-2 text-medium-emphasis mb-1">

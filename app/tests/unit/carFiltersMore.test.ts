@@ -7,6 +7,7 @@ import * as vue from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { useLiveFilters } from '../../composables/useLiveFilters'
 import * as autoTranslateUtils from '../../utils/autoTranslate'
+import * as carEconomyUnits from '../../utils/carEconomyUnits'
 import * as carOwnershipUtils from '../../utils/carOwnership'
 import * as carSaleSpeedUtils from '../../utils/carSaleSpeed'
 import * as carPartsUtils from '../../utils/carParts'
@@ -46,6 +47,7 @@ function loadFilters(translation: TranslationState): vue.Component {
   const modules: Record<string, unknown> = {
     vue,
     '~/utils/cars': carsUtils,
+    '~/utils/carEconomyUnits': carEconomyUnits,
     '~/utils/carSize': carSizeUtils,
     '~/utils/carSaleSpeed': carSaleSpeedUtils,
     '~/utils/carParts': carPartsUtils,
@@ -63,6 +65,7 @@ function loadFilters(translation: TranslationState): vue.Component {
     'watch',
     'useState',
     'useLiveFilters',
+    'useCarEconomyUnit',
     outputText
   )(
     exports,
@@ -78,7 +81,8 @@ function loadFilters(translation: TranslationState): vue.Component {
       if (key !== 'auto-translate') throw new Error(`Unexpected state ${key}`)
       return vue.ref(translation)
     },
-    useLiveFilters
+    useLiveFilters,
+    () => ({ unit: vue.ref('distance') })
   )
   return exports.default
 }

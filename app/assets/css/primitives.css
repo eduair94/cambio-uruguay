@@ -233,9 +233,9 @@
   text-wrap: balance;
 }
 
-/* The head of a listing sheet (car, motorcycle, computer): `<ShareButtons corner>` and the title, which
-   wraps beside it. A block on purpose: a float is ignored inside a flex or a grid. */
-.cu-listing-title > h1 {
+/* The H1 of a listing sheet (car, motorcycle, computer), with `cu-section-title`. It wraps beside the
+   `<ShareButtons corner>` before it, so both live in a plain block: a flex or a grid ignores a float. */
+.cu-listing-title {
   margin: 0;
   overflow-wrap: anywhere;
 }
