@@ -47,7 +47,7 @@
 
 <script setup lang="ts">
 import type { FormKind } from '~/utils/siteFeedback'
-import { YOUTUBE_CHANNEL_URL } from '~/utils/organizationProfiles'
+import { INSTAGRAM_URL, YOUTUBE_CHANNEL_URL } from '~/utils/organizationProfiles'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -70,6 +70,7 @@ const socials = [
     href: 'https://www.linkedin.com/company/cambio-uruguay/',
   },
   { label: 'YouTube', icon: 'mdi-youtube', href: YOUTUBE_CHANNEL_URL },
+  { label: 'Instagram', icon: 'mdi-instagram', href: INSTAGRAM_URL },
 ]
 
 const canonicalUrl = 'https://cambio-uruguay.com/contacto'

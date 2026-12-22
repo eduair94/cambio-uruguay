@@ -17,6 +17,9 @@
 /** El canal de YouTube del sitio: videos cortos con las cifras de las guías. */
 export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@CambioUruguay'
 
+/** El Instagram del sitio: los mismos videos y las tarjetas del dólar. */
+export const INSTAGRAM_URL = 'https://www.instagram.com/cambio_uruguay/'
+
 /**
  * `sameAs` de la Organization. Trustpilot está reclamado desde 2023; npm es el paquete del servidor
  * MCP. El orden no significa nada para un motor; se conserva el histórico para que el diff de un
@@ -30,4 +33,5 @@ export const ORGANIZATION_SAME_AS: readonly string[] = Object.freeze([
   'https://www.trustpilot.com/review/cambio-uruguay.com',
   'https://www.npmjs.com/package/cambio-uruguay-mcp',
   YOUTUBE_CHANNEL_URL,
+  INSTAGRAM_URL,
 ])

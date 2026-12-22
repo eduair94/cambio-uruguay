@@ -7,7 +7,11 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ORGANIZATION_SAME_AS, YOUTUBE_CHANNEL_URL } from '../../utils/organizationProfiles'
+import {
+  INSTAGRAM_URL,
+  ORGANIZATION_SAME_AS,
+  YOUTUBE_CHANNEL_URL,
+} from '../../utils/organizationProfiles'
 
 const APP = join(__dirname, '..', '..')
 const read = (file: string) => readFileSync(join(APP, file), 'utf8')
@@ -30,6 +34,12 @@ describe('los perfiles del proyecto', () => {
   it('incluyen el canal de YouTube', () => {
     expect(YOUTUBE_CHANNEL_URL).toBe('https://www.youtube.com/@CambioUruguay')
     expect(ORGANIZATION_SAME_AS).toContain(YOUTUBE_CHANNEL_URL)
+  })
+
+  it('incluyen el Instagram, y el pie y /contacto lo enlazan', () => {
+    expect(ORGANIZATION_SAME_AS).toContain(INSTAGRAM_URL)
+    expect(read('components/Footer.vue')).toContain("href: INSTAGRAM_URL, label: 'Instagram'")
+    expect(read('pages/contacto.vue')).toContain('href: INSTAGRAM_URL')
   })
 
   it('no se pueden editar desde quien los importa', () => {

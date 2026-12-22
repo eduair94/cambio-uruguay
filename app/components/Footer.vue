@@ -214,7 +214,7 @@
 import { NAV_SECTIONS } from '~/utils/siteNav'
 import { footerSections as pickFooterSections, type FooterSection } from '~/utils/footerNav'
 import { sitePagesPath } from '~/utils/sitePages'
-import { YOUTUBE_CHANNEL_URL } from '~/utils/organizationProfiles'
+import { INSTAGRAM_URL, YOUTUBE_CHANNEL_URL } from '~/utils/organizationProfiles'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
 import { siteFeedbackMessages } from '~/utils/siteFeedbackMessages'
 
@@ -278,6 +278,7 @@ const socialLinks: readonly SocialLink[] = [
     icon: 'mdi-linkedin',
   },
   { key: 'youtube', href: YOUTUBE_CHANNEL_URL, label: 'YouTube', icon: 'mdi-youtube' },
+  { key: 'instagram', href: INSTAGRAM_URL, label: 'Instagram', icon: 'mdi-instagram' },
   {
     key: 'medium',
     href: 'https://medium.com/@cambio-uruguay',
