@@ -23,7 +23,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
       <h1 class="pc-title cu-page-title">
         Computadoras usadas en Uruguay, y cuánto valen sus piezas
       </h1>
-      <p class="lead">
+      <DirectoryLead>
         Notebooks, PCs de escritorio, all-in-one y piezas sueltas publicadas en Facebook Marketplace
         y Mercado Libre, con lo que dice cada aviso (procesador, placa de video, RAM, disco) y, en
         las PCs de escritorio, cuánto saldría armarlas hoy con piezas nuevas y cuánto juntar las
@@ -35,12 +35,14 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
             readAt ? `, última lectura el ${readAt}` : ''
           }}.
         </template>
-      </p>
-      <!-- De dónde salen los avisos y cuántos aporta cada fuente, en un popup: «Cómo leer estos
+        <template #links>
+          <!-- De dónde salen los avisos y cuántos aporta cada fuente, en un popup: «Cómo leer estos
            datos» queda debajo de una lista que crece al bajar. -->
-      <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
-        Fuentes y cobertura
-      </DirectoryCoverageLink>
+          <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
+            Fuentes y cobertura
+          </DirectoryCoverageLink>
+        </template>
+      </DirectoryLead>
     </header>
 
     <!-- Las dos páginas que salen de este catálogo, a la vista: la barra de la familia también las
@@ -79,8 +81,6 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
         @click="review.savedOpen.value = true"
       />
     </div>
-
-    <AssistantCta topic="computadoras" :filters="chips.map(chip => chip.label)" class="mb-6" />
 
     <!-- El relevamiento arranca: la página existe antes que el primer dato y lo dice, en vez de
          parecer un mercado vacío. -->
@@ -141,6 +141,8 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           :items="sortItems"
           :active-count="chips.length"
           :open="filtersOpen"
+          assistant="computadoras"
+          :assistant-filters="chips.map(chip => chip.label)"
           @open="filtersOpen = true"
           @update:sort="value => update({ ...query, orden: value as ComputerSort, pagina: 1 })"
         />
@@ -220,9 +222,24 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
             recortan.
           </template>
         </EmptyResults>
+        <AssistantCta
+          v-if="!payload.items.length"
+          topic="computadoras"
+          :filters="chips.map(chip => chip.label)"
+          class="mb-4"
+        />
 
-        <DirectoryResultsLoading v-else :busy="pending" label="Buscando computadoras…">
+        <DirectoryResultsLoading
+          v-if="payload.items.length"
+          :busy="pending"
+          label="Buscando computadoras…"
+        >
           <div ref="resultsList" class="pc-grid">
+            <AssistantCta
+              topic="computadoras"
+              :filters="chips.map(chip => chip.label)"
+              class="cu-feed-aside"
+            />
             <FeedEdge :feed="feed" edge="top" />
             <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
             <template v-for="(item, index) in feed.items" :key="item.slug">
@@ -230,6 +247,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
               <div v-if="review.hidden.has(item.slug)" class="d-none" aria-hidden="true" />
               <ComputadorasListingCard
                 v-else
+                :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
                 :computer="item"
                 :show-performance="query.orden === 'rendimiento'"
                 quick-view
@@ -721,12 +739,6 @@ useHead(() => ({
 /* Rol Display de DESIGN.md (el idiom .hero-title): a tamaño fijo un título de 50+ caracteres ocupa
    cinco líneas a 390 px de ancho. */
 .pc-title {
-  margin: 0 0 8px;
-}
-/* El reset de Vuetify 4 no cero-ea el margen de bloque del texto: todo párrafo cuyo espaciado
-   importa declara el suyo (app/AGENTS.md). */
-.lead {
-  max-width: 68ch;
   margin: 0 0 8px;
 }
 .results-title {

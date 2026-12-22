@@ -24,7 +24,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
       <h1 class="motos-title cu-page-title">
         Motos usadas en venta en Uruguay: precios por modelo y cilindrada
       </h1>
-      <p class="lead">
+      <DirectoryLead>
         Los avisos vigentes de motos usadas de Mercado Libre y Facebook Marketplace, con foto,
         precio, año, kilómetros, cilindrada y departamento, la ficha de cada aviso con su historia
         de precio y la comparación contra la misma moto, y la ficha de cada modelo con su rango de
@@ -36,12 +36,14 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
             readAt ? `, última lectura el ${readAt}` : ''
           }}.
         </template>
-      </p>
-      <!-- De dónde salen los avisos y cuántos aporta cada fuente, en un popup: «Cómo leer estos
+        <template #links>
+          <!-- De dónde salen los avisos y cuántos aporta cada fuente, en un popup: «Cómo leer estos
            datos» queda debajo de una lista que crece al bajar. -->
-      <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
-        Fuentes y cobertura
-      </DirectoryCoverageLink>
+          <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
+            Fuentes y cobertura
+          </DirectoryCoverageLink>
+        </template>
+      </DirectoryLead>
     </header>
 
     <div class="d-flex flex-wrap ga-2 mb-4">
@@ -52,7 +54,6 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
         @click="review.savedOpen.value = true"
       />
     </div>
-    <AssistantCta topic="motos" :filters="chips.map(chip => chip.label)" class="mb-6" />
 
     <!-- El relevamiento arranca: la página existe antes que el primer dato y lo dice, en vez de
          parecer un mercado vacío. -->
@@ -113,6 +114,8 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           :items="sortItems"
           :active-count="chips.length"
           :open="filtersOpen"
+          assistant="motos"
+          :assistant-filters="chips.map(chip => chip.label)"
           @open="filtersOpen = true"
           @update:sort="value => update({ ...query, sort: value as MotoSort, page: 1 })"
         />
@@ -183,6 +186,12 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
             más recortan.
           </template>
         </EmptyResults>
+        <AssistantCta
+          v-if="!searching && !payload.items.length"
+          topic="motos"
+          :filters="chips.map(chip => chip.label)"
+          class="mb-4"
+        />
 
         <DirectoryUnavailableNotice :review="review" />
         <DirectoryHiddenNotice
@@ -197,6 +206,11 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           label="Buscando motos…"
         >
           <div ref="resultsList" class="motos-grid">
+            <AssistantCta
+              topic="motos"
+              :filters="chips.map(chip => chip.label)"
+              class="cu-feed-aside"
+            />
             <FeedEdge :feed="feed" edge="top" />
             <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
             <template v-for="(item, index) in feed.items" :key="item.key">
@@ -204,6 +218,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
               <div v-if="review.hidden.has(item.key)" class="d-none" aria-hidden="true" />
               <MotosListingCard
                 v-else
+                :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
                 :moto="item"
                 quick-view
                 @quick-view="review.open(item.key)"
@@ -860,12 +875,6 @@ useHead(() => ({
 /* Rol Display de DESIGN.md (el idiom .hero-title): a tamaño fijo un título de 60+ caracteres ocupa
    cinco líneas a 390 px de ancho. */
 .motos-title {
-  margin: 0 0 8px;
-}
-/* El reset de Vuetify 4 no cero-ea el margen de bloque del texto: todo párrafo cuyo espaciado
-   importa declara el suyo (app/AGENTS.md). */
-.lead {
-  max-width: 68ch;
   margin: 0 0 8px;
 }
 .results-actions {

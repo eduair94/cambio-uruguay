@@ -10,7 +10,7 @@
     />
     <header class="mb-6">
       <h1 class="cu-page-title mb-2">Autos usados en venta en Uruguay</h1>
-      <p class="text-body-1 mb-2">
+      <DirectoryLead>
         Los avisos de autos usados de Mercado Libre, Facebook Marketplace, Clasiautos y las webs de
         automotoras en un solo buscador, con el precio en dólares, los kilómetros y la comparación
         contra autos iguales.
@@ -18,12 +18,14 @@
           Hoy hay {{ data.coverage.listings.toLocaleString('es-UY') }} avisos vigentes; última
           lectura el {{ formatCarDate(data.coverage.lastReadAt) }}. {{ marketLead }}
         </template>
-      </p>
-      <!-- De dónde salen los avisos y cuántos aporta cada fuente, en un popup: la sección «Cómo
+        <template #links>
+          <!-- De dónde salen los avisos y cuántos aporta cada fuente, en un popup: la sección «Cómo
            leer estos datos» queda debajo de una lista que crece al bajar. -->
-      <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
-        Fuentes y cobertura
-      </DirectoryCoverageLink>
+          <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
+            Fuentes y cobertura
+          </DirectoryCoverageLink>
+        </template>
+      </DirectoryLead>
       <!-- Las oportunidades y "¿el auto tiene deudas?" están en la barra "En esta sección". -->
       <div class="cars-header-actions">
         <CarsCompareLink />
@@ -70,6 +72,8 @@
           :items="sortItems"
           :active-count="filterChips.length"
           :open="filtersOpen"
+          assistant="autos"
+          :assistant-filters="filterChips.map(chip => chip.label)"
           @open="filtersOpen = true"
           @update:sort="value => update({ ...query, sort: value as CarSort, page: 1 })"
         />
@@ -118,13 +122,6 @@
           </div>
         </div>
 
-        <!-- Sin resultados, lo primero es qué filtro sacar: la IA pasa abajo, como segunda salida. -->
-        <AssistantCta
-          v-if="!noResults"
-          topic="autos"
-          :filters="filterChips.map(chip => chip.label)"
-          class="mb-4"
-        />
         <VAlert v-if="error" type="warning" variant="outlined" class="mb-4">
           El directorio se está actualizando. Probá de nuevo en unos minutos.
         </VAlert>
@@ -180,6 +177,11 @@
           label="Buscando autos…"
         >
           <div ref="resultsList" class="cars-grid">
+            <AssistantCta
+              topic="autos"
+              :filters="filterChips.map(chip => chip.label)"
+              class="cu-feed-aside"
+            />
             <FeedEdge :feed="feed" edge="top" />
             <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
             <template v-for="(car, index) in feed.items" :key="car.key">
@@ -187,6 +189,7 @@
               <div v-if="review.hidden.has(car.key)" class="d-none" aria-hidden="true" />
               <CarsListingCard
                 v-else
+                :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
                 :car="car"
                 :costs="costs"
                 quick-view

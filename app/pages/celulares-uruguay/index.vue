@@ -33,7 +33,6 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
     </header>
 
     <!-- ── Filtros ────────────────────────────────────────────────────────── -->
-    <AssistantCta topic="celulares" class="cu-listing mb-6" />
     <section v-if="cards.length" class="filters cu-listing mb-6">
       <div class="d-flex flex-wrap ga-2 mb-4">
         <VChip
@@ -90,14 +89,20 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
       >
         Subí el precio máximo o probá otra marca.
       </EmptyResults>
-      <div v-else class="phone-grid cu-listing cu-gap-below">
+      <AssistantCta v-if="!visibleCards.length" topic="celulares" class="cu-listing cu-gap-below" />
+      <div v-if="visibleCards.length" class="phone-grid cu-listing cu-gap-below">
+        <AssistantCta topic="celulares" class="cu-feed-aside" />
         <!-- La unidad intermedia, como fila entera después del cuarto modelo (utils/ads.ts →
              FEED_AD_AFTER) y no arriba de las preguntas, que quedan debajo de ~95 modelos: la
              página daba 0,63 impresiones por vista (28 días al 30/10/2026). FaqSection va con
              :ad="false", así que el tope sigue en dos. -->
         <template v-for="(card, index) in visibleCards" :key="card.slug">
           <AdSlot v-if="index === gridAdIndex" placement="in-article" class="phone-grid__ad" />
-          <NuxtLink :to="localePath(`/celulares-uruguay/${card.slug}`)" class="phone-card">
+          <NuxtLink
+            :to="localePath(`/celulares-uruguay/${card.slug}`)"
+            class="phone-card"
+            :class="{ 'cu-feed-lead': index === 0 }"
+          >
             <span class="phone-card__media">
               <img
                 v-if="card.image"

@@ -138,13 +138,13 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
         </DirectoryFilterPanel>
       </template>
       <template #default>
-        <AssistantCta topic="oportunidadesComputadoras" class="mb-4" />
         <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.orden"
           :items="sortItems"
           :active-count="chips.length"
           :open="filtersOpen"
+          assistant="oportunidadesComputadoras"
           @open="filtersOpen = true"
           @update:sort="
             value => navigate({ ...query, orden: value as ComputerDealSort, pagina: 1 })
@@ -190,8 +190,14 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
           Hoy no hay avisos que cumplan estas condiciones con esos filtros. Es un resultado válido:
           la regla es exigente a propósito.
         </p>
-        <DirectoryResultsLoading v-else :busy="pending" label="Buscando oportunidades…">
+        <AssistantCta v-if="!payload.items.length" topic="oportunidadesComputadoras" class="mb-4" />
+        <DirectoryResultsLoading
+          v-if="payload.items.length"
+          :busy="pending"
+          label="Buscando oportunidades…"
+        >
           <div ref="resultsList" class="pc-grid">
+            <AssistantCta topic="oportunidadesComputadoras" class="cu-feed-aside" />
             <FeedEdge :feed="feed" edge="top" />
             <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
             <template v-for="(item, index) in feed.items" :key="item.slug">
@@ -199,6 +205,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
               <div v-if="review.hidden.has(item.slug)" class="d-none" aria-hidden="true" />
               <ComputadorasListingCard
                 v-else
+                :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
                 :computer="item"
                 quick-view
                 @quick-view="review.open(item.slug)"

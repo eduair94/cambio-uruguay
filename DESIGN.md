@@ -912,7 +912,9 @@ and one had already lost the rule that kept its source line at the foot.
 | Where a directory’s listings come from           | `directory/CoverageLink` + `directory/CoverageDialog` (popup, never a jump) | `coveragePopup.test.ts`       |
 | The bar of a full-screen map                     | `directory/MapBar` (filters, count, chips, way to the list)                 | `rentalsMap.test.ts`          |
 | The filters applied to a list, with their crosses | `directory/FilterChips` (36px on a phone, folds from five)                    | `rentals.spec.ts` (e2e)       |
-| «Ask the AI» on a directory                      | `<AssistantCta>` near the first listing; `compact` in the phone bar         | `assistantPrompt.test.ts`     |
+| «Ask the AI» on a directory                      | `<AssistantCta>` in the list; `assistant` in the phone bar (`Toolbar`)      | `assistantPrompt.test.ts`     |
+| A block inside a list of adverts                 | `.cu-feed-aside`, with `.cu-feed-lead` on the first card                    | `assistantPrompt.test.ts`     |
+| A directory’s lead and its links                 | `directory/Lead` (two lines and «Leer más» on a phone)                      | —                             |
 | The panel of a map’s selected point              | `map/DetailPanel` (side panel; a sheet on a phone; or docked)               | —                             |
 | How a full-screen map is controlled              | `map/ControlsLegend` (gestures at the bottom; the «tap to place» prompt)    | `mapControlsLegend.test.ts`   |
 | A menu of the site (topics, key pages)           | `<NavMoreMenu>` / `<MobileNavList>` over `app/utils/sectionPicks.ts`        | `sectionPicks.test.ts`        |
