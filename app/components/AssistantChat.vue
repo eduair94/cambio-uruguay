@@ -15,137 +15,40 @@
       variant="flat"
       :class="['chat-card', fullscreen ? 'is-fullscreen' : 'pa-4']"
     >
-      <!-- 1. Todavía sin conectar: un botón, y la clave propia como alternativa plegada -->
-      <div v-if="!provider" class="connect">
-        <div v-if="pendingPrompt" class="pending mb-4" data-testid="assistant-pending-prompt">
-          <div class="text-caption text-medium-emphasis mb-1">
-            Tu pregunta, lista para enviar apenas entres:
-          </div>
-          <p class="text-body-2 mb-0">«{{ pendingPrompt }}»</p>
-        </div>
-        <div class="text-center py-2">
-          <VBtn
-            size="x-large"
-            color="primary"
-            prepend-icon="mdi-chat-processing-outline"
-            :loading="starting"
-            @click="startPuter"
-          >
-            Empezar
-          </VBtn>
-          <p class="text-body-2 text-medium-emphasis mt-3 mb-0 mx-auto" style="max-width: 46ch">
-            Se abre una ventanita para entrar con tu cuenta de Google, Microsoft o Apple. Es gratis
-            y no tenés que copiar ninguna clave.
-          </p>
-        </div>
-
-        <VExpansionPanels variant="accordion" class="mt-4">
-          <VExpansionPanel>
-            <VExpansionPanelTitle class="text-body-2"
-              >¿Preferís usar tu propia clave de Gemini?</VExpansionPanelTitle
-            >
-            <VExpansionPanelText>
-              <StepList class="mb-3">
-                <StepListItem :n="1" class="text-body-2">
-                  Entrá a
-                  <a
-                    href="https://aistudio.google.com/apikey"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="chat-link"
-                    >Google AI Studio</a
-                  >
-                  y tocá «Create API key» (gratis, sin tarjeta).
-                </StepListItem>
-                <StepListItem :n="2" class="text-body-2">Copiala y pegala acá.</StepListItem>
-              </StepList>
-              <form class="d-flex flex-column ga-2" @submit.prevent="connectGemini()">
-                <VTextField
-                  v-model="keyInput"
-                  label="Clave de Gemini"
-                  type="password"
-                  autocomplete="off"
-                  density="comfortable"
-                  variant="outlined"
-                  hide-details
-                />
-                <VCheckbox
-                  v-model="remember"
-                  label="Recordarla en este navegador"
-                  density="compact"
-                  hide-details
-                />
-                <div>
-                  <VBtn
-                    type="submit"
-                    variant="tonal"
-                    :loading="connectingKey"
-                    :disabled="keyInput.trim().length < 20"
-                  >
-                    Usar mi clave
-                  </VBtn>
-                </div>
-              </form>
-            </VExpansionPanelText>
-          </VExpansionPanel>
-        </VExpansionPanels>
-      </div>
-
-      <!-- 2. El chat -->
-      <div v-else class="chat">
-        <div :class="['chat-bar', { docked: messages.length || busy }]">
+      <div class="chat">
+        <div
+          v-if="provider || turns.length || chats.list.value.length"
+          :class="['chat-bar', { docked: turns.length || busy }]"
+        >
           <div class="chat-heading">
-            <span v-if="fullscreen" class="chat-title">
+            <span v-if="fullscreen || turns.length" class="chat-title">
               <AssistantMark :size="20" />
-              Asistente
+              <span class="chat-title-text" data-testid="assistant-chat-title">{{
+                chat.title || 'Asistente'
+              }}</span>
             </span>
-            <span class="chat-status" :title="connectionLabel">
+            <span v-if="provider" class="chat-status" :title="connectionLabel">
               <span class="chat-status-dot" aria-hidden="true" />
               <span class="chat-status-text">{{ connectionLabel }}</span>
             </span>
           </div>
           <VSpacer />
-          <template v-if="xs">
-            <VBtn
-              icon="mdi-restart"
-              size="small"
-              variant="text"
-              :disabled="busy"
-              aria-label="Nueva conversación"
-              title="Nueva conversación"
-              @click="reset"
-            />
-            <VBtn
-              icon="mdi-logout"
-              size="small"
-              variant="text"
-              :disabled="busy"
-              aria-label="Salir"
-              title="Salir"
-              @click="leave"
-            />
-          </template>
-          <template v-else>
-            <VBtn
-              size="small"
-              variant="text"
-              prepend-icon="mdi-restart"
-              :disabled="busy"
-              @click="reset"
-            >
-              Nueva conversación
-            </VBtn>
-            <VBtn
-              size="small"
-              variant="text"
-              prepend-icon="mdi-logout"
-              :disabled="busy"
-              @click="leave"
-            >
-              Salir
-            </VBtn>
-          </template>
           <VBtn
+            v-for="item in barActions"
+            :key="item.label"
+            :icon="xs ? item.icon : undefined"
+            :prepend-icon="xs ? undefined : item.icon"
+            size="small"
+            variant="text"
+            :disabled="busy"
+            :aria-label="item.label"
+            :title="item.label"
+            @click="item.run"
+          >
+            <template v-if="!xs" #default>{{ item.label }}</template>
+          </VBtn>
+          <VBtn
+            v-if="provider || turns.length"
             ref="toggleRef"
             :icon="fullscreen ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'"
             size="small"
@@ -160,7 +63,7 @@
 
         <div ref="scrollerRef" class="chat-scroll">
           <!-- Primera vez: qué puede hacer, con una pregunta lista por cada parte del sitio -->
-          <div v-if="!messages.length && !busy" class="welcome">
+          <div v-if="provider && !turns.length && !busy" class="welcome">
             <div class="welcome-mark">
               <AssistantMark :size="28" />
             </div>
@@ -186,77 +89,41 @@
            card of every carousel the moment it lands. The cards stay in the reading order below. -->
           <div class="d-sr-only" aria-live="polite">{{ announcement }}</div>
           <div class="log">
-            <template v-for="(m, i) in messages" :key="i">
-              <div v-if="m.role === 'user'" class="turn user">
-                <div class="bubble">{{ m.text }}</div>
+            <template v-for="(item, i) in turns" :key="item.id">
+              <div class="turn user">
+                <div class="bubble">{{ item.question }}</div>
                 <!-- The question stays where it was asked, with what happened and a way to ask again. -->
                 <VAlert
-                  v-if="m.unanswered"
+                  v-if="item.unanswered"
                   type="warning"
                   variant="tonal"
                   density="compact"
                   class="unanswered"
                   data-testid="assistant-unanswered"
                 >
-                  <p class="text-body-2 mb-2">{{ m.unanswered }}</p>
+                  <p class="text-body-2 mb-2">{{ item.unanswered }}</p>
                   <VBtn
                     size="small"
                     variant="outlined"
                     prepend-icon="mdi-refresh"
-                    :disabled="busy"
-                    @click="retry(i)"
+                    :disabled="busy || !provider"
+                    @click="send(item.question, item.id)"
                   >
                     Reintentar
                   </VBtn>
                 </VAlert>
               </div>
-              <div v-else :ref="el => setTurnRef(el, i)" class="turn assistant">
+              <div v-if="item.answer" :ref="el => setTurnRef(el, item.id)" class="turn assistant">
                 <div class="avatar" aria-hidden="true">
                   <AssistantMark :size="18" />
                 </div>
-                <div class="turn-body">
-                  <!-- eslint-disable-next-line vue/no-v-html -- renderChatMarkdown drops raw HTML and non-http links -->
-                  <div class="answer cu-mobile-cards" v-html="m.html" />
-                  <AssistantBlocks v-if="m.blocks?.length" :blocks="m.blocks" class="mt-4" />
-                  <div class="turn-actions">
-                    <VBtn
-                      size="small"
-                      variant="text"
-                      :prepend-icon="copied === i ? 'mdi-check' : 'mdi-content-copy'"
-                      @click="copy(m, i)"
-                    >
-                      {{ copied === i ? 'Copiado' : 'Copiar' }}
-                    </VBtn>
-                    <span v-if="m.families?.length" class="consulted">
-                      Consultó
-                      <VIcon
-                        v-for="family in m.families"
-                        :key="family"
-                        :icon="FAMILY_ICON[family]"
-                        size="16"
-                        :aria-label="FAMILY_LABEL[family]"
-                        :title="FAMILY_LABEL[family]"
-                      />
-                    </span>
-                  </div>
-                  <div
-                    v-if="i === messages.length - 1 && !busy && m.followUps?.length"
-                    class="follow-ups"
-                  >
-                    <VBtn
-                      v-for="question in m.followUps"
-                      :key="question"
-                      variant="outlined"
-                      color="link"
-                      rounded="pill"
-                      append-icon="mdi-arrow-right"
-                      class="text-none"
-                      @click="send(question)"
-                    >
-                      {{ question }}
-                    </VBtn>
-                  </div>
-                </div>
+                <AssistantAnswer
+                  :answer="item.answer"
+                  :saved="!fresh.has(item.id)"
+                  :can-follow="i === turns.length - 1 && !busy && !!provider"
+                  @ask="send"
+                  @error="error = $event"
+                />
               </div>
             </template>
             <div v-if="busy" ref="busyRow" class="turn assistant">
@@ -282,7 +149,20 @@
           {{ error }}
         </VAlert>
 
-        <form :class="['composer', { docked: messages.length || busy }]" @submit.prevent="send()">
+        <AssistantConnect
+          v-if="!provider"
+          :pending-prompt="pendingPrompt"
+          :resuming="turns.length > 0 && !pendingPrompt"
+          :starting="starting"
+          :connecting-key="connectingKey"
+          @start="startPuter"
+          @gemini="connectGemini"
+        />
+        <form
+          v-else
+          :class="['composer', { docked: turns.length || busy }]"
+          @submit.prevent="send()"
+        >
           <VTextarea
             ref="draftRef"
             v-model="draft"
@@ -316,18 +196,6 @@
           />
         </form>
       </div>
-
-      <VAlert
-        v-if="error && !provider"
-        type="warning"
-        variant="tonal"
-        density="compact"
-        class="mt-3"
-        closable
-        @click:close="error = ''"
-      >
-        {{ error }}
-      </VAlert>
     </VCard>
   </Teleport>
   <VDialog
@@ -340,6 +208,15 @@
   >
     <div :id="stageId" class="chat-stage" />
   </VDialog>
+  <AssistantChats
+    v-model="listOpen"
+    :items="chats.list.value"
+    :current="turns.length ? chat.id : ''"
+    :home="chats.home.value"
+    :actions="chats"
+    @choose="choose"
+    @chosen="focusChat"
+  />
 </template>
 
 <script setup lang="ts">
@@ -349,18 +226,24 @@ import { AI_PROMPT_EXAMPLES, type AiPromptExample } from '~/utils/aiSearch'
 import { assistantDirectoryContext } from '~/utils/assistantDirectories'
 import { assistantCtaMessages } from '~/utils/assistantCtaMessages'
 import { readAssistantPrompt, type AssistantTopic } from '~/utils/assistantPrompt'
+import {
+  INTERRUPTED,
+  blankChat,
+  newChatId,
+  titleFrom,
+  type AssistantChat,
+  type ChatTurn,
+} from '~/utils/assistantChats'
+import { geminiTrace, modelHistory, staleNote, toGemini } from '~/utils/assistantHistory'
 import { trackStep } from '~/utils/assistantSteps'
-import { renderChatMarkdown } from '~/utils/chatMarkdown'
 import {
   FAMILY_ICON,
   buildChatBlocks,
   followUps,
   plainAnswer,
   toolFamily,
-  type ChatBlock,
   type ChatStep,
   type ToolCallRecord,
-  type ToolFamily,
 } from '~/utils/chatResults'
 import {
   CHAT_INSTRUCTIONS,
@@ -372,7 +255,6 @@ import {
   runChatTurn,
   toFunctionDeclarations,
   type FunctionDeclaration,
-  type GeminiContent,
   type McpTool,
 } from '~/utils/geminiChat'
 import { replaceUrlInPlace } from '~/utils/historyQuery'
@@ -383,7 +265,6 @@ import {
   puterError,
   runPuterTurn,
   toOpenAiTools,
-  type OpenAiMessage,
   type OpenAiTool,
   type PuterLike,
 } from '~/utils/puterChat'
@@ -485,28 +366,6 @@ watch(fullscreen, (on, was) => {
   })
 })
 
-interface ChatMessage {
-  role: 'user' | 'assistant'
-  text: string
-  html?: string
-  /** A question without an answer: why, as the visitor reads it. */
-  unanswered?: string
-  /** What the turn's tools returned, drawn as cards (utils/chatResults.ts). */
-  blocks?: ChatBlock[]
-  followUps?: string[]
-  /** The parts of the site it read, in the order it read them. */
-  families?: ToolFamily[]
-}
-
-const FAMILY_LABEL: Record<ToolFamily, string> = {
-  alquileres: 'alquileres',
-  autos: 'autos',
-  computadoras: 'computadoras',
-  productos: 'productos',
-  cambio: 'cotizaciones',
-  sitio: 'guías del sitio',
-}
-
 // Storage can throw (private mode, blocked site data): every access is guarded.
 const readStored = () => {
   try {
@@ -534,26 +393,24 @@ let turn: AbortController | null = null
 const provider = ref<'puter' | 'gemini' | null>(null)
 const starting = ref(false)
 const connectingKey = ref(false)
-const keyInput = ref('')
-const remember = ref(true)
 const busy = ref(false)
 const error = ref('')
 const draft = ref('')
-const messages = ref<ChatMessage[]>([])
 /** The tool calls of the turn being answered, as they happen. */
 const steps = ref<ChatStep[]>([])
-const copied = ref<number | null>(null)
 const announcement = ref('')
 const busyRow = ref<HTMLElement | null>(null)
-const turnRefs = new Map<number, HTMLElement>()
-const setTurnRef = (el: unknown, index: number) => {
-  if (el instanceof HTMLElement) turnRefs.set(index, el)
-  else turnRefs.delete(index)
+const turnRefs = new Map<string, HTMLElement>()
+const setTurnRef = (el: unknown, id: string) => {
+  if (el instanceof HTMLElement) turnRefs.set(id, el)
+  else turnRefs.delete(id)
 }
 const puterName = ref('')
 const model = ref('')
 /** A question brought from a directory (?q=): sent once, as soon as the chat is connected. */
 const pendingPrompt = ref(props.initialPrompt)
+/** The turn it belongs to, when it was already asked and the session had ended. */
+let pendingId: string | undefined
 
 let puter: PuterLike | null = null
 let apiKey = ''
@@ -562,8 +419,172 @@ let puterModels: string[] = [...PUTER_MODELS]
 let instructions = ''
 let declarations: FunctionDeclaration[] = []
 let openAiTools: OpenAiTool[] = []
-let geminiHistory: GeminiContent[] = []
-let puterHistory: OpenAiMessage[] = []
+
+// ── The conversation on screen, and the saved ones ──
+
+const chats = useAssistantChats()
+const chat = shallowRef<AssistantChat>(blankChat(Date.now()))
+const turns = computed(() => chat.value.turns)
+/** Answered since the page opened: the rest came from storage, with the prices of another moment. */
+const fresh = reactive(new Set<string>())
+const listOpen = ref(false)
+
+const barActions = computed(() => [
+  ...(chats.list.value.length || turns.value.length
+    ? [{ label: 'Conversaciones', icon: 'mdi-history', run: () => (listOpen.value = true) }]
+    : []),
+  ...(turns.value.length
+    ? [{ label: 'Nueva conversación', icon: 'mdi-plus', run: () => choose('') }]
+    : []),
+  ...(provider.value ? [{ label: 'Salir', icon: 'mdi-logout', run: leave }] : []),
+])
+
+/** Which conversation this tab had open, for a reload. '' is a new one, on purpose. */
+const OPEN_CHAT = 'cu_assistant_chat'
+function remembered(): string | null {
+  try {
+    return sessionStorage.getItem(OPEN_CHAT)
+  } catch {
+    return null
+  }
+}
+function remember(id: string) {
+  try {
+    sessionStorage.setItem(OPEN_CHAT, id)
+  } catch {
+    /* a reload starts a new conversation; this one is in the list */
+  }
+}
+
+/** Puts a conversation on screen. What this page already had of it stays: it knows more. */
+function show(next: AssistantChat) {
+  const mine = new Map(turns.value.map(turn => [turn.id, turn]))
+  chat.value = {
+    ...next,
+    turns: next.turns.map(turn => {
+      const own = mine.get(turn.id)
+      return own?.at === turn.at ? own : turn
+    }),
+  }
+  remember(next.turns.length ? next.id : '')
+}
+function setTurn(turn: ChatTurn) {
+  const rest = turns.value.filter(other => other.id !== turn.id)
+  chat.value = {
+    ...chat.value,
+    title: chat.value.title || titleFrom(turn.question),
+    updatedAt: turn.at,
+    turns: [...rest, turn],
+  }
+  remember(chat.value.id)
+}
+
+/**
+ * Saves the conversation on screen, in this browser and then in the account. The turn being answered
+ * is saved too, as cut: if the page closes now, the question is there with its «Reintentar».
+ */
+async function persist(upload: boolean) {
+  const saving = chat.value
+  const saved = await chats.save(saving)
+  if (!saved) return
+  if (chat.value === saving) show(saved)
+  if (!upload) return
+  const id = await chats.upload(saved.id)
+  // Deleted from another device meanwhile: what was asked after that has its own conversation.
+  if (id && id !== saved.id && chat.value.id === saved.id) await openChat(id)
+}
+
+function newChat() {
+  chat.value = blankChat(Date.now())
+  turnRefs.clear()
+  error.value = ''
+  remember('')
+}
+
+async function openChat(id: string): Promise<boolean> {
+  try {
+    const found = await chats.open(id)
+    if (!found) return false
+    if (chat.value.id !== found.id) turnRefs.clear()
+    show(found)
+    return true
+  } catch {
+    error.value = 'No se pudo abrir esa conversación. Revisá tu conexión y probá de nuevo.'
+    return false
+  }
+}
+
+/** From the list: a saved conversation, or '' for a new one. The one on screen is already saved. */
+async function choose(id: string) {
+  restoring = false
+  error.value = ''
+  if (!id) {
+    newChat()
+    if (!xs.value) nextTick(focusChat)
+    return
+  }
+  if (id === chat.value.id && turns.value.length) return
+  if (!(await openChat(id))) return
+  announcement.value = `Conversación abierta: ${chat.value.title}`
+  scrollToEnd()
+}
+/** To the box where one writes; before connecting there is none, and the bar has the chat's buttons. */
+function focusChat() {
+  if (draftRef.value) draftRef.value.focus()
+  else (toggleRef.value?.$el as HTMLElement | undefined)?.focus({ preventScroll: true })
+}
+function scrollToEnd() {
+  const last = turns.value[turns.value.length - 1]
+  if (last) scrollTo(() => turnRefs.get(last.id) ?? null, 'start')
+}
+
+/**
+ * On opening the page: the conversation this tab had, or the last one if it is from today. A question
+ * that arrives with the visitor starts its own. It may take a moment (the session, the account), so
+ * it gives up as soon as the visitor does anything.
+ */
+let restoring = !props.initialPrompt
+const RESTORE_WITHIN_MS = 6_000
+const RESUME_WITHIN_MS = 12 * 60 * 60_000
+const openedAt = Date.now()
+async function restore() {
+  if (!restoring || turns.value.length) return
+  const id = remembered()
+  if (id === '' || Date.now() - openedAt > RESTORE_WITHIN_MS || draft.value) {
+    restoring = false
+    return
+  }
+  const row = chats.list.value.find(item =>
+    id ? item.id === id : openedAt - item.updatedAt < RESUME_WITHIN_MS
+  )
+  if (!row) return
+  restoring = false
+  await openChat(row.id)
+}
+
+/** What another tab or device did to the conversation on screen: it grew, got a name, was deleted. */
+let listed = ''
+async function followList() {
+  const { id, updatedAt, renamedAt } = chat.value
+  if (busy.value || !turns.value.length) return
+  const row = chats.list.value.find(item => item.id === id)
+  if (row) {
+    listed = id
+    if (row.updatedAt > updatedAt || row.renamedAt > renamedAt) await openChat(id)
+  } else if (listed === id) newChat()
+}
+watch(chats.list, async () => {
+  await restore()
+  await followList()
+})
+watch(busy, () => void followList())
+
+/** Signing out, or into another account: its conversation leaves the screen with it. */
+watch(chats.account, (_, before) => {
+  if (!before) return
+  turn?.abort(new TurnStopped())
+  newChat()
+})
 
 // One question about the site first: it is what the assistant does that a directory filter cannot.
 // Then one per directory, and the market the site is named after.
@@ -603,13 +624,16 @@ const suggestions = computed(() => {
   ].slice(0, 6)
 })
 
-// A new directory link may reuse this component. Preserve a running conversation and let the
+// A new directory link may reuse this component. Preserve a running answer and let the
 // visitor send the new question explicitly when already connected.
 watch(
   () => props.initialPrompt,
   value => {
     const question = readAssistantPrompt(value)
     if (!question) return
+    restoring = false
+    // The question starts its own conversation; the one on screen is in the list.
+    if (!busy.value) newChat()
     if (provider.value) draft.value = question
     else pendingPrompt.value = question
   }
@@ -680,7 +704,7 @@ async function startPuter() {
   }
 }
 
-async function connectGemini(key = keyInput.value.trim()) {
+async function connectGemini(key: string, keep = false) {
   if (!key) return
   connectingKey.value = true
   error.value = ''
@@ -691,8 +715,7 @@ async function connectGemini(key = keyInput.value.trim()) {
     geminiModels = available
     apiKey = key
     model.value = available[0]!
-    keyInput.value = ''
-    if (remember.value) writeStored(key)
+    if (keep) writeStored(key)
     provider.value = 'gemini'
     sendPending()
   } catch (e) {
@@ -705,15 +728,21 @@ async function connectGemini(key = keyInput.value.trim()) {
   }
 }
 
-async function send(text = draft.value) {
-  const userText = text.trim()
-  if (!userText || busy.value || !provider.value) return
-  if (xs.value && autoExpand && !fullscreen.value && !messages.value.length) enterFullscreen()
-  if (userText === draft.value.trim()) draft.value = ''
+async function send(text = draft.value, id = newChatId()) {
+  const question = text.trim()
+  if (!question || busy.value || !provider.value) return
+  restoring = false
+  const before = turns.value.filter(other => other.id !== id)
+  if (xs.value && autoExpand && !fullscreen.value) enterFullscreen()
+  if (question === draft.value.trim()) draft.value = ''
   error.value = ''
-  messages.value.push({ role: 'user', text: userText })
+  const askedAt = Date.now()
+  const asked = { id, question, askedAt, at: askedAt }
+  setTurn(asked)
+  const chatId = chat.value.id
   busy.value = true
   steps.value = []
+  void persist(false)
   scrollTo(() => busyRow.value, 'nearest')
   // Every call of the turn is kept twice: as a progress line while it runs, and with its
   // structured result for the cards drawn under the answer.
@@ -743,75 +772,94 @@ async function send(text = draft.value) {
       throw e
     }
   }
-  const contextualInstructions = [instructions, assistantDirectoryContext(props.sourceTopic)]
+  const contextualInstructions = [
+    instructions,
+    assistantDirectoryContext(props.sourceTopic),
+    staleNote(before, askedAt),
+  ]
     .filter(Boolean)
     .join('\n\n')
+  /** Later than the question even within its millisecond: the newest version of a turn is the one kept. */
+  const later = () => Math.max(Date.now(), askedAt + 1)
+  /** False when the visitor signed out meanwhile: the answer belongs to a chat that left. */
+  const onScreen = () => chat.value.id === chatId
   try {
-    let answer: string
-    if (provider.value === 'puter' && puter) {
-      const result = await runPuterTurn({
-        puter,
-        models: puterModels,
-        messages: puterHistory,
-        userText,
-        system: contextualInstructions,
-        tools: openAiTools,
-        callTool,
-        guard,
-      })
-      puterHistory = result.messages
-      model.value = result.model
-      answer = result.text
-    } else {
-      const result = await runChatTurn({
-        fetch: browserFetch,
-        apiKey,
-        models: geminiModels,
-        history: geminiHistory,
-        userText,
-        systemInstruction: contextualInstructions,
-        declarations,
-        callTool,
-        guard,
-      })
-      geminiHistory = result.history
-      model.value = result.model
-      answer = result.text
-    }
-    answer ||= 'No tengo una respuesta para eso; probá reformularlo.'
+    const { text: said, trace } =
+      provider.value === 'puter' && puter ? await askPuter(before) : await askGemini(before)
+    if (!onScreen()) return
+    const answer = said || 'No tengo una respuesta para eso; probá reformularlo.'
     const blocks = buildChatBlocks(calls, answer)
-    messages.value.push({
-      role: 'assistant',
-      text: answer,
-      html: renderChatMarkdown(answer),
-      blocks,
-      followUps: followUps(blocks, userText),
-      families: [...new Set(calls.map(call => toolFamily(call.name)))],
+    const at = later()
+    fresh.add(id)
+    setTurn({
+      ...asked,
+      at,
+      answer: {
+        text: answer,
+        at,
+        model: `${provider.value}:${model.value}`,
+        blocks,
+        followUps: followUps(blocks, question),
+        families: [...new Set(calls.map(call => toolFamily(call.name)))],
+        trace,
+      },
     })
-    const index = messages.value.length - 1
     const shown = blocks.length
       ? ` Debajo, ${blocks.length === 1 ? 'un bloque' : `${blocks.length} bloques`} con lo que encontró.`
       : ''
     announcement.value = `${plainAnswer(answer)}${shown}`
     // A long answer with cards is read from its top, not from its last line.
-    scrollTo(() => turnRefs.get(index) ?? null, 'start')
+    scrollTo(() => turnRefs.get(id) ?? null, 'start')
   } catch (e) {
+    if (!onScreen()) return
     const reason = e instanceof Error ? e.message : String(e)
     if (e instanceof PuterChatError && e.needsSignIn) {
       // Back to the button: the question waits there and is sent as soon as the visitor is in.
-      messages.value.pop()
-      pendingPrompt.value = userText
-      error.value = reason
+      pendingPrompt.value = question
+      pendingId = id
       puter?.auth.signOut()
       provider.value = null
-    } else {
-      messages.value[messages.value.length - 1]!.unanswered = reason
-      announcement.value = `${reason} Tu pregunta quedó sin respuesta; podés reintentar.`
     }
+    setTurn({ ...asked, at: later(), unanswered: reason })
+    announcement.value = `${reason} Tu pregunta quedó sin respuesta; podés reintentar.`
   } finally {
     turn = null
     busy.value = false
     steps.value = []
+    if (onScreen()) void persist(true)
+  }
+
+  async function askPuter(previous: ChatTurn[]) {
+    const history = modelHistory(previous, `puter:${puterModels[0]}`)
+    const result = await runPuterTurn({
+      puter: puter!,
+      models: puterModels,
+      messages: history,
+      userText: question,
+      system: contextualInstructions,
+      tools: openAiTools,
+      callTool,
+      guard,
+    })
+    model.value = result.model
+    // The conversation starts with the instructions, and ends the history with the question.
+    return { text: result.text, trace: result.messages.slice(history.length + 2) }
+  }
+  async function askGemini(previous: ChatTurn[]) {
+    const history = toGemini(modelHistory(previous, `gemini:${geminiModels[0]}`))
+    const result = await runChatTurn({
+      fetch: browserFetch,
+      apiKey,
+      models: geminiModels,
+      history,
+      userText: question,
+      systemInstruction: contextualInstructions,
+      declarations,
+      callTool,
+      guard,
+    })
+    model.value = result.model
+    return { text: result.text, trace: geminiTrace(result.history, history.length + 1) }
   }
 }
 
@@ -822,33 +870,14 @@ function stop() {
   if (!xs.value) nextTick(() => draftRef.value?.focus())
 }
 
-onBeforeUnmount(() => turn?.abort(new TurnStopped()))
-
-/** Asks an unanswered question again, as the last one of the conversation. */
-function retry(index: number) {
-  const message = messages.value[index]
-  if (busy.value || !message?.unanswered) return
-  messages.value.splice(index, 1)
-  void send(message.text)
-}
-
-async function copy(message: ChatMessage, index: number) {
-  try {
-    await navigator.clipboard.writeText(message.text)
-    copied.value = index
-    setTimeout(() => {
-      if (copied.value === index) copied.value = null
-    }, 2000)
-  } catch {
-    error.value = 'No se pudo copiar; seleccioná el texto y copialo a mano.'
-  }
-}
+onBeforeUnmount(() => turn?.abort(new TurnStopped(INTERRUPTED)))
 
 function sendPending() {
   const text = pendingPrompt.value
   if (!text) return
   pendingPrompt.value = ''
-  void send(text)
+  void send(text, pendingId)
+  pendingId = undefined
   // A reload must not ask again on the visitor's quota. history.replaceState keeps the router's
   // state and does not scroll, unlike router.replace.
   try {
@@ -872,14 +901,6 @@ function scrollTo(target: () => HTMLElement | null, block: ScrollLogicalPosition
   })
 }
 
-function reset() {
-  geminiHistory = []
-  puterHistory = []
-  messages.value = []
-  turnRefs.clear()
-  error.value = ''
-}
-
 function leave() {
   fullscreen.value = false
   if (provider.value === 'puter') puter?.auth.signOut()
@@ -887,13 +908,12 @@ function leave() {
   apiKey = ''
   puterModels = [...PUTER_MODELS]
   provider.value = null
-  reset()
+  newChat()
 }
 
 onMounted(async () => {
   const stored = readStored()
   if (stored) {
-    remember.value = true
     await connectGemini(stored)
     return
   }
@@ -914,12 +934,6 @@ onMounted(async () => {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 16px;
   overflow: visible;
-}
-.pending {
-  background: rgba(var(--v-theme-primary), 0.08);
-  border-radius: 8px;
-  padding: 12px 16px;
-  overflow-wrap: anywhere;
 }
 
 /* ── The connected chat ── */
@@ -946,11 +960,20 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
   font-size: 1rem;
   font-weight: 700;
   color: rgb(var(--v-theme-on-surface));
 }
+/* One line, cut: the whole name is in the list. */
+.chat-title-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .chat-title :deep(svg) {
+  flex-shrink: 0;
   color: rgb(var(--v-theme-link));
 }
 /* Stuck under the app bar once there is a conversation to scroll, like the composer at the bottom:
@@ -1114,69 +1137,6 @@ onMounted(async () => {
   min-width: 0;
   padding-top: 4px;
 }
-.answer {
-  max-width: 72ch;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.answer :deep(p) {
-  margin: 0 0 8px;
-}
-.answer :deep(p:last-child) {
-  margin-bottom: 0;
-}
-.answer :deep(ul),
-.answer :deep(ol) {
-  margin: 0 0 8px;
-  padding-left: 1.2rem;
-}
-.answer :deep(li + li) {
-  margin-top: 4px;
-}
-.answer :deep(h3),
-.answer :deep(h4) {
-  margin: 16px 0 4px;
-  font-size: 1rem;
-  font-weight: 700;
-}
-/* On a phone the rows stack (`cu-mobile-cards`); from 600px the table has its columns. */
-.answer :deep(table) {
-  width: 100%;
-  border-collapse: collapse;
-  margin-bottom: 8px;
-  font-variant-numeric: tabular-nums;
-}
-.answer :deep(th),
-.answer :deep(td) {
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  padding: 4px 8px;
-}
-.answer :deep(a),
-.chat-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-}
-.turn-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-.consulted {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.66);
-}
-.follow-ups {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
 .chat-error {
   margin-top: 16px;
 }
@@ -1217,6 +1177,8 @@ onMounted(async () => {
   overflow: hidden;
 }
 .is-fullscreen .connect {
+  flex-shrink: 0;
+  max-height: 60%;
   overflow-y: auto;
   padding: 24px var(--gutter);
 }

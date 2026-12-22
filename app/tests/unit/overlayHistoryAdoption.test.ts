@@ -32,6 +32,8 @@ const ADOPTION: readonly string[] = Object.freeze([
   'components/bankos/DiscountAlertsDialog.vue',
   // El popup de compartir de todo el sitio: mismo defecto, medido en descuentos.
   'components/ShareButtons.vue',
+  // Las conversaciones del asistente: sobre el chat a pantalla completa, Atrás cierra sólo la lista.
+  'components/assistant/Chats.vue',
 ])
 
 /** Lo usan sin ser un overlay de Vuetify: no hay `closeOnBack` que apagar. */

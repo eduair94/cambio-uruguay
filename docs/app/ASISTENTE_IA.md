@@ -14,8 +14,9 @@ privados ni direcciones de referencia.
 
 En movilidad el CTA está junto a los filtros y resultados de `EquiparDirectorio`.
 Los chips activos arman la pregunta en español, inglés o portugués. Al conectarse
-se envía una vez y se retira `q` de la barra del navegador. Si llega otra pregunta
-con una conversación abierta, se deja en el editor para que el visitante la envíe.
+se envía una vez y se retira `q` de la barra del navegador. Una pregunta que llega por
+enlace empieza su propia conversación; si ya estaba conectado, queda en el editor para que
+el visitante la envíe. La que estaba abierta sigue en la lista.
 
 No se necesita otro servidor MCP: ambos proveedores del chat usan el servidor
 existente con todos sus toolsets, incluido `productos`. El contexto inicial indica
@@ -48,3 +49,46 @@ siempre y el envío apagado. Eran tres cosas:
 Al volver del segundo plano, un pedido viejo tiene 15 s para dar señales y después se repite UNA vez,
 conservando las búsquedas ya hechas (todas sólo leen). Una herramienta que falla se le cuenta a la IA; un
 turno detenido, no. Una sesión de Puter caída vuelve al botón «Empezar» con la pregunta guardada.
+
+## Las conversaciones se guardan
+
+Desde el 22/12/2026. Antes vivían en la memoria de la página: recargar o tocar «Nueva conversación» las
+perdía. `utils/assistantChats.ts` define la forma, `assistantChatDb.ts` el navegador,
+`assistantChatSync.ts` las reglas entre navegador y cuenta, y `composables/useAssistantChats.ts` las
+conecta con la sesión y las otras pestañas.
+
+**La unidad es el turno**, no el mensaje: una pregunta y, si llegó, su respuesta (texto, tarjetas y lo
+que el modelo necesita para seguir). Dos copias de una conversación se juntan turno por turno, y de cada
+turno queda la versión más nueva. Por eso dos pestañas o dos dispositivos no se pisan. El turno se guarda
+al preguntar, como cortado: si la página se cierra ahí, vuelve con la pregunta y «Reintentar».
+
+**Dónde.** Siempre en el navegador (IndexedDB `cu-assistant`; en localStorage no entran). Con una cuenta
+del sitio, también en ella: APP DB `assistantchats`, un documento por conversación, `/api/me/chats`. Al
+entrar, lo de ese navegador pasa a la cuenta; al salir, las de la cuenta se borran de ahí. Una que no
+llegó a subir queda en el disco sin mostrarse hasta que vuelva la misma persona. Un invitado de Firebase
+es un navegador y no una persona: no tiene copia en el servidor.
+
+**Límites.**
+
+| Límite                  | Valor                                                                        | Por qué                                                                                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Conversaciones          | 50                                                                           | Una lista que se lee en una pantalla; la 51 borra la más vieja                                                                                    |
+| Peso de una             | 500 KB                                                                       | Un turno con tarjetas pesa 10–40 KB. Al pasarse suelta primero lo que sólo sirve al modelo, después las tarjetas y al final los turnos más viejos |
+| Turnos                  | 200                                                                          | Lo mismo, contado de otra forma                                                                                                                   |
+| Edad                    | 180 días sin uso                                                             | Precios y avisos de hace medio año no sirven; índice TTL en la base                                                                               |
+| Lo que recibe el modelo | 120.000 caracteres, y los resultados de herramientas de los últimos 6 turnos | Una conversación larga no gasta el cupo del visitante en cada pregunta                                                                            |
+
+**Quién la lee.** `chatOwner()` exige sesión y toda consulta lleva el `uid`; el id es un UUID validado y
+el cuerpo se guarda como texto, así que nada de lo que llega puede ser un operador de Mongo. El navegador
+manda además a qué cuenta le habla (`x-chat-owner`): si la sesión cambió en el medio, el servidor lo
+rechaza. Nada de esto se registra ni va a la analítica. Las claves nunca entran en una conversación.
+
+**Borrar** deja una marca sin texto, para que otra pestaña u otro dispositivo con una copia vieja no la
+reviva. Lo que se escribió en ella después de borrada sigue en una nueva. Un pedido de borrar la cuenta
+(hoy se hace a mano) incluye `assistantchats` por `uid`.
+
+**Seguir con el otro proveedor.** El historial se arma en cada pregunta desde los turnos
+(`utils/assistantHistory.ts`), en el formato del proveedor conectado. La firma de razonamiento de Gemini
+sólo se devuelve al modelo que la emitió y no se guarda. Si la conversación tiene más de una hora, las
+instrucciones avisan que los precios viejos hay que volver a consultarlos, y cada respuesta restaurada
+muestra la fecha en que se leyó.

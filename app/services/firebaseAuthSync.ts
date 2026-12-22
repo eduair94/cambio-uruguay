@@ -14,6 +14,7 @@ import { useBankosCardsStore } from '~/stores/bankosCards'
 import { useBankosFavoritesStore } from '~/stores/bankosFavorites'
 import { readPushDevice, revokeBrowserPush } from '~/services/firebaseMessagingApi'
 import { usePushNotifications } from '~/composables/usePushNotifications'
+import { forgetAccountChats, openChatStore } from '~/utils/assistantChatDb'
 
 export function createAuthStateSync(nuxtApp: NuxtApp): (fbUser: any | null) => Promise<void> {
   return nuxtApp.runWithContext(() => {
@@ -28,6 +29,11 @@ export function createAuthStateSync(nuxtApp: NuxtApp): (fbUser: any | null) => P
 
     return async (fbUser: any | null) => {
       store.setUser(fbUser)
+      // The conversations with the assistant live in the account: they leave this browser with it,
+      // from whichever page the session ended.
+      void openChatStore()
+        .then(chats => forgetAccountChats(chats, fbUser?.uid))
+        .catch(() => {})
       const device = readPushDevice()
       if (device && device.uid !== fbUser?.uid) {
         // Account changes must not silently reuse a previous account's device consent.

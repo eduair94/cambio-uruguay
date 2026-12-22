@@ -115,6 +115,10 @@ export function puterError(error: unknown): PuterChatError {
     return new PuterChatError(
       'Se terminó el cupo gratuito de tu cuenta de Puter por este mes. Podés sumar crédito en Puter o usar tu propia clave gratuita de Gemini (opción de abajo).'
     )
+  if (/context.?(?:length|window)|too.?(?:long|large|many.?tokens)|maximum.?context/.test(text))
+    return new PuterChatError(
+      'La conversación quedó demasiado larga para la IA. Empezá una nueva: ésta queda guardada.'
+    )
   if (/closed|cancel|popup|window/.test(text))
     return new PuterChatError(
       'Se cerró la ventana de ingreso. Tocá «Empezar» para intentar de nuevo.',
@@ -255,7 +259,8 @@ async function chat(opts: PuterTurnOptions, conversation: OpenAiMessage[], allow
   throw new PuterChatError('No hay un modelo disponible en Puter en este momento.')
 }
 
-const parseArgs = (raw: string): Record<string, unknown> => {
+/** The arguments a model wrote for a tool; anything but an object is no arguments. */
+export const parseArgs = (raw: string): Record<string, unknown> => {
   try {
     const value = JSON.parse(raw || '{}')
     return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
