@@ -51,7 +51,18 @@
               v-bind="field"
               class="rental-search__wide"
             />
+            <!-- Con barrios elegidos sólo se ven ésos, así que excluir los demás no cambia nada:
+                 alguien eligió Parque Batlle y después excluyó 70 barrios de a uno (Clarity,
+                 22/12/2026). El campo vuelve si no hay ninguno elegido o si ya traía exclusiones. -->
+            <p
+              v-if="draft.neighborhoods.length"
+              class="rental-search__wide text-body-2 text-medium-emphasis ma-0"
+              data-testid="rental-only-chosen-neighborhoods"
+            >
+              {{ t('onlyChosenNeighborhoods') }}
+            </p>
             <VAutocomplete
+              v-if="!draft.neighborhoods.length || draft.excludeNeighborhoods.length"
               v-model="draft.excludeNeighborhoods"
               :items="excludeNeighborhoodItems"
               :custom-filter="rentalTextMatches"
