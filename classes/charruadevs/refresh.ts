@@ -8,7 +8,7 @@ import { buildSnapshot } from "./analyze";
 import { classifyComments, classifyPosts, CLASSIFIER_MODEL } from "./classify";
 import { isCandidateComment, isGone, isMarketThread } from "./filter";
 import { fetchFred } from "./fred";
-import { fetchRange } from "./harvest";
+import { ArcticUnavailableError, fetchRange } from "./harvest";
 import { lexCounts } from "./lexicon";
 import { fetchInfoLive } from "../reddit";
 import * as store from "./store";
@@ -26,6 +26,8 @@ export interface RefreshReport {
   texts: number;
   wrote: boolean;
   reason?: string;
+  /** La fuente está caída y lo publicado todavía es reciente: día perdido, no una falla nuestra. */
+  sourceDown?: boolean;
 }
 
 const DAY = 86400000;
@@ -36,6 +38,19 @@ const threadOf = (c: { link_id?: string }) => (c.link_id || "").replace("t3_", "
 /** Un snapshot con 10 % menos de textos que el guardado es una corrida rota, no una noticia. */
 export function isThin(texts: number, previous: number): boolean {
   return previous > 0 && texts < previous * 0.9;
+}
+
+/** Días sin una corrida buena que se toleran con Arctic Shift caído antes de fallar. */
+export const OUTAGE_GRACE_DAYS = 7;
+
+/**
+ * Con Arctic Shift caído (CAMBIO-URUGUAY-BACKEND-1T, 22/12/2026: 500 «Technical difficulties» en
+ * todos los subreddits) saltear el día no pierde nada: cada corrida relee los dos últimos meses. Pero
+ * sólo dentro de la gracia; pasada, o sin saber cuándo fue la última buena, la corrida falla.
+ */
+export function outageTolerated(lastRunAt: string | undefined, now: Date): boolean {
+  const age = now.getTime() - Date.parse(lastRunAt ?? "");
+  return age >= 0 && age <= OUTAGE_GRACE_DAYS * DAY;
 }
 
 function monthBounds(now: Date): { from: number; to: number; months: string[] } {
@@ -228,7 +243,14 @@ export async function runRefresh(
   } else {
     const stored = await store.loadState();
     if (!stored) throw new Error("sin estado en charruadevssnapshots: sembrar primero con --seed <dir>");
-    state = await daily(stored, now, report);
+    try {
+      state = await daily(stored, now, report);
+    } catch (err) {
+      if (!(err instanceof ArcticUnavailableError) || !outageTolerated(stored.lastRunAt, now)) throw err;
+      report.sourceDown = true;
+      report.reason = `${err.message}; se conserva lo publicado (última corrida buena: ${stored.lastRunAt})`;
+      return report;
+    }
   }
 
   const [rows, quotePool, previous, freshFred] = await Promise.all([

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchRange } from "../../classes/charruadevs/harvest";
+import { ArcticUnavailableError, fetchRange } from "../../classes/charruadevs/harvest";
 
 const page = (items: Array<{ id: string; created_utc: number }>) =>
   new Response(JSON.stringify({ data: items }), { status: 200 });
@@ -71,6 +71,18 @@ describe("harvest", () => {
   it("still throws on a 422 that is not a timeout", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response('{"error":"invalid field"}', { status: 422 })));
     await expect(fetchRange("posts", 1, 2)).rejects.toThrow(/422/);
+  });
+
+  it("names an exhausted outage so the job can tell it from a bad query", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500 })));
+      const run = expect(fetchRange("posts", 1, 2)).rejects.toBeInstanceOf(ArcticUnavailableError);
+      await vi.advanceTimersByTimeAsync(200000);
+      await run;
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("throws on a 400 (a bad query must not look like an empty month)", async () => {
