@@ -6,7 +6,8 @@
 // the dependencies come from outside: the rules are tested without a browser or a server.
 import { ref, type Ref } from 'vue'
 import type { ChatHead, ChatRecord, ChatStore } from './assistantChatDb'
-import { forgetAccountChats } from './assistantChatDb'
+import { UNDO_WINDOW_MS, forgetAccountChats, sweepImages } from './assistantChatDb'
+import { imageIds, isImageData, type ChatPicture } from './assistantImages'
 import {
   MAX_CHATS,
   blankChat,
@@ -37,6 +38,8 @@ export interface ChatApi {
   ): Promise<{ goneAt: number } | { rev: number; chat?: unknown }>
   remove(owner: string, id: string): Promise<unknown>
   clear(owner: string): Promise<unknown>
+  image(owner: string, id: string): Promise<string | null>
+  putImage(owner: string, id: string, data: string): Promise<unknown>
 }
 
 export interface AssistantChatsOptions {
@@ -51,9 +54,6 @@ export interface RemovedChat {
   undo: () => Promise<void>
   commit: () => Promise<void>
 }
-
-/** Longer than the notice of useUndo (six seconds). */
-const UNDO_WINDOW_MS = 15_000
 
 export type ChatHome = 'account' | 'browser' | 'nowhere'
 
@@ -73,12 +73,23 @@ export function createAssistantChats({
   let settled = false
   /** What the account listed last: the chats of another device, before they are opened here. */
   let remote = new Map<string, RemoteSummary>()
+  /** The pictures of this visit, on disk or not. */
+  const pictures = new Map<string, string>()
+  const onDisk = new Set<string>()
+  /** This browser had no room for a picture, and there is no account to keep it. */
+  const noRoom = ref(false)
 
   const withChat = (
     record: ChatRecord,
     chat: AssistantChat,
     rest: Partial<ChatRecord>
-  ): ChatRecord => ({ ...record, ...rest, chat, summary: summaryOf(chat) })
+  ): ChatRecord => ({
+    ...record,
+    ...rest,
+    chat,
+    summary: summaryOf(chat),
+    images: imageIds(chat),
+  })
 
   const listed = (head: ChatHead) => head.owner === owner && !head.deletedAt
 
@@ -111,6 +122,64 @@ export function createAssistantChats({
         extra.has(head.id)
       )
         await store.update(head.id, () => null)
+    await sweepImages(store, now())
+  }
+
+  // ── The pictures ──
+
+  /** They reach the disk after the conversation that names them, so a full disk only loses the picture. */
+  async function saveImages(chat: AssistantChat) {
+    for (const id of imageIds(chat)) {
+      const data = pictures.get(id)
+      if (!data || onDisk.has(id)) continue
+      try {
+        await store.putImage(id, data)
+        onDisk.add(id)
+      } catch {
+        noRoom.value = !owner
+      }
+    }
+  }
+
+  /** Sends the ones the account does not have, after their conversation. Returns the ones it has. */
+  async function pushImages(account: string, chat: AssistantChat, already: string[] = []) {
+    const sent = new Set(already)
+    for (const id of imageIds(chat)) {
+      if (sent.has(id)) continue
+      const data = pictures.get(id) ?? (await store.image(id).catch(() => undefined))
+      // Not here: it is another device's, which sends it itself.
+      if (!data) continue
+      if (owner !== account) break
+      await api.putImage(account, id, data).catch(error => {
+        // Pushed out by newer ones, or not a picture for the server: trying again changes nothing.
+        if (![400, 404, 413].includes(error?.statusCode)) throw error
+      })
+      sent.add(id)
+    }
+    return [...sent]
+  }
+
+  /** The bytes of a picture, from this visit, the disk or the account; null when nobody has it. */
+  async function image(id: string): Promise<string | null> {
+    const mine = pictures.get(id) ?? (await store.image(id).catch(() => undefined))
+    if (isImageData(mine)) {
+      pictures.set(id, mine)
+      return mine
+    }
+    const account = owner
+    const theirs = account ? await api.image(account, id).catch(() => null) : null
+    if (owner !== account || !isImageData(theirs)) return null
+    pictures.set(id, theirs)
+    await store.putImage(id, theirs).then(
+      () => onDisk.add(id),
+      () => {}
+    )
+    return theirs
+  }
+
+  /** Takes in the pictures of a question about to be saved. */
+  function attach(added: ChatPicture[]) {
+    for (const { id, data } of added) pictures.set(id, data)
   }
 
   // ── The account ──
@@ -139,6 +208,9 @@ export function createAssistantChats({
       return (rest && (await save(rest))?.id) || ''
     }
     const merged = answer.chat ? readChat(answer.chat, now()) : null
+    // A picture that did not get there leaves the chat owing it: the next time tries again.
+    const sentImages = await pushImages(account, sent.chat, sent.sentImages).catch(() => null)
+    if (owner !== account) return id
     const saved = await store.update(id, current => {
       if (!current?.chat || current.deletedAt) return undefined
       const chat = merged ? mergeChats(current.chat, merged) : current.chat
@@ -146,7 +218,11 @@ export function createAssistantChats({
       const behind =
         current.summary.updatedAt !== sent.summary.updatedAt ||
         current.summary.renamedAt !== sent.summary.renamedAt
-      return withChat(current, chat, { rev: answer.rev, dirty: behind })
+      return withChat(current, chat, {
+        rev: answer.rev,
+        dirty: behind || !sentImages,
+        ...(sentImages ? { sentImages } : {}),
+      })
     })
     if (saved) remote.set(id, { ...saved.summary, rev: answer.rev })
     return id
@@ -183,6 +259,7 @@ export function createAssistantChats({
       else if (!remote.has(head.id)) await store.update(head.id, () => null)
       if (owner !== account) return
     }
+    await sweepImages(store, now())
     await changed()
   }
 
@@ -193,15 +270,20 @@ export function createAssistantChats({
   async function setOwner(uid: string) {
     if (settled && owner === uid) return
     settled = true
+    // The account's pictures leave with it; the guest's join the account that comes in.
+    if (owner) pictures.clear()
     owner = uid
     remote = new Map()
     home.value = homeOf(uid)
+    noRoom.value = false
     await forgetAccountChats(store, uid)
     if (uid)
       for (const head of await store.heads())
         if (!head.owner && owner === uid)
           await store.update(head.id, current =>
-            !current || current.deletedAt ? null : { ...current, owner: uid, rev: 0, dirty: true }
+            !current || current.deletedAt
+              ? null
+              : { ...current, owner: uid, rev: 0, dirty: true, sentImages: [] }
           )
     await prune()
     await changed()
@@ -260,6 +342,7 @@ export function createAssistantChats({
     } catch {
       // A full disk, or a browser that took the permission back: the account can still keep it.
       const kept = owner ? await api.put(owner, mine).catch(() => null) : null
+      if (kept) await pushImages(owner, mine).catch(() => {})
       home.value = kept ? 'account' : 'nowhere'
       return mine
     }
@@ -268,6 +351,7 @@ export function createAssistantChats({
       return rest && save(rest)
     }
     home.value = homeOf(owner)
+    if (saved?.chat) await saveImages(saved.chat)
     await prune()
     await changed()
     return saved?.chat ?? null
@@ -306,6 +390,7 @@ export function createAssistantChats({
         rev: current?.rev ?? 0,
         dirty: true,
         deletedAt: now(),
+        images: current?.images,
         summary: { ...(row ?? current?.summary ?? blankChat(now(), id)), title: '' },
       }
     })
@@ -316,6 +401,11 @@ export function createAssistantChats({
         await changed()
       },
       async commit() {
+        // Its pictures go now that it cannot be undone.
+        await store.update(id, current =>
+          current?.deletedAt ? { ...current, images: [] } : undefined
+        )
+        await sweepImages(store, now())
         if (!account || owner !== account) return
         await inLine(() => api.remove(account, id))
         remote.delete(id)
@@ -335,11 +425,29 @@ export function createAssistantChats({
           ...current,
           dirty: true,
           deletedAt: now(),
+          images: [],
         }))
+    pictures.clear()
+    await sweepImages(store, now())
     await changed()
   }
 
-  return { chats, home, refresh, sync, setOwner, open, save, upload, rename, remove, clear }
+  return {
+    chats,
+    home,
+    noRoom,
+    refresh,
+    sync,
+    setOwner,
+    open,
+    save,
+    upload,
+    rename,
+    remove,
+    clear,
+    attach,
+    image,
+  }
 }
 
 export type AssistantChats = ReturnType<typeof createAssistantChats>

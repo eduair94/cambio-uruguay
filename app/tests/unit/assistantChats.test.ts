@@ -235,3 +235,31 @@ it('los identificadores que genera son válidos, y un objeto o una ruta no', () 
   for (const bad of ['', 'corto', '../../etc/passwd', 'a'.repeat(65), { $gt: '' }, null])
     expect(isChatId(bad)).toBe(false)
 })
+
+describe('las imágenes que nombra una conversación', () => {
+  const read = (turn: object) =>
+    readChat(
+      { ...blankChat(NOW), turns: [{ id: 'turno-0001', askedAt: NOW, at: NOW, ...turn }] },
+      NOW
+    )?.turns[0]
+  const image = (n: number) => ({ id: `imagen-${n}`, width: 800, height: 600 })
+
+  it('una pregunta puede ser sólo una imagen, y una sin nada no es una pregunta', () => {
+    expect(read({ question: '', images: [image(1)] })!.images).toEqual([image(1)])
+    expect(read({ question: '', images: [] })).toBeUndefined()
+    expect(read({ question: '', images: [{ id: '../x' }] })).toBeUndefined()
+  })
+
+  it('se queda con el id y las medidas, tres como mucho', () => {
+    const images = [
+      { ...image(1), data: 'data:image/svg+xml,<svg onload=alert(1)>' },
+      { id: 'imagen-2', width: 'ancho', height: -5 },
+      ...[1, 3, 4, 5].map(image),
+    ]
+    expect(read({ question: '¿Y éste?', images })!.images).toEqual([
+      image(1),
+      { id: 'imagen-2', width: 1, height: 1 },
+      image(3),
+    ])
+  })
+})

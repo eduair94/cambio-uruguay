@@ -13,7 +13,10 @@
     <VCard
       ref="cardRef"
       variant="flat"
-      :class="['chat-card', fullscreen ? 'is-fullscreen' : 'pa-4']"
+      :class="['chat-card', fullscreen ? 'is-fullscreen' : 'pa-4', { 'is-dropping': dropping }]"
+      @dragover="onDrag"
+      @dragleave="onDragLeave"
+      @drop="onDrop"
     >
       <div class="chat">
         <div
@@ -91,7 +94,8 @@
           <div class="log">
             <template v-for="(item, i) in turns" :key="item.id">
               <div class="turn user">
-                <div class="bubble" data-notranslate>{{ item.question }}</div>
+                <AssistantImages v-if="item.images" :images="item.images" :load="chats.image" />
+                <div v-if="item.question" class="bubble" data-notranslate>{{ item.question }}</div>
                 <!-- The question stays where it was asked, with what happened and a way to ask again. -->
                 <VAlert
                   v-if="item.unanswered"
@@ -161,39 +165,57 @@
         <form
           v-else
           :class="['composer', { docked: turns.length || busy }]"
-          @submit.prevent="send()"
+          @submit.prevent="submit"
+          @paste="onPaste"
         >
-          <VTextarea
-            ref="draftRef"
-            v-model="draft"
-            label="Contale qué buscás"
-            rows="1"
-            auto-grow
-            max-rows="6"
-            density="comfortable"
-            variant="outlined"
-            hide-details
-            @keydown.enter.exact.prevent="send()"
+          <AssistantAttach
+            ref="attachRef"
+            v-model="pictures"
+            v-model:preparing="preparing"
+            @emptied="focusChat"
           />
-          <VBtn
-            v-if="busy"
-            variant="tonal"
-            color="primary"
-            size="large"
-            prepend-icon="mdi-stop"
-            data-testid="assistant-stop"
-            @click="stop"
-          >
-            Detener
-          </VBtn>
-          <VBtn
-            v-else
-            type="submit"
-            color="primary"
-            icon="mdi-send"
-            :disabled="!draft.trim()"
-            aria-label="Enviar"
-          />
+          <div class="composer-row">
+            <!-- On a phone «Detener» needs its place. -->
+            <VBtn
+              v-if="!(busy && xs)"
+              icon="mdi-image-plus-outline"
+              variant="text"
+              aria-label="Adjuntar una imagen"
+              title="Adjuntar una imagen"
+              @click="attachRef?.pick()"
+            />
+            <VTextarea
+              ref="draftRef"
+              v-model="draft"
+              label="Contale qué buscás"
+              rows="1"
+              auto-grow
+              max-rows="6"
+              density="comfortable"
+              variant="outlined"
+              hide-details
+              @keydown.enter.exact.prevent="submit"
+            />
+            <VBtn
+              v-if="busy"
+              variant="tonal"
+              color="primary"
+              size="large"
+              prepend-icon="mdi-stop"
+              data-testid="assistant-stop"
+              @click="stop"
+            >
+              Detener
+            </VBtn>
+            <VBtn
+              v-else
+              type="submit"
+              color="primary"
+              icon="mdi-send"
+              :disabled="!ready"
+              aria-label="Enviar"
+            />
+          </div>
         </form>
       </div>
     </VCard>
@@ -235,6 +257,7 @@ import {
   type ChatTurn,
 } from '~/utils/assistantChats'
 import { geminiTrace, modelHistory, staleNote, toGemini } from '~/utils/assistantHistory'
+import { askedText, imagesToResend, type ChatPicture } from '~/utils/assistantImages'
 import { trackStep } from '~/utils/assistantSteps'
 import {
   FAMILY_ICON,
@@ -396,6 +419,11 @@ const connectingKey = ref(false)
 const busy = ref(false)
 const error = ref('')
 const draft = ref('')
+/** The pictures of the question being written. */
+const pictures = ref<ChatPicture[]>([])
+const preparing = ref(false)
+const ready = computed(() => !preparing.value && !!(draft.value.trim() || pictures.value.length))
+const attachRef = ref<{ add: (files: File[]) => Promise<void>; pick: () => void } | null>(null)
 /** The tool calls of the turn being answered, as they happen. */
 const steps = ref<ChatStep[]>([])
 const announcement = ref('')
@@ -730,16 +758,68 @@ async function connectGemini(key: string, keep = false) {
   }
 }
 
-async function send(text = draft.value, id = newChatId()) {
+// ── Pictures ──
+
+/** Text copied from a document may bring a picture of itself along: there the text is what is meant. */
+function onPaste(event: ClipboardEvent) {
+  const files = [...(event.clipboardData?.files ?? [])]
+  if (!files.length || event.clipboardData?.getData('text/plain')) return
+  event.preventDefault()
+  void attachRef.value?.add(files)
+}
+const dropping = ref(false)
+const bringsFiles = (event: DragEvent) =>
+  !!provider.value && !!event.dataTransfer?.types.includes('Files')
+function onDrag(event: DragEvent) {
+  if (!bringsFiles(event)) return
+  event.preventDefault()
+  dropping.value = true
+}
+function onDragLeave(event: DragEvent) {
+  const card = cardRef.value?.$el as HTMLElement | undefined
+  if (!card?.contains(event.relatedTarget as Node | null)) dropping.value = false
+}
+function onDrop(event: DragEvent) {
+  dropping.value = false
+  if (!bringsFiles(event)) return
+  event.preventDefault()
+  void attachRef.value?.add([...event.dataTransfer!.files])
+}
+watch(chats.noRoom, full => {
+  if (full)
+    error.value =
+      'Este navegador no tiene lugar para guardar la imagen: la ves ahora, pero no cuando vuelvas.'
+})
+
+/** What is written, with its pictures. */
+function submit() {
+  if (!ready.value || busy.value || !provider.value) return
+  const attached = pictures.value
+  pictures.value = []
+  void send(draft.value, newChatId(), attached)
+}
+
+/** Asks `text`; with the id of a turn, asks it again with the pictures it had. */
+async function send(text: string, id = newChatId(), attached: ChatPicture[] = []) {
   const question = text.trim()
-  if (!question || busy.value || !provider.value) return
+  const images =
+    turns.value.find(other => other.id === id)?.images ??
+    attached.map(({ data: _, ...image }) => image)
+  if (!(question || images.length) || busy.value || !provider.value) return
   restoring = false
   const before = turns.value.filter(other => other.id !== id)
   if (xs.value && autoExpand && !fullscreen.value) enterFullscreen()
   if (question === draft.value.trim()) draft.value = ''
   error.value = ''
   const askedAt = Date.now()
-  const asked = { id, question, askedAt, at: askedAt }
+  const asked: ChatTurn = {
+    id,
+    question,
+    ...(images.length ? { images } : {}),
+    askedAt,
+    at: askedAt,
+  }
+  void chats.attach(attached)
   setTurn(asked)
   const chatId = chat.value.id
   busy.value = true
@@ -786,8 +866,9 @@ async function send(text = draft.value, id = newChatId()) {
   /** False when the visitor signed out meanwhile: the answer belongs to a chat that left. */
   const onScreen = () => chat.value.id === chatId
   try {
+    const asking = await guard(readPictures)
     const { text: said, trace } =
-      provider.value === 'puter' && puter ? await askPuter(before) : await askGemini(before)
+      provider.value === 'puter' && puter ? await askPuter(asking) : await askGemini(asking)
     if (!onScreen()) return
     const answer = said || 'No tengo una respuesta para eso; probá reformularlo.'
     const blocks = buildChatBlocks(calls, answer)
@@ -831,13 +912,31 @@ async function send(text = draft.value, id = newChatId()) {
     if (onScreen()) void persist(true)
   }
 
-  async function askPuter(previous: ChatTurn[]) {
-    const history = modelHistory(previous, `puter:${puterModels[0]}`)
+  /** What the model gets: the question with its pictures, and the last ones of the turns before. */
+  interface Asking {
+    userText: string
+    images: string[]
+    earlier: Map<string, string>
+  }
+  async function readPictures(): Promise<Asking> {
+    const read = async (ids: string[]) =>
+      (await Promise.all(ids.map(async picture => [picture, await chats.image(picture)]))).filter(
+        (entry): entry is [string, string] => !!entry[1]
+      )
+    const mine = await read(images.map(image => image.id))
+    return {
+      userText: askedText(asked, mine.length),
+      images: mine.map(([, data]) => data),
+      earlier: new Map(await read(imagesToResend(before, mine.length))),
+    }
+  }
+  async function askPuter({ earlier, ...question }: Asking) {
+    const history = modelHistory(before, `puter:${puterModels[0]}`, earlier)
     const result = await runPuterTurn({
       puter: puter!,
       models: puterModels,
       messages: history,
-      userText: question,
+      ...question,
       system: contextualInstructions,
       tools: openAiTools,
       callTool,
@@ -847,14 +946,14 @@ async function send(text = draft.value, id = newChatId()) {
     // The conversation starts with the instructions, and ends the history with the question.
     return { text: result.text, trace: result.messages.slice(history.length + 2) }
   }
-  async function askGemini(previous: ChatTurn[]) {
-    const history = toGemini(modelHistory(previous, `gemini:${geminiModels[0]}`))
+  async function askGemini({ earlier, ...question }: Asking) {
+    const history = toGemini(modelHistory(before, `gemini:${geminiModels[0]}`, earlier))
     const result = await runChatTurn({
       fetch: browserFetch,
       apiKey,
       models: geminiModels,
       history,
-      userText: question,
+      ...question,
       systemInstruction: contextualInstructions,
       declarations,
       callTool,
@@ -876,7 +975,7 @@ onBeforeUnmount(() => turn?.abort(new TurnStopped(INTERRUPTED)))
 
 function sendPending() {
   const text = pendingPrompt.value
-  if (!text) return
+  if (!text && !pendingId) return
   pendingPrompt.value = ''
   void send(text, pendingId)
   pendingId = undefined
@@ -1147,8 +1246,7 @@ onMounted(async () => {
    after the suggestions instead of covering them. */
 .composer {
   display: flex;
-  align-items: flex-end;
-  gap: 8px;
+  flex-direction: column;
   margin-top: 24px;
   padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
@@ -1158,6 +1256,16 @@ onMounted(async () => {
   position: sticky;
   bottom: 0;
   z-index: 2;
+}
+.composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+/* A picture dragged over the chat lands in the question. */
+.chat-card.is-dropping {
+  outline: 2px dashed rgb(var(--v-theme-primary));
+  outline-offset: -4px;
 }
 /* ── Full screen: a bar, a scrolling conversation and the composer, the way a messaging app is laid
    out. The column keeps the page's reading measure (880px) and the bars span the screen; the gutter

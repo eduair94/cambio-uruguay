@@ -6,6 +6,7 @@ import {
   type ChatHome,
 } from '~/utils/assistantChatSync'
 import type { AssistantChat, ChatSummary } from '~/utils/assistantChats'
+import type { ChatPicture } from '~/utils/assistantImages'
 
 const ENDPOINT = '/api/me/chats'
 const CHANNEL = 'cu-assistant-chats'
@@ -35,10 +36,19 @@ export function useAssistantChats() {
       authFetch(`${ENDPOINT}/${chat.id}`, { ...as(owner), method: 'PUT', body: chat }),
     remove: (owner, id) => authFetch(`${ENDPOINT}/${id}`, { ...as(owner), method: 'DELETE' }),
     clear: owner => authFetch(ENDPOINT, { ...as(owner), method: 'DELETE' }),
+    image: async (owner, id) =>
+      (await authFetch<{ data: string }>(`${ENDPOINT}/images/${id}`, as(owner))).data,
+    putImage: (owner, id, data) =>
+      authFetch(`${ENDPOINT}/images/${id}`, {
+        ...as(owner),
+        method: 'PUT',
+        body: { data },
+      }),
   }
 
   const list = ref<ChatSummary[]>([])
   const home = ref<ChatHome>('browser')
+  const noRoom = ref(false)
   const account = computed(() => {
     if (!auth.ready) return null
     return auth.user && !auth.user.isAnonymous ? auth.user.uid : ''
@@ -65,6 +75,7 @@ export function useAssistantChats() {
     })
     watch(chats.chats, value => (list.value = value), { flush: 'sync' })
     watch(chats.home, value => (home.value = value), { immediate: true, flush: 'sync' })
+    watch(chats.noRoom, value => (noRoom.value = value))
     await chats.refresh()
     return chats
   })
@@ -97,6 +108,7 @@ export function useAssistantChats() {
   return {
     list,
     home,
+    noRoom,
     account,
     open: async (id: string) => (await engine).open(id),
     save: async (chat: AssistantChat) => (await engine).save(chat),
@@ -104,5 +116,7 @@ export function useAssistantChats() {
     rename: async (id: string, name: string) => (await engine).rename(id, name),
     remove: async (id: string) => (await engine).remove(id),
     clear: async () => (await engine).clear(),
+    attach: async (pictures: ChatPicture[]) => (await engine).attach(pictures),
+    image: async (id: string) => (await engine).image(id),
   }
 }

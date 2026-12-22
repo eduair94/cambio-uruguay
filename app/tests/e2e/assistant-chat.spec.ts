@@ -14,7 +14,12 @@ async function simulate(page: Page, replies: object[]) {
         getUser: async () => ({ username: 'prueba' }),
         signOut: () => {},
       },
-      ai: { chat: async () => queue.shift() ?? new Promise(() => {}) },
+      ai: {
+        chat: async (messages: unknown) => {
+          ;(window as unknown as { asked: unknown }).asked = messages
+          return queue.shift() ?? new Promise(() => {})
+        },
+      },
     }
   }, replies)
   await page.route('https://mcp.cambio-uruguay.com/**', async route => {
@@ -186,3 +191,113 @@ test('una pregunta por enlace no pisa la conversación guardada, y Atrás cierra
   await expect(page.getByTestId('assistant-chats')).toBeHidden()
   await expect(page.locator('.bubble')).toHaveText('Segunda pregunta')
 })
+
+/** A phone's photo: bigger than what the models read, and saying where it was taken. */
+async function photo(page: Page): Promise<Buffer> {
+  const base64 = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 3000
+    canvas.height = 2000
+    const pen = canvas.getContext('2d')!
+    const sky = pen.createLinearGradient(0, 0, 3000, 2000)
+    sky.addColorStop(0, '#2b6cb0')
+    sky.addColorStop(1, '#f6e05e')
+    pen.fillStyle = sky
+    pen.fillRect(0, 0, 3000, 2000)
+    pen.fillStyle = '#c53030'
+    pen.fillRect(900, 900, 1200, 500)
+    return canvas.toDataURL('image/jpeg', 0.95).split(',')[1]!
+  })
+  const jpeg = Buffer.from(base64, 'base64')
+  const exif = Buffer.from('Exif\0\0GPS -34.9011 -56.1645', 'latin1')
+  const size = Buffer.alloc(2)
+  size.writeUInt16BE(exif.length + 2)
+  return Buffer.concat([
+    jpeg.subarray(0, 2),
+    Buffer.from([0xff, 0xe1]),
+    size,
+    exif,
+    jpeg.subarray(2),
+  ])
+}
+
+for (const { width, theme } of [
+  { width: 360, theme: 'light' },
+  { width: 1280, theme: 'dark' },
+] as const) {
+  test(`una imagen se achica, llega al modelo y sigue ahí al volver (${width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.addInitScript(mode => localStorage.setItem('cu_theme', mode), theme)
+    const shot = (name: string) =>
+      page.screenshot({ path: test.info().outputPath(`${name}-${width}.png`) })
+    const noScroll = async () =>
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+      ).toBe(true)
+    const question = '¿Cuánto vale un auto como este?'
+    await simulate(page, [says('Se parece a un Citroën C3.'), says('Sí, el rojo.')])
+    await page.goto('/asistente-ia', { waitUntil: 'domcontentloaded' })
+    const box = page.getByLabel('Contale qué buscás')
+    await expect(box).toBeVisible()
+    const input = page.getByTestId('assistant-image-input')
+
+    // A drawing that can carry code is refused, and says what works.
+    await input.setInputFiles({
+      name: 'dibujo.svg',
+      mimeType: 'image/svg+xml',
+      buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'),
+    })
+    await expect(page.getByTestId('assistant-image-error')).toContainText('JPG, PNG, WebP o GIF')
+
+    const buffer = await photo(page)
+    const file = { name: 'foto.jpg', mimeType: 'image/jpeg', buffer }
+    await input.setInputFiles([file, file])
+    await expect(page.getByTestId('assistant-image-error')).toHaveCount(0)
+    await expect(page.getByAltText('Imagen 2 para enviar')).toBeVisible()
+    await page.getByAltText('Imagen 2 para enviar').scrollIntoViewIfNeeded()
+    await shot('adjuntas')
+    await page.getByRole('button', { name: 'Quitar la imagen 2' }).click()
+    await expect(page.getByAltText('Imagen 2 para enviar')).toHaveCount(0)
+
+    await box.fill(question)
+    await box.press('Enter')
+    await expect(page.locator('.answer')).toContainText('Citroën C3')
+    await expect(page.getByAltText('Imagen 1 para enviar')).toHaveCount(0)
+    const url = await page.evaluate(() => {
+      const messages = (window as unknown as { asked: { content: unknown }[] }).asked
+      const parts = messages.flatMap(({ content }) =>
+        Array.isArray(content) ? (content as { image_url?: { url: string } }[]) : []
+      )
+      return parts.flatMap(part => part.image_url?.url ?? [])
+    })
+    expect(url).toHaveLength(1)
+    expect(url[0]).toMatch(/^data:image\/(?:webp|jpeg);base64,/)
+    const sent = Buffer.from(url[0]!.split(',')[1]!, 'base64')
+    expect(sent.length).toBeLessThan(600_000)
+    expect(sent.includes('GPS')).toBe(false)
+
+    const picture = page.getByTestId('assistant-image')
+    const pixels = () => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)
+    await expect(picture).toBeVisible()
+    await expect.poll(pixels).toBe(1568)
+
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await expect(page.locator('.bubble')).toHaveText(question)
+    await expect(picture).toBeVisible()
+    await expect.poll(pixels).toBe(1568)
+    await picture.evaluate(img => img.scrollIntoView({ block: 'center' }))
+    await shot('imagen-retomada')
+    await noScroll()
+
+    // Large, and back to the conversation.
+    await page.getByRole('button', { name: 'Ver la imagen 1 en grande' }).click()
+    const viewer = page.getByRole('dialog').filter({ has: page.locator('img') })
+    await expect(viewer).toBeVisible()
+    await shot('imagen-grande')
+    await page.keyboard.press('Escape')
+    await expect(viewer).toBeHidden()
+    await expect(page.locator('.bubble')).toHaveText(question)
+  })
+}

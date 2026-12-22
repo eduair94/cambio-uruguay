@@ -17,9 +17,11 @@ export const PUTER_SCRIPT = 'https://js.puter.com/v2/'
 
 /**
  * Best first. Flash-Lite 3.5 searched and answered well in the same loop; 2.5 Flash-Lite, cheaper,
- * asked questions instead of searching (measured 2026-09-21), so it is not offered.
+ * asked questions instead of searching (measured 2026-09-21), so it is not offered. All of them read
+ * pictures and call tools (Puter's catalogue, `/puterai/chat/models/details`, 2026-12-22): a model
+ * that does not read them cannot be here, or a question with a photo would lose it on the way.
  */
-export const PUTER_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gpt-5-nano']
+export const PUTER_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gpt-5.6-luna']
 
 export interface OpenAiToolCall {
   id: string
@@ -28,10 +30,11 @@ export interface OpenAiToolCall {
   /** Gemini 3 through the OpenAI-compatible API: `{ google: { thought_signature } }`. */
   extra_content?: { google?: { thought_signature?: string } }
 }
-/** Text, or a Puter-native tool_use block (see prepareForModel). */
+/** Text, a picture, or a Puter-native tool_use block (see prepareForModel). */
 export interface OpenAiContentBlock {
   type?: string
   text?: string
+  image_url?: { url: string }
   id?: string
   name?: string
   input?: Record<string, unknown>
@@ -76,6 +79,18 @@ export function toOpenAiTools(tools: McpTool[]): OpenAiTool[] {
       parameters: declaration.parametersJsonSchema,
     },
   }))
+}
+
+/** What the visitor sends: plain text, or text and pictures (data URLs). */
+export function userMessage(text: string, images: string[] = []): OpenAiMessage {
+  if (!images.length) return { role: 'user', content: text }
+  return {
+    role: 'user',
+    content: [
+      ...(text ? [{ type: 'text', text }] : []),
+      ...images.map(url => ({ type: 'image_url', image_url: { url } })),
+    ],
+  }
 }
 
 export function messageText(message: OpenAiMessage | undefined): string {
@@ -173,6 +188,8 @@ export interface PuterTurnOptions {
   /** The conversation so far (empty on the first turn). */
   messages: OpenAiMessage[]
   userText: string
+  /** The pictures sent with it, as data URLs. */
+  images?: string[]
   system: string
   tools: OpenAiTool[]
   callTool: (
@@ -275,7 +292,7 @@ export async function runPuterTurn(opts: PuterTurnOptions): Promise<PuterTurnRes
     { role: 'system', content: opts.system },
     ...opts.messages.filter(message => message.role !== 'system'),
   ]
-  conversation.push({ role: 'user', content: opts.userText })
+  conversation.push(userMessage(opts.userText, opts.images))
   const tools: string[] = []
   const maxRounds = opts.maxRounds ?? MAX_TOOL_ROUNDS
   for (let round = 0; round <= maxRounds; round++) {

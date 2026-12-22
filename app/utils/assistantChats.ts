@@ -11,13 +11,22 @@ export const CHAT_VERSION = 1
 /** One question and its answer. The unit two copies of a chat are merged by. */
 export interface ChatTurn {
   id: string
+  /** '' when the visitor sent only pictures. */
   question: string
+  images?: ChatImage[]
   askedAt: number
   /** Last change of the turn: asked, answered, cut. The newest of two copies wins. */
   at: number
   /** A question without an answer: why, as the visitor reads it. */
   unanswered?: string
   answer?: ChatAnswer
+}
+
+/** A picture the visitor sent. The chat only names it: its bytes are kept apart (utils/assistantImages.ts). */
+export interface ChatImage {
+  id: string
+  width: number
+  height: number
 }
 
 export interface ChatAnswer {
@@ -60,6 +69,7 @@ export type ChatSummary = Pick<
 export const MAX_CHATS = 50
 export const MAX_CHAT_BYTES = 500_000
 export const MAX_TURNS = 200
+export const MAX_TURN_IMAGES = 3
 export const CHAT_MAX_AGE_MS = 180 * 86_400_000
 /** Older turns keep their text and cards; the model reads them as question and answer. */
 export const TRACED_TURNS = 6
@@ -101,7 +111,7 @@ export const cleanTitle = (raw: unknown): string =>
 
 /** The first question, cut at a word: naming a chat does not cost the visitor a call to the model. */
 export function titleFrom(question: string): string {
-  const text = oneLine(question)
+  const text = oneLine(question) || 'Imagen'
   if (text.length <= 60) return text
   const cut = text.slice(0, 60)
   const space = cut.lastIndexOf(' ')
@@ -241,6 +251,21 @@ function readAnswer(raw: unknown, time: (value: unknown) => number): ChatAnswer 
   }
 }
 
+function readImages(raw: unknown): ChatImage[] {
+  const side = (value: unknown) => Math.min(Math.max(Math.round(Number(value)) || 1, 1), 10_000)
+  const images = new Map<string, ChatImage>()
+  for (const item of list(raw)) {
+    const image = record(item)
+    if (image && isChatId(image.id))
+      images.set(image.id, {
+        id: image.id,
+        width: side(image.width),
+        height: side(image.height),
+      })
+  }
+  return [...images.values()].slice(0, MAX_TURN_IMAGES)
+}
+
 /** A chat out of untrusted data, within every limit; null when it is not one. */
 export function readChat(raw: unknown, now: number): AssistantChat | null {
   const source = record(raw)
@@ -254,11 +279,13 @@ export function readChat(raw: unknown, now: number): AssistantChat | null {
   for (const item of list(source.turns).slice(-MAX_TURNS)) {
     const turn = record(item)
     const question = text(turn?.question, QUESTION_MAX).trim()
-    if (!turn || !isChatId(turn.id) || !question) continue
+    const images = readImages(turn?.images)
+    if (!turn || !isChatId(turn.id) || (!question && !images.length)) continue
     const answer = readAnswer(turn.answer, time)
     turns.set(turn.id, {
       id: turn.id,
       question,
+      ...(images.length ? { images } : {}),
       askedAt: time(turn.askedAt),
       at: time(turn.at),
       ...(answer ? { answer } : { unanswered: text(turn.unanswered, 400) || INTERRUPTED }),
