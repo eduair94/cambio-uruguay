@@ -292,7 +292,7 @@ async function read() {
   request = current
   void show('reading')
   try {
-    const { status, reading: answer } = await proof.send(pow =>
+    const { status, reading: received } = await proof.send(pow =>
       $fetch<UteBillResponse>('/api/solar/factura', {
         method: 'POST',
         body: { files: pages.value.map(page => page.dataUrl), website: website.value, pow },
@@ -301,6 +301,7 @@ async function read() {
       })
     )
     if (request !== current) return
+    const answer = withTotal(received)
     fill(answer)
     const state = uteBillReadingState(answer)
     problem.value = UTE_BILL_STATUS_MESSAGE[status]
@@ -339,6 +340,12 @@ const months = computed(() =>
 const tried = ref(false)
 const used = ref(false)
 
+/** Un total que no se leyó sale de las franjas. */
+const withTotal = (from: UteBillReading): UteBillReading => ({
+  ...from,
+  kwhTotal: from.kwhTotal ?? uteBillBandSum(from),
+})
+
 function fill(answer: UteBillReading) {
   Object.assign(draft, answer)
   for (const month of Object.keys(history)) history[month] = null
@@ -348,11 +355,8 @@ function fill(answer: UteBillReading) {
 
 /** Lo que se emite: el formulario por la misma lista de permitidos que la lectura. */
 const reading = computed<UteBillReading>(() => {
-  const clean = sanitizeUteBillReading({
-    ...draft,
-    monthlyKwh: months.value.map(month => ({ month, kwh: history[month] })),
-  })
-  return { ...clean, kwhTotal: clean.kwhTotal ?? uteBillBandSum(clean) }
+  const monthlyKwh = months.value.map(month => ({ month, kwh: history[month] }))
+  return withTotal(sanitizeUteBillReading({ ...draft, monthlyKwh }))
 })
 const doubts = computed(() => checkUteBillReading(reading.value))
 const missing = computed(() => missingUteBillFields(reading.value))
