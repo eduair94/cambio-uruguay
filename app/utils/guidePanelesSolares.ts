@@ -168,7 +168,7 @@ export const panelesSolaresGuide: Guide = {
     },
     {
       heading: 'En cuotas: la cuota le gana al ahorro',
-      body: `Con ${loan.kwhMonthly} kWh por mes, financiar todo en ${loan.months} cuotas sin interés ni comisión da ${pesos(loan.installmentUyu)} por mes y el ahorro es de ${pesos(loan.savingUyu)}. O sea que durante tres años ponés ${pesos(loan.installmentUyu - loan.savingUyu)} de tu bolsillo todos los meses: los paneles no «se pagan solos» mientras dura el préstamo. Itaú publica tasa cero en dólares a 24 y 36 meses con instaladores asociados. Preguntá la comisión y pedí por escrito el precio al contado: si al contado sale menos, esa diferencia es el interés. Con un préstamo común en pesos, a la tasa media de mercado, el plazo de este mismo ejemplo pasa de ${years(middle.years)} a ${years(loan.yearsAtPesoRate)}.`,
+      body: `Con ${loan.kwhMonthly} kWh por mes, financiar todo en ${loan.months} cuotas sin interés ni comisión da ${pesos(loan.installmentUyu)} por mes y el ahorro es de ${pesos(loan.savingUyu)}. O sea que durante tres años ponés ${pesos(loan.installmentUyu - loan.savingUyu)} de tu bolsillo todos los meses: los paneles no «se pagan solos» mientras dura el préstamo. Itaú publica cuotas sin interés en dólares, a 24 y 36 meses, con instaladores asociados. Preguntá la comisión y pedí por escrito el precio al contado: si al contado sale menos, esa diferencia es el interés. Con un préstamo común en pesos, a la tasa media de mercado, el plazo de este mismo ejemplo pasa de ${years(middle.years)} a ${years(loan.yearsAtPesoRate)}.`,
       links: [{ label: 'Compará préstamos', to: '/prestamos-uruguay' }],
     },
     {
@@ -273,7 +273,7 @@ export const panelesSolaresGuide: Guide = {
       publisher: 'Nexolar, tienda',
     },
     {
-      label: 'Financiación a tasa cero para energía solar',
+      label: 'Cuotas sin interés en dólares para energía solar',
       url: solarSourceUrl('itau-solar'),
       publisher: 'Itaú',
     },
