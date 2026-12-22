@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { carPartsRow } from '../../utils/carParts'
+import { CAR_PARTS_USED_SEARCH, carPartsRow, carPartsUsedOffers } from '../../utils/carParts'
+import { CAR_PART_PIECES } from '../../utils/carPartsTaxonomy'
 
 const valid = {
   ease: 'facil',
@@ -186,5 +187,27 @@ describe('informe por año y frases', async () => {
     expect(carPartsIndexPhrase(1.3)).toBe('salen 30 % más que los de un auto promedio')
     expect(carPartsStateText('sin_dato')).toBe('sin medir')
     expect(carPartsStateText('sin_oferta')).toBe('no se encontró')
+  })
+})
+
+describe('usadas publicadas hoy por pieza', () => {
+  const row = (piece: string, priceUyu: number | null, position: string | null = null) => ({
+    piece,
+    position,
+    priceUyu,
+  })
+  it('cuenta los avisos con precio y se queda con el más barato', () => {
+    expect(
+      carPartsUsedOffers([row('capot', 4500), row('capot', 3000), row('capot', null)])
+    ).toEqual([{ key: 'capot', count: 2, fromUyu: 3000 }])
+  })
+  it('un paragolpe trasero no es la oferta del delantero, y sin posición no se sabe cuál es', () => {
+    expect(
+      carPartsUsedOffers([row('paragolpes', 5000, 'trasero'), row('paragolpes', 900)])
+    ).toEqual([{ key: 'paragolpe_trasero', count: 1, fromUyu: 5000 }])
+  })
+  it('busca piezas que el directorio tiene', () => {
+    const known = CAR_PART_PIECES.map(piece => piece.slug)
+    for (const search of Object.values(CAR_PARTS_USED_SEARCH)) expect(known).toContain(search.pieza)
   })
 })

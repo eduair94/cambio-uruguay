@@ -42,7 +42,7 @@
         no está en esta lista. La pregunta al revés —<em>¿esta empresa SÍ está habilitada?</em>— se
         contesta en el
         <a :href="BCU_REGISTRY_URL" target="_blank" rel="noopener noreferrer">
-          registro de entidades del BCU </a
+          registro de entidades del BCU</a
         >, y ahí también hay un agujero: las plataformas de cripto todavía no tienen registro
         publicado, así que no las vas a encontrar ni entre las autorizadas ni entre las advertidas.
       </p>
@@ -98,7 +98,7 @@
             <p class="text-body-2 text-medium-emphasis mb-0">
               Todavía no pudimos leer la lista del BCU. Mientras tanto, consultala directamente en
               <a :href="BCU_WARNINGS_URL" target="_blank" rel="noopener noreferrer">
-                el sitio del Banco Central </a
+                el sitio del Banco Central</a
               >.
             </p>
           </VCard>
@@ -125,7 +125,7 @@
                   <span class="warn-date">{{ formatDate(w.date) }}</span>
                 </div>
                 <p class="warn-entities mb-1">{{ w.entities }}</p>
-                <p class="warn-title mb-2">“{{ verdictOf(w) }}”</p>
+                <p v-if="verdictOf(w)" class="warn-title mb-2">“{{ verdictOf(w) }}”</p>
                 <div class="d-flex align-center flex-wrap ga-3">
                   <a
                     :href="sourceLink(w)"
@@ -233,7 +233,7 @@ const asOfLabel = computed(() => {
  */
 function verdictOf(w: BcuWarning): string {
   const rest = w.title.startsWith(w.entities) ? w.title.slice(w.entities.length) : w.title
-  return rest.replace(/^[\s\-–—]+/, '').trim() || w.title
+  return rest.replace(/^[\s\-–—]+/, '').trim()
 }
 
 function formatDate(iso: string): string {

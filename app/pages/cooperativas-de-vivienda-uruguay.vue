@@ -31,7 +31,7 @@
               <template v-if="urDisplay">
                 La UR que usa esta página es la lectura del BCU que publica
                 <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
-                  /indicadores </NuxtLink
+                  /indicadores</NuxtLink
                 >: {{ urDisplay }}.
               </template>
               <template v-else>
@@ -172,10 +172,10 @@
                 el préstamo hipotecario </NuxtLink
               >y en
               <NuxtLink :to="localePath('/comprar-o-alquilar-uruguay')" class="cu-link">
-                comprar o alquilar </NuxtLink
+                comprar o alquilar</NuxtLink
               >. Las demás páginas del tema están en
               <NuxtLink :to="localePath('/temas/comprar-vivienda-uruguay')" class="cu-link">
-                Comprar vivienda en Uruguay </NuxtLink
+                Comprar vivienda en Uruguay</NuxtLink
               >.
             </p>
           </section>

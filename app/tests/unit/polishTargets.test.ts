@@ -76,11 +76,19 @@ describe('las etiquetas de la tarjeta de aviso contrastan en el tema claro', () 
     })
   }
 
+  it.each(['success', 'error'])('--cu-%s-ink también llega a 4,5:1 sobre blanco', tone => {
+    const color = bodyOf(tokens, '.v-theme--light').match(
+      new RegExp(`--cu-${tone}-ink:\\s*(#[0-9a-fA-F]{6})`)
+    )?.[1]
+    expect(contrastOnWhite(color!)).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('el tema oscuro sigue tomando los colores del tema', () => {
     const dark = bodyOf(tokens, '.v-theme--dark')
     expect(dark).toMatch(/--cu-warning-ink:\s*rgb\(var\(--v-theme-warning\)\)/)
     expect(dark).toMatch(/--cu-info-ink:\s*rgb\(var\(--v-theme-info\)\)/)
-    expect(bodyOf(carCss, '.car-badge--deal')).toMatch(/rgb\(var\(--v-theme-success\)\)/)
+    expect(dark).toMatch(/--cu-success-ink:\s*rgb\(var\(--v-theme-success\)\)/)
+    expect(bodyOf(carCss, '.car-badge--deal')).toMatch(/var\(--cu-success-ink\)/)
   })
 })
 

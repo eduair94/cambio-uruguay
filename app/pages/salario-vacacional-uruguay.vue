@@ -622,7 +622,6 @@ useHead(() => ({
 .sources-note,
 .sim-note {
   max-width: 72ch;
-  margin-top: 0;
 }
 .callout-text,
 .note-text,
@@ -693,7 +692,7 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
 }
 .slip {
-  margin: 0;
+  margin-bottom: 0;
   display: grid;
   gap: 4px;
   max-width: 560px;

@@ -398,7 +398,9 @@ export function phoneModelProjection(doc: PhoneModelDoc): PhoneModelDoc {
 }
 
 /** Whole-peso UYU, grouped for `es-UY` — mirrors `equiparMoney`. */
-export const phoneMoney = (uyu: number): string => `$${Math.round(uyu).toLocaleString('es-UY')}`
+export const phoneMoney = (uyu: number): string =>
+  `$\u00A0${Math.round(uyu).toLocaleString('es-UY')}`
 
 /** Whole-dollar USD, grouped for `es-UY` (the site's own convention, not `en-US`'s comma). */
-export const phoneUsd = (usd: number): string => `US$${Math.round(usd).toLocaleString('es-UY')}`
+export const phoneUsd = (usd: number): string =>
+  `US$\u00A0${Math.round(usd).toLocaleString('es-UY')}`

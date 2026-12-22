@@ -99,7 +99,11 @@
           <div class="station-art art-vender" aria-hidden="true" />
           <h2 class="station-label">Vendés dólares</h2>
           <p class="station-figure">{{ noQuote ? '—' : uyu(r.pesosStart) }}</p>
-          <p class="station-meta">a {{ rate(quote.buy) }} · compra {{ quote.buyFrom }}</p>
+          <p class="station-meta">
+            {{
+              noQuote ? 'sin cotización de hoy' : `a ${rate(quote.buy)} · compra ${quote.buyFrom}`
+            }}
+          </p>
         </article>
 
         <VIcon class="trip-arrow" aria-hidden="true">mdi-arrow-right</VIcon>
@@ -108,7 +112,9 @@
           <div class="station-art art-rinde" aria-hidden="true" />
           <h2 class="station-label">Rinden {{ monthLabel(months, true) }}</h2>
           <p class="station-figure">{{ noQuote ? '—' : uyu(r.pesosEnd) }}</p>
-          <p class="station-meta">+ {{ uyu(r.interestUyu) }} · {{ rateNote }}</p>
+          <p class="station-meta">
+            <template v-if="!noQuote">+ {{ uyu(r.interestUyu) }} · </template>{{ rateNote }}
+          </p>
         </article>
 
         <VIcon class="trip-arrow" aria-hidden="true">mdi-arrow-right</VIcon>
@@ -118,7 +124,7 @@
           <h2 class="station-label">Volvés a dólares</h2>
           <p class="station-figure">{{ noQuote ? '—' : usdFmt(r.usdEnd) }}</p>
           <p class="station-meta">
-            {{ sellMeta }}
+            {{ noQuote ? 'sin cotización de hoy' : sellMeta }}
           </p>
         </article>
 
@@ -159,7 +165,7 @@
         <section class="scenario" aria-labelledby="scenario-h">
           <h2 id="scenario-h" class="scenario-title">¿Y si el dólar se mueve hasta que vuelvas?</h2>
           <VChipGroup v-model="move" column selected-class="chip-on" class="scenario-chips">
-            <VChip v-for="m in MOVE_OPTIONS" :key="m" :value="m" variant="outlined" size="large">
+            <VChip v-for="m in MOVE_OPTIONS" :key="m" :value="m" variant="outlined">
               {{ m === 0 ? 'Queda igual' : moveLabel(m, true) }}
             </VChip>
           </VChipGroup>
@@ -168,6 +174,7 @@
             :min="-10"
             :max="10"
             :step="0.5"
+            color="primary"
             thumb-label
             hide-details
             class="scenario-slider"
@@ -318,12 +325,9 @@
             <th scope="row" data-label="Opción">{{ row.label }}</th>
             <td data-label="Rendimiento">{{ row.rate === null ? '—' : pct(row.rate) }}</td>
             <td data-label="Pesos al final">{{ row.pesos === null ? '—' : uyu(row.pesos) }}</td>
-            <td data-label="Volvés con">{{ usdFmt(row.usdEnd) }}</td>
-            <td
-              data-label="Resultado"
-              :class="row.gain > 0 ? 'is-up' : row.gain < 0 ? 'is-down' : ''"
-            >
-              {{ signed(row.gain, usdFmt) }}
+            <td data-label="Volvés con">{{ row.usdEnd === null ? '—' : usdFmt(row.usdEnd) }}</td>
+            <td data-label="Resultado" :class="!row.gain ? '' : row.gain > 0 ? 'is-up' : 'is-down'">
+              {{ row.gain === null ? '—' : signed(row.gain, usdFmt) }}
             </td>
           </tr>
         </tbody>
@@ -339,8 +343,9 @@
           <p>
             Al vender dólares te pagan el precio de <strong>compra</strong> de la casa; al volver,
             pagás el de <strong>venta</strong>. Con el dólar quieto, la ida y vuelta inmediata ya
-            pierde esa diferencia. Hoy en {{ venue.name }} es {{ pct(r.spreadPct) }}, y el
-            rendimiento lo tiene que pagar antes de dejarte un peso de ganancia.
+            pierde esa diferencia<template v-if="!noQuote"
+              >: hoy en {{ venue.name }} es {{ pct(r.spreadPct) }}</template
+            >. El rendimiento lo tiene que pagar antes de dejarte un peso de ganancia.
           </p>
         </div>
         <div>
@@ -558,22 +563,23 @@ const toll = computed(() => tollSplit(days.value, r.value.recoveryDays))
 const compareRows = computed(() => {
   const prex = carryFor(prexRate.value || 0)
   const mp = carryFor(mpRate.value || 0)
+  // Sin cotización no hay resultado: con precio 0 la tabla decía que perdías todos tus dólares.
   return [
     {
       id: 'prex',
       label: 'Prex Inversión Violeta',
       rate: prexRate.value || 0,
-      pesos: prex.pesosEnd,
-      usdEnd: prex.usdEnd,
-      gain: prex.gainUsd,
+      pesos: noQuote.value ? null : prex.pesosEnd,
+      usdEnd: noQuote.value ? null : prex.usdEnd,
+      gain: noQuote.value ? null : prex.gainUsd,
     },
     {
       id: 'mp',
       label: 'Mercado Pago',
       rate: mpRate.value || 0,
-      pesos: mp.pesosEnd,
-      usdEnd: mp.usdEnd,
-      gain: mp.gainUsd,
+      pesos: noQuote.value ? null : mp.pesosEnd,
+      usdEnd: noQuote.value ? null : mp.usdEnd,
+      gain: noQuote.value ? null : mp.gainUsd,
     },
     {
       id: 'usd',
@@ -1164,7 +1170,7 @@ useHead(() => ({
 }
 
 .compare-table .is-down {
-  color: color-mix(in srgb, var(--loss) 80%, rgb(var(--v-theme-on-surface)));
+  color: color-mix(in srgb, var(--loss) 65%, rgb(var(--v-theme-on-surface)));
   font-weight: 700;
 }
 

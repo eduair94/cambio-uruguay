@@ -455,14 +455,14 @@ const signedUyu = (n: number): string =>
 const signedUsd = (n: number): string =>
   n > 0 ? `+ ${formatUSD(n, 0)}` : n < 0 ? `− ${formatUSD(-n, 0)}` : formatUSD(0, 0)
 
-const rateOrNone = (v: number | null): string => (v === null ? 'sin dato' : formatUYU(v))
+const atRate = (v: number | null): string => (v === null ? 'sin dato hoy' : `a ${formatUYU(v)}`)
 const perThousand = (v: number | null): string => (v === null ? 'sin dato' : formatUYU(v * 1000, 0))
 
 /** Las dos pizarras de la dirección: compras para vender, ventas para comprar. */
 const quotesLine = computed(() =>
   direction.value === 'comprar'
-    ? `Itaú vende a ${rateOrNone(itauSell.value)} · Prex a ${rateOrNone(prexSell.value)}`
-    : `Itaú compra a ${rateOrNone(itauBuy.value)} · Prex a ${rateOrNone(prexBuy.value)}`
+    ? `Itaú vende ${atRate(itauSell.value)} · Prex ${atRate(prexSell.value)}`
+    : `Itaú compra ${atRate(itauBuy.value)} · Prex ${atRate(prexBuy.value)}`
 )
 
 const todayRows = computed(() => {

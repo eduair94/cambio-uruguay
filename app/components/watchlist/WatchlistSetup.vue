@@ -519,7 +519,7 @@ function applyAdminZone() {
 .wl-error {
   margin: 8px 0 0;
   font-size: 0.8rem;
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 
 .wl-note {

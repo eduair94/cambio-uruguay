@@ -70,6 +70,7 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-list`           | sangría de una lista dentro del texto                                          |
 | `.cu-sources`        | lista «Fuentes» al pie (con `.cu-list`)                                        |
 | `.cu-sources-stack`  | fuentes como columna de enlaces sin viñetas                                    |
+| `.cu-band`           | cabecera azul con letra blanca (degradé `--cu-band-fill`, legible en los dos)  |
 | `.cu-num`            | cifra en tabla o desglose: tabular, a la derecha, sin cortar                   |
 | `.cu-term`           | un término de una fórmula                                                      |
 | `.cu-formula`        | la línea de una fórmula: términos y `.cu-formula-op` (operadores) en fila      |

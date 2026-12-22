@@ -44,7 +44,7 @@
         ciento) del precio del arrendamiento». Es un techo: se descuenta hasta donde llegue el
         impuesto del año y el excedente no se traslada ni se cobra.
       </p>
-      <VRow dense>
+      <VRow dense class="rent-credit-fields">
         <VCol cols="12" sm="6">
           <VTextField
             v-model="monthlyRentInput"
@@ -430,6 +430,12 @@ useHead(() => ({
 .rent-credit-intro,
 .rent-credit-block {
   max-width: 68ch;
+}
+
+/* La tarjeta tonal tiñe de azul todo lo que hereda color, y en oscuro la etiqueta del campo quedaba
+   en 3,5:1. */
+.rent-credit-fields {
+  color: rgb(var(--v-theme-on-surface));
 }
 
 .rent-credit-detail {

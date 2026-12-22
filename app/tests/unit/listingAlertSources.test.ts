@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   carAlertCandidate,
+  listingAlertInventoryUnchanged,
   matchListingAlertCandidates,
   motoAlertCandidate,
+  partAlertCandidate,
   readListingAlertInventory,
   saleAlertCandidate,
 } from '../../server/utils/listingAlertSources'
@@ -15,6 +17,8 @@ const mocks = vi.hoisted(() => ({
   saleFind: vi.fn(),
   saleAggregate: vi.fn(),
   saleMeta: vi.fn(),
+  partFind: vi.fn(),
+  partMeta: vi.fn(),
 }))
 /** Every query-builder method returns the same chain; `lean`/`option` resolve the rows. */
 const { chain, metaModel } = vi.hoisted(() => {
@@ -39,6 +43,10 @@ vi.mock('../../server/models/MotoCatalog', () => ({ MotoCatalogModel: { find: mo
 vi.mock('../../server/models/MotoCatalogMeta', () => ({
   MotoCatalogMetaModel: metaModel(mocks.motoMeta),
 }))
+vi.mock('../../server/models/CarPartListing', () => ({
+  CarPartListingModel: { find: mocks.partFind },
+}))
+vi.mock('../../server/models/CarPartMeta', () => ({ CarPartMetaModel: metaModel(mocks.partMeta) }))
 vi.mock('../../server/models/PropertySaleCatalog', () => ({
   PropertySaleCatalogModel: { find: mocks.saleFind, aggregate: mocks.saleAggregate },
   PropertySaleCatalogMetaModel: metaModel(mocks.saleMeta),
@@ -118,6 +126,100 @@ describe('listing alert candidates', () => {
       neighborhood: 'Pocitos',
       bedrooms: 2,
     })
+  })
+})
+
+const part = (over: Record<string, unknown> = {}) => ({
+  listingId: 'gil-123',
+  kind: 'pieza',
+  source: 'gil',
+  sellerName: 'Autopartes Gil',
+  title: 'Capot Fiat Uno 2010-2016',
+  url: 'https://autopartesgil.com/producto/capot-fiat-uno/',
+  system: 'carroceria',
+  piece: 'capot',
+  side: null,
+  position: null,
+  condition: 'usado',
+  price: 4500,
+  currency: 'UYU',
+  priceUyu: 4500,
+  brandSlug: 'fiat',
+  brand: 'Fiat',
+  modelSlugs: ['fiat-uno'],
+  modelNames: ['Uno'],
+  modelLabel: null,
+  yearFrom: 2010,
+  yearTo: 2016,
+  oem: null,
+  department: null,
+  ...over,
+})
+
+describe('car part alerts', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('says which car it fits and links the original advert', () => {
+    expect(partAlertCandidate(part())).toMatchObject({
+      id: 'part:gil-123',
+      title: 'Capot Fiat Uno 2010-2016',
+      price: { amount: 4500, currency: 'UYU' },
+      facts: ['Capot · Usado', 'Fiat Uno 2010 a 2016', 'Autopartes Gil'],
+      link: 'https://autopartesgil.com/producto/capot-fiat-uno/',
+    })
+  })
+  it('announces an advert without a price, and never a price that is a filler', () => {
+    expect(partAlertCandidate(part({ price: null, priceUyu: null }))?.price.amount).toBe(0)
+    expect(partAlertCandidate(part({ price: 1, priceUyu: null }))?.price.amount).toBe(0)
+  })
+  it.each([
+    'https://evil.example/capot',
+    'https://autopartesgil.com.evil.example/capot',
+    'http://autopartesgil.com/capot',
+    'https://www.facebook.com/profile/1',
+  ])('leaves %s out of the email', url => {
+    expect(partAlertCandidate(part({ url }))?.link).toBeUndefined()
+  })
+  it('reads the inventory by listingId and leaves the unpriced out of the price ledger', async () => {
+    mocks.partMeta.mockResolvedValue({ generatedAt: 'g1' })
+    mocks.partFind.mockReturnValue(
+      chain([part(), part({ listingId: 'fb-99', price: null, priceUyu: null })])
+    )
+    const inventory = await readListingAlertInventory('part-search')
+    expect(inventory.ids).toEqual(['part:fb-99', 'part:gil-123'])
+    expect([...(inventory.prices?.keys() ?? [])]).toEqual(['part:gil-123'])
+  })
+  it('matches with the filter of the page, restricted to the new adverts', async () => {
+    let filter: Record<string, unknown> = {}
+    mocks.partFind.mockImplementation((query: Record<string, unknown>) => {
+      filter = query
+      return chain([part()])
+    })
+    const found = await matchListingAlertCandidates(
+      'part-search',
+      { marca: 'fiat', pieza: 'capot' },
+      ['part:gil-123', 'car:ml-MLU1'],
+      now
+    )
+    expect(found.map(item => item.id)).toEqual(['part:gil-123'])
+    const [page, keys] = filter.$and as Record<string, unknown>[]
+    expect(keys).toEqual({ listingId: { $in: ['gil-123'] } })
+    expect(page!.$and).toContainEqual({ brandSlug: 'fiat' })
+    expect(page!.$and).toContainEqual({ freshUntil: { $gte: new Date(now).toISOString() } })
+    expect(page!.$and).toContainEqual({ unavailable: null })
+  })
+  it('knows when the directory was not published again since the last observation', async () => {
+    mocks.partMeta.mockResolvedValue({ generatedAt: 'g1' })
+    const seen = { algorithm: 'part-search-v1', sourceVersion: 'g1' }
+    expect(await listingAlertInventoryUnchanged('part-search', seen)).toBe(true)
+    expect(
+      await listingAlertInventoryUnchanged('part-search', { ...seen, sourceVersion: 'g0' })
+    ).toBe(false)
+    expect(
+      await listingAlertInventoryUnchanged('part-search', { ...seen, algorithm: 'older' })
+    ).toBe(false)
+    mocks.partMeta.mockResolvedValue(null)
+    expect(await listingAlertInventoryUnchanged('part-search', seen)).toBe(false)
   })
 })
 

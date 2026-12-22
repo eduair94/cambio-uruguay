@@ -431,7 +431,6 @@ useHead(() => ({
 .faq-answer,
 .calc-note {
   max-width: 72ch;
-  margin-top: 0;
 }
 
 .warn-card {

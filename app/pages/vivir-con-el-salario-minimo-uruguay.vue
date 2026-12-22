@@ -798,7 +798,7 @@ useHead({
   white-space: nowrap;
 }
 .smn-veredicto--cierra {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
   font-weight: 700;
 }
 .smn-veredicto--cierra-si {

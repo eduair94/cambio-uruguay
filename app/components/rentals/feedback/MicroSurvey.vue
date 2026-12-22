@@ -551,7 +551,7 @@ async function submitBox() {
   outline-offset: 4px;
 }
 .rental-feedback__ok {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .rental-feedback__text,
 .rental-feedback__more {
@@ -609,7 +609,7 @@ async function submitBox() {
 }
 .rental-feedback__error {
   font-size: 0.875rem;
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 @media (max-width: 599px) {
   .rental-feedback {

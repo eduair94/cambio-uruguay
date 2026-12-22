@@ -19,7 +19,7 @@
          `maxAdSlots('normal')` = 2. Una página que ya pone su propia unidad `in-article` pasa
          `:ad="false"`: faqSectionAd.test.ts lo exige. -->
     <AdSlot v-if="ad" placement="in-article" class="faq-section__ad" />
-    <h2 v-if="heading" class="text-h6 font-weight-medium mb-3">{{ heading }}</h2>
+    <h2 v-if="heading" class="text-h5 font-weight-bold mb-3">{{ heading }}</h2>
 
     <!-- Expanded: answers always in the DOM (best for AI Overviews and for reading). -->
     <dl v-if="expanded" class="faq-dl">
@@ -109,7 +109,6 @@ useFaqSchema(
    semantic blue every other in-page link in this family uses (see .tienda-link). */
 .faq-link {
   display: inline-block;
-  margin-inline-start: 4px;
   color: rgb(var(--v-theme-link));
   font-weight: 600;
 }

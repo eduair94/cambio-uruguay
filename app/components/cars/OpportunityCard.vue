@@ -78,7 +78,7 @@ const specs = computed(() => {
 .deal-lead strong {
   font-size: 1.5rem;
   line-height: 1.2;
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .deal-lead span {
   font-size: 0.8rem;

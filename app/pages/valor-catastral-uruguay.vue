@@ -40,7 +40,7 @@
                 contribución inmobiliaria </NuxtLink
               >y del
               <NuxtLink :to="localePath('/impuesto-de-primaria-uruguay')" class="cu-link">
-                impuesto de primaria </NuxtLink
+                impuesto de primaria</NuxtLink
               >, y en la factura de la contribución aparece con otro nombre: «valor imponible».
             </p>
             <VAlert type="info" variant="tonal" density="comfortable" class="mb-0">
@@ -90,7 +90,7 @@
               La tasa catastral está fijada en <strong>{{ TASA_CATASTRAL_UR }} UR</strong>, no en
               pesos: el equivalente de arriba sale de
               <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
-                la UR de hoy </NuxtLink
+                la UR de hoy</NuxtLink
               >. La ficha oficial declara ese valor vigente del {{ vigenciaFrom }} al
               {{ vigenciaTo }}.
             </p>

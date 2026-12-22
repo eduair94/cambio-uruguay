@@ -1073,19 +1073,19 @@ useHead(() => ({
 .tea-sub {
   font-size: 0.9rem;
   font-weight: 500;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 .tea.is-zero {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .tea.is-low {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .tea.is-high {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 .tea.is-brutal {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 
 .breakdown {
@@ -1107,10 +1107,10 @@ useHead(() => ({
   font-weight: 700;
 }
 .is-pos {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .is-neg {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 
 /* Monte Carlo */
@@ -1137,7 +1137,7 @@ useHead(() => ({
   background: rgba(0, 0, 0, 0.03);
 }
 .mc-stat.is-bad strong {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 .chart-wrap {
   height: 320px;
@@ -1228,15 +1228,15 @@ useHead(() => ({
 }
 .rate-pill.is-zero {
   background: rgba(var(--v-theme-success), 0.16);
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .rate-pill.is-high {
   background: rgba(var(--v-theme-warning), 0.16);
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 .rate-pill.is-brutal {
   background: rgba(var(--v-theme-error), 0.16);
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 
 .matters-h {

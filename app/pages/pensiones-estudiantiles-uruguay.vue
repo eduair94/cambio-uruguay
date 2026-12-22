@@ -716,7 +716,7 @@ useHead(() => ({
   margin: 0;
 }
 .route-list {
-  margin: 0;
+  margin-bottom: 0;
   padding-left: 1.1rem;
   font-size: 0.8125rem;
   line-height: 1.6;
@@ -735,7 +735,7 @@ useHead(() => ({
 }
 .rule-article {
   font-size: 0.6875rem;
-  opacity: 0.6;
+  opacity: 0.7;
   white-space: nowrap;
 }
 /* Las tres tablas son VTable con tarjetas en el teléfono (responsive-tables.css); el relleno y las

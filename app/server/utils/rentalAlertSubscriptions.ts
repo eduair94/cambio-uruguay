@@ -170,6 +170,7 @@ const DEFAULT_NAMES: Record<RentalAlertKind, Record<RentalAlertLocale, string>> 
   'car-search': { es: 'Autos usados', en: 'Used cars', pt: 'Carros usados' },
   'moto-search': { es: 'Motos usadas', en: 'Used motorcycles', pt: 'Motos usadas' },
   'sale-search': { es: 'Viviendas en venta', en: 'Homes for sale', pt: 'Imóveis à venda' },
+  'part-search': { es: 'Repuestos de autos', en: 'Car parts', pt: 'Peças de carro' },
   'listing-watch': {
     es: 'Aviso que seguís',
     en: 'Listing you follow',

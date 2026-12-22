@@ -49,7 +49,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
               <template v-if="urDisplay">
                 La UR que usa esta página es la lectura del BCU que publica
                 <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
-                  /indicadores </NuxtLink
+                  /indicadores</NuxtLink
                 >: {{ urDisplay }}. La propia ficha del MVOT manda a consultarla en la DGI.
               </template>
               <template v-else>
@@ -210,7 +210,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
                 :to="localePath('/guias/viviendas-para-jubilados-bps-uruguay')"
                 class="cu-link"
               >
-                viviendas del BPS para jubilados </NuxtLink
+                viviendas del BPS para jubilados</NuxtLink
               >.
             </p>
           </section>
@@ -261,16 +261,16 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
               Si lo que necesitás es firmar un contrato en el mercado y no te alcanza la garantía,
               la comparación está en
               <NuxtLink :to="localePath('/garantia-de-alquiler-uruguay')" class="cu-link">
-                garantía de alquiler </NuxtLink
+                garantía de alquiler</NuxtLink
               >; si el problema es el recibo de sueldo,
               <NuxtLink :to="localePath('/alquilar-sin-recibo-de-sueldo')" class="cu-link">
-                alquilar sin recibo </NuxtLink
+                alquilar sin recibo</NuxtLink
               >. Y la otra puerta pública a la vivienda, con el mismo tope en UR, son
               <NuxtLink :to="localePath('/cooperativas-de-vivienda-uruguay')" class="cu-link">
-                las cooperativas de vivienda </NuxtLink
+                las cooperativas de vivienda</NuxtLink
               >. Las demás páginas del tema están en
               <NuxtLink :to="localePath('/temas/alquiler-y-vivienda-uruguay')" class="cu-link">
-                Alquiler y vivienda en Uruguay </NuxtLink
+                Alquiler y vivienda en Uruguay</NuxtLink
               >.
             </p>
           </section>

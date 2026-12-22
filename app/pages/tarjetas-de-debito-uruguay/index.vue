@@ -1052,7 +1052,7 @@ function fmtPesos(n: number): string {
 }
 .calc-warn {
   font-size: 0.85rem;
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
   display: flex;
   align-items: flex-start;
 }

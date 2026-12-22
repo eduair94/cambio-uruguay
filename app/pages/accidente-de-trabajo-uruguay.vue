@@ -209,7 +209,7 @@ useHead({
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  opacity: 0.85;
+  color: rgba(255, 255, 255, 0.78);
 }
 .law-quote {
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

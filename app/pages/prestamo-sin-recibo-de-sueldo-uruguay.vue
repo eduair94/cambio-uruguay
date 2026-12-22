@@ -291,7 +291,7 @@
             El corte que separa las filas de la tabla de topes es de 10.000 UI.
           </template>
         </p>
-        <ul class="checklist text-body-2">
+        <ul class="checklist text-body-2 mb-0">
           <li v-for="c in USURY_EXCLUDED_COSTS" :key="c.id">{{ c.text }}</li>
         </ul>
         <p class="text-caption text-medium-emphasis mt-2 mb-0">
@@ -307,7 +307,7 @@
 
       <VCard variant="flat" class="pa-4 pa-sm-5 door-card">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Si sos jubilado o pensionista</h3>
-        <ul class="checklist text-body-2">
+        <ul class="checklist text-body-2 mb-0">
           <li>
             <strong>BROU con retención</strong> (BPS u organismo con convenio): cédula vigente, a
             sola firma desde el primer mes de cobro, renovación con el 40 % de las cuotas pagas; el
@@ -377,7 +377,7 @@
     <!-- Antes de firmar -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
       <h2 class="text-h6 font-weight-bold mb-3">Antes de firmar</h2>
-      <ul class="checklist text-body-2">
+      <ul class="checklist text-body-2 mb-0">
         <li>
           Pedí el <strong>costo total</strong> en pesos para tu monto y plazo, no sólo la cuota:
           <NuxtLink :to="localePath('/guias/entender-tea-tna-y-cft')">TEA, TNA y CFT</NuxtLink>.
@@ -720,7 +720,7 @@ useHead({
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  opacity: 0.85;
+  color: rgba(255, 255, 255, 0.78);
 }
 .door-card {
   border-radius: 12px;
@@ -743,7 +743,7 @@ useHead({
 }
 .checklist,
 .related {
-  margin: 0;
+  margin-top: 0;
   padding-left: 1.1rem;
   line-height: 1.8;
 }

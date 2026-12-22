@@ -149,7 +149,7 @@ function scenarioLabel(s: EstimatorScenario): string {
   grid-column: 2;
   font-size: 0.85rem;
   text-align: right;
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
   font-variant-numeric: tabular-nums;
 }
 .jub-estimator__note {

@@ -1,11 +1,19 @@
 /**
- * Saved searches for the listing directories that are not rentals: used cars, used motos and homes
- * for sale. Each kind normalises with its own directory's normaliser and serialiser, so a stored
+ * Saved searches for the listing directories that are not rentals: used cars, used motos, homes for
+ * sale and car parts. Each kind normalises with its own directory's normaliser and serialiser, so a stored
  * alert and the page it came from can never disagree about what the search means.
  */
 import { RentalAlertValidationError } from './alertErrors'
+import {
+  CAR_PARTS_PATH,
+  carPartsEmptyFacets,
+  carPartsFilterChips,
+  carPartsNormalizeQuery,
+  carPartsQueryParams,
+} from './carPartsDirectory'
 import { carsFilterChips, carsQueryParams, normalizeCarsQuery } from './cars'
 import { motoFilterChips, motoNormalizeQuery, motoQueryParams, type MotoFacets } from './motos'
+import { multiFilterList } from './multiFilter'
 import {
   PROPERTY_SALES_PATH,
   normalizePropertySalesQuery,
@@ -13,7 +21,12 @@ import {
 } from './propertySales'
 import { propertySaleSourceName, propertySalesMessages } from './propertySalesMessages'
 
-export const LISTING_ALERT_KINDS = ['car-search', 'moto-search', 'sale-search'] as const
+export const LISTING_ALERT_KINDS = [
+  'car-search',
+  'moto-search',
+  'sale-search',
+  'part-search',
+] as const
 export type ListingAlertKind = (typeof LISTING_ALERT_KINDS)[number]
 
 export function isListingAlertKind(value: unknown): value is ListingAlertKind {
@@ -39,6 +52,9 @@ const PRESENTATION = new Set([
   'recent',
   // El "publicado en los últimos N días" de motos: la misma idea que `sinceDays` de autos.
   'dias',
+  // El orden y la página del directorio de repuestos.
+  'orden',
+  'pagina',
   'refLat',
   'refLng',
   'refLabel',
@@ -49,6 +65,11 @@ interface ListingDirectory {
   allowed: ReadonlySet<string>
   defaults: Record<string, unknown>
   params: (input: Record<string, unknown>) => Record<string, string>
+  /**
+   * Filters that only exist together (a part's model without its brand, a piece outside its system)
+   * are dropped by the page as a set, so each key cannot be tried alone: every one has to survive.
+   */
+  dependent?: true
 }
 
 const DIRECTORIES: Record<ListingAlertKind, ListingDirectory> = {
@@ -69,6 +90,13 @@ const DIRECTORIES: Record<ListingAlertKind, ListingDirectory> = {
     allowed: new Set([...Object.keys(normalizePropertySalesQuery({})), 'dueno']),
     defaults: { ...normalizePropertySalesQuery({}) },
     params: input => propertySalesQueryToParams(normalizePropertySalesQuery(input)),
+  },
+  'part-search': {
+    path: CAR_PARTS_PATH,
+    allowed: new Set(Object.keys(carPartsNormalizeQuery({}))),
+    defaults: { ...carPartsNormalizeQuery({}) },
+    params: input => carPartsQueryParams(carPartsNormalizeQuery(input)),
+    dependent: true,
   },
 }
 
@@ -106,16 +134,18 @@ export function normalizeListingAlertFilters(
       throw new RentalAlertValidationError('unsupported_filter')
     if (!['string', 'number', 'boolean'].includes(typeof value) || String(value).length > 200)
       throw new RentalAlertValidationError('invalid_alert')
+    kept[key] = value
+    if (directory.dependent) continue
     const alone = JSON.stringify(filterParams(directory, { [key]: value }))
     const neutral =
       ['0', 'all', 'false'].includes(String(value)) ||
       String(directory.defaults[key]) === String(value)
     if (alone === empty && !neutral) throw new RentalAlertValidationError('unsupported_filter')
-    kept[key] = value
   }
-  return Object.fromEntries(
-    Object.entries(filterParams(directory, kept)).sort(([a], [b]) => a.localeCompare(b))
-  )
+  const params = filterParams(directory, kept)
+  if (directory.dependent && Object.keys(kept).some(key => !(key in params)))
+    throw new RentalAlertValidationError('unsupported_filter')
+  return Object.fromEntries(Object.entries(params).sort(([a], [b]) => a.localeCompare(b)))
 }
 
 /** "citroen-c4-picasso" → "Citroen C4 Picasso": the directory shows facet names we do not store. */
@@ -171,6 +201,21 @@ export function listingAlertChips(
       brands: named(query.marca),
       models: named(query.modelo),
     } as MotoFacets).map(chip => chip.label)
+  }
+  if (kind === 'part-search') {
+    const query = carPartsNormalizeQuery(filters)
+    // «Fiat · Uno», not «Fiat · Fiat Uno»: a model's slug starts with its brand's.
+    const named = (value: string, prefix = '') =>
+      multiFilterList(value).map(item => ({
+        value: item,
+        label: slugName(item.slice(prefix.length)),
+        count: 0,
+      }))
+    return carPartsFilterChips(query, {
+      ...carPartsEmptyFacets(),
+      brands: named(query.marca),
+      models: named(query.modelo, `${query.marca}-`),
+    }).map(chip => chip.label)
   }
   const lang = locale.startsWith('en') ? 'en' : locale.startsWith('pt') ? 'pt' : 'es'
   const messages = propertySalesMessages[lang] as Record<string, string>

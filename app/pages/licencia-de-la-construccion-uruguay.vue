@@ -628,7 +628,6 @@ useHead(() => ({
 }
 
 .constr-prose {
-  margin-top: 0;
   line-height: 1.7;
 }
 

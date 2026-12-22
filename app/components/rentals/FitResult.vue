@@ -279,7 +279,7 @@ h3 a:hover {
 }
 .missing,
 .negative {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 .reasons {
   display: flex;

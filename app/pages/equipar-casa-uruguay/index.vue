@@ -888,7 +888,7 @@ useHead(() => ({
 }
 .saving {
   font-weight: 700;
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 /*
  * This is the text that says we do NOT have a price. The first production build had it at
@@ -1021,7 +1021,7 @@ useHead(() => ({
   border-bottom: 1px solid rgba(var(--v-border-color), 0.15);
 }
 .source-list li.failed {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 .related-list {
   display: grid;

@@ -256,7 +256,7 @@ a.cmp-value {
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.0333em;
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 
 /* ── Teléfono: el rótulo arriba, los valores lado a lado, el encabezado fijo ─────────────── */

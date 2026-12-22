@@ -82,7 +82,7 @@
           />
           <VTextField
             v-model="draft.price"
-            label="Precio que te piden (USD, opcional)"
+            label="Precio que te piden"
             inputmode="numeric"
             placeholder="Ej. 1500"
             density="comfortable"
@@ -151,7 +151,7 @@
               </VAlert>
             </template>
             <p v-else class="text-body-2 text-medium-emphasis mt-3 mb-2">
-              ¿Te la están ofreciendo? Poné a la izquierda el precio que te piden y te decimos si
+              ¿Te la están ofreciendo? Poné en el formulario el precio que te piden y te decimos si
               está cara.
             </p>
 
@@ -204,7 +204,7 @@
           />
 
           <section class="mt-8" data-testid="moto-val-similar">
-            <h2 class="text-h6 mb-1">Los avisos más parecidos</h2>
+            <h2 class="text-h6 font-weight-bold mb-1">Los avisos más parecidos</h2>
             <p class="text-body-2 text-medium-emphasis mb-3">
               Sin deuda, choque ni problemas de papeles declarados. Al lado de cada precio, lo que
               equivale con tu año y tus kilómetros.
@@ -256,8 +256,8 @@
 
         <section v-else class="moto-val__panel">
           <p class="text-body-1 mb-2">
-            Elegí la moto a la izquierda. Con la marca, la cilindrada y el año alcanza; el modelo y
-            los kilómetros afinan el número.
+            Elegí la moto en el formulario. Con la marca, la cilindrada y el año alcanza; el modelo
+            y los kilómetros afinan el número.
           </p>
           <p v-if="deepestModels" class="text-body-2 text-medium-emphasis mb-0">
             Los modelos con más avisos hoy son {{ deepestModels }}: para esos el rango es más fino.
@@ -267,7 +267,7 @@
     </VRow>
 
     <section class="mt-10">
-      <h2 class="text-h5 mb-3">Cómo se calcula</h2>
+      <h2 class="text-h5 font-weight-bold mb-3">Cómo se calcula</h2>
       <ul class="text-body-1 pl-5">
         <li>
           Primero se buscan los avisos vigentes del <strong>mismo modelo</strong>, de un año de
@@ -418,7 +418,7 @@ const brandItems = computed(() =>
   }))
 )
 const modelItems = computed(() => [
-  { title: 'Otro modelo (tasar por cilindrada)', value: OTHER_MODEL },
+  { title: 'Otro modelo', value: OTHER_MODEL },
   ...brandModels.value.map(item => ({
     title: `${item.name}${item.electric ? ' eléctrica' : ''} (${item.listings})`,
     value: modelValue(item.slug, item.electric),
@@ -478,8 +478,8 @@ const pesos = (usd: number): string =>
 // Muchas motos se publican en pesos: al lado del campo, cuánto es en dólares lo que se escribe.
 const pesosHint = computed(() =>
   usdUyu.value
-    ? `En dólares. Si te la ofrecen en pesos, dividí entre ${usdUyu.value.toLocaleString('es-UY')}.`
-    : 'En dólares.'
+    ? `En dólares, opcional. Si te la ofrecen en pesos, dividí entre ${usdUyu.value.toLocaleString('es-UY')}.`
+    : 'En dólares, opcional.'
 )
 
 const subjectLabel = computed(() => {
@@ -701,14 +701,14 @@ useHead({
 }
 .moto-val__badge--muy-bajo,
 .moto-val__badge--bajo {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .moto-val__badge--justo {
-  color: rgb(var(--v-theme-info));
+  color: var(--cu-info-ink);
 }
 .moto-val__badge--alto,
 .moto-val__badge--muy-alto {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 .moto-val__prices {
   display: grid;

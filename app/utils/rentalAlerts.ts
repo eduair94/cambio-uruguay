@@ -36,6 +36,7 @@ export const RENTAL_ALERT_KINDS: readonly RentalAlertKind[] = [
   'car-search',
   'moto-search',
   'sale-search',
+  'part-search',
   'listing-watch',
   'lead-search',
 ]

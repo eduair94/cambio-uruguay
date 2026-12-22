@@ -168,9 +168,9 @@ function formatDay(day: string): string {
   margin-top: 4px;
 }
 .is-down {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .is-up {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 </style>

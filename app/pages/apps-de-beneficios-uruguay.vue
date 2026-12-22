@@ -131,7 +131,7 @@
                   <h3 class="text-subtitle-1 font-weight-bold">{{ program.name }}</h3>
                   <p class="text-caption text-medium-emphasis mb-0">{{ program.operator }}</p>
                 </div>
-                <div class="d-flex flex-column align-end ga-1">
+                <div class="d-flex flex-column align-start align-sm-end ga-1">
                   <VChip :color="costColor(program.cost.kind)" size="small" variant="flat">
                     {{ costLabel(program.cost) }}
                   </VChip>
@@ -422,7 +422,7 @@ function formatPct(value: number): string {
 }
 
 function formatMoney(value: number): string {
-  return `$ ${Math.round(value).toLocaleString('es-UY')}`
+  return `$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 }
 
 const reviewedLabel = new Date(`${BENEFIT_PROGRAMS_LAST_REVIEWED}T00:00:00Z`).toLocaleDateString(
@@ -623,6 +623,13 @@ useHead(() => ({
   }
 }
 
+.benefits-fact dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+}
+
 .benefits-fact dd {
   margin-inline-start: 0;
 }
@@ -633,25 +640,23 @@ useHead(() => ({
   letter-spacing: 0.04em;
   padding: 1px 6px;
   border-radius: 999px;
-  margin-inline-start: 4px;
   white-space: nowrap;
   border: 1px solid currentcolor;
-  opacity: 0.85;
 }
 
 /* El origen del dato se lee de un vistazo: lo que sale de las bases no vale lo
    mismo que lo que la empresa dice de sí misma, y menos que una cuenta nuestra. */
 .benefits-source--oficial {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 
 .benefits-source--prensa,
 .benefits-source--tienda {
-  color: rgb(var(--v-theme-info));
+  color: var(--cu-info-ink);
 }
 
 .benefits-source--autodeclarado {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 
 .benefits-source--calculado {

@@ -11,7 +11,7 @@
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
-              <VIcon start size="small">mdi-account-cane</VIcon>
+              <VIcon start size="small">mdi-human-cane</VIcon>
               Préstamos
             </VChip>
             <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
@@ -945,19 +945,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-/* Vuetify 4 no anula el margen de los bloques de texto y éste no colapsa dentro de una tarjeta ni
-   de un item de flex: cada bloque declara el suyo (DESIGN.md → "The Text Block Owns Its Top
-   Margin Rule"). */
-.retiree-lead,
-.retiree-prose,
-.retiree-alert,
-.retiree-faq,
-.retiree-note,
-.retiree-card-title,
-.retiree-overline {
-  margin-top: 0;
-}
-
 .retiree-lead {
   font-size: 1.0625rem;
   line-height: 1.7;

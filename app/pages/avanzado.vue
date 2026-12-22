@@ -172,7 +172,7 @@
       aria-labelledby="preferential-methodology-title"
     >
       <div class="d-flex align-start ga-3">
-        <VIcon color="teal-lighten-1" size="28">mdi-scale-balance</VIcon>
+        <VIcon color="info" size="28">mdi-scale-balance</VIcon>
         <div>
           <h2 id="preferential-methodology-title" class="text-h6 font-weight-bold mb-2">
             {{ t('preferentialRates.methodologyTitle') }}
@@ -181,19 +181,19 @@
             {{ t('preferentialRates.methodologyText') }}
           </p>
           <div class="d-flex flex-wrap ga-2">
-            <VChip size="small" color="teal" variant="tonal" prepend-icon="mdi-sort">
+            <VChip size="small" color="info" variant="tonal" prepend-icon="mdi-sort">
               {{ t('preferentialRates.methodologyRanking') }}
             </VChip>
-            <VChip size="small" color="teal" variant="tonal" prepend-icon="mdi-history">
+            <VChip size="small" color="info" variant="tonal" prepend-icon="mdi-history">
               {{ t('preferentialRates.methodologyHistory') }}
             </VChip>
-            <VChip size="small" color="teal" variant="tonal" prepend-icon="mdi-shield-lock">
+            <VChip size="small" color="info" variant="tonal" prepend-icon="mdi-shield-lock">
               {{ t('preferentialRates.methodologyPrivacy') }}
             </VChip>
           </div>
           <NuxtLink
             :to="localePath('/desarrolladores')"
-            class="d-inline-flex align-center ga-1 text-teal-lighten-2 mt-3"
+            class="d-inline-flex align-center ga-1 cu-link mt-3"
           >
             {{ t('preferentialRates.apiLink') }}
             <VIcon size="16">mdi-arrow-right</VIcon>
@@ -346,7 +346,7 @@ const routeAmount = Number(
 const initialAmount = Number.isFinite(routeAmount) && routeAmount >= 0 ? routeAmount : df.amount
 
 // Reactive data
-const snackColor = ref<string>('green darken-4')
+const snackColor = ref<string>('green-darken-4')
 const routeHasQuery = ref<boolean>(false)
 const pageMounted = ref<boolean>(false)
 const hasScroll = ref<boolean>(false)
@@ -653,7 +653,11 @@ const resetAllFilters = () => {
   openSnack(t('filtersReset') || 'Filtros restablecidos')
 }
 
-const openSnack = (text: string, timeout = 2000, color = 'green darken-4') => {
+/** La API contesta en inglés («No results found»): el aviso va en el idioma de la página. */
+const rateErrorText = (message: string): string =>
+  /no results/i.test(message) ? t('noDataAvailable') : t('errorCargarCotizaciones')
+
+const openSnack = (text: string, timeout = 2000, color = 'green-darken-4') => {
   snackbar.value = true
   snackBarText.value = text
   snackColor.value = color
@@ -707,7 +711,7 @@ const fetchDataForDate = async () => {
       console.error('Detailed API Error:', data.error)
       allItems.value = []
       getData()
-      openSnack(errorMessage, 10000, 'red')
+      openSnack(rateErrorText(errorMessage), 10000, 'red-darken-3')
     } else {
       allItems.value = data.exchangeData
       buildExchangeHouseOptions()
@@ -718,7 +722,7 @@ const fetchDataForDate = async () => {
     // Extract error details using the utility function
     const errorDetails = apiService.extractErrorDetails(error)
     console.error('Extracted error details:', errorDetails)
-    openSnack(errorDetails.message, 10000, 'red')
+    openSnack(rateErrorText(errorDetails.message), 10000, 'red-darken-3')
   } finally {
     finish()
   }
@@ -963,7 +967,7 @@ if (initialData.value && initialData.value.exchangeData) {
       }
     }
 
-    openSnack(errorMessage, 10000)
+    openSnack(rateErrorText(errorMessage), 10000, 'red-darken-3')
   }
 
   // Set the data
@@ -1213,7 +1217,7 @@ const loadDataFromQueryParams = () => {
     }
   } catch (error) {
     console.error('Error loading data from query parameters:', error)
-    openSnack('Error al cargar parámetros de la URL', 5000, 'orange darken-2')
+    openSnack('Error al cargar parámetros de la URL', 5000, 'deep-orange-darken-4')
   }
 }
 

@@ -163,16 +163,17 @@
               </span>
             </td>
             <td data-label="Se observa">
-              <span class="text-no-wrap">{{ formatoLargo(fila.observado) }}</span>
-              <VChip
-                v-if="esFinDeSemana(fila.observado)"
-                color="warning"
-                size="x-small"
-                variant="tonal"
-                class="ml-2"
-              >
-                Cae fin de semana
-              </VChip>
+              <div class="d-flex flex-wrap align-center gr-1 gc-2">
+                <span class="text-no-wrap">{{ formatoLargo(fila.observado) }}</span>
+                <VChip
+                  v-if="esFinDeSemana(fila.observado)"
+                  color="warning"
+                  size="x-small"
+                  variant="tonal"
+                >
+                  Cae fin de semana
+                </VChip>
+              </div>
             </td>
             <td data-label="¿Pago?">
               <VChip :color="fila.pago ? 'success' : 'default'" size="small" variant="tonal">
@@ -217,7 +218,7 @@
         de octubre también, y los dos pasan al lunes anterior justamente para no perderse en medio
         de la semana. Cuál se corre y cuál no lo decide la norma que lo declara, no el calendario:
         <NuxtLink :to="localePath('/feriados-que-se-corren-uruguay')" class="cu-link">
-          qué feriados se corren al lunes y por qué </NuxtLink
+          qué feriados se corren al lunes y por qué</NuxtLink
         >.
       </p>
     </section>
@@ -691,9 +692,13 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
+/* El número en su columna: un nombre largo que baja de línea sigue debajo del nombre. */
+.mes-feriados li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+}
+
 .mes-feriados strong {
-  display: inline-block;
-  min-width: 1.5rem;
   color: rgb(var(--v-theme-on-surface));
 }
 

@@ -419,6 +419,9 @@ useHead(() => ({
 .table-note,
 .nonres-note {
   max-width: 72ch;
+}
+.section-intro,
+.formula-note {
   margin-top: 0;
 }
 .callout-text,
@@ -448,7 +451,6 @@ useHead(() => ({
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
 .regime__title {
   font-size: 1.05rem;
@@ -457,6 +459,7 @@ useHead(() => ({
 .regime__figure {
   display: flex;
   flex-direction: column;
+  flex: 0 0 auto;
   align-items: flex-end;
   line-height: 1.1;
 }
@@ -481,7 +484,6 @@ useHead(() => ({
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 2px;
-  margin-bottom: 12px;
 }
 .regime__facts dt {
   font-size: 0.72rem;
@@ -497,7 +499,7 @@ useHead(() => ({
   line-height: 1.55;
 }
 .regime__facts dd.is-warn {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
   font-weight: 600;
 }
 .regime__detail {

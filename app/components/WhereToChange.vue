@@ -103,9 +103,11 @@
                     {{ house.name }}
                   </VListItemTitle>
                   <VListItemSubtitle>
-                    {{ operation === 'buy' ? t('sell') : t('buy') }}:
-                    {{ formatUyu(house.rate) }}
-                    <span v-if="house.savingsVsAvg > 0" class="text-success ml-2">
+                    <span class="wtc-rate"
+                      >{{ operation === 'buy' ? t('sell') : t('buy') }}:
+                      {{ formatUyu(house.rate) }}</span
+                    >
+                    <span v-if="house.savingsVsAvg > 0" class="wtc-savings">
                       {{ t('whereToChange.savings', { amount: formatUyu(house.savingsVsAvg) }) }}
                     </span>
                   </VListItemSubtitle>
@@ -324,6 +326,28 @@ watch([operation, currency], ([op, cur]) => {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
+}
+
+/* The rate and what it saves are two facts: each keeps its line whole, and on a phone the second goes
+   under the first instead of breaking «Ahorrás $ / 81,3» against the total. */
+.wtc-rate,
+.wtc-savings {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.wtc-rate {
+  margin-right: 8px;
+}
+
+/* The subtitle fades its text; the saving is read in the status ink at full strength. */
+.wtc-item :deep(.v-list-item-subtitle) {
+  opacity: 1;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+
+.wtc-savings {
+  color: var(--cu-success-ink);
 }
 
 .wtc-ai-content {

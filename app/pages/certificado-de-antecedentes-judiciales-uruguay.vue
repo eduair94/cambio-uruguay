@@ -78,8 +78,8 @@
                 Mirá el valor de la UI de hoy
               </NuxtLink>
               o usá el
-              <NuxtLink :to="localePath('/herramientas/conversor-unidad-indexada')">
-                conversor de Unidad Indexada </NuxtLink
+              <NuxtLink :to="localePath('/herramientas/conversor-unidad-indexada')"
+                >conversor de Unidad Indexada</NuxtLink
               >.
             </p>
           </section>
@@ -94,8 +94,8 @@
                 El plazo corre desde que se emite, no desde que te lo entregan ni desde que lo
                 presentás. Un certificado común tarda quince días en salir y después vale noventa:
                 sacarlo «para tenerlo pronto» meses antes de una postulación es la forma más común
-                de llegar con uno vencido. Si lo pedís hoy en modalidad común, el que salga vencería
-                alrededor del {{ ejemploVencimiento }}.
+                de llegar con uno vencido. Por ejemplo, uno expedido el {{ verifiedDisplay }} caduca
+                el {{ ejemploVencimiento }}.
               </p>
             </VAlert>
           </section>
@@ -417,7 +417,7 @@ useHead(() => ({
 }
 
 .caj-unpublished-q {
-  margin-top: 0;
+  margin-block: 0;
 }
 
 .caj-unpublished-a {

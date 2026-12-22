@@ -24,10 +24,10 @@
     <VAlert type="info" variant="tonal" class="mb-6 on-dark" density="comfortable">
       <p class="text-body-2 mb-0">
         El caso que más sorprende es el paquete barato: una compra de
-        <strong>US$ {{ smallParcel.valueUsd }}</strong> paga
-        <strong>US$ {{ smallParcel.taxUsd }}</strong> de impuesto —más que la compra misma— porque
-        la ley fija un mínimo de US$ {{ POSTAL_IVA_MIN_USD }} de IVA por envío postal. Partir una
-        compra en varios paquetes chicos multiplica ese mínimo.
+        <strong>US$&nbsp;{{ smallParcel.valueUsd }}</strong> paga
+        <strong>US$&nbsp;{{ smallParcel.taxUsd }}</strong> de impuesto —más que la compra misma—
+        porque la ley fija un mínimo de US$&nbsp;{{ POSTAL_IVA_MIN_USD }} de IVA por envío postal.
+        Partir una compra en varios paquetes chicos multiplica ese mínimo.
       </p>
     </VAlert>
 
@@ -64,10 +64,14 @@
           <td data-label="Compra">{{ example.label }}</td>
           <td data-label="Régimen">{{ REGIME_LABEL[example.regime] ?? example.regime }}</td>
           <td data-label="Impuesto">
-            <strong>US$ {{ example.taxUsd }}</strong>
+            <strong>US$&nbsp;{{ example.taxUsd }}</strong>
           </td>
           <td data-label="Sobre el valor">
-            {{ example.effectiveRatePct === null ? '—' : `${example.effectiveRatePct}%` }}
+            {{
+              example.effectiveRatePct === null
+                ? '—'
+                : `${example.effectiveRatePct.toLocaleString('es-UY')}\u00a0%`
+            }}
           </td>
         </tr>
       </tbody>
@@ -76,20 +80,21 @@
       No incluye el cargo que el courier o el Correo cobran por gestionar la declaración: es una
       tarifa del operador, no un tributo.
       <NuxtLink :to="localePath('/herramientas/calculadora-impuestos-importacion')" class="cu-link">
-        Calculá tu caso exacto
-      </NuxtLink>
-      .
+        Calculá tu caso exacto</NuxtLink
+      >.
     </p>
 
     <!-- El contraste que explica por qué la gente siente que "antes no pagaba" -->
     <h2 class="text-h6 font-weight-bold mb-2">Por qué una compra en EE.UU. no paga y ésta sí</h2>
     <p class="text-body-2 mb-6" style="max-width: 68ch">
-      Por el acuerdo TIFA: una factura emitida en EE.UU. de hasta US$
-      {{ USA_IVA_EXEMPTION_USD }} está exonerada de IVA, así que esos mismos US$
-      {{ usaContrast.valueUsd }} pagarían <strong>US$ {{ usaContrast.taxUsd }}</strong
+      Por el acuerdo TIFA: una factura emitida en EE.UU. de hasta US$&nbsp;{{
+        USA_IVA_EXEMPTION_USD
+      }}
+      está exonerada de IVA, así que esos mismos US$&nbsp;{{ usaContrast.valueUsd }} pagarían
+      <strong>US$&nbsp;{{ usaContrast.taxUsd }}</strong
       >. Temu, Shein y AliExpress no facturan en EE.UU. y por eso nunca alcanzan esa exoneración.
-      Además es todo o nada: un dólar por encima de US$ {{ USA_IVA_EXEMPTION_USD }} y el envío paga
-      IVA sobre el total.
+      Además es todo o nada: un dólar por encima de US$&nbsp;{{ USA_IVA_EXEMPTION_USD }} y el envío
+      paga IVA sobre el total.
     </p>
 
     <h2 class="text-h6 font-weight-bold mb-2">Plataforma por plataforma</h2>
@@ -114,12 +119,12 @@
 
     <h2 class="text-h6 font-weight-bold mb-2">Lo que todavía no está claro</h2>
     <p class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch">
-      El mínimo de US$ {{ POSTAL_IVA_MIN_USD }} de IVA por envío está en la ley, pero ninguna página
-      oficial dirigida al público lo menciona al explicar la franquicia: las preguntas frecuentes
-      del MEF y de la Aduana citan ese mínimo sólo para el régimen del {{ SIMPLIFIED_RATE_PCT }} %,
-      y no hay un ejemplo oficial de un envío con franquicia que pague IVA. La norma es clara; la
-      comunicación no. Preferimos decirlo antes que presentar una certeza sobre lo que va a pasar en
-      el mostrador.
+      El mínimo de US$&nbsp;{{ POSTAL_IVA_MIN_USD }} de IVA por envío está en la ley, pero ninguna
+      página oficial dirigida al público lo menciona al explicar la franquicia: las preguntas
+      frecuentes del MEF y de la Aduana citan ese mínimo sólo para el régimen del
+      {{ SIMPLIFIED_RATE_PCT }} %, y no hay un ejemplo oficial de un envío con franquicia que pague
+      IVA. La norma es clara; la comunicación no. Preferimos decirlo antes que presentar una certeza
+      sobre lo que va a pasar en el mostrador.
     </p>
 
     <!-- `:emit-schema="false"`: el FAQPage de esta página va en su propio `@graph`, abajo.

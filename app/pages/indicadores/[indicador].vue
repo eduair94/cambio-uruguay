@@ -731,7 +731,7 @@ useHead({
   color: var(--cu-primary-ink);
 }
 .indicador-legal {
-  margin: 0;
+  margin-bottom: 0;
   font-size: 0.875rem;
   line-height: 1.5;
 }

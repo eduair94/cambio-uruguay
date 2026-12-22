@@ -90,11 +90,7 @@
               <div class="d-flex align-start justify-space-between ga-2 mb-1">
                 <span class="text-subtitle-1 font-weight-bold">{{ app.name }}</span>
                 <div class="d-flex flex-column align-end ga-1 flex-shrink-0">
-                  <VChip
-                    :color="app.official ? 'info' : 'secondary'"
-                    size="x-small"
-                    variant="tonal"
-                  >
+                  <VChip :color="app.official ? 'info' : 'warning'" size="x-small" variant="tonal">
                     {{ app.official ? 'Oficial' : 'Comunidad' }}
                   </VChip>
                   <VChip v-if="app.verified" size="x-small" color="success" variant="tonal">

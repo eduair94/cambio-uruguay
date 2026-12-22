@@ -37,7 +37,7 @@
       placeholder="Cualquier combustible"
       persistent-placeholder
       multiple
-      chips
+      :chips="Boolean(model.fuel)"
       closable-chips
       clearable
       density="comfortable"

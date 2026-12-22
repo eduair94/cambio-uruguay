@@ -343,7 +343,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                policies.google.com/technologies/partner-sites </a
+                policies.google.com/technologies/partner-sites</a
               >. Podés gestionar la personalización de anuncios en
               <a
                 class="legal-link cu-link"
@@ -351,7 +351,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                google.com/settings/ads </a
+                google.com/settings/ads</a
               >.
             </p>
           </section>

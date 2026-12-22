@@ -162,7 +162,7 @@
         }}), servida por el mismo endpoint.
       </p>
 
-      <VRow class="mb-2">
+      <VRow class="mb-6">
         <VCol v-for="tile in tiles" :key="tile.label" cols="6" md="3">
           <VCard variant="tonal" class="pa-3 h-100">
             <p class="text-caption text-medium-emphasis mb-1">{{ tile.label }}</p>
@@ -487,7 +487,7 @@ const ENDPOINTS = [
   {
     path: '/regional/sources',
     example: '/regional/sources',
-    what: 'Las fuentes con el estado de la última corrida: si respondió, cuánto tardó, qué mercados publica, en cuáles queda corroborando a otra, qué se le descartó y por qué. El resumen trae `singleSourceMarkets`, que es el número a vigilar: los mercados que todavía dependen de una sola lectura.',
+    what: 'Las fuentes con el estado de la última corrida: si respondió, cuánto tardó, qué mercados publica, en cuáles queda corroborando a otra, qué se le descartó y por qué. El resumen trae singleSourceMarkets, que es el número a vigilar: los mercados que todavía dependen de una sola lectura.',
     params: [],
   },
   {

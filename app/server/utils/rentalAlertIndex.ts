@@ -1,3 +1,4 @@
+import { isListingAlertKind } from '../../utils/listingAlerts'
 import type { RentalAlertKind } from '../../utils/rentalAlerts'
 import {
   RentalAlertEventModel,
@@ -6,6 +7,7 @@ import {
   type RentalAlertIndexDoc,
 } from '../models/RentalAlertEvent'
 import { connectDb } from './db'
+import { listingAlertInventoryUnchanged } from './listingAlertSources'
 import { withRentalAlertLease } from './rentalAlertLease'
 import { readAlertInventory } from './rentalAlertCandidates'
 import { planRentalAlertPrices, writeRentalAlertPrices } from './rentalAlertPrices'
@@ -27,6 +29,14 @@ export async function refreshRentalAlertIndex(
   await connectDb()
   const run = async (guard: () => Promise<void> = async () => {}) => {
     const previous = await RentalAlertIndexModel.findById(kind).lean()
+    // The state is saved last, after every event and price of that version: nothing is left to read.
+    if (
+      !options.dryRun &&
+      previous &&
+      isListingAlertKind(kind) &&
+      (await listingAlertInventoryUnchanged(kind, previous))
+    )
+      return { state: previous, added: [] }
     const inventory = await readAlertInventory(kind, Date.now(), guard)
     const frontier = rentalAlertFrontier(previous?.scannedAt, Date.now())
     const baseline = !previous || previous.algorithm !== inventory.algorithm

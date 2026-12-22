@@ -249,7 +249,7 @@
           y eso no es un despido. Lo que sí se liquida en esos casos —aguinaldo, licencia generada y
           no gozada y su salario vacacional— está en
           <NuxtLink :to="localePath('/trabajo-zafral-uruguay')">
-            trabajo zafral o de temporada </NuxtLink
+            trabajo zafral o de temporada</NuxtLink
           >.
         </p>
         <p class="text-body-2 mt-3 mb-0">

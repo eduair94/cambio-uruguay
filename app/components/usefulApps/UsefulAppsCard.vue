@@ -186,9 +186,12 @@ const view = computed(() =>
 .ua-meta {
   display: inline-flex;
   gap: 4px;
-  align-items: center;
+  align-items: flex-start;
   font-size: 0.8rem;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.ua-meta .v-icon {
+  margin-top: 3px;
 }
 .ua-card__warning {
   margin-top: 12px;

@@ -98,10 +98,10 @@
               Los dos montos van <strong>en pesos</strong>, porque el valor real de Catastro está en
               pesos y el artículo compara dos cifras de la misma unidad. Si el precio está en
               dólares, pasalo a pesos primero con
-              <NuxtLink :to="localePath('/convertir')" class="cu-link">el conversor </NuxtLink>y
+              <NuxtLink :to="localePath('/convertir')" class="cu-link">el conversor</NuxtLink> y
               recién después compará.
             </p>
-            <VRow dense class="mb-2">
+            <VRow class="mb-2">
               <VCol cols="12" sm="6">
                 <VTextField
                   v-model="cadastralInput"
@@ -162,7 +162,7 @@
                   class="cu-link"
                   :to="localePath('/guias/costos-de-escrituracion-uruguay')"
                 >
-                  la guía de costos de escrituración </NuxtLink
+                  la guía de costos de escrituración</NuxtLink
                 >.
               </p>
             </VCard>
@@ -234,7 +234,7 @@
               de la compra en los proyectos que lo tienen aprobado. Es un beneficio del proyecto, no
               del comprador: lo explicamos en
               <NuxtLink :to="localePath('/por-que-no-baja-el-alquiler-uruguay')" class="cu-link">
-                por qué no baja el alquiler </NuxtLink
+                por qué no baja el alquiler</NuxtLink
               >.
             </p>
             <VAlert type="success" variant="tonal" density="comfortable" class="mb-0">
@@ -286,7 +286,7 @@
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Lo que esta página no dice, y por qué</h2>
             <div v-for="item in unpublished" :key="item.id" class="mb-3">
-              <p class="text-body-2 font-weight-bold itp-unpublished-q">{{ item.what }}</p>
+              <p class="text-body-2 font-weight-bold itp-unpublished-q mb-1">{{ item.what }}</p>
               <p class="text-body-2 itp-prose">{{ item.why }}</p>
             </div>
           </section>
@@ -300,29 +300,29 @@
                   class="cu-link"
                   :to="localePath('/guias/costos-de-escrituracion-uruguay')"
                 >
-                  Costos de escrituración </NuxtLink
+                  Costos de escrituración</NuxtLink
                 >: el paquete entero que paga el comprador el día de la firma, con los honorarios y
                 los certificados que acá quedan afuera.
               </li>
               <li>
                 <NuxtLink :to="localePath('/valor-catastral-uruguay')" class="cu-link">
-                  Valor catastral </NuxtLink
+                  Valor catastral</NuxtLink
                 >: cómo mirar el número del que sale la base de este impuesto.
               </li>
               <li>
                 <NuxtLink :to="localePath('/venta-viviendas-uruguay')" class="cu-link">
-                  Viviendas en venta </NuxtLink
+                  Viviendas en venta</NuxtLink
                 >: los avisos vigentes, con su precio pedido.
               </li>
               <li>
                 <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay')" class="cu-link">
-                  Contribución inmobiliaria </NuxtLink
+                  Contribución inmobiliaria</NuxtLink
                 >: el otro impuesto que cuelga del mismo valor catastral, y que se paga todos los
                 años.
               </li>
               <li>
                 <NuxtLink :to="localePath('/comprar-o-alquilar-uruguay')" class="cu-link">
-                  Comprar o alquilar </NuxtLink
+                  Comprar o alquilar</NuxtLink
                 >: la comparación donde la escrituración es uno de los costos que no se ven.
               </li>
             </ul>

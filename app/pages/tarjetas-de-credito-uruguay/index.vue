@@ -720,7 +720,7 @@ useHead(() => ({
 }
 
 .rank-verified dd strong {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 
 .method-panels {
@@ -964,10 +964,10 @@ useHead(() => ({
   margin-bottom: 6px;
 }
 .rank-plabel-pro {
-  color: #16a34a;
+  color: var(--cu-success-ink);
 }
 .rank-plabel-con {
-  color: #ef4444;
+  color: var(--cu-error-ink);
 }
 .rank-list {
   margin: 0;

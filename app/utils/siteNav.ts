@@ -1052,7 +1052,7 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         // cuota del BPS es uno en la ficha (45 %) y otro en su reglamento (40 %).
         to: '/prestamos-para-jubilados-uruguay',
         labelKey: 'nav.prestamosJubilados',
-        icon: 'mdi-account-cane',
+        icon: 'mdi-human-cane',
         priority: 0.7,
         changefreq: 'weekly',
         fresh: true,

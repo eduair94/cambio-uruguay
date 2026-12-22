@@ -311,7 +311,7 @@
           salir del clearing </NuxtLink
         >o
         <NuxtLink :to="localePath('/saldar-deudas-uruguay')" class="loantier-link">
-          negociar la deuda que te dejó ahí </NuxtLink
+          negociar la deuda que te dejó ahí</NuxtLink
         >: un préstamo caro para tapar una deuda vieja es la forma más común de empeorar el
         problema.
       </VAlert>
@@ -343,7 +343,7 @@
         <p class="text-caption text-medium-emphasis mb-0 mt-3">
           Más señales y qué hacer si ya caíste, en
           <NuxtLink :to="localePath('/estafas-uruguay')" class="loantier-link">
-            estafas frecuentes en Uruguay </NuxtLink
+            estafas frecuentes en Uruguay</NuxtLink
           >.
         </p>
       </VCard>
@@ -1488,7 +1488,7 @@ useHead(() => ({
   display: block;
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .tile-clear {
@@ -1510,7 +1510,7 @@ useHead(() => ({
   padding: 8px 2px;
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
-  opacity: 0.45;
+  opacity: 0.7;
 }
 
 .sc-5 {
@@ -1598,7 +1598,7 @@ useHead(() => ({
   display: block;
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .fact-value {
@@ -1615,12 +1615,12 @@ useHead(() => ({
 
 .signal--pos {
   background: rgba(16, 185, 129, 0.14);
-  color: #059669;
+  color: var(--cu-success-ink);
 }
 
 .signal--neg {
   background: rgba(239, 68, 68, 0.14);
-  color: #dc2626;
+  color: var(--cu-error-ink);
 }
 
 .signal--neutral {
@@ -1678,11 +1678,11 @@ useHead(() => ({
 }
 
 .plabel--pro {
-  color: #059669;
+  color: var(--cu-success-ink);
 }
 
 .plabel--con {
-  color: #dc2626;
+  color: var(--cu-error-ink);
 }
 
 .plist li {

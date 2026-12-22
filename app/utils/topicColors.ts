@@ -41,6 +41,13 @@ export const STATUS_COLOR: Record<CoverageStatus, string> = {
   gap: '#ff5d6c',
 }
 
+/** The same three as LETTERS: the fills above measured 1.7–2.9:1 as text on the light canvas. */
+export const STATUS_INK: Record<CoverageStatus, string> = {
+  cubierto: 'var(--cu-success-ink)',
+  oportunidad: 'var(--cu-warning-ink)',
+  gap: 'var(--cu-error-ink)',
+}
+
 export const STATUS_LABEL: Record<CoverageStatus, string> = {
   cubierto: 'Cubierto',
   oportunidad: 'Oportunidad',

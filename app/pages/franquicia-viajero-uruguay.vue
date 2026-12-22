@@ -11,7 +11,7 @@
         fronterizo) — no sobre una compra online. Si lo que buscás es si tu compra por courier paga
         IVA, es otro régimen:
         <NuxtLink :to="localePath('/franquicia-aduana-uruguay')">
-          ver franquicia y aduana para compras del exterior </NuxtLink
+          ver franquicia y aduana para compras del exterior</NuxtLink
         >.
       </p>
       <VAlert type="info" variant="tonal" density="comfortable" icon="mdi-scale-balance">
@@ -162,7 +162,7 @@
             realizar únicamente hasta dos Documento Único Aduanero (DUA) por año". Es práctica
             oficial vigente, no un artículo de ley que hayamos podido identificar.
             <NuxtLink :to="localePath('/importar-para-revender-uruguay')">
-              Si es para revender, mirá la guía de importación comercial </NuxtLink
+              Si es para revender, mirá la guía de importación comercial</NuxtLink
             >.
           </li>
         </ul>

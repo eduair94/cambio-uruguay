@@ -480,7 +480,6 @@ useHead(() => ({
 .table-note,
 .sources-note {
   max-width: 76ch;
-  margin-top: 0;
 }
 .table-note,
 .sources-note {

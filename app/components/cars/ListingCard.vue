@@ -266,7 +266,7 @@ const place = computed(() =>
   pointer-events: none;
 }
 .car-badge--deal {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .car-card__kml {
   display: flex;

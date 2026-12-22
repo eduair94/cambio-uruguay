@@ -21,7 +21,7 @@
       <p v-if="urKnown" class="text-body-2 text-medium-emphasis mb-4">
         Calculado con
         <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
-          el valor de la UR de hoy </NuxtLink
+          el valor de la UR de hoy</NuxtLink
         >. La UR se actualiza todos los meses, así que estos montos se mueven con ella.
       </p>
       <p v-else class="text-body-2 text-medium-emphasis mb-4">
@@ -362,7 +362,6 @@ useHead(() => ({
 }
 .req-list {
   padding-left: 1.1rem;
-  margin: 0;
 }
 .req-list li {
   font-size: 0.9rem;

@@ -211,6 +211,33 @@ describe('rental alert transport without network sends', () => {
     expect(result.html).toContain('href="https://cambio-uruguay.com/motos-usadas-uruguay"')
     expect(result.text).toContain('3 avisos nuevos')
   })
+  it('sends a car part to its own advert and says when the price is on request', () => {
+    const part = {
+      id: 'part:gil-1',
+      propertyKey: 'part:gil-1',
+      title: 'Capot Fiat Uno',
+      url: '/repuestos-de-autos-uruguay',
+      price: { amount: 0, currency: 'UYU' },
+      expenses: null,
+      department: '',
+      neighborhood: '',
+      bedrooms: null,
+      image: null,
+      link: 'https://autopartesgil.com/producto/capot-fiat-uno/',
+    } as RentalAlertCandidate
+    const result = rentalAlertEmail(
+      { ...alert, kind: 'part-search', filters: { marca: 'fiat' } },
+      [part],
+      'digest-part'
+    )
+    expect(result.subject).toBe('Aparecieron repuestos para tu búsqueda')
+    expect(result.html).toContain('https://autopartesgil.com/producto/capot-fiat-uno/')
+    expect(result.text).toContain('Precio a consultar')
+    expect(result.text).not.toContain('$ 0')
+    expect(result.html).toContain(
+      'https://cambio-uruguay.com/repuestos-de-autos-uruguay?marca=fiat'
+    )
+  })
   it('counts new adverts and drops in the push body without naming any advert', async () => {
     const drop = {
       ...candidate,

@@ -26,7 +26,7 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
         <template v-if="cards.length">
           Hoy hay {{ cards.length }} {{ cards.length === 1 ? 'modelo' : 'modelos' }} con precio
           vigente de {{ totalSellers }} {{ totalSellers === 1 ? 'vendedor' : 'vendedores'
-          }}<template v-if="updatedAt"> , última lectura el {{ updatedAt }}</template
+          }}<template v-if="updatedAt">, última lectura el {{ updatedAt }}</template
           >.
         </template>
       </p>
@@ -571,13 +571,17 @@ useHead(() => ({
   border-color: rgb(var(--v-theme-link));
 }
 .phone-card__media {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   aspect-ratio: 4 / 3;
   background: rgba(var(--v-theme-on-surface), 0.04);
 }
+/* Fuera del flujo: una foto vertical estiraba su caja y corría el nombre y el precio de su fila. */
 .phone-card__media img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;

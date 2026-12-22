@@ -115,7 +115,7 @@
         propias —la Ley 16.241 aplica la sanción de la nacional anterior, hay multas para las
         empresas y el plazo de justificación vence el 21 de enero de 2027—:
         <NuxtLink :to="localePath('/elecciones-bps-2026')" class="cu-link">
-          quién vota y cuánto es la multa de las elecciones del BPS </NuxtLink
+          quién vota y cuánto es la multa de las elecciones del BPS</NuxtLink
         >.
       </p>
     </section>
@@ -465,7 +465,6 @@ useHead(() => ({
 .section-intro,
 .faq-answer {
   line-height: 1.7;
-  margin-top: 0;
 }
 
 .tiers-table,

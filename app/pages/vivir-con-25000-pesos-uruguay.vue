@@ -459,7 +459,7 @@
           {{ ROOM_MARKET.avisosUnicos }} avisos únicos de pensiones y habitaciones en alquiler en
           Montevideo, en
           <a :href="ROOM_MARKET.url" target="_blank" rel="noopener noreferrer">
-            {{ ROOM_MARKET.fuente.split('—')[0].trim() }} </a
+            {{ ROOM_MARKET.fuente.split('—')[0].trim() }}</a
           >, el {{ roomMarketDate }}. Quedaron {{ ROOM_MARKET.muestra }} con un precio mensual
           legible en pesos.
         </p>
@@ -1519,14 +1519,14 @@ useHead(() => ({
    bloque es `.on-dark`, o sea que su fondo NO se aclara con el tema. */
 .metric-value.bad,
 .money-neg {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
 }
 .v-theme--light .metric-value.bad,
 .v-theme--light .money-neg {
-  color: rgb(var(--v-theme-error));
+  color: var(--cu-error-ink);
 }
 .metric-value.good {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .metric-hint {
   font-size: 0.75rem;
@@ -1556,7 +1556,6 @@ useHead(() => ({
 .math-list {
   list-style: none;
   padding: 0;
-  margin: 0 0 1rem;
 }
 .math-list li {
   display: flex;
@@ -1581,7 +1580,7 @@ useHead(() => ({
   font-size: 1.1rem;
 }
 .math-value.bad {
-  color: rgb(var(--v-theme-warning));
+  color: var(--cu-warning-ink);
   font-size: 1.1rem;
 }
 

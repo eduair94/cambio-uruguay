@@ -7,6 +7,7 @@ import * as vue from 'vue'
 import { describe, expect, it } from 'vitest'
 import * as carAdvisorFigures from '../../utils/carAdvisorFigures'
 import * as carParts from '../../utils/carParts'
+import * as carPartsDirectory from '../../utils/carPartsDirectory'
 import * as carsUtils from '../../utils/cars'
 import type { CarPartsYearResponse } from '../../utils/carParts'
 import type { PublicCarListing } from '../../utils/carsPublic'
@@ -26,11 +27,12 @@ function loadBlock(response: CarPartsYearResponse | null): vue.Component {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   })
   const exports = {} as { default: vue.Component }
-  new Function('exports', 'require', 'computed', 'useLazyFetch', outputText)(
+  new Function('exports', 'require', 'computed', 'useLazyFetch', 'useLocalePath', outputText)(
     exports,
     (name: string) => {
       if (name === 'vue') return vue
       if (name === '~/utils/carParts') return carParts
+      if (name === '~/utils/carPartsDirectory') return carPartsDirectory
       if (name === '~/utils/cars') return carsUtils
       if (name === '~/utils/carAdvisorFigures') return carAdvisorFigures
       throw new Error(`Unexpected module ${name}`)
@@ -39,7 +41,8 @@ function loadBlock(response: CarPartsYearResponse | null): vue.Component {
     (_url: unknown, options: Record<string, unknown>) => {
       lastFetchOptions = options
       return { data: vue.ref(response) }
-    }
+    },
+    () => (to: unknown) => to
   )
   return exports.default
 }
@@ -57,7 +60,38 @@ async function render(car: PublicCarListing, response: CarPartsYearResponse | nu
   const app = vue.createSSRApp({ render: () => vue.h(loadBlock(response), { car }) })
   app.component('CarsFigureBlock', slots('section'))
   app.component('CollapsibleSection', slots('div'))
-  app.component('DataTableTools', slots('table'))
+  // Cada celda pasa por su ranura, como en la tabla real.
+  app.component(
+    'DataTableTools',
+    vue.defineComponent({
+      props: ['headers', 'items'],
+      setup:
+        (table, { slots: s }) =>
+        () =>
+          vue.h(
+            'table',
+            table.items.map((item: Record<string, unknown>) =>
+              table.headers.map((header: { key: string }) =>
+                vue.h('td', { 'data-col': header.key }, s[`item.${header.key}`]?.({ item }))
+              )
+            )
+          ),
+    })
+  )
+  app.component(
+    'NuxtLink',
+    vue.defineComponent({
+      props: ['to', 'rel'],
+      setup:
+        (link, { slots: s }) =>
+        () =>
+          vue.h(
+            'a',
+            { href: `${link.to.path}?${new URLSearchParams(link.to.query)}`, rel: link.rel },
+            s.default?.()
+          ),
+    })
+  )
   app.component('VChip', slots('span'))
   app.config.warnHandler = () => {}
   const root = document.createElement('div')
@@ -76,10 +110,12 @@ const grade = {
 const CAR = {
   key: 'ml-MLU1',
   marketSlug: 'chevrolet-onix',
+  brandSlug: 'chevrolet',
   year: 2018,
   parts: grade,
 } as unknown as PublicCarListing
 const response = (hitUyu: number | null): CarPartsYearResponse => ({
+  used: [],
   marketSlug: 'chevrolet-onix',
   model: 'Onix',
   readAt: '2026-12-21',
@@ -145,6 +181,25 @@ describe('bloque de repuestos', () => {
   it('sin golpe típico medido no hay frase', async () => {
     const root = await render(CAR, response(null))
     expect(root.querySelector('[data-testid="car-parts-hit"]')).toBeNull()
+  })
+
+  it('al lado de la nueva, la usada más barata publicada hoy, con el salto a sus avisos', async () => {
+    const root = await render(CAR, {
+      ...response(null),
+      used: [{ key: 'capot', count: 3, fromUyu: 2400 }],
+    })
+    const link = root.querySelector('[data-col="usedFrom"] a')!
+    expect(link.textContent?.trim()).toBe('$ 2.400 (3 avisos)')
+    expect(link.getAttribute('href')).toBe(
+      '/repuestos-de-autos-uruguay/chevrolet?modelo=chevrolet-onix&anio=2018&pieza=capot&estado=usado'
+    )
+    expect(link.getAttribute('rel')).toBe('nofollow')
+    expect(root.textContent).toContain('La usada es la más barata publicada hoy')
+  })
+
+  it('sin usadas publicadas no hay columna', async () => {
+    const root = await render(CAR, response(null))
+    expect(root.querySelector('[data-col="usedFrom"]')).toBeNull()
   })
 
   it('sin detalle todavía, el resumen del aviso', async () => {

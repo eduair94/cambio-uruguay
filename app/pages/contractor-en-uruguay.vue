@@ -125,10 +125,16 @@
       </p>
       <VRow>
         <VCol v-for="b in CONTRACTOR_LOST_BENEFITS" :key="b.label" cols="12" md="6">
-          <VCard variant="flat" class="cu-panel pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100 d-flex flex-column">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ b.label }}</h3>
             <p class="mb-2 text-medium-emphasis">{{ b.detail }}</p>
-            <VBtn v-if="b.to" :to="localePath(b.to)" variant="tonal" size="x-small">
+            <VBtn
+              v-if="b.to"
+              :to="localePath(b.to)"
+              variant="tonal"
+              size="x-small"
+              class="mt-auto align-self-start"
+            >
               Ver el detalle
             </VBtn>
           </VCard>
@@ -147,7 +153,7 @@
             <div class="rate-l">Aporte personal (montepío)</div>
           </div>
           <div class="rate">
-            <div class="rate-n">{{ CONTRACTOR_APORTE_PATRONAL_PCT }} %</div>
+            <div class="rate-n">{{ CONTRACTOR_APORTE_PATRONAL_PCT.toLocaleString('es-UY') }} %</div>
             <div class="rate-l">Aporte patronal — como contractor lo ponés vos</div>
           </div>
           <div class="rate">

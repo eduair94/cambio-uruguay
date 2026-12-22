@@ -104,6 +104,8 @@ export const VUETIFY_BLUEPRINT: Blueprint = {
           accent: '#FFFFFF',
           secondary: colors.amber.darken3,
           info: colors.teal.lighten1,
+          // Vuetify picks white over this teal: 2.99:1 on a filled chip.
+          'on-info': '#0a0e1a',
           warning: colors.amber.base,
           error: colors.deepOrange.accent4,
           success: colors.green.accent3,
@@ -126,6 +128,7 @@ export const VUETIFY_BLUEPRINT: Blueprint = {
           accent: colors.blue.accent2,
           secondary: colors.amber.darken4,
           info: colors.teal.darken1,
+          'on-info': '#ffffff',
           warning: colors.amber.darken3,
           // Darkened vs the dark-theme tokens so they clear AA (4.5:1) when used
           // as filled chips/badges (white text auto-picked) AND as colored text

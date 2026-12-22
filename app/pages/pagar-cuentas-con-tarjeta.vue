@@ -545,11 +545,11 @@ useHead(() => ({
 }
 .is-good .calc-net,
 .is-good .calc-verdict {
-  color: #16a34a;
+  color: var(--cu-success-ink);
 }
 .is-bad .calc-net,
 .is-bad .calc-verdict {
-  color: #ef4444;
+  color: var(--cu-error-ink);
 }
 .calc-verdict {
   font-weight: 700;

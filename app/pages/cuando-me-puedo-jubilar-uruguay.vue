@@ -512,7 +512,6 @@ useHead(() => ({
 
 .section-intro,
 .body-text {
-  margin-top: 0;
   line-height: 1.7;
   max-width: 68ch;
 }
@@ -534,7 +533,6 @@ useHead(() => ({
 }
 
 .fineprint {
-  margin-top: 0;
   font-size: 0.9rem;
   line-height: 1.65;
   max-width: 68ch;

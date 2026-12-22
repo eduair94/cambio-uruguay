@@ -59,12 +59,13 @@
   /* A quiet bordered panel on the canvas (`.cu-panel`). */
   --cu-panel-fill: rgba(0, 0, 0, 0.02);
   --cu-panel-stroke: rgba(0, 0, 0, 0.08);
-  /* Amber, teal and green as small TEXT (labels, badges at 12 px): the theme colours do not reach
+  /* Amber, teal, green and red as small TEXT (labels, badges at 12 px): the theme colours do not reach
      4.5:1 on white, so the light theme takes a darker tone (measured in the autos card). Fills and
      strokes keep `rgb(var(--v-theme-warning))`. */
   --cu-warning-ink: #9a5800;
   --cu-info-ink: #00695c;
   --cu-success-ink: #1b5e20;
+  --cu-error-ink: #a8320c;
 }
 
 .v-theme--dark {
@@ -74,4 +75,6 @@
   --cu-warning-ink: rgb(var(--v-theme-warning));
   --cu-info-ink: rgb(var(--v-theme-info));
   --cu-success-ink: rgb(var(--v-theme-success));
+  /* The raw red is 3.65:1 on the navy: the same lift as `.text-error` (critical.css). */
+  --cu-error-ink: color-mix(in srgb, rgb(var(--v-theme-error)) 68%, rgb(var(--v-theme-on-surface)));
 }
