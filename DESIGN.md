@@ -863,6 +863,7 @@ and one had already lost the rule that kept its source line at the foot.
 | Three or more links in a row                     | `<RowList>` + `<RowItem>`                                                   | `rowLists.test.ts`            |
 | Links the layout draws under every page          | `<LinkRows>` in a `.cu-tail-block` (plain anchors, the rest folds inside)   | `rowLists.test.ts`            |
 | A record the reader owns; an on/off state        | `<RecordCard>`; `<StateSwitch>`                                             | `rowLists.test.ts`            |
+| Something done before, to go back to (search, chat)| `<HistoryRow>`: the text opens it, its own controls close the line          | —                             |
 | Removing something                               | `<RemoveBtn>`, `useUndo()` + `<UndoSnackbar>`, `<ConfirmRemoveDialog>`      | `rowLists.test.ts`            |
 | A call to action whose label may wrap            | `.cu-cta-btn`                                                               | —                             |
 | Several buttons together; a choice of options    | `cu-actions`; `VBtnToggle` + `cu-btn-grid`                                  | —                             |

@@ -144,7 +144,10 @@
                 escribís, con lo que el asistente encuentra en el sitio, va a Puter y al proveedor
                 del modelo que responda (Google Gemini u OpenAI). Con tu propia clave de Gemini, la
                 conversación va directo de tu navegador a Google, y la clave queda en tu navegador
-                si elegís recordarla. Las búsquedas que el asistente hace en el sitio pasan por
+                si elegís recordarla. Las conversaciones con el asistente se guardan en tu
+                navegador; si entraste con tu cuenta del sitio, también en ella, para que las veas
+                en tus otros dispositivos: ahí están tus preguntas, las respuestas y lo que el
+                asistente encontró. Las búsquedas que el asistente hace en el sitio pasan por
                 nuestro servidor. Aparte, las preguntas que escribís a la IA en la portada o en la
                 calculadora de importación van a nuestro servidor y de ahí a un servicio de IA; la
                 pregunta y la respuesta se guardan para no repetirla.
@@ -318,9 +321,12 @@
               business.safety.google/adscookies. Además, el sitio guarda en tu navegador
               (almacenamiento local) lo que configurás para no pedírtelo de nuevo: el tema claro u
               oscuro, tus listas y favoritos, las tarjetas que elegiste, el carrito de importación,
-              las páginas que abriste desde el buscador y, si la cargás, tu clave de Gemini. Eso
-              queda en tu navegador; si tenés cuenta, tu lista, tus favoritos y tus tarjetas se
-              guardan también en ella.
+              las páginas que abriste desde el buscador, tus conversaciones con el asistente (en la
+              base de datos del navegador) y, si la cargás, tu clave de Gemini. Eso queda en tu
+              navegador; si tenés cuenta, tu lista, tus favoritos, tus tarjetas y tus conversaciones
+              se guardan también en ella. Al salir de la cuenta, sus conversaciones se borran de ese
+              navegador; una que no llegó a guardarse en la cuenta espera ahí, sin mostrarse, hasta
+              que vuelvas a entrar.
             </p>
             <VAlert type="info" variant="tonal" density="comfortable" class="mt-3 legal-prose">
               Aplicamos el Modo de Consentimiento de Google (Consent Mode v2), con una regla que
@@ -441,11 +447,13 @@
             </p>
             <p class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
               Cuánto los guardamos: tu cuenta y lo que guardás en ella, mientras exista; cada
-              alerta, hasta que la borres, y con ella su historial de envíos; tu decisión sobre
-              cookies, un año; las cookies de Google, lo que dice la sección 4. El resto, sólo el
-              tiempo necesario para los fines descritos o el que exija la ley. Nuestro servidor no
-              lleva un registro de cada pedido; los errores sí quedan en registros técnicos, que
-              pueden incluir la dirección pedida y que rotan y se borran solos.
+              alerta, hasta que la borres, y con ella su historial de envíos; las conversaciones con
+              el asistente, hasta que las borres o pasen seis meses sin que las uses (quedan las 50
+              más recientes); tu decisión sobre cookies, un año; las cookies de Google, lo que dice
+              la sección 4. El resto, sólo el tiempo necesario para los fines descritos o el que
+              exija la ley. Nuestro servidor no lleva un registro de cada pedido; los errores sí
+              quedan en registros técnicos, que pueden incluir la dirección pedida y que rotan y se
+              borran solos.
             </p>
             <p class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
               En los directorios de alquileres y de viviendas en venta mostramos el nombre del
@@ -548,7 +556,7 @@
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 
-const LAST_UPDATED = '2026-12-21'
+const LAST_UPDATED = '2026-12-22'
 const rentalAlertPrivacy = computed(() => {
   if (locale.value.startsWith('en'))
     return 'Search alerts (rentals, homes for sale, used cars and motorcycles) are optional. We store your chosen filters, frequency, channels, whether you want price drops, your verified email address and delivery records to avoid repeating notifications. To detect price drops we keep the last and lowest price of each public listing, with no data about you. Push uses a device registration identifier. You can pause or delete an alert in your account; deleting it also removes its delivery history. Each email includes a link to unsubscribe from that alert’s emails independently of push notifications.'

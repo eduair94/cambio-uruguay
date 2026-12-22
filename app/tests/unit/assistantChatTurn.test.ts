@@ -8,31 +8,68 @@ import { compileScript, parse } from '@vue/compiler-sfc'
 import ts from 'typescript'
 import * as vue from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { memoryChatStore, type ChatStore } from '../../utils/assistantChatDb'
+import { summaryOf, type AssistantChat } from '../../utils/assistantChats'
 
 const APP = join(__dirname, '..', '..')
 type Reply = { message: Record<string, unknown> }
 
-/** Every module the chat imports with `~/`, as it is: only the network and Puter are doubles. */
-const MODULES = Object.fromEntries(
+/** Every module the chat imports with `~/`, as it is: only the network, Puter and the disk are doubles. */
+const SOURCES = [
+  'components/AssistantChat.vue',
+  'components/assistant/Answer.vue',
+  'components/assistant/Chats.vue',
+  'composables/useAssistantChats.ts',
+]
+const MODULES: Record<string, object> = Object.fromEntries(
   await Promise.all(
-    [
-      ...readFileSync(join(APP, 'components/AssistantChat.vue'), 'utf8').matchAll(
-        /from '~\/utils\/([\w-]+)'/g
-      ),
-    ].map(async ([, name]) => [`~/utils/${name}`, await import(`../../utils/${name}.ts`)] as const)
+    SOURCES.flatMap(file => [
+      ...readFileSync(join(APP, file), 'utf8').matchAll(/from '~\/utils\/([\w-]+)'/g),
+    ]).map(async ([, name]) => [`~/utils/${name}`, await import(`../../utils/${name}.ts`)] as const)
   )
 )
+/** What the browser keeps between visits. */
+let disk: ChatStore
+MODULES['~/utils/assistantChatDb'] = { openChatStore: async () => disk }
 
-function load(name: string): vue.Component {
-  const filename = join(APP, 'components', name)
-  const { descriptor } = parse(readFileSync(filename, 'utf8'), { filename })
-  const { content } = compileScript(descriptor, { id: name, inlineTemplate: true })
-  const { outputText } = ts.transpileModule(content, {
+/** The session, and the account's side of the conversations. */
+const session = vue.reactive({ ready: true, user: null as null | { uid: string } })
+let account: AssistantChat[] = []
+const authFetch = vi.fn(async (url: string, options: { method?: string; body?: AssistantChat }) => {
+  if (options.method === 'PUT') {
+    account = [...account.filter(chat => chat.id !== options.body!.id), options.body!]
+    return { rev: 1 }
+  }
+  const id = url.split('/chats/')[1]
+  if (id) return { chat: account.find(chat => chat.id === id), rev: 1 }
+  return { chats: account.map(chat => ({ ...summaryOf(chat), rev: 1 })) }
+})
+
+type Messages = Record<string, unknown>
+/** The component's own Spanish text. */
+const useI18n = ({ messages }: { messages?: { es: Messages } } = {}) => ({
+  locale: vue.ref('es'),
+  t: (path: string, values: Record<string, unknown> = {}) =>
+    String(
+      path.split('.').reduce<unknown>((at, name) => (at as Messages)[name], messages?.es)
+    ).replace(/\{(\w+)\}/g, (_, name) => String(values[name])),
+})
+const globals: Record<string, unknown> = {
+  ...vue,
+  useI18n,
+  useAuthStore: () => session,
+  useAuthFetch: () => ({ authFetch }),
+  useOverlayHistory: () => {},
+  useReturnFocus: () => () => {},
+  useUndo: () => ({ offer: () => {} }),
+}
+
+function evaluate(source: string): Record<string, unknown> {
+  const { outputText } = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   })
-  const exports = {} as { default: vue.Component }
-  const globals = { ...vue, useI18n: () => ({ locale: vue.ref('es') }) }
-  const names = Object.keys(globals).filter(key => /^[a-z]\w*$/i.test(key) && key !== 'default')
+  const exports = {}
+  const names = Object.keys(globals).filter(name => /^[a-z]\w*$/i.test(name) && name !== 'default')
   new Function('exports', 'require', ...names, outputText)(
     exports,
     (id: string) => {
@@ -41,10 +78,19 @@ function load(name: string): vue.Component {
       if (id in MODULES) return MODULES[id]
       throw new Error(`Unexpected import: ${id}`)
     },
-    ...names.map(key => globals[key as keyof typeof globals])
+    ...names.map(name => globals[name])
   )
-  return exports.default
+  return exports
 }
+function load(name: string): vue.Component {
+  const filename = join(APP, 'components', name)
+  const { descriptor } = parse(readFileSync(filename, 'utf8'), { filename })
+  const { content } = compileScript(descriptor, { id: name, inlineTemplate: true })
+  return evaluate(content).default as vue.Component
+}
+globals.useAssistantChats = evaluate(
+  readFileSync(join(APP, 'composables/useAssistantChats.ts'), 'utf8')
+).useAssistantChats
 
 const double = (tag: string) =>
   vue.defineComponent({
@@ -82,10 +128,18 @@ const textarea = vue.defineComponent({
 
 const AssistantChat = load('AssistantChat.vue')
 const AssistantSteps = load('assistant/Steps.vue')
+const OWN = {
+  AssistantSteps,
+  AssistantAnswer: load('assistant/Answer.vue'),
+  AssistantChats: load('assistant/Chats.vue'),
+  AssistantConnect: load('assistant/Connect.vue'),
+  HistoryRow: load('HistoryRow.vue'),
+  RemoveBtn: load('RemoveBtn.vue'),
+}
 
 /** Puter as the visitor's session: each reply is what the model says; without one, it never answers. */
 let replies: Reply[] = []
-const chat = vi.fn(async () => replies.shift() ?? new Promise<Reply>(() => {}))
+const chat = vi.fn(async (_messages: unknown) => replies.shift() ?? new Promise<Reply>(() => {}))
 const puter = {
   auth: {
     isSignedIn: () => true,
@@ -113,20 +167,28 @@ const settle = async () => {
   for (let i = 0; i < 12; i++) await vi.advanceTimersByTimeAsync(1)
 }
 
-async function mount(): Promise<HTMLElement> {
-  app = vue.createApp({ render: () => vue.h(AssistantChat) })
+async function mount(props: object = {}): Promise<HTMLElement> {
+  app = vue.createApp({ render: () => vue.h(AssistantChat, props) })
   app.config.warnHandler = () => {}
   for (const name of ['VCard', 'VAlert', 'VDialog', 'VIcon', 'VSpacer', 'VProgressCircular'])
     app.component(name, double('div'))
   app.component('VBtn', double('button'))
   app.component('VTextarea', textarea)
-  app.component('AssistantSteps', AssistantSteps)
+  for (const [name, component] of Object.entries(OWN)) app.component(name, component)
   for (const name of ['AssistantMark', 'AssistantBlocks']) app.component(name, double('span'))
   const host = document.createElement('div')
   document.body.append(host)
   app.mount(host)
   await settle()
   return host
+}
+
+/** The page closes and opens again: what is left is what was on disk and in the tab's own memory. */
+async function reload(props: object = {}) {
+  app!.unmount()
+  document.body.innerHTML = ''
+  chat.mockClear()
+  await mount(props)
 }
 
 const button = (name: string) =>
@@ -149,6 +211,11 @@ beforeEach(() => {
   vi.useFakeTimers()
   replies = []
   chat.mockClear()
+  disk = memoryChatStore()
+  account = []
+  authFetch.mockClear()
+  session.user = null
+  sessionStorage.clear()
   toolAnswer = async () => ({ content: [{ type: 'text', text: '3 autos' }] })
   Element.prototype.scrollIntoView = () => {}
   ;(window as unknown as { puter: unknown }).puter = puter
@@ -241,5 +308,169 @@ describe('un turno que no avanza', () => {
       QUESTION
     )
     expect(puter.auth.signOut).toHaveBeenCalled()
+  })
+})
+
+describe('las conversaciones guardadas', () => {
+  const bubbles = () => [...document.querySelectorAll('.bubble')].map(el => el.textContent)
+  const rows = () =>
+    [...document.querySelectorAll('.history-row__label')].map(el => el.textContent?.trim())
+  const openRow = async (index: number) => {
+    document.querySelectorAll<HTMLElement>('.history-row__open')[index]!.click()
+    await settle()
+  }
+  /** What the model received in the last call, without the instructions. */
+  const sent = () =>
+    (chat.mock.lastCall![0] as { role: string; content: string }[])
+      .filter(message => message.role !== 'system')
+      .map(message => `${message.role}: ${message.content}`)
+
+  it('al recargar sigue entera, dice de cuándo son los datos, y la pregunta que viene la continúa', async () => {
+    replies = [asksTwoSearches, says('Hay tres Citroën.')]
+    await mount()
+    await ask(QUESTION)
+    expect(document.querySelector('[data-testid=assistant-read-at]')).toBeNull()
+    await reload()
+    expect(bubbles()).toEqual([QUESTION])
+    expect(document.querySelector('.answer')!.textContent).toContain('Hay tres Citroën.')
+    expect(document.querySelector('[data-testid=assistant-read-at]')!.textContent).toContain(
+      'Datos leídos el'
+    )
+    replies = [says('El más nuevo es de 2015.')]
+    await ask('¿Y el más nuevo?')
+    expect(sent()[0]).toBe(`user: ${QUESTION}`)
+    expect(sent()).toContain('assistant: Hay tres Citroën.')
+    expect(sent().at(-1)).toBe('user: ¿Y el más nuevo?')
+    expect(rows()).toEqual([QUESTION])
+  })
+
+  it('«Nueva conversación» deja la anterior en la lista, y se puede volver', async () => {
+    replies = [says('Hay tres Citroën.')]
+    await mount()
+    await ask(QUESTION)
+    button('Nueva conversación')!.click()
+    await settle()
+    expect(bubbles()).toEqual([])
+    expect(rows()).toEqual([QUESTION])
+    replies = [says('A 40.')]
+    await ask('¿A cuánto está el dólar?')
+    // The other conversation does not travel with this one.
+    expect(sent()).toEqual(['user: ¿A cuánto está el dólar?'])
+    expect(rows()).toEqual(['¿A cuánto está el dólar?', QUESTION])
+    await openRow(1)
+    expect(bubbles()).toEqual([QUESTION])
+  })
+
+  it('borrar la que se acaba de abrir desde la lista la saca de la pantalla', async () => {
+    replies = [says('Hay tres Citroën.')]
+    await mount()
+    await ask(QUESTION)
+    button('Nueva conversación')!.click()
+    await settle()
+    replies = [says('A 40.')]
+    await ask('¿A cuánto está el dólar?')
+    await openRow(1)
+    expect(bubbles()).toEqual([QUESTION])
+    button(`Borrar la conversación ${QUESTION}`)!.click()
+    await settle()
+    expect(rows()).toEqual(['¿A cuánto está el dólar?'])
+    expect(bubbles()).toEqual([])
+  })
+
+  it('una conversación vacía no se guarda, y recargar en una nueva no trae la vieja', async () => {
+    replies = [says('Hay tres Citroën.')]
+    await mount()
+    expect(rows()).toEqual([])
+    await ask(QUESTION)
+    button('Nueva conversación')!.click()
+    await settle()
+    await reload()
+    expect(bubbles()).toEqual([])
+    expect(rows()).toEqual([QUESTION])
+  })
+
+  it('cerrar la página a mitad de una respuesta deja la pregunta con «Reintentar»', async () => {
+    await mount()
+    await ask(QUESTION)
+    await reload()
+    expect(bubbles()).toEqual([QUESTION])
+    expect(document.querySelectorAll('.step')).toHaveLength(0)
+    expect(document.querySelector('[data-testid=assistant-unanswered]')).not.toBeNull()
+    replies = [says('Hay tres Citroën.')]
+    button('Reintentar')!.click()
+    await settle()
+    expect(bubbles()).toEqual([QUESTION])
+    expect(document.querySelector('.answer')!.textContent).toContain('Hay tres Citroën.')
+  })
+
+  it('una pregunta que llega por enlace empieza la suya sin tocar la guardada', async () => {
+    replies = [says('Hay tres Citroën.')]
+    await mount()
+    await ask(QUESTION)
+    replies = [says('Hay dos apartamentos.')]
+    await reload({ initialPrompt: 'Apartamentos en Pocitos' })
+    expect(bubbles()).toEqual(['Apartamentos en Pocitos'])
+    expect(rows()).toEqual(['Apartamentos en Pocitos', QUESTION])
+  })
+
+  it('con la cuenta, lo de este navegador pasa a ella; al salir no queda a la vista', async () => {
+    replies = [says('Hay tres Citroën.')]
+    await mount()
+    await ask(QUESTION)
+    session.user = { uid: 'ana' }
+    await settle()
+    expect(account.map(saved => saved.title)).toEqual([QUESTION])
+    expect(bubbles()).toEqual([QUESTION])
+    session.user = null
+    await settle()
+    expect(bubbles()).toEqual([])
+    expect(rows()).toEqual([])
+  })
+
+  it('una respuesta que llega después de salir de la cuenta no se guarda en este navegador', async () => {
+    session.user = { uid: 'ana' }
+    await mount()
+    await ask(QUESTION)
+    session.user = null
+    await settle()
+    expect(bubbles()).toEqual([])
+    await reload()
+    expect(bubbles()).toEqual([])
+    expect(rows()).toEqual([])
+  })
+
+  it('empezada con Puter, sigue con una clave de Gemini', async () => {
+    replies = [says('Hay tres Citroën.')]
+    await mount()
+    await ask(QUESTION)
+    localStorage.setItem('cu_gemini_key', 'clave-de-prueba')
+    const site = globalThis.fetch
+    const asked: { contents: unknown[] }[] = []
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      if (!String(url).includes('googleapis')) return site(url, init)
+      if (!init?.body)
+        return new Response(
+          JSON.stringify({
+            models: [
+              { name: 'models/gemini-3.8-flash', supportedGenerationMethods: ['generateContent'] },
+            ],
+          })
+        )
+      asked.push(JSON.parse(String(init.body)))
+      return new Response(
+        JSON.stringify({
+          candidates: [{ content: { role: 'model', parts: [{ text: 'El de 2015.' }] } }],
+        })
+      )
+    })
+    await reload()
+    localStorage.clear()
+    await ask('¿Y el más nuevo?')
+    expect(asked[0]!.contents).toEqual([
+      { role: 'user', parts: [{ text: QUESTION }] },
+      { role: 'model', parts: [{ text: 'Hay tres Citroën.' }] },
+      { role: 'user', parts: [{ text: '¿Y el más nuevo?' }] },
+    ])
+    expect([...document.querySelectorAll('.answer')].at(-1)!.textContent).toContain('El de 2015.')
   })
 })

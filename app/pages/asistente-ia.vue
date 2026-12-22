@@ -90,7 +90,11 @@ const FAQ = [
   },
   {
     q: '¿Qué ve cambio-uruguay.com de mi conversación?',
-    a: 'Nada de la conversación. El buscador sólo recibe lo que el asistente le pide para cada búsqueda (por ejemplo barrio, presupuesto o la dirección del trabajo para medir distancias) y no lo guarda.',
+    a: 'Sin cuenta en el sitio, nada: la conversación queda en tu navegador. Si entraste con tu cuenta de cambio-uruguay.com, la guardamos en ella para que la sigas en tus otros dispositivos, y sólo vos podés abrirla. El buscador recibe además lo que el asistente le pide para cada búsqueda (por ejemplo barrio, presupuesto o la dirección del trabajo para medir distancias) y no lo guarda.',
+  },
+  {
+    q: '¿Se guardan mis conversaciones?',
+    a: 'Sí, solas: al volver seguís donde estabas. Con el botón «Conversaciones» las abrís, les cambiás el nombre, las borrás de a una o todas juntas. Quedan las 50 más recientes, y las que no usás en seis meses se borran. En una respuesta guardada, los precios y los avisos son los del día en que se leyeron, y la respuesta dice cuál.',
   },
   {
     q: '¿De dónde saca las respuestas?',

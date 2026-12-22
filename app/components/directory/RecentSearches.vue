@@ -56,34 +56,24 @@
           @close="open = false"
         />
         <ul ref="list" class="recent-searches__list">
-          <li v-for="(item, index) in items" :key="recentSearchKey(item.params)">
-            <VBtn
-              variant="text"
-              class="recent-searches__open"
-              :aria-label="t('open', { label: item.label })"
-              data-testid="recent-search"
-              @click="select(item.params)"
-            >
-              <span class="recent-searches__text">
-                <span class="recent-searches__label">{{ item.label }}</span>
-                <span class="recent-searches__meta">
-                  {{ recentSearchWhen(item.at, searches.now.value)
-                  }}<template v-if="item.total !== null">
-                    · {{ item.total.toLocaleString('es-UY') }}
-                    {{
-                      item.total === 1 ? (noun ?? t('one')) : (nounPlural ?? t('many'))
-                    }}</template
-                  >
-                </span>
-              </span>
-            </VBtn>
-            <RemoveBtn
-              class="recent-searches__remove"
-              :label="t('remove', { label: item.label })"
-              data-testid="recent-search-remove"
-              @click="remove(index)"
-            />
-          </li>
+          <HistoryRow
+            v-for="(item, index) in items"
+            :key="recentSearchKey(item.params)"
+            :label="item.label"
+            :open-label="t('open', { label: item.label })"
+            :remove-label="t('remove', { label: item.label })"
+            testid="recent-search"
+            @open="select(item.params)"
+            @remove="remove(index)"
+          >
+            <template #meta>
+              {{ recentSearchWhen(item.at, searches.now.value)
+              }}<template v-if="item.total !== null">
+                · {{ item.total.toLocaleString('es-UY') }}
+                {{ item.total === 1 ? (noun ?? t('one')) : (nounPlural ?? t('many')) }}</template
+              >
+            </template>
+          </HistoryRow>
         </ul>
         <footer class="recent-searches__foot">
           <span>{{ t('local') }}</span>
@@ -181,7 +171,7 @@ function remove(index: number) {
   props.searches.forget(items.value[index]!.params)
   // El foco sigue en el tacho que quedó en ese lugar: sin esto, el teclado vuelve al principio.
   nextTick(() => {
-    const buttons = list.value?.querySelectorAll<HTMLElement>('.recent-searches__remove')
+    const buttons = list.value?.querySelectorAll<HTMLElement>('.cu-remove')
     buttons?.[Math.min(index, buttons.length - 1)]?.focus({ preventScroll: true })
   })
 }
@@ -261,56 +251,6 @@ function clear() {
   padding: 0 16px;
   overflow-y: auto;
   list-style: none;
-}
-.recent-searches__list > li {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.recent-searches__list > li:last-child {
-  border-bottom: 0;
-}
-/* El texto arranca en la misma vertical que el título del menú, sin el relleno del botón. */
-.recent-searches__open {
-  flex: 1 1 auto;
-  justify-content: flex-start;
-  min-width: 0;
-  height: auto;
-  min-height: 56px;
-  padding: 8px 0;
-  text-align: start;
-  text-transform: none;
-  letter-spacing: normal;
-}
-.recent-searches__open :deep(.v-btn__content) {
-  flex: 1 1 auto;
-  justify-content: flex-start;
-  min-width: 0;
-  white-space: normal;
-}
-.recent-searches__text {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-.recent-searches__label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.recent-searches__meta {
-  font-size: 0.75rem;
-  font-weight: 400;
-  line-height: 1.4;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  font-variant-numeric: tabular-nums;
-}
-/* 44 px de toque; el tacho queda bajo la cruz del encabezado. */
-.recent-searches__remove {
-  margin-inline-end: -10px;
 }
 .recent-searches__foot {
   display: flex;
