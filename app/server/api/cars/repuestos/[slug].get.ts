@@ -51,7 +51,15 @@ export default defineEventHandler(async (event): Promise<CarPartsYearResponse> =
   }
   const out = publicPartsYear(doc, year)
   if (!out) throw createError({ statusCode: 404, statusMessage: 'Not found' })
-  const used = await usedOffers(slug, year).catch(() => [])
-  setResponseHeader(event, 'cache-control', 'public, max-age=600, s-maxage=3600')
-  return { ...out, used }
+  // Sin los usados la tabla sigue sirviendo, pero esa respuesta a medias no se guarda una hora.
+  const used = await usedOffers(slug, year).catch(error => {
+    console.warn('[cars/repuestos] usados no disponibles:', (error as Error)?.message)
+    return null
+  })
+  setResponseHeader(
+    event,
+    'cache-control',
+    used ? 'public, max-age=600, s-maxage=3600' : 'no-store'
+  )
+  return { ...out, used: used ?? [] }
 })

@@ -89,8 +89,7 @@ import {
 } from '~/utils/carParts'
 import { carPartsLocation, carPartsNormalizeQuery } from '~/utils/carPartsDirectory'
 import { formatCarDate } from '~/utils/cars'
-import type { PublicCarPartKey } from '~/utils/carsPublic'
-import type { PublicCarListing } from '~/utils/carsPublic'
+import type { PublicCarListing, PublicCarPartKey } from '~/utils/carsPublic'
 
 /**
  * El bloque «Repuestos» de la vista rápida y de la ficha de un auto: qué tan fácil se consiguen y
