@@ -370,7 +370,9 @@ function usar() {
 .cu-trayecto-pin--B {
   background: #b71c1c;
 }
-.cu-trayecto-pin--map {
+/* Con la clase de Leaflet: su hoja carga después y le pone display: block. */
+.cu-trayecto-pin--map.leaflet-marker-icon {
+  display: grid;
   border: 2px solid #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
   font-size: 0.95rem;

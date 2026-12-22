@@ -43,6 +43,26 @@ async function simular(page: Page, ruta: Record<string, unknown> = {}) {
   )
 }
 
+/** Los dos marcadores enteros dentro del mapa, con la letra centrada. */
+async function marcadoresALaVista(page: Page) {
+  const fuera = await page.getByTestId('trayecto-mapa').evaluate(mapa => {
+    const box = mapa.getBoundingClientRect()
+    return [...mapa.querySelectorAll('.leaflet-marker-icon')].filter(pin => {
+      const r = pin.getBoundingClientRect()
+      const range = document.createRange()
+      range.selectNodeContents(pin)
+      const t = range.getBoundingClientRect()
+      const centrada =
+        Math.abs(t.left + t.width / 2 - (r.left + r.width / 2)) < 2 &&
+        Math.abs(t.top + t.height / 2 - (r.top + r.height / 2)) < 3
+      const dentro =
+        r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom
+      return !centrada || !dentro
+    }).length
+  })
+  expect(fuera).toBe(0)
+}
+
 async function abrir(page: Page, path: string) {
   await page.goto(path, { waitUntil: 'load' })
   const boton = page.getByTestId('trayecto-abrir')
@@ -75,7 +95,10 @@ for (const { path, km } of [
     await expect(dialogo.getByTestId('trayecto-resultado')).toContainText('9,6 km')
     await expect(dialogo.getByTestId('trayecto-resultado')).toContainText('Muchas')
     await expect(dialogo.locator('.leaflet-marker-icon')).toHaveCount(2)
-    await page.screenshot({ path: info.outputPath('trayecto.png') })
+    await marcadoresALaVista(page)
+    await expect(usar).toBeEnabled()
+    await expect(page.getByRole('option')).toHaveCount(0)
+    await page.screenshot({ path: info.outputPath('trayecto.png'), animations: 'disabled' })
 
     await usar.click()
     await expect(dialogo).toBeHidden()
@@ -100,7 +123,15 @@ test('en el celular entra a lo ancho, y sin altura deja las subidas como estaban
     [...el.querySelectorAll('.v-card-text')].map(box => box.scrollWidth - box.clientWidth)
   )
   expect(Math.max(...overflow)).toBeLessThanOrEqual(1)
-  await page.screenshot({ path: info.outputPath('trayecto-360.png') })
+  await expect(dialogo.locator('.leaflet-marker-icon')).toHaveCount(2)
+  await marcadoresALaVista(page)
+  await expect(dialogo.getByTestId('trayecto-usar')).toBeEnabled()
+  await page.screenshot({ path: info.outputPath('trayecto-360.png'), animations: 'disabled' })
+  await dialogo.locator('.v-card-text').evaluate(el => el.scrollTo(0, 0))
+  await page.screenshot({
+    path: info.outputPath('trayecto-360-arriba.png'),
+    animations: 'disabled',
+  })
   await dialogo.getByTestId('trayecto-usar').click()
   await expect(
     page.locator('.asesor__controls').getByRole('button', { name: 'Algunas' })

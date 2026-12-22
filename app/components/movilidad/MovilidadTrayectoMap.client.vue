@@ -92,7 +92,11 @@ function drawRoute() {
   route = L.polyline(line, { color: '#1565c0', weight: 5, interactive: false })
   casing.addTo(map)
   route.addTo(map)
-  map.fitBounds(route.getBounds(), { padding: [32, 32], maxZoom: 16, animate: false })
+  // La ruta empieza en la calle más cercana, no en el punto tocado: los dos marcadores también entran.
+  const bounds = route.getBounds()
+  if (props.desde) bounds.extend(props.desde)
+  if (props.hasta) bounds.extend(props.hasta)
+  map.fitBounds(bounds, { padding: [32, 32], maxZoom: 16, animate: false })
 }
 
 /** Un punto elegido en el buscador puede caer fuera de lo que se ve. */
@@ -150,7 +154,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .trayecto-map {
-  height: clamp(260px, 44vh, 420px);
+  /* Deja ver el resultado debajo sin deslizar en una pantalla de 720 px. */
+  height: clamp(220px, 34vh, 420px);
   border-radius: var(--cu-radius-sm);
   /* Los controles de Leaflet llegan a z-index 1000: su propia pila los deja debajo de los menús. */
   isolation: isolate;
