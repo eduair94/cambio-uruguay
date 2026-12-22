@@ -204,7 +204,6 @@ const view = computed(() =>
   line-height: 1.45;
 }
 .ua-card__warning a {
-  color: rgb(var(--v-theme-link));
   font-weight: 600;
 }
 .ua-card__note,

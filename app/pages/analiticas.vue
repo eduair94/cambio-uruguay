@@ -130,7 +130,7 @@
               <VChip v-if="index === 0" v-bind="props" size="small" closable>
                 {{ item.title }}
               </VChip>
-              <span v-else-if="index === 1" class="text-caption text-medium-emphasis ms-1">
+              <span v-else-if="index === 1" class="text-caption ms-1">
                 +{{ selectedOrigins.length - 1 }}
               </span>
             </template>
