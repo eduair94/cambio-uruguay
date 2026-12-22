@@ -45,8 +45,13 @@
                 Estos son los horarios publicados de {{ hoursBranches.length }}
                 {{ hoursBranches.length === 1 ? 'sucursal' : 'sucursales' }} de {{ facts.name
                 }}{{ whereSuffix }}. Son datos del BCU, con las actualizaciones del sitio oficial
-                identificadas en cada local. En vísperas de feriado, el 24 y el 31 de diciembre y
-                durante la Semana de Turismo suelen recortarse, así que para un trámite que no
+                identificadas en cada local. En vísperas de feriado,
+                <NuxtLink
+                  :to="localePath('/guias/trabajar-el-24-y-31-de-diciembre-uruguay')"
+                  class="cu-link"
+                  >el 24 y el 31 de diciembre</NuxtLink
+                >
+                y durante la Semana de Turismo suelen recortarse, así que para un trámite que no
                 admite volver otro día conviene confirmar por teléfono.
               </p>
               <div

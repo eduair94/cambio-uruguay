@@ -90,8 +90,8 @@
       <h2 class="text-h5 font-weight-bold mb-2">Los feriados que nunca se corren</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El artículo 2 de la Ley 16.805 los deja fuera de la regla: «se continuarán observando en el
-        día de la semana que ocurriere, cualquiera que este fuera». Son diez, y cinco de ellos son
-        además <strong>feriados pagos</strong>.
+        día de la semana en que ocurrieren, cualquiera fuere el mismo». Son diez, y cinco de ellos
+        son además <strong>feriados pagos</strong>.
       </p>
 
       <VTable class="feriados-table cu-mobile-cards" density="comfortable">
@@ -124,7 +124,13 @@
           diciembre— el artículo 18 de la <strong>Ley 12.590</strong> establece que el trabajador
           percibe remuneración como si trabajara, y que
           <strong>si trabaja recibe paga doble</strong>. Los otros feriados son laborables: se
-          trabaja normalmente y se cobra como un día común.
+          trabaja normalmente y se cobra como un día común. El 24 y el 31 de diciembre no son
+          feriado de ningún tipo:
+          <NuxtLink
+            :to="localePath('/guias/trabajar-el-24-y-31-de-diciembre-uruguay')"
+            class="cu-link"
+            >qué abre y qué dice tu convenio</NuxtLink
+          >.
         </p>
       </VCard>
     </section>

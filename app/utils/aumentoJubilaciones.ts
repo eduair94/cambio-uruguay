@@ -42,7 +42,7 @@ import {
 import { BPC_2026 } from './irpfCasos'
 
 /** Día en que se leyeron todas las fuentes de este archivo. */
-export const AUMJUB_VERIFIED_AT = '2026-11-22'
+export const AUMJUB_VERIFIED_AT = '2026-12-22'
 
 // ---------------------------------------------------------------------------
 // 2027: todavía no existe
@@ -246,18 +246,7 @@ export const AUMJUB_IMSN_REFERENCIA: AumJubReferencia = Object.freeze({
   url: 'https://www5.ine.gub.uy/documents/Estad%C3%ADsticasecon%C3%B3micas/HTML/IMS/2026/IMS%20Octubre%202026.html',
 })
 
-/**
- * La referencia que cita la DESCRIPCIÓN del snippet mientras 2027 está pendiente, congelada en el
- * informe de setiembre (IMSN 5,36 % en el año, publicado el 30/10/2026). La ruta está en ventana de
- * medición desde el 2026-11-22 (`guia-aumento-de-jubilaciones-2027` en `docs/seo/experiments.json`,
- * 28 días: cierra el 2026-12-20) y cambiar la descripción a mitad de ventana ensucia la medición.
- * La frase sigue siendo cierta («a setiembre iba 5,36 %»); el cuerpo y las fuentes sí citan el
- * último informe. Pasada la ventana, apuntar la descripción a `AUMJUB_IMSN_REFERENCIA` y borrar esto.
- */
-export const AUMJUB_SNIPPET_REFERENCIA: Pick<AumJubReferencia, 'mes' | 'imsnAcumuladoPct'> =
-  Object.freeze({ mes: '2026-09', imsnAcumuladoPct: 5.36 })
-
-/** Los próximos informes del IMS en el calendario del INE (leído el 2026-11-22). */
+/** Los próximos informes del IMS en el calendario del INE (releído el 2026-12-22). */
 export interface AumJubProximo {
   /** Mes de referencia, ISO `YYYY-MM`. */
   readonly mes: string

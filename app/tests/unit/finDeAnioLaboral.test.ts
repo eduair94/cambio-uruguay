@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { FERIADOS_FIJOS } from '../../utils/feriados'
 import {
+  FIN_DE_ANIO_CONVENIOS,
+  FIN_DE_ANIO_ENLACES,
   FIN_DE_ANIO_FAQ,
   FIN_DE_ANIO_FECHAS,
   FIN_DE_ANIO_FERIADOS,
+  FIN_DE_ANIO_HORARIOS,
+  FIN_DE_ANIO_HORARIOS_ANIO,
   FIN_DE_ANIO_LABORABLES,
   FIN_DE_ANIO_PASOS,
   FIN_DE_ANIO_SOURCES,
   FIN_DE_ANIO_VERIFIED_AT,
   feriadoDeFecha,
 } from '../../utils/finDeAnioLaboral'
+import { finDeAnioLaboralGuide } from '../../utils/guideVeranoFinDeAnio'
 
 /**
  * La afirmación central de `/guias/trabajar-el-24-y-31-de-diciembre-uruguay` es una NEGACIÓN: el 24 y el
@@ -95,7 +100,9 @@ describe('las preguntas y las fuentes', () => {
   it('cada fuente es una URL oficial uruguaya', () => {
     expect(FIN_DE_ANIO_SOURCES.length).toBeGreaterThanOrEqual(4)
     for (const s of FIN_DE_ANIO_SOURCES) {
-      expect(s.url, s.label).toMatch(/^https:\/\/www\.(impo\.com\.uy|gub\.uy)\//)
+      expect(s.url, s.label).toMatch(
+        /^https:\/\/(www\.(impo\.com|gub|bcu\.gub)|montevideo\.gub)\.uy\//
+      )
       expect(s.label.length, s.url).toBeGreaterThan(20)
     }
     const urls = FIN_DE_ANIO_SOURCES.map(s => s.url)
@@ -111,5 +118,50 @@ describe('las preguntas y las fuentes', () => {
   it('la fecha de verificación es una fecha real', () => {
     expect(FIN_DE_ANIO_VERIFIED_AT).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(Number.isNaN(Date.parse(`${FIN_DE_ANIO_VERIFIED_AT}T00:00:00Z`))).toBe(false)
+  })
+})
+
+describe('qué abre y qué dicen los convenios', () => {
+  it('los horarios son del año que anuncia el título, y ese año el 24 y el 31 caen jueves', () => {
+    for (const dia of [24, 31]) {
+      expect(new Date(Date.UTC(FIN_DE_ANIO_HORARIOS_ANIO, 11, dia)).getUTCDay()).toBe(4)
+    }
+    const seccion = finDeAnioLaboralGuide.sections.find(s => s.heading.startsWith('Qué abre'))
+    expect(seccion?.heading).toContain(String(FIN_DE_ANIO_HORARIOS_ANIO))
+    expect(seccion?.table?.headers.slice(1, 3)).toEqual(['Jueves 24', 'Jueves 31'])
+    expect(finDeAnioLaboralGuide.updatedAt.slice(0, 4)).toBe(String(FIN_DE_ANIO_HORARIOS_ANIO))
+  })
+
+  it('cada fila lleva el enlace a lo que la sostiene, en un sitio oficial', () => {
+    const textos = [
+      ...FIN_DE_ANIO_HORARIOS.map(h => h.fuente),
+      ...FIN_DE_ANIO_CONVENIOS.map(c => c.rubro),
+    ]
+    for (const texto of textos) {
+      expect(FIN_DE_ANIO_ENLACES[texto], texto).toMatch(
+        /^https:\/\/www\.(impo\.com|gub|bcu\.gub)\.uy\//
+      )
+    }
+    expect(new Set(textos)).toEqual(new Set(Object.keys(FIN_DE_ANIO_ENLACES)))
+  })
+
+  it('los supermercados cierran a la misma hora en la tabla, en el convenio y en la pregunta', () => {
+    const filas = FIN_DE_ANIO_HORARIOS.filter(h => h.que.startsWith('Supermercados'))
+    expect(filas.map(f => [f.dia24, f.dia31])).toEqual([
+      ['Cierran a las 19:00', 'Cierran a las 19:00'],
+      ['Cierran a las 20:00', 'Cierran a las 20:00'],
+    ])
+    const convenio = FIN_DE_ANIO_CONVENIOS.find(c => c.rubro === 'Supermercados')!.dice
+    const pregunta = FIN_DE_ANIO_FAQ.find(f => f.question.includes('supermercados'))!.answer
+    for (const texto of [convenio, pregunta]) expect(texto).toMatch(/19:00.*Montevideo.*20:00/)
+  })
+
+  // Hasta el 2026-12-22 la fuente decía 11/12/1958, y la cita del art. 2 era la paráfrasis del MTSS.
+  it('la Ley 12.590 lleva su fecha y la cita de la Ley 16.805 es la de IMPO', () => {
+    const ley = FIN_DE_ANIO_SOURCES.find(s => s.url.endsWith('/12590-1958'))!
+    expect(ley.label).toContain('23/12/1958')
+    const texto = JSON.stringify(finDeAnioLaboralGuide)
+    expect(texto).toContain('en que ocurrieren, cualquiera fuere el mismo')
+    expect(texto).not.toContain('cualquiera que este fuera')
   })
 })
