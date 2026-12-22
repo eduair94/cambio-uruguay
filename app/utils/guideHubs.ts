@@ -1818,6 +1818,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/factura-de-ute-uruguay',
       },
       {
+        label: 'Calculadora de paneles solares',
+        description: 'Si conviene poner paneles en tu casa, según lo que consumís y tu tarifa.',
+        to: '/herramientas/calculadora-paneles-solares',
+      },
+      {
         label: 'Factura de OSE',
         description:
           'El saneamiento vuelve a cobrar cada metro cúbico: es el 100 % del cargo variable del agua.',

@@ -523,6 +523,13 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/tarjetas-de-credito-uruguay',
     '/dolar-hoy',
   ],
+  // Paneles solares: primero la factura que quieren bajar, después con qué plata, y dónde
+  // ponerla si los paneles no convienen.
+  '/herramientas/calculadora-paneles-solares': [
+    '/factura-de-ute-uruguay',
+    '/prestamos-uruguay',
+    '/inversiones-uruguay',
+  ],
   '/herramientas/calculadora-plazo-fijo': [
     '/inversiones-uruguay',
     '/impuestos-inversiones-uruguay',

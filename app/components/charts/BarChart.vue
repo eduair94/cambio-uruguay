@@ -1,5 +1,9 @@
 <template>
-  <div class="chart-container">
+  <div
+    class="chart-container"
+    :role="ariaLabel ? 'img' : undefined"
+    :aria-label="ariaLabel || undefined"
+  >
     <canvas ref="chartCanvas" />
   </div>
 </template>
@@ -29,6 +33,10 @@ export default {
     options: {
       type: Object,
       default: () => ({}),
+    },
+    ariaLabel: {
+      type: String,
+      default: '',
     },
   },
   data() {

@@ -302,6 +302,24 @@ export const tools: readonly Tool[] = [
     ],
   },
   {
+    slug: 'calculadora-paneles-solares',
+    // 2026-12-21: la cuenta vive en `utils/solarCalculator.ts` (tarifas de `householdBills.ts`) y los
+    // datos con su fuente en `utils/solarAssumptions.ts`. Dice «no te conviene» cuando es así, que
+    // con la tarifa Simple y poco consumo es lo normal.
+    title: 'Calculadora de paneles solares',
+    description:
+      'Con tu factura de UTE o tus kWh: si te convienen paneles solares, cuántos, cuánto cuestan, cuánto ahorrás por mes y en cuántos años los recuperás.',
+    icon: 'mdi-solar-power-variant-outline',
+    category: 'finanzas',
+    keywords: [
+      'calculadora paneles solares uruguay',
+      'conviene poner paneles solares uruguay',
+      'cuantos paneles solares necesito',
+      'cuanto se ahorra con paneles solares',
+      'microgeneracion ute calculadora',
+    ],
+  },
+  {
     slug: 'calculadora-plazo-fijo',
     // Título y descripción contestan lo que se busca ("simulador plazo fijo uruguay brou
     // dólares"): la página trae la pizarra de cada banco (utils/plazoFijoBancos.ts).

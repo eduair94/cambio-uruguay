@@ -821,6 +821,22 @@ export function bestTariffSwitch(rows: readonly SolarTariffRow[]): {
   return { tariff: best.tariff, monthlySaving: current.billWithout - best.billWithout }
 }
 
+/** Lo que daría cambiar de tarifa sin comprar paneles, y el recupero contra esa factura más baja. */
+export interface SolarTariffSwitch {
+  tariff: UteTariffId
+  monthlySaving: number
+  paybackYears: number | null
+}
+
+export function solarTariffSwitch(
+  input: SolarInputs,
+  plan: SolarPlan,
+  rows: readonly SolarTariffRow[] = compareTariffsWithSolar(input, plan.panels)
+): SolarTariffSwitch {
+  const best = bestTariffSwitch(rows)
+  return { ...best, paybackYears: paybackOverTariffSwitch(input, plan, best.monthlySaving) }
+}
+
 // ---------------------------------------------------------------------------
 // Obstáculos
 // ---------------------------------------------------------------------------

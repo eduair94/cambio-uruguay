@@ -47,6 +47,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-21',
     kind: 'nuevo',
+    title: 'Calculadora de paneles solares',
+    body: 'Con los kWh o lo que pagás de luz por mes te dice si te conviene poner paneles, cuántos, cuánto ahorrarías por mes y en cuántos años los recuperás. Si no te conviene, también lo dice.',
+    to: '/herramientas/calculadora-paneles-solares',
+  },
+  {
+    date: '2026-12-21',
+    kind: 'nuevo',
     title: 'Directorio de repuestos de autos',
     body: 'Piezas usadas de desarmadoras, repuestos nuevos y autos que se venden por partes, en una sola lista por marca, modelo y año. Cada marca muestra cuánto se pide por cada pieza, usada y nueva por separado. En cada filtro podés elegir varias opciones a la vez.',
     to: '/repuestos-de-autos-uruguay',

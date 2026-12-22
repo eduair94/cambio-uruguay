@@ -1567,6 +1567,10 @@
           "label": "Factura de UTE alta"
         },
         {
+          "to": "/herramientas/calculadora-paneles-solares",
+          "label": "Calculadora de paneles solares"
+        },
+        {
           "to": "/factura-de-ose-uruguay",
           "label": "Factura de OSE"
         },
