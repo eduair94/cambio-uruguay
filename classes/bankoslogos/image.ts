@@ -67,7 +67,11 @@ export function acceptLogo(bytes: Buffer): { ok: true; ext: string; type: string
 
 /** Las imágenes de una plataforma de tiendas, no de un comercio, por su sha1 (los 16 del nombre). */
 const PLATFORM_IMAGES = new Set([
-  "40022e0dc0727091", // El mono de Urutienda: es el ícono de toda tienda que no subió el suyo.
+  // El mono de Urutienda, el ícono de toda tienda que no subió el suyo: cada formato es otro archivo.
+  "40022e0dc0727091", // apple-touch-icon.png
+  "9ce4a2b2caf0b862", // favicon-96x96.png
+  "a3b62dc7da1fd955", // favicon.svg
+  "63d21fce41cb8ee3", // el de 96 px ya encuadrado, como quedó en el bucket
   "86db3c6a3937605c", // El «No image» de Shopify.
 ]);
 const PLACEHOLDER_URL = /\/(no[-_]?(image|photo|logo)|placeholder)[^/]*$/i;
@@ -79,6 +83,12 @@ export function imageSha(bytes: Buffer): string {
 /** ¿Es el relleno de la plataforma (Shopify, Urutienda) y no el logo del comercio? */
 export function isPlatformImage(url: string, bytes: Buffer): boolean {
   return PLACEHOLDER_URL.test(url.split("?")[0]!) || PLATFORM_IMAGES.has(imageSha(bytes));
+}
+
+/** ¿La copia guardada es de una plataforma? Su nombre es el sha1 del contenido: no hace falta bajarla. */
+export function isPlatformCopy(url: string | null | undefined): boolean {
+  const sha = /\/([0-9a-f]{16})\.\w+$/.exec(url ?? "")?.[1];
+  return !!sha && PLATFORM_IMAGES.has(sha);
 }
 
 /**
