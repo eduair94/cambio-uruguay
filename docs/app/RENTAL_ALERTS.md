@@ -13,6 +13,7 @@ Diseño de la extensión: `docs/superpowers/specs/2026-10-17-alertas-de-busqueda
 | `car-search` | `/autos-usados-uruguay` | `car:<key>` | `carcatalog` (meta `uy-cars`) | sí |
 | `moto-search` | `/motos-usadas-uruguay` | `moto:<key>` | `motocatalog` (meta `uy-motos`) | sí |
 | `sale-search` | `/venta-viviendas-uruguay` | `sale:<key>` | `propertysalecatalog` (meta `uy-sales`) | sí |
+| `part-search` | `/repuestos-de-autos-uruguay` y sus páginas de marca | `part:<listingId>` | `carpartlistings` (meta de repuestos) | no |
 | `listing-watch` | la vista rápida de los siete directorios con avisos de Facebook | `<id>~<estado>~<stateSince>` | `fbitemphotos` | no |
 
 Los filtros de autos, motos y ventas se normalizan con el normalizador y el serializador de la propia
@@ -62,6 +63,23 @@ Las claves que el normalizador agrega sólo pueden acotar y no cuentan.
 filtros quedaba guardada sin el campo, fallaba en cada corrida y rompía la lista de la cuenta (había
 una así en producción el 2026-10-17). El esquema ahora usa `minimize: false` y la lectura trata un
 campo ausente como `{}`.
+
+## Repuestos (`part-search`, desde el 22/12/2026)
+
+El botón «Avisarme» del directorio de repuestos guarda los filtros de la lista (marca, modelo, año,
+pieza, lado, usado o nuevo, autos por partes). Tres diferencias con los demás directorios:
+
+- **El correo enlaza al aviso original** (el sitio no tiene ficha de repuesto). Sólo salen direcciones
+  de los vendedores conocidos (`PART_ADVERT` en `listingAlertSources.ts`): sumar una fuente al
+  directorio obliga a sumar su dominio ahí, si no sus avisos no llegan a ninguna alerta.
+- **«Precio a consultar» es un aviso válido**: una pieza sin precio publicado se avisa igual y no
+  escribe un cero.
+- **Un filtro que depende de otro se rechaza si falta el otro** (modelo sin marca, pieza fuera de su
+  sistema): la alerta guardaría una búsqueda más ancha que la que la persona vio.
+
+El índice de novedades corre cada 10 minutos y los repuestos se publican una vez por día (44.289 avisos
+el 21/12/2026). `rentalAlertIndex.ts` no vuelve a leer un directorio mientras su última publicación
+(`generatedAt`) sea la misma que ya leyó; vale para autos, motos, ventas y repuestos.
 
 ## Avisos seguidos: «Avisarme si se vende» (`listing-watch`)
 

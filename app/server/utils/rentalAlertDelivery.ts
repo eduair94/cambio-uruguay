@@ -128,6 +128,12 @@ const LEAD_COPY: Record<
   },
 }
 const HTTPS_ADVERT = /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/[^\s"'<>]*$/i
+/** An advert that asks to be contacted for the price: only car parts reach an alert that way. */
+const NO_PRICE: Record<Locale, string> = {
+  es: 'Precio a consultar',
+  en: 'Price on request',
+  pt: 'Preço sob consulta',
+}
 const KIND_COPY: Record<SearchKind, Record<Locale, { fresh: string; updates: string }>> = {
   'rental-search': {
     es: { fresh: COPY.es.subject, updates: 'Novedades en tu búsqueda de alquileres' },
@@ -162,6 +168,20 @@ const KIND_COPY: Record<SearchKind, Record<Locale, { fresh: string; updates: str
     pt: {
       fresh: 'Novas motos usadas para sua busca',
       updates: 'Novidades na sua busca de motos usadas',
+    },
+  },
+  'part-search': {
+    es: {
+      fresh: 'Aparecieron repuestos para tu búsqueda',
+      updates: 'Novedades en tu búsqueda de repuestos',
+    },
+    en: {
+      fresh: 'Car parts turned up for your search',
+      updates: 'Updates for your car parts search',
+    },
+    pt: {
+      fresh: 'Apareceram peças para sua busca',
+      updates: 'Novidades na sua busca de peças',
     },
   },
   'lead-search': {
@@ -344,7 +364,10 @@ function candidateLink(
     // sólo en español (`defineI18nRoute` en la página, como el blog y las sucursales). Enlazar
     // /en/alquileres/... mandaba a un 404. El catálogo (`searchUrl`) sí conserva su espejo.
     return rentalValidKey(item.propertyKey) ? `${ORIGIN}/alquileres/${item.propertyKey}` : searchUrl
-  if (item.link && EXTERNAL_ADVERT.test(item.link)) return item.link
+  // A part has no page of its own on the site: its advert is the shop's or the seller's
+  // (`partAlertCandidate` only lets the five known sources through).
+  const external = alert.kind === 'part-search' ? HTTPS_ADVERT : EXTERNAL_ADVERT
+  if (item.link && external.test(item.link)) return item.link
   // Autos and sales have their own page per advert (Spanish path, always present); motos do not.
   if (INTERNAL_PATH.test(item.url) && item.url !== listingAlertPath(alert.kind))
     return `${ORIGIN}${item.url}`
@@ -421,7 +444,11 @@ export function rentalAlertEmail(
       ? (item.facts ?? []).map(fact => plain(fact, 100)).join(' · ')
       : [plain(item.neighborhood, 100), plain(item.department, 100)].filter(Boolean).join(', ')
     const costs = [
-      listing ? money(item.price) : `${money(item.price)} · ${c.expenses}: ${money(item.expenses)}`,
+      listing
+        ? item.price.amount > 0
+          ? money(item.price)
+          : NO_PRICE[locale]
+        : `${money(item.price)} · ${c.expenses}: ${money(item.expenses)}`,
       dropLine(item),
     ]
       .filter(Boolean)

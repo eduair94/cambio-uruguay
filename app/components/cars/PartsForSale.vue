@@ -68,14 +68,17 @@ const { data } = useLazyFetch<CarPartsSummary>('/api/repuestos/resumen', {
 const summary = computed(() => data.value ?? null)
 watch(summary, value => emit('available', !!value), { immediate: true })
 
-/** El precio que se muestra es el usado, y el nuevo sólo si no hay usado. */
+/** Lo que se pide por la pieza usada y por la nueva, cada una con su precio. */
 const pieces = computed(() =>
   (summary.value?.pieces ?? [])
     .flatMap(row => {
-      const median = row.usedMedian ?? row.newMedian
-      if (median === null) return []
-      const condition = row.usedMedian === null ? 'nuevo' : 'usado'
-      return [{ ...row, price: `${carPartsMoney(median)} ${condition}` }]
+      const price = [
+        row.usedMedian === null ? '' : `${carPartsMoney(row.usedMedian)} usado`,
+        row.newMedian === null ? '' : `${carPartsMoney(row.newMedian)} nuevo`,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+      return price ? [{ ...row, price }] : []
     })
     .slice(0, 5)
 )

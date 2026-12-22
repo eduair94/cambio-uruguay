@@ -39,6 +39,7 @@ const ALL_LABEL: Record<RentalAlertKind, string> = {
   'car-search': 'allCars',
   'moto-search': 'allMotos',
   'sale-search': 'allSales',
+  'part-search': 'allParts',
   'listing-watch': 'followedListing',
   'lead-search': 'allLeads',
 }

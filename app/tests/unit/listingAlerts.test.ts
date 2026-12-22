@@ -24,13 +24,14 @@ const code = (fn: () => unknown) => {
 }
 
 describe('listing alert kinds', () => {
-  it('knows the three listing directories and keeps rental kinds apart', () => {
+  it('knows the listing directories and keeps rental kinds apart', () => {
     expect(RENTAL_ALERT_KINDS).toEqual([
       'rental-search',
       'rental-opportunity',
       'car-search',
       'moto-search',
       'sale-search',
+      'part-search',
       'listing-watch',
       'lead-search',
     ])
@@ -122,6 +123,40 @@ describe('sale search filters', () => {
     expect(code(() => normalizeListingAlertFilters('sale-search', { amenity: 'helipuerto' }))).toBe(
       'unsupported_filter'
     )
+  })
+})
+
+describe('part search filters', () => {
+  it('keeps the car and the piece, drops order and page', () => {
+    expect(
+      normalizeListingAlertFilters('part-search', {
+        marca: 'fiat',
+        modelo: 'fiat-uno,fiat-palio',
+        anio: '2012',
+        pieza: 'capot',
+        orden: 'precio_asc',
+        pagina: '3',
+      })
+    ).toEqual({ anio: '2012', marca: 'fiat', modelo: 'fiat-palio,fiat-uno', pieza: 'capot' })
+  })
+  it('rejects a filter the page would drop: the alert would follow every part instead', () => {
+    const rejected = (filters: Record<string, unknown>) =>
+      code(() => normalizeListingAlertFilters('part-search', filters))
+    // A model without its brand, a piece outside the chosen system, a piece on a whole car.
+    expect(rejected({ modelo: 'fiat-uno' })).toBe('unsupported_filter')
+    expect(rejected({ sistema: 'motor', pieza: 'capot' })).toBe('unsupported_filter')
+    expect(rejected({ tipo: 'vehiculos', pieza: 'capot' })).toBe('unsupported_filter')
+    expect(rejected({ pieza: 'ala-delta' })).toBe('unsupported_filter')
+    expect(rejected({ color: 'rojo' })).toBe('unsupported_filter')
+  })
+  it('names the car and the piece without repeating the brand', () => {
+    expect(
+      listingAlertChips(
+        'part-search',
+        { marca: 'fiat', modelo: 'fiat-uno', pieza: 'capot', estado: 'usado' },
+        'es'
+      )
+    ).toEqual(['Fiat', 'Uno', 'Capot', 'Usados'])
   })
 })
 

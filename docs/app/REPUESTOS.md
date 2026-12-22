@@ -86,6 +86,17 @@ los autos en venta, que se filtran de a un modelo.
 Con 17.650 avisos (21/12/2026, base de producción): las ocho facetas en paralelo 212 ms sin filtro y 13 ms
 en Chevrolet, conteo 71 ms, una página de 24 en 8 ms (la número 100, 67 ms) y el resumen de Chevrolet 17 ms.
 
+## Avisarme y pieza usada en la ficha del auto (22/12/2026)
+
+- **«Avisarme»** al lado del orden de la lista: tipo `part-search` del motor de alertas
+  (`docs/app/RENTAL_ALERTS.md`, «Repuestos»).
+- **«Usada, desde»** en la tabla de repuestos de cada auto (`components/cars/Parts.vue`): el aviso
+  usado vigente más barato de esa pieza para ese modelo y año, con la cantidad de avisos y el enlace a
+  la lista ya filtrada. Es un mínimo y no una mediana a propósito: con la muestra del 21/12/2026,
+  exigir tres avisos dejaba el dato en 2.457 de 20.776 autos. La correspondencia entre las piezas
+  medidas y las del directorio es `CAR_PARTS_USED_SEARCH` (`utils/carParts.ts`); si no hay avisos, la
+  columna no aparece.
+
 ## Probar
 
 `tests/e2e/repuestos.spec.ts` (API simulada, 360/740/1440 px en claro y oscuro):

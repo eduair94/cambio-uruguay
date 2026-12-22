@@ -58,6 +58,20 @@ export const SITE_CHANGES: SiteChange[] = [
     body: 'Corregimos letras con poco contraste, íconos que no aparecían y montos que se cortaban entre el signo $ y la cifra, en el tema claro y en el oscuro.',
   },
   {
+    date: '2026-12-22',
+    kind: 'nuevo',
+    title: 'Avisarme cuando aparezca un repuesto',
+    body: 'Buscá la pieza en el directorio de repuestos, tocá «Avisarme» y te escribimos cuando alguien la publique para ese auto. También sirve para autos que se venden por partes.',
+    to: '/repuestos-de-autos-uruguay',
+  },
+  {
+    date: '2026-12-22',
+    kind: 'mejora',
+    title: 'El precio de la pieza usada, al lado de la nueva',
+    body: 'La tabla de repuestos de cada auto usado suma desde cuánto se ofrece hoy la misma pieza usada, con un enlace a esos avisos.',
+    to: '/autos-usados-uruguay',
+  },
+  {
     date: '2026-12-21',
     kind: 'arreglo',
     title: 'Todas las páginas con el mismo ancho',
