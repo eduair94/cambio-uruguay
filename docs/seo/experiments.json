@@ -5297,6 +5297,19 @@
         "autos para repuestos uruguay"
       ],
       "hypothesis": "El sitio tenia autos usados y no tenia donde buscar sus repuestos. DataForSEO (Uruguay) mide 1.600 busquedas por mes de autopartes, 480 de repuestos de autos, 320 de desarmadero de autos y entre 140 y 1.000 de repuestos mas cada marca, y ninguna pagina uruguaya junta usados, nuevos y autos por partes por marca, modelo y anio. Se publica el directorio y una pagina por cada marca con 60 avisos o mas, enlazadas desde las fichas de autos. Ruta nueva: se mide la porcion de clics del sitio que trae /repuestos-de-autos-uruguay a 28 dias archivados del deploy, desde cero."
+    },
+    {
+      "id": "paneles-solares-directorio-nuevo",
+      "shippedOn": "2026-12-21",
+      "routes": ["/paneles-solares-uruguay"],
+      "queries": [
+        "paneles solares uruguay",
+        "paneles solares precio uruguay",
+        "instaladores de paneles solares uruguay",
+        "empresas de energia solar uruguay",
+        "kit solar uruguay"
+      ],
+      "hypothesis": "El sitio explica la factura de UTE y no tenia a donde mandar a quien quiere bajarla con paneles. Los precios publicados estan repartidos en los sitios de cada empresa y mezclan kits sin instalar con sistemas instalados. Se publica un directorio de 34 empresas relevado a mano, con lo que hace cada una, donde trabaja y los precios publicados separados en instalados y kits, cada dato con su fuente y su fecha, y se lo enlaza desde la factura de UTE. Ruta nueva: se mide la porcion de clics del sitio que trae /paneles-solares-uruguay a 28 dias archivados del deploy, desde cero."
     }
   ]
 }

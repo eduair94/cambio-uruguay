@@ -266,7 +266,11 @@
       <h2 class="text-h5 font-weight-bold mb-2">Lo que de verdad la baja</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Ordenado por plata ahorrada sobre esfuerzo. Cada una dice también cuándo
-        <em>no</em> sirve.
+        <em>no</em> sirve. Si pensás en generar tu propia energía, el
+        <NuxtLink :to="localePath('/paneles-solares-uruguay')"
+          >directorio de paneles solares</NuxtLink
+        >
+        dice quién instala y qué precios publica.
       </p>
       <VRow>
         <VCol v-for="lever in UTE_LEVERS" :key="lever.title" cols="12" md="6">
