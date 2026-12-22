@@ -11,9 +11,9 @@ import snapshot from './solarDirectoryData.json'
 export const SOLAR_PATH = '/paneles-solares-uruguay'
 export const SOLAR_REVIEWED = '2026-12-21'
 /** El registro público de UTE. Que una empresa no figure no dice nada: puede estar a nombre de su técnico. */
-export const SOLAR_UTE_REGISTRY = 'https://portal.ute.com.uy/firmas-y-tecnicos-instaladores/listado'
+export const SOLAR_UTE_LIST = 'https://portal.ute.com.uy/firmas-y-tecnicos-instaladores/listado'
 export const SOLAR_LISTING_URL: Record<SolarListing['registry'], string> = {
-  ute: SOLAR_UTE_REGISTRY,
+  ute: SOLAR_UTE_LIST,
   'miem-2021':
     'https://web.archive.org/web/20220619034134/https://www.energiasolar.gub.uy/images/Fotovoltaica/Proveedores/Proveedores%20Solar%20Fotovoltaica%20-%20Mayo%202021.csv',
   auder: 'https://www.auder.org.uy/',

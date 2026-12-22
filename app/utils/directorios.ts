@@ -284,7 +284,7 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     fuente: 'relevado',
   },
   {
-    id: 'paneles-solares',
+    id: 'solar',
     to: '/paneles-solares-uruguay',
     familia: 'compras',
     titulo: 'Paneles solares',

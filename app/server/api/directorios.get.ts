@@ -153,7 +153,7 @@ const CURADOS: Readonly<Record<string, DirectorioCifra>> = {
   couriers: cifra(COURIERS.length, COURIER_RATES_VERIFIED_AT),
   tarjetas: cifra(CARD_PROGRAMS.length, CARD_REWARDS_LAST_REVIEWED),
   apps: cifra(USEFUL_APPS.length, USEFUL_APPS_VERIFIED_AT),
-  'paneles-solares': cifra(SOLAR_COMPANIES.length, SOLAR_REVIEWED),
+  solar: cifra(SOLAR_COMPANIES.length, SOLAR_REVIEWED),
 }
 
 interface CifrasLeidas {

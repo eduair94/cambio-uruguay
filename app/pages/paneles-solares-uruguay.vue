@@ -89,14 +89,10 @@ docs/app/PANELES_SOLARES.md.
           </p>
           <p>
             Cuando una empresa figura en el
-            <a
-              :href="SOLAR_UTE_REGISTRY"
-              target="_blank"
-              rel="noopener nofollow"
-              >registro de firmas y técnicos instaladores de UTE</a
-            >, lo decimos. Si no lo decimos, no significa que no esté habilitada: la habilitación
-            puede estar a nombre del técnico y no de la marca. UTE aclara que ese listado es
-            informativo y que elegir es responsabilidad del cliente.
+            <a :href="SOLAR_UTE_LIST" target="_blank" rel="noopener nofollow">registro de UTE</a>,
+            lo decimos. Si no lo decimos, no significa que no esté habilitada: la habilitación puede
+            estar a nombre del técnico y no de la marca. UTE aclara que ese listado es informativo y
+            que elegir es responsabilidad del cliente.
           </p>
           <p>
             Aparecer acá no es una recomendación: no contratamos a ninguna, nadie paga por estar y
@@ -195,7 +191,7 @@ docs/app/PANELES_SOLARES.md.
         <li>
           <strong>Quién firma ante UTE.</strong> El pedido lo presenta una firma o técnico
           instalador categoría A o B. Podés buscarlo en el
-          <a :href="SOLAR_UTE_REGISTRY" target="_blank" rel="noopener nofollow">registro de UTE</a>
+          <a :href="SOLAR_UTE_LIST" target="_blank" rel="noopener nofollow">registro de UTE</a>
           con el nombre que te den.
         </li>
         <li>
@@ -226,13 +222,9 @@ docs/app/PANELES_SOLARES.md.
       </ul>
       <p>
         Fuente:
-        <a
-          :href="SOLAR_UTE_RULES"
-          target="_blank"
-          rel="noopener nofollow"
-          >microgeneración en el portal de UTE</a
-        >, leído el {{ reviewedLabel }}. Para saber cuánto consumís y qué tarifa tenés, mirá la guía
-        de la <NuxtLink :to="localePath('/factura-de-ute-uruguay')">factura de UTE</NuxtLink>.
+        <a :href="SOLAR_UTE_RULES" target="_blank" rel="noopener nofollow">portal de UTE</a>, leído
+        el {{ reviewedLabel }}. Para saber cuánto consumís y qué tarifa tenés, mirá la guía de la
+        <NuxtLink :to="localePath('/factura-de-ute-uruguay')">factura de UTE</NuxtLink>.
       </p>
     </section>
 
@@ -260,7 +252,7 @@ import {
   SOLAR_RELATED_TOOLS,
   SOLAR_REVIEWED,
   SOLAR_SYSTEMS,
-  SOLAR_UTE_REGISTRY,
+  SOLAR_UTE_LIST,
   SOLAR_UTE_RULES,
   type SolarState,
   solarBandReference,
