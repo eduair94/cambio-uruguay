@@ -28,6 +28,7 @@ const loadFichaByListingIdMock = vi.fn();
 vi.mock("../../classes/movilidad/store", () => ({
   saveMovilidadListings: (...args: unknown[]) => saveMovilidadListingsMock(...args),
   repairMovilidadListingsCurrency: async () => 0,
+  repairMovilidadListingsTitles: async () => 0,
   loadFichaByListingId: (...args: unknown[]) => loadFichaByListingIdMock(...args),
   loadPreviousItems: (...args: unknown[]) => loadPreviousItemsMock(...args),
   countStoredItems: (...args: unknown[]) => countStoredItemsMock(...args),

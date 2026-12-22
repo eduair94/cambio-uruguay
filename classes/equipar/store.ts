@@ -9,6 +9,7 @@
 import { EquiparItemModel } from "../models/EquiparItem";
 import { EquiparListingModel } from "../models/EquiparListing";
 import { repairStoredFacebookCurrency } from "../retail/fbCurrencyStore";
+import { repairStoredFacebookTitles } from "../retail/fbTitleStore";
 import { EquiparMetaModel } from "../models/EquiparMeta";
 import { EquiparStoreSnapshotModel } from "../models/EquiparStoreSnapshot";
 import type { RetailListing } from "../retail/types";
@@ -179,3 +180,7 @@ export const repairEquiparListingsCurrency = (
   usdUyu: number,
   today: string
 ): Promise<number> => repairStoredFacebookCurrency(EquiparListingModel, reference, usdUyu, equiparListingPruneCutoff(today));
+
+/** Stored Marketplace titles that still carry a contact (classes/retail/fbTitleStore.ts), cleaned in place. */
+export const repairEquiparListingsTitles = (today: string): Promise<number> =>
+  repairStoredFacebookTitles(EquiparListingModel, equiparListingPruneCutoff(today));

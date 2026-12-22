@@ -5,6 +5,7 @@
 import { CortacespedListingModel } from "../models/CortacespedListing";
 import { CortacespedMetaModel } from "../models/CortacespedMeta";
 import { equiparListingPruneCutoff, equiparListingUpsert } from "../equipar/store";
+import { repairStoredFacebookTitles } from "../retail/fbTitleStore";
 import type { CortacespedListingRow, CortacespedMeta } from "./types";
 
 export const CORTACESPED_META_KEY = "cortadoras-de-cesped-uruguay";
@@ -38,6 +39,10 @@ export async function saveCortacespedListings(
   const pruned = await CortacespedListingModel.deleteMany({ lastSeen: { $lt: equiparListingPruneCutoff(today) } });
   return { written, pruned: pruned.deletedCount ?? 0 };
 }
+
+/** Stored Marketplace titles that still carry a contact (classes/retail/fbTitleStore.ts), cleaned in place. */
+export const repairCortacespedListingsTitles = (today: string): Promise<number> =>
+  repairStoredFacebookTitles(CortacespedListingModel, equiparListingPruneCutoff(today));
 
 export async function saveCortacespedMeta(meta: CortacespedMeta): Promise<void> {
   await CortacespedMetaModel.updateOne(
