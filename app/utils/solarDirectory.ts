@@ -26,6 +26,10 @@ export const SOLAR_UTE_RULES =
  */
 export const SOLAR_RELATED_TOOLS: readonly { label: string; to: string }[] = [
   { label: 'Calculadora de paneles solares', to: '/herramientas/calculadora-paneles-solares' },
+  {
+    label: 'Cuándo convienen los paneles solares',
+    to: '/guias/conviene-poner-paneles-solares-uruguay',
+  },
 ]
 
 export const SOLAR_AUDIENCES = [
