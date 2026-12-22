@@ -1210,6 +1210,11 @@ for (const width of [360, 400])
         await expect(ask).toHaveAttribute('href', /asistente-ia\?/)
         await reachable(page.getByTestId('rental-mobile-filters-trigger'))
         if (query) {
+          // Five filters: three chips and «+2», which shows the rest.
+          await expect(
+            page.locator('.rentals-chips .v-chip').filter({ visible: true })
+          ).toHaveCount(3)
+          await expect(page.getByTestId('filter-chips-more')).toHaveText('+2')
           const reference = page.getByTestId('rental-reference')
           await expect(reference).toContainText('Plaza Independencia')
           expect((await reference.boundingBox())!.height).toBeLessThanOrEqual(64)
