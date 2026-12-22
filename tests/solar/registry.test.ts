@@ -18,6 +18,7 @@ describe("equipos solares: qué aviso entra en cada tipo", () => {
     ["Growatt Off Grid Spf 3000w", "solar-inversor"],
     ["Batería de Litio LiFePO4 48V 100Ah", "solar-bateria"],
     ["Batería Gel Solar 12V 200Ah Ciclo Profundo", "solar-bateria"],
+    ["Batería 12V 200Ah AGM", "solar-bateria"],
   ])("%s → %s", (title, key) => {
     expect(placeOf(title)).toBe(key);
   });

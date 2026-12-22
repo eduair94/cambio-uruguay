@@ -39,7 +39,8 @@ const CAMPING_ONLY = new RegExp(`^(?!.*${HOUSE_KIT.source}).*${CAMPING.source}`)
 /** 110-120 V output: another country's socket. Uruguay is 220-230 V. */
 const FOREIGN_VOLTAGE = /\b1(?:10|15|20|27) ?(?:v|volt|volts|~|-)/;
 
-const any = (...parts: RegExp[]): RegExp => new RegExp(parts.map((part) => `(?:${part.source})`).join("|"));
+/** Grouped as a whole: `any(a, b).source` is reused inside larger patterns, where a bare `a|b` would split them. */
+const any = (...parts: RegExp[]): RegExp => new RegExp(`(?:${parts.map((part) => part.source).join("|")})`);
 
 /** The title OPENS with the kit or the system: "Inversor solar para kit fotovoltaico" is an inverter. */
 const KIT_INCLUDE =
