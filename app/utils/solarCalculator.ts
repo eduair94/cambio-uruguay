@@ -23,6 +23,7 @@ import {
   UTE_IVA_RATE,
   estimateUteBill,
   splitBands,
+  uteBillTotal,
   uteTariff,
   type UteTariffId,
 } from './householdBills'
@@ -162,12 +163,12 @@ export function kwhFromBill(
   input: Pick<SolarInputs, 'tariff' | 'contractedKw' | 'puntaPct' | 'vallePct'>
 ): number {
   const billOf = (kwh: number) =>
-    estimateUteBill(input.tariff, {
+    uteBillTotal(input.tariff, {
       kwh,
       potenciaKw: input.contractedKw,
       puntaPct: input.puntaPct,
       vallePct: input.vallePct,
-    }).total
+    })
   if (!(billUyu > billOf(0))) return 0
   let low = 0
   let high = 20_000
@@ -386,7 +387,7 @@ export function exportPriceUyu(tariff: UteTariffId, rules: SolarRuleSet, usdUyu:
 
 /**
  * Un año completo para un sistema dado. La energía usada en el momento sale de la franja de día; la
- * factura de antes y la de después las arma `estimateUteBill`, así que los escalones de la Simple,
+ * factura de antes y la de después las arma `uteBillTotal`, así que los escalones de la Simple,
  * el IVA y el cargo fijo quedan bien sin repetir ninguna regla.
  */
 export function simulateSolarYear(
@@ -422,15 +423,15 @@ export function simulateSolarYear(
     )
     const imported = kwh - selfUsed
     const pct = (part: number) => (imported > 0 ? (part / imported) * 100 : 0)
-    const before = estimateUteBill(input.tariff, { ...base, kwh, vallePct: input.vallePct })
-    const after = estimateUteBill(input.tariff, {
+    const before = uteBillTotal(input.tariff, { ...base, kwh, vallePct: input.vallePct })
+    const after = uteBillTotal(input.tariff, {
       kwh: imported,
       potenciaKw: newPotenciaKw,
       puntaPct: pct(bands.punta),
       vallePct: pct(bands.valle),
     })
-    billBefore += before.total * at.price
-    billAfter += after.total * at.price
+    billBefore += before * at.price
+    billAfter += after * at.price
     return {
       consumption: kwh,
       generation: generation[i]!,
