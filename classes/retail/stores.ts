@@ -413,7 +413,8 @@ export const RETAIL_STORES: RetailStore[] = [
     channel: "local-store",
     expectCurrency: "USD",
     enabled: true,
-    note: "Medido 2026-12-21: WooCommerce, precios en dólares.",
+    userAgent: "CambioUruguayBot/1.0 (+https://cambio-uruguay.com/paneles-solares-uruguay)",
+    note: "Medido 2026-12-21: WooCommerce, precios en dólares. Corta la conexión a un User-Agent de navegador.",
   },
   {
     key: "tiempoaltiempo",

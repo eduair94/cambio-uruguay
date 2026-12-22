@@ -535,8 +535,9 @@ export function solarEquipmentPriceAnswer(coverage: SolarEquipmentCoverage | nul
     return 'Depende de la potencia: conviene comparar el precio por watt y no el del panel. Cuando el relevamiento diario tenga suficientes avisos, acá va a estar el precio de cada tamaño.'
   const parts = panels.map(row => {
     const unit = solarEquipmentUnit(row)
-    return `${row.label.toLowerCase()}, ${solarUsd(row.medianUsd)}${unit ? ` (${unit})` : ''}`
+    const size = row.label.replace(/^Panel /, '')
+    return `${solarUsd(row.medianUsd)}${unit ? ` (${unit})` : ''} si es ${size}`
   })
   const date = solarEquipmentDate(coverage?.generatedAt)
-  return `Según los avisos vigentes${date ? ` al ${date}` : ''}, la mitad de los paneles nuevos se piden por debajo de: ${parts.join('; ')}. Es el panel solo: faltan el inversor, la estructura y la instalación.`
+  return `Según los avisos vigentes${date ? ` al ${date}` : ''}, el precio del medio de un panel nuevo es ${parts.join('; ')}. Es el panel solo: faltan el inversor, la estructura y la instalación.`
 }

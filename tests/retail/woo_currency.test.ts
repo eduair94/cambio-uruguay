@@ -249,3 +249,17 @@ describe("tope de búsquedas por tienda", () => {
     expect(searchedTerms(fetchMock)).toHaveLength(40);
   });
 });
+
+describe("el User-Agent de cada tienda", () => {
+  const sentAgent = async (store: RetailStore): Promise<string | null> => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response("[]", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await harvestWooStore(store, [everything("todo", ["tv"])]);
+    return new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get("user-agent");
+  };
+
+  it("usa el propio cuando la tienda lo declara y el compartido en las demás", async () => {
+    expect(await sentAgent({ ...tyt, userAgent: "CambioUruguayBot/1.0" })).toBe("CambioUruguayBot/1.0");
+    expect(await sentAgent(tyt)).toContain("Mozilla/5.0");
+  });
+});

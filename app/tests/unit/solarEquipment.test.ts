@@ -225,6 +225,7 @@ describe('la corrida', () => {
       n: 12,
     })
     expect(solarEquipmentPriceAnswer(META)).toContain('USD\u00A0180')
+    expect(solarEquipmentPriceAnswer(META)).toContain('si es de más de 500 W')
     expect(solarEquipmentPriceAnswer(null)).not.toMatch(/\d/)
   })
 })

@@ -23,6 +23,13 @@ const TITLES: Record<SolarEquipmentKind, string> = {
   kit: 'Kit Solar Fotovoltaico On Grid 5 Kw Con 10 Paneles E Inversor',
   instalado: 'Sistema Solar Fotovoltaico Instalado Llave En Mano 5 Kwp',
 }
+const LABELS: Record<SolarEquipmentKind, string> = {
+  panel: 'Panel de más de 500 W',
+  inversor: 'Inversor híbrido o para batería',
+  bateria: 'Batería de litio de 48 V',
+  kit: 'Kit conectado a la red',
+  instalado: 'Sistema con instalación',
+}
 const BASE_USD: Record<SolarEquipmentKind, number> = {
   panel: 150,
   inversor: 800,
@@ -79,7 +86,7 @@ const META: SolarMetaDoc = {
   summary: KINDS.map(kind => ({
     kind,
     variant: 'demo',
-    label: { ...TITLES, panel: 'Panel de más de 500 W', bateria: 'Batería de litio de 48 V' }[kind],
+    label: LABELS[kind],
     medianUsd: BASE_USD[kind],
     p25Usd: BASE_USD[kind] - 20,
     p75Usd: BASE_USD[kind] + 300,
@@ -155,7 +162,7 @@ test('the desktop column filters by itself and the chip takes it back', async ({
   await page.getByRole('option', { name: /^Baterías/ }).click()
   await page.getByRole('option', { name: /^Inversores/ }).click()
   await page.keyboard.press('Escape')
-  await expect(page).toHaveURL(/tipo=bateria(,|%2C)inversor/)
+  await expect(page).toHaveURL(/tipo=inversor(,|%2C)bateria/)
   await expect(page.getByTestId('solar-eq-count')).toContainText('16 avisos')
   await shot(page, 'filtros-1440-light')
 })
