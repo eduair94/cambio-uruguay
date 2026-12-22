@@ -4,7 +4,9 @@ import {
   hreflangLocales,
   htmlSegments,
   isAutoTranslateLocale,
+  isNoindexTranslation,
   isTranslatable,
+  noindexTags,
   normalizeText,
   segmentKey,
   spanishOgImage,
@@ -30,7 +32,8 @@ import { splitLocalePath } from '~/utils/localizedRoutes'
  *
  * HEAD, both sides through the same unhead hook: title and descriptions translated; canonical
  * to the page itself once the page is translated (`canonicalTarget`); hreflang and
- * og:locale:alternate only for the URLs that are canonical of themselves (`hreflangLocales`).
+ * og:locale:alternate only for the URLs that are canonical of themselves (`hreflangLocales`);
+ * `noindex` without a canonical on the translations of a Spanish page (`isNoindexTranslation`).
  */
 
 interface AutoTranslateState extends PageTranslationState {
@@ -129,6 +132,7 @@ function applyHead(ctx: { tags: Tag[] }, state: AutoTranslateState) {
     }
     return true
   })
+  if (isNoindexTranslation(state.locale, state.path, state)) ctx.tags = noindexTags(ctx.tags)
 }
 
 export default defineNuxtPlugin({
