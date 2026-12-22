@@ -2361,7 +2361,7 @@
         "description": "Criticism outweighs praise."
       }
     },
-    "chairCount": "{count} chairs in this band",
+    "chairCount": "Chairs in this band: {count}",
     "priorityMatch": "matches your priority",
     "scoreAria": "Evidence score: {score} out of 100",
     "opinionMix": "{positive} positive · {neutral} neutral · {negative} negative",

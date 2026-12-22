@@ -8,7 +8,7 @@
               <span class="analytics-hero__pulse" aria-hidden="true" />
               {{ t('rateAnalytics.marketDesk') }}
             </div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               {{ t('rateAnalytics.title') }}
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0">

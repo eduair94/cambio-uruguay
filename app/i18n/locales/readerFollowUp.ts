@@ -7,7 +7,7 @@ export const readerFollowUpMessages = {
     intentBuy: 'Comprar',
     currencyLabel: 'Moneda',
     targetSell: 'Si me pagan al menos',
-    targetBuy: 'Si me cobran como máximo',
+    targetBuy: 'Si me cobran hasta',
     emailLabel: 'Tu correo',
     submit: 'Avisarme',
     sentTitle: 'Revisá tu correo',

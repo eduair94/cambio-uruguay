@@ -74,13 +74,13 @@
         </ul>
       </VCard>
 
-      <VRow class="mt-1">
+      <VRow class="mt-4">
         <VCol cols="12" md="6">
           <VAlert
             type="info"
             variant="tonal"
             density="comfortable"
-            class="h-100"
+            class="pair-alert h-100"
             icon="mdi-account-heart-outline"
           >
             Que sea de tu <strong>pareja</strong> no cambia nada: “familiar” acá se lee en sentido
@@ -93,7 +93,7 @@
             type="warning"
             variant="tonal"
             density="comfortable"
-            class="h-100"
+            class="pair-alert h-100"
             icon="mdi-swap-horizontal"
           >
             Si el obsequio <strong>no califica</strong> —se pasó de los topes, trae algo excluido o
@@ -179,7 +179,7 @@
             <p class="blocker-intro mb-0">{{ group.intro }}</p>
           </div>
         </div>
-        <VRow class="mt-0">
+        <VRow>
           <VCol v-for="item in group.items" :key="item.title" cols="12" md="6">
             <VCard variant="flat" class="panel blocker pa-4 h-100">
               <div class="card-head">
@@ -1033,6 +1033,11 @@ useHead(() => ({
   border-color: rgba(var(--v-theme-warning), 0.35);
 }
 
+/* Dos avisos estirados a la misma altura: el texto arranca al lado de su icono, no centrado. */
+.pair-alert :deep(.v-alert__content) {
+  align-self: start;
+}
+
 /* Bloqueos */
 .blocker-head {
   display: flex;
@@ -1040,7 +1045,7 @@ useHead(() => ({
   gap: 10px;
   padding: 12px 14px;
   border-radius: 12px;
-  margin-bottom: 4px;
+  margin-bottom: 12px;
 }
 .blocker-head--error {
   background: rgba(var(--v-theme-error), 0.09);
@@ -1134,9 +1139,6 @@ useHead(() => ({
 }
 
 /* Pasos */
-.step-link {
-  white-space: nowrap;
-}
 .step-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }

@@ -59,7 +59,7 @@
               :href="fuentePrincipal(paso)!.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="cu-link ml-1"
+              class="cu-link"
               >Fuente</a
             >
           </div>
@@ -101,7 +101,7 @@
                     :href="fuentePrincipal(e)!.url"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="cu-link ml-1"
+                    class="cu-link"
                     >Fuente</a
                   >
                 </div>
@@ -133,7 +133,7 @@
             :href="fuentePrincipal(ANTECEDENTE_COVID)!.url"
             target="_blank"
             rel="noopener noreferrer"
-            class="cu-link ml-1"
+            class="cu-link"
             >Fuente</a
           >
         </span>
@@ -167,7 +167,7 @@
                   :href="fuentePrincipal(s)!.url"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="cu-link text-caption ml-1"
+                  class="cu-link text-caption"
                   >Fuente</a
                 >
               </td>
@@ -273,7 +273,7 @@
                 :href="fuentePrincipal(r)!.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="cu-link ml-1"
+                class="cu-link"
                 >Fuente</a
               >
             </span>
@@ -297,7 +297,7 @@
               :href="fuentePrincipal(paso)!.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="cu-link ml-1"
+              class="cu-link"
               >Fuente</a
             >
           </p>
@@ -482,6 +482,12 @@ useHead(() => ({
 }
 .sources li {
   margin-bottom: 4px;
+}
+/* `lines` le pone a la respuesta un tope de dos renglones: acá se lee entera, con su fuente. */
+.rules :deep(.v-list-item-subtitle) {
+  -webkit-line-clamp: unset;
+  color: var(--cu-ink-soft);
+  opacity: 1;
 }
 .rules :deep(.v-list-item__prepend) {
   align-self: start;

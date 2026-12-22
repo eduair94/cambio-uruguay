@@ -16,7 +16,7 @@
             <VIcon size="32" color="primary">mdi-cash-multiple</VIcon>
           </VAvatar>
           <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">{{ c.title }}</h1>
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">{{ c.title }}</h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 withdraw-lead">{{ c.description }}</p>
           </div>
         </div>
@@ -85,7 +85,7 @@
       <!-- ATM-network comparison table (right after the networks intro) -->
       <VCard
         v-if="section.id === 'redes'"
-        variant="elevated"
+        variant="flat"
         class="withdraw-section cu-panel mb-4 pa-4 pa-sm-5"
       >
         <!-- Desktop: table. Sólo se ve desde 960 px (abajo van las tarjetas a mano); lleva igual el
@@ -130,11 +130,7 @@
       </VCard>
 
       <!-- Tourist-zone directory (after the DCC section, before casas de cambio) -->
-      <VCard
-        v-if="section.id === 'dcc'"
-        variant="elevated"
-        class="withdraw-section cu-panel mb-4 pa-5"
-      >
+      <VCard v-if="section.id === 'dcc'" variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
         <h2 class="text-h6 font-weight-bold mb-2">{{ c.ui.zonesTitle }}</h2>
         <p class="text-caption text-grey-lighten-1 mb-4">{{ c.ui.zonesIntro }}</p>
         <VRow>
@@ -197,17 +193,19 @@
     <VCard class="cu-callout mb-4 pa-6 text-center" variant="flat">
       <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ c.ui.ctaTitle }}</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">{{ c.ui.ctaText }}</p>
-      <VBtn :to="localePath('/comparar')" color="primary" variant="elevated" class="cu-cta-btn">
-        <VIcon start>mdi-chart-multiple</VIcon>{{ c.ui.ctaButton }}
-      </VBtn>
-      <VBtn
-        :to="{ path: localePath('/mapa'), query: { cash: '1' } }"
-        color="teal"
-        variant="tonal"
-        class="cu-cta-btn mt-3"
-      >
-        <VIcon start>mdi-map-marker-radius</VIcon>{{ c.ui.mapButton }}
-      </VBtn>
+      <div class="cu-actions justify-center">
+        <VBtn :to="localePath('/comparar')" color="primary" variant="elevated" class="cu-cta-btn">
+          <VIcon start>mdi-chart-multiple</VIcon>{{ c.ui.ctaButton }}
+        </VBtn>
+        <VBtn
+          :to="{ path: localePath('/mapa'), query: { cash: '1' } }"
+          color="teal"
+          variant="tonal"
+          class="cu-cta-btn"
+        >
+          <VIcon start>mdi-map-marker-radius</VIcon>{{ c.ui.mapButton }}
+        </VBtn>
+      </div>
     </VCard>
 
     <!-- Related links -->

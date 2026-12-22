@@ -145,7 +145,7 @@ describe('highlight and excerpt', () => {
 
 describe('format', () => {
   it('formats percentages, months and the stance scale', () => {
-    expect(fmtPct(0.624)).toBe('62 %')
+    expect(fmtPct(0.624)).toBe('62\u00A0%')
     expect(fmtPct(null)).toBe('—')
     expect(outOfTen(0.72)).toBe('7')
     expect(fmtPts(0.72, 0.38)).toBe('+34 puntos')

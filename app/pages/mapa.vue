@@ -1,6 +1,6 @@
 <template>
   <v-container fluid class="px-4 py-2 pa-sm-4">
-    <h1 class="text-h5 mb-2">{{ t('map.title') }}</h1>
+    <h1 class="text-h5 font-weight-bold mb-2">{{ t('map.title') }}</h1>
     <p class="text-body-2 mb-4">{{ t('map.subtitle') }}</p>
 
     <v-row dense class="mb-2">
@@ -8,7 +8,7 @@
         <ReferenceAddress @select="setLocation" />
       </v-col>
       <v-col cols="12" md="3" class="d-flex align-start pt-md-8">
-        <v-btn color="primary" :loading="locating" block @click="locate">
+        <v-btn color="primary" :loading="locating" block class="mb-2 mb-md-0" @click="locate">
           <v-icon start>mdi-crosshairs-gps</v-icon>{{ t('map.useMyLocation') }}
         </v-btn>
       </v-col>
@@ -46,7 +46,7 @@
           />
         </div>
       </v-col>
-      <v-col cols="12" sm="6" md="3" class="d-flex align-center">
+      <v-col cols="12" sm="6" md="3">
         <v-switch
           v-model="showCash"
           :label="t('map.cashPoints')"
@@ -55,8 +55,6 @@
           hide-details
           @update:model-value="onToggleCash"
         />
-      </v-col>
-      <v-col cols="12" sm="6" md="3" class="d-flex align-center">
         <v-switch
           v-model="showRegistry"
           :label="t('map.registryPoints')"

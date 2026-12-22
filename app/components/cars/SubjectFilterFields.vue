@@ -2,7 +2,7 @@
   <div class="subject-filters">
     <VTextField
       :model-value="model.priceMax"
-      label="Presupuesto máximo (US$)"
+      label="Precio máximo (US$)"
       inputmode="numeric"
       density="comfortable"
       variant="outlined"

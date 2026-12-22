@@ -175,11 +175,11 @@
         </VCol>
         <VCol cols="12" md="4">
           <VCard variant="flat" class="fact-card cu-surface pa-5 h-100">
-            <div class="fact-num">{{ MEDIO_HORARIO_PORCENTAJE }} %</div>
+            <div class="fact-num">{{ MEDIO_HORARIO_PORCENTAJE }}&nbsp;%</div>
             <p class="fact-text mb-0">
               Lo que paga el BPS por las horas que no trabajás: el
-              {{ MEDIO_HORARIO_PORCENTAJE }} % del jornal con el que se liquidó tu subsidio maternal
-              o tu licencia paternal, por la cantidad de días.
+              {{ MEDIO_HORARIO_PORCENTAJE }}&nbsp;% del jornal con el que se liquidó tu subsidio
+              maternal o tu licencia paternal, por la cantidad de días.
             </p>
           </VCard>
         </VCol>
@@ -255,7 +255,7 @@
           <span class="cu-formula-op">+</span>
           <span class="cu-term">cuota parte de licencia, aguinaldo y salario vacacional</span>
           <span class="cu-formula-op">=</span>
-          <span class="cu-term cu-term-result">100 % del subsidio</span>
+          <span class="cu-term cu-term-result">100&nbsp;% del subsidio</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           Para empresarios unipersonales el promedio se toma sobre los últimos
@@ -276,10 +276,10 @@
         <p class="note-text mb-0">
           <VIcon icon="mdi-currency-usd-off" color="warning" size="18" class="mr-1" />
           <strong>Por qué esta página no publica un monto.</strong> Porque no existe uno: el
-          subsidio es el 100 % del promedio de <em>tu</em> historia laboral, así que cualquier cifra
-          en pesos que leas como «lo que se cobra de licencia» es el caso de otra persona. Lo que sí
-          es público es la fórmula, y está arriba. El trámite y el monto exacto se consultan en el
-          BPS (*1997 desde celular, 0800 1997 desde fijo).
+          subsidio es el 100&nbsp;% del promedio de <em>tu</em> historia laboral, así que cualquier
+          cifra en pesos que leas como «lo que se cobra de licencia» es el caso de otra persona. Lo
+          que sí es público es la fórmula, y está arriba. El trámite y el monto exacto se consultan
+          en el BPS (*1997 desde celular, 0800 1997 desde fijo).
         </p>
       </VCard>
     </section>
@@ -560,7 +560,7 @@ useHead(() => ({
 
 .casos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 16px;
 }
 .caso {

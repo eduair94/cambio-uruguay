@@ -17,7 +17,7 @@ import pt from '../../i18n/locales/json/pt.json'
 const SAMPLE = { date: '1', sell: '40,63', buy: '40,10', count: 42 }
 
 const LOCALES = [
-  ['es', es, '$40,63'],
+  ['es', es, '$\u00A040,63'],
   ['en', en, '$U 40,63'],
   ['pt', pt, '$U 40,63'],
 ] as const

@@ -202,7 +202,7 @@
       "teal-deep": {
         "role": "tertiary",
         "displayName": "Teal Deep",
-        "canonical": "#00897b",
+        "canonical": "#00796b",
         "tonalRamp": [
           "#003d37",
           "#007065",

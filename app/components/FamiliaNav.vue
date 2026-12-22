@@ -357,8 +357,6 @@ function trackClick(destination: string, placement: string) {
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .familia-nav__chevron {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));

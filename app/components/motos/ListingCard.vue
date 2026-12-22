@@ -114,7 +114,7 @@ const facts = computed(() =>
     props.moto.fuel === 'electrica' ? 'Eléctrica' : null,
   ]
     .filter(Boolean)
-    .join(' · ')
+    .join('\u00A0· ')
 )
 const place = computed(() => motoPlace(props.moto))
 const sellerTitle = computed(() => motoSellerTitle(props.moto))

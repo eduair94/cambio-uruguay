@@ -664,7 +664,7 @@
     <!-- VDataTable: por debajo de 960 px cada régimen es una tarjeta con el rótulo de cada
          columna (antes, 8 columnas con un ancho mínimo de 1050 px se deslizaban de costado). En
          la pantalla ancha ordena por costo: la fila lleva el número y el slot lo escribe. -->
-    <VCard variant="flat" class="section-card mb-6">
+    <VCard variant="flat" class="section-card mb-4">
       <DataTableTools :tools="false" :headers="CMP_HEADERS" :items="comparison" class="cmp-table">
         <template #item.name="{ item }">
           <span class="font-weight-bold">{{ item.name }}</span>
@@ -683,6 +683,13 @@
         </template>
       </DataTableTools>
     </VCard>
+    <!-- Las dos reglas enteras van acá: en la celda eran quince renglones de una palabra. -->
+    <p class="text-body-2 text-medium-emphasis mb-2">
+      <strong>SRL, SAS y sociedad de hecho:</strong> {{ sinTopeIrae.rule }}.
+    </p>
+    <p class="text-body-2 text-medium-emphasis mb-6">
+      <strong>Servicios personales — IRPF Cat. II:</strong> {{ sinTopeIrpf.rule }}.
+    </p>
 
     <!-- ══ 6. LOS DOS HALLAZGOS ══ -->
     <h2 class="section-heading mb-1">Dos cosas que casi ninguna guía dice bien</h2>
@@ -779,10 +786,12 @@
               16.713 art. 171 lit. A). A cambio, no tiene FONASA.
             </li>
             <li>
-              <strong>Administrador de SAS:</strong>
-              <strong>{{ money(FIGURES.bpsAdminSas.value) }} por mes</strong> aunque no cobre sueldo
-              ni facture un peso: la exención del art. 171 no le corre — “en ningún caso regirá la
-              exoneración del art. 171”. A cambio, sí obtiene FONASA. (Inactivar la
+              <strong>
+                Administrador de SAS: {{ money(FIGURES.bpsAdminSas.value) }} por mes
+              </strong>
+              aunque no cobre sueldo ni facture un peso: la exención del art. 171 no le corre — “en
+              ningún caso regirá la exoneración del art. 171”. A cambio, sí obtiene FONASA.
+              (Inactivar la
               <em>sociedad</em>
               ante BPS sí se puede, pero es un trámite: ver más abajo.)
             </li>
@@ -1107,19 +1116,17 @@
           toca antes de presupuestar la capacitación.
         </li>
         <li>
-          ANDE Semilla exige facturación ≤ $2.000.000 en 6 meses; ANII exige ≤ $2.400.000.
+          ANDE Semilla exige facturación ≤ $&nbsp;2.000.000 en 6 meses; ANII exige ≤
+          $&nbsp;2.400.000.
           <strong>No son el mismo número.</strong>
         </li>
       </ul>
       <p class="text-caption mb-0">
         Cifras y fechas de los apoyos verificadas contra la web del organismo el
-        {{ APOYOS_VERIFIED_AT }} (los apoyos tienen su propia fecha: no son cifras legales y no se
-        mueven con ellas). Los llamados cambian: confirmá en la web del organismo (<a
-          href="https://www.ande.org.uy/"
-          target="_blank"
-          rel="noopener noreferrer"
-          >ANDE</a
-        >, <a href="https://www.anii.org.uy/" target="_blank" rel="noopener noreferrer">ANII</a>,
+        {{ formatIsoDay(APOYOS_VERIFIED_AT) }} (los apoyos tienen su propia fecha: no son cifras
+        legales y no se mueven con ellas). Los llamados cambian: confirmá en la web del organismo
+        (<a href="https://www.ande.org.uy/" target="_blank" rel="noopener noreferrer">ANDE</a>,
+        <a href="https://www.anii.org.uy/" target="_blank" rel="noopener noreferrer">ANII</a>,
         <a href="https://www.inefop.org.uy/" target="_blank" rel="noopener noreferrer">INEFOP</a>)
         antes de postularte.
       </p>
@@ -1267,7 +1274,8 @@ import {
   type Warning,
   type WizardInput,
 } from '~/utils/companyTypes'
-import { formatUYU } from '~/utils/format'
+import { uruguayToday } from '~/utils/bankosTerms'
+import { formatIsoDay, formatUYU } from '~/utils/format'
 
 const localePath = useLocalePath()
 
@@ -1612,14 +1620,20 @@ const topeMonotributoLabel = computed(() =>
  * the inclusión preceptiva of Dto. 150/007 art. 7, measured on the rentas of the CURRENT ejercicio
  * and biting from the first month of the NEXT one.
  */
-const sinTopeIrae = computed(
-  () =>
-    `Sin tope propio; sobre ${uiLabel(FIGURES.topeIraePreceptivoUi.value)} UI (ingresos del ejercicio anterior) la contabilidad suficiente es preceptiva y el IRAE pasa a ser real`
-)
-const sinTopeIrpf = computed(
-  () =>
-    `Sin tope propio, pero sobre ${uiLabel(FIGURES.topeIrpfIraePreceptivoUi.value)} UI de rentas del ejercicio el IRAE es PRECEPTIVO desde el primer mes del ejercicio siguiente (Dto. 150/007 art. 7): este régimen se termina`
-)
+const sinTopeIrae = computed(() => {
+  const ui = uiLabel(FIGURES.topeIraePreceptivoUi.value)
+  return {
+    cell: `Sin tope propio; sobre ${ui}\u00A0UI, IRAE real`,
+    rule: `sin tope propio; sobre ${ui}\u00A0UI (ingresos del ejercicio anterior) la contabilidad suficiente es preceptiva y el IRAE pasa a ser real`,
+  }
+})
+const sinTopeIrpf = computed(() => {
+  const ui = uiLabel(FIGURES.topeIrpfIraePreceptivoUi.value)
+  return {
+    cell: `Sin tope propio; sobre ${ui}\u00A0UI pasa a IRAE`,
+    rule: `sin tope propio, pero sobre ${ui}\u00A0UI de rentas del ejercicio el IRAE es PRECEPTIVO desde el primer mes del ejercicio siguiente (Dto. 150/007 art. 7): este régimen se termina`,
+  }
+})
 
 const CMP_HEADERS = [
   { title: 'Régimen', key: 'name', cellProps: { class: 'cu-cell-title' } },
@@ -1713,7 +1727,7 @@ const comparison = computed<CmpRow[]>(() =>
       case 'irpf-servicios':
         return {
           ...base,
-          tope: sinTopeIrpf.value,
+          tope: sinTopeIrpf.value.cell,
           mono: 'No — Ley 18.083 art. 72 lit. C',
           litE: 'Zona gris (Consulta DGI 4761)',
           dividendos: '—',
@@ -1731,7 +1745,7 @@ const comparison = computed<CmpRow[]>(() =>
       case 'sociedad-hecho':
         return {
           ...base,
-          tope: sinTopeIrae.value,
+          tope: sinTopeIrae.value.cell,
           mono: `Sí — hasta ${FIGURES.monotributoSociosMaxSinFamilia.value} socios (${FIGURES.monotributoSociosMaxFamilia.value} si son familiares)`,
           litE: 'Sí',
           dividendos: '—',
@@ -1740,7 +1754,7 @@ const comparison = computed<CmpRow[]>(() =>
       case 'srl':
         return {
           ...base,
-          tope: sinTopeIrae.value,
+          tope: sinTopeIrae.value.cell,
           mono: 'No — Ley 18.083 art. 70 es taxativo',
           litE: 'Sí',
           dividendos: dividendosSocietarios.value,
@@ -1749,7 +1763,7 @@ const comparison = computed<CmpRow[]>(() =>
       case 'sas':
         return {
           ...base,
-          tope: sinTopeIrae.value,
+          tope: sinTopeIrae.value.cell,
           mono: 'No — Ley 18.083 art. 70 es taxativo',
           litE: 'Sí',
           dividendos: dividendosSocietarios.value,
@@ -1855,23 +1869,32 @@ const myths = [
  */
 const APOYOS_VERIFIED_AT = '2026-07-13'
 
+/** A call with a closing date stops saying «Abierta» on its own the day after it. */
+const callStatus = (closes: string) => {
+  const [year, month, day] = closes.split('-')
+  const open = uruguayToday() <= closes
+  return {
+    status: `${open ? 'Abierta: cierra' : 'Cerró'} el ${day}/${month}/${year}`,
+    color: open ? 'success' : 'grey-darken-1',
+  }
+}
+
 const apoyos = [
   {
     name: 'ANDE Semilla 2026',
     gives:
-      'Hasta $1.000.000 no reembolsable (hasta $400.000 sin rendición). Exige facturación ≤ $2.000.000 en 6 meses.',
-    status: 'Abierta — cierra 06/10/2026',
-    color: 'success',
+      'Hasta $\u00A01.000.000 no reembolsable (hasta $\u00A0400.000 sin rendición). Exige facturación ≤ $\u00A02.000.000 en 6 meses.',
+    ...callStatus('2026-10-06'),
   },
   {
     name: 'Validación de Ideas (VIN) 2026',
-    gives: 'Hasta $200.000 no reembolsable, 90% adelantado.',
-    status: 'Abierta — cierra 21/07/2026',
-    color: 'warning',
+    gives: 'Hasta $\u00A0200.000 no reembolsable, 90% adelantado.',
+    ...callStatus('2026-07-21'),
   },
   {
     name: 'ANII — Emprendimientos Innovadores',
-    gives: 'Hasta el 80% del proyecto, tope $3.000.000. Exige facturación ≤ $2.400.000.',
+    gives:
+      'Hasta el 80% del proyecto, tope $\u00A03.000.000. Exige facturación ≤ $\u00A02.400.000.',
     status: 'Ventanilla permanente',
     color: 'primary',
   },
@@ -2403,7 +2426,7 @@ useHead(() => ({
   font-weight: 600;
 }
 .cell-out {
-  opacity: 0.65;
+  color: var(--cu-ink-soft);
 }
 
 /* ── Hallazgos ── */

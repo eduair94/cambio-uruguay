@@ -51,7 +51,7 @@
 
     <!-- DGI -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">Impuestos nacionales: el plazo del artículo 38</h2>
+      <h2 class="text-h5 font-weight-bold mb-4">Impuestos nacionales: el plazo del artículo 38</h2>
       <VRow class="mb-4">
         <VCol cols="12" md="6">
           <VCard variant="flat" class="cu-panel term-card pa-5 h-100">
@@ -78,13 +78,9 @@
             <p class="text-medium-emphasis mb-2">
               Interrumpir significa que el plazo vuelve a cero.
             </p>
-            <ul class="mb-3 pl-4">
+            <ul class="mb-0 pl-4">
               <li v-for="(c, i) in INTERRUPTION_CAUSES" :key="i">{{ c }}</li>
             </ul>
-            <!-- Las dos causales que dependen del propio deudor: son las que se pierden por error. -->
-            <VAlert type="warning" variant="tonal" density="compact" class="mb-0">
-              <span class="text-body-2">{{ INTERRUPTION_WARNING }}</span>
-            </VAlert>
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
@@ -93,12 +89,19 @@
             <p class="mb-0 text-medium-emphasis">{{ SANCTIONS_PRESCRIPTION }}</p>
           </VCard>
         </VCol>
+        <!-- Las dos causales que dependen del propio deudor: son las que se pierden por error. A todo
+             el ancho: dentro de su tarjeta estiraba la de al lado hasta dejarla casi vacía. -->
+        <VCol cols="12">
+          <VAlert type="warning" variant="tonal" density="compact">
+            <span class="text-body-2">{{ INTERRUPTION_WARNING }}</span>
+          </VAlert>
+        </VCol>
       </VRow>
     </section>
 
     <!-- The trap -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">La confusión más cara: la patente</h2>
+      <h2 class="text-h5 font-weight-bold mb-4">La confusión más cara: la patente</h2>
       <VCard variant="flat" class="cu-panel trap-card pa-5 pa-md-6">
         <p class="mb-3">{{ DEPARTMENTAL_EXCLUSION }}</p>
         <p class="mb-0 text-medium-emphasis">

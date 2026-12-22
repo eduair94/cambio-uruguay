@@ -33,7 +33,7 @@
       <section class="mb-10">
         <h2 class="text-h5 mb-3">El mercado en seis números</h2>
         <VRow>
-          <VCol v-for="card in headline" :key="card.label" cols="6" md="4" lg="2">
+          <VCol v-for="card in headline" :key="card.label" cols="6" sm="4">
             <div class="report-card">
               <p class="text-caption text-medium-emphasis mb-1">{{ card.label }}</p>
               <p class="text-h6 font-weight-bold mb-0">{{ card.value }}</p>
@@ -64,7 +64,7 @@
               <th scope="col">Franja</th>
               <th scope="col">Avisos</th>
               <th scope="col">Parte del mercado</th>
-              <th scope="col" />
+              <th scope="col" class="report-bar-col" />
             </tr>
           </thead>
           <tbody>
@@ -166,9 +166,9 @@
         </VTable>
         <p class="text-body-2 text-medium-emphasis mt-2">
           <strong>Abanico</strong> es cuánto se estiran los precios del mismo modelo entre el cuarto
-          más barato y el cuarto más caro. Arriba del 40 % quiere decir que ahí adentro hay autos
-          muy distintos —versiones, motores, estados— y que el precio de lista dice poco por sí
-          solo.
+          más barato y el cuarto más caro. Arriba del 40&nbsp;% quiere decir que ahí adentro hay
+          autos muy distintos —versiones, motores, estados— y que el precio de lista dice poco por
+          sí solo.
         </p>
       </section>
 
@@ -240,8 +240,8 @@
       <section class="mb-10">
         <h2 class="text-h5 mb-3">Qué comprás con cada presupuesto</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
-          Modelos cuyos avisos caen entre el 80 % y el 100 % del presupuesto, con el año que ese
-          dinero paga hoy. No es "lo más barato que entra": es lo que se compra gastándolo.
+          Modelos cuyos avisos caen entre el 80&nbsp;% y el 100&nbsp;% del presupuesto, con el año
+          que ese dinero paga hoy. No es "lo más barato que entra": es lo que se compra gastándolo.
         </p>
         <div v-for="budget in data.data.budgets" :key="budget.maxUsd" class="mb-4">
           <h3 class="text-subtitle-1 font-weight-bold mb-2">
@@ -339,8 +339,9 @@
             y comparás precio de verdad.
           </StepListItem>
           <StepListItem :n="4" title="Un abanico ancho no es una oportunidad, es una advertencia.">
-            Cuando el mismo modelo va de un precio a otro con 40 % de diferencia, adentro hay autos
-            distintos: versión, motor, estado. Compará contra su cohorte, no contra la mediana.
+            Cuando el mismo modelo va de un precio a otro con 40&nbsp;% de diferencia, adentro hay
+            autos distintos: versión, motor, estado. Compará contra su cohorte, no contra la
+            mediana.
           </StepListItem>
           <StepListItem :n="5" title="Antes de señar, verificá.">
             Deuda de patente en SUCIVE, prenda y embargo en el certificado registral, y el auto
@@ -551,6 +552,9 @@ useHead({
   gap: 12px;
   padding: 4px 0;
   border-bottom: 1px solid rgba(var(--v-border-color), 0.15);
+}
+.report-bar-col {
+  width: 35%;
 }
 .report-bar {
   display: block;

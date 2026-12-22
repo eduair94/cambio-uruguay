@@ -200,7 +200,7 @@ export const PENSION_FAQ: readonly FaqItem[] = [
     id: 'que-es',
     question: '¿Qué es la pensión a la vejez del BPS?',
     answer:
-      'Es una prestación no contributiva del BPS para personas mayores que no tienen jubilación ni otra pasividad y no cuentan con recursos suficientes para vivir. En 2026 el monto es de $ 18.575 por mes.',
+      'Es una prestación no contributiva del BPS para personas mayores que no tienen jubilación ni otra pasividad y no cuentan con recursos suficientes para vivir. En 2026 el monto es de $\u00A018.575 por mes.',
   },
   {
     id: 'a-quien-corresponde',
@@ -230,7 +230,7 @@ export const PENSION_FAQ: readonly FaqItem[] = [
     id: 'cuanto-es',
     question: '¿Cuánto es la pensión a la vejez en 2026?',
     answer:
-      'El monto es de $ 18.575 por mes, según la tabla de montos y aumentos de pasividades del BPS actualizada al 9 de febrero de 2026, con el ajuste general de pasividades de 5,97 % para 2026.',
+      'El monto es de $\u00A018.575 por mes, según la tabla de montos y aumentos de pasividades del BPS actualizada al 9 de febrero de 2026, con el ajuste general de pasividades de 5,97 % para 2026.',
   },
   {
     id: 'otros-ingresos',

@@ -743,7 +743,9 @@ export function getLender(id: string): Lender | undefined {
 
 /** A TEA cell: `X,X %` for published rates, `Consultar` when quote-only. */
 export function teaLabel(n: number | null): string {
-  return n == null ? 'Consultar' : `${n.toLocaleString('es-UY', { maximumFractionDigits: 1 })} %`
+  return n == null
+    ? 'Consultar'
+    : `${n.toLocaleString('es-UY', { maximumFractionDigits: 1 })}\u00A0%`
 }
 
 /** Lenders grouped by type in {@link LENDER_TYPES} order. */

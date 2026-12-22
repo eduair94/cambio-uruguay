@@ -63,7 +63,7 @@
         </thead>
         <tbody>
           <tr v-for="tarifa in TARIFAS_CON_TARJETA" :key="tarifa.id">
-            <td data-label="Boleto">
+            <td data-label="">
               {{ tarifa.label }}
               <span v-if="tarifa.nota" class="d-block text-caption text-medium-emphasis">{{
                 tarifa.nota
@@ -78,7 +78,7 @@
       <p class="table-note text-medium-emphasis mb-0">
         El estudiante, el jubilado y el prepago nominado se cobran sólo con la tarjeta que
         corresponde: la tabla de efectivo no publica precio para
-        {{ listar(soloTarjeta.map(t => t.label.toLowerCase())) }}.
+        {{ listar(soloTarjeta.map(t => t.label.charAt(0).toLowerCase() + t.label.slice(1))) }}.
       </p>
     </section>
 
@@ -94,7 +94,7 @@
         </thead>
         <tbody>
           <tr v-for="tarifa in TARIFAS_EN_EFECTIVO" :key="tarifa.id">
-            <td data-label="Boleto">
+            <td data-label="">
               {{ tarifa.label }}
               <span v-if="tarifa.nota" class="d-block text-caption text-medium-emphasis">{{
                 tarifa.nota
@@ -129,7 +129,7 @@
         </thead>
         <tbody>
           <tr v-for="fila in sobreprecios" :key="fila.id">
-            <td data-label="Boleto">{{ fila.label }}</td>
+            <td data-label="">{{ fila.label }}</td>
             <td data-label="Con tarjeta" class="text-right">{{ pesos(fila.conTarjeta) }}</td>
             <td data-label="En efectivo" class="text-right">{{ pesos(fila.enEfectivo) }}</td>
             <td data-label="Diferencia" class="text-right font-weight-bold">
@@ -192,7 +192,7 @@
         </thead>
         <tbody>
           <tr v-for="fila in TARIFAS_TUS" :key="fila.id">
-            <td data-label="Tarifa">{{ fila.label }}</td>
+            <td data-label="">{{ fila.label }}</td>
             <td data-label="Valor a bordo" class="text-right">{{ pesos(fila.valorABordo) }}</td>
             <td data-label="Valor TUS" class="text-right">{{ pesos(fila.valorTus) }}</td>
             <td data-label="Devolución" class="text-right font-weight-bold">

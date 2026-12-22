@@ -14,9 +14,7 @@
         <span class="ine-steps__num" aria-hidden="true">{{ i + 1 }}</span>
         <h3 class="ine-steps__title">{{ step.title }}</h3>
         <!-- Breaks only after an underscore ("…multiple_ / table_groups"), never mid-word. -->
-        <code class="ine-steps__tool">
-          <span v-for="(part, k) in toolParts[i]" :key="k">{{ part }}<wbr /></span>
-        </code>
+        <code class="ine-steps__tool"><BreakableText :text="step.tool" at="_" /></code>
         <p class="ine-steps__what">{{ step.what }}</p>
       </div>
     </li>
@@ -25,9 +23,6 @@
 
 <script setup lang="ts">
 import { INE_STEPS } from '~/utils/ineMcp'
-
-/** "ine_select_operation" → ["ine_", "select_", "operation"]: a <wbr> after each underscore. */
-const toolParts = INE_STEPS.map(s => s.tool.split(/(?<=_)/))
 </script>
 
 <style scoped>

@@ -74,6 +74,7 @@
 </template>
 
 <script setup lang="ts">
+import { dateLocale } from '~/utils/format'
 import { readingKeyFor, strengthLabel } from '~/utils/driverReadings'
 
 interface Correlation {
@@ -88,7 +89,7 @@ const props = defineProps<{
   driverSeries: Record<string, number[]>
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // n === 0 (no overlapping sample) sorts last regardless of |r|; entries
 // with data are ranked by explanatory strength, strongest first.
@@ -101,7 +102,11 @@ const ranked = computed(() =>
 
 const barPct = (r: number) => Math.min(100, Math.abs(r) * 100)
 const label = (key: string) => props.driverLabels[key] ?? key
-const signedR = (r: number) => `${r >= 0 ? '+' : ''}${r.toFixed(2)}`
+const signedR = (r: number) =>
+  `${r >= 0 ? '+' : ''}${r.toLocaleString(dateLocale(locale.value), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`
 
 // The sparkline must reflect the driver's OWN trend (last vs first value),
 // not the correlation sign — a positively-correlated driver whose own price

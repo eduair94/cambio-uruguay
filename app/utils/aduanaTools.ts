@@ -207,9 +207,9 @@ function buildNextPurchaseWarning(params: {
   minimoPrestacion?: number
 }): string {
   const minimoPart =
-    params.minimoPrestacion != null ? ` (mínimo USD ${params.minimoPrestacion} por envío)` : ''
+    params.minimoPrestacion != null ? ` (mínimo US$\u00A0${params.minimoPrestacion} por envío)` : ''
   return (
-    `No hay una regla publicada para repartir el saldo: si la próxima compra supera lo que te queda (USD ${params.remainingUsd}), ` +
+    `No hay una regla publicada para repartir el saldo: si la próxima compra supera lo que te queda (US$\u00A0${params.remainingUsd}), ` +
     `las fuentes oficiales no explican cómo combinar franquicia y prestación única en el mismo envío. ` +
     `Presupuestá por prudencia la prestación única sobre el envío entero${minimoPart} y pedile a tu operador el fundamento escrito si ofrece una liquidación parcial.`
   )

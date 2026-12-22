@@ -9,9 +9,9 @@
         La Ley de Inclusión Financiera le pone un techo al efectivo en
         <strong>cualquier</strong> operación, no sólo en las grandes: podés pagar en efectivo hasta
         <strong>200.000 UI</strong>, o hasta el
-        <strong>5 % del valor total de la operación</strong> si ese 5 % da más, con un máximo de
-        <strong>450.000 UI</strong>. Vale la condición que más te convenga; lo que sobre va sí o sí
-        por otro medio de pago.
+        <strong>5&nbsp;% del valor total de la operación</strong> si ese 5&nbsp;% da más, con un
+        máximo de <strong>450.000 UI</strong>. Vale la condición que más te convenga; lo que sobre
+        va sí o sí por otro medio de pago.
       </p>
 
       <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
@@ -97,10 +97,10 @@
       <h2 class="text-h5 font-weight-bold mb-2">Por qué el tope no crece indefinidamente</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Como se aplica la condición más favorable de las dos, la curva tiene dos quiebres que casi
-        nadie menciona. Hasta los 4.000.000 UI de operación manda siempre el tope fijo, porque el 5
-        % todavía no llega a las 200.000 UI. Y desde los 9.000.000 UI el techo se congela: el 5 % ya
-        tocó su máximo de 450.000 UI y por más que la operación siga creciendo, el efectivo
-        permitido no sube un peso más.
+        nadie menciona. Hasta los 4.000.000 UI de operación manda siempre el tope fijo, porque el
+        5&nbsp;% todavía no llega a las 200.000 UI. Y desde los 9.000.000 UI el techo se congela: el
+        5&nbsp;% ya tocó su máximo de 450.000 UI y por más que la operación siga creciendo, el
+        efectivo permitido no sube un peso más.
       </p>
 
       <VTable class="quiebres-table cu-mobile-cards" density="comfortable">
@@ -172,7 +172,8 @@
 
       <ul class="excepciones">
         <li v-for="(exc, i) in EXCEPCIONES" :key="i">
-          <VIcon icon="mdi-shield-check-outline" size="16" color="primary" class="mr-1" />{{ exc }}
+          <VIcon icon="mdi-shield-check-outline" size="16" color="primary" class="mt-1" />
+          <span>{{ exc }}</span>
         </li>
       </ul>
 
@@ -189,10 +190,10 @@
 
     <!-- Multa -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué pasa si se incumple</h2>
+      <h2 class="text-h5 font-weight-bold mb-5">Qué pasa si se incumple</h2>
       <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6">
         <div class="cu-formula mb-3">
-          <span class="cu-term cu-term-law">25 % del monto mal pagado</span>
+          <span class="cu-term cu-term-law">25&nbsp;% del monto mal pagado</span>
           <span class="cu-formula-op">o</span>
           <span class="cu-term cu-term-law">10.000 UI</span>
           <span class="cu-formula-op">→</span>
@@ -235,7 +236,7 @@
       <h2 class="text-h6 font-weight-bold mb-2">Fuentes</h2>
       <p class="sources-note text-caption text-medium-emphasis mb-3">
         Todo lo de esta página sale del texto vigente en IMPO, verificado el
-        {{ CASH_LIMIT_VERIFIED_AT }}. Es información general y no asesoramiento para tu caso.
+        {{ verifiedOn }}. Es información general y no asesoramiento para tu caso.
       </p>
       <ul class="sources-list text-caption text-medium-emphasis">
         <li v-for="s in CASH_LIMIT_SOURCES" :key="s.url">
@@ -262,6 +263,13 @@ import {
   uiAPesos,
 } from '~/utils/cashLimit'
 import { currentIndicatorValue, indicatorFromSlug } from '~/utils/indicators'
+
+const verifiedOn = new Date(`${CASH_LIMIT_VERIFIED_AT}T00:00:00Z`).toLocaleDateString('es-UY', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
 
 const localePath = useLocalePath()
 const { getProcessedExchangeData } = useApiService()
@@ -290,10 +298,10 @@ const resultado = computed(() => {
     operacionUi <= 0
       ? 'Escribí el valor de la operación para ver cuánto podés entregar en billetes.'
       : tope.literal === 'fijo'
-        ? 'Manda el literal a: las 200.000 UI fijas, porque el 5 % de esta operación queda por debajo.'
+        ? 'Manda el literal a: las 200.000 UI fijas, porque el 5\u00A0% de esta operación queda por debajo.'
         : tope.literal === 'porcentaje'
-          ? 'Manda el literal b: el 5 % de la operación supera las 200.000 UI y todavía no llegó al techo.'
-          : 'Manda el literal b topeado: el 5 % pasó las 450.000 UI, así que el efectivo permitido quedó congelado ahí.'
+          ? 'Manda el literal b: el 5\u00A0% de la operación supera las 200.000 UI y todavía no llegó al techo.'
+          : 'Manda el literal b topeado: el 5\u00A0% pasó las 450.000 UI, así que el efectivo permitido quedó congelado ahí.'
 
   return {
     efectivo: uiAPesos(tope.efectivoUi, valorUi.value),
@@ -313,8 +321,8 @@ const tabla = computed(() =>
         tope.literal === 'fijo'
           ? 'a) el tope fijo de 200.000 UI'
           : tope.literal === 'porcentaje'
-            ? 'b) el 5 % de la operación'
-            : 'b) el 5 %, ya topeado en 450.000 UI',
+            ? 'b) el 5\u00A0% de la operación'
+            : 'b) el 5\u00A0%, ya topeado en 450.000 UI',
     }
   })
 )
@@ -499,6 +507,9 @@ useHead(() => ({
   max-width: 78ch;
 }
 .excepciones li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   line-height: 1.55;
 }
 

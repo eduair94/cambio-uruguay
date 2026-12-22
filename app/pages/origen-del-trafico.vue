@@ -111,7 +111,7 @@
           </thead>
           <tbody>
             <tr v-for="row in kindRows" :key="row.kind">
-              <td data-label="De dónde" class="traffic__subject">
+              <td data-label="" class="traffic__subject">
                 <span class="font-weight-medium">{{ KIND_LABELS[row.kind] }}</span>
                 <div class="text-caption text-medium-emphasis">{{ KIND_HINTS[row.kind] }}</div>
               </td>
@@ -264,9 +264,10 @@
               target="_blank"
               rel="nofollow noopener noreferrer"
               class="font-weight-medium"
-              >{{ row.label }}</a
             >
-            <span v-else class="font-weight-medium">{{ row.label }}</span>
+              <BreakableText :text="row.label" at="." before />
+            </a>
+            <BreakableText v-else class="font-weight-medium" :text="row.label" at="." before />
             <div class="text-caption text-medium-emphasis">{{ KIND_LABELS[row.kind] }}</div>
           </template>
           <template #item.recent="{ item: row }">
@@ -283,14 +284,15 @@
                 {{ prNumber(row.peak.sessions) }} el {{ dayLabel(row.peak.day) }}
               </div>
               <div v-else-if="row.activeDays" class="text-caption text-medium-emphasis">
-                {{ prNumber(row.activeDays) }} días con visitas
+                {{ prNumber(row.activeDays) }}
+                {{ row.activeDays === 1 ? 'día' : 'días' }} con visitas
               </div>
             </template>
             <span v-else class="text-medium-emphasis">—</span>
           </template>
           <template #item.landing="{ item: row }">
             <NuxtLink v-if="row.landings[0]" :to="row.landings[0].path">
-              {{ pathLabel(row.landings[0].path) }}
+              <BreakableText :text="pathLabel(row.landings[0].path)" before />
             </NuxtLink>
             <span v-else class="text-medium-emphasis">—</span>
             <div
@@ -334,7 +336,8 @@
               >{{ row.url }}</a
             >
             <div class="text-body-2 text-medium-emphasis">
-              {{ prNumber(row.views) }} visitas en dos años · {{ KIND_LABELS[row.kind] }}
+              {{ prNumber(row.views) }} {{ row.views === 1 ? 'visita' : 'visitas' }} en dos años ·
+              {{ KIND_LABELS[row.kind] }}
             </div>
           </VListItem>
         </VList>
@@ -660,16 +663,19 @@ useHead(() => ({
 .traffic__answer {
   padding-left: 1.2rem;
 }
-.traffic__answer li {
+.traffic__answer li:not(:last-child) {
   margin-bottom: 0.45rem;
 }
+/* `break-word` y no `anywhere`: `anywhere` deja la columna en un ancho mínimo de una letra y el
+   dominio se partía en «notebook.google.co / m». Los cortes son los `<wbr>` (puntos y barras). */
 .traffic__subject,
 .traffic__table :deep(td.traffic__subject) {
   max-width: 24rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
-.traffic__landing,
-.traffic__table :deep(td.traffic__landing),
+.traffic__table :deep(td.traffic__landing) {
+  overflow-wrap: break-word;
+}
 .traffic__url {
   overflow-wrap: anywhere;
 }
@@ -752,7 +758,7 @@ useHead(() => ({
   align-items: stretch;
   gap: 4px;
   height: 240px;
-  min-width: 18rem;
+  min-width: 17rem;
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .traffic-chart__col {

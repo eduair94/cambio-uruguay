@@ -446,7 +446,7 @@ const brMarkets = computed(() => {
       id: comercial.value.id,
       quote: comercial.value,
       chip: 'Mercado',
-      chipColor: 'secondary',
+      chipColor: 'info',
       explain:
         'El precio al que se opera el real durante la rueda. Se mueve todo el día y es el que muestran los medios brasileños, pero tampoco es el precio de una casa de cambio.',
     })
@@ -466,9 +466,18 @@ const ptaxValues = computed(() =>
   regionalSeriesValues(ptaxHistory.value?.points ?? [], 'BR:ptax:USDBRL')
 )
 const ptaxChange = computed(() => regionalSeriesChangePct(ptaxValues.value))
+const shortDay = (iso?: string): string =>
+  iso
+    ? new Date(`${iso}T00:00:00Z`).toLocaleDateString('es-UY', {
+        day: 'numeric',
+        month: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
+    : ''
 const ptaxRange = computed(() => {
   const points = (ptaxHistory.value?.points ?? []).filter(point => point.key === 'BR:ptax:USDBRL')
-  return { from: points[0]?.day ?? '', to: points[points.length - 1]?.day ?? '' }
+  return { from: shortDay(points[0]?.day), to: shortDay(points[points.length - 1]?.day) }
 })
 
 const routeTitle = (kind: 'local' | 'dollars') =>
@@ -484,7 +493,7 @@ const WHEN_LOCAL = [
   {
     icon: 'mdi-cash-fast',
     title: 'Vas por poca plata',
-    text: 'Sobre 100 dólares, una diferencia de 5 % son cinco dólares. Si tenés que hacer una operación extra y buscar un câmbio con buen precio, ese ahorro se lo come el tiempo.',
+    text: 'Sobre 100 dólares, una diferencia de 5\u00A0% son cinco dólares. Si tenés que hacer una operación extra y buscar un câmbio con buen precio, ese ahorro se lo come el tiempo.',
   },
   {
     icon: 'mdi-airplane-landing',

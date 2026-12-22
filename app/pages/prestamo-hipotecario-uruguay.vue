@@ -28,12 +28,10 @@
           Hasta cuánto podés ganar y seguir entrando
         </div>
       </div>
-      <p v-if="urKnown" class="callout-body text-body-2 text-medium-emphasis mb-4">
+      <p v-if="urKnown" class="callout-body cu-links text-body-2 text-medium-emphasis mb-4">
         Calculado con
-        <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
-          la UR del día
-        </NuxtLink>
-        . La ANV publica este techo sólo en unidades.
+        <NuxtLink :to="localePath('/indicadores/unidad-reajustable')">la UR del día</NuxtLink>. La
+        ANV publica este techo sólo en unidades.
       </p>
       <p v-else class="callout-body text-body-2 text-medium-emphasis mb-4">
         Hoy no tenemos la UR en vivo, así que el techo va sólo en unidades: la ANV lo publica así y
@@ -146,18 +144,13 @@
     <ul class="req-list mb-2">
       <li v-for="lender in DEDUCTIBLE_LENDERS" :key="lender">{{ lender }}</li>
     </ul>
-    <p class="note text-caption text-medium-emphasis mb-6">
+    <p class="note cu-links text-caption text-medium-emphasis mb-6">
       La DGI publicó este tope en pesos para el ejercicio {{ DGI_PUBLISHED_DEDUCTION.year }}:
       {{ money(DGI_PUBLISHED_DEDUCTION.amountUyu) }}. El monto sube cada enero con la BPC, así que
       el de arriba se calcula y no se copia. Mirá también la
-      <NuxtLink :to="localePath('/declaracion-de-irpf-uruguay')" class="cu-link">
-        declaración de IRPF
-      </NuxtLink>
+      <NuxtLink :to="localePath('/declaracion-de-irpf-uruguay')">declaración de IRPF</NuxtLink>
       y la
-      <NuxtLink :to="localePath('/herramientas/calculadora-irpf')" class="cu-link">
-        calculadora de IRPF
-      </NuxtLink>
-      .
+      <NuxtLink :to="localePath('/herramientas/calculadora-irpf')">calculadora de IRPF</NuxtLink>.
     </p>
 
     <!-- Plan UR -->

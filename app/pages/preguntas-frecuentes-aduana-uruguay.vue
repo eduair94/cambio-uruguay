@@ -125,14 +125,18 @@
         >
           <div class="faq-group__heading mb-4">
             <div>
-              <h2 :id="`titulo-${group.id}`" class="text-h5 font-weight-bold mb-1">
+              <h2
+                :id="`titulo-${group.id}`"
+                class="d-flex align-center text-h5 font-weight-bold mb-1"
+              >
                 <VIcon start color="primary" size="small">{{ group.icon }}</VIcon>
                 {{ group.label }}
               </h2>
               <p class="text-body-2 text-medium-emphasis mb-0">{{ group.description }}</p>
             </div>
             <span class="text-caption text-medium-emphasis"
-              >{{ group.items.length }} preguntas</span
+              >{{ group.items.length }}
+              {{ group.items.length === 1 ? 'pregunta' : 'preguntas' }}</span
             >
           </div>
 

@@ -16,7 +16,7 @@
             <VIcon size="32" color="primary">mdi-trophy-outline</VIcon>
           </VAvatar>
           <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               {{ t('cards.title') }}
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 tarjetas-intro">
@@ -65,7 +65,7 @@
           <div v-for="dim in rubric" :key="dim.id" class="method-dim">
             <div class="d-flex align-center justify-space-between mb-1">
               <span class="font-weight-bold text-body-2">{{ dim.label }}</span>
-              <VChip size="x-small" color="primary" variant="tonal">{{ dim.weight }}%</VChip>
+              <VChip size="x-small" color="primary" variant="tonal">{{ dim.weight }}&nbsp;%</VChip>
             </div>
             <p class="text-caption text-grey-lighten-1 mb-3">{{ dim.what }}</p>
           </div>
@@ -339,7 +339,7 @@
         Para viajeros, varios bancos (BROU, Santander, Scotiabank) permiten
         <strong>transferir o acreditar millas a Smiles</strong>, e Itaú tiene su línea
         <strong>LATAM Pass</strong>. Las millas rinden más canjeándolas en pasajes que en catálogo,
-        pero su valor es variable: conviene comparar contra el ~1% líquido de un programa que
+        pero su valor es variable: conviene comparar contra el ~1&nbsp;% líquido de un programa que
         devuelve "puntos = dinero".
       </p>
     </VCard>
@@ -399,23 +399,23 @@
         <li>
           <strong>2 puntos menos de IVA</strong> pagando con débito, dinero electrónico o
           instrumentos análogos (Ley 19.210; guía DGI del 08/04/2026). No aplica a tarjeta de
-          crédito. En comercios de IVA mínimo o Monotributo el beneficio se expresa como 1,64% o
-          1,82% del monto.
+          crédito. En comercios de IVA mínimo o Monotributo el beneficio se expresa como 1,64&nbsp;%
+          o 1,82&nbsp;% del monto.
         </li>
         <li>
           <strong>9 puntos menos de IVA en gastronomía</strong> pagando con tarjeta o dinero
           electrónico de una persona física, para consumo final (Ley 17.934).
           <strong>El Decreto 235/026 mantiene los nueve puntos hasta el 30 de abril de 2027</strong
-          >. La DGI publica un descuento de 7,38% del total para contribuyentes de IVA Mínimo; nueve
-          puntos no son un 9% del ticket. Alcanza a residentes y no residentes. Fuente DGI del
-          02/10/2026, consultada el 23/10/2026.
+          >. La DGI publica un descuento de 7,38&nbsp;% del total para contribuyentes de IVA Mínimo;
+          nueve puntos no son un 9&nbsp;% del ticket. Alcanza a residentes y no residentes. Fuente
+          DGI del 02/10/2026, consultada el 23/10/2026.
         </li>
         <li>
           <strong>Devolución de IMESI en combustible</strong>: no es un beneficio de emisor sino un
-          régimen fiscal de frontera. Desde el 1/7/2026 es 22% en pasos con Argentina y 34% en pasos
-          con Brasil, dentro de los 20 km; la mitad entre 20 y 60 km. Tope de 600 UI por persona y
-          por mes, pagando de forma presencial con débito, crédito o dinero electrónico emitido en
-          Uruguay.
+          régimen fiscal de frontera. Desde el 1/7/2026 es 22&nbsp;% en pasos con Argentina y
+          34&nbsp;% en pasos con Brasil, dentro de los 20 km; la mitad entre 20 y 60 km. Tope de 600
+          UI por persona y por mes, pagando de forma presencial con débito, crédito o dinero
+          electrónico emitido en Uruguay.
         </li>
       </ul>
     </VCard>
@@ -827,7 +827,7 @@ useHead(() => ({
   background: rgba(180, 83, 9, 0.18);
 }
 .tone-plain {
-  background: rgba(124, 58, 237, 0.14);
+  background: rgba(124, 58, 237, 0.1);
   /* The semantic ink token (critical.css): raw Action Blue measured 3.65:1 on this tint, dark. */
   color: var(--cu-primary-ink);
 }
@@ -895,8 +895,11 @@ useHead(() => ({
   color: rgba(0, 0, 0, 0.75);
 }
 
+/* The card already draws the box: the panel keeps only the line that separates it from the scores. */
 .rank-details :deep(.v-expansion-panel) {
   background: transparent;
+  border-width: thin 0 0;
+  border-radius: 0;
 }
 .rank-details-title {
   min-height: 44px;
@@ -928,7 +931,7 @@ useHead(() => ({
   margin-bottom: 2px;
 }
 .v-theme--light .rank-facts dt {
-  color: rgba(0, 0, 0, 0.5);
+  color: rgba(0, 0, 0, 0.6);
 }
 .rank-facts dd {
   margin: 0;

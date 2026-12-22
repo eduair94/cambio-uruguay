@@ -25,8 +25,8 @@
         <LinkRows
           v-if="grupo.rows.length"
           :items="grupo.rows"
-          :visible="VISIBLE"
-          :more-label="t('temaVecinos.verMas', { n: grupo.rows.length - VISIBLE })"
+          :visible="grupo.visible"
+          :more-label="t('temaVecinos.verMas', { n: grupo.rows.length - grupo.visible })"
           :stack="dos"
           @pick="trackClick($event.to)"
         />
@@ -97,6 +97,8 @@ const grupos = computed(() =>
     ? []
     : temaVecinosParaRuta(route.path, rutasDeLaFamilia(route.path)).map(grupo => ({
         ...grupo,
+        // Un pliegue que esconde una sola fila ocupa lo mismo que la fila.
+        visible: grupo.links.length === VISIBLE + 1 ? VISIBLE + 1 : VISIBLE,
         rows: grupo.links.map((link): LinkRow => ({
           to: link.to,
           href: localePath(link.to),

@@ -47,6 +47,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-22',
     kind: 'arreglo',
+    title: 'Listas y campos que cortaban el texto',
+    body: 'En el teléfono, varias listas, filtros y tarjetas dejaban frases por la mitad: ahora se leen enteras. En el conversor de la portada los dólares llevan su signo, US$, y la página para viajar a Brasil vuelve a mostrar el precio de las casas uruguayas.',
+    to: '/llevar-dolares-o-reales-a-brasil',
+  },
+  {
+    date: '2026-12-22',
+    kind: 'arreglo',
     title: 'Textos más legibles en todo el sitio',
     body: 'Corregimos letras con poco contraste, íconos que no aparecían y montos que se cortaban entre el signo $ y la cifra, en el tema claro y en el oscuro.',
   },

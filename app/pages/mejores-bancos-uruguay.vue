@@ -22,7 +22,7 @@
 
     <section class="bank-shortlist mb-5" aria-labelledby="bank-shortlist-title">
       <div class="d-flex flex-wrap align-center justify-space-between ga-2">
-        <h2 id="bank-shortlist-title" class="text-h6">{{ decisionCopy.results }}</h2>
+        <h2 id="bank-shortlist-title" class="section-heading">{{ decisionCopy.results }}</h2>
         <a href="#bank-criteria" class="bank-inline-link">{{ decisionCopy.criteria }}</a>
       </div>
       <ol class="bank-shortlist-list">
@@ -618,9 +618,8 @@
       (plazo fijo, dividendos) de forma automática, y podés dejar esa retención como definitiva; un
       <strong>bróker del exterior no te retiene nada</strong>. Más en la
       <NuxtLink :to="localePath('/impuestos-inversiones-uruguay')">
-        guía de impuestos sobre inversiones
-      </NuxtLink>
-      .
+        guía de impuestos sobre inversiones</NuxtLink
+      >.
     </VAlert>
 
     <!-- Sources -->
@@ -991,7 +990,7 @@ const sources = [
     url: 'https://www.elobservador.com.uy/cafe-y-negocios/negocios/mercado-pago-uruguay',
   },
   {
-    label: 'Banque Heritage — tarifario Cuenta Smart (mínimo US$ 10.000)',
+    label: 'Banque Heritage — tarifario Cuenta Smart (mínimo US$\u00A010.000)',
     url: 'https://www.heritage.com.uy/',
   },
 ]
@@ -1205,6 +1204,7 @@ useHead(() => ({
   border-radius: 16px;
 }
 .crit-weight {
+  color: rgb(var(--v-theme-on-surface));
   font-size: 0.75rem;
   font-weight: 700;
   background: rgba(var(--v-border-color), 0.16);
@@ -1512,10 +1512,10 @@ useHead(() => ({
   margin-bottom: 6px;
 }
 .plabel--pro {
-  color: #16a34a;
+  color: var(--cu-success-ink);
 }
 .plabel--con {
-  color: #dc2626;
+  color: var(--cu-error-ink);
 }
 .plist {
   padding-left: 18px;
@@ -1720,12 +1720,6 @@ useHead(() => ({
 .v-theme--light .news-links a,
 .v-theme--light .sources-list a {
   color: #0d47a1;
-}
-.v-theme--light .plabel--pro {
-  color: #15803d;
-}
-.v-theme--light .plabel--con {
-  color: #b91c1c;
 }
 .v-theme--light .score-dim {
   color: rgba(0, 0, 0, 0.72);

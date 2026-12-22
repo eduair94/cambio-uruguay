@@ -164,8 +164,8 @@ lectura falla) dibuja el método y el FAQ.
                 <span>{{ row.range.max }}</span>
               </p>
               <p class="fx__pct text-medium-emphasis">
-                Percentil {{ row.range.percentile }}: el {{ row.range.percentile }} % de los días
-                del último año cotizó igual o más barato que hoy.
+                Percentil {{ row.range.percentile }}: el {{ row.range.percentile }}&nbsp;% de los
+                días del último año cotizó igual o más barato que hoy.
               </p>
             </template>
           </article>
@@ -632,6 +632,12 @@ useHead(() => ({
   margin-bottom: 24px;
 }
 
+/* A heading with no intro under it keeps the distance the intro would have given. */
+.section-heading + .report-link,
+.section-heading + .method {
+  margin-top: 16px;
+}
+
 /* ---- markets ---- */
 .markets {
   border: 1px solid var(--hairline);
@@ -792,12 +798,20 @@ useHead(() => ({
 /* ---- currencies ---- */
 .fx-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   gap: 1px;
   border: 1px solid var(--hairline);
   border-radius: 16px;
   overflow: hidden;
   background: var(--hairline);
+}
+/* Four currencies: two by two. Three columns left the fourth alone beside an empty grey block. */
+@media (min-width: 600px) {
+  .fx-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fx:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 .fx {
   min-width: 0;

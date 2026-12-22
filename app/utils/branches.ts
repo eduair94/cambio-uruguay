@@ -65,9 +65,11 @@ const UY_BOUNDS = { minLat: -35.2, maxLat: -29.9, minLng: -58.7, maxLng: -52.9 }
 /** Kilometres a branch may sit from its department's median before we distrust it. */
 const DEPT_RADIUS_KM = 170
 
-/** Collapse runs of whitespace and trim. The feed is full of padded strings. */
+/** Collapse runs of whitespace and trim. The feed is full of padded strings, and some phones carry
+ *  the entity spelled out («&nbsp;24085677»). */
 export function tidy(value: string | null | undefined): string {
   return String(value ?? '')
+    .replace(/&nbsp;/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }

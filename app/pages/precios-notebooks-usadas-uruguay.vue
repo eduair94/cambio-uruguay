@@ -543,8 +543,13 @@ useHead(() => ({
 }
 .nb-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+@media (min-width: 600px) {
+  .nb-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .nb-card {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

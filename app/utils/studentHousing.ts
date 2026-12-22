@@ -101,7 +101,7 @@ export const STUDENT_HOUSING_SOURCES: readonly StudentHousingSource[] = Object.f
     label: 'Ministerio del Interior — Becas Hogar Estudiantil',
     url: 'https://www.gub.uy/ministerio-interior/comunicacion/noticias/inscripciones-becas-hogar-estudiantil-2026',
     detail:
-      'Hasta 5 UR mensuales para hijos de policías en actividad, retirados o pensionistas: menores de 21 años, ingreso familiar tope $ 125.400 y una sola beca por núcleo. Inscripción en abril.',
+      'Hasta 5 UR mensuales para hijos de policías en actividad, retirados o pensionistas: menores de 21 años, ingreso familiar tope $\u00A0125.400 y una sola beca por núcleo. Inscripción en abril.',
   },
   {
     label: 'Trámites Montevideo — Viabilidad de uso para hoteles, pensiones e inquilinatos',
@@ -228,7 +228,7 @@ export const STUDENT_HOUSING_PRICE_BANDS: readonly StudentHousingPriceBand[] = O
     label: 'Cama en habitación compartida',
     min: 4900,
     max: 7500,
-    typical: '$ 5.000 a $ 7.500',
+    typical: '$\u00A05.000 a $\u00A07.500',
     detail:
       'Una cama en una pieza de 3 o 4. Es el piso real del mercado. Ojo con el aviso que dice "camas individuales": son camas de una plaza en una pieza compartida, no una habitación para vos sola.',
     observedOn: '2026-08-20',
@@ -240,9 +240,9 @@ export const STUDENT_HOUSING_PRICE_BANDS: readonly StudentHousingPriceBand[] = O
     label: 'Habitación de a dos, en residencia estudiantil',
     min: 8000,
     max: 13500,
-    typical: '$ 9.500 a $ 13.000 por persona',
+    typical: '$\u00A09.500 a $\u00A013.000 por persona',
     detail:
-      'Lo que cobran las residencias con perfil estudiantil por una pieza de dos. Una residente de Parque Batlle publicó en julio de 2026 la escala de su casa: $ 8.000 a $ 9.000 la pieza de cuatro y $ 11.000 a $ 13.000 la de dos.',
+      'Lo que cobran las residencias con perfil estudiantil por una pieza de dos. Una residente de Parque Batlle publicó en julio de 2026 la escala de su casa: $\u00A08.000 a $\u00A09.000 la pieza de cuatro y $\u00A011.000 a $\u00A013.000 la de dos.',
     observedOn: '2026-07-20',
     sourceLabel: 'Relato de una residente en r/uruguay + avisos de Mercado Libre',
     sourceUrl: 'https://reddit.com/r/uruguay/comments/1v1rlgq/',
@@ -252,9 +252,9 @@ export const STUDENT_HOUSING_PRICE_BANDS: readonly StudentHousingPriceBand[] = O
     label: 'Habitación individual en pensión',
     min: 8500,
     max: 15500,
-    typical: '$ 9.000 a $ 12.000',
+    typical: '$\u00A09.000 a $\u00A012.000',
     detail:
-      'Sí existe individual por menos de $ 10.000, pero casi siempre en pensión común y en Centro, Ciudad Vieja, Cordón, Aguada o Reducto. En el relevamiento aparecieron individuales desde $ 8.500 en Ciudad Vieja y $ 9.000 en Reducto; de $ 10.000 para arriba se multiplican.',
+      'Sí existe individual por menos de $\u00A010.000, pero casi siempre en pensión común y en Centro, Ciudad Vieja, Cordón, Aguada o Reducto. En el relevamiento aparecieron individuales desde $\u00A08.500 en Ciudad Vieja y $\u00A09.000 en Reducto; de $\u00A010.000 para arriba se multiplican.',
     observedOn: '2026-08-20',
     sourceLabel: 'Avisos publicados en Mercado Libre Uruguay',
     sourceUrl:
@@ -265,9 +265,9 @@ export const STUDENT_HOUSING_PRICE_BANDS: readonly StudentHousingPriceBand[] = O
     label: 'Habitación individual en casa solo de mujeres',
     min: 12000,
     max: 15500,
-    typical: 'desde $ 12.000',
+    typical: 'desde $\u00A012.000',
     detail:
-      'El aviso que restringe a mujeres y ofrece pieza individual arranca más arriba: el más barato del relevamiento pedía $ 12.000 en Tres Cruces. Lo barato con pieza propia es la pensión mixta, no la casa femenina.',
+      'El aviso que restringe a mujeres y ofrece pieza individual arranca más arriba: el más barato del relevamiento pedía $\u00A012.000 en Tres Cruces. Lo barato con pieza propia es la pensión mixta, no la casa femenina.',
     observedOn: '2026-08-20',
     sourceLabel: 'Avisos publicados en Mercado Libre Uruguay',
     sourceUrl:
@@ -297,12 +297,12 @@ export const STUDENT_HOUSING_AREAS: readonly StudentHousingArea[] = Object.freez
   {
     name: 'Centro',
     detail:
-      'La mayor densidad de avisos: Paraguay, Andes, Río Negro, Soriano, Mercedes, Florida, Barrios Amorín. Individuales desde $ 9.000 y compartidas desde $ 7.500.',
+      'La mayor densidad de avisos: Paraguay, Andes, Río Negro, Soriano, Mercedes, Florida, Barrios Amorín. Individuales desde $\u00A09.000 y compartidas desde $\u00A07.500.',
   },
   {
     name: 'Ciudad Vieja',
     detail:
-      'Lo más barato con pieza propia que apareció publicado: individuales desde $ 8.500 por Misiones. Mirá bien la cuadra y el horario en que volvés.',
+      'Lo más barato con pieza propia que apareció publicado: individuales desde $\u00A08.500 por Misiones. Mirá bien la cuadra y el horario en que volvés.',
   },
   {
     name: 'Cordón',
@@ -312,7 +312,7 @@ export const STUDENT_HOUSING_AREAS: readonly StudentHousingArea[] = Object.freez
   {
     name: 'Tres Cruces',
     detail:
-      'Cómoda por la terminal si viajás seguido al interior. Es donde apareció la individual femenina más barata ($ 12.000).',
+      'Cómoda por la terminal si viajás seguido al interior. Es donde apareció la individual femenina más barata ($\u00A012.000).',
   },
   {
     name: 'Parque Rodó y Parque Batlle',
@@ -322,7 +322,7 @@ export const STUDENT_HOUSING_AREAS: readonly StudentHousingArea[] = Object.freez
   {
     name: 'Aguada y Reducto',
     detail:
-      'Más barato que Centro a cambio de caminar más. Ahí apareció una individual a $ 9.000 y una compartida a $ 5.500.',
+      'Más barato que Centro a cambio de caminar más. Ahí apareció una individual a $\u00A09.000 y una compartida a $\u00A05.500.',
   },
 ])
 
@@ -427,7 +427,7 @@ export const STUDENT_HOUSING_ROUTES: readonly StudentHousingRoute[] = Object.fre
     id: 'residencia-estudiantil',
     name: 'Residencia estudiantil privada',
     kind: 'mercado',
-    cost: '$ 8.000 a $ 13.500 por persona, según cuántos duerman en la pieza',
+    cost: '$\u00A08.000 a $\u00A013.500 por persona, según cuántos duerman en la pieza',
     window: 'Todo el año, pero se llenan entre diciembre y marzo.',
     who: 'Quien quiere convivir con otros estudiantes, con limpieza de áreas comunes y sala de estudio.',
     requires: Object.freeze([
@@ -441,7 +441,7 @@ export const STUDENT_HOUSING_ROUTES: readonly StudentHousingRoute[] = Object.fre
     id: 'pension-individual',
     name: 'Pensión común, habitación individual',
     kind: 'mercado',
-    cost: '$ 8.500 a $ 15.500, con la mayoría entre $ 9.000 y $ 12.000',
+    cost: '$\u00A08.500 a $\u00A015.500, con la mayoría entre $\u00A09.000 y $\u00A012.000',
     window: 'Todo el año. Buena parte no publica aviso.',
     who: 'Quien prioriza la puerta propia sobre el ambiente estudiantil. Convivís con gente que trabaja, no solo con estudiantes.',
     requires: Object.freeze([
@@ -456,7 +456,7 @@ export const STUDENT_HOUSING_ROUTES: readonly StudentHousingRoute[] = Object.fre
     id: 'pension-compartida',
     name: 'Pensión común, cama en habitación compartida',
     kind: 'mercado',
-    cost: '$ 4.900 a $ 7.500',
+    cost: '$\u00A04.900 a $\u00A07.500',
     window: 'Todo el año.',
     who: 'El piso del mercado. Sirve para aterrizar y buscar con calma desde adentro de Montevideo.',
     requires: Object.freeze([
@@ -679,7 +679,7 @@ export function matchStudentHousing(input: StudentHousingInput): RankedStudentHo
           return {
             route,
             fit: 'media',
-            reason: `Con ${formatUyu(budget)} entrás en pieza de tres o cuatro. La escala típica es $ 8.000 a $ 9.000 la de cuatro y $ 11.000 a $ 13.000 la de dos.`,
+            reason: `Con ${formatUyu(budget)} entrás en pieza de tres o cuatro. La escala típica es $\u00A08.000 a $\u00A09.000 la de cuatro y $\u00A011.000 a $\u00A013.000 la de dos.`,
           }
         return {
           route,
@@ -709,8 +709,8 @@ export function matchStudentHousing(input: StudentHousingInput): RankedStudentHo
             route,
             fit: 'media',
             reason: femaleOnlyPremium
-              ? `Con ${formatUyu(budget)} hay individuales, pero en pensión MIXTA (aparecieron desde ${formatUyu(individualBand.min)} en Ciudad Vieja y $ 9.000 en Reducto). La casa que restringe a mujeres y da pieza propia arranca en ${formatUyu(femaleIndividualBand.min)}: si la pieza propia es lo que no negociás, mixta es la única que entra en tu presupuesto.`
-              : `Con ${formatUyu(budget)} entrás, pero es la franja angosta: aparecieron individuales desde ${formatUyu(individualBand.min)} en Ciudad Vieja y $ 9.000 en Reducto. Andá a verlas y contá los baños.`,
+              ? `Con ${formatUyu(budget)} hay individuales, pero en pensión MIXTA (aparecieron desde ${formatUyu(individualBand.min)} en Ciudad Vieja y $\u00A09.000 en Reducto). La casa que restringe a mujeres y da pieza propia arranca en ${formatUyu(femaleIndividualBand.min)}: si la pieza propia es lo que no negociás, mixta es la única que entra en tu presupuesto.`
+              : `Con ${formatUyu(budget)} entrás, pero es la franja angosta: aparecieron individuales desde ${formatUyu(individualBand.min)} en Ciudad Vieja y $\u00A09.000 en Reducto. Andá a verlas y contá los baños.`,
           }
         return {
           route,
@@ -754,7 +754,7 @@ export function matchStudentHousing(input: StudentHousingInput): RankedStudentHo
             route,
             fit: 'baja',
             reason:
-              'Entre dos, la cuenta cierra recién arriba de los $ 20.000 de alquiler, y arriba de eso van gastos comunes, UTE, OSE e internet. Además hay que resolver la garantía.',
+              'Entre dos, la cuenta cierra recién arriba de los $\u00A020.000 de alquiler, y arriba de eso van gastos comunes, UTE, OSE e internet. Además hay que resolver la garantía.',
           }
         return {
           route,
@@ -815,7 +815,7 @@ export function studentHousingVerdict(
       return {
         short: false,
         headline: `Individual sí, pero en pensión mixta`,
-        detail: `Con ${formatUyu(budget)} hay pieza propia desde ${formatUyu(individual.min)} en Ciudad Vieja y $ 9.000 en Reducto. Lo que no entra es la casa SOLO de mujeres con pieza individual: la más barata del relevamiento pedía ${formatUyu(femaleIndividual.min)}. Si la pieza propia es lo que no negociás, la mixta es la que te entra.`,
+        detail: `Con ${formatUyu(budget)} hay pieza propia desde ${formatUyu(individual.min)} en Ciudad Vieja y $\u00A09.000 en Reducto. Lo que no entra es la casa SOLO de mujeres con pieza individual: la más barata del relevamiento pedía ${formatUyu(femaleIndividual.min)}. Si la pieza propia es lo que no negociás, la mixta es la que te entra.`,
       }
     return {
       short: false,
@@ -839,7 +839,7 @@ export function studentHousingVerdict(
 }
 
 function formatUyu(value: number): string {
-  return `$ ${Math.round(value).toLocaleString('es-UY')}`
+  return `$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 }
 
 // --- Qué mirar antes de pagar ----------------------------------------------
@@ -1170,11 +1170,11 @@ export interface StudentHousingFaq {
 export const STUDENT_HOUSING_FAQS: readonly StudentHousingFaq[] = Object.freeze([
   {
     q: '¿Cuánto sale una pensión estudiantil en Montevideo?',
-    a: 'En el relevamiento de avisos publicados de agosto de 2026, una cama en habitación compartida iba de $ 4.900 a $ 7.500 y una habitación individual de $ 8.500 a $ 15.500, concentrada entre $ 9.000 y $ 12.000. Las residencias estudiantiles con marca no publican precio: hay que pedirlo por teléfono o mail.',
+    a: 'En el relevamiento de avisos publicados de agosto de 2026, una cama en habitación compartida iba de $\u00A04.900 a $\u00A07.500 y una habitación individual de $\u00A08.500 a $\u00A015.500, concentrada entre $\u00A09.000 y $\u00A012.000. Las residencias estudiantiles con marca no publican precio: hay que pedirlo por teléfono o mail.',
   },
   {
     q: '¿Consigo habitación individual con 8.000 pesos?',
-    a: 'Es el límite. El piso observado de una pieza propia fue $ 8.500 en Ciudad Vieja y $ 9.000 en Reducto, en pensión común y no en residencia estudiantil. Por debajo de eso lo que entra es una cama en pieza compartida. Buena parte de la oferta más barata no publica aviso: se consigue caminando Centro, Ciudad Vieja y Cordón y preguntando donde hay cartel de "pensión" o "pieza libre".',
+    a: 'Es el límite. El piso observado de una pieza propia fue $\u00A08.500 en Ciudad Vieja y $\u00A09.000 en Reducto, en pensión común y no en residencia estudiantil. Por debajo de eso lo que entra es una cama en pieza compartida. Buena parte de la oferta más barata no publica aviso: se consigue caminando Centro, Ciudad Vieja y Cordón y preguntando donde hay cartel de "pensión" o "pieza libre".',
   },
   {
     q: '¿"Camas individuales" es lo mismo que habitación individual?',
@@ -1190,7 +1190,7 @@ export const STUDENT_HOUSING_FAQS: readonly StudentHousingFaq[] = Object.freeze(
   },
   {
     q: '¿La Udelar te ayuda a pagar la pensión?',
-    a: 'Sí: la beca de alojamiento del SCIBU son 2 BPC por mes de marzo a diciembre —hoy $ 13.728— para quien acredita gasto de alojamiento en una localidad distinta a la de su familia. Alcanza para pagar entera una habitación individual de pensión. La ventana de primera vez cae en octubre del año anterior.',
+    a: 'Sí: la beca de alojamiento del SCIBU son 2 BPC por mes de marzo a diciembre —hoy $\u00A013.728— para quien acredita gasto de alojamiento en una localidad distinta a la de su familia. Alcanza para pagar entera una habitación individual de pensión. La ventana de primera vez cae en octubre del año anterior.',
   },
   {
     q: '¿Cuántos baños tiene que tener por ley una residencia estudiantil?',

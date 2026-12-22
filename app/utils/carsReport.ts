@@ -38,13 +38,13 @@ export interface CarReportResponse {
 
 /** "US$ 12.500" sin decimales: en este mercado los centavos son ruido. */
 export const carReportUsd = (value: number | null): string =>
-  value === null ? 'sin dato' : `US$ ${Math.round(value).toLocaleString('es-UY')}`
+  value === null ? 'sin dato' : `US$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 
 export const carReportPercent = (value: number | null, digits = 0): string =>
-  value === null ? 'sin dato' : `${(value * 100).toFixed(digits).replace('.', ',')} %`
+  value === null ? 'sin dato' : `${(value * 100).toFixed(digits).replace('.', ',')}\u00A0%`
 
 export const carReportKm = (value: number | null): string =>
-  value === null ? 'sin dato' : `${Math.round(value).toLocaleString('es-UY')} km`
+  value === null ? 'sin dato' : `${Math.round(value).toLocaleString('es-UY')}\u00A0km`
 
 /** La franja de precio, escrita como la lee alguien que está buscando. */
 export const carReportBandLabel = (from: number, to: number | null): string =>

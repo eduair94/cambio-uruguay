@@ -49,12 +49,13 @@
             label
             class="ml-auto"
           >
-            {{ t.recent }} recientes
+            {{ t.recent }} {{ t.recent === 1 ? 'reciente' : 'recientes' }}
           </VChip>
         </div>
         <p class="topic-blurb">{{ t.blurb }}</p>
         <div class="topic-count">
-          <strong>{{ t.total.toLocaleString('es-UY') }}</strong> hilos analizados
+          <strong>{{ t.total.toLocaleString('es-UY') }}</strong>
+          {{ t.total === 1 ? 'hilo analizado' : 'hilos analizados' }}
         </div>
 
         <ul v-if="t.sample.length" class="thread-list">
@@ -305,6 +306,7 @@ useHead(() => ({
 .topic-title {
   font-size: 1.05rem;
   font-weight: 800;
+  margin-bottom: 0;
 }
 .topic-blurb {
   font-size: 0.85rem;
@@ -356,7 +358,7 @@ useHead(() => ({
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: rgba(var(--v-theme-on-surface), 0.55);
+  color: rgba(var(--v-theme-on-surface), 0.64);
   margin-bottom: 6px;
 }
 .cross-link {

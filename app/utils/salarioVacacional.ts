@@ -392,7 +392,7 @@ export const SALARIO_VACACIONAL_COMPONENTES: readonly SalarioVacacionalComponent
   },
   {
     id: 'umbral-180',
-    concepto: 'El umbral de 180 BPC del crédito por deducciones (14 % u 8 %)',
+    concepto: 'El umbral de 180 BPC del crédito por deducciones (14\u00A0% u 8\u00A0%)',
     regla: 'no-entra',
     reglaLabel: 'No cuenta',
     detail:

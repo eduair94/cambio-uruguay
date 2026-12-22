@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ChannelRead, ChannelVideo } from "../../classes/tiktok/creator";
-import { parseChannelEmbed } from "../../classes/tiktok/creator";
+import { parseChannelEmbed, titleFromCaption } from "../../classes/tiktok/creator";
 import {
   buildTiktokList,
   captionDescription,
@@ -149,6 +149,11 @@ describe("caption helpers", () => {
   it("builds the description without hashtags or the repeated title", () => {
     expect(captionDescription("Cambiaron los peajes. Rige desde el 1.º #peajes #uruguay", "Cambiaron los peajes.")).toBe("Rige desde el 1.º");
     expect(captionDescription("x".repeat(400), "")).toHaveLength(280);
+    // A title cut short continues below: said with an ellipsis, on a whole word, without Markdown marks.
+    const long = `${"palabra ".repeat(20)}**final** #uruguay`;
+    const title = titleFromCaption(long);
+    expect(title).toMatch(/palabra…$/);
+    expect(captionDescription(long, title)).toMatch(/^…palabra .*palabra final$/);
   });
 
   it("recognises TikTok's image hosts only", () => {

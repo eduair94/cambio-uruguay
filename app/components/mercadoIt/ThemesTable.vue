@@ -1,7 +1,7 @@
 <template>
   <div class="themes" role="table" aria-label="Temas de los últimos 12 meses: peso y tono">
     <div class="row head" role="row">
-      <span role="columnheader">Tema</span>
+      <span role="columnheader" class="name">Tema</span>
       <span role="columnheader">Peso en la conversación</span>
       <span role="columnheader">Qué parte es negativa</span>
       <span role="columnheader" class="delta">Peso vs 2023</span>

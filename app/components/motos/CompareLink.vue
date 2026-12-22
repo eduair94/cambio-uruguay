@@ -8,9 +8,10 @@
     size="small"
     prepend-icon="mdi-compare-horizontal"
     class="moto-compare-link"
+    :aria-label="motoKey ? 'Comparar esta moto' : undefined"
     @click="openOwnComparison"
   >
-    {{ motoKey ? 'Comparar esta moto' : 'Comparar motos' }}
+    {{ motoKey ? 'Comparar' : 'Comparar motos' }}
   </VBtn>
 </template>
 

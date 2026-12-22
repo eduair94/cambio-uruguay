@@ -13,7 +13,7 @@
                 <v-icon size="32" color="primary">mdi-bank</v-icon>
               </v-avatar>
               <div>
-                <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+                <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
                   {{ $t('casaPage.h1', { casa: casaName }) }}
                 </h1>
                 <p class="text-body-1 text-grey-lighten-2 mb-0 casa-intro">

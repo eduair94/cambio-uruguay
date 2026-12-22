@@ -93,11 +93,12 @@ export function periodShort(periodo: string): string {
 export function pct(n: number | null | undefined, signed = false): string {
   if (n == null || !Number.isFinite(n)) return '—'
   const abs = Math.abs(n).toLocaleString('es-UY', {
-    minimumFractionDigits: 1,
+    // Con signo va en columnas y fichas: dos decimales fijos, para que las comas queden alineadas.
+    minimumFractionDigits: signed ? 2 : 1,
     maximumFractionDigits: 2,
   })
-  if (!signed) return `${n < 0 ? '−' : ''}${abs} %`
-  return `${n > 0 ? '+' : n < 0 ? '−' : ''}${abs} %`
+  if (!signed) return `${n < 0 ? '−' : ''}${abs}\u00A0%`
+  return `${n > 0 ? '+' : n < 0 ? '−' : ''}${abs}\u00A0%`
 }
 
 /**

@@ -185,7 +185,7 @@ export const GIFT_BLOCKER_GROUPS: GiftBlockerGroup[] = [
         tier: 'permiso',
         effect:
           'La URSEC pide certificado previo para los equipos que transmiten en espectro licenciado: celular, router con módem celular, GPS, handy y cámara con conexión celular. En cambio NO interviene —Resoluciones URSEC 275/021 y 297/021— en los dispositivos que funcionan únicamente con Wi-Fi o Bluetooth en 2,4 y 5,8 GHz: auriculares, mouse, smartwatch, joystick, cámaras y similares no necesitan nada.',
-        fix: 'Si el equipo transmite en espectro licenciado, el trámite lo iniciás vos como persona física en la VUCE: el costo publicado es de $239 y la URSEC tiene un plazo máximo de dos días hábiles. Si el regalo sólo usa Wi-Fi o Bluetooth, no hay nada que pedir.',
+        fix: 'Si el equipo transmite en espectro licenciado, el trámite lo iniciás vos como persona física en la VUCE: el costo publicado es de $\u00A0239 y la URSEC tiene un plazo máximo de dos días hábiles. Si el regalo sólo usa Wi-Fi o Bluetooth, no hay nada que pedir.',
         icon: 'mdi-router-wireless',
       },
       {
