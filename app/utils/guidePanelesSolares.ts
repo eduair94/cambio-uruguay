@@ -101,7 +101,7 @@ export const panelesSolaresGuide: Guide = {
   sections: [
     {
       heading: 'La respuesta corta: depende de cuánto consumís y de tu tarifa',
-      body: `Con la tarifa Simple y ${middle.kwhMonthly} kWh por mes, un sistema de ${middle.panels} paneles cuesta unos US$ ${formatNumber(middle.priceUsd, 0)} y se recupera en ${years(middle.years)}. Con 230 kWh por mes no se recupera en un plazo razonable. Pero hay algo para hacer antes, que no cuesta nada: mirar si te conviene otra tarifa. Pasarte a la Triple horario ya baja la factura, y contra esa factura más baja los paneles rinden mucho menos. La tabla muestra las dos cuentas para una casa en Montevideo con el techo al norte, pagando al contado. El rendimiento es por encima de la inflación y supone que la luz sube igual que los demás precios.`,
+      body: `Con la tarifa Simple y ${middle.kwhMonthly} kWh por mes, un sistema de ${middle.panels} paneles cuesta unos US$ ${formatNumber(middle.priceUsd, 0)} y se recupera en ${years(middle.years)}. Con 230 kWh por mes no se recupera en un plazo razonable. Pero hay algo para hacer antes, que no cuesta nada: mirar si te conviene otra tarifa. Pasarte a la Triple horario ya baja la factura, y contra esa factura más baja los paneles rinden mucho menos. La tabla muestra las dos cuentas para una casa en Montevideo con el techo al norte, pagando al contado. El rendimiento es por encima de la inflación y supone que la luz sube igual que los demás precios. La última columna salta entre 700 y 900 kWh porque en el año 13 suponemos un cambio de inversor: si la plata se había recuperado por poco, ese gasto alarga el plazo.`,
       table: {
         headers: [
           'Consumo por mes',
@@ -129,7 +129,7 @@ export const panelesSolaresGuide: Guide = {
     },
     {
       heading: 'Por qué la tarifa cambia todo',
-      body: `Los paneles generan de día. En la Simple, el kWh vale lo mismo a cualquier hora, así que cada uno que generás te ahorra el precio completo. En la Doble y la Triple, las horas de sol son las baratas: la energía cara es la de la noche, cuando los paneles no generan. Por eso, si ya tenés la Triple, el plazo se estira: con 500 kWh por mes son ${years(SOLAR_GUIDE_TRIPLE_YEARS[500])} y con 900 son ${years(SOLAR_GUIDE_TRIPLE_YEARS[900])}. La comparación supone que un 20 % de tu consumo cae en la punta y un 15 % en la madrugada. Si usás mucha luz entre las 17 y las 23, la Triple te sirve menos y los paneles, más. El trámite para cambiar no tiene costo, y el reglamento de UTE pide quedarse 12 meses en la tarifa elegida.`,
+      body: `Los paneles generan de día. En la Simple, el kWh vale lo mismo a cualquier hora, así que el que generás al mediodía vale tanto como el que gastás a la noche. En la Doble y la Triple, el de las horas de sol cuesta mucho menos: el caro es el de la punta, entre las 17 y las 23, cuando los paneles generan poco o nada. Por eso, si ya tenés la Triple, el plazo se estira: con 500 kWh por mes son ${years(SOLAR_GUIDE_TRIPLE_YEARS[500])} y con 900 son ${years(SOLAR_GUIDE_TRIPLE_YEARS[900])}. La comparación supone que un 20 % de tu consumo cae en la punta y un 15 % en la madrugada. Si usás mucha luz entre las 17 y las 23, la Triple te sirve menos y los paneles, más. El trámite para cambiar no tiene costo, y el reglamento de UTE pide quedarse 12 meses en la tarifa elegida.`,
       links: [{ label: 'Compará las tres tarifas de UTE', to: '/factura-de-ute-uruguay' }],
     },
     {
@@ -177,7 +177,7 @@ export const panelesSolaresGuide: Guide = {
     },
     {
       heading: 'Si vivís en un apartamento',
-      body: 'El contrato es por suministro y prohíbe ceder la energía a terceros. No encontramos ninguna norma que permita repartir lo que genera la azotea entre las facturas de varios apartamentos. La azotea, además, es un bien común (Ley 10.751), así que hace falta el acuerdo del edificio. Consultá a UTE y al administrador antes de pedir presupuestos.',
+      body: 'El contrato es por suministro y prohíbe ceder la energía a terceros. No encontramos ninguna norma que permita repartir lo que genera la azotea entre las facturas de varios apartamentos. La azotea, además, es un bien común (Ley 10.751), así que lo normal es que tengas que pedir el acuerdo del edificio. Consultá a UTE y al administrador antes de pedir presupuestos.',
     },
   ],
   steps: [
