@@ -48,22 +48,18 @@
 </template>
 
 <script setup lang="ts">
-import { CAR_ADVISOR_DEFAULT_KM } from '~/utils/carAdvisor'
-import { CAR_COMPARE_PATH, compareCars } from '~/utils/carCompare'
-import { carCompareQuestionLink, type CarQuestionCompareResponse } from '~/utils/carQuestions'
+import { CAR_COMPARE_PATH } from '~/utils/carCompare'
+import {
+  carCompareQuestionLink,
+  carQuestionCompareResult,
+  type CarQuestionCompareResponse,
+} from '~/utils/carQuestions'
 import { carMarketPath, formatCarKm } from '~/utils/cars'
 
 const props = defineProps<{ page: CarQuestionCompareResponse }>()
 const localePath = useLocalePath()
 
-const result = computed(() =>
-  compareCars(props.page.comparison, {
-    picks: [],
-    year: null,
-    budget: null,
-    kmYear: CAR_ADVISOR_DEFAULT_KM,
-  })
-)
+const result = computed(() => carQuestionCompareResult(props.page.comparison))
 const lead = computed(
   () =>
     `Por un ${result.value.year} y ${formatCarKm(result.value.kmYear)} por año, frente a los otros. Lo que queda parejo no cuenta.`

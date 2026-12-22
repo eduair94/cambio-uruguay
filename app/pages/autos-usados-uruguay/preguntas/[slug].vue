@@ -31,6 +31,7 @@
 import {
   CAR_QUESTION_NEXT,
   CAR_QUESTIONS_PATH,
+  carCompareQuestionAnswer,
   carCompareQuestionDescription,
   carCompareQuestionHeading,
   carCompareQuestionTitle,
@@ -44,6 +45,7 @@ import {
   type CarQuestionResponse,
 } from '~/utils/carQuestions'
 import { CARS_PATH, formatCarDate } from '~/utils/cars'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Sólo en español: el texto se arma en español, como en las páginas por presupuesto.
 defineI18nRoute({ locales: ['es'] })
@@ -80,7 +82,7 @@ const heading = computed(() =>
 )
 const answer = computed(() =>
   page.value.kind === 'compare'
-    ? 'Los dos lados con las mismas cuentas: qué se pide por cada año, cuánto gastan, cuánto salen los repuestos y cuánto valor pierden.'
+    ? carCompareQuestionAnswer(page.value.comparison)
     : carQuestionAnswer(page.value)
 )
 const filters = computed(() =>
@@ -112,6 +114,6 @@ const { canonicalUrl } = usePageSeo(() => ({
   ],
   type: 'website',
   // Con pocos avisos la página existe pero no contesta: no se ofrece a Google.
-  robots: page.value.indexable ? undefined : 'noindex, follow',
+  robots: page.value.indexable ? ROBOTS_INDEXABLE : 'noindex, follow',
 }))
 </script>

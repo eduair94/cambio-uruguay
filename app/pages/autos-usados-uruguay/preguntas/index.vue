@@ -45,6 +45,7 @@ import {
   type CarQuestionsIndexResponse,
 } from '~/utils/carQuestions'
 import { CARS_PATH, formatCarDate } from '~/utils/cars'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const localePath = useLocalePath()
 const { data } = await useAsyncData('car-questions', () =>
@@ -66,6 +67,6 @@ const { canonicalUrl } = usePageSeo(() => ({
   parents: [{ label: 'Autos usados', path: CARS_PATH }],
   type: 'website' as const,
   // Sin preguntas todavía no hay nada que ofrecerle a Google.
-  robots: empty.value ? 'noindex, follow' : undefined,
+  robots: empty.value ? 'noindex, follow' : ROBOTS_INDEXABLE,
 }))
 </script>

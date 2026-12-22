@@ -49,6 +49,10 @@ withDefaults(
 .page-section__body > :slotted(*) {
   margin-block: 0;
 }
+/* A button is as wide as its label, not as the grid. */
+.page-section__body > :slotted(.v-btn) {
+  justify-self: start;
+}
 .page-section__body > :slotted(h3),
 .page-section__body > :slotted(h4) {
   margin-bottom: calc(-1 * var(--cu-space-2));

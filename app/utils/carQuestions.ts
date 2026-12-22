@@ -8,7 +8,7 @@
 //
 // Puro (sin Vue ni I/O).
 import type { CarCompareResponse } from './carCompare'
-import { carCompareQueryParams, CAR_COMPARE_PATH } from './carCompare'
+import { carCompareQueryParams, compareCars, CAR_COMPARE_PATH } from './carCompare'
 import { CAR_ADVISOR_DEFAULT_KM } from './carAdvisor'
 import { CARS_PATH, carsQueryParams, formatCarKm, formatCarUsd, normalizeCarsQuery } from './cars'
 import type {
@@ -333,7 +333,8 @@ export function carQuestionParts(index: number | null): string | null {
 export function carQuestionFaq(page: CarQuestionSearchResponse): FaqItem[] {
   const { summary, criteria, modelName } = page
   if (!summary.total) return []
-  const subject = noun(criteria, modelName)
+  // Con los topes: el precio del medio de los que cumplen no es el de todos los automáticos.
+  const subject = [noun(criteria, modelName), limits(criteria).join(', ')].filter(Boolean).join(' ')
   const out: FaqItem[] = []
   if (summary.medianUsd !== null) {
     const cheap = [...summary.models].sort((a, b) => a.medianUsd - b.medianUsd)[0]
@@ -406,6 +407,40 @@ export const carCompareQuestionDescription = (names: readonly string[]): string 
     `${either(names)}: precio por año, consumo y repuestos con los avisos de hoy.`,
   ])
 
+/** Los modelos en el año que tienen en común, con los kilómetros de siempre: el comparador sin tocar. */
+export const carQuestionCompareResult = (comparison: CarQuestionCompareResponse['comparison']) =>
+  compareCars(comparison, {
+    picks: [],
+    year: null,
+    budget: null,
+    kmYear: CAR_ADVISOR_DEFAULT_KM,
+  })
+
+const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1)
+
+/** Cuánto se pide por cada uno al mismo año y en qué gana: lo primero que se lee. */
+export function carCompareQuestionAnswer(
+  comparison: CarQuestionCompareResponse['comparison']
+): string {
+  const result = carQuestionCompareResult(comparison)
+  const prices = result.points.flatMap((point, i) =>
+    point.row ? [`${formatCarUsd(point.row.median)} por un ${result.names[i]}`] : []
+  )
+  const wins = result.verdicts.flatMap(({ wins: own }, i) =>
+    own.length
+      ? [
+          `A favor del ${result.names[i]}: ${list(own.slice(0, 3).map(win => lowerFirst(win.title)))}.`,
+        ]
+      : []
+  )
+  return [
+    ...(prices.length === result.names.length
+      ? [`Al mismo año, ${result.year}, se piden ${list(prices)}.`]
+      : []),
+    ...(wins.length ? wins : ['Quedan parejos en precio, costos y repuestos.']),
+  ].join(' ')
+}
+
 export const carCompareQuestionLink = (slugs: readonly string[]) => ({
   path: CAR_COMPARE_PATH,
   query: carCompareQueryParams({
@@ -421,8 +456,7 @@ export const carCompareQuestionLink = (slugs: readonly string[]) => ({
 /** Lo que copia «Copiar respuesta» en /oportunidades-reddit: la respuesta corta y de dónde sale. */
 export function carQuestionReply(page: CarQuestionResponse, url: string): string {
   if (page.kind === 'compare') {
-    const names = carQuestionCompareNames(page.comparison.columns)
-    return `${either(names)}, lado a lado con los avisos usados de hoy: precio por año, consumo, patente, repuestos y cuánto pierde cada uno.\n\n${url}`
+    return `${carCompareQuestionAnswer(page.comparison)}\n\nLas cuentas, lado a lado: ${url}`
   }
   const lines = page.summary.models
     .slice(0, 5)

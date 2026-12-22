@@ -11,14 +11,15 @@ import {
 } from '../../../classes/carquestions/criteria'
 import { SEED_COMPARES, SEED_SEARCHES } from '../../../classes/carquestions/seeds'
 import { CAR_BUDGETS } from '../../utils/carBudget'
-import { compareCars } from '../../utils/carCompare'
 import {
   CAR_QUESTIONS_HUB,
   EMPTY_CAR_QUESTION,
+  carCompareQuestionAnswer,
   carCompareQuestionDescription,
   carCompareQuestionHeading,
   carCompareQuestionTitle,
   carQuestionAnswer,
+  carQuestionCompareResult,
   carQuestionDescription,
   carQuestionDirectoryQuery,
   carQuestionFaq,
@@ -111,6 +112,12 @@ describe('car questions: the words', () => {
     ])
   })
 
+  it('asks the price with the limits the figure has', () => {
+    expect(plain(carQuestionFaq(searchQuestion())[0]!.question)).toBe(
+      '¿Cuánto salen los autos automáticos usados hasta US$ 10.000, desde 2020?'
+    )
+  })
+
   it('grades parts against the typical model', () => {
     expect(carQuestionParts(0.84)).toBe('16 % más baratos')
     expect(carQuestionParts(1)).toBe('Típicos')
@@ -124,7 +131,7 @@ describe('car questions: the words', () => {
     expect(text).toContain('* Renault Kwid: 6 avisos, del 2020 al 2022')
     expect(text.endsWith(url)).toBe(true)
     expect(text).not.toMatch(/reddit|u\//i)
-    expect(carQuestionReply(compareQuestion(), url)).toContain('Chevrolet Onix o Hyundai HB20')
+    expect(carQuestionReply(compareQuestion(), url)).toContain('A favor del HB20')
   })
 })
 
@@ -142,8 +149,16 @@ describe('car questions: comparisons', () => {
     expect(carCompareQuestionDescription(three).length).toBeLessThanOrEqual(155)
   })
 
+  it('opens with the prices at the same year and what each one wins', () => {
+    const text = plain(carCompareQuestionAnswer(comparison))
+    expect(text).toMatch(
+      /^Al mismo año, 20\d\d, se piden US\$ [\d.]+ por un Onix y US\$ [\d.]+ por un HB20\./
+    )
+    expect(text).toContain('A favor del HB20: más barato al mismo año')
+  })
+
   it('feeds the comparator with what the page receives', () => {
-    const result = compareCars(comparison, { picks: [], year: null, budget: null, kmYear: 15_000 })
+    const result = carQuestionCompareResult(comparison)
     expect(result.names).toHaveLength(2)
     expect(result.year).toBeGreaterThan(2000)
     expect(result.groups.length).toBeGreaterThan(0)
