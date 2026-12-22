@@ -50,6 +50,33 @@ export interface LocalRateRow {
   sell: number;
   /** Today's rows only: this board has not moved for days (classes/frozen_marks.ts). */
   frozen?: boolean;
+  /** Set on a row carried over from an earlier day: when it was in force. */
+  observedAt?: string;
+}
+
+const isBcuDollar = (row: LocalRateRow): boolean =>
+  row.origin === BCU_ORIGIN && String(row.code || "").toUpperCase() === "USD" && row.sell > 0;
+
+/** A long weekend plus Carnival: past this, the BCU not publishing is news and the board says so. */
+const BCU_LOOKBACK_DAYS = 7;
+
+/**
+ * The BCU publishes the dollar when the market closes, so from midnight until that afternoon the
+ * day's board has its UI and its UR but no dollar, and Uruguay was the only country on the page
+ * with a dash where the others print their last fixing. Carry over the last close the BCU did
+ * publish, dated on its own day: the history is keyed by that date, so nothing is invented for today.
+ */
+export async function withLastBcuClose(
+  rows: LocalRateRow[],
+  loadDay: (daysAgo: number) => Promise<{ rows: LocalRateRow[]; closedAt: string }>
+): Promise<LocalRateRow[]> {
+  if (!rows.length || rows.some(isBcuDollar)) return rows;
+  for (let daysAgo = 1; daysAgo <= BCU_LOOKBACK_DAYS; daysAgo++) {
+    const { rows: earlier, closedAt } = await loadDay(daysAgo);
+    const close = earlier.filter(isBcuDollar);
+    if (close.length) return [...rows, ...close.map((row) => ({ ...row, observedAt: closedAt }))];
+  }
+  return rows;
 }
 
 /** Currencies the regional board carries a Uruguayan price for. */
@@ -142,9 +169,7 @@ export function buildUyQuotes(rows: LocalRateRow[], now = new Date()): RegionalQ
   // the dollar under three type names (BILLETE, CABLE, PROMED.FONDO) carrying the
   // SAME value with no spread — `BILLETE` is the cash one, so that is the one
   // named, and the others are the same number under another label.
-  const bcuRows = rows.filter(
-    (row) => row.origin === BCU_ORIGIN && String(row.code || "").toUpperCase() === "USD" && row.sell > 0
-  );
+  const bcuRows = rows.filter(isBcuDollar);
   const bcuUsd = bcuRows.find((row) => row.type === "BILLETE") ?? bcuRows[0];
   if (bcuUsd) {
     const quote = makeQuote({
@@ -156,7 +181,7 @@ export function buildUyQuotes(rows: LocalRateRow[], now = new Date()): RegionalQ
       quote: "UYU",
       buy: bcuUsd.buy,
       sell: bcuUsd.sell,
-      updatedAt: at,
+      updatedAt: bcuUsd.observedAt ?? at,
       source: meta.id,
       sourceUrl: "https://cambio-uruguay.com/estado",
     });

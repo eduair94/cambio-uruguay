@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildUyQuotes, median, type LocalRateRow } from "../../classes/regional/sources/uy_local";
+import { buildUyQuotes, median, withLastBcuClose, type LocalRateRow } from "../../classes/regional/sources/uy_local";
 
 const row = (origin: string, code: string, buy: number, sell: number, type = ""): LocalRateRow => ({
   origin,
@@ -96,6 +96,42 @@ describe("buildUyQuotes", () => {
 
   it("survives an empty board", () => {
     expect(buildUyQuotes([])).toEqual([]);
+  });
+});
+
+describe("withLastBcuClose", () => {
+  const FRIDAY = "2026-12-19T02:59:59.999Z";
+  const board = [row("cambio_a", "USD", 41.4, 41.86), row("bcu", "UI", 6.74, 6.74)];
+  // Monday before the close: Sunday and Saturday have no dollar either.
+  const loader = (asked: number[]) => async (daysAgo: number) => {
+    asked.push(daysAgo);
+    return {
+      rows: daysAgo === 3 ? [row("cambio_a", "USD", 40, 42), row("bcu", "USD", 41.524, 41.524, "BILLETE")] : [],
+      closedAt: FRIDAY,
+    };
+  };
+
+  it("carries the last published close, dated on its own day, and nothing else of that day", async () => {
+    const asked: number[] = [];
+    const rows = await withLastBcuClose(board, loader(asked));
+    expect(asked).toEqual([1, 2, 3]);
+    expect(rows).toHaveLength(3);
+    const quotes = buildUyQuotes(rows);
+    expect(quotes.find((quote) => quote.id === "UY:bcu:USDUYU")).toMatchObject({ avg: 41.524, updatedAt: FRIDAY });
+    expect(quotes.find((quote) => quote.id === "UY:casas:USDUYU")).toMatchObject({ buy: 41.4, sell: 41.86 });
+  });
+
+  it("does not look back once today's dollar is out, nor over a board that could not be read", async () => {
+    const asked: number[] = [];
+    const today = [...board, row("bcu", "USD", 41.413, 41.413, "BILLETE")];
+    expect(await withLastBcuClose(today, loader(asked))).toBe(today);
+    expect(await withLastBcuClose([], loader(asked))).toEqual([]);
+    expect(asked).toEqual([]);
+  });
+
+  it("gives up after a week: then the silence is the news", async () => {
+    const rows = await withLastBcuClose(board, async () => ({ rows: [], closedAt: FRIDAY }));
+    expect(rows).toBe(board);
   });
 });
 
