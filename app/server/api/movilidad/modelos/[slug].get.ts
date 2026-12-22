@@ -37,6 +37,7 @@ const SUMMARY_PROJECTION = {
   listings: 1,
   indexable: 1,
   'specs.values': 1,
+  'brandSheet.rangeAssistKm': 1,
 } as const
 
 export default defineEventHandler(async (event): Promise<MonopatinModelDetailResponse> => {

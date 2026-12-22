@@ -696,6 +696,22 @@ borrarlas antes, `npm run movilidad_prune_listings -- --apply` en el VPS.
   el sitemap de monopatines. Un slug que ya es de la otra categoría (guardado o armado antes en la
   misma corrida) no se pisa.
 
+### La ficha de la marca (`classes/movilidad/specs/brandSheets.ts`, 21/12/2026)
+
+El consenso repite lo que resumen los avisos. Los de la Snake F500 decían "50 km" sin decir que son
+**sólo con acelerador**: la página los trataba como medidos con la asistencia más baja y publicaba
+"unos 30 km en la calle". La marca avisó y su ficha pública trae las dos cifras (50 con acelerador, 60
+con asistencia), los frenos hidráulicos, el cuadro, los cambios y la carga de 4 a 6 h.
+
+- `BRAND_SHEETS` es un registro a mano por categoría + slug, con la URL pública y el día en que se
+  leyó. Sus valores ganan al consenso (sin `agree`/`spread`, que cuentan avisos) y el documento lleva
+  `brandSheet` con los campos que salen de ella. Lo que la ficha calla sigue saliendo de los avisos.
+- Entra sólo lo publicado en una página enlazable. Nunca un precio ni una afirmación legal.
+- En la página, esas filas dicen "Ficha de la marca". Con `rangeAssistKm`, `rangeKm` es la de sólo
+  acelerador: no se le aplica el 60 % (página, preguntas y comparador), y el comparador usa la de
+  asistencia, que es la que declaran las demás. El asesor y el directorio siguen leyendo la ficha del
+  aviso, con su regla general.
+
 ### En la página
 
 - El hub pasó a `pages/bicicletas-electricas-uruguay/index.vue` (misma URL): asesor, tabla de modelos
