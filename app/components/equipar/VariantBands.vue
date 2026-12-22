@@ -96,7 +96,7 @@ withDefaults(
   margin: 0;
   font-size: 1.05rem;
 }
-.variant-card:has(.cu-stretched-link:hover) {
+.variant-card:has(h3 a:hover) {
   border-color: rgb(var(--v-theme-link));
 }
 /* Above the link that covers the card, so it keeps its own destination. */
