@@ -7,6 +7,8 @@ interface AdminFetchOptions {
   method?: 'GET' | 'POST' | 'PATCH'
   body?: Record<string, unknown>
   query?: Record<string, string | number>
+  /** Cuánto esperar la respuesta. Diez segundos si no se dice. */
+  timeoutMs?: number
 }
 
 export async function apiAdminFetch<T>(path: string, opts: AdminFetchOptions = {}): Promise<T> {
@@ -24,7 +26,7 @@ export async function apiAdminFetch<T>(path: string, opts: AdminFetchOptions = {
       body: opts.body,
       query: opts.query,
       headers: { 'x-admin-token': token },
-      timeout: 10_000,
+      timeout: opts.timeoutMs ?? 10_000,
     })) as T
   } catch (e: any) {
     const status = Number(e?.statusCode ?? e?.response?.status ?? 0)

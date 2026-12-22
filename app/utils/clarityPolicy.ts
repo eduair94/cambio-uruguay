@@ -28,8 +28,9 @@ export {
  * on screen and the page URL as is. These pages show what a person wrote or who they are: the
  * account and its API keys, the sign-in hand-off, the AI assistant's conversation, the rental
  * survey and its private panel, the owner's dashboards, the scraper status, the recording-consent
- * guide (a sensitive subject, and its letter carries name, cédula and the video's address) and
- * the card-discount finder that centres on the visitor's position.
+ * guide (a sensitive subject, and its letter carries name, cédula and the video's address),
+ * the card-discount finder that centres on the visitor's position and the solar calculator, where a
+ * visitor uploads their electricity bill (components/solar/UteBillUpload.vue).
  */
 export const CLARITY_EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/cuenta',
@@ -44,6 +45,7 @@ export const CLARITY_EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/estado',
   '/grabacion-sin-consentimiento-uruguay',
   '/descuentos-con-tarjeta-uruguay/cerca-de-mi',
+  '/herramientas/calculadora-paneles-solares',
 ])
 
 /** Every `/estadisticas-*` page: the private dashboards and their public siblings alike. */
