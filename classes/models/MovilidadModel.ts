@@ -22,6 +22,7 @@ const MovilidadModelSchema = new Schema(
     newBand: { type: Schema.Types.Mixed, default: null },
     usedBand: { type: Schema.Types.Mixed, default: null },
     specs: { type: Schema.Types.Mixed, default: null },
+    brandSheet: { type: Schema.Types.Mixed, default: null },
     fichas: { type: Number, default: 0 },
     listings: { type: Number, default: 0 },
     sellers: { type: Number, default: 0 },

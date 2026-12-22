@@ -188,7 +188,9 @@ const facts = computed<QuickViewFact[]>(() => {
   const specs =
     doc.value?.specs ?? (current.specs ? { values: current.specs, agree: {}, spread: {} } : null)
   return specs
-    ? view.value.specRows(specs).map(row => ({ label: row.label, value: row.value }))
+    ? view.value
+        .specRows(specs, doc.value?.brandSheet)
+        .map(row => ({ label: row.label, value: row.value }))
     : []
 })
 

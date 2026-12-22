@@ -4,10 +4,13 @@ import {
   mergeHistory,
   modelsRunIsThin,
   MODEL_HISTORY_MAX,
+  MODEL_SLUG_RE,
   type ModelRow,
 } from "../../classes/movilidad/models/build";
+import { BRAND_SHEETS } from "../../classes/movilidad/specs/brandSheets";
 import { EMPTY_SPECS } from "../../classes/movilidad/specs/parse";
-import type { MonopatinSpecs } from "../../classes/movilidad/specs/types";
+import { specProfile } from "../../classes/movilidad/specs/profiles";
+import type { MonopatinSpecs, NumericSpecField } from "../../classes/movilidad/specs/types";
 
 const TODAY = "2026-11-04";
 const NOW = "2026-11-04T06:01:00.000Z";
@@ -212,5 +215,59 @@ describe("el nombre del modelo no depende del orden de la base", () => {
     const { models } = buildModels([acme("ACME"), acme("Acme"), acme("Acme")], TODAY, NOW);
     expect(models[0]!.name).toBe("Acme X1");
     expect(models[0]!.brandLabel).toBe("Acme");
+  });
+});
+
+describe("la ficha de la marca", () => {
+  const f500 = (over: Partial<ModelRow> = {}) =>
+    row({
+      title: "Bicicleta Electrica Snake F500 Fat",
+      brand: "Snake",
+      brandKey: "snake",
+      specs: specs({ rangeKm: 25, batteryAh: 15.6, weightKg: 32 }),
+      ...over,
+    });
+  const build = (rows: ModelRow[], category: "bicicleta-electrica" | "monopatin-electrico" = "bicicleta-electrica") =>
+    buildModels(rows, TODAY, NOW, category).models[0]!;
+
+  it("gana a los avisos en lo que declara, sin contar fichas de avisos en esos campos", () => {
+    const model = build([f500(), f500({ specs: specs({ rangeKm: 50, weightKg: 32 }) })]);
+    expect(model.slug).toBe("snake-f500");
+    expect(model.specs.values).toMatchObject({ rangeKm: 50, batteryAh: 16, batteryWh: 768, gears: 7, chargeHours: 6 });
+    expect(model.specs.agree.rangeKm).toBeUndefined();
+    expect(model.specs.spread.rangeKm).toBeUndefined();
+    expect(model.brandSheet).toMatchObject({ brand: "Snake", rangeAssistKm: 60, chargeHoursMin: 4 });
+    expect(model.brandSheet!.fields).toContain("brakes");
+  });
+
+  it("lo que la ficha calla sigue saliendo de los avisos", () => {
+    const model = build([f500(), f500()]);
+    expect(model.specs.values.weightKg).toBe(32);
+    expect(model.specs.agree.weightKg).toEqual({ n: 2, of: 2 });
+    expect(model.specs.values.foldable).toBeNull();
+    expect(model.brandSheet!.fields).not.toContain("weightKg");
+  });
+
+  it("un modelo sin ficha de la marca no cambia", () => {
+    expect(build([row(), row()], "monopatin-electrico").brandSheet).toBeNull();
+  });
+});
+
+describe("BRAND_SHEETS", () => {
+  it("cada ficha enlaza su fuente, tiene un slug válido y único, y valores dentro de la banda", () => {
+    const ids = BRAND_SHEETS.map((sheet) => `${sheet.category}/${sheet.slug}`);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const sheet of BRAND_SHEETS) {
+      expect(sheet.slug).toMatch(MODEL_SLUG_RE);
+      expect(sheet.url).toMatch(/^https:\/\//);
+      expect(sheet.readAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      const { bands } = specProfile(sheet.category);
+      for (const [field, value] of Object.entries(sheet.values)) {
+        if (typeof value !== "number") continue;
+        const [min, max] = bands[field as NumericSpecField];
+        expect(value, field).toBeGreaterThanOrEqual(min);
+        expect(value, field).toBeLessThanOrEqual(max);
+      }
+    }
   });
 });

@@ -10,9 +10,11 @@
 //   * nuevo y usado tienen bandas separadas, nunca un promedio de los dos mercados;
 //   * la ficha de consenso cuenta sólo lo que dice la ficha o la descripción (nunca el título, que se
 //     escribe para vender), y cuando las fichas no coinciden lo dice (`spread`) en vez de elegir una;
+//   * si la marca publica su ficha y la leímos (`specs/brandSheets.ts`), sus datos ganan a los avisos;
 //   * indexable = dos vendedores o más y al menos tres datos de ficha: con menos, la página no dice
 //     nada que el aviso no diga, y se sirve con noindex.
 import { identifyModel, unifyByCatalog, type ModelIdentity } from "./identify";
+import { brandSheetFor, modelBrandSheet, type BrandSheet, type ModelBrandSheet } from "../specs/brandSheets";
 import { MONOPATIN_CATEGORY, type MovilidadSpecCategory } from "../specs/profiles";
 import type { BooleanSpecField, MonopatinSpecs, NumericSpecField, SpecField } from "../specs/types";
 
@@ -108,6 +110,8 @@ export interface MovilidadModelDoc {
   newBand: ModelBand | null;
   usedBand: ModelBand | null;
   specs: ConsensusSpecs;
+  /** La ficha de la marca, si la hay: qué campos de `specs` salen de ella y lo que declara aparte. */
+  brandSheet: ModelBrandSheet | null;
   /** Avisos con algún dato de ficha o descripción. */
   fichas: number;
   listings: number;
@@ -226,6 +230,17 @@ function consensus(rows: ModelRow[]): ConsensusSpecs {
   return { values: values as unknown as ConsensusValues, agree, spread };
 }
 
+/** Los datos de la ficha de la marca sobre el consenso: sin `agree` ni `spread`, que cuentan avisos. */
+function withBrandSheet(specs: ConsensusSpecs, sheet: BrandSheet): ConsensusSpecs {
+  const agree = { ...specs.agree };
+  const spread = { ...specs.spread };
+  for (const field of Object.keys(sheet.values) as SpecField[]) {
+    delete agree[field];
+    delete spread[field as NumericSpecField];
+  }
+  return { values: { ...specs.values, ...sheet.values }, agree, spread };
+}
+
 const toOffer = (row: ModelRow): ModelOffer => ({
   listingId: row.listingId,
   title: row.title,
@@ -314,7 +329,8 @@ function modelDoc(
   const offers = members.map(toOffer).sort((a, b) => a.priceUyu - b.priceUyu || a.listingId.localeCompare(b.listingId));
   const fresh = offers.filter((offer) => offer.condition === "new");
   const used = offers.filter((offer) => offer.condition === "used");
-  const specs = consensus(members);
+  const sheet = brandSheetFor(category, slug);
+  const specs = sheet ? withBrandSheet(consensus(members), sheet) : consensus(members);
   const numericSpecs = NUMERIC.filter((field) => specs.values[field] !== null).length;
   const sellers = new Set(members.map((row) => row.sellerKey)).size;
   const image = [...fresh, ...used].find((offer) => offer.image)?.image ?? null;
@@ -334,6 +350,7 @@ function modelDoc(
     newBand: band(fresh),
     usedBand: band(used),
     specs,
+    brandSheet: sheet ? modelBrandSheet(sheet) : null,
     fichas: members.filter((row) => row.specs && Object.values(row.specs.from).some((s) => s !== "titulo")).length,
     listings: members.length,
     sellers,

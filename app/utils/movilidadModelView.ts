@@ -12,6 +12,7 @@ import {
   type MonopatinModelOffer,
   type MonopatinModelSummary,
   type MonopatinSpecTableRow,
+  type MovilidadBrandSheet,
 } from './monopatinModelos'
 import { MOVILIDAD_MODEL_HUBS, type MovilidadModelCategoria } from './movilidadModelos'
 
@@ -25,7 +26,10 @@ export interface MovilidadModelView {
   /** El rótulo de la bandeja del comparador. */
   compareLabel: string
   variantLabels: Readonly<Record<string, string>>
-  specRows: (specs: MonopatinConsensus) => MonopatinSpecTableRow[]
+  specRows: (
+    specs: MonopatinConsensus,
+    sheet?: MovilidadBrandSheet | null
+  ) => MonopatinSpecTableRow[]
 }
 
 export const MOVILIDAD_MODEL_VIEW: Readonly<Record<MovilidadModelCategoria, MovilidadModelView>> = {
