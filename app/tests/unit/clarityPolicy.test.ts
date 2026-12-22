@@ -97,6 +97,7 @@ describe('the routes Clarity never records', () => {
       '/estado',
       '/grabacion-sin-consentimiento-uruguay',
       '/descuentos-con-tarjeta-uruguay/cerca-de-mi',
+      '/herramientas/calculadora-paneles-solares',
       '/pizarra',
       '/en/widget',
     ]) {

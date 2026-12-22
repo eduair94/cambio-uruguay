@@ -99,6 +99,10 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       1,
       'Combobox ARIA propio de la paleta de búsqueda: aria-activedescendant sobre una lista agrupada propia y teclado en onKeydown; VAutocomplete traería su menú y su modelo de teclado.',
     ],
+    'components/solar/UteBillUpload.vue': [
+      1,
+      'Campo trampa para bots (name="website", oculto, tabindex="-1").',
+    ],
     'components/TopicSubscribe.vue': [
       1,
       'Campo trampa para bots (name="website", tabindex="-1", oculto): una persona nunca lo ve ni lo llena.',

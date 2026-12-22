@@ -83,6 +83,8 @@ import { checkCustomPrompt, PUBLIC_CUSTOM_PER_HOUR, takeCustomBudget } from "./c
 import { clientIp } from "./classes/apikeys/client";
 import { apiKeyStore, usageDaysRepo } from "./classes/apikeys/mongo";
 import { adminAuth, registerApiKeyRoutes } from "./classes/apikeys/routes";
+import { takeAiRead } from "./classes/utebill/budget";
+import { registerUteBillRoutes } from "./classes/utebill/routes";
 import type { RedisLike } from "./classes/apikeys/counters";
 import { notifyAdmin } from "./classes/notify";
 import { ga4Configured } from "./classes/site-analytics/ga4";
@@ -270,6 +272,10 @@ const main = async () => {
     usageRepo: usageDaysRepo,
     redis: apiKeyRedis,
     notify: (text) => notifyAdmin(text),
+  });
+  // La factura de UTE de la calculadora solar (classes/utebill/).
+  registerUteBillRoutes(server.getApp(), {
+    takeAiRead: () => takeAiRead(redisCache.getClient() as any),
   });
 
   /**
