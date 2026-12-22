@@ -248,6 +248,10 @@ const sourceLabel = (url: string): string => {
     grid-column: 2;
     align-self: start;
   }
+  /* Sin precio publicado la segunda columna queda libre, y el contacto se iba para allá. */
+  .sol-row__actions {
+    grid-column: 1;
+  }
   .sol-row__more {
     grid-column: 1 / -1;
   }

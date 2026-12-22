@@ -26,7 +26,8 @@ El hub `/directorios-uruguay` muestra el largo de la misma lista (`CURADOS`), co
   coincidencia fue por el correo no se nombra a la persona.
 - **Sin nombres ni correos de particulares**, y sin contactos sin confirmar. Solco, Ingenius y
   Renovables Del Este van sin contacto; KPN Energy no se publica hasta confirmar que instala.
-- **Sin puntajes ni reseñas.** El orden es: publica precios primero, después alfabético. Con un
+- **Sin puntajes ni reseñas.** El orden es: publica el precio de un sistema instalado, publica otros
+  precios, el resto; en cada grupo, alfabético. Con un
   departamento elegido: base ahí, dice cubrirlo, muestra obras ahí, dice cubrir todo el país.
 
 ## Precios
