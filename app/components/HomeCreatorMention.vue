@@ -19,21 +19,16 @@
     aria-labelledby="creator-mention-title"
   >
     <VContainer>
-      <VRow>
-        <VCol cols="12" md="10" lg="8" class="mx-auto text-center mb-6">
-          <p class="creator-mention__eyebrow">
-            <VIcon color="#cc0000" size="20" aria-hidden="true">mdi-youtube</VIcon>
-            {{ t('eyebrow') }}
-          </p>
-          <h2 id="creator-mention-title" class="creator-mention__title">
-            {{ t('title', { name: creator.name }) }}
-          </h2>
-          <p class="creator-mention__subtitle">{{ t('subtitle', { name: creator.name }) }}</p>
+      <VRow align="center" class="mb-6">
+        <VCol cols="12" md="7">
+          <HomeSectionHeading
+            title-id="creator-mention-title"
+            :title="t('title', { name: creator.name })"
+            :subtitle="t('subtitle', { name: creator.name })"
+            class="creator-mention__heading"
+          />
         </VCol>
-      </VRow>
-
-      <VRow v-if="mentionVideo" justify="center" class="mb-6">
-        <VCol cols="12" md="10" lg="8">
+        <VCol v-if="mentionVideo" cols="12" md="5">
           <figure class="creator-mention__quote">
             <blockquote>
               <p>“{{ MENTION_QUOTE }}”</p>
@@ -85,7 +80,7 @@
         </li>
       </ul>
 
-      <div class="creator-mention__actions d-flex justify-center flex-wrap ga-3 mt-6 cu-actions">
+      <div class="creator-mention__actions d-flex flex-wrap ga-3 mt-6 cu-actions">
         <VBtn
           :href="subscribeUrl(creator)"
           target="_blank"
@@ -151,7 +146,6 @@ const { t, locale } = useI18n({
   useScope: 'local',
   messages: {
     es: {
-      eyebrow: 'Nos mencionaron en YouTube',
       title: '{name} habla de Cambio Uruguay',
       subtitle:
         '{name} es un canal uruguayo de finanzas personales, inversión y psicología del dinero. Nos menciona en sus videos, y estos son algunos de los suyos: si te sirven, suscribite y ayudalo a crecer.',
@@ -163,7 +157,6 @@ const { t, locale } = useI18n({
       videosLabel: 'Videos de {name}',
     },
     en: {
-      eyebrow: 'Mentioned on YouTube',
       title: '{name} talks about Cambio Uruguay',
       subtitle:
         '{name} is a Uruguayan channel about personal finance, investing and the psychology of money (in Spanish). It mentions us in its videos, and here are a few of them: if they help, subscribe and help it grow.',
@@ -175,7 +168,6 @@ const { t, locale } = useI18n({
       videosLabel: 'Videos by {name}',
     },
     pt: {
-      eyebrow: 'Fomos mencionados no YouTube',
       title: '{name} fala do Cambio Uruguay',
       subtitle:
         '{name} é um canal uruguaio de finanças pessoais, investimentos e psicologia do dinheiro (em espanhol). Ele nos menciona nos seus vídeos, e aqui estão alguns: se forem úteis, inscreva-se e ajude o canal a crescer.',
@@ -212,42 +204,17 @@ function onClick(linkKind: 'mention' | 'video' | 'channel' | 'subscribe') {
 <style scoped>
 /* Las variables --ink/--ink-soft/--hairline las define la portada (.home-container); el
    respaldo sirve si el bloque aparece en otra parte. */
-.creator-mention__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 8px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-soft, rgba(var(--v-theme-on-surface), 0.72));
-}
-
-.creator-mention__title {
-  margin: 0 0 0.75rem;
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--ink, rgb(var(--v-theme-on-surface)));
-}
-
-.creator-mention__subtitle {
-  max-width: 62ch;
-  margin: 0 auto;
-  font-size: 1.02rem;
-  line-height: 1.6;
-  color: var(--ink-soft, rgba(var(--v-theme-on-surface), 0.72));
+.creator-mention__heading {
+  margin-bottom: 0;
 }
 
 /* Contorno completo, nunca pestaña lateral (DESIGN.md, "The No Side Tab Rule"). */
 .creator-mention__quote {
   margin: 0;
-  padding: 16px 20px;
+  padding: 20px 24px;
   border: 1px solid rgba(var(--v-theme-primary), 0.3);
   border-radius: 12px;
   background: rgba(var(--v-theme-primary), 0.06);
-  text-align: center;
 }
 
 .creator-mention__quote blockquote {
@@ -255,8 +222,8 @@ function onClick(linkKind: 'mention' | 'video' | 'channel' | 'subscribe') {
 }
 
 .creator-mention__quote blockquote p {
-  margin: 0 0 6px;
-  font-size: 1.1rem;
+  margin: 0 0 8px;
+  font-size: var(--cu-font-lead);
   font-style: italic;
   line-height: 1.5;
   color: var(--ink, rgb(var(--v-theme-on-surface)));
@@ -332,13 +299,13 @@ function onClick(linkKind: 'mention' | 'video' | 'channel' | 'subscribe') {
 .creator-mention__card-body {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px 14px;
+  gap: 8px;
+  padding: 12px 16px 16px;
 }
 
 .creator-mention__card-title {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: var(--cu-font-secondary);
   font-weight: 700;
   line-height: 1.35;
 }
@@ -363,11 +330,10 @@ function onClick(linkKind: 'mention' | 'video' | 'channel' | 'subscribe') {
 }
 
 .creator-mention__relationship {
-  max-width: 62ch;
-  margin: 16px auto 0;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  text-align: center;
+  max-width: var(--cu-measure);
+  margin: 16px 0 0;
+  font-size: var(--cu-font-meta);
+  line-height: 1.5;
   color: var(--ink-soft, rgba(var(--v-theme-on-surface), 0.72));
 }
 </style>

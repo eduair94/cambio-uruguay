@@ -112,10 +112,10 @@ for (const example of [
     expect(dimensions!.x).toBeGreaterThanOrEqual(0)
     expect(dimensions!.x + dimensions!.width).toBeLessThanOrEqual(example.width + 1)
     const links = donation.locator('a')
+    // Only the tips: the Trustpilot link lives in the reviews section of the same page.
     expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual([
       'https://ko-fi.com/cambio_uruguay',
       'https://mpago.la/19j46vX',
-      'https://www.trustpilot.com/review/cambio-uruguay.com',
     ])
     for (const link of await links.all()) {
       await expect(link).toBeVisible()

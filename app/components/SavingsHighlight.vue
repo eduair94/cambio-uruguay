@@ -18,7 +18,7 @@
     <div class="savings__art" aria-hidden="true" />
 
     <div class="savings__body">
-      <h2 :id="titleId" class="savings__title">{{ $t('ahorro.title') }}</h2>
+      <h2 :id="titleId" class="cu-block-title savings__title">{{ $t('ahorro.title') }}</h2>
 
       <div class="savings__input-row">
         <VTextField
@@ -172,9 +172,6 @@ const formatPct = (n: number) =>
 
 .savings__title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.3;
   color: var(--ink, rgb(var(--v-theme-on-surface)));
   text-wrap: balance;
 }
@@ -262,6 +259,18 @@ const formatPct = (n: number) =>
   margin: 0;
   font-size: 0.875rem;
   color: var(--ink-soft, rgb(var(--v-theme-on-surface)));
+}
+
+/* From 960 px the card is one half of the home's row: until there is room for both, the drawing
+   goes above the copy (beside it, the fourth preset was cut off). */
+@media (min-width: 960px) and (max-width: 1279.98px) {
+  .savings {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .savings__art {
+    width: 140px;
+  }
 }
 
 /* Phone: the drawing goes above the copy, small, so the figure is still in the first screenful. */

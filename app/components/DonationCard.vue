@@ -1,70 +1,69 @@
 <template>
   <section aria-labelledby="donation-support-title">
-    <VContainer class="donation-card">
-      <div class="donation-copy">
-        <h2 id="donation-support-title">{{ $t('donation.supportProject') }}</h2>
-        <p>{{ $t('donation.helpMessage') }}</p>
-      </div>
-      <div class="donation-actions">
-        <!-- The one donation that also buys something: twelve months without ads for the account
-             (/cuenta/sin-publicidad). The two below stay as plain tips. -->
-        <!-- While the «socio fundador» launch takes founders, the Spanish home offers it instead:
-             the price and the limit the offer page explains (GET /api/ad-free/founders). -->
-        <VBtn
-          v-if="offered && !isDonor && founderShown"
-          :to="founderUrl"
-          variant="flat"
-          color="primary"
-          prepend-icon="mdi-star-outline"
-          class="donation-link"
-          @click="selectFounder"
-        >
-          Socio fundador: {{ founderPrice }} al mes
-        </VBtn>
-        <VBtn
-          v-else-if="offered && !isDonor"
-          :to="localePath('/cuenta/sin-publicidad')"
-          variant="flat"
-          color="primary"
-          prepend-icon="mdi-cancel"
-          class="donation-link"
-          @click="selectAdFree"
-        >
-          {{ removeAdsLabel }}
-        </VBtn>
-        <VBtn
-          href="https://ko-fi.com/cambio_uruguay"
-          target="_blank"
-          rel="noopener noreferrer"
-          :aria-label="$t('donation.donatePaypal')"
-          variant="outlined"
-          color="link"
-          class="donation-link"
-          @click="trackDonation('paypal')"
-        >
-          PayPal
-        </VBtn>
-        <VBtn
-          href="https://mpago.la/19j46vX"
-          target="_blank"
-          rel="noopener noreferrer"
-          :aria-label="$t('donation.donateMercadoPago')"
-          variant="outlined"
-          color="link"
-          class="donation-link"
-          @click="trackDonation('mercadopago')"
-        >
-          MercadoPago
-        </VBtn>
-        <a
-          href="https://www.trustpilot.com/review/cambio-uruguay.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="donation-reviews"
-          @click="trackDonation('trustpilot')"
-        >
-          {{ $t('donation.seeReviews') }}
-        </a>
+    <VContainer>
+      <div class="donation-card">
+        <div class="donation-copy">
+          <h2 id="donation-support-title" class="cu-block-title">
+            {{ $t('donation.supportProject') }}
+          </h2>
+          <p>{{ $t('donation.helpMessage') }}</p>
+        </div>
+        <div class="donation-actions">
+          <!-- The one donation that also buys something: twelve months without ads for the account
+               (/cuenta/sin-publicidad). The two below stay as plain tips. -->
+          <!-- While the «socio fundador» launch takes founders, the Spanish home offers it instead:
+               the price and the limit the offer page explains (GET /api/ad-free/founders). -->
+          <div v-if="offered && !isDonor" class="donation-row">
+            <VBtn
+              v-if="founderShown"
+              :to="founderUrl"
+              color="primary"
+              prepend-icon="mdi-star-outline"
+              class="donation-link"
+              @click="selectFounder"
+            >
+              Socio fundador: {{ founderPrice }} al mes
+            </VBtn>
+            <VBtn
+              v-else
+              :to="localePath('/cuenta/sin-publicidad')"
+              color="primary"
+              prepend-icon="mdi-cancel"
+              class="donation-link"
+              @click="selectAdFree"
+            >
+              {{ removeAdsLabel }}
+            </VBtn>
+            <span v-if="founderShown" class="donation-note">Incluye navegar sin anuncios.</span>
+          </div>
+          <div class="donation-row">
+            <span v-if="offered && !isDonor" class="donation-note">{{ oneTimeLabel }}</span>
+            <VBtn
+              href="https://ko-fi.com/cambio_uruguay"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="$t('donation.donatePaypal')"
+              variant="outlined"
+              color="link"
+              class="donation-link"
+              @click="trackDonation('paypal')"
+            >
+              PayPal
+            </VBtn>
+            <VBtn
+              href="https://mpago.la/19j46vX"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="$t('donation.donateMercadoPago')"
+              variant="outlined"
+              color="link"
+              class="donation-link"
+              @click="trackDonation('mercadopago')"
+            >
+              MercadoPago
+            </VBtn>
+          </div>
+        </div>
       </div>
     </VContainer>
   </section>
@@ -83,6 +82,11 @@ const removeAdsLabel = computed(() => {
   if (locale.value === 'pt') return 'Remover anúncios'
   if (locale.value === 'en' || isExtraLocale(locale.value)) return 'Remove ads'
   return 'Quitar anuncios'
+})
+const oneTimeLabel = computed(() => {
+  if (locale.value === 'pt') return 'Ou uma doação única:'
+  if (locale.value === 'en' || isExtraLocale(locale.value)) return 'Or a one-time donation:'
+  return 'O una donación única:'
 })
 
 // A donor is not offered what they already have.
@@ -122,64 +126,69 @@ const trackDonation = (platform: string) => {
 </script>
 
 <style scoped>
+/* One of the home's surfaces (the nearby finder, the savings card), on the page's column. It was a
+   loose strip under a hairline wider than everything around it, between two tinted bands. */
 .donation-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-  margin-block: 24px;
-  padding-block: 24px;
-  border-block-start: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  color: rgb(var(--v-theme-on-surface));
-}
-
-.donation-copy {
-  flex: 1 1 360px;
-  min-width: 0;
+  display: grid;
+  gap: 16px 40px;
+  padding: 24px;
+  background: var(--surface, rgb(var(--v-theme-surface)));
+  border: 1px solid var(--hairline, var(--cu-panel-stroke));
+  border-radius: var(--cu-radius-lg);
 }
 
 .donation-copy h2 {
-  margin: 0 0 6px;
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.4;
+  margin: 0;
+  color: var(--ink, rgb(var(--v-theme-on-surface)));
 }
 
 .donation-copy p {
-  margin: 0;
-  max-width: 65ch;
-  font-size: 1rem;
-  line-height: 1.5;
+  margin: 8px 0 0;
+  max-width: 48ch;
+  color: var(--ink-soft, var(--cu-ink-soft));
+  font-size: var(--cu-font-body);
+  line-height: 1.6;
 }
 
 .donation-actions {
+  display: grid;
+  gap: 12px;
+}
+
+.donation-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 12px;
 }
 
 .donation-link {
   min-height: 44px;
-  text-transform: none;
-  letter-spacing: normal;
 }
 
-.donation-reviews {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.9375rem;
+.donation-note {
+  color: var(--ink-soft, var(--cu-ink-soft));
+  font-size: var(--cu-font-list);
   line-height: 1.5;
-  text-underline-offset: 3px;
 }
 
-.donation-actions a:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 3px;
+@media (min-width: 960px) {
+  .donation-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 32px 40px;
+  }
+}
+
+/* A phone: the offer and each tip take the whole line, two tips side by side. */
+@media (max-width: 599.98px) {
+  .donation-note {
+    flex-basis: 100%;
+  }
+
+  .donation-link {
+    flex: 1 1 auto;
+  }
 }
 
 @media print {

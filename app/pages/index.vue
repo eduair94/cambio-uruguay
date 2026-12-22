@@ -11,7 +11,7 @@
         <VRow justify="center" align="center" class="min-height-hero">
           <VCol cols="12" class="hero-col text-center">
             <div class="hero-content">
-              <h1 class="hero-title hero-anim">
+              <h1 class="cu-page-title hero-title hero-anim">
                 {{ t('simpleTitle') }}
               </h1>
               <p class="hero-subtitle hero-anim">
@@ -46,7 +46,7 @@
                 class="exchange-card hero-anim pa-3 pa-sm-6 mb-6"
                 elevation="8"
               >
-                <h2 class="text-h5 font-weight-bold mb-6 text-center">
+                <h2 class="cu-section-title mb-6 text-center">
                   {{ t('quickExchange') }}
                 </h2>
 
@@ -735,16 +735,7 @@
     <!-- Top Exchange Houses Section -->
     <section class="top-exchanges-section">
       <VContainer>
-        <VRow>
-          <VCol cols="12" class="section-head mb-4 mb-sm-8">
-            <h2 class="section-title mb-2">
-              {{ t('topExchangeHouses') }}
-            </h2>
-            <p class="section-subtitle">
-              {{ t('subtitle') }}
-            </p>
-          </VCol>
-        </VRow>
+        <HomeSectionHeading :title="t('topExchangeHouses')" :subtitle="t('subtitle')" />
 
         <VRow v-reveal.children>
           <VCol
@@ -823,7 +814,7 @@
           />
           <VRow align="center" class="nearby-finder-body">
             <VCol cols="12" md="8">
-              <h2 class="nearby-finder-title mb-2">
+              <h2 class="cu-section-title nearby-finder-title mb-2">
                 {{ t('nearbyCasas.homeBannerTitle') }}
               </h2>
               <p class="text-body-1 mb-0">{{ t('nearbyCasas.homeBannerSubtitle') }}</p>
@@ -859,36 +850,31 @@
          the how-it-works steps so it reinforces "compare before you change" organically. -->
     <section v-reveal class="promo-section">
       <VContainer>
-        <VRow justify="center">
-          <VCol cols="12" md="10" lg="9" class="text-center mb-6">
-            <h2 class="section-title mb-2">{{ t('promo.heading') }}</h2>
-            <p class="section-subtitle">{{ t('promo.subtitle') }}</p>
+        <VRow align="center" class="promo-row">
+          <VCol cols="12" md="5">
+            <HomeSectionHeading :title="t('promo.heading')" :subtitle="t('promo.subtitle')" />
+            <div class="d-flex flex-wrap ga-3 cu-actions">
+              <VBtn :to="localePath('/comparar')" color="primary" size="large">
+                <VIcon start>mdi-chart-multiple</VIcon>
+                {{ t('promo.cta') }}
+              </VBtn>
+              <VBtn :to="localePath('/analiticas')" color="primary" variant="outlined" size="large">
+                <VIcon start>mdi-chart-timeline-variant-shimmer</VIcon>
+                {{ t('rateAnalytics.nav') }}
+              </VBtn>
+            </div>
+          </VCol>
+          <VCol cols="12" md="7">
+            <PromoVideo :label="t('promo.videoLabel')" />
           </VCol>
         </VRow>
-        <PromoVideo :label="t('promo.videoLabel')" />
-        <div class="d-flex justify-center flex-wrap ga-3 mt-6 cu-actions">
-          <VBtn :to="localePath('/comparar')" color="primary" variant="elevated" size="large">
-            <VIcon start>mdi-chart-multiple</VIcon>
-            {{ t('promo.cta') }}
-          </VBtn>
-          <VBtn :to="localePath('/analiticas')" color="primary" variant="outlined" size="large">
-            <VIcon start>mdi-chart-timeline-variant-shimmer</VIcon>
-            {{ t('rateAnalytics.nav') }}
-          </VBtn>
-        </div>
       </VContainer>
     </section>
 
     <!-- How It Works Section -->
     <section class="how-it-works-section section-band">
       <VContainer>
-        <VRow>
-          <VCol cols="12" class="section-head mb-4 mb-sm-8">
-            <h2 class="section-title mb-2">
-              {{ t('howItWorks') }}
-            </h2>
-          </VCol>
-        </VRow>
+        <HomeSectionHeading :title="t('howItWorks')" />
 
         <VRow v-reveal.children class="steps-grid">
           <VCol v-for="(step, index) in steps" :key="index" cols="6" md="3">
@@ -933,44 +919,31 @@
     <!-- Pillar Content Section: SEO-rich content about dólar en Uruguay -->
     <section class="pillar-content-section section-band">
       <VContainer>
-        <VRow>
-          <VCol cols="12" md="10" lg="8" class="mx-auto">
-            <article class="pillar-article">
-              <h2 class="section-title mb-6">
-                {{ t('pillar.aboutTitle') }}
-              </h2>
-              <p class="text-body-1 text-grey-lighten-1 mb-6 pillar-text">
-                {{ t('pillar.aboutDescription') }}
-              </p>
-
-              <h3 class="text-h5 font-weight-bold mb-4">
-                {{ t('pillar.howToCompareTitle') }}
-              </h3>
-              <p class="text-body-1 text-grey-lighten-1 mb-6 pillar-text">
-                {{ t('pillar.howToCompareDescription') }}
-              </p>
-
-              <h3 class="text-h5 font-weight-bold mb-4">
-                {{ t('pillar.marketOverviewTitle') }}
-              </h3>
-              <p class="text-body-1 text-grey-lighten-1 mb-6 pillar-text">
-                {{ t('pillar.marketOverviewDescription') }}
-              </p>
-
-              <h3 class="text-h5 font-weight-bold mb-4">
-                {{ t('pillar.tipsTitle') }}
-              </h3>
-              <ul class="tips-list pa-0 mb-6">
-                <li v-for="tipNum in 4" :key="tipNum" class="d-flex align-start mb-3">
-                  <VIcon color="success" class="mr-3 mt-1">mdi-check-circle</VIcon>
-                  <span class="text-body-1 text-grey-lighten-1">
-                    {{ t(`pillar.tip${tipNum}`) }}
-                  </span>
+        <article>
+          <HomeSectionHeading
+            :title="t('pillar.aboutTitle')"
+            :subtitle="t('pillar.aboutDescription')"
+          />
+          <div class="pillar-grid">
+            <div>
+              <h3 class="cu-block-title">{{ t('pillar.howToCompareTitle') }}</h3>
+              <p>{{ t('pillar.howToCompareDescription') }}</p>
+            </div>
+            <div>
+              <h3 class="cu-block-title">{{ t('pillar.marketOverviewTitle') }}</h3>
+              <p>{{ t('pillar.marketOverviewDescription') }}</p>
+            </div>
+            <div>
+              <h3 class="cu-block-title">{{ t('pillar.tipsTitle') }}</h3>
+              <ul class="tips-list cu-list-reset">
+                <li v-for="tipNum in 4" :key="tipNum">
+                  <VIcon size="20" color="success" aria-hidden="true">mdi-check</VIcon>
+                  <span>{{ t(`pillar.tip${tipNum}`) }}</span>
                 </li>
               </ul>
-            </article>
-          </VCol>
-        </VRow>
+            </div>
+          </div>
+        </article>
       </VContainer>
     </section>
 
@@ -990,14 +963,10 @@
          enlaces cuenten. -->
     <section v-if="homeGuides.length" class="home-guides-section">
       <VContainer>
-        <VRow>
-          <VCol cols="12" class="section-head mb-4 mb-sm-8">
-            <h2 class="section-title mb-2">Las guías más leídas</h2>
-            <p class="section-subtitle">
-              Lo que más se consulta en Uruguay además del dólar, según las visitas de esta semana.
-            </p>
-          </VCol>
-        </VRow>
+        <HomeSectionHeading
+          title="Las guías más leídas"
+          subtitle="Lo que más se consulta en Uruguay además del dólar, según las visitas de esta semana."
+        />
         <VRow v-reveal.children>
           <VCol v-for="guide in homeGuides" :key="guide.path" cols="12" sm="6" md="4">
             <NuxtLink :to="guide.path" class="text-decoration-none">
@@ -1011,7 +980,7 @@
           </VCol>
         </VRow>
         <VRow>
-          <VCol cols="12" class="text-center">
+          <VCol cols="12">
             <NuxtLink to="/paginas-mas-visitadas" class="home-guides-more cu-target">
               Ver las 100 páginas más visitadas
             </NuxtLink>
@@ -1023,13 +992,7 @@
     <!-- Internal Linking Section - Topical Cluster Navigation -->
     <section class="internal-links-section">
       <VContainer>
-        <VRow>
-          <VCol cols="12" class="section-head mb-4 mb-sm-8">
-            <h2 class="section-title mb-2">
-              {{ t('pillar.relatedTitle') }}
-            </h2>
-          </VCol>
-        </VRow>
+        <HomeSectionHeading :title="t('pillar.relatedTitle')" />
         <VRow v-reveal.children>
           <VCol cols="12" sm="6" md="4" lg>
             <NuxtLink :to="localePath('/historico')" class="text-decoration-none">
@@ -1107,20 +1070,19 @@
          none of them can 404. -->
     <section v-if="hubCasas.length" v-reveal class="casa-hubs-section">
       <VContainer>
-        <VRow>
-          <VCol cols="12" class="text-center mb-6">
-            <h2 class="text-h5 font-weight-bold">{{ t('home.casaHubsTitle') }}</h2>
-            <p class="text-body-2 text-grey-lighten-1">{{ t('home.casaHubsSubtitle') }}</p>
-          </VCol>
-        </VRow>
+        <HomeSectionHeading
+          :title="t('home.casaHubsTitle')"
+          :subtitle="t('home.casaHubsSubtitle')"
+        />
         <div class="casa-hubs">
           <NuxtLink
-            v-for="casa in hubCasas"
+            v-for="casa in hubLinks"
             :key="casa.origin"
             :to="localePath(`/casa/${casa.origin}`)"
             class="casa-hub-link"
           >
-            {{ t('home.casaHubAnchor', { casa: casa.name }) }}
+            <span class="d-sr-only">{{ casa.before }}</span
+            >{{ casa.name }}<span class="d-sr-only">{{ casa.after }}</span>
           </NuxtLink>
         </div>
       </VContainer>
@@ -1129,82 +1091,26 @@
     <!-- Features Section -->
     <section class="features-section section-band">
       <VContainer>
-        <VRow>
-          <VCol cols="12" class="section-head mb-4 mb-sm-8">
-            <h2 class="section-title mb-2">
-              {{ t('whyChooseUs') }}
-            </h2>
-          </VCol>
-        </VRow>
-        <VRow v-reveal.children>
-          <VCol v-for="feature in features" :key="feature.title" cols="12" sm="6" md="4">
-            <VCard
-              v-if="feature.title === t('feature5Title')"
-              variant="elevated"
-              class="feature-card pa-5 h-100 cursor-pointer"
-              elevation="0"
-              href="https://api.cambio-uruguay.com/api-docs"
+        <HomeSectionHeading :title="t('whyChooseUs')" />
+        <div v-reveal.children class="feature-grid">
+          <div v-for="feature in features" :key="feature.title" class="feature-item">
+            <h3 class="link-card__title">
+              <VIcon size="20" class="link-card__icon">{{ feature.icon }}</VIcon>
+              {{ feature.title }}
+            </h3>
+            <p>{{ feature.description }}</p>
+            <a
+              v-if="feature.link"
+              :href="feature.link.href"
               target="_blank"
               rel="noopener noreferrer"
-              :ripple="true"
+              class="cu-link cu-target feature-item__link"
             >
-              <div>
-                <VIcon size="24" class="feature-card__icon mb-3">
-                  {{ feature.icon }}
-                </VIcon>
-                <h3 class="link-card__title mb-2">
-                  {{ feature.title }}
-                </h3>
-                <p class="text-body-2 text-grey-lighten-1 mb-3">
-                  {{ feature.description }}
-                </p>
-                <VBtn color="primary" variant="outlined" size="small">
-                  <VIcon start size="small">mdi-open-in-new</VIcon>
-                  {{ t('apiDocumentation') }}
-                </VBtn>
-              </div>
-            </VCard>
-            <VCard
-              v-else-if="feature.title === t('feature6Title')"
-              variant="elevated"
-              class="feature-card pa-5 h-100 cursor-pointer"
-              elevation="0"
-              href="https://github.com/eduair94/cambio-uruguay"
-              target="_blank"
-              rel="noopener noreferrer"
-              :ripple="true"
-            >
-              <div>
-                <VIcon size="24" class="feature-card__icon mb-3">
-                  {{ feature.icon }}
-                </VIcon>
-                <h3 class="link-card__title mb-2">
-                  {{ feature.title }}
-                </h3>
-                <p class="text-body-2 text-grey-lighten-1 mb-3">
-                  {{ feature.description }}
-                </p>
-                <VBtn color="primary" variant="outlined" size="small">
-                  <VIcon start size="small">mdi-open-in-new</VIcon>
-                  {{ t('viewRepository') }}
-                </VBtn>
-              </div>
-            </VCard>
-            <VCard v-else variant="elevated" class="feature-card pa-5 h-100" elevation="0">
-              <div>
-                <VIcon size="24" class="feature-card__icon mb-3">
-                  {{ feature.icon }}
-                </VIcon>
-                <h3 class="link-card__title mb-2">
-                  {{ feature.title }}
-                </h3>
-                <p class="text-body-2 text-grey-lighten-1">
-                  {{ feature.description }}
-                </p>
-              </div>
-            </VCard>
-          </VCol>
-        </VRow>
+              {{ feature.link.label }}
+              <VIcon size="16" aria-hidden="true">mdi-open-in-new</VIcon>
+            </a>
+          </div>
+        </div>
       </VContainer>
     </section>
 
@@ -1215,23 +1121,13 @@
     <!-- CTA Section -->
     <section class="cta-section on-dark">
       <VContainer>
-        <VRow justify="center" align="center">
-          <VCol cols="12" md="8" class="text-center">
-            <h2 class="text-h6 text-sm-h4 font-weight-bold mb-4 text-white">
-              {{ t('consultCurrentQuotes') }}
-            </h2>
-            <VBtn
-              :to="localePath('/avanzado')"
-              color="white"
-              variant="elevated"
-              size="x-large"
-              class="text-primary font-weight-bold"
-            >
-              <VIcon start>mdi-chart-line</VIcon>
-              {{ t('viewAdvanced') }}
-            </VBtn>
-          </VCol>
-        </VRow>
+        <div class="closing-row">
+          <h2 class="cu-section-title cta-title text-white">{{ t('consultCurrentQuotes') }}</h2>
+          <VBtn :to="localePath('/avanzado')" color="primary" size="large" class="cu-cta-btn">
+            <VIcon start>mdi-chart-line</VIcon>
+            {{ t('viewAdvanced') }}
+          </VBtn>
+        </div>
       </VContainer>
     </section>
   </div>
@@ -1316,7 +1212,7 @@ interface Feature {
   title: string
   description: string
   icon: string
-  color: string
+  link?: { href: string; label: string }
 }
 
 // Composables
@@ -1922,42 +1818,55 @@ const steps = computed<Step[]>(() => [
 ])
 
 // Features
+/**
+ * The anchor's full text («Prex: cotización y sucursales hoy») stays in the link for a screen reader
+ * and for the crawler; on screen only the name is drawn. The heading over the list already says what
+ * each one opens, and the same five words written 48 times hid the names.
+ */
+const hubLinks = computed(() =>
+  hubCasas.value.map(casa => {
+    const anchor = t('home.casaHubAnchor', { casa: casa.name })
+    const at = Math.max(0, anchor.indexOf(casa.name))
+    return {
+      ...casa,
+      before: anchor.slice(0, at),
+      after: anchor.slice(at + casa.name.length),
+    }
+  })
+)
+
 const features = computed<Feature[]>(() => [
   {
     title: t('feature1Title'),
     description: t('feature1Description'),
     icon: 'mdi-clock-outline',
-    color: 'green',
   },
   {
     title: t('feature2Title'),
     description: t('feature2Description'),
     icon: 'mdi-bank-outline',
-    color: 'blue',
   },
   {
     title: t('feature3Title'),
     description: t('feature3Description'),
     icon: 'mdi-currency-usd',
-    color: 'orange',
   },
   {
     title: t('feature4Title'),
     description: t('feature4Description'),
     icon: 'mdi-heart-outline',
-    color: 'red',
   },
   {
     title: t('feature5Title'),
     description: t('feature5Description'),
     icon: 'mdi-api',
-    color: 'indigo',
+    link: { href: 'https://api.cambio-uruguay.com/api-docs', label: t('apiDocumentation') },
   },
   {
     title: t('feature6Title'),
     description: t('feature6Description'),
     icon: 'mdi-github',
-    color: 'grey',
+    link: { href: 'https://github.com/eduair94/cambio-uruguay', label: t('viewRepository') },
   },
 ])
 
@@ -3031,8 +2940,6 @@ useSeoMeta({
 .hero-content {
   position: relative;
   z-index: 1;
-  max-width: 760px;
-  margin: 0 auto;
 }
 
 /* Staggered hero entrance — pure CSS so it runs on first paint (SSR-safe, no
@@ -3063,22 +2970,17 @@ useSeoMeta({
 }
 
 .hero-title {
-  font-size: clamp(2rem, 5.2vw, 3.35rem);
-  line-height: 1.12;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-  margin: 0 auto 1rem;
+  margin: 0 auto 16px;
   color: var(--ink);
 }
 
 .hero-subtitle {
-  font-size: clamp(1rem, 1.6vw, 1.18rem);
+  font-size: var(--cu-font-lead);
   line-height: 1.6;
   font-weight: 400;
   color: var(--ink-soft);
   max-width: 56ch;
-  margin: 0 auto 1.5rem;
+  margin: 0 auto 24px;
 }
 
 .hero-trust {
@@ -3091,13 +2993,31 @@ useSeoMeta({
   margin-right: auto;
 }
 
-/* Secondary hero band: SEO answer + savings + share, de-emphasized. */
+/* Secondary hero band: SEO answer and share at the left, the savings card at the right, on the
+   converter's own width. It was a 720 px column under a 1180 px card. */
 .hero-secondary {
-  max-width: 720px;
-  margin: 2.25rem auto 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+  margin-top: 40px;
+  display: grid;
+  gap: 24px;
+}
+
+@media (min-width: 960px) {
+  .hero-secondary {
+    grid-template: 'answer savings' auto 'actions savings' 1fr / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .hero-answer {
+    grid-area: answer;
+  }
+
+  .hero-savings {
+    grid-area: savings;
+  }
+
+  .hero-actions {
+    grid-area: actions;
+    align-self: start;
+  }
 }
 
 .channel-filter__hint {
@@ -3125,8 +3045,8 @@ useSeoMeta({
 
 .hero-answer {
   color: var(--ink-soft);
-  font-size: 0.92rem;
-  line-height: 1.7;
+  font-size: var(--cu-font-secondary);
+  line-height: 1.6;
   text-align: left;
   background: var(--tint);
   border: 1px solid var(--hairline);
@@ -3139,7 +3059,7 @@ useSeoMeta({
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 1rem;
 }
 
@@ -3174,8 +3094,6 @@ useSeoMeta({
 /* A solid surface over the engraving, Overlay Depth shadow (DESIGN.md → Elevation). */
 .exchange-card {
   position: relative;
-  max-width: 720px;
-  margin: 0 auto 1.5rem;
   text-align: left;
   background: var(--surface) !important;
   border: 1px solid var(--hairline);
@@ -3185,7 +3103,7 @@ useSeoMeta({
 
 .amount-input {
   .v-field__input {
-    font-size: 1.2em;
+    font-size: var(--cu-font-title);
     font-weight: 500;
   }
 }
@@ -3260,12 +3178,6 @@ useSeoMeta({
    Below lg the two .converter-col stack (cols=12), so this only reshapes wide
    screens — filling the width instead of a narrow centred column. */
 @media (min-width: 1280px) {
-  .hero-content {
-    max-width: 1180px;
-  }
-  .exchange-card {
-    max-width: 1180px;
-  }
   .converter-col--result {
     border-left: 1px solid var(--hairline);
   }
@@ -3421,7 +3333,7 @@ useSeoMeta({
     align-items: center;
 
     .amount-text {
-      font-size: 1.4em;
+      font-size: var(--cu-font-stat);
       font-weight: 600;
       color: white;
 
@@ -3431,7 +3343,7 @@ useSeoMeta({
     }
 
     .currency-name {
-      font-size: 0.9em;
+      font-size: var(--cu-font-list);
       color: #b0bec5;
       margin-top: 4px;
     }
@@ -3439,7 +3351,7 @@ useSeoMeta({
 
   .rate-info {
     .rate-text {
-      font-size: 0.9em;
+      font-size: var(--cu-font-list);
       color: #81c784;
       font-weight: 500;
     }
@@ -3470,21 +3382,21 @@ useSeoMeta({
   }
 
   .conversion-result .conversion-display .amount-text {
-    font-size: 1.2em;
+    font-size: var(--cu-font-title);
     overflow-wrap: anywhere;
   }
 
   .conversion-result .conversion-display .currency-name {
-    font-size: 0.8em;
+    font-size: var(--cu-font-meta);
     overflow-wrap: anywhere;
     hyphens: auto;
   }
 }
 
-/* At 320-399 px a side column is ~83-100 px: "$ 4.050,00" at 1.2em is ~89 px. */
+/* At 320-399 px a side column is ~83-100 px: "$ 4.050,00" at 20px is ~93 px. */
 @media (max-width: 399.98px) {
   .conversion-result .conversion-display .amount-text {
-    font-size: 1.05em;
+    font-size: var(--cu-font-body);
   }
 }
 
@@ -3517,7 +3429,7 @@ useSeoMeta({
 
     .rate-name {
       color: #e0e0e0;
-      font-size: 0.8em;
+      font-size: var(--cu-font-meta);
     }
 
     .rate-value {
@@ -3563,7 +3475,7 @@ useSeoMeta({
       .rate-name {
         grid-column: 2;
         grid-row: 1;
-        font-size: 0.9375rem;
+        font-size: var(--cu-font-secondary);
         font-weight: 600;
         line-height: 1.3;
       }
@@ -3638,23 +3550,20 @@ useSeoMeta({
 /* ...and the section is the only thing that pads: Vuetify's VContainer adds 16 px above and below
    its content, which put every gap at 2 × pad + 32 (81 px on a phone, 113 on a desktop, measured).
    Its side padding stays: that is the page gutter. */
-.home-container > section:not(.hero-section) > :deep(.v-container:not(.donation-card)),
+.home-container > section:not(.hero-section) > :deep(.v-container),
 .home-container > .home-slot {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-/* Two blocks that brought 24 px of their own to the gap: the donation strip's margin (its
-   hairline and the 24 px under it stay; nothing sits below its text) and the pillar article's
-   closing list (`mb-6`, an !important utility). */
-.home-container > section > :deep(.donation-card) {
-  margin-block: 0;
-  padding-bottom: 0;
+/* One column for the whole page, the site's own (`.layout-tail`: 1224 px of content plus the 16 px
+   gutter). Vuetify capped each section at 1400 px, the two slots at nothing, and six sections took
+   a 10/8 column inside: five left edges at 1920 px (measured 2026-12-22). */
+.home-container > section > :deep(.v-container),
+.home-container > .home-slot {
+  max-width: 1256px;
 }
-.pillar-article > :last-child,
-.pillar-article > :last-child > li:last-child {
-  margin-bottom: 0 !important;
-}
+
 .home-container > .home-slot {
   padding-block: var(--section-pad) !important;
 }
@@ -3680,33 +3589,6 @@ useSeoMeta({
   background: var(--tint);
   border-top: 1px solid var(--hairline);
   border-bottom: 1px solid var(--hairline);
-}
-
-/* Shared section headings. Left-aligned on the column's edge, like the rest of the site: only the
-   hero is centred, so the page stops reading as a stack of centred posters. */
-.section-head {
-  text-align: left;
-}
-
-.section-title {
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-  color: var(--ink);
-}
-
-.section-subtitle {
-  color: var(--ink-soft);
-  font-size: 1rem;
-  line-height: 1.6;
-  max-width: 60ch;
-  margin: 0;
-}
-
-.text-center > .section-subtitle {
-  margin-inline: auto;
 }
 
 /* ---- Top Exchange Houses: rate-forward ranked cards ---- */
@@ -3792,7 +3674,7 @@ useSeoMeta({
 }
 
 .house-rate {
-  font-size: 1.6rem;
+  font-size: var(--cu-font-stat);
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -3873,33 +3755,71 @@ useSeoMeta({
   color: rgb(var(--v-theme-link));
 }
 
-/* ---- Pillar prose ---- */
-.pillar-article {
-  line-height: 1.85;
-  color: var(--ink-soft);
+/* ---- Pillar prose: three short pieces side by side, each at a readable measure ---- */
+.pillar-grid,
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 32px 40px;
 }
 
-.pillar-article :deep(h3) {
+.pillar-grid h3 {
+  margin: 0 0 8px;
   color: var(--ink);
-  margin-bottom: 0.9rem;
 }
 
-.pillar-text {
-  font-size: 1.05rem;
-  line-height: 1.85;
+.pillar-grid p,
+.tips-list {
+  margin: 0;
   color: var(--ink-soft);
+  font-size: var(--cu-font-body);
+  line-height: 1.6;
 }
 
 .tips-list {
-  list-style: none;
+  display: grid;
+  gap: 12px;
 }
 
-/* ---- Internal-link + feature cards ---- */
+.tips-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.tips-list .v-icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* ---- Why us: six facts under a hairline. They were six icon tiles that looked like links. ---- */
+.feature-grid {
+  gap: 24px 40px;
+}
+
+.feature-item {
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.feature-item p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: var(--cu-font-list);
+  line-height: 1.6;
+}
+
+.feature-item__link {
+  gap: 4px;
+  margin-top: 8px;
+  font-size: var(--cu-font-list);
+}
+
+/* ---- Internal-link cards ---- */
 /* Left-aligned records with the icon at text size in the link ink. They were centred tiles with
    a 48 px icon in five unrelated colors: the icon-tile grid DESIGN.md names as a substitute for
-   information. Tonal at rest; only the ones that are links answer the pointer. */
-.internal-link-card,
-.feature-card {
+   information. */
+.internal-link-card {
   background: var(--surface) !important;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-md) !important;
@@ -3908,8 +3828,7 @@ useSeoMeta({
     border-color 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
 
-.internal-link-card:hover,
-.feature-card.cursor-pointer:hover {
+.internal-link-card:hover {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
   border-color: rgba(var(--v-theme-primary), 0.45);
 }
@@ -3924,41 +3843,39 @@ useSeoMeta({
   color: var(--ink);
 }
 
-.link-card__icon,
-.feature-card__icon {
+.link-card__icon {
   flex: none;
   color: rgb(var(--v-theme-link));
 }
 
-.cursor-pointer {
-  cursor: pointer;
-}
-
-/* Casa hub links: a wrapped list of text links, not cards. They exist to pass
-   link equity to /casa/[origin] and to be readable, so they stay light. */
+/* Casa hub links: an index of names in columns, not 48 pills. They exist to pass link equity to
+   /casa/[origin] and to be found at a glance. */
 .casa-hubs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 0 24px;
 }
 
 .casa-hub-link {
-  border: 1px solid var(--hairline);
-  border-radius: 8px;
-  color: inherit;
-  font-size: 0.875rem;
-  padding: 0.375rem 0.75rem;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--hairline);
+  color: rgb(var(--v-theme-link));
+  font-size: var(--cu-font-list);
+  line-height: 1.4;
   text-decoration: none;
-  transition:
-    border-color 0.2s ease,
-    background-color 0.2s ease;
 }
 
-.casa-hub-link:hover,
-.casa-hub-link:focus-visible {
-  background: rgba(var(--v-theme-primary), 0.08);
-  border-color: rgba(var(--v-theme-primary), 0.45);
+.casa-hub-link:hover {
+  border-bottom-color: currentColor;
+}
+
+@media (min-width: 960px) {
+  .casa-hubs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 /* ---- CTA: the closing slab ---- */
@@ -3968,26 +3885,62 @@ useSeoMeta({
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  text-align: center;
+  width: min(100% - 32px, 1224px);
+  margin: 0 auto var(--section-pad);
   background: #121a2e;
-  border-radius: 16px;
-  margin: 0 16px var(--section-pad);
-  box-shadow: 16px 24px 48px rgba(0, 0, 0, 0.28);
+  border-radius: var(--radius-lg);
+}
+
+/* Not `cta-*`: critical.css darkens `.text-white` under any such class in light mode. */
+.closing-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+}
+
+.cta-title {
+  max-width: 40ch;
+  margin: 0;
+  text-wrap: balance;
+}
+
+@media (min-width: 960px) {
+  .cta-section > :deep(.v-container) {
+    padding-inline: 40px;
+  }
+
+  .closing-row {
+    flex-wrap: nowrap;
+  }
 }
 
 .cta-section::before {
   content: '';
   position: absolute;
   z-index: -1;
-  left: 0;
-  right: 0;
-  bottom: -8px;
+  inset: auto 0 -8px;
   height: 200px;
   background-color: #64b5f6;
   opacity: 0.22;
-  -webkit-mask: url('/img/grabados/rambla.webp') center bottom / auto 100% no-repeat;
-  mask: url('/img/grabados/rambla.webp') center bottom / auto 100% no-repeat;
+  /* The second mask clears the left of the slab: ink never runs behind a line of text. */
+  -webkit-mask:
+    url('/img/grabados/rambla.webp') right bottom / auto 100% no-repeat,
+    linear-gradient(90deg, transparent 45%, #000 75%);
+  -webkit-mask-composite: source-in;
+  mask:
+    url('/img/grabados/rambla.webp') right bottom / auto 100% no-repeat,
+    linear-gradient(90deg, transparent 45%, #000 75%);
+  mask-composite: intersect;
   pointer-events: none;
+}
+
+/* A phone stacks the button under the title: the band stays behind the button. */
+@media (max-width: 599.98px) {
+  .cta-section::before {
+    height: 96px;
+  }
 }
 
 /* ---- Accessibility ---- */
@@ -4012,11 +3965,6 @@ useSeoMeta({
   .house-cta {
     opacity: 1;
     transform: none;
-  }
-
-  .cta-section {
-    margin-inline: 8px;
-    border-radius: 16px;
   }
 }
 
@@ -4047,9 +3995,6 @@ useSeoMeta({
 }
 
 .nearby-finder-title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
   text-wrap: balance;
   max-width: 24ch;
   color: var(--ink);
@@ -4119,7 +4064,6 @@ useSeoMeta({
 
 .v-theme--light .home-container .house-card:hover,
 .v-theme--light .home-container .internal-link-card:hover,
-.v-theme--light .home-container .feature-card.cursor-pointer:hover,
 .v-theme--light .home-container .best-rates-card .rate-item:hover {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15) !important;
 }

@@ -1,44 +1,40 @@
 <template>
   <section v-reveal class="reviews-section py-8 py-sm-12">
     <VContainer>
-      <HomeSectionHeading :title="t('reviews.title')" :subtitle="t('reviews.subtitle')" centered />
+      <HomeSectionHeading :title="t('reviews.title')" :subtitle="t('reviews.subtitle')" />
 
-      <VRow justify="center">
-        <VCol cols="12" md="10" lg="8">
-          <IntersectionWrapper root-margin="200px" show-placeholder>
-            <template #placeholder>
-              <VSkeletonLoader
-                type="ossein"
-                :height="TRUSTPILOT_WIDGET_HEIGHT"
-                rounded="lg"
-                boilerplate
-                class="reviews-skeleton"
-              />
-            </template>
+      <IntersectionWrapper root-margin="200px" show-placeholder>
+        <template #placeholder>
+          <VSkeletonLoader
+            type="ossein"
+            :height="TRUSTPILOT_WIDGET_HEIGHT"
+            rounded="lg"
+            boilerplate
+            class="reviews-skeleton"
+          />
+        </template>
 
-            <ClientOnly>
-              <iframe
-                class="reviews-widget"
-                :src="widgetUrl"
-                :title="t('reviews.a11yRegion')"
-                :height="TRUSTPILOT_WIDGET_HEIGHT"
-                loading="eager"
-              />
-              <template #fallback>
-                <VSkeletonLoader
-                  type="ossein"
-                  :height="TRUSTPILOT_WIDGET_HEIGHT"
-                  rounded="lg"
-                  boilerplate
-                  class="reviews-skeleton"
-                />
-              </template>
-            </ClientOnly>
-          </IntersectionWrapper>
-        </VCol>
-      </VRow>
+        <ClientOnly>
+          <iframe
+            class="reviews-widget"
+            :src="widgetUrl"
+            :title="t('reviews.a11yRegion')"
+            :height="TRUSTPILOT_WIDGET_HEIGHT"
+            loading="eager"
+          />
+          <template #fallback>
+            <VSkeletonLoader
+              type="ossein"
+              :height="TRUSTPILOT_WIDGET_HEIGHT"
+              rounded="lg"
+              boilerplate
+              class="reviews-skeleton"
+            />
+          </template>
+        </ClientOnly>
+      </IntersectionWrapper>
 
-      <div class="d-flex justify-center flex-wrap ga-3 mt-6 cu-actions">
+      <div class="d-flex flex-wrap ga-3 mt-6 cu-actions">
         <VBtn
           :href="TRUSTPILOT_REVIEW_URL"
           target="_blank"

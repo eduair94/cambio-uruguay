@@ -1,14 +1,9 @@
 <template>
   <section v-reveal class="ecosystem-section py-8 py-sm-10">
     <VContainer>
-      <HomeSectionHeading
-        :title="t('ecosystem.title')"
-        :subtitle="t('ecosystem.subtitle')"
-        centered
-        wide
-      />
+      <HomeSectionHeading :title="t('ecosystem.title')" :subtitle="t('ecosystem.subtitle')" />
 
-      <ul class="ecosystem-list">
+      <ul class="cu-list-reset ecosystem-list">
         <li v-for="link in ECOSYSTEM_LINKS" :key="link.id" class="ecosystem-item">
           <NuxtLink v-if="link.internal" :to="localePath(link.url)" class="ecosystem-link">
             <VIcon size="18" class="ecosystem-icon">{{ link.icon }}</VIcon>
@@ -41,14 +36,9 @@ const localePath = useLocalePath()
 
 <style scoped>
 .ecosystem-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
-  max-width: 860px;
+  gap: 8px;
 }
 
 .ecosystem-item {
@@ -60,10 +50,11 @@ const localePath = useLocalePath()
 .ecosystem-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.95rem;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
   line-height: 1;
   color: rgba(255, 255, 255, 0.92);
@@ -106,12 +97,5 @@ const localePath = useLocalePath()
 .v-theme--light .ecosystem-link:focus-visible {
   outline: 2px solid #1d4ed8;
   outline-offset: 2px;
-}
-
-@media (max-width: 600px) {
-  .ecosystem-link {
-    font-size: 0.78rem;
-    padding: 0.4rem 0.75rem;
-  }
 }
 </style>
