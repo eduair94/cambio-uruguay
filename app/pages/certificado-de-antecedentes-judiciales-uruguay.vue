@@ -373,10 +373,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.caj-page {
-  max-width: 1180px;
-}
-
 .caj-lead {
   margin-top: 0;
   line-height: 1.65;

@@ -401,9 +401,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.first-rental {
-  max-width: 1080px;
-}
 .first-rental p {
   margin: 12px 0 0;
   line-height: 1.65;

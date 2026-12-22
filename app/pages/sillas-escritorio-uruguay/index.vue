@@ -1063,8 +1063,6 @@ useHead(() => ({
   --positive: #35d07f;
   --neutral: #7d8aa3;
   --negative: #ff655d;
-  max-width: 1240px;
-  margin: 0 auto;
 }
 
 .chair-hero {
@@ -1971,14 +1969,11 @@ h1 {
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
   text-decoration: none;
-  transition:
-    border-color 160ms ease,
-    transform 160ms ease;
+  transition: border-color 160ms ease;
 }
 
 .offer:hover {
   border-color: rgb(var(--v-theme-primary));
-  transform: translateX(3px);
 }
 
 .offer__channel {

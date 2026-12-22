@@ -430,10 +430,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.apo-page {
-  max-width: 1180px;
-}
-
 .apo-lead {
   margin-top: 0;
   line-height: 1.65;

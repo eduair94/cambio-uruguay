@@ -728,10 +728,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.chair-detail {
-  max-width: 1100px;
-}
-
 .detail-head {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);

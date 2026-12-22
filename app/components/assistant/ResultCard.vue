@@ -82,14 +82,11 @@ const ariaLabel = computed(() =>
   color: rgb(var(--v-theme-on-surface));
   text-decoration: none;
   overflow: hidden;
-  transition:
-    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 /* Sólo con puntero que flota: en el teléfono el toque dejaba la tarjeta levantada al volver. */
 @media (hover: hover) {
   .result-card:hover {
-    transform: translateY(-3px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
   }
   .v-theme--dark .result-card:hover {
@@ -238,10 +235,5 @@ const ariaLabel = computed(() =>
 .source {
   margin-left: auto;
   flex-shrink: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .result-card:hover {
-    transform: none;
-  }
 }
 </style>

@@ -62,6 +62,22 @@ export interface MonopatinModelHistoryPoint {
   n: number
 }
 
+/**
+ * La ficha que publica la marca (`ModelBrandSheet`, classes/movilidad/specs/brandSheets.ts): los
+ * `fields` de la ficha salen de ella y no de los avisos.
+ */
+export interface MovilidadBrandSheet {
+  brand: string
+  url: string
+  readAt: string
+  fields: MonopatinConsensusField[]
+  /** Con asistencia al pedaleo; si está, `rangeKm` es la autonomía sólo con acelerador. */
+  rangeAssistKm: number | null
+  /** El extremo bajo del tiempo de carga; el alto es `chargeHours`. */
+  chargeHoursMin: number | null
+  frame: string | null
+}
+
 /** Espejo de `MovilidadModelDoc` (classes/movilidad/models/build.ts). */
 export interface MonopatinModelDoc {
   slug: string
@@ -75,6 +91,8 @@ export interface MonopatinModelDoc {
   newBand: MonopatinModelBand | null
   usedBand: MonopatinModelBand | null
   specs: MonopatinConsensus | null
+  /** Ausente en un documento guardado antes del 22/12/2026. */
+  brandSheet?: MovilidadBrandSheet | null
   fichas: number
   listings: number
   sellers: number
@@ -102,6 +120,8 @@ export interface MonopatinModelSummary {
   listings: number
   indexable: boolean
   specs: MonopatinConsensusValues | null
+  /** Sólo si la ficha de la marca la separa de la de acelerador (`MovilidadBrandSheet`). */
+  rangeAssistKm?: number | null
 }
 
 /** `GET /api/movilidad/modelos/<slug>`. */
@@ -149,6 +169,7 @@ export function monopatinModelSummary(doc: MonopatinModelDoc): MonopatinModelSum
     listings: doc.listings,
     indexable: Boolean(doc.indexable),
     specs: doc.specs?.values ?? null,
+    rangeAssistKm: doc.brandSheet?.rangeAssistKm ?? null,
   }
 }
 
@@ -428,7 +449,8 @@ export const MONOPATIN_VARIANT_LABEL: Readonly<Record<string, string>> = {
 }
 
 export interface MonopatinSpecTableRow {
-  key: MonopatinConsensusField
+  /** Un campo del consenso, o uno que sólo trae la ficha de la marca. */
+  key: MonopatinConsensusField | 'rangeAssistKm' | 'frame'
   label: string
   value: string
   /** "5 de 5 fichas", "Las fichas no coinciden", o null con una sola ficha. */

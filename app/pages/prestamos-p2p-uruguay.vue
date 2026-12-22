@@ -897,10 +897,6 @@ useHead(() => ({
   }
 }
 
-.p2p-page {
-  max-width: 1180px;
-}
-
 .measure {
   max-width: 72ch;
 }

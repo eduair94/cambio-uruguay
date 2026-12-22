@@ -1,6 +1,6 @@
 <template>
   <VContainer class="py-8">
-    <VRow justify="center">
+    <VRow justify="center" class="cu-form-column">
       <VCol cols="12" md="7" lg="6">
         <VAlert
           v-if="banner"

@@ -375,10 +375,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.aduana-faq-page {
-  max-width: 1120px;
-}
-
 .faq-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);

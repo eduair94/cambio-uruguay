@@ -378,9 +378,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.mutualista-cost-page {
-  max-width: 1180px;
-}
 .mutualista-cost-page p,
 .mutualista-cost-page h1,
 .mutualista-cost-page h2,

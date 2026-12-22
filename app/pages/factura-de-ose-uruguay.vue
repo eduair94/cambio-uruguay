@@ -340,9 +340,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.ose-page {
-  max-width: 1180px;
-}
 /* Vuetify 4 no resetea el `margin-block` de los bloques de texto y acá el gap lo declara el autor:
    sin esto, cada `<p>` que sigue a un hermano se abre 1em por su cuenta. */
 .section-intro {

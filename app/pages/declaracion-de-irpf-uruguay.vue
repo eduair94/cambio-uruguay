@@ -968,10 +968,6 @@ useHead(() => ({
 .is-next td {
   background: rgba(var(--v-theme-success), 0.1);
 }
-
-.irpf-page {
-  max-width: 1180px;
-}
 .ok-card {
   border-color: rgba(var(--v-theme-success), 0.45);
 }

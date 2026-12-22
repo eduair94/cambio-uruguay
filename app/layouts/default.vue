@@ -603,8 +603,7 @@ useSchemaOrg([
   letter-spacing: 0.01em;
   transition:
     background-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
+    color 0.2s ease;
 }
 
 /* Tighten the leading icon's gap inside nav buttons to reclaim width. */
@@ -614,7 +613,6 @@ useSchemaOrg([
 
 .nav-btn:hover {
   background-color: rgba(var(--v-theme-on-surface), 0.08) !important;
-  transform: translateY(-1px);
 }
 
 /* Active route: tinted pill + accent underline so the current section reads
@@ -916,54 +914,62 @@ useSchemaOrg([
   max-width: 72ch;
 }
 
-/* Reading column: the page uses the column the layout gives it (reported 2026-12-01 on
-   /tarjetas-de-debito-uruguay/oca-blue, «quedó súper chico»).
+/* Reading column: one width for every page, and the layout is the only one that sets it.
    1. Vuetify caps `.v-container` by VIEWPORT (700/1000/1400/2000 px), not by the column it sits
-      in: between 1145 and 1544 px a page was 1000 px inside the 1256 px frame, its edges off from
-      the blocks the layout appends after it. The frame (`.container_custom`, 1280) already caps
-      the page, so the page container fills it.
-   2. ~50 pages wrap their content in ONE centred column sized for that full-width container
-      (`<VRow justify="center"><VCol md="10" lg="8|9">`). Next to the desktop rail the reading
-      column is ~900 px and those spans left 621–700 px with a strip of nothing beside the ad.
-      There a lone centred column takes the whole reading column, which is already a reading
-      width. Without the rail (1256 px) the same spans keep their 837–942 px.
-   In `vuetify-overrides` (after Vuetify's components, before its utilities): a page that sets its
-   own width on purpose still wins. SIN scope: the containers and columns are the page's.
-   `npm run audit:column` measures every template; tests/unit/readingColumn.test.ts keeps this. */
+      in. The frame (`.container_custom`, 1280) already caps the page, so the page fills it and its
+      edges meet the blocks the layout appends after it.
+   2. ~50 pages wrap their content in ONE centred column (`<VRow justify="center"><VCol md="10"
+      lg="8|9">`), 837–942 px inside a 1224 px frame. That lone column takes the whole width, with or
+      without the ad rail. Its text keeps the site's measure (72ch, as `.cu-prose`).
+      A page that is one short form and nothing else says so with `cu-form-column` on the row.
+   Until 2026-12-21 a page could still set its own `max-width`: 125 did, with 20 different values
+   (720 to 1440), so each page had its own edges. tests/unit/pageWidth.test.ts now fails on one, and
+   `npm run audit:column` measures the rendered edges. SIN scope: the containers and columns are the
+   page's. In `vuetify-overrides`: after Vuetify's components, before its utilities. */
 @layer vuetify-overrides.cu-frame {
   .container_custom > .v-container,
   .container_custom > :not(.v-container) > .v-container {
     max-width: none;
   }
-  @media (min-width: 1280px) {
-    .container_custom--rail
-      > .v-container
-      > .v-row:is(.justify--center, .justify-center)
-      > .v-col:only-child,
-    .container_custom--rail
-      > :not(.v-container)
-      > .v-container
-      > .v-row:is(.justify--center, .justify-center)
-      > .v-col:only-child {
-      flex: 0 0 100%;
-      max-width: 100%;
-    }
-    /* Sin anuncios no hay riel al lado: la columna centrada conserva su ancho de siempre desde
-       el primer cuadro (`revert-layer` = lo que decía Vuetify antes de esta capa). */
-    html[data-cu-adfree]
-      .container_custom--rail
-      > .v-container
-      > .v-row:is(.justify--center, .justify-center)
-      > .v-col:only-child,
-    html[data-cu-adfree]
-      .container_custom--rail
-      > :not(.v-container)
-      > .v-container
-      > .v-row:is(.justify--center, .justify-center)
-      > .v-col:only-child {
-      flex: revert-layer;
-      max-width: revert-layer;
-    }
+  .container_custom
+    > .v-container
+    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
+    > .v-col:only-child,
+  .container_custom
+    > :not(.v-container)
+    > .v-container
+    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
+    > .v-col:only-child {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+  .container_custom
+    > .v-container
+    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
+    > .v-col:only-child
+    :where(p, blockquote, ul:not([class]), ol:not([class])),
+  .container_custom
+    > :not(.v-container)
+    > .v-container
+    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
+    > .v-col:only-child
+    :where(p, blockquote, ul:not([class]), ol:not([class])) {
+    max-width: 72ch;
+  }
+}
+@layer vuetify-overrides.cu-reset {
+  .container_custom
+    > .v-container
+    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
+    > .v-col:only-child
+    :where(p.text-center, .text-center p),
+  .container_custom
+    > :not(.v-container)
+    > .v-container
+    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
+    > .v-col:only-child
+    :where(p.text-center, .text-center p) {
+    margin-inline: auto;
   }
 }
 </style>

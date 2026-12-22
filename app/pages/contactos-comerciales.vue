@@ -242,7 +242,6 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .commercial-contacts {
-  max-width: 1100px;
   padding-top: 32px;
   padding-bottom: 48px;
 }

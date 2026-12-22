@@ -127,7 +127,6 @@ function apply(zones: RentalZonePreferences) {
 </script>
 <style scoped>
 .rental-zones-page {
-  max-width: 1240px;
   padding: 20px 16px 32px;
 }
 .barrio-pages {

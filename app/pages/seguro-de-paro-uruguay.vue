@@ -580,10 +580,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.paro-page {
-  max-width: 1180px;
-}
-
 /* El acento va en el borde COMPLETO, no en un tab lateral: estas tarjetas ya traen borde propio
    y superponerle una barra de color gruesa de un lado las despega del resto del sitio. */
 .warn-card {
