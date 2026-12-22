@@ -960,13 +960,10 @@ useHead(() => ({
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
-  transition:
-    border-color 0.15s ease,
-    transform 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 .topic-card:hover {
   border-color: rgb(var(--v-theme-link));
-  transform: translateY(-2px);
 }
 .v-theme--light .topic-card {
   background: #fff;
@@ -998,7 +995,6 @@ useHead(() => ({
   .topic-card,
   .topic-card:hover {
     transition: none;
-    transform: none;
   }
 }
 </style>

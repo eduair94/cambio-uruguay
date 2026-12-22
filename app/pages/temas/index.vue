@@ -135,12 +135,7 @@ useHead({
 <style scoped>
 .tema-card {
   text-decoration: none;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.tema-card:hover {
-  transform: translateY(-3px);
+  transition: box-shadow 0.2s ease;
 }
 .tema-title {
   line-height: 1.4;

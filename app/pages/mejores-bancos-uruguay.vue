@@ -1300,12 +1300,10 @@ useHead(() => ({
   text-align: left;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   transition:
-    transform 0.16s ease,
     border-color 0.16s ease,
     box-shadow 0.16s ease;
 }
 .tile:hover {
-  transform: translateY(-2px);
   border-color: rgba(var(--v-theme-primary), 0.7);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
 }
@@ -1557,12 +1555,9 @@ useHead(() => ({
 .cross-link {
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
-  transition:
-    transform 0.16s ease,
-    border-color 0.16s ease;
+  transition: border-color 0.16s ease;
 }
 .cross-link:hover {
-  transform: translateY(-3px);
   border-color: rgba(var(--v-theme-primary), 0.6);
 }
 

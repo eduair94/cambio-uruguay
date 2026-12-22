@@ -618,10 +618,6 @@ useHead(() => ({
 /* Income idea cards */
 .calc-card {
   text-decoration: none;
-  transition: transform 0.2s ease;
-}
-.calc-card:hover {
-  transform: translateY(-2px);
 }
 
 .idea-specs {
@@ -688,9 +684,5 @@ useHead(() => ({
 
 .cross-link {
   text-decoration: none;
-  transition: transform 0.2s ease;
-}
-.cross-link:hover {
-  transform: translateY(-2px);
 }
 </style>

@@ -614,7 +614,7 @@ scale is restored in `legacy-vuetify.css`, so stock Vuetify components keep thei
 ### Shadow Vocabulary
 
 - **Quiet Lift** (`0 6px 16px rgba(0, 0, 0, 0.35)` dark / `0 6px 16px rgba(0, 0, 0, 0.15)` light):
-  interactive cards and compact menus, paired with a −3px `translateY` on hover.
+  interactive cards and compact menus. The shadow answers the pointer; the card does not move.
 - **Overlay Depth** (`0 16px 40px rgba(0, 0, 0, 0.32)`): dark menus and dialogs; light mode uses a
   softer `rgba(20, 25, 40, 0.14)`.
 - **Feature Cast** (`16px 24px 48px rgba(0, 0, 0, 0.28)`): the offset cast under an authored feature
@@ -624,6 +624,12 @@ scale is restored in `legacy-vuetify.css`, so stock Vuetify components keep thei
 
 **The Flat Until Needed Rule.** Content cards are tonal at rest. Depth arrives when a surface can be
 opened, moved, selected, or hovered.
+
+**The Still Card Rule.** Nothing moves under the pointer: a hovered card, row, chip or button never
+changes position or size (owner, 2026-12-21: the jump "looks horrible"). A surface that opens
+something answers with its border, tint or shadow; one that is not a link answers with nothing. A
+detail inside it may move (an arrow, the zoom of a photo in its frame).
+`app/tests/unit/noHoverLift.test.ts` enforces it.
 
 **The Offset And Blur Rule.** Every shadow carries both an offset and a blur. A zero-offset colored
 halo is decoration, not depth.
@@ -877,7 +883,7 @@ Paths: components under `app/components/`, primitives in `app/assets/css/primiti
 - **Shape:** Compact Vuetify controls (4px radius) with at least a 40px visual height.
 - **Primary:** Action Blue, white text, a clear verb, uppercase (`.v-btn` casing is restored) at
   weight 600.
-- **Hover / Focus:** 150–200ms tonal or lift response; `:focus-visible` always shows the 2px Action
+- **Hover / Focus:** 150–200ms tonal response; `:focus-visible` always shows the 2px Action
   Blue outline with a 2px offset from `critical.css`.
 - **Ghost:** Transparent, using the theme's accessible link blue.
 - **Padding:** a button keeps Vuetify's own inline padding for its size (8/12/16/20/24px). The
