@@ -64,7 +64,7 @@ export function momentumChip(
   const pct =
     m.direction === 'flat'
       ? ''
-      : ` ${Math.abs(m.changePct).toLocaleString(locale, { maximumFractionDigits: 2 })}%`
+      : ` ${Math.abs(m.changePct).toLocaleString(locale, { maximumFractionDigits: 2 })}${locale.startsWith('en') ? '' : '\u00A0'}%`
   return { color, icon, label: `${word}${pct} ${t('dolarHoy.vsYesterday')}` }
 }
 

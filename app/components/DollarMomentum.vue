@@ -2,7 +2,7 @@
   <DollarMomentumSkeleton>
     <template v-if="!pending" #default>
       <div class="d-flex align-center ga-4 flex-wrap">
-        <div>
+        <div class="text-start">
           <div class="text-caption text-grey">
             {{ $t('dolarHoy.buy') }} / {{ $t('dolarHoy.sell') }}
           </div>
