@@ -8,7 +8,7 @@
  * Lo que cada fuente puede afirmar se dice tal cual: una tarifa relevada tiene mueble, fuente y
  * fecha; el precio de un aviso es "el que puso el anunciante"; un negocio de Google trae su
  * puntuación con la fecha de lectura. El teléfono de Google se pide al tocar "Ver teléfono" y no
- * se guarda (server/utils/armadorContact.ts).
+ * se guarda (server/utils/googlePlaceContact.ts).
  */
 import {
   ARMADOR_ITEM_LABEL,
@@ -176,46 +176,9 @@ const hasMore = computed(
     props.entry.services.length > 1
 )
 
-// Teléfono de Google, en vivo.
-type ContactState = 'idle' | 'loading' | 'done' | 'error' | 'limited'
-const contactState = ref<ContactState>('idle')
-const contact = ref<{
-  phone: string | null
-  internationalPhone: string | null
-  website: string | null
-} | null>(null)
-const NO_PHONE = 'Google no publica un teléfono para este negocio.'
 const AD_NOTE = 'Lo que puso el anunciante; no dice de qué mueble.'
 const SYMBOLIC_NOTE = 'El aviso muestra un monto simbólico.'
 const tariffSource = computed(() => props.entry.prices[0]?.sourceUrl ?? props.entry.url)
-const contactTel = computed(() =>
-  contact.value?.phone ? telHref(contact.value.internationalPhone ?? contact.value.phone) : ''
-)
-const contactMessage = computed(() =>
-  contactState.value === 'error'
-    ? 'No pudimos consultar a Google ahora; abrí la ficha en Maps.'
-    : contactState.value === 'limited'
-      ? 'Muchas consultas seguidas: probá en un minuto.'
-      : ''
-)
-
-async function loadContact() {
-  if (!props.entry.placeId || contactState.value === 'loading') return
-  contactState.value = 'loading'
-  try {
-    const body = await $fetch<{
-      ok: boolean
-      phone: string | null
-      internationalPhone: string | null
-      website: string | null
-    }>(`/api/armadores/contacto/${encodeURIComponent(props.entry.placeId)}`)
-    contact.value = body
-    contactState.value = body.ok ? 'done' : 'error'
-  } catch (error) {
-    contactState.value =
-      (error as { statusCode?: number })?.statusCode === 429 ? 'limited' : 'error'
-  }
-}
 </script>
 
 <template>
@@ -316,38 +279,10 @@ async function loadContact() {
         <VIcon size="18" aria-hidden="true">{{ action.icon }}</VIcon>
         {{ action.label }}
       </a>
-      <template v-if="canLookupPhone">
-        <VBtn
-          v-if="contactState !== 'done'"
-          variant="text"
-          color="primary"
-          class="cu-btn-flush text-none"
-          :loading="contactState === 'loading'"
-          prepend-icon="mdi-phone-outline"
-          @click="loadContact"
-        >
-          Ver teléfono
-        </VBtn>
-        <span v-else-if="contact" class="ar-row__contact">
-          <a v-if="contact.phone" :href="contactTel" class="ar-row__link">
-            <VIcon size="18" aria-hidden="true">mdi-phone-outline</VIcon> {{ contact.phone }}
-          </a>
-          <a
-            v-if="contact.website"
-            :href="contact.website"
-            target="_blank"
-            rel="noopener nofollow"
-            class="ar-row__link"
-          >
-            Sitio
-          </a>
-          <span v-if="!contact.phone && !contact.website" class="ar-row__muted">{{
-            NO_PHONE
-          }}</span>
-          <span class="ar-row__attribution">Datos de Google Maps</span>
-        </span>
-        <span v-if="contactMessage" class="ar-row__muted" role="status">{{ contactMessage }}</span>
-      </template>
+      <DirectoryGooglePhone
+        v-if="canLookupPhone"
+        :endpoint="`/api/armadores/contacto/${encodeURIComponent(entry.placeId!)}`"
+      />
     </div>
 
     <CollapsibleSection v-if="hasMore" class="ar-row__more" :title="moreTitle">
@@ -468,9 +403,6 @@ async function loadContact() {
   align-items: center;
   font-size: 0.875rem;
 }
-.ar-row__actions .v-btn {
-  min-height: 44px;
-}
 .ar-row__link {
   display: inline-flex;
   gap: 4px;
@@ -480,16 +412,6 @@ async function loadContact() {
   font-weight: 600;
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
-}
-.ar-row__contact {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
-  align-items: center;
-}
-.ar-row__attribution {
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  font-size: 0.75rem;
 }
 .ar-row__price {
   display: grid;

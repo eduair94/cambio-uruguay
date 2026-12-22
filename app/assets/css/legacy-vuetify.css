@@ -439,10 +439,15 @@
  * The end side keeps its padding so the box stays symmetric around the label.
  * `--cu-btn-pad` mirrors VBtn.css (`padding: 0 <n>` per `--size-*`).
  *
+ * VBtn caps itself at `max-width: 100%`. A parent that shrinks to fit is as wide as the
+ * button MINUS the negative margin, so that cap was one padding too short and a two-word
+ * label broke in two ("Ver / teléfono" on the breakers' cards). The cap gets it back.
+ *
  * Regression check: `node scripts/btn-overflow-audit.mjs` reports FLUSH for any
  * non-icon button whose inner run (icon + label) gets within 8px of its edge. */
 .cu-btn-flush {
   --cu-btn-pad: 16px;
+  max-width: calc(100% + var(--cu-btn-pad));
   margin-inline-start: calc(-1 * var(--cu-btn-pad));
 }
 
