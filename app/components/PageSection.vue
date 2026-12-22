@@ -16,7 +16,7 @@
 -->
 <template>
   <section :id="id" class="mb-10">
-    <h2 class="cu-section-title mb-2">
+    <h2 class="cu-section-title" :class="intro || $slots.intro ? 'mb-2' : 'mb-4'">
       <slot name="title">{{ title }}</slot>
     </h2>
     <p v-if="intro || $slots.intro" class="text-medium-emphasis mb-4">

@@ -24,7 +24,7 @@
     >
       <SurfaceCard v-for="item in RENT_CREDIT_REQUIREMENTS" :key="item.id">
         <div class="d-flex flex-wrap align-center ga-2 mb-2">
-          <h3 class="text-subtitle-1 font-weight-bold">{{ item.label }}</h3>
+          <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ item.label }}</h3>
           <VChip :color="BASIS_COLOR[item.basis]" size="small" variant="tonal">
             {{ RENT_CREDIT_BASIS_LABEL[item.basis] }}
           </VChip>
@@ -75,7 +75,7 @@
     >
       <SurfaceCard v-for="step in RENT_CREDIT_RATE_HISTORY" :key="step.id" :accent="step.current">
         <div class="d-flex flex-wrap align-center ga-2 mb-2">
-          <h3 class="text-subtitle-1 font-weight-bold">{{ step.percent }} %</h3>
+          <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ step.percent }} %</h3>
           <VChip v-if="step.current" color="primary" size="small" variant="tonal">Vigente</VChip>
         </div>
         <p>{{ step.since }}</p>
