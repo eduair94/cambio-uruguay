@@ -96,6 +96,8 @@ export async function readGooglePlaces(options: {
   searches?: readonly GoogleSearch[];
   fetcher?: Fetcher;
   pageDelayMs?: number;
+  /** Radio de cada búsqueda. El de armadores es de barrio; el de una ciudad del interior, mayor. */
+  radiusM?: number;
 }): Promise<{ places: GooglePlace[]; calls: number; failed: number }> {
   const base = options.base.replace(/\/+$/, "");
   const fetcher = options.fetcher ?? defaultFetcher;
@@ -104,7 +106,7 @@ export async function readGooglePlaces(options: {
   let failed = 0;
   for (const search of options.searches ?? GOOGLE_SEARCHES) {
     if (calls && options.pageDelayMs !== 0) await new Promise(resolve => setTimeout(resolve, options.pageDelayMs ?? 400));
-    const params = `query=${encodeURIComponent(search.query)}&location=${encodeURIComponent(`${search.lat},${search.lng}`)}&radius=${GOOGLE_RADIUS_M}&language=es&region=uy`;
+    const params = `query=${encodeURIComponent(search.query)}&location=${encodeURIComponent(`${search.lat},${search.lng}`)}&radius=${options.radiusM ?? GOOGLE_RADIUS_M}&language=es&region=uy`;
     calls++;
     const body = await fetcher(`${base}/textsearch?${params}`);
     const { places, status } = placesFromTextSearch(body);

@@ -129,6 +129,11 @@ const RELEVADOS: Readonly<Record<string, Adapter>> = {
     )
     return cifra(data?.coverage?.total, data?.coverage?.generatedAt)
   },
+  async desarmaderos() {
+    // pages/desarmaderos-de-autos-uruguay.vue: "{{ entries.length }} desarmaderos y casas de autopartes".
+    const data = await get<{ entries?: unknown[]; readAt?: string } | null>('/api/desarmaderos')
+    return cifra(data?.entries?.length, data?.readAt)
+  },
   async cortacesped() {
     // pages/cortadoras-de-cesped-uruguay.vue imprime "{{ payload.total }} avisos" de la vista sin
     // filtros: la misma ruta, el mismo campo.

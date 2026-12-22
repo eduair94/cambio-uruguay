@@ -40,6 +40,7 @@ import { panelesSolaresGuide } from './guidePanelesSolares'
 import { cajaProfesionalesGuide } from './guideCajaProfesionales'
 import { bonosGlobalesGuide } from './guideBonosGlobales'
 import { periodoDePruebaGuide } from './guidePeriodoDePrueba'
+import { bajaVehiculoGuide } from './guideBajaVehiculo'
 import { lactanciaEnElTrabajoGuide } from './guideLactanciaEnElTrabajo'
 
 /** An optional comparison table rendered below a section's prose. */
@@ -1894,6 +1895,8 @@ export const guides: readonly Guide[] = [
   periodoDePruebaGuide,
   // Lactancia en el trabajo (Decreto 234/018, Ley 19.530, Ley 19.121 art. 12), 2026-12-21: datos en `utils/lactanciaEnElTrabajo.ts`.
   lactanciaEnElTrabajoGuide,
+  // Dar de baja un vehículo (cinco intendencias, SUCIVE 2027, Ley 16.871 art. 24), 2026-12-22: datos en `utils/bajaVehiculo.ts`.
+  bajaVehiculoGuide,
 ]
 
 /**
