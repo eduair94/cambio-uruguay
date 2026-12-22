@@ -122,10 +122,11 @@ describe('lo pintado arriba y lo excluido abajo son lo mismo', () => {
     }
   })
 
-  it('la sección de la tarjeta del pie no baja de 12 px (0,68rem daba 10,88 px)', () => {
-    const footer = read('components/RelatedPages.vue')
-    const rule = footer.match(/\.related-section\s*\{([^}]*)\}/)?.[1] ?? ''
-    expect(rule).toContain('font-size: 0.75rem')
-    expect(footer).not.toMatch(/font-size:\s*0\.68rem/)
+  it('la sección de cada fila del pie no baja de 12 px (0,68rem daba 10,88 px)', () => {
+    // La fila es de `LinkRows` desde el 2026-12-21: su segunda línea vive en records.css.
+    expect(read('components/RelatedPages.vue')).toMatch(/meta: t\(item\.sectionKey\)/)
+    const rule = read('assets/css/records.css').match(/\.cu-row__meta,[^{]*\{([^}]*)\}/)?.[1] ?? ''
+    const rem = Number(rule.match(/font-size:\s*([\d.]+)rem/)?.[1])
+    expect(rem).toBeGreaterThanOrEqual(0.75)
   })
 })

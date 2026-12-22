@@ -557,6 +557,8 @@ import {
 } from '~/utils/householdBills'
 import { formatUYU } from '~/utils/format'
 
+const localePath = useLocalePath()
+
 /** Potencias monofásicas habituales en un hogar. El cambio entre ellas no tiene costo. */
 const POTENCIA_OPTIONS = [1.4, 2.3, 3.5, 4.6, 5.7, 7, 9]
 
