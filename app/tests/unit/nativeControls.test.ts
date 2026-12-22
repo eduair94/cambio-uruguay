@@ -83,6 +83,10 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       1,
       'Campo trampa para bots (name="website", tabindex="-1", oculto): una persona nunca lo ve ni lo llena.',
     ],
+    'components/assistant/Attach.vue': [
+      1,
+      'Selector de archivos sin aspecto (hidden): lo abre el VBtn «Adjuntar una imagen» y nadie lo ve ni lo enfoca. VFileInput dibujaría un campo entero para esconderlo.',
+    ],
     'components/bankos/DiscountAlertsDialog.vue': [
       1,
       'Campo trampa para bots (name="website", fuera de pantalla y con tabindex="-1") del aviso de descuentos sin cuenta.',
@@ -133,6 +137,7 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       1,
       'Tarjeta de sugerencia entera clickeable (ícono, rubro y pregunta de hasta tres líneas) en la grilla de bienvenida.',
     ],
+    'components/assistant/Images.vue': [1, 'La foto que mandó el visitante, que abre el visor.'],
     'components/cars/compare/PriceChart.vue': [
       1,
       'Asa arrastrable con role="slider" dibujada sobre el gráfico.',
