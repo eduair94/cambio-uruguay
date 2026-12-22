@@ -289,7 +289,7 @@ const description =
 
 defineOgImageComponent('Cambio', {
   title: 'Cuánto sale el pasaporte uruguayo',
-  subtitle: 'Renovación $3.878, primera vez $5.630 — y el urgente, más del doble',
+  subtitle: 'Renovación $ 3.878, primera vez $ 5.630 — y el urgente, más del doble',
   tag: 'PASAPORTE',
 })
 

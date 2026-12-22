@@ -100,7 +100,7 @@ export const bajaVehiculoGuide: Guide = {
   faqs: [
     {
       q: '¿Cuánto cuesta dar de baja un auto en Uruguay?',
-      a: 'El trámite municipal es gratis en Montevideo, Maldonado y San José, y sale $145 en Lavalleja. Lo que puede salir caro es ponerse al día antes, porque piden patente y multas pagas. La comunicación al Registro de Automotores va con escribano, que cobra aparte.',
+      a: 'El trámite municipal es gratis en Montevideo, Maldonado y San José, y sale $ 145 en Lavalleja. Lo que puede salir caro es ponerse al día antes, porque piden patente y multas pagas. La comunicación al Registro de Automotores va con escribano, que cobra aparte.',
     },
     {
       q: '¿Puedo dar de baja un auto con deuda de patente?',

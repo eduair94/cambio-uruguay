@@ -161,22 +161,20 @@
             </div>
 
             <v-card-text>
-              <div class="chart-scroll">
-                <div class="chart-wrap">
-                  <ClientOnly>
-                    <LineChart
-                      :key="chartKey"
-                      :chart-data="chartData"
-                      :options="chartOptions"
-                      :aria-label="$t('compare.chartTitle', { currency: selectedCurrency })"
-                    />
-                    <template #fallback>
-                      <div class="d-flex align-center justify-center fill-height">
-                        <v-progress-circular indeterminate color="primary" />
-                      </div>
-                    </template>
-                  </ClientOnly>
-                </div>
+              <div class="chart-wrap">
+                <ClientOnly>
+                  <LineChart
+                    :key="chartKey"
+                    :chart-data="chartData"
+                    :options="chartOptions"
+                    :aria-label="$t('compare.chartTitle', { currency: selectedCurrency })"
+                  />
+                  <template #fallback>
+                    <div class="d-flex align-center justify-center fill-height">
+                      <v-progress-circular indeterminate color="primary" />
+                    </div>
+                  </template>
+                </ClientOnly>
               </div>
             </v-card-text>
           </v-card>
@@ -480,7 +478,7 @@ const chartOptions = computed(() => ({
   },
   scales: {
     x: {
-      ticks: { maxTicksLimit: 12 },
+      ticks: { maxTicksLimit: 12, maxRotation: 0, autoSkipPadding: 16 },
     },
     y: {
       ticks: {
@@ -614,16 +612,8 @@ useHead(() => ({
   min-width: 64px;
 }
 
-/* Horizontal scroll container for the chart: on narrow screens the inner wrap
-   keeps a minimum width so the line and its date ticks stay legible instead of
-   crushing together, and the user swipes sideways to read the rest. */
-.chart-scroll {
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-}
-
+/* The whole chart fits the screen, legend included: the axis drops dates before it
+   crowds them (`autoSkipPadding`), so there is nothing to swipe for. */
 .chart-wrap {
   position: relative;
   height: 420px;
@@ -646,8 +636,7 @@ useHead(() => ({
 
 @media (max-width: 600px) {
   .chart-wrap {
-    min-width: 560px;
-    height: 320px;
+    height: 360px;
   }
 }
 

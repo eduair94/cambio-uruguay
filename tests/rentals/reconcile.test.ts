@@ -321,6 +321,14 @@ describe("propertyFromRentalOffers", () => {
     expect(property.addressKey).not.toBe(previous.addressKey);
   });
 
+  it("keeps the presentation of an advert whose stored title still carried the seller's phone", () => {
+    const before = legacy({ title: "Alquiler disponible. Whatsapp 099 123 456" });
+    const today = legacy({ title: "Alquiler disponible" });
+    const previous = storedProperty({ title: before.title, department: "Canelones", propertyType: "casa", offers: [before] });
+    const same = propertyFromRentalOffers("old-key", [today], 40, { ...previous, bedrooms: null, bathrooms: null, area: null });
+    expect(same).toMatchObject({ key: "old-key", title: "Alquiler disponible", department: "Canelones", neighborhood: "Las Piedras" });
+  });
+
   it("does not turn an unknown legacy amenity or attribute into zero", () => {
     const detached = legacy({ title: "Alquiler disponible" });
     const property = propertyFromRentalOffers("key", [detached], 40);

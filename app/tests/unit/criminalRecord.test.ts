@@ -114,6 +114,6 @@ describe('la página sostiene lo que afirma', () => {
     // Los únicos pesos citables son los de la ficha del pasaporte, que SÍ los
     // publica en pesos y con fecha de vigencia.
     const pesos = CAJ_FAQS.flatMap(f => [...f.answer.matchAll(/\$\s?[\d.]+/g)].map(m => m[0]))
-    expect(pesos).toEqual(['$175', '$1.402'])
+    expect(pesos).toEqual(['$ 175', '$ 1.402'])
   })
 })

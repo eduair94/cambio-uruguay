@@ -15,7 +15,7 @@ export interface PropertySaleRentTexts {
   pct: string
   /** «bruto al año»: qué mide ese porcentaje. */
   pctLabel: string
-  /** «U$S 1.150»: el alquiler estimado de un mes, o de un enero. */
+  /** «US$ 1.150»: el alquiler estimado de un mes, o de un enero. */
   income: string
   /** «de alquiler por mes»: qué mide ese monto. */
   incomeLabel: string

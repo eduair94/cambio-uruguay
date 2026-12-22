@@ -228,7 +228,7 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
     comisionUyuNota:
       'Comisión de Retiro en Efectivo en Sucursales OCA: 0. Comisión Cajeros (por utilización de tarjetas en cajeros automáticos): 0.',
     comisionExteriorNota:
-      'Comisión de Retiro en Efectivo en el exterior: U$S 2,459 + IVA por transacción. Además, Comisión por utilización de la Tarjeta en el exterior: 2,44 % (IVA incluido).',
+      'Comisión de Retiro en Efectivo en el exterior: US$ 2,459 + IVA por transacción. Además, Comisión por utilización de la Tarjeta en el exterior: 2,44 % (IVA incluido).',
     teaAdelanto: 0.8,
     teaSaldos: 0.63,
     teaKind: 'tea-adelanto',
@@ -306,7 +306,7 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
       },
     ],
     lectura:
-      'Sí está publicado, pero no donde lo buscaste. El Manual de tarifas no lo trae: está en la Cartilla-Contrato de tarjeta de crédito. Y lo que dice es lo importante — la comisión es $0, pero la "Tasa de interés por adelantos de efectivo" es "Tasa máxima permitida" y se devenga "con cada adelanto realizado, entre la fecha de la transacción y el vencimiento del E/C". O sea: el tope legal del BCU, contando desde el día que sacaste la plata.',
+      'Sí está publicado, pero no donde lo buscaste. El Manual de tarifas no lo trae: está en la Cartilla-Contrato de tarjeta de crédito. Y lo que dice es lo importante — la comisión es $ 0, pero la "Tasa de interés por adelantos de efectivo" es "Tasa máxima permitida" y se devenga "con cada adelanto realizado, entre la fecha de la transacción y el vencimiento del E/C". O sea: el tope legal del BCU, contando desde el día que sacaste la plata.',
   },
   {
     id: 'bbva',
@@ -354,7 +354,7 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
     comisionUyuNota:
       'En sucursales BROU y RedBROU: "Se cobrarán intereses más IVA según la tasa vigente" (sin comisión aparte).',
     comisionExteriorNota:
-      'Local fuera del Banco u otra red de ATM, y en el exterior: U$S 1,75 más IVA + 0,33 % del adelanto.',
+      'Local fuera del Banco u otra red de ATM, y en el exterior: US$ 1,75 más IVA + 0,33 % del adelanto.',
     teaAdelanto: null,
     teaSaldos: 0.8,
     teaKind: 'tea-tarjeta',
@@ -384,7 +384,7 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
       },
     ],
     lectura:
-      'BROU no publica una tasa separada para el adelanto: publica una sola tasa de tarjeta de crédito, 80,00 % en pesos, sin IVA. Lo que sí separa es la comisión: gratis en su propia red, U$S 1,75 + IVA + 0,33 % si sacás en un cajero ajeno o afuera.',
+      'BROU no publica una tasa separada para el adelanto: publica una sola tasa de tarjeta de crédito, 80,00 % en pesos, sin IVA. Lo que sí separa es la comisión: gratis en su propia red, US$ 1,75 + IVA + 0,33 % si sacás en un cajero ajeno o afuera.',
   },
   {
     id: 'scotiabank',
@@ -838,7 +838,7 @@ export const PROS: readonly ProCon[] = Object.freeze([
   {
     text: 'En Uruguay la comisión suele ser cero',
     detail:
-      'Itaú publica $0 por adelanto en el país y OCA cobra 0 en sucursales y cajeros. En muchos países la comisión sola es 3–5 %; acá el costo está casi todo en la tasa.',
+      'Itaú publica $ 0 por adelanto en el país y OCA cobra 0 en sucursales y cajeros. En muchos países la comisión sola es 3–5 %; acá el costo está casi todo en la tasa.',
   },
   {
     text: 'Sale muchísimo menos que caer en mora',
@@ -945,7 +945,7 @@ export function buildFaqs(caps: AdvanceCapLabels): readonly AdvanceFaq[] {
     },
     {
       q: '¿Y si saco en un cajero que no es de mi banco?',
-      a: 'Ahí aparece la comisión que en Uruguay suele ser cero. BROU cobra <strong>U$S 1,75 + IVA + 0,33 %</strong> del adelanto si sacás fuera de su red o en el exterior, y OCA cobra <strong>U$S 2,459 + IVA</strong> por retiro en el exterior. Santander informa US$ 5 por extracción en cajeros ajenos, más la comisión de la red local del país donde estés.',
+      a: 'Ahí aparece la comisión que en Uruguay suele ser cero. BROU cobra <strong>US$ 1,75 + IVA + 0,33 %</strong> del adelanto si sacás fuera de su red o en el exterior, y OCA cobra <strong>US$ 2,459 + IVA</strong> por retiro en el exterior. Santander informa US$ 5 por extracción en cajeros ajenos, más la comisión de la red local del país donde estés.',
     },
     {
       q: '¿Cuál es la salida más barata si necesito pesos ya?',

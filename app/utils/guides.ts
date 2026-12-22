@@ -1566,7 +1566,7 @@ export const guides: readonly Guide[] = [
       },
       {
         heading: 'Taxis, maleteros y cuidacoches',
-        body: 'En los taxis no se acostumbra dejar propina; como mucho se redondea el importe hacia arriba. A los maleteros de hoteles o del aeropuerto, y a los cuidacoches (las personas que cuidan el auto en la calle), se les suele dar unos pocos pesos: del orden de $20 a $50 según el caso, un poco más de noche. No es obligatorio, pero es un gesto habitual y bien recibido.',
+        body: 'En los taxis no se acostumbra dejar propina; como mucho se redondea el importe hacia arriba. A los maleteros de hoteles o del aeropuerto, y a los cuidacoches (las personas que cuidan el auto en la calle), se les suele dar unos pocos pesos: del orden de $ 20 a $ 50 según el caso, un poco más de noche. No es obligatorio, pero es un gesto habitual y bien recibido.',
       },
       {
         heading: 'En cafés, mostradores y delivery',

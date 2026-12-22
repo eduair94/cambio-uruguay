@@ -64,7 +64,7 @@ describe('rentalShareText', () => {
         'es',
         translate('es')
       )
-    ).toBe('$ 42.000 + U$S 100 de gastos comunes por mes')
+    ).toBe('$ 42.000 + US$ 100 de gastos comunes por mes')
     // The reviewer's probe: a dollar rent without a rate (priceUyu 0) and $ 8.000 of gastos.
     expect(
       rentalShareText(
@@ -73,7 +73,7 @@ describe('rentalShareText', () => {
         'es',
         translate('es')
       )
-    ).toBe('U$S 1.000 + $ 8.000 de gastos comunes por mes')
+    ).toBe('US$ 1.000 + $ 8.000 de gastos comunes por mes')
     expect(
       rentalShareText(
         offer({ price: 1000, currency: 'USD', priceUyu: 0, commonExpenses: 8000 }),
@@ -81,7 +81,7 @@ describe('rentalShareText', () => {
         'en',
         translate('en')
       )
-    ).toBe('U$S 1,000 + $ 8,000 common expenses a month')
+    ).toBe('US$ 1,000 + $ 8,000 common expenses a month')
     for (const locale of ['es', 'en', 'pt'] as const)
       expect((rentalPageMessages[locale] as Record<string, string>).shareNoTotal, locale).toContain(
         '{expenses}'
@@ -96,7 +96,7 @@ describe('rentalShareText', () => {
         'es',
         translate('es')
       )
-    ).toBe('U$S 1.000 + $ 5.000 de gastos comunes = $ 45.000 por mes')
+    ).toBe('US$ 1.000 + $ 5.000 de gastos comunes = $ 45.000 por mes')
   })
 
   it('renders in English and Portuguese', () => {

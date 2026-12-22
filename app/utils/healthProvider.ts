@@ -66,6 +66,9 @@
 //     excepciones» y «en cualquier momento»
 //     https://www.impo.com.uy/bases/decretos/114-2023
 
+import { CPE_CURRENT, CPE_JAN_2026 } from './fonasaRefund'
+import { formatUYU } from './format'
+
 /** Fecha en que cada regla de este módulo se contrastó con las fuentes de arriba. */
 export const HEALTH_VERIFIED_AT = '2026-08-09'
 
@@ -398,14 +401,18 @@ export const LAST_PUBLISHED_REFUND: RefundExercise = Object.freeze({
  * y sustancialmente engañoso.
  */
 
-/** Costo Promedio Equivalente mensual del SNS. Decreto 317/025 art. 18. */
-export const CPE_MENSUAL = 6693
+/**
+ * Costo Promedio Equivalente mensual vigente. El valor y su decreto viven en `CPE_HISTORY`
+ * (`fonasaRefund.ts`): esta página repetía el de enero de 2026 ($ 6.693) cinco meses después de que
+ * el Decreto 163/026 lo llevara a $ 6.858, y dos páginas del sitio daban topes distintos.
+ */
+export const CPE_MENSUAL = CPE_CURRENT.monthly
 
-/** El CPE anterior, para que se vea el salto. */
+/** El CPE con la fórmula anterior, para que se vea el salto de enero de 2026. */
 export const CPE_MENSUAL_ANTERIOR = 4828
 
-/** Desde cuándo rige el CPE nuevo. */
-export const CPE_VIGENTE_DESDE = '2026-01-01'
+/** El primero con la fórmula nueva: el que se compara con el anterior. */
+export const CPE_MENSUAL_ENERO_2026 = CPE_JAN_2026.monthly
 
 /** El tope se calcula sobre el CPE incrementado en este porcentaje. */
 export const TOPE_UPLIFT_PCT = 25
@@ -481,7 +488,7 @@ export const REFUND_FACTS: readonly RefundFact[] = Object.freeze([
   {
     title: 'Desde 2026 el cálculo cambió y devuelve a menos gente',
     detail:
-      'Un decreto de fines de 2025 subió el CPE de $\u00A04.828 a $\u00A06.693, lo que sube el tope y deja a menos aportantes por encima de él. Los aportes de 2025 se devuelven con el régimen anterior; el cambio pega recién en la devolución de 2027.',
+      'Un decreto de fines de 2025 subió el CPE de $\u00A04.828 a $\u00A06.693, y el ajuste de julio lo llevó a $\u00A06.858, lo que sube el tope y deja a menos aportantes por encima de él. Los aportes de 2025 se devuelven con el régimen anterior; el cambio pega recién en la devolución de 2027.',
     icon: 'mdi-trending-down',
   },
   {
@@ -733,14 +740,13 @@ export const HEALTH_FAQ: readonly HealthFaq[] = Object.freeze([
   {
     question: '¿Cómo se calcula el tope por encima del cual hay devolución?',
     short: 'CPE mensual × personas que cubrís × 12 meses, más un 25 %.',
-    answer:
-      'El Costo Promedio Equivalente (CPE) es lo que el sistema considera que cuesta en promedio la cobertura de una persona. El tope anual de aporte personal se arma multiplicando ese CPE por la cantidad de personas que cubrís con tu aporte y por los doce meses, y agregándole un 25 %. Con el CPE de $ 6.693 que fija el Decreto 317/025, para una persona sola el tope anual da $ 100.395. Todo lo que aportaste por encima de eso es lo que se devuelve.',
+    answer: `El Costo Promedio Equivalente (CPE) es lo que el sistema considera que cuesta en promedio la cobertura de una persona. El tope anual de aporte personal se arma multiplicando ese CPE por la cantidad de personas que cubrís con tu aporte y por los doce meses, y agregándole un 25 %. Con el CPE vigente (${formatUYU(CPE_MENSUAL, 0)}, ${CPE_CURRENT.norm}), para una persona sola el tope anual da ${formatUYU(topeAnualAporte(1), 0)}. Todo lo que aportaste por encima de eso es lo que se devuelve.`,
   },
   {
     question: '¿Es cierto que desde 2026 devuelven a menos gente?',
     short: 'Sí: subió el CPE, sube el tope, y por lo tanto menos aportantes lo superan.',
     answer:
-      'A fines de 2025 se cambió por decreto la forma de calcular el CPE, que pasó de $ 4.828 a $ 6.693 desde el 1° de enero de 2026. Como el tope se calcula sobre el CPE, el tope sube y hay que haber aportado bastante más para que sobre algo. Dos aclaraciones importantes de plazos: la devolución por los aportes de 2025, que se cobra en 2026, se mantiene con el régimen anterior; el cambio recién impacta en la devolución de 2027, por los aportes de 2026. La estimación oficial es que se pasaría de unas 155.000 personas alcanzadas a unas 81.000.',
+      'A fines de 2025 se cambió por decreto la forma de calcular el CPE, que pasó de $ 4.828 a $ 6.693 desde el 1° de enero de 2026; el ajuste de cuotas de julio lo llevó a $ 6.858. Como el tope se calcula sobre el CPE, el tope sube y hay que haber aportado bastante más para que sobre algo. Dos aclaraciones importantes de plazos: la devolución por los aportes de 2025, que se cobra en 2026, se mantiene con el régimen anterior; el cambio recién impacta en la devolución de 2027, por los aportes de 2026. La estimación oficial es que se pasaría de unas 155.000 personas alcanzadas a unas 81.000.',
   },
   {
     question: '¿Qué pasa con mi mutualista si renuncio, me despiden o se me termina el paro?',

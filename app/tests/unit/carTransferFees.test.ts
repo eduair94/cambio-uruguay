@@ -68,7 +68,7 @@ describe('carTransferFees — la guía de transferencia dice lo mismo que el cat
   })
 
   it('el importe es el nacional y no un rango por departamento', () => {
-    expect(body).toContain('$1.779,52 en 2026 en cualquier departamento')
+    expect(body).toContain('$ 1.779,52 en 2026 en cualquier departamento')
     expect(body).toContain('Texto Ordenado del SUCIVE')
     for (const dept of carTransferOffModal()) {
       const viejo = `$${new Intl.NumberFormat('es-UY').format(dept.arancel)}`
@@ -239,8 +239,8 @@ describe('carTransferFees — los aranceles que imprime el snippet', () => {
     expect(sanJose?.arancel).toBe(Math.floor(CAR_TRANSFER_DIV_2022))
     expect(sanJose?.fichaUpdatedAt.startsWith('2022')).toBe(true)
     expect(CAR_TRANSFER_DIV_2022_SOURCE.quote).toContain('700x2,027491826= 1.419,24')
-    expect(CAR_TRANSFER_FEE_SPREAD_NOTE).toContain('$1.419,24')
-    expect(CAR_TRANSFER_FEE_SPREAD_NOTE).toContain('$1.779,52')
+    expect(CAR_TRANSFER_FEE_SPREAD_NOTE).toContain('$ 1.419,24')
+    expect(CAR_TRANSFER_FEE_SPREAD_NOTE).toContain('$ 1.779,52')
   })
 
   it('las dos excepciones son Canelones y San José, de mayor a menor', () => {
@@ -325,8 +325,8 @@ describe('carTransferFees — los requisitos comparados', () => {
 describe('carTransferFees — lo que se dice y lo que no', () => {
   it('el FAQ da el importe nacional y explica los números viejos sin presentarlos como precios', () => {
     const texto = CAR_TRANSFER_FAQ.map(f => `${f.question} ${f.answer}`).join(' ')
-    expect(texto).toContain('$1.779,52')
-    expect(texto).toContain('$1.780')
+    expect(texto).toContain('$ 1.779,52')
+    expect(texto).toContain('$ 1.780')
     expect(texto).toContain('SUCIVE')
     // La frase que la verificación encontró falsa no puede volver.
     expect(texto).not.toMatch(/cada una fija su arancel/i)

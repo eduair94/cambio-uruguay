@@ -160,7 +160,7 @@ export const IMPORT_PRODUCT_TYPES: ImportProductType[] = [
         // sacan del trámite a todo lo que funcione ÚNICAMENTE en 2,4/5,8 GHz con Wi-Fi
         // (802.11) o Bluetooth (802.15) — auriculares, mouse, smartwatch, cámaras. Un celular
         // transmite en espectro licenciado, así que no entra en la excepción.
-        note: 'Certificado previo de URSEC ($239, hasta 2 días hábiles) que se pide en la VUCE como persona física. No hace falta si el equipo funciona sólo con Wi-Fi o Bluetooth en 2,4/5,8 GHz.',
+        note: 'Certificado previo de URSEC ($ 239, hasta 2 días hábiles) que se pide en la VUCE como persona física. No hace falta si el equipo funciona sólo con Wi-Fi o Bluetooth en 2,4/5,8 GHz.',
         url: URSEC_URL,
       },
     ],

@@ -236,7 +236,7 @@ const MONOPATIN: TransportModeAssumptions = {
   label: 'Monopatín eléctrico',
   equipmentUyu: assumed(
     3000,
-    'Casco y candado. El casco medido (mediana $3.490) es de moto; uno de monopatín sale menos.'
+    'Casco y candado. El casco medido (mediana $ 3.490) es de moto; uno de monopatín sale menos.'
   ),
   paperworkUyu: figure(
     0,
@@ -321,14 +321,14 @@ const MOTO: TransportModeAssumptions = {
     '2026-09-22',
     'Medición propia sobre avisos de MercadoLibre Uruguay',
     'https://listado.mercadolibre.com.uy/casco-moto-homologado',
-    'Mediana de 43 avisos de casco homologado (p25 $2.777, p75 $7.800). Precio de mercado, no oficial.'
+    'Mediana de 43 avisos de casco homologado (p25 $ 2.777, p75 $ 7.800). Precio de mercado, no oficial.'
   ),
   paperworkUyu: figure(
     3304.82,
     '2026-01-09',
     'Intendencia de Montevideo — empadronamiento de vehículos',
     EMPADRONAMIENTO_URL,
-    'Una chapa matrícula más libreta de circulación. La libreta de conducir G1/G2 va aparte ($2.393 la primera vez).'
+    'Una chapa matrícula más libreta de circulación. La libreta de conducir G1/G2 va aparte ($ 2.393 la primera vez).'
   ),
   insuranceUyu: figure(2886, '2026-09-01', SOA_SOURCE, SOA_URL, SOA_NOTE),
   roadTaxUyu: null,
@@ -395,7 +395,7 @@ const AUTO: TransportModeAssumptions = {
     '2026-01-09',
     'Intendencia de Montevideo — empadronamiento de vehículos',
     EMPADRONAMIENTO_URL,
-    'Dos chapas matrícula más libreta de circulación. La libreta de conducir categoría A va aparte ($2.393 la primera vez).'
+    'Dos chapas matrícula más libreta de circulación. La libreta de conducir categoría A va aparte ($ 2.393 la primera vez).'
   ),
   insuranceUyu: figure(7238, '2026-09-01', SOA_SOURCE, SOA_URL, SOA_NOTE),
   roadTaxUyu: figure(
@@ -488,7 +488,7 @@ export const TRANSPORT_CONTEXT_FIGURES = {
     '2026-09-18',
     'Intendencia de Montevideo — licencia de conducir',
     'https://tramites.montevideo.gub.uy/tramites-y-tributos/solicitud/licencia-de-conducir-por-primera-vez-hasta-79-anos-categoria-a',
-    'Mismo precio para categoría A (auto) y G1/G2 (moto hasta 200 cc). Renovación: $1.082 hasta 5 años, $3.032 hasta 10.'
+    'Mismo precio para categoría A (auto) y G1/G2 (moto hasta 200 cc). Renovación: $ 1.082 hasta 5 años, $ 3.032 hasta 10.'
   ),
   licenciaG3: figure(
     21,
@@ -509,7 +509,7 @@ export const TRANSPORT_CONTEXT_FIGURES = {
     '2026-01-05',
     'Intendencia de Montevideo — tarifas del transporte colectivo',
     'https://montevideo.gub.uy/tipo/area-tematica/sistema-de-transporte-metropolitano/tarifas-del-transporte-colectivo-urbano',
-    'Con tarjeta STM. El boleto de 1 hora ($52) habilita dos ómnibus urbanos, tres en los puntos de intercambio.'
+    'Con tarjeta STM. El boleto de 1 hora ($ 52) habilita dos ómnibus urbanos, tres en los puntos de intercambio.'
   ),
   hurtoVehiculos: figure(
     13071,

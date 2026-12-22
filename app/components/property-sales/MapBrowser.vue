@@ -3,7 +3,7 @@
 
   Antes dibujaba 400 puntos mudos, sin filtros a mano, y el aviso elegido se abría debajo del
   mapa. Ahora:
-   - cada punto lleva su precio («U$S 173k») y los grupos van en un solo tono;
+   - cada punto lleva su precio («US$ 173k») y los grupos van en un solo tono;
    - a pantalla completa hay una barra con los filtros de la página (se abren encima del mapa),
      cuántos avisos se ven, los filtros puestos y el paso a la lista;
    - «Buscar en esta zona» pide los avisos de lo que hay en pantalla: una búsqueda con más avisos
@@ -361,7 +361,7 @@ const summary = computed(() => {
 // --- Los puntos --------------------------------------------------------------------------------
 const money = (point: PropertySaleMapPoint) =>
   propertySaleMoney(point.price.amount, point.price.currency, locale.value)
-/** Lo que anuncia un punto a quien no ve el mapa: «U$S 150.000 · Apartamento · 2 dormitorios · Cordón». */
+/** Lo que anuncia un punto a quien no ve el mapa: «US$ 150.000 · Apartamento · 2 dormitorios · Cordón». */
 function pointName(point: PropertySaleMapPoint): string {
   const rooms =
     point.bedrooms === 0

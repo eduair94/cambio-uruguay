@@ -198,7 +198,7 @@ export const CLONING_VECTORS: readonly CloningVector[] = Object.freeze([
     weight: 'frecuente',
     needs:
       'El plástico en la mano. Nada más, mientras cada compra quede por debajo del monto que no pide PIN.',
-    how: 'No es clonación: es tu tarjeta, funcionando. Importa porque el monto sin PIN está publicado y casi nadie lo sabe: en la MI BROU, las compras menores a $ 2.000 (o U$S 50) en modalidad sin contacto no piden el PIN; en la Tarjeta Joven, menores a $ 1.500 (o U$S 30). Varias compras chicas seguidas no piden nada.',
+    how: 'No es clonación: es tu tarjeta, funcionando. Importa porque el monto sin PIN está publicado y casi nadie lo sabe: en la MI BROU, las compras menores a $ 2.000 (o US$ 50) en modalidad sin contacto no piden el PIN; en la Tarjeta Joven, menores a $ 1.500 (o US$ 30). Varias compras chicas seguidas no piden nada.',
     stops: [
       'Bloquear desde la app en el minuto, no ir a la sucursal al otro día.',
       'El aviso por cada compra: es lo único que te avisa mientras pasa.',
@@ -472,7 +472,7 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
       limites: {
         state: 'parcial',
         detail:
-          'Publica topes de retiro del débito ($ 40.000 por día en Uruguay, U$S 500 en el exterior) y el aviso de viaje por eBROU, pero no un tope de compras por internet que el titular pueda bajar.',
+          'Publica topes de retiro del débito ($ 40.000 por día en Uruguay, US$ 500 en el exterior) y el aviso de viaje por eBROU, pero no un tope de compras por internet que el titular pueda bajar.',
         sources: [BROU_FAQ],
       },
       virtual: NO_PUBLICA('el sitio ni en la asistencia de BROU', BROU_FAQ),
@@ -649,7 +649,7 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
       limites: {
         state: 'parcial',
         detail:
-          'La cartilla de OCA Blue publica un tope diario fijo de compras locales e internacionales de $ 20.000 y U$S 500, que acota cuánto se puede gastar en un día si el número se escapa. Cuenta a medias porque es un techo del emisor, no un control tuyo: OCA no documenta forma de subirlo ni de bajarlo desde la app ni desde Mi Cuenta. El "aumento de límite" que sí documenta es otra cosa —el límite de crédito de la tarjeta de crédito, transitorio por 60 días—, no el tope diario del débito.',
+          'La cartilla de OCA Blue publica un tope diario fijo de compras locales e internacionales de $ 20.000 y US$ 500, que acota cuánto se puede gastar en un día si el número se escapa. Cuenta a medias porque es un techo del emisor, no un control tuyo: OCA no documenta forma de subirlo ni de bajarlo desde la app ni desde Mi Cuenta. El "aumento de límite" que sí documenta es otra cosa —el límite de crédito de la tarjeta de crédito, transitorio por 60 días—, no el tope diario del débito.',
         quote:
           '"Las compras locales e internacionales no podrán exceder los montos diarios de $20.000 y U$S500."',
         sources: [OCA_CARTILLA],
@@ -730,7 +730,7 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
       limites: {
         state: 'si',
         detail:
-          'El único emisor del cuadro que publica topes distintos por canal y deja moverlos: $ 30.000 o U$S 1.000 por día en compras presenciales y $ 15.000 o U$S 500 por internet, ampliables desde los parámetros de seguridad de la app. Bajar el de internet es, para el vector dominante, la defensa más directa que hay en plaza.',
+          'El único emisor del cuadro que publica topes distintos por canal y deja moverlos: $ 30.000 o US$ 1.000 por día en compras presenciales y $ 15.000 o US$ 500 por internet, ampliables desde los parámetros de seguridad de la app. Bajar el de internet es, para el vector dominante, la defensa más directa que hay en plaza.',
         sources: [MIDINERO_FUNC],
       },
       virtual: NO_PUBLICA('el sitio de Midinero', MIDINERO_FUNC),
@@ -1093,7 +1093,7 @@ export const CARD_COMMUNITY_CLAIMS: readonly CommunityClaim[] = Object.freeze([
     said: '«OCA, al menos con la Blue, no te deja aumentar el tope de uso diario. Me hicieron ir como 3 veces y no pude hacerlo.»',
     verdict: 'confirmado',
     found:
-      'Coincide con lo publicado: la cartilla de OCA Blue fija un tope diario de compras locales e internacionales de $ 20.000 y U$S 500, y OCA no documenta ninguna vía para moverlo desde la app ni desde Mi Cuenta. El «aumento de límite» que sí está documentado es el del límite de crédito de la tarjeta de crédito, transitorio por 60 días: otra cosa. Para el titular que quiere gastar más es una molestia; para esta página es un techo que acota cuánto se puede gastar en un día con un número robado, y por eso la casilla de límites pasó de «sin publicar» a «parcial».',
+      'Coincide con lo publicado: la cartilla de OCA Blue fija un tope diario de compras locales e internacionales de $ 20.000 y US$ 500, y OCA no documenta ninguna vía para moverlo desde la app ni desde Mi Cuenta. El «aumento de límite» que sí está documentado es el del límite de crédito de la tarjeta de crédito, transitorio por 60 días: otra cosa. Para el titular que quiere gastar más es una molestia; para esta página es un techo que acota cuánto se puede gastar en un día con un número robado, y por eso la casilla de límites pasó de «sin publicar» a «parcial».',
     sources: [OCA_CARTILLA],
   },
   {
@@ -1255,7 +1255,7 @@ export const CARD_SECURITY_FAQ: readonly CardSecurityFaq[] = Object.freeze([
     id: 'contactless-inseguro',
     question: '¿El sin contacto es más riesgoso que meter la tarjeta?',
     answer:
-      'No por la lectura, sí por el monto. Leer el chip a distancia no permite fabricar una copia que funcione. Lo que sí importa es que por debajo de cierto monto no se pide PIN: en la MI BROU, $ 2.000 o U$S 50; en la Tarjeta Joven, $ 1.500 o U$S 30. Si te roban la tarjeta, eso es lo que se puede gastar sin saber nada tuyo, varias veces.',
+      'No por la lectura, sí por el monto. Leer el chip a distancia no permite fabricar una copia que funcione. Lo que sí importa es que por debajo de cierto monto no se pide PIN: en la MI BROU, $ 2.000 o US$ 50; en la Tarjeta Joven, $ 1.500 o US$ 30. Si te roban la tarjeta, eso es lo que se puede gastar sin saber nada tuyo, varias veces.',
   },
   {
     id: 'primera-tarjeta',

@@ -819,12 +819,12 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     reputacion: 70,
     signals: [
       { label: 'TEA en pesos (manual de tarifas, ago. 2026)', value: '32–36%', tone: 'pos' },
-      { label: 'online sin papeles', value: 'hasta $300.000', tone: 'pos' },
-      { label: 'ingreso mínimo', value: '$23.000', tone: 'neutral' },
+      { label: 'online sin papeles', value: 'hasta $ 300.000', tone: 'pos' },
+      { label: 'ingreso mínimo', value: '$ 23.000', tone: 'neutral' },
     ],
     bestFor: 'Cliente de Itaú con el sueldo acreditado que necesita la plata el mismo día.',
     pros: [
-      'Hasta $300.000 se resuelven dentro de la app, sin presentar documentación ni pisar una sucursal.',
+      'Hasta $ 300.000 se resuelven dentro de la app, sin presentar documentación ni pisar una sucursal.',
       'Publica el manual de tarifas con la TEA por plazo y le pone fecha de versión.',
       'Su app es de las mejor puntuadas del sistema financiero uruguayo.',
     ],
@@ -878,7 +878,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     reputacion: 62,
     signals: [
       { label: 'gastos de otorgamiento', value: 'no cobra', tone: 'pos' },
-      { label: 'ingreso mínimo con haberes', value: '$7.500', tone: 'pos' },
+      { label: 'ingreso mínimo con haberes', value: '$ 7.500', tone: 'pos' },
       { label: 'TEA publicada (ni en la web ni en el tarifario)', value: 'ninguna', tone: 'neg' },
     ],
     bestFor:
@@ -886,7 +886,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     pros: [
       'No cobra gastos de otorgamiento ni de administración, algo poco común incluso entre bancos.',
       'El seguro de vida y desempleo va incluido en la cuota, no como un extra que aparece al final.',
-      'El piso de ingresos es de los más bajos de la banca: $7.500 líquidos acreditando haberes.',
+      'El piso de ingresos es de los más bajos de la banca: $ 7.500 líquidos acreditando haberes.',
     ],
     cons: [
       'Es el único banco grande que no publica la tasa en ningún lado: ni en la web, ni en el manual de tarifas.',
@@ -1068,7 +1068,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     ],
     cons: [
       'El 49% sin cuenta es tasa de financiera, no de banco: abrir la cuenta baja bastante el precio.',
-      'El tope de $315.000 es bajo para un banco.',
+      'El tope de $ 315.000 es bajo para un banco.',
       'El cambio de marca es reciente y la información pública todavía convive con la de HSBC.',
     ],
     verdict:
@@ -1249,7 +1249,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     publishesCft: false,
     clearing: 'no',
     clearingNote:
-      'No. Sus preguntas frecuentes listan los requisitos del préstamo: ingresos mínimos de $15.000 líquidos, seis meses de antigüedad laboral y "no figurar en el Clearing". Es un no explícito, pese a que varios comparadores la listan como flexible.',
+      'No. Sus preguntas frecuentes listan los requisitos del préstamo: ingresos mínimos de $ 15.000 líquidos, seis meses de antigüedad laboral y "no figurar en el Clearing". Es un no explícito, pese a que varios comparadores la listan como flexible.',
     minIncomeUyu: 15000,
     maxAmountUyu: 600000,
     maxTermMonths: 36,
@@ -1337,7 +1337,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     bestFor:
       'Quien tiene una marca en el Clearing o no puede documentar ingresos, y quiere una empresa grande detrás.',
     pros: [
-      'Publica un ejemplo completo —$500.000 en 42 cuotas, cuota y total financiado— que permite calcular el costo real.',
+      'Publica un ejemplo completo —$ 500.000 en 42 cuotas, cuota y total financiado— que permite calcular el costo real.',
       'Es la financiera más grande del país, del grupo Scotiabank, con más de 200.000 clientes y 37 sucursales.',
       'Atiende expresamente a quien está en el Clearing y a quien no tiene recibo de sueldo.',
     ],
@@ -1401,7 +1401,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
         tone: 'neg',
       },
       { label: 'lo que promete la página', value: '"la tasa más baja"', tone: 'neg' },
-      { label: 'monto máximo', value: '$600.000', tone: 'pos' },
+      { label: 'monto máximo', value: '$ 600.000', tone: 'pos' },
     ],
     bestFor: 'Quien ya va a simular de todos modos y quiere una marca grande y conocida.',
     pros: [
@@ -1473,7 +1473,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     pros: [
       'Publica sus cuatro tramos de tasa con la fecha de vigencia, algo que casi ninguna financiera hace.',
       'Contesta la pregunta del Clearing por escrito y sin rodeos, en dos páginas distintas de su sitio.',
-      'Bonifica el pago anticipado, presta a jubilados y pide apenas $10.000 de ingreso líquido.',
+      'Bonifica el pago anticipado, presta a jubilados y pide apenas $ 10.000 de ingreso líquido.',
     ],
     cons: [
       'El tramo chico llega a 129,9% + IVA, prácticamente pegado al tope de usura.',
@@ -1545,7 +1545,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     cons: [
       'El escalón peor llega a 130,1%, casi exactamente el tope legal: el perfil que más necesita el préstamo paga el máximo permitido.',
       'Pide no estar en el clearing, así que no es una salida para quien busca eso.',
-      'Seguro obligatorio del 0,25% mensual y tope de $150.000, bajo frente a las otras financieras.',
+      'Seguro obligatorio del 0,25% mensual y tope de $ 150.000, bajo frente a las otras financieras.',
     ],
     verdict:
       'Le reconocemos algo que casi nadie hace: poner por escrito toda la escala, de la mejor a la peor tasa, en vez de mostrar solo el "desde". Leerla es incómodo, y esa incomodidad es información — si tu perfil cae en la parte alta de la tabla, lo que estás por firmar cuesta más del doble del capital en tres años.',
@@ -1702,7 +1702,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     signals: [
       { label: 'TEA por tramo (vigencias 2025–2026)', value: '27,4–36,5% + IVA', tone: 'pos' },
       { label: 'presta con antecedentes, y lo publica', value: 'sí', tone: 'pos' },
-      { label: 'cuota social del socio integral', value: '$831/mes', tone: 'neg' },
+      { label: 'cuota social del socio integral', value: '$ 831/mes', tone: 'neg' },
       { label: 'según el antecedente puede pedir garantía', value: 'lo aclara', tone: 'neutral' },
     ],
     bestFor:
@@ -1713,7 +1713,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
       'Casi cien años de historia, 200.000 socios y una red de servicios (salud, turismo) más allá del crédito.',
     ],
     cons: [
-      'Hay que asociarse y pagar la cuota social: $831 por mes en la categoría integral, que es un costo fijo aunque no pidas nada.',
+      'Hay que asociarse y pagar la cuota social: $ 831 por mes en la categoría integral, que es un costo fijo aunque no pidas nada.',
       'Varias de sus tablas de tasas siguen publicadas con vigencia de 2025 aunque estemos en 2026.',
       'La queja que se repite no es la tasa sino la mecánica de la retención: gente que describe que le descuentan menos que la cuota por el tope sobre el sueldo, y que el saldo sigue generando intereses.',
       'No publica un tope de monto en pesos: todo se expresa como "hasta tres sueldos" o "hasta el 50% del líquido".',
@@ -1765,17 +1765,17 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     signals: [
       { label: 'TEA compensatoria (ago. 2026)', value: '25–32%', tone: 'pos' },
       { label: 'TEA moratoria', value: '37,5–44,5%', tone: 'neutral' },
-      { label: 'línea solo con cédula', value: '$5.000–$30.000', tone: 'pos' },
+      { label: 'línea solo con cédula', value: '$ 5.000–$ 30.000', tone: 'pos' },
     ],
     bestFor: 'Socio con ingreso comprobable que busca tasa de cooperativa sin pasar por un banco.',
     pros: [
       'Publica tasa compensatoria Y moratoria con rango y fecha, algo que ni los bancos hacen.',
       'Tasas de nivel bancario: 25% de piso, contra el 40–50% de cualquier financiera.',
-      'Tiene una línea chica solo con cédula, entre $5.000 y $30.000, para quien no puede documentar ingresos.',
+      'Tiene una línea chica solo con cédula, entre $ 5.000 y $ 30.000, para quien no puede documentar ingresos.',
     ],
     cons: [
       'No publica requisitos ni política de antecedentes: para saber si calificás hay que preguntar.',
-      'El caso de sobrecosto más citado del período es suyo: $100.000 a 48 cuotas terminando cerca de $210.000. El hilo no le dio la razón al prestatario —el contrato lo decía— pero el número es el que la gente recuerda.',
+      'El caso de sobrecosto más citado del período es suyo: $ 100.000 a 48 cuotas terminando cerca de $ 210.000. El hilo no le dio la razón al prestatario —el contrato lo decía— pero el número es el que la gente recuerda.',
       'Hay que asociarse, y la página de préstamos devuelve 404: todo termina en un simulador o un teléfono.',
     ],
     verdict:
@@ -1827,13 +1827,13 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     signals: [
       { label: 'TEA personas', value: '14,25–99%', tone: 'neutral' },
       { label: 'no cobra cargo por analizar la solicitud', value: 'declarado', tone: 'pos' },
-      { label: 'cuota social', value: '$450/mes', tone: 'neg' },
+      { label: 'cuota social', value: '$ 450/mes', tone: 'neg' },
     ],
     bestFor:
       'Monto grande a plazo largo, o alguien con un atraso menor que un banco ya no perdona.',
     pros: [
       'Es la única cooperativa de intermediación financiera que queda en Uruguay: la supervisa el BCU igual que a un banco.',
-      'Hasta $3.000.000 y 84 cuotas, los topes más altos y los plazos más largos del tablero.',
+      'Hasta $ 3.000.000 y 84 cuotas, los topes más altos y los plazos más largos del tablero.',
       'Declara no cobrar comisiones ni cargos por analizar la solicitud, y tiene líneas en UI desde 5,2%.',
     ],
     cons: [
@@ -1891,7 +1891,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     bestFor: 'Socio con convenio de retención en nómina.',
     pros: [
       'Con retención de haberes la tasa baja mucho respecto de la línea sin retención.',
-      'Más de 250.000 socios y "préstamos relámpago" desde $20.000.',
+      'Más de 250.000 socios y "préstamos relámpago" desde $ 20.000.',
       'El seguro de vida va incluido.',
     ],
     cons: [
@@ -1945,7 +1945,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
       'Trato de cooperativa chica, con la persona detrás del mostrador.',
     ],
     cons: [
-      'El tope de $60.000 y las 15 cuotas la dejan fuera de casi cualquier necesidad mediana.',
+      'El tope de $ 60.000 y las 15 cuotas la dejan fuera de casi cualquier necesidad mediana.',
       'El cobro es por descuento directo del salario, que es cómodo hasta el mes que no lo es.',
       'No publica cifras de costo financiero, algo llamativo en una entidad que presta.',
     ],
@@ -2016,7 +2016,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     name: 'Midinero',
     segment: 'fintech',
     identity: 'Emisora de dinero electrónico (red RedPagos)',
-    tagline: 'Hasta $250.000 sin banco, si cobrás el sueldo o el BPS por Midinero.',
+    tagline: 'Hasta $ 250.000 sin banco, si cobrás el sueldo o el BPS por Midinero.',
     teaPct: null,
     teaMaxPct: null,
     ivaOnInterest: true,
@@ -2039,7 +2039,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     membershipRequired: false,
     reputacion: 52,
     signals: [
-      { label: 'monto máximo', value: '$250.000', tone: 'pos' },
+      { label: 'monto máximo', value: '$ 250.000', tone: 'pos' },
       { label: 'requisito real', value: 'cobrar por Midinero', tone: 'neutral' },
       { label: 'TEA publicada', value: 'ninguna', tone: 'neg' },
     ],
@@ -2095,7 +2095,7 @@ export const LENDER_TIERLIST: readonly LenderEntity[] = Object.freeze([
     signals: [
       { label: 'dice prestar en el clearing', value: 'en su home', tone: 'pos' },
       { label: 'lo que publica como tasa', value: 'el tope del BCU', tone: 'neg' },
-      { label: 'monto máximo', value: '$160.000', tone: 'neutral' },
+      { label: 'monto máximo', value: '$ 160.000', tone: 'neutral' },
     ],
     bestFor: 'Compra en cuotas sin tarjeta, o un monto chico cuando el resto ya te dijo que no.',
     pros: [

@@ -342,7 +342,7 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'El IASS grava las jubilaciones y pensiones que superan un mínimo: hasta 108 BPC anuales está exento, y por encima paga 6%, 24% o 30% según la franja.',
-    body: 'Es el impuesto que pagan los pasivos (jubilados y pensionistas) sobre sus haberes, con una lógica de franjas parecida a la del IRPF (BPS, con BPC 2026 = $6.864). Las franjas se expresan en ingresos anuales: hasta 108 BPC está exento (lo que equivale a un mínimo no imponible mensualizado de 9 BPC); de 108 a 180 BPC se paga 6%; de 180 a 600 BPC, 24%; y por encima de 600 BPC, 30%. Cumple un rol de financiamiento de la seguridad social. Cuidado con las calculadoras que todavía circulan con las cifras viejas (mínimo de 96 BPC y primera franja del 10%): están desactualizadas.',
+    body: 'Es el impuesto que pagan los pasivos (jubilados y pensionistas) sobre sus haberes, con una lógica de franjas parecida a la del IRPF (BPS, con BPC 2026 = $ 6.864). Las franjas se expresan en ingresos anuales: hasta 108 BPC está exento (lo que equivale a un mínimo no imponible mensualizado de 9 BPC); de 108 a 180 BPC se paga 6%; de 180 a 600 BPC, 24%; y por encima de 600 BPC, 30%. Cumple un rol de financiamiento de la seguridad social. Cuidado con las calculadoras que todavía circulan con las cifras viejas (mínimo de 96 BPC y primera franja del 10%): están desactualizadas.',
     related: ['irpf', 'irpf-categoria-ii', 'bpc', 'dgi'],
   },
   {
@@ -564,7 +564,7 @@ export const glossary: readonly GlossaryTerm[] = [
       'El oro es un metal precioso que funciona como reserva de valor y activo de refugio; se cotiza por onza troy en dólares.',
     body: 'Además de su uso en joyería, el oro se opera como inversión y como refugio frente a la inflación y la incertidumbre. Su precio internacional se expresa en dólares por onza troy de oro puro (24 quilates) y, llevado a pesos uruguayos, depende tanto de esa cotización como del tipo de cambio del dólar. En Uruguay, el Banco República y algunas casas de cambio publican precios de compra y venta del oro.',
     example:
-      'Si la onza troy cotiza a USD 2.300 y el dólar está a $40, una onza equivale a unos $92.000 antes del spread de la casa.',
+      'Si la onza troy cotiza a USD 2.300 y el dólar está a $ 40, una onza equivale a unos $ 92.000 antes del spread de la casa.',
     related: ['onza-troy', 'quilate', 'moneda-refugio'],
   },
   {
@@ -638,7 +638,7 @@ export const glossary: readonly GlossaryTerm[] = [
       'El peso uruguayo (UYU) es la moneda oficial de Uruguay, emitida por el Banco Central del Uruguay.',
     body: 'El peso uruguayo es la moneda de curso legal de Uruguay; su código internacional es UYU y se representa con el símbolo $ (o $U). Lo emite el Banco Central del Uruguay (BCU) y se divide en 100 centésimos. El peso actual existe desde 1993, cuando reemplazó al "nuevo peso" quitándole tres ceros. Circulan billetes de 20, 50, 100, 200, 500, 1.000 y 2.000 pesos y monedas de 1, 2, 5, 10 y 50 pesos. Aunque el dólar se usa mucho para ahorrar y operar montos grandes, todos los precios, sueldos e impuestos se expresan en pesos.',
     example:
-      'Un café puede costar $120 (ciento veinte pesos uruguayos); 1 dólar equivale a unos $40.',
+      'Un café puede costar $ 120 (ciento veinte pesos uruguayos); 1 dólar equivale a unos $ 40.',
     related: ['divisa', 'casa-de-cambio', 'dolar-billete'],
   },
   {
@@ -754,7 +754,7 @@ export const glossary: readonly GlossaryTerm[] = [
       'El ficto del 20% es una base imponible presunta para calcular un incremento patrimonial: se toma el 20% del precio de venta como ganancia, lo que deja un impuesto efectivo del 2,4% del precio.',
     body: 'Como el IRPF sobre incrementos patrimoniales es del 12%, aplicar la base ficta del 20% del precio de venta deja un impuesto equivalente al 2,4% del precio. No es el régimen por defecto de la venta de valores: la regla general es la real —precio de venta menos costo fiscal actualizado, por 12%— y el ficto del 20% es obligatorio solo cuando no podés probar el costo, y opcional en casos puntuales (bienes anteriores a la Ley 18.083 y, desde 2026, bienes en el exterior mediante una opción anual en la declaración jurada). Con el costo documentado, el ficto puede salirte más caro que la regla real. Para inmuebles no rurales anteriores al 1/7/2007 existe un ficto distinto, del 15% del precio (1,8% efectivo).',
     example:
-      'Vendés acciones en $500.000 con un costo fiscal probado de $400.000: por la regla real pagás 12% de $100.000, o sea $12.000. Por el ficto del 20% pagarías 2,4% de $500.000, o sea $12.000 también; si tu costo fuera mayor, el ficto te saldría peor.',
+      'Vendés acciones en $ 500.000 con un costo fiscal probado de $ 400.000: por la regla real pagás 12% de $ 100.000, o sea $ 12.000. Por el ficto del 20% pagarías 2,4% de $ 500.000, o sea $ 12.000 también; si tu costo fuera mayor, el ficto te saldría peor.',
     related: ['incremento-patrimonial', 'irpf-categoria-i', 'step-up-2025'],
   },
 ] as const

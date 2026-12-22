@@ -13,7 +13,7 @@
         Hoy la diferencia entre lo que paga <strong>{{ headline.homeLabel }}</strong> por tu dólar
         ({{ money(headline.homeBuy) }}) y lo que paga <strong>{{ headline.viaLabel }}</strong> ({{
           money(headline.viaBuy)
-        }}) es de <strong>{{ money(headline.gap) }} por dólar</strong>. Sobre U$S 1.000 son
+        }}) es de <strong>{{ money(headline.gap) }} por dólar</strong>. Sobre US$ 1.000 son
         <strong>{{ formatUYU(headline.gap * 1000) }}</strong> antes de comisiones.
       </p>
     </header>
@@ -51,7 +51,7 @@
       </VRow>
       <p class="text-body-2 mb-0">
         O sea: la ruta es gratis <strong>en ese par y sólo en ese par</strong>. Desde cualquier otro
-        banco la ida cuesta lo que cobre ese banco y la vuelta cuesta $ 45 o U$S 1,90. Por eso esta
+        banco la ida cuesta lo que cobre ese banco y la vuelta cuesta $ 45 o US$ 1,90. Por eso esta
         página no dice «hacé esto»: pone la cuenta.
       </p>
       <p class="text-body-2 mt-3 mb-0">
@@ -711,7 +711,7 @@ const faq: FaqItem[] = [
     id: 'por-que-gratis',
     question: '¿Por qué Itaú no cobra por mandar plata a Prex?',
     answer:
-      'Porque su tarifario lo exonera con nombre propio: "Giros a IEDEs por canales digitales OCA Blue y PREX: Sin costo de forma ilimitada en cantidad y monto". A cualquier otra emisora de dinero electrónico la misma operación paga 0,85 % con un tope de $ 45 o U$S 1. Es una decisión comercial de Itaú, no una regla del sistema, y puede cambiar con 30 días de preaviso.',
+      'Porque su tarifario lo exonera con nombre propio: "Giros a IEDEs por canales digitales OCA Blue y PREX: Sin costo de forma ilimitada en cantidad y monto". A cualquier otra emisora de dinero electrónico la misma operación paga 0,85 % con un tope de $ 45 o US$ 1. Es una decisión comercial de Itaú, no una regla del sistema, y puede cambiar con 30 días de preaviso.',
   },
   {
     id: 'cuanto-ahorro',
@@ -729,13 +729,13 @@ const faq: FaqItem[] = [
     id: 'cuanto-tarda',
     question: '¿Cuánto tarda?',
     answer:
-      'Una transferencia inmediata liquida en segundos, pero no todas las instituciones la habilitan para cualquier monto: Scotiabank no admite giros instantáneos por encima de U$S 500 o $ 22.000, y OCA Blue tiene el mismo tope por transferencia. Por encima de esos importes se usa la transferencia común, que liquida por cámara del SPI en horario hábil.',
+      'Una transferencia inmediata liquida en segundos, pero no todas las instituciones la habilitan para cualquier monto: Scotiabank no admite giros instantáneos por encima de US$ 500 o $ 22.000, y OCA Blue tiene el mismo tope por transferencia. Por encima de esos importes se usa la transferencia común, que liquida por cámara del SPI en horario hábil.',
   },
   {
     id: 'limites',
     question: '¿Hay límites de monto?',
     answer:
-      'Sí, y son la restricción que menos se ve. Prex no admite cargas desde banco mayores a U$S 10.000 por día, con un acumulado de U$S 15.000 sin presentar información adicional. OCA Blue tiene un tope diario de transferencia de U$S 3.000. Ninguno de los dos aparece en la tarifa.',
+      'Sí, y son la restricción que menos se ve. Prex no admite cargas desde banco mayores a US$ 10.000 por día, con un acumulado de US$ 15.000 sin presentar información adicional. OCA Blue tiene un tope diario de transferencia de US$ 3.000. Ninguno de los dos aparece en la tarifa.',
   },
   {
     id: 'confiar-pizarra',
@@ -749,7 +749,7 @@ const faq: FaqItem[] = [
 // La respuesta va en la descripción; en el título se midió peor (fila comisiones-vuelve-al-titulo).
 const title = 'Comisiones de transferencia entre bancos'
 const description =
-  'Entre Itaú y Prex no se cobra nada; desde cualquier otro banco la vuelta a pesos cuesta $ 45 o U$S 1,90. El tarifario de cada uno, con la fila textual.'
+  'Entre Itaú y Prex no se cobra nada; desde cualquier otro banco la vuelta a pesos cuesta $ 45 o US$ 1,90. El tarifario de cada uno, con la fila textual.'
 const canonicalUrl = 'https://cambio-uruguay.com/comisiones-de-transferencia-uruguay'
 
 useSeoMeta({

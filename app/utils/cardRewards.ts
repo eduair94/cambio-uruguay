@@ -228,7 +228,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 80,
     },
     rationale:
-      'Combinación más equilibrada del set: acumulación confirmada de 1 punto por $100 con 1 punto = $1 (~1% líquido tratado como dinero) y la red de descuentos automáticos mejor documentada del país, con días, topes y vigencia hasta el 30/4/2027 publicados por el emisor (sube descuentos a 86). Costo también confirmado y más barato de lo que se creía en la gama de entrada. Bajan canje y flexibilidad al verificarse la letra chica: mínimo de 400 puntos, compra en los últimos 7 días y vencimiento a 24 meses.',
+      'Combinación más equilibrada del set: acumulación confirmada de 1 punto por $ 100 con 1 punto = $ 1 (~1% líquido tratado como dinero) y la red de descuentos automáticos mejor documentada del país, con días, topes y vigencia hasta el 30/4/2027 publicados por el emisor (sube descuentos a 86). Costo también confirmado y más barato de lo que se creía en la gama de entrada. Bajan canje y flexibilidad al verificarse la letra chica: mínimo de 400 puntos, compra en los últimos 7 días y vencimiento a 24 meses.',
     verified: true,
   },
   {
@@ -243,7 +243,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     earnRateNote:
       'Bases vigentes desde el 1 de enero de 2026: por operaciones mayores a $U 90 y menores a $U 900 se genera 1 Punto; por operaciones de $U 900 o más se generan 15 Puntos cada $U 900, sin prorrateo. Ya no existe la tasa vieja de "1 punto cada $600" ni el "puntito" de 0,1 punto. Pagando con tarjetas de débito o crédito Club Card emitidas por Scotiabank Uruguay S.A. se acumula el doble. El retorno efectivo no cambió —15 puntos de $U 1 sobre $U 900 son ~1,67% base y ~3,33% con Club Card—: lo que cambió es la unidad de medida.',
     pointValueNote:
-      'Valor transparente y fijo: desde el 1/1/2026 cada Punto acumulado equivale a $U 1 (antes la equivalencia publicada era 1 punto = $10). Retorno: ~1,67% base ($U 15 cada $U 900) y ~3,33% con Club Card por doble punto.',
+      'Valor transparente y fijo: desde el 1/1/2026 cada Punto acumulado equivale a $U 1 (antes la equivalencia publicada era 1 punto = $ 10). Retorno: ~1,67% base ($U 15 cada $U 900) y ~3,33% con Club Card por doble punto.',
     redemptionNote:
       'Los puntos se descuentan contra la compra: se canjean total o parcialmente por cualquier producto excepto cigarros y servicios, en Tienda Inglesa y los locales del grupo. El mínimo de canje pasó a 150 Puntos (equivalen a los mismos $U 150 de antes, pero la cifra publicada cambió). La vigencia ahora depende del documento: con documento uruguayo son 6 meses, renovables cada vez que se genera y acumula un punto; con documento extranjero, 24 meses sin renovación.',
     discountNote:
@@ -265,7 +265,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     ],
     bestFor:
       'Clientes habituales de Tienda Inglesa que valoran un programa de puntos con valor claro y canjeable directamente contra la compra del súper.',
-    note: 'Bases del Programa Puntos vigentes desde el 1/1/2026: 15 Puntos cada $U 900, 1 Punto = $U 1, mínimo de canje 150 Puntos, doble punto pagando con Club Card de Scotiabank y vigencia de 6 meses con documento uruguayo / 24 sin renovación con documento extranjero. El emisor de la Club Card sigue siendo Scotiabank Uruguay S.A. (confirmado en las bases de Tienda Inglesa y en scotiabank.com.uy, reverificado el 22/9/2026): no hubo cambio de marca ni de emisor. Las cifras del régimen anterior (1 punto cada $600, 1 punto = $10, mínimo 15 puntos) quedaron sin efecto. También se retiró el canje por vales de combustible Petrobras: esa marca dejó de operar en Uruguay (DISA compró la red en 2022) y las bases 2026 no incluyen ninguna cláusula de combustible.',
+    note: 'Bases del Programa Puntos vigentes desde el 1/1/2026: 15 Puntos cada $U 900, 1 Punto = $U 1, mínimo de canje 150 Puntos, doble punto pagando con Club Card de Scotiabank y vigencia de 6 meses con documento uruguayo / 24 sin renovación con documento extranjero. El emisor de la Club Card sigue siendo Scotiabank Uruguay S.A. (confirmado en las bases de Tienda Inglesa y en scotiabank.com.uy, reverificado el 22/9/2026): no hubo cambio de marca ni de emisor. Las cifras del régimen anterior (1 punto cada $ 600, 1 punto = $ 10, mínimo 15 puntos) quedaron sin efecto. También se retiró el canje por vales de combustible Petrobras: esa marca dejó de operar en Uruguay (DISA compró la red en 2022) y las bases 2026 no incluyen ninguna cláusula de combustible.',
     verifiedOn: '2026-09-22',
     verifiedNote:
       'Términos y condiciones del Programa Puntos de Tienda Inglesa (bases 2026), sin cambio: 1 Punto entre $U 90 y $U 900, 15 cada $U 900 sin prorrateo, doble con Club Card, mínimo 150, vigencia 6 meses renovables con documento uruguayo y 24 sin renovación con documento extranjero.',
@@ -348,7 +348,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     discountNote:
       "Red de descuentos 'Descuentos Santander' en comercios adheridos (gastronomía, indumentaria, viajes, etc.) y promociones/cuotas sin recargo puntuales publicadas en 'Bases y condiciones de promociones'. No se pudo confirmar en fuente oficial un esquema fijo y permanente de descuento por día en supermercados ni un reintegro fijo en combustible bajo esta marca; las promos son rotativas. Detalle de rubros y topes no verificado punto por punto.",
     feeNote:
-      'Ahora sí está publicado: el Manual de Tarifas de Santander (versión 22/09/2026) fija el costo de administración anual de la tarjeta de crédito con IVA incluido en Internacional UI 895 (≈ $U 5.949), Platinum UI 1.085 (≈ $U 7.212) y Black e Infinite UI 1.560 (≈ $U 10.369), cobrado en 3 cuotas consecutivas sin recargo; tarjeta nueva $0 y adicionales $0. La Internacional SOY es sin costo el primer año y desde la renovación paga el 50% del costo anual (≈ UI 448, unos $U 2.974). Compras en el exterior, cargo obligatorio por compra: Internacional 3% + IVA, Platinum 2,5% + IVA, Black 0% e Infinite 0%; más 3% sobre el tipo de cambio cuando la moneda no es el dólar. Seguro sobre saldo deudor: 3 por mil mensual en Internacional y Platinum, 2 por mil en Black e Infinite (salvo Banca Privada), mínimo USD 0,75 y máximo USD 40 por mes. Salas VIP Lounge Key: USD 35 por cada ingreso adicional a los bonificados por tipo de tarjeta. Estado de cuenta en papel $90 con IVA (opcional); pago en redes de cobranza UI 5 + IVA por transacción, sin costo por canales digitales. Conversión con la UI del 22/9/2026 ($U 6,6468).',
+      'Ahora sí está publicado: el Manual de Tarifas de Santander (versión 22/09/2026) fija el costo de administración anual de la tarjeta de crédito con IVA incluido en Internacional UI 895 (≈ $U 5.949), Platinum UI 1.085 (≈ $U 7.212) y Black e Infinite UI 1.560 (≈ $U 10.369), cobrado en 3 cuotas consecutivas sin recargo; tarjeta nueva $ 0 y adicionales $ 0. La Internacional SOY es sin costo el primer año y desde la renovación paga el 50% del costo anual (≈ UI 448, unos $U 2.974). Compras en el exterior, cargo obligatorio por compra: Internacional 3% + IVA, Platinum 2,5% + IVA, Black 0% e Infinite 0%; más 3% sobre el tipo de cambio cuando la moneda no es el dólar. Seguro sobre saldo deudor: 3 por mil mensual en Internacional y Platinum, 2 por mil en Black e Infinite (salvo Banca Privada), mínimo USD 0,75 y máximo USD 40 por mes. Salas VIP Lounge Key: USD 35 por cada ingreso adicional a los bonificados por tipo de tarjeta. Estado de cuenta en papel $ 90 con IVA (opcional); pago en redes de cobranza UI 5 + IVA por transacción, sin costo por canales digitales. Conversión con la UI del 22/9/2026 ($U 6,6468).',
     pros: [
       'Punto con valor claro y estable: 1 punto = $U 1, fácil de calcular',
       'Acumulación acelerada en segmentos altos (1 pto/$U 80 en Select y 1 pto/$U 70 en Banca Privada)',
@@ -380,7 +380,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 82,
     },
     rationale:
-      'Programa sólido y bien documentado: 1 punto = $U1, acumulación escalonada por segmento (1 pt/$100 Internacional hasta 1 pt/$70 Banca Privada), canje flexible con pago parcial en puntos y bonos de bienvenida de 1.000 a 8.000. Baja el canje de 80 a 70 tras verificar dos cosas: el catálogo lo operan terceros (RIOLUX y DIEGAL, con deslinde expreso del banco) y en un relevamiento propio del 17/8/2026 cotiza por encima de la tienda oficial de la marca en 7 de 9 televisores comparables (mediana +6,3%), o sea que el punto vale $U1 nominal pero compra menos. Baja flexibilidad por el vencimiento en bloque a los 12 meses sin compras. Sube costo de 58 a 62 el 22/9/2026: el Manual de Tarifas ya publica la anualidad (UI 895 en Internacional, con primer año gratis y 50% desde la renovación en la SOY), en línea con Itaú y por debajo de Scotiabank, aunque la Internacional paga 3% + IVA en el exterior.',
+      'Programa sólido y bien documentado: 1 punto = $U1, acumulación escalonada por segmento (1 pt/$ 100 Internacional hasta 1 pt/$ 70 Banca Privada), canje flexible con pago parcial en puntos y bonos de bienvenida de 1.000 a 8.000. Baja el canje de 80 a 70 tras verificar dos cosas: el catálogo lo operan terceros (RIOLUX y DIEGAL, con deslinde expreso del banco) y en un relevamiento propio del 17/8/2026 cotiza por encima de la tienda oficial de la marca en 7 de 9 televisores comparables (mediana +6,3%), o sea que el punto vale $U1 nominal pero compra menos. Baja flexibilidad por el vencimiento en bloque a los 12 meses sin compras. Sube costo de 58 a 62 el 22/9/2026: el Manual de Tarifas ya publica la anualidad (UI 895 en Internacional, con primer año gratis y 50% desde la renovación en la SOY), en línea con Itaú y por debajo de Scotiabank, aunque la Internacional paga 3% + IVA en el exterior.',
     verified: true,
   },
   {
@@ -392,11 +392,11 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     networks: ['visa', 'mastercard'],
     pointsProgramName: 'Puntos BBVA',
     earnRateNote:
-      'Acumulación por consumo con tarjeta de crédito: Internacional y Oro/Gold generan 1 Punto BBVA cada $100 consumidos; Platinum, Infinite y Black generan 1 Punto BBVA cada $80. Todos los titulares de una tarjeta de crédito BBVA participan automáticamente, sin necesidad de alta. Confirmado en la página oficial del Programa de Beneficios de BBVA Uruguay.',
+      'Acumulación por consumo con tarjeta de crédito: Internacional y Oro/Gold generan 1 Punto BBVA cada $ 100 consumidos; Platinum, Infinite y Black generan 1 Punto BBVA cada $ 80. Todos los titulares de una tarjeta de crédito BBVA participan automáticamente, sin necesidad de alta. Confirmado en la página oficial del Programa de Beneficios de BBVA Uruguay.',
     pointValueNote:
-      '1 punto = $1 UYU (equivalencia declarada por el banco); valor efectivo real sujeto a los precios de la plataforma Despegar y a qué compras habilita el banco como canjeables.',
+      '1 punto = $ 1 UYU (equivalencia declarada por el banco); valor efectivo real sujeto a los precios de la plataforma Despegar y a qué compras habilita el banco como canjeables.',
     redemptionNote:
-      '1 Punto BBVA = $1 peso uruguayo. Canje principalmente en BBVA Viajes, la plataforma "Powered by Despegar" (operada por Holidays S.A.): vuelos, hoteles, paquetes y experiencias locales e internacionales; ahí sí se puede pagar una parte con puntos y el resto con tarjeta BBVA. Aparte, cada mes se habilitan "Compras Canjeables" que se pagan con puntos desde la app, sin mínimo de canje pero con letra chica dura: tenés 15 días corridos desde la compra para canjear; solo entran compras en pesos uruguayos, en una sola cuota y en comercios dentro de Uruguay; no se permite canje parcial (necesitás puntos para el 100% del importe); se canjea de a una compra por vez; y quedan excluidas las compras hechas por Mercado Pago, Mercado Libre y PedidosYa, porque no muestran el comercio original.',
+      '1 Punto BBVA = $ 1 peso uruguayo. Canje principalmente en BBVA Viajes, la plataforma "Powered by Despegar" (operada por Holidays S.A.): vuelos, hoteles, paquetes y experiencias locales e internacionales; ahí sí se puede pagar una parte con puntos y el resto con tarjeta BBVA. Aparte, cada mes se habilitan "Compras Canjeables" que se pagan con puntos desde la app, sin mínimo de canje pero con letra chica dura: tenés 15 días corridos desde la compra para canjear; solo entran compras en pesos uruguayos, en una sola cuota y en comercios dentro de Uruguay; no se permite canje parcial (necesitás puntos para el 100% del importe); se canjea de a una compra por vez; y quedan excluidas las compras hechas por Mercado Pago, Mercado Libre y PedidosYa, porque no muestran el comercio original.',
     discountNote:
       'Amplia red de descuentos: más de 300 comercios adheridos todos los días. Supermercados: promo Tienda Inglesa 20% de descuento (tope de devolución $U 2.000 por cédula y por mes, vigente del 16/6/2022 al 15/6/2027). Gastronomía: descuentos en restaurantes y tiendas gourmet todo el año en todo el país. Promos con reintegro de hasta 15% (7,5% en el punto de venta + 7,5% en el estado de cuenta, acreditado en un plazo máximo de 30 días): los topes los fija cada comercio y hoy van desde sin tope hasta $U 6.000 por cierre —por ejemplo Zona Tecno aplica 7,5% + 7,5% sin tope y Prodéco 7,5% en POS sin tope más 7,5% en estado de cuenta con tope de $U 6.000—, no los $U 8.000-10.000 que figuraban antes. Ojo con una campaña que caducó: el canje de puntos en estaciones de servicio, restaurantes y cines era del programa general (no de la Comunidad Plus) y la propia página oficial declara vigencia hasta el 30/06/2026, así que a setiembre de 2026 sigue caída.',
     feeNote:
@@ -404,7 +404,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     pros: [
       'Alta automática: no hay que inscribirse. Con exclusiones expresas: no acumulan las tarjetas de débito y prepagas, las Mastercard Black adheridas a otro programa de puntos/millas/avios (se elige uno solo), las tarjetas de crédito ex-regionales ni las corporativas, y BBVA puede modificar esa lista avisando con 30 días hábiles',
       'Fuerte red de descuentos diarios (300+ comercios) y promos potentes en supermercado (Tienda Inglesa 20%) y gastronomía',
-      'Acumulación mejorada en segmentos altos (1 pto cada $80 en Platinum/Infinite/Black)',
+      'Acumulación mejorada en segmentos altos (1 pto cada $ 80 en Platinum/Infinite/Black)',
       'Canje de viajes vía Despegar con inventario amplio y experiencias locales',
       'Costo anual publicado en el tarifario y bonificado al 50% acreditando sueldo en el banco',
     ],
@@ -417,10 +417,10 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     ],
     bestFor:
       'Clientes BBVA que compran seguido en la red de comercios (Tienda Inglesa, gastronomía) y que valoran canjear puntos por viajes y experiencias vía Despegar.',
-    note: 'Tasas de acumulación (1 pto/$100 Internacional-Oro; 1 pto/$80 Platinum-Infinite-Black), equivalencia 1 punto = $1 UYU, vencimiento a 24 meses y costo anual confirmados el 22/9/2026 en los T&C legales del programa y en el Manual de tarifas y comisiones (última actualización 3/9/2026, mismos valores en UI que el del 20/7/2026). Cuidado al reverificar: las páginas de campaña de BBVA reciclan plantillas y dejan copy viejo; lo que manda son los T&C, el tarifario y la ficha de producto.',
+    note: 'Tasas de acumulación (1 pto/$ 100 Internacional-Oro; 1 pto/$ 80 Platinum-Infinite-Black), equivalencia 1 punto = $ 1 UYU, vencimiento a 24 meses y costo anual confirmados el 22/9/2026 en los T&C legales del programa y en el Manual de tarifas y comisiones (última actualización 3/9/2026, mismos valores en UI que el del 20/7/2026). Cuidado al reverificar: las páginas de campaña de BBVA reciclan plantillas y dejan copy viejo; lo que manda son los T&C, el tarifario y la ficha de producto.',
     verifiedOn: '2026-09-22',
     verifiedNote:
-      'Programa de Fidelidad de Puntos BBVA (T&C: tasas, 1 punto = $1, 24 meses, Compras Canjeables) y Manual de tarifas con última actualización 3/9/2026 (mismos UI: 743 / 872 / 969 / 1.308, la mitad con sueldo, co-branding al 100%).',
+      'Programa de Fidelidad de Puntos BBVA (T&C: tasas, 1 punto = $ 1, 24 meses, Compras Canjeables) y Manual de tarifas con última actualización 3/9/2026 (mismos UI: 743 / 872 / 969 / 1.308, la mitad con sueldo, co-branding al 100%).',
     scores: {
       acumulacion: 66,
       canje: 62,
@@ -430,7 +430,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 80,
     },
     rationale:
-      'Acumulación confirmada (1 pt/$100 base, 1 pt/$80 gama alta, 1 punto = $1) y la red de descuentos más potente y concreta del set (300+ comercios, 20% Tienda Inglesa, reintegros de hasta 15%). Sube costo porque el tarifario oficial apareció y el cargo se bonifica a la mitad acreditando sueldo. Bajan canje y flexibilidad al leerse la letra chica: los puntos caducan a los 24 meses, el canje está concentrado en Despegar y las "Compras Canjeables" exigen 15 días, una sola cuota, cubrir el 100% con puntos y excluyen Mercado Pago, Mercado Libre y PedidosYa.',
+      'Acumulación confirmada (1 pt/$ 100 base, 1 pt/$ 80 gama alta, 1 punto = $ 1) y la red de descuentos más potente y concreta del set (300+ comercios, 20% Tienda Inglesa, reintegros de hasta 15%). Sube costo porque el tarifario oficial apareció y el cargo se bonifica a la mitad acreditando sueldo. Bajan canje y flexibilidad al leerse la letra chica: los puntos caducan a los 24 meses, el canje está concentrado en Despegar y las "Compras Canjeables" exigen 15 días, una sola cuota, cubrir el 100% con puntos y excluyen Mercado Pago, Mercado Libre y PedidosYa.',
     verified: true,
   },
   {
@@ -443,14 +443,14 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     networks: ['visa'],
     pointsProgramName: 'Puntos BBVA + Puntos Plus (programa de fidelidad de GDN Uruguay)',
     earnRateNote:
-      'La Comunidad Plus es una Visa Internacional (el tarifario y la ficha le aplican el costo de Internacional), así que acumula 1 Punto BBVA cada $100 consumidos, la tasa base del programa. Lo distintivo no es la tasa sino la acumulación dual: la misma compra suma Puntos BBVA y Puntos Plus, el programa de fidelidad de GDN Uruguay.',
-    pointValueNote: '1 punto = $1 UYU (misma equivalencia del programa Puntos BBVA).',
+      'La Comunidad Plus es una Visa Internacional (el tarifario y la ficha le aplican el costo de Internacional), así que acumula 1 Punto BBVA cada $ 100 consumidos, la tasa base del programa. Lo distintivo no es la tasa sino la acumulación dual: la misma compra suma Puntos BBVA y Puntos Plus, el programa de fidelidad de GDN Uruguay.',
+    pointValueNote: '1 punto = $ 1 UYU (misma equivalencia del programa Puntos BBVA).',
     redemptionNote:
       'Lo que distingue a la Comunidad Plus no es un canje especial sino que acumula en dos programas en paralelo: Puntos BBVA (canjeables en BBVA Viajes, operado por Despegar, y en las Compras Canjeables de la app, sin mínimo de canje) y Puntos Plus, el de GDN Uruguay. El canje en cines, restaurantes y estaciones de servicio nunca fue una función de esta tarjeta: era una campaña del programa general Puntos BBVA y la propia página oficial declara vigencia hasta el 30/06/2026, o sea que a setiembre de 2026 sigue caída.',
     discountNote:
       'Es el co-brand de BBVA con GDN Uruguay (Grupo Vierci): sus beneficios propios son de súper y retail, no de combustible ni cines. En Ta-Ta: 20% extra en Ofertata todos los días en productos seleccionados, 10% los miércoles y Hometech sin IVA los viernes (18,03% de descuento). En BAS: 25% los miércoles y 12 cuotas sin recargo todos los días. En Multi Ahorro Hogar: 10% los miércoles e IVA Off los viernes en productos Hometech. En las tres cadenas hay 25% de descuento de bienvenida en la primera compra. Además accede a la red general de BBVA de más de 300 comercios adheridos. Los topes puntuales de cada descuento remiten a las condiciones de cada beneficio.',
     feeNote:
-      'Primer año gratis (emisión y mantenimiento bonificados). A partir del segundo año, el mantenimiento es de 743 UI con IVA incluido, ≈ $U 4.939 con la UI del 22/9/2026 — el mismo valor que la Internacional del tarifario, porque la Comunidad Plus es una Visa Internacional. Adicionales sin costo (de 2 a 9). Atención: por ser tarjeta con co-branding queda excluida de la bonificación del 50% por pago de sueldos y paga el 100% del costo estándar; el Manual de tarifas con última actualización 3/9/2026 mantiene esa exclusión y lista el paquete "VINCULADA (Comunidad Plus)" a $0 mensual.',
+      'Primer año gratis (emisión y mantenimiento bonificados). A partir del segundo año, el mantenimiento es de 743 UI con IVA incluido, ≈ $U 4.939 con la UI del 22/9/2026 — el mismo valor que la Internacional del tarifario, porque la Comunidad Plus es una Visa Internacional. Adicionales sin costo (de 2 a 9). Atención: por ser tarjeta con co-branding queda excluida de la bonificación del 50% por pago de sueldos y paga el 100% del costo estándar; el Manual de tarifas con última actualización 3/9/2026 mantiene esa exclusión y lista el paquete "VINCULADA (Comunidad Plus)" a $ 0 mensual.',
     pros: [
       'Acumula en dos programas con la misma compra: Puntos BBVA y Puntos Plus de GDN Uruguay',
       'Descuentos concretos y fuertes en Ta-Ta, BAS y Multi Ahorro Hogar (miércoles de 10%-25%, IVA off los viernes, 12 cuotas sin recargo en BAS)',
@@ -468,7 +468,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     note: 'Co-brand de BBVA con GDN Uruguay (Grupo Vierci) para Ta-Ta, BAS y Multi Ahorro Hogar, lanzado el 5 de julio de 2024. Es Visa Internacional (no Mastercard). Costo anual, acumulación dual Puntos BBVA + Puntos Plus, descuentos por cadena y requisitos de ingreso ($U 10.000 líquidos, 18 a 79 años, sin antecedentes en Clearing ni BCU) confirmados en la ficha oficial del producto el 17/8/2026. Solo quedan sin confirmar los topes puntuales de cada descuento. Corrección respecto de la revisión anterior: esta ficha describía un "canje ampliado en cines, estaciones de servicio y Sodimac" que no es de esta tarjeta y además venció el 30/06/2026. Ronda del 22/9/2026: el tarifario (3/9/2026) se releyó y no cambió, pero la página de producto de la Comunidad Plus no se encontró ese día (404 en las rutas probadas; sólo figura como filtro en /descuentos), así que los descuentos por cadena siguen fechados el 17/8/2026.',
     verifiedOn: '2026-09-22',
     verifiedNote:
-      'Sólo el costo: Manual de tarifas de BBVA con última actualización 3/9/2026 (Internacional 743 UI, co-branding paga el 100%, paquete Vinculada a $0). La ficha del producto no estaba en línea el 22/9/2026; los descuentos por cadena quedan con la verificación del 17/8/2026.',
+      'Sólo el costo: Manual de tarifas de BBVA con última actualización 3/9/2026 (Internacional 743 UI, co-branding paga el 100%, paquete Vinculada a $ 0). La ficha del producto no estaba en línea el 22/9/2026; los descuentos por cadena quedan con la verificación del 17/8/2026.',
     scores: {
       acumulacion: 68,
       canje: 60,
@@ -498,7 +498,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     discountNote:
       'Acceso a la red de beneficios Itaú: descuentos todo el año en farmacias, restaurantes, supermercados, moda y espectáculos. Los porcentajes/días concretos rotan y no se publican en la ficha del producto (detalle no verificado).',
     feeNote:
-      '1er año sin costo; luego UI 864/año, que son ≈ $U 5.743 con la UI del 22/9/2026 ($U 6,6468, valor INE). Costo confirmado en el tarifario oficial, versión setiembre 2026 (portada "setiembre 10, 2026", mismos valores en UI que la versión del 1/8/2026), para la línea Internacional, Visa y Mastercard. Se cobra en 3 cuotas en moneda nacional, IVA incluido. Ingreso mínimo declarado ~$26.000. Primera adicional bonificada al 100%, las siguientes al 50%. Ojo: el tarifario imprime "$5.010" al lado de UI 864, pero es un valor de referencia congelado a la fecha de impresión, no el importe a cobrar. El mismo tarifario lista las otras filas de la gama: Regional UI 471 en Visa y UI 414 en Mastercard (≈ $U 3.131 / $U 2.752), Oro UI 961 (≈ $U 6.388) en ambos sellos y Visa Infinite UI 1.454 (≈ $U 9.664). Y la alternativa al costo suelto son los paquetes de cuentas, que bonifican la tarjeta: Light UI 91 por mes (incluye la Internacional, exterior 3% + IVA), Full UI 190 por mes (incluye la Platinum, exterior 1% + IVA) y Personal Bank UI 280 por mes (incluye la Infinite, sin recargo en el exterior), IVA incluido.',
+      '1er año sin costo; luego UI 864/año, que son ≈ $U 5.743 con la UI del 22/9/2026 ($U 6,6468, valor INE). Costo confirmado en el tarifario oficial, versión setiembre 2026 (portada "setiembre 10, 2026", mismos valores en UI que la versión del 1/8/2026), para la línea Internacional, Visa y Mastercard. Se cobra en 3 cuotas en moneda nacional, IVA incluido. Ingreso mínimo declarado ~$ 26.000. Primera adicional bonificada al 100%, las siguientes al 50%. Ojo: el tarifario imprime "$5.010" al lado de UI 864, pero es un valor de referencia congelado a la fecha de impresión, no el importe a cobrar. El mismo tarifario lista las otras filas de la gama: Regional UI 471 en Visa y UI 414 en Mastercard (≈ $U 3.131 / $U 2.752), Oro UI 961 (≈ $U 6.388) en ambos sellos y Visa Infinite UI 1.454 (≈ $U 9.664). Y la alternativa al costo suelto son los paquetes de cuentas, que bonifican la tarjeta: Light UI 91 por mes (incluye la Internacional, exterior 3% + IVA), Full UI 190 por mes (incluye la Platinum, exterior 1% + IVA) y Personal Bank UI 280 por mes (incluye la Infinite, sin recargo en el exterior), IVA incluido.',
     pros: [
       'Millas sin aerolínea fija: canje de pasajes en cualquier compañía y sin bloqueo de fechas',
       'Tasa simple y transparente: 1 milla = US$1 en crédito',
@@ -568,7 +568,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     ],
     bestFor:
       'Cliente de ingresos medios-altos que viaja y valora la asistencia incluida y la sala VIP a tarifa preferencial, manteniendo la flexibilidad de canje de Volar.',
-    note: 'Límite mínimo declarado $125.000 en el listado de Volar (Itaú aclara que si tu ingreso es mayor, el crédito otorgado será mayor); mismo mínimo que la Visa LATAM Pass Platinum. Costo desde el año 2: UI 1.058/año ≈ $U 7.032. Valor de la milla sin ratio oficial publicado. Contradicción del propio banco, leída el 22/9/2026: la ficha de la Visa Volar Platinum dice "Crédito mínimo: $ 120.000" y "Por encima de los 10 accesos la tarifa es de USD 27", y sigue diciendo que Lounge Key estará vigente "hasta el 30/06/2023"; el tarifario de setiembre 2026 fija USD 38 desde el 11° ingreso. Publicamos el tarifario, que es el documento que rige.',
+    note: 'Límite mínimo declarado $ 125.000 en el listado de Volar (Itaú aclara que si tu ingreso es mayor, el crédito otorgado será mayor); mismo mínimo que la Visa LATAM Pass Platinum. Costo desde el año 2: UI 1.058/año ≈ $U 7.032. Valor de la milla sin ratio oficial publicado. Contradicción del propio banco, leída el 22/9/2026: la ficha de la Visa Volar Platinum dice "Crédito mínimo: $ 120.000" y "Por encima de los 10 accesos la tarifa es de USD 27", y sigue diciendo que Lounge Key estará vigente "hasta el 30/06/2023"; el tarifario de setiembre 2026 fija USD 38 desde el 11° ingreso. Publicamos el tarifario, que es el documento que rige.',
     verifiedOn: '2026-09-22',
     verifiedNote:
       'Tarifario versión setiembre 2026 (UI 1.058, salas VIP 10 ingresos a USD 10 y USD 38 desde el 11°, Paquete Full UI 190/mes), listado tarjetaVolar.html ($U 125.000) y ficha tarjetaVolarPlatinum.html ($U 120.000, USD 27: copy viejo).',
@@ -619,7 +619,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     ],
     bestFor:
       'Viajero LATAM de gasto alto (US$ 15.000+ al año) que quiere maximizar acumulación 1:1 y usar los tramos de cortesía de upgrade.',
-    note: 'Variante premium de la afinidad LATAM Pass. LATAM Pass eliminó la categoría Elite Gold Plus: sus beneficios rigieron hasta el 31 de marzo de 2026 y desde el 1 de abril esos socios fueron reasignados según los Puntos Calificables acumulados en 2025. Reverificado el 22/9/2026: tarifario versión setiembre 2026 sin cambio de valores; la ficha tarjetaLatamPlatinum.html contradice al listado y al tarifario (crédito mínimo $120.000 y USD 27 por ingreso extra) y se toma el tarifario.',
+    note: 'Variante premium de la afinidad LATAM Pass. LATAM Pass eliminó la categoría Elite Gold Plus: sus beneficios rigieron hasta el 31 de marzo de 2026 y desde el 1 de abril esos socios fueron reasignados según los Puntos Calificables acumulados en 2025. Reverificado el 22/9/2026: tarifario versión setiembre 2026 sin cambio de valores; la ficha tarjetaLatamPlatinum.html contradice al listado y al tarifario (crédito mínimo $ 120.000 y USD 27 por ingreso extra) y se toma el tarifario.',
     verifiedOn: '2026-09-22',
     verifiedNote:
       'Tarifario versión setiembre 2026 (UI 1.058; salas VIP 10 ingresos a USD 10, USD 38 desde el 11°), listado tarjetaLatam.html ($U 125.000) y ficha tarjetaLatamPlatinum.html ($U 120.000 y USD 27, copy viejo).',
@@ -680,7 +680,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 60,
     },
     rationale:
-      'Beneficios premium de nivel Black ahora confirmados en el tarifario (versión setiembre 2026, mismos valores que el del 1/8/2026): es el único nivel Itaú que conserva ingresos gratis a salas VIP (4 al año) y el único de la línea Mastercard con Universal Assistance sin costo. El costo anual más alto de la gama (UI 1.454 = $U 9.664, no los $9.000 que decía la conversión vieja) sigue castigando el overall, y la tasa diferenciada para el tramo Black no se detalla en la ficha (asumida igual a Volar), lo que reduce cobertura.',
+      'Beneficios premium de nivel Black ahora confirmados en el tarifario (versión setiembre 2026, mismos valores que el del 1/8/2026): es el único nivel Itaú que conserva ingresos gratis a salas VIP (4 al año) y el único de la línea Mastercard con Universal Assistance sin costo. El costo anual más alto de la gama (UI 1.454 = $U 9.664, no los $ 9.000 que decía la conversión vieja) sigue castigando el overall, y la tasa diferenciada para el tramo Black no se detalla en la ficha (asumida igual a Volar), lo que reduce cobertura.',
     verified: true,
   },
   {
@@ -800,7 +800,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     discountNote:
       'Red de beneficios Itaú (farmacias, restaurantes, supermercados, moda, espectáculos) más lo que efectivamente trae este nivel de LATAM Pass, que es menos de lo que suele creerse: 1 punto calificable cada 2 millas sin tope, 50% extra de puntos calificables sobre las millas acreditadas cada mes, prioridad de postulación a upgrade (no tramos de cortesía), renovación de la vigencia de las millas acumulando 5.000 al año y 5% de descuento en Shopping LATAM Pass. En la tabla oficial de LATAM Pass Uruguay, la columna Internacional lleva cruz en check-in preferente, tramos de cortesía de upgrade dentro y fuera de Sudamérica, selección anticipada de asiento, equipaje prioritario, equipaje adicional de 23 kg, acceso a Lounge Visa y 25% extra de acumulación.',
     feeNote:
-      '1er año sin costo; luego UI 864/año, ≈ $U 5.743 con la UI del 22/9/2026, confirmado en el tarifario versión setiembre 2026 (mismo valor que la versión del 1/8/2026). Ingreso mínimo declarado ~$26.000. Bono de bienvenida 2.500 millas. Primera adicional bonificada.',
+      '1er año sin costo; luego UI 864/año, ≈ $U 5.743 con la UI del 22/9/2026, confirmado en el tarifario versión setiembre 2026 (mismo valor que la versión del 1/8/2026). Ingreso mínimo declarado ~$ 26.000. Bono de bienvenida 2.500 millas. Primera adicional bonificada.',
     pros: [
       'Millas se integran directo a la cuenta LATAM Pass del socio',
       'Bono de bienvenida de 2.500 millas con la primera compra',
@@ -850,7 +850,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     discountNote:
       'Amplísima red: 20% los viernes con crédito + 12 cuotas todos los días, con tope de $U 5.500 por cuenta y por mes en comercios adheridos, según la página de beneficios de OCA (vigencia declarada del 1/6/2026 al 31/5/2027). Tres condiciones que cambian el cálculo: el +5% extra pagando con OCA App, Apple Pay o Google Pay tiene tope propio de $U 500 por mes, compartido entre todas las promociones activas de OCA App; las 12 cuotas son exclusivas de Mastercard; y la promo no aplica a compras hechas vía Mercado Pago ni es acumulable con otros descuentos. Además, 10% diario en comercios seleccionados y descuentos de 10%-30% en gastronomía, moda, electrónica y educación.',
     feeNote:
-      'Cartilla de la tarjeta Mastercard vigente desde el 01/09/2026 y documento "Tasas vigentes" del 15/09/2026: servicio de la tarjeta OCA UI 130 por trimestre con IVA incluido (UI 520 al año, ≈ $U 3.456 con la UI del 22/9/2026), adicional cónyuge UI 0, adicional hijo/otros UI 65 por trimestre con IVA incluido, reposición UI 130, renovación UI 0; Visa Internacional UI 130 por trimestre y Visa Oro UI 162,50 por trimestre (≈ $U 4.320 al año), ambas con IVA incluido, según "Tasas vigentes". Utilización de la tarjeta en el exterior 2,44% con IVA; retiro en el exterior U$S 2,459 + IVA; seguro sobre saldos 0,4% con IVA (máximo 50 UI). Financiación de saldos: los dos documentos de OCA no dicen lo mismo — la cartilla del 01/09/2026 fija 64% TEA + IVA en pesos (12% en dólares), adelanto en efectivo 80% + IVA y mora 75% + IVA (13% en dólares); el documento "Tasas vigentes" del 15/09/2026 dice 63% (12% en dólares), 80% y mora 72% (13%). Publicamos los dos hasta que OCA los unifique. Multas: por pago total dentro de las 48 horas siguientes al vencimiento UI 50 + IVA, por mora UI 50 + IVA; envío de estado de cuenta UI 10 + IVA por mes (opcional); reclamo de consumos sin fundamento 10% + IVA del cupón, mínimo $100 / U$S 4 y máximo $600 / U$S 15; retiros en cajeros y sucursales OCA $0. OCA Blue: $0 en tarjeta titular, adicional, mantenimiento de cuenta, comisión por bajo promedio y reposición hasta la 2ª, pero cobra 0,35% + IVA sobre el monto de la factura por pagos en redes de cobranza, y tiene topes diarios de $U 20.000 / US$ 500 en compras locales e internacionales y $U 20.000 / US$ 520 en retiros.',
+      'Cartilla de la tarjeta Mastercard vigente desde el 01/09/2026 y documento "Tasas vigentes" del 15/09/2026: servicio de la tarjeta OCA UI 130 por trimestre con IVA incluido (UI 520 al año, ≈ $U 3.456 con la UI del 22/9/2026), adicional cónyuge UI 0, adicional hijo/otros UI 65 por trimestre con IVA incluido, reposición UI 130, renovación UI 0; Visa Internacional UI 130 por trimestre y Visa Oro UI 162,50 por trimestre (≈ $U 4.320 al año), ambas con IVA incluido, según "Tasas vigentes". Utilización de la tarjeta en el exterior 2,44% con IVA; retiro en el exterior US$ 2,459 + IVA; seguro sobre saldos 0,4% con IVA (máximo 50 UI). Financiación de saldos: los dos documentos de OCA no dicen lo mismo — la cartilla del 01/09/2026 fija 64% TEA + IVA en pesos (12% en dólares), adelanto en efectivo 80% + IVA y mora 75% + IVA (13% en dólares); el documento "Tasas vigentes" del 15/09/2026 dice 63% (12% en dólares), 80% y mora 72% (13%). Publicamos los dos hasta que OCA los unifique. Multas: por pago total dentro de las 48 horas siguientes al vencimiento UI 50 + IVA, por mora UI 50 + IVA; envío de estado de cuenta UI 10 + IVA por mes (opcional); reclamo de consumos sin fundamento 10% + IVA del cupón, mínimo $ 100 / US$ 4 y máximo $ 600 / US$ 15; retiros en cajeros y sucursales OCA $ 0. OCA Blue: $ 0 en tarjeta titular, adicional, mantenimiento de cuenta, comisión por bajo promedio y reposición hasta la 2ª, pero cobra 0,35% + IVA sobre el monto de la factura por pagos en redes de cobranza, y tiene topes diarios de $U 20.000 / US$ 500 en compras locales e internacionales y $U 20.000 / US$ 520 en retiros.',
     pros: [
       'La red de descuentos en comercio físico más amplia del mercado local',
       '20% los viernes + 12 cuotas es de las promos más agresivas de Uruguay',
@@ -891,7 +891,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     networks: ['visa', 'mastercard', 'amex'],
     pointsProgramName: 'Club Card (Tienda Inglesa), emitida por Scotiabank',
     earnRateNote:
-      'Cada $900 en compras dentro de Tienda Inglesa generás 15 puntos, que se duplican a 30 pagando con Club Card ("puntos dobles"); 1 punto = $1 dentro de Tienda Inglesa (retorno efectivo ~3,33%).',
+      'Cada $ 900 en compras dentro de Tienda Inglesa generás 15 puntos, que se duplican a 30 pagando con Club Card ("puntos dobles"); 1 punto = $ 1 dentro de Tienda Inglesa (retorno efectivo ~3,33%).',
     pointValueNote:
       'Scotiabank publica que "cada punto generado vale por $1 en compras dentro de Tienda Inglesa" y que todas las compras en la cadena generan puntos dobles todos los días. Las bases de Tienda Inglesa (vigentes desde el 1/1/2026) precisan la mecánica: base de 15 Puntos cada $U 900 y el doble pagando con tarjeta Club Card de Scotiabank, o sea 30 Puntos cada $U 900 (~3,33% de retorno). Precisión importante: es el punto del programa de Tienda Inglesa y vale $U 1 DENTRO de Tienda Inglesa, no es la bolsa genérica de Scotia Puntos.',
     redemptionNote:
@@ -917,7 +917,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     note: 'Con documento uruguayo los puntos vencen a los 6 meses, renovables con cada acumulación; con documento extranjero, 24 meses sin renovación (la página de Scotiabank dice sólo "¿Los puntos vencen? Sí, cada 6 meses"; la distinción por documento está en las bases de Tienda Inglesa). Desde el 01/01/2026 no se acumulan puntos por compras fuera de Tienda Inglesa. Gratis el primer año; costo desde el 2º año no publicado (reverificado el 22/9/2026, sigue sin publicarse).',
     verifiedOn: '2026-09-22',
     verifiedNote:
-      'Página Club Card de Scotiabank (15 puntos cada $900, dobles, 1 punto = $1, sin acumulación fuera de Tienda Inglesa desde el 01/01/26, gratis el primer año, Save the Week) y bases del Programa Puntos de Tienda Inglesa. El costo del segundo año sigue sin publicarse.',
+      'Página Club Card de Scotiabank (15 puntos cada $ 900, dobles, 1 punto = $ 1, sin acumulación fuera de Tienda Inglesa desde el 01/01/26, gratis el primer año, Save the Week) y bases del Programa Puntos de Tienda Inglesa. El costo del segundo año sigue sin publicarse.',
     scores: {
       acumulacion: 78,
       canje: 70,
@@ -939,7 +939,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     networks: ['visa'],
     pointsProgramName: 'Pronto Premios (con Alerta de Compra Gratis de Visa como beneficio aparte)',
     earnRateNote:
-      'Tasa confirmada en el sitio oficial de Pronto!: 1 punto cada $30 de compra, con 1.000 puntos de bienvenida al solicitar la Pronto+. El programa se llama Pronto Premios y tiene sitio propio (prontopremios.com.uy).',
+      'Tasa confirmada en el sitio oficial de Pronto!: 1 punto cada $ 30 de compra, con 1.000 puntos de bienvenida al solicitar la Pronto+. El programa se llama Pronto Premios y tiene sitio propio (prontopremios.com.uy).',
     pointValueNote:
       'La equivalencia del punto en pesos no se publica, y tampoco el vencimiento de los puntos: sabés cuántos puntos ganás, no cuánto valen. El atractivo principal sigue siendo la red de descuentos.',
     redemptionNote:
@@ -954,7 +954,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       // de Pronto! el "solo con tu cédula" es de los PRÉSTAMOS; la tarjeta dice "sujeto a
       // aprobación crediticia" y no lista requisitos (pronto.com.uy/solicita-tu-tarjeta).
       'La solicitud online arranca sólo con la cédula y no pide cuenta bancaria (la aprobación es crediticia y Pronto! no publica qué ingresos exige)',
-      'Tasa publicada y de las más densas del mercado: 1 punto cada $30, más 1.000 puntos de bienvenida',
+      'Tasa publicada y de las más densas del mercado: 1 punto cada $ 30, más 1.000 puntos de bienvenida',
       'Catálogo de canje público (electrodomésticos, tecnología, vales de Mercado Libre y recarga de celular)',
       'Bonificación del 3% de comisión internacional en los "servicios favoritos" adheridos',
     ],
@@ -966,10 +966,10 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     ],
     bestFor:
       'Personas sin cuenta bancaria o sin historial crediticio (jóvenes, primer plástico) que quieren descuentos amplios de consumo cotidiano.',
-    note: 'Reverificado el 22/9/2026: el cuadro de cargos por cartera es idéntico al de agosto, los términos ahora dicen "Vigencia: setiembre 2026" y agregan la TEA máxima. La tasa (1 punto cada $30) y los 1.000 puntos de bienvenida no están en los términos sino en la página de la Visa Pronto+ Premium del propio emisor. Nada sale de comparadores comerciales. Existe además ese nivel superior, Visa Pronto+ Premium, que acumula igual y suma el 3% de ahorro en servicios favoritos y beneficios en el exterior, pero no publica costo ni requisitos.',
+    note: 'Reverificado el 22/9/2026: el cuadro de cargos por cartera es idéntico al de agosto, los términos ahora dicen "Vigencia: setiembre 2026" y agregan la TEA máxima. La tasa (1 punto cada $ 30) y los 1.000 puntos de bienvenida no están en los términos sino en la página de la Visa Pronto+ Premium del propio emisor. Nada sale de comparadores comerciales. Existe además ese nivel superior, Visa Pronto+ Premium, que acumula igual y suma el 3% de ahorro en servicios favoritos y beneficios en el exterior, pero no publica costo ni requisitos.',
     verifiedOn: '2026-09-22',
     verifiedNote:
-      'Términos y condiciones de tarjeta de Pronto! con vigencia setiembre 2026 (cargos por cartera sin cambio, TEA máxima 63,56%, mora 73,82%) y página de la Visa Pronto+ Premium (1 punto cada $30, 1.000 puntos de bienvenida).',
+      'Términos y condiciones de tarjeta de Pronto! con vigencia setiembre 2026 (cargos por cartera sin cambio, TEA máxima 63,56%, mora 73,82%) y página de la Visa Pronto+ Premium (1 punto cada $ 30, 1.000 puntos de bienvenida).',
     scores: {
       acumulacion: 58,
       canje: 58,
@@ -979,7 +979,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 48,
     },
     rationale:
-      "Red de descuentos muy amplia y agresiva (25% McDonald's, 50% Grido/cines, hasta 50% gastronomía, hasta 60% entretenimiento). Suben acumulación y canje respecto de la revisión anterior porque desapareció el motivo del castigo: la tasa de 1 punto cada $30 y el catálogo ya están publicados por el emisor, no en comparadores. Baja costo de 68 a 58 al aparecer el tarifario: el primer año gratis no es universal y hay carteras que pagan hasta $5.148 + IVA al año. Sigue sin publicarse cuánto vale el punto en pesos.",
+      "Red de descuentos muy amplia y agresiva (25% McDonald's, 50% Grido/cines, hasta 50% gastronomía, hasta 60% entretenimiento). Suben acumulación y canje respecto de la revisión anterior porque desapareció el motivo del castigo: la tasa de 1 punto cada $ 30 y el catálogo ya están publicados por el emisor, no en comparadores. Baja costo de 68 a 58 al aparecer el tarifario: el primer año gratis no es universal y hay carteras que pagan hasta $ 5.148 + IVA al año. Sigue sin publicarse cuánto vale el punto en pesos.",
     verified: true,
   },
   {
@@ -992,7 +992,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     networks: ['otro'],
     pointsProgramName: 'Programa Más (puntos del supermercado) / SumaClub (variante Santander)',
     earnRateNote:
-      'Consumos DENTRO de Devoto/Disco/Devoto Express/Géant/Fresh Market: 2 puntos cada $420. Consumos FUERA de esas cadenas (con tarjeta Hipermás Santander): 1 punto cada $650. Tasas publicadas en la página oficial del producto en santander.com.uy. Se generan pagando con efectivo, débito, cheque, gift card o con las tarjetas de crédito Visa/Mastercard Hipermás Santander. Matiz del reglamento del supermercado: los puntos se generan "en relación al monto de compra y el valor del punto vigente", o sea que el $420 no está fijado en el reglamento y Supermercados Disco S.A. puede modificarlo publicándolo en sus sitios; además, las compras que no llegan al valor del punto igual generan un punto, hasta 3 veces por día, por local y por socio.',
+      'Consumos DENTRO de Devoto/Disco/Devoto Express/Géant/Fresh Market: 2 puntos cada $ 420. Consumos FUERA de esas cadenas (con tarjeta Hipermás Santander): 1 punto cada $ 650. Tasas publicadas en la página oficial del producto en santander.com.uy. Se generan pagando con efectivo, débito, cheque, gift card o con las tarjetas de crédito Visa/Mastercard Hipermás Santander. Matiz del reglamento del supermercado: los puntos se generan "en relación al monto de compra y el valor del punto vigente", o sea que el $ 420 no está fijado en el reglamento y Supermercados Disco S.A. puede modificarlo publicándolo en sus sitios; además, las compras que no llegan al valor del punto igual generan un punto, hasta 3 veces por día, por local y por socio.',
     pointValueNote:
       'Valor del punto no publicado como cifra fija; se materializa en el catálogo de regalos canjeable en los supermercados. No confirmado.',
     redemptionNote:
@@ -1002,7 +1002,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     feeNote:
       'El programa Más de acumulación en el súper es gratuito (adhesión con documento). La tarjeta de crédito Hipermás Santander tiene primer año gratis y tarjetas adicionales sin costo; para los años siguientes la propia página del producto remite al manual de tarifas sin publicar la cifra, así que el costo posterior sigue sin ser público — pero eso ahora lo dice el banco, no es una inferencia nuestra.',
     pros: [
-      'Acumulación clara y diferenciada (2 pts/$420 dentro, 1 pt/$650 fuera)',
+      'Acumulación clara y diferenciada (2 pts/$ 420 dentro, 1 pt/$ 650 fuera)',
       'Se acumula pagando en efectivo, débito, cheque, gift card o con las tarjetas de crédito Hipermás Santander, no solo con la tarjeta',
       'Catálogo de regalos canjeable directamente en el super',
       'La tarjeta Hipermás potencia la acumulación fuera del super y agrega descuentos del banco',
@@ -1014,10 +1014,10 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     ],
     bestFor:
       'Clientes habituales de Disco/Devoto/Géant que quieren acumular puntos incluso pagando en efectivo/débito y canjear por productos del super.',
-    note: 'Tasas 2 puntos cada $420 (dentro de las cadenas) y 1 punto cada $650 (fuera, con Hipermás Santander) publicadas en la página oficial del producto en santander.com.uy, no en prensa. Aclaración de nombre: "SumaClub" fue el viejo programa de puntos de Santander (los "billetes"), discontinuado y reemplazado por Soy Santander en 2021; la página oficial de la Hipermás no lo menciona y llama al beneficio simplemente "Programa de fidelidad". El nombre correcto hoy es Programa Más del lado del supermercado y tarjeta Hipermás Santander del lado bancario; SumaClub queda solo como alias histórico. El cambio de control del Grupo Disco (Grupo Calleja, enero 2024) no alteró marcas ni esquema de puntos. Sigue sin publicarse el valor monetario del punto: por eso la ficha queda sin verificar. Reverificado el 22/9/2026 en santander.com.uy/todas-las-tarjetas/hipermas: mismas tasas, primer año gratis, adicionales sin costo y "ver costo en manual de tarifas".',
+    note: 'Tasas 2 puntos cada $ 420 (dentro de las cadenas) y 1 punto cada $ 650 (fuera, con Hipermás Santander) publicadas en la página oficial del producto en santander.com.uy, no en prensa. Aclaración de nombre: "SumaClub" fue el viejo programa de puntos de Santander (los "billetes"), discontinuado y reemplazado por Soy Santander en 2021; la página oficial de la Hipermás no lo menciona y llama al beneficio simplemente "Programa de fidelidad". El nombre correcto hoy es Programa Más del lado del supermercado y tarjeta Hipermás Santander del lado bancario; SumaClub queda solo como alias histórico. El cambio de control del Grupo Disco (Grupo Calleja, enero 2024) no alteró marcas ni esquema de puntos. Sigue sin publicarse el valor monetario del punto: por eso la ficha queda sin verificar. Reverificado el 22/9/2026 en santander.com.uy/todas-las-tarjetas/hipermas: mismas tasas, primer año gratis, adicionales sin costo y "ver costo en manual de tarifas".',
     verifiedOn: '2026-09-22',
     verifiedNote:
-      'Ficha de la tarjeta Hipermás en santander.com.uy (2 puntos cada $420 dentro, 1 cada $650 fuera, primer año gratis, adicionales sin costo). El valor del punto y el costo del segundo año siguen sin publicarse.',
+      'Ficha de la tarjeta Hipermás en santander.com.uy (2 puntos cada $ 420 dentro, 1 cada $ 650 fuera, primer año gratis, adicionales sin costo). El valor del punto y el costo del segundo año siguen sin publicarse.',
     scores: {
       acumulacion: 45,
       canje: 50,
@@ -1027,7 +1027,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 58,
     },
     rationale:
-      'Tasas de acumulación conocidas (2 pt/$420 dentro de las cadenas, 1 pt/$650 fuera con Hipermas Santander) y adhesión gratuita al programa de super. Baja porque el valor del punto no se publica como cifra fija, el canje se realiza solo en los locales del grupo y el diferencial fuera del super depende de un producto bancario con costos propios.',
+      'Tasas de acumulación conocidas (2 pt/$ 420 dentro de las cadenas, 1 pt/$ 650 fuera con Hipermas Santander) y adhesión gratuita al programa de super. Baja porque el valor del punto no se publica como cifra fija, el canje se realiza solo en los locales del grupo y el diferencial fuera del super depende de un producto bancario con costos propios.',
     verified: false,
   },
   {
@@ -1039,9 +1039,9 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     networks: ['mastercard'],
     pointsProgramName: 'Credipuntos',
     earnRateNote:
-      'Cada $25 en compras con la tarjeta Mastercard Creditel genera 1 Credipunto (según comunicación oficial de Creditel). Tasa confirmada para pesos; equivalencia para consumos en dólares no confirmada aquí.',
+      'Cada $ 25 en compras con la tarjeta Mastercard Creditel genera 1 Credipunto (según comunicación oficial de Creditel). Tasa confirmada para pesos; equivalencia para consumos en dólares no confirmada aquí.',
     pointValueNote:
-      'Valor monetario por Credipunto (equivalencia $ del punto en canje) NO publicado claramente; con acumulación de $25 = 1 punto, el retorno efectivo depende del catálogo. No confirmado.',
+      'Valor monetario por Credipunto (equivalencia $ del punto en canje) NO publicado claramente; con acumulación de $ 25 = 1 punto, el retorno efectivo depende del catálogo. No confirmado.',
     redemptionNote:
       'Canje por productos del catálogo desde la app o la web, con envío a domicilio. El canje por SMS enviando CANJE al 4242 y la marca "ShopCreditel" figuraban en comunicaciones de Creditel de 2021-2023 pero ya no aparecen en el sitio oficial: tomarlos como canal histórico, no confirmado hoy.',
     discountNote:
@@ -1049,7 +1049,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     feeNote:
       'Costo de emisión/mantenimiento no confirmado en las fuentes consultadas; frecuentes promos de bonificación el primer año.',
     pros: [
-      'Regla de acumulación clara y simple ($25 = 1 Credipunto)',
+      'Regla de acumulación clara y simple ($ 25 = 1 Credipunto)',
       'Canje online desde la app o la web, con envío a domicilio',
       'Descuentos diarios de hasta 20% competitivos',
       'Respaldo de Grupo Santander',
@@ -1061,10 +1061,10 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     ],
     bestFor:
       'Usuario que prioriza descuentos diarios inmediatos y una mecánica de puntos simple, sin depender de un banco.',
-    note: 'Acumulación $25 = 1 Credipunto confirmada en el sitio oficial. Sigue sin publicarse el valor monetario del Credipunto y el costo de la tarjeta: la sección Documentación del sitio no expone PDFs y la respuesta del acordeón "¿Cuál es su valor?" se carga por JavaScript desde el back-office y no se sirve. El ~101,9% TEA en pesos que dan los comparadores de plaza es fuente secundaria sin respaldo del emisor, así que no se publica. Reverificado el 17/8/2026 y de nuevo el 22/9/2026: "Cada $25 en compras con tu tarjeta Mastercard generás un Credipunto", adicionales sin costo, y la sección Documentación sigue sin PDFs.',
+    note: 'Acumulación $ 25 = 1 Credipunto confirmada en el sitio oficial. Sigue sin publicarse el valor monetario del Credipunto y el costo de la tarjeta: la sección Documentación del sitio no expone PDFs y la respuesta del acordeón "¿Cuál es su valor?" se carga por JavaScript desde el back-office y no se sirve. El ~101,9% TEA en pesos que dan los comparadores de plaza es fuente secundaria sin respaldo del emisor, así que no se publica. Reverificado el 17/8/2026 y de nuevo el 22/9/2026: "Cada $25 en compras con tu tarjeta Mastercard generás un Credipunto", adicionales sin costo, y la sección Documentación sigue sin PDFs.',
     verifiedOn: '2026-09-22',
     verifiedNote:
-      'Página creditel.com.uy/tarjeta ($25 = 1 Credipunto, tarjeta Mastercard, adicionales sin costo). Valor del punto y costo anual siguen sin publicarse.',
+      'Página creditel.com.uy/tarjeta ($ 25 = 1 Credipunto, tarjeta Mastercard, adicionales sin costo). Valor del punto y costo anual siguen sin publicarse.',
     scores: {
       acumulacion: 45,
       canje: 50,
@@ -1074,7 +1074,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 55,
     },
     rationale:
-      'Buen foco en descuentos (hasta 20% todos los días, cuotas sin recargo) y tasa de acumulación comunicada ($25 = 1 Credipunto). Se puntúa conservador porque la equivalencia monetaria del Credipunto no está publicada (el retorno efectivo depende del catálogo ShopCreditel), la acumulación en dólares no está confirmada y el costo de mantenimiento no aparece en las fuentes.',
+      'Buen foco en descuentos (hasta 20% todos los días, cuotas sin recargo) y tasa de acumulación comunicada ($ 25 = 1 Credipunto). Se puntúa conservador porque la equivalencia monetaria del Credipunto no está publicada (el retorno efectivo depende del catálogo ShopCreditel), la acumulación en dólares no está confirmada y el costo de mantenimiento no aparece en las fuentes.',
     verified: false,
   },
   {
@@ -1086,17 +1086,17 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     networks: ['otro'],
     pointsProgramName: 'Puntos Pass',
     earnRateNote:
-      '1 Punto Pass por cada $100 de consumo con la tarjeta; al canjear, 1 punto = $1 del valor del producto. Ambas cifras están en las bases oficiales de la Tienda Passcard: es de los programas más transparentes del segmento no bancario.',
-    pointValueNote: '1 punto = $1 (canje en la Tienda Passcard)',
+      '1 Punto Pass por cada $ 100 de consumo con la tarjeta; al canjear, 1 punto = $ 1 del valor del producto. Ambas cifras están en las bases oficiales de la Tienda Passcard: es de los programas más transparentes del segmento no bancario.',
+    pointValueNote: '1 punto = $ 1 (canje en la Tienda Passcard)',
     redemptionNote:
-      'Canje por productos en la Tienda Passcard, con 1 punto = $1 del valor del producto. El tope es el 50% del valor del producto: hay que contar con disponible en la tarjeta Passcard por al menos la otra mitad, que se abona únicamente con Passcard. Los puntos vencen a los 12 meses corridos desde su acreditación, no son transferibles a otra persona ni a otra cuenta, no se canjean por efectivo y los adicionales no pueden canjear, aunque el titular sí acumula por los consumos de sus adicionales.',
+      'Canje por productos en la Tienda Passcard, con 1 punto = $ 1 del valor del producto. El tope es el 50% del valor del producto: hay que contar con disponible en la tarjeta Passcard por al menos la otra mitad, que se abona únicamente con Passcard. Los puntos vencen a los 12 meses corridos desde su acreditación, no son transferibles a otra persona ni a otra cuenta, no se canjean por efectivo y los adicionales no pueden canjear, aunque el titular sí acumula por los consumos de sus adicionales.',
     discountNote:
       'Descuentos diarios por rubro, con bases vigentes desde el 31 de enero de 2026 y válidas hasta diciembre de 2027: lunes librerías, martes peluquerías, miércoles gastronomía, jueves transporte de pasajeros y viernes cine, teatros y red ticket (excluida la categoría Deportes), en todos los casos 25% con Passcard Clásica y Like y 30% con Passcard Black y Experta, con tope de reintegro de $U 400 por cierre. Sábados heladerías 50% con tope $U 400 y domingos telepeaje 50% con tope $U 200. Cuatro versiones: Clásica, Like (18–29, estudiantes), Black y Experta (60+).',
     feeNote:
       'Primer año sin costo. Después, la cartilla oficial de Pass Card S.A. (FC 02 Revisión 30, la versión servida el 22/9/2026; no imprime fecha de vigencia) fija un "Costo anual Grupo de Afinidad" de $U 133,75 + IVA con periodicidad MENSUAL y carácter obligatorio (≈ $U 163,2 por mes con IVA, ≈ $U 1.958 al año): un 70% más que los $U 78,58 + IVA de la cartilla que leímos el 17/8/2026. Tarjetas adicionales sin costo. Otros cargos obligatorios: seguro antifraudes $U 39 + IVA por mes, seguro sobre saldo de 2,5 por mil mensual, retiro en efectivo $U 24 + IVA por retiro y pago de servicios en redes de cobranza $U 24 + IVA por transacción; con atraso de más de 30 días, cargo por gestión de 10 UI + IVA; desconocimiento de cargo $U 18,03 + IVA. El envío del estado de cuenta (10 UI) es opcional. Financiación: 107% TEA y mora 125% TEA (la cartilla anterior decía 113% y 128%).',
     pros: [
       'Descuentos diarios muy marcados (25%-30% de lunes a viernes, 50% sábados y domingos)',
-      'Tasa y valor del punto publicados en las bases: 1 punto cada $100 y 1 punto = $1',
+      'Tasa y valor del punto publicados en las bases: 1 punto cada $ 100 y 1 punto = $ 1',
       'Se obtiene y opera vía Redpagos, sin necesidad de cuenta bancaria',
       'Primer año sin cargo y adicionales gratis',
       'Versiones segmentadas (jóvenes/estudiantes, Black y 60+)',
@@ -1113,7 +1113,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
     note: 'Tope de canje: hasta el 50% del valor del producto; la otra mitad se abona con la propia tarjeta Passcard. Las bases exigen además haber generado "puntos suficientes o mínimos" en la cuenta TiendaPass, tener la tarjeta activa y estar al día. El programa es gratuito (no paga suscripción) y la adhesión es automática al aceptar la tarjeta. Corrección de la revisión anterior: la ficha decía 80% en un campo y 50% en otro (el correcto es 50%) y atribuía a Passcard un vínculo con los supermercados Líder / Grupo Ta-Ta que no aparece en ninguna fuente del emisor —ni en las bases, ni en la home, ni en la cartilla—, así que se retiró. Reverificado el 22/9/2026: la cartilla servida ese día (FC 02 Revisión 30) cambió el costo mensual, las tasas y el seguro sobre saldo respecto de la que leímos el 17/8/2026, pero no trae fecha de vigencia impresa, así que no podemos fechar el cambio; sólo consta que es la versión en línea.',
     verifiedOn: '2026-09-22',
     verifiedNote:
-      'Cartilla de tarjeta de crédito de Pass Card S.A. (FC 02 Rev. 30, sin fecha de vigencia impresa): $U 133,75 + IVA mensual desde el 2º año, 107% TEA, mora 125%, seguro sobre saldo 2,5 por mil, seguro antifraudes $U 39 + IVA. Las bases de la Tienda Passcard (1 punto cada $100, 1 punto = $1) siguen fechadas el 17/8/2026.',
+      'Cartilla de tarjeta de crédito de Pass Card S.A. (FC 02 Rev. 30, sin fecha de vigencia impresa): $U 133,75 + IVA mensual desde el 2º año, 107% TEA, mora 125%, seguro sobre saldo 2,5 por mil, seguro antifraudes $U 39 + IVA. Las bases de la Tienda Passcard (1 punto cada $ 100, 1 punto = $ 1) siguen fechadas el 17/8/2026.',
     scores: {
       acumulacion: 55,
       canje: 48,
@@ -1123,7 +1123,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 48,
     },
     rationale:
-      'Descuentos diarios fuertes y ahora bien documentados (25%-30% de lunes a viernes según versión, 50% sábados y domingos, todos con tope de $U400 por cierre). Sube acumulación porque el contra de "tasa y valor no transparentes" era falso: las bases publican 1 punto cada $100 y 1 punto = $1. Bajan costo (68 a 52) y flexibilidad (45 a 38) al aparecer la cartilla oficial: el mantenimiento es mensual desde el segundo año y los puntos vencen a los 12 meses, no son transferibles y los adicionales no pueden canjear. Costo baja otra vez, de 52 a 48, el 22/9/2026: la cartilla en línea subió el mantenimiento mensual de $U 78,58 a $U 133,75 + IVA (+70%) y agregó un seguro antifraudes obligatorio de $U 39 + IVA por mes; la baja de la TEA de 113% a 107% no compensa.',
+      'Descuentos diarios fuertes y ahora bien documentados (25%-30% de lunes a viernes según versión, 50% sábados y domingos, todos con tope de $U400 por cierre). Sube acumulación porque el contra de "tasa y valor no transparentes" era falso: las bases publican 1 punto cada $ 100 y 1 punto = $ 1. Bajan costo (68 a 52) y flexibilidad (45 a 38) al aparecer la cartilla oficial: el mantenimiento es mensual desde el segundo año y los puntos vencen a los 12 meses, no son transferibles y los adicionales no pueden canjear. Costo baja otra vez, de 52 a 48, el 22/9/2026: la cartilla en línea subió el mantenimiento mensual de $U 78,58 a $U 133,75 + IVA (+70%) y agregó un seguro antifraudes obligatorio de $U 39 + IVA por mes; la baja de la TEA de 113% a 107% no compensa.',
     verified: true,
   },
   {
@@ -1717,7 +1717,7 @@ export const CARD_REWARDS_FAQ: readonly CardRewardsFaqItem[] = Object.freeze([
     id: 'anualidad-santander',
     question: '¿Cuánto cuesta por año la tarjeta de crédito de Santander?',
     answer:
-      'Según el Manual de Tarifas versión 22/09/2026: Internacional UI 895, Platinum UI 1.085, Black e Infinite UI 1.560, IVA incluido y cobrado en 3 cuotas; tarjeta nueva y adicionales $0. Con la UI del 22/9/2026 ($U 6,6468) son ≈ $U 5.949, $U 7.212 y $U 10.369. La Internacional SOY es gratis el primer año y desde la renovación paga el 50% del costo anual.',
+      'Según el Manual de Tarifas versión 22/09/2026: Internacional UI 895, Platinum UI 1.085, Black e Infinite UI 1.560, IVA incluido y cobrado en 3 cuotas; tarjeta nueva y adicionales $ 0. Con la UI del 22/9/2026 ($U 6,6468) son ≈ $U 5.949, $U 7.212 y $U 10.369. La Internacional SOY es gratis el primer año y desde la renovación paga el 50% del costo anual.',
   },
   {
     id: 'anualidad-itau',

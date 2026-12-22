@@ -421,5 +421,5 @@ export function propertySaleMoney(
   currency: PropertySaleCurrency = 'USD',
   locale = 'es'
 ): string {
-  return `${currency === 'USD' ? 'U$S' : '$'} ${propertySaleNumber(amount, locale)}`
+  return `${currency === 'USD' ? 'US$' : '$'} ${propertySaleNumber(amount, locale)}`
 }

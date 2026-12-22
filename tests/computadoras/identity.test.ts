@@ -76,6 +76,9 @@ describe("placa de video", () => {
     expect(gpu("Hp Victus I5 13th Rtx 4050 16gb Ram 512gb Ssd")?.vramGb).toBeNull();
     expect(gpu("Notebook Gamer Lenovo Legion Pro 5 – RTX 5070 – 32GB – OLED")?.vramGb).toBeNull();
     expect(gpu("Pc Gamer Rtx 4070 Ti 12gb + Ryzen 7 7700x + 32gb Ddr5 + 2tb")?.vramGb).toBe(12);
+    // The machine's 16 GB right after the card: no RTX 3050 has them (the biggest has 8).
+    expect(gpu("MSI GF63 Thin 11UC i5 RTX 3050 16GB 512GB SSD 144Hz", true)).toMatchObject({ vramGb: null, label: "NVIDIA RTX 3050 (de notebook)" });
+    expect(gpu("Rtx 4070 Ti Super 16gb")?.vramGb).toBe(16);
   });
 
   it("una dedicada de notebook no se valúa como la de escritorio", () => {

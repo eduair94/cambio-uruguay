@@ -110,7 +110,7 @@ export const INVESTMENTS: InvestmentOption[] = [
     online: true,
     website: 'https://www.itau.com.uy',
     source: 'https://www.itau.com.uy/inst/paratiInversiones.html',
-    note: 'Sin marca de "brokerage" propia. A sus clientes les vende online, desde la web del banco (Inversiones): fondos de Itaú Asset, plazo fijo, fondos de inversión en dólares (mínimo U$S 1.000), Letras de Regulación Monetaria (mínimo $ 100.000, a 30, 90, 180 o 360 días) y certificados de depósito; el tarifario cobra además la compra y venta de bonos y acciones. Página leída el 20/11/2026: https://www.itau.com.uy/inst/paratiInversiones.html. Tarifario: https://www.itau.com.uy/inst/aci/docs/tarifario.pdf',
+    note: 'Sin marca de "brokerage" propia. A sus clientes les vende online, desde la web del banco (Inversiones): fondos de Itaú Asset, plazo fijo, fondos de inversión en dólares (mínimo US$ 1.000), Letras de Regulación Monetaria (mínimo $ 100.000, a 30, 90, 180 o 360 días) y certificados de depósito; el tarifario cobra además la compra y venta de bonos y acciones. Página leída el 20/11/2026: https://www.itau.com.uy/inst/paratiInversiones.html. Tarifario: https://www.itau.com.uy/inst/aci/docs/tarifario.pdf',
     rating: null,
     reviewSources: [],
     lrm: { seller: 'itau', publishedFee: 'lrm' },
@@ -152,7 +152,7 @@ export const INVESTMENTS: InvestmentOption[] = [
     online: false,
     website: 'https://www.brou.com.uy',
     source: 'https://www.brou.com.uy/personas/inversiones/instrumentos-financieros',
-    note: 'Letras, bonos, acciones y obligaciones negociables, con un Ejecutivo de Negocios: a «¿Dónde puedo realizar mis inversiones en el Banco República?» sus preguntas frecuentes responden «En nuestras dependencias» (https://www.brou.com.uy/personas/inversiones/instrumentos-financieros/preguntas-frecuentes, leídas el 20/11/2026), y su sitio no describe una compra de títulos por e-BROU. Tarifario: https://www.brou.com.uy/documents/20182/112335/Tarifario_Sitio.pdf/681aecbe-2ba8-4616-844a-97ebd97e0175. Sin mínimo publicado para bonos/acciones individuales; el fondo "República Renta Pesos" sí publica un mínimo de $5.000 UYU',
+    note: 'Letras, bonos, acciones y obligaciones negociables, con un Ejecutivo de Negocios: a «¿Dónde puedo realizar mis inversiones en el Banco República?» sus preguntas frecuentes responden «En nuestras dependencias» (https://www.brou.com.uy/personas/inversiones/instrumentos-financieros/preguntas-frecuentes, leídas el 20/11/2026), y su sitio no describe una compra de títulos por e-BROU. Tarifario: https://www.brou.com.uy/documents/20182/112335/Tarifario_Sitio.pdf/681aecbe-2ba8-4616-844a-97ebd97e0175. Sin mínimo publicado para bonos/acciones individuales; el fondo "República Renta Pesos" sí publica un mínimo de $ 5.000 UYU',
     rating: null,
     reviewSources: [],
     lrm: { seller: 'brou', publishedFee: 'lrm' },
@@ -216,7 +216,7 @@ export const INVESTMENTS: InvestmentOption[] = [
     website: 'https://www.prexcard.com/uy',
     source:
       'https://www.forbesuruguay.com/money/prex-lanza-inversion-violeta-herramienta-permite-invertir-dinero-cuenta-tenerlo-disponible-vez-n88459',
-    note: 'Producto de liquidez/ahorro en pesos lanzado marzo 2026; sin carga mínima para activar; los términos prevén partidas de inversión desde $100. Detalle del vehículo: https://valo.uy/noticias/juno-a-prex-lanzamos-una-solucion-de-inversion-en-pesos-con-liquidez-inmediata/',
+    note: 'Producto de liquidez/ahorro en pesos lanzado marzo 2026; sin carga mínima para activar; los términos prevén partidas de inversión desde $ 100. Detalle del vehículo: https://valo.uy/noticias/juno-a-prex-lanzamos-una-solucion-de-inversion-en-pesos-con-liquidez-inmediata/',
     rating: null,
     reviewSources: [],
   },
@@ -395,7 +395,7 @@ export const INVESTMENTS: InvestmentOption[] = [
     riskLevel: 'variable',
     minInvestment: null,
     feesNote:
-      'No publicado en el sitio oficial actual; un blog de terceros cita un fondo "República Renta Pesos" con mínimo de $5.000 UYU, pero no verificado contra la fuente primaria',
+      'No publicado en el sitio oficial actual; un blog de terceros cita un fondo "República Renta Pesos" con mínimo de $ 5.000 UYU, pero no verificado contra la fuente primaria',
     regulation: 'bcu',
     regulationNote:
       'Administradora de fondos registrada ante el BCU e inscripta en el Registro de Mercado de Valores',
@@ -1381,8 +1381,8 @@ export const BROU_DEPOSIT_BOARD: Readonly<{
     }),
     USD: Object.freeze({
       currency: 'USD',
-      minimum: 'U$S 500',
-      minimumPeriodic: 'U$S 500',
+      minimum: 'US$ 500',
+      minimumPeriodic: 'US$ 500',
       periodicity: 'mensual',
       vigenciaMoneda: '26/03/2026',
       tranches: [

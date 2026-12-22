@@ -106,7 +106,7 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
   '/coeficiente-de-reajuste-de-alquileres-uruguay':
     'Los alquileres que se actualizan en octubre de 2026 suben 4,68 % por el coeficiente legal 1,0468 (Decreto 256/026). Los 10 meses de 2026 y su decreto.',
   '/comisiones-de-transferencia-uruguay':
-    'Entre Itaú y Prex no se cobra nada; desde cualquier otro banco la vuelta a pesos cuesta $ 45 o U$S 1,90. El tarifario de cada uno, con la fila textual.',
+    'Entre Itaú y Prex no se cobra nada; desde cualquier otro banco la vuelta a pesos cuesta $ 45 o US$ 1,90. El tarifario de cada uno, con la fila textual.',
   '/comisiones-mercado-pago-uruguay':
     'Del 1,15 % (QR con débito) al 11,99 % (Point en 12 cuotas), más IVA. Por link de pago, de $ 1.000 te quedan $ 926,92 al instante. Tabla por medio y plazo.',
   '/comparar':

@@ -568,7 +568,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
       },
       {
         concept: 'Certificado URSEC',
-        value: '$204 a $239 ($852 con homologación)',
+        value: '$ 204 a $ 239 ($ 852 con homologación)',
         detail:
           'No es un tributo, es el costo del trámite en VUCE. Es un gasto tuyo, previo, y no forma parte de la base imponible de nada.',
         source: {
@@ -603,7 +603,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
       {
         organism: 'URSEC',
         when: 'Según la FAQ de la DNA (sección URSEC), hace falta certificado para celular, router con módem celular, GPS, handy y cámara con conexión celular. NO hace falta para dispositivos que operen únicamente con Wi-Fi (2,4 y/o 5,8 GHz, estándares 802.11, es decir Wifi4, Wifi5 y Wifi6) y/o Bluetooth 802.15: auriculares, mouse, smartwatch, joystick, cámaras y similares (Resoluciones URSEC 275/2021 y 297/2021). Un celular transmite en espectro licenciado, así que no entra en esa excepción. Un dron entra en la excepción si se comunica por Wi-Fi o Bluetooth en 2,4/5,8 GHz, y queda fuera si usa un protocolo propietario de radioenlace.',
-        how: 'El trámite lo inicia la propia persona física en VUCE: "Certificado para habilitar el ingreso al país de equipos radioeléctricos bajo el régimen de franquicia (Persona Física)". Costo publicado entre $204 y $239, y $852 si además el equipo requiere homologación. Plazo máximo de URSEC: 2 días hábiles; la homologación, cuando corresponde, puede demorar hasta 120 días. Una vez aprobado, el certificado se envía automáticamente al sistema de la Dirección Nacional de Aduanas.',
+        how: 'El trámite lo inicia la propia persona física en VUCE: "Certificado para habilitar el ingreso al país de equipos radioeléctricos bajo el régimen de franquicia (Persona Física)". Costo publicado entre $ 204 y $ 239, y $ 852 si además el equipo requiere homologación. Plazo máximo de URSEC: 2 días hábiles; la homologación, cuando corresponde, puede demorar hasta 120 días. Una vez aprobado, el certificado se envía automáticamente al sistema de la Dirección Nacional de Aduanas.',
         url: 'https://www.gub.uy/tramites/certificado-para-habilitar-ingreso-al-pais-equipos-radioelectricos-bajo-regimen-franquicia-persona-fisica',
       },
     ],
@@ -617,7 +617,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
         },
         {
           name: 'Sacá el certificado en VUCE antes de que llegue',
-          text: 'Entrá a VUCE e iniciá vos mismo el trámite de persona física de URSEC. Costo entre $204 y $239, hasta 2 días hábiles de plazo. Si el equipo requiere homologación son $852 y puede demorar hasta 120 días, así que en ese caso conviene tenerlo resuelto antes de comprar. Aprobado, el certificado se envía automáticamente al sistema de la Aduana; distinto es el envío retenido, donde los certificados de otros organismos se llevan en papel.',
+          text: 'Entrá a VUCE e iniciá vos mismo el trámite de persona física de URSEC. Costo entre $ 204 y $ 239, hasta 2 días hábiles de plazo. Si el equipo requiere homologación son $ 852 y puede demorar hasta 120 días, así que en ese caso conviene tenerlo resuelto antes de comprar. Aprobado, el certificado se envía automáticamente al sistema de la Aduana; distinto es el envío retenido, donde los certificados de otros organismos se llevan en papel.',
         },
         {
           name: 'Pagá con tu propia tarjeta',
@@ -650,7 +650,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
       ],
     },
     considerations: [
-      'El costo real no es sólo el IVA: sumá los $204 a $239 del certificado de URSEC (o $852 con homologación) antes de comparar contra el precio de plaza.',
+      'El costo real no es sólo el IVA: sumá los $ 204 a $ 239 del certificado de URSEC (o $ 852 con homologación) antes de comparar contra el precio de plaza.',
       'El tiempo es el riesgo mayor. URSEC tiene 2 días hábiles de plazo máximo, pero la homologación puede llevar hasta 120 días y el reloj de los 30 días para pagar corre desde que el envío entra al país, no desde que vos resolvés el trámite.',
       'No está publicado cuánto tiempo vale el certificado ni si sirve para más de un envío. Si pensás traer dos equipos, no asumas que uno solo alcanza.',
       'El Correo Uruguayo, por política propia, no admite baterías de litio en envíos internacionales, y las restricciones aéreas de IATA/OACI las decide cada aerolínea u operador. No es una prohibición aduanera uruguaya y no existe cifra oficial uruguaya de Wh: verificá con el operador que vas a usar antes de comprar.',
@@ -669,7 +669,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
       },
       {
         q: '¿Cuánto pago por un celular de US$ 400 con franquicia?',
-        a: 'Con franquicia el arancel queda exonerado y el IVA se liquida al 22% sobre el valor de factura: son US$ 88. Se le suman los $204 a $239 del certificado de URSEC y lo que cobre el operador postal por su gestión. Con la prestación única serían US$ 240, así que no tiene sentido optar por ella. Dos caveats honestos: no está resuelto si el incremento del 50% de la base que rige en el régimen general también corre en el régimen postal (acá se aplica la regla postal, sin incremento), y ni el MEF ni la DNA publicaron un solo ejemplo numérico de una compra con franquicia pagando IVA.',
+        a: 'Con franquicia el arancel queda exonerado y el IVA se liquida al 22% sobre el valor de factura: son US$ 88. Se le suman los $ 204 a $ 239 del certificado de URSEC y lo que cobre el operador postal por su gestión. Con la prestación única serían US$ 240, así que no tiene sentido optar por ella. Dos caveats honestos: no está resuelto si el incremento del 50% de la base que rige en el régimen general también corre en el régimen postal (acá se aplica la regla postal, sin incremento), y ni el MEF ni la DNA publicaron un solo ejemplo numérico de una compra con franquicia pagando IVA.',
       },
       {
         q: '¿Qué pasa si el paquete llega y todavía no tengo el certificado?',
@@ -866,7 +866,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
       {
         organism: 'URSEC',
         when: 'NO hace falta si el equipo opera únicamente con Wi-Fi (Wifi4, Wifi5, Wifi6) y/o Bluetooth: auriculares, mouse, smartwatch, joysticks, cámaras y similares en 2,4/5,8 GHz, y drones que se comuniquen por esas tecnologías. SÍ hace falta, y es previo, si el aparato lleva radio licenciada o un radioenlace propietario: celular, router con módem celular, GPS, handy, cámara con conexión celular, drone con enlace propietario.',
-        how: 'Lo inicia la propia persona física en VUCE, con el trámite "Certificado para habilitar el ingreso al país de equipos radioeléctricos bajo el régimen de franquicia (Persona Física)". Costo publicado: $239, y $852 si el equipo además requiere homologación. URSEC tiene un plazo máximo de 2 días hábiles; la homologación, cuando corresponde, puede demorar hasta 120 días. Una vez aprobado, el certificado se envía automáticamente al sistema de la Dirección Nacional de Aduanas. No está publicado cuánto tiempo vale el certificado ni si sirve para más de un envío.',
+        how: 'Lo inicia la propia persona física en VUCE, con el trámite "Certificado para habilitar el ingreso al país de equipos radioeléctricos bajo el régimen de franquicia (Persona Física)". Costo publicado: $ 239, y $ 852 si el equipo además requiere homologación. URSEC tiene un plazo máximo de 2 días hábiles; la homologación, cuando corresponde, puede demorar hasta 120 días. Una vez aprobado, el certificado se envía automáticamente al sistema de la Dirección Nacional de Aduanas. No está publicado cuánto tiempo vale el certificado ni si sirve para más de un envío.',
         url: 'https://www.gub.uy/tramites/certificado-para-habilitar-ingreso-al-pais-equipos-radioelectricos-bajo-regimen-franquicia-persona-fisica',
       },
     ],
@@ -1410,7 +1410,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
       {
         organism: 'URSEC',
         when: 'Sólo si el juguete transmite por radio fuera de Wi-Fi y Bluetooth. La propia URSEC declara que no es necesaria su intervención para dispositivos que operen únicamente con Wi-Fi 4, 5 o 6 y/o Bluetooth —en la resolución, equipos que funcionan únicamente en 2,4 GHz y/o 5,8 GHz con estándares Wi-Fi 802.11 o Bluetooth 802.15, y los ejemplos que se nombran son auriculares, mouse, smartwatch, joystick, cámaras y similares—. SÍ hace falta para un dron con radioenlace propietario, y para cualquier equipo con módem celular o GPS. La excepción está escrita por tecnología, no por producto: fijate en la ficha técnica antes que en la caja.',
-        how: 'Lo inicia la propia persona física en VUCE: trámite "Certificado para habilitar el ingreso al país de equipos radioeléctricos bajo el régimen de franquicia (Persona Física)". Costo publicado $239, y $852 si además el equipo requiere homologación. URSEC tiene 2 días hábiles de plazo máximo; la homologación, cuando corresponde, puede llevar hasta 120 días. Aprobado, el certificado se envía automáticamente al sistema de la Aduana. No está publicado cuánto tiempo vale ese certificado ni si sirve para más de un envío.',
+        how: 'Lo inicia la propia persona física en VUCE: trámite "Certificado para habilitar el ingreso al país de equipos radioeléctricos bajo el régimen de franquicia (Persona Física)". Costo publicado $ 239, y $ 852 si además el equipo requiere homologación. URSEC tiene 2 días hábiles de plazo máximo; la homologación, cuando corresponde, puede llevar hasta 120 días. Aprobado, el certificado se envía automáticamente al sistema de la Aduana. No está publicado cuánto tiempo vale ese certificado ni si sirve para más de un envío.',
         url: 'https://www.gub.uy/tramites/certificado-para-habilitar-ingreso-al-pais-equipos-radioelectricos-bajo-regimen-franquicia-persona-fisica',
       },
       {
@@ -1468,7 +1468,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
       'Los 20 kg por envío son un tope independiente del de US$ 800, y en juguetes se llega antes por volumen que por precio: casas de muñecas, pistas, sets grandes. Un envío barato pero pesado también sale del canal postal.',
       'El cupo se imputa por fecha de desaduanamiento, no por fecha de compra. Un pedido de diciembre que despacha en enero cae en el cupo del año siguiente: útil para planificar regalos de fin de año.',
       'Batería de litio: no hay prohibición aduanera uruguaya, es una restricción de transporte aéreo IATA/OACI y cada aerolínea u operador decide. El Correo Uruguayo, por política propia, no admite baterías de litio en envíos internacionales. No hay ninguna cifra oficial uruguaya de Wh: desconfiá de cualquier página que te dé un número.',
-      'Un juguete que opere únicamente con Wi-Fi o Bluetooth no necesita URSEC, pero el criterio es la tecnología de radio, no la categoría del producto. Si el control remoto usa un enlace propietario, el trámite existe y son $239 más 2 días hábiles de plazo máximo.',
+      'Un juguete que opere únicamente con Wi-Fi o Bluetooth no necesita URSEC, pero el criterio es la tecnología de radio, no la categoría del producto. Si el control remoto usa un enlace propietario, el trámite existe y son $ 239 más 2 días hábiles de plazo máximo.',
       'Si coleccionás monedas, la declaración tiene un código propio (J/03, numismática) dentro del grupo de envíos exceptuados del pago de tributos. Más allá de la existencia del código, la norma no resuelve el alcance de ese grupo para un particular: preguntale al operador antes de asumir que no pagás.',
     ],
     faqs: [
@@ -2256,7 +2256,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
       {
         organism: 'URSEC',
         when: 'Sólo si el aparato transmite fuera de Wi-Fi y Bluetooth. Un glucómetro o un tensiómetro que se sincroniza por Bluetooth NO necesita nada; un equipo con módem celular propio sí.',
-        how: 'Las Resoluciones URSEC 275/021 y 297/021 dejan afuera de la intervención de URSEC a los dispositivos que operan únicamente en 2,4 GHz y/o 5,8 GHz con estándares Wi-Fi 802.11 o Bluetooth 802.15. Cuando sí corresponde, la propia persona física inicia el certificado en VUCE: costo publicado entre $204 y $239, plazo máximo de 2 días hábiles de URSEC, y el certificado queda enviado automáticamente al sistema de la Aduana. No está publicado cuánto tiempo vale ese certificado ni si sirve para más de un envío.',
+        how: 'Las Resoluciones URSEC 275/021 y 297/021 dejan afuera de la intervención de URSEC a los dispositivos que operan únicamente en 2,4 GHz y/o 5,8 GHz con estándares Wi-Fi 802.11 o Bluetooth 802.15. Cuando sí corresponde, la propia persona física inicia el certificado en VUCE: costo publicado entre $ 204 y $ 239, plazo máximo de 2 días hábiles de URSEC, y el certificado queda enviado automáticamente al sistema de la Aduana. No está publicado cuánto tiempo vale ese certificado ni si sirve para más de un envío.',
         url: 'https://www.gub.uy/tramites/certificado-para-habilitar-ingreso-al-pais-equipos-radioelectricos-bajo-regimen-franquicia-persona-fisica',
       },
     ],
@@ -3602,7 +3602,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
       {
         organism: 'URSEC',
         when: 'Hace falta para el accesorio que transmite en espectro licenciado: rastreador GPS del auto, alarma con módem celular, handy, cámara con conexión celular. NO hace falta si el accesorio opera únicamente con Wi-Fi (Wifi4, Wifi5, Wifi6) o Bluetooth: el estéreo con Bluetooth, los parlantes, el manos libres y la cámara de retroceso que se conecta por Wi-Fi quedan fuera de la intervención de URSEC (Resoluciones URSEC 275/021 y 297/021).',
-        how: 'El trámite lo inicia la propia persona física en VUCE: "Certificado para habilitar el ingreso al país de equipos radioeléctricos bajo el régimen de franquicia (Persona Física)". Costo publicado $239, o $852 si el equipo además requiere homologación. URSEC tiene un plazo máximo de 2 días hábiles, y la homologación —cuando corresponde— puede demorar hasta 120 días. Aprobado, el certificado se envía automáticamente al sistema de la Aduana. No está publicado cuánto tiempo vale el certificado ni si sirve para más de un envío.',
+        how: 'El trámite lo inicia la propia persona física en VUCE: "Certificado para habilitar el ingreso al país de equipos radioeléctricos bajo el régimen de franquicia (Persona Física)". Costo publicado $ 239, o $ 852 si el equipo además requiere homologación. URSEC tiene un plazo máximo de 2 días hábiles, y la homologación —cuando corresponde— puede demorar hasta 120 días. Aprobado, el certificado se envía automáticamente al sistema de la Aduana. No está publicado cuánto tiempo vale el certificado ni si sirve para más de un envío.',
         url: 'https://www.gub.uy/tramites/certificado-para-habilitar-ingreso-al-pais-equipos-radioelectricos-bajo-regimen-franquicia-persona-fisica',
       },
     ],
@@ -4103,7 +4103,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
         },
         {
           name: 'Si es restringida, sacá el certificado antes de comprar',
-          text: 'La bisagra es el art. 7 del Decreto 50/026: excluye del régimen a la mercadería que requiere autorización "y que carezcan de la misma". Con el certificado, el envío sigue dentro del régimen postal; sin él queda afuera de los dos regímenes, ni franquicia ni 60%. El certificado de URSEC, por ejemplo, lo inicia la propia persona física en VUCE, con un costo publicado de entre $204 y $239 y un plazo máximo de URSEC de 2 días hábiles.',
+          text: 'La bisagra es el art. 7 del Decreto 50/026: excluye del régimen a la mercadería que requiere autorización "y que carezcan de la misma". Con el certificado, el envío sigue dentro del régimen postal; sin él queda afuera de los dos regímenes, ni franquicia ni 60%. El certificado de URSEC, por ejemplo, lo inicia la propia persona física en VUCE, con un costo publicado de entre $ 204 y $ 239 y un plazo máximo de URSEC de 2 días hábiles.',
         },
         {
           name: 'Mirá qué código de tipo de envío va a usar el operador',

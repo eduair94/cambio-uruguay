@@ -127,7 +127,7 @@ describe('itauPrexFigures', () => {
   })
 
   it('carga chica: vender US$ 45 y comprar US$ 30 avisan; US$ 50 no', () => {
-    expect(itauPrexFigures('vender', R, 45).warnings.join()).toMatch(/U\$S 50/)
+    expect(itauPrexFigures('vender', R, 45).warnings.join()).toMatch(/US\$ 50/)
     expect(itauPrexFigures('comprar', R, 30).warnings.join()).toMatch(/\$ 1\.500/)
     expect(itauPrexFigures('vender', R, 50).warnings).toEqual([])
     expect(itauPrexFigures('comprar', R, 50).warnings).toEqual([])

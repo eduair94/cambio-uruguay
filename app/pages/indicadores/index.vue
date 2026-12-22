@@ -129,7 +129,7 @@ const faqs = [
   {
     question: '¿Cómo convierto UI, UR o BPC a pesos?',
     answer:
-      'Multiplicá la cantidad de la unidad por su valor vigente. Por ejemplo, 1.000 UI a un valor de $6,58 equivalen a $6.580. En cada indicador encontrás un conversor que hace la cuenta automáticamente.',
+      'Multiplicá la cantidad de la unidad por su valor vigente. Por ejemplo, 1.000 UI a un valor de $ 6,58 equivalen a $ 6.580. En cada indicador encontrás un conversor que hace la cuenta automáticamente.',
   },
 ]
 

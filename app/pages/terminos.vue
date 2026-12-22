@@ -79,18 +79,33 @@
               terceros. No controlamos ni respaldamos su contenido y no somos responsables de ellos.
             </p>
             <p class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
-              <strong>Aporte para navegar sin anuncios.</strong> Con una cuenta (no de invitado)
-              podés hacer un aporte único desde
+              <strong>Aporte para navegar sin anuncios.</strong> Desde
               <!-- eslint-disable-next-line vue/max-attributes-per-line -->
               <NuxtLink :to="localePath('/cuenta/sin-publicidad')" class="legal-link cu-link"
                 >Navegá sin anuncios</NuxtLink
-              >. Cada aporte acreditado deja esa cuenta sin anuncios durante 12 meses desde que se
-              acredita (o desde que termina el período anterior, si todavía tenías uno), en todos
-              los dispositivos donde inicies sesión con ella. No es una suscripción: no se renueva y
-              no hay cobros automáticos. El resto del sitio es igual para todos. El pago lo procesan
-              Mercado Pago o PayPal con sus propios términos. Podés pedir la devolución completa
-              dentro de los 5 días hábiles del pago escribiendo a contacto (Ley 17.250, artículo
-              16); un aporte devuelto o desconocido ante el banco termina su período.
+              >
+              podés hacer un aporte único o uno mensual. El beneficio queda en una cuenta del sitio
+              (no de invitado) y vale en todos los dispositivos donde inicies sesión con ella. Esa
+              página detalla el precio y qué incluye cada plan.
+            </p>
+            <ul class="legal-prose text-body-1 text-grey-lighten-1 mt-3 ps-6">
+              <li>
+                <strong>Aporte único:</strong> dura {{ AD_FREE_MONTHS }} meses desde que se acredita
+                (o desde que termina el período anterior, si todavía tenías uno). No se renueva y no
+                hay cobros automáticos.
+              </li>
+              <li>
+                <strong>Aporte mensual:</strong> es una suscripción. Mercado Pago o PayPal te cobra
+                el plan que elegiste todos los meses hasta que la canceles. Podés cancelarla cuando
+                quieras, desde esa misma página o desde el medio de pago: no se te cobra más y lo
+                que ya pagaste sigue hasta el final de su mes.
+              </li>
+            </ul>
+            <p class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
+              El pago lo procesan Mercado Pago o PayPal con sus propios términos. Podés pedir la
+              devolución completa dentro de los 5 días hábiles del pago escribiendo a contacto (Ley
+              17.250, artículo 16); un aporte devuelto o desconocido ante el banco termina su
+              período.
             </p>
           </section>
 
@@ -119,10 +134,12 @@
 </template>
 
 <script setup lang="ts">
+import { AD_FREE_MONTHS } from '~/utils/adFree'
+
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 
-const LAST_UPDATED = '2026-11-23'
+const LAST_UPDATED = '2026-12-22'
 const lastUpdatedDisplay = computed(() =>
   new Date(LAST_UPDATED).toLocaleDateString(dateLocale(locale.value), {
     timeZone: siteTimeZone(LAST_UPDATED),

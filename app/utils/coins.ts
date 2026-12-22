@@ -134,7 +134,7 @@ const es: CoinsContent = {
   keywords:
     'dónde conseguir monedas Uruguay, cambiar billetes por monedas, conseguir sencillo, moneda fraccionaria, cambio chico, monedas BROU, canje de monedas BCU, monedas para comercio, conseguir cambio en cantidad',
   tldr: [
-    'No existe un "servicio de venta de monedas" al público: la moneda la emite el BCU y baja a los bancos y comercios. Conseguir $10.000–$90.000 en monedas no es un trámite de mostrador estándar.',
+    'No existe un "servicio de venta de monedas" al público: la moneda la emite el BCU y baja a los bancos y comercios. Conseguir $ 10.000–$ 90.000 en monedas no es un trámite de mostrador estándar.',
     'El camino realista es pedirlas en un banco donde tengas cuenta y consultar en tesorería; muchas veces la sucursal las tiene que encargar según su stock.',
     'Que te lo cambien depende del stock de moneda fraccionaria de cada sucursal y del día, no de una política nacional uniforme; por eso funciona en una sucursal y en otra no.',
     'Llamá antes a la sucursal concreta, preguntá por tesorería, andá temprano y, si es recurrente o para un negocio, coordiná un pedido periódico con tu banco.',
@@ -145,7 +145,7 @@ const es: CoinsContent = {
       heading: '¿De dónde salen las monedas?',
       paragraphs: [
         'El Banco Central del Uruguay (BCU) es el único que emite los billetes y acuña las monedas del país. Desde ahí la moneda se distribuye a los bancos del sistema financiero, y de los bancos y de la actividad diaria pasa a los comercios. No hay un mostrador público donde "comprar monedas": circulan a través de esa cadena.',
-        'Por eso conseguir una cantidad grande de monedas de golpe (por ejemplo $10.000, $20.000 o más) no es un trámite estándar. La moneda fraccionaria es un recurso que cada punto de la cadena administra según lo que tiene, así que la disponibilidad varía mucho de un lugar a otro y de un día a otro.',
+        'Por eso conseguir una cantidad grande de monedas de golpe (por ejemplo $ 10.000, $ 20.000 o más) no es un trámite estándar. La moneda fraccionaria es un recurso que cada punto de la cadena administra según lo que tiene, así que la disponibilidad varía mucho de un lugar a otro y de un día a otro.',
       ],
     },
     {
@@ -154,7 +154,7 @@ const es: CoinsContent = {
       paragraphs: ['Ordenadas de más a menos realista para una cantidad grande:'],
       bullets: [
         'Tu banco (como cliente): pedí en tesorería moneda fraccionaria. Es la vía más concreta para montos altos. Suele priorizarse a clientes con cuenta y, según la sucursal, puede requerir encargarlo con días de anticipación.',
-        'Comercios de alto volumen de efectivo (supermercados, estaciones de servicio, empresas de ómnibus): son quienes más monedas mueven y a veces canjean, sobre todo si sos cliente habitual; pero rara vez sueltan $10.000–$90.000 de una vez.',
+        'Comercios de alto volumen de efectivo (supermercados, estaciones de servicio, empresas de ómnibus): son quienes más monedas mueven y a veces canjean, sobre todo si sos cliente habitual; pero rara vez sueltan $ 10.000–$ 90.000 de una vez.',
         'Si es para un negocio: un comercio puede pedir moneda fraccionaria a su propio banco, muchas veces con un pedido anticipado y coordinado con la sucursal.',
         'El BCU: canjea billetes y monedas deteriorados o desmonetizados (también se hace en los bancos del sistema financiero). Es canje de material dañado, no un servicio para proveerte de sencillo.',
       ],
@@ -172,7 +172,7 @@ const es: CoinsContent = {
       heading: 'Qué no te va a servir',
       paragraphs: ['Para una cantidad grande de monedas, estas opciones casi nunca alcanzan:'],
       bullets: [
-        'Kioscos y supermercados: te pueden dar el vuelto o cambiar un billete chico, pero no fraccionar $10.000 o más en monedas; ellos también cuidan su sencillo.',
+        'Kioscos y supermercados: te pueden dar el vuelto o cambiar un billete chico, pero no fraccionar $ 10.000 o más en monedas; ellos también cuidan su sencillo.',
         'Casas de cambio: cambian divisas (dólares, reales, euros) por pesos y viceversa; no se dedican a fraccionar moneda nacional en cantidad.',
         'Cajeros automáticos: entregan billetes, nunca monedas.',
       ],
@@ -223,7 +223,7 @@ const es: CoinsContent = {
     },
     {
       q: '¿Los kioscos o supermercados me dan cambio en cantidad?',
-      a: 'No para $10.000–$90.000. Pueden darte el vuelto o cambiar un billete chico, pero necesitan su propio sencillo para operar, así que rara vez fraccionan montos altos.',
+      a: 'No para $ 10.000–$ 90.000. Pueden darte el vuelto o cambiar un billete chico, pero necesitan su propio sencillo para operar, así que rara vez fraccionan montos altos.',
     },
     {
       q: '¿Las casas de cambio dan monedas?',

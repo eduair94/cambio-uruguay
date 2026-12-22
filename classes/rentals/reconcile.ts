@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { publicRentalTitle } from "./details";
 import { freshnessOf, priceInPesos, sameUnit, type RentalMatchCandidate } from "./dedupe";
 import { mergeGuarantees } from "./guarantees";
 import { aggregateFurnished, aggregateTerms } from "./textFacts";
@@ -159,13 +160,16 @@ export function propertyFromRentalOffers(
   const byQuality = [...current].sort(
     (a, b) => evidenceQuality(b) - evidenceQuality(a) || offerId(a).localeCompare(offerId(b)),
   );
-  const previousTitle = matchText(previous?.title || "");
+  // The stored title may still carry the phone that today's offers no longer do (publicRentalTitle):
+  // compared raw, the property would lose the presentation —and the URL— its own advert gave it.
+  const titleKey = (title: string | undefined) => matchText(publicRentalTitle(title || ""));
+  const previousTitle = titleKey(previous?.title);
   const previousOffers = Array.isArray(previous?.offers) ? previous.offers : [];
   const titleOwners = previousTitle
-    ? current.filter((offer) => matchText(offer.title) === previousTitle)
+    ? current.filter((offer) => titleKey(offer.title) === previousTitle)
     : [];
   const originalTitleOwners = previousTitle
-    ? previousOffers.filter((offer) => matchText(offer.title) === previousTitle)
+    ? previousOffers.filter((offer) => titleKey(offer.title) === previousTitle)
     : [];
   const retainedCanonical =
     titleOwners.length === 1 &&
@@ -182,7 +186,7 @@ export function propertyFromRentalOffers(
   // This limited preservation never creates identity evidence or authorizes a future match.
   const previousPresentationAgrees =
     previous &&
-    matchText(previous.title) === matchText(canonical.title) &&
+    titleKey(previous.title) === titleKey(canonical.title) &&
     !rentalMatchHasConflicts({
       source: canonical.source,
       listingId: canonical.listingId,

@@ -67,8 +67,8 @@ describe('normalizeRentalQuery', () => {
 
 describe('rentalPriceLabel', () => {
   it('shows the advert currency first and the other one in brackets', () => {
-    expect(rentalPriceLabel(32_000, 'UYU', 40)).toBe('$ 32.000 (U$S 800)')
-    expect(rentalPriceLabel(800, 'USD', 40)).toBe('U$S 800 ($ 32.000)')
+    expect(rentalPriceLabel(32_000, 'UYU', 40)).toBe('$ 32.000 (US$ 800)')
+    expect(rentalPriceLabel(800, 'USD', 40)).toBe('US$ 800 ($ 32.000)')
   })
 
   it('omits the conversion when there is no rate rather than dividing by zero', () => {

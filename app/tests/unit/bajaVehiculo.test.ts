@@ -27,6 +27,6 @@ describe('guía de baja de un vehículo', () => {
     const text = JSON.stringify(guide)
     expect(text).toContain('No encontramos un plazo publicado')
     expect(guide.sections[0]!.body).toContain('en las demás hay que consultar')
-    expect(bajaPesos(CHAPAS_2026)).toBe('$3.304,83')
+    expect(bajaPesos(CHAPAS_2026)).toBe('$ 3.304,83')
   })
 })

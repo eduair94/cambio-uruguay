@@ -97,7 +97,7 @@ export const CARD_PROGRAM_HEADLINES: Readonly<Record<string, string>> = Object.f
   'scotia-puntos': 'de 1 punto cada $U 150 a 1 cada $U 80 según la tarjeta; el punto vale $U 1',
   'santander-soy-santander-puntos':
     'de 1 punto cada $U 100 a 1 cada $U 70 según el segmento; el punto vale $U 1',
-  'bbva-puntos-bbva': '1 punto cada $100 (cada $80 en la gama alta) y el punto vale $1',
+  'bbva-puntos-bbva': '1 punto cada $ 100 (cada $ 80 en la gama alta) y el punto vale $ 1',
   'bbva-comunidad-plus':
     'suma Puntos BBVA y Puntos Plus a la vez; 743 UI al año desde el segundo año',
   'itau-volar': '1 milla por cada US$ 1 y UI 864 al año después del primer año',
@@ -110,13 +110,14 @@ export const CARD_PROGRAM_HEADLINES: Readonly<Record<string, string>> = Object.f
   'itau-latam-pass-internacional':
     '1 milla LATAM Pass cada US$ 2 y UI 864 al año después del primer año',
   'oca-oca-blue': '1 Metro cada $U 120 con OCA Blue y $U 0,20 por Metro al canjear',
-  'scotia-club-card-tienda-inglesa': '30 puntos cada $900 en Tienda Inglesa y el punto vale $1 ahí',
-  'pronto-visa': '1 punto cada $30 de compra y 1.000 puntos de bienvenida',
-  'mas-grupo-disco-sumaclub': '2 puntos cada $420 en Disco, Devoto y Géant y 1 cada $650 afuera',
+  'scotia-club-card-tienda-inglesa':
+    '30 puntos cada $ 900 en Tienda Inglesa y el punto vale $ 1 ahí',
+  'pronto-visa': '1 punto cada $ 30 de compra y 1.000 puntos de bienvenida',
+  'mas-grupo-disco-sumaclub': '2 puntos cada $ 420 en Disco, Devoto y Géant y 1 cada $ 650 afuera',
   'creditel-credipuntos':
-    '1 Credipunto cada $25 en compras y hasta 20% de descuento todos los días',
+    '1 Credipunto cada $ 25 en compras y hasta 20% de descuento todos los días',
   'passcard-puntos-pass':
-    '1 punto cada $100 (1 punto = $1) y 25% a 30% por rubro de lunes a viernes',
+    '1 punto cada $ 100 (1 punto = $ 1) y 25% a 30% por rubro de lunes a viernes',
   'tarjeta-anda': 'sin costo anual y 1 punto cada $U 40 gastados con la tarjeta',
   'cabal-uruguay': '50% en cine y 40% en medicamentos con receta, sin programa de puntos publicado',
   'tarjeta-lider': 'hasta 30% en supermercados y 25% en combustible (nivel Platino)',

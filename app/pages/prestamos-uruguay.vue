@@ -550,7 +550,7 @@ const gremialLenders = [
     name: 'Caja Notarial',
     sector: 'Escribanos',
     detail:
-      '“Préstamos sociales” en pesos para escribanos, jubilados y empleados afiliados: $10.000–$280.000, hasta 24 cuotas, TEA 25% + IVA, con cancelación automática por fallecimiento.',
+      '“Préstamos sociales” en pesos para escribanos, jubilados y empleados afiliados: $ 10.000–$ 280.000, hasta 24 cuotas, TEA 25% + IVA, con cancelación automática por fallecimiento.',
     source:
       'https://www.cajanotarial.org.uy/innovaportal/v/2797/1/innova.front/prestamos-sociales-en-moneda-nacional.html',
   },

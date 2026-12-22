@@ -15,15 +15,15 @@ export const SALE_MAP_MAX_POINTS = 3000
 export const SALE_MAP_CARDS_MAX = 24
 
 /**
- * The price on a pin: «U$S 173k», «U$S 1,25M».
+ * The price on a pin: «US$ 173k», «US$ 1,25M».
  *
  * A map of prices is read by comparing many at once, and a pin is as wide as its text: the whole
- * figure («U$S 1.250.000») covers its neighbours. Thousands are rounded to the nearest thousand and
+ * figure («US$ 1.250.000») covers its neighbours. Thousands are rounded to the nearest thousand and
  * millions keep up to two decimals, so the pin never claims more precision than it shows; the exact
  * amount is in the pin's accessible name and in the advert's panel.
  */
 export function propertySalePinLabel(price: PropertySaleMoney, locale = 'es'): string {
-  const symbol = price.currency === 'USD' ? 'U$S' : '$'
+  const symbol = price.currency === 'USD' ? 'US$' : '$'
   const amount = price.amount
   if (!(amount >= 1000)) return `${symbol} ${Math.round(amount || 0)}`
   // 999.500 rounds to «1.000k»: from there it is written in millions.

@@ -170,19 +170,19 @@ export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
     // 15/6/2023 (instantáneas hasta U$S 500 / $ 22.000, el corte del sistema de pagos).
     limits: [
       {
-        label: 'La instantánea corta en U$S 500',
+        label: 'La instantánea corta en US$ 500',
         detail:
-          'Las transferencias instantáneas llegan hasta $ 22.000 o U$S 500 por transferencia. Por encima van por transferencia común: después de las 16 h o en día inhábil se acreditan el siguiente día hábil.',
+          'Las transferencias instantáneas llegan hasta $ 22.000 o US$ 500 por transferencia. Por encima van por transferencia común: después de las 16 h o en día inhábil se acreditan el siguiente día hábil.',
       },
       {
         label: 'Tu límite diario lo acordaste con el banco',
         detail:
-          'Itaú no publica un tope único: el límite diario de transferencias a terceros e IEDE es el acordado con cada cliente. Con token SMS se puede transferir hasta U$S 10.000; por encima hace falta token físico. No hay tope mensual publicado.',
+          'Itaú no publica un tope único: el límite diario de transferencias a terceros e IEDE es el acordado con cada cliente. Con token SMS se puede transferir hasta US$ 10.000; por encima hace falta token físico. No hay tope mensual publicado.',
       },
       {
-        label: 'Hasta U$S 100.000 por canal digital',
+        label: 'Hasta US$ 100.000 por canal digital',
         detail:
-          'Por encima de ese monto, o instruida por otros medios, la persona física paga 1,5 por mil (mínimo U$S 25, máximo U$S 250).',
+          'Por encima de ese monto, o instruida por otros medios, la persona física paga 1,5 por mil (mínimo US$ 25, máximo US$ 250).',
       },
     ],
     source: {
@@ -211,19 +211,19 @@ export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
     },
     limits: [
       {
-        label: 'Carga desde banco: U$S 10.000 por día',
+        label: 'Carga desde banco: US$ 10.000 por día',
         detail:
           'Cada carga individual no puede superar los USD 10.000 diarios y el acumulado no puede superar los USD 15.000 sin presentar información adicional.',
       },
       {
         label: 'Cargar de a poco se cobra',
         detail:
-          'Una carga desde cuenta bancaria menor a U$S 50 o $ 1.500 cuesta USD 1,97 + IVA o $ 56,56 + IVA. Por encima de ese importe la carga es gratis.',
+          'Una carga desde cuenta bancaria menor a US$ 50 o $ 1.500 cuesta USD 1,97 + IVA o $ 56,56 + IVA. Por encima de ese importe la carga es gratis.',
       },
       {
         label: 'Sacarlo en efectivo cuesta más que transferirlo',
         detail:
-          'Retiro en cajero U$S 3 + IVA o $ 45 + IVA; en red de cobranza U$S 1,9 + IVA o $ 35 + IVA.',
+          'Retiro en cajero US$ 3 + IVA o $ 45 + IVA; en red de cobranza US$ 1,9 + IVA o $ 35 + IVA.',
       },
     ],
     source: {
@@ -247,14 +247,14 @@ export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
     ],
     limits: [
       {
-        label: 'Tope diario de transferencia: U$S 3.000',
+        label: 'Tope diario de transferencia: US$ 3.000',
         detail:
-          'El tope diario de transferencia es de U$S 3.000, pudiéndose iniciar el trámite en sucursales (sujeto a aprobación).',
+          'El tope diario de transferencia es de US$ 3.000, pudiéndose iniciar el trámite en sucursales (sujeto a aprobación).',
       },
       {
-        label: 'La instantánea corta en U$S 500',
+        label: 'La instantánea corta en US$ 500',
         detail:
-          'Las transferencias instantáneas tienen un tope por transferencia de $ 22.000 y U$S 500.',
+          'Las transferencias instantáneas tienen un tope por transferencia de $ 22.000 y US$ 500.',
       },
     ],
     source: {
@@ -292,7 +292,7 @@ export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
       },
     ],
     inbound: {
-      note: 'BROU cobra por RECIBIR transferencias mayores a U$S 10.000, € 10.000 o $ 300.000 (0,04 % en dólares, 0,015 % en pesos, tope U$S 50), y los demás bancos trasladan ese costo a quien envía. Quedan exoneradas las que se reciben por sueldos, pasividades y honorarios (Ley 19.210).',
+      note: 'BROU cobra por RECIBIR transferencias mayores a US$ 10.000, € 10.000 o $ 300.000 (0,04 % en dólares, 0,015 % en pesos, tope US$ 50), y los demás bancos trasladan ese costo a quien envía. Quedan exoneradas las que se reciben por sueldos, pasividades y honorarios (Ley 19.210).',
     },
     limits: [
       {
@@ -377,7 +377,7 @@ export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
       {
         label: 'La instantánea cuesta lo mismo que la común',
         detail:
-          'Las transferencias instantáneas por Supernet tienen la misma tarifa que las comunes: sin costo hasta $ 1.000 o U$S 25, U$S 1,9 por encima.',
+          'Las transferencias instantáneas por Supernet tienen la misma tarifa que las comunes: sin costo hasta $ 1.000 o US$ 25, US$ 1,9 por encima.',
       },
     ],
     source: {
@@ -406,10 +406,10 @@ export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
           'Importes IGUALES o MAYORES a U$S 10.000 / $ 300.000: sin cargo 0. Todas U$S 15 cada una.',
       },
     ],
-    allowances: [{ count: 8, label: '8 por mes sin cargo por debajo de U$S 10.000 / $ 300.000' }],
+    allowances: [{ count: 8, label: '8 por mes sin cargo por debajo de US$ 10.000 / $ 300.000' }],
     limits: [
       {
-        label: 'La instantánea no existe arriba de U$S 500',
+        label: 'La instantánea no existe arriba de US$ 500',
         detail:
           'Giros instantáneos a bancos de plaza por Scotia en Línea: importes mayores a USD 500 o $ 22.000, "No habilitado". Por debajo, sin costo con paquete de pago de sueldos y UI 15 sin él.',
       },
@@ -653,42 +653,42 @@ function routeWarnings(q: RouteQuery): string[] {
 
   if (q.via === 'prex' && q.amountUsd > PREX_DAILY_LOAD_CAP_USD) {
     out.push(
-      'Prex no admite una carga desde banco mayor a U$S 10.000 por día (acumulado U$S 15.000 sin presentar información adicional).'
+      'Prex no admite una carga desde banco mayor a US$ 10.000 por día (acumulado US$ 15.000 sin presentar información adicional).'
     )
   }
   if (q.via === 'oca' && q.amountUsd > 3_000) {
-    out.push('OCA Blue tiene un tope diario de transferencia de U$S 3.000.')
+    out.push('OCA Blue tiene un tope diario de transferencia de US$ 3.000.')
   }
   if (q.via === 'oca' && q.amountUsd > 500) {
     out.push(
-      'Por encima de U$S 500 la transferencia con OCA Blue ya no puede ser instantánea (tope por transferencia: $ 22.000 y U$S 500).'
+      'Por encima de US$ 500 la transferencia con OCA Blue ya no puede ser instantánea (tope por transferencia: $ 22.000 y US$ 500).'
     )
   }
   if (q.home === 'scotiabank' && q.amountUsd > 500) {
     out.push(
-      'Scotiabank no habilita giros instantáneos a bancos de plaza por encima de U$S 500 o $ 22.000: la ida tiene que ir por transferencia común.'
+      'Scotiabank no habilita giros instantáneos a bancos de plaza por encima de US$ 500 o $ 22.000: la ida tiene que ir por transferencia común.'
     )
   }
   // Sólo desde Itaú, que es de quien hay fuente del corte y de las 16 h. Scotiabank y OCA Blue
   // avisan su propio corte de U$S 500 más arriba: uno por ruta.
   if (q.home === 'itau' && q.via !== 'oca' && q.amountUsd > INSTANT_TRANSFER_CAP.USD) {
     out.push(
-      'Por encima de U$S 500 (o $ 22.000) la transferencia ya no es instantánea: va por transferencia común y, si la hacés después de las 16 h o en un día inhábil, se acredita el siguiente día hábil. Mientras tanto la pizarra se puede mover.'
+      'Por encima de US$ 500 (o $ 22.000) la transferencia ya no es instantánea: va por transferencia común y, si la hacés después de las 16 h o en un día inhábil, se acredita el siguiente día hábil. Mientras tanto la pizarra se puede mover.'
     )
   }
   if (q.home === 'brou' && q.amountUsd > 10_000) {
     out.push(
-      'BROU cobra por recibir transferencias mayores a U$S 10.000 y los demás bancos trasladan ese costo a quien envía; la vuelta puede salir hasta U$S 50 más.'
+      'BROU cobra por recibir transferencias mayores a US$ 10.000 y los demás bancos trasladan ese costo a quien envía; la vuelta puede salir hasta US$ 50 más.'
     )
   }
   if (q.via === 'prex' && q.amountUsd > 0 && q.amountUsd < PREX_SMALL_LOAD_USD) {
     out.push(
-      'Una carga a Prex desde el banco menor a U$S 50 cuesta USD 1,97 + IVA: con montos así la comisión se come la diferencia de pizarra.'
+      'Una carga a Prex desde el banco menor a US$ 50 cuesta USD 1,97 + IVA: con montos así la comisión se come la diferencia de pizarra.'
     )
   }
   if (q.returnLeg && q.via === 'prex' && pesos < PREX_SMALL_LOAD_UYU) {
     out.push(
-      'Volver menos de $ 1.500 a la cuenta bancaria y recargar de nuevo dispara el costo de carga de Prex (U$S 1,97 + IVA para cargas menores a U$S 50 o $ 1.500).'
+      'Volver menos de $ 1.500 a la cuenta bancaria y recargar de nuevo dispara el costo de carga de Prex (US$ 1,97 + IVA para cargas menores a US$ 50 o $ 1.500).'
     )
   }
   return out
@@ -822,13 +822,13 @@ export const TRANSFER_TIPS: readonly TransferTip[] = [
   {
     id: 'itau-iede',
     title: 'Itaú no cobra por mandar plata a Prex ni a OCA Blue, sin tope',
-    body: 'El tarifario lo dice con nombre propio y sin límite de cantidad ni de monto. A cualquier OTRA emisora de dinero electrónico, la misma operación paga 0,85 % (mínimo $ 10 o U$S 0,25, máximo $ 45 o U$S 1). Es la pata de ida del pro-tip, y es la que no se generaliza.',
+    body: 'El tarifario lo dice con nombre propio y sin límite de cantidad ni de monto. A cualquier OTRA emisora de dinero electrónico, la misma operación paga 0,85 % (mínimo $ 10 o US$ 0,25, máximo $ 45 o US$ 1). Es la pata de ida del pro-tip, y es la que no se generaliza.',
     source: { url: 'https://www.itau.com.uy/inst/aci/docs/tarifario.pdf', label: 'Itaú, §8.5' },
   },
   {
     id: 'prex-itau',
     title: 'Prex tampoco cobra la vuelta, pero sólo hacia Itaú',
-    body: 'La cartilla de Prex fija $ 45 o U$S 1,90 por transferencia a bancos de plaza y después exonera un banco por su nombre: Itaú. Hacia BROU, Santander, BBVA o Scotiabank la vuelta se paga entera.',
+    body: 'La cartilla de Prex fija $ 45 o US$ 1,90 por transferencia a bancos de plaza y después exonera un banco por su nombre: Itaú. Hacia BROU, Santander, BBVA o Scotiabank la vuelta se paga entera.',
     source: { url: 'https://www.prexcard.com/html/cartillaUso', label: 'Cartilla Prex' },
   },
   {
@@ -843,7 +843,7 @@ export const TRANSFER_TIPS: readonly TransferTip[] = [
   {
     id: 'inclusion-financiera',
     title: 'La cuenta donde cobrás el sueldo trae 8 transferencias sin costo por mes',
-    body: 'Es la Ley 19.210: las cuentas de Inclusión Financiera tienen 8 transferencias interbancarias gratis por mes. Itaú lo dice así; BBVA da las 8 pero con tope de UI 2.000 cada una; Scotiabank da 8 por debajo de U$S 10.000. Fuera de esas cuentas, Itaú da 2 por mes.',
+    body: 'Es la Ley 19.210: las cuentas de Inclusión Financiera tienen 8 transferencias interbancarias gratis por mes. Itaú lo dice así; BBVA da las 8 pero con tope de UI 2.000 cada una; Scotiabank da 8 por debajo de US$ 10.000. Fuera de esas cuentas, Itaú da 2 por mes.',
     source: {
       url: 'https://www.bcu.gub.uy/Sistema-de-Pagos/Leyes_y_Decretos/Ley%2019210.pdf',
       label: 'Ley 19.210',
@@ -851,8 +851,8 @@ export const TRANSFER_TIPS: readonly TransferTip[] = [
   },
   {
     id: 'brou-recepcion',
-    title: 'Mandar a BROU más de U$S 10.000 tiene un costo que no cobra tu banco',
-    body: 'BROU cobra por RECIBIR transferencias interbancarias mayores a U$S 10.000, € 10.000 o $ 300.000 —0,04 % en dólares, 0,015 % en pesos, con tope U$S 50— y los otros bancos trasladan ese costo a quien envía. No aparece en el tarifario del banco emisor. Quedan exoneradas las que se reciben por sueldos, pasividades y honorarios.',
+    title: 'Mandar a BROU más de US$ 10.000 tiene un costo que no cobra tu banco',
+    body: 'BROU cobra por RECIBIR transferencias interbancarias mayores a US$ 10.000, € 10.000 o $ 300.000 —0,04 % en dólares, 0,015 % en pesos, con tope US$ 50— y los otros bancos trasladan ese costo a quien envía. No aparece en el tarifario del banco emisor. Quedan exoneradas las que se reciben por sueldos, pasividades y honorarios.',
     source: {
       url: 'https://www.scotiabank.com.uy/Acerca-de/novedades/BROU-modifica-los-costos-de-la-recepci%C3%B3n-de-transferencias-electr%C3%B3nicas-interbancarias-locales',
       label: 'Aviso de Scotiabank sobre el cambio del BROU',
@@ -861,13 +861,13 @@ export const TRANSFER_TIPS: readonly TransferTip[] = [
   {
     id: 'prex-carga-chica',
     title: 'Cargar Prex de a poco cuesta; cargar de una vez es gratis',
-    body: 'Una carga desde cuenta bancaria menor a U$S 50 o $ 1.500 paga U$S 1,97 + IVA o $ 56,56 + IVA. Por encima de ese importe la carga no cuesta nada. Partir un envío en pedazos chicos es la forma más fácil de pagar una comisión que no existía.',
+    body: 'Una carga desde cuenta bancaria menor a US$ 50 o $ 1.500 paga US$ 1,97 + IVA o $ 56,56 + IVA. Por encima de ese importe la carga no cuesta nada. Partir un envío en pedazos chicos es la forma más fácil de pagar una comisión que no existía.',
     source: { url: 'https://www.prexcard.com/html/cartillaUso', label: 'Cartilla Prex' },
   },
   {
     id: 'prex-efectivo',
     title: 'Sacar de Prex en efectivo cuesta varias veces más que transferirlo',
-    body: 'Retiro por cajero: U$S 3 + IVA o $ 45 + IVA. Por red de cobranza: U$S 1,9 + IVA o $ 35 + IVA. Transferir esos mismos pesos a un banco de plaza sale $ 45, y a Itaú sale cero.',
+    body: 'Retiro por cajero: US$ 3 + IVA o $ 45 + IVA. Por red de cobranza: US$ 1,9 + IVA o $ 35 + IVA. Transferir esos mismos pesos a un banco de plaza sale $ 45, y a Itaú sale cero.',
     source: { url: 'https://www.prexcard.com/html/cartillaUso', label: 'Cartilla Prex' },
   },
   {
@@ -881,8 +881,8 @@ export const TRANSFER_TIPS: readonly TransferTip[] = [
   },
   {
     id: 'scotia-instantanea',
-    title: 'En Scotiabank la transferencia instantánea corta en U$S 500',
-    body: 'Por encima de U$S 500 o $ 22.000 el giro instantáneo figura como "No habilitado": hay que usar la transferencia común, que liquida por cámara del SPI en horario hábil. Es una restricción de tiempo, no de precio, y es la que arruina la ruta si se pretende hacer todo en el día.',
+    title: 'En Scotiabank la transferencia instantánea corta en US$ 500',
+    body: 'Por encima de US$ 500 o $ 22.000 el giro instantáneo figura como "No habilitado": hay que usar la transferencia común, que liquida por cámara del SPI en horario hábil. Es una restricción de tiempo, no de precio, y es la que arruina la ruta si se pretende hacer todo en el día.',
     source: {
       url: 'https://cdn.aglty.io/scotiabank-uruguay/cartillas-condiciones-de-productos/bp/2026/07-julio/01/F2461_20260701_BP-PAQUETE_CUENTA_SUELDO-CONVENIO.pdf',
       label: 'Scotiabank, condiciones de productos',

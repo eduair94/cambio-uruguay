@@ -195,7 +195,7 @@ export const CAJ_FAQS = Object.freeze([
   {
     question: '¿Es lo mismo que el certificado que se paga con el pasaporte?',
     answer:
-      'Es el mismo documento, pero no el mismo trámite ni el mismo precio publicado. La ficha del pasaporte lo cobra junto con el arancel y lo publica en pesos ($175 el común y $1.402 el urgente, vigentes desde el 1/7/2026); la ficha del certificado suelto lo publica en UI. Ninguna de las dos fichas explica la diferencia, así que esta página no la explica tampoco.',
+      'Es el mismo documento, pero no el mismo trámite ni el mismo precio publicado. La ficha del pasaporte lo cobra junto con el arancel y lo publica en pesos ($ 175 el común y $ 1.402 el urgente, vigentes desde el 1/7/2026); la ficha del certificado suelto lo publica en UI. Ninguna de las dos fichas explica la diferencia, así que esta página no la explica tampoco.',
   },
   {
     question: '¿Quién lo emite?',

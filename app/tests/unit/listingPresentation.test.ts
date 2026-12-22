@@ -332,7 +332,7 @@ describe('presentación de una venta', () => {
   it('trae precio, superficie y precio por metro', () => {
     const presentation = buildPresentation({ kind: 'sale', property: sale(), priceHistory: null })
     const cover = presentation.scenes[0] as CoverScene
-    expect(cover.price).toBe('U$S 250.000')
+    expect(cover.price).toBe('US$ 250.000')
     expect(cover.location).toBe('Shangrilá, Ciudad de la Costa, Canelones')
     expect(cover.chips).toEqual(['3\u00A0dormitorios', '2\u00A0baños', '125\u00A0m²'])
     const photo = presentation.scenes[1] as PhotoScene

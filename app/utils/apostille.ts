@@ -352,7 +352,7 @@ export const APOSTILLE_FAQS: readonly ApostilleFaq[] = Object.freeze([
   Object.freeze({
     question: '¿Cuánto sale apostillar un documento en Uruguay?',
     answer:
-      'La apostilla sale $777 y la legalización $379, importes que la ficha del Ministerio de Relaciones Exteriores publica para 2026 y que se pagan siempre en pesos uruguayos, en línea o por Abitab. Ese es el arancel del MRREE: si tu documento necesita un paso previo en otro organismo, ese paso se paga aparte.',
+      'La apostilla sale $ 777 y la legalización $ 379, importes que la ficha del Ministerio de Relaciones Exteriores publica para 2026 y que se pagan siempre en pesos uruguayos, en línea o por Abitab. Ese es el arancel del MRREE: si tu documento necesita un paso previo en otro organismo, ese paso se paga aparte.',
   }),
   Object.freeze({
     question: '¿Apostilla o legalización? ¿Cuál me corresponde?',
@@ -372,7 +372,7 @@ export const APOSTILLE_FAQS: readonly ApostilleFaq[] = Object.freeze([
   Object.freeze({
     question: '¿Cuánto sale apostillar el certificado de antecedentes judiciales?',
     answer:
-      'El arancel del MRREE es el mismo, $777, y no necesita paso previo: la ficha permite iniciar el trámite adjuntando únicamente el ticket que da la Dirección Nacional de Policía Científica o la jefatura de tu departamento. El certificado en sí se paga aparte, en UI, y tiene su propia página en este sitio.',
+      'El arancel del MRREE es el mismo, $ 777, y no necesita paso previo: la ficha permite iniciar el trámite adjuntando únicamente el ticket que da la Dirección Nacional de Policía Científica o la jefatura de tu departamento. El certificado en sí se paga aparte, en UI, y tiene su propia página en este sitio.',
   }),
   Object.freeze({
     question: '¿Hay forma de no pagarlo?',

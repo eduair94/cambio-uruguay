@@ -153,7 +153,7 @@ describe('phoneImportEstimate', () => {
   it('ursecUyu se lee de la propia ficha de aduanaFaq.ts (no un literal duplicado)', () => {
     const faq = ADUANA_FAQS.find(f => f.id === 'celular-router-drone')
     expect(faq).toBeDefined()
-    const match = faq!.answer.match(/costo de \$(\d+)/)
+    const match = faq!.answer.match(/costo de \$ ?(\d+)/)
     expect(match).not.toBeNull()
 
     const r = phoneImportEstimate({

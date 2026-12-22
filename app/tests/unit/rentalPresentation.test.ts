@@ -205,7 +205,7 @@ describe('textos de la tarjeta que no se parten donde no deben', () => {
   it('pega el «$» a su número sin tocar rentalMoney, que va a títulos y textos de compartir', () => {
     expect(rentalMoney(541)).toBe('$ 541')
     expect(rentalTight(rentalMoney(541))).toBe(`$${NBSP}541`)
-    expect(rentalTight(rentalMoney(800, 'USD'))).toBe(`U$S${NBSP}800`)
+    expect(rentalTight(rentalMoney(800, 'USD'))).toBe(`US$${NBSP}800`)
   })
 
   it('arma el renglón de datos de modo que sólo pueda cortarse entre un dato y el siguiente', () => {

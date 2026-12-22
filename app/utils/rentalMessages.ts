@@ -355,7 +355,7 @@ export const rentalMessages = {
     sourceWarning:
       'No pudimos actualizar {sources} desde {date}. Mostramos los avisos de la última lectura.',
     sourceWarningUndated: 'No pudimos actualizar {sources} en los últimos repasos.',
-    rate: 'Conversión: U$S 1 = $ {rate}',
+    rate: 'Conversión: US$ 1 = $ {rate}',
     methodology: 'Cómo reunimos los alquileres',
     methodText:
       'Agrupamos avisos sólo cuando identifican la misma dirección exacta y unidad, y sus datos son compatibles.',

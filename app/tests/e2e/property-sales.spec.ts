@@ -385,8 +385,8 @@ for (const width of [320, 390])
     await page.screenshot({ path: `../.sdd-property-sales-mobile-${width}.png`, fullPage: false })
   })
 // What a pin announces to somebody who cannot see the map: price, type, rooms and place. The pin
-// itself writes only the price («U$S 150k»).
-const FIRST_PIN = 'U$S 150.000 · Apartamento · 2 dormitorios · Cordón · Montevideo'
+// itself writes only the price («US$ 150k»).
+const FIRST_PIN = 'US$ 150.000 · Apartamento · 2 dormitorios · Cordón · Montevideo'
 // Found by its `title`: the pin's own text adds the short price to its accessible name.
 const firstPin = (page: Page) => page.locator(`.casa-pin[title="${FIRST_PIN}"]`)
 // A capture is for a person to look at: the fades of a pin, a card or a popup end first.
@@ -411,7 +411,7 @@ for (const width of [390, 1100])
     await page.setViewportSize({ width, height: 900 })
     await setup(page, width < 960 ? 'dark' : 'light')
     const pin = await openMap(page)
-    await expect(pin.locator('.map-pill__text')).toHaveText('U$S 150k')
+    await expect(pin.locator('.map-pill__text')).toHaveText('US$ 150k')
     await pin.click()
     const panel = page.locator('.sale-map__panel')
     const card = panel.locator('.sale-card')
@@ -612,7 +612,7 @@ test('individual page keeps own photos, costs and canonical; no catalogue mounte
   await page.getByTestId('quick-view-detail').click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(properties[0]!.title)
   await expect(page.locator('.sales-directory')).toHaveCount(0)
-  await expect(page.locator('.sale-detail__facts')).toContainText('U$S 150.000')
+  await expect(page.locator('.sale-detail__facts')).toContainText('US$ 150.000')
   await expect(page.locator('.sale-detail__facts')).toContainText('$ 4.200')
   // «setiembre», no «septiembre»: es la grafía uruguaya y el sitio entero la usa desde
   // `afc64d81`. El spec quedó con la castellana y desde entonces falla contra una página correcta.
@@ -910,7 +910,7 @@ for (const [width, theme] of SHOTS
     for (const text of [
       '7,4 %',
       'bruto al año',
-      'U$S 950',
+      'US$ 950',
       'de alquiler por mes',
       'Se paga con 14 años de alquiler',
       'estimado con 14 avisos del barrio',
@@ -933,9 +933,9 @@ for (const [width, theme] of SHOTS
     const quickView = page.locator('.quick-view')
     for (const text of [
       'Alquiler todo el año, estimado',
-      'U$S 950 por mes · 7,4 % bruto al año',
+      'US$ 950 por mes · 7,4 % bruto al año',
       'Alquiler de temporada, estimado',
-      'U$S 4.700 por un enero · 3 % del precio',
+      'US$ 4.700 por un enero · 3 % del precio',
     ])
       await expect(quickView).toContainText(text)
     if (SHOTS)
@@ -976,7 +976,7 @@ for (const [width, theme] of SHOTS
     for (const text of [
       '2,9 %',
       'del precio',
-      'U$S 5.200',
+      'US$ 5.200',
       'por un enero',
       'Se paga con 35 eneros',
       'estimado con 9 avisos de temporada de la localidad',
