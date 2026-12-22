@@ -49,10 +49,11 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
         :color="query.tipo === kind ? 'primary' : undefined"
         size="small"
         :prepend-icon="CORTACESPED_KIND_ICON[kind]"
+        :aria-label="CORTACESPED_KIND_PLURAL[kind]"
         :aria-pressed="query.tipo === kind"
         @click="applyShortcut(query.tipo === kind ? {} : { tipo: kind })"
       >
-        {{ CORTACESPED_KIND_PLURAL[kind] }}
+        {{ CORTACESPED_KIND_SHORT[kind] }}
       </VBtn>
     </div>
 
@@ -87,7 +88,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
         @click="tilesOpen = true"
         >Ver los {{ summaryTiles.length }} tipos</VBtn
       >
-      <p class="price-note price-note--tiles">
+      <p class="price-note price-note--tiles" :class="{ 'is-folded': !tilesOpen }">
         Mediana de los precios pedidos por máquinas <strong>nuevas</strong>, y entre paréntesis la
         mitad del medio de los avisos. Tocá un tipo para ver sus avisos.
       </p>
@@ -384,6 +385,7 @@ import type { FaqItem } from '~/utils/faqAnswers'
 import {
   CORTACESPED_KIND_ICON,
   CORTACESPED_KIND_PLURAL,
+  CORTACESPED_KIND_SHORT,
   CORTACESPED_KINDS,
   CORTACESPED_PATH,
   CORTACESPED_RUN_NAMES,
@@ -731,8 +733,9 @@ useHead(() => ({
 .cc-tiles__more {
   display: none;
 }
-@media (max-width: 959px) {
-  .cc-tiles.is-folded > :nth-child(n + 3) {
+@media (max-width: 599px) {
+  .cc-tiles.is-folded > :nth-child(n + 3),
+  .price-note--tiles.is-folded {
     display: none;
   }
   .cc-tiles__more {

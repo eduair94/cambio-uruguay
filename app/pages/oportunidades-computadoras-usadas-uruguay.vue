@@ -19,33 +19,39 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
     />
     <header class="mb-6">
       <h1 class="pc-title cu-page-title">Oportunidades en computadoras usadas en Uruguay</h1>
-      <!-- La lista ENTERA, no la página que se ve: las páginas 2 en adelante y cada filtro van
-           noindex, así que sin este resumen la URL indexada sólo contaría las primeras 24. -->
-      <p v-if="payload.status === 'ok'" class="lead" data-testid="deal-summary">
-        {{ computerDealSummaryText(payload.summary) }}
-        <template v-if="readAt">Cálculo del {{ readAt }}.</template>
-      </p>
-      <p class="lead">
-        Una oportunidad es un aviso que pide <strong>entre el 15 % y el 55 % menos</strong> que su
-        referencia: la suma de lo que salen hoy sus mismas piezas usadas (una PC de escritorio), lo
-        que se pide por máquinas iguales (una notebook, una all-in-one, una mini PC) o lo que se
-        pide por la misma pieza usada. Ninguna declara una falla, en ninguna dedujimos la moneda, y
-        de cada aviso de Facebook Marketplace leímos su propia ficha, que es donde el vendedor
-        cuenta lo que no anda.
-      </p>
-      <VAlert type="warning" variant="outlined" density="comfortable" class="mb-3">
-        <strong>No es una tasación ni una garantía.</strong> Un precio bajo puede tener una
-        explicación que el aviso no dice. Antes de pagar, pedí que te la prendan delante tuyo, probá
-        el teclado, la pantalla y los puertos, mirá cuánto aguanta la batería y que el cargador sea
-        el suyo. Desconfiá de quien pide seña o envío antes de que la veas, y de un precio que baja
-        solo cuando preguntás.
+      <!-- La advertencia queda a la vista; lo demás se pliega pero viaja en el HTML (eager), como en
+           las oportunidades de autos. -->
+      <VAlert type="warning" density="compact" class="mb-3">
+        No es una tasación ni una garantía.
       </VAlert>
-      <p class="text-body-2 mb-0">
-        Para saber qué es caro y qué es barato antes de mirar avisos:
-        <NuxtLink :to="localePath(COMPUTER_NOTEBOOKS_PATH)">precios de notebooks usadas</NuxtLink>
-        y la
-        <NuxtLink :to="localePath(COMPUTER_COMPONENTS_PATH)">tabla de componentes</NuxtLink>.
-      </p>
+      <CollapsibleSection title="Qué hay en la lista y cómo leerla">
+        <!-- La lista ENTERA, no la página que se ve: las páginas 2 en adelante y cada filtro van
+           noindex, así que sin este resumen la URL indexada sólo contaría las primeras 24. -->
+        <p v-if="payload.status === 'ok'" class="text-body-1 mb-3" data-testid="deal-summary">
+          {{ computerDealSummaryText(payload.summary) }}
+          <template v-if="readAt">Cálculo del {{ readAt }}.</template>
+        </p>
+        <p class="text-body-1 mb-3">
+          Una oportunidad es un aviso que pide <strong>entre el 15 % y el 55 % menos</strong> que su
+          referencia: la suma de lo que salen hoy sus mismas piezas usadas (una PC de escritorio),
+          lo que se pide por máquinas iguales (una notebook, una all-in-one, una mini PC) o lo que
+          se pide por la misma pieza usada. Ninguna declara una falla, en ninguna dedujimos la
+          moneda, y de cada aviso de Facebook Marketplace leímos su propia ficha, que es donde el
+          vendedor cuenta lo que no anda.
+        </p>
+        <p class="text-body-1 mb-3">
+          Un precio bajo puede tener una explicación que el aviso no dice. Antes de pagar, pedí que
+          te la prendan delante tuyo, probá el teclado, la pantalla y los puertos, mirá cuánto
+          aguanta la batería y que el cargador sea el suyo. Desconfiá de quien pide seña o envío
+          antes de que la veas, y de un precio que baja solo cuando preguntás.
+        </p>
+        <p class="text-body-1 mb-0">
+          Para saber qué es caro y qué es barato antes de mirar avisos:
+          <NuxtLink :to="localePath(COMPUTER_NOTEBOOKS_PATH)">precios de notebooks usadas</NuxtLink>
+          y la
+          <NuxtLink :to="localePath(COMPUTER_COMPONENTS_PATH)">tabla de componentes</NuxtLink>.
+        </p>
+      </CollapsibleSection>
     </header>
 
     <VAlert
@@ -565,11 +571,6 @@ useHead(() => ({
 /* Rol Display de DESIGN.md (el idiom .hero-title). */
 .pc-title {
   margin: 0 0 8px;
-}
-/* El reset de Vuetify 4 no cero-ea el margen de bloque del texto (app/AGENTS.md). */
-.lead {
-  max-width: 72ch;
-  margin: 0 0 12px;
 }
 .pc-grid {
   display: grid;

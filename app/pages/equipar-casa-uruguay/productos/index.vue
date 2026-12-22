@@ -11,7 +11,7 @@
     />
     <header class="mb-6">
       <h1 class="cu-page-title mb-2">Productos para equipar la casa en Uruguay</h1>
-      <p class="text-body-1 mb-2">
+      <DirectoryLead class="mb-2">
         Los avisos de heladeras, colchones, lavarropas, ollas, sábanas y todo lo que una casa vacía
         necesita, de Mercado Libre, Facebook Marketplace y las tiendas uruguayas, en un solo
         buscador con filtros por categoría, condición, marca y precio.
@@ -21,7 +21,7 @@
             >; última lectura el {{ formatDate(data.generatedAt) }}</template
           >.
         </template>
-      </p>
+      </DirectoryLead>
       <div class="d-flex flex-wrap ga-2">
         <VBtn
           variant="outlined"
