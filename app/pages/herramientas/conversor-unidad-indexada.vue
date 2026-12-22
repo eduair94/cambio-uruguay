@@ -267,7 +267,7 @@ const faq = computed(() => [
     : []),
   {
     q: '¿Cómo convierto UI a pesos?',
-    a: 'Multiplicás la cantidad de Unidades Indexadas por el valor de la UI del día, que publica el Banco Central del Uruguay. Por ejemplo, 1.000 UI a un valor de $6,50 equivalen a $6.500.',
+    a: 'Multiplicás la cantidad de Unidades Indexadas por el valor de la UI del día, que publica el Banco Central del Uruguay. Por ejemplo, 1.000 UI a un valor de $ 6,50 equivalen a $ 6.500.',
   },
   {
     q: '¿Por qué la UI sube con el tiempo?',
