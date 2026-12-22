@@ -23,10 +23,10 @@ export const SOLAR_UTE_RULES =
 
 /**
  * Otras herramientas del sitio sobre energía solar, que la página muestra en «En esta página».
- * Vacío hasta que existan: sumar acá `{ label: 'Calculadora de paneles solares', to:
- * '/herramientas/calculadora-paneles-solares' }` cuando esa ruta se publique.
  */
-export const SOLAR_RELATED_TOOLS: readonly { label: string; to: string }[] = []
+export const SOLAR_RELATED_TOOLS: readonly { label: string; to: string }[] = [
+  { label: 'Calculadora de paneles solares', to: '/herramientas/calculadora-paneles-solares' },
+]
 
 export const SOLAR_AUDIENCES = [
   { id: 'residencial', label: 'Casas' },

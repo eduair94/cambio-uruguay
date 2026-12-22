@@ -42,10 +42,10 @@ El hub `/directorios-uruguay` muestra el largo de la misma lista (`CURADOS`), co
 - **Los kits sin instalación van en su propia tabla** y nunca entran en el rango ni en la cifra que
   muestra la fila de una empresa.
 
-## Enlaces pendientes
+## Enlaces
 
-`SOLAR_RELATED_TOOLS` está vacío a propósito: cuando exista
-`/herramientas/calculadora-paneles-solares`, se suma ahí y aparece en «En esta página».
+`SOLAR_RELATED_TOOLS` lleva las otras herramientas solares del sitio, como
+`/herramientas/calculadora-paneles-solares`, y aparece en «En esta página».
 
 ## Para actualizar
 

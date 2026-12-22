@@ -47,6 +47,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-22',
     kind: 'nuevo',
+    title: 'Calculadora de paneles solares',
+    body: 'Subí el recibo de UTE, o escribí tus kWh o lo que pagás de luz por mes, y te dice si te conviene poner paneles, cuántos, cuánto ahorrarías por mes y en cuántos años los recuperás. Si no te conviene, también lo dice.',
+    to: '/herramientas/calculadora-paneles-solares',
+  },
+  {
+    date: '2026-12-22',
+    kind: 'nuevo',
     title: 'Directorio de desarmaderos',
     body: 'Desarmaderos y casas de autopartes de todo el país, por departamento, con dirección, reseñas de Google y teléfono. Para cuando la pieza que buscás no está publicada en ningún aviso.',
     to: '/desarmaderos-de-autos-uruguay',
