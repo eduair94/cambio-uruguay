@@ -50,6 +50,7 @@
 import type { ChatAnswer } from '~/utils/assistantChats'
 import { renderChatMarkdown } from '~/utils/chatMarkdown'
 import { FAMILY_ICON, type ToolFamily } from '~/utils/chatResults'
+import { dateLocale, formatSiteDateTime } from '~/utils/format'
 
 const props = defineProps<{
   answer: ChatAnswer
@@ -80,9 +81,11 @@ const FAMILY_LABEL: Record<ToolFamily, string> = {
 
 const html = computed(() => renderChatMarkdown(props.answer.text))
 const readAt = computed(() =>
-  new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(
-    props.answer.at
-  )
+  formatSiteDateTime(props.answer.at, dateLocale(locale.value), {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
 )
 
 const copied = ref(false)

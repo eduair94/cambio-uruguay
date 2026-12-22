@@ -3,6 +3,7 @@
 //
 // The saved form is OpenAI's (Puter speaks it); Gemini's is converted from it and back.
 import type { ChatTurn } from './assistantChats'
+import { formatSiteDateTime } from './format'
 import type { GeminiContent, GeminiPart } from './geminiChat'
 import {
   PLACEHOLDER_SIGNATURE,
@@ -153,11 +154,8 @@ export function toGemini(messages: OpenAiMessage[]): GeminiContent[] {
   return contents
 }
 
-const day = new Intl.DateTimeFormat('es-UY', {
-  dateStyle: 'long',
-  timeStyle: 'short',
-  timeZone: 'America/Montevideo',
-})
+const moment = (at: number) =>
+  formatSiteDateTime(at, 'es-UY', { day: 'numeric', month: 'long', year: 'numeric' })
 
 /** A price read an hour ago can be quoted; yesterday's has to be read again. */
 const STALE_MS = 60 * 60_000
@@ -166,5 +164,5 @@ const STALE_MS = 60 * 60_000
 export function staleNote(turns: ChatTurn[], now: number): string {
   const read = turns.filter(turn => turn.answer?.trace || turn.answer?.blocks).pop()?.answer?.at
   if (!read || now - read < STALE_MS) return ''
-  return `Esta conversación sigue de antes: los resultados de los turnos anteriores se leyeron el ${day.format(read)} y ahora es ${day.format(now)}. Si la pregunta depende de precios, cotizaciones o avisos, volvé a buscar antes de contestar.`
+  return `Esta conversación sigue de antes: los resultados de los turnos anteriores se leyeron el ${moment(read)} y ahora es ${moment(now)}. Si la pregunta depende de precios, cotizaciones o avisos, volvé a buscar antes de contestar.`
 }

@@ -112,6 +112,7 @@
 import { useDisplay } from 'vuetify'
 import type { AssistantChats } from '~/utils/assistantChatSync'
 import { MAX_CHATS, TITLE_MAX, cleanTitle, type ChatSummary } from '~/utils/assistantChats'
+import { dateLocale, siteTimeZone } from '~/utils/format'
 
 const props = defineProps<{
   items: ChatSummary[]
@@ -246,12 +247,19 @@ function left() {
 
 /** The hour for today, the date before. */
 function when(at: number): string {
-  const date = new Date(at)
-  const today = date.toDateString() === new Date().toDateString()
-  return new Intl.DateTimeFormat(
-    locale.value,
-    today ? { timeStyle: 'short' } : { day: 'numeric', month: 'long' }
-  ).format(date)
+  const day = (time: number) =>
+    new Date(time).toLocaleDateString(dateLocale(locale.value), {
+      day: 'numeric',
+      month: 'long',
+      timeZone: siteTimeZone(time),
+    })
+  if (day(at) !== day(Date.now())) return day(at)
+  return new Date(at).toLocaleTimeString(dateLocale(locale.value), {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: siteTimeZone(at),
+  })
 }
 
 // ── Rename ──
