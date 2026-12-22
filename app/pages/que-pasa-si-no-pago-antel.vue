@@ -165,7 +165,7 @@
                   :href="fuentePrincipal(s)!.url"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="cu-link text-caption"
+                  class="cu-link cu-target text-caption"
                   >Fuente</a
                 >
               </td>

@@ -164,6 +164,8 @@ const viewsLabel = computed(() => {
   flex-direction: column;
   gap: 0.4rem;
   padding: 0.9rem 1rem 1rem;
+  /* Hashtags and links are longer than a clip card is wide, and the card clips what sticks out. */
+  overflow-wrap: anywhere;
 }
 
 .video-card__title {
@@ -214,8 +216,6 @@ const viewsLabel = computed(() => {
   line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  /* Las descripciones traen direcciones largas: sin cortarlas se perdían por el costado. */
-  overflow-wrap: anywhere;
 }
 
 .video-card__related {

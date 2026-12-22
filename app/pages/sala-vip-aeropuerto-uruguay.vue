@@ -242,7 +242,7 @@
             :href="route.sources[0].url"
             target="_blank"
             rel="noopener nofollow"
-            class="text-caption"
+            class="cu-target text-caption"
           >
             <BreakableText :text="shortHost(route.sources[0].url)" at="." before />&nbsp;<VIcon
               size="12"
@@ -277,7 +277,7 @@
                 :href="src.url"
                 target="_blank"
                 rel="noopener nofollow"
-                class="text-caption"
+                class="cu-target text-caption"
               >
                 {{ src.label }}&nbsp;<VIcon size="12">mdi-open-in-new</VIcon>
               </a>
@@ -322,7 +322,7 @@
                 :href="src.url"
                 target="_blank"
                 rel="noopener nofollow"
-                class="text-caption"
+                class="cu-target text-caption"
               >
                 {{ src.label }}&nbsp;<VIcon size="12">mdi-open-in-new</VIcon>
               </a>
@@ -374,7 +374,7 @@
                 :href="src.url"
                 target="_blank"
                 rel="noopener nofollow"
-                class="text-caption"
+                class="cu-target text-caption"
               >
                 {{ src.label }}&nbsp;<VIcon size="12">mdi-open-in-new</VIcon>
               </a>

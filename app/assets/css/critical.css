@@ -979,6 +979,16 @@ textarea {
 .v-card-subtitle {
   opacity: 0.7;
 }
+/* The "x" of a chip is 18 px: the area that answers to a finger reaches the edge of the chip (which
+   clips it), and the drawing stays the same size. */
+.v-chip__close {
+  position: relative;
+}
+.v-chip__close::after {
+  content: '';
+  position: absolute;
+  inset: -7px -12px -7px -6px;
+}
 /* `.text-disabled` is used across the site as quiet TEXT (footnotes, "updated at"), not for
    disabled controls: Vuetify's 38 % measured 2.67:1 on white. 60 % clears AA in both themes. */
 .text-disabled {

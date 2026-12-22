@@ -440,4 +440,9 @@ useHead(() => ({
 .offence-toggle :deep(.v-btn__content) {
   white-space: normal;
 }
+@media (max-width: 359px) {
+  .offence-toggle :deep(.v-icon) {
+    display: none;
+  }
+}
 </style>

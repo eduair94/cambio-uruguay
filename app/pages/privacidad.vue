@@ -638,6 +638,7 @@ useHead(() => ({
 <style scoped>
 .legal-prose {
   line-height: 1.75;
+  overflow-wrap: anywhere;
 }
 .legal-list {
   line-height: 1.8;

@@ -66,7 +66,12 @@
       </div>
       <p v-if="view.guides.length" class="ua-card__guides">
         <span>Te sirve:</span>
-        <NuxtLink v-for="guide in view.guides" :key="guide.to" :to="localePath(guide.to)">
+        <NuxtLink
+          v-for="guide in view.guides"
+          :key="guide.to"
+          :to="localePath(guide.to)"
+          class="cu-target"
+        >
           {{ guide.label }}
         </NuxtLink>
       </p>

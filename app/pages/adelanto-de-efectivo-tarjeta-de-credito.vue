@@ -356,7 +356,7 @@
                   :href="row.source.url"
                   target="_blank"
                   rel="noopener nofollow"
-                  class="src-link"
+                  class="src-link cu-target"
                   >{{ row.source.label }}</a
                 >
                 <div class="text-caption text-medium-emphasis">{{ row.source.date }}</div>

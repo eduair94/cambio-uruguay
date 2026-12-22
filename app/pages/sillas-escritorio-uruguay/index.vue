@@ -2444,7 +2444,9 @@ h1 {
     /* Three counters do not fit a phone row without shrinking the numbers below the headline
        weight they are there to carry. */
     grid-auto-flow: row;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* As wide as each label: a third of the row cut "Vendedores". */
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
     gap: 12px;
     padding-top: 18px;
   }
@@ -2588,6 +2590,17 @@ h1 {
 
   .method {
     gap: 30px;
+  }
+}
+
+/* The photo beside the text left it a 50px column on a 320px screen. */
+@media (max-width: 379px) {
+  .budget-result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .budget-result > .photo-frame {
+    width: 92px;
   }
 }
 

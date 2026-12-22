@@ -848,7 +848,7 @@ useHead(() => ({
    cada renglón según el largo de sus precios. */
 .var-list {
   display: grid;
-  grid-template-columns: minmax(72px, 1.1fr) auto minmax(min-content, 1fr);
+  grid-template-columns: minmax(min-content, 1.1fr) auto minmax(min-content, 1fr);
   column-gap: 10px;
   margin: 4px 0 0;
   padding: 0;

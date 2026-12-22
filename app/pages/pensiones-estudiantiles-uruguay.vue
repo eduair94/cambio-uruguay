@@ -173,7 +173,7 @@
             <li v-for="(req, i) in row.route.requires" :key="i">{{ req }}</li>
           </ul>
           <a
-            class="route-source"
+            class="route-source cu-target"
             :href="row.route.sourceUrl"
             target="_blank"
             rel="noopener noreferrer"
@@ -248,7 +248,12 @@
           <ul class="route-list">
             <li v-for="(req, i) in route.requires" :key="i">{{ req }}</li>
           </ul>
-          <a class="route-source" :href="route.sourceUrl" target="_blank" rel="noopener noreferrer">
+          <a
+            class="route-source cu-target"
+            :href="route.sourceUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {{ route.sourceLabel }}
             <VIcon size="12">mdi-open-in-new</VIcon>
           </a>
@@ -358,7 +363,12 @@
           <h3 class="text-subtitle-2 font-weight-bold mb-2">{{ ch.label }}</h3>
           <p class="text-body-2 mb-2">{{ ch.detail }}</p>
           <p class="text-caption font-weight-medium mb-2">{{ ch.contact }}</p>
-          <a class="route-source" :href="ch.url" target="_blank" rel="noopener noreferrer">
+          <a
+            class="route-source cu-target"
+            :href="ch.url"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Ver el organismo
             <VIcon size="12">mdi-open-in-new</VIcon>
           </a>
@@ -723,8 +733,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 .route-source {
-  display: inline-flex;
-  align-items: center;
   gap: 4px;
   margin-top: 0.75rem;
   font-size: 0.75rem;
