@@ -342,6 +342,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ExchangeRate } from '~/types/api'
 import { slugifyDepartment, type LocalDataMap } from '~/utils/departments'
+import { rentalPlaceTitleCase } from '~/utils/rentalDisplayPlace'
 import { ratesForOrigin, type CasaRate } from '~/utils/currencyPages'
 import { pickOriginRate } from '~/utils/rateSource'
 import { mirrorOf, mirrorSourcePath } from '~/utils/rateMirrors'
@@ -425,12 +426,6 @@ interface CasaPageData {
   howRows: HowItWorksRow[]
 }
 
-// Title-case an UPPERCASE department name for display (e.g. "CERRO LARGO" ->
-// "Cerro Largo"). Pure presentation.
-function titleCaseDepartment(name: string): string {
-  return name.toLocaleLowerCase('es').replace(/\b\p{L}/gu, ch => ch.toLocaleUpperCase('es'))
-}
-
 // SSR fetch: localData (for the casa's name/website/bcu/departments) + today's
 // quotes (for this casa's currency rates). Keyed by origin so each casa page is
 // cached independently.
@@ -469,7 +464,7 @@ const { data, pending } = await useAsyncData<CasaPageData | null>(
     const departments: CasaDepartment[] = (entry.departments ?? [])
       .filter(dep => dep && dep.trim())
       .slice(0, MAX_DEPARTMENTS)
-      .map(dep => ({ slug: slugifyDepartment(dep), title: titleCaseDepartment(dep) }))
+      .map(dep => ({ slug: slugifyDepartment(dep), title: rentalPlaceTitleCase(dep) }))
 
     // This casa's own USD quote, resolved server-side so the SERP snippet leads
     // with the number the "cambio {casa}" query is really asking for. Only the

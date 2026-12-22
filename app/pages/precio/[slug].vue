@@ -23,7 +23,7 @@
 
     <template v-else>
       <header class="mb-6">
-        <p class="eyebrow">Precio en {{ rows.length }} locales · lectura del {{ day }}</p>
+        <p class="eyebrow">Precio en {{ rows.length }} locales · lectura del {{ dayLabel(day) }}</p>
         <div class="precio-head mb-3">
           <PreciosArticleThumb
             v-if="article.image"
@@ -35,7 +35,7 @@
           <div>
             <h1 class="text-h4 font-weight-bold mb-2">{{ articleName }}</h1>
             <p v-if="article.unitRaw" class="text-body-2 text-medium-emphasis mb-0">
-              Envase declarado: {{ article.unitRaw }}
+              Envase declarado: {{ preciosUnitLabel(article.unitRaw) }}
             </p>
           </div>
         </div>
@@ -192,7 +192,7 @@
           <template v-else>Tu ubicación se usa sólo en tu navegador y no se guarda.</template>
         </p>
 
-        <div class="d-flex flex-wrap column-gap-6 mb-3">
+        <div class="d-flex flex-wrap gc-6 mb-3">
           <VSwitch
             v-model="storeTable.ocultarViejos"
             color="primary"
@@ -233,10 +233,7 @@
           </p>
           <p v-if="filteredCheapest" class="mb-0 text-body-2">
             El más barato que puede encabezar:
-            <strong>{{ money(filteredCheapest.price) }}</strong> en {{ filteredCheapest.storeName
-            }}<template v-if="filteredCheapest.distanceKm !== null">
-              (a {{ kmLabel(filteredCheapest.distanceKm) }})</template
-            >.
+            <strong>{{ money(filteredCheapest.price) }}</strong> en {{ cheapestPlace }}
           </p>
           <p v-else-if="filteredRows.length" class="mb-0 text-body-2">
             Ninguno de estos locales puede encabezar: son datos viejos o marcados.
@@ -326,7 +323,7 @@
                     :color="PRECIOS_FRESHNESS_COLOR[row.freshness] || 'default'"
                     variant="tonal"
                   >
-                    {{ row.sourceDay }}
+                    {{ dayLabel(row.sourceDay) }}
                   </VChip>
                 </td>
                 <td v-if="origin" data-label="Distancia" class="text-right">
@@ -342,7 +339,7 @@
           </VTable>
         </div>
         <p v-if="sortedRows.length > visibleRows.length" class="mt-3">
-          <VBtn variant="text" size="small" @click="showAllRows = true">
+          <VBtn variant="text" size="small" class="cu-btn-flush" @click="showAllRows = true">
             Ver los {{ sortedRows.length }} locales
           </VBtn>
         </p>
@@ -369,7 +366,7 @@
             </thead>
             <tbody>
               <tr v-for="point in recentSeries" :key="point.day">
-                <td data-label="Día">{{ point.day }}</td>
+                <td data-label="Día">{{ dayLabel(point.day) }}</td>
                 <td data-label="Más barato" class="text-right">{{ money(point.min) }}</td>
                 <td data-label="Mediana" class="text-right font-weight-medium">
                   {{ money(point.p50) }}
@@ -440,6 +437,7 @@ import {
   preciosSpread,
   type PreciosArticleRow,
   type PreciosStoreRow,
+  preciosUnitLabel,
 } from '~/utils/preciosCatalog'
 import {
   PRECIOS_RADIUS_OPTIONS,
@@ -458,7 +456,7 @@ import {
 } from '~/utils/preciosTable'
 import { pickTitle } from '~/utils/liveRateSeo'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
-import { preciosDayLabel } from '~/utils/preciosSummary'
+import { preciosDayLabel, preciosDecimal } from '~/utils/preciosSummary'
 import { preciosPhotoUrl, preciosStorePath } from '~/utils/preciosStores'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
@@ -711,13 +709,26 @@ const kmLabel = (km: number): string =>
     ? `${Math.round(km * 1000)} m`
     : `${km.toLocaleString('es-UY', { maximumFractionDigits: 1 })} km`
 
+const dayLabel = (iso: string): string => preciosDayLabel(iso) || iso
+
+/** «Joy Market- Suc.» ya trae su punto: la oración no le suma otro. */
+const cheapestPlace = computed(() => {
+  const row = filteredCheapest.value
+  if (!row) return ''
+  const place =
+    row.distanceKm === null ? row.storeName : `${row.storeName} (a ${kmLabel(row.distanceKm)})`
+  return place.endsWith('.') ? place : `${place}.`
+})
+
 const recentSeries = computed(() => series.value.slice(-30).reverse())
 
 const indexable = computed(() => preciosIndexable(stats.value))
 
 const spreadLabel = computed(() => {
   const spread = preciosSpread(stats.value)
-  return spread ? `se abre ${spread.toFixed(2)}× contra el más barato` : 'sin comparación posible'
+  return spread
+    ? `se abre ${preciosDecimal(spread, 2)}× contra el más barato`
+    : 'sin comparación posible'
 })
 
 const perUnit = computed(() =>
@@ -737,7 +748,8 @@ const sameGroup = computed(() => {
   const group = preciosGroupKey(article.value?.group)
   if (!group) return []
   const others = articles.value.filter(
-    row => preciosGroupKey(row.group) === group && row.articleId !== article.value?.articleId
+    // El SIPC repite un artículo con dos ids y el mismo nombre: comparte dirección con esta página.
+    row => preciosGroupKey(row.group) === group && preciosSlug(row.name) !== slug.value
   )
   return preciosSortBy(
     others,
@@ -755,7 +767,10 @@ const otherPerUnit = (row: PreciosArticleRow): string => {
 function money(value?: number | null): string {
   return value === undefined || value === null
     ? '—'
-    : `$ ${value.toLocaleString('es-UY', { maximumFractionDigits: 2 })}`
+    : `$\u00A0${value.toLocaleString('es-UY', {
+        minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+        maximumFractionDigits: 2,
+      })}`
 }
 
 const canonicalUrl = computed(() => `https://cambio-uruguay.com/precio/${slug.value}`)
@@ -798,7 +813,8 @@ defineOgImageComponent('Precios', {
   title: () => articleName.value,
   eyebrow: () =>
     stats.value?.n ? `${article.value?.group || 'Supermercado'} · ${stats.value.n} locales` : '',
-  subtitle: () => [article.value?.variant, article.value?.unitRaw].filter(Boolean).join(' · '),
+  subtitle: () =>
+    [article.value?.variant, preciosUnitLabel(article.value?.unitRaw)].filter(Boolean).join(' · '),
   image: () => photoUrl.value || '',
   stats: () =>
     stats.value?.p50

@@ -33,11 +33,11 @@ export function factualVerdict(product: ChairCatalogProduct): string {
   } else if (product.confidence === "low") {
     // The page shows no grade below 10 opinions (app `shownStars`); the verdict cannot print one.
     parts.push(
-      `Tiene ${product.ratingCount} opinion${product.ratingCount === 1 ? "" : "es"}, todavía pocas para darle una nota.`
+      `Tiene ${product.ratingCount} ${product.ratingCount === 1 ? "opinión" : "opiniones"}, todavía pocas para darle una nota.`
     );
   } else {
     parts.push(
-      `Calificada ${product.stars.toFixed(1)} sobre 5 con ${product.ratingCount.toLocaleString("es-UY")} opiniones, ` +
+      `Calificada ${product.stars.toFixed(1).replace(".", ",")} sobre 5 con ${product.ratingCount.toLocaleString("es-UY")} opiniones, ` +
         "pero sin reseñas escritas que podamos citar para separar pros y contras."
     );
   }

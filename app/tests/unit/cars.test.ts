@@ -168,8 +168,8 @@ describe('keys and formatting', () => {
     expect(carMarketSlugValid('Mercedes Benz')).toBe(false)
   })
   it('formats money and km the Uruguayan way', () => {
-    expect(formatCarUsd(10600)).toBe('US$ 10.600')
-    expect(formatCarKm(111000)).toBe('111.000 km')
+    expect(formatCarUsd(10600)).toBe('US$\u00A010.600')
+    expect(formatCarKm(111000)).toBe('111.000\u00A0km')
     expect(formatCarKm(null)).toBe('km no informado')
   })
 })
@@ -237,7 +237,7 @@ function item(
 describe('carListedPriceNote', () => {
   it('says what the portal shows when the price is the stated cash price', () => {
     expect(carListedPriceNote({ listedPrice: 8990, currency: 'USD' })).toBe(
-      'Precio de contado que indica el aviso. En el portal figura US$ 8.990.'
+      'Precio de contado que indica el aviso. En el portal figura US$\u00A08.990.'
     )
   })
   it('says nothing when the listed number is the price', () => {

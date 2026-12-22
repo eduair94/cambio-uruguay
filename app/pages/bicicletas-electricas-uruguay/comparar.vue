@@ -55,10 +55,10 @@ FIRST VIEWPORT: el H1, el selector y la tabla con los modelos de la URL.
     />
 
     <p class="section-intro notes">
-      "Autonomía estimada en la calle" es el 65 % de la declarada: con un adulto, alguna subida y la
-      velocidad máxima. Los datos de ficha son los que declaran los vendedores en sus avisos de
-      Mercado Libre y de tiendas uruguayas; cuando no coinciden entre sí, la página de cada modelo
-      muestra el rango.
+      "Autonomía estimada en la calle" es el {{ realRangePct }}&nbsp;% de la declarada: con
+      asistencia media y alguna cuesta. Los datos de ficha son los que declaran los vendedores en
+      sus avisos de Mercado Libre y de tiendas uruguayas; cuando no coinciden entre sí, la página de
+      cada modelo muestra el rango.
     </p>
   </VContainer>
 </template>
@@ -71,6 +71,7 @@ import {
   type MonopatinModelListResponse,
   type MonopatinModelSummary,
 } from '~/utils/monopatinModelos'
+import { BICICLETA_AUTONOMIA_REAL } from '~/utils/bicicletaAsesor'
 import { bicicletaCompareRows, bicicletaModelShortName } from '~/utils/bicicletaModelos'
 
 // Sólo español, como la página de cada modelo.
@@ -93,6 +94,7 @@ const chosen = computed(() =>
     .filter((model): model is MonopatinModelSummary => Boolean(model))
 )
 const options = computed(() => all.value.filter(model => !slugs.value.includes(model.slug)))
+const realRangePct = Math.round(BICICLETA_AUTONOMIA_REAL * 100)
 const rows = computed(() => bicicletaCompareRows(chosen.value))
 const tableColumns = computed(() =>
   chosen.value.map(model => ({

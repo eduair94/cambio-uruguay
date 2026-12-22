@@ -167,7 +167,7 @@
             varios en el perfil austero del
             <NuxtLink :to="localePath('/herramientas/costo-de-vida')">costo de vida</NuxtLink>
             del sitio; en el interior la comida sigue la relación entre las canastas del INE y el
-            ómnibus se cuenta un 30 % más barato que el
+            ómnibus se cuenta un 30&nbsp;% más barato que el
             <NuxtLink :to="localePath('/precio-del-boleto-montevideo')"
               >boleto de Montevideo</NuxtLink
             >, como en ese modelo (distancias más cortas).
@@ -323,9 +323,10 @@
         </li>
         <li v-if="data?.excluidosPorPrecio">
           <strong>Precios que no pueden ser.</strong> Dejamos afuera
-          {{ miles(data.excluidosPorPrecio) }} avisos del directorio cuyo precio es menos del 30 %
-          de la mediana de viviendas parecidas (mismo tipo y dormitorios en su departamento, o en el
-          país si allí hay pocas): casi siempre es un error de moneda o de período.
+          {{ miles(data.excluidosPorPrecio) }} avisos del directorio cuyo precio es menos del
+          30&nbsp;% de la mediana de viviendas parecidas (mismo tipo y dormitorios en su
+          departamento, o en el país si allí hay pocas): casi siempre es un error de moneda o de
+          período.
         </li>
       </ul>
     </section>
@@ -707,7 +708,8 @@ useHead({
 }
 .smn-formas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  /* Son cuatro: de a dos. Con tantas como entraran, la cuarta quedaba sola en su fila. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 .smn-forma,
@@ -826,6 +828,9 @@ useHead({
   justify-content: center;
 }
 @media (max-width: 599.98px) {
+  .smn-formas {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .smn-aviso__cabeza {
     flex-direction: column;
     gap: 4px;

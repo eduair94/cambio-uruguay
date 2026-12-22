@@ -2,6 +2,7 @@
 // dropped, links survive only as http(s) and open in a new tab, headings shrink to h3/h4. No DOM
 // is needed (DOMPurify on the server would pull jsdom into the bundle for a client-only chat).
 import { Marked, type Tokens } from 'marked'
+import { labelTableCells } from './markdownTables'
 
 const escapeAttr = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -36,5 +37,5 @@ const chatMarked = new Marked({
 })
 
 export function renderChatMarkdown(text: string): string {
-  return chatMarked.parse(text) as string
+  return labelTableCells(chatMarked.parse(text) as string)
 }

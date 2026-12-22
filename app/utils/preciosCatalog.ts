@@ -6,6 +6,14 @@
 //
 // Módulo puro: la página y los tests comparten esta lógica y no hay Vue adentro.
 
+/** «1.0 l» → «1 l», «0.5 kg» → «0,5 kg»: el envase como lo escribe el origen, en formato uruguayo. */
+export function preciosUnitLabel(unitRaw: string | null | undefined): string {
+  return (unitRaw ?? '').replace(/(\d)\.(\d+)/g, (_, whole: string, decimals: string) => {
+    const rest = decimals.replace(/0+$/, '')
+    return rest ? `${whole},${rest}` : whole
+  })
+}
+
 export interface PreciosArticleRow {
   articleId: number
   name: string

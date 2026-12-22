@@ -287,7 +287,7 @@ describe('courier pairs show the parcel exactly like the courier pages', () => {
   const courierPairs = familyPairs(courierFamily)
   const detailPages = allCourierPages()
   const usd = (value: number) =>
-    `USD ${value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    `USD\u00A0${value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
   const courierOf = (entity: ComparableEntity) => verifiedById(entity.id)
   const entityOf = (id: string) => courierFamily.entities.find(entity => entity.id === id)!
   const parcelFact = (entity: ComparableEntity) =>
@@ -335,7 +335,7 @@ describe('courier pairs show the parcel exactly like the courier pages', () => {
   it.each(['aerobox', 'starbox'])('shows the IVA of a handling fee published "+IVA" (%s)', id => {
     const entity = entityOf(id)
     expect(entity.facts.find(fact => fact.label === 'Cargo fijo por envío')?.value).toBe(
-      'USD 5,00 + IVA'
+      'USD\u00A05,00 + IVA'
     )
     expect(parcelFact(entity)).toContain('IVA del cargo fijo')
   })

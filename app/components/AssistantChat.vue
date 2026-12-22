@@ -196,7 +196,7 @@
                 </div>
                 <div class="turn-body">
                   <!-- eslint-disable-next-line vue/no-v-html -- renderChatMarkdown drops raw HTML and non-http links -->
-                  <div class="answer" v-html="m.html" />
+                  <div class="answer cu-mobile-cards" v-html="m.html" />
                   <AssistantBlocks v-if="m.blocks?.length" :blocks="m.blocks" class="mt-4" />
                   <div class="turn-actions">
                     <VBtn
@@ -1037,9 +1037,9 @@ onMounted(async () => {
   font-size: 1rem;
   font-weight: 700;
 }
+/* On a phone the rows stack (`cu-mobile-cards`); from 600px the table has its columns. */
 .answer :deep(table) {
-  display: block;
-  overflow-x: auto;
+  width: 100%;
   border-collapse: collapse;
   margin-bottom: 8px;
   font-variant-numeric: tabular-nums;

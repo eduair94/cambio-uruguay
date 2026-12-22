@@ -95,7 +95,7 @@
           </VRow>
         </section>
 
-        <VCard class="mb-5" variant="tonal">
+        <VCard class="mb-5" variant="outlined">
           <VCardText class="pa-5">
             <h2 class="tips-title text-h6 font-weight-bold mb-0">Antes de ir al mostrador</h2>
             <ul class="tips-list text-body-2 mb-0">

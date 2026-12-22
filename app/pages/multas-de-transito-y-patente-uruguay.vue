@@ -67,7 +67,7 @@
 
     <!-- Prescription -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Prescriben?</h2>
+      <h2 class="text-h5 font-weight-bold mb-4">¿Prescriben?</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <p class="presc-n mb-1">{{ FINE_PRESCRIPTION_YEARS }} años</p>
         <p class="mb-0">{{ FINE_PRESCRIPTION_RULE }}</p>
@@ -93,7 +93,7 @@
 
     <!-- Refund -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">Si ya pagaste algo que no correspondía</h2>
+      <h2 class="text-h5 font-weight-bold mb-4">Si ya pagaste algo que no correspondía</h2>
       <VRow>
         <VCol v-for="r in FINE_REFUND_ROUTES" :key="r.label" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
@@ -113,7 +113,7 @@
 
     <!-- Patente: cómo se calcula -->
     <section id="patente" class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="text-h5 font-weight-bold mb-4">
         La patente en el SUCIVE: de dónde sale ese número
       </h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
@@ -153,7 +153,7 @@
         ordenado, que es la norma, no a la nota de prensa.
       </p>
 
-      <VRow class="mb-2">
+      <VRow class="mb-4">
         <VCol cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">
@@ -267,7 +267,7 @@
 
     <!-- Medios de pago -->
     <section id="como-pagar" class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">Cómo se paga la patente</h2>
+      <h2 class="text-h5 font-weight-bold mb-4">Cómo se paga la patente</h2>
       <VCard variant="flat" class="cu-panel pa-0 mb-2">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
@@ -430,7 +430,7 @@
 
     <!-- Reempadronar -->
     <section id="reempadronar" class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">Reempadronar en otro departamento</h2>
+      <h2 class="text-h5 font-weight-bold mb-4">Reempadronar en otro departamento</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <p class="mb-0">{{ REEMPADRONAR_RULE }}</p>
       </VCard>

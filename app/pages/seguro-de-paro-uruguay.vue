@@ -8,10 +8,10 @@
       <p class="cu-lead cu-ink-soft mb-6">
         La pregunta que más se repite no es cuánto cobro: es
         <strong>por qué cada mes me pagan menos</strong>. La respuesta es que la causal despido es
-        decreciente por diseño —del 66 % al 40 % del promedio— y que además
+        decreciente por diseño —del 66&nbsp;% al 40&nbsp;% del promedio— y que además
         <strong>cada mes tiene su propio tope</strong>, que también baja. Las otras dos causales no
-        funcionan así: suspensión total y trabajo reducido van al 50 % fijo. Acá está la cuenta con
-        los porcentajes y los topes {{ capsYear }} que publica BPS.
+        funcionan así: suspensión total y trabajo reducido van al 50&nbsp;% fijo. Acá está la cuenta
+        con los porcentajes y los topes {{ capsYear }} que publica BPS.
       </p>
 
       <VCard class="cu-panel pa-5 pa-md-6" variant="flat">
@@ -66,7 +66,7 @@
               min="0"
               density="comfortable"
               variant="outlined"
-              hint="Se cobra la diferencia contra el 50 % del promedio, no contra el 66 %."
+              hint="Se cobra la diferencia contra el 50&nbsp;% del promedio, no contra el 66&nbsp;%."
               persistent-hint
               class="mb-4"
             />
@@ -241,8 +241,8 @@
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         BPS junta estas dos causales en una sola página y un solo trámite: te suspendieron —no
         trabajás ni cobrás sueldo, pero seguís siendo empleado— o te bajaron la jornada
-        <strong>al menos un 25 %</strong>. En las dos rige el 50 % fijo del artículo 7.2, no la
-        escala decreciente del despido.
+        <strong>al menos un 25&nbsp;%</strong>. En las dos rige el 50&nbsp;% fijo del artículo 7.2,
+        no la escala decreciente del despido.
       </p>
 
       <VRow class="mb-5">
@@ -250,11 +250,11 @@
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Cuánto se cobra</h3>
             <p class="mb-0 text-medium-emphasis">
-              Mensuales y destajistas: <strong>50 % del promedio</strong> de los últimos seis meses
-              enteros. Jornaleros: <strong>12 jornales por mes</strong>, calculados con esos mismos
-              seis meses. En reducción se liquida por el período de la reducción, en proporción a
-              los días desocupados, y el destajista tiene subsidio parcial recién cuando la
-              reducción supera el 25 %.
+              Mensuales y destajistas: <strong>50&nbsp;% del promedio</strong> de los últimos seis
+              meses enteros. Jornaleros: <strong>12 jornales por mes</strong>, calculados con esos
+              mismos seis meses. En reducción se liquida por el período de la reducción, en
+              proporción a los días desocupados, y el destajista tiene subsidio parcial recién
+              cuando la reducción supera el 25&nbsp;%.
             </p>
           </VCard>
         </VCol>
@@ -500,7 +500,7 @@ const partialTable = [
     duration: `${suspensionCausal.months} meses o ${suspensionCausal.jornales} jornales`,
   },
   {
-    situation: 'Reducción de jornada (≥25 %)',
+    situation: 'Reducción de jornada (≥25\u00A0%)',
     amount: `Diferencia entre el ${SUSPENSION_PERCENTAGE} % del promedio y lo que seguís cobrando`,
     cap: SUSPENSION_CAP,
     duration: `${reduccionCausal.jornales} jornales`,

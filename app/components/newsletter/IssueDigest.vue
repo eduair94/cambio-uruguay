@@ -64,7 +64,7 @@
       </h2>
       <VCard variant="tonal" class="issue-digest__panel pa-5">
         <!-- eslint-disable-next-line vue/no-v-html -->
-        <div class="issue-digest__prose" v-html="aiHtml" />
+        <div class="issue-digest__prose cu-mobile-cards cu-stack-md" v-html="aiHtml" />
       </VCard>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Comentario informativo generado con asistencia de inteligencia artificial a partir de los
@@ -134,10 +134,11 @@ const KNOWN: readonly string[] = ['USD', 'EUR', 'BRL', 'ARS']
 // "¡Claro! Aquí tienes…" opener in storage, and those pages re-render from the
 // stored text forever.
 const aiHtml = computed(() => {
-  const md = cleanAiCommentary(props.ai)
+  // A hard space keeps `$` on the line of its figure.
+  const md = cleanAiCommentary(props.ai).replace(/\$ (?=\d)/g, '$\u00A0')
   if (!md) return ''
   const html = marked.parse(md, { breaks: true, gfm: true, async: false }) as string
-  return DOMPurify.sanitize(html, {
+  const safe = DOMPurify.sanitize(html, {
     ALLOWED_TAGS: [
       'h2',
       'h3',
@@ -165,6 +166,7 @@ const aiHtml = computed(() => {
     // that publishes itself unattended every day.
     ALLOWED_ATTR: [],
   })
+  return labelTableCells(safe)
 })
 
 const rows = computed(() =>
@@ -223,10 +225,6 @@ const rows = computed(() =>
   width: 100%;
   border-collapse: collapse;
   margin: 0 0 0.85rem;
-  /* The model occasionally emits a wide table; it scrolls in its own box rather
-     than pushing the page past the viewport. */
-  display: block;
-  overflow-x: auto;
 }
 .issue-digest__prose :deep(th),
 .issue-digest__prose :deep(td) {

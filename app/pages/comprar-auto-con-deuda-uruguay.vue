@@ -129,7 +129,7 @@
       </p>
 
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6 mb-5">
-        <VRow dense>
+        <VRow density="comfortable">
           <VCol cols="12" sm="6" md="4">
             <VTextField
               v-model.number="form.askingPrice"
@@ -225,8 +225,8 @@
                   <td>
                     Multa por mora
                     <span class="d-block text-caption text-medium-emphasis">
-                      {{ result.tier.label }} — {{ result.tier.nominalPct }}% del artículo, reducido
-                      al {{ result.tier.effectivePct }}%
+                      {{ result.tier.label }} — {{ pct(result.tier.nominalPct) }} del artículo,
+                      reducido al {{ pct(result.tier.effectivePct) }}
                     </span>
                   </td>
                   <td data-label="Monto" class="text-right">{{ money(result.multaMora) }}</td>
@@ -235,7 +235,7 @@
                   <td>
                     Recargo acumulado
                     <span class="d-block text-caption text-medium-emphasis">
-                      {{ MORA_RECARGO_DAILY_PCT }}% diario, capitalizable
+                      {{ pct(MORA_RECARGO_DAILY_PCT) }} diario, capitalizable
                     </span>
                   </td>
                   <td data-label="Monto" class="text-right">{{ money(result.recargo) }}</td>
@@ -248,7 +248,7 @@
                   <td>
                     Multas por circular
                     <span class="d-block text-caption text-medium-emphasis">
-                      {{ CIRCULAR_MULTA_PCT }}% de la patente anual, cada una
+                      {{ pct(CIRCULAR_MULTA_PCT) }} de la patente anual, cada una
                     </span>
                   </td>
                   <td data-label="Monto" class="text-right">
@@ -271,7 +271,7 @@
             <div class="text-overline mb-1">Costo real del auto</div>
             <p class="cardebt-big mb-2">{{ money(result.costoReal) }}</p>
             <p class="mb-4 text-medium-emphasis">
-              El {{ result.deudaShare.toFixed(1) }}% de lo que vas a poner es deuda, no auto.
+              El {{ pct(result.deudaShare, 1) }} de lo que vas a poner es deuda, no auto.
             </p>
 
             <VDivider class="mb-4" />
@@ -317,12 +317,12 @@
           Las dos tasas salen del texto ordenado vigente para 2026, que las arrastra con la etiqueta
           del año en que se calcularon y no las reetiquetó: el recargo por mora figura como
           <strong
-            >{{ MORA_RECARGO_MONTHLY_PCT }}% mensual «para el año
+            >{{ pct(MORA_RECARGO_MONTHLY_PCT) }} mensual «para el año
             {{ MORA_RECARGO_RATE_LABEL_YEAR }}»</strong
           >
           y el interés del convenio como
           <strong
-            >{{ CONVENIO_MONTHLY_PCT }}% mensual «para el año
+            >{{ pct(CONVENIO_MONTHLY_PCT) }} mensual «para el año
             {{ CONVENIO_RATE_LABEL_YEAR }}»</strong
           >. Se usan tal cual están publicadas. La cuenta es una estimación para negociar: el número
           que vale es el del certificado.
@@ -553,6 +553,9 @@ const fmtDate = (iso: string) =>
   })
 
 const verifiedAt = fmtDate(CAR_DEBT_VERIFIED_AT)
+
+const pct = (value: number, digits = 7) =>
+  `${value.toLocaleString('es-UY', { maximumFractionDigits: digits })}\u00A0%`
 
 const canonicalUrl = 'https://cambio-uruguay.com/comprar-auto-con-deuda-uruguay'
 // La respuesta en el título: «se puede transferir con deuda» y «qué pasa si compro un auto con deuda

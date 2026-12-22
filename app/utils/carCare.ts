@@ -152,12 +152,12 @@ export function carOfficialPrice(
   const single = step.minUsd === step.maxUsd
   const usd = single
     ? formatCarUsd(step.minUsd)
-    : `${formatCarUsd(step.minUsd)} a ${formatCarUsd(step.maxUsd).replace('US$ ', '')}`
+    : `${formatCarUsd(step.minUsd)} a ${formatCarUsd(step.maxUsd).replace(/^US\$\s/, '')}`
   if (!(usdUyu > 0)) return { usd, uyu: null }
   const pesos = (value: number): string => formatCarUyu(Math.round((value * usdUyu) / 100) * 100)
   const uyu = single
     ? `≈ ${pesos(step.minUsd)}`
-    : `≈ ${pesos(step.minUsd)} a ${pesos(step.maxUsd).replace('$ ', '')}`
+    : `≈ ${pesos(step.minUsd)} a ${pesos(step.maxUsd).replace(/^\$\s/, '')}`
   return { usd, uyu }
 }
 

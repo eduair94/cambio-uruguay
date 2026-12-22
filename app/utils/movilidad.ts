@@ -243,6 +243,28 @@ export function movilidadSellerLabel(seller: string, source: MovilidadOffer['sou
   return seller
 }
 
+/** Lo que sigue al vendedor en una oferta, sin repetir lo que su nombre o «Tienda oficial» ya dicen. */
+export function movilidadOfferNotes(offer: {
+  sellerName: string
+  source: MovilidadOffer['source']
+  officialStore: boolean
+  freeShipping: boolean
+  observedAt: string
+}): string {
+  const seller = movilidadSellerLabel(offer.sellerName, offer.source)
+  return [
+    offer.source === 'store'
+      ? !offer.officialStore && 'Tienda'
+      : !seller.includes('Mercado Libre') && 'Mercado Libre',
+    offer.officialStore && 'Tienda oficial',
+    offer.freeShipping && 'Envío gratis',
+    `visto el ${movilidadShortDate(offer.observedAt)}`,
+  ]
+    .filter(Boolean)
+    .map(note => `· ${note}`)
+    .join(' ')
+}
+
 /** Cheapest offers of one condition across every variant of a category, cheapest first. */
 export function movilidadCheapestOffers(
   items: readonly MovilidadItemDoc[],
@@ -269,7 +291,7 @@ export const movilidadMoney = (value: number): string =>
   `$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 
 export const movilidadUsd = (value: number): string =>
-  `USD\u00A0${Math.round(value).toLocaleString('es-UY')}`
+  `US$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 
 /** `YYYY-MM-DD` is read as midday UTC: at midnight it would fall on the previous day in Montevideo. */
 function movilidadToDate(value: string | null | undefined): Date | null {

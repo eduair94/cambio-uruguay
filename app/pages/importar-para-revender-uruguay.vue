@@ -171,14 +171,15 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
                 <VIcon size="18" start>mdi-package-variant-closed</VIcon>
                 Prestación única (courier)
               </p>
-              <p class="cost-figure mb-1">US$ {{ money(comparison.simplified.chargesUsd) }}</p>
+              <p class="cost-figure mb-1">US$&nbsp;{{ money(comparison.simplified.chargesUsd) }}</p>
               <p class="text-caption text-medium-emphasis mb-3">
-                {{ money(comparison.simplified.effectivePct) }}% sobre la factura · sin despachante
+                {{ money(comparison.simplified.effectivePct) }}&nbsp;% sobre la factura · sin
+                despachante
               </p>
               <ul class="cost-lines cu-list-reset">
                 <li v-for="(l, i) in comparison.simplified.lines" :key="i">
                   <span>{{ l.label }}</span>
-                  <strong>US$ {{ money(l.amountUsd) }}</strong>
+                  <strong>US$&nbsp;{{ money(l.amountUsd) }}</strong>
                 </li>
               </ul>
               <p v-if="comparison.postalUnavailable" class="text-caption text-error mt-3 mb-0">
@@ -192,14 +193,15 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
                 <VIcon size="18" start>mdi-file-document-edit-outline</VIcon>
                 Régimen General (DUA)
               </p>
-              <p class="cost-figure mb-1">US$ {{ money(comparison.general.chargesUsd) }}</p>
+              <p class="cost-figure mb-1">US$&nbsp;{{ money(comparison.general.chargesUsd) }}</p>
               <p class="text-caption text-medium-emphasis mb-3">
-                {{ money(comparison.general.effectivePct) }}% sobre la factura · con despachante
+                {{ money(comparison.general.effectivePct) }}&nbsp;% sobre la factura · con
+                despachante
               </p>
               <ul class="cost-lines cu-list-reset">
                 <li v-for="(l, i) in comparison.general.lines" :key="i">
                   <span>{{ l.label }}</span>
-                  <strong>US$ {{ money(l.amountUsd) }}</strong>
+                  <strong>US$&nbsp;{{ money(l.amountUsd) }}</strong>
                 </li>
               </ul>
             </VCard>
@@ -218,10 +220,10 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
           <strong>{{
             comparison.cheaper === 'prestacion-unica' ? 'el 60% por courier' : 'el DUA'
           }}</strong>
-          por <strong>US$ {{ money(comparison.savingUsd) }}</strong> en este envío.
+          por <strong>US$&nbsp;{{ money(comparison.savingUsd) }}</strong> en este envío.
           <template v-if="breakEven !== null">
-            El punto de cruce está en <strong>US$ {{ money(breakEven) }}</strong> de factura: por
-            debajo gana el 60%, por encima gana el DUA.
+            El punto de cruce está en <strong>US$&nbsp;{{ money(breakEven) }}</strong> de factura:
+            por debajo gana el 60%, por encima gana el DUA.
           </template>
           <template v-else>
             Con este arancel el DUA no llega a ser más barato en ningún valor: el 60% le gana

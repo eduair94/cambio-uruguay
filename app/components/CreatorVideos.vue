@@ -152,6 +152,11 @@ function onClick(creatorId: string, linkKind: 'video' | 'channel' | 'subscribe')
 </script>
 
 <style scoped>
+/* It sits in cards of very different widths: the layout follows the card, not the window. */
+.creator-videos {
+  container: creator-videos / inline-size;
+}
+
 .creator-videos__intro {
   margin: 0 0 16px;
   max-width: 70ch;
@@ -174,7 +179,7 @@ function onClick(creatorId: string, linkKind: 'video' | 'channel' | 'subscribe')
 
 /* Un solo video: reproductor y texto lado a lado en pantallas anchas, para que el embed no ocupe
    todo el ancho de la columna. */
-@media (min-width: 760px) {
+@container creator-videos (min-width: 640px) {
   .creator-videos__grid--single .creator-videos__item {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);

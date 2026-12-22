@@ -240,11 +240,13 @@ useHead({
 .post-body :deep(h2) {
   font-size: 1.3rem;
   font-weight: 700;
+  line-height: 1.35;
   margin: 1.5rem 0 0.75rem;
 }
 .post-body :deep(h3) {
   font-size: 1.1rem;
   font-weight: 700;
+  line-height: 1.35;
   margin: 1.25rem 0 0.5rem;
 }
 .post-body :deep(p) {
@@ -256,7 +258,8 @@ useHead({
 }
 .post-body :deep(ul),
 .post-body :deep(ol) {
-  margin: 0 0 1rem 1.25rem;
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
 }
 .post-body :deep(li) {
   margin-bottom: 0.4rem;

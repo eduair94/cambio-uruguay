@@ -46,7 +46,10 @@ FAMILY: Sólo español; canonical literal y absoluto.
       </p>
 
       <div class="facts mb-6">
-        <span class="fact">{{ model.listings.toLocaleString('es-UY') }} avisos vigentes</span>
+        <span class="fact">
+          {{ model.listings.toLocaleString('es-UY') }}
+          {{ model.listings === 1 ? 'aviso vigente' : 'avisos vigentes' }}
+        </span>
         <span v-if="displacementLine" class="fact">{{ displacementLine }}</span>
         <span class="fact">{{
           model.propulsion === 'electrica' ? 'Eléctrica' : 'Combustión'

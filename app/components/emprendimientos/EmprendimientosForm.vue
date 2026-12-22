@@ -22,27 +22,28 @@ momento). Sin cuenta ni correo: el handle y, al sugerir, una nota opcional.
         class="emp-form__input"
         :readonly="fixedHandle !== null"
       />
+      <VTextField
+        v-if="mode === 'sugerir'"
+        v-model="nota"
+        label="¿Qué vende? (opcional)"
+        density="comfortable"
+        variant="outlined"
+        hide-details
+        maxlength="200"
+        class="emp-form__note"
+      />
       <VBtn
         type="submit"
         :color="mode === 'baja' ? undefined : 'primary'"
         :variant="mode === 'baja' ? 'outlined' : 'flat'"
         size="large"
+        class="emp-form__submit"
         :loading="sending"
         :disabled="sending || done"
       >
         {{ copy.button }}
       </VBtn>
     </div>
-    <VTextField
-      v-if="mode === 'sugerir'"
-      v-model="nota"
-      label="¿Qué vende? (opcional)"
-      density="comfortable"
-      variant="outlined"
-      hide-details
-      maxlength="200"
-      class="emp-form__note"
-    />
     <!-- Honeypot: una persona no lo ve ni lo llena. -->
     <input
       v-model="website"
@@ -158,14 +159,27 @@ async function submit() {
   color: rgba(var(--v-theme-on-surface), 0.76);
   font-size: 0.95rem;
 }
+/* En el teléfono el botón cierra el formulario; desde 600 px va al lado de la cuenta. */
 .emp-form__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  align-items: flex-start;
+  display: grid;
+  gap: 12px;
+  align-items: start;
 }
-.emp-form__input {
-  flex: 1 1 260px;
+.emp-form__submit {
+  justify-self: start;
+}
+@media (min-width: 600px) {
+  .emp-form__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .emp-form__note {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .emp-form__submit {
+    grid-row: 1;
+    grid-column: 2;
+  }
 }
 .emp-form__hp {
   position: absolute;

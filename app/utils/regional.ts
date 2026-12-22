@@ -255,7 +255,7 @@ export function regionalRate(value: number | null | undefined, currency?: string
   let decimals: number
   if (currency === 'PYG' || abs >= 1000) decimals = 2
   else if (abs >= 100) decimals = 2
-  else if (abs >= 1) decimals = value % 1 === 0 ? 0 : 2
+  else if (abs >= 1) decimals = 2
   else if (abs >= 0.01) decimals = 4
   else decimals = 6
   return value.toLocaleString('es-UY', {

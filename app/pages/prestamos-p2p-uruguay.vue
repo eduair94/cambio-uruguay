@@ -34,7 +34,7 @@
 
       <p class="text-caption text-medium-emphasis mt-4 mb-0">
         Datos verificados el {{ verifiedLabel }} · UI de {{ uiLabel }} · inflación de referencia
-        {{ INFLATION_YOY_PCT }}% ({{ INFLATION_PERIOD }})
+        {{ fmt(INFLATION_YOY_PCT, 2) }}&nbsp;% ({{ INFLATION_PERIOD }})
       </p>
 
       <div class="d-flex justify-start mt-4">
@@ -68,11 +68,11 @@
               meses, y que empezaría a funcionar «en los próximos 10 días».
             </p>
             <p class="mb-3">
-              Según esa nota: se presta desde $ 1.000, el prestamista elige la tasa dentro de una
-              banda de 50% a 130% de tasa efectiva anual, el préstamo promedio esperado es de $
-              25.000 (unos US$ 500), los plazos típicos son de tres a seis meses con un máximo de un
-              año, los solicitantes se clasifican en platino, oro, plata y bronce, y no se cobra
-              comisión durante los primeros seis meses.
+              Según esa nota: se presta desde $&nbsp;1.000, el prestamista elige la tasa dentro de
+              una banda de 50% a 130% de tasa efectiva anual, el préstamo promedio esperado es de
+              $&nbsp;25.000 (unos US$ 500), los plazos típicos son de tres a seis meses con un
+              máximo de un año, los solicitantes se clasifican en platino, oro, plata y bronce, y no
+              se cobra comisión durante los primeros seis meses.
             </p>
             <p class="mb-0">
               Al {{ verifiedLabel }}, el sitio de la plataforma anuncia su aplicación como
@@ -94,14 +94,16 @@
             </p>
             <div class="stat-line">
               <span class="big-n">{{ topeChicoLabel }}</span>
-              <span class="stat-cap">tope para créditos de menos de UI 10.000 (unos $ 66.350)</span>
+              <span class="stat-cap"
+                >tope para créditos de menos de UI 10.000 (unos $&nbsp;66.350)</span
+              >
             </div>
             <div class="stat-line mt-4">
               <span class="big-n">{{ topeGrandeLabel }}</span>
               <span class="stat-cap">tope desde UI 10.000, hasta 366 días</span>
             </div>
             <p class="text-caption text-medium-emphasis mt-4 mb-0">
-              El préstamo promedio anunciado, $ 25.000, queda del lado caro de ese umbral.
+              El préstamo promedio anunciado, $&nbsp;25.000, queda del lado caro de ese umbral.
             </p>
           </VCard>
         </VCol>
@@ -331,7 +333,7 @@
                     <template v-else>
                       UI {{ int(limit.ui) }}
                       <span class="d-block text-caption text-medium-emphasis"
-                        >≈ $ {{ int(uiToPesos(limit.ui)) }}</span
+                        >≈ $&nbsp;{{ int(uiToPesos(limit.ui)) }}</span
                       >
                     </template>
                   </td>

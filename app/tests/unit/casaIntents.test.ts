@@ -418,8 +418,8 @@ describe('page copy', () => {
   it('builds descriptions from the casa’s own figures', () => {
     const data = facts()
     expect(intentDescription('horarios', data)).toContain('1 sucursal')
-    expect(intentDescription('telefono', data)).toContain('1 número')
-    expect(intentDescription('opiniones', data)).toContain('4.2')
+    expect(intentDescription('telefono', data)).toContain('Teléfono de Cambio Gales en Montevideo')
+    expect(intentDescription('opiniones', data)).toContain('4,2')
     expect(intentDescription('opiniones', data)).toContain('180 reseñas')
     expect(intentDescription('comprar-dolares', data)).toContain('41,60')
     expect(intentDescription('vender-dolares', data)).toContain('39,20')
@@ -583,7 +583,7 @@ describe('a frozen board is not called the best on its own page', () => {
     expect(currency.sellRank).toBe(13)
     const text = currencyPositionSentence(facts({ currency }))
     expect(text).toContain(
-      'Y publica que lo compra a $ 44,50, pero la pizarra lleva 100 días sin cambiar'
+      'Y publica que lo compra a $\u00A044,50, pero la pizarra lleva 100 días sin cambiar'
     )
     expect(text).not.toContain('muy por encima')
     expect(text).not.toContain('confirmalo')

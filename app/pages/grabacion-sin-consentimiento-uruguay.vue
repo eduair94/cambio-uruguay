@@ -220,14 +220,7 @@
 
             <VCard variant="flat" class="rec-form cu-panel pa-4 mb-4" data-clarity-mask="true">
               <p class="text-subtitle-2 font-weight-bold mb-2">¿A quién se lo mandás?</p>
-              <VBtnToggle
-                v-model="form.target"
-                mandatory
-                color="primary"
-                variant="outlined"
-                density="comfortable"
-                class="rec-targets mb-4"
-              >
+              <VBtnToggle v-model="form.target" mandatory color="primary" class="cu-btn-grid mb-4">
                 <VBtn value="plataforma">A la plataforma</VBtn>
                 <VBtn value="autor">A la cuenta</VBtn>
                 <VBtn value="urcdp">A la URCDP</VBtn>
@@ -282,7 +275,7 @@
                 <VCol cols="12" sm="6">
                   <VTextField
                     v-model="form.timestamp"
-                    label="En qué momento del video aparecés"
+                    label="En qué momento aparecés"
                     placeholder="del segundo 12 al 20"
                     variant="outlined"
                     density="comfortable"
@@ -707,20 +700,6 @@ useHead(() => ({
   margin: 0;
   line-height: 1.7;
   font-size: 0.95rem;
-}
-
-/* El grupo se parte en dos filas en el celular, y ahí el borde compartido de
-   Vuetify queda colgando al final de la primera. Cada botón se lleva su propio
-   borde y su propio radio, así que envolver no deja restos. */
-.rec-targets {
-  height: auto;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.rec-targets .v-btn {
-  min-height: 44px;
-  height: auto;
-  border-radius: 8px;
 }
 
 .rec-text {

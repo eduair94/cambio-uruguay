@@ -112,7 +112,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
           :tools="false"
           :headers="tramoHeaders"
           :items="tramoRows"
-          class="mt-4"
+          class="tramos mt-4"
           data-testid="sommier-tramos"
         >
           <template #item.order="{ item }">
@@ -773,6 +773,23 @@ useHead(() => ({
 .tramo-name {
   font-weight: 600;
 }
+/* Diez columnas en la columna de lectura: con el aire de celda normal la última quedaba cortada
+   contra el marco y «56 de 135» se partía en dos renglones. */
+@media (min-width: 960px) {
+  .tramos
+    :deep(
+      .v-table__wrapper
+        > table
+        > *
+        > tr:not(.v-data-table__tr--mobile)
+        > :is(td, th):not(:first-child, :last-child)
+    ) {
+    padding-inline: 4px;
+  }
+  .tramos :deep(td:not(.cu-cell-title)) {
+    white-space: nowrap;
+  }
+}
 
 /* Núcleos */
 .core-list {
@@ -791,6 +808,8 @@ useHead(() => ({
   font-size: 0.95rem;
 }
 .core-n {
+  /* El mismo ancho en todas las filas: con «36 avisos» y «137 avisos» los precios no alineaban. */
+  min-width: 5em;
   font-size: 0.8rem;
   opacity: 0.75;
   text-align: right;

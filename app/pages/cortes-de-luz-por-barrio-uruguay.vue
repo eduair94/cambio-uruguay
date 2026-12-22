@@ -149,9 +149,9 @@
           </li>
           <li>
             <strong>No es una estadística oficial y no reemplaza a URSEA.</strong> URSEA publica por
-            agrupamiento —42 agrupamientos por zona geográfica y densidad de suministros— y no
-            desagrega por barrio ni por localidad; esta medición es nuestra, con otra metodología, y
-            las dos cifras no son intercambiables.
+            agrupamiento —&NoBreak;42 agrupamientos por zona geográfica y densidad de suministros— y
+            no desagrega por barrio ni por localidad; esta medición es nuestra, con otra
+            metodología, y las dos cifras no son intercambiables.
           </li>
           <li>
             <strong>Un área sin dato no aparece con cero.</strong> No aparece. La ausencia no es una

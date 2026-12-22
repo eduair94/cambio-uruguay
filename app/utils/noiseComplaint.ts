@@ -516,7 +516,7 @@ export const NOISE_CASES: readonly NoiseCase[] = Object.freeze([
     now: 'La página de la Intendencia no publica un canal para denunciar un vehículo: los fiscalizan inspectores del Servicio de Vigilancia.',
     repeated:
       'Si el vehículo supera el límite, el infractor tiene cinco días hábiles para regularizarlo.',
-    norm: 'Límites: 88 dB para motos, 85 dB para vehículos de menos de 3,5 toneladas y 92 dB para los de 3,5 toneladas o más. La Intendencia informa una multa superior a $ 6.000, y 10 UR si el vehículo no se regulariza en el plazo.',
+    norm: 'Límites: 88 dB para motos, 85 dB para vehículos de menos de 3,5 toneladas y 92 dB para los de 3,5 toneladas o más. La Intendencia informa una multa superior a $\u00A06.000, y 10 UR si el vehículo no se regulariza en el plazo.',
     sourceIndexes: [2],
   },
 ])

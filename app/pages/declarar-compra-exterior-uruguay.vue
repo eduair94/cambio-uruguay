@@ -91,7 +91,7 @@
             <th>Cuándo declarás</th>
             <th>Cargo base</th>
             <th>Adicional</th>
-            <th>Ejemplo sobre US$ 20 de impuesto</th>
+            <th>Ejemplo sobre US$&nbsp;20 de impuesto</th>
           </tr>
         </thead>
         <tbody>
@@ -101,18 +101,21 @@
             </td>
             <td data-label="Cargo base">{{ fee.base }}</td>
             <td data-label="Adicional">{{ fee.extra }}</td>
-            <td data-label="Ejemplo sobre US$ 20 de impuesto">{{ fee.example }}</td>
+            <td data-label="Ejemplo sobre US$&nbsp;20 de impuesto">{{ fee.example }}</td>
           </tr>
         </tbody>
       </VTable>
 
       <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
-        <div class="font-weight-bold mb-1">Por qué un paquete de US$ 19,15 termina en US$ 26</div>
+        <div class="font-weight-bold mb-1">
+          Por qué un paquete de US$&nbsp;19,15 termina en US$&nbsp;26
+        </div>
         <p class="text-body-2 mb-0">
           Caso real de agosto de 2026, con el paquete ya retenido: 19,15 × 60% da 11,49, menos que
-          el mínimo, así que la prestación única es <strong>US$ 20</strong>; el Correo suma
-          <strong>US$ 5</strong> por declarar después del arribo y <strong>US$ 1</strong> del 5%
-          sobre el impuesto. Declarándolo antes de que llegara habrían sido US$ 22,50.
+          el mínimo, así que la prestación única es <strong>US$&nbsp;20</strong>; el Correo suma
+          <strong>US$&nbsp;5</strong> por declarar después del arribo y
+          <strong>US$&nbsp;1</strong> del 5% sobre el impuesto. Declarándolo antes de que llegara
+          habrían sido US$&nbsp;22,50.
           <NuxtLink :to="localePath('/herramientas/calculadora-impuestos-importacion')">
             Calculá tu caso con la gestión incluida</NuxtLink
           >.
@@ -169,9 +172,9 @@
 
       <VAlert type="warning" variant="tonal" density="comfortable" class="mt-4">
         <strong>Hay una contradicción operativa pendiente.</strong> El instructivo de Correo aún
-        muestra los antiguos topes por envío de US$ 50 para correo no expreso y US$ 200 para EMS,
-        aunque el Decreto 50/026 los sustituyó por un cupo anual acumulado de US$ 800. Explicamos la
-        diferencia y cómo reclamar en
+        muestra los antiguos topes por envío de US$&nbsp;50 para correo no expreso y US$&nbsp;200
+        para EMS, aunque el Decreto 50/026 los sustituyó por un cupo anual acumulado de
+        US$&nbsp;800. Explicamos la diferencia y cómo reclamar en
         <NuxtLink :to="localePath('/franquicia-aduana-uruguay')">
           la guía de franquicia de Aduana</NuxtLink
         >.
@@ -215,8 +218,8 @@
       <div class="section-kicker">CUANDO EL ENVÍO POSTAL NO ALCANZA</div>
       <h2 class="section-heading mt-4 mb-2">Cuándo necesitás una importación general</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
-        El régimen postal simplificado llega hasta US$ 800 de valor y 20 kg. Si la operación queda
-        fuera, Aduanas indica que debe tramitarse como importación general mediante DUA y con
+        El régimen postal simplificado llega hasta US$&nbsp;800 de valor y 20 kg. Si la operación
+        queda fuera, Aduanas indica que debe tramitarse como importación general mediante DUA y con
         despachante.
       </p>
 
@@ -332,7 +335,7 @@ const routes = [
     name: 'Importación general',
     form: 'Con un despachante de Aduana',
     operator: 'El despachante mediante DUA',
-    clue: 'Más de US$ 800, más de 20 kg, IMESI o permisos',
+    clue: 'Más de US$\u00A0800, más de 20 kg, IMESI o permisos',
   },
 ]
 
@@ -347,11 +350,11 @@ const postalSteps = [
   },
   {
     title: 'Registrá cada paquete por separado.',
-    text: 'Ingresá tracking, si es compra u obsequio, descripción, valor, origen y factura. Si una misma orden llega en tres paquetes, son tres declaraciones, tres mínimos de US$ 20 y pueden consumir tres usos de franquicia. Si un paquete mezcla productos de dos órdenes —AliExpress lo hace seguido, porque no consolida—, declarás el valor de lo que viene en <strong>ese</strong> envío y respaldás con las facturas de ambas órdenes: no el total de las compras.',
+    text: 'Ingresá tracking, si es compra u obsequio, descripción, valor, origen y factura. Si una misma orden llega en tres paquetes, son tres declaraciones, tres mínimos de US$\u00A020 y pueden consumir tres usos de franquicia. Si un paquete mezcla productos de dos órdenes —AliExpress lo hace seguido, porque no consolida—, declarás el valor de lo que viene en <strong>ese</strong> envío y respaldás con las facturas de ambas órdenes: no el total de las compras.',
   },
   {
     title: 'Elegí franquicia o prestación única.',
-    text: 'La franquicia es para uso personal y exige que comprador, titular del medio de pago y destinatario sean la misma persona. Si no usás franquicia y el envío admite el régimen simplificado, paga 60% del valor con un mínimo de US$ 20.',
+    text: 'La franquicia es para uso personal y exige que comprador, titular del medio de pago y destinatario sean la misma persona. Si no usás franquicia y el envío admite el régimen simplificado, paga 60% del valor con un mínimo de US$\u00A020.',
   },
   {
     title: 'Pagá a través de Correo y conservá el comprobante.',
@@ -369,19 +372,19 @@ const fixToFranchise = [
   },
   {
     title: 'Verificá que cumplís los requisitos.',
-    text: 'Persona física mayor de edad, uso personal sin fines comerciales, y comprador, titular del medio de pago y destinatario la <strong>misma persona</strong> (Decreto 50/026, art. 4). Además: hasta 20 kg, saldo disponible en los US$ 800 del año y alguno de los 3 envíos sin usar.',
+    text: 'Persona física mayor de edad, uso personal sin fines comerciales, y comprador, titular del medio de pago y destinatario la <strong>misma persona</strong> (Decreto 50/026, art. 4). Además: hasta 20 kg, saldo disponible en los US$\u00A0800 del año y alguno de los 3 envíos sin usar.',
   },
   {
     title: 'Mirá en cuánto queda.',
-    text: 'La franquicia exime de <em>aranceles</em>, no del IVA, salvo compras de EE.UU. de hasta US$ 200. Y el IVA del envío postal tiene <strong>piso de US$ 20</strong> (Título 10, art. 13 lit. B, inciso agregado por la Ley 20.446 art. 660): sobre el paquete de US$ 19,15 desde China, el 22% da 4,21 pero se paga el mínimo de <strong>US$ 20</strong>, más el cargo base sin el 5% → <strong>US$ 25</strong> con el envío retenido, o US$ 21,50 declarando antes del arribo. Contra US$ 26 por prestación única: el ahorro es <strong>un dólar</strong> y te consume uno de los 3 envíos del año. En compras chicas la franquicia casi no sirve; guardala para una compra grande.',
+    text: 'La franquicia exime de <em>aranceles</em>, no del IVA, salvo compras de EE.UU. de hasta US$\u00A0200. Y el IVA del envío postal tiene <strong>piso de US$\u00A020</strong> (Título 10, art. 13 lit. B, inciso agregado por la Ley 20.446 art. 660): sobre el paquete de US$\u00A019,15 desde China, el 22% da 4,21 pero se paga el mínimo de <strong>US$\u00A020</strong>, más el cargo base sin el 5% → <strong>US$\u00A025</strong> con el envío retenido, o US$\u00A021,50 declarando antes del arribo. Contra US$\u00A026 por prestación única: el ahorro es <strong>un dólar</strong> y te consume uno de los 3 envíos del año. En compras chicas la franquicia casi no sirve; guardala para una compra grande.',
   },
   {
     title: 'Si te la niegan o si ya pagaste.',
-    text: 'Si el formulario dice que el correo no exprés llega hasta US$ 50, ese tope está <strong>derogado</strong> desde el 1.º de mayo de 2026: reclamá citando el Decreto 50/026. Y si ya pagaste, ninguna fuente oficial publica un mecanismo de recálculo o devolución; queda el reclamo ante el Correo (0800 2108, declaracionenvios@correo.com.uy) y la Aduana (info@aduanas.gub.uy), sin garantía.',
+    text: 'Si el formulario dice que el correo no exprés llega hasta US$\u00A050, ese tope está <strong>derogado</strong> desde el 1.º de mayo de 2026: reclamá citando el Decreto 50/026. Y si ya pagaste, ninguna fuente oficial publica un mecanismo de recálculo o devolución; queda el reclamo ante el Correo (0800 2108, declaracionenvios@correo.com.uy) y la Aduana (info@aduanas.gub.uy), sin garantía.',
   },
   {
     title: 'Pensá si te conviene gastar la ficha.',
-    text: 'Son <strong>3 envíos por año</strong>. En un paquete de US$ 19 la franquicia ahorra unos US$ 17; esa misma ficha en una compra de US$ 800 ahorra cientos. Si tenés algo caro pendiente, puede convenirte pagar el mínimo y guardarla.',
+    text: 'Son <strong>3 envíos por año</strong>. En un paquete de US$\u00A019 la franquicia ahorra unos US$\u00A017; esa misma ficha en una compra de US$\u00A0800 ahorra cientos. Si tenés algo caro pendiente, puede convenirte pagar el mínimo y guardarla.',
   },
 ]
 
@@ -390,21 +393,21 @@ const fixToFranchise = [
 const handlingFees = [
   {
     when: 'Antes de que el envío llegue a Uruguay',
-    base: 'US$ 1,50',
+    base: 'US$\u00A01,50',
     extra: '5% del impuesto abonado',
-    example: 'US$ 2,50',
+    example: 'US$\u00A02,50',
   },
   {
     when: 'Ya arribó, dentro de los 10 días de la notificación de retención',
-    base: 'US$ 5',
+    base: 'US$\u00A05',
     extra: '5% del impuesto abonado',
-    example: 'US$ 6',
+    example: 'US$\u00A06',
   },
   {
     when: 'Con franquicia, en cualquiera de los dos momentos',
-    base: 'US$ 1,50 o US$ 5',
+    base: 'US$\u00A01,50 o US$\u00A05',
     extra: 'sin el 5% adicional',
-    example: 'US$ 1,50 o US$ 5',
+    example: 'US$\u00A01,50 o US$\u00A05',
   },
 ]
 
@@ -440,7 +443,7 @@ const platforms = [
 
 const generalImportCases = [
   {
-    title: 'Valor superior a US$ 800',
+    title: 'Valor superior a US$\u00A0800',
     text: 'No entra en franquicia ni en la prestación única del 60%.',
     icon: 'mdi-cash-multiple',
   },
@@ -466,7 +469,7 @@ const checklist = [
   'El checkout dice quién transporta y si incluye cargos de importación.',
   'Guardaste factura final, comprobante de pago y captura del total.',
   'Sabés cuántos paquetes puede generar la orden: cada uno es una declaración.',
-  'Vas a declarar antes del arribo: US$ 1,50 de gestión en vez de US$ 5.',
+  'Vas a declarar antes del arribo: US$\u00A01,50 de gestión en vez de US$\u00A05.',
   'El valor y el peso entran en el régimen que querés usar.',
   'El producto no está prohibido ni requiere un permiso pendiente.',
   'Revisaste tu saldo de franquicia y la cantidad de envíos usados.',
@@ -482,7 +485,7 @@ const faqs = [
   },
   {
     q: '¿Una compra de Amazon Global o Temu usa mi franquicia?',
-    a: 'Sí, si se despacha bajo franquicia. Que la plataforma gestione la importación solo cambia <strong>quién completa el trámite</strong>; no crea una franquicia aparte ni evita el contador anual de tres envíos y US$ 800 acumulados.',
+    a: 'Sí, si se despacha bajo franquicia. Que la plataforma gestione la importación solo cambia <strong>quién completa el trámite</strong>; no crea una franquicia aparte ni evita el contador anual de tres envíos y US$\u00A0800 acumulados.',
     aText:
       'Sí, si se despacha bajo franquicia. La importación gestionada solo cambia quién completa el trámite; no crea una franquicia aparte ni evita el contador anual.',
   },
@@ -494,15 +497,15 @@ const faqs = [
   },
   {
     q: '¿Puedo declarar después de que el paquete llegue?',
-    a: 'Sí, pero el cargo base del Correo pasa de <strong>US$ 1,50 a US$ 5</strong> y siguen corriendo los plazos: el tramo publicado cubre hasta los 10 días de la notificación de retención y a los 30 días el envío cae en abandono. Declarar antes del arribo es la opción barata y no cuesta nada más que hacerlo a tiempo.',
+    a: 'Sí, pero el cargo base del Correo pasa de <strong>US$\u00A01,50 a US$\u00A05</strong> y siguen corriendo los plazos: el tramo publicado cubre hasta los 10 días de la notificación de retención y a los 30 días el envío cae en abandono. Declarar antes del arribo es la opción barata y no cuesta nada más que hacerlo a tiempo.',
     aText:
-      'Sí, pero el cargo base del Correo pasa de US$ 1,50 a US$ 5 y siguen corriendo los plazos: el tramo publicado llega a los 10 días de la notificación de retención y a los 30 días el envío cae en abandono.',
+      'Sí, pero el cargo base del Correo pasa de US$\u00A01,50 a US$\u00A05 y siguen corriendo los plazos: el tramo publicado llega a los 10 días de la notificación de retención y a los 30 días el envío cae en abandono.',
   },
   {
-    q: 'Declaré US$ 19,15 y me piden US$ 26. ¿Está bien la cuenta?',
-    a: 'Sí, cierra al centavo. Sin franquicia el envío paga la prestación única: 60% de 19,15 son 11,49, menos que el mínimo, así que el tributo es <strong>US$ 20</strong>. Encima va la gestión del Correo: <strong>US$ 5</strong> por declarar con el paquete ya arribado más <strong>US$ 1</strong> del 5% sobre el impuesto. El mínimo de US$ 20 es por envío y no baja porque el producto valga menos, así que en compras chicas el impuesto puede superar a la mercadería.',
+    q: 'Declaré US$\u00A019,15 y me piden US$\u00A026. ¿Está bien la cuenta?',
+    a: 'Sí, cierra al centavo. Sin franquicia el envío paga la prestación única: 60% de 19,15 son 11,49, menos que el mínimo, así que el tributo es <strong>US$\u00A020</strong>. Encima va la gestión del Correo: <strong>US$\u00A05</strong> por declarar con el paquete ya arribado más <strong>US$\u00A01</strong> del 5% sobre el impuesto. El mínimo de US$\u00A020 es por envío y no baja porque el producto valga menos, así que en compras chicas el impuesto puede superar a la mercadería.',
     aText:
-      'Sí. Sin franquicia el tributo es el mínimo de US$ 20 (60% de 19,15 da 11,49), más US$ 5 de gestión por declarar con el paquete arribado y US$ 1 del 5% sobre el impuesto. El mínimo es por envío, no por compra.',
+      'Sí. Sin franquicia el tributo es el mínimo de US$\u00A020 (60% de 19,15 da 11,49), más US$\u00A05 de gestión por declarar con el paquete arribado y US$\u00A01 del 5% sobre el impuesto. El mínimo es por envío, no por compra.',
   },
   {
     q: 'Declaré sin franquicia y me arrepentí. ¿Puedo cambiarlo?',
@@ -518,7 +521,7 @@ const faqs = [
   },
   {
     q: '¿Tengo que usar un despachante para una compra común?',
-    a: 'No, mientras el envío entre en franquicia o en el régimen simplificado postal. Aduanas exige importación general con despachante cuando supera US$ 800, pesa más de 20 kg, contiene mercadería con IMESI o no cumple otra condición.',
+    a: 'No, mientras el envío entre en franquicia o en el régimen simplificado postal. Aduanas exige importación general con despachante cuando supera US$\u00A0800, pesa más de 20 kg, contiene mercadería con IMESI o no cumple otra condición.',
     aText:
       'No mientras el envío entre en franquicia o en el régimen simplificado. Aduanas exige importación general con despachante cuando supera 800 dólares, pesa más de 20 kg o incumple otra condición.',
   },

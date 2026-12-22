@@ -476,7 +476,7 @@ export const viviendaGuides: readonly Guide[] = [
           rows: [
             [
               'Montevideo (ficha del 26/02/2026)',
-              '0,10 UR más timbre profesional de $270',
+              '0,10 UR más timbre profesional de $ 270',
               'Un año; la constancia negativa, seis meses',
               'En línea con usuario gub.uy o presencial con agenda',
             ],
@@ -577,7 +577,7 @@ export const viviendaGuides: readonly Guide[] = [
       },
       {
         label:
-          'Ficha del CUD (modificada el 26/02/2026) — "0,10 unidades reajustables" y timbre profesional de $270; vigencia de un año y de seis meses para la constancia negativa; entrega en 24 o 72 horas hábiles; exceptúa a las "Personas que declaren no ser contribuyentes de IRAE e IMEBA"',
+          'Ficha del CUD (modificada el 26/02/2026) — "0,10 unidades reajustables" y timbre profesional de $ 270; vigencia de un año y de seis meses para la constancia negativa; entrega en 24 o 72 horas hábiles; exceptúa a las "Personas que declaren no ser contribuyentes de IRAE e IMEBA"',
         url: 'https://tramites.montevideo.gub.uy/tramites-y-tributos/solicitud/certificado-unico-departamental-cud',
         publisher: 'Intendencia de Montevideo',
       },

@@ -108,10 +108,10 @@ export const COURIER_CHECKS: Readonly<Record<string, CourierCheck>> = Object.fre
     sources: ['https://www.gripper.com.uy/tarifas', 'https://www.gripper.com.uy/'],
     origins: [{ place: 'Miami, Florida', transit: '3 a 7 días hábiles' }],
     inUruguay:
-      'Entrega a domicilio sin costo dentro de Montevideo; al interior cobra US$ 4 el primer kilo y US$ 0,50 cada kilo adicional. Su oficina está en Av. Italia 6530, entre Cooper y Jamaica, Montevideo.',
+      'Entrega a domicilio sin costo dentro de Montevideo; al interior cobra US$\u00A04 el primer kilo y US$\u00A00,50 cada kilo adicional. Su oficina está en Av. Italia 6530, entre Cooper y Jamaica, Montevideo.',
     calculatorUrl: 'https://www.gripper.com.uy/calculadora',
     alsoPublishes:
-      'El manejo de US$ 5 cubre consolidados de hasta 5 envíos y suma US$ 1 por cada envío más. Los primeros 30 días de depósito en Miami son sin costo.',
+      'El manejo de US$\u00A05 cubre consolidados de hasta 5 envíos y suma US$\u00A01 por cada envío más. Los primeros 30 días de depósito en Miami son sin costo.',
     estimatorKg: { min: 1, max: 4 },
   },
   soycourier: {
@@ -128,12 +128,12 @@ export const COURIER_CHECKS: Readonly<Record<string, CourierCheck>> = Object.fre
     },
     origins: [{ place: 'Miami, Florida', transit: '3 a 7 días hábiles' }],
     inUruguay:
-      'Entrega a domicilio por US$ 4,99 o retiro en su punto de pick up por US$ 1,99, según su calculadora. Recibe paquetes de 0,1 a 20 kilos.',
+      'Entrega a domicilio por US$\u00A04,99 o retiro en su punto de pick up por US$\u00A01,99, según su calculadora. Recibe paquetes de 0,1 a 20 kilos.',
     calculatorUrl: 'https://www.soycourier.com/',
     calculator: {
-      inputs: 'producto de US$ 100 y retiro en pick up',
+      inputs: 'producto de US$\u00A0100 y retiro en pick up',
       lines: [
-        { label: 'Envío (2 kg × US$ 14,99)', usd: 29.98 },
+        { label: 'Envío (2 kg × US$\u00A014,99)', usd: 29.98 },
         { label: 'Manejo', usd: 9.99 },
         { label: 'Entrega (retiro en pick up)', usd: 1.99 },
       ],
@@ -161,11 +161,11 @@ export const COURIER_CHECKS: Readonly<Record<string, CourierCheck>> = Object.fre
     ],
     origins: [{ place: 'Doral, Florida' }],
     inUruguay:
-      'La tarifa de Montevideo incluye la entrega en tu casa u oficina; al interior el kilo sale US$ 24,80 en la misma escala. Su oficina está en Jaime Zudáñez 2763, Montevideo (lunes a viernes de 10 a 19).',
+      'La tarifa de Montevideo incluye la entrega en tu casa u oficina; al interior el kilo sale US$\u00A024,80 en la misma escala. Su oficina está en Jaime Zudáñez 2763, Montevideo (lunes a viernes de 10 a 19).',
     payment: 'El envío se paga al momento de la entrega.',
     calculatorUrl: 'https://www.enviamicompra.com.uy/calculator',
     alsoPublishes:
-      'Cobra por kilo o fracción, con un mínimo de medio kilo; de 5 a 10 kilos el kilo baja a US$ 20,90. Publica sus precios sin impuestos.',
+      'Cobra por kilo o fracción, con un mínimo de medio kilo; de 5 a 10 kilos el kilo baja a US$\u00A020,90. Publica sus precios sin impuestos.',
     estimatorKg: { min: 1, max: 4 },
   },
   aerobox: {
@@ -209,10 +209,10 @@ export const COURIER_CHECKS: Readonly<Record<string, CourierCheck>> = Object.fre
     rateSource: 'calculadora',
     origins: [{ place: 'Miami, Florida' }, { place: 'Madrid, España' }],
     inUruguay:
-      'Retiro sin costo en su pick up center de Av. Rivera 5858, Montevideo (lunes a viernes de 9 a 18 y sábados de 9 a 12:30). A domicilio en Montevideo, US$ 5 hasta 4 paquetes consolidados y US$ 3 por cada uno más; al interior, por UES y con costo adicional.',
+      'Retiro sin costo en su pick up center de Av. Rivera 5858, Montevideo (lunes a viernes de 9 a 18 y sábados de 9 a 12:30). A domicilio en Montevideo, US$\u00A05 hasta 4 paquetes consolidados y US$\u00A03 por cada uno más; al interior, por UES y con costo adicional.',
     calculatorUrl: 'https://www.puntomio.uy/calculadora',
     calculator: {
-      inputs: 'depósito de Estados Unidos, factura de US$ 100 y entrega en Montevideo',
+      inputs: 'depósito de Estados Unidos, factura de US$\u00A0100 y entrega en Montevideo',
       lines: [
         { label: 'Flete internacional', usd: 37 },
         { label: 'Envío (hasta 4 paquetes consolidados)', usd: 5 },
@@ -246,7 +246,7 @@ export const COURIER_CHECKS: Readonly<Record<string, CourierCheck>> = Object.fre
       { place: 'Madrid, España', transit: '9 a 15 días' },
     ],
     inUruguay:
-      'Retiro en su pick-up center de Nicolás Piaggio 1247, Montevideo (lunes a viernes de 9 a 20). También envía a domicilio o al interior por agencia, por unos US$ 7,50 los primeros 5 kilos.',
+      'Retiro en su pick-up center de Nicolás Piaggio 1247, Montevideo (lunes a viernes de 9 a 20). También envía a domicilio o al interior por agencia, por unos US$\u00A07,50 los primeros 5 kilos.',
     calculatorUrl: 'https://usxcargo.com/',
     calculator: {
       inputs: 'envío desde Estados Unidos',
@@ -264,12 +264,12 @@ export const COURIER_CHECKS: Readonly<Record<string, CourierCheck>> = Object.fre
       { place: 'Madrid, España', transit: '20 a 25 días hábiles' },
     ],
     inUruguay:
-      'Su oficina está en Daniel Muñoz 2032, Montevideo. Reparto en Montevideo por US$ 5 + IVA; al interior, hasta la agencia, US$ 5 + IVA.',
+      'Su oficina está en Daniel Muñoz 2032, Montevideo. Reparto en Montevideo por US$\u00A05 + IVA; al interior, hasta la agencia, US$\u00A05 + IVA.',
     payment:
       'En Abitab (cuenta de Urubox) o por Itaú Link, enviando el comprobante; en la oficina, con tarjeta Visa, OCA o Mastercard.',
     calculatorUrl: 'https://www.urubox.com.uy/calculadora.html',
     alsoPublishes:
-      'Además de Miami y Madrid, da una dirección en Inglaterra al registrarte. De 20 a 40 kilos el kilo sale US$ 15,90.',
+      'Además de Miami y Madrid, da una dirección en Inglaterra al registrarte. De 20 a 40 kilos el kilo sale US$\u00A015,90.',
     estimatorKg: { min: 1, max: 4 },
   },
   starbox: {
@@ -284,7 +284,7 @@ export const COURIER_CHECKS: Readonly<Record<string, CourierCheck>> = Object.fre
       'Retiro en su oficina de Montevideo o entrega a domicilio con costo adicional, a coordinar; los envíos al interior también se coordinan aparte.',
     calculatorUrl: 'https://www.starboxuruguay.com/calculadora-de-precios',
     alsoPublishes:
-      'Consolida tus compras sin costo y las guarda 40 días gratis en Miami; desde el día 41 cobra US$ 1 por día y por kilo.',
+      'Consolida tus compras sin costo y las guarda 40 días gratis en Miami; desde el día 41 cobra US$\u00A01 por día y por kilo.',
     estimatorKg: { min: 1, max: 4 },
   },
   buybox: {
@@ -296,9 +296,9 @@ export const COURIER_CHECKS: Readonly<Record<string, CourierCheck>> = Object.fre
       { place: 'Madrid, España' },
     ],
     inUruguay:
-      'Local en Palmar 2529 esquina Ponce, Montevideo (lunes a viernes de 10 a 19 y sábados de 9:30 a 13). Reparto gratis en Montevideo; al interior, US$ 6 más impuestos.',
+      'Local en Palmar 2529 esquina Ponce, Montevideo (lunes a viernes de 10 a 19 y sábados de 9:30 a 13). Reparto gratis en Montevideo; al interior, US$\u00A06 más impuestos.',
     alsoPublishes:
-      'Hasta 500 gramos cobra US$ 5,90. El manejo de US$ 5 cubre hasta 4 paquetes y suma US$ 2 por cada uno más, y la tarifa lleva IVA sobre el 3 % del flete internacional. Desde España, US$ 21 el kilo.',
+      'Hasta 500 gramos cobra US$\u00A05,90. El manejo de US$\u00A05 cubre hasta 4 paquetes y suma US$\u00A02 por cada uno más, y la tarifa lleva IVA sobre el 3\u00A0% del flete internacional. Desde España, US$\u00A021 el kilo.',
     estimatorKg: { min: 2, max: 3 },
   },
   grinbox: {
@@ -320,7 +320,7 @@ export const COURIER_CHECKS: Readonly<Record<string, CourierCheck>> = Object.fre
     },
     origins: [{ place: 'Estados Unidos', transit: '3 a 10 días hábiles' }],
     inUruguay: 'Envía al punto del país que le indiques y lo recibís en tu casa.',
-    payment: 'Su sitio ofrece 25 % menos pagando con tarjetas Itaú.',
+    payment: 'Su sitio ofrece 25\u00A0% menos pagando con tarjetas Itaú.',
     calculatorUrl: 'https://glicglobal.com/uy/calculadora.html',
     estimatorKg: { min: 1, max: 2 },
   },
@@ -361,7 +361,7 @@ export const COURIER_CHECKS: Readonly<Record<string, CourierCheck>> = Object.fre
     calculatorUrl: 'https://www.exurenvios.com/Calculadora.aspx',
     calculator: {
       inputs:
-        'retiro en la agencia EXUR Río Branco y compra de US$ 100 en Estados Unidos con franquicia',
+        'retiro en la agencia EXUR Río Branco y compra de US$\u00A0100 en Estados Unidos con franquicia',
       lines: [
         { label: 'Costo de envío', usd: 50 },
         { label: 'Servicio de agencia', usd: 0 },

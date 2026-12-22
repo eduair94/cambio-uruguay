@@ -101,7 +101,7 @@ const round2 = (n: number): number => Math.round(n * 100) / 100
 
 export function formatUyu(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return '—'
-  return `$ ${n.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return `$\u00A0${n.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 export interface Change {

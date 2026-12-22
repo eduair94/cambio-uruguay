@@ -200,7 +200,7 @@
           >impuestos sobre inversiones y rentas</NuxtLink
         >, y cuánto se paga por mes y cómo se pide la exoneración, en
         <NuxtLink :to="localePath('/guias/irpf-de-alquileres-uruguay')"
-          >IRPF de alquileres: el 10,5 % o la exoneración</NuxtLink
+          >IRPF de alquileres: el 10,5&nbsp;% o la exoneración</NuxtLink
         >. Y si la deuda ya viene de años, mirá
         <NuxtLink :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
           >cómo prescriben las deudas con el Estado</NuxtLink
@@ -241,10 +241,14 @@ import {
   MONTO_EXONERADO_VIGENTE,
 } from '~/utils/primaryEducationTax'
 import type { FaqItem } from '~/utils/faqAnswers'
+import { glueAmounts } from '~/utils/ogCardText'
 
 const localePath = useLocalePath()
 
-const faq = IEP_FAQ as unknown as FaqItem[]
+const faq = (IEP_FAQ as unknown as FaqItem[]).map(item => ({
+  ...item,
+  answer: glueAmounts(item.answer),
+}))
 
 /** El año en curso primero: es el que se viene a buscar. */
 const montosDescendentes = [...MONTOS_EXONERADOS].reverse()
@@ -258,7 +262,7 @@ const pesos = (n: number): string =>
   })
 
 const porcentaje = (n: number): string =>
-  `${(n * 100).toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`
+  `${(n * 100).toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00A0%`
 
 const verifiedAt = new Date(`${IEP_VERIFIED_AT}T12:00:00Z`).toLocaleDateString('es-UY', {
   day: 'numeric',

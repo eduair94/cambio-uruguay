@@ -20,7 +20,7 @@
             <div class="text-overline mb-2">El número que buscabas</div>
             <p class="callout-text mb-0">
               <template v-if="maxCostPesos">
-                UR {{ maxCostUr }} son unos <strong>$ {{ maxCostPesos }}</strong> con la Unidad
+                UR {{ maxCostUr }} son unos <strong>$&nbsp;{{ maxCostPesos }}</strong> con la Unidad
                 Reajustable de hoy, y es el techo: la libreta por un año sale la quinta parte. El
                 examen médico y los timbres de tu intendencia van aparte.
               </template>
@@ -50,7 +50,9 @@
           class="price-card pa-4"
         >
           <div class="price-value">UR {{ formatUr(bracket.ur) }}</div>
-          <p v-if="pesosFor(bracket.ur)" class="price-pesos mb-1">≈ $ {{ pesosFor(bracket.ur) }}</p>
+          <p v-if="pesosFor(bracket.ur)" class="price-pesos mb-1">
+            ≈ $&nbsp;{{ pesosFor(bracket.ur) }}
+          </p>
           <p class="price-case text-body-2 mb-1">{{ bracket.label }}</p>
           <p class="price-detail text-body-2 text-medium-emphasis mb-0">
             {{ bracket.share }} % del costo
@@ -135,7 +137,9 @@
               </td>
               <td data-label="Costo de emisión">
                 UR {{ formatUr(row.ur) }}
-                <span v-if="row.pesos" class="text-medium-emphasis">(≈ $ {{ row.pesos }})</span>
+                <span v-if="row.pesos" class="text-medium-emphasis">
+                  (≈ $&nbsp;{{ row.pesos }})
+                </span>
               </td>
               <td data-label="Amparo de la rebaja" class="cu-cell-prose text-medium-emphasis">
                 <template v-if="row.share === 100">Tarifa entera, sin rebaja</template>
@@ -435,10 +439,17 @@ useHead({
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
 }
+/* El quinto tramo, impar, ocupa su fila entera en vez de quedar suelto a la izquierda. */
+.bracket-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 
 @media (min-width: 960px) {
   .bracket-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .bracket-grid > :last-child:nth-child(odd) {
+    grid-column: auto;
   }
 }
 

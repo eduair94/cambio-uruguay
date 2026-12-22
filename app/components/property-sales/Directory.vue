@@ -1168,8 +1168,14 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   .sales-directory__result-head h2 {
     font-size: 1rem;
   }
+  /* El orden comparte renglón sólo con la campana: a 165 px «Publicaciones más recientes» no entraba
+     y al lado sobraban 100. */
+  .sales-directory__result-actions {
+    flex: 1 1 100%;
+  }
   .sales-directory__sort {
-    max-width: 165px;
+    flex: 1 1 auto;
+    max-width: 360px;
     min-width: 145px;
   }
   /* El aire entre botones es el de 959 px (8 px): a 3 px el mapa quedaba pegado a «Filtros». */

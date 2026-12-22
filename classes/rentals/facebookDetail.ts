@@ -11,6 +11,7 @@
 // strict enough to refuse Google's fallback answer — the centroid of a single street.
 //
 // Pure: no network, no database. The reader (sync_rentals_detail.ts) and the harvester call it.
+import { facebookTitle } from "../facebook/graphql";
 import { facebookItemNode } from "../facebook/item";
 import { rentalDescription } from "./details";
 import { neighborhoodFromText } from "./neighborhoods";
@@ -46,7 +47,7 @@ export function fbRentalDetailFromTexts(id: string, texts: readonly string[], re
   return {
     ...empty,
     found: true,
-    title: text(node.marketplace_listing_title),
+    title: facebookTitle(node.marketplace_listing_title) || null,
     description: rentalDescription(node.redacted_description?.text, 4_000),
     pinCity: text(geo?.city),
     pinPostal: text(geo?.postal_code),

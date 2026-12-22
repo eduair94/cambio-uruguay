@@ -154,15 +154,15 @@ const LABELS: Record<FaqLang, Labels> = {
     },
     rateQ: cur => `¿A cuánto está el ${cur} hoy en Uruguay?`,
     rateA: p =>
-      `Hoy ${p.date}, el ${p.cur} se vende desde $${p.minSell} y se paga hasta $${p.maxBuy} en las casas de cambio de Uruguay. El promedio de venta es $${p.avgSell}. Datos actualizados cada 10 minutos.`,
+      `Hoy ${p.date}, el ${p.cur} se vende desde ${p.minSell} y se paga hasta ${p.maxBuy} en las casas de cambio de Uruguay. El promedio de venta es ${p.avgSell}. Datos actualizados cada 10 minutos.`,
     buyQ: cur => `¿Dónde conviene comprar ${cur} hoy en Uruguay?`,
     buyA: p =>
-      `Para comprar ${p.cur}, hoy la opción más barata es ${p.house}, que lo vende a $${p.rate} (ahorrás $${p.savings} por unidad frente al promedio del mercado).`,
+      `Para comprar ${p.cur}, hoy la opción más barata es ${p.house}, que lo vende a ${p.rate} (ahorrás ${p.savings} por unidad frente al promedio del mercado).`,
     sellQ: cur => `¿Dónde conviene vender ${cur} hoy en Uruguay?`,
-    sellA: p => `Para vender ${p.cur}, hoy te pagan más en ${p.house}, que lo compra a $${p.rate}.`,
+    sellA: p => `Para vender ${p.cur}, hoy te pagan más en ${p.house}, que lo compra a ${p.rate}.`,
     spreadQ: cur => `¿Cuál es el spread del ${cur} hoy y quién tiene el menor?`,
     spreadA: p =>
-      `El menor spread del ${p.cur} hoy lo ofrece ${p.house}, con $${p.spread} entre compra y venta (el promedio de venta es $${p.avg}).`,
+      `El menor spread del ${p.cur} hoy lo ofrece ${p.house}, con ${p.spread} entre compra y venta (el promedio de venta es ${p.avg}).`,
     disclaimer: ' Información orientativa, no asesoramiento financiero.',
     evergreen: [
       {
@@ -231,16 +231,16 @@ const LABELS: Record<FaqLang, Labels> = {
     },
     rateQ: cur => `What is the ${cur} rate in Uruguay today?`,
     rateA: p =>
-      `Today ${p.date}, the ${p.cur} sells from $${p.minSell} and is bought up to $${p.maxBuy} at Uruguay's exchange houses. The average sell rate is $${p.avgSell}. Data is updated every 10 minutes.`,
+      `Today ${p.date}, the ${p.cur} sells from ${p.minSell} and is bought up to ${p.maxBuy} at Uruguay's exchange houses. The average sell rate is ${p.avgSell}. Data is updated every 10 minutes.`,
     buyQ: cur => `Where is the best place to buy ${cur} in Uruguay today?`,
     buyA: p =>
-      `To buy ${p.cur}, the cheapest option today is ${p.house}, selling at $${p.rate} (you save $${p.savings} per unit versus the market average).`,
+      `To buy ${p.cur}, the cheapest option today is ${p.house}, selling at ${p.rate} (you save ${p.savings} per unit versus the market average).`,
     sellQ: cur => `Where is the best place to sell ${cur} in Uruguay today?`,
     sellA: p =>
-      `To sell ${p.cur}, you get paid the most today at ${p.house}, which buys it at $${p.rate}.`,
+      `To sell ${p.cur}, you get paid the most today at ${p.house}, which buys it at ${p.rate}.`,
     spreadQ: cur => `What is the ${cur} spread today and who has the lowest?`,
     spreadA: p =>
-      `The lowest ${p.cur} spread today is at ${p.house}, with $${p.spread} between buy and sell (the average sell rate is $${p.avg}).`,
+      `The lowest ${p.cur} spread today is at ${p.house}, with ${p.spread} between buy and sell (the average sell rate is ${p.avg}).`,
     disclaimer: ' Informational only, not financial advice.',
     evergreen: [
       {
@@ -304,15 +304,15 @@ const LABELS: Record<FaqLang, Labels> = {
     curNamesPlural: { USD: 'dólares', EUR: 'euros', BRL: 'reais', ARS: 'pesos argentinos' },
     rateQ: cur => `Qual é a cotação do ${cur} no Uruguai hoje?`,
     rateA: p =>
-      `Hoje ${p.date}, o ${p.cur} é vendido a partir de $${p.minSell} e comprado até $${p.maxBuy} nas casas de câmbio do Uruguai. A média de venda é $${p.avgSell}. Dados atualizados a cada 10 minutos.`,
+      `Hoje ${p.date}, o ${p.cur} é vendido a partir de ${p.minSell} e comprado até ${p.maxBuy} nas casas de câmbio do Uruguai. A média de venda é ${p.avgSell}. Dados atualizados a cada 10 minutos.`,
     buyQ: cur => `Onde é melhor comprar ${cur} no Uruguai hoje?`,
     buyA: p =>
-      `Para comprar ${p.cur}, a opção mais barata hoje é ${p.house}, que vende a $${p.rate} (você economiza $${p.savings} por unidade em relação à média do mercado).`,
+      `Para comprar ${p.cur}, a opção mais barata hoje é ${p.house}, que vende a ${p.rate} (você economiza ${p.savings} por unidade em relação à média do mercado).`,
     sellQ: cur => `Onde é melhor vender ${cur} no Uruguai hoje?`,
-    sellA: p => `Para vender ${p.cur}, hoje quem paga mais é ${p.house}, que compra a $${p.rate}.`,
+    sellA: p => `Para vender ${p.cur}, hoje quem paga mais é ${p.house}, que compra a ${p.rate}.`,
     spreadQ: cur => `Qual é o spread do ${cur} hoje e quem tem o menor?`,
     spreadA: p =>
-      `O menor spread do ${p.cur} hoje é da ${p.house}, com $${p.spread} entre compra e venda (a média de venda é $${p.avg}).`,
+      `O menor spread do ${p.cur} hoje é da ${p.house}, com ${p.spread} entre compra e venda (a média de venda é ${p.avg}).`,
     disclaimer: ' Informação orientativa, não é aconselhamento financeiro.',
     evergreen: [
       {
@@ -381,6 +381,9 @@ export function buildFaqItems(
   const L = LABELS[lang] ?? LABELS.es
   const dateStr = fmtDate(freshestDate(rates, opts?.today ?? new Date()))
   const items: FaqItem[] = []
+  // «$ 41,86» in Spanish and Portuguese, «$41.86» in English.
+  const pesos = (value: number) =>
+    lang === 'en' ? `$${value.toFixed(2)}` : `$\u00A0${value.toFixed(2).replace('.', ',')}`
 
   const pushLive = (code: string) => {
     const f = factsFor(rates, code)
@@ -395,9 +398,9 @@ export function buildFaqItems(
       answer: L.rateA({
         date: dateStr,
         cur,
-        minSell: f.minSell.toFixed(2),
-        maxBuy: f.maxBuy.toFixed(2),
-        avgSell: f.avgSell.toFixed(2),
+        minSell: pesos(f.minSell),
+        maxBuy: pesos(f.maxBuy),
+        avgSell: pesos(f.avgSell),
       }),
     })
     if (f.bestBuyHouse) {
@@ -408,8 +411,8 @@ export function buildFaqItems(
           L.buyA({
             cur: curPlural,
             house: f.bestBuyHouse.name,
-            rate: f.bestBuyHouse.rate.toFixed(2),
-            savings: Math.max(0, f.bestBuyHouse.savingsVsAvg).toFixed(2),
+            rate: pesos(f.bestBuyHouse.rate),
+            savings: pesos(Math.max(0, f.bestBuyHouse.savingsVsAvg)),
           }) + L.disclaimer,
       })
     }
@@ -421,7 +424,7 @@ export function buildFaqItems(
           L.sellA({
             cur: curPlural,
             house: f.bestSellHouse.name,
-            rate: f.bestSellHouse.rate.toFixed(2),
+            rate: pesos(f.bestSellHouse.rate),
           }) + L.disclaimer,
       })
     }
@@ -432,8 +435,8 @@ export function buildFaqItems(
         answer: L.spreadA({
           cur,
           house: f.minSpreadHouse.name,
-          spread: f.minSpreadHouse.spread.toFixed(2),
-          avg: f.avgSell.toFixed(2),
+          spread: pesos(f.minSpreadHouse.spread),
+          avg: pesos(f.avgSell),
         }),
       })
     }

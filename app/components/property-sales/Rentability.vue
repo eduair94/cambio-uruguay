@@ -320,6 +320,7 @@
 <script setup lang="ts">
 import type { PropertySaleListing } from '~/utils/propertySales'
 import { PROPERTY_SALES_PATH, propertySaleMoney } from '~/utils/propertySales'
+import { rentalTight } from '~/utils/rentalPresentation'
 import { dateLocale } from '~/utils/format'
 import {
   annualReturn,
@@ -453,10 +454,10 @@ const sources = computed(() => [
 ])
 const decimal = (value: number, digits = 1) =>
   new Intl.NumberFormat(dateLocale(locale.value), { maximumFractionDigits: digits }).format(value)
-const pct = (value: number) => `${decimal(value)} %`
-const usd = (value: number) => propertySaleMoney(value, 'USD', locale.value)
+const pct = (value: number) => `${decimal(value)}\u00A0%`
+const usd = (value: number) => rentalTight(propertySaleMoney(value, 'USD', locale.value))
 const uyu = (value: number) =>
-  propertySaleMoney(value * (estimate.value?.usdUyu || 0), 'UYU', locale.value)
+  rentalTight(propertySaleMoney(value * (estimate.value?.usdUyu || 0), 'UYU', locale.value))
 const paybackText = (years: number | null) =>
   years === null ? t('never') : t('years', { n: decimal(years, 0) })
 </script>
@@ -491,6 +492,8 @@ const paybackText = (years: number | null) =>
 }
 .sale-yield__stat {
   display: grid;
+  /* La que trae los pesos abajo tiene un renglón más: sin esto, las otras bajaban su cifra. */
+  align-content: start;
   gap: 2px;
 }
 .sale-yield__stat strong {
@@ -520,6 +523,7 @@ const paybackText = (years: number | null) =>
 }
 .sale-yield__breakdown dd {
   margin: 0;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .sale-yield__total {

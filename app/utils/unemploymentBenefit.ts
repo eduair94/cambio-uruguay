@@ -157,14 +157,14 @@ export const CAUSALES: readonly CausalDef[] = Object.freeze([
   {
     id: 'suspension',
     label: 'Suspensión total',
-    what: 'La empresa te suspendió: no trabajás ni cobrás sueldo, pero seguís siendo empleado. Se paga el 50 % fijo del promedio.',
+    what: 'La empresa te suspendió: no trabajás ni cobrás sueldo, pero seguís siendo empleado. Se paga el 50\u00A0% fijo del promedio.',
     months: 4,
     jornales: 48,
   },
   {
     id: 'reduccion',
     label: 'Trabajo reducido',
-    what: 'Te bajaron las jornadas del mes o las horas del día al menos un 25 %. Se cobra la diferencia entre el 50 % del promedio y lo que seguís cobrando.',
+    what: 'Te bajaron las jornadas del mes o las horas del día al menos un 25\u00A0%. Se cobra la diferencia entre el 50\u00A0% del promedio y lo que seguís cobrando.',
     months: 6,
     jornales: 72,
   },
@@ -637,17 +637,17 @@ export const REQUIREMENTS: readonly Requirement[] = Object.freeze([
   {
     label: 'Industria y comercio, si cobrás a destajo o por comisión',
     detail:
-      'También los dos juntos: 180 días en planilla Y haber percibido un mínimo de 6 BPC ($ 41.184 según la propia página de BPS) en esos 12 meses.',
+      'También los dos juntos: 180 días en planilla Y haber percibido un mínimo de 6 BPC ($\u00A041.184 según la propia página de BPS) en esos 12 meses.',
   },
   {
     label: 'Si sos rural',
     detail:
-      'Otro período y otras cantidades: en los 30 meses previos, 270 días en planilla si cobrás por mes; 225 jornales trabajados si cobrás por día o por hora; 9 BPC ($ 61.776) percibidos si sos destajista. No te sirven los 180 días de industria y comercio: BPS te pide 270. Y el jornalero rural tiene ese único requisito de 225 jornales, sin exigencia de días en planilla.',
+      'Otro período y otras cantidades: en los 30 meses previos, 270 días en planilla si cobrás por mes; 225 jornales trabajados si cobrás por día o por hora; 9 BPC ($\u00A061.776) percibidos si sos destajista. No te sirven los 180 días de industria y comercio: BPS te pide 270. Y el jornalero rural tiene ese único requisito de 225 jornales, sin exigencia de días en planilla.',
   },
   {
     label: 'Si trabajás en casa de familia (servicio doméstico)',
     detail:
-      'En los últimos 12 meses: 180 días registrada en BPS si cobrás por mes; 180 días Y 150 jornales efectivamente trabajados si cobrás por día o por hora; 180 días Y haber percibido al menos 6 BPC ($ 41.184) si sos destajista. En su defecto, mirando 24 meses: 360 días; 360 días Y 250 jornales; 360 días Y 12 BPC ($ 82.368), respectivamente.',
+      'En los últimos 12 meses: 180 días registrada en BPS si cobrás por mes; 180 días Y 150 jornales efectivamente trabajados si cobrás por día o por hora; 180 días Y haber percibido al menos 6 BPC ($\u00A041.184) si sos destajista. En su defecto, mirando 24 meses: 360 días; 360 días Y 250 jornales; 360 días Y 12 BPC ($\u00A082.368), respectivamente.',
   },
 ])
 
@@ -679,7 +679,7 @@ export const COVERAGE_RULES: readonly CoverageRule[] = Object.freeze([
     label: 'Rural y servicio doméstico',
     covered: true,
     detail:
-      'BPS los lista como beneficiarios, pero con requisitos propios que no son los de industria y comercio: en el rural, 30 meses de referencia y 270 días en planilla si cobrás por mes, 225 jornales si cobrás por día o por hora, o 9 BPC ($ 61.776) si sos destajista; en el doméstico, 180 días registrada en los últimos 12 meses (o 360 en los últimos 24), más 150 jornales si cobrás por día u hora (250 en la variante de 24 meses) o 6 BPC si sos destajista (12 BPC en la de 24 meses). Lo que cambia no es sólo el período: también las cantidades.',
+      'BPS los lista como beneficiarios, pero con requisitos propios que no son los de industria y comercio: en el rural, 30 meses de referencia y 270 días en planilla si cobrás por mes, 225 jornales si cobrás por día o por hora, o 9 BPC ($\u00A061.776) si sos destajista; en el doméstico, 180 días registrada en los últimos 12 meses (o 360 en los últimos 24), más 150 jornales si cobrás por día u hora (250 en la variante de 24 meses) o 6 BPC si sos destajista (12 BPC en la de 24 meses). Lo que cambia no es sólo el período: también las cantidades.',
   },
   {
     label: 'Contrato a término del Estado',

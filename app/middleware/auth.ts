@@ -5,6 +5,14 @@ export default defineNuxtRouteMiddleware(() => {
   const localePath = useLocalePath()
   if (store.ready && !store.isLoggedIn) {
     store.openDialog()
-    return navigateTo(localePath('/'))
+    const home = localePath('/')
+    // Leaving while the server's HTML hydrates mounts the home inside this page's root: it kept the
+    // private page's classes and the text came out white on the light theme.
+    const nuxtApp = useNuxtApp()
+    if (nuxtApp.isHydrating && nuxtApp.payload.serverRendered) {
+      onNuxtReady(() => navigateTo(home))
+      return
+    }
+    return navigateTo(home)
   }
 })

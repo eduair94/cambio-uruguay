@@ -783,8 +783,8 @@ const partsMeasured = (parts: PublicCarAdvisorParts | null): parts is PublicCarA
 function partsIndexText(index: number): string {
   if (Math.abs(index - 1) < 0.05) return 'como el típico'
   return index < 1
-    ? `${Math.round((1 - index) * 100)} % menos que el típico`
-    : `${Math.round((index - 1) * 100)} % más que el típico`
+    ? `${Math.round((1 - index) * 100)}\u00A0% menos que el típico`
+    : `${Math.round((index - 1) * 100)}\u00A0% más que el típico`
 }
 
 function ncapText(entry: LatinNcapEntry): string {

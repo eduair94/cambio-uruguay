@@ -51,6 +51,7 @@
         :value="option.value"
         :label="option.label"
         :disabled="atMax && !picked.includes(option.value)"
+        density="compact"
         multiple
         color="primary"
         hide-details
@@ -179,6 +180,18 @@ const scaleValues = computed(() =>
 .survey-question__options {
   display: grid;
   gap: 4px;
+}
+/* The two named ends sit under the first and the last number, not at the edges of the card. */
+.survey-question__scale {
+  width: fit-content;
+  max-width: 100%;
+}
+/* Each number belongs to the circle before it: close to its own, away from the next one. */
+.survey-question__scale :deep(.v-selection-control-group) {
+  column-gap: 8px;
+}
+.survey-question__scale :deep(.v-label) {
+  margin-inline-start: -4px;
 }
 .survey-question__scale-ends {
   display: flex;

@@ -196,9 +196,12 @@
                       <h3 class="text-h6 font-weight-bold mb-0">
                         {{ origin.localData?.name || formatOriginName(origin.name) }}
                       </h3>
-                      <p class="text-caption text-grey mt-1 mb-0">
-                        {{ origin.departments?.length || 0 }}
-                        {{ origin.departments?.length === 1 ? 'departamento' : 'departamentos' }}
+                      <p class="text-caption text-medium-emphasis mt-1 mb-0">
+                        <template v-if="origin.departments?.length">
+                          {{ origin.departments.length }}
+                          {{ origin.departments.length === 1 ? 'departamento' : 'departamentos' }}
+                        </template>
+                        <template v-else>Sin sucursales en el listado</template>
                       </p>
                     </div>
                   </div>

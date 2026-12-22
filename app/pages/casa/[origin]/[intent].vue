@@ -156,7 +156,10 @@
                   <tr v-if="facts.rating">
                     <td>Calificación en Google</td>
                     <td data-label="Valor">
-                      {{ facts.rating.score.toFixed(1) }} / 5 ({{ facts.rating.count }} reseñas)
+                      {{ facts.rating.score.toFixed(1).replace('.', ',') }} / 5 ({{
+                        facts.rating.count
+                      }}
+                      reseñas)
                     </td>
                   </tr>
                   <tr>
@@ -170,7 +173,9 @@
                   <tr v-if="facts.usd">
                     <td>Dólar hoy (compra / venta)</td>
                     <td data-label="Valor">
-                      $ {{ formatRateEs(facts.usd.buy) }} / $ {{ formatRateEs(facts.usd.sell) }}
+                      $&nbsp;{{ formatRateEs(facts.usd.buy) }} / $&nbsp;{{
+                        formatRateEs(facts.usd.sell)
+                      }}
                       <StaleRateChip :entry="usdFrozen" dense class="ms-2" />
                     </td>
                   </tr>
@@ -225,9 +230,10 @@
               <p class="text-body-1 casa-prose">
                 Las reseñas de una casa de cambio miden sobre todo la atención: la cola, el trato,
                 si había billetes chicos. Casi nunca miden el precio, que es lo que más te cuesta
-                plata. Una casa con cinco estrellas y una venta $ 1 más cara que la mejor del día te
-                sale $ 1.000 de más cada 1.000 dólares. Mirá las dos cosas: la reputación acá y el
-                precio en el comparador, que se actualiza durante toda la jornada.
+                plata. Una casa con cinco estrellas y una venta $&nbsp;1 más cara que la mejor del
+                día te sale $&nbsp;1.000 de más cada 1.000 dólares. Mirá las dos cosas: la
+                reputación acá y el precio en el comparador, que se actualiza durante toda la
+                jornada.
               </p>
             </section>
           </template>
@@ -247,23 +253,23 @@
                 <tbody>
                   <tr>
                     <td>Te venden a</td>
-                    <td :data-label="facts.name">$ {{ formatRateEs(facts.currency.sell) }}</td>
+                    <td :data-label="facts.name">$&nbsp;{{ formatRateEs(facts.currency.sell) }}</td>
                     <td data-label="Mejor del día">
                       {{
                         facts.currency.bestSell === null
                           ? '—'
-                          : `$ ${formatRateEs(facts.currency.bestSell)}`
+                          : `$\u00A0${formatRateEs(facts.currency.bestSell)}`
                       }}
                     </td>
                   </tr>
                   <tr>
                     <td>Te compran a</td>
-                    <td :data-label="facts.name">$ {{ formatRateEs(facts.currency.buy) }}</td>
+                    <td :data-label="facts.name">$&nbsp;{{ formatRateEs(facts.currency.buy) }}</td>
                     <td data-label="Mejor del día">
                       {{
                         facts.currency.bestBuy === null
                           ? '—'
-                          : `$ ${formatRateEs(facts.currency.bestBuy)}`
+                          : `$\u00A0${formatRateEs(facts.currency.bestBuy)}`
                       }}
                     </td>
                   </tr>
@@ -309,8 +315,8 @@
                 <tbody>
                   <tr v-for="row in currencyExamples" :key="row.amount">
                     <td>{{ row.label }}</td>
-                    <td data-label="Te dan">$ {{ formatPesosEs(row.sell) }}</td>
-                    <td data-label="Te pagan">$ {{ formatPesosEs(row.buy) }}</td>
+                    <td data-label="Te dan">$&nbsp;{{ formatPesosEs(row.sell) }}</td>
+                    <td data-label="Te pagan">$&nbsp;{{ formatPesosEs(row.buy) }}</td>
                   </tr>
                 </tbody>
               </VTable>
@@ -360,7 +366,7 @@
                   <tr>
                     <td>{{ isBuying ? 'Te venden el dólar a' : 'Te compran el dólar a' }}</td>
                     <td data-label="Esta casa">
-                      $ {{ formatRateEs(isBuying ? facts.usd.sell : facts.usd.buy) }}
+                      $&nbsp;{{ formatRateEs(isBuying ? facts.usd.sell : facts.usd.buy) }}
                     </td>
                     <td data-label="Mejor del día">{{ bestPriceLabel }}</td>
                   </tr>
@@ -368,12 +374,12 @@
                     <td>
                       {{ isBuying ? 'Costo de 1.000 dólares' : 'Recibís por 1.000 dólares' }}
                     </td>
-                    <td data-label="Esta casa">$ {{ formatPesosEs(thousandHere) }}</td>
+                    <td data-label="Esta casa">$&nbsp;{{ formatPesosEs(thousandHere) }}</td>
                     <td data-label="Mejor del día">{{ thousandBestLabel }}</td>
                   </tr>
                   <tr v-if="thousandDiff > 0">
                     <td>{{ isBuying ? 'Pagás de más' : 'Cobrás de menos' }}</td>
-                    <td data-label="Esta casa">$ {{ formatPesosEs(thousandDiff) }}</td>
+                    <td data-label="Esta casa">$&nbsp;{{ formatPesosEs(thousandDiff) }}</td>
                     <td data-label="Mejor del día">—</td>
                   </tr>
                 </tbody>
@@ -771,7 +777,7 @@ const bestPrice = computed(() =>
   isBuying.value ? (facts.value?.marketBestSell ?? null) : (facts.value?.marketBestBuy ?? null)
 )
 const bestPriceLabel = computed(() =>
-  bestPrice.value === null ? '—' : `$ ${formatRateEs(bestPrice.value)}`
+  bestPrice.value === null ? '—' : `$\u00A0${formatRateEs(bestPrice.value)}`
 )
 const thousandHere = computed(() => {
   const usd = facts.value?.usd
@@ -779,7 +785,7 @@ const thousandHere = computed(() => {
   return (isBuying.value ? usd.sell : usd.buy) * 1000
 })
 const thousandBestLabel = computed(() =>
-  bestPrice.value === null ? '—' : `$ ${formatPesosEs(bestPrice.value * 1000)}`
+  bestPrice.value === null ? '—' : `$\u00A0${formatPesosEs(bestPrice.value * 1000)}`
 )
 const thousandDiff = computed(() => {
   const usd = facts.value?.usd

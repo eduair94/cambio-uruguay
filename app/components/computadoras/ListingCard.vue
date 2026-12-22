@@ -164,9 +164,6 @@ const performance = computed(() => computerPerformanceText(props.computer))
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .pc-card__identity {
   margin: 0;

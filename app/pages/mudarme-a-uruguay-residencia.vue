@@ -49,7 +49,7 @@
 
     <!-- Means of living -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">«¿Cuánto ingreso me piden?»</h2>
+      <h2 class="text-h5 font-weight-bold mb-4">«¿Cuánto ingreso me piden?»</h2>
       <VCard variant="flat" class="highlight-card cu-panel pa-5 pa-md-6">
         <p class="text-h6 font-weight-bold mb-2">No hay una cifra.</p>
         <p class="mb-0">{{ MEANS_OF_LIVING_RULE }}</p>
@@ -118,7 +118,7 @@
       <VRow>
         <VCol cols="12" md="5">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
-            <div class="fee-n">{{ RESIDENCY_FEE_UI }} UI</div>
+            <div class="fee-n">{{ feeUi }}&nbsp;UI</div>
             <div class="fee-l mb-3">Residencia permanente</div>
             <p class="mb-0 text-medium-emphasis">
               Exentos: {{ RESIDENCY_FEE_EXEMPT.join(' y ') }}. Al estar en Unidades Indexadas, el
@@ -211,6 +211,8 @@ const verifiedAt = new Date(RESIDENCY_VERIFIED_AT).toLocaleDateString('es-UY', {
   year: 'numeric',
   timeZone: 'UTC',
 })
+
+const feeUi = RESIDENCY_FEE_UI.toLocaleString('es-UY', { minimumFractionDigits: 2 })
 
 const canonicalUrl = 'https://cambio-uruguay.com/mudarme-a-uruguay-residencia'
 const title = 'Mudarme a Uruguay: residencia y requisitos'

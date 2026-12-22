@@ -221,7 +221,7 @@
         organismo antes que estimarlas.
       </p>
       <VList class="unpublished" density="comfortable" bg-color="transparent">
-        <VListItem v-for="item in IASS_UNPUBLISHED" :key="item">
+        <VListItem v-for="item in IASS_UNPUBLISHED" :key="item" class="px-0">
           <template #prepend>
             <VIcon icon="mdi-minus-circle-outline" color="medium-emphasis" size="small" />
           </template>

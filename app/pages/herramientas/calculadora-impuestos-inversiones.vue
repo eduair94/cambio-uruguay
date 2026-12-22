@@ -21,7 +21,8 @@
       <VTabsWindow v-model="tab">
         <!-- ── Tab 1: por instrumento ──────────────────────────────────────── -->
         <VTabsWindowItem value="instrumento">
-          <VRow class="g-input">
+          <!-- pt-2: la ventana recorta y la etiqueta flotante asoma por encima del campo. -->
+          <VRow class="g-input pt-2">
             <VCol cols="12">
               <VSelect
                 v-model="instrument"
@@ -341,7 +342,7 @@
                  higher nominal one after tax, and a Letra is exempt. -->
             <template v-if="isDeposit && depositResult">
               <VCard variant="flat" class="tool-info-box mt-5 pa-4">
-                <h3 class="text-subtitle-2 font-weight-bold mb-2">
+                <h3 class="text-subtitle-2 font-weight-bold mb-4">
                   <VIcon start size="small" color="primary">mdi-scale-balance</VIcon>
                   Contra una Letra del BCU (exenta)
                 </h3>

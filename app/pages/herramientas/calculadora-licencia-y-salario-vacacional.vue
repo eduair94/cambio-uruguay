@@ -100,7 +100,7 @@
         </template>
       </VRow>
 
-      <div class="d-flex flex-wrap column-gap-6 mt-3">
+      <div class="d-flex flex-wrap gc-6 mt-3">
         <VCheckbox
           v-model="conHijos"
           label="Tengo hijos a cargo"
@@ -186,7 +186,7 @@
             <td class="cu-num">− {{ formatUYU(d.amount) }}</td>
           </tr>
           <tr v-if="dinero.base === 'mes'">
-            <th scope="row">Sueldo con los descuentos, ÷ 30</th>
+            <th scope="row">Sueldo con los descuentos, ÷&nbsp;30</th>
             <td class="cu-num">{{ formatUYU(dinero.baseConDescuentos) }}</td>
           </tr>
           <tr class="is-total">
@@ -251,7 +251,7 @@
     </VCard>
 
     <template #content>
-      <h2>Cómo se calcula la licencia</h2>
+      <h2 class="mt-0">Cómo se calcula la licencia</h2>
       <p>
         Son <strong>20 días por año</strong> como mínimo (Ley 12.590, art. 1), y con más de cinco
         años en la misma empresa se suma un día por cada cuatro años de antigüedad (art. 2): 21 días

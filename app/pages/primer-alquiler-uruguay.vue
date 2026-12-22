@@ -81,7 +81,12 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
             >{{ c.sourceLabels.cgnRights }}</a
           >
         </div>
-        <VBtn variant="text" :disabled="checked.length === 0" @click="checked = []">
+        <VBtn
+          variant="text"
+          class="cu-btn-flush"
+          :disabled="checked.length === 0"
+          @click="checked = []"
+        >
           {{ c.reset }}
         </VBtn>
       </div>
@@ -503,6 +508,13 @@ useHead(() => ({
   padding-block: 12px;
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.16);
 }
+/* El ítem lleva título y detalle: la casilla acompaña al título, no a la mitad del párrafo. */
+.handover-list :deep(.v-selection-control) {
+  align-items: flex-start;
+}
+.handover-list :deep(.v-label) {
+  padding-top: 8px;
+}
 .handover-list strong {
   display: block;
   font-weight: 700;
@@ -639,6 +651,7 @@ useHead(() => ({
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  padding-block: 6px;
 }
 .source-index {
   display: grid;

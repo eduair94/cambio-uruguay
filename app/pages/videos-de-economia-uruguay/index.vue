@@ -128,7 +128,7 @@
             :to="localePath(`/videos-de-economia-uruguay/${block.topic.slug}`)"
             class="topic-more cu-link"
           >
-            Ver los {{ block.total }} videos de {{ block.topic.label.toLowerCase() }}
+            Ver los {{ block.total }} videos de {{ topicInSentence(block.topic.label) }}
             <VIcon size="small">mdi-arrow-right</VIcon>
           </NuxtLink>
         </div>
@@ -308,6 +308,9 @@ const LATEST_COUNT = 12
 const PER_TOPIC = 3
 
 const localePath = useLocalePath()
+
+/** «Jubilaciones y AFAP» en medio de una oración: sólo baja la primera letra, la sigla no. */
+const topicInSentence = (label: string) => label.charAt(0).toLowerCase() + label.slice(1)
 
 const { data: snapshot } = await useFetch<VideosSnapshotDoc | null>('/api/videos', {
   key: 'videos-uy',

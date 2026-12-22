@@ -161,7 +161,7 @@ describe('the figures are the ficha’s and the ranking’s', () => {
     }
     expect(getDebitCardPage('oca-blue')?.example?.rows[1]?.label).toBe('Comisión (0%)')
     expect(getDebitCardPage('prex')?.example?.rows[1]?.label).toBe(
-      'Comisión (2,5% + US$ 0,50 fijo)'
+      'Comisión (2,5% + US$\u00A00,50 fijo)'
     )
   })
 

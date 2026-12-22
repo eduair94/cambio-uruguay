@@ -5,7 +5,7 @@ import { Cambio } from "../cambio";
 import { withDolarAhoraOnlineRate } from "./dolarahora";
 
 class Itau extends Cambio {
-  name = "Itau";
+  name = "Itaú";
   bcu =
     "https://www.bcu.gub.uy/Servicios-Financieros-SSF/Paginas/InformacionInstitucion.aspx?nroinst=1113";
   conversions = {

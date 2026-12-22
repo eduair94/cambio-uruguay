@@ -21,9 +21,7 @@
         </span>
         <span class="rental-similar-cards__body">
           <b>{{ money(offerOf(entry).price, offerOf(entry).currency) }}</b>
-          <span class="rental-similar-cards__expenses"
-            >{{ t('expenses') }}: {{ expenses(offerOf(entry)) }}</span
-          >
+          <span class="rental-similar-cards__expenses">{{ expenses(offerOf(entry)) }}</span>
           <strong>{{ entry.title }}</strong>
           <span class="rental-similar-cards__specs">{{ specs(entry) }}</span>
           <span class="rental-similar-cards__zone">{{
@@ -47,12 +45,14 @@ const { t, locale } = useI18n({ useScope: 'local', messages: rentalPageMessages 
 const offerOf = (entry: RentalPublicProperty) => (entry.matchingOffer ?? entry.offers[0])!
 const money = (value: number, currency: RentalOffer['currency'] = 'UYU') =>
   rentalMoney(value, currency, locale.value)
-const expenses = (offer: RentalOffer) =>
-  offer.commonExpenses === 0
-    ? t('noExpenses')
-    : offer.commonExpenses !== null && offer.commonExpensesCurrency
+const expenses = (offer: RentalOffer) => {
+  if (offer.commonExpenses === 0) return t('noExpenses')
+  const amount =
+    offer.commonExpenses !== null && offer.commonExpensesCurrency
       ? money(offer.commonExpenses, offer.commonExpensesCurrency)
       : t('notPublished')
+  return `${t('expenses')}: ${amount}`
+}
 const specs = (entry: RentalPublicProperty) =>
   [
     entry.bedrooms === 0

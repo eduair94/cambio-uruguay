@@ -16,8 +16,8 @@
           <!-- Encabezado -->
           <VCard variant="elevated" class="overflow-hidden mb-6" elevation="8">
             <div class="cu-band pa-6 on-dark">
-              <div class="d-flex align-center ga-4 flex-wrap">
-                <VAvatar size="56" class="d-none d-md-flex bg-white">
+              <div class="d-flex align-center ga-4">
+                <VAvatar size="56" class="d-none d-md-flex flex-shrink-0 bg-white">
                   <VIcon size="32" color="primary">{{ category.icon }}</VIcon>
                 </VAvatar>
                 <div>
@@ -40,8 +40,8 @@
             <h2 class="text-h6 font-weight-bold mb-1">Cuánto paga, según cómo entre</h2>
             <p class="text-body-2 text-grey-lighten-1 section-intro mb-4">
               Un envío entra por un solo camino. Los dos primeros son los regímenes postales (hasta
-              US$ {{ FRANCHISE_ANNUAL_USD }} y {{ MAX_WEIGHT_KG }} kg por envío); el tercero es la
-              importación formal, con despachante.
+              US$&nbsp;{{ FRANCHISE_ANNUAL_USD }} y {{ MAX_WEIGHT_KG }} kg por envío); el tercero es
+              la importación formal, con despachante.
             </p>
             <div class="regime-grid">
               <VCard
@@ -58,10 +58,10 @@
                   <span class="text-overline text-grey">{{ row.label }}</span>
                 </div>
                 <p class="text-subtitle-1 font-weight-bold mb-2 regime-verdict">
-                  {{ row.outcome.verdict }}
+                  {{ glueAmounts(row.outcome.verdict) }}
                 </p>
                 <p class="text-body-2 text-grey-lighten-1 mb-0 regime-detail">
-                  {{ row.outcome.detail }}
+                  {{ glueAmounts(row.outcome.detail) }}
                 </p>
               </VCard>
             </div>
@@ -81,18 +81,12 @@
                 {{ example }}
               </VChip>
             </div>
-            <div v-if="category.notIncluded?.length" class="d-flex flex-wrap ga-2 align-center">
-              <span class="text-caption text-grey">No entra:</span>
-              <VChip
-                v-for="item in category.notIncluded"
-                :key="item"
-                size="small"
-                variant="tonal"
-                color="grey"
-              >
-                {{ item }}
-              </VChip>
-            </div>
+            <template v-if="category.notIncluded?.length">
+              <p class="text-body-2 font-weight-medium mb-1">No entra:</p>
+              <ul class="text-body-2 ps-5">
+                <li v-for="item in category.notIncluded" :key="item">{{ item }}</li>
+              </ul>
+            </template>
           </section>
 
           <!-- Tributo por tributo -->
@@ -109,9 +103,11 @@
               <tbody>
                 <tr v-for="line in category.taxes" :key="line.concept">
                   <td>{{ line.concept }}</td>
-                  <td data-label="Esta categoría" class="font-weight-bold">{{ line.value }}</td>
+                  <td data-label="Esta categoría" class="font-weight-bold">
+                    {{ glueAmounts(line.value) }}
+                  </td>
                   <td data-label="Por qué">
-                    {{ line.detail }}
+                    {{ glueAmounts(line.detail) }}
                     <a
                       v-if="line.source"
                       :href="line.source.url"
@@ -141,7 +137,7 @@
                 <span class="text-subtitle-2 font-weight-bold">{{ benefit.title }}</span>
               </div>
               <p class="text-body-2 text-grey-lighten-1 benefit-detail mb-2">
-                {{ benefit.detail }}
+                {{ glueAmounts(benefit.detail) }}
               </p>
               <a
                 :href="benefit.url"
@@ -160,7 +156,7 @@
               Cómo declararlo para que te apliquen el beneficio
             </h2>
             <p class="text-body-2 text-grey-lighten-1 section-intro mb-4">
-              {{ category.declare.intro }}
+              {{ glueAmounts(category.declare.intro) }}
             </p>
             <StepList
               :steps="category.declare.steps.map(step => ({ title: step.name, text: step.text }))"
@@ -177,7 +173,10 @@
                 Lo que te hace perder el beneficio
               </p>
               <ul class="pitfall-list">
-                <li v-for="(pitfall, i) in category.declare.pitfalls" :key="i">{{ pitfall }}</li>
+                <!-- Varias advertencias citan una dirección larga: se parte en sus barras, no se corta. -->
+                <li v-for="(pitfall, i) in category.declare.pitfalls" :key="i">
+                  <BreakableText :text="glueAmounts(pitfall)" />
+                </li>
               </ul>
             </VAlert>
           </section>
@@ -198,10 +197,10 @@
                 </span>
               </div>
               <p class="text-body-2 text-grey-lighten-1 procedure-line mb-2">
-                <strong>Cuándo:</strong> {{ proc.when }}
+                <strong>Cuándo:</strong> {{ glueAmounts(proc.when) }}
               </p>
               <p class="text-body-2 text-grey-lighten-1 procedure-line mb-2">
-                <strong>Cómo:</strong> {{ proc.how }}
+                <strong>Cómo:</strong> {{ glueAmounts(proc.how) }}
               </p>
               <a
                 :href="proc.url"
@@ -218,7 +217,9 @@
           <section v-if="category.considerations.length" class="mb-8">
             <h2 class="text-h6 font-weight-bold mb-3">Cosas a considerar</h2>
             <ul class="consideration-list">
-              <li v-for="(item, i) in category.considerations" :key="i" class="mb-2">{{ item }}</li>
+              <li v-for="(item, i) in category.considerations" :key="i" class="mb-2">
+                <BreakableText :text="glueAmounts(item)" />
+              </li>
             </ul>
           </section>
 
@@ -229,7 +230,7 @@
               La calculadora aplica el tratamiento de esta categoría y compara los dos regímenes
               postales para tu valor y tu peso.
             </p>
-            <VBtn :to="calculatorLink" color="primary" variant="elevated">
+            <VBtn :to="calculatorLink" color="primary" variant="elevated" class="cu-cta-btn">
               <VIcon start>mdi-calculator-variant-outline</VIcon>
               Abrir la calculadora con {{ category.navLabel }}
             </VBtn>
@@ -242,7 +243,9 @@
               <VExpansionPanel v-for="(faq, i) in category.faqs" :key="i">
                 <VExpansionPanelTitle class="font-weight-medium">{{ faq.q }}</VExpansionPanelTitle>
                 <VExpansionPanelText>
-                  <p class="text-body-2 text-grey-lighten-1 faq-answer mb-0">{{ faq.a }}</p>
+                  <p class="text-body-2 text-grey-lighten-1 faq-answer mb-0">
+                    {{ glueAmounts(faq.a) }}
+                  </p>
                 </VExpansionPanelText>
               </VExpansionPanel>
             </VExpansionPanels>
@@ -259,7 +262,9 @@
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
                 }}</a>
-                <span v-if="source.note" class="source-note"> — {{ source.note }}</span>
+                <span v-if="source.note" class="source-note">
+                  — <BreakableText :text="source.note"
+                /></span>
               </li>
             </ul>
             <p class="text-caption text-grey mt-3 mb-0">
@@ -296,6 +301,7 @@
 <script setup lang="ts">
 import { FRANCHISE_ANNUAL_USD, MAX_WEIGHT_KG } from '~/utils/importRules'
 import { IMPORT_CATEGORIES, getImportCategory, type RegimeOutcome } from '~/utils/importCategories'
+import { glueAmounts } from '~/utils/ogCardText'
 
 // Slug desconocido → 404 sin render parcial. El guard extraído por Nuxt carga
 // el catálogo sólo al validar esta ruta, no al abrir cualquier página del sitio.

@@ -141,7 +141,7 @@
               </thead>
               <tbody>
                 <tr v-for="rate in rates" :key="`${rate.code}-${rate.type}`">
-                  <td>{{ rate.name }}</td>
+                  <td>{{ rateLabel(rate) }}</td>
                   <td data-label="Compra">{{ formatMoney(rate.buy) }}</td>
                   <td data-label="Venta">{{ formatMoney(rate.sell) }}</td>
                   <td data-label="Tipo">{{ rate.type || 'Billete' }}</td>
@@ -202,8 +202,11 @@
                 <template #prepend>
                   <VIcon size="small" color="primary">mdi-store-marker-outline</VIcon>
                 </template>
-                <VListItemTitle>{{ sibling.addressLabel }}</VListItemTitle>
-                <VListItemSubtitle>{{ sibling.deptLabel }}</VListItemSubtitle>
+                <!-- Some branches come without an address: the department is then the title. -->
+                <VListItemTitle>{{ sibling.addressLabel || sibling.deptLabel }}</VListItemTitle>
+                <VListItemSubtitle v-if="sibling.addressLabel">{{
+                  sibling.deptLabel
+                }}</VListItemSubtitle>
               </VListItem>
             </VList>
             <VBtn
@@ -306,7 +309,13 @@ import {
   weeklyHoursTable,
   type BranchPage,
 } from '~/utils/branches'
-import { ratesForOrigin, type CasaRate } from '~/utils/currencyPages'
+import {
+  CURRENCY_SLUG_TO_CODE,
+  currencyDisplayName,
+  ratesForOrigin,
+  type CasaRate,
+  type CurrencyCode,
+} from '~/utils/currencyPages'
 
 interface BranchCasa {
   origin: string
@@ -469,6 +478,14 @@ const { data: rateData } = await useAsyncData(
 )
 
 const rates = computed<CasaRate[]>(() => rateData.value ?? [])
+
+/**
+ * The currency in words, from its ISO code. `rate.name` is whatever the casa's own site carries:
+ * Indumex numbers them («1», «62») and others publish the flag's file («img/dolar.png»).
+ */
+const NAMED_CODES: readonly string[] = Object.values(CURRENCY_SLUG_TO_CODE)
+const rateLabel = (rate: CasaRate): string =>
+  NAMED_CODES.includes(rate.code) ? currencyDisplayName(rate.code as CurrencyCode) : rate.name
 
 function formatMoney(value: number | null | undefined): string {
   if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return '—'

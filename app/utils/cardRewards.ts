@@ -228,7 +228,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 80,
     },
     rationale:
-      'Combinacion mas equilibrada del set: acumulacion confirmada de 1 punto por $100 con 1 punto = $1 (~1% liquido tratado como dinero) y la red de descuentos automaticos mejor documentada del pais, con dias, topes y vigencia hasta el 30/4/2027 publicados por el emisor (sube descuentos a 86). Costo tambien confirmado y mas barato de lo que se creia en la gama de entrada. Bajan canje y flexibilidad al verificarse la letra chica: minimo de 400 puntos, compra en los ultimos 7 dias y vencimiento a 24 meses.',
+      'Combinación más equilibrada del set: acumulación confirmada de 1 punto por $100 con 1 punto = $1 (~1% líquido tratado como dinero) y la red de descuentos automáticos mejor documentada del país, con días, topes y vigencia hasta el 30/4/2027 publicados por el emisor (sube descuentos a 86). Costo también confirmado y más barato de lo que se creía en la gama de entrada. Bajan canje y flexibilidad al verificarse la letra chica: mínimo de 400 puntos, compra en los últimos 7 días y vencimiento a 24 meses.',
     verified: true,
   },
   {
@@ -328,7 +328,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 80,
     },
     rationale:
-      'Correccion grande respecto de la revision anterior. La acumulacion baja de 74 a 58 porque la tasa no es 1 punto cada $U100 de forma general: las Internacionales, que son el grueso de la cartera, acumulan 1 cada $U150 (~0,67%). El canje baja de 95 a 72 porque el eslogan "si lo podes pagar con la tarjeta, lo podes canjear" tiene cuatro condiciones que el ranking no contemplaba (minimo $U700, menos de 90 dias, cubrir el 100% del monto y solo por App) y una clausula de inactividad que borra TODO el saldo a los 6 meses sin comprar. Sube levemente costo al aparecer el tarifario oficial, que ademas confirma que el cargo esta en UI y no en dolares.',
+      'Corrección grande respecto de la revisión anterior. La acumulación baja de 74 a 58 porque la tasa no es 1 punto cada $U100 de forma general: las Internacionales, que son el grueso de la cartera, acumulan 1 cada $U150 (~0,67%). El canje baja de 95 a 72 porque el eslogan "si lo podés pagar con la tarjeta, lo podés canjear" tiene cuatro condiciones que el ranking no contemplaba (mínimo $U700, menos de 90 días, cubrir el 100% del monto y solo por App) y una cláusula de inactividad que borra TODO el saldo a los 6 meses sin comprar. Sube levemente costo al aparecer el tarifario oficial, que además confirma que el cargo está en UI y no en dólares.',
     verified: true,
   },
   {
@@ -380,7 +380,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 82,
     },
     rationale:
-      'Programa solido y bien documentado: 1 punto = $U1, acumulacion escalonada por segmento (1 pt/$100 Internacional hasta 1 pt/$70 Banca Privada), canje flexible con pago parcial en puntos y bonos de bienvenida de 1.000 a 8.000. Baja el canje de 80 a 70 tras verificar dos cosas: el catalogo lo operan terceros (RIOLUX y DIEGAL, con deslinde expreso del banco) y en un relevamiento propio del 17/8/2026 cotiza por encima de la tienda oficial de la marca en 7 de 9 televisores comparables (mediana +6,3%), o sea que el punto vale $U1 nominal pero compra menos. Baja flexibilidad por el vencimiento en bloque a los 12 meses sin compras. Sube costo de 58 a 62 el 22/9/2026: el Manual de Tarifas ya publica la anualidad (UI 895 en Internacional, con primer ano gratis y 50% desde la renovacion en la SOY), en linea con Itau y por debajo de Scotiabank, aunque la Internacional paga 3% + IVA en el exterior.',
+      'Programa sólido y bien documentado: 1 punto = $U1, acumulación escalonada por segmento (1 pt/$100 Internacional hasta 1 pt/$70 Banca Privada), canje flexible con pago parcial en puntos y bonos de bienvenida de 1.000 a 8.000. Baja el canje de 80 a 70 tras verificar dos cosas: el catálogo lo operan terceros (RIOLUX y DIEGAL, con deslinde expreso del banco) y en un relevamiento propio del 17/8/2026 cotiza por encima de la tienda oficial de la marca en 7 de 9 televisores comparables (mediana +6,3%), o sea que el punto vale $U1 nominal pero compra menos. Baja flexibilidad por el vencimiento en bloque a los 12 meses sin compras. Sube costo de 58 a 62 el 22/9/2026: el Manual de Tarifas ya publica la anualidad (UI 895 en Internacional, con primer año gratis y 50% desde la renovación en la SOY), en línea con Itaú y por debajo de Scotiabank, aunque la Internacional paga 3% + IVA en el exterior.',
     verified: true,
   },
   {
@@ -430,7 +430,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 80,
     },
     rationale:
-      'Acumulacion confirmada (1 pt/$100 base, 1 pt/$80 gama alta, 1 punto = $1) y la red de descuentos mas potente y concreta del set (300+ comercios, 20% Tienda Inglesa, reintegros de hasta 15%). Sube costo porque el tarifario oficial aparecio y el cargo se bonifica a la mitad acreditando sueldo. Bajan canje y flexibilidad al leerse la letra chica: los puntos caducan a los 24 meses, el canje esta concentrado en Despegar y las "Compras Canjeables" exigen 15 dias, una sola cuota, cubrir el 100% con puntos y excluyen Mercado Pago, Mercado Libre y PedidosYa.',
+      'Acumulación confirmada (1 pt/$100 base, 1 pt/$80 gama alta, 1 punto = $1) y la red de descuentos más potente y concreta del set (300+ comercios, 20% Tienda Inglesa, reintegros de hasta 15%). Sube costo porque el tarifario oficial apareció y el cargo se bonifica a la mitad acreditando sueldo. Bajan canje y flexibilidad al leerse la letra chica: los puntos caducan a los 24 meses, el canje está concentrado en Despegar y las "Compras Canjeables" exigen 15 días, una sola cuota, cubrir el 100% con puntos y excluyen Mercado Pago, Mercado Libre y PedidosYa.',
     verified: true,
   },
   {
@@ -478,7 +478,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 66,
     },
     rationale:
-      'Ficha reescrita entera: la version anterior describia una tarjeta que no existe. La Comunidad Plus es el co-brand con GDN Uruguay (Ta-Ta, BAS, Multi Ahorro Hogar) y su ventaja real es la acumulacion dual —Puntos BBVA + Puntos Plus con la misma compra— mas descuentos de gondola concretos, lo que sube acumulacion y descuentos. Baja canje de 72 a 60 porque el "canje ampliado en nafta, cines y Sodimac" que justificaba esa nota nunca fue de esta tarjeta y vencio el 30/06/2026. Costo publicado y moderado, aunque el co-branding la deja afuera de la bonificacion del 50% por sueldo.',
+      'Ficha reescrita entera: la versión anterior describía una tarjeta que no existe. La Comunidad Plus es el co-brand con GDN Uruguay (Ta-Ta, BAS, Multi Ahorro Hogar) y su ventaja real es la acumulación dual —Puntos BBVA + Puntos Plus con la misma compra— más descuentos de góndola concretos, lo que sube acumulación y descuentos. Baja canje de 72 a 60 porque el "canje ampliado en nafta, cines y Sodimac" que justificaba esa nota nunca fue de esta tarjeta y venció el 30/06/2026. Costo publicado y moderado, aunque el co-branding la deja afuera de la bonificación del 50% por sueldo.',
     verified: true,
   },
   {
@@ -533,7 +533,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 68,
     },
     rationale:
-      'Acumulacion confirmada de 1 milla por US$1 (~1-1,5% asumiendo valor de mercado de la milla, no publicado por Itau) y canje flexible (pasajes en cualquier aerolinea sin restriccion de fechas + catalogo). Costo razonable (1er ano gratis, luego UI 864 = $U 5.743 con la UI del 22/9/2026). Se puntua conservador en acumulacion/canje porque Itau no publica ratio oficial de valor por milla; canje limitado al titular.',
+      'Acumulación confirmada de 1 milla por US$1 (~1-1,5% asumiendo valor de mercado de la milla, no publicado por Itaú) y canje flexible (pasajes en cualquier aerolínea sin restricción de fechas + catálogo). Costo razonable (1er año gratis, luego UI 864 = $U 5.743 con la UI del 22/9/2026). Se puntúa conservador en acumulación/canje porque Itaú no publica ratio oficial de valor por milla; canje limitado al titular.',
     verified: true,
   },
   {
@@ -581,7 +581,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 68,
     },
     rationale:
-      'Misma mecanica de acumulacion y canje que Volar base, con beneficios de nivel Platinum que siguen valiendo (asistencia Universal Assistance sin costo hasta US$15.000). Baja descuentos de 75 a 70 tras verificar el tarifario: desde el 1/2/2026 la Platinum ya no tiene ingresos gratis a salas VIP, son 10 ingresos a US$10 y US$38 a partir del 11, o sea una tarifa preferencial y no un acceso incluido. El mayor costo anual (UI 1.058 = $U 7.032) frente a la version base la deja practicamente empatada con Volar Internacional.',
+      'Misma mecánica de acumulación y canje que Volar base, con beneficios de nivel Platinum que siguen valiendo (asistencia Universal Assistance sin costo hasta US$15.000). Baja descuentos de 75 a 70 tras verificar el tarifario: desde el 1/2/2026 la Platinum ya no tiene ingresos gratis a salas VIP, son 10 ingresos a US$10 y US$38 a partir del 11, o sea una tarifa preferencial y no un acceso incluido. El mayor costo anual (UI 1.058 = $U 7.032) frente a la versión base la deja prácticamente empatada con Volar Internacional.',
     verified: true,
   },
   {
@@ -632,7 +632,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 72,
     },
     rationale:
-      "Mejor tasa dentro de la linea LATAM (1 milla por US$1, confirmada) con beneficios Platinum (salas VIP, asistencia, check-in preferente, upgrades) y millas validas 36 meses renovables. Baja frente a Volar porque el canje esta atado al programa LATAM Pass (menos flexible que 'cualquier aerolinea') y el valor de la milla LATAM no es oficial (~US$0,01-0,015 estimado de mercado).",
+      "Mejor tasa dentro de la línea LATAM (1 milla por US$1, confirmada) con beneficios Platinum (salas VIP, asistencia, check-in preferente, upgrades) y millas válidas 36 meses renovables. Baja frente a Volar porque el canje está atado al programa LATAM Pass (menos flexible que 'cualquier aerolínea') y el valor de la milla LATAM no es oficial (~US$0,01-0,015 estimado de mercado).",
     verified: true,
   },
   {
@@ -680,7 +680,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 60,
     },
     rationale:
-      'Beneficios premium de nivel Black ahora confirmados en el tarifario (version setiembre 2026, mismos valores que el del 1/8/2026): es el unico nivel Itau que conserva ingresos gratis a salas VIP (4 al ano) y el unico de la linea Mastercard con Universal Assistance sin costo. El costo anual mas alto de la gama (UI 1.454 = $U 9.664, no los $9.000 que decia la conversion vieja) sigue castigando el overall, y la tasa diferenciada para el tramo Black no se detalla en la ficha (asumida igual a Volar), lo que reduce cobertura.',
+      'Beneficios premium de nivel Black ahora confirmados en el tarifario (versión setiembre 2026, mismos valores que el del 1/8/2026): es el único nivel Itaú que conserva ingresos gratis a salas VIP (4 al año) y el único de la línea Mastercard con Universal Assistance sin costo. El costo anual más alto de la gama (UI 1.454 = $U 9.664, no los $9.000 que decía la conversión vieja) sigue castigando el overall, y la tasa diferenciada para el tramo Black no se detalla en la ficha (asumida igual a Volar), lo que reduce cobertura.',
     verified: true,
   },
   {
@@ -780,7 +780,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 58,
     },
     rationale:
-      'Entra al ranking en la revision del 17/8/2026. Acumulacion confirmada y competitiva (1 milla por US$1, el doble que la LATAM Pass Internacional de Itau) y beneficios reales en la gama alta: 0% de recargo en el exterior y salas VIP en la Platinum. Puntua bajo en canje y flexibilidad porque las millas solo sirven dentro de Copa/Star Alliance y el emisor no publica cuanto vale la milla, y bajo en costo porque el cargo anual va de UI 1.000 a UI 2.100 ($U 6.647 a $U 13.958) y el 0% en el exterior exige el nivel mas caro.',
+      'Entra al ranking en la revisión del 17/8/2026. Acumulación confirmada y competitiva (1 milla por US$\u00A01, el doble que la LATAM Pass Internacional de Itaú) y beneficios reales en la gama alta: 0% de recargo en el exterior y salas VIP en la Platinum. Puntúa bajo en canje y flexibilidad porque las millas sólo sirven dentro de Copa/Star Alliance y el emisor no publica cuánto vale la milla, y bajo en costo porque el cargo anual va de UI\u00A01.000 a UI\u00A02.100 ($U\u00A06.647 a $U\u00A013.958) y el 0% en el exterior exige el nivel más caro.',
     verified: true,
   },
   {
@@ -830,7 +830,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 70,
     },
     rationale:
-      'Acumulacion confirmada pero baja (1 milla cada US$2, ~0,5-0,75% de retorno estimado), la mas floja entre las tarjetas de millas Itau. Baja descuentos de 68 a 58 tras leer la tabla oficial de LATAM Pass columna por columna: este nivel NO tiene check-in preferente, tramos de cortesia de upgrade, seleccion de asiento, equipaje prioritario ni Lounge Visa, beneficios que la ficha anterior le atribuia. Le quedan la red Itau, el 5% de Shopping LATAM Pass y los puntos calificables. Costo moderado (1er ano gratis, luego UI 864 = $U 5.743) y bono de 2.500 millas.',
+      'Acumulación confirmada pero baja (1 milla cada US$2, ~0,5-0,75% de retorno estimado), la más floja entre las tarjetas de millas Itaú. Baja descuentos de 68 a 58 tras leer la tabla oficial de LATAM Pass columna por columna: este nivel NO tiene check-in preferente, tramos de cortesía de upgrade, selección de asiento, equipaje prioritario ni Lounge Visa, beneficios que la ficha anterior le atribuía. Le quedan la red Itaú, el 5% de Shopping LATAM Pass y los puntos calificables. Costo moderado (1er año gratis, luego UI 864 = $U 5.743) y bono de 2.500 millas.',
     verified: true,
   },
   {
@@ -879,7 +879,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 55,
     },
     rationale:
-      'La correccion mas grande de la revision del 17/8/2026 sigue vigente. El ranking valuaba el Metro en $U37 tomando el "Valor del metro" del tarifario, que es una referencia tarifaria y no el valor de canje: las tres relaciones de vales de combustible que publica el propio Metraje ($U500 por 2.500 Metros y equivalentes) dan $U 0,20 por Metro. Con la unica tasa publicada (OCA Blue, 1 Metro cada $U120 desde el 15/09/2026, antes $U104) el retorno real es ~0,17%, asi que acumulacion se queda en 30. Sube canje de 58 a 60 el 22/9/2026 porque el Metraje publica un canje mejor que los vales: 2.000 Metros pagan el costo trimestral de la tarjeta (UI 130), o sea $U 0,43 por Metro. Flexibilidad en 62 porque los Metros no vencen y son transferibles entre las tarjetas del titular, mejor que casi todo el set. La red de descuentos sigue siendo su verdadero producto.',
+      'La corrección más grande de la revisión del 17/8/2026 sigue vigente. El ranking valuaba el Metro en $U37 tomando el "Valor del metro" del tarifario, que es una referencia tarifaria y no el valor de canje: las tres relaciones de vales de combustible que publica el propio Metraje ($U500 por 2.500 Metros y equivalentes) dan $U 0,20 por Metro. Con la única tasa publicada (OCA Blue, 1 Metro cada $U120 desde el 15/09/2026, antes $U104) el retorno real es ~0,17%, asi que acumulación se queda en 30. Sube canje de 58 a 60 el 22/9/2026 porque el Metraje publica un canje mejor que los vales: 2.000 Metros pagan el costo trimestral de la tarjeta (UI 130), o sea $U 0,43 por Metro. Flexibilidad en 62 porque los Metros no vencen y son transferibles entre las tarjetas del titular, mejor que casi todo el set. La red de descuentos sigue siendo su verdadero producto.',
     verified: true,
   },
   {
@@ -927,7 +927,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 55,
     },
     rationale:
-      'Ventaja concreta y ahora confirmada en fuente oficial: 15 Puntos cada $U900 en Tienda Inglesa que se duplican a 30 pagando con Club Card (~3,33% de retorno), con el punto valiendo $U1 dentro de la cadena y descontandose directo de la compra. Sube acumulacion y canje respecto de la revision anterior, que castigaba con "la mecanica exacta del doble no esta publicada" cuando ya lo esta. Baja por el corte del 01/01/2026 (fuera de Tienda Inglesa no acumula), la concentracion en un solo retailer y el costo del segundo ano, que sigue sin publicarse.',
+      'Ventaja concreta y ahora confirmada en fuente oficial: 15 Puntos cada $U900 en Tienda Inglesa que se duplican a 30 pagando con Club Card (~3,33% de retorno), con el punto valiendo $U1 dentro de la cadena y descontándose directo de la compra. Sube acumulación y canje respecto de la revisión anterior, que castigaba con "la mecánica exacta del doble no está publicada" cuando ya lo está. Baja por el corte del 01/01/2026 (fuera de Tienda Inglesa no acumula), la concentración en un solo retailer y el costo del segundo año, que sigue sin publicarse.',
     verified: true,
   },
   {
@@ -979,7 +979,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 48,
     },
     rationale:
-      "Red de descuentos muy amplia y agresiva (25% McDonald's, 50% Grido/cines, hasta 50% gastronomia, hasta 60% entretenimiento). Suben acumulacion y canje respecto de la revision anterior porque desaparecio el motivo del castigo: la tasa de 1 punto cada $30 y el catalogo ya estan publicados por el emisor, no en comparadores. Baja costo de 68 a 58 al aparecer el tarifario: el primer ano gratis no es universal y hay carteras que pagan hasta $5.148 + IVA al ano. Sigue sin publicarse cuanto vale el punto en pesos.",
+      "Red de descuentos muy amplia y agresiva (25% McDonald's, 50% Grido/cines, hasta 50% gastronomía, hasta 60% entretenimiento). Suben acumulación y canje respecto de la revisión anterior porque desapareció el motivo del castigo: la tasa de 1 punto cada $30 y el catálogo ya están publicados por el emisor, no en comparadores. Baja costo de 68 a 58 al aparecer el tarifario: el primer año gratis no es universal y hay carteras que pagan hasta $5.148 + IVA al año. Sigue sin publicarse cuánto vale el punto en pesos.",
     verified: true,
   },
   {
@@ -1027,7 +1027,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 58,
     },
     rationale:
-      'Tasas de acumulacion conocidas (2 pt/$420 dentro de las cadenas, 1 pt/$650 fuera con Hipermas Santander) y adhesion gratuita al programa de super. Baja porque el valor del punto no se publica como cifra fija, el canje se realiza solo en los locales del grupo y el diferencial fuera del super depende de un producto bancario con costos propios.',
+      'Tasas de acumulación conocidas (2 pt/$420 dentro de las cadenas, 1 pt/$650 fuera con Hipermas Santander) y adhesión gratuita al programa de super. Baja porque el valor del punto no se publica como cifra fija, el canje se realiza solo en los locales del grupo y el diferencial fuera del super depende de un producto bancario con costos propios.',
     verified: false,
   },
   {
@@ -1074,7 +1074,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 55,
     },
     rationale:
-      'Buen foco en descuentos (hasta 20% todos los dias, cuotas sin recargo) y tasa de acumulacion comunicada ($25 = 1 Credipunto). Se puntua conservador porque la equivalencia monetaria del Credipunto no esta publicada (el retorno efectivo depende del catalogo ShopCreditel), la acumulacion en dolares no esta confirmada y el costo de mantenimiento no aparece en las fuentes.',
+      'Buen foco en descuentos (hasta 20% todos los días, cuotas sin recargo) y tasa de acumulación comunicada ($25 = 1 Credipunto). Se puntúa conservador porque la equivalencia monetaria del Credipunto no está publicada (el retorno efectivo depende del catálogo ShopCreditel), la acumulación en dólares no está confirmada y el costo de mantenimiento no aparece en las fuentes.',
     verified: false,
   },
   {
@@ -1123,7 +1123,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 48,
     },
     rationale:
-      'Descuentos diarios fuertes y ahora bien documentados (25%-30% de lunes a viernes segun version, 50% sabados y domingos, todos con tope de $U400 por cierre). Sube acumulacion porque el contra de "tasa y valor no transparentes" era falso: las bases publican 1 punto cada $100 y 1 punto = $1. Bajan costo (68 a 52) y flexibilidad (45 a 38) al aparecer la cartilla oficial: el mantenimiento es mensual desde el segundo ano y los puntos vencen a los 12 meses, no son transferibles y los adicionales no pueden canjear. Costo baja otra vez, de 52 a 48, el 22/9/2026: la cartilla en linea subio el mantenimiento mensual de $U 78,58 a $U 133,75 + IVA (+70%) y agrego un seguro antifraudes obligatorio de $U 39 + IVA por mes; la baja de la TEA de 113% a 107% no compensa.',
+      'Descuentos diarios fuertes y ahora bien documentados (25%-30% de lunes a viernes según versión, 50% sábados y domingos, todos con tope de $U400 por cierre). Sube acumulación porque el contra de "tasa y valor no transparentes" era falso: las bases publican 1 punto cada $100 y 1 punto = $1. Bajan costo (68 a 52) y flexibilidad (45 a 38) al aparecer la cartilla oficial: el mantenimiento es mensual desde el segundo año y los puntos vencen a los 12 meses, no son transferibles y los adicionales no pueden canjear. Costo baja otra vez, de 52 a 48, el 22/9/2026: la cartilla en línea subió el mantenimiento mensual de $U 78,58 a $U 133,75 + IVA (+70%) y agregó un seguro antifraudes obligatorio de $U 39 + IVA por mes; la baja de la TEA de 113% a 107% no compensa.',
     verified: true,
   },
   {
@@ -1173,7 +1173,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 62,
     },
     rationale:
-      'Tres correcciones al alza con fuente oficial. Costo sube de 45 a 62: la tarjeta no tiene costo anual, los adicionales son sin cargo y la TEA de 27,30% + IVA (ficha del 22/9/2026) es de lejos la mas barata del segmento no bancario (OCA 63-64%, Passcard 107%). Cobertura sube de 45 a 62 porque la ANDA VISA es internacional, con red VISA y sin comision por compra ni retiro en el exterior. Acumulacion sube de 35 a 45 porque la tasa del programa Dale si esta publicada servicio por servicio ($U40 = 1 punto con la tarjeta), y no sube mas porque ANDA sigue sin publicar cuanto vale el punto: sin eso no se puede calcular un retorno real. El lastre sigue siendo la cuota social, no la tarjeta.',
+      'Tres correcciones al alza con fuente oficial. Costo sube de 45 a 62: la tarjeta no tiene costo anual, los adicionales son sin cargo y la TEA de 27,30% + IVA (ficha del 22/9/2026) es de lejos la más barata del segmento no bancario (OCA 63-64%, Passcard 107%). Cobertura sube de 45 a 62 porque la ANDA VISA es internacional, con red VISA y sin comisión por compra ni retiro en el exterior. Acumulación sube de 35 a 45 porque la tasa del programa Dale si está publicada servicio por servicio ($U40 = 1 punto con la tarjeta), y no sube más porque ANDA sigue sin publicar cuanto vale el punto: sin eso no se puede calcular un retorno real. El lastre sigue siendo la cuota social, no la tarjeta.',
     verified: false,
   },
   {
@@ -1223,7 +1223,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 50,
     },
     rationale:
-      'Propuesta valiosa en asistencias (viajero, auxilio mecanico, hogar, mascotas), 40% en medicamentos, cuotas sin recargo y red muy amplia (30.000 comercios locales, 3.000.000 regionales). Puntua muy bajo en acumulacion y canje porque no comunica un programa de puntos-catalogo: el retorno es via descuentos/financiacion, no por redencion de puntos.',
+      'Propuesta valiosa en asistencias (viajero, auxilio mecánico, hogar, mascotas), 40% en medicamentos, cuotas sin recargo y red muy amplia (30.000 comercios locales, 3.000.000 regionales). Puntúa muy bajo en acumulación y canje porque no comunica un programa de puntos-catálogo: el retorno es vía descuentos/financiación, no por redención de puntos.',
     verified: false,
   },
   {
@@ -1321,7 +1321,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       cobertura: 55,
     },
     rationale:
-      'Ultimo puesto de forma objetiva: estas tarjetas NO tienen programa de puntos ni recompensas —verificado en la cartilla propia de BTG de julio de 2026, ya bajo la marca nueva, no en la heredada de HSBC, y releida el 22/9/2026—, por lo que carecen de acumulacion y canje, las dos dimensiones de mayor peso. El retorno se limita a la reduccion de IVA en gastronomia (9 puntos hasta el 30/4/2027, Decreto 235/026) y al aviso por SMS. Costo baja de 48 a 42 al leerse la cartilla completa: aparecen el tramo no residente de la Mastercard, las adicionales pagas de Mastercard ($U 2.827 a $U 3.642 + IVA) y el recargo de 3% + IVA por compras en el exterior (1% en Infinite).',
+      'Último puesto de forma objetiva: estas tarjetas NO tienen programa de puntos ni recompensas —verificado en la cartilla propia de BTG de julio de 2026, ya bajo la marca nueva, no en la heredada de HSBC, y releída el 22/9/2026—, por lo que carecen de acumulación y canje, las dos dimensiones de mayor peso. El retorno se limita a la reducción de IVA en gastronomía (9 puntos hasta el 30/4/2027, Decreto 235/026) y al aviso por SMS. Costo baja de 48 a 42 al leerse la cartilla completa: aparecen el tramo no residente de la Mastercard, las adicionales pagas de Mastercard ($U 2.827 a $U 3.642 + IVA) y el recargo de 3% + IVA por compras en el exterior (1% en Infinite).',
     verified: true,
   },
 ])

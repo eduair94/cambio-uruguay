@@ -187,7 +187,7 @@ export const productosVidaMoney = (value: number): string =>
   `$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 
 export const productosVidaUsd = (value: number): string =>
-  `USD\u00A0${Math.round(value).toLocaleString('es-UY')}`
+  `US$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 
 /** «20 de noviembre de 2026». */
 export function productosVidaLongDate(value: string | null | undefined): string {

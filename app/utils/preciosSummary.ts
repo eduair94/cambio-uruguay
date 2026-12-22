@@ -44,11 +44,11 @@ export function preciosDecimal(value: number, digits = 1): string {
   return finite(value) ? value.toFixed(digits).replace('.', ',') : ''
 }
 
-/** Pesos enteros con punto de miles: 9535.6 → '$ 9.536'. */
+/** Pesos enteros con punto de miles: 9535.6 → '$ 9.536', con espacio duro. */
 export function preciosPesos(value: unknown): string {
   if (!finite(value)) return ''
   const digits = String(Math.round(Math.abs(value))).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-  return `$ ${value < 0 ? '-' : ''}${digits}`
+  return `$\u00A0${value < 0 ? '-' : ''}${digits}`
 }
 
 /** El nivel de precios en palabras: 0.9136 → '8,6 % bajo la mediana'. */

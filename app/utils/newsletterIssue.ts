@@ -152,17 +152,20 @@ export function formatIssuePct(n: number): string {
  *
  * Only a FIRST line is ever removed, and only when it both opens with a known
  * filler phrase and ends in a colon — the shape of a preamble rather than of a
- * sentence carrying information.
+ * sentence carrying information. «¡Claro! Aquí tienes … 📊» also closes with a
+ * full stop or an emoji: that pair of openers is enough on its own.
  */
 // `(?!\p{L})` rather than `\b`: the openers end in accented letters ("Aquí"),
 // and JS's `\b` is ASCII-only, so `aquí\b` never matches before a space — the
 // most common opener of all would have slipped through.
 const AI_PREAMBLE_RE =
   /^\s*(?:[¡!]\s*)?(?:claro|por supuesto|perfecto|entendido|excelente|sure|certainly|of course|here(?:'s| is)|aqu[ií])(?!\p{L})[^\n]*:\s*\n/iu
+const AI_GREETING_RE =
+  /^\s*(?:[¡!]\s*)?claro[!,.]?\s+aqu[ií]\s+(?:tienes|tenés|va|está)(?!\p{L})[^\n]*\n/iu
 
 export function cleanAiCommentary(raw: string): string {
   if (!raw) return ''
-  return raw.replace(AI_PREAMBLE_RE, '').trim()
+  return raw.replace(AI_PREAMBLE_RE, '').replace(AI_GREETING_RE, '').trim()
 }
 
 /**

@@ -591,7 +591,7 @@
                                     {{ rate.source }}
                                   </div>
                                   <div class="rate-value text-h6 font-weight-bold mb-sm-1">
-                                    ${{ rate.rate.toFixed(2) }}
+                                    $&nbsp;{{ formatNumber(rate.rate) }}
                                   </div>
                                   <div class="rate-type text-caption">
                                     {{ intentIsSellingSubject ? t('sell') : t('buy') }}
@@ -660,7 +660,7 @@
                                     {{ rate.source }}
                                   </div>
                                   <div class="rate-value text-h6 font-weight-bold mb-sm-1">
-                                    ${{ rate.rate.toFixed(2) }}
+                                    $&nbsp;{{ formatNumber(rate.rate) }}
                                   </div>
                                   <div class="rate-type text-caption">
                                     {{ intentIsSellingSubject ? t('buy') : t('sell') }}
@@ -1267,6 +1267,7 @@ import {
   type ExchangeChannelFilter,
 } from '@/utils/exchangeChannel'
 import { dedupeDepartmentNames, sameDepartment } from '@/utils/departments'
+import { rentalPlaceTitleCase } from '~/utils/rentalDisplayPlace'
 import { replaceQueryInPlace } from '@/utils/historyQuery'
 import { formatNumber } from '@/utils/format'
 import {
@@ -1663,7 +1664,7 @@ const departmentOptions = computed(() => {
   }
   return [
     { title: t('departmentFilter.all'), value: ALL_DEPARTMENTS },
-    ...dedupeDepartmentNames(raw).map(name => ({ title: titleCaseDepartment(name), value: name })),
+    ...dedupeDepartmentNames(raw).map(name => ({ title: rentalPlaceTitleCase(name), value: name })),
   ]
 })
 
@@ -1679,13 +1680,6 @@ const reconcileDepartmentFilter = (options: typeof departmentOptions.value) => {
   departmentFilter.value = match ? match.value : ALL_DEPARTMENTS
 }
 watch(departmentOptions, reconcileDepartmentFilter)
-
-/** `SAN JOSÉ` -> `San José`; the API stores departments uppercased. */
-function titleCaseDepartment(name: string): string {
-  return name
-    .toLocaleLowerCase('es')
-    .replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toLocaleUpperCase('es'))
-}
 
 // Every interactive list on the page (best-rates grid, top houses, house
 // selector, converter) reads from this so the whole page reflects the active
@@ -1765,13 +1759,13 @@ const marketFilterEmptyText = computed(() => {
   const dept = departmentFilter.value !== ALL_DEPARTMENTS
   if (dept && channelFilter.value !== 'all') {
     return t('marketFilter.emptyBoth', {
-      department: titleCaseDepartment(departmentFilter.value),
+      department: rentalPlaceTitleCase(departmentFilter.value),
       channel: t(`channelFilter.${channelFilter.value}`),
     })
   }
   if (dept) {
     return t('marketFilter.emptyDepartment', {
-      department: titleCaseDepartment(departmentFilter.value),
+      department: rentalPlaceTitleCase(departmentFilter.value),
     })
   }
   return channelFilter.value === 'online'
@@ -3291,9 +3285,12 @@ useSeoMeta({
   }
 }
 
-/* In two columns each field keeps ~60px for its text: «USD - D…» said less than the code alone.
-   The name comes back as soon as it fits (one field per line on a phone or a tablet). */
-@container (max-width: 220px) {
+/* One line always: in two, the name sat on top of the field's own label (390px, 2026-12-22). Where
+   «USD - Dólares estadounidenses» does not fit whole, the code alone says more than «USD - D…». */
+.currency-pick {
+  white-space: nowrap;
+}
+@container (max-width: 290px) {
   .currency-pick__name {
     display: none;
   }

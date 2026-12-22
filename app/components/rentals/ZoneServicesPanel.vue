@@ -99,9 +99,9 @@ const claimCategories: RentalClaimCategory[] = ['alumbrado', 'saneamiento', 'lim
 const levels = computed(() => profile.value?.utilities.levels ?? {})
 const levelKey = (value: RentalServiceLevel) =>
   value === 'low' ? 'levelLow' : value === 'mid' ? 'levelMid' : 'levelHigh'
-const number = (value: number) => new Intl.NumberFormat(locale.value).format(value)
+const number = (value: number) => new Intl.NumberFormat(dateLocale(locale.value)).format(value)
 const decimal = (value: number) =>
-  new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(value)
+  new Intl.NumberFormat(dateLocale(locale.value), { maximumFractionDigits: 1 }).format(value)
 const date = (value: string | null) =>
   value
     ? new Intl.DateTimeFormat(dateLocale(locale.value), {

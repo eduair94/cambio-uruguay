@@ -564,16 +564,16 @@ describe('priceEventDropRows', () => {
 // ---------------------------------------------------------------------------
 
 describe('priceEventPct', () => {
-  it('coma decimal, un decimal fijo, sin espacio antes del %', () => {
-    expect(priceEventPct(11.3)).toBe('11,3%')
+  it('coma decimal, un decimal fijo y un espacio duro antes del %', () => {
+    expect(priceEventPct(11.3)).toBe('11,3\u00A0%')
   })
 
   it('completa el decimal que falta (11 -> "11,0%"), nunca lo trunca', () => {
-    expect(priceEventPct(11)).toBe('11,0%')
+    expect(priceEventPct(11)).toBe('11,0\u00A0%')
   })
 
   it('redondea a 1 decimal si le llega algo con más (no se espera de aggregate.ts, pero no truena)', () => {
-    expect(priceEventPct(11.36)).toBe('11,4%')
+    expect(priceEventPct(11.36)).toBe('11,4\u00A0%')
   })
 })
 

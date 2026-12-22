@@ -11,8 +11,8 @@
     <!-- Header -->
     <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="cu-band pa-6 on-dark">
-        <div class="d-flex align-center ga-4 flex-wrap">
-          <VAvatar size="56" class="d-none d-md-flex bg-white">
+        <div class="d-flex align-center ga-4">
+          <VAvatar size="56" class="d-none d-md-flex flex-shrink-0 bg-white">
             <VIcon size="32" color="primary">{{ tool.icon }}</VIcon>
           </VAvatar>
           <div>
@@ -48,7 +48,7 @@
 
       <!-- Explanatory content / how-it-works -->
       <VCol v-if="hasContent" cols="12" md="5" lg="4">
-        <VCard variant="flat" class="tool-aside cu-panel pa-5 h-100">
+        <VCard variant="flat" class="tool-aside cu-panel pa-5">
           <slot name="content" />
         </VCard>
       </VCol>
@@ -161,7 +161,7 @@
           <VIcon start>mdi-chart-line</VIcon>
           Ver cotizaciones
         </VBtn>
-        <VBtn :to="localePath('/glosario')" color="secondary" variant="tonal">
+        <VBtn :to="localePath('/glosario')" variant="outlined">
           <VIcon start>mdi-book-alphabet</VIcon>
           Glosario financiero
         </VBtn>
@@ -325,6 +325,10 @@ useHead(() => ({
   margin-bottom: 0.75rem;
 }
 
+.tool-aside :deep(* + h2) {
+  margin-top: 1.5rem;
+}
+
 .tool-aside :deep(p) {
   line-height: 1.7;
   margin-bottom: 0.75rem;
@@ -413,13 +417,27 @@ useHead(() => ({
   align-items: start;
 }
 
+/* Five blocks or more: columns filled top to bottom. In rows, the tallest block of each row left up
+   to 500px of blank under its neighbours. */
+.tool-article :deep(.tool-article-grid:has(> :nth-child(5))) {
+  display: block;
+  columns: 3 280px;
+  column-gap: 3.5rem;
+}
+.tool-article :deep(.tool-article-grid:has(> :nth-child(5)) > *) {
+  break-inside: avoid;
+  margin-bottom: 2rem;
+}
+
 .tool-article :deep(h2) {
   font-size: 1.25rem;
   font-weight: 700;
   margin: 1.75rem 0 0.85rem;
 }
 /* First heading in a column shouldn't push down from the card's top padding. */
-.tool-article :deep(section > h2:first-child) {
+.tool-article > :deep(h2:first-of-type),
+.tool-article :deep(section > h2:first-child),
+.tool-article :deep(h2.mt-0) {
   margin-top: 0;
 }
 .tool-article :deep(p),
@@ -461,9 +479,10 @@ useHead(() => ({
   (the design reference).
 -->
 <style>
-/* Comfortable row-gap for stacked input rows */
+/* Row-gap for stacked input rows. The grid has no column padding, so this is the whole distance
+   between rows, and an outlined field's floating label takes 8px of it. */
 .tool-page .g-input {
-  row-gap: 10px;
+  row-gap: 20px;
 }
 
 /* Full-width segmented control for mode / régimen selectors */
@@ -517,6 +536,11 @@ useHead(() => ({
   border: 1px solid var(--cu-panel-stroke);
   border-radius: 12px;
   padding: 18px 18px;
+}
+/* The overline's own line-height is made for one line; these labels wrap in a narrow box. */
+.tool-page .result-box .text-overline {
+  line-height: 1.5;
+  margin-bottom: 4px;
 }
 
 /* Highlighted secondary panel (e.g. estimate-by-weight) and its inner row */

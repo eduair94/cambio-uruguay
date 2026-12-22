@@ -540,7 +540,7 @@ export const INE_RENT_MALDONADO_LOCALITIES: ReadonlyArray<{
   Object.freeze({ localidad: 'Pan de Azúcar', vigentes: 16459 }),
 ])
 
-const uyu = (n: number) => '$' + Math.round(n).toLocaleString('es-UY')
+const uyu = (n: number) => '$\u00A0' + Math.round(n).toLocaleString('es-UY')
 /** Porcentaje con coma decimal, como se escribe en Uruguay: 18,7%. */
 export const pct = (n: number) =>
   n.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'
@@ -962,7 +962,7 @@ export const VERDICT_META: Readonly<
 /** Situation-specific, verdict-aware reality-check tips. */
 export function realityChecks(result: BudgetResult, inputs: BudgetInputs): string[] {
   const tips: string[] = []
-  const fmt = (n: number) => '$' + Math.round(n).toLocaleString('es-UY')
+  const fmt = (n: number) => '$\u00A0' + Math.round(n).toLocaleString('es-UY')
 
   if (result.verdict === 'noAlcanza') {
     tips.push(`Faltan ${fmt(result.deficit)} por mes para cubrir lo esencial en este escenario.`)

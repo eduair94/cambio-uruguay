@@ -119,7 +119,7 @@ aviso + noindex.
         </div>
         <div v-if="app.publisher">
           <dt>Lo publica</dt>
-          <dd>{{ app.publisher }}.</dd>
+          <dd>{{ capitalize(app.publisher) }}.</dd>
         </div>
         <div>
           <dt>Hecho en Uruguay</dt>
@@ -161,7 +161,7 @@ aviso + noindex.
         <li v-for="item in related" :key="item.id">
           <NuxtLink :to="localePath(`${BASE_PATH}/${item.id}`)" class="af-related__link">
             <span class="af-related__name" translate="no">{{ item.name }}</span>
-            <span class="af-related__tag">{{ item.tagline }}</span>
+            <span class="af-related__tag">{{ capitalize(fichaTagline(item)) }}</span>
           </NuxtLink>
         </li>
       </ul>
@@ -169,6 +169,7 @@ aviso + noindex.
         :to="localePath(BASE_PATH)"
         variant="text"
         color="primary"
+        class="cu-btn-flush"
         prepend-icon="mdi-arrow-left"
       >
         Ver todas
@@ -461,11 +462,16 @@ useHead(() => ({
 }
 .af-related {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 12px;
   margin-bottom: 8px;
   padding: 0;
   list-style: none;
+}
+/* Son cuatro: de a dos cierran la grilla (de a tres, la cuarta quedaba sola en su fila). */
+@media (min-width: 600px) {
+  .af-related {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .af-related__link {
   display: flex;

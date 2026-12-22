@@ -67,7 +67,7 @@
         <VListItemTitle class="text-body-2 font-weight-bold" style="white-space: normal">
           {{ o.titular }}
         </VListItemTitle>
-        <VListItemSubtitle class="text-body-2" style="white-space: normal; opacity: 1">
+        <VListItemSubtitle class="text-body-2 text-wrap" style="opacity: 1">
           {{ o.detalle }}
           <span class="text-medium-emphasis">({{ o.articulo }})</span>
         </VListItemSubtitle>

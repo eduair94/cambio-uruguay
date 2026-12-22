@@ -71,7 +71,7 @@
                back here through the layout's "Más sobre este tema" block. -->
           <template v-if="terms.length">
             <h2 class="text-h6 font-weight-bold mb-3 mt-2">Términos del tema</h2>
-            <ul class="hub-terms cu-list-reset" data-testid="hub-terms">
+            <ul class="hub-terms cu-list-reset mb-6" data-testid="hub-terms">
               <li v-for="term in terms" :key="term.slug">
                 <NuxtLink :to="localePath(`/glosario/${term.slug}`)" class="hub-term cu-link">
                   {{ term.term }}

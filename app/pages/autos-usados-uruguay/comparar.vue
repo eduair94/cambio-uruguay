@@ -170,6 +170,7 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
         <VBtn
           type="submit"
           color="primary"
+          height="48"
           :loading="searchStatus === 'pending'"
           prepend-icon="mdi-magnify"
           >{{ t('search') }}</VBtn
@@ -251,7 +252,7 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
               }}</NuxtLink>
               <p class="text-body-2 mb-0">
                 {{ formatCarPrice(car) }} · {{ car.year }} ·
-                {{ car.km === null ? t('unknown') : formatCarKm(car.km) }}
+                {{ car.km === null ? `km: ${t('unknown').toLowerCase()}` : formatCarKm(car.km) }}
               </p>
             </div>
             <VBtn

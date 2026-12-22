@@ -123,9 +123,6 @@ const source = computed(() => cortacespedSourceLine(props.listing))
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .cc-card__price {
   font-variant-numeric: tabular-nums;

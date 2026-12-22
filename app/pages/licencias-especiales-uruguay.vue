@@ -96,14 +96,14 @@
     </div>
 
     <h2 class="text-h6 font-weight-bold mb-2">Lo que vale para todas</h2>
-    <VList density="comfortable" class="mb-6 rules">
-      <VListItem v-for="regla in REGLAS_COMUNES" :key="regla.regla">
+    <VList density="comfortable" bg-color="transparent" class="mb-6 rules">
+      <VListItem v-for="regla in REGLAS_COMUNES" :key="regla.regla" class="px-0">
         <template #prepend>
           <VIcon icon="mdi-check-circle-outline" color="success" />
         </template>
         <VListItemTitle class="text-body-2" style="white-space: normal">
           {{ regla.regla }}
-          <span class="text-medium-emphasis">(art. {{ regla.articulo }})</span>
+          <span class="text-medium-emphasis">(art.&nbsp;{{ regla.articulo }})</span>
         </VListItemTitle>
       </VListItem>
     </VList>
