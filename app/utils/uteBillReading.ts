@@ -80,7 +80,7 @@ export function sanitizeUteBillReading(input: unknown): UteBillReading {
   for (const row of Array.isArray(raw.monthlyKwh) ? raw.monthlyKwh.slice(0, 100) : []) {
     const month = (row as { month?: unknown } | null)?.month
     const kwh = amount((row as { kwh?: unknown } | null)?.kwh, UTE_BILL_MAX.kwh)
-    if (typeof month === 'string' && /^20[1-9]\d-(0[1-9]|1[0-2])$/.test(month) && kwh !== null)
+    if (typeof month === 'string' && /^20[1-9]\d-(?:0[1-9]|1[0-2])$/.test(month) && kwh !== null)
       months.set(month, kwh)
   }
   const banded = tariff !== 'simple'
