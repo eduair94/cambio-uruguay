@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ReadBreaker, listedLooksWhole, pausedUntil, pruneTargets, retryDelayDays, selectTargets, type QueueDoc } from "../../classes/fbphotos/queue";
+import { ReadBreaker, listedLooksWhole, pausedUntil, pruneTargets, retryDelayDays, selectTargets, spreadPending, type QueueDoc } from "../../classes/fbphotos/queue";
 import type { ListedItem } from "../../classes/fbphotos/types";
 
 const now = new Date("2026-12-07T12:00:00.000Z");
@@ -152,4 +152,24 @@ describe("pausedUntil", () => {
     expect(pausedUntil({}, now)).toBeNull();
     expect(pausedUntil(null, now)).toBeNull();
   });
+});
+
+describe("spreadPending", () => {
+  const targets = Array.from({ length: 40 }, (_, index) => `t${index}`);
+  const pending = ["p1", "p2", "p3", "p4", "p5", "p6"];
+  it("puts a few pending contacts far apart, within the run's budget", () => {
+    const run = spreadPending(targets, pending, new Map(), now, 40);
+    expect(run).toHaveLength(40);
+    const at = run.flatMap((id, index) => (id.startsWith("p") ? [index] : []));
+    expect(at).toEqual([0, 10, 20, 30]);
+    expect(run.filter(id => id.startsWith("t"))).toEqual(targets.slice(0, 36));
+  });
+  it("leaves out what is waiting for a retry, was sold or is already planned", () => {
+    const docs = new Map([
+      ["p1", doc("p1", { nextTryAt: ago(-1) })],
+      ["p2", doc("p2", { state: "sold" })],
+    ]);
+    expect(spreadPending(["p3", "t1"], ["p1", "p2", "p3"], docs, now, 40)).toEqual(["p3", "t1"]);
+  });
+  it("changes nothing without pending contacts", () => expect(spreadPending(targets, [], new Map(), now, 40)).toEqual(targets));
 });
