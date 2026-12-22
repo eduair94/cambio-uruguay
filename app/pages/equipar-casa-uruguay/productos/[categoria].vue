@@ -199,30 +199,33 @@ useSeoMeta({
 /**
  * Up to 10 listings with price and link: never ratings, which this site does not measure. Price
  * and URL come from the SAME listing, so the Offer never states a price the link does not show.
+ * Only listings with a photo: Google rejects an `Offer` without `image` (utils/productLd.ts).
  */
 const productsLd = computed(() =>
-  (data.value?.items ?? []).slice(0, 10).map((producto, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    item: {
-      '@type': 'Product',
-      name: producto.title,
-      ...(producto.brand ? { brand: { '@type': 'Brand', name: producto.brand } } : {}),
-      ...(producto.image ? { image: producto.image } : {}),
-      offers: {
-        '@type': 'Offer',
-        price: producto.priceUyu,
-        priceCurrency: 'UYU',
-        itemCondition:
-          producto.condition === 'used'
-            ? 'https://schema.org/UsedCondition'
-            : 'https://schema.org/NewCondition',
-        availability: 'https://schema.org/InStock',
-        url: producto.url,
-        seller: { '@type': 'Organization', name: producto.sellerName },
+  withProductImage(data.value?.items ?? [])
+    .slice(0, 10)
+    .map((producto, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Product',
+        name: producto.title,
+        ...(producto.brand ? { brand: { '@type': 'Brand', name: producto.brand } } : {}),
+        image: producto.image,
+        offers: {
+          '@type': 'Offer',
+          price: producto.priceUyu,
+          priceCurrency: 'UYU',
+          itemCondition:
+            producto.condition === 'used'
+              ? 'https://schema.org/UsedCondition'
+              : 'https://schema.org/NewCondition',
+          availability: 'https://schema.org/InStock',
+          url: producto.url,
+          seller: { '@type': 'Organization', name: producto.sellerName },
+        },
       },
-    },
-  }))
+    }))
 )
 
 useHead({

@@ -393,6 +393,19 @@ useSeoMeta({
   robots: () => (model.value ? ROBOTS_INDEXABLE : 'noindex, follow'),
 })
 
+const productLd = computed(() => {
+  if (!model.value) return null
+  const { band, brand } = model.value
+  return modelProductLd({
+    name: `${modelName.value} usada`,
+    category: 'Motocicleta usada',
+    brand,
+    url: canonical.value,
+    currency: 'USD',
+    range: band ? { low: band.p25, high: band.p75, count: band.n } : null,
+  })
+})
+
 // El FAQPage lo emite FaqSection: no se repite acá.
 useHead(() => ({
   link: [{ rel: 'canonical', href: canonical.value }],
@@ -427,28 +440,8 @@ useHead(() => ({
                   },
                 ],
               },
-              {
-                '@type': 'Product',
-                name: `${modelName.value} usada`,
-                category: 'Motocicleta usada',
-                url: canonical.value,
-                brand: { '@type': 'Brand', name: model.value.brand },
-                // `AggregateOffer` y no `Offer`: lo que se publica es una banda sobre varios avisos
-                // de terceros, no una venta nuestra. Sin `aggregateRating`: este sitio no mide
-                // reseñas de motos y no va a declarar una que no existe.
-                ...(model.value.band
-                  ? {
-                      offers: {
-                        '@type': 'AggregateOffer',
-                        lowPrice: Math.round(model.value.band.p25),
-                        highPrice: Math.round(model.value.band.p75),
-                        priceCurrency: 'USD',
-                        offerCount: model.value.band.n,
-                        url: canonical.value,
-                      },
-                    }
-                  : {}),
-              },
+              // Un modelo sin banda de precio no publica `Product` (utils/productLd.ts).
+              ...(productLd.value ? [productLd.value] : []),
             ],
           }),
         },

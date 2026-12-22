@@ -652,11 +652,12 @@ const productsLd = computed(() =>
   productRows.value
     .map(row => {
       const offer = [...row.product.offers].sort((a, b) => a.priceUyu - b.priceUyu)[0]
-      if (!offer?.url || !(offer.priceUyu > 0)) return null
+      // Sin foto Google rechaza el `Offer` entero (utils/productLd.ts).
+      if (!offer?.url || !(offer.priceUyu > 0) || !row.product.image) return null
       return {
         '@type': 'Product',
         name: row.product.name,
-        ...(row.product.image ? { image: row.product.image } : {}),
+        image: row.product.image,
         ...(row.product.brand ? { brand: { '@type': 'Brand', name: row.product.brand } } : {}),
         offers: {
           '@type': 'Offer',

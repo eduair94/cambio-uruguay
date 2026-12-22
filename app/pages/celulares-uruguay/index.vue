@@ -455,14 +455,15 @@ useSeoMeta({
 })
 
 const itemListLd = computed(() =>
-  cards.value.slice(0, 40).map((card, index) => ({
+  // Sin foto Google rechaza el `Offer` entero (utils/productLd.ts).
+  withProductImage(cards.value.slice(0, 40)).map((card, index) => ({
     '@type': 'ListItem',
     position: index + 1,
     item: {
       '@type': 'Product',
       name: card.name,
       url: `https://cambio-uruguay.com/celulares-uruguay/${card.slug}`,
-      ...(card.image ? { image: card.image } : {}),
+      image: card.image,
       offers: {
         '@type': 'Offer',
         price: Math.round(card.bestNewUyu),
