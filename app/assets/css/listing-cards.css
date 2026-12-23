@@ -71,6 +71,8 @@
 .cu-listing-card__badges {
   display: flex;
   flex-wrap: wrap;
+  /* A pill and a bordered tag differ 5 px in height: stretched, the pill text sat above the tag text. */
+  align-items: center;
   gap: 4px;
   margin-bottom: 4px;
 }
