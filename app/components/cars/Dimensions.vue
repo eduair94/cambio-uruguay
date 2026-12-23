@@ -117,7 +117,7 @@ const stageStyle = computed(() => {
   margin: 0;
 }
 .car-dims__size strong {
-  font-size: var(--cu-font-lead);
+  font-size: var(--cu-font-body);
   line-height: 1.4;
 }
 .car-dims__size span {

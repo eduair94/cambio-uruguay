@@ -14,7 +14,7 @@
 -->
 <template>
   <section class="contact-reveal" :aria-labelledby="titleId" :data-testid="testid">
-    <component :is="headingTag" :id="titleId" class="text-subtitle-1 font-weight-bold mb-2">
+    <component :is="headingTag" :id="titleId" class="contact-reveal__title">
       {{ title }}
     </component>
 
@@ -192,6 +192,12 @@ const whatsappHref = (value: string): string =>
   :where(.contact-reveal) :slotted(p) {
     margin-top: 0;
   }
+}
+.contact-reveal__title {
+  margin: 0 0 8px;
+  font-size: var(--cu-font-body);
+  font-weight: 700;
+  line-height: 1.5;
 }
 .contact-reveal__list {
   list-style: none;

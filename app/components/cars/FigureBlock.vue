@@ -3,6 +3,11 @@
     El marco de los bloques «Consumo» y «Medidas» de la vista rápida y de la ficha de un auto
     (comp aprobado el 2026-12-02): título con su ícono a la izquierda, un control o una marca a la
     derecha, y el contenido abajo.
+
+    El tamaño del texto lo pone el marco: lo que un bloque no declara se lee a `--cu-font-list`. Sin
+    eso heredaba los 16 px de la página y «Repuestos en venta» se leía más grande que su título y
+    que los bloques vecinos (23/12/2026). Tamaños que puede usar un bloque:
+    `tests/unit/carBlocksType.test.ts`.
   -->
   <section class="car-figure" :aria-labelledby="titleId">
     <div class="car-figure__head">
@@ -30,6 +35,8 @@ const titleId = useId()
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
   min-width: 0;
+  font-size: var(--cu-font-list);
+  line-height: 1.5;
 }
 .car-figure__head {
   display: flex;
@@ -43,7 +50,7 @@ const titleId = useId()
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.875rem;
+  font-size: inherit;
   font-weight: 700;
   line-height: 1.4;
 }

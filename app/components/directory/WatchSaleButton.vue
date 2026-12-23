@@ -7,10 +7,11 @@
   <template v-if="visible">
     <VBtn
       :id="id"
-      variant="text"
+      variant="outlined"
       color="link"
+      block
       prepend-icon="mdi-bell-outline"
-      class="cu-btn-flush watch-sale-button"
+      class="watch-sale-button"
       aria-haspopup="dialog"
       data-testid="watch-sale"
       data-cta="listing-watch-alert-open"
@@ -91,9 +92,8 @@ function start() {
 </script>
 
 <style scoped>
-/* Un botón de texto en una columna que estira a sus hijos: que mida lo que dice. */
+/* A lo ancho de la columna, como los bloques de abajo: sin borde era un texto suelto entre cajas. */
 .watch-sale-button {
-  align-self: flex-start;
   min-height: 44px;
 }
 </style>

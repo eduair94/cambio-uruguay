@@ -24,7 +24,7 @@
       v-if="folds"
       variant="text"
       color="link"
-      class="filter-chips__summary cu-btn-flush"
+      class="filter-chips__summary"
       :append-icon="open ? 'mdi-chevron-up' : 'mdi-chevron-down'"
       :aria-expanded="open"
       :aria-controls="listId"
@@ -116,14 +116,20 @@ const folds = computed(() => props.chips.length > 1)
   .filter-chips.is-folded > .filter-chips__list {
     display: none;
   }
-  /* 44 de alto para el dedo en un renglón que ocupa 24: el sobrante se monta sobre el aire. */
+  /* Una caja a lo ancho de la columna y siempre a la vista: empieza donde «Filtros» y las fichas, y
+     mide lo mismo plegada que abierta, diga lo que diga adentro. Con `cu-btn-flush` salía 16 px de
+     la columna y con el ancho del texto cambiaba al tocarla (23/12/2026). Dos columnas, texto y
+     flecha: sin ícono adelante Vuetify no dibuja una tercera, y con tres la flecha se iba. */
   .filter-chips > .filter-chips__summary {
     display: grid;
-    grid-template-columns: auto minmax(0, max-content) auto;
-    justify-content: start;
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-content: stretch;
+    width: 100%;
     min-width: 0;
     height: 44px;
-    margin-block: -10px;
+    padding-inline: 12px;
+    border: 1px solid var(--cu-panel-stroke);
+    background: var(--cu-panel-fill);
     font-size: var(--cu-font-meta);
     font-weight: 500;
   }
@@ -134,9 +140,8 @@ const folds = computed(() => props.chips.length > 1)
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  /* La caja del botón baja 10 px sobre este aire: quedan 6 hasta las fichas. */
   .filter-chips__summary + .filter-chips__list {
-    margin-top: 16px;
+    margin-top: 8px;
   }
   .filter-chips :deep(.v-chip) {
     flex: 0 1 auto;
