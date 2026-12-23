@@ -30,7 +30,8 @@
         class="mb-4"
       />
       <FactsGrid :facts="facts" class="mb-3" />
-      <p class="text-body-1 mb-2">
+      <!-- Un div y no un p: un VChip es un bloque y el navegador cerraría el párrafo antes. -->
+      <div class="text-body-1 mb-2">
         <VChip
           v-if="!seller"
           :color="fitColor"
@@ -41,7 +42,7 @@
           >{{ CAR_DEALER_FIT_LABELS[offer.fit] }}</VChip
         >
         {{ carDealerOfferSentence(offer, asking, who) }}
-      </p>
+      </div>
       <p v-if="seller" class="text-body-2 text-medium-emphasis mb-2">
         Supone que el auto no tiene daños más allá del uso normal: nadie miró sus fotos. Con un
         golpe o algo para arreglar, una automotora va a ofrecer menos.
