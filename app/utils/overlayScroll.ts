@@ -2,15 +2,18 @@
  *  el scroll que había: mover la página antes de eso no sirve. */
 const BLOCKED_CLASS = 'v-overlay-scroll-blocked'
 
+/** Si un popup tiene fijado el documento: mientras dura, `window.scrollY` vale 0. */
+export const isScrollBlocked = () => document.documentElement.classList.contains(BLOCKED_CLASS)
+
 /** Corre `run` cuando ningún popup fija la página: ya, o apenas se cierre. Devuelve cómo cancelarlo. */
 export function whenScrollUnblocked(run: () => void): () => void {
   const root = document.documentElement
-  if (!root.classList.contains(BLOCKED_CLASS)) {
+  if (!isScrollBlocked()) {
     run()
     return () => {}
   }
   const observer = new MutationObserver(() => {
-    if (root.classList.contains(BLOCKED_CLASS)) return
+    if (isScrollBlocked()) return
     observer.disconnect()
     run()
   })

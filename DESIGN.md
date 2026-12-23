@@ -375,7 +375,14 @@ grammar nobody chose.
 
 Content sits in a single centred column: `.container_custom` caps the page at **1280px** with 12px of
 its own gutter (each page's `<VContainer>` adds the other 16px), and full-bleed routes (home, `/mapa`, `/sucursales`, `/avanzado`) opt out by route class
-rather than by page-local CSS. The app bar is fixed; `VMain` reserves 64px (56px under 768px).
+rather than by page-local CSS. The app bar is fixed; `VMain` reserves 64px at every width.
+**The Bar Steps Aside Rule (2026-12-23).** Below 960px the app bar hides while the reader scrolls
+down and comes back after 12px of scrolling up, from anywhere (`app/composables/useSiteHeader.ts`):
+with the filters bar of a directory it covered 117px of a phone, and only the filters are used while
+going through listings. It stays when a menu or the drawer is open, when the keyboard is on it, and
+across a jump (an anchor, «Atrás»). A bar that sticks under it writes
+`top: var(--cu-header-offset)` with `transition: top var(--cu-header-motion)`, never `64px`, so the
+two move as one.
 
 **The Page Fills Its Column Rule.** One width for every page, and the layout is the only one that sets
 it (`app/layouts/default.vue`, «Reading column»): 1224px of content, or ~900 beside the desktop ad

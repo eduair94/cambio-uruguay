@@ -1,0 +1,51 @@
+# El Redis propio de la API (caché, límites y medidor de uso), en el mismo servidor que la API.
+#
+# Por qué existe: hasta el 23/12/2026 la API usaba un Redis en otro servidor, por internet, y ese
+# camino pierde paquetes en algunas conexiones (una caída de 15 minutos). El Redis compartido de este
+# servidor no servía: está lleno, desaloja claves y no guarda nada en disco, y acá vive el medidor.
+#
+# Lo levanta scripts/ensure-redis.sh en cada deploy del backend; sin cambios en este archivo, `up -d`
+# no hace nada. Un cambio acá recrea el contenedor: un par de segundos sin caché, con los datos
+# guardados al cerrar. Ver docs/api/REDIS.md.
+name: cambio-redis
+services:
+  redis:
+    image: redis:8.10.5-trixie@sha256:555767885445f124699156c94bedfeede420e393a97e5bdf51a11b0c22ab2d99
+    container_name: cambio-redis
+    # Sin red: sólo se entra por el socket, en una carpeta 0700. No hay puerto que filtrar ni clave
+    # que guardar, y ninguna otra app del servidor puede usarlo por error.
+    network_mode: none
+    user: "${CAMBIO_REDIS_USER:?lo pone scripts/ensure-redis.sh}"
+    # redis-server directo: la entrada de la imagen agrega módulos que acá nadie usa.
+    entrypoint: ["redis-server"]
+    command:
+      - --port 0
+      - --unixsocket /run/cambio-redis/redis.sock
+      - --unixsocketperm 700
+      - --databases 1
+      - --maxmemory 256mb
+      # Si algún día se llena, se va primero lo que vence antes: la caché (minutos), nunca el medidor
+      # de uso (40 días).
+      - --maxmemory-policy volatile-ttl
+      # Foto a disco cada 5 minutos si algo cambió, y al cerrar. Un disco lleno no puede frenar las
+      # escrituras de la caché.
+      - --dir /data
+      - --save 300 1
+      - --stop-writes-on-bgsave-error no
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    oom_score_adj: -300
+    volumes:
+      - ${CAMBIO_REDIS_DIR:-/opt/cambio-redis}/data:/data
+      - ${CAMBIO_REDIS_DIR:-/opt/cambio-redis}/run:/run/cambio-redis
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
+    healthcheck:
+      test: ["CMD", "redis-cli", "-s", "/run/cambio-redis/redis.sock", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

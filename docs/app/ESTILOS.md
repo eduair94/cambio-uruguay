@@ -49,6 +49,13 @@ secciones (`listing/SectionNav`) el token vale 136px solo: son dos barras. Un co
 queda bajo una barra más alta (filtros pegajosos, pestañas) escribe su propio `scroll-margin-top`,
 que gana.
 
+**Una barra pegajosa bajo la del sitio** va con `top: var(--cu-header-offset)` y
+`transition: top var(--cu-header-motion)`, nunca `top: 64px`: en el teléfono la barra del sitio se
+esconde al bajar (`composables/useSiteHeader.ts`) y el número fijo deja un hueco de 64 px por el que
+se ve pasar la lista. El token vale 64px o 0px. Tampoco `--v-layout-top` de Vuetify: el servidor la
+manda en 0. Un `scroll-margin-top` sí cuenta siempre con la barra a la vista. Lo vigila
+`tests/unit/siteHeader.test.ts`.
+
 **Blanco con transparencia es un valor del tema oscuro.** `rgba(255, 255, 255, .03)` de fondo o
 `.08` de borde es blanco sobre blanco en el tema claro: el recuadro desaparece. Para un recuadro va
 `.cu-panel` o los tokens `--cu-panel-fill` / `--cu-panel-stroke`; para una línea de tabla o un

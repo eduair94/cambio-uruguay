@@ -140,6 +140,7 @@ Root pm2 entrypoints live at repo root: `index.ts`, `sync.ts`, `sync_aduana*.ts`
 | `bots/` | Telegram/Discord/Twitter bots — see `bots/AGENTS.md` + `bots/README.md` |
 | `mcp/` | open-source MCP server — see `mcp/AGENTS.md`, `mcp/README.md`, `mcp/DEPLOY.md` |
 | `tiktok-mcp/` | MCP **privado** (stdio, PC del dueño, nunca se despliega ni se publica): lee videos públicos de TikTok (datos, transcripción de TikTok o, si no la publica, del audio por Whisper con `OPENAI_ENV_FILE`; cuadros) y los cruza con el buscador del sitio para decidir página nueva / integrar / nada — see `tiktok-mcp/README.md`, `docs/superpowers/specs/2026-12-09-tiktok-mcp-design.md` |
+| `elpais-mcp/` | MCP **privado** (stdio, OMEN 15, nunca se despliega ni se publica): busca y lee El País, también premium con la sesión del dueño, para investigación y síntesis propia filtrada por IA. 10 búsquedas/30 lecturas por día; sin cookies ni texto persistido — see `elpais-mcp/README.md`, `docs/superpowers/specs/2026-12-23-elpais-mcp-design.md` |
 | `tests/` | root vitest backend suite — see `tests/AGENTS.md` |
 | `docs/` | `analytics/ api/ app/ backlinks/ lighthouse/ medium-articles/ research/ seo/ superpowers/` (plans, SEO data, articles; `analytics/GA4_DATA_API.md` = GA4 read-path setup) |
 | `scripts/` | `deploy-backend.sh` + `oneoff/` (dev one-offs, run via `npm run <name>`) |

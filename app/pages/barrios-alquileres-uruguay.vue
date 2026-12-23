@@ -170,7 +170,7 @@ function apply(zones: RentalZonePreferences) {
 }
 @media (max-width: 959px) {
   .rental-zones-page :deep(.zone-toolbar) {
-    top: 64px;
+    top: var(--cu-header-offset);
   }
 }
 </style>

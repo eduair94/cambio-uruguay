@@ -253,8 +253,8 @@ onBeforeUnmount(dropJump)
    12 px of it in the scroller's start overflow, which is clipped. */
 .listing-section-nav {
   position: sticky;
-  /* The site's bar is 64px at every width; at 56px it cut the top of this one on phones. */
-  top: 64px;
+  top: var(--cu-header-offset);
+  transition: top var(--cu-header-motion);
   z-index: 2;
   overflow: hidden;
   background: rgb(var(--v-theme-surface));

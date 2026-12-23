@@ -1,3 +1,5 @@
+import { SITE_HEADER_HEIGHT } from '~/utils/siteHeader'
+
 /** Aire entre la barra de filtros pegada y el encabezado de la lista. */
 const BAR_GAP = 12
 
@@ -36,7 +38,10 @@ export function scrollToPageTop(anchorId?: string): void {
     // Un ancla que contiene la barra ya la deja a la vista: no hay nada que descontar.
     if (!bar || anchor.contains(bar)) return
     const { bottom, height } = bar.getBoundingClientRect()
-    const covered = height ? bottom + BAR_GAP - anchor.getBoundingClientRect().top : 0
+    // En el teléfono la barra del sitio puede estar escondida (useSiteHeader.ts): cuando vuelva,
+    // la de filtros baja con ella. Se deja lugar para las dos.
+    const lowest = Math.max(bottom, SITE_HEADER_HEIGHT + height)
+    const covered = height ? lowest + BAR_GAP - anchor.getBoundingClientRect().top : 0
     if (covered > 0) window.scrollBy({ top: -covered, behavior: 'auto' })
     return
   }

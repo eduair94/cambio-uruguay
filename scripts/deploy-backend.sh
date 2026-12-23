@@ -241,6 +241,10 @@ git -C "$REPO_DIR" pull --ff-only origin main
 # shellcheck disable=SC1090
 source <(grep -m1 '^OTHER_APPS=(' "$REPO_DIR/scripts/deploy-backend.sh")
 
+# El Redis propio de la API, antes de recargarla: decide a cuál conectarse al arrancar. Una falla no
+# frena el deploy. `9>&-`: ningún hijo hereda el candado de deploys.
+bash "$REPO_DIR/scripts/ensure-redis.sh" 9>&- || log "!!! el Redis propio no quedó arriba (el deploy sigue; ver docs/api/REDIS.md)"
+
 # Huella de lo que compila tsc y de lo que lee la API al arrancar; si coincide con la del dist/ vivo
 # no hay nada que compilar ni que recargar.
 #

@@ -7,6 +7,7 @@ import {
   type PropertySalesQuery,
   type PropertySalesResponse,
 } from '../../utils/propertySales'
+import { siteBarsSettled } from './support/siteBars'
 
 // With `TABLE_AUDIT_SHOTS=1` (the `shots` input of the e2e workflow) the rent lens is also
 // captured in both themes, so a change to it can be looked at before it is merged.
@@ -326,6 +327,7 @@ for (const width of [320, 390])
     await page.evaluate(() => window.scrollTo(0, 1200))
     const trigger = page.getByTestId('sale-filter-trigger')
     await expect(trigger).toBeInViewport()
+    await siteBarsSettled(page)
     const scroll = await page.evaluate(() => window.scrollY)
     await trigger.click()
     const dialog = page.getByRole('dialog', { name: 'Filtros' })

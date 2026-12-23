@@ -672,7 +672,8 @@ useHead(() => ({
 .am-goto {
   /* Pegada bajo el encabezado: se elige un barrio o un mueble y la lista queda a un toque. */
   position: sticky;
-  top: 64px;
+  top: var(--cu-header-offset);
+  transition: top var(--cu-header-motion);
   z-index: 8;
   display: flex;
   flex-wrap: wrap;
