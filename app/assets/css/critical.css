@@ -549,21 +549,12 @@ button:focus-visible,
   text-underline-offset: 0.2em;
 }
 
-/* A link's line never runs under its icons. Vuetify lays a `.v-icon` out as a flex
-   box, so a link that is itself a flex row (icon, label, arrow) drew its underline
-   under the glyphs too — every icon of «Seguí leyendo» sat on a bar, 2026-11-30. No
-   rule on the icon can take back a line its ancestor draws; an atomic inline box
-   simply does not receive it, and inline-block is that. The glyph keeps its place:
-   `.mdi::before` is already an inline-block at line-height 1. The LAYER is the point:
-   `vuetify-overrides` comes after Vuetify's components (so it beats `.v-icon`'s own
-   `display`) and before its utilities, so `d-none` / `d-sm-inline-flex` on an icon still
-   win. Unlayered, the first version un-hid 2.212 icons that a utility hid (measured over
-   every template, 2026-11-30). */
-@layer vuetify-overrides.cu-link-icons {
-  :where(a, [role='link']) :where(.v-icon) {
-    display: inline-block;
-  }
-}
+/* An icon keeps Vuetify's own flex box, inside a link too. A phone with a larger letter size
+   opens the site in an in-app browser (X, Instagram, Facebook) that scales the GLYPH but not
+   the `1em` box around it: 31px of drawing in 24px. The flex box centres what spills; the
+   `inline-block` that this file gave to icons in links (to keep the underline off them, and the
+   site draws no underline any more) pushed it down and to the right, out of the search and
+   «sin anuncios» buttons of the header (2026-12-23). Guard: tests/unit/iconBox.test.ts. */
 
 /* A chip's corners are half of its OWN height token, not Vuetify's 9999px: the same pill on one
    line, a rounded rectangle when a long label wraps (legacy-vuetify.css lets it wrap rather than

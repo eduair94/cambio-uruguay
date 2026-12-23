@@ -41,7 +41,7 @@ function bareRestUnderlines(css: string): string[] {
 }
 
 describe('la línea de un enlace en reposo', () => {
-  it('critical.css apaga la línea, marca el enlace en la oración y corta la línea bajo los íconos', () => {
+  it('critical.css apaga la línea y marca el enlace en la oración', () => {
     const css = readFileSync(resolve(appRoot, 'assets/css/critical.css'), 'utf8')
     expect(css).toMatch(/:root\s*\{[^}]*--cu-link-line:\s*none;/)
     // El subrayado del navegador se va en la capa más baja: cualquier regla del sitio le gana.
@@ -58,11 +58,6 @@ describe('la línea de un enlace en reposo', () => {
       expect(contexts).toContain(ctx)
     }
     expect(contexts).toContain(':is(ul, ol):not(.cu-list-reset, .v-breadcrumbs) > li')
-    // Un `.v-icon` es una caja flex: dentro de un enlace que también es flex recibía la línea.
-    // Y en la capa de overrides, no suelta: sin capa le ganaba a `d-none` y mostraba íconos ocultos.
-    expect(css).toMatch(
-      /@layer vuetify-overrides\.cu-link-icons \{\s*:where\(a, \[role='link'\]\) :where\(\.v-icon\) \{\s*display: inline-block;\s*\}\s*\}/
-    )
   })
 
   it('la línea de un enlace nunca se anima (el dueño, 30/11/2026: «se ve horrible»)', () => {
