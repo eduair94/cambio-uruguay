@@ -8,6 +8,7 @@ import {
 } from '~/utils/ads'
 import { viewerShowsAds } from '~/utils/adFree'
 import { adsHeldByLanding, landedComparisonPath } from '~/utils/landingComparison'
+import { adsWaitForGesture, onFirstGesture } from '~/utils/unattendedLanding'
 
 /**
  * The places an ad is allowed to be.
@@ -111,12 +112,29 @@ export function useAds() {
   }
 
   /**
+   * True while a landing with the crawler's signature has had no gesture (utils/
+   * unattendedLanding.ts). Only the loader waits: the units keep their place, so nothing moves
+   * when it arrives, and a unit that asked before is served from AdSense's own queue.
+   */
+  const awaitingGesture = useState<boolean>('ads-awaiting-gesture', () => false)
+  /** Browser only: app.vue calls it in onNuxtReady. */
+  const holdUntilGesture = () => {
+    awaitingGesture.value = adsWaitForGesture({
+      referrer: document.referrer,
+      language: navigator.language,
+      touchPoints: navigator.maxTouchPoints,
+    })
+    if (awaitingGesture.value) onFirstGesture(window, () => (awaitingGesture.value = false))
+  }
+
+  /**
    * Whether the AdSense loader script may run on this route at all. Keeping it
    * off the no-ads routes is the only code-side control over auto ads: once the
    * script is on the page, placement is Google's call, not ours.
    */
   const scriptAllowed = computed(
-    () => Boolean(pubId) && density.value !== 'none' && !heldByLanding.value
+    () =>
+      Boolean(pubId) && density.value !== 'none' && !heldByLanding.value && !awaitingGesture.value
   )
 
   // The calculators' unit falls back to the closing unit's id: the same responsive format, so a
@@ -149,5 +167,14 @@ export function useAds() {
     return true
   }
 
-  return { pubId, density, maxSlots, scriptAllowed, slotIdFor, canRender, rememberLanding }
+  return {
+    pubId,
+    density,
+    maxSlots,
+    scriptAllowed,
+    slotIdFor,
+    canRender,
+    rememberLanding,
+    holdUntilGesture,
+  }
 }
