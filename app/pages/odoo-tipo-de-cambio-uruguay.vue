@@ -518,7 +518,7 @@ useHead(() => ({
   margin-bottom: 12px;
 }
 .odoo-lead {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.6;
   max-width: 760px;
   margin-bottom: 16px;
@@ -541,7 +541,7 @@ useHead(() => ({
 }
 .odoo-prose--small {
   margin-top: 12px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   opacity: 0.85;
 }
 .odoo-controls {

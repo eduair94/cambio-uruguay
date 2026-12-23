@@ -844,7 +844,7 @@
     </VCard>
 
     <template #content>
-      <h2>Qué calcula</h2>
+      <h2 class="cu-block-title">Qué calcula</h2>
       <p>
         En Uruguay no existe el «impuesto a las ganancias». Las rentas de tus inversiones las grava
         el <strong>IRPF Categoría I</strong> (rentas de capital) si sos residente fiscal. La tasa
@@ -858,14 +858,14 @@
         plazo corto. Y una <strong>Letra del BCU está exenta</strong>, así que su tasa neta es igual
         a su nominal.
       </p>
-      <h2>El 8% no es la tasa</h2>
+      <h2 class="cu-block-title">El 8% no es la tasa</h2>
       <p>
         Sobre las rentas del exterior, la tasa es <strong>12%</strong>. El
         <strong>8% es una retención reducida</strong> que solo puede aplicar un bróker uruguayo que
         <strong>además ejerza la custodia</strong> de los activos, y es definitiva solo si vos optás
         por tomarla así. Si no hay agente de retención uruguayo, corresponden anticipos semestrales.
       </p>
-      <h2>Cripto: sin número</h2>
+      <h2 class="cu-block-title">Cripto: sin número</h2>
       <p>
         No publicamos un porcentaje para cripto porque <strong>la ley no fija ninguno</strong>. Si
         elegís cripto, la calculadora te lo dice y no calcula nada.

@@ -24,12 +24,12 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
     <MarketTrendVerdict :doc="trend" eyebrow="Viviendas en dólares · todo el país" class="mb-8" />
 
     <section class="page-section" aria-labelledby="serie-title">
-      <h2 id="serie-title" class="section-heading mb-3">La serie, por zona, tipo y dormitorios</h2>
+      <h2 id="serie-title" class="cu-block-title mb-3">La serie, por zona, tipo y dormitorios</h2>
       <MarketSeriesExplorer vertical="venta" />
     </section>
 
     <section class="page-section" aria-labelledby="como-title">
-      <h2 id="como-title" class="section-heading mb-3">Cómo lo medimos</h2>
+      <h2 id="como-title" class="cu-block-title mb-3">Cómo lo medimos</h2>
       <ul class="method-list">
         <li>
           <strong>Mediana pedida.</strong> Un aviso, una observación. Se publica con
@@ -52,7 +52,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
     </section>
 
     <section class="page-section" aria-labelledby="seguir-title">
-      <h2 id="seguir-title" class="section-heading mb-3">Para seguir</h2>
+      <h2 id="seguir-title" class="cu-block-title mb-3">Para seguir</h2>
       <ul class="method-list">
         <!-- El directorio y sus páginas están en la barra "En esta sección": acá sólo lo que no. -->
         <li>
@@ -148,10 +148,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-}
 .page-section {
   margin-bottom: 32px;
 }

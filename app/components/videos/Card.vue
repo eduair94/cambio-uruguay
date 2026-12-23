@@ -208,7 +208,7 @@ const viewsLabel = computed(() => {
 
 .video-card__desc {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.45;
   color: rgba(var(--v-theme-on-surface), 0.72);
   display: -webkit-box;
@@ -223,7 +223,7 @@ const viewsLabel = computed(() => {
   gap: 0.35rem;
   align-items: flex-start;
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.45;
 }
 

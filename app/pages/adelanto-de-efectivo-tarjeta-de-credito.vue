@@ -51,7 +51,7 @@
     <VCard variant="flat" class="answer-card pa-4 pa-sm-5 mb-5">
       <div class="d-flex align-center ga-2 mb-3">
         <VIcon size="20" color="primary">mdi-lightbulb-on-outline</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">La respuesta corta</h2>
+        <h2 class="cu-block-title mb-0">La respuesta corta</h2>
       </div>
       <ul class="answer-list">
         <li>
@@ -98,7 +98,7 @@
     <VCard id="calculadora" variant="flat" class="calc-card pa-4 pa-sm-5 mb-5">
       <div class="d-flex align-center ga-2 mb-1">
         <VIcon size="20" color="primary">mdi-calculator-variant-outline</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">¿Cuánto me sale sacar la plata?</h2>
+        <h2 class="cu-block-title mb-0">¿Cuánto me sale sacar la plata?</h2>
       </div>
       <p class="text-caption text-medium-emphasis mb-4">
         Elegí el emisor, cuánto querés sacar y en cuántos días vas a pagar el estado de cuenta.
@@ -264,7 +264,7 @@
 
     <!-- ── The three layers ── -->
     <section class="mb-6">
-      <h2 class="section-title">Cómo se arma el costo real</h2>
+      <h2 class="cu-section-title section-title">Cómo se arma el costo real</h2>
       <p class="section-lead">
         Nadie te cobra “el adelanto”. Te cobran tres cosas separadas que aparecen en renglones
         distintos del estado de cuenta, y la primera —la única que la gente mira— suele ser cero.
@@ -285,7 +285,7 @@
 
     <!-- ── Issuer table ── -->
     <section id="emisores" class="mb-6">
-      <h2 class="section-title">Qué publica cada emisor</h2>
+      <h2 class="cu-section-title section-title">Qué publica cada emisor</h2>
       <p class="section-lead">
         Una fila por emisor, con lo que dice su propio documento y la fecha que ese documento
         declara. Donde no publican, dice “no publicado” — no estimamos.
@@ -417,7 +417,7 @@
 
     <!-- ── The 10.000 UI cliff ── -->
     <section class="mb-6">
-      <h2 class="section-title">El escalón de las 10.000 UI</h2>
+      <h2 class="cu-section-title section-title">El escalón de las 10.000 UI</h2>
       <VCard variant="tonal" color="warning" class="pa-4 pa-sm-5 cliff-card">
         <p class="text-body-1 mb-3">
           La rareza más cara del sistema uruguayo, y la que explica por qué “tasa máxima permitida”
@@ -471,7 +471,9 @@
 
     <!-- ── Crypto route ── -->
     <section id="cripto" class="mb-6">
-      <h2 class="section-title">¿Y comprar cripto con la tarjeta y venderla en Binance?</h2>
+      <h2 class="cu-section-title section-title">
+        ¿Y comprar cripto con la tarjeta y venderla en Binance?
+      </h2>
       <p class="section-lead">
         Es la pregunta que sigue naturalmente, y la respuesta depende de una sola cosa que
         <strong>vos no controlás</strong>: si tu emisor marca la compra como quasi-cash.
@@ -704,7 +706,7 @@
 
     <!-- ── Alternatives ── -->
     <section class="mb-6">
-      <h2 class="section-title">Qué sale más barato</h2>
+      <h2 class="cu-section-title section-title">Qué sale más barato</h2>
       <p class="section-lead">
         Todas las tasas de abajo están publicadas sin IVA, igual que las de los emisores, así que se
         comparan de frente.
@@ -749,7 +751,7 @@
 
     <!-- ── Pros / cons ── -->
     <section class="mb-6">
-      <h2 class="section-title">Pros y contras, sin adornos</h2>
+      <h2 class="cu-section-title section-title">Pros y contras, sin adornos</h2>
       <VRow dense>
         <VCol cols="12" md="6">
           <VCard variant="tonal" color="success" class="pa-4 h-100">
@@ -778,7 +780,7 @@
 
     <!-- ── FAQ ── -->
     <section id="faq" class="mb-6">
-      <h2 class="section-title">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title section-title">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="(f, i) in faqs" :key="i">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
@@ -792,7 +794,7 @@
     <!-- ── Gaps ── -->
     <section class="mb-6">
       <VCard variant="outlined" class="pa-4 pa-sm-5 gaps-card">
-        <h2 class="text-h6 font-weight-bold mb-2">
+        <h2 class="cu-block-title mb-2">
           <VIcon size="20" class="mr-1">mdi-help-circle-outline</VIcon>
           Lo que no pudimos confirmar
         </h2>
@@ -808,7 +810,7 @@
 
     <!-- ── Sources ── -->
     <section class="mb-4">
-      <h2 class="section-title">Fuentes</h2>
+      <h2 class="cu-section-title section-title">Fuentes</h2>
       <VCard variant="flat" class="table-card pa-4">
         <ol class="sources-list">
           <li v-for="(s, i) in ADVANCE_SOURCES" :key="i">
@@ -1202,7 +1204,7 @@ function fmtDate(iso: string): string {
 }
 .hero-title-accent {
   display: block;
-  font-size: 0.55em;
+  font-size: var(--cu-font-title);
   font-weight: 600;
   color: #ffd9c2;
   margin-top: 0.35rem;
@@ -1225,7 +1227,7 @@ function fmtDate(iso: string): string {
   display: inline-flex;
   align-items: flex-start;
   color: rgba(255, 255, 255, 0.85);
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
 }
 
@@ -1248,9 +1250,6 @@ function fmtDate(iso: string): string {
 
 /* Sections */
 .section-title {
-  font-size: clamp(1.15rem, 2.6vw, 1.5rem);
-  font-weight: 800;
-  letter-spacing: -0.01em;
   margin-bottom: 0.4rem;
 }
 .section-lead {
@@ -1279,7 +1278,7 @@ function fmtDate(iso: string): string {
   height: 100%;
 }
 .result-eyebrow {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-weight: 700;
@@ -1288,21 +1287,21 @@ function fmtDate(iso: string): string {
 }
 .result-big {
   margin-top: 24px;
-  font-size: clamp(1.6rem, 5vw, 2.1rem);
+  font-size: var(--cu-font-content);
   font-weight: 800;
   line-height: 1.1;
   margin-bottom: 0.2rem;
 }
 .result-mid {
   margin-top: 20px;
-  font-size: clamp(1.3rem, 4vw, 1.7rem);
+  font-size: var(--cu-font-section);
   font-weight: 800;
   line-height: 1.1;
   margin-bottom: 0.2rem;
 }
 .result-sub {
   margin-top: 12px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   opacity: 0.75;
   margin-bottom: 0;
   line-height: 1.45;
@@ -1313,7 +1312,7 @@ function fmtDate(iso: string): string {
   border-radius: 12px;
 }
 .layer-num {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   font-weight: 800;
   letter-spacing: 0.16em;
   opacity: 0.7;
@@ -1334,7 +1333,7 @@ function fmtDate(iso: string): string {
   display: inline-block;
   padding: 2px 9px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 700;
 }
 .chip-good {
@@ -1352,7 +1351,7 @@ function fmtDate(iso: string): string {
 .src-link {
   color: var(--cu-primary-ink);
   text-decoration: none;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
 }
 .src-link:hover {
   text-decoration: var(--cu-link-hover, underline);
@@ -1365,7 +1364,7 @@ function fmtDate(iso: string): string {
   padding: 3px 10px;
   border-radius: 999px;
   border: 1px solid rgba(var(--v-border-color), 0.24);
-  font-size: 0.76rem;
+  font-size: var(--cu-font-label);
   text-decoration: none;
   color: inherit;
 }
@@ -1379,7 +1378,7 @@ function fmtDate(iso: string): string {
 }
 .detail-list dt {
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   opacity: 0.65;
@@ -1388,7 +1387,7 @@ function fmtDate(iso: string): string {
 .detail-list dd {
   margin: 0.15rem 0 0;
   line-height: 1.55;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
 }
 .extras-list,
 .plain-list {
@@ -1399,7 +1398,7 @@ function fmtDate(iso: string): string {
 .plain-list li {
   margin-bottom: 0.45rem;
   line-height: 1.55;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
 }
 
 /* Cliff */
@@ -1428,7 +1427,7 @@ function fmtDate(iso: string): string {
   border-color: rgba(var(--v-theme-warning), 0.28);
 }
 .route-eyebrow {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 700;
@@ -1445,19 +1444,19 @@ function fmtDate(iso: string): string {
   letter-spacing: 0.04em;
 }
 .route-big {
-  font-size: clamp(1.5rem, 4.6vw, 2rem);
+  font-size: var(--cu-font-content);
   font-weight: 800;
   line-height: 1.1;
   margin-bottom: 0.15rem;
 }
 .route-sub {
   margin-top: 12px;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.72;
   margin-bottom: 0.5rem;
 }
 .route-cost {
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
   margin-bottom: 0;
 }
 
@@ -1475,7 +1474,7 @@ function fmtDate(iso: string): string {
 }
 .procon-detail {
   margin-top: 12px;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   margin-bottom: 0;
 }
@@ -1491,7 +1490,7 @@ function fmtDate(iso: string): string {
 .sources-list li {
   margin-bottom: 0.5rem;
   line-height: 1.5;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   overflow-wrap: anywhere;
 }
 .sources-list a {

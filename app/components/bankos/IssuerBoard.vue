@@ -17,7 +17,7 @@
 -->
 <template>
   <section id="comparacion-por-emisor" class="issuer-board mt-8">
-    <h2 class="text-h6 font-weight-bold mb-1">Descuentos por banco</h2>
+    <h2 class="cu-block-title mb-1">Descuentos por banco</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 75ch">
       <template v-if="readLabel"
         >Cobertura de cada emisor en la lectura del {{ readLabel }}. </template

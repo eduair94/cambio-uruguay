@@ -1010,7 +1010,7 @@ onBeforeUnmount(() => {
 }
 .presentation__hint {
   margin: 8px 0 0;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.78;
 }
 .presentation__poster {
@@ -1024,7 +1024,7 @@ onBeforeUnmount(() => {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 .presentation__poster-label {
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.78;
   margin-right: 4px;
 }

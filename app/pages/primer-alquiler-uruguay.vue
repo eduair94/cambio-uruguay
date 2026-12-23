@@ -415,9 +415,7 @@ useHead(() => ({
   margin: 0;
   text-wrap: balance;
 }
-.first-rental h2 {
-  line-height: 1.25;
-}
+
 .first-rental h3 {
   font-size: 1.075rem;
   font-weight: 700;

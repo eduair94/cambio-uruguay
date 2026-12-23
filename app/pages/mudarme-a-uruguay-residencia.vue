@@ -20,7 +20,7 @@
 
     <!-- Two kinds -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Legal y fiscal: dos organismos, dos efectos</h2>
+      <h2 class="cu-section-title mb-4">Legal y fiscal: dos organismos, dos efectos</h2>
       <VRow>
         <VCol v-for="k in RESIDENCY_KINDS" :key="k.id" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100 d-flex flex-column">
@@ -49,7 +49,7 @@
 
     <!-- Means of living -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">«¿Cuánto ingreso me piden?»</h2>
+      <h2 class="cu-section-title mb-4">«¿Cuánto ingreso me piden?»</h2>
       <VCard variant="flat" class="highlight-card cu-panel pa-5 pa-md-6">
         <p class="text-h6 font-weight-bold mb-2">No hay una cifra.</p>
         <p class="mb-0">{{ MEANS_OF_LIVING_RULE }}</p>
@@ -58,7 +58,7 @@
 
     <!-- Paths -->
     <section id="vias" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las tres vías</h2>
+      <h2 class="cu-section-title mb-2">Las tres vías</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Cuál te toca depende de tu nacionalidad. La vía MERCOSUR es sensiblemente más liviana: no
         aparece el requisito de medios de vida, y el carné de salud sólo lo pide la temporaria. Si
@@ -114,7 +114,7 @@
 
     <!-- Cost + where -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Cuánto sale y dónde se hace</h2>
+      <h2 class="cu-section-title mb-4">Cuánto sale y dónde se hace</h2>
       <VRow>
         <VCol cols="12" md="5">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
@@ -140,13 +140,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="RESIDENCY_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">¿Y me alcanza para vivir acá?</h2>
+      <h2 class="cu-block-title mb-3">¿Y me alcanza para vivir acá?</h2>
       <p class="text-medium-emphasis mb-3" style="max-width: 72ch">
         La otra mitad de la pregunta, con números en vez de impresiones.
       </p>
@@ -282,7 +282,7 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
 }
 .fee-l {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.65;

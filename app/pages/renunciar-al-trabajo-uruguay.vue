@@ -29,9 +29,7 @@
 
     <!-- Las partidas -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        Las cuatro partidas, y cuál es la única que perdés
-      </h2>
+      <h2 class="cu-section-title mb-2">Las cuatro partidas, y cuál es la única que perdés</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Creer que renunciar no paga nada sale de confundir la indemnización con toda la liquidación.
         Son cosas distintas: la indemnización es una de cuatro partidas, y las otras tres se cobran
@@ -73,7 +71,7 @@
 
     <!-- El plazo -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Desde cuándo podés reclamar, y qué se le suma</h2>
+      <h2 class="cu-section-title mb-2">Desde cuándo podés reclamar, y qué se le suma</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La pregunta «¿cuánto tienen para pagarme?» no tiene respuesta en la ley laboral, y esa es la
         respuesta honesta. El MTSS resuelve el vacío con el Código Civil, y de ahí salen estas tres
@@ -116,7 +114,7 @@
 
     <!-- Cómo verificar -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cómo revisar si el número que te dieron cierra</h2>
+      <h2 class="cu-section-title mb-2">Cómo revisar si el número que te dieron cierra</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los divisores con que se liquidan estas partidas son públicos: los publica el MTSS en su
         método de cálculo. Pedí el detalle por rubro y contrastá con estos tres.
@@ -170,7 +168,7 @@
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no te va a decir</h2>
+      <h2 class="cu-section-title mb-2">Lo que esta página no te va a decir</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Dos preguntas muy buscadas se quedan sin número acá, a propósito. Preferimos decirte que no
         lo encontramos antes que darte una cifra que alguien copió de otro lado.
@@ -192,7 +190,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-5">Preguntas frecuentes</h2>
       <FaqPanels :items="RENUNCIA_FAQ" />
     </section>
 
@@ -203,7 +201,7 @@
 
     <!-- Seguir por acá -->
     <section>
-      <h2 class="text-h5 font-weight-bold mb-5">Seguir por acá</h2>
+      <h2 class="cu-section-title mb-5">Seguir por acá</h2>
       <div class="related">
         <VCard
           v-for="l in RELATED"

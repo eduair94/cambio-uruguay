@@ -538,7 +538,7 @@ useHead(() => ({
 }
 .nb-subtitle {
   margin: 0 0 8px;
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
 }
 .nb-cards {
@@ -642,7 +642,7 @@ useHead(() => ({
 }
 .nb-budget h3 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
 }
 .nb-budget__n {

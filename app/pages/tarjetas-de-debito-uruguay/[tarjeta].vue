@@ -55,9 +55,7 @@
 
           <!-- What it costs abroad, field by field -->
           <section class="mb-8" aria-labelledby="tarjeta-costos">
-            <h2 id="tarjeta-costos" class="text-h5 font-weight-bold mb-3">
-              Qué cobra al comprar afuera
-            </h2>
+            <h2 id="tarjeta-costos" class="cu-section-title mb-3">Qué cobra al comprar afuera</h2>
             <dl class="entity-facts">
               <div v-for="fact in page.facts" :key="fact.label" class="entity-fact">
                 <dt>{{ fact.label }}</dt>
@@ -81,7 +79,7 @@
 
           <!-- The worked purchase, from the same estimateIntlCost() the index calculator runs -->
           <section v-if="page.example" class="mb-8" aria-labelledby="tarjeta-ejemplo">
-            <h2 id="tarjeta-ejemplo" class="text-h5 font-weight-bold mb-3">
+            <h2 id="tarjeta-ejemplo" class="cu-section-title mb-3">
               Una compra de {{ purchaseLabel }}, paso a paso
             </h2>
             <VTable class="entity-table cu-mobile-cards">
@@ -115,9 +113,7 @@
 
           <!-- Score: computed by the same rankedCards() the ranking renders -->
           <section class="mb-8" aria-labelledby="tarjeta-puntaje">
-            <h2 id="tarjeta-puntaje" class="text-h5 font-weight-bold mb-3">
-              Puntaje en el ranking
-            </h2>
+            <h2 id="tarjeta-puntaje" class="cu-section-title mb-3">Puntaje en el ranking</h2>
             <div class="entity-score-head mb-4">
               <div class="entity-score-num">
                 {{ page.overall }}<span class="entity-score-den">/100</span>
@@ -154,7 +150,7 @@
           </section>
 
           <section class="mb-8" aria-labelledby="tarjeta-rendimiento">
-            <h2 id="tarjeta-rendimiento" class="text-h5 font-weight-bold mb-3">¿El saldo rinde?</h2>
+            <h2 id="tarjeta-rendimiento" class="cu-section-title mb-3">¿El saldo rinde?</h2>
             <p class="text-body-1 entity-prose mb-0">
               <strong>{{ page.balanceYield.label }}.</strong> {{ page.balanceYield.detail }}
             </p>
@@ -166,7 +162,7 @@
           </section>
 
           <section class="mb-8" aria-labelledby="tarjeta-pros">
-            <h2 id="tarjeta-pros" class="text-h5 font-weight-bold mb-3">A favor y en contra</h2>
+            <h2 id="tarjeta-pros" class="cu-section-title mb-3">A favor y en contra</h2>
             <VRow>
               <VCol cols="12" md="6">
                 <VCard variant="flat" class="entity-card cu-panel pa-4 h-100">
@@ -191,7 +187,7 @@
           </section>
 
           <VCard v-if="page.discounts" variant="flat" class="entity-card cu-panel pa-5 mb-8">
-            <h2 class="text-subtitle-1 font-weight-bold mb-2">
+            <h2 class="cu-block-title mb-2">
               Dónde tiene descuentos {{ page.discounts.bankName }}
             </h2>
             <p class="text-body-2 entity-prose mt-0 mb-3">
@@ -222,7 +218,7 @@
           </VCard>
 
           <section v-if="page.comparisons.length" class="mb-8" aria-labelledby="tarjeta-vs">
-            <h2 id="tarjeta-vs" class="text-h5 font-weight-bold mb-2">
+            <h2 id="tarjeta-vs" class="cu-section-title mb-2">
               {{ page.name }} contra otras tarjetas
             </h2>
             <p class="text-body-2 text-medium-emphasis mt-0 mb-3">
@@ -244,9 +240,7 @@
           </section>
 
           <section v-if="page.siblings.length" class="mb-8" aria-labelledby="tarjeta-otras">
-            <h2 id="tarjeta-otras" class="text-h5 font-weight-bold mb-3">
-              Otras tarjetas para mirar
-            </h2>
+            <h2 id="tarjeta-otras" class="cu-section-title mb-3">Otras tarjetas para mirar</h2>
             <VRow dense>
               <VCol v-for="link in page.siblings" :key="link.to" cols="12" sm="6">
                 <VCard
@@ -271,7 +265,7 @@
           />
 
           <VCard variant="flat" class="entity-card cu-panel pa-5 mt-8 mb-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí comparando</h2>
+            <h2 class="cu-block-title mb-3">Seguí comparando</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
                 v-for="link in page.tools"
@@ -288,7 +282,7 @@
           </VCard>
 
           <VCard variant="flat" class="entity-card cu-panel pa-5 mb-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">
+            <h2 class="cu-block-title mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
@@ -428,7 +422,7 @@ useHead({
   flex-wrap: wrap;
 }
 .entity-score-num {
-  font-size: 2.6rem;
+  font-size: var(--cu-font-page);
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -455,7 +449,7 @@ useHead({
   }
 }
 .entity-fact dt {
-  font-size: 0.76rem;
+  font-size: var(--cu-font-label);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -469,7 +463,7 @@ useHead({
 }
 
 .entity-sublabel {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -478,7 +472,7 @@ useHead({
 .entity-bullets {
   padding-left: 1.1rem;
   line-height: 1.65;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 .entity-bullets li {
@@ -498,7 +492,7 @@ useHead({
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
 }
 .entity-link-list a:hover,
 .entity-link:hover {

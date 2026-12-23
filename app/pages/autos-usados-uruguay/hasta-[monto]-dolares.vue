@@ -34,7 +34,7 @@
       </header>
 
       <section v-if="data.models.length" class="mb-8">
-        <h2 class="text-h6 mb-2">Qué modelos se compran con {{ usd }}</h2>
+        <h2 class="cu-block-title mb-2">Qué modelos se compran con {{ usd }}</h2>
         <div class="budget-table">
           <VTable class="cu-mobile-cards" density="compact">
             <caption class="text-left text-body-2 text-medium-emphasis pb-2">
@@ -78,7 +78,7 @@
 
       <section class="mb-8">
         <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
-          <h2 class="text-h6 mb-0">Avisos vigentes hasta {{ usd }}</h2>
+          <h2 class="cu-block-title mb-0">Avisos vigentes hasta {{ usd }}</h2>
           <VBtn variant="text" class="cu-btn-flush" :to="directoryLink">
             Ver todos en el directorio
           </VBtn>
@@ -95,7 +95,7 @@
       </section>
 
       <section class="mb-8">
-        <h2 class="text-h6 mb-2">Qué revisar antes de comprar</h2>
+        <h2 class="cu-block-title mb-2">Qué revisar antes de comprar</h2>
         <ul class="budget-guides">
           <li v-for="guide in GUIDES" :key="guide.to">
             <NuxtLink :to="localePath(guide.to)">{{ guide.label }}</NuxtLink>
@@ -104,7 +104,7 @@
       </section>
 
       <section class="mb-8">
-        <h2 class="text-h6 mb-2">Otros presupuestos</h2>
+        <h2 class="cu-block-title mb-2">Otros presupuestos</h2>
         <div class="d-flex flex-wrap ga-2 mb-3">
           <VChip
             v-for="other in data.others"

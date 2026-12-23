@@ -23,7 +23,7 @@
     </VCard>
 
     <!-- The core confusion -->
-    <h2 class="section-heading mb-1">Primero: no es un solo registro</h2>
+    <h2 class="cu-block-title mb-1">Primero: no es un solo registro</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Mucha gente dice “estoy en el clearing” sin saber en cuál. Son dos cosas distintas, con reglas
       distintas.
@@ -100,7 +100,7 @@
     </p>
 
     <!-- What actually happens -->
-    <h2 class="section-heading mb-1">¿Qué pasa si estoy en clearing?</h2>
+    <h2 class="cu-block-title mb-1">¿Qué pasa si estoy en clearing?</h2>
     <p class="text-body-2 mb-4">
       Nadie te embarga ni te descuenta del sueldo por figurar. Lo que pasa es que te dicen que no: a
       una tarjeta, a un préstamo de banco, a casi todas las financieras y, a veces, a una garantía
@@ -130,7 +130,7 @@
     <VCard variant="flat" class="cta-card pa-5 pa-sm-6 mb-6">
       <div class="d-flex align-center ga-2 mb-2">
         <VIcon color="primary">mdi-file-search-outline</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">Paso 1: mirá tu situación real (gratis)</h2>
+        <h2 class="cu-block-title mb-0">Paso 1: mirá tu situación real (gratis)</h2>
       </div>
       <p class="text-body-2 mb-4">
         No pagues por “consultar tu clearing”. Podés verlo sin gastar un peso: el BCU online y
@@ -207,7 +207,7 @@
 
     <!-- BCU categories -->
     <VCard variant="flat" class="section-card pa-5 pa-sm-6 mb-6">
-      <h2 class="text-h6 font-weight-bold d-flex align-start ga-2 mb-1">
+      <h2 class="cu-block-title d-flex align-start ga-2 mb-1">
         <VIcon color="primary" class="mt-1">mdi-bank</VIcon>
         Las 7 categorías del BCU, de mejor a peor
       </h2>
@@ -243,7 +243,7 @@
 
     <!-- Rights -->
     <VCard variant="flat" class="section-card pa-5 pa-sm-6 mb-6">
-      <h2 class="text-h6 font-weight-bold d-flex align-start ga-2 mb-3">
+      <h2 class="cu-block-title d-flex align-start ga-2 mb-3">
         <VIcon color="primary" class="mt-1">mdi-scale-balance</VIcon>
         Tus derechos (Ley 18.331)
       </h2>
@@ -301,7 +301,7 @@
     </VCard>
 
     <!-- TOOL 1: payoff planner -->
-    <h2 class="section-heading mb-1">Paso 2: armá tu plan de salida</h2>
+    <h2 class="cu-block-title mb-1">Paso 2: armá tu plan de salida</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Cargá tus deudas y cuánto extra podés poner por mes. Te decimos cuándo quedás libre y cuánto
       te cuesta cada estrategia.
@@ -431,7 +431,7 @@
     </VCard>
 
     <!-- TOOL 2: real rate -->
-    <h2 class="section-heading mb-1">Paso 3: ¿qué tasa te están cobrando de verdad?</h2>
+    <h2 class="cu-block-title mb-1">Paso 3: ¿qué tasa te están cobrando de verdad?</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       La “tasa” del folleto casi nunca es la que pagás. Poné lo que te dieron y lo que devolvés, y
       sacamos la tasa efectiva real.
@@ -534,7 +534,7 @@
 
     <!-- Steps -->
     <VCard variant="flat" class="section-card pa-5 pa-sm-6 mb-6">
-      <h2 class="text-h6 font-weight-bold d-flex align-start ga-2 mb-3">
+      <h2 class="cu-block-title d-flex align-start ga-2 mb-3">
         <VIcon color="primary" class="mt-1">mdi-format-list-numbered</VIcon>
         Cómo salir, en concreto
       </h2>
@@ -561,7 +561,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="section-card pa-5 mb-6">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
@@ -788,11 +788,6 @@ useHead(() => ({
   margin-bottom: 0;
 }
 
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
 .section-card,
 .reg-card,
 .cta-card {
@@ -811,7 +806,7 @@ useHead(() => ({
 }
 .reg-list li,
 .rights li {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   margin-bottom: 6px;
 }
@@ -867,7 +862,7 @@ useHead(() => ({
 }
 
 .strategy-note {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   background: rgba(var(--v-theme-primary), 0.06);
   border-radius: 8px;
@@ -881,7 +876,7 @@ useHead(() => ({
   align-items: center;
   padding: 8px 0;
   border-bottom: 1px dashed rgba(var(--v-border-color), 0.16);
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
 }
 /* In a phone the month and the interest go under the name: side by side they ran past the card. */
 @media (max-width: 599.98px) {

@@ -24,7 +24,7 @@
 
     <!-- TL;DR -->
     <VCard variant="tonal" color="primary" class="pa-5 mb-6" rounded="lg">
-      <h2 class="text-h6 font-weight-bold mb-2">La respuesta corta</h2>
+      <h2 class="cu-block-title mb-2">La respuesta corta</h2>
       <p class="mb-2">
         ChauDeudas y MiDeuda no son estafa, pero rara vez son tu mejor opción: son plataformas de
         empresas de cobranza que te cobran gratis a vos porque le cobran al acreedor. Hacen —a
@@ -42,7 +42,7 @@
     </VCard>
 
     <section id="sueldo-y-deudas" aria-labelledby="sueldo-y-deudas-title">
-      <h2 id="sueldo-y-deudas-title" class="section-heading">
+      <h2 id="sueldo-y-deudas-title" class="cu-block-title section-heading">
         Si dejás de pagar, ¿pueden embargarte el sueldo?
       </h2>
 
@@ -124,7 +124,9 @@
     </section>
 
     <!-- 4 verdades / myths -->
-    <h2 class="section-heading">Antes de pagar un peso: 4 verdades que te ahorran plata</h2>
+    <h2 class="cu-block-title section-heading">
+      Antes de pagar un peso: 4 verdades que te ahorran plata
+    </h2>
     <VRow>
       <VCol v-for="m in DEBT_MYTHS" :key="m.myth" cols="12" md="6">
         <VCard class="pa-4 h-100" variant="outlined" rounded="lg">
@@ -136,7 +138,7 @@
     </VRow>
 
     <!-- Prescription tool -->
-    <h2 class="section-heading">¿Tu deuda pudo prescribir?</h2>
+    <h2 class="cu-block-title section-heading">¿Tu deuda pudo prescribir?</h2>
     <VCard variant="outlined" class="pa-4 mb-2" rounded="lg">
       <VRow align="center">
         <VCol cols="12" md="6">
@@ -183,7 +185,7 @@
     </VCard>
 
     <!-- Negotiation playbook -->
-    <h2 class="section-heading">Cómo negociar una quita vos mismo</h2>
+    <h2 class="cu-block-title section-heading">Cómo negociar una quita vos mismo</h2>
     <StepList class="mb-4">
       <StepListItem v-for="(s, i) in NEGOTIATION_STEPS" :key="s.title" :n="i + 1" :title="s.title">
         {{ s.detail }}
@@ -207,7 +209,7 @@
     </VAlert>
 
     <!-- Comparison table (computed rubric) -->
-    <h2 class="section-heading">Las plataformas, comparadas</h2>
+    <h2 class="cu-block-title section-heading">Las plataformas, comparadas</h2>
     <p class="mb-3 text-body-2 text-medium-emphasis">
       Puntaje 0–100 calculado con una rúbrica ponderada ({{
         RELIEF_RUBRIC.map(d => `${d.label} ${d.weight}\u00A0%`).join(' · ')
@@ -261,7 +263,7 @@
     </VExpansionPanels>
 
     <!-- Verdict by case -->
-    <h2 class="section-heading">Veredicto honesto, según tu caso</h2>
+    <h2 class="cu-block-title section-heading">Veredicto honesto, según tu caso</h2>
     <VRow>
       <VCol v-for="v in VERDICT_CASES" :key="v.situation" cols="12" md="6">
         <VAlert :type="verdictColor(v.tone)" variant="tonal" class="h-100" density="comfortable">
@@ -272,7 +274,7 @@
     </VRow>
 
     <!-- Credit rebuild -->
-    <h2 class="section-heading">Reconstruir tu historial crediticio</h2>
+    <h2 class="cu-block-title section-heading">Reconstruir tu historial crediticio</h2>
     <VRow>
       <VCol v-for="s in CREDIT_REBUILD_STEPS" :key="s.title" cols="12" md="6">
         <VCard class="pa-4 h-100" variant="outlined" rounded="lg">
@@ -305,7 +307,7 @@
     </VTable>
 
     <!-- Rights -->
-    <h2 class="section-heading">Tus derechos y dónde denunciar</h2>
+    <h2 class="cu-block-title section-heading">Tus derechos y dónde denunciar</h2>
     <VRow>
       <VCol cols="12" md="4">
         <VCard class="pa-4 h-100" variant="outlined" rounded="lg">
@@ -340,7 +342,7 @@
     </VRow>
 
     <!-- Sources + cross-links -->
-    <h2 class="section-heading">Fuentes</h2>
+    <h2 class="cu-block-title section-heading">Fuentes</h2>
     <VCard variant="outlined" class="pa-4 mb-6" rounded="lg">
       <ul class="mb-0">
         <li v-for="s in sources" :key="s.url">
@@ -601,7 +603,7 @@ useHead(() => ({
 }
 
 .hero-lead {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   opacity: 0.9;
   max-width: 60ch;
 }
@@ -640,8 +642,6 @@ useHead(() => ({
   margin-top: 0.5rem;
 }
 .section-heading {
-  font-size: 1.25rem;
-  font-weight: 750;
   margin: 2rem 0 1rem;
 }
 .cross-link {

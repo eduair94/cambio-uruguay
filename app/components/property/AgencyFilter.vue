@@ -28,7 +28,7 @@ const { t } = useI18n({ useScope: 'local', messages: propertyExperienceMessages 
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   text-underline-offset: 3px;
 }
 .agency-filter .v-btn {

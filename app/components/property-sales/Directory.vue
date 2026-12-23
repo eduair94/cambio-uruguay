@@ -135,7 +135,13 @@
           @update:min-yield="setMinYield"
         />
         <div class="sales-directory__result-head" :class="{ 'is-ranked': query.rent }">
-          <h2 id="sales-results" ref="resultsHeading" tabindex="-1" aria-live="polite">
+          <h2
+            id="sales-results"
+            ref="resultsHeading"
+            tabindex="-1"
+            aria-live="polite"
+            class="cu-block-title"
+          >
             {{
               savedEmpty
                 ? t('savedEmpty')
@@ -310,7 +316,7 @@
           class="my-6"
         />
         <section id="sales-coverage" class="sales-directory__coverage">
-          <h2>{{ t('coverage') }}</h2>
+          <h2 class="cu-block-title">{{ t('coverage') }}</h2>
           <p>{{ t('coverageText') }}</p>
           <p v-if="data?.coverage">
             {{ t('coverageCount', { n: propertySaleNumber(data.coverage.listings, locale) }) }}
@@ -926,7 +932,6 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   padding: 20px 0 16px;
 }
 .sales-directory__result-head h2 {
-  font-size: 1.1rem;
   scroll-margin-top: 140px;
 }
 /* 280 px: a 230 «Publicaciones más recientes» y «Mayor rentabilidad anual (%)» salían cortados. */
@@ -962,7 +967,7 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   gap: 16px;
   padding: 24px 0;
   flex-wrap: wrap;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .sales-directory__coverage {
   margin-top: var(--cu-block-gap);
@@ -970,9 +975,7 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.15);
   scroll-margin-top: 140px;
 }
-.sales-directory__coverage h2 {
-  font-size: 1.25rem;
-}
+
 .sales-directory__coverage p {
   font-size: 0.875rem;
   line-height: 1.7;
@@ -990,7 +993,7 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
 .sales-directory__coverage li {
   display: grid;
   gap: 4px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .sales-directory__coverage time {
   font-size: 0.75rem;
@@ -1097,7 +1100,7 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
     max-width: 360px;
   }
   .sales-directory__header > p {
-    font-size: 0.9rem;
+    font-size: var(--cu-font-list);
   }
 }
 @media (max-width: 599px) {

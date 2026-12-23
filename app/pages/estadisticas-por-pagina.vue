@@ -105,7 +105,7 @@
         </VCol>
       </VRow>
 
-      <h2 class="text-h6 mb-1">Dónde enfocarse</h2>
+      <h2 class="cu-block-title mb-1">Dónde enfocarse</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Armado con las cifras de abajo. El valor de una página es su base semanal por el
         multiplicador del tramo de su familia (contenido ×8, dato en vivo ×1, directorio ×0,2): es
@@ -133,7 +133,7 @@
         </VCol>
       </VRow>
 
-      <h2 class="text-h6 mb-3">Todas las páginas</h2>
+      <h2 class="cu-block-title mb-3">Todas las páginas</h2>
       <VRow dense class="mb-2">
         <VCol cols="12" md="4">
           <VTextField
@@ -279,7 +279,7 @@
         </VBtn>
       </div>
 
-      <h2 class="text-h6 mb-1">Familias</h2>
+      <h2 class="cu-block-title mb-1">Familias</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Las mismas familias que usan Search Console y el plan de ingreso. Una ficha suelta no dice
         nada; cien juntas dicen si la plantilla trae gente.
@@ -340,7 +340,7 @@
         </tbody>
       </VTable>
 
-      <h2 class="text-h6 mb-2">Cómo se calcula</h2>
+      <h2 class="cu-block-title mb-2">Cómo se calcula</h2>
       <ul class="text-body-2 pr-method mb-4">
         <li>
           <strong>Sólo visitas desde Uruguay.</strong> En septiembre de 2026 la mayoría de lo que

@@ -27,7 +27,7 @@ planner is client state only and never persists.
 
     <!-- ── Cuánto sale ───────────────────────────────────────────────────── -->
     <section id="canastas" class="equipar-section" aria-labelledby="canastas-title">
-      <h2 id="canastas-title">{{ c.quickTitle }}</h2>
+      <h2 id="canastas-title" class="cu-section-title">{{ c.quickTitle }}</h2>
       <p class="section-intro">{{ c.quickIntro }}</p>
 
       <p v-if="!baskets.length" class="cu-note">{{ c.noPrices }}</p>
@@ -65,7 +65,7 @@ planner is client state only and never persists.
 
     <!-- ── Qué comprar primero ───────────────────────────────────────────── -->
     <section id="ranking" class="equipar-section" aria-labelledby="ranking-title">
-      <h2 id="ranking-title">{{ c.tierTitle }}</h2>
+      <h2 id="ranking-title" class="cu-section-title">{{ c.tierTitle }}</h2>
       <p class="section-intro">{{ c.tierIntro }}</p>
 
       <div v-for="tier in EQUIPAR_TIERS" :key="tier" class="tier-block">
@@ -187,7 +187,7 @@ planner is client state only and never persists.
 
     <!-- ── Con lo que tengo ──────────────────────────────────────────────── -->
     <section id="calculadora" class="equipar-section" aria-labelledby="calc-title">
-      <h2 id="calc-title">{{ c.calcTitle }}</h2>
+      <h2 id="calc-title" class="cu-section-title">{{ c.calcTitle }}</h2>
       <p class="section-intro">{{ c.calcIntro }}</p>
 
       <div class="calc-controls">
@@ -272,7 +272,7 @@ planner is client state only and never persists.
 
     <!-- ── Lo que ningún precio dice ─────────────────────────────────────── -->
     <section id="consejos" class="equipar-section" aria-labelledby="notes-title">
-      <h2 id="notes-title">{{ c.notesTitle }}</h2>
+      <h2 id="notes-title" class="cu-section-title">{{ c.notesTitle }}</h2>
       <p class="section-intro">{{ c.notesIntro }}</p>
       <div class="notes-grid">
         <article v-for="note in c.notes" :key="note.title" class="note-card">
@@ -294,7 +294,7 @@ planner is client state only and never persists.
 
     <!-- ── De dónde salen los precios ────────────────────────────────────── -->
     <section id="metodo" class="equipar-section" aria-labelledby="method-title">
-      <h2 id="method-title">{{ c.methodTitle }}</h2>
+      <h2 id="method-title" class="cu-section-title">{{ c.methodTitle }}</h2>
       <p v-for="(paragraph, index) in c.method" :key="index" class="method-p">{{ paragraph }}</p>
 
       <CollapsibleSection v-if="runs.length" class="sources" :title="c.sourcesLabel">
@@ -310,7 +310,7 @@ planner is client state only and never persists.
     <FaqSection :items="faqItems" :heading="c.faqTitle" :expanded="true" />
 
     <section class="equipar-section related" aria-labelledby="related-title">
-      <h2 id="related-title">{{ c.relatedTitle }}</h2>
+      <h2 id="related-title" class="cu-section-title">{{ c.relatedTitle }}</h2>
       <ul class="related-list">
         <li v-for="link in c.related" :key="link.to">
           <NuxtLink :to="localePath(link.to)">{{ link.label }}</NuxtLink>
@@ -647,7 +647,6 @@ useHead(() => ({
   margin-top: var(--cu-section-gap);
 }
 .equipar-section h2 {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
   margin: 0;
 }
 .section-intro {

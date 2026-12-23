@@ -64,7 +64,7 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
     </section>
 
     <section class="tiendas-section" aria-labelledby="tabla-title">
-      <h2 id="tabla-title">Listado de tiendas</h2>
+      <h2 id="tabla-title" class="cu-section-title">Listado de tiendas</h2>
       <p class="section-intro">
         Orden alfabético. Tocá el nombre de una tienda con ficha propia para ver su detalle.
       </p>
@@ -355,11 +355,10 @@ useHead(() => ({
 }
 .tiendas-section h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
 }
 .section-intro {
   max-width: 68ch;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   opacity: 0.85;
 }
 .tiendas-table {
@@ -370,6 +369,6 @@ useHead(() => ({
 }
 /* La nota cu-note, un punto más chica: va debajo de los filtros, no en el cuerpo. */
 .empty-note {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 </style>

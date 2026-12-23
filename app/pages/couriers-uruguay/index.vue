@@ -65,7 +65,7 @@
 
     <!-- Comparison -->
     <VCard variant="elevated" class="couriers-card cu-panel pa-4 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-1">Comparativa de couriers (puerta a puerta)</h2>
+      <h2 class="cu-block-title mb-1">Comparativa de couriers (puerta a puerta)</h2>
       <p class="text-caption text-grey-lighten-1 mb-4">
         Los couriers cobran por escalas de peso; el valor por kg es la escala de paquete chico.
         Donde figura «Consultar», el courier cotiza desde su propio sitio. Mirá las notas y el sitio
@@ -202,7 +202,7 @@
 
     <!-- Correo Uruguayo: the postal channel most guides forget -->
     <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-2">¿Y si llega por el Correo Uruguayo?</h2>
+      <h2 class="cu-block-title mb-2">¿Y si llega por el Correo Uruguayo?</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-3">
         No todo llega por un courier privado. El envío estándar o gratis de AliExpress,
         <NuxtLink
@@ -235,7 +235,7 @@
 
     <!-- Other options -->
     <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Otras opciones</h2>
+      <h2 class="cu-block-title mb-3">Otras opciones</h2>
       <ul class="couriers-other">
         <li v-for="o in otherOptions" :key="o.name">
           <a
@@ -252,7 +252,7 @@
 
     <!-- Antes de comprar: this page used to dead-end into just the calculator -->
     <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Antes de comprar</h2>
+      <h2 class="cu-block-title mb-3">Antes de comprar</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="link in relatedPages"
@@ -287,7 +287,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="couriers-section cu-panel mt-4 pa-5">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
       </h2>
@@ -303,7 +303,7 @@
 
     <!-- CTA -->
     <VCard class="cu-callout mt-6 pa-6 text-center" variant="flat">
-      <h2 class="text-h6 font-weight-bold mb-2 text-white">¿Cuánto vas a pagar de impuestos?</h2>
+      <h2 class="cu-block-title mb-2 text-white">¿Cuánto vas a pagar de impuestos?</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">
         Usá la calculadora de impuestos de importación: franquicia anual de US$ 800, el IVA con su
         mínimo de US$ 20 por envío y el flete del courier por separado.
@@ -619,7 +619,7 @@ useHead(() => ({
 .couriers-other li,
 .couriers-sources li {
   margin-bottom: 0.4rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   color: rgba(255, 255, 255, 0.78);
   line-height: 1.6;
 }
@@ -668,7 +668,7 @@ useHead(() => ({
 
 .courier-specs dd {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
   color: rgba(255, 255, 255, 0.85);
 }

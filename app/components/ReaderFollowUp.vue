@@ -4,7 +4,7 @@
          cuenta, y la pregunta nombra a quién le serviría según el tema (shareAudienceFor). -->
     <div v-if="shareHere" class="reader-followup-share">
       <div>
-        <h2>{{ shareTitle }}</h2>
+        <h2 class="cu-block-title">{{ shareTitle }}</h2>
         <p>{{ t('readerFollowUp.shareLead') }}</p>
       </div>
       <ShareButtons label variant="outlined" color="primary" placement="content_end" />
@@ -27,7 +27,9 @@
         aria-labelledby="reader-followup-title"
         data-testid="account-invitation"
       >
-        <h2 id="reader-followup-title">{{ t('readerFollowUp.accountTitle') }}</h2>
+        <h2 id="reader-followup-title" class="cu-block-title">
+          {{ t('readerFollowUp.accountTitle') }}
+        </h2>
         <!-- Con sesión: al panel de alertas. Sin sesión: la alerta por correo, sin cuenta
              (GuestRateAlert, pedido del 1/12/2026), y Google queda como la vía con favoritos y push. -->
         <template v-if="auth.isLoggedIn">
@@ -161,8 +163,6 @@ watch(
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.12);
 }
 .reader-followup h2 {
-  font-size: 1rem;
-  line-height: 1.5;
   margin: 0;
 }
 .reader-followup p {

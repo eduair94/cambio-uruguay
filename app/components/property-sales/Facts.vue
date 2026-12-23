@@ -70,7 +70,7 @@ const money = (amount: number, currency: 'USD' | 'UYU') =>
 }
 .sale-facts .sale-facts__expenses {
   margin-top: 8px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .sale-facts .sale-facts__grid {
   display: grid;
@@ -83,7 +83,7 @@ const money = (amount: number, currency: 'USD' | 'UYU') =>
   color: rgba(var(--v-theme-on-surface), 0.7);
 }
 .sale-facts__grid dd {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
   overflow-wrap: anywhere;
 }

@@ -2,7 +2,7 @@
   <article class="agency-card">
     <div class="agency-card__identity">
       <p class="agency-card__source">{{ source }}</p>
-      <h2>
+      <h2 class="cu-block-title">
         <NuxtLink :to="localePath(agencyPath(item.agency.key))">{{ item.agency.name }}</NuxtLink>
       </h2>
       <p>{{ item.departments.join(' · ') }}</p>
@@ -59,7 +59,6 @@ const source = computed(
   margin: 4px 0 0;
 }
 .agency-card h2 {
-  font-size: 1.125rem;
   margin: 4px 0;
   overflow-wrap: anywhere;
 }

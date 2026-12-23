@@ -25,7 +25,7 @@
 
     <!-- Powers -->
     <section id="puede" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Lo que puede y lo que no</h2>
+      <h2 class="cu-section-title mb-4">Lo que puede y lo que no</h2>
       <VRow>
         <VCol cols="12" md="6">
           <div class="text-overline mb-3">Puede</div>
@@ -82,7 +82,7 @@
 
     <!-- Levers -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las dos palancas que casi nadie usa</h2>
+      <h2 class="cu-section-title mb-2">Las dos palancas que casi nadie usa</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Están en la misma ley que todos citan y aparecen poco. Las dos actúan en el momento en que
         la mayoría afloja.
@@ -101,7 +101,7 @@
 
     <!-- In store -->
     <section id="local" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Compraste en el local</h2>
+      <h2 class="cu-section-title mb-2">Compraste en el local</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Acá está el malentendido más repetido: el arrepentimiento de cinco días es de la compra a
         distancia, no del mostrador.
@@ -142,7 +142,7 @@
 
     <!-- Abusive clauses -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">La letra chica que no vale</h2>
+      <h2 class="cu-section-title mb-2">La letra chica que no vale</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <p class="mb-0">{{ ABUSIVE_CLAUSE_RULE }}</p>
       </VCard>
@@ -156,7 +156,7 @@
 
     <!-- Steps -->
     <section id="reclamo" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Cómo se hace el reclamo</h2>
+      <h2 class="cu-section-title mb-4">Cómo se hace el reclamo</h2>
       <StepList class="mb-4">
         <StepListItem v-for="s in DEFENSE_STEPS" :key="s.n" :n="s.n" :title="s.title">
           <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
@@ -214,13 +214,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="DEFENSE_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/derechos-consumidor-compras-online')">
           Comprar online: tus derechos

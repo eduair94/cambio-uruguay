@@ -23,7 +23,7 @@
     <section class="mb-6" data-testid="bps-calendario">
       <template v-if="calendars.length">
         <div v-for="(month, index) in calendars" :key="month.month" :class="{ 'mt-6': index > 0 }">
-          <h2 class="text-h6 font-weight-bold mb-2">Cuándo paga el BPS en {{ month.label }}</h2>
+          <h2 class="cu-block-title mb-2">Cuándo paga el BPS en {{ month.label }}</h2>
           <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
             Lo de pasivos y activos es el pago que corresponde a {{ month.paysFor }}. Donde hay dos
             fechas, la segunda es el último día en que queda habilitado el cobro.
@@ -74,7 +74,7 @@
         </div>
       </template>
       <template v-else>
-        <h2 class="text-h6 font-weight-bold mb-2">Las fechas de este mes</h2>
+        <h2 class="cu-block-title mb-2">Las fechas de este mes</h2>
         <p class="text-body-2 text-medium-emphasis mb-0" style="max-width: 68ch">
           Todavía no cargamos acá el calendario de este mes: está en el
           <a
@@ -91,7 +91,7 @@
 
     <!-- El año entero, de la resolución del Directorio: lo que se busca para planificar -->
     <section v-if="year.length > 1" class="mb-6" data-testid="bps-calendario-anual">
-      <h2 class="text-h6 font-weight-bold mb-2">Las fechas de cobro del BPS en {{ YEAR }}</h2>
+      <h2 class="cu-block-title mb-2">Las fechas de cobro del BPS en {{ YEAR }}</h2>
       <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
         El Directorio del BPS aprobó el 24 de noviembre de 2026 las fechas de pago de pasivos y
         activos de todo {{ YEAR }} (R.D. 40-56/2026). Por banco o dinero electrónico se cobra el día
@@ -123,7 +123,7 @@
     </section>
 
     <!-- El SMS, que es la vía más rápida -->
-    <h2 class="text-h6 font-weight-bold mb-2">Averiguá tu fecha por SMS</h2>
+    <h2 class="cu-block-title mb-2">Averiguá tu fecha por SMS</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       Es la vía que no necesita ni computadora ni datos. Escribí tu cédula y te armamos el texto
       exacto que hay que mandar al <strong>1997</strong>.
@@ -173,7 +173,7 @@
     </VRow>
 
     <!-- Las cuatro vías -->
-    <h2 class="text-h6 font-weight-bold mb-2">Las cuatro vías para consultar</h2>
+    <h2 class="cu-block-title mb-2">Las cuatro vías para consultar</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -207,7 +207,7 @@
     </div>
 
     <!-- El mecanismo -->
-    <h2 class="text-h6 font-weight-bold mb-2">Tres reglas que no cambian</h2>
+    <h2 class="cu-block-title mb-2">Tres reglas que no cambian</h2>
     <VRow class="mb-6">
       <VCol v-for="rule in RULES" :key="rule.title" cols="12" md="4">
         <VCard variant="flat" class="cu-surface pa-4 h-100">
@@ -218,7 +218,7 @@
     </VRow>
 
     <!-- Dónde -->
-    <h2 class="text-h6 font-weight-bold mb-2">Dónde se cobra</h2>
+    <h2 class="cu-block-title mb-2">Dónde se cobra</h2>
     <div class="table-wrap mb-4">
       <VTable density="comfortable" class="cu-mobile-cards">
         <tbody>
@@ -256,7 +256,7 @@
          Sin esto el componente emite un SEGUNDO nodo FAQPage con las mismas preguntas. -->
     <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" expanded />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale esto</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Todo lo de arriba está contrastado contra el propio BPS. Última lectura: {{ verifiedAt }}.
       Cada mes se muestra hasta que termina.
@@ -267,7 +267,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/suplemento-solidario-bps')" class="cu-link">
         Suplemento solidario del BPS
@@ -461,7 +461,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;

@@ -272,7 +272,7 @@ const sourceLabel = (url: string): string => {
   font-size: 0.875rem;
 }
 .sol-row__name {
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;

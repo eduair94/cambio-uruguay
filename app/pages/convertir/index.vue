@@ -15,7 +15,7 @@
       </PageHead>
 
       <section v-for="group in groups" :key="group.key" class="mb-8">
-        <h2 class="text-h6 font-weight-bold mb-4 d-flex align-center">
+        <h2 class="cu-block-title mb-4 d-flex align-center">
           <VIcon start color="primary">mdi-swap-horizontal</VIcon>
           {{ group.label }}
         </h2>
@@ -34,7 +34,7 @@
       </section>
 
       <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
-        <h2 class="text-h6 font-weight-bold mb-2 text-white">Compará todas las casas de cambio</h2>
+        <h2 class="cu-block-title mb-2 text-white">Compará todas las casas de cambio</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">
           Mirá el detalle de compra y venta por casa antes de operar.
         </p>

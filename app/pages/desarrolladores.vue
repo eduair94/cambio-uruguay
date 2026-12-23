@@ -128,7 +128,7 @@ npm run dev</code></pre>
           <div class="flex-grow-1">
             <div class="d-flex align-center ga-2 mb-1">
               <VIcon>mdi-database-export-outline</VIcon>
-              <h2 class="text-subtitle-1 font-weight-bold">{{ t('openData.nav') }}</h2>
+              <h2 class="cu-block-title">{{ t('openData.nav') }}</h2>
             </div>
             <code class="text-body-2 dev-wrap">GET /api/datos/mercado/actual?mercado=alquiler</code>
           </div>
@@ -149,7 +149,7 @@ npm run dev</code></pre>
           <div class="flex-grow-1">
             <div class="d-flex align-center ga-2 mb-1">
               <VIcon>mdi-swap-horizontal-circle-outline</VIcon>
-              <h2 class="text-subtitle-1 font-weight-bold">Tipo de cambio en Odoo</h2>
+              <h2 class="cu-block-title">Tipo de cambio en Odoo</h2>
             </div>
             <p class="text-body-2 mb-0">
               Un módulo gratuito que guarda cada día en Odoo la cotización del BROU o de la casa de
@@ -171,7 +171,7 @@ npm run dev</code></pre>
       <VCard variant="tonal" color="primary" class="pa-4 mt-4">
         <div class="d-flex align-center ga-2 mb-1">
           <VIcon>mdi-puzzle-outline</VIcon>
-          <h2 class="text-subtitle-1 font-weight-bold">Agent Skill para Claude y otros agentes</h2>
+          <h2 class="cu-block-title">Agent Skill para Claude y otros agentes</h2>
         </div>
         <p class="text-body-2 mb-3">
           Un skill con un script en Python, sin clave ni dependencias: le enseña a Claude, Codex,
@@ -206,7 +206,7 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
       <VCard id="rss" variant="outlined" class="rss-card pa-4 mt-4">
         <div class="d-flex align-center ga-2 mb-1">
           <VIcon color="deep-orange-darken-2">mdi-rss</VIcon>
-          <h2 class="text-subtitle-1 font-weight-bold">Feeds RSS</h2>
+          <h2 class="cu-block-title">Feeds RSS</h2>
         </div>
         <p class="text-body-2 mb-3">
           Para enterarte de lo nuevo sin entrar al sitio: en un lector de RSS (Feedly, Inoreader,
@@ -253,7 +253,7 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
         <div class="d-flex flex-column flex-md-row align-md-center ga-3">
           <div class="flex-grow-1 d-flex align-center ga-2">
             <VIcon>mdi-account-group-outline</VIcon>
-            <h2 class="text-subtitle-1 font-weight-bold">{{ t('showcase.nav') }}</h2>
+            <h2 class="cu-block-title">{{ t('showcase.nav') }}</h2>
           </div>
           <VBtn
             :to="localePath('/quienes-usan-cambio-uruguay')"
@@ -271,7 +271,7 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
           <div class="flex-grow-1">
             <div class="d-flex align-center ga-2 mb-1">
               <VIcon color="primary">mdi-layers-triple</VIcon>
-              <h2 class="text-subtitle-1 font-weight-bold">
+              <h2 class="cu-block-title">
                 {{ t('preferentialRates.developerTitle') }}
               </h2>
             </div>
@@ -319,7 +319,7 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
 
       <VDivider class="my-8" />
 
-      <h2 class="text-h5 font-weight-bold mb-1">{{ t('dev.reference') }}</h2>
+      <h2 class="cu-section-title mb-1">{{ t('dev.reference') }}</h2>
       <p class="text-body-2 text-medium-emphasis mb-0">{{ t('dev.referenceText') }}</p>
     </VContainer>
 
@@ -476,7 +476,7 @@ useHead(() => ({
   border-radius: 8px;
   background: rgba(127, 127, 127, 0.12);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   white-space: nowrap;
 }
 :deep(.dev-mono input) {

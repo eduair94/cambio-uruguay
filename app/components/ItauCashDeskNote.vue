@@ -1,6 +1,6 @@
 <template>
   <VCard variant="outlined" class="pa-4 pa-md-5" data-testid="itau-cash-desk">
-    <h2 class="text-subtitle-1 font-weight-bold mb-2">{{ heading }}</h2>
+    <h2 class="cu-block-title mb-2">{{ heading }}</h2>
     <p class="text-body-2 mb-2">{{ body }}</p>
     <p class="text-caption text-medium-emphasis mb-1">
       La tabla de abajo sale del padrón del BCU, que no dice qué sucursal tiene caja. Antes de ir a

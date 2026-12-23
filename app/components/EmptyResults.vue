@@ -145,7 +145,7 @@ function countText(count: number): string {
 
 .empty-results__title {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.3;
   text-wrap: balance;
@@ -154,7 +154,7 @@ function countText(count: number): string {
 .empty-results__text {
   margin: 0;
   max-width: 60ch;
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   text-wrap: pretty;

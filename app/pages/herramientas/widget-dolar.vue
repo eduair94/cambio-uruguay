@@ -151,7 +151,7 @@
     </VCard>
 
     <template #content>
-      <h2 class="text-h6 font-weight-bold mb-3">¿Cómo funciona?</h2>
+      <h2 class="cu-block-title mb-3">¿Cómo funciona?</h2>
       <p class="text-body-2 mb-3">
         El widget es un recuadro con las cotizaciones del día en Uruguay (compra y venta) tomadas en
         vivo de más de 40 casas de cambio y bancos. Lo agregás a tu web pegando una línea de código
@@ -286,7 +286,7 @@ const faq = [
 
 .embed-code :deep(textarea) {
   font-family: 'Roboto Mono', ui-monospace, monospace;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
 }
 </style>

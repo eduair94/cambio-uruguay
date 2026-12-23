@@ -23,9 +23,7 @@
 
     <!-- The counterintuitive fact -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        El 19,5&nbsp;% que todos citan no está donde se cree
-      </h2>
+      <h2 class="cu-section-title mb-2">El 19,5&nbsp;% que todos citan no está donde se cree</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         El Censo {{ CENSUS_YEAR }} relevó
         <strong>{{ formatInt(TOTAL_DWELLINGS) }} viviendas</strong> en el país y encontró un
@@ -74,7 +72,7 @@
 
     <!-- Why vacant -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Y las que están vacías, por qué lo están?</h2>
+      <h2 class="cu-section-title mb-2">¿Y las que están vacías, por qué lo están?</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Acá se ve que Montevideo y Maldonado son mercados distintos: en la capital la vivienda vacía
         está mayormente <strong>ofrecida</strong>; en Maldonado está <strong>cerrada</strong>
@@ -113,7 +111,7 @@
 
     <!-- The incentive -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué premia exactamente el régimen</h2>
+      <h2 class="cu-section-title mb-2">Qué premia exactamente el régimen</h2>
       <p class="mb-5" style="max-width: 72ch">
         La Ley 18.795 promueve la inversión privada en vivienda con exoneraciones tributarias. Vale
         la pena mirar sobre qué actúan: <strong>sobre el impuesto que paga el propietario</strong>,
@@ -142,13 +140,13 @@
 
     <!-- Answers -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Las preguntas, una por una</h2>
+      <h2 class="cu-section-title mb-4">Las preguntas, una por una</h2>
       <FaqPanels :items="HOUSING_ANSWERS" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Si lo tuyo es alquilar o comprar</h2>
+      <h2 class="cu-block-title mb-3">Si lo tuyo es alquilar o comprar</h2>
       <RowList>
         <RowItem :to="localePath('/alquilar-en-uruguay')"> Guía para alquilar </RowItem>
         <RowItem :to="localePath('/alquilar-estando-en-clearing')">
@@ -280,7 +278,7 @@ useHead(() => ({
 }
 
 .benefit-h {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.65;

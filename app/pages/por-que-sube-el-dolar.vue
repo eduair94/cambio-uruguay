@@ -20,7 +20,7 @@
         />
 
         <VCard variant="elevated" class="pa-5 mb-5" elevation="4">
-          <h2 class="text-h6 font-weight-bold d-flex align-center ga-2 mb-1">
+          <h2 class="cu-block-title d-flex align-center ga-2 mb-1">
             <VIcon size="20" color="primary" icon="mdi-chart-line" />
             {{ t('porQueDolar.chartTitle') }}
           </h2>
@@ -67,7 +67,7 @@
         />
 
         <VCard class="pa-5 mb-5" variant="flat">
-          <h2 class="text-subtitle-1 font-weight-bold mb-2">
+          <h2 class="cu-block-title mb-2">
             {{ t('porQueDolar.methodologyTitle') }}
           </h2>
           <p class="text-body-2 text-medium-emphasis mb-3">

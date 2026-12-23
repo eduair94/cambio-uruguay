@@ -28,7 +28,7 @@
 
     <!-- La idea central -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-3">Lo que confunde a todo el mundo</h2>
+      <h2 class="cu-block-title mb-3">Lo que confunde a todo el mundo</h2>
       <p class="text-body-2 mb-3">
         La pregunta suele llegar como “gano distinto cada mes, ¿me van a aceptar?”. La variabilidad
         se resuelve sola: el certificado que reemplaza al recibo de sueldo declara tus ingresos
@@ -46,7 +46,7 @@
 
     <!-- Comparativa -->
     <section class="mb-6" aria-labelledby="opciones-title">
-      <h2 id="opciones-title" class="text-h6 font-weight-bold mb-1">
+      <h2 id="opciones-title" class="cu-block-title mb-1">
         Qué sirve y qué no, sin recibo de sueldo
       </h2>
       <p class="text-body-2 text-medium-emphasis mt-3 mb-3">
@@ -120,9 +120,7 @@
 
     <!-- Cómo volverse certificable -->
     <section class="mb-6" aria-labelledby="pasos-title">
-      <h2 id="pasos-title" class="text-h6 font-weight-bold mb-1">
-        Si hoy no podés probar ingresos
-      </h2>
+      <h2 id="pasos-title" class="cu-block-title mb-1">Si hoy no podés probar ingresos</h2>
       <p class="text-body-2 text-medium-emphasis mt-3 mb-3">
         No es una lista de consejos: es la secuencia que te convierte en alguien a quien una
         garantía puede evaluar. Toma unos tres meses, que es la antigüedad mínima que pide el
@@ -143,7 +141,7 @@
 
     <!-- FAQ -->
     <section class="mb-6" aria-labelledby="faq-title">
-      <h2 id="faq-title" class="text-h6 font-weight-bold mb-3">Preguntas concretas</h2>
+      <h2 id="faq-title" class="cu-block-title mb-3">Preguntas concretas</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="f in NOPAYSLIP_FAQ" :key="f.q">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
@@ -166,7 +164,7 @@
 
     <!-- Seguí leyendo -->
     <VCard variant="outlined" class="pa-4">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
+      <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
       <ul class="related">
         <li>
           <NuxtLink :to="localePath('/alquilar-en-uruguay')">

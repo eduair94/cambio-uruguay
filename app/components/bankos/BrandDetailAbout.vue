@@ -3,7 +3,7 @@
        Todo sale de la ficha que el backend arma desde el sitio PROPIO del comercio; sin ficha, la
        sección no se dibuja (nada de fotos de relleno). -->
   <section v-if="info" ref="root" class="brand-about" aria-labelledby="brand-about-title">
-    <h2 id="brand-about-title" class="text-h6 font-weight-bold mb-2">De qué se trata {{ name }}</h2>
+    <h2 id="brand-about-title" class="cu-block-title mb-2">De qué se trata {{ name }}</h2>
 
     <div v-if="visibleImages.length" class="brand-about__gallery mb-4">
       <figure v-for="img in visibleImages" :key="img.url" class="brand-about__figure">

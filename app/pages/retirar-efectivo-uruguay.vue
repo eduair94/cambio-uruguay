@@ -31,7 +31,7 @@
 
     <!-- TL;DR quick answer -->
     <VCard class="withdraw-tldr cu-panel pa-4 pa-sm-5 mb-4" variant="flat">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start size="small" color="primary">mdi-lightning-bolt</VIcon>{{ c.ui.tldrTitle }}
       </h2>
       <ul class="withdraw-tldr-list">
@@ -53,7 +53,7 @@
     <!-- Prose sections, with the network table and zone directory interleaved -->
     <template v-for="section in c.sections" :key="section.id">
       <VCard variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
-        <h2 :id="section.id" class="text-h6 font-weight-bold mb-3">{{ section.heading }}</h2>
+        <h2 :id="section.id" class="cu-block-title mb-3">{{ section.heading }}</h2>
         <p
           v-for="(p, i) in section.paragraphs"
           :key="i"
@@ -131,7 +131,7 @@
 
       <!-- Tourist-zone directory (after the DCC section, before casas de cambio) -->
       <VCard v-if="section.id === 'dcc'" variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
-        <h2 class="text-h6 font-weight-bold mb-2">{{ c.ui.zonesTitle }}</h2>
+        <h2 class="cu-block-title mb-2">{{ c.ui.zonesTitle }}</h2>
         <p class="text-caption text-grey-lighten-1 mb-4">{{ c.ui.zonesIntro }}</p>
         <VRow>
           <VCol v-for="zone in c.zones" :key="zone.id" cols="12" md="6">
@@ -170,7 +170,7 @@
 
     <!-- Step by step -->
     <VCard variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
-      <h2 class="text-h6 font-weight-bold mb-3">{{ c.ui.stepsTitle }}</h2>
+      <h2 class="cu-block-title mb-3">{{ c.ui.stepsTitle }}</h2>
       <StepList>
         <StepListItem v-for="(step, i) in c.steps" :key="i" :n="i + 1" :title="step.name">
           <span class="text-grey-lighten-1">{{ step.text }}</span>
@@ -180,13 +180,13 @@
 
     <!-- FAQ -->
     <VCard variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
-      <h2 class="text-h6 font-weight-bold mb-3">{{ c.ui.faqTitle }}</h2>
+      <h2 class="cu-block-title mb-3">{{ c.ui.faqTitle }}</h2>
       <FaqPanels :items="c.faq" />
     </VCard>
 
     <!-- CTA -->
     <VCard class="cu-callout mb-4 pa-6 text-center" variant="flat">
-      <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ c.ui.ctaTitle }}</h2>
+      <h2 class="cu-block-title mb-2 text-white">{{ c.ui.ctaTitle }}</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">{{ c.ui.ctaText }}</p>
       <div class="cu-actions justify-center">
         <VBtn :to="localePath('/comparar')" color="primary" variant="elevated" class="cu-cta-btn">
@@ -205,7 +205,7 @@
 
     <!-- Related links -->
     <VCard variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">{{ c.ui.relatedTitle }}</h2>
+      <h2 class="cu-block-title mb-3">{{ c.ui.relatedTitle }}</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="link in c.related"
@@ -223,7 +223,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="withdraw-section cu-panel pa-5">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>{{ c.ui.sourcesTitle }}
       </h2>
       <ul class="withdraw-sources cu-links">
@@ -441,7 +441,7 @@ useHead(() => ({
 
 .withdraw-zone-tips li,
 .withdraw-sources li {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .withdraw-table :deep(td),
@@ -464,7 +464,7 @@ useHead(() => ({
   font-weight: 700;
   color: var(--cu-success-ink);
   white-space: nowrap;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 
 .withdraw-zone {

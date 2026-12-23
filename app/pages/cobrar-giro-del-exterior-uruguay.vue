@@ -53,7 +53,7 @@
         </VAlert>
 
         <section v-for="group in groups" :key="group.verdict" class="mb-6">
-          <h2 class="group-title text-h6 font-weight-bold mb-1">{{ group.title }}</h2>
+          <h2 class="cu-block-title group-title mb-1">{{ group.title }}</h2>
           <p class="group-note text-body-2 text-medium-emphasis mb-3">{{ group.note }}</p>
 
           <VRow dense>
@@ -95,7 +95,7 @@
 
         <VCard class="mb-5" variant="outlined">
           <VCardText class="pa-5">
-            <h2 class="tips-title text-h6 font-weight-bold mb-0">Antes de ir al mostrador</h2>
+            <h2 class="cu-block-title tips-title mb-0">Antes de ir al mostrador</h2>
             <ul class="tips-list text-body-2 mb-0">
               <li>
                 Llamá a la sucursal y confirmá que ese local paga giros. Una casa puede ser agente y
@@ -124,7 +124,7 @@
 
         <VCard variant="outlined">
           <VCardText class="pa-5">
-            <h2 class="next-title text-h6 font-weight-bold mb-0">Seguir por acá</h2>
+            <h2 class="cu-block-title next-title mb-0">Seguir por acá</h2>
             <ul class="next-list text-body-2 mb-0">
               <li>
                 <NuxtLink :to="localePath('/casas-de-cambio')"

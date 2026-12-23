@@ -193,7 +193,7 @@ const shown = computed(() =>
   padding: 4px 12px;
   border-radius: 16px;
   background: rgba(var(--v-theme-link), 0.12);
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   font-weight: 600;
   line-height: 20px;
   overflow-wrap: anywhere;

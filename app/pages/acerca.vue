@@ -22,7 +22,7 @@
       <article class="about-content">
         <!-- ¿Qué es Cambio Uruguay? -->
         <section class="about-section">
-          <h2>{{ t('acerca.whatTitle') }}</h2>
+          <h2 class="cu-section-title">{{ t('acerca.whatTitle') }}</h2>
           <p class="about-prose">
             Cambio Uruguay es una plataforma independiente y gratuita para comparar la cotización
             del dólar y otras divisas en más de 40 casas de cambio de Uruguay, en un solo lugar y en
@@ -39,7 +39,7 @@
 
         <!-- Cómo obtenemos los datos -->
         <section class="about-section">
-          <h2>{{ t('acerca.dataTitle') }}</h2>
+          <h2 class="cu-section-title">{{ t('acerca.dataTitle') }}</h2>
           <p class="about-prose">
             Los datos provienen del Banco Central del Uruguay (BCU), la autoridad que regula y
             publica la información del mercado cambiario, complementados con las cotizaciones que
@@ -69,7 +69,7 @@
 
         <!-- Frecuencia de actualización -->
         <section class="about-section">
-          <h2>{{ t('acerca.freqTitle') }}</h2>
+          <h2 class="cu-section-title">{{ t('acerca.freqTitle') }}</h2>
           <p class="about-prose">
             Las cotizaciones se actualizan aproximadamente cada 10 minutos durante el horario de
             actividad del mercado. Eso significa que la foto que ves es muy cercana al mercado en
@@ -81,7 +81,7 @@
 
         <!-- Fuentes -->
         <section id="fuentes" class="about-section">
-          <h2>{{ t('acerca.sourcesTitle') }}</h2>
+          <h2 class="cu-section-title">{{ t('acerca.sourcesTitle') }}</h2>
           <p class="about-prose">
             Trabajamos con fuentes oficiales y públicas del mercado uruguayo:
           </p>
@@ -103,7 +103,7 @@
 
         <!-- Quién está detrás -->
         <section id="autor" class="about-section">
-          <h2>{{ t('acerca.authorTitle') }}</h2>
+          <h2 class="cu-section-title">{{ t('acerca.authorTitle') }}</h2>
           <p class="about-prose">
             Cambio Uruguay fue creado y es mantenido por
             <a
@@ -133,7 +133,7 @@
                prueba, y por eso son capturas y nada más (ver utils/archiveHistory.ts). -->
           <div class="about-track__head">
             <div class="about-track__intro">
-              <h2>{{ t('acerca.archiveTitle') }}</h2>
+              <h2 class="cu-section-title">{{ t('acerca.archiveTitle') }}</h2>
               <p class="about-since">
                 <strong class="about-since__figure">{{ timeOnlineLabel }}</strong>
                 <span class="about-since__caption">
@@ -225,7 +225,7 @@
 
         <!-- Independencia y gratuidad -->
         <section class="about-section">
-          <h2>{{ t('acerca.independenceTitle') }}</h2>
+          <h2 class="cu-section-title">{{ t('acerca.independenceTitle') }}</h2>
           <p class="about-prose">
             Cambio Uruguay es independiente y gratuito. No cobramos por mostrar las cotizaciones ni
             priorizamos a ninguna casa de cambio a cambio de dinero: el orden lo determina siempre
@@ -243,7 +243,7 @@
 
         <!-- Insertá el widget (embeddable iframe -> backlinks) -->
         <section id="widget" class="about-section">
-          <h2>{{ t('acerca.embedTitle') }}</h2>
+          <h2 class="cu-section-title">{{ t('acerca.embedTitle') }}</h2>
           <p class="about-prose">
             {{ t('acerca.embedText') }}
           </p>
@@ -295,13 +295,15 @@
 
         <!-- Disclaimer -->
         <aside class="about-disclaimer" aria-labelledby="about-disclaimer-title">
-          <h2 id="about-disclaimer-title">{{ t('acerca.disclaimerTitle') }}</h2>
+          <h2 id="about-disclaimer-title" class="cu-block-title">
+            {{ t('acerca.disclaimerTitle') }}
+          </h2>
           <p>{{ t('acerca.disclaimerText') }}</p>
         </aside>
 
         <!-- CTA + internal links -->
         <section class="about-cta">
-          <h2>{{ t('acerca.ctaTitle') }}</h2>
+          <h2 class="cu-section-title">{{ t('acerca.ctaTitle') }}</h2>
           <p>{{ t('acerca.ctaText') }}</p>
           <div class="about-actions cu-actions">
             <VBtn :to="localePath('/')" color="primary" variant="elevated">
@@ -591,10 +593,6 @@ useHead({
 
 .about-content h2 {
   margin-bottom: 16px;
-  font-size: clamp(1.35rem, 3cqi, 1.75rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
   text-wrap: balance;
 }
 
@@ -807,7 +805,6 @@ useHead({
 
 .about-disclaimer h2 {
   margin-bottom: 8px;
-  font-size: 1rem;
 }
 
 .about-disclaimer p,

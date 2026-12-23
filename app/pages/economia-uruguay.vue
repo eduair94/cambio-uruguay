@@ -48,7 +48,7 @@
 
       <!-- News grouped by topic -->
       <section v-for="g in groups" :id="g.topic" :key="g.topic" class="mb-8 economia-topic">
-        <h2 class="text-h6 font-weight-bold mb-3 economia-topic-title">
+        <h2 class="cu-block-title mb-3 economia-topic-title">
           <VIcon start size="small" color="primary">{{ topicIcon(g.topic) }}</VIcon>
           {{ t(`economia.topics.${g.topic}`) }}
         </h2>
@@ -134,7 +134,7 @@
 
       <!-- CTA back to comparator -->
       <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
-        <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ t('economia.ctaTitle') }}</h2>
+        <h2 class="cu-block-title mb-2 text-white">{{ t('economia.ctaTitle') }}</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">{{ t('economia.ctaText') }}</p>
         <VBtn :to="localePath('/')" color="primary" variant="elevated">
           <VIcon start>mdi-chart-line</VIcon>
@@ -377,7 +377,7 @@ useHead(() => ({
 }
 .ai-briefing-content :deep(em) {
   color: rgba(255, 255, 255, 0.6);
-  font-size: 0.86em;
+  font-size: var(--cu-font-list);
 }
 .ai-briefing-content :deep(ul),
 .ai-briefing-content :deep(ol) {

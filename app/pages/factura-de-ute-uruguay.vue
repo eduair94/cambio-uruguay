@@ -42,7 +42,7 @@
 
     <!-- Comparator -->
     <section id="comparador" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Qué tarifa te conviene?</h2>
+      <h2 class="cu-section-title mb-2">¿Qué tarifa te conviene?</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Todos arrancan en Tarifa Residencial Simple: nadie está en doble o triple horario sin
         haberlo pedido. Poné tu consumo real (está en la factura, en kWh) y cuánto de eso cae en las
@@ -189,7 +189,7 @@
 
     <!-- Bill anatomy -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Tu factura, renglón por renglón</h2>
+      <h2 class="cu-section-title mb-2">Tu factura, renglón por renglón</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Con los datos que pusiste arriba, en
         <strong>{{ comparison.simple.tariff.name }}</strong
@@ -238,7 +238,7 @@
 
     <!-- Bands -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Las franjas horarias, sin vueltas</h2>
+      <h2 class="cu-section-title mb-4">Las franjas horarias, sin vueltas</h2>
       <VRow>
         <VCol cols="12" md="4">
           <VCard variant="flat" class="band-card cu-panel pa-5 h-100 is-punta">
@@ -269,7 +269,7 @@
 
     <!-- Levers -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que de verdad la baja</h2>
+      <h2 class="cu-section-title mb-2">Lo que de verdad la baja</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Ordenado por plata ahorrada sobre esfuerzo. Cada una dice también cuándo
         <em>no</em> sirve. Si pensás en generar tu propia energía, el
@@ -297,7 +297,7 @@
 
     <!-- Discount -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Te toca la bonificación del 40 %?</h2>
+      <h2 class="cu-section-title mb-2">¿Te toca la bonificación del 40 %?</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Es para jubilados del BPS que cobran prima por edad y para becarios del Fondo de
         Solidaridad. Con tus datos de arriba, las dos condiciones medibles dan así:
@@ -316,7 +316,7 @@
 
     <!-- Water -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         Y el agua: el mismo metro cúbico se paga dos veces, pero no en todos lados igual
       </h2>
       <p class="mb-4" style="max-width: 72ch">
@@ -409,7 +409,7 @@
     <!-- Plan Redondo: ventana de compras 1/9/2026–31/3/2027 — revisar y retirar o actualizar
          después del 31/3/2027. -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         Plan Redondo: $&nbsp;2.500 o $&nbsp;5.000 de descuento por un electrodoméstico eficiente
       </h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
@@ -441,9 +441,7 @@
 
     <!-- Power outage claims and compensation -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        Corte de luz: cómo reclamar y qué compensación hay
-      </h2>
+      <h2 class="cu-section-title mb-2">Corte de luz: cómo reclamar y qué compensación hay</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Primero el reclamo va a UTE. Las compensaciones por calidad del servicio son otra cosa: no
         se piden, se descuentan solas cuando tu zona incumple los indicadores de URSEA.
@@ -509,7 +507,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="BILLS_FAQ" />
     </section>
 
@@ -695,7 +693,7 @@ useHead(() => ({
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .bracket-h {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.65;
@@ -732,7 +730,7 @@ useHead(() => ({
   border-color: rgba(var(--v-theme-success), 0.5);
 }
 .band-h {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.65;
@@ -743,7 +741,7 @@ useHead(() => ({
   margin-bottom: 0.5rem;
 }
 .band-n span {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   font-weight: 400;
   opacity: 0.7;
 }

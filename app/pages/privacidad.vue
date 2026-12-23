@@ -30,7 +30,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">1. Responsable</h2>
+            <h2 class="cu-section-title mb-3">1. Responsable</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               El responsable del sitio es el equipo de Cambio Uruguay. Para cualquier consulta sobre
               privacidad, o para ejercer los derechos de la sección 6, escribinos por correo:
@@ -42,7 +42,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">2. Datos que recopilamos</h2>
+            <h2 class="cu-section-title mb-3">2. Datos que recopilamos</h2>
             <ul class="legal-list cu-prose text-body-1 text-grey-lighten-1">
               <li>
                 <strong>Datos de uso y dispositivo:</strong> qué páginas visitás (con su dirección
@@ -224,7 +224,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">3. Cómo usamos los datos</h2>
+            <h2 class="cu-section-title mb-3">3. Cómo usamos los datos</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               Usamos la información para operar y mejorar el sitio, medir qué se usa, mostrar
               publicidad (personalizada, salvo que la rechaces o estés en Europa sin haberla
@@ -234,7 +234,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">4. Cookies y servicios de terceros</h2>
+            <h2 class="cu-section-title mb-3">4. Cookies y servicios de terceros</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1 mb-3">
               Usamos dos cookies propias: <code>cu_consent</code>, que guarda tu decisión sobre
               cookies durante un año, y <code>dc_state</code>, que dura diez minutos y sólo existe
@@ -437,7 +437,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">5. Base legal y conservación</h2>
+            <h2 class="cu-section-title mb-3">5. Base legal y conservación</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               En el Espacio Económico Europeo, el Reino Unido y Suiza, usamos las cookies de
               analítica y de publicidad sobre la base de tu consentimiento, que das con «Aceptar» y
@@ -478,7 +478,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">6. Tus derechos y opciones</h2>
+            <h2 class="cu-section-title mb-3">6. Tus derechos y opciones</h2>
             <ul class="legal-list cu-prose text-body-1 text-grey-lighten-1">
               <li>Aceptar o rechazar cookies desde el banner o el enlace «Configurar cookies».</li>
               <li>Bloquear o borrar cookies desde la configuración de tu navegador.</li>
@@ -510,7 +510,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">7. Dónde se procesan tus datos</h2>
+            <h2 class="cu-section-title mb-3">7. Dónde se procesan tus datos</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               Nuestro servidor y la base de datos de las cuentas están en Canadá; la de cotizaciones
               y la de las claves de la API, en Estados Unidos. Varios de los servicios de la sección
@@ -525,7 +525,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">8. Menores</h2>
+            <h2 class="cu-section-title mb-3">8. Menores</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               El sitio no está dirigido a menores de 13 años y no recopilamos datos de ellos de
               forma consciente.
@@ -533,7 +533,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">9. Cambios</h2>
+            <h2 class="cu-section-title mb-3">9. Cambios</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               Podemos actualizar esta política. Publicaremos los cambios en esta página con su nueva
               fecha de actualización.

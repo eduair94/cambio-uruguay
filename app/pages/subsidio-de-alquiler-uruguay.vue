@@ -62,7 +62,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
 
           <!-- 1. El tope de alquiler: el número que decide si una vivienda entra -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">El tope de alquiler, por dormitorios</h2>
+            <h2 class="cu-section-title mb-3">El tope de alquiler, por dormitorios</h2>
             <p class="text-body-1 subsidy-prose mb-4">
               Es un tope de la vivienda, no de lo que vas a pagar vos: la ficha lo publica como un
               precio que no se supera. Sirve para una cosa muy concreta, y es la única cuenta que
@@ -100,9 +100,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
 
           <!-- 2. El ingreso del hogar: tiene piso, y eso sorprende -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
-              El ingreso del hogar: hay techo y hay piso
-            </h2>
+            <h2 class="cu-section-title mb-3">El ingreso del hogar: hay techo y hay piso</h2>
             <p class="text-body-1 subsidy-prose mb-4">
               El techo sube con la cantidad de integrantes, como en todos los programas del MVOT. Lo
               que no se espera es el piso:
@@ -131,7 +129,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
 
           <!-- 3. El hallazgo: la tabla general no es la que rige -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
+            <h2 class="cu-section-title mb-3">
               Ojo: la tabla de arriba no es la que rige en un llamado
             </h2>
             <p class="text-body-1 subsidy-prose mb-4">
@@ -185,7 +183,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
 
           <!-- 4. A quién va dirigido y qué piden -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">A quién va dirigido</h2>
+            <h2 class="cu-section-title mb-3">A quién va dirigido</h2>
             <ul class="subsidy-list mb-5">
               <li v-for="group in priorityGroups" :key="group">{{ group }}</li>
             </ul>
@@ -217,7 +215,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
 
           <!-- 5. Lo que no publicamos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Tres cosas que acá no vas a encontrar</h2>
+            <h2 class="cu-section-title mb-3">Tres cosas que acá no vas a encontrar</h2>
             <p class="text-body-1 subsidy-prose mb-4">
               Porque no las pudimos sostener con una fuente oficial vigente, y una cifra sin fuente
               en una decisión de vivienda es peor que ninguna.
@@ -234,13 +232,13 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
           <AdSlot placement="in-article" class="mb-6" />
           <!-- 6. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
           <!-- 7. Fuentes y vecinos -->
           <section class="mb-4">
-            <h2 class="text-h5 font-weight-bold mb-3">Fuentes</h2>
+            <h2 class="cu-section-title mb-3">Fuentes</h2>
             <ul class="subsidy-list mb-6">
               <li v-for="source in sources" :key="source.id">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{

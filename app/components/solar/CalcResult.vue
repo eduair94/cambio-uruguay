@@ -6,7 +6,7 @@
       :class="`solar-verdict--${headline.tone}`"
       data-testid="solar-veredicto"
     >
-      <h2 class="solar-verdict__title">
+      <h2 class="cu-section-title solar-verdict__title">
         <VIcon :icon="headline.icon" size="28" aria-hidden="true" class="solar-verdict__icon" />
         {{ headline.title }}
       </h2>
@@ -147,9 +147,6 @@ const tariffTip = computed(() =>
   align-items: center;
   gap: 10px;
   margin: 0 0 8px;
-  font-size: var(--cu-font-stat);
-  font-weight: 700;
-  line-height: 1.25;
 }
 
 .solar-verdict__icon {

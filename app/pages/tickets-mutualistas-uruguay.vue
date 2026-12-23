@@ -51,7 +51,12 @@ sin animaciones que retrasen la consulta. Se hereda el sistema visual existente.
       </div>
       <p class="base-notice pa-4 mb-6">{{ t('mutualistaCosts.baseNotice') }}</p>
 
-      <h2 id="tarifario-title" ref="resultHeading" tabindex="-1" class="section-title mb-2">
+      <h2
+        id="tarifario-title"
+        ref="resultHeading"
+        tabindex="-1"
+        class="cu-section-title section-title mb-2"
+      >
         {{ institution.name }} · {{ t('mutualistaCosts.resultTitle') }}
       </h2>
       <p class="mb-3">{{ selectedConceptLabel }}</p>
@@ -123,14 +128,16 @@ sin animaciones que retrasen la consulta. Se hereda el sistema visual existente.
     </section>
 
     <section class="explanation-section reading-width" aria-labelledby="extras-title">
-      <h2 id="extras-title" class="section-title mb-3">{{ t('mutualistaCosts.extraTitle') }}</h2>
+      <h2 id="extras-title" class="cu-section-title section-title mb-3">
+        {{ t('mutualistaCosts.extraTitle') }}
+      </h2>
       <p class="mb-5">{{ t('mutualistaCosts.extraBody') }}</p>
       <h3 class="text-h6 font-weight-bold mb-2">{{ t('mutualistaCosts.exampleTitle') }}</h3>
       <p class="mb-0">{{ t('mutualistaCosts.exampleBody') }}</p>
     </section>
 
     <section aria-labelledby="comparison-title" class="comparison-section">
-      <h2 id="comparison-title" class="section-title mb-3">
+      <h2 id="comparison-title" class="cu-section-title section-title mb-3">
         {{ t('mutualistaCosts.comparisonTitle') }}
       </h2>
       <p class="reading-width mb-5">{{ t('mutualistaCosts.comparisonIntro') }}</p>
@@ -187,7 +194,9 @@ sin animaciones que retrasen la consulta. Se hereda el sistema visual existente.
     </section>
 
     <section aria-labelledby="source-title" class="sources-section reading-width">
-      <h2 id="source-title" class="section-title mb-3">{{ t('mutualistaCosts.limitsTitle') }}</h2>
+      <h2 id="source-title" class="cu-section-title section-title mb-3">
+        {{ t('mutualistaCosts.limitsTitle') }}
+      </h2>
       <p class="mb-3">{{ t('mutualistaCosts.limitsBody') }}</p>
       <p class="mb-4">{{ t('mutualistaCosts.sourceLanguage') }}</p>
       <dl class="source-dates mb-5">
@@ -215,7 +224,9 @@ sin animaciones que retrasen la consulta. Se hereda el sistema visual existente.
     </section>
 
     <section class="next-step reading-width" aria-labelledby="next-title">
-      <h2 id="next-title" class="section-title mb-3">{{ t('mutualistaCosts.nextTitle') }}</h2>
+      <h2 id="next-title" class="cu-section-title section-title mb-3">
+        {{ t('mutualistaCosts.nextTitle') }}
+      </h2>
       <p class="mb-4">{{ t('mutualistaCosts.nextBody') }}</p>
       <ContentTaskLinks
         :label="t('mutualistaCosts.navLabel')"
@@ -419,9 +430,6 @@ useHead(() => ({
   font-weight: 600;
 }
 .section-title {
-  font-size: clamp(1.25rem, 3vw, 1.55rem);
-  line-height: 1.3;
-  font-weight: 750;
   text-wrap: balance;
 }
 .reading-width {
@@ -447,7 +455,7 @@ useHead(() => ({
   max-width: 27ch;
   margin-top: 6px;
   margin-inline-start: auto;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
 }
 .contradiction {
@@ -455,7 +463,7 @@ useHead(() => ({
 }
 .source-cell {
   overflow-wrap: anywhere;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
 }
 .maximum-note {
   padding-top: 16px;

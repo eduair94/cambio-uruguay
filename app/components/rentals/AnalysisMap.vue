@@ -6,7 +6,7 @@
     data-testid="rental-analysis-map"
   >
     <header class="analysis-map__header">
-      <h2 id="analysis-map-title">{{ t('title') }}</h2>
+      <h2 id="analysis-map-title" class="cu-section-title">{{ t('title') }}</h2>
       <p>{{ t('intro') }}</p>
     </header>
     <div v-if="!inMontevideo" class="analysis-map__notice">
@@ -677,12 +677,9 @@ onBeforeUnmount(() => {
     margin: 0;
   }
 }
-.analysis-map h2 {
-  font-size: 1.5rem;
-  line-height: 1.35;
-}
+
 .analysis-map h3 {
-  font-size: 1.2rem;
+  font-size: var(--cu-font-title);
   line-height: 1.4;
 }
 .analysis-map p {
@@ -739,10 +736,10 @@ onBeforeUnmount(() => {
 }
 .analysis-map__legend {
   margin-top: 16px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .analysis-map__legend p {
-  font-size: 0.76rem;
+  font-size: var(--cu-font-label);
   margin-top: 7px;
 }
 .analysis-map__scale {
@@ -838,7 +835,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
   text-decoration: var(--cu-link-line);
   text-align: left;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
 }
 .analysis-map__link:hover {
@@ -869,7 +866,7 @@ onBeforeUnmount(() => {
   align-items: center;
   min-height: 44px;
   margin-top: 18px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 @media (max-width: 959px) {
   .analysis-map__layout.has-detail {
@@ -884,9 +881,7 @@ onBeforeUnmount(() => {
   .analysis-map {
     padding: 16px 12px;
   }
-  .analysis-map h2 {
-    font-size: 1.25rem;
-  }
+
   .analysis-map__controls {
     flex-direction: column;
     align-items: stretch;

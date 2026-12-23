@@ -46,7 +46,7 @@
                   formatDate(post.date)
                 }}</span>
               </div>
-              <h2 class="text-subtitle-1 font-weight-bold mb-2 post-title">{{ post.title }}</h2>
+              <h2 class="cu-block-title mb-2">{{ post.title }}</h2>
               <p class="text-body-2 text-grey-lighten-1 mb-3 post-summary">{{ post.summary }}</p>
               <div class="mt-auto">
                 <span class="text-caption text-link font-weight-medium">
@@ -61,7 +61,7 @@
       <!-- Empty state -->
       <VCard v-else variant="flat" class="text-center pa-10 empty-box cu-panel">
         <VIcon size="64" color="grey-lighten-1" class="mb-4">mdi-newspaper-variant-outline</VIcon>
-        <h2 class="text-h6 mb-2">El blog se está poniendo al día</h2>
+        <h2 class="cu-block-title mb-2">El blog se está poniendo al día</h2>
         <p class="text-body-2 text-grey-lighten-1">
           Los análisis diarios aparecerán aquí. Volvé en unos minutos.
         </p>
@@ -72,7 +72,7 @@
       <VCard class="medium-section my-8 pa-6" variant="flat">
         <div class="d-flex align-center ga-2 mb-2">
           <VIcon>$medium</VIcon>
-          <h2 class="text-h6 font-weight-bold mb-0">{{ $t('mediumPosts.title') }}</h2>
+          <h2 class="cu-block-title mb-0">{{ $t('mediumPosts.title') }}</h2>
         </div>
         <p class="text-body-2 text-medium-emphasis mb-4">{{ $t('mediumPosts.subtitle') }}</p>
         <div class="d-flex flex-wrap ga-2 cu-actions">
@@ -95,7 +95,7 @@
 
       <!-- CTA -->
       <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
-        <h2 class="text-h6 font-weight-bold mb-2">Mirá la cotización en tiempo real</h2>
+        <h2 class="cu-block-title mb-2">Mirá la cotización en tiempo real</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Compará el dólar en más de 40 casas de cambio o leé las noticias del día.
         </p>
@@ -216,9 +216,7 @@ useHead({
   text-decoration: none;
   transition: box-shadow 0.2s ease;
 }
-.post-title {
-  line-height: 1.4;
-}
+
 .post-summary {
   line-height: 1.6;
 }

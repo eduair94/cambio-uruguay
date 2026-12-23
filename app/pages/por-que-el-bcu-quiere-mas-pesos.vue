@@ -52,7 +52,7 @@
     </VCard>
 
     <!-- Veredicto -->
-    <h2 id="respuesta" class="section-heading" style="scroll-margin-top: 90px">
+    <h2 id="respuesta" class="cu-block-title section-heading" style="scroll-margin-top: 90px">
       Veredicto: parcialmente correcto, pero mal planteado
     </h2>
     <p class="mb-4 text-body-1" style="opacity: 0.9">
@@ -99,7 +99,7 @@
     </p>
 
     <!-- El mecanismo -->
-    <h2 class="section-heading">¿Qué problema económico intenta resolver?</h2>
+    <h2 class="cu-block-title section-heading">¿Qué problema económico intenta resolver?</h2>
     <p class="mb-4 text-body-1" style="opacity: 0.9">
       Los bancos prestan, en gran medida, en la moneda en la que consiguen depósitos. Si reciben
       muchos dólares y pocos pesos, el crédito en pesos queda más escaso y suele ser más caro. Eso
@@ -126,7 +126,7 @@
     </VAlert>
 
     <!-- Beneficios -->
-    <h2 class="section-heading">¿Cómo podría beneficiar a la población?</h2>
+    <h2 class="cu-block-title section-heading">¿Cómo podría beneficiar a la población?</h2>
     <p class="mb-4 text-body-1" style="opacity: 0.9">
       "Podría" es la palabra importante: los beneficios dependen de que el menor costo bancario se
       traduzca en mejores productos, exista competencia y la inflación siga anclada.
@@ -154,7 +154,7 @@
     </VCard>
 
     <!-- Chequeo de argumentos -->
-    <h2 class="section-heading">Cuatro afirmaciones del debate, puestas a prueba</h2>
+    <h2 class="cu-block-title section-heading">Cuatro afirmaciones del debate, puestas a prueba</h2>
     <VRow>
       <VCol v-for="claim in claims" :key="claim.title" cols="12">
         <VCard variant="outlined" rounded="lg" class="pa-5">
@@ -178,7 +178,7 @@
     </VRow>
 
     <!-- Costos y salvaguardas -->
-    <h2 class="section-heading">La desdolarización también puede salir mal</h2>
+    <h2 class="cu-block-title section-heading">La desdolarización también puede salir mal</h2>
     <p class="mb-4 text-body-1" style="opacity: 0.9">
       La literatura internacional advierte que una desdolarización abrupta o coercitiva puede sacar
       ahorro del sistema financiero o trasladar riesgos a otras partes. Por eso importa tanto el
@@ -213,7 +213,7 @@
     </VAlert>
 
     <!-- Qué cambia en la práctica -->
-    <h2 class="section-heading">Las medidas concretas, sin jerga</h2>
+    <h2 class="cu-block-title section-heading">Las medidas concretas, sin jerga</h2>
     <VRow>
       <VCol v-for="m in measures" :key="m.title" cols="12" md="4">
         <VCard variant="outlined" rounded="lg" class="pa-5 h-100">
@@ -235,7 +235,7 @@
     </VRow>
 
     <!-- Conclusión -->
-    <h2 class="section-heading">Entonces, ¿a quién le creemos?</h2>
+    <h2 class="cu-block-title section-heading">Entonces, ¿a quién le creemos?</h2>
     <VCard variant="tonal" color="primary" rounded="lg" class="pa-5 pa-md-6 mb-6">
       <p class="mb-3">
         A ninguna narrativa completa. El argumento técnico del BCU es sólido en su núcleo: una
@@ -254,7 +254,7 @@
     </VCard>
 
     <!-- Fuentes -->
-    <h2 class="section-heading">Fuentes y metodología</h2>
+    <h2 class="cu-block-title section-heading">Fuentes y metodología</h2>
     <p class="text-caption text-medium-emphasis mb-3">
       Priorizamos normas y comunicados del BCU para saber qué decidió; FMI y BID para contrastar el
       diagnóstico. Las declaraciones del BCU prueban su intención declarada, no prueban por sí solas
@@ -284,7 +284,7 @@
     </VCard>
 
     <!-- Enlaces relacionados -->
-    <h2 class="section-heading">Seguí leyendo</h2>
+    <h2 class="cu-block-title section-heading">Seguí leyendo</h2>
     <VRow>
       <VCol cols="12" md="4">
         <NuxtLink :to="localePath('/por-que-sube-el-dolar')" class="cross-link pa-4 h-100">
@@ -631,23 +631,21 @@ defineOgImageComponent('Cambio', {
 }
 
 .hero-lead {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   opacity: 0.9;
   max-width: 65ch;
 }
 .section-heading {
-  font-size: 1.25rem;
-  font-weight: 750;
   margin: 2.25rem 0 1rem;
 }
 .stat-num {
-  font-size: clamp(1.25rem, 3vw, 1.7rem);
+  font-size: var(--cu-font-section);
   font-weight: 800;
   line-height: 1.1;
   color: var(--cu-primary-ink);
 }
 .src-link {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .src-link:hover {
   text-decoration: var(--cu-link-hover, underline);

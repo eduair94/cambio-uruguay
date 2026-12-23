@@ -214,7 +214,7 @@ function onLink(linkKind: 'channel' | 'page') {
 
 .own-video__hook {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.3;
   text-wrap: balance;
@@ -245,7 +245,7 @@ function onLink(linkKind: 'channel' | 'page') {
   }
 
   .own-video__hook {
-    font-size: 1.125rem;
+    font-size: var(--cu-font-lead);
   }
 }
 

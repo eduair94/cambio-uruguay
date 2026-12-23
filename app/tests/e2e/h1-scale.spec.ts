@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Every page's H1 is drawn at one of the three title roles of DESIGN.md ("The One Scale Rule").
+// Every page's H1 and H2s are drawn at the title roles of DESIGN.md ("The One Scale Rule").
 // `tests/unit/typeScale.test.ts` reads the class in the source; this reads the size the browser
 // ends up with, where a page rule or a Vuetify utility can still win over the class.
 // With `TABLE_AUDIT_SHOTS=1` (the `shots` input of the e2e workflow) it also visits templates that
@@ -17,6 +17,15 @@ const SIZE: Record<Role, (width: number) => number> = {
   page: width => Math.min(40, Math.max(24.8, width * 0.044)),
   section: width => Math.min(28, Math.max(21.6, width * 0.03)),
   content: width => Math.min(34, Math.max(24, width * 0.03)),
+}
+
+/** The same for the H2s, by class: a page's own `h2` rule must not resize one. */
+const H2_SIZE: Record<string, (width: number) => number[]> = {
+  'cu-section-title': width => [SIZE.section(width)],
+  'cu-content-title': width => [SIZE.content(width)],
+  // 16 px in the results bar of a directory on a phone, next to its buttons.
+  'cu-block-title': width => (width < 600 ? [20, 16] : [20]),
+  'cu-eyebrow': () => [12],
 }
 
 /** One page per template that draws from the bundle, without a database. */
@@ -105,6 +114,18 @@ for (const { width, theme } of [
         overflow: document.documentElement.scrollWidth - innerWidth,
       }))
       expect(drawn.size).toBeCloseTo(SIZE[role](width), 0)
+      const headings = await page.locator('h2:visible:not(.d-sr-only)').evaluateAll(els =>
+        els.map(el => ({
+          text: (el.textContent ?? '').trim().slice(0, 60),
+          classes: [...el.classList],
+          size: parseFloat(getComputedStyle(el).fontSize),
+        }))
+      )
+      const offScale = headings.filter(({ classes, size }) => {
+        const role = classes.find(name => name in H2_SIZE)
+        return !role || !H2_SIZE[role]!(width).some(step => Math.abs(size - step) < 0.6)
+      })
+      expect(offScale).toEqual([])
       expect(drawn.overflow).toBeLessThanOrEqual(0)
     })
   }

@@ -37,7 +37,7 @@
 
           <!-- 1. La cuenta, con las clases de quien lee -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cuánto suman las tasas de tu registro</h2>
+            <h2 class="cu-section-title mb-3">Cuánto suman las tasas de tu registro</h2>
             <VCard variant="flat" class="cu-panel pa-4">
               <VRow dense>
                 <VCol cols="12" sm="6">
@@ -108,7 +108,7 @@
 
           <!-- 2. La tabla -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">La tabla de tasas de marcas</h2>
+            <h2 class="cu-section-title mb-3">La tabla de tasas de marcas</h2>
             <DataTableTools
               :headers="feeHeaders"
               noun="tasas"
@@ -133,7 +133,7 @@
 
           <!-- 3. Lo que ya no se paga -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Dos tasas que ya no se cobran</h2>
+            <h2 class="cu-section-title mb-3">Dos tasas que ya no se cobran</h2>
             <p class="text-body-1 trm-lead">
               Es lo que más se publica mal sobre este trámite: los resúmenes siguen listando la
               búsqueda de antecedentes y la publicación en el Boletín como dos costos del registro,
@@ -154,7 +154,7 @@
 
           <!-- 4. Los plazos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Los plazos que fija la ley</h2>
+            <h2 class="cu-section-title mb-3">Los plazos que fija la ley</h2>
             <ul class="trm-list text-body-1">
               <li>
                 <strong>Dura {{ TRADEMARK_TERM_YEARS }} años</strong> y es indefinidamente renovable
@@ -190,7 +190,7 @@
 
           <!-- 5. Pyme -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">El descuento Pyme</h2>
+            <h2 class="cu-section-title mb-3">El descuento Pyme</h2>
             <p class="text-body-1 trm-lead">
               La página del trámite declara un
               <strong
@@ -212,7 +212,7 @@
 
           <!-- 6. Cómo se hace -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cómo se presenta</h2>
+            <h2 class="cu-section-title mb-3">Cómo se presenta</h2>
             <ul class="trm-list text-body-1">
               <li>
                 Es <strong>en línea</strong>, por el sistema de presentación del MIEM, con usuario
@@ -252,7 +252,7 @@
 
           <!-- 7. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
@@ -262,7 +262,7 @@
           <VDivider class="mb-4" />
 
           <section>
-            <h2 class="text-h6 font-weight-bold mb-3">Seguí por acá</h2>
+            <h2 class="cu-block-title mb-3">Seguí por acá</h2>
             <ul class="trm-list">
               <li>
                 <NuxtLink :to="localePath('/que-empresa-abrir-uruguay')">

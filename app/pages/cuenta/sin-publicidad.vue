@@ -232,7 +232,7 @@
         <p class="sin-publicidad__founder-eyebrow">
           Oferta de lanzamiento · {{ founderSpotsText(founder) }}
         </p>
-        <h2 id="founder-title" class="sin-publicidad__founder-title">
+        <h2 id="founder-title" class="cu-block-title sin-publicidad__founder-title">
           Socio fundador: sin anuncios por
           <s class="sin-publicidad__was"><span class="d-sr-only">antes </span>{{ monthlyWas }}</s>
           {{ founderPriceText }} al mes
@@ -547,7 +547,7 @@
     </div>
 
     <section class="cu-gap-above sin-publicidad__why" aria-labelledby="sp-why">
-      <h2 id="sp-why" class="text-h6 font-weight-bold mb-3">Por qué aportar</h2>
+      <h2 id="sp-why" class="cu-block-title mb-3">Por qué aportar</h2>
       <p class="text-body-1">
         Cambio Uruguay es gratis y se sostiene con los anuncios: las cotizaciones de más de 40 casas
         de cambio, las herramientas, las alertas y los directorios siguen gratis para todos, aportes
@@ -557,7 +557,7 @@
     </section>
 
     <section v-if="summary?.donations.length" class="cu-gap-above" aria-labelledby="sp-history">
-      <h2 id="sp-history" class="text-h6 font-weight-bold mb-3">Tus aportes</h2>
+      <h2 id="sp-history" class="cu-block-title mb-3">Tus aportes</h2>
       <VTable density="comfortable" class="cu-mobile-cards sin-publicidad__table">
         <thead>
           <tr>
@@ -581,7 +581,7 @@
     </section>
 
     <section class="cu-gap-above sin-publicidad__faq" aria-labelledby="sp-faq">
-      <h2 id="sp-faq" class="text-h6 font-weight-bold mb-3">Preguntas</h2>
+      <h2 id="sp-faq" class="cu-block-title mb-3">Preguntas</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel title="¿Es una suscripción?">
           <VExpansionPanelText>
@@ -1355,16 +1355,13 @@ watch(
 .sin-publicidad__founder-eyebrow {
   margin: 0;
   color: var(--cu-primary-ink);
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 
 .sin-publicidad__founder-title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.35;
 }
 
 .sin-publicidad__was {
@@ -1396,7 +1393,7 @@ watch(
 .sin-publicidad__founder-meta {
   margin: 0;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
 }
 
 .sin-publicidad__founder-cta {
@@ -1555,20 +1552,20 @@ watch(
 }
 
 .sin-publicidad__plan-name {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
 }
 
 .sin-publicidad__plan-for,
 .sin-publicidad__plan-month {
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.45;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .sin-publicidad__plan-price {
   margin-top: 8px;
-  font-size: 1.75rem;
+  font-size: var(--cu-font-section);
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;

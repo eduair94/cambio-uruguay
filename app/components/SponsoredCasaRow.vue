@@ -21,7 +21,7 @@
     </div>
 
     <div class="sponsored-row__copy">
-      <h2>{{ row.tagline }}</h2>
+      <h2 class="cu-section-title">{{ row.tagline }}</h2>
       <p>
         {{ $t('sponsoredRow.notice') }}
         <NuxtLink :to="localePath('/publicidad')" class="sponsored-row__policy">
@@ -120,10 +120,6 @@ onBeforeUnmount(() => observer?.disconnect())
 .sponsored-row__copy h2 {
   margin: 0;
   color: inherit;
-  font-size: clamp(1.25rem, 2vw, 1.5rem);
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -131,7 +127,7 @@ onBeforeUnmount(() => observer?.disconnect())
   margin: 8px 0 0;
   max-width: 65ch;
   color: #b3bdcc;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
 }
 

@@ -14,7 +14,9 @@
       @submit.prevent="submit"
     >
       <header :class="{ 'cu-dialog-tone': mobile }">
-        <h2 id="sale-filter-title" ref="heading" tabindex="-1">{{ t('filters') }}</h2>
+        <h2 id="sale-filter-title" ref="heading" tabindex="-1" class="cu-block-title">
+          {{ t('filters') }}
+        </h2>
         <VBtn
           v-if="mobile"
           icon="mdi-close"
@@ -429,10 +431,7 @@ watch(
   gap: 8px;
   flex: none;
 }
-.sale-search h2 {
-  font-size: 1.05rem;
-  font-weight: 800;
-}
+
 .sale-search__body {
   padding: 8px 16px 16px;
   display: flex;
@@ -466,11 +465,11 @@ watch(
 }
 .sale-search legend {
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   margin-bottom: 12px;
 }
 .sale-search fieldset p {
-  font-size: 0.76rem;
+  font-size: var(--cu-font-label);
   line-height: 1.55;
   color: rgba(var(--v-theme-on-surface), 0.7);
 }
@@ -502,7 +501,7 @@ watch(
   grid-column: 1 / -1;
   flex-basis: 100%;
   color: var(--cu-error-ink);
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .sale-search--mobile {
   height: 100%;
@@ -539,10 +538,10 @@ watch(
   grid-column: 1 / -1;
 }
 .sale-search :deep(.v-field__input) {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sale-search :deep(.v-label) {
-  font-size: 0.83rem;
+  font-size: var(--cu-font-meta);
 }
 .sale-search :deep(.v-selection-control) {
   min-height: 44px;

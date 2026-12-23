@@ -29,9 +29,7 @@
 
     <!-- Las tres puertas -->
     <section class="mb-6" aria-labelledby="puertas-title">
-      <h2 id="puertas-title" class="text-h6 font-weight-bold mb-1">
-        Las tres formas de conseguirlo
-      </h2>
+      <h2 id="puertas-title" class="cu-block-title mb-1">Las tres formas de conseguirlo</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         De la más barata a la más cara. Lo que dice cada institución está citado de su propia
         página.
@@ -74,7 +72,7 @@
 
     <!-- Quién presta -->
     <section class="mb-6" aria-labelledby="quien-title">
-      <h2 id="quien-title" class="text-h6 font-weight-bold mb-1">
+      <h2 id="quien-title" class="cu-block-title mb-1">
         Quién presta sin recibo de sueldo y a qué tasa
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
@@ -109,7 +107,7 @@
 
     <!-- Estando en el clearing: con recibo y sin recibo -->
     <section id="clearing" class="mb-6" aria-labelledby="clearing-title">
-      <h2 id="clearing-title" class="text-h6 font-weight-bold mb-1">
+      <h2 id="clearing-title" class="cu-block-title mb-1">
         Préstamos estando en el clearing: con recibo y sin recibo de sueldo
       </h2>
       <p class="text-body-2 mb-3">
@@ -177,7 +175,7 @@
 
     <!-- Sólo con cédula: quién presta y a qué tasa -->
     <section class="mb-6" aria-labelledby="cedula-title">
-      <h2 id="cedula-title" class="text-h6 font-weight-bold mb-1">
+      <h2 id="cedula-title" class="cu-block-title mb-1">
         Sólo con cédula: quién presta y a qué tasa
       </h2>
       <p class="text-body-2 mb-3">
@@ -374,7 +372,7 @@
 
     <!-- Antes de firmar -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-3">Antes de firmar</h2>
+      <h2 class="cu-block-title mb-3">Antes de firmar</h2>
       <ul class="checklist text-body-2 mb-0">
         <li>
           Pedí el <strong>costo total</strong> en pesos para tu monto y plazo, no sólo la cuota:
@@ -402,7 +400,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
     <VCard variant="flat" class="pa-4 pa-sm-5 mt-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-2">También te puede servir</h2>
+      <h2 class="cu-block-title mb-2">También te puede servir</h2>
       <ul class="related">
         <li>
           <NuxtLink :to="localePath('/alquilar-sin-recibo-de-sueldo')"

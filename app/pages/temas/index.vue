@@ -32,7 +32,7 @@
                   {{ hub.guideSlugs.length }} guías
                 </VChip>
               </div>
-              <h2 class="text-h6 font-weight-bold mb-2 tema-title">{{ hub.title }}</h2>
+              <h2 class="cu-block-title mb-2">{{ hub.title }}</h2>
               <p class="text-body-2 text-grey-lighten-1 mb-4 tema-desc">{{ hub.description }}</p>
               <div class="mt-auto">
                 <span class="text-caption text-link font-weight-medium">
@@ -47,7 +47,7 @@
 
       <!-- CTA -->
       <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
-        <h2 class="text-h6 font-weight-bold mb-2 text-white">¿Preferís ver todas las guías?</h2>
+        <h2 class="cu-block-title mb-2 text-white">¿Preferís ver todas las guías?</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">
           Accedé al listado completo de guías o compará las cotizaciones del dólar en el comparador.
         </p>
@@ -137,9 +137,7 @@ useHead({
   text-decoration: none;
   transition: box-shadow 0.2s ease;
 }
-.tema-title {
-  line-height: 1.4;
-}
+
 .tema-desc {
   line-height: 1.6;
 }

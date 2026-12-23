@@ -5,7 +5,7 @@
       <div class="wl-step-head">
         <span class="wl-step-num">1</span>
         <div class="wl-step-titles">
-          <h2 class="wl-step-title">Tu zona</h2>
+          <h2 class="cu-block-title wl-step-title">Tu zona</h2>
           <p class="wl-step-help">
             De acá sale el "cerca". Si estás en el interior, elegí tu departamento o tu ciudad: las
             cotizaciones que se toman por app o transferencia igual te aparecen, porque funcionan
@@ -100,7 +100,7 @@
       <div class="wl-step-head">
         <span class="wl-step-num">2</span>
         <div class="wl-step-titles">
-          <h2 class="wl-step-title">Las casas que usás</h2>
+          <h2 class="cu-block-title wl-step-title">Las casas que usás</h2>
           <p class="wl-step-help">
             Buscá y elegí las que realmente pisarías o donde tenés cuenta. Si no elegís ninguna, te
             mostramos todas las que llegan a tu zona.
@@ -155,7 +155,7 @@
       <div class="wl-step-head">
         <span class="wl-step-num">3</span>
         <div class="wl-step-titles">
-          <h2 class="wl-step-title">Las tarjetas que tenés</h2>
+          <h2 class="cu-block-title wl-step-title">Las tarjetas que tenés</h2>
           <p class="wl-step-help">
             Con eso calculamos cuánto te sale de verdad una compra en dólares con cada una:
             comisión, cargo fijo, IVA y el margen de cambio.
@@ -197,7 +197,7 @@
       <div class="wl-step-head">
         <span class="wl-step-num"><VIcon size="16">mdi-tune-variant</VIcon></span>
         <div class="wl-step-titles">
-          <h2 class="wl-step-title">Qué querés hacer</h2>
+          <h2 class="cu-block-title wl-step-title">Qué querés hacer</h2>
         </div>
       </div>
 
@@ -450,9 +450,6 @@ function applyAdminZone() {
 }
 
 .wl-step-title {
-  font-size: 1.25rem;
-  font-weight: 500;
-  line-height: 1.4;
   margin: 0;
 }
 

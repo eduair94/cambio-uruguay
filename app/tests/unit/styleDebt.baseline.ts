@@ -2,7 +2,6 @@
 // Style debt still to migrate, per file (docs/app/ESTILOS.md). It only goes down.
 export const STYLE_DEBT: Record<string, Record<string, number>> = {
   'components/CompareTable.vue': { ownSrOnly: 1 },
-  'components/SavingsHighlight.vue': { copiedPageTitle: 1 },
   'components/ToolShell.vue': { copiedLinks: 3 },
   'components/cars/MarketTable.vue': { ownSrOnly: 1 },
   'components/emprendimientos/EmprendimientosCard.vue': { copiedCover: 1, copiedStretched: 1 },
@@ -10,14 +9,6 @@ export const STYLE_DEBT: Record<string, Record<string, number>> = {
   'components/mercadoIt/AuthorTable.vue': { ownSrOnly: 2 },
   'components/productosVida/ProductosVidaFilters.vue': { ownSrOnly: 1 },
   'components/property/Card.vue': { copiedStretched: 1 },
-  'pages/apps-hechas-en-uruguay/[slug].vue': { copiedSectionTitle: 1 },
   'pages/autos-usados-uruguay/[key].vue': { copiedListReset: 1 },
-  'pages/comprar-auto-con-deuda-uruguay.vue': { copiedPageTitle: 1 },
-  'pages/equipar-casa-uruguay/index.vue': { copiedSectionTitle: 1 },
-  'pages/mcp-ine-uruguay.vue': { copiedSectionTitle: 1 },
-  'pages/mercado-it-uruguay.vue': { copiedPageTitle: 1, copiedSectionTitle: 1 },
-  'pages/pizarra.vue': { copiedPageTitle: 1 },
-  'pages/sillas-escritorio-uruguay/index.vue': { copiedSectionTitle: 1 },
-  'pages/tiendas-online-uruguay/[tienda].vue': { copiedSectionTitle: 1 },
-  'pages/tiendas-online-uruguay/index.vue': { copiedSectionTitle: 1 },
+  'pages/mercado-it-uruguay.vue': { copiedPageTitle: 1 },
 }

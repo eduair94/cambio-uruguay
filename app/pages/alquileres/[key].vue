@@ -771,7 +771,7 @@ useHead(() => ({
         </div>
       </div>
       <template v-if="gone?.similar.length">
-        <h2 class="rental-page__gone-title">{{ t('goneSimilarTitle') }}</h2>
+        <h2 class="cu-block-title rental-page__gone-title">{{ t('goneSimilarTitle') }}</h2>
         <p class="rental-page__note">{{ t('similarHint') }}</p>
         <RentalsSimilarCards :items="gone.similar" />
       </template>
@@ -834,7 +834,7 @@ useHead(() => ({
           <a href="#rental-visit-title">{{ t('visitShort') }}</a>
         </nav>
         <section class="rental-page__section" aria-labelledby="rental-facts-title">
-          <h2 id="rental-facts-title">{{ t('features') }}</h2>
+          <h2 id="rental-facts-title" class="cu-block-title">{{ t('features') }}</h2>
           <p v-if="uncertainData" class="rental-page__note">
             <strong>{{ t('factsToConfirm') }}</strong>
           </p>
@@ -892,7 +892,9 @@ useHead(() => ({
           data-testid="rental-price-history"
           aria-labelledby="rental-price-history-title"
         >
-          <h2 id="rental-price-history-title">{{ t('priceHistoryTitle') }}</h2>
+          <h2 id="rental-price-history-title" class="cu-block-title">
+            {{ t('priceHistoryTitle') }}
+          </h2>
           <PriceHistoryBlock
             id="rental-price-history"
             :series="selectedOffer.priceHistory"
@@ -901,7 +903,7 @@ useHead(() => ({
           />
         </section>
         <section class="rental-page__section" aria-labelledby="rental-description-title">
-          <h2 id="rental-description-title">{{ t('descriptionShort') }}</h2>
+          <h2 id="rental-description-title" class="cu-block-title">{{ t('descriptionShort') }}</h2>
           <PropertyDescription
             v-if="selectedOffer.details?.description"
             :text="selectedOffer.details.description"
@@ -923,7 +925,7 @@ useHead(() => ({
           class="rental-page__section"
           aria-labelledby="rental-location-title"
         >
-          <h2 id="rental-location-title">{{ t('locationShort') }}</h2>
+          <h2 id="rental-location-title" class="cu-block-title">{{ t('locationShort') }}</h2>
           <p class="rental-page__address">
             <VIcon icon="mdi-map-marker-outline" size="20" aria-hidden="true" />
             <span>{{ [street, zone].filter(Boolean).join(' · ') }}</span>
@@ -1001,7 +1003,7 @@ useHead(() => ({
           class="rental-page__section"
           aria-labelledby="rental-market-title"
         >
-          <h2 id="rental-market-title">{{ t('marketShort') }}</h2>
+          <h2 id="rental-market-title" class="cu-block-title">{{ t('marketShort') }}</h2>
           <template v-if="market?.status === 'available' && market.medianRentUyu !== null">
             <dl class="rental-page__market">
               <div>
@@ -1043,7 +1045,7 @@ useHead(() => ({
           class="rental-page__section"
           aria-labelledby="rental-offers-title"
         >
-          <h2 id="rental-offers-title">
+          <h2 id="rental-offers-title" class="cu-block-title">
             {{ t('advertsShort') }}<span v-if="offers.length > 1"> ({{ offers.length }})</span>
           </h2>
           <p v-if="offers.length > 1" class="rental-page__note">{{ t('offersHint') }}</p>
@@ -1154,7 +1156,7 @@ useHead(() => ({
         </section>
         <BudgetPlanner :key="property.key" :offer="selectedOffer" :usd-uyu="usdUyu" />
         <section class="rental-page__section" aria-labelledby="rental-visit-title">
-          <h2 id="rental-visit-title">{{ t('visitTitle') }}</h2>
+          <h2 id="rental-visit-title" class="cu-block-title">{{ t('visitTitle') }}</h2>
           <p>{{ t('visitIntro') }}</p>
           <div v-if="scamWarning" class="rental-page__safety" data-testid="rental-scam-lines">
             <h3>
@@ -1191,7 +1193,7 @@ useHead(() => ({
           class="rental-page__section rental-page__provenance"
           aria-labelledby="rental-provenance-title"
         >
-          <h2 id="rental-provenance-title">{{ t('provenanceTitle') }}</h2>
+          <h2 id="rental-provenance-title" class="cu-block-title">{{ t('provenanceTitle') }}</h2>
           <p v-if="listedFor" data-testid="rental-page-listed">
             {{
               t(listedFor.basis === 'published' ? 'listedPublished' : 'listedObserved', {
@@ -1220,7 +1222,7 @@ useHead(() => ({
         />
       </article>
       <aside class="rental-page__decision" aria-labelledby="rental-cost-title">
-        <h2 id="rental-cost-title">{{ t('costTitle') }}</h2>
+        <h2 id="rental-cost-title" class="cu-block-title">{{ t('costTitle') }}</h2>
         <p class="cu-listing-price rental-page__rent">
           {{ money(selectedOffer.price, selectedOffer.currency)
           }}<span
@@ -1344,7 +1346,7 @@ useHead(() => ({
         aria-labelledby="rental-similar-title"
         data-link-area="rental_similar"
       >
-        <h2 id="rental-similar-title">{{ t('similarTitle') }}</h2>
+        <h2 id="rental-similar-title" class="cu-block-title">{{ t('similarTitle') }}</h2>
         <p class="rental-page__note">{{ t('similarHint') }}</p>
         <RentalsSimilarCards :items="data.similar" />
       </section>
@@ -1357,7 +1359,7 @@ useHead(() => ({
         />
       </ClientOnly>
       <nav class="rental-page__help" :aria-label="t('helpTitle')">
-        <h2>{{ t('helpTitle') }}</h2>
+        <h2 class="cu-block-title">{{ t('helpTitle') }}</h2>
         <NuxtLink :to="localePath('/alquilar-en-uruguay')">{{ t('guide') }}</NuxtLink
         ><NuxtLink :to="localePath('/alquilar-sin-recibo-de-sueldo')">{{
           t('independent')
@@ -1457,9 +1459,6 @@ useHead(() => ({
   margin: 4px 0 8px;
 }
 .rental-page h2 {
-  font-size: 1.25rem;
-  line-height: 1.3;
-  font-weight: 700;
   text-wrap: balance;
 }
 .rental-page h3 {
@@ -1910,7 +1909,7 @@ useHead(() => ({
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .rental-page__monthly-total dd {
-  font-size: 1.375rem;
+  font-size: var(--cu-font-stat);
   font-variant-numeric: tabular-nums;
 }
 /* A missing total is a note, not a price: it does not get the figure's size and weight. */

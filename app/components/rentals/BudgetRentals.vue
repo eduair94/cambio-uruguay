@@ -13,7 +13,9 @@
         @submit.prevent="apply"
       >
         <header :class="{ 'cu-dialog-tone': smAndDown }">
-          <h2 id="budget-filter-heading" ref="heading" tabindex="-1">{{ t('filters') }}</h2>
+          <h2 id="budget-filter-heading" ref="heading" tabindex="-1" class="cu-block-title">
+            {{ t('filters') }}
+          </h2>
           <VBtn
             v-if="smAndDown"
             icon="mdi-close"
@@ -134,7 +136,7 @@
         :aria-busy="pending"
       >
         <header class="budget-results__heading">
-          <h2 role="status" aria-live="polite">
+          <h2 role="status" aria-live="polite" class="cu-block-title">
             {{
               pending
                 ? t('searching')
@@ -654,7 +656,6 @@ availability.watchChanges(async () => {
 }
 .budget-filters h2 {
   margin: 0;
-  font-size: 1.25rem;
 }
 .budget-filters__body {
   display: grid;
@@ -689,10 +690,10 @@ availability.watchChanges(async () => {
 .budget-filters :deep(.v-select__selection),
 .budget-toolbar :deep(input),
 .budget-toolbar :deep(.v-select__selection) {
-  font-size: 16px;
+  font-size: var(--cu-font-body);
 }
 .budget-filters :deep(.v-field-label:not(.v-field-label--floating)) {
-  font-size: 14px;
+  font-size: var(--cu-font-list);
 }
 .budget-content {
   min-width: 0;
@@ -721,7 +722,6 @@ availability.watchChanges(async () => {
 }
 .budget-results h2 {
   margin: 0;
-  font-size: 1.25rem;
 }
 .budget-results__heading p {
   margin: 4px 0 0;
@@ -774,7 +774,7 @@ availability.watchChanges(async () => {
 }
 .budget-card h3 {
   margin: 4px 0 8px;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -887,10 +887,10 @@ availability.watchChanges(async () => {
     letter-spacing: 0;
   }
   .budget-toolbar__band :deep(.v-field-label:not(.v-field-label--floating)) {
-    font-size: 12px;
+    font-size: var(--cu-font-label);
   }
   .budget-toolbar__band :deep(.v-select__selection) {
-    font-size: 14px;
+    font-size: var(--cu-font-list);
   }
   .budget-card__intro {
     grid-template-columns: 96px minmax(0, 1fr);

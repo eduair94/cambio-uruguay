@@ -60,7 +60,7 @@
         >
       </p>
       <section v-if="data.zones.length" class="agency-zones">
-        <h2>{{ t('zones') }}</h2>
+        <h2 class="cu-block-title">{{ t('zones') }}</h2>
         <ul class="cu-list-reset">
           <li v-for="zone in data.zones" :key="`${zone.department}:${zone.neighborhood}`">
             <span>{{ zone.neighborhood }} · {{ zone.department }}</span
@@ -69,7 +69,7 @@
         </ul>
       </section>
       <section class="agency-about">
-        <h2>{{ t('coverage') }}</h2>
+        <h2 class="cu-block-title">{{ t('coverage') }}</h2>
         <p>{{ t('coverageHint') }}</p>
       </section>
     </template>
@@ -180,9 +180,6 @@ defineOgImageComponent('Cambio', {
 })
 </script>
 <style scoped>
-.agency-detail {
-  padding: 16px;
-}
 .agency-back,
 .agency-original {
   display: inline-flex;
@@ -197,7 +194,6 @@ defineOgImageComponent('Cambio', {
 }
 .agency-detail h2 {
   margin: 0 0 12px;
-  font-size: 1.25rem;
 }
 .agency-detail p {
   margin: 10px 0;
@@ -205,7 +201,7 @@ defineOgImageComponent('Cambio', {
 }
 .agency-count {
   font-weight: 650;
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
 }
 .agency-links {
   display: flex;
@@ -241,9 +237,6 @@ defineOgImageComponent('Cambio', {
   padding: 8px 0;
 }
 @media (max-width: 600px) {
-  .agency-detail {
-    padding: 4px;
-  }
   .agency-zones ul {
     grid-template-columns: 1fr;
   }

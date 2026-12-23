@@ -45,7 +45,7 @@
 
     <!-- Perfil -->
     <section id="perfil" class="mb-6" aria-labelledby="perfil-title">
-      <h2 id="perfil-title" class="text-h6 font-weight-bold mb-1">¿Cuál es tu caso?</h2>
+      <h2 id="perfil-title" class="cu-block-title mb-1">¿Cuál es tu caso?</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Elegí el que más se parece y te decimos por dónde entrar, de lo más fácil a lo que pide más.
       </p>
@@ -86,7 +86,7 @@
 
     <!-- Prepagas -->
     <section id="prepagas" class="mb-6" aria-labelledby="prepagas-title">
-      <h2 id="prepagas-title" class="text-h6 font-weight-bold mb-1">
+      <h2 id="prepagas-title" class="cu-block-title mb-1">
         Sólo con la cédula: prepagas y billeteras
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
@@ -142,7 +142,7 @@
 
     <!-- Descuentos con débito: en vivo -->
     <section id="descuentos-debito" class="mb-6" aria-labelledby="descuentos-title">
-      <h2 id="descuentos-title" class="text-h6 font-weight-bold mb-1">
+      <h2 id="descuentos-title" class="cu-block-title mb-1">
         ¿Cuántos descuentos valen pagando con débito?
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
@@ -196,7 +196,7 @@
 
     <!-- Cuenta bancaria sin sueldo -->
     <section id="cuenta" class="mb-6" aria-labelledby="cuenta-title">
-      <h2 id="cuenta-title" class="text-h6 font-weight-bold mb-1">
+      <h2 id="cuenta-title" class="cu-block-title mb-1">
         Cuenta bancaria y débito sin cobrar sueldo
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
@@ -240,7 +240,7 @@
     <!-- Ley 19.210 -->
     <section id="ley" class="mb-6" aria-labelledby="ley-title">
       <VCard variant="flat" class="pa-4 pa-sm-5 np-card">
-        <h2 id="ley-title" class="text-h6 font-weight-bold mb-2">
+        <h2 id="ley-title" class="cu-block-title mb-2">
           La cuenta gratis de la Ley 19.210 no es sólo para asalariados
         </h2>
         <ul class="np-list text-body-2">
@@ -254,7 +254,7 @@
 
     <!-- Crédito -->
     <section id="credito" class="mb-6" aria-labelledby="credito-title">
-      <h2 id="credito-title" class="text-h6 font-weight-bold mb-1">
+      <h2 id="credito-title" class="cu-block-title mb-1">
         Tarjetas de crédito con puntos sin recibo de sueldo
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
@@ -317,7 +317,7 @@
     <!-- Garantía y adicional -->
     <section id="garantia" class="mb-6" aria-labelledby="garantia-title">
       <VCard variant="flat" class="pa-4 pa-sm-5 np-card">
-        <h2 id="garantia-title" class="text-h6 font-weight-bold mb-2">
+        <h2 id="garantia-title" class="cu-block-title mb-2">
           Sin ningún comprobante: garantía o adicional
         </h2>
         <p class="text-body-2 mb-2">
@@ -342,7 +342,7 @@
 
     <!-- Top de débito -->
     <section id="top-debito" class="mb-6" aria-labelledby="top-title">
-      <h2 id="top-title" class="text-h6 font-weight-bold mb-1">
+      <h2 id="top-title" class="cu-block-title mb-1">
         El top de tarjetas de débito, y cómo sacarlas sin sueldo
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
@@ -382,7 +382,7 @@
 
     <!-- Mitos -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5 np-card">
-      <h2 class="text-h6 font-weight-bold mb-3">Lo que se repite y no es así</h2>
+      <h2 class="cu-block-title mb-3">Lo que se repite y no es así</h2>
       <ul class="np-list text-body-2">
         <li v-for="m in NO_PAYSLIP_MYTHS" :key="m.myth">
           <strong>{{ m.myth }}</strong> {{ glue(m.fact) }}
@@ -393,7 +393,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
     <VCard variant="flat" class="pa-4 pa-sm-5 mt-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-2">También te puede servir</h2>
+      <h2 class="cu-block-title mb-2">También te puede servir</h2>
       <ul class="np-list">
         <li>
           <NuxtLink :to="localePath('/tarjetas-de-socio-uruguay')"

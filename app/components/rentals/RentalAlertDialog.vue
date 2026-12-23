@@ -518,6 +518,6 @@ onMounted(() => {
   white-space: normal;
 }
 .rental-alert-dialog :deep(input) {
-  font-size: 16px;
+  font-size: var(--cu-font-body);
 }
 </style>

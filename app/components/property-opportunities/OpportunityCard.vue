@@ -336,21 +336,21 @@ function specs(listing: OpportunityPublicListing) {
   }
 }
 .opportunity-card__comparison p {
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   color: var(--property-card-soft);
 }
 /* El dato de la tarjeta. */
 .opportunity-card__difference {
   display: block;
   margin-bottom: 2px;
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
 .opportunity-card__comparables strong small {
   display: block;
-  font-size: 0.74rem;
+  font-size: var(--cu-font-label);
   font-weight: 500;
   white-space: normal;
 }
@@ -361,7 +361,7 @@ function specs(listing: OpportunityPublicListing) {
 }
 .opportunity-card__metric-pair dt {
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
 }
 .opportunity-card__metric-pair dd {
   margin: 4px 0 0;
@@ -369,7 +369,7 @@ function specs(listing: OpportunityPublicListing) {
 }
 .opportunity-card__meta {
   margin-top: 5px !important;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.6;
   color: rgba(var(--v-theme-on-surface), 0.8);
 }
@@ -386,7 +386,7 @@ function specs(listing: OpportunityPublicListing) {
 }
 .opportunity-card__expanded p,
 .opportunity-card__expanded li {
-  font-size: 0.84rem;
+  font-size: var(--cu-font-list);
   line-height: 1.65;
 }
 .opportunity-card__expanded ul {
@@ -397,7 +397,7 @@ function specs(listing: OpportunityPublicListing) {
   margin: 14px 0 0;
 }
 .opportunity-card__range dt {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
 }
 .opportunity-card__range dd {
   margin: 2px 0 0;
@@ -424,11 +424,11 @@ function specs(listing: OpportunityPublicListing) {
   font-weight: 600;
 }
 .opportunity-card__comparables p {
-  font-size: 0.76rem;
+  font-size: var(--cu-font-label);
   color: rgba(var(--v-theme-on-surface), 0.8);
 }
 .opportunity-card__comparables strong {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   padding-top: 10px;
   white-space: nowrap;
 }

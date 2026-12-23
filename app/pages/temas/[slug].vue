@@ -28,7 +28,7 @@
           <p class="text-body-1 text-grey-lighten-1 hub-intro mb-6">{{ hub.intro }}</p>
 
           <!-- Guides in this hub -->
-          <h2 class="text-h5 font-weight-bold mb-4">{{ guides.length }} guías sobre este tema</h2>
+          <h2 class="cu-section-title mb-4">{{ guides.length }} guías sobre este tema</h2>
           <VRow class="mb-4" data-testid="hub-guides">
             <VCol v-for="guide in guides" :key="guide.slug" cols="12" sm="6">
               <VCard
@@ -48,7 +48,7 @@
 
           <!-- Related tools / pages -->
           <template v-if="hub.resources?.length">
-            <h2 class="text-h6 font-weight-bold mb-3 mt-2">Herramientas y páginas del tema</h2>
+            <h2 class="cu-block-title mb-3 mt-2">Herramientas y páginas del tema</h2>
             <VRow class="mb-4" data-testid="hub-resources">
               <VCol v-for="res in hub.resources" :key="res.to" cols="12" sm="6">
                 <VCard
@@ -70,7 +70,7 @@
           <!-- Glossary terms of this theme (utils/guideHubs.ts → `terms`). Each term page links
                back here through the layout's "Más sobre este tema" block. -->
           <template v-if="terms.length">
-            <h2 class="text-h6 font-weight-bold mb-3 mt-2">Términos del tema</h2>
+            <h2 class="cu-block-title mb-3 mt-2">Términos del tema</h2>
             <ul class="hub-terms cu-list-reset mb-6" data-testid="hub-terms">
               <li v-for="term in terms" :key="term.slug">
                 <NuxtLink :to="localePath(`/glosario/${term.slug}`)" class="hub-term cu-link">
@@ -82,7 +82,7 @@
 
           <!-- Other hubs -->
           <VCard v-if="relatedHubs.length" variant="flat" class="cu-panel pa-5 mb-4">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Otros temas para explorar</h2>
+            <h2 class="cu-block-title mb-3">Otros temas para explorar</h2>
             <VRow>
               <VCol v-for="other in relatedHubs" :key="other.slug" cols="12" sm="6">
                 <VCard
@@ -101,9 +101,7 @@
 
           <!-- CTA -->
           <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
-            <h2 class="text-h6 font-weight-bold mb-2 text-white">
-              Educá tus finanzas, paso a paso
-            </h2>
+            <h2 class="cu-block-title mb-2 text-white">Educá tus finanzas, paso a paso</h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4">
               Explorá todas las guías y temas para tomar mejores decisiones con tu dinero en
               Uruguay.

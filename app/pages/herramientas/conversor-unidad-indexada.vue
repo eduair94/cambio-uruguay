@@ -101,7 +101,7 @@
     </VCard>
 
     <VCard v-if="equivalences.length" variant="elevated" class="pa-4 pa-sm-6 mt-4">
-      <h2 class="text-h6 font-weight-bold mb-1">Cuánto son las UI en pesos uruguayos hoy</h2>
+      <h2 class="cu-block-title mb-1">Cuánto son las UI en pesos uruguayos hoy</h2>
       <p class="text-body-2 text-grey mb-3">
         Con la UI a {{ formatUYU(live!.value, 4)
         }}<template v-if="liveDay"> ({{ liveDay }})</template>.
@@ -125,7 +125,7 @@
     </VCard>
 
     <template #content>
-      <h2>Qué es la Unidad Indexada</h2>
+      <h2 class="cu-block-title">Qué es la Unidad Indexada</h2>
       <p>
         La <strong>Unidad Indexada (UI)</strong> es una unidad de valor que se ajusta diariamente
         según la inflación (IPC). Mantiene el poder de compra en el tiempo, por eso se usa en

@@ -20,7 +20,7 @@
 }
 .catalog-header h1 {
   margin: 0;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
+  font-size: var(--cu-font-page);
   line-height: 1.2;
   text-wrap: balance;
 }
@@ -33,11 +33,10 @@
 }
 .catalog-section h2 {
   margin: 0;
-  line-height: 1.25;
 }
 .catalog-section h3 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .section-intro {
   max-width: 70ch;

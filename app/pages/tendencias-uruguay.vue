@@ -81,7 +81,7 @@
 
       <!-- Trending searches -->
       <section class="mb-8">
-        <h2 class="section-heading mb-1">Las búsquedas que Google marca como tendencia</h2>
+        <h2 class="cu-section-title mb-1">Las búsquedas que Google marca como tendencia</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           En el orden que las publica Google, con su propio volumen aproximado. La etiqueta de la
           izquierda es nuestra: dice si el término, o el titular que Google le adjunta, menciona
@@ -156,7 +156,7 @@
 
       <!-- Reddit -->
       <section v-if="snapshot.reddit.length" class="mb-8">
-        <h2 class="section-heading mb-1">Lo que se está preguntando en los foros</h2>
+        <h2 class="cu-section-title mb-1">Lo que se está preguntando en los foros</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Hilos activos de las comunidades uruguayas, ordenados por cantidad de comentarios y no por
           votos: un hilo con muchos comentarios suele ser una pregunta que nadie terminó de
@@ -193,7 +193,7 @@
 
       <!-- News -->
       <section v-if="snapshot.news.length" class="mb-8">
-        <h2 class="section-heading mb-1">Los titulares de economía de la semana</h2>
+        <h2 class="cu-section-title mb-1">Los titulares de economía de la semana</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           De la edición uruguaya de Google Noticias. Enlazan al medio original; este sitio no
           reproduce el contenido.
@@ -212,7 +212,7 @@
 
       <!-- Method -->
       <section class="mb-8">
-        <h2 class="section-heading mb-3">Cómo se arma esta página</h2>
+        <h2 class="cu-section-title mb-3">Cómo se arma esta página</h2>
         <VCard variant="flat" class="practica pa-5">
           <ul class="practica-list">
             <li>
@@ -254,7 +254,7 @@
 
       <!-- Recirculation -->
       <section class="mb-4">
-        <h2 class="section-heading mb-1">Si viniste por alguno de estos temas</h2>
+        <h2 class="cu-section-title mb-1">Si viniste por alguno de estos temas</h2>
         <ul class="practica-list">
           <li>
             <NuxtLink to="/dolar-hoy">El dólar hoy</NuxtLink> — la pizarra de todas las casas, en
@@ -438,12 +438,6 @@ useHead(() => ({
   margin-bottom: 0.35rem;
 }
 
-.section-heading {
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
 .stat,
 .trend,
 .news-card,
@@ -453,7 +447,7 @@ useHead(() => ({
 }
 
 .stat-num {
-  font-size: 1.75rem;
+  font-size: var(--cu-font-section);
   font-weight: 700;
   line-height: 1.1;
 }
@@ -475,7 +469,7 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.12);
   color: var(--cu-primary-ink);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .grow {

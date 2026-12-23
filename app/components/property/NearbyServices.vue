@@ -46,7 +46,7 @@ const distance = (value: number) =>
 
 <template>
   <section class="nearby-services" data-testid="property-nearby" :aria-label="t('nearbyTitle')">
-    <h2>{{ t('nearbyTitle') }}</h2>
+    <h2 class="cu-block-title">{{ t('nearbyTitle') }}</h2>
     <p class="nearby-services__intro">{{ t('nearbyIntro') }}</p>
     <LoadingState
       v-if="status === 'pending' || status === 'idle'"
@@ -160,16 +160,12 @@ const distance = (value: number) =>
     margin: 0;
   }
 }
-.nearby-services h2 {
-  font-size: 1.25rem;
-  line-height: 1.35;
-  font-weight: 700;
-}
+
 .nearby-services .nearby-services__intro {
   margin-block: 8px 16px;
 }
 .nearby-services h3 {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
 }
 .nearby-services ul {
@@ -199,11 +195,11 @@ const distance = (value: number) =>
   min-width: 0;
   display: grid;
   gap: 2px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   overflow-wrap: anywhere;
 }
 .nearby-services__name strong {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   font-variant-numeric: tabular-nums;
 }
 .nearby-services a {
@@ -215,7 +211,7 @@ const distance = (value: number) =>
   align-items: center;
   gap: 4px;
   text-underline-offset: 3px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .nearby-services__place > a {
   flex-shrink: 0;
@@ -227,13 +223,13 @@ const distance = (value: number) =>
 }
 .nearby-services .nearby-services__note {
   margin-top: 16px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   color: rgba(var(--v-theme-on-surface), 0.78);
 }
 .nearby-services .nearby-services__notice {
   margin-bottom: 8px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .nearby-services__alternatives,
 .nearby-services__attribution {

@@ -22,18 +22,19 @@ Antes de escribir una regla, en este orden:
 
 ## Tokens (`app/assets/css/tokens.css`)
 
-| Token                                                      | Valor                                              | Para                                                               |
-| ---------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------ |
-| `--cu-radius-xs/sm/md/lg/pill`                             | 4 / 8 / 12 / 16 / 999 px                           | controles / compactos / tarjetas y paneles / destacados / píldoras |
-| `--cu-space-1…6`                                           | 4 / 8 / 12 / 16 / 24 / 40 px                       | gaps y rellenos                                                    |
-| `--cu-section-gap`, `--cu-block-gap`                       | 32 / 24 px; 40 / 32 desde 960                      | entre secciones; a cada lado de una línea fina y entre los bloques del final |
-| `--cu-font-label/meta/list/secondary/body/lead/title/stat` | .75 / .8 / .875 / .95 / 1 / 1.075 / 1.25 / 1.5 rem | la escala de DESIGN.md                                             |
-| `--cu-measure`                                             | 72ch                                               | ancho de lectura                                                   |
-| `--cu-anchor-offset`                                       | 80px                                               | dónde cae un ancla `#x`: debajo de la barra fija (ver abajo)       |
-| `--cu-ink-soft`                                            | blanco .82 / negro .76                             | texto de entrada atenuado                                          |
-| `--cu-panel-fill`, `--cu-panel-stroke`                     | blanco .03/.08 · negro .02/.08                     | panel tranquilo                                                    |
-| `--cu-primary-ink` (en `critical.css`)                     | azul de acción como TEXTO                          | letras azules                                                      |
-| `--cu-warning-ink`, `--cu-info-ink`, `--cu-success-ink`    | ámbar/teal/verde oscurecidos en claro (≥ 4,5:1)    | etiquetas y avisos en TEXTO de 12–13 px                            |
+| Token                                                      | Valor                                              | Para                                                                                                             |
+| ---------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `--cu-radius-xs/sm/md/lg/pill`                             | 4 / 8 / 12 / 16 / 999 px                           | controles / compactos / tarjetas y paneles / destacados / píldoras                                               |
+| `--cu-space-1…6`                                           | 4 / 8 / 12 / 16 / 24 / 40 px                       | gaps y rellenos                                                                                                  |
+| `--cu-section-gap`, `--cu-block-gap`                       | 32 / 24 px; 40 / 32 desde 960                      | entre secciones; a cada lado de una línea fina y entre los bloques del final                                     |
+| `--cu-font-label/meta/list/secondary/body/lead/title/stat` | .75 / .8 / .875 / .95 / 1 / 1.075 / 1.25 / 1.5 rem | la escala de DESIGN.md                                                                                           |
+| `--cu-font-section/content/page`                           | los tres clamp de los títulos                      | los ponen `.cu-section-title`, `.cu-content-title` y `.cu-page-title`; una cifra destacada también puede usarlos |
+| `--cu-measure`                                             | 72ch                                               | ancho de lectura                                                                                                 |
+| `--cu-anchor-offset`                                       | 80px                                               | dónde cae un ancla `#x`: debajo de la barra fija (ver abajo)                                                     |
+| `--cu-ink-soft`                                            | blanco .82 / negro .76                             | texto de entrada atenuado                                                                                        |
+| `--cu-panel-fill`, `--cu-panel-stroke`                     | blanco .03/.08 · negro .02/.08                     | panel tranquilo                                                                                                  |
+| `--cu-primary-ink` (en `critical.css`)                     | azul de acción como TEXTO                          | letras azules                                                                                                    |
+| `--cu-warning-ink`, `--cu-info-ink`, `--cu-success-ink`    | ámbar/teal/verde oscurecidos en claro (≥ 4,5:1)    | etiquetas y avisos en TEXTO de 12–13 px                                                                          |
 
 Los tokens de color cambian solos con el tema: **no se escribe una regla espejo
 `.v-theme--light X`** para un color que tiene token. Un color de relleno, trazo o anillo sigue
@@ -89,16 +90,16 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-compare-keys`   | los tres colores que identifican a cada modelo en `cars/compare/*`             |
 | `.cu-edge-fade`      | fila que se desliza de costado: desvanece el borde que tiene más (`useScrollEdges`) |
 | `.cu-scroll-stable`  | caja con scroll propio (columna de filtros): reserva el lugar de la barra, fina, para que abrir un grupo no angoste los campos |
-| `.cu-page-title`     | H1 editorial (clamp 1.55–2.5rem, 800, balanceado)                              |
-| `.cu-section-title`  | H2 editorial (clamp 1.35–1.75rem, 700, 1.2)                                    |
-| `.cu-content-title`  | título que es contenido: un producto, un comercio (clamp 1.5–2.125rem, 300)    |
-| `.cu-block-title`    | H2 de un bloque de ficha o herramienta (1.25rem, 700, 1.3; sin margen)          |
-| `.cu-listing-title`  | H1 de la ficha de un aviso, junto a `cu-section-title`: sin margen, parte palabras |
-| `.cu-listing-price`  | lo que pide el aviso, la única cifra grande (clamp 1.5–2.125rem, 800, 1.15)     |
-| `.cu-gap-above`      | el aire arriba de una sección (`--cu-section-gap`), en vez de `mt-10`           |
-| `.cu-gap-below`      | lo mismo debajo, en vez de `mb-10` o `mb-12`; una de las dos por página         |
-| `.cu-tail-block`     | un bloque del pie que pone el layout: línea fina y 24 adentro                   |
-| `.cu-tail-lead`      | la bajada de ese bloque (0.875rem, tinta media, `--cu-measure`)                 |
+| `.cu-page-title`     | H1 editorial (clamp 1.55–2.5rem, 800, balanceado)                                                                              |
+| `.cu-section-title`  | H2 editorial (clamp 1.35–1.75rem, 700, 1.2)                                                                                    |
+| `.cu-content-title`  | título que es contenido: un producto, un comercio (clamp 1.5–2.125rem, 300)                                                    |
+| `.cu-block-title`    | H2 de un bloque de ficha o herramienta (1.25rem, 700, 1.3; sin margen)                                                         |
+| `.cu-listing-title`  | H1 de la ficha de un aviso, junto a `cu-section-title`: sin margen, parte palabras                                             |
+| `.cu-listing-price`  | lo que pide el aviso, la única cifra grande (clamp 1.5–2.125rem, 800, 1.15)                                                    |
+| `.cu-gap-above`      | el aire arriba de una sección (`--cu-section-gap`), en vez de `mt-10`                                                          |
+| `.cu-gap-below`      | lo mismo debajo, en vez de `mb-10` o `mb-12`; una de las dos por página                                                        |
+| `.cu-tail-block`     | un bloque del pie que pone el layout: línea fina y 24 adentro                                                                  |
+| `.cu-tail-lead`      | la bajada de ese bloque (0.875rem, tinta media, `--cu-measure`)                                                                |
 
 Para apartarse, la página agrega su clase y una regla con alcance con SÓLO la diferencia:
 

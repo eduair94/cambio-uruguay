@@ -20,7 +20,7 @@
 
     <!-- Las cinco partidas -->
     <section id="partidas" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las cinco partidas, una por una</h2>
+      <h2 class="cu-section-title mb-2">Las cinco partidas, una por una</h2>
       <p class="text-medium-emphasis mb-5 section-intro">
         En el orden en que las cobra alguien que termina una temporada: primero las tres que se
         liquidan con el último sueldo, después la que no existe y al final la del BPS.
@@ -53,7 +53,7 @@
 
     <!-- Qué mirar antes de que termine -->
     <section id="chequeos" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué mirar antes de que termine la temporada</h2>
+      <h2 class="cu-section-title mb-2">Qué mirar antes de que termine la temporada</h2>
       <p class="text-medium-emphasis mb-5 section-intro">
         Cuatro cosas que se resuelven mientras la relación laboral está viva y se vuelven difíciles
         después.
@@ -71,7 +71,7 @@
 
     <!-- Lo que se liquida -->
     <section id="liquidacion" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que se liquida el último día</h2>
+      <h2 class="cu-section-title mb-2">Lo que se liquida el último día</h2>
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <ul class="tight-list mb-4">
           <li v-for="nombre in ZAFRAL_SE_LIQUIDA" :key="nombre">{{ nombre }}</li>
@@ -102,13 +102,13 @@
 
     <!-- Preguntas -->
     <section id="preguntas" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="ZAFRAL_FAQ" />
     </section>
 
     <!-- Seguir por acá -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
           Cuánto me tienen que pagar

@@ -154,7 +154,7 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
         >
           <div class="opportunities__toolbar">
             <div role="status" aria-live="polite">
-              <h2>
+              <h2 class="cu-block-title">
                 {{
                   pending
                     ? t('searching')
@@ -300,7 +300,7 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
           <AssistantCta v-if="!items.length" :topic="assistantTopic" class="mt-6" />
         </section>
         <section id="opportunity-method" class="opportunities__method">
-          <h2>{{ t('method') }}</h2>
+          <h2 class="cu-block-title">{{ t('method') }}</h2>
           <p>{{ t('methodIntro') }}</p>
           <ul>
             <li>{{ t('comparableHint') }}</li>
@@ -314,7 +314,7 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
           <p>{{ t('methodLimits') }}</p>
         </section>
         <section id="opportunity-coverage" class="opportunities__coverage">
-          <h2>{{ t('coverage') }}</h2>
+          <h2 class="cu-block-title">{{ t('coverage') }}</h2>
           <p>{{ t('coverageHint') }}</p>
           <template v-if="data && !error"
             ><p>
@@ -766,7 +766,7 @@ useHead(() => ({
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .opportunities__share-mobile {
   margin-left: auto;
@@ -842,13 +842,11 @@ useHead(() => ({
   margin-bottom: 20px;
 }
 .opportunities h2 {
-  font-size: 1.18rem;
   margin: 0;
-  line-height: 1.5;
 }
 .opportunities__toolbar p {
   margin: 3px 0 0;
-  font-size: 0.76rem;
+  font-size: var(--cu-font-label);
   color: rgba(var(--v-theme-on-surface), 0.8);
 }
 .opportunities__sort {
@@ -856,7 +854,7 @@ useHead(() => ({
 }
 .opportunities__sort :deep(input),
 .opportunities__sort :deep(.v-select__selection) {
-  font-size: 16px;
+  font-size: var(--cu-font-body);
 }
 /* Hasta 959 px la tarjeta lleva la foto arriba: en una tableta van de a dos, o la foto mediría
    670 px de alto. */
@@ -880,7 +878,7 @@ useHead(() => ({
   border-radius: 12px;
 }
 .opportunities__empty h3 {
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   margin: 14px 0 8px;
 }
 .opportunities__empty p {
@@ -926,7 +924,7 @@ useHead(() => ({
 }
 .opportunities__pagination span {
   text-align: center;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
 }
 .opportunities__pagination :deep(.v-btn) {
   min-height: 44px;
@@ -940,7 +938,7 @@ useHead(() => ({
 .opportunities__method p,
 .opportunities__coverage p,
 .opportunities__method ul {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.75;
   margin: 12px 0 0;
   max-width: 72ch;
@@ -963,10 +961,10 @@ useHead(() => ({
   gap: 5px 18px;
   padding: 10px 0;
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  font-size: 0.84rem;
+  font-size: var(--cu-font-list);
 }
 .opportunities__coverage li span {
-  font-size: 0.76rem;
+  font-size: var(--cu-font-label);
   color: rgba(var(--v-theme-on-surface), 0.8);
 }
 @media (max-width: 959px) {

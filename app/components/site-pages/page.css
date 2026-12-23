@@ -16,7 +16,7 @@
 }
 
 .sp-head-icon :deep(.v-icon) {
-  font-size: 30px;
+  font-size: 30px; /* glyph */
 }
 
 .sp-title {

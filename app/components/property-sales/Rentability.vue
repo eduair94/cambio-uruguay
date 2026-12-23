@@ -8,7 +8,7 @@
 -->
 <template>
   <section v-if="estimate" class="sale-yield" aria-labelledby="sale-yield-title">
-    <h2 id="sale-yield-title">{{ t('title') }}</h2>
+    <h2 id="sale-yield-title" class="cu-block-title">{{ t('title') }}</h2>
     <p class="sale-yield__lead">{{ t('lead', { zone: zoneName }) }}</p>
     <VAlert
       v-if="estimate.pricePosition"

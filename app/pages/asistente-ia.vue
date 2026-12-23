@@ -47,12 +47,12 @@
 
     <AssistantDirectories class="mb-8" />
 
-    <h2 class="text-h6 font-weight-bold mb-2">Qué le podés pedir</h2>
+    <h2 class="cu-block-title mb-2">Qué le podés pedir</h2>
     <ul class="list mb-6">
       <li v-for="(example, i) in examples" :key="i" class="text-body-2">«{{ example }}»</li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Preguntas frecuentes</h2>
+    <h2 class="cu-block-title mb-2">Preguntas frecuentes</h2>
     <FaqPanels :items="FAQ" class="mb-6" />
 
     <p class="text-body-2 text-medium-emphasis">

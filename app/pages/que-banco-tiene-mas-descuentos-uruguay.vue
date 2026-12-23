@@ -55,7 +55,7 @@
       <!-- Chart 1: breadth -->
       <v-card variant="outlined" class="mb-4">
         <v-card-item class="pb-0">
-          <h2 class="text-subtitle-1 font-weight-medium">Marcas con descuento por banco</h2>
+          <h2 class="cu-block-title">Marcas con descuento por banco</h2>
           <p class="text-caption text-medium-emphasis mb-0">
             Cuántas cadenas distintas tiene adheridas cada emisor. Es la medida de amplitud: cuántas
             puertas te abre la tarjeta.
@@ -77,9 +77,7 @@
       <!-- Chart 2: debit eligibility (credit is not a differentiator — see copy) -->
       <v-card variant="outlined" class="mb-4">
         <v-card-item class="pb-0">
-          <h2 class="text-subtitle-1 font-weight-medium">
-            ¿El descuento sirve también con débito?
-          </h2>
+          <h2 class="cu-block-title">¿El descuento sirve también con débito?</h2>
           <p class="text-caption text-medium-emphasis mb-0">
             Todos los descuentos del mapa aplican pagando con crédito, así que eso no diferencia a
             un banco de otro: lo que cambia es en cuántas marcas el beneficio también vale con
@@ -107,7 +105,7 @@
       <!-- Chart 3: exclusivity -->
       <v-card variant="outlined" class="mb-4">
         <v-card-item class="pb-0">
-          <h2 class="text-subtitle-1 font-weight-medium">Marcas exclusivas de cada banco</h2>
+          <h2 class="cu-block-title">Marcas exclusivas de cada banco</h2>
           <p class="text-caption text-medium-emphasis mb-0">
             Marcas que ningún otro emisor del mapa descuenta. Es lo que realmente ganás al sumar ese
             banco: el resto se superpone con lo que ya tenés.
@@ -129,7 +127,7 @@
       <!-- Full table -->
       <v-card variant="outlined" class="mb-4">
         <v-card-item class="pb-0">
-          <h2 class="text-subtitle-1 font-weight-medium">Tabla comparativa</h2>
+          <h2 class="cu-block-title">Tabla comparativa</h2>
         </v-card-item>
         <v-card-text class="pt-3">
           <DataTableTools
@@ -182,7 +180,7 @@
       <!-- Category leaders -->
       <v-card variant="outlined" class="mb-4">
         <v-card-item class="pb-0">
-          <h2 class="text-subtitle-1 font-weight-medium">Quién lidera cada rubro</h2>
+          <h2 class="cu-block-title">Quién lidera cada rubro</h2>
           <p class="text-caption text-medium-emphasis mb-0">
             Si comprás sobre todo en un rubro, el banco que más te sirve es el que lo lidera acá.
           </p>
@@ -230,7 +228,7 @@
       <!-- How to read it -->
       <v-card variant="flat" class="cu-panel mb-4">
         <v-card-text style="max-width: 75ch">
-          <h2 class="text-h6 mb-2">Cómo elegir con estos datos</h2>
+          <h2 class="cu-block-title mb-2">Cómo elegir con estos datos</h2>
           <ul class="text-body-2 pl-4 mb-3">
             <li class="mb-1">
               <strong>Si vas a tener una sola tarjeta:</strong> mirá amplitud (marcas) y locales. Un

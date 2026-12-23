@@ -67,7 +67,7 @@
 
     <div class="ip-hero">
       <VCard class="ip-card" variant="outlined">
-        <h2 class="ip-card-title">
+        <h2 class="cu-block-title ip-card-title">
           {{
             direction === 'comprar' ? 'Si comprás todos los meses' : 'Si cambiás todos los meses'
           }}
@@ -154,7 +154,7 @@
       </VCard>
 
       <VCard class="ip-card" variant="outlined">
-        <h2 class="ip-card-title">La cuenta de hoy, por US$ 1.000</h2>
+        <h2 class="cu-block-title ip-card-title">La cuenta de hoy, por US$ 1.000</h2>
         <dl class="ip-rows">
           <div v-for="row in todayRows" :key="row.label">
             <dt>{{ row.label }}</dt>
@@ -175,7 +175,7 @@
 
     <section v-if="plan" class="ip-section">
       <VCard class="ip-card" variant="outlined">
-        <h2 class="ip-h2">Tu plan para que llegue al instante</h2>
+        <h2 class="cu-section-title ip-h2">Tu plan para que llegue al instante</h2>
         <p class="ip-fine mb-4">
           La transferencia instantánea corta en $ 22.000 o US$ 500 por transferencia, en Itaú y en
           Prex. Para {{ formatUSD(monthly, 0) }}:
@@ -223,7 +223,7 @@
     </p>
 
     <section class="ip-section">
-      <h2 class="ip-h2">Cómo se hace, en 4 pasos</h2>
+      <h2 class="cu-section-title ip-h2">Cómo se hace, en 4 pasos</h2>
       <StepList>
         <StepListItem :n="1" :title="stepTitles[0]" title-tag="h3">
           <div class="ip-step">
@@ -301,7 +301,7 @@
     </section>
 
     <section class="ip-section">
-      <h2 class="ip-h2">Los topes, antes de mover la plata</h2>
+      <h2 class="cu-section-title ip-h2">Los topes, antes de mover la plata</h2>
       <VTable class="cu-mobile-cards cu-stack-md ip-limits">
         <thead>
           <tr>
@@ -326,7 +326,7 @@
     </section>
 
     <section class="ip-section">
-      <h2 class="ip-h2">Por qué no te cobran las transferencias</h2>
+      <h2 class="cu-section-title ip-h2">Por qué no te cobran las transferencias</h2>
       <div class="ip-quotes">
         <blockquote v-for="q in freeQuotes" :key="q.cite" class="ip-quote">
           <cite>
@@ -345,7 +345,7 @@
 
     <section class="ip-section">
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
-        <h2 class="ip-h2">Antes de hacerlo</h2>
+        <h2 class="cu-section-title ip-h2">Antes de hacerlo</h2>
         <ul class="ip-legal">
           <li>Es información general, no asesoramiento financiero, legal ni tributario.</li>
           <li>
@@ -678,7 +678,7 @@ useHead(() => ({
   margin: 0 0 16px;
 }
 .ip-lead {
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.6;
   color: var(--ip-muted);
   max-width: 60ch;
@@ -734,7 +734,7 @@ useHead(() => ({
   margin-bottom: 8px;
 }
 .ip-plan-sum {
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   margin: 8px 0 4px;
 }
@@ -752,7 +752,7 @@ useHead(() => ({
   opacity: 0.85;
 }
 .ip-big {
-  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-size: var(--cu-font-page);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -782,8 +782,6 @@ useHead(() => ({
   margin-top: var(--cu-section-gap);
 }
 .ip-h2 {
-  font-size: 1.5rem;
-  font-weight: 700;
   margin: 0 0 16px;
 }
 

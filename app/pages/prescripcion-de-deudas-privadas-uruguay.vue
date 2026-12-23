@@ -37,7 +37,7 @@
 
     <!-- The six clocks -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los plazos, de más corto a más largo</h2>
+      <h2 class="cu-section-title mb-2">Los plazos, de más corto a más largo</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         El plazo lo fija el TÍTULO, no el acreedor: la misma financiera puede tener tres años contra
         quien firmó un vale y diez contra quien quedó debiendo sin documento. El primero que se le
@@ -74,7 +74,7 @@
 
     <!-- Why two clocks: the one thing readers get wrong -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Por qué son dos plazos y no uno</h2>
+      <h2 class="cu-section-title mb-2">Por qué son dos plazos y no uno</h2>
       <VRow>
         <VCol cols="12" md="6">
           <VCard variant="flat" class="cu-panel term-card pa-5 h-100">
@@ -103,7 +103,7 @@
 
     <!-- What resets the clock -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué vuelve el contador a cero</h2>
+      <h2 class="cu-section-title mb-2">Qué vuelve el contador a cero</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Interrumpir la prescripción significa que el plazo empieza de nuevo. Las dos causales son de
         signo opuesto: una la provoca el acreedor y la otra la puede provocar el propio deudor sin
@@ -124,7 +124,7 @@
 
     <!-- Dated law: why an undated summary is worthless here -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Estos artículos se reescribieron en 2020</h2>
+      <h2 class="cu-section-title mb-2">Estos artículos se reescribieron en 2020</h2>
       <VCard variant="flat" class="cu-panel trap-card pa-5 pa-md-6">
         <p class="mb-3">{{ REWRITTEN_IN_2020 }}</p>
         <a class="text-body-2" :href="REWRITE_SOURCE" target="_blank" rel="noopener noreferrer">
@@ -135,7 +135,7 @@
 
     <!-- Prescription is not the Clearing -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Prescribir no es salir del Clearing</h2>
+      <h2 class="cu-section-title mb-2">Prescribir no es salir del Clearing</h2>
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <p class="mb-3">
           Son dos relojes distintos y no se arrastran. La prescripción es el plazo para reclamar en
@@ -163,13 +163,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="PRIVATE_DEBT_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/saldar-deudas-uruguay')"> Negociar y saldar deudas </RowItem>
         <RowItem :to="localePath('/ley-de-usura-uruguay')">
@@ -303,7 +303,7 @@ useHead(() => ({
   color: var(--cu-warning-ink);
 }
 .term-h {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.65;
@@ -316,12 +316,12 @@ useHead(() => ({
   margin-top: 0.75rem;
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 0.85rem;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   opacity: 0.78;
 }
 
 .terms-table a {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 </style>

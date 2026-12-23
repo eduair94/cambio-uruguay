@@ -32,7 +32,7 @@
     <template v-else>
       <section class="mb-8" aria-labelledby="answer-title">
         <VCard variant="tonal" color="primary" class="pa-5">
-          <h2 id="answer-title" class="text-h6 font-weight-bold mb-3">La respuesta corta</h2>
+          <h2 id="answer-title" class="cu-block-title mb-3">La respuesta corta</h2>
           <ul class="text-body-1 traffic__answer">
             <li>
               <strong>{{ prPercent(answer.searchShareUy) }}</strong> {{ searchSentence }}
@@ -94,7 +94,7 @@
       </p>
 
       <section class="mb-8" aria-labelledby="kinds-title">
-        <h2 id="kinds-title" class="text-h6 font-weight-bold mb-1">Cómo llega la gente</h2>
+        <h2 id="kinds-title" class="cu-block-title mb-1">Cómo llega la gente</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Visitas al sitio de los últimos 90 días, según de dónde vienen. "Con interacción" es la
           porción que se quedó más de diez segundos, vio dos páginas o hizo algo.
@@ -133,7 +133,7 @@
       </section>
 
       <section class="mb-8" aria-labelledby="months-title">
-        <h2 id="months-title" class="text-h6 font-weight-bold mb-1">Mes a mes</h2>
+        <h2 id="months-title" class="cu-block-title mb-1">Mes a mes</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Visitas por mes según de dónde vienen. Tocá o pasá por encima de un mes para ver el
           detalle. El último mes está en curso.
@@ -221,9 +221,7 @@
       </section>
 
       <section class="mb-8" aria-labelledby="sources-title">
-        <h2 id="sources-title" class="text-h6 font-weight-bold mb-1">
-          Quién manda gente, uno por uno
-        </h2>
+        <h2 id="sources-title" class="cu-block-title mb-1">Quién manda gente, uno por uno</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Cada buscador, asistente, red y sitio que trajo al menos {{ MIN_LISTED }} visitas en dos
           años, ordenados por lo que trajeron en ese tiempo. "Cómo trae gente" y "Adónde llegan" se
@@ -321,7 +319,7 @@
       </section>
 
       <section v-if="snapshot.referrers.length" class="mb-8" aria-labelledby="referrers-title">
-        <h2 id="referrers-title" class="text-h6 font-weight-bold mb-1">Las páginas que enlazan</h2>
+        <h2 id="referrers-title" class="cu-block-title mb-1">Las páginas que enlazan</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           La página exacta de otro sitio donde estaba el enlace, cuando el sitio lo informa. X y
           Reddit sólo avisan su dominio, así que el posteo no aparece.
@@ -344,7 +342,7 @@
       </section>
 
       <section class="mb-8" aria-labelledby="blind-title">
-        <h2 id="blind-title" class="text-h6 font-weight-bold mb-2">Lo que esta página no ve</h2>
+        <h2 id="blind-title" class="cu-block-title mb-2">Lo que esta página no ve</h2>
         <ul class="text-body-2 traffic__method">
           <li>
             <strong>Enlaces que nadie cliquea.</strong> Google Analytics cuenta visitas, no enlaces:
@@ -364,7 +362,7 @@
       </section>
 
       <section class="mb-4" aria-labelledby="method-title">
-        <h2 id="method-title" class="text-h6 font-weight-bold mb-2">Cómo se mide</h2>
+        <h2 id="method-title" class="cu-block-title mb-2">Cómo se mide</h2>
         <ul class="text-body-2 traffic__method">
           <li>
             <strong>Sólo este sitio.</strong> La misma cuenta de Google Analytics recibió datos de
@@ -809,7 +807,7 @@ useHead(() => ({
   display: flex;
   justify-content: center;
   margin-top: 4px;
-  font-size: 0.68rem;
+  font-size: var(--cu-font-label);
   line-height: 1.2;
   text-align: center;
   white-space: nowrap;

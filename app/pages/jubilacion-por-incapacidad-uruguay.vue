@@ -36,7 +36,7 @@
 
           <!-- 1. Las dos prestaciones, una al lado de la otra -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Las dos prestaciones</h2>
+            <h2 class="cu-section-title mb-3">Las dos prestaciones</h2>
             <p class="text-body-1 inc-prose mb-4">
               El dictamen médico del BPS decide cuál te toca, y esa decisión se revisa: un subsidio
               transitorio puede terminar convertido en jubilación por incapacidad total sin que
@@ -64,7 +64,7 @@
 
           <!-- 2. La regla que decide si la página te sirve -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">No es una forma de jubilarse antes</h2>
+            <h2 class="cu-section-title mb-3">No es una forma de jubilarse antes</h2>
             <VAlert type="warning" variant="tonal" density="comfortable" class="mb-4">
               <p class="text-body-2 inc-alert">
                 La causal por incapacidad «opera exclusivamente en aquellos casos en que la persona
@@ -88,7 +88,7 @@
 
           <!-- 3. Los mínimos de actividad -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cuántos años de aportes piden</h2>
+            <h2 class="cu-section-title mb-3">Cuántos años de aportes piden</h2>
             <ul class="inc-list mb-4">
               <li v-for="rule in serviceRules" :key="rule.id">
                 <strong>{{ rule.label }}</strong> — {{ rule.detail }}
@@ -102,7 +102,7 @@
 
           <!-- 4. Cuánto se paga -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cómo se calcula el monto</h2>
+            <h2 class="cu-section-title mb-3">Cómo se calcula el monto</h2>
             <p class="text-body-1 inc-prose mb-4">
               No es un porcentaje fijo del sueldo. El BPS toma tu sueldo básico jubilatorio y le
               aplica la tasa de adquisición de derechos que te habría correspondido
@@ -144,7 +144,7 @@
 
           <!-- 5. El piso, y la asimetría -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">El piso lo tiene una sola de las dos</h2>
+            <h2 class="cu-section-title mb-3">El piso lo tiene una sola de las dos</h2>
             <p class="text-body-1 inc-prose mb-4">
               El art. 50 le da al subsidio transitorio un «monto mínimo igual a la prestación no
               contributiva por invalidez y vejez». La ley le puso a esa prestación un valor inicial
@@ -164,7 +164,7 @@
 
           <!-- 6. El trámite -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">El trámite empieza por el médico</h2>
+            <h2 class="cu-section-title mb-3">El trámite empieza por el médico</h2>
             <p class="text-body-1 inc-prose mb-4">
               Las dos prestaciones cuelgan de un dictamen, así que el primer paso no es pedir la
               prestación: es la <strong>evaluación de incapacidad</strong>. Es presencial y lo que
@@ -186,7 +186,7 @@
 
           <!-- 7. Mientras se resuelve -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Qué se cobra mientras se resuelve</h2>
+            <h2 class="cu-section-title mb-3">Qué se cobra mientras se resuelve</h2>
             <p class="text-body-1 inc-prose mb-4">
               Entre la
               <NuxtLink
@@ -219,7 +219,7 @@
 
           <!-- 8. Los controles -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Los controles no terminan con el alta</h2>
+            <h2 class="cu-section-title mb-3">Los controles no terminan con el alta</h2>
             <ul class="inc-list mb-0">
               <li v-for="control in controls" :key="control">{{ control }}</li>
             </ul>
@@ -227,9 +227,7 @@
 
           <!-- 9. Qué régimen rige -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
-              Acá el régimen no lo decide tu año de nacimiento
-            </h2>
+            <h2 class="cu-section-title mb-3">Acá el régimen no lo decide tu año de nacimiento</h2>
             <p class="text-body-1 inc-prose mb-4">
               En la jubilación común la Ley 20.130 parte la tabla por año de nacimiento. En estas
               dos prestaciones dice lo contrario: «El régimen aplicable se determinará en función de
@@ -253,13 +251,13 @@
           <AdSlot placement="in-article" class="mb-6" />
           <!-- 10. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
           <!-- 11. Lo que no publicamos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Lo que esta página no publica</h2>
+            <h2 class="cu-section-title mb-3">Lo que esta página no publica</h2>
             <p class="text-body-1 inc-prose mb-4">
               Cinco datos que los resúmenes de este tema publican y acá no van, con el motivo al
               lado. El primero es el más repetido de todos.
@@ -272,7 +270,7 @@
 
           <!-- 12. Seguir por acá -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Seguir por acá</h2>
+            <h2 class="cu-section-title mb-3">Seguir por acá</h2>
             <ul class="inc-list">
               <li>
                 <NuxtLink :to="localePath('/pension-a-la-vejez-uruguay')">
@@ -510,7 +508,7 @@ useHead(() => ({
 }
 
 .inc-lead {
-  font-size: 1.0625rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.7;
 }
 

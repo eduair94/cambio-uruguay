@@ -30,7 +30,7 @@
 
     <!-- Quién aporta -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Quién aporta</h2>
+      <h2 class="cu-section-title mb-2">Quién aporta</h2>
       <p class="section-intro mb-5">
         Las tres condiciones del art. 3 son acumulativas: hay que cumplir las tres.
       </p>
@@ -47,7 +47,7 @@
 
     <!-- La escala -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">La escala, fila por fila</h2>
+      <h2 class="cu-section-title mb-2">La escala, fila por fila</h2>
       <p class="section-intro mb-5">
         Las cuatro filas que distingue la norma. El aporte es <strong>anual</strong>, no mensual, y
         la columna en pesos es la escala multiplicada por la BPC de {{ year }}.
@@ -83,7 +83,7 @@
 
     <!-- Calculadora -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Y en tu caso?</h2>
+      <h2 class="cu-section-title mb-2">¿Y en tu caso?</h2>
       <p class="section-intro mb-5">
         Poné cuánto duraba tu carrera y cuántos años pasaron desde que egresaste. La cuenta es la
         escala de arriba; el piso de ingresos se pregunta aparte porque depende de tu sueldo y no de
@@ -152,7 +152,7 @@
 
     <!-- Hasta cuándo -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Hasta cuándo se aporta</h2>
+      <h2 class="cu-section-title mb-2">Hasta cuándo se aporta</h2>
       <p class="section-intro mb-5">
         Se deja de aportar cuando ocurre <strong>lo primero</strong> de estas cuatro cosas. Son los
         literales A a D del art. 3.
@@ -164,9 +164,7 @@
 
     <!-- El adicional -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        El adicional: quién lo paga y cuánto en {{ year }}
-      </h2>
+      <h2 class="cu-section-title mb-2">El adicional: quién lo paga y cuánto en {{ year }}</h2>
       <p class="section-intro mb-5">
         Es un segundo aporte, aparte de la escala de arriba, y lo cobra el mismo Fondo. Se paga en
         anticipos mensuales, junto con el aporte.
@@ -209,7 +207,7 @@
 
     <!-- Dónde entra en tu bolsillo -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Dónde aparece en tu bolsillo</h2>
+      <h2 class="cu-section-title mb-2">Dónde aparece en tu bolsillo</h2>
       <p class="section-intro mb-5">
         El aporte es una deducción admitida del IRPF, así que no se paga «encima» del impuesto: baja
         la base.
@@ -239,7 +237,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="SOLIDARITY_FAQ" />
     </section>
 
@@ -438,7 +436,7 @@ useHead(() => ({
 
 <style scoped>
 .lead {
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.7;
   max-width: 72ch;
   margin-top: 0;
@@ -463,7 +461,7 @@ useHead(() => ({
 
 .table-note {
   max-width: 72ch;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   color: var(--cu-ink-soft);
 }
 
@@ -473,7 +471,7 @@ useHead(() => ({
 
 .verdict-note {
   margin-top: 0.4rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .plain-list,

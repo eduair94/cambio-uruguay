@@ -3,7 +3,7 @@
        dice la ficha oficial del emisor sobre dónde vale. Sin ningún dato, la sección no se dibuja
        (el enlace a Google Maps vive en «Dónde queda» y está siempre). -->
   <section v-if="hasContent" aria-labelledby="location-place-title">
-    <h2 id="location-place-title" class="text-h6 font-weight-bold mb-2">Datos del local</h2>
+    <h2 id="location-place-title" class="cu-block-title mb-2">Datos del local</h2>
 
     <p v-if="showDescription" class="text-body-1 mt-0 mb-3 location-place__prose">
       {{ place.description }}

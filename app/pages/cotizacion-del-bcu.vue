@@ -53,7 +53,7 @@
 
     <!-- Qué publica el BCU -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué publica el BCU, exactamente</h2>
+      <h2 class="cu-section-title mb-2">Qué publica el BCU, exactamente</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Desde enero de 2017 el BCU tiene un sistema de consulta que permite pedir las cotizaciones
         del período que uno quiera, filtrar por moneda y elegir entre
@@ -93,7 +93,7 @@
 
     <!-- BCU vs mostrador -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">BCU contra mostrador, punto por punto</h2>
+      <h2 class="cu-section-title mb-2">BCU contra mostrador, punto por punto</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Ninguna de las tres diferencias es un defecto de nadie: son precios de mercados distintos,
         con contrapartes distintas y en momentos distintos.
@@ -133,9 +133,7 @@
 
     <!-- La regla de la DGI -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        La cotización que sí es obligatoria: la que pide la DGI
-      </h2>
+      <h2 class="cu-section-title mb-2">La cotización que sí es obligatoria: la que pide la DGI</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Acá la cotización interbancaria deja de ser una referencia y pasa a ser la regla. La DGI lo
         dice en cuatro frases:
@@ -221,7 +219,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- Preguntas frecuentes -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="BCU_COTIZACION_FAQ" />
     </section>
 
@@ -412,7 +410,7 @@ useHead(() => ({
 }
 .latest-figures {
   margin-top: 0;
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
 }
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come

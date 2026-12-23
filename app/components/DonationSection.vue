@@ -1,6 +1,6 @@
 <template>
   <div class="pt-2">
-    <h2 class="font-weight-regular text-body-1">
+    <h2 class="cu-block-title">
       {{ fixTitle($t('title')) }}
     </h2>
     <div class="d-flex flex-wrap align-center top_container justify-space-between mb-md-4">
@@ -80,7 +80,7 @@ const fixTitle = (text: string) => {
 }
 
 .text_info {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .donation_logo img {

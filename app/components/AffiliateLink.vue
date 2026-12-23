@@ -63,7 +63,7 @@ const link = computed(() => linkFor(props.id, route.path.replace(/^\/(en|pt)(?=\
   align-items: center;
   gap: 6px;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .affiliate-link__host {

@@ -28,7 +28,7 @@
           <!-- Each side's own page, linked by its name: whoever searched for ONE of the two and
                landed on the comparison gets there in one tap. -->
           <section v-if="entityLinks.length" class="mb-8" aria-labelledby="comparativa-fichas">
-            <h2 id="comparativa-fichas" class="text-h6 font-weight-bold mb-1">
+            <h2 id="comparativa-fichas" class="cu-block-title mb-1">
               Cada {{ family.singular }} por separado
             </h2>
             <p class="text-body-2 text-medium-emphasis mt-0 mb-3">
@@ -52,7 +52,7 @@
 
           <!-- Scores side by side -->
           <section v-if="comparison.rows.length" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Eje por eje</h2>
+            <h2 class="cu-section-title mb-3">Eje por eje</h2>
             <p class="text-body-2 text-medium-emphasis mb-3">
               {{ family.intro }} Una diferencia menor a {{ TIE_MARGIN }} puntos se cuenta como
               empate: el puntaje es un juicio de investigación, no una medición al decimal.
@@ -101,7 +101,7 @@
 
           <!-- Facts side by side -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Los datos, uno al lado del otro</h2>
+            <h2 class="cu-section-title mb-3">Los datos, uno al lado del otro</h2>
             <VTable class="comparativa-table cu-mobile-cards">
               <thead>
                 <tr>
@@ -122,7 +122,7 @@
 
           <!-- Pros and cons -->
           <section v-if="hasProsCons" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">A favor y en contra</h2>
+            <h2 class="cu-section-title mb-3">A favor y en contra</h2>
             <VRow>
               <VCol v-for="side in sides" :key="side.slug" cols="12" md="6">
                 <VCard variant="flat" class="cu-panel pa-4 h-100">
@@ -147,7 +147,7 @@
 
           <!-- Verdicts -->
           <section v-if="hasVerdicts" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Nuestra lectura de cada uno</h2>
+            <h2 class="cu-section-title mb-3">Nuestra lectura de cada uno</h2>
             <div v-for="side in sides" :key="`v-${side.slug}`" class="mb-4">
               <template v-if="side.verdict">
                 <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ side.shortName }}</h3>
@@ -158,7 +158,7 @@
 
           <!-- Sources -->
           <VCard v-if="sources.length" variant="flat" class="cu-panel pa-5 mb-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">
+            <h2 class="cu-block-title mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
@@ -176,7 +176,7 @@
 
           <!-- Other pairs -->
           <VCard variant="flat" class="cu-panel pa-5">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Otras comparaciones</h2>
+            <h2 class="cu-block-title mb-3">Otras comparaciones</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
                 v-for="other in related"
@@ -385,7 +385,7 @@ useHead({
 }
 
 .comparativa-sublabel {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: rgba(var(--v-theme-on-surface), 0.6);
@@ -395,7 +395,7 @@ useHead({
 .comparativa-bullets {
   padding-left: 1.1rem;
   line-height: 1.65;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 .comparativa-bullets li {

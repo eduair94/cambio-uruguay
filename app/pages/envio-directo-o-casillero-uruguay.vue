@@ -20,7 +20,7 @@
 
     <!-- Tu compra -->
     <section class="mb-8" aria-label="Tu compra">
-      <h2 class="section-heading mb-1">Contame tu compra</h2>
+      <h2 class="cu-block-title mb-1">Contame tu compra</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Los importes van en dólares. Si el anuncio está en euros, convertilo primero — el decreto
         fija los topes en dólares.
@@ -132,7 +132,7 @@
 
     <!-- Comparación de costo -->
     <section class="mb-8" aria-label="Comparación de costo">
-      <h2 class="section-heading mb-1">Lo que termina costando cada ruta</h2>
+      <h2 class="cu-block-title mb-1">Lo que termina costando cada ruta</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Puesto en tu casa, con el régimen que elegiste. El flete del casillero usa las tarifas
         publicadas por USX Cargo ({{ money(USA_PER_KG) }} por kilo desde Miami,
@@ -196,7 +196,7 @@
 
     <!-- Comparación cualitativa -->
     <section class="mb-8" aria-label="Diferencias que no son plata">
-      <h2 class="section-heading mb-1">Lo que no se ve en el total</h2>
+      <h2 class="cu-block-title mb-1">Lo que no se ve en el total</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Las dimensiones que deciden de verdad, con la fuente de cada una.
       </p>
@@ -214,7 +214,7 @@
 
     <!-- Paso a paso -->
     <section class="mb-8" aria-label="Paso a paso del envío directo">
-      <h2 class="section-heading mb-1">Si lo mandás directo: el paso a paso</h2>
+      <h2 class="cu-block-title mb-1">Si lo mandás directo: el paso a paso</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Esto es lo que hay que hacer para que no quede frenado en Aduana.
       </p>
@@ -236,7 +236,7 @@
 
     <!-- Trampas -->
     <section class="mb-8" aria-label="Lo que hace perder plata">
-      <h2 class="section-heading mb-1">Las trampas</h2>
+      <h2 class="cu-block-title mb-1">Las trampas</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Lo que hace perder plata, el paquete, o las dos cosas.
       </p>
@@ -257,13 +257,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="mb-8" aria-label="Preguntas frecuentes">
-      <h2 class="section-heading mb-3">Preguntas frecuentes</h2>
+      <h2 class="cu-block-title mb-3">Preguntas frecuentes</h2>
       <FaqPanels :items="SHIPPING_ROUTES_FAQS" />
     </section>
 
     <!-- Fuentes -->
     <VCard variant="flat" class="sources-card pa-5 mb-6">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
@@ -281,7 +281,7 @@
 
     <!-- Relacionadas -->
     <VCard variant="flat" class="related pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="link in related"
@@ -540,11 +540,6 @@ useHead({
   font-weight: 700;
   color: var(--cu-primary-ink);
   margin-bottom: 4px;
-}
-
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 700;
 }
 
 .picker,

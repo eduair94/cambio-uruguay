@@ -1,6 +1,6 @@
 <template>
   <section id="monitor" ref="root" class="monitor-panel cu-gap-above">
-    <h2 class="text-h6 font-weight-bold mb-1">Monitor de competencia</h2>
+    <h2 class="cu-block-title mb-1">Monitor de competencia</h2>
     <p class="text-body-2 text-medium-emphasis mb-4 monitor-panel__intro">
       Te avisamos por Telegram o por correo cuando otra casa mueve su pizarra, cuando cambia tu
       lugar en el grupo o cuando la tuya quedó quieta mientras las demás se movieron, y te mandamos

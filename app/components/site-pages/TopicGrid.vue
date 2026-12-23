@@ -8,7 +8,9 @@
       class="sp-cluster"
       :aria-labelledby="`sp-cluster-${cluster.id}`"
     >
-      <h2 :id="`sp-cluster-${cluster.id}`" class="sp-cluster-title">{{ t(cluster.titleKey) }}</h2>
+      <h2 :id="`sp-cluster-${cluster.id}`" class="cu-eyebrow sp-cluster-title">
+        {{ t(cluster.titleKey) }}
+      </h2>
       <ul class="sp-tiles cu-list-reset">
         <li v-for="topic in cluster.topics" :key="topic.id">
           <a
@@ -107,14 +109,14 @@ const clusters = computed(() =>
 }
 
 .sp-tile-count {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .sp-tile-title {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.35;
 }

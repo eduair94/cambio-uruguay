@@ -293,7 +293,7 @@ onBeforeUnmount(() => stop?.())
 .ad-free-nudge__eyebrow {
   margin: 0 0 2px;
   color: var(--cu-primary-ink);
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   font-weight: 700;
   letter-spacing: 0.02em;
 }

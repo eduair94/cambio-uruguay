@@ -622,7 +622,6 @@ useHead(() => ({
   margin-top: var(--cu-section-gap);
 }
 .section-heading {
-  letter-spacing: -0.01em;
   margin-bottom: 8px;
 }
 .section-intro {

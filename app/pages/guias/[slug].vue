@@ -52,11 +52,7 @@
           <article class="guide-article">
             <template v-for="(section, i) in guide.sections" :key="i">
               <section class="mb-6">
-                <h2
-                  :id="sectionIds[i]"
-                  class="guide-anchor text-h5 font-weight-bold mb-3"
-                  tabindex="-1"
-                >
+                <h2 :id="sectionIds[i]" class="cu-section-title guide-anchor mb-3" tabindex="-1">
                   {{ glue(section.heading) }}
                 </h2>
                 <p class="text-body-1 text-grey-lighten-1 guide-prose">{{ glue(section.body) }}</p>
@@ -166,7 +162,7 @@
                hay un acuerdo configurado. El texto de arriba dice lo mismo con o sin ellos, y el
                aviso va a la vista, nunca detrás de un desplegable. -->
           <section v-if="affiliateIds.length" class="guide-affiliates mb-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-2">{{ t('affiliates.title') }}</h2>
+            <h2 class="cu-block-title mb-2">{{ t('affiliates.title') }}</h2>
             <div class="d-flex flex-wrap ga-3">
               <AffiliateLink v-for="id in affiliateIds" :id="id" :key="id" />
             </div>
@@ -175,7 +171,7 @@
 
           <!-- Procedural steps (also emitted as HowTo schema) -->
           <section v-if="guide.steps?.length" class="guide-steps mb-8">
-            <h2 id="paso-a-paso" class="guide-anchor text-h5 font-weight-bold mb-3" tabindex="-1">
+            <h2 id="paso-a-paso" class="cu-section-title guide-anchor mb-3" tabindex="-1">
               {{ readingT('guideReading.steps') }}
             </h2>
             <StepList
@@ -185,11 +181,7 @@
 
           <!-- FAQ (also emitted as FAQPage schema) -->
           <section v-if="guide.faqs?.length" class="guide-faqs mb-2">
-            <h2
-              id="preguntas-frecuentes"
-              class="guide-anchor text-h5 font-weight-bold mb-3"
-              tabindex="-1"
-            >
+            <h2 id="preguntas-frecuentes" class="cu-section-title guide-anchor mb-3" tabindex="-1">
               {{ readingT('guideReading.faqs') }}
             </h2>
             <VExpansionPanels variant="accordion" class="guide-faq-panels">
@@ -210,11 +202,7 @@
             variant="flat"
             class="guide-sources cu-panel mt-8 pa-5"
           >
-            <h2
-              id="fuentes"
-              class="guide-anchor text-subtitle-1 font-weight-bold mb-3"
-              tabindex="-1"
-            >
+            <h2 id="fuentes" class="cu-block-title guide-anchor mb-3" tabindex="-1">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               {{ readingT('guideReading.sources') }}
             </h2>
@@ -236,7 +224,7 @@
             aria-labelledby="seguir-leyendo"
             data-link-area="guide_next_steps"
           >
-            <h2 id="seguir-leyendo" class="guide-anchor text-h6 font-weight-bold" tabindex="-1">
+            <h2 id="seguir-leyendo" class="cu-block-title guide-anchor" tabindex="-1">
               {{ readingT('guideReading.next') }}
             </h2>
             <ul v-if="nextSteps.length" class="guide-next-list cu-list-reset">
@@ -263,7 +251,7 @@
             aria-labelledby="mas-leidas"
             data-link-area="guide_most_read"
           >
-            <h2 id="mas-leidas" class="text-h6 font-weight-bold">
+            <h2 id="mas-leidas" class="cu-block-title">
               {{ readingT('guideReading.mostRead') }}
             </h2>
             <GuideRowList :rows="mostRead.rows" show-theme />

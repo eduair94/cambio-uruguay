@@ -1,6 +1,6 @@
 <template>
   <VCard variant="elevated" class="moves-timeline pa-5" elevation="4">
-    <h2 class="text-h6 font-weight-bold mb-4">{{ t('porQueDolar.timelineTitle') }}</h2>
+    <h2 class="cu-block-title mb-4">{{ t('porQueDolar.timelineTitle') }}</h2>
 
     <ul class="cu-list-reset">
       <li

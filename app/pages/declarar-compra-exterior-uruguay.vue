@@ -19,7 +19,7 @@
     <RelatedInline class="mb-8" />
 
     <section class="cu-gap-below" aria-labelledby="quien-declara">
-      <h2 id="quien-declara" class="section-heading mb-2">
+      <h2 id="quien-declara" class="cu-block-title mb-2">
         Primero: identificá quién trae el paquete
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
@@ -52,7 +52,7 @@
 
     <section id="correo-uruguayo" class="cu-gap-below">
       <div class="section-kicker">SIN COURIER PRIVADO</div>
-      <h2 class="section-heading mt-4 mb-2">Si llega por Correo Uruguayo: lo declarás en Ahíva</h2>
+      <h2 class="cu-block-title mt-4 mb-2">Si llega por Correo Uruguayo: lo declarás en Ahíva</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Esta es la ruta típica del envío estándar de AliExpress, eBay, Etsy, Shein o Temu cuando no
         contrataron un courier privado. También incluye EMS y paquetes enviados directamente por un
@@ -181,7 +181,7 @@
 
     <section id="plataformas" class="cu-gap-below">
       <div class="section-kicker">IMPORTACIÓN GESTIONADA</div>
-      <h2 class="section-heading mt-4 mb-2">
+      <h2 class="cu-block-title mt-4 mb-2">
         Amazon Global, Temu y servicios que “hacen todo por vos”
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
@@ -214,7 +214,7 @@
 
     <section id="regimen-general" class="cu-gap-below">
       <div class="section-kicker">CUANDO EL ENVÍO POSTAL NO ALCANZA</div>
-      <h2 class="section-heading mt-4 mb-2">Cuándo necesitás una importación general</h2>
+      <h2 class="cu-block-title mt-4 mb-2">Cuándo necesitás una importación general</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         El régimen postal simplificado llega hasta US$&nbsp;800 de valor y 20 kg. Si la operación
         queda fuera, Aduanas indica que debe tramitarse como importación general mediante DUA y con
@@ -243,7 +243,7 @@
     </section>
 
     <section class="cu-gap-below">
-      <h2 class="section-heading mb-4">Checklist antes de pagar</h2>
+      <h2 class="cu-block-title mb-4">Checklist antes de pagar</h2>
       <VRow>
         <VCol v-for="item in checklist" :key="item" cols="12" sm="6">
           <div class="check-item">
@@ -258,7 +258,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <section class="cu-gap-below">
-      <h2 class="section-heading mb-3">Preguntas frecuentes</h2>
+      <h2 class="cu-block-title mb-3">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="faq in faqs" :key="faq.q">
           <VExpansionPanelTitle>{{ faq.q }}</VExpansionPanelTitle>
@@ -272,7 +272,7 @@
     </section>
 
     <section class="cu-gap-below" aria-labelledby="fuentes">
-      <h2 id="fuentes" class="section-heading mb-2">Fuentes y alcance</h2>
+      <h2 id="fuentes" class="cu-block-title mb-2">Fuentes y alcance</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Normativa y procedimientos revisados el 12 de agosto de 2026; los cargos administrativos,
         contra la página de tarifas del Correo actualizada el 1.º de abril de 2026. Las condiciones
@@ -287,7 +287,7 @@
     </section>
 
     <section aria-label="Guías relacionadas">
-      <h2 class="section-heading mb-4">Seguí según tu caso</h2>
+      <h2 class="cu-block-title mb-4">Seguí según tu caso</h2>
       <VRow>
         <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6" lg="3">
           <NuxtLink :to="localePath(link.to)" class="related-card">
@@ -706,12 +706,6 @@ useHead(() => ({
   text-transform: uppercase;
 }
 
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-  line-height: 1.3;
-}
-
 /* Las dos tablas son VTable con tarjetas en el teléfono. Hasta el 30/11/2026 llevaban un
    `min-width: 780px` que las hacía deslizarse de costado entre 600 y 960 px: cuatro columnas de
    texto entran partiendo renglón. */
@@ -726,7 +720,7 @@ useHead(() => ({
 
 .steps p {
   color: rgba(var(--v-theme-on-surface), 0.76);
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.65;
 }
 
@@ -767,7 +761,7 @@ useHead(() => ({
   padding: 12px 14px;
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
 }
 
 .sources {

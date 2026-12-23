@@ -65,7 +65,7 @@
 
     <!-- Obligation -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Estás obligado?</h2>
+      <h2 class="cu-section-title mb-2">¿Estás obligado?</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Alcanza con caer en uno de estos casos.
       </p>
@@ -126,7 +126,7 @@
 
     <!-- Forms -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Qué formulario te toca</h2>
+      <h2 class="cu-section-title mb-4">Qué formulario te toca</h2>
       <VCard variant="flat" class="cu-panel pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <tbody>
@@ -145,7 +145,7 @@
       class="cu-gap-below"
       aria-labelledby="cuanto-me-retienen-title"
     >
-      <h2 id="cuanto-me-retienen-title" class="text-h5 font-weight-bold mb-2">
+      <h2 id="cuanto-me-retienen-title" class="cu-section-title mb-2">
         Cuánto IRPF te retienen por mes en 2026
       </h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
@@ -292,7 +292,7 @@
 
     <!-- Refund -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">La regla que decide cuándo cobrás</h2>
+      <h2 class="cu-section-title mb-2">La regla que decide cuándo cobrás</h2>
       <VCard variant="flat" class="highlight-card cu-panel pa-5 pa-md-6">
         <p class="text-h6 font-weight-bold mb-2">
           Presentá antes del día {{ IRPF_CAMPAIGN.refundCutoffDay }}.
@@ -306,7 +306,7 @@
 
     <!-- Caso 2: sale negativo = crédito. Calendario oficial de devoluciones 2026. -->
     <section id="sale-negativo" class="cu-gap-below" aria-labelledby="sale-negativo-title">
-      <h2 id="sale-negativo-title" class="text-h5 font-weight-bold mb-2">
+      <h2 id="sale-negativo-title" class="cu-section-title mb-2">
         Si el IRPF sale negativo: es crédito, y así se cobra
       </h2>
       <VCard variant="flat" class="ok-card cu-panel pa-5 mb-5">
@@ -410,7 +410,7 @@
 
     <!-- Rental credit: the 8 % everyone thinks is 6 %. -->
     <section id="credito-alquiler" class="cu-gap-below" aria-labelledby="credito-alquiler-title">
-      <h2 id="credito-alquiler-title" class="text-h5 font-weight-bold mb-2">
+      <h2 id="credito-alquiler-title" class="cu-section-title mb-2">
         Si alquilás: el crédito del {{ RENTAL_CREDIT_PCT }} %
       </h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
@@ -471,7 +471,7 @@
       class="cu-gap-below"
       aria-labelledby="irpf-past-years-title"
     >
-      <h2 id="irpf-past-years-title" class="text-h5 font-weight-bold mt-0 mb-4">
+      <h2 id="irpf-past-years-title" class="cu-section-title mt-0 mb-4">
         {{ pastYears.heading }}
       </h2>
       <div v-for="item in pastYears.cases" :key="item.id" class="mb-6" style="max-width: 72ch">
@@ -505,7 +505,7 @@
 
     <!-- Caso 3: debo IRPF. Cuotas, códigos, recargo real, convenio y la multa por presentar tarde. -->
     <section id="debo-irpf" class="cu-gap-below" aria-labelledby="debo-irpf-title">
-      <h2 id="debo-irpf-title" class="text-h5 font-weight-bold mb-2">
+      <h2 id="debo-irpf-title" class="cu-section-title mb-2">
         Si debo IRPF: plazos, cuotas y convenio
       </h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
@@ -614,7 +614,7 @@
 
     <!-- Mora -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si te da a pagar y llegás tarde</h2>
+      <h2 class="cu-section-title mb-2">Si te da a pagar y llegás tarde</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         La mora se configura <strong>por el solo vencimiento del plazo</strong>: no hace falta que
         DGI te intime ni que te enteres. La multa escala con el atraso.
@@ -661,13 +661,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="faq" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/guias/como-funciona-el-irpf-uruguay')">
           Cómo funciona el IRPF
@@ -684,7 +684,7 @@
 
     <!-- Sources -->
     <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
+      <h2 class="cu-block-title mb-3">Fuentes</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Contrastado el {{ verifiedAt }}. Esta página es informativa: lo que resuelve DGI es lo que
         vale.
@@ -980,7 +980,7 @@ useHead(() => ({
   gap: 1.25rem;
 }
 .date-h {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.65;
@@ -1006,7 +1006,7 @@ useHead(() => ({
   margin: 0;
   padding-left: 1rem;
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-style: italic;
   line-height: 1.6;
 }

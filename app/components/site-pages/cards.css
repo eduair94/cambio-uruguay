@@ -34,14 +34,14 @@
   border-radius: 8px;
   background: rgba(var(--v-theme-primary), 0.1);
   color: var(--cu-primary-ink);
-  font-size: 22px;
+  font-size: 22px; /* glyph */
 }
 
 .sp-icon--lg {
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  font-size: 26px;
+  font-size: 26px; /* glyph */
 }
 
 @media (prefers-reduced-motion: reduce) {

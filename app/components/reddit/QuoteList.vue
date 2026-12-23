@@ -56,7 +56,7 @@ const shown = computed(() => (props.quotes ?? []).slice(0, Math.max(0, props.max
 }
 .reddit-quotes a {
   display: block;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
   text-decoration: none;
   border-radius: 8px;

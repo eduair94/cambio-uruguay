@@ -213,7 +213,7 @@ useSeoMeta({
 }
 
 .widget-brand {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 700;
   /* `link` es el del tema del SITIO (claro en el iframe): azul oscuro sobre este fondo oscuro. */
   color: #90caf9;
@@ -224,7 +224,7 @@ useSeoMeta({
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.62rem;
+  font-size: var(--cu-font-label);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -279,7 +279,7 @@ useSeoMeta({
 }
 
 .widget-label {
-  font-size: 0.66rem;
+  font-size: var(--cu-font-label);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.6px;
@@ -295,7 +295,7 @@ useSeoMeta({
 
 .widget-value::before {
   content: '$ ';
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
   color: rgba(255, 255, 255, 0.5);
 }
@@ -390,7 +390,7 @@ useSeoMeta({
 }
 
 .widget-table thead th {
-  font-size: 0.66rem;
+  font-size: var(--cu-font-label);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.6px;
@@ -403,7 +403,7 @@ useSeoMeta({
 
 .widget-table .widget-table__name {
   text-align: left;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
   color: rgba(255, 255, 255, 0.85);
 }
@@ -423,7 +423,7 @@ useSeoMeta({
   }
 
   .widget-table td {
-    font-size: 0.9rem;
+    font-size: var(--cu-font-list);
   }
 
   .widget-table .widget-table__name {
@@ -433,7 +433,7 @@ useSeoMeta({
 
 .widget-source {
   display: block;
-  font-size: 0.66rem;
+  font-size: var(--cu-font-label);
   color: rgba(255, 255, 255, 0.55);
   margin-bottom: 2px;
 }

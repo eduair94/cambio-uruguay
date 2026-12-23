@@ -42,7 +42,7 @@
     </nav>
 
     <section v-for="group in groups" :key="group.month" class="mb-8">
-      <h2 class="nov-month mb-3">{{ formatChangeMonth(group.month) }}</h2>
+      <h2 class="cu-block-title mb-3">{{ formatChangeMonth(group.month) }}</h2>
       <ol class="nov-list cu-list-reset">
         <li v-for="change in group.items" :key="change.date + change.title" class="nov-item">
           <article class="nov-entry">
@@ -71,7 +71,7 @@
     </section>
 
     <VCard variant="tonal" color="primary" class="pa-4 pa-md-6">
-      <h2 class="nov-month mb-2">¿Algo no anda?</h2>
+      <h2 class="cu-block-title mb-2">¿Algo no anda?</h2>
       <p class="text-body-2 mb-3">
         Contanos qué página, qué esperabas ver y qué pasó. Si dejás tu correo, te avisamos cuando
         esté arreglado. El estado de cada fuente de cotizaciones, en vivo, está en
@@ -186,12 +186,7 @@ defineOgImageComponent('Cambio', {
   max-width: 65ch;
   line-height: 1.6;
 }
-.nov-month {
-  /* Rol Title de DESIGN.md. */
-  font-size: 1.25rem;
-  font-weight: 500;
-  line-height: 1.6;
-}
+
 .nov-list {
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }

@@ -33,7 +33,7 @@
     </VCard>
 
     <!-- The tool -->
-    <h2 class="section-heading mb-1">¿Qué conseguís con lo que podés pagar?</h2>
+    <h2 class="cu-block-title mb-1">¿Qué conseguís con lo que podés pagar?</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Respondé ocho cosas. Te decimos qué entra con ese presupuesto y ordenamos las rutas de mejor a
       peor para tu caso, incluidas las gratuitas. No promete un cupo: te dice dónde tenés chance
@@ -186,7 +186,7 @@
     </VRow>
 
     <!-- Prices -->
-    <h2 class="section-heading mb-1 mt-8">Lo que se paga hoy, por tipo de plaza</h2>
+    <h2 class="cu-block-title mb-1 mt-8">Lo que se paga hoy, por tipo de plaza</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Bandas observadas en los avisos publicados el {{ surveyedLabel }} en Montevideo, más precios
       contados por residentes. <strong>No son tarifas</strong>: son lo que estaba a la vista ese
@@ -225,7 +225,7 @@
     </VAlert>
 
     <!-- Free routes -->
-    <h2 class="section-heading mb-1 mt-8">Las vías que no salen plata (y cuándo se piden)</h2>
+    <h2 class="cu-block-title mb-1 mt-8">Las vías que no salen plata (y cuándo se piden)</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       El error más caro no es elegir mal la pensión: es no saber que existía una plaza gratis y que
       la inscripción cerró en enero. Casi todo esto se pide
@@ -262,7 +262,7 @@
     </VRow>
 
     <!-- Hogares directory -->
-    <h2 class="section-heading mb-1 mt-8">El hogar estudiantil de tu departamento</h2>
+    <h2 class="cu-block-title mb-1 mt-8">El hogar estudiantil de tu departamento</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Casi todas las intendencias del interior sostienen plazas para su propia gente, en Montevideo
       o en la capital departamental. Marcamos como verificadas sólo las que pudimos leer en una
@@ -290,7 +290,7 @@
     </div>
 
     <!-- Pension vs rent -->
-    <h2 class="section-heading mb-1 mt-8">Por qué la pensión es más barata (y qué perdés)</h2>
+    <h2 class="cu-block-title mb-1 mt-8">Por qué la pensión es más barata (y qué perdés)</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Una pensión no es un alquiler: legalmente es hospedaje. Ahí está todo: por eso no te piden
       garantía, y por eso tampoco tenés los plazos de la ley de arrendamientos.
@@ -335,7 +335,7 @@
     </VAlert>
 
     <!-- Legal minimums -->
-    <h2 class="section-heading mb-1 mt-8">Los mínimos que sí exige la ley</h2>
+    <h2 class="cu-block-title mb-1 mt-8">Los mínimos que sí exige la ley</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       En Montevideo, un hogar estudiantil está regulado desde 2020 (Digesto Departamental, arts.
       D.4107.23.1 a 20). Los publicamos porque el dato útil es lo
@@ -356,7 +356,7 @@
     </VRow>
 
     <!-- Complaints -->
-    <h2 class="section-heading mb-3 mt-8">Si algo sale mal, quién te atiende</h2>
+    <h2 class="cu-block-title mb-3 mt-8">Si algo sale mal, quién te atiende</h2>
     <VRow class="mb-4">
       <VCol v-for="ch in STUDENT_HOUSING_COMPLAINTS" :key="ch.label" cols="12" md="4">
         <VCard variant="flat" class="section-card pa-5 h-100">
@@ -377,7 +377,7 @@
     </VRow>
 
     <!-- Checklist -->
-    <h2 class="section-heading mb-1 mt-8">Qué preguntar antes de pagar la seña</h2>
+    <h2 class="cu-block-title mb-1 mt-8">Qué preguntar antes de pagar la seña</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Diez preguntas que salen de los mínimos legales y de lo que cuentan quienes ya vivieron en
       residencias. Llevalas anotadas a la visita: el momento de preguntar es antes de dejar plata.
@@ -394,7 +394,7 @@
     </VExpansionPanels>
 
     <!-- Where to look -->
-    <h2 class="section-heading mb-1 mt-8">Dónde buscar, barrio por barrio</h2>
+    <h2 class="cu-block-title mb-1 mt-8">Dónde buscar, barrio por barrio</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Buena parte de la oferta más barata <strong>no publica aviso</strong>. Se consigue caminando y
       preguntando donde hay cartel de “pensión” o “pieza libre”, sobre todo por Paysandú, Uruguay,
@@ -417,7 +417,7 @@
     <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
 
     <!-- Sources -->
-    <h2 class="section-heading mb-1 mt-8">Fuentes</h2>
+    <h2 class="cu-block-title mb-1 mt-8">Fuentes</h2>
     <p class="text-body-2 text-medium-emphasis mb-3">
       Normas y programas verificados el {{ lastReviewedLabel }}. Los precios son un relevamiento del
       {{ surveyedLabel }} y envejecen rápido: si ves una diferencia grande, la que manda es la
@@ -683,11 +683,7 @@ useHead(() => ({
   line-height: 1.65;
   margin-bottom: 0;
 }
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
+
 .section-card,
 .route-card,
 .free-card,
@@ -709,12 +705,12 @@ useHead(() => ({
   margin-bottom: 0.25rem;
 }
 .budget-label strong {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .route-meta {
   display: grid;
   gap: 0.5rem;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
 }
 .route-meta dt {
   font-weight: 700;
@@ -729,7 +725,7 @@ useHead(() => ({
 .route-list {
   margin-bottom: 0;
   padding-left: 1.1rem;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.6;
 }
 .route-source {
@@ -753,7 +749,7 @@ useHead(() => ({
   vertical-align: top;
 }
 .source-list {
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.7;
   padding-left: 1.1rem;
 }

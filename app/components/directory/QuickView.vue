@@ -290,7 +290,7 @@
 
         <div class="quick-view__body">
           <div class="quick-view__heading">
-            <h2 :id="titleId" class="quick-view__title">{{ title }}</h2>
+            <h2 :id="titleId" class="cu-block-title quick-view__title">{{ title }}</h2>
             <p v-if="subtitle" class="quick-view__subtitle">{{ subtitle }}</p>
           </div>
           <VAlert
@@ -1046,7 +1046,7 @@ watch(listingId, () => {
 }
 .quick-view__position {
   flex: 1;
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
   font-weight: 600;
   color: rgb(var(--v-theme-on-surface));
   font-variant-numeric: tabular-nums;
@@ -1059,7 +1059,7 @@ watch(listingId, () => {
 .quick-view__back {
   min-height: 48px;
   padding-inline: 8px 12px;
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
 }
 .quick-view__media {
   grid-area: media;
@@ -1129,9 +1129,6 @@ watch(listingId, () => {
 .quick-view__title {
   margin: 0;
   /* Rol Title de DESIGN.md con el peso de Headline, como el encabezado del cajón de filtros. */
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.3;
   text-wrap: balance;
 }
 .quick-view__subtitle {
@@ -1142,7 +1139,7 @@ watch(listingId, () => {
 }
 .quick-view__price {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: var(--cu-font-section);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -1178,7 +1175,7 @@ watch(listingId, () => {
 }
 .quick-view__seller-text {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
   line-height: 1.55;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -1222,7 +1219,7 @@ watch(listingId, () => {
   order: 2;
   margin: -4px 0 0;
   text-align: end;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
@@ -1236,7 +1233,7 @@ watch(listingId, () => {
   padding: 4px 4px 4px 12px;
   border-radius: 8px;
   background: rgba(var(--v-theme-primary), 0.08);
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.4;
 }
 .quick-view__hint-text {
@@ -1266,7 +1263,7 @@ watch(listingId, () => {
   margin: 0;
 }
 .quick-view__end-title {
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
 }
 .quick-view__end-text {

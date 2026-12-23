@@ -62,7 +62,7 @@
         :label="t('loading')"
       />
       <div v-else-if="error">
-        <h2>{{ t('unavailable') }}</h2>
+        <h2 class="cu-block-title">{{ t('unavailable') }}</h2>
         <VBtn variant="outlined" min-height="44" @click="refresh()">{{ t('retry') }}</VBtn>
       </div>
       <template v-else-if="data?.items.length">
@@ -79,7 +79,7 @@
         </DirectoryResultsLoading>
       </template>
       <div v-else class="agencies-empty">
-        <h2>{{ t('empty') }}</h2>
+        <h2 class="cu-block-title">{{ t('empty') }}</h2>
         <p>{{ t('emptyHint') }}</p>
         <NuxtLink :to="localePath('/alquileres-uruguay')">{{ t('exploreRent') }}</NuxtLink>
       </div>
@@ -113,7 +113,7 @@
       class="my-6"
     />
     <section class="agencies-about">
-      <h2>{{ t('coverage') }}</h2>
+      <h2 class="cu-block-title">{{ t('coverage') }}</h2>
       <p>{{ t('coverageHint') }}</p>
       <p>{{ t('freshness') }}</p>
     </section>
@@ -269,14 +269,12 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('descriptio
 </script>
 <style scoped>
 .agencies-page {
-  padding: 16px;
   overflow-wrap: anywhere;
 }
 .agencies-page h1 {
   margin: 0 0 12px;
 }
 .agencies-page h2 {
-  font-size: 1.2rem;
   margin: 0 0 10px;
 }
 .agencies-page p {
@@ -295,7 +293,7 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('descriptio
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .agencies-empty {
   padding: 24px 0;
@@ -339,9 +337,6 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('descriptio
   }
   .agencies-search > .v-btn {
     grid-column: 1/-1;
-  }
-  .agencies-page {
-    padding: 4px;
   }
 }
 </style>

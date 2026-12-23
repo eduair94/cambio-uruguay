@@ -1,6 +1,8 @@
 <template>
   <section id="kit" class="ua-kit" aria-labelledby="ua-kit-title">
-    <h2 id="ua-kit-title" class="ua-section-title">Las apps del Estado que todos deberían tener</h2>
+    <h2 id="ua-kit-title" class="cu-section-title ua-section-title">
+      Las apps del Estado que todos deberían tener
+    </h2>
     <p class="ua-kit__intro">
       Seis para casi cualquier persona que vive en Uruguay y otras que dependen de tu caso. Marcá
       las que ya tenés: queda guardado en este navegador, no en nuestros servidores.

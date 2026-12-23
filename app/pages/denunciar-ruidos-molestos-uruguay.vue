@@ -60,7 +60,7 @@
 
           <!-- 1. Según quién hace el ruido -->
           <section id="segun-el-caso" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Qué hacer según quién hace el ruido</h2>
+            <h2 class="cu-section-title mb-3">Qué hacer según quién hace el ruido</h2>
             <p class="text-body-1 noise-prose cu-links mb-3">
               Los canales de esta tabla son los de Montevideo. Si vivís en otro departamento, mirá
               <a href="#otros-departamentos" class="noise-link">dónde denunciar en cada uno</a>. La
@@ -88,7 +88,7 @@
 
           <!-- 2. El límite -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cuánto ruido permite la norma</h2>
+            <h2 class="cu-section-title mb-3">Cuánto ruido permite la norma</h2>
             <p class="text-body-1 noise-prose mb-3">
               El límite se mide <strong>dentro de tu vivienda</strong>. No se mide en la calle ni
               adentro del local que genera el ruido. Ese detalle define toda la denuncia: si el
@@ -121,7 +121,7 @@
           </section>
 
           <section id="horarios" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Hasta qué hora se puede hacer ruido</h2>
+            <h2 class="cu-section-title mb-3">Hasta qué hora se puede hacer ruido</h2>
             <p class="text-body-1 noise-prose mb-3">{{ hoursAnswer }}</p>
             <DataTableTools
               :headers="hourRuleHeaders"
@@ -138,7 +138,7 @@
 
           <!-- 3. Antes de denunciar -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Antes de denunciar</h2>
+            <h2 class="cu-section-title mb-3">Antes de denunciar</h2>
             <p class="text-body-1 noise-prose mb-4">
               Una denuncia sin registro se cae sola. Estas seis cosas deciden si la tuya prospera.
             </p>
@@ -150,7 +150,7 @@
 
           <!-- 3. Paso a paso -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Paso a paso</h2>
+            <h2 class="cu-section-title mb-3">Paso a paso</h2>
             <StepList class="noise-steps">
               <StepListItem v-for="(step, i) in steps" :key="i" :n="i + 1" :title="step.name">
                 <span class="noise-prose">{{ step.text }}</span>
@@ -160,7 +160,7 @@
 
           <!-- 4. Dónde se presenta -->
           <section id="donde-denunciar" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">{{ t('whereHeading') }}</h2>
+            <h2 class="cu-section-title mb-3">{{ t('whereHeading') }}</h2>
             <VTable class="noise-table cu-mobile-cards">
               <thead>
                 <tr>
@@ -207,7 +207,7 @@
           </section>
 
           <section id="otros-departamentos" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
+            <h2 class="cu-section-title mb-3">
               Fuera de Montevideo: dónde denunciar en cada departamento
             </h2>
             <p class="text-body-1 noise-prose mb-3">
@@ -268,7 +268,7 @@
           </section>
 
           <section id="denuncia-anonima" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">{{ t('anonymousHeading') }}</h2>
+            <h2 class="cu-section-title mb-3">{{ t('anonymousHeading') }}</h2>
             <p class="text-body-1 noise-prose mb-3">{{ t('anonymousAnswer') }}</p>
             <p class="text-body-2 noise-prose mb-1">Fuera de Montevideo:</p>
             <ul class="noise-list mb-3">
@@ -288,7 +288,7 @@
           </section>
 
           <section id="multas" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cuánto es la multa por ruidos molestos</h2>
+            <h2 class="cu-section-title mb-3">Cuánto es la multa por ruidos molestos</h2>
             <p class="text-body-1 noise-prose mb-3">
               La multa se fija en Unidades Reajustables (UR), no en pesos. En Montevideo, los ruidos
               excesivos son 2 UR si la falta es leve, 7 UR si es mediana y 15 UR si es grave. Para
@@ -322,7 +322,7 @@
 
           <!-- 5. La plantilla -->
           <section id="plantilla-denuncia" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Plantilla de la denuncia</h2>
+            <h2 class="cu-section-title mb-3">Plantilla de la denuncia</h2>
             <p class="text-body-1 noise-prose mb-4">
               Completá los campos. El texto se arma solo, con los tres datos que exige la
               Intendencia arriba de todo. Lo que dejes vacío queda marcado como
@@ -469,13 +469,13 @@
           <AdSlot placement="in-article" class="mb-6" />
           <!-- 6. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
           <!-- 7. Fuentes -->
           <VCard variant="flat" class="cu-panel pa-5 mb-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">
+            <h2 class="cu-block-title mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
@@ -490,7 +490,7 @@
           </VCard>
 
           <VCard variant="flat" class="cu-panel pa-5">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
+            <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
                 :to="localePath('/a-quien-le-reclamo-uruguay')"
@@ -746,7 +746,7 @@ useHead(() => ({
   white-space: pre-wrap;
   word-break: break-word;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   margin: 0;
   color: rgba(var(--v-theme-on-surface), 0.9);
@@ -754,11 +754,11 @@ useHead(() => ({
 
 .noise-missing {
   padding-left: 1.1rem;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
 }
 .noise-list {
   padding-left: 1.1rem;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
   line-height: 1.6;
 }
 

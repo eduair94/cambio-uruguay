@@ -29,7 +29,7 @@
       </div>
     </VAlert>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Qué dice la ley sobre la deuda</h2>
+    <h2 class="cu-block-title mb-2">Qué dice la ley sobre la deuda</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       El artículo 14 del Decreto-Ley 14.560 lleva la redacción que le dio la Ley 19.604 en 2018. La
       anterior decía otra cosa, así que cualquier texto de antes de esa fecha puede estar hablando
@@ -51,7 +51,7 @@
       </VTable>
     </div>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Cómo se reparte lo que se paga</h2>
+    <h2 class="cu-block-title mb-2">Cómo se reparte lo que se paga</h2>
     <VList density="comfortable" class="rules mb-6" lines="two">
       <VListItem v-for="r in EL_REPARTO" :key="r.titulo">
         <template #prepend>
@@ -66,7 +66,7 @@
     </VList>
 
     <!-- La parte honesta: la pregunta más buscada no la contestan estas normas. -->
-    <h2 class="text-h6 font-weight-bold mb-2">Lo que estas normas no contestan</h2>
+    <h2 class="cu-block-title mb-2">Lo que estas normas no contestan</h2>
     <VAlert
       v-for="r in SIN_RESPUESTA"
       :key="r.titulo"
@@ -83,7 +83,7 @@
          Sin esto el componente emite un SEGUNDO nodo FAQPage con las mismas preguntas. -->
     <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" expanded />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale esto</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Del texto vigente de cada norma, no de un resumen. Última lectura: {{ verifiedAt }}.
     </p>
@@ -93,7 +93,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/alquilar-en-uruguay')" class="cu-link">
         Alquilar en Uruguay
@@ -224,7 +224,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;

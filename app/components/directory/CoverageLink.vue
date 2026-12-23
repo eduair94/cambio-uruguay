@@ -38,7 +38,7 @@ const emit = defineEmits<{ open: [] }>()
 .coverage-link {
   align-items: center;
   display: inline-flex;
-  font-size: 0.83rem;
+  font-size: var(--cu-font-meta);
   gap: 6px;
   min-height: 36px;
 }

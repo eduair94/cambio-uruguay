@@ -51,7 +51,7 @@
     </VCard>
 
     <template #content>
-      <h2>Qué es el spread</h2>
+      <h2 class="cu-block-title">Qué es el spread</h2>
       <p>
         El <strong>spread cambiario</strong> es la diferencia entre el precio de venta y el de
         compra de una moneda. Representa el margen que se queda la casa de cambio en cada operación.

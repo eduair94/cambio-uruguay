@@ -22,7 +22,7 @@
 
     <section class="bank-shortlist mb-5" aria-labelledby="bank-shortlist-title">
       <div class="d-flex flex-wrap align-center justify-space-between ga-2">
-        <h2 id="bank-shortlist-title" class="section-heading">{{ decisionCopy.results }}</h2>
+        <h2 id="bank-shortlist-title" class="cu-block-title">{{ decisionCopy.results }}</h2>
         <a href="#bank-criteria" class="bank-inline-link">{{ decisionCopy.criteria }}</a>
       </div>
       <ol class="bank-shortlist-list">
@@ -175,7 +175,7 @@
       aria-labelledby="bank-decision-title"
       data-link-area="bank_decision"
     >
-      <h2 id="bank-decision-title" class="section-heading">{{ decisionCopy.decision }}</h2>
+      <h2 id="bank-decision-title" class="cu-block-title">{{ decisionCopy.decision }}</h2>
       <p class="bank-decision-lead">{{ decisionCopy.decisionLead }}</p>
       <div v-for="item in bankDecisionLinks" :key="item.id" class="bank-decision-row">
         <h3 class="text-subtitle-1 font-weight-bold">{{ decisionCopy[item.id].title }}</h3>
@@ -245,7 +245,7 @@
     <!-- La unidad intermedia, en un corte de sección a mitad de página (ver
          docs/seo/adsense-growth-loop.md, decimotercera iteración). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
-    <h2 class="section-heading mb-1">Ficha de cada uno</h2>
+    <h2 class="cu-block-title mb-1">Ficha de cada uno</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Ordenadas según los criterios activos. Tocá un banco arriba para saltar a su ficha.
     </p>
@@ -364,7 +364,7 @@
 
     <!-- Corrections: we were called out, we checked, we were wrong. Say it out loud. -->
     <section class="corrections mt-8" aria-label="Correcciones">
-      <h2 class="section-heading mb-1">Correcciones</h2>
+      <h2 class="cu-block-title mb-1">Correcciones</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Cada vez que un dato nuestro queda mal —porque nos lo marcan o porque el banco cambia— lo
         anotamos acá, con fecha, en vez de corregir en silencio. Lo más nuevo va primero.
@@ -429,7 +429,7 @@
 
     <!-- Recent news + AI analysis -->
     <section class="news-section mt-8">
-      <h2 class="section-heading mb-1">Novedades recientes y análisis con IA</h2>
+      <h2 class="cu-block-title mb-1">Novedades recientes y análisis con IA</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Noticias reales de los últimos meses de cada banco y fintech, con un análisis del sector
         escrito por IA (Gemini con búsqueda de Google) a partir de esas fuentes. Se actualiza a
@@ -624,7 +624,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="sources-card mt-4 pa-5">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
@@ -1146,7 +1146,7 @@ useHead(() => ({
 }
 .hero-title-accent {
   display: block;
-  font-size: 0.62em;
+  font-size: var(--cu-font-title);
   font-weight: 600;
   color: #cfe9ff;
   letter-spacing: -0.01em;
@@ -1172,7 +1172,7 @@ useHead(() => ({
   align-items: center;
   color: #ffd7a1;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   text-decoration: none;
   flex-shrink: 0;
 }
@@ -1189,7 +1189,7 @@ useHead(() => ({
   color: #fff;
   border-radius: 999px;
   padding: 7px 15px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.45;
 }
 
@@ -1209,7 +1209,7 @@ useHead(() => ({
 .active-hint {
   display: flex;
   align-items: center;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   color: var(--cu-primary-ink);
   font-weight: 600;
   margin: 10px 0 0;
@@ -1258,7 +1258,7 @@ useHead(() => ({
   min-height: 92px;
 }
 .tier-letter {
-  font-size: 2.6rem;
+  font-size: 2.6rem; /* glyph */
   font-weight: 900;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -1314,7 +1314,7 @@ useHead(() => ({
   justify-content: center;
   color: #fff;
   font-weight: 800;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   letter-spacing: -0.02em;
   flex-shrink: 0;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
@@ -1326,7 +1326,7 @@ useHead(() => ({
 }
 .tile-name {
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
 }
 .tile-kind {
   font-size: 0.75rem;
@@ -1337,7 +1337,7 @@ useHead(() => ({
 }
 .tile-score {
   font-weight: 800;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   margin-left: 4px;
   font-variant-numeric: tabular-nums;
 }
@@ -1374,11 +1374,7 @@ useHead(() => ({
 .method-dim:last-child p {
   margin-bottom: 0;
 }
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
+
 .ficha {
   margin-bottom: 6px;
   border: 1px solid rgba(var(--v-border-color), 0.14);
@@ -1428,7 +1424,7 @@ useHead(() => ({
 
 /* Signals */
 .signal {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   border-radius: 999px;
   padding: 3px 11px;
   border: 1px solid transparent;
@@ -1470,7 +1466,7 @@ useHead(() => ({
   gap: 10px;
 }
 .score-dim {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 600;
   opacity: 0.9;
 }
@@ -1492,7 +1488,7 @@ useHead(() => ({
   opacity: 0.35;
 }
 .score-val {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 700;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1517,7 +1513,7 @@ useHead(() => ({
   margin: 0;
 }
 .plist li {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   margin-bottom: 5px;
 }
@@ -1568,7 +1564,7 @@ useHead(() => ({
 .ai-analysis-content :deep(p) {
   line-height: 1.65;
   margin-bottom: 0.6rem;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
 }
 .ai-analysis-content :deep(ul),
 .ai-analysis-content :deep(ol) {
@@ -1577,7 +1573,7 @@ useHead(() => ({
 }
 .ai-analysis-content :deep(li) {
   margin-bottom: 0.35rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
 }
 .ai-analysis-content :deep(:last-child) {
@@ -1596,7 +1592,7 @@ useHead(() => ({
   border-radius: 12px;
 }
 .news-insight {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   color: rgb(var(--v-theme-on-surface));
   opacity: 0.88;
@@ -1629,7 +1625,7 @@ useHead(() => ({
   gap: 10px;
 }
 .corr-list li {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 
@@ -1735,7 +1731,7 @@ useHead(() => ({
     min-height: 76px;
   }
   .tier-letter {
-    font-size: 2rem;
+    font-size: 2rem; /* glyph */
   }
 }
 

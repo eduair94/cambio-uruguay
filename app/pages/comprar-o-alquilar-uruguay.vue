@@ -25,7 +25,7 @@
 
     <!-- Calculator -->
     <section id="comparador" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El comparador</h2>
+      <h2 class="cu-section-title mb-2">El comparador</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Poné tus números. Los importes van todos en la misma moneda: si el precio lo pensás en
         dólares, el alquiler y los gastos también.
@@ -238,7 +238,7 @@
 
     <!-- Forgotten costs -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Los cuatro costos que la cuenta casera olvida</h2>
+      <h2 class="cu-section-title mb-4">Los cuatro costos que la cuenta casera olvida</h2>
       <VRow>
         <VCol v-for="f in FORGOTTEN_COSTS" :key="f.title" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
@@ -255,13 +255,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="BUY_VS_RENT_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/guias/credito-hipotecario-uruguay')">
           Crédito hipotecario
@@ -299,7 +299,7 @@
 
     <!-- Method -->
     <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Cómo está hecha la cuenta</h2>
+      <h2 class="cu-block-title mb-3">Cómo está hecha la cuenta</h2>
       <p class="text-body-2 text-medium-emphasis mb-0" style="max-width: 76ch">
         La cuota se calcula por sistema francés sobre el monto financiado. Al costo de comprar se le
         suman contribución, gastos comunes, mantenimiento y el costo de oportunidad del anticipo al
@@ -457,7 +457,7 @@ useHead(() => ({
   gap: 1rem;
 }
 .big-n {
-  font-size: 1.9rem;
+  font-size: var(--cu-font-content);
   font-weight: 700;
   line-height: 1.15;
   color: var(--cu-primary-ink);

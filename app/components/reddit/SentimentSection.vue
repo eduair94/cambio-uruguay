@@ -1,6 +1,6 @@
 <template>
   <section class="reddit-section" :aria-label="title">
-    <h2 class="reddit-heading mb-1">{{ title }}</h2>
+    <h2 class="cu-block-title mb-1">{{ title }}</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       <slot name="intro">
         Nuestro puntaje es nuestro criterio. Esto es el contrapeso: lo que dicen los uruguayos en
@@ -153,12 +153,6 @@ function displayName(e: RedditEntitySentiment): string {
 </script>
 
 <style scoped>
-/* Mirrors the .section-heading used across these pages. */
-.reddit-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
 .reddit-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -218,7 +212,7 @@ function displayName(e: RedditEntitySentiment): string {
   margin-top: 6px;
 }
 .reddit-summary {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   opacity: 0.9;
   overflow-wrap: anywhere;

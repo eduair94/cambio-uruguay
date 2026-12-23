@@ -21,7 +21,7 @@
 
     <!-- Los tres, año por año -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los tres feriados móviles, año por año</h2>
+      <h2 class="cu-section-title mb-2">Los tres feriados móviles, año por año</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Estas fechas no las publica nadie: son la regla de arriba aplicada al calendario. Por eso
         podés comprobarlas vos mismo mirando qué día de la semana cae cada una.
@@ -77,7 +77,7 @@
 
     <!-- Los que nunca se corren -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los feriados que nunca se corren</h2>
+      <h2 class="cu-section-title mb-2">Los feriados que nunca se corren</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El artículo 2 de la Ley 16.805 los deja fuera de la regla: «se continuarán observando en el
         día de la semana en que ocurrieren, cualquiera fuere el mismo». Son diez, y cinco de ellos
@@ -127,7 +127,7 @@
 
     <!-- Qué significa para cambiar plata -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Y para cambiar plata, ¿qué cambia?</h2>
+      <h2 class="cu-section-title mb-2">Y para cambiar plata, ¿qué cambia?</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Esto es lo que esta página <strong>no</strong> te puede decir: si abre tu casa de cambio.
         Ninguna norma las obliga a cerrar en feriado ni a abrir, así que cada casa lo decide, y el
@@ -155,7 +155,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="FERIADOS_FAQ" />
     </section>
 
@@ -330,7 +330,7 @@ useHead(() => ({
 }
 
 .year-heading {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   letter-spacing: 0.04em;
   margin-top: 0;

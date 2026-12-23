@@ -26,7 +26,7 @@
     </VCard>
 
     <!-- ══ 2. WIZARD ══ -->
-    <h2 class="section-heading mb-1">Contanos tu caso</h2>
+    <h2 class="cu-block-title mb-1">Contanos tu caso</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       No es un score ni un ranking de opinión: primero aplicamos las
       <strong>compuertas legales</strong> (un régimen para el que no calificás no es “peor”, es
@@ -440,7 +440,7 @@
     </VCard>
 
     <!-- ══ 3. VERDICT ══ -->
-    <h2 class="section-heading mb-1">El veredicto</h2>
+    <h2 class="cu-block-title mb-1">El veredicto</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       El régimen más barato de los que <em>legalmente</em> podés usar y cuyo costo podemos calcular
       entero.
@@ -586,7 +586,7 @@
     </VCard>
 
     <!-- ══ 4. POR QUÉ DESCARTAMOS LAS OTRAS ══ -->
-    <h2 class="section-heading mb-1">Por qué descartamos las otras</h2>
+    <h2 class="cu-block-title mb-1">Por qué descartamos las otras</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Esta es la parte auditable de la página, y por eso no la escondemos detrás de un botón. Cada
       exclusión lleva la norma que la impone, con el link a la norma.
@@ -657,7 +657,7 @@
     </div>
 
     <!-- ══ 5. TABLA COMPARATIVA ══ -->
-    <h2 class="section-heading mb-1">Los nueve regímenes, uno al lado del otro</h2>
+    <h2 class="cu-block-title mb-1">Los nueve regímenes, uno al lado del otro</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       La columna “costo mensual” se recalcula con los datos que cargaste arriba.
     </p>
@@ -693,7 +693,7 @@
     </p>
 
     <!-- ══ 6. LOS DOS HALLAZGOS ══ -->
-    <h2 class="section-heading mb-1">Dos cosas que casi ninguna guía dice bien</h2>
+    <h2 class="cu-block-title mb-1">Dos cosas que casi ninguna guía dice bien</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Si leíste otras páginas sobre esto, es muy probable que te hayan dado mal estos dos números.
     </p>
@@ -831,7 +831,7 @@
     </VRow>
 
     <!-- ══ 6b. FICHA POR RÉGIMEN ══ -->
-    <h2 class="section-heading mb-1">Ficha de cada régimen</h2>
+    <h2 class="cu-block-title mb-1">Ficha de cada régimen</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Qué es, con qué respondés, y de dónde salió cada cosa.
     </p>
@@ -956,9 +956,7 @@
     <VCard variant="flat" class="danger-card pa-5 pa-sm-6 mb-6">
       <div class="d-flex align-center ga-2 mb-3">
         <VIcon color="error" size="26">mdi-alert-octagon-outline</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">
-          Sociedad de hecho: no hace falta que la quieras crear
-        </h2>
+        <h2 class="cu-block-title mb-0">Sociedad de hecho: no hace falta que la quieras crear</h2>
       </div>
       <p class="text-body-2 mb-3">
         Se configura <strong>por los hechos</strong>. Dos personas que empiezan a operar juntas ya
@@ -1003,7 +1001,7 @@
     </VCard>
 
     <!-- ══ 8. TRÁMITES ══ -->
-    <h2 class="section-heading mb-1">Trámites: qué es obligatorio y qué no</h2>
+    <h2 class="cu-block-title mb-1">Trámites: qué es obligatorio y qué no</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Sin empleados, la lista es mucho más corta de lo que te van a decir.
     </p>
@@ -1054,7 +1052,7 @@
 
     <!-- ══ 8b. CICLO DE VIDA E IVA DE LAS COMPRAS ══ -->
     <section v-for="ex in EXPLAINERS" :id="ex.id" :key="ex.id" class="mb-6">
-      <h2 class="section-heading mb-1">{{ ex.heading }}</h2>
+      <h2 class="cu-block-title mb-1">{{ ex.heading }}</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">{{ ex.intro }}</p>
 
       <VCard variant="flat" class="section-card pa-5 pa-sm-6">
@@ -1076,7 +1074,7 @@
     </section>
 
     <!-- ══ 9. APOYOS ══ -->
-    <h2 class="section-heading mb-1">Apoyos que existen de verdad</h2>
+    <h2 class="cu-block-title mb-1">Apoyos que existen de verdad</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Con la fecha real de cierre. No publicamos ninguna tasa de BROU para empresas:
       <strong>BROU no las publica</strong>, y cualquier cifra que circule es inventada.
@@ -1137,7 +1135,7 @@
     <VCard variant="flat" class="honest-card pa-5 pa-sm-6 mb-6">
       <div class="d-flex align-center ga-2 mb-2">
         <VIcon color="primary" size="26">mdi-scale-balance</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">Lo que no podemos afirmar</h2>
+        <h2 class="cu-block-title mb-0">Lo que no podemos afirmar</h2>
       </div>
       <p class="text-body-2 mb-4">
         Es la sección más valiosa de esta página, y la que ninguna content farm escribe. Acá termina
@@ -1157,12 +1155,12 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- ══ 11. FAQ ══ -->
-    <h2 class="section-heading mb-3">Preguntas frecuentes</h2>
+    <h2 class="cu-block-title mb-3">Preguntas frecuentes</h2>
     <FaqPanels :items="faq" class="mb-6" />
 
     <!-- ══ 12. FUENTES ══ -->
     <VCard variant="flat" class="section-card pa-5 mb-6">
-      <h2 class="text-subtitle-2 font-weight-bold mb-1">
+      <h2 class="cu-block-title mb-1">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes primarias
       </h2>
@@ -2225,11 +2223,7 @@ useHead(() => ({
 }
 
 /* ── Estructura ── */
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
+
 .section-card,
 .regime-card,
 .finding-card,
@@ -2242,14 +2236,14 @@ useHead(() => ({
 
 /* ── Wizard ── */
 .q-title {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   margin-bottom: 8px;
 }
 .v-theme--light .q-title {
   color: #0d47a1;
 }
 .q-hint {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.55;
   opacity: 0.8;
   margin: 8px 0 0;
@@ -2274,7 +2268,7 @@ useHead(() => ({
   gap: 4px;
   text-transform: none;
   letter-spacing: 0.01em;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 /* Las normas de las notas condicionales: links, no viñetas — se leen de un vistazo. */
 .note-sources {
@@ -2291,7 +2285,7 @@ useHead(() => ({
   overflow: hidden;
 }
 .est-alert {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
 }
 
@@ -2338,19 +2332,19 @@ useHead(() => ({
   color: #0d47a1;
 }
 .cost-val {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
 }
 .cost-total {
-  font-size: 1.6rem;
+  font-size: var(--cu-font-section);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 .setup-line {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   display: flex;
   align-items: center;
 }
@@ -2365,7 +2359,7 @@ useHead(() => ({
   opacity: 0.9;
 }
 .warn-alert :deep(p) {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 
@@ -2374,12 +2368,12 @@ useHead(() => ({
   opacity: 0.92;
 }
 .reasons li {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.65;
   margin-bottom: 8px;
 }
 .cannot-cost p {
-  font-size: 0.83rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.6;
   opacity: 0.9;
 }
@@ -2427,14 +2421,14 @@ useHead(() => ({
   padding-left: 18px;
 }
 .finding-list li {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   margin-bottom: 8px;
 }
 
 /* ── Régimen ── */
 .lockout-box .text-body-2 {
-  font-size: 0.83rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.55;
 }
 
@@ -2449,7 +2443,7 @@ useHead(() => ({
   margin: 0;
 }
 .danger-list li {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.65;
   margin-bottom: 8px;
 }
@@ -2465,20 +2459,20 @@ useHead(() => ({
 }
 .myth-claim {
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   text-decoration: line-through;
   opacity: 0.75;
   margin-bottom: 4px;
 }
 .myth-truth {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.65;
 }
 .apoyo-notes {
   padding-left: 18px;
 }
 .apoyo-notes li {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   margin-bottom: 4px;
 }
@@ -2499,11 +2493,11 @@ useHead(() => ({
 }
 .unknown-q {
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   margin-bottom: 4px;
 }
 .unknown-a {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.65;
   opacity: 0.9;
 }
@@ -2529,7 +2523,7 @@ useHead(() => ({
   margin: 0;
 }
 .sources-list li {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.6;
   margin-bottom: 6px;
 }

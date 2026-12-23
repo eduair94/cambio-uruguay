@@ -7,7 +7,7 @@
   >
     <header class="market-details__heading">
       <div>
-        <h2>{{ t('title') }}</h2>
+        <h2 class="cu-section-title">{{ t('title') }}</h2>
         <p>{{ t('intro') }}</p>
       </div>
       <div class="market-details__download">
@@ -565,10 +565,7 @@ function downloadCsv() {
 .market-details ul {
   margin: 0;
 }
-.market-details h2 {
-  font-size: 1.6rem;
-  line-height: 1.3;
-}
+
 .market-details h3 {
   font-size: 1.25rem;
   line-height: 1.4;
@@ -580,7 +577,7 @@ function downloadCsv() {
 .market-details p {
   margin-top: 10px;
   max-width: 75ch;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.65;
 }
 .market-details__heading {
@@ -596,7 +593,7 @@ function downloadCsv() {
   flex: 0 0 255px;
 }
 .market-details__download p {
-  font-size: 0.76rem;
+  font-size: var(--cu-font-label);
 }
 .market-details__finding {
   font-weight: 600;
@@ -627,7 +624,7 @@ function downloadCsv() {
   caption-side: bottom;
   padding-top: 12px;
   text-align: left;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.6;
 }
 .market-details__table .is-median {
@@ -721,7 +718,7 @@ function downloadCsv() {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  font-size: 0.84rem;
+  font-size: var(--cu-font-list);
 }
 .market-details__coverage strong {
   flex-shrink: 0;
@@ -753,7 +750,7 @@ function downloadCsv() {
   gap: 16px;
   padding: 12px 0;
   border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.13);
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .market-details__sources span {
   font-variant-numeric: tabular-nums;
@@ -776,11 +773,8 @@ function downloadCsv() {
   }
 }
 @media (max-width: 599px) {
-  .market-details h2 {
-    font-size: 1.35rem;
-  }
   .market-details h3 {
-    font-size: 1.15rem;
+    font-size: var(--cu-font-lead);
   }
   .market-details__table.cu-mobile-cards tbody th {
     display: block;

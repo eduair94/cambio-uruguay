@@ -36,7 +36,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
         <div ref="editor" class="fit-editor">
           <div v-show="step === 0" class="fit-step">
             <section class="budget-section">
-              <h2>{{ t('budgetTitleShort') }}</h2>
+              <h2 class="cu-section-title">{{ t('budgetTitleShort') }}</h2>
               <VTextField
                 v-model.number="draft.housingBudgetUyu"
                 density="default"
@@ -181,7 +181,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
             </p>
           </div>
           <div v-show="step === 1" class="fit-step">
-            <h2>{{ t('placesTitle') }}</h2>
+            <h2 class="cu-section-title">{{ t('placesTitle') }}</h2>
             <p class="section-hint">{{ t('placesHint') }}</p>
             <section v-for="(person, index) in draft.people" :key="person.id" class="person-card">
               <h3>{{ person.label || t('person', { n: index + 1 }) }}</h3>
@@ -231,7 +231,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
             <p class="field-hint">{{ t('placePrivacy') }}</p>
           </div>
           <div v-show="step === 2" class="fit-step">
-            <h2>{{ t('housingTitle') }}</h2>
+            <h2 class="cu-section-title">{{ t('housingTitle') }}</h2>
             <div class="housing-fields field-grid">
               <VSelect
                 v-model="draft.department"
@@ -355,7 +355,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
           </VBtn>
         </div>
         <section ref="resultsHeading" class="results-heading" tabindex="-1">
-          <h2>{{ t('results') }}</h2>
+          <h2 class="cu-section-title">{{ t('results') }}</h2>
           <p>
             {{ t('resultCount', { matched: response.matched, shown: response.results.length }) }}
           </p>
@@ -877,12 +877,9 @@ p {
   display: inline-block;
   text-underline-offset: 3px;
 }
-h2 {
-  font-size: 1.35rem;
-  line-height: 1.35;
-}
+
 h3 {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .fit-toolbar {
   position: sticky;
@@ -910,7 +907,7 @@ h3 {
   gap: 6px;
   min-height: 44px;
   padding: 6px 4px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .step-links button span {
   display: grid;
@@ -970,7 +967,7 @@ h3 {
 }
 .field-hint {
   margin-top: 8px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
 }
 .income-total {
@@ -1008,7 +1005,7 @@ h3 {
 }
 .no-places {
   margin-top: 20px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .add-place {
   margin-top: 16px;
@@ -1074,7 +1071,7 @@ h3 {
   width: 100%;
   min-width: 620px;
   text-align: left;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .compare-table th,
 .compare-table td {
@@ -1097,7 +1094,7 @@ h3 {
   margin-top: 24px;
 }
 :deep(input) {
-  font-size: 16px;
+  font-size: var(--cu-font-body);
 }
 :deep(.v-label) {
   opacity: 1;

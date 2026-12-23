@@ -37,7 +37,7 @@
   <!-- /buscar: the same grouping as crawlable anchors, no listbox semantics. -->
   <div v-else class="search-results--links cu-list-reset">
     <section v-for="group in groups" :key="group.id" class="search-results__section">
-      <h2 class="search-results__heading">{{ $t(`search.section.${group.id}`) }}</h2>
+      <h2 class="cu-eyebrow search-results__heading">{{ $t(`search.section.${group.id}`) }}</h2>
       <ul class="cu-list-reset">
         <li v-for="row in group.items" :key="row.doc.id" class="search-results__link-item">
           <NuxtLink :to="localePath(row.doc.to ?? '/')" class="search-results__link">
@@ -144,7 +144,7 @@ function onPointerMove(event: MouseEvent, idx: number) {
 
 .search-results__desc {
   overflow: hidden;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.7;
   text-overflow: ellipsis;
   white-space: nowrap;

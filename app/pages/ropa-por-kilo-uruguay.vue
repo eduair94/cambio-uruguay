@@ -29,7 +29,7 @@
 
     <!-- Respuesta corta -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-5">La respuesta corta</h2>
+      <h2 class="cu-section-title mb-5">La respuesta corta</h2>
       <VRow>
         <VCol v-for="fact in shortFacts" :key="fact.title" cols="12" sm="6">
           <VCard class="fact-card pa-5 h-100" variant="flat">
@@ -45,7 +45,7 @@
 
     <!-- Calculadora de lote -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto deja un lote</h2>
+      <h2 class="cu-section-title mb-2">Cuánto deja un lote</h2>
       <p class="section-intro mb-5">
         Elegí un lote real —con el precio que tenía publicado— o cargá el tuyo. El número que más
         mueve el resultado no es el precio del lote: es <strong>qué parte se vende</strong>. Las
@@ -217,7 +217,7 @@
 
     <!-- Fardo por courier -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Y si traigo un fardo yo?</h2>
+      <h2 class="cu-section-title mb-2">¿Y si traigo un fardo yo?</h2>
       <p class="section-intro mb-5">
         La vía legal más corta para una persona es un envío por courier bajo la
         <strong>prestación única</strong>: {{ SIMPLIFIED_RATE_PCT }}&nbsp;% del valor de factura,
@@ -339,7 +339,7 @@
 
     <!-- Abastecimiento -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">De dónde sacan la ropa los feriantes</h2>
+      <h2 class="cu-section-title mb-2">De dónde sacan la ropa los feriantes</h2>
       <p class="section-intro mb-5">
         No hay un estudio uruguayo que lo mida. Esto es lo que se puede documentar, de la fuente más
         grande a la más chica.
@@ -395,7 +395,7 @@
 
     <!-- Canales -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Por dónde se vende y cuánto se queda cada canal</h2>
+      <h2 class="cu-section-title mb-2">Por dónde se vende y cuánto se queda cada canal</h2>
       <p class="section-intro mb-5">
         La ropa de lote se vende barata —en la feria, «todo a partir de 100 pesos»; en una tienda de
         segunda mano, los básicos a $&nbsp;200–250 (Retroka, 2023)—, y a ese precio el canal pesa
@@ -432,7 +432,7 @@
 
     <!-- Legal -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que dice la norma</h2>
+      <h2 class="cu-section-title mb-2">Lo que dice la norma</h2>
       <p class="section-intro mb-5">
         Leído en IMPO y en las páginas de la DNA el {{ verifiedAt }}. Lo que circula en internet
         sobre Uruguay suele ser la norma argentina —el certificado de desinfección de los fardos,
@@ -468,7 +468,7 @@
 
     <!-- Estadísticas -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El negocio en números</h2>
+      <h2 class="cu-section-title mb-2">El negocio en números</h2>
       <p class="section-intro mb-5">
         El comercio mundial de ropa usada según BACI (CEPII), que reconcilia lo que declara el país
         que exporta con lo que declara el que importa. El precio por kilo no está en la fuente: lo
@@ -587,7 +587,7 @@
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below cu-gap-above">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no te va a decir</h2>
+      <h2 class="cu-section-title mb-2">Lo que esta página no te va a decir</h2>
       <p class="section-intro mb-5">
         Datos que buscamos y no encontramos en una fuente que se pueda citar. Preferimos el hueco a
         una cifra inventada.
@@ -604,7 +604,7 @@
 
     <!-- Fuentes -->
     <section class="mb-4">
-      <h2 class="text-h5 font-weight-bold mb-2">Fuentes</h2>
+      <h2 class="cu-section-title mb-2">Fuentes</h2>
       <p class="section-intro mb-4">
         Consultadas el {{ verifiedAt }}, salvo que la línea diga otra fecha. Los precios de lotes y
         tiendas son de vidriera y cambian; las normas, confirmalas antes de comprar.
@@ -1052,7 +1052,7 @@ useHead(() => ({
 
 <style scoped>
 .lead {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.65;
   margin-top: 0;
 }
@@ -1071,7 +1071,7 @@ useHead(() => ({
 }
 .verdict-label {
   margin-top: 0;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .verdict-amount {
@@ -1091,7 +1091,7 @@ useHead(() => ({
   flex-direction: column;
 }
 .vg-label {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .vg-value {
@@ -1113,7 +1113,7 @@ useHead(() => ({
   margin-top: 0;
   padding-left: 0;
   list-style: none;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
 }
 .bale-legend li {
   display: flex;
@@ -1140,7 +1140,7 @@ useHead(() => ({
 .sources {
   margin-top: 0;
   padding-left: 1.1rem;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
 }
 .sources li {
   margin-bottom: 6px;

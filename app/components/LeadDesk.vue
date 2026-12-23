@@ -1148,7 +1148,7 @@ onBeforeUnmount(() => {
 .lead-desk__foot {
   max-width: 90ch;
   margin-top: 18px;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.6;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }

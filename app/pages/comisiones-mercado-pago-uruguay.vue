@@ -21,7 +21,7 @@
 
     <!-- Calculadora -->
     <section id="calcular" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Calculá cuánto te queda de una venta</h2>
+      <h2 class="cu-section-title mb-2">Calculá cuánto te queda de una venta</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Elegí el medio de cobro y el plazo con el que trabajás: se descuenta la comisión de Mercado
         Pago y el 22 % de IVA que se le agrega a esa comisión.
@@ -87,7 +87,7 @@
 
     <!-- Tabla completa -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">La tabla oficial, medio por medio</h2>
+      <h2 class="cu-section-title mb-2">La tabla oficial, medio por medio</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Todos los porcentajes son <strong>+ IVA</strong>. "Te quedan" es el neto de una venta de
         $&nbsp;1.000, comisión e IVA ya descontados. Las tarjetas internacionales tienen sus propias
@@ -110,7 +110,7 @@
 
     <!-- Cuotas sin interés -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuotas sin interés</h2>
+      <h2 class="cu-section-title mb-2">Cuotas sin interés</h2>
       <p class="mb-0" style="max-width: 72ch">
         Ofrecer cuotas sin interés en código QR, link de pago o checkout suma un cargo fijo aparte
         de la comisión base, sea que el comprador elija 3, 6, 9 o 12 cuotas:
@@ -124,7 +124,7 @@
 
     <!-- Point: el aparato -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Point: el aparato</h2>
+      <h2 class="cu-section-title mb-4">Point: el aparato</h2>
       <VCard
         v-for="device in MP_POINT_DEVICES"
         :key="device.name"
@@ -152,7 +152,7 @@
 
     <!-- Cuándo cobrás y cómo retirás -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Cuándo cobrás y cómo retirás</h2>
+      <h2 class="cu-section-title mb-4">Cuándo cobrás y cómo retirás</h2>
       <VRow>
         <VCol cols="12" md="6">
           <VCard variant="flat" class="release-card cu-surface pa-5 h-100">
@@ -180,7 +180,7 @@
 
     <!-- Lo que no te dicen -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Lo que no te dicen</h2>
+      <h2 class="cu-section-title mb-4">Lo que no te dicen</h2>
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-0">
         <ul class="not-told-list cu-links mb-0">
           <li>
@@ -207,7 +207,7 @@
 
     <!-- Seguir leyendo -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir leyendo</h2>
+      <h2 class="cu-block-title mb-3">Seguir leyendo</h2>
       <RowList>
         <RowItem :to="localePath('/que-empresa-abrir-uruguay')"> Qué empresa abrir </RowItem>
         <RowItem :to="localePath('/facturar-en-monotributo-uruguay')">

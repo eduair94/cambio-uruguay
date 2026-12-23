@@ -172,7 +172,7 @@
       </section>
 
       <div class="cu-callout pa-4 pa-md-5 cu-gap-below">
-        <h2 class="text-subtitle-1 font-weight-bold mb-1">¿Tu tarjeta es uruguaya?</h2>
+        <h2 class="cu-block-title mb-1">¿Tu tarjeta es uruguaya?</h2>
         <p class="foreign-text mb-3">
           Esta página no es para vos. Los descuentos de las tarjetas emitidas en Uruguay, por banco,
           rubro y zona, están en el mapa.
@@ -190,7 +190,7 @@
       <FaqSection :items="faqs" heading="Preguntas frecuentes" class="cu-gap-below" />
 
       <section class="cu-gap-below">
-        <h2 class="text-h6 font-weight-bold mb-3">Seguí por acá</h2>
+        <h2 class="cu-block-title mb-3">Seguí por acá</h2>
         <RowList>
           <RowItem v-for="link in FOREIGN_CARDS_RELATED" :key="link.to" :to="localePath(link.to)">{{
             link.label

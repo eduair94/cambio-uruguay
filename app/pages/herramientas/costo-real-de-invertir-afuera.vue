@@ -9,7 +9,7 @@
   >
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <!-- ── La operación ──────────────────────────────────────────────────── -->
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start size="small" color="primary">mdi-cash-multiple</VIcon>
         Tu operación
       </h2>
@@ -101,7 +101,7 @@
       <VDivider class="my-6" />
 
       <!-- ── La plataforma ─────────────────────────────────────────────────── -->
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start size="small" color="primary">mdi-bank-transfer</VIcon>
         La plataforma y el domicilio del fondo
       </h2>
@@ -366,7 +366,7 @@
       <VDivider class="my-6" />
 
       <!-- ── El impuesto uruguayo ──────────────────────────────────────────── -->
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start size="small" color="primary">mdi-file-document-outline</VIcon>
         Tu IRPF
       </h2>
@@ -624,7 +624,7 @@
 
     <!-- ── Las secciones de hechos ─────────────────────────────────────────── -->
     <template #content>
-      <h2 class="mt-0">La respuesta corta</h2>
+      <h2 class="cu-block-title mt-0">La respuesta corta</h2>
       <p>
         Con un ETF domiciliado en Estados Unidos, un residente uruguayo paga
         <strong>cero</strong> impuesto estadounidense por la ganancia al vender, y
@@ -633,7 +633,7 @@
         costo de una sola vez y del orden de una décima parte de lo que el post teme.
       </p>
 
-      <h2>
+      <h2 class="cu-block-title">
         ¿La comisión es por el monto o por la transacción? Depende, y son estructuras opuestas
       </h2>
       <p>
@@ -668,7 +668,7 @@
         quieta muchos años, la comisión anual sobre el saldo se come la diferencia.
       </p>
 
-      <h2>Por qué llega menos de lo que mandaste</h2>
+      <h2 class="cu-block-title">Por qué llega menos de lo que mandaste</h2>
       <p>
         No es una comisión oculta: es una opción que nadie eligió. Los gastos de la cadena de bancos
         corresponsales se descuentan <strong>del monto girado</strong>, y el ordenante puede pedir
@@ -688,7 +688,7 @@
         que ordenes la transferencia.
       </p>
 
-      <h2>Qué NO te cobra Estados Unidos</h2>
+      <h2 class="cu-block-title">Qué NO te cobra Estados Unidos</h2>
       <ul>
         <li>
           <strong>La ganancia de capital.</strong> Un no residente que estuvo
@@ -720,7 +720,7 @@
         </li>
       </ul>
 
-      <h2>Qué SÍ te cobra Estados Unidos</h2>
+      <h2 class="cu-block-title">Qué SÍ te cobra Estados Unidos</h2>
       <ul>
         <li>
           <strong
@@ -756,7 +756,7 @@
         </li>
       </ul>
 
-      <h2>
+      <h2 class="cu-block-title">
         El estate tax: {{ usd(US_ESTATE_TAX_THRESHOLD_USD, 0) }}, y no depende de que hagas nada mal
       </h2>
       <p>
@@ -784,7 +784,9 @@
         >
       </p>
 
-      <h2>La vía irlandesa: por qué el domicilio del fondo cambia las dos cosas</h2>
+      <h2 class="cu-block-title">
+        La vía irlandesa: por qué el domicilio del fondo cambia las dos cosas
+      </h2>
       <p>
         Un UCITS domiciliado en Irlanda que invierte en las mismas acciones estadounidenses soporta
         <strong>{{ IRISH_UCITS_US_WITHHOLDING_PCT }}%</strong> de retención en vez de 30%. Prestá
@@ -826,7 +828,7 @@
       <!-- Cada cifra de arriba tiene su norma y su link en el módulo. Antes sólo se renderizaban
            los tres «no resuelto», así que 14 hechos verificados quedaban invisibles y el 24% de
            backup withholding no tenía NINGÚN link en la página. -->
-      <h2>De dónde sale cada número</h2>
+      <h2 class="cu-block-title">De dónde sale cada número</h2>
       <p>
         Cada afirmación legal de esta página tiene su norma y su fuente primaria. Están todas acá,
         con la fecha en que se re-chequearon ({{ readOnLabel }}):
@@ -839,7 +841,7 @@
         </li>
       </ul>
 
-      <h2>Lo que no publicamos, y por qué</h2>
+      <h2 class="cu-block-title">Lo que no publicamos, y por qué</h2>
       <ul>
         <li v-for="f in unresolvedFacts" :key="f.id">
           <strong>{{ f.title }}.</strong> {{ f.law }} —
@@ -859,7 +861,7 @@
         </li>
       </ul>
 
-      <h2>El lado uruguayo: traer la plata no es el hecho generador</h2>
+      <h2 class="cu-block-title">El lado uruguayo: traer la plata no es el hecho generador</h2>
       <p>
         Uruguay no tiene base de remesa. Los dividendos se gravan por lo
         <strong>devengado</strong>, los cobres o no los traigas; la ganancia se imputa al momento de

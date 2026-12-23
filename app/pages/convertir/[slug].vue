@@ -28,7 +28,7 @@
 
           <!-- Detail table -->
           <VCard variant="elevated" class="pa-5 mb-5">
-            <h2 class="text-h6 font-weight-bold mb-3">Detalle de la conversión</h2>
+            <h2 class="cu-block-title mb-3">Detalle de la conversión</h2>
             <VTable density="comfortable" class="convert-table">
               <tbody>
                 <tr v-if="entry.to === 'UYU'">
@@ -81,14 +81,14 @@
 
           <!-- SEO copy -->
           <article class="convert-copy mb-5">
-            <h2 class="text-h6 font-weight-bold mb-3">{{ title }}</h2>
+            <h2 class="cu-block-title mb-3">{{ title }}</h2>
             <p class="text-body-1 text-grey-lighten-1 convert-prose">{{ paragraph1 }}</p>
             <p class="text-body-1 text-grey-lighten-1 convert-prose">{{ paragraph2 }}</p>
           </article>
 
           <!-- Related amounts -->
           <VCard v-if="related.length" variant="flat" class="related-box cu-panel pa-5 mb-5">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Otros montos</h2>
+            <h2 class="cu-block-title mb-3">Otros montos</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
                 v-for="rel in related"
@@ -106,7 +106,7 @@
 
           <!-- CTA -->
           <VCard class="cu-callout pa-6 text-center" variant="flat">
-            <h2 class="text-h6 font-weight-bold mb-2 text-white">Compará antes de operar</h2>
+            <h2 class="cu-block-title mb-2 text-white">Compará antes de operar</h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4">
               Mirá la cotización por casa de cambio o convertí cualquier monto con el conversor en
               vivo.

@@ -55,7 +55,7 @@
 
     <!-- 1. El tablero -->
     <section class="cu-gap-below" aria-labelledby="tablero">
-      <h2 id="tablero" class="section-heading mb-1">El dólar en cada país</h2>
+      <h2 id="tablero" class="cu-section-title section-heading mb-1">El dólar en cada país</h2>
       <p class="section-lead text-body-2 mb-4">
         La cifra grande es la cotización oficial de cada país. Debajo, lo que realmente se consigue:
         el precio de calle donde existe, y el de mostrador donde no.
@@ -122,7 +122,7 @@
 
     <!-- 2. Brechas -->
     <section v-if="snapshot?.gaps?.length" class="cu-gap-below" aria-labelledby="brechas">
-      <h2 id="brechas" class="section-heading mb-1">
+      <h2 id="brechas" class="cu-section-title section-heading mb-1">
         Lo que pagás contra lo que publica el Estado
       </h2>
       <p class="section-lead text-body-2 mb-4">
@@ -147,7 +147,9 @@
 
     <!-- 3. Rutas -->
     <section id="rutas" class="cu-gap-below" aria-labelledby="rutas-h">
-      <h2 id="rutas-h" class="section-heading mb-1">¿Compro la moneda acá o llevo dólares?</h2>
+      <h2 id="rutas-h" class="cu-section-title section-heading mb-1">
+        ¿Compro la moneda acá o llevo dólares?
+      </h2>
       <p class="section-lead text-body-2 mb-4">
         Dos rutas, con precios reales de las dos puntas: comprar la moneda del vecino en una casa de
         cambio uruguaya, o comprar dólares acá y cambiarlos allá. La segunda son dos operaciones,
@@ -250,7 +252,7 @@
 
     <!-- 4. Cruces -->
     <section v-if="crossCurrencies.length" class="cu-gap-below" aria-labelledby="cruces">
-      <h2 id="cruces" class="section-heading mb-1">Cruces de la región</h2>
+      <h2 id="cruces" class="cu-section-title section-heading mb-1">Cruces de la región</h2>
       <p class="section-lead text-body-2 mb-4">
         Cuántas unidades de la moneda de la columna vale una unidad de la moneda de la fila. Todos
         los cruces pasan por el dólar, porque es la única moneda que los seis países cotizan
@@ -274,7 +276,9 @@
 
     <!-- 5. Todas las cotizaciones -->
     <section class="cu-gap-below" aria-labelledby="todas">
-      <h2 id="todas" class="section-heading mb-1">Todas las cotizaciones del tablero</h2>
+      <h2 id="todas" class="cu-section-title section-heading mb-1">
+        Todas las cotizaciones del tablero
+      </h2>
       <p class="section-lead text-body-2 mb-4">
         {{ snapshot?.quotes.length || 0 }} cotizaciones vivas. <strong>Confirman</strong> dice
         cuántas otras fuentes publicaron ese mismo mercado y cuánto se alejó la que más se alejó:
@@ -330,7 +334,9 @@
 
     <!-- 6. Fuentes -->
     <section id="fuentes" class="cu-gap-below" aria-labelledby="fuentes-h">
-      <h2 id="fuentes-h" class="section-heading mb-1">De dónde sale cada número</h2>
+      <h2 id="fuentes-h" class="cu-section-title section-heading mb-1">
+        De dónde sale cada número
+      </h2>
       <p class="section-lead text-body-2 mb-4">
         Ninguna cifra de esta página es nuestra salvo la fila de Uruguay, que sale de las ~46 casas
         que este sitio releva cada cinco minutos. Todo lo demás es de quien lo publica, y el enlace
@@ -426,7 +432,9 @@
 
     <!-- 7. Descartadas -->
     <section v-if="snapshot?.rejected?.length" class="cu-gap-below" aria-labelledby="descartadas">
-      <h2 id="descartadas" class="section-heading mb-1">Lo que se descartó, y por qué</h2>
+      <h2 id="descartadas" class="cu-section-title section-heading mb-1">
+        Lo que se descartó, y por qué
+      </h2>
       <p class="section-lead text-body-2 mb-4">
         Un tablero que tira filas en silencio no le enseña nada a nadie. Estas no entraron:
       </p>
@@ -457,7 +465,7 @@
 
     <!-- 9. Seguir -->
     <section aria-labelledby="seguir">
-      <h2 id="seguir" class="section-heading mb-3">Seguir por acá</h2>
+      <h2 id="seguir" class="cu-section-title section-heading mb-3">Seguir por acá</h2>
       <VRow>
         <VCol v-for="link in LINKS" :key="link.to" cols="12" sm="6" md="4">
           <VCard variant="outlined" class="pa-4 h-100" :to="localePath(link.to)">
@@ -920,9 +928,6 @@ useHead(() => ({
 }
 .section-heading {
   margin-top: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.3;
 }
 .section-lead {
   margin-top: 0;
@@ -943,7 +948,7 @@ useHead(() => ({
 }
 .rate-big {
   margin-top: 0;
-  font-size: 1.75rem;
+  font-size: var(--cu-font-section);
   font-weight: 700;
   line-height: 1.15;
 }
@@ -986,7 +991,7 @@ useHead(() => ({
 }
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.9em;
+  font-size: var(--cu-font-list);
   padding: 1px 5px;
   border-radius: 4px;
   background: rgba(128, 128, 128, 0.16);

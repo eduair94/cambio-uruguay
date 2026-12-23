@@ -103,7 +103,7 @@ const wazeHref = computed(() => wazeUrl(props.lat, props.lng))
   border-radius: 50%;
   background: rgb(var(--v-theme-primary));
   color: #fff;
-  font-size: 13px;
+  font-size: var(--cu-font-meta);
   font-weight: 700;
   flex-shrink: 0;
 }

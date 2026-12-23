@@ -540,7 +540,6 @@ useHead(() => {
 }
 .modelo-section h2 {
   margin: 0;
-  line-height: 1.25;
 }
 .section-intro {
   max-width: 70ch;
@@ -562,7 +561,7 @@ useHead(() => {
 }
 .offer-group h3 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .offer-list {
   margin: 8px 0 0;
@@ -629,7 +628,7 @@ useHead(() => {
   font-variant-numeric: tabular-nums;
 }
 .spec-table__note {
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.72;
   text-align: right;
 }

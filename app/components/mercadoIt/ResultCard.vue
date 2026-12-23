@@ -91,7 +91,7 @@ const bodySegs = computed(() => highlightSegments(props.item.excerpt, props.term
 }
 .excerpt {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }

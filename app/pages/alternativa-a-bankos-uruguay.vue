@@ -23,7 +23,7 @@
     <!-- The comparison -->
     <v-card variant="outlined" class="mb-5">
       <v-card-item class="pb-3">
-        <h2 class="text-subtitle-1 font-weight-medium">Comparativa</h2>
+        <h2 class="cu-block-title">Comparativa</h2>
         <p class="text-caption text-medium-emphasis mb-0">
           Todo lo de la columna Bankos sale de su propia web (bankos.uy) y de la app publicada; lo
           nuestro podés comprobarlo abriendo el mapa.
@@ -77,7 +77,7 @@
     <!-- What Bankos does better — credibility comes from saying it -->
     <v-card variant="outlined" class="mb-5">
       <v-card-item class="pb-1">
-        <h2 class="text-subtitle-1 font-weight-medium d-flex align-center ga-2">
+        <h2 class="cu-block-title d-flex align-center ga-2">
           <v-icon size="small">mdi-scale-balance</v-icon>
           En qué te conviene Bankos
         </h2>

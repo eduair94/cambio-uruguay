@@ -58,7 +58,7 @@
 
           <!-- 1. Los tres pagos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Los tres pagos del año</h2>
+            <h2 class="cu-section-title mb-3">Los tres pagos del año</h2>
             <p class="text-body-1 constr-prose mb-4">
               El BPS liquida estas partidas sobre las nóminas de la obra que ya están pagas, y las
               reparte en tres momentos. El de Semana de Turismo no le toca a todo el mundo: es el
@@ -97,9 +97,7 @@
 
           <!-- 2. El mes trabajado y su pago -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
-              ¿Trabajé en este mes: cuándo cobro ese aguinaldo?
-            </h2>
+            <h2 class="cu-section-title mb-3">¿Trabajé en este mes: cuándo cobro ese aguinaldo?</h2>
             <p class="text-body-1 constr-prose mb-4">
               Acá la construcción se separa del resto del sector privado, y por un mes de diferencia
               que confunde a todos: los tramos del régimen general son diciembre-mayo y
@@ -148,7 +146,7 @@
 
           <!-- 3. El reparto de los días de licencia -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
+            <h2 class="cu-section-title mb-3">
               La licencia se cobra en dos veces, y el corte está en los
               {{ DECEMBER_LICENCIA_CAP_DAYS }} días
             </h2>
@@ -202,7 +200,7 @@
 
           <!-- 4. Postergar la licencia -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
+            <h2 class="cu-section-title mb-3">
               Postergar la licencia se pide en el MTSS, no en el BPS
             </h2>
             <p class="text-body-1 constr-prose mb-4">
@@ -233,7 +231,7 @@
 
           <!-- 5. Por qué paga el BPS: el aporte unificado -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
+            <h2 class="cu-section-title mb-3">
               Por qué paga el BPS: el {{ formatRate(AUC_TOTAL_RATE) }}&nbsp;% que aporta la obra
             </h2>
             <p class="text-body-1 constr-prose mb-4">
@@ -287,7 +285,7 @@
 
           <!-- 6. Condiciones y consecuencias -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
+            <h2 class="cu-section-title mb-3">
               Las cinco cosas que no se cuentan y después aparecen
             </h2>
             <VExpansionPanels variant="accordion" class="constr-panels">
@@ -310,7 +308,7 @@
 
           <!-- 7. Cómo y dónde se cobra -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Dónde se cobra y cómo ver el recibo</h2>
+            <h2 class="cu-section-title mb-3">Dónde se cobra y cómo ver el recibo</h2>
             <ul class="constr-list">
               <li v-for="channel in channels" :key="channel">{{ channel }}</li>
             </ul>
@@ -321,7 +319,7 @@
 
           <!-- 8. Lo que no se publica -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Lo que esta página no te va a decir</h2>
+            <h2 class="cu-section-title mb-3">Lo que esta página no te va a decir</h2>
             <p class="text-body-1 constr-prose mb-4">
               Las cifras que se buscaron y no se publican, con el motivo, porque un número sin una
               fuente vigente que lo sostenga no entra:
@@ -339,7 +337,7 @@
           <AdSlot placement="in-article" class="mb-6" />
           <!-- 9. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
@@ -350,7 +348,7 @@
 
           <!-- 11. Relacionadas -->
           <section>
-            <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+            <h2 class="cu-block-title mb-3">Seguir por acá</h2>
             <ul class="constr-list">
               <li v-for="link in relatedLinks" :key="link.to">
                 <NuxtLink :to="localePath(link.to)" class="cu-link">{{ link.label }}</NuxtLink>

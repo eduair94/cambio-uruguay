@@ -28,7 +28,7 @@
     <template v-if="A">
       <section class="block" aria-labelledby="antes">
         <div class="kicker">Antes de leer la lista</div>
-        <h2 id="antes" class="text-h5 font-weight-bold mb-2">{{ framingTitle }}</h2>
+        <h2 id="antes" class="cu-section-title mb-2">{{ framingTitle }}</h2>
         <p class="lead">{{ framingText }}</p>
         <div class="cards">
           <VCard v-for="c in framingCards" :key="c.title" variant="outlined" class="pa-4">
@@ -40,7 +40,7 @@
 
       <section class="block" aria-labelledby="negativos">
         <div class="kicker">El top</div>
-        <h2 id="negativos" class="text-h5 font-weight-bold mb-2">Los más negativos</h2>
+        <h2 id="negativos" class="cu-section-title mb-2">Los más negativos</h2>
         <p class="lead">{{ negativeText }}</p>
         <VCard variant="outlined" class="pa-4">
           <AuthorTable
@@ -52,7 +52,7 @@
       </section>
 
       <section class="block" aria-labelledby="positivos">
-        <h2 id="positivos" class="text-h5 font-weight-bold mb-2">Los más positivos</h2>
+        <h2 id="positivos" class="cu-section-title mb-2">Los más positivos</h2>
         <p class="lead">{{ positiveText }}</p>
         <VCard variant="outlined" class="pa-4">
           <AuthorTable
@@ -64,7 +64,7 @@
       </section>
 
       <section class="block" aria-labelledby="catastrofistas">
-        <h2 id="catastrofistas" class="text-h5 font-weight-bold mb-2">Los catastrofistas</h2>
+        <h2 id="catastrofistas" class="cu-section-title mb-2">Los catastrofistas</h2>
         <p class="lead">{{ doomText }}</p>
         <VCard variant="outlined" class="pa-4">
           <AuthorTable
@@ -76,7 +76,7 @@
       </section>
 
       <section class="block" aria-labelledby="voz">
-        <h2 id="voz" class="text-h5 font-weight-bold mb-2">Los que más opinan</h2>
+        <h2 id="voz" class="cu-section-title mb-2">Los que más opinan</h2>
         <p class="lead">{{ loudestText }}</p>
         <VCard variant="outlined" class="pa-4">
           <AuthorTable
@@ -88,7 +88,7 @@
       </section>
 
       <section class="block" aria-labelledby="votados">
-        <h2 id="votados" class="text-h5 font-weight-bold mb-2">A quién le votan qué</h2>
+        <h2 id="votados" class="cu-section-title mb-2">A quién le votan qué</h2>
         <p class="lead">{{ karmaText }}</p>
         <div class="pair">
           <VCard variant="outlined" class="pa-4">
@@ -115,7 +115,7 @@
       </section>
 
       <section v-if="A.pessimistic.length" class="block" aria-labelledby="giros">
-        <h2 id="giros" class="text-h5 font-weight-bold mb-2">Los que cambiaron de opinión</h2>
+        <h2 id="giros" class="cu-section-title mb-2">Los que cambiaron de opinión</h2>
         <p class="lead">{{ shiftText }}</p>
         <div class="pair">
           <VCard variant="outlined" class="pa-4">
@@ -141,9 +141,7 @@
 
       <section class="block" aria-labelledby="metodo">
         <div class="kicker">Cómo se hizo</div>
-        <h2 id="metodo" class="text-h5 font-weight-bold mb-3">
-          El método, y qué NO dice esta lista
-        </h2>
+        <h2 id="metodo" class="cu-section-title mb-3">El método, y qué NO dice esta lista</h2>
         <VCard variant="outlined" class="pa-5">
           <p class="text-body-2">
             Cada texto lo clasificó el mismo modelo que alimenta el termómetro ({{ model }}) en una
@@ -328,7 +326,7 @@ useSeoMeta({
   opacity: 0.7;
 }
 .dek {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.6;
   max-width: 62ch;
   opacity: 0.9;
@@ -353,7 +351,7 @@ useSeoMeta({
   line-height: 1.1;
 }
 .kpi span {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   opacity: 0.75;
   line-height: 1.3;
 }

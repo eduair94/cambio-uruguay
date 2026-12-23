@@ -352,13 +352,13 @@ const date = (value: string | null) =>
   line-height: 1.35;
 }
 .rental-comparison h4 {
-  font-size: 1.08rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.35;
 }
 .rental-comparison p {
   margin-top: 10px;
   line-height: 1.6;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   max-width: 72ch;
 }
 .rental-comparison__selectors,
@@ -383,7 +383,7 @@ const date = (value: string | null) =>
   padding: 10px 0;
 }
 .rental-comparison dt {
-  font-size: 0.79rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
 }
 .rental-comparison dd {
@@ -396,11 +396,11 @@ const date = (value: string | null) =>
 .rental-comparison dd small {
   display: block;
   font-weight: 400;
-  font-size: 0.76rem;
+  font-size: var(--cu-font-label);
   margin-top: 3px;
 }
 .rental-comparison .rental-comparison__price {
-  font-size: 1.45rem;
+  font-size: var(--cu-font-stat);
 }
 .rental-comparison .rental-comparison__meta {
   font-size: 0.8rem;
@@ -409,13 +409,13 @@ const date = (value: string | null) =>
 .rental-comparison__notice {
   padding: 10px;
   background: rgba(var(--v-theme-on-surface), 0.06);
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
 }
 .rental-comparison a {
   color: rgb(var(--v-theme-link));
   display: inline-block;
   text-decoration: var(--cu-link-line);
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   margin-top: 14px;
   overflow-wrap: anywhere;

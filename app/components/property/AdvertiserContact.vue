@@ -154,7 +154,7 @@ const date = (value: string) =>
   align-items: center;
 }
 .advertiser-contact__owner {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   margin-bottom: 8px;
 }
@@ -166,11 +166,11 @@ const date = (value: string) =>
 }
 .advertiser-contact__agency {
   gap: 8px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .advertiser-contact .advertiser-contact__heading {
   margin-top: 8px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .advertiser-contact__channels {
   padding: 0;

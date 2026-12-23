@@ -21,7 +21,7 @@
 
     <!-- The calculator -->
     <section class="mb-8" aria-label="Calculadora: ¿tenés que declarar el efectivo?">
-      <h2 class="section-heading mb-4">Contame cuánto llevás</h2>
+      <h2 class="cu-block-title mb-4">Contame cuánto llevás</h2>
 
       <VCard variant="flat" class="calc pa-4 pa-sm-6">
         <VRow>
@@ -89,7 +89,7 @@
 
     <!-- How it works in practice -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Cómo funciona en la práctica</h2>
+      <h2 class="cu-block-title mb-1">Cómo funciona en la práctica</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Quién declara ante quién, en qué papel, y qué pasa con la plata si te agarran sin declarar.
       </p>
@@ -135,7 +135,7 @@
 
     <!-- What changed in 2026 -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Qué cambió en marzo de 2026</h2>
+      <h2 class="cu-block-title mb-1">Qué cambió en marzo de 2026</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         La Ley 20.469 reescribió el artículo 29 entero. Estas son las cuatro diferencias que le
         importan a alguien que cruza con plata.
@@ -161,7 +161,7 @@
 
     <!-- FAQ -->
     <section class="mb-8">
-      <h2 class="section-heading mb-4">Preguntas que se repiten</h2>
+      <h2 class="cu-block-title mb-4">Preguntas que se repiten</h2>
       <VExpansionPanels variant="accordion" class="faq-panels">
         <VExpansionPanel v-for="(faq, i) in faqs" :key="i" :title="faq.q">
           <template #text>
@@ -173,7 +173,7 @@
 
     <!-- Internal links -->
     <section class="mb-8">
-      <h2 class="section-heading mb-4">Si estás armando el viaje</h2>
+      <h2 class="cu-block-title mb-4">Si estás armando el viaje</h2>
       <VRow>
         <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6">
           <VCard :to="localePath(link.to)" variant="flat" class="related-card pa-4 h-100">
@@ -191,7 +191,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="sources-card pa-5 mb-6">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
@@ -394,10 +394,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-}
 .calc,
 .practica,
 .sources-card,
@@ -411,7 +407,7 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 .changes-table th,

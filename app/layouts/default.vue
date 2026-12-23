@@ -672,7 +672,7 @@ useSchemaOrg([
 
 .search-trigger__label {
   flex: 1 1 auto;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   opacity: 0.75;
 }
 

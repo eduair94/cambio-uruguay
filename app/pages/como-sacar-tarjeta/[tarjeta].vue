@@ -33,7 +33,7 @@
 
           <!-- b. Dónde se pide: el formulario en línea primero -->
           <section class="mb-8" aria-labelledby="guia-donde">
-            <h2 id="guia-donde" class="text-h5 font-weight-bold mb-2">Dónde se pide</h2>
+            <h2 id="guia-donde" class="cu-section-title mb-2">Dónde se pide</h2>
             <p class="text-body-2 text-medium-emphasis mt-0 mb-4">
               Cada botón abre la página oficial {{ ofIssuer }} en otra pestaña.
             </p>
@@ -78,7 +78,7 @@
 
           <!-- c. Quién la puede sacar -->
           <section class="mb-8" aria-labelledby="guia-quien">
-            <h2 id="guia-quien" class="text-h5 font-weight-bold mb-3">Quién la puede sacar</h2>
+            <h2 id="guia-quien" class="cu-section-title mb-3">Quién la puede sacar</h2>
             <ul v-if="guide.eligibility.length" class="guide-bullets mb-0">
               <li v-for="(fact, i) in guide.eligibility" :key="i">
                 {{ fact.text }}
@@ -100,7 +100,7 @@
 
           <!-- d. Paso a paso -->
           <section v-if="guide.steps.length" class="mb-8" aria-labelledby="guia-pasos">
-            <h2 id="guia-pasos" class="text-h5 font-weight-bold mb-4">Paso a paso</h2>
+            <h2 id="guia-pasos" class="cu-section-title mb-4">Paso a paso</h2>
             <StepList>
               <StepListItem
                 v-for="(step, i) in guide.steps"
@@ -124,9 +124,7 @@
 
           <!-- e. Cuánto cuesta y cuánto tarda -->
           <section class="mb-8" aria-labelledby="guia-costos">
-            <h2 id="guia-costos" class="text-h5 font-weight-bold mb-3">
-              Cuánto cuesta sacarla y tenerla
-            </h2>
+            <h2 id="guia-costos" class="cu-section-title mb-3">Cuánto cuesta sacarla y tenerla</h2>
             <dl v-if="guide.costs.length" class="guide-facts">
               <div v-for="(cost, i) in guide.costs" :key="i" class="guide-fact">
                 <dt>{{ cost.label }}</dt>
@@ -164,7 +162,7 @@
 
           <!-- f. Lo que el emisor no publica -->
           <section v-if="guide.notFound.length" class="mb-8" aria-labelledby="guia-falta">
-            <h2 id="guia-falta" class="text-h5 font-weight-bold mb-2">
+            <h2 id="guia-falta" class="cu-section-title mb-2">
               Lo que {{ page.issuerShort }} no publica
             </h2>
             <p class="text-body-2 text-medium-emphasis mt-0 mb-3">
@@ -178,7 +176,7 @@
 
           <!-- g. Fuentes -->
           <VCard variant="flat" class="cu-panel pa-5 mb-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-2">
+            <h2 class="cu-block-title mb-2">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
@@ -197,7 +195,7 @@
 
           <!-- h. Seguí: la ficha, el ranking y las otras guías -->
           <VCard variant="flat" class="cu-panel pa-5 mb-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Antes de pedirla</h2>
+            <h2 class="cu-block-title mb-3">Antes de pedirla</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
                 :to="localePath(guide.fichaPath)"
@@ -230,7 +228,7 @@
           </VCard>
 
           <section v-if="page.siblings.length" class="mb-8" aria-labelledby="guia-otras">
-            <h2 id="guia-otras" class="text-h6 font-weight-bold mb-3">
+            <h2 id="guia-otras" class="cu-block-title mb-3">
               Cómo sacar otras tarjetas de {{ kindWord }}
             </h2>
             <div class="d-flex flex-wrap ga-2">

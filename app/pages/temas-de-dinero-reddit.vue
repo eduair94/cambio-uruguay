@@ -38,7 +38,7 @@
         <div class="d-flex align-center ga-3 mb-2">
           <span class="topic-rank">{{ i + 1 }}</span>
           <VIcon :icon="t.icon" color="primary" />
-          <h2 class="topic-title">{{ t.label }}</h2>
+          <h2 class="cu-block-title topic-title">{{ t.label }}</h2>
           <VChip
             v-if="t.recent > 0"
             size="x-small"
@@ -86,7 +86,7 @@
     </div>
 
     <VCard variant="flat" class="method-card pa-5 pa-sm-6 mt-6 mb-6">
-      <h2 class="text-subtitle-1 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start color="primary">mdi-information-outline</VIcon>
         Cómo se arma este radar
       </h2>
@@ -293,7 +293,7 @@ useHead(() => ({
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   background: rgba(var(--v-theme-primary), 0.16);
   color: var(--cu-primary-ink);
   flex: 0 0 auto;
@@ -302,12 +302,10 @@ useHead(() => ({
   color: #0d47a1;
 }
 .topic-title {
-  font-size: 1.05rem;
-  font-weight: 800;
   margin-bottom: 0;
 }
 .topic-blurb {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.72);
   margin-bottom: 8px;
@@ -329,7 +327,7 @@ useHead(() => ({
   gap: 7px;
 }
 .thread-list li {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.4;
 }
 .thread-list a {

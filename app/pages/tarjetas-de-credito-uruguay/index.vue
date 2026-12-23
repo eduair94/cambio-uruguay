@@ -29,7 +29,7 @@
     </VCard>
 
     <section class="mb-6" aria-labelledby="card-choice-title">
-      <h2 id="card-choice-title" class="text-h6 font-weight-bold mb-2">
+      <h2 id="card-choice-title" class="cu-block-title mb-2">
         {{ t('cards.question') }}
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-2">{{ t('cards.answer') }}</p>
@@ -73,7 +73,7 @@
 
     <!-- Tier list: shared score bands keep this top comparable with the debit-card page. -->
     <section class="mb-8" aria-labelledby="credit-tier-title">
-      <h2 id="credit-tier-title" class="text-h6 font-weight-bold mb-1 card-entry-anchor">
+      <h2 id="credit-tier-title" class="cu-block-title mb-1 card-entry-anchor">
         Tier list de tarjetas y programas disponibles en Uruguay
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
@@ -322,7 +322,7 @@
 
     <!-- Transversal benefits -->
     <VCard variant="flat" class="cu-panel mt-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 tarjetas-section-title">
+      <h2 class="cu-block-title mb-3 tarjetas-section-title">
         <VIcon start size="small" color="primary">mdi-shield-star-outline</VIcon>
         Beneficios que no dependen de la tarjeta
       </h2>
@@ -361,7 +361,7 @@
     <!-- What the 22/9/2026 re-verification changed, issuer by issuer, each with the document
          that says so. Answers "¿esto está actualizado?" without opening 23 fichas. -->
     <VCard variant="flat" class="cu-panel mt-4 pa-5 pa-sm-6">
-      <h2 class="text-subtitle-1 font-weight-bold mb-2 tarjetas-section-title">
+      <h2 class="cu-block-title mb-2 tarjetas-section-title">
         <VIcon start size="small" color="primary">mdi-update</VIcon>
         Qué cambió en la reverificación del {{ reviewedLabel }}
       </h2>
@@ -385,7 +385,7 @@
 
     <!-- Dated macro facts that cut across every card, so no single ficha owns them -->
     <VCard variant="flat" class="cu-panel mt-4 pa-5 pa-sm-6">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3 tarjetas-section-title">
+      <h2 class="cu-block-title mb-3 tarjetas-section-title">
         <VIcon start size="small" color="primary">mdi-calendar-alert</VIcon>
         Beneficios que no dependen del emisor
       </h2>
@@ -429,7 +429,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="cu-panel mt-4 pa-5">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
@@ -690,7 +690,7 @@ useHead(() => ({
 .tarjetas-macro {
   margin: 0;
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 .tarjetas-macro li {
@@ -703,7 +703,7 @@ useHead(() => ({
 .tarjetas-changes {
   margin: 0;
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 .tarjetas-changes li {
@@ -768,11 +768,11 @@ useHead(() => ({
   background: linear-gradient(180deg, rgba(180, 83, 9, 0.12), rgba(180, 83, 9, 0.02));
 }
 .podium-medal {
-  font-size: 2rem;
+  font-size: 2rem; /* glyph */
   line-height: 1;
 }
 .podium-score {
-  font-size: 2.6rem;
+  font-size: var(--cu-font-page);
   font-weight: 800;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
@@ -782,7 +782,7 @@ useHead(() => ({
   min-height: 2.6em;
 }
 .podium-bestfor {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.45;
   color: rgba(255, 255, 255, 0.72);
 }
@@ -810,7 +810,7 @@ useHead(() => ({
   justify-content: center;
   flex-shrink: 0;
   font-weight: 800;
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
 }
 .rank-medal {
   font-size: 1.5rem;
@@ -838,7 +838,7 @@ useHead(() => ({
   color: color-mix(in srgb, var(--score) 70%, rgb(var(--v-theme-on-surface)));
 }
 .rank-overall-num {
-  font-size: 1.9rem;
+  font-size: var(--cu-font-content);
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -883,7 +883,7 @@ useHead(() => ({
   transition: width 0.4s ease;
 }
 .score-val {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 700;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -933,7 +933,7 @@ useHead(() => ({
 }
 .rank-facts dd {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.82);
 }
@@ -996,7 +996,7 @@ useHead(() => ({
 }
 .tarjetas-sources li {
   margin-bottom: 0.4rem;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
 }
 .tarjetas-sources a:hover {

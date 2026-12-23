@@ -49,7 +49,7 @@
 
     <!-- Vectores -->
     <section id="como-pasa" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-1">Cómo pasa, ordenado por cuánto pasa</h2>
+      <h2 class="cu-section-title mb-1">Cómo pasa, ordenado por cuánto pasa</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 body-text">
         La columna que decide es la segunda: <strong>qué necesita</strong> quien lo hace. Si lo que
         necesita son datos y no el plástico, entonces nada de lo que hagas con tu billetera física
@@ -104,7 +104,7 @@
 
     <!-- Matriz de controles -->
     <section id="emisores" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-1">Qué control te da cada emisor</h2>
+      <h2 class="cu-section-title mb-1">Qué control te da cada emisor</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 body-text">
         {{ issuerCount }} emisores uruguayos, {{ controlIds.length }} controles, todo contrastado
         contra la página del propio emisor el {{ reviewedDate }}.
@@ -209,7 +209,7 @@
 
     <!-- Mitos -->
     <section id="mitos" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-1">Lo que circula, y lo que hace</h2>
+      <h2 class="cu-section-title mb-1">Lo que circula, y lo que hace</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 body-text">
         Cada respuesta trae el mecanismo adelante, porque «no sirve» sin explicación se olvida. Y
         ninguna termina en «no hagas nada»: si el miedo es razonable, hay un control que sí aplica.
@@ -238,7 +238,7 @@
 
     <!-- Lo que discutió la comunidad -->
     <section id="comunidad" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-1">Lo que discutieron en el hilo</h2>
+      <h2 class="cu-section-title mb-1">Lo que discutieron en el hilo</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 body-text">
         Esta página se publicó en el hilo que le dio origen y volvió con correcciones. Van todas,
         incluidas las que nos dejaron mal parados, con lo que dice la fuente al lado.
@@ -270,7 +270,7 @@
 
     <!-- Primera hora -->
     <section id="primera-hora" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-1">Si ya pasó: la primera hora</h2>
+      <h2 class="cu-section-title mb-1">Si ya pasó: la primera hora</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 body-text">
         El detalle legal —qué te deben devolver, con el artículo al lado— está en
         <NuxtLink :to="localePath('/estafas-uruguay')">Me estafaron</NuxtLink>. Acá va sólo el
@@ -297,7 +297,7 @@
 
     <!-- Huecos -->
     <section id="huecos" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-1">Lo que no sabemos</h2>
+      <h2 class="cu-section-title mb-1">Lo que no sabemos</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 body-text">
         Una página de seguridad que no publica sus huecos está vendiendo una sensación de cobertura
         que no tiene.
@@ -318,7 +318,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
 
     <section aria-label="Seguí leyendo">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguí leyendo</h2>
+      <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
       <VRow>
         <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6" md="4">
           <VCard :to="localePath(link.to)" variant="flat" class="pa-4 h-100 related">
@@ -687,7 +687,7 @@ useHead(() => ({
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   font-weight: 700;
   background: rgba(var(--v-theme-primary), 0.14);
   color: var(--cu-primary-ink);

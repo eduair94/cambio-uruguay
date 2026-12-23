@@ -289,7 +289,7 @@ watch(open, async isOpen => {
 
 .viewer__title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.3;
 }

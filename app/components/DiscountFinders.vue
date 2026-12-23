@@ -42,7 +42,7 @@ const SOURCE_LABELS: Record<FinderFact['source'], string> = {
 
 <template>
   <section class="discount-finders mb-6" aria-labelledby="discount-finders-title">
-    <h2 id="discount-finders-title" class="text-h6 font-weight-bold mb-1">
+    <h2 id="discount-finders-title" class="cu-block-title mb-1">
       ¿Dónde tengo descuento con esta tarjeta?
     </h2>
     <p class="text-body-2 text-medium-emphasis mb-3">
@@ -260,11 +260,11 @@ const SOURCE_LABELS: Record<FinderFact['source'], string> = {
 }
 .finder-facts dt {
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .finder-facts dd {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   min-width: 0;
 }
@@ -272,7 +272,7 @@ const SOURCE_LABELS: Record<FinderFact['source'], string> = {
 .finder-list {
   margin: 0;
   padding-left: 18px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
 }
 .finder-list li {
@@ -285,7 +285,7 @@ const SOURCE_LABELS: Record<FinderFact['source'], string> = {
 .finder-sources {
   margin: 0;
   padding-left: 18px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .finder-sources li {
   margin-bottom: 4px;

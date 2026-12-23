@@ -69,7 +69,7 @@
             <div class="welcome-mark">
               <AssistantMark :size="28" />
             </div>
-            <h2 class="welcome-title">¿Qué querés resolver?</h2>
+            <h2 class="cu-block-title welcome-title">¿Qué querés resolver?</h2>
             <p class="welcome-lead">
               Busca en los avisos, las cotizaciones y las guías del sitio, y te muestra lo que
               encontró.
@@ -1129,9 +1129,6 @@ onMounted(async () => {
 }
 .welcome-title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.3;
 }
 .welcome-lead {
   margin: 4px 0 0;

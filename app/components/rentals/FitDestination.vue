@@ -175,7 +175,7 @@ p {
 }
 .confirmed-point p,
 .field-hint {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   margin: 4px 0 0;
 }
@@ -197,7 +197,7 @@ p {
   margin-top: 10px;
 }
 :deep(input) {
-  font-size: 16px;
+  font-size: var(--cu-font-body);
 }
 .v-btn {
   min-height: 44px;

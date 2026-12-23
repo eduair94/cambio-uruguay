@@ -1504,7 +1504,7 @@ useHead(() => ({
   padding-top: 12px;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   width: 100%;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
 }
 
 .vc-link:hover,

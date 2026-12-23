@@ -2,7 +2,7 @@
   <!-- La pregunta del dueño, tal cual: "si no conozco el local, ¿cómo sé si me conviene el
        descuento?". Es una secuencia de chequeos, así que va como paso a paso (StepList). -->
   <section aria-labelledby="brand-decide-title">
-    <h2 id="brand-decide-title" class="text-h6 font-weight-bold mb-1">
+    <h2 id="brand-decide-title" class="cu-block-title mb-1">
       ¿No conocés {{ name }}? Cómo saber si te conviene
     </h2>
     <p class="text-body-2 text-medium-emphasis mt-0 mb-2">

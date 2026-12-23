@@ -18,7 +18,7 @@
           class="cu-gap-below"
           :aria-labelledby="group.id"
         >
-          <h2 :id="group.id" class="text-h5 font-weight-bold mb-2">{{ group.title }}</h2>
+          <h2 :id="group.id" class="cu-section-title mb-2">{{ group.title }}</h2>
           <p class="text-body-2 text-medium-emphasis mt-0 mb-4">
             {{ group.blurb }}
             <NuxtLink :to="localePath(group.ranking)" class="hub-link cu-link">{{

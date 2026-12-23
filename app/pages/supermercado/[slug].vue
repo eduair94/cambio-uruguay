@@ -80,7 +80,7 @@
     </section>
 
     <section id="precios" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué precios declara</h2>
+      <h2 class="cu-section-title mb-2">Qué precios declara</h2>
       <p class="text-body-2 text-medium-emphasis cu-measure mb-4">
         Cada precio con el día en que el local lo informó al SIPC y contra la mediana del país.
         <template v-if="counts.current">
@@ -213,7 +213,7 @@
     </section>
 
     <section v-if="chainPeers.length > 1" id="cadena" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Contra los otros locales de {{ chainName }}</h2>
+      <h2 class="cu-section-title mb-2">Contra los otros locales de {{ chainName }}</h2>
       <p class="text-body-2 text-medium-emphasis cu-measure mb-4">
         {{ data?.chainStores }} locales de la cadena declaran lo suficiente de la canasta para
         compararlos. El orden es el de la canasta emparejada: cada local contra la mediana del país
@@ -229,9 +229,7 @@
     </section>
 
     <section v-if="departmentPeers.length > 1" id="departamento" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        Contra los otros locales de {{ store?.department }}
-      </h2>
+      <h2 class="cu-section-title mb-2">Contra los otros locales de {{ store?.department }}</h2>
       <p class="text-body-2 text-medium-emphasis cu-measure mb-4">
         {{ data?.departmentStores }} locales de {{ store?.department }} califican para la
         comparación. Los más baratos primero.
@@ -245,7 +243,7 @@
     </section>
 
     <section id="metodo" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">De dónde salen estos números</h2>
+      <h2 class="cu-section-title mb-2">De dónde salen estos números</h2>
       <p class="text-body-2 cu-measure mb-3">
         Los precios son los que el local declara al Sistema de Información de Precios al Consumidor
         (SIPC) del Ministerio de Economía; cada uno lleva la fecha en que lo informó. El nivel de

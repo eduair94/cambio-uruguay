@@ -127,7 +127,7 @@
          arriba. Las cifras son de utils/plazoFijoBancos.ts, leídas a mano y fechadas: la página
          dice cuándo se consultaron y nunca las presenta como una cotización que se mueve sola. -->
     <VCard variant="flat" class="ref-panel mt-6 pa-4 pa-sm-5">
-      <h2 class="ref-title">
+      <h2 class="cu-block-title ref-title">
         Qué paga cada banco por un plazo fijo en {{ money.name }} a {{ months || 0 }}
         {{ (months || 0) === 1 ? 'mes' : 'meses' }}
       </h2>
@@ -296,9 +296,7 @@
 
     <!-- Tabla completa por tramo, para la moneda elegida -->
     <VCard variant="flat" class="tool-section mt-6 pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-1">
-        Tasas de referencia en {{ money.name }}, tramo por tramo
-      </h2>
+      <h2 class="cu-block-title mb-1">Tasas de referencia en {{ money.name }}, tramo por tramo</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Media del sistema bancario según el BCU (<time :datetime="BCU_DEPOSIT_RATES.periodIso">{{
           BCU_DEPOSIT_RATES.period
@@ -362,7 +360,7 @@
     <template #content>
       <div class="tool-article-grid">
         <section>
-          <h2>Qué tasa es normal en Uruguay</h2>
+          <h2 class="cu-block-title">Qué tasa es normal en Uruguay</h2>
           <p>
             El BCU publica todos los meses lo que el sistema bancario pagó de verdad por los
             depósitos a plazo fijo, abierto por moneda y por plazo. En
@@ -402,7 +400,7 @@
         />
 
         <section>
-          <h2>El canal cambia la tasa dentro del mismo banco</h2>
+          <h2 class="cu-block-title">El canal cambia la tasa dentro del mismo banco</h2>
           <p>
             En la pizarra del BROU —la de pesos rige desde el {{ hl.vigenciaPesos }}, dentro del
             documento vigente al {{ BROU_DEPOSIT_BOARD.vigencia }}—, un plazo fijo en pesos de
@@ -442,7 +440,7 @@
         </section>
 
         <section>
-          <h2>Interés compuesto, y la trampa de la TEA</h2>
+          <h2 class="cu-block-title">Interés compuesto, y la trampa de la TEA</h2>
           <p>
             El plazo fijo rinde por <strong>interés compuesto</strong>: los intereses se suman al
             capital y, en los siguientes períodos, generan nuevos intereses. Cuanto más seguido se
@@ -458,7 +456,7 @@
         </section>
 
         <section>
-          <h2>El IRPF depende de la moneda y del plazo</h2>
+          <h2 class="cu-block-title">El IRPF depende de la moneda y del plazo</h2>
           <p>
             No hay una tasa única: la alícuota depende de la moneda y del plazo. En
             {{ irpfUyu.label }}, {{ irpfRowText(irpfUyu) }}. En {{ irpfUi.label }},
@@ -485,7 +483,7 @@
         </section>
 
         <section>
-          <h2>Lo que no publica el BCU</h2>
+          <h2 class="cu-block-title">Lo que no publica el BCU</h2>
           <ul>
             <li v-for="gap in absences" :key="gap.missing">
               <strong>{{ gap.missing }}.</strong> {{ gap.instead }}
@@ -495,7 +493,7 @@
         </section>
 
         <section>
-          <h2>Un dato que sorprende: el euro</h2>
+          <h2 class="cu-block-title">Un dato que sorprende: el euro</h2>
           <p>
             La pizarra de euros paga
             <strong>{{ pct(BROU_DEPOSIT_BOARD.eur.rate) }}</strong> en todos los plazos.
@@ -857,9 +855,6 @@ const faq = [
 }
 
 .ref-title {
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.4;
   margin-bottom: 8px;
 }
 

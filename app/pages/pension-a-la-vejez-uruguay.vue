@@ -30,7 +30,7 @@
     </VCard>
 
     <!-- ¿Te corresponde? -->
-    <h2 class="text-h6 font-weight-bold mb-2">¿Te corresponde por vejez?</h2>
+    <h2 class="cu-block-title mb-2">¿Te corresponde por vejez?</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Estos son los requisitos de la vía por <strong>vejez</strong>. Si lo tuyo es una incapacidad,
       la vía es otra y <a href="#invalidez" class="cu-link">no tiene edad mínima</a>.
@@ -52,7 +52,7 @@
     </VAlert>
 
     <!-- Qué mira el BPS de tus ingresos -->
-    <h2 class="text-h6 font-weight-bold mb-2">Qué mira el BPS de tus ingresos</h2>
+    <h2 class="cu-block-title mb-2">Qué mira el BPS de tus ingresos</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       Esto no es una calculadora: son las tres reglas de carencia de recursos que el BPS publica
       para la vía por vejez. El BPS decide con la declaración jurada y la documentación de cada
@@ -71,7 +71,7 @@
     </VAlert>
 
     <!-- Pensión por invalidez: la otra vía -->
-    <h2 id="invalidez" class="text-h6 font-weight-bold mb-2">
+    <h2 id="invalidez" class="cu-block-title mb-2">
       La otra vía: {{ INVALIDITY_NAME.toLowerCase() }}
     </h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
@@ -114,7 +114,7 @@
     </p>
 
     <!-- No la confundas con... -->
-    <h2 class="text-h6 font-weight-bold mb-2">No la confundas con…</h2>
+    <h2 class="cu-block-title mb-2">No la confundas con…</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       Es la confusión más común del tema: la pensión a la vejez del BPS, la asistencia a la vejez
       del MIDES y la jubilación son tres prestaciones distintas, con distinto organismo y distintos
@@ -140,7 +140,7 @@
     </div>
 
     <!-- Cómo se pide -->
-    <h2 class="text-h6 font-weight-bold mb-2">Cómo se pide</h2>
+    <h2 class="cu-block-title mb-2">Cómo se pide</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       El trámite se inicia en el BPS, que evalúa la edad, la residencia y la carencia de recursos
       con la documentación de cada caso.
@@ -156,7 +156,7 @@
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale esto</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Contrastado contra el BPS. Última lectura: {{ verifiedAt }}.
     </p>
@@ -166,7 +166,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/suplemento-solidario-bps')" class="cu-link">
         Suplemento solidario del BPS
@@ -317,7 +317,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;

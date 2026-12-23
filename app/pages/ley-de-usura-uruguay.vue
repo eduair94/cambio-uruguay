@@ -20,7 +20,7 @@
     </p>
 
     <!-- Los topes primero: es la pregunta. -->
-    <h2 class="text-h6 font-weight-bold mb-2">Los seis topes de la ley</h2>
+    <h2 class="cu-block-title mb-2">Los seis topes de la ley</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       Cada uno es un recargo máximo sobre la tasa media del BCU del trimestre anterior a la fecha en
       que se firmó.
@@ -94,7 +94,7 @@
       </p>
     </VCard>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Qué entra en la cuenta</h2>
+    <h2 class="cu-block-title mb-2">Qué entra en la cuenta</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       Esta es la parte que más se ignora, y la que cambia el resultado: el tope no se mide contra la
       tasa que dice el contrato.
@@ -112,7 +112,7 @@
       </VListItem>
     </VList>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Qué pasa si hay usura</h2>
+    <h2 class="cu-block-title mb-2">Qué pasa si hay usura</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <tbody>
@@ -145,7 +145,7 @@
       </ul>
     </VAlert>
 
-    <h2 class="text-h6 font-weight-bold mb-2">A quién reclamarle</h2>
+    <h2 class="cu-block-title mb-2">A quién reclamarle</h2>
     <VRow class="mb-6">
       <VCol v-for="c in CONTROL" :key="c.titulo" cols="12" md="6">
         <VCard variant="outlined" class="pa-4 h-100">
@@ -160,7 +160,7 @@
          Sin esto el componente emite un SEGUNDO nodo FAQPage con las mismas preguntas. -->
     <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" expanded />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale esto</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Del texto vigente de la ley, no de un resumen. El artículo 11 tiene la redacción que le dio la
       Ley 19.732 en 2018; la anterior tenía otros topes. Última lectura: {{ verifiedAt }}.
@@ -171,7 +171,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/saldar-deudas-uruguay')" class="cu-link">
         Negociar una deuda
@@ -343,7 +343,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;

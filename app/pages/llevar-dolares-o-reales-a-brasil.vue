@@ -46,7 +46,9 @@
 
     <!-- 1. La cuenta -->
     <section id="cuenta" class="cu-gap-below" aria-labelledby="cuenta-h">
-      <h2 id="cuenta-h" class="section-heading mb-1">La cuenta, con los precios de hoy</h2>
+      <h2 id="cuenta-h" class="cu-section-title section-heading mb-1">
+        La cuenta, con los precios de hoy
+      </h2>
       <p class="section-lead text-body-2 mb-4">
         Cuántos reales te quedan por la misma plata, según cómo la muevas. Cambiá el monto si querés
         verlo con lo tuyo.
@@ -113,7 +115,7 @@
 
     <!-- 2. Los tres dólares de Brasil -->
     <section class="cu-gap-below" aria-labelledby="tres">
-      <h2 id="tres" class="section-heading mb-1">
+      <h2 id="tres" class="cu-section-title section-heading mb-1">
         Brasil tiene más de un dólar, y la diferencia se paga
       </h2>
       <p class="section-lead text-body-2 mb-4">
@@ -160,7 +162,9 @@
 
     <!-- 3. El real acá -->
     <section class="cu-gap-below" aria-labelledby="aca">
-      <h2 id="aca" class="section-heading mb-1">Lo que cobra una casa uruguaya por un real</h2>
+      <h2 id="aca" class="cu-section-title section-heading mb-1">
+        Lo que cobra una casa uruguaya por un real
+      </h2>
       <p class="section-lead text-body-2 mb-4">
         La otra punta sale del tablero propio: {{ localBrl?.sample || 'varias' }} casas que
         efectivamente operan reales, con el mejor precio de venta entre ellas.
@@ -219,7 +223,7 @@
 
     <!-- 4. La serie -->
     <section v-if="ptaxValues.length > 1" class="cu-gap-below" aria-labelledby="serie">
-      <h2 id="serie" class="section-heading mb-1">El real, últimos 180 días</h2>
+      <h2 id="serie" class="cu-section-title section-heading mb-1">El real, últimos 180 días</h2>
       <p class="section-lead text-body-2 mb-4">
         La serie es el fixing PTAX del Banco Central de Brasil, que es el número contra el que se
         liquidan contratos y tarjetas allá. Nuestra copia arranca en enero de 1995, cuando un dólar
@@ -248,7 +252,9 @@
 
     <!-- 5. Cuándo conviene la otra -->
     <section class="cu-gap-below" aria-labelledby="cuando">
-      <h2 id="cuando" class="section-heading mb-1">Cuándo conviene igual comprar reales acá</h2>
+      <h2 id="cuando" class="cu-section-title section-heading mb-1">
+        Cuándo conviene igual comprar reales acá
+      </h2>
       <p class="section-lead text-body-2 mb-4">
         La diferencia de precio no es lo único que decide. Estos casos empujan para el otro lado, y
         ninguno aparece en la cuenta de arriba:
@@ -284,7 +290,7 @@
 
     <!-- 6. Frontera -->
     <section class="cu-gap-below" aria-labelledby="frontera">
-      <h2 id="frontera" class="section-heading mb-1">Si cruzás por tierra</h2>
+      <h2 id="frontera" class="cu-section-title section-heading mb-1">Si cruzás por tierra</h2>
       <p class="section-lead text-body-2 mb-4">
         En la frontera la pregunta cambia de forma: en Rivera, Chuy o Artigas hay casas que operan
         reales todos los días y comercios que cobran en las dos monedas. Estas páginas muestran qué
@@ -310,7 +316,9 @@
 
     <!-- 8. Fuentes -->
     <section aria-labelledby="fuentes">
-      <h2 id="fuentes" class="section-heading mb-3">De dónde salen estos números</h2>
+      <h2 id="fuentes" class="cu-section-title section-heading mb-3">
+        De dónde salen estos números
+      </h2>
       <ul class="tight-list text-body-2">
         <li>
           <strong>Fixing PTAX y su serie diaria:</strong> Banco Central do Brasil (<a
@@ -660,9 +668,6 @@ useHead(() => ({
 }
 .section-heading {
   margin-top: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.3;
 }
 .section-lead {
   margin-top: 0;
@@ -673,7 +678,7 @@ useHead(() => ({
 }
 .rate-big {
   margin-top: 0;
-  font-size: 1.75rem;
+  font-size: var(--cu-font-section);
   font-weight: 700;
   line-height: 1.15;
 }

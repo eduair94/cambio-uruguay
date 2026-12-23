@@ -76,7 +76,7 @@ const catalog = computed(() => desarmaderoCatalogPath(props.entry))
   font-size: 0.875rem;
 }
 .dz-card__name {
-  font-size: 1.0625rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.35;
   overflow-wrap: anywhere;

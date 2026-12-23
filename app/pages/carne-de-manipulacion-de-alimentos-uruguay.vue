@@ -25,7 +25,7 @@
 
     <!-- La tabla: el dato de cabeza -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         Lo que cobra y lo que dura cada intendencia que lo publica
       </h2>
       <p class="section-intro text-medium-emphasis mb-5">
@@ -79,7 +79,7 @@
 
     <!-- Los departamentos sin fuente en la tabla -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         Los otros {{ withoutSheet.length }} departamentos: preguntá en la intendencia
       </h2>
       <p class="section-intro text-medium-emphasis mb-5">
@@ -98,7 +98,7 @@
 
     <!-- Lo que sí es nacional -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que sí dice la norma nacional</h2>
+      <h2 class="cu-section-title mb-2">Lo que sí dice la norma nacional</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El Reglamento Bromatológico Nacional (Decreto 315/994) regula al personal que manipula
         alimentos y nunca nombra un «carné de manipulación»: se leyó su texto consolidado capítulo
@@ -127,7 +127,7 @@
 
     <!-- Montevideo, el caso que más gente busca -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Montevideo: gratis, en línea y por cinco años</h2>
+      <h2 class="cu-section-title mb-2">Montevideo: gratis, en línea y por cinco años</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Junto con Rivera, es de los que no cobran nada, y de las fuentes de esta tabla es la única
         donde el trámite entero —inscripción, curso y examen— se resuelve sin pasar por una caja ni
@@ -160,13 +160,13 @@
 
     <!-- Preguntas -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="faqs" />
     </section>
 
     <!-- Relacionadas -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguí por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguí por acá</h2>
       <RowList>
         <RowItem v-for="link in related" :key="link.to" :to="localePath(link.to)">{{
           link.label
@@ -372,7 +372,7 @@ useHead({
 
 .lead {
   max-width: 74ch;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 
 .section-intro {
@@ -400,7 +400,7 @@ useHead({
 }
 
 .step-figure {
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   color: var(--cu-primary-ink);
   margin-bottom: 6px;

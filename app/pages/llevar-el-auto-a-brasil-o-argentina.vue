@@ -25,7 +25,7 @@
         </header>
 
         <VCard variant="outlined" class="note-card pa-4 mb-8">
-          <h2 class="text-h6 font-weight-bold mb-2">Los dos seguros, que no son el mismo</h2>
+          <h2 class="cu-block-title mb-2">Los dos seguros, que no son el mismo</h2>
           <p class="section-intro">
             El SOA cubre hasta
             <strong>{{ formatUi(SOA_COVERAGE_UI) }} unidades indexadas</strong> por vehículo y por
@@ -72,7 +72,7 @@
         </VCard>
 
         <section class="mb-8">
-          <h2 class="text-h5 font-weight-bold mb-2">
+          <h2 class="cu-section-title mb-2">
             Los seis documentos que pide la norma
             <VChip size="x-small" variant="tonal" class="ml-1">
               {{ documents.length }}
@@ -99,7 +99,7 @@
         </section>
 
         <section class="mb-8">
-          <h2 class="text-h5 font-weight-bold mb-2">¿Lo puede manejar otro?</h2>
+          <h2 class="cu-section-title mb-2">¿Lo puede manejar otro?</h2>
           <p class="section-intro text-medium-emphasis">
             Sí, y la respuesta tiene una condición que sorprende: el cónyuge y los familiares no
             necesitan poder, pero el conductor sí tiene que residir en el país donde está
@@ -121,7 +121,7 @@
         </section>
 
         <VCard variant="outlined" class="gap-card pa-4 mb-8">
-          <h2 class="text-h6 font-weight-bold mb-2">
+          <h2 class="cu-block-title mb-2">
             {{ CAR_ABROAD_STAY_DISCREPANCY.question }}
           </h2>
           <p class="section-intro">
@@ -161,7 +161,7 @@
         </VCard>
 
         <section class="mb-8">
-          <h2 class="text-h5 font-weight-bold mb-2">Cuándo el régimen no te ampara</h2>
+          <h2 class="cu-section-title mb-2">Cuándo el régimen no te ampara</h2>
           <p class="section-intro text-medium-emphasis">
             En estos casos el vehículo queda «en situación irregular», y las sanciones las aplica la
             ley del país donde se detecte la infracción.
@@ -182,7 +182,7 @@
         </section>
 
         <section class="mb-8">
-          <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no dice</h2>
+          <h2 class="cu-section-title mb-2">Lo que esta página no dice</h2>
           <ul class="plain-list">
             <li>
               <strong>Cuánto sale la carta verde.</strong> No hay arancel oficial: la emiten
@@ -203,7 +203,7 @@
         </section>
 
         <section class="mb-8">
-          <h2 class="text-h5 font-weight-bold mb-2">Antes de salir, lo que ya sale del sitio</h2>
+          <h2 class="cu-section-title mb-2">Antes de salir, lo que ya sale del sitio</h2>
           <ul class="plain-list">
             <li>
               <NuxtLink
@@ -253,7 +253,7 @@
         </section>
 
         <VCard variant="outlined" class="pa-4">
-          <h2 class="text-h6 font-weight-bold mb-2">
+          <h2 class="cu-block-title mb-2">
             <VIcon start size="small">mdi-file-document-outline</VIcon>
             Fuentes
           </h2>
@@ -449,7 +449,7 @@ useHead(() => ({
 .note-text,
 .table-note,
 .sources-note {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
 }
 .table-note {
@@ -473,7 +473,7 @@ useHead(() => ({
 .sources-list li {
   margin-bottom: 0.5rem;
   line-height: 1.5;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .note-card {
   border: 1px solid rgba(var(--v-theme-primary), 0.28);
@@ -486,7 +486,7 @@ useHead(() => ({
 .source-tag {
   display: inline-block;
   margin-left: 0.35rem;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 600;
   color: var(--cu-primary-ink);
   text-decoration: none;

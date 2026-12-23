@@ -44,7 +44,7 @@
 
     <!-- Lo que pasó -->
     <section id="que-paso" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Qué pasó, exactamente</h2>
+      <h2 class="cu-section-title mb-4">Qué pasó, exactamente</h2>
       <VRow>
         <VCol cols="12" md="7">
           <VCard class="cu-panel pa-5" variant="flat">
@@ -110,7 +110,7 @@
 
     <!-- Calculadora -->
     <section id="calculadora" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué queda de la tasa que te ofrecen</h2>
+      <h2 class="cu-section-title mb-2">Qué queda de la tasa que te ofrecen</h2>
       <p class="text-medium-emphasis mb-5 measure">
         La tasa pactada es el techo, no el rendimiento. De ahí salen los créditos que no pagan, la
         comisión de la plataforma y el IRPF. Poné tus números por cada 100 pesos colocados durante
@@ -284,7 +284,7 @@
 
     <!-- La norma -->
     <section id="norma" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El régimen, artículo por artículo</h2>
+      <h2 class="cu-section-title mb-2">El régimen, artículo por artículo</h2>
       <p class="text-medium-emphasis mb-5 measure">
         Todo lo que sigue está en la Recopilación vigente, con la Circular 2.307 al pie de cada
         artículo (resolución del 21 de noviembre de 2018, vigencia con la publicación en el Diario
@@ -388,9 +388,7 @@
 
     <!-- Historia -->
     <section id="historia" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        Ocho años de licencia sin usar: la historia uruguaya
-      </h2>
+      <h2 class="cu-section-title mb-2">Ocho años de licencia sin usar: la historia uruguaya</h2>
       <p class="text-medium-emphasis mb-5 measure">
         La figura no se inventó en 2026. Existe desde noviembre de 2018, y antes de eso ya había
         cuatro plataformas operando sin regulación específica.
@@ -415,7 +413,7 @@
 
     <!-- Casos uruguayos -->
     <section id="casos" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que sí salió mal en Uruguay</h2>
+      <h2 class="cu-section-title mb-2">Lo que sí salió mal en Uruguay</h2>
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-5" icon="mdi-tag-outline">
         <strong
           >Ninguno de estos casos fue una plataforma de préstamos entre personas inscripta.</strong
@@ -460,7 +458,7 @@
 
     <!-- Mundo -->
     <section id="mundo" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         El préstamo entre personas ya se probó en el mundo, y casi siempre se replegó
       </h2>
       <p class="text-medium-emphasis mb-5 measure">
@@ -508,7 +506,7 @@
 
     <!-- Comparativa prestamista -->
     <section id="alternativas-prestar" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si querés poner plata: contra qué compite</h2>
+      <h2 class="cu-section-title mb-2">Si querés poner plata: contra qué compite</h2>
       <p class="text-medium-emphasis mb-5 measure">
         El piso sin riesgo en Uruguay hoy está entre 2,3% y 3,0% real anual en Notas del Tesoro en
         UI, exentas de IRPF. Todo lo que supere eso es el precio del riesgo que estás tomando.
@@ -575,7 +573,7 @@
 
     <!-- Comparativa tomador -->
     <section id="alternativas-pedir" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si necesitás pedir: contra qué compite</h2>
+      <h2 class="cu-section-title mb-2">Si necesitás pedir: contra qué compite</h2>
       <p class="text-medium-emphasis mb-5 measure">
         En Uruguay el precio del crédito no lo define la urgencia sino el requisito que podés
         cumplir. Cada escalón de tasa compra un requisito menos.
@@ -625,7 +623,7 @@
 
     <!-- Checklists -->
     <section id="checklist" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-5">Antes de entrar</h2>
+      <h2 class="cu-section-title mb-5">Antes de entrar</h2>
       <VRow>
         <VCol cols="12" md="7">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
@@ -665,13 +663,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section id="preguntas" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-5">Preguntas frecuentes</h2>
       <FaqPanels :items="faq" />
     </section>
 
     <!-- Fuentes -->
     <section id="fuentes" class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-4">Fuentes</h2>
+      <h2 class="cu-section-title mb-4">Fuentes</h2>
       <VCard variant="flat" class="cu-panel pa-5">
         <ul class="src-list cu-list-reset">
           <li v-for="(s, i) in P2P_SOURCES" :key="i">
@@ -918,7 +916,7 @@ useHead(() => ({
 }
 
 .calc-table :deep(td) {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .calc-table :deep(td.text-right) {
   font-variant-numeric: tabular-nums;
@@ -1043,7 +1041,7 @@ useHead(() => ({
   margin-top: 2px;
 }
 .tl-detail {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   margin-top: 4px;
   max-width: 78ch;
@@ -1096,7 +1094,7 @@ useHead(() => ({
   margin-top: 4px;
 }
 .mintos-year {
-  font-size: 0.7rem;
+  font-size: var(--cu-font-label);
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
 

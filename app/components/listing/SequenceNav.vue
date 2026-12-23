@@ -237,7 +237,7 @@ function cardMeta(item: ListingSequenceItem) {
 }
 .listing-seq__kicker {
   color: var(--cu-primary-ink);
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
   font-weight: 600;
 }
 .listing-seq__title {
@@ -245,13 +245,13 @@ function cardMeta(item: ListingSequenceItem) {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: 1.0625rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.35;
 }
 .listing-seq__meta {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
   font-variant-numeric: tabular-nums;
 }
 

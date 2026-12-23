@@ -31,7 +31,7 @@
 
     <!-- La secuencia primero: es la pregunta. -->
     <section aria-labelledby="secuencia-title" class="mb-6">
-      <h2 id="secuencia-title" class="text-h6 font-weight-bold mb-2">Qué pasa, y en qué orden</h2>
+      <h2 id="secuencia-title" class="cu-block-title mb-2">Qué pasa, y en qué orden</h2>
       <StepList>
         <StepListItem
           v-for="(paso, i) in SECUENCIA"
@@ -67,7 +67,7 @@
 
     <!-- Las tres escaleras: es lo que la primera versión de la página decía que no existía. -->
     <section aria-labelledby="escaleras-title" class="mb-6">
-      <h2 id="escaleras-title" class="text-h6 font-weight-bold mb-2">
+      <h2 id="escaleras-title" class="cu-block-title mb-2">
         Cuándo corta: las tres escaleras de Antel, factura por factura
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
@@ -140,7 +140,7 @@
 
     <!-- Sanciones por documento: tres fórmulas, no una. -->
     <section aria-labelledby="sanciones-title" class="mb-6">
-      <h2 id="sanciones-title" class="text-h6 font-weight-bold mb-2">
+      <h2 id="sanciones-title" class="cu-block-title mb-2">
         Multas y recargos: cada documento trae su fórmula
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
@@ -179,7 +179,7 @@
 
     <!-- Reconexión -->
     <section aria-labelledby="reconexion-title" class="mb-6">
-      <h2 id="reconexion-title" class="text-h6 font-weight-bold mb-2">
+      <h2 id="reconexion-title" class="cu-block-title mb-2">
         Reconexión: cuánto tarda y qué cuesta
       </h2>
       <AntelHechosTabla :hechos="RECONEXION" />
@@ -187,7 +187,7 @@
 
     <!-- El contrato -->
     <section aria-labelledby="contrato-title" class="mb-6">
-      <h2 id="contrato-title" class="text-h6 font-weight-bold mb-2">
+      <h2 id="contrato-title" class="cu-block-title mb-2">
         Cuándo vence tu contrato y cómo saberlo
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
@@ -228,9 +228,7 @@
 
     <!-- Rescisión anticipada -->
     <section aria-labelledby="rescision-title" class="mb-6">
-      <h2 id="rescision-title" class="text-h6 font-weight-bold mb-2">
-        Irse antes de tiempo: cuánto cuesta
-      </h2>
+      <h2 id="rescision-title" class="cu-block-title mb-2">Irse antes de tiempo: cuánto cuesta</h2>
       <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
         No es un porcentaje ni una parte proporcional: es el saldo entero del contrato, más lo que
         no pagaste al entrar.
@@ -240,7 +238,7 @@
 
     <!-- Registro de morosos -->
     <section aria-labelledby="morosos-title" class="mb-6">
-      <h2 id="morosos-title" class="text-h6 font-weight-bold mb-2">
+      <h2 id="morosos-title" class="cu-block-title mb-2">
         El registro de morosos de Antel no es el Clearing
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
@@ -252,7 +250,7 @@
 
     <!-- A favor del cliente -->
     <section aria-labelledby="favor-title" class="mb-6">
-      <h2 id="favor-title" class="text-h6 font-weight-bold mb-2">Lo que juega para tu lado</h2>
+      <h2 id="favor-title" class="cu-block-title mb-2">Lo que juega para tu lado</h2>
       <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
         El reintegro por corte no llega solo: sale a solicitud del cliente.
       </p>
@@ -282,9 +280,7 @@
 
     <!-- Reclamo -->
     <section aria-labelledby="reclamo-title" class="mb-6">
-      <h2 id="reclamo-title" class="text-h6 font-weight-bold mb-2">
-        Reclamar: primero Antel, después URSEC
-      </h2>
+      <h2 id="reclamo-title" class="cu-block-title mb-2">Reclamar: primero Antel, después URSEC</h2>
       <StepList>
         <StepListItem v-for="(paso, i) in RECLAMO" :key="paso.id" :n="i + 1" :title="paso.titulo">
           <p class="text-body-2 mb-1">{{ paso.detalle }}</p>
@@ -305,7 +301,7 @@
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale esto</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       De los documentos de Antel, de URSEC y de las normas en IMPO, no de un resumen ni de un foro.
       Cada cifra de la página apunta a uno de estos documentos. Última lectura de todos:
@@ -320,7 +316,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/factura-de-ute-uruguay')" class="cu-link">
         La factura de UTE
@@ -476,7 +472,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;

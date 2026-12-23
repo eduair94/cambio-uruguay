@@ -31,7 +31,7 @@
 
           <template v-else>
             <section class="cu-gap-below">
-              <h2 class="text-h5 font-weight-bold mb-1">Quién llega a más departamentos</h2>
+              <h2 class="cu-section-title mb-1">Quién llega a más departamentos</h2>
               <p class="text-body-2 text-medium-emphasis interior-note mb-4">
                 Ordenado por departamentos alcanzados y no por cantidad de mostradores: la pregunta
                 de quien vive en el interior es si hay uno cerca, y
@@ -69,7 +69,7 @@
             </section>
 
             <section class="cu-gap-below">
-              <h2 class="text-h5 font-weight-bold mb-1">Departamento por departamento</h2>
+              <h2 class="cu-section-title mb-1">Departamento por departamento</h2>
               <p class="text-body-2 text-medium-emphasis interior-note mb-4">
                 {{ totals.counters }} mostradores en {{ totals.departments }} de los
                 {{ URUGUAY_DEPARTMENTS }} departamentos.
@@ -93,7 +93,7 @@
             </section>
 
             <section class="cu-panel cu-gap-below pa-4 pa-md-5">
-              <h2 class="text-h6 font-weight-bold mb-0">Lo que este cuadro no dice</h2>
+              <h2 class="cu-block-title mb-0">Lo que este cuadro no dice</h2>
               <ul class="interior-list cu-links">
                 <li>
                   <strong>Un mostrador no es una promesa.</strong> Que una casa tenga sucursal en un
@@ -122,7 +122,7 @@
             </section>
 
             <section class="mb-8">
-              <h2 class="text-h6 font-weight-bold mb-0">Seguir desde acá</h2>
+              <h2 class="cu-block-title mb-0">Seguir desde acá</h2>
               <ul class="interior-list">
                 <li>
                   <NuxtLink :to="localePath('/sucursal')" class="interior-link cu-link">
@@ -371,6 +371,6 @@ useHead(() => ({
 .interior-list li {
   margin-top: 0.6rem;
   line-height: 1.7;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
 }
 </style>

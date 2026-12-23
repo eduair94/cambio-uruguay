@@ -71,7 +71,7 @@ function formatDate(iso: string): string {
     class="press-mentions mb-6"
     aria-labelledby="press-mentions-title"
   >
-    <h2 id="press-mentions-title" class="text-h6 font-weight-bold mb-1">{{ title }}</h2>
+    <h2 id="press-mentions-title" class="cu-block-title mb-1">{{ title }}</h2>
     <p class="text-body-2 text-medium-emphasis mb-3">{{ intro }}</p>
 
     <SurfaceCard v-for="m in mentions" :key="m.id" class="mb-3">

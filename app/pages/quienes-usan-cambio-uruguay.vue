@@ -33,9 +33,7 @@
 
     <!-- 1. Públicos, con su pie textual -->
     <section class="cu-gap-below" aria-labelledby="publicos-title">
-      <h2 id="publicos-title" class="text-h5 font-weight-bold mb-1">
-        En sitios que se pueden visitar
-      </h2>
+      <h2 id="publicos-title" class="cu-section-title mb-1">En sitios que se pueden visitar</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 showcase__lead">
         Cada uno muestra nuestras cotizaciones y lo dice. La cita es el pie que escribieron ellos,
         tal cual; la fecha es la del día en que lo vimos publicado.
@@ -67,7 +65,7 @@
 
     <!-- 2. Integraciones sin nombre -->
     <section class="cu-gap-below" aria-labelledby="integraciones-title">
-      <h2 id="integraciones-title" class="text-h5 font-weight-bold mb-1">
+      <h2 id="integraciones-title" class="cu-section-title mb-1">
         Integraciones que no muestran su nombre
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-4 showcase__lead">
@@ -88,9 +86,7 @@
 
     <!-- 3. El widget, en vivo -->
     <section class="cu-gap-below" aria-labelledby="widget-title">
-      <h2 id="widget-title" class="text-h5 font-weight-bold mb-1">
-        Las cotizaciones del día en tu sitio
-      </h2>
+      <h2 id="widget-title" class="cu-section-title mb-1">Las cotizaciones del día en tu sitio</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 showcase__lead">
         Lo que hacen a mano los diarios de arriba, en una línea de código: un recuadro que se
         actualiza solo cada 10 minutos, con el mejor precio del mercado o la pizarra del Banco
@@ -128,9 +124,7 @@
 
     <!-- 4. Catálogos -->
     <section class="cu-gap-below" aria-labelledby="catalogos-title">
-      <h2 id="catalogos-title" class="text-h5 font-weight-bold mb-1">
-        Catálogos que listan la API
-      </h2>
+      <h2 id="catalogos-title" class="cu-section-title mb-1">Catálogos que listan la API</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 showcase__lead">
         Directorios de APIs que la revisaron y la sumaron.
       </p>
@@ -151,7 +145,7 @@
     <!-- 5. Sumarse -->
     <section aria-labelledby="sumarse-title">
       <SurfaceCard>
-        <h2 id="sumarse-title" class="text-h6 font-weight-bold mb-2">¿Usás nuestros datos?</h2>
+        <h2 id="sumarse-title" class="cu-block-title mb-2">¿Usás nuestros datos?</h2>
         <p class="text-body-2 mb-2">
           Mandanos el enlace a la página donde se ven y la sumamos acá, con un enlace a tu sitio. Es
           gratis y no te pedimos nada a cambio más que citar la fuente.

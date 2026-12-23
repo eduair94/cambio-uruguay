@@ -36,7 +36,7 @@
 
           <!-- 1. La cuenta del propio artículo, con los hijos de quien lee -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cuántos años te suma</h2>
+            <h2 class="cu-section-title mb-3">Cuántos años te suma</h2>
             <VCard variant="flat" class="cu-panel pa-4">
               <VRow density="comfortable">
                 <VCol cols="12" sm="6">
@@ -91,7 +91,7 @@
 
           <!-- 2. El ángulo de la página: la norma que casi todos citan no es la que rige -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
+            <h2 class="cu-section-title mb-3">
               Casi todo lo que vas a leer cita un artículo derogado
             </h2>
             <VCard variant="outlined" class="pa-4">
@@ -116,7 +116,7 @@
 
           <!-- 3. Quién puede usarlo -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Quién lo puede computar</h2>
+            <h2 class="cu-section-title mb-3">Quién lo puede computar</h2>
             <ul class="cch-list">
               <li>
                 <strong>Las madres</strong>, por cada hijo nacido con vida o adoptado siendo menor o
@@ -148,9 +148,7 @@
 
           <!-- 4. El dato que ningún resumen trae: a qué caja alcanza -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
-              En qué cajas rige, y en cuáles hay que preguntar
-            </h2>
+            <h2 class="cu-section-title mb-3">En qué cajas rige, y en cuáles hay que preguntar</h2>
             <p class="text-body-1 cch-prose">
               El artículo 43 no alcanza a todas las cajas del mismo modo, y esto es lo que más
               cambia la respuesta según dónde aportes. En tres rige por la ley; en las otras tres es
@@ -187,7 +185,7 @@
 
           <!-- 5. El segundo beneficio, que es el que casi nadie pide -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
+            <h2 class="cu-section-title mb-3">
               El otro beneficio del mismo paquete: acortar los veinte años del promedio
             </h2>
             <VCard variant="outlined" class="pa-4">
@@ -231,7 +229,7 @@
 
           <!-- 6. Desde cuándo -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Desde cuándo rige cada cosa</h2>
+            <h2 class="cu-section-title mb-3">Desde cuándo rige cada cosa</h2>
             <p class="text-body-1 cch-prose">
               Las dos reglas no empezaron el mismo día, porque el artículo 6 de la Ley 20.130 le da
               a cada disposición su propia fecha, y las dos se cuentan desde la publicación en el
@@ -253,7 +251,7 @@
 
           <!-- 7. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
@@ -263,7 +261,7 @@
           <VDivider class="mb-4" />
 
           <section>
-            <h2 class="text-h6 font-weight-bold mb-3">Seguí por acá</h2>
+            <h2 class="cu-block-title mb-3">Seguí por acá</h2>
             <ul class="cch-list">
               <li>
                 <NuxtLink :to="localePath('/cuando-me-puedo-jubilar-uruguay')">

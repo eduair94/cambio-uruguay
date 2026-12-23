@@ -26,7 +26,7 @@
 
     <!-- El cuadro -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los tres precios</h2>
+      <h2 class="cu-section-title mb-2">Los tres precios</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El primero es cero, y por eso encabeza: quien nació después de 2022 —o pide la partida de un
         hijo— no tiene que pagar nada, y una tabla que empezara por la manuscrita le cobraría
@@ -77,7 +77,7 @@
 
     <!-- La fecha -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">La fecha que decide, y no es la de hoy</h2>
+      <h2 class="cu-section-title mb-2">La fecha que decide, y no es la de hoy</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Lo que manda es cuándo se <strong>inscribió</strong> el hecho, no cuándo pedís el papel. Y
         hay dos cortes distintos, separados por siete años, porque las actas del exterior se
@@ -112,7 +112,7 @@
 
     <!-- Plazos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto se demora la manuscrita</h2>
+      <h2 class="cu-section-title mb-2">Cuánto se demora la manuscrita</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los cuatro plazos que publica la ficha, que los rotula como transitorios «hasta nuevo
         aviso». Miden desde que está hecho el pago hasta que la retirás, no desde que pedís la
@@ -139,7 +139,7 @@
 
     <!-- Mismo arancel -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Matrimonio y defunción salen lo mismo</h2>
+      <h2 class="cu-section-title mb-2">Matrimonio y defunción salen lo mismo</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Las fichas de los cuatro hechos publican el mismo par
         {{ pesos(comun.arancel) }} / {{ pesos(urgente.arancel) }} y la misma gratuidad de las
@@ -162,7 +162,7 @@
 
     <!-- Apostilla -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si la vas a usar en el exterior</h2>
+      <h2 class="cu-section-title mb-2">Si la vas a usar en el exterior</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Es el tramo del gasto que casi nadie tiene en cuenta, y es el más caro de los dos: hacerla
         valer afuera sale más que la partida misma. Lo hace Cancillería, en otra dirección y con
@@ -185,7 +185,7 @@
 
     <!-- Lo que conviene saber -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Seis cosas que la ficha dice y nadie lee</h2>
+      <h2 class="cu-section-title mb-2">Seis cosas que la ficha dice y nadie lee</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Ninguna es un precio y todas cambian el trámite: cuál pedir, dónde, o si hace falta pedirla.
       </p>
@@ -202,7 +202,7 @@
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Tres preguntas que acá no se contestan</h2>
+      <h2 class="cu-section-title mb-2">Tres preguntas que acá no se contestan</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Y no por olvido: la fuente oficial no las contesta, y completarlas de memoria es cómo se
         publica un dato falso con cara de dato oficial.
@@ -223,13 +223,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="PARTIDA_FAQ" />
     </section>
 
     <!-- Seguir -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Otros trámites y costos</h2>
+      <h2 class="cu-section-title mb-4">Otros trámites y costos</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="link in RELATED"

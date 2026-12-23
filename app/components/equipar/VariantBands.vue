@@ -94,7 +94,7 @@ withDefaults(
 }
 .variant-card h3 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .variant-card:has(h3 a:hover) {
   border-color: rgb(var(--v-theme-link));

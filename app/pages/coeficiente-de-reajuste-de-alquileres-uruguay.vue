@@ -32,7 +32,7 @@
 
           <!-- 1. La cuenta, con el alquiler de quien lee -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cuánto te quedaría</h2>
+            <h2 class="cu-section-title mb-3">Cuánto te quedaría</h2>
             <VCard variant="flat" class="cu-panel pa-4">
               <VRow dense>
                 <VCol cols="12" sm="6">
@@ -76,7 +76,7 @@
 
           <!-- 2. De dónde sale el número -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">De dónde sale ese coeficiente</h2>
+            <h2 class="cu-section-title mb-3">De dónde sale ese coeficiente</h2>
             <p class="text-body-1 cra-prose">
               Del artículo 15 del Decreto-Ley 14.219, la Ley de Arrendamientos. Manda comparar dos
               cosas en los doce meses anteriores al vencimiento del plazo y quedarse con
@@ -103,7 +103,7 @@
 
           <!-- 3. La opción del artículo 3, que es el dato que casi nadie conoce -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
+            <h2 class="cu-section-title mb-3">
               Si el aumento pactado es mayor, el inquilino puede elegir este
             </h2>
             <VCard variant="outlined" class="pa-4">
@@ -139,7 +139,7 @@
 
           <!-- 4. El desfasaje, con las dos fechas medidas -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
+            <h2 class="cu-section-title mb-3">
               El coeficiente de tu mes puede salir después de tu mes
             </h2>
             <p class="text-body-1 cra-prose">
@@ -161,7 +161,7 @@
 
           <!-- 5. La serie, que es lo que no existe en ningún lado -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
+            <h2 class="cu-section-title mb-3">
               Los {{ months.length }} meses de 2026, uno por uno
             </h2>
             <p class="text-body-1 cra-prose">
@@ -206,7 +206,7 @@
 
           <!-- 6. Preguntas -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 

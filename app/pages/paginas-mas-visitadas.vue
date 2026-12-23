@@ -70,7 +70,7 @@
       </VRow>
 
       <section class="mb-8" aria-labelledby="top-title">
-        <h2 id="top-title" class="text-h6 font-weight-bold mb-1">Las 100 más visitadas</h2>
+        <h2 id="top-title" class="cu-block-title mb-1">Las 100 más visitadas</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Ordenadas por lo que recibe cada página en una semana normal: la mediana de sus semanas,
           sin la del empujón si lo hubo. Un enlace compartido un día no sube a nadie en esta lista.
@@ -210,7 +210,7 @@
       </section>
 
       <section v-if="snapshot.guides?.length" class="mb-8" aria-labelledby="guides-title">
-        <h2 id="guides-title" class="text-h6 font-weight-bold mb-1">Las guías más leídas</h2>
+        <h2 id="guides-title" class="cu-block-title mb-1">Las guías más leídas</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Las páginas que responden un problema concreto —trámites, bancos, deudas, alquilar,
           invertir— ordenadas por lo que se leen en una semana normal.
@@ -234,7 +234,7 @@
       <VRow class="mb-8">
         <VCol cols="12" md="6">
           <section aria-labelledby="rising-title">
-            <h2 id="rising-title" class="text-h6 font-weight-bold mb-1">En alza</h2>
+            <h2 id="rising-title" class="cu-block-title mb-1">En alza</h2>
             <p class="text-body-2 text-medium-emphasis mb-3">
               Las que más visitas por semana ganaron en las dos últimas semanas, y las nuevas que ya
               tienen lectores. Sin contar empujones de un día.
@@ -260,7 +260,7 @@
         </VCol>
         <VCol cols="12" md="6">
           <section aria-labelledby="ai-title">
-            <h2 id="ai-title" class="text-h6 font-weight-bold mb-1">
+            <h2 id="ai-title" class="cu-block-title mb-1">
               Las que recomiendan los asistentes de IA
             </h2>
             <p class="text-body-2 text-medium-emphasis mb-3">
@@ -284,7 +284,7 @@
       </VRow>
 
       <section class="mb-8" aria-labelledby="topics-title">
-        <h2 id="topics-title" class="text-h6 font-weight-bold mb-1">Los temas más consultados</h2>
+        <h2 id="topics-title" class="cu-block-title mb-1">Los temas más consultados</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Las páginas agrupadas por plantilla: todos los históricos juntos, todas las guías juntas,
           todas las fichas de alquiler juntas.
@@ -346,7 +346,7 @@
       <VRow class="mb-8">
         <VCol cols="12" md="7">
           <section aria-labelledby="channels-title">
-            <h2 id="channels-title" class="text-h6 font-weight-bold mb-1">Cómo llega la gente</h2>
+            <h2 id="channels-title" class="cu-block-title mb-1">Cómo llega la gente</h2>
             <p class="text-body-2 text-medium-emphasis mb-3">
               Visitas desde Uruguay por semana, según de dónde vienen. Sitio por sitio, en
               <NuxtLink to="/origen-del-trafico">de dónde viene la gente</NuxtLink>.
@@ -372,7 +372,7 @@
         </VCol>
         <VCol cols="12" md="5">
           <section aria-labelledby="devices-title">
-            <h2 id="devices-title" class="text-h6 font-weight-bold mb-1">Celular o computadora</h2>
+            <h2 id="devices-title" class="cu-block-title mb-1">Celular o computadora</h2>
             <p class="text-body-2 text-medium-emphasis mb-3">
               Porción de las visitas en la primera y en la última semana.
             </p>
@@ -390,7 +390,7 @@
       </VRow>
 
       <section class="mb-4" aria-labelledby="method-title">
-        <h2 id="method-title" class="text-h6 font-weight-bold mb-2">Cómo se mide</h2>
+        <h2 id="method-title" class="cu-block-title mb-2">Cómo se mide</h2>
         <ul class="text-body-2 top-pages__method">
           <li>
             <strong>Sólo visitas desde Uruguay.</strong> Google Analytics también cuenta tráfico

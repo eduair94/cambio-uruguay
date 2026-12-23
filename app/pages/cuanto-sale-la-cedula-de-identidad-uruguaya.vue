@@ -25,7 +25,7 @@
 
     <!-- El cuadro -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los tres precios</h2>
+      <h2 class="cu-section-title mb-2">Los tres precios</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Son tres y no cuatro: la primera vez no tiene modalidad urgente. Las seis fichas de primera
         vez publican un único importe.
@@ -49,9 +49,7 @@
 
     <!-- Perdida, rota, vencida -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        Perdida, rota o vencida: no es un trámite aparte
-      </h2>
+      <h2 class="cu-section-title mb-2">Perdida, rota o vencida: no es un trámite aparte</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         No existe una ficha de duplicado ni de deterioro. La de renovación acepta el documento «a
         renovar, cualquiera sea su vigencia y estado de conservación, o constancia de hurto o
@@ -91,7 +89,7 @@
 
     <!-- Exoneraciones -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los dos casos en que sale $&nbsp;0</h2>
+      <h2 class="cu-section-title mb-2">Los dos casos en que sale $&nbsp;0</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Las dos exoneraciones están publicadas, y ninguna de las dos se pide en el mismo mostrador
         donde se paga el trámite: hay que ir antes a otro lado.
@@ -121,7 +119,7 @@
 
     <!-- Plazos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto se demora y quién puede ir</h2>
+      <h2 class="cu-section-title mb-2">Cuánto se demora y quién puede ir</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los plazos, tal como los publica la ficha de primera vez. Miden desde que hacés el trámite
         hasta que retirás el documento, no desde que pedís la audiencia.
@@ -147,7 +145,7 @@
 
     <!-- Discrepancias -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Por qué en gub.uy podés ver otro número</h2>
+      <h2 class="cu-section-title mb-2">Por qué en gub.uy podés ver otro número</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El importe está repetido en dieciséis fichas —diez de renovación y seis de primera vez, una
         por vía de ciudadanía o de residencia— y quince coinciden. Estas dos no, y como cada persona
@@ -179,7 +177,7 @@
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Tres preguntas que acá no se contestan</h2>
+      <h2 class="cu-section-title mb-2">Tres preguntas que acá no se contestan</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Y no por olvido: la fuente oficial no las contesta, y completarlas de memoria es cómo se
         publica un dato falso con cara de dato oficial.
@@ -200,13 +198,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="ID_CARD_FAQ" />
     </section>
 
     <!-- Seguir -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Otros trámites y costos</h2>
+      <h2 class="cu-section-title mb-4">Otros trámites y costos</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="link in RELATED"

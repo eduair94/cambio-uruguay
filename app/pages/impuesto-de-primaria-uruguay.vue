@@ -33,7 +33,7 @@
 
     <!-- Quiénes -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Quiénes son contribuyentes</h2>
+      <h2 class="cu-block-title mb-2">Quiénes son contribuyentes</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         El Texto Ordenado de la DGI, Título 13, artículo 2, nombra cuatro figuras. Con que se dé una
         alcanza:
@@ -51,7 +51,7 @@
 
     <!-- Cuánto -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Cuánto es: la escala publicada</h2>
+      <h2 class="cu-block-title mb-2">Cuánto es: la escala publicada</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         La base de cálculo es el <strong>valor imponible</strong> que fija la Dirección Nacional de
         Catastro, no lo que vale la casa en el mercado ni lo que pagaste por ella. Lo tenés en la
@@ -111,7 +111,7 @@
 
     <!-- El piso, año por año -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">El piso, ejercicio por ejercicio</h2>
+      <h2 class="cu-block-title mb-2">El piso, ejercicio por ejercicio</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         La pregunta que llega cuando la factura aparece sin haber comprado nada: el monto exonerado
         sube todos los años, pero el valor imponible del padrón también, y en algunos barrios más
@@ -142,7 +142,7 @@
 
     <!-- Exoneraciones -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Quiénes están exonerados</h2>
+      <h2 class="cu-block-title mb-2">Quiénes están exonerados</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Además del piso por valor, el artículo 5 del Título 13 exonera por la condición del padrón o
         de su dueño:
@@ -161,7 +161,7 @@
 
     <!-- Cómo se paga -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Cómo y dónde se paga</h2>
+      <h2 class="cu-block-title mb-2">Cómo y dónde se paga</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Son {{ CUOTAS_ANUALES }} cuotas al año. La DGI expone la factura en su web durante los 20
         días previos a cada vencimiento.
@@ -347,7 +347,7 @@ useHead(() => ({
   margin-top: 0;
 }
 .table-note {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
 }
 .plain-list {

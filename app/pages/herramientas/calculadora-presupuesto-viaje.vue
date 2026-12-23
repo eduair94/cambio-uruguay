@@ -64,7 +64,7 @@
     </VCard>
 
     <template #content>
-      <h2>Planificá tu viaje</h2>
+      <h2 class="cu-block-title">Planificá tu viaje</h2>
       <p>
         Estimá cuántos dólares necesitás: multiplicamos tus <strong>días</strong> por el
         <strong>gasto diario</strong> y sumamos los <strong>extras</strong>. El total se convierte a

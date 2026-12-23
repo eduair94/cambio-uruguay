@@ -1,7 +1,9 @@
 <template>
   <section ref="root" class="ine-demo" aria-labelledby="ine-demo-title">
     <div class="ine-demo__head">
-      <h2 id="ine-demo-title" class="ine-h2">Probalo: las cinco llamadas, en vivo</h2>
+      <h2 id="ine-demo-title" class="cu-section-title ine-h2">
+        Probalo: las cinco llamadas, en vivo
+      </h2>
       <p class="ine-demo__intro">
         Esto no es una simulación: cada paso le pregunta al servidor MCP real, que baja la planilla
         oficial del INE en el momento. Es exactamente lo que hace un asistente de IA, a la vista.
@@ -786,7 +788,7 @@ onMounted(() => {
 
 /* The Number Breathes, at the Display step: the figure the demo exists to answer. */
 .ine-result__value {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
+  font-size: var(--cu-font-page);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;

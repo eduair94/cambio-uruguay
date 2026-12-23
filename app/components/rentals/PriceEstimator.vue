@@ -12,7 +12,7 @@ FORM: Inline estimator within the rental analysis page, with a responsive compar
     aria-labelledby="estimator-heading"
   >
     <header>
-      <h2 id="estimator-heading">{{ t('title') }}</h2>
+      <h2 id="estimator-heading" class="cu-section-title">{{ t('title') }}</h2>
       <p>{{ t('intro') }}</p>
     </header>
     <form class="rent-estimator__form" :aria-busy="busy" @submit.prevent="estimate">
@@ -804,8 +804,6 @@ onBeforeUnmount(() => {
 }
 .rent-estimator h2 {
   margin: 0;
-  font-size: 1.5rem;
-  line-height: 1.3;
   text-wrap: balance;
 }
 .rent-estimator h3 {
@@ -837,7 +835,7 @@ onBeforeUnmount(() => {
 }
 .rent-estimator__small,
 .rent-estimator__disclaimer {
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
 }
 .rent-estimator__actions {
   display: flex;
@@ -856,7 +854,7 @@ onBeforeUnmount(() => {
   padding: 8px 0;
 }
 .rent-estimator__actions span {
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
 }
 .rent-estimator__field-error {
   grid-column: 1 / -1;
@@ -894,11 +892,11 @@ onBeforeUnmount(() => {
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .rent-estimator__range dt {
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
 }
 .rent-estimator__range dd {
   margin: 6px 0 0;
-  font-size: clamp(1.075rem, 2vw, 1.5rem);
+  font-size: var(--cu-font-title);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -948,7 +946,7 @@ onBeforeUnmount(() => {
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
 }
 .rent-estimator__position-legend li {
   display: flex;

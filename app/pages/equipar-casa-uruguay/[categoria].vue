@@ -748,7 +748,7 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
 }
 
 .seller-ficha {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   font-weight: 400;
   opacity: 0.85;
 }

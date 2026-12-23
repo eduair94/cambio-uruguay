@@ -149,7 +149,7 @@ ficha técnica, historia de precio, comparación, parecidas).
             El aviso no dice la moneda: la dedujimos comparando con la misma moto en Mercado Libre.
           </VAlert>
           <section v-if="risks.length" class="moto-declared mb-4" data-testid="moto-risks">
-            <h2 class="text-subtitle-1 font-weight-bold mb-2">Lo que declara este aviso</h2>
+            <h2 class="cu-block-title mb-2">Lo que declara este aviso</h2>
             <div v-for="risk in risks" :key="risk.category" class="mb-3">
               <p class="text-body-2 font-weight-bold mb-1">
                 {{ MOTO_RISK_GUIDE[risk.category]?.label ?? risk.category }}
@@ -195,7 +195,7 @@ ficha técnica, historia de precio, comparación, parecidas).
       <AdSlot placement="in-article" />
 
       <section v-if="specRows.length" class="mt-8" data-testid="moto-specs">
-        <h2 class="text-h6 mb-1">Ficha técnica</h2>
+        <h2 class="cu-block-title mb-1">Ficha técnica</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Según la ficha del aviso en {{ moto.sourceName }}, leída el
           {{ motoLongDate(moto.specs?.readAt) }}. La cargó el vendedor; no la verificamos.
@@ -211,7 +211,7 @@ ficha técnica, historia de precio, comparación, parecidas).
       </section>
 
       <section v-if="data.priceHistory" class="mt-8" data-testid="moto-price-history">
-        <h2 class="text-h6 mb-2">Cómo cambió el precio de este aviso</h2>
+        <h2 class="cu-block-title mb-2">Cómo cambió el precio de este aviso</h2>
         <PriceHistoryBlock
           id="moto-price-history"
           :series="data.priceHistory"
@@ -220,7 +220,7 @@ ficha técnica, historia de precio, comparación, parecidas).
       </section>
 
       <section class="mt-8" data-testid="moto-price-position">
-        <h2 class="text-h6 mb-2">¿Cómo está el precio?</h2>
+        <h2 class="cu-block-title mb-2">¿Cómo está el precio?</h2>
         <p v-if="yearPosition && data.yearBand" class="text-body-1">
           Para la {{ motoName(moto) }} {{ moto.year }} hay {{ data.yearBand.n }} avisos comparables:
           la mitad pide menos de <strong>{{ motoUsd(data.yearBand.median) }}</strong> y el rango
@@ -246,7 +246,7 @@ ficha técnica, historia de precio, comparación, parecidas).
       </section>
 
       <section v-if="data.similar.length" class="mt-8">
-        <h2 class="text-h6 mb-3">Otras {{ motoName(moto) }} publicadas</h2>
+        <h2 class="cu-block-title mb-3">Otras {{ motoName(moto) }} publicadas</h2>
         <div class="motos-grid">
           <MotosListingCard v-for="other in data.similar" :key="other.key" :moto="other" />
         </div>

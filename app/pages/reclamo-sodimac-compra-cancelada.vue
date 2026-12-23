@@ -57,7 +57,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
 
       <aside class="decisive-question" aria-labelledby="decisive-title">
         <p class="question-label">La pregunta que define el caso</p>
-        <h2 id="decisive-title">¿El precio podía parecer real?</h2>
+        <h2 id="decisive-title" class="cu-section-title">¿El precio podía parecer real?</h2>
         <div class="signal-list">
           <div class="signal signal--strong">
             <VIcon aria-hidden="true">mdi-check-circle-outline</VIcon>
@@ -91,7 +91,9 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
     <section class="reading-section legal-reading cu-gap-below" aria-labelledby="legal-title">
       <div class="section-intro">
         <p class="section-kicker">El criterio aplicable</p>
-        <h2 id="legal-title">No todos los compradores están en la misma posición</h2>
+        <h2 id="legal-title" class="cu-section-title">
+          No todos los compradores están en la misma posición
+        </h2>
         <p>
           La guía oficial del MEF no da una respuesta automática: separa la negligencia del comercio
           del supuesto en que cualquier comprador podía advertir el error.
@@ -149,7 +151,9 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
     >
       <div class="section-intro">
         <p class="section-kicker">Antes de escribir</p>
-        <h2 id="evidence-title" ref="evidenceHeading" tabindex="-1">Marcá lo que ya tenés</h2>
+        <h2 id="evidence-title" ref="evidenceHeading" tabindex="-1" class="cu-section-title">
+          Marcá lo que ya tenés
+        </h2>
         <p>
           El formulario no sube ni guarda documentos. Esta lista queda en tu navegador y te ayuda a
           no presentar un relato sin respaldo.
@@ -184,7 +188,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
     >
       <div class="section-intro">
         <p class="section-kicker">Plantilla personalizada</p>
-        <h2 id="builder-title">Armá el escrito con tus hechos</h2>
+        <h2 id="builder-title" class="cu-section-title">Armá el escrito con tus hechos</h2>
         <p>
           Completá solo lo que puedas probar. Los campos vacíos quedan marcados para que los llenes
           antes de enviarlo.
@@ -415,7 +419,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
     <section class="reading-section route-section cu-gap-below" aria-labelledby="route-title">
       <div class="section-intro">
         <p class="section-kicker">El canal correcto</p>
-        <h2 id="route-title">Reclamo y denuncia no hacen lo mismo</h2>
+        <h2 id="route-title" class="cu-section-title">Reclamo y denuncia no hacen lo mismo</h2>
       </div>
 
       <div class="route-table" role="list">
@@ -450,7 +454,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
     <section class="reading-section cu-gap-below" aria-labelledby="faq-title">
       <div class="section-intro">
         <p class="section-kicker">Dudas frecuentes</p>
-        <h2 id="faq-title">Lo que conviene saber antes de presentar</h2>
+        <h2 id="faq-title" class="cu-section-title">Lo que conviene saber antes de presentar</h2>
       </div>
       <FaqPanels :items="SODIMAC_FAQS" />
     </section>
@@ -458,7 +462,9 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
     <section class="sources-section mb-8" aria-labelledby="sources-title">
       <div class="section-intro">
         <p class="section-kicker">Fuentes abiertas</p>
-        <h2 id="sources-title">Qué es norma, qué publica Sodimac y qué reportó la comunidad</h2>
+        <h2 id="sources-title" class="cu-section-title">
+          Qué es norma, qué publica Sodimac y qué reportó la comunidad
+        </h2>
         <p>
           Las fuentes están etiquetadas para no dar a una publicación de Reddit el mismo peso que a
           la ley o al criterio oficial.
@@ -846,7 +852,7 @@ useHead(() => ({
   max-width: 67ch;
   margin: 24px 0 0;
   color: #cbd5e1;
-  font-size: 1.02rem;
+  font-size: var(--cu-font-body);
   line-height: 1.7;
 }
 
@@ -885,8 +891,6 @@ useHead(() => ({
 .decisive-question h2 {
   max-width: 18ch;
   margin: 0 0 20px;
-  font-size: clamp(1.35rem, 3vw, 1.8rem);
-  line-height: 1.2;
   text-wrap: balance;
 }
 
@@ -911,12 +915,12 @@ useHead(() => ({
 
 .signal strong {
   margin-bottom: 2px;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
 }
 
 .signal span {
   color: #b5bdc9;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.45;
 }
 
@@ -935,7 +939,7 @@ useHead(() => ({
 .question-footnote {
   margin: 12px 0 0;
   color: #cbd5e1;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
 }
 
@@ -952,17 +956,13 @@ useHead(() => ({
 
 .section-intro h2 {
   margin: 0;
-  font-size: clamp(1.45rem, 3.2vw, 2.15rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.16;
   text-wrap: balance;
 }
 
 .section-intro > p:last-child {
   margin: 10px 0 0;
   color: rgb(var(--v-theme-on-surface));
-  font-size: 0.96rem;
+  font-size: var(--cu-font-secondary);
   line-height: 1.65;
   opacity: 0.76;
 }
@@ -981,7 +981,7 @@ useHead(() => ({
 
 .legal-columns h3 {
   margin: 0 0 12px;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 
 .legal-columns ul {
@@ -990,7 +990,7 @@ useHead(() => ({
   gap: 9px;
   margin: 0;
   padding-left: 20px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 
@@ -1011,7 +1011,7 @@ useHead(() => ({
 }
 
 .evidence-checks :deep(.v-label) {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   opacity: 0.9;
 }
@@ -1024,7 +1024,7 @@ useHead(() => ({
 }
 
 .evidence-status strong {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 
 .evidence-status span {
@@ -1065,7 +1065,7 @@ useHead(() => ({
 
 .builder-form legend {
   margin-bottom: 12px;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   font-weight: 800;
 }
 
@@ -1081,7 +1081,7 @@ useHead(() => ({
 }
 
 .action-option__text span {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   font-weight: 700;
 }
 
@@ -1106,7 +1106,7 @@ useHead(() => ({
   gap: 8px;
   align-items: flex-start;
   margin: -10px 0 0;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
   opacity: 0.72;
 }
@@ -1153,7 +1153,7 @@ useHead(() => ({
 .copy-feedback {
   margin: 12px 0 0;
   color: var(--cu-success-ink);
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
 }
 
@@ -1176,7 +1176,7 @@ useHead(() => ({
 }
 
 .route-table strong {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .route-table span,
@@ -1196,7 +1196,7 @@ useHead(() => ({
 }
 
 .faq-title {
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
   font-weight: 700;
 }
 
@@ -1223,7 +1223,7 @@ useHead(() => ({
 
 .sources-list a {
   color: rgb(var(--v-theme-link));
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   font-weight: 650;
   line-height: 1.45;
 }
@@ -1264,7 +1264,7 @@ useHead(() => ({
   min-height: 44px;
   align-items: center;
   color: rgb(var(--v-theme-link));
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   font-weight: 700;
   text-decoration: none;
 }

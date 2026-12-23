@@ -1,7 +1,7 @@
 <template>
   <section class="rental-alert-panel" :aria-labelledby="headingId">
     <header class="rental-alert-panel__head">
-      <h2 :id="headingId">{{ t('alertTitle') }}</h2>
+      <h2 :id="headingId" class="cu-block-title">{{ t('alertTitle') }}</h2>
       <!-- Las búsquedas y los avisos que se siguen tienen cada uno su tope: un solo contador
            sumaba los dos contra el de las búsquedas. -->
       <div v-if="listed" class="rental-alert-panel__counts">
@@ -270,12 +270,14 @@ watch(
   justify-content: space-between;
   gap: 12px;
 }
-.rental-alert-panel__head h2,
 .rental-alert-panel__create {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.4;
+}
+.rental-alert-panel__head h2 {
+  margin: 0;
 }
 .rental-alert-panel__create {
   margin-top: 32px;
@@ -308,10 +310,10 @@ watch(
 }
 .rental-alert-panel__outdated :deep(.v-alert__prepend) {
   margin-inline-end: 8px;
-  font-size: 20px;
+  font-size: 20px; /* glyph */
 }
 .rental-alert-panel__last {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
 }
 </style>

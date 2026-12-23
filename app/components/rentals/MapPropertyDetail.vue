@@ -479,7 +479,7 @@ onMounted(async () => {
   border-block: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .rental-map-detail__price {
-  font-size: 1.4rem;
+  font-size: var(--cu-font-stat);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }

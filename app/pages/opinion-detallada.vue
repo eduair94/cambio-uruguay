@@ -44,7 +44,7 @@
             class="review__group"
             :aria-labelledby="`review-${group.id}`"
           >
-            <h2 :id="`review-${group.id}`" class="review__heading">{{ group.title }}</h2>
+            <h2 :id="`review-${group.id}`" class="cu-block-title">{{ group.title }}</h2>
             <p v-if="group.lead" class="review__group-lead">{{ group.lead }}</p>
             <SurveyQuestionField
               v-for="question in group.questions"
@@ -55,7 +55,7 @@
           </section>
 
           <section class="review__group" aria-labelledby="review-capturas">
-            <h2 id="review-capturas" class="review__heading">Capturas</h2>
+            <h2 id="review-capturas" class="cu-block-title">Capturas</h2>
             <p class="review__group-lead">
               Hasta {{ SITE_REVIEW_SHOTS_MAX }} imágenes PNG, JPG o WebP. Las achicamos en tu
               aparato antes de enviarlas, y eso también les saca los datos de ubicación. No incluyas
@@ -136,7 +136,7 @@
             class="review__group"
             :aria-labelledby="`review-${group.id}`"
           >
-            <h2 :id="`review-${group.id}`" class="review__heading">{{ group.title }}</h2>
+            <h2 :id="`review-${group.id}`" class="cu-block-title">{{ group.title }}</h2>
             <p v-if="group.lead" class="review__group-lead">{{ group.lead }}</p>
             <SurveyQuestionField
               v-for="question in group.questions"
@@ -147,7 +147,7 @@
           </section>
 
           <section class="review__group" aria-labelledby="review-contacto">
-            <h2 id="review-contacto" class="review__heading">Contacto (opcional)</h2>
+            <h2 id="review-contacto" class="cu-block-title">Contacto (opcional)</h2>
             <VTextField
               v-model="email"
               type="email"
@@ -442,11 +442,7 @@ async function submit() {
   gap: 28px;
   min-width: 0;
 }
-.review__heading {
-  font-size: 1.3rem;
-  font-weight: 800;
-  line-height: 1.25;
-}
+
 .review__group-lead {
   /* The lead belongs to its heading: pulled up against the section's gap. */
   margin-top: -20px;

@@ -31,7 +31,7 @@
     </p>
 
     <!-- El plazo primero: es lo que más se busca y lo que peor se entiende. -->
-    <h2 class="text-h6 font-weight-bold mb-2">Por cuántos años se cobra</h2>
+    <h2 class="cu-block-title mb-2">Por cuántos años se cobra</h2>
     <p class="text-body-2 survivor-prose mb-3">
       Lo decide la edad que tenía la persona beneficiaria
       <strong>el día del fallecimiento del causante</strong>, no la que tiene hoy ni la que tenga
@@ -74,7 +74,7 @@
       </ul>
     </VCard>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Hijos y padres: hasta cuándo</h2>
+    <h2 class="cu-block-title mb-2">Hijos y padres: hasta cuándo</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -92,7 +92,7 @@
       </VTable>
     </div>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Cuánto es</h2>
+    <h2 class="cu-block-title mb-2">Cuánto es</h2>
     <p class="text-body-2 survivor-prose mb-3">
       El haber base es un porcentaje del <strong>sueldo básico de pensión</strong>, que es la
       jubilación que percibía el causante o la que le hubiera correspondido (Decreto 229/023, art.
@@ -120,7 +120,7 @@
       cifra para eso.
     </p>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Qué condiciones se piden</h2>
+    <h2 class="cu-block-title mb-2">Qué condiciones se piden</h2>
     <VCard
       v-for="item in SURVIVOR_REQUIREMENTS"
       :key="item.id"
@@ -136,7 +136,7 @@
       </p>
     </VCard>
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">Los topes de ingresos del beneficiario</h2>
+    <h2 class="cu-block-title mt-8 mb-2">Los topes de ingresos del beneficiario</h2>
     <p class="text-body-2 survivor-prose mb-3">
       La carencia, la dependencia o la interdependencia económica se miden contra topes que el BPS
       publica en pesos y actualiza. Éstos son los del régimen que arranca el {{ cutoffDate }}.
@@ -181,7 +181,7 @@
       </VTable>
     </div>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Plazos, suspensión y pérdida del derecho</h2>
+    <h2 class="cu-block-title mb-2">Plazos, suspensión y pérdida del derecho</h2>
     <VCard v-for="item in SURVIVOR_DEADLINES" :key="item.id" variant="outlined" class="pa-4 mb-3">
       <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ item.label }}</h3>
       <p class="text-body-2 survivor-detail mb-0">{{ item.detail }}</p>
@@ -201,7 +201,7 @@
          página no es el doble de datos estructurados, es un conflicto. -->
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale esto</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis survivor-prose mb-2">
       Todo lo de esta página sale del BPS y de impo.com.uy, cotejado el {{ verifiedAt }}. Ningún
       monto ni porcentaje de acá es una estimación.
@@ -215,7 +215,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/pension-a-la-vejez-uruguay')" class="cu-link">
         Pensión a la vejez
@@ -401,7 +401,7 @@ useHead(() => ({
 
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .sources li {

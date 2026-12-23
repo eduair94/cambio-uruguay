@@ -45,7 +45,7 @@
 
           <!-- Definition -->
           <article class="term-article">
-            <h2 class="text-h6 font-weight-bold mb-3">Definición</h2>
+            <h2 class="cu-block-title mb-3">Definición</h2>
             <p class="text-body-1 text-grey-lighten-1 term-prose">{{ term.body }}</p>
             <p v-if="term.page" class="text-body-1 text-grey-lighten-1 term-prose term-page-link">
               {{ term.page.text }}
@@ -63,7 +63,7 @@
 
           <!-- Related terms -->
           <VCard v-if="related.length" variant="flat" class="related-box cu-panel pa-5 mt-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Términos relacionados</h2>
+            <h2 class="cu-block-title mb-3">Términos relacionados</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
                 v-for="rel in related"
@@ -81,7 +81,7 @@
 
           <!-- CTA -->
           <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
-            <h2 class="text-h6 font-weight-bold mb-2 text-white">Aplicá lo que aprendiste</h2>
+            <h2 class="cu-block-title mb-2 text-white">Aplicá lo que aprendiste</h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4">
               Compará la cotización del dólar en más de 40 casas de cambio o usá nuestras
               calculadoras.
@@ -227,7 +227,7 @@ useHead({
 <style scoped>
 .term-lead {
   line-height: 1.7;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .term-prose {
   line-height: 1.8;

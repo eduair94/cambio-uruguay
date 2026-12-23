@@ -5,7 +5,9 @@
     data-testid="rental-reaction-videos"
     aria-labelledby="rental-reaction-videos-title"
   >
-    <h2 id="rental-reaction-videos-title">{{ t('title', videos.length) }}</h2>
+    <h2 id="rental-reaction-videos-title" class="cu-block-title">
+      {{ t('title', videos.length) }}
+    </h2>
     <VCard
       v-for="video in videos"
       :key="video.videoId"

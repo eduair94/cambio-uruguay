@@ -35,7 +35,7 @@
     </VCard>
 
     <!-- ¿Tengo que votar? -->
-    <h2 class="text-h6 font-weight-bold mb-2">¿Tengo que votar?</h2>
+    <h2 class="cu-block-title mb-2">¿Tengo que votar?</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       Hay tres órdenes con padrón propio, cada uno con su corte al 28 de febrero de 2026.
     </p>
@@ -63,7 +63,7 @@
     </VAlert>
 
     <!-- La multa en pesos -->
-    <h2 class="text-h6 font-weight-bold mb-2">La multa en pesos, hoy</h2>
+    <h2 class="cu-block-title mb-2">La multa en pesos, hoy</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       La multa se fija en unidades reajustables (UR); lo que se paga en pesos depende de la UR
       vigente el día del cobro.
@@ -115,7 +115,7 @@
     </p>
 
     <!-- Calendario -->
-    <h2 class="text-h6 font-weight-bold mb-2">Calendario electoral</h2>
+    <h2 class="cu-block-title mb-2">Calendario electoral</h2>
     <VTimeline side="end" align="start" density="compact" truncate-line="both" class="mb-6">
       <VTimelineItem v-for="c in CALENDAR" :key="c.from" size="x-small" dot-color="primary">
         <div class="text-subtitle-2 font-weight-bold">
@@ -126,7 +126,7 @@
     </VTimeline>
 
     <!-- Cómo justificar -->
-    <h2 class="text-h6 font-weight-bold mb-2">Cómo justificar el no voto</h2>
+    <h2 class="cu-block-title mb-2">Cómo justificar el no voto</h2>
     <p class="text-body-2 mb-2" style="max-width: 68ch">
       Ante la Corte Electoral, entre el 23 de noviembre de 2026 y el 21 de enero de 2027, con alguna
       de estas causales:
@@ -159,7 +159,7 @@
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale esto</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Contrastado contra el BPS y la Corte Electoral. Última lectura: {{ verifiedAt }}.
     </p>
@@ -169,7 +169,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
         Valor de la UR hoy
@@ -356,7 +356,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;
@@ -367,7 +367,7 @@ useHead(() => ({
 }
 .excluded-list li,
 .causes-list li {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   margin-bottom: 2px;
 }
 </style>

@@ -63,7 +63,7 @@ const entity = computed(() => judged(props.entityId))
   min-width: 0;
 }
 .reddit-summary {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   opacity: 0.9;
   overflow-wrap: anywhere;

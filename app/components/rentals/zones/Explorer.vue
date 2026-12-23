@@ -999,7 +999,7 @@ onBeforeUnmount(() => boundaryRequest?.abort())
   white-space: nowrap;
 }
 .zone-explorer :deep(input) {
-  font-size: 16px;
+  font-size: var(--cu-font-body);
 }
 @media (max-width: 959px) {
   .zone-explorer {

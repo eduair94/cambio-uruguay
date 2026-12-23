@@ -8,7 +8,7 @@
     páginas, así las pruebas de SSR de la ficha no tienen que conocer otro módulo).
   -->
   <aside v-if="visible" class="owner-cta" aria-labelledby="owner-cta-title">
-    <h2 id="owner-cta-title" class="owner-cta__title">{{ t('title', { casa }) }}</h2>
+    <h2 id="owner-cta-title" class="cu-block-title owner-cta__title">{{ t('title', { casa }) }}</h2>
     <p class="owner-cta__text">{{ t('text', { days: TRIAL_DAYS }) }}</p>
     <div class="owner-cta__actions">
       <VBtn
@@ -57,8 +57,6 @@ const { t } = useI18n({ useScope: 'local', messages: casaOwnerCtaMessages })
   border-radius: 12px;
 }
 .owner-cta__title {
-  font-size: 1rem;
-  font-weight: 600;
   margin: 0 0 4px;
 }
 .owner-cta__text {

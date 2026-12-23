@@ -32,7 +32,7 @@
 
     <!-- Cuánto es -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto es, en UR</h2>
+      <h2 class="cu-section-title mb-2">Cuánto es, en UR</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La ley escribe la multa en <strong>unidades reajustables</strong>, no en pesos. Esta tabla
         es esa escala; los pesos de cada elección los fija la Corte Electoral y están más abajo, con
@@ -66,7 +66,7 @@
 
     <!-- Los montos publicados -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que la Corte Electoral publicó en pesos</h2>
+      <h2 class="cu-section-title mb-2">Lo que la Corte Electoral publicó en pesos</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Un monto por elección, el de la <strong>primera</strong> omisión y su duplicado. El de las
         omisiones siguientes —3&nbsp;UR, o 6&nbsp;UR duplicado— la Corte Electoral no lo publica en
@@ -116,7 +116,7 @@
 
     <!-- Los actos trabados -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         Los {{ VOTING_BLOCKED_ACTS.length }} actos que quedan trabados
       </h2>
       <p class="section-intro text-medium-emphasis mb-5">
@@ -160,7 +160,7 @@
 
     <!-- Justificar -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Justificar, en vez de pagar</h2>
+      <h2 class="cu-section-title mb-2">Justificar, en vez de pagar</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El artículo 6 admite <strong>tres</strong> causas, y sólo tres, «siempre que se comprueben
         fehacientemente». Cada una tiene su plazo y su destinatario, y el de la ausencia del país
@@ -195,7 +195,7 @@
 
     <!-- Cómo se paga -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cómo se paga, y cómo se pide la devolución</h2>
+      <h2 class="cu-section-title mb-2">Cómo se paga, y cómo se pide la devolución</h2>
       <p class="section-intro text-medium-emphasis mb-4">
         El artículo 8 manda pagar en las <strong>Juntas Electorales</strong> del departamento donde
         se debía votar, que estampan en la credencial el sello de constancia; si no llevás la
@@ -234,7 +234,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="FAQ" />
     </section>
 
@@ -420,7 +420,7 @@ useHead(() => ({
 
 <style scoped>
 .lead {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.75;
   margin-top: 0;
 }

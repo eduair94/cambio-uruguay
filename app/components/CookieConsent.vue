@@ -7,7 +7,7 @@
   >
     <div class="cookie-consent__card" v-bind="cardProps">
       <div class="cookie-consent__text">
-        <h2 v-if="bannerOpen" :id="titleId">{{ t('consent.title') }}</h2>
+        <h2 v-if="bannerOpen" :id="titleId" class="cu-block-title">{{ t('consent.title') }}</h2>
         <p>
           {{ bannerOpen ? t('consent.message') : localT('message') }}
           <NuxtLink
@@ -173,7 +173,6 @@ const cardProps = computed(() =>
 }
 .cookie-consent__text h2 {
   margin: 0 0 12px;
-  font-size: 1.25rem;
 }
 .cookie-consent__link {
   color: rgb(var(--v-theme-link));

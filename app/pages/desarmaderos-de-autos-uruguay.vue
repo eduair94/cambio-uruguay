@@ -65,7 +65,7 @@ Las reglas de los datos están en docs/app/DESARMADEROS.md.
       </template>
 
       <div class="dz-results-head">
-        <h2 id="dz-directorio-title" class="dz-results-title">Negocios</h2>
+        <h2 id="dz-directorio-title" class="cu-block-title dz-results-title">Negocios</h2>
         <p
           v-if="entries.length"
           class="dz-count"
@@ -416,9 +416,6 @@ useHead({
 }
 .dz-results-title {
   margin-bottom: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.4;
 }
 .dz-count {
   margin-bottom: 0;

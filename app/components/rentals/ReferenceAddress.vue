@@ -333,7 +333,7 @@ async function onKeydown(event: KeyboardEvent) {
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--cu-font-body);
 }
 .rental-address-field input::placeholder {
   color: rgba(var(--v-theme-on-surface), 0.75);
@@ -390,7 +390,7 @@ async function onKeydown(event: KeyboardEvent) {
   padding: 12px;
   cursor: pointer;
   overflow-wrap: anywhere;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
 }
 .rental-address-options li > span {
@@ -416,7 +416,7 @@ async function onKeydown(event: KeyboardEvent) {
   outline-offset: -2px;
 }
 .rental-reference-address :deep(input) {
-  font-size: 16px;
+  font-size: var(--cu-font-body);
 }
 @media (max-width: 599px) {
   .rental-reference-address__input > .v-btn {

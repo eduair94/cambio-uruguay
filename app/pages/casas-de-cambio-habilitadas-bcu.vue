@@ -58,7 +58,7 @@
             </section>
 
             <section class="cu-gap-below" aria-labelledby="bcu-lista">
-              <h2 id="bcu-lista" class="text-h5 font-weight-bold mb-1">Todos los habilitados</h2>
+              <h2 id="bcu-lista" class="cu-section-title mb-1">Todos los habilitados</h2>
               <p class="text-body-2 text-medium-emphasis cu-measure mt-0 mb-4">
                 Primero los que tienen cotización en el sitio, después el resto, cada grupo por
                 nombre. El departamento filtra por dónde tiene sucursal.
@@ -280,7 +280,7 @@
             </section>
 
             <section class="cu-gap-below" aria-labelledby="bcu-cambios">
-              <h2 id="bcu-cambios" class="text-h5 font-weight-bold mb-1">Cambios recientes</h2>
+              <h2 id="bcu-cambios" class="cu-section-title mb-1">Cambios recientes</h2>
               <p class="text-body-2 text-medium-emphasis cu-measure mt-0 mb-4">
                 Cada lectura se compara con la anterior: una habilitación nueva, una que deja de
                 figurar, una sucursal que abre, cierra o se muda. El registro se lleva desde la
@@ -305,7 +305,7 @@
           </template>
 
           <section class="cu-panel cu-gap-below pa-4 pa-md-5" aria-labelledby="bcu-metodo">
-            <h2 id="bcu-metodo" class="text-h6 font-weight-bold mb-0">De dónde sale esta lista</h2>
+            <h2 id="bcu-metodo" class="cu-block-title mb-0">De dónde sale esta lista</h2>
             <ul class="cu-list bcu-list">
               <li>
                 <strong>Del Banco Central, no de nosotros.</strong> La Superintendencia de Servicios
@@ -333,7 +333,7 @@
           </section>
 
           <section class="mb-8" aria-labelledby="bcu-seguir">
-            <h2 id="bcu-seguir" class="text-h6 font-weight-bold mb-0">Seguir desde acá</h2>
+            <h2 id="bcu-seguir" class="cu-block-title mb-0">Seguir desde acá</h2>
             <ul class="cu-list bcu-list">
               <li v-for="link in nextLinks" :key="link.to">
                 <NuxtLink :to="localePath(link.to)" class="cu-link">
@@ -671,6 +671,6 @@ useHead(() => ({
 .bcu-list li {
   margin-top: 0.6rem;
   line-height: 1.7;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
 }
 </style>

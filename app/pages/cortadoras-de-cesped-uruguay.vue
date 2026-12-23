@@ -60,7 +60,9 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
     <!-- El precio típico de cada tipo y motor: la mediana de lo que se pide, con su rango del medio.
          Sale del resumen de la corrida (sólo filas publicadas, nuevo y usado nunca mezclados). -->
     <section v-if="summaryTiles.length" class="mb-4 mb-sm-8" aria-labelledby="cc-precios">
-      <h2 id="cc-precios" class="cc-section-title">Cuánto se pide hoy por cada tipo</h2>
+      <h2 id="cc-precios" class="cu-block-title cc-section-title">
+        Cuánto se pide hoy por cada tipo
+      </h2>
       <div id="cc-tiles" class="cc-tiles" :class="{ 'is-folded': !tilesOpen }">
         <VBtn
           v-for="tile in summaryTiles"
@@ -157,7 +159,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           @clear="update(cortacespedNormalizeQuery({ orden: query.orden }))"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
-          <h2 id="cc-resultados" class="results-title cc-anchor">
+          <h2 id="cc-resultados" class="cu-block-title results-title cc-anchor">
             {{ payload.total.toLocaleString('es-UY') }}
             {{ payload.total === 1 ? 'aviso' : 'avisos' }}
             <span class="results-kind">· {{ cortacespedListLabel(query) }}</span>
@@ -705,9 +707,6 @@ useHead(() => ({
 }
 .cc-section-title {
   margin: 0 0 12px;
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.3;
 }
 /* El precio típico: una grilla de cifras que se tocan, con la tipografía tabular de las tarjetas de
    precio del sitio. Botones de verdad (filtran la lista), no tarjetas con enlace. */
@@ -791,8 +790,6 @@ useHead(() => ({
 }
 .results-title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 500;
 }
 .results-kind {
   font-size: 1rem;

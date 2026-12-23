@@ -22,7 +22,7 @@
     </p>
 
     <section class="mb-8" aria-labelledby="por-departamento">
-      <h2 id="por-departamento" class="text-h6 font-weight-bold mb-2">
+      <h2 id="por-departamento" class="cu-block-title mb-2">
         Cuándo vence, qué descuento hay y dónde se paga, por departamento
       </h2>
       <RowList class="mb-2">
@@ -58,7 +58,7 @@
 
     <!-- Quiénes -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Quiénes son contribuyentes</h2>
+      <h2 class="cu-block-title mb-2">Quiénes son contribuyentes</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         El documento de la intendencia y el artículo A.439 del Texto Ordenado nombran cuatro
         figuras. Con que se dé una alcanza:
@@ -77,7 +77,7 @@
 
     <!-- La escala -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         La escala de {{ CI_DEPARTAMENTO }}, ejercicio {{ CI_EJERCICIO }}
       </h2>
       <p class="section-intro text-medium-emphasis mb-3">
@@ -174,7 +174,7 @@
 
     <!-- Lo que suma la factura -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Por qué la factura da más que la alícuota</h2>
+      <h2 class="cu-block-title mb-2">Por qué la factura da más que la alícuota</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Porque la alícuota es sólo el impuesto. Encima van dos adicionales, los dos calculados sobre
         ese mismo importe:
@@ -194,7 +194,7 @@
 
     <!-- Tasa general -->
     <section id="tasa-general" class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">La Tasa General, que no la paga el propietario</h2>
+      <h2 class="cu-block-title mb-2">La Tasa General, que no la paga el propietario</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Viaja en la misma factura y es otro tributo, con otro sujeto pasivo: el artículo A.526 dice
         que la paga <strong>«el ocupante de la respectiva unidad ocupacional»</strong> —o el
@@ -225,7 +225,7 @@
 
     <!-- Cómo se paga -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">En cuántas cuotas y dónde se paga</h2>
+      <h2 class="cu-block-title mb-2">En cuántas cuotas y dónde se paga</h2>
       <VTable density="compact" class="cu-mobile-cards data-table mb-3">
         <thead>
           <tr>
@@ -292,7 +292,7 @@
 
     <!-- Edificación inapropiada -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Si hay obra sin permiso, se cobra encima</h2>
+      <h2 class="cu-block-title mb-2">Si hay obra sin permiso, se cobra encima</h2>
       <p class="section-intro text-medium-emphasis mb-0">
         El Impuesto a la Edificación Inapropiada —el numeral 2.º del mismo artículo 297 de la
         Constitución— grava, entre otros casos, las obras que no tienen permiso de construcción. Y
@@ -307,7 +307,7 @@
 
     <!-- El campo -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">El campo es la excepción</h2>
+      <h2 class="cu-block-title mb-2">El campo es la excepción</h2>
       <p class="section-intro text-medium-emphasis mb-0">
         El mismo numeral 1.º del artículo 297 invierte la regla para la propiedad rural: los
         impuestos sobre el inmueble rural <strong>los fija el Poder Legislativo</strong>, pero su
@@ -502,7 +502,7 @@ useHead(() => ({
   margin-top: 0;
 }
 .table-note {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
 }
 .plain-list {

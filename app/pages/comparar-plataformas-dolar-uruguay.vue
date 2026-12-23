@@ -52,7 +52,7 @@ eea14b93, staged as a verdict followed by a public record.
               {{ t('platformComparison.wins', { count: ownLeadCount, total: totalCriteria }) }}
             </strong>
           </div>
-          <h2>{{ t('platformComparison.verdictTitle') }}</h2>
+          <h2 class="cu-section-title">{{ t('platformComparison.verdictTitle') }}</h2>
           <p>{{ t('platformComparison.verdictBody') }}</p>
           <dl>
             <div>
@@ -77,7 +77,9 @@ eea14b93, staged as a verdict followed by a public record.
 
       <section class="score-section cu-gap-below" aria-labelledby="score-title">
         <div class="section-heading">
-          <h2 id="score-title">{{ t('platformComparison.scoreTitle') }}</h2>
+          <h2 id="score-title" class="cu-section-title">
+            {{ t('platformComparison.scoreTitle') }}
+          </h2>
         </div>
         <div class="score-rail">
           <article
@@ -104,7 +106,9 @@ eea14b93, staged as a verdict followed by a public record.
       <section class="matrix-section cu-gap-below" aria-labelledby="matrix-title">
         <div class="matrix-heading">
           <div class="section-heading">
-            <h2 id="matrix-title">{{ t('platformComparison.matrixTitle') }}</h2>
+            <h2 id="matrix-title" class="cu-section-title">
+              {{ t('platformComparison.matrixTitle') }}
+            </h2>
             <p>{{ t('platformComparison.matrixIntro') }}</p>
           </div>
           <div class="matrix-filter">
@@ -195,7 +199,9 @@ eea14b93, staged as a verdict followed by a public record.
 
       <section class="profiles-section cu-gap-below" aria-labelledby="profiles-title">
         <div class="section-heading mb-5">
-          <h2 id="profiles-title">{{ t('platformComparison.profilesTitle') }}</h2>
+          <h2 id="profiles-title" class="cu-section-title">
+            {{ t('platformComparison.profilesTitle') }}
+          </h2>
           <p>{{ t('platformComparison.profilesIntro') }}</p>
         </div>
         <div class="profile-ledger">
@@ -223,7 +229,9 @@ eea14b93, staged as a verdict followed by a public record.
           <VIcon size="28">mdi-bell-cog-outline</VIcon>
         </div>
         <div>
-          <h2 id="honest-title">{{ t('platformComparison.honestTitle') }}</h2>
+          <h2 id="honest-title" class="cu-block-title">
+            {{ t('platformComparison.honestTitle') }}
+          </h2>
           <p>{{ t('platformComparison.honestBody') }}</p>
         </div>
         <VBtn :to="localePath('/cuenta')" variant="outlined" color="warning">
@@ -234,7 +242,9 @@ eea14b93, staged as a verdict followed by a public record.
       <section class="method-section cu-gap-below" aria-labelledby="method-title">
         <div class="method-copy">
           <div class="section-heading">
-            <h2 id="method-title">{{ t('platformComparison.methodTitle') }}</h2>
+            <h2 id="method-title" class="cu-section-title">
+              {{ t('platformComparison.methodTitle') }}
+            </h2>
             <p>{{ t('platformComparison.methodBody') }}</p>
           </div>
           <ol>
@@ -264,14 +274,14 @@ eea14b93, staged as a verdict followed by a public record.
 
       <section class="faq-section cu-gap-below" aria-labelledby="faq-title">
         <div class="section-heading mb-4">
-          <h2 id="faq-title">{{ t('platformComparison.faqTitle') }}</h2>
+          <h2 id="faq-title" class="cu-section-title">{{ t('platformComparison.faqTitle') }}</h2>
         </div>
         <FaqPanels :items="faqItems" />
       </section>
 
       <section class="comparison-close on-dark">
         <div>
-          <h2>{{ t('platformComparison.ctaTitle') }}</h2>
+          <h2 class="cu-section-title">{{ t('platformComparison.ctaTitle') }}</h2>
           <p>{{ t('platformComparison.ctaText') }}</p>
         </div>
         <div class="comparison-close__actions">
@@ -481,7 +491,7 @@ useHead(() => ({
   gap: 8px;
   margin-bottom: 18px;
   color: var(--cu-primary-ink);
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 800;
   letter-spacing: 0.08em;
 }
@@ -495,7 +505,7 @@ useHead(() => ({
   max-width: 68ch;
   margin: 24px 0 0;
   color: var(--comparison-muted);
-  font-size: clamp(1rem, 1.8vw, 1.22rem);
+  font-size: var(--cu-font-lead);
   line-height: 1.65;
 }
 
@@ -513,7 +523,7 @@ useHead(() => ({
   max-width: 70ch;
   margin-top: 22px;
   color: var(--comparison-muted);
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.55;
 }
 
@@ -548,9 +558,6 @@ useHead(() => ({
 
 .audit-ledger h2 {
   margin: 24px 0 10px;
-  font-size: clamp(1.55rem, 3vw, 2.15rem);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
 }
 
 .audit-ledger > p {
@@ -587,14 +594,11 @@ useHead(() => ({
   gap: 8px;
   align-items: center;
   color: var(--comparison-muted);
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
 }
 
 .section-heading h2 {
   margin: 0;
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
 }
 
 .section-heading p {
@@ -643,7 +647,7 @@ useHead(() => ({
 .platform-score > strong {
   display: block;
   margin-top: 14px;
-  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-size: var(--cu-font-page);
   line-height: 1;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
@@ -658,7 +662,7 @@ useHead(() => ({
   min-height: 42px;
   margin: 16px 0 0;
   color: var(--comparison-muted);
-  font-size: 0.83rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
 }
 
@@ -702,7 +706,7 @@ useHead(() => ({
 .comparison-grid__header > div {
   padding: 15px 14px;
   border-right: 1px solid var(--comparison-line);
-  font-size: 0.77rem;
+  font-size: var(--cu-font-label);
   font-weight: 800;
 }
 
@@ -728,7 +732,7 @@ useHead(() => ({
 .criterion-evidence p {
   margin: 7px 0 0;
   color: var(--comparison-muted);
-  font-size: 0.81rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.55;
 }
 
@@ -772,7 +776,7 @@ useHead(() => ({
 }
 
 .status-cell strong {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
 }
 
 .status-cell__platform {
@@ -810,13 +814,13 @@ useHead(() => ({
 
 .platform-profile__index {
   color: var(--cu-primary-ink);
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 800;
 }
 
 .platform-profile h3 {
   margin: 0 0 4px;
-  font-size: 1.3rem;
+  font-size: var(--cu-font-title);
 }
 
 .platform-profile strong {
@@ -865,7 +869,6 @@ useHead(() => ({
 
 .honest-gap h2 {
   margin: 0 0 7px;
-  font-size: 1.25rem;
 }
 
 .honest-gap p {
@@ -903,7 +906,7 @@ useHead(() => ({
 
 .source-register h3 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: var(--cu-font-title);
 }
 
 .source-register > p {
@@ -927,7 +930,7 @@ useHead(() => ({
 
 .source-register__groups strong {
   margin-bottom: 3px;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
 }
 
 .source-register__groups a {
@@ -956,8 +959,6 @@ useHead(() => ({
 .comparison-close h2 {
   margin: 0;
   color: white;
-  font-size: clamp(1.65rem, 3vw, 2.45rem);
-  letter-spacing: -0.025em;
 }
 
 .comparison-close p {

@@ -1,6 +1,6 @@
 <template>
   <VCard variant="elevated" class="why-today-card pa-5" :class="moodClass" elevation="4">
-    <h2 class="text-h6 font-weight-bold d-flex align-center ga-2 mb-4">
+    <h2 class="cu-block-title d-flex align-center ga-2 mb-4">
       <VIcon size="20" color="primary" icon="mdi-help-circle-outline" />
       {{ t('porQueDolar.todayTitle') }}
     </h2>

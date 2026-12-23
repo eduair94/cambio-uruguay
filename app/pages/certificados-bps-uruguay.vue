@@ -23,7 +23,7 @@
 
     <!-- Los dos certificados -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuál es cuál</h2>
+      <h2 class="cu-section-title mb-2">Cuál es cuál</h2>
       <p class="section-intro mb-5">
         La diferencia no es de trámite, es de qué acredita cada uno: uno dice que estás al día, el
         otro que no debés nada a la fecha del acto que lo motiva.
@@ -51,7 +51,7 @@
 
     <!-- Los actos que exigen el especial -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         Los {{ BPS_SPECIAL_OPERATIONS.length }} actos que exigen el certificado especial
       </h2>
       <p class="section-intro mb-5">
@@ -71,7 +71,7 @@
 
     <!-- Los plazos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los plazos, en números</h2>
+      <h2 class="cu-section-title mb-2">Los plazos, en números</h2>
       <p class="section-intro mb-5">
         Cada uno sale de una página distinta del BPS o del portal de trámites; abajo están todas.
       </p>
@@ -88,7 +88,7 @@
 
     <!-- El costo -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué cuesta</h2>
+      <h2 class="cu-section-title mb-2">Qué cuesta</h2>
       <VCard variant="flat" class="cost-card pa-5 pa-md-6">
         <p class="mb-3">
           Un <strong>timbre profesional</strong>, y no se paga aparte: el BPS aclara que «la
@@ -108,7 +108,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-5">Preguntas frecuentes</h2>
       <FaqPanels :items="BPS_CERTIFICATE_FAQ" />
     </section>
 
@@ -260,7 +260,7 @@ useHead(() => ({
 
 <style scoped>
 .lead {
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.7;
   max-width: 72ch;
 }
@@ -281,7 +281,7 @@ useHead(() => ({
 
 .cert-h {
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 
 .cert-quote {
@@ -317,7 +317,7 @@ useHead(() => ({
 }
 
 .term-n {
-  font-size: 2rem;
+  font-size: var(--cu-font-content);
   font-weight: 800;
   line-height: 1.1;
   color: var(--cu-primary-ink);

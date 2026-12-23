@@ -6,7 +6,7 @@
         <h1 class="cu-page-title mb-3">
           {{ t('welcome') }}
         </h1>
-        <h2 class="text-h6 mb-3 text-medium-emphasis">
+        <h2 class="cu-block-title mb-3 text-medium-emphasis">
           {{ t('subtitle') }}
         </h2>
       </header>
@@ -174,7 +174,7 @@
       <div class="d-flex align-start ga-3">
         <VIcon color="info" size="28">mdi-scale-balance</VIcon>
         <div>
-          <h2 id="preferential-methodology-title" class="text-h6 font-weight-bold mb-2">
+          <h2 id="preferential-methodology-title" class="cu-block-title mb-2">
             {{ t('preferentialRates.methodologyTitle') }}
           </h2>
           <p class="text-body-2 text-medium-emphasis mb-3">

@@ -42,7 +42,7 @@
 
           <!-- 1. Lo que está abierto hoy -->
           <section class="mb-8" aria-labelledby="calendario-title">
-            <h2 id="calendario-title" class="text-h5 font-weight-bold mb-3">
+            <h2 id="calendario-title" class="cu-section-title mb-3">
               Qué está abierto, y desde cuándo
             </h2>
             <p class="text-body-1 retiree-prose mb-4">
@@ -79,7 +79,7 @@
 
           <!-- 2. El préstamo social del BPS -->
           <section class="mb-8" aria-labelledby="bps-title">
-            <h2 id="bps-title" class="text-h5 font-weight-bold mb-3">El préstamo social del BPS</h2>
+            <h2 id="bps-title" class="cu-section-title mb-3">El préstamo social del BPS</h2>
             <p class="text-body-1 retiree-prose mb-4">
               Es un préstamo en efectivo que el propio BPS le da a quien cobra una pasividad suya, y
               la cuota se descuenta del recibo. Presta hasta {{ maxHaberes }} haberes nominales
@@ -281,7 +281,7 @@
 
           <!-- 3. El BROU -->
           <section class="mb-8" aria-labelledby="brou-title">
-            <h2 id="brou-title" class="text-h5 font-weight-bold mb-3">
+            <h2 id="brou-title" class="cu-section-title mb-3">
               El BROU: la línea con retención de todo el año
             </h2>
             <p class="text-body-1 retiree-prose mb-4">
@@ -359,7 +359,7 @@
 
           <!-- 4. BPS o BROU -->
           <section class="mb-8" aria-labelledby="comparar-title">
-            <h2 id="comparar-title" class="text-h5 font-weight-bold mb-3">
+            <h2 id="comparar-title" class="cu-section-title mb-3">
               ¿BPS o BROU? La cuota en el mismo pie
             </h2>
             <p class="text-body-1 retiree-prose mb-4">
@@ -408,7 +408,7 @@
 
           <!-- 5. Otras puertas -->
           <section class="mb-8" aria-labelledby="otros-title">
-            <h2 id="otros-title" class="text-h5 font-weight-bold mb-3">
+            <h2 id="otros-title" class="cu-section-title mb-3">
               Otras puertas: ANDA, cooperativas y financieras
             </h2>
             <p class="text-body-1 retiree-prose mb-4">
@@ -455,7 +455,7 @@
 
           <!-- 6. Cuánto te pueden descontar -->
           <section class="mb-8" aria-labelledby="descuento-title">
-            <h2 id="descuento-title" class="text-h5 font-weight-bold mb-3">
+            <h2 id="descuento-title" class="cu-section-title mb-3">
               Cuánto te pueden descontar de la jubilación
             </h2>
             <p class="text-body-1 retiree-prose mb-4">
@@ -520,9 +520,7 @@
 
           <!-- 7. Errores -->
           <section class="mb-8" aria-labelledby="errores-title">
-            <h2 id="errores-title" class="text-h5 font-weight-bold mb-3">
-              Errores que salen caros
-            </h2>
+            <h2 id="errores-title" class="cu-section-title mb-3">Errores que salen caros</h2>
             <VCard
               v-for="mistake in mistakes"
               :key="mistake.id"
@@ -536,7 +534,7 @@
 
           <!-- 8. Estafas -->
           <section class="mb-8" aria-labelledby="estafas-title">
-            <h2 id="estafas-title" class="text-h5 font-weight-bold mb-3">
+            <h2 id="estafas-title" class="cu-section-title mb-3">
               Cómo reconocer un préstamo trucho
             </h2>
             <p class="text-body-1 retiree-prose mb-3">
@@ -580,7 +578,7 @@
 
           <!-- 9. Lo que no publicamos -->
           <section class="mb-8" aria-labelledby="no-publicamos-title">
-            <h2 id="no-publicamos-title" class="text-h5 font-weight-bold mb-3">
+            <h2 id="no-publicamos-title" class="cu-section-title mb-3">
               Lo que acá no vas a encontrar
             </h2>
             <p class="text-body-1 retiree-prose mb-4">
@@ -599,13 +597,13 @@
           <AdSlot placement="in-article" class="mb-6" />
           <!-- 10. Preguntas frecuentes -->
           <section class="mb-8" aria-labelledby="faq-title">
-            <h2 id="faq-title" class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 id="faq-title" class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
           <!-- 11. Herramientas -->
           <section class="mb-8" aria-labelledby="herramientas-title">
-            <h2 id="herramientas-title" class="text-h6 font-weight-bold mb-3">
+            <h2 id="herramientas-title" class="cu-block-title mb-3">
               Herramientas y páginas que siguen
             </h2>
             <RowList>
@@ -630,7 +628,7 @@
 
           <!-- 12. Fuentes -->
           <section class="mb-4" aria-labelledby="fuentes-title">
-            <h2 id="fuentes-title" class="text-h5 font-weight-bold mb-3">Fuentes</h2>
+            <h2 id="fuentes-title" class="cu-section-title mb-3">Fuentes</h2>
             <ul class="retiree-list mb-4">
               <li v-for="source in sources" :key="source.id">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
@@ -944,7 +942,7 @@ useHead(() => ({
 
 <style scoped>
 .retiree-lead {
-  font-size: 1.0625rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.7;
 }
 

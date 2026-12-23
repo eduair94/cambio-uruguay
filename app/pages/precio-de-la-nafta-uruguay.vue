@@ -29,7 +29,7 @@
     </header>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Precios vigentes por producto</h2>
+      <h2 class="cu-section-title mb-3">Precios vigentes por producto</h2>
       <div class="table-wrap">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
@@ -65,7 +65,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Cuándo cambia el precio</h2>
+      <h2 class="cu-section-title mb-3">Cuándo cambia el precio</h2>
       <p v-if="nextMonth" class="mb-2" style="max-width: 68ch">
         El próximo cambio posible es el <strong>1.º de {{ nextMonth }}</strong
         >.
@@ -79,7 +79,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Histórico mensual</h2>
+      <h2 class="cu-section-title mb-3">Histórico mensual</h2>
       <div class="chart-wrap">
         <ClientOnly>
           <LineChart
@@ -130,7 +130,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Cómo se fija el precio</h2>
+      <h2 class="cu-section-title mb-3">Cómo se fija el precio</h2>
       <div v-for="s in howItWorks" :key="s.heading" class="mb-4">
         <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ s.heading }}</h3>
         <p class="text-body-2" style="max-width: 68ch">{{ s.body }}</p>
@@ -144,7 +144,7 @@
     </PageSources>
 
     <section>
-      <h2 class="text-h5 font-weight-bold mb-3">Seguir leyendo</h2>
+      <h2 class="cu-section-title mb-3">Seguir leyendo</h2>
       <RowList>
         <RowItem v-for="l in related" :key="l.to" :to="localePath(l.to)">{{ l.label }}</RowItem>
       </RowList>
@@ -464,7 +464,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;

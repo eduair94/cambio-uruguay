@@ -133,7 +133,11 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           @select="params => update(motoNormalizeQuery(params))"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
-          <h2 id="motos-resultados" class="results-title motos-anchor" aria-live="polite">
+          <h2
+            id="motos-resultados"
+            class="cu-block-title results-title motos-anchor"
+            aria-live="polite"
+          >
             <template v-if="searching">Buscando avisos…</template>
             <template v-else>
               {{ payload.total.toLocaleString('es-UY') }}
@@ -865,8 +869,6 @@ useHead(() => ({
 }
 .results-title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 500;
 }
 .sort-select {
   max-width: 240px;

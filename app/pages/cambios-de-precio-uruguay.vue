@@ -34,7 +34,7 @@ FORM: página de lectura; sin filtros ni estado que el visitante edite.
     <template v-else>
       <!-- ── Contadores ─────────────────────────────────────────────────── -->
       <section class="page-section" aria-labelledby="resumen-title">
-        <h2 id="resumen-title" class="section-heading mb-3">Cuánto se movió</h2>
+        <h2 id="resumen-title" class="cu-block-title mb-3">Cuánto se movió</h2>
         <VTable class="cu-mobile-cards" density="compact">
           <thead>
             <tr>
@@ -81,7 +81,7 @@ FORM: página de lectura; sin filtros ni estado que el visitante edite.
         class="page-section"
         :aria-labelledby="`${group.vertical}-title`"
       >
-        <h2 :id="`${group.vertical}-title`" class="section-heading mb-1">
+        <h2 :id="`${group.vertical}-title`" class="cu-block-title mb-1">
           {{ PRICE_CHANGE_VERTICAL_LABEL[group.vertical] }}
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
@@ -144,7 +144,7 @@ FORM: página de lectura; sin filtros ni estado que el visitante edite.
 
     <!-- ── Cómo se mide ───────────────────────────────────────────────────── -->
     <section class="page-section" aria-labelledby="metodo-title">
-      <h2 id="metodo-title" class="section-heading mb-3">Cómo lo medimos</h2>
+      <h2 id="metodo-title" class="cu-block-title mb-3">Cómo lo medimos</h2>
       <ul class="method-list text-body-2">
         <li>
           <strong>Un cambio es del aviso, no del mercado.</strong> Comparamos el precio de hoy de un
@@ -291,10 +291,7 @@ useHead(() => ({
 .page-section {
   margin-bottom: var(--cu-section-gap);
 }
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 700;
-}
+
 .cell-title {
   font-weight: 600;
   max-width: 420px;
@@ -302,7 +299,7 @@ useHead(() => ({
 .cell-seller {
   display: block;
   font-weight: 400;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.75;
 }
 .is-down {

@@ -724,7 +724,6 @@ useHead({
   margin-top: var(--cu-section-gap);
 }
 .compare-section__title {
-  letter-spacing: -0.01em;
   margin-bottom: 8px;
 }
 .compare-section__lead {

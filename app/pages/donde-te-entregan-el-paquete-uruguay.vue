@@ -27,7 +27,7 @@
 
     <!-- Selector: canal + momento -->
     <section class="mb-8" aria-label="Tu situación">
-      <h2 class="section-heading mb-1">Contame tu envío</h2>
+      <h2 class="cu-block-title mb-1">Contame tu envío</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Las opciones cambian según por dónde entra y en qué momento estás.
       </p>
@@ -104,7 +104,7 @@
 
     <!-- Opciones para ese canal -->
     <section v-if="answer.options.length" class="mb-8" aria-label="Vías de entrega">
-      <h2 class="section-heading mb-1">Las vías que existen</h2>
+      <h2 class="cu-block-title mb-1">Las vías que existen</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Para {{ DELIVERY_CHANNEL_LABEL[channel].toLowerCase() }}.
       </p>
@@ -128,7 +128,7 @@
 
     <!-- El riesgo que nadie cuenta -->
     <section class="mb-8" aria-label="Lo que te hace perder la franquicia">
-      <h2 class="section-heading mb-1">Cuidado con tocar el nombre o la dirección</h2>
+      <h2 class="cu-block-title mb-1">Cuidado con tocar el nombre o la dirección</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Esto es lo que convierte una pregunta de logística en una de plata.
       </p>
@@ -158,13 +158,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section v-if="faqs.length" class="mb-8" aria-label="Preguntas frecuentes">
-      <h2 class="section-heading mb-3">Preguntas frecuentes</h2>
+      <h2 class="cu-block-title mb-3">Preguntas frecuentes</h2>
       <FaqPanels :items="faqs" />
     </section>
 
     <!-- Fuentes -->
     <VCard variant="flat" class="sources-card pa-5 mb-6">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
@@ -182,7 +182,7 @@
 
     <!-- Relacionadas -->
     <VCard variant="flat" class="related pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="link in related"
@@ -363,11 +363,6 @@ useHead({
   font-weight: 700;
   color: var(--cu-primary-ink);
   margin-bottom: 4px;
-}
-
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 700;
 }
 
 .picker,

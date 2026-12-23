@@ -285,7 +285,7 @@ const imageAttrs = computed(() => ({
   border: 1px solid var(--property-card-line);
   border-radius: 12px;
   background: rgb(var(--v-theme-surface));
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.45;
   /* Declarado y no heredado: los anuncios automáticos envuelven la lista en un `text-align: center`. */
   text-align: start;
@@ -396,7 +396,7 @@ const imageAttrs = computed(() => ({
   box-shadow: 0 0 0 1px var(--property-card-line);
 }
 .property-card__photo-action .v-icon {
-  font-size: 22px;
+  font-size: 22px; /* glyph */
 }
 .property-card__main {
   display: flex;
@@ -427,7 +427,7 @@ const imageAttrs = computed(() => ({
 .property-card__title {
   max-width: 100%;
   margin-top: 4px;
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -543,7 +543,7 @@ const imageAttrs = computed(() => ({
 /* `flex`: critical.css pone en bloque los íconos de un enlace, y la flecha quedaba 3 px más abajo. */
 .property-card__actions .v-icon {
   display: flex;
-  font-size: 22px;
+  font-size: 22px; /* glyph */
 }
 .property-card__after {
   position: relative;

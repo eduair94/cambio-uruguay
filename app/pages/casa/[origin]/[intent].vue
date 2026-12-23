@@ -59,7 +59,7 @@
                 :key="branch.slug"
                 class="casa-branch cu-panel mb-5"
               >
-                <h2 class="text-h6 font-weight-bold mb-1">
+                <h2 class="cu-block-title mb-1">
                   <NuxtLink :to="localePath(`/sucursal/${branch.slug}`)" class="casa-link cu-link">
                     {{ branch.addressLabel }}
                   </NuxtLink>
@@ -142,9 +142,7 @@
           <!-- OPINIONES -->
           <template v-else-if="intent === 'opiniones'">
             <section class="mb-8">
-              <h2 class="text-h5 font-weight-bold mb-3">
-                Qué se puede verificar de {{ facts.name }}
-              </h2>
+              <h2 class="cu-section-title mb-3">Qué se puede verificar de {{ facts.name }}</h2>
               <p class="text-body-1 casa-prose mb-3">
                 Una opinión suelta en internet no dice mucho. Estos son los datos comprobables:
                 cuántas reseñas públicas tiene, si figura en el registro del Banco Central, cuántos
@@ -197,7 +195,7 @@
             </section>
 
             <section class="mb-8">
-              <h2 class="text-h5 font-weight-bold mb-3">Está o no habilitada</h2>
+              <h2 class="cu-section-title mb-3">Está o no habilitada</h2>
               <p class="text-body-1 casa-prose">
                 En Uruguay las casas de cambio y los bancos están bajo la supervisión del Banco
                 Central. Que una institución figure en ese registro no garantiza que te den el mejor
@@ -231,7 +229,7 @@
             </section>
 
             <section class="mb-8">
-              <h2 class="text-h5 font-weight-bold mb-3">Cómo leer las reseñas</h2>
+              <h2 class="cu-section-title mb-3">Cómo leer las reseñas</h2>
               <p class="text-body-1 casa-prose">
                 Las reseñas de una casa de cambio miden sobre todo la atención: la cola, el trato,
                 si había billetes chicos. Casi nunca miden el precio, que es lo que más te cuesta
@@ -304,7 +302,7 @@
             </section>
 
             <section class="mb-8">
-              <h2 class="text-h5 font-weight-bold mb-3">Cuánto te llevás por montos habituales</h2>
+              <h2 class="cu-section-title mb-3">Cuánto te llevás por montos habituales</h2>
               <p class="text-body-2 text-medium-emphasis mb-3">
                 Cuentas hechas con la cotización de {{ facts.name }} de hoy, sin comisiones. Sirven
                 para dimensionar: el monto exacto te lo confirma el mostrador.
@@ -328,7 +326,7 @@
             </section>
 
             <section v-if="facts.branches.length" class="mb-8">
-              <h2 class="text-h5 font-weight-bold mb-3">Dónde cambiarla</h2>
+              <h2 class="cu-section-title mb-3">Dónde cambiarla</h2>
               <p class="text-body-1 casa-prose mb-3">
                 {{ facts.name }} atiende en {{ facts.branches.length }}
                 {{ facts.branches.length === 1 ? 'local' : 'locales' }}{{ whereSuffix }}. En monedas
@@ -398,7 +396,7 @@
             </section>
 
             <section class="mb-8">
-              <h2 class="text-h5 font-weight-bold mb-3">
+              <h2 class="cu-section-title mb-3">
                 Dónde {{ isBuying ? 'comprar' : 'vender' }} en {{ facts.name }}
               </h2>
               <p class="text-body-1 casa-prose mb-3">
@@ -430,7 +428,7 @@
             </section>
 
             <section class="mb-8">
-              <h2 class="text-h5 font-weight-bold mb-3">Antes de ir</h2>
+              <h2 class="cu-section-title mb-3">Antes de ir</h2>
               <ul class="casa-bullets">
                 <li v-for="(tip, i) in operationTips" :key="i">{{ tip }}</li>
               </ul>
@@ -438,7 +436,7 @@
           </template>
 
           <VCard variant="flat" class="cu-panel pa-5">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
+            <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip :to="localePath(brandPath)" color="primary" variant="tonal" size="small" link>
                 <VIcon start size="small">mdi-bank-outline</VIcon>

@@ -30,7 +30,7 @@
 
     <!-- Scenario picker -->
     <section class="mb-8" aria-label="¿Qué te pasó?">
-      <h2 class="section-heading mb-1">¿Qué te pasó?</h2>
+      <h2 class="cu-block-title mb-1">¿Qué te pasó?</h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
         Hay {{ CONSUMER_SCENARIOS.length }} rutas de reclamo. Elegí la que mejor describa el
         problema; el diagnóstico y la plantilla se actualizan juntos.
@@ -125,7 +125,7 @@
 
     <!-- Reclamo template -->
     <section v-if="active" class="mb-8">
-      <h2 class="section-heading mb-3">{{ delivery.heading }}</h2>
+      <h2 class="cu-block-title mb-3">{{ delivery.heading }}</h2>
       <!-- La bajada dice a dónde va lo generado, y no siempre es al comercio: si el remedio elegido
            es concursal, el documento se presenta en el Juzgado (Ley 18.387 art. 95) y ahí la bajada
            pasa a ser una advertencia, no una instrucción de envío. -->
@@ -205,7 +205,7 @@
 
     <!-- Rights -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Qué te da la Ley 17.250</h2>
+      <h2 class="cu-block-title mb-1">Qué te da la Ley 17.250</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         {{ CONSUMER_RIGHTS.length }} reglas que cubren productos, servicios y contenido digital.
       </p>
@@ -239,7 +239,7 @@
         <div class="d-flex align-start ga-3 mb-4">
           <VIcon color="warning" size="28">mdi-information-outline</VIcon>
           <div>
-            <h2 class="section-heading mb-1">Cuándo no aplica el arrepentimiento de 5 días</h2>
+            <h2 class="cu-block-title mb-1">Cuándo no aplica el arrepentimiento de 5 días</h2>
             <p class="text-body-2 text-medium-emphasis mb-0">
               El art. 16-BIS enumera estas excepciones. Que no haya retracto
               <strong>no elimina</strong> el reclamo por defecto, publicidad engañosa o
@@ -255,7 +255,7 @@
 
     <!-- Escalation ladder -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Cómo reclamar, paso a paso</h2>
+      <h2 class="cu-block-title mb-1">Cómo reclamar, paso a paso</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Primero al comercio; si no responde, gratis ante Defensa del Consumidor del MEF.
       </p>
@@ -323,7 +323,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="mb-8">
-      <h2 class="section-heading mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-block-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="CONSUMER_FAQS" />
     </section>
 
@@ -332,9 +332,7 @@
       <VCard variant="flat" class="share-card pa-5 pa-sm-6">
         <div class="d-flex align-center ga-2 mb-2">
           <VIcon color="primary">mdi-share-variant-outline</VIcon>
-          <h2 class="text-subtitle-1 font-weight-bold mb-0">
-            ¿Le pasó a alguien? Pasale la respuesta
-          </h2>
+          <h2 class="cu-block-title mb-0">¿Le pasó a alguien? Pasale la respuesta</h2>
         </div>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Respuesta lista para pegar en Reddit, Instagram o un grupo de WhatsApp: cita la ley y
@@ -380,7 +378,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="sources-card pa-5 mb-6">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas y fuentes oficiales, sin intermediarios
       </h2>
@@ -593,11 +591,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-}
-
 /* Key figures */
 .figures {
   display: grid;
@@ -614,7 +607,7 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.04);
 }
 .figure-value {
-  font-size: 0.98rem;
+  font-size: var(--cu-font-body);
   font-weight: 800;
   line-height: 1.25;
   color: var(--cu-primary-ink);
@@ -648,7 +641,7 @@ useHead(() => ({
 }
 .scenario-group-heading p {
   margin: 1px 0 0;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.45;
   opacity: 0.68;
 }
@@ -684,7 +677,7 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.08);
 }
 .scenario-label {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   font-weight: 700;
   line-height: 1.35;
 }
@@ -711,7 +704,7 @@ useHead(() => ({
   border-radius: 12px;
 }
 .reply-text {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.65;
 }
 .verdict-answer {
@@ -732,7 +725,7 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 .block-list--clock li {
@@ -741,19 +734,19 @@ useHead(() => ({
 .articles {
   margin: 0;
   padding-left: 18px;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.75;
   line-height: 1.6;
 }
 
 /* Rights */
 .right-title {
-  font-size: 0.98rem;
+  font-size: var(--cu-font-body);
   font-weight: 800;
   line-height: 1.35;
 }
 .right-plain {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   opacity: 0.9;
 }
@@ -766,7 +759,7 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.06);
 }
 .builder-title {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   font-weight: 800;
 }
 .builder-caption {
@@ -777,7 +770,7 @@ useHead(() => ({
 }
 .letter-text {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;
@@ -804,7 +797,7 @@ useHead(() => ({
 
 /* Ladder */
 .step-detail {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   opacity: 0.9;
 }
@@ -840,11 +833,11 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .src-pub {
   opacity: 0.7;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
 }
 
 @media (max-width: 600px) {

@@ -88,7 +88,7 @@
       </VRow>
 
       <!-- 5. Qué mirar primero -->
-      <h2 class="text-h6 mb-1">Qué mirar primero</h2>
+      <h2 class="cu-block-title mb-1">Qué mirar primero</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Las señales que encontraron páginas, de la más grave a la menos. Cada una dice con qué
         números se disparó; el umbral está escrito abajo de su tabla.
@@ -219,7 +219,7 @@
 
       <!-- 6. Todavía sin datos -->
       <template v-if="waiting.length">
-        <h2 class="text-h6 mb-1">Todavía sin datos</h2>
+        <h2 class="cu-block-title mb-1">Todavía sin datos</h2>
         <p class="text-body-2 text-medium-emphasis mb-2">
           Señales que no pueden afirmar nada hoy. Ninguna convierte la falta de datos en "no hay
           problema".
@@ -248,7 +248,7 @@
       </template>
 
       <!-- 7. Una página -->
-      <h2 id="una-pagina" class="text-h6 mb-1">Una página</h2>
+      <h2 id="una-pagina" class="cu-block-title mb-1">Una página</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Todo lo que dicen las fuentes de una ruta, y en qué señales aparece. Se puede escribir una
         ruta o pegar una URL.
@@ -313,7 +313,7 @@
       <div v-else class="mb-8" />
 
       <!-- 8. Páginas -->
-      <h2 class="text-h6 mb-3">Páginas</h2>
+      <h2 class="cu-block-title mb-3">Páginas</h2>
       <div class="d-flex flex-wrap ga-2 mb-2">
         <VTextField
           v-model="query"
@@ -473,7 +473,7 @@
       </div>
 
       <!-- 9. Fuentes -->
-      <h2 class="text-h6 mb-1">Fuentes</h2>
+      <h2 class="cu-block-title mb-1">Fuentes</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Cada fuente corre por separado: una caída conserva sus datos anteriores con su fecha vieja,
         y una inactiva dice qué le falta.

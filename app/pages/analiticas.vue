@@ -36,7 +36,7 @@
     <VCard class="analytics-panel analytics-filter-panel pa-4 pa-md-6 mb-5" variant="flat">
       <div class="d-flex align-center justify-space-between ga-3 flex-wrap mb-4">
         <div>
-          <h2 class="text-h6 font-weight-bold mb-1">{{ t('rateAnalytics.filtersTitle') }}</h2>
+          <h2 class="cu-block-title mb-1">{{ t('rateAnalytics.filtersTitle') }}</h2>
           <p class="text-body-2 text-medium-emphasis mb-0">
             {{ t('rateAnalytics.filtersSubtitle') }}
           </p>
@@ -233,7 +233,7 @@
       <VCard class="analytics-panel pa-4 pa-md-6 mb-5" variant="flat">
         <div class="d-flex align-center justify-space-between ga-3 flex-wrap mb-4">
           <div>
-            <h2 class="text-h6 font-weight-bold mb-1">
+            <h2 class="cu-block-title mb-1">
               {{ t('rateAnalytics.ratesChart') }}
             </h2>
             <p class="text-body-2 text-medium-emphasis mb-0">
@@ -493,7 +493,7 @@
       </VCard>
 
       <VCard class="analytics-panel pa-4 pa-md-6 mb-5" variant="flat">
-        <h2 class="text-h6 font-weight-bold mb-1">
+        <h2 class="cu-block-title mb-1">
           {{ t('rateAnalytics.powerChart') }}
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
@@ -520,7 +520,7 @@
           class="analytics-table-heading d-flex align-center justify-space-between ga-3 flex-wrap mb-4"
         >
           <div>
-            <h2 class="text-h6 font-weight-bold mb-1">
+            <h2 class="cu-block-title mb-1">
               {{ t('rateAnalytics.tableTitle') }}
             </h2>
             <p class="text-body-2 text-medium-emphasis mb-0">
@@ -1172,7 +1172,7 @@ defineOgImageComponent('Cambio', {
 
 .analytics-hero__board span {
   color: rgba(231, 250, 246, 0.68);
-  font-size: 0.62rem;
+  font-size: var(--cu-font-label);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1183,7 +1183,7 @@ defineOgImageComponent('Cambio', {
   margin-top: 4px;
   color: #fff;
   font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1257,7 +1257,7 @@ defineOgImageComponent('Cambio', {
   overflow: hidden;
   margin-top: 3px;
   font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
-  font-size: clamp(1rem, 1.8vw, 1.32rem);
+  font-size: var(--cu-font-lead);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
@@ -1302,7 +1302,7 @@ defineOgImageComponent('Cambio', {
   border-radius: 12px;
   background: rgba(var(--v-theme-warning), 0.08);
   color: rgb(var(--v-theme-on-surface));
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
 }
 
@@ -1342,7 +1342,7 @@ defineOgImageComponent('Cambio', {
 .series-reference__table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1448,7 +1448,7 @@ defineOgImageComponent('Cambio', {
   border: 1px solid rgba(var(--v-theme-primary), 0.24);
   border-radius: 4px;
   color: var(--cu-primary-ink);
-  font-size: 0.62rem;
+  font-size: var(--cu-font-label);
   font-weight: 700;
   vertical-align: middle;
 }
@@ -1478,7 +1478,7 @@ defineOgImageComponent('Cambio', {
   }
 
   .analytics-hero__board span {
-    font-size: 0.55rem;
+    font-size: var(--cu-font-label);
     letter-spacing: 0.06em;
   }
 
@@ -1506,7 +1506,7 @@ defineOgImageComponent('Cambio', {
   }
 
   .market-summary__value {
-    font-size: 1.08rem;
+    font-size: var(--cu-font-lead);
   }
 
   .analytics-actions .v-btn {
@@ -1630,7 +1630,7 @@ defineOgImageComponent('Cambio', {
     border-radius: 8px;
     background: rgba(var(--v-theme-warning), 0.16);
     color: var(--cu-warning-ink);
-    font-size: 0.65rem;
+    font-size: var(--cu-font-label);
     font-weight: 800;
   }
 }
@@ -1663,7 +1663,7 @@ defineOgImageComponent('Cambio', {
   .series-reference__table tbody .series-reference__name {
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 0.82rem;
+    font-size: var(--cu-font-meta);
   }
 
   .series-reference__table tbody .series-reference__actions-cell {

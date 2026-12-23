@@ -60,7 +60,7 @@
     </header>
 
     <section id="autos" class="mt-8">
-      <h2 class="text-h5 mb-2">Los mismos doce autos</h2>
+      <h2 class="cu-section-title mb-2">Los mismos doce autos</h2>
       <p class="text-body-1 mb-3">
         Para cada auto tomamos el rango que {{ VALUATION_REFERENCE.name }} publicaba en su página de
         ese modelo y año, con los kilómetros que esa página da como típicos, y le pedimos a nuestro
@@ -104,7 +104,7 @@
     </section>
 
     <section id="metodo" class="cu-gap-above">
-      <h2 class="text-h5 mb-2">Por qué no dan exactamente lo mismo</h2>
+      <h2 class="cu-section-title mb-2">Por qué no dan exactamente lo mismo</h2>
       <p class="text-body-1 mb-3">
         Lo que sigue del método de {{ VALUATION_REFERENCE.name }} es lo que publica en su
         <a :href="VALUATION_REFERENCE.methodUrl" v-bind="NEW_TAB">página de fuentes y metodología</a
@@ -129,7 +129,7 @@
     </section>
 
     <section id="prueba" class="cu-gap-above">
-      <h2 class="text-h5 mb-2">La prueba: los dos métodos sobre los mismos avisos</h2>
+      <h2 class="cu-section-title mb-2">La prueba: los dos métodos sobre los mismos avisos</h2>
       <p class="text-body-1 mb-3">
         Doce ejemplos muestran, no prueban. Para saber qué método se acerca más tomamos los
         {{ grouped(VALUATION_BACKTEST.adverts) }} avisos limpios de nuestro directorio y tasamos
@@ -210,7 +210,7 @@
     </section>
 
     <section id="veredicto" class="cu-gap-above">
-      <h2 class="text-h5 mb-2">«Caro» no significa lo mismo en las dos</h2>
+      <h2 class="cu-section-title mb-2">«Caro» no significa lo mismo en las dos</h2>
       <p class="text-body-1 mb-3">
         {{ VALUATION_REFERENCE.name }} llama justo a todo lo que cae en la mitad central de los
         avisos y un poco más: «{{ VALUATION_REFERENCE.verdictQuote }}» Nosotros comparamos contra el
@@ -246,7 +246,7 @@
     </section>
 
     <section id="patente" class="cu-gap-above">
-      <h2 class="text-h5 mb-2">La patente: acá sí hay una diferencia de fondo</h2>
+      <h2 class="cu-section-title mb-2">La patente: acá sí hay una diferencia de fondo</h2>
       <p class="text-body-1 mb-3">
         Las dos estiman la patente con el valor del auto en los avisos, porque el aforo oficial de
         cada vehículo sólo se ve con la matrícula y el padrón. Pero aplican la tasa sobre cosas
@@ -405,7 +405,7 @@
     </section>
 
     <section id="costos" class="cu-gap-above">
-      <h2 class="text-h5 mb-2">Cuánto cuesta tenerlo, renglón por renglón</h2>
+      <h2 class="cu-section-title mb-2">Cuánto cuesta tenerlo, renglón por renglón</h2>
       <p class="text-body-1 mb-3">
         El total mensual de las dos páginas no es comparable sin abrirlo: el suyo incluye un seguro
         voluntario y la pérdida de valor; el nuestro separa lo que sale del bolsillo de lo que se
@@ -450,7 +450,7 @@
     </section>
 
     <section id="motos" class="cu-gap-above">
-      <h2 class="text-h5 mb-2">Motos: las dos trabajan con muy pocos avisos</h2>
+      <h2 class="cu-section-title mb-2">Motos: las dos trabajan con muy pocos avisos</h2>
       <p class="text-body-1 mb-3">
         De motos hay unas 1.200 publicadas, repartidas en cientos de modelos. En la página de cada
         modelo, {{ VALUATION_REFERENCE.name }} publica la mediana de cada año con los avisos que
@@ -496,7 +496,7 @@
     </section>
 
     <section id="mejor" class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Qué hace mejor cada una</h2>
+      <h2 class="cu-section-title mb-3">Qué hace mejor cada una</h2>
       <VRow>
         <VCol cols="12" md="6">
           <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ VALUATION_REFERENCE.name }}</h3>
@@ -514,7 +514,7 @@
     </section>
 
     <section id="cambios" class="cu-gap-above">
-      <h2 class="text-h5 mb-2">Qué cambiamos en la nuestra después de comparar</h2>
+      <h2 class="cu-section-title mb-2">Qué cambiamos en la nuestra después de comparar</h2>
       <p class="text-body-1 mb-3">
         Comparar sirvió sobre todo para encontrar lo que hacíamos peor. Tres cosas ya están
         cambiadas, cada una con su medición:
@@ -539,7 +539,7 @@
     </section>
 
     <section id="como" class="cu-gap-above">
-      <h2 class="text-h5 mb-2">Cómo se hizo esta comparación</h2>
+      <h2 class="cu-section-title mb-2">Cómo se hizo esta comparación</h2>
       <ul class="text-body-1 pl-5 mb-0">
         <li>
           Los números de {{ VALUATION_REFERENCE.name }} se leyeron el {{ capturedOn }} de sus
@@ -575,7 +575,7 @@
     />
 
     <section class="cu-gap-above">
-      <h2 class="text-h6 mb-2">Probalas vos</h2>
+      <h2 class="cu-block-title mb-2">Probalas vos</h2>
       <ul class="text-body-1 pl-5 mb-0">
         <li v-for="tool in VALUATION_COMPARISON_TOOLS" :key="tool.to">
           <NuxtLink :to="localePath(tool.to)">{{ tool.label }}</NuxtLink>

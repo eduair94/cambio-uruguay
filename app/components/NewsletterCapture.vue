@@ -19,7 +19,7 @@
         <div class="nl-capture-head d-flex align-start ga-3">
           <VIcon color="primary" size="28">mdi-email-fast-outline</VIcon>
           <div class="nl-capture-text">
-            <h2 class="text-subtitle-1 font-weight-bold mb-1">{{ t('capture.title') }}</h2>
+            <h2 class="cu-block-title mb-1">{{ t('capture.title') }}</h2>
             <p class="text-body-2 text-medium-emphasis mb-0">{{ t('capture.lead') }}</p>
             <NuxtLink
               :to="localePath('/newsletter/archivo')"

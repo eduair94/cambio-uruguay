@@ -44,7 +44,7 @@
 
           <section v-for="group in visibleGroups" :key="group.key" class="mb-8">
             <div class="d-flex align-center flex-wrap ga-2 mb-3">
-              <h2 class="text-h5 font-weight-bold mb-0">{{ group.label }}</h2>
+              <h2 class="cu-section-title mb-0">{{ group.label }}</h2>
               <VChip size="x-small" variant="tonal" color="primary">
                 {{ group.branches.length }}
               </VChip>
@@ -157,7 +157,7 @@ useHead({
 }
 
 .branches-link {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .branches-link:hover {
   text-decoration: var(--cu-link-hover, underline);
@@ -181,12 +181,12 @@ useHead({
   font-size: 0.95rem;
 }
 .branch-tile-address {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.4;
   color: rgba(var(--v-theme-on-surface), 0.78);
 }
 .branch-tile-meta {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
 </style>

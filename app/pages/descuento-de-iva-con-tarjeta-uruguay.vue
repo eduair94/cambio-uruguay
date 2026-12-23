@@ -29,7 +29,7 @@
 
     <!-- Los dos regímenes -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las dos rebajas, una al lado de la otra</h2>
+      <h2 class="cu-section-title mb-2">Las dos rebajas, una al lado de la otra</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Normas distintas, alcances distintos y —lo que más confunde— medios de pago distintos. En
         cada compra corresponde una sola: no se suman.
@@ -72,7 +72,7 @@
 
     <!-- La cuenta -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Nueve puntos no son un 9 % de descuento</h2>
+      <h2 class="cu-section-title mb-2">Nueve puntos no son un 9 % de descuento</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los puntos se descuentan de la <strong>tasa</strong>, no del precio que ves en la carta. Con
         precio sin IVA <em>P</em>, el total normal es <em>P</em> × 1,{{ IVA_TASA_BASICA }} y el
@@ -120,7 +120,7 @@
 
     <!-- Qué mirar en el ticket -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué mirar en tu propio comprobante</h2>
+      <h2 class="cu-section-title mb-2">Qué mirar en tu propio comprobante</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El Ministerio de Economía y Finanzas señala un incumplimiento concreto y frecuente: que en
         gastronomía se aplique la rebaja general de dos puntos donde corresponde la de nueve. Con el
@@ -148,7 +148,7 @@
 
     <!-- No residentes -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si sos turista y no residís en Uruguay</h2>
+      <h2 class="cu-section-title mb-2">Si sos turista y no residís en Uruguay</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los nueve puntos generales también alcanzan a no residentes. No hay que confundirlos con el
         IVA cero del alojamiento, el Tax Free o el IVA cero de temporada.
@@ -181,13 +181,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="IVA_TARJETA_FAQ" />
     </section>
 
     <!-- Fuentes -->
     <VCard variant="flat" class="sources-card cu-surface pa-5 mb-6">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
@@ -205,7 +205,7 @@
 
     <!-- Relacionadas -->
     <VCard variant="flat" class="related cu-surface pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="link in RELATED"
@@ -427,7 +427,7 @@ useHead(() => ({
   gap: 12px;
 }
 .regime__title {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   margin-top: 0;
 }
 .regime__figure {
@@ -438,7 +438,7 @@ useHead(() => ({
   line-height: 1.1;
 }
 .regime__points {
-  font-size: 2rem;
+  font-size: var(--cu-font-content);
   font-weight: 800;
   color: var(--cu-primary-ink);
 }
@@ -460,7 +460,7 @@ useHead(() => ({
   gap: 2px;
 }
 .regime__facts dt {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 700;
@@ -469,7 +469,7 @@ useHead(() => ({
 }
 .regime__facts dd {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
 }
 .regime__facts dd.is-warn {

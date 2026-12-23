@@ -75,7 +75,7 @@
     <!-- Results -->
     <template v-if="groups.length">
       <section v-for="group in groups" :key="group.category" class="mb-6">
-        <h2 class="text-h6 font-weight-bold mb-3 apps-group-title">
+        <h2 class="cu-block-title mb-3 apps-group-title">
           <VIcon start size="small" color="primary">{{ group.icon }}</VIcon>
           {{ group.label }}
           <span class="text-caption text-grey-lighten-1 font-weight-regular ml-1">
@@ -382,7 +382,7 @@ useHead(() => ({
 }
 
 .app-desc {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.82);
 }

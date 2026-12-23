@@ -49,7 +49,7 @@
 
     <VCard v-if="!stats" variant="outlined" class="pa-6 text-center">
       <VIcon size="42" color="medium-emphasis" class="mb-3">mdi-database-clock-outline</VIcon>
-      <h2 class="text-h6 font-weight-bold mb-2">{{ t('redditStats.empty.title') }}</h2>
+      <h2 class="cu-block-title mb-2">{{ t('redditStats.empty.title') }}</h2>
       <p class="text-body-2 text-medium-emphasis mb-0">{{ t('redditStats.empty.body') }}</p>
     </VCard>
 
@@ -105,7 +105,7 @@
 
       <!-- Actividad día por día -->
       <section class="mb-6" aria-labelledby="serie-title">
-        <h2 id="serie-title" class="text-h6 font-weight-bold mb-1">
+        <h2 id="serie-title" class="cu-block-title mb-1">
           {{ t('redditStats.chart.title') }}
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-3">{{ t('redditStats.chart.subtitle') }}</p>
@@ -144,7 +144,7 @@
 
       <!-- Lo que contestó -->
       <section class="mb-6" aria-labelledby="respuestas-title">
-        <h2 id="respuestas-title" class="text-h6 font-weight-bold mb-1">
+        <h2 id="respuestas-title" class="cu-block-title mb-1">
           {{ t('redditStats.answers.title') }}
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-3">{{ t('redditStats.answers.subtitle') }}</p>
@@ -205,7 +205,7 @@
            la cuenta no está habilitada para publicar. Mientras siga así, es lo único que deja ver si
            las respuestas sirven. -->
       <section v-if="drafts.length" id="sin-enviar" class="mb-6" aria-labelledby="borradores-title">
-        <h2 id="borradores-title" class="text-h6 font-weight-bold mb-1">
+        <h2 id="borradores-title" class="cu-block-title mb-1">
           {{ t('redditStats.drafts.title') }}
           <span class="text-medium-emphasis font-weight-regular">({{ fmt(drafts.length) }})</span>
         </h2>
@@ -266,7 +266,7 @@
       <!-- Dónde y con qué -->
       <div class="two-col mb-6">
         <VCard variant="outlined" class="pa-4">
-          <h2 class="text-subtitle-1 font-weight-bold mb-3">{{ t('redditStats.subs.title') }}</h2>
+          <h2 class="cu-block-title mb-3">{{ t('redditStats.subs.title') }}</h2>
           <div v-for="row in stats.bySub" :key="row.name" class="rank-row">
             <span class="rank-name">r/{{ row.name }}</span>
             <span class="rank-bar"><i :style="{ width: share(row.count, stats.bySub) }" /></span>
@@ -275,7 +275,7 @@
         </VCard>
 
         <VCard variant="outlined" class="pa-4">
-          <h2 class="text-subtitle-1 font-weight-bold mb-3">{{ t('redditStats.pages.title') }}</h2>
+          <h2 class="cu-block-title mb-3">{{ t('redditStats.pages.title') }}</h2>
           <div v-for="row in stats.byPage" :key="row.name" class="rank-row">
             <NuxtLink :to="localePath(row.name)" class="rank-name">{{ row.name }}</NuxtLink>
             <span class="rank-bar"><i :style="{ width: share(row.count, stats.byPage) }" /></span>
@@ -286,7 +286,7 @@
 
       <!-- Por qué descarta -->
       <section class="mb-6" aria-labelledby="descartes-title">
-        <h2 id="descartes-title" class="text-h6 font-weight-bold mb-1">
+        <h2 id="descartes-title" class="cu-block-title mb-1">
           {{ t('redditStats.reasons.title') }}
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-3">{{ t('redditStats.reasons.subtitle') }}</p>
@@ -304,7 +304,7 @@
 
       <!-- Lo que falta escribir -->
       <section class="mb-6" aria-labelledby="huecos-title">
-        <h2 id="huecos-title" class="text-h6 font-weight-bold mb-1">
+        <h2 id="huecos-title" class="cu-block-title mb-1">
           {{ t('redditStats.open.title') }}
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-3">{{ t('redditStats.open.subtitle') }}</p>
@@ -326,7 +326,7 @@
 
       <!-- Las reglas -->
       <section class="mb-2" aria-labelledby="reglas-title">
-        <h2 id="reglas-title" class="text-h6 font-weight-bold mb-1">
+        <h2 id="reglas-title" class="cu-block-title mb-1">
           {{ t('redditStats.rules.title') }}
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-3">{{ t('redditStats.rules.subtitle') }}</p>

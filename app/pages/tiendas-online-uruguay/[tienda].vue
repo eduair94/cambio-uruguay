@@ -15,7 +15,7 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
 
     <!-- ── Identidad ──────────────────────────────────────────────────────── -->
     <section v-if="showIdentity" class="tienda-section" aria-labelledby="identidad-title">
-      <h2 id="identidad-title">Identidad</h2>
+      <h2 id="identidad-title" class="cu-section-title">Identidad</h2>
 
       <dl v-if="entry.domain || ageFresh" class="fact-list">
         <div v-if="entry.domain">
@@ -83,7 +83,7 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
       class="tienda-section"
       aria-labelledby="resenas-title"
     >
-      <h2 id="resenas-title">Reseñas</h2>
+      <h2 id="resenas-title" class="cu-section-title">Reseñas</h2>
       <div class="review-grid">
         <article v-if="trustpilotFresh">
           <h3>Trustpilot</h3>
@@ -129,7 +129,7 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
 
     <!-- ── Reddit ─────────────────────────────────────────────────────────── -->
     <section v-if="redditFresh" class="tienda-section" aria-labelledby="reddit-title">
-      <h2 id="reddit-title">Reddit</h2>
+      <h2 id="reddit-title" class="cu-section-title">Reddit</h2>
       <p>
         {{ storeMentionsCount(profile.reddit!) }} menciones encontradas en r/uruguay y r/montevideo.
       </p>
@@ -165,7 +165,7 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
 
     <!-- ── En nuestros relevamientos ──────────────────────────────────────── -->
     <section v-if="catalogFresh" class="tienda-section" aria-labelledby="relevamientos-title">
-      <h2 id="relevamientos-title">En nuestros relevamientos</h2>
+      <h2 id="relevamientos-title" class="cu-section-title">En nuestros relevamientos</h2>
       <p>
         {{ storeEsCount(profile.catalog!.offers) }} ofertas encontradas en nuestros propios
         catálogos de precios.
@@ -185,7 +185,7 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
 
     <!-- ── Descuentos con tarjeta ─────────────────────────────────────────── -->
     <section v-if="bankosBrandSlug" class="tienda-section" aria-labelledby="descuentos-title">
-      <h2 id="descuentos-title">Descuentos con tarjeta</h2>
+      <h2 id="descuentos-title" class="cu-section-title">Descuentos con tarjeta</h2>
       <p>
         <NuxtLink
           :to="localePath(`/descuentos-con-tarjeta-uruguay/marca/${bankosBrandSlug}`)"
@@ -198,7 +198,7 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
 
     <!-- ── Cómo comprar con menos riesgo ──────────────────────────────────── -->
     <section class="tienda-section" aria-labelledby="riesgo-title">
-      <h2 id="riesgo-title">{{ buyingAdvice.title }}</h2>
+      <h2 id="riesgo-title" class="cu-section-title">{{ buyingAdvice.title }}</h2>
       <ul class="advice-list">
         <li v-for="(item, index) in buyingAdvice.items" :key="index">
           <NuxtLink v-if="item.to" :to="localePath(item.to)" class="tienda-link">{{
@@ -211,7 +211,7 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
 
     <!-- ── Si tenés un problema ───────────────────────────────────────────── -->
     <section class="tienda-section" aria-labelledby="problema-title">
-      <h2 id="problema-title">Si tenés un problema</h2>
+      <h2 id="problema-title" class="cu-section-title">Si tenés un problema</h2>
       <p>
         Reclamale primero directo a {{ entry.name }}, por escrito y con fecha (mail, WhatsApp o el
         canal que publique en su sitio). Si no responde o no resuelve, el reclamo es gratis ante el
@@ -232,7 +232,7 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
 
     <!-- ── Corregir un dato ───────────────────────────────────────────────── -->
     <section class="tienda-section tienda-correction" aria-labelledby="corregir-title">
-      <h2 id="corregir-title">¿Sos de {{ entry.name }}?</h2>
+      <h2 id="corregir-title" class="cu-section-title">¿Sos de {{ entry.name }}?</h2>
       <p>
         Si un dato de esta ficha está desactualizado o es incorrecto, escribinos desde la
         <NuxtLink :to="localePath('/contacto')" class="tienda-link">página de contacto</NuxtLink>
@@ -242,7 +242,7 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
 
     <!-- ── Otras tiendas del mismo rubro ──────────────────────────────────── -->
     <section v-if="siblingLinks.length" class="tienda-section" aria-labelledby="otras-title">
-      <h2 id="otras-title">Otras tiendas de {{ primaryRubroLabel }}</h2>
+      <h2 id="otras-title" class="cu-section-title">Otras tiendas de {{ primaryRubroLabel }}</h2>
       <ul class="sibling-list">
         <li v-for="sibling in siblingLinks" :key="sibling.key">
           <NuxtLink :to="localePath(`/tiendas-online-uruguay/${sibling.key}`)" class="tienda-link">
@@ -561,11 +561,10 @@ useHead(() => ({
 }
 .tienda-section h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
 }
 .tienda-section h3 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .tienda-link {
   color: rgb(var(--v-theme-link));
@@ -587,7 +586,7 @@ useHead(() => ({
   }
 }
 .fact-list dt {
-  font-size: 0.76rem;
+  font-size: var(--cu-font-label);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;

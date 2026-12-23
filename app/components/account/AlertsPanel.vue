@@ -1,7 +1,7 @@
 <template>
   <div class="account-alerts">
     <section :aria-labelledby="`${id}-rates`">
-      <h2 :id="`${id}-rates`">{{ t('rates') }}</h2>
+      <h2 :id="`${id}-rates`" class="cu-block-title">{{ t('rates') }}</h2>
       <!-- A failed read is not "no alerts": saying so would invite creating them again. -->
       <VAlert v-if="loadFailed" type="warning" class="mt-4" role="status">{{
         $t('alerts.loadFailed')
@@ -97,7 +97,7 @@
     </section>
 
     <section :aria-labelledby="`${id}-channels`">
-      <h2 :id="`${id}-channels`">{{ t('channels') }}</h2>
+      <h2 :id="`${id}-channels`" class="cu-block-title">{{ t('channels') }}</h2>
       <VAlert v-if="pushMsg" :type="pushType" class="mt-4" role="status">{{ pushMsg }}</VAlert>
       <RowList stack class="mt-4">
         <RowItem icon="mdi-cellphone">
@@ -450,9 +450,6 @@ watch(() => auth.user?.uid, checkPush)
 }
 .account-alerts h2 {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.4;
 }
 .account-alerts__hint {
   max-width: 65ch;

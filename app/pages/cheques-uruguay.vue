@@ -24,7 +24,7 @@
 
     <!-- Plazos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto tiempo tenés para presentarlo</h2>
+      <h2 class="cu-section-title mb-2">Cuánto tiempo tenés para presentarlo</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         No es un plazo: son cuatro, y el que te toca depende de dónde se libró el cheque y en qué
         moneda está. Los cuatro salen del artículo 29 y se cuentan por
@@ -56,7 +56,7 @@
 
     <!-- Común vs diferido -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cheque común y cheque de pago diferido</h2>
+      <h2 class="cu-section-title mb-2">Cheque común y cheque de pago diferido</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Son las dos únicas clases que reconoce el artículo 1.º. El diferido no es «un cheque con
         fecha»: es un documento con su propio régimen, su propia libreta y una fecha de pago que el
@@ -92,7 +92,7 @@
 
     <!-- Cláusulas -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que se le escribe encima para protegerlo</h2>
+      <h2 class="cu-section-title mb-2">Lo que se le escribe encima para protegerlo</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Cuatro cláusulas que la ley reconoce y que cambian quién puede cobrarlo. Se escriben a mano
         sobre el propio cheque y no cuestan nada, que es exactamente por qué conviene conocerlas
@@ -116,7 +116,7 @@
 
     <!-- Rebote -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Rebotó: qué pasa de cada lado</h2>
+      <h2 class="cu-section-title mb-2">Rebotó: qué pasa de cada lado</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Las dos preguntas que llegan cuando un cheque no tiene fondos son distintas —«¿y ahora cómo
         cobro?» y «¿qué me va a pasar?»— y viven en artículos distintos. Van separadas por eso.
@@ -171,7 +171,7 @@
 
     <!-- Penal -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los dos delitos del capítulo penal</h2>
+      <h2 class="cu-section-title mb-2">Los dos delitos del capítulo penal</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El decreto-ley no se queda en la sanción bancaria: tiene su propio capítulo penal. El
         segundo de los dos delitos sorprende a casi todo el mundo, porque castiga a quien
@@ -200,7 +200,7 @@
 
     <!-- No publicamos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no publica, y por qué</h2>
+      <h2 class="cu-section-title mb-2">Lo que esta página no publica, y por qué</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Tres datos que se buscan y que acá no vas a encontrar. Preferimos el hueco antes que un
         número que no podemos sostener con la norma o con un documento oficial.
@@ -219,13 +219,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="CHEQUE_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/salir-del-clearing')"> Salir del clearing </RowItem>
         <RowItem :to="localePath('/saldar-deudas-uruguay')"> Negociar y saldar deudas </RowItem>
@@ -393,7 +393,7 @@ useHead(() => ({
   margin-bottom: 10px;
 }
 .deadline-value {
-  font-size: 2rem;
+  font-size: var(--cu-font-content);
   font-weight: 700;
   line-height: 1.1;
   color: var(--cu-primary-ink);

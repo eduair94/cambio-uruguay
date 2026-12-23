@@ -41,7 +41,7 @@
 
     <!-- The short answer, derived from the same data as the table and the cards below -->
     <section class="mb-8" aria-labelledby="respuesta-corta">
-      <h2 id="respuesta-corta" class="section-heading mb-3 clearing-entry-anchor">
+      <h2 id="respuesta-corta" class="cu-block-title mb-3 clearing-entry-anchor">
         La respuesta corta: quién te acepta estando en el clearing
       </h2>
       <div class="answer-grid">
@@ -75,7 +75,7 @@
     <RelatedInline class="mb-8" />
 
     <!-- Where does the debt sit -->
-    <h2 class="section-heading mb-1">Primero: ¿dónde figura tu deuda?</h2>
+    <h2 class="cu-block-title mb-1">Primero: ¿dónde figura tu deuda?</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       No es lo mismo deberle a una telefónica que a un banco. Son dos registros distintos, y de eso
       depende qué garantías te van a costar.
@@ -136,7 +136,7 @@
     </VAlert>
 
     <!-- Matcher -->
-    <h2 id="opciones-de-garantia" class="section-heading mb-1 mt-8 clearing-entry-anchor">
+    <h2 id="opciones-de-garantia" class="cu-block-title mb-1 mt-8 clearing-entry-anchor">
       Tu situación: ¿qué garantía te conviene?
     </h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
@@ -243,7 +243,7 @@
 
     <!-- Verdict table -->
     <section class="my-6" aria-labelledby="rental-next-title">
-      <h2 id="rental-next-title" class="section-heading mb-2">{{ t('clearing.nextTitle') }}</h2>
+      <h2 id="rental-next-title" class="cu-block-title mb-2">{{ t('clearing.nextTitle') }}</h2>
       <p class="text-body-2 text-medium-emphasis mb-2">{{ t('clearing.nextLead') }}</p>
       <ContentTaskLinks
         :label="t('clearing.nextTitle')"
@@ -255,7 +255,7 @@
       />
     </section>
 
-    <h2 id="requisitos-de-garantias" class="section-heading mb-1 mt-8 clearing-entry-anchor">
+    <h2 id="requisitos-de-garantias" class="cu-block-title mb-1 mt-8 clearing-entry-anchor">
       Qué mira cada garantía de tu clearing
     </h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
@@ -333,7 +333,7 @@
     <VCard variant="flat" class="law-card pa-5 pa-sm-6 mb-6">
       <div class="d-flex align-center ga-2 mb-2">
         <VIcon color="success">mdi-gavel</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">El Estado no puede negarte por ser deudor</h2>
+        <h2 class="cu-block-title mb-0">El Estado no puede negarte por ser deudor</h2>
       </div>
       <p class="text-body-2 mb-2">
         La <strong>Ley 20.212 (art. 631)</strong>, vigente desde 2023, prohíbe a los organismos
@@ -351,7 +351,7 @@
     </VCard>
 
     <!-- Insurers -->
-    <h2 id="aseguradoras" class="section-heading mb-1 clearing-entry-anchor">
+    <h2 id="aseguradoras" class="cu-block-title mb-1 clearing-entry-anchor">
       Aseguradoras: qué publica cada una sobre el clearing
     </h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
@@ -405,7 +405,7 @@
     </p>
 
     <!-- What usually happens -->
-    <h2 class="section-heading mb-1">Lo que suele pasar</h2>
+    <h2 class="cu-block-title mb-1">Lo que suele pasar</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Patrones que se repiten en quienes alquilan estando en clearing. No son casos concretos ni
       promesas: son la lógica de por qué unas rutas funcionan y otras no.
@@ -422,7 +422,7 @@
 
     <!-- Script for talking to the owner -->
     <VCard variant="flat" class="section-card pa-5 pa-sm-6 mb-6">
-      <h2 class="text-h6 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start color="primary">mdi-message-text-outline</VIcon>
         Cómo hablarlo con el dueño o la inmobiliaria
       </h2>
@@ -456,12 +456,12 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <h2 class="section-heading mb-3">Preguntas frecuentes</h2>
+    <h2 class="cu-block-title mb-3">Preguntas frecuentes</h2>
     <FaqPanels :items="faqs" class="mb-6" />
 
     <!-- Sources -->
     <VCard variant="flat" class="section-card pa-5 mb-6">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes ({{ lastReviewedLabel }})
       </h2>
@@ -845,11 +845,7 @@ useHead(() => ({
   line-height: 1.65;
   margin-bottom: 0;
 }
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
+
 .section-card,
 .reg-card,
 .law-card,
@@ -866,7 +862,7 @@ useHead(() => ({
   margin: 0;
 }
 .reg-list li {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   margin-bottom: 6px;
 }
@@ -895,7 +891,7 @@ useHead(() => ({
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   background: rgba(var(--v-theme-primary), 0.16);
   color: var(--cu-primary-ink);
 }
@@ -906,7 +902,7 @@ useHead(() => ({
   font-size: 0.95rem;
 }
 .route-reason {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   color: rgba(var(--v-theme-on-surface), 0.78);
 }
@@ -945,7 +941,7 @@ useHead(() => ({
   margin: 0;
 }
 .answer-list li {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   margin-bottom: 6px;
   overflow-wrap: anywhere;
@@ -975,24 +971,24 @@ useHead(() => ({
   min-width: 0;
 }
 .route-detail-title {
-  font-size: 0.98rem;
+  font-size: var(--cu-font-body);
   font-weight: 800;
   margin-bottom: 2px;
 }
 .route-detail-summary {
   margin-top: 12px;
-  font-size: 0.83rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.68);
   margin-bottom: 8px;
 }
 .route-detail-text {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   margin-bottom: 8px;
 }
 .route-detail-source {
-  font-size: 0.83rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), 0.68);
 }
 
@@ -1029,12 +1025,12 @@ useHead(() => ({
 }
 .pattern strong {
   display: block;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
   margin-bottom: 3px;
 }
 .pattern p {
   margin-top: 12px;
-  font-size: 0.83rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.72);
 }
@@ -1047,7 +1043,7 @@ useHead(() => ({
   display: flex;
   gap: 10px;
   align-items: start;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
 }
 .script-list .v-icon {

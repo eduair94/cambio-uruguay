@@ -230,7 +230,7 @@ const readDate = computed(() =>
 }
 .sale-card__roi-figure strong {
   color: rgb(var(--v-theme-on-surface));
-  font-size: 1.0625rem;
+  font-size: var(--cu-font-lead);
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
 }

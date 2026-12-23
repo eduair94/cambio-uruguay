@@ -29,7 +29,7 @@ URL (`?motos=a,b,c`), así se comparte tal cual.
       :aria-busy="status === 'pending'"
     >
       <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
-        <h2 id="comparison-selection" class="text-h5 mb-0">Tu selección</h2>
+        <h2 id="comparison-selection" class="cu-section-title mb-0">Tu selección</h2>
         <span class="text-body-2" aria-live="polite">
           {{ keys.length }} de {{ MOTO_COMPARE_MAX }}
         </span>
@@ -76,7 +76,7 @@ URL (`?motos=a,b,c`), así se comparte tal cual.
     </section>
 
     <section v-if="canSearch" id="comparison-search" aria-labelledby="comparison-search-title">
-      <h2 id="comparison-search-title" class="text-h5 mb-3">
+      <h2 id="comparison-search-title" class="cu-section-title mb-3">
         {{ keys.length ? 'Agregar otra moto' : 'Buscá las motos que querés comparar' }}
       </h2>
       <form class="comparison-search mb-4" @submit.prevent="submitSearch">

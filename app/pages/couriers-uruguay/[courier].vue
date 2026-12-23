@@ -44,7 +44,7 @@
 
           <!-- Tariff and conditions, straight from the catalogue row -->
           <section class="mb-8" aria-labelledby="courier-tarifa">
-            <h2 id="courier-tarifa" class="text-h5 font-weight-bold mb-3">Tarifa y condiciones</h2>
+            <h2 id="courier-tarifa" class="cu-section-title mb-3">Tarifa y condiciones</h2>
             <dl class="entity-facts">
               <div v-for="fact in page.facts" :key="fact.label" class="entity-fact">
                 <dt>{{ fact.label }}</dt>
@@ -57,7 +57,7 @@
           <!-- Worked parcel: only when the courier has a per-kg tariff. With a weight range, it is
                a calculator: whole kilos inside the tier the rate belongs to, never past it. -->
           <section v-if="page.reference" class="mb-8" aria-labelledby="courier-paquete">
-            <h2 id="courier-paquete" class="text-h5 font-weight-bold mb-2">
+            <h2 id="courier-paquete" class="cu-section-title mb-2">
               {{
                 page.estimator
                   ? `Calculá tu envío con ${page.name}`
@@ -121,7 +121,7 @@
 
           <!-- The courier's own calculator: what it printed on the check date, and the way to it -->
           <section v-if="page.calculatorUrl" class="mb-8" aria-labelledby="courier-calculadora">
-            <h2 id="courier-calculadora" class="text-h5 font-weight-bold mb-2">
+            <h2 id="courier-calculadora" class="cu-section-title mb-2">
               La calculadora de {{ page.name }}
             </h2>
             <template v-if="page.calculator">
@@ -164,9 +164,7 @@
 
           <!-- Reputation -->
           <section v-if="page.reviewsNote" class="mb-8" aria-labelledby="courier-opiniones">
-            <h2 id="courier-opiniones" class="text-h5 font-weight-bold mb-3">
-              Qué dicen los usuarios
-            </h2>
+            <h2 id="courier-opiniones" class="cu-section-title mb-3">Qué dicen los usuarios</h2>
             <div v-if="page.ratingLabel" class="d-flex align-center flex-wrap ga-2 mb-2">
               <span
                 class="entity-stars"
@@ -218,7 +216,7 @@
 
           <!-- Head-to-heads this courier already takes part in -->
           <section v-if="page.comparisons.length" class="mb-8" aria-labelledby="courier-vs">
-            <h2 id="courier-vs" class="text-h5 font-weight-bold mb-2">
+            <h2 id="courier-vs" class="cu-section-title mb-2">
               {{ page.name }} contra otros couriers
             </h2>
             <p class="text-body-2 text-medium-emphasis mt-0 mb-3">
@@ -242,9 +240,7 @@
 
           <!-- Siblings -->
           <section v-if="page.siblings.length" class="mb-8" aria-labelledby="courier-otros">
-            <h2 id="courier-otros" class="text-h5 font-weight-bold mb-3">
-              Otros couriers para mirar
-            </h2>
+            <h2 id="courier-otros" class="cu-section-title mb-3">Otros couriers para mirar</h2>
             <VRow dense>
               <VCol v-for="link in page.siblings" :key="link.to" cols="12" sm="6">
                 <VCard
@@ -269,7 +265,7 @@
           />
 
           <VCard variant="flat" class="entity-card cu-panel pa-5 mt-8 mb-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Antes de comprar</h2>
+            <h2 class="cu-block-title mb-3">Antes de comprar</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
                 v-for="link in page.tools"
@@ -286,7 +282,7 @@
           </VCard>
 
           <VCard variant="flat" class="entity-card cu-panel pa-5 mb-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">
+            <h2 class="cu-block-title mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
@@ -437,7 +433,7 @@ useHead({
   }
 }
 .entity-fact dt {
-  font-size: 0.76rem;
+  font-size: var(--cu-font-label);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -464,7 +460,7 @@ useHead({
 }
 /* A fee the note publishes on top: shown next to the total, visibly not part of it. */
 .entity-table .aside-row td {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   color: rgba(var(--v-theme-on-surface), 0.72);
 }
 
@@ -478,7 +474,7 @@ useHead({
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
 }
 .entity-link-list a:hover,
 .entity-link:hover {

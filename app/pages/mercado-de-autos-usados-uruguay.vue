@@ -31,7 +31,7 @@
 
     <template v-else-if="data">
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">El mercado en seis números</h2>
+        <h2 class="cu-section-title mb-3">El mercado en seis números</h2>
         <VRow>
           <VCol v-for="card in headline" :key="card.label" cols="6" sm="4">
             <div class="report-card">
@@ -44,7 +44,7 @@
       </section>
 
       <section v-if="findings.length" class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Lo que dicen los datos</h2>
+        <h2 class="cu-section-title mb-3">Lo que dicen los datos</h2>
         <div class="report-findings">
           <article v-for="finding in findings" :key="finding.title" class="report-finding">
             <p class="text-caption text-medium-emphasis mb-1">
@@ -57,7 +57,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Cuántos autos hay en cada franja de precio</h2>
+        <h2 class="cu-section-title mb-3">Cuántos autos hay en cada franja de precio</h2>
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -90,7 +90,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Con qué se vende: combustible, caja y quién vende</h2>
+        <h2 class="cu-section-title mb-3">Con qué se vende: combustible, caja y quién vende</h2>
         <VRow>
           <VCol cols="12" md="4">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Combustible</h3>
@@ -128,7 +128,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Los modelos con más oferta</h2>
+        <h2 class="cu-section-title mb-3">Los modelos con más oferta</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Otra vez: son los que más avisos tienen, no los más vendidos. Sirve igual, y mucho: un
           modelo con cientos de avisos es fácil de comparar, fácil de conseguir en la versión que
@@ -173,7 +173,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Cuánto pierde por año cada modelo</h2>
+        <h2 class="cu-section-title mb-3">Cuánto pierde por año cada modelo</h2>
         <p class="text-body-1 mb-3">
           Es la comparación entre lo que pide hoy el mismo modelo año por año. Si vas a tener el
           auto cinco años, esta columna pesa más que el precio de entrada: entre un modelo que
@@ -238,7 +238,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Qué comprás con cada presupuesto</h2>
+        <h2 class="cu-section-title mb-3">Qué comprás con cada presupuesto</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Modelos cuyos avisos caen entre el 80&nbsp;% y el 100&nbsp;% del presupuesto, con el año
           que ese dinero paga hoy. No es "lo más barato que entra": es lo que se compra gastándolo.
@@ -265,7 +265,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Cuánto margen hay para negociar</h2>
+        <h2 class="cu-section-title mb-3">Cuánto margen hay para negociar</h2>
         <p class="text-body-1 mb-2">
           En los últimos {{ negotiation.windowDays }} días vimos cambiar el precio a
           <strong>{{ negotiation.changed.toLocaleString('es-UY') }} avisos</strong>
@@ -284,7 +284,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Cuánto tarda en venderse</h2>
+        <h2 class="cu-section-title mb-3">Cuánto tarda en venderse</h2>
         <p v-if="marketSale" class="text-body-1 mb-0" data-testid="car-report-sale">
           {{ marketSale }} Medido sobre
           {{ (rotation.observed ?? 0).toLocaleString('es-UY') }} avisos de Mercado Libre que vimos
@@ -298,7 +298,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Lo que los avisos declaran</h2>
+        <h2 class="cu-section-title mb-3">Lo que los avisos declaran</h2>
         <p class="text-body-1 mb-2">
           {{ data.data.risk.adverts }} avisos ({{ carReportPercent(data.data.risk.share, 1) }})
           dicen algo del auto que cambia lo que estás comprando: deuda, papeles pendientes, choque,
@@ -313,7 +313,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Cómo usar esto para elegir</h2>
+        <h2 class="cu-section-title mb-3">Cómo usar esto para elegir</h2>
         <p class="text-body-1 mb-3">
           Si querés que lo hagamos por vos, el
           <NuxtLink :to="localePath(CAR_ADVISOR_PATH)">asesor de compra</NuxtLink> cruza tu
@@ -354,7 +354,7 @@
       </section>
 
       <section>
-        <h2 class="text-h5 mb-3">Método y límites</h2>
+        <h2 class="cu-section-title mb-3">Método y límites</h2>
         <ul class="text-body-1 pl-5">
           <li>
             Son <strong>precios pedidos en avisos</strong>, no precios de venta cerrados ni
@@ -574,7 +574,7 @@ useHead({
   border: 1px solid rgba(var(--v-border-color), 0.2);
   border-radius: 12px;
   padding: 8px 12px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .report-chip span {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));

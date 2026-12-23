@@ -22,7 +22,7 @@
     </header>
 
     <section v-if="measured.length" class="mb-8">
-      <h2 class="text-h5 mb-3">Cuánto cambia el precio lo que el aviso declara</h2>
+      <h2 class="cu-section-title mb-3">Cuánto cambia el precio lo que el aviso declara</h2>
       <VTable class="cu-mobile-cards" density="comfortable">
         <thead>
           <tr>
@@ -137,7 +137,7 @@
         </VAlert>
         <template v-else-if="data">
           <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-2">
-            <h2 id="risk-results" class="text-h6 mb-0 cars-anchor">
+            <h2 id="risk-results" class="cu-block-title mb-0 cars-anchor">
               {{ data.total.toLocaleString('es-UY') }} {{ data.total === 1 ? 'aviso' : 'avisos' }}
             </h2>
             <VSelect
@@ -197,7 +197,7 @@
     </CarsSidebarLayout>
 
     <section class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Qué pedir antes de señar, según lo que diga el aviso</h2>
+      <h2 class="cu-section-title mb-3">Qué pedir antes de señar, según lo que diga el aviso</h2>
       <VTable class="cu-mobile-cards" density="comfortable">
         <thead>
           <tr>
@@ -232,7 +232,7 @@
     </section>
 
     <section class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Si lo vas a arreglar</h2>
+      <h2 class="cu-section-title mb-3">Si lo vas a arreglar</h2>
       <p class="text-body-1 mb-3">
         Antes de ofertar por un chocado, fijate si las piezas que le faltan se consiguen y cuánto se
         pide por ellas, usadas y nuevas. Ahí también están los autos que se venden por partes.
@@ -247,7 +247,7 @@
     </section>
 
     <section class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Cómo se arma esta lista</h2>
+      <h2 class="cu-section-title mb-3">Cómo se arma esta lista</h2>
       <ul class="text-body-1 pl-5">
         <li>
           Todo lo que dice esta página de un auto lo dice su propio aviso, y va con la cita al lado.

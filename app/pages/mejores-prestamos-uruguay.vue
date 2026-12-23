@@ -258,7 +258,7 @@
 
     <!-- Clearing section: the reason most people land here -->
     <section id="con-clearing" class="mb-8">
-      <h2 class="section-heading mb-1">¿Quién presta si estoy en el clearing?</h2>
+      <h2 class="cu-block-title mb-1">¿Quién presta si estoy en el clearing?</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         La pregunta más repetida, y la que peor se contesta en internet. Estos son los prestamistas
         para los que encontramos evidencia de que evalúan a alguien con antecedentes. Los ordenamos
@@ -429,7 +429,7 @@
 
     <!-- How to check the lender yourself -->
     <section id="verificar" class="mb-8">
-      <h2 class="section-heading mb-1">Cómo verificar vos mismo a quien te presta</h2>
+      <h2 class="cu-block-title mb-1">Cómo verificar vos mismo a quien te presta</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Antes de firmar con una empresa que no conocés, buscá su razón social en los registros del
         Banco Central. Son públicos, son tres, y la mayoría de la gente no sabe que existen. Ojo con
@@ -474,7 +474,7 @@
 
     <!-- Who is deliberately NOT on the board -->
     <section id="fuera-del-tablero" class="mb-8">
-      <h2 class="section-heading mb-1">Los que no entran en el tablero (y por qué)</h2>
+      <h2 class="cu-block-title mb-1">Los que no entran en el tablero (y por qué)</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Buscando prestamistas aparecen muchos nombres que no son prestamistas, y varios que sí lo
         son pero no prestan para lo que vos buscás. Dejamos la lista con el motivo, porque una
@@ -497,7 +497,7 @@
     <!-- La unidad intermedia, en un corte de sección a mitad de página (ver
          docs/seo/adsense-growth-loop.md, decimotercera iteración). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
-    <h2 class="section-heading mb-1">Ficha de cada prestamista</h2>
+    <h2 class="cu-block-title mb-1">Ficha de cada prestamista</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Ordenadas según los criterios activos. Tocá uno del tablero para saltar a su ficha.
     </p>
@@ -680,7 +680,7 @@
 
     <!-- Related loan pages -->
     <section class="mt-8">
-      <h2 class="section-heading mb-1">Antes de pedirlo (o si ya lo pediste)</h2>
+      <h2 class="cu-block-title mb-1">Antes de pedirlo (o si ya lo pediste)</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         La decisión de dónde pedir es la última. Estas son las que vienen antes y después.
       </p>
@@ -699,7 +699,7 @@
 
     <!-- Sources -->
     <section class="mt-4">
-      <h2 class="section-heading mb-3">Fuentes</h2>
+      <h2 class="cu-block-title mb-3">Fuentes</h2>
       <ul class="src-list src-list--page">
         <li v-for="(s, i) in PAGE_SOURCES" :key="i">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">
@@ -1328,7 +1328,7 @@ useHead(() => ({
 .hero-title-accent {
   display: block;
   color: #64b5f6;
-  font-size: 0.72em;
+  font-size: var(--cu-font-section);
   font-weight: 800;
 }
 
@@ -1555,11 +1555,6 @@ useHead(() => ({
 
 /* Clearing table -------------------------------------------------------- */
 /* Fichas ---------------------------------------------------------------- */
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 900;
-  letter-spacing: -0.01em;
-}
 
 .ficha-tierbadge {
   display: inline-grid;

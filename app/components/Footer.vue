@@ -148,7 +148,7 @@
           </VExpansionPanels>
           <div v-else class="cu-footer__dir">
             <div v-for="section in footerSections" :key="section.id" class="cu-footer__col">
-              <h2 class="cu-footer__heading">{{ $t(section.titleKey) }}</h2>
+              <h2 class="cu-eyebrow cu-footer__heading">{{ $t(section.titleKey) }}</h2>
               <ul class="cu-footer__list cu-list-reset">
                 <li v-for="entry in section.entries" :key="entry.to">
                   <a
@@ -389,7 +389,7 @@ $teal: #4dd0e1;
   margin: 14px 0 18px;
   max-width: 30ch;
   color: $muted;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.55;
 }
 
@@ -409,7 +409,7 @@ $teal: #4dd0e1;
   gap: 8px;
   min-height: 44px;
   color: $ink;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
   line-height: 1.35;
   text-decoration: none;
@@ -442,7 +442,7 @@ $teal: #4dd0e1;
     margin: 0 0 8px;
     max-width: 30ch;
     color: $muted;
-    font-size: 0.82rem;
+    font-size: var(--cu-font-meta);
   }
 }
 
@@ -455,7 +455,7 @@ $teal: #4dd0e1;
 .cu-footer__feedback-title {
   margin: 0;
   color: $muted;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
 }
 .cu-footer__feedback-link {
   @include footer-row;
@@ -531,7 +531,7 @@ $teal: #4dd0e1;
   display: inline-block;
   max-width: 100%;
   color: $muted;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.35;
   text-decoration: none;
   transition: color 0.18s ease;
@@ -556,7 +556,7 @@ $teal: #4dd0e1;
   align-items: center;
   gap: 4px;
   color: rgba(255, 255, 255, 0.82);
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   font-weight: 600;
   line-height: 1.35;
   text-decoration: none;

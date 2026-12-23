@@ -42,7 +42,7 @@
       </VRow>
 
       <section class="cu-gap-above mb-8">
-        <h2 class="text-h6 font-weight-bold mb-4 d-flex align-center">
+        <h2 class="cu-block-title mb-4 d-flex align-center">
           <VIcon start color="primary">mdi-frequently-asked-questions</VIcon>
           Preguntas frecuentes sobre los indicadores
         </h2>
@@ -50,7 +50,7 @@
       </section>
 
       <VCard class="cta-indicadores my-8 pa-6 text-center" variant="flat">
-        <h2 class="text-h6 font-weight-bold mb-2 text-white">
+        <h2 class="cu-block-title mb-2 text-white">
           ¿Querés convertir monedas en lugar de unidades?
         </h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">

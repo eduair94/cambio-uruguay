@@ -1,6 +1,8 @@
 <template>
   <section class="jub-estimator" aria-labelledby="jub-estimator-title" data-testid="jub-estimator">
-    <h2 id="jub-estimator-title" class="jub-estimator__title">{{ t('estimator.title') }}</h2>
+    <h2 id="jub-estimator-title" class="cu-block-title jub-estimator__title">
+      {{ t('estimator.title') }}
+    </h2>
     <p class="jub-estimator__lead">{{ t('estimator.lead') }}</p>
     <VTextField
       v-model="amountText"
@@ -107,9 +109,6 @@ function scenarioLabel(s: EstimatorScenario): string {
 }
 .jub-estimator__title {
   margin: 0 0 4px;
-  font-size: 1.15rem;
-  line-height: 1.35;
-  font-weight: 700;
 }
 .jub-estimator__lead {
   margin: 0 0 14px;
@@ -137,24 +136,24 @@ function scenarioLabel(s: EstimatorScenario): string {
   border: 1px solid rgba(var(--v-theme-on-surface), 0.1);
 }
 .jub-estimator__label {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.4;
 }
 .jub-estimator__value {
-  font-size: 1.15rem;
+  font-size: var(--cu-font-lead);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 .jub-estimator__diff {
   grid-column: 2;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   text-align: right;
   color: var(--cu-success-ink);
   font-variant-numeric: tabular-nums;
 }
 .jub-estimator__note {
   margin: 12px 0 0;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.72);
 }

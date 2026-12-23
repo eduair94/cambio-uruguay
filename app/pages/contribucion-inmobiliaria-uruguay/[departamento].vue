@@ -403,7 +403,7 @@ useHead({
   line-height: 1.6;
 }
 .ci-small {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   margin-top: 0;
 }

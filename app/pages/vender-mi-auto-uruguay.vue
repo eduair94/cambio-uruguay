@@ -23,7 +23,7 @@
 
     <template v-else-if="report">
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">1. Cuánto pedir</h2>
+        <h2 class="cu-section-title mb-3">1. Cuánto pedir</h2>
         <p class="text-body-1 mb-3">
           El precio de tu auto no lo fija una tabla sino los otros avisos del mismo modelo y año,
           porque son contra los que el comprador te va a comparar. El
@@ -51,7 +51,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">2. Qué suma y qué resta en el precio</h2>
+        <h2 class="cu-section-title mb-3">2. Qué suma y qué resta en el precio</h2>
         <p class="text-body-1 mb-3">
           Medido <strong>dentro del mismo modelo y año</strong>: cuánto más o menos se pide por un
           auto que tiene esto, contra su gemelo que no lo tiene. Así lo que se mide es la
@@ -85,7 +85,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">3. Cómo elegir el número</h2>
+        <h2 class="cu-section-title mb-3">3. Cómo elegir el número</h2>
         <p class="text-body-1 mb-3">
           El mercado ya eligió cómo terminan los precios. Publicar con la misma terminación que los
           demás te pone en la misma lista; un número raro no te hace más barato, te hace difícil de
@@ -102,7 +102,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">4. Cuánto vas a terminar bajando</h2>
+        <h2 class="cu-section-title mb-3">4. Cuánto vas a terminar bajando</h2>
         <p class="text-body-1 mb-2">
           En los últimos {{ report.negotiation.windowDays }} días vimos cambiar el precio a
           {{ report.negotiation.changed.toLocaleString('es-UY') }} avisos:
@@ -120,7 +120,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">5. Cuánto te cuesta esperar</h2>
+        <h2 class="cu-section-title mb-3">5. Cuánto te cuesta esperar</h2>
         <p class="text-body-1 mb-3">
           Cada año de antigüedad el mismo modelo se pide más barato. Si estás dudando en vender,
           esta es la cuenta: lo que pierde tu auto por esperar un año, en dólares.
@@ -148,7 +148,7 @@
       </section>
 
       <section id="automotora" class="cu-gap-below vender-anchor">
-        <h2 class="text-h5 mb-3">6. Automotora o por tu cuenta</h2>
+        <h2 class="cu-section-title mb-3">6. Automotora o por tu cuenta</h2>
         <p v-if="report.sellerGaps.median !== null" class="text-body-1 mb-2">
           Por el mismo modelo y año, una automotora pide
           <strong>{{ carReportPercent(report.sellerGaps.median, 1) }} más</strong> que un dueño,
@@ -177,7 +177,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">7. Cuánta competencia vas a tener</h2>
+        <h2 class="cu-section-title mb-3">7. Cuánta competencia vas a tener</h2>
         <p class="text-body-1 mb-3">
           Con un modelo de mucha oferta tu aviso se compara contra cientos: el precio manda y los
           compradores tienen de dónde elegir. Con uno de poca oferta, quien busca ese auto te
@@ -192,7 +192,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">8. Qué tiene que tener tu aviso</h2>
+        <h2 class="cu-section-title mb-3">8. Qué tiene que tener tu aviso</h2>
         <ul class="text-body-1 pl-5">
           <li class="mb-2">
             <strong>Los kilómetros de verdad.</strong> Un "111.111" o un campo vacío no te hacen más
@@ -231,7 +231,7 @@
       </section>
 
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Lo que todavía no sabemos</h2>
+        <h2 class="cu-section-title mb-3">Lo que todavía no sabemos</h2>
         <ul class="text-body-1 pl-5">
           <li class="mb-1">
             <strong>A cuánto se vende de verdad.</strong> Tenemos precios pedidos. El cierre queda
@@ -251,7 +251,7 @@
       </section>
 
       <section>
-        <h2 class="text-h5 mb-3">De dónde salen estos números</h2>
+        <h2 class="cu-section-title mb-3">De dónde salen estos números</h2>
         <p class="text-body-1 mb-0">
           De los avisos vigentes de Mercado Libre, Facebook Marketplace y ocho webs de automotoras y
           clasificados, que leemos todos los días; un mismo auto publicado en varias fuentes cuenta
@@ -494,6 +494,6 @@ useHead({
 .sell-chip {
   display: flex;
   flex-direction: column;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 </style>

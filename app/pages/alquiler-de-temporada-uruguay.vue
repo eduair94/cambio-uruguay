@@ -31,7 +31,7 @@
 
           <!-- 1. La definición y lo que cuelga de ella -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Las siete reglas del contrato</h2>
+            <h2 class="cu-section-title mb-3">Las siete reglas del contrato</h2>
             <p class="text-body-1 temporada-prose mb-4">
               Todas salen del Decreto-Ley 14.219, la Ley de Arrendamientos, y las seis primeras de
               un solo literal: el A del artículo 28. Es el que dice qué contratos quedan afuera de
@@ -65,9 +65,7 @@
 
           <!-- 2. La Ley 20.352 -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
-              Si además lo ofrecés como alojamiento turístico
-            </h2>
+            <h2 class="cu-section-title mb-3">Si además lo ofrecés como alojamiento turístico</h2>
             <p class="text-body-1 temporada-prose mb-4">
               Alquilar por temporada y ofrecer hospedaje no son lo mismo. La Ley 20.352 alcanza al
               «hospedaje transitorio, en condiciones de inmediata ocupación en el que se ofrezcan
@@ -105,7 +103,7 @@
 
           <!-- 2b. Quién entra, según el decreto -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">¿Tu casa entra? Depende de un servicio</h2>
+            <h2 class="cu-section-title mb-3">¿Tu casa entra? Depende de un servicio</h2>
             <p class="text-body-1 temporada-prose mb-4">
               No alcanza con alquilarla en verano. El decreto (art. 3) llama inmueble de uso
               turístico al que se ofrece por dinero para un hospedaje de hasta {{ maxDays }} días y
@@ -142,7 +140,7 @@
 
           <!-- 3. Lo que no publicamos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cuatro cosas que acá no vas a encontrar</h2>
+            <h2 class="cu-section-title mb-3">Cuatro cosas que acá no vas a encontrar</h2>
             <p class="text-body-1 temporada-prose mb-4">
               Porque no podemos sostenerlas con una fuente oficial vigente, y una cifra sin fuente
               en una decisión de este tamaño es peor que ninguna.
@@ -159,13 +157,13 @@
           <AdSlot placement="in-article" class="mb-6" />
           <!-- 4. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
           <!-- 5. Fuentes y vecinos -->
           <section class="mb-4">
-            <h2 class="text-h5 font-weight-bold mb-3">Fuentes</h2>
+            <h2 class="cu-section-title mb-3">Fuentes</h2>
             <ul class="temporada-list cu-prose mb-6">
               <li v-for="source in sources" :key="source.id">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{

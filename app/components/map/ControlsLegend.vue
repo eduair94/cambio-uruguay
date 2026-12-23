@@ -199,7 +199,7 @@ const items = computed(() => {
   background: rgba(var(--v-theme-surface), 0.94);
   color: rgb(var(--v-theme-on-surface));
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.35;
 }
 .map-legend__toggle {

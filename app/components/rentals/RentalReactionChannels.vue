@@ -5,7 +5,7 @@
     data-testid="rental-reaction-channels"
     aria-labelledby="rental-reaction-channels-title"
   >
-    <h2 id="rental-reaction-channels-title">{{ t('title') }}</h2>
+    <h2 id="rental-reaction-channels-title" class="cu-section-title">{{ t('title') }}</h2>
     <p>{{ t('intro') }}</p>
     <VCard
       v-for="channel in channels"

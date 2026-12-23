@@ -163,7 +163,7 @@ function formatDay(day: string): string {
 .price-history__bounds {
   display: flex;
   justify-content: space-between;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.75;
   margin-top: 4px;
 }

@@ -34,7 +34,7 @@
     <RelatedInline class="mb-6" />
 
     <!-- La regla, que es lo único que no envejece -->
-    <h2 class="text-h6 font-weight-bold mb-2">Las tres reglas que deciden todo</h2>
+    <h2 class="cu-block-title mb-2">Las tres reglas que deciden todo</h2>
     <VRow class="mb-6">
       <VCol v-for="rule in RULES" :key="rule.title" cols="12" md="4">
         <VCard variant="flat" class="rule-card pa-4 h-100">
@@ -45,7 +45,7 @@
     </VRow>
 
     <!-- Los ejemplos, calculados por el mismo motor que la calculadora del sitio -->
-    <h2 class="text-h6 font-weight-bold mb-2">Cuatro compras y lo que paga cada una</h2>
+    <h2 class="cu-block-title mb-2">Cuatro compras y lo que paga cada una</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       Calculado sobre una factura emitida fuera de EE.UU., que es el caso de las tres plataformas.
       El valor es el total de la factura, incluido el envío que cobre el propio vendedor.
@@ -85,7 +85,7 @@
     </p>
 
     <!-- El contraste que explica por qué la gente siente que "antes no pagaba" -->
-    <h2 class="text-h6 font-weight-bold mb-2">Por qué una compra en EE.UU. no paga y ésta sí</h2>
+    <h2 class="cu-block-title mb-2">Por qué una compra en EE.UU. no paga y ésta sí</h2>
     <p class="text-body-2 mb-6" style="max-width: 68ch">
       Por el acuerdo TIFA: una factura emitida en EE.UU. de hasta US$&nbsp;{{
         USA_IVA_EXEMPTION_USD
@@ -97,7 +97,7 @@
       paga IVA sobre el total.
     </p>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Plataforma por plataforma</h2>
+    <h2 class="cu-block-title mb-2">Plataforma por plataforma</h2>
     <VRow class="mb-6">
       <VCol v-for="platform in platforms" :key="platform.id" cols="12" md="4">
         <VCard variant="flat" class="rule-card pa-4 h-100">
@@ -117,7 +117,7 @@
       </VCol>
     </VRow>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Lo que todavía no está claro</h2>
+    <h2 class="cu-block-title mb-2">Lo que todavía no está claro</h2>
     <p class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch">
       El mínimo de US$&nbsp;{{ POSTAL_IVA_MIN_USD }} de IVA por envío está en la ley, pero ninguna
       página oficial dirigida al público lo menciona al explicar la franquicia: las preguntas
@@ -131,7 +131,7 @@
          Sin esto el componente emite un SEGUNDO nodo FAQPage con las mismas preguntas. -->
     <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" expanded />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale esto</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Cada importe de esta página se apoya en una norma publicada, no en la prensa que bautizó el
       nombre. Última verificación contra fuente primaria: {{ verifiedAt }}.
@@ -142,7 +142,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/franquicia-aduana-uruguay')" class="cu-link">
         Franquicia y aduana: el régimen completo
@@ -306,7 +306,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;

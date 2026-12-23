@@ -218,7 +218,7 @@
       />
     </ClientOnly>
     <div v-if="zones.length" class="sale-map__zones">
-      <h2>{{ t('zoneTitle') }}</h2>
+      <h2 class="cu-block-title">{{ t('zoneTitle') }}</h2>
       <p>{{ t('zoneHint') }}</p>
       <div>
         <VBtn
@@ -699,7 +699,7 @@ onBeforeUnmount(() => {
 .sale-map .sale-map__hint {
   margin-top: 8px;
   margin-bottom: 12px;
-  font-size: 0.83rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), 0.73);
 }
 .sale-map__frame {
@@ -801,16 +801,14 @@ onBeforeUnmount(() => {
 .sale-map__rail-item--pointed {
   box-shadow: 0 0 0 2px rgb(var(--v-theme-primary));
 }
-.sale-map h2 {
-  font-size: 1.05rem;
-}
+
 .sale-map__zones {
   margin-top: 24px;
 }
 .sale-map__zones > p {
   margin-top: 8px;
   margin-bottom: 12px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .sale-map__zones > div {
   display: flex;

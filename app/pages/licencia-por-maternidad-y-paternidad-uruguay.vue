@@ -26,7 +26,7 @@
 
     <!-- Paternidad -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Paternidad: los mismos 20 días, dos pagadores</h2>
+      <h2 class="cu-section-title mb-2">Paternidad: los mismos 20 días, dos pagadores</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El total no depende de si sos dependiente o trabajás por tu cuenta: son
         {{ PATERNIDAD_DIAS_TOTAL }} días continuos que arrancan el día del parto. Lo que cambia es
@@ -76,7 +76,7 @@
 
     <!-- Maternidad + calendario -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Maternidad: en qué días concretos cae</h2>
+      <h2 class="cu-section-title mb-2">Maternidad: en qué días concretos cae</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         {{ MATERNIDAD_DIAS_PREPARTO }} días antes de la fecha presunta de parto y
         {{ MATERNIDAD_DIAS_POSPARTO }} después: {{ MATERNIDAD_DIAS_TOTAL }} días en total, las
@@ -146,7 +146,7 @@
 
     <!-- Medio horario -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El medio horario se corta a los 6 meses</h2>
+      <h2 class="cu-section-title mb-2">El medio horario se corta a los 6 meses</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Es la confusión más cara de esta familia de trámites: mucha gente planifica la vuelta al
         trabajo creyendo que la media jornada llega al año. Llega a los
@@ -213,7 +213,7 @@
 
     <!-- Casos especiales -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuando el parto no viene como estaba previsto</h2>
+      <h2 class="cu-section-title mb-2">Cuando el parto no viene como estaba previsto</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La Ley 20.000 y el artículo 2-BIS de la Ley 19.161 alargan los períodos en cuatro
         situaciones. Ninguna se pide «de más»: se activan con la indicación médica.
@@ -232,7 +232,7 @@
 
     <!-- Monto -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto se cobra, y por qué acá no hay un número</h2>
+      <h2 class="cu-section-title mb-2">Cuánto se cobra, y por qué acá no hay un número</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El subsidio no es «tu sueldo»: es un promedio, y eso puede jugarte a favor o en contra según
         cómo hayan venido los últimos meses.
@@ -281,13 +281,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="LICENCIA_PARENTAL_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/salario-vacacional-uruguay')">
           Salario vacacional y licencia
@@ -498,31 +498,31 @@ useHead(() => ({
   opacity: 0.8;
 }
 .hito__label {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.7;
 }
 .hito__date {
-  font-size: 1.15rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   margin: 4px 0 6px;
 }
 .hito__note {
-  font-size: 0.83rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
   opacity: 0.85;
 }
 
 .fact-num {
-  font-size: 1.9rem;
+  font-size: var(--cu-font-content);
   font-weight: 800;
   color: var(--cu-primary-ink);
   line-height: 1.1;
   margin-bottom: 8px;
 }
 .fact-text {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 

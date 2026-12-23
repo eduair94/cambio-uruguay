@@ -41,7 +41,7 @@
       <!-- Topic navigation. Real links, not a client-side filter: cada tema es una página propia
            y esta fila es el camino por el que se llega (y por el que Google las descubre). -->
       <nav v-if="topicNav.length" class="topics mb-8" aria-label="Videos por tema">
-        <h2 class="section-heading mb-3">Por tema</h2>
+        <h2 class="cu-section-title mb-3">Por tema</h2>
         <div class="topic-chips">
           <VChip
             v-for="topic in topicNav"
@@ -77,7 +77,7 @@
 
       <!-- Latest -->
       <section class="cu-gap-below">
-        <h2 class="section-heading mb-1">Lo último</h2>
+        <h2 class="cu-section-title mb-1">Lo último</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Lo más nuevo, con los canales uruguayos primero: a igual fecha, gana la fuente de acá. La
           fecha está en cada tarjeta, nada se presenta como de hoy si no lo es.
@@ -89,7 +89,7 @@
 
       <!-- Los videos del canal propio (utils/ownVideos.ts), cada uno con la página que resume. -->
       <section v-if="ownVideos.length" class="cu-gap-below" aria-labelledby="own-videos-heading">
-        <h2 id="own-videos-heading" class="section-heading mb-1">Los videos de Cambio Uruguay</h2>
+        <h2 id="own-videos-heading" class="cu-section-title mb-1">Los videos de Cambio Uruguay</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Videos cortos del sitio: una cifra verificada en su fuente oficial, en menos de un minuto.
           Cada uno lleva a la página que tiene la cuenta completa.
@@ -118,7 +118,7 @@
       <!-- Per topic -->
       <section v-for="block in topicBlocks" :key="block.topic.slug" class="cu-gap-below">
         <div class="topic-head">
-          <h2 class="section-heading">
+          <h2 class="cu-section-title">
             <VIcon size="small" class="mr-1">{{ block.topic.icon }}</VIcon>
             {{ block.topic.label }}
           </h2>
@@ -143,7 +143,7 @@
 
       <!-- Sources -->
       <section class="cu-gap-below">
-        <h2 class="section-heading mb-1">De dónde salen estos videos</h2>
+        <h2 class="cu-section-title mb-1">De dónde salen estos videos</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Estos son los canales que leemos, con el enlace a cada uno. La lista es nuestra y es
           revisable: si falta un canal uruguayo de economía que valga la pena,
@@ -183,7 +183,7 @@
       </section>
 
       <section v-if="tiktokChannels.length" class="cu-gap-below">
-        <h2 class="section-heading mb-1">Las cuentas de TikTok que leemos</h2>
+        <h2 class="cu-section-title mb-1">Las cuentas de TikTok que leemos</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Leemos la página pública de cada cuenta uruguaya. De las generalistas (un diario, un
           informativo) sólo pasan los clips de un tema de plata o de los que el sitio ya tiene una
@@ -218,7 +218,7 @@
 
       <!-- Method -->
       <section class="cu-gap-below">
-        <h2 class="section-heading mb-3">Cómo se arma esta página</h2>
+        <h2 class="cu-section-title mb-3">Cómo se arma esta página</h2>
         <div class="method">
           <StepList class="text-body-2">
             <StepListItem :n="1">
@@ -259,7 +259,7 @@
 
       <!-- Related -->
       <section class="mb-4">
-        <h2 class="section-heading mb-3">Seguí por acá</h2>
+        <h2 class="cu-section-title mb-3">Seguí por acá</h2>
         <ul class="practica">
           <li>
             <NuxtLink :to="localePath('/dolar-hoy')">El dólar hoy</NuxtLink> — la pizarra de todas
@@ -512,12 +512,6 @@ useHead(() => ({
   max-width: 68ch;
 }
 
-.section-heading {
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
 .topic-chips {
   display: flex;
   flex-wrap: wrap;
@@ -528,7 +522,7 @@ useHead(() => ({
   margin-left: 0.45rem;
   padding: 0 0.4rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   font-weight: 700;
   background: rgba(var(--v-theme-primary), 0.16);
 }
@@ -549,7 +543,7 @@ useHead(() => ({
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 
 @media (pointer: coarse) {
@@ -609,14 +603,14 @@ useHead(() => ({
 
 .channel-blurb {
   margin: 0 0 0.35rem;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.45;
   color: rgba(var(--v-theme-on-surface), 0.75);
 }
 
 .channel-count {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
 

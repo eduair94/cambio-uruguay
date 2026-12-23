@@ -70,7 +70,7 @@
     </VCard>
 
     <template #content>
-      <h2>El dinero y la inflación</h2>
+      <h2 class="cu-block-title">El dinero y la inflación</h2>
       <p v-if="uiChange" data-testid="inflacion-ui-12m">
         <strong>Dato de hoy:</strong> la
         <NuxtLink :to="localePath('/indicadores/unidad-indexada')">Unidad Indexada</NuxtLink>, que

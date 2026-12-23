@@ -12,7 +12,9 @@
       @submit.prevent="emit('apply')"
     >
       <header v-if="mobile" class="car-panel__header cu-dialog-tone">
-        <h2 id="car-filters-title" ref="heading" tabindex="-1">{{ title }}</h2>
+        <h2 id="car-filters-title" ref="heading" tabindex="-1" class="cu-block-title">
+          {{ title }}
+        </h2>
         <VBtn
           icon="mdi-close"
           variant="text"
@@ -216,11 +218,7 @@ watch(
 }
 .car-panel__header h2 {
   /* Rol Title de DESIGN.md, con el peso del rol Headline: es el encabezado del cajón. */
-  font-size: 1.25rem;
-  font-weight: 700;
   margin: 0;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
 }
 .car-panel__scroll {
   display: flex;

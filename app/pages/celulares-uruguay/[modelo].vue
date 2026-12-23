@@ -761,11 +761,10 @@ useHead(() => {
 }
 .detail-section h2 {
   margin: 0;
-  line-height: 1.25;
 }
 .detail-section h3 {
   margin: 0 0 6px;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .section-intro {
   max-width: 72ch;
@@ -774,7 +773,7 @@ useHead(() => {
   color: rgba(var(--v-theme-on-surface), 0.87);
 }
 .hint {
-  font-size: 0.825rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.75;
   max-width: 60ch;
 }
@@ -816,7 +815,7 @@ useHead(() => {
   margin: 0;
 }
 .band-median .amount {
-  font-size: 1.35rem;
+  font-size: var(--cu-font-stat);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -825,7 +824,7 @@ useHead(() => {
   opacity: 0.7;
 }
 .band-range {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 
 /* Gráfico */
@@ -845,7 +844,7 @@ useHead(() => {
 .breakdown {
   margin: 8px 0;
   padding-left: 18px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .breakdown li {
   padding: 2px 0;

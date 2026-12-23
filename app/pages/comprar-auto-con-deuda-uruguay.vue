@@ -26,7 +26,7 @@
 
     <!-- 1. La respuesta corta -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">La respuesta corta</h2>
+      <h2 class="cu-section-title mb-4">La respuesta corta</h2>
       <VRow>
         <VCol v-for="v in CAR_DEBT_VERDICTS" :key="v.claim" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
@@ -40,7 +40,7 @@
 
     <!-- 2. Antes de señar -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Antes de señar</h2>
+      <h2 class="cu-section-title mb-2">Antes de señar</h2>
       <p class="text-body-1 cardebt-prose mb-5">
         Seis pasos en orden. Los dos primeros son gratis y descartan la mayoría de los autos; el
         tercero es el único documento que hace fe.
@@ -94,7 +94,7 @@
 
     <!-- 3. El certificado -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El Certificado SUCIVE, que es el que importa</h2>
+      <h2 class="cu-section-title mb-2">El Certificado SUCIVE, que es el que importa</h2>
       <p class="text-body-1 cardebt-prose mb-5">
         La consulta rápida te muestra la patente. El certificado te muestra todo lo demás, y es
         bastante más de lo que la gente supone que existe.
@@ -119,7 +119,7 @@
 
     <!-- 4. La calculadora -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto te sale de verdad</h2>
+      <h2 class="cu-section-title mb-2">Cuánto te sale de verdad</h2>
       <p class="text-body-1 cardebt-prose mb-5">
         Poné el precio que piden y la deuda que te devolvió el certificado. La cuenta suma la multa
         por mora, el recargo que se capitaliza todos los días y las multas por circular con la
@@ -330,7 +330,7 @@
 
     <!-- 5. La escalera -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué pasa, en orden</h2>
+      <h2 class="cu-section-title mb-2">Qué pasa, en orden</h2>
       <p class="text-body-1 cardebt-prose mb-5">
         No hay un único castigo: hay una escalera, y cada escalón se activa solo. El salto que casi
         nadie ve venir es el tercero.
@@ -364,7 +364,7 @@
 
     <!-- 6. Las frases del aviso -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que dice el aviso y lo que significa</h2>
+      <h2 class="cu-section-title mb-2">Lo que dice el aviso y lo que significa</h2>
       <p class="text-body-1 cardebt-prose mb-5">Seis frases que suenan a garantía y no lo son.</p>
       <VTable class="cardebt-table cu-mobile-cards">
         <thead>
@@ -384,7 +384,7 @@
 
     <!-- 7. Mitos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que se dice por ahí</h2>
+      <h2 class="cu-section-title mb-2">Lo que se dice por ahí</h2>
       <p class="text-body-1 cardebt-prose mb-5">
         Seis creencias que circulan en cada hilo sobre esto, con la norma que las confirma o las
         desarma.
@@ -403,7 +403,7 @@
 
     <!-- 8. Por qué se paga -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-3">Y de paso: por qué se paga patente</h2>
+      <h2 class="cu-section-title mb-3">Y de paso: por qué se paga patente</h2>
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <p class="mb-0 cardebt-prose">{{ PATENTE_WHY }}</p>
       </VCard>
@@ -414,13 +414,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- 9. FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="CAR_DEBT_FAQ" />
     </section>
 
     <!-- 10. Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath(CAR_DEBT_OWNER_PAGE)">
           Cómo se calcula la patente y cómo se descarga una multa
@@ -625,7 +625,7 @@ useHead(() => ({
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   background: rgba(var(--v-theme-primary), 0.16);
   color: var(--cu-primary-ink);
 }
@@ -633,7 +633,7 @@ useHead(() => ({
 /* Paso `display` del sistema. `tabular-nums` porque el número se recalcula mientras se tipea y
    sin ancho fijo por dígito el bloque entero tiembla. */
 .cardebt-big {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
+  font-size: var(--cu-font-page);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;

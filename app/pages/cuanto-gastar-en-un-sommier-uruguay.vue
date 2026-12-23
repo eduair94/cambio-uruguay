@@ -689,11 +689,10 @@ useHead(() => ({
 }
 .sommier-section h2 {
   margin: 0;
-  line-height: 1.25;
 }
 .sommier-section h3 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .section-intro {
   max-width: 70ch;
@@ -736,7 +735,7 @@ useHead(() => ({
   margin-top: 28px;
 }
 .size-switch__label {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
 }
 
@@ -757,13 +756,13 @@ useHead(() => ({
   border-color: rgba(var(--v-theme-warning), 0.6);
 }
 .verdict-amount {
-  font-size: 1.4rem;
+  font-size: var(--cu-font-stat);
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 .verdict-text {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 /* Tablas: la de tramos es un VDataTable y la de por noche un VTable, con el estilo de la biblioteca. */

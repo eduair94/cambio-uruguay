@@ -34,7 +34,7 @@
         <VCard class="filter-panel pa-4 pa-md-5 mb-5" variant="flat">
           <div class="filter-panel__header mb-4">
             <div>
-              <h2 class="text-subtitle-1 font-weight-bold mb-1">
+              <h2 class="cu-block-title mb-1">
                 {{ t('rateChanges.exploreTitle') }}
               </h2>
               <p class="text-body-2 text-medium-emphasis mb-0">
@@ -493,7 +493,7 @@ defineOgImageComponent('Cambio', {
   margin-block: 2px;
   color: #fff;
   font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-variant-numeric: tabular-nums;
 }
 
@@ -626,7 +626,7 @@ defineOgImageComponent('Cambio', {
   align-items: center;
   gap: 2px;
   color: var(--movement-ink);
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-variant-numeric: tabular-nums;
 }
 
@@ -634,7 +634,7 @@ defineOgImageComponent('Cambio', {
   justify-content: flex-start;
   margin-top: 8px;
   font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
-  font-size: clamp(0.88rem, 2vw, 1rem);
+  font-size: var(--cu-font-secondary);
   font-variant-numeric: tabular-nums;
 }
 
