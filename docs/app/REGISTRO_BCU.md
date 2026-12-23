@@ -25,7 +25,7 @@ Hasta este job, `bcu_suc` (lo que dibuja `/mapa` y las páginas de sucursales) s
 
 1. escribe `bcu_suc` de cada casa seguida con la MISMA reconciliación de `get_locations` (`Cambio.applyBcuBranches`), sin volver a pedir las sucursales; las instituciones seguidas que no están en las dos listas (los bancos) siguen con `getLocations()`;
 2. geocodifica las sucursales sin punto por el proxy de Google del sitio, hasta 60 por corrida, con la regla de alquileres (`acceptGeocode`) más una propia: el departamento de la respuesta tiene que ser el del BCU. Una sucursal que no pasa se reintenta a los 30 días; una mudanza borra el punto, también el de `bcu_suc` (hasta el 22/12/2026 se volvía a tomar de ahí el del local viejo: Indumex Colonia siguió dibujada en el shopping después de pasar a la terminal). Sin mudanza, nunca pisa coordenadas cargadas a mano;
-3. escribe en `bcu_suc` los `pins` de `research.json`, que le ganan a cualquier otro punto. Un pin con `checkedAt` anterior a la última mudanza (`movedAt` de la sucursal) deja de valer.
+3. escribe en `bcu_suc` los `pins` de `research.json`, que le ganan a cualquier otro punto. Un pin con `checkedAt` anterior a la última mudanza (`movedAt` de la sucursal) deja de valer. Un pin también **reabre** una sucursal cerrada a mano en `bcu_suc` antes de su `checkedAt` (`reopenedByPin`): esos cierres los respeta la reconciliación para siempre, y el 23/12/2026 tapaban siete locales que el BCU y la web de su casa listan (Gales 11 y 16, Indumex 7, 9 y 15, Cambio Sir 1, Aguerrebere 6).
 
 ## Lo que el BCU no dice: `research.json`
 

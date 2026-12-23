@@ -7,7 +7,7 @@ import { CambioObj } from "../interfaces/Cambio";
 import { implausibleReason, rateKey, shouldAlert } from "./rate_plausibility";
 import { notifyAdmin } from "./notify";
 import { MongooseServer, Schema } from "./database";
-import { branchCoordsUpdate, reconcileLocationIds, type BranchPoint } from "./location_sync";
+import { branchCoordsUpdate, reconcileLocationIds, reopenedByPin, type BranchPoint } from "./location_sync";
 import {
   detectRateChanges,
   loadLatestRateStates,
@@ -170,13 +170,19 @@ abstract class Cambio {
     }
     const existing = await this.db_suc.allEntries({ origin: this.origin });
     const currentIds = details.map((d) => `${intNumber}-${d.n}`);
+    const existingById = new Map<string, any>(existing.map((e: any) => [e.id, e]));
+    const reopen = new Set(
+      details
+        .filter((d) => reopenedByPin(existingById.get(`${intNumber}-${d.n}`), d.point))
+        .map((d) => `${intNumber}-${d.n}`)
+    );
     const reconciliation = reconcileLocationIds(
       existing,
       currentIds,
       "bcu",
-      (id) => id.startsWith(`${intNumber}-`)
+      (id) => id.startsWith(`${intNumber}-`),
+      reopen
     );
-    const existingById = new Map(existing.map((e: any) => [e.id, e]));
     const verifiedAt = new Date();
     const departments: string[] = [];
     for (const { n, sucursal, point } of details) {

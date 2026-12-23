@@ -167,7 +167,7 @@ export async function refreshRegistry(opts: RefreshOptions = {}): Promise<Regist
                 const geo = storedByN.get(b.n)?.geo;
                 const pin = branchPin(storedByN.get(b.n) ?? b, pins);
                 const point: BranchPoint | null = pin
-                  ? { latitude: pin.lat, longitude: pin.lng, source: "research" }
+                  ? { latitude: pin.lat, longitude: pin.lng, source: "research", checkedAt: pin.checkedAt }
                   : geo?.source === "google-geocode"
                     ? { latitude: geo.lat, longitude: geo.lng, source: "google-geocode" }
                     : null;

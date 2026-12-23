@@ -2,6 +2,7 @@ export interface StoredLocation {
   id?: string;
   status?: number;
   closedSource?: string;
+  closedAt?: unknown;
 }
 
 export interface LocationReconciliation {
@@ -11,13 +12,15 @@ export interface LocationReconciliation {
 
 /**
  * Preserve manually closed locations, while allowing a source-managed closure
- * to reopen if the same official source lists it again.
+ * to reopen if the same official source lists it again. `reopen` lists the ids a person verified
+ * open after that manual closure (see `reopenedByPin`).
  */
 export function reconcileLocationIds(
   existing: StoredLocation[],
   currentIds: Iterable<string>,
   source: string,
-  managesId: (id: string) => boolean
+  managesId: (id: string) => boolean,
+  reopen: ReadonlySet<string> = new Set()
 ): LocationReconciliation {
   const current = new Set(currentIds);
   const existingById = new Map(
@@ -30,7 +33,7 @@ export function reconcileLocationIds(
   for (const id of current) {
     const stored = existingById.get(id);
     const manuallyClosed =
-      stored?.status === 0 && stored.closedSource !== source;
+      stored?.status === 0 && stored.closedSource !== source && !reopen.has(id);
     currentStatusById.set(id, manuallyClosed ? 0 : 1);
   }
 
@@ -61,6 +64,21 @@ export interface BranchPoint {
   latitude: number;
   longitude: number;
   source: "google-geocode" | "research";
+  /** Día (AAAA-MM-DD) en que se verificó un punto `research`. */
+  checkedAt?: string;
+}
+
+/**
+ * Un pin de `research.json` dice que alguien vio el local abierto ese día, así que levanta un cierre
+ * cargado a mano ANTES. Los de 2023 no guardan fecha ni motivo y ninguna lectura del BCU los
+ * reabría: siete sucursales que el BCU y la web de la casa listan faltaban del mapa (23/12/2026).
+ * Un cierre del mismo día o posterior al pin se respeta.
+ */
+export function reopenedByPin(stored: StoredLocation | undefined, point?: BranchPoint | null): boolean {
+  if (stored?.status !== 0 || point?.source !== "research" || !point.checkedAt) return false;
+  if (!stored.closedAt) return true;
+  const closed = new Date(stored.closedAt as string | Date);
+  return !Number.isNaN(closed.getTime()) && closed.toISOString().slice(0, 10) < point.checkedAt;
 }
 
 /**

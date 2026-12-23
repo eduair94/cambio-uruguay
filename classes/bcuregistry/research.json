@@ -27,6 +27,23 @@
       "checkedAt": "2026-12-11",
       "notes": "Google Maps (11/12/2026) la muestra abierta como «Redpagos y Cambio Central» en 25 de Mayo 559, Minas. La web sólo responde por http y su página de cotizaciones embebe un servicio externo que no contesta; en Facebook no se vio pizarra."
     },
+    "2370": {
+      "brand": "Cambio Aguerrebere",
+      "website": "https://cambioaguerrebere.com/",
+      "ratesSource": "web",
+      "ratesUrl": "https://cambioaguerrebere.com/",
+      "status": "operating",
+      "checkedAt": "2026-12-23",
+      "notes": "Publica su pizarra en la web (origen `cambio_aguerrebere`). Su página de sucursales (23/12/2026) lista la de Río Branco en General Artigas 300, igual que el BCU; Google Maps ubica la dirección, sin ficha propia de la casa.",
+      "pins": {
+        "6": {
+          "lat": -32.5745639,
+          "lng": -53.3779603,
+          "source": "https://www.google.com/maps/place/Gral.+Jose+Artigas+300,+37100+Rio+Branco/@-32.5745639,-53.3779603,17z",
+          "checkedAt": "2026-12-23"
+        }
+      }
+    },
     "2441": {
       "brand": "Cambio Lerga",
       "website": "https://www.cambiocarmelo.com/",
@@ -36,14 +53,51 @@
       "notes": "Google Maps (12/12/2026) la muestra abierta como «Cambio Lerga - Casa de Cambio Carmelo S.A.» en 19 de Abril 300, Carmelo, con respuestas del propietario de 2026. La web no publica pizarra.",
       "googleMaps": "https://www.google.com/maps/place/Cambio+Lerga+-+Casa+de+Cambio+Carmelo+S.A./@-33.999173,-58.283909,17z"
     },
+    "2443": {
+      "brand": "Eurodracma",
+      "website": "https://www.eurodracma.com/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.eurodracma.com/",
+      "status": "operating",
+      "checkedAt": "2026-12-23",
+      "notes": "Publica su pizarra en la web (origen `eurodracma`). La web (23/12/2026) da la sucursal de Punta del Este en Gorlero y calle 21, Edificio El Monarca, local 4, igual que el BCU; Google Maps la muestra ahí.",
+      "pins": {
+        "2": {
+          "lat": -34.9635251,
+          "lng": -54.9455682,
+          "source": "https://www.google.com/maps/place/Eurodracma+S.A+-+Sucursal+Punta+del+Este/@-34.9635251,-54.9455682,17z",
+          "checkedAt": "2026-12-23"
+        }
+      }
+    },
     "2450": {
       "brand": "Monex",
       "website": "https://www.monex.com.uy/",
       "ratesSource": "web",
       "ratesUrl": "https://www.monex.com.uy/",
       "status": "operating",
-      "checkedAt": "2026-12-11",
-      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `monex`). La web aclara que la pizarra vale sólo para Casa Central."
+      "checkedAt": "2026-12-23",
+      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `monex`). La web aclara que la pizarra vale sólo para Casa Central.",
+      "pins": {
+        "2": {
+          "lat": -34.86728,
+          "lng": -55.27611,
+          "source": "https://www.monex.com.uy/",
+          "checkedAt": "2026-12-23"
+        },
+        "3": {
+          "lat": -34.86218,
+          "lng": -55.27928,
+          "source": "https://www.monex.com.uy/",
+          "checkedAt": "2026-12-23"
+        },
+        "5": {
+          "lat": -34.85993,
+          "lng": -55.28377,
+          "source": "https://www.monex.com.uy/",
+          "checkedAt": "2026-12-23"
+        }
+      }
     },
     "2460": {
       "brand": "Brimar",
@@ -187,14 +241,31 @@
       "checkedAt": "2026-12-11",
       "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `val`)."
     },
+    "2557": {
+      "brand": "Cambio Sir",
+      "website": "https://www.cambiosir.com.uy/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.cambiosir.com.uy/",
+      "status": "operating",
+      "checkedAt": "2026-12-23",
+      "notes": "Publica su pizarra en la web, válida sólo para Casa Central (origen `cambio_sir`). La web (23/12/2026) da la Casa Central en Zabala 1441, piso 4, de lunes a viernes de 9:00 a 17:30, la misma dirección que lista el BCU.",
+      "pins": {
+        "1": {
+          "lat": -34.9067505,
+          "lng": -56.207644,
+          "source": "https://www.google.com/maps/place/Edificio+del+Fuerte,+Zabala+1441/@-34.9067505,-56.207644,17z",
+          "checkedAt": "2026-12-23"
+        }
+      }
+    },
     "2558": {
       "brand": "Indumex",
       "website": "https://www.indumex.com/",
       "ratesSource": "web",
       "ratesUrl": "https://www.indumex.com/",
       "status": "operating",
-      "checkedAt": "2026-12-22",
-      "notes": "La sucursal de Colonia pasó del Colonia Shopping a la Terminal de Ómnibus (Buenos Aires esq. Manuel Lobo, locales S3 y S4): lo dicen el BCU (21/12/2026) y su página de sucursales (22/12/2026), y Google Maps la muestra ahí, abierta (22/12/2026).",
+      "checkedAt": "2026-12-23",
+      "notes": "La sucursal de Colonia pasó del Colonia Shopping a la Terminal de Ómnibus (locales S3 y S4): lo dicen el BCU (21/12/2026), su web y Google Maps (22/12/2026). Su web (23/12/2026) lista también los dos locales de Punta Shopping (227 y 235) y el del tercer nivel de Nuevocentro (322), igual que el BCU.",
       "pins": {
         "10": {
           "lat": -34.472522,
@@ -219,6 +290,24 @@
           "lng": -55.767884,
           "source": "https://www.indumex.com/sucursales",
           "checkedAt": "2026-12-22"
+        },
+        "7": {
+          "lat": -34.9408583,
+          "lng": -54.9340677,
+          "source": "https://www.google.com/maps/place/Cambio+Indumex/@-34.9408583,-54.9340677,17z",
+          "checkedAt": "2026-12-23"
+        },
+        "9": {
+          "lat": -34.9408583,
+          "lng": -54.9340677,
+          "source": "https://www.google.com/maps/place/Cambio+Indumex/@-34.9408583,-54.9340677,17z",
+          "checkedAt": "2026-12-23"
+        },
+        "15": {
+          "lat": -34.869071,
+          "lng": -56.169798,
+          "source": "https://www.indumex.com/datos-abiertos/sucursales-y-puntos-de-atencion.csv",
+          "checkedAt": "2026-12-23"
         }
       }
     },
@@ -228,8 +317,39 @@
       "ratesSource": "web",
       "ratesUrl": "https://www.delta.uy/",
       "status": "operating",
-      "checkedAt": "2026-12-11",
-      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `delta`). Su sucursal de Gorlero entre 27 y 28 (Punta del Este) queda en la misma cuadra que la de Aspen («Gorlero y 28»): sin confirmar si es la misma casa."
+      "checkedAt": "2026-12-23",
+      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `delta`). Su sucursal de Gorlero entre 27 y 28 (Punta del Este) queda en la misma cuadra que la de Aspen («Gorlero y 28»): sin confirmar si es la misma casa.",
+      "pins": {
+        "5": {
+          "lat": -34.9575281,
+          "lng": -54.9411126,
+          "source": "https://www.google.com/maps/place/Delta+Servicios+Financieros/@-34.9575281,-54.9411126,17z",
+          "checkedAt": "2026-12-23"
+        }
+      }
+    },
+    "2566": {
+      "brand": "Gales Servicios Financieros",
+      "website": "https://www.gales.com.uy/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.gales.com.uy/",
+      "status": "operating",
+      "checkedAt": "2026-12-23",
+      "notes": "Publica su pizarra en la web (origen `gales`). Su página de sucursales (23/12/2026) lista la 11, Yaguarón (18 de Julio 1297), y la 16, MAPI (25 de Mayo 266), igual que el BCU; Google Maps muestra la del MAPI.",
+      "pins": {
+        "11": {
+          "lat": -34.9055136,
+          "lng": -56.1881754,
+          "source": "https://www.google.com/maps/place/Av.+18+de+Julio+1297/@-34.9055136,-56.1881754,17z",
+          "checkedAt": "2026-12-23"
+        },
+        "16": {
+          "lat": -34.907451,
+          "lng": -56.2102272,
+          "source": "https://www.google.com/maps/place/GALES+SERVICIOS+FINANCIEROS/@-34.907451,-56.2102272,17z",
+          "checkedAt": "2026-12-23"
+        }
+      }
     },
     "2575": {
       "brand": "Bacacay",
@@ -239,6 +359,23 @@
       "status": "operating",
       "checkedAt": "2026-12-11",
       "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `bacacay`)."
+    },
+    "2576": {
+      "brand": "Cambio 18",
+      "website": "https://www.cambio18.com/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.cambio18.com/",
+      "status": "operating",
+      "checkedAt": "2026-12-23",
+      "notes": "Publica su pizarra en la web (origen `cambio18`). Google Maps (23/12/2026) muestra abierta la sucursal Solanas en la Interbalnearia km 115,500; el BCU escribe km 118,500.",
+      "pins": {
+        "22": {
+          "lat": -34.8814802,
+          "lng": -55.0486944,
+          "source": "https://www.google.com/maps/place/Cambio+18+-+Suc.+Solanas/@-34.8814802,-55.0486944,17z",
+          "checkedAt": "2026-12-23"
+        }
+      }
     },
     "2582": {
       "brand": "Avenida Servicios Financieros",
