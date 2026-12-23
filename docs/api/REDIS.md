@@ -1,8 +1,9 @@
 # El Redis de la API
 
 La API guarda en Redis la caché de respuestas, los contadores de límite y el medidor de uso
-(`docs/api/API_KEYS.md`). Va a usar un Redis propio, en el mismo
-servidor. **Hoy el contenedor sólo se levanta: la API sigue en `REDIS_URL` hasta el PR que la pasa.**
+(`docs/api/API_KEYS.md`). Usa un Redis propio, en el mismo servidor:
+si su socket existe al arrancar el proceso, se conecta ahí; si no, a `REDIS_URL`
+(`classes/redis_target.ts`).
 
 ## Por qué uno propio
 
@@ -21,6 +22,12 @@ servidor. **Hoy el contenedor sólo se levanta: la API sigue en `REDIS_URL` hast
 | Entrada | sólo el socket `/opt/cambio-redis/run/redis.sock`; sin puerto, sin red y sin clave |
 | Datos | `/opt/cambio-redis/data/dump.rdb`, cada 5 minutos y al cerrar |
 | Memoria | tope de 256 MB; si se llena se va primero lo que vence antes, no el medidor |
+
+## El Redis anterior (`REDIS_URL`)
+
+Queda de respaldo: lo usa un proceso que arranca con el contenedor propio caído. Lo que el medidor haya
+contado ahí lo suma `currency-api-usage` cada hora, una sola vez (`classes/apikeys/drain.ts`). Los
+límites no se pasan: el día del cambio cada cliente empezó su cupo de nuevo.
 
 ## Mirarlo
 
