@@ -10,7 +10,7 @@
 // A row this module keeps is a row `buildEquiparCatalog` counted; a row it drops is one the band
 // rejected there too. Reproducing the screen here (instead of threading it out of `catalog.ts`)
 // keeps that module's contract untouched for its two consumers (equipar and movilidad).
-import { screen } from "./bands";
+import { screen, type PriceFlag } from "./bands";
 import { conditionOf, NOT_A_BRAND, toOffer } from "./catalog";
 import { categoryFor, itemKey, norm, variantFor } from "./classify";
 import { EQUIPAR_CATEGORIES } from "./registry";
@@ -60,6 +60,8 @@ export interface EquiparListingRow {
    * the directory: a list sorted by "menor precio" would lead with exactly the row the band doubts.
    */
   suspect: boolean;
+  /** Why it is `suspect`, for the card to say it; null on a row whose price reads as a price. */
+  priceFlag?: PriceFlag | null;
   /**
    * Marketplace said pesos and the amount only makes sense in dollars (classes/retail/fbCurrency.ts):
    * the price is in USD by deduction, and the card says so. Never counted toward a band.
@@ -150,11 +152,11 @@ export function buildEquiparListings(input: BuildListingsInput): BuildListingsRe
     // `offers[i]` is `toOffer(bucket.listings[i])`; object identity maps a verdict back to its
     // listing without trusting urls to be unique — the same trick `buildEquiparCatalog` uses.
     const offers = bucket.listings.map((listing) => toOffer(listing, usdUyu));
-    const verdicts = new Map<object, "ok" | "suspect">();
+    const verdicts = new Map<object, "ok" | PriceFlag>();
     for (const condition of ["new", "used"] as const) {
       const screened = screen(offers.filter((offer) => offer.condition === condition));
       for (const offer of screened.kept) verdicts.set(offer, "ok");
-      for (const offer of screened.suspect) verdicts.set(offer, "suspect");
+      for (const [offer, flag] of screened.flags) verdicts.set(offer, flag);
     }
 
     bucket.listings.forEach((listing, index) => {
@@ -164,7 +166,8 @@ export function buildEquiparListings(input: BuildListingsInput): BuildListingsRe
         rejected += 1;
         return;
       }
-      if (verdict === "suspect") suspect += 1;
+      const priceFlag = verdict === "ok" ? null : verdict;
+      if (priceFlag) suspect += 1;
       const { brand, brandKey } = brandOf(listing);
       rows.push({
         listingId: listing.listingId,
@@ -195,7 +198,8 @@ export function buildEquiparListings(input: BuildListingsInput): BuildListingsRe
         listPrice: typeof listing.listPrice === "number" ? listing.listPrice : null,
         location: listing.location ?? null,
         freeShipping: typeof listing.freeShipping === "boolean" ? listing.freeShipping : null,
-        suspect: verdict === "suspect",
+        suspect: Boolean(priceFlag),
+        priceFlag,
         currencyInferred: currencyInferred(listing),
         observedAt: listing.observedAt,
         lastSeen: listing.observedAt.slice(0, 10),

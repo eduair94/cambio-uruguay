@@ -29,9 +29,12 @@ const FILES = [...sources(join(APP, 'server')), ...sources(join(APP, 'utils'))]
 const LISTING_COLLECTIONS =
   /EquiparListing|MovilidadListing|CortacespedListing|equiparlistings|movilidadlistings|cortacespedlistings/
 
+/** Fijo, o según el lector pida ver aparte los de precio dudoso (el directorio, `precio=dudoso`). */
+const LEAVES_OUT_DOUBTED = /suspect: (?:false|query\.precio === 'dudoso')/
+
 const readsListings = FILES.filter(file => {
   const source = readFileSync(file, 'utf8')
-  return LISTING_COLLECTIONS.test(source) && source.includes('suspect: false')
+  return LISTING_COLLECTIONS.test(source) && LEAVES_OUT_DOUBTED.test(source)
 }).map(file => relative(APP, file).replaceAll('\\', '/'))
 
 describe('los avisos no disponibles no se sirven', () => {

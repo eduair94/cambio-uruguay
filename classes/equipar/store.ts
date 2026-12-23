@@ -16,6 +16,7 @@ import type { RetailListing } from "../retail/types";
 import { EQUIPAR_STORE_SNAPSHOT_KEY, STORE_SNAPSHOT_MAX_BYTES, storeSnapshotBytes, storeSnapshotRows } from "./storeSnapshot";
 import type { EquiparItem, EquiparMeta } from "./types";
 import type { EquiparListingRow } from "./listings";
+import { settleStoredPriceFlags } from "./priceFlags";
 
 export const EQUIPAR_META_KEY = "equipar-casa-uruguay";
 
@@ -153,6 +154,12 @@ export function equiparListingUpsert(row: EquiparListingRow): EquiparListingUpse
     },
   };
 }
+
+/** The final low-price mark of the run's rows, and of the stored ones it did not see (priceFlags.ts). */
+export const settleEquiparPriceFlags = <T extends EquiparListingRow>(
+  rows: readonly T[],
+  today: string
+): Promise<{ rows: T[]; changed: number }> => settleStoredPriceFlags(EquiparListingModel, rows, today);
 
 const LISTING_BATCH = 500;
 

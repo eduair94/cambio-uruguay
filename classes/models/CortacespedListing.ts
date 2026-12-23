@@ -41,6 +41,8 @@ const CortacespedListingSchema = new Schema(
     department: { type: String, default: null },
     freeShipping: { type: Boolean, default: null },
     suspect: { type: Boolean, default: false },
+    // Por qué se dudó del precio: "simbolico" o "bajo" (classes/equipar/bands.ts).
+    priceFlag: { type: String, default: null },
     // Facebook dijo pesos y el monto sólo cierra en dólares (classes/retail/fbCurrency.ts): la tarjeta lo dice.
     currencyInferred: { type: Boolean, default: false },
     observedAt: { type: String, required: true },

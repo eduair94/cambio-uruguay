@@ -6,7 +6,8 @@
 //
 // 2. A saving is only published when BOTH sides cleared the sample floor. "38% cheaper used",
 //    computed from three Marketplace posts, is a number we invented — and it would be the headline.
-import { articleBand, percentile, priceVerdict } from "../precios/plausibility";
+import { articleBand, percentile, priceVerdict, type PrecioBand } from "../precios/plausibility";
+import { isPlaceholderPrice } from "../pricehistory/placeholder";
 import type { EquiparBand, EquiparOffer } from "./types";
 
 /** Below this, a band describes noise. Same floor the supermarket index uses. */
@@ -40,8 +41,13 @@ export interface ScreenedOffers {
    * impossible, only that it is far enough from its own distribution to be worth doubting — but
    * they never lead a "cheapest" ranking. This is the same verdict the supermarket index uses, and
    * it exists because the $18,50 row that survives a crude band is exactly the row that wins.
+   *
+   * A Marketplace row is flagged here even when it falls under p10/3: a person typed "$ 1" on a real
+   * advert, so it is an advert without a price and not a bad reading.
    */
   suspect: EquiparOffer[];
+  /** Why each offer of `suspect` is there. */
+  flags: ReadonlyMap<EquiparOffer, PriceFlag>;
 }
 
 /**
@@ -53,6 +59,39 @@ export interface ScreenedOffers {
  */
 export const PLACEHOLDER_PRICE_RATIO = 20;
 
+/** Pesos. Nothing in these directories costs this, whatever its band says or when it has none. */
+export const SYMBOLIC_PRICE_MAX_UYU = 10;
+
+/**
+ * Why a low price is kept out of the lists, and what the page says about it.
+ *
+ * `simbolico`: the seller did not write a price ("$ 1", "$ 11", "$ 111.111", a fridge at "$ 12").
+ * `bajo`: a price, but far under what its own item asks (p10/2).
+ */
+export type PriceFlag = "simbolico" | "bajo";
+
+export type FlaggableOffer = Pick<EquiparOffer, "price" | "currency" | "priceUyu" | "source">;
+
+/**
+ * The amounts a person types to fill the field. Marketplace only: a shop's shelf really has a knife
+ * at $ 32 and a blanket at $ 1.111 (measured 2026-12-23), and none of the 163 false prices served
+ * that day came from one.
+ */
+function isTypedFiller(offer: FlaggableOffer): boolean {
+  if (offer.source !== "facebook") return false;
+  if (offer.priceUyu <= SYMBOLIC_PRICE_MAX_UYU || isPlaceholderPrice(offer.price)) return true;
+  return offer.currency === "UYU" && (offer.price === 11 || offer.price === 111);
+}
+
+/** The flag of one price against the band of its own item and condition, or null when it reads as a price. */
+export function lowPriceFlag(offer: FlaggableOffer, band: Pick<PrecioBand, "p50" | "suspectBelow"> | null): PriceFlag | null {
+  if (!Number.isFinite(offer.priceUyu) || offer.priceUyu <= 0) return null;
+  if (isTypedFiller(offer)) return "simbolico";
+  if (!band) return null;
+  if (offer.priceUyu < band.p50 / PLACEHOLDER_PRICE_RATIO) return offer.source === "facebook" ? "simbolico" : "bajo";
+  return offer.priceUyu < band.suspectBelow ? "bajo" : null;
+}
+
 /**
  * Drops the impossible and flags the doubtful, using the distribution of the item ITSELF.
  *
@@ -63,14 +102,20 @@ export function screen(offers: readonly EquiparOffer[]): ScreenedOffers {
   const band = articleBand(offers.map((offer) => offer.priceUyu));
   const kept: EquiparOffer[] = [];
   const suspect: EquiparOffer[] = [];
+  const flags = new Map<EquiparOffer, PriceFlag>();
   for (const offer of offers) {
-    let verdict = priceVerdict(offer.priceUyu, band);
-    if (verdict === "ok" && band && offer.priceUyu < band.p50 / PLACEHOLDER_PRICE_RATIO) verdict = "suspect";
-    if (verdict === "reject") continue;
-    if (verdict === "suspect") suspect.push(offer);
-    else kept.push(offer);
+    const flag = lowPriceFlag(offer, band);
+    if (offer.source !== "facebook" || !flag) {
+      if (priceVerdict(offer.priceUyu, band) === "reject") continue;
+      if (!flag) {
+        kept.push(offer);
+        continue;
+      }
+    }
+    suspect.push(offer);
+    flags.set(offer, flag);
   }
-  return { kept, suspect };
+  return { kept, suspect, flags };
 }
 
 /**

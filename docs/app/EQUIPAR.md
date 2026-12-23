@@ -457,8 +457,9 @@ Samsung por debajo de $ 15.000". Para eso el job escribe además **`equiparlisti
 fila por aviso que la banda aceptó (`classes/equipar/listings.ts`, `buildEquiparListings`), con la
 MISMA clasificación del catálogo —`CATEGORY_SPEC`, `variantFor`, `conditionOf`, `screen()` por ítem
 y condición—, así que una fila que está acá es una que `buildEquiparCatalog` contó. Lo rechazado por
-la banda no se guarda; lo **sospechoso** (bajo p10/2) se guarda con `suspect: true` y la API nunca lo
-sirve: un directorio ordenado por "menor precio" lo pondría en el titular. `firstSeen` sólo se
+la banda no se guarda; lo **sospechoso** (bajo p10/2) se guarda con `suspect: true` y nunca se mezcla
+con la lista: un directorio ordenado por "menor precio" lo pondría en el titular (ver «Precio simbólico
+y precio dudoso», abajo). `firstSeen` sólo se
 escribe al insertar; `lastSeen` es la fecha del `observedAt` de cada aviso (una fila de la foto de
 tiendas conserva la suya, la horaria no inventa una observación de hoy). Poda a 30 días. Se escribe
 en su propio `try/catch` después del catálogo y en las dos corridas.
@@ -466,6 +467,31 @@ en su propio `try/catch` después del catálogo y en las dos corridas.
 `GET /api/equipar/productos` (patrón `/api/cars`): paginado en Mongo, 24 por página, ventana de 4
 días, cada faceta contada con la consulta SIN su propio filtro. `?ids=` devuelve las filas de la
 lista guardada sin ventana y con `private, no-store`.
+
+### Precio simbólico y precio dudoso (2026-12-23)
+
+Los 24 primeros avisos del directorio eran de «$ 1» a «$ 15», aunque la regla para apartarlos existía
+desde el 7/12. Fallaba dónde se aplicaba: cada corrida juzgaba sus avisos contra su PROPIA muestra. La
+horaria lee 13 búsquedas de Facebook, casi ningún ítem junta los 8 avisos que pide una banda, y sin
+banda todo precio es bueno: reescribía `suspect: false` sobre la marca de la diaria. Y lo que la diaria
+rechazaba no se reescribía, así que su fila vieja, sin marca, seguía publicada.
+
+Ahora la marca se decide contra el directorio ENTERO (`classes/equipar/priceFlags.ts`): la banda sale de
+las filas de la corrida más las guardadas de los últimos 4 días que no volvió a leer, y las dos se marcan
+con ella antes de guardar. Una corrida corta ya no puede deshacer lo de una larga. Lo usan equipar y
+movilidad en las dos corridas; cortacésped, productos vida y solar leen todo en una sola.
+
+| `priceFlag` | qué es | cuándo |
+|---|---|---|
+| `simbolico` | el vendedor no puso un precio | sólo Facebook: hasta $ 10, 11, 111, unos repetidos, 12345, o menos de 1/20 de la mediana del ítem |
+| `bajo` | un precio muy por debajo del ítem | bajo p10/2; en una tienda o en ML, también lo de menos de 1/20 |
+
+Los patrones son sólo para Facebook porque una tienda sí vende un cuchillo a $ 32. Un ítem sin banda
+propia usa la de su categoría, sólo para el 1/20. Medido sobre 37.293 filas publicadas: 235 simbólicos
+(todos de Facebook), 295 bajos; los vasos a $ 25 y las toallas a $ 80 se quedan. La cuenta tarda 0,2 s.
+
+En la página salen de la lista, de las facetas y de las medianas. «Ver N con precio dudoso»
+(`?precio=dudoso`, noindex como todo filtro) los muestra aparte, cada tarjeta con su etiqueta.
 
 Páginas, sólo en español:
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bandOf, MIN_USED_BAND_SAMPLE, savingPct, screen } from "../../classes/equipar/bands";
+import { bandOf, lowPriceFlag, MIN_USED_BAND_SAMPLE, savingPct, screen } from "../../classes/equipar/bands";
 import type { EquiparOffer } from "../../classes/equipar/types";
 
 const offer = (priceUyu: number, condition: "new" | "used" = "new"): EquiparOffer => ({
@@ -49,6 +49,34 @@ describe("cribado por la distribución del propio ítem", () => {
     expect(suspect.map((row) => row.priceUyu).sort((a, b) => a - b)).toEqual([10, 15, 18, 20]);
     expect(kept).toHaveLength(40);
     expect(kept.every((row) => row.priceUyu >= 12_000)).toBe(true);
+  });
+
+  it("en Marketplace el relleno se marca y no se borra: es un aviso real sin precio", () => {
+    const fb = (price: number): EquiparOffer => ({ ...offer(price, "used"), source: "facebook" });
+    const normales = Array.from({ length: 24 }, (_, index) => fb(12_000 + index * 200));
+    const uno = fb(1);
+    const barato = fb(5_000);
+    const { kept, suspect, flags } = screen([...normales, uno, barato]);
+    expect(kept).toHaveLength(24);
+    expect(suspect).toEqual([uno, barato]);
+    expect(flags.get(uno)).toBe("simbolico");
+    expect(flags.get(barato)).toBe("bajo");
+  });
+
+  it.each([
+    [1, "UYU", "facebook", "simbolico"],
+    [11, "UYU", "facebook", "simbolico"],
+    [111, "UYU", "facebook", "simbolico"],
+    [11_111, "UYU", "facebook", "simbolico"],
+    [1_111, "USD", "facebook", "simbolico"],
+    // Un vaso a $ 25 y una bici a US$ 111 son precios; y en una tienda $ 1.111 también.
+    [25, "UYU", "facebook", null],
+    [111, "USD", "facebook", null],
+    [1_111, "UYU", "store", null],
+    [11, "UYU", "mercadolibre", null],
+  ] as const)("sin banda, %s %s de %s → %s", (price, currency, source, flag) => {
+    const priceUyu = currency === "USD" ? price * 40 : price;
+    expect(lowPriceFlag({ price, currency, priceUyu, source }, null)).toBe(flag);
   });
 
   it("no marca nada cuando no hay muestra suficiente para una banda", () => {

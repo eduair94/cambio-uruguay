@@ -1,5 +1,6 @@
 import {
   EQUIPAR_FUENTE_SOURCE,
+  isEquiparPriceFlag,
   type EquiparListingDoc,
   type EquiparProductoPublic,
   type EquiparProductosQuery,
@@ -22,11 +23,13 @@ export const equiparEscapeRegex = (value: string): string =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
- * The Mongo `$match` for one query. `suspect: false` is unconditional: the band doubted those rows
- * and a directory sorted by "menor precio" would lead with them. So is `unavailable: null`: a
- * Facebook item sold, reserved or paused carries a mark (docs/app/FB_FOTOS.md), and `null` matches
- * the live rows, which have no such field. `ignore` drops one filter so a facet can count what each
- * of its options would return with the OTHER filters kept.
+ * The Mongo `$match` for one query. A row whose price is not one (`suspect`: "$ 1", or far under its
+ * own market) is never mixed with the rest, because a directory sorted by "menor precio" would lead
+ * with it: it is served only on its own, when the reader asks for those (`precio=dudoso`), and each
+ * card says so. `unavailable: null` is unconditional: a Facebook item sold, reserved or paused
+ * carries a mark (docs/app/FB_FOTOS.md), and `null` matches the live rows, which have no such field.
+ * `ignore` drops one filter so a facet can count what each of its options would return with the OTHER
+ * filters kept.
  */
 export function equiparProductosMatch(
   query: EquiparProductosQuery,
@@ -35,7 +38,7 @@ export function equiparProductosMatch(
 ): Record<string, unknown> {
   const skip = (key: EquiparQueryKey) => ignore.includes(key)
   const match: Record<string, unknown> = {
-    suspect: false,
+    suspect: query.precio === 'dudoso',
     unavailable: null,
     lastSeen: { $gte: cutoff },
   }
@@ -88,7 +91,7 @@ export function equiparProductosSort(orden: EquiparProductosSort): Record<string
   }
 }
 
-/** Card fields only; `brandKey`, `channel`, `suspect`, `firstSeen` and the timestamps stay inside. */
+/** Card fields only; `suspect` travels as `priceFlag`, and `brandKey`, `channel`, `firstSeen` and the timestamps stay inside. */
 export const EQUIPAR_PRODUCTOS_PROJECTION = {
   _id: 0,
   listingId: 1,
@@ -118,6 +121,7 @@ export const EQUIPAR_PRODUCTOS_PROJECTION = {
   modelSlug: 1,
   ficha: 1,
   currencyInferred: 1,
+  priceFlag: 1,
 } as const
 
 export function equiparProductoPublic(
@@ -134,9 +138,10 @@ export function equiparProductoPublic(
     typeof row.uyuPerKm === 'number' && row.uyuPerKm > 0 ? Math.round(row.uyuPerKm) : null
   const extra: Pick<
     EquiparProductoPublic,
-    'specs' | 'uyuPerKm' | 'modelSlug' | 'ficha' | 'currencyInferred'
+    'specs' | 'uyuPerKm' | 'modelSlug' | 'ficha' | 'currencyInferred' | 'priceFlag'
   > = {}
   if (row.currencyInferred === true) extra.currencyInferred = true
+  if (isEquiparPriceFlag(row.priceFlag)) extra.priceFlag = row.priceFlag
   const ficha = equiparFichaPublic(row.ficha, String(row.category ?? ''))
   if (ficha) extra.ficha = ficha
   if (specs) extra.specs = specs
