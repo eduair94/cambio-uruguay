@@ -4,7 +4,11 @@
 import { createHash } from 'node:crypto'
 import { CAR_BRANCH_RULES } from '../../utils/carBranchRules'
 import { CAR_SOURCE_RULES, CAR_SOURCES_PUBLIC, carSafePermalink } from '../../utils/cars'
-import type { PublicCarContact, PublicCarSource } from '../../utils/carsPublic'
+import type {
+  PublicCarContact,
+  PublicCarContactPhone,
+  PublicCarSource,
+} from '../../utils/carsPublic'
 
 export const CAR_CONTACT_MAX_AGE_DAYS = 21
 const VALID = /^(?:\+598(?:9[1-9]\d{6}|[24]\d{7})|0800\d{4})$/
@@ -25,6 +29,23 @@ export function displayCarPhone(value: string): string {
   if (/^[24]\d{7}$/.test(national)) return `${national.slice(0, 4)} ${national.slice(4)}`
   return value
 }
+
+/** Un número como lo recibe una página. WhatsApp sólo para celulares, y lo decide el número. */
+export const publicContactPhone = (value: string): PublicCarContactPhone => ({
+  value,
+  display: displayCarPhone(value),
+  mobile: value.startsWith('+5989'),
+})
+
+/** Los números que se pueden mostrar de un aviso: válidos, sin los dados de baja y hasta cuatro. */
+export const publicContactPhones = (
+  values: readonly string[],
+  optedOut: ReadonlySet<string>
+): PublicCarContactPhone[] =>
+  values
+    .filter(value => uyContactPhoneValid(value) && !optedOut.has(carContactHash(value)))
+    .slice(0, 4)
+    .map(publicContactPhone)
 
 type Loose = Record<string, any>
 
@@ -64,7 +85,8 @@ export function publicCarContact(
 ): PublicCarContact | null {
   if (!doc || !row || typeof doc.key !== 'string' || doc.key !== row.key) return null
   const source = row.source as PublicCarSource
-  // Facebook se lee con sesión: su texto no es una fuente de teléfonos, pase lo que pase en la base.
+  // `carcontacts` no guarda números de Facebook: los de sus avisos viven en `advertcontacts` y salen
+  // por server/utils/advertContacts.ts. Uno acá sería un error de la base.
   if (!CAR_SOURCES_PUBLIC.includes(source) || source === 'facebook') return null
   const observed = Date.parse(String(doc.observedAt ?? ''))
   if (
@@ -109,18 +131,10 @@ export function publicCarContact(
         ? CAR_SOURCE_RULES[dealer].contactPage
         : branch?.url
   if (!origin || !expectedUrl || doc.sourceUrl !== expectedUrl) return null
-  const phones = (Array.isArray(doc.phones) ? doc.phones : [])
-    .map((phone: Loose) => String(phone?.value ?? ''))
-    .filter(
-      (value: string) => uyContactPhoneValid(value) && !options.optedOut.has(carContactHash(value))
-    )
-    .slice(0, 4)
-    .map((value: string) => ({
-      value,
-      display: displayCarPhone(value),
-      // WhatsApp sólo para celulares: se decide por el número, no por lo que diga la base.
-      mobile: value.startsWith('+5989'),
-    }))
+  const phones = publicContactPhones(
+    (Array.isArray(doc.phones) ? doc.phones : []).map((phone: Loose) => String(phone?.value ?? '')),
+    options.optedOut
+  )
   if (!phones.length) return null
   return {
     key: doc.key,

@@ -59,6 +59,8 @@ import { AppUyModel } from '../../models/AppUy'
 import { appsHechasShotSrc, isAppStale } from '../../utils/appsHechas'
 import { loadNotas } from '../../utils/actualidad'
 import { notaPath } from '../../../utils/actualidad'
+import { loadIndexableIdeas } from '../../utils/incubatedProjects'
+import { ideaPath } from '../../../utils/ideaPage'
 import {
   EMPRENDIMIENTOS_RUBRO_MIN_INDEX,
   isEmprendimientoRubro,
@@ -553,6 +555,22 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
     } catch (appsHechasError) {
       complete = false
       console.warn('Failed to add apps-hechas pages to sitemap:', appsHechasError)
+    }
+
+    // --- /ideas-de-negocio-para-retomar-uruguay/<slug>: the ones that say more than the official
+    // sheet (`isIdeaIndexable`); the rest are `noindex`. Spanish only.
+    try {
+      for (const { slug, researchedAt } of await loadIndexableIdeas()) {
+        urls.push({
+          loc: ideaPath(slug),
+          lastmod: researchedAt,
+          changefreq: 'monthly',
+          priority: 0.4,
+        })
+      }
+    } catch (ideasError) {
+      complete = false
+      console.warn('Failed to add idea pages to sitemap:', ideasError)
     }
 
     // --- /actualidad/<slug>: one page per published article (`actualidadnotas`), Spanish only ---

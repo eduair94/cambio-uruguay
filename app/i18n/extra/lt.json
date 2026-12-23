@@ -2042,7 +2042,9 @@
     "jobEmployers": "Kur siųsti savo gyvenimo aprašymą",
     "cvBuilder": "Sukurkite savo gyvenimo aprašymą",
     "jobProgrammes": "Darbo programos ir nemokami kursai",
-    "shelterHelp": "Jei prarandate savo namus"
+    "shelterHelp": "Jei prarandate savo namus",
+    "touristRentalRegistry": "Turistinių nuomos objektų registras",
+    "antelPlans": "Antel planai"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay svetainės schema",

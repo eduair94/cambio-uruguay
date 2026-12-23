@@ -613,6 +613,10 @@
         {
           "to": "/pensiones-estudiantiles-uruguay",
           "label": "Pensiones estudiantiles"
+        },
+        {
+          "to": "/registro-alquiler-turistico-uruguay",
+          "label": "Registro de alquiler turístico"
         }
       ],
       "guides": [
@@ -1622,6 +1626,10 @@
         {
           "to": "/cortes-de-agua-por-barrio-uruguay",
           "label": "Cortes de agua por barrio"
+        },
+        {
+          "to": "/planes-antel-uruguay",
+          "label": "Planes de Antel"
         },
         {
           "to": "/que-pasa-si-no-pago-antel",

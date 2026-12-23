@@ -91,7 +91,7 @@ describe('las reglas del contrato citan la fuente que las sostiene', () => {
 
   it('toda fuente es oficial: impo.com.uy, gub.uy o el PDF firmado de Presidencia', () => {
     // medios.presidencia.gub.uy es donde Presidencia publica los decretos firmados, días antes de
-    // que aparezcan en IMPO: el del 16/12/2026 todavía no figuraba allí cuando se cargó.
+    // que salgan en el Diario Oficial.
     for (const source of SEASONAL_SOURCES) {
       expect(source.url, source.id).toMatch(
         /^https:\/\/(www\.)?(impo\.com\.uy|gub\.uy)\/|^https:\/\/medios\.presidencia\.gub\.uy\//
@@ -143,6 +143,11 @@ describe('lo que la página se niega a publicar', () => {
     expect(textos).not.toMatch(
       /multa[^.]{0,60}(\$|UR\b|UI\b|unidades (indexadas|reajustables)|\d+\s*(pesos|dólares))/i
     )
+  })
+
+  it('manda al registro, que tiene su propia página, y no repite el trámite', () => {
+    expect(PAGE).toContain("localePath('/registro-alquiler-turistico-uruguay')")
+    expect(PAGE).not.toContain('<StepList')
   })
 
   it('la multa que sí se publica es la de la Ley 19.253 y cita su fuente', () => {

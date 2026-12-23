@@ -11,7 +11,10 @@ const sheet = (summary: string, name = "RIEGO SOLAR PARA HUERTAS.") => `
   <div class="content_details">
     <div class="text"><span>CÓDIGO</span> VIN_1_2019_1_155</div>
     <div class="text"><span>AÑO CONVOCATORIA</span> 2019</div>
-    <div class="text"><span>BENEFICIARIO</span> Ana Prueba:Juan Ejemplo</div>
+    <div class="text"><span>BENEFICIARIO</span> Ana Prueba:Juan Ejemplo : Riego solar</div>
+    <div class="text"><span>SUBSIDIO</span> $ 93000</div>
+    <div class="text"><span>FECHA DE INICIO</span> 00.00.0000</div>
+    <div class="text"><span>DURACIÓN</span> Ninguna</div>
   </div>
   <div class="content_info"><div class="content_title">OTRO BLOQUE</div><p>No va.</p></div>
   <div class="content_info"><div class="content_title">RESUMEN PUBLICABLE</div>${summary}</div>`;
@@ -56,6 +59,14 @@ describe("la ficha de ANII", () => {
       url: url("VIN_1_2019_1_155"),
       startYear: 2019,
       website: null,
+      accounts: [],
+      record: [
+        { label: "Estado", value: "Desistido por quienes lo presentaron" },
+        { label: "Convocatoria", value: "2019" },
+        { label: "Apoyo aprobado", value: "$ 93.000" },
+        { label: "Inicio", value: "Sin fecha de inicio registrada" },
+        { label: "Código", value: "VIN_1_2019_1_155" },
+      ],
       text: `${SUMMARY} de riego.\nCon paneles.`,
       people: ["Ana Prueba", "Juan Ejemplo"],
     });

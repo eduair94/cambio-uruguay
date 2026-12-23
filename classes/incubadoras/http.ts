@@ -33,19 +33,26 @@ export function politeHttp(gapMs = REQUEST_GAP_MS): Http {
   };
 }
 
-/** La dirección declarada en una ficha, o `null` si no es un sitio público propio. */
-export function ownSiteUrl(raw: string | null): string | null {
+/** La dirección de una página pública, o `null` si no lo es: ni IP, ni localhost, ni un host interno. */
+export function publicUrl(raw: string | null | undefined): string | null {
   if (!raw) return null;
   try {
     const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
     const host = url.hostname.toLowerCase();
-    // Un nombre con punto y letras al final: ni IP, ni localhost, ni un host interno.
+    // Un nombre con punto y letras al final.
     if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(host) || /\.(local|internal|localhost)$/.test(host)) return null;
-    if (/(^|\.)(linktr\.ee|instagram\.com|facebook\.com|linkedin\.com)$/.test(host)) return null;
     return url.toString();
   } catch {
     return null;
   }
+}
+
+const SOCIAL_HOST = /(^|\.)(linktr\.ee|instagram\.com|facebook\.com|linkedin\.com|twitter\.com|x\.com|youtube\.com|tiktok\.com)$/;
+
+/** La dirección declarada en una ficha, o `null` si no es un sitio público propio. */
+export function ownSiteUrl(raw: string | null): string | null {
+  const url = publicUrl(raw);
+  return url && !SOCIAL_HOST.test(new URL(url).hostname.toLowerCase()) ? url : null;
 }
 
 const GONE_CODES = new Set(["ENOTFOUND", "ECONNREFUSED"]);

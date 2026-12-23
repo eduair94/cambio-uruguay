@@ -60,10 +60,10 @@ describe("lo que una evaluación no puede decir", () => {
   });
 
   it("la tanda revisada cumple las mismas reglas", () => {
-    const broken = Object.entries(REVIEWED)
+    const broken = Object.entries(REVIEWED.evaluations)
       .map(([key, item]) => ({ key, problems: evaluationProblems(item, []) }))
       .filter(row => row.problems.length);
-    expect(Object.keys(REVIEWED).length).toBeGreaterThan(80);
+    expect(Object.keys(REVIEWED.evaluations).length).toBeGreaterThan(80);
     expect(broken).toEqual([]);
   });
 });

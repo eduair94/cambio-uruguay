@@ -11,6 +11,8 @@ const KIT_PAGES = [
   '/renovar-cedula-de-identidad-uruguay',
   // With a component of its own in the body.
   '/credito-fiscal-por-alquiler-uruguay',
+  '/registro-alquiler-turistico-uruguay',
+  '/planes-antel-uruguay',
 ]
 const WITH_PIECES = ['/certificado-unico-dgi-uruguay', '/a-quien-le-reclamo-uruguay']
 
@@ -48,6 +50,18 @@ for (const path of KIT_PAGES) {
     )
   })
 }
+
+test('the registry checker answers with the service the host adds', async ({ page }) => {
+  await page.goto('/registro-alquiler-turistico-uruguay')
+  const verdict = page.locator('[data-test="registry-verdict"]')
+  await expect(verdict).toContainText('Con eso solo, no te toca')
+  await expect(async () => {
+    await page.getByLabel('Suministro de ropa de cama').check()
+    await expect(verdict).toContainText('hasta el 21 de junio de 2027', { timeout: 2_000 })
+  }).toPass()
+  await page.getByLabel('No, empiezo ahora').check()
+  await expect(verdict).toContainText('antes de recibir al primer huésped')
+})
 
 test('the last paragraph of a card leaves no room under it', async ({ page }) => {
   await page.goto('/credito-fiscal-por-alquiler-uruguay')

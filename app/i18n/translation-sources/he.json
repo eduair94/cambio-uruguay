@@ -1755,6 +1755,7 @@
   "nav.cvBuilder": "20f0e86b",
   "nav.jobProgrammes": "0bb780c2",
   "nav.shelterHelp": "f19f3b2d",
+  "nav.touristRentalRegistry": "b80c9518",
   "sitemapPage.h1": "70d737d9",
   "sitemapPage.intro": "d1c49dd8",
   "sitemapPage.metaTitle": "61925de8",
@@ -2363,5 +2364,6 @@
   "advancedGuide.table.title": "3a108ba8",
   "advancedGuide.table.desc": "ae75e41c",
   "advancedGuide.share.title": "48ace757",
-  "advancedGuide.share.desc": "a64bfe2f"
+  "advancedGuide.share.desc": "a64bfe2f",
+  "nav.antelPlans": "beb45dcb"
 }

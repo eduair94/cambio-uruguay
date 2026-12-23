@@ -16,6 +16,7 @@ const SHEET = `
   <div id="content-title"><h1> Huerta\n Fácil </h1></div>
   <span class="fichaData-inicio">Inicio: marzo 2019</span>
   <span class="fichaData-web"><a href="https://huertafacil.example">web</a></span>
+  <ul class="socialNetworks fichaNetworks"><li><a href="https://instagram.com/huertafacil"></a></li><li><a href="https://linkedin.com/in/ana-prueba"></a></li></ul>
   <div class="fichaData-personas"><strong>Ana Prueba, Juan Ejemplo</strong></div>
   <div class="fichaDetalle">
     <div class="fichaItem"><h2>La empresa</h2><div class="fichaItemCont">Kits  para plantar en casa.</div></div>
@@ -70,6 +71,11 @@ describe("la ficha del CIE", () => {
       url: `${SHEETS}huerta-facil`,
       startYear: 2019,
       website: "https://huertafacil.example",
+      accounts: ["https://instagram.com/huertafacil"],
+      record: [
+        { label: "Estado", value: "Suspendido" },
+        { label: "Inicio, según el CIE", value: "2019" },
+      ],
       text: "La empresa: Kits para plantar en casa.\nCómo surge: En una materia.",
       people: ["Ana Prueba", "Juan Ejemplo"],
     });

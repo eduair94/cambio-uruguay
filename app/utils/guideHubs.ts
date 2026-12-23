@@ -703,6 +703,12 @@ export const guideHubs: readonly GuideHub[] = [
         description: 'Alternativas de alojamiento para estudiantes y cuánto cuestan.',
         to: '/pensiones-estudiantiles-uruguay',
       },
+      {
+        label: 'Registro de alquiler turístico',
+        description:
+          'Si alquilás por Airbnb o Booking: qué servicio te obliga a registrarte, el trámite, el plazo y la multa.',
+        to: '/registro-alquiler-turistico-uruguay',
+      },
     ],
     terms: ['ipc', 'unidad-reajustable', 'ui', 'inflacion'],
     relatedHubs: ['comprar-vivienda-uruguay', 'deudas-y-credito-uruguay'],
@@ -1893,6 +1899,12 @@ export const guideHubs: readonly GuideHub[] = [
         label: 'Cortes de agua por barrio',
         description: 'Cuántos cortes programados avisó OSE en cada zona, archivados uno por uno.',
         to: '/cortes-de-agua-por-barrio-uruguay',
+      },
+      {
+        label: 'Planes de Antel',
+        description:
+          'Celular y fibra: cada plan con su precio, y cuál alcanza según los gigas que usás.',
+        to: '/planes-antel-uruguay',
       },
       {
         label: 'Deuda con Antel',

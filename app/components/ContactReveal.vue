@@ -1,6 +1,6 @@
 <!--
-  El teléfono de UN aviso, revelado con un clic: el botón, los números (llamar y, si es celular,
-  WhatsApp), la baja «¿Es tu número?» y los estados de espera, error, límite y número retirado.
+  El teléfono de UN aviso, revelado con un clic: el botón, cada número con «WhatsApp» (si es celular)
+  y «Llamar», la baja «¿Es tu número?» y los estados de espera, error, límite y número retirado.
   Nunca viene con la página: se pide a `endpoint` recién al tocar el botón, así no queda en el HTML
   que lee un buscador ni en el payload de la lista. La procedencia la escribe quien lo usa (slot
   `shown`), porque cada vertical la cuenta distinto; tiene que ir siempre al lado del número.
@@ -8,8 +8,9 @@
   Con `profile-url`, cada celular suma «Ver quién es»: el popup de WhatsApp (LeadWhatsappDialog.vue)
   con lo que la cuenta muestra a quien la agenda, y desde ahí llamar o escribir.
 
-  Lo usan components/cars/SellerPhone.vue (autos) y components/property/PhoneReveal.vue (viviendas).
-  Política: docs/app/AUTOS_CONTACTOS.md y docs/app/PROPERTY_ADVERTISERS.md.
+  Lo usan components/cars/SellerPhone.vue (autos), components/property/PhoneReveal.vue (viviendas) y
+  components/directory/AdvertPhone.vue (todo aviso de Marketplace y las motos). Política:
+  docs/app/AUTOS_CONTACTOS.md, PROPERTY_ADVERTISERS.md y PRODUCT_LEADS.md.
 -->
 <template>
   <section class="contact-reveal" :aria-labelledby="titleId" :data-testid="testid">
@@ -20,15 +21,7 @@
     <template v-if="state === 'shown' && contact">
       <ul class="contact-reveal__list">
         <li v-for="phone in contact.phones" :key="phone.value" class="contact-reveal__item">
-          <a
-            :href="`tel:${phone.value}`"
-            class="contact-reveal__number"
-            :aria-label="`Llamar al ${phone.display}`"
-            @click="emit('channel', 'call')"
-          >
-            <VIcon icon="mdi-phone-outline" size="20" aria-hidden="true" />
-            {{ phone.display }}
-          </a>
+          <span class="contact-reveal__number">{{ phone.display }}</span>
           <VBtn
             v-if="phone.mobile"
             :href="whatsappHref(phone.value)"
@@ -37,17 +30,29 @@
             variant="tonal"
             color="success"
             prepend-icon="mdi-whatsapp"
-            class="contact-reveal__whatsapp"
+            class="contact-reveal__action"
+            :aria-label="`Escribir por WhatsApp al ${phone.display}`"
             @click="emit('channel', 'whatsapp')"
           >
             WhatsApp
+          </VBtn>
+          <VBtn
+            :href="`tel:${phone.value}`"
+            variant="tonal"
+            color="primary"
+            prepend-icon="mdi-phone-outline"
+            class="contact-reveal__action"
+            :aria-label="`Llamar al ${phone.display}`"
+            @click="emit('channel', 'call')"
+          >
+            Llamar
           </VBtn>
           <VBtn
             v-if="phone.mobile && profileUrl"
             variant="text"
             color="link"
             prepend-icon="mdi-account-search-outline"
-            class="contact-reveal__whatsapp"
+            class="contact-reveal__action"
             data-testid="contact-reveal-profile"
             @click="openProfile(phone.value)"
           >
@@ -78,7 +83,7 @@
       <VBtn
         color="primary"
         variant="tonal"
-        prepend-icon="mdi-phone-outline"
+        :prepend-icon="buttonIcon"
         :loading="state === 'loading'"
         @click="reveal"
       >
@@ -107,6 +112,7 @@ const props = withDefaults(
     /** `h3` dentro de un popup, `h4` en un panel del mapa: el nivel lo pone la página. */
     headingTag?: 'h2' | 'h3' | 'h4'
     buttonLabel: string
+    buttonIcon?: string
     /** El mensaje con que abre WhatsApp: nombra el aviso, así el anunciante sabe por cuál es. */
     whatsappText: string
     /** Qué decir cuando el número ya no está (404). */
@@ -118,7 +124,7 @@ const props = withDefaults(
      */
     profileUrl?: ((phone: string) => string) | null
   }>(),
-  { headingTag: 'h2', testid: undefined, profileUrl: null }
+  { headingTag: 'h2', buttonIcon: 'mdi-phone-outline', testid: undefined, profileUrl: null }
 )
 const emit = defineEmits<{
   revealed: [contact: T]
@@ -202,20 +208,14 @@ const whatsappHref = (value: string): string =>
   gap: 8px 16px;
 }
 .contact-reveal__number {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
+  flex-basis: 100%;
   font-size: 1.25rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: rgb(var(--v-theme-link));
-  text-underline-offset: 4px;
 }
-.contact-reveal__whatsapp {
+.contact-reveal__action {
   min-height: 44px;
 }
-.contact-reveal a,
 .contact-reveal :slotted(a) {
   color: rgb(var(--v-theme-link));
 }

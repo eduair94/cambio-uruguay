@@ -177,7 +177,7 @@ export const INCOME_IDEAS: IncomeIdea[] = [
     howToStart:
       'Publicá una habitación o tu propiedad en Airbnb o Booking; cuidá las primeras reseñas, que son las que traen las siguientes reservas.',
     uyNote:
-      'Punta del Este, Colonia y Montevideo tienen fuerte demanda estacional (verano y turismo regional). Los ingresos por alquiler tributan; consultá el tratamiento con un contador.',
+      'Punta del Este, Colonia y Montevideo tienen fuerte demanda estacional (verano y turismo regional). Los ingresos por alquiler tributan; consultá el tratamiento con un contador. Si das ropa de cama, limpieza durante la estadía o recepción, además tenés que inscribirte en el Ministerio de Turismo (Decreto 338/026).',
     risks: 'Estacionalidad marcada; desgaste del inmueble.',
   },
   {

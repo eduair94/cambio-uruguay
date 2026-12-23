@@ -2042,7 +2042,9 @@
     "jobEmployers": "Πού να στείλετε το βιογραφικό σας",
     "cvBuilder": "Φτιάξτε το βιογραφικό σας",
     "jobProgrammes": "Προγράμματα εργασίας και δωρεάν μαθήματα",
-    "shelterHelp": "Αν χάνεις το σπίτι σου"
+    "shelterHelp": "Αν χάνεις το σπίτι σου",
+    "touristRentalRegistry": "Μητρώο τουριστικών ενοικιαζόμενων δωματίων",
+    "antelPlans": "Σχέδια Antel"
   },
   "sitemapPage": {
     "h1": "Χάρτης ιστότοπου Cambio Uruguay",

@@ -210,6 +210,12 @@
           })
         }}
       </p>
+      <p class="sale-yield__soft" data-test="sale-yield-registry">
+        {{ t('seasonRegistry') }}
+        <NuxtLink :to="localePath('/registro-alquiler-turistico-uruguay')" class="cu-link">{{
+          t('seasonRegistryLink')
+        }}</NuxtLink>
+      </p>
       <CollapsibleSection
         :title="t('yourNumbers')"
         icon="mdi-tune-variant"

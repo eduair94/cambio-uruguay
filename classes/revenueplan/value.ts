@@ -277,6 +277,7 @@ export const DIRECTORIO_PREFIXES = [
   "/celulares-uruguay/",
   "/computadoras-usadas-uruguay/",
   "/equipar-casa-uruguay/",
+  "/ideas-de-negocio-para-retomar-uruguay/",
   "/inmobiliarias-uruguay/",
   "/motos-usadas-uruguay/",
   "/precio/",
@@ -683,6 +684,10 @@ export const CONTENIDO_PATHS = new Set([
   "/contribucion-inmobiliaria-uruguay/canelones",
   // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
   "/incubadoras-de-empresas-uruguay",
+  // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
+  "/registro-alquiler-turistico-uruguay",
+  // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
+  "/planes-antel-uruguay",
   // 2026-12-23: las páginas de «Conseguir trabajo», clasificadas en el mismo commit que las publica.
   "/conseguir-trabajo-uruguay",
   "/programas-de-empleo-uruguay",

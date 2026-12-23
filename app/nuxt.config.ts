@@ -133,11 +133,12 @@ const SITE_DISALLOW = [
     // rastreo. Los mismos datos, agregados y sin nombres, estan en /mercado-it-uruguay.
     '/ranking-usuarios-charruadevs',
   ].flatMap(path => [path, `/*${path}`]),
-  // El teléfono del vendedor de un auto o del anunciante de una vivienda: se pide con un clic,
+  // El teléfono del vendedor de un aviso o del anunciante de una vivienda: se pide con un clic,
   // con noindex y sin caché. Ningún rastreador tiene nada que hacer ahí
-  // (docs/app/AUTOS_CONTACTOS.md, docs/app/PROPERTY_ADVERTISERS.md).
+  // (docs/app/AUTOS_CONTACTOS.md, PROPERTY_ADVERTISERS.md y PRODUCT_LEADS.md).
   '/api/cars/contact/',
   '/api/property-contact/',
+  '/api/advert-contact/',
   ...TRANSLATED_ADVERTS_DISALLOW,
 ]
 // The site's API, closed to crawlers that do not render pages (see the `robots` block), and the
@@ -151,7 +152,7 @@ const TRANSLATED_ADVERTS_ALLOW = [
   '/__og-image__/image/*autos-usados-uruguay/',
 ]
 // Los rastreadores de IA. Un grupo propio NO hereda el disallow general: el teléfono del vendedor de
-// un auto y el del anunciante de una vivienda van repetidos acá, o quedan habilitados a pedirlos.
+// un aviso y el del anunciante de una vivienda van repetidos acá, o quedan habilitados a pedirlos.
 const AI_CRAWLER_RULES = {
   allow: ['/', ...TRANSLATED_ADVERTS_ALLOW, ...API_OPEN],
   disallow: [
@@ -161,6 +162,7 @@ const AI_CRAWLER_RULES = {
     '/*/server/',
     '/api/cars/contact/',
     '/api/property-contact/',
+    '/api/advert-contact/',
     ...TRANSLATED_ADVERTS_DISALLOW,
     ...TRANSLATED_FILTERS_DISALLOW,
     ...PARTS_FILTERS_DISALLOW,

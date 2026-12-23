@@ -100,6 +100,9 @@ const es = {
     'Cada fila compara viviendas del mismo barrio, tipo y dormitorios. Se publica con al menos 6 alquileres de 3 anunciantes distintos (5 alquileres de temporada de 2 anunciantes) y 8 viviendas en venta.',
   methodAsking:
     'Son precios pedidos, no firmados. Lo que queda de verdad suele ser menos: faltan los gastos de compra, los meses vacía, los impuestos y el mantenimiento.',
+  seasonRegistry:
+    'Si lo alquilás con ropa de cama, limpieza durante la estadía o recepción, tenés que inscribirte en el Ministerio de Turismo.',
+  seasonRegistryLink: 'Ver si te toca y el plazo',
   methodSeason:
     'El verano y el año no se suman: una vivienda que se alquila todo el año no está libre en enero.',
   updated: 'Actualizado el {date}.',
@@ -211,6 +214,9 @@ const en: Messages = {
     'Each row compares homes in the same neighbourhood, type and bedrooms. It is published with at least 6 rentals from 3 different advertisers (5 summer rentals from 2) and 8 homes for sale.',
   methodAsking:
     'These are asking prices, not signed ones. What you really keep is usually less: purchase costs, empty months, taxes and upkeep are still missing.',
+  seasonRegistry:
+    'If you let it with bed linen, cleaning during the stay or reception, you must register with the Ministry of Tourism.',
+  seasonRegistryLink: 'See if it applies to you and the deadline',
   methodSeason: 'Summer and the year are never added: a home let all year is not free in January.',
   updated: 'Updated {date}.',
   seasonalRead: 'Summer prices read {date}.',
@@ -318,6 +324,9 @@ const pt: Messages = {
     'Cada linha compara imóveis do mesmo bairro, tipo e quartos. É publicada com pelo menos 6 aluguéis de 3 anunciantes diferentes (5 aluguéis de temporada de 2) e 8 imóveis à venda.',
   methodAsking:
     'São preços pedidos, não assinados. O que sobra de verdade costuma ser menos: faltam custos de compra, meses vazio, impostos e manutenção.',
+  seasonRegistry:
+    'Se você alugar com roupa de cama, limpeza durante a estadia ou recepção, precisa se registrar no Ministério do Turismo do Uruguai.',
+  seasonRegistryLink: 'Ver se é o seu caso e o prazo',
   methodSeason:
     'O verão e o ano não se somam: um imóvel alugado o ano todo não está livre em janeiro.',
   updated: 'Atualizado em {date}.',
