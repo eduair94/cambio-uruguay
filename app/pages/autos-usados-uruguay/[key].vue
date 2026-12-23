@@ -303,7 +303,7 @@
         >
           <h2 id="car-figures-title" class="cu-block-title mb-4">{{ figuresTitle }}</h2>
           <div class="car-figures">
-            <div v-if="car.safety || car.parts || hasConsumption" class="car-figures__stack">
+            <div class="car-figures__stack">
               <CarsSafety :safety="car.safety" />
               <CarsParts :car="car" />
               <CarsPartsForSale
@@ -312,6 +312,14 @@
                 :year="car.year"
                 @available="partsForSale = $event"
               />
+            </div>
+            <div class="car-figures__stack">
+              <CarsDimensions
+                v-if="car.dimensions"
+                :dimensions="car.dimensions"
+                :body="car.body?.type"
+                :size="car.size"
+              />
               <CarsConsumption
                 v-if="hasConsumption"
                 :fuel="car.fuel"
@@ -319,12 +327,6 @@
                 :costs="data.insight?.costs"
               />
             </div>
-            <CarsDimensions
-              v-if="car.dimensions"
-              :dimensions="car.dimensions"
-              :body="car.body?.type"
-              :size="car.size"
-            />
           </div>
           <CarsModelFacts :facts="car.modelFacts" class="mt-4" />
         </section>
@@ -1028,6 +1030,9 @@ useHead(() => ({
   gap: 16px;
   align-content: start;
 }
+.car-figures__stack:empty {
+  display: none;
+}
 .car-specs {
   display: grid;
   gap: 24px;
@@ -1058,7 +1063,8 @@ useHead(() => ({
   gap: 16px;
 }
 @media (min-width: 600px) {
-  .car-figures:has(> .car-figures__stack + *) {
+  /* Los repuestos en venta llegan después: hasta que una columna tenga algo, la otra va entera. */
+  .car-figures:not(:has(> .car-figures__stack:empty)) {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 }
