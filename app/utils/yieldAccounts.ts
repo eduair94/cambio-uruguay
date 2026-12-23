@@ -26,8 +26,10 @@ export const YIELD_LAST_REVIEWED = '2026-08-19'
 
 /** BCU monetary policy rate, in % per year — the anchor these funds track. */
 export const TPM_PCT = 6.25
-/** La misma tasa ya escrita, «6,25 %»: dos decimales a lo sumo, para que nadie la redondee a 6,3. */
-export const TPM_LABEL = `${TPM_PCT.toLocaleString('es-UY', { maximumFractionDigits: 2 })} %`
+/** Una tasa anual escrita, «6,25 %»: dos decimales a lo sumo, para que nadie la redondee a 6,3. */
+export const annualRateLabel = (ratePct: number): string =>
+  `${ratePct.toLocaleString('es-UY', { maximumFractionDigits: 2 })} %`
+export const TPM_LABEL = annualRateLabel(TPM_PCT)
 /**
  * Date of a COPOM communiqué we actually read confirming that level — NOT the
  * date the rate was first set there. The 21/4/2026 statement said the TPM

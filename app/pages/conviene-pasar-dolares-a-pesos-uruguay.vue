@@ -324,7 +324,9 @@
             :class="{ 'is-current': row.id === productId }"
           >
             <th scope="row" data-label="Opción">{{ row.label }}</th>
-            <td data-label="Rendimiento">{{ row.rate === null ? '—' : pct(row.rate) }}</td>
+            <td data-label="Rendimiento">
+              {{ row.rate === null ? '—' : annualRateLabel(row.rate) }}
+            </td>
             <td data-label="Pesos al final">{{ row.pesos === null ? '—' : uyu(row.pesos) }}</td>
             <td data-label="Volvés con">{{ row.usdEnd === null ? '—' : usdFmt(row.usdEnd) }}</td>
             <td data-label="Resultado" :class="!row.gain ? '' : row.gain > 0 ? 'is-up' : 'is-down'">
@@ -399,7 +401,13 @@ import { channelQuote, quotesForCurrency, rankUsableQuotes } from '~/utils/curre
 import { formatNumber, formatUSD, formatUYU } from '~/utils/format'
 import { rollPizarra } from '~/utils/pizarraRoll'
 import { computeCarry, tollSplit } from '~/utils/usdCarry'
-import { TPM_CONFIRMED, TPM_LABEL, TPM_PCT, YIELD_LAST_REVIEWED } from '~/utils/yieldAccounts'
+import {
+  annualRateLabel,
+  TPM_CONFIRMED,
+  TPM_LABEL,
+  TPM_PCT,
+  YIELD_LAST_REVIEWED,
+} from '~/utils/yieldAccounts'
 
 const localePath = useLocalePath()
 
@@ -523,7 +531,7 @@ const VENUE_BUTTONS = [
 const rateNote = computed(() =>
   annualRate.value === TPM_PCT
     ? `${TPM_LABEL} anual, la tasa del BCU`
-    : `${pct(annualRate.value)} anual (tu dato)`
+    : `${annualRateLabel(annualRate.value)} anual (tu dato)`
 )
 
 const quoteSource = computed(() =>

@@ -11,7 +11,13 @@ import {
   movesIn2026,
 } from '../../utils/monetaryPolicyRate'
 import { politicaMonetariaGuides } from '../../utils/guidesPoliticaMonetaria'
-import { COPOM_MEETINGS_2026, TPM_CONFIRMED, TPM_LABEL, TPM_PCT } from '../../utils/yieldAccounts'
+import {
+  annualRateLabel,
+  COPOM_MEETINGS_2026,
+  TPM_CONFIRMED,
+  TPM_LABEL,
+  TPM_PCT,
+} from '../../utils/yieldAccounts'
 
 describe('monetaryPolicyRate - el calendario de decisiones', () => {
   it('está ordenado por fecha y cada fecha es de 2026', () => {
@@ -84,6 +90,12 @@ describe('monetaryPolicyRate - paridad con el ancla que ya usaban las calculador
   it('la tasa escrita conserva sus dos decimales', () => {
     // Dos páginas la redondeaban a un decimal: con 6 % no se notaba, con 6,25 % publicaban «6,3 %».
     expect(TPM_LABEL).toBe('6,25 %')
+  })
+
+  it('una tasa elegida por el lector tampoco se redondea a un decimal', () => {
+    expect(annualRateLabel(6.25)).toBe('6,25 %')
+    expect(annualRateLabel(6)).toBe('6 %')
+    expect(annualRateLabel(4.5)).toBe('4,5 %')
   })
 
   it('la fecha de la última decisión es la misma que `TPM_CONFIRMED`', () => {
