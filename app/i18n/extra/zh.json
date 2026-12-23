@@ -22,6 +22,15 @@
     "morePhotos": "显示 {n} 更多照片",
     "credit": "照片已发布"
   },
+  "sectionNav": {
+    "all": "全部",
+    "count": "{n} / {total}",
+    "total": "{total} 个部分",
+    "choose": "选择一个部分",
+    "next": "下一个：{label}",
+    "here": "当前位置",
+    "close": "关闭"
+  },
   "ads": {
     "label": "广告"
   },

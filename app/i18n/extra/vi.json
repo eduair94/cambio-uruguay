@@ -22,6 +22,15 @@
     "morePhotos": "Hiển thị thêm ảnh cho {n}",
     "credit": "Ảnh được đăng tải trên"
   },
+  "sectionNav": {
+    "all": "Tất cả",
+    "count": "{n} của {total}",
+    "total": "{total} phần",
+    "choose": "Chọn một phần",
+    "next": "Tiếp theo: {label}",
+    "here": "Bạn đang ở đây",
+    "close": "Đóng"
+  },
   "ads": {
     "label": "Quảng cáo"
   },

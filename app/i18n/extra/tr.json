@@ -22,6 +22,15 @@
     "morePhotos": "{n}'ye daha fazla fotoğraf göster",
     "credit": "Yayınlanan fotoğraflar"
   },
+  "sectionNav": {
+    "all": "Tümü",
+    "count": "{n} / {total}",
+    "total": "{total} bölüm",
+    "choose": "Bir bölüm seçin",
+    "next": "Sonraki: {label}",
+    "here": "Buradasınız",
+    "close": "Kapat"
+  },
   "ads": {
     "label": "Reklamcılık"
   },
@@ -203,7 +212,7 @@
   "cargando": "Yükleniyor",
   "locationTooltip": "Cep telefonlarında/tabletlerde daha doğru çalışır.",
   "confirmarUbicacion": "Konumu onaylayın",
-  "cerrar": "Kapalı",
+  "cerrar": "Kapat",
   "confirmar": "Onaylamak",
   "prex_condition": "Prex kartının kullanılması gerekmektedir, bu kartın talebi internet sitelerinden yapılmalıdır.",
   "ebrou_condition": "BROU bankasında bir internet hesabı gereklidir; BROU bankasında bir tasarruf hesabı açmanız şarttır.",
@@ -272,7 +281,7 @@
   "a11y": {
     "swap": "Döviz takası",
     "expandDonation": "Açık proje desteği",
-    "closeDonation": "Kapalı",
+    "closeDonation": "Kapat",
     "menu": "Menüyü aç",
     "close": "Menüyü kapat",
     "skipToContent": "Ana içeriğe atla",
@@ -737,7 +746,7 @@
   "casa": "Ev",
   "monedaBtn": "Para birimi",
   "appStatus": "Uygulama Durumu",
-  "close": "Kapalı",
+  "close": "Kapat",
   "historical": {
     "currentQuotes": "Güncel Fiyat Teklifleri",
     "historicalQuotes": "Tarihi Alıntılar",
@@ -1620,7 +1629,7 @@
   "capture": {
     "title": "Doların seyrini mi takip ediyorsunuz? Her sabah alın.",
     "lead": "Uruguay'daki 40'tan fazla döviz bürosundaki en iyi alış ve satış kurlarını, trendleri ve değişiklikleri içeren günde bir e-posta. Ücretsizdir ve istediğiniz zaman aboneliğinizi iptal edebilirsiniz.",
-    "dismiss": "Kapalı",
+    "dismiss": "Kapat",
     "aria": "Bültene abone olun"
   },
   "related": {
@@ -1676,7 +1685,7 @@
     "placeholder": "Arama sayfaları, araçlar, döviz büroları…",
     "ariaInput": "Site içinde arama yapın",
     "ariaListbox": "Arama sonuçları",
-    "close": "Kapalı",
+    "close": "Kapat",
     "recents": "Son aramalar",
     "clearRecents": "Temizlemek",
     "suggestions": "Öneriler",

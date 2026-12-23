@@ -22,6 +22,15 @@
     "morePhotos": "Pokaż więcej zdjęć {n}",
     "credit": "Zdjęcia opublikowane na"
   },
+  "sectionNav": {
+    "all": "Wszystko",
+    "count": "{n} z {total}",
+    "total": "Sekcje: {total}",
+    "choose": "Wybierz sekcję",
+    "next": "Następny: {label}",
+    "here": "Jesteś tutaj",
+    "close": "Zamknij"
+  },
   "ads": {
     "label": "Reklama"
   },
@@ -203,7 +212,7 @@
   "cargando": "Załadunek",
   "locationTooltip": "Działa dokładniej na telefonach komórkowych/tabletach",
   "confirmarUbicacion": "Potwierdź lokalizację",
-  "cerrar": "Zamknąć",
+  "cerrar": "Zamknij",
   "confirmar": "Potwierdzać",
   "prex_condition": "Wymaga użycia karty Prex, o którą należy się zwrócić na stronie internetowej.",
   "ebrou_condition": "Wymagane jest konto internetowe w banku BROU, należy otworzyć konto oszczędnościowe w banku BROU.",
@@ -272,7 +281,7 @@
   "a11y": {
     "swap": "Wymiana walut",
     "expandDonation": "Otwarte wsparcie projektu",
-    "closeDonation": "Zamknąć",
+    "closeDonation": "Zamknij",
     "menu": "Otwórz menu",
     "close": "Zamknij menu",
     "skipToContent": "Przejdź do treści głównej",
@@ -737,7 +746,7 @@
   "casa": "Dom",
   "monedaBtn": "Waluta",
   "appStatus": "Status aplikacji",
-  "close": "Zamknąć",
+  "close": "Zamknij",
   "historical": {
     "currentQuotes": "Aktualne notowania",
     "historicalQuotes": "Cytaty historyczne",
@@ -1620,7 +1629,7 @@
   "capture": {
     "title": "Podążasz za dolarem? Otrzymuj go każdego ranka",
     "lead": "Jeden e-mail dziennie z najlepszymi kursami kupna i sprzedaży w ponad 40 domach wymiany walut w Urugwaju, trendami i zmianami. Za darmo, możesz zrezygnować z subskrypcji, kiedy tylko chcesz.",
-    "dismiss": "Zamknąć",
+    "dismiss": "Zamknij",
     "aria": "Zapisz się do newslettera"
   },
   "related": {
@@ -1676,7 +1685,7 @@
     "placeholder": "Szukaj stron, narzędzi, giełd…",
     "ariaInput": "Przeszukaj witrynę",
     "ariaListbox": "Wyniki wyszukiwania",
-    "close": "Zamknąć",
+    "close": "Zamknij",
     "recents": "Ostatnie wyszukiwania",
     "clearRecents": "Jasne",
     "suggestions": "Sugestie",

@@ -179,7 +179,9 @@ let observer: IntersectionObserver | null = null
 onMounted(async () => {
   mounted.value = true
   await nextTick()
-  if (!sentinel.value || typeof IntersectionObserver === 'undefined') {
+  // Un enlace compartido a este bloque: sin pedirlo, la página se quedaba arriba esperándolo.
+  const linked = window.location.hash === '#property-insight-title'
+  if (linked || !sentinel.value || typeof IntersectionObserver === 'undefined') {
     void execute()
     return
   }

@@ -22,6 +22,15 @@
     "morePhotos": "Mutasd a {n} további fotóit",
     "credit": "Fotók közzétéve:"
   },
+  "sectionNav": {
+    "all": "Minden",
+    "count": "{n} / {total}",
+    "total": "{total} szakasz",
+    "choose": "Válasszon egy szakaszt",
+    "next": "Következő: {label}",
+    "here": "Ön itt van",
+    "close": "Bezárás"
+  },
   "ads": {
     "label": "Hirdetés"
   },
@@ -203,7 +212,7 @@
   "cargando": "Terhelés",
   "locationTooltip": "Pontosabban működik mobiltelefonokon/táblagépeken",
   "confirmarUbicacion": "Helyszín megerősítése",
-  "cerrar": "Közeli",
+  "cerrar": "Bezárás",
   "confirmar": "Megerősítés",
   "prex_condition": "Prex kártya használatát igényli, ezt a weboldalukon kell igényelni.",
   "ebrou_condition": "Webszámlát igényel a BROU banknál, és megtakarítási számlát kell nyitnia a BROU banknál.",
@@ -272,7 +281,7 @@
   "a11y": {
     "swap": "Valuták cseréje",
     "expandDonation": "Nyílt projektek támogatása",
-    "closeDonation": "Közeli",
+    "closeDonation": "Bezárás",
     "menu": "Menü megnyitása",
     "close": "Menü bezárása",
     "skipToContent": "Ugrás a fő tartalomra",
@@ -737,7 +746,7 @@
   "casa": "Ház",
   "monedaBtn": "Valuta",
   "appStatus": "Alkalmazás állapota",
-  "close": "Közeli",
+  "close": "Bezárás",
   "historical": {
     "currentQuotes": "Aktuális idézetek",
     "historicalQuotes": "Történelmi idézetek",
@@ -1620,7 +1629,7 @@
   "capture": {
     "title": "Követed a dollárt? Minden reggel megkapod",
     "lead": "Naponta egy e-mail a legjobb vételi és eladási árfolyamokkal több mint 40 uruguayi tőzsdén, a trendekkel és a változásokkal. Ingyenes, és bármikor leiratkozhat.",
-    "dismiss": "Közeli",
+    "dismiss": "Bezárás",
     "aria": "Iratkozzon fel a hírlevélre"
   },
   "related": {
@@ -1676,7 +1685,7 @@
     "placeholder": "Keresőoldalak, eszközök, csereházak…",
     "ariaInput": "Keresés az oldalon",
     "ariaListbox": "Keresési eredmények",
-    "close": "Közeli",
+    "close": "Bezárás",
     "recents": "Legutóbbi keresések",
     "clearRecents": "Világos",
     "suggestions": "Javaslatok",

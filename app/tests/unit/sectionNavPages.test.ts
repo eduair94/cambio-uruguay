@@ -2,10 +2,10 @@
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { holdScrollAt } from '~/utils/anchorHold'
+import { holdLandingAt, holdScrollAt } from '~/utils/anchorHold'
 import { listingSections } from '~/utils/listingSections'
+import { EXTRA_LOCALES } from '~/utils/locales'
 import { movilidadModelSections } from '~/utils/movilidadModelSections'
-import { sectionNavMessages } from '~/utils/sectionNavMessages'
 
 const APP = join(__dirname, '..', '..')
 const read = (path: string) => readFileSync(join(APP, path), 'utf8')
@@ -99,10 +99,17 @@ describe('las fichas con índice', () => {
     expect(pages.filter(page => /scroll-margin-top/.test(read(page)))).toEqual([])
   })
 
-  it('los textos del índice están en los tres idiomas', () => {
-    const keys = Object.keys(sectionNavMessages.es)
-    expect(Object.keys(sectionNavMessages.en)).toEqual(keys)
-    expect(Object.keys(sectionNavMessages.pt)).toEqual(keys)
+  it('los textos del índice están en todos los idiomas del sitio', () => {
+    const sectionNav = (file: string) =>
+      Object.keys((JSON.parse(read(file)) as { sectionNav?: object }).sectionNav ?? {})
+    const keys = sectionNav('i18n/locales/json/es.json')
+    expect(keys.length).toBeGreaterThan(5)
+    const others = [
+      'i18n/locales/json/en.json',
+      'i18n/locales/json/pt.json',
+      ...EXTRA_LOCALES.map(locale => `i18n/extra/${locale.code}.json`),
+    ]
+    expect(others.filter(file => sectionNav(file).join() !== keys.join())).toEqual([])
   })
 })
 
@@ -169,7 +176,7 @@ describe('un salto se sostiene mientras la página se acomoda', () => {
 
   it('vuelve a ubicarse si algo creció arriba, hasta que el lector toca la página', () => {
     const { target, grow } = setup()
-    holdScrollAt(target)
+    holdScrollAt(() => target)
     expect(target.scrollIntoView).toHaveBeenCalledTimes(1)
     grow()
     expect(target.scrollIntoView).toHaveBeenCalledTimes(2)
@@ -180,10 +187,43 @@ describe('un salto se sostiene mientras la página se acomoda', () => {
 
   it('suelta sola a los tres segundos', () => {
     const { target, grow, disconnect } = setup()
-    holdScrollAt(target)
+    holdScrollAt(() => target)
     vi.advanceTimersByTime(3000)
     grow()
     expect(disconnect).toHaveBeenCalled()
     expect(target.scrollIntoView).toHaveBeenCalledTimes(1)
+  })
+
+  describe('al abrir la página en un #ancla', () => {
+    const at = (el: HTMLElement, top: number) => {
+      el.style.scrollMarginTop = '136px'
+      el.getBoundingClientRect = () => ({ top }) as DOMRect
+    }
+
+    it('se sostiene más que un salto: falta hidratar y pedir los datos', () => {
+      const { target, grow } = setup()
+      at(target, 206)
+      holdLandingAt(() => target)
+      vi.advanceTimersByTime(5000)
+      grow()
+      expect(target.scrollIntoView).toHaveBeenCalledTimes(2)
+    })
+
+    it('espera a la sección que todavía no llegó', () => {
+      const { target, grow } = setup()
+      let found: HTMLElement | null = null
+      holdLandingAt(() => found)
+      found = target
+      grow()
+      expect(target.scrollIntoView).toHaveBeenCalledTimes(1)
+    })
+
+    it('no trae de vuelta a quien ya se fue de ahí', () => {
+      const { target, grow } = setup()
+      at(target, -900)
+      holdLandingAt(() => target)
+      grow()
+      expect(target.scrollIntoView).not.toHaveBeenCalled()
+    })
   })
 })

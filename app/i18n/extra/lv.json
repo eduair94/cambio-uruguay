@@ -22,6 +22,15 @@
     "morePhotos": "Rādīt {n} vairāk fotoattēlu",
     "credit": "Fotoattēli publicēti"
   },
+  "sectionNav": {
+    "all": "Visi",
+    "count": "{n} no {total}",
+    "total": "Sadaļas: {total}",
+    "choose": "Izvēlieties sadaļu",
+    "next": "Nākamais: {label}",
+    "here": "Jūs esat šeit",
+    "close": "Aizvērt"
+  },
   "ads": {
     "label": "Reklāma"
   },

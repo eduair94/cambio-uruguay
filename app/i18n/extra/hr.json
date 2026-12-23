@@ -22,6 +22,15 @@
     "morePhotos": "Prikaži još fotografija od {n}-a",
     "credit": "Fotografije objavljene"
   },
+  "sectionNav": {
+    "all": "Sve",
+    "count": "{n} od {total}",
+    "total": "Odjeljci: {total}",
+    "choose": "Odaberite odjeljak",
+    "next": "Sljedeće: {label}",
+    "here": "Vi ste ovdje",
+    "close": "Zatvori"
+  },
   "ads": {
     "label": "Oglas"
   },
@@ -203,7 +212,7 @@
   "cargando": "Učitavanje",
   "locationTooltip": "Radi preciznije na mobitelima / tabletima",
   "confirmarUbicacion": "Potvrdi lokaciju",
-  "cerrar": "Zatvoriti",
+  "cerrar": "Zatvori",
   "confirmar": "Potvrdi",
   "prex_condition": "Zahtijeva korištenje prex kartice, što se mora zatražiti na njihovoj web stranici.",
   "ebrou_condition": "Zahtijeva web račun u BROU banci, morate otvoriti štedni račun u BROU banci.",
@@ -272,7 +281,7 @@
   "a11y": {
     "swap": "Zamijenite valute",
     "expandDonation": "Podrška za otvorene projekte",
-    "closeDonation": "Zatvoriti",
+    "closeDonation": "Zatvori",
     "menu": "Otvori izbornik",
     "close": "Zatvori izbornik",
     "skipToContent": "Preskoči na glavni sadržaj",
@@ -737,7 +746,7 @@
   "casa": "Kuća",
   "monedaBtn": "Valuta",
   "appStatus": "Status aplikacije",
-  "close": "Zatvoriti",
+  "close": "Zatvori",
   "historical": {
     "currentQuotes": "Trenutne ponude",
     "historicalQuotes": "Povijesni citati",
@@ -1620,7 +1629,7 @@
   "capture": {
     "title": "Pratite dolar? Dobivate ga svako jutro",
     "lead": "Jedan e-mail dnevno s najboljim kupovnim i prodajnim tečajevima za više od 40 mjenjačnica u Urugvaju, trendom i promjenama. Besplatno, a možete se odjaviti kad god želite.",
-    "dismiss": "Zatvoriti",
+    "dismiss": "Zatvori",
     "aria": "Pretplatite se na bilten"
   },
   "related": {
@@ -1676,7 +1685,7 @@
     "placeholder": "Stranice za pretraživanje, alati, mjenjačnice…",
     "ariaInput": "Pretraži stranicu",
     "ariaListbox": "Rezultati pretraživanja",
-    "close": "Zatvoriti",
+    "close": "Zatvori",
     "recents": "Nedavne pretrage",
     "clearRecents": "Jasan",
     "suggestions": "Prijedlozi",

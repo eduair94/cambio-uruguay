@@ -22,6 +22,15 @@
     "morePhotos": "Tampilkan lebih banyak foto untuk {n}",
     "credit": "Foto-foto yang dipublikasikan pada"
   },
+  "sectionNav": {
+    "all": "Semua",
+    "count": "{n} dari {total}",
+    "total": "{total} bagian",
+    "choose": "Pilih bagian",
+    "next": "Berikutnya: {label}",
+    "here": "Anda berada di sini",
+    "close": "Tutup"
+  },
   "ads": {
     "label": "Iklan"
   },
@@ -203,7 +212,7 @@
   "cargando": "Memuat",
   "locationTooltip": "Berfungsi lebih akurat pada ponsel/tablet",
   "confirmarUbicacion": "Konfirmasi lokasi",
-  "cerrar": "Menutup",
+  "cerrar": "Tutup",
   "confirmar": "Mengonfirmasi",
   "prex_condition": "Membutuhkan penggunaan kartu prex, yang harus diajukan melalui situs web mereka.",
   "ebrou_condition": "Membutuhkan akun web di bank BROU, Anda harus membuka rekening tabungan di bank BROU.",
@@ -272,7 +281,7 @@
   "a11y": {
     "swap": "Tukar mata uang",
     "expandDonation": "Dukungan proyek terbuka",
-    "closeDonation": "Menutup",
+    "closeDonation": "Tutup",
     "menu": "Buka menu",
     "close": "Tutup menu",
     "skipToContent": "Langsung ke konten utama",
@@ -737,7 +746,7 @@
   "casa": "Rumah",
   "monedaBtn": "Mata uang",
   "appStatus": "Status Aplikasi",
-  "close": "Menutup",
+  "close": "Tutup",
   "historical": {
     "currentQuotes": "Kutipan Saat Ini",
     "historicalQuotes": "Kutipan Sejarah",
@@ -1620,7 +1629,7 @@
   "capture": {
     "title": "Mengikuti pergerakan dolar? Dapatkan setiap pagi.",
     "lead": "Satu email setiap hari berisi kurs beli dan jual terbaik dari lebih dari 40 lembaga penukaran mata uang di Uruguay, trennya, dan perubahannya. Gratis, dan Anda dapat berhenti berlangganan kapan pun Anda mau.",
-    "dismiss": "Menutup",
+    "dismiss": "Tutup",
     "aria": "Berlangganan buletin"
   },
   "related": {
@@ -1676,7 +1685,7 @@
     "placeholder": "Halaman pencarian, alat, lembaga pertukaran…",
     "ariaInput": "Cari di situs ini",
     "ariaListbox": "Hasil pencarian",
-    "close": "Menutup",
+    "close": "Tutup",
     "recents": "Pencarian terbaru",
     "clearRecents": "Jernih",
     "suggestions": "Saran",

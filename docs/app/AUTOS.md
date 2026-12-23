@@ -1028,6 +1028,12 @@ cuatro de las que la ficha tiene.
   El costo usa la misma cuenta que «Costos», no la cifra precalculada del aviso, que puede diferir.
 - Un salto **reemplaza** la dirección: Atrás sale de la ficha en vez de recorrer cada sección visitada.
   Con la lista abierta, Atrás sólo la cierra.
+- **Como cada salto deja su `#ancla`, los enlaces compartidos abren ahí**, y la página termina de cargar
+  después: `holdLandingAt` la sostiene seis segundos o hasta que el lector toque algo. La comparación de
+  precios de una vivienda se pide al acercarse; si el enlace apunta a ella, se pide al montar.
+- **Los textos del índice son mensajes de `i18n/locales/json` (`sectionNav.*`)**, y la respuesta de cada
+  sección va también en el `title` del enlace: el traductor nocturno sólo lee lo que está en el HTML del
+  servidor, y la lista está cerrada.
 - La sección actual la da `useCurrentSection`: la última cuyo comienzo pasó su `scroll-margin-top`.
 - Desde el 23/12/2026 lo usan además las fichas de alquiler, venta, modelo de auto (`/precios/<modelo>`) y
   de moto, monopatín, bicicleta y celular, y las páginas de categoría de equipar e importar, tarjeta de

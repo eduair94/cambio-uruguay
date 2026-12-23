@@ -22,6 +22,15 @@
     "morePhotos": "Näita {n}-le rohkem fotosid",
     "credit": "Fotod avaldatud"
   },
+  "sectionNav": {
+    "all": "Kõik",
+    "count": "{n} / {total}",
+    "total": "{total} jaotist",
+    "choose": "Valige jaotis",
+    "next": "Järgmine: {label}",
+    "here": "Sa oled siin",
+    "close": "Sulge"
+  },
   "ads": {
     "label": "Reklaam"
   },
@@ -203,7 +212,7 @@
   "cargando": "Laadimine",
   "locationTooltip": "Töötab täpsemalt mobiiltelefonides/tahvelarvutites",
   "confirmarUbicacion": "Kinnita asukoht",
-  "cerrar": "Sule",
+  "cerrar": "Sulge",
   "confirmar": "Kinnita",
   "prex_condition": "Nõuab prex-kaardi kasutamist, seda tuleb taotleda nende veebisaidilt.",
   "ebrou_condition": "Nõuab BROU pangas veebikontot, peate avama BROU pangas hoiukonto.",
@@ -272,7 +281,7 @@
   "a11y": {
     "swap": "Vaheta valuutasid",
     "expandDonation": "Avatud projektide tugi",
-    "closeDonation": "Sule",
+    "closeDonation": "Sulge",
     "menu": "Ava menüü",
     "close": "Sule menüü",
     "skipToContent": "Jäta vahele ja mine põhisisu juurde",
@@ -737,7 +746,7 @@
   "casa": "Maja",
   "monedaBtn": "Valuuta",
   "appStatus": "Rakenduse olek",
-  "close": "Sule",
+  "close": "Sulge",
   "historical": {
     "currentQuotes": "Praegused tsitaadid",
     "historicalQuotes": "Ajaloolised tsitaadid",
@@ -1620,7 +1629,7 @@
   "capture": {
     "title": "Dollari järgimine? Saa see igal hommikul kätte",
     "lead": "Üks e-kiri päevas parimate ostu- ja müügihindadega enam kui 40 vahetusmajas Uruguays, trendide ja muutuste kohta. Tasuta ja saate tellimuse igal ajal tühistada.",
-    "dismiss": "Sule",
+    "dismiss": "Sulge",
     "aria": "Liitu uudiskirjaga"
   },
   "related": {
@@ -1676,7 +1685,7 @@
     "placeholder": "Otsingulehed, tööriistad, vahetuspunktid…",
     "ariaInput": "Otsi saidilt",
     "ariaListbox": "Otsingutulemused",
-    "close": "Sule",
+    "close": "Sulge",
     "recents": "Hiljutised otsingud",
     "clearRecents": "Selge",
     "suggestions": "Soovitused",

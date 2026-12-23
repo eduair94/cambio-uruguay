@@ -22,6 +22,15 @@
     "morePhotos": "Mostra altre foto di {n}",
     "credit": "Foto pubblicate su"
   },
+  "sectionNav": {
+    "all": "Tutte",
+    "count": "{n} di {total}",
+    "total": "{total} sezioni",
+    "choose": "Scegli una sezione",
+    "next": "Avanti: {label}",
+    "here": "Tu sei qui",
+    "close": "Chiudi"
+  },
   "ads": {
     "label": "Annuncio"
   },
@@ -203,7 +212,7 @@
   "cargando": "Caricamento",
   "locationTooltip": "Funziona in modo più preciso su cellulari e tablet.",
   "confirmarUbicacion": "Conferma la posizione",
-  "cerrar": "Vicino",
+  "cerrar": "Chiudi",
   "confirmar": "Confermare",
   "prex_condition": "Richiede l'utilizzo della carta Prex, che deve essere richiesta sul loro sito web.",
   "ebrou_condition": "È necessario disporre di un account online presso la banca BROU e aprire un conto di risparmio presso la stessa banca.",
@@ -272,7 +281,7 @@
   "a11y": {
     "swap": "Scambio di valute",
     "expandDonation": "Supporto per progetti aperti",
-    "closeDonation": "Vicino",
+    "closeDonation": "Chiudi",
     "menu": "Apri il menu",
     "close": "Chiudi menu",
     "skipToContent": "Vai al contenuto principale",
@@ -737,7 +746,7 @@
   "casa": "Casa",
   "monedaBtn": "Valuta",
   "appStatus": "Stato dell'app",
-  "close": "Vicino",
+  "close": "Chiudi",
   "historical": {
     "currentQuotes": "Quotazioni attuali",
     "historicalQuotes": "Citazioni storiche",
@@ -1620,7 +1629,7 @@
   "capture": {
     "title": "Seguendo il dollaro? Ottienilo ogni mattina",
     "lead": "Un'email al giorno con i migliori tassi di acquisto e vendita di oltre 40 agenzie di cambio in Uruguay, l'andamento del mercato e le novità. È gratuita e puoi disiscriverti quando vuoi.",
-    "dismiss": "Vicino",
+    "dismiss": "Chiudi",
     "aria": "Iscriviti alla newsletter"
   },
   "related": {
@@ -1676,7 +1685,7 @@
     "placeholder": "Pagine di ricerca, strumenti, case di scambio…",
     "ariaInput": "Cerca nel sito",
     "ariaListbox": "Risultati della ricerca",
-    "close": "Vicino",
+    "close": "Chiudi",
     "recents": "Ricerche recenti",
     "clearRecents": "Chiaro",
     "suggestions": "Suggerimenti",

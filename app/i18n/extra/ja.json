@@ -22,6 +22,15 @@
     "morePhotos": "{n}にもっと写真を見せてください",
     "credit": "掲載された写真"
   },
+  "sectionNav": {
+    "all": "全て",
+    "count": "{n} / {total}",
+    "total": "{total} セクション",
+    "choose": "セクションを選択してください",
+    "next": "次: {label}",
+    "here": "現在地",
+    "close": "閉じる"
+  },
   "ads": {
     "label": "広告"
   },
@@ -203,7 +212,7 @@
   "cargando": "ロード中",
   "locationTooltip": "携帯電話やタブレットではより正確に動作します",
   "confirmarUbicacion": "場所を確認する",
-  "cerrar": "近い",
+  "cerrar": "閉じる",
   "confirmar": "確認する",
   "prex_condition": "Prexカードの使用が必要です。Prexカードはウェブサイトから申請する必要があります。",
   "ebrou_condition": "BROU銀行のウェブアカウントが必要です。BROU銀行で普通預金口座を開設する必要があります。",
@@ -272,7 +281,7 @@
   "a11y": {
     "swap": "通貨を交換する",
     "expandDonation": "オープンプロジェクトのサポート",
-    "closeDonation": "近い",
+    "closeDonation": "閉じる",
     "menu": "メニューを開く",
     "close": "メニューを閉じる",
     "skipToContent": "メインコンテンツへスキップ",
@@ -737,7 +746,7 @@
   "casa": "家",
   "monedaBtn": "通貨",
   "appStatus": "アプリのステータス",
-  "close": "近い",
+  "close": "閉じる",
   "historical": {
     "currentQuotes": "現在の相場",
     "historicalQuotes": "歴史上の名言",
@@ -1620,7 +1629,7 @@
   "capture": {
     "title": "ドルの動向を追う？毎朝チェックしよう",
     "lead": "ウルグアイ国内40以上の両替所の最適な売買レート、トレンド、そして変化を毎日メールでお届けします。無料です。いつでも購読解除できます。",
-    "dismiss": "近い",
+    "dismiss": "閉じる",
     "aria": "ニュースレターを購読する"
   },
   "related": {
@@ -1676,7 +1685,7 @@
     "placeholder": "検索ページ、ツール、両替所…",
     "ariaInput": "サイト内検索",
     "ariaListbox": "検索結果",
-    "close": "近い",
+    "close": "閉じる",
     "recents": "最近の検索",
     "clearRecents": "クリア",
     "suggestions": "提案",
