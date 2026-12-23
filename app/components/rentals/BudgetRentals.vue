@@ -875,7 +875,8 @@ availability.watchChanges(async () => {
   }
   .budget-toolbar {
     position: sticky;
-    top: 64px;
+    top: var(--cu-header-offset);
+    transition: top var(--cu-header-motion);
     z-index: 8;
     margin-bottom: 8px;
     background: rgb(var(--v-theme-background));

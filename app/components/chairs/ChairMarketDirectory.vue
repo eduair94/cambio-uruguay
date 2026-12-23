@@ -526,7 +526,7 @@ const ratingAria = (product: ChairCatalogCard): string =>
 .chair-market {
   /* One offset for everything that pins under the app bar, so the toolbar and the facet rail can
      never disagree about where the fixed header ends. */
-  --app-bar: 64px;
+  --app-bar: var(--cu-header-offset);
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -620,6 +620,7 @@ const ratingAria = (product: ChairCatalogCard): string =>
 .results-bar {
   position: sticky;
   top: var(--app-bar);
+  transition: top var(--cu-header-motion);
   z-index: 3;
   display: flex;
   align-items: center;

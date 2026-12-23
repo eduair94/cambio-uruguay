@@ -759,7 +759,7 @@ onBeforeUnmount(() => boundaryRequest?.abort())
   height: 100%;
 }
 .zone-explorer.is-standalone {
-  --zone-pin: var(--v-layout-top, 0px);
+  --zone-pin: var(--cu-header-offset);
   /* The full height is the dialog's. On the page the container is a stretched grid item, so 100% is
      the height of everything in it and the sections after the explorer landed on the page's foot. */
   height: auto;
@@ -1013,6 +1013,7 @@ onBeforeUnmount(() => boundaryRequest?.abort())
   .zone-toolbar {
     position: sticky;
     top: var(--zone-pin);
+    transition: top var(--cu-header-motion);
     z-index: 5;
     margin-inline: calc(-1 * var(--zone-gutter));
     padding: 4px var(--zone-gutter);

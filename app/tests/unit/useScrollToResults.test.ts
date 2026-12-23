@@ -127,19 +127,25 @@ describe('scrollToPageTop under the sticky filters bar', () => {
     vi.restoreAllMocks()
   })
 
-  function page(barInside: boolean) {
+  function page(barInside: boolean, barTop = 64) {
     document.body.innerHTML = barInside
       ? '<section id="results"><div data-results-bar></div></section>'
       : '<div data-results-bar></div><h2 id="results"></h2>'
     const anchor = document.getElementById('results')!
     anchor.scrollIntoView = () => {}
     at(anchor, () => 84)
-    at(document.querySelector('[data-results-bar]')!, () => 64, 61)
+    at(document.querySelector('[data-results-bar]')!, () => barTop, 61)
     return vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
   }
 
   it('leaves the heading below the bar, not behind it', () => {
     const scrollBy = page(false)
+    scrollToPageTop('results')
+    expect(scrollBy).toHaveBeenCalledWith({ top: -53, behavior: 'auto' })
+  })
+
+  it('leaves room for the site bar while it is hidden on a phone: it comes back on the way up', () => {
+    const scrollBy = page(false, 0)
     scrollToPageTop('results')
     expect(scrollBy).toHaveBeenCalledWith({ top: -53, behavior: 'auto' })
   })

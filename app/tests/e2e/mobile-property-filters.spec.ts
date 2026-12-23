@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { expectCatalogueResults, usePublicCatalogue } from './support/publicCatalogue'
+import { siteBarsSettled } from './support/siteBars'
 
 test.use({ extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
 
@@ -157,6 +158,7 @@ for (const width of [320, 390]) {
       await expect(dialog).toBeHidden()
       await page.evaluate(() => scrollTo(0, 1200))
       await expectReachable(trigger)
+      await siteBarsSettled(page)
       const origin = await page.evaluate(() => scrollY)
       const url = page.url()
       await trigger.click()

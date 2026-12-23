@@ -883,7 +883,8 @@ h3 {
 }
 .fit-toolbar {
   position: sticky;
-  top: 64px;
+  top: var(--cu-header-offset);
+  transition: top var(--cu-header-motion);
   z-index: 5;
   display: flex;
   align-items: center;
@@ -1109,7 +1110,6 @@ h3 {
     padding: 16px 16px 28px;
   }
   .fit-toolbar {
-    top: 64px;
     flex-wrap: wrap;
     gap: 6px;
     padding: 4px 0;

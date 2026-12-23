@@ -969,19 +969,21 @@ function openProperty(key: string) {
 }
 const mobileBarSentinel = ref<HTMLElement | null>(null)
 const mobileBarStuck = ref(false)
+const { offset: headerOffset } = useSiteHeader()
 let mobileBarObserver: IntersectionObserver | null = null
-watch(mobileBarSentinel, sentinel => {
+watch([mobileBarSentinel, headerOffset], ([sentinel, offset]) => {
   mobileBarObserver?.disconnect()
   mobileBarObserver = null
-  mobileBarStuck.value = false
+  if (!sentinel) mobileBarStuck.value = false
   if (!sentinel || typeof IntersectionObserver === 'undefined') return
-  // Pegada = el marcador pasó por arriba de la cabecera fija (64 px). Abajo de la pantalla
-  // tampoco se intersecta, por eso se mira dónde está y no sólo si se ve.
+  // Pegada = el marcador pasó por arriba de donde termina la cabecera fija (64 px, o 0 mientras está
+  // escondida). Abajo de la pantalla tampoco se intersecta, por eso se mira dónde está y no sólo si
+  // se ve.
   mobileBarObserver = new IntersectionObserver(
     ([entry]) => {
-      mobileBarStuck.value = Boolean(entry && entry.boundingClientRect.top < 64)
+      mobileBarStuck.value = Boolean(entry && entry.boundingClientRect.top < offset)
     },
-    { rootMargin: '-64px 0px 0px 0px', threshold: [0, 1] }
+    { rootMargin: `-${offset}px 0px 0px 0px`, threshold: [0, 1] }
   )
   mobileBarObserver.observe(sentinel)
 })
@@ -1961,7 +1963,7 @@ watch(
 }
 .rentals-mobile-bar {
   position: sticky;
-  top: 64px;
+  top: var(--cu-header-offset);
   z-index: 8;
   display: flex;
   align-items: center;
@@ -1969,7 +1971,9 @@ watch(
   /* 4 y no 5: la barra mide 53 con botones de 44 (contrato del e2e: ≤ 72, un renglón). */
   padding: 4px 0;
   background: rgb(var(--v-theme-background));
-  transition: box-shadow 160ms ease-out;
+  transition:
+    top var(--cu-header-motion),
+    box-shadow 160ms ease-out;
 }
 /* Pegada sobre la lista: una sombra hacia abajo y no una línea (Quiet Lift de DESIGN.md, con
    dispersión negativa para que no asome por los costados). */
@@ -2197,7 +2201,8 @@ watch(
 }
 .rentals-map__point-controls--picking {
   position: sticky;
-  top: 120px;
+  top: calc(var(--cu-header-offset) + 56px);
+  transition: top var(--cu-header-motion);
   z-index: 3;
 }
 .rentals-map .rentals-map__frame--picking {
