@@ -1,0 +1,53 @@
+{
+  "slug": "palabrio",
+  "status": "published",
+  "name": "Palabrio",
+  "platforms": [
+    "ios"
+  ],
+  "ios": {
+    "id": "6816956978"
+  },
+  "category": "juegos",
+  "summary": "Juego de palabras en español: unís las letras de una rueda para completar el crucigrama. Son 900 niveles, sin anuncios ni compras y sin internet.",
+  "tagline": "crucigramas para armar con letras",
+  "howItWorks": [
+    {
+      "title": "Uní las letras",
+      "text": "Deslizás el dedo por la rueda para formar palabras."
+    },
+    {
+      "title": "Completá el crucigrama",
+      "text": "Cada nivel tiene su propia rueda."
+    },
+    {
+      "title": "Aprendé palabras",
+      "text": "Tocás una resuelta y ves su definición."
+    }
+  ],
+  "features": [
+    "Tres dificultades, que se ajustan solas",
+    "Funciona sin conexión",
+    "No junta datos, según su política de privacidad"
+  ],
+  "audience": "Para quien quiere un juego de palabras sin publicidad en iPhone o iPad.",
+  "price": "Gratis, sin anuncios ni compras, según su ficha.",
+  "priceKind": "gratis",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su ficha enlaza una política de privacidad que ubica en Uruguay a quien lo hace.",
+  "originSource": "https://superapp.uy/palabrio/en/privacy",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en el App Store",
+      "url": "https://apps.apple.com/uy/app/id6816956978",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Política de privacidad de Palabrio",
+      "url": "https://superapp.uy/palabrio/en/privacy",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

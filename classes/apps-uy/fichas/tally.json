@@ -6,7 +6,7 @@
   "platforms": ["web", "android", "ios"],
   "android": { "id": "com.gerenlo.tally" },
   "ios": { "id": "6818717164" },
-  "category": "dia-a-dia",
+  "category": "plata",
   "summary": "Divide gastos entre amigos, pareja o la gente con la que compartís casa: anotás quién pagó y te dice a quién pagarle, con la menor cantidad de pagos. Maneja pesos y dólares en el mismo grupo.",
   "tagline": "para dividir gastos y saber quién le debe a quién",
   "howItWorks": [

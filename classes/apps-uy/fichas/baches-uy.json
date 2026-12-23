@@ -1,0 +1,45 @@
+{
+  "slug": "baches-uy",
+  "status": "published",
+  "name": "BachesUY",
+  "url": "https://bachesuy.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Mapa colaborativo para reportar baches en las calles de Uruguay y ver qué zonas concentran más, con los casos activos y los reparados.",
+  "tagline": "un mapa para reportar baches",
+  "howItWorks": [
+    {
+      "title": "Marcá el bache",
+      "text": "Desde «Reportar» lo ubicás en el mapa."
+    },
+    {
+      "title": "Mirá tu zona",
+      "text": "El tablero muestra los reportes por departamento."
+    },
+    {
+      "title": "Compartilo",
+      "text": "Cada caso se comparte para que lo vea más gente."
+    }
+  ],
+  "features": [
+    "Mapa, lista y tablero",
+    "Reportes activos y reparados",
+    "Orden por departamento"
+  ],
+  "audience": "Para vecinos que quieren dejar registrado el estado de su calle.",
+  "priceKind": null,
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web junta reportes de baches de Uruguay, pero no dice quién la hace; llegó por un hilo de r/CharruaDevs.",
+  "note": "No es un canal oficial: el reclamo formal se hace en la intendencia.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de BachesUY",
+      "url": "https://bachesuy.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

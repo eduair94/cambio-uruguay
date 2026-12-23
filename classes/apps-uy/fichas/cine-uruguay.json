@@ -1,0 +1,51 @@
+{
+  "slug": "cine-uruguay",
+  "status": "published",
+  "name": "Cine Uruguay",
+  "url": "https://cineuruguay.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "salidas",
+  "summary": "Cartelera que junta las funciones de 48 salas de Montevideo, Ciudad de la Costa y Las Piedras: Cinemateca, cineclubes, centros culturales y cines comerciales.",
+  "tagline": "con la cartelera de 48 salas",
+  "howItWorks": [
+    {
+      "title": "Mirá qué hay hoy",
+      "text": "La portada ordena todas las funciones del día por hora."
+    },
+    {
+      "title": "Elegí la película o la sala",
+      "text": "Cada película tiene sus horarios, y cada sala su dirección y cómo llegar."
+    },
+    {
+      "title": "Guardá lo que te interesa",
+      "text": "También cruza tu lista de Letterboxd con lo que se da en Montevideo."
+    }
+  ],
+  "features": [
+    "Ciclos y retrospectivas",
+    "Funciones de cine gratis",
+    "Un archivo de cines históricos de Montevideo, con fotos"
+  ],
+  "audience": "Para quien va al cine más allá de los estrenos de las cadenas.",
+  "price": "Gratis, según su web.",
+  "priceKind": "gratis",
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web reúne la cartelera de cine de Uruguay y dice que es independiente de las salas, pero no dice quién la hace; llegó por un hilo de r/uruguay.",
+  "originSource": "https://cineuruguay.com/acerca",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Cine Uruguay",
+      "url": "https://cineuruguay.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Acerca de Cine Uruguay",
+      "url": "https://cineuruguay.com/acerca",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

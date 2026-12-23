@@ -1,0 +1,62 @@
+{
+  "slug": "podio",
+  "status": "published",
+  "name": "Podio",
+  "url": "https://podio.uy/",
+  "platforms": [
+    "ios",
+    "web"
+  ],
+  "ios": {
+    "id": "6834639496"
+  },
+  "category": "deporte",
+  "summary": "Competencia semanal de entrenamiento entre amigos: los entrenamientos llegan solos desde el reloj o Strava, suman puntos y el domingo hay un ganador.",
+  "tagline": "para competir entrenando con amigos",
+  "howItWorks": [
+    {
+      "title": "Armá el grupo",
+      "text": "Invitás por WhatsApp y eligen competir por kilómetros, calorías o puntos."
+    },
+    {
+      "title": "Entrená y subí la foto",
+      "text": "Al terminar tenés 10 minutos para la foto, que se saca en el momento."
+    },
+    {
+      "title": "Mirá el ranking",
+      "text": "La semana cierra el domingo a las 23:59 y el lunes todos arrancan de cero."
+    }
+  ],
+  "features": [
+    "Recibe datos de Apple Watch, Garmin, Strava y Runna",
+    "El gimnasio también suma",
+    "Duelos entre dos",
+    "Chat de grupo"
+  ],
+  "audience": "Para grupos que se motivan compitiendo.",
+  "price": "Gratis, según sus términos.",
+  "priceKind": "gratis",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que está hecha en Montevideo, y sus términos se rigen por las leyes de Uruguay.",
+  "originSource": "https://podio.uy/terminos.html",
+  "note": "La versión para Android está en prueba, según su web.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Podio",
+      "url": "https://podio.uy/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en el App Store",
+      "url": "https://apps.apple.com/uy/app/id6834639496",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de Podio",
+      "url": "https://podio.uy/terminos.html",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

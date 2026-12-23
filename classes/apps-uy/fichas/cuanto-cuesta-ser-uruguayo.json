@@ -1,0 +1,52 @@
+{
+  "slug": "cuanto-cuesta-ser-uruguayo",
+  "status": "published",
+  "name": "¿Cuánto cuesta ser uruguayo?",
+  "url": "https://cuantocuesta.uy/",
+  "platforms": [
+    "web"
+  ],
+  "category": "plata",
+  "summary": "Cargás lo que pagás por mes y arma un ticket con lo que cuesta tu vida, para compararlo con otros perfiles por departamento, barrio, edad o forma de moverse.",
+  "tagline": "el ticket de tu costo de vida",
+  "howItWorks": [
+    {
+      "title": "Cargá tus gastos",
+      "text": "Alquiler, UTE, súper, nafta, mutualista y el resto. Si compartís, ponés sólo tu parte."
+    },
+    {
+      "title": "Leé el ticket",
+      "text": "Se va imprimiendo mientras escribís; lo anual, como la patente, se divide entre doce."
+    },
+    {
+      "title": "Compará",
+      "text": "Ves tu lugar frente a otros perfiles. En las estadísticas sólo aparecen grupos de cinco personas o más."
+    }
+  ],
+  "features": [
+    "Comparación entre departamentos y barrios de Montevideo",
+    "Vivir solo contra vivir en pareja",
+    "Auto, moto u ómnibus",
+    "Un enlace propio para compartir el ticket"
+  ],
+  "audience": "Para quien quiere ordenar sus gastos o hacerse una idea de lo que cuesta vivir acá.",
+  "priceKind": null,
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web cierra con «Hecho en Uruguay».",
+  "originSource": "https://cuantocuesta.uy/",
+  "note": "El percentil es una estimación del sitio y no un dato oficial, como aclara su propia web.",
+  "faq": [
+    {
+      "q": "¿Mis gastos quedan públicos?",
+      "a": "Los montos se guardan sin nombre ni contacto si dejás marcada la casilla de estadísticas; si la desmarcás, se borran. El ticket lo ve sólo quien tenga tu enlace."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de ¿Cuánto cuesta ser uruguayo?",
+      "url": "https://cuantocuesta.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

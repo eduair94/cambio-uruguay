@@ -5606,6 +5606,78 @@
         "reajuste de alquileres diciembre 2026"
       ],
       "hypothesis": "La página se quedó en octubre con el decreto de noviembre (299/026) publicado el 7/12: título, descripción y calculadora daban un número vencido a quien buscaba el del mes. Pasa a noviembre, dice qué se aplica en diciembre mientras no haya decreto (la Caja Notarial ya publica 1,0504), suma 2025 y la fecha de publicación de cada uno de los 23 decretos, y desde ahora los meses nuevos entran solos desde la tabla de valores de IMPO. Se mide por porción de clics del sitio a 28 días."
+    },
+    {
+      "id": "apps-hechas-indice-por-uso",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/apps-hechas-en-uruguay"
+      ],
+      "queries": [
+        "apps uruguayas",
+        "apps hechas en uruguay",
+        "aplicaciones uruguayas",
+        "aplicaciones hechas en uruguay"
+      ],
+      "hypothesis": "El índice pasa de 15 a 56 proyectos y de cinco a nueve categorías (moverse en ómnibus, plata y compras, salidas, deporte), con las apps que sus autores presentaron en las comunidades uruguayas de Reddit. La descripción deja de nombrar tres proyectos y dice para qué sirven. Se mide por porción de clics del sitio a 28 días."
+    },
+    {
+      "id": "apps-hechas-fichas-comunidad",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/apps-hechas-en-uruguay/ahivoy",
+        "/apps-hechas-en-uruguay/baches-uy",
+        "/apps-hechas-en-uruguay/bodasimple",
+        "/apps-hechas-en-uruguay/chapa-justa",
+        "/apps-hechas-en-uruguay/chorizo",
+        "/apps-hechas-en-uruguay/cine-uruguay",
+        "/apps-hechas-en-uruguay/comprasinsorpresas",
+        "/apps-hechas-en-uruguay/cuanto-cuesta-ser-uruguayo",
+        "/apps-hechas-en-uruguay/datadevs",
+        "/apps-hechas-en-uruguay/divicuenta",
+        "/apps-hechas-en-uruguay/encaja",
+        "/apps-hechas-en-uruguay/enterate",
+        "/apps-hechas-en-uruguay/equitia",
+        "/apps-hechas-en-uruguay/fartlek",
+        "/apps-hechas-en-uruguay/franquicia-uy",
+        "/apps-hechas-en-uruguay/garita",
+        "/apps-hechas-en-uruguay/host-factura",
+        "/apps-hechas-en-uruguay/kongo",
+        "/apps-hechas-en-uruguay/losclickers",
+        "/apps-hechas-en-uruguay/maprab",
+        "/apps-hechas-en-uruguay/mascota-id",
+        "/apps-hechas-en-uruguay/palabrio",
+        "/apps-hechas-en-uruguay/parlamento-uy",
+        "/apps-hechas-en-uruguay/podio",
+        "/apps-hechas-en-uruguay/psicospace",
+        "/apps-hechas-en-uruguay/quejoda",
+        "/apps-hechas-en-uruguay/querella",
+        "/apps-hechas-en-uruguay/queveruy",
+        "/apps-hechas-en-uruguay/reactcam",
+        "/apps-hechas-en-uruguay/recolecta",
+        "/apps-hechas-en-uruguay/spliteo",
+        "/apps-hechas-en-uruguay/surf-dawn",
+        "/apps-hechas-en-uruguay/tandem",
+        "/apps-hechas-en-uruguay/tengui",
+        "/apps-hechas-en-uruguay/truqui",
+        "/apps-hechas-en-uruguay/tulicencia",
+        "/apps-hechas-en-uruguay/urudle",
+        "/apps-hechas-en-uruguay/vamoo",
+        "/apps-hechas-en-uruguay/x-unipersonal",
+        "/apps-hechas-en-uruguay/x3match",
+        "/apps-hechas-en-uruguay/yorugua-soccer"
+      ],
+      "queries": [
+        "ahivoy",
+        "vamoo montevideo",
+        "cine uruguay app",
+        "podio padel uruguay",
+        "tengui app",
+        "urudle",
+        "truqui",
+        "divicuenta"
+      ],
+      "hypothesis": "41 fichas nuevas de apps uruguayas presentadas en Reddit: quien busca una por su nombre encuentra qué hace, cuánto cuesta y quién la publica, con la fuente. Páginas nuevas: se mide por porción de clics del sitio a 28 días."
     }
   ]
 }

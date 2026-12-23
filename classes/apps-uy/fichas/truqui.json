@@ -1,0 +1,65 @@
+{
+  "slug": "truqui",
+  "status": "published",
+  "name": "Truqui",
+  "url": "https://www.truqui.app/",
+  "platforms": [
+    "ios",
+    "web"
+  ],
+  "ios": {
+    "id": "6784413320"
+  },
+  "category": "juegos",
+  "summary": "Curso para aprender a jugar al truco uruguayo desde cero, con lecciones cortas y ejercicios. En la web hay guías gratis de muestra, envido, flor y señas.",
+  "tagline": "para aprender truco uruguayo",
+  "howItWorks": [
+    {
+      "title": "Leé la guía",
+      "text": "La web explica las reglas, las cartas y las señas."
+    },
+    {
+      "title": "Hacé una lección",
+      "text": "La app tiene 34, de lo más simple a jugar de a cuatro."
+    },
+    {
+      "title": "Practicá",
+      "text": "Los ejercicios hacen calcular el envido y reconocer las piezas."
+    }
+  ],
+  "features": [
+    "La muestra y el orden de las cartas",
+    "Envido con piezas y sin piezas",
+    "Las doce señas"
+  ],
+  "audience": "Para quien nunca aprendió y quiere sentarse a la mesa.",
+  "price": "Las guías son gratis; en la app, los primeros tres días dan hasta tres lecciones por día y el curso completo es una compra.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice «Hecho en Uruguay» y sus términos se rigen por las leyes de Uruguay.",
+  "originSource": "https://www.truqui.app/terminos",
+  "faq": [
+    {
+      "q": "¿Se juega contra otras personas?",
+      "a": "No. Su ficha aclara que no es un juego de truco: es el curso para aprenderlo."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de Truqui",
+      "url": "https://www.truqui.app/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en el App Store",
+      "url": "https://apps.apple.com/uy/app/id6784413320",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de Truqui",
+      "url": "https://www.truqui.app/terminos",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

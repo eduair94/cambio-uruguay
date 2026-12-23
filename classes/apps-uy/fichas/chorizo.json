@@ -1,0 +1,54 @@
+{
+  "slug": "chorizo",
+  "status": "published",
+  "name": "Chorizo",
+  "url": "https://chorizo.lunarkoi.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "juegos",
+  "summary": "El chorizo, un juego de cartas uruguayo pariente de la escoba, para jugar contra la computadora o en salas en línea con amigos.",
+  "tagline": "el juego de cartas, en línea",
+  "howItWorks": [
+    {
+      "title": "Elegí contra quién",
+      "text": "La computadora, sin cuenta, o una sala con otras personas."
+    },
+    {
+      "title": "Cantá lo que tenés",
+      "text": "Flor, escalera y otras combinaciones de la mano suman puntos."
+    },
+    {
+      "title": "Levantá quince",
+      "text": "Con una carta de la mano tomás las de la mesa que sumen 15. Limpiar la mesa es escoba."
+    }
+  ],
+  "features": [
+    "De dos a cuatro jugadores",
+    "Baraja española de 40 cartas",
+    "Partidas a 51 o a 101",
+    "En español y en inglés"
+  ],
+  "audience": "Para quien lo jugaba en familia o quiere aprenderlo.",
+  "price": "Gratis, según sus términos.",
+  "priceKind": "gratis",
+  "publisher": "Lunarkoi, según sus términos",
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web lo presenta como un juego de cartas de Uruguay y dice que lo hace Lunarkoi; llegó por un hilo de r/uruguay.",
+  "originSource": "https://chorizo.lunarkoi.com/terms/",
+  "note": "Sigue en desarrollo: puede cambiar o cortarse, como avisan sus términos.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Chorizo",
+      "url": "https://chorizo.lunarkoi.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de Chorizo",
+      "url": "https://chorizo.lunarkoi.com/terms/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

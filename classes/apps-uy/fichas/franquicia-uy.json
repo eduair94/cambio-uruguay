@@ -1,0 +1,44 @@
+{
+  "slug": "franquicia-uy",
+  "status": "published",
+  "name": "Franquicia UY",
+  "url": "https://franquiciauy.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "plata",
+  "summary": "Calculadora para compras en el exterior: dice si tu paquete entra en la franquicia anual, si paga IVA o si pasa al régimen simplificado, según el Decreto 50/2026.",
+  "tagline": "con los impuestos de tu compra afuera",
+  "howItWorks": [
+    {
+      "title": "Elegí el origen",
+      "text": "Estados Unidos u otro país, y si es un obsequio familiar."
+    },
+    {
+      "title": "Cargá la factura",
+      "text": "Precio del producto, envío, impuestos del vendedor y peso del paquete."
+    },
+    {
+      "title": "Leé el resultado",
+      "text": "Muestra si va exento, con IVA o con el régimen simplificado, y cuánto pagarías."
+    }
+  ],
+  "features": [
+    "Ejemplos listos para probar",
+    "Resumen de la normativa",
+    "Modo oscuro"
+  ],
+  "audience": "Para quien compra en Amazon, Temu, AliExpress u otras tiendas del exterior.",
+  "priceKind": null,
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web calcula los impuestos de la Aduana de Uruguay, pero no dice quién la hace; llegó por un hilo de r/CharruaDevs.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Franquicia UY",
+      "url": "https://franquiciauy.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}
