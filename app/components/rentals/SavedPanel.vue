@@ -405,7 +405,7 @@ const columns = computed(() =>
             <VBtn
               variant="text"
               prepend-icon="mdi-magnify"
-              class="saved-search-open"
+              class="saved-search-open cu-btn-flush"
               :aria-label="t('openSearch', { name: search.label })"
               @click="openSearch(search.params)"
             >
@@ -507,7 +507,7 @@ const columns = computed(() =>
   min-width: 0;
   height: auto;
   min-height: 64px;
-  padding: 8px 0;
+  padding-block: 8px;
   text-align: start;
   text-transform: none;
   letter-spacing: normal;

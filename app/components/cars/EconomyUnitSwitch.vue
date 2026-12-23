@@ -49,7 +49,9 @@ const { t } = useI18n({
   z-index: 1;
   min-width: 0;
   min-height: 24px;
-  padding: 0 4px;
+  /* El fondo al tocarlo tiene sus 8 px de aire; en el renglón ocupa como si fueran 4. */
+  padding: 0 8px;
+  margin-inline: -4px;
   font-size: var(--cu-font-label);
   letter-spacing: 0;
   color: var(--cu-primary-ink);
@@ -65,7 +67,9 @@ const { t } = useI18n({
 }
 .economy-switch--icon {
   flex: none;
+  width: 24px;
   padding: 0;
+  margin-inline: 0;
 }
 .economy-switch--icon :deep(.v-icon) {
   font-size: 18px; /* glyph */
