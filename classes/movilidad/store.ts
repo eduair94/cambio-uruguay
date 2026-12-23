@@ -22,6 +22,7 @@ import type { RetailListing } from "../retail/types";
 import { equiparListingPruneCutoff, equiparListingUpsert } from "../equipar/store";
 import type { EquiparListingRow } from "../equipar/listings";
 import { settleStoredPriceFlags } from "../equipar/priceFlags";
+import { loadStoredUsed, type StoredUsedRow } from "../equipar/usedMarket";
 import { storeSnapshotBytes, storeSnapshotRows, STORE_SNAPSHOT_MAX_BYTES } from "../equipar/storeSnapshot";
 import type { EquiparItem } from "../equipar/types";
 import type { MovilidadMeta } from "./types";
@@ -154,6 +155,9 @@ export const settleMovilidadPriceFlags = <T extends EquiparListingRow>(
   rows: readonly T[],
   today: string
 ): Promise<{ rows: T[]; changed: number }> => settleStoredPriceFlags(MovilidadListingModel, rows, today);
+
+/** Los usados de las últimas corridas, para completar ese lado de cada ítem (classes/equipar/usedMarket.ts). */
+export const loadMovilidadUsed = (nowMs: number): Promise<StoredUsedRow[]> => loadStoredUsed(MovilidadListingModel, nowMs);
 
 /** Upserts in batches, like equipar's — one bulkWrite with thousands of ops is a needless risk. */
 const LISTING_BATCH = 500;

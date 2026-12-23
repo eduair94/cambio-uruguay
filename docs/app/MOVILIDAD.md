@@ -257,8 +257,13 @@ siempre gana, una fila de más de 36 horas se descarta, y MercadoLibre/Facebook 
 foto. Guardarla/leerla va en su propio `try/catch`: un fallo nunca cuesta el catálogo ya guardado ni
 tumba la corrida horaria, que sigue con lo que trajo esta hora si la foto no se pudo leer.
 
+**El lado usado se completa con el directorio** (`classes/equipar/usedMarket.ts`, desde el 23/12/2026):
+la horaria lee dos búsquedas de Marketplace, así que la mediana del usado salía de los pocos avisos de esa
+hora (el monopatín urbano pasó de $ 20.000 a $ 12.500 con siete) o no salía. Reglas y medición en
+[EQUIPAR.md](EQUIPAR.md), «El lado usado se completa con el directorio».
+
 **Una corrida flaca no pisa una buena** (`THIN_RUN_FLOOR = 0.4`): si ya había algo guardado
-(`storedCount > 0`) y los ítems con precio de esta corrida caen por debajo del 40 % de eso, el job
+(`storedCount > 0`) y los ítems con precio NUEVO de esta corrida caen por debajo del 40 % de eso, el job
 tira un `Error` y el catálogo anterior queda intacto. La primera corrida nunca puede activar esta
 guarda (`storedCount` es 0).
 

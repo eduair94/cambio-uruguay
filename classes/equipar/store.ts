@@ -17,6 +17,7 @@ import { EQUIPAR_STORE_SNAPSHOT_KEY, STORE_SNAPSHOT_MAX_BYTES, storeSnapshotByte
 import type { EquiparItem, EquiparMeta } from "./types";
 import type { EquiparListingRow } from "./listings";
 import { settleStoredPriceFlags } from "./priceFlags";
+import { loadStoredUsed, type StoredUsedRow } from "./usedMarket";
 
 export const EQUIPAR_META_KEY = "equipar-casa-uruguay";
 
@@ -160,6 +161,9 @@ export const settleEquiparPriceFlags = <T extends EquiparListingRow>(
   rows: readonly T[],
   today: string
 ): Promise<{ rows: T[]; changed: number }> => settleStoredPriceFlags(EquiparListingModel, rows, today);
+
+/** The used adverts of the last runs, to complete the used side of each item (usedMarket.ts). */
+export const loadEquiparUsed = (nowMs: number): Promise<StoredUsedRow[]> => loadStoredUsed(EquiparListingModel, nowMs);
 
 const LISTING_BATCH = 500;
 

@@ -297,6 +297,26 @@ nada después de la cosecha la lee, y era el grueso de un documento que tiene qu
 Guardarla va en su propio `try/catch`: si falla, el catálogo ya está publicado y la corrida termina
 en 0; la horaria sigue con la foto anterior.
 
+### El lado usado se completa con el directorio (2026-12-23)
+
+El usado es casi todo Marketplace, y la horaria lee 13 búsquedas de las 92 del plan. Como cada ítem se
+reemplaza entero, 23 horas por día la mayoría no llegaba a los cinco avisos que pide una banda de usado:
+medido el 23/12, publicaban precio de usado 4 de los 72 ítems a una hora y 17 a otra, y el ahorro y la
+canasta que prefiere usado iban y venían con ellos.
+
+`classes/equipar/usedMarket.ts` suma a lo leído los avisos usados de `equiparlistings` vistos en las
+últimas 36 horas (la ventana de la foto de tiendas) que la corrida no leyó. Reglas:
+
+- sólo entran a las bandas: ni al directorio, ni a pricewatch, ni a la guarda de corrida flaca, que
+  desde ese día cuenta los ítems con banda NUEVA;
+- gana lo leído ahora, y un aviso que la corrida leyó y descartó (vendido, unidad mala, moneda deducida)
+  no vuelve por el directorio;
+- el lado nuevo no se completa: alimenta los productos, que necesitan el id de catálogo de Mercado Libre
+  que el directorio no guarda.
+
+Simulado sobre los datos de esa noche: de 17 a 70 ítems con banda de usado, 20 ms más por corrida. Lo
+usa también `sync_movilidad.ts`.
+
 ## Lo que encontró auditar la página en producción
 
 Vale dejarlo escrito porque ninguno de los cuatro se veía en el código, sólo en la página real con

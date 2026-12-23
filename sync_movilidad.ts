@@ -26,9 +26,11 @@ import { buildEquiparCatalog, uncoveredCategories } from "./classes/equipar/cata
 import { buildEquiparListings } from "./classes/equipar/listings";
 import { specsFor } from "./classes/equipar/classify";
 import { mergeStoreSnapshot } from "./classes/equipar/storeSnapshot";
+import { withStoredUsed } from "./classes/equipar/usedMarket";
 import { MOVILIDAD_CATEGORIES, MOVILIDAD_STORE_KEYS } from "./classes/movilidad/registry";
 import {
   countStoredItems,
+  loadMovilidadUsed,
   loadPreviousItems,
   loadStoreSnapshot,
   saveMovilidadCatalog,
@@ -183,8 +185,13 @@ export async function main(): Promise<void> {
     console.log("[movilidad] sin foto de tiendas de la diaria: se publica sólo lo leído en esta corrida");
   }
 
-  const items = buildEquiparCatalog({ listings: listings.filter((listing) => !currencyInferred(listing)), usdUyu, registry: MOVILIDAD_CATEGORIES });
-  const priced = items.filter((item) => item.newBand || item.usedBand);
+  // One hour's Marketplace slice is too thin for a used band: the rest comes from the directory
+  // (classes/equipar/usedMarket.ts). Only the catalogue sees these rows, and a dry run reads no base.
+  const forBands = listings.filter((listing) => !currencyInferred(listing));
+  const market = dryRun ? forBands : await withStoredUsed("movilidad", loadMovilidadUsed, forBands, harvest.listings);
+  const items = buildEquiparCatalog({ listings: market, usdUyu, registry: MOVILIDAD_CATEGORIES });
+  // The new side only: the used one is completed with stored adverts, so it would hide an outage.
+  const priced = items.filter((item) => item.newBand);
 
   // A run that priced almost nothing against a real stored catalogue is an outage, not a market —
   // publishing it would blank a page that was correct yesterday. A first run has nothing stored yet,
