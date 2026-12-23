@@ -192,7 +192,7 @@ describe('las dos listas leen la misma API', () => {
     expect(INDEX_SRC).toMatch(
       /robots: \(\) => \(unavailable\.value \|\| isView\.value \? 'noindex, follow'/
     )
-    expect(GAMES_SRC).toContain("robots: indexable.value ? undefined : 'noindex, follow'")
+    expect(GAMES_SRC).toContain("robots: indexable.value ? ROBOTS_INDEXABLE : 'noindex, follow'")
   })
 
   it('los enlaces al proyecto llevan sólo noopener; los de tienda, los de apps útiles', () => {

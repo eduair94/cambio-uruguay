@@ -98,6 +98,7 @@ import { APPS_HECHAS_FILTERS, juegosHechosFaq } from '~/utils/appsHechasDirector
 import { HECHAS_EN_UY_PATH, JUEGOS_HECHOS_EN_UY_PATH } from '~/utils/appsHechasEnUruguay'
 import { JUEGOS_HECHOS_PAGE, JUEGOS_HECHOS_RELATED } from '~/utils/juegosHechos'
 import { pageUrl } from '~/utils/pageSeo'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const localePath = useLocalePath()
 const directory = useAppsHechasDirectory('juegos')
@@ -126,7 +127,7 @@ const studioRows = computed(() =>
 const indexable = computed(() => !directory.payload.value.unavailable && !directory.isView.value)
 usePageSeo(() => ({
   ...JUEGOS_HECHOS_PAGE,
-  robots: indexable.value ? undefined : 'noindex, follow',
+  robots: indexable.value ? ROBOTS_INDEXABLE : 'noindex, follow',
   graph: [
     {
       '@type': 'ItemList',
