@@ -96,9 +96,7 @@ async function expectTotals(page: Page, quantity: number) {
     const cards = page.locator('.best-rates-grid .rate-item')
     expect(await cards.count()).toBeGreaterThan(1)
     for (const card of await cards.all()) {
-      const rate = Number(
-        ((await card.locator('.rate-value').textContent()) ?? '').replace(/[^\d.]/g, '')
-      )
+      const rate = moneyValue((await card.locator('.rate-value').textContent()) ?? '')
       const total = moneyValue((await card.locator('.rate-amount__total').textContent()) ?? '')
       expect(total).toBeCloseTo(Math.round(quantity * rate * 100) / 100, 2)
     }
