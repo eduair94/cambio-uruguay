@@ -315,7 +315,7 @@ test('several options per filter, the card of a notebook and the performance sor
     'Notebook HP 14 pulgadas',
   ])
   await expect(page.getByTestId('pc-performance')).toHaveCount(5)
-  await expect(page.locator('.price-note')).toContainText('No es un benchmark')
+  await expect(page.locator('.usd-note')).toContainText('No es un benchmark')
   await shot(page, 'desktop-sorted-by-performance')
 })
 
