@@ -124,7 +124,7 @@
                 variant="text"
                 density="compact"
                 color="primary"
-                class="px-1 text-none"
+                class="px-2 mx-n1 text-none"
                 @click="mode = 'valor'"
               >
                 poné el valor
