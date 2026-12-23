@@ -28,7 +28,8 @@ import { splitLocalePath } from '~/utils/localizedRoutes'
  * changes it. A MutationObserver installed BEFORE hydration puts the translation back in the
  * same task, before the browser paints, and keeps doing it for every node Vue writes later
  * (client navigation, components that render only in the browser). Translations the page did
- * not ship are asked to /api/auto-translate/lookup.
+ * not ship are asked to /api/auto-translate/lookup, also for what appears later: until 2026-12-23
+ * an opened popup only got the ones the page already had, and stayed in Spanish.
  *
  * HEAD, both sides through the same unhead hook: title and descriptions translated; canonical
  * to the page itself once the page is translated (`canonicalTarget`); hreflang and
@@ -173,6 +174,7 @@ export default defineNuxtPlugin({
         const keys = [...htmlSegments(html), ...headKeys]
         if (!keys.length) return
         const found = await context.lookup(keys.map(key => key.hash))
+        void context.reportMissing(keys.filter(key => !found.has(key.hash)).map(key => key.hash))
         if (!found.size) return
         const result = translateHtml(html, found)
         ;(renderResult as { html: string }).html = result.html
@@ -190,6 +192,8 @@ export default defineNuxtPlugin({
     if (!state.value) return
     const map = new Map<string, string>(Object.entries(state.value.map))
     const asked = new Set<string>(map.keys())
+    /** What this plugin wrote: it comes back through the observer, and is not Spanish to ask for. */
+    const written = new Set<string>()
     const active = () => !!state.value && isAutoTranslateLocale(state.value.locale)
     let applying = false
 
@@ -203,7 +207,8 @@ export default defineNuxtPlugin({
       const normalized = normalizeText(node.data)
       if (!isTranslatable(normalized) || skipped(node)) return null
       const translated = translateSegment(normalized, map)
-      if (translated === null) return segmentKey(normalized).hash
+      if (translated === null) return written.has(normalized) ? null : segmentKey(normalized).hash
+      written.add(normalizeText(translated))
       const lead = /^\s*/.exec(node.data)?.[0] ?? ''
       const trail = /\s*$/.exec(node.data)?.[0] ?? ''
       const next = lead + translated + trail
@@ -219,8 +224,12 @@ export default defineNuxtPlugin({
         const normalized = normalizeText(value)
         if (!isTranslatable(normalized)) continue
         const translated = translateSegment(normalized, map)
-        if (translated === null) unknown.add(segmentKey(normalized).hash)
-        else if (translated !== value) element.setAttribute(name, translated)
+        if (translated === null) {
+          if (!written.has(normalized)) unknown.add(segmentKey(normalized).hash)
+        } else if (translated !== value) {
+          written.add(normalizeText(translated))
+          element.setAttribute(name, translated)
+        }
       }
     }
 
@@ -254,16 +263,18 @@ export default defineNuxtPlugin({
     const observer = new MutationObserver(records => {
       if (!active() || applying) return
       applying = true
+      const unknown = new Set<string>()
       try {
         for (const record of records) {
           if (record.type === 'characterData') {
-            if (record.target.nodeType === 3) translateText(record.target as Text)
+            const hash = record.target.nodeType === 3 && translateText(record.target as Text)
+            if (hash) unknown.add(hash)
           } else if (record.type === 'attributes') {
-            translateAttributes(record.target as Element, new Set())
+            translateAttributes(record.target as Element, unknown)
           } else {
             for (const added of record.addedNodes) {
               applying = false
-              pass(added)
+              for (const hash of pass(added)) unknown.add(hash)
               applying = true
             }
           }
@@ -271,7 +282,49 @@ export default defineNuxtPlugin({
       } finally {
         applying = false
       }
+      askLater(unknown)
     })
+
+    interface LookupAnswer {
+      map: Record<string, string>
+      translated: string[]
+      embargoed: boolean
+    }
+    /** Ask the memory for `unknown` (each segment once a visit) and keep what it has. */
+    async function lookup(unknown: Iterable<string>): Promise<LookupAnswer | null> {
+      if (!state.value) return null
+      const hashes = [...unknown].filter(hash => !asked.has(hash)).slice(0, 3000)
+      for (const hash of hashes) asked.add(hash)
+      try {
+        const answer = await $fetch<LookupAnswer>('/api/auto-translate/lookup', {
+          method: 'POST',
+          body: {
+            locale: state.value.locale,
+            path: state.value.path,
+            hashes: active() ? hashes : [],
+          },
+        })
+        for (const [hash, text] of Object.entries(answer.map)) map.set(hash, text)
+        return answer
+      } catch {
+        return null
+      }
+    }
+
+    // What appears without a navigation: a popup, an error, the next page of a list.
+    const waiting = new Set<string>()
+    let waitingTimer: ReturnType<typeof setTimeout> | undefined
+    function askLater(unknown: ReadonlySet<string>) {
+      for (const hash of unknown) if (!asked.has(hash)) waiting.add(hash)
+      if (!waiting.size || waitingTimer) return
+      waitingTimer = setTimeout(async () => {
+        waitingTimer = undefined
+        const hashes = [...waiting]
+        waiting.clear()
+        const answer = await lookup(hashes)
+        if (answer && Object.keys(answer.map).length && active()) pass(document.body)
+      }, 150)
+    }
 
     let refreshTimer: ReturnType<typeof setTimeout> | undefined
     /** Ask the memory for what this page shows and does not have yet, plus the page's state. */
@@ -294,28 +347,11 @@ export default defineNuxtPlugin({
         const normalized = normalizeText(text)
         if (isTranslatable(normalized)) unknown.add(segmentKey(normalized).hash)
       }
-      const hashes = [...unknown].filter(hash => !asked.has(hash)).slice(0, 3000)
-      for (const hash of hashes) asked.add(hash)
-      try {
-        const response = await $fetch<{
-          map: Record<string, string>
-          translated: string[]
-          embargoed: boolean
-        }>('/api/auto-translate/lookup', {
-          method: 'POST',
-          body: {
-            locale: state.value.locale,
-            path: state.value.path,
-            hashes: active() ? hashes : [],
-          },
-        })
-        for (const [hash, text] of Object.entries(response.map)) map.set(hash, text)
-        state.value.translated = response.translated
-        state.value.embargoed = response.embargoed
-        state.value.map = Object.fromEntries(map)
-      } catch {
-        return
-      }
+      const answer = await lookup(unknown)
+      if (!answer || !state.value) return
+      state.value.translated = answer.translated
+      state.value.embargoed = answer.embargoed
+      state.value.map = Object.fromEntries(map)
       if (active()) pass(document.body)
       // unhead re-renders only a head marked dirty; the title and canonical depend on what
       // just arrived.

@@ -10,7 +10,10 @@
 //    to `autotranslationconfig`: those pages are translated but keep their canonical and hreflang.
 // 2. CRAWL — up to AUTO_TRANSLATE_CRAWL Spanish pages from the es-ES sitemap, never-seen first and
 //    by family priority (lib/autotranslate-plan.mjs), are cut into segments by the app itself
-//    (/api/auto-translate/segments), so the keys stored are exactly the keys a render looks up.
+//    (/api/auto-translate/segments), so the keys stored are exactly the keys a render looks up. A page
+//    a visitor found with text the memory has never seen goes right after the never-seen ones.
+//    INTERFACE — what no page prints when the server renders it (a closed popup, an error, an
+//    empty state) is read from the source files, only the ones that changed (lib/interface-text.mjs).
 // 3. TRANSLATE — what the memory lacks, family by family and, inside each, every locale in
 //    AUTO_TRANSLATE_LOCALES order, up to AUTO_TRANSLATE_CHARS characters sent, through tr-file
 //    (lib/machine-translate.mjs). A service that keeps refusing ends the run; the next one resumes.
@@ -21,25 +24,36 @@
 //
 // Needs MONGO_URI (the app database) and NUXT_API_ADMIN_TOKEN, read from app/.env like the app.
 
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createJiti } from 'jiti'
 import mongoose from 'mongoose'
 import {
+  crawlOrder,
   embargoRoutes,
-  familyOf,
   giveUp,
+  interfaceFiles,
+  interfaceTier,
   translationGroups,
   translationOrder,
 } from './lib/autotranslate-plan.mjs'
+import { componentText, scriptText } from './lib/interface-text.mjs'
 import { CURRENCY_SIGNS, PROTECTED_ACRONYMS, createTranslator } from './lib/machine-translate.mjs'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 if (existsSync(resolve(APP, '.env'))) process.loadEnvFile(resolve(APP, '.env'))
 const jiti = createJiti(import.meta.url, { alias: { '~': APP, '@': APP } })
-const { AUTO_TRANSLATE_LOCALES, AUTO_TRANSLATE_THRESHOLD, isCoreLocalesOnly, isEmbargoed } =
-  await jiti.import(resolve(APP, 'utils/autoTranslate.ts'))
+const {
+  AUTO_TRANSLATE_LOCALES,
+  AUTO_TRANSLATE_THRESHOLD,
+  isCoreLocalesOnly,
+  isEmbargoed,
+  isTranslatable,
+  normalizeText,
+  segmentKey,
+} = await jiti.import(resolve(APP, 'utils/autoTranslate.ts'))
 const { EXTRA_LOCALES } = await jiti.import(resolve(APP, 'utils/locales.ts'))
 const { CASAS_REPUTATION } = await jiti.import(resolve(APP, 'utils/casasDirectory.ts'))
 
@@ -60,6 +74,10 @@ const CHAR_BUDGET = Number(env.AUTO_TRANSLATE_CHARS || 1_400_000)
 const FAILURE_RETRY_DAYS = Number(env.AUTO_TRANSLATE_FAILURE_RETRY_DAYS || 30)
 const DEADLINE = Date.now() + Number(env.AUTO_TRANSLATE_MINUTES || 8) * 60_000
 const RECRAWL_DAYS = Number(env.AUTO_TRANSLATE_RECRAWL_DAYS || 14)
+// Reading the ~1.900 source files takes about a minute; only the first run after this constant
+// changes does it (bump it with lib/interface-text.mjs), the others read what a deploy touched.
+const INTERFACE_VERSION = 1
+const INTERFACE_MS = Number(env.AUTO_TRANSLATE_INTERFACE_SECONDS || 120) * 1000
 const LOCALES = (env.AUTO_TRANSLATE_LOCALES || AUTO_TRANSLATE_LOCALES.join(','))
   .split(',')
   .filter(code => AUTO_TRANSLATE_LOCALES.includes(code))
@@ -106,6 +124,80 @@ async function segmentsOf(path) {
   if (response.status === 404) return null
   if (!response.ok) throw new Error(`segments ${path}: HTTP ${response.status}`)
   return (await response.json()).segments
+}
+
+/** Store what the memory may be asked for: hash → Spanish template, and a real example. */
+async function saveSources(col, segments) {
+  if (!segments.length) return
+  await col.bulkWrite(
+    segments.map(({ h, s, x }) => ({
+      updateOne: { filter: { _id: h }, update: { $set: x ? { s, x } : { s } }, upsert: true },
+    })),
+    { ordered: false }
+  )
+}
+
+/**
+ * The interface's own text, as rows shaped like the pages'. One document per source file with the
+ * content hash git already has, so a run reads only the files that changed since the last one.
+ */
+async function readInterface(db, sourcesCol) {
+  const col = db.collection('autotranslationinterface')
+  const files = interfaceFiles(
+    execFileSync(
+      'git',
+      ['ls-files', '-s', '--', 'components', 'layouts', 'pages', 'composables', 'utils'],
+      {
+        cwd: APP,
+        encoding: 'utf8',
+        maxBuffer: 16 * 1024 * 1024,
+      }
+    )
+  )
+  const rows = new Map((await col.find({}).toArray()).map(row => [row._id, row]))
+  const gone = [...rows.keys()].filter(file => !files.has(file))
+  // An empty listing is a git that failed, not a site without components.
+  if (files.size && gone.length && !DRY_RUN) await col.deleteMany({ _id: { $in: gone } })
+  const until = Math.min(Date.now() + INTERFACE_MS, DEADLINE - 60_000)
+  let read = 0
+  for (const [file, hash] of files) {
+    const sha = `${INTERFACE_VERSION}:${hash}`
+    if (rows.get(file)?.sha === sha) continue
+    if (Date.now() > until) break
+    let texts
+    try {
+      const source = readFileSync(resolve(APP, file), 'utf8')
+      texts = file.endsWith('.vue') ? componentText(source) : scriptText(source)
+    } catch (error) {
+      log('interface text failed', file, error.message)
+      continue
+    }
+    const keys = new Map()
+    for (const text of texts) {
+      const normalized = normalizeText(text)
+      if (!isTranslatable(normalized)) continue
+      const key = segmentKey(normalized)
+      keys.set(key.hash, {
+        h: key.hash,
+        s: key.template,
+        ...(key.numbers.length ? { x: normalized } : {}),
+      })
+    }
+    const row = {
+      _id: file,
+      sha,
+      tier: interfaceTier(file),
+      segs: [...keys.values()].map(({ h, s }) => [h, s.length]),
+    }
+    if (!DRY_RUN) {
+      await saveSources(sourcesCol, [...keys.values()])
+      await col.replaceOne({ _id: file }, row, { upsert: true })
+    }
+    rows.set(file, row)
+    read++
+  }
+  log(`interface: ${read} files read, ${files.size} in total`)
+  return [...rows.values()].filter(row => files.has(row._id))
 }
 
 /**
@@ -164,27 +256,19 @@ async function main() {
 
     // 2. Crawl.
     const known = new Map(
-      (await pagesCol.find({}, { projection: { at: 1 } }).toArray()).map(row => [row._id, row.at])
+      (await pagesCol.find({}, { projection: { at: 1, wanted: 1 } }).toArray()).map(row => [
+        row._id,
+        row,
+      ])
     )
     const stale = Date.now() - RECRAWL_DAYS * 86_400_000
     // A page reserved by the change log cannot be announced until its window closes, so the
     // pages that can go out now come first (266 reserved routes on the first production run).
     const reserved = path => (isEmbargoed(path, routes) ? 1 : 0)
-    const candidates = (await sitemapPaths())
-      .map((path, order) => ({ path, order, tier: familyOf(path) }))
-      .filter(entry => entry.tier !== null)
-      .filter(entry => !known.has(entry.path) || new Date(known.get(entry.path)).getTime() < stale)
-      .sort((a, b) => {
-        const seenA = known.has(a.path) ? 1 : 0
-        const seenB = known.has(b.path) ? 1 : 0
-        return (
-          seenA - seenB ||
-          reserved(a.path) - reserved(b.path) ||
-          a.tier - b.tier ||
-          a.order - b.order
-        )
-      })
-      .slice(0, CRAWL)
+    const candidates = crawlOrder(await sitemapPaths(), known, {
+      stale,
+      isReserved: path => reserved(path) === 1,
+    }).slice(0, CRAWL)
     let crawled = 0
     for (const { path, tier } of candidates) {
       if (Date.now() > DEADLINE - 60_000) break
@@ -199,24 +283,24 @@ async function main() {
         await pagesCol.deleteOne({ _id: path })
         continue
       }
-      if (segments.length) {
-        await sourcesCol.bulkWrite(
-          segments.map(({ h, s, x }) => ({
-            updateOne: {
-              filter: { _id: h },
-              update: { $set: x ? { s, x } : { s } },
-              upsert: true,
-            },
-          })),
-          { ordered: false }
-        )
-      }
+      await saveSources(sourcesCol, segments)
       await pagesCol.updateOne(
         { _id: path },
-        { $set: { segs: segments.map(({ h, s }) => [h, s.length]), tier, at: new Date() } },
+        {
+          $set: { segs: segments.map(({ h, s }) => [h, s.length]), tier, at: new Date() },
+          $unset: { wanted: '' },
+        },
         { upsert: true }
       )
       crawled++
+    }
+
+    let interfaceRows = []
+    try {
+      interfaceRows = await readInterface(db, sourcesCol)
+    } catch (error) {
+      // The pages are still worth translating.
+      log('interface text failed:', error.message)
     }
 
     // 3. Translate. Family by family and, inside each family, every locale in turn: the
@@ -227,7 +311,11 @@ async function main() {
         .sort({ tier: 1, at: 1 })
         .toArray()
     ).sort((a, b) => reserved(a._id) - reserved(b._id))
-    const groups = translationGroups(pages, path => reserved(path) === 1, isCoreLocalesOnly)
+    const groups = translationGroups(
+      [...interfaceRows, ...pages],
+      path => reserved(path) === 1,
+      isCoreLocalesOnly
+    )
     const wantedCount = groups.reduce((sum, group) => sum + group.hashes.length, 0)
     const translator = createTranslator({
       protectedTerms: [
