@@ -5422,6 +5422,12 @@
         "autos hibridos usados uruguay"
       ],
       "hypothesis": "Familia nueva: una pagina por pregunta de compra repetida en r/AutosUy o buscada en Google Uruguay (automatico hasta 10.000 dolares desde 2020, hibridos, electricos, un modelo u otro), con los avisos vigentes, el precio del medio por modelo y que cambia si se afloja un requisito. Parte de cero, asi que no hay ventana anterior: exito a 28 dias es que la familia tenga impresiones en esas consultas y alguna pagina entre las 20 primeras. Con cero impresiones a los 56 dias, revisar cobertura antes de sumar paginas."
+    },
+    {
+      "id": "actualidad-como-te-afecta",
+      "shippedOn": "2026-12-23",
+      "routes": ["/actualidad/*"],
+      "hypothesis": "Familia nueva: notas sobre un cambio concreto en Uruguay (un aumento, una ley, un servicio caido) que contestan a quien le afecta y cuanta plata es, con fuentes enlazadas y fecha de lectura. Se publican por API sin desplegar, asi que llegan mientras el tema se busca. Parte de cero: exito a 28 dias es que la familia junte clics y no solo impresiones. Con impresiones y sin clics, revisar titulo y formato; sin impresiones a los 56 dias, revisar cobertura e indexacion antes de sumar notas."
     }
   ]
 }

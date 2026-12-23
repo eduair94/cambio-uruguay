@@ -1,0 +1,80 @@
+<!-- One block of an article of /actualidad, drawn with the site's own piece for it. -->
+<template>
+  <template v-if="block.type === 'text'">
+    <p v-for="(paragraph, index) in block.text.split(/\n{2,}/)" :key="index">
+      <RichText :text="paragraph" />
+    </p>
+  </template>
+
+  <ul v-else-if="block.type === 'list'">
+    <li v-for="(item, index) in block.items" :key="index"><RichText :text="item" /></li>
+  </ul>
+
+  <StepList v-else-if="block.type === 'steps'">
+    <StepListItem
+      v-for="(step, index) in block.steps"
+      :key="index"
+      :n="index + 1"
+      :title="step.title"
+      title-tag="h3"
+    >
+      <RichText :text="step.text" />
+    </StepListItem>
+  </StepList>
+
+  <FactTable
+    v-else-if="block.type === 'table'"
+    :headers="headers"
+    :items="rows"
+    :caption="block.caption"
+  >
+    <template
+      v-for="(header, column) in headers"
+      :key="header.key"
+      #[`item.${header.key}`]="{ value }"
+    >
+      <span :class="{ 'font-weight-medium': column === 0 }"
+        ><RichText :text="String(value)"
+      /></span>
+    </template>
+  </FactTable>
+
+  <KeyNote
+    v-else-if="block.type === 'note'"
+    :tone="block.tone"
+    :icon="NOTE_ICONS[block.tone]"
+    :label="block.label"
+    :title="block.title"
+  >
+    <RichText :text="block.text" />
+  </KeyNote>
+
+  <StatRow v-else-if="block.type === 'stats'" :stats="block.stats" />
+
+  <ActualidadCostCalculator v-else :rows="block.rows" />
+</template>
+
+<script setup lang="ts">
+import type { NotaBlock, NotaTone } from '~/utils/actualidad'
+
+const props = defineProps<{ block: NotaBlock }>()
+
+const NOTE_ICONS: Record<NotaTone, string> = {
+  primary: 'mdi-lightbulb-on-outline',
+  info: 'mdi-information-outline',
+  warning: 'mdi-alert-outline',
+  success: 'mdi-check-circle-outline',
+  error: 'mdi-alert-octagon-outline',
+}
+
+const headers = computed(() =>
+  props.block.type === 'table'
+    ? props.block.headers.map((header, index) => ({ ...header, key: `c${index}` }))
+    : []
+)
+const rows = computed(() =>
+  props.block.type === 'table'
+    ? props.block.rows.map(row => Object.fromEntries(row.map((cell, index) => [`c${index}`, cell])))
+    : []
+)
+</script>

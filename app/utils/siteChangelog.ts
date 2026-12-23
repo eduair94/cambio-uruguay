@@ -45,6 +45,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-23',
+    kind: 'nuevo',
+    title: 'Actualidad: qué cambia y cómo te toca el bolsillo',
+    body: 'Un aumento, una ley o un servicio que se cae: qué pasó, a quién le afecta y cuánta plata es, con cada dato enlazado a su fuente y el día en que lo leímos.',
+    to: '/actualidad',
+  },
+  {
     date: '2026-12-22',
     kind: 'nuevo',
     origin: 'comunidad',

@@ -351,6 +351,8 @@ const SEO_SHELL_COMPONENTS = {
   CasasComparativa: 'CasasComparativa.vue',
   // The routing wrapper mounts either this directory or the independently checked dossier.
   PropertySalesDirectory: 'property-sales/Directory.vue',
+  // Una nota de /actualidad: el marco es `ContentPage`, con el objeto que arma `notaPage`.
+  ActualidadNotaArticle: 'actualidad/NotaArticle.vue',
 }
 /**
  * Los constructores de JSON-LD: una página puede armar su `@graph` en un helper de `utils/`.
@@ -638,6 +640,9 @@ describe('the legacy SEO debt only shrinks', () => {
   // un-SEO fifteen pages AND keep the three counts above sitting at zero.
   it.each(SHELL_FILES)('%s carries the SEO its children delegate to it', shell => {
     const source = readFileSync(shell, 'utf8')
+    // Un marco armado con el kit no tiene nada para buscar acá: lo escribe `usePageSeo`, y lo que
+    // escribe se verifica con valores en `pageSeo.test.ts`.
+    if (usesPageKit(source)) return
     expect(source).toMatch(/useSeoMeta\s*\(/)
     expect(source).toMatch(/rel:\s*'canonical'/)
     expect(source).toContain('application/ld+json')

@@ -1,6 +1,6 @@
 # Feeds RSS públicos
 
-Desde el 1/12/2026 el sitio publica cuatro feeds RSS 2.0 y un OPML que los junta, para que otras
+Desde el 1/12/2026 el sitio publica feeds RSS 2.0 (hoy cinco) y un OPML que los junta, para que otras
 aplicaciones se enteren de lo nuevo sin sondear la API ni leer HTML: lectores de RSS, bots de Slack
 o Discord, Zapier/IFTTT/n8n, tableros y aplicaciones propias.
 
@@ -10,7 +10,8 @@ o Discord, Zapier/IFTTT/n8n, tableros y aplicaciones propias.
 | Blog | `/feeds/blog.xml` | los artículos del blog con el texto completo | hasta dos por día | 40 |
 | Termómetro del mercado | `/feeds/termometro.xml` | el informe mensual de qué sube y qué baja (alquileres, viviendas, autos, cotizaciones) | uno por mes, días 1–7 | 24 |
 | Novedades del sitio | `/feeds/novedades.xml` | lo nuevo, lo mejorado y lo arreglado, de `/novedades` | varias por semana | 50 |
-| Todos (OPML) | `/feeds/index.opml` | la lista de los cuatro, para importarlos de una vez | — | — |
+| Actualidad | `/feeds/actualidad.xml` | qué cambia en Uruguay y cómo afecta al bolsillo, una nota por ítem (`docs/app/ACTUALIDAD.md`) | hasta tres por día | 30 |
+| Todos (OPML) | `/feeds/index.opml` | la lista de los cinco, para importarlos de una vez | — | — |
 
 Todas las URLs son de `https://cambio-uruguay.com`. La documentación para quien los usa está en
 `/desarrolladores#rss`; también los lista `/llms.txt`, en «Feeds RSS».
@@ -22,7 +23,7 @@ OPML, y no comparten código con estos (`utils/rss.ts` lo dice arriba): un cambi
 volvería a publicar lo que ya salió.
 
 **El Worker de Cloudflare de `/feeds/*`** (`cloudflare/feeds-worker/`, ver `LINKEDIN_FEED.md`) sirve
-desde un Durable Object SÓLO los tres de IFTTT (`FEEDS` en `worker.js`); estos cuatro y el OPML
+desde un Durable Object SÓLO los tres de IFTTT (`FEEDS` en `worker.js`); estos cinco y el OPML
 pasan derecho al origen, a propósito: el Durable Object existe por los timeouts de IFTTT, rechaza lo
 que no es `<rss` (el OPML no lo es) y no contesta 304. A un lector le alcanza la caché del borde.
 `tests/cloudflare/feeds_worker.test.ts` lee el registro y falla si uno de ellos entra a `FEEDS`.

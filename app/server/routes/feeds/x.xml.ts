@@ -3,6 +3,7 @@ import { VideosSnapshotModel, type VideoItem } from '../../models/VideosSnapshot
 import { connectDb } from '../../utils/db'
 import { fetchRateInputs } from '../../utils/linkedinUsd'
 import { loadLatestTrendReport } from '../../utils/marketTrendReport'
+import { loadNotas } from '../../utils/actualidad'
 import { socialCardUrl } from '../../utils/socialCardUrl'
 import { founderStatus } from '../../utils/adFreeFounders'
 import { founderXDue, founderXItems, nextFounderXAt } from '../../../utils/founderPosts'
@@ -14,6 +15,7 @@ import {
   closeTweet,
   currentXSlot,
   dollarTweet,
+  notaXItem,
   renderXFeed,
   slotItem,
   summarizeBrouWeek,
@@ -101,12 +103,14 @@ export default defineEventHandler(async event => {
     }
   }
 
-  const [{ post, missing }, videos, report, founder] = await Promise.all([
+  const [{ post, missing }, videos, report, founder, notas] = await Promise.all([
     slotPost(slot, now),
     loadVideos(),
     loadLatestTrendReport(),
     // The «socio fundador» tweets: the count is read only while one is in its window.
     founderXDue(now) ? founderStatus().catch(() => null) : Promise.resolve(null),
+    // Las notas de /actualidad: si la base no contesta, el feed sale sin ellas.
+    loadNotas({ limit: 5 }).catch(() => []),
   ])
   // El informe mensual del termómetro, la semana siguiente a que el job lo escribe.
   // Never a reason for the whole feed to fail: the loader already validates the report, and a
@@ -126,6 +130,7 @@ export default defineEventHandler(async event => {
     ...plan.released.filter(s => s.at.getTime() >= since).map(videoXItem),
     ...(termometro ? [termometro] : []),
     ...founderXItems(now, founder),
+    ...notas.flatMap(nota => notaXItem(nota, now) ?? []),
   ].map(item => ({ ...item, image: socialCardUrl(item.card) }))
   // The cache ends at the next founder tweet too, so it goes out on time.
   const nextFounder = nextFounderXAt(now)

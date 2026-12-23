@@ -34,6 +34,7 @@ import {
   type MarketTrendHeadline,
   type MarketTrendReport,
 } from './marketTrends'
+import { NOTA_TOPICS, notaPath, type Nota } from './actualidad'
 import { cardNames, contentCard, dataBackground, usdCard, type SocialCard } from './socialCards'
 
 export interface XPost {
@@ -773,6 +774,28 @@ export function termometroXItem(report: MarketTrendReport | null, now: Date): XF
     at: new Date(at),
     message: xMessage(post),
     card: post.card!,
+  }
+}
+
+/** Una nota de /actualidad se tuitea si se publicó hace menos que esto. */
+export const X_NOTA_HOURS = 24
+
+/** El ítem de una nota de /actualidad que trae su tuit; null si no trae o si ya es vieja. */
+export function notaXItem(
+  nota: Pick<Nota, 'slug' | 'h1' | 'topic' | 'publishedAt' | 'tweet'>,
+  now: Date
+): XFeedItem | null {
+  const at = new Date(nota.publishedAt)
+  const age = now.getTime() - at.getTime()
+  if (!nota.tweet || !(age >= 0 && age <= X_NOTA_HOURS * 3_600_000)) return null
+  const post: XPost = { id: `nota-${nota.slug}`, path: notaPath(nota.slug), text: nota.tweet }
+  return {
+    guid: `cambio-uruguay-nota-${nota.slug}`,
+    title: nota.h1,
+    link: urlFor(post.path),
+    at,
+    message: xMessage(post),
+    card: { v: 1, k: NOTA_TOPICS[nota.topic].label, t: nota.h1 },
   }
 }
 

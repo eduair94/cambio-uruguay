@@ -18,7 +18,7 @@ export const FEED_SITE = 'https://cambio-uruguay.com'
 /** Ícono cuadrado del canal (`<image>` del RSS). */
 export const FEED_IMAGE = `${FEED_SITE}/android-chrome-192x192.png`
 
-export type PublicFeedId = 'blog' | 'newsletter' | 'novedades' | 'termometro'
+export type PublicFeedId = 'actualidad' | 'blog' | 'newsletter' | 'novedades' | 'termometro'
 
 export interface PublicFeed {
   id: PublicFeedId
@@ -39,6 +39,17 @@ export interface PublicFeed {
 }
 
 export const PUBLIC_FEEDS: readonly PublicFeed[] = Object.freeze([
+  {
+    id: 'actualidad',
+    path: '/feeds/actualidad.xml',
+    title: 'Cambio Uruguay: actualidad',
+    description:
+      'Las noticias de Uruguay que te tocan el bolsillo o el trabajo, con la cuenta hecha y cada dato con su fuente.',
+    page: '/actualidad',
+    cadence: 'cuando hay algo que contar (hasta tres por día)',
+    maxItems: 30,
+    ttlMinutes: 60,
+  },
   {
     id: 'newsletter',
     path: '/feeds/newsletter.xml',

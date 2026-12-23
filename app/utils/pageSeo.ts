@@ -40,6 +40,10 @@ export interface PageSeo {
   readonly type?: 'article' | 'website'
   /** ISO day the content was last checked: `dateModified` of the article. Without it, no article. */
   readonly verifiedAt?: string
+  /** ISO instant it was published. With it the article is a `NewsArticle`: only for dated news. */
+  readonly publishedAt?: string
+  /** ISO instant of its last change, when it is not the day it was checked. */
+  readonly updatedAt?: string
   /** Emitted as `citation` of the article. */
   readonly sources?: readonly PageSource[]
   /** Extra JSON-LD nodes (a Dataset, an ItemList…), after the trail and the article. */
@@ -86,11 +90,18 @@ export function breadcrumbNode(trail: readonly PageCrumb[]) {
 
 function articleNode(page: PageSeo) {
   return {
-    '@type': 'Article',
+    '@type': page.publishedAt ? 'NewsArticle' : 'Article',
     headline: page.title,
     description: page.description,
     inLanguage: 'es-UY',
-    dateModified: page.verifiedAt,
+    ...(page.publishedAt
+      ? {
+          datePublished: page.publishedAt,
+          image: `${SITE_URL}/__og-image__/image${page.path}/og.png`,
+          author: { '@type': 'Organization', name: BRAND, url: SITE_URL },
+        }
+      : {}),
+    dateModified: page.updatedAt ?? page.verifiedAt,
     mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl(page.path) },
     publisher: { '@type': 'Organization', name: BRAND, url: SITE_URL },
     ...(page.sources?.length
