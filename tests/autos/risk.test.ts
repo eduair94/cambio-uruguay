@@ -53,6 +53,32 @@ describe("declaredRisks", () => {
     expect(worstSeverity(risks)).toBe("alta");
     expect(worstSeverity([])).toBeNull();
   });
+  // Medido el 2026-12-22 sobre los 82 avisos guardados que nombran al SUCIVE: 71 salían con deuda.
+  it("no lee como deuda nombrar al SUCIVE", () => {
+    for (const text of [
+      "Toda la documentación en regla y al día. Sucive: El valor estimado de la patente anual es de $ 28.985",
+      "Patente y SUCIVE al día, sin deuda.",
+      "SALDO DE $5524 a FAVOR en SUCIVE!!",
+      "No tiene multas, ni deudas de patente, lo pueden chequear en sucive.",
+      "VALOR ESTIMADO ANUAL PATENTE CON BONIFICACIÓN (FUENTE SUCIVE): $ 24.420 o 6 CUOTAS DE $ 4.570.",
+      "Sin cuotas pendientes en SUCIVE hasta enero de 2027.",
+      "Sin deudas en SUCIVE",
+      "Patente al día - Sin deudas SUCIVE - libreta a mi nombre",
+    ])
+      expect(riskCategories(declaredRisks("", text)), text).toEqual([]);
+  });
+  it("lee la deuda del SUCIVE cuando el vendedor la dice", () => {
+    for (const text of [
+      "DEUDA DE SUCIVE (financiable)",
+      "Tiene deuda de $145000 en Sucive, por lo tanto se vende con la deuda",
+      "Solo tiene una deuda importante de patente registrada en SUCIVE.",
+      "Tiene un convenio en sucive, quedan 32 cuotas de $8000",
+      "PARA VOS! USD 6000 + SUCIVE USD 2500 (se financia!!)",
+      "Sucive atrasado",
+      "DEUDA TOTAL SUCIVE $49.173 (FINANCIABLE CON IMM)",
+    ])
+      expect(riskCategories(declaredRisks("", text)), text).toEqual(["deuda"]);
+  });
   // ml-MLU700970425, 2026-10-17: a 2024 C3 at USD 7.990 against a USD 12.990 median, published as an
   // opportunity. Its own text explained the price; "impagas?" stopped at "impaga|ble".
   it("reads unpaid fines however the seller spells them", () => {
