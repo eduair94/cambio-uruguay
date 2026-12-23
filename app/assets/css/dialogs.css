@@ -56,7 +56,8 @@
     gap: 8px;
     min-height: 64px;
     /* The cross is a 48px button around a 24px glyph: 8 + 12 puts the glyph on the gutter. */
-    padding: max(8px, env(safe-area-inset-top)) 8px 8px var(--cu-dialog-gutter);
+    padding-block: max(8px, env(safe-area-inset-top)) 8px;
+    padding-inline: var(--cu-dialog-gutter) 8px;
   }
   .cu-dialog-header--back {
     padding-inline-start: 8px;
@@ -67,7 +68,8 @@
     --cu-dialog-gutter: 16px;
 
     min-height: 52px;
-    padding: 0 4px 0 var(--cu-dialog-gutter);
+    padding-block: 0;
+    padding-inline: var(--cu-dialog-gutter) 4px;
   }
   .cu-dialog-header h2 {
     flex: 1;
