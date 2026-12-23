@@ -51,19 +51,30 @@ describe('media kit', () => {
     expect(MEDIA_KIT_NOT_SOLD.length).toBeGreaterThanOrEqual(3)
   })
 
-  it('sells exactly the three agreed formats, each labelled and rel=sponsored', () => {
+  it('sells exactly the agreed formats, each labelled and rel=sponsored', () => {
     expect(MEDIA_KIT_FORMATS.map(f => f.id)).toEqual([
+      'articulo-patrocinado',
+      'mencion-patrocinada-guia',
       'fila-patrocinada-home',
       'tarjeta-patrocinada-directorio',
       'newsletter',
     ])
     for (const f of MEDIA_KIT_FORMATS) {
       expect(f.rel).toBe('sponsored')
-      expect(f.what, f.id).toContain('"Publicidad"')
+      expect(f.what, f.id).toContain(`"${f.label ?? 'Publicidad'}"`)
     }
     expect(SPONSORED_LABEL_KEY).toBe('ads.label')
     expect(mediaKitFormat('newsletter')?.route).toBe('/newsletter')
     expect(mediaKitFormat('nope')).toBeUndefined()
+  })
+
+  it('says about articles and guide mentions the same thing we offer by mail', () => {
+    // Hasta el 23/12/2026 la página negaba lo que ya se vendía por correo.
+    expect(mediaKitFormat('articulo-patrocinado')?.label).toBe('Contenido patrocinado')
+    expect(MEDIA_KIT_NOT_SOLD.join(' ')).not.toMatch(/menci[oó]n|artículo/i)
+    expect(MEDIA_KIT_NOT_SOLD.join(' ')).toMatch(/recomendaciones/i)
+    const label = MEDIA_KIT_RULES.find(r => r.id === 'etiqueta')!
+    for (const f of MEDIA_KIT_FORMATS) expect(label.text).toContain(f.label ?? 'Publicidad')
   })
 
   it('states the independence rule in the same words as /acerca', () => {

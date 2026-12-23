@@ -7,16 +7,17 @@
 // saber para decidir si su producto encaja; el número lo pide por mail y se le manda con fecha.
 // `tests/unit/mediaKit.test.ts` falla si a alguien se le escapa una cifra.
 //
-// La página vende tres formatos y NADA más: la fila patrocinada de la home
-// (`SponsoredCasaRow`), la tarjeta patrocinada en un directorio de prestamistas o garantías, y un
-// bloque en el newsletter. No se vende la posición en un ranking, ni una reseña, ni una mención
-// dentro de una guía: lo dice `MEDIA_KIT_NOT_SOLD`, y /acerca lo dice desde antes ("el orden lo
-// determina siempre el precio").
+// La página vende estos formatos y NADA más: el artículo patrocinado, la mención patrocinada en una
+// guía (párrafo aparte y rotulado), la fila de la home (`SponsoredCasaRow`), la tarjeta en un
+// directorio de prestamistas o garantías, y un bloque en el newsletter. No se vende la posición en
+// un ranking, ni una opinión, ni un dato: lo dice `MEDIA_KIT_NOT_SOLD`, y /acerca lo dice desde
+// antes ("el orden lo determina siempre el precio"). El artículo y la mención se sumaron el
+// 23/12/2026: ya se ofrecían por correo y la página decía que no. El precio tampoco va acá.
 //
 // Módulo PURO (sin Vue/Nuxt): la página y el test comparten la misma fuente.
 
 /** Fecha (YYYY-MM-DD) de la última revisión de estas condiciones. */
-export const MEDIA_KIT_LAST_REVIEWED = '2026-09-22'
+export const MEDIA_KIT_LAST_REVIEWED = '2026-12-23'
 
 export const MEDIA_KIT_CONTACT_EMAIL = 'admin@cambio-uruguay.com'
 
@@ -43,6 +44,8 @@ export interface MediaKitFormat {
   fitsFor: string
   /** `rel` del enlace saliente: siempre `sponsored`. Se declara para que el test lo exija. */
   rel: 'sponsored'
+  /** Rótulo propio, si no es el "Publicidad" de `SPONSORED_LABEL_KEY`. */
+  label?: string
   /** Ruta del sitio donde vive el formato, si es una página. */
   route?: string
 }
@@ -75,6 +78,26 @@ export const MEDIA_KIT_AUDIENCE: readonly MediaKitAudience[] = Object.freeze([
 ])
 
 export const MEDIA_KIT_FORMATS: readonly MediaKitFormat[] = Object.freeze([
+  {
+    id: 'articulo-patrocinado',
+    title: 'Artículo patrocinado',
+    where: 'En una página propia del sitio, publicada de forma permanente.',
+    what: 'Un artículo original en español, útil para quien vive en Uruguay, rotulado "Contenido patrocinado" y con hasta dos enlaces rel="sponsored" a tu sitio. Lo escribís vos o lo adaptamos nosotros; revisamos los datos y podemos editar el texto. Se paga antes de publicar.',
+    fitsFor:
+      'Marcas y agencias con algo útil para contar sobre compras, viajes, vivienda, autos o servicios. No publicamos artículos sobre apuestas, criptomonedas, préstamos ni contenido para adultos.',
+    rel: 'sponsored',
+    label: 'Contenido patrocinado',
+  },
+  {
+    id: 'mencion-patrocinada-guia',
+    title: 'Mención patrocinada en una guía',
+    where: 'En una guía ya publicada que trate el tema de tu producto, en un párrafo aparte.',
+    what: 'Una mención breve con tu marca y un enlace, rotulada "Publicidad", con rel="sponsored". El resto de la guía no cambia: los datos y las recomendaciones son los mismos con o sin la mención.',
+    fitsFor:
+      'Servicios que resuelven un paso de lo que la guía explica, como seguir un envío o pagar una compra en el exterior.',
+    rel: 'sponsored',
+    route: '/guias',
+  },
   {
     id: 'fila-patrocinada-home',
     title: 'Fila patrocinada en la home',
@@ -110,7 +133,7 @@ export const MEDIA_KIT_FORMATS: readonly MediaKitFormat[] = Object.freeze([
 /** Lo que NO se vende, en una línea cada uno. Es lo primero que pregunta un anunciante. */
 export const MEDIA_KIT_NOT_SOLD: readonly string[] = Object.freeze([
   'Posiciones en el ranking de cotizaciones: el orden lo determina siempre el precio.',
-  'Reseñas, notas o menciones dentro de una guía: el contenido editorial no lleva copia pagada.',
+  'Opiniones, reseñas o recomendaciones: lo pagado va aparte y rotulado, nunca como consejo nuestro.',
   'Cambios en puntajes, tablas o comparativas: un patrocinio no toca ningún dato.',
   'Formatos que tapan la página: nada fijo, flotante ni intersticial.',
   'Datos de los lectores: no se comparte ninguna información personal.',
@@ -124,8 +147,8 @@ export const MEDIA_KIT_RULES: readonly MediaKitRule[] = Object.freeze([
   },
   {
     id: 'etiqueta',
-    title: 'Toda unidad paga dice "Publicidad"',
-    text: 'La etiqueta va visible, en el idioma del lector, en cada bloque patrocinado, con el dominio de destino impreso al lado del enlace. Ningún patrocinio se disfraza de recomendación.',
+    title: 'Todo lo pago está rotulado',
+    text: 'Dice "Publicidad" o, si es un artículo entero, "Contenido patrocinado". La etiqueta va visible, en el idioma del lector, en cada bloque patrocinado, con el dominio de destino impreso al lado del enlace. Ningún patrocinio se disfraza de recomendación.',
   },
   {
     id: 'rel-sponsored',
