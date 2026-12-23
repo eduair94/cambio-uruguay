@@ -1204,7 +1204,8 @@ onMounted(async () => {
   display: flex;
   gap: 12px;
   min-width: 0;
-  scroll-margin-top: 80px;
+  /* Under the app bar and the chat's own (.chat-bar.docked), or an answer starts behind them. */
+  scroll-margin-top: calc(var(--v-layout-top, 64px) + 80px);
 }
 .bubble {
   max-width: 85%;
