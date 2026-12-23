@@ -34,13 +34,13 @@
       <StatTile
         v-if="choice.prepaid"
         label="Te alcanza sin contrato"
-        :value="`Prepago: $ ${ANTEL_PREPAID_TOPUP} cada 30 días`"
+        :value="`Prepago: $\u00A0${ANTEL_PREPAID_TOPUP} cada 30 días`"
         note="Es la recarga mínima que mantiene WhatsApp gratis. Se usa para datos y llamadas."
       />
       <StatTile
         v-else-if="choice.plan"
         label="El más barato que te alcanza"
-        :value="`${choice.plan.name}: $ ${formatNumber(choice.plan.price, 0)}`"
+        :value="`${choice.plan.name}: $\u00A0${formatNumber(choice.plan.price, 0)}`"
         :note="step"
       />
       <p v-else class="text-body-2">
@@ -69,6 +69,6 @@ const largest = Math.max(...ANTEL_MOBILE_PLANS.map(plan => plan.gb))
 const step = computed(() => {
   const { plan, next } = choice.value
   if (!plan || !next) return undefined
-  return `El siguiente es ${next.name}: $ ${formatNumber(next.price - plan.price, 0)} más por mes y ${next.gb - plan.gb} GB más.`
+  return `El siguiente es ${next.name}: $\u00A0${formatNumber(next.price - plan.price, 0)} más por mes y ${next.gb - plan.gb} GB más.`
 })
 </script>

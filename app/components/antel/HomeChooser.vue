@@ -81,10 +81,11 @@
       <div aria-live="polite" class="home-chooser__result">
         <StatTile
           :label="`Para ${formatNumber(use, 0)} GB por mes, lo más barato`"
-          :value="`${best.plan.name}: $ ${formatNumber(best.monthly, 0)}`"
+          :value="`${best.plan.name}: $\u00A0${formatNumber(best.monthly, 0)}`"
           :note="describe(best)"
         />
         <FactTable
+          v-if="others.length"
           caption="Las opciones que siguen en precio"
           :headers="[
             { key: 'name', title: 'Lo que sigue' },
@@ -129,19 +130,27 @@ const best = computed(() => options.value[0]!)
 
 function describe({ plan, topUps, slows }: AntelHomeOption): string {
   const parts = [`${formatNumber(plan.gb, 0)} GB incluidos`]
-  if (plan.landlineFee) parts.push(`$ ${plan.landlineFee} de teléfono fijo`)
+  if (plan.landlineFee) parts.push(`$\u00A0${plan.landlineFee} de teléfono fijo`)
   if (topUps)
-    parts.push(`${topUps} ${topUps === 1 ? 'recarga' : 'recargas'} de $ ${ANTEL_HOME_TOPUP.price}`)
+    parts.push(
+      `${topUps} ${topUps === 1 ? 'recarga' : 'recargas'} de $\u00A0${ANTEL_HOME_TOPUP.price}`
+    )
   if (slows) parts.push(`al pasarte baja a ${plan.slowsTo} Mbps`)
   return parts.join(' · ')
 }
 
+/** Nobody tops up every other day: past this many the plan is not an alternative. */
+const MAX_TOPUPS = 8
 const others = computed(() =>
-  options.value.slice(1, 4).map(option => ({
-    name: option.plan.name,
-    monthly: `$ ${formatNumber(option.monthly, 0)}`,
-    detail: describe(option),
-  }))
+  options.value
+    .slice(1)
+    .filter(option => option.topUps <= MAX_TOPUPS)
+    .slice(0, 3)
+    .map(option => ({
+      name: option.plan.name,
+      monthly: `$\u00A0${formatNumber(option.monthly, 0)}`,
+      detail: describe(option),
+    }))
 )
 </script>
 

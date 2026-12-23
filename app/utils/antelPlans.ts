@@ -507,13 +507,13 @@ export const ANTEL_PLANS_FAQS: readonly FaqItem[] = [
     id: 'mas-barato',
     question: '¿Cuál es el plan de celular más barato de Antel?',
     answer:
-      'Con contrato, el de 40 Gigas: $ 635 por mes en los precios de 2026. Si casi no usás datos fuera de casa, el prepago sale menos: no tiene cuota y con una recarga de $ 220 cada 30 días mantenés WhatsApp gratis y los tres destinos de Antel sin cargo.',
+      'Con contrato, el de 40 Gigas: $\u00A0635 por mes en los precios de 2026. Si casi no usás datos fuera de casa, el prepago sale menos: no tiene cuota y con una recarga de $\u00A0220 cada 30 días mantenés WhatsApp gratis y los tres destinos de Antel sin cargo.',
   },
   {
     id: 'con-o-sin-limite',
     question: '¿Conviene el plan con límite o sin límite?',
     answer:
-      'Con límite, salvo que no puedas quedarte sin datos en ningún momento. Los dos cuestan lo mismo. Con límite, cuando se acaba el saldo recargás o esperás al mes siguiente; sin límite seguís navegando y el excedente llega en la factura, con un tope de $ 10.000 por mes.',
+      'Con límite, salvo que no puedas quedarte sin datos en ningún momento. Los dos cuestan lo mismo. Con límite, cuando se acaba el saldo recargás o esperás al mes siguiente; sin límite seguís navegando y el excedente llega en la factura, con un tope de $\u00A010.000 por mes.',
   },
   {
     id: 'limite-1-velocidad',
@@ -525,13 +525,13 @@ export const ANTEL_PLANS_FAQS: readonly FaqItem[] = [
     id: 'internet-gratis',
     question: '¿Antel tiene internet gratis para el hogar?',
     answer:
-      'Universal Hogares no tiene cuota mensual y trae 10 GB por mes, pero exige tener teléfono fijo y pagar su cuota básica, que es de $ 236. Cuando se terminan los 10 GB seguís con recargas de $ 100 por 20 GB.',
+      'Universal Hogares no tiene cuota mensual y trae 10 GB por mes, pero exige tener teléfono fijo y pagar su cuota básica, que es de $\u00A0236. Cuando se terminan los 10 GB seguís con recargas de $\u00A0100 por 20 GB.',
   },
   {
     id: 'whatsapp',
     question: '¿WhatsApp gasta los gigas del plan?',
     answer:
-      'No: todos los planes de celular incluyen WhatsApp gratis. En el prepago hace falta una recarga de $ 220 o más cada 30 días para mantenerlo.',
+      'No: todos los planes de celular incluyen WhatsApp gratis. En el prepago hace falta una recarga de $\u00A0220 o más cada 30 días para mantenerlo.',
   },
   {
     id: 'esim',

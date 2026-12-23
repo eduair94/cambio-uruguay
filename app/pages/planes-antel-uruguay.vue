@@ -1,17 +1,19 @@
 <template>
   <ContentPage :page="ANTEL_PLANS_PAGE">
     <template #lead>
-      El celular con contrato arranca en <strong>$ {{ money(cheapestMobile.price) }}</strong> por
-      mes con {{ cheapestMobile.gb }} GB, y la fibra en
-      <strong>$ {{ money(limit1.price) }}</strong> con {{ limit1.gb }} GB. Ese plan de fibra baja a
-      la misma velocidad que Fibra Básico, que cuesta $ {{ money(basic.price) }}: si usás menos de
-      {{ limit1.gb }} GB por mes, te alcanza.
+      El celular con contrato arranca en
+      <strong>$&nbsp;{{ money(cheapestMobile.price) }}</strong> por mes con
+      {{ cheapestMobile.gb }} GB, y la fibra en
+      <strong>$&nbsp;{{ money(limit1.price) }}</strong> con {{ limit1.gb }} GB. Ese plan de fibra
+      baja a la misma velocidad que Fibra Básico, que cuesta $&nbsp;{{ money(basic.price) }}: si
+      usás menos de {{ limit1.gb }} GB por mes, te alcanza.
     </template>
 
     <KeyNote
       v-if="outdated"
       tone="warning"
       icon="mdi-calendar-alert"
+      class="cu-gap-below"
       :label="`Precios hasta el ${formatIsoDay(ANTEL_PRICES_UNTIL)}`"
     >
       Antel cambió sus tarifas el 1.º de enero, con un aumento promedio de 4,2 %. Las tablas de
@@ -20,21 +22,24 @@
     <KeyNote
       v-else
       icon="mdi-calendar-clock"
+      class="cu-gap-below"
       :label="`Promociones hasta el ${formatIsoDay(ANTEL_MOBILE_PROMO.validUntil)}`"
     >
       <template #block>
         <ul>
           <li>
             Celular: 30 % menos los primeros {{ ANTEL_MOBILE_PROMO.months }} meses al contratar o
-            pasar a un plan mayor. En los 24 meses del contrato, el de 130 Gigas queda en $
-            {{ money(contractMonthlyAverage(1435, ANTEL_MOBILE_PROMO)) }} por mes. El de 40 Gigas
-            sólo la tiene en renovaciones.
+            pasar a un plan mayor. En los 24 meses del contrato, el de 130 Gigas queda en $&nbsp;{{
+              money(contractMonthlyAverage(1435, ANTEL_MOBILE_PROMO))
+            }}
+            por mes. El de 40 Gigas sólo la tiene en renovaciones.
           </li>
           <li>
             Internet en casa: 50 % menos {{ ANTEL_HOME_PROMO.months }} meses si contratás por la
-            web, desde Fibra Básico para arriba. Básico queda en $
-            {{ money(contractMonthlyAverage(basic.price, ANTEL_HOME_PROMO)) }} de promedio, todavía
-            más del doble que Fibra con límite 1.
+            web, desde Fibra Básico para arriba. Básico queda en $&nbsp;{{
+              money(contractMonthlyAverage(basic.price, ANTEL_HOME_PROMO))
+            }}
+            de promedio, todavía más del doble que Fibra con límite 1.
           </li>
         </ul>
       </template>
@@ -49,8 +54,8 @@
       <AntelHomeChooser />
       <template #note>
         Los gigas por hora son los máximos que publica Netflix. Las recargas se cuentan a
-        {{ ANTEL_HOME_TOPUP.gb }} GB por $ {{ ANTEL_HOME_TOPUP.price }}; por MiAntel o la tienda
-        traen {{ ANTEL_HOME_TOPUP.onlineGb }}.
+        {{ ANTEL_HOME_TOPUP.gb }} GB por $&nbsp;{{ ANTEL_HOME_TOPUP.price }}; por MiAntel o la
+        tienda traen {{ ANTEL_HOME_TOPUP.onlineGb }}.
       </template>
     </PageSection>
 
@@ -68,10 +73,10 @@
         <template #item.name="{ item }"><AntelPlanName :plan="item.plan" /></template>
       </FactTable>
       <p>
-        Todos menos los Universal incluyen la cuota del teléfono fijo. Además existen Fibra DGO 1 ($
-        2.530) y DGO 2 ($ 2.889), que son la Básico con televisión de DGO, y Fibra Temporada ($ 865,
-        contrato de un año), que no tiene tope de diciembre a marzo y trae 200 GB por mes el resto
-        del año.
+        Todos menos los Universal incluyen la cuota del teléfono fijo. Además existen Fibra DGO 1
+        ($&nbsp;2.530) y DGO 2 ($&nbsp;2.889), que son la Básico con televisión de DGO, y Fibra
+        Temporada ($&nbsp;865, contrato de un año), que no tiene tope de diciembre a marzo y trae
+        200 GB por mes el resto del año.
       </p>
     </PageSection>
 
@@ -84,11 +89,13 @@
       </p>
       <p>
         <strong>Disney+ y Netflix sueltos o en combo.</strong> El adicional de Disney+ Estándar
-        cuesta $ {{ ANTEL_DISNEY_ADDON.standard }}. Con Fibra con límite 1 da $
-        {{ money(limit1.price + ANTEL_DISNEY_ADDON.standard) }}, contra $
-        {{ money(plan('estandar').price) }} de Entretenimiento Estándar. El combo gana recién cuando
-        ya ibas a pagar Fibra Plus: por $ {{ plan('estandar').price - plan('plus').price }} más lo
-        trae incluido.
+        cuesta $&nbsp;{{ ANTEL_DISNEY_ADDON.standard }}. Con Fibra con límite 1 da $&nbsp;{{
+          money(limit1.price + ANTEL_DISNEY_ADDON.standard)
+        }}, contra $&nbsp;{{ money(plan('estandar').price) }} de Entretenimiento Estándar. El combo
+        gana recién cuando ya ibas a pagar Fibra Plus: por $&nbsp;{{
+          plan('estandar').price - plan('plus').price
+        }}
+        más lo trae incluido.
       </p>
     </PageSection>
 
@@ -113,34 +120,38 @@
         <li>
           <strong>El de 40 casi no trae llamadas.</strong> Alcanza para unos
           {{ cheapestMobile.antelMinutes }} minutos a Antel, que salen del mismo saldo que los
-          datos. El de 50 cuesta $ {{ 790 - cheapestMobile.price }} más y suma 10.000 minutos.
+          datos. El de 50 cuesta $&nbsp;{{ 790 - cheapestMobile.price }} más y suma 10.000 minutos.
         </li>
         <li>
           <strong>Pasando los 130 GB, el giga deja de abaratarse.</strong> De ahí para arriba pagás
           más gigas al mismo precio, más Disney+ o Netflix.
         </li>
         <li>
-          <strong>Con contrato también podés recargar.</strong> Por ejemplo, 3 GB por $ 58 que duran
-          24 horas, o datos sin tope durante 3 horas por $ 60.
+          <strong>Con contrato también podés recargar.</strong> Por ejemplo, 3 GB por $&nbsp;58 que
+          duran 24 horas, o datos sin tope durante 3 horas por $&nbsp;60.
         </li>
       </ul>
     </PageSection>
 
     <PageSection id="con-limite-o-sin-limite" title="Con límite o sin límite: cuestan lo mismo">
-      <KeyNote tone="warning" icon="mdi-cash-alert" title="Sin límite no quiere decir ilimitado">
+      <KeyNote
+        tone="warning"
+        icon="mdi-alert-circle-outline"
+        title="Sin límite no quiere decir ilimitado"
+      >
         Los planes de 130 y 210 Gigas se venden de las dos formas al mismo precio. En el sin límite,
-        lo que uses de más se cobra en la factura: unos $ {{ money(ANTEL_OPEN_PLAN_GB) }} por giga,
-        hasta $ {{ money(ANTEL_OPEN_PLAN_CAP) }} por mes. Con límite, al terminarse el saldo decidís
-        vos si recargás.
+        lo que uses de más se cobra en la factura: unos $&nbsp;{{ money(ANTEL_OPEN_PLAN_GB) }} por
+        giga, hasta $&nbsp;{{ money(ANTEL_OPEN_PLAN_CAP) }} por mes. Con límite, al terminarse el
+        saldo decidís vos si recargás.
       </KeyNote>
     </PageSection>
 
     <PageSection id="prepago" title="Prepago: sin contrato y sin cuota">
       <p>
-        Con una recarga de $ {{ ANTEL_PREPAID_TOPUP }} o más tenés 30 días de WhatsApp gratis y tres
-        destinos de Antel sin cargo (un celular, un fijo y los SMS a otro celular). Para navegar
-        mucho no rinde: $ 200 de saldo son menos de 1 GB. Y si en un año no hacés recargas de más de
-        $ 99, perdés el número.
+        Con una recarga de $&nbsp;{{ ANTEL_PREPAID_TOPUP }} o más tenés 30 días de WhatsApp gratis y
+        tres destinos de Antel sin cargo (un celular, un fijo y los SMS a otro celular). Para
+        navegar mucho no rinde: $&nbsp;200 de saldo son menos de 1 GB. Y si en un año no hacés
+        recargas de más de $&nbsp;99, perdés el número.
       </p>
     </PageSection>
 
@@ -231,8 +242,8 @@ const rowsOf = (tech: AntelHomeTech) =>
   ANTEL_HOME_PLANS.filter(option => option.tech === tech).map(option => ({
     plan: option,
     price: option.landlineFee
-      ? `$ 0 + $ ${option.landlineFee} de teléfono`
-      : `$ ${money(option.price)}`,
+      ? `$\u00A00 + $\u00A0${option.landlineFee} de teléfono`
+      : `$\u00A0${money(option.price)}`,
     gb: money(option.gb),
     speed: option.speed ?? '—',
     after: option.slowsTo ? `Baja a ${option.slowsTo}` : 'Recargás',
@@ -241,16 +252,16 @@ const homeRows = { fibra: rowsOf('fibra'), inalambrico: rowsOf('inalambrico') }
 
 const mobileRows = ANTEL_MOBILE_PLANS.map(option => ({
   plan: option,
-  price: `$ ${money(option.price)}`,
+  price: `$\u00A0${money(option.price)}`,
   gb: money(option.gb),
-  perGb: `$ ${formatNumber(option.price / option.gb, 1)}`,
+  perGb: `$\u00A0${formatNumber(option.price / option.gb, 1)}`,
   others: option.otherMinutes ? money(option.otherMinutes) : 'No incluye',
 }))
 
 const changeRows = ANTEL_2027_CHANGES.map(change => ({
   item: change.item,
-  before: `$ ${money(change.before)}`,
-  after: `$ ${money(change.after)}`,
+  before: `$\u00A0${money(change.before)}`,
+  after: `$\u00A0${money(change.after)}`,
 }))
 
 const CONTRACT_STEPS = [
@@ -264,11 +275,11 @@ const CONTRACT_STEPS = [
   },
   {
     title: 'Si todavía no venció, preguntá qué te cobran',
-    text: 'Irte antes cuesta las mensualidades que falten. Bajar de plan con una promoción de renovación vigente tiene un cargo de $ 778 en el tarifario 2026.',
+    text: 'Irte antes cuesta las mensualidades que falten. Bajar de plan con una promoción de renovación vigente tiene un cargo de $\u00A0778 en el tarifario 2026.',
   },
   {
     title: 'Contratá por la web',
-    text: 'La conexión de internet en casa no se cobra; por otros canales puede salir $ 1.556.',
+    text: 'La conexión de internet en casa no se cobra; por otros canales puede salir $\u00A01.556.',
   },
 ]
 </script>
