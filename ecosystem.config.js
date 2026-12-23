@@ -1499,6 +1499,19 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Llamados públicos abiertos de Uruguay Concursa para /llamados-publicos-uruguay: lee la API
+      // pública del portal (una lista y ~90 detalles, ~4 min) y Claude Haiku dice qué pide cada llamado
+      // nuevo, con la frase que lo prueba. Dos veces por día (06:49 y 16:49 en Montevideo): algunos
+      // llamados están abiertos menos de una semana. Escribe `publiccalls` y `publiccallmetas` en la
+      // base del APP.
+      name: "currency-llamados",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_llamados.js",
+      cron_restart: "49 9,19 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Ideas de emprendimientos que se detuvieron, de /ideas-de-negocio-para-retomar-uruguay: lee las
       // listas y las fichas del CIE de la ORT y de ANII (~140 páginas, 0,7 s entre pedidos) y evalúa con
       // Claude sólo lo nuevo o lo que cambió, hasta 20 por fuente. Escribe `incubatedprojects` y

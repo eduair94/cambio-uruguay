@@ -2036,7 +2036,13 @@
     "notFound": "اسے تلاش نہیں کر سکتے؟",
     "searchAll": "پوری سائٹ کو تلاش کریں۔",
     "startupIncubators": "اسٹارٹ اپ انکیوبیٹرز",
-    "incubatedIdeas": "لینے کے لیے کاروباری خیالات"
+    "incubatedIdeas": "لینے کے لیے کاروباری خیالات",
+    "jobSearch": "نوکری تلاش کرنا",
+    "publicCalls": "پبلک سیکٹر کی نوکریاں کھولیں۔",
+    "jobEmployers": "اپنا سی وی کہاں بھیجنا ہے۔",
+    "cvBuilder": "اپنا سی وی بنائیں",
+    "jobProgrammes": "جاب پروگرام اور مفت کورسز",
+    "shelterHelp": "اگر آپ اپنا گھر کھو رہے ہیں۔"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay سائٹ کا نقشہ",

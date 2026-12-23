@@ -5455,6 +5455,85 @@
         "ideas de negocio con inteligencia artificial"
       ],
       "hypothesis": "Las listas de «ideas de negocio» que hoy responden esa búsqueda son genéricas y de otros países; ninguna parte de proyectos uruguayos reales ni dice qué cambió desde que se detuvieron. A 28 días debería tener impresiones por «ideas de negocio» y «ideas para emprender» con Uruguay."
+    },
+    {
+      "id": "conseguir-trabajo-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/conseguir-trabajo-uruguay"
+      ],
+      "queries": [
+        "trabajo sin experiencia montevideo",
+        "trabajo part time montevideo",
+        "como conseguir trabajo en uruguay"
+      ],
+      "hypothesis": "Lo que hoy responde «trabajo Montevideo» son bolsas de avisos; ninguna página dice qué hacer cuando los avisos no contestan. Esta arma un plan según la edad, la zona y la urgencia. No va a ganarles a los portales por «trabajo uruguay»: a 28 días se espera que tenga impresiones por las consultas largas («sin experiencia», «part time», «cómo conseguir»). Sin impresiones a los 56 días, revisar cobertura antes de sumar texto."
+    },
+    {
+      "id": "llamados-publicos-uruguay-directorio-nuevo",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/llamados-publicos-uruguay"
+      ],
+      "queries": [
+        "llamados publicos uruguay",
+        "llamados publicos sin bachillerato",
+        "uruguay concursa llamados abiertos"
+      ],
+      "hypothesis": "Uruguay Concursa es la consulta más buscada del tema y su sitio no permite filtrar por los estudios que se piden ni ver el plazo en la lista. El directorio agrega eso todos los días. Quien busca «uruguay concursa» quiere el sitio oficial, así que no se espera ganar esa consulta: el éxito es tener impresiones por «llamados públicos» y las variantes por estudio y departamento a 28 días."
+    },
+    {
+      "id": "donde-dejar-el-curriculum-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/donde-dejar-el-curriculum-uruguay"
+      ],
+      "queries": [
+        "donde dejar curriculum montevideo",
+        "empresas que toman personal sin experiencia uruguay",
+        "trabaja con nosotros uruguay"
+      ],
+      "hypothesis": "No hay una lista uruguaya de páginas de empleo oficiales revisadas una por una; quien busca «trabajá con nosotros» llega de a una empresa. A 28 días la página debería tener impresiones por «dónde dejar el currículum» y por el nombre de algunas empresas con «trabajá con nosotros»."
+    },
+    {
+      "id": "hacer-curriculum-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/hacer-curriculum-uruguay"
+      ],
+      "queries": [
+        "como hacer un curriculum",
+        "curriculum vitae uruguay",
+        "modelo de curriculum uruguay"
+      ],
+      "hypothesis": "«Cómo hacer un currículum» lo responden creadores de otros países que piden cuenta o cobran la descarga. Este es gratis, sin cuenta y sin los datos que acá no conviene poner (cédula, foto). La consulta exacta con Uruguay es chica, así que a 28 días alcanza con impresiones por «currículum vitae uruguay»; sin ellas, la página vale por los enlaces internos y no por búsqueda."
+    },
+    {
+      "id": "programas-de-empleo-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/programas-de-empleo-uruguay"
+      ],
+      "queries": [
+        "programas de empleo uruguay",
+        "cursos gratis uruguay",
+        "bolsa de trabajo uruguay",
+        "inefop cursos gratis"
+      ],
+      "hypothesis": "Los programas están repartidos entre INEFOP, MTSS, INJU, MIDES e intendencias, y ninguna página dice cuál corresponde a cada edad ni si está abierto hoy. A 28 días debería tener impresiones por los nombres de los programas y por «cursos gratis uruguay»."
+    },
+    {
+      "id": "ayuda-si-te-quedas-sin-techo-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/ayuda-si-te-quedas-sin-techo-uruguay"
+      ],
+      "queries": [
+        "refugios mides",
+        "mides telefono calle",
+        "donde dormir si no tengo casa montevideo"
+      ],
+      "hypothesis": "Página de servicio, sin anuncios. El teléfono y el recorrido para conseguir un lugar están repartidos en varias páginas oficiales. Se mide sólo para saber si llega a quien lo busca: a 28 días debería tener impresiones por «refugios mides»."
     }
   ]
 }

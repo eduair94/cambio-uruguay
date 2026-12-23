@@ -61,6 +61,10 @@ const NO_ADS = [
   // A saved selection is a hand-off to the content, not an editorial ad surface.
   '/s',
   '/alquiler-ideal-uruguay',
+  // Someone who may sleep outside tonight and needs a phone number: nothing goes in the way.
+  '/ayuda-si-te-quedas-sin-techo-uruguay',
+  // The CV builder is a form with a sheet beside it.
+  '/hacer-curriculum-uruguay',
   '/cuenta',
   '/conectar',
   '/buscar-con-ia',

@@ -1284,6 +1284,36 @@ export const guideHubs: readonly GuideHub[] = [
     ],
     resources: [
       {
+        label: 'Conseguir trabajo',
+        description: 'Qué hacer hoy, esta semana y este mes según tu caso.',
+        to: '/conseguir-trabajo-uruguay',
+      },
+      {
+        label: 'Llamados públicos abiertos',
+        description: 'Los del Estado, ordenados por los estudios que piden.',
+        to: '/llamados-publicos-uruguay',
+      },
+      {
+        label: 'Dónde dejar el currículum',
+        description: 'La página de empleo oficial de más de cien empresas.',
+        to: '/donde-dejar-el-curriculum-uruguay',
+      },
+      {
+        label: 'Hacer el currículum',
+        description: 'Contestás unas preguntas y bajás el PDF, sin cuenta.',
+        to: '/hacer-curriculum-uruguay',
+      },
+      {
+        label: 'Programas de empleo y cursos',
+        description: 'Cuáles hay, para quién son y si están abiertos.',
+        to: '/programas-de-empleo-uruguay',
+      },
+      {
+        label: 'Si te quedás sin techo',
+        description: 'A quién llamar y a dónde ir hoy.',
+        to: '/ayuda-si-te-quedas-sin-techo-uruguay',
+      },
+      {
         label: 'Cuánto me tienen que pagar',
         description:
           'Tu mínimo es el laudo de tu grupo y categoría, no el Salario Mínimo Nacional.',

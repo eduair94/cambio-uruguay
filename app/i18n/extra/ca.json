@@ -2036,7 +2036,13 @@
     "notFound": "No ho trobes?",
     "searchAll": "Cerca a tot el lloc web",
     "startupIncubators": "Incubadores d'empreses emergents",
-    "incubatedIdeas": "Idees de negoci per recollir"
+    "incubatedIdeas": "Idees de negoci per recollir",
+    "jobSearch": "Trobar feina",
+    "publicCalls": "Treballs del sector públic obert",
+    "jobEmployers": "On enviar el currículum",
+    "cvBuilder": "Fes el teu currículum",
+    "jobProgrammes": "Programes de treball i cursos gratuïts",
+    "shelterHelp": "Si estàs perdent la teva llar"
   },
   "sitemapPage": {
     "h1": "Mapa del lloc de Cambio Uruguay",

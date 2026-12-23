@@ -1096,6 +1096,30 @@
       "icon": "mdi-briefcase-outline",
       "resources": [
         {
+          "to": "/conseguir-trabajo-uruguay",
+          "label": "Conseguir trabajo"
+        },
+        {
+          "to": "/llamados-publicos-uruguay",
+          "label": "Llamados públicos abiertos"
+        },
+        {
+          "to": "/donde-dejar-el-curriculum-uruguay",
+          "label": "Dónde dejar el currículum"
+        },
+        {
+          "to": "/hacer-curriculum-uruguay",
+          "label": "Hacer el currículum"
+        },
+        {
+          "to": "/programas-de-empleo-uruguay",
+          "label": "Programas de empleo y cursos"
+        },
+        {
+          "to": "/ayuda-si-te-quedas-sin-techo-uruguay",
+          "label": "Si te quedás sin techo"
+        },
+        {
           "to": "/cuanto-me-tienen-que-pagar-uruguay",
           "label": "Cuánto me tienen que pagar"
         },

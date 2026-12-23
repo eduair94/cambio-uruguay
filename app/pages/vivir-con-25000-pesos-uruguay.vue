@@ -784,6 +784,12 @@
     <section class="cu-gap-below">
       <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
+        <RowItem :to="localePath('/conseguir-trabajo-uruguay')">
+          Buscar un trabajo mejor: por dónde empezar
+        </RowItem>
+        <RowItem :to="localePath('/ayuda-si-te-quedas-sin-techo-uruguay')">
+          Si no podés pagar dónde vivir
+        </RowItem>
         <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
           Cuál es tu mínimo real (el laudo)
         </RowItem>

@@ -273,6 +273,12 @@
       <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/seguro-de-paro-uruguay')"> Seguro de paro </RowItem>
+        <RowItem :to="localePath('/conseguir-trabajo-uruguay')">
+          Buscar trabajo de nuevo: por dónde empezar
+        </RowItem>
+        <RowItem :to="localePath('/llamados-publicos-uruguay')">
+          Llamados públicos abiertos
+        </RowItem>
         <RowItem :to="localePath('/salario-vacacional-uruguay')">
           Salario vacacional y licencia
         </RowItem>

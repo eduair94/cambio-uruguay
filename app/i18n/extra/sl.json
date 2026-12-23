@@ -2036,7 +2036,13 @@
     "notFound": "Ne najdete?",
     "searchAll": "Iskanje po celotnem spletnem mestu",
     "startupIncubators": "Inkubatorji za zagonska podjetja",
-    "incubatedIdeas": "Poslovne ideje, ki jih je vredno izkoristiti"
+    "incubatedIdeas": "Poslovne ideje, ki jih je vredno izkoristiti",
+    "jobSearch": "Iskanje zaposlitve",
+    "publicCalls": "Prosta delovna mesta v javnem sektorju",
+    "jobEmployers": "Kam poslati svoj življenjepis",
+    "cvBuilder": "Naredite svoj življenjepis",
+    "jobProgrammes": "Programi zaposlovanja in brezplačni tečaji",
+    "shelterHelp": "Če izgubljate svoj dom"
   },
   "sitemapPage": {
     "h1": "Zemljevid spletnega mesta Cambio Uruguay",

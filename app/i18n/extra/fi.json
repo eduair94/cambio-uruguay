@@ -2036,7 +2036,13 @@
     "notFound": "Eikö sitä löydy?",
     "searchAll": "Hae koko sivustolta",
     "startupIncubators": "Startup-yritysten inkubaattorit",
-    "incubatedIdeas": "Liikeideoita poimittavaksi"
+    "incubatedIdeas": "Liikeideoita poimittavaksi",
+    "jobSearch": "Työn löytäminen",
+    "publicCalls": "Avoimet julkisen sektorin työpaikat",
+    "jobEmployers": "Minne lähetät ansioluettelosi",
+    "cvBuilder": "Tee ansioluettelosi",
+    "jobProgrammes": "Työohjelmat ja ilmaiset kurssit",
+    "shelterHelp": "Jos olet menettämässä kotisi"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay-sivustokartta",

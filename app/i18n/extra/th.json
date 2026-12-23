@@ -2036,7 +2036,13 @@
     "notFound": "หาไม่เจอเหรอ?",
     "searchAll": "ค้นหาทั่วทั้งเว็บไซต์",
     "startupIncubators": "ศูนย์บ่มเพาะธุรกิจสตาร์ทอัพ",
-    "incubatedIdeas": "ไอเดียธุรกิจน่าเลือก"
+    "incubatedIdeas": "ไอเดียธุรกิจน่าเลือก",
+    "jobSearch": "การหางาน",
+    "publicCalls": "ตำแหน่งงานว่างในภาครัฐ",
+    "jobEmployers": "ควรส่งเรซูเม่ไปที่ไหน",
+    "cvBuilder": "สร้างเรซูเม่ของคุณ",
+    "jobProgrammes": "โครงการจัดหางานและหลักสูตรเรียนฟรี",
+    "shelterHelp": "หากคุณกำลังจะสูญเสียบ้านของคุณ"
   },
   "sitemapPage": {
     "h1": "แผนผังเว็บไซต์ Cambio Uruguay",

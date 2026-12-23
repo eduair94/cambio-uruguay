@@ -2036,7 +2036,13 @@
     "notFound": "Nemůžete to najít?",
     "searchAll": "Prohledat celý web",
     "startupIncubators": "Inkubátory startupů",
-    "incubatedIdeas": "Nápady na podnikání, které si můžete osvojit"
+    "incubatedIdeas": "Nápady na podnikání, které si můžete osvojit",
+    "jobSearch": "Hledání práce",
+    "publicCalls": "Volná pracovní místa ve veřejném sektoru",
+    "jobEmployers": "Kam poslat životopis",
+    "cvBuilder": "Vytvořte si životopis",
+    "jobProgrammes": "Pracovní programy a bezplatné kurzy",
+    "shelterHelp": "Pokud přicházíte o svůj domov"
   },
   "sitemapPage": {
     "h1": "Mapa stránek Cambio Uruguay",

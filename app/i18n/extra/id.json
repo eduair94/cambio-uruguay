@@ -2036,7 +2036,13 @@
     "notFound": "Tidak dapat menemukannya?",
     "searchAll": "Cari di seluruh situs",
     "startupIncubators": "Inkubator startup",
-    "incubatedIdeas": "Ide bisnis yang bisa dipilih"
+    "incubatedIdeas": "Ide bisnis yang bisa dipilih",
+    "jobSearch": "Mencari pekerjaan",
+    "publicCalls": "Lowongan pekerjaan sektor publik terbuka",
+    "jobEmployers": "Ke mana harus mengirimkan CV Anda?",
+    "cvBuilder": "Buat CV Anda",
+    "jobProgrammes": "Program kerja dan kursus gratis",
+    "shelterHelp": "Jika Anda kehilangan rumah Anda"
   },
   "sitemapPage": {
     "h1": "Peta situs Cambio Uruguay",

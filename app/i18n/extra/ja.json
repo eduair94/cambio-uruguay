@@ -2036,7 +2036,13 @@
     "notFound": "見つかりませんか？",
     "searchAll": "サイト全体を検索",
     "startupIncubators": "スタートアップ・インキュベーター",
-    "incubatedIdeas": "これから取り上げるビジネスアイデア"
+    "incubatedIdeas": "これから取り上げるビジネスアイデア",
+    "jobSearch": "仕事を見つける",
+    "publicCalls": "公共部門の求人情報",
+    "jobEmployers": "履歴書の送付先",
+    "cvBuilder": "履歴書を作成する",
+    "jobProgrammes": "就職支援プログラムと無料講座",
+    "shelterHelp": "もしあなたが家を失うことになったら"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguayサイトマップ",

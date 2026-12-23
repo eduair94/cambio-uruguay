@@ -2036,7 +2036,13 @@
     "notFound": "Kan du ikke finde det?",
     "searchAll": "Søg på hele siden",
     "startupIncubators": "Startup-inkubatorer",
-    "incubatedIdeas": "Forretningsidéer at samle op"
+    "incubatedIdeas": "Forretningsidéer at samle op",
+    "jobSearch": "At finde et job",
+    "publicCalls": "Ledige stillinger i den offentlige sektor",
+    "jobEmployers": "Hvor skal du sende dit CV hen",
+    "cvBuilder": "Lav dit CV",
+    "jobProgrammes": "Jobprogrammer og gratis kurser",
+    "shelterHelp": "Hvis du mister dit hjem"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay sitemap",

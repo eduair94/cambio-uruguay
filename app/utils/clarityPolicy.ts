@@ -46,6 +46,10 @@ export const CLARITY_EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/grabacion-sin-consentimiento-uruguay',
   '/descuentos-con-tarjeta-uruguay/cerca-de-mi',
   '/herramientas/calculadora-paneles-solares',
+  // What the reader types (their CV, where they applied) and what they are going through.
+  '/hacer-curriculum-uruguay',
+  '/conseguir-trabajo-uruguay',
+  '/ayuda-si-te-quedas-sin-techo-uruguay',
 ])
 
 /** Every `/estadisticas-*` page: the private dashboards and their public siblings alike. */

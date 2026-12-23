@@ -2036,7 +2036,13 @@
     "notFound": "Ne možete pronaći?",
     "searchAll": "Pretražite cijelu stranicu",
     "startupIncubators": "Inkubatori za startupove",
-    "incubatedIdeas": "Poslovne ideje koje možete preuzeti"
+    "incubatedIdeas": "Poslovne ideje koje možete preuzeti",
+    "jobSearch": "Pronalaženje posla",
+    "publicCalls": "Otvorena radna mjesta u javnom sektoru",
+    "jobEmployers": "Gdje poslati svoj životopis",
+    "cvBuilder": "Napravite svoj životopis",
+    "jobProgrammes": "Programi za zapošljavanje i besplatni tečajevi",
+    "shelterHelp": "Ako gubite svoj dom"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay mapa stranice",

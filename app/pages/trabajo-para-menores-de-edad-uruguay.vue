@@ -171,6 +171,26 @@
             <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
+                :to="localePath('/hacer-curriculum-uruguay')"
+                color="primary"
+                variant="tonal"
+                size="small"
+                link
+              >
+                <VIcon start size="small">mdi-file-account-outline</VIcon>
+                Hacer el primer currículum
+              </VChip>
+              <VChip
+                :to="localePath('/programas-de-empleo-uruguay')"
+                color="primary"
+                variant="tonal"
+                size="small"
+                link
+              >
+                <VIcon start size="small">mdi-school-outline</VIcon>
+                Programas de primer empleo
+              </VChip>
+              <VChip
                 :to="localePath('/herramientas/calculadora-sueldo-liquido')"
                 color="primary"
                 variant="tonal"

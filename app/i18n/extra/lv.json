@@ -2036,7 +2036,13 @@
     "notFound": "Nevarat to atrast?",
     "searchAll": "Meklēt visā vietnē",
     "startupIncubators": "Jaunuzņēmumu inkubatori",
-    "incubatedIdeas": "Biznesa idejas, ko apgūt"
+    "incubatedIdeas": "Biznesa idejas, ko apgūt",
+    "jobSearch": "Darba atrašana",
+    "publicCalls": "Atvērtas darba vietas valsts sektorā",
+    "jobEmployers": "Kur nosūtīt savu CV",
+    "cvBuilder": "Izveidojiet savu CV",
+    "jobProgrammes": "Darba programmas un bezmaksas kursi",
+    "shelterHelp": "Ja jūs zaudējat savu māju"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay vietnes karte",
