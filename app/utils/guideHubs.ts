@@ -1871,6 +1871,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/cortes-de-agua-por-barrio-uruguay',
       },
       {
+        label: 'Planes de Antel',
+        description:
+          'Celular y fibra: cada plan con su precio, y cuál alcanza según los gigas que usás.',
+        to: '/planes-antel-uruguay',
+      },
+      {
         label: 'Deuda con Antel',
         description: 'Corta por facturas impagas y no por días, y la reconexión no tiene cargo.',
         to: '/que-pasa-si-no-pago-antel',

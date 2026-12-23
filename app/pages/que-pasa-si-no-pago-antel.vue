@@ -192,7 +192,11 @@
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
         Los plazos que Antel imprime en la tienda y en el tarifario. La fecha exacta de tu contrato
-        no está en ninguna app: está en el contrato.
+        no está en ninguna app: está en el contrato. Si estás por renovar, mirá antes
+        <NuxtLink :to="localePath('/planes-antel-uruguay')" class="cu-link">
+          qué plan de Antel te alcanza
+        </NuxtLink>
+        según los gigas que usás.
       </p>
       <div class="table-wrap mb-4">
         <VTable density="compact" class="cu-mobile-cards">

@@ -12,6 +12,7 @@ const KIT_PAGES = [
   // With a component of its own in the body.
   '/credito-fiscal-por-alquiler-uruguay',
   '/registro-alquiler-turistico-uruguay',
+  '/planes-antel-uruguay',
 ]
 const WITH_PIECES = ['/certificado-unico-dgi-uruguay', '/a-quien-le-reclamo-uruguay']
 

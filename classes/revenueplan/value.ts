@@ -682,6 +682,8 @@ export const CONTENIDO_PATHS = new Set([
   "/incubadoras-de-empresas-uruguay",
   // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
   "/registro-alquiler-turistico-uruguay",
+  // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
+  "/planes-antel-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {
