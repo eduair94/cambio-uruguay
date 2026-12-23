@@ -27,7 +27,6 @@
     :picture-total="pictureTotal"
     :start-photo="photo"
     :downloadable="false"
-    :compact-thumbs="false"
     no-photo-icon="mdi-home-outline"
     :no-photo-label="t('noPhoto')"
     :price="model.price"

@@ -136,7 +136,7 @@ function compare(car: PublicCarListing) {
   return `${carPercent(gap)} debajo de la mediana de ${n} ${car.brand} ${car.model} ${car.year} iguales.`
 }
 
-/** Lo que el propio aviso declara va arriba del precio: es lo primero que hay que saber. */
+/** Lo que el propio aviso declara va pegado al precio: es lo primero que hay que saber. */
 function notices(car: PublicCarListing): QuickViewNotice[] {
   const out: QuickViewNotice[] = []
   const declared = [...new Set(car.risks.map(risk => CAR_RISK_GUIDE[risk.category].label))]

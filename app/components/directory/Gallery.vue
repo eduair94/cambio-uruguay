@@ -12,7 +12,8 @@
 
     `framed`: la versión de una página (un marco con su radio, la tira sobre el fondo de la página).
     Sin `framed` llena a su contenedor, que pone el fondo oscuro (la columna de la vista rápida).
-    Con `--gallery-min` y `--gallery-ratio` el contenedor elige el alto de la foto.
+    Con `--gallery-min` y `--gallery-ratio`, o con `--gallery-height`, el contenedor elige el alto de
+    la foto.
   -->
   <div
     class="dir-gallery"
@@ -30,14 +31,17 @@
         :show-arrows="pictures.length < 2 ? false : compact ? true : 'hover'"
         class="dir-gallery__window"
       >
-        <VWindowItem v-for="(url, position) in pictures" :key="url" :value="position">
+        <!-- La clave es el lugar y no la URL: cuando llega una copia mejor de la misma foto, el
+             navegador deja la anterior a la vista hasta tener la nueva, sin un cuadro negro. En la
+             vista rápida la foto ya vino con la tarjeta: `sync` la pinta en el primer cuadro. -->
+        <VWindowItem v-for="(url, position) in pictures" :key="position" :value="position">
           <img
             v-if="!failed.has(url)"
             :src="url"
             :alt="t('photoOf', { n: position + 1, total: pictures.length, title })"
             class="dir-gallery__photo"
             referrerpolicy="no-referrer"
-            decoding="async"
+            :decoding="position === current && !priority ? 'sync' : 'async'"
             :loading="position === current ? 'eager' : 'lazy'"
             :fetchpriority="priority && position === 0 ? 'high' : undefined"
             @click="viewerOpen = true"
@@ -277,8 +281,8 @@ const { t } = useI18n({
 
 <style scoped>
 .dir-gallery {
-  /* El alto de la foto lo elige quien contiene la galería con --gallery-min y --gallery-ratio (sin
-     declararlos acá: una regla del contenedor con la misma especificidad perdería por el orden). */
+  /* El alto de la foto lo elige quien contiene la galería con --gallery-min y --gallery-ratio, o con
+     --gallery-height (sin declararlos acá: una regla del contenedor con la misma especificidad perdería por el orden). */
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   min-width: 0;
@@ -288,6 +292,7 @@ const { t } = useI18n({
   position: relative;
   display: grid;
   min-height: var(--gallery-min, 320px);
+  height: var(--gallery-height, auto);
   aspect-ratio: var(--gallery-ratio, auto);
 }
 .dir-gallery__window,
@@ -339,7 +344,7 @@ const { t } = useI18n({
   justify-items: center;
   gap: 8px;
   height: 100%;
-  min-height: 240px;
+  min-height: min(240px, var(--gallery-height, 240px));
   color: #5d6780;
   font-size: 0.875rem;
 }

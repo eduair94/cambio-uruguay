@@ -1244,8 +1244,12 @@ Siguiente in the bar. A tap anywhere on a card opens it (`directory/QuickLink` o
 `directory/CardPhoto` on the photo), and the full page is reached from its foot; the card's href
 stays for Ctrl/Cmd-click and crawlers. It has
 no URL of its own; Back closes it (`useOverlayHistory`) and focus returns to the card. Order is
-fixed: title, what prevents a misreading, the price (the one large figure, tabular), one
-comparison, the facts grid, then whatever the directory adds. Groups are separated by space, the
+fixed: title, the price (the one large figure, tabular), what prevents a misreading, one
+comparison, the facts grid, then whatever the directory adds. On a phone the price is on screen
+without scrolling: the photo is 4:3 only while it leaves 184px for title and price
+(`--gallery-height`, in `cqh` of the scroll area), there is no thumbnail strip, and nothing that
+arrives after opening may render above the price. It opens in one frame there, with no scrim or
+fade over the list. Groups are separated by space, the
 facts grid is the only box, and the step to the full page is always visible in the foot. A
 directory adds content through the slot, never a second scroll or a card inside the dialog.
 Its photos are `directory/Gallery`, the same piece the full pages of a car, a motorbike and a

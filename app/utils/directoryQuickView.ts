@@ -6,7 +6,7 @@ export interface QuickViewFact {
   value: string
 }
 
-/** Lo que el propio aviso declara o lo que nosotros dedujimos, arriba del precio. */
+/** Lo que el propio aviso declara o lo que nosotros dedujimos, debajo del precio. */
 export interface QuickViewNotice {
   type: 'warning' | 'info'
   text: string

@@ -657,6 +657,45 @@ for (const size of sizes) {
   })
 }
 
+// 22/12/2026: el precio quedaba bajo el pie en un teléfono bajo y había que deslizar para verlo.
+for (const [width, height] of [
+  [360, 640],
+  [360, 560],
+  [412, 780],
+] as const) {
+  test(`en un teléfono de ${width} × ${height} el precio se ve al abrir y no se corre`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await setup(page)
+    await openFromButton(page, 0)
+    // La peor situación: la primera vez, con la línea de ayuda ocupando su lugar.
+    await expect(page.getByTestId('quick-view-hint')).toBeVisible()
+    const price = page.getByTestId('quick-view-price')
+    const bottomGap = () =>
+      page.evaluate(() => {
+        const range = document.createRange()
+        range.selectNodeContents(
+          document.querySelector('[data-testid=quick-view-price]')!.firstChild!
+        )
+        const foot = document.querySelector('.quick-view__actions')!.getBoundingClientRect().top
+        return foot - range.getBoundingClientRect().bottom
+      })
+    expect(await bottomGap()).toBeGreaterThan(0)
+    const before = (await price.boundingBox())!.y
+    // La galería entera llega después de abrir: no puede correr lo que ya se estaba leyendo.
+    await expect(page.locator('.dir-gallery__counter')).toHaveText('Foto 1 de 3')
+    await expect(page.locator('.quick-view .v-window-item')).toHaveCount(3)
+    expect((await price.boundingBox())!.y).toBeCloseTo(before, 0)
+    // Ocupa toda la pantalla: un velo gris detrás sólo se veía como un parpadeo.
+    await expect(page.locator('.quick-view-dialog > .v-overlay__scrim')).toHaveCount(0)
+    // La foto sigue siendo lo primero y lo más grande que se ve.
+    const stage = (await page.locator('.quick-view .dir-gallery__stage').boundingBox())!
+    expect(stage.height).toBeGreaterThanOrEqual(160)
+    expect(stage.height).toBeLessThanOrEqual(width * 0.75 + 1)
+  })
+}
+
 test('con Ctrl, la foto abre la ficha en otra pestaña y no la vista rápida', async ({
   page,
   context,

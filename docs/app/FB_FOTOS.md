@@ -139,7 +139,7 @@ Del lado del app, las APIs de equipar y movilidad (`equiparProductosMatch`), de 
 
 La vista rápida pide `/api/facebook/aviso/<id>` cuando el aviso es de Facebook (lo detecta por la URL de `externalHref`). Muestra:
 
-- todas las fotos, con flechas, contador y miniaturas;
+- todas las fotos, con flechas y contador (en escritorio, también miniaturas);
 - «Lo que dice el vendedor»;
 - el estado y la marca.
 
@@ -147,7 +147,7 @@ Mientras el aviso no se leyó, la vista rápida muestra lo que trae la tarjeta, 
 
 ### Lo que el texto dice y la tarjeta no
 
-Desde el 7/12/2026 la vista rápida lee la descripción contra el precio de la tarjeta (`cardPrice` del modelo, `app/utils/sellerText.ts`) y CITA al vendedor en un aviso arriba del precio:
+Desde el 7/12/2026 la vista rápida lee la descripción contra el precio de la tarjeta (`cardPrice` del modelo, `app/utils/sellerText.ts`) y CITA al vendedor en un aviso debajo del precio (arriba hasta el 22/12/2026: llega después de abrir y en el teléfono empujaba el precio fuera de la pantalla):
 
 - **otro precio**: un monto con moneda escrita que no coincide con la tarjeta, ni en la misma moneda (±3 %) ni en la otra (entre 30 y 50 pesos por dólar). «Precio $28000 no bajo» con la tarjeta a $ 26.000;
 - **«para repuesto»** o «se vende por partes»;
