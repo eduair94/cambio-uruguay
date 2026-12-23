@@ -224,7 +224,9 @@ function proofsOf(reading: CallReading | null): CallProof[] {
     ['Sorteo', reading.draw],
     ['Sueldo', reading.pay?.quote],
   ]
-  return facts.flatMap(([label, quote]) => quote ? [{ label, quote: quote.trim().replace(/[,.:;]$/, '') }] : [])
+  return facts.flatMap(([label, quote]) =>
+    quote ? [{ label, quote: quote.trim().replace(/[,.:;]$/, '') }] : []
+  )
 }
 
 export function callDetail(doc: CallDoc): CallDetail {
