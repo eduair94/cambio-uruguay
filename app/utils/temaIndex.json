@@ -613,6 +613,10 @@
         {
           "to": "/pensiones-estudiantiles-uruguay",
           "label": "Pensiones estudiantiles"
+        },
+        {
+          "to": "/registro-alquiler-turistico-uruguay",
+          "label": "Registro de alquiler turístico"
         }
       ],
       "guides": [

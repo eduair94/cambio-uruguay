@@ -2036,7 +2036,8 @@
     "notFound": "หาไม่เจอเหรอ?",
     "searchAll": "ค้นหาทั่วทั้งเว็บไซต์",
     "startupIncubators": "ศูนย์บ่มเพาะธุรกิจสตาร์ทอัพ",
-    "incubatedIdeas": "ไอเดียธุรกิจน่าเลือก"
+    "incubatedIdeas": "ไอเดียธุรกิจน่าเลือก",
+    "touristRentalRegistry": "ทะเบียนที่พักสำหรับนักท่องเที่ยว"
   },
   "sitemapPage": {
     "h1": "แผนผังเว็บไซต์ Cambio Uruguay",

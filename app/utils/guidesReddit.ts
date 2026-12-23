@@ -942,7 +942,7 @@ export const redditGuides: readonly Guide[] = [
     description:
       'Alquiler temporario y Airbnb en Uruguay: diferencias con el alquiler permanente, obligaciones tributarias ante DGI y riesgos para anfitrión e inquilino.',
     tag: 'TEMPORARIO',
-    updatedAt: '2026-07-18',
+    updatedAt: '2026-12-23',
     sections: [
       {
         heading: 'En qué se diferencia del alquiler de vivienda',
@@ -954,7 +954,13 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Registro y reglas locales',
-        body: 'Más allá de los impuestos nacionales, el alquiler temporario puede estar sujeto a exigencias departamentales y a reglas del edificio donde esté la propiedad. Algunas intendencias, sobre todo en zonas turísticas, tienen registros o requisitos para el alquiler de corta estadía, y muchos reglamentos de copropiedad restringen o prohíben directamente el uso tipo Airbnb. Antes de publicar tu propiedad, revisá el reglamento del edificio y consultá en tu intendencia si hay que registrarse o cumplir alguna condición. Ignorar esto puede derivar en multas o en conflictos con los vecinos y la administración del edificio, además del riesgo tributario.',
+        body: 'Desde el 23 de diciembre de 2026 hay una regla nacional. El Decreto 338/026, que reglamenta la Ley 20.352, obliga a inscribirse en el Ministerio de Turismo a quien cobra por estadías de hasta 120 días y da al menos un servicio adicional: ropa de cama, limpieza durante la estadía, recepción, comidas o traslados. Limpiar antes y después y entregar la llave no cuentan. Quien ya alquilaba ese día tiene hasta el 21 de junio de 2027; quien empieza después se inscribe antes de recibir al primer huésped. El número va en todos los avisos. Aparte está tu edificio: muchos reglamentos de copropiedad restringen el uso tipo Airbnb, y el Ministerio puede pedirte el reglamento o una autorización de la asamblea. Consultá además en tu intendencia si hay alguna exigencia local.',
+        links: [
+          {
+            to: '/registro-alquiler-turistico-uruguay',
+            label: 'Mirá si te toca registrarte y cómo es el trámite',
+          },
+        ],
       },
       {
         heading: 'Riesgos para el anfitrión',
@@ -970,6 +976,7 @@ export const redditGuides: readonly Guide[] = [
       },
     ],
     related: [
+      { label: 'Registro de alquiler turístico', to: '/registro-alquiler-turistico-uruguay' },
       { label: 'Guía para alquilar', to: '/alquilar-en-uruguay' },
       { label: 'Cómo funciona el IRPF', to: '/guias/como-funciona-el-irpf-uruguay' },
       {

@@ -680,6 +680,8 @@ export const CONTENIDO_PATHS = new Set([
   "/contribucion-inmobiliaria-uruguay/canelones",
   // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
   "/incubadoras-de-empresas-uruguay",
+  // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
+  "/registro-alquiler-turistico-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {
