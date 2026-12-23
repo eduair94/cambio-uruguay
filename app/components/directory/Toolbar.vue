@@ -143,12 +143,13 @@ const sortLabel = computed(() => {
   padding-inline: 12px;
   letter-spacing: 0;
 }
-/* A 320 px con filtros puestos, los tres rótulos no entran: «IA» queda sin el ícono. */
+/* A 320 px con filtros puestos, los tres rótulos no entran: «IA» y el orden quedan sin su ícono. */
 @media (max-width: 379px) {
   .car-toolbar__assistant {
     min-width: 44px;
     padding-inline: 0;
   }
+  .car-toolbar__sort :deep(.v-btn__content > .v-icon),
   .car-toolbar__assistant :deep(.v-btn__prepend) {
     display: none;
   }

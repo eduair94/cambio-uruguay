@@ -169,9 +169,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
             @update:model-value="value => update({ ...query, orden: value, pagina: 1 })"
           />
         </div>
-        <p class="price-note">
-          El filtro de precio va en dólares: es la única escala en la que un aviso en pesos y uno en
-          dólares se pueden comparar. Cada aviso se muestra en su propia moneda.
+        <DirectoryUsdFilterNote>
           <template v-if="query.orden === 'relacion'">
             Ordenado por lo que pide contra lo que vale: sólo entran los avisos que se pudieron
             comparar (contra sus piezas o contra máquinas iguales, sin fallas declaradas y con la
@@ -192,7 +190,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
             memoria y el disco, poco). No es un benchmark. «≈» es un procesador del que el aviso
             sólo dice la familia, y los avisos sin procesador ni placa identificados van al final.
           </template>
-        </p>
+        </DirectoryUsdFilterNote>
 
         <DirectoryUnavailableNotice :review="review" />
         <DirectoryHiddenNotice
@@ -729,12 +727,6 @@ useHead(() => ({
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 16px;
   }
-}
-.price-note {
-  margin: 0 0 12px;
-  font-size: 0.8rem;
-  max-width: 72ch;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 /* Rol Display de DESIGN.md (el idiom .hero-title): a tamaño fijo un título de 50+ caracteres ocupa
    cinco líneas a 390 px de ancho. */

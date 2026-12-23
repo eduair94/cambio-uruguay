@@ -31,9 +31,10 @@
       data-testid="active-filters-summary"
       @click="open = !open"
     >
-      <span class="d-sr-only">{{ groupLabel }}: </span
-      ><span
-        v-for="chip in chips"
+      <!-- Desplegadas, las fichas de abajo ya dicen cuáles son. -->
+      <span :class="{ 'd-sr-only': !open }">{{ groupLabel }}</span>
+      <span
+        v-for="chip in open ? [] : chips"
         :key="chip.key"
         class="filter-chips__name"
         :translate="chip.verbatim ? 'no' : undefined"
@@ -135,8 +136,8 @@ const folds = computed(() => props.chips.length > 1)
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .filter-chips__list {
-    margin-top: 4px;
+  .filter-chips__summary + .filter-chips__list {
+    margin-top: 12px;
   }
   .filter-chips :deep(.v-chip) {
     flex: 0 1 auto;

@@ -134,7 +134,7 @@ describe('index.vue: el directorio', () => {
 
   it('el tope de precio dice que es en dólares y por qué', () => {
     expect(filtersSrc).toContain('label="Precio en US$"')
-    expect(indexSrc).toContain('única escala')
+    expect(indexSrc).toContain('<DirectoryUsdFilterNote')
   })
 
   it('cada aviso se imprime en SU moneda, no convertido', () => {

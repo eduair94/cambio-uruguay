@@ -160,10 +160,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
             />
           </div>
         </div>
-        <p class="price-note">
-          El filtro de precio va en dólares: es la única escala en la que un aviso en pesos y uno en
-          dólares se pueden comparar. Cada aviso se muestra en su propia moneda.
-        </p>
+        <DirectoryUsdFilterNote />
 
         <!-- Lo de la búsqueda anterior se atenúa mientras llega la nueva (mismo arreglo que autos). -->
         <div v-if="searching && !payload.items.length" class="motos-grid mb-4">
@@ -812,12 +809,6 @@ useHead(() => ({
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 16px;
   }
-}
-.price-note {
-  margin: 0 0 12px;
-  font-size: 0.8rem;
-  max-width: 72ch;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .market-grid {
   display: grid;

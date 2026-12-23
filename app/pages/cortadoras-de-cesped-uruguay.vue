@@ -180,11 +180,9 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
             @update:model-value="value => update({ ...query, orden: value, pagina: 1 })"
           />
         </div>
-        <p class="price-note" :class="{ 'price-note--list': !sortNote }">
-          El filtro de precio va en dólares: es la única escala en la que un aviso en pesos y uno en
-          dólares se pueden comparar. Cada aviso se muestra en su propia moneda.
-          <template v-if="sortNote">{{ sortNote }}</template>
-        </p>
+        <DirectoryUsdFilterNote
+          ><template v-if="sortNote">{{ sortNote }}</template></DirectoryUsdFilterNote
+        >
 
         <DirectoryUnavailableNotice :review="review" />
         <DirectoryHiddenNotice
@@ -736,9 +734,8 @@ useHead(() => ({
 @media (max-width: 599px) {
   .cc-tiles.is-folded > :nth-child(n + 3),
   .price-note--tiles.is-folded,
-  /* El H1, los botones y los filtros puestos ya lo dicen; el panel dice que el precio va en USD. */
-  .results-kind,
-  .price-note--list {
+  /* El H1, los botones y los filtros puestos ya lo dicen. */
+  .results-kind {
     display: none;
   }
   /* Sin ícono, los tres tipos entran en un renglón. */

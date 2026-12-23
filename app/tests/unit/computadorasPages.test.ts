@@ -105,7 +105,7 @@ describe('index.vue: el directorio', () => {
 
   it('dice que los precios son pedidos y que el filtro de precio va en dólares', () => {
     expect(indexSrc).toContain('no precios de venta cerrados')
-    expect(indexSrc).toContain('única escala')
+    expect(indexSrc).toContain('<DirectoryUsdFilterNote')
     expect(filtersSrc).toContain('label="Precio en US$"')
   })
 

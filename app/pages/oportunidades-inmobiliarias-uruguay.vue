@@ -754,7 +754,8 @@ useHead(() => ({
   gap: 0 20px;
   margin-top: 8px;
 }
-.opportunities a {
+/* Un botón que es enlace conserva su color: «IA» salía azul sobre azul. */
+.opportunities a:where(:not(.v-btn)) {
   color: rgb(var(--v-theme-link));
 }
 .opportunities__intro-links a {
@@ -1009,6 +1010,7 @@ useHead(() => ({
     border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   }
   .opportunities__controls :deep(.v-btn) {
+    text-transform: none;
     height: 44px;
     min-height: 44px;
     letter-spacing: 0;
