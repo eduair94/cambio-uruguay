@@ -23,6 +23,7 @@
     "credit": "Foton publicerade den"
   },
   "sectionNav": {
+    "label": "På den här sidan",
     "all": "Alla",
     "count": "{n} av {total}",
     "total": "{total} avsnitt",

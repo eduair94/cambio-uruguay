@@ -23,6 +23,7 @@
     "credit": "รูปภาพที่เผยแพร่เมื่อ"
   },
   "sectionNav": {
+    "label": "ในหน้านี้",
     "all": "ทั้งหมด",
     "count": "{n} ของ {total}",
     "total": "{total} ส่วน",

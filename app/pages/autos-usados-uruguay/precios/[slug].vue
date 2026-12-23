@@ -63,7 +63,7 @@
         </VAlert>
       </header>
 
-      <ListingSectionNav :items="sections" label="En esta ficha" top-label="Resumen" class="mb-8" />
+      <ListingSectionNav :items="sections" top-label="Resumen" class="mb-8" />
 
       <section v-if="data.market.years.length" class="mb-8">
         <h2 id="por-anio" class="cu-block-title mb-4">Precio por año</h2>

@@ -20,6 +20,7 @@
   "photoViewer.fewerPhotos": "511a432a",
   "photoViewer.morePhotos": "648add06",
   "photoViewer.credit": "1acc68a7",
+  "sectionNav.label": "01e78f47",
   "sectionNav.all": "75afe364",
   "sectionNav.count": "4a099ba8",
   "sectionNav.total": "31510999",
@@ -1761,6 +1762,7 @@
   "nav.jobProgrammes": "0bb780c2",
   "nav.shelterHelp": "f19f3b2d",
   "nav.touristRentalRegistry": "b80c9518",
+  "nav.antelPlans": "beb45dcb",
   "nav.studyGrants": "8fee5291",
   "sitemapPage.h1": "70d737d9",
   "sitemapPage.intro": "d1c49dd8",
@@ -2372,6 +2374,5 @@
   "advancedGuide.table.title": "3a108ba8",
   "advancedGuide.table.desc": "ae75e41c",
   "advancedGuide.share.title": "48ace757",
-  "advancedGuide.share.desc": "a64bfe2f",
-  "nav.antelPlans": "beb45dcb"
+  "advancedGuide.share.desc": "a64bfe2f"
 }

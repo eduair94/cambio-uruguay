@@ -23,6 +23,7 @@
     "credit": "الصور المنشورة على"
   },
   "sectionNav": {
+    "label": "في هذه الصفحة",
     "all": "الكل",
     "count": "{n} من {total}",
     "total": "الأقسام: {total}",

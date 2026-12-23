@@ -23,6 +23,7 @@
     "credit": "Fotók közzétéve:"
   },
   "sectionNav": {
+    "label": "Ezen az oldalon",
     "all": "Minden",
     "count": "{n} / {total}",
     "total": "{total} szakasz",

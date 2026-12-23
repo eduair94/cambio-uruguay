@@ -222,7 +222,7 @@ describe('SectionNav', () => {
       document.body.append(target)
     }
     const app = createApp({
-      render: () => h(nav, { items, label: 'En esta ficha', topLabel: 'Fotos y precio' }),
+      render: () => h(nav, { items, topLabel: 'Fotos y precio' }),
     })
     registerStubs(app)
     const slot = (tag: string) =>
@@ -263,10 +263,10 @@ describe('SectionNav', () => {
     expect(links.map(link => link.getAttribute('title'))).toEqual(
       items.map(item => item.note ?? null)
     )
-    // «En esta ficha» y «7 secciones» son dos textos: juntos no estaban en ninguna traducción.
+    // «En esta página» y «7 secciones» son dos textos: juntos no estaban en ninguna traducción.
     const parts = [...host.querySelectorAll('.listing-section-nav__count > span')]
     expect(parts.map(part => part.textContent)).toEqual([
-      'En esta ficha',
+      'En esta página',
       `${items.length} secciones`,
     ])
   })

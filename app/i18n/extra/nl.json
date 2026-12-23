@@ -23,6 +23,7 @@
     "credit": "Foto's gepubliceerd op"
   },
   "sectionNav": {
+    "label": "Op deze pagina",
     "all": "Alle",
     "count": "{n} van {total}",
     "total": "{total} secties",

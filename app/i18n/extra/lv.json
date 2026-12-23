@@ -23,6 +23,7 @@
     "credit": "Fotoattēli publicēti"
   },
   "sectionNav": {
+    "label": "Šajā lapā",
     "all": "Visi",
     "count": "{n} no {total}",
     "total": "Sadaļas: {total}",

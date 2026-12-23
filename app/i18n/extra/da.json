@@ -23,6 +23,7 @@
     "credit": "Billeder udgivet den"
   },
   "sectionNav": {
+    "label": "På denne side",
     "all": "Alle",
     "count": "{n} af {total}",
     "total": "{total} afsnit",

@@ -57,12 +57,7 @@
           />
         </div>
       </header>
-      <ListingSectionNav
-        :items="sections"
-        :label="t('onThisPage')"
-        :top-label="t('topShort')"
-        class="sale-detail__nav"
-      />
+      <ListingSectionNav :items="sections" :top-label="t('topShort')" class="sale-detail__nav" />
       <div class="sale-detail__layout">
         <div class="sale-detail__main">
           <PropertySalesGallery

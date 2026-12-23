@@ -23,6 +23,7 @@
     "credit": "Kuvat julkaistu"
   },
   "sectionNav": {
+    "label": "Tällä sivulla",
     "all": "Kaikki",
     "count": "{n} / {total}",
     "total": "{total} osiota",

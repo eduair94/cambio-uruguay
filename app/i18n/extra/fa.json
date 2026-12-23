@@ -23,6 +23,7 @@
     "credit": "عکس‌های منتشر شده در"
   },
   "sectionNav": {
+    "label": "در این صفحه",
     "all": "همه",
     "count": "{n} از {total}",
     "total": "{total} بخش",

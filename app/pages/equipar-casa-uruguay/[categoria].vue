@@ -19,7 +19,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
       </p>
     </header>
 
-    <ListingSectionNav :items="sections" label="En esta página" top-label="Resumen" class="mt-6" />
+    <ListingSectionNav :items="sections" top-label="Resumen" class="mt-6" />
 
     <!-- ── Cuánto sale, por tamaño ────────────────────────────────────────── -->
     <section class="catalog-section" aria-labelledby="variantes-title">

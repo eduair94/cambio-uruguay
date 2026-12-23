@@ -71,7 +71,7 @@ describe('el texto de la interfaz sale del código, no de una página dibujada',
   it('en el sitio: los textos del índice de una ficha que sólo existen en el navegador', () => {
     const page = readFileSync(join(APP, 'pages/couriers-uruguay/[courier].vue'), 'utf8')
     expect(texts(componentText(page))).toEqual(
-      expect.arrayContaining(['En esta ficha', 'Tu envío', 'Cuánto sale, según el peso'])
+      expect.arrayContaining(['Resumen', 'Tu envío', 'Cuánto sale, según el peso'])
     )
   })
 })

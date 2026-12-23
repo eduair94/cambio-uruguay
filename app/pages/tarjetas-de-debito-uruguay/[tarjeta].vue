@@ -53,12 +53,7 @@
             </div>
           </header>
 
-          <ListingSectionNav
-            :items="sections"
-            label="En esta ficha"
-            top-label="Resumen"
-            class="mb-8"
-          />
+          <ListingSectionNav :items="sections" top-label="Resumen" class="mb-8" />
 
           <!-- What it costs abroad, field by field -->
           <section class="mb-8" aria-labelledby="tarjeta-costos">

@@ -23,6 +23,7 @@
     "credit": "Fotografije objavljene na"
   },
   "sectionNav": {
+    "label": "Na tej strani",
     "all": "Vse",
     "count": "{n} od {total}",
     "total": "Razdelki: {total}",

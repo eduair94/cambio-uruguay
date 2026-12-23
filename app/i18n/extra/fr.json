@@ -23,6 +23,7 @@
     "credit": "Photos publiées sur"
   },
   "sectionNav": {
+    "label": "Sur cette page",
     "all": "Tous",
     "count": "{n} de {total}",
     "total": "{total} sections",

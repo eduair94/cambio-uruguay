@@ -23,6 +23,7 @@
     "credit": "תמונות שפורסמו ב"
   },
   "sectionNav": {
+    "label": "בעמוד זה",
     "all": "כֹּל",
     "count": "{n} של {total}",
     "total": "{total} חלקים",

@@ -23,6 +23,7 @@
     "credit": "게시된 사진"
   },
   "sectionNav": {
+    "label": "이 페이지에서",
     "all": "모두",
     "count": "{n} / {total}",
     "total": "섹션 {total}개",

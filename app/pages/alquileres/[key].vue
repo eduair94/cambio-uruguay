@@ -896,12 +896,7 @@ useHead(() => ({
           />
         </header>
         <PropertyGallery :property="property" class="rental-page__gallery" />
-        <ListingSectionNav
-          :items="sections"
-          :label="t('onThisPage')"
-          :top-label="t('topShort')"
-          class="rental-page__nav"
-        />
+        <ListingSectionNav :items="sections" :top-label="t('topShort')" class="rental-page__nav" />
         <section class="rental-page__section" aria-labelledby="rental-facts-title">
           <h2 id="rental-facts-title" class="cu-block-title">{{ t('features') }}</h2>
           <p v-if="uncertainData" class="rental-page__note">

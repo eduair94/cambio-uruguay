@@ -23,6 +23,7 @@
     "credit": "照片已发布"
   },
   "sectionNav": {
+    "label": "本页",
     "all": "全部",
     "count": "{n} / {total}",
     "total": "{total} 个部分",

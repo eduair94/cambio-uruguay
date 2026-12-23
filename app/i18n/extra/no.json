@@ -23,6 +23,7 @@
     "credit": "Bilder publisert på"
   },
   "sectionNav": {
+    "label": "På denne siden",
     "all": "Alle",
     "count": "{n} av {total}",
     "total": "{total} seksjoner",

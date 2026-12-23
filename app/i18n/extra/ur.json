@@ -23,6 +23,7 @@
     "credit": "پر شائع ہونے والی تصاویر"
   },
   "sectionNav": {
+    "label": "اس صفحہ پر",
     "all": "تمام",
     "count": "{n} / {total}",
     "total": "{total} حصے",

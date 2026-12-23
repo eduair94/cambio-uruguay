@@ -146,12 +146,7 @@
         </div>
       </div>
 
-      <ListingSectionNav
-        :items="sections"
-        label="En esta ficha"
-        top-label="Fotos y precio"
-        class="car-page__nav"
-      />
+      <ListingSectionNav :items="sections" top-label="Fotos y precio" class="car-page__nav" />
 
       <div class="car-page__sections">
         <!-- Sólo si hay algo que decir del precio: vacía, dejaba 80 px en blanco bajo el índice. -->

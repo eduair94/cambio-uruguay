@@ -22,11 +22,15 @@
   La respuesta de cada entrada va también en el `title` de su enlace: se lee al pasar el mouse, y es
   lo único que el traductor nocturno puede ver (lee el HTML, y la lista cerrada no está ahí).
 
-  Uso: <ListingSectionNav :items="sections" label="En esta ficha" top-label="Fotos y precio" />
+  Uso: <ListingSectionNav :items="sections" top-label="Fotos y precio" />
   (`ListingSection` en utils/listingSections.ts).
 -->
 <template>
-  <nav v-if="items.length > 1" class="listing-section-nav d-print-none" :aria-label="label">
+  <nav
+    v-if="items.length > 1"
+    class="listing-section-nav d-print-none"
+    :aria-label="t('sectionNav.label')"
+  >
     <div class="listing-section-nav__row">
       <div
         ref="track"
@@ -72,7 +76,7 @@
       >
         <span class="listing-section-nav__where">
           <span class="listing-section-nav__count">
-            <span>{{ label }}</span> ·
+            <span>{{ t('sectionNav.label') }}</span> ·
             <span>{{
               active
                 ? t('sectionNav.count', { n: current + 1, total: items.length })
@@ -102,7 +106,7 @@
     >
       <VCard class="listing-section-nav__sheet">
         <DialogHeader
-          :title="label"
+          :title="t('sectionNav.label')"
           :title-id="titleId"
           :close-label="t('sectionNav.close')"
           class="listing-section-nav__head"
@@ -157,7 +161,6 @@ import { scrollToPageTop } from '~/utils/paginationScroll'
 
 const props = defineProps<{
   items: readonly ListingSection[]
-  label: string
   /** El primer renglón de la lista: lo que hay arriba de todo. Sin esto no hay cómo volver ahí. */
   topLabel?: string
 }>()
