@@ -48,7 +48,9 @@ function withLock(task) {
   }
   if (!acquired) throw new Error('no se pudo reservar el contador de El País')
   writeFileSync(`${lock}.time`, String(Date.now()))
-  try { return task() } finally { rmSync(lock, { recursive: true, force: true }) }
+  try { return task() } finally {
+    try { rmSync(lock, { recursive: true, force: true }) } finally { rmSync(`${lock}.time`, { force: true }) }
+  }
 }
 
 function writeCurrent(value) {
