@@ -59,49 +59,53 @@
                before any chart or selector. Suppressed entirely when the payload is incomplete: a
                finance page states no rate rather than a partial one. -->
           <template v-if="answerFacts && !isBcu">
-            <dl class="cu-hist__now" data-testid="history-now">
-              <div>
-                <dt>{{ tx('sellsAt') }}</dt>
-                <dd>$ {{ formatRate(answerFacts.sell, localeTag) }}</dd>
-              </div>
-              <div>
-                <dt>{{ tx('buysAt') }}</dt>
-                <dd>$ {{ formatRate(answerFacts.buy, localeTag) }}</dd>
-              </div>
-            </dl>
-            <p class="cu-hist__soft" data-testid="history-move">
-              {{ moveSentence }}
-              <strong v-if="!quoteIsFromToday" class="cu-hist__stale">
-                {{ tx('stale', { date: asOfDate }) }}
-              </strong>
-            </p>
-            <!-- Quien busca «cotización brou» quiere los dos precios del banco, no elegir uno: el
-                 que no se está mirando va en una línea, del mismo día y sin tocar nada. -->
-            <p
-              v-for="other in otherQuotes"
-              :key="other.type"
-              class="cu-hist__soft"
-              data-testid="history-other-series"
-            >
-              {{
-                tx('otherSeries', {
-                  channel: seriesLabel(other.type),
-                  sell: formatRate(other.sell, localeTag),
-                  buy: formatRate(other.buy, localeTag),
-                })
-              }}
-            </p>
-            <!-- Las demás monedas de la casa están en su página de marca, y el enlace estaba sólo
-                 al pie, quince pantallas más abajo. Sólo con precio de hoy: sin él la página de
-                 marca puede no existir (ver `brandHubPath`) y «hoy» sería mentira. -->
-            <NuxtLink
-              v-if="quoteIsFromToday"
-              :to="localePath(brandHubPath)"
-              class="cu-hist__link cu-link"
-              data-testid="history-all-rates"
-            >
-              {{ tx('allRates', { origin: exchangeHouseName }) }}
-            </NuxtLink>
+            <!-- Un solo bloque: los precios y sus renglones van juntos, y el gráfico entra en la
+                 primera pantalla del teléfono (tests/e2e/historico-detail-tabs.spec.ts). -->
+            <div class="cu-hist__quote">
+              <dl class="cu-hist__now" data-testid="history-now">
+                <div>
+                  <dt>{{ tx('sellsAt') }}</dt>
+                  <dd>$ {{ formatRate(answerFacts.sell, localeTag) }}</dd>
+                </div>
+                <div>
+                  <dt>{{ tx('buysAt') }}</dt>
+                  <dd>$ {{ formatRate(answerFacts.buy, localeTag) }}</dd>
+                </div>
+              </dl>
+              <p class="cu-hist__soft" data-testid="history-move">
+                {{ moveSentence }}
+                <strong v-if="!quoteIsFromToday" class="cu-hist__stale">
+                  {{ tx('stale', { date: asOfDate }) }}
+                </strong>
+              </p>
+              <!-- Quien busca «cotización brou» quiere los dos precios del banco, no elegir uno: el
+                   que no se está mirando va en una línea, del mismo día y sin tocar nada. -->
+              <p
+                v-for="other in otherQuotes"
+                :key="other.type"
+                class="cu-hist__soft"
+                data-testid="history-other-series"
+              >
+                {{
+                  tx('otherSeries', {
+                    channel: seriesLabel(other.type),
+                    sell: formatRate(other.sell, localeTag),
+                    buy: formatRate(other.buy, localeTag),
+                  })
+                }}
+              </p>
+              <!-- Las demás monedas de la casa están en su página de marca, y el enlace estaba sólo
+                   al pie, quince pantallas más abajo. Sólo con precio de hoy: sin él la página de
+                   marca puede no existir (ver `brandHubPath`) y «hoy» sería mentira. -->
+              <NuxtLink
+                v-if="quoteIsFromToday"
+                :to="localePath(brandHubPath)"
+                class="cu-hist__link cu-link"
+                data-testid="history-all-rates"
+              >
+                {{ tx('allRates', { origin: exchangeHouseName }) }}
+              </NuxtLink>
+            </div>
           </template>
 
           <template v-if="isBcu">
@@ -2086,6 +2090,10 @@ useHead(() => ({
   gap: 16px;
   min-width: 0;
 }
+.cu-hist__quote {
+  display: grid;
+  gap: 8px;
+}
 .cu-hist__panel {
   padding-top: 16px;
   scroll-margin-top: 80px;
@@ -2150,6 +2158,10 @@ useHead(() => ({
   align-items: center;
   justify-self: start;
   min-height: 44px;
+}
+/* Sus 44 px de toque ya traen aire arriba y abajo del texto. */
+.cu-hist__quote > .cu-hist__link {
+  margin-block: -8px;
 }
 .cu-hist__link:hover {
   text-decoration: var(--cu-link-hover, underline);

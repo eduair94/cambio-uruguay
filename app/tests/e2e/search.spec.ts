@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
+import { MENU_PICKS } from '../../utils/sectionPicks'
+import { NAV_SECTIONS } from '../../utils/siteNav'
+import { SECTION_SLUGS } from '../../utils/sitePages'
 
 test.setTimeout(120_000)
 
@@ -268,7 +271,9 @@ test('/mapa-del-sitio links the pages that used to be orphaned', async ({ page }
   expect(await body.locator('a[href^="/casa/"]').count()).toBeGreaterThanOrEqual(40)
 })
 
-test('the mobile drawer exposes every section, including the desktop-only pages', async ({
+// The drawer stopped listing every page on 2026-12-08 (#717): each topic shows its key pages and a
+// link to its own page, /paginas/<tema>, which lists them all.
+test('the mobile drawer leads to every topic, including the desktop-only pages', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -286,12 +291,26 @@ test('the mobile drawer exposes every section, including the desktop-only pages'
   // Sections are collapsed; the links exist in the DOM regardless.
   for (const route of [
     '/mapa', // was desktop-only
-    '/estado', // was desktop-only
     '/prestamos-uruguay', // was footer-only
     '/inversiones-uruguay', // was footer-only
     '/preguntas-frecuentes', // was orphaned
-    '/dolar/records', // was orphaned
   ]) {
     await expect(drawer.locator(`a[href="${route}"]`)).toHaveCount(1)
+  }
+  // A topic that fits whole in the drawer shows every page and needs no link to see them all.
+  for (const { id, entries } of NAV_SECTIONS) {
+    const pages = entries.flatMap(entry => (entry.to ? [entry.to as string] : []))
+    const expected = pages.length > MENU_PICKS ? [`/paginas/${SECTION_SLUGS[id]}`] : pages
+    for (const href of expected) {
+      await expect(drawer.locator(`a[href="${href}"]`), `${id}: ${href}`).not.toHaveCount(0)
+    }
+  }
+  // Pages that are nobody's key page stay one step away, on their topic's page.
+  for (const [id, route] of [
+    ['market', '/dolar/records'], // was orphaned
+    ['houses', '/estado'], // was desktop-only
+  ] as const) {
+    const topic = await page.request.get(`/paginas/${SECTION_SLUGS[id]}`)
+    expect(await topic.text(), route).toContain(`href="${route}"`)
   }
 })

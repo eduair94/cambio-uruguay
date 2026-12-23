@@ -275,9 +275,12 @@ test('en la tarjeta del teléfono nada se pisa ni se sale del recorte', async ({
   const original = card.locator('[data-cta="rental-card-offer"]')
   await expect(original).toHaveAttribute('rel', 'noopener noreferrer nofollow')
   await expect(original).toHaveAttribute('target', '_blank')
-  // Tocar la tarjeta fuera de los botones y de la foto abre la ficha.
+  // Tocar la tarjeta fuera de los botones y de la foto abre la vista rápida, sin salir de la lista
+  // (#747, 11/12/2026); la ficha completa está a un toque de ahí.
   await card.click({ position: { x: edge.width - 24, y: photo.height + 40 } })
-  await expect(page).toHaveURL(/\/alquileres\//)
+  await expect(page.locator('.quick-view')).toBeVisible()
+  await expect(page.getByTestId('quick-view-detail')).toHaveAttribute('href', /\/alquileres\//)
+  expect(page.url()).toBe(listUrl)
 })
 
 test('un contenedor de auto ads no puede centrar la ficha', async ({ page }) => {

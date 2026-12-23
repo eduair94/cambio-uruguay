@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { moreMenuPanel, openMoreMenu } from './support/navMenu'
 
 // The «Más» panel and the phone drawer, organized by topic (2026-12-08). Until that day «Más»
 // printed all 283 non-primary pages at once; now a rail of 17 topics and the chosen topic's key
@@ -35,18 +36,7 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: `test-results/nav-menu/${name}.png` })
 }
 
-const panel = (page: Page) => page.locator('.nav-more')
 const tab = (page: Page, id: string) => page.locator(`#nav-more-tab-${id}`)
-
-/** Opens «Más». Retried as a whole: a click that lands before hydration is lost. */
-async function openMore(page: Page) {
-  const button = page.locator('nav.primary-nav').getByRole('button', { name: /Más/ })
-  await expect(button).toBeVisible({ timeout: 60_000 })
-  await expect(async () => {
-    if (!(await panel(page).isVisible())) await button.click()
-    await expect(panel(page)).toBeVisible({ timeout: 2_000 })
-  }).toPass({ timeout: 30_000 })
-}
 
 async function expectInViewport(page: Page, locator: Locator) {
   const box = (await locator.boundingBox())!
@@ -65,8 +55,8 @@ for (const width of [1280, 1440, 1920]) {
       page,
     }) => {
       await visit(page, '/alquileres-uruguay')
-      await openMore(page)
-      await expectInViewport(page, panel(page))
+      await openMoreMenu(page)
+      await expectInViewport(page, moreMenuPanel(page))
 
       // The reader is in «Vivienda»: the panel opens there, the current page marked.
       await expect(tab(page, 'housing')).toHaveAttribute('aria-selected', 'true')
@@ -86,12 +76,12 @@ for (const width of [1280, 1440, 1920]) {
       await expect(pane.locator('.nav-more__title')).toHaveText('Autos y transporte')
 
       // Crossing the rail toward the pane does not flip the topic under the pointer.
-      await expect(panel(page)).toBeVisible()
+      await expect(moreMenuPanel(page)).toBeVisible()
 
       // A key page navigates client-side and closes the panel.
       await pane.locator('a[href="/motos-usadas-uruguay"]').click()
       await expect(page).toHaveURL(/\/motos-usadas-uruguay$/)
-      await expect(panel(page)).toBeHidden()
+      await expect(moreMenuPanel(page)).toBeHidden()
     })
   })
 }
@@ -101,7 +91,7 @@ test.describe('desktop keyboard and dark theme', () => {
 
   test('arrow keys move along the rail; Escape closes', async ({ page }) => {
     await visit(page, '/dolar-hoy', 'dark')
-    await openMore(page)
+    await openMoreMenu(page)
     // «Dólar hoy» is in the bar, its topic is «Cotización y mercado».
     await expect(tab(page, 'market')).toHaveAttribute('aria-selected', 'true')
     await tab(page, 'market').focus()
@@ -117,12 +107,12 @@ test.describe('desktop keyboard and dark theme', () => {
     await expect(page.locator('#nav-more-panel .nav-more__pick').first()).toBeFocused()
     await shot(page, 'desktop-1440-dark-market')
     await page.keyboard.press('Escape')
-    await expect(panel(page)).toBeHidden()
+    await expect(moreMenuPanel(page)).toBeHidden()
   })
 
   test('«Ver las N páginas» opens the topic page, ordered by attention', async ({ page }) => {
     await visit(page, '/factura-de-ute-uruguay')
-    await openMore(page)
+    await openMoreMenu(page)
     await expect(tab(page, 'claims')).toHaveAttribute('aria-selected', 'true')
     await page.locator('#nav-more-panel .nav-more__all').click()
     await expect(page).toHaveURL(/\/paginas\/servicios-y-reclamos$/)
@@ -140,8 +130,8 @@ test.describe('short desktop window', () => {
     page,
   }) => {
     await visit(page, '/')
-    await openMore(page)
-    await expectInViewport(page, panel(page))
+    await openMoreMenu(page)
+    await expectInViewport(page, moreMenuPanel(page))
     await tab(page, 'site').scrollIntoViewIfNeeded()
     await tab(page, 'site').click()
     await expect(tab(page, 'site')).toHaveAttribute('aria-selected', 'true')
@@ -155,10 +145,10 @@ test.describe('touch screen at desktop width', () => {
 
   test('a tap selects a topic and keeps the panel open', async ({ page }) => {
     await visit(page, '/')
-    await openMore(page)
+    await openMoreMenu(page)
     await tab(page, 'work').tap()
     await expect(tab(page, 'work')).toHaveAttribute('aria-selected', 'true')
-    await expect(panel(page)).toBeVisible()
+    await expect(moreMenuPanel(page)).toBeVisible()
     await expect(page.locator('#nav-more-panel .nav-more__title')).toHaveText(
       'Trabajo, sueldo y BPS'
     )

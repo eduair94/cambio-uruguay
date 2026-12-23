@@ -136,14 +136,12 @@ test.describe('theme switcher', () => {
     expect(overflowingLinks).toEqual([])
     // On a phone the directory is a closed Vuetify accordion: open a section, then its links
     // (the picked pages and "see all", utils/footerNav.ts) take focus inside the viewport.
-    await footer
-      .locator('.cu-footer__panel-title', { hasText: 'Vivienda, consumo y protección' })
-      .click()
+    await footer.locator('.cu-footer__panel-title', { hasText: /^\s*Vivienda\s*$/ }).click()
     const rentalsLink = footer.locator('a.cu-footer__link[href="/alquileres-uruguay"]')
     await rentalsLink.focus()
     await expect(rentalsLink).toBeFocused()
     await expect(rentalsLink).toBeInViewport()
-    const seeAll = footer.locator('a.cu-footer__more[href="/paginas/precios-y-productos"]')
+    const seeAll = footer.locator('a.cu-footer__more[href="/paginas/vivienda"]')
     await expect(seeAll).toBeVisible()
     expect(await footer.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(
       true
