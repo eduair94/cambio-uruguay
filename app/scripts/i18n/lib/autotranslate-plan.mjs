@@ -32,13 +32,14 @@ export function familyOf(path) {
 }
 
 /**
- * The source files whose text the interface prints, and the priority of that text: what every page
- * can show (components, layouts, pages) before the editorial families, the long copy of utils/
- * after all of them, since most of it is already read from the pages. `null` = not Spanish copy.
+ * The source files whose text the interface prints, and the priority of that text: what a page
+ * shows after a click (components, layouts, pages) after the editorial pages and before the
+ * directories, since a page without its text is not served in the language at all; the long copy
+ * of utils/ after every page, since most of it is already read from them. `null` = not Spanish copy.
  */
 export function interfaceTier(file) {
   if (/(?:^|\/)(?:[^/]*(?:En|Pt)|linkedinPosts|tweet[^/]*|social[^/]*)\.ts$/.test(file)) return null
-  if (/^(?:components|layouts|pages)\/.*\.vue$/.test(file)) return -1
+  if (/^(?:components|layouts|pages)\/.*\.vue$/.test(file)) return 3.5
   if (/^(?:composables|utils)\/.*\.ts$/.test(file)) return 8
   return null
 }
@@ -114,7 +115,7 @@ export function isCoreOnlyGroup(group) {
 /**
  * The job's translation order: one group per family (reserved pages after every family, since
  * they cannot be announced before their window closes), each with the hashes it is the first to
- * need. `pages` come sorted by priority; a hash shared by several families goes to the first.
+ * need: a hash shared by several families goes to the one that is translated first.
  *
  * Pages that are served translated only in English and Portuguese (`isCoreOnly`, from
  * utils/autoTranslate.ts `isCoreLocalesOnly`) form groups of their own and are read after every
@@ -129,10 +130,11 @@ export function isCoreOnlyGroup(group) {
 export function translationGroups(pages, isReserved, isCoreOnly = () => false) {
   const groups = new Map()
   const seen = new Set()
-  const ordered = [
-    ...pages.filter(page => !isCoreOnly(page._id)),
-    ...pages.filter(page => isCoreOnly(page._id)),
-  ]
+  const turn = page => [isCoreOnly(page._id), isReserved(page._id), page.tier ?? 9].map(Number)
+  const ordered = pages
+    .map(page => ({ page, turn: turn(page) }))
+    .sort((a, b) => a.turn[0] - b.turn[0] || a.turn[1] - b.turn[1] || a.turn[2] - b.turn[2])
+    .map(({ page }) => page)
   for (const page of ordered) {
     const key = `${isReserved(page._id) ? 1 : 0}:${page.tier ?? 9}${isCoreOnly(page._id) ? CORE_ONLY : ''}`
     if (!groups.has(key)) groups.set(key, [])

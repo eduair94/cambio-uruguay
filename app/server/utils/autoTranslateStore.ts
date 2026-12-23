@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import mongoose from 'mongoose'
-import { AUTO_TRANSLATE_THRESHOLD, servedTranslations } from '../../utils/autoTranslate'
+import { pageLocales, servedTranslations } from '../../utils/autoTranslate'
 import { connectDb } from './db'
 
 /**
@@ -12,7 +12,8 @@ import { connectDb } from './db'
  *
  * - `autotranslations`: `{ _id: '<locale>|<hash>', t }`, one stored translation per segment.
  * - `autotranslationpages`: `{ _id: '<spanish path>', cov: { en: 0.97, … } }`, the share of the
- *   page's Spanish text that has a translation, per locale.
+ *   page's Spanish text that has a translation, per locale; and `reached`, the locales it was
+ *   ever translated into, which it keeps while its new text waits (utils `pageLocales`).
  * - `autotranslationconfig` `{ _id: 'embargo', routes }`: routes of docs/seo/experiments.json
  *   still inside their 28-day window. Their pages are translated but keep their canonical and
  *   their hreflang as they were, so the measurement is not contaminated.
@@ -29,8 +30,14 @@ const PAGE_TTL = 10 * 60 * 1000
 // cache around 30 MB at its fullest.
 const MAX_CACHED = 150_000
 
+/** What `autotranslationpages` says about a page's languages. */
+interface PageState {
+  cov?: Record<string, number>
+  reached?: string[]
+}
+
 const translationCache = new Map<string, { text: string | null; at: number }>()
-const pageCache = new Map<string, { coverage: Record<string, number>; at: number }>()
+const pageCache = new Map<string, { page: PageState; at: number }>()
 let embargoCache: { routes: string[]; at: number } | null = null
 
 interface LocalFile {
@@ -121,30 +128,30 @@ export async function lookupTranslations(
   return found
 }
 
-/** Share of the page's Spanish text with a translation, per locale (0..1). */
-export async function pageCoverage(path: string): Promise<Record<string, number>> {
+/** The page's coverage and the locales it has reached; empty when nothing is known about it. */
+async function pageState(path: string): Promise<PageState> {
   const cached = pageCache.get(path)
-  if (cached && Date.now() - cached.at < PAGE_TTL) return cached.coverage
-  let coverage: Record<string, number> = {}
+  if (cached && Date.now() - cached.at < PAGE_TTL) return cached.page
+  let page: PageState = {}
   const local = readLocalFile()
   if (local) {
-    coverage = local.pages?.[path] ?? {}
+    page = { cov: local.pages?.[path] }
   } else {
     const docs = await collection('autotranslationpages')
     if (docs) {
       try {
-        const row = (await docs.findOne({ _id: path } as never, { projection: { cov: 1 } })) as {
-          cov?: Record<string, number>
-        } | null
-        coverage = row?.cov ?? {}
+        const row = await docs.findOne({ _id: path } as never, {
+          projection: { cov: 1, reached: 1 },
+        })
+        page = (row as PageState | null) ?? {}
       } catch {
-        return cached?.coverage ?? {}
+        return cached?.page ?? {}
       }
     }
   }
   if (pageCache.size > 20_000) pageCache.clear()
-  pageCache.set(path, { coverage, at: Date.now() })
-  return coverage
+  pageCache.set(path, { page, at: Date.now() })
+  return page
 }
 
 /**
@@ -153,13 +160,8 @@ export async function pageCoverage(path: string): Promise<Record<string, number>
  * the redirect, the language menu, the client lookup and the sitemap all agree).
  */
 export async function translatedLocales(path: string): Promise<string[]> {
-  const coverage = await pageCoverage(path)
-  return servedTranslations(
-    path,
-    Object.entries(coverage)
-      .filter(([, share]) => share >= AUTO_TRANSLATE_THRESHOLD)
-      .map(([locale]) => locale)
-  )
+  const page = await pageState(path)
+  return servedTranslations(path, pageLocales(page))
 }
 
 /** A page is asked about at most this often, by each worker. */
@@ -208,7 +210,7 @@ export async function allTranslatedPages(): Promise<Map<string, string[]>> {
   if (!local && allPagesCache && Date.now() - allPagesCache.at < PAGE_TTL) {
     return allPagesCache.pages
   }
-  const rows: Array<{ _id: string; cov?: Record<string, number> }> = []
+  const rows: Array<{ _id: string } & PageState> = []
   if (local) {
     for (const [path, cov] of Object.entries(local.pages ?? {})) rows.push({ _id: path, cov })
   } else {
@@ -217,10 +219,9 @@ export async function allTranslatedPages(): Promise<Map<string, string[]>> {
     if (!docs) return allPagesCache?.pages ?? new Map()
     try {
       rows.push(
-        ...((await docs.find({}, { projection: { cov: 1 } }).toArray()) as unknown as Array<{
-          _id: string
-          cov?: Record<string, number>
-        }>)
+        ...((await docs
+          .find({}, { projection: { cov: 1, reached: 1 } })
+          .toArray()) as unknown as typeof rows)
       )
     } catch {
       return allPagesCache?.pages ?? new Map()
@@ -228,12 +229,7 @@ export async function allTranslatedPages(): Promise<Map<string, string[]>> {
   }
   const out = new Map<string, string[]>()
   for (const row of rows) {
-    const locales = servedTranslations(
-      row._id,
-      Object.entries(row.cov ?? {})
-        .filter(([, share]) => share >= AUTO_TRANSLATE_THRESHOLD)
-        .map(([locale]) => locale)
-    )
+    const locales = servedTranslations(row._id, pageLocales(row))
     if (locales.length) out.set(row._id, locales)
   }
   if (!local) allPagesCache = { pages: out, at: Date.now() }
