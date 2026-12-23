@@ -54,7 +54,7 @@ export const SOURCE_LABEL: Record<string, string> = {
   alquileresuy: "alquileres.uy",
 };
 
-export const RENTAL_SORTS = ["recientes", "precio", "precio-desc", "total", "precio-m2", "metros", "baja", "distancia"] as const;
+export const RENTAL_SORTS = ["recientes", "oportunidad", "precio", "precio-desc", "total", "precio-m2", "metros", "baja", "distancia"] as const;
 
 /** Neighbourhood-quality filters: the zone must rank well on that public-data layer. */
 export const NEIGHBORHOOD_QUALITY = ["denuncias", "agua", "luz", "saneamiento", "limpieza", "alumbrado"] as const;

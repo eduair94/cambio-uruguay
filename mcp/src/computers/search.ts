@@ -84,6 +84,7 @@ export interface ComputerSearchInput {
 
 export const COMPUTER_SORTS: Record<string, { value: string; label: string }> = {
   recent: { value: "recientes", label: "más recientes" },
+  opportunity: { value: "oportunidad", label: "mejor oportunidad" },
   price_asc: { value: "precio_asc", label: "más baratas" },
   price_desc: { value: "precio_desc", label: "más caras" },
   best_value: { value: "relacion", label: "mejor precio contra su referencia" },
@@ -116,7 +117,8 @@ export function computerSearchParams(input: ComputerSearchInput): Record<string,
     sinFallas: input.noDeclaredFaults,
     oportunidad: input.onlyOpportunities,
     dias: stepUp(input.sinceDays, STEPS.sinceDays),
-    orden: input.sort && input.sort !== "recent" ? COMPUTER_SORTS[input.sort]?.value : undefined,
+    // The directory opens with the best opportunities: this tool's own default always travels.
+    orden: COMPUTER_SORTS[input.sort ?? "recent"]?.value,
     pagina: input.page && input.page > 1 ? input.page : undefined,
   };
 }

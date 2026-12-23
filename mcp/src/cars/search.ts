@@ -91,13 +91,15 @@ export function carSearchParams(input: CarSearchInput, slugs: { brand?: string; 
     opportunity: input.onlyOpportunities,
     noRisk: input.noDeclaredRisk,
     sinceDays: input.sinceDays,
-    sort: input.sort && input.sort !== "recent" ? input.sort : undefined,
+    // The directory opens with the best opportunities: this tool's own default always travels.
+    sort: input.sort ?? "recent",
     page: input.page && input.page > 1 ? input.page : undefined,
   };
 }
 
 const SORT_LABEL: Record<string, string> = {
   recent: "más recientes",
+  opportunity: "mejor oportunidad",
   price_asc: "más baratos",
   price_desc: "más caros",
   km_asc: "menos kilómetros",

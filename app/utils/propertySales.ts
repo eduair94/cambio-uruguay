@@ -4,6 +4,7 @@ import { orderedRange } from './orderedRange'
 /** Public sale adverts. Separate from rentals and the private opportunity-analysis inputs. */
 import { PROPERTY_SALES_SEO_PILOT_KEYS } from './propertySalesSeo'
 import { agencyKey, type AdvertiserMetadata } from './propertyAdvertiser'
+import type { PropertyDealMark } from './propertyDealRank'
 import type { PropertySaleRentability, RentBasis } from './propertyRentability'
 export type PropertySaleCurrency = 'USD' | 'UYU'
 export type PropertySaleSource = 'infocasas' | 'casasweb'
@@ -50,6 +51,8 @@ export interface PropertySaleListing extends AdvertiserMetadata {
   firstSeen: string | null
   /** Estimated rent and gross yield from comparable asking rents; null when no cohort describes it. */
   rentability?: PropertySaleRentability | null
+  /** How far below comparable adverts it asks; absent without a current verdict. */
+  deal?: PropertyDealMark
 }
 export type PropertySaleSummary = Omit<PropertySaleListing, 'description' | 'images' | 'amenities'>
 export interface PropertySaleSourceCoverage {
@@ -94,12 +97,21 @@ export const PROPERTY_SALE_RENT_SORTS = {
   season: { pct: 'season_desc', income: 'january_desc' },
 } as const
 export type PropertySaleSort =
+  | 'opportunity'
   | 'recent'
   | 'price_asc'
   | 'price_desc'
   | 'area_desc'
   | (typeof PROPERTY_SALE_RENT_SORTS)[RentBasis]['pct' | 'income']
-const PROPERTY_SALE_SORTS: readonly PropertySaleSort[] = [
+/**
+ * The order the directory opens with (owner, 2026-12-23): the adverts with an opportunity verdict,
+ * best first, then the newest. It filters nothing and is the only order left out of the URL.
+ */
+export const PROPERTY_SALE_DEFAULT_SORT: PropertySaleSort = 'opportunity'
+/** Every order of the «Ordenar» menu, the default included. */
+export const PROPERTY_SALES_TRACKED_SORTS: readonly PropertySaleSort[] = [
+  'opportunity',
+  'recent',
   'price_asc',
   'price_desc',
   'area_desc',
@@ -121,11 +133,6 @@ export const PROPERTY_SALES_TRACKED_VALUES = {
   rent: ['annual', 'season'],
   minYield: [...new Set(Object.values(PROPERTY_SALE_RENT_FLOORS).flat())].map(String),
 } as const
-/** Every order of the «Ordenar» menu, the default included. */
-export const PROPERTY_SALES_TRACKED_SORTS: readonly PropertySaleSort[] = [
-  'recent',
-  ...PROPERTY_SALE_SORTS,
-]
 /** Which rent an order looks at, and whether by percentage or by amount; null for the others. */
 export function propertySaleRentSort(
   sort: PropertySaleSort
@@ -264,7 +271,8 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
       ? input.keys.split(',')
       : []
   const minYield = number(input.minYield, 20) || null
-  let sort = PROPERTY_SALE_SORTS.find(value => value === input.sort) || 'recent'
+  let sort =
+    PROPERTY_SALES_TRACKED_SORTS.find(value => value === input.sort) || PROPERTY_SALE_DEFAULT_SORT
   // An order or a floor on the estimate only means something through one of the two rents. Links
   // from before the lens (`sort=yield_desc`, `minYield=6`) carry no `rent` and keep their meaning.
   const ranked = propertySaleRentSort(sort)
@@ -348,11 +356,11 @@ export function propertySalesWithRent(
   const sort: PropertySaleSort = rent
     ? ranked
       ? PROPERTY_SALE_RENT_SORTS[rent][ranked.kind]
-      : query.sort === 'recent'
+      : query.sort === PROPERTY_SALE_DEFAULT_SORT
         ? PROPERTY_SALE_RENT_SORTS[rent].pct
         : query.sort
     : ranked
-      ? 'recent'
+      ? PROPERTY_SALE_DEFAULT_SORT
       : query.sort
   return { ...query, rent, sort, minYield: null, page: 1 }
 }

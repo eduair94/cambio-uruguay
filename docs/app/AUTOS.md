@@ -300,6 +300,8 @@ Un aviso se retira si su ficha da 404/410 o está inactiva, o si dos lecturas co
 
 ## Método de oportunidades
 
+El directorio abre con estos avisos desde el 23/12/2026: ver [MEJOR_OPORTUNIDAD.md](MEJOR_OPORTUNIDAD.md).
+
 Cohorte fijada antes de mirar precios: misma marca+modelo (ids de ML), año, versión (vocabulario
 `SHORT_VERSION` de ML contra el título y la versión que da la fuente), motor y caja; km dentro de
 `max(20.000, 30 %)`. Umbrales en `classes/autos/analyze.ts` (`CAR_OPPORTUNITY_POLICY`), publicados

@@ -28,6 +28,8 @@ La actualización usa el trabajo existente `currency-property-opportunities`; no
 
 ## API y búsqueda
 
+El orden por defecto es «Mejor oportunidad» desde el 23/12/2026: ver [MEJOR_OPORTUNIDAD.md](MEJOR_OPORTUNIDAD.md).
+
 - `GET /api/property-sales`: lista paginada, filtros, facetas y cobertura.
 - `GET /api/property-sales/mapa`: puntos acotados, total de coincidencias y cantidad con ubicación.
 - `GET /api/property-sales/ficha/<key>`: datos propios completos, calidad de la página y enlaces a otros anuncios de la zona.

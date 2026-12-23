@@ -107,6 +107,7 @@ import {
   type PropertySaleSummary,
 } from '~/utils/propertySales'
 import { propertyCardDay, propertyCardPlace, type PropertyCardMark } from '~/utils/propertyCard'
+import { propertyDealCardMark } from '~/utils/propertyDealText'
 import { rentFigures, type RentBasis } from '~/utils/propertyRentability'
 import { propertySaleRentTexts, rentPercent } from '~/utils/propertySaleRentText'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
@@ -183,6 +184,7 @@ const roi = computed(() => {
 const marks = computed<PropertyCardMark[]>(() => {
   const position = roi.value && props.property.rentability?.pricePosition
   return [
+    ...propertyDealCardMark(props.property.deal, t, locale.value),
     ...props.property.conditions.map(id => ({ id, tone: 'warn' as const, text: t(id) })),
     ...(position === 'below'
       ? [{ id: 'roi-below', tone: 'warn' as const, text: t('roiBelow'), note: t('roiBelowNote') }]

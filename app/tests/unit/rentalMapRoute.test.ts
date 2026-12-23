@@ -158,6 +158,9 @@ function harness(options: HarnessOptions = {}) {
       }),
     },
     '../../utils/cachedResponseHeader': cachedResponseHeader,
+    '../../utils/propertyDeals': {
+      loadPropertyDeals: async () => ({ order: [], byRow: new Map() }),
+    },
     '../../utils/rentalDirectoryOrder': rentalDirectoryOrder,
     '../../utils/rentalMemo': { ...rentalMemoModule, rentalMemo: tracked },
     '../../../utils/rentalAvailability': rentalAvailabilityShared,

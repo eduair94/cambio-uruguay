@@ -13,7 +13,7 @@ el ranking por hogar admite ~10 consultas por minuto.
   muebles), `plazo` (anual, invernal), `garantia` (anda, contaduria, aseguradora,
   propietaria, deposito, bhu, aConvenir), `comodidades`, `dueno=1`, `q` (texto),
   `refLat`/`refLng`/`refLabel` + `sort=distancia`, `servicios` (denuncias, agua, luz, saneamiento,
-  limpieza, alumbrado), `availability` (hide_any, hide_multiple), `sort` (recientes, precio,
+  limpieza, alumbrado), `availability` (hide_any, hide_multiple), `sort` (oportunidad por defecto, recientes, precio,
   precio-desc, total, precio-m2, metros, distancia), `page`, `perPage` (6–48).
   Respuesta: `items[]` (con `offers[]`, `matchingOffer`), `total`, `medianUyu`, `facets`, `meta.usdUyu`.
 - `GET /api/rentals/ficha/<key>` — una vivienda: `property`, `market`, `similar`.
@@ -38,7 +38,7 @@ el ranking por hogar admite ~10 consultas por minuto.
 - `GET /api/cars` — `q`, `brand` (slug), `model` (slug marca-modelo), `yearMin`, `yearMax`, `kmMax`,
   `l100Max`, `priceMin`, `priceMax` (US$), `fuel`, `transmission`, `body`, `doors`, `color`,
   `department`, `seller` dealer|private, `source`, `priceDrop=1`, `opportunity=1`, `noRisk=1`,
-  `sinceDays`, `sort` (recent, price_asc, price_desc, km_asc, year_desc, consumption_asc), `page`.
+  `sinceDays`, `sort` (opportunity por defecto, recent, price_asc, price_desc, km_asc, year_desc, consumption_asc), `page`.
 - `GET /api/cars/ficha/<key>`, `GET /api/cars/market/<marca-modelo>`.
 - `GET /api/car-opportunities`, `GET /api/car-risks?category=`, `GET /api/car-report`.
 
@@ -49,7 +49,7 @@ el ranking por hogar admite ~10 consultas por minuto.
   `procesador` (`cpu:i7-8700`), `placa` (`gpu:rtx-3060`), `dedicada=1`, `vramMin` (4, 6, 8, 12), `ramMin` (4, 6, 8, 12,
   16, 24, 32, 48, 64), `ramTipo`, `ssd=1`, `discoMin` (256, 512, 1000), `cpuAnio` (2015, 2018, 2020, 2022, 2024),
   `precioMinUsd`/`precioMaxUsd` (dólares ENTEROS), `departamento`, `fuente`, `sinFallas=1`, `oportunidad=1`,
-  `dias` (1, 3, 7, 30), `orden` (recientes, precio_asc, precio_desc, relacion, ahorro, ram, cpu_nuevo, disco), `pagina`.
+  `dias` (1, 3, 7, 30), `orden` (oportunidad por defecto, recientes, precio_asc, precio_desc, relacion, ahorro, ram, cpu_nuevo, disco), `pagina`.
   Un valor fuera de esos escalones se ignora sin avisar.
 - `GET /api/computadoras/aviso/<slug>`, `GET /api/computadoras/oportunidades`, `GET /api/computadoras/componentes`.
 

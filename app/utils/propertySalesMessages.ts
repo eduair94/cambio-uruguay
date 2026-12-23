@@ -1,4 +1,7 @@
+import { propertyDealMessages } from './propertyDealText'
+
 const es = {
+  ...propertyDealMessages.es,
   detailNotFoundTitle: 'Este aviso ya no está disponible',
   detailNotFoundHint:
     'El enlace puede ser incorrecto o el aviso ya no está en el catálogo. Volvé a la búsqueda para consultar otras viviendas.',
@@ -91,6 +94,7 @@ const es = {
   recent3: 'Últimos 3 días',
   recent7: 'Últimos 7 días',
   sort: 'Ordenar',
+  dealSort: 'Mejor oportunidad',
   recentSort: 'Publicaciones más recientes',
   priceAsc: 'Menor precio',
   priceDesc: 'Mayor precio',
@@ -253,6 +257,7 @@ const es = {
 }
 type Messages = Record<keyof typeof es, string>
 const en: Messages = {
+  ...propertyDealMessages.en,
   detailNotFoundTitle: 'This advert is no longer available',
   detailNotFoundHint:
     'The link may be incorrect or the advert may no longer be in the catalogue. Return to search to find other homes.',
@@ -345,6 +350,7 @@ const en: Messages = {
   recent3: 'Last 3 days',
   recent7: 'Last 7 days',
   sort: 'Sort',
+  dealSort: 'Best deal',
   recentSort: 'Newest listings',
   priceAsc: 'Lowest price',
   priceDesc: 'Highest price',
@@ -505,6 +511,7 @@ const en: Messages = {
     'Find houses and apartments for sale in Uruguay. Filter by location, price, area and features, with a map, saved adverts and dated source details.',
 }
 const pt: Messages = {
+  ...propertyDealMessages.pt,
   detailNotFoundTitle: 'Este anúncio não está mais disponível',
   detailNotFoundHint:
     'O link pode estar incorreto ou o anúncio pode ter saído do catálogo. Volte à busca para consultar outros imóveis.',
@@ -597,6 +604,7 @@ const pt: Messages = {
   recent3: 'Últimos 3 dias',
   recent7: 'Últimos 7 dias',
   sort: 'Ordenar',
+  dealSort: 'Melhor oportunidade',
   recentSort: 'Anúncios mais recentes',
   priceAsc: 'Menor preço',
   priceDesc: 'Maior preço',

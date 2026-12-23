@@ -332,6 +332,7 @@ const COMPUTER_TIPO_KINDS: readonly string[] = Object.freeze([
 ])
 
 export const COMPUTER_SORTS = Object.freeze([
+  'oportunidad',
   'recientes',
   'precio_asc',
   'precio_desc',
@@ -344,6 +345,12 @@ export const COMPUTER_SORTS = Object.freeze([
   'disco',
 ] as const)
 export type ComputerSort = (typeof COMPUTER_SORTS)[number]
+/**
+ * El orden con el que abre el directorio (pedido del dueño, 23/12/2026): primero lo que el job marcó
+ * como oportunidad, después el resto del más nuevo al más viejo. No filtra nada. Es el único que no
+ * viaja en la URL.
+ */
+export const COMPUTER_DEFAULT_SORT: ComputerSort = 'oportunidad'
 
 /** El orden como lo dice el menú (`title`) y el botón de la barra en el celular (`short`). */
 export const COMPUTER_SORT_ITEMS: ReadonlyArray<{
@@ -351,6 +358,7 @@ export const COMPUTER_SORT_ITEMS: ReadonlyArray<{
   value: ComputerSort
   short: string
 }> = Object.freeze([
+  { title: 'Mejor oportunidad', value: 'oportunidad', short: 'Mejor oportunidad' },
   { title: 'Más recientes', value: 'recientes', short: 'Más recientes' },
   { title: 'Menor precio', value: 'precio_asc', short: 'Menor precio' },
   { title: 'Mayor precio', value: 'precio_desc', short: 'Mayor precio' },
@@ -609,7 +617,7 @@ export function computerNormalizeQuery(raw: Record<string, unknown>): ComputerQu
     monitor: computerFlag(raw.monitor),
     oportunidad: computerFlag(raw.oportunidad),
     evidencia: computerOneOf(raw.evidencia, Object.keys(COMPUTER_TIER_LABEL) as ComputerTier[]),
-    orden: (COMPUTER_SORTS as readonly string[]).includes(orden) ? orden : 'recientes',
+    orden: (COMPUTER_SORTS as readonly string[]).includes(orden) ? orden : COMPUTER_DEFAULT_SORT,
     pagina: directoryPage(raw.pagina),
   }
 }
@@ -648,7 +656,7 @@ export function computerQueryParams(query: ComputerQuery): Record<string, string
   if (query.monitor) params.monitor = '1'
   if (query.oportunidad) params.oportunidad = '1'
   if (query.evidencia) params.evidencia = query.evidencia
-  if (query.orden !== 'recientes') params.orden = query.orden
+  if (query.orden !== COMPUTER_DEFAULT_SORT) params.orden = query.orden
   if (query.pagina > 1) params.pagina = String(query.pagina)
   return params
 }
@@ -686,7 +694,7 @@ export function computerQueryWithout(
       name === 'oportunidad'
     )
       next[name] = false
-    else if (name === 'orden') next.orden = 'recientes'
+    else if (name === 'orden') next.orden = COMPUTER_DEFAULT_SORT
     else if (name === 'pagina') next.pagina = 1
     else if (name === 'marca') {
       // Sacar la marca saca la familia y el procesador: una familia huérfana de su marca es un
@@ -1032,6 +1040,16 @@ export function computerSortSpec(sort: ComputerSort): Record<string, 1 | -1> {
       return { 'cpu.year': -1, priceUsd: 1, slug: 1 }
     case 'disco':
       return { storageGb: -1, priceUsd: 1, slug: 1 }
+    case 'oportunidad':
+      // Descendente: lo que no tiene veredicto (null) queda detrás, del más nuevo al más viejo. El
+      // nivel ordena por su nombre: 'solida' va antes que 'exploratoria'.
+      return {
+        'opportunity.tier': -1,
+        'opportunity.savingsPct': -1,
+        publishedAt: -1,
+        lastSeen: -1,
+        slug: 1,
+      }
     default:
       return { publishedAt: -1, lastSeen: -1, slug: 1 }
   }

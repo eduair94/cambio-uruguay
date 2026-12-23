@@ -18,6 +18,7 @@ import {
   rentalWorkerId,
 } from '../../utils/rentalMemo'
 import { rentalFlag } from '../../utils/rentalFlags'
+import { propertyDealMark } from '../../utils/propertyDeals'
 import {
   normalizeRentalDirectoryParts,
   type RentalsDirectoryResponse,
@@ -100,7 +101,7 @@ const cachedDirectory = defineCachedEventHandler(
     const records: RentalDirectoryMemoRecord[] = []
 
     try {
-      const { inputs, meta, availability } = await rentalDirectoryData.load(query)
+      const { inputs, meta, availability, deals } = await rentalDirectoryData.load(query)
 
       // The card carousels' photos, read for this page only (see rentalGalleryPreview.ts). A failed
       // read leaves each card with its cover: fewer photos, never a broken search.
@@ -116,9 +117,15 @@ const cachedDirectory = defineCachedEventHandler(
           : []
         return {
           total,
-          items: withRentalGalleryPreviews(items, galleries).map(property =>
-            annotateRentalAvailability(publicRentalAdvertisers(property), availability)
-          ),
+          items: withRentalGalleryPreviews(items, galleries).map(property => {
+            // Only on the advert the card shows: its price is the one the verdict talks about.
+            const shown = property.matchingOffer ?? property.offers[0]
+            const deal = propertyDealMark(deals.byRow.get(property.key), shown ? [shown] : [])
+            return {
+              ...annotateRentalAvailability(publicRentalAdvertisers(property), availability),
+              ...(deal && { deal }),
+            }
+          }),
         }
       }
 

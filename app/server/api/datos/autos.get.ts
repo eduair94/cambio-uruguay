@@ -20,10 +20,13 @@ interface CarsPage {
  * pública. Sin fotos, sin nombre de vendedor, sin enlace al aviso original (ver utils/openData.ts).
  */
 export default defineEventHandler(async event => {
-  const { query, page, limit } = internalListingQuery(
-    getQuery(event) as Record<string, unknown>,
-    CAR_FILTERS
-  )
+  const {
+    query: asked,
+    page,
+    limit,
+  } = internalListingQuery(getQuery(event) as Record<string, unknown>, CAR_FILTERS)
+  // El contrato público es «del más nuevo al más viejo»; la página abre por oportunidad.
+  const query = { sort: 'recent', ...asked }
   let res: CarsPage
   try {
     res = await $fetch<CarsPage>('/api/cars', { query, timeout: 20_000 })

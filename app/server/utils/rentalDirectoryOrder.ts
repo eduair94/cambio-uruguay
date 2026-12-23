@@ -28,7 +28,6 @@ import {
   rentalPricePerM2Stages,
 } from '../../utils/rentalPricePerM2'
 import {
-  RENTAL_RECENT_SORT_FIELDS,
   RENTAL_TOTAL_SORT_FIELDS,
   rentalMongoSort,
   rentalRecentSortProjection,
@@ -48,9 +47,10 @@ import { rentalPublicPropertyProjection } from './rentalDetail'
 export function rentalDirectoryItemsPipeline(
   query: RentalQuery,
   publicStages: object[],
-  offerStages: object[]
+  offerStages: object[],
+  dealKeys?: readonly string[]
 ): PipelineStage[] {
-  const recentSortFields = rentalRecentSortProjection(query)
+  const recentSortFields = rentalRecentSortProjection(query, dealKeys)
   return [
     ...publicStages,
     ...offerStages,
@@ -75,7 +75,7 @@ export function rentalDirectoryItemsPipeline(
     { $skip: (query.page - 1) * query.perPage },
     { $limit: query.perPage },
     ...(query.sort === 'total' ? [{ $unset: [...RENTAL_TOTAL_SORT_FIELDS] }] : []),
-    ...(Object.keys(recentSortFields).length ? [{ $unset: [...RENTAL_RECENT_SORT_FIELDS] }] : []),
+    ...(Object.keys(recentSortFields).length ? [{ $unset: Object.keys(recentSortFields) }] : []),
     ...(query.sort === 'precio-m2' ? [{ $unset: [...RENTAL_PRICE_PER_M2_SORT_FIELDS] }] : []),
     ...(query.refLat !== null ? [{ $unset: [...RENTAL_DISTANCE_SORT_FIELDS] }] : []),
   ] as PipelineStage[]
@@ -86,15 +86,16 @@ export function rentalDirectoryItemsPipeline(
  *
  * Every `$sort` key has to survive it: Mongo sorts a missing field as null without a word, every
  * row ties and the order silently falls to the next key (the map lost two sorts that way before
- * 2026-11-20, server/api/rentals/mapa.get.ts). "Más recientes" and "mayor baja" sort on fields that
- * are computed right here (homes-first tier, hour, hash of the key); the others were computed by
+ * 2026-11-20, server/api/rentals/mapa.get.ts). "Mejor oportunidad", "más recientes" and "mayor baja" sort on
+ * fields that are computed right here (homes-first tier, hour, hash of the key); the others were computed by
  * the stages before (`priceUyu`, `area`, `priceDrop.pct`, `freshAt`, distance, monthly total, price
  * per m²) and are kept as they are.
  */
 export function rentalSortKeyProjection(
-  query: Pick<RentalQuery, 'sort' | 'types' | 'type'>
+  query: Pick<RentalQuery, 'sort' | 'types' | 'type'>,
+  dealKeys?: readonly string[]
 ): Record<string, unknown> {
-  const computed = rentalRecentSortProjection(query)
+  const computed = rentalRecentSortProjection(query, dealKeys)
   const projection: Record<string, unknown> = { _id: 0, key: 1 }
   for (const field of Object.keys(rentalMongoSort(query.sort)))
     projection[field] = Object.hasOwn(computed, field) ? computed[field] : 1
@@ -106,6 +107,8 @@ export interface RentalDirectoryKeysWindow {
   limit: number
   /** Also count every row of the search in the same pass (`{ n, keys }` instead of key rows). */
   count?: boolean
+  /** The homes with an opportunity verdict, best first; only 'oportunidad' reads them. */
+  dealKeys?: readonly string[]
 }
 
 /**
@@ -121,7 +124,7 @@ export function rentalDirectoryKeysPipeline(
   query: RentalQuery,
   publicStages: object[],
   offerStages: object[],
-  { skip, limit, count = false }: RentalDirectoryKeysWindow
+  { skip, limit, count = false, dealKeys }: RentalDirectoryKeysWindow
 ): PipelineStage[] {
   const page = [
     { $sort: rentalMongoSort(query.sort) },
@@ -134,7 +137,7 @@ export function rentalDirectoryKeysPipeline(
     ...offerStages,
     ...(query.sort === 'distancia' ? rentalDistanceStages(query) : []),
     ...(query.sort === 'precio-m2' ? rentalPricePerM2Stages() : []),
-    { $project: rentalSortKeyProjection(query) },
+    { $project: rentalSortKeyProjection(query, dealKeys) },
     ...(count ? [{ $facet: { n: [{ $count: 'n' }], keys: page } }] : page),
   ] as PipelineStage[]
 }

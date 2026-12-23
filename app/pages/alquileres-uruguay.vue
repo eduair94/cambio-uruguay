@@ -236,6 +236,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               density="compact"
               hide-details
               class="rentals-sort"
+              :menu-props="{ maxHeight: SORT_MENU_HEIGHT }"
               @update:model-value="changeSort"
             />
             <VBtnToggle
@@ -774,6 +775,7 @@ import {
 } from '~/utils/rentalCatalogSeo'
 import {
   RENTAL_SOURCE_LABEL,
+  RENTAL_DEFAULT_SORT,
   RENTAL_SORTS,
   normalizeRentalQuery,
   rentalQueryToParams,
@@ -1040,6 +1042,9 @@ const SORT_HINTS: Partial<Record<RentalQuery['sort'], string>> = {
   'precio-m2': 'pricePerM2SortHint',
   baja: 'dropSortHint',
 }
+// Las nueve opciones a la vista: con los 310 px de VSelect la última, «Más cerca», ni se dibujaba
+// hasta deslizar la lista (dibuja sólo las filas que entran). Cada fila mide 48 px.
+const SORT_MENU_HEIGHT = 460
 const sortItems = computed(() =>
   RENTAL_SORTS.map(option => ({ title: t(option.value), value: option.value }))
 )
@@ -1179,8 +1184,8 @@ watch(requestKey, (next, prev) => {
   trackSortChange(
     track,
     'alquileres',
-    before.sort ?? 'recientes',
-    after.sort ?? 'recientes',
+    before.sort ?? RENTAL_DEFAULT_SORT,
+    after.sort ?? RENTAL_DEFAULT_SORT,
     RENTAL_TRACKED_SORTS
   )
 })
@@ -1481,7 +1486,7 @@ function removeReference() {
     refLat: null,
     refLng: null,
     refLabel: '',
-    sort: query.value.sort === 'distancia' ? 'recientes' : query.value.sort,
+    sort: query.value.sort === 'distancia' ? RENTAL_DEFAULT_SORT : query.value.sort,
     page: 1,
   })
 }

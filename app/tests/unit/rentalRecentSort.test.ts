@@ -14,7 +14,7 @@ import {
 // median of $ 31.000 and walked the price down to $ 2.400 cabins. The tie inside one day went to the
 // ObjectId, and classes/rentals/dedupe.ts hands each run to the store sorted by price, so the
 // insertion order WAS the price order. None of the steps of this order may be the price again.
-describe('the default order of the rental directory ("Más recientes")', () => {
+describe('"Más recientes", the tail of the default order of the rental directory', () => {
   const recentTail = { freshAt: -1, _rentalTier: 1, _rentalHour: -1, _rentalMix: 1, key: 1 }
 
   it('sorts by day, then homes first, then the newest insertion hour, then a fixed mix, then the unique key', () => {
@@ -36,6 +36,17 @@ describe('the default order of the rental directory ("Más recientes")', () => {
     )
   })
 
+  it('puts the best verdicts first in the default order and keeps the same tail', () => {
+    expect(normalizeRentalQuery({}).sort).toBe('oportunidad')
+    expect(Object.entries(rentalMongoSort('oportunidad'))).toEqual(
+      Object.entries({ _rentalDeal: -1, ...recentTail })
+    )
+    // Sorted descending: the last position is the best, and a home without a verdict is -1.
+    expect(rentalRecentSortProjection(normalizeRentalQuery({}), ['a', 'b'])._rentalDeal).toEqual({
+      $indexOfArray: [{ $literal: ['b', 'a'] }, '$key'],
+    })
+  })
+
   it('computes its temporary fields only for the sorts that use them', () => {
     for (const { value } of RENTAL_SORTS) {
       // Without a reference point "distancia" falls back to the default order.
@@ -48,6 +59,9 @@ describe('the default order of the rental directory ("Más recientes")', () => {
       if (value === 'recientes' || value === 'baja') {
         expect(Object.keys(projection).sort()).toEqual([...RENTAL_RECENT_SORT_FIELDS].sort())
         for (const field of RENTAL_RECENT_SORT_FIELDS) expect(sortFields).toContain(field)
+      } else if (value === 'oportunidad') {
+        expect(Object.keys(projection)).toEqual(['_rentalDeal', ...RENTAL_RECENT_SORT_FIELDS])
+        expect(sortFields[0]).toBe('_rentalDeal')
       } else {
         expect(projection).toEqual({})
         for (const field of RENTAL_RECENT_SORT_FIELDS) expect(sortFields).not.toContain(field)

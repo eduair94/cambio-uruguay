@@ -109,6 +109,38 @@ export function normalizeOpportunityQuery(input: Record<string, unknown>): Oppor
 const uniqueSorted = (values: string[]): string[] =>
   [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'))
 
+/** An old analysis must not continue recommending ads after their freshness window expired. */
+export function freshOpportunityItems(
+  snapshot: Pick<PropertyOpportunitySnapshot, 'items'>,
+  now: number
+): OpportunityItem[] {
+  const today = Math.floor(now / 86_400_000) * 86_400_000
+  const cutoff = today - 3 * 86_400_000
+  return snapshot.items.filter(
+    item =>
+      (item.analysis.signals === undefined || item.analysis.signals.length > 0) &&
+      [item.subject.lastSeen, item.analysis.oldestLastSeen].every(date => {
+        const parsed = Date.parse(date.length === 10 ? `${date}T00:00:00Z` : date)
+        const day = Math.floor(parsed / 86_400_000) * 86_400_000
+        return Number.isFinite(parsed) && day >= cutoff && day <= today
+      })
+  )
+}
+
+/** Stronger evidence first, then the larger conservative gap, then the larger sample. */
+export function compareOpportunityEvidence(a: OpportunityItem, b: OpportunityItem): number {
+  const standard = ({ analysis }: OpportunityItem) =>
+    Number((analysis.evidenceTier ?? 'standard') === 'standard')
+  const supported = ({ analysis }: OpportunityItem) => Number(analysis.confidence === 'supported')
+  return (
+    standard(b) - standard(a) ||
+    supported(b) - supported(a) ||
+    b.analysis.conservativeGapPct - a.analysis.conservativeGapPct ||
+    b.analysis.distinctN - a.analysis.distinctN ||
+    a.subject.id.localeCompare(b.subject.id)
+  )
+}
+
 /** Querying never recalculates the reference from the user's price filter or result page. */
 export function queryPropertyOpportunities(
   snapshot: PropertyOpportunitySnapshot,
@@ -118,18 +150,7 @@ export function queryPropertyOpportunities(
   const query = normalizeOpportunityQuery({ ...input, operation: snapshot.operation })
   const matches = (value: string, filter: string): boolean =>
     !filter || folded(value) === folded(filter)
-  // An old analysis must not continue recommending ads after their freshness window expired.
-  const today = Math.floor(now / 86_400_000) * 86_400_000
-  const cutoff = today - 3 * 86_400_000
-  const fresh = snapshot.items.filter(
-    item =>
-      (item.analysis.signals === undefined || item.analysis.signals.length > 0) &&
-      [item.subject.lastSeen, item.analysis.oldestLastSeen].every(date => {
-        const parsed = Date.parse(date.length === 10 ? `${date}T00:00:00Z` : date)
-        const day = Math.floor(parsed / 86_400_000) * 86_400_000
-        return Number.isFinite(parsed) && day >= cutoff && day <= today
-      })
-  )
+  const fresh = freshOpportunityItems(snapshot, now)
   const visible = fresh.filter(
     item =>
       snapshot.operation !== 'rent' ||
@@ -161,15 +182,7 @@ export function queryPropertyOpportunities(
         query.signal === 'price_per_m2'
           ? b.analysis.perAreaGapPct - a.analysis.perAreaGapPct
           : b.analysis.gapPct - a.analysis.gapPct
-    else {
-      order =
-        Number((b.analysis.evidenceTier ?? 'standard') === 'standard') -
-          Number((a.analysis.evidenceTier ?? 'standard') === 'standard') ||
-        Number(b.analysis.confidence === 'supported') -
-          Number(a.analysis.confidence === 'supported') ||
-        b.analysis.conservativeGapPct - a.analysis.conservativeGapPct ||
-        b.analysis.distinctN - a.analysis.distinctN
-    }
+    else order = compareOpportunityEvidence(a, b)
     return order || a.subject.id.localeCompare(b.subject.id)
   })
   const pages = Math.ceil(selected.length / query.perPage)

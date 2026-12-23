@@ -4,7 +4,7 @@ import {
   rentalAlertSearchUrl,
   rentalAlertSignature,
 } from '../../utils/rentalAlerts'
-import { normalizeRentalQuery, rentalQueryToParams } from '../../utils/rentals'
+import { RENTAL_DEFAULT_SORT, normalizeRentalQuery, rentalQueryToParams } from '../../utils/rentals'
 import { MUTUALISTA_SEDES } from '../../utils/mutualistaSedes'
 
 describe('rental subscription criteria', () => {
@@ -42,7 +42,7 @@ describe('rental subscription criteria', () => {
       ...normalizeRentalQuery(input),
       page: 1,
       perPage: 24,
-      sort: 'recientes',
+      sort: RENTAL_DEFAULT_SORT,
     })
     expect(normalized).toEqual(expected)
     expect(normalized.expensesMax).toBe('0')

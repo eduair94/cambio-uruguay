@@ -844,7 +844,10 @@ export const OPEN_DATA_ENDPOINTS: readonly OpenDataEndpoint[] = Object.freeze([
       { nombre: 'mascotas', descripcion: '1 = acepta mascotas' },
       { nombre: 'amueblado', descripcion: '1 = amueblado' },
       { nombre: 'q', descripcion: 'Texto libre' },
-      { nombre: 'orden', descripcion: 'recientes, precio, precio-desc, metros, baja' },
+      {
+        nombre: 'orden',
+        descripcion: 'recientes (por defecto), oportunidad, precio, precio-desc, metros, baja',
+      },
       { nombre: 'pagina', descripcion: 'Página (1–50)' },
       { nombre: 'porPagina', descripcion: 'Avisos por página (máx. 24)' },
     ],
@@ -871,7 +874,10 @@ export const OPEN_DATA_ENDPOINTS: readonly OpenDataEndpoint[] = Object.freeze([
       { nombre: 'departamento', descripcion: 'Departamento' },
       { nombre: 'vendedor', descripcion: 'dealer o private' },
       { nombre: 'q', descripcion: 'Texto libre' },
-      { nombre: 'orden', descripcion: 'price_asc, price_desc, km_asc, year_desc' },
+      {
+        nombre: 'orden',
+        descripcion: 'recent (por defecto), opportunity, price_asc, price_desc, km_asc, year_desc',
+      },
       { nombre: 'pagina', descripcion: 'Página (1–50)' },
       { nombre: 'porPagina', descripcion: 'Avisos por página (máx. 24)' },
     ],

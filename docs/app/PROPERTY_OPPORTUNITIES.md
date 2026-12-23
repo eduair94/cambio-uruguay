@@ -4,6 +4,8 @@ Implementación del 2026-09-06. Página pública: `/oportunidades-inmobiliarias-
 
 ## Qué significa un resultado
 
+Los directorios de alquiler y de venta abren con estos avisos desde el 23/12/2026: ver [MEJOR_OPORTUNIDAD.md](MEJOR_OPORTUNIDAD.md).
+
 Es un anuncio cuyo precio pedido queda por debajo de una muestra de anuncios comparables recientes. No es una tasación, un precio de cierre ni una garantía de rentabilidad. La aplicación muestra los comparables y sus fuentes para que la persona pueda comprobar la evidencia. Los parámetros siguientes son decisiones conservadoras del producto, no umbrales de precisión certificados por una norma.
 
 El motor exige la misma operación, departamento, localidad explícita, barrio, tipo de vivienda, dormitorios, baños y clase de superficie. La muestra habitual admite hasta 15 % de diferencia de superficie. Se separan los atributos publicados de garaje, mobiliario, estado nuevo/usado, acceso, disposición y amenities; lo desconocido no se convierte en ausencia. Para casas se exige superficie construida; un terreno conocido debe ser compatible. La antigüedad máxima de lectura es de tres días de calendario UTC.

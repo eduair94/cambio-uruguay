@@ -73,7 +73,7 @@ export function registerComputers(server: McpServer, site: SiteApi): void {
         onlyOpportunities: z.boolean().optional().describe("Sólo los que piden bastante menos que su referencia."),
         sinceDays: z.number().int().min(1).max(30).optional().describe("Publicados en los últimos N días."),
         sort: z
-          .enum(["recent", "price_asc", "price_desc", "best_value", "savings", "ram", "newest_cpu", "disk"])
+          .enum(["recent", "opportunity", "price_asc", "price_desc", "best_value", "savings", "ram", "newest_cpu", "disk"])
           .optional()
           .describe("Default recent. best_value = mejor precio contra su referencia."),
         page: page(500),

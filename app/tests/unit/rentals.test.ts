@@ -17,10 +17,10 @@ import {
 } from '../../utils/rentals'
 
 describe('normalizeRentalQuery', () => {
-  it('defaults to the newest first page', () => {
+  it('defaults to the first page, best opportunities first', () => {
     const query = normalizeRentalQuery({})
     expect(query).toMatchObject({
-      sort: 'recientes',
+      sort: 'oportunidad',
       page: 1,
       perPage: RENTAL_PER_PAGE,
       multi: false,
@@ -34,7 +34,7 @@ describe('normalizeRentalQuery', () => {
   })
 
   it('drops a sort it does not know instead of passing it to Mongo', () => {
-    expect(normalizeRentalQuery({ sort: 'drop table' }).sort).toBe('recientes')
+    expect(normalizeRentalQuery({ sort: 'drop table' }).sort).toBe('oportunidad')
   })
 
   it('keeps a monoambiente filter, which is zero dormitorios and not "unset"', () => {

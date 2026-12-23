@@ -1,5 +1,6 @@
 import { PropertySaleCatalogModel } from '../../models/PropertySaleCatalog'
 import { connectDb } from '../../utils/db'
+import { loadPropertyDeals } from '../../utils/propertyDeals'
 import { loadPropertySalesMeta } from '../../utils/propertySales'
 import {
   propertySaleMapPointProjection,
@@ -11,6 +12,7 @@ import {
   type PropertySalesMapResponse,
 } from '../../../utils/propertySales'
 import {
+  propertySalesDealStages,
   propertySalesLocatedFilter,
   propertySalesSort,
   propertySalesStages,
@@ -45,6 +47,7 @@ export default defineEventHandler(async (event): Promise<PropertySalesMapRespons
     const box = parseSaleMapBox(getQuery(event).bbox)
     const inBox = box ? [...located, { $match: saleMapBoxFilter(box) }] : located
     const sort = propertySalesSort(query)
+    const deals = query.sort === 'opportunity' ? await loadPropertyDeals('sale') : null
     const sortFields = Object.fromEntries(Object.keys(sort).map(field => [field, 1]))
     const [totals, locatedTotals, rows, zoneGroups, boxTotals] = await Promise.all([
       PropertySaleCatalogModel.aggregate([...stages, { $count: 'total' }])
@@ -55,6 +58,7 @@ export default defineEventHandler(async (event): Promise<PropertySalesMapRespons
         .option({ maxTimeMS: 10000 }),
       PropertySaleCatalogModel.aggregate([
         ...inBox,
+        ...propertySalesDealStages(query, deals?.order ?? []),
         // Only a pin's fields and the sort's own cross the sort: every located advert goes
         // through it, and whole documents (description, photos) were most of its weight.
         { $project: { ...propertySaleMapPointProjection, ...sortFields } },

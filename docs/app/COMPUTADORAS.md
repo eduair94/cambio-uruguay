@@ -110,6 +110,8 @@ suyos: un Mac mini M1 y un iMac M1 comparten chip y nada más, y juntos hacían 
 
 ## Oportunidades (`classes/computadoras/opportunity.ts`, `/oportunidades-computadoras-usadas-uruguay`)
 
+El directorio abre con estos avisos desde el 23/12/2026: ver [MEJOR_OPORTUNIDAD.md](MEJOR_OPORTUNIDAD.md).
+
 Un aviso lleva `opportunity` si pide entre el **45 % y el 85 %** de su referencia y además: sin
 fallas declaradas, sin moneda deducida, visto ayer u hoy, precio ≥ US$ 40, y — si es de Facebook —
 con la ficha leída (la descripción es donde el vendedor dice lo que falla; la horaria lee primero

@@ -1,5 +1,6 @@
 import { PropertySaleCatalogModel } from '../../models/PropertySaleCatalog'
 import { connectDb } from '../../utils/db'
+import { loadPropertyDeals, propertyDealMark } from '../../utils/propertyDeals'
 import { loadPropertySalesCoverage, loadPropertySalesMeta } from '../../utils/propertySales'
 import {
   propertySaleSummaryProjection,
@@ -11,13 +12,17 @@ import {
   type PropertySalesResponse,
   type PropertySaleFacet,
 } from '../../../utils/propertySales'
-import { propertySalesSort, propertySalesStages } from '../../../utils/propertySalesQuery'
+import {
+  propertySalesDealStages,
+  propertySalesSort,
+  propertySalesStages,
+} from '../../../utils/propertySalesQuery'
 
 export default defineEventHandler(async (event): Promise<PropertySalesResponse> => {
   const query = normalizePropertySalesQuery(getQuery(event) as Record<string, unknown>)
   try {
     await connectDb()
-    const meta = await loadPropertySalesMeta()
+    const [meta, deals] = await Promise.all([loadPropertySalesMeta(), loadPropertyDeals('sale')])
     if (!meta) throw new Error('SALE_CATALOG_PREPARING')
     const usdUyu = meta?.usdUyu || 0
     const now = Date.now()
@@ -56,6 +61,7 @@ export default defineEventHandler(async (event): Promise<PropertySalesResponse> 
     const page = Math.min(query.page, Math.max(1, pages))
     const rows = await PropertySaleCatalogModel.aggregate([
       ...stages,
+      ...propertySalesDealStages(query, deals.order),
       { $sort: propertySalesSort(query) },
       { $skip: (page - 1) * query.perPage },
       { $limit: query.perPage },
@@ -71,7 +77,14 @@ export default defineEventHandler(async (event): Promise<PropertySalesResponse> 
       values.map(row => ({ value: row._id, count: row.count }))
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=120')
     return {
-      items: rows.map(publicPropertySaleSummary),
+      items: rows.map(row => {
+        const summary = publicPropertySaleSummary(row)
+        const { listingId, price } = summary
+        const deal = propertyDealMark(deals.byRow.get(summary.id), [
+          { listingId, price: price.amount, currency: price.currency },
+        ])
+        return { ...summary, ...(deal && { deal }) }
+      }),
       total,
       page,
       pages,

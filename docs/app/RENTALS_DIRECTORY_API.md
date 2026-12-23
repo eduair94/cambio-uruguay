@@ -97,6 +97,9 @@ the background slot, at most once a minute.
 
 ### Keys, then cards
 
+The default order is «Mejor oportunidad» since 2026-12-23; its keys come from a separate snapshot and are
+not part of the memo key: see [MEJOR_OPORTUNIDAD.md](MEJOR_OPORTUNIDAD.md).
+
 `server/utils/rentalDirectoryOrder.ts`:
 
 - `rentalSortKeyProjection(query)`: `{ _id: 0, key: 1 }` plus every key of `rentalMongoSort(sort)`,

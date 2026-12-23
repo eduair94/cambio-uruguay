@@ -1,5 +1,7 @@
 # Directorio de alquileres (`/alquileres-uruguay`)
 
+Orden por defecto desde el 23/12/2026: «Mejor oportunidad», en [MEJOR_OPORTUNIDAD.md](MEJOR_OPORTUNIDAD.md).
+
 ## El registro de los avisos que se van — 22 de diciembre de 2026
 
 Pedido del dueño: cuando una publicación desaparece, asumir que se alquiló y guardarlo para poder

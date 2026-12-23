@@ -73,6 +73,11 @@ describe("rentalSearchParams", () => {
     expect(rentalSearchParams({}).sinBarrios).toBeUndefined();
   });
 
+  it("always sends its own newest-first default, since the directory opens with the best deals", () => {
+    expect(rentalSearchParams({}).sort).toBe("recientes");
+    expect(rentalSearchParams({ sort: "oportunidad" }).sort).toBe("oportunidad");
+  });
+
   it("uses a single neighborhood param and forces distance sort near a point", () => {
     const q = rentalSearchParams({ neighborhoods: ["Centro"], sort: "precio" }, { lat: -34.9, lng: -56.2, label: "Trabajo" });
     expect(q.neighborhood).toBe("Centro");
@@ -98,7 +103,7 @@ describe("searchRentals", () => {
     const out = await searchRentals(site, { department: "Montevideo", bedrooms: 2, perPage: 1 });
     expect(calls[0]).toMatchObject({ path: "/api/rentals", query: { department: "Montevideo", bedrooms: 2 } });
     expect((out.data.items as unknown[]).length).toBe(1);
-    expect(out.data.siteUrl).toBe("https://cambio-uruguay.com/alquileres-uruguay?department=Montevideo&bedrooms=2&availability=hide_multiple");
+    expect(out.data.siteUrl).toBe("https://cambio-uruguay.com/alquileres-uruguay?department=Montevideo&bedrooms=2&availability=hide_multiple&sort=recientes");
     expect(out.text).toContain("120 viviendas");
     expect(out.text).toContain("$ 30.000 + GC $ 5.000 = $ 35.000/mes");
     expect(out.text).toContain("Pocitos (80)");

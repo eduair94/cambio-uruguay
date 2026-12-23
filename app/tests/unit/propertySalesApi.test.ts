@@ -23,6 +23,13 @@ vi.mock('../../server/models/PropertySaleCatalog', () => ({
     },
   },
 }))
+vi.mock('../../server/utils/propertyDeals', async original => ({
+  ...(await original<typeof import('../../server/utils/propertyDeals')>()),
+  loadPropertyDeals: async () => ({
+    order: ['sale:infocasas:1', 'sale:infocasas:2'],
+    byRow: new Map(),
+  }),
+}))
 vi.mock('../../server/utils/db', () => ({ connectDb: vi.fn() }))
 vi.mock('../../server/utils/propertySales', () => ({
   loadPropertySalesMeta: () => Promise.resolve(data.meta),

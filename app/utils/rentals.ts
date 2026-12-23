@@ -11,6 +11,7 @@ import type { PriceHistorySeries } from './priceHistory'
 
 import { MUTUALISTA_SEDES, type MutualistaSede } from './mutualistaSedes'
 import { orderedRange } from './orderedRange'
+import { propertyDealRank, type PropertyDealMark } from './propertyDealRank'
 import { formatRentalServiceSelections, parseRentalServiceSelections } from './rentalZoneServices'
 import type { RentalServiceSelection } from './rentalZoneTypes'
 import { normalizeRentalReferenceLabel, parseRentalReferencePoint } from './rentalDistance'
@@ -334,6 +335,8 @@ export type RentalPublicProperty = Omit<RentalProperty, 'addressKey'>
  * full gallery is fetched from `/api/rentals/propiedad/<key>` only when someone goes past them.
  */
 export interface RentalListItem extends RentalProperty {
+  /** How far below comparable homes one of its adverts asks; absent without a current verdict. */
+  deal?: PropertyDealMark
   galleryPreview?: RentalCardPhoto[]
   photoCount?: number
 }
@@ -460,9 +463,25 @@ export const RENTAL_SELLER_LABEL: Record<RentalSellerType, string> = {
 }
 
 export type RentalSort =
-  'recientes' | 'precio' | 'precio-desc' | 'total' | 'precio-m2' | 'metros' | 'baja' | 'distancia'
+  | 'oportunidad'
+  | 'recientes'
+  | 'precio'
+  | 'precio-desc'
+  | 'total'
+  | 'precio-m2'
+  | 'metros'
+  | 'baja'
+  | 'distancia'
+
+/**
+ * The order the directory opens with (owner, 2026-12-23): the homes /oportunidades-inmobiliarias-
+ * uruguay has a verdict on, best first, then everything else in the 'recientes' order. It filters
+ * nothing. It is the only order that does not travel in the URL, so 'recientes' does.
+ */
+export const RENTAL_DEFAULT_SORT: RentalSort = 'oportunidad'
 
 export const RENTAL_SORTS: ReadonlyArray<{ value: RentalSort; label: string }> = Object.freeze([
+  { value: 'oportunidad', label: 'Mejor oportunidad' },
   { value: 'recientes', label: 'Más recientes' },
   { value: 'precio', label: 'Precio: menor a mayor' },
   { value: 'precio-desc', label: 'Precio: mayor a menor' },
@@ -758,7 +777,7 @@ export function normalizeRentalQuery(input: Record<string, unknown> = {}): Renta
   const sort =
     RENTAL_SORTS.some(option => option.value === sortRaw) && (sortRaw !== 'distancia' || reference)
       ? sortRaw
-      : 'recientes'
+      : RENTAL_DEFAULT_SORT
   const page = Math.min(10_000, Math.max(1, toInt(input.page) ?? 1))
   const perPage = Math.min(
     RENTAL_PER_PAGE_MAX,
@@ -897,7 +916,7 @@ export function rentalQueryToParams(
   if (query.servicios?.length) params.servicios = formatRentalServiceSelections(query.servicios)
   if (query.sedes.length) params.sedes = query.sedes.join(',')
   if (query.radioKm !== RADIO_KM_DEFAULT) params.radio = String(query.radioKm)
-  // `sort=distancia` stays either way: without a point it reads as "recientes", so a shared link
+  // `sort=distancia` stays either way: without a point it reads as the default order, so a shared link
   // simply loses the distance order instead of carrying somebody's address.
   const reference = includeReference ? parseRentalReferencePoint(query) : null
   if (reference) {
@@ -906,7 +925,7 @@ export function rentalQueryToParams(
     const label = includeReference === true ? normalizeRentalReferenceLabel(query.refLabel) : ''
     if (label) params.refLabel = label
   }
-  if (query.sort !== 'recientes') params.sort = query.sort
+  if (query.sort !== RENTAL_DEFAULT_SORT) params.sort = query.sort
   if (query.page > 1) params.page = String(query.page)
   if (query.perPage !== RENTAL_PER_PAGE) params.perPage = String(query.perPage)
   return params
@@ -1911,12 +1930,21 @@ const RENTAL_RECENT_SORT: Readonly<Record<string, 1 | -1>> = Object.freeze({
 
 const RENTAL_HOUR_MS = 3_600_000
 
+const RENTAL_RECENT_SORTED: readonly RentalSort[] = ['oportunidad', 'recientes', 'baja']
+
+/**
+ * `dealKeys` are the homes with an opportunity verdict, best first
+ * (server/utils/propertyDeals.ts). They live in another collection, so 'oportunidad' ranks by the
+ * position in that list instead of by a field of the document.
+ */
 export function rentalRecentSortProjection(
-  query: Pick<RentalQuery, 'sort' | 'types' | 'type'>
+  query: Pick<RentalQuery, 'sort' | 'types' | 'type'>,
+  dealKeys: readonly string[] = []
 ): Record<string, unknown> {
-  if (query.sort !== 'recientes' && query.sort !== 'baja') return {}
+  if (!RENTAL_RECENT_SORTED.includes(query.sort)) return {}
   const chosenTypes = query.types ?? (query.type ? [query.type] : [])
   return {
+    ...(query.sort === 'oportunidad' ? { _rentalDeal: propertyDealRank('$key', dealKeys) } : {}),
     _rentalTier: chosenTypes.length
       ? { $literal: 0 }
       : { $cond: [{ $in: ['$propertyType', [...RENTAL_TYPE_FILTER_TYPES.vivienda]] }, 0, 1] },
@@ -1945,6 +1973,8 @@ export function rentalMongoSort(sort: RentalSort): Record<string, 1 | -1> {
   if (sort === 'metros') return { area: -1, priceUyu: 1, key: 1 }
   // Largest drop first (see `priceDrop`); a property without one has none and keeps 'recientes' order.
   if (sort === 'baja') return { 'priceDrop.pct': -1, ...RENTAL_RECENT_SORT }
+  // Best verdict first (see `propertyDealRank`); a home without one keeps the 'recientes' order.
+  if (sort === 'oportunidad') return { _rentalDeal: -1, ...RENTAL_RECENT_SORT }
   return { ...RENTAL_RECENT_SORT }
 }
 

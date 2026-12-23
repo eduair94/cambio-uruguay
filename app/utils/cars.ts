@@ -64,6 +64,7 @@ export const CAR_MARKET_INDEX_MIN = 30
 export const CAR_OPPORTUNITY_FRESH_DAYS = 2
 
 export const CAR_SORTS = [
+  'opportunity',
   'recent',
   'price_asc',
   'price_desc',
@@ -78,6 +79,12 @@ export const CAR_SORTS = [
   'parts_cheap',
 ] as const
 export type CarSort = (typeof CAR_SORTS)[number]
+/**
+ * El orden con el que abre el directorio (pedido del dueño, 23/12/2026): primero los avisos con el
+ * veredicto de oportunidad que calcula el job, después el resto del más nuevo al más viejo. No
+ * filtra nada. Es el único que no viaja en la URL, así que «más recientes» sí viaja.
+ */
+export const CAR_DEFAULT_SORT: CarSort = 'opportunity'
 /** Los filtros de sí o no: viajan como "1" en la URL. */
 export const CAR_SWITCHES = ['priceDrop', 'opportunity', 'noRisk', 'dealerBelow'] as const
 export const CAR_DEALER_BELOW_LABEL = 'Piden lo que pagaría una automotora, o menos'
@@ -553,7 +560,7 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
     cover: oneOf(input.cover, CAR_COST_COVERS) || 'soa',
     costMax: integer(input.costMax, 1_000, 1_000_000),
     patenteMax: integer(input.patenteMax, 1_000, 2_000_000),
-    sort: oneOf(input.sort, CAR_SORTS) || 'recent',
+    sort: oneOf(input.sort, CAR_SORTS) || CAR_DEFAULT_SORT,
     page: directoryPage(input.page),
   }
 }
@@ -562,7 +569,7 @@ export function carsQueryParams(query: CarsQuery): Record<string, string> {
   const params: Record<string, string> = {}
   for (const [key, value] of Object.entries(query)) {
     if (value === null || value === false) continue
-    if (key === 'sort' && value === 'recent') continue
+    if (key === 'sort' && value === CAR_DEFAULT_SORT) continue
     if (key === 'costKm' && value === CAR_COST_DEFAULT_KM) continue
     if (key === 'cover' && value === 'soa') continue
     if (key === 'page' && value === 1) continue
@@ -701,6 +708,10 @@ export function carsSort(
   if (sort === 'price_asc') return { priceUsd: 1, key: 1 }
   if (sort === 'price_desc') return { priceUsd: -1, key: 1 }
   if (sort === 'year_desc') return { year: -1, priceUsd: 1, key: 1 }
+  // Descendente: un aviso sin veredicto (null) queda detrás de todos, y ahí manda la fecha. El nivel
+  // ordena por su nombre: 'strict' va antes que 'exploratory' (cars.test.ts lo fija).
+  if (sort === 'opportunity')
+    return { 'opportunity.tier': -1, 'opportunity.gap': -1, firstSeen: -1, key: 1 }
   return { firstSeen: -1, key: 1 }
 }
 

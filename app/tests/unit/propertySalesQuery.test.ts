@@ -12,6 +12,7 @@ import {
 import {
   propertySaleSearchPattern,
   propertySalesStages,
+  propertySalesDealStages,
   propertySalesSort,
   propertySalesVisibleFilter,
 } from '../../utils/propertySalesQuery'
@@ -107,6 +108,20 @@ describe('sale search boundaries', () => {
       $ifNull: ['$publishedAt', { $ifNull: ['$firstSeen', ''] }],
     })
     expect(propertySalesSort(normalizePropertySalesQuery({}))).not.toHaveProperty('lastSeen')
+  })
+  it('opens with the adverts that have a verdict, then the newest, and only computes it there', () => {
+    const query = normalizePropertySalesQuery({})
+    expect(query.sort).toBe('opportunity')
+    expect(Object.keys(propertySalesSort(query))).toEqual(['_deal', '_freshAt', 'key'])
+    expect(propertySalesDealStages(query, ['a', 'b'])).toEqual([
+      { $addFields: { _deal: { $indexOfArray: [{ $literal: ['b', 'a'] }, '$id'] } } },
+    ])
+    const recent = normalizePropertySalesQuery({ sort: 'recent' })
+    expect(propertySalesDealStages(recent, ['a'])).toEqual([])
+    expect(Object.keys(propertySalesSort(recent))).toEqual(['_freshAt', 'key'])
+    // The default stays out of the address; the order that used to be the default now travels.
+    expect(propertySalesQueryToParams(query)).not.toHaveProperty('sort')
+    expect(propertySalesQueryToParams(recent)).toMatchObject({ sort: 'recent' })
   })
   it('never compares a house lot as built area or converts with an absent exchange rate', () => {
     const query = normalizePropertySalesQuery({ minArea: 60, maxPrice: 100000, currency: 'USD' })

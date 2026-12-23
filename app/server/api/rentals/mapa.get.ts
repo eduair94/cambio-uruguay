@@ -5,6 +5,7 @@ import { RentalMetaModel } from '../../models/RentalMeta'
 import { connectDb } from '../../utils/db'
 import { loadRentalAvailabilityIndex } from '../../utils/rentalAvailability'
 import { setHeaderUnlessSent } from '../../utils/cachedResponseHeader'
+import { loadPropertyDeals } from '../../utils/propertyDeals'
 import { rentalSortKeyProjection } from '../../utils/rentalDirectoryOrder'
 import {
   RENTAL_MEMO_HEADER,
@@ -107,7 +108,8 @@ const MAP_POINT_FIELDS = Object.freeze({
 export function rentalMapPointsPipeline(
   query: RentalQuery,
   publicLocated: object[],
-  offerStages: object[]
+  offerStages: object[],
+  dealKeys?: readonly string[]
 ): PipelineStage[] {
   return [
     ...publicLocated,
@@ -121,7 +123,7 @@ export function rentalMapPointsPipeline(
         _id: 0,
         ...MAP_POINT_FIELDS,
         ...rentalDistanceProjection(query),
-        ...rentalSortKeyProjection(query),
+        ...rentalSortKeyProjection(query, dealKeys),
       },
     },
     {
@@ -165,7 +167,10 @@ async function buildRentalMap(
   excluded: string[],
   serviceZones: string[] | null | undefined
 ): Promise<{ value: RentalMapMemoValue; weight: number }> {
-  const meta = await RentalMetaModel.findOne({ key: 'uy-rentals' }).select({ usdUyu: 1 }).lean()
+  const [meta, deals] = await Promise.all([
+    RentalMetaModel.findOne({ key: 'uy-rentals' }).select({ usdUyu: 1 }).lean(),
+    query.sort === 'oportunidad' ? loadPropertyDeals('rent') : null,
+  ])
   const usdUyu = Number(meta?.usdUyu) || 0
   const { filter } = buildRentalFilter(query, STALE_DAYS, usdUyu, serviceZones)
 
@@ -186,7 +191,8 @@ async function buildRentalMap(
       rentalMapPointsPipeline(
         query,
         rentalPublicStages(located, STALE_DAYS, excluded),
-        rentalOfferStages(query, usdUyu)
+        rentalOfferStages(query, usdUyu),
+        deals?.order
       ),
       // The points branch is a top-k sort of slim rows; the disk stays allowed in case a larger
       // catalogue ever pushes it past Mongo's 100 MiB.

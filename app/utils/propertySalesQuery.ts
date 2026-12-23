@@ -1,4 +1,5 @@
 import { advertiserExpression } from './propertyAdvertiser'
+import { propertyDealRank } from './propertyDealRank'
 import {
   PROPERTY_SALES_FRESH_DAYS,
   propertySaleRentSort,
@@ -132,6 +133,18 @@ export function propertySalesStages(
     ...(Object.keys(range).length ? [{ $match: range }] : []),
   ]
 }
+/**
+ * What the default order needs before its `$sort`: the place of each advert among the ones with an
+ * opportunity verdict (`dealIds`, best first: server/utils/propertyDeals.ts). Nothing for the rest.
+ */
+export function propertySalesDealStages(
+  query: Pick<PropertySalesQuery, 'sort'>,
+  dealIds: readonly string[]
+) {
+  return query.sort === 'opportunity'
+    ? [{ $addFields: { _deal: propertyDealRank('$id', dealIds) } }]
+    : []
+}
 export function propertySalesSort(query: PropertySalesQuery): Record<string, 1 | -1> {
   if (query.sort === 'price_asc') return { _displayPrice: 1, key: 1 }
   if (query.sort === 'price_desc') return { _displayPrice: -1, key: 1 }
@@ -144,6 +157,7 @@ export function propertySalesSort(query: PropertySalesQuery): Record<string, 1 |
       ? { [fields.pct]: -1, key: 1 }
       : { [fields.income]: -1, [fields.pct]: -1, key: 1 }
   }
+  if (query.sort === 'opportunity') return { _deal: -1, _freshAt: -1, key: 1 }
   return { _freshAt: -1, key: 1 }
 }
 export function propertySalesLocatedFilter(): Record<string, unknown> {

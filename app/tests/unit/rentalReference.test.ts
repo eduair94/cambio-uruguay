@@ -113,7 +113,7 @@ describe('what may become a URL', () => {
     const shared = normalizeRentalQuery(
       rentalQueryToParams(withPoint(), { includeReference: false })
     )
-    expect(shared).toMatchObject({ refLat: null, refLng: null, refLabel: '', sort: 'recientes' })
+    expect(shared).toMatchObject({ refLat: null, refLng: null, refLabel: '', sort: 'oportunidad' })
     expect({ ...shared, sort: 'distancia' }).toEqual({
       ...withPoint(),
       refLat: null,
