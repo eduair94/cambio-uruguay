@@ -196,11 +196,15 @@ const NOINDEXED = [
   'alquileres/[key].vue',
   // Index the market analysis itself; user-selected filter combinations opt out.
   'analisis-alquileres-uruguay.vue',
+  // El análisis de computadoras: noindex sólo mientras el job no publicó el primero.
+  'analisis-computadoras-uruguay.vue',
   // Apps hechas en Uruguay (1/12/2026, datos en la base): el índice sólo se sale cuando la base no
   // contesta en frío (lista vacía); una ficha, cuando la web del proyecto no responde hace más de
   // 14 días (aviso + fuera del sitemap). En condiciones normales las dos se indexan.
   'apps-hechas-en-uruguay/[slug].vue',
   'apps-hechas-en-uruguay/index.vue',
+  // El armador de PC: el armado de entrada se indexa; cada presupuesto o pieza cambiada, no.
+  'armar-pc-uruguay.vue',
   // Se indexa la lista de autos con riesgo declarado; las combinaciones de filtros se salen.
   'autos-chocados-y-con-deuda-uruguay.vue',
   // Autos usados: the directory and the model pages index at their own URL; filter combinations,
@@ -224,14 +228,10 @@ const NOINDEXED = [
   'bicicletas-electricas-uruguay/comparar.vue',
   'bicicletas-electricas-uruguay/index.vue',
   'buscar.vue',
-  // El armador de PC: el armado de entrada se indexa; cada presupuesto o pieza cambiada, no.
-  'armar-pc-uruguay.vue',
-  // Su análisis: noindex sólo mientras el job no publicó el primero.
-  'analisis-computadoras-uruguay.vue',
-  // Componentes de PC: la URL limpia se indexa; filtros y páginas, no.
-  'componentes-pc-uruguay.vue',
   // El comparador de modelos se indexa en su URL; cada combinación de modelos se sale, como el asesor.
   'comparar-autos-usados-uruguay.vue',
+  // Componentes de PC: la URL limpia se indexa; filtros y páginas, no.
+  'componentes-pc-uruguay.vue',
   // Computadoras usadas: el directorio se indexa en su URL limpia y cada combinación de filtros
   // se sale, como motos; la ficha de cada aviso es siempre noindex (vence en días).
   'computadoras-usadas-uruguay/aviso/[slug].vue',
