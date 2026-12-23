@@ -74,7 +74,7 @@ describe("la ficha del CIE", () => {
       accounts: ["https://instagram.com/huertafacil"],
       record: [
         { label: "Estado", value: "Suspendido" },
-        { label: "Año de inicio", value: "2019" },
+        { label: "Inicio, según el CIE", value: "2019" },
       ],
       text: "La empresa: Kits para plantar en casa.\nCómo surge: En una materia.",
       people: ["Ana Prueba", "Juan Ejemplo"],
