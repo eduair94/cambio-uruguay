@@ -4,7 +4,7 @@
 // The job that reads the sources and asks for the notes is `sync_incubadoras.ts`; the ids and the
 // weights mirror `classes/incubadoras/` and `tests/incubadoras/parity.test.ts` keeps them equal.
 
-import type { IdeaDossier, IdeaRecordEntry } from './ideaPage'
+import type { IdeaDossier, IdeaRecordEntry } from './ideaDossier'
 import { multiFilterList } from './multiFilter'
 
 interface Term<Id extends string> {

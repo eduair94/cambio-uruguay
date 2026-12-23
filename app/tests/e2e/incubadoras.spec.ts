@@ -6,7 +6,8 @@ import {
   type IdeaDoc,
   type IdeaPath,
 } from '../../utils/ideaEvaluation'
-import { ideaPage, ideaPath, stopReading, type IdeaDossier } from '../../utils/ideaPage'
+import type { IdeaDossier } from '../../utils/ideaDossier'
+import { ideaPage, ideaPath, stopReading } from '../../utils/ideaPage'
 
 // /ideas-de-negocio-para-retomar-uruguay and /incubadoras-de-empresas-uruguay in a real browser.
 // The CI has no database, so the server answers «unavailable» and the page has to say so; the retry
