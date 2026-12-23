@@ -4,7 +4,7 @@
   "name": "TCG Market",
   "url": "https://tcgmarket.uy/",
   "platforms": ["web"],
-  "category": "juegos",
+  "category": "plata",
   "summary": "Mercado en línea para comprar y vender cartas coleccionables (Pokémon, Magic, Yu-Gi-Oh! y otras), con los precios de cada vendedor lado a lado y pago con Mercado Pago.",
   "tagline": "Cartas coleccionables: compará vendedores, comprá o publicá las tuyas",
   "howItWorks": [
