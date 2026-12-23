@@ -26,7 +26,7 @@
   (`ListingSection` en utils/listingSections.ts).
 -->
 <template>
-  <nav v-if="items.length > 1" class="listing-section-nav" :aria-label="label">
+  <nav v-if="items.length > 1" class="listing-section-nav d-print-none" :aria-label="label">
     <div class="listing-section-nav__row">
       <div
         ref="track"
@@ -351,7 +351,8 @@ onBeforeUnmount(dropJump)
     flex: 1 1 auto;
     height: 56px;
     min-width: 0;
-    padding: 0 12px 0 16px;
+    padding-block: 0;
+    padding-inline: 16px 12px;
     letter-spacing: normal;
     text-align: start;
     text-transform: none;
@@ -388,10 +389,20 @@ onBeforeUnmount(dropJump)
   /* The next arrow is its own target: a hairline keeps it from reading as part of the button. */
   .listing-section-nav__next::before {
     position: absolute;
-    inset: 8px auto 8px -2px;
+    inset-block: 8px;
+    inset-inline-start: -2px;
     width: 1px;
     background: var(--cu-panel-stroke);
     content: '';
+  }
+}
+/* The bar opens a list that needs JavaScript; the row is plain links. */
+@media (scripting: none) {
+  .listing-section-nav__row {
+    display: flex;
+  }
+  .listing-section-nav__bar {
+    display: none;
   }
 }
 </style>
