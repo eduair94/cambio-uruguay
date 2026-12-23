@@ -976,7 +976,9 @@ Paths: components under `app/components/`, primitives in `app/assets/css/primiti
   label — and a prepend icon, which sits in a negative margin — on the edge, and the control reads
   as cut off. A label that has to align with the paragraph above it uses `cu-btn-flush`
   (`legacy-vuetify.css`): the padding stays and a negative start margin moves the box.
-  `app/scripts/btn-overflow-audit.mjs` reports the breach as `FLUSH`.
+  `tests/unit/btnPadding.test.ts` fails on a text button with less than 8px (labels centred in equal
+  columns are listed there, with the reason); `app/scripts/btn-overflow-audit.mjs` measures it on a
+  live page as `FLUSH`.
 - **Disabled:** a filled button that is off is neutral (12% ink fill, 60% ink label), never a pale
   Action Blue. One that is loading keeps its colour. Defined once in `legacy-vuetify.css`.
 - **Options (segmented control):** `<VBtnToggle color="primary" class="cu-btn-grid">`: one 1px frame at
@@ -1335,6 +1337,9 @@ Guarded by `shareCorner.test.ts`.
 - **Do** preserve readable content and meaning when reduced motion is requested — the global
   `prefers-reduced-motion` block already flattens durations; do not fight it.
 - **Do** put `min-width: 0` on grid and flex items that can hold media or long unbroken strings.
+- **Do** write text so it can be translated whole (the site is served in 39 languages): a value that is
+  not a number goes in its own element, never glued into the sentence. A repeated one-word button is
+  a vue-i18n key. See `AGENTS.md`, «Traducir siempre».
 - **Do** register every new route in `app/utils/siteNav.ts` so nav, sitemap, search, and the command
   palette stay in agreement.
 

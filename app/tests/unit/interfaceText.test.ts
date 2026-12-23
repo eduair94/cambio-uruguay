@@ -1,0 +1,156 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+// @ts-expect-error plain ESM module of the translation scripts
+import { componentText, isProse, scriptText } from '../../scripts/i18n/lib/interface-text.mjs'
+// @ts-expect-error plain ESM module of the translation scripts
+import {
+  crawlOrder,
+  interfaceFiles,
+  interfaceTier,
+  translationGroups,
+} from '../../scripts/i18n/lib/autotranslate-plan.mjs'
+import { normalizeText, segmentKey } from '~/utils/autoTranslate'
+
+const APP = join(__dirname, '..', '..')
+const texts = (found: Set<string>) => [...found].map(normalizeText)
+const sfc = (template: string, script = '') =>
+  texts(componentText(`<template>${template}</template><script setup lang="ts">${script}</script>`))
+
+describe('el texto de la interfaz sale del código, no de una página dibujada', () => {
+  it('lee lo que está cerrado: un popup, un error, un estado vacío', () => {
+    expect(
+      sfc(`<VDialog v-model="open"><h2>Elegí una sección</h2><VBtn aria-label="Cerrar la lista" /></VDialog>
+        <p v-if="failed">No se pudo guardar el cambio.</p><p v-else-if="!rows.length">Nada con esos filtros</p>`)
+    ).toEqual([
+      'Elegí una sección',
+      'Cerrar la lista',
+      'No se pudo guardar el cambio.',
+      'Nada con esos filtros',
+    ])
+  })
+
+  it('lee las props con texto de los componentes, y no sus claves ni sus clases', () => {
+    expect(
+      sfc(`<VBtn cta="search-see-all" prepend-icon="mdi-map" class="Una clase" data-testid="abrir">Ver todo</VBtn>
+        <SectionNav label="En esta ficha" top-label="Fotos y precio" /><VIcon>mdi-map</VIcon>`)
+    ).toEqual(['Ver todo', 'En esta ficha', 'Fotos y precio'])
+  })
+
+  it('un número en el medio es el mismo texto con cualquier número', () => {
+    const [count] = sfc('<p>Ver los {{ rows.length }} avisos</p>')
+    expect(segmentKey(count!).hash).toBe(segmentKey('Ver los 1.234 avisos').hash)
+    // Con una palabra en el medio el texto entero no se conoce de antemano.
+    expect(sfc('<p>Avisos de {{ brand }} en venta</p>')).toEqual([])
+  })
+
+  it('lee las dos caras de una condición y los textos del script', () => {
+    expect(
+      sfc(
+        `<VBtn :aria-label="open ? 'Ocultar el mapa' : 'Mostrar el mapa'">{{ busy ? 'Guardando…' : 'Guardar' }}</VBtn>`,
+        "import x from 'Un modulo'; const tabs = [{ id: 'precio', label: 'Precio' }]; if (state === 'Vendido') go()"
+      )
+    ).toEqual(['Precio', 'Ocultar el mapa', 'Mostrar el mapa', 'Guardando…', 'Guardar'])
+  })
+
+  it('de un catálogo escrito a mano toma sólo el español', () => {
+    const source =
+      "export const M = { es: { a: 'Cerrar' }, en: { a: 'Close' }, pt: { a: 'Fechar' } } as const"
+    expect(texts(scriptText(source))).toEqual(['Cerrar'])
+  })
+
+  it('respeta lo que pide no traducirse', () => {
+    expect(sfc('<p class="notranslate">Banco República</p><b translate="no">Prex</b>')).toEqual([])
+  })
+
+  it.each(['PascalCase', 'mdi-map', '/una/ruta', 'Content-Type', 'https://x.uy', 'px', 'USD'])(
+    '«%s» no es texto',
+    value => expect(isProse(value)).toBe(false)
+  )
+
+  it('en el sitio: los textos del índice de una ficha que sólo existen en el navegador', () => {
+    const page = readFileSync(join(APP, 'pages/couriers-uruguay/[courier].vue'), 'utf8')
+    expect(texts(componentText(page))).toEqual(
+      expect.arrayContaining(['En esta ficha', 'Tu envío', 'Cuánto sale, según el peso'])
+    )
+  })
+})
+
+describe('qué lee el trabajo y cuándo', () => {
+  it('de git toma los archivos con texto en español, con su huella', () => {
+    const rows = [
+      '100644 aaa111 0\tcomponents/a/B.vue',
+      '100644 bbb222 0\tutils/carSheetSections.ts',
+      '100644 ccc333 0\tutils/equiparEn.ts',
+      '100644 ddd444 0\tpages/x/[slug].vue',
+      '100644 eee555 0\tcomponents/a/icon.svg',
+    ]
+    expect([...interfaceFiles(rows.join('\n'))]).toEqual([
+      ['components/a/B.vue', 'aaa111'],
+      ['utils/carSheetSections.ts', 'bbb222'],
+      ['pages/x/[slug].vue', 'ddd444'],
+    ])
+    expect(interfaceFiles('').size).toBe(0)
+  })
+
+  it('lo que cualquier página puede mostrar va antes que todo; los textos largos de utils, al final', () => {
+    const rows = [
+      { _id: 'utils/a.ts', tier: interfaceTier('utils/a.ts'), segs: [['largo', 9]] },
+      { _id: 'components/A.vue', tier: interfaceTier('components/A.vue'), segs: [['cerrar', 6]] },
+      { _id: '/guias/a', tier: 1, segs: [['guia', 4]] },
+    ]
+    const groups = translationGroups(rows, () => false) as Array<{ hashes: string[] }>
+    expect(groups.flatMap(group => group.hashes)).toEqual(['cerrar', 'guia', 'largo'])
+  })
+
+  it('una página con texto nuevo pasa delante de las vencidas, y una al día no se relee', () => {
+    const day = 86_400_000
+    const now = Date.now()
+    const at = (days: number) => new Date(now - days * day)
+    const known = new Map([
+      ['/vencida', { at: at(20) }],
+      ['/cambio', { at: at(2), wanted: true }],
+      ['/al-dia', { at: at(2) }],
+    ])
+    const order = crawlOrder(['/vencida', '/al-dia', '/cambio', '/nueva', '/alquileres/x'], known, {
+      stale: now - 14 * day,
+      isReserved: () => false,
+    }) as Array<{ path: string }>
+    expect(order.map(entry => entry.path)).toEqual(['/nueva', '/cambio', '/vencida'])
+  })
+})
+
+const db = vi.hoisted(() => ({ countDocuments: vi.fn(), updateOne: vi.fn() }))
+vi.mock('mongoose', () => ({ default: { connection: { db: { collection: () => db } } } }))
+vi.mock('~/server/utils/db', () => ({ connectDb: () => Promise.resolve() }))
+
+describe('una página que cambió avisa', () => {
+  let requestReread: (path: string, missing: string[]) => Promise<void>
+  beforeEach(async () => {
+    vi.resetModules()
+    vi.clearAllMocks()
+    vi.stubGlobal('useRuntimeConfig', () => ({ mongoUri: 'mongodb://x' }))
+    ;({ requestReread } = await import('~/server/utils/autoTranslateStore'))
+  })
+
+  it('sólo si tiene un texto que la memoria nunca vio, y una vez por hora', async () => {
+    db.countDocuments.mockResolvedValue(1)
+    await requestReread('/a', ['h1', 'h2'])
+    expect(db.updateOne).toHaveBeenCalledTimes(1)
+    expect(db.updateOne.mock.calls[0]![0]).toMatchObject({ _id: '/a' })
+    await requestReread('/a', ['h1', 'h3'])
+    expect(db.countDocuments).toHaveBeenCalledTimes(1)
+  })
+
+  it('un texto conocido que no se pudo traducir no pide nada', async () => {
+    db.countDocuments.mockResolvedValue(2)
+    await requestReread('/a', ['h1', 'h2', 'h2'])
+    await requestReread('/b', [])
+    expect(db.updateOne).not.toHaveBeenCalled()
+  })
+
+  it('una base caída no rompe la página', async () => {
+    db.countDocuments.mockRejectedValue(new Error('down'))
+    await expect(requestReread('/a', ['h1'])).resolves.toBeUndefined()
+  })
+})

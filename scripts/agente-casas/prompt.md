@@ -16,7 +16,7 @@ Trabajás en el clon `C:/Servidor/Agentes/cambio-casas` (rama `main` limpia; cad
 
 ## Leé primero
 
-1. `AGENTS.md` (raíz; atención a «Dos reglas al publicar» y a la fila `currency-sync`) y `classes/cambios/AGENTS.md` (cómo es un scraper y cómo se agrega una casa).
+1. `AGENTS.md` (raíz; atención a «Tres reglas al publicar» y a la fila `currency-sync`) y `classes/cambios/AGENTS.md` (cómo es un scraper y cómo se agrega una casa).
 2. `docs/app/REGISTRO_BCU.md`: qué lee el job `currency-bcu-registry` y qué publica `GET /bcu-registry`.
 3. Tu memoria, fuera del repo, en `C:/Servidor/Agentes/casas/`:
    - `estado.json`: lo que dejaron las corridas anteriores (`ultimoEvento`, `dormidas` = orígenes caídos con motivo y fecha de revisión, `pendientes`, `avisosAlDueno` con fecha para no repetir). Si no existe, creálo.

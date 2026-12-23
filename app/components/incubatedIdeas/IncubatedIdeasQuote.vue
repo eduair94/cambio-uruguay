@@ -13,7 +13,8 @@
 
 <script setup lang="ts">
 import { sourceHost } from '~/utils/actualidad'
-import { factDate, type IdeaFact } from '~/utils/ideaPage'
+import type { IdeaFact } from '~/utils/ideaDossier'
+import { factDate } from '~/utils/ideaPage'
 
 defineProps<{
   fact: IdeaFact

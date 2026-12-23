@@ -1,5 +1,6 @@
 import "dotenv/config";
 import OpenAI from "openai";
+import { detectIncompleteContent } from "../../classes/ai_completeness";
 
 /**
  * Comprehensive AI Insights Test Script
@@ -18,50 +19,6 @@ import OpenAI from "openai";
 
 const DIVIDER = "─".repeat(70);
 const API_BASE_URL = process.argv.find((a) => a.startsWith("--api-url="))?.split("=")[1] || "http://104.234.204.107:3528";
-
-// ─── Content Completeness Detection (mirrors ai_service.ts logic) ───
-
-function detectIncompleteContent(content: string): { incomplete: boolean; reason: string } {
-  if (!content || content.length < 20) {
-    return { incomplete: true, reason: "content_too_short" };
-  }
-
-  const lines = content.split("\n");
-  const lastLines = lines.slice(-5).join("\n").trim();
-
-  // Check for incomplete markdown tables
-  const tableHeaderPattern = /\|[-:\s]+\|?\s*$/;
-  if (tableHeaderPattern.test(lastLines)) {
-    return { incomplete: true, reason: "incomplete_table_header" };
-  }
-
-  // Check if last line is a table row that doesn't end with |
-  const lastNonEmptyLine = lines.filter((l) => l.trim().length > 0).pop() || "";
-  if (lastNonEmptyLine.trim().startsWith("|") && !lastNonEmptyLine.trim().endsWith("|")) {
-    return { incomplete: true, reason: "incomplete_table_row" };
-  }
-
-  // Check for unclosed code blocks
-  const codeBlockCount = (content.match(/```/g) || []).length;
-  if (codeBlockCount % 2 !== 0) {
-    return { incomplete: true, reason: "unclosed_code_block" };
-  }
-
-  // Content ends mid-sentence
-  const trimmed = content.trim();
-  
-  // Table-ending with pipe is almost always incomplete
-  if (/\|\s*$/.test(trimmed) && trimmed.length > 50) {
-    return { incomplete: true, reason: "content_ends_with_pipe" };
-  }
-  
-  const endsIncomplete = /[,:\-–—]\s*$/.test(trimmed);
-  if (endsIncomplete && trimmed.length > 50) {
-    return { incomplete: true, reason: "content_ends_abruptly" };
-  }
-
-  return { incomplete: false, reason: "" };
-}
 
 // ─── Test: Content Completeness Detection Unit Tests ───
 

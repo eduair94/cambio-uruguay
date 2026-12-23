@@ -22,7 +22,7 @@ No hay nadie mirando: no hagas preguntas.
 
 ## Leé primero
 
-1. `AGENTS.md` en la raíz (es la fuente canónica; atención a «Dos reglas al publicar») y `app/AGENTS.md`.
+1. `AGENTS.md` en la raíz (es la fuente canónica; atención a «Tres reglas al publicar») y `app/AGENTS.md`.
 2. El contexto privado de hoy, en `C:/Servidor/Agentes/contexto` (está fuera del repo y no se copia a él):
    - `plan.md`: qué páginas y consultas pagan más, cuáles están perdiendo clics, qué se busca en Uruguay y el sitio no contesta, y **el veredicto de los cambios anteriores**. Al final, «Usuarios, listas y aportes»: cuántos se registran, qué hacen después, cuántos confirman las listas y cuántos aportan, con las señales para mirar. Si dice NO DISPONIBLE, trabajá con el repo y no inventes números.
    - `deuda-seo.txt`: la salida de `npm run seo_debt`: qué se puede tocar hoy y qué reserva una ventana de medición.

@@ -1,6 +1,7 @@
 import "dotenv/config";
 import OpenAI from "openai";
 import { CambioObj } from "../interfaces/Cambio";
+import { detectIncompleteContent } from "./ai_completeness";
 import { aiInsightCache } from "./ai_insight_cache";
 import { rowsOfType } from "./evolution_stats";
 import { offMarketSide } from "./market_outlier";
@@ -587,68 +588,6 @@ class AIService {
     return s.trim();
   }
 
-  /**
-   * Detect if markdown content appears structurally incomplete.
-   * Catches cases where the model returns finish_reason="stop" but content is cut off.
-   */
-  private detectIncompleteContent(content: string): { incomplete: boolean; reason: string } {
-    if (!content || content.length < 20) {
-      return { incomplete: true, reason: "content_too_short" };
-    }
-
-    const lines = content.split("\n");
-    const lastLines = lines.slice(-5).join("\n").trim();
-
-    // Check for incomplete markdown tables:
-    // A table separator row like |--- or |:--- without a following data row
-    const tableHeaderPattern = /\|[-:\s]+\|?\s*$/;
-    if (tableHeaderPattern.test(lastLines)) {
-      return { incomplete: true, reason: "incomplete_table_header" };
-    }
-
-    // Check if last line is a table row that doesn't end with |
-    const lastNonEmptyLine = lines.filter((l) => l.trim().length > 0).pop() || "";
-    if (lastNonEmptyLine.trim().startsWith("|") && !lastNonEmptyLine.trim().endsWith("|")) {
-      return { incomplete: true, reason: "incomplete_table_row" };
-    }
-
-    // Check for unclosed markdown structures
-    // Unclosed code block (odd number of ``` markers)
-    const codeBlockCount = (content.match(/```/g) || []).length;
-    if (codeBlockCount % 2 !== 0) {
-      return { incomplete: true, reason: "unclosed_code_block" };
-    }
-
-    // Content ends mid-sentence (ends with common incomplete patterns)
-    const trimmed = content.trim();
-    
-    // Table-ending with pipe is almost always incomplete (a complete response rarely ends with |)
-    if (/\|\s*$/.test(trimmed) && trimmed.length > 50) {
-      return { incomplete: true, reason: "content_ends_with_pipe" };
-    }
-    
-    const endsIncomplete = /[,:\-–—]\s*$/.test(trimmed) || 
-                           /\*\*[^*]+$/.test(lastNonEmptyLine); // unclosed bold
-    if (endsIncomplete && trimmed.length > 50) {
-      return { incomplete: true, reason: "content_ends_abruptly" };
-    }
-
-    // Check for numbered list that seems to stop abruptly
-    // (e.g., prompt asks for 5 items but only 2 are present)
-    const numberedItems = content.match(/^\d+[.)]\s/gm);
-    if (numberedItems && numberedItems.length > 0) {
-      const lastNumber = parseInt(numberedItems[numberedItems.length - 1]);
-      // If the last content in the response is a numbered item header with no content after it
-      const lastLineIdx = lines.length - 1;
-      const lastContentLine = lines.findIndex((l, i) => i === lastLineIdx && /^\d+[.)]\s/.test(l.trim()));
-      if (lastContentLine === lastLineIdx) {
-        return { incomplete: true, reason: "incomplete_numbered_list" };
-      }
-    }
-
-    return { incomplete: false, reason: "" };
-  }
-
   async getInsight(request: InsightRequest, exchangeData: CambioObj[]): Promise<InsightResponse> {
     if (!this.client) {
       throw new Error("AI Service is not configured. Set AI_BASE_URL and AI_API_KEY in .env");
@@ -751,7 +690,7 @@ class AIService {
         }
 
         // Content-level completeness detection (catches cases where finish_reason="stop" but content is cut off)
-        const completenessCheck = this.detectIncompleteContent(insight);
+        const completenessCheck = detectIncompleteContent(insight);
         const isTruncated = isTruncatedByFinishReason || completenessCheck.incomplete;
 
         if (completenessCheck.incomplete && !isTruncatedByFinishReason) {

@@ -24,7 +24,7 @@
       v-if="folds"
       variant="text"
       color="link"
-      class="filter-chips__summary"
+      class="filter-chips__summary cu-btn-flush"
       :append-icon="open ? 'mdi-chevron-up' : 'mdi-chevron-down'"
       :aria-expanded="open"
       :aria-controls="listId"
@@ -121,11 +121,9 @@ const folds = computed(() => props.chips.length > 1)
     display: grid;
     grid-template-columns: auto minmax(0, max-content) auto;
     justify-content: start;
-    width: 100%;
     min-width: 0;
     height: 44px;
     margin-block: -10px;
-    padding-inline: 0;
     font-size: var(--cu-font-meta);
     font-weight: 500;
   }
@@ -136,8 +134,9 @@ const folds = computed(() => props.chips.length > 1)
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* La caja del botón baja 10 px sobre este aire: quedan 6 hasta las fichas. */
   .filter-chips__summary + .filter-chips__list {
-    margin-top: 12px;
+    margin-top: 16px;
   }
   .filter-chips :deep(.v-chip) {
     flex: 0 1 auto;

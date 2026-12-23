@@ -362,7 +362,7 @@
               v-if="sellerLong"
               variant="text"
               color="link"
-              class="quick-view__seller-more"
+              class="quick-view__seller-more cu-btn-flush"
               :aria-expanded="sellerOpen"
               @click="sellerOpen = !sellerOpen"
               >{{ t(sellerOpen ? 'readLess' : 'readAll') }}</VBtn
@@ -1200,7 +1200,6 @@ watch(listingId, () => {
 .quick-view__seller-more {
   justify-self: start;
   min-height: 44px;
-  padding-inline: 0;
 }
 /* En escritorio cada botón mide su texto («Ver en Mercado Libre» partía en dos renglones). */
 .quick-view__actions {
