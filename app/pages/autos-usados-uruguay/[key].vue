@@ -156,49 +156,52 @@
           class="car-page__section"
           data-testid="car-price-section"
         >
-          <div v-if="data.insight" class="car-page__price-grid">
-            <CarsPriceInsight
-              :insight="data.insight"
-              :car="car"
-              :cohort="data.cohort"
-              :picks="false"
-            />
-            <CarsRivals
-              v-if="rivals"
-              id="iguales"
-              :rivals="rivals"
-              :car="car"
-              class="car-page__anchor"
-            />
-          </div>
-          <template v-else-if="data.cohort">
-            <h2 class="cu-block-title mb-4">¿Cómo está el precio?</h2>
-            <p class="text-body-1 mb-0">
-              Para {{ car.brand }} {{ car.model }} {{ data.cohort.trim || '' }} {{ car.year }} hay
-              {{ data.cohort.n }} avisos comparables: la mitad pide menos de
-              <strong>{{ formatCarUsd(data.cohort.median) }}</strong> y el rango central va de
-              {{ formatCarUsd(data.cohort.p25) }} a {{ formatCarUsd(data.cohort.p75) }}, con
-              {{ formatCarKm(data.cohort.kmMedian) }} de mediana. Este aviso pide
-              {{ formatCarUsd(car.priceUsd) }}.
-            </p>
-          </template>
-          <p v-if="car.reference" class="car-page__fine car-page__reference">
-            Guía de precios de Mercado Libre: {{ formatCarUsd(car.reference.priceUsd) }}
-            <template v-if="car.reference.basis === 'year'">
-              (promedio del año, todas las versiones)</template
-            >.
-          </p>
-          <!-- El historial va con el precio y con un solo título: como sección propia eran dos títulos
-               apilados para decir, casi siempre, que el precio no cambió (2026-12-12). -->
-          <div v-if="car.saleSpeed || data.priceHistory" class="car-page__pair car-page__group">
-            <CarsSaleSpeed v-if="car.saleSpeed" :speed="car.saleSpeed" />
-            <PriceHistoryBlock
-              v-if="data.priceHistory"
-              id="car-price-history"
-              :series="data.priceHistory"
-              title="Cómo cambió su precio"
-              data-testid="car-price-history"
-            />
+          <div :class="{ 'car-page__price-grid': data.insight }">
+            <div>
+              <CarsPriceInsight
+                v-if="data.insight"
+                :insight="data.insight"
+                :car="car"
+                :cohort="data.cohort"
+                :picks="false"
+              />
+              <template v-else-if="data.cohort">
+                <h2 class="cu-block-title mb-4">¿Cómo está el precio?</h2>
+                <p class="text-body-1 mb-0">
+                  Para {{ car.brand }} {{ car.model }} {{ data.cohort.trim || '' }}
+                  {{ car.year }} hay {{ data.cohort.n }} avisos comparables: la mitad pide menos de
+                  <strong>{{ formatCarUsd(data.cohort.median) }}</strong> y el rango central va de
+                  {{ formatCarUsd(data.cohort.p25) }} a {{ formatCarUsd(data.cohort.p75) }}, con
+                  {{ formatCarKm(data.cohort.kmMedian) }} de mediana. Este aviso pide
+                  {{ formatCarUsd(car.priceUsd) }}.
+                </p>
+              </template>
+              <p v-if="car.reference" class="car-page__fine car-page__reference">
+                {{ referenceText }}
+              </p>
+            </div>
+            <!-- Al lado del precio, lo que ayuda a decidir si esperar: los iguales más baratos, cuánto
+                 tarda en venderse y el historial, éste con un solo título (2026-12-12). -->
+            <div
+              v-if="rivals || car.saleSpeed || data.priceHistory"
+              :class="data.insight ? 'car-page__side' : 'car-page__pair car-page__group'"
+            >
+              <CarsRivals
+                v-if="rivals"
+                id="iguales"
+                :rivals="rivals"
+                :car="car"
+                class="car-page__anchor"
+              />
+              <CarsSaleSpeed v-if="car.saleSpeed" :speed="car.saleSpeed" />
+              <PriceHistoryBlock
+                v-if="data.priceHistory"
+                id="car-price-history"
+                :series="data.priceHistory"
+                title="Cómo cambió su precio"
+                data-testid="car-price-history"
+              />
+            </div>
           </div>
         </section>
 
@@ -619,6 +622,13 @@ const specEstimated = computed(() => carSpecFactsEstimated(specFacts.value))
 /** El veredicto en una línea junto al precio; el análisis entero sigue en «¿Vale lo que piden?». */
 // Las alternativas que arma el análisis, y los parecidos sin repetir los que ya están ahí.
 const rivals = computed(() => data.value?.insight?.rivals ?? null)
+/** La Guía de Mercado Libre, entera en el script: partida en la plantilla dejaba «US$ 13.500 .». */
+const referenceText = computed(() => {
+  const reference = car.value?.reference
+  if (!reference) return ''
+  const scope = reference.basis === 'year' ? ' (promedio del año, todas las versiones)' : ''
+  return `Guía de precios de Mercado Libre: ${formatCarUsd(reference.priceUsd)}${scope}.`
+})
 const rivalKeys = computed(() => rivals.value?.picks.map(pick => pick.car.key) ?? [])
 const hasPicks = computed(() => {
   const insight = data.value?.insight
@@ -942,6 +952,7 @@ useHead(() => ({
 }
 /* El precio contra los comparables y, al lado, los iguales que piden menos: en el teléfono, apilados. */
 .car-page__price-grid,
+.car-page__side,
 .car-page__pair {
   display: grid;
   gap: 24px;

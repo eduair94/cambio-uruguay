@@ -3,6 +3,7 @@ import {
   buildCarInsight,
   carInsightVerdict,
   carValueForecast,
+  carYearWindow,
   type CarInsightInput,
 } from '../../utils/carInsight'
 import type {
@@ -591,5 +592,16 @@ describe('lo que dibuja la ficha', () => {
   it('la proyección parte del precio de hoy y cae siempre al mismo ritmo', () => {
     expect(carValueForecast(10_000, 0.1, 3)).toEqual([10_000, 9_000, 8_100, 7_290])
     expect(carValueForecast(10_000, 0.1)).toHaveLength(6)
+  })
+
+  it('el gráfico por año siempre incluye el del auto, si tiene precio medido', () => {
+    const points = Array.from({ length: 12 }, (_, index) => ({ year: 2013 + index }))
+    const years = (year: number) => carYearWindow(points, year).map(point => point.year)
+    expect([years(2022)[0], years(2022).at(-1)]).toEqual([2017, 2024])
+    expect([years(2015)[0], years(2015).at(-1)]).toEqual([2013, 2020])
+    expect([years(2013)[0], years(2013).at(-1)]).toEqual([2013, 2020])
+    // Sin precio medido para su año no hay nada que resaltar: los últimos.
+    expect(years(2005)[0]).toBe(2017)
+    expect(carYearWindow(points.slice(0, 3), 2014)).toHaveLength(3)
   })
 })

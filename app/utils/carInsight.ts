@@ -477,6 +477,21 @@ function depreciationOf(
   }
 }
 
+/**
+ * Los años que entran en el gráfico: los últimos, salvo que el del auto quede afuera (una Hilux 2015
+ * con precios hasta 2024 mostraba 2017–2024). Ahí la ventana arranca dos años antes del suyo.
+ */
+export function carYearWindow<T extends { year: number }>(
+  points: readonly T[],
+  year: number,
+  size = 8
+): T[] {
+  const last = Math.max(0, points.length - size)
+  const own = points.findIndex(point => point.year === year)
+  const start = own < 0 ? last : Math.min(last, Math.max(0, own - 2))
+  return points.slice(start, start + size)
+}
+
 /** Cuánto pediría dentro de 0, 1… `years` años si sigue cayendo a ese ritmo. Una cuenta, no un pronóstico. */
 export const carValueForecast = (priceUsd: number, annualDrop: number, years = 5): number[] =>
   Array.from({ length: years + 1 }, (_, year) => Math.round(priceUsd * (1 - annualDrop) ** year))

@@ -14,8 +14,8 @@
       class="engraved-head__art"
       :src="`/img/grabados/${art}.webp`"
       alt=""
-      width="144"
-      height="96"
+      width="120"
+      height="80"
       loading="lazy"
       decoding="async"
     />
@@ -34,7 +34,7 @@ defineProps<{
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 16px;
-  align-items: end;
+  align-items: center;
 }
 /* A fixed box: the drawings have different proportions and the head must not jump when one loads. */
 .engraved-head__art {
@@ -51,8 +51,8 @@ defineProps<{
 }
 @media (min-width: 600px) {
   .engraved-head__art {
-    width: 144px;
-    height: 96px;
+    width: 120px;
+    height: 80px;
   }
 }
 </style>

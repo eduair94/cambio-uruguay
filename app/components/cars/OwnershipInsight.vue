@@ -167,7 +167,7 @@
 
 <script setup lang="ts">
 import { carPartsIndexPhrase } from '~/utils/carParts'
-import { carValueForecast, type CarInsight } from '~/utils/carInsight'
+import { carValueForecast, carYearWindow, type CarInsight } from '~/utils/carInsight'
 import { carMarketPath, formatCarUsd } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
 
@@ -189,7 +189,7 @@ const forecast = computed(() =>
     : []
 )
 const bars = computed(() =>
-  (depreciation.value?.points ?? []).slice(-8).map(point => ({
+  carYearWindow(depreciation.value?.points ?? [], props.car.year).map(point => ({
     id: String(point.year),
     title: String(point.year),
     value: point.medianUsd,
@@ -246,10 +246,10 @@ const hasFacts = computed(
   font-variant-numeric: tabular-nums;
 }
 /* One frame with hairlines between cells, never a box per datum. The negative margin tucks the outer
-   lines under the frame, whatever the number of cells in the last row. */
+   lines under the frame. Flex and not grid: the cells of a short last row share its whole width. */
 .car-owning__facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   margin: 0;
   overflow: hidden;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
@@ -257,6 +257,7 @@ const hasFacts = computed(
 }
 .car-owning__facts > div {
   display: grid;
+  flex: 1 1 min(100%, 320px);
   gap: 8px;
   align-content: start;
   min-width: 0;

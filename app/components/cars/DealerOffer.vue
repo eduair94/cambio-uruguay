@@ -92,37 +92,39 @@
       <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Lo que se ve en las fotos</h3>
       <template v-if="inspection && inspection.items.length">
         <ul class="car-dealer__damages cu-list-reset mb-2">
-          <li v-for="(item, index) in inspection.items" :key="`${item.picture}-${index}`">
-            <a :href="item.picture" target="_blank" rel="noopener" class="car-dealer__photo">
+          <li v-for="photo in damagePhotos" :key="photo.picture">
+            <a :href="photo.picture" target="_blank" rel="noopener" class="car-dealer__photo">
               <img
-                :src="item.picture"
-                :alt="`Foto del aviso donde se ve: ${damageText(item)}`"
+                :src="photo.picture"
+                :alt="`Foto del aviso donde se ve: ${photo.items.map(damageText).join('; ')}`"
                 loading="lazy"
                 width="160"
                 height="120"
               />
             </a>
-            <span class="text-body-2">
-              {{ damageText(item) }}
-              <VChip
-                size="x-small"
-                variant="tonal"
-                label
-                :color="item.severity === 'grave' ? 'warning' : undefined"
-              >
-                {{ item.severity }}
-              </VChip>
-            </span>
+            <ul class="cu-list-reset text-body-2">
+              <li v-for="(item, index) in photo.items" :key="index">
+                {{ damageText(item) }}
+                <VChip
+                  size="x-small"
+                  variant="tonal"
+                  label
+                  :color="item.severity === 'grave' ? 'warning' : undefined"
+                >
+                  {{ item.severity }}
+                </VChip>
+              </li>
+            </ul>
           </li>
         </ul>
         <p class="text-caption text-medium-emphasis mb-0">
-          Lo marcó una IA mirando {{ inspection.photos }} fotos del propio aviso el
+          Lo marcó una IA mirando {{ photosLabel }} del propio aviso el
           {{ formatCarDate(inspection.readAt) }}. Puede equivocarse (un reflejo, una sombra): mirá
           cada foto y, antes de comprar, revisalo con un mecánico.
         </p>
       </template>
       <p v-else-if="inspection && inspection.damage === 'ninguno'" class="text-body-2 mb-0">
-        Una IA miró {{ inspection.photos }} fotos del aviso el
+        Una IA miró {{ photosLabel }} del aviso el
         {{ formatCarDate(inspection.readAt) }}
         y no vio daños. Las fotos no muestran todo: la mecánica y lo que no se fotografió se revisan
         en persona.
@@ -159,7 +161,11 @@ import {
   type CarDealerOfferStep,
 } from '~/utils/carDealerOffer'
 import { formatCarDate, formatCarUsd } from '~/utils/cars'
-import type { PublicCarDealerOffer, PublicCarListing } from '~/utils/carsPublic'
+import type {
+  PublicCarDealerOffer,
+  PublicCarListing,
+  PublicCarPhotoInspection,
+} from '~/utils/carsPublic'
 
 const props = defineProps<{
   /** La ficha: la oferta, el precio, las fotos y el motivo cuando no hay número salen del aviso. */
@@ -176,6 +182,17 @@ const BASIS_LABELS: Record<CarDealerOfferBasis, string> = {
 
 const offer = computed(() => (props.seller ? props.seller.offer : props.car?.dealerOffer) ?? null)
 const inspection = computed(() => props.car?.photoInspection ?? null)
+const photosLabel = computed(() => {
+  const count = inspection.value?.photos ?? 0
+  return count === 1 ? 'una foto' : `${count} fotos`
+})
+/** Cada foto una sola vez, con todo lo que se ve en ella. */
+const damagePhotos = computed(() => {
+  const groups = new Map<string, PublicCarPhotoInspection['items']>()
+  for (const item of inspection.value?.items ?? [])
+    groups.set(item.picture, [...(groups.get(item.picture) ?? []), item])
+  return [...groups].map(([picture, items]) => ({ picture, items }))
+})
 /** Con qué se compara: lo que pide el aviso, lo que escribió la persona o el valor de mercado. */
 const asking = computed(() =>
   props.seller
@@ -246,9 +263,9 @@ const signed = (step: CarDealerOfferStep): string => {
 .car-dealer__damages {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
-.car-dealer__damages li {
+.car-dealer__damages > li {
   display: grid;
   gap: 6px;
   min-width: 0;
