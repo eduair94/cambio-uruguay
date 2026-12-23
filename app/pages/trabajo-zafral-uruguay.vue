@@ -110,6 +110,9 @@
     <section class="cu-gap-below">
       <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
+        <RowItem :to="localePath('/donde-dejar-el-curriculum-uruguay')">
+          Dónde dejar el currículum para la próxima zafra
+        </RowItem>
         <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
           Cuánto me tienen que pagar
         </RowItem>

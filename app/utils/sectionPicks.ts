@@ -86,11 +86,11 @@ export const SECTION_PICKS: Readonly<Record<string, readonly string[]>> = Object
     '/precio-de-la-nafta-uruguay',
   ],
   work: [
+    '/conseguir-trabajo-uruguay',
     '/cuanto-me-tienen-que-pagar-uruguay',
+    '/llamados-publicos-uruguay',
     '/cuando-se-cobra-el-aguinaldo-uruguay',
-    '/salario-vacacional-uruguay',
     '/indemnizacion-por-despido-uruguay',
-    '/cuando-me-puedo-jubilar-uruguay',
     '/seguro-de-paro-uruguay',
   ],
   consumer: [

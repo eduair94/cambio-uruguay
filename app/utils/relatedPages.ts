@@ -666,6 +666,56 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/primer-alquiler-uruguay',
     '/sillas-escritorio-uruguay',
   ],
+  // Quien busca trabajo con urgencia (23/12/2026): los papeles que le van a pedir, vivir con poco, y no
+  // caer en un aviso falso. Las vecinas de su tema ya las muestra «Más sobre este tema».
+  '/conseguir-trabajo-uruguay': [
+    '/carne-de-salud-uruguay',
+    '/estafas-uruguay',
+    '/precio-del-boleto-montevideo',
+    '/libreta-de-conducir-uruguay',
+    '/certificado-de-antecedentes-judiciales-uruguay',
+    '/becas-para-estudiar-uruguay',
+  ],
+  '/donde-dejar-el-curriculum-uruguay': [
+    '/carne-de-salud-uruguay',
+    '/carne-de-manipulacion-de-alimentos-uruguay',
+    '/estafas-uruguay',
+    '/certificado-de-antecedentes-judiciales-uruguay',
+    '/precio-del-boleto-montevideo',
+    '/facturar-en-monotributo-uruguay',
+  ],
+  '/hacer-curriculum-uruguay': [
+    '/carne-de-salud-uruguay',
+    '/carne-de-manipulacion-de-alimentos-uruguay',
+    '/libreta-de-conducir-uruguay',
+    '/certificado-de-antecedentes-judiciales-uruguay',
+    '/estafas-uruguay',
+    '/precio-del-boleto-montevideo',
+  ],
+  '/llamados-publicos-uruguay': [
+    '/certificado-de-antecedentes-judiciales-uruguay',
+    '/carne-de-salud-uruguay',
+    '/libreta-de-conducir-uruguay',
+    '/renovar-cedula-de-identidad-uruguay',
+    '/becas-para-estudiar-uruguay',
+    '/estafas-uruguay',
+  ],
+  '/programas-de-empleo-uruguay': [
+    '/becas-para-estudiar-uruguay',
+    '/facturar-en-monotributo-uruguay',
+    '/pensiones-estudiantiles-uruguay',
+    '/carne-de-salud-uruguay',
+    '/precio-del-boleto-montevideo',
+    '/estafas-uruguay',
+  ],
+  '/ayuda-si-te-quedas-sin-techo-uruguay': [
+    '/subsidio-de-alquiler-uruguay',
+    '/primer-alquiler-uruguay',
+    '/renovar-cedula-de-identidad-uruguay',
+    '/carne-de-salud-uruguay',
+    '/cooperativas-de-vivienda-uruguay',
+    '/precio-del-boleto-montevideo',
+  ],
   // Lo que r/uruguay dijo que le cambió la vida: el lector sigue comparando precios de compras de
   // la casa y del día a día. Ninguna ruta de su propio tema (alquiler y vivienda): «Más sobre este
   // tema» ya las muestra y RelatedPages las descartaría (temaVecinosRutas).

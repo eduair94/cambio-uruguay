@@ -391,6 +391,16 @@
           vuelvas a reunir «las restantes condiciones requeridas». No alcanza con dejar correr el
           año: hay que haber vuelto a aportar medio.
         </p>
+        <p class="mt-3 mb-0">
+          Mientras tanto:
+          <NuxtLink :to="localePath('/conseguir-trabajo-uruguay')"
+            >por dónde buscar trabajo</NuxtLink
+          >
+          y
+          <NuxtLink :to="localePath('/programas-de-empleo-uruguay')"
+            >los cursos y programas para quien está sin empleo</NuxtLink
+          >.
+        </p>
       </VCard>
     </section>
 
@@ -437,6 +447,8 @@ import {
   estimateUnemploymentBenefit,
   type BenefitInput,
 } from '~/utils/unemploymentBenefit'
+
+const localePath = useLocalePath()
 
 const form = reactive<BenefitInput>({
   averageNominal: 60000,

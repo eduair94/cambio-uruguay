@@ -207,6 +207,9 @@ export const DIRECTORIO_PATHS = new Set([
   "/bicicletas-electricas-uruguay",
   "/productos-que-te-cambian-la-vida-uruguay",
   "/emprendimientos-de-instagram-uruguay",
+  // 2026-12-23: los dos directorios de «Conseguir trabajo» (llamados del Estado y empleadores).
+  "/llamados-publicos-uruguay",
+  "/donde-dejar-el-curriculum-uruguay",
   "/computadoras-usadas-uruguay",
   // La tabla contra la que el directorio de computadoras compara cada aviso: precios relevados por
   // pieza, la misma forma que /precios-de-supermercado-uruguay. Sin medición propia todavía (nació
@@ -686,6 +689,11 @@ export const CONTENIDO_PATHS = new Set([
   // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
   "/planes-antel-uruguay",
   "/becas-para-estudiar-uruguay",
+  // 2026-12-23: las páginas de «Conseguir trabajo», clasificadas en el mismo commit que las publica.
+  "/conseguir-trabajo-uruguay",
+  "/programas-de-empleo-uruguay",
+  "/ayuda-si-te-quedas-sin-techo-uruguay",
+  "/hacer-curriculum-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {
