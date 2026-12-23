@@ -63,6 +63,24 @@ describe("validateAppUy", () => {
     ).toMatch(/origin/);
   });
 
+  it("nombra la comunidad uruguaya donde se presentó, y sólo una uruguaya", () => {
+    const hilo = (sub: string) =>
+      errs({ uruguayBy: "hilo", origin: `Su web no dice de dónde es; quien lo hizo lo compartió en ${sub}.` });
+    expect(hilo("r/uruguay")).toEqual([]);
+    expect(hilo("r/CharruaDevs")).toEqual([]);
+    expect(hilo("r/argentina").join()).toMatch(/origin/);
+    expect(hilo("r/uruguayos_falso").join()).toMatch(/origin/);
+    expect(
+      errs({ origin: "Su web usa palabras de Uruguay, pero no dice quién la hace; llegó por un hilo de r/uruguay." }),
+    ).toEqual([]);
+  });
+
+  it("para-uruguay con una marca declarada no afirma que no dice quién", () => {
+    const origin = "Su web prepara el teórico de Uruguay y dice que la hizo ELEM; llegó por un hilo de r/uruguay.";
+    expect(errs({ slug: "tulicencia", publisher: "ELEM, según su web", origin })).toEqual([]);
+    expect(errs({ origin }).join()).toMatch(/origin/);
+  });
+
   it("domicilio-en-uruguay admite la portada («Su web»)", () => {
     expect(
       errs({

@@ -1,0 +1,75 @@
+{
+  "slug": "ahivoy",
+  "status": "published",
+  "name": "AhiVoy",
+  "url": "https://ahivoy.uy/",
+  "platforms": [
+    "web",
+    "android",
+    "ios"
+  ],
+  "android": {
+    "id": "uy.bondi.app"
+  },
+  "ios": {
+    "id": "6760257579"
+  },
+  "category": "transporte",
+  "summary": "Muestra los ómnibus en vivo en el mapa, con horarios, paradas y un planificador de viajes, en Montevideo, Canelones, San José, Maldonado y Paysandú.",
+  "tagline": "con los ómnibus en vivo de cinco departamentos",
+  "howItWorks": [
+    {
+      "title": "Buscá tu parada",
+      "text": "En el mapa tocás una parada y ves qué líneas pasan y dónde viene cada ómnibus, con su posición por GPS."
+    },
+    {
+      "title": "Decile a dónde vas",
+      "text": "El planificador arma el viaje con trasbordos, tiempo y precio del boleto."
+    },
+    {
+      "title": "Subite tranquilo",
+      "text": "Durante el viaje te avisa cuándo tenés que bajar."
+    }
+  ],
+  "features": [
+    "Ómnibus en vivo sobre el mapa",
+    "Horarios y recorridos que quedan guardados para usarlos sin internet",
+    "Ómnibus entre ciudades desde Tres Cruces",
+    "Consulta y recarga de la tarjeta STM",
+    "Un mapa 3D de Montevideo con los ómnibus en movimiento"
+  ],
+  "audience": "Para quien se mueve en ómnibus por Montevideo, el área metropolitana, Maldonado o Paysandú.",
+  "price": "Gratis; AhiVoy Pro, opcional, saca la publicidad y cuesta USD 1,99 por mes o USD 1 por mes pagando el año.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web enlaza una nota de prensa que la atribuye a un estudiante de la Facultad de Ingeniería, en Uruguay.",
+  "originSource": "https://ahivoy.uy/acerca",
+  "faq": [
+    {
+      "q": "¿Es la app oficial del STM?",
+      "a": "No. AhiVoy se presenta como una app independiente; la recarga y el saldo de la tarjeta los maneja la Intendencia de Montevideo."
+    },
+    {
+      "q": "¿Funciona en Punta del Este?",
+      "a": "Sí. Su web dice que tiene los horarios, las paradas y el planificador de las empresas de Maldonado, Punta del Este, San Carlos, La Barra y Manantiales."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de AhiVoy",
+      "url": "https://ahivoy.uy/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Acerca de AhiVoy",
+      "url": "https://ahivoy.uy/acerca",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en el App Store",
+      "url": "https://apps.apple.com/uy/app/id6760257579",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

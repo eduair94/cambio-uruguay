@@ -1,0 +1,45 @@
+{
+  "slug": "chapa-justa",
+  "status": "published",
+  "name": "Chapa Justa",
+  "url": "https://chapajusta.netlify.app/",
+  "platforms": [
+    "web"
+  ],
+  "category": "plata",
+  "summary": "Busca el precio promedio de tu auto en los avisos de venta y calcula cuánta patente pagarías si se cobrara sobre ese precio, para compararlo con tu factura del SUCIVE.",
+  "tagline": "que compara la patente con el precio real",
+  "howItWorks": [
+    {
+      "title": "Elegí tu auto",
+      "text": "Marca, modelo, año y versión, usado o 0 km."
+    },
+    {
+      "title": "Mirá los precios",
+      "text": "Muestra el promedio, el más barato y el más caro de los avisos publicados."
+    },
+    {
+      "title": "Compará la patente",
+      "text": "Calcula 4,5 % para usados y 5 % para 0 km sobre el promedio sin IVA, con las bonificaciones por pago contado o en fecha."
+    }
+  ],
+  "features": [
+    "Precios sacados de avisos de venta en Uruguay",
+    "Resumen de lo que resolvieron los intendentes para 2027",
+    "Explica cómo descarta los precios absurdos"
+  ],
+  "audience": "Para quien siente que su auto está aforado por encima de lo que vale.",
+  "priceKind": null,
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web trata sobre la patente de Uruguay, pero no dice quién la hace; llegó por un hilo de r/uruguay.",
+  "note": "La cuenta es orientativa, no vale para eléctricos y no reemplaza la liquidación del SUCIVE, según su propia web.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Chapa Justa",
+      "url": "https://chapajusta.netlify.app/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

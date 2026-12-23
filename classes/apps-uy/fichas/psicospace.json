@@ -1,0 +1,51 @@
+{
+  "slug": "psicospace",
+  "status": "published",
+  "name": "Psicospace",
+  "url": "https://psicospace.app/",
+  "platforms": [
+    "web"
+  ],
+  "category": "negocios",
+  "summary": "Software para consultorios de psicología: agenda, notas clínicas cifradas, recordatorios automáticos a los pacientes y registro de cobros por sesión.",
+  "tagline": "para la agenda de un consultorio",
+  "howItWorks": [
+    {
+      "title": "Armá la agenda",
+      "text": "Turnos por día, semana o mes, con uno o varios profesionales."
+    },
+    {
+      "title": "Dejá que avise",
+      "text": "Los recordatorios salen solos por correo y WhatsApp, 12, 24 o 48 horas antes."
+    },
+    {
+      "title": "Registrá la sesión",
+      "text": "Notas cifradas y estado de cobro de cada paciente."
+    }
+  ],
+  "features": [
+    "Permisos para recepción y administración",
+    "Historial del paciente en PDF",
+    "Bloqueo de fechas y feriados"
+  ],
+  "audience": "Para psicólogos independientes y consultorios chicos.",
+  "price": "Desde $ 599 por mes, con 30 días de prueba sin tarjeta.",
+  "priceKind": "pago",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos dicen que se opera desde Uruguay.",
+  "originSource": "https://psicospace.app/terms",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Psicospace",
+      "url": "https://psicospace.app/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de Psicospace",
+      "url": "https://psicospace.app/terms",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

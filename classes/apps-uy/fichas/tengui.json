@@ -1,0 +1,69 @@
+{
+  "slug": "tengui",
+  "status": "published",
+  "name": "Tengui",
+  "url": "https://tengui.app/",
+  "platforms": [
+    "android",
+    "ios"
+  ],
+  "android": {
+    "id": "com.favageek.descuentos"
+  },
+  "ios": {
+    "id": "6830266501"
+  },
+  "category": "plata",
+  "summary": "Junta los descuentos de tus tarjetas de Itaú, Santander, BBVA, Scotiabank, BROU, OCA y Club El País en un mapa y una lista, y avisa cuando aparece uno nuevo.",
+  "tagline": "con los descuentos de tus tarjetas",
+  "howItWorks": [
+    {
+      "title": "Marcá tus tarjetas",
+      "text": "Elegís cuáles tenés, de varios bancos a la vez. Nunca pide el número."
+    },
+    {
+      "title": "Buscá dónde comer o comprar",
+      "text": "Mirás el mapa o la lista y filtrás por rubro o por la tarjeta con la que vas a pagar."
+    },
+    {
+      "title": "Leé las condiciones",
+      "text": "Cada lugar dice cuánto descuenta, con qué tarjeta, qué días y hasta cuándo, con el enlace a las bases del banco."
+    }
+  ],
+  "features": [
+    "Un aviso por día como mucho, y sólo por descuentos nuevos",
+    "Favoritos",
+    "Ver qué descuentos te daría otra tarjeta antes de pedirla",
+    "Sin crear una cuenta"
+  ],
+  "audience": "Para quien tiene varias tarjetas y no quiere revisar banco por banco.",
+  "price": "Gratis.",
+  "priceKind": "gratis",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web cierra con «Hecho en Uruguay».",
+  "originSource": "https://tengui.app/privacidad",
+  "faq": [
+    {
+      "q": "¿Es de algún banco?",
+      "a": "No. Su ficha dice que es independiente y que saca los descuentos de las páginas públicas de cada banco."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de Tengui",
+      "url": "https://tengui.app/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en el App Store",
+      "url": "https://apps.apple.com/uy/app/id6830266501",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Política de privacidad de Tengui",
+      "url": "https://tengui.app/privacidad",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

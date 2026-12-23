@@ -1,0 +1,67 @@
+{
+  "slug": "tandem",
+  "status": "published",
+  "name": "Tandem",
+  "url": "https://tandemapp.uy/",
+  "platforms": [
+    "web",
+    "android"
+  ],
+  "android": {
+    "id": "uy.tandem"
+  },
+  "category": "transporte",
+  "summary": "Planifica viajes en ómnibus por Montevideo con guía por voz: compara recorridos por hora, precio y caminata, y te avisa cuándo bajar aunque lleves el teléfono en el bolsillo.",
+  "tagline": "que te guía por voz en el ómnibus",
+  "howItWorks": [
+    {
+      "title": "Compará los recorridos",
+      "text": "Ves la hora, el precio y la caminata de cada opción y los ordenás por rapidez, menos caminata o sin cambios."
+    },
+    {
+      "title": "Seguí la guía",
+      "text": "Te lleva paso a paso, con las veredas trazadas cruce por cruce."
+    },
+    {
+      "title": "Bajate donde va",
+      "text": "Un aviso por voz te dice cuándo bajar."
+    }
+  ],
+  "features": [
+    "Llegadas calculadas con GPS y con su propio historial de tiempos",
+    "Mapa propio, dibujado para Montevideo",
+    "Planificación según la hora a la que querés llegar",
+    "Consulta de saldo y recarga de la STM",
+    "Versión para relojes con Wear OS"
+  ],
+  "audience": "Para quien se mueve en ómnibus por Montevideo con Android; en iPhone se usa como aplicación web.",
+  "price": "Gratis: hoy no pide cuenta ni muestra publicidad, según su política de privacidad.",
+  "priceKind": "gratis",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos dicen que se desarrolla en Montevideo, Uruguay.",
+  "originSource": "https://tandemapp.uy/terminos",
+  "faq": [
+    {
+      "q": "¿Está vinculada a la Intendencia?",
+      "a": "No. Sus términos aclaran que no está vinculada a la Intendencia de Montevideo ni a las empresas de ómnibus."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de Tandem",
+      "url": "https://tandemapp.uy/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de Tandem",
+      "url": "https://tandemapp.uy/terminos",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Política de privacidad de Tandem",
+      "url": "https://tandemapp.uy/privacidad",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

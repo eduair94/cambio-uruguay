@@ -1,0 +1,49 @@
+{
+  "slug": "surf-dawn",
+  "status": "published",
+  "name": "Surf Dawn",
+  "platforms": [
+    "ios"
+  ],
+  "ios": {
+    "id": "6829862130"
+  },
+  "category": "deporte",
+  "summary": "Pronóstico de surf hora por hora con la mejor ventana del día en tu playa, y registro de cada ola que corriste con el Apple Watch.",
+  "tagline": "con el pronóstico para surfear",
+  "howItWorks": [
+    {
+      "title": "Buscá tu playa",
+      "text": "Tiene más de 2.500 puntos en 63 países."
+    },
+    {
+      "title": "Mirá la mejor hora",
+      "text": "Combina altura y período de la ola con el viento y el reparo de la costa."
+    },
+    {
+      "title": "Registrá la sesión",
+      "text": "El reloj cuenta las olas y después las ves en el mapa."
+    }
+  ],
+  "features": [
+    "Tabla de mareas oficial donde existe, como la del SOHMA",
+    "Mapa de olas y viento a 10 días",
+    "Widgets para la pantalla de inicio",
+    "En español, inglés y portugués"
+  ],
+  "audience": "Para surfistas con iPhone.",
+  "price": "Gratis, con compras dentro de la app.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su ficha del App Store dice «Made in Uruguay».",
+  "originSource": "https://apps.apple.com/uy/app/id6829862130",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en el App Store",
+      "url": "https://apps.apple.com/uy/app/id6829862130",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

@@ -1,0 +1,67 @@
+{
+  "slug": "x3match",
+  "status": "published",
+  "name": "X3Match",
+  "url": "https://x3match.com/es/",
+  "platforms": [
+    "android",
+    "ios"
+  ],
+  "android": {
+    "id": "com.x3match.app"
+  },
+  "ios": {
+    "id": "6761670211"
+  },
+  "category": "deporte",
+  "summary": "Arma partidos de pádel entre jugadores de la misma categoría: entrás a uno abierto o creás el tuyo, y el resultado queda en el historial.",
+  "tagline": "para armar partidos de pádel",
+  "howItWorks": [
+    {
+      "title": "Elegí tu categoría",
+      "text": "De segunda a séptima, la misma que ya usás en tu club."
+    },
+    {
+      "title": "Sumate o creá un partido",
+      "text": "Podés aceptar una categoría más o una menos."
+    },
+    {
+      "title": "Registrá el resultado",
+      "text": "Lo confirman los dos equipos."
+    }
+  ],
+  "features": [
+    "Categoría verificada por el club",
+    "Historial y últimos resultados en cada perfil",
+    "Panel para que los clubes completen horarios"
+  ],
+  "audience": "Para quien juega al pádel y le cuesta juntar cuatro.",
+  "priceKind": null,
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su ficha de Google Play ubica en Uruguay a quien la publica.",
+  "originSource": "https://play.google.com/store/apps/details?id=com.x3match.app&hl=es&gl=UY",
+  "faq": [
+    {
+      "q": "¿Reserva o cobra la cancha?",
+      "a": "No. Sus términos dicen que la reserva y el pago los coordinan los jugadores con el club."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de X3Match",
+      "url": "https://x3match.com/es/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de X3Match",
+      "url": "https://x3match.com/es/terminos-servicio",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.x3match.app&hl=es&gl=UY",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

@@ -3,7 +3,17 @@
 // `currency-apps-uy` (salud y capturas); el app sólo la lee. Espejo de los tipos de
 // app/utils/appsHechasEnUruguay.ts, que no se importan desde acá porque `app/` es otro paquete.
 
-export const APPS_UY_CATEGORIES = ["dia-a-dia", "herramientas", "juegos", "negocios", "codigo-abierto"] as const;
+export const APPS_UY_CATEGORIES = [
+  "transporte",
+  "plata",
+  "salidas",
+  "deporte",
+  "dia-a-dia",
+  "herramientas",
+  "juegos",
+  "negocios",
+  "codigo-abierto",
+] as const;
 export type AppUyCategory = (typeof APPS_UY_CATEGORIES)[number];
 
 export const APPS_UY_PLATFORMS = ["web", "android", "ios", "api", "biblioteca"] as const;

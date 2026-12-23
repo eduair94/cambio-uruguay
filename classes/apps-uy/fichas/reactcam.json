@@ -1,0 +1,55 @@
+{
+  "slug": "reactcam",
+  "status": "published",
+  "name": "ReactCam",
+  "url": "https://reactcam.app/",
+  "platforms": [
+    "ios"
+  ],
+  "ios": {
+    "id": "1621529797"
+  },
+  "category": "herramientas",
+  "summary": "Graba videos de reacción en el iPhone: ponés tu cámara sobre otro video y, si querés, la app cambia tu cara y tu voz por las de un personaje.",
+  "tagline": "para grabar videos de reacción",
+  "howItWorks": [
+    {
+      "title": "Elegí el video",
+      "text": "De la galería, una grabación de pantalla o una foto."
+    },
+    {
+      "title": "Grabá tu reacción",
+      "text": "Acomodás el recuadro donde quieras; se pueden apilar varios."
+    },
+    {
+      "title": "Editá y exportá",
+      "text": "Subtítulos automáticos, desenfoque y exportación para TikTok, Reels o Shorts."
+    }
+  ],
+  "features": [
+    "Teleprompter",
+    "Cámara delantera y trasera a la vez",
+    "Personajes y voces con IA",
+    "Exporta hasta en 4K"
+  ],
+  "audience": "Para quien hace contenido con el iPhone. La app y la web están en inglés.",
+  "price": "Gratis con marca de agua; Pro cuesta USD 7,99 por mes y las funciones de IA se pagan aparte.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos se rigen por las leyes de Uruguay.",
+  "originSource": "https://reactcam.app/terms.html",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de ReactCam",
+      "url": "https://reactcam.app/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de ReactCam",
+      "url": "https://reactcam.app/terms.html",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

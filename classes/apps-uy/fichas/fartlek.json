@@ -1,0 +1,54 @@
+{
+  "slug": "fartlek",
+  "status": "published",
+  "name": "Fartlek",
+  "url": "https://fartlekrun.app/",
+  "platforms": [
+    "ios",
+    "web"
+  ],
+  "ios": {
+    "id": "6752724674"
+  },
+  "category": "deporte",
+  "summary": "Cronómetro de intervalos para correr con guía por voz: escribís el entrenamiento con tus palabras o elegís uno de 26 clásicos, como el noruego 4×4.",
+  "tagline": "un cronómetro por voz para correr",
+  "howItWorks": [
+    {
+      "title": "Elegí o escribí la corrida",
+      "text": "Hay 26 entrenamientos armados y podés describir el tuyo."
+    },
+    {
+      "title": "Dale a empezar",
+      "text": "Una voz anuncia cada cambio de ritmo."
+    },
+    {
+      "title": "Seguí en el reloj",
+      "text": "También funciona en el Apple Watch."
+    }
+  ],
+  "features": [
+    "Series, fartlek, tempo, cuestas y fondos",
+    "Cada entrenamiento muestra sus pasos y el esfuerzo",
+    "Se puede probar el cronómetro en la web"
+  ],
+  "audience": "Para corredores que hacen trabajos de intervalos. La app y la web están en inglés.",
+  "priceKind": null,
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos se rigen por las leyes de Uruguay.",
+  "originSource": "https://fartlekrun.app/terms",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Fartlek",
+      "url": "https://fartlekrun.app/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de Fartlek",
+      "url": "https://fartlekrun.app/terms",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

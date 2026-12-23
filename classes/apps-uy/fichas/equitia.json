@@ -1,0 +1,47 @@
+{
+  "slug": "equitia",
+  "status": "published",
+  "name": "EquitIA",
+  "url": "https://equitia.app/",
+  "platforms": [
+    "web"
+  ],
+  "category": "plata",
+  "summary": "Registra los gastos del hogar con una foto del ticket, un audio o un PDF, los divide entre la familia y compara precios de supermercados con los datos oficiales del SIPC.",
+  "tagline": "para las cuentas del hogar",
+  "howItWorks": [
+    {
+      "title": "Cargá el gasto",
+      "text": "Sacás una foto al ticket y la app completa comercio, monto, fecha y categoría. También podés dictarlo o cargarlo a mano."
+    },
+    {
+      "title": "Dividilo",
+      "text": "Cada gasto va en partes iguales, a una persona o con el porcentaje que elijas."
+    },
+    {
+      "title": "Mirá el mes",
+      "text": "Los gráficos muestran en qué se fue la plata y cómo venís contra el mes anterior."
+    }
+  ],
+  "features": [
+    "Gastos en cuotas, de 2 a 36",
+    "Gastos fijos que se cargan solos cada mes",
+    "Presupuesto por categoría",
+    "Precios de supermercados con datos del Ministerio de Economía"
+  ],
+  "audience": "Para familias y parejas que comparten los gastos de la casa.",
+  "price": "Gratis, según su web.",
+  "priceKind": "gratis",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice «Hecho en Uruguay».",
+  "originSource": "https://equitia.app/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de EquitIA",
+      "url": "https://equitia.app/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

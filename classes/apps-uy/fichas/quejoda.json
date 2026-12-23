@@ -1,0 +1,60 @@
+{
+  "slug": "quejoda",
+  "status": "published",
+  "name": "QueJoda",
+  "url": "https://quejoda.uy/",
+  "platforms": [
+    "web",
+    "android",
+    "ios"
+  ],
+  "android": {
+    "id": "uy.quejoda.app"
+  },
+  "ios": {
+    "id": "6826992075"
+  },
+  "category": "salidas",
+  "summary": "Agenda de fiestas y boliches de Montevideo, Canelones y Punta del Este con entradas de cuatro ticketeras y el precio de cada lote a la vista.",
+  "tagline": "con las fiestas de cuatro ticketeras",
+  "howItWorks": [
+    {
+      "title": "Elegí cuándo y dónde",
+      "text": "Filtrás por hoy, mañana o el fin de semana, por zona y por cuánto querés gastar."
+    },
+    {
+      "title": "Compará las entradas",
+      "text": "Cada fiesta muestra los lotes con su precio, la hora y el lugar."
+    },
+    {
+      "title": "Comprá en la ticketera",
+      "text": "La compra se hace en la ticketera oficial de cada evento; en la app, la entrada queda guardada con su QR."
+    }
+  ],
+  "features": [
+    "Mapa con lo que hay cerca",
+    "Favoritos sin crear una cuenta",
+    "Aviso antes de que empiece",
+    "Temporadas de Navidad, Año Nuevo y Punta del Este"
+  ],
+  "audience": "Para quien sale de noche y no quiere mirar cuatro sitios.",
+  "price": "La app es gratis; las entradas las vende cada ticketera.",
+  "priceKind": "gratis",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su ficha de Google Play ubica en Uruguay a quien la publica.",
+  "originSource": "https://play.google.com/store/apps/details?id=uy.quejoda.app&hl=es&gl=UY",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de QueJoda",
+      "url": "https://quejoda.uy/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=uy.quejoda.app&hl=es&gl=UY",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

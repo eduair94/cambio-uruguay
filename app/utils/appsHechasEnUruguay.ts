@@ -2,7 +2,8 @@
 // Las apps, webs y herramientas de /apps-hechas-en-uruguay: lo que hacen desarrolladores uruguayos
 // por su cuenta. La lista arrancó con el hilo «Recopilatorio apps uruguayas» de r/CharruaDevs
 // (17/11/2026) y suma lo que llega por la invitación de la página («¿Hiciste una app o una web?
-// Mandala»), pero NADA de lo que dice una tarjeta sale del hilo ni del mensaje de quien la manda:
+// Mandala») y las que sus autores presentan en otras comunidades uruguayas de Reddit, pero NADA de
+// lo que dice una tarjeta sale del hilo, de un post ni del mensaje de quien la manda:
 // cada frase se leyó en la web o en la ficha de tienda del propio proyecto, abierta el día de
 // `verifiedAt` (la URL de `source`).
 //
@@ -31,7 +32,15 @@ import type { FaqItem } from './faqAnswers'
 import { usefulAppAppStoreUrl, usefulAppPlayUrl } from './usefulApps'
 
 export type HechaEnUyCategoryId =
-  'dia-a-dia' | 'herramientas' | 'juegos' | 'negocios' | 'codigo-abierto'
+  | 'transporte'
+  | 'plata'
+  | 'salidas'
+  | 'deporte'
+  | 'dia-a-dia'
+  | 'herramientas'
+  | 'juegos'
+  | 'negocios'
+  | 'codigo-abierto'
 
 export type HechaEnUyPlatform = 'web' | 'android' | 'ios' | 'api' | 'biblioteca'
 
@@ -194,9 +203,33 @@ export const HECHAS_EN_UY_THREAD = Object.freeze({
 
 export const HECHAS_EN_UY_CATEGORIES: readonly HechaEnUyCategory[] = Object.freeze([
   {
+    id: 'transporte',
+    label: 'Para moverte en ómnibus',
+    blurb: 'Dónde viene el ómnibus, cuánto falta y cómo llegar, en Montevideo y el interior.',
+    icon: 'mdi-bus-marker',
+  },
+  {
+    id: 'plata',
+    label: 'Plata y compras',
+    blurb: 'Gastos compartidos, descuentos y cuentas que conviene hacer antes de pagar.',
+    icon: 'mdi-wallet-outline',
+  },
+  {
+    id: 'salidas',
+    label: 'Salidas y fiestas',
+    blurb: 'Cine, fiestas y casamientos.',
+    icon: 'mdi-ticket-outline',
+  },
+  {
+    id: 'deporte',
+    label: 'Deporte',
+    blurb: 'Para entrenar, correr, surfear o juntar cuatro para el pádel.',
+    icon: 'mdi-run',
+  },
+  {
     id: 'dia-a-dia',
     label: 'Para el día a día',
-    blurb: 'Para comprar, para la casa y para los datos de todos los días.',
+    blurb: 'Para la casa, la ciudad y los datos de todos los días.',
     icon: 'mdi-account-group-outline',
   },
   {
@@ -208,13 +241,13 @@ export const HECHAS_EN_UY_CATEGORIES: readonly HechaEnUyCategory[] = Object.free
   {
     id: 'juegos',
     label: 'Para jugar',
-    blurb: 'Juegos que se juegan en el navegador, sin instalar nada.',
+    blurb: 'Juegos para el navegador o el teléfono, varios con cosas de acá.',
     icon: 'mdi-gamepad-variant-outline',
   },
   {
     id: 'negocios',
     label: 'Para tu negocio',
-    blurb: 'Software para comercios y gimnasios, con suscripción.',
+    blurb: 'Software para comercios, consultorios, gimnasios y unipersonales.',
     icon: 'mdi-store-outline',
   },
   {
@@ -308,9 +341,8 @@ function joinParts(parts: string[]): string {
   return `${parts.slice(0, -1).join('; ')}; y ${parts[parts.length - 1]}`
 }
 
-function lowerFirst(text: string): string {
-  return text.charAt(0).toLowerCase() + text.slice(1)
-}
+/** Cuántas apps nombra cada categoría en la respuesta: con toda la lista el texto no se podía leer. */
+const FAQ_APPS_POR_CATEGORIA = 3
 
 /**
  * Las dos respuestas que nombran proyectos se ARMAN con la lista que llega de la base: la página invita a mandar apps,
@@ -318,29 +350,36 @@ function lowerFirst(text: string): string {
  */
 function faqQueApps(items: readonly HechaEnUy[]): string {
   return hechasEnUyByCategory(items)
-    .map(
-      ({ category, items: inGroup }) =>
-        `${category.label}: ${joinParts(inGroup.map(item => `${hechasEnUyShortName(item)}, ${item.tagline}`))}.`
-    )
+    .map(({ category, items: inGroup }) => {
+      const named = inGroup
+        .slice(0, FAQ_APPS_POR_CATEGORIA)
+        .map(item => `${hechasEnUyShortName(item)}, ${item.tagline}`)
+      const more = inGroup.length - named.length
+      return `${category.label}: ${joinParts(more > 0 ? [...named, `${more} más`] : named)}.`
+    })
     .join(' ')
 }
 
-function faqSonGratis(items: readonly HechaEnUy[]): string {
-  const priced = items
-    .filter(item => item.price)
-    .map(item => `${hechasEnUyShortName(item)}: ${lowerFirst(item.price!)}`)
-  const unpriced = items.filter(item => !item.price).map(hechasEnUyShortName)
-  const tail =
-    unpriced.length === 0
-      ? ''
-      : unpriced.length === 1
-        ? ` ${unpriced[0]} no publica un precio.`
-        : ` ${unpriced.slice(0, -1).join(', ')} y ${unpriced[unpriced.length - 1]} no publican un precio.`
-  return `Depende de cada una, y en cada tarjeta va sólo lo que el proyecto publica. ${priced.join(' ')}${tail}`
+type HechaEnUyConPrecio = HechaEnUy & { priceKind?: HechaEnUyPriceKind | null }
+
+/** Un conteo y no la lista de precios: el de cada app va en su tarjeta, con las palabras del proyecto. */
+function faqSonGratis(items: readonly HechaEnUyConPrecio[]): string {
+  const count = (...kinds: HechaEnUyPriceKind[]) =>
+    items.filter(item => item.priceKind && kinds.includes(item.priceKind)).length
+  const unpriced = items.filter(item => !item.priceKind).length
+  const parts = [
+    { n: count('gratis', 'codigo-abierto'), one: 'es gratis', many: 'son gratis' },
+    { n: count('freemium'), one: 'tiene una parte paga', many: 'tienen una parte paga' },
+    { n: count('pago'), one: 'es paga', many: 'son pagas' },
+    { n: unpriced, one: 'no publica un precio', many: 'no publican un precio' },
+  ]
+    .filter(part => part.n > 0)
+    .map(part => `${part.n} ${part.n === 1 ? part.one : part.many}`)
+  return `Depende de cada una. De las ${items.length} de la lista: ${joinParts(parts)}. El precio va en cada tarjeta, con lo que dice el propio proyecto.`
 }
 
 /** Preguntas frecuentes, en texto plano (FaqSection emite el FAQPage con estas mismas palabras). */
-export function hechasEnUyFaq(items: readonly HechaEnUy[]): FaqItem[] {
+export function hechasEnUyFaq(items: readonly HechaEnUyConPrecio[]): FaqItem[] {
   return [
     {
       id: 'que-apps',
@@ -357,7 +396,7 @@ export function hechasEnUyFaq(items: readonly HechaEnUy[]): FaqItem[] {
       id: 'por-que-no-apps-utiles',
       question: '¿Por qué estas apps no están en Apps útiles?',
       answer:
-        'Ese directorio sólo lleva apps de Google Play o del App Store de Uruguay que publica quien presta el servicio, como la del BPS o la de UTE, y alguna no oficial sólo si la usa muchísima gente. Las de esta lista son proyectos independientes: varias son sólo web, y las que tienen ficha de tienda todavía tienen pocas descargas.',
+        'Ese directorio sólo lleva apps de Google Play o del App Store de Uruguay que publica quien presta el servicio, como la del BPS o la de UTE, y alguna no oficial sólo si la usa muchísima gente. Las de esta lista son proyectos independientes, que no hablan en nombre de ningún organismo, y muchas funcionan sólo en la web.',
       link: { label: 'Apps útiles en Uruguay', to: '/apps-utiles-uruguay' },
     },
     {
@@ -369,7 +408,7 @@ export function hechasEnUyFaq(items: readonly HechaEnUy[]): FaqItem[] {
       id: 'quien-elige',
       question: '¿Quién elige qué entra?',
       answer:
-        'Es una lista editorial de Cambio Uruguay. Empezó con lo que la gente compartió en un hilo de r/CharruaDevs, suma lo que llega por el formulario de esta página y cada proyecto se revisa a mano en su propia web o ficha de tienda. Nadie paga por aparecer y los enlaces no son de afiliados.',
+        'Es una lista editorial de Cambio Uruguay. Empezó con lo que la gente compartió en un hilo de r/CharruaDevs, suma lo que llega por el formulario de esta página o se presenta en otras comunidades uruguayas de Reddit, y cada proyecto se revisa a mano en su propia web o ficha de tienda. Nadie paga por aparecer y los enlaces no son de afiliados.',
     },
   ]
 }

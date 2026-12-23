@@ -1,0 +1,51 @@
+{
+  "slug": "mascota-id",
+  "status": "published",
+  "name": "Mascota ID",
+  "url": "https://mascotaid.uy/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Chapita con código QR o NFC para el collar: quien encuentra a tu mascota la escanea, ve cómo contactarte y a vos te llega un aviso con el lugar.",
+  "tagline": "una chapita con QR para tu mascota",
+  "howItWorks": [
+    {
+      "title": "Elegí la chapita",
+      "text": "Se compra en su tienda, con varios diseños."
+    },
+    {
+      "title": "Completá el perfil",
+      "text": "Contacto de la familia, veterinaria, chip, fotos y datos médicos. Se cambia cuando quieras."
+    },
+    {
+      "title": "Si se pierde, avisá",
+      "text": "La marcás como perdida: arma una imagen de búsqueda y avisa a la gente de la zona."
+    }
+  ],
+  "features": [
+    "Aviso con la ubicación cuando alguien la escanea",
+    "Muro de mascotas perdidas",
+    "El perfil se actualiza sin cambiar la chapita"
+  ],
+  "audience": "Para quien tiene perro o gato y teme que se escape.",
+  "price": "La chapita se paga una vez, sin suscripción, según su web.",
+  "priceKind": "pago",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web se presenta como empresa uruguaya con software propio, y sus términos se rigen por las leyes de Uruguay.",
+  "originSource": "https://mascotaid.uy/terminos-y-privacidad/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Mascota ID",
+      "url": "https://mascotaid.uy/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de Mascota ID",
+      "url": "https://mascotaid.uy/terminos-y-privacidad/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

@@ -1,0 +1,55 @@
+{
+  "slug": "querella",
+  "status": "published",
+  "name": "Querella",
+  "url": "https://querellauy.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "juegos",
+  "summary": "Versión digital de un juego de mesa de cartas propio: elegís una de cuatro órdenes, ponés personajes en el tablero y ganás cuando la vida del rival llega a cero.",
+  "tagline": "un juego de cartas de fantasía",
+  "howItWorks": [
+    {
+      "title": "Entrá",
+      "text": "Como invitado o con una cuenta de Google."
+    },
+    {
+      "title": "Elegí tu orden",
+      "text": "Reino, Alianza, Bosque o Muerte, cada una con su mazo de 40 cartas."
+    },
+    {
+      "title": "Jugá tu turno",
+      "text": "Levantás cartas, equipás personajes y atacás. El juego tira los dados y calcula el daño."
+    }
+  ],
+  "features": [
+    "Partidas de dos, todos contra todos y 2 contra 2",
+    "Reglamento completo en la web",
+    "Sin publicidad",
+    "En español y en inglés"
+  ],
+  "audience": "Para quien disfruta los juegos de cartas por turnos.",
+  "priceKind": null,
+  "uruguayBy": "hilo",
+  "origin": "Su web no dice de dónde es; quien lo hizo lo compartió en r/uruguay.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Querella",
+      "url": "https://querellauy.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Reglas de Querella",
+      "url": "https://querellauy.com/reglas",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Política de privacidad de Querella",
+      "url": "https://querellauy.com/privacidad",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

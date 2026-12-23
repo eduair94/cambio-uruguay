@@ -1,0 +1,57 @@
+{
+  "slug": "bodasimple",
+  "status": "published",
+  "name": "BodaSimple",
+  "url": "https://bodasimple.uy/",
+  "platforms": [
+    "web"
+  ],
+  "category": "salidas",
+  "summary": "Invitación digital de casamiento con lista de invitados: mandás el enlace por WhatsApp y las confirmaciones, los acompañantes y las restricciones de comida llegan a un panel.",
+  "tagline": "con invitaciones digitales de boda",
+  "howItWorks": [
+    {
+      "title": "Creá la invitación",
+      "text": "Elegís los colores, sumás una foto y completás los datos de la fiesta."
+    },
+    {
+      "title": "Mandala",
+      "text": "Los invitados abren el enlace desde el celular, sin bajar nada ni crear una cuenta."
+    },
+    {
+      "title": "Seguí las respuestas",
+      "text": "El panel dice quién va, con quién y quién falta contestar."
+    }
+  ],
+  "features": [
+    "Organización de mesas",
+    "Lista de pendientes",
+    "Reporte para el catering",
+    "Álbum de fotos de los invitados"
+  ],
+  "audience": "Para parejas que organizan su casamiento sin planillas.",
+  "price": "Gratis hasta 50 invitados; los planes para más invitados se pagan una sola vez, en pesos.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice «Hecha en Uruguay para bodas uruguayas».",
+  "originSource": "https://bodasimple.uy/",
+  "faq": [
+    {
+      "q": "¿Hay que pagar todos los meses?",
+      "a": "No. Los planes pagos se abonan una sola vez, sin renovaciones, según su web."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de BodaSimple",
+      "url": "https://bodasimple.uy/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de BodaSimple",
+      "url": "https://bodasimple.uy/terminos",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

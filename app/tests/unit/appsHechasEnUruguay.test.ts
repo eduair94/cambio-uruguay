@@ -78,6 +78,12 @@ const FIXTURES: HechaEnUy[] = [
   item({ id: 'mapa-en-clave', name: 'El mapa en clave', category: 'juegos' }),
 ]
 
+/** Con el tipo de precio que trae la API pública, que es lo que cuenta la pregunta «¿Son gratis?». */
+const PRICED = FIXTURES.map((fixture, index) => ({
+  ...fixture,
+  priceKind: ([null, 'gratis', 'gratis', 'pago', 'codigo-abierto', 'freemium'] as const)[index],
+}))
+
 describe('ayudantes del módulo (sin datos propios)', () => {
   it('el módulo ya no lleva la lista: viene de la base', () => {
     expect(MODULE_SRC).not.toMatch(/export const HECHAS_EN_UY\b/)
@@ -120,19 +126,29 @@ describe('ayudantes del módulo (sin datos propios)', () => {
   })
 
   it('las preguntas frecuentes se arman con la lista, sin enlaces crudos y sin inventar «gratis»', () => {
-    const faq = hechasEnUyFaq(FIXTURES)
+    const faq = hechasEnUyFaq(PRICED)
     const queApps = faq.find(f => f.id === 'que-apps')!.answer
     const sonGratis = faq.find(f => f.id === 'son-gratis')!.answer
     for (const fixture of FIXTURES) {
       expect(queApps).toContain(`${hechasEnUyShortName(fixture)}, ${fixture.tagline}`)
-      expect(sonGratis).toContain(hechasEnUyShortName(fixture))
     }
-    expect(sonGratis).toMatch(/Subtitio[^.]*no publica/)
+    expect(sonGratis).toContain(
+      'De las 6 de la lista: 3 son gratis; 1 tiene una parte paga; 1 es paga; y 1 no publica un precio.'
+    )
     for (const f of faq) {
       expect(f.answer).not.toMatch(/https?:\/\/|<[a-z]/i)
       expect(f.question.endsWith('?'), f.id).toBe(true)
     }
     expect(hechasEnUyShortName(FIXTURES[2]!)).toBe('Clara')
+  })
+
+  it('una categoría con muchas apps nombra tres y cuenta el resto', () => {
+    const juegos = Array.from({ length: 7 }, (_, i) =>
+      item({ id: `juego-${i}`, name: `Juego ${i}`, category: 'juegos', tagline: 'para jugar' })
+    )
+    const queApps = hechasEnUyFaq(juegos).find(f => f.id === 'que-apps')!.answer
+    expect(queApps).toContain('Juego 2, para jugar; y 4 más.')
+    expect(queApps).not.toContain('Juego 3')
   })
 
   it('la última revisión es la más reciente de las fichas', () => {
@@ -187,11 +203,18 @@ describe('el índice lee la API', () => {
     expect(INDEX_SRC).toMatch(/<FeedbackForm embedded lock-kind initial-kind="suggestion"/)
   })
 
-  it('la description no cambia antes del 2026-12-19 (ventana de medición del índice)', () => {
+  it('la description dice para qué sirven y no lleva un conteo que quede viejo', () => {
     const description = INDEX_SRC.match(/const description =\s*'([^']+)'/)?.[1] ?? ''
-    expect(description).toBe(
-      'Luce (ropa de más de 400 tiendas uruguayas), Subtitio (subtítulos con IA), Kiosko.uy (caja para almacenes) y nueve más, hechos por desarrolladores de acá.'
+    expect(description.length).toBeGreaterThan(100)
+    expect(description.length).toBeLessThanOrEqual(155)
+    expect(description).not.toMatch(
+      /\d|\by (?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez) más\b/
     )
+  })
+
+  it('los atajos salen de las categorías que tienen apps', () => {
+    expect(INDEX_SRC).toMatch(/const taskLinks = computed\(/)
+    expect(INDEX_SRC).toContain('`${localePath(BASE_PATH)}#${category.id}`')
   })
 
   it('el JSON-LD del índice lista las fichas y no inventa nodos de software ni un FAQPage', () => {

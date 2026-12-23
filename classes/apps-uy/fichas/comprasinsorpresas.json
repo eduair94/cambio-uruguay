@@ -1,0 +1,45 @@
+{
+  "slug": "comprasinsorpresas",
+  "status": "published",
+  "name": "CompraSinSorpresas",
+  "url": "https://comprasinsorpresas.vercel.app/",
+  "platforms": [
+    "web"
+  ],
+  "category": "plata",
+  "summary": "Calcula cuánta plata hace falta para comprar una vivienda en Uruguay además del precio: impuesto a las transmisiones, honorarios, comisión y gastos del banco.",
+  "tagline": "con los gastos de comprar una casa",
+  "howItWorks": [
+    {
+      "title": "Poné el precio",
+      "text": "Va en dólares, con el valor de la propiedad que estás mirando."
+    },
+    {
+      "title": "Decí cómo comprás",
+      "text": "Con préstamo o sin él, con inmobiliaria o directo. El préstamo se puede estimar o cargar a mano."
+    },
+    {
+      "title": "Mirá el desglose",
+      "text": "Ves los gastos uno por uno, el dinero propio que necesitás y el costo total."
+    }
+  ],
+  "features": [
+    "Estimación del préstamo al 80 % del valor",
+    "Aviso sobre el valor catastral en el cálculo del ITP",
+    "Resultado para copiar y compartir"
+  ],
+  "audience": "Para quien está por comprar su primera vivienda.",
+  "priceKind": null,
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web calcula los costos de comprar una vivienda de Uruguay, pero no dice quién la hace; llegó por un hilo de r/CharruaDevs.",
+  "note": "Son valores orientativos: su web pide consultar con un escribano y con el banco antes de cerrar.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de CompraSinSorpresas",
+      "url": "https://comprasinsorpresas.vercel.app/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

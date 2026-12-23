@@ -1,0 +1,50 @@
+{
+  "slug": "maprab",
+  "status": "published",
+  "name": "MapRab",
+  "url": "https://maprab.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "transporte",
+  "summary": "Mapa web de ómnibus en vivo y planificador de viajes con paradas intermedias. Junta los datos de Montevideo, los ómnibus entre departamentos y las líneas de varias ciudades del interior.",
+  "tagline": "un planificador de viajes en ómnibus",
+  "howItWorks": [
+    {
+      "title": "Poné origen y destino",
+      "text": "Podés sumar hasta tres paradas intermedias y elegir la hora de salida."
+    },
+    {
+      "title": "Elegí qué priorizar",
+      "text": "Optimiza por tiempo, por menos trasbordos o por menos caminata."
+    },
+    {
+      "title": "Guardá tus lugares",
+      "text": "Casa, trabajo y favoritos quedan a mano para la próxima."
+    }
+  ],
+  "features": [
+    "Ómnibus urbanos, suburbanos e interdepartamentales",
+    "Seguimiento en vivo de Paysandú, Colonia, Maldonado, Rocha y Rivera",
+    "Se puede instalar desde el navegador"
+  ],
+  "audience": "Para quien combina varios ómnibus en un mismo viaje.",
+  "priceKind": null,
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web informa sobre el transporte público de Uruguay y se define como un proyecto personal, pero no dice quién lo hace; llegó por un hilo de r/uruguay.",
+  "originSource": "https://maprab.com/about",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de MapRab",
+      "url": "https://maprab.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Acerca de MapRab",
+      "url": "https://maprab.com/about",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

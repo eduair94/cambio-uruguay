@@ -30,13 +30,14 @@ de sugerencias que el sitio ya tiene.
       </h1>
       <p class="cu-lead ah-lead">
         {{ items.length }} apps, webs y herramientas que hacen desarrolladores uruguayos por su
-        cuenta, en {{ groups.length }} categorías: entre ellas, un buscador de ropa en más de 400
-        tiendas de acá, una app con el dólar y la nafta del día y la caja de un almacén. La lista
+        cuenta, en {{ groups.length }} categorías: entre ellas, varias para saber dónde viene el
+        ómnibus, una cartelera de cine y un buscador de ropa en más de 400 tiendas de acá. La lista
         empezó con un
         <a v-bind="threadLink">hilo de {{ HECHAS_EN_UY_THREAD.subreddit }} del {{ threadLabel }}</a>
         donde la gente compartió apps de acá, varias propias, y suma las que nos mandan desde esta
-        página. Cada tarjeta la escribimos con lo que dice la web o la ficha de tienda del propio
-        proyecto, y dice el día en que la abrimos; la última revisión fue el {{ verifiedLabel }}.
+        página y las que sus autores presentan en otras comunidades uruguayas de Reddit. Cada
+        tarjeta la escribimos con lo que dice la web o la ficha de tienda del propio proyecto, y
+        dice el día en que la abrimos; la última revisión fue el {{ verifiedLabel }}.
       </p>
       <div class="ah-stats">
         <StatTile
@@ -172,9 +173,9 @@ de sugerencias que el sitio ya tiene.
         Las del BPS, ASSE, UTE, el ómnibus o la DGI están en
         <NuxtLink :to="localePath('/apps-utiles-uruguay')">apps útiles en Uruguay</NuxtLink>, con el
         desarrollador tal cual figura en cada tienda. Ahí entran las que publica quien presta el
-        servicio y, como excepción, alguna no oficial que usa muchísima gente; los proyectos de esta
-        página son sólo web o todavía tienen pocas descargas. Las de bancos, billeteras e inversión,
-        incluidas las que hace la comunidad, están en
+        servicio y, como excepción, alguna no oficial que usa muchísima gente; los de esta página
+        son proyectos independientes. Las de bancos, billeteras e inversión, incluidas las que hace
+        la comunidad, están en
         <NuxtLink :to="localePath('/apps-economia-uruguay')">apps de economía</NuxtLink>.
       </p>
     </section>
@@ -208,7 +209,8 @@ de sugerencias que el sitio ya tiene.
           <a v-bind="threadLink">«{{ HECHAS_EN_UY_THREAD.title }}»</a>
           de {{ HECHAS_EN_UY_THREAD.subreddit }}, del {{ threadLabel }}, donde la gente compartió
           apps de acá, muchas hechas por quien las compartía. No nombramos a nadie ni copiamos sus
-          comentarios. Las que llegan después por el formulario de esta página se revisan igual.
+          comentarios. Las que llegan después por el formulario de esta página, o porque quien las
+          hizo las presentó en r/uruguay u otra comunidad de acá, se revisan igual.
         </li>
         <li>
           «Revisado» quiere decir que abrimos la web o la ficha de tienda de cada proyecto ese día,
@@ -219,7 +221,8 @@ de sugerencias que el sitio ya tiene.
           La línea con el ícono de ubicación dice de dónde sale lo de «hecho en Uruguay», con lo que
           dice la fuente: si el proyecto dice que lo hacen uruguayos, si sus términos o su ficha de
           tienda lo ubican acá, si su web está hecha para el mercado uruguayo sin decir quién la
-          hace, o si su web no dice nada y llegó porque su autor lo compartió en el hilo.
+          hace, o si su web no dice nada y llegó porque su autor lo compartió en una comunidad
+          uruguaya de Reddit.
         </li>
         <li>
           Quedó afuera lo que todavía no está publicado y lo que no se pudo identificar con certeza.
@@ -297,21 +300,22 @@ function thumbOf(item: HechaEnUyPublic) {
   return item.shots.find(shot => shot.kind === 'desktop') ?? null
 }
 
-const taskLinks = [
-  { label: 'Para el día a día', to: localePath(BASE_PATH) + '#dia-a-dia' },
-  { label: 'Para tu negocio', to: localePath(BASE_PATH) + '#negocios' },
+// Un atajo por categoría con apps: la lista ya no entra en una pantalla.
+const taskLinks = computed(() => [
+  ...groups.value.map(({ category }) => ({
+    label: category.label,
+    to: `${localePath(BASE_PATH)}#${category.id}`,
+  })),
   { label: 'Mandá la tuya', to: localePath(BASE_PATH) + '#manda-tu-app' },
   { label: 'Las apps oficiales', to: localePath('/apps-utiles-uruguay') },
-]
+])
 
 // 37 + 17 de « | Cambio Uruguay» = 54: la consulta de cabeza y el ángulo que la separa de apps útiles.
 const title = 'Apps uruguayas de devs independientes'
-// Abre con tres proyectos concretos (cada dato sale de su propia web) y no con Carpincho, que hace
-// lo mismo que este sitio. «nueve más» = las 12 del 1/12/2026 − 3. Con la base como fuente, el
-// número queda viejo con la primera app nueva: el 2026-12-19 (cierra la ventana de medición de la
-// fila apps-hechas-en-uruguay-pagina-propia) pasa a una versión sin conteo.
+// Dice para qué sirven y no cuántas son: la lista crece con la base y un número quedaría viejo. La
+// anterior nombraba tres proyectos y contaba «nueve más»; duró hasta que cerró su ventana de medición.
 const description =
-  'Luce (ropa de más de 400 tiendas uruguayas), Subtitio (subtítulos con IA), Kiosko.uy (caja para almacenes) y nueve más, hechos por desarrolladores de acá.'
+  'Ómnibus en vivo, cartelera de cine, descuentos de tarjetas, gastos compartidos y juegos: apps de desarrolladores de acá, revisadas una por una en su web.'
 
 defineOgImageComponent('Cambio', {
   title: 'Apps hechas en Uruguay',

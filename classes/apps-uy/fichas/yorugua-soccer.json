@@ -1,0 +1,45 @@
+{
+  "slug": "yorugua-soccer",
+  "status": "published",
+  "name": "Yorugua Soccer",
+  "url": "https://yoruguasoccer.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "juegos",
+  "summary": "Fútbol 5 en pixel art para el navegador, con equipos inspirados en los de Uruguay, Argentina y Chile. Se juega contra la máquina o en línea.",
+  "tagline": "fútbol 5 en el navegador",
+  "howItWorks": [
+    {
+      "title": "Elegí el modo",
+      "text": "Individual contra bots, 1 contra 1 o 5 contra 5 cooperativo."
+    },
+    {
+      "title": "Invitá o buscá rival",
+      "text": "Creás una sala con código o entrás a una pública."
+    },
+    {
+      "title": "Jugá",
+      "text": "Tres minutos por partido; en el celular se juega con la pantalla girada."
+    }
+  ],
+  "features": [
+    "Cuatro dificultades",
+    "Los bots completan los puestos libres",
+    "Clasificación y tabla del clásico"
+  ],
+  "audience": "Para jugar un partido rápido con amigos.",
+  "price": "Gratis, según su web.",
+  "priceKind": "gratis",
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web lleva a la cancha equipos inspirados en el fútbol de Uruguay, pero no dice quién la hace; llegó por un hilo de r/CharruaDevs.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Yorugua Soccer",
+      "url": "https://yoruguasoccer.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

@@ -15,6 +15,9 @@ export const APPS_UY_PUBLISHERS_ALLOWED: Readonly<Record<string, string>> = Obje
   "your-starry-map": "YourStarryMap, según sus términos",
   "python-social-auth": "la organización Python Social Auth, en GitHub",
   "mapa-en-clave": "Mateína, según su web",
+  tulicencia: "ELEM, según su web",
+  chorizo: "Lunarkoi, según sus términos",
+  "host-factura": "Host Admin SAS, según sus términos",
 });
 
 /** Los únicos dueños de GitHub enlazables: organizaciones, nunca un perfil personal. */
@@ -24,7 +27,9 @@ const TRACKING = /[?&](?:utm_[a-z]+|ref|referral|aff|fbclid|gclid)=/i;
 const REDDIT_HANDLE = /(?:^|[^\dA-Z])u\/[\w-]+|reddit\.com\/(?:user|u)\//i;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const ARRIVED_BY = /r\/CharruaDevs|invitación de esta página|aceptó sumarla cuando le escribimos/;
+/** Las comunidades uruguayas de Reddit donde quien hace una app la presentó: se nombra el sub, nunca a la persona. */
+const URUGUAYAN_SUB = /r\/(?:CharruaDevs|uruguay|monte_video|Uruguay_nomas|Burises)(?!\w)/;
+const ARRIVED_BY = new RegExp(`${URUGUAYAN_SUB.source}|invitación de esta página|aceptó sumarla cuando le escribimos`);
 const CLAIMS_MADE_HERE = /la hacen uruguayos|hech[oa] en uruguay|es uruguay[oa]/i;
 /** «By Nombre Apellido» / «Por Nombre Apellido» / «Desarrollado por …»: la firma de una persona. */
 const PERSON_BYLINE = /\b(?:by|por|desarrollad[oa] por|creado por|hecho por)\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+/;
@@ -148,13 +153,21 @@ export function validateAppUy(input: AppUyInput): string[] {
       }
       break;
     case "para-uruguay":
-      if (!/de Uruguay/.test(origin) || !/no dice quién/.test(origin) || CLAIMS_MADE_HERE.test(origin) || !ARRIVED_BY.test(origin)) {
-        out.push("origin: para-uruguay dice «de Uruguay», «no dice quién» y por dónde llegó, sin afirmar que la hacen uruguayos");
+      // «No dice quién» sería falso si el proyecto nombra a la marca que lo hace: ahí se dice la marca (publisher).
+      if (
+        !/de Uruguay/.test(origin) ||
+        (!input.publisher && !/no dice quién/.test(origin)) ||
+        CLAIMS_MADE_HERE.test(origin) ||
+        !ARRIVED_BY.test(origin)
+      ) {
+        out.push(
+          "origin: para-uruguay dice «de Uruguay», «no dice quién» (salvo con publisher) y por dónde llegó, sin afirmar que la hacen uruguayos",
+        );
       }
       break;
     case "hilo":
-      if (!/no dice de dónde es/.test(origin) || CLAIMS_MADE_HERE.test(origin) || !origin.includes("r/CharruaDevs")) {
-        out.push("origin: hilo dice «no dice de dónde es» y nombra r/CharruaDevs");
+      if (!/no dice de dónde es/.test(origin) || CLAIMS_MADE_HERE.test(origin) || !URUGUAYAN_SUB.test(origin)) {
+        out.push("origin: hilo dice «no dice de dónde es» y nombra la comunidad uruguaya donde se presentó (r/CharruaDevs, r/uruguay…)");
       }
       break;
   }
