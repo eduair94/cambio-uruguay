@@ -1,0 +1,2514 @@
+{
+  "anii:ei-e-2017-9-139590": {
+    "story": "AdditOvo trabajaba en suplementos orales para animales, hechos a base de huevo con anticuerpos contra patógenos y toxinas del sistema digestivo. La idea era ofrecer una alternativa al uso preventivo de antibióticos, que favorece la resistencia bacteriana. Puso el foco en las mascotas, con un producto contra las diarreas de cachorros en la etapa en que se venden y son más vulnerables. Con apoyo de ANII y junto al CIE y al CBI+I, buscaba llegar a una fórmula comercializable y definir el modelo de negocios.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El disparador comercial fue académico: al cerrar su tesis, la fundadora se planteó si había negocio en fabricarlo.",
+        "when": "2018",
+        "quote": "Finalizando su tesis, surgió una pregunta: ¿sería viable producir esto comercialmente",
+        "url": "https://cie.ort.edu.uy/77114/18/martina-carriquiry.html"
+      },
+      {
+        "text": "AdditOvo entró a incubarse en el CIE, en una tanda de 11 proyectos.",
+        "when": "2018",
+        "quote": "del CIE, de los cuales 11 recibieron el apoyo para iniciar su período de incubación: AdditOvo, Alamano, Dragoons",
+        "url": "https://www.ort.edu.uy/anuario-2018/163/"
+      }
+    ],
+    "archive": null,
+    "hash": "f7c57bd43fde49de",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:ei-e-2018-1-153648": {
+    "story": "Era una fábrica de ladrillos doble prensados, de peso y espesor variables, hechos con tierra greda de descarte y pensados para abastecer obras durante todo el año. Sumaba secado forzado y una quema más limpia, en un horno de tiro invertido fabricado por el propio emprendimiento. Buscaba un producto homogéneo, que llevara menos tiempo de colocación y menos materiales. La entrega era directa, en pallets y con descarga al pie de la obra.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "4fdb98330848011f",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:ei-e-2020-1-161859": {
+    "story": "Era un proyecto para producir y vender ácido 3 indol butírico (IBA), un regulador que acelera la formación de raíces en las plantas. Apuntaba a productores que multiplican ornamentales y frutales por estacas o esquejes y usan poca hormona por su alto costo. Partió de reemplazar un insumo prohibido en Latinoamérica y de cambiar el método de fabricación. Según el equipo, así podía producir mucho, a bajo costo y con poca inversión inicial, y exportar al continente. Faltaba completar y comprobar esas innovaciones con pruebas de calidad y ensayos de campo.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Un informe de Uruguay XXI sobre parques industriales describe a FIC Productos Químicos como una empresa de síntesis química con innovación en procesos y formulación.",
+        "when": "2023",
+        "quote": "FIC Productos Químicos: empresa de síntesis química con innovación en procesos y formulación.",
+        "url": "https://www.uruguayxxi.gub.uy/uploads/informacion/104ad1fc07722dc8301cf9bb628d6b83bc58dcd6.pdf"
+      },
+      {
+        "text": "La hormona de crecimiento vegetal figura como uno de los dos productos de KIMYA, una línea de la empresa FIC; el otro es el rojo de metilo, un indicador de pH.",
+        "when": "2023",
+        "quote": "es una línea de productos KIMYA de la empresa FIC, cuenta con dos productos de innovación en proceso productivos, la hormona de crecimiento vegetal y el rojo de metilo (indicador de pH).",
+        "url": "https://www.uruguayxxi.gub.uy/uploads/informacion/104ad1fc07722dc8301cf9bb628d6b83bc58dcd6.pdf"
+      }
+    ],
+    "archive": null,
+    "hash": "076d9261babd46bc",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:ei-ei-2018-1-153113": {
+    "story": "Pander apuntaba a quienes dejan el auto en la calle y no se enteran si le pasa algo. La idea partió de ver que se seguían usando las mismas alarmas de años atrás mientras los robos crecían. Una base recargable, puesta en el vehículo sin instalación, detectaba intrusiones, choques o movimientos y avisaba al celular. Un llavero la activaba o desactivaba según el dueño se alejara o se acercara, y sonaba si no lograba conectarse con el teléfono. También permitía ubicar el vehículo, y se pagaba una sola vez, sin suscripción.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "a0fa40a7dd3cd76b",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:ei-x-2021-1-165701": {
+    "story": "VozLab era una plataforma para que empresas y marcas usaran los asistentes de voz (Alexa y Google Home) como canal de marketing y de venta. El cliente elegía una experiencia, configuraba mensajes y flujos y sumaba complementos, sin programar. Empezó por marcas de productos empacados, con la idea de pasar después a servicios y otros mercados. Formaba parte de la incubadora de Amazon y buscaba acelerar el producto mientras maduraba el uso masivo de la voz.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Inauguró la lista de startups del programa de incubación de Alexa en el Reino Unido.",
+        "when": "2021-02",
+        "quote": "VozLab is also the first start-up to join Amazon’s UK Alexa Incubator Programme",
+        "url": "https://www.privateequitywire.co.uk/vgc-partners-makes-first-investment-technology-seed-fund-iv/"
+      },
+      {
+        "text": "Consiguió una inversión de £150.000 del fondo VGC Partners.",
+        "when": "2021-02",
+        "quote": "VGC Partners has provided £150,000 funding to VozLab",
+        "url": "https://www.uktechnews.info/2021/02/25/voz-lab-secures-150k-seed-investment-from-vgc-partners/"
+      },
+      {
+        "text": "Avanzó a la última instancia de esa copa mundial, con 25 proyectos en competencia.",
+        "when": "2021-11",
+        "quote": "ahora VozLab pasa a la gran final entre 25 proyectos",
+        "url": "https://www.ande.org.uy/noticias/item/la-start-up-uruguaya-vozlab-esta-en-la-gran-final-de-la-copa-mundial-de-emprendimientos.html"
+      }
+    ],
+    "archive": null,
+    "hash": "2fa3f81838db965b",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:ei-x-2023-1-175872": {
+    "story": "Era un dispositivo para autos que no traen de fábrica un aviso de punto ciego: con sensores y algoritmos detectaba vehículos u objetos y alertaba a quien manejaba. Lo creó Advance Vehicle Safety Co., con apoyo de ANII, y tuvo una primera venta por Indiegogo que cumplió sus metas. Esta segunda fase buscaba una versión mejorada para crecer en Norteamérica. Sumaba una app con el estado del vehículo, funciones remotas, seguimiento en tiempo real y registro de gastos.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "En su sitio, el proyecto decía participar de Rabbit, un programa de aceleración de hardware.",
+        "when": "2023-01",
+        "quote": "Member of Rabbit Hardware Accelerator Program",
+        "url": "https://www.blindspotalert.com/"
+      },
+      {
+        "text": "Uno de sus fundadores contó en 2023 que ya tenían una primera versión de prueba que andaba.",
+        "when": "2023-04",
+        "quote": "logramos desarrollar un prototipo funcional del producto",
+        "url": "https://www.iae.edu.ar/revista-alumni/el-emprendedor-tecnologico-que-viajo-de-alaska-a-ushuaia-en-un-tesla/"
+      }
+    ],
+    "archive": null,
+    "hash": "a957f49e264540e1",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:ei-x-2024-1-181516": {
+    "story": "Dinta era un entrenador financiero personal que funcionaba en WhatsApp con inteligencia artificial, pensado para gente de América Latina que quería evitar deudas o salir de ellas, controlar gastos y ahorrar. Nació de ver cuánta gente se endeuda por no poder planificar o afrontar un imprevisto. Su apuesta era sacar del medio la carga manual de gastos: cada usuario tenía un mail propio que recibía los avisos de sus productos financieros y la IA los clasificaba. También aceptaba fotos de tickets, estados de cuenta y mensajes de voz.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Sumó una herramienta con IA para analizar propuestas que prometen ganar dinero.",
+        "when": "2024-12",
+        "quote": "Evalúa una oportunidad para \"ganar dinero\" con la Inteligencia Artificial de Dinta",
+        "url": "https://dinta.ai/buenasdecisiones/"
+      },
+      {
+        "text": "La CAF lo puso en su selección de 20 startups fintech destacadas de América Latina que usan inteligencia artificial.",
+        "when": "2025-01",
+        "quote": "20 mejores startups fintech trabajando con Inteligencia Artificial en América Latina por la CAF",
+        "url": "https://www.elobservador.com.uy/ciencia-y-tecnologia/ahora-whatsapp-te-permite-llevar-tus-cuentas-asi-funciona-una-ia-creada-uruguayos-n5978181"
+      },
+      {
+        "text": "Una nota de prensa señaló que la propuesta también abría posibilidades para bancos y fintechs.",
+        "when": "2025-06",
+        "quote": "ampliando las oportunidades de servicio para bancos y fintechs",
+        "url": "https://clevel.com.uy/emprender-con-ia-de-la-mano-de-un-experto-justin-graside/"
+      }
+    ],
+    "archive": null,
+    "hash": "5dfa1e01568c3eda",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:je-e-2013-9-10221": {
+    "story": "Wupiti! era una aplicación para celulares que daba descuentos a quienes publicaban su compra en Facebook. El usuario elegía una oferta, la compartía antes de pasar por la caja y el cajero le aplicaba el beneficio. Estaba pensada para consumidores y para comercios, que ganaban difusión en redes y datos demográficos de sus clientes. Nació como la primera aplicación de un proyecto para crear una empresa dedicada a recolectar y proveer información sobre hábitos de consumo.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "57f8b18c62e5e57e",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:je-e-2014-1-13853": {
+    "story": "Oportunidar era un emprendimiento social para usuarios de Internet: al pagar, podían redondear el monto y donar la diferencia a la causa social que más les interesara. Apuntaba a que colaborar fuera simple, transparente y económico, sin cambiar la rutina de nadie. También buscaba sumar a empresas, ONG e individuos para financiar, desarrollar y ejecutar proyectos sociales mediante microdonaciones y otros aportes.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Oportunidar figuró en una nota de TriplePundit entre los ejemplos de empresas sociales uruguayas, al lado de Ecoalsur y Socialab.",
+        "when": "2014",
+        "quote": "social enterprises that are looking to change the social landscape in Uruguay, including Oportunidar, Ecoalsur and Socialab",
+        "url": "https://triplepundit.com/story/2014/social-entreprenuership-finds-home-uruguay/40331"
+      }
+    ],
+    "archive": null,
+    "hash": "63f7ae2461c21ed5",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:je-e-2015-2-14493": {
+    "story": "Donna Mía era una marca uruguaya de productos alternativos para el cuidado femenino, hechos en el país por una empresa integrada por mujeres. Su producto principal era Copelia, un dispositivo reutilizable de silicona de grado médico para usar durante la menstruación. Apuntaba a mujeres que buscaran cuidar su salud y gastar menos. También quería generar conciencia ambiental y bajar el consumo de productos femeninos desechables.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "48dbec58ff32a2a4",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:je-e-2016-1-123639": {
+    "story": "Pulse era una solución para ahorrar energía en casas, oficinas y pymes. Partía de un problema concreto: la factura de UTE muestra sólo el gasto total del mes, sin decir en qué ni en qué horario se consume más. Combinaba enchufes inteligentes y un controlador infrarrojo que se enlazaban a la WiFi del lugar. Desde una aplicación móvil se podía ver el consumo, tomar decisiones y controlar los dispositivos estando en cualquier lugar.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "2d98ed9fecb3ba1e",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:je-e-2016-1-126011": {
+    "story": "Meteo reunía en un portal interactivo lo que alguien necesita saber antes de salir a un espacio al aire libre. Apuntaba a público general, turistas y deportistas. Mostraba el clima medido por estaciones propias en cada lugar, imágenes HD en vivo, servicios, infraestructura y eventos, y sumaba aportes de los usuarios. También guardaba esos datos para estudiar después las condiciones climáticas y el comportamiento de quienes lo usaban. La ficha ubica su inicio en 2016.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El equipo planeaba llegar a más playas de cara a la temporada 2017.",
+        "when": "2016",
+        "quote": "expandir sus redes en otras playas y así extender el radar de Meteo para la próxima temporada 2017",
+        "url": "https://puntadelesteinternacional.com/meteo-estado-de-las-playas-en-tiempo-real"
+      },
+      {
+        "text": "La red de Meteo arrancó en Punta del Este con 8 puntos de medición y tenía otros 6 pendientes de montaje.",
+        "when": "2016-01",
+        "quote": "Actualmente se han colocado 8 estaciones en Punta del Este y se instalarán 6 más en los próximos días.",
+        "url": "https://marcapaisuruguay.gub.uy/llego-meteo-uy-imagenes-e-informacion-tus-playas-tiempo-real/"
+      },
+      {
+        "text": "Para sostenerse, Meteo apostaba a los patrocinios: buscaba empresas que quisieran ser sponsors de su web.",
+        "when": "2016-02",
+        "quote": "El financiamiento del emprendimiento se basa en la captación de marcas interesadas en auspiciar la página.",
+        "url": "https://www.elobservador.com.uy/nota/meteo-el-portal-que-brinda-informacion-sobre-las-playas-20162916550"
+      }
+    ],
+    "archive": null,
+    "hash": "0633d76a8e5d1c86",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:je-me-2013-1-10264": {
+    "story": "Mejor te llevo ofrecía conductores designados: choferes profesionales que manejaban el auto del cliente cuando no quería o no podía hacerlo, por alcohol, cansancio o baja visibilidad. Una moto escolta llevaba al conductor hasta el auto y lo recogía en el destino. El viaje se cotizaba y reservaba por web o por teléfono, hasta una hora antes. También apuntaba a boliches, restaurantes, salones de fiestas y marcas de alcohol. Arrancó en 2013 con la meta de ayudar a bajar la siniestralidad vial.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Sus fundadores ya conocían los conductores designados como usuarios: los habían probado en Bogotá, durante una estadía de cuatro años.",
+        "when": "2013-08",
+        "quote": "vivimos los últimos cuatro años en Bogotá, y ahí tuvimos la oportunidad de utilizar el servicio",
+        "url": "https://www.elobservador.com.uy/nota/agostina-di-mateo-20138202270"
+      }
+    ],
+    "archive": null,
+    "hash": "fd8df8d5ea1e61cc",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:je-me-2015-1-14401": {
+    "story": "Al Toque era una aplicación móvil para hacer las compras de todos los días en el almacén más cercano y recibirlas en menos de una hora. Apuntaba a quienes necesitaban algo rápido, como complemento de la compra mensual del supermercado. Nació de una prueba con una sola firma de almacenes, que a los cinco meses tuvo más demanda de la que podía atender. El proyecto buscaba ampliar la cobertura, sumar comercios y darles un dispositivo para llevar el stock y ver los pedidos.",
+    "reason": null,
+    "today": {
+      "text": "La prensa ya daba por cerrado Al Toque a mediados de 2016; el equipo siguió junto y se volcó a otras apps, orientadas al público joven.",
+      "when": "2016-06",
+      "quote": "Luego del cierre de Al Toque, los emprendedores crearon junto a su equipo varias aplicaciones para jóvenes",
+      "url": "https://www.elobservador.com.uy/nota/apps-uruguayas-que-brillan-entre-los-millennials-de-estados-unidos-201668500",
+      "status": "closed"
+    },
+    "facts": [
+      {
+        "text": "Los minimercados Kinko fueron el socio con el que Al Toque salió al público.",
+        "when": "2014-11",
+        "quote": "Asociada con la cadena de minimercados Kinko, esta aplicación sirve para adquirir lo que se necesite",
+        "url": "https://www.elobservador.com.uy/nota/al-toque-para-no-tener-que-ir-al-supermercado-201411181600"
+      },
+      {
+        "text": "A los 7 días de salir, la app sumaba 1.500 descargas, con iPhone por delante de Android.",
+        "when": "2014-12",
+        "quote": "lanzamos hace 7 días y ya tuvimos 1.500 descargas, más de iPhone que de Android",
+        "url": "https://infonegocios.biz/nota-principal/tu-tienda-de-cercania-al-toque-con-una-semana-de-vida-la-app-tiene-1-500-descargas"
+      },
+      {
+        "text": "La base de usuarios activos llegaba a 3.700 a mediados de enero.",
+        "when": "2015-01",
+        "quote": "A mediados de enero los usuarios activos de la aplicación móvil son 3.700.",
+        "url": "https://www.elobservador.com.uy/nota/pedidos-al-toque--201511618200"
+      },
+      {
+        "text": "Sus fundadores destacaron el respaldo que encontraron en Sinergia durante un proceso con dificultades.",
+        "when": "2015-05",
+        "quote": "El proceso tuvo piedras en el camino pero fuimos muy apoyados en Sinergia.",
+        "url": "http://pro-universitarios.com/al-toque/"
+      },
+      {
+        "text": "El volumen rondaba los 100 pedidos por día, según el equipo.",
+        "when": "2015-07",
+        "quote": "hoy en día se reciben aproximadamente 100 pedidos diarios",
+        "url": "https://infonegocios.biz/no-publicar1/al-toque-el-pedidos-ya-de-los-almacenes-recibe-100-encargos-diarios"
+      },
+      {
+        "text": "La oferta ya abarcaba decenas de almacenes y minimercados montevideanos.",
+        "when": "2015-07",
+        "quote": "permite hacer pedidos a decenas de almacenes y minimercados de Montevideo",
+        "url": "https://signo.uy/noticias/en-tu-casa-al-toque/"
+      },
+      {
+        "text": "Al Toque pasó a encargarse también de llevar a domicilio compras de Tienda Inglesa.",
+        "when": "2015-11",
+        "quote": "Tienda Inglesa vende sus productos y Al Toque hace el envío.",
+        "url": "https://www.elobservador.com.uy/nota/una-app-para-que-te-hagan-las-compras-y-las-lleven-a-tu-casa-20151118500"
+      }
+    ],
+    "archive": null,
+    "hash": "ffdecfc7906b18a0",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:pr-je-2009-2-1774": {
+    "story": "BlueLive era un sistema interactivo para que las marcas y sus clientes se comunicaran en los dos sentidos. Arrancó en 2009, con Pum! Digital & Interactive entre sus emprendedores. Proponía juegos, trivias y aplicaciones audiovisuales para que la gente viviera una experiencia de marca. A los anunciantes les servía para juntar datos de quienes participaban y ver en tiempo real el uso y la efectividad de cada campaña.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "ca12ee3ca190eae4",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:pr-je-2009-2-1874": {
+    "story": "TangibleAD nació en 2009 como proyecto para crear una empresa de medios interactivos especializada en interfaces tangibles, que se presentaba como la primera del mercado local. Quería diseñar, desarrollar e instalar soluciones para stands, exhibidores y otras instalaciones promocionales. Apuntaba primero a agencias de publicidad, estudios de diseño y organizadores de eventos. Pensaba salir al mercado con una mesa interactiva multitáctil que reconocía objetos y un piso interactivo capaz de volver dinámica cualquier superficie.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "f5a4426f5f586869",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:pr-mje-2008-0-25": {
+    "story": "Era una empresa de arquitectura virtual que hacía renderings y animaciones de gran realismo. Apuntaba a quienes querían mostrar sus obras antes de construirlas: el cliente podía ver el espacio, los ambientes, el mobiliario y cómo quedaba la obra en su entorno urbano. El proyecto nació para empezar a vender esos servicios en el exterior, con calidad y precios competitivos. El equipo contaba con experiencia en el rubro, infraestructura y una investigación previa del país de destino.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "5d6e4b868cd8962d",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:vin-t-2019-1-159617": {
+    "story": "JerryMouth era un dispositivo pensado para conectarse a casi cualquier PC. Apuntaba a personas con cierta discapacidad motora y, en general, a quien no pudiera usar las manos, sin importar la causa. La idea era que no tuviera un costo alto, para que pudiera llegar a más gente.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "JerryMouth participó en la final del desafío Ingenio-tón, organizado por Teletón, donde un jurado evaluó las propuestas de los equipos.",
+        "when": "2019-10",
+        "quote": "En la etapa final cada grupo tuvo que presentar el proyecto al jurado integrado por representantes de Teletón",
+        "url": "https://www.teleton.org.uy/noticias/gran-final-ingenio-ton/"
+      }
+    ],
+    "archive": null,
+    "hash": "73325bd173f5462c",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:vin-x-2016-1-125089": {
+    "story": "AgroAreas era una herramienta georreferenciada para prevenir, planificar, gestionar y controlar tareas agropecuarias. Buscaba reducir las pérdidas que causan las malezas, las plagas y las enfermedades en los cultivos. Estaba pensada para quienes trabajan en el campo y son los primeros en ver los problemas. Después de la jornada, podrían consultar en un portal y en el celular un mapa de lo ocurrido en sus áreas, con estadísticas para decidir mejor. La ficha ubica su inicio en 2016 y no cuenta cómo surgió la idea.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "AgroAreas compartió el triunfo con Inversionate y Nexo tras una ronda de pitches.",
+        "when": "2016-02",
+        "quote": "realizaron una presentación oral concisa de sus propuestas (pitches). Los ganadores fueron Agroáreas, Inversionate y Nexo.",
+        "url": "https://fi.ort.edu.uy/58637/33/cierre-del-programa-emprendeton-organizado-por-cpa-innovation-fundacion-da-vinci-y-el-cie.html"
+      }
+    ],
+    "archive": null,
+    "hash": "b744b24f40dde72f",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:vin-x-2017-1-143685": {
+    "story": "Blizzio era una solución para medir cómo funcionan los aparatos eléctricos que calientan agua. Usaba sensores fáciles de montar y algoritmos de inteligencia artificial para mejorar su funcionamiento. Apuntaba a quienes ya tenían un equipo convencional: la idea era volverlo conectado y eficiente.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "La prensa presentó a Blizzio como un aparato de control para el hogar, pensado para trabajar con redes eléctricas inteligentes.",
+        "when": "2017-11",
+        "quote": "crearon Blizzio, un proyecto de base tecnológica basado en un controlador domiciliario compatible con redes eléctricas inteligentes",
+        "url": "https://www.elobservador.com.uy/nota/casas-inteligentes-en-uruguay-20171127500"
+      }
+    ],
+    "archive": null,
+    "hash": "ee362c1e993d59f0",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:vin-x-2018-1-153240": {
+    "story": "Artemis era un dispositivo portátil, electromecánico y programable para aplicar en secuencia las hormonas de la inseminación artificial a tiempo fijo en bovinos, con mínima intervención humana. Estaba dirigido a veterinarios y buscaba bajar los costos operativos, reducir los encierros del rodeo y evitar los dispositivos intravaginales. Nació porque el costo de insumos y mano de obra y la baja eficiencia de preñez dificultaban el uso de esa técnica. Integraba hardware, software y medicina veterinaria.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "5bb7cf344789afb3",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:vin-x-2018-1-153256": {
+    "story": "MIMAME era un proyecto de óleo calcáreo, un linimento para limpiar y proteger la piel del bebé. Buscaba validar, en lo técnico y lo comercial, una fórmula y un formato nuevos, con un sistema conservador sin químicos controversiales. Nació al ver que en Argentina el producto es de uso común, mientras que en Uruguay casi no se lo conocía. Además, el equipo no había encontrado en ninguno de los dos mercados versiones industriales libres de conservantes nocivos. La meta era dar a las familias una opción efectiva, inocua y conveniente en precio.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "f83d714cb1ef3eb1",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:vin-x-2019-1-156035": {
+    "story": "Un emprendimiento familiar de cuatro personas en Coronilla, San José, que ya hacía quesos artesanales con leche de vaca, oveja y cabra. La idea era unir las tres leches en un solo queso, más accesible que los puros de oveja o cabra. Apuntaba a quienes buscan un producto natural: turistas, chefs, tiendas gourmet y clientes fieles. El equipo quería patentarlo, ponerle etiqueta y difundirlo en redes, ferias y degustaciones.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "7a3a882208dc02cf",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:vin-x-2019-1-156320": {
+    "story": "Visus fue una propuesta uruguaya que arrancó en 2019, en la búsqueda de soluciones inteligentes e innovadoras para tratar la ceguera. Combinaba diseño e impresión 3D para crear un producto que se presentaba como disruptivo en el mercado. Sus características principales eran el sensoramiento de espacios, las advertencias intuitivas y la versatilidad.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "8691a0f75f5a09cc",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "anii:vin-x-2019-1-159808": {
+    "story": "Regentech fue un emprendimiento veterinario pensado para caballos deportivos, que se lesionan seguido por la exigencia del entrenamiento. Proponía un servicio móvil de medicina regenerativa: elaborar, aplicar y seguir tratamientos con plasma rico en plaquetas y células madre del propio animal. Para trabajar al pie del caballo, el equipo quería desarrollar una campana de flujo laminar portátil que replicara las condiciones de laboratorio. También buscaba difundir estas terapias en el mercado uruguayo.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "47b7380d8e2689a6",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:additovo": {
+    "story": "AdditOvo era una startup de base biotecnológica que desarrollaba aditivos a base de huevo para la alimentación animal, pensados para empresas de nutrición animal. Trabajaba con anticuerpos que se probaban en estudios y pruebas clínicas. Nació de una tesis de grado sobre inmunidad pasiva artificial: al terminarla, surgió la pregunta de si era viable producir eso comercialmente. La meta era dar a los productores una alternativa costo-eficiente a los antibióticos y ayudar a reducir la resistencia a ellos.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "AdditOvo entró a la incubadora CIE en una tanda de 11 ideas elegidas entre 12.",
+        "when": "2018",
+        "quote": "12 proyectos fueron presentados al comité de selección del CIE, de los cuales 11 recibieron el apoyo para iniciar su período de incubación: AdditOvo",
+        "url": "https://www.ort.edu.uy/anuario-2018/163/"
+      }
+    ],
+    "archive": null,
+    "hash": "5c49fded8c3ebdb5",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:adsu": {
+    "story": "ADSU nació en 2020 como un emprendimiento de consultoría y servicios para el agro, con drones que relevaban datos para la agricultura de precisión. Después sumó clientes de la industria, la obra civil y las energías renovables. Con esa experiencia, el equipo vio la oportunidad de crear software propio que, con aprendizaje profundo, automatizara las inspecciones y detectara fallas en forma temprana. La idea era que cada cliente decidiera mejor y aprovechara más sus recursos.",
+    "reason": null,
+    "today": {
+      "text": "La web propia sigue en línea y promociona el trabajo con drones para productores.",
+      "when": "2026-12",
+      "quote": "Aumente la producción y minimice costos con la tecnología de drones de nuestro equipo de trabajo.",
+      "url": "https://www.adsu.com.uy/",
+      "status": "active"
+    },
+    "facts": [
+      {
+        "text": "En su web se presenta también como proveedora audiovisual, con alcance nacional.",
+        "when": "2026-12",
+        "quote": "ADSU es una empresa Uruguaya avocada a proveer servicios audio visuales para sus clientes en todo el país.",
+        "url": "https://www.adsu.com.uy/"
+      },
+      {
+        "text": "Entre su equipamiento figura una cámara térmica infrarroja a bordo de los drones.",
+        "when": "2026-12",
+        "quote": "El sensor térmico, es un dispositivo de tecnología infrarroja integrado en nuestros vehículos aéreos no tripulado (UAV)",
+        "url": "https://www.adsu.com.uy/"
+      },
+      {
+        "text": "Para registrar luz que el ojo no ve, trabaja con un equipo de cuatro bandas, dos de ellas infrarrojas.",
+        "when": "2026-12",
+        "quote": "El sensor utilizado cuenta con cuatro bandas diferentes, que permitien capturar el rojo, el verde, así como también dos bandas infrarrojas invisibles al ojo humano.",
+        "url": "https://www.adsu.com.uy/"
+      }
+    ],
+    "archive": null,
+    "hash": "de6d85b66e21b4f1",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:agribo": {
+    "story": "Agribo vigila alambrados eléctricos y bebederos a toda hora, los 365 días del año. Cuando uno de sus dispositivos detecta una falla, manda un SMS para que se pueda arreglar rápido. En sus comienzos obtuvo una mención especial en el Desafío AGTECH, y COPROFAM reconoció el impacto que podía tener en la agricultura familiar. También lo eligieron para representar a Uruguay en la conferencia de la REAF Mercosur prevista en Brasil para fines de 2021.",
+    "reason": null,
+    "today": {
+      "text": "El sitio propio sigue presentando el servicio: ofrece un software donde queda el historial de lo que miden los equipos colocados en el campo.",
+      "when": "2026-12",
+      "quote": "podes llevar registro de las mediciones de nuestros dispositivos instalados en tu campo en nuestro software",
+      "url": "https://www.agribo.com.uy/",
+      "status": "active"
+    },
+    "facts": [
+      {
+        "text": "Agribo contaba con una app para seguir los equipos a distancia, sin importar en qué país estuviera el usuario.",
+        "when": "2021",
+        "quote": "La app permite el monitoreo de los dispositivos desde cualquier lugar del mundo.",
+        "url": "https://www.ort.edu.uy/carolan"
+      },
+      {
+        "text": "El Desafío AgTech en el que compitió Agribo reunió a 135 personas repartidas en 47 equipos; 9 llegaron a la final.",
+        "when": "2021-08",
+        "quote": "Se presentaron al desafío 135 participantes en 47 equipos, de los cuales 9 fueron finalistas.",
+        "url": "https://www.eltelegrafo.com/2021/08/entregaron-los-premios-desafio-agtech-2020/"
+      },
+      {
+        "text": "Según su sitio, los equipos usan radiofrecuencia de largo alcance y gastan muy poca batería.",
+        "when": "2026-12",
+        "quote": "transmiten vía radiofrecuencia a una muy larga distancia, muy bajo consumo de batería",
+        "url": "https://www.agribo.com.uy/"
+      }
+    ],
+    "archive": {
+      "first": "2021-11",
+      "last": "2023-03",
+      "url": "https://web.archive.org/web/20230329100828/http://www.agribo.com.uy/"
+    },
+    "hash": "6ceeb7b2724b2aca",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:agrobeep": {
+    "story": "Agrobeep arrancó en 2017 con la idea de ayudar a los viticultores a seguir de cerca y con orden lo que pasa en sus viñedos. Su propuesta era una plataforma en tiempo real, alimentada por sensores, que convirtiera esos datos en información útil para manejar el establecimiento. Nació como tesis de fin de carrera de ingeniería, hecha en grupo y pensada desde el principio como base de un emprendimiento. Al investigar el sector, sus fundadores encontraron varios problemas en los que la tecnología podía dar una mano.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El equipo salió tercero con una propuesta contra las mermas de producción en los viñedos.",
+        "when": "2015-10",
+        "quote": "El tercer puesto fue para Agrobeep, que busca solucionar el principal problema de los viñedos: la pérdida de producción",
+        "url": "https://www.elobservador.com.uy/nota/un-emprendimiento-para-evitar-los-machucones-del-ganado-20151021500"
+      },
+      {
+        "text": "El equipo se llevó el primer puesto en los premios de la Academia Nacional de Ingeniería.",
+        "when": "2016-12",
+        "quote": "obtuvo el primer premio de la Academia Nacional de Ingeniería",
+        "url": "https://fi.ort.edu.uy/66035/33/proyectos-premiados-por-la-academia-nacional-de-ingenieria.html"
+      },
+      {
+        "text": "El equipo ya trabajaba con el apoyo de una incubadora, el Centro de Innovación y Emprendimientos.",
+        "when": "2017-08",
+        "quote": "hoy está siendo incubado por el Centro de Innovación y Emprendimientos",
+        "url": "https://fi.ort.edu.uy/novedades/agrobeep-nuevo-emprendimiento-para-viticultores-52233"
+      }
+    ],
+    "archive": null,
+    "hash": "3d08cc955e1c9c14",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:al-pet-": {
+    "story": "Quienes tenían mascotas podían hablar por video con un veterinario a cualquier hora, desde el dispositivo que tuvieran a mano. El servicio también apuntaba a organizaciones públicas y privadas de América Latina. La idea apareció a fines de 2019, cuando sus fundadores trabajaban en telemedicina humana en Argentina y escuchaban a veterinarios cercanos. En 2020 la desarrollaron en el programa UNL Potencia, de Santa Fe. Empezaron a operar en Argentina en agosto de 2022 y en octubre de 2023 decidieron sumar Uruguay.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Atendían 13 veterinarios, algunos clínicos y otros especialistas.",
+        "when": "2023-07",
+        "quote": "cuenta con un staff de 13 veterinarios, entre clínicos y especialistas",
+        "url": "https://www.descubre.vc/noticia/al-pet-anuncia-su-expansi-n-a-uruguay-2023-07-05"
+      }
+    ],
+    "archive": {
+      "first": "2026-01",
+      "last": "2026-02",
+      "url": "https://web.archive.org/web/20260215142857/http://www.alopet.pet/"
+    },
+    "hash": "c09f1a71c3d3f3d4",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:arcahub": {
+    "story": "Pensada para artistas plásticos y compradores, ArcaHub era una vitrina virtual uruguaya. Cada artista podía subir su obra, con criterios menos excluyentes que los de los canales tradicionales, y el público filtraba la oferta según sus intereses. La idea nació mientras uno de sus fundadores estudiaba Ingeniería en Sistemas en la ORT y consultaba a galeristas y a gente de logística y patrimonio. Terminada la tesis, siguió adelante y se sumó el director de una galería de arte.",
+    "reason": null,
+    "today": {
+      "text": "El sitio propio se sigue presentando como galería online para mostrar obra de cientos de artistas; la página no tiene fecha.",
+      "when": "2026-12",
+      "quote": "Ofrecemos una galería online y segura para difundir el trabajo de cientos de artistas",
+      "url": "https://arcahub.art/",
+      "status": "active"
+    },
+    "facts": [
+      {
+        "text": "El catálogo superaba las 320 obras, subidas por más de 50 artistas por su cuenta.",
+        "when": "2018",
+        "quote": "Más de 50 artistas que han cargado en forma autogestionada más de 320 obras",
+        "url": "https://ande.org.uy/proyectos-apoyados/item/arcahub.html"
+      },
+      {
+        "text": "Un acuerdo con DHL abría la venta de obra uruguaya a compradores de otros países.",
+        "when": "2019-06",
+        "quote": "a partir de un convenio con DHL, personas desde el extranjero podrán comprar las obras uruguayas",
+        "url": "https://infonegocios.biz/nota-principal/arcahub-la-nueva-vitrina-virtual-para-artistas-plasticos"
+      },
+      {
+        "text": "En abril de 2021 el negocio seguía en marcha, con cuadros y esculturas entre lo que ofrecía.",
+        "when": "2021-04",
+        "quote": "Su empresa vende pinturas, esculturas y otro tipo de obras de arte",
+        "url": "https://www.swissinfo.ch/spa/uruguay-ante-el-reto-de-dejar-de-ser-un-mercado-demasiado-peque%C3%B1o-de-arte/46581140"
+      }
+    ],
+    "archive": null,
+    "hash": "c1ff9e28b403ec57",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:b-guest": {
+    "story": "Bguest era una plataforma para que los hoteles vendieran sus servicios por separado, sin la habitación. Apuntaba a quienes querían desayunar, nadar, ir al sauna o reunirse en un hotel sin alojarse ahí. A los hoteles les proponía sumar clientes y rentabilidad fuera de temporada alta, cuando igual tienen que servir el desayuno y calentar la piscina. La idea nació de la experiencia de sus creadores como turistas y de las ganas de cortar con la rutina.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Bguest sumaba al Argentino Hotel a su oferta para la temporada que arrancaba, según contó la prensa.",
+        "when": "2019-12",
+        "quote": "El Argentino Hotel, será uno de los hoteles que tendrá en esta temporada servicios de Bguest",
+        "url": "https://www.elobservador.com.uy/nota/usar-las-instalaciones-de-hoteles-sin-tener-que-hospedarse--2019121174913"
+      }
+    ],
+    "archive": {
+      "first": "2019-09",
+      "last": "2022-08",
+      "url": "https://web.archive.org/web/20220814155645/http://www.bguest.uy/"
+    },
+    "hash": "d2506d1474cbb016",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:beatblox": {
+    "story": "BeatBlox fue pensada como una plataforma de música con tecnología blockchain para acercar a los artistas a sus fans. En su marketplace, con formato de red social, los músicos podían ofrecer temas, contenido exclusivo y beneficios. También preveía un distrito propio en el metaverso de Decentraland, con eventos en vivo y juegos. La idea surgió a raíz de la pandemia, que golpeó al sector artístico y dejó a la vista problemas en el cobro de royalties y la baja participación de los músicos en los ingresos de sus obras.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El plan inicial, vender música en NFT dentro de Decentraland, se amplió hasta incluir un distrito musical y un marketplace.",
+        "when": "2022-04",
+        "quote": "una tienda de música NFT dentro de Decentraland) derivó en un distrito musical y un marketplace",
+        "url": "https://www.hacerempresa.uy/edicion-blockchain-blockchain-en-la-industria-creativa/"
+      },
+      {
+        "text": "Consiguió, junto con Nanogrow, un lugar por Uruguay en la Copa Mundial de Emprendimientos del año siguiente.",
+        "when": "2022-10",
+        "quote": "Nanogrow y BeatBlox representarán a Uruguay en la Copa Mundial de Emprendimientos el próximo año",
+        "url": "https://www.ande.org.uy/noticias/item/nanogrow-y-beatblox-representaran-a-uruguay-en-la-copa-mundial-de-emprendimientos-el-proximo-ano.html"
+      },
+      {
+        "text": "La especulación y la volatilidad que el equipo veía venir en los NFT lo llevaron a cambiar las prioridades del proyecto.",
+        "when": "2022-10",
+        "quote": "leading role in the project when the BeatBlox team realized the NFT market was bound for speculation and volatility",
+        "url": "https://decentraland.org/blog/community-highlights/introducing-beat-blox-experience-own-and-trade-music-in-the-metaverse"
+      },
+      {
+        "text": "La empresa Kephi contó en una entrevista que el marketplace de NFT musicales de BeatBlox era un desarrollo suyo.",
+        "when": "2022-11",
+        "quote": "we have developed a music NFT marketplace called BeatBlox",
+        "url": "https://bitcourier.co.uk/news/kephi-interview"
+      },
+      {
+        "text": "Su escenario en un festival de música del metaverso sumó una grilla de 16 artistas latinoamericanos.",
+        "when": "2022-11",
+        "quote": "16 artists from Latin America will be performing on its stage at the festival",
+        "url": "https://musically.com/2022/11/07/beatblox-gives-decentralands-metaverse-music-festival-a-latam-twist/"
+      }
+    ],
+    "archive": {
+      "first": "2021-11",
+      "last": "2026-05",
+      "url": "https://web.archive.org/web/20260510151125/http://www.beatblox.org/"
+    },
+    "hash": "0e14f419c828ef80",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:befit": {
+    "story": "Befit era una plataforma de streaming a demanda con clases para hacer ejercicio, a cargo de profesores de América Latina y a un costo accesible. Apuntaba a quienes querían entrenar en cualquier momento y lugar. Nació en plena cuarentena, cuando mucha gente empezó a ejercitarse en casa y sus fundadores vieron que faltaba en la región una opción con contenidos en español. La armaron tres amigos con experiencia en deportes, marketing y desarrollo de software.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El servicio desembarcó en Argentina.",
+        "when": "2021-07",
+        "quote": "Se lanza en Argentina befit, la plataforma que cambia la manera de entrenar en casa",
+        "url": "https://marcelafittipaldi.com.ar/2021/07/se-lanza-en-argentina-befit-la-plataforma-que-cambia-la-manera-de-entrenar-en-casa-2/"
+      },
+      {
+        "text": "El equipo contó que trabajaba en sumar funciones sociales e interactivas, para mezclar entrenamiento físico y virtual.",
+        "when": "2021-07",
+        "quote": "estamos desarrollando una experiencia social e interactiva para que las personas puedan entrenar combinando el mundo físico con la flexibilidad del mundo virtual",
+        "url": "https://marcelafittipaldi.com.ar/2021/07/se-lanza-en-argentina-befit-la-plataforma-que-cambia-la-manera-de-entrenar-en-casa-2/"
+      },
+      {
+        "text": "Colombia se sumó a los mercados de la plataforma.",
+        "when": "2021-07",
+        "quote": "Se lanzó en Colombia befit, la plataforma que cambia la manera de entrenar en casa",
+        "url": "https://blogbagatela.wordpress.com/2021/07/10/se-lanzo-en-colombia-befit-la-plataforma-que-cambia-la-manera-de-entrenar-en-casa/"
+      },
+      {
+        "text": "El equipo consiguió US$250.000 de inversores para ampliar el acceso a entrenamientos de calidad.",
+        "when": "2021-07",
+        "quote": "Befit, la plataforma de contenido fitness, cerró una ronda de inversión por US$250.000 con el objetivo de impulsar y democratizar el acceso al entrenamiento de calidad.",
+        "url": "https://www.larepublica.co/empresas/queremos-ser-el-netflix-del-ejercicio-y-alcanzar-los-10000-usuarios-al-mes-en-un-ano-3200476"
+      },
+      {
+        "text": "El catálogo superaba las 150 sesiones, con 30 profesores de la región a cargo.",
+        "when": "2021-07",
+        "quote": "la plataforma que ya cuenta con más de 150 sesiones dictadas por 30 profesores de la región",
+        "url": "https://www.larepublica.co/empresas/queremos-ser-el-netflix-del-ejercicio-y-alcanzar-los-10000-usuarios-al-mes-en-un-ano-3200476"
+      },
+      {
+        "text": "Al llegar a Colombia, el equipo se puso como meta sumar 10.000 usuarios únicos mensuales en un plazo de 12 meses.",
+        "when": "2021-07",
+        "quote": "el objetivo en los próximos 12 meses de la plataforma es alcanzar 10.000 usuarios únicos por mes",
+        "url": "https://dplnews.com/justo-befit-jokr-y-chazki-estan-entre-las-startups-extranjeras-que-llegaron-a-colombia/"
+      },
+      {
+        "text": "Antes de su expansión a Colombia, ya se podía usar en Uruguay, Argentina y Chile.",
+        "when": "2021-07",
+        "quote": "Befit se encuentra actualmente disponible en Uruguay, Argentina y Chile.",
+        "url": "https://dplnews.com/justo-befit-jokr-y-chazki-estan-entre-las-startups-extranjeras-que-llegaron-a-colombia/"
+      }
+    ],
+    "archive": {
+      "first": "2020-11",
+      "last": "2022-06",
+      "url": "https://web.archive.org/web/20220606190509/http://www.somosbefit.com/"
+    },
+    "hash": "ecb57650c653e687",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:berrinche": {
+    "story": "Berrinche era una plataforma para familiares y terapeutas de niños y niñas con Trastorno del Espectro Autista. Reunía las miradas de distintas personas del entorno para entender qué provocaba las conductas disruptivas y poder trabajarlas. También apuntaba a la inclusión: que quienes conocen al niño o la niña supieran qué le pasa y ayudaran. Nació en una hackaton de apps inclusivas de Movistar, en el Campus Party 2019, donde ganó el primer premio. Llegó a las tiendas en agosto de 2019.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El premio de la hackaton les dio US$ 5.000 para financiar la creación de la app.",
+        "when": "2019-03",
+        "quote": "obtuvieron el primer premio: US$ 5.000 para desarrollar esta aplicación que está pensada para ayudar y concientizar sobre los niños con TEA",
+        "url": "https://www.ort.edu.uy/novedades/berrinche-la-app-desarrollada-por-estudiantes-de-ort-que-ayuda-a-ninios-con-tea-91184"
+      },
+      {
+        "text": "El plan original del equipo incluía una pulsera inteligente que detectara el momento del berrinche.",
+        "when": "2019-11",
+        "quote": "era desarrollar un programa que, mediante una pulsera inteligente, permitiera identificar cuándo se produce el berrinche",
+        "url": "https://www.sinembargo.mx/09-11-2019/3675882"
+      },
+      {
+        "text": "Con un mes en Google Play y Apple Store, la app sumaba unas 500 descargas.",
+        "when": "2019-11",
+        "quote": "ha conseguido alrededor de 500 descargas en el mes que lleva disponible en las tiendas de Google Play y Apple Store",
+        "url": "https://www.sinembargo.mx/09-11-2019/3675882"
+      },
+      {
+        "text": "El modelo combinaba un uso básico sin costo con una modalidad paga que sumaba, por ejemplo, avisos a los padres.",
+        "when": "2019-11",
+        "quote": "cuenta con una versión gratuita para que todo el mundo pueda acceder a su ayuda, y otra de pago que amplía funcionalidades como enviar notificaciones a los padres",
+        "url": "https://laestrella.com.pa/cafe-estrella/tecnologia/191108/berrinche-ninos-autistas-palma-mano"
+      },
+      {
+        "text": "El equipo preparaba un perfil para terapeutas, al que cada familia podría habilitar para seguir el caso de su hijo.",
+        "when": "2019-11",
+        "quote": "están generando el perfil del terapeuta, de manera que la familia del niño daría acceso al profesional que trata a su hijo",
+        "url": "https://www.sinembargo.mx/09-11-2019/3675882"
+      }
+    ],
+    "archive": null,
+    "hash": "20f09589d8684105",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:bitypago": {
+    "story": "Bitypago era una billetera virtual pensada para facilitar pagos, tanto online como presenciales. Quienes la usaban podían enviar y recibir criptomonedas con un código QR, y también hacer transferencias en dólares o en moneda local. El proyecto empezó en 2021, a partir de un taller organizado por el CIE y el Carolan Fund for Entrepreneurial Research.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "0a11a4cf058ab615",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:block-m3": {
+    "story": "BlockM3 fue una empresa enfocada en soluciones integrales con blockchain para organizaciones públicas y privadas de distintos rubros. Nació porque sus fundadores vieron en esa tecnología un potencial para revolucionar los negocios, y enseguida se concentraron en su primer producto, Certinchain. La plataforma tenía dos variantes: una para emitir certificados de diversa índole en blockchain y otra para evitar el fraude de productos en el comercio minorista.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Certinchain salió al mercado en mayo de 2019; construirlo le llevó 4 meses al equipo.",
+        "when": "2019-05",
+        "quote": "A principios de mayo, luego de un periodo de desarrollo de 4 meses, pusimos en operación nuestro primer producto, certinchain",
+        "url": "https://www.blockm3.com/en/2019/05/14/blockm3-lanza-su-primer-producto/"
+      },
+      {
+        "text": "El equipo inició su vínculo con el centro de emprendimientos de la Universidad ORT en julio de 2019.",
+        "when": "2019-07",
+        "quote": "Este mes nos acercamos al CIE (Centro de Innovación y Emprendimientos) de la Universidad ORT del Uruguay.",
+        "url": "https://www.blockm3.com/en/2019/07/"
+      },
+      {
+        "text": "Quienes fueron a un workshop de la Cámara de la Economía Digital recibieron constancias en blockchain hechas por la empresa, algo que la cámara presentó como inédito en el país.",
+        "when": "2019-07",
+        "quote": "Por primera vez en Uruguay, se emitieron certificados de asistencia con tecnología Blockchain para todos los participantes del Workshop, creados por Block M3.",
+        "url": "https://www.cedu.org.uy/expertos-abordan-ventajas-del-marketing-automatizado-para-potenciar-el-ecommerce/"
+      },
+      {
+        "text": "Un hackathon de æternity en Praga incluyó una demo de Certinchain para educación y asistencias, montada sobre esa blockchain.",
+        "when": "2019-09",
+        "quote": "presented our product certinchain for the education and assistance vertical markets (AE Certs) running on aeternity",
+        "url": "https://www.blockm3.com/en/2019/09/15/hemos-participado-remotamente-del-haeckathon-de-aeternity-universe-one/"
+      },
+      {
+        "text": "Uruguay XXI apoyó el viaje de los fundadores a TechCrunch Disrupt, en San Francisco, según anunció la empresa.",
+        "when": "2019-10",
+        "quote": "team of Block M3 will be participating in the next TechCrunch Disrupt on October 2, 3, and 4 in San Francisco, USA. Supported by Uruguay XXI",
+        "url": "https://www.blockm3.com/en/"
+      },
+      {
+        "text": "La versión retail, pensada contra las falsificaciones, tuvo stand propio en el pabellón uruguayo de TechCrunch Disrupt y, según la empresa, gustó entre los visitantes.",
+        "when": "2019-10",
+        "quote": "We presented our product cert in chain Retail, an anti-counterfeiting platform, that was very welcomed by all the people that passed by our booth in the Uruguayan pavilion.",
+        "url": "https://www.blockm3.com/en/2019/10/15/hemos-pasado-muy-bien-en-la-techcrunch-disrupt-sf-2019/"
+      },
+      {
+        "text": "Para el Desafío Blockchain, el equipo llevó sus productos a otros rubros: agro, medios y logística.",
+        "when": "2019-12",
+        "quote": "This time we present variants of our products adapted for the real world, in Agriculture, Media and Logistics.",
+        "url": "https://www.blockm3.com/en/2019/12/01/participamos-del-desafio-blockchain/"
+      },
+      {
+        "text": "En el sitio de la empresa figura certireceta, un sistema de recetas médicas digitales que llega a pacientes y farmacias por vía electrónica.",
+        "when": "2026-12",
+        "quote": "It allows Physicians to prescribe digital prescriptions, which can then be delivered electronically to both Patients and Pharmacies.",
+        "url": "https://www.blockm3.com/en/"
+      }
+    ],
+    "archive": null,
+    "hash": "7cf522a746ce21b5",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:britannia": {
+    "story": "Britannia elaboraba alimentos saludables e innovadores con la nuez pecán como base. Nació porque uno de los productores tenía una plantación de nogales pecán y el equipo vio una oportunidad en el interés creciente, en todo el mundo, por comer más sano. Los frutos secos tienen un papel importante en esa tendencia, y la pecán se destaca por sus características nutricionales. La propuesta apuntaba a ese consumo saludable, con productos desarrollados a partir de este fruto.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Un acuerdo con FISE le abrió a Britannia la posibilidad de sumar trabajadores vinculados a esa organización.",
+        "when": "2019-07",
+        "quote": "el convenio entre FISE y Britannia la empresa se nutre de mano de obra que puede provenir de FISE",
+        "url": "https://www.elobservador.com.uy/nota/nuez-pecan-la-reina-de-las-frutas-secas-despega-en-uruguay-201975161734"
+      }
+    ],
+    "archive": null,
+    "hash": "6bbd714907ab0e65",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:casa-igual-134330": {
+    "story": "Casa Igual nació en la pandemia, cuando el encierro hizo más evidente la necesidad de estar a gusto en casa. Dos compañeras de facultad, con formación en artes visuales y diseño gráfico, armaron una tienda online para quienes querían equipar o decorar su hogar. La primera apuesta fue la realidad aumentada, para probar los productos en casa antes de comprarlos, y para eso se sumó un especialista en tecnología. Después el foco pasó a la venta de muebles y objetos de diseño, nacionales e importados, con asesoramiento en interiorismo.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "cafe31b4dab1446d",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:challenge": {
+    "story": "Challenge era una propuesta de plataforma online de juegos, desafíos y apuestas gratuitas. Estaba pensada para usuarios que quisieran medirse entre sí, en retos individuales o en torneos por premios. La idea nació en 2016 de la emoción que generan los retos y las apuestas: esa costumbre de competir por pequeñas cosas y las ganas de superarse.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El CIE de ORT sumó a Challenge a su grupo de proyectos en desarrollo en julio de 2016.",
+        "when": "2016-07",
+        "quote": "Un total de seis emprendimientos ingresaron en julio de 2016 al Centro de Innovación y Emprendimientos (CIE) para ser desarrollados: Mobilebox, Somos, Challenge, Oincs, Leliot y Rimbos.",
+        "url": "https://www.ort.edu.uy/58977/32/seis-nuevos-emprendimientos-ingresaron-al-cie.html"
+      }
+    ],
+    "archive": null,
+    "hash": "2b72ecde08afca6d",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:cinetica": {
+    "story": "Cinética nació en 2023 con la idea de acercar el diseño a más gente. Proponía un sistema modulable de muebles en el que cada persona elegía las partes, las texturas y los acabados según su estilo de vida. El equipo partió de una observación: los espacios son cada vez más reducidos y pasamos más tiempo en ellos, así que tienen que ser funcionales. Para lograrlo, apostaba a sistematizar los procesos de ejecución, buscando adaptarse mejor a cada cliente con eficiencia y calidad.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "38c4ddd836791017",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:coco-138849": {
+    "story": "Coco era una aplicación móvil para psicólogos y pacientes de terapia cognitivo-conductual. El paciente anotaba cada día sus emociones y sueños, y la inteligencia artificial buscaba patrones para que el profesional llegara a la sesión con más contexto. Empezó como BeConscious, una idea para gestionar las emociones y entender el origen del malestar. Tras muchas entrevistas con psicólogos, el equipo concluyó que hacía falta un profesional y cambió el rumbo. El nombre nuevo juega con «cognitivo conductual».",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Según El Observador, 20 psicólogos ya participaban del proyecto.",
+        "when": "2024-01",
+        "quote": "Al día de hoy, cuentan con la participación de 20 psicólogos que se mostraron muy interesados en ser parte de Coco.",
+        "url": "https://www.elobservador.com.uy/nota/uruguayos-crean-una-tecnologia-que-potencia-las-sesiones-entre-paciente-y-psicologo-20241812380"
+      },
+      {
+        "text": "Una nota de la universidad Uneatlántico incluyó el enlace a la app en la App Store de Apple.",
+        "when": "2024-07",
+        "quote": "Link para a aplicação: https://apps.apple.com/es/app/coco-fortalecemos-tu-terapia/id6505014289",
+        "url": "https://noticias.uneatlantico.com.br/2024/07/24/a-licenciada-em-psicologia-da-uneatlantico-margot-mercier-apresenta-a-sua-startup-coco-app/"
+      },
+      {
+        "text": "El proyecto académico registrado en ORT incluyó el desarrollo de dos versiones: una web y otra para celulares.",
+        "when": "2024-10",
+        "quote": "Para llevar a cabo Coco, se implementó una plataforma tanto web como mobile.",
+        "url": "https://rad.ort.edu.uy/items/4e76ff0c-ce99-430b-98b5-c6a1f6194178/full"
+      },
+      {
+        "text": "El equipo dejó fuera del producto los diagnósticos automáticos y el reemplazo del psicólogo.",
+        "when": "2024-10",
+        "quote": "sin buscar sustituir a los profesionales ni realizar diagnósticos automáticos",
+        "url": "https://rad.ort.edu.uy/items/4e76ff0c-ce99-430b-98b5-c6a1f6194178/full"
+      }
+    ],
+    "archive": null,
+    "hash": "ca4d48167d41ef2a",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:cw-contenidos": {
+    "story": "CW Contenidos mantenía al día los sitios web corporativos de empresas y organizaciones. Un equipo de profesionales de la comunicación escribía y publicaba los textos, respetando los lineamientos y el estilo de cada cliente. La idea nació cuando su fundador era responsable de comunicaciones en una organización con muchos socios: vio que las empresas valoraban tener un sitio, pero no contaban con personal capacitado o disponible para actualizarlo. Su gusto por la comunicación y la tecnología lo llevó a emprender para cubrir esa demanda.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El emprendimiento arrancó con otro nombre, ContenidoWeb, sobre el final de 2008.",
+        "when": "2008",
+        "quote": "comenzó a funcionar a fines de 2008 como “ContenidoWeb”",
+        "url": "https://fc.ort.edu.uy/9075/3/%E2%80%9Clos-contenidos-web-son-lo-mas-importante.html"
+      },
+      {
+        "text": "La marca ContenidoWeb dejó su lugar a CW Contenidos.",
+        "when": "2010-05",
+        "quote": "ContenidoWeb cambia su nombre a CW Contenidos",
+        "url": "https://www.sociedaduruguaya.org/tag/sebastian-haro"
+      },
+      {
+        "text": "El concurso «Emprendedores en la Mira» lo distinguió con el segundo premio.",
+        "when": "2010-06",
+        "quote": "obtuvo el segundo premio en el concurso \"Emprendedores en la Mira\" que cada año premia",
+        "url": "https://fc.ort.edu.uy/55350/3/graduado-premiado-en-el-concurso-emprendedores-en-la-mira.html"
+      },
+      {
+        "text": "Su producción de 2010 superó los 2900 artículos y noticias, con clientes en nueve países, según informó la empresa.",
+        "when": "2010-12",
+        "quote": "generó en el año 2010 más de 2900 artículos y noticias para clientes de nueve países",
+        "url": "https://www.sociedaduruguaya.org/2010/12/cw-contenidos-redacta-en-el-2010-mas-de-2900-articulos-y-noticias-para-clientes-de-nueve-paises.html"
+      }
+    ],
+    "archive": null,
+    "hash": "d5cedd2a8c0add38",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:dentalpro": {
+    "story": "Dental Pro nació para dar atención odontológica integral en Uruguay, con cobertura para particulares y para empresas. Reunía a odontólogos de distintas especialidades en un mismo lugar, con foco en la tecnología y la infraestructura. La idea surgió al ver que el público ABC1 sólo se atendía de forma privada, sin un servicio estandarizado ni un plan parecido a los seguros dentales de otros países. Además, los seguros médicos de esas personas les daban pocos beneficios odontológicos.",
+    "reason": null,
+    "today": {
+      "text": "Sigue funcionando: como Dental Pro Cobertura, vende planes odontológicos que se usan con prestadores de la capital y del interior.",
+      "when": "2026-12",
+      "quote": "múltiples beneficios odontológicos a través de una amplia red de prestadores en Montevideo y varias ciudades del interior",
+      "url": "https://www.dentalprocobertura.com.uy/",
+      "status": "active"
+    },
+    "facts": [
+      {
+        "text": "El Hospital Británico publicó un beneficio con Clínicas DentalPro, que se presentaba como pionera en planes odontológicos prepagos.",
+        "when": "2021-12",
+        "quote": "Primer sistema de cobertura prepaga mensual premium",
+        "url": "https://www.hospitalbritanico.org.uy/publicacion.php?i=596"
+      },
+      {
+        "text": "Su plan no pone espera para empezar a usar los beneficios y abarca cualquier especialidad dental, según su propio sitio.",
+        "when": "2024-10",
+        "quote": "cubrimos todas las especialidades odontológicas con beneficios que aplican desde el primer día",
+        "url": "https://www.dentalprocobertura.com.uy/terminos-y-condiciones/"
+      },
+      {
+        "text": "Blue Cross & Blue Shield de Uruguay la tiene en su lista de beneficios: quien se trata ahí se ahorra el IVA, también en ortodoncia e implantes.",
+        "when": "2026-12",
+        "quote": "Descuento de IVA en todos los tratamientos, incluye Ortodoncia e Implantes dentales.",
+        "url": "https://www1.bcbsu.com.uy/benefits/dentalpro/"
+      }
+    ],
+    "archive": {
+      "first": "2018-08",
+      "last": "2025-09",
+      "url": "https://web.archive.org/web/20250912124731/http://www.dentalprouruguay.com/"
+    },
+    "hash": "3a0657c4534695c8",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:dermoactive": {
+    "story": "DermoActive fue un proyecto uruguayo iniciado en 2022 para desarrollar un compuesto regenerativo con acción antimicótica y antibacteriana. Apuntaba a tratar infecciones y heridas de la piel antes de que derivaran en cuadros más graves. Pensaba en personas con mala cicatrización, algo frecuente en la población mayor. La idea nació de una experiencia cercana: las abuelas de sus dos fundadores tuvieron una herida simple en la pierna que no terminaba de curar.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "b65f6c362dde1ff2",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:discounts-135754": {
+    "story": "Discounts era un marketplace de cupones por tiempo limitado, que se activaban sólo si se juntaba un mínimo de interesados. Apuntaba a gente que quería ahorrar en sus compras y a comercios que buscaban visibilidad, clientes en el local y ventas cruzadas. La idea nació en la pandemia, en 2020, cuando su fundador vio cómo subía el precio del alcohol en gel y, tras hacer un pedido online, imaginó una plataforma de descuentos. En el camino conoció a sus socios y juntos la crearon.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Una app inicial no le dio resultado al equipo como negocio.",
+        "when": "2023-04",
+        "quote": "Al comienzo lo que desarrollamos fue una app, pero el modelo de negocio no funcionó",
+        "url": "https://infonegocios.biz/plus/cuando-el-poder-de-compra-es-colectivo-discounts-y-una-innovadora-manera-de-adquirir-descuentos"
+      },
+      {
+        "text": "El equipo evaluaba dos vías para ganar plata: vender publicidad a empresas o cobrarles el uso a los usuarios.",
+        "when": "2023-08",
+        "quote": "ingresos por publicidad (que les paguen las empresas), y cobro por uso a los usuarios",
+        "url": "https://www.elobservador.com.uy/nota/el-joven-que-se-inspiro-en-un-discurso-de-lacalle-pou-y-creo-un-negocio-de-descuentos-20238215049"
+      }
+    ],
+    "archive": {
+      "first": "2023-12",
+      "last": "2025-03",
+      "url": "https://web.archive.org/web/20250324222858/http://www.discountsuy.com/"
+    },
+    "hash": "1d0cd2c7348f656a",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:doandcheck": {
+    "story": "Era una aplicación para el celular pensada para empresas constructoras que querían controlar mejor la productividad en obra. Permitía registrar el trabajo diario, generar indicadores y detectar desvíos con gráficos y comparativas, con funciones como asistencia por voz. Nació después de un bootcamp de desarrollo web terminado en 2023, a partir de un problema vivido años antes en una jefatura de obra: el seguimiento de los rendimientos de mano de obra era manual, lento y poco confiable.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "52eb99e87d3ef297",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:dogma-genetics": {
+    "story": "Dogma Genetics ofrecía servicios biotecnológicos para mascotas: diagnóstico molecular de infecciones y estudios de predisposición a enfermedades hereditarias, entre otros. Nació en 2016 de dos ideas separadas. Una buscaba resolver con biología molecular el problema de la caca de perro en las calles; la otra, que los criadores pudieran evitar la cría de animales potencialmente enfermos. El equipo, con experiencia en biotecnología y perfiles complementarios, las juntó en un solo emprendimiento.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "En su sitio, el equipo se define como pionero en Uruguay en genética de animales de compañía.",
+        "when": "2026-12",
+        "quote": "Dogma Genetics es la primera empresa uruguaya enfocada al estudio de la genética de perros, gatos y otros animales de compañía.",
+        "url": "http://dogma.com.uy/"
+      },
+      {
+        "text": "Su propuesta incluía detectar infecciones a partir del ADN de microorganismos, como apoyo para que el veterinario ajustara el tratamiento.",
+        "when": "2026-12",
+        "quote": "También podemos buscar ADN de microorganismos para detectar infecciones, ayudando a tu veterinario a realizar un tratamiento más efectivo y eficiente.",
+        "url": "http://dogma.com.uy/"
+      }
+    ],
+    "archive": null,
+    "hash": "1f7f0a3f89005234",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:el-asa-de-henle---histotecnologia-tec-katherina-selvaggi-136207": {
+    "story": "Empezó en 2017 divulgando histología en español y con lenguaje accesible. La ficha ubica el inicio del emprendimiento en 2023, con la mira puesta en las clases de biología de Uruguay. Para docentes y estudiantes armaba kits con los materiales de cada práctica y una guía didáctica. También daba talleres para aprender a hacer preparados histológicos y asesoraba en actividades de aula y proyectos.",
+    "reason": null,
+    "today": {
+      "text": "El proyecto sigue activo: en octubre de 2026 su blog todavía presentaba formación y materiales didácticos como su forma de trabajo.",
+      "when": "2026-10",
+      "quote": "Desde El asa de Henle busco acercar la Histotecnología a través de experiencias formativas y recursos didácticos",
+      "url": "https://elasadehenle.com/2026/10/25/la-histotecnologia-en-la-investigacion-cientifica/",
+      "status": "active"
+    },
+    "facts": [
+      {
+        "text": "Sacó una colección de preparados de calamar que los liceos pueden usar como material de enseñanza.",
+        "when": "2025-11",
+        "quote": "brazo y manto de calamar, teñidos con hematoxilina y eosina, desarrollados como recurso didáctico para educación media",
+        "url": "https://elasadehenle.com/2025/11/05/coleccion-calamar/"
+      },
+      {
+        "text": "Más de 20 docentes asistieron a uno de sus primeros talleres, en Colonia Valdense, según recordó el proyecto en su blog.",
+        "when": "2026-10",
+        "quote": "primeros talleres se realizó en el Liceo de Colonia Valdense, con la participación de más de 20 profesores",
+        "url": "https://elasadehenle.com/2026/10/29/ella-es-asita/"
+      }
+    ],
+    "archive": {
+      "first": "2023-01",
+      "last": "2026-08",
+      "url": "https://web.archive.org/web/20260803172008/http://elasadehenle.com/"
+    },
+    "hash": "95acdf1484ffaa1a",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:elook": {
+    "story": "eLook era una plataforma digital para la estética y la salud en Montevideo. Reunía a peluquerías y centros estéticos con quienes buscaban atenderse: antes de ir, cada persona podía ver servicios, precios y reseñas de otros usuarios. La idea nació en 2019, cuando sus fundadores hicieron varios estudios y vieron que al rubro le faltaba una plataforma propia que acercara a las dos partes. En enero de 2020 empezaron a desarrollarla, pensando tanto en los usuarios como en los centros.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "En sus primeros meses, eLook declaraba una oferta de más de 300 propuestas, a cargo de más de 50 centros y profesionales.",
+        "when": "2020-04",
+        "quote": "más de 50 centros y profesionales, lo que en servicios se traduce en más de 300 propuestas",
+        "url": "https://www.montevideo.com.uy/Negocios-y-Tendencias/eLook-centros-esteticos-y-peluquerias-estan-ahora-literalmente-en-tus-manos-uc749588"
+      },
+      {
+        "text": "Para ganar plata, el equipo eligió quedarse con el 15% de lo que pagaba cada cliente.",
+        "when": "2020-05",
+        "quote": "se basa en una comisión del 15% que es extraída del precio que aporta el cliente final",
+        "url": "https://www.elobservador.com.uy/nota/peluquerias-barberias-y-centros-de-estetica-agrupados-para-explotar-mejor-el-negocio--202052111348"
+      },
+      {
+        "text": "eLook consiguió el apoyo de Semilla ANDE para desarrollar y financiar su proyecto.",
+        "when": "2020-12",
+        "quote": "fueron aceptados por Semilla ANDE para desarrollar y financiar sus proyectos",
+        "url": "https://fc.ort.edu.uy/novedades/emprendimientos-incubados-en-cie-aprobados-por-semilla-ande"
+      }
+    ],
+    "archive": null,
+    "hash": "a482b61050f253b7",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:empowerart-nft-134326": {
+    "story": "Era una startup que acercaba a artistas latinos independientes y emergentes al mundo de los NFT, para que vendieran su obra digitalmente. Nació porque muchos no viven de lo que crean y las galerías tradicionales retienen un porcentaje alto. De cada venta, el 80% de las ganancias era para el artista, un 10% para una donación a elección suya y un 10% para la empresa. También preveía plantar un árbol en América Latina por obra vendida y dejarle al artista todas las regalías de las reventas.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "ebca1dba983b43a5",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:erasmusing": {
+    "story": "Erasmusing era una plataforma de movilidad internacional para quienes se iban de intercambio universitario, máster, voluntariado o «work and travel». La app reunía servicios e información para preparar el viaje. La idea nació a principios de 2022, cuando sus fundadores se conocieron en un intercambio en San Sebastián y coincidieron en lo tedioso e incierto que había sido organizarlo. Durante 2022 y 2023 desarrollaron el producto consultando a jóvenes viajeros, hasta llegar a la primera versión, lanzada en 2023.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "00f105314dd2a465",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:estilo-latam": {
+    "story": "Estilo Latam era una plataforma de comercio electrónico que funcionaba dentro de WeChat. Estaba pensada para que pequeñas y medianas empresas les vendieran sus productos directamente a los consumidores de China. Nació porque a las empresas, sobre todo a las pymes, les cuesta mucho entrar a ese mercado. Sus fundadores también vieron que la población china tenía una gran necesidad de consumir productos de origen latinoamericano.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "32592e31c78368f2",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:fermtech": {
+    "story": "Fermtech aplicaba ingeniería en bioprocesos para hacer versiones sin alcohol de bebidas como la cerveza y el vino, cuidando que se sintieran igual que las originales. La crearon dos estudiantes avanzados de Ingeniería en Biotecnología de ORT, que veían una demanda: disfrutar una cerveza sin padecer los efectos del alcohol. El interés creciente por una vida más saludable los animó a pensar también en otras bebidas. Su marca en el mercado fue Rebelión, una cerveza artesanal que llegó a más de 20 puntos de venta en el país.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El equipo tardó casi un año en pasar de la primera conversación, en febrero de 2021, a una receta piloto lista.",
+        "when": "2021-02",
+        "quote": "La charla a través de WhatsApp tuvo lugar en febrero de 2021, casi un año antes de que los dos estudiantes de Ingeniería en Biotecnología obtuviesen su receta piloto terminada",
+        "url": "https://www.elobservador.com.uy/nota/dos-amigos-crearon-una-startup-para-lanzar-la-primera-cerveza-artesanal-sin-alcohol-de-uruguay--202261551046"
+      },
+      {
+        "text": "Fermtech eligió el Mercado Ferrando para presentar Rebelión, el 22 de abril.",
+        "when": "2022-04",
+        "quote": "El lanzamiento de Rebelión tuvo lugar este viernes 22 de abril y será en el Mercado Ferrando.",
+        "url": "https://www.ort.edu.uy/novedades/fermtech-lanza-la-primera-cerveza-artesanal-sin-alcohol-de-uruguay"
+      },
+      {
+        "text": "La cerveza ya se vendía en 12 bares montevideanos, uno de Fray Bentos y tres tiendas en línea.",
+        "when": "2022-06",
+        "quote": "que ya se encuentra en 12 bares de Montevideo y uno en Fray Bentos, y en tres plataformas de e-commerce",
+        "url": "https://www.elobservador.com.uy/nota/dos-amigos-crearon-una-startup-para-lanzar-la-primera-cerveza-artesanal-sin-alcohol-de-uruguay--202261551046"
+      },
+      {
+        "text": "La producción rondaba las 1400 botellas cada 21 días, según el último lote, de 700 litros.",
+        "when": "2022-06",
+        "quote": "El último lote de Rebelión fue de 700 litros, que equivale a la elaboración de 1400 botellas cada 21 días.",
+        "url": "https://www.elobservador.com.uy/nota/dos-amigos-crearon-una-startup-para-lanzar-la-primera-cerveza-artesanal-sin-alcohol-de-uruguay--202261551046"
+      },
+      {
+        "text": "Entre los planes de largo plazo del equipo estaba hacer el primer vino uruguayo sin alcohol.",
+        "when": "2022-06",
+        "quote": "los socios ya fijaron como objetivo a largo plazo obtener el primer vino sin alcohol del Uruguay",
+        "url": "https://www.elobservador.com.uy/nota/dos-amigos-crearon-una-startup-para-lanzar-la-primera-cerveza-artesanal-sin-alcohol-de-uruguay--202261551046"
+      },
+      {
+        "text": "El equipo preparaba otra etiqueta y apuntaba a vender fuera de Uruguay.",
+        "when": "2023-10",
+        "quote": "lanzando próximamente una nueva etiqueta y abriendo nuevos mercados fuera de fronteras",
+        "url": "https://infonegocios.biz/plus/sigue-la-rebelion-sin-alcohol-ahora-va-por-mas-mercados-y-nueva-etiqueta"
+      }
+    ],
+    "archive": null,
+    "hash": "1e6c00219c47b8e1",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:frame-alive": {
+    "story": "Frame Alive nació de un fotógrafo con más de 20 años de oficio, que quería que los mejores momentos se contaran y no quedaran perdidos. Era una aplicación que asociaba fotos impresas con videos del mismo momento: al apuntar la cámara del celular a la imagen, el video arrancaba en pantalla completa. En la primera etapa apuntaba a fotógrafos, para que sumaran valor a su trabajo con álbumes con vida. También preveía que cualquier persona subiera su propio video, eligiera un cuadro para imprimir y lo escaneara después.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Su fundador ganó la segunda edición de Pasaporte Emprendedor.",
+        "when": "2026-12",
+        "quote": "fue ganador en la Segunda Edición de Pasaporte Emprendedor",
+        "url": "https://cie.ort.edu.uy/106379/44/diego-piuma-fundador-de-frame-alive-fue-ganador-en-la-segunda-edicion-de-pasaporte-emprendedor.html"
+      }
+    ],
+    "archive": {
+      "first": "2013-07",
+      "last": "2026-10",
+      "url": "https://web.archive.org/web/20261010081619/http://www.framealive.com/"
+    },
+    "hash": "405d7ac3fd888086",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:ganado": {
+    "story": "Ganado 360 era una plataforma web uruguaya pensada para productores ganaderos que querían comprar y vender animales tratando entre ellos, sin pagar los costos de un intermediario. También buscaba darles más información para decidir mejor y sumar competitividad al rubro. La idea nació de una experiencia concreta: tras comprarle ganado a un productor a través de un intermediario, surgió la inquietud de armar una herramienta para negociar en forma directa.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "20a991ab8de4991f",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:hey-mozo": {
+    "story": "Hey! Mozo era una app para pedir y pagar desde el celular en restaurantes. Apuntaba a dos públicos: comensales que querían manejar sus propios tiempos y locales que buscaban vender más y gastar menos. Desde el teléfono se podía llamar al mozo, elegir los platos, pedir la cuenta y pagarla, con los pedidos conectados al sistema del restaurante. La idea nació del fastidio de sus fundadores con las esperas al salir a comer: el menú, el pedido, los platos y la cuenta.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El plan de estreno en Montevideo abarcaba cuatro locales gastronómicos de perfiles distintos, desde una pizzería hasta un restaurante gourmet.",
+        "when": "2017-12",
+        "quote": "Mozo será estrenada en cuatro restaurantes de Montevideo: una pizzería, un lugar de tartas y ensaladas, un bar y un restaurante gourmet.",
+        "url": "https://www.elobservador.com.uy/nota/app-la-cuenta-por-favor-20171224500"
+      },
+      {
+        "text": "El proyecto apoyado por ANII preveía cobrarles a los locales un abono por mes, calculado según cuántas mesas tuvieran.",
+        "when": "2018-07",
+        "quote": "modelo de ingresos es de suscripción mensual, basado en la cantidad de mesas del local.",
+        "url": "https://anii.org.uy/proyectos/VIN_X_2018_1_149449/heymozo/"
+      }
+    ],
+    "archive": null,
+    "hash": "a1114d6afa505d44",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:hifa": {
+    "story": "Hifa, iniciado en 2019, desarrollaba biomateriales para reemplazar al plástico y sus derivados. Partía de desechos del agro y la industria, como cáscara de arroz, aserrín o rastrojo, y los combinaba con un hongo comestible. Nació ante la demanda mundial de opciones más sustentables, con la idea de aprovechar residuos orgánicos. Apuntaba a usos muy variados: empaques para electrodomésticos, bandejas, vasos, suelas de calzado, esponjas de maquillaje y hasta cuero ecológico.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "La ANII financió la prueba técnica del material, mientras el equipo repasaba su modelo de negocio.",
+        "when": "2019",
+        "quote": "se encuentran en etapa de validación técnica con fondos de ANII y revisando la idea de negocios",
+        "url": "https://fd.ort.edu.uy/novedades/reusar-y-repensar-88421"
+      },
+      {
+        "text": "Los revestimientos en panel ya estaban en producción, según contó el equipo en una entrevista.",
+        "when": "2019-09",
+        "quote": "Actualmente la empresa viene produciendo paneles de revestimiento",
+        "url": "https://sobreciencia.uy/empresa-emergente-produce-biomaterial-capaz-de-reemplazar-el-plastico/"
+      },
+      {
+        "text": "El LATU fue el lugar elegido para poner a prueba el material.",
+        "when": "2019-09",
+        "quote": "En la actualidad se encuentran validando el material en el LATU",
+        "url": "https://infonegocios.biz/enfoque/el-plastico-tiene-fecha-de-vencimiento"
+      },
+      {
+        "text": "El material superó la validación técnica, que contó con respaldo de ANII y ANDE.",
+        "when": "2020",
+        "quote": "Con el apoyo de ANII y ANDE validaron el material de forma técnica",
+        "url": "https://www.ort.edu.uy/novedades/hifa-premio-emprendimiento-circular-2020-109329"
+      },
+      {
+        "text": "El premio les trajo interés de la prensa y acercamientos comerciales, según contó el equipo.",
+        "when": "2020",
+        "quote": "press media contacted us, and we had commercial approaches too",
+        "url": "https://www.un-page.org/news/3rd-edition-of-the-uruguay-circular-award-underway/"
+      },
+      {
+        "text": "Se llevó el Premio Uruguay Circular 2020 entre los emprendimientos.",
+        "when": "2020-10",
+        "quote": "HIFA fue el ganador en la categoría EMPRENDIMIENTOS del Premio Uruguay Circular 2020",
+        "url": "https://www.youtube.com/watch?v=SZ1FPL8TLQc"
+      }
+    ],
+    "archive": null,
+    "hash": "14f3e2f81996145c",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:honeypot-project-x": {
+    "story": "HoneyPot Project X era una plataforma uruguaya de ciberseguridad iniciada en 2018. Automatizaba el despliegue y la administración de redes de sensores señuelo, y ordenaba la información de los ataques para facilitarle el trabajo a los analistas de seguridad. Nació dentro de la comunidad de ciberseguridad: el equipo veía que gobiernos y empresas eran atacados sin conocer el perfil de los atacantes, y que los «honeypots» existentes eran demasiado complejos.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "f6f43554ee09357d",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:huellitas-snacks": {
+    "story": "Huellitas hacía snacks naturales para mascotas, pensados para dueños que buscan una alimentación más saludable para sus animales. Mezclaba sabores como calabaza y manteca de maní, banana y coco o manzana y canela, con fibras y superalimentos. La idea nació en 2021, al investigar la alimentación canina y ver cuántos perros tenían problemas digestivos, alergias o intolerancias a alimentos procesados. De ahí salió la búsqueda de una fórmula propia que aportara fibras, proteínas, vitaminas y grasas saludables.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": {
+      "first": "2022-01",
+      "last": "2023-09",
+      "url": "https://web.archive.org/web/20230924130136/http://www.huellitassnacks.com/"
+    },
+    "hash": "cc775dcf9d5ced8d",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:inversionate": {
+    "story": "Inversionate era una plataforma uruguaya de préstamos entre personas. De un lado estaba quien necesitaba financiarse y buscaba una tasa menor que la del mercado tradicional, con plazos a medida; del otro, quien tenía ahorros y quería sacarles más rendimiento, con el monto que eligiera. La idea nació en 2014, cuando uno de sus fundadores buscaba algo más atractivo que un plazo fijo, sin poner mucha plata ni esperar años. Al ver que en Uruguay no había una opción así abierta a cualquiera, se armó un equipo para crearla.",
+    "reason": {
+      "text": "Una nota sobre mujeres en las fintech uruguayas atribuye el cierre, a fines de 2018, a la regulación del Banco Central.",
+      "when": "2018",
+      "quote": "Inversionate operó en 2017 y a fines de 2018, por la regulación del BCU, cerró.",
+      "url": "https://www.latamfintech.co/articles/el-poder-femenino-en-el-mundo-fintech-uruguayo"
+    },
+    "today": {
+      "text": "Ya no funciona: un estudio publicado por la CEPAL la cuenta, junto con Socius, entre las plataformas que cesaron su actividad.",
+      "when": "2018",
+      "quote": "“Inversionate” directamente los emprendimientos dejaron de operar.",
+      "url": "https://repositorio.cepal.org/server/api/core/bitstreams/a2f979b7-4e6b-481e-ba08-317b68cbbf23/content",
+      "status": "closed"
+    },
+    "facts": [
+      {
+        "text": "Llegó a Spin2016 por elección de Red Emprendia, que reúne a universidades iberoamericanas en torno a la incubación de empresas.",
+        "when": "2016",
+        "quote": "Seleccionada por la Red Emprendia, red universitaria iberoamericana de Incubación de empresas, para participar de Spin2016.",
+        "url": "https://www.ort.edu.uy/anuario-2016/146/"
+      },
+      {
+        "text": "Para juntar fondos, el proyecto recurrió al financiamiento colectivo a través de Indiegogo.",
+        "when": "2016-06",
+        "quote": "creó recientemente su campaña de crowfunding en la plataforma Indiegogo",
+        "url": "http://gallito-luis-trabajo.blogspot.com/2016/06/el-crowdfunding-en-uruguay-el.html"
+      },
+      {
+        "text": "Con $ 699 ya alcanzaba para empezar a prestar a través de la plataforma.",
+        "when": "2017",
+        "quote": "El mínimo marcado por Inversionate para que un ahorrista pueda prestar dinero es de $ 699.",
+        "url": "https://www.cronista.com/ripe/el-negocio-de-los-uber-financieros-acelera-en-uruguay/"
+      },
+      {
+        "text": "Como forma de limitar el riesgo, cada inversor tenía un tope del 5% de cada préstamo solicitado.",
+        "when": "2017-01",
+        "quote": "los inversores no pueden invertir más que el 5% de la solicitud del préstamo",
+        "url": "https://www.cronicas.com.uy/empresas-negocios/invertir-en-suenos/"
+      }
+    ],
+    "archive": null,
+    "hash": "56d777684039ef74",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:krooping": {
+    "story": "Krooping era una aplicación y plataforma web para pequeños y medianos productores agrícolas. Buscaba conectarlos con el resto de la cadena: agropecuarias, ingenieros agrónomos y bancos, entre otros. Nació como plan de negocios para terminar un MBA en Universidad ORT Uruguay. Sus fundadores, formados en ingeniería y agronomía y de familias de productores, veían grandes ineficiencias en el agro. Apostaron a una herramienta sencilla, económica y útil, y cambiaron de rumbo varias veces hasta llegar a esa propuesta.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Krooping entró en el grupo de 17 startups de cuatro países que eligió la aceleradora NXTP Labs.",
+        "when": "2018-06",
+        "quote": "NXTP Labs seleccionó 17 startups de Argentina, Uruguay, Perú y Colombia",
+        "url": "https://www.canal-ar.com.ar/26018-Cuales-son-las-startups-que-eligio-NXTP-Labs-para-revolucionar-el-agro.html"
+      },
+      {
+        "text": "Un trabajo final de estudiantes de ORT llamado Krooping, sobre imágenes satelitales, ganó junto a otro el primer premio en Sistemas de la Academia Nacional de Ingeniería.",
+        "when": "2021",
+        "quote": "el primer puesto fue compartido por dos proyectos de Ingeniería en Sistemas",
+        "url": "https://fi.ort.edu.uy/novedades/proyectos-finales-de-estudiantes-premiados-por-la-academia-nacional-de-ingenieria-2021-120230"
+      }
+    ],
+    "archive": null,
+    "hash": "efd59f04f0a36bf3",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:krowth": {
+    "story": "Krowth era una plataforma web para que empresas y startups se contrataran servicios entre sí sin usar dinero. Quien prestaba un servicio recibía créditos acordados entre las partes y después los gastaba con otra empresa de la red. Buscaba darle uso a la capacidad ociosa y armar una comunidad de apoyo mutuo. Entrar era gratis al inicio, con una comisión prevista según el monto de cada transacción. Nació en 2016 del plan de negocios de una maestría de la Universidad ORT y de vivencias del equipo y sus allegados en sus propias empresas.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Krowth integró una tanda de tres proyectos nuevos elegidos para tener apoyo en su desarrollo.",
+        "when": "2016-09",
+        "quote": "tres nuevos emprendimientos que recibirán apoyo para su desarrollo: Ganado 360, Wolfy y Krowth",
+        "url": "https://cie.ort.edu.uy/59454/44/tres-nuevos-emprendimientos-ingresaron-al-cie.html"
+      },
+      {
+        "text": "El equipo se llevó la instancia local de IBM Smartcamp mientras se incubaba en el CIE.",
+        "when": "2016-11",
+        "quote": "El emprendimiento Krowth, incubado en el Centro de Innovación y Emprendimientos (CIE), fue el ganador local de IBM Smartcamp",
+        "url": "https://fi.ort.edu.uy/59536/33/emprendimiento-apoyado-por-el-cie-fue-el-ganador-local-de-ibm-smartcamp.html"
+      }
+    ],
+    "archive": null,
+    "hash": "d5cfa351ab37726a",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:laicon-3d": {
+    "story": "Quienes querían una casa en Uruguay con un diseño propio eran el público de este proyecto, que apostaba a levantar viviendas con impresión 3D para gastar menos y terminar antes. El disparador llegó en 2020, cuando uno de sus fundadores descubrió que esa tecnología ya se usaba para construir. Con su compañero se puso a armar una máquina en el país. El resultado fue un prototipo de 6 x 3 x 2,5 metros que trabaja con mortero cementicio. La ficha marca 2023 como año de inicio.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": {
+      "first": "2024-05",
+      "last": "2024-10",
+      "url": "https://web.archive.org/web/20241008022341/http://laicon3d.com.uy/"
+    },
+    "hash": "989040d9cf830e34",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:ligansa": {
+    "story": "Era una plataforma web de compra y venta directa entre empresas. Servía para ofrecer stock, remanentes y hasta residuos, con la idea de que ganaran ambas partes y también el medioambiente. Empezó en 2019, cuando sus fundadores vieron que a las empresas les costaba manejar lo que les sobraba, tanto para venderlo como para sacárselo de encima. La propuesta era que cada una publicara sus sobrantes y así los colocara más rápido y con menos vueltas.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "f4f528aed45388ef",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:made-in-me": {
+    "story": "Made in Me era una plataforma web pensada para quienes querían cortar con la rutina y relajarse tejiendo. El cliente elegía un modelo de prenda o de decoración y recibía en su casa un kit con el hilado, las agujas adecuadas y un patrón fácil de seguir. Nació del gusto por el tejido de una de las personas del equipo. Sus fundadores veían que preparar todo para empezar era engorroso y poco gratificante, y quisieron acercar esta actividad a la sociedad actual.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "154f10d5dfa5bb30",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:mapea-139026": {
+    "story": "Mapea era una plataforma para ver en un solo lugar los descuentos disponibles cerca del usuario: los de las tarjetas de los bancos y los propios de cada local, con filtros por rubro. Apuntaba a quienes buscan dónde comer o comprar, y a comercios que querían más visibilidad y más ventas. La idea nació en cenas con amigos y familiares, donde era común elegir el lugar según los descuentos de las tarjetas. Sus fundadores veían que las webs y aplicaciones de los bancos muchas veces estaban desactualizadas o no ubicaban los locales, y que obligaban a abrir una por cada banco.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "c100ce89fa6ef0e5",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:marry-me": {
+    "story": "Marry me fue una plataforma web uruguaya para parejas que organizaban su boda. Permitía crear y administrar la lista de regalos, tener un sitio propio del casamiento, mandar invitaciones online, llevar la lista de asistentes y armar las mesas. También se podía planificar la fiesta y contratar proveedores con asesoramiento del equipo. Nació de experiencias cercanas a sus fundadores, que vieron la oportunidad y la confirmaron con un análisis de mercado. La organización de la fiesta se ofrecía gratis a los novios.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "6a720cce450c7e1d",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:memoryhunt": {
+    "story": "Era una app móvil para que las familias guardaran sus historias de vida y las pasaran de una generación a otra. Cada semana proponía preguntas para conversar, y las respuestas se grababan en audio o video y quedaban ordenadas en un espacio privado compartido. La idea surgió de una charla con un colega que entrevistaba a su padre para conservar sus historias. Su fundador quiso hacer lo mismo en su familia, pero sin una herramienta que lo guiara lo fue postergando. De ahí salió la app: para ayudar a dar ese primer paso.",
+    "reason": null,
+    "today": {
+      "text": "El sitio propio sigue ofreciendo la app y dice que está disponible en países de América Latina.",
+      "when": "2026-12",
+      "quote": "Memory Hunt está disponible actualmente en los siguientes países de América Latina.",
+      "url": "https://www.memoryhunt.com/",
+      "status": "active"
+    },
+    "facts": [
+      {
+        "text": "En su sitio, el proyecto invita a sumarse a más de 500 familias que ya preservan sus recuerdos.",
+        "when": "2026-12",
+        "quote": "Únete a más de 500 familias preservando recuerdos",
+        "url": "https://www.memoryhunt.com/"
+      },
+      {
+        "text": "El sitio se puede ver en inglés, español, portugués, francés, italiano y alemán.",
+        "when": "2026-12",
+        "quote": "English Spanish Portuguese French Italian German",
+        "url": "https://www.memoryhunt.com/en/"
+      }
+    ],
+    "archive": {
+      "first": "2010-05",
+      "last": "2026-08",
+      "url": "https://web.archive.org/web/20260819053509/http://www.memoryhunt.com/"
+    },
+    "hash": "136e73cf89b23439",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:mercado-granjero": {
+    "story": "Mercado Granjero, iniciado en 2018, era una plataforma pensada para que los granjeros pudieran venderles su producción directamente a los comercios minoristas, con acompañamiento en todo lo necesario para lograrlo. La idea nació de los problemas que sus fundadores veían en la cadena de valor de estos productos: demasiado larga, ineficiente, poco transparente y poco higiénica. Además, ese recorrido estropeaba los alimentos.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Mercado Granjero consiguió el visto bueno para acceder a fondos, igual que otros emprendimientos de la misma lista.",
+        "when": "2018",
+        "quote": "la aprobación para recibir financiación: Bguest, BioLube, Clickasas, Enteria, Hey! Mozo, Kamaleón, Karma to Brew Kombucha, Mercado Granjero",
+        "url": "https://www.ort.edu.uy/anuario-2018/163/"
+      }
+    ],
+    "archive": null,
+    "hash": "a1aa2bde8989a4b8",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:metboss": {
+    "story": "Metboss era un portal web y una plataforma móvil, de uso libre y gratuito, para decidir a qué lugar ir cada día según la actividad y los gustos de cada uno. Apuntaba a turistas, deportistas y público de espectáculos. Se alimentaba de datos en tiempo real de estaciones meteorológicas, contratadas por empresas, organizaciones, municipios o particulares. Nació del plan piloto Meteo.uy, hecho en Punta del Este en el verano de 2016 como portal turístico y deportivo, y después se abrió a otros rubros.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "La Universidad ORT incluyó a Metboss entre los 11 emprendimientos surgidos en 2017 con respaldo de su centro emprendedor, el CIE.",
+        "when": "2017",
+        "quote": "Con el apoyo del CIE, en 2017 nacieron 11 nuevos emprendimientos: Helpers, Inversionate, Made in Me , Metboss",
+        "url": "https://www.ort.edu.uy/anuario-2017/155/"
+      },
+      {
+        "text": "Además del clima en vivo, Metboss sumó cámaras, registros históricos y avisos a medida, según el sitio de Kicknerds, que no fecha el dato.",
+        "when": "2026-12",
+        "quote": "El sistema incorpora cámaras en vivo, datos climáticos, historial y alertas personalizadas.",
+        "url": "https://kicknerds.com/"
+      }
+    ],
+    "archive": null,
+    "hash": "30d1c6a2277209e3",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:mi-vestidor": {
+    "story": "MiVestidor era una plataforma móvil que conectaba tiendas de alquiler de vestidos, y de prendas en general, con quienes buscaban alquilar. Las tiendas asociadas publicaban lo que tenían disponible y los usuarios filtraban según sus gustos y la fecha en que lo necesitaban. La idea nació en una charla entre amigos: la pareja de uno de ellos había encontrado, tras mucho buscar, un vestido que le gustaba, pero no estaba libre para su fecha. A partir de ahí investigaron el mercado y vieron una oportunidad de negocio.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "La oferta no se limitaba a la ropa de fiesta: también incluía prendas informales para cualquier momento.",
+        "when": "2026-12",
+        "quote": "En Mi Vestidor podrás encontrar tanto prendas formales para esos eventos como prendas informales para cualquier momento.",
+        "url": "https://www.mivestidor.com.uy/faq"
+      },
+      {
+        "text": "La plataforma tenía un «probador»: para mandar prendas ahí había que indicar la fecha del evento, y sólo se mostraban las disponibles para ese día.",
+        "when": "2026-12",
+        "quote": "Para enviar prendas al probador, se solicita la fecha de tu evento y se filtra entre las prendas disponibles para esa fecha.",
+        "url": "https://www.mivestidor.com.uy/faq"
+      },
+      {
+        "text": "Sugería agendar 5 prendas por tienda para ir a probarse.",
+        "when": "2026-12",
+        "quote": "Lo ideal son 5 prendas por cada tienda.",
+        "url": "https://www.mivestidor.com.uy/faq"
+      },
+      {
+        "text": "Cuando se aprobaba un pedido, avisaba al usuario por el celular y por correo electrónico.",
+        "when": "2026-12",
+        "quote": "Al momento de aprobarse el pedido, te llegará una notificación a tu celular y además un correo electrónico.",
+        "url": "https://www.mivestidor.com.uy/faq"
+      }
+    ],
+    "archive": null,
+    "hash": "be37c955bf20f222",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:mister-odis-133817": {
+    "story": "Mister Odis era una aplicación para dueños de mascotas que usaba inteligencia artificial para ayudar a identificar y ubicar animales perdidos. Sumaba un historial médico digital y materiales educativos sobre alimentación y vacunas. Nació de dos fundadores que venían de la tecnología y compartían el cariño por los animales; uno de ellos participaba con su familia en rescates de perros y gatos. En 2023 el foco pasó a la detección temprana de enfermedades con inteligencia artificial.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Una actualización de la app sumó la historia clínica digital, apoyada en inteligencia artificial.",
+        "when": "2023-08",
+        "quote": "Hemos implementado un Historial Medico Digital que te permite mejorar la salud de tu mascota utilizando Inteligencia Artificial",
+        "url": "https://apps.apple.com/uy/app/mr-odis-app-para-tu-mascota/id1632794009?l=es-MX"
+      },
+      {
+        "text": "Las descargas de la app superaban las 2.000, según una nota de prensa.",
+        "when": "2023-11",
+        "quote": "Al día de hoy ya son más de 2.000 personas las que se han descargado Míster Odis",
+        "url": "https://infonegocios.biz/plus/mister-odis-te-encuentra-tu-mascota-perdida-lo-que-se-viene-en-el-modelo-de-negocio"
+      },
+      {
+        "text": "Una nueva versión de la app habilitó el uso compartido de cada mascota entre familiares.",
+        "when": "2024-03",
+        "quote": "Now you can share your pet with your family!",
+        "url": "https://apps.apple.com/us/app/mr-odis-the-app-for-your-pet/id1632794009"
+      }
+    ],
+    "archive": null,
+    "hash": "31529c857d801a8d",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:mobilitech": {
+    "story": "Mobilitech apuntaba a que una empresa manejara desde un solo lugar todos los traslados de su personal, combinando servicios propios y de terceros: flota, seguridad, viajes y autos compartidos, peajes o estacionamiento. Buscaba bajar gastos, mejorar el día a día de los empleados y hacer visible la huella ambiental. Nació tras más de diez años de trabajo en seguridad vial en Brasil y México, donde el equipo notó menos interés por el auto propio, más micromovilidad y empresas que pedían herramientas de gestión.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "ORT también le atribuye un uso en seguridad vial: evitar choques a partir de datos sobre cómo maneja cada conductor.",
+        "when": "2026-06",
+        "quote": "recopilar datos del comportamiento del conductor en el tráfico para ayudar a prevenir accidentes",
+        "url": "https://www.ort.edu.uy/novedades/carolan-research-institute-en-la-universidad-ort-uruguay"
+      },
+      {
+        "text": "En su página de empresa en LinkedIn figuran dos ubicaciones: la principal en São José dos Campos, Brasil, y otra en Montevideo.",
+        "when": "2026-12",
+        "quote": "Principal São José dos Campos, BR Como chegar Montevideo, UY Como chegar",
+        "url": "https://br.linkedin.com/company/mobili-tech"
+      }
+    ],
+    "archive": null,
+    "hash": "3a57d527fb610165",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:my-glam-closet": {
+    "story": "My Glam Closet era una plataforma web uruguaya para quienes querían vender la ropa que ya no usaban o comprar la de otras personas. Además de la compraventa, buscaba formar una comunidad: sumaba medios de pago, envíos a todo el país, retiro gratis de paquetes, un blog de tendencias y consejos para vendedoras. Nació cuando sus fundadoras vieron que reusar ropa crecía como tendencia mundial y que ya había público comprando y vendiendo por medios digitales. Su apuesta fue profesionalizar ese mercado.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El sitio salió al público un lunes 11 de diciembre, dirigido a las mujeres uruguayas.",
+        "when": "2017-12",
+        "quote": "A partir del lunes 11 de diciembre, las mujeres de nuestro país contarán con una nueva plataforma",
+        "url": "https://www.180.com.uy/articulo/72085_abrio-un-nuevo-servicio-de-compras-electronicas-my-glam-closet"
+      },
+      {
+        "text": "El modelo de ingresos era una comisión del 17% más IVA; aparte, Mercadopago se quedaba con 6,49% de cada operación.",
+        "when": "2018-02",
+        "quote": "cobran un 17% más IVA de comisión, en tanto que Mercadopago cobra 6,49% por cada transacción",
+        "url": "https://www.elobservador.com.uy/nota/las-tiendas-second-hand-estan-en-auge-en-montevideo-2018221500"
+      },
+      {
+        "text": "El portal sumó el 7 de junio un espacio propio de closets solidarios.",
+        "when": "2018-06",
+        "quote": "A partir del 7 de junio también contará con una sección de \"Closet solidarios\"",
+        "url": "https://www.montevideo.com.uy/Negocios-y-Tendencias/Se-lanzo-el-Closet-Solidario-para-ayudar-a-la-Casa-Ronald-McDonald-uc685574"
+      },
+      {
+        "text": "La edición 2019 de la venta solidaria abrió la participación a marcas locales.",
+        "when": "2019",
+        "quote": "La novedad para este 2019 es la incorporación de marcas locales solidarias",
+        "url": "https://www.180.com.uy/articulo/79916_closets-solidarios"
+      },
+      {
+        "text": "La comunidad llegó a 4.000 usuarias con closet propio, según publicó la prensa.",
+        "when": "2019-06",
+        "quote": "este espacio virtual que ya cuenta con 4.000 usuarias que lograron gestionar sus closets",
+        "url": "https://infonegocios.biz/plus/con-my-glam-closet-podes-convertir-tu-propio-ropero-en-una-tienda-online"
+      },
+      {
+        "text": "Doce famosas uruguayas donaron prendas para vender en el sitio.",
+        "when": "2019-06",
+        "quote": "se encontrarán por ropa donada por doce uruguayas famosas",
+        "url": "https://infonegocios.biz/y-ademas/my-glam-closet-vende-ropa-de-famosas-con-fines-solidarios"
+      }
+    ],
+    "archive": null,
+    "hash": "4e7a31e4de6bb346",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:nest": {
+    "story": "Nest apuntaba a que adolescentes de 12 a 18 años aprendieran a manejar su plata y a emprender. La propuesta combinaba juego, simulaciones y proyectos reales para llevar la teoría a la práctica. Nació en 2024, al ver que en Uruguay la educación financiera casi no llega a edades tempranas y que las formas de enseñar habituales no enganchan a los adolescentes. La apuesta era usar la tecnología para llegar a muchos jóvenes.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El Centro de Innovación y Emprendimientos de la ORT fue la cuna formal del proyecto, en setiembre.",
+        "when": "2024-09",
+        "quote": "Al involucrarme en el ecosistema emprendedor, la idea de Nest comenzó a tomar forma y en setiembre nació oficialmente en el Centro de Innovación y Emprendimientos de la ORT.",
+        "url": "https://www.xn--lamaana-7za.uy/actualidad/nest-la-plataforma-que-se-hace-cargo-del-debe-en-educacion-financiera/"
+      },
+      {
+        "text": "Al momento de la entrevista con La Mañana, el equipo todavía no tenía terminada la plataforma.",
+        "when": "2024-12",
+        "quote": "Actualmente, el producto de Nest aún está en proceso de desarrollo.",
+        "url": "https://www.xn--lamaana-7za.uy/actualidad/nest-la-plataforma-que-se-hace-cargo-del-debe-en-educacion-financiera/"
+      },
+      {
+        "text": "Para arrancar, el equipo planeaba un taller de finanzas básicas con chicos de 16 a 18 años.",
+        "when": "2024-12",
+        "quote": "Inicialmente, el programa estará dirigido a jóvenes de entre 16 y 18 años, con un taller enfocado en brindar herramientas básicas de educación financiera.",
+        "url": "https://www.xn--lamaana-7za.uy/actualidad/nest-la-plataforma-que-se-hace-cargo-del-debe-en-educacion-financiera/"
+      },
+      {
+        "text": "El equipo pensaba sumar, además del nivel para adolescentes, otro avanzado para jóvenes con más obligaciones económicas.",
+        "when": "2024-12",
+        "quote": "La idea es ofrecer dos niveles: uno introductorio, enfocado en adolescentes, y otro más avanzado para jóvenes con mayores responsabilidades financieras.",
+        "url": "https://www.xn--lamaana-7za.uy/actualidad/nest-la-plataforma-que-se-hace-cargo-del-debe-en-educacion-financiera/"
+      }
+    ],
+    "archive": null,
+    "hash": "d6ae7940310d4878",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:no-hay-tope": {
+    "story": "No Hay Tope era una plataforma web pensada para que consumidores finales compraran directamente productos fabricados en China, sin intermediarios y sin límite de importe. Apuntaba a compras planificadas, a costos menores y con pago mediante tarjetas de crédito locales o internacionales. Nació de la experiencia comercial de su emprendedor y del auge de los portales y cupones de descuento, tanto en el país como en el exterior.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "0ce772a0a4bfac78",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:ogmadata": {
+    "story": "Ogmadata fue una propuesta iniciada en 2020 para empresas que tienen sus datos repartidos en muchos sistemas. La idea era ofrecer conectores universales a las principales fuentes de información y automatizar la ingeniería de datos. Nació de ver que los equipos no encontraban esa información reunida en un solo lugar. Según la ficha, centralizarla le cuesta a cada empresa entre USD 30.000 y USD 500.000, y es el paso previo a cualquier análisis de minería de datos o Big Data.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "b383192038fdfbbe",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:olimpostats": {
+    "story": "OlimpoStats era una aplicación de estadísticas de fútbol: mostraba, en tiempo real, lo que iba pasando en los partidos de las ligas profesionales. Apuntaba sobre todo al periodismo deportivo, para aliviar el trabajo del reportero y enriquecer sus relatos. Empezó en 2016, cuando sus fundadores quisieron juntar sus dos pasiones, el fútbol y la tecnología, y aportar a que ese deporte se disfrute más.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "642dc6a17e739dbc",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:ozono": {
+    "story": "Ozono fue un emprendimiento uruguayo iniciado en 2020 para dar soluciones de sostenibilidad a la producción ganadera, con prioridad en el ambiente y el bienestar animal. Nació del interés de sus dos integrantes por actuar frente al cambio climático: al analizar las emisiones del país, vieron que faltaban herramientas para bajar las de la ganadería, la fuente principal. De ahí surgió la idea de un dispositivo que las redujera de forma sustancial y diera lugar a un producto nuevo, la «carne verde».",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "fc09f031daa82f16",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:personal-marka": {
+    "story": "Personal Marka era una herramienta para profesionales que querían hacer crecer su marca personal. Usaba inteligencia artificial para generar contenidos y los publicaba de forma automática en el LinkedIn de cada persona. Nació en 2024, cuando sus fundadores vieron que mucha gente buscaba nuevas oportunidades, como independiente o dentro de su carrera. También pesaron la alta demanda de reconversión laboral y la idea de que las redes sociales son clave para hacerse visible.",
+    "reason": null,
+    "today": {
+      "text": "Su sitio, en la versión de septiembre de 2025, invitaba a crear contenidos con IA y a que salieran solos en el LinkedIn de cada usuario.",
+      "when": "2025-09",
+      "quote": "Generá contenidos según tu marca personal a través de inteligencia artificial con publicaciones automáticas en tu LinkedIn personal",
+      "url": "https://personalmarka.com/",
+      "status": "active"
+    },
+    "facts": [
+      {
+        "text": "En un directorio de agencias de marketing, el público al que apunta incluye también a deportistas y emprendedores.",
+        "when": "2026-12",
+        "quote": "dedicada al desarrollo de la marca personal de profesionales, deportistas y emprendedores",
+        "url": "https://agencias.marketing/agencia/personal-marka"
+      }
+    ],
+    "archive": {
+      "first": "2024-05",
+      "last": "2025-03",
+      "url": "https://web.archive.org/web/20250314111415/http://personalmarka.com/"
+    },
+    "hash": "9a8fe0f26cf818eb",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:plaiar": {
+    "story": "plaiAR era una aplicación de realidad aumentada para quienes van a ver deporte en vivo. Quería que el público dejara de ser sólo espectador, con minijuegos y datos en tiempo real durante el evento. La idea nació de un equipo que ya vendía servicios de realidad aumentada: la cartera de clientes que fue armando le dio confianza para crear productos propios. Arrancó en 2023, convencido de que había lugar para mejorar el entretenimiento en el lugar del evento.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "7e0e96be5f960ad8",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:plataforma-de-gestion-ganadera": {
+    "story": "Era una herramienta para que productores ganaderos ordenaran la gestión de su rodeo. Combinaba una plataforma web con datos de trazabilidad, salud y rendimiento, una aplicación móvil de pesaje y un kit para pesar los animales. Nació cuando un ingeniero agrónomo armó un equipo de varias disciplinas para presentarse al Desafío Agtech 2023, que ganaron en la categoría ganadería de precisión. Según la ficha, el producto ya estaba desarrollado y lo estaban probando productores.",
+    "reason": null,
+    "today": {
+      "text": "En su sitio, la plataforma se presenta como un servicio en uso y declara una base de más de 1.200 productores.",
+      "when": "2026-12",
+      "quote": "Más de 1.200 productores usan PGG para optimizar su gestión ganadera",
+      "url": "https://pgg.uy/",
+      "status": "active"
+    },
+    "facts": [],
+    "archive": {
+      "first": "2024-08",
+      "last": "2026-02",
+      "url": "https://web.archive.org/web/20260214202920/http://pgg.uy/"
+    },
+    "hash": "28131c190efabaaf",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:poha-biocosmeticos": {
+    "story": "Pohã era una línea uruguaya de biocosmética natural y orgánica, pensada para el cuidado diario de la piel sana y también para pieles con patologías. La idea partió de una integrante del equipo, cosmetóloga médica con 16 años de experiencia, que en el trato directo con pacientes vio que faltaban productos naturales de nivel profesional. Apostaba a una cosmética limpia, con menos etapas de producción e ingredientes poco modificados. Trabajaba con criterios de economía circular y Zero Waste.",
+    "reason": null,
+    "today": {
+      "text": "Su Linktree todavía muestra accesos a la web y al catálogo, y permite pedir una recomendación gratis.",
+      "when": "2026-09",
+      "quote": "Web de Pohã • Catálogo Pohã • Agendá tu consulta de recomendación gratuita",
+      "url": "https://linktr.ee/pohabiocosmeticos",
+      "status": "active"
+    },
+    "facts": [
+      {
+        "text": "Las primeras ventas de la marca se remontan a los últimos meses de 2019.",
+        "when": "2019",
+        "quote": "Poha Biocosméticos entró al mercado a fines de 2019",
+        "url": "https://www.elobservador.com.uy/nota/poha-biocosmeticos-cosmetica-limpia-con-un-modelo-de-economia-circular-20211117172454"
+      },
+      {
+        "text": "Llegó a la final del premio EmprendO Sustentable.",
+        "when": "2021-11",
+        "quote": "Poha Biocosméticos es otro de los finalistas del premio EmprendO Sustentable",
+        "url": "https://www.elobservador.com.uy/nota/poha-biocosmeticos-cosmetica-limpia-con-un-modelo-de-economia-circular-20211117172454"
+      },
+      {
+        "text": "Elaboraba sus cosméticos en Kiyú, con insumos orgánicos de la zona.",
+        "when": "2021-11",
+        "quote": "El proceso de producción es en Kiyú. Además, utiliza materia prima orgánica de origen local, lo que promueve el cultivo.",
+        "url": "https://www.elobservador.com.uy/nota/poha-biocosmeticos-cosmetica-limpia-con-un-modelo-de-economia-circular-20211117172454"
+      },
+      {
+        "text": "Según el equipo, el 100% de los residuos sólidos terminaba en compost y el agua filtrada servía para regar el predio.",
+        "when": "2021-11",
+        "quote": "compostamos el 100% de los desechos sólidos y filtramos el agua, reutilizándola para riego en el predio",
+        "url": "https://www.elobservador.com.uy/nota/poha-biocosmeticos-cosmetica-limpia-con-un-modelo-de-economia-circular-20211117172454"
+      },
+      {
+        "text": "La empresa declaró un total de 20 productos, de los que 8 pertenecen a su línea para pieles con afecciones.",
+        "when": "2026-12",
+        "quote": "Contamos con 8 productos desarrollados para esta línea ( y 20 productos totales incluyendo la línea de cuidados cotidianos).",
+        "url": "https://www.uruguayemprendedor.uy/emprendimiento/poha-biocosmeticos/"
+      }
+    ],
+    "archive": null,
+    "hash": "10bfb7267c9120fe",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:popup": {
+    "story": "PopUp arrancó en 2018 como una plataforma para vender beneficios y como un canal para que las marcas se comunicaran con sus clientes. La persona compraba una opción: podía consumir a un precio ya fijado hasta cierta fecha, sin estar obligada a hacerlo. Así no tenía que decidir de antemano cuándo ni qué iba a consumir, algo que suele desalentar la compra. También ofrecía un espacio de canje, para intercambiar beneficios por conveniencia o porque se acercaba el vencimiento.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "PopUp salió a vender cupones de rebaja para locales gastronómicos, pensados para canjear una vez que volvieran a abrir.",
+        "when": "2020-03",
+        "quote": "la posibilidad de comprar vouchers de descuentos en algunos restaurantes para utilizarlos cuando reabran",
+        "url": "https://www.elobservador.com.uy/nota/crean-plataforma-para-salvar-a-los-restaurantes-uruguayos-2020320204658"
+      }
+    ],
+    "archive": null,
+    "hash": "7d06200562ad6943",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:projects-of-humanity": {
+    "story": "Projects of Humanity combinaba una plataforma de publicidad con un sitio de crowdfunding. Estaba pensada para que cada usuario eligiera qué avisos ver y tratara directamente con los anunciantes, cobrando por su atención. Ese dinero se destinaba a las ideas, proyectos, grupos o intereses que la persona quería ver hechos realidad. Según la ficha, nació de reciclar y modernizar ideas ya existentes para aplicarlas a problemas surgidos del camino de la humanidad en los últimos 50 años.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "La presentación pública del proyecto contó con el respaldo de la Cámara Nacional de Comercio y Servicios.",
+        "when": "2016-05",
+        "quote": "La Cámara Nacional de Comercio y Servicios se encuentra apoyando esta actividad",
+        "url": "https://www.mapeosociedadcivil.uy/oportunidad/presentacion-de-projects-of-humanity/"
+      },
+      {
+        "text": "En su página de empresa en LinkedIn usa el nombre POH.UY y se define como una vía de financiamiento abierta a toda la población.",
+        "when": "2026-12",
+        "quote": "POH.UY pone al alcance de toda la población un medio de financiación",
+        "url": "https://uy.linkedin.com/company/projects-of-humanity"
+      }
+    ],
+    "archive": null,
+    "hash": "ebe5befbcb2cdd1c",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:protplyx": {
+    "story": "Protolyx es una startup biotecnológica que nació en 2025. Se propuso investigar, desarrollar y producir tecnologías para sacar los alérgenos de los ingredientes más comunes de la comida. Apunta a las personas con alergias alimentarias. La idea surgió al analizar su calidad de vida: encuentran poca oferta en el mercado, pagan precios altos y acceden a productos de menor calidad sensorial y nutricional.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El equipo se llevó USD 3.000 por quedar en segundo lugar en un concurso.",
+        "when": "2025-11",
+        "quote": "El segundo premio correspondió a Protolyx, con un incentivo económico de USD 3.000",
+        "url": "https://www.egu.org.uy/post/finaliz%C3%B3-el-nuevo-talento-emprendedor-con-la-premiaci%C3%B3n-de-sus-proyectos-ganadores"
+      },
+      {
+        "text": "El CIE incubó el proyecto, que salió segundo en Nuevo Talento Emprendedor.",
+        "when": "2025-12",
+        "quote": "PhycoTech y Protolyx, incubadas en el CIE, obtuvieron el primer y segundo lugar del programa Nuevo Talento Emprendedor",
+        "url": "https://cie.ort.edu.uy/novedades/programa-nuevo-talento-emprendedor"
+      }
+    ],
+    "archive": {
+      "first": "2026-01",
+      "last": "2026-08",
+      "url": "https://web.archive.org/web/20260811082446/http://protolyx.com/"
+    },
+    "hash": "8cb57fa76d244e06",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:pump": {
+    "story": "Pump era una aplicación para pagar el combustible en las estaciones de servicio con débito bancario. Apuntaba a empresas con flotas, a particulares y a familias que querían centralizar esos pagos, y mostraba el historial de cargas y estadísticas. La idea surgió por la inseguridad ante los robos en las estaciones y por los inconvenientes de las comisiones de las tarjetas de crédito. También buscaba acompañar la digitalización de los pagos y aprovechar la información que generan tantas transacciones.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "71129a7ad9d69225",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:re-market": {
+    "story": "Re Market era una tienda pensada para comprar sin envases descartables ni cantidades mínimas, con todas las categorías de un súper común. Apuntaba a quienes querían generar menos basura y desperdiciar menos. Nació de las ganas de sus fundadoras de llevar una vida más responsable con el ambiente y de las pocas opciones que había en Uruguay. A mediados de 2020 estudiaron modelos de otros países, sobre todo europeos, los adaptaron y probaron la idea con consumidores uruguayos, que se mostraron muy interesados.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "La plata para arrancar, antes de tener local, salió de amigos y familiares.",
+        "when": "2021",
+        "quote": "Comenzamos con inversión friends and family, y en setiembre de 2021 abrimos el local.",
+        "url": "https://otra-cabeza.com.uy/crearon-la-primera-tienda-sin-envases-de-uruguay-en-plena-pandemia-y-ahora-no-paran-de-crecer/"
+      },
+      {
+        "text": "Las primeras ventas se hicieron sin local: el equipo mandaba por WhatsApp una lista de productos.",
+        "when": "2021-05",
+        "quote": "Re Market surge como un catálogo online (que se envió por primera vez vía WhatsApp) basado en una doble instancia con el cliente",
+        "url": "https://facs.ort.edu.uy/novedades/impulsar-el-espiritu-emprendedor-e-innovador"
+      },
+      {
+        "text": "Re Market ganó el Mipyme del Año 2022 de ANDE como empresa pionera.",
+        "when": "2022",
+        "quote": "La Agencia Nacional de Desarrollo (ANDE) entregó el premio Mipyme del Año en la categoría Pionera edición 2022 a la empresa Re Market, la primera tienda libre de envases en Uruguay",
+        "url": "https://www.ort.edu.uy/novedades/re-market-empresa-de-graduadas-gano-el-premio-mipyme-2022-de-ande-en-la-categoria-pionera"
+      },
+      {
+        "text": "Según sus propias mediciones, la tienda evitó 4.353 kilos de plástico desde setiembre de 2021 hasta setiembre del año de la nota.",
+        "when": "2023-09",
+        "quote": "Desde setiembre de 2021 hasta setiembre de este año hemos ahorrado que se generen 4.353 kilos de plástico.",
+        "url": "https://otra-cabeza.com.uy/crearon-la-primera-tienda-sin-envases-de-uruguay-en-plena-pandemia-y-ahora-no-paran-de-crecer/"
+      }
+    ],
+    "archive": null,
+    "hash": "d941fb58fd75c9c9",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:refit": {
+    "story": "ReFit es una propuesta de 2024 para quienes quieren hacer ejercicio pero no logran sostenerlo. Sus fundadores partieron de dos problemas: mucha gente deja de entrenar al no ver resultados rápidos, y a las empresas de bienestar les cuesta llegar a su público. La respuesta fue premiar el movimiento con beneficios en productos y servicios, sumando dinámicas de juego y comunidad. Los incentivos salen de acuerdos con empresas, que así se acercan a posibles clientes.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Compitió en los Premios ILAN, en la Universidad ORT: hubo ocho proyectos y tres premiados, y ReFit no quedó entre ellos.",
+        "when": "2025-06",
+        "quote": "Durante el evento se premiaron tres proyectos entre los ocho presentados.",
+        "url": "https://cie.ort.edu.uy/novedades/entrega-de-premios-ilan-a-la-innovacion-universitaria-en-la-universidad-ort-uruguay"
+      },
+      {
+        "text": "Una actualización de la app para iPhone sumó perfiles públicos para exhibir logros.",
+        "when": "2026-02",
+        "quote": "Nuevos perfiles públicos. ¡Mostrá tus logros!",
+        "url": "https://apps.apple.com/ec/app/refit/id6746353462"
+      },
+      {
+        "text": "La app incorporó Map Conquest, un juego basado en caminar y correr.",
+        "when": "2026-12",
+        "quote": "Presentamos Map Conquest, el nuevo juego interactivo donde tus caminatas y corridas valen más que nunca.",
+        "url": "https://apps.apple.com/es/app/refit/id6746353462"
+      }
+    ],
+    "archive": null,
+    "hash": "0fb14d3750d95e2d",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:releal": {
+    "story": "Era una plataforma digital para que comercios minoristas premiaran a sus clientes y conocieran sus hábitos de compra. Apuntaba sobre todo a negocios pequeños y medianos que seguían usando tarjetas de papel o sellos. Nació cuando sus fundadores vieron que a esos comercios les faltaban herramientas para fidelizar y aprovechar los datos de consumo. El equipo probó el modelo con pilotos en comercios reales y ajustó la propuesta, pensada para no exigir grandes inversiones en infraestructura.",
+    "reason": null,
+    "today": {
+      "text": "El servicio se sigue ofreciendo en el sitio propio: un sistema de fidelización de marca blanca donde alcanza con fotografiar el ticket para acumular puntos.",
+      "when": "2026-12",
+      "quote": "Plataforma white-label de fidelización. Tus clientes suman puntos sacando una foto del ticket.",
+      "url": "https://www.releal.com/",
+      "status": "active"
+    },
+    "facts": [
+      {
+        "text": "La oferta contempla a cadenas con varios locales: lo que un cliente acumula en uno le sirve para pedir premios en otro.",
+        "when": "2026",
+        "quote": "ReLeal unifica el club en todas las sucursales: los puntos suman y se canjean en cualquiera",
+        "url": "https://www.releal.com/para-quien/cadenas"
+      }
+    ],
+    "archive": {
+      "first": "2024-07",
+      "last": "2025-07",
+      "url": "https://web.archive.org/web/20250714005327/http://www.releal.com/"
+    },
+    "hash": "0809268c8c355ce5",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:revecinos": {
+    "story": "ReVecinos era una red social barrial para que los vecinos se comunicaran con publicaciones privadas y verificadas. Servía para compartir recomendaciones, avisar de delitos o mascotas extraviadas, reportar contenedores llenos al Municipio y comprar, vender, prestar o regalar cosas. Surgió en 2020, cuando uno de sus fundadores se mudó de Cordón a Bella Vista y encontró que allí los vecinos sólo se conectaban por grupos de WhatsApp sobre inseguridad. El equipo vio que pasaba lo mismo en muchos barrios y quiso ayudar también a crear vínculos.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El equipo contó con el respaldo del centro de emprendimientos de la Universidad ORT, tras más de un año de trabajo en la app.",
+        "when": "2021-06",
+        "quote": "Los tres emprendedores comenzaron a trabajar en REVecinos hace más de un año y contaron con el apoyo del Centro de Innovación y Emprendimientos de la Universidad ORT.",
+        "url": "https://www.subrayado.com.uy/revecinos-una-aplicacion-celulares-conectarse-el-barrio-y-sus-problemas-n764993"
+      },
+      {
+        "text": "A mediados de 2021 la app recién empezaba a sumar usuarios registrados, después de un año de desarrollo.",
+        "when": "2021-06",
+        "quote": "empezaron a trabajar en la plataforma hace un año pero hace \"poco tiempo\" comenzaron con el registro de usuarios.",
+        "url": "https://www.elobservador.com.uy/nota/revecinos-una-nueva-app-para-conectarte-con-tus-vecinos-202161712120"
+      },
+      {
+        "text": "Además del CH, dos municipios evaluaban sumarse a la plataforma.",
+        "when": "2021-06",
+        "quote": "Hay otros dos municipios que también están analizando integrarse.",
+        "url": "https://www.subrayado.com.uy/revecinos-una-aplicacion-celulares-conectarse-el-barrio-y-sus-problemas-n764993"
+      },
+      {
+        "text": "El equipo tenía planes de incorporar inteligencia artificial y nuevas funciones más adelante.",
+        "when": "2021-06",
+        "quote": "en el futuro piensan integrar tecnologías inteligencia artificial y junto con ello otras funciones para los vecinos.",
+        "url": "https://www.elobservador.com.uy/nota/revecinos-una-nueva-app-para-conectarte-con-tus-vecinos-202161712120"
+      },
+      {
+        "text": "La app se podía bajar de Google Play, y faltaba poco para su llegada a App Store.",
+        "when": "2021-06",
+        "quote": "Ya está disponible en Google Play y en breves lo estará en App Store.",
+        "url": "https://infonegocios.biz/plus/en-menos-de-un-mes-revecinos-ya-supero-las-500-descargas-la-evolucion-de-los-grupos-de-alerta-barriales"
+      },
+      {
+        "text": "Más de 500 descargas fue el resultado de la app antes de cumplir un mes.",
+        "when": "2021-06",
+        "quote": "En menos de un mes Revecinos ya superó las 500 descargas",
+        "url": "https://infonegocios.biz/plus/en-menos-de-un-mes-revecinos-ya-supero-las-500-descargas-la-evolucion-de-los-grupos-de-alerta-barriales"
+      }
+    ],
+    "archive": null,
+    "hash": "62e62f8925f9f40e",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:ricechain": {
+    "story": "RiceChain buscaba reunir en una sola herramienta digital la información de toda la cadena arrocera. Apuntaba a que los productores se diferenciaran y vendieran mejor, y a que los compradores confiaran en el origen y la calidad del arroz. Para eso usaba blockchain y contratos inteligentes, y también medía indicadores ambientales. Nació cuando un estudiante avanzado de Agronomía armó un equipo de agro y tecnología para el Desafío Agtech 2021, sobre trazabilidad y certificación de cultivos. De ahí salió un prototipo.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "RiceChain se llevó una mención especial en el Desafío AgTech, donde competía en la consigna de trazabilidad y certificación de cultivos.",
+        "when": "2022",
+        "quote": "una mención especial para el grupo RiceChain, que se presentó con el desafío “Trazabilidad y certificación en cultivos agrícolas”",
+        "url": "https://www.gub.uy/ministerio-ganaderia-agricultura-pesca/comunicacion/noticias/se-conocieron-ganadores-del-desafio-agtech-2021"
+      }
+    ],
+    "archive": null,
+    "hash": "7b94088355c9cf1e",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:rimbos": {
+    "story": "Rimbos era una plataforma móvil pensada para quienes festejan ocasiones especiales, como un casamiento o unos 15 años. Juntaba en un mismo lugar las fotos, los videos y los gif de antes, durante y después de la fiesta, para poder revivirla. Nació de una vivencia propia de su fundador, que después puso a prueba la idea con una investigación de mercado. También le sirvió la red de contactos que traía de un emprendimiento anterior.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El centro de emprendimientos de ORT sumó a Rimbos a su grupo de proyectos a desarrollar.",
+        "when": "2016-07",
+        "quote": "al Centro de Innovación y Emprendimientos (CIE) para ser desarrollados: Mobilebox, Somos, Challenge, Oincs, Leliot y Rimbos",
+        "url": "http://www.ort.edu.uy/novedades/seis-nuevos-emprendimientos-ingresaron-al-cie"
+      }
+    ],
+    "archive": null,
+    "hash": "faa377e2a2c15ac1",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:scala": {
+    "story": "Scala nació de la curiosidad por saber qué tan difícil era crear una criptomoneda segura, deflacionaria y descentralizada, no como negocio. Después apuntó a ser la puerta de entrada al mundo cripto para la gente común, la que necesita tutoriales para usar Binance. Su plan tenía dos productos: una red de cajeros para las criptomonedas más populares y la propia, y una billetera electrónica integrada para mover criptomonedas, NFT y gift cards. Esperaba ganar un porcentaje de cada venta. Cerca de cumplir su primer año, decía tener una comunidad de más de 1.000 personas.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "22e9beb2d56feb54",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:socio-mayor": {
+    "story": "Socio Mayor era una plataforma de cupones de descuento en productos y servicios, iniciada en 2018. Podía usarla cualquiera, pero apuntaba sobre todo a empresas que quisieran fidelizar clientes o premiar a empleados, por ejemplo por presentismo, una compra grande o un pago en fecha. Funcionaba con grupos de compra: cada uno reunía un producto, un descuento y un comercio adherido. Cuanta más gente se sumaba al grupo, mayor era la rebaja.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "e8eb0c4a960b0029",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:sportex": {
+    "story": "Sportex apuntaba a quienes juegan deportes en equipo de forma amateur y buscaba mejorar la organización de los partidos, incluido lo que pasa antes y después. Nació en 2016 de dos fanáticos del deporte, cansados de lo difícil que era armar un fútbol 5 o un tenis: faltaba gente y se suspendía, o los equipos quedaban desparejos y el partido aburría. También quería ser un canal especializado para que las marcas llegaran a ese público.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "3fd1b6e4e4102771",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:tangocrypto-127519": {
+    "story": "Era una plataforma con herramientas e infraestructura para quienes desarrollan aplicaciones descentralizadas en la blockchain de Cardano. Nació cuando sus fundadores, que ya operaban un pool en esa red, vieron que faltaban herramientas y que programar ahí costaba incluso a gente muy técnica. Arrancaron con una SDK de código abierto en JavaScript para generar transacciones y consultar datos de la red. Después sumaron más servicios, entre ellos el desarrollo de contratos inteligentes y la integración con otras blockchains.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Los cobros se sumaron a la plataforma: la misma cuenta ya servía para consultar datos de Cardano, emitir NFT y vender productos.",
+        "when": "2022-11",
+        "quote": "customers can request information from Cardano, mint NFTs and create products and accept payments",
+        "url": "https://projectcatalyst.io/funds/8/dapps-and-integrations/tangopay-merchant-payments"
+      },
+      {
+        "text": "El equipo encaró un proyecto que buscaba juntar API y webhooks, porque otras opciones traían sólo la API.",
+        "when": "2024-04",
+        "quote": "provide the API but not webhooks and we aim to provide both in the same project",
+        "url": "https://projectcatalyst.io/funds/11/cardano-open-developers/tangocrypto-open-source-cardano-api-and-webhooks"
+      },
+      {
+        "text": "El equipo atribuye su servicio a dos rondas de fondos de Catalyst: la 6 y la 8.",
+        "when": "2026-12",
+        "quote": "which was the result of catalyst funds received during iteration 6 and 8",
+        "url": "https://projectcatalyst.io/funds/12/cardano-open-developers/tangocrypto-open-source-minting-platform-for-nfts-with-payment-gateway-and-wallet-integration"
+      },
+      {
+        "text": "Otra propuesta del equipo planteó liberar el código de su plataforma de emisión, con pasarela de pagos y conexión a billeteras.",
+        "when": "2026-12",
+        "quote": "We will open source Tangocrypto’s minting platform with payment gateway and wallet integration.",
+        "url": "https://projectcatalyst.io/funds/13/cardano-open-developers/open-source-minting-platform-for-nfts-with-payment-gateway-and-wallet-integration"
+      }
+    ],
+    "archive": null,
+    "hash": "47d595f4bd3e865a",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:teach-build-me-128859": {
+    "story": "TechBuildMe era un sitio de aprendizaje virtual para el rubro de la construcción. Apuntaba a personas con cierta experiencia, técnicos y profesionales que quisieran sumar conocimientos o compartir los que ya tenían. Ofrecía cursos cortos sobre temas puntuales, con recorridos virtuales por obras y devoluciones de docentes expertos. La idea apareció en octubre de 2021: tras estudiar a distancia en la pandemia, y por su cercanía con gente del sector, el equipo vio lo difícil que era actualizarse en ese rubro.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "18dd3e7be863ed62",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:techbuildme-123688": {
+    "story": "TechBuildMe, con inicio en 2022, era una propuesta de plataforma de cursos en línea para el rubro de la construcción. Apuntaba a técnicos, profesionales y personas con experiencia en el sector, que podían tomar cursos cortos y específicos o crear los suyos. Sumaba recorridos virtuales por obras. Quien dictaba un curso podía delegar en otros expertos la corrección de los trabajos y la devolución al estudiante.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Octubre de 2021 marca el origen del proyecto, que el equipo vincula con las dificultades que trajo la pandemia.",
+        "when": "2021-10",
+        "quote": "La idea surge en octubre de 2021, a partir de diferentes problemas ocasionados por la pandemia.",
+        "url": "https://cie.ort.edu.uy/emprendimientos/teach-build-me-128859"
+      },
+      {
+        "text": "El trato cercano con gente de la construcción le mostró al equipo lo difícil que es ponerse al día o formarse en el sector.",
+        "when": "2021-10",
+        "quote": "sumado a nuestra cercanía con personas del rubro de la construcción, descubrimos la problemática que se desarrolla a la hora de actualizar o adquirir nuevos conocimientos en ese rubro.",
+        "url": "https://cie.ort.edu.uy/emprendimientos/teach-build-me-128859"
+      }
+    ],
+    "archive": null,
+    "hash": "38ae75030841d5f6",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:the-best-fee": {
+    "story": "The Best Fee era una plataforma web para encontrar agentes de propiedad intelectual en cualquier parte del mundo. Apuntaba a los agentes de Uruguay y de otros países que necesitan corresponsales en el exterior para proteger derechos. Permitía consultar tarifas, tiempos de registro, condiciones de trabajo y normas de cada país, y preveía sumar los pagos en la propia web. La idea nació tras diez años de trabajo en el rubro, cuando el problema detectado se conversó entre desarrolladores web.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "8d3dd3aa75072102",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:tickettwist": {
+    "story": "TicketTwist, iniciada en 2024, era una aplicación móvil para comprar y vender entradas de conciertos, festivales, espectáculos y partidos. Apuntaba a quienes compran o venden en el mercado secundario, donde el equipo veía fraudes y reventa descontrolada. La idea era ofrecer un espacio seguro y transparente, sin precios excesivos. Para garantizar que las entradas fueran auténticas, planteaba trabajar con promotores, organizadores y ticketeras.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": {
+      "first": "2024-04",
+      "last": "2026-08",
+      "url": "https://web.archive.org/web/20260810070400/http://www.tickettwist.app/"
+    },
+    "hash": "b5c298c7e88b03db",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:tracktrace": {
+    "story": "Track&Trace era un sistema de localización en tiempo real para ordenar la logística interna de las fábricas: permitía saber en todo momento dónde estaba cada bien dentro de la planta. Estaba pensado para clientes empresariales (B2B). Combinaba sensores difíciles de falsificar, que captaban información física o digital de forma segura, con aplicaciones web para manejar grandes volúmenes de datos. El equipo se formó en la etapa universitaria y fundó el emprendimiento, ligado a la Internet de las cosas, en 2019.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "1935c39543ce0f8d",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:trianima": {
+    "story": "Triánima era una productora de animación 2D que hacía contenido original educativo, instructivo y de entretenimiento. Trabajaba en guión, personajes, fondos y animación, tanto para cortometrajes como para videojuegos. Nació porque sus fundadores vieron un vacío en la producción y exportación de animación 2D. La idea era crear historias propias, financiadas con crowdfunding, y también proveer material gráfico a la industria uruguaya de videojuegos, que venía creciendo.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Un premio de 250.000 pesos en Videojuegos le dio al equipo financiación pública.",
+        "when": "2021",
+        "quote": "en la categoría Videojuegos, ganaron un fondo por valor de 250.000 pesos",
+        "url": "https://www.ort.edu.uy/novedades/trianima-studio-nuevo-juego-love-at-first-bite"
+      },
+      {
+        "text": "En su debut en el formato de serie, el equipo trabajaba en el episodio inicial de «Rarísimo».",
+        "when": "2021-08",
+        "quote": "es la primera serie del estudio y actualmente se encuentra realizando el primer episodio",
+        "url": "https://www.industriaanimacion.com/2021/08/20-series-animadas-latinoamericanas-en-produccion/"
+      },
+      {
+        "text": "«Rarísimo» llegó al público con una tanda inicial de tres episodios.",
+        "when": "2023",
+        "quote": "dio a conocer los primeros tres capítulos de su serie animada",
+        "url": "https://fd.ort.edu.uy/novedades/nuevos-capitulos-de-rarisimo"
+      }
+    ],
+    "archive": null,
+    "hash": "38c1f20d6ac978af",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:tu-cuento": {
+    "story": "Tu Cuento es una marca uruguaya de productos personalizados para niños que empezó por los libros. Cada chico es el personaje principal y termina de armar su historia con pegotines de sus rasgos y datos, preguntas, actividades, una dedicatoria y su foto. Nació en 2020 como respuesta a los juguetes estereotipados, al exceso de pantallas y a la falta de propuestas para desarrollar habilidades blandas. Su meta es ayudar a formar, desde la niñez, personas más tolerantes y respetuosas de las diferencias.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El catálogo de emprendimientos de ANDE muestra que la oferta llegó a 7 historias.",
+        "when": "2026-12",
+        "quote": "¡Tenemos 7 historias para elegir!",
+        "url": "https://ande.org.uy/emprendimientos/catalogo-de-emprendimientos/item/tu-cuento-2.html"
+      }
+    ],
+    "archive": {
+      "first": "2021-10",
+      "last": "2023-11",
+      "url": "https://web.archive.org/web/20231102143036/http://www.tucuento.com.uy/"
+    },
+    "hash": "c08dab597eb04456",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:tufud-133778": {
+    "story": "Tufud es una plataforma que conecta restaurantes con sus proveedores para ordenar las compras gastronómicas. El restaurante ve catálogos actualizados y pide todo con un solo carrito; el proveedor gestiona a sus clientes desde un ERP o integrándolos a su CRM. Surgió de la experiencia de uno de sus fundadores, proveedor de café y dueño de una cafetería en Quilmes. Recibía pedidos por fotos y audios de WhatsApp que terminaban en errores, y como comprador no llegaba a comparar precios en catálogos extensos.",
+    "reason": null,
+    "today": {
+      "text": "La plataforma se sigue ofreciendo en su sitio web, que publica una cifra de más de 500 negocios gastronómicos usuarios.",
+      "when": "2026",
+      "quote": "+500 negocios gastronómicos ya operan con nosotros",
+      "url": "https://tufud.co/",
+      "status": "active"
+    },
+    "facts": [
+      {
+        "text": "La primera prueba de la plataforma arrancó en septiembre de 2022, con tres locales.",
+        "when": "2022-09",
+        "quote": "En septiembre de 2022, Tufud lanzó su primer piloto con tres locales",
+        "url": "https://www.iproup.com/innovacion/45732-startup-facilita-compras-gastronomicas"
+      },
+      {
+        "text": "500 LatAm la ubicó entre las diez mejores startups, según Forbes Argentina.",
+        "when": "2024-01",
+        "quote": "la startup gastronómica argentina que fue elegida por 500 LatAm como una de las diez mejores",
+        "url": "https://www.forbesargentina.com/negocios/asi-tufud-startup-gastronomica-argentina-fue-elegida-500-latam-como-una-diez-mejores-n47384"
+      },
+      {
+        "text": "Más de 150 locales de Argentina y Uruguay formaban parte de Tufud, donde trabajaban 8 personas.",
+        "when": "2024-01",
+        "quote": "actualmente tiene un equipo de 8 personas y cuenta con más de 150 locales entre Argentina y Uruguay",
+        "url": "https://www.forbesargentina.com/negocios/asi-tufud-startup-gastronomica-argentina-fue-elegida-500-latam-como-una-diez-mejores-n47384"
+      },
+      {
+        "text": "El equipo sumó Tufud Market, un producto pensado para que los restaurantes descubran proveedores de su zona.",
+        "when": "2024-02",
+        "quote": "Así nace Tufud Market, una plataforma que permite a restaurantes encontrar proveedores locales de manera eficiente",
+        "url": "https://www.iproup.com/innovacion/45732-startup-facilita-compras-gastronomicas"
+      }
+    ],
+    "archive": null,
+    "hash": "41d9b299c3a6cf07",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:unify-bar": {
+    "story": "Unify.bar era una plataforma pensada como un bar virtual siempre disponible, para comprar bebidas en eventos, fiestas y locales desde una aplicación. Mostraba productos y promociones según el evento, el lugar y el perfil de cada usuario, y daba a marcas y comercios un canal directo con sus clientes. Nació al ver que a los grandes locales de fiestas les costaba comunicarse con su público y que a las barras chicas no les rendía aceptar tarjetas. La idea era vender más sin depender del efectivo.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "0957a99c49cc3917",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:vetcase": {
+    "story": "VetCase era una plataforma de telemedicina para que dueños de mascotas y veterinarios de atención primaria consultaran a especialistas de cualquier país. Sumaba historias clínicas digitales, chat y videollamadas, para decidir tratamientos más rápido y con mayor precisión. La idea nació cuando al perro salchicha de una de sus fundadoras le encontraron un tumor cardíaco agresivo: dar con un oncólogo y atravesar el tratamiento fue difícil, aunque le salvó la vida. Desde entonces se propuso acercar la atención especializada a todas las mascotas.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "El equipo preveía lanzar el servicio en abril, pensado al principio para perros.",
+        "when": "2020-02",
+        "quote": "La plataforma estará funcional desde abril y conectará a propietarios de perros con oncólogos, cardiólogos y todas las especialidades que se necesiten",
+        "url": "https://infonegocios.biz/enfoque/un-veterinario-especialista-para-tu-mascota-desde-cualquier-lugar-arranca-en-abril-vetcase"
+      },
+      {
+        "text": "VetCase recibió de ANII un subsidio de UYU 124000.",
+        "when": "2020-06",
+        "quote": "DEPARTAMENTO Montevideo SUBSIDIO UYU 124000",
+        "url": "https://www.anii.org.uy/proyectos/VIN_X_2020_1_161950/vetcase/"
+      },
+      {
+        "text": "En julio de 2020 VetCase todavía reclutaba especialistas, con inscripción abierta a los interesados.",
+        "when": "2020-07",
+        "quote": "Actualmente, el proyecto está en la etapa de “recolección” de especialistas y para eso abrieron un registro en donde todos aquellos que quieran formar parte pueden solicitarlo.",
+        "url": "https://www.elobservador.com.uy/nota/el-emprendimiento-uruguayo-de-telemedicina-para-mascotas--202072017410"
+      },
+      {
+        "text": "VetCase llegó a finalista del Elevator Day de Santander.",
+        "when": "2020-11",
+        "quote": "Los finalistas son proyectos que proponen soluciones en diversas áreas y con intereses muy diferentes. VetCase busca conectar a los usuarios con veterinarios especialistas de todo el mundo",
+        "url": "https://neturuguay.com/2020/11/12/santander-celebro-la-cuarta-edicion-del-elevator-day/"
+      }
+    ],
+    "archive": null,
+    "hash": "c3681fa440e00549",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:vigicai": {
+    "story": "VigiCai era un software que usaba inteligencia artificial y reconocimiento facial para sumarles vigilancia activa a cámaras de seguridad comunes. Apuntaba sobre todo a empresas de seguridad que buscaban ampliar su clientela con un servicio más económico. Ante una alerta, la decisión final quedaba en manos de una persona, para evitar falsas alarmas. Nació al ver lo caro y difícil que es tener un vigilante en una casa o un comercio. Tras probar que la tecnología daba resultado, el proyecto pasó a ser un trabajo de tiempo completo.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "66e6729417968a38",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:vitalbarica": {
+    "story": "VitalBárica nació en 2021 como un desprendimiento de la clínica RegenTherapy. Ofrecía sesiones de cámara hiperbárica a personas que habían quedado con secuelas después del covid. La idea partió de uno de los socios de la clínica, que seguía las novedades de la investigación médica. Ahí vio que varias de esas secuelas podrían tratarse con las instalaciones que la clínica ya tenía.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "c90530b6653162c9",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:wabee-sabi": {
+    "story": "Wabee Sabi hacía envoltorios de tela de algodón y cera de abeja para guardar alimentos sin papel film. Se moldeaban con el calor de las manos, se lavaban y se volvían a usar. Apuntaba tanto a hogares como a negocios gastronómicos, con opción de personalizar diseño, color y tamaño. Nació en 2018 con la idea de generar conciencia sobre el efecto del plástico en el ambiente y ofrecer una alternativa natural, hecha con materiales de menor impacto.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Antes de salir a la venta, el equipo preveía cobrar $ 350 por un juego de tres paños de distintos tamaños.",
+        "when": "2018-02",
+        "quote": "350 pesos costará el pack de Wabee Sabi con tres paños de diferentes medidas destinados a envoltorio de alimentos.",
+        "url": "https://www.elobservador.com.uy/nota/startups-ecologicas-que-convierten-problemas-en-oportunidades--2018214500"
+      },
+      {
+        "text": "La venta al público arrancó a mediados de 2018, con respaldo de la ANII.",
+        "when": "2018-06",
+        "quote": "el apoyo de la Agencia Nacional de Investigación e Innovación (ANII), lanzaron al mercado el producto hace dos meses",
+        "url": "https://www.elobservador.com.uy/nota/tres-emprendimientos-uruguayos-en-lucha-contra-el-plastico-201888500"
+      },
+      {
+        "text": "A poco del lanzamiento, el equipo todavía tenía que presentar al público uruguayo un artículo sin antecedentes en el país.",
+        "when": "2018-08",
+        "quote": "es un producto que no existía en Uruguay, por lo que siguen dándose a conocer",
+        "url": "https://cempre.org.uy/tres-emprendimientos-uruguayos-en-lucha-contra-el-plastico/"
+      },
+      {
+        "text": "Uno de sus fundadores reconoció que costaba que los consumidores adoptaran los envoltorios, por ser una novedad.",
+        "when": "2019-05",
+        "quote": "es un producto nuevo en el mercado y la gente no se anima o no se involucra con él",
+        "url": "https://www.elobservador.com.uy/nota/productos-sustentables-para-el-negocio-del-no-plastico-20195295041"
+      }
+    ],
+    "archive": null,
+    "hash": "856fa80ec73b37f5",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:wipers-124113": {
+    "story": "Wipers fue pensada como una plataforma para que perfiles tecnológicos recibieran consultorías de personas con más experiencia, en tiempo real o coordinadas. Un algoritmo clasificaría las consultas para encontrar a quien pudiera resolverlas. Quienes daban mentoría podrían destacar sus habilidades, integrar su agenda y cobrar dentro de la plataforma, con un medio de pago seguro para ambas partes. También buscaba abrirles oportunidades de trabajos cortos y remunerados. Comenzó en 2022.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "b4e15ca61a21a6c1",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:wolfy": {
+    "story": "Wolfy era una plataforma web de inteligencia de negocios para empresas que querían vender más y mejor. Automatizaba la búsqueda de potenciales clientes: ayudaba a segmentarlos, encontrarlos y contactarlos de forma sencilla. La idea nació de la experiencia del equipo, que había trabajado en el área comercial de distintas empresas y emprendimientos. Ahí vieron que cerrar ventas dependía mucho de cuántos prospectos tenían y de qué tan buenos eran.",
+    "reason": null,
+    "today": null,
+    "facts": [],
+    "archive": null,
+    "hash": "b840bb1b366ccf74",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:wonk": {
+    "story": "Wonk apuntaba a quienes trabajan a distancia y buscan una cafetería donde instalarse con la computadora. La idea salió de una necesidad propia: a sus fundadores les costaba dar con lugares adecuados para trabajar. Vieron que faltaba una solución que mostrara de antemano el nivel de ruido, la calidad de internet y otras condiciones que hacen a un ambiente productivo. Con esa información, el proyecto conectaba a los trabajadores remotos con cafeterías aptas para cowork.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "La prensa ubicó el arranque del proyecto en 2023 y le atribuyó 2500 usuarios y un catálogo de más de 270 cafeterías.",
+        "when": "2024-12",
+        "quote": "comenzó en 2023 y ya cuenta con 2500 usuarios y más de 270 cafeterías para recomendar",
+        "url": "https://infonegocios.biz/plus/una-app-que-facilita-wonk-conecta-profesionales-con-cafeterias-para-teletrabajar"
+      },
+      {
+        "text": "El equipo sumó un plan pago: por cinco dólares al mes, los suscriptores obtendrían rebajas y ventajas.",
+        "when": "2025-07",
+        "quote": "Pasa a tener una suscripción mensual de cinco dólares que permitirá acceder a descuentos y beneficios",
+        "url": "https://ladiaria.com.uy/cotidiana/articulo/2025/7/chocolate-dubai-el-monstruo-verde-y-pegajoso-que-empalaga-al-mundo/"
+      },
+      {
+        "text": "Una nota de prensa contabilizó más de 4.200 usuarios, alcanzados en cerca de un año.",
+        "when": "2025-07",
+        "quote": "en apenas un año, ya suma más de 4.200 personas usuarias",
+        "url": "https://www.elobservador.com.uy/ciencia-y-tecnologia/wonk-la-app-uruguaya-que-convierte-cafeterias-oficinas-teletrabajadores-n6009730"
+      },
+      {
+        "text": "La cobertura de la app abarcaba Montevideo, otras ciudades del país y Buenos Aires.",
+        "when": "2025-08",
+        "quote": "Incluye en su lista a locales de Montevideo y otras ciudades uruguayas, pero también de Buenos Aires",
+        "url": "https://mediospublicos.uy/teletrabajo-en-cafeterias/"
+      }
+    ],
+    "archive": null,
+    "hash": "908ebd2e84a0f793",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  },
+  "cie-ort:zyx-virtual-society": {
+    "story": "ZYX Virtual Society ofrecía servicios creativos a marcas y organizaciones que querían entrar al metaverso y llegar a su público, con foco en la Generación Z. Elegía el entorno virtual más adecuado, diseñaba objetos digitales asociados a NFTs y armaba experiencias. Nació de la inquietud de sus dos fundadores por ofrecer espacios de encuentro a distancia distintos de los más usados. Antes habían hecho juntos un primer proyecto en un juego multijugador en línea, donde un grupo de personas creaba en colaboración.",
+    "reason": null,
+    "today": null,
+    "facts": [
+      {
+        "text": "Su propuesta virtual tenía cuatro ambientes, pensados para que el público socializara y viera videos.",
+        "when": "2021-12",
+        "quote": "La idea fue crear cuatro “escenarios” en los cuales los usuarios podían vincularse entre sí, mirar videos, charlar",
+        "url": "https://www.elobservador.com.uy/nota/como-es-el-metaverso-montado-por-uruguayos-que-sedujo-a-20-jovenes-202112295018"
+      }
+    ],
+    "archive": null,
+    "hash": "badf4e69d7027af4",
+    "model": "claude-opus-5-6",
+    "researchedAt": "2026-12-23"
+  }
+}

@@ -80,6 +80,8 @@ export interface ClaudeCallOptions {
   maxTokens?: number;
   timeoutMs?: number;
   effort?: ClaudeEffort;
+  /** Web searches allowed in one grounded call (default 5). Each costs a cent plus the pages it reads. */
+  maxSearches?: number;
 }
 
 /** Tokens of one call, as the response's usage block reports them. */
@@ -356,6 +358,9 @@ const configuredModel = (): string => (process.env.ANTHROPIC_MODEL || DEFAULT_MO
 export function anthropicModel(): string {
   return currentClaudeModel(configuredModel());
 }
+
+/** The same for one call that may ask for another tier. */
+const requestedModel = (opts: ClaudeCallOptions): string => currentClaudeModel(opts.model?.trim() || configuredModel());
 
 function effort(opts: ClaudeCallOptions): ClaudeEffort {
   const env = (process.env.ANTHROPIC_EFFORT || "").trim();
@@ -697,11 +702,14 @@ export function claudeGroundedEnabled(): boolean {
 }
 
 /** Haiku gets the basic tool; dynamic filtering (`_20260209`) needs Sonnet/Opus-class models. */
-export function webSearchToolFor(model: string): Anthropic.WebSearchTool20250305 | Anthropic.WebSearchTool20260209 {
+export function webSearchToolFor(
+  model: string,
+  maxSearches = 5
+): Anthropic.WebSearchTool20250305 | Anthropic.WebSearchTool20260209 {
   return {
     type: /^claude-haiku/i.test(model) ? "web_search_20250305" : "web_search_20260209",
     name: "web_search",
-    max_uses: 5,
+    max_uses: maxSearches,
     // No `country`: measured 2026-11-22, the API answers 400 "Country code UY is not supported".
     user_location: { type: "approximate", timezone: "America/Montevideo" },
   };
@@ -726,8 +734,8 @@ const hostname = (url: string): string => {
  */
 export async function askClaudeGrounded(prompt: string, opts: ClaudeCallOptions = {}): Promise<GroundedReply | null> {
   if (!claudeGroundedEnabled()) return null;
-  const model = anthropicModel();
-  const params = { ...baseParams(prompt, opts), tools: [webSearchToolFor(model)] };
+  const model = requestedModel(opts);
+  const params = { ...baseParams(prompt, opts), tools: [webSearchToolFor(model, opts.maxSearches)] };
   const res = await callClaude(params, opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
   const stop = res?.message?.stop_reason;
   if (!res || stop === "refusal" || stop === "pause_turn") return null;
@@ -773,4 +781,18 @@ export async function askClaudeGrounded(prompt: string, opts: ClaudeCallOptions 
     supports,
     resolvedByChunk: [...urls],
   };
+}
+
+/**
+ * A grounded question whose answer is a JSON object, asked for in the prompt: structured outputs and
+ * search citations cannot go in the same request, so nothing enforces a schema here. The caller checks
+ * every field. `null` like `askClaudeGrounded`, and also when the text holds no JSON.
+ */
+export async function askClaudeGroundedJSON<T>(
+  prompt: string,
+  opts: ClaudeCallOptions = {}
+): Promise<{ value: T; model: string } | null> {
+  const reply = await askClaudeGrounded(prompt, opts);
+  const value = reply ? parseJsonText(reply.text) : undefined;
+  return value === undefined ? null : { value: value as T, model: requestedModel(opts) };
 }

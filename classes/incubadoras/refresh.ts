@@ -1,13 +1,14 @@
 // Una corrida de `currency-incubadoras` sobre una fuente: lee la lista y las fichas, reutiliza lo ya
-// evaluado y le pregunta a la IA sólo por lo nuevo o lo que cambió. No conoce la base: recibe lo guardado
-// y avisa por `onProject` cada proyecto listo, para que quede guardado en el momento.
-import { evaluationHash, type Evaluate } from "./evaluate";
+// escrito y le pregunta a la IA sólo por lo nuevo, lo que cambió o lo que envejeció. No conoce la base:
+// recibe lo guardado y avisa por `onProject` cada proyecto listo, para que quede guardado en el momento.
 import { checkSite as httpCheckSite, ownSiteUrl, type Http } from "./http";
-import type { ReviewedEvaluations } from "./reviewed";
+import type { Keeper } from "./keeper";
+import type { PageSlugs } from "./pageSlug";
 import { pathOf, scoreOf } from "./rubric";
 import type { IdeaSource } from "./sources/source";
 import {
   projectKey,
+  type Dossier,
   type EvaluationRecord,
   type IncubatedProject,
   type ProjectSheet,
@@ -19,27 +20,22 @@ import {
 const MIN_LIST_SHARE = 0.7;
 /** Si falla más que esto de las fichas, la fuente está caída o cambió. */
 const MAX_FAILED_SHARE = 0.5;
-/** Evaluaciones nuevas por fuente y corrida: una avalancha de fichas no puede gastar de más. */
-export const MAX_EVALUATIONS = 20;
 
 export interface RefreshDeps {
   day: string;
   http: Http;
   previous: readonly IncubatedProject[];
-  reviewed: ReviewedEvaluations;
-  evaluate: Evaluate;
+  pageSlugs: PageSlugs;
+  evaluations: Keeper<EvaluationRecord>;
+  dossiers: Keeper<Dossier>;
   onProject: (project: IncubatedProject) => Promise<void>;
   checkSite?: (url: string) => Promise<SiteCheck["status"] | null>;
-  maxEvaluations?: number;
 }
 
 export interface RefreshResult {
   counts: SourceCounts;
   /** Los que siguen en la lista, se hayan podido leer hoy o no. */
   urls: string[];
-  evaluated: number;
-  /** Sin evaluación vigente: por el tope o porque la IA no contestó. Quedan para la próxima. */
-  pending: string[];
   failedSheets: string[];
 }
 
@@ -50,58 +46,46 @@ function assertListIsWhole(found: number, previous: readonly IncubatedProject[])
   }
 }
 
-function buildProject(
-  sheet: ProjectSheet,
-  evaluation: EvaluationRecord | null,
-  site: SiteCheck | null
-): IncubatedProject {
-  const { source, slug, name, url, startYear } = sheet;
-  return {
-    key: projectKey(source, slug),
-    source,
-    slug,
-    name,
-    url,
-    startYear,
-    site,
-    listed: true,
-    evaluation,
-    score: evaluation ? scoreOf(evaluation.scores) : null,
-    path: evaluation ? pathOf(evaluation) : null,
-  };
-}
-
 export async function refreshSource(source: IdeaSource, deps: RefreshDeps): Promise<RefreshResult> {
   const checkSite = deps.checkSite ?? httpCheckSite;
-  const maxEvaluations = deps.maxEvaluations ?? MAX_EVALUATIONS;
   const previous = new Map(deps.previous.map(project => [project.key, project]));
 
   const { urls, counts } = await source.readList(deps.http);
   assertListIsWhole(urls.length, deps.previous);
-  const result: RefreshResult = { counts, urls, evaluated: 0, pending: [], failedSheets: [] };
+  const result: RefreshResult = { counts, urls, failedSheets: [] };
 
-  /** La evaluación que vale para este texto: la guardada, la de la tanda revisada o una nueva. */
-  const evaluationOf = async (sheet: ProjectSheet, stored?: EvaluationRecord | null) => {
-    const hash = evaluationHash(sheet);
-    const current = [stored, deps.reviewed[projectKey(sheet.source, sheet.slug)]].find(item => item?.hash === hash);
-    if (current) return current;
-    if (result.evaluated < maxEvaluations) {
-      const fresh = await deps.evaluate(sheet, deps.day);
-      if (fresh) {
-        result.evaluated++;
-        return fresh;
-      }
-    }
-    result.pending.push(sheet.slug);
-    // Con el texto cambiado y sin respuesta nueva, la evaluación anterior sigue publicada.
-    return stored ?? null;
+  const siteOf = async (website: string | null, stored: SiteCheck | null): Promise<SiteCheck | null> => {
+    if (!website) return null;
+    const status = await checkSite(website);
+    return status ? { status, checkedAt: deps.day } : stored;
   };
 
-  const siteOf = async (sheet: ProjectSheet, stored: SiteCheck | null): Promise<SiteCheck | null> => {
-    const url = ownSiteUrl(sheet.website);
-    if (!url) return null;
-    const status = await checkSite(url);
-    return status ? { status, checkedAt: deps.day } : stored;
+  const projectOf = async (sheet: ProjectSheet): Promise<IncubatedProject> => {
+    const { slug, name, url, startYear, accounts, record } = sheet;
+    const key = projectKey(sheet.source, slug);
+    const stored = previous.get(key);
+    const website = ownSiteUrl(sheet.website);
+    const evaluation = await deps.evaluations.recordFor(sheet, stored?.evaluation);
+    // Lo que el sitio no publica (cannabis, apuestas) no se investiga.
+    const isPublished = evaluation !== null && !evaluation.outOfScope;
+    return {
+      key,
+      source: sheet.source,
+      slug,
+      pageSlug: deps.pageSlugs.for(key, name),
+      name,
+      url,
+      startYear,
+      website,
+      accounts,
+      record,
+      site: await siteOf(website, stored?.site ?? null),
+      listed: true,
+      evaluation,
+      dossier: isPublished ? await deps.dossiers.recordFor(sheet, stored?.dossier) : null,
+      score: evaluation ? scoreOf(evaluation.scores) : null,
+      path: evaluation ? pathOf(evaluation) : null,
+    };
   };
 
   for (const url of urls) {
@@ -113,10 +97,7 @@ export async function refreshSource(source: IdeaSource, deps: RefreshDeps): Prom
       result.failedSheets.push(url);
       continue;
     }
-    if (!sheet) continue;
-    const stored = previous.get(projectKey(sheet.source, sheet.slug));
-    const evaluation = await evaluationOf(sheet, stored?.evaluation);
-    await deps.onProject(buildProject(sheet, evaluation, await siteOf(sheet, stored?.site ?? null)));
+    if (sheet) await deps.onProject(await projectOf(sheet));
   }
 
   if (result.failedSheets.length > urls.length * MAX_FAILED_SHARE) {

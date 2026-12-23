@@ -1,8 +1,8 @@
 // Centro de Innovación y Emprendimientos (CIE) de la Universidad ORT Uruguay: sus tres listas y la
 // ficha de cada proyecto. La lista pagina con la misma petición que usa su botón «Siguiente».
 import * as cheerio from "cheerio";
-import type { Http } from "../http";
-import { optionalCount, tidy, type IdeaSource } from "./source";
+import { publicUrl, type Http } from "../http";
+import { optionalCount, peopleIn, tidy, type IdeaSource } from "./source";
 
 const BASE = "https://cie.ort.edu.uy";
 const SHEET_PREFIX = `${BASE}/emprendimientos/`;
@@ -30,6 +30,9 @@ export function listPageUrl(list: CieList, page: number): string {
   });
   return `${BASE}/ORTContents/Pagination?${query}`;
 }
+
+/** El perfil de una persona, o el enlace que la plantilla trae sin completar. */
+const NOT_AN_ACCOUNT = /linkedin\.com\/in\/|youtube\.com\/youtube$/i;
 
 const isSheetUrl = (href: string): boolean =>
   href.startsWith(SHEET_PREFIX) && /^[a-z0-9-]+$/i.test(href.slice(SHEET_PREFIX.length));
@@ -81,15 +84,25 @@ export const cie: IdeaSource = {
     if (!name || !text) throw new Error("la ficha del CIE no tiene nombre o texto");
 
     const year = Number(/\d{4}/.exec($(".fichaData-inicio").text())?.[0]);
+    const startYear = year > 1990 ? year : null;
+    const accounts = $(".fichaNetworks a[href]")
+      .map((_, link) => publicUrl($(link).attr("href")))
+      .get()
+      .filter(account => !NOT_AN_ACCOUNT.test(account));
     return {
       source: "cie-ort",
       slug: url.slice(SHEET_PREFIX.length),
       name,
       url,
-      startYear: year > 1990 ? year : null,
+      startYear,
       website: $(".fichaData-web a").attr("href") ?? null,
+      accounts: [...new Set(accounts)],
+      record: [
+        { label: "Estado", value: "Suspendido" },
+        ...(startYear ? [{ label: "Año de inicio", value: String(startYear) }] : []),
+      ],
       text,
-      people: $(".fichaData-personas strong").text().split(",").map(tidy).filter(Boolean),
+      people: peopleIn($(".fichaData-personas strong").text(), name),
     };
   },
 };

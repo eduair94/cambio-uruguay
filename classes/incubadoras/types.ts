@@ -31,6 +31,12 @@ export type Scores = Record<Dimension, 0 | 1 | 2 | 3>;
 export const PATHS = ["probar", "vender", "invertir", "paso"] as const;
 export type Path = (typeof PATHS)[number];
 
+/** Un dato del registro oficial, listo para mostrar: «Apoyo aprobado · US$ 20.000». */
+export interface RecordEntry {
+  label: string;
+  value: string;
+}
+
 /** Lo que dice la ficha de la fuente. `text` no se publica ni se guarda: se lee para evaluar. */
 export interface ProjectSheet {
   source: SourceId;
@@ -40,8 +46,11 @@ export interface ProjectSheet {
   url: string;
   startYear: number | null;
   website: string | null;
+  /** Las cuentas del proyecto en redes que la ficha enlaza. */
+  accounts: string[];
+  record: RecordEntry[];
   text: string;
-  /** Nombres de los emprendedores: sólo para comprobar que la evaluación no los repita. */
+  /** Nombres de los emprendedores: sirven para buscar y para comprobar que ningún texto los repita. */
   people: string[];
 }
 
@@ -75,6 +84,45 @@ export interface EvaluationRecord extends Evaluation {
   evaluatedAt: string;
 }
 
+/** Un dato con la frase textual que lo sostiene y la página donde está. */
+export interface Sourced {
+  text: string;
+  /** YYYY o YYYY-MM. */
+  when: string;
+  quote: string;
+  url: string;
+}
+
+export const TODAY_STATUSES = ["active", "renamed", "closed"] as const;
+export type TodayStatus = (typeof TODAY_STATUSES)[number];
+
+/** Las copias que guardó Internet Archive del sitio propio. */
+export interface SiteArchive {
+  /** YYYY-MM de la primera y de la última. */
+  first: string;
+  last: string;
+  /** La última copia. */
+  url: string;
+}
+
+/** Todo lo que se encontró de un proyecto fuera de su ficha. Cada `Sourced` pasó por verify.ts. */
+export interface Dossier {
+  /** Qué era y cómo nació, contado a partir de la ficha. */
+  story: string;
+  /** Por qué se detuvo; `null` si nadie lo publicó. */
+  reason: Sourced | null;
+  /** Qué es de él hoy; `null` si no se encontró. */
+  today: (Sourced & { status: TodayStatus }) | null;
+  /** Del más viejo al más nuevo. */
+  facts: Sourced[];
+  archive: SiteArchive | null;
+  /** Huella del texto de la ficha y de la versión de la pregunta. */
+  hash: string;
+  model: string;
+  /** YYYY-MM-DD. */
+  researchedAt: string;
+}
+
 export interface SiteCheck {
   status: "up" | "down";
   /** YYYY-MM-DD. */
@@ -85,7 +133,10 @@ export interface SiteCheck {
 export interface IncubatedProject {
   key: string;
   source: SourceId;
+  /** El identificador en la fuente. */
   slug: string;
+  /** La dirección de su página en el sitio; no cambia una vez dada. */
+  pageSlug: string;
   name: string;
   url: string;
   startYear: number | null;
@@ -93,7 +144,12 @@ export interface IncubatedProject {
   site: SiteCheck | null;
   /** Falso cuando la fuente lo sacó de la lista. */
   listed: boolean;
+  record: RecordEntry[];
+  accounts: string[];
+  /** Su sitio propio declarado, conteste o no. */
+  website: string | null;
   evaluation: EvaluationRecord | null;
+  dossier: Dossier | null;
   score: number | null;
   path: Path | null;
 }
