@@ -264,6 +264,14 @@ for (const { width, theme } of [
     await box.fill(question)
     await box.press('Enter')
     await expect(page.locator('.answer')).toContainText('Citroën C3')
+    // It starts below the bars, not behind them.
+    await expect
+      .poll(async () => {
+        const bar = await page.locator('.chat-bar').boundingBox()
+        const answer = await page.locator('.answer').boundingBox()
+        return answer!.y - (bar!.y + bar!.height)
+      })
+      .toBeGreaterThanOrEqual(0)
     await expect(page.getByAltText('Imagen 1 para enviar')).toHaveCount(0)
     const url = await page.evaluate(() => {
       const messages = (window as unknown as { asked: { content: unknown }[] }).asked
