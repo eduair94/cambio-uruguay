@@ -42,11 +42,12 @@ describe('canonicalRoutePath', () => {
 
   it('no toca ninguna otra familia', () => {
     // Una regla global de minúsculas es una regla que algún día rompe una ruta que necesitaba su
-    // mayúscula. Estas dos familias y nada más.
+    // mayúscula. Las familias medidas y nada más: la clave de un aviso (`ml-MLU…`) la necesita.
     for (const path of [
-      '/casa/brou/COMPRAR',
+      '/autos-usados-uruguay/ml-MLU123456',
+      '/motos-usadas-uruguay/aviso/ml-MLU123456',
+      '/alquileres-uruguay/ml-MLU123456',
       '/convertir/100-USD',
-      '/guias/Algo',
       '/api/Rates',
       '/',
     ]) {
@@ -65,8 +66,14 @@ describe('canonicalRoutePath', () => {
 
   it('cubre exactamente las familias medidas', () => {
     expect([...LOWERCASE_ROUTE_FAMILIES].sort()).toEqual([
+      'alquiler',
+      'casa',
+      'celulares-uruguay',
+      'cotizacion',
       'descuentos-con-tarjeta-uruguay',
+      'guias',
       'historico',
+      'repuestos-de-autos-uruguay',
       'sucursales',
     ])
   })
@@ -84,5 +91,18 @@ describe('canonicalRoutePath', () => {
     expect(canonicalRoutePath('/descuentos-con-tarjeta-uruguay/local/damen-001')).toBe(
       '/descuentos-con-tarjeta-uruguay/local/damen-001'
     )
+  })
+
+  it('baja las familias que daban 404 a quien escribe el nombre como lo ve', () => {
+    for (const [from, to] of [
+      ['/repuestos-de-autos-uruguay/Fiat', '/repuestos-de-autos-uruguay/fiat'],
+      ['/guias/Aumento-De-Jubilaciones', '/guias/aumento-de-jubilaciones'],
+      ['/casa/BROU', '/casa/brou'],
+      ['/alquiler/Montevideo/Pocitos', '/alquiler/montevideo/pocitos'],
+      ['/celulares-uruguay/Samsung-Galaxy-A15', '/celulares-uruguay/samsung-galaxy-a15'],
+      ['/pt/cotizacion/Euro', '/pt/cotizacion/euro'],
+    ] as const) {
+      expect(canonicalRoutePath(from)).toBe(to)
+    }
   })
 })

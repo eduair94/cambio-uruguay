@@ -1,7 +1,7 @@
 import { canonicalRoutePath } from '../../utils/routeCase'
 import { rawRequestPath } from '../utils/rawRequestPath'
 
-// 301 hacia la grafía canónica de `/historico/**` y `/sucursales/**`.
+// 301 hacia la grafía canónica de las familias de `LOWERCASE_ROUTE_FAMILIES`.
 //
 // Es lo que consolida de verdad las tres copias indexables que tenía cada página de sucursales y
 // las dos de cada página de histórico (ver utils/routeCase.ts para la medición). Un canonical no
@@ -12,7 +12,7 @@ import { rawRequestPath } from '../utils/rawRequestPath'
 // mantenga las dos vivas. Sólo GET y HEAD — redirigir un POST le cambiaría el método al cliente.
 //
 // Corre en TODAS las peticiones, así que la ruta rápida importa: `canonicalRoutePath` sale sin
-// asignar nada cuando el primer segmento no es una de las dos familias, que es el 99 % del tráfico.
+// asignar nada cuando el primer segmento no es una de esas familias, que es el 99 % del tráfico.
 export default defineEventHandler(event => {
   const method = event.method
   if (method !== 'GET' && method !== 'HEAD') return
