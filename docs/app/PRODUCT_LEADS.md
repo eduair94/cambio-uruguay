@@ -61,10 +61,34 @@ la API salvo el plan Completo o la muestra gratis, descargas (por aviso, por anu
   popup de WhatsApp de cada fila (`POST /api/product-leads/<id>/optout`). Una baja pedida en
   cualquier parte del sitio borra el número también de acá (`server/utils/contactOptOut.ts`).
 
+## El botón de cada aviso
+
+Desde el 23/12/2026, a pedido del dueño («agregar botón para contactar por WhatsApp o llamar en las
+páginas si el número está disponible»): el mismo modelo que autos y viviendas. Un número por clic es
+gratis; la mesa, con muchos números juntos, filtros y descargas, sigue siendo el producto pago.
+
+| Dónde | Pieza |
+|---|---|
+| Vista rápida de equipar, movilidad, cortadoras, motos, computadoras y repuestos | `directory/AdvertPhone.vue`, contenido por defecto de `ReviewQuickView.vue` |
+| Fichas de motos y computadoras | `directory/AdvertPhone.vue` |
+| Autos de Facebook: ficha y vista rápida | `cars/SellerPhone.vue` cae a `AdvertPhone` si el aviso no está en `carcontacts` |
+| Alquileres de Facebook: ficha, vista rápida y mapa | `property/PhoneReveal.vue`: `propertyContactStore.ts` suma los avisos `facebook:<id>` de la vivienda |
+
+- `GET /api/advert-contact/<id>/exists` dice si hay número y si es celular, nunca el número; sólo se
+  pregunta por avisos de Marketplace y de `moto.mercadolibre.com.uy` (`advertContactId`), al abrir el
+  aviso. `GET /api/advert-contact/<id>` lo devuelve con el clic: rearmado campo por campo
+  (`server/utils/advertContacts.ts`), hasta 30 días desde su lectura, sin los dados de baja, con
+  `no-store`, `noindex`, fuera de `robots.txt` y 30 pedidos cada 10 minutos por IP.
+- Un aviso que Facebook da por vendido, reservado o pausado (`fbitemphotos`) no ofrece el número.
+- La baja es la de siempre (`POST /api/product-leads/<id>/optout`), al lado del número.
+- GA4: `contact_reveal`, `contact_channel` y `contact_optout` con `contact_vertical: producto`.
+- Medido ese día: 352 avisos publicados con número (119 autos y 110 alquileres de Facebook, 61 motos,
+  50 computadoras, 12 de los demás), 99 % celulares; 1,6 ms por consulta.
+
 ## Autos y alquileres de Facebook
 
-Se guardan, pero **no se muestran**. La mesa de autos deja afuera a Facebook por decisión escrita en
-`AUTOS_CONTACTOS.md`; sumarlos ahí es una decisión del dueño, no un detalle técnico.
+Su número se muestra en **su propio aviso** (arriba), pero **no en las mesas** de contactos: sumarlos
+ahí es una decisión del dueño, no un detalle técnico.
 
 ## Avisos pendientes
 

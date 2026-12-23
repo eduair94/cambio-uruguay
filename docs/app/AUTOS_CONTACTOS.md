@@ -11,7 +11,7 @@ aviso**, con resguardos. Extiende a autos la política de viviendas
 | Fuente | Avisos | Contacto del portal | Número en el texto del aviso |
 |---|---|---|---|
 | Mercado Libre | 16.712 (8.008 de automotoras) | "Ver teléfono" sin `href`, con reCAPTCHA v3 y login | 1 de 40 descripciones |
-| Facebook Marketplace | 1.276 | Messenger, con sesión | excluido |
+| Facebook Marketplace | 1.276 | Messenger, con sesión | excluido de `carcontacts` (ver abajo) |
 | Clasiautos | 206 | chat y formulario; el sitio aconseja no dar datos personales | 18 de 100 |
 | Dueño Directo | 21 | "Para contactarse con el anunciante debes estar registrado" | 16 de 30 |
 | Julio, Shopping de Autos, Carper, Fidocar, Car One, Motorlider | ~690 | número comercial en su propia `/contacto` | 0 de 90 |
@@ -23,7 +23,7 @@ es el número de las automotoras y el que algunos vendedores escriben igual en s
 
 **Sí**
 - `advert_text`: un teléfono uruguayo escrito en el título o la descripción pública del aviso,
-  leído sin sesión. Cualquier fuente menos Facebook.
+  leído sin sesión. Cualquier fuente menos Facebook, que va por `advertcontacts`.
 - `dealer_site`: el número de la página de contacto de la automotora en **su** web (`contactPage` en
   `classes/autos/sources/registry.ts`, espejado en `app/utils/cars.ts`). Sólo para avisos de esa
   automotora y sólo si el aviso no trae número propio. Incluye los avisos de **Mercado Libre** de las
@@ -51,7 +51,10 @@ dominante. Son ~450 avisos de ML con número comercial.
   sesiones. La excepción es la cuenta del dueño en Mercado Libre, que es una sesión de verdad y usa
   el gesto real del sitio (sección `ml_session`).
 - Nada de WhatsApp del portal como botón propio, formularios, chat o Messenger.
-- Nada de Facebook: su texto se lee con la sesión de `facebook_profile_browser`.
+- Nada de Facebook en `carcontacts` ni en la mesa de contactos. Desde el 23/12/2026, por pedido del
+  dueño, el número que el vendedor escribió en su aviso de Marketplace sí se ofrece en ese mismo
+  aviso, con un clic: sale de `advertcontacts` ([PRODUCT_LEADS.md](PRODUCT_LEADS.md), «El botón de
+  cada aviso»). Nunca un dato del perfil ni de Messenger.
 - Nada de JSON interno, `data-*` ocultos, tarjetas recomendadas ni pies de página ajenos.
 - Ninguna unión por número: no hay "avisos de este teléfono", ni búsqueda por número, ni
   exportación. La base es por **aviso**, no por persona.

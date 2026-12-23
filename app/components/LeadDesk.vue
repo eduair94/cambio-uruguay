@@ -580,6 +580,7 @@ import {
   AD_FREE_MONTHS,
 } from '~/utils/adFree'
 import { promotionParams, type AdFreeSlot } from '~/utils/adFreeFunnel'
+import { advertContactOptOut } from '~/utils/advertContact'
 import { observeFirstImpression } from '~/utils/newsletterFunnel'
 import {
   LEAD_DEPARTMENTS,
@@ -959,7 +960,7 @@ const rowId = (row: Row): string | null => row[SOURCE[props.vertical].id] ?? nul
 // La baja desde la mesa: sólo la de productos, cuyos avisos no tienen ficha donde pedirla.
 const optoutEndpoint = computed(() => {
   const id = props.vertical === 'productos' && whatsappRow.value ? rowId(whatsappRow.value) : null
-  return id ? `/api/product-leads/${encodeURIComponent(id)}/optout` : null
+  return id ? advertContactOptOut(id) : null
 })
 function onOptedOut() {
   whatsappOpen.value = false

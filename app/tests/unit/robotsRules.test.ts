@@ -82,12 +82,14 @@ describe('robots.txt rules', () => {
   // 33 adds the translated discount locales, `/*/descuentos-con-tarjeta-uruguay/local/`
   // (2026-12-21). Cost per rule, from the 776-rule measurement: ~45 s / 776 ≈ 0,06 s per 10.000
   // sitemap URLs, so one more rule is noise next to the 22.442 bot requests it stops.
+  // 34 adds the phone a seller wrote in an advert, `/api/advert-contact/` (2026-12-23): the search
+  // engines keep the API, so without its own rule Googlebot could ask for a number.
   // A prefix shared by two private pages (`/estadisticas-de-`) would fit under 24, but it would also
   // block any future public `/estadisticas-de-…` page in silence, so each one keeps its own line.
   it('keep the wildcard group small enough to test every sitemap URL against', () => {
     const [wildcard] = groups()
-    expect(wildcard._rules.length).toBeLessThanOrEqual(33)
-    for (const group of groups()) expect(group._rules.length).toBeLessThanOrEqual(33)
+    expect(wildcard._rules.length).toBeLessThanOrEqual(34)
+    for (const group of groups()) expect(group._rules.length).toBeLessThanOrEqual(34)
   })
 
   // Clarity's bot activity, 2026-11-21: 4.390 bot requests to /api/ in one day, mostly AhrefsBot,
@@ -111,6 +113,7 @@ describe('robots.txt rules', () => {
     expect(privateOpen).toEqual([])
     expect(blocked(renderers, '/api/cars/contact/ml-MLU1')).toBe(true)
     expect(blocked(renderers, '/api/property-contact/rent/casa-en-pocitos')).toBe(true)
+    expect(blocked(renderers, '/api/advert-contact/fb%3A900000006')).toBe(true)
   })
 
   it('block each private page, bare and under every locale prefix', () => {
@@ -128,6 +131,7 @@ describe('robots.txt rules', () => {
         ...underEveryLocale('/server/x'),
         '/api/cars/contact/ml-MLU1',
         '/api/property-contact/sale/casa-en-pocitos',
+        '/api/advert-contact/ml%3AMLU900000006',
       ].filter(path => !blocked(group, path))
       expect(open).toEqual([])
     }

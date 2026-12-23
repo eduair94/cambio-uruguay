@@ -106,7 +106,7 @@ autos.
   guardada), el portal, la fecha y la inmobiliaria si el portal la nombra. Un documento cuenta sólo si
   su aviso sigue publicado en esa vivienda (alquiler: oferta vista en los últimos `RENTAL_STALE_DAYS`;
   venta: la ficha del catálogo vigente), si el origen es del mismo portal del aviso (`ui_*`/`page_json`
-  de InfoCasas, `ml_session` de Mercado Libre), si tiene menos de 30 días (la misma poda del job, un
+  de InfoCasas, `ml_session` de Mercado Libre, `advert_text` de Marketplace), si tiene menos de 30 días (la misma poda del job, un
   test compara las dos) y si el número no está en la lista de bajas. Hasta cuatro números.
 - **Igual que autos:** 30 pedidos cada 10 minutos por IP, `no-store`, `noindex`, `maxTimeMS` de 3 s,
   503 si falla la base y 404 si no hay nada.
@@ -161,7 +161,10 @@ un anunciante desconocido en inmobiliaria. Sus contactos del JSON siguen excluid
 el mismo ID; se exige además canonical propio. Se copian únicamente esos controles visibles,
 sin contactos de recomendaciones, formularios o JSON. La lectura HTML reutiliza los mismos encabezados identificados y autorizados del buscador de El País: desde el VPS, la UA genérica devuelve 403, mientras esa configuración devuelve 200 en la misma ficha pública. No abre un navegador ni una sesión para contactos. Una muestra rotativa lee hasta cinco
 fichas en modo rápido y veinte en completo, con un minuto y tres fallos como límites. No se amplía el permiso de El País de alquileres
-a ventas. No se adquieren nuevos datos de perfiles/contactos de Facebook mediante sesión.
+a ventas. No se adquieren datos de perfiles de Facebook mediante sesión. El teléfono que el vendedor
+escribió en el texto de su propio aviso de Marketplace sí se muestra en esa vivienda desde el
+23/12/2026, por pedido del dueño: `loadPropertyContactDocs` lo suma desde `advertcontacts`
+([PRODUCT_LEADS.md](PRODUCT_LEADS.md), «El botón de cada aviso»).
 
 ## Actualización y límites
 

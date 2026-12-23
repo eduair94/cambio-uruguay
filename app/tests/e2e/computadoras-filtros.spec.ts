@@ -133,7 +133,14 @@ const ROWS: ComputerPublicListing[] = [
     performance: performance(13),
   }),
   // Nothing identified: no index, so it closes the list when sorted by performance.
-  advert(6, 'Notebook HP 14 pulgadas', { brand: 'HP', price: 90, priceUsd: 90 }),
+  // On Marketplace, and its seller wrote a phone (the contact test below).
+  advert(6, 'Notebook HP 14 pulgadas', {
+    brand: 'HP',
+    price: 90,
+    priceUsd: 90,
+    source: 'facebook',
+    url: 'https://www.facebook.com/marketplace/item/900000006/',
+  }),
 ]
 
 const META: ComputerPublicMeta = {
@@ -352,3 +359,60 @@ test('on a phone the panel takes several options without widening the screen', a
   await expectNoSidewaysScroll(page)
   await shot(page, 'phone-results')
 })
+
+// «WhatsApp o llamar» (components/directory/AdvertPhone.vue): only on the advert whose seller wrote a
+// phone, and the number is asked for only when the button is pressed. Invented number.
+for (const width of [360, 1280]) {
+  test(`the seller's phone is one tap away at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    const asked: string[] = []
+    await page.route('**/api/advert-contact/**', route => {
+      const { pathname } = new URL(route.request().url())
+      asked.push(decodeURIComponent(pathname))
+      return route.fulfill({
+        json: pathname.endsWith('/exists')
+          ? { hasContact: true, whatsapp: true }
+          : {
+              id: 'fb:900000006',
+              phones: [{ value: '+59899123456', display: '099 123 456', mobile: true }],
+              source: {
+                name: 'Facebook Marketplace',
+                url: 'https://www.facebook.com/marketplace/item/900000006/',
+                observedAt: new Date().toISOString(),
+              },
+            },
+      })
+    })
+    await openDirectory(page)
+    const open = (title: string) =>
+      page.locator('.pc-card__title').getByRole('link', { name: title }).click()
+    const contact = page.getByTestId('advert-phone')
+
+    await open('Notebook Dell Inspiron i5 8250U')
+    await expect(page.getByTestId('quick-view-price')).toBeVisible()
+    await expect(contact).toHaveCount(0)
+    expect(asked).toEqual([])
+    await page.getByTestId('quick-view-close').click()
+    await expect(page.getByTestId('quick-view-price')).toHaveCount(0)
+
+    await open('Notebook HP 14 pulgadas')
+    const button = contact.getByRole('button', { name: 'WhatsApp o llamar' })
+    await button.scrollIntoViewIfNeeded()
+    await expect(contact).not.toContainText('099')
+    expect(asked).toEqual(['/api/advert-contact/fb:900000006/exists'])
+    await shot(page, `contact-${width}-closed`)
+    await button.click()
+    await expect(contact).toContainText('099 123 456')
+    await expect(contact.getByRole('link', { name: /WhatsApp al 099/ })).toHaveAttribute(
+      'href',
+      /^https:\/\/wa\.me\/59899123456\?text=Hola/
+    )
+    await expect(contact.getByRole('link', { name: 'Llamar al 099 123 456' })).toHaveAttribute(
+      'href',
+      'tel:+59899123456'
+    )
+    await expectNoSidewaysScroll(page)
+    await contact.scrollIntoViewIfNeeded()
+    await shot(page, `contact-${width}-shown`)
+  })
+}

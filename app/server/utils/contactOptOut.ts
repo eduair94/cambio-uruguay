@@ -8,6 +8,16 @@ import { CarContactOptOutModel } from '../models/CarContactOptOut'
 import { PropertyContactModel } from '../models/PropertyContact'
 import { carContactHash } from './carContacts'
 
+/** Los hashes dados de baja entre esos números: lo que ninguna página puede mostrar. */
+export async function loadOptedOutPhones(phones: readonly string[]): Promise<Set<string>> {
+  if (!phones.length) return new Set()
+  const rows = await CarContactOptOutModel.find({ _id: { $in: phones.map(carContactHash) } })
+    .select({ _id: 1 })
+    .maxTimeMS(3_000)
+    .lean()
+  return new Set(rows.map(row => String(row._id)))
+}
+
 export async function optOutPhones(phones: readonly string[], key: string): Promise<void> {
   const values = [...new Set(phones)]
   if (!values.length) return

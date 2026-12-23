@@ -1,6 +1,7 @@
 // El teléfono del anunciante de UNA vivienda (alquiler o venta), pedido con un clic desde la ficha,
 // la vista rápida o el panel del mapa: el mismo modelo que autos (components/cars/SellerPhone.vue).
-// Nunca viaja con la página ni con la lista: sale de la tabla privada `propertycontacts` por
+// Nunca viaja con la página ni con la lista: sale de `propertycontacts` (y de `advertcontacts` si el
+// aviso es de Marketplace), las dos privadas, por
 // /api/property-contact/<operación>/<key>. La mesa de contactos (docs/app/PROPERTY_LEADS.md) sigue
 // siendo el producto pago: muchos números juntos, filtros y descargas. Ver
 // docs/app/PROPERTY_ADVERTISERS.md, «El teléfono de un aviso».
@@ -18,7 +19,7 @@ export type PublicPropertyContactPhone = PublicCarContactPhone
 /** De dónde salió: el aviso propio del anunciante, con la fecha en que lo leímos. */
 export interface PublicPropertyContactSource {
   url: string
-  /** "InfoCasas" o "Mercado Libre". */
+  /** "InfoCasas", "Mercado Libre" o "Facebook Marketplace". */
   name: string
   observedAt: string
 }
