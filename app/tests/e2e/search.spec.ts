@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { MENU_PICKS } from '../../utils/sectionPicks'
+import { NAV_SECTIONS } from '../../utils/siteNav'
 import { SECTION_SLUGS } from '../../utils/sitePages'
 
 test.setTimeout(120_000)
@@ -295,8 +297,13 @@ test('the mobile drawer leads to every topic, including the desktop-only pages',
   ]) {
     await expect(drawer.locator(`a[href="${route}"]`)).toHaveCount(1)
   }
-  for (const slug of Object.values(SECTION_SLUGS)) {
-    await expect(drawer.locator(`a[href="/paginas/${slug}"]`), slug).toHaveCount(1)
+  // A topic that fits whole in the drawer shows every page and needs no link to see them all.
+  for (const { id, entries } of NAV_SECTIONS) {
+    const pages = entries.flatMap(entry => (entry.to ? [entry.to as string] : []))
+    const expected = pages.length > MENU_PICKS ? [`/paginas/${SECTION_SLUGS[id]}`] : pages
+    for (const href of expected) {
+      await expect(drawer.locator(`a[href="${href}"]`), `${id}: ${href}`).not.toHaveCount(0)
+    }
   }
   // Pages that are nobody's key page stay one step away, on their topic's page.
   for (const [id, route] of [
