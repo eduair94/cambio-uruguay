@@ -425,18 +425,31 @@ function readIncludes(text: string): ComputerSpecs["includes"] {
 // diseño, no una falla. Medido sobre 6.783 avisos: «detalle(s)» aparece en 56 títulos.
 const DESIGN_DETAIL = String.raw`(?!\s*(?:en\s*|de\s*)?(?:color\s*)?(?:verdes?|rojos?|azul(?:es)?|blancos?|negros?|dorados?|plateados?|rosas?|violetas?|naranjas?|amarillos?|gris(?:es)?|madera|rgb|led|cromados?)\b)`;
 
+// Medido el 23/12/2026 sobre 14.640 descripciones de Marketplace: marca 58 más de las 1.177 que ya
+// declaraban una falla. La placa madre sólo cuenta en primera persona: «se retiró de una motherboard
+// rota» es un procesador sano.
+const BROKEN = [
+  String.raw`\b(?:mother(?:board)?|placa\s*madre)\b[^.,;]{0,25}\bse\s*(?:me|le)\s*(?:rompio|quemo)\b`,
+  String.raw`\b(?:disco(?:\s*duro)?|ssd|hdd)\s*(?:esta\s*)?(?:roto|danado|quemado|no\s*(?:anda|funciona))\b`,
+  String.raw`\bno\s*le\s*andan?\b`,
+  String.raw`\bunicos?\s*problemas?\b`,
+  String.raw`\bdetalles?\s*(?:minimos?|leves?|visual(?:es)?)\b`,
+  String.raw`\b(?:tuvo|tiene|recibio|sufrio)\s*(?:un|unos|algunos?)\s*golpes?\b`,
+  String.raw`\ben\s*el\s*estado\s*(?:en\s*)?que\s*(?:se\s*encuentra|esta)\b`,
+].join("|");
+
 const FAULTS: Array<[Fault, RegExp]> = [
-  ["no-enciende", /\bno\s*(?:enciende|prende|arranca|bootea|inicia|carga\s*(?:el\s*)?(?:windows|sistema))\b/],
+  ["no-enciende", /\bno\s*(?:enciende|prende|arranca|bootea|inicia|carga\s*(?:el\s*)?(?:windows|sistema|so))\b/],
   ["no-da-video", /\bno\s*da\s*(?:video|imagen|senal)\b|\b(?:tira|con)\s*artifacts?\b|\bartefactos\b/],
   ["para-repuesto", /\bpara\s*(?:res?puestos?|piezas|reparar|arreglar|tecnicos?|entendidos)\b|\ba\s*reparar\b|\bno\s*funciona\b/],
   // «(sin Pantalla)», «no funciona pantalla»: salieron como oportunidad el 24/11/2026.
   // «detalle: línea vertical en pantalla».
   [
     "pantalla",
-    /\bpantalla\s*(?:rota|partida|quebrada|rajada|danada|con\s*(?:rayas?|lineas?|manchas?|pixeles?|detalles?))\b|\b(?:display|lcd)\s*roto\b|\bsin\s*pantalla\b|\bno\s*funciona\s*(?:la\s*)?pantalla\b|\b(?:lineas?|rayas?|manchas?)\s*(?:vertical(?:es)?\s*|horizontal(?:es)?\s*)?en\s*(?:la\s*)?pantalla\b/,
+    /\bpantalla\s*(?:rota|partida|quebrada|rajada|danada|con\s*(?:rayas?|lineas?|manchas?|pixeles?|detalles?))\b|\b(?:display|lcd)\s*roto\b|\bsin\s*pantalla\b|\bno\s*funciona\s*(?:la\s*)?pantalla\b|\bpantalla\s*no\s*(?:le\s*|se\s*)?(?:anda|funciona|prende|enciende|ve)\b|\b(?:lineas?|rayas?|manchas?)\s*(?:vertical(?:es)?\s*|horizontal(?:es)?\s*)?en\s*(?:la\s*)?pantalla\b/,
   ],
-  ["teclado", /\b(?:falla|fallas|detalle|detalles|problema)\s*(?:en\s*(?:el\s*)?)?teclado\b|\bteclado\s*(?:no\s*funciona|roto|con\s*fallas?)\b/],
-  ["bateria", /\bbateria\s*(?:no\s*(?:funciona|carga|anda|dura|sirve)|muerta|agotada|inflada|hinchada|mala)\b|\bsin\s*bateria\b/],
+  ["teclado", /\b(?:falla|fallas|detalle|detalles|problema)\s*(?:en\s*(?:el\s*)?)?teclado\b|\bteclado\s*(?:no\s*(?:le\s*)?(?:funciona|anda)|roto|con\s*fallas?)\b|\bteclas?\s*(?:que\s*)?no\s*(?:le\s*)?(?:funcionan?|andan?|marcan?|responden?)\b/],
+  ["bateria", /\bbateria\s*(?:no\s*(?:funciona|carga|anda|dura|sirve)|muerta|agotada|inflada|hinchada|mala|fundida|danada|rota|presenta\s*(?:un\s*)?problemas?)\b|\bsin\s*bateria\b/],
   ["bloqueada", /\bbloquead[ao]\b|\bicloud\b|\bclave\s*(?:de\s*)?(?:la\s*)?bios\b/],
   ["sin-disco", /\bsin\s*(?:disco|ssd|hdd|almacenamiento)\b/],
   ["sin-cargador", /\bsin\s*cargador\b/],
@@ -450,7 +463,10 @@ const FAULTS: Array<[Fault, RegExp]> = [
         String.raw`|\bdetalles?\s*estetic[oa]s?\b|\bunico\s*detalle\b` +
         // «Rtx 3050 6gb averiada en caja original»: salió como oportunidad el 22/12/2026.
         String.raw`|(?<!\bno\s*esta\s*)\baveriad[oa]s?\b` +
-        String.raw`|\bcarpeta\s*con\s*signo\b|\bpara\s*revisar\b`,
+        String.raw`|\bcarpeta\s*con\s*signo\b|\bpara\s*revisar\b` +
+        // Dichas con todas las letras en la descripción de avisos que abrían «Mejor oportunidad» el
+        // 23/12/2026: «la motherboard se me rompió», «tiene el disco roto», «no le anda la a».
+        String.raw`|${BROKEN}`,
     ),
   ],
 ];

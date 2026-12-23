@@ -413,7 +413,7 @@ const emptyFacets = {
 }
 // `short` es lo que dice el boton de la barra en mobile; `title`, lo que dice el menu.
 const sortItems: Array<{ title: string; value: CarSort; short: string }> = [
-  { title: 'Mejor oportunidad', value: 'opportunity', short: 'Mejor oportunidad' },
+  { title: 'Mejor oportunidad', value: 'opportunity', short: 'Oportunidad' },
   { title: 'Vistos más recientemente', value: 'recent', short: 'Más recientes' },
   { title: 'Menor precio', value: 'price_asc', short: 'Menor precio' },
   { title: 'Mayor precio', value: 'price_desc', short: 'Mayor precio' },

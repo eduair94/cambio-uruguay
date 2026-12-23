@@ -358,7 +358,7 @@ export const COMPUTER_SORT_ITEMS: ReadonlyArray<{
   value: ComputerSort
   short: string
 }> = Object.freeze([
-  { title: 'Mejor oportunidad', value: 'oportunidad', short: 'Mejor oportunidad' },
+  { title: 'Mejor oportunidad', value: 'oportunidad', short: 'Oportunidad' },
   { title: 'Más recientes', value: 'recientes', short: 'Más recientes' },
   { title: 'Menor precio', value: 'precio_asc', short: 'Menor precio' },
   { title: 'Mayor precio', value: 'precio_desc', short: 'Mayor precio' },
