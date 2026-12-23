@@ -2025,7 +2025,9 @@
     "seeAllIn": "{section} میں تمام {n} صفحات دیکھیں",
     "seeAllCount": "{n} کے تمام صفحات دیکھیں",
     "notFound": "اسے تلاش نہیں کر سکتے؟",
-    "searchAll": "پوری سائٹ کو تلاش کریں۔"
+    "searchAll": "پوری سائٹ کو تلاش کریں۔",
+    "startupIncubators": "اسٹارٹ اپ انکیوبیٹرز",
+    "incubatedIdeas": "لینے کے لیے کاروباری خیالات"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay سائٹ کا نقشہ",

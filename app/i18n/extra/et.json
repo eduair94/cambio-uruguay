@@ -2025,7 +2025,9 @@
     "seeAllIn": "Vaata kõiki {n} lehti {section}-s",
     "seeAllCount": "Vaata kõiki {n} lehti",
     "notFound": "Ei leia seda?",
-    "searchAll": "Otsi kogu saidilt"
+    "searchAll": "Otsi kogu saidilt",
+    "startupIncubators": "Startup-inkubaatorid",
+    "incubatedIdeas": "Äriideed, mida haarata"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay saidikaart",

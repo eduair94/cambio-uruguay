@@ -5428,6 +5428,33 @@
       "shippedOn": "2026-12-23",
       "routes": ["/actualidad/*"],
       "hypothesis": "Familia nueva: notas sobre un cambio concreto en Uruguay (un aumento, una ley, un servicio caido) que contestan a quien le afecta y cuanta plata es, con fuentes enlazadas y fecha de lectura. Se publican por API sin desplegar, asi que llegan mientras el tema se busca. Parte de cero: exito a 28 dias es que la familia junte clics y no solo impresiones. Con impresiones y sin clics, revisar titulo y formato; sin impresiones a los 56 dias, revisar cobertura e indexacion antes de sumar notas."
+    },
+    {
+      "id": "incubadoras-de-empresas-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/incubadoras-de-empresas-uruguay"
+      ],
+      "queries": [
+        "incubadoras de empresas uruguay",
+        "capital semilla uruguay",
+        "semilla ande",
+        "validacion de ideas de negocio"
+      ],
+      "hypothesis": "El sitio no tenía nada sobre incubación ni sobre los fondos para emprender (VIN, Semilla ANDE, ANII), y lo que hay publicado son páginas de cada institución y listas sin fecha. A 28 días la página debería tener impresiones por «incubadora» y «capital semilla» con Uruguay; si no las tiene, el tema no alcanza sin enlaces de las propias incubadoras."
+    },
+    {
+      "id": "ideas-de-negocio-para-retomar-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/ideas-de-negocio-para-retomar-uruguay"
+      ],
+      "queries": [
+        "ideas de negocio uruguay",
+        "ideas para emprender uruguay",
+        "ideas de negocio con inteligencia artificial"
+      ],
+      "hypothesis": "Las listas de «ideas de negocio» que hoy responden esa búsqueda son genéricas y de otros países; ninguna parte de proyectos uruguayos reales ni dice qué cambió desde que se detuvieron. A 28 días debería tener impresiones por «ideas de negocio» y «ideas para emprender» con Uruguay."
     }
   ]
 }

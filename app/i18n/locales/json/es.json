@@ -2025,7 +2025,9 @@
     "seeAllIn": "Ver las {n} páginas de {section}",
     "seeAllCount": "Ver las {n} páginas",
     "notFound": "¿No lo encontrás?",
-    "searchAll": "Buscar en todo el sitio"
+    "searchAll": "Buscar en todo el sitio",
+    "startupIncubators": "Incubadoras de empresas",
+    "incubatedIdeas": "Ideas de negocio para retomar"
   },
   "sitemapPage": {
     "h1": "Mapa del sitio de Cambio Uruguay",

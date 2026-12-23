@@ -2025,7 +2025,9 @@
     "seeAllIn": "ראה את כל דפי {n} ב-{section}",
     "seeAllCount": "ראה את כל דפי {n}",
     "notFound": "לא מצליח למצוא את זה?",
-    "searchAll": "חפש באתר כולו"
+    "searchAll": "חפש באתר כולו",
+    "startupIncubators": "חממות סטארט-אפים",
+    "incubatedIdeas": "רעיונות עסקיים לאיסוף"
   },
   "sitemapPage": {
     "h1": "מפת אתר של Cambio Uruguay",

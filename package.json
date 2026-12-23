@@ -105,7 +105,8 @@
     "insights": "ts-node scripts/oneoff/usage_insights_report.ts",
     "photo_facts_label": "ts-node scripts/oneoff/photo_facts_label.ts",
     "photo_facts_eval": "ts-node scripts/oneoff/photo_facts_eval.ts",
-    "photo_facts_ai_label": "ts-node scripts/oneoff/photo_facts_ai_label.ts"
+    "photo_facts_ai_label": "ts-node scripts/oneoff/photo_facts_ai_label.ts",
+    "incubadoras_review": "ts-node scripts/oneoff/incubadoras_review.ts"
   },
   "author": "",
   "license": "MIT",

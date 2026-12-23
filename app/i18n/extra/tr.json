@@ -2025,7 +2025,9 @@
     "seeAllIn": "{section}'deki tüm {n} sayfalarını görüntüleyin.",
     "seeAllCount": "Tüm {n} sayfalarını görün",
     "notFound": "Bulamıyor musunuz?",
-    "searchAll": "Tüm siteyi ara"
+    "searchAll": "Tüm siteyi ara",
+    "startupIncubators": "Girişim kuluçka merkezleri",
+    "incubatedIdeas": "Satın alınabilecek iş fikirleri"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay site haritası",

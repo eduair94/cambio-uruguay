@@ -17,8 +17,8 @@
 
 <script setup lang="ts">
 defineProps<{
-  /** 1 is the worst for the reader, 3 the best. */
-  level: 1 | 2 | 3
+  /** 1 is the worst for the reader, 3 the best; 0 leaves the three bars off. */
+  level: 0 | 1 | 2 | 3
 }>()
 </script>
 

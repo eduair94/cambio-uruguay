@@ -2007,7 +2007,9 @@
     "seeAllIn": "Ver as {n} páginas de {section}",
     "seeAllCount": "Ver as {n} páginas",
     "notFound": "Não encontrou?",
-    "searchAll": "Buscar em todo o site"
+    "searchAll": "Buscar em todo o site",
+    "startupIncubators": "Incubadoras de empresas",
+    "incubatedIdeas": "Ideias de negócio para retomar"
   },
   "sitemapPage": {
     "h1": "Mapa do site Cambio Uruguay",
