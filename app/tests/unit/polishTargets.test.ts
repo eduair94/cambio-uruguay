@@ -144,10 +144,11 @@ describe('la foto principal de la ficha del auto pide prioridad', () => {
     expect(tag![1]).toMatch(/:pictures="gallery"/)
   })
 
-  it('la galería da fetchpriority="high" a la primera foto, decoding="async" y eager a la actual', () => {
+  it('la galería da fetchpriority="high" a la primera foto, decodifica aparte y eager a la actual', () => {
     expect(photo, 'cambió el marcado de la foto de la galería').not.toBeNull()
     expect(photo![1]).toMatch(/:fetchpriority="priority && position === 0 \? 'high' : undefined"/)
-    expect(photo![1]).toMatch(/\sdecoding="async"/)
+    // Con `priority` (la ficha) nunca frena el dibujo de la página; `sync` es de la vista rápida.
+    expect(photo![1]).toContain(`:decoding="position === current && !priority ? 'sync' : 'async'"`)
     expect(photo![1]).toMatch(/:loading="position === current \? 'eager' : 'lazy'"/)
   })
 })

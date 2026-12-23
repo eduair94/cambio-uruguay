@@ -16,7 +16,6 @@ describe('la cáscara de la vista rápida', () => {
     for (const fallback of [
       "noPhotoIcon: 'mdi-car-outline'",
       'downloadable: true',
-      'compactThumbs: true',
       'startPhoto: null',
       'pictureTotal: null',
       "externalRel: 'noopener nofollow'",
@@ -39,6 +38,42 @@ describe('la cáscara de la vista rápida', () => {
   it('avisa a la lista antes de ir a la ficha y después de cerrarse', () => {
     expect(shell).toContain('@click="emit(\'detail\')"')
     expect(shell).toContain("emit('closed')")
+  })
+})
+
+// 22/12/2026: en el teléfono el precio quedaba tapado por el pie y el popup parpadeaba al abrir.
+describe('en el teléfono el precio se ve al abrir y nada lo corre', () => {
+  const gallery = read('components/directory/Gallery.vue')
+  const order = (...pieces: string[]) => pieces.map(piece => shell.indexOf(piece))
+
+  it('lo que llega después de abrir va debajo del precio, nunca arriba', () => {
+    const places = order(
+      'class="quick-view__title"',
+      'class="quick-view__price"',
+      'v-for="notice in shownNotices"',
+      '<slot name="lead" />'
+    )
+    expect(places.every(place => place > 0)).toBe(true)
+    expect(places).toEqual([...places].sort((a, b) => a - b))
+  })
+
+  it('la foto cede alto antes que el precio, y no hay tira de miniaturas que lo empuje', () => {
+    expect(shell).toContain('--gallery-height: clamp(160px, 100cqh - 184px, 75cqw)')
+    expect(shell).toContain('container-type: size')
+    expect(shell).toContain(':thumbs="!compact"')
+    expect(gallery).toContain('height: var(--gallery-height, auto)')
+  })
+
+  it('abre de una vez: sin velo gris ni fundido sobre la lista', () => {
+    expect(shell).toContain(':scrim="!compact"')
+    expect(shell).toContain(':transition="compact ? false : \'quick-view-transition\'"')
+  })
+
+  it('una foto que cambia por su copia mejor no se desmonta', () => {
+    expect(gallery).toContain(
+      '<VWindowItem v-for="(url, position) in pictures" :key="position" :value="position">'
+    )
+    expect(gallery).toContain(":decoding=\"position === current && !priority ? 'sync' : 'async'\"")
   })
 })
 

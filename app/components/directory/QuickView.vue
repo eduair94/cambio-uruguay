@@ -26,12 +26,18 @@
     escritorio es más grande (hasta 1280 × 880 px, la foto más ancha que el texto) y tiene
     «Pantalla completa» (tecla F): toda la pantalla, Anterior y Siguiente con su palabra, y la
     elección se recuerda para los demás avisos y directorios.
+
+    22/12/2026, en el celular nada se mueve al abrir y el precio se ve sin bajar: se abre de una
+    vez (sin velo ni fundido sobre la lista), la foto deja lugar para el título y el precio
+    (`--gallery-height`), y lo que llega después (los avisos sobre el aviso, el resto de las fotos)
+    no corre lo que ya se estaba leyendo.
   -->
   <VDialog
     :model-value="open"
     :fullscreen="compact || expanded"
     :max-width="compact || expanded ? undefined : deckMode ? 520 : 1280"
-    transition="quick-view-transition"
+    :scrim="!compact"
+    :transition="compact ? false : 'quick-view-transition'"
     class="quick-view-dialog"
     :close-on-back="false"
     :aria-labelledby="titleId"
@@ -271,7 +277,7 @@
             :title="title"
             :download-name="downloadName || slugifyText(title)"
             :downloadable="downloadable"
-            :thumbs="compactThumbs || !compact"
+            :thumbs="!compact"
             :no-photo-icon="noPhotoIcon"
             :no-photo-label="noPhotoLabel"
           />
@@ -293,6 +299,13 @@
             <h2 :id="titleId" class="cu-block-title quick-view__title">{{ title }}</h2>
             <p v-if="subtitle" class="quick-view__subtitle">{{ subtitle }}</p>
           </div>
+          <p class="quick-view__price" data-testid="quick-view-price">
+            {{ price }}
+            <span v-if="priceLabel" class="quick-view__price-label">{{ priceLabel }}</span>
+            <small v-if="priceNote">{{ priceNote }}</small>
+          </p>
+          <!-- Pegados al precio y debajo: varios se leen de la ficha y llegan después, y arriba
+               empujaban el precio fuera de la pantalla del teléfono. -->
           <VAlert
             v-for="notice in shownNotices"
             :key="notice.text"
@@ -302,11 +315,6 @@
           >
             {{ notice.text }}
           </VAlert>
-          <p class="quick-view__price" data-testid="quick-view-price">
-            {{ price }}
-            <span v-if="priceLabel" class="quick-view__price-label">{{ priceLabel }}</span>
-            <small v-if="priceNote">{{ priceNote }}</small>
-          </p>
           <VAlert
             v-if="compare"
             type="success"
@@ -544,8 +552,6 @@ const props = withDefaults(
     startPhoto?: number | null
     /** Apagado cuando las fotos son de terceros. */
     downloadable?: boolean
-    /** En el celular, la tira de miniaturas bajo la foto; sin ella quedan el dedo y el contador. */
-    compactThumbs?: boolean
     externalRel?: string
     /**
      * El modo repaso (docs/app/MODO_REPASO.md), con el nombre del directorio para medirlo
@@ -594,7 +600,6 @@ const props = withDefaults(
     pictureTotal: null,
     startPhoto: null,
     downloadable: true,
-    compactThumbs: true,
     externalRel: 'noopener nofollow',
   }
 )
@@ -748,8 +753,7 @@ const { t, locale } = useI18n({
       hintClose: 'Cerrar la ayuda',
       hiddenNotice: 'Aviso oculto. No vuelve a aparecer en esta lista.',
       undo: 'Deshacer',
-      hintSwipe:
-        'Pasá de aviso con Anterior y Siguiente, abajo. Si preferís deslizar, probá las cartas.',
+      hintSwipe: 'Pasá de aviso con los botones de abajo.',
       hintKeys:
         'Con el teclado: ← y → pasan de aviso, G guarda, O oculta y F pone la pantalla completa.',
       hintCards:
@@ -809,8 +813,7 @@ const { t, locale } = useI18n({
       hintClose: 'Close the tip',
       hiddenNotice: 'Listing hidden. It will not show up in this list again.',
       undo: 'Undo',
-      hintSwipe:
-        'Move between listings with Previous and Next, below. If you prefer swiping, try the cards.',
+      hintSwipe: 'Move between listings with the buttons below.',
       hintKeys:
         'With the keyboard: ← and → move between listings, G saves, O hides and F goes full screen.',
       hintCards:
@@ -870,8 +873,7 @@ const { t, locale } = useI18n({
       hintClose: 'Fechar a dica',
       hiddenNotice: 'Anúncio oculto. Não volta a aparecer nesta lista.',
       undo: 'Desfazer',
-      hintSwipe:
-        'Passe de anúncio com Anterior e Próximo, embaixo. Se prefere deslizar, teste os cartões.',
+      hintSwipe: 'Passe de anúncio com os botões de baixo.',
       hintKeys: 'Com o teclado: ← e → passam de anúncio, G salva, O oculta e F põe em tela cheia.',
       hintCards:
         'Arraste o cartão: para a direita salva, para a esquerda oculta. Toque no meio para ver os detalhes.',
@@ -957,7 +959,8 @@ const track = useTrack()
 const preferences = useReviewPreferences()
 const deckMode = computed(() => !!props.review && preferences.layout.value === 'cards')
 const showHint = computed(
-  () => !!props.review && props.open && !props.ended && !preferences.hintSeen.value
+  // Sin mirar `open`: al cerrar, la ayuda se iba antes que el diálogo y todo pegaba un salto.
+  () => !!props.review && !props.ended && !preferences.hintSeen.value
 )
 const hintText = computed(() => {
   if (deckMode.value) return t('hintCards')
@@ -1106,6 +1109,13 @@ watch(listingId, () => {
 .quick-view__loading {
   position: absolute;
   inset: 0 0 auto;
+  /* Sólo si la ficha tarda: en una respuesta normal era una línea que aparecía y se iba. */
+  animation: quick-view-late 160ms ease-out 700ms both;
+}
+@keyframes quick-view-late {
+  from {
+    opacity: 0;
+  }
 }
 /* En escritorio la galería y los datos son dos columnas; en el celular, una sola zona que se desliza. */
 .quick-view__scroll {
@@ -1336,6 +1346,8 @@ watch(listingId, () => {
 .quick-view--compact .quick-view__scroll {
   grid-area: scroll;
   display: block;
+  /* Con su alto como medida (cqh), la foto sabe cuánto lugar hay de verdad, con ayuda o sin ella. */
+  container-type: size;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1346,7 +1358,9 @@ watch(listingId, () => {
 }
 .quick-view--compact .quick-view__gallery {
   --gallery-min: 0px;
-  --gallery-ratio: 4 / 3;
+  /* 4:3 a todo el ancho, salvo que no deje lugar para el título y el precio (184 px: el título en
+     hasta tres renglones, su bajada y la cifra). En un teléfono bajo cede la foto, no el precio. */
+  --gallery-height: clamp(160px, 100cqh - 184px, 75cqw);
 }
 /* Dos renglones: el paso principal a todo el ancho y, abajo, una barra de hasta cuatro botones
    iguales (Anterior, Ocultar, Guardar, Siguiente), ícono sobre palabra, de 56 px. */

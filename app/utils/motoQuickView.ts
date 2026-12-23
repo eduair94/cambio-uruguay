@@ -25,7 +25,7 @@ import type { MotoPublicListing } from '~/utils/motosPublic'
 /**
  * Una moto en la vista rápida de /motos-usadas-uruguay (docs/app/MODO_REPASO.md): lo de la tarjeta
  * con nombre en cada dato, la galería que ya trae la lista (hasta 8 fotos) y lo que el vendedor
- * declara arriba del precio, con sus palabras. La página es sólo en español, como la tarjeta.
+ * declara debajo del precio, con sus palabras. La página es sólo en español, como la tarjeta.
  */
 export function motoQuickView(moto: MotoPublicListing, detailTo: string): QuickViewModel {
   const gallery = moto.pictures?.length ? moto.pictures : moto.picture ? [moto.picture] : []
@@ -65,7 +65,7 @@ function motoPriceNote(moto: MotoPublicListing): string {
   return `Precio pedido en el aviso · visto por primera vez el ${motoLongDate(moto.firstSeen)}`
 }
 
-/** Lo que el propio aviso declara va arriba del precio: es lo primero que hay que saber. */
+/** Lo que el propio aviso declara va pegado al precio: es lo primero que hay que saber. */
 function motoNotices(moto: MotoPublicListing): QuickViewNotice[] {
   const out: QuickViewNotice[] = []
   const declared = [

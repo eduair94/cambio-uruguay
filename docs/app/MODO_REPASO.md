@@ -69,6 +69,12 @@ Lo que salió de mirar a los que ya lo hacen:
   por aviso entre los bordes del scroll.
 - La primera vez aparece una línea de ayuda (gesto en el teléfono, teclas en escritorio) con
   «Probar cartas»; se cierra para siempre (`cu_review_hint_v1`).
+- **En el teléfono el precio se ve sin bajar** (desde el 22/12/2026). La foto es 4:3 sólo mientras
+  deja 184 px para el título y el precio, medidos contra el alto real de la zona que se desliza
+  (`cqh`), con la línea de ayuda o sin ella; no hay tira de miniaturas (quedan las flechas y «Foto n
+  de N»), y todo lo que llega después de abrir va DEBAJO del precio. Se abre de una vez, sin velo ni
+  fundido: la lista se ponía gris, después se veía a través del popup y recién ahí quedaba quieto.
+  Lo vigilan `tests/unit/quickViewShell.test.ts` y `tests/e2e/rentals-quick-view.spec.ts`.
 
 ## Qué se guarda
 
