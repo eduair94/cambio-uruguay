@@ -142,6 +142,7 @@ export const SECTION_PICKS: Readonly<Record<string, readonly string[]>> = Object
     '/mapa-de-temas',
   ],
   news: [
+    '/actualidad',
     '/noticias',
     '/blog',
     '/economia-uruguay',

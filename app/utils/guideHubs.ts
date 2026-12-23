@@ -401,6 +401,11 @@ export const guideHubs: readonly GuideHub[] = [
     ],
     resources: [
       {
+        label: 'Actualidad: qué cambia y cómo te afecta',
+        description: 'Aumentos, leyes y servicios que cambian, con la cuenta para tu bolsillo.',
+        to: '/actualidad',
+      },
+      {
         label: 'Termómetro del mercado',
         description: 'Si suben, bajan o no tienen tendencia clara los precios, serie por serie.',
         to: '/termometro-del-mercado-uruguay',

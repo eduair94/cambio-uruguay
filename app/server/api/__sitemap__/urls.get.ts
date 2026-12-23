@@ -57,6 +57,8 @@ import { EquiparItemModel } from '../../models/EquiparItem'
 import { EmprendimientoListingModel } from '../../models/EmprendimientoListing'
 import { AppUyModel } from '../../models/AppUy'
 import { appsHechasShotSrc, isAppStale } from '../../utils/appsHechas'
+import { loadNotas } from '../../utils/actualidad'
+import { notaPath } from '../../../utils/actualidad'
 import {
   EMPRENDIMIENTOS_RUBRO_MIN_INDEX,
   isEmprendimientoRubro,
@@ -551,6 +553,23 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
     } catch (appsHechasError) {
       complete = false
       console.warn('Failed to add apps-hechas pages to sitemap:', appsHechasError)
+    }
+
+    // --- /actualidad/<slug>: one page per published article (`actualidadnotas`), Spanish only ---
+    try {
+      const notas = await loadNotas({ limit: 1000 })
+      for (const nota of notas)
+        urls.push({
+          loc: notaPath(nota.slug),
+          lastmod: nota.updatedAt,
+          changefreq: 'weekly',
+          priority: 0.7,
+        })
+      const index = urls.find(url => url.loc === '/actualidad')
+      if (index && notas[0]) index.lastmod = notas[0].publishedAt.slice(0, 10)
+    } catch (notasError) {
+      complete = false
+      console.warn('Failed to add actualidad pages to sitemap:', notasError)
     }
 
     // --- /tiendas-online-uruguay/<slug>: one page per store profile the backend HAS written ---

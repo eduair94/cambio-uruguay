@@ -31,6 +31,7 @@ const SHARED_ROOTS: Record<string, string> = {
   ContentPage: 'components/ContentPage.vue',
   CasasComparativa: 'components/CasasComparativa.vue',
   PropertySalesDirectory: 'components/property-sales/Directory.vue',
+  ActualidadNotaArticle: 'components/actualidad/NotaArticle.vue',
 }
 
 const CONTAINER_TAGS = new Set(['VContainer', 'v-container'])
@@ -76,8 +77,10 @@ describe('cada página arranca con un VContainer', () => {
     expect(hasContainerRoot(tags), `${file}: la raíz es <${tags.join('> <')}>`).toBe(true)
   })
 
-  it.each(Object.entries(SHARED_ROOTS))('%s (%s) también', (_name, rel) => {
+  it.each(Object.entries(SHARED_ROOTS))('%s (%s) también', (name, rel) => {
     const tags = firstTags(readFileSync(join(APP_DIR, rel), 'utf8'))
+    // Uno que arranca con otro de la lista tiene el contenedor de ese otro, medido en su propia fila.
+    if (tags[0] && tags[0] !== name && tags[0] in SHARED_ROOTS) return
     expect(hasContainerRoot(tags), `${rel}: la raíz es <${tags.join('> <')}>`).toBe(true)
   })
 

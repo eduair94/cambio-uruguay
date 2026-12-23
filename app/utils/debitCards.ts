@@ -497,7 +497,7 @@ export const DEBIT_CARDS: readonly DebitCard[] = Object.freeze([
   {
     id: 'midinero',
     name: 'MiDinero',
-    issuer: 'MiDinero (Correo Uruguayo / República)',
+    issuer: 'Findarin S.A. (red Redpagos)',
     kind: 'prepaga',
     networks: ['mastercard'],
     comisionExteriorPct: 2.5,
@@ -542,7 +542,7 @@ export const DEBIT_CARDS: readonly DebitCard[] = Object.freeze([
       'Prepaga: alguna tienda puede rechazarla',
     ],
     bestFor:
-      'Quien quiere una prepaga local con respaldo estatal y carga saldo en dólares para bajar el costo.',
+      'Quien quiere una prepaga local, con la red de Redpagos para cargar y retirar, y carga saldo en dólares para bajar el costo.',
     verdict:
       'Estructura de costo idéntica a Prex (2,5% + US$ 0,50 + IVA), con la ventaja de convertir a pizarra BROU sin comisión extra. Fondeá en dólares para pagar solo la comisión.',
     verified: true,

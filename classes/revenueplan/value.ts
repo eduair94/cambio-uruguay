@@ -143,6 +143,8 @@ const CONTENIDO_BUCKETS = new Set([
   "/glosario/*",
   "/comparativas/*",
   "/descuentos/*",
+  // 2026-12-23: las notas de /actualidad, lectura larga como las guías. Nace con la sección.
+  "/actualidad/*",
 ]);
 
 /** Familias de `bucketOf` con un dato en vivo. */

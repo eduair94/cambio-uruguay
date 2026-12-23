@@ -5337,6 +5337,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
     cluster: 'more',
     entries: [
       {
+        to: '/actualidad',
+        labelKey: 'nav.actualidad',
+        icon: 'mdi-bullhorn-outline',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'actualidad',
+          'noticias que te afectan',
+          'aumento de tarifas',
+          'que cambia en enero',
+          'como me afecta',
+          'ultimas noticias',
+        ],
+      },
+      {
         to: '/blog',
         labelKey: 'nav.blog',
         icon: 'mdi-newspaper-variant-multiple',
@@ -5991,6 +6007,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'repuestos-de-autos-uruguay/[marca]': 'cars',
   'inmobiliarias-uruguay/[key]': 'housing',
   'blog/[slug]': 'news',
+  // Una nota por noticia, guardada como dato y publicada por API (docs/app/ACTUALIDAD.md).
+  'actualidad/[slug]': 'news',
   'casa/[origin]/index': 'houses',
   'casa/[origin]/[intent]': 'houses',
   'comparativas/[familia]/index': 'banking',

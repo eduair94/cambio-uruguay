@@ -6,6 +6,7 @@
 // La regla que importa acá es el `guid`: un lector decide "esto es nuevo" por él, así que sale de
 // lo que no cambia nunca (la URL del día, del mes o del slug) y no de un texto que se corrige.
 
+import { NOTA_TOPICS, notaPath, type Nota } from './actualidad'
 import { BLOG_CATEGORY_META, type BlogPost, type BlogPostSummary } from './blog'
 import {
   formatIssueDate,
@@ -17,6 +18,7 @@ import { reportMonthLabel, reportPath, reportTitle, type MarketTrendReport } fro
 import { CHANGE_KIND_LABELS, type SiteChange } from './siteChangelog'
 import { feedAbsoluteUrl as abs } from './publicFeeds'
 import { escapeXml, type RssItem } from './rss'
+import { plainRichText } from './richText'
 
 // ── Fechas ───────────────────────────────────────────────────────────────────────────────────
 
@@ -58,6 +60,25 @@ export function blogFeedItems(
       description: post.summary,
       ...(renderBody && post.body ? { contentHtml: renderBody(post.body) } : {}),
       ...(label ? { categories: [label] } : {}),
+    }
+  })
+}
+
+/** Actualidad: un ítem por nota, `guid` = la URL. Una corrección no la vuelve a anunciar. */
+export function notaFeedItems(
+  notas: readonly Pick<Nota, 'slug' | 'topic' | 'h1' | 'lead' | 'description' | 'publishedAt'>[]
+): RssItem[] {
+  return notas.map(nota => {
+    const link = abs(notaPath(nota.slug))
+    return {
+      title: nota.h1,
+      link,
+      guid: link,
+      guidIsPermaLink: true,
+      pubDate: new Date(nota.publishedAt),
+      description: nota.description,
+      contentHtml: `<p>${escapeXml(plainRichText(nota.lead))}</p>\n<p><a href="${escapeXml(link)}">Leer la nota completa</a></p>`,
+      categories: [NOTA_TOPICS[nota.topic].label],
     }
   })
 }
