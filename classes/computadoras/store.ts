@@ -96,8 +96,13 @@ export async function loadPartOffers(): Promise<PartOffer[]> {
   return ComputerPartOfferModel.find({ listing: null }).select({ _id: 0, __v: 0 }).lean<PartOffer[]>().exec();
 }
 
-/** Reemplaza las ofertas publicadas por las de esta corrida. */
-export async function publishPartOffers(offers: readonly PartOffer[]): Promise<void> {
+/**
+ * Reemplaza las ofertas publicadas por las de esta corrida. `beforePrune` guarda los armados nuevos
+ * antes de borrar las ofertas viejas: al revés, por unos segundos los armados publicados señalan
+ * ofertas que ya no están.
+ */
+export async function publishPartOffers(offers: readonly PartOffer[], beforePrune: () => Promise<void>): Promise<void> {
   await chunked(offers, (slice) => ComputerPartOfferModel.bulkWrite(slice.map((offer) => ({ replaceOne: { filter: { id: offer.id }, replacement: offer, upsert: true } })), { ordered: false }));
+  await beforePrune();
   await ComputerPartOfferModel.deleteMany({ id: { $nin: offers.map((offer) => offer.id) } });
 }

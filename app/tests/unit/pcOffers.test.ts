@@ -10,6 +10,7 @@ import {
   pcOffersParams,
   pcOffersQuery,
   pcOffersWithout,
+  pcWithFacts,
 } from '../../utils/pcOffers'
 
 const list = (raw: Record<string, unknown>, around: string[] = []) =>
@@ -21,6 +22,15 @@ describe('la lista de componentes', () => {
     expect(total).toBe(PC_FIXTURE_OFFERS.length)
     expect(items.slice(0, 3).map(item => item.belowPct)).toEqual([25, 20, 4])
     expect(items.at(-1)!.belowPct).toBeNull()
+  })
+
+  it('una oferta que la base devuelve sin `facts` se lista, no tira la página', () => {
+    const stored = PC_FIXTURE_OFFERS.map(({ facts, ...offer }) =>
+      Object.keys(facts).length && offer.role !== 'case' ? { ...offer, facts } : offer
+    ) as typeof PC_FIXTURE_OFFERS
+    expect(stored.some(offer => !offer.facts)).toBe(true)
+    const answer = pcOffersAnswer(pcWithFacts(stored), PC_FIXTURE_DAY, pcOffersQuery({}))
+    expect(answer.total).toBe(PC_FIXTURE_OFFERS.length)
   })
 
   it('no entrega quién vende cuando es un particular', () => {

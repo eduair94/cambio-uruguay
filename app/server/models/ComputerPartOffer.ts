@@ -9,7 +9,7 @@ const ComputerPartOfferSchema = new Schema(
   {
     id: { type: String, required: true },
   },
-  { strict: false, autoCreate: false, autoIndex: false, id: false }
+  { strict: false, autoCreate: false, autoIndex: false, id: false, minimize: false }
 )
 
 ComputerPartOfferSchema.index({ id: 1 }, { unique: true })

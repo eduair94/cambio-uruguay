@@ -297,6 +297,10 @@ export const pcEmptyOffers = (query: PcOffersQuery, status: PcStatus): PcOffersR
   sources: [],
 })
 
+/** Una oferta guardada sin ningún dato técnico puede venir de la base sin `facts`. */
+export const pcWithFacts = (offers: readonly PcStoredOffer[]): PcStoredOffer[] =>
+  offers.map(offer => (offer.facts ? offer : { ...offer, facts: {} }))
+
 /**
  * La respuesta del listado. `around` son las piezas que ya están en el armado: con ellas sólo queda
  * lo que entra. La pieza que se está cambiando no se compara consigo misma.

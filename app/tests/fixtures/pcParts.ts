@@ -360,7 +360,7 @@ export const PC_FIXTURE_ANALYSIS: PcAnalysis = {
     value('gpu:gtx-1080', 'NVIDIA GTX 1080', {
       score: 40,
       year: 2016,
-      vramGb: 8,
+      vramGb: null,
       usedUsd: 150,
       usedN: 8,
       usedPer100: 26.7,

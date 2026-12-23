@@ -355,9 +355,10 @@ async function main(): Promise<void> {
   if (report) await saveMeta(NOTEBOOK_REPORT_ID, report, now.toISOString());
   // Sin ofertas nuevas (ni Mercado Libre ni las tiendas contestaron) no hay con qué armar: se espera.
   if (partOffers.some((offer) => offer.condition === "new")) {
-    await publishPartOffers(partOffers);
-    await saveMeta(BUILD_GRID_ID, builds, now.toISOString());
-    await saveMeta(PARTS_ANALYSIS_ID, analysis, now.toISOString());
+    await publishPartOffers(partOffers, async () => {
+      await saveMeta(BUILD_GRID_ID, builds, now.toISOString());
+      await saveMeta(PARTS_ANALYSIS_ID, analysis, now.toISOString());
+    });
   }
   if (readsNewParts) await saveMeta(REFS_ID, { notebooks: notebookRefs } satisfies Refs, now.toISOString());
   if (!fast) {
