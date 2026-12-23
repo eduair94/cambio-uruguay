@@ -69,8 +69,8 @@
       <VTextarea
         v-model="message"
         density="default"
-        :label="t(`form.messageLabel.${kind}`)"
-        :placeholder="t(`form.messagePlaceholder.${kind}`)"
+        :label="prompt?.label ?? t(`form.messageLabel.${kind}`)"
+        :placeholder="prompt?.placeholder ?? t(`form.messagePlaceholder.${kind}`)"
         :counter="MESSAGE_MAX"
         :maxlength="MESSAGE_MAX"
         :error-messages="errorField === 'message' ? [t('form.errors.message')] : []"
@@ -163,6 +163,8 @@ const props = withDefaults(
     lockKind?: boolean
     autofocus?: boolean
     anchorId?: string
+    /** The question of the page that embeds the form, when the general one does not fit. */
+    prompt?: { label: string; placeholder: string }
   }>(),
   {
     initialKind: 'suggestion',
@@ -170,6 +172,7 @@ const props = withDefaults(
     lockKind: false,
     autofocus: false,
     anchorId: undefined,
+    prompt: undefined,
   }
 )
 const emit = defineEmits<{ sent: [kind: FormKind] }>()

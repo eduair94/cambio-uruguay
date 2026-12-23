@@ -5,7 +5,9 @@
       <IncubatedIdeasPathChip :id="idea.path" />
       <IncubatedIdeasScore :score="idea.score" />
     </div>
-    <h3 class="idea-card__name">{{ idea.name }}</h3>
+    <h3 class="idea-card__name">
+      <NuxtLink :to="localePath(ideaPath(idea.slug))">{{ idea.name }}</NuxtLink>
+    </h3>
     <p class="idea-card__origin">
       {{ IDEA_SECTOR[idea.sector].label }}&nbsp;· {{ ideaOrigin(idea) }}
     </p>
@@ -18,9 +20,11 @@
 
 <script setup lang="ts">
 import { IDEA_SECTOR, ideaOrigin, type IdeaRow } from '~/utils/ideaEvaluation'
+import { ideaPath } from '~/utils/ideaPage'
 
 defineProps<{ idea: IdeaRow }>()
 const emit = defineEmits<{ open: [] }>()
+const localePath = useLocalePath()
 </script>
 
 <style scoped>
