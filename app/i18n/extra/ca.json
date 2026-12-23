@@ -22,6 +22,15 @@
     "morePhotos": "Mostra més fotos a {n}",
     "credit": "Fotos publicades a"
   },
+  "sectionNav": {
+    "all": "Tot",
+    "count": "{n} de {total}",
+    "total": "{total} seccions",
+    "choose": "Trieu una secció",
+    "next": "Següent: {label}",
+    "here": "Ets aquí",
+    "close": "Tanca"
+  },
   "ads": {
     "label": "Anunci"
   },

@@ -22,6 +22,15 @@
     "morePhotos": "Pokaži več fotografij {n}",
     "credit": "Fotografije objavljene na"
   },
+  "sectionNav": {
+    "all": "Vse",
+    "count": "{n} od {total}",
+    "total": "Razdelki: {total}",
+    "choose": "Izberite razdelek",
+    "next": "Naprej: {label}",
+    "here": "Tukaj ste",
+    "close": "Zapri"
+  },
   "ads": {
     "label": "Oglas"
   },

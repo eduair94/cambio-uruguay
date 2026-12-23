@@ -22,6 +22,15 @@
     "morePhotos": "Show {n} more photos",
     "credit": "Photos published on"
   },
+  "sectionNav": {
+    "all": "All",
+    "count": "{n} of {total}",
+    "total": "{total} sections",
+    "choose": "Choose a section",
+    "next": "Next: {label}",
+    "here": "You are here",
+    "close": "Close"
+  },
   "ads": {
     "label": "Advertisement"
   },

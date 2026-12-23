@@ -2,12 +2,12 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp, defineComponent, h, nextTick, ref, type Ref } from 'vue'
+import { createApp, defineComponent, h, nextTick, ref } from 'vue'
 import { useCurrentSection } from '~/composables/useCurrentSection'
 import { holdScrollAt } from '~/utils/anchorHold'
 import { carSheetSections, joinFigures, type CarSheetSectionsInput } from '~/utils/carSheetSections'
 import { currentSection } from '~/utils/listingSections'
-import { sectionNavMessages } from '~/utils/sectionNavMessages'
+import messages from '~/i18n/locales/json/es.json'
 import { compileComponent, evaluateComponent, registerStubs } from './helpers/sfc'
 
 const APP = join(__dirname, '..', '..')
@@ -82,38 +82,78 @@ describe('en qué sección se está', () => {
     expect(currentSection([], 160)).toBe(-1)
   })
 
-  it('se mide al desplazarse, una vez por cuadro', async () => {
-    const tops: Record<string, number> = { a: 400, b: 900 }
-    for (const id of Object.keys(tops)) {
-      const el = document.createElement('section')
-      el.id = id
-      el.style.scrollMarginTop = '136px'
-      el.getBoundingClientRect = () => ({ top: tops[id] }) as DOMRect
-      document.body.append(el)
-    }
-    let current: Ref<number> = ref(9)
-    const app = createApp(
-      defineComponent({
-        setup() {
-          current = useCurrentSection(() => [
-            { href: '#a', label: 'A' },
-            { href: '#b', label: 'B' },
-          ]).current
-          return () => null
-        },
-      })
-    )
-    app.mount(document.createElement('div'))
+  describe('medida en la página', () => {
+    const tops: Record<string, number> = {}
     const frame = () => new Promise(resolve => setTimeout(resolve, 40))
-    await frame()
-    expect(current.value).toBe(-1)
-    Object.assign(tops, { a: -300, b: 136 })
-    window.dispatchEvent(new Event('scroll'))
-    window.dispatchEvent(new Event('scroll'))
-    await frame()
-    expect(current.value).toBe(1)
-    app.unmount()
-    document.body.replaceChildren()
+    let grow = () => {}
+    let section: ReturnType<typeof useCurrentSection>
+    let unmount = () => {}
+
+    beforeEach(async () => {
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(run: () => void) {
+            grow = run
+          }
+          observe() {}
+          disconnect() {}
+        }
+      )
+      Object.assign(tops, { a: 400, b: 900 })
+      for (const id of Object.keys(tops)) {
+        const el = document.createElement('section')
+        el.id = id
+        el.style.scrollMarginTop = '136px'
+        el.getBoundingClientRect = () => ({ top: tops[id] }) as DOMRect
+        document.body.append(el)
+      }
+      const app = createApp(
+        defineComponent({
+          setup() {
+            section = useCurrentSection(() => [
+              { href: '#a', label: 'A' },
+              { href: '#b', label: 'B' },
+            ])
+            return () => null
+          },
+        })
+      )
+      app.mount(document.createElement('div'))
+      unmount = () => app.unmount()
+      await frame()
+    })
+    afterEach(() => {
+      unmount()
+      document.body.replaceChildren()
+      vi.unstubAllGlobals()
+    })
+
+    it('al desplazarse, una vez por cuadro', async () => {
+      expect(section.current.value).toBe(-1)
+      Object.assign(tops, { a: -300, b: 136 })
+      window.dispatchEvent(new Event('scroll'))
+      window.dispatchEvent(new Event('scroll'))
+      await frame()
+      expect(section.current.value).toBe(1)
+    })
+
+    it('cuando un bloque tardío corre las secciones sin que nadie desplace', async () => {
+      Object.assign(tops, { a: 136, b: 700 })
+      grow()
+      await frame()
+      expect(section.current.value).toBe(0)
+    })
+
+    it('la elegida se marca ya, y no se vuelve a medir hasta llegar', async () => {
+      section.aim(1)
+      window.dispatchEvent(new Event('scroll'))
+      await frame()
+      expect(section.current.value).toBe(1)
+      section.release()
+      await frame()
+      expect(section.current.value).toBe(-1)
+    })
   })
 })
 
@@ -123,6 +163,10 @@ describe('SectionNav', () => {
   const replace = vi.fn(() => Promise.resolve())
   const scrollToPageTop = vi.fn()
   const reveal = vi.fn()
+  const aim = vi.fn((index: number) => void (current.value = index))
+  const release = vi.fn()
+  const holdLandingAt = vi.fn((_find: () => HTMLElement | null) => () => {})
+  const landing = { hash: '', hydrating: false }
   const overflows = ref(false)
   const popup = (kind: string) =>
     defineComponent({
@@ -138,28 +182,35 @@ describe('SectionNav', () => {
   beforeEach(() => {
     current.value = -1
     overflows.value = false
+    Object.assign(landing, { hash: '', hydrating: false })
     vi.clearAllMocks()
+    mountNav()
+  })
+  function mountNav() {
     const nav = evaluateComponent(
       compileComponent('components/listing/SectionNav.vue', 'section-nav'),
       {
         useI18n: () => ({
-          t: (key: keyof typeof sectionNavMessages.es, params: Record<string, unknown> = {}) =>
-            sectionNavMessages.es[key].replace(/\{(\w+)\}/g, (_, name) => String(params[name])),
+          t: (key: string, params: Record<string, unknown> = {}) =>
+            messages.sectionNav[key.split('.')[1] as keyof typeof messages.sectionNav].replace(
+              /\{(\w+)\}/g,
+              (_, name) => String(params[name])
+            ),
         }),
-        useRoute: () => ({ query: { ref: 'x' } }),
+        useRoute: () => ({ query: { ref: 'x' }, hash: landing.hash }),
+        useNuxtApp: () => ({ isHydrating: landing.hydrating }),
         useRouter: () => ({ replace }),
         useOverlayHistory: () => {},
         useReturnFocus: () => () => {},
         useScrollEdges: () => ({ overflows, measure: () => {}, reveal, edgeFade: {} }),
-        useCurrentSection: () => ({ current }),
+        useCurrentSection: () => ({ current, aim, release }),
         document,
       },
       {
         'vuetify/components': { VBottomSheet: popup('sheet'), VDialog: popup('dialog') },
         '~/utils/overlayScroll': { whenScrollUnblocked: (run: () => void) => (run(), () => {}) },
         '~/utils/paginationScroll': { scrollToPageTop },
-        '~/utils/anchorHold': { holdScrollAt },
-        '~/utils/sectionNavMessages': { sectionNavMessages },
+        '~/utils/anchorHold': { holdScrollAt, holdLandingAt },
       }
     )
     host = document.createElement('div')
@@ -190,7 +241,7 @@ describe('SectionNav', () => {
     app.component('RowItem', slot('a'))
     app.mount(host)
     unmount = () => app.unmount()
-  })
+  }
   afterEach(() => {
     unmount()
     document.body.replaceChildren()
@@ -205,6 +256,48 @@ describe('SectionNav', () => {
   it('todas las secciones están enlazadas en el HTML, sin abrir nada', () => {
     const links = [...host.querySelectorAll('.listing-section-nav__track a')]
     expect(links.map(link => link.getAttribute('href'))).toEqual(items.map(item => item.href))
+  })
+
+  it('la respuesta de cada una va en el HTML: el traductor nocturno sólo lee eso', () => {
+    const links = [...host.querySelectorAll('.listing-section-nav__track a')]
+    expect(links.map(link => link.getAttribute('title'))).toEqual(
+      items.map(item => item.note ?? null)
+    )
+    // «En esta ficha» y «7 secciones» son dos textos: juntos no estaban en ninguna traducción.
+    const parts = [...host.querySelectorAll('.listing-section-nav__count > span')]
+    expect(parts.map(part => part.textContent)).toEqual([
+      'En esta ficha',
+      `${items.length} secciones`,
+    ])
+  })
+
+  it('un enlace compartido abre en su sección; llegar navegando no la sostiene', () => {
+    const open = (hash: string, hydrating: boolean) => {
+      unmount()
+      document.body.replaceChildren()
+      Object.assign(landing, { hash, hydrating })
+      holdLandingAt.mockClear()
+      mountNav()
+      return holdLandingAt.mock.calls[0]?.[0]
+    }
+    expect(open('#costos', true)?.()).toBe(document.getElementById('costos'))
+    // Un ancla que no es de este índice no se toca.
+    expect(open('#otra-cosa', true)?.()).toBeNull()
+    expect(open('#costos', false)).toBeUndefined()
+    expect(open('', true)).toBeUndefined()
+  })
+
+  it('dos toques rápidos en «siguiente» avanzan dos', async () => {
+    const next = () => q('[data-testid="section-nav-next"]').click()
+    next()
+    await nextTick()
+    next()
+    await settle()
+    expect(aim.mock.calls.map(([index]) => index)).toEqual([0, 1])
+    expect(replace).toHaveBeenLastCalledWith(expect.objectContaining({ hash: items[1]!.href }))
+    const scrolled = items.map(item => document.querySelector<HTMLElement>(item.href)!)
+    expect(scrolled[1]!.scrollIntoView).toHaveBeenCalled()
+    expect(release).toHaveBeenCalled()
   })
 
   it('dice dónde está y cuántas hay, y marca la misma en la fila', async () => {

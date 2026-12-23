@@ -22,6 +22,15 @@
     "morePhotos": "{n}의 사진을 더 보여주세요",
     "credit": "게시된 사진"
   },
+  "sectionNav": {
+    "all": "모두",
+    "count": "{n} / {total}",
+    "total": "섹션 {total}개",
+    "choose": "섹션을 선택하세요",
+    "next": "다음: {label}",
+    "here": "현재 위치",
+    "close": "닫기"
+  },
   "ads": {
     "label": "광고"
   },
@@ -203,7 +212,7 @@
   "cargando": "로딩 중",
   "locationTooltip": "휴대폰/태블릿에서 더 정확하게 작동합니다.",
   "confirmarUbicacion": "위치를 확인하세요",
-  "cerrar": "닫다",
+  "cerrar": "닫기",
   "confirmar": "확인하다",
   "prex_condition": "사전 의료 지시서(prex card) 사용이 필수이며, 해당 카드는 웹사이트에서 신청해야 합니다.",
   "ebrou_condition": "BROU 은행 웹 계정이 필요하며, BROU 은행에 저축 계좌를 개설해야 합니다.",
@@ -272,7 +281,7 @@
   "a11y": {
     "swap": "통화를 교환하세요",
     "expandDonation": "오픈 프로젝트 지원",
-    "closeDonation": "닫다",
+    "closeDonation": "닫기",
     "menu": "메뉴 열기",
     "close": "메뉴 닫기",
     "skipToContent": "본문으로 바로가기",
@@ -737,7 +746,7 @@
   "casa": "집",
   "monedaBtn": "통화",
   "appStatus": "앱 상태",
-  "close": "닫다",
+  "close": "닫기",
   "historical": {
     "currentQuotes": "현재 시세",
     "historicalQuotes": "역사적 명언",
@@ -1620,7 +1629,7 @@
   "capture": {
     "title": "달러 환율을 주시하고 싶으신가요? 매일 아침 받아보세요.",
     "lead": "우루과이 40개 이상의 환전소에서 제공하는 최고의 매매 환율과 환율 동향, 그리고 변화 요인을 매일 이메일로 받아보세요. 무료이며, 언제든지 구독을 취소할 수 있습니다.",
-    "dismiss": "닫다",
+    "dismiss": "닫기",
     "aria": "뉴스레터를 구독하세요"
   },
   "related": {
@@ -1676,7 +1685,7 @@
     "placeholder": "검색 페이지, 도구, 거래소…",
     "ariaInput": "사이트를 검색하세요",
     "ariaListbox": "검색 결과",
-    "close": "닫다",
+    "close": "닫기",
     "recents": "최근 검색",
     "clearRecents": "분명한",
     "suggestions": "제안",

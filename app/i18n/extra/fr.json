@@ -22,6 +22,15 @@
     "morePhotos": "Afficher plus de photos à {n}",
     "credit": "Photos publiées sur"
   },
+  "sectionNav": {
+    "all": "Tous",
+    "count": "{n} de {total}",
+    "total": "{total} sections",
+    "choose": "Choisissez une section",
+    "next": "Suivant : {label}",
+    "here": "Vous êtes ici",
+    "close": "Fermer"
+  },
   "ads": {
     "label": "Publicité"
   },

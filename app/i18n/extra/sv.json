@@ -22,6 +22,15 @@
     "morePhotos": "Visa {n} fler foton",
     "credit": "Foton publicerade den"
   },
+  "sectionNav": {
+    "all": "Alla",
+    "count": "{n} av {total}",
+    "total": "{total} avsnitt",
+    "choose": "Välj ett avsnitt",
+    "next": "Nästa: {label}",
+    "here": "Du är här",
+    "close": "Stäng"
+  },
   "ads": {
     "label": "Annons"
   },
@@ -203,7 +212,7 @@
   "cargando": "Belastning",
   "locationTooltip": "Fungerar mer exakt på mobiltelefoner/surfplattor",
   "confirmarUbicacion": "Bekräfta plats",
-  "cerrar": "Nära",
+  "cerrar": "Stäng",
   "confirmar": "Bekräfta",
   "prex_condition": "Kräver användning av prex-kortet, detta måste begäras på deras webbplats.",
   "ebrou_condition": "Kräver ett webbkonto hos BROU bank, du måste öppna ett sparkonto hos BROU bank.",
@@ -272,7 +281,7 @@
   "a11y": {
     "swap": "Växla valutor",
     "expandDonation": "Öppet projektstöd",
-    "closeDonation": "Nära",
+    "closeDonation": "Stäng",
     "menu": "Öppna menyn",
     "close": "Stäng menyn",
     "skipToContent": "Hoppa till huvudinnehåll",
@@ -737,7 +746,7 @@
   "casa": "Hus",
   "monedaBtn": "Valuta",
   "appStatus": "Appstatus",
-  "close": "Nära",
+  "close": "Stäng",
   "historical": {
     "currentQuotes": "Nuvarande citat",
     "historicalQuotes": "Historiska citat",
@@ -1620,7 +1629,7 @@
   "capture": {
     "title": "Följer du dollarn? Få den varje morgon",
     "lead": "Ett e-postmeddelande om dagen med de bästa köp- och säljkurserna för över 40 husbyten i Uruguay, trenden och vad som förändrats. Gratis, och du kan avsluta prenumerationen när du vill.",
-    "dismiss": "Nära",
+    "dismiss": "Stäng",
     "aria": "Prenumerera på nyhetsbrevet"
   },
   "related": {
@@ -1676,7 +1685,7 @@
     "placeholder": "Söksidor, verktyg, byteshus…",
     "ariaInput": "Sök på webbplatsen",
     "ariaListbox": "Sökresultat",
-    "close": "Nära",
+    "close": "Stäng",
     "recents": "Senaste sökningar",
     "clearRecents": "Rensa",
     "suggestions": "Förslag",

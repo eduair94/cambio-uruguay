@@ -22,6 +22,15 @@
     "morePhotos": "Arată de {n} ori mai multe fotografii",
     "credit": "Fotografii publicate pe"
   },
+  "sectionNav": {
+    "all": "Toate",
+    "count": "{n} din {total}",
+    "total": "Secțiuni: {total}",
+    "choose": "Alegeți o secțiune",
+    "next": "Următorul: {label}",
+    "here": "Eşti aici",
+    "close": "Închide"
+  },
   "ads": {
     "label": "Publicitate"
   },
@@ -203,7 +212,7 @@
   "cargando": "Încărcare",
   "locationTooltip": "Funcționează mai precis pe telefoane mobile / tablete",
   "confirmarUbicacion": "Confirmați locația",
-  "cerrar": "Aproape",
+  "cerrar": "Închide",
   "confirmar": "Confirma",
   "prex_condition": "Necesită utilizarea cardului prex, acesta trebuie solicitat pe site-ul lor web.",
   "ebrou_condition": "Necesită un cont web la banca BROU, trebuie să deschideți un cont de economii la banca BROU.",
@@ -272,7 +281,7 @@
   "a11y": {
     "swap": "Schimbați valutele",
     "expandDonation": "Suport pentru proiecte deschise",
-    "closeDonation": "Aproape",
+    "closeDonation": "Închide",
     "menu": "Deschide meniul",
     "close": "Închide meniul",
     "skipToContent": "Sari la conținutul principal",
@@ -737,7 +746,7 @@
   "casa": "Casă",
   "monedaBtn": "Valută",
   "appStatus": "Starea aplicației",
-  "close": "Aproape",
+  "close": "Închide",
   "historical": {
     "currentQuotes": "Citate actuale",
     "historicalQuotes": "Citate istorice",
@@ -1620,7 +1629,7 @@
   "capture": {
     "title": "Urmărești dolarul? Ia-l în fiecare dimineață",
     "lead": "Un e-mail pe zi cu cele mai bune rate de cumpărare și vânzare de la peste 40 de case de schimb valutar din Uruguay, tendințele și schimbările. Gratuit și te poți dezabona oricând dorești.",
-    "dismiss": "Aproape",
+    "dismiss": "Închide",
     "aria": "Abonează-te la newsletter"
   },
   "related": {
@@ -1676,7 +1685,7 @@
     "placeholder": "Pagini de căutare, instrumente, case de schimb…",
     "ariaInput": "Căutați pe site",
     "ariaListbox": "Rezultate căutare",
-    "close": "Aproape",
+    "close": "Închide",
     "recents": "Căutări recente",
     "clearRecents": "Clar",
     "suggestions": "Sugestii",

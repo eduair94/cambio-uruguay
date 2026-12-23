@@ -22,6 +22,15 @@
     "morePhotos": "Tunjukkan lebih banyak foto kepada {n}",
     "credit": "Foto diterbitkan pada"
   },
+  "sectionNav": {
+    "all": "Semua",
+    "count": "{n} daripada {total}",
+    "total": "{total} bahagian",
+    "choose": "Pilih bahagian",
+    "next": "Seterusnya: {label}",
+    "here": "Anda di sini",
+    "close": "Tutup"
+  },
   "ads": {
     "label": "Iklan"
   },

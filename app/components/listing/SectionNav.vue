@@ -19,6 +19,9 @@
   Va en una ficha de unas siete pantallas de celular o más, con cinco secciones propias o más
   (DESIGN.md); en una más corta es una barra fija que tapa lo que se vino a leer.
 
+  La respuesta de cada entrada va también en el `title` de su enlace: se lee al pasar el mouse, y es
+  lo único que el traductor nocturno puede ver (lee el HTML, y la lista cerrada no está ahí).
+
   Uso: <ListingSectionNav :items="sections" label="En esta ficha" top-label="Fotos y precio" />
   (`ListingSection` en utils/listingSections.ts).
 -->
@@ -35,6 +38,7 @@
           v-for="(item, index) in items"
           :key="item.href"
           :href="item.href"
+          :title="item.note ?? undefined"
           :aria-current="index === current ? 'location' : undefined"
           @click.exact.prevent="go(item)"
           >{{ item.label }}</a
@@ -50,7 +54,7 @@
         data-testid="section-nav-all"
         @click="show(true)"
       >
-        {{ t('all') }}
+        {{ t('sectionNav.all') }}
       </VBtn>
     </div>
 
@@ -68,14 +72,14 @@
       >
         <span class="listing-section-nav__where">
           <span class="listing-section-nav__count">
-            {{ label }} ·
-            {{
+            <span>{{ label }}</span> ·
+            <span>{{
               active
-                ? t('count', { n: current + 1, total: items.length })
-                : t('total', { total: items.length })
-            }}
+                ? t('sectionNav.count', { n: current + 1, total: items.length })
+                : t('sectionNav.total', { total: items.length })
+            }}</span>
           </span>
-          <strong>{{ active?.label ?? t('choose') }}</strong>
+          <strong>{{ active?.label ?? t('sectionNav.choose') }}</strong>
         </span>
       </VBtn>
       <VBtn
@@ -83,7 +87,7 @@
         icon="mdi-arrow-down"
         variant="text"
         class="listing-section-nav__next"
-        :aria-label="t('next', { label: next.label })"
+        :aria-label="t('sectionNav.next', { label: next.label })"
         data-testid="section-nav-next"
         @click="go(next)"
       />
@@ -100,7 +104,7 @@
         <DialogHeader
           :title="label"
           :title-id="titleId"
-          :close-label="t('close')"
+          :close-label="t('sectionNav.close')"
           class="listing-section-nav__head"
           @close="open = false"
         />
@@ -115,7 +119,9 @@
             >
               {{ topLabel }}
               <template #append>
-                <span v-if="current < 0" class="listing-section-nav__here">{{ t('here') }}</span>
+                <span v-if="current < 0" class="listing-section-nav__here">{{
+                  t('sectionNav.here')
+                }}</span>
               </template>
             </RowItem>
             <RowItem
@@ -131,7 +137,7 @@
               <template v-if="item.note" #subtitle>{{ item.note }}</template>
               <template #append>
                 <span v-if="index === current" class="listing-section-nav__here">{{
-                  t('here')
+                  t('sectionNav.here')
                 }}</span>
               </template>
             </RowItem>
@@ -145,10 +151,9 @@
 <script setup lang="ts">
 import { VBottomSheet, VDialog } from 'vuetify/components'
 import type { ListingSection } from '~/utils/listingSections'
-import { holdScrollAt } from '~/utils/anchorHold'
+import { holdLandingAt, holdScrollAt } from '~/utils/anchorHold'
 import { whenScrollUnblocked } from '~/utils/overlayScroll'
 import { scrollToPageTop } from '~/utils/paginationScroll'
-import { sectionNavMessages } from '~/utils/sectionNavMessages'
 
 const props = defineProps<{
   items: readonly ListingSection[]
@@ -157,7 +162,8 @@ const props = defineProps<{
   topLabel?: string
 }>()
 
-const { t } = useI18n({ useScope: 'local', messages: sectionNavMessages })
+const { t } = useI18n()
+const nuxtApp = useNuxtApp()
 const route = useRoute()
 const router = useRouter()
 const titleId = useId()
@@ -177,7 +183,7 @@ function show(dialog: boolean) {
 
 const track = ref<HTMLElement | null>(null)
 const { overflows, measure, reveal, edgeFade } = useScrollEdges(track)
-const { current } = useCurrentSection(() => props.items)
+const { current, aim, release } = useCurrentSection(() => props.items)
 const active = computed(() => props.items[current.value] ?? null)
 const next = computed(() => props.items[current.value + 1] ?? null)
 
@@ -185,6 +191,8 @@ const next = computed(() => props.items[current.value + 1] ?? null)
 watch(current, index => {
   reveal(track.value?.children[Math.max(index, 0)] as HTMLElement | undefined)
 })
+// Una entrada que llega tarde cambia lo que mide la fila, no la caja que la contiene.
+watch(() => props.items, measure, { flush: 'post' })
 
 /** Un salto ya puso el foco en la sección: al terminar de cerrarse la lista no vuelve al botón. */
 let jumped = false
@@ -193,23 +201,29 @@ function restoreFocus() {
   jumped = false
 }
 
+let turn = 0
 let cancelJump: (() => void)[] = []
 function dropJump() {
   cancelJump.forEach(cancel => cancel())
   cancelJump = []
 }
 async function go(item: ListingSection | null) {
+  const mine = ++turn
+  dropJump()
+  aim(item ? props.items.indexOf(item) : -1)
   jumped = open.value
   open.value = false
   // El router espera a que la lista saque su entrada del historial (composables/useOverlayHistory.ts).
   await router.replace({ query: route.query, hash: item?.href ?? '' })
-  dropJump()
+  // Otro toque mientras tanto: manda el último.
+  if (mine !== turn) return
   // Y se vuelve a ubicar acá: con el mismo `#ancla` de antes el router no mueve nada.
   const stopWaiting = whenScrollUnblocked(() => {
+    release()
     if (!item) return scrollToPageTop()
     const target = document.getElementById(item.href.slice(1))
     if (!target) return
-    cancelJump.push(holdScrollAt(target))
+    cancelJump.push(holdScrollAt(() => target))
     // El teclado y el lector de pantalla siguen desde la sección, no desde el índice. Sin contorno:
     // no es un control, y el índice ya marca dónde se está.
     target.tabIndex = -1
@@ -218,6 +232,17 @@ async function go(item: ListingSection | null) {
   })
   cancelJump.push(stopWaiting)
 }
+
+// Cada salto deja su `#ancla` en la dirección, así que un enlace compartido abre ahí.
+onMounted(() => {
+  const { hash } = route
+  if (!hash || !nuxtApp.isHydrating) return
+  cancelJump.push(
+    holdLandingAt(() =>
+      props.items.some(item => item.href === hash) ? document.getElementById(hash.slice(1)) : null
+    )
+  )
+})
 onBeforeUnmount(dropJump)
 </script>
 
