@@ -11,6 +11,7 @@ import {
   type PcOfferFacts,
   type PcRole,
   type PcStoredOffer,
+  type PcUsPrice,
 } from '../../utils/pcBuilder'
 
 export const PC_FIXTURE_DAY = '2026-12-23T18:00:00.000Z'
@@ -224,6 +225,38 @@ export const PC_FIXTURE_OFFERS: PcStoredOffer[] = [
   offer('zonic-psu-650', 'psu', 'psu:650', 'Fuente 650 W', 85, { watts: 650, certified: true }),
   offer('zonic-case', 'case', 'case:basico', 'Gabinete', 45, {}),
 ]
+
+const abroad = (
+  slug: string,
+  label: string,
+  usd: number,
+  over: Partial<PcUsPrice> = {}
+): PcUsPrice => ({
+  slug,
+  role: slug.split(':')[0] as PcRole,
+  label,
+  store: 'amazon',
+  condition: 'new',
+  usd,
+  medianUsd: usd * 1.1,
+  n: 8,
+  title: `${label} (US)`,
+  url: `https://www.amazon.com/dp/${slug.replace(/\W/g, '').toUpperCase()}`,
+  image: null,
+  day: '2026-12-22',
+  ...over,
+})
+/** Lo que sale en EE.UU. (`sync_computadoras_eeuu.ts`). */
+export const PC_FIXTURE_US: PcUsPrice[] = [
+  abroad('cpu:ryzen-5-5600', 'AMD Ryzen 5 5600', 95, {
+    store: 'ebay',
+    condition: 'used',
+    url: 'https://www.ebay.com/sch/i.html?_nkw=AMD%20Ryzen%205%205600',
+  }),
+  abroad('storage:nvme:1000', 'SSD NVMe 1 TB', 80),
+  abroad('gpu:rtx-4060', 'NVIDIA RTX 4060', 300),
+]
+
 const byId = new Map(PC_FIXTURE_OFFERS.map(row => [row.id, row]))
 
 function build(score: number, ids: string[]): PcBuild {

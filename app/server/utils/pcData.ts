@@ -8,10 +8,12 @@ import { ComputerMetaModel } from '../models/ComputerMeta'
 import { ComputerPartOfferModel } from '../models/ComputerPartOffer'
 import type { PcAnalysis } from '../../utils/pcAnalysis'
 import {
+  PC_ABROAD_ID,
   PC_ANALYSIS_ID,
   PC_BUILDS_ID,
   type PcBuildGrid,
   type PcStoredOffer,
+  type PcUsPrice,
 } from '../../utils/pcBuilder'
 import { pcWithFacts } from '../../utils/pcOffers'
 import { readComputerPreview } from './computadorasPreview'
@@ -20,36 +22,41 @@ import { connectDb } from './db'
 const TTL_MS = 5 * 60_000
 /** Una oferta que nadie volvió a ver en estos días no se muestra, aunque el job se haya frenado. */
 const FRESH_DAYS = 5
+/** Un precio de EE.UU. se relee cada 4 u 8 días. */
+const ABROAD_FRESH_DAYS = 14
+const dayAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10)
 
 export interface PcData {
   generatedAt: string
   offers: PcStoredOffer[]
   grid: PcBuildGrid | null
   analysis: PcAnalysis | null
+  abroad: PcUsPrice[]
 }
 
 const bundle = (
   offers: PcStoredOffer[],
   grid: PcBuildGrid | null,
-  analysis: PcAnalysis | null
+  analysis: PcAnalysis | null,
+  abroad: readonly PcUsPrice[]
 ): PcData => ({
   generatedAt: grid?.generatedAt ?? analysis?.generatedAt ?? '',
   offers,
   grid,
   analysis,
+  abroad: abroad.filter(row => row.day >= dayAgo(ABROAD_FRESH_DAYS)),
 })
 
 async function readPcData(): Promise<PcData> {
   const file = await readComputerPreview()
-  if (file) return bundle(file.partOffers, file.builds, file.analysis)
+  if (file) return bundle(file.partOffers, file.builds, file.analysis, file.abroad)
   await connectDb()
-  const since = new Date(Date.now() - FRESH_DAYS * 86_400_000).toISOString().slice(0, 10)
   const [offers, metas] = await Promise.all([
-    ComputerPartOfferModel.find({ lastSeen: { $gte: since } })
+    ComputerPartOfferModel.find({ lastSeen: { $gte: dayAgo(FRESH_DAYS) } })
       .select({ _id: 0, __v: 0 })
       .maxTimeMS(10_000)
       .lean(),
-    ComputerMetaModel.find({ key: { $in: [PC_BUILDS_ID, PC_ANALYSIS_ID] } })
+    ComputerMetaModel.find({ key: { $in: [PC_BUILDS_ID, PC_ANALYSIS_ID, PC_ABROAD_ID] } })
       .select({ _id: 0, key: 1, meta: 1 })
       .maxTimeMS(5_000)
       .lean(),
@@ -60,7 +67,8 @@ async function readPcData(): Promise<PcData> {
   return bundle(
     pcWithFacts(offers as unknown as PcStoredOffer[]),
     meta(PC_BUILDS_ID) as PcBuildGrid | null,
-    meta(PC_ANALYSIS_ID) as PcAnalysis | null
+    meta(PC_ANALYSIS_ID) as PcAnalysis | null,
+    (meta(PC_ABROAD_ID) as { prices?: PcUsPrice[] } | null)?.prices ?? []
   )
 }
 

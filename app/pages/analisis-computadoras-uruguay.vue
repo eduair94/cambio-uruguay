@@ -133,6 +133,30 @@ Todo lo calcula sync_computadoras.ts (`classes/computadoras/analysis.ts`); acá 
       </PageSection>
 
       <PageSection
+        v-if="payload.abroad.length"
+        id="traer-de-eeuu"
+        title="¿Conviene traer la pieza de EE.UU.?"
+        :intro="`Cada pieza traída sola por courier, contra la más barata del mismo estado acá. Hoy sale menos traer ${worthBringing} de ${payload.abroad.length}.`"
+        :note="`«Puesta acá» suma el impuesto de venta de Florida, el flete y, si la factura pasa de US$ ${USA_IVA_EXEMPTION_USD}, el IVA. Cuenta con que te quede franquicia: son ${FRANCHISE_MAX_SHIPMENTS} envíos y US$ ${FRANCHISE_ANNUAL_USD} por año. Lo de eBay va como usado.`"
+      >
+        <DataTableTools
+          :headers="IMPORT_HEADERS"
+          :items="payload.abroad"
+          noun="piezas"
+          label="las piezas de EE.UU."
+        >
+          <template #item.label="{ item }">
+            <a class="cu-link cu-target" :href="item.url" target="_blank" rel="nofollow noopener">
+              {{ item.label }}
+            </a>
+          </template>
+        </DataTableTools>
+        <VBtn :to="localePath(PC_BUILDER_PATH)" color="primary" variant="tonal">
+          Ver qué combinación conviene en tu armado
+        </VBtn>
+      </PageSection>
+
+      <PageSection
         v-if="analysis.trend"
         id="precios"
         title="¿Los precios suben o bajan?"
@@ -202,6 +226,11 @@ import {
   computerUsd,
 } from '~/utils/computadoras'
 import {
+  FRANCHISE_ANNUAL_USD,
+  FRANCHISE_MAX_SHIPMENTS,
+  USA_IVA_EXEMPTION_USD,
+} from '~/utils/importRules'
+import {
   pcAnalysisFaq,
   pcFindings,
   pcPct,
@@ -220,6 +249,7 @@ import {
   PC_ROLE_LABEL,
   PC_ROLE_PLURAL,
 } from '~/utils/pcBuilder'
+import { pcUsWhere, type PcImportRow } from '~/utils/pcImport'
 import { pcOffersOf } from '~/utils/pcOffers'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 import type { DataTableToolsHeader } from '~/utils/tableTools'
@@ -229,7 +259,7 @@ const { data, refresh } = await useAsyncData('analisis-computadoras', () =>
   $fetch<PcAnalysisResponse>('/api/computadoras/analisis')
 )
 const payload = computed<PcAnalysisResponse>(
-  () => data.value ?? { status: 'unavailable', analysis: null }
+  () => data.value ?? { status: 'unavailable', analysis: null, abroad: [] }
 )
 const analysis = computed(() => payload.value.analysis)
 const readAt = computed(() => computerLongDate(analysis.value?.generatedAt))
@@ -340,6 +370,41 @@ const SAVING_HEADERS: DataTableToolsHeader<PcSavingRow>[] = [
     filterable: false,
     text: row => `${row.savingPct} % (${computerUsd(row.savingUsd)})`,
     sortValue: row => row.savingPct,
+  },
+]
+
+const worthBringing = computed(() => payload.value.abroad.filter(row => row.savingUsd > 0).length)
+const IMPORT_HEADERS: DataTableToolsHeader<PcImportRow>[] = [
+  { key: 'label', title: 'Pieza' },
+  { key: 'role', title: 'Rubro', text: row => PC_ROLE_LABEL[row.role] },
+  { key: 'condition', title: 'Dónde', text: pcUsWhere },
+  {
+    key: 'usUsd',
+    title: 'Allá',
+    align: 'end',
+    filterable: false,
+    text: row => computerUsd(row.usUsd),
+  },
+  {
+    key: 'landedUsd',
+    title: 'Puesta acá',
+    align: 'end',
+    filterable: false,
+    text: row => `${computerUsd(row.landedUsd)}${row.taxFree ? '' : ' con IVA'}`,
+  },
+  {
+    key: 'localUsd',
+    title: 'Comprada acá',
+    align: 'end',
+    filterable: false,
+    text: row => computerUsd(row.localUsd),
+  },
+  {
+    key: 'savingUsd',
+    title: 'Diferencia',
+    align: 'end',
+    filterable: false,
+    text: row => `${computerUsd(Math.abs(row.savingUsd))} ${row.savingUsd >= 0 ? 'menos' : 'más'}`,
   },
 ]
 

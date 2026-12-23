@@ -10,6 +10,7 @@ import {
   type PcRole,
   type PcStatus,
 } from './pcBuilder'
+import type { PcImportRow } from './pcImport'
 
 export interface PcSavingRow {
   slug: string
@@ -80,6 +81,8 @@ export interface PcAnalysis {
 export interface PcAnalysisResponse {
   status: PcStatus
   analysis: PcAnalysis | null
+  /** Qué pieza conviene traer de EE.UU.; vacío si no se leyeron los precios de allá. */
+  abroad: PcImportRow[]
 }
 
 /** Por debajo de esto, una placa o un procesador es barato por punto pero no sirve para lo que se busca. */

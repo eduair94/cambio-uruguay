@@ -1,14 +1,38 @@
 <!-- Una pieza del armado: la oferta elegida, o por qué no hace falta, o que falta. -->
 <template>
   <article class="cu-surface pc-slot" :data-testid="`pc-slot-${role}`">
-    <PcOfferSummary v-if="piece" :offer="piece.offer">
+    <PcOfferSummary v-if="piece" :offer="piece.offer" :bare="piece.owned || !!brought">
       <template #lead>
         <p class="cu-eyebrow pc-slot__role">{{ PC_ROLE_LABEL[role] }}</p>
       </template>
       <template v-if="piece.owned" #price>Ya la tenés</template>
+      <template v-else-if="brought" #price>
+        {{ computerUsd(brought.usd) }}
+        <span class="text-body-2 text-medium-emphasis">en EE.UU.</span>
+      </template>
+      <p v-if="brought" class="pc-slot__us">
+        {{ brought.condition === 'new' ? 'Nuevo' : 'Usado' }} en {{ PC_US_STORE[brought.store] }}.
+        El flete y los impuestos están en el total.
+      </p>
+      <p v-else-if="cheaper" class="pc-slot__us">
+        En EE.UU.: {{ computerUsd(cheaper.usd) }}, {{ pcUsWhere(cheaper) }}, sin envío
+      </p>
       <template #actions>
         <VBtn
-          v-if="target && !piece.owned"
+          v-if="brought"
+          :href="brought.url"
+          target="_blank"
+          rel="nofollow noopener"
+          size="small"
+          variant="flat"
+          color="primary"
+          append-icon="mdi-open-in-new"
+          @click="emit('visit')"
+        >
+          Ver en {{ PC_US_STORE[brought.store] }}
+        </VBtn>
+        <VBtn
+          v-else-if="target && !piece.owned"
           :to="target.to ? localePath(target.to) : undefined"
           :href="target.href ?? undefined"
           target="_blank"
@@ -74,6 +98,8 @@
 
 <script setup lang="ts">
 import { PC_ROLE_LABEL, type PcRole, type PcSlot } from '~/utils/pcBuilder'
+import { computerUsd } from '~/utils/computadoras'
+import { PC_US_STORE, pcUsWhere } from '~/utils/pcImport'
 import { pcOfferTarget } from '~/utils/pcOffers'
 
 const props = defineProps<{
@@ -87,6 +113,12 @@ const emit = defineEmits<{ change: []; own: []; unown: []; drop: []; visit: [] }
 
 const localePath = useLocalePath()
 const target = computed(() => props.piece && pcOfferTarget(props.piece.offer))
+const brought = computed(() => (props.piece?.brought ? props.piece.us : undefined))
+/** Se nombra sólo si allá sale bastante menos: con el envío, una diferencia chica no es nada. */
+const cheaper = computed(() => {
+  const { us, offer, owned } = props.piece ?? {}
+  return us && offer && !owned && us.usd < offer.priceUsd * 0.85 ? us : undefined
+})
 const MISSING = 'Falta elegir esta pieza.'
 const NOT_NEEDED: Partial<Record<PcRole, string>> = {
   cooler: 'Viene con el procesador.',
@@ -101,6 +133,12 @@ const NOT_NEEDED: Partial<Record<PcRole, string>> = {
 .pc-slot__role,
 .pc-slot__text {
   margin: 0;
+}
+.pc-slot__us {
+  margin: 0;
+  font-size: var(--cu-font-meta);
+  font-weight: 600;
+  line-height: 1.35;
 }
 .pc-slot__empty {
   display: grid;

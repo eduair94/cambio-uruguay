@@ -5,7 +5,7 @@ import type {
   ComputerPublicPart,
 } from '../../utils/computadorasPublic'
 import type { PcAnalysis } from '../../utils/pcAnalysis'
-import type { PcBuildGrid, PcStoredOffer } from '../../utils/pcBuilder'
+import type { PcBuildGrid, PcStoredOffer, PcUsPrice } from '../../utils/pcBuilder'
 
 /** Lo que escribe `sync_computadoras.ts --dry-run --json=<archivo>`. */
 export interface ComputerPreviewFile {
@@ -18,6 +18,8 @@ export interface ComputerPreviewFile {
   partOffers: PcStoredOffer[]
   builds: PcBuildGrid | null
   analysis: PcAnalysis | null
+  /** Los precios de EE.UU. (otro job: `sync_computadoras_eeuu.ts`). */
+  abroad: PcUsPrice[]
 }
 
 /**
@@ -42,6 +44,7 @@ export async function readComputerPreview(): Promise<ComputerPreviewFile | null>
     partOffers: Array.isArray(file?.partOffers) ? file.partOffers : [],
     builds: file?.builds ?? null,
     analysis: file?.analysis ?? null,
+    abroad: Array.isArray(file?.abroad) ? file.abroad : [],
   }
 }
 

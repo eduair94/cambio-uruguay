@@ -141,6 +141,7 @@ describe('los pasos del lector', () => {
         presupuesto: '-5',
         piezas: '<script>,A B,ok-pieza',
         tengo: 'gpu:rtx-3060,otra:cosa',
+        traer: 'cpu,otra',
       })
     ).toEqual({
       uso: 'juegos',
@@ -148,6 +149,7 @@ describe('los pasos del lector', () => {
       presupuesto: 300,
       piezas: ['ok-pieza'],
       tengo: ['gpu:rtx-3060'],
+      traer: ['cpu'],
     })
   })
 })

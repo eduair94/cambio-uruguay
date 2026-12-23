@@ -4,8 +4,10 @@
 // un puntaje distinto al tocar «Cambiar» sin cambiar nada.
 import { describe, expect, it } from "vitest";
 import * as app from "../../app/utils/pcBuilder";
+import { PC_IMPORT_KG } from "../../app/utils/pcImport";
 import { BUILD_BUDGETS, BUILD_MODES, BUILD_USES, buildGrid, GPU_SUPPORTED_FROM, HUNGRY_CPU_WATTS } from "../../classes/computadoras/builds";
-import { BUILD_GRID_ID, PARTS_ANALYSIS_ID } from "../../classes/computadoras/types";
+import { ABROAD_ROLES } from "../../classes/computadoras/abroad";
+import { ABROAD_ID, BUILD_GRID_ID, PARTS_ANALYSIS_ID } from "../../classes/computadoras/types";
 import { offerId, readOffers } from "../../classes/computadoras/offers";
 import { machineIndexOf, PERFORMANCE_WEIGHTS, ramIndex } from "../../classes/computadoras/performance";
 import type { Drive, PartOffer } from "../../classes/computadoras/types";
@@ -18,6 +20,9 @@ describe("el armador del sitio es espejo del job", () => {
     expect([...app.PC_MODES].sort()).toEqual([...BUILD_MODES].sort());
     expect(app.PC_BUILDS_ID).toBe(BUILD_GRID_ID);
     expect(app.PC_ANALYSIS_ID).toBe(PARTS_ANALYSIS_ID);
+    expect(app.PC_ABROAD_ID).toBe(ABROAD_ID);
+    // Sólo se compara lo que se puede traer: una pieza sin peso no entraría nunca en un paquete.
+    expect(Object.keys(PC_IMPORT_KG).sort()).toEqual([...ABROAD_ROLES].sort());
     expect(app.PC_HUNGRY_CPU_WATTS).toBe(HUNGRY_CPU_WATTS);
     expect(app.PC_GPU_SUPPORTED_FROM).toBe(GPU_SUPPORTED_FROM);
   });
