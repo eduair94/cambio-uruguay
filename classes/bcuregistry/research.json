@@ -335,7 +335,7 @@
       "ratesUrl": "https://www.gales.com.uy/",
       "status": "operating",
       "checkedAt": "2026-12-23",
-      "notes": "Publica su pizarra en la web (origen `gales`). Su página de sucursales (23/12/2026) lista la 11, Yaguarón (18 de Julio 1297), y la 16, MAPI (25 de Mayo 266), igual que el BCU; Google Maps muestra la del MAPI.",
+      "notes": "Publica su pizarra en la web (origen `gales`). Su página de sucursales (23/12/2026) lista la 11, Yaguarón (18 de Julio 1297), y la 16, MAPI (25 de Mayo 266), igual que el BCU; Google Maps muestra la del MAPI. La 15, en el Hipódromo de Maroñas, sólo opera cuando hay eventos, según la web.",
       "pins": {
         "11": {
           "lat": -34.9055136,
@@ -347,6 +347,12 @@
           "lat": -34.907451,
           "lng": -56.2102272,
           "source": "https://www.google.com/maps/place/GALES+SERVICIOS+FINANCIEROS/@-34.907451,-56.2102272,17z",
+          "checkedAt": "2026-12-23"
+        },
+        "17": {
+          "lat": -34.8905846,
+          "lng": -56.0553743,
+          "source": "https://www.google.com/maps/place/Sofitel+Montevideo+Casino+Carrasco+and+Spa/@-34.8905846,-56.0553743,17z",
           "checkedAt": "2026-12-23"
         }
       }
