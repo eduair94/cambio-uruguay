@@ -80,7 +80,7 @@
         />
       </div>
 
-      <div class="casas-count-row">
+      <div id="casas-resultados" class="casas-count-row">
         <span class="casas-count" data-testid="casas-count">
           {{ visibleRows.length === 1 ? c.resultCountOne : fmtCount(visibleRows.length) }}
         </span>
@@ -869,6 +869,10 @@ watch(mdAndUp, wide => {
   if (wide) filtersOpen.value = false
 })
 
+// The key comes from the URL, not from the refs: `selectedDept` also resolves by itself when the
+// houses arrive, and that is not someone filtering.
+useScrollToResults(() => ['orden', 'tipo', 'dep'].map(queryString).join('|'), 'casas-resultados')
+
 const onSortChange = (value: SortKey) => {
   sortBy.value = value
   syncQuery()
@@ -1406,6 +1410,7 @@ useHead(() => ({
 }
 
 .casas-count-row {
+  scroll-margin-top: 84px;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;

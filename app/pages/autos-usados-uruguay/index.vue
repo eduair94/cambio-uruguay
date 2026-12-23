@@ -650,13 +650,11 @@ const hybridInsurance = computed(() => {
 })
 
 /** «Usar en la lista», del desglose de una tarjeta: toda la lista con ese seguro y esos kilómetros. */
-async function applyCosts({ cover, km }: CarCostPreference) {
+function applyCosts({ cover, km }: CarCostPreference) {
   const next = { ...query.value, cover, costKm: km }
-  // Los mismos avisos en el mismo orden, con otra cifra: la persona sigue donde estaba.
-  if (!carCostsShapeList(next)) return update(next)
-  await update({ ...next, page: 1 })
-  // Al cerrarse, la hoja del desglose y la vista rápida devuelven el scroll que tenían: el salto va después.
-  requestAnimationFrame(() => scrollToPageTop('cars-results'))
+  // Los mismos avisos en el mismo orden, con otra cifra: la persona sigue donde estaba. Si el costo
+  // filtra u ordena es otra lista, y el feed sube a su comienzo (composables/useScrollToResults.ts).
+  update(carCostsShapeList(next) ? { ...next, page: 1 } : next)
 }
 
 /** Un atajo del bloque de mercado reemplaza los filtros, conserva el orden y sube a la lista. */

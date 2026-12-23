@@ -562,6 +562,8 @@ export function useInfiniteFeed<T>(options: InfiniteFeedOptions<T>) {
       schedule()
     }
   )
+  // Filtrar u ordenar con la lista recorrida: la búsqueda nueva se mira desde su primer aviso.
+  useScrollToResults(options.resetKey, options.anchorId, () => enabled.value)
   watch(active, on => {
     if (on) {
       const scrollY = restoreStored()

@@ -264,6 +264,7 @@ watch(
   },
   { deep: true }
 )
+useScrollToResults(() => JSON.stringify(desarmaderosQueryFromState(state)), 'directorio')
 const visible = computed(() => results.value.slice(0, limit.value))
 const resultsLabel = computed(
   () =>

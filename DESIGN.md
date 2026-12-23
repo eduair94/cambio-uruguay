@@ -922,6 +922,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A price-catalog page (header, sections, guide)   | `app/components/equipar/catalogPage.css` + `app/components/movilidad/hubPage.css`, as scoped src | `catalogPageShell.test.ts`    |
 | No results; still loading                        | `<EmptyResults>`; `<LoadingState>`                                          | —                             |
 | A directory's results while a search loads       | `directory/ResultsLoading`; first load, `directory/ListingSkeleton`         | `resultsLoading.test.ts`      |
+| A list that goes back to its first result when it is filtered or sorted | `useInfiniteFeed` does it; a list without the feed calls `useScrollToResults` | `useScrollToResults.test.ts` |
 | A calculator or tool page                        | `<ToolShell>`                                                               | —                             |
 | The share button of a page's head                | `<ShareButtons corner>`, or the `share` slot of the head component          | `shareCorner.test.ts`         |
 | The site's own short video of a page (the hook)  | `<OwnVideoHook>` + its row in `app/utils/ownVideos.ts`                      | `ownVideos.test.ts`           |

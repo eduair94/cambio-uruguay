@@ -224,6 +224,10 @@ onBeforeUnmount(() => {
 const rubroLinks = computed(() =>
   emprendimientoRubrosConCuentas(props.response.facets, props.rubro)
 )
+useScrollToResults(
+  () => JSON.stringify(emprendimientosQuery({ ...props.state, pagina: 1 }, true)),
+  'todos'
+)
 function rubroHref(slug: string | null) {
   const query = emprendimientosQuery(
     { ...props.state, rubro: null, pagina: 1, orden: props.state.orden },
@@ -384,6 +388,7 @@ async function azar() {
   margin-top: 12px;
 }
 .emp-dir__all {
+  scroll-margin-top: 84px;
   display: grid;
   gap: 12px;
 }
