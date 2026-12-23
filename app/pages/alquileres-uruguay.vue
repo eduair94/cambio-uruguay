@@ -9,7 +9,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
 <template>
   <VContainer class="rentals pt-1 pt-sm-4" :class="{ 'rentals--mobile': smAndDown }">
     <VBreadcrumbs :items="breadcrumbs" density="compact" class="rentals-breadcrumbs px-0 py-1" />
-    <div class="rentals-workspace cu-listing">
+    <div class="rentals-workspace cu-listing" :class="{ 'is-searching': filterChips.length }">
       <header class="rentals-head">
         <h1 class="cu-section-title">{{ t('title') }}</h1>
         <p class="rentals-lead">{{ t('subtitle') }}</p>
@@ -81,6 +81,14 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             @click="openMobileFilters"
             >{{ filtersLabel }}</VBtn
           >
+          <!-- La IA también en la barra pegajosa: la tarjeta va después del primer aviso, y quien no
+               baja no sabía que existe (pedido del dueño, 22/12/2026). -->
+          <AssistantCta
+            topic="alquiler"
+            :filters="filterChips.map(chip => chip.label)"
+            compact
+            class="rentals-mobile-bar__assistant"
+          />
           <VBtn
             variant="text"
             :icon="view === 'lista' ? 'mdi-map-marker-outline' : 'mdi-view-grid-outline'"
@@ -120,25 +128,17 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             </VList>
           </VMenu>
         </div>
-        <div
+        <DirectoryFilterChips
           v-if="filterChips.length"
           class="rentals-chips"
-          role="group"
-          :aria-label="t('activeFilters')"
-        >
-          <VChip
-            v-for="chip in filterChips"
-            :key="chip.key"
-            closable
-            variant="tonal"
-            color="primary"
-            :close-label="t('remove', { name: chip.label })"
-            :translate="chip.verbatim ? 'no' : undefined"
-            @click:close="removeFilter(chip.keys)"
-            >{{ chip.label }}</VChip
-          >
-          <VBtn variant="text" size="small" @click="clearFilters">{{ t('reset') }}</VBtn>
-        </div>
+          :chips="filterChips"
+          :group-label="t('activeFilters')"
+          :clear-label="t('reset')"
+          :remove-label="name => t('remove', { name })"
+          :more-label="n => t('moreFilters', { n })"
+          @remove="chip => removeFilter(chip.keys)"
+          @clear="clearFilters"
+        />
         <div v-if="!smAndDown" class="rentals-tools">
           <RentalAlertButton v-if="!smAndDown" kind="rental-search" :filters="{ ...query }" />
           <VBtn
@@ -204,10 +204,14 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               <p v-if="medianUyu && !pending">
                 {{ t('typical', { price: rentalMoney(medianUyu, 'UYU', locale) }) }}
               </p>
-              <p v-if="query.sort === 'total'">{{ t('totalSortHint') }}</p>
-              <p v-if="query.sort === 'distancia'">{{ t('distanceSortHint') }}</p>
-              <p v-if="query.sort === 'precio-m2'">{{ t('pricePerM2SortHint') }}</p>
-              <p v-if="query.sort === 'baja'">{{ t('dropSortHint') }}</p>
+              <!-- Por distancia, el renglón del punto (abajo) ya lo dice y cada tarjeta sin ubicación
+                   lo avisa: en el teléfono la frase sobra y empuja el primer aviso. -->
+              <p
+                v-if="sortHint"
+                :class="{ 'rentals-summary__distance-hint': query.sort === 'distancia' }"
+              >
+                {{ sortHint }}
+              </p>
               <!-- «Sin muebles» y «Amueblado» sólo cuentan los avisos que LO DICEN (la ausencia no es
                    un «sin muebles»), así que de 2.673 apartamentos quedaban 11 y la persona se iba
                    sin saber por qué (Clarity 1y2bher, 21/12/2026). Se dice acá, junto al número, y se
@@ -254,22 +258,36 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             >
           </div>
           <div v-if="referencePoint" class="rentals-reference" data-testid="rental-reference">
+            <VIcon icon="mdi-map-marker-distance" size="20" aria-hidden="true" />
             <!-- The label can be the visitor's own address, like the input it came from
                  (ReferenceAddress): kept out of session recordings. -->
-            <p v-if="query.refLabel" data-clarity-mask="true">
-              <strong>{{ query.refLabel }}</strong>
+            <p>
+              {{ t('straightLineFrom') }}
+              <!-- En el teléfono alcanza con «en línea recta»: la aclaración era un tercer renglón. -->
+              <strong data-clarity-mask="true">{{ query.refLabel || t('chosenPoint') }}</strong
+              ><span class="d-none d-md-inline">{{ t('notStreetRoutes') }}</span>
             </p>
-            <p>{{ t('distanceHint') }}</p>
-            <div class="rentals-reference__actions">
-              <VBtn
-                variant="text"
-                prepend-icon="mdi-map-marker-outline"
-                @click="startPointSelection"
-              >
-                {{ t('changePoint') }}
-              </VBtn>
-              <VBtn variant="text" @click="removeReference">{{ t('removePoint') }}</VBtn>
-            </div>
+            <VBtn
+              variant="text"
+              :icon="smAndDown ? 'mdi-pencil-outline' : undefined"
+              :prepend-icon="smAndDown ? undefined : 'mdi-map-marker-outline'"
+              :aria-label="t('changePoint')"
+              :title="t('changePoint')"
+              @click="startPointSelection"
+              ><VIcon v-if="smAndDown" icon="mdi-pencil-outline" /><template v-else>{{
+                t('changePoint')
+              }}</template></VBtn
+            >
+            <VBtn
+              variant="text"
+              :icon="smAndDown ? 'mdi-close' : undefined"
+              :aria-label="t('removePoint')"
+              :title="t('removePoint')"
+              @click="removeReference"
+              ><VIcon v-if="smAndDown" icon="mdi-close" /><template v-else>{{
+                t('removePoint')
+              }}</template></VBtn
+            >
           </div>
           <!-- En la lista, la carga la dibuja ResultsLoading sobre los avisos; acá sólo el mapa. -->
           <VProgressLinear
@@ -483,6 +501,14 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                   >{{ t(`quick-${key}`) }}</VChip
                 >
               </div>
+              <!-- Arriba de los avisos en escritorio, como en autos; en el teléfono, después del
+                   primero. La pregunta lleva los filtros, nunca la dirección de referencia. -->
+              <AssistantCta
+                v-if="items.length"
+                topic="alquiler"
+                :filters="filterChips.map(chip => chip.label)"
+                class="rentals-assistant"
+              />
               <FeedEdge :feed="feed" edge="top" />
               <!-- `--lead` y no `:first-of-type`: con "cargar más al bajar", el primer aviso del DOM
                  cambia cada vez que una página sale de la ventana y la fila de atajos saltaría. -->
@@ -571,14 +597,10 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               </div>
             </template>
           </FeedControls>
-          <!--
-            Después de los resultados y no antes: arriba, sus 160 px más el anuncio automático dejaban
-            el primer precio fuera de la primera pantalla en 320, 390 y 430 px (el e2e de
-            rentals-filter-experience lo fija). "¿No sabés cuál elegir?" es la pregunta de quien ya
-            miró la página. La pregunta lleva los filtros (chips), nunca la dirección de referencia.
-          -->
-          <!-- Con un error no hay lista y el CTA sigue al aviso: 16 px, el aire entre bloques. -->
+          <!-- Sin avisos a la vista (mapa, error o búsqueda vacía) la tarjeta de la IA queda acá.
+               Con un error sigue al aviso: 16 px, el aire entre bloques. -->
           <AssistantCta
+            v-if="view !== 'lista' || error || !items.length"
             topic="alquiler"
             :filters="filterChips.map(chip => chip.label)"
             :class="error ? 'mt-4' : 'mt-6'"
@@ -1012,9 +1034,19 @@ const coverageRows = computed<CoverageSource[]>(() =>
 const coverageNotes = computed(() =>
   [t('coverageScope'), usdUyu.value ? t('rate', { rate: rateLabel.value }) : ''].filter(Boolean)
 )
+const SORT_HINTS: Partial<Record<RentalQuery['sort'], string>> = {
+  total: 'totalSortHint',
+  distancia: 'distanceSortHint',
+  'precio-m2': 'pricePerM2SortHint',
+  baja: 'dropSortHint',
+}
 const sortItems = computed(() =>
   RENTAL_SORTS.map(option => ({ title: t(option.value), value: option.value }))
 )
+const sortHint = computed(() => {
+  const key = SORT_HINTS[query.value.sort]
+  return key ? t(key) : ''
+})
 const failedImages = reactive(new Set<string>())
 
 // Confirmed URL filters alone fetch results. Back/Forward restores the complete draft form.
@@ -1207,6 +1239,8 @@ const filterChips = computed(() => {
           : t('bedroomsAtLeast', { n: q.bedrooms }),
       ['bedrooms', 'bedroomsExact']
     )
+  // Etiquetas propias y no las del formulario: «Presupuesto mensual máximo ($): 35.000» se llevaba un
+  // renglón entero del teléfono.
   for (const [key, value] of Object.entries({
     bathrooms: q.bathrooms,
     areaMin: q.areaMin,
@@ -1216,7 +1250,7 @@ const filterChips = computed(() => {
     monthlyMax: q.monthlyMax,
     expensesMax: q.expensesMax,
   })) {
-    if (value !== null) add(key, `${t(key)}: ${numberFormat(value)}`)
+    if (value !== null) add(key, t(`chip-${key}`, { n: numberFormat(value) }))
   }
   for (const [key, active, label] of [
     ['pets', q.pets, 'pets'],
@@ -1963,7 +1997,10 @@ watch(
   /* Vuetify's default inline padding, not the bar's 10px: the prepend icon sits
      in a negative margin (height / -9) and at 10px it was 6px from the edge. */
   padding-inline: 16px;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
+}
+.rentals-mobile-bar :deep(.v-btn) {
+  text-transform: none;
   letter-spacing: 0;
 }
 .rentals-mobile-bar :deep(.rental-alert-trigger) {
@@ -2009,18 +2046,21 @@ watch(
   color: rgb(var(--v-theme-link));
   text-underline-offset: 3px;
 }
-.rentals-chips,
+.rentals-chips {
+  margin-top: 16px;
+}
 .rentals-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 16px;
-}
-.rentals-tools {
   margin: 8px 0 12px;
 }
 /* Fila de la grilla de avisos a todo el ancho, siempre la primera en escritorio. */
+.rentals-assistant {
+  grid-column: 1 / -1;
+  order: -1;
+}
 .rentals-quick {
   grid-column: 1 / -1;
   order: -1;
@@ -2031,7 +2071,6 @@ watch(
 @media (max-width: 959px) {
   .rentals-chips {
     margin-top: 8px;
-    gap: 4px;
   }
 
   .rentals-quick {
@@ -2062,36 +2101,6 @@ watch(
   }
   .rentals-quick .v-chip {
     flex: 0 0 auto;
-  }
-  .rentals-chips :deep(.v-chip) {
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 100%;
-    height: auto;
-    min-height: 44px;
-    padding-inline: 8px 0;
-    font-size: 0.8125rem;
-    font-weight: 500;
-  }
-  .rentals-chips :deep(.v-chip__content) {
-    min-width: 0;
-    padding-block: 4px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    line-height: 1.35;
-  }
-  .rentals-chips :deep(.v-chip__close) {
-    flex: 0 0 44px;
-    justify-content: center;
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
-    min-height: 44px;
-    margin-inline: 0;
-  }
-  .rentals-chips > .v-btn {
-    flex: none;
-    min-height: 44px;
   }
 }
 .rentals--mobile .rentals-toolbar {
@@ -2154,7 +2163,23 @@ watch(
   border-radius: 12px;
 }
 .rentals-reference {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 16px;
+}
+@media (max-width: 959px) {
+  .rentals-reference {
+    margin-bottom: 8px;
+  }
+}
+.rentals-reference p {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rentals-reference > :is(.v-btn, .v-icon) {
+  flex: none;
 }
 .rentals-reference p,
 .rentals-map__point-controls p {
@@ -2168,6 +2193,7 @@ watch(
   gap: 4px 8px;
   margin-top: 8px;
 }
+.rentals-reference .v-btn,
 .rentals-reference__actions .v-btn,
 .rentals-map__point-controls > .v-btn {
   min-height: 44px;
@@ -2408,9 +2434,39 @@ watch(
     flex: 1 1 auto;
     min-width: 0;
     justify-content: flex-start;
+    padding-inline: 12px;
+  }
+  .rentals-mobile-bar > .rentals-mobile-bar__assistant {
+    flex: 0 0 auto;
+    padding-inline: 12px;
+  }
+  /* Con filtros puestos la persona ya sabe dónde está: el copete le cede el lugar a los avisos. */
+  .is-searching .rentals-lead,
+  .rentals .rentals-summary__distance-hint {
+    display: none;
   }
   .rentals-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Hasta 400 px la barra no da para los dos textos con ícono: «IA» queda sola, y abajo de 360 se va
+   (la tarjeta de la IA sigue después del primer aviso). */
+@media (max-width: 399px) {
+  .rentals-mobile-bar {
+    gap: 4px;
+  }
+  .rentals-mobile-bar > .rentals-mobile-bar__assistant {
+    flex-basis: 44px;
+    padding-inline: 0;
+  }
+  .rentals-mobile-bar__assistant :deep(.v-btn__prepend),
+  .rentals-provenance :deep(.coverage-link .v-icon) {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .rentals-mobile-bar > .rentals-mobile-bar__assistant {
+    display: none;
   }
 }
 /* Teléfono: los atajos van después del primer aviso (una sola fila que se desliza): a 320×640 el

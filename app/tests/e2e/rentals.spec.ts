@@ -347,23 +347,39 @@ async function revealFilterGroup(field: Locator) {
   await expect(field).toBeVisible()
 }
 
-async function expectMobileChipTargets(buttons: Locator, width: number, horizontal = false) {
-  if (horizontal) {
-    // Applied filters intentionally share a horizontally scrollable row. Each
-    // removal target must still be reachable without widening the document.
-    await buttons.page().evaluate(() => window.scrollTo(0, 0))
-    for (const button of await buttons.all()) {
-      await button.click({ trial: true })
-      const box = (await button.boundingBox())!
-      expect(box.width).toBeGreaterThanOrEqual(44)
-      expect(box.height).toBeGreaterThanOrEqual(44)
-      await expectInsideViewport(button, buttons.page())
-    }
-    expect(
-      await buttons.page().evaluate(() => document.documentElement.scrollWidth <= innerWidth)
-    ).toBe(true)
-    return
+/**
+ * The applied filters above the results: 36px chips with 8px between rows, so each removal target
+ * sits 44px from the one above and below (DirectoryFilterChips). Five or more fold to three.
+ */
+async function expectAppliedChipTargets(page: Page) {
+  const buttons = page.locator('.rentals-chips .v-chip__close')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  const total = await buttons.count()
+  expect(total).toBeGreaterThan(0)
+  if (total >= 5) {
+    await expect(buttons.filter({ visible: true })).toHaveCount(3)
+    const more = page.getByTestId('filter-chips-more')
+    await expect(more).toHaveText(`+${total - 3}`)
+    await more.click()
+    await expect(more).toHaveCount(0)
   }
+  await expect(buttons.filter({ visible: true })).toHaveCount(total)
+  const boxes = []
+  for (const button of await buttons.all()) {
+    await button.click({ trial: true })
+    const box = (await button.boundingBox())!
+    expect(box.width).toBeGreaterThanOrEqual(36)
+    expect(box.height).toBeGreaterThanOrEqual(36)
+    boxes.push({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
+  }
+  boxes.forEach((box, index) => {
+    for (const other of boxes.slice(index + 1))
+      expect(Math.hypot(box.x - other.x, box.y - other.y)).toBeGreaterThanOrEqual(43.5)
+  })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+}
+
+async function expectMobileChipTargets(buttons: Locator, width: number) {
   const boxes = await buttons.evaluateAll(elements =>
     elements.map(element => {
       const { left, right, top, bottom, width, height } = element.getBoundingClientRect()
@@ -1452,7 +1468,7 @@ test.describe('rental directory', () => {
       expect(listRequests.get(page)).toHaveLength(requestsBeforeEditing + 1)
       expect(mapRequests.get(page)).toHaveLength(0)
       await expectInsideViewport(trigger, page)
-      await expectMobileChipTargets(page.locator('.rentals-chips .v-chip__close'), width, true)
+      await expectAppliedChipTargets(page)
 
       const appliedUrl = page.url()
       await openMobileFilters(page)
@@ -1671,7 +1687,13 @@ test.describe('rental directory', () => {
         }
       ).__vue_app__.config.globalProperties.$router.push({
         path: '/alquileres-uruguay',
-        query: { department: 'Montevideo', monthlyMax: '35000' },
+        query: {
+          department: 'Montevideo',
+          monthlyMax: '35000',
+          expensesMax: '9000',
+          areaMin: '20',
+          pets: '1',
+        },
       })
     )
     await expect(page).toHaveURL(/department=Montevideo/)
@@ -1688,9 +1710,9 @@ test.describe('rental directory', () => {
     await expect(page.locator('.locations-map-frame')).toHaveClass(
       /locations-map-frame--fullscreen/
     )
-    // A long filter stays on one line and the row slides: wrapped, the bar grew over the map.
+    // Every filter stays on one line and the row slides: wrapped, the bar grew over the map.
     const bar = page.getByTestId('rental-map-bar')
-    const budget = bar.locator('.v-chip', { hasText: 'Presupuesto mensual máximo' })
+    const budget = bar.locator('.v-chip', { hasText: 'Total hasta $ 35.000' })
     await expect(budget).toBeVisible()
     expect((await budget.boundingBox())!.height).toBeLessThan(40)
     expect(

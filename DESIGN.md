@@ -911,6 +911,8 @@ and one had already lost the rule that kept its source line at the foot.
 | Following one advert until it sells              | `directory/WatchSaleButton` (opens the alert dialog; kind `listing-watch`)  | `watchSaleButton.test.ts`     |
 | Where a directory’s listings come from           | `directory/CoverageLink` + `directory/CoverageDialog` (popup, never a jump) | `coveragePopup.test.ts`       |
 | The bar of a full-screen map                     | `directory/MapBar` (filters, count, chips, way to the list)                 | `rentalsMap.test.ts`          |
+| The filters applied to a list, with their crosses | `directory/FilterChips` (36px on a phone, folds from five)                    | `rentals.spec.ts` (e2e)       |
+| «Ask the AI» on a directory                      | `<AssistantCta>` near the first listing; `compact` in the phone bar         | `assistantPrompt.test.ts`     |
 | The panel of a map’s selected point              | `map/DetailPanel` (side panel; a sheet on a phone; or docked)               | —                             |
 | How a full-screen map is controlled              | `map/ControlsLegend` (gestures at the bottom; the «tap to place» prompt)    | `mapControlsLegend.test.ts`   |
 | A menu of the site (topics, key pages)           | `<NavMoreMenu>` / `<MobileNavList>` over `app/utils/sectionPicks.ts`        | `sectionPicks.test.ts`        |

@@ -1,5 +1,10 @@
 <template>
-  <section class="assistant-cta" :aria-label="t('aria')" data-testid="assistant-cta">
+  <section
+    v-if="!compact"
+    class="assistant-cta"
+    :aria-label="t('aria')"
+    data-testid="assistant-cta"
+  >
     <VIcon icon="mdi-chat-processing-outline" size="28" class="assistant-cta__icon" />
     <div class="assistant-cta__body">
       <p class="assistant-cta__title">{{ t(`title.${group}`) }}</p>
@@ -20,6 +25,20 @@
       {{ t('button') }}
     </VBtn>
   </section>
+  <!-- La misma llamada como botón de una barra: «IA», con el nombre entero para el lector. -->
+  <VBtn
+    v-else
+    :to="target"
+    color="primary"
+    variant="flat"
+    prepend-icon="mdi-creation"
+    class="assistant-cta__compact"
+    :aria-label="t('button')"
+    :title="t('button')"
+    data-testid="assistant-cta-compact"
+    @click="onClick"
+    >{{ t('short') }}</VBtn
+  >
 </template>
 
 <script setup lang="ts">
@@ -35,9 +54,15 @@ import { assistantFilterList, assistantLink, type AssistantTopic } from '~/utils
  * the question already written, built from the page's own filters. See utils/assistantPrompt.ts for
  * what may and may not travel in that question.
  */
-const props = withDefaults(defineProps<{ topic: AssistantTopic; filters?: readonly string[] }>(), {
-  filters: () => [],
-})
+const props = withDefaults(
+  defineProps<{
+    topic: AssistantTopic
+    filters?: readonly string[]
+    /** Sólo el botón, para la barra pegajosa de un directorio en el teléfono. */
+    compact?: boolean
+  }>(),
+  { filters: () => [], compact: false }
+)
 
 const { t } = useI18n({ useScope: 'local', messages: assistantCtaMessages })
 const localePath = useLocalePath()
@@ -62,6 +87,7 @@ function onClick() {
   track('assistant_cta_click', {
     content_path: route.path,
     assistant_topic: props.topic,
+    assistant_placement: props.compact ? 'toolbar' : 'card',
     filter_count: ASSISTANT_FILTER_TOPICS.has(props.topic) ? props.filters.length : 0,
   })
 }

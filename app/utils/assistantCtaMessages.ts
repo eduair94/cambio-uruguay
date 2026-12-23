@@ -41,6 +41,7 @@ export const assistantCtaMessages = {
   es: {
     aria: 'Asistente con IA',
     button: 'Preguntarle a la IA',
+    short: 'IA',
     free: 'Gratis: entrás con tu cuenta de Google, Microsoft o Apple, sin claves.',
     title: {
       vivienda: '¿No sabés cuál elegir? Preguntale a la IA',
@@ -107,6 +108,7 @@ export const assistantCtaMessages = {
   en: {
     aria: 'AI assistant',
     button: 'Ask the AI',
+    short: 'AI',
     free: 'Free: sign in with your Google, Microsoft or Apple account, no keys needed.',
     title: {
       vivienda: 'Not sure which one to pick? Ask the AI',
@@ -174,6 +176,7 @@ export const assistantCtaMessages = {
   pt: {
     aria: 'Assistente com IA',
     button: 'Perguntar à IA',
+    short: 'IA',
     free: 'Grátis: entre com sua conta Google, Microsoft ou Apple, sem chaves.',
     title: {
       vivienda: 'Não sabe qual escolher? Pergunte à IA',

@@ -62,11 +62,10 @@
           <VIcon class="familia-nav__summary-icon" size="22" aria-hidden="true">
             {{ actual.icon }}
           </VIcon>
+          <!-- Sin el nombre de la página actual: es el título que sigue, y repetirlo hacía de la
+               barra una segunda cabecera de 58 px (22/12/2026). El panel la marca. -->
           <span class="familia-nav__summary-text">
-            <span class="familia-nav__overline">
-              {{ t('familiaNav.resumen', { n: familiaNavTotal(familia) }) }}
-            </span>
-            <span class="familia-nav__summary-current">{{ etiqueta(actual) }}</span>
+            {{ t('familiaNav.resumen', { n: familiaNavTotal(familia) }) }}
           </span>
           <VIcon class="familia-nav__chevron" size="24" aria-hidden="true">
             mdi-chevron-down
@@ -328,8 +327,8 @@ function trackClick(destination: string, placement: string) {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 56px;
-  padding: 8px 12px 8px 14px;
+  min-height: 44px;
+  padding: 4px 12px 4px 14px;
   cursor: pointer;
   list-style: none;
   user-select: none;
@@ -341,20 +340,10 @@ function trackClick(destination: string, placement: string) {
   color: var(--cu-primary-ink);
 }
 .familia-nav__summary-text {
-  display: flex;
   flex: 1;
-  flex-direction: column;
   min-width: 0;
-}
-.familia-nav__overline {
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  font-size: 0.75rem;
-  line-height: 1.3;
-}
-.familia-nav__summary-current {
-  overflow: hidden;
   color: rgb(var(--v-theme-on-surface));
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.35;
 }

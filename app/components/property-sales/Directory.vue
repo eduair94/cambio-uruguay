@@ -119,24 +119,17 @@
             notify
           />
         </div>
-        <div
+        <DirectoryFilterChips
           v-if="chips.length"
           class="sales-directory__chips"
-          role="group"
-          :aria-label="t('activeFilters')"
-        >
-          <VChip
-            v-for="chip in chips"
-            :key="chip.key"
-            closable
-            size="small"
-            :close-label="t('removeFilter', { name: chip.label })"
-            @click:close="removeFilter(chip.key)"
-          >
-            {{ chip.label }}
-          </VChip>
-          <VBtn size="small" variant="text" @click="clearFilters">{{ t('clear') }}</VBtn>
-        </div>
+          :chips="chips"
+          :group-label="t('activeFilters')"
+          :clear-label="t('clear')"
+          :remove-label="name => t('removeFilter', { name })"
+          :more-label="n => t('moreFilters', { n })"
+          @remove="chip => removeFilter(chip.key)"
+          @clear="clearFilters"
+        />
         <PropertySalesRentLens
           :rent="query.rent"
           :min-yield="query.minYield"
@@ -919,20 +912,7 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   margin-left: 6px;
 }
 .sales-directory__chips {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
   padding-top: 16px;
-}
-.sales-directory__chips :deep(.v-chip) {
-  max-width: 100%;
-  height: auto;
-  min-height: 32px;
-}
-.sales-directory__chips :deep(.v-chip__content) {
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 .sales-directory__result-head {
   display: flex;
@@ -1097,38 +1077,8 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
     flex: 0 0 44px;
     padding-inline: 0;
   }
-  /* Parten en renglones, como en alquileres: la fila que se deslizaba hacia el costado escondía
-     los filtros puestos (1.263 px en 334 con cinco filtros, 7/12/2026). Fichas de 36 px con la
-     cruz en un cuadrado de 36: con los 8 px entre renglones, cada cruz queda a 44 px de la de
-     arriba y de la de abajo. De 44 de alto, siete filtros ocupaban 388 px antes del primer aviso.
-     Una ficha más ancha que la fila parte su texto. */
   .sales-directory__chips {
     padding-top: 8px;
-  }
-  .sales-directory__chips :deep(.v-chip) {
-    flex: 0 1 auto;
-    min-width: 0;
-    min-height: 36px;
-    padding-block: 0;
-    padding-inline-end: 0;
-  }
-  .sales-directory__chips :deep(.v-chip__content) {
-    min-width: 0;
-    padding-block: 4px;
-    line-height: 1.35;
-  }
-  .sales-directory__chips :deep(.v-chip__close) {
-    flex: 0 0 36px;
-    justify-content: center;
-    width: 36px;
-    min-width: 36px;
-    height: 36px;
-    min-height: 36px;
-    margin-inline: 0;
-  }
-  .sales-directory__chips > .v-btn {
-    flex: none;
-    min-height: 44px;
   }
   .sales-directory__view-label {
     display: none;
