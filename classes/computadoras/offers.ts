@@ -267,3 +267,8 @@ export function mergeOffers(today: readonly PartOffer[], stored: readonly PartOf
   for (const offer of today) out.set(offer.id, { ...offer, firstSeen: before.get(offer.id)?.firstSeen ?? offer.firstSeen });
   return [...out.values()];
 }
+
+/** Si entre lo guardado queda alguna oferta nueva que todavía valga: sin una no se arma ninguna PC. */
+export function hasFreshNewOffers(stored: readonly PartOffer[], now: Date): boolean {
+  return mergeOffers([], stored, { okSellers: new Set(), now }).some((offer) => offer.condition === "new");
+}

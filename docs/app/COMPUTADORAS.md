@@ -329,6 +329,8 @@ El servidor del sitio tiene las ofertas en memoria (`app/server/utils/pcData.ts`
 
 - Diaria 17:17 UTC, horaria :03. Candado propio (`cambio-computadoras.lock` en el tmp): la horaria
   se saltea si la diaria corre; la diaria espera hasta 20 minutos.
+- Las piezas nuevas (Mercado Libre y tiendas) las lee la diaria. Una horaria las lee sólo si no
+  queda ninguna oferta nueva vigente (`hasFreshNewOffers`): sin ellas el armador no tiene qué armar.
 - Sin cotización del dólar no corre. Facebook ocupado o sin sesión conserva lo anterior.
 - Un aviso se publica mientras se lo haya visto en los últimos 4 días (`COMPUTER_FRESH_DAYS`); la
   horaria nunca retira por ausencia. Lo crudo se borra a los 60 días.

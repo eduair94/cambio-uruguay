@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { boardRamType, boardSupportOf } from "../../classes/computadoras/compat";
 import { coolerLevelFor, coolerOf, includesCooler } from "../../classes/computadoras/coolers";
 import { readCpu } from "../../classes/computadoras/cpu";
-import { isSinglePart, mergeOffers, offerId, offerInputFromStore, readOffers, usedOffersFrom, type OfferInput } from "../../classes/computadoras/offers";
+import { hasFreshNewOffers, isSinglePart, mergeOffers, offerId, offerInputFromStore, readOffers, usedOffersFrom, type OfferInput } from "../../classes/computadoras/offers";
 import { PART_CATALOGS, parseCsv, parseGamer, parseTcomponentes } from "../../classes/computadoras/sources/catalogs";
 import { PART_STORE_NAMES } from "../../classes/computadoras/sources/stores";
 import { norm } from "../../classes/computadoras/text";
@@ -197,6 +197,11 @@ describe("mergeOffers", () => {
     const stored = [offer("store:thot:x", { firstSeen: "2026-12-01" }), offer("fb-1", { source: "facebook", listing: "fb-1" })];
     const merged = mergeOffers([offer("store:thot:x")], stored, { okSellers: new Set(["store:thot"]), now });
     expect(merged.map((row) => [row.id, row.firstSeen])).toEqual([["thot-x", "2026-12-01"]]);
+  });
+  it("sin ofertas nuevas vigentes la horaria lee las piezas nuevas; con una sola, no", () => {
+    expect(hasFreshNewOffers([], now)).toBe(false);
+    expect(hasFreshNewOffers([offer("store:thot:vencida", { lastSeen: "2026-12-10" }), offer("ml-usada", { condition: "used" })], now)).toBe(false);
+    expect(hasFreshNewOffers([offer("store:thot:vigente", { lastSeen: "2026-12-22" })], now)).toBe(true);
   });
 });
 
