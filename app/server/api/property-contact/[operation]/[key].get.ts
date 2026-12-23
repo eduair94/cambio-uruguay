@@ -3,7 +3,12 @@
 // autos (/api/cars/contact/<key>); la mesa de contactos sigue siendo el producto pago. Política:
 // docs/app/PROPERTY_ADVERTISERS.md, «El teléfono de un aviso».
 import { propertyContactOperation } from '../../../../utils/propertyContact'
-import { carContactRateOk } from '../../../utils/carContacts'
+import {
+  contactNotFound,
+  contactUnavailable,
+  openContactRequest,
+  type ContactBucket,
+} from '../../../utils/contactRoute'
 import { connectDb } from '../../../utils/db'
 import {
   findPropertyContact,
@@ -11,31 +16,20 @@ import {
   propertyContactKeyValid,
 } from '../../../utils/propertyContactStore'
 
-const reads = new Map<string, { count: number; resetAt: number }>()
+const reads: ContactBucket = new Map()
 
 export default defineEventHandler(async event => {
-  setResponseHeader(event, 'cache-control', 'private, no-store')
-  setResponseHeader(event, 'x-robots-tag', 'noindex, nofollow')
   const operation = propertyContactOperation(getRouterParam(event, 'operation'))
   const key = String(getRouterParam(event, 'key') || '')
-  if (!operation || !propertyContactKeyValid(operation, key))
-    throw createError({ statusCode: 404, statusMessage: 'Contact not found' })
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
-  if (!carContactRateOk(reads, ip, 30, 10 * 60_000)) {
-    setResponseHeader(event, 'retry-after', '600')
-    throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
-  }
+  const valid = !!operation && propertyContactKeyValid(operation, key)
+  openContactRequest(event, { bucket: reads, limit: 30, valid })
   let contact
   try {
     await connectDb()
-    contact = await findPropertyContact(await loadPropertyContactListing(operation, key))
+    contact = await findPropertyContact(await loadPropertyContactListing(operation!, key))
   } catch (error) {
-    throw createError({
-      statusCode: 503,
-      statusMessage: 'Contact temporarily unavailable',
-      cause: error,
-    })
+    throw contactUnavailable(error)
   }
-  if (!contact) throw createError({ statusCode: 404, statusMessage: 'Contact not found' })
+  if (!contact) throw contactNotFound()
   return contact
 })

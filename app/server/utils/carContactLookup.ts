@@ -4,10 +4,10 @@
 // bajas). Política: docs/app/AUTOS_CONTACTOS.md.
 import { CarCatalogModel } from '../models/CarCatalog'
 import { CarContactModel } from '../models/CarContact'
-import { CarContactOptOutModel } from '../models/CarContactOptOut'
 import type { PublicCarContact } from '../../utils/carsPublic'
-import { carContactHash, publicCarContact } from './carContacts'
+import { publicCarContact } from './carContacts'
 import { loadCarCatalogMeta } from './cars'
+import { loadOptedOutPhones } from './contactOptOut'
 import { connectDb } from './db'
 
 export interface CarContactLookup {
@@ -44,16 +44,7 @@ export async function loadPublicCarContact(key: string): Promise<CarContactLooku
   const values: string[] = Array.isArray(doc?.phones)
     ? doc.phones.map(phone => String(phone?.value ?? ''))
     : []
-  const optedOut = values.length
-    ? new Set(
-        (
-          await CarContactOptOutModel.find({ _id: { $in: values.map(carContactHash) } })
-            .select({ _id: 1 })
-            .maxTimeMS(3_000)
-            .lean()
-        ).map(item => String(item._id))
-      )
-    : new Set<string>()
+  const optedOut = await loadOptedOutPhones(values)
   const contact = publicCarContact(doc, row, { now: new Date(), optedOut })
   if (!contact) return null
   const title = typeof row?.title === 'string' ? row.title : null

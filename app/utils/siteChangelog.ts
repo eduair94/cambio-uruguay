@@ -47,6 +47,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-23',
     kind: 'nuevo',
+    title: 'WhatsApp o llamar, desde el aviso',
+    body: 'Si el vendedor escribió su teléfono en el aviso, ahora le escribís por WhatsApp o lo llamás desde acá: motos, computadoras, productos usados, autos y alquileres de Marketplace. ¿Es tu número? Lo sacás ahí mismo con un toque.',
+    to: '/motos-usadas-uruguay',
+  },
+  {
+    date: '2026-12-23',
+    kind: 'nuevo',
     title: 'Actualidad: qué cambia y cómo te toca el bolsillo',
     body: 'Un aumento, una ley o un servicio que se cae: qué pasó, a quién le afecta y cuánta plata es, con cada dato enlazado a su fuente y el día en que lo leímos.',
     to: '/actualidad',

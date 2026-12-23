@@ -33,7 +33,11 @@
     @undo="review.undoLast"
     @show-saved="review.showSaved"
   >
-    <slot :item="item" />
+    <!-- Lo propio del catálogo; sin eso, el teléfono que el vendedor escribió en su aviso, si lo
+         tenemos. Un catálogo con bloques propios pone el suyo (autos, ventas). -->
+    <slot :item="item">
+      <DirectoryAdvertPhone :href="view.externalHref" :title="view.title" heading-tag="h3" />
+    </slot>
   </DirectoryQuickView>
 </template>
 

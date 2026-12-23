@@ -131,9 +131,9 @@ las apaga.
 - **Oportunidades.** La regla que hace válida una "ganga" en autos es una cohorte fija de
   modelo+año+versión+motor+caja; sin ese equivalente medido en motos, declarar una ganga repetiría el
   error que autos ya cometió y corrigió (125 "gangas" que eran otra versión o un 4x2).
-- **Teléfonos de vendedores.** La base de contactos de autos tiene su propia política y su propia
-  página (`docs/app/AUTOS_CONTACTOS.md`); este directorio no la hereda.
-- **Nada que esté detrás de login o captcha**: ni el "Ver teléfono" de ML ni nada de Facebook.
+- **Nada que esté detrás de login o captcha**, como el "Ver teléfono" de ML. El teléfono que el
+  vendedor escribió en el texto de su aviso sí se ofrece, con un clic, en la ficha y en la vista
+  rápida desde el 23/12/2026 (`docs/app/PRODUCT_LEADS.md`, «El botón de cada aviso»).
 
 ## Colecciones y jobs
 

@@ -87,37 +87,15 @@ const vertical = computed(() => (props.operation === 'rent' ? 'alquiler' : 'vent
 const shownElsewhere = computed(() =>
   props.publishers.some(publisher => publicAdvertiserHasPhone(publisher))
 )
-const probed = ref<boolean | null>(null)
-const visible = computed(
-  () => !shownElsewhere.value && (props.probe ? probed.value === true : props.hasContact)
+const exists = useContactExists(() =>
+  props.probe && !shownElsewhere.value
+    ? propertyContactEndpoint(props.operation, props.propertyKey, 'exists')
+    : null
 )
-
-/** Una pregunta por aviso y por visita: pasar de aviso y volver no la repite. */
-const known = useState<Record<string, boolean>>('property-phone-exists', () => ({}))
-
-async function askExists() {
-  if (!props.probe || shownElsewhere.value) return
-  const id = `${props.operation}:${props.propertyKey}`
-  if (id in known.value) {
-    probed.value = known.value[id]!
-    return
-  }
-  probed.value = null
-  try {
-    const answer = await $fetch<{ hasContact: boolean }>(
-      propertyContactEndpoint(props.operation, props.propertyKey, 'exists'),
-      { retry: 0 }
-    )
-    known.value[id] = answer?.hasContact === true
-  } catch {
-    // Sin respuesta no hay botón: el aviso original sigue enlazado al lado.
-    known.value[id] = false
-  }
-  // Si mientras tanto se pasó a otro aviso, esta respuesta ya no es la suya.
-  if (id === `${props.operation}:${props.propertyKey}`) probed.value = known.value[id]!
-}
-onMounted(askExists)
-watch(() => [props.operation, props.propertyKey], askExists)
+const visible = computed(
+  () =>
+    !shownElsewhere.value && (props.probe ? exists.value?.hasContact === true : props.hasContact)
+)
 
 function onRevealed(contact: PublicPropertyContact) {
   track('contact_reveal', {

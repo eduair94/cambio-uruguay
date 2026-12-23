@@ -6,15 +6,21 @@
 // Nunca el análisis facial del checker. Ver docs/app/AUTOS_CONTACTOS.md y CONTACTOS_WHATSAPP.md.
 import mongoose from 'mongoose'
 import { carKeyValid } from '../../../../../utils/cars'
-import { carContactMobile, carContactRateOk } from '../../../../utils/carContacts'
+import { carContactMobile } from '../../../../utils/carContacts'
 import { loadPublicCarContact } from '../../../../utils/carContactLookup'
+import {
+  contactNotFound,
+  contactUnavailable,
+  openContactRequest,
+  type ContactBucket,
+} from '../../../../utils/contactRoute'
 import {
   WA_CHECK_COLLECTION,
   whatsappDetail,
   type StoredWaCheck,
 } from '../../../../utils/leadWhatsapp'
 
-const reads = new Map<string, { count: number; resetAt: number }>()
+const reads: ContactBucket = new Map()
 const STORED_FIELDS = {
   _id: 0,
   phone: 1,
@@ -26,15 +32,8 @@ const STORED_FIELDS = {
 }
 
 export default defineEventHandler(async event => {
-  setResponseHeader(event, 'cache-control', 'private, no-store')
-  setResponseHeader(event, 'x-robots-tag', 'noindex, nofollow')
   const key = String(getRouterParam(event, 'key') || '')
-  if (!carKeyValid(key)) throw createError({ statusCode: 404, statusMessage: 'Contact not found' })
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
-  if (!carContactRateOk(reads, ip, 30, 10 * 60_000)) {
-    setResponseHeader(event, 'retry-after', '600')
-    throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
-  }
+  openContactRequest(event, { bucket: reads, limit: 30, valid: carKeyValid(key) })
   const lookup = async (): Promise<{
     phone: string
     title: string | null
@@ -53,13 +52,9 @@ export default defineEventHandler(async event => {
   try {
     answer = await lookup()
   } catch (error) {
-    throw createError({
-      statusCode: 503,
-      statusMessage: 'Contact temporarily unavailable',
-      cause: error,
-    })
+    throw contactUnavailable(error)
   }
-  if (!answer) throw createError({ statusCode: 404, statusMessage: 'Contact not found' })
+  if (!answer) throw contactNotFound()
   // Completo: la ficha ya muestra este número a cualquiera, y el perfil sigue al permiso del número.
   return whatsappDetail(answer.phone, answer.stored, true, answer.title)
 })

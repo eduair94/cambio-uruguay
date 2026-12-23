@@ -1,9 +1,18 @@
 import { IncubatedProjectModel } from "../models/IncubatedProject";
 import { IncubatedProjectMetaModel } from "../models/IncubatedProjectMeta";
+import { PageSlugs } from "./pageSlug";
 import { INCUBATORS_META_KEY, type IncubatedProject, type SourceCounts, type SourceId } from "./types";
 
 export async function loadProjects(source: SourceId): Promise<IncubatedProject[]> {
   return IncubatedProjectModel.find({ source }).lean<IncubatedProject[]>().exec();
+}
+
+/** Las direcciones ya dadas, de todas las fuentes. */
+export async function loadPageSlugs(): Promise<PageSlugs> {
+  const saved = await IncubatedProjectModel.find({}, { _id: 0, key: 1, pageSlug: 1 })
+    .lean<Pick<IncubatedProject, "key" | "pageSlug">[]>()
+    .exec();
+  return new PageSlugs(saved);
 }
 
 export async function saveProject(project: IncubatedProject): Promise<void> {
