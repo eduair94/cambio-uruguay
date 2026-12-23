@@ -5593,6 +5593,19 @@
         "precio del combustible en uruguay hoy"
       ],
       "hypothesis": "La página tiene los seis combustibles, pero sus subtítulos sólo dicen «producto», y las búsquedas por «combustible» (varias de miles por mes) apenas la muestran. Se nombra lo que la tabla es y se suma cuánto sale llenar un tanque, que ni ANCAP ni la prensa publican. El título no cambia. A 28 días debería crecer la porción de impresiones y clics por «combustible»."
+    },
+    {
+      "id": "reajuste-de-alquileres-serie-que-no-se-vence",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/coeficiente-de-reajuste-de-alquileres-uruguay"
+      ],
+      "queries": [
+        "reajuste de alquileres",
+        "coeficiente reajuste alquileres",
+        "reajuste de alquileres diciembre 2026"
+      ],
+      "hypothesis": "La página se quedó en octubre con el decreto de noviembre (299/026) publicado el 7/12: título, descripción y calculadora daban un número vencido a quien buscaba el del mes. Pasa a noviembre, dice qué se aplica en diciembre mientras no haya decreto (la Caja Notarial ya publica 1,0504), suma 2025 y la fecha de publicación de cada uno de los 23 decretos, y desde ahora los meses nuevos entran solos desde la tabla de valores de IMPO. Se mide por porción de clics del sitio a 28 días."
     }
   ]
 }

@@ -68,7 +68,7 @@ export interface VotingBlockedAct {
 
 /** Una causa que la ley admite para no votar, con su plazo y ante quién se presenta. */
 export interface VotingJustification {
-  literal: 'A' | 'B' | 'C'
+  literal: 'A' | 'B' | 'C' | 'D'
   label: string
   prueba: string
   plazo: string
@@ -196,7 +196,7 @@ export const VOTING_BLOCKED_ACTS: readonly VotingBlockedAct[] = Object.freeze([
  */
 export const VOTING_FILING_GRACE_DAYS = 30
 
-/** Las tres causas del artículo 6, con la prueba y el plazo del artículo 7. */
+/** Las cuatro causas del artículo 6, con la prueba y el plazo de los artículos 5 y 7. */
 export const VOTING_JUSTIFICATIONS: readonly VotingJustification[] = Object.freeze([
   Object.freeze({
     literal: 'A' as const,
@@ -209,9 +209,11 @@ export const VOTING_JUSTIFICATIONS: readonly VotingJustification[] = Object.free
   Object.freeze({
     literal: 'B' as const,
     label: 'Estar ausente del país el día de la elección',
-    prueba: 'Se acredita en el consulado, que remite los antecedentes a la Corte Electoral.',
-    plazo: 'Dentro de los 20 días anteriores y los 20 posteriores a la elección',
-    ante: 'La oficina consular uruguaya más cercana',
+    prueba:
+      'Se acredita en el consulado, que remite los antecedentes a la Corte Electoral y te da una copia.',
+    plazo:
+      'En el consulado, dentro de los 20 días anteriores y los 20 posteriores a la elección. Los 30 días para justificar corren desde tu regreso al país.',
+    ante: 'La oficina consular uruguaya más cercana y, al volver, la Junta Electoral',
   }),
   Object.freeze({
     literal: 'C' as const,
@@ -220,29 +222,36 @@ export const VOTING_JUSTIFICATIONS: readonly VotingJustification[] = Object.free
     plazo: 'Dentro de los 30 días siguientes a la elección',
     ante: 'La Junta Electoral que corresponda',
   }),
+  Object.freeze({
+    literal: 'D' as const,
+    label: 'Tener suspendida la ciudadanía (artículo 80 de la Constitución)',
+    prueba: 'La ley no fija una prueba propia para esta causa: el artículo 7 no la menciona.',
+    plazo: 'Dentro de los 30 días siguientes a la elección (artículo 5)',
+    ante: 'La Junta Electoral que corresponda',
+  }),
 ])
 
 /** Las fuentes, por clave, para que cada cifra de la página las pueda citar. */
 export const VOTING_FINE_SOURCES: Readonly<Record<string, VotingFineSource>> = Object.freeze({
   'ley-16017': Object.freeze({
-    label: 'Ley 16.017, arts. 6 a 12 (IMPO)',
+    label: 'Ley 16.017, arts. 5 a 12 (IMPO)',
     url: 'https://www.impo.com.uy/bases/leyes/16017-1989',
-    checkedAt: '2026-10-31',
+    checkedAt: '2026-12-23',
   }),
   'corte-multas': Object.freeze({
     label: 'Corte Electoral — Pago y solicitud de devolución de multas',
     url: 'https://www.gub.uy/corte-electoral/tramites-y-servicios/servicios/pago-solicitud-devolucion-multas',
-    checkedAt: '2026-10-31',
+    checkedAt: '2026-12-23',
   }),
   'corte-bps-2026': Object.freeze({
     label: 'Corte Electoral — Justificación y multas, Elecciones del BPS 2026',
     url: 'https://www.gub.uy/corte-electoral/comunicacion/publicaciones/justificacion-multas-voto-elecciones-del-bps-2026',
-    checkedAt: '2026-10-31',
+    checkedAt: '2026-12-23',
   }),
 })
 
 /** Cuándo se verificó el catálogo entero, para que la página lo imprima. */
-export const VOTING_FINE_VERIFIED_AT = '2026-10-31'
+export const VOTING_FINE_VERIFIED_AT = '2026-12-23'
 
 /** El único acto que pagar la multa NO desbloquea, si existe. */
 export function actoQueElPagoNoArregla(): VotingBlockedAct | undefined {

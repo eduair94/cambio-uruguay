@@ -129,7 +129,16 @@
     <h2 class="cu-block-title mb-2">Cómo justificar el no voto</h2>
     <p class="text-body-2 mb-2" style="max-width: 68ch">
       Ante la Corte Electoral, entre el 23 de noviembre de 2026 y el 21 de enero de 2027, con alguna
-      de estas causales:
+      de estas causales. Si estabas fuera del país, son 60 días desde que entrás a Uruguay; con 75
+      años cumplidos no hay que justificar ni pagar. El
+      <a
+        class="cu-link"
+        href="https://www.gub.uy/corte-electoral/comunicacion/publicaciones/justificacion-multas-voto-elecciones-del-bps-2026"
+        target="_blank"
+        rel="noopener"
+        >formulario en línea</a
+      >
+      pide usuario gub.uy.
     </p>
     <ul class="causes-list mb-6">
       <li v-for="c in JUSTIFICATION_CAUSES" :key="c">{{ c }}</li>
