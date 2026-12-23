@@ -625,8 +625,8 @@ const SOURCES = [
     url: 'https://www.mercadopago.com.uy/ayuda/retirar-para-cuenta-bancaria_273',
   },
   {
-    label: 'BCU — el COPOM incrementa la Tasa de Política Monetaria a 6 % (8/10/2026)',
-    url: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=554&title=El-BCU-incrementa-la-Tasa-de-Pol%C3%ADtica-Monetaria-en-25-puntos-b%C3%A1sicos-hasta-6',
+    label: 'BCU — el COPOM incrementa la Tasa de Política Monetaria a 6,25 % (23/12/2026)',
+    url: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=583',
   },
 ]
 

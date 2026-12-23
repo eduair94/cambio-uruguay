@@ -642,11 +642,19 @@
         class="mb-0"
         icon="mdi-clock-alert-outline"
       >
-        <strong>Dato perecedero:</strong> existe un «Proyecto de Ley de Competitividad» que podría
-        volver a modificar el régimen de impatriados.
-        <strong>No verificamos su contenido ni su estado parlamentario.</strong> Esta sección está
-        verificada al {{ verifiedOnLabel }}: antes de tomar una decisión de residencia, confirmá que
-        el régimen siga igual.
+        <strong>Hay un cambio en camino.</strong> La
+        <a
+          href="https://parlamento.gub.uy/actividad-parlamentaria/leyes-y-proyectos/proyectos-ingresados/173622-ley-de-competitividad-y"
+          target="_blank"
+          rel="noopener"
+          class="cu-link"
+          >Ley de Competitividad</a
+        >, que el Parlamento sancionó el 15/12/2026, reescribe la condición de las UI 625.000
+        anuales (art. 183): también se va a poder cumplir con donaciones a entidades sin fines de
+        lucro para proyectos culturales, educativos o de investigación, y nunca financiando
+        proyectos propios o de entidades vinculadas. Al 23/12/2026 no figuraba entre las leyes
+        promulgadas. El resto de esta sección está verificado al {{ verifiedOnLabel }}: antes de
+        tomar una decisión de residencia, confirmá que el régimen siga igual.
       </VAlert>
     </VCard>
 

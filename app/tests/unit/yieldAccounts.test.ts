@@ -214,8 +214,8 @@ describe('yieldAccounts - estimateYield', () => {
     })
     expect(r.netRatePct).toBe(TPM_PCT)
     expect(r.feeUyu).toBe(0)
-    // 100.000 al 6 % anual: la cifra sigue a `TPM_PCT`, que el COPOM subió el 8/10/2026.
-    expect(r.netUyu).toBeCloseTo(6000, 0)
+    // 100.000 al 6,25 % anual: la cifra sigue a `TPM_PCT`, que el COPOM subió el 23/12/2026.
+    expect(r.netUyu).toBeCloseTo(6250, 0)
     expect(r.realUyu).toBeGreaterThan(0)
     expect(r.realRatePct).toBeGreaterThan(0)
     expect(r.realRatePct).toBeLessThan(2)

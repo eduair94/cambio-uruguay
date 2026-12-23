@@ -38,7 +38,7 @@ import {
   type LrmSnapshotDoc,
 } from './lrm'
 import { TRADEMARK_UI_VALUE, TRADEMARK_UI_VALUE_AT } from './trademarkRegistry'
-import { TPM_CONFIRMED, TPM_PCT, getYieldProduct } from './yieldAccounts'
+import { TPM_CONFIRMED, TPM_LABEL, getYieldProduct } from './yieldAccounts'
 
 /** Los montos de las consultas que la página recibe. */
 export const RESUMEN_AMOUNTS_USD = [1000, 5000, 10000] as const
@@ -327,7 +327,7 @@ function uyuCard(snapshot: LrmSnapshotDoc): AmountCard {
   lines.push({
     id: 'cuenta',
     label: 'Cuenta que rinde (Prex, Mercado Pago)',
-    text: `No publican tasa; sus fondos compran papel del BCU y del Estado y la referencia es la Tasa de Política Monetaria, ${rateText(TPM_PCT)}, vigente desde el ${dayMonthYear(TPM_CONFIRMED)}.`,
+    text: `No publican tasa; sus fondos compran papel del BCU y del Estado y la referencia es la Tasa de Política Monetaria, ${TPM_LABEL}, vigente desde el ${dayMonthYear(TPM_CONFIRMED)}.`,
     link: { label: 'Cuentas que rinden', to: CUENTA_REMUNERADA_PATH },
   })
   lines.push({
@@ -470,7 +470,7 @@ export function lowRiskRows(snapshot: LrmSnapshotDoc): LowRiskRow[] {
       id: 'cuenta-que-rinde',
       option: 'Cuenta que rinde (Prex, Mercado Pago)',
       pays: [
-        `No publican tasa. Referencia: TPM ${rateText(TPM_PCT)}, vigente desde el ${dayMonthYear(TPM_CONFIRMED)} (BCU)`,
+        `No publican tasa. Referencia: TPM ${TPM_LABEL}, vigente desde el ${dayMonthYear(TPM_CONFIRMED)} (BCU)`,
       ],
       irpf: 'Exonerado si el fondo invierte en valores públicos (Título 7, art. 38 lit. P)',
       minimum:

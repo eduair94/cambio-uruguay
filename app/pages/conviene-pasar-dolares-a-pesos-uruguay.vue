@@ -247,10 +247,9 @@
         <VExpansionPanelText>
           <p class="adjust-note">
             Ni Prex ni Mercado Pago publican una tasa: la app muestra una referencia que cambia
-            todos los días. Arrancamos con la Tasa de Política Monetaria del BCU ({{
-              pct(TPM_PCT)
-            }}, comunicado del {{ fmtDate(TPM_CONFIRMED) }}), que es lo que sigue el papel que
-            compran los dos fondos. Poné la que ves en tu app.
+            todos los días. Arrancamos con la Tasa de Política Monetaria del BCU ({{ TPM_LABEL }},
+            comunicado del {{ fmtDate(TPM_CONFIRMED) }}), que es lo que sigue el papel que compran
+            los dos fondos. Poné la que ves en tu app.
           </p>
           <div class="adjust-grid">
             <VTextField
@@ -400,7 +399,7 @@ import { channelQuote, quotesForCurrency, rankUsableQuotes } from '~/utils/curre
 import { formatNumber, formatUSD, formatUYU } from '~/utils/format'
 import { rollPizarra } from '~/utils/pizarraRoll'
 import { computeCarry, tollSplit } from '~/utils/usdCarry'
-import { TPM_CONFIRMED, TPM_PCT, YIELD_LAST_REVIEWED } from '~/utils/yieldAccounts'
+import { TPM_CONFIRMED, TPM_LABEL, TPM_PCT, YIELD_LAST_REVIEWED } from '~/utils/yieldAccounts'
 
 const localePath = useLocalePath()
 
@@ -523,7 +522,7 @@ const VENUE_BUTTONS = [
 
 const rateNote = computed(() =>
   annualRate.value === TPM_PCT
-    ? `${pct(annualRate.value)} anual, la tasa del BCU`
+    ? `${TPM_LABEL} anual, la tasa del BCU`
     : `${pct(annualRate.value)} anual (tu dato)`
 )
 
@@ -636,7 +635,7 @@ function fmtDate(iso: string): string {
 const faqs = [
   {
     q: '¿Conviene pasar dólares a pesos para que rindan en Prex o Mercado Pago?',
-    a: 'Depende del plazo y de lo que haga el dólar. El spread de ida y vuelta es un peaje fijo: en Prex era de 2 % el 28/11/2026 (compra $ 40,24, venta $ 41,06), y un fondo que rinde cerca de la TPM (6 % anual) tarda unos cuatro meses en pagarlo con el dólar quieto. En una casa con más spread tarda más. Para plazos cortos, con el dólar igual, perdés en dólares aunque ganes en pesos.',
+    a: `Depende del plazo y de lo que haga el dólar. El spread de ida y vuelta es un peaje fijo: en Prex era de 2 % el 28/11/2026 (compra $ 40,24, venta $ 41,06), y un fondo que rinde cerca de la TPM (${TPM_LABEL} anual) tarda unos cuatro meses en pagarlo con el dólar quieto. En una casa con más spread tarda más. Para plazos cortos, con el dólar igual, perdés en dólares aunque ganes en pesos.`,
   },
   {
     q: '¿Qué es el dólar de equilibrio?',
@@ -648,7 +647,7 @@ const faqs = [
   },
   {
     q: '¿Qué tasa usa la calculadora?',
-    a: `Ninguno de los dos publica una tasa fija. Arrancamos con la Tasa de Política Monetaria del BCU (${TPM_PCT} %), la referencia que comunicó Mercado Pago y la que sigue el papel que compran los dos fondos. Cambiala en «Ajustar» por la que ves en tu app.`,
+    a: `Ninguno de los dos publica una tasa fija. Arrancamos con la Tasa de Política Monetaria del BCU (${TPM_LABEL}), la referencia que comunicó Mercado Pago y la que sigue el papel que compran los dos fondos. Cambiala en «Ajustar» por la que ves en tu app.`,
   },
   {
     q: '¿Dónde conviene cambiar los dólares?',
