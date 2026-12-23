@@ -4,6 +4,18 @@ import Redis from "ioredis";
 const DEFAULT_TTL = 300; // 5 minutes default
 const KEY_PREFIX = "cambio:";
 
+/**
+ * Una conexión TCP puede morir sin avisar: el socket sigue "conectado", nadie contesta y el kernel
+ * tarda ~15 minutos en darla por perdida. Sin estos topes cada pedido que pasa por la caché espera
+ * todo ese rato (23/12/2026: 15 minutos de 502 en la API con Redis y Mongo sanos).
+ *
+ * `COMMAND_TIMEOUT_MS`: lo que espera UN comando; al vencer cuenta como "no está en caché".
+ * `SOCKET_TIMEOUT_MS`: silencio con comandos pendientes tras el cual se tira el socket y se reconecta.
+ */
+export const COMMAND_TIMEOUT_MS = 1_500;
+export const SOCKET_TIMEOUT_MS = 5_000;
+const MAX_RECONNECT_DELAY_MS = 5_000;
+
 interface CacheOptions {
   ttl?: number; // TTL in seconds
   prefix?: string;
@@ -14,8 +26,10 @@ class RedisCacheService {
   private connected = false;
   private enabled = false;
 
-  constructor() {
-    const redisUrl = process.env.REDIS_URL;
+  constructor(
+    redisUrl = process.env.REDIS_URL,
+    timeouts: { commandMs?: number; socketMs?: number } = {}
+  ) {
     if (!redisUrl) {
       console.warn("⚠️ Redis not configured. Set REDIS_URL in .env to enable caching.");
       return;
@@ -25,14 +39,10 @@ class RedisCacheService {
       this.client = new Redis(redisUrl, {
         keyPrefix: KEY_PREFIX,
         maxRetriesPerRequest: 3,
-        retryStrategy(times: number) {
-          if (times > 10) {
-            console.error("❌ Redis: max retries reached, stopping reconnection.");
-            return null; // stop retrying
-          }
-          const delay = Math.min(times * 200, 5000);
-          return delay;
-        },
+        commandTimeout: timeouts.commandMs ?? COMMAND_TIMEOUT_MS,
+        socketTimeout: timeouts.socketMs ?? SOCKET_TIMEOUT_MS,
+        // Nunca se rinde: rendirse dejaba a la API sin caché ni medidor hasta el próximo reinicio.
+        retryStrategy: (times: number) => Math.min(times * 200, MAX_RECONNECT_DELAY_MS),
         lazyConnect: true,
       });
 
