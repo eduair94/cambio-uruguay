@@ -4,6 +4,7 @@ import {
   branchCoordsUpdate,
   locationSlug,
   reconcileLocationIds,
+  reopenedByPin,
 } from "../classes/location_sync";
 
 describe("location reconciliation", () => {
@@ -40,6 +41,21 @@ describe("location reconciliation", () => {
 
     expect(result.currentStatusById.get("oca-centro")).toBe(0);
     expect(result.currentStatusById.get("oca-cordon")).toBe(1);
+  });
+
+  it("reopens a manual closure only when a person verified the branch open afterwards", () => {
+    const pin = { latitude: -34.9, longitude: -56.2, source: "research" as const, checkedAt: "2026-12-23" };
+    expect(reopenedByPin({ status: 0 }, pin)).toBe(true);
+    expect(reopenedByPin({ status: 0, closedAt: new Date("2026-12-20T12:00:00Z") }, pin)).toBe(true);
+    expect(reopenedByPin({ status: 0, closedAt: new Date("2026-12-23T12:00:00Z") }, pin)).toBe(false);
+    expect(reopenedByPin({ status: 0 }, { ...pin, source: "google-geocode" })).toBe(false);
+    expect(reopenedByPin({ status: 0 }, null)).toBe(false);
+    expect(reopenedByPin({ status: 1 }, pin)).toBe(false);
+
+    const closed = [{ id: "2566-15", status: 0 }, { id: "2566-16", status: 0 }];
+    const result = reconcileLocationIds(closed, ["2566-15", "2566-16"], "bcu", () => true, new Set(["2566-16"]));
+    expect(result.currentStatusById.get("2566-15")).toBe(0);
+    expect(result.currentStatusById.get("2566-16")).toBe(1);
   });
 
   it("builds stable accent-free ids", () => {
