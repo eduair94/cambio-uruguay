@@ -1,9 +1,12 @@
 /* assets/css/listing-cards.css
  *
- * The listing card of the classified directories (autos, motos, computadoras, cortadoras): a ROW on
- * phones (photo on the left, facts on the right, about five per screen) and a CARD with the photo on
- * top from 600 px up, where the grid has several columns. The reading order is the HTML order in both
- * shapes, so nothing uses `order`. docs/app/ESTILOS.md, «Tarjeta de aviso».
+ * The listing card of the classified directories (autos, motos, computadoras, cortadoras…) and the
+ * ONE grid their lists use, `cu-listing-grid`. From 600 px up a CARD with the photo on top, in as
+ * many columns as fit. On a phone the photo LEADS inside that grid: full width, 4:3, no box, the
+ * facts below (owner, 2026-12-22; rentals since 2026-12-04). Outside the grid (similar adverts at
+ * the foot of a sheet) and under 360 px the phone keeps the compact ROW, photo on the left. The
+ * reading order is the HTML order in every shape, so nothing uses `order`. docs/app/ESTILOS.md,
+ * «Tarjeta de aviso».
  *
  * Until 2026-12-05 each directory carried its own copy of these rules (`car-card`, `moto-card`,
  * `pc-card`, `cc-card`), identical to the property. A card writes here only what every directory
@@ -46,6 +49,16 @@
   justify-content: center;
   height: 100%;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+
+/* A store's cut-out (a part, a mower, a panel): whole, over white. Cropped, a left headlamp cannot
+   be told from a right one. */
+.cu-listing-card__whole {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
 }
 
 .cu-listing-card__body {
@@ -178,7 +191,51 @@
   color: var(--cu-error-ink);
 }
 
+/* The list of a directory. Its columns are autos'; `--homes` (a property card carries a foot with
+   buttons) and `--rows` (a card that is a row on a desktop too) only ask for wider ones. */
+.cu-listing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.cu-listing-grid--homes {
+  --listing-min: 280px;
+}
+/* `start`: opening the comparables of one does not stretch its neighbour. */
+.cu-listing-grid--rows {
+  --listing-min: 520px;
+  align-items: start;
+}
+
+/* Under 360 px (a 320 × 640 phone) the photo would push the first price off the first screen. */
+@media (min-width: 360px) and (max-width: 599px) {
+  /* The cards have no box: the air between adverts is what tells them apart. */
+  .cu-listing-grid {
+    gap: 32px;
+  }
+  .cu-listing-grid .cu-listing-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .cu-listing-grid .cu-listing-card__photo {
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+  }
+  .cu-listing-grid .cu-listing-card__title {
+    font-size: 1rem;
+  }
+}
+
 @media (min-width: 600px) {
+  .cu-listing-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--listing-min, 210px)), 1fr));
+    gap: 16px;
+  }
   .cu-listing-card {
     display: flex;
     flex-direction: column;

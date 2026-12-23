@@ -174,7 +174,7 @@
       </EmptyResults>
 
       <DirectoryResultsLoading v-else :busy="pending" label="Buscando repuestos…">
-        <div ref="resultsList" class="cr-grid">
+        <div ref="resultsList" class="cu-listing-grid">
           <FeedEdge :feed="feed" edge="top" />
           <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
           <template v-for="(item, index) in feed.items" :key="item.listingId">
@@ -184,6 +184,7 @@
               v-else
               :listing="item"
               :year-asked="query.anio !== null"
+              :eager="index === 0 && feed.atStart"
               quick-view
               @quick-view="review.open(item.listingId)"
             />
@@ -430,18 +431,6 @@ const coverageRows = computed(() =>
   display: grid;
   width: fit-content;
   margin-top: 8px;
-}
-.cr-grid {
-  display: grid;
-  /* En el celular la ficha es una fila a todo el ancho; desde 600 px, tarjetas con foto. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-@media (min-width: 600px) {
-  .cr-grid {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 16px;
-  }
 }
 .results-kind {
   font-size: 1rem;

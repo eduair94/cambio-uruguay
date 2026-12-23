@@ -131,6 +131,7 @@ Del lado del app, las APIs de equipar y movilidad (`equiparProductosMatch`), de 
 ### En el sitio
 
 - La vista rápida dice cuál de los tres es: «Facebook dice que este aviso ya se vendió», «…está reservado» o «El vendedor lo pausó o lo sacó de Marketplace» (`/api/facebook/aviso/<id>` proyecta `state`).
+- **La portada en las listas** (desde el 22/12/2026): `withFacebookCovers` (`app/server/utils/facebookCovers.ts`) cambia el recorte de 261 × 261 por la primera foto copiada en las respuestas de autos, motos, computadoras y sus oportunidades, cortadoras, repuestos y los dos directorios de productos (equipar, movilidad). Una lectura por página, por el índice `id`, 1,5 s como mucho; sin copia o si falla, queda la foto que venía. La lista muestra la foto a todo el ancho del teléfono y el recorte se veía borroso.
 - Las listas de guardados marcan lo que se vendió y avisan una vez al entrar al directorio, sin cuenta: `GET /api/facebook/estado?ids=<id>,<id>` (hasta 60 ids de `^\d{6,20}$`, sin cookies, sin registrar los ids, `public, max-age=300`, `x-robots-tag: noindex`; devuelve sólo los no disponibles). Ver `docs/app/MODO_REPASO.md`.
 - «Avisarme si se vende» (con cuenta, afuera del sitio): `docs/app/RENTAL_ALERTS.md`, tipo `listing-watch`.
 

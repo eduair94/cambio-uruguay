@@ -1,7 +1,7 @@
 <template>
   <!--
-    La misma ficha que autos (components/cars/ListingCard.vue): fila con foto en el celular,
-    tarjeta con foto 3:2 desde 600 px, y el título como enlace que cubre la tarjeta entera. Lo que
+    La misma ficha que autos (components/cars/ListingCard.vue): la foto manda en el teléfono y en la
+    tarjeta (assets/css/listing-cards.css), y el título es el enlace que la cubre entera. Lo que
     cambia es lo que se lee: la cilindrada va con su base (≈ si es estimada) y el tipo de moto.
   -->
   <article class="moto-card cu-listing-card" :data-moto-key="moto.key">
@@ -12,18 +12,12 @@
       class="cu-listing-card__photo"
       @quick-view="emit('quick-view')"
     >
-      <img
-        v-if="moto.picture && !failed"
+      <DirectoryCardImage
         :src="moto.picture"
         :alt="moto.title"
-        class="cu-cover"
-        loading="lazy"
-        width="360"
-        height="240"
-        referrerpolicy="no-referrer"
-        @error="failed = true"
+        icon="mdi-motorbike"
+        :eager="eager"
       />
-      <span v-else class="cu-listing-card__nophoto"><VIcon icon="mdi-motorbike" size="40" /></span>
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
       <div v-if="moto.priceDrop || risk || moto.specs?.uniqueOwner" class="cu-listing-card__badges">
@@ -98,12 +92,13 @@ const props = withDefaults(
     moto: MotoPublicListing
     /** La foto abre la vista rápida de la lista (docs/app/MODO_REPASO.md); sin ella, la ficha. */
     quickView?: boolean
+    /** Está en la primera pantalla: su foto no espera a que se baje. */
+    eager?: boolean
   }>(),
   { quickView: false }
 )
 const emit = defineEmits<{ 'quick-view': [] }>()
 const localePath = useLocalePath()
-const failed = ref(false)
 const displacement = computed(() => motoDisplacementText(props.moto))
 const displacementSource = computed(() => motoDisplacementSource(props.moto))
 const facts = computed(() =>

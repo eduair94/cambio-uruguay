@@ -232,7 +232,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           :busy="pending"
           label="Buscando computadoras…"
         >
-          <div ref="resultsList" class="pc-grid">
+          <div ref="resultsList" class="cu-listing-grid">
             <AssistantCta
               topic="computadoras"
               :filters="chips.map(chip => chip.label)"
@@ -248,6 +248,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
                 :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
                 :computer="item"
                 :show-performance="query.orden === 'rendimiento'"
+                :eager="index === 0 && feed.atStart"
                 quick-view
                 @quick-view="review.open(item.slug)"
               />
@@ -716,18 +717,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.pc-grid {
-  display: grid;
-  /* En el celular la ficha es una fila a todo el ancho; desde 600 px, tarjetas con foto. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-@media (min-width: 600px) {
-  .pc-grid {
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 16px;
-  }
-}
 /* Rol Display de DESIGN.md (el idiom .hero-title): a tamaño fijo un título de 50+ caracteres ocupa
    cinco líneas a 390 px de ancho. */
 .pc-title {

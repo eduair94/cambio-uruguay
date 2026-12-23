@@ -13,20 +13,12 @@
       data-testid="car-card-photo"
       @quick-view="emit('quick-view')"
     >
-      <img
-        v-if="car.picture && !failed"
-        class="cu-cover"
+      <DirectoryCardImage
         :src="car.picture"
         :alt="car.title"
-        loading="lazy"
-        width="360"
-        height="240"
-        referrerpolicy="no-referrer"
-        @error="failed = true"
+        icon="mdi-car-outline"
+        :eager="eager"
       />
-      <span v-else class="cu-listing-card__nophoto">
-        <VIcon icon="mdi-car-outline" size="40" />
-      </span>
       <span
         v-if="(car.pictureCount ?? 0) > 1"
         class="car-card__count"
@@ -193,6 +185,8 @@ const props = withDefaults(
     car: PublicCarListing
     /** La foto abre la vista rápida (`quick-view`) en vez de ir a la ficha. */
     quickView?: boolean
+    /** Está en la primera pantalla: su foto no espera a que se baje. */
+    eager?: boolean
     /** Kilómetros y cobertura con que se mira el costo de tenerlo. */
     costs?: CarCostPreference
     /** La lista sabe mirarse entera con otro seguro u otros kilómetros (`use-costs`). */
@@ -213,7 +207,6 @@ const fuelEconomySource = computed(() =>
   carFuelEconomySource(props.car.fuelEconomy, economyUnit.value)
 )
 const localePath = useLocalePath()
-const failed = ref(false)
 const facts = computed(() =>
   [
     String(props.car.year),

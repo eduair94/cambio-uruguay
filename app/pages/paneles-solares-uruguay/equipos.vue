@@ -158,11 +158,11 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
           </template>
         </EmptyResults>
         <DirectoryResultsLoading v-else :busy="pending" label="Buscando equipos…">
-          <div ref="resultsList" class="sol-eq-grid">
+          <div ref="resultsList" class="cu-listing-grid">
             <FeedEdge :feed="feed" edge="top" />
             <template v-for="(item, index) in feed.items" :key="item.listingId">
               <FeedAd :index="index" :feed="feed" />
-              <SolarEquipmentCard :listing="item" />
+              <SolarEquipmentCard :listing="item" :eager="index === 0 && feed.atStart" />
             </template>
             <FeedEdge :feed="feed" edge="bottom" />
           </div>
@@ -468,18 +468,6 @@ useHead({
 }
 .sol-eq-prices td {
   font-variant-numeric: tabular-nums;
-}
-.sol-eq-grid {
-  display: grid;
-  /* En el celular la ficha es una fila a todo el ancho; desde 600 px, tarjetas con foto. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-@media (min-width: 600px) {
-  .sol-eq-grid {
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 16px;
-  }
 }
 .sol-eq-list {
   display: grid;

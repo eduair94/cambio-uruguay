@@ -896,7 +896,8 @@ and one had already lost the rule that kept its source line at the foot.
 | A property listing                               | `property/Card` (The Property Card)                                         | —                             |
 | One listing over its list                        | `directory/QuickView`                                                       | —                             |
 | A listing's photos (thumbnails, full screen)     | `directory/Gallery` (`framed` on a page); zoom: `directory/PhotoViewer`     | `polishTargets.test.ts`       |
-| A grid of photo listing cards in a page          | `.cu-listing-grid` (`auto-fill`, 210 px)                                    | `stylePrimitives.test.ts`     |
+| The list of a directory with photo cards         | `.cu-listing-grid` (210 px; `--homes` 280, `--rows` 520)                    | `listingCards.test.ts`        |
+| The image of a listing card                      | `directory/CardImage` (`whole`, `eager`) inside `directory/CardPhoto`       | `listingCards.test.ts`        |
 | Telling compared models apart (up to three)      | `.cu-compare-keys` on the page root (`--cmp-a/b/c`)                         | `stylePrimitives.test.ts`     |
 | A row that scrolls sideways                      | `.cu-edge-fade` + `useScrollEdges(track)` (arrows only when it overflows)   | `stylePrimitives.test.ts`     |
 | A card link that opens the Quick View            | `directory/QuickLink` (title); `directory/CardPhoto` (photo)                | `directoryCardPhoto.test.ts`  |
@@ -1091,7 +1092,8 @@ at rest, and both are `none`, so the decision lives once in `critical.css`.
 **The Property Card** (`app/components/property/Card.vue`, owner's approval 2026-12-03) is the one
 card of rentals, sales and property opportunities. Below 960px it is a row of about 250px (photo 112 ×
 152, then place, price, title and facts; marks below; a foot with the source, the reading date and
-44px icons), except with `photo-first` (rentals since 2026-12-04): from 360 to 959px the photo
+44px icons), except with `photo-first` (rentals since 2026-12-04, the lists of homes for sale and
+of property opportunities since 2026-12-22; the map keeps the row): from 360 to 959px the photo
 spans the card at 4:3 and the text follows without a box. The title's link covers the card and
 opens the ficha, the arrow opens the original advert, secondary actions live in the three-dots
 menu. In rentals the photo opens the quick view instead of a photo viewer, and the foot starts
@@ -1106,8 +1108,11 @@ on the features line (`featureNotes`). Card text is set with no-break spaces whe
 split (`rentalTight`): «$ 541/m²» breaks only between facts.
 
 **The Listing Card** (`app/assets/css/listing-cards.css`, 2026-12-05) is the card of every listing
-directory: autos, motos, used computers, lawn mowers, equipar la casa, scooters and e-bikes. Below
-600px it is a row (photo on the left, facts on the right, about five per screen); from 600px a card
+directory: autos, motos, used computers, lawn mowers, equipar la casa, scooters and e-bikes. A
+directory's list is always `cu-listing-grid`, and there, from 360 to 599px, **the photo leads**: the
+full width at 4:3, no box, the facts below, 32px between adverts (owner, 2026-12-22, like
+InfoCasas). Outside that grid (similar adverts on a sheet) and under 360px it is a compact row
+(photo on the left, facts on the right); from 600px a card
 with the photo on top and the body growing to the card's height, so the source line (`__source`)
 sits at the foot of every card in a grid row. Pieces: `__photo`, `__nophoto`, `__body`, `__badges`,
 `__tag` (an outlined signal about the price: `--drop` teal ink, `--flag` amber ink, `--plain`; fixed

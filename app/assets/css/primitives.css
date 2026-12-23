@@ -184,13 +184,6 @@
   width: 100%;
 }
 
-/* Listing cards with a photo, as many per line as fit. */
-.cu-listing-grid {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-}
-
 /* The three model keys of the car comparison (`cars/compare/*` read them): theme colours mixed towards
    the ink, so a 2 px line passes 3:1 on white (pure amber does not) and on the night blue. */
 .cu-compare-keys {

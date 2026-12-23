@@ -174,7 +174,7 @@
             :label="t('searching')"
           />
           <DirectoryResultsLoading :busy="pending && !!data?.items.length" :label="t('searching')">
-            <div ref="resultsList" class="budget-list">
+            <div ref="resultsList" class="cu-listing-grid cu-listing-grid--rows">
               <FeedEdge :feed="feed" edge="top" />
               <template v-for="(item, index) in feed.items" :key="item.key">
                 <FeedAd :index="index" :feed="feed" />
@@ -738,15 +738,6 @@ availability.watchChanges(async () => {
   line-height: 1.5;
   margin: 12px 0 18px;
 }
-.budget-list {
-  display: grid;
-  /* Una columna en el ancho de siempre y dos, del mismo tamaño, cuando el marco ancho del layout
-     (`wide`, en /oportunidades-inmobiliarias-uruguay) da lugar; `start` para que una ficha alta no
-     estire a su vecina. FeedAd y FeedEdge ocupan la fila entera. */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
-  align-items: start;
-  gap: 16px;
-}
 .budget-card {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
@@ -920,6 +911,20 @@ availability.watchChanges(async () => {
   }
   .budget-filters__body {
     gap: 12px;
+  }
+}
+/* The photo leads on a phone, like the other lists (assets/css/listing-cards.css). */
+@media (min-width: 360px) and (max-width: 599px) {
+  .budget-card__intro {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+  .budget-card__photo {
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+  }
+  .budget-card__intro > div {
+    padding-inline: 12px;
   }
 }
 </style>

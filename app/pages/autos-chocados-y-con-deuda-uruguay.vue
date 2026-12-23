@@ -171,7 +171,7 @@
             no lo dice.
           </EmptyResults>
           <DirectoryResultsLoading :busy="pending" label="Buscando autos…">
-            <div ref="resultsList" class="cars-rows">
+            <div ref="resultsList" class="cu-listing-grid cu-listing-grid--rows">
               <FeedEdge :feed="feed" edge="top" />
               <template v-for="(item, index) in feed.items" :key="item.subject.key">
                 <FeedAd :index="index" :feed="feed" />
@@ -469,15 +469,6 @@ useHead({
 </script>
 
 <style scoped>
-/* Las fichas son filas anchas: una columna en el ancho de siempre (~650) y dos, del mismo tamaño,
-   cuando el marco ancho del layout (`wide`) da lugar. `start` para que abrir los comparables de una
-   no estire a su vecina. FeedAd y FeedEdge ocupan la fila entera (grid-column: 1 / -1). */
-.cars-rows {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
-  align-items: start;
-  gap: 16px;
-}
 .risk-filters {
   display: flex;
   flex-direction: column;

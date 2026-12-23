@@ -135,7 +135,7 @@
           <strong>¿El seguro de un híbrido es más caro?</strong> {{ hybridInsurance }} Son pocos
           casos: cotizalo antes de señar.
         </VAlert>
-        <div v-if="searching && !data?.items.length" class="cars-grid mb-4">
+        <div v-if="searching && !data?.items.length" class="cu-listing-grid mb-4">
           <DirectoryListingSkeleton shape="listing" label="Buscando autos…" />
         </div>
         <EmptyResults
@@ -176,7 +176,7 @@
           :busy="searching"
           label="Buscando autos…"
         >
-          <div ref="resultsList" class="cars-grid">
+          <div ref="resultsList" class="cu-listing-grid">
             <AssistantCta
               topic="autos"
               :filters="filterChips.map(chip => chip.label)"
@@ -192,6 +192,7 @@
                 :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
                 :car="car"
                 :costs="costs"
+                :eager="index === 0 && feed.atStart"
                 quick-view
                 adjust-costs
                 @quick-view="review.open(car.key)"
@@ -734,19 +735,6 @@ const leadsContext = computed(() =>
 }
 .cars-saved-link {
   margin-top: 8px;
-}
-.cars-grid {
-  display: grid;
-  /* En mobile la ficha es una fila a todo el ancho; el minmax recien parte en columnas
-     cuando la tarjeta con foto vuelve a tener sentido (ver components/cars/ListingCard.vue). */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-@media (min-width: 600px) {
-  .cars-grid {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 16px;
-  }
 }
 .cars-sort {
   max-width: 240px;

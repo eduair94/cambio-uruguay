@@ -164,7 +164,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
             cada uno en la moneda en la que se publicó. Cada uno tiene su ficha, con la historia de
             su precio y el enlace al aviso original.
           </p>
-          <div class="motos-grid">
+          <div class="cu-listing-grid mt-3">
             <MotosListingCard v-for="item in listings" :key="item.key" :moto="item" />
           </div>
         </template>
@@ -451,18 +451,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.motos-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  margin-top: 12px;
-}
-@media (min-width: 600px) {
-  .motos-grid {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 16px;
-  }
-}
 /* Rol Display de DESIGN.md (el idiom .hero-title). */
 .moto-title {
   margin: 0 0 8px;

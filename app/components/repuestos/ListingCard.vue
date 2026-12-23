@@ -1,7 +1,8 @@
 <template>
   <!--
-    La ficha de los demás directorios (assets/css/listing-cards.css): fila con foto en el celular,
-    tarjeta desde 600 px. El título lleva al aviso original, porque la pieza se compra donde se publicó.
+    La ficha de los demás directorios (assets/css/listing-cards.css): la foto manda en el
+    teléfono y en la tarjeta. El título lleva al aviso original, porque la pieza se compra donde se
+    publicó.
   -->
   <article class="cu-listing-card" :data-listing-id="listing.listingId">
     <DirectoryCardPhoto
@@ -9,22 +10,16 @@
       :title="listing.title"
       :quick-view="quickView"
       :tabindex="quickView ? undefined : -1"
-      class="cr-card__photo cu-listing-card__photo"
+      class="cu-listing-card__photo"
       @quick-view="emit('quick-view')"
     >
-      <img
-        v-if="listing.image && !failed"
+      <DirectoryCardImage
         :src="listing.image"
         :alt="listing.title"
-        loading="lazy"
-        width="360"
-        height="240"
-        referrerpolicy="no-referrer"
-        @error="failed = true"
+        :icon="carPartsIcon(listing)"
+        whole
+        :eager="eager"
       />
-      <span v-else class="cu-listing-card__nophoto">
-        <VIcon :icon="carPartsIcon(listing)" size="40" />
-      </span>
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
       <p class="cu-listing-card__meta cr-card__kind">{{ carPartsKindLine(listing) }}</p>
@@ -75,11 +70,12 @@ const props = withDefaults(
     yearAsked?: boolean
     /** La foto abre la vista rápida de la lista (docs/app/MODO_REPASO.md); sin ella, el aviso. */
     quickView?: boolean
+    /** Está en la primera pantalla: su foto no espera a que se baje. */
+    eager?: boolean
   }>(),
   { yearAsked: false, quickView: false }
 )
 const emit = defineEmits<{ 'quick-view': [] }>()
-const failed = ref(false)
 
 const price = computed(() => carPartsPriceLine(props.listing))
 const years = computed(
@@ -89,14 +85,6 @@ const place = computed(() => carPartsPlaceLine(props.listing))
 </script>
 
 <style scoped>
-.cr-card__photo img {
-  width: 100%;
-  height: 100%;
-  /* La pieza va entera: recortada no se distingue una óptica izquierda de una derecha. */
-  object-fit: contain;
-  display: block;
-  background: #fff;
-}
 .cr-card__kind {
   font-weight: 600;
 }

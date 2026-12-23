@@ -123,7 +123,7 @@
 
       <section v-if="data.opportunities.length" class="mb-8">
         <h2 class="text-h6 mb-3">Oportunidades de este modelo</h2>
-        <div class="d-flex flex-column ga-4">
+        <div class="cu-listing-grid cu-listing-grid--rows">
           <CarsOpportunityCard
             v-for="item in data.opportunities"
             :key="item.subject.key"

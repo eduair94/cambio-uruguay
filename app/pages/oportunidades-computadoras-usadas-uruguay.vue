@@ -202,7 +202,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
           :busy="pending"
           label="Buscando oportunidades…"
         >
-          <div ref="resultsList" class="pc-grid">
+          <div ref="resultsList" class="cu-listing-grid">
             <AssistantCta topic="oportunidadesComputadoras" class="cu-feed-aside" />
             <FeedEdge :feed="feed" edge="top" />
             <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
@@ -213,6 +213,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
                 v-else
                 :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
                 :computer="item"
+                :eager="index === 0 && feed.atStart"
                 quick-view
                 @quick-view="review.open(item.slug)"
               />
@@ -571,17 +572,6 @@ useHead(() => ({
 /* Rol Display de DESIGN.md (el idiom .hero-title). */
 .pc-title {
   margin: 0 0 8px;
-}
-.pc-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-@media (min-width: 600px) {
-  .pc-grid {
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 16px;
-  }
 }
 .results-title {
   margin: 0;

@@ -1,6 +1,7 @@
 import { MotoCatalogModel } from '../../models/MotoCatalog'
 import { MotoCatalogMetaModel } from '../../models/MotoCatalogMeta'
 import { connectDb } from '../../utils/db'
+import { withFacebookCovers } from '../../utils/facebookCovers'
 import {
   MOTOS_PER_PAGE,
   MOTO_COLOR_LABEL,
@@ -169,7 +170,10 @@ export default defineEventHandler(async (event): Promise<MotoListResponse> => {
       total,
       page: query.page,
       perPage: MOTOS_PER_PAGE,
-      items: (items ?? []) as unknown as MotoPublicListing[],
+      items: await withFacebookCovers((items ?? []) as unknown as MotoPublicListing[], {
+        link: 'permalink',
+        photo: 'picture',
+      }),
       facets: {
         brands,
         models,

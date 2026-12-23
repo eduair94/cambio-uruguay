@@ -27,23 +27,57 @@ const CARDS = [
 describe('listing-cards.css', () => {
   const root = postcss.parse(read(SHEET))
 
-  it('is unlayered, with one breakpoint and only .cu-listing-card selectors', () => {
+  it('is unlayered, with the phone and card breakpoints and only listing selectors', () => {
     const atRules: string[] = []
     root.walkAtRules(at => {
       atRules.push(`@${at.name} ${at.params}`)
     })
     // Unlayered like the scoped rules it replaced, so it keeps their place in the cascade.
-    expect([...new Set(atRules)]).toEqual(['@media (min-width: 600px)'])
+    expect([...new Set(atRules)]).toEqual([
+      '@media (min-width: 360px) and (max-width: 599px)',
+      '@media (min-width: 600px)',
+    ])
 
     const strays: string[] = []
     root.walkRules(rule => {
       for (const selector of rule.selectors)
         if (
-          !/^\.cu-listing-card(?:--[a-z]+|__[a-z]+(?:--[a-z]+)?)?(?: a)?(?::hover)?$/.test(selector)
+          !/^(?:\.cu-listing-grid(?:--[a-z]+)?|(?:\.cu-listing-grid )?\.cu-listing-card(?:--[a-z]+|__[a-z]+(?:--[a-z]+)?)?(?: a)?(?::hover)?)$/.test(
+            selector
+          )
         )
           strays.push(selector)
     })
     expect(strays).toEqual([])
+  })
+
+  it('lets the photo lead on a phone, in every directory list and only there', async () => {
+    const phone = root.nodes.find(
+      node => node.type === 'atrule' && node.params.includes('max-width: 599px')
+    ) as postcss.AtRule
+    const photo = phone.nodes!.find(
+      node => node.type === 'rule' && node.selector.endsWith('__photo')
+    ) as postcss.Rule
+    expect(photo.selector).toBe('.cu-listing-grid .cu-listing-card__photo')
+    expect(photo.toString()).toContain('aspect-ratio: 4 / 3')
+
+    // The lists that scroll through a directory (they carry the feed) all sit on the one grid.
+    const { glob } = await import('glob')
+    const files = await glob('{components,pages}/**/*.vue', { cwd: appRoot })
+    const lists = files.filter(file => {
+      const source = read(file)
+      return (
+        /ref="resultsList"/.test(source) &&
+        /<(?:Cars|Motos|Computadoras|Cortacesped|Equipar|Repuestos|Solar|PropertySales)?(?:ListingCard|EquipmentCard|OpportunityCard|RiskCard)\b/.test(
+          source
+        )
+      )
+    })
+    expect(lists.length).toBeGreaterThanOrEqual(12)
+    const offGrid = lists.filter(
+      file => !/ref="resultsList"\s+class="[^"]*\bcu-listing-grid\b/.test(read(file))
+    )
+    expect(offGrid).toEqual([])
   })
 
   it('loads after the primitives', () => {

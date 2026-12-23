@@ -239,7 +239,10 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
             :busy="pending && items.length > 0"
             :label="t('searching')"
           >
-            <div ref="resultsList" class="opportunities__list">
+            <div
+              ref="resultsList"
+              class="opportunities__list cu-listing-grid cu-listing-grid--rows"
+            >
               <!-- En el celular va después de la primera vivienda: arriba empujaba su comparación
                    fuera de la primera pantalla (cinco e2e de property-opportunities). -->
               <AssistantCta v-if="items.length" :topic="assistantTopic" class="cu-feed-aside" />
@@ -258,6 +261,7 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
                 v-if="pending && !items.length"
                 shape="property"
                 layout="row"
+                photo-first
                 :count="3"
                 :label="t('searching')"
               />
@@ -854,13 +858,12 @@ useHead(() => ({
 .opportunities__sort :deep(.v-select__selection) {
   font-size: 16px;
 }
-.opportunities__list {
-  display: grid;
-  /* Una columna en el ancho de siempre (~594) y dos, del mismo tamaño, cuando el marco ancho del
-     layout (`wide`) da lugar; `start` para que abrir los comparables de una no estire a su vecina. */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
-  align-items: start;
-  gap: 20px;
+/* Hasta 959 px la tarjeta lleva la foto arriba: en una tableta van de a dos, o la foto mediría
+   670 px de alto. */
+@media (max-width: 959px) {
+  .opportunities__list {
+    --listing-min: 280px;
+  }
 }
 .opportunities__results,
 .opportunities__method,

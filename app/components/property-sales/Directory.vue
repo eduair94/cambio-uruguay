@@ -216,16 +216,21 @@
           <!-- Sin avisos todavía: la forma de la tarjeta. Con avisos, se atenúan (ResultsLoading). -->
           <div
             v-else-if="pending && !data?.items.length && query.view !== 'mapa'"
-            class="sales-directory__grid"
+            class="cu-listing-grid cu-listing-grid--homes"
           >
-            <DirectoryListingSkeleton shape="property" :label="t('loading')" :count="4" />
+            <DirectoryListingSkeleton
+              shape="property"
+              photo-first
+              :label="t('loading')"
+              :count="4"
+            />
           </div>
           <DirectoryResultsLoading
             v-else-if="data?.items.length"
             :busy="pending"
             :label="t('loading')"
           >
-            <div ref="resultsList" class="sales-directory__grid">
+            <div ref="resultsList" class="cu-listing-grid cu-listing-grid--homes">
               <FeedEdge :feed="feed" edge="top" />
               <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
               <template v-for="(item, index) in feed.items" :key="item.key">
@@ -238,6 +243,7 @@
                   :compareable="savedOnly"
                   :compared="compared.includes(item.key)"
                   :rent="query.rent"
+                  photo-first
                   quick-view
                   @compare="toggleCompare"
                   @quick-view="review.open(item.key)"
@@ -936,13 +942,6 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   align-items: center;
   gap: 8px;
 }
-.sales-directory__grid {
-  display: grid;
-  /* Tantas columnas como entren de 280: en la columna de siempre (~596) son las dos de antes, y en
-     el marco ancho del layout (`wide`) suman columnas del mismo tamaño en vez de estirar dos. */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 16px;
-}
 .sales-directory__empty {
   min-height: 300px;
   display: flex;
@@ -1104,10 +1103,6 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
 @media (max-width: 599px) {
   .sales-directory__saved-label {
     display: none;
-  }
-  .sales-directory__grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
   }
   .sales-directory__result-head h2 {
     font-size: 1rem;

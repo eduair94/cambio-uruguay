@@ -1,6 +1,7 @@
 import { ComputerCatalogModel } from '../../models/ComputerCatalog'
 import { ComputerMetaModel } from '../../models/ComputerMeta'
 import { connectDb } from '../../utils/db'
+import { withFacebookCovers } from '../../utils/facebookCovers'
 import { computerPreviewToday, readComputerPreview } from '../../utils/computadorasPreview'
 import {
   COMPUTERS_PER_PAGE,
@@ -128,7 +129,10 @@ export default defineEventHandler(async (event): Promise<ComputerListResponse> =
       total,
       page: query.pagina,
       perPage: COMPUTERS_PER_PAGE,
-      items: (items ?? []) as unknown as ComputerPublicListing[],
+      items: await withFacebookCovers((items ?? []) as unknown as ComputerPublicListing[], {
+        link: 'url',
+        photo: 'image',
+      }),
       facets,
       coverage,
     }

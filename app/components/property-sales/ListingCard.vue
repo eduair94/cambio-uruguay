@@ -3,6 +3,7 @@
   <PropertyCard
     class="sale-card"
     :layout="layout"
+    :photo-first="photoFirst"
     :data-sale-key="property.key"
     :title="property.title"
     :to="localePath(propertySalePath(property.key))"
@@ -121,6 +122,8 @@ const props = withDefaults(
     quickView?: boolean
     /** Desde 960 px: `tile` (foto arriba, para grillas) o `row` (foto a la izquierda). */
     layout?: 'tile' | 'row'
+    /** En el teléfono, la foto a lo ancho arriba (las listas); sin esto, la fila compacta (el mapa). */
+    photoFirst?: boolean
     /** La rentabilidad por alquiler elegida en la lista: sus cifras pasan al frente. '' = apagada. */
     rent?: '' | RentBasis
   }>(),
@@ -130,6 +133,7 @@ const props = withDefaults(
     compared: false,
     quickView: false,
     layout: 'tile',
+    photoFirst: false,
     rent: '',
   }
 )

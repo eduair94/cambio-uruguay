@@ -8,6 +8,7 @@
     :aria-labelledby="headingId"
     data-testid="opportunity-card"
     layout="row"
+    photo-first
     :heading-id="headingId"
     :title="subject.title"
     :to="propertyPath && localePath(propertyPath)"

@@ -10,21 +10,15 @@
       :href="listing.url"
       :title="listing.title"
       :tabindex="-1"
-      class="sol-eq-card__photo cu-listing-card__photo cu-listing-card__photo--product"
+      class="cu-listing-card__photo cu-listing-card__photo--product"
     >
-      <img
-        v-if="listing.image && !failed"
+      <DirectoryCardImage
         :src="listing.image"
         :alt="listing.title"
-        loading="lazy"
-        width="360"
-        height="240"
-        referrerpolicy="no-referrer"
-        @error="failed = true"
+        :icon="SOLAR_EQ_KIND_ICON[listing.kind]"
+        whole
+        :eager="eager"
       />
-      <span v-else class="cu-listing-card__nophoto">
-        <VIcon :icon="SOLAR_EQ_KIND_ICON[listing.kind]" size="40" />
-      </span>
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
       <p class="cu-listing-card__meta cu-listing-card__meta--product">{{ kindLine }}</p>
@@ -69,8 +63,7 @@ import {
   solarEquipmentUnit,
 } from '~/utils/solarEquipment'
 
-const props = defineProps<{ listing: SolarEquipment }>()
-const failed = ref(false)
+const props = defineProps<{ listing: SolarEquipment; eager?: boolean }>()
 
 const kindLine = computed(() =>
   [
@@ -90,14 +83,3 @@ const place = computed(() =>
     .join(' · ')
 )
 </script>
-
-<style scoped>
-.sol-eq-card__photo img {
-  width: 100%;
-  height: 100%;
-  /* Fotos de producto sobre fondo blanco: enteras, no recortadas. */
-  object-fit: contain;
-  display: block;
-  background: #fff;
-}
-</style>
