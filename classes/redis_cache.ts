@@ -4,6 +4,18 @@ import Redis from "ioredis";
 const DEFAULT_TTL = 300; // 5 minutes default
 const KEY_PREFIX = "cambio:";
 
+/**
+ * Redis vive en otra caja. El 23/12/2026 la conexión quedó medio abierta (el otro lado dejó de
+ * contestar sin cerrarla): Linux tardó unos 16 minutos en darla por muerta y, como cada lectura de
+ * caché esperaba sin límite, la API y las páginas que la leen estuvieron caídas ese rato con la base
+ * sana. Una caché que no contesta en un segundo es una caché que falta; y un socket mudo se cierra a
+ * los 3 s, para que las lecturas siguientes no esperen nada hasta que la conexión vuelva.
+ */
+const COMMAND_TIMEOUT_MS = 1000;
+const SOCKET_TIMEOUT_MS = 3000;
+/** Nunca se deja de reintentar: rendirse dejaba a la API sin caché hasta el próximo reinicio. */
+const MAX_RETRY_DELAY_MS = 30_000;
+
 interface CacheOptions {
   ttl?: number; // TTL in seconds
   prefix?: string;
@@ -25,14 +37,10 @@ class RedisCacheService {
       this.client = new Redis(redisUrl, {
         keyPrefix: KEY_PREFIX,
         maxRetriesPerRequest: 3,
-        retryStrategy(times: number) {
-          if (times > 10) {
-            console.error("❌ Redis: max retries reached, stopping reconnection.");
-            return null; // stop retrying
-          }
-          const delay = Math.min(times * 200, 5000);
-          return delay;
-        },
+        connectTimeout: 5000,
+        commandTimeout: COMMAND_TIMEOUT_MS,
+        socketTimeout: SOCKET_TIMEOUT_MS,
+        retryStrategy: (times: number) => Math.min(times * 200, MAX_RETRY_DELAY_MS),
         lazyConnect: true,
       });
 
