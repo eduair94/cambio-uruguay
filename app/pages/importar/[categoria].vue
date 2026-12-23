@@ -33,7 +33,7 @@
             </div>
           </VCard>
 
-          <ListingSectionNav :items="sections" top-label="Principio" class="mb-8" />
+          <ListingSectionNav :items="sections" top-label="Resumen" class="mb-8" />
 
           <!-- Veredicto por régimen: la respuesta a "¿cuánto pago?" antes de cualquier prosa -->
           <section class="mb-8">
