@@ -134,8 +134,9 @@ const folds = computed(() => props.chips.length > 1)
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* La caja del botón baja 10 px sobre este aire: quedan 6 hasta las fichas. */
   .filter-chips__summary + .filter-chips__list {
-    margin-top: 12px;
+    margin-top: 16px;
   }
   .filter-chips :deep(.v-chip) {
     flex: 0 1 auto;
