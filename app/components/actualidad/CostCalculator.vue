@@ -64,7 +64,9 @@ const signed = (value: number) => (value < 0 ? `− ${pesos(-value)}` : pesos(va
   display: grid;
   /* An amount of a few digits does not need the width of the page. */
   grid-template-columns: minmax(0, 28rem);
-  gap: var(--cu-space-2);
+  /* A checkbox label of two lines (phone) is taller than its row and the floating label of the field
+     sits on the border: less than this and they touch. */
+  gap: var(--cu-space-4);
 }
 .cost-calculator__result {
   display: flex;
