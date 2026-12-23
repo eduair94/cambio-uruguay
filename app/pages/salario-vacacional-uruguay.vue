@@ -1,6 +1,6 @@
 <template>
   <VContainer class="vacacional-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SUELDO Y APORTES</VChip>
       <h1 class="cu-page-title mb-4">Salario vacacional en Uruguay: cuándo se cobra y cuánto es</h1>
       <p class="cu-lead mt-0 mb-6">
@@ -35,7 +35,7 @@
     </header>
 
     <!-- Cuándo -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las tres fechas, y qué fija cada una</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La licencia y su salario vacacional tienen momentos distintos: primero se genera el derecho,
@@ -73,7 +73,7 @@
     </section>
 
     <!-- Cuántos días -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuántos días de licencia te tocan</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Veinte días es el piso para cualquier trabajador de la actividad privada. La antigüedad
@@ -122,7 +122,7 @@
     </section>
 
     <!-- Cuánto -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cómo sale el número</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Dos pasos, los dos escritos en la norma: primero se obtiene el jornal líquido de vacaciones,
@@ -233,7 +233,7 @@
     </section>
 
     <!-- Simulador -->
-    <section id="simulador" class="mb-12">
+    <section id="simulador" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Simulador: cuánto te tendrían que pagar</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Para un trabajador <strong>mensual</strong> de la actividad privada. Escribí tu sueldo
@@ -412,13 +412,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="SALARIO_VACACIONAL_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/herramientas/calculadora-licencia-y-salario-vacacional')">

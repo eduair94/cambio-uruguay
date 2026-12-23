@@ -170,6 +170,7 @@ const LIGHT = [
   // La mesa de leads: el visitante filtra y lee la tabla; una sola unidad, después.
   '/contactos-inmobiliarios-uruguay',
   '/contactos-autos-uruguay',
+  '/contactos-productos-uruguay',
   '/',
   // Un planificador es un instrumento: una sola unidad, que no se meta en la tabla.
   '/meal-prep-uruguay',

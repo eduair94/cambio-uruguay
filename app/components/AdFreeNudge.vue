@@ -265,10 +265,6 @@ onBeforeUnmount(() => stop?.())
 </script>
 
 <style scoped>
-.ad-free-nudge {
-  margin-block: 16px 8px;
-}
-
 .ad-free-nudge--card {
   display: flex;
   flex-wrap: wrap;
@@ -337,9 +333,12 @@ onBeforeUnmount(() => stop?.())
   font-weight: 700;
 }
 
+/* The link keeps its 44px of touch; the 12 above and below its line of text come out of the gap, so
+   what the eye measures to the ad and to the footer is the same air as between any two blocks. */
 .ad-free-nudge--link {
   display: flex;
   justify-content: flex-end;
+  margin-block: -12px;
 }
 
 .ad-free-nudge__link {

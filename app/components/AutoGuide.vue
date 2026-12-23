@@ -1,6 +1,6 @@
 <template>
   <VContainer class="autoguide-page py-8 py-md-12 cu-prose">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <ShareButtons corner :url="canonicalUrl" :text="guide.title" />
       <VChip class="mb-3" color="primary" size="small" variant="tonal">
         <VIcon start size="small">{{ guide.icon }}</VIcon>
@@ -16,7 +16,7 @@
 
     <!-- The first screen. Somebody arriving from a Reddit comment has one thing they want to know;
          answering it here is what decides whether the rest gets read. -->
-    <section v-if="guide.verdicts.length" class="mb-12">
+    <section v-if="guide.verdicts.length" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">La respuesta corta</h2>
       <VRow>
         <VCol
@@ -33,14 +33,14 @@
       </VRow>
     </section>
 
-    <section v-for="section in guide.sections" :key="section.heading" class="mb-10">
+    <section v-for="section in guide.sections" :key="section.heading" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-3">{{ section.heading }}</h2>
       <p v-for="(paragraph, i) in section.body" :key="i" class="text-body-1 autoguide-prose mb-3">
         {{ paragraph }}
       </p>
     </section>
 
-    <section v-if="guide.steps.length" class="mb-12">
+    <section v-if="guide.steps.length" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Paso a paso</h2>
       <StepList
         :steps="guide.steps.map(step => ({ title: step.title, text: step.detail }))"
@@ -50,14 +50,14 @@
 
     <!-- Kept visible on purpose: the honest limit of what the sources establish is more useful to
          a reader than a gap quietly rounded into a claim. -->
-    <section v-if="guide.notConfirmed.length" class="mb-10">
+    <section v-if="guide.notConfirmed.length" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-3">Lo que no pudimos confirmar</h2>
       <VAlert type="info" variant="tonal" density="comfortable">
         <p v-for="(item, i) in guide.notConfirmed" :key="i" class="mb-2 last-mb-0">{{ item }}</p>
       </VAlert>
     </section>
 
-    <section v-if="guide.faqs.length" class="mb-10">
+    <section v-if="guide.faqs.length" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="faq in guide.faqs" :key="faq.question">
@@ -72,7 +72,7 @@
     <!-- Answering one question usually creates the next one. Sending the reader to a page that
          already exists is worth more than another paragraph — and it keeps a new page from being
          an orphan with nothing linking out of it. -->
-    <section v-if="related.length" class="mb-10">
+    <section v-if="related.length" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Seguí por acá</h2>
       <VRow>
         <VCol v-for="link in related" :key="link.to" cols="12" sm="6">

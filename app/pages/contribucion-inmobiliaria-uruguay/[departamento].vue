@@ -21,14 +21,14 @@ completa.
 
     <PageHead :title="dept.heading" align="start">{{ dept.lead }}</PageHead>
 
-    <dl class="ci-summary cu-panel pa-4 pa-md-5 mb-10">
+    <dl class="ci-summary cu-panel pa-4 pa-md-5 cu-gap-below">
       <div v-for="line in dept.summary" :key="line.label" class="ci-summary__row">
         <dt class="font-weight-bold">{{ line.label }}</dt>
         <dd>{{ line.text }}</dd>
       </div>
     </dl>
 
-    <section class="mb-10" aria-labelledby="calculo">
+    <section class="cu-gap-below" aria-labelledby="calculo">
       <h2 id="calculo" class="cu-section-title mb-3">Cómo se calcula</h2>
       <ul class="cu-list ci-facts mb-4">
         <li v-for="fact in dept.calculation.facts" :key="fact.text">
@@ -91,7 +91,7 @@ completa.
       </p>
     </section>
 
-    <section class="mb-10" aria-labelledby="vencimientos">
+    <section class="cu-gap-below" aria-labelledby="vencimientos">
       <h2 id="vencimientos" class="cu-section-title mb-3">Cuándo vence</h2>
       <div v-for="calendar in dept.calendars" :key="calendar.title" class="mb-4">
         <h3 class="cu-block-title mb-2">{{ calendar.title }}</h3>
@@ -119,7 +119,7 @@ completa.
       </div>
     </section>
 
-    <section class="mb-10" aria-labelledby="descuentos">
+    <section class="cu-gap-below" aria-labelledby="descuentos">
       <h2 id="descuentos" class="cu-section-title mb-3">Bonificaciones</h2>
       <VTable density="comfortable" class="cu-mobile-cards ci-table mb-3">
         <thead>
@@ -148,7 +148,7 @@ completa.
       </ul>
     </section>
 
-    <section class="mb-10" aria-labelledby="pago">
+    <section class="cu-gap-below" aria-labelledby="pago">
       <h2 id="pago" class="cu-section-title mb-3">Dónde y cómo se paga</h2>
       <ul class="cu-list ci-facts mb-5">
         <li v-for="fact in dept.payment" :key="fact.text">
@@ -170,7 +170,7 @@ completa.
       </RowList>
     </section>
 
-    <section v-if="dept.late" class="mb-10" aria-labelledby="atraso">
+    <section v-if="dept.late" class="cu-gap-below" aria-labelledby="atraso">
       <h2 id="atraso" class="cu-section-title mb-3">Si pagás tarde</h2>
       <ul class="cu-list ci-facts mb-0">
         <li v-for="fact in dept.late" :key="fact.text">
@@ -179,7 +179,7 @@ completa.
       </ul>
     </section>
 
-    <section class="mb-10" aria-labelledby="factura">
+    <section class="cu-gap-below" aria-labelledby="factura">
       <h2 id="factura" class="cu-section-title mb-3">Qué más viene en la factura</h2>
       <ul class="cu-list cu-links ci-facts mb-0">
         <li v-for="fact in dept.extras" :key="fact.text">
@@ -194,7 +194,7 @@ completa.
       </ul>
     </section>
 
-    <VAlert type="info" variant="tonal" class="mb-10">
+    <VAlert type="info" variant="tonal" class="cu-gap-below">
       <div class="font-weight-bold mb-2">
         Lo que {{ authority.subject }} todavía no publicó (al {{ verifiedLabel }})
       </div>
@@ -203,9 +203,9 @@ completa.
       </ul>
     </VAlert>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded class="mb-10" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded class="cu-gap-below" />
 
-    <section class="mb-10" aria-labelledby="otros">
+    <section class="cu-gap-below" aria-labelledby="otros">
       <h2 id="otros" class="cu-section-title mb-3">Otros departamentos</h2>
       <RowList>
         <RowItem

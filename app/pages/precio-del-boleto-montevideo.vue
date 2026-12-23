@@ -44,7 +44,7 @@
     </KeyNote>
 
     <!-- Con tarjeta -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Tarifas con tarjeta STM</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Dinero electrónico o pospago. El orden es el de la tabla oficial, para que se pueda cotejar
@@ -80,7 +80,7 @@
     </section>
 
     <!-- En efectivo -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Tarifas en efectivo</h2>
       <VTable density="comfortable" class="cu-mobile-cards data-table mb-3">
         <thead>
@@ -106,7 +106,7 @@
     </section>
 
     <!-- El sobreprecio -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Cuánto más sale pagar en efectivo</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Es la única cuenta propia de esta página, y está hecha restando los dos precios publicados
@@ -162,7 +162,7 @@
     </section>
 
     <!-- Suburbano -->
-    <section id="suburbano" class="mb-10">
+    <section id="suburbano" class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">
         Boleto suburbano: cuánto sale según la distancia
       </h2>
@@ -233,7 +233,7 @@
     </section>
 
     <!-- TUS -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Boleto TUS: la devolución del MIDES</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Para quienes tienen la Tarjeta Uruguay Social del Ministerio de Desarrollo Social, la
@@ -264,7 +264,7 @@
     </section>
 
     <!-- Costo de las tarjetas -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Qué cuesta la tarjeta, y qué cuesta reponerla</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         La Intendencia publica este precio <em>en viajes comunes</em>, no en pesos: así no queda
@@ -295,7 +295,7 @@
     </section>
 
     <!-- Lo que no está -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Lo que acá no vas a encontrar</h2>
       <VCard variant="flat" class="gap-card pa-4 pa-md-5">
         <div class="d-flex align-start">
@@ -326,7 +326,7 @@
     </section>
 
     <!-- Relacionadas -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Seguir por acá</h2>
       <ul class="plain-list mb-0">
         <li>

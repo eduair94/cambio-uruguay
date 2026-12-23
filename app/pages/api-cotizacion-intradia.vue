@@ -53,7 +53,7 @@
     </header>
 
     <!-- 1. La solicitud, sin datos personales -->
-    <section class="mb-10" aria-labelledby="solicitud">
+    <section class="cu-gap-below" aria-labelledby="solicitud">
       <h2 id="solicitud" class="section-heading mb-3">La solicitud, y qué no vas a leer acá</h2>
       <p class="text-body-1 mb-4">
         El pedido llegó por correo electrónico desde una casilla institucional de UTEC. Publicamos
@@ -158,7 +158,7 @@
     </section>
 
     <!-- 2. El endpoint -->
-    <section class="mb-10" aria-labelledby="endpoint">
+    <section class="cu-gap-below" aria-labelledby="endpoint">
       <h2 id="endpoint" class="section-heading mb-3">Qué se agregó</h2>
       <p class="text-body-1 mb-4">
         Un endpoint nuevo, público, sin autenticación y sin límite de llamadas declarado. No maneja
@@ -230,7 +230,7 @@
     </section>
 
     <!-- 3. Demo en vivo -->
-    <section class="mb-10" aria-labelledby="vivo">
+    <section class="cu-gap-below" aria-labelledby="vivo">
       <h2 id="vivo" class="section-heading mb-3">El dólar de hoy, movimiento por movimiento</h2>
       <p class="text-body-1 mb-4">
         Esta tabla se arma con la misma llamada que acabás de ver, sin nada agregado. Si una casa no
@@ -286,7 +286,7 @@
     </section>
 
     <!-- 4. Cómo se calcula la apertura -->
-    <section class="mb-10" aria-labelledby="apertura">
+    <section class="cu-gap-below" aria-labelledby="apertura">
       <h2 id="apertura" class="section-heading mb-3">
         De dónde sale la apertura (y por qué cuesta)
       </h2>
@@ -321,7 +321,7 @@
     </section>
 
     <!-- 5. Qué mirar además -->
-    <section class="mb-10" aria-labelledby="relacionado">
+    <section class="cu-gap-below" aria-labelledby="relacionado">
       <h2 id="relacionado" class="section-heading mb-3">Los otros endpoints del mismo tema</h2>
       <VRow>
         <VCol v-for="item in RELATED" :key="item.path" cols="12" md="6">

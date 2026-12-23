@@ -1,6 +1,6 @@
 <template>
   <VContainer class="partida-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">PARTIDAS</VChip>
       <h1 class="cu-page-title mb-4">¿Cuánto sale la partida de nacimiento en Uruguay?</h1>
       <p class="cu-lead mt-0 mb-6">
@@ -25,7 +25,7 @@
     </header>
 
     <!-- El cuadro -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los tres precios</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El primero es cero, y por eso encabeza: quien nació después de 2022 —o pide la partida de un
@@ -76,7 +76,7 @@
     </section>
 
     <!-- La fecha -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">La fecha que decide, y no es la de hoy</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Lo que manda es cuándo se <strong>inscribió</strong> el hecho, no cuándo pedís el papel. Y
@@ -111,7 +111,7 @@
     </section>
 
     <!-- Plazos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto se demora la manuscrita</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los cuatro plazos que publica la ficha, que los rotula como transitorios «hasta nuevo
@@ -138,7 +138,7 @@
     </section>
 
     <!-- Mismo arancel -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Matrimonio y defunción salen lo mismo</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Las fichas de los cuatro hechos publican el mismo par
@@ -161,7 +161,7 @@
     </section>
 
     <!-- Apostilla -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Si la vas a usar en el exterior</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Es el tramo del gasto que casi nadie tiene en cuenta, y es el más caro de los dos: hacerla
@@ -184,7 +184,7 @@
     </section>
 
     <!-- Lo que conviene saber -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Seis cosas que la ficha dice y nadie lee</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Ninguna es un precio y todas cambian el trámite: cuál pedir, dónde, o si hace falta pedirla.
@@ -201,7 +201,7 @@
     </section>
 
     <!-- Lo que no publicamos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Tres preguntas que acá no se contestan</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Y no por olvido: la fuente oficial no las contesta, y completarlas de memoria es cómo se
@@ -222,13 +222,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="PARTIDA_FAQ" />
     </section>
 
     <!-- Seguir -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Otros trámites y costos</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip

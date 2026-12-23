@@ -1,5 +1,7 @@
 // Which directories publish the adverts a contact came from, and what a lead list needs to know
 // about each: what is sold, for how much, where. Read by id, never scanned.
+import { readComputerSpecs } from "../computadoras/specs";
+import { isMachineKind } from "../computadoras/types";
 import { canonicalDepartment } from "../rentals/normalize";
 import { publicTitle } from "../publicText";
 
@@ -92,7 +94,17 @@ const retail = (vertical: AdvertVertical, collection: string): AdvertDirectory =
   facts: (row) => common(row, text(row.category) ?? vertical, text(row.categoryLabel) ?? "Producto"),
 });
 
-/** In order: an advert listed twice belongs to the most specific directory. */
+/** What an advert of the computer harvest sells, by the directory's own reader: half of it is not one. */
+export function computerCategory(title: unknown): [category: string, label: string] {
+  const { kind } = readComputerSpecs({ title: String(title ?? "") });
+  if (!kind) return ["otros", "Otros"];
+  return isMachineKind(kind) ? ["computadora", "Computadora"] : ["componente-pc", "Componente de PC"];
+}
+
+/**
+ * In order: an advert listed twice belongs to the most specific directory. The two raw harvests go
+ * last: they say what a seller offers when no directory publishes the advert.
+ */
 export const ADVERT_DIRECTORIES: readonly AdvertDirectory[] = [
   retail("cortacesped", "cortacespedlistings"),
   retail("movilidad", "movilidadlistings"),
@@ -116,16 +128,6 @@ export const ADVERT_DIRECTORIES: readonly AdvertDirectory[] = [
         : common(row, "componente-pc", "Componente de PC")),
       condition: "used",
     }),
-  },
-  {
-    // The harvest behind the catalogue: adverts that left it (half of the computer contacts, measured
-    // 2026-12-22) still say what their seller was selling.
-    vertical: "computadoras",
-    collection: "computerlistings",
-    idField: "slug",
-    idOf: dashed,
-    projection: { ...BASE, slug: 1 },
-    facts: (row) => ({ ...common(row, "computacion", "Computación"), condition: "used" }),
   },
   {
     vertical: "repuestos",
@@ -161,6 +163,29 @@ export const ADVERT_DIRECTORIES: readonly AdvertDirectory[] = [
     },
   },
   retail("equipar", "equiparlistings"),
+  {
+    // Every vehicle card Marketplace showed, published or not. Before the computer harvest: its broad
+    // searches bring cars too, and a car does not belong in the products desk (measured 2026-12-22: 23
+    // of them there, and 125 of the 130 contacts no directory knew).
+    vertical: "autos",
+    collection: "carfbcards",
+    idField: "key",
+    idOf: facebookOnly("fb-"),
+    projection: { _id: 0, key: 1, lastSeen: 1, "card.title": 1, "card.city": 1 },
+    facts: (row) => ({
+      ...common({ title: row.card?.title, location: row.card?.city, lastSeen: row.lastSeen }, "vehiculo", "Vehículo"),
+      condition: "used",
+    }),
+  },
+  {
+    // Adverts that left the computer catalogue: half of the computer contacts, measured 2026-12-22.
+    vertical: "computadoras",
+    collection: "computerlistings",
+    idField: "slug",
+    idOf: dashed,
+    projection: { ...BASE, slug: 1 },
+    facts: (row) => ({ ...common(row, ...computerCategory(row.title)), condition: "used" }),
+  },
 ];
 
 /** The ids a stored row answers for: one, except a rental property with several adverts. */

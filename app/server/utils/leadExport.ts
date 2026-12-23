@@ -1,7 +1,7 @@
-// Las descargas de las dos mesas de contactos (viviendas y autos), en un solo lugar: el CSV por
+// Las descargas de las mesas de contactos (viviendas, autos y productos), en un solo lugar: el CSV por
 // aviso, el CSV por anunciante (una fila por teléfono) y la libreta de contactos (.vcf) que se
 // importa en el celular o en Google Contacts. Los tres salen de las MISMAS filas filtradas que la
-// tabla (`propertyLeadQuery.ts`, `carLeadQuery.ts`). Ver docs/app/PROPERTY_LEADS.md, «Descargas».
+// tabla (`propertyLeadQuery.ts`, `carLeadQuery.ts`, `productLeadQuery.ts`). Ver docs/app/PROPERTY_LEADS.md, «Descargas».
 import type { H3Event } from 'h3'
 import { maskPhone, type LeadExportFormat } from '../../utils/propertyLeads'
 import { whatsappCell } from './leadWhatsapp'
@@ -202,6 +202,11 @@ export function advertiserVcf(advertisers: readonly Advertiser[], label: string)
       .join('\r\n')
   })
   return cards.join('\r\n') + '\r\n'
+}
+
+/** El teléfono de una celda y su columna `censurado`, según el permiso. */
+export function exportPhone(phone: string, full: boolean): { phone: string; masked: string } {
+  return full ? { phone, masked: 'no' } : { phone: maskPhone(phone), masked: 'si' }
 }
 
 /** `format` de la descarga: CSV por aviso si no dice otra cosa. */

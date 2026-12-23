@@ -1,6 +1,6 @@
 <template>
   <VContainer class="garnish-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">DEUDAS Y SUELDO</VChip>
       <h1 class="cu-page-title mb-4">Embargo de sueldo en Uruguay: cuánto te pueden descontar</h1>
       <p class="cu-lead mt-0 mb-6">
@@ -22,10 +22,10 @@
       </KeyNote>
     </header>
 
-    <RelatedInline class="mb-10" />
+    <RelatedInline class="cu-gap-below" />
 
     <!-- Los topes -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las únicas puertas para embargar un sueldo</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El numeral 1 del artículo 381 protege las remuneraciones de empleados públicos y privados y
@@ -59,7 +59,7 @@
     </section>
 
     <!-- El piso -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El piso que nadie puede perforar</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El artículo 3 de la Ley 17.829 no mira la deuda: te mira a vos. Ninguna persona física puede
@@ -182,7 +182,7 @@
     </section>
 
     <!-- Orden de prelación -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Si no alcanza, ¿cuál se cae primero?</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El orden lo fija el artículo 1 de la Ley 17.829 y no lo negocian los acreedores. El primer
@@ -202,7 +202,7 @@
     </section>
 
     <!-- Otros bienes -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que tampoco se embarga</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El mismo artículo 381 protege otras cosas, cada una con su salvedad. Los bienes suntuarios
@@ -224,13 +224,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="SALARY_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/salir-del-clearing')"> Salir del Clearing </RowItem>

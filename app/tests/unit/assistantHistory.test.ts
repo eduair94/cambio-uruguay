@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ChatTurn } from '../../utils/assistantChats'
 import { geminiTrace, modelHistory, staleNote, toGemini } from '../../utils/assistantHistory'
+import { imagesToResend } from '../../utils/assistantImages'
 import { runChatTurn, type GeminiContent } from '../../utils/geminiChat'
 import { PLACEHOLDER_SIGNATURE, runPuterTurn, type OpenAiMessage } from '../../utils/puterChat'
 
@@ -59,7 +60,7 @@ describe('historial para el modelo', () => {
       TRACE[3]!,
     ]
     const turns = Array.from({ length: 60 }, (_, i) => turn(`Pregunta ${i}`, big))
-    const history = modelHistory(turns, 'gemini:g3', 12_000)
+    const history = modelHistory(turns, 'gemini:g3', new Map(), 12_000)
     expect(JSON.stringify(history).length).toBeLessThan(12_500)
     expect(history.filter(m => m.role === 'tool')).toHaveLength(4)
     const questions = history.filter(m => m.role === 'user').map(m => m.content)
@@ -182,5 +183,43 @@ describe('lo que leyó hace rato ya no es de hoy', () => {
     expect(note).toContain('22 de diciembre de 2026')
     expect(note).toContain('volvé a buscar')
     expect(staleNote([], NOW)).toBe('')
+  })
+})
+
+describe('las imágenes en el historial', () => {
+  const image = (id: string) => ({ id, width: 10, height: 10 })
+  const url = (id: string) => `data:image/webp;base64,${id}`
+  const asked = (question: string, ...ids: string[]) => ({
+    ...turn(question),
+    images: ids.map(image),
+  })
+
+  it('van como partes del mensaje, y las que ya no están se cuentan', () => {
+    const turns = [asked('¿Y éste?', 'uno', 'dos')]
+    const [message] = modelHistory(turns, 'puter:x', new Map([['dos', url('dos')]]))
+    expect(message!.content).toEqual([
+      { type: 'text', text: expect.stringContaining('¿Y éste?\n\n[Acá había una imagen') },
+      { type: 'image_url', image_url: { url: url('dos') } },
+    ])
+    expect(toGemini([message!])[0]!.parts[1]).toEqual({
+      inlineData: { mimeType: 'image/webp', data: 'dos' },
+    })
+  })
+
+  it('pesan por lo que cuestan, no por sus bytes', () => {
+    const big = 'A'.repeat(400_000)
+    const turns = [turn('Autos'), asked('¿Y éste?', 'uno')]
+    const history = modelHistory(turns, 'puter:x', new Map([['uno', url(big)]]))
+    expect(history.filter(message => message.role === 'user')).toHaveLength(2)
+    const many = Array.from({ length: 30 }, (_, i) => asked(`Pregunta ${i}`, `imagen-${i}`))
+    const all = new Map(many.flatMap(t => t.images.map(i => [i.id, url('A')] as const)))
+    expect(modelHistory(many, 'puter:x', all).length).toBeLessThan(60)
+  })
+
+  it('con cada pregunta vuelven sólo las últimas', () => {
+    const turns = [asked('A', 'a1', 'a2'), asked('B', 'b1'), asked('C', 'c1', 'c2')]
+    expect(imagesToResend(turns, 0)).toEqual(['c2', 'c1', 'b1', 'a2'])
+    expect(imagesToResend(turns, 3)).toEqual(['c2'])
+    expect(imagesToResend([{ ...turns[0]!, answer: undefined }], 0)).toEqual([])
   })
 })

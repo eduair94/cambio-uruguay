@@ -1,5 +1,5 @@
-// A screenshot picked in /opinion-detallada, made small enough to send: shrunk in the browser to
-// SITE_REVIEW_SHOT_LONG_SIDE on its long side and re-encoded as WebP (JPEG where the browser cannot
+// A picture chosen by the visitor (/opinion-detallada, the UTE bill, the assistant), made small enough
+// to send: shrunk in the browser to SITE_REVIEW_SHOT_LONG_SIDE on its long side and re-encoded as WebP (JPEG where the browser cannot
 // encode WebP — Safari before 17). Drawing it on a canvas and encoding the canvas keeps only the
 // pixels, so the EXIF block of a phone photo, GPS included, never leaves the device. The server
 // checks everything again (server/utils/reviewShots.ts).
@@ -39,8 +39,11 @@ export function fitWithin(width: number, height: number, longSide: number) {
 }
 
 /** Why a picked file is refused before reading it, or null. */
-export function checkPickedFile(file: { type: string; size: number }): ShotPrepError | null {
-  if (!(SITE_REVIEW_SHOT_TYPES as readonly string[]).includes(file.type)) return 'type'
+export function checkPickedFile(
+  file: { type: string; size: number },
+  types: readonly string[] = SITE_REVIEW_SHOT_TYPES
+): ShotPrepError | null {
+  if (!types.includes(file.type)) return 'type'
   if (file.size > SITE_REVIEW_ORIGINAL_MAX_BYTES) return 'too-big'
   return null
 }
@@ -75,9 +78,14 @@ const STEPS: ShotSteps = [
 /** The picked file as a data URL ready to send, or why it cannot be. */
 export async function prepareScreenshot(
   file: File,
-  steps: ShotSteps = STEPS
+  steps: ShotSteps = STEPS,
+  {
+    types,
+    // Leave room under the server's cap: a data URL a few bytes over would be refused there.
+    maxBytes = SITE_REVIEW_SHOT_MAX_BYTES * 0.9,
+  }: { types?: readonly string[]; maxBytes?: number } = {}
 ): Promise<PreparedShot | ShotPrepError> {
-  const refused = checkPickedFile(file)
+  const refused = checkPickedFile(file, types)
   if (refused) return refused
   let decoded: Awaited<ReturnType<typeof decode>>
   try {
@@ -85,8 +93,6 @@ export async function prepareScreenshot(
   } catch {
     return 'unreadable'
   }
-  // Leave room under the server's cap: a data URL a few bytes over would be refused there.
-  const target = SITE_REVIEW_SHOT_MAX_BYTES * 0.9
   try {
     for (const [longSide, quality] of steps) {
       const { width, height } = fitWithin(decoded.w, decoded.h, longSide)
@@ -98,9 +104,15 @@ export async function prepareScreenshot(
       context.drawImage(decoded.source, 0, 0, width, height)
       let dataUrl = canvas.toDataURL('image/webp', quality)
       // A browser that cannot encode WebP silently returns PNG: JPEG is far smaller for a screenshot.
-      if (!dataUrl.startsWith('data:image/webp')) dataUrl = canvas.toDataURL('image/jpeg', quality)
+      if (!dataUrl.startsWith('data:image/webp')) {
+        // JPEG has no transparency and paints it black, over the black text of a cut-out screenshot.
+        context.globalCompositeOperation = 'destination-over'
+        context.fillStyle = '#fff'
+        context.fillRect(0, 0, width, height)
+        dataUrl = canvas.toDataURL('image/jpeg', quality)
+      }
       const bytes = dataUrlBytes(dataUrl)
-      if (bytes <= target) return { dataUrl, bytes, width, height }
+      if (bytes <= maxBytes) return { dataUrl, bytes, width, height }
     }
     return 'still-big'
   } finally {

@@ -1,7 +1,7 @@
 <template>
   <VContainer class="cardebt-page py-8 py-md-12">
     <!-- Hero -->
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <ShareButtons
         corner
         :url="canonicalUrl"
@@ -25,7 +25,7 @@
     </header>
 
     <!-- 1. La respuesta corta -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">La respuesta corta</h2>
       <VRow>
         <VCol v-for="v in CAR_DEBT_VERDICTS" :key="v.claim" cols="12" md="6">
@@ -39,7 +39,7 @@
     </section>
 
     <!-- 2. Antes de señar -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Antes de señar</h2>
       <p class="text-body-1 cardebt-prose mb-5">
         Seis pasos en orden. Los dos primeros son gratis y descartan la mayoría de los autos; el
@@ -93,7 +93,7 @@
     </section>
 
     <!-- 3. El certificado -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El Certificado SUCIVE, que es el que importa</h2>
       <p class="text-body-1 cardebt-prose mb-5">
         La consulta rápida te muestra la patente. El certificado te muestra todo lo demás, y es
@@ -118,7 +118,7 @@
     </section>
 
     <!-- 4. La calculadora -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto te sale de verdad</h2>
       <p class="text-body-1 cardebt-prose mb-5">
         Poné el precio que piden y la deuda que te devolvió el certificado. La cuenta suma la multa
@@ -329,7 +329,7 @@
     </section>
 
     <!-- 5. La escalera -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué pasa, en orden</h2>
       <p class="text-body-1 cardebt-prose mb-5">
         No hay un único castigo: hay una escalera, y cada escalón se activa solo. El salto que casi
@@ -363,7 +363,7 @@
     </section>
 
     <!-- 6. Las frases del aviso -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que dice el aviso y lo que significa</h2>
       <p class="text-body-1 cardebt-prose mb-5">Seis frases que suenan a garantía y no lo son.</p>
       <VTable class="cardebt-table cu-mobile-cards">
@@ -383,7 +383,7 @@
     </section>
 
     <!-- 7. Mitos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que se dice por ahí</h2>
       <p class="text-body-1 cardebt-prose mb-5">
         Seis creencias que circulan en cada hilo sobre esto, con la norma que las confirma o las
@@ -402,7 +402,7 @@
     </section>
 
     <!-- 8. Por qué se paga -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-3">Y de paso: por qué se paga patente</h2>
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <p class="mb-0 cardebt-prose">{{ PATENTE_WHY }}</p>
@@ -413,13 +413,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- 9. FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="CAR_DEBT_FAQ" />
     </section>
 
     <!-- 10. Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath(CAR_DEBT_OWNER_PAGE)">

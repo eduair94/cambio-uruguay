@@ -585,7 +585,7 @@ $teal: #4dd0e1;
   align-items: center;
   justify-content: space-between;
   gap: 10px 20px;
-  margin-top: 32px;
+  margin-top: 24px;
   padding-top: 18px;
   /* on-dark */
   border-top: 1px solid $line;
@@ -649,13 +649,13 @@ $teal: #4dd0e1;
 @media (max-width: 959.98px) {
   .cu-footer__top {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 24px;
   }
 }
 
 @media (max-width: 599.98px) {
   .cu-footer__inner {
-    padding: 32px 16px 18px;
+    padding: 24px 16px 18px;
   }
 
   // The nine channels fit one row on a phone. At their fixed 40px they needed 376 of the 364

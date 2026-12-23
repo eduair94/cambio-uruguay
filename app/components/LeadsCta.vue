@@ -58,6 +58,14 @@ const COPY = {
     tail: 'Filtralos por marca, año y precio y descargalos; los números completos se abren con el plan Completo.',
     button: 'Ver los contactos',
   },
+  productos: {
+    icon: 'mdi-card-account-phone-outline',
+    title: '¿Comprás, reparás o revendés usados?',
+    noun: 'teléfonos de quienes venden productos',
+    fallback: 'Los teléfonos de quienes publican productos',
+    tail: 'Filtralos por rubro, zona y precio y descargalos; los números completos se abren con el plan Completo.',
+    button: 'Ver los contactos',
+  },
 } as const
 
 const copy = computed(() => COPY[props.vertical])

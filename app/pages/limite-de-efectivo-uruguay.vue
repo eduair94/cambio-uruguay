@@ -1,6 +1,6 @@
 <template>
   <VContainer class="efectivo-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">MEDIOS DE PAGO</VChip>
       <h1 class="cu-page-title mb-4">
         Límite de efectivo en Uruguay: hasta cuánto podés pagar en billetes
@@ -24,7 +24,7 @@
     </header>
 
     <!-- La cuenta, en vivo -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto es hoy, en pesos</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los topes están escritos en Unidades Indexadas, así que en pesos se mueven todos los meses.
@@ -85,7 +85,7 @@
     </section>
 
     <!-- Los dos quiebres -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Por qué el tope no crece indefinidamente</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Como se aplica la condición más favorable de las dos, la curva tiene dos quiebres que casi
@@ -129,7 +129,7 @@
     </section>
 
     <!-- Los artículos derogados -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Si leíste que los autos y las casas tienen su propia regla, está viejo
       </h2>
@@ -154,7 +154,7 @@
     </section>
 
     <!-- Excepciones -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuándo el tope no aplica</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El artículo 38 deja fuera las operaciones en las que una de las partes es una entidad
@@ -181,7 +181,7 @@
     </section>
 
     <!-- Multa -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-5">Qué pasa si se incumple</h2>
       <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6">
         <div class="cu-formula mb-3">
@@ -212,7 +212,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
       <FaqPanels :items="CASH_LIMIT_FAQ" />
     </section>

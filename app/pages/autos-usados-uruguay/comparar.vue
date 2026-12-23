@@ -153,7 +153,7 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
 
     <section
       v-if="keys.length < CAR_COMPARISON_LIMIT"
-      class="comparison-search mb-10"
+      class="comparison-search cu-gap-below"
       aria-labelledby="comparison-search"
     >
       <h2 id="comparison-search" class="text-h5 mb-2">

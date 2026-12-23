@@ -15,7 +15,7 @@
   `id` is the anchor other pages and the search box link to: short, in Spanish, never changed.
 -->
 <template>
-  <section :id="id" class="mb-10">
+  <section :id="id" class="cu-gap-below">
     <h2 class="cu-section-title" :class="intro || $slots.intro ? 'mb-2' : 'mb-4'">
       <slot name="title">{{ title }}</slot>
     </h2>

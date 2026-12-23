@@ -102,13 +102,15 @@
             <tr v-for="row in lowRisk" :key="row.id">
               <td class="font-weight-medium" data-label="">
                 {{ row.option }}
-                <a
-                  :href="row.sourceUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="d-block text-caption cu-link"
-                  >Fuente: {{ row.sourceLabel }}</a
-                >
+                <div>
+                  <a
+                    :href="row.sourceUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="cu-link cu-target text-caption"
+                    >Fuente: {{ row.sourceLabel }}</a
+                  >
+                </div>
               </td>
               <td class="cu-cell-prose" data-label="Qué paga hoy">
                 <span v-for="line in row.pays" :key="line" class="d-block inversiones-note">{{
@@ -228,7 +230,7 @@
               :href="i.website"
               target="_blank"
               rel="noopener noreferrer"
-              class="cu-link text-caption"
+              class="cu-link cu-target text-caption"
             >
               {{ hostOf(i.website) }}
             </a>
@@ -1106,7 +1108,7 @@ useHead(() => ({
 
 .investment-risk {
   font-weight: 700;
-  color: #0f766e;
+  color: var(--cu-info-ink);
   white-space: nowrap;
   background: rgba(15, 118, 110, 0.14);
   padding: 2px 8px;
@@ -1128,7 +1130,7 @@ useHead(() => ({
   color: rgba(255, 255, 255, 0.5);
 }
 .v-theme--light .investment-specs dt {
-  color: rgba(0, 0, 0, 0.5);
+  color: rgba(0, 0, 0, 0.62);
 }
 
 .investment-specs dd {

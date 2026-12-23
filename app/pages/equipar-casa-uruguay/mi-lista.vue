@@ -201,7 +201,7 @@
       </template>
     </ClientOnly>
 
-    <section class="mt-10" aria-labelledby="como-title">
+    <section class="cu-gap-above" aria-labelledby="como-title">
       <h2 id="como-title" class="text-h5 mb-3">Cómo funciona</h2>
       <ul class="text-body-1 pl-5">
         <li>

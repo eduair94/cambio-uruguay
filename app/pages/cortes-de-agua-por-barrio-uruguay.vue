@@ -19,7 +19,7 @@
 -->
 <template>
   <VContainer class="water-cuts-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SERVICIOS DEL HOGAR</VChip>
       <h1 class="cu-page-title mb-4">
         Cortes de agua programados por barrio y localidad en Uruguay
@@ -50,7 +50,7 @@
       </VAlert>
     </header>
 
-    <section v-if="ranking" id="ranking" class="mb-12">
+    <section v-if="ranking" id="ranking" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Dónde se avisaron más cortes y dónde menos</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Avisos de corte programado en la ventana medida. La columna de comparación dice qué parte de
@@ -104,7 +104,7 @@
       </p>
     </section>
 
-    <section id="como-se-mide" class="mb-12">
+    <section id="como-se-mide" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Cómo se cuenta, y qué no dice este número</h2>
       <VCard variant="flat" class="method-card pa-5 pa-md-6">
         <ul class="method-list mb-0">
@@ -143,7 +143,7 @@
       </VCard>
     </section>
 
-    <section id="que-hacer" class="mb-12">
+    <section id="que-hacer" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Si te dejaron sin agua</h2>
       <p class="mb-4" style="max-width: 72ch">
         El aviso de OSE dice la fecha, la franja horaria y la zona de cada corte programado, así que

@@ -30,7 +30,7 @@
       paralelo, sin pagar señas por desesperación.
     </VAlert>
 
-    <section id="techo-hoy" class="anchor-section mb-10" aria-labelledby="techo-hoy-title">
+    <section id="techo-hoy" class="anchor-section cu-gap-below" aria-labelledby="techo-hoy-title">
       <p class="step-kicker">Ruta urgente</p>
       <h2 id="techo-hoy-title" class="section-heading cu-section-title mb-2">
         Si podés quedar sin techo hoy
@@ -88,7 +88,7 @@
       <RentalJourney />
     </div>
 
-    <section id="armar-busqueda" class="anchor-section mb-10" aria-labelledby="armar-title">
+    <section id="armar-busqueda" class="anchor-section cu-gap-below" aria-labelledby="armar-title">
       <p class="step-kicker">Paso 1</p>
       <h2 id="armar-title" class="section-heading cu-section-title mb-2">
         Publicá un pedido que se pueda responder
@@ -187,7 +187,7 @@
       </VCard>
     </section>
 
-    <section class="mb-10" aria-labelledby="buscar-title">
+    <section class="cu-gap-below" aria-labelledby="buscar-title">
       <p class="step-kicker">Paso 2</p>
       <h2 id="buscar-title" class="section-heading cu-section-title mb-2">
         Buscá en paralelo, no en un solo portal
@@ -239,7 +239,11 @@
       </VAlert>
     </section>
 
-    <section id="comunidades" class="anchor-section mb-10" aria-labelledby="comunidades-title">
+    <section
+      id="comunidades"
+      class="anchor-section cu-gap-below"
+      aria-labelledby="comunidades-title"
+    >
       <p class="step-kicker">Ampliá el alcance</p>
       <h2 id="comunidades-title" class="section-heading cu-section-title mb-2">
         Grupos y comunidades: dónde publicar tu búsqueda y ver más ofertas
@@ -376,7 +380,11 @@
       </p>
     </section>
 
-    <section id="presupuesto" class="anchor-section mb-10" aria-labelledby="presupuesto-title">
+    <section
+      id="presupuesto"
+      class="anchor-section cu-gap-below"
+      aria-labelledby="presupuesto-title"
+    >
       <p class="step-kicker">Paso 3</p>
       <h2 id="presupuesto-title" class="section-heading cu-section-title mb-2">
         Calculá el costo real, no solo el aviso
@@ -454,7 +462,7 @@
       </div>
     </section>
 
-    <section id="garantias" class="anchor-section mb-10" aria-labelledby="garantias-title">
+    <section id="garantias" class="anchor-section cu-gap-below" aria-labelledby="garantias-title">
       <p class="step-kicker">Paso 4</p>
       <h2 id="garantias-title" class="section-heading cu-section-title mb-2">
         Conseguí la garantía antes de enamorarte de un aviso
@@ -508,7 +516,7 @@
       </VExpansionPanels>
     </section>
 
-    <section class="mb-10" aria-labelledby="entrada-title">
+    <section class="cu-gap-below" aria-labelledby="entrada-title">
       <p class="step-kicker">Paso 5</p>
       <h2 id="entrada-title" class="section-heading cu-section-title mb-2">
         Separá la plata de entrada
@@ -557,7 +565,7 @@
       </VAlert>
     </section>
 
-    <section id="visita" class="anchor-section mb-10" aria-labelledby="visita-title">
+    <section id="visita" class="anchor-section cu-gap-below" aria-labelledby="visita-title">
       <p class="step-kicker">Paso 6</p>
       <h2 id="visita-title" class="section-heading cu-section-title mb-2">
         Visitá como si fueras a discutir el depósito
@@ -574,7 +582,7 @@
       </ul>
     </section>
 
-    <section class="mb-10" aria-labelledby="contrato-title">
+    <section class="cu-gap-below" aria-labelledby="contrato-title">
       <p class="step-kicker">Paso 7</p>
       <h2 id="contrato-title" class="section-heading cu-section-title mb-2">
         No firmes hasta poder explicar cada cláusula
@@ -615,7 +623,7 @@
       </VRow>
     </section>
 
-    <section id="estafas" class="anchor-section mb-10" aria-labelledby="estafas-title">
+    <section id="estafas" class="anchor-section cu-gap-below" aria-labelledby="estafas-title">
       <p class="step-kicker error-kicker">Antes de pagar</p>
       <h2 id="estafas-title" class="section-heading cu-section-title mb-2">
         Señales para frenar y verificar
@@ -636,7 +644,7 @@
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
-    <section class="mb-10" aria-labelledby="faq-title">
+    <section class="cu-gap-below" aria-labelledby="faq-title">
       <h2 id="faq-title" class="section-heading cu-section-title mb-2">
         Preguntas frecuentes al alquilar
       </h2>
@@ -1065,7 +1073,7 @@ useHead(() => ({
   grid-template-columns: repeat(2, 1fr);
 }
 .guarantee-grid dt {
-  color: rgba(var(--v-theme-on-surface), 0.58);
+  color: rgba(var(--v-theme-on-surface), 0.66);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;

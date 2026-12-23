@@ -14,7 +14,7 @@ export type LeadSort = (typeof LEAD_SORTS)[number]
 export const LEAD_PAGE_MAX = 100
 
 /**
- * Cuánto baja una descarga y cuántas por hora, de las dos mesas: el plan Empresa (aporte de
+ * Cuánto baja una descarga y cuántas por hora, de todas las mesas: el plan Empresa (aporte de
  * AD_FREE_EMPRESA_MIN en doce meses, utils/adFree.ts) baja cuatro veces más, más seguido.
  */
 export const LEAD_EXPORT_LIMITS = {
@@ -31,16 +31,18 @@ export function leadExportLimits(tier: string | null | undefined): {
 
 /**
  * ¿El teléfono tiene WhatsApp? (`currency-wa-check`, docs/app/CONTACTOS_WHATSAPP.md). El filtro
- * `wa` de las dos mesas: `unknown` = todavía sin consultar o sin veredicto.
+ * `wa` de las mesas: `unknown` = todavía sin consultar o sin veredicto.
  */
 export const WA_FILTERS = ['yes', 'no', 'unknown'] as const
 export type WaFilter = (typeof WA_FILTERS)[number]
 
-/** Las dos mesas: la página de cada una y los filtros que entiende su API (y su URL). */
-export type LeadVertical = 'viviendas' | 'autos'
+/** Las mesas: la página de cada una y los filtros que entiende su API (y su URL). */
+export const LEAD_VERTICALS = ['viviendas', 'autos', 'productos'] as const
+export type LeadVertical = (typeof LEAD_VERTICALS)[number]
 export const LEAD_DESK_PATH: Record<LeadVertical, string> = {
   viviendas: '/contactos-inmobiliarios-uruguay',
   autos: '/contactos-autos-uruguay',
+  productos: '/contactos-productos-uruguay',
 }
 export const LEAD_FILTER_KEYS: Record<LeadVertical, readonly string[]> = {
   viviendas: [
@@ -80,7 +82,48 @@ export const LEAD_FILTER_KEYS: Record<LeadVertical, readonly string[]> = {
     'fit',
     'negotiable',
   ],
+  productos: [
+    'q',
+    'category',
+    'condition',
+    'sellerType',
+    'department',
+    'source',
+    'priceMin',
+    'priceMax',
+    'currency',
+    'days',
+    'wa',
+  ],
 }
+
+/** Los filtros que llevan varias opciones separadas por coma son más largos que los demás. */
+const LEAD_LIST_FILTERS = new Set(['category', 'condition', 'sellerType', 'department', 'source'])
+export function leadFilterMax(key: string): number {
+  return LEAD_LIST_FILTERS.has(key) ? 300 : 80
+}
+
+export const LEAD_DEPARTMENTS = [
+  'Montevideo',
+  'Canelones',
+  'Maldonado',
+  'Rocha',
+  'Colonia',
+  'San José',
+  'Flores',
+  'Florida',
+  'Lavalleja',
+  'Durazno',
+  'Soriano',
+  'Río Negro',
+  'Paysandú',
+  'Salto',
+  'Artigas',
+  'Rivera',
+  'Tacuarembó',
+  'Cerro Largo',
+  'Treinta y Tres',
+] as const
 
 /**
  * El enlace a una mesa ya filtrada (los directorios y fichas la enlazan con su propio contexto:
@@ -167,7 +210,7 @@ export function leadPhoneText(phone: string): string {
 /**
  * La muestra gratis (2026-12-09): uno de cada LEAD_SAMPLE_ONE_IN números se ve completo para todos,
  * marcado como muestra, para que quien no aportó vea que los datos existen antes de pagar. Decide
- * el número y no el aviso, así el mismo teléfono es muestra en todas sus filas y en las dos mesas;
+ * el número y no el aviso, así el mismo teléfono es muestra en todas sus filas y en todas las mesas;
  * y es fijo, así recorrer filtros no destapa más que esa fracción.
  */
 export const LEAD_SAMPLE_ONE_IN = 20
@@ -211,7 +254,6 @@ export const CAR_LEAD_SORTS = ['observedAt', 'price', 'year', 'km', 'brand', 'de
 export type CarLeadSort = (typeof CAR_LEAD_SORTS)[number]
 
 export const CAR_CONTACT_FRESH_DAYS = 21
-export const CAR_LEAD_PAGE_MAX = 100
 
 export interface CarLeadRow {
   id: string
@@ -246,4 +288,54 @@ export interface CarLeadRow {
   dealerFit?: 'debajo' | 'cerca' | 'negociable' | 'lejos' | null
   /** El vendedor escribe que el precio se negocia. */
   saysNegotiable?: boolean
+}
+
+// --- Productos --------------------------------------------------------------------------------
+// Lo que un vendedor particular o un comercio escribió en su aviso de Marketplace, motos o
+// computadoras: `advertcontacts`, que llenan los lectores de avisos antes de limpiar el texto
+// público (docs/app/PRODUCT_LEADS.md). Vencen a los 30 días de la última vez que se vio el aviso.
+
+/** Los directorios de la mesa. Espejo de `DESK_VERTICALS` (classes/advertcontacts/directories.ts). */
+export const PRODUCT_LEAD_VERTICALS = [
+  'cortacesped',
+  'movilidad',
+  'motos',
+  'computadoras',
+  'repuestos',
+  'equipar',
+] as const
+
+export const PRODUCT_LEAD_SORTS = ['observedAt', 'price', 'category', 'department'] as const
+export const PRODUCT_LEAD_CONDITIONS = ['used', 'new'] as const
+export const PRODUCT_LEAD_SELLERS = ['private', 'business'] as const
+export const PRODUCT_LEAD_SOURCES = ['facebook', 'mercadolibre'] as const
+
+/** Un rubro de la mesa, con cuántos avisos tiene hoy. */
+export interface ProductLeadCategory {
+  value: string
+  label: string
+  count: number
+}
+
+export interface ProductLeadRow {
+  /** El aviso: `fb:<id>` o `ml:<MLU…>`. */
+  id: string
+  phone: string
+  masked: boolean
+  /** One number in LEAD_SAMPLE_ONE_IN shows in full to everyone: the free sample. */
+  sample?: boolean
+  source: (typeof PRODUCT_LEAD_SOURCES)[number]
+  category: string
+  categoryLabel: string
+  title: string | null
+  condition: (typeof PRODUCT_LEAD_CONDITIONS)[number] | null
+  sellerType: (typeof PRODUCT_LEAD_SELLERS)[number] | null
+  price: number | null
+  currency: string | null
+  department: string | null
+  location: string | null
+  observedAt: string
+  url: string
+  whatsapp: boolean | null
+  whatsappCheckedAt: string | null
 }

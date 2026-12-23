@@ -3,6 +3,7 @@
 import { carContactRateOk } from '../../utils/carContacts'
 import { connectDb } from '../../utils/db'
 import { carLeadPipeline, carLeadQueryFrom } from '../../utils/carLeadQuery'
+import { productLeadPipeline, productLeadQueryFrom } from '../../utils/productLeadQuery'
 import { leadPipeline, leadQueryFrom } from '../../utils/propertyLeadQuery'
 import {
   cachedSummary,
@@ -10,9 +11,10 @@ import {
   summaryFilters,
   summaryPipeline,
 } from '../../utils/leadSummary'
+import { AdvertContactModel } from '../../models/AdvertContact'
 import { CarContactModel } from '../../models/CarContact'
 import { PropertyContactModel } from '../../models/PropertyContact'
-import type { LeadVertical } from '../../../utils/propertyLeads'
+import { isLeadVertical } from '../../../utils/leadAlerts'
 
 const bucket = new Map<string, { count: number; resetAt: number }>()
 
@@ -22,7 +24,7 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 429, statusMessage: 'Demasiadas consultas.' })
   }
   const raw = getQuery(event)
-  const vertical: LeadVertical = raw.vertical === 'autos' ? 'autos' : 'viviendas'
+  const vertical = isLeadVertical(raw.vertical) ? raw.vertical : 'viviendas'
   const filters = summaryFilters(vertical, raw)
   const key = `${vertical}:${JSON.stringify(filters)}`
 
@@ -31,6 +33,12 @@ export default defineEventHandler(async event => {
     if (vertical === 'autos') {
       const [result] = await CarContactModel.aggregate(
         summaryPipeline(carLeadPipeline(carLeadQueryFrom(filters), null, null))
+      ).exec()
+      return readSummary(vertical, result)
+    }
+    if (vertical === 'productos') {
+      const [result] = await AdvertContactModel.aggregate(
+        summaryPipeline(productLeadPipeline(productLeadQueryFrom(filters), null, null)) as any[]
       ).exec()
       return readSummary(vertical, result)
     }

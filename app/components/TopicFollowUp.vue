@@ -58,7 +58,6 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <style scoped>
 .topic-followup {
-  margin: 2rem 0 0.5rem;
   padding: 24px;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
   border-radius: 12px;

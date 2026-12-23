@@ -1364,7 +1364,7 @@ useHead(() => ({
         }}</NuxtLink
         ><NuxtLink :to="localePath('/alquilar-estando-en-clearing')">{{ t('clearing') }}</NuxtLink>
       </nav>
-      <div class="rental-page__mobile-action">
+      <div class="rental-page__mobile-action cu-bottom-bar">
         <VBtn
           :icon="favorite ? 'mdi-heart' : 'mdi-heart-outline'"
           :aria-label="t(favorite ? 'unfavorite' : 'favorite')"
@@ -1412,7 +1412,6 @@ useHead(() => ({
    Se rompe sólo lo que no entra solo en una línea, y `anywhere` queda para lo que de verdad lo
    necesita — la descripción del origen, los valores y las referencias del aviso. */
 .rental-page {
-  padding-bottom: 64px;
   overflow-wrap: break-word;
 }
 .rental-page__topbar {
@@ -1615,8 +1614,8 @@ useHead(() => ({
 
 /* Sections are separated by a hairline and a generous gap: portal rhythm. */
 .rental-page__section {
-  margin-top: 32px;
-  padding-top: 28px;
+  margin-top: var(--cu-block-gap);
+  padding-top: var(--cu-block-gap);
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .rental-page__section:first-of-type {
@@ -2130,9 +2129,6 @@ useHead(() => ({
   }
 }
 @media (max-width: 959px) {
-  .rental-page {
-    padding-bottom: calc(104px + env(safe-area-inset-bottom));
-  }
   .rental-page__layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
@@ -2158,10 +2154,6 @@ useHead(() => ({
   .rental-page__sections {
     margin-top: 0;
     mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-  }
-  .rental-page__section {
-    margin-top: 24px;
-    padding-top: 24px;
   }
   .rental-page__section:first-of-type {
     margin-top: 20px;

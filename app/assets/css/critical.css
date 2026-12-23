@@ -770,99 +770,102 @@ textarea {
 /* the page canvas, not on a tinted panel, and is a different sum.     */
 /* The plain token is declared first so a browser without `color-mix`  */
 /* keeps today's behaviour instead of losing the colour entirely.      */
+/* The ratios are variables of the THEME element: one rule per role.    */
+/* Buttons joined on 2026-12-22 (tonal primary 4.11:1, success 4.37:1). */
 /* ------------------------------------------------------------------ */
-.v-card--variant-tonal.text-error,
-.v-alert--variant-tonal.text-error,
-.v-chip--variant-tonal.text-error {
+.v-theme--dark {
+  --cu-tonal-error: 54%;
+  --cu-tonal-success: 88%;
+  --cu-tonal-warning: 88%;
+  --cu-tonal-secondary: 88%;
+  --cu-tonal-info: 80%;
+  --cu-tonal-primary: 62%;
+}
+.v-theme--light {
+  --cu-tonal-error: 78%;
+  --cu-tonal-success: 76%;
+  --cu-tonal-warning: 52%;
+  --cu-tonal-secondary: 52%;
+  --cu-tonal-info: 70%;
+  --cu-tonal-primary: 76%;
+}
+:is(
+  .v-card--variant-tonal,
+  .v-alert--variant-tonal,
+  .v-chip--variant-tonal,
+  .v-btn--variant-tonal
+).text-error {
   color: rgb(var(--v-theme-error));
+  color: color-mix(
+    in srgb,
+    rgb(var(--v-theme-error)) var(--cu-tonal-error, 100%),
+    rgb(var(--v-theme-on-surface))
+  );
 }
-.v-card--variant-tonal.text-success,
-.v-alert--variant-tonal.text-success,
-.v-chip--variant-tonal.text-success {
+:is(
+  .v-card--variant-tonal,
+  .v-alert--variant-tonal,
+  .v-chip--variant-tonal,
+  .v-btn--variant-tonal
+).text-success {
   color: rgb(var(--v-theme-success));
+  color: color-mix(
+    in srgb,
+    rgb(var(--v-theme-success)) var(--cu-tonal-success, 100%),
+    rgb(var(--v-theme-on-surface))
+  );
 }
-.v-card--variant-tonal.text-warning,
-.v-alert--variant-tonal.text-warning,
-.v-chip--variant-tonal.text-warning {
+:is(
+  .v-card--variant-tonal,
+  .v-alert--variant-tonal,
+  .v-chip--variant-tonal,
+  .v-btn--variant-tonal
+).text-warning {
   color: rgb(var(--v-theme-warning));
+  color: color-mix(
+    in srgb,
+    rgb(var(--v-theme-warning)) var(--cu-tonal-warning, 100%),
+    rgb(var(--v-theme-on-surface))
+  );
 }
-.v-card--variant-tonal.text-info,
-.v-alert--variant-tonal.text-info,
-.v-chip--variant-tonal.text-info {
+:is(
+  .v-card--variant-tonal,
+  .v-alert--variant-tonal,
+  .v-chip--variant-tonal,
+  .v-btn--variant-tonal
+).text-secondary {
+  color: rgb(var(--v-theme-secondary));
+  color: color-mix(
+    in srgb,
+    rgb(var(--v-theme-secondary)) var(--cu-tonal-secondary, 100%),
+    rgb(var(--v-theme-on-surface))
+  );
+}
+:is(
+  .v-card--variant-tonal,
+  .v-alert--variant-tonal,
+  .v-chip--variant-tonal,
+  .v-btn--variant-tonal
+).text-info {
   color: rgb(var(--v-theme-info));
+  color: color-mix(
+    in srgb,
+    rgb(var(--v-theme-info)) var(--cu-tonal-info, 100%),
+    rgb(var(--v-theme-on-surface))
+  );
 }
-.v-card--variant-tonal.text-primary,
-.v-alert--variant-tonal.text-primary,
-.v-chip--variant-tonal.text-primary {
+:is(
+  .v-card--variant-tonal,
+  .v-alert--variant-tonal,
+  .v-chip--variant-tonal,
+  .v-btn--variant-tonal
+).text-primary {
   color: var(--cu-primary-ink);
-}
-
-/* Dark: the tonal fill is nearly black, so the hue is lifted toward white. */
-.v-theme--dark .v-card--variant-tonal.text-error,
-.v-theme--dark .v-alert--variant-tonal.text-error,
-.v-theme--dark .v-chip--variant-tonal.text-error {
-  color: color-mix(in srgb, rgb(var(--v-theme-error)) 68%, rgb(var(--v-theme-on-surface)));
-}
-.v-theme--dark .v-card--variant-tonal.text-success,
-.v-theme--dark .v-alert--variant-tonal.text-success,
-.v-theme--dark .v-chip--variant-tonal.text-success {
-  color: color-mix(in srgb, rgb(var(--v-theme-success)) 88%, rgb(var(--v-theme-on-surface)));
-}
-.v-theme--dark .v-card--variant-tonal.text-warning,
-.v-theme--dark .v-alert--variant-tonal.text-warning,
-.v-theme--dark .v-chip--variant-tonal.text-warning {
-  color: color-mix(in srgb, rgb(var(--v-theme-warning)) 88%, rgb(var(--v-theme-on-surface)));
-}
-.v-theme--dark .v-card--variant-tonal.text-secondary,
-.v-theme--dark .v-alert--variant-tonal.text-secondary,
-.v-theme--dark .v-chip--variant-tonal.text-secondary,
-.v-theme--dark .v-btn--variant-tonal.text-secondary {
-  color: color-mix(in srgb, rgb(var(--v-theme-secondary)) 88%, rgb(var(--v-theme-on-surface)));
-}
-.v-theme--dark .v-card--variant-tonal.text-info,
-.v-theme--dark .v-alert--variant-tonal.text-info,
-.v-theme--dark .v-chip--variant-tonal.text-info {
-  color: color-mix(in srgb, rgb(var(--v-theme-info)) 80%, rgb(var(--v-theme-on-surface)));
-}
-/* `primary` is Action Blue, which DESIGN.md's Link Token Rule already flags as failing
-   AA at small sizes on a tinted panel — it measured 3.93:1 on light and 3.78:1 on dark. */
-.v-theme--dark .v-card--variant-tonal.text-primary,
-.v-theme--dark .v-alert--variant-tonal.text-primary,
-.v-theme--dark .v-chip--variant-tonal.text-primary {
-  color: color-mix(in srgb, rgb(var(--v-theme-primary)) 62%, rgb(var(--v-theme-on-surface)));
-}
-
-/* Light: the tonal fill is nearly white, so the hue is deepened toward ink. */
-.v-theme--light .v-card--variant-tonal.text-error,
-.v-theme--light .v-alert--variant-tonal.text-error,
-.v-theme--light .v-chip--variant-tonal.text-error {
-  color: color-mix(in srgb, rgb(var(--v-theme-error)) 78%, rgb(var(--v-theme-on-surface)));
-}
-.v-theme--light .v-card--variant-tonal.text-success,
-.v-theme--light .v-alert--variant-tonal.text-success,
-.v-theme--light .v-chip--variant-tonal.text-success {
-  color: color-mix(in srgb, rgb(var(--v-theme-success)) 76%, rgb(var(--v-theme-on-surface)));
-}
-.v-theme--light .v-card--variant-tonal.text-warning,
-.v-theme--light .v-alert--variant-tonal.text-warning,
-.v-theme--light .v-chip--variant-tonal.text-warning {
-  color: color-mix(in srgb, rgb(var(--v-theme-warning)) 52%, rgb(var(--v-theme-on-surface)));
-}
-.v-theme--light .v-card--variant-tonal.text-secondary,
-.v-theme--light .v-alert--variant-tonal.text-secondary,
-.v-theme--light .v-chip--variant-tonal.text-secondary,
-.v-theme--light .v-btn--variant-tonal.text-secondary {
-  color: color-mix(in srgb, rgb(var(--v-theme-secondary)) 52%, rgb(var(--v-theme-on-surface)));
-}
-.v-theme--light .v-card--variant-tonal.text-info,
-.v-theme--light .v-alert--variant-tonal.text-info,
-.v-theme--light .v-chip--variant-tonal.text-info {
-  color: color-mix(in srgb, rgb(var(--v-theme-info)) 70%, rgb(var(--v-theme-on-surface)));
-}
-.v-theme--light .v-card--variant-tonal.text-primary,
-.v-theme--light .v-alert--variant-tonal.text-primary,
-.v-theme--light .v-chip--variant-tonal.text-primary {
-  color: color-mix(in srgb, rgb(var(--v-theme-primary)) 76%, rgb(var(--v-theme-on-surface)));
+  color: color-mix(
+    in srgb,
+    rgb(var(--v-theme-primary)) var(--cu-tonal-primary, 100%),
+    rgb(var(--v-theme-on-surface))
+  );
 }
 /* A link inside a tonal alert. The link token is tuned for the page canvas; on a tinted fill it
    lost contrast: 4.47:1 on the light success alert (measured in production, 2026-12-03), under
@@ -891,10 +894,10 @@ textarea {
 /* ------------------------------------------------------------------ */
 .v-theme--dark {
   --cu-ink-primary: 62%;
-  --cu-ink-error: 68%;
+  --cu-ink-error: 58%;
 }
 .v-theme--light {
-  --cu-ink-primary: 86%;
+  --cu-ink-primary: 80%;
   --cu-ink-error: 100%;
 }
 /* `--cu-primary-ink` is Action Blue as TEXT: the one value a page writes when it wants blue
@@ -923,9 +926,68 @@ textarea {
   );
 }
 /* Amber words outside a tonal panel: 2.28:1 on white. An icon or a progress bar with the same
-   utility is a drawing and keeps the theme's amber; a dark slab keeps it too. */
-.text-warning:not(.v-icon, .v-progress-linear, .v-progress-circular, .on-dark *) {
+   utility is a drawing and keeps the theme's amber; a dark slab keeps it too. The orange of
+   `secondary` was the same case (2.60:1: "Ver opciones avanzadas" on the home, every currency of
+   /historico), and green and teal stayed under 4.5:1 on a tinted card (sweep of 2026-12-22). */
+.text-warning:where(:not(.v-icon, .v-progress-linear, .v-progress-circular, .on-dark *)) {
   color: var(--cu-warning-ink);
+}
+.text-secondary:where(:not(.v-icon, .v-progress-linear, .v-progress-circular, .on-dark *)) {
+  color: var(--cu-secondary-ink);
+}
+.text-success:where(:not(.v-icon, .v-progress-linear, .v-progress-circular, .on-dark *)) {
+  color: var(--cu-success-ink);
+}
+.text-info:where(:not(.v-icon, .v-progress-linear, .v-progress-circular, .on-dark *)) {
+  color: var(--cu-info-ink);
+}
+/* A palette colour on a chip or a button (`color="teal"`, the green, orange and red of a spread):
+   the same lift for a hue that has no ink token, 2.49:1 to 4.23:1 before. The words mix toward the
+   ink of their own theme; the fill, the border and the icon keep the hue. Listed by hue on purpose:
+   a button with no colour inside a blue band inherits white, and must stay white. */
+.v-theme--light {
+  --cu-ink-palette: 52%;
+}
+.v-theme--dark {
+  --cu-ink-palette: 55%;
+}
+:is(.v-chip, .v-btn:not(.v-btn--icon)):is(
+    [class*='text-red'],
+    [class*='text-pink'],
+    [class*='text-purple'],
+    [class*='text-deep'],
+    [class*='text-indigo'],
+    [class*='text-blue'],
+    [class*='text-light'],
+    [class*='text-cyan'],
+    [class*='text-teal'],
+    [class*='text-green'],
+    [class*='text-lime'],
+    [class*='text-yellow'],
+    [class*='text-amber'],
+    [class*='text-orange'],
+    [class*='text-brown']
+  ):not(.on-dark *)
+  > :is(.v-chip__content, .v-btn__content) {
+  color: color-mix(in srgb, currentColor var(--cu-ink-palette), rgb(var(--v-theme-on-surface)));
+}
+/* The second line of a list row or a card took Vuetify's 60 % on top of a text already at 87 %:
+   4.30:1 on the page canvas. 70 % of 87 % is the 60 % that `text-medium-emphasis` writes. */
+.v-theme--light {
+  --v-list-item-subtitle-opacity: 0.7;
+}
+.v-card-subtitle {
+  opacity: 0.7;
+}
+/* The "x" of a chip is 18 px: the area that answers to a finger reaches the edge of the chip (which
+   clips it), and the drawing stays the same size. */
+.v-chip__close {
+  position: relative;
+}
+.v-chip__close::after {
+  content: '';
+  position: absolute;
+  inset: -7px -12px -7px -6px;
 }
 /* `.text-disabled` is used across the site as quiet TEXT (footnotes, "updated at"), not for
    disabled controls: Vuetify's 38 % measured 2.67:1 on white. 60 % clears AA in both themes. */

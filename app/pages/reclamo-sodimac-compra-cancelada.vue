@@ -12,7 +12,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
 -->
 <template>
   <VContainer class="case-page py-6 py-md-10">
-    <header class="case-hero on-dark mb-10">
+    <header class="case-hero on-dark mb-6 mb-md-8">
       <div class="hero-copy">
         <p class="eyebrow">Caso Sodimac · Uruguay · 28 de julio de 2026</p>
         <h1 class="cu-page-title">
@@ -88,7 +88,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
       </aside>
     </header>
 
-    <section class="reading-section legal-reading mb-10" aria-labelledby="legal-title">
+    <section class="reading-section legal-reading cu-gap-below" aria-labelledby="legal-title">
       <div class="section-intro">
         <p class="section-kicker">El criterio aplicable</p>
         <h2 id="legal-title">No todos los compradores están en la misma posición</h2>
@@ -144,7 +144,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
 
     <section
       id="reunir-evidencia"
-      class="reading-section evidence-section mb-10"
+      class="reading-section evidence-section cu-gap-below"
       aria-labelledby="evidence-title"
     >
       <div class="section-intro">
@@ -177,7 +177,11 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
       </div>
     </section>
 
-    <section id="armar-reclamo" class="builder-section mb-10" aria-labelledby="builder-title">
+    <section
+      id="armar-reclamo"
+      class="builder-section cu-gap-below"
+      aria-labelledby="builder-title"
+    >
       <div class="section-intro">
         <p class="section-kicker">Plantilla personalizada</p>
         <h2 id="builder-title">Armá el escrito con tus hechos</h2>
@@ -408,7 +412,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
       </div>
     </section>
 
-    <section class="reading-section route-section mb-10" aria-labelledby="route-title">
+    <section class="reading-section route-section cu-gap-below" aria-labelledby="route-title">
       <div class="section-intro">
         <p class="section-kicker">El canal correcto</p>
         <h2 id="route-title">Reclamo y denuncia no hacen lo mismo</h2>
@@ -443,7 +447,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
       </VAlert>
     </section>
 
-    <section class="reading-section mb-10" aria-labelledby="faq-title">
+    <section class="reading-section cu-gap-below" aria-labelledby="faq-title">
       <div class="section-intro">
         <p class="section-kicker">Dudas frecuentes</p>
         <h2 id="faq-title">Lo que conviene saber antes de presentar</h2>

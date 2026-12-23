@@ -356,7 +356,7 @@
                   :href="row.source.url"
                   target="_blank"
                   rel="noopener nofollow"
-                  class="src-link"
+                  class="src-link cu-target"
                   >{{ row.source.label }}</a
                 >
                 <div class="text-caption text-medium-emphasis">{{ row.source.date }}</div>
@@ -1476,7 +1476,6 @@ function fmtDate(iso: string): string {
 .procon-detail {
   margin-top: 12px;
   font-size: 0.88rem;
-  opacity: 0.85;
   line-height: 1.5;
   margin-bottom: 0;
 }

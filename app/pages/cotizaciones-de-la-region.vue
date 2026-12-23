@@ -54,7 +54,7 @@
     </VAlert>
 
     <!-- 1. El tablero -->
-    <section class="mb-10" aria-labelledby="tablero">
+    <section class="cu-gap-below" aria-labelledby="tablero">
       <h2 id="tablero" class="section-heading mb-1">El dólar en cada país</h2>
       <p class="section-lead text-body-2 mb-4">
         La cifra grande es la cotización oficial de cada país. Debajo, lo que realmente se consigue:
@@ -121,7 +121,7 @@
     </section>
 
     <!-- 2. Brechas -->
-    <section v-if="snapshot?.gaps?.length" class="mb-10" aria-labelledby="brechas">
+    <section v-if="snapshot?.gaps?.length" class="cu-gap-below" aria-labelledby="brechas">
       <h2 id="brechas" class="section-heading mb-1">
         Lo que pagás contra lo que publica el Estado
       </h2>
@@ -146,7 +146,7 @@
     </section>
 
     <!-- 3. Rutas -->
-    <section id="rutas" class="mb-10" aria-labelledby="rutas-h">
+    <section id="rutas" class="cu-gap-below" aria-labelledby="rutas-h">
       <h2 id="rutas-h" class="section-heading mb-1">¿Compro la moneda acá o llevo dólares?</h2>
       <p class="section-lead text-body-2 mb-4">
         Dos rutas, con precios reales de las dos puntas: comprar la moneda del vecino en una casa de
@@ -249,7 +249,7 @@
     </section>
 
     <!-- 4. Cruces -->
-    <section v-if="crossCurrencies.length" class="mb-10" aria-labelledby="cruces">
+    <section v-if="crossCurrencies.length" class="cu-gap-below" aria-labelledby="cruces">
       <h2 id="cruces" class="section-heading mb-1">Cruces de la región</h2>
       <p class="section-lead text-body-2 mb-4">
         Cuántas unidades de la moneda de la columna vale una unidad de la moneda de la fila. Todos
@@ -273,7 +273,7 @@
     </section>
 
     <!-- 5. Todas las cotizaciones -->
-    <section class="mb-10" aria-labelledby="todas">
+    <section class="cu-gap-below" aria-labelledby="todas">
       <h2 id="todas" class="section-heading mb-1">Todas las cotizaciones del tablero</h2>
       <p class="section-lead text-body-2 mb-4">
         {{ snapshot?.quotes.length || 0 }} cotizaciones vivas. <strong>Confirman</strong> dice
@@ -329,7 +329,7 @@
     </section>
 
     <!-- 6. Fuentes -->
-    <section id="fuentes" class="mb-10" aria-labelledby="fuentes-h">
+    <section id="fuentes" class="cu-gap-below" aria-labelledby="fuentes-h">
       <h2 id="fuentes-h" class="section-heading mb-1">De dónde sale cada número</h2>
       <p class="section-lead text-body-2 mb-4">
         Ninguna cifra de esta página es nuestra salvo la fila de Uruguay, que sale de las ~46 casas
@@ -425,7 +425,7 @@
     </section>
 
     <!-- 7. Descartadas -->
-    <section v-if="snapshot?.rejected?.length" class="mb-10" aria-labelledby="descartadas">
+    <section v-if="snapshot?.rejected?.length" class="cu-gap-below" aria-labelledby="descartadas">
       <h2 id="descartadas" class="section-heading mb-1">Lo que se descartó, y por qué</h2>
       <p class="section-lead text-body-2 mb-4">
         Un tablero que tira filas en silencio no le enseña nada a nadie. Estas no entraron:
@@ -451,7 +451,7 @@
     </section>
 
     <!-- 8. FAQ -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <FaqSection :items="FAQ" heading="Preguntas frecuentes" :expanded="true" />
     </section>
 

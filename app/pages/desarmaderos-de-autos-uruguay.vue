@@ -433,7 +433,7 @@ useHead({
   margin-top: 16px;
 }
 .dz-block {
-  margin-block: 40px;
+  margin-block: var(--cu-section-gap);
   scroll-margin-top: 84px;
 }
 .dz-list {

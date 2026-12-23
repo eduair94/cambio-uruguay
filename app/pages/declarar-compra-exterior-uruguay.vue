@@ -18,7 +18,7 @@
 
     <RelatedInline class="mb-8" />
 
-    <section class="mb-9" aria-labelledby="quien-declara">
+    <section class="cu-gap-below" aria-labelledby="quien-declara">
       <h2 id="quien-declara" class="section-heading mb-2">
         Primero: identificá quién trae el paquete
       </h2>
@@ -50,7 +50,7 @@
       </VTable>
     </section>
 
-    <section id="correo-uruguayo" class="mb-9">
+    <section id="correo-uruguayo" class="cu-gap-below">
       <div class="section-kicker">SIN COURIER PRIVADO</div>
       <h2 class="section-heading mt-4 mb-2">Si llega por Correo Uruguayo: lo declarás en Ahíva</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
@@ -179,7 +179,7 @@
       </VAlert>
     </section>
 
-    <section id="plataformas" class="mb-9">
+    <section id="plataformas" class="cu-gap-below">
       <div class="section-kicker">IMPORTACIÓN GESTIONADA</div>
       <h2 class="section-heading mt-4 mb-2">
         Amazon Global, Temu y servicios que “hacen todo por vos”
@@ -212,7 +212,7 @@
       </VAlert>
     </section>
 
-    <section id="regimen-general" class="mb-9">
+    <section id="regimen-general" class="cu-gap-below">
       <div class="section-kicker">CUANDO EL ENVÍO POSTAL NO ALCANZA</div>
       <h2 class="section-heading mt-4 mb-2">Cuándo necesitás una importación general</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
@@ -242,7 +242,7 @@
       </p>
     </section>
 
-    <section class="mb-9">
+    <section class="cu-gap-below">
       <h2 class="section-heading mb-4">Checklist antes de pagar</h2>
       <VRow>
         <VCol v-for="item in checklist" :key="item" cols="12" sm="6">
@@ -257,7 +257,7 @@
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
-    <section class="mb-9">
+    <section class="cu-gap-below">
       <h2 class="section-heading mb-3">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="faq in faqs" :key="faq.q">
@@ -271,7 +271,7 @@
       </VExpansionPanels>
     </section>
 
-    <section class="mb-9" aria-labelledby="fuentes">
+    <section class="cu-gap-below" aria-labelledby="fuentes">
       <h2 id="fuentes" class="section-heading mb-2">Fuentes y alcance</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Normativa y procedimientos revisados el 12 de agosto de 2026; los cargos administrativos,

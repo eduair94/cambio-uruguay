@@ -2,6 +2,7 @@
 // código real del servidor sobre una colección en memoria.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeCollection } from './helpers/fakeCollection'
+import { PNG_DATA } from './helpers/pictures'
 import { memoryChatStore, type ChatStore } from '../../utils/assistantChatDb'
 import {
   CHAT_MAX_AGE_MS,
@@ -10,12 +11,15 @@ import {
   type AssistantChat,
   type ChatTurn,
 } from '../../utils/assistantChats'
+import { MAX_KEPT_IMAGES, type ChatPicture } from '../../utils/assistantImages'
 import { createAssistantChats, type ChatApi } from '../../utils/assistantChatSync'
 
 const collection = fakeCollection(['uid', 'chatId'], { deletedAt: null })
+const imageRows = fakeCollection(['uid', 'imageId'])
 vi.mock('../../server/utils/auth', () => ({ requireUser: vi.fn() }))
 vi.mock('../../server/utils/db', () => ({ connectDb: vi.fn() }))
 vi.mock('../../server/models/AssistantChat', () => ({ AssistantChatModel: collection }))
+vi.mock('../../server/models/AssistantImage', () => ({ AssistantImageModel: imageRows }))
 const server = await import('../../server/utils/assistantChats')
 
 let clock = 0
@@ -30,6 +34,8 @@ const api: ChatApi = {
   put: (owner, chat) => net(() => server.writeChat(owner, JSON.parse(JSON.stringify(chat)))),
   remove: (owner, id) => net(() => server.deleteChat(owner, id)),
   clear: owner => net(() => server.deleteAllChats(owner)),
+  image: (owner, id) => net(() => server.readImage(owner, id)),
+  putImage: (owner, id, data) => net(() => server.writeImage(owner, id, data)),
 }
 /** A browser that keeps its things, as IndexedDB does. */
 const browser = (): ChatStore => ({ ...memoryChatStore(), persistent: true })
@@ -59,6 +65,7 @@ const titles = (chats: ReturnType<typeof tab>) => chats.chats.value.map(chat => 
 
 beforeEach(() => {
   collection.rows.length = 0
+  imageRows.rows.length = 0
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(1_790_000_000_000)
   clock = Date.now() - 86_400_000
@@ -308,5 +315,130 @@ describe('con cuenta', () => {
     const chat = (await chats.save(chatWith('Autos')))!
     await chats.upload(chat.id)
     expect(await server.listChats('ana')).toHaveLength(1)
+  })
+})
+
+describe('las imágenes', () => {
+  const picture = (): ChatPicture => ({
+    id: `imagen-${1000 + count++}`,
+    width: 2,
+    height: 2,
+    data: PNG_DATA,
+  })
+  /** A question with pictures, asked in this tab. */
+  const askWith = async (
+    chats: ReturnType<typeof tab>,
+    pictures: ChatPicture[],
+    to?: AssistantChat
+  ) => {
+    chats.attach(pictures)
+    const chat = to ? andThen(to, '¿Y éste?') : chatWith('¿Cuánto sale esto?')
+    chat.turns.at(-1)!.images = pictures.map(({ data: _, ...image }) => image)
+    return (await chats.save(chat))!
+  }
+
+  it('siguen ahí al recargar, y la conversación sólo las nombra', async () => {
+    const store = browser()
+    const photo = picture()
+    const chat = await askWith(tab(store), [photo])
+    expect(JSON.stringify(chat)).not.toContain('base64')
+    const again = tab(store)
+    expect((await again.open(chat.id))!.turns[0]!.images).toEqual([
+      { id: photo.id, width: 2, height: 2 },
+    ])
+    expect(await again.image(photo.id)).toBe(PNG_DATA)
+    expect(await again.image('imagen-que-no-hay')).toBeNull()
+  })
+
+  it('se borran con su conversación, recién cuando ya no se puede deshacer', async () => {
+    const store = browser()
+    const chats = tab(store)
+    const [mine, other] = [picture(), picture()]
+    const chat = await askWith(chats, [mine])
+    await askWith(chats, [other])
+    clock = Date.now()
+    const removed = await chats.remove(chat.id)
+    await chats.save(chatWith('Otra cosa'))
+    expect(await store.image(mine.id)).toBe(PNG_DATA)
+    await removed.commit()
+    expect(await store.image(mine.id)).toBeUndefined()
+    expect(await store.image(other.id)).toBe(PNG_DATA)
+    await chats.clear()
+    expect(await store.image(other.id)).toBeUndefined()
+  })
+
+  it('sin lugar en el disco se pierde la imagen y no la conversación, y lo dice', async () => {
+    const store = browser()
+    const full = { ...store, putImage: () => Promise.reject(new Error('QuotaExceededError')) }
+    const chats = tab(full)
+    const photo = picture()
+    const chat = await askWith(chats, [photo])
+    expect(chats.noRoom.value).toBe(true)
+    expect(chats.home.value).toBe('browser')
+    expect(await chats.image(photo.id)).toBe(PNG_DATA)
+    const again = tab(full)
+    expect(questions(await again.open(chat.id))).toEqual(['¿Cuánto sale esto?'])
+    expect(await again.image(photo.id)).toBeNull()
+  })
+
+  it('con cuenta llegan al otro dispositivo, y se van de los dos al borrar', async () => {
+    const guest = browser()
+    const [laptop, phone] = [tab(guest), tab(browser())]
+    const photo = picture()
+    const chat = await askWith(laptop, [photo])
+    // Asked before signing in: it joins the account with its conversation.
+    await laptop.setOwner('ana')
+    await phone.setOwner('ana')
+    await phone.open(chat.id)
+    expect(await phone.image(photo.id)).toBe(PNG_DATA)
+    clock = Date.now()
+    await (await laptop.remove(chat.id)).commit()
+    expect(imageRows.rows).toHaveLength(0)
+  })
+
+  it('una que no llegó a subir se manda con la próxima sincronización', async () => {
+    const store = browser()
+    let refuse = true
+    const flaky: ChatApi = {
+      ...api,
+      putImage: (...args) => (refuse ? Promise.reject(new Error('502')) : api.putImage(...args)),
+    }
+    const chats = createAssistantChats({ store, api: flaky, now: () => clock })
+    await chats.setOwner('ana')
+    const chat = await askWith(chats, [picture()])
+    await chats.upload(chat.id)
+    expect(imageRows.rows).toHaveLength(0)
+    refuse = false
+    await chats.sync()
+    expect(imageRows.rows).toHaveLength(1)
+    expect((await store.heads())[0]!.dirty).toBe(false)
+  })
+
+  it('al salir, las de la cuenta no quedan en ese navegador', async () => {
+    const store = browser()
+    const chats = tab(store)
+    await chats.setOwner('ana')
+    const photo = picture()
+    await chats.upload((await askWith(chats, [photo])).id)
+    await chats.setOwner('')
+    expect(await store.image(photo.id)).toBeUndefined()
+    expect(await chats.image(photo.id)).toBeNull()
+    await chats.setOwner('beto')
+    expect(await chats.image(photo.id)).toBeNull()
+  })
+
+  it(`quedan las ${MAX_KEPT_IMAGES} de las conversaciones más usadas, acá y en la cuenta`, async () => {
+    const store = browser()
+    const chats = tab(store)
+    await chats.setOwner('ana')
+    const first = picture()
+    let chat = await askWith(chats, [first])
+    for (let i = 0; i < MAX_KEPT_IMAGES / 3; i++)
+      chat = await askWith(chats, [picture(), picture(), picture()], chat)
+    await chats.upload(chat.id)
+    expect(imageRows.rows).toHaveLength(MAX_KEPT_IMAGES)
+    expect(await store.image(first.id)).toBeUndefined()
+    // The question stays, and says what it had.
+    expect((await chats.open(chat.id))!.turns[0]!.images).toHaveLength(1)
   })
 })

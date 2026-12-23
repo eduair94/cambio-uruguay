@@ -394,7 +394,7 @@ useHead(() => ({
   line-height: 1.4;
 }
 .v-theme--light .app-note {
-  color: rgba(0, 0, 0, 0.55);
+  color: rgba(0, 0, 0, 0.62);
 }
 .app-platform {
   opacity: 0.85;

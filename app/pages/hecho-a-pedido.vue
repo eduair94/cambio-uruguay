@@ -48,7 +48,7 @@
     </header>
 
     <!-- 1. Cómo funciona -->
-    <section class="mb-10" aria-labelledby="como">
+    <section class="cu-gap-below" aria-labelledby="como">
       <h2 id="como" class="section-heading mb-1">Cómo llega un pedido, y qué se publica de él</h2>
       <p class="section-lead text-body-2 mb-4">
         Tres puertas, y cada una cambia qué se puede contar después.
@@ -68,7 +68,7 @@
     </section>
 
     <!-- 2. Las fichas -->
-    <section class="mb-10" aria-labelledby="listado">
+    <section class="cu-gap-below" aria-labelledby="listado">
       <h2 id="listado" class="section-heading mb-4">Lo que se construyó</h2>
 
       <VCard
@@ -136,7 +136,7 @@
     </section>
 
     <!-- 3. Qué no publicamos -->
-    <section class="mb-10" aria-labelledby="privacidad">
+    <section class="cu-gap-below" aria-labelledby="privacidad">
       <h2 id="privacidad" class="section-heading mb-1">Qué no vas a leer acá</h2>
       <p class="section-lead text-body-2 mb-4">
         De cada pedido se publica el contenido funcional y nada más. No hay nombres, ni direcciones
@@ -167,7 +167,7 @@
     </section>
 
     <!-- 4. Qué se puede pedir -->
-    <section class="mb-10" aria-labelledby="pedir">
+    <section class="cu-gap-below" aria-labelledby="pedir">
       <h2 id="pedir" class="section-heading mb-1">Qué tiene sentido pedir</h2>
       <p class="section-lead text-body-2 mb-4">
         Sin promesas de plazo: esto lo mantiene una persona. Pero estas cosas suelen salir, y estas
@@ -200,7 +200,7 @@
     </section>
 
     <!-- 5. FAQ -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <FaqSection :items="FAQ" heading="Preguntas frecuentes" :expanded="true" />
     </section>
 

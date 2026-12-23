@@ -536,7 +536,7 @@ useHead(() => {
   margin-top: 20px;
 }
 .modelo-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .modelo-section h2 {
   margin: 0;
@@ -598,8 +598,8 @@ useHead(() => {
   overflow-wrap: anywhere;
 }
 .offer-row__meta {
+  color: rgba(var(--v-theme-on-surface), 0.72);
   font-size: 0.875rem;
-  opacity: 0.8;
 }
 .offer-row__price {
   display: flex;

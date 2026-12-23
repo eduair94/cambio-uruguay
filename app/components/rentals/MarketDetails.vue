@@ -548,12 +548,12 @@ function downloadCsv() {
 
 <style scoped>
 .market-details {
-  margin-top: 52px;
+  margin-top: var(--cu-section-gap);
   scroll-margin-top: 100px;
 }
 .market-details > section {
-  margin-top: 38px;
-  padding-top: 30px;
+  margin-top: var(--cu-block-gap);
+  padding-top: var(--cu-block-gap);
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.15);
   scroll-margin-top: 100px;
 }
@@ -776,18 +776,11 @@ function downloadCsv() {
   }
 }
 @media (max-width: 599px) {
-  .market-details {
-    margin-top: 40px;
-  }
   .market-details h2 {
     font-size: 1.35rem;
   }
   .market-details h3 {
     font-size: 1.15rem;
-  }
-  .market-details > section {
-    margin-top: 28px;
-    padding-top: 24px;
   }
   .market-details__table.cu-mobile-cards tbody th {
     display: block;

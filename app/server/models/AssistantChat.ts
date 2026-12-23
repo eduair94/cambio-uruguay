@@ -16,6 +16,8 @@ export interface AssistantChatDoc {
   /** Goes up with every write: how a device knows its copy is level. */
   rev: number
   body: string
+  /** The pictures its questions name (server/models/AssistantImage.ts). */
+  images: string[]
   /** Deleted by the visitor. The row stays, empty, so a device that was offline does not revive it. */
   deletedAt: number | null
   expiresAt: Date
@@ -30,6 +32,7 @@ const AssistantChatSchema = new Schema<AssistantChatDoc>({
   activityAt: { type: Number, default: 0 },
   rev: { type: Number, default: 1 },
   body: { type: String, default: '' },
+  images: { type: [String], default: [] },
   deletedAt: { type: Number, default: null },
   expiresAt: { type: Date, required: true },
 })

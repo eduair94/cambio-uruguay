@@ -732,9 +732,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.rental-analysis {
-  padding-bottom: 56px;
-}
 .rental-analysis h2,
 .rental-analysis h3,
 .rental-analysis p,
@@ -781,7 +778,7 @@ useHead(() => ({
   text-underline-offset: 3px;
 }
 .rental-analysis__market {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .rental-analysis__filters {
   display: grid;
@@ -977,7 +974,7 @@ useHead(() => ({
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 36px;
-  margin-top: 44px;
+  margin-top: var(--cu-section-gap);
 }
 .rental-analysis__distribution {
   list-style: none;
@@ -1012,7 +1009,7 @@ useHead(() => ({
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: 32px;
-  margin-top: 44px;
+  margin-top: var(--cu-section-gap);
   padding: 28px;
   background: rgb(var(--v-theme-surface));
   border: 1px solid rgba(var(--v-theme-on-surface), 0.16);
@@ -1039,7 +1036,7 @@ useHead(() => ({
 }
 .rental-analysis__estimator,
 .rental-analysis__method {
-  margin-top: 56px;
+  margin-top: var(--cu-section-gap);
   scroll-margin-top: 95px;
 }
 .rental-analysis__method-columns {
@@ -1061,8 +1058,8 @@ useHead(() => ({
 }
 .rental-analysis__next {
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.16);
-  margin-top: 40px;
-  padding-top: 32px;
+  margin-top: var(--cu-block-gap);
+  padding-top: var(--cu-block-gap);
 }
 .rental-analysis__next > p {
   margin-top: 12px;
@@ -1092,9 +1089,6 @@ useHead(() => ({
   }
 }
 @media (max-width: 599px) {
-  .rental-analysis__market {
-    margin-top: 32px;
-  }
   .rental-analysis__filters {
     padding: 16px;
     gap: 14px 12px;
@@ -1157,10 +1151,6 @@ useHead(() => ({
   .rental-analysis__method-columns {
     grid-template-columns: 1fr;
     gap: 0;
-  }
-  .rental-analysis__estimator,
-  .rental-analysis__method {
-    margin-top: 40px;
   }
 }
 </style>

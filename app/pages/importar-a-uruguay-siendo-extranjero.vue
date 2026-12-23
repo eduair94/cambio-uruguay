@@ -7,7 +7,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
 -->
 <template>
   <VContainer class="foreign-import-page py-6 py-md-10">
-    <header class="hero-grid mb-10">
+    <header class="hero-grid mb-6 mb-md-8">
       <div class="hero-copy">
         <p class="eyebrow">Vivir en Uruguay · Guía para extranjeros · Julio 2026</p>
         <h1 class="cu-page-title mb-4">Importar a Uruguay durante una estadía de seis meses</h1>
@@ -828,7 +828,9 @@ useHead(() => ({
 .choice-toggle :deep(.v-btn) {
   min-width: 0;
   min-height: 48px;
-  padding-inline: 10px;
+  padding-inline: 8px;
+}
+.choice-toggle :deep(.v-btn__content) {
   white-space: normal;
 }
 
@@ -847,7 +849,7 @@ useHead(() => ({
 }
 
 .section-block {
-  margin-top: 64px;
+  margin-top: var(--cu-section-gap);
 }
 
 .section-intro {
@@ -1077,10 +1079,6 @@ useHead(() => ({
   .choice-toggle :deep(.v-btn) {
     justify-content: flex-start;
     padding-inline: 16px;
-  }
-
-  .section-block {
-    margin-top: 48px;
   }
 
   .scenario-row,

@@ -968,8 +968,8 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   font-size: 0.85rem;
 }
 .sales-directory__coverage {
-  margin-top: 40px;
-  padding-top: 24px;
+  margin-top: var(--cu-block-gap);
+  padding-top: var(--cu-block-gap);
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.15);
   scroll-margin-top: 140px;
 }

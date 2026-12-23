@@ -85,10 +85,38 @@ rechaza. Nada de esto se registra ni va a la analítica. Las claves nunca entran
 
 **Borrar** deja una marca sin texto, para que otra pestaña u otro dispositivo con una copia vieja no la
 reviva. Lo que se escribió en ella después de borrada sigue en una nueva. Un pedido de borrar la cuenta
-(hoy se hace a mano) incluye `assistantchats` por `uid`.
+(hoy se hace a mano) incluye `assistantchats` y `assistantimages` por `uid`.
 
 **Seguir con el otro proveedor.** El historial se arma en cada pregunta desde los turnos
 (`utils/assistantHistory.ts`), en el formato del proveedor conectado. La firma de razonamiento de Gemini
 sólo se devuelve al modelo que la emitió y no se guarda. Si la conversación tiene más de una hora, las
 instrucciones avisan que los precios viejos hay que volver a consultarlos, y cada respuesta restaurada
 muestra la fecha en que se leyó.
+
+## Las imágenes
+
+Desde el 22/12/2026. Hasta 3 por mensaje, con el botón, pegadas o arrastradas. `utils/assistantImages.ts`
+tiene las reglas, `components/assistant/Attach.vue` las prepara y `Images.vue` las muestra en el turno.
+
+**Se achican en el navegador** (`utils/screenshotPrep.ts`, el de las opiniones): canvas a 1.568 px de lado
+como mucho, WebP o JPEG. Redibujarlas les saca el EXIF, y con él el lugar donde se tomó la foto; de un GIF
+queda el primer cuadro. Entran JPG, PNG, WebP y GIF por sus bytes; un SVG, no. El servidor vuelve a
+mirar los bytes antes de guardar (`validateReviewShot`) y las devuelve como texto dentro de un JSON: la
+imagen no tiene una dirección que se pueda abrir o enlazar.
+
+**Dónde.** La conversación sólo las nombra (`{ id, width, height }`); los bytes van aparte: un almacén
+`images` en IndexedDB y, con cuenta, APP DB `assistantimages` (`/api/me/chats/images/<id>`), que sólo lee su
+dueño. Una imagen vive mientras una conversación la nombra: al borrar la conversación, o al quedar fuera
+de las 60 más recientes, se va sola, después de los segundos de «Deshacer». Si el navegador no tiene
+lugar, el texto se guarda igual y el turno dice que esa imagen ya no está.
+
+**Todos los modelos del chat las leen** (los tres de `PUTER_MODELS` y los de Gemini; catálogo de Puter
+revisado el 22/12/2026). Un modelo nuevo que no acepte imágenes no puede entrar a esa lista.
+
+| Límite                       | Valor               | Por qué                                                             |
+| ---------------------------- | ------------------- | ------------------------------------------------------------------- |
+| Por mensaje                  | 3                   | Cada imagen se paga del cupo del visitante                          |
+| Peso de una                  | 600 KB, ya achicada | Una foto de teléfono queda en 150–400 KB                            |
+| Guardadas                    | 60                  | 36 MB como mucho, en el navegador y en la cuenta                    |
+| Que recibe el modelo por vez | 4                   | Las de la pregunta y las últimas de antes; de las demás se le avisa |
+| Peso en el historial         | 6.000 caracteres    | Cuentan dentro de los 120.000 de una conversación                   |

@@ -8,7 +8,7 @@ vi.mock("../../classes/appdb", () => ({
 vi.mock("../../classes/autos/store", () => ({ loadContactOptOuts: async () => deps.optOuts }));
 
 import { carContactHash } from "../../classes/autos/contacts/optout";
-import { ADVERT_DIRECTORIES } from "../../classes/advertcontacts/directories";
+import { ADVERT_DIRECTORIES, computerCategory } from "../../classes/advertcontacts/directories";
 import { mergedContact, refreshAdvertListings, saveAdvertContacts, withoutOptOuts } from "../../classes/advertcontacts/store";
 import type { AdvertContact } from "../../classes/advertcontacts/extract";
 
@@ -90,5 +90,25 @@ describe("refreshAdvertListings", () => {
     const id = rentals.idOf("fb:123456789")!;
     const row = { title: "Apto Cordón", department: "Montevideo", offers: [{ listingId: "facebook:1", price: 1 }, { listingId: id, price: 25000, currency: "UYU", lastSeen: "2026-12-22" }] };
     expect(rentals.facts(row, id)).toMatchObject({ title: "Apto Cordón", price: 25000, currency: "UYU", department: "Montevideo" });
+  });
+
+  it("names what a computer advert really sells, and never calls the rest a computer", () => {
+    expect(computerCategory('Macbook Pro 14" M3 Pro 36GB 512GB')[0]).toBe("computadora");
+    expect(computerCategory("Mini PC Lenovo i3.")[0]).toBe("computadora");
+    expect(computerCategory("Placa madre Asus Prime Z490-P")[0]).toBe("componente-pc");
+    for (const title of ["Vendo Xbox one", "Figura zorro roronoa ONE PIECE", "2018 KIA SPORTAGE", null])
+      expect(computerCategory(title)).toEqual(["otros", "Otros"]);
+  });
+
+  it("keeps a car the computer searches brought out of the products desk", async () => {
+    const contacts = fake([{ advertId: "fb:123456789", vertical: "computadoras" }]);
+    deps.collections.set("advertcontacts", contacts);
+    const cards = ADVERT_DIRECTORIES.find((directory) => directory.collection === "carfbcards")!;
+    deps.collections.set("computerlistings", fake([{ slug: "fb-123456789", title: "2018 KIA SPORTAGE" }]));
+    deps.collections.set("carfbcards", fake([{ [cards.idField]: cards.idOf("fb:123456789"), card: { title: "2018 KIA SPORTAGE", city: "Montevideo" }, lastSeen: "2026-12-22" }]));
+    await refreshAdvertListings();
+    expect(contacts.calls.writes[0].updateOne.update.$set).toMatchObject({
+      vertical: "autos", listing: { title: "2018 KIA SPORTAGE", category: "vehiculo", department: "Montevideo", lastSeen: "2026-12-22" },
+    });
   });
 });

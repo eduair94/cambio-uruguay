@@ -498,7 +498,7 @@
                 :href="s.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="src-link"
+                class="src-link cu-target"
               >
                 <VIcon size="12">mdi-open-in-new</VIcon>{{ s.publisher }}
               </a>
@@ -1059,7 +1059,7 @@ function fmtPesos(n: number): string {
 }
 .breakdown .muted,
 .muted {
-  color: rgba(var(--v-theme-on-surface), 0.55);
+  color: rgba(var(--v-theme-on-surface), 0.66);
   font-weight: 400;
 }
 .breakdown tr.subtotal td {
@@ -1221,7 +1221,7 @@ function fmtPesos(n: number): string {
 }
 .rank-score-den {
   font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.55);
+  color: rgba(var(--v-theme-on-surface), 0.66);
 }
 .fee-line {
   display: flex;
@@ -1277,8 +1277,6 @@ function fmtPesos(n: number): string {
   margin-top: 3px;
 }
 .src-link {
-  display: inline-flex;
-  align-items: center;
   gap: 3px;
   font-size: 0.75rem;
   margin-right: 12px;

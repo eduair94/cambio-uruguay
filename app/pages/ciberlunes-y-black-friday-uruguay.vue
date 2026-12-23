@@ -55,7 +55,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
               :href="edition.source"
               target="_blank"
               rel="noopener noreferrer"
-              class="source-link"
+              class="source-link cu-target"
             >
               Fuente
             </a>
@@ -70,7 +70,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
             :href="countdown.event.source"
             target="_blank"
             rel="noopener noreferrer"
-            class="source-link"
+            class="source-link cu-target"
           >
             Fuente
           </a>
@@ -107,7 +107,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
               :href="edition.source"
               target="_blank"
               rel="noopener noreferrer"
-              class="source-link"
+              class="source-link cu-target"
             >
               Fuente
             </a>

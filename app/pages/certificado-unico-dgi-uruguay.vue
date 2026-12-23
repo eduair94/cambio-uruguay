@@ -1,6 +1,6 @@
 <template>
   <VContainer class="dgi-cert-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">DGI</VChip>
       <h1 class="cu-page-title mb-4">
         Certificado Único de DGI: qué actos bloquea y a quién no se le emite
@@ -25,7 +25,7 @@
     </header>
 
     <!-- Los actos que bloquea -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los cinco actos que no se pueden hacer sin él</h2>
       <p class="section-intro mb-5">
         La enumeración es del art. 80 del Título 1 del Texto Ordenado 1996, que crea el régimen: «No
@@ -51,7 +51,7 @@
     </section>
 
     <!-- A quién no se le emite -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">A quién no se le emite</h2>
       <p class="section-intro mb-5">
         Los diez literales del art. 1 de la Resolución DGI N° 4127/015, en el orden de la norma para
@@ -98,7 +98,7 @@
     </section>
 
     <!-- Vigencia y suspensión -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto dura y por qué se puede caer antes</h2>
       <p class="section-intro mb-5">
         El art. 80 lo llama «certificado único y de vigencia anual». Pero el inciso D faculta a la
@@ -118,7 +118,7 @@
     </section>
 
     <!-- El papel no hace falta -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El documento impreso no hace falta</h2>
       <p class="section-intro mb-5">
         Desde la Resolución DGI N° 750/008 la DGI publica en su sitio «el estado del certificado
@@ -141,7 +141,7 @@
     </section>
 
     <!-- Cómo se pide y qué cuesta -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Cómo se pide y qué cuesta</h2>
       <VRow>
         <VCol cols="12" md="6">
@@ -184,13 +184,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- Preguntas -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="DGI_CERTIFICATE_FAQ" />
     </section>
 
     <!-- Relacionadas -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Relacionadas</h2>
       <RowList>
         <RowItem :to="localePath('/certificados-bps-uruguay')"> Certificados del BPS </RowItem>

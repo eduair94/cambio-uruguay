@@ -90,7 +90,7 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
       >
         Subí el precio máximo o probá otra marca.
       </EmptyResults>
-      <div v-else class="phone-grid cu-listing mb-10">
+      <div v-else class="phone-grid cu-listing cu-gap-below">
         <!-- La unidad intermedia, como fila entera después del cuarto modelo (utils/ads.ts →
              FEED_AD_AFTER) y no arriba de las preguntas, que quedan debajo de ~95 modelos: la
              página daba 0,63 impresiones por vista (28 días al 30/10/2026). FaqSection va con
@@ -606,7 +606,7 @@ useHead(() => ({
 
 /* Secciones */
 .hub-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .hub-section h2 {
   margin: 0 0 8px;

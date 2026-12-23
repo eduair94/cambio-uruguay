@@ -14,7 +14,7 @@
       </PageHead>
 
       <!-- Lo que da el Estado -->
-      <section id="iva-cero" class="mb-10">
+      <section id="iva-cero" class="cu-gap-below">
         <h2 class="cu-section-title mb-2">IVA cero con tarjeta emitida en el exterior</h2>
         <p class="foreign-text text-medium-emphasis mb-4">
           Es para personas físicas que no residen en Uruguay y pagan con una tarjeta de débito o
@@ -80,7 +80,7 @@
       </section>
 
       <!-- Lo que dan los bancos -->
-      <section id="bancos" class="mb-10">
+      <section id="bancos" class="cu-gap-below">
         <h2 class="cu-section-title mb-2">Descuentos de bancos para clientes de otros países</h2>
         <p class="foreign-text text-medium-emphasis mb-4">
           Esto no es un beneficio del Estado: lo da el banco a sus propios clientes, con las bases
@@ -161,7 +161,7 @@
       </section>
 
       <!-- Lo que no sabemos -->
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="cu-section-title mb-2">¿Se suman los dos?</h2>
         <p class="foreign-text mb-0">
           No lo sabemos, y preferimos decirlo: el decreto no habla de descuentos de bancos y el
@@ -171,7 +171,7 @@
         </p>
       </section>
 
-      <div class="cu-callout pa-4 pa-md-5 mb-10">
+      <div class="cu-callout pa-4 pa-md-5 cu-gap-below">
         <h2 class="text-subtitle-1 font-weight-bold mb-1">¿Tu tarjeta es uruguaya?</h2>
         <p class="foreign-text mb-3">
           Esta página no es para vos. Los descuentos de las tarjetas emitidas en Uruguay, por banco,
@@ -187,9 +187,9 @@
         </VBtn>
       </div>
 
-      <FaqSection :items="faqs" heading="Preguntas frecuentes" class="mb-10" />
+      <FaqSection :items="faqs" heading="Preguntas frecuentes" class="cu-gap-below" />
 
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="text-h6 font-weight-bold mb-3">Seguí por acá</h2>
         <RowList>
           <RowItem v-for="link in FOREIGN_CARDS_RELATED" :key="link.to" :to="localePath(link.to)">{{

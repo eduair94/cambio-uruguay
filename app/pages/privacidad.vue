@@ -141,16 +141,18 @@
               <li>
                 <strong>Asistente con IA (opcional):</strong> la página del asistente carga el
                 programa de Puter apenas la abrís. Si tocás «Empezar», entrás a Puter y lo que
-                escribís, con lo que el asistente encuentra en el sitio, va a Puter y al proveedor
-                del modelo que responda (Google Gemini u OpenAI). Con tu propia clave de Gemini, la
-                conversación va directo de tu navegador a Google, y la clave queda en tu navegador
-                si elegís recordarla. Las conversaciones con el asistente se guardan en tu
-                navegador; si entraste con tu cuenta del sitio, también en ella, para que las veas
-                en tus otros dispositivos: ahí están tus preguntas, las respuestas y lo que el
-                asistente encontró. Las búsquedas que el asistente hace en el sitio pasan por
-                nuestro servidor. Aparte, las preguntas que escribís a la IA en la portada o en la
-                calculadora de importación van a nuestro servidor y de ahí a un servicio de IA; la
-                pregunta y la respuesta se guardan para no repetirla.
+                escribís, las imágenes que mandás y lo que el asistente encuentra en el sitio van a
+                Puter y al proveedor del modelo que responda (Google Gemini u OpenAI). Con tu propia
+                clave de Gemini, la conversación va directo de tu navegador a Google, y la clave
+                queda en tu navegador si elegís recordarla. Las conversaciones con el asistente se
+                guardan en tu navegador; si entraste con tu cuenta del sitio, también en ella, para
+                que las veas en tus otros dispositivos: ahí están tus preguntas, tus imágenes, las
+                respuestas y lo que el asistente encontró. Antes de mandar una imagen, tu navegador
+                la achica y le saca los datos del archivo, como el lugar donde se tomó la foto. Las
+                búsquedas que el asistente hace en el sitio pasan por nuestro servidor. Aparte, las
+                preguntas que escribís a la IA en la portada o en la calculadora de importación van
+                a nuestro servidor y de ahí a un servicio de IA; la pregunta y la respuesta se
+                guardan para no repetirla.
               </li>
               <li>
                 <strong>Empresas (opcional):</strong> si pedís una clave de la API, guardamos el
@@ -449,11 +451,12 @@
               Cuánto los guardamos: tu cuenta y lo que guardás en ella, mientras exista; cada
               alerta, hasta que la borres, y con ella su historial de envíos; las conversaciones con
               el asistente, hasta que las borres o pasen seis meses sin que las uses (quedan las 50
-              más recientes); tu decisión sobre cookies, un año; las cookies de Google, lo que dice
-              la sección 4. El resto, sólo el tiempo necesario para los fines descritos o el que
-              exija la ley. Nuestro servidor no lleva un registro de cada pedido; los errores sí
-              quedan en registros técnicos, que pueden incluir la dirección pedida y que rotan y se
-              borran solos.
+              más recientes), y las imágenes que les mandaste, con ellas (quedan las 60 más
+              recientes); tu decisión sobre cookies, un año; las cookies de Google, lo que dice la
+              sección 4. El resto, sólo el tiempo necesario para los fines descritos o el que exija
+              la ley. Nuestro servidor no lleva un registro de cada pedido; los errores sí quedan en
+              registros técnicos, que pueden incluir la dirección pedida y que rotan y se borran
+              solos.
             </p>
             <p class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
               En los directorios de alquileres y de viviendas en venta mostramos el nombre del
@@ -635,6 +638,7 @@ useHead(() => ({
 <style scoped>
 .legal-prose {
   line-height: 1.75;
+  overflow-wrap: anywhere;
 }
 .legal-list {
   line-height: 1.8;

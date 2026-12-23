@@ -13,7 +13,7 @@
 -->
 <template>
   <VContainer class="outages-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SERVICIOS DEL HOGAR</VChip>
       <h1 class="cu-page-title mb-4">Cortes de luz por barrio y localidad en Uruguay</h1>
       <p v-if="ranking" class="lead mb-6">
@@ -65,7 +65,7 @@
       </VAlert>
     </header>
 
-    <section v-if="ranking" id="ranking" class="mb-12">
+    <section v-if="ranking" id="ranking" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Dónde hay más y dónde hay menos cortes</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Minutos por cliente y por mes, sólo cortes <strong>no programados</strong>. La columna de
@@ -127,7 +127,7 @@
       </p>
     </section>
 
-    <section id="como-se-mide" class="mb-12">
+    <section id="como-se-mide" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Cómo se mide, y qué no dice este número</h2>
       <VCard variant="flat" class="method-card pa-5 pa-md-6">
         <ul class="method-list mb-0">
@@ -159,7 +159,7 @@
       </VCard>
     </section>
 
-    <section id="reclamo" class="mb-12">
+    <section id="reclamo" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Si el corte te afectó</h2>
       <p class="mb-4" style="max-width: 72ch">
         El reclamo arranca en UTE y, si la respuesta no conforma, URSEA atiende en segunda

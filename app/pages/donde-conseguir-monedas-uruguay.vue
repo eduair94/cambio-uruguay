@@ -62,7 +62,7 @@
       <p
         v-for="(p, i) in section.paragraphs"
         :key="i"
-        class="text-body-1 text-grey-lighten-1 coins-prose mb-3"
+        class="text-body-1 text-grey-lighten-1 coins-prose"
       >
         {{ p }}
       </p>

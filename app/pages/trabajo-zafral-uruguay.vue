@@ -1,6 +1,6 @@
 <template>
   <VContainer class="zafral-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">TRABAJO</VChip>
       <h1 class="cu-page-title mb-4">Trabajo zafral o de temporada: qué te corresponde</h1>
       <p class="cu-lead cu-ink-soft mb-6">
@@ -16,10 +16,10 @@
       </VCard>
     </header>
 
-    <RelatedInline class="mb-10" />
+    <RelatedInline class="cu-gap-below" />
 
     <!-- Las cinco partidas -->
-    <section id="partidas" class="mb-12">
+    <section id="partidas" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las cinco partidas, una por una</h2>
       <p class="text-medium-emphasis mb-5 section-intro">
         En el orden en que las cobra alguien que termina una temporada: primero las tres que se
@@ -52,7 +52,7 @@
     </section>
 
     <!-- Qué mirar antes de que termine -->
-    <section id="chequeos" class="mb-12">
+    <section id="chequeos" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué mirar antes de que termine la temporada</h2>
       <p class="text-medium-emphasis mb-5 section-intro">
         Cuatro cosas que se resuelven mientras la relación laboral está viva y se vuelven difíciles
@@ -70,7 +70,7 @@
     </section>
 
     <!-- Lo que se liquida -->
-    <section id="liquidacion" class="mb-12">
+    <section id="liquidacion" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que se liquida el último día</h2>
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <ul class="tight-list mb-4">
@@ -101,13 +101,13 @@
     </section>
 
     <!-- Preguntas -->
-    <section id="preguntas" class="mb-12">
+    <section id="preguntas" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="ZAFRAL_FAQ" />
     </section>
 
     <!-- Seguir por acá -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">

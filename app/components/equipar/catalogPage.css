@@ -29,7 +29,7 @@
   font-size: 1.075rem;
 }
 .catalog-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .catalog-section h2 {
   margin: 0;

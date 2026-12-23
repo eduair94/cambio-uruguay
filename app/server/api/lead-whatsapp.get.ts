@@ -1,17 +1,20 @@
 // El popup de WhatsApp de UNA fila de las mesas de contactos (components/LeadWhatsappDialog.vue):
 // el veredicto del checker y, a quien ve el número completo, el perfil de la cuenta y el enlace
-// wa.me. La fila se identifica por su aviso (`listingId` de viviendas, `key` de autos) y el
-// teléfono se resuelve acá, como en la tabla: así un número censurado nunca viaja entero.
+// wa.me. La fila se identifica por su aviso (`listingId` de viviendas, `key` de autos,
+// `id` de productos) y el teléfono se resuelve acá, como en la tabla: así un número censurado nunca viaja entero.
 // Ver docs/app/CONTACTOS_WHATSAPP.md.
 import mongoose from 'mongoose'
 import { connectDb } from '../utils/db'
 import { carContactRateOk } from '../utils/carContacts'
 import { carLeadOriginFilter } from '../utils/carLeadQuery'
+import { productLeadScope } from '../utils/productLeadQuery'
 import { leadAccess } from '../utils/propertyLeadAccess'
 import { WA_CHECK_COLLECTION, whatsappDetail, type StoredWaCheck } from '../utils/leadWhatsapp'
+import { AdvertContactModel } from '../models/AdvertContact'
 import { CarContactModel } from '../models/CarContact'
 import { PropertyContactModel } from '../models/PropertyContact'
-import { LEAD_WA_VERTICALS, type LeadWaVertical } from '../../utils/leadWhatsapp'
+import { isLeadVertical } from '../../utils/leadAlerts'
+import type { LeadVertical } from '../../utils/propertyLeads'
 
 const bucket = new Map<string, { count: number; resetAt: number }>()
 const ID = /^[\w:.-]{1,120}$/
@@ -25,10 +28,17 @@ const STORED_FIELDS = {
   profileAt: 1,
 }
 
-async function phoneOf(vertical: LeadWaVertical, id: string): Promise<string | null> {
+async function phoneOf(vertical: LeadVertical, id: string): Promise<string | null> {
   if (vertical === 'viviendas') {
     const row = await PropertyContactModel.findOne({ listingId: id }, { _id: 0, phone: 1 }).lean()
     return typeof row?.phone === 'string' && row.phone ? row.phone : null
+  }
+  if (vertical === 'productos') {
+    const row = await AdvertContactModel.findOne(
+      { ...productLeadScope(), advertId: id },
+      { _id: 0, phone: 1 }
+    ).lean()
+    return row?.phone || null
   }
   // La mesa de autos muestra el primer teléfono del aviso (carLeadQuery.ts, `$first`).
   const row = await CarContactModel.findOne(
@@ -48,9 +58,9 @@ export default defineEventHandler(async event => {
     })
   }
   const query = getQuery(event)
-  const vertical = String(query.vertical ?? '') as LeadWaVertical
+  const vertical = query.vertical
   const id = String(query.id ?? '')
-  if (!LEAD_WA_VERTICALS.includes(vertical) || !ID.test(id)) {
+  if (!isLeadVertical(vertical) || !ID.test(id)) {
     throw createError({ statusCode: 400, statusMessage: 'Fila inválida' })
   }
   const title = typeof query.title === 'string' ? query.title.slice(0, 160) : null

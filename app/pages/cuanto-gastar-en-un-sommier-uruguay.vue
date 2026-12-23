@@ -685,7 +685,7 @@ useHead(() => ({
   opacity: 0.88;
 }
 .sommier-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .sommier-section h2 {
   margin: 0;

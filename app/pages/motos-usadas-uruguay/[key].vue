@@ -487,7 +487,7 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .ficha-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .ficha-section h2 {
   margin: 0 0 12px;

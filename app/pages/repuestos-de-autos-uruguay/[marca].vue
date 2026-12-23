@@ -25,7 +25,7 @@
         </p>
       </template>
 
-      <section v-if="priced" class="mt-10" aria-labelledby="cr-precios">
+      <section v-if="priced" class="cu-gap-above" aria-labelledby="cr-precios">
         <h2 id="cr-precios" class="cu-section-title mb-3">
           Cuánto se pide por cada pieza de {{ car }}
         </h2>
@@ -36,7 +36,7 @@
         </p>
       </section>
 
-      <section v-if="siblings.length" class="mt-10" aria-labelledby="cr-otras">
+      <section v-if="siblings.length" class="cu-gap-above" aria-labelledby="cr-otras">
         <h2 id="cr-otras" class="cu-section-title mb-3">Repuestos de otras marcas</h2>
         <RepuestosBrandLinks :brands="siblings" />
       </section>

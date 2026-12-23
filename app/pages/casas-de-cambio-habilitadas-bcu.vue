@@ -34,7 +34,7 @@
           </VAlert>
 
           <template v-else>
-            <section class="bcu-stats mb-10" aria-label="El registro en cuatro cifras">
+            <section class="bcu-stats cu-gap-below" aria-label="El registro en cuatro cifras">
               <StatTile
                 label="Habilitados"
                 :value="String(registry.counts.active)"
@@ -57,7 +57,7 @@
               />
             </section>
 
-            <section class="mb-10" aria-labelledby="bcu-lista">
+            <section class="cu-gap-below" aria-labelledby="bcu-lista">
               <h2 id="bcu-lista" class="text-h5 font-weight-bold mb-1">Todos los habilitados</h2>
               <p class="text-body-2 text-medium-emphasis cu-measure mt-0 mb-4">
                 Primero los que tienen cotización en el sitio, después el resto, cada grupo por
@@ -279,7 +279,7 @@
               </VRow>
             </section>
 
-            <section class="mb-10" aria-labelledby="bcu-cambios">
+            <section class="cu-gap-below" aria-labelledby="bcu-cambios">
               <h2 id="bcu-cambios" class="text-h5 font-weight-bold mb-1">Cambios recientes</h2>
               <p class="text-body-2 text-medium-emphasis cu-measure mt-0 mb-4">
                 Cada lectura se compara con la anterior: una habilitación nueva, una que deja de
@@ -304,7 +304,7 @@
             </section>
           </template>
 
-          <section class="cu-panel mb-10 pa-4 pa-md-5" aria-labelledby="bcu-metodo">
+          <section class="cu-panel cu-gap-below pa-4 pa-md-5" aria-labelledby="bcu-metodo">
             <h2 id="bcu-metodo" class="text-h6 font-weight-bold mb-0">De dónde sale esta lista</h2>
             <ul class="cu-list bcu-list">
               <li>

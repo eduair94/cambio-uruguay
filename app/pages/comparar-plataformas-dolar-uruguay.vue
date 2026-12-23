@@ -75,7 +75,7 @@ eea14b93, staged as a verdict followed by a public record.
         </aside>
       </section>
 
-      <section class="score-section mb-10" aria-labelledby="score-title">
+      <section class="score-section cu-gap-below" aria-labelledby="score-title">
         <div class="section-heading">
           <h2 id="score-title">{{ t('platformComparison.scoreTitle') }}</h2>
         </div>
@@ -101,7 +101,7 @@ eea14b93, staged as a verdict followed by a public record.
         </div>
       </section>
 
-      <section class="matrix-section mb-12" aria-labelledby="matrix-title">
+      <section class="matrix-section cu-gap-below" aria-labelledby="matrix-title">
         <div class="matrix-heading">
           <div class="section-heading">
             <h2 id="matrix-title">{{ t('platformComparison.matrixTitle') }}</h2>
@@ -193,7 +193,7 @@ eea14b93, staged as a verdict followed by a public record.
         </div>
       </section>
 
-      <section class="profiles-section mb-12" aria-labelledby="profiles-title">
+      <section class="profiles-section cu-gap-below" aria-labelledby="profiles-title">
         <div class="section-heading mb-5">
           <h2 id="profiles-title">{{ t('platformComparison.profilesTitle') }}</h2>
           <p>{{ t('platformComparison.profilesIntro') }}</p>
@@ -218,7 +218,7 @@ eea14b93, staged as a verdict followed by a public record.
         </div>
       </section>
 
-      <section class="honest-gap mb-12" aria-labelledby="honest-title">
+      <section class="honest-gap cu-gap-below" aria-labelledby="honest-title">
         <div class="honest-gap__mark">
           <VIcon size="28">mdi-bell-cog-outline</VIcon>
         </div>
@@ -231,7 +231,7 @@ eea14b93, staged as a verdict followed by a public record.
         </VBtn>
       </section>
 
-      <section class="method-section mb-12" aria-labelledby="method-title">
+      <section class="method-section cu-gap-below" aria-labelledby="method-title">
         <div class="method-copy">
           <div class="section-heading">
             <h2 id="method-title">{{ t('platformComparison.methodTitle') }}</h2>
@@ -262,7 +262,7 @@ eea14b93, staged as a verdict followed by a public record.
         </div>
       </section>
 
-      <section class="faq-section mb-12" aria-labelledby="faq-title">
+      <section class="faq-section cu-gap-below" aria-labelledby="faq-title">
         <div class="section-heading mb-4">
           <h2 id="faq-title">{{ t('platformComparison.faqTitle') }}</h2>
         </div>

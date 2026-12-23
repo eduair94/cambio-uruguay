@@ -325,9 +325,9 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('descriptio
   margin-top: 24px;
 }
 .agencies-about {
-  margin-top: 36px;
+  margin-top: var(--cu-block-gap);
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.2);
-  padding-top: 20px;
+  padding-top: var(--cu-block-gap);
 }
 @media (max-width: 700px) {
   .agencies-search {

@@ -20,7 +20,7 @@
     </p>
 
     <!-- Calculadora -->
-    <section id="calcular" class="mb-12">
+    <section id="calcular" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Calculá cuánto te queda de una venta</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Elegí el medio de cobro y el plazo con el que trabajás: se descuenta la comisión de Mercado
@@ -86,7 +86,7 @@
     </section>
 
     <!-- Tabla completa -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">La tabla oficial, medio por medio</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Todos los porcentajes son <strong>+ IVA</strong>. "Te quedan" es el neto de una venta de
@@ -109,7 +109,7 @@
     </section>
 
     <!-- Cuotas sin interés -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuotas sin interés</h2>
       <p class="mb-0" style="max-width: 72ch">
         Ofrecer cuotas sin interés en código QR, link de pago o checkout suma un cargo fijo aparte
@@ -123,7 +123,7 @@
     </section>
 
     <!-- Point: el aparato -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Point: el aparato</h2>
       <VCard
         v-for="device in MP_POINT_DEVICES"
@@ -151,7 +151,7 @@
     </section>
 
     <!-- Cuándo cobrás y cómo retirás -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Cuándo cobrás y cómo retirás</h2>
       <VRow>
         <VCol cols="12" md="6">
@@ -179,7 +179,7 @@
     </section>
 
     <!-- Lo que no te dicen -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Lo que no te dicen</h2>
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-0">
         <ul class="not-told-list cu-links mb-0">
@@ -203,10 +203,10 @@
       </VAlert>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded class="mb-12" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded class="cu-gap-below" />
 
     <!-- Seguir leyendo -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir leyendo</h2>
       <RowList>
         <RowItem :to="localePath('/que-empresa-abrir-uruguay')"> Qué empresa abrir </RowItem>

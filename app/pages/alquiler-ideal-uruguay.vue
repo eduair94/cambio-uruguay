@@ -863,7 +863,7 @@ onBeforeUnmount(() => {
 </script>
 <style scoped>
 .rental-fit-page {
-  padding: 28px 16px 48px;
+  padding: 28px 16px 0;
 }
 .fit-zone-picker {
   grid-column: 1 / -1;

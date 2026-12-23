@@ -17,7 +17,7 @@
       </KeyNote>
     </template>
 
-    <RelatedInline class="mb-10" />
+    <RelatedInline class="cu-gap-below" />
 
     <PageSection
       id="cuanto-sale"

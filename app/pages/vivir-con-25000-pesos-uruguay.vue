@@ -1,6 +1,6 @@
 <template>
   <VContainer class="lowwage-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SUELDO</VChip>
       <h1 class="cu-page-title mb-4">¿Se puede vivir con 25.000 o 30.000 pesos por 9 horas?</h1>
       <p class="cu-lead cu-ink-soft mb-6">
@@ -29,7 +29,7 @@
     </header>
 
     <!-- ── 1. La calculadora ─────────────────────────────────────────────── -->
-    <section id="calculadora" class="mb-12">
+    <section id="calculadora" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Poné la oferta que te hicieron</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La ventana horaria de un aviso no dice cuántas horas vas a trabajar: eso lo decide el corte
@@ -129,7 +129,7 @@
     </section>
 
     <!-- ── 2. La trampa del doble límite ─────────────────────────────────── -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Nueve horas no es ilegal. Depende del corte</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El tope de trabajo efectivo es de 8 horas por día. Que el aviso diga «de 9 a 18» no dice
@@ -188,7 +188,7 @@
     </section>
 
     <!-- ── 3. El relevamiento ────────────────────────────────────────────── -->
-    <section id="relevamiento" class="mb-12">
+    <section id="relevamiento" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Es real que las ofertas son así?</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Para no contestar de memoria leímos los avisos. {{ BOARD_CENSUS.avisos }} avisos únicos de
@@ -249,7 +249,7 @@
     </section>
 
     <!-- ── 4. Ejemplos ───────────────────────────────────────────────────── -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los avisos, transcriptos</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Salen del mismo relevamiento, ordenados por monto. Van sin nombre de empresa a propósito: lo
@@ -313,7 +313,7 @@
     </section>
 
     <!-- ── 5. ¿Cómo hacen? ───────────────────────────────────────────────── -->
-    <section id="como-hacen" class="mb-12">
+    <section id="como-hacen" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Entonces, ¿cómo hacen para vivir así?</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La respuesta honesta es aritmética y es incómoda. Estos números salen del INE y del cálculo
@@ -346,7 +346,7 @@
     </section>
 
     <!-- ── 6. Los arreglos ───────────────────────────────────────────────── -->
-    <section id="arreglos" class="mb-12">
+    <section id="arreglos" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Con quién vivís cambia más que cuánto ganás</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Vivir solo y alquilando es lo más caro que se puede hacer con este sueldo y, justamente por
@@ -522,7 +522,7 @@
     </section>
 
     <!-- ── 7. Lo que pone el Estado ──────────────────────────────────────── -->
-    <section id="apoyos" class="mb-12">
+    <section id="apoyos" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que el Estado pone, y casi nadie pide</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Hasta acá la cuenta miró el sueldo solo, y así no cierra. Pero el sueldo no es todo el
@@ -643,7 +643,9 @@
             <ul class="math-list mb-0">
               <li v-for="(l, i) in planLineas" :key="i">
                 <span class="math-label">{{ l.label }}</span>
-                <span class="math-value" :class="l.tone">{{ l.value }}</span>
+                <span class="math-value" :class="[l.tone, { 'is-note': !/\d/.test(l.value) }]">{{
+                  l.value
+                }}</span>
               </li>
             </ul>
           </VCard>
@@ -658,7 +660,7 @@
               :type="a.type"
               variant="tonal"
               density="comfortable"
-              class="mb-2"
+              :class="{ 'mt-2': i > 0 }"
             >
               {{ a.text }}
             </VAlert>
@@ -760,7 +762,7 @@
     </section>
 
     <!-- ── 6. Qué hacer ──────────────────────────────────────────────────── -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Si te acaban de hacer una oferta así</h2>
       <StepList>
         <StepListItem v-for="(q, i) in QUE_HACER" :key="q.titulo" :n="i + 1" :title="q.titulo">
@@ -773,13 +775,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- ── 7. FAQ ────────────────────────────────────────────────────────── -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="FAQ_COMPLETA" />
     </section>
 
     <!-- ── 8. Relacionadas ───────────────────────────────────────────────── -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
@@ -1558,6 +1560,11 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   white-space: nowrap;
+}
+/* Words instead of an amount («hay que pedir la cuota») may wrap; a figure never does. */
+.math-value.is-note {
+  text-align: right;
+  white-space: normal;
 }
 .math-value.strong {
   font-size: 1.1rem;

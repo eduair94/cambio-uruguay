@@ -198,7 +198,7 @@ function cardMeta(item: ListingSequenceItem) {
 }
 
 .listing-seq--cards {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .listing-seq__lead {
   margin-bottom: 16px;

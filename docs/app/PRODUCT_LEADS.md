@@ -27,7 +27,10 @@ sin copiar antes su contacto.
 Un documento por aviso (`advertId`: `fb:<id>` o `ml:<MLU…>`), con `phone` (el primero), `phones`
 (hasta 3), `source`, `url`, `observedAt`, `vertical` y `listing` (título limpio, rubro, precio,
 moneda, condición, tipo de vendedor, departamento y último día visto), que se copia del directorio que
-publica el aviso (`classes/advertcontacts/directories.ts`).
+publica el aviso (`classes/advertcontacts/directories.ts`). Si ninguno lo publica, lo dicen las dos
+cosechas crudas, en este orden: las tarjetas de vehículos de Marketplace (`carfbcards`, no se
+muestran) y las de computación (`computerlistings`), cuyo rubro decide el mismo lector del
+directorio (`computerCategory`); lo que ese lector no reconoce es «Otros».
 
 - Los números **se suman**: la tarjeta trae sólo el título y la ficha también la descripción, así que
   una lectura más pobre nunca borra lo que encontró otra (`mergedContact`).
@@ -39,6 +42,24 @@ publica el aviso (`classes/advertcontacts/directories.ts`).
 - WhatsApp: `currency-wa-check` consulta los números de los rubros de la mesa (`DESK_VERTICALS`).
 
 Medido el 22/12/2026: 707 avisos con teléfono y 321 números distintos en 56.876 textos, 2,2 s.
+
+## La mesa `/contactos-productos-uruguay`
+
+La misma cáscara que las otras dos ([PROPERTY_LEADS.md](PROPERTY_LEADS.md)): números censurados por
+la API salvo el plan Completo o la muestra gratis, descargas (por aviso, por anunciante y libreta
+.vcf), popup de WhatsApp y aviso diario `lead-search`.
+
+- `GET /api/product-leads` y `/export` (`server/utils/productLeadQuery.ts`). No cruza ninguna
+  colección salvo WhatsApp: el `listing` ya viene copiado. Un aviso `pending` no tiene número y no
+  sale. La respuesta trae `categories`, los rubros con contactos y su conteo, que son las opciones
+  del filtro.
+- Filtros (`components/leads/ProductFilters.vue`): rubro, estado, vendedor, departamento y sitio
+  aceptan varias opciones; además precio, moneda, antigüedad de la lectura, WhatsApp y texto.
+- `PRODUCT_LEAD_VERTICALS` (app) es espejo de `DESK_VERTICALS`; lo vigila
+  `app/tests/unit/productLeads.test.ts`.
+- **Baja propia**: sus avisos no tienen ficha donde pedirla, así que «¿Es tu número?» está en el
+  popup de WhatsApp de cada fila (`POST /api/product-leads/<id>/optout`). Una baja pedida en
+  cualquier parte del sitio borra el número también de acá (`server/utils/contactOptOut.ts`).
 
 ## Autos y alquileres de Facebook
 

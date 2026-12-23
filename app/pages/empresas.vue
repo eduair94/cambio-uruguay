@@ -40,7 +40,7 @@
           Crear una clave gratis
         </VBtn>
       </div>
-      <p class="text-body-2 mb-10">
+      <p class="text-body-2 cu-gap-below">
         Si necesitás un cupo a medida o querés revender o redistribuir los datos,
         <a :href="mailto" class="cu-link" data-cta="empresas-contacto">pedí un acuerdo por correo</a
         >.
@@ -262,10 +262,11 @@ const USES = [
   },
   {
     title: 'Prospección comercial',
-    text: 'Los teléfonos de las inmobiliarias, automotoras y particulares que publican viviendas y autos, filtrables por zona, marca y precio, con descarga en CSV y libreta para el celular. Los números completos se abren con el plan Completo del aporte.',
+    text: 'Los teléfonos de las inmobiliarias, automotoras y particulares que publican viviendas, autos y productos usados, filtrables por zona, rubro, marca y precio, con descarga en CSV y libreta para el celular. Los números completos se abren con el plan Completo del aporte.',
     links: [
       { to: '/contactos-inmobiliarios-uruguay', label: 'Contactos inmobiliarios' },
       { to: '/contactos-autos-uruguay', label: 'Contactos de autos' },
+      { to: '/contactos-productos-uruguay', label: 'Contactos de productos' },
     ],
   },
 ]

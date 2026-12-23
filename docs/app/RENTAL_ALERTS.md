@@ -145,16 +145,17 @@ sin colecciones nuevas.
 ## Contactos nuevos de una mesa (`lead-search`, desde el 9/12/2026)
 
 La búsqueda guardada de las mesas de contactos (`/contactos-inmobiliarios-uruguay`,
-`/contactos-autos-uruguay`): un correo por día con los contactos que la mesa no tenía, con los
+`/contactos-autos-uruguay`, `/contactos-productos-uruguay`): un correo por día con los contactos que la mesa no tenía, con los
 números COMPLETOS. Por eso es del plan Completo del aporte o más (el Lector sólo quita anuncios):
 sin él, el botón «Avisarme de contactos
 nuevos» abre la oferta (slot GA4 `lead-desk-alert`) y la API contesta 403 `donation_required`.
 
-- **Filtros**: `{ vertical: 'viviendas' | 'autos', ...los de la mesa }` (`utils/leadAlerts.ts`,
+- **Filtros**: `{ vertical: 'viviendas' | 'autos' | 'productos', ...los de la mesa }` (`utils/leadAlerts.ts`,
   `LEAD_FILTER_KEYS`); paginado, orden y `days` se descartan; un filtro de la otra mesa se rechaza.
 - **Inventario** (`server/utils/leadAlertSource.ts`): contactos de viviendas vistos en 30 días y de
-  autos dentro de su frescura (21), un id por aviso: `v:<listingId>`, `a:<key>`. El cruce corre la
-  MISMA tubería de la mesa (`leadPipeline`/`carLeadPipeline` con `only`), así que el correo y la mesa
+  autos dentro de su frescura (21) y los de productos guardados (vencen a los 30), un id por aviso:
+  `v:<listingId>`, `a:<key>`, `p:<advertId>`. El cruce corre la
+  MISMA tubería de la mesa (`leadPipeline`/`carLeadPipeline`/`productLeadPipeline` con `only`), así que el correo y la mesa
   nunca discrepan. Sin bajas de precio.
 - **Siempre diaria** (como el aviso seguido es siempre horario). Tope propio, aparte de las 20
   búsquedas: 3 con el plan Completo, 20 con el plan Empresa (`LEAD_ALERT_LIMITS`); por debajo, 0.

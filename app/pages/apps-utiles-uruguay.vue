@@ -490,7 +490,7 @@ useHead(() => ({
   margin-bottom: 24px;
 }
 .ua-block {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
   /* #kit, #explorar y #oficial: que el encabezado fijo no tape el título al llegar por el ancla. */
   scroll-margin-top: 84px;
 }

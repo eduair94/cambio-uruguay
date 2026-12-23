@@ -1,6 +1,6 @@
 <!--
 THESIS: A B2B lead desk over phones the site already reads, with the number behind the ad-free
-donation. Two verticals share one shell: viviendas (InfoCasas) and autos.
+donation. Three verticals share one shell: viviendas, autos and productos.
 OWN-WORLD: Cambio Uruguay surfaces, blue actions, the shared filter-sheet pattern for phones.
 STORY: Pick the vertical, filter the market, see who is advertising it, donate to read and download.
 FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the filters, the table.
@@ -11,9 +11,10 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
       <slot name="head" />
     </header>
 
-    <VTabs :model-value="vertical" class="mb-4" density="compact">
-      <VTab value="viviendas" to="/contactos-inmobiliarios-uruguay">Viviendas</VTab>
-      <VTab value="autos" to="/contactos-autos-uruguay">Autos</VTab>
+    <VTabs :model-value="vertical" class="lead-desk__tabs mb-4" density="compact">
+      <VTab v-for="desk in DESKS" :key="desk.value" :value="desk.value" :to="desk.to">
+        {{ desk.label }}
+      </VTab>
     </VTabs>
 
     <!-- The hook: what the donation unlocks here, measured as a GA4 promotion (slot `lead-desk`). -->
@@ -187,6 +188,18 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
           label="WhatsApp"
         />
       </div>
+
+      <LeadsProductFilters
+        v-else-if="vertical === 'productos'"
+        class="lead-desk__filters"
+        :filters="productFilters"
+        :categories="data?.categories ?? []"
+        :currency-options="currencyOptions"
+        :day-options="dayOptions"
+        :wa-options="waOptions"
+        @change="(key, value) => Object.assign(productFilters, { [key]: value })"
+        @apply="apply"
+      />
 
       <div v-else class="lead-desk__filters">
         <VTextField
@@ -434,9 +447,24 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
         </div>
       </template>
 
+      <template #item.category="{ item }">
+        <div class="lead-ad">
+          <div class="lead-ad__top">
+            <span class="font-weight-medium">{{ item.categoryLabel }}</span>
+            <VChip v-if="item.condition" size="x-small" variant="tonal">
+              {{ item.condition === 'new' ? 'Nuevo' : 'Usado' }}
+            </VChip>
+          </div>
+          <a :href="item.url" target="_blank" rel="noopener" class="lead-ad__title">
+            {{ item.title || 'Ver el aviso' }}
+            <VIcon icon="mdi-open-in-new" size="x-small" aria-label="(se abre en otra pestaña)" />
+          </a>
+        </div>
+      </template>
+
       <template #item.department="{ item }">
         <div class="lead-place">
-          <span>{{ propertyDetails(item) }}</span>
+          <span>{{ placeHeading(item) }}</span>
           <span class="text-medium-emphasis">{{
             [item.neighborhood, item.department].filter(Boolean).join(', ')
           }}</span>
@@ -536,6 +564,8 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
       :vertical="vertical"
       :row-id="whatsappRow ? rowId(whatsappRow) : null"
       :listing-title="whatsappRow?.title ?? null"
+      :optout-endpoint="optoutEndpoint"
+      @removed="onOptedOut"
     />
     <RentalAlertDialogHost />
   </div>
@@ -552,17 +582,22 @@ import {
 import { promotionParams, type AdFreeSlot } from '~/utils/adFreeFunnel'
 import { observeFirstImpression } from '~/utils/newsletterFunnel'
 import {
+  LEAD_DEPARTMENTS,
+  LEAD_DESK_PATH,
   LEAD_EXPORT_LIMITS,
   LEAD_FILTER_KEYS,
   LEAD_SAMPLE_ONE_IN,
   leadExportLimits,
+  leadFilterMax,
   leadPhoneText,
   type LeadExportFormat,
+  type LeadVertical,
+  type ProductLeadCategory,
 } from '~/utils/propertyLeads'
 import { LEAD_ALERT_LIMITS } from '~/utils/leadAlerts'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 
-const props = defineProps<{ vertical: 'viviendas' | 'autos'; eyebrow: string }>()
+const props = defineProps<{ vertical: LeadVertical; eyebrow: string }>()
 
 type Row = Record<string, any>
 interface DeskData {
@@ -570,6 +605,20 @@ interface DeskData {
   total: number
   pages: number
   access: { full: boolean; signedIn: boolean; tier?: string }
+  /** Sólo la mesa de productos: los rubros que hoy tienen contactos. */
+  categories?: ProductLeadCategory[]
+}
+
+const DESKS = [
+  { value: 'viviendas', label: 'Viviendas', to: LEAD_DESK_PATH.viviendas },
+  { value: 'autos', label: 'Autos', to: LEAD_DESK_PATH.autos },
+  { value: 'productos', label: 'Productos', to: LEAD_DESK_PATH.productos },
+] as const
+/** La API de cada mesa y el campo que identifica una fila por su aviso, nunca por el teléfono. */
+const SOURCE: Record<LeadVertical, { api: string; id: string }> = {
+  viviendas: { api: '/api/property-leads', id: 'listingId' },
+  autos: { api: '/api/car-leads', id: 'key' },
+  productos: { api: '/api/product-leads', id: 'id' },
 }
 
 const CENSOR_NOTE =
@@ -588,6 +637,10 @@ const COPY = {
   autos: {
     noun: 'contactos',
     foot: 'Los teléfonos salen del texto público de cada aviso, de la página de contacto de la automotora y de Mercado Libre con la sesión del dueño. Vencen a los 21 días: la fecha y el enlace del aviso acompañan cada fila.',
+  },
+  productos: {
+    noun: 'contactos',
+    foot: 'Los teléfonos son los que cada vendedor escribió en el título o la descripción de su aviso público. Vencen a los 30 días de la última vez que se vio el aviso: la fecha y el enlace acompañan cada fila. ¿Es tu número? Abrí el ícono de WhatsApp de la fila y pedí que lo saquemos.',
   },
 } as const
 const copy = computed(() => COPY[props.vertical])
@@ -643,9 +696,26 @@ const emptyCarFilters = () => ({
   fit: '',
   negotiable: '',
 })
+const emptyProductFilters = () => ({
+  q: '',
+  category: '',
+  condition: '',
+  sellerType: '',
+  department: '',
+  source: '',
+  priceMin: '' as number | '',
+  priceMax: '' as number | '',
+  currency: '',
+  days: '' as number | '',
+  wa: '',
+})
 const propertyFilters = reactive(emptyPropertyFilters())
 const carFilters = reactive(emptyCarFilters())
-const filters = computed(() => (props.vertical === 'viviendas' ? propertyFilters : carFilters))
+const productFilters = reactive(emptyProductFilters())
+const filters = computed(
+  () =>
+    ({ viviendas: propertyFilters, autos: carFilters, productos: productFilters })[props.vertical]
+)
 
 // Los filtros viven en la URL: los directorios enlazan la mesa ya filtrada (`leadDeskLink`) y una
 // búsqueda se comparte copiando la dirección. Sólo se leen las claves de la vertical.
@@ -662,7 +732,7 @@ function filtersFromRoute() {
   const target = filters.value as Record<string, unknown>
   for (const key of LEAD_FILTER_KEYS[props.vertical]) {
     const raw = route.query[key]
-    const value = typeof raw === 'string' ? raw.trim().slice(0, 80) : ''
+    const value = typeof raw === 'string' ? raw.trim().slice(0, leadFilterMax(key)) : ''
     if (!value || !(key in target)) continue
     const number = Number(value)
     target[key] = NUMERIC_KEYS.has(key) ? (Number.isFinite(number) ? number : '') : value
@@ -684,27 +754,7 @@ const operationOptions = [
   { title: 'Alquiler', value: 'rent' },
   { title: 'Venta', value: 'sale' },
 ]
-const departmentOptions = [
-  'Montevideo',
-  'Canelones',
-  'Maldonado',
-  'Rocha',
-  'Colonia',
-  'San José',
-  'Flores',
-  'Florida',
-  'Lavalleja',
-  'Durazno',
-  'Soriano',
-  'Río Negro',
-  'Paysandú',
-  'Salto',
-  'Artigas',
-  'Rivera',
-  'Tacuarembó',
-  'Cerro Largo',
-  'Treinta y Tres',
-].map(value => ({ title: value, value }))
+const departmentOptions = LEAD_DEPARTMENTS.map(value => ({ title: value, value }))
 const typeOptions = [
   'apartamento',
   'casa',
@@ -795,7 +845,17 @@ const carHeaders = [
   { title: 'Teléfono', key: 'phone', sortable: false },
   { title: 'Leído', key: 'observedAt', sortable: true },
 ]
-const headers = computed(() => (props.vertical === 'viviendas' ? propertyHeaders : carHeaders))
+const productHeaders = [
+  { title: 'Producto', key: 'category', sortable: true, cellProps: TITLE_CELL },
+  { title: 'Vendedor', key: 'department', sortable: true },
+  { title: 'Precio', key: 'price', sortable: true, align: 'end' as const },
+  { title: 'Teléfono', key: 'phone', sortable: false },
+  { title: 'Leído', key: 'observedAt', sortable: true },
+]
+const headers = computed(
+  () =>
+    ({ viviendas: propertyHeaders, autos: carHeaders, productos: productHeaders })[props.vertical]
+)
 const activeFilters = computed(
   () => Object.values(filters.value).filter(value => value !== '' && value !== null).length
 )
@@ -814,6 +874,11 @@ const money = (value: number, currency: string | null) =>
 const propertyDetails = (row: Row) =>
   [row.propertyType, row.bedrooms ? `${row.bedrooms} dorm.` : null].filter(Boolean).join(' · ') ||
   '—'
+const SELLER_LABEL: Record<string, string> = { business: 'Comercio', private: 'Particular' }
+const placeHeading = (row: Row) =>
+  props.vertical === 'productos'
+    ? (SELLER_LABEL[row.sellerType] ?? 'Vendedor')
+    : propertyDetails(row)
 const carMeta = (row: Row) => [row.dealerName, row.fuel, row.department].filter(Boolean).join(' · ')
 const day = (value: string) =>
   new Intl.DateTimeFormat('es-UY', {
@@ -823,9 +888,7 @@ const day = (value: string) =>
     timeZone: 'America/Montevideo',
   }).format(new Date(value))
 
-const apiBase = computed(() =>
-  props.vertical === 'viviendas' ? '/api/property-leads' : '/api/car-leads'
-)
+const apiBase = computed(() => SOURCE[props.vertical].api)
 const params = () => {
   const query = new URLSearchParams()
   for (const [key, value] of Object.entries(filters.value)) {
@@ -870,7 +933,8 @@ function apply() {
 }
 function clearFilters() {
   if (props.vertical === 'viviendas') Object.assign(propertyFilters, emptyPropertyFilters())
-  else Object.assign(carFilters, emptyCarFilters())
+  else if (props.vertical === 'autos') Object.assign(carFilters, emptyCarFilters())
+  else Object.assign(productFilters, emptyProductFilters())
 }
 // Los filtros se aplican solos, 400 ms después del último cambio (así lo tipeado no pide por letra).
 let typing: ReturnType<typeof setTimeout> | undefined
@@ -888,11 +952,19 @@ function onOptions() {
   if (mounted) void load()
 }
 // El popup de WhatsApp de una fila: la fila se identifica por su aviso, nunca por el teléfono
-// (que puede venir censurado). Viviendas por `listingId`, autos por `key`.
+// (que puede venir censurado).
 const whatsappOpen = ref(false)
 const whatsappRow = ref<Row | null>(null)
-const rowId = (row: Row): string | null =>
-  (props.vertical === 'viviendas' ? row.listingId : row.key) ?? null
+const rowId = (row: Row): string | null => row[SOURCE[props.vertical].id] ?? null
+// La baja desde la mesa: sólo la de productos, cuyos avisos no tienen ficha donde pedirla.
+const optoutEndpoint = computed(() => {
+  const id = props.vertical === 'productos' && whatsappRow.value ? rowId(whatsappRow.value) : null
+  return id ? `/api/product-leads/${encodeURIComponent(id)}/optout` : null
+})
+function onOptedOut() {
+  whatsappOpen.value = false
+  void load()
+}
 function openWhatsapp(row: Row) {
   whatsappRow.value = row
   whatsappOpen.value = true
@@ -1044,9 +1116,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.lead-desk {
-  padding-bottom: 48px;
-}
 .lead-desk__head {
   margin-bottom: 16px;
 }
@@ -1061,6 +1130,8 @@ onBeforeUnmount(() => {
 .lead-desk__filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  /* Un filtro con varias opciones elegidas crece solo; sus vecinos no. */
+  align-items: start;
   gap: 10px;
 }
 .lead-desk__actions {
@@ -1143,6 +1214,13 @@ onBeforeUnmount(() => {
   text-align: end;
 }
 /* En tarjeta (celular) el valor va a la izquierda, bajo su etiqueta. */
+/* Las tres mesas entran en un renglón desde 320 px. */
+@media (max-width: 599.98px) {
+  .lead-desk__tabs :deep(.v-tab) {
+    min-width: 0;
+    padding-inline: 8px;
+  }
+}
 @media (max-width: 959.98px) {
   .lead-price {
     justify-items: start;

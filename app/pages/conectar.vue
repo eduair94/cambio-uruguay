@@ -122,7 +122,7 @@ const cards = computed<ChannelCard[]>(() => [
   {
     key: 'newsletter',
     icon: 'mdi-email-newsletter',
-    color: 'teal',
+    color: 'teal-darken-2',
     title: t('conectar.newsletter'),
     text: t('conectar.newsletterText'),
     actions: [

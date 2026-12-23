@@ -44,7 +44,7 @@
       <p class="cu-listing-card__meta cr-card__fit">Para {{ carPartsCarLine(listing) }}</p>
       <p v-if="years || place" class="cu-listing-card__meta cr-card__fit">
         {{ years }}<template v-if="years && place">&nbsp;· </template>
-        <span class="text-no-wrap">{{ place }}</span>
+        <span class="d-inline-block">{{ place }}</span>
       </p>
       <p v-if="listing.oem" class="cu-listing-card__meta cr-card__fit">OEM {{ listing.oem }}</p>
       <p v-if="listing.department" class="cu-listing-card__meta">{{ listing.department }}</p>

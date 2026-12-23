@@ -36,7 +36,7 @@
       </p>
     </header>
 
-    <section class="mb-10" aria-labelledby="smn-formas">
+    <section class="cu-gap-below" aria-labelledby="smn-formas">
       <h2 id="smn-formas" class="text-h5 mb-1">Las cuatro formas</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         El techo es lo que queda para la vivienda después de comer, moverse y lo demás, con las
@@ -80,7 +80,7 @@
       </div>
     </section>
 
-    <VRow class="mb-10">
+    <VRow class="cu-gap-below">
       <VCol cols="12" md="5">
         <section aria-labelledby="smn-cuenta" class="smn-panel">
           <h2 id="smn-cuenta" class="text-h5 mb-1">La cuenta del mes</h2>
@@ -176,7 +176,7 @@
       </VCol>
     </VRow>
 
-    <section id="avisos" class="mb-10 smn-avisos" aria-labelledby="smn-avisos-titulo">
+    <section id="avisos" class="cu-gap-below smn-avisos" aria-labelledby="smn-avisos-titulo">
       <h2 id="smn-avisos-titulo" class="text-h5 mb-1">Los avisos que entran: {{ forma.titulo }}</h2>
       <VAlert v-if="error" type="info" variant="outlined" class="my-4">
         Los avisos se están actualizando. Probá de nuevo en unos minutos, o buscá mientras tanto en
@@ -254,7 +254,7 @@
       </template>
     </section>
 
-    <section class="mb-10 smn-prosa" aria-labelledby="smn-decisiones">
+    <section class="cu-gap-below smn-prosa" aria-labelledby="smn-decisiones">
       <h2 id="smn-decisiones" class="text-h5 mb-3">Qué hace cada decisión</h2>
       <dl class="smn-definiciones">
         <template v-for="id in PALANCA_IDS" :key="id">
@@ -267,7 +267,7 @@
       </dl>
     </section>
 
-    <section class="mb-10 smn-prosa" aria-labelledby="smn-entrar">
+    <section class="cu-gap-below smn-prosa" aria-labelledby="smn-entrar">
       <h2 id="smn-entrar" class="text-h5 mb-3">Cómo entrar: la garantía</h2>
       <p class="text-body-1 mb-3">
         Con un sueldo mínimo el problema no es sólo el mes: es que te acepten. Estas son las puertas
@@ -289,7 +289,7 @@
       </p>
     </section>
 
-    <section class="mb-10 smn-prosa" aria-labelledby="smn-limites">
+    <section class="cu-gap-below smn-prosa" aria-labelledby="smn-limites">
       <h2 id="smn-limites" class="text-h5 mb-3">Lo que esta cuenta no tiene</h2>
       <ul class="text-body-1 pl-5">
         <li class="mb-2">
@@ -333,7 +333,7 @@
 
     <FaqSection :items="MINIMUM_WAGE_FAQ" heading="Preguntas frecuentes" :expanded="true" />
 
-    <PageSources :sources="MINIMUM_WAGE_SOURCES" class="mt-10">
+    <PageSources :sources="MINIMUM_WAGE_SOURCES" class="cu-gap-above">
       <template v-if="data" #after>
         Avisos del directorio de alquileres, actualizados el {{ fecha(data.generatedAt) }}.
       </template>

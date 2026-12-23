@@ -120,7 +120,7 @@
           v-for="group in groups"
           :id="`tema-${group.id}`"
           :key="group.id"
-          class="faq-group mb-10"
+          class="faq-group cu-gap-below"
           :aria-labelledby="`titulo-${group.id}`"
         >
           <div class="faq-group__heading mb-4">
@@ -201,13 +201,13 @@
         v-else
         title="Ninguna pregunta con esos términos"
         clearable
-        class="my-10"
+        class="cu-gap-above cu-gap-below"
         @clear="clearFilters"
       >
         Probá con una palabra más general.
       </EmptyResults>
 
-      <section class="source-index mt-12" aria-labelledby="fuentes-title">
+      <section class="source-index cu-gap-above" aria-labelledby="fuentes-title">
         <div class="source-index__heading">
           <div>
             <h2 id="fuentes-title" class="text-h5 font-weight-bold mb-1">

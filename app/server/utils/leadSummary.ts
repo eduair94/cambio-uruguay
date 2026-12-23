@@ -9,6 +9,7 @@ import { whatsappStages } from './leadWhatsapp'
 export const SUMMARY_FILTER_KEYS: Record<LeadVertical, readonly string[]> = {
   viviendas: ['operation', 'department', 'agency'],
   autos: ['brand', 'department', 'agency', 'sellerType'],
+  productos: ['category', 'department'],
 }
 
 export const SUMMARY_RECENT_DAYS = 7
@@ -60,7 +61,7 @@ export function summaryFilters(
   const filters: Record<string, string> = {}
   for (const key of SUMMARY_FILTER_KEYS[vertical]) {
     const value = raw[key]
-    if (typeof value === 'string' && value.trim()) filters[key] = value.trim().slice(0, 60)
+    if (typeof value === 'string' && value.trim()) filters[key] = value.trim().slice(0, 120)
   }
   return filters
 }

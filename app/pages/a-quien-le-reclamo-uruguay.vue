@@ -1,6 +1,6 @@
 <template>
   <VContainer class="routing-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">RECLAMOS</VChip>
       <h1 class="cu-page-title mb-4">¿A quién le reclamo?</h1>
       <p class="cu-lead cu-ink-soft mb-6">
@@ -15,7 +15,7 @@
     </header>
 
     <!-- Routing -->
-    <section id="organismos" class="mb-12">
+    <section id="organismos" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El organismo que te corresponde</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Defensa del Consumidor es el default. Los servicios regulados tienen el suyo.
@@ -77,7 +77,7 @@
     </section>
 
     <!-- Deadlines -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los plazos no son el mismo</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Es el detalle que hace perder la instancia: uno cuenta días hábiles y el otro días corridos.
@@ -104,7 +104,7 @@
     </section>
 
     <!-- BCU limits -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que el Banco Central no puede hacer</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Vale la pena saberlo antes de poner la expectativa ahí. El BCU lo dice expresamente.
@@ -123,13 +123,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="ROUTING_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">El detalle de cada caso</h2>
       <RowList>
         <RowItem :to="localePath('/derechos-consumidor-compras-online')">

@@ -1,6 +1,6 @@
 /**
  * A collection in memory with the few operations server/utils/assistantChats.ts uses, so its rules run
- * for real instead of being asserted call by call. Filters are equality and `$in`; anything else throws.
+ * for real instead of being asserted call by call. Filters are equality, `$in` and `$nin`; anything else throws.
  */
 type Row = Record<string, unknown>
 
@@ -8,9 +8,10 @@ const matches = (row: Row, filter: Row) =>
   Object.entries(filter).every(([field, wanted]) => {
     if (field.startsWith('$')) throw new Error(`Unsupported filter ${field}`)
     if (wanted && typeof wanted === 'object') {
-      const { $in, ...rest } = wanted as { $in?: unknown[] }
-      if (!$in || Object.keys(rest).length) throw new Error(`Unsupported filter on ${field}`)
-      return $in.includes(row[field])
+      const { $in, $nin, ...rest } = wanted as { $in?: unknown[]; $nin?: unknown[] }
+      if (!($in || $nin) || Object.keys(rest).length)
+        throw new Error(`Unsupported filter on ${field}`)
+      return $in ? $in.includes(row[field]) : !$nin!.includes(row[field])
     }
     return (row[field] ?? null) === wanted
   })

@@ -57,7 +57,7 @@
       </p>
     </VCard>
 
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">A quién no le paga este seguro</h2>
       <p class="text-body-2 text-medium-emphasis soa-block mb-4">
         El artículo 6 enumera quiénes <em>no</em> son terceros. No es una letra chica de la póliza:
@@ -77,7 +77,7 @@
       </VList>
     </section>
 
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué cubre, y qué sorprende que cubra</h2>
       <p class="text-body-2 text-medium-emphasis soa-block mb-4">
         La indemnización es por la persona, nunca por la chapa. Pero no exige que haya culpa de
@@ -101,7 +101,7 @@
       </VRow>
     </section>
 
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Si el otro no tenía seguro, o se fue</h2>
       <p class="text-body-2 text-medium-emphasis soa-block mb-4">
         La ley prevé el caso y el damnificado cobra igual. Lo que cambió con el tiempo es quién
@@ -121,7 +121,7 @@
       </VList>
     </section>
 
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los dos plazos que corren</h2>
       <VTable density="default" class="cu-mobile-cards soa-table">
         <thead>
@@ -145,7 +145,7 @@
       </VTable>
     </section>
 
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Circular sin SOA</h2>
       <p class="text-body-2 text-medium-emphasis soa-block mb-4">
         La multa no está fijada en pesos sino en veces el precio del propio seguro, así que acá va
@@ -165,7 +165,7 @@
       </VList>
     </section>
 
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué vehículos no lo necesitan</h2>
       <p class="text-body-2 text-medium-emphasis soa-block mb-4">
         La lista del artículo 3 es corta y cerrada. Un ciclomotor que circula por la vía pública no
@@ -185,7 +185,7 @@
       </VList>
     </section>
 
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El tope cambió dos veces, y ya no cambia</h2>
       <p class="text-body-2 text-medium-emphasis soa-block mb-4">
         Los dos primeros tramos se siguen citando como si fueran el tope de hoy. La escalera del
@@ -216,12 +216,12 @@
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="SOA_FAQ" />
     </section>
 
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no publica</h2>
       <p class="text-body-2 soa-block mb-0">
         Cuánto sale un SOA. El artículo 11 de la Ley 18.412 consagra la libertad de contratación:
@@ -235,7 +235,7 @@
       </p>
     </section>
 
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Seguir por acá</h2>
       <VRow>
         <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6" md="4">

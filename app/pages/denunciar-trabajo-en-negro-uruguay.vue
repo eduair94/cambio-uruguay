@@ -1,6 +1,6 @@
 <template>
   <VContainer class="undeclared-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">TRABAJO</VChip>
       <h1 class="cu-page-title mb-4">Me tienen en negro: qué se puede hacer</h1>
       <p class="cu-lead cu-ink-soft mb-6">
@@ -16,10 +16,10 @@
       </VCard>
     </header>
 
-    <RelatedInline class="mb-10" />
+    <RelatedInline class="cu-gap-below" />
 
     <!-- Las tres puertas -->
-    <section id="puertas" class="mb-12">
+    <section id="puertas" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las tres puertas</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         No compiten entre sí y se pueden usar las tres. Lo que no conviene es golpear la equivocada:
@@ -71,7 +71,7 @@
     </section>
 
     <!-- El reloj -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El reloj</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Mientras seguís trabajando ahí no corre el plazo para reclamar. Corre desde que te vas, y
@@ -89,7 +89,7 @@
     </section>
 
     <!-- Qué se pierde -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué se pierde mientras tanto</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         No son los derechos laborales: es todo lo que el BPS liquida a partir de la actividad
@@ -115,7 +115,7 @@
     </section>
 
     <!-- Lo que igual te deben -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que te deben igual</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Estos derechos nacen de haber trabajado, no de figurar en una planilla. Estar en negro no
@@ -136,7 +136,7 @@
     </section>
 
     <!-- Prueba -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Antes de mover nada, juntá prueba</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Es el paso que decide el resultado de los otros tres. Lo que se busca no es un contrato: es
@@ -153,13 +153,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="UNDECLARED_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">

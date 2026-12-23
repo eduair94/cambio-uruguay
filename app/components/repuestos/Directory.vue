@@ -217,7 +217,7 @@
 
   <slot />
 
-  <section id="como-leer" class="mt-10">
+  <section id="como-leer" class="cu-gap-above">
     <h2 class="cu-section-title mb-3">Cómo leer estos datos</h2>
     <ul class="cr-list">
       <li>

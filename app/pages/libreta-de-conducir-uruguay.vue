@@ -1,6 +1,6 @@
 <template>
   <VContainer class="licence-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">TRÁMITES Y COSTOS</VChip>
       <h1 class="cu-page-title mb-4">Cuánto sale la libreta de conducir en Uruguay</h1>
       <p class="lead mb-6">
@@ -25,7 +25,7 @@
     </header>
 
     <!-- La escala -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">La escala: se paga por años, no por trámite</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El monto de emisión corresponde a la primera libreta y a las que se dan por 10 años. Cuando
@@ -52,7 +52,7 @@
     </section>
 
     <!-- La discrepancia -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Dónde la norma y el mostrador no coinciden</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Esto no lo aclara ninguna de las dos fuentes, así que va acá tal cual está. Si tenés menos
@@ -100,7 +100,7 @@
     </section>
 
     <!-- Años por edad -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuántos años te dan, y qué sale entonces</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Plazos máximos de las categorías no profesionales (A, G1 y G2). El examen médico puede
@@ -145,7 +145,7 @@
     </section>
 
     <!-- Reglas -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las seis reglas que gobiernan la libreta</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Cada una lleva la transcripción textual de la norma que la dice. Si en la ventanilla te
@@ -172,7 +172,7 @@
     </section>
 
     <!-- Extras -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que NO está unificado</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los timbres y sellados los pone cada intendencia y no entraron en la unificación. Van los
@@ -207,13 +207,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- Preguntas -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="faqs" />
     </section>
 
     <!-- Relacionadas -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguí por acá</h2>
       <RowList>
         <RowItem v-for="link in related" :key="link.to" :to="localePath(link.to)">{{

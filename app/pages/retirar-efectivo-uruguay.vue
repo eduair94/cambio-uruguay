@@ -57,7 +57,7 @@
         <p
           v-for="(p, i) in section.paragraphs"
           :key="i"
-          class="text-body-1 text-grey-lighten-1 withdraw-prose mb-3"
+          class="text-body-1 text-grey-lighten-1 withdraw-prose"
         >
           {{ p }}
         </p>
@@ -462,14 +462,9 @@ useHead(() => ({
 
 .withdraw-net-cap {
   font-weight: 700;
-  color: #16c784;
+  color: var(--cu-success-ink);
   white-space: nowrap;
   font-size: 0.85rem;
-}
-
-/* Bright brand green fails AA (~2:1) on the near-white card in light mode. */
-.v-theme--light .withdraw-net-cap {
-  color: #0b7a4a;
 }
 
 .withdraw-zone {

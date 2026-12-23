@@ -1,6 +1,6 @@
 <template>
   <VContainer class="bcu-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">BANCO CENTRAL</VChip>
       <h1 class="cu-page-title mb-4">
         Cotización del BCU: qué publica y por qué no es la del cambio
@@ -52,7 +52,7 @@
     </header>
 
     <!-- Qué publica el BCU -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué publica el BCU, exactamente</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Desde enero de 2017 el BCU tiene un sistema de consulta que permite pedir las cotizaciones
@@ -92,7 +92,7 @@
     </section>
 
     <!-- BCU vs mostrador -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">BCU contra mostrador, punto por punto</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Ninguna de las tres diferencias es un defecto de nadie: son precios de mercados distintos,
@@ -132,7 +132,7 @@
     </section>
 
     <!-- La regla de la DGI -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         La cotización que sí es obligatoria: la que pide la DGI
       </h2>
@@ -220,7 +220,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- Preguntas frecuentes -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="BCU_COTIZACION_FAQ" />
     </section>

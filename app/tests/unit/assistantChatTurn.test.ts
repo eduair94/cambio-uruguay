@@ -18,6 +18,7 @@ type Reply = { message: Record<string, unknown> }
 const SOURCES = [
   'components/AssistantChat.vue',
   'components/assistant/Answer.vue',
+  'components/assistant/Attach.vue',
   'components/assistant/Chats.vue',
   'composables/useAssistantChats.ts',
 ]
@@ -31,6 +32,13 @@ const MODULES: Record<string, object> = Object.fromEntries(
 /** What the browser keeps between visits. */
 let disk: ChatStore
 MODULES['~/utils/assistantChatDb'] = { openChatStore: async () => disk }
+/** jsdom has no canvas: the picture comes out as it was named, or refused as the real one does. */
+MODULES['~/utils/screenshotPrep'] = {
+  prepareScreenshot: async (file: File) =>
+    file.type.startsWith('image/') && file.type !== 'image/svg+xml'
+      ? { dataUrl: `data:image/webp;base64,${btoa(file.name)}`, bytes: 9, width: 800, height: 600 }
+      : 'type',
+}
 
 /** The session, and the account's side of the conversations. */
 const session = vue.reactive({ ready: true, user: null as null | { uid: string } })
@@ -40,6 +48,7 @@ const authFetch = vi.fn(async (url: string, options: { method?: string; body?: A
     account = [...account.filter(chat => chat.id !== options.body!.id), options.body!]
     return { rev: 1 }
   }
+  if (url.includes('/images/')) return { data: null }
   const id = url.split('/chats/')[1]
   if (id) return { chat: account.find(chat => chat.id === id), rev: 1 }
   return { chats: account.map(chat => ({ ...summaryOf(chat), rev: 1 })) }
@@ -74,7 +83,8 @@ function evaluate(source: string): Record<string, unknown> {
     exports,
     (id: string) => {
       if (id === 'vue') return vue
-      if (id === 'vuetify') return { useDisplay: () => ({ xs: vue.ref(false) }) }
+      if (id === 'vuetify')
+        return { useDisplay: () => ({ xs: vue.ref(false), smAndDown: vue.ref(false) }) }
       if (id in MODULES) return MODULES[id]
       throw new Error(`Unexpected import: ${id}`)
     },
@@ -102,7 +112,8 @@ const double = (tag: string) =>
           tag,
           {
             class: attrs.class,
-            type: attrs.type,
+            // As VBtn does: inside a form, one that does not say so is not the one that sends.
+            type: attrs.type ?? (tag === 'button' ? 'button' : undefined),
             disabled: attrs.disabled || undefined,
             'data-testid': attrs['data-testid'],
             'aria-label': attrs['aria-label'],
@@ -131,6 +142,8 @@ const AssistantSteps = load('assistant/Steps.vue')
 const OWN = {
   AssistantSteps,
   AssistantAnswer: load('assistant/Answer.vue'),
+  AssistantAttach: load('assistant/Attach.vue'),
+  AssistantImages: load('assistant/Images.vue'),
   AssistantChats: load('assistant/Chats.vue'),
   AssistantConnect: load('assistant/Connect.vue'),
   HistoryRow: load('HistoryRow.vue'),
@@ -472,5 +485,118 @@ describe('las conversaciones guardadas', () => {
       { role: 'user', parts: [{ text: '¿Y el más nuevo?' }] },
     ])
     expect([...document.querySelectorAll('.answer')].at(-1)!.textContent).toContain('El de 2015.')
+  })
+})
+
+describe('las imágenes de una pregunta', () => {
+  const file = (name: string, type = 'image/png') => new File(['x'], name, { type })
+  const data = (name: string) => `data:image/webp;base64,${btoa(name)}`
+  async function choose(...files: File[]) {
+    const input = document.querySelector<HTMLInputElement>('input[type=file]')!
+    Object.defineProperty(input, 'files', { value: files, configurable: true })
+    Object.defineProperty(input, 'value', { value: '', writable: true, configurable: true })
+    input.dispatchEvent(new Event('change'))
+    await settle()
+  }
+  const waiting = () =>
+    [...document.querySelectorAll<HTMLImageElement>('.attach__image')].map(img => img.src)
+  const shown = () =>
+    [...document.querySelectorAll<HTMLImageElement>('.images__image')].map(img => img.src)
+  const failure = () => document.querySelector('[data-testid=assistant-image-error]')?.textContent
+  /** The visitor's messages the model received last. */
+  const sent = () =>
+    (chat.mock.lastCall![0] as { role: string; content: unknown }[]).filter(
+      message => message.role === 'user'
+    )
+
+  it('viaja con la pregunta, se ve en ella y sigue ahí al recargar', async () => {
+    replies = [says('Es un Citroën C3.')]
+    await mount()
+    await choose(file('auto'))
+    expect(waiting()).toEqual([data('auto')])
+    await ask('¿Cuánto sale éste?')
+    expect(sent().at(-1)!.content).toEqual([
+      { type: 'text', text: '¿Cuánto sale éste?' },
+      { type: 'image_url', image_url: { url: data('auto') } },
+    ])
+    expect(waiting()).toEqual([])
+    expect(shown()).toEqual([data('auto')])
+    await reload()
+    expect(shown()).toEqual([data('auto')])
+    // It goes back to the model with the question that follows.
+    replies = [says('Sí, hay dos.')]
+    await ask('¿Y más nuevo?')
+    expect(JSON.stringify(sent()[0])).toContain(data('auto'))
+  })
+
+  it('alcanza con la imagen, sin escribir nada', async () => {
+    replies = [says('Es una heladera.')]
+    await mount()
+    expect(button('Enviar')!.disabled).toBe(true)
+    await choose(file('heladera'))
+    expect(button('Enviar')!.disabled).toBe(false)
+    await ask('')
+    expect(document.querySelector('.bubble')).toBeNull()
+    expect(document.querySelector('[data-testid=assistant-chat-title]')!.textContent).toBe('Imagen')
+    expect(document.querySelector('.answer')!.textContent).toContain('Es una heladera.')
+  })
+
+  it('se quita antes de enviar, y no pasa de tres', async () => {
+    await mount()
+    await choose(file('a'), file('b'), file('c'), file('d'))
+    expect(waiting()).toHaveLength(3)
+    expect(failure()).toContain('hasta 3 imágenes')
+    button('Quitar la imagen 2')!.click()
+    await settle()
+    expect(waiting()).toEqual([data('a'), data('c')])
+    expect(failure()).toBeUndefined()
+  })
+
+  it('un archivo que no es una imagen se rechaza y lo dice', async () => {
+    await mount()
+    await choose(file('dibujo.svg', 'image/svg+xml'))
+    expect(waiting()).toEqual([])
+    expect(failure()).toContain('JPG, PNG, WebP o GIF')
+  })
+
+  it('pegada también entra; un texto copiado con su dibujo, no', async () => {
+    await mount()
+    const paste = async (text: string) => {
+      const event = new Event('paste', { bubbles: true, cancelable: true })
+      Object.assign(event, { clipboardData: { files: [file('pegada')], getData: () => text } })
+      document.querySelector('textarea')!.dispatchEvent(event)
+      await settle()
+      return event.defaultPrevented
+    }
+    expect(await paste('una celda copiada')).toBe(false)
+    expect(waiting()).toEqual([])
+    expect(await paste('')).toBe(true)
+    expect(waiting()).toEqual([data('pegada')])
+  })
+
+  it('«Reintentar» manda otra vez la misma imagen', async () => {
+    await mount()
+    await choose(file('auto'))
+    await ask('¿Cuánto sale éste?')
+    button('Detener')!.click()
+    await settle()
+    replies = [says('Diez mil.')]
+    button('Reintentar')!.click()
+    await settle()
+    expect(JSON.stringify(sent().at(-1))).toContain(data('auto'))
+    expect(shown()).toEqual([data('auto')])
+  })
+
+  it('si no hay lugar para guardarla lo dice, y la conversación se guarda igual', async () => {
+    disk = { ...memoryChatStore(), persistent: true }
+    disk.putImage = () => Promise.reject(new Error('QuotaExceededError'))
+    replies = [says('Es un Citroën C3.')]
+    await mount()
+    await choose(file('auto'))
+    await ask('¿Cuánto sale éste?')
+    expect(document.querySelector('.chat-error')!.textContent).toContain('no tiene lugar')
+    await reload()
+    expect(document.querySelector('.bubble')!.textContent).toBe('¿Cuánto sale éste?')
+    expect(document.querySelector('.images')!.textContent).toContain('ya no está guardada')
   })
 })

@@ -1,5 +1,5 @@
 <template>
-  <section v-if="ready && !forbidden" class="api-admin-panel mt-10">
+  <section v-if="ready && !forbidden" class="api-admin-panel cu-gap-above">
     <h2 class="text-h6 font-weight-bold mb-1">Clientes de la API</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Panel de administración (cuentas de NUXT_ADMIN_EMAILS). Uso de los últimos 30 días; el de hoy,

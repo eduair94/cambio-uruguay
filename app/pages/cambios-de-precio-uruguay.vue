@@ -289,7 +289,7 @@ useHead(() => ({
   margin-bottom: 4px;
 }
 .page-section {
-  margin-bottom: 40px;
+  margin-bottom: var(--cu-section-gap);
 }
 .section-heading {
   font-size: 1.25rem;
