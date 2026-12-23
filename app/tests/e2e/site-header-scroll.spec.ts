@@ -1,5 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { waitForHydration } from './support/hydration'
+import { expectCatalogueResults, usePublicCatalogue } from './support/publicCatalogue'
+
+test.use({ serviceWorkers: 'block' })
+test.setTimeout(150_000)
 
 // On a phone the site bar gets out of the way while scrolling down and comes back on the way up
 // (composables/useSiteHeader.ts); the filters bar of a directory takes its place without a gap.
@@ -29,11 +33,26 @@ async function open(page: Page, path: string, width: number, height: number) {
   await page.mouse.move(width / 2, height / 2)
 }
 
+/** The list with real cards: the filters bar sticks only while its list is on screen, and CI has no
+ *  database, so without this the page is an error state a few hundred pixels tall. */
+async function openListings(page: Page) {
+  await usePublicCatalogue(page)
+  await open(page, '/alquileres-uruguay', 390, 700)
+  await page
+    .locator('.v-select')
+    .filter({ has: page.getByLabel('Ordenar', { exact: true }) })
+    .locator('.v-field__input')
+    .click()
+  await page.getByRole('option', { name: 'Menor alquiler', exact: true }).click()
+  await expectCatalogueResults(page, '.rental-card')
+  await expect(page.locator(FILTERS)).toBeVisible()
+  await page.mouse.move(195, 350)
+}
+
 test('phone: the site bar hides going down, the filters take its place, and it returns going up', async ({
   page,
 }) => {
-  await open(page, '/alquileres-uruguay', 390, 700)
-  await expect(page.locator(FILTERS)).toBeVisible()
+  await openListings(page)
   expect(await topOf(page, HEADER)).toBe(0)
 
   await scrollBy(page, 1600)
@@ -48,8 +67,7 @@ test('phone: the site bar hides going down, the filters take its place, and it r
 })
 
 test('phone: opening and closing the filters leaves the bars where they were', async ({ page }) => {
-  await open(page, '/alquileres-uruguay', 390, 700)
-  await expect(page.locator(FILTERS)).toBeVisible()
+  await openListings(page)
   await scrollBy(page, 1600)
   await expect.poll(() => topOf(page, FILTERS)).toBe(0)
 
