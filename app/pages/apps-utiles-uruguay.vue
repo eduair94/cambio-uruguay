@@ -55,7 +55,7 @@ history.replaceState.
     />
 
     <section id="explorar" class="ua-block ua-explorer" aria-labelledby="ua-explorar-title">
-      <h2 id="ua-explorar-title" class="ua-section-title cu-section-title mb-4">
+      <h2 id="ua-explorar-title" class="ua-section-title cu-section-title">
         Todas las apps, por categoría
       </h2>
       <UsefulAppsCategoryNav :tabs="tabLinks" :current="state.tab" @select="selectTab" />
@@ -496,6 +496,9 @@ useHead(() => ({
 }
 .ua-section-title {
   margin-bottom: 8px;
+}
+.ua-explorer > .ua-section-title {
+  margin-bottom: 16px;
 }
 .ua-section-intro {
   max-width: 72ch;
