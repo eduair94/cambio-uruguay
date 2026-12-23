@@ -23,12 +23,14 @@ function uncentredIcons(css: string): string[] {
   const found: string[] = []
   const clean = css.replace(/\/\*[\s\S]*?\*\//g, '')
   for (const rule of clean.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
-    const icons = rule[1]!.split(',').filter(selector => {
+    // `:where(…)`, `:deep(…)` e `:is(…)` se abren; lo que está en un `:not(…)` no es el sujeto.
+    const selectors = rule[1]!.replace(/:not\([^)]*\)/g, '').replace(/[()]/g, ' ')
+    const icons = selectors.split(',').filter(selector => {
       const subject = selector
         .trim()
-        .split(/[\s>+~]+(?![^(]*\))/)
+        .split(/[\s>+~]/)
         .at(-1)!
-      return /\.v-icon(?![\w-])/.test(subject) && !/:not\([^)]*\.v-icon/.test(subject)
+      return /\.v-icon(?![\w-])/.test(subject)
     })
     if (!icons.length) continue
     const display = rule[2]!.match(/(?:^|;)\s*display:\s*([\w-]+)/)?.[1]
