@@ -382,6 +382,12 @@ export function readPsuWatts(text: string, isPsu = false): number | null {
     const watts = match ? Number(match[1]) : NaN;
     if (watts >= 250 && watts <= 2000) return watts;
   }
+  // «FUENTE 80 PLUS UD850GM GOLD», «CORSAIR CX750»: en una fuente la potencia va en el nombre del
+  // modelo, sin la W. Sólo las potencias que existen, y nunca dentro de un número más largo.
+  if (isPsu) {
+    const model = /(?<![0-9])(400|450|500|550|600|650|700|750|800|850|1000|1050|1200|1300|1500|1600)(?![0-9])/.exec(text);
+    if (model) return Number(model[1]);
+  }
   return null;
 }
 

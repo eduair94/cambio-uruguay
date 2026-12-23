@@ -46,6 +46,7 @@ export const ML_NEW_SCANS: readonly MlScan[] = [
   { q: "motherboard", category: "MLU1692", condition: "new", pages: 10 },
   { q: "fuente de poder", category: "MLU1695", condition: "new", pages: 6 },
   { q: "gabinete", category: "MLU1696", condition: "new", pages: 3 },
+  { q: "cooler cpu", category: "MLU2676", condition: "new", pages: 3 },
   { q: "notebook", category: "MLU1652", condition: "new", pages: 14 },
 ];
 

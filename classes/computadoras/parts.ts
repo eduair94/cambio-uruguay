@@ -168,7 +168,7 @@ export function partIdentityOf(specs: ComputerSpecs, title: string): Array<Omit<
   if (kind === "storage" && specs.storage.length === 1) {
     const identity = driveSlug(specs.storage[0]!);
     const t = norm(title);
-    if (identity && !/\bexterno\b|\bportatil\b|\busb\b/.test(t)) out.push({ slug: identity.slug, role: "storage", label: identity.label, facts: { driveType: specs.storage[0]!.type, gb: specs.storage[0]!.gb } });
+    if (identity && !/\bexterno\b|\bportatil\b|\bportable\b|\busb\b|\bcanvio\b|\bpendrive\b|\bmicro\s*sd|\bsd[hx]c\b/.test(t)) out.push({ slug: identity.slug, role: "storage", label: identity.label, facts: { driveType: specs.storage[0]!.type, gb: specs.storage[0]!.gb } });
   }
   if (kind === "motherboard" && specs.chipset) {
     const socket = socketOfChipset(specs.chipset);
@@ -182,10 +182,13 @@ export function partIdentityOf(specs: ComputerSpecs, title: string): Array<Omit<
   return out;
 }
 
-/** Un gabinete solo, sin fuente ni kit: la fila `case:basico`. */
-export function isBareCase(title: string): boolean {
+/**
+ * Un gabinete solo, sin fuente ni kit: la fila `case:basico`. `known`: la tienda ya lo archivó entre
+ * los gabinetes, y ahí «Case MasterBox Q300L» también lo es.
+ */
+export function isBareCase(title: string, known = false): boolean {
   const t = norm(title);
-  return /\bgabinete\b/.test(t) && !/\b(fuente|kit|combo|\+|monitor|pc|computadora|cpu)\b/.test(t) && !/\d{3,4}\s*w\b/.test(t);
+  return (known ? /\b(gabinete|case|mastercase|masterbox)\b/ : /\bgabinete\b/).test(t) && !/\b(fuente|kit|combo|\+|monitor|pc|computadora|cpu)\b/.test(t) && !/\d{3,4}\s*w\b/.test(t) && !/\b(ssd|hdd|nvme|ngff|externo|disco)\b/.test(t);
 }
 
 // ---------------------------------------------------------------------------------------------

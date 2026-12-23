@@ -18,8 +18,12 @@ import { dirname, join } from "path";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { fetchUsdUyuRate } from "./classes/chairs/catalog";
 import { previousUsdUyu } from "./classes/autos/rateFallback";
+import { buildPartsAnalysis } from "./classes/computadoras/analysis";
+import { buildGrid } from "./classes/computadoras/builds";
 import { HOLD_MAX_UYU, buildComputerCatalog, notebookRefKey, readListings, usageOf, usedPartObservations } from "./classes/computadoras/catalog";
-import { isBareCase, buildPartTable, partIdentityOf } from "./classes/computadoras/parts";
+import { withPricing } from "./classes/computadoras/offerPricing";
+import { mergeOffers, offerInputFromMl, offerInputFromStore, readOffers, usedOffersFrom } from "./classes/computadoras/offers";
+import { buildPartTable } from "./classes/computadoras/parts";
 import { loadPhotoReads } from "./classes/computadoras/photos/store";
 import { buildPresets } from "./classes/computadoras/presets";
 import { buildNotebookReport } from "./classes/computadoras/report";
@@ -27,9 +31,9 @@ import { facebookDetailFromTexts, facebookDetailTargets, facebookRaw, facebookSe
 import { ML_NEW_SCANS, ML_USED_SCANS, modelScans, runMlScans } from "./classes/computadoras/sources/mercadolibre";
 import { harvestPartStores } from "./classes/computadoras/sources/stores";
 import { readComputerSpecs } from "./classes/computadoras/specs";
-import { countPublished, loadFacebookDetails, loadMeta, loadOpportunityCandidates, loadParts, loadRawListings, pruneRawListings, publish, saveFacebookDetails, saveMeta, saveRawListings } from "./classes/computadoras/store";
+import { countPublished, loadFacebookDetails, loadMeta, loadOpportunityCandidates, loadPartOffers, loadParts, loadRawListings, pruneRawListings, publish, publishPartOffers, saveFacebookDetails, saveMeta, saveRawListings } from "./classes/computadoras/store";
 import { median, round } from "./classes/computadoras/text";
-import { COMPUTER_FRESH_DAYS, COMPUTER_META_ID, isMachineKind, type ComputerCatalogRow, type ComputerMeta, type ComputerPhotoRead, type FacebookComputerDetail, type PartObservation, type PartRow, type Preset, type NotebookReport, type RawComputerListing, type SourceRun, NOTEBOOK_REPORT_ID } from "./classes/computadoras/types";
+import { BUILD_GRID_ID, COMPUTER_FRESH_DAYS, COMPUTER_META_ID, PARTS_ANALYSIS_ID, isMachineKind, type BuildGrid, type ComputerCatalogRow, type ComputerMeta, type ComputerPhotoRead, type FacebookComputerDetail, type PartObservation, type PartOffer, type PartRow, type PartsAnalysis, type Preset, type NotebookReport, type RawComputerListing, type SourceRun, NOTEBOOK_REPORT_ID } from "./classes/computadoras/types";
 import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
 import { FACEBOOK_SESSION_PAUSE_HOURS, acquireFacebookSeat, facebookAnySessionOk, pauseFacebookInstance } from "./classes/facebook/instances";
 import { facebookItemFromTexts, facebookItemState } from "./classes/facebook/item";
@@ -142,21 +146,6 @@ async function readFacebookDetails(targets: readonly RawComputerListing[], fast:
   }
   console.log(`[computadoras] fichas de Facebook: ${rows.length} leídas, ${rows.filter((row) => row.description).length} con descripción`);
   return rows;
-}
-
-/** Las piezas nuevas de un aviso de ML o de tienda como observaciones de precio. */
-function newObservationsFrom(rows: ReadonlyArray<{ title: string; priceUsd: number; sellerId: string; url: string; image: string | null; category?: string | null }>): PartObservation[] {
-  const out: PartObservation[] = [];
-  for (const row of rows) {
-    if (row.category === "MLU1696" || (!row.category && isBareCase(row.title))) {
-      if (isBareCase(row.title)) out.push({ slug: "case:basico", role: "case", label: "Gabinete básico", facts: {}, condition: "new", priceUsd: row.priceUsd, sellerId: row.sellerId, title: row.title, url: row.url, image: row.image });
-      continue;
-    }
-    const specs = readComputerSpecs({ title: row.title, mlCategory: row.category ?? null });
-    if (!specs.kind || isMachineKind(specs.kind) || specs.kind === "combo" || specs.faults.length) continue;
-    for (const identity of partIdentityOf(specs, row.title)) out.push({ ...identity, condition: "new", priceUsd: row.priceUsd, sellerId: row.sellerId, title: row.title, url: row.url, image: row.image });
-  }
-  return out;
 }
 
 /** La notebook nueva con el mismo procesador: mediana de ML con ≥ 3 ofertas de ≥ 2 vendedores. */
@@ -275,6 +264,10 @@ async function main(): Promise<void> {
   const previousRefs = db ? await loadMeta<Refs>(REFS_ID) : null;
   let newObservations: PartObservation[] = [];
   let newOk = false;
+  // Las ofertas, una por una: la horaria trabaja con las que guardó la diaria.
+  const storedOffers = db ? await loadPartOffers() : [];
+  const todayOffers: PartOffer[] = [];
+  const okSellers = new Set<string>();
   // Las referencias guardadas valen mientras sean recientes: una de hace un mes es otro precio.
   const refCut = daysBefore(now, REF_MAX_AGE_DAYS);
   let notebookRefs: Refs["notebooks"] = Object.fromEntries(Object.entries(previousRefs?.notebooks ?? {}).filter(([, ref]) => (ref.day ?? "") >= refCut));
@@ -302,27 +295,31 @@ async function main(): Promise<void> {
     ];
     const ml = await runMlScans(scans, day, { deadlineAt: Date.now() + 25 * 60_000 });
     const mlNew = ml.rows.filter((row) => /^nuevo$/i.test(row.condition ?? ""));
-    newObservations = newObservationsFrom(mlNew.map((row) => ({ title: row.title, priceUsd: row.currency === "USD" ? row.price : row.price / usdUyu, sellerId: row.sellerId ?? row.slug, url: row.url, image: row.image, category: row.category })));
+    const mlOffers = readOffers(mlNew.map(offerInputFromMl), usdUyu);
+    newObservations = mlOffers.observations;
+    todayOffers.push(...mlOffers.offers);
     notebookRefs = { ...notebookRefs, ...notebookRefsFrom(mlNew, usdUyu, day) };
     console.log(`[computadoras] mercadolibre nuevos: ${mlNew.length} ofertas en ${ml.pages} páginas → ${newObservations.length} piezas identificadas`);
     sources.push({ id: "mercadolibre-nuevos", label: "Mercado Libre (piezas nuevas)", ok: !ml.dead, note: `${newObservations.length} piezas identificadas de ${mlNew.length} ofertas`, lastOkAt: ml.dead ? null : new Date().toISOString() });
 
     if (process.env.COMPUTADORAS_STORES_ENABLED !== "0") {
       const stores = await harvestPartStores();
-      const storeObservations = newObservationsFrom(
-        stores.listings.map((listing) => ({ title: listing.title, priceUsd: listing.currency === "USD" ? listing.price : listing.price / usdUyu, sellerId: `store:${listing.sellerKey}`, url: listing.url, image: listing.image, category: null }))
-      );
-      newObservations.push(...storeObservations);
+      const storeOffers = readOffers(stores.listings.map((listing) => offerInputFromStore(listing, day)), usdUyu);
+      newObservations.push(...storeOffers.observations);
+      todayOffers.push(...storeOffers.offers);
+      for (const run of stores.runs) if (run.ok) okSellers.add(`store:${run.key}`);
       for (const run of stores.runs) console.log(`[computadoras] tienda ${run.key}: ${run.ok ? "ok" : "falló"} ${run.listings} productos · ${run.note}`);
       const okStores = stores.runs.filter((run) => run.ok).length;
-      sources.push({ id: "tiendas", label: "Tiendas de informática", ok: okStores > 0, note: `${okStores} de ${stores.runs.length} tiendas leídas, ${storeObservations.length} piezas identificadas`, lastOkAt: okStores ? new Date().toISOString() : null });
+      sources.push({ id: "tiendas", label: "Tiendas de informática", ok: okStores > 0, note: `${okStores} de ${stores.runs.length} tiendas leídas, ${storeOffers.offers.length} piezas identificadas`, lastOkAt: okStores ? new Date().toISOString() : null });
     }
     newOk = !ml.dead || newObservations.length > 0;
   }
 
+  const offers = mergeOffers(todayOffers, storedOffers, { okSellers, now });
+
   const dumpFile = process.argv.find((arg) => arg.startsWith("--dump="))?.slice("--dump=".length);
   if (dumpFile) {
-    const dump: Dump = { at: now.toISOString(), usdUyu, raws, details: [...details.values()], photoReads: [...photoReads.values()], newObservations, newOk, notebookRefs, previousParts, sources, previousMeta };
+    const dump: Dump = { at: now.toISOString(), offers, usdUyu, raws, details: [...details.values()], photoReads: [...photoReads.values()], newObservations, newOk, notebookRefs, previousParts, sources, previousMeta };
     mkdirSync(dirname(dumpFile), { recursive: true });
     writeFileSync(dumpFile, JSON.stringify(dump));
     console.log(`[computadoras] lo leído quedó en ${dumpFile} (--replay=${dumpFile} lo rearma sin fuentes)`);
@@ -330,13 +327,13 @@ async function main(): Promise<void> {
   // Sold, reserved or paused on Facebook (classes/fbphotos/unavailable.ts): read once, after the
   // fichas of this run were recorded, so what they just saw already counts.
   const unavailable = db ? await loadFacebookUnavailable() : new Map<string, unknown>();
-  const { rows, parts, meta, presets, report } = assemble({ now, fast, usdUyu, raws, details, photoReads, newObservations, newOk, notebookRefs, previousParts, sources, previousMeta, unavailable });
+  const { rows, parts, meta, presets, report, partOffers, builds, analysis } = assemble({ now, fast, offers, usdUyu, raws, details, photoReads, newObservations, newOk, notebookRefs, previousParts, sources, previousMeta, unavailable });
   console.log(`[computadoras] ${JSON.stringify(meta.counts)} · piezas con precio ${meta.partsPriced} · dólar ${meta.usdUyu}`);
   for (const preset of presets) console.log(`[computadoras] ${preset.label}: ${preset.totalUsd ? `US$ ${preset.totalUsd}` : `falta ${preset.missing.join(", ")}`}`);
 
   if (jsonOut) {
     mkdirSync(dirname(jsonOut), { recursive: true });
-    writeFileSync(jsonOut, JSON.stringify({ meta, items: rows, parts, notebookReport: report }, null, 1));
+    writeFileSync(jsonOut, JSON.stringify({ meta, items: rows, parts, notebookReport: report, partOffers, builds, analysis }, null, 1));
     console.log(`[computadoras] vista previa en ${jsonOut}`);
   }
   if (dryRun) process.exit(0);
@@ -352,6 +349,12 @@ async function main(): Promise<void> {
   await publish(rows, parts, meta);
   // El informe de notebooks sale del mismo catálogo; sin muestra (primeras corridas) se conserva el anterior.
   if (report) await saveMeta(NOTEBOOK_REPORT_ID, report, now.toISOString());
+  // Sin ofertas nuevas (la primera horaria antes de una diaria) no hay con qué armar: se espera.
+  if (partOffers.some((offer) => offer.condition === "new")) {
+    await publishPartOffers(partOffers);
+    await saveMeta(BUILD_GRID_ID, builds, now.toISOString());
+    await saveMeta(PARTS_ANALYSIS_ID, analysis, now.toISOString());
+  }
   if (!fast) {
     await saveMeta(REFS_ID, { notebooks: notebookRefs } satisfies Refs, now.toISOString());
     const pruned = await pruneRawListings(daysBefore(now, 60));
@@ -370,6 +373,8 @@ interface Dump {
   /** Lo leído en las fotos (`computerphotospecs`); ausente en un volcado anterior al 18/12/2026. */
   photoReads?: ComputerPhotoRead[];
   newObservations: PartObservation[];
+  /** Las ofertas de tiendas y de ML; ausente en un volcado anterior al 23/12/2026. */
+  offers?: PartOffer[];
   newOk: boolean;
   notebookRefs: Refs["notebooks"];
   previousParts: PartRow[];
@@ -387,7 +392,7 @@ interface AssembleInput extends Omit<Dump, "at" | "details" | "photoReads"> {
 }
 
 /** La tabla, el catálogo, las PCs tipo y la corrida, de lo leído. Sin red ni base. */
-export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; parts: PartRow[]; meta: ComputerMeta; presets: Preset[]; report: NotebookReport | null } {
+export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; parts: PartRow[]; meta: ComputerMeta; presets: Preset[]; report: NotebookReport | null; partOffers: PartOffer[]; builds: BuildGrid; analysis: PartsAnalysis } {
   const { now, usdUyu, sources, previousMeta } = input;
   const freshCut = daysBefore(now, COMPUTER_FRESH_DAYS);
   const readWindow = readListings(input.raws, input.details, input.photoReads);
@@ -410,6 +415,10 @@ export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; pa
   console.log(`[computadoras] moneda: ${rows.filter((row) => row.currencyInferred).length} avisos con dólares deducidos, ${stats.impossiblePrice} sin publicar porque su precio no cierra en pesos ni en dólares`);
   const report = buildNotebookReport(rows, notebookRefs, now.toISOString());
   const presets = buildPresets(table);
+  const partOffers = [...(input.offers ?? []), ...usedOffersFrom(readFresh, rows)].map((offer) => withPricing(offer, table));
+  const builds = buildGrid(partOffers, table, now.toISOString());
+  const analysis = buildPartsAnalysis({ parts, offers: partOffers, rows, grid: builds, now });
+  console.log(`[computadoras] ofertas de piezas: ${partOffers.length} (${analysis.counts.newOffers} nuevas de ${analysis.counts.stores} tiendas y Mercado Libre, ${analysis.counts.usedOffers} usadas) · ${builds.builds.length} armados`);
 
   // Una fuente que no corrió hoy conserva su fecha de la última vez que anduvo.
   const lastOk = new Map((previousMeta?.sources ?? []).map((source) => [source.id, source.lastOkAt]));
@@ -438,13 +447,13 @@ export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; pa
     partsPriced: parts.filter((row) => row.new || row.used).length,
     presets,
   };
-  return { rows, parts, meta, presets, report };
+  return { rows, parts, meta, presets, report, partOffers, builds, analysis };
 }
 
 /** `--replay=<archivo>`: rearma la vista previa desde un `--dump`, sin leer ninguna fuente ni la base. */
 function replay(file: string, jsonOut: string | undefined): void {
   const dump = JSON.parse(readFileSync(file, "utf8")) as Dump;
-  const { rows, parts, meta, presets, report } = assemble({
+  const { rows, parts, meta, presets, report, partOffers, builds, analysis } = assemble({
     ...dump,
     now: new Date(dump.at),
     fast: false,
@@ -458,7 +467,7 @@ function replay(file: string, jsonOut: string | undefined): void {
   for (const preset of presets) console.log(`[computadoras] ${preset.label}: ${preset.totalUsd ? `US$ ${preset.totalUsd}` : `falta ${preset.missing.join(", ")}`}`);
   if (jsonOut) {
     mkdirSync(dirname(jsonOut), { recursive: true });
-    writeFileSync(jsonOut, JSON.stringify({ meta, items: rows, parts, notebookReport: report }, null, 1));
+    writeFileSync(jsonOut, JSON.stringify({ meta, items: rows, parts, notebookReport: report, partOffers, builds, analysis }, null, 1));
     console.log(`[computadoras] vista previa en ${jsonOut}`);
   }
 }

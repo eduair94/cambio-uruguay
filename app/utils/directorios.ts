@@ -255,10 +255,15 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     fuente: 'relevado',
     tambien: Object.freeze([
       { to: '/oportunidades-computadoras-usadas-uruguay', label: 'Oportunidades' },
+      { to: '/componentes-pc-uruguay', label: 'Componentes nuevos y usados' },
+      { to: '/armar-pc-uruguay', label: 'Armar una PC' },
       { to: '/precios-componentes-pc-uruguay', label: 'Precios de componentes' },
     ]),
     // El informe de notebooks se calcula con los avisos de este directorio.
-    analisis: Object.freeze(['/precios-notebooks-usadas-uruguay']),
+    analisis: Object.freeze([
+      '/precios-notebooks-usadas-uruguay',
+      '/analisis-computadoras-uruguay',
+    ]),
   },
   {
     id: 'repuestos',

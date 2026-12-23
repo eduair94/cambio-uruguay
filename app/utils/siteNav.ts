@@ -4251,6 +4251,54 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // El armador (23/12/2026): uso y presupuesto → una PC con ofertas publicadas y compatibles.
+        to: '/armar-pc-uruguay',
+        labelKey: 'nav.armarPc',
+        icon: 'mdi-desktop-tower',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'armar pc uruguay',
+          'armar pc gamer uruguay',
+          'configurador de pc uruguay',
+          'presupuesto pc gamer uruguay',
+          'compatibilidad componentes pc',
+        ],
+      },
+      {
+        // Una fila por oferta de pieza suelta, nueva o usada, de tiendas, Mercado Libre y Marketplace.
+        to: '/componentes-pc-uruguay',
+        labelKey: 'nav.componentesPc',
+        icon: 'mdi-memory',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'componentes de pc uruguay',
+          'placas de video uruguay',
+          'placa de video usada uruguay',
+          'procesadores uruguay',
+          'memoria ram uruguay',
+          'mother uruguay',
+        ],
+      },
+      {
+        // Armar o comprar armada, qué placa y qué procesador rinden más por dólar, qué comprar usado.
+        to: '/analisis-computadoras-uruguay',
+        labelKey: 'nav.analisisComputadoras',
+        icon: 'mdi-chart-line',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'conviene armar una pc',
+          'mejor placa de video calidad precio',
+          'mejor procesador calidad precio uruguay',
+          'conviene placa de video usada',
+        ],
+      },
+      {
         // La tabla contra la que el directorio compara cada aviso, publicada sola: el precio de hoy
         // de cada componente nuevo y usado, y cuánto sale armar unas PCs tipo.
         to: '/precios-componentes-pc-uruguay',

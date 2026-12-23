@@ -1,0 +1,96 @@
+<!--
+  Una oferta en un renglón: foto, modelo, precio, lo que decide si entra y quién la vende. La usan
+  las piezas del armador y la lista de «Cambiar»; los botones van en el slot `actions`.
+-->
+<template>
+  <div class="pc-offer">
+    <div class="pc-offer__photo">
+      <DirectoryCardImage :src="offer.image" alt="" :icon="PC_ROLE_ICON[offer.role]" whole />
+    </div>
+    <div class="pc-offer__body">
+      <slot name="lead" />
+      <h3 class="pc-offer__name">{{ offer.label }}</h3>
+      <p class="pc-offer__price">
+        <slot name="price">
+          {{ price.main }}
+          <span v-if="price.usd" class="text-body-2 text-medium-emphasis">{{ price.usd }}</span>
+        </slot>
+      </p>
+      <p class="pc-offer__meta">
+        {{ offer.condition === 'new' ? 'Nuevo' : 'Usado' }} · {{ pcOfferSeller(offer)
+        }}{{ offer.department ? ` · ${offer.department}` : '' }}
+      </p>
+      <p v-if="facts" class="pc-offer__meta">{{ facts }}</p>
+      <p v-if="offer.score" class="pc-offer__meta">Rendimiento {{ offer.score }} de 100</p>
+      <p v-if="deal && offer.credible" class="pc-offer__meta" :class="{ 'is-good': deal.good }">
+        {{ deal.text }}
+      </p>
+      <p v-if="offer.currencyInferred" class="pc-offer__meta">
+        El aviso no dice la moneda: la dedujimos por el monto.
+      </p>
+      <slot />
+      <div v-if="$slots.actions" class="pc-offer__actions"><slot name="actions" /></div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { PC_ROLE_ICON, pcFactLine, type PcOffer } from '~/utils/pcBuilder'
+import { pcOfferDeal, pcOfferPrice, pcOfferSeller } from '~/utils/pcOffers'
+
+const props = defineProps<{ offer: PcOffer }>()
+const price = computed(() => pcOfferPrice(props.offer))
+const facts = computed(() => pcFactLine(props.offer))
+const deal = computed(() => pcOfferDeal(props.offer))
+</script>
+
+<style scoped>
+.pc-offer {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: var(--cu-space-3);
+  align-items: start;
+}
+.pc-offer__photo {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--cu-radius-sm);
+  background: rgba(var(--v-theme-on-surface), 0.06);
+}
+.pc-offer__body {
+  display: grid;
+  gap: var(--cu-space-1);
+  min-width: 0;
+}
+.pc-offer__name,
+.pc-offer__price,
+.pc-offer__meta {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pc-offer__name {
+  font-size: var(--cu-font-body);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.pc-offer__price {
+  font-size: var(--cu-font-lead);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pc-offer__meta {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  font-size: var(--cu-font-meta);
+  line-height: 1.35;
+}
+.pc-offer__meta.is-good {
+  color: var(--cu-success-ink);
+  font-weight: 600;
+}
+.pc-offer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cu-space-2);
+  margin-top: var(--cu-space-2);
+}
+</style>

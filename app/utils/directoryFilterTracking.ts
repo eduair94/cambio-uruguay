@@ -16,6 +16,7 @@ export type FilterDirectory =
   | 'cortacesped'
   | 'repuestos'
   | 'solar'
+  | 'componentes'
 
 /**
  * Lo que no es un filtro: paginación, orden y vista. Además el punto de referencia de alquileres

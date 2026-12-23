@@ -29,6 +29,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Bankos contra nuestro mapa de descuentos con tarjeta: sin instalar, filtro por el día de hoy, favoritos y análisis por banco. Y en qué gana Bankos.',
   '/analisis-alquileres-uruguay':
     'Análisis de alquileres en Uruguay: precios por barrio de Montevideo y departamento, gastos comunes, oferta y estimador con viviendas comparables.',
+  '/analisis-computadoras-uruguay':
+    'Qué rinde más con tu presupuesto, qué placa y qué procesador dan más por dólar y qué piezas conviene comprar usadas, con precios de hoy en Uruguay.',
   '/analiticas':
     'Analizá cotizaciones por hora y período, compará casas de cambio por departamento y calculá la evolución de tu poder de compra.',
   '/api-cotizacion-intradia':
@@ -47,6 +49,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Cómo ir es la app oficial del ómnibus en Montevideo; STM Montevideo no es de la IM. BPS, ASSE, UTE, DGI y más, con el desarrollador de cada tienda.',
   '/armadores-de-muebles-montevideo':
     'Armar un ropero en Montevideo: mediana $ 800 entre 9 armadores con tarifa. 286 armadores y avisos por barrio, con precios por mueble.',
+  '/armar-pc-uruguay':
+    'Poné tu presupuesto y para qué la querés: te armamos la PC con ofertas de hoy de tiendas, Mercado Libre y Marketplace, con piezas compatibles.',
   '/asignacion-familiar-uruguay':
     'Contributiva: $ 1.347 o $ 674 al mes por hijo, según el ingreso del hogar. Plan de Equidad: $ 2.686,51 por el primero. Hasta los 18 si estudia. BPS 1/2026.',
   '/asistente-ia':
@@ -123,6 +127,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     '367 comparaciones uno contra uno con los mismos criterios y datos verificados para los dos lados: bancos, fintechs, tarjetas y couriers de Uruguay.',
   '/compensacion-por-corte-de-luz-uruguay':
     'La compensación por cortes no se pide: se descuenta de la factura. Si UTE no contesta el reclamo, 30 % por día; a los 15 hábiles, URSEA.',
+  '/componentes-pc-uruguay':
+    'Placas de video, procesadores, RAM, discos y fuentes a la venta en Uruguay, nuevos y usados, con el precio de cada aviso contra la mediana.',
   '/comprar-auto-con-deuda-uruguay':
     'La deuda no pasa a ser tuya, pero bloquea la transferencia: comprás un auto que no podés poner a tu nombre. Calculadora del costo real con mora y recargo.',
   '/comprar-o-alquilar-uruguay':

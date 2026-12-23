@@ -26,6 +26,7 @@ const DIRECTORIES = [
   'pages/autos-usados-uruguay/index.vue',
   'pages/motos-usadas-uruguay/index.vue',
   'pages/computadoras-usadas-uruguay/index.vue',
+  'pages/componentes-pc-uruguay.vue',
   'pages/cortadoras-de-cesped-uruguay.vue',
   'pages/paneles-solares-uruguay/equipos.vue',
   'components/repuestos/Directory.vue',

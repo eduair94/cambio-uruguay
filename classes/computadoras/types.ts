@@ -13,7 +13,7 @@ export const MACHINE_KINDS: readonly MachineKind[] = ["notebook", "desktop", "al
 export const isMachineKind = (kind: ComputerKind | null | undefined): kind is MachineKind =>
   !!kind && (MACHINE_KINDS as readonly string[]).includes(kind);
 
-export type PartRole = "cpu" | "gpu" | "ram" | "storage" | "motherboard" | "psu" | "case";
+export type PartRole = "cpu" | "gpu" | "ram" | "storage" | "motherboard" | "psu" | "case" | "cooler";
 
 export type Condition = "new" | "like-new" | "good" | "fair";
 
@@ -467,3 +467,164 @@ export interface NotebookReport {
 }
 
 export const NOTEBOOK_REPORT_ID = "uy-computadoras-notebooks";
+
+// ---------------------------------------------------------------------------------------------
+// Ofertas, armados y análisis (23/12/2026): `computerpartoffers` y dos documentos de `computermetas`.
+// Espejo en `app/utils/pcBuilder.ts`.
+
+export interface PartOfferFacts {
+  brand?: string | null;
+  year?: number | null;
+  /** Procesador y mother. */
+  socket?: string | null;
+  /** Procesador: los chipsets que lo aceptan, y los que lo aceptan con la BIOS al día. */
+  chipsets?: string[];
+  biosChipsets?: string[];
+  /** Procesador: el índice de sus gráficos integrados; null si sin placa no da imagen. */
+  graphics?: number | null;
+  /** Procesador: si la caja trae cooler. */
+  coolerIncluded?: boolean;
+  /** Procesador: el nivel de cooler que pide. Cooler: el que da. 1 básico, 2 torre, 3 doble torre o líquida. */
+  coolerLevel?: 1 | 2 | 3 | null;
+  chipset?: string | null;
+  /** RAM y mother. */
+  ramType?: RamType | null;
+  /** RAM y disco. */
+  gb?: number | null;
+  sodimm?: boolean;
+  driveType?: DriveType | null;
+  vramGb?: number | null;
+  /** Placa de video: la fuente que pide. */
+  needsWatts?: number | null;
+  /** Fuente. */
+  watts?: number | null;
+  /** Fuente: el título dice una certificación 80 Plus. */
+  certified?: boolean;
+}
+
+/** Una oferta de una pieza: un aviso de una tienda, de Mercado Libre o de Marketplace. */
+export interface PartOffer {
+  id: string;
+  source: "store" | "mercadolibre" | "facebook";
+  /** `store:<key>` o el vendedor de ML. Nunca sale de la API para un particular. */
+  sellerId: string;
+  /** El nombre de la tienda; null en Mercado Libre y Marketplace. */
+  sellerName: string | null;
+  role: PartRole;
+  slug: string;
+  /** Todas las identidades que cumple (la placa con su memoria y la placa a secas). */
+  slugs: string[];
+  label: string;
+  title: string;
+  url: string;
+  image: string | null;
+  condition: "new" | "used";
+  price: number;
+  currency: "UYU" | "USD";
+  priceUsd: number;
+  priceUyu: number;
+  currencyInferred: boolean;
+  facts: PartOfferFacts;
+  /** Procesador y placa: su índice de rendimiento, 1 a 100. */
+  score: number | null;
+  /** Su precio cierra con la mediana de su pieza: se puede recomendar sin mirarla. */
+  credible: boolean;
+  /** La mediana de su pieza en el mismo estado, y cuánto menos pide (negativo: pide más). */
+  medianUsd: number | null;
+  belowPct: number | null;
+  department: string | null;
+  /** El slug de su ficha en el directorio, si es un aviso usado. */
+  listing: string | null;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+export type BuildUse = "juegos" | "trabajo" | "diseno" | "oficina";
+export type BuildMode = "nuevo" | "mixto";
+
+export interface PcBuild {
+  parts: Array<{ role: PartRole; offer: string; label: string; priceUsd: number; condition: "new" | "used" }>;
+  totalUsd: number;
+  score: number;
+  cpuScore: number;
+  gpuScore: number;
+}
+
+/** La grilla de armados: `grid[uso][modo][i]` es el índice en `builds` del armado para `budgets[i]`. */
+export interface BuildGrid {
+  generatedAt: string;
+  budgets: number[];
+  builds: PcBuild[];
+  grid: Record<BuildUse, Record<BuildMode, number[]>>;
+}
+export const BUILD_GRID_ID = "uy-computadoras-armados";
+
+export interface ValueRow {
+  slug: string;
+  label: string;
+  score: number;
+  year: number | null;
+  vramGb: number | null;
+  newUsd: number | null;
+  newN: number;
+  usedUsd: number | null;
+  usedN: number;
+  /** Puntos de índice cada US$ 100. */
+  newPer100: number | null;
+  usedPer100: number | null;
+  /** Hay otra nueva igual o mejor por bastante menos: su precio nuevo es de stock viejo. */
+  outpriced: boolean;
+}
+
+export interface SavingRow {
+  slug: string;
+  role: PartRole;
+  label: string;
+  newUsd: number;
+  newN: number;
+  usedUsd: number;
+  usedN: number;
+  savingUsd: number;
+  savingPct: number;
+}
+
+export interface TrendRow {
+  slug: string;
+  role: PartRole;
+  label: string;
+  state: "new" | "used";
+  fromUsd: number;
+  toUsd: number;
+  pct: number;
+}
+
+export interface RoleTrend {
+  role: PartRole;
+  state: "new" | "used";
+  /** Piezas que tienen precio en las dos puntas: la misma pieza contra sí misma. */
+  n: number;
+  pct: number;
+  /** Base 100 en el primer día. */
+  points: Array<{ day: string; index: number }>;
+}
+
+export interface BudgetComparison {
+  budgetUsd: number;
+  nuevo: PcBuild | null;
+  mixto: PcBuild | null;
+  /** Las PCs de escritorio usadas ya armadas que piden entre el 80 % y el 100 % del presupuesto. */
+  armed: { n: number; medianUsd: number; medianScore: number; topScore: number } | null;
+}
+
+export interface PartsAnalysis {
+  generatedAt: string;
+  minSample: number;
+  counts: { offers: number; stores: number; newOffers: number; usedOffers: number };
+  savings: SavingRow[];
+  savingsByRole: Array<{ role: PartRole; n: number; medianPct: number }>;
+  cpus: ValueRow[];
+  gpus: ValueRow[];
+  trend: { fromDay: string; toDay: string; days: number; roles: RoleTrend[]; parts: TrendRow[] } | null;
+  budgets: BudgetComparison[];
+}
+export const PARTS_ANALYSIS_ID = "uy-computadoras-analisis";

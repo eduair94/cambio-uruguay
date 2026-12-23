@@ -192,6 +192,9 @@ describe('robots.txt rules', () => {
       expect(blocked(group, '/computadoras-usadas-uruguay')).toBe(false)
       expect(blocked(group, '/en/computadoras-usadas-uruguay')).toBe(false)
       expect(blocked(group, '/precios-componentes-pc-uruguay')).toBe(false)
+      expect(blocked(group, '/armar-pc-uruguay')).toBe(false)
+      expect(blocked(group, '/componentes-pc-uruguay')).toBe(false)
+      expect(blocked(group, '/analisis-computadoras-uruguay')).toBe(false)
     }
   })
 

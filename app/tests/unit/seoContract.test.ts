@@ -224,6 +224,12 @@ const NOINDEXED = [
   'bicicletas-electricas-uruguay/comparar.vue',
   'bicicletas-electricas-uruguay/index.vue',
   'buscar.vue',
+  // El armador de PC: el armado de entrada se indexa; cada presupuesto o pieza cambiada, no.
+  'armar-pc-uruguay.vue',
+  // Su análisis: noindex sólo mientras el job no publicó el primero.
+  'analisis-computadoras-uruguay.vue',
+  // Componentes de PC: la URL limpia se indexa; filtros y páginas, no.
+  'componentes-pc-uruguay.vue',
   // El comparador de modelos se indexa en su URL; cada combinación de modelos se sale, como el asesor.
   'comparar-autos-usados-uruguay.vue',
   // Computadoras usadas: el directorio se indexa en su URL limpia y cada combinación de filtros

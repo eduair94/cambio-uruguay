@@ -90,6 +90,19 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
           </p>
         </article>
       </div>
+      <div class="cu-actions mt-4">
+        <VBtn
+          :to="localePath(PC_BUILDER_PATH)"
+          color="primary"
+          variant="flat"
+          prepend-icon="mdi-desktop-tower"
+        >
+          Armar la mía con mi presupuesto
+        </VBtn>
+        <VBtn :to="localePath(PC_PARTS_PATH)" variant="outlined" prepend-icon="mdi-memory">
+          Ver los avisos de cada pieza
+        </VBtn>
+      </div>
     </section>
 
     <!-- ── Las tablas por rol ─────────────────────────────────────────────── -->
@@ -220,7 +233,15 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
     <section class="pc-section">
       <h2 class="cu-section-title">Seguí con el detalle</h2>
       <VRow dense>
-        <VCol cols="12" md="6">
+        <VCol cols="12" md="4">
+          <VCard variant="outlined" :to="localePath(PC_ANALYSIS_PATH)" class="pa-4 h-100">
+            <p class="card-title">¿Armar una PC o comprarla armada?</p>
+            <p class="card-text">
+              Qué rinde más con cada presupuesto y qué piezas conviene comprar usadas.
+            </p>
+          </VCard>
+        </VCol>
+        <VCol cols="12" md="4">
           <VCard variant="outlined" :to="localePath(COMPUTADORAS_PATH)" class="pa-4 h-100">
             <p class="card-title">Computadoras usadas en Uruguay</p>
             <p class="card-text">
@@ -229,7 +250,7 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
             </p>
           </VCard>
         </VCol>
-        <VCol cols="12" md="6">
+        <VCol cols="12" md="4">
           <VCard
             variant="outlined"
             :to="localePath('/herramientas/calculadora-impuestos-importacion')"
@@ -271,6 +292,7 @@ import {
   computerUsd,
   type ComputerComponentsResponse,
 } from '~/utils/computadoras'
+import { PC_ANALYSIS_PATH, PC_BUILDER_PATH, PC_PARTS_PATH } from '~/utils/pcBuilder'
 
 const localePath = useLocalePath()
 
