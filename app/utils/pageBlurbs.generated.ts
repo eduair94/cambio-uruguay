@@ -104,7 +104,7 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
   '/cobrar-giro-del-exterior-uruguay':
     '15 casas de cambio uruguayas se declaran agentes de Western Union y 1 de MoneyGram; otras 7 hacen giros del exterior y 7 avisan que no. Fuente por casa.',
   '/coeficiente-de-reajuste-de-alquileres-uruguay':
-    'Los alquileres que se actualizan en octubre de 2026 suben 4,68 % por el coeficiente legal 1,0468 (Decreto 256/026). Los 10 meses de 2026 y su decreto.',
+    'Los alquileres de noviembre de 2026 suben 4,87 % (1,0487, Decreto 299/026). Diciembre, sin decreto: qué se aplica. Calculadora y 23 meses.',
   '/comisiones-de-transferencia-uruguay':
     'Entre Itaú y Prex no se cobra nada; desde cualquier otro banco la vuelta a pesos cuesta $ 45 o US$ 1,90. El tarifario de cada uno, con la fila textual.',
   '/comisiones-mercado-pago-uruguay':

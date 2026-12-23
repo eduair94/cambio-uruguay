@@ -24,8 +24,22 @@
             </p>
             <p class="text-caption text-medium-emphasis">
               Cada coeficiente se leyó en el artículo 4 de su propio decreto, en impo.com.uy, el
-              {{ verifiedDisplay }}. Ninguna cifra de esta página se calcula acá.
+              {{ verifiedDisplay
+              }}<template v-if="hasTableRows"
+                >; los que salieron después vienen de la tabla de valores de IMPO</template
+              >.
             </p>
+            <VAlert v-if="pending" type="info" :icon="false" variant="tonal" class="mt-4 mb-0">
+              <strong>¿Tu alquiler se actualiza en {{ pending.label }}?</strong> Al
+              {{ displayDate(pending.checkedAt) }} IMPO no tenía publicado ese decreto. La
+              <a v-bind="externalLink(pending.sourceUrl)">{{ pending.source }}</a>
+              ya publica
+              <strong>{{ formatRentAdjustmentCoefficient(pending.coefficient) }}</strong> ({{
+                formatRentAdjustmentPercent(pending.coefficient)
+              }}), que coincide con la inflación de doce meses a noviembre
+              <a v-bind="externalLink(INE_IPC_URL)">del INE</a>. Tomalo como provisorio: el que vale
+              es el del decreto.
+            </VAlert>
           </RentalsFamilyHeader>
 
           <VDivider class="mb-6" />
@@ -38,10 +52,10 @@
                 <VCol cols="12" sm="6">
                   <VTextField
                     v-model="rentInput"
-                    label="Alquiler que pagás hoy ($)"
-                    type="number"
-                    inputmode="numeric"
-                    min="0"
+                    label="Alquiler de hoy, en pesos"
+                    prefix="$"
+                    inputmode="decimal"
+                    autocomplete="off"
                     hide-details
                   />
                 </VCol>
@@ -57,14 +71,18 @@
                 </VCol>
               </VRow>
               <p v-if="result" class="cra-result text-body-1 mt-4 mb-0">
-                Con el coeficiente de <strong>{{ selectedCoefficient }}</strong> de
-                {{ selected.label }}, un alquiler de
+                Con el coeficiente{{ selectedIsPending ? ' provisorio' : '' }} de
+                <strong>{{ selectedCoefficient }}</strong> de {{ selected.label }}, un alquiler de
                 <strong>$&nbsp;{{ money(rentValue) }}</strong> pasa a
                 <strong>$&nbsp;{{ money(result) }}</strong
                 >: <strong>$&nbsp;{{ money(result - rentValue) }}</strong> más por mes.
               </p>
               <p v-else class="cra-result text-body-2 text-medium-emphasis mt-4 mb-0">
-                Escribí el alquiler que pagás hoy y elegí el mes del reajuste.
+                {{
+                  rentInput
+                    ? 'Escribí un monto en pesos, por ejemplo 25.000.'
+                    : 'Escribí el alquiler que pagás hoy y elegí el mes del reajuste.'
+                }}
               </p>
               <p class="text-caption text-medium-emphasis mt-3 mb-0">
                 La multiplicación es la del artículo 15 y el resultado se redondea al peso: el
@@ -148,7 +166,10 @@
               en el Diario Oficial el <strong>{{ displayDate('2026-02-05') }}</strong
               >. El de agosto, en cambio, se publicó el
               <strong>{{ displayDate('2026-08-27') }}</strong
-              >, cuatro días antes de terminar el mes.
+              >, cuatro días antes de terminar el mes. De los {{ lag.total }} decretos que abrimos
+              desde enero de 2025, <strong>{{ lag.late }} salieron con el mes ya terminado</strong>.
+              La fecha de cada uno está en la tabla: desde ese día corren los quince días de la
+              opción del inquilino.
             </p>
             <p class="text-body-1 cra-prose">
               El artículo 15 lo previó: si a la fecha del reajuste los valores no están publicados,
@@ -162,28 +183,29 @@
           <!-- 5. La serie, que es lo que no existe en ningún lado -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">
-              Los {{ months.length }} meses de 2026, uno por uno
+              Los últimos {{ months.length }} meses, uno por uno
             </h2>
             <p class="text-body-1 cra-prose">
               El coeficiente se mueve: el más bajo de la serie es el de {{ lowest.label }} ({{
                 lowestPercent
               }}) y el más alto, el de {{ highest.label }} ({{ highestPercent }}). Cada fila es el
-              artículo 4 de su decreto.
+              artículo 4 de su decreto, con el día en que salió en el Diario Oficial.
             </p>
             <VTable class="cu-mobile-cards cra-table">
               <thead>
                 <tr>
-                  <th scope="col">Alquileres que se actualizan en</th>
+                  <th scope="col">Mes</th>
                   <th scope="col" class="text-end">Coeficiente</th>
-                  <th scope="col" class="text-end">Aumento</th>
                   <th scope="col">Decreto</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="row in months" :key="row.month">
-                  <td data-label="Alquileres que se actualizan en">{{ row.label }}</td>
-                  <td data-label="Coeficiente" class="text-end">{{ row.coefficient }}</td>
-                  <td data-label="Aumento" class="text-end">{{ row.percent }}</td>
+                  <td data-label="">{{ row.label }}</td>
+                  <td data-label="Coeficiente" class="text-end">
+                    {{ row.coefficient }}
+                    <span class="d-block text-caption text-medium-emphasis">{{ row.percent }}</span>
+                  </td>
                   <td data-label="Decreto">
                     <a
                       class="cu-link"
@@ -192,6 +214,9 @@
                       rel="noopener noreferrer"
                       >{{ row.decree }}</a
                     >
+                    <span class="d-block text-caption text-medium-emphasis">{{
+                      row.published
+                    }}</span>
                   </td>
                 </tr>
               </tbody>
@@ -236,52 +261,84 @@ import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
 import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
 import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import {
-  LATEST_RENT_ADJUSTMENT,
   RENT_ADJUSTMENT_MONTHS,
   RENT_ADJUSTMENT_PATH,
   RENT_ADJUSTMENT_VERIFIED_AT,
   adjustedRent,
   formatRentAdjustmentCoefficient,
   formatRentAdjustmentPercent,
+  parseRentInput,
+  pendingRentAdjustment,
+  publishedLate,
+  rentAdjustmentDescription,
   rentAdjustmentFor,
+  rentAdjustmentTitle,
+  type RentAdjustmentMonth,
 } from '~/utils/rentAdjustment'
 
 const localePath = useLocalePath()
 
-const latest = LATEST_RENT_ADJUSTMENT
+const externalLink = (href: string) => ({
+  href,
+  class: 'cu-link',
+  target: '_blank',
+  rel: 'noopener noreferrer',
+})
+
+const INE_IPC_URL =
+  'https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/indice-precios-del-consumo-ipc-noviembre-2026'
+
+// El catálogo más los decretos que IMPO publicó después de la última lectura a mano.
+const { data } = await useFetch<{ months: RentAdjustmentMonth[] }>('/api/rent-adjustment', {
+  key: 'rent-adjustment',
+})
+const series: readonly RentAdjustmentMonth[] = data.value?.months?.length
+  ? data.value.months
+  : RENT_ADJUSTMENT_MONTHS
+const pending = pendingRentAdjustment(series)
+const lag = publishedLate(series)
+const hasTableRows = series.length > RENT_ADJUSTMENT_MONTHS.length
+
+const latest = series[0]!
 const latestCoefficient = formatRentAdjustmentCoefficient(latest.coefficient)
 const latestPercent = formatRentAdjustmentPercent(latest.coefficient)
 
-const months = RENT_ADJUSTMENT_MONTHS.map(entry => ({
+const months = series.map(entry => ({
   month: entry.month,
   label: entry.label,
   coefficient: formatRentAdjustmentCoefficient(entry.coefficient),
   percent: formatRentAdjustmentPercent(entry.coefficient),
   decree: entry.decree,
   decreeUrl: entry.decreeUrl,
+  published: entry.publishedAt ? entry.publishedAt.split('-').reverse().join('/') : 'ver decreto',
 }))
 
 // El más bajo y el más alto salen de la serie, no de una frase escrita a mano: con el mes que viene
 // adentro, un «el de abril fue el más bajo» quedaría falso sin que nada avise.
-const byCoefficient = [...RENT_ADJUSTMENT_MONTHS].sort((a, b) => a.coefficient - b.coefficient)
+const byCoefficient = [...series].sort((a, b) => a.coefficient - b.coefficient)
 const lowest = byCoefficient[0]!
 const highest = byCoefficient[byCoefficient.length - 1]!
 const lowestPercent = formatRentAdjustmentPercent(lowest.coefficient)
 const highestPercent = formatRentAdjustmentPercent(highest.coefficient)
 
-const monthItems = RENT_ADJUSTMENT_MONTHS.map(entry => ({
-  title: entry.label,
-  value: entry.month,
-}))
+const monthItems = [
+  ...(pending ? [{ title: `${pending.label} (provisorio)`, value: pending.month }] : []),
+  ...series.map(entry => ({ title: entry.label, value: entry.month })),
+]
 
 const rentInput = ref('')
 const selectedMonth = ref(latest.month)
 
-const selected = computed(() => rentAdjustmentFor(selectedMonth.value) ?? latest)
+const selectedIsPending = computed(() => pending?.month === selectedMonth.value)
+const selected = computed(() =>
+  pending && selectedIsPending.value
+    ? pending
+    : (rentAdjustmentFor(selectedMonth.value, series) ?? latest)
+)
 const selectedCoefficient = computed(() =>
   formatRentAdjustmentCoefficient(selected.value.coefficient)
 )
-const rentValue = computed(() => Number(rentInput.value))
+const rentValue = computed(() => parseRentInput(rentInput.value))
 const result = computed(() => adjustedRent(rentValue.value, selected.value.coefficient))
 
 const money = (n: number) =>
@@ -345,14 +402,9 @@ const sources = [
 
 const canonicalUrl = `https://cambio-uruguay.com${RENT_ADJUSTMENT_PATH}`
 
-// El título y la descripción van como literales EN LA PÁGINA, que es la forma que leen
-// `seoTitleBudget.test.ts` y `seoDescriptionBudget.test.ts` sin ejecutar la app: una cadena armada
-// desde el catálogo sale del control de los 60 y los 155 caracteres y del de snippets repetidos.
-// Que no se despeguen del último decreto lo vigila `rentAdjustment.test.ts`, que es lo que impide
-// que el literal envejezca en silencio cuando se suma el mes siguiente.
-const title = 'Reajuste de alquileres: octubre, 4,68 %'
-const description =
-  'Los alquileres que se actualizan en octubre de 2026 suben 4,68 % por el coeficiente legal 1,0468 (Decreto 256/026). Los 10 meses de 2026 y su decreto.'
+// Salen de la serie: escritos a mano, el 23/12/2026 seguían en octubre con noviembre ya publicado.
+const title = rentAdjustmentTitle(latest)
+const description = rentAdjustmentDescription(series)
 
 defineOgImageComponent('Cambio', {
   title: 'Reajuste de alquileres',

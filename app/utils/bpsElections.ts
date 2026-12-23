@@ -164,7 +164,7 @@ export const BPS_ELECTIONS_FAQ: readonly FaqItem[] = [
     id: 'como-justifico',
     question: '¿Cómo justifico si no pude votar?',
     answer:
-      'Entre el 23 de noviembre de 2026 y el 21 de enero de 2027, ante la Corte Electoral, con la causal documentada: enfermedad, invalidez, fuerza mayor, estar fuera del país o residir en otro departamento.',
+      'Entre el 23 de noviembre de 2026 y el 21 de enero de 2027, ante la Corte Electoral, con la causal documentada: enfermedad, invalidez, fuerza mayor, estar fuera del país o residir en otro departamento. Se hace en línea con usuario gub.uy o en una oficina electoral departamental. Quien estaba fuera del país tiene 60 días desde que entra a Uruguay, y con 75 años cumplidos no hay que justificar ni pagar la multa.',
   },
   {
     id: 'jubilados-votan',

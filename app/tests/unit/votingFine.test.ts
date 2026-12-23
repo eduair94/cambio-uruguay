@@ -91,8 +91,8 @@ describe('el catálogo de la multa por no votar', () => {
     }
   })
 
-  it('las causas justificadas son las tres del artículo 6, con plazo y destinatario', () => {
-    expect(VOTING_JUSTIFICATIONS.map(j => j.literal)).toEqual(['A', 'B', 'C'])
+  it('las causas justificadas son las cuatro del artículo 6, con plazo y destinatario', () => {
+    expect(VOTING_JUSTIFICATIONS.map(j => j.literal)).toEqual(['A', 'B', 'C', 'D'])
     for (const causa of VOTING_JUSTIFICATIONS) {
       expect(causa.plazo, causa.literal).toMatch(/\d+ días/)
       expect(causa.ante.length, causa.literal).toBeGreaterThan(5)
@@ -106,6 +106,8 @@ describe('el catálogo de la multa por no votar', () => {
     const b = VOTING_JUSTIFICATIONS.find(j => j.literal === 'B')
     expect(b!.ante).toMatch(/consular/i)
     expect(b!.plazo).toMatch(/anteriores/)
+    // Art. 7: para quien estaba afuera, el plazo del art. 5 corre desde el regreso.
+    expect(b!.plazo).toMatch(/desde tu regreso al país/)
   })
 
   it('declara los 30 días del artículo 9 y la fecha en que se verificó', () => {

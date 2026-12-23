@@ -162,9 +162,11 @@
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Justificar, en vez de pagar</h2>
       <p class="section-intro text-medium-emphasis mb-5">
-        El artículo 6 admite <strong>tres</strong> causas, y sólo tres, «siempre que se comprueben
-        fehacientemente». Cada una tiene su plazo y su destinatario, y el de la ausencia del país
-        empieza a correr <em>antes</em> de la elección.
+        El artículo 6 admite <strong>cuatro</strong> causas, «siempre que se comprueben
+        fehacientemente». Si estabas afuera del país, los 30 días para justificar
+        <strong>corren desde que volvés</strong>, no desde la elección (artículo 7). Y si hubo
+        segunda vuelta, los 30 días de las dos elecciones se cuentan desde el día siguiente a la
+        segunda (artículo 5).
       </p>
 
       <VTable class="causas-table cu-mobile-cards" density="comfortable">
@@ -188,7 +190,7 @@
         </tbody>
       </VTable>
       <p class="text-caption text-medium-emphasis mt-2 mb-0">
-        Ley 16.017, artículos 6 y 7. Las fechas de cada elección y su formulario los publica la
+        Ley 16.017, artículos 5, 6 y 7. Las fechas de cada elección y su formulario los publica la
         Corte Electoral después del comicio.
       </p>
     </section>
@@ -304,7 +306,7 @@ const FAQ = [
   {
     question: '¿Hay plazo para pagar la multa por no votar?',
     answer:
-      'No. La Corte Electoral dice que «no hay plazo para realizar el trámite», y se debe una multa por cada elección en la que no se votó. El plazo que sí existe y vence es el de la justificación: 30 días después de la elección para la enfermedad y la fuerza mayor, y la ventana de 20 días antes y 20 después para quien estaba afuera del país.',
+      'No. La Corte Electoral dice que «no hay plazo para realizar el trámite», y se debe una multa por cada elección en la que no se votó. El plazo que sí existe y vence es el de la justificación: 30 días después de la elección para la enfermedad y la fuerza mayor. Quien estaba afuera del país lo acredita en el consulado entre 20 días antes y 20 después de la elección, y sus 30 días para justificar corren desde que vuelve.',
   },
   {
     question: '¿Qué no puedo hacer si no voté y no pagué?',
@@ -319,12 +321,12 @@ const FAQ = [
   {
     question: '¿Cuáles son las causas válidas para no votar?',
     answer:
-      'Tres, y sólo tres, según el artículo 6: padecer enfermedad, invalidez o imposibilidad física que impida concurrir el día de la elección; hallarse ausente del país ese día; y una fuerza mayor que haya impedido llegar a la Comisión Receptora de Votos. La ley exige que se comprueben fehacientemente: la primera con certificado de un médico del Ministerio de Salud Pública y, en su defecto, de otro médico o una información sumaria ante el Juzgado de Paz.',
+      'Cuatro, según el artículo 6: padecer enfermedad, invalidez o imposibilidad física que impida concurrir el día de la elección; hallarse ausente del país ese día; una fuerza mayor que haya impedido llegar a la Comisión Receptora de Votos; y tener suspendida la ciudadanía por una de las causales del artículo 80 de la Constitución. La ley exige que se comprueben fehacientemente: la primera con certificado de un médico del Ministerio de Salud Pública y, en su defecto, de otro médico o una información sumaria ante el Juzgado de Paz.',
   },
   {
     question: '¿La multa de las elecciones del BPS es la misma?',
     answer:
-      'El monto sigue la escala de la nacional anterior, pero el régimen es propio. Para la elección del 22 de noviembre de 2026 la Corte Electoral publicó $ 1.900 (1 UR) para los afiliados activos y $ 3.800 (2 UR) para funcionarios públicos y profesionales de la UdelaR, más multas para las empresas contribuyentes según su cantidad de trabajadores: 6, 12 o 20 UR. El plazo para justificar vence el 21 de enero de 2027.',
+      'El monto sigue la escala de la nacional anterior, pero el régimen es propio. Para la elección del 22 de noviembre de 2026 la Corte Electoral publicó $ 1.900 (1 UR) para los afiliados activos y $ 3.800 (2 UR) para funcionarios públicos y profesionales de la UdelaR, más multas para las empresas contribuyentes según su cantidad de trabajadores: 6, 12 o 20 UR. El plazo para justificar vence el 21 de enero de 2027; quien estaba afuera del país tiene 60 días desde que entra a Uruguay, y con 75 años cumplidos no hay que justificar ni pagar.',
   },
   {
     question: '¿Qué pasa con un escrito que presenté sin la credencial?',
