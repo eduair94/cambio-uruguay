@@ -5470,6 +5470,21 @@
         "decreto 338/026"
       ],
       "hypothesis": "Página nueva, el día que el decreto sale en el Diario Oficial (N.º 32.068, 23/12/2026). Las notas de prensa del 17 al 22/12 cuentan el registro, pero ninguna de las que leímos trae el número del decreto ni la fecha en que vencen los 180 días. El autocompletado uruguayo ofrece «ley airbnb uruguay» y «ley de vivienda turistica uruguay» y el sitio sólo tenía la página del contrato de temporada, que queda para el contrato. A 28 días debería tener impresiones por esas dos consultas sin quitarle clics a /alquiler-de-temporada-uruguay."
+    },
+    {
+      "id": "becas-para-estudiar-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/becas-para-estudiar-uruguay"
+      ],
+      "queries": [
+        "beca fondo de solidaridad",
+        "becas fondo de solidaridad 2027",
+        "becas uruguay",
+        "beca butia 2027",
+        "beca bienestar universitario"
+      ],
+      "hypothesis": "Pagina nueva. El sitio explicaba quien PAGA el Fondo de Solidaridad y no quien cobra su beca; la palabra beca solo aparecia en la pagina de pensiones estudiantiles. Lo que sale en la busqueda es un portal por beca y ninguno pone las tres juntas ni dice cuales no se acumulan. La demanda es estacional: la inscripcion del Fondo cierra el 28/2/2027 y la de Butia el 15/3. A 28 dias deberia tener impresiones por las consultas declaradas sin quitarle clics a /fondo-de-solidaridad-uruguay."
     }
   ]
 }

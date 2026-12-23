@@ -397,7 +397,7 @@ export const STUDENT_HOUSING_ROUTES: readonly StudentHousingRoute[] = Object.fre
     kind: 'subsidio',
     cost: 'Te PAGAN 2 BPC por mes, de marzo a diciembre',
     window:
-      'La ventana de primera vez cae en octubre del año anterior; renovación en febrero e ingresantes en marzo.',
+      'Si entrás a la Udelar, del 25 de febrero al 18 de marzo de 2027; renovación, del 2 al 23 de febrero; si ya cursabas y nunca tuviste beca, en octubre del año anterior.',
     who: 'Estudiantes de la Udelar que tienen que pagar alojamiento en una localidad distinta a la de su familia.',
     requires: Object.freeze([
       'Ser estudiante de la Udelar',
@@ -654,7 +654,7 @@ export function matchStudentHousing(input: StudentHousingInput): RankedStudentHo
         return {
           route,
           fit: 'alta',
-          reason: `Son 2 BPC por mes de marzo a diciembre: hoy ${formatUyu(2 * STUDENT_HOUSING_BPC)}, que alcanza para pagar entera una pieza individual de pensión. Es la ruta con mejor relación entre esfuerzo y plata. La ventana de primera vez es en octubre.`,
+          reason: `Son 2 BPC por mes de marzo a diciembre: hoy ${formatUyu(2 * STUDENT_HOUSING_BPC)}, que alcanza para pagar entera una pieza individual de pensión. Es la ruta con mejor relación entre esfuerzo y plata. Si entrás a la Udelar en 2027 se pide del 25 de febrero al 18 de marzo; si ya cursabas y nunca tuviste beca, en octubre del año anterior.`,
         }
       }
 
@@ -1190,7 +1190,7 @@ export const STUDENT_HOUSING_FAQS: readonly StudentHousingFaq[] = Object.freeze(
   },
   {
     q: '¿La Udelar te ayuda a pagar la pensión?',
-    a: 'Sí: la beca de alojamiento del SCIBU son 2 BPC por mes de marzo a diciembre —hoy $\u00A013.728— para quien acredita gasto de alojamiento en una localidad distinta a la de su familia. Alcanza para pagar entera una habitación individual de pensión. La ventana de primera vez cae en octubre del año anterior.',
+    a: 'Sí: la beca de alojamiento del SCIBU son 2 BPC por mes de marzo a diciembre —hoy $\u00A013.728— para quien acredita gasto de alojamiento en una localidad distinta a la de su familia. Alcanza para pagar entera una habitación individual de pensión. Quien entra a la Udelar la pide del 25 de febrero al 18 de marzo de 2027; quien ya cursaba y nunca tuvo beca, en octubre del año anterior.',
   },
   {
     q: '¿Cuántos baños tiene que tener por ley una residencia estudiantil?',
@@ -1206,6 +1206,6 @@ export const STUDENT_HOUSING_FAQS: readonly StudentHousingFaq[] = Object.freeze(
   },
   {
     q: '¿Puedo pedir la beca de alojamiento y la del Fondo de Solidaridad a la vez?',
-    a: 'Cuidado con eso: el Fondo de Solidaridad es una beca de apoyo económico general y no se combina con cualquier otra beca económica, mientras que la de alojamiento del SCIBU cubre específicamente el gasto de vivienda. Antes de renunciar a una, preguntá en Bienestar Universitario cuál te conviene en tu caso, porque las condiciones cambian según la combinación.',
+    a: 'No. El Fondo de Solidaridad dice que sus becarios no pueden recibir otra beca económica, y nombra a Bienestar Universitario: quienes ya tramitaron otra «deberán optar por una sola». La de alojamiento son 2 BPC por mes, así que cuenta como económica. Podés pedir las dos y elegir cuando te contesten; la del Fondo cierra el 28 de febrero de 2027.',
   },
 ])
