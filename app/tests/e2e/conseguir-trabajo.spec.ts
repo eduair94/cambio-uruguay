@@ -60,10 +60,10 @@ const sidewaysScroll = (page: Page) =>
 test('the plan changes with what the reader answers', async ({ page }) => {
   await open(page, HUB)
   const plan = page.locator('.job-plan__groups')
-  const before = await plan.innerText()
+  const before = await plan.textContent()
   await page.locator('.job-plan__question').first().locator('.v-chip').first().click()
   await page.locator('.job-plan__question--wide .v-chip').first().click()
-  await expect.poll(() => plan.innerText()).not.toBe(before)
+  await expect.poll(() => plan.textContent()).not.toBe(before)
 })
 
 test('a place written down stays after reloading, and can be taken out and back', async ({
