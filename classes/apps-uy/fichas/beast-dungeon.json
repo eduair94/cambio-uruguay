@@ -1,0 +1,63 @@
+{
+  "slug": "beast-dungeon",
+  "status": "published",
+  "name": "Beast Dungeon",
+  "url": "https://www.dragondropper.com/",
+  "urlLabel": "Web del estudio",
+  "platforms": [
+    "windows",
+    "linux"
+  ],
+  "steam": {
+    "id": "2466990"
+  },
+  "category": "juegos",
+  "genre": "rol",
+  "summary": "Exploración de mazmorras clásica: diez niveles generados al azar, llenos de monstruos, hasta llegar al Señor Exánime.",
+  "tagline": "diez niveles de mazmorra clásica",
+  "howItWorks": [
+    {
+      "title": "Arrancá",
+      "text": "Cada partida te da otro equipo inicial."
+    },
+    {
+      "title": "Juntá",
+      "text": "Armaduras, armas, hechizos y habilidades."
+    },
+    {
+      "title": "No te duermas",
+      "text": "Cada descanso vuelve la mazmorra más peligrosa."
+    }
+  ],
+  "features": [
+    "Mazmorras generadas al azar",
+    "Diez niveles",
+    "En español"
+  ],
+  "audience": "Para quien disfruta el género en su versión clásica.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Dragon Dropper, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que el estudio es de Uruguay.",
+  "originSource": "https://www.dragondropper.com/about",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web del estudio",
+      "url": "https://www.dragondropper.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/2466990/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.dragondropper.com/about",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

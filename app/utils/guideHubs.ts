@@ -1986,6 +1986,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/apps-hechas-en-uruguay',
       },
       {
+        label: 'Juegos hechos en Uruguay',
+        description: 'Videojuegos de estudios de acá, con su precio en pesos y dónde se juegan.',
+        to: '/juegos-hechos-en-uruguay',
+      },
+      {
         label: 'Emprendimientos de Instagram',
         description: 'Los que venden por Instagram, por rubro y departamento. Sumá el tuyo.',
         to: '/emprendimientos-de-instagram-uruguay',

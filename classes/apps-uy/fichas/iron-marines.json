@@ -1,0 +1,73 @@
+{
+  "slug": "iron-marines",
+  "status": "published",
+  "name": "Iron Marines",
+  "url": "https://www.ironhidegames.com/Games/iron-marines",
+  "platforms": [
+    "android",
+    "windows",
+    "mac",
+    "linux"
+  ],
+  "android": {
+    "id": "com.ironhidegames.android.ironmarines"
+  },
+  "steam": {
+    "id": "931280"
+  },
+  "category": "juegos",
+  "genre": "estrategia",
+  "summary": "Estrategia en tiempo real en el espacio: mandás escuadras de soldados, mechas y alienígenas aliados en misiones cortas de defensa, asalto y rescate.",
+  "tagline": "estrategia espacial en tiempo real",
+  "howItWorks": [
+    {
+      "title": "Llevá tu escuadra",
+      "text": "Movés pocas unidades, no ejércitos enormes."
+    },
+    {
+      "title": "Cambiá el rol en plena pelea",
+      "text": "El mismo soldado pasa de explorador a francotirador."
+    },
+    {
+      "title": "Pedí apoyo",
+      "text": "Bombardeos, minas, torretas y tropas de refuerzo."
+    }
+  ],
+  "features": [
+    "21 misiones de campaña en tres mundos",
+    "21 operaciones especiales",
+    "Héroes desbloqueados en la versión de computadora",
+    "En español"
+  ],
+  "audience": "Para quien quiere un juego de estrategia sin partidas de dos horas.",
+  "price": "Gratis en Google Play; pago único en Steam.",
+  "priceKind": "freemium",
+  "publisher": "Ironhide Game Studio, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web presenta al estudio como desarrolladores independientes de Uruguay.",
+  "originSource": "https://www.ironhidegames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Iron Marines",
+      "url": "https://www.ironhidegames.com/Games/iron-marines",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/931280/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.ironhidegames.android.ironmarines&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.ironhidegames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

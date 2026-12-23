@@ -1,0 +1,58 @@
+{
+  "slug": "evil-wizard",
+  "status": "published",
+  "name": "Evil Wizard",
+  "platforms": [
+    "windows",
+    "consola"
+  ],
+  "steam": {
+    "id": "1592100"
+  },
+  "category": "juegos",
+  "genre": "rol",
+  "summary": "Rol de acción con humor donde sos el villano: los héroes te sacaron el castillo y tenés que recuperarlo sala por sala.",
+  "tagline": "el villano que quiere recuperar su castillo",
+  "howItWorks": [
+    {
+      "title": "Entrá a tu castillo",
+      "text": "Está lleno de héroes."
+    },
+    {
+      "title": "Recuperá tus poderes",
+      "text": "Fuego, hielo, vacío, rayo y tierra, que además se combinan."
+    },
+    {
+      "title": "Abrí caminos",
+      "text": "Cada habilidad te deja llegar a un lugar nuevo."
+    }
+  ],
+  "features": [
+    "Cinco elementos para combinar",
+    "Jefes con estilos de pelea propios",
+    "Exploración con zonas que se desbloquean",
+    "En español"
+  ],
+  "audience": "Para quien disfruta los juegos de explorar y volver sobre sus pasos.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Rubber Duck Games, según su ficha de Steam",
+  "uruguayBy": "camara-uruguaya",
+  "origin": "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.",
+  "originSource": "https://cavi.uy/",
+  "note": "También salió para PlayStation y Nintendo Switch.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/1592100/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Directorio de CAVI, la cámara uruguaya de videojuegos",
+      "url": "https://cavi.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

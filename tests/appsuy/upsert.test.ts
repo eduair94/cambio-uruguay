@@ -68,4 +68,12 @@ describe("planUpsert", () => {
     }
     expect(doc.history).toHaveLength(20);
   });
+
+  it("lo leído de Steam sigue al juego enlazado: se conserva con el mismo id y se borra si cambia", () => {
+    const game = { ...input(), steam: { id: "246420" } };
+    const steamInfo = { state: "disponible", listPriceUyu: 142 } as unknown as AppUy["steamInfo"];
+    const existing: AppUy = { ...planUpsert(null, game, "2026-12-01T10:00:00Z", "script").doc, steamInfo };
+    expect(planUpsert(existing, { ...game, name: "Otro" }, "2026-12-03T10:00:00Z", "script").doc.steamInfo).toEqual(steamInfo);
+    expect(planUpsert(existing, { ...game, steam: { id: "1" } }, "2026-12-03T10:00:00Z", "script").doc.steamInfo).toBeNull();
+  });
 });

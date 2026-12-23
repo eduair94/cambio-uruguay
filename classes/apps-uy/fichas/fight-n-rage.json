@@ -1,0 +1,60 @@
+{
+  "slug": "fight-n-rage",
+  "status": "published",
+  "name": "Fight’N Rage",
+  "url": "https://www.sebagamesdev.com/",
+  "urlLabel": "Web del estudio",
+  "platforms": [
+    "windows",
+    "consola"
+  ],
+  "steam": {
+    "id": "674520"
+  },
+  "category": "juegos",
+  "genre": "accion",
+  "summary": "Pelea callejera en 2D como las de los arcades de los 90: avanzás a golpes, solo o de a tres, por caminos que cambian según lo que decidís.",
+  "tagline": "pelea callejera como en los arcades de los 90",
+  "howItWorks": [
+    {
+      "title": "Elegí personaje",
+      "text": "Cada uno pelea distinto."
+    },
+    {
+      "title": "Encadená golpes",
+      "text": "Con tres botones: ataque, salto y especial."
+    },
+    {
+      "title": "Elegí el camino",
+      "text": "Hay rutas, escenas y finales distintos."
+    }
+  ],
+  "features": [
+    "Hasta tres jugadores en la misma pantalla",
+    "Varios caminos y finales",
+    "Una partida completa dura menos de una hora",
+    "Simula los monitores viejos",
+    "En español"
+  ],
+  "audience": "Para quien se crió en las maquinitas.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que el estudio es de Uruguay.",
+  "originSource": "https://www.sebagamesdev.com/",
+  "note": "También salió para Nintendo Switch, PlayStation 4 y Xbox One.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web del estudio",
+      "url": "https://www.sebagamesdev.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/674520/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

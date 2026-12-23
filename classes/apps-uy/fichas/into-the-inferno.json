@@ -1,0 +1,64 @@
+{
+  "slug": "into-the-inferno",
+  "status": "published",
+  "name": "Into The Inferno",
+  "url": "https://www.dragondropper.com/",
+  "urlLabel": "Web del estudio",
+  "platforms": [
+    "windows",
+    "linux"
+  ],
+  "steam": {
+    "id": "2462840"
+  },
+  "category": "juegos",
+  "genre": "rol",
+  "summary": "Rol en primera persona de estilo retro: llevás un grupo de aventureros a una mina que arde hace seis años para rescatar a los niños del pueblo.",
+  "tagline": "rol retro en una mina en llamas",
+  "howItWorks": [
+    {
+      "title": "Armá el grupo",
+      "text": "Lo llevás en primera persona."
+    },
+    {
+      "title": "Bajá a la mina",
+      "text": "Antes hay una aldea de orcos y una ciudad de gnolls."
+    },
+    {
+      "title": "Ganá experiencia",
+      "text": "Mejorás al grupo y al equipo para llegar al final."
+    }
+  ],
+  "features": [
+    "Exploración en primera persona",
+    "Cavernas y túneles de azufre",
+    "Tiene una continuación, Crossing The Sands",
+    "En español"
+  ],
+  "audience": "Para quien extraña los juegos de rol de los 90.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Dragon Dropper, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que el estudio es de Uruguay.",
+  "originSource": "https://www.dragondropper.com/about",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web del estudio",
+      "url": "https://www.dragondropper.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/2462840/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.dragondropper.com/about",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

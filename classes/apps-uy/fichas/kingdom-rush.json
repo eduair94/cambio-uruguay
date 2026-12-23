@@ -1,0 +1,76 @@
+{
+  "slug": "kingdom-rush",
+  "status": "published",
+  "name": "Kingdom Rush",
+  "url": "https://www.ironhidegames.com/Games/kingdom-rush",
+  "platforms": [
+    "android",
+    "windows",
+    "mac",
+    "linux",
+    "consola"
+  ],
+  "android": {
+    "id": "com.ironhidegames.android.kingdomrush"
+  },
+  "steam": {
+    "id": "246420"
+  },
+  "category": "juegos",
+  "genre": "estrategia",
+  "summary": "Defensa de torres de fantasía: levantás torres de arqueros, magos, artillería y soldados para frenar oleadas de orcos y trols. Es el juego con el que arrancó la saga, en 2011.",
+  "tagline": "la defensa de torres que empezó la saga",
+  "howItWorks": [
+    {
+      "title": "Elegí dónde construir",
+      "text": "Cada nivel es un camino con lugares fijos para poner torres."
+    },
+    {
+      "title": "Mejorá las torres",
+      "text": "Con el oro de cada oleada subís de nivel y elegís una especialización."
+    },
+    {
+      "title": "Aguantá las oleadas",
+      "text": "Tu héroe, la lluvia de fuego y los refuerzos tapan los huecos."
+    }
+  ],
+  "features": [
+    "Trece héroes incluidos en la versión de computadora",
+    "Cuatro minicampañas y cuatro fases extra",
+    "Desafíos Heroico y de Hierro en cada fase",
+    "Más de 50 logros",
+    "En español"
+  ],
+  "audience": "Para quien quiere estrategia en partidas cortas, nivel por nivel.",
+  "price": "Gratis en Google Play; pago único en Steam.",
+  "priceKind": "freemium",
+  "publisher": "Ironhide Game Studio, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web presenta al estudio como desarrolladores independientes de Uruguay.",
+  "originSource": "https://www.ironhidegames.com/",
+  "note": "También salió para Nintendo Switch y Xbox.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Kingdom Rush",
+      "url": "https://www.ironhidegames.com/Games/kingdom-rush",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/246420/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.ironhidegames.android.kingdomrush&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.ironhidegames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

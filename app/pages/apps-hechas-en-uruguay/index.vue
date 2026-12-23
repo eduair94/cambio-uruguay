@@ -4,10 +4,10 @@ cada proyecto con lo que dice SU PROPIA web (no lo que se dijo de él en Reddit)
 sepa cómo mandar el suyo.
 FIRST VIEWPORT: Migas, título, la respuesta en un párrafo (cuántos, cuáles, de dónde sale la
 lista) y los atajos. Las tarjetas por categoría abajo.
-FORM: Lectura. Lista editorial servida desde la base del app (`hechasenuyapps`, /api/apps-hechas,
-desde el 1/12/2026); cada tarjeta lleva a su ficha (/apps-hechas-en-uruguay/<slug>) con cómo
-funciona y capturas. Todo se dibuja en el servidor. El único elemento interactivo propio es el buzón
-de sugerencias que el sitio ya tiene.
+FORM: Lectura arriba y un directorio abajo. La lista vive en la base del app (`hechasenuyapps`) y desde
+el 23/12/2026 se pide de a una página, buscada y filtrada en el servidor (`AppsHechasDirectory`): con
+56 apps en una sola tira la página medía 45.800 px en el celular. Cada tarjeta lleva a su ficha. Los
+juegos tienen su página, /juegos-hechos-en-uruguay.
 -->
 <template>
   <VContainer class="ah-page py-6 py-md-10">
@@ -29,115 +29,19 @@ de sugerencias que el sitio ya tiene.
         Apps hechas en Uruguay por desarrolladores independientes
       </h1>
       <p class="cu-lead ah-lead">
-        {{ items.length }} apps, webs y herramientas que hacen desarrolladores uruguayos por su
-        cuenta: para saber dónde viene el ómnibus, ver la cartelera de cine, dividir gastos o jugar
-        un rato. Cada una la revisamos en su propia web o en su ficha de tienda; la última revisión
-        fue el {{ verifiedLabel }}.
+        {{ summary.total }} apps, webs y herramientas que hacen desarrolladores uruguayos por su
+        cuenta: para saber dónde viene el ómnibus, ver la cartelera de cine, dividir gastos o llevar
+        un negocio. Cada una la revisamos en su propia web o en su ficha de tienda; la última
+        revisión fue el {{ verifiedLabel }}. Los
+        <NuxtLink :to="localePath(JUEGOS_HECHOS_EN_UY_PATH)"
+          >{{ summary.games }} juegos hechos por uruguayos</NuxtLink
+        >
+        tienen su propia lista.
       </p>
-      <div class="ah-stats">
-        <StatTile
-          label="Proyectos"
-          :value="String(items.length)"
-          :note="`en ${groups.length} categorías`"
-        />
-        <StatTile
-          label="Con app en tienda"
-          :value="String(withStore)"
-          note="Google Play o App Store"
-        />
-        <StatTile label="Última revisión" :value="verifiedShort" note="cada ficha dice su día" />
-      </div>
       <ContentTaskLinks label="En esta página" :items="taskLinks" />
     </header>
 
-    <VAlert v-if="unavailable" type="warning" variant="tonal" class="ah-block">
-      No pudimos cargar la lista en este momento. Probá de nuevo en unos minutos.
-    </VAlert>
-
-    <section
-      v-for="group in groups"
-      :id="group.category.id"
-      :key="group.category.id"
-      class="ah-block"
-      :aria-labelledby="`ah-cat-${group.category.id}`"
-    >
-      <h2 :id="`ah-cat-${group.category.id}`" class="ah-section-title cu-section-title">
-        <VIcon size="26" aria-hidden="true">{{ group.category.icon }}</VIcon>
-        {{ group.category.label }}
-      </h2>
-      <p class="ah-section-intro">{{ group.category.blurb }}</p>
-      <ul class="ah-grid">
-        <li v-for="item in group.items" :key="item.id">
-          <SurfaceCard :id="item.id" stretch padding="compact" class="ah-card">
-            <div class="ah-card__body">
-              <NuxtLink
-                :to="fichaPath(item)"
-                class="ah-card__thumb"
-                :class="{ 'ah-card__thumb--icon': !thumbOf(item) }"
-                tabindex="-1"
-                aria-hidden="true"
-              >
-                <img
-                  v-if="thumbOf(item)"
-                  class="cu-cover"
-                  :src="thumbOf(item)!.src"
-                  alt=""
-                  :width="thumbOf(item)!.w"
-                  :height="thumbOf(item)!.h"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <UsefulAppsIcon v-else :name="item.name" :size="48" />
-              </NuxtLink>
-              <div class="ah-card__title">
-                <h3 class="ah-card__name" translate="no">
-                  <NuxtLink :to="fichaPath(item)">{{ item.name }}</NuxtLink>
-                </h3>
-                <p class="ah-card__facts">{{ factsOf(item) }}</p>
-              </div>
-              <p class="ah-card__what">{{ item.what }}</p>
-            </div>
-
-            <template #footer>
-              <div class="ah-card__actions">
-                <VBtn
-                  :to="fichaPath(item)"
-                  color="primary"
-                  variant="tonal"
-                  :aria-label="`Cómo funciona ${item.name}`"
-                >
-                  Cómo funciona
-                </VBtn>
-                <VBtn
-                  v-for="link in linksOf(item).site"
-                  :key="link.href"
-                  :href="link.href"
-                  target="_blank"
-                  rel="noopener"
-                  color="primary"
-                  variant="text"
-                  :icon="link.icon"
-                  :title="link.label"
-                  :aria-label="link.ariaLabel"
-                />
-                <VBtn
-                  v-for="link in linksOf(item).stores"
-                  :key="link.href"
-                  :href="link.href"
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  color="primary"
-                  variant="text"
-                  :icon="link.icon"
-                  :title="link.label"
-                  :aria-label="link.ariaLabel"
-                />
-              </div>
-            </template>
-          </SurfaceCard>
-        </li>
-      </ul>
-    </section>
+    <AppsHechasDirectory :directory="directory" class="ah-block" />
 
     <section id="oficiales" class="ah-block" aria-labelledby="ah-oficiales-title">
       <h2 id="ah-oficiales-title" class="ah-section-title cu-section-title">
@@ -154,24 +58,7 @@ de sugerencias que el sitio ya tiene.
       </p>
     </section>
 
-    <section id="manda-tu-app" class="ah-block" aria-labelledby="ah-manda-title">
-      <h2 id="ah-manda-title" class="ah-section-title cu-section-title">
-        <VIcon size="26" aria-hidden="true">mdi-send-outline</VIcon>
-        ¿Hiciste una app o una web? Mandala
-      </h2>
-      <p class="ah-section-intro">
-        Escribinos el nombre, el enlace a su web o a su ficha de tienda y qué hace en una frase. La
-        revisamos en su propia web y, si encaja, la sumamos con lo que dice ella; no se cobra nada
-        por aparecer.
-      </p>
-      <SurfaceCard class="ah-form">
-        <FeedbackForm embedded lock-kind initial-kind="suggestion" anchor-id="enviar-app" />
-      </SurfaceCard>
-      <p class="ah-section-intro">
-        ¿Preferís otro canal? Está el
-        <NuxtLink :to="localePath('/contacto') + '#sugerencias'">buzón de contacto</NuxtLink>.
-      </p>
-    </section>
+    <AppsHechasSubmit title="¿Hiciste una app o una web? Mandala" class="ah-block" />
 
     <section id="metodo" class="ah-block" aria-labelledby="ah-metodo-title">
       <h2 id="ah-metodo-title" class="ah-section-title cu-section-title">
@@ -192,10 +79,10 @@ de sugerencias que el sitio ya tiene.
           si el proyecto lo publica.
         </li>
         <li>
-          «Hecho en Uruguay», en cada ficha, dice de dónde sale: con lo que dice la fuente: si el
-          proyecto dice que lo hacen uruguayos, si sus términos o su ficha de tienda lo ubican acá,
-          si su web está hecha para el mercado uruguayo sin decir quién la hace, o si su web no dice
-          nada y llegó porque su autor lo compartió en una comunidad uruguaya de Reddit.
+          «Hecho en Uruguay», en cada ficha, dice de dónde sale ese dato: si el proyecto dice que lo
+          hacen uruguayos, si sus términos o su ficha de tienda lo ubican acá, si su web está hecha
+          para el mercado uruguayo sin decir quién la hace, o si su web no dice nada y llegó porque
+          su autor lo compartió en una comunidad uruguaya de Reddit.
         </li>
         <li>
           Quedó afuera lo que todavía no está publicado y lo que no se pudo identificar con certeza.
@@ -219,17 +106,8 @@ de sugerencias que el sitio ya tiene.
 </template>
 
 <script setup lang="ts">
-import {
-  HECHAS_EN_UY_THREAD,
-  type HechaEnUy,
-  type HechaEnUyPublic,
-  hechasEnUyByCategory,
-  hechasEnUyFaq,
-  hechasEnUyFacts,
-  hechasEnUyLinks,
-  hechasEnUyVerifiedAt,
-  hechasEnUyWithStore,
-} from '~/utils/appsHechasEnUruguay'
+import { HECHAS_EN_UY_THREAD, JUEGOS_HECHOS_EN_UY_PATH } from '~/utils/appsHechasEnUruguay'
+import { APPS_HECHAS_FILTERS, appsHechasFaq } from '~/utils/appsHechasDirectory'
 import { usefulAppsLongDate } from '~/utils/usefulAppsStores'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
@@ -240,46 +118,32 @@ const canonicalUrl = 'https://cambio-uruguay.com/apps-hechas-en-uruguay'
 
 // La lista viene de la base (/api/apps-hechas). Sin base y sin snapshot del proceso: lista vacía con
 // `unavailable`, la página lo dice y esa respuesta no se indexa.
-const { data } = await useFetch<{ items: HechaEnUyPublic[]; unavailable: boolean }>(
-  '/api/apps-hechas',
-  { key: 'apps-hechas', default: () => ({ items: [], unavailable: false }) }
-)
-const items = computed(() => data.value?.items ?? [])
-const unavailable = computed(() => Boolean(data.value?.unavailable))
+const directory = useAppsHechasDirectory('apps')
+await directory.ready
+const summary = computed(() => directory.payload.value.summary)
+const unavailable = computed(() => directory.payload.value.unavailable)
+const isView = directory.isView
 
-const groups = computed(() => hechasEnUyByCategory(items.value))
-const withStore = computed(() => hechasEnUyWithStore(items.value))
 const verifiedLabel = computed(() =>
-  items.value.length ? usefulAppsLongDate(hechasEnUyVerifiedAt(items.value)) : ''
+  summary.value.verifiedAt ? usefulAppsLongDate(summary.value.verifiedAt) : ''
 )
-const verifiedShort = computed(() => verifiedLabel.value.replace(/ de \d{4}$/, ''))
 const threadLabel = usefulAppsLongDate(HECHAS_EN_UY_THREAD.date)
-const linksById = computed(() => new Map(items.value.map(item => [item.id, hechasEnUyLinks(item)])))
-const faqItems = computed(() => hechasEnUyFaq(items.value))
+const faqItems = computed(() => appsHechasFaq(summary.value))
 // El hilo se cita como fuente: sin nofollow, igual que los proyectos (sólo noopener).
 const threadLink = { href: HECHAS_EN_UY_THREAD.url, target: '_blank', rel: 'noopener' }
 
-function linksOf(item: HechaEnUy) {
-  return linksById.value.get(item.id) ?? hechasEnUyLinks(item)
-}
-
-function fichaPath(item: HechaEnUy): string {
-  return localePath(`${BASE_PATH}/${item.id}`)
-}
-
-const factsOf = hechasEnUyFacts
-
-function thumbOf(item: HechaEnUyPublic) {
-  return item.shots.find(shot => shot.kind === 'desktop') ?? null
-}
-
-// Un atajo por categoría con apps: la lista ya no entra en una pantalla.
+// Atajos a las categorías con más apps (las demás están en el filtro): abren la lista ya filtrada.
+const TASK_CATEGORIES = 4
 const taskLinks = computed(() => [
-  ...groups.value.map(({ category }) => ({
-    label: category.label,
-    to: `${localePath(BASE_PATH)}#${category.id}`,
-  })),
-  { label: 'Mandá la tuya', to: localePath(BASE_PATH) + '#manda-tu-app' },
+  ...[...summary.value.groups]
+    .sort((a, b) => b.total - a.total)
+    .slice(0, TASK_CATEGORIES)
+    .map(({ id }) => ({
+      label: APPS_HECHAS_FILTERS.apps[0]!.options.find(option => option.id === id)?.label ?? id,
+      to: `${localePath(BASE_PATH)}?tema=${id}#lista`,
+    })),
+  { label: 'Juegos', to: localePath(JUEGOS_HECHOS_EN_UY_PATH) },
+  { label: 'Mandá la tuya', to: `${localePath(BASE_PATH)}#manda-tu-app` },
   { label: 'Las apps oficiales', to: localePath('/apps-utiles-uruguay') },
 ])
 
@@ -298,7 +162,7 @@ defineOgImageComponent('Cambio', {
 
 useSeoMeta({
   title: () => `${title} | Cambio Uruguay`,
-  robots: () => (unavailable.value ? 'noindex, follow' : ROBOTS_INDEXABLE),
+  robots: () => (unavailable.value || isView.value ? 'noindex, follow' : ROBOTS_INDEXABLE),
   description,
   ogTitle: title,
   ogDescription: description,
@@ -339,8 +203,8 @@ useHead(() => ({
           {
             '@type': 'ItemList',
             name: 'Apps hechas en Uruguay',
-            numberOfItems: items.value.length,
-            itemListElement: items.value.map((item, index) => ({
+            numberOfItems: summary.value.total,
+            itemListElement: summary.value.index.map((item, index) => ({
               '@type': 'ListItem',
               position: index + 1,
               name: item.name,
@@ -380,13 +244,6 @@ useHead(() => ({
 .ah-steps a {
   color: rgb(var(--v-theme-link));
 }
-.ah-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: 16px;
-  max-width: 720px;
-  margin-bottom: 24px;
-}
 .ah-block {
   margin-top: var(--cu-section-gap);
   /* Las anclas de los atajos: que el encabezado fijo no tape el título. */
@@ -405,92 +262,6 @@ useHead(() => ({
   max-width: 72ch;
   margin-top: 12px;
   line-height: 1.6;
-}
-.ah-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.ah-grid > li {
-  min-width: 0;
-}
-.ah-grid > :deep(.google-auto-placed) {
-  grid-column: 1 / -1;
-}
-.ah-card {
-  scroll-margin-top: 84px;
-}
-/* En el teléfono la captura va chica al costado del nombre: con decenas de apps, una captura entera
-   por tarjeta dejaba la página en 45.000 px. Desde 600 px va arriba, a lo ancho. */
-.ah-card__body {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 8px 12px;
-  align-items: center;
-}
-.ah-card__thumb {
-  display: block;
-  overflow: hidden;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
-  aspect-ratio: 16 / 10;
-}
-.ah-card__thumb img {
-  object-position: top center;
-}
-.ah-card__thumb--icon {
-  display: grid;
-  place-items: center;
-}
-.ah-card__title {
-  min-width: 0;
-}
-.ah-card__name {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-.ah-card__name a {
-  color: inherit;
-}
-.ah-card__facts {
-  margin: 2px 0 0;
-  font-size: 0.8rem;
-  line-height: 1.45;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.ah-card__what {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-.ah-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-}
-.ah-card__actions .v-btn {
-  min-height: 44px;
-}
-@media (min-width: 600px) {
-  .ah-grid {
-    grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
-    gap: 16px;
-  }
-  .ah-card__body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.ah-form {
-  max-width: 720px;
-  margin-top: 16px;
 }
 .ah-steps {
   max-width: 72ch;

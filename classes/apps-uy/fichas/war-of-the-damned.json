@@ -1,0 +1,62 @@
+{
+  "slug": "war-of-the-damned",
+  "status": "published",
+  "name": "War of the Damned",
+  "url": "https://warofthedamned.com/",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "4535380"
+  },
+  "category": "juegos",
+  "genre": "rol",
+  "summary": "Una mesa de rol virtual con mundo propio de fantasía oscura: el juego hace las cuentas de dados y daños, y el director arma sus campañas con mapas y miniaturas.",
+  "tagline": "una mesa de rol virtual con mundo propio",
+  "howItWorks": [
+    {
+      "title": "Creá o sumate a una campaña",
+      "text": "El director la divide en escenas con sus mapas."
+    },
+    {
+      "title": "Movés tu miniatura",
+      "text": "Los combates van por turnos, con puntos de acción."
+    },
+    {
+      "title": "El juego calcula",
+      "text": "Resuelve las tiradas, los daños y el desgaste del equipo."
+    }
+  ],
+  "features": [
+    "Sistema de dados automatizado",
+    "24 tipos de enemigos",
+    "Admite imágenes y modelos 3D propios",
+    "En español"
+  ],
+  "audience": "Para grupos que juegan rol a distancia.",
+  "price": "Gratis en Steam; dirigir más de una campaña pide un paquete pago.",
+  "priceKind": "freemium",
+  "publisher": "Coki Studio, según su ficha de Steam",
+  "uruguayBy": "camara-uruguaya",
+  "origin": "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.",
+  "originSource": "https://cavi.uy/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de War of the Damned",
+      "url": "https://warofthedamned.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/4535380/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Directorio de CAVI, la cámara uruguaya de videojuegos",
+      "url": "https://cavi.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

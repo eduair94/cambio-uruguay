@@ -1,0 +1,49 @@
+{
+  "slug": "the-beekeeper",
+  "status": "published",
+  "name": "The Beekeeper",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "4476350"
+  },
+  "category": "juegos",
+  "genre": "ingenio",
+  "summary": "Rompecabezas con colmenas: las ponés en una grilla de hexágonos para que lleguen a las flores antes de que se mueran, y nunca alcanzan para todas.",
+  "tagline": "un rompecabezas de colmenas y flores",
+  "howItWorks": [
+    {
+      "title": "Mirá las flores",
+      "text": "Algunas se mueren más rápido que otras."
+    },
+    {
+      "title": "Poné las colmenas",
+      "text": "Cubren según la distancia y tienen un límite."
+    },
+    {
+      "title": "Usá la pausa",
+      "text": "Hay una sola por mapa."
+    }
+  ],
+  "features": [
+    "Mapas de 30 a 90 segundos",
+    "Una única pausa táctica por mapa",
+    "En español"
+  ],
+  "audience": "Para quien disfruta optimizar bajo presión.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "ResilientLogic Games, según su ficha de Steam",
+  "uruguayBy": "hilo",
+  "origin": "Su ficha de Steam no dice de dónde es; quien lo hizo lo presentó en r/CharruaDevs.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/4476350/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

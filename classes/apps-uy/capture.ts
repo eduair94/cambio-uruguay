@@ -40,15 +40,25 @@ export const APPS_UY_MISSING_SHOTS_DAYS = 30;
  * Una ficha nueva sin captura se fotografía en el deploy que la carga, no el martes siguiente. Las de
  * más de 30 días esperan al semanal: una web que siempre bloquea a Chrome no lo relanza en cada deploy.
  */
-export function lacksShots(app: Pick<AppUy, "shots" | "listedAt">, now: Date): boolean {
+export function lacksShots(app: Pick<AppUy, "shots" | "listedAt" | "steam">, now: Date): boolean {
+  if (app.steam) return false;
   const kinds = new Set((app.shots ?? []).map(s => s.kind));
   if (kinds.has("desktop") && kinds.has("mobile")) return false;
   const age = now.getTime() - Date.parse(app.listedAt);
   return Number.isFinite(age) && age <= APPS_UY_MISSING_SHOTS_DAYS * DAY_MS;
 }
 
-/** Hace falta capturar: no hay captura, tiene más de 30 días o la web cambió de `<title>`. */
-export function needsCapture(app: Pick<AppUy, "shots">, kind: AppUyShotKind, siteTitle: string | null, now: Date): boolean {
+/**
+ * Hace falta capturar: no hay captura, tiene más de 30 días o la web cambió de `<title>`. Un juego con ficha
+ * en Steam nunca: su imagen es la portada y las capturas que publicó el estudio (classes/apps-uy/steam.ts).
+ */
+export function needsCapture(
+  app: Pick<AppUy, "shots" | "steam">,
+  kind: AppUyShotKind,
+  siteTitle: string | null,
+  now: Date,
+): boolean {
+  if (app.steam) return false;
   const shot = app.shots.find(s => s.kind === kind);
   if (!shot) return true;
   const age = now.getTime() - Date.parse(shot.capturedAt);

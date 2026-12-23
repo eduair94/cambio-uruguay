@@ -15,7 +15,9 @@ const AppUySchema = new Schema<AppUyDoc>(
     platforms: { type: [String], default: [] },
     android: { type: Schema.Types.Mixed, default: undefined },
     ios: { type: Schema.Types.Mixed, default: undefined },
+    steam: { type: Schema.Types.Mixed, default: undefined },
     category: { type: String, required: true },
+    genre: { type: String, default: undefined },
     summary: { type: String, required: true },
     tagline: { type: String, required: true },
     howItWorks: { type: [Schema.Types.Mixed], default: [] },
@@ -35,6 +37,7 @@ const AppUySchema = new Schema<AppUyDoc>(
     updatedAt: { type: String, required: true },
     shots: { type: [Schema.Types.Mixed], default: [] },
     health: { type: Schema.Types.Mixed, default: null },
+    steamInfo: { type: Schema.Types.Mixed, default: null },
     history: { type: [Schema.Types.Mixed], default: [] },
   },
   { collection: 'hechasenuyapps', versionKey: false }

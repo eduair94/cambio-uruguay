@@ -1,7 +1,10 @@
-// Lectura de `hechasenuyapps` para /apps-hechas-en-uruguay y sus fichas. Proyección CAMPO POR CAMPO
-// (nunca el documento entero: `history` y la salud cruda no salen), un snapshot en memoria del proceso
-// para cuando Mongo no contesta, y la normalización del slug que comparten API y página.
+// Lectura de `hechasenuyapps` para /apps-hechas-en-uruguay, /juegos-hechos-en-uruguay y sus fichas.
+// Proyección CAMPO POR CAMPO (nunca el documento entero: `history` y la salud cruda no salen), un
+// snapshot en memoria del proceso para cuando Mongo no contesta, y la normalización del slug que
+// comparten API y página.
 import type { AppUyDoc, HechaEnUyPublic, HechaEnUyShot } from '../../utils/appsHechasEnUruguay'
+import { AppUyModel } from '../models/AppUy'
+import { connectDb } from './db'
 
 /** Con más de 14 días caída: aviso, fuera del sitemap y noindex (classes/apps-uy/capture.ts). */
 export const APPS_HECHAS_STALE_DAYS = 14
@@ -65,27 +68,52 @@ export function toPublicApp(doc: AppUyDoc, now: number = Date.now()): HechaEnUyP
   if (doc.publisher) out.publisher = doc.publisher
   if (doc.originSource) out.originSource = doc.originSource
   if (doc.note) out.note = doc.note
+  if (doc.steam?.id) out.steam = { id: doc.steam.id }
+  if (doc.genre) out.genre = doc.genre
+  if (doc.steamInfo) {
+    const info = doc.steamInfo
+    out.steamInfo = {
+      state: info.state,
+      releaseDate: info.releaseDate ?? null,
+      releasePrecision: info.releasePrecision ?? null,
+      isFree: Boolean(info.isFree),
+      listPriceUyu: info.listPriceUyu ?? null,
+      coverUrl: info.coverUrl ?? null,
+      screenshots: [...(info.screenshots ?? [])],
+      reviews: info.reviews
+        ? { count: info.reviews.count, percentPositive: info.reviews.percentPositive }
+        : null,
+      checkedAt: info.checkedAt,
+    }
+  }
   return out
 }
 
 /** Lo que la lista proyecta de Mongo: todo menos `history` (los bytes de las capturas viven aparte). */
 export const APPS_HECHAS_PROJECTION = { _id: 0, history: 0 } as const
 
+/** Cada página de la lista y cada ficha leen la misma colección: una lectura por minuto alcanza. */
+export const APPS_HECHAS_TTL_MS = 60_000
+
 let snapshot: HechaEnUyPublic[] | null = null
+let readAt = 0
 
 /**
- * Las fichas publicadas, ordenadas por nombre. Si Mongo falla sirve el último snapshot de este
- * proceso; sin snapshot (arranque en frío) devuelve `[]` con `unavailable: true` y la página lo dice.
+ * Las fichas publicadas, ordenadas por nombre, releídas como mucho una vez por minuto. Si Mongo
+ * falla sirve el último snapshot de este proceso; sin snapshot (arranque en frío) devuelve `[]` con `unavailable: true` y la página lo dice.
  */
 export async function loadPublishedApps(
-  fetchDocs: () => Promise<AppUyDoc[]>
+  fetchDocs: () => Promise<AppUyDoc[]>,
+  now: number = Date.now()
 ): Promise<{ items: HechaEnUyPublic[]; unavailable: boolean }> {
+  if (snapshot && now - readAt < APPS_HECHAS_TTL_MS) return { items: snapshot, unavailable: false }
   try {
     const docs = await fetchDocs()
     const items = docs
       .map(doc => toPublicApp(doc))
       .sort((a, b) => a.name.localeCompare(b.name, 'es'))
     snapshot = items
+    readAt = now
     return { items, unavailable: false }
   } catch (error) {
     console.warn('[apps-hechas] Mongo no contestó:', (error as Error).message)
@@ -97,4 +125,15 @@ export async function loadPublishedApps(
 /** Sólo para tests. */
 export function resetAppsHechasSnapshot(): void {
   snapshot = null
+  readAt = 0
+}
+
+/** Las fichas publicadas de la base del app, por el caché de arriba. */
+export function readPublishedApps() {
+  return loadPublishedApps(async () => {
+    await connectDb()
+    return AppUyModel.find({ status: 'published' }, APPS_HECHAS_PROJECTION)
+      .maxTimeMS(5000)
+      .lean<AppUyDoc[]>()
+  })
 }

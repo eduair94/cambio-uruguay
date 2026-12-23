@@ -1,0 +1,64 @@
+{
+  "slug": "legends-of-kingdom-rush",
+  "status": "published",
+  "name": "Legends of Kingdom Rush",
+  "url": "https://www.ironhidegames.com/Games/legends-of-kingdom-rush",
+  "platforms": [
+    "windows",
+    "mac"
+  ],
+  "steam": {
+    "id": "1904860"
+  },
+  "category": "juegos",
+  "genre": "rol",
+  "summary": "Juego de rol en el mundo de Kingdom Rush: en vez de torres, llevás un grupo de héroes que pelea por turnos sobre una cuadrícula de hexágonos.",
+  "tagline": "rol por turnos en el mundo de Kingdom Rush",
+  "howItWorks": [
+    {
+      "title": "Armá el grupo",
+      "text": "Un héroe legendario y compañeros con habilidades distintas."
+    },
+    {
+      "title": "Recorré el mapa",
+      "text": "Los eventos te hacen elegir y tienen consecuencias."
+    },
+    {
+      "title": "Peleá por turnos",
+      "text": "Movés a cada uno por los hexágonos para aprovechar lo que sabe hacer."
+    }
+  ],
+  "features": [
+    "Seis héroes legendarios y 12 compañeros",
+    "Más de 100 eventos narrativos",
+    "Desafíos diarios y tabla semanal",
+    "Modo arena",
+    "En español"
+  ],
+  "audience": "Para quien prefiere pensar cada turno antes que reaccionar.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Ironhide Game Studio, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web presenta al estudio como desarrolladores independientes de Uruguay.",
+  "originSource": "https://www.ironhidegames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Legends of Kingdom Rush",
+      "url": "https://www.ironhidegames.com/Games/legends-of-kingdom-rush",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/1904860/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.ironhidegames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

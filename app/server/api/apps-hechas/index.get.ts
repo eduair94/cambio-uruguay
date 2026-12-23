@@ -1,25 +1,23 @@
-// La lista de /apps-hechas-en-uruguay: las fichas publicadas de `hechasenuyapps`, campo por campo.
-// Sin base: el último snapshot del proceso o `{ items: [], unavailable: true }`, nunca un 500.
-import { AppUyModel } from '../../models/AppUy'
-import { connectDb } from '../../utils/db'
-import { APPS_HECHAS_PROJECTION, loadPublishedApps } from '../../utils/appsHechas'
-import type { AppUyDoc, HechaEnUyPublic } from '../../../utils/appsHechasEnUruguay'
+// Una página de /apps-hechas-en-uruguay (`coleccion=apps`) o de /juegos-hechos-en-uruguay
+// (`coleccion=juegos`): buscada, filtrada y ordenada acá, con los conteos de cada filtro y el resumen
+// de la lista entera. Sin base: el último snapshot del proceso o una lista vacía marcada como
+// `unavailable`, nunca un 500.
+import { readPublishedApps } from '../../utils/appsHechas'
+import {
+  type AppsHechasResponse,
+  appsHechasList,
+  appsHechasNormalizeQuery,
+  appsHechasScope,
+} from '../../../utils/appsHechasDirectory'
 
-export default defineEventHandler(
-  async (event): Promise<{ items: HechaEnUyPublic[]; unavailable: boolean }> => {
-    const result = await loadPublishedApps(async () => {
-      await connectDb()
-      return AppUyModel.find({ status: 'published' }, APPS_HECHAS_PROJECTION)
-        .maxTimeMS(5000)
-        .lean<AppUyDoc[]>()
-    })
-    setResponseHeader(
-      event,
-      'cache-control',
-      result.unavailable
-        ? 'no-store'
-        : 'public, max-age=300, s-maxage=600, stale-while-revalidate=86400'
-    )
-    return result
-  }
-)
+export default defineEventHandler(async (event): Promise<AppsHechasResponse> => {
+  const raw = getQuery(event)
+  const scope = appsHechasScope(raw.coleccion)
+  const { items, unavailable } = await readPublishedApps()
+  setResponseHeader(
+    event,
+    'cache-control',
+    unavailable ? 'no-store' : 'public, max-age=300, s-maxage=600, stale-while-revalidate=86400'
+  )
+  return appsHechasList(items, scope, appsHechasNormalizeQuery(scope, raw), unavailable)
+})

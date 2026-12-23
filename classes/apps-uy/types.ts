@@ -16,11 +16,31 @@ export const APPS_UY_CATEGORIES = [
 ] as const;
 export type AppUyCategory = (typeof APPS_UY_CATEGORIES)[number];
 
-export const APPS_UY_PLATFORMS = ["web", "android", "ios", "api", "biblioteca"] as const;
+export const APPS_UY_PLATFORMS = ["web", "android", "ios", "windows", "mac", "linux", "consola", "api", "biblioteca"] as const;
 export type AppUyPlatform = (typeof APPS_UY_PLATFORMS)[number];
 
+/** El género de un juego (sólo la categoría «juegos»): el filtro de /juegos-hechos-en-uruguay. */
+export const APPS_UY_GENRES = [
+  "estrategia",
+  "accion",
+  "rol",
+  "terror",
+  "aventura",
+  "deporte",
+  "cartas",
+  "ingenio",
+  "simulacion",
+] as const;
+export type AppUyGenre = (typeof APPS_UY_GENRES)[number];
+
 /** De dónde sale lo de "hecho en Uruguay", de más fuerte a más débil (ver app/utils/appsHechasEnUruguay.ts). */
-export const APPS_UY_ORIGINS = ["hecha-por-uruguayos", "domicilio-en-uruguay", "para-uruguay", "hilo"] as const;
+export const APPS_UY_ORIGINS = [
+  "hecha-por-uruguayos",
+  "domicilio-en-uruguay",
+  "camara-uruguaya",
+  "para-uruguay",
+  "hilo",
+] as const;
 export type AppUyOrigin = (typeof APPS_UY_ORIGINS)[number];
 
 export const APPS_UY_PRICE_KINDS = ["gratis", "pago", "freemium", "codigo-abierto"] as const;
@@ -63,6 +83,23 @@ export interface AppUyHealth {
   downSince: string | null;
 }
 
+export type AppUySteamState = "disponible" | "acceso-anticipado" | "proximamente";
+
+/** Lo que el job lee de Steam (classes/apps-uy/steam.ts); el contenido de la ficha no depende de esto. */
+export interface AppUySteamInfo {
+  state: AppUySteamState;
+  /** YYYY-MM-DD; en un juego que no salió, sólo si el estudio anunció fecha. */
+  releaseDate: string | null;
+  releasePrecision: "dia" | "mes" | "trimestre" | "anio" | null;
+  isFree: boolean;
+  /** En pesos uruguayos, sin rebajas. null = gratis o todavía sin precio. */
+  listPriceUyu: number | null;
+  coverUrl: string | null;
+  screenshots: string[];
+  reviews: { count: number; percentPositive: number } | null;
+  checkedAt: string;
+}
+
 export interface AppUyHistoryEntry {
   at: string;
   by: string;
@@ -80,7 +117,11 @@ export interface AppUyInput {
   platforms: AppUyPlatform[];
   android?: { id: string };
   ios?: { id: string };
+  /** Id numérico de la ficha de Steam. */
+  steam?: { id: string };
   category: AppUyCategory;
+  /** Obligatorio en «juegos» y sólo ahí. */
+  genre?: AppUyGenre;
   /** Qué hace, en una o dos frases (el `what` de la tarjeta). */
   summary: string;
   tagline: string;
@@ -104,6 +145,7 @@ export interface AppUy extends AppUyInput {
   updatedAt: string;
   shots: AppUyShotMeta[];
   health: AppUyHealth;
+  steamInfo?: AppUySteamInfo | null;
   history: AppUyHistoryEntry[];
 }
 

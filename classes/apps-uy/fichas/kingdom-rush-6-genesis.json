@@ -1,0 +1,73 @@
+{
+  "slug": "kingdom-rush-6-genesis",
+  "status": "published",
+  "name": "Kingdom Rush 6: Genesis",
+  "url": "https://www.ironhidegames.com/Games/kingdom-rush-genesis",
+  "platforms": [
+    "android",
+    "windows",
+    "mac"
+  ],
+  "android": {
+    "id": "com.ironhidegames.android.kingdomrush6.genesis"
+  },
+  "steam": {
+    "id": "4259190"
+  },
+  "category": "juegos",
+  "genre": "estrategia",
+  "summary": "La entrega de 2026 viaja en el tiempo a las tierras del primer Kingdom Rush para frenar al joven Vez’nan antes de que se convierta en villano.",
+  "tagline": "la entrega que vuelve al principio de la saga",
+  "howItWorks": [
+    {
+      "title": "Armá el equipo",
+      "text": "Combinás entre 12 héroes, 15 torres y nueve hechizos."
+    },
+    {
+      "title": "Jugá la campaña",
+      "text": "Son 18 niveles hechos a mano en tres paisajes."
+    },
+    {
+      "title": "Repetí con otras reglas",
+      "text": "Cada etapa abre cinco modos; uno te deja sólo el arsenal original de 2011."
+    }
+  ],
+  "features": [
+    "18 niveles de campaña",
+    "Cinco modos de juego por etapa",
+    "Más de 40 enemigos y seis jefes",
+    "12 héroes, 15 torres y nueve hechizos",
+    "En español"
+  ],
+  "audience": "Para quien jugó al primero y para quien llega nuevo a la saga.",
+  "price": "De pago en Steam y en Google Play.",
+  "priceKind": "pago",
+  "publisher": "Ironhide Game Studio, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web presenta al estudio como desarrolladores independientes de Uruguay.",
+  "originSource": "https://www.ironhidegames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Kingdom Rush 6: Genesis",
+      "url": "https://www.ironhidegames.com/Games/kingdom-rush-genesis",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/4259190/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.ironhidegames.android.kingdomrush6.genesis&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.ironhidegames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

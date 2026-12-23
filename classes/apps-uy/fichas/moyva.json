@@ -1,0 +1,70 @@
+{
+  "slug": "moyva",
+  "status": "published",
+  "name": "Moyva: Financial Tycoon",
+  "url": "https://www.moyvainc.com/",
+  "platforms": [
+    "android",
+    "ios"
+  ],
+  "android": {
+    "id": "com.TotemGames.Moyva"
+  },
+  "ios": {
+    "id": "6754467542"
+  },
+  "category": "juegos",
+  "genre": "simulacion",
+  "summary": "Juego para aprender finanzas personales: administrás un presupuesto, invertís en bonos y acciones y ves cómo crece o se achica tu patrimonio.",
+  "tagline": "para aprender a manejar la plata jugando",
+  "howItWorks": [
+    {
+      "title": "Organizá tu tiempo",
+      "text": "Trabajar, estudiar o descansar cambia tus ingresos."
+    },
+    {
+      "title": "Manejá la plata",
+      "text": "Depositás, retirás, invertís y gastás."
+    },
+    {
+      "title": "Resolvé imprevistos",
+      "text": "Aparecen gastos y oportunidades como en la vida real."
+    }
+  ],
+  "features": [
+    "Bonos, acciones, depósitos y presupuesto",
+    "Minijuegos de palabras",
+    "En español"
+  ],
+  "audience": "Para quien quiere entender cómo funciona una inversión sin arriesgar plata.",
+  "price": "Gratis en las tiendas.",
+  "priceKind": "gratis",
+  "publisher": "Totem Games, según su ficha de Google Play",
+  "uruguayBy": "camara-uruguaya",
+  "origin": "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.",
+  "originSource": "https://cavi.uy/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Moyva: Financial Tycoon",
+      "url": "https://www.moyvainc.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.TotemGames.Moyva&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en el App Store",
+      "url": "https://apps.apple.com/uy/app/id6754467542",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Directorio de CAVI, la cámara uruguaya de videojuegos",
+      "url": "https://cavi.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

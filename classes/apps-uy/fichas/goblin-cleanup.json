@@ -1,0 +1,50 @@
+{
+  "slug": "goblin-cleanup",
+  "status": "published",
+  "name": "Goblin Cleanup",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "2748340"
+  },
+  "category": "juegos",
+  "genre": "simulacion",
+  "summary": "Sos el goblin que limpia la mazmorra después de que pasan los héroes: fregás sangre, acomodás los muebles, rearmás las trampas y alimentás a los monstruos.",
+  "tagline": "para limpiar mazmorras después de los héroes",
+  "howItWorks": [
+    {
+      "title": "Limpiá",
+      "text": "Sangre, restos y todo lo que quedó tirado."
+    },
+    {
+      "title": "Dejá todo en su lugar",
+      "text": "Los objetos y las trampas vuelven a su posición."
+    },
+    {
+      "title": "Cuidate",
+      "text": "Algunas trampas siguen armadas y los monstruos tienen hambre."
+    }
+  ],
+  "features": [
+    "Solo o hasta cuatro personas en línea",
+    "Herramientas raras: un trapeador de slime y un mímico",
+    "En español"
+  ],
+  "audience": "Para jugar con amigos y reírse del desastre.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Crisalu Games, según su ficha de Steam",
+  "uruguayBy": "hilo",
+  "origin": "Su ficha de Steam no dice de dónde es; quien lo hizo lo presentó en r/CharruaDevs.",
+  "note": "Lo publica la editora Team17.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/2748340/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

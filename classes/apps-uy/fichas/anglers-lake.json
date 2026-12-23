@@ -1,0 +1,57 @@
+{
+  "slug": "anglers-lake",
+  "status": "published",
+  "name": "Angler’s Lake",
+  "platforms": [
+    "windows",
+    "linux"
+  ],
+  "steam": {
+    "id": "4452440"
+  },
+  "category": "juegos",
+  "genre": "simulacion",
+  "summary": "Juego de pesca tranquilo, de sesiones cortas: tirás la línea en un lago, juntás fichas y mejorás el equipo.",
+  "tagline": "para pescar tranquilo en un lago",
+  "howItWorks": [
+    {
+      "title": "Tirá la línea",
+      "text": "La mecánica se aprende en el primer pique."
+    },
+    {
+      "title": "Sacá peces",
+      "text": "Los hay comunes, raros y épicos."
+    },
+    {
+      "title": "Mejorá el equipo",
+      "text": "Las fichas de cada sesión compran mejores cañas."
+    }
+  ],
+  "features": [
+    "Sesiones cortas",
+    "Torneos y eventos de temporada",
+    "Tabla de posiciones en línea",
+    "En español"
+  ],
+  "audience": "Para bajar un cambio diez minutos.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Great Oak Games, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web ubica al estudio en Montevideo, Uruguay.",
+  "originSource": "https://greatoak.gg/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/4452440/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://greatoak.gg/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

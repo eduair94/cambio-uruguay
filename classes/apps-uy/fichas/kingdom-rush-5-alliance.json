@@ -1,0 +1,72 @@
+{
+  "slug": "kingdom-rush-5-alliance",
+  "status": "published",
+  "name": "Kingdom Rush 5: Alliance",
+  "url": "https://www.ironhidegames.com/Games/kingdom-rush-alliance",
+  "platforms": [
+    "android",
+    "windows",
+    "mac"
+  ],
+  "android": {
+    "id": "com.ironhidegames.android.kingdomrush.alliance"
+  },
+  "steam": {
+    "id": "2849080"
+  },
+  "category": "juegos",
+  "genre": "estrategia",
+  "summary": "La quinta entrega junta a los guerreros de Linirea con el Ejército Oscuro contra un enemigo común. La novedad es que llevás dos héroes a cada batalla.",
+  "tagline": "la defensa de torres con dos héroes a la vez",
+  "howItWorks": [
+    {
+      "title": "Elegí a los dos héroes",
+      "text": "Hay 15 y se combinan de a dos."
+    },
+    {
+      "title": "Construí la defensa",
+      "text": "17 torres con habilidades especiales, de paladines a fosas de demonios."
+    },
+    {
+      "title": "Repartí el mapa",
+      "text": "Con dos héroes podés cubrir dos caminos al mismo tiempo."
+    }
+  ],
+  "features": [
+    "17 torres con habilidades especiales",
+    "15 héroes, dos por batalla",
+    "Aliados de los dos bandos de la saga",
+    "En español"
+  ],
+  "audience": "Para quien viene siguiendo la saga o quiere empezar por una entrega reciente.",
+  "price": "De pago en Steam y en Google Play.",
+  "priceKind": "pago",
+  "publisher": "Ironhide Game Studio, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web presenta al estudio como desarrolladores independientes de Uruguay.",
+  "originSource": "https://www.ironhidegames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Kingdom Rush 5: Alliance",
+      "url": "https://www.ironhidegames.com/Games/kingdom-rush-alliance",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/2849080/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.ironhidegames.android.kingdomrush.alliance&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.ironhidegames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

@@ -1,0 +1,62 @@
+{
+  "slug": "charrua-soccer",
+  "status": "published",
+  "name": "Charrua Soccer: Pro Edition",
+  "url": "https://batovi.com/",
+  "urlLabel": "Web del estudio",
+  "platforms": [
+    "windows",
+    "mac",
+    "linux"
+  ],
+  "steam": {
+    "id": "2283380"
+  },
+  "category": "juegos",
+  "genre": "deporte",
+  "summary": "Fútbol arcade en 3D para uno a cuatro jugadores, con ligas y copas propias, modo carrera y eventos con reglas raras.",
+  "tagline": "fútbol arcade en 3D con ligas charrúas",
+  "howItWorks": [
+    {
+      "title": "Elegí el torneo",
+      "text": "Las ligas Charrúa A y B, copas o un amistoso."
+    },
+    {
+      "title": "Ajustá los controles",
+      "text": "Hay un modo simple y otro completo, con ayudas que se apagan."
+    },
+    {
+      "title": "Vestí al equipo",
+      "text": "Con las monedas comprás camisetas, peinados y estadios."
+    }
+  ],
+  "features": [
+    "Hasta cuatro jugadores en la misma pantalla",
+    "Fútbol femenino, masculino y mixto",
+    "Modo carrera",
+    "Tiros libres, tarjetas, chilenas y escorpiones",
+    "En español"
+  ],
+  "audience": "Para quien quiere fútbol sin la complejidad de los simuladores.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Batoví Games Studio, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web ubica al estudio en Montevideo, Uruguay.",
+  "originSource": "https://batovi.com/",
+  "note": "El estudio publica aparte una versión gratis en Steam, Charrua Soccer: Mirror Edition.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web del estudio",
+      "url": "https://batovi.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/2283380/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

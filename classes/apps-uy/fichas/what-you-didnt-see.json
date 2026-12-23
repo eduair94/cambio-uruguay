@@ -1,0 +1,50 @@
+{
+  "slug": "what-you-didnt-see",
+  "status": "published",
+  "name": "What You Didn’t See",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "4555460"
+  },
+  "category": "juegos",
+  "genre": "terror",
+  "summary": "Terror psicológico en un hospital que no tiene sentido: juntás notas y recuerdos para reconstruir qué pasó en el accidente.",
+  "tagline": "terror psicológico en un hospital vacío",
+  "howItWorks": [
+    {
+      "title": "Explorá",
+      "text": "Los lugares cambian cuando no mirás."
+    },
+    {
+      "title": "Juntá notas",
+      "text": "Cada una suma una parte de la historia."
+    },
+    {
+      "title": "Decidí",
+      "text": "Lo que descubras cambia el final."
+    }
+  ],
+  "features": [
+    "Varios finales",
+    "Historia contada con notas y recuerdos",
+    "Terror de atmósfera, no de persecución",
+    "En español"
+  ],
+  "audience": "Para quien disfruta el terror lento.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Supracorpus, según su ficha de Steam",
+  "uruguayBy": "hilo",
+  "origin": "Su ficha de Steam no dice de dónde es; quien lo hizo lo presentó en r/uruguay.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/4555460/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

@@ -5694,6 +5694,20 @@
         "armar pc"
       ],
       "hypothesis": "Páginas nuevas que parten de cero. El sitio tenía el precio del medio de cada pieza pero no las ofertas, y nadie en Uruguay arma una PC con avisos de varias tiendas, Mercado Libre y Marketplace comprobando que las piezas entren. El armador responde a «armar pc», el listado a «componentes pc» y el análisis a si conviene armarla o comprarla armada. Diez clics o más entre las tres en los 28 días archivados es que mejoró."
+    },
+    {
+      "id": "juegos-hechos-en-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/juegos-hechos-en-uruguay"
+      ],
+      "queries": [
+        "videojuegos uruguayos",
+        "juegos uruguayos",
+        "ironhide game studio",
+        "juegos hechos en uruguay"
+      ],
+      "hypothesis": "Página nueva que parte de cero: la lista de videojuegos hechos en Uruguay con género, plataforma, precio en pesos y reseñas. Lo que hoy contesta esas búsquedas son notas de prensa con cinco títulos y la web de cada estudio. Cinco clics o más en los 28 días archivados es que mejoró."
     }
   ]
 }

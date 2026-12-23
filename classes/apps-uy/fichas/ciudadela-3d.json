@@ -5,6 +5,7 @@
   "url": "https://ciudadela.gustavguez.com/",
   "platforms": ["web"],
   "category": "juegos",
+  "genre": "simulacion",
   "summary": "Recorré en el navegador el Montevideo amurallado de hacia 1810: la Ciudadela, las murallas y las calles coloniales en 3D, con la ciudad de hoy dibujada encima para ubicarte.",
   "tagline": "para caminar el Montevideo colonial en 3D",
   "howItWorks": [

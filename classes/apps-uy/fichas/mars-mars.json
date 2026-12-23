@@ -1,0 +1,61 @@
+{
+  "slug": "mars-mars",
+  "status": "published",
+  "name": "Mars: Mars",
+  "url": "https://www.pomelogames.com/mars-mars/",
+  "platforms": [
+    "android"
+  ],
+  "android": {
+    "id": "com.pomelogames.MarsGame"
+  },
+  "category": "juegos",
+  "genre": "accion",
+  "summary": "Explorás Marte a los saltos con un jetpack de poca nafta: hay que aterrizar en cada plataforma sin pasarse ni quedarse corto.",
+  "tagline": "para recorrer Marte en jetpack",
+  "howItWorks": [
+    {
+      "title": "Despegá",
+      "text": "Tocás un lado de la pantalla para cada propulsor."
+    },
+    {
+      "title": "Cuidá el combustible",
+      "text": "El tanque dura pocos segundos por salto."
+    },
+    {
+      "title": "Aterrizá en la plataforma",
+      "text": "De ahí sale el salto siguiente."
+    }
+  ],
+  "features": [
+    "El combustible dura pocos segundos",
+    "Fotos con los lugares más raros de Marte",
+    "Se puede jugar sin conexión"
+  ],
+  "audience": "Para jugar de a ratos en el teléfono.",
+  "price": "Gratis en Google Play, con anuncios.",
+  "priceKind": "gratis",
+  "publisher": "Pomelo Games, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web ubica al estudio en Montevideo, Uruguay.",
+  "originSource": "https://www.pomelogames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Mars: Mars",
+      "url": "https://www.pomelogames.com/mars-mars/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.pomelogames.MarsGame&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.pomelogames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

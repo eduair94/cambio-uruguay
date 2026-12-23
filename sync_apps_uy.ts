@@ -16,6 +16,10 @@
 // `--seed-only`) hace sólo las fichas sin ninguna captura sumadas en los últimos 30 días: una ficha
 // nueva tiene imagen cuando termina su deploy y no el martes siguiente.
 //
+// Un juego con ficha en Steam no se captura: portada, capturas, estado, precio de lista y reseñas salen de
+// la API pública de la tienda en un solo pedido (classes/apps-uy/steam.ts), en cada corrida y también en el
+// deploy. Si Steam no contesta queda lo leído la vez anterior y la corrida sigue.
+//
 // Un Chrome a la vez, reemplazado después de una captura fallida (classes/apps-uy/session.ts) y cerrado
 // en `finally`, con tope de 15 minutos. Sale con 1 si ninguna web
 // contestó (la red o el VPS, no los proyectos). `--dry-run` no escribe; `--only=<slug>` una sola.
@@ -37,6 +41,7 @@ import {
 import type { AppUy, AppUyShotKind, AppUyShotMeta } from "./classes/apps-uy/types";
 import { CaptureSession } from "./classes/apps-uy/session";
 import { planSeedWrite, readSeedFichas } from "./classes/apps-uy/seed";
+import { fetchSteamItems, parseSteamItem } from "./classes/apps-uy/steam";
 import { AppUyModel } from "./classes/models/AppUy";
 import { AppUyShotModel } from "./classes/models/AppUyShot";
 import { launchChrome, sleep, type Page } from "./classes/rentals/sources/social/chrome";
@@ -104,6 +109,27 @@ async function applySeed(dryRun: boolean): Promise<boolean> {
   return true;
 }
 
+/** Portada, capturas, estado, precio de lista y reseñas de los juegos con ficha en Steam. Nunca corta la corrida. */
+async function refreshSteam(dryRun: boolean, only?: string): Promise<void> {
+  const filter: Record<string, unknown> = { status: "published", steam: { $ne: null } };
+  if (only) filter.slug = only;
+  try {
+    const games = await AppUyModel.find(filter, { _id: 0, slug: 1, steam: 1 }).lean<Pick<AppUy, "slug" | "steam">[]>();
+    if (!games.length) return;
+    const items = await fetchSteamItems(games.map(game => game.steam!.id));
+    const now = new Date().toISOString();
+    const writes = games.flatMap(game => {
+      const steamInfo = parseSteamItem(items.get(game.steam!.id), now);
+      if (!steamInfo) console.warn(`[apps-uy] ${game.slug}: Steam no devolvió el juego ${game.steam!.id}, queda lo anterior`);
+      return steamInfo ? [{ updateOne: { filter: { slug: game.slug }, update: { $set: { steamInfo } } } }] : [];
+    });
+    if (writes.length && !dryRun) await AppUyModel.bulkWrite(writes);
+    console.log(`[apps-uy] Steam: ${writes.length} de ${games.length} juego(s) leídos${dryRun ? " (dry-run)" : ""}`);
+  } catch (error) {
+    console.warn(`[apps-uy] Steam no contestó, queda lo anterior: ${(error as Error).message}`);
+  }
+}
+
 async function main(): Promise<number> {
   const dryRun = process.argv.includes("--dry-run");
   const only = process.argv.find(a => a.startsWith("--only="))?.slice("--only=".length);
@@ -112,11 +138,12 @@ async function main(): Promise<number> {
     return 1;
   }
   const seeded = await applySeed(dryRun);
+  const missingOnly = process.argv.includes("--missing-shots");
+  if (!missingOnly) await refreshSteam(dryRun, only);
   if (process.argv.includes("--seed-only")) return seeded ? 0 : 1;
   const started = Date.now();
   const filter: Record<string, unknown> = { status: "published" };
   if (only) filter.slug = only;
-  const missingOnly = process.argv.includes("--missing-shots");
   const all = await AppUyModel.find(filter, { history: 0 }).lean<AppUy[]>();
   const apps = missingOnly ? all.filter(app => lacksShots(app, new Date())) : all;
   console.log(`[apps-uy] ${apps.length} ficha(s)${missingOnly ? " sin captura" : ""}${dryRun ? " (dry-run)" : ""}`);
@@ -128,7 +155,8 @@ async function main(): Promise<number> {
 
   for (const app of apps) {
     const target = captureUrl(app);
-    if (!target) continue;
+    // Sin web propia, de un juego de Steam no queda nada que mirar acá.
+    if (!target || (app.steam && !app.url)) continue;
     checked++;
     const now = new Date();
     const site = await checkSite(target);

@@ -1,0 +1,56 @@
+{
+  "slug": "levelfighters",
+  "status": "published",
+  "name": "LevelFighters",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "4294880"
+  },
+  "category": "juegos",
+  "genre": "accion",
+  "summary": "Duelo de plataformas donde el arma es el nivel: armás uno en cinco minutos, lo pasás para dejar un récord y tu rival tiene que superarlo.",
+  "tagline": "un duelo de hacer niveles",
+  "howItWorks": [
+    {
+      "title": "Construí",
+      "text": "Tenés cinco minutos y más de 30 bloques."
+    },
+    {
+      "title": "Pasá tu propio nivel",
+      "text": "Tu tiempo queda como récord."
+    },
+    {
+      "title": "Cambien de lugar",
+      "text": "Cada uno juega el nivel del otro."
+    }
+  ],
+  "features": [
+    "Más de 30 bloques",
+    "Cinco modos de juego",
+    "16 personajes para desbloquear",
+    "En español"
+  ],
+  "audience": "Para dos personas a las que les gusta complicarse la vida.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "PixelChisel, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que el estudio es de Uruguay.",
+  "originSource": "https://pixelchisel.netlify.app/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/4294880/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://pixelchisel.netlify.app/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

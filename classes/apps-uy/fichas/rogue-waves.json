@@ -1,0 +1,62 @@
+{
+  "slug": "rogue-waves",
+  "status": "published",
+  "name": "R.O.G.U.E. Waves",
+  "url": "https://www.pomelogames.com/rogue-waves/",
+  "platforms": [
+    "windows",
+    "mac"
+  ],
+  "steam": {
+    "id": "4719960"
+  },
+  "category": "juegos",
+  "genre": "cartas",
+  "summary": "Juego de cartas sobre competencias de surf: apostás energía para quedarte con la mejor ola y después encadenás maniobras con tu mazo.",
+  "tagline": "un juego de cartas sobre surf",
+  "howItWorks": [
+    {
+      "title": "Apostá por la ola",
+      "text": "Gastás energía para ganarle la mejor ola a tu rival."
+    },
+    {
+      "title": "Jugá las maniobras",
+      "text": "Cada ola tiene lugar para pocas cartas: el orden suma puntos."
+    },
+    {
+      "title": "Mejorá el mazo",
+      "text": "Entre competencias sumás pegotines con efectos."
+    }
+  ],
+  "features": [
+    "Dos surfistas, cada uno con un mazo de 55 cartas",
+    "Más de 100 pegotines con efectos",
+    "Más de 20 rivales en tres actos",
+    "En español"
+  ],
+  "audience": "Para quien disfruta los juegos de armar mazos.",
+  "priceKind": null,
+  "publisher": "Pomelo Games, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web ubica al estudio en Montevideo, Uruguay.",
+  "originSource": "https://www.pomelogames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de R.O.G.U.E. Waves",
+      "url": "https://www.pomelogames.com/rogue-waves/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/4719960/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.pomelogames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

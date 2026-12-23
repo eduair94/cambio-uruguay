@@ -102,6 +102,7 @@ const LISTA_CURADA = [
   '/apps-utiles-uruguay',
   '/apps-de-beneficios-uruguay',
   '/apps-economia-uruguay',
+  '/juegos-hechos-en-uruguay',
   // La cuarta, /apps-hechas-en-uruguay (2026-11-20), salió de esta lista el 2026-12-01: pasó a
   // `pages/apps-hechas-en-uruguay/index.vue` con una ficha por proyecto, y este cotejo sólo mira
   // las páginas raíz. Sigue sin tramo, como las otras tres.

@@ -1,0 +1,55 @@
+{
+  "slug": "pegote",
+  "status": "published",
+  "name": "Pegote",
+  "platforms": [
+    "windows",
+    "mac"
+  ],
+  "steam": {
+    "id": "4704870"
+  },
+  "category": "juegos",
+  "genre": "cartas",
+  "summary": "Juego de cartas con stickers: en cada ronda aparecen tres, elegís uno y lo pegás para siempre en tus cartas, o se lo sacás al rival.",
+  "tagline": "un juego de cartas con stickers",
+  "howItWorks": [
+    {
+      "title": "Elegí un sticker",
+      "text": "Hay tres por ronda."
+    },
+    {
+      "title": "Pegalo",
+      "text": "La carta cambia y el cambio queda."
+    },
+    {
+      "title": "Ganá la ronda",
+      "text": "Tus propias cartas pueden usarse en tu contra."
+    }
+  ],
+  "features": [
+    "Cartas que cambian mientras jugás",
+    "Cada partida es distinta",
+    "En español"
+  ],
+  "audience": "Para quien disfruta los juegos de armar mazos.",
+  "priceKind": null,
+  "publisher": "Hipocampo, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web ubica al estudio en Montevideo, Uruguay.",
+  "originSource": "https://www.hipocampogames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/4704870/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.hipocampogames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

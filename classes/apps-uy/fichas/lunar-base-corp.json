@@ -1,0 +1,49 @@
+{
+  "slug": "lunar-base-corp",
+  "status": "published",
+  "name": "Lunar Base Corp",
+  "platforms": [
+    "android"
+  ],
+  "android": {
+    "id": "com.gauchitogamelabs.lunarbasetradingcorp"
+  },
+  "category": "juegos",
+  "genre": "estrategia",
+  "summary": "Gestión y comercio en la Luna: manejás una base, comprás barato, vendés caro e intercambiás recursos según la oferta y la demanda.",
+  "tagline": "para comerciar desde una base en la Luna",
+  "howItWorks": [
+    {
+      "title": "Construí la base",
+      "text": "Las instalaciones definen qué producís."
+    },
+    {
+      "title": "Mirá los precios",
+      "text": "Suben y bajan con la oferta y la demanda."
+    },
+    {
+      "title": "Comprá y vendé",
+      "text": "La ganancia paga la próxima ampliación."
+    }
+  ],
+  "features": [
+    "Mercado con precios que se mueven",
+    "Funciona sin internet",
+    "Sin tutoriales largos"
+  ],
+  "audience": "Para quien disfruta los juegos de economía.",
+  "price": "Pago único en Google Play.",
+  "priceKind": "pago",
+  "publisher": "Gauchito Game Labs, según su ficha de Google Play",
+  "uruguayBy": "hilo",
+  "origin": "Su ficha de Google Play no dice de dónde es; quien lo hizo lo presentó en r/uruguay.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.gauchitogamelabs.lunarbasetradingcorp&gl=UY",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

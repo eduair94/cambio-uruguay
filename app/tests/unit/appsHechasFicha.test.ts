@@ -7,6 +7,7 @@ import {
   fichaAppNode,
   fichaLdType,
   fichaRelated,
+  fichaReleaseLine,
   fichaTagline,
   fichaTitle,
 } from '../../utils/appsHechasFicha'
@@ -143,18 +144,79 @@ describe('fichaAppNode', () => {
 })
 
 describe('fichaRelated', () => {
+  const game = (id: string, publisher?: string, genre: HechaEnUyPublic['genre'] = 'rol') =>
+    app({ id, category: 'juegos', genre, publisher })
+
   it('excluye la propia, prefiere la misma categoría y respeta el tope', () => {
     const items = [
       app(),
-      app({ id: 'python-social-auth', category: 'codigo-abierto' }),
       app({ id: 'luce', category: 'dia-a-dia' }),
+      app({ id: 'python-social-auth', category: 'codigo-abierto' }),
       app({ id: 'subtitio', category: 'herramientas' }),
       app({ id: 'kiosko', category: 'negocios' }),
       app({ id: 'gymapp', category: 'negocios' }),
+      game('kingdom-rush'),
     ]
-    const rel = fichaRelated(items[0]!, items, 4)
-    expect(rel.map(r => r.id)).not.toContain('firmauy')
-    expect(rel[0]!.id).toBe('python-social-auth')
-    expect(rel).toHaveLength(4)
+    const ids = fichaRelated(items[0]!, items, 4).map(r => r.id)
+    expect(ids).toEqual(['python-social-auth', 'luce', 'subtitio', 'kiosko'])
+  })
+
+  it('un juego lleva a los de su estudio, después a los de su género, y nunca a una app', () => {
+    const items = [
+      app(),
+      game('otro-genero', 'Pomelo Games, según su web', 'accion'),
+      game('mismo-genero', 'Isoca Games, según su ficha de Steam'),
+      game('propio', 'Ironhide Game Studio, según su web'),
+      game('mismo-estudio', 'Ironhide Game Studio, según su web', 'estrategia'),
+    ]
+    expect(fichaRelated(items[3]!, items, 4).map(r => r.id)).toEqual([
+      'mismo-estudio',
+      'mismo-genero',
+      'otro-genero',
+    ])
+  })
+})
+
+describe('un juego de Steam', () => {
+  const cover = 'https://shared.akamai.steamstatic.com/x/header.jpg'
+  const steamInfo: HechaEnUyPublic['steamInfo'] = {
+    state: 'disponible',
+    releaseDate: '2014-07-28',
+    releasePrecision: 'dia',
+    isFree: false,
+    listPriceUyu: 142,
+    coverUrl: cover,
+    screenshots: [],
+    reviews: { count: 10, percentPositive: 90 },
+    checkedAt: '2026-12-23T00:00:00Z',
+  }
+
+  it('el nodo lleva la portada, los sistemas y nada de reseñas', () => {
+    const node = fichaAppNode(
+      app({ platforms: ['windows', 'mac'], category: 'juegos', priceKind: 'pago', steamInfo }),
+      `${SITE}/x`,
+      SITE
+    )
+    expect(node).toMatchObject({
+      '@type': 'SoftwareApplication',
+      image: cover,
+      operatingSystem: 'Windows, macOS',
+      applicationCategory: 'GameApplication',
+    })
+    expect(JSON.stringify(node)).not.toMatch(/aggregateRating|142/)
+  })
+
+  it('la salida se dice con la precisión que publicó el estudio', () => {
+    const line = (patch: Partial<NonNullable<typeof steamInfo>>) =>
+      fichaReleaseLine({ ...steamInfo!, ...patch })
+    expect(line({})).toBe('Salió el 28 de julio de 2014 en Steam.')
+    expect(
+      line({ state: 'proximamente', releaseDate: '2027-04-01', releasePrecision: 'trimestre' })
+    ).toBe('Sale en el segundo trimestre de 2027 en Steam.')
+    expect(line({ state: 'proximamente', releasePrecision: 'mes' })).toBe(
+      'Sale en julio de 2014 en Steam.'
+    )
+    expect(line({ state: 'proximamente', releaseDate: null })).toMatch(/no tiene fecha/)
+    expect(line({ releaseDate: null })).toBe('')
   })
 })
