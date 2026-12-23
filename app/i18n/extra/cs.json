@@ -23,6 +23,7 @@
     "credit": "Fotografie zveřejněné dne"
   },
   "sectionNav": {
+    "label": "Na této stránce",
     "all": "Vše",
     "count": "{n} z {total}",
     "total": "Sekce: {total}",

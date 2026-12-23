@@ -23,6 +23,7 @@
     "credit": "प्रकाशित तस्वीरें"
   },
   "sectionNav": {
+    "label": "इस पृष्ठ पर",
     "all": "सभी",
     "count": "{n} / {total}",
     "total": "{total} अनुभाग",

@@ -23,6 +23,7 @@
     "credit": "Fotos publicades a"
   },
   "sectionNav": {
+    "label": "En aquesta pàgina",
     "all": "Tot",
     "count": "{n} de {total}",
     "total": "{total} seccions",

@@ -23,6 +23,7 @@
     "credit": "Yayınlanan fotoğraflar"
   },
   "sectionNav": {
+    "label": "Bu sayfada",
     "all": "Tümü",
     "count": "{n} / {total}",
     "total": "{total} bölüm",

@@ -23,6 +23,7 @@
     "credit": "Ảnh được đăng tải trên"
   },
   "sectionNav": {
+    "label": "Trên trang này",
     "all": "Tất cả",
     "count": "{n} của {total}",
     "total": "{total} phần",

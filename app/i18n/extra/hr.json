@@ -23,6 +23,7 @@
     "credit": "Fotografije objavljene"
   },
   "sectionNav": {
+    "label": "Na ovoj stranici",
     "all": "Sve",
     "count": "{n} od {total}",
     "total": "Odjeljci: {total}",

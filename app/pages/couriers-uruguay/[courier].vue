@@ -42,12 +42,7 @@
             <strong>{{ page.name }}, al {{ page.verifiedLabel }}.</strong> {{ page.notice }}
           </VAlert>
 
-          <ListingSectionNav
-            :items="sections"
-            label="En esta ficha"
-            top-label="Resumen"
-            class="mb-8"
-          />
+          <ListingSectionNav :items="sections" top-label="Resumen" class="mb-8" />
 
           <!-- Tariff and conditions, straight from the catalogue row -->
           <section class="mb-8" aria-labelledby="courier-tarifa">
@@ -376,9 +371,9 @@ const sections = computed(() => {
     },
     courier.calculatorUrl && {
       href: '#courier-calculadora',
-      label: 'Su calculadora',
+      label: 'Calculadora oficial',
       icon: 'mdi-calculator-variant-outline',
-      note: 'Lo que devolvió, y cómo abrirla',
+      note: 'Qué precio da y cómo abrirla',
     },
     courier.reviewsNote && {
       href: '#courier-opiniones',

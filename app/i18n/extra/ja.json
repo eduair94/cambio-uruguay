@@ -23,6 +23,7 @@
     "credit": "掲載された写真"
   },
   "sectionNav": {
+    "label": "このページでは",
     "all": "全て",
     "count": "{n} / {total}",
     "total": "{total} セクション",

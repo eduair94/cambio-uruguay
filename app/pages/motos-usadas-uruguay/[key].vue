@@ -59,7 +59,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
         </span>
       </div>
 
-      <ListingSectionNav :items="sections" label="En esta ficha" top-label="Resumen" class="mb-6" />
+      <ListingSectionNav :items="sections" top-label="Resumen" class="mb-6" />
 
       <!-- ── Depreciación ─────────────────────────────────────────────────── -->
       <section class="ficha-section">

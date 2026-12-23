@@ -23,6 +23,7 @@
     "credit": "Fotod avaldatud"
   },
   "sectionNav": {
+    "label": "Sellel lehel",
     "all": "Kõik",
     "count": "{n} / {total}",
     "total": "{total} jaotist",

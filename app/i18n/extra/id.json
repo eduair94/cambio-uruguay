@@ -23,6 +23,7 @@
     "credit": "Foto-foto yang dipublikasikan pada"
   },
   "sectionNav": {
+    "label": "Di halaman ini",
     "all": "Semua",
     "count": "{n} dari {total}",
     "total": "{total} bagian",

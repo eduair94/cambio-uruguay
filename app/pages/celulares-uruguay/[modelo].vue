@@ -49,12 +49,7 @@ hay un precio para hoy).
       comprar.
     </VAlert>
 
-    <ListingSectionNav
-      :items="sections"
-      label="En esta ficha"
-      top-label="Precio y resumen"
-      class="mt-6"
-    />
+    <ListingSectionNav :items="sections" top-label="Precio y resumen" class="mt-6" />
 
     <!-- ── Ofertas ────────────────────────────────────────────────────────── -->
     <section v-if="offerRows.length" class="detail-section" aria-labelledby="ofertas-title">

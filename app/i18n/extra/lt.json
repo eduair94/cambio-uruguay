@@ -23,6 +23,7 @@
     "credit": "Nuotraukos paskelbtos"
   },
   "sectionNav": {
+    "label": "Šiame puslapyje",
     "all": "Visi",
     "count": "{n} iš {total}",
     "total": "Skyriai: {total}",

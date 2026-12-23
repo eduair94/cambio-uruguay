@@ -41,12 +41,7 @@
             </div>
           </header>
 
-          <ListingSectionNav
-            :items="sections"
-            label="En esta ficha"
-            top-label="Resumen"
-            class="mb-8"
-          />
+          <ListingSectionNav :items="sections" top-label="Resumen" class="mb-8" />
 
           <!-- Score: computed by the same rankedPrograms() the ranking renders -->
           <section class="mb-8" aria-labelledby="programa-puntaje">

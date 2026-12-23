@@ -23,6 +23,7 @@
     "credit": "Фотографії опубліковані"
   },
   "sectionNav": {
+    "label": "На цій сторінці",
     "all": "Усі",
     "count": "{n} з {total}",
     "total": "Розділи: {total}",

@@ -67,12 +67,7 @@ FIRST VIEWPORT: migas, foto, H1, "nuevo desde" con vendedores, la franja de fich
       </NuxtLink>
     </VAlert>
 
-    <ListingSectionNav
-      :items="sections"
-      label="En esta ficha"
-      top-label="Precio y resumen"
-      class="mt-6"
-    />
+    <ListingSectionNav :items="sections" top-label="Precio y resumen" class="mt-6" />
 
     <!-- ── Ofertas ────────────────────────────────────────────────────────── -->
     <section id="ofertas" class="modelo-section" aria-labelledby="ofertas-title">

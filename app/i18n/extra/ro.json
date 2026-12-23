@@ -23,6 +23,7 @@
     "credit": "Fotografii publicate pe"
   },
   "sectionNav": {
+    "label": "Pe această pagină",
     "all": "Toate",
     "count": "{n} din {total}",
     "total": "Secțiuni: {total}",
