@@ -73,7 +73,7 @@
       </VTable>
     </div>
 
-    <h2 class="cu-block-title mb-2">Las reglas que casi nadie sabe</h2>
+    <h2 class="cu-block-title mb-4">Las reglas que casi nadie sabe</h2>
     <VList density="comfortable" class="mb-6 rules border rounded-lg">
       <VListItem v-for="r in REGLAS" :key="r.regla">
         <template #prepend>
