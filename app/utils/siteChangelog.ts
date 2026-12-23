@@ -46,6 +46,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-23',
+    kind: 'mejora',
+    title: 'Contactos de Marketplace en las listas de autos y viviendas',
+    body: 'Las listas de contactos de autos usados y de viviendas suman los avisos de Facebook Marketplace donde el vendedor escribió su teléfono. Los filtrás por origen y los descargás como los demás.',
+    to: '/contactos-autos-uruguay',
+  },
+  {
+    date: '2026-12-23',
     kind: 'nuevo',
     title: 'WhatsApp o llamar, desde el aviso',
     body: 'Si el vendedor escribió su teléfono en el aviso, ahora le escribís por WhatsApp o lo llamás desde acá: motos, computadoras, productos usados, autos y alquileres de Marketplace. ¿Es tu número? Lo sacás ahí mismo con un toque.',

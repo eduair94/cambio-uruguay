@@ -13,6 +13,7 @@ const ORIGIN_LABEL: Record<string, string> = {
   ui_call: 'teléfono del aviso',
   page_json: 'respaldo del aviso',
   ml_session: 'Mercado Libre',
+  facebook: 'Facebook Marketplace',
 }
 
 const HEADER = [

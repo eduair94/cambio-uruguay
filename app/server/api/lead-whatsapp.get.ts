@@ -7,6 +7,7 @@ import mongoose from 'mongoose'
 import { connectDb } from '../utils/db'
 import { carContactRateOk } from '../utils/carContacts'
 import { carLeadOriginFilter } from '../utils/carLeadQuery'
+import { facebookAdvertId, facebookLeadPhone } from '../utils/facebookLeads'
 import { productLeadScope } from '../utils/productLeadQuery'
 import { leadAccess } from '../utils/propertyLeadAccess'
 import { WA_CHECK_COLLECTION, whatsappDetail, type StoredWaCheck } from '../utils/leadWhatsapp'
@@ -30,6 +31,8 @@ const STORED_FIELDS = {
 
 async function phoneOf(vertical: LeadVertical, id: string): Promise<string | null> {
   if (vertical === 'viviendas') {
+    const facebook = facebookAdvertId('alquileres', id)
+    if (facebook) return facebookLeadPhone('alquileres', facebook)
     const row = await PropertyContactModel.findOne({ listingId: id }, { _id: 0, phone: 1 }).lean()
     return typeof row?.phone === 'string' && row.phone ? row.phone : null
   }
@@ -40,6 +43,8 @@ async function phoneOf(vertical: LeadVertical, id: string): Promise<string | nul
     ).lean()
     return row?.phone || null
   }
+  const facebook = facebookAdvertId('autos', id)
+  if (facebook) return facebookLeadPhone('autos', facebook)
   // La mesa de autos muestra el primer teléfono del aviso (carLeadQuery.ts, `$first`).
   const row = await CarContactModel.findOne(
     { key: id, origin: carLeadOriginFilter() },

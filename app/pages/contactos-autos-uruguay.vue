@@ -2,11 +2,11 @@
   <VContainer>
     <LeadDesk
       vertical="autos"
-      eyebrow="Herramienta B2B · datos públicos de clasificados y Mercado Libre"
+      eyebrow="Herramienta B2B · datos públicos de clasificados, Mercado Libre y Marketplace"
     >
       <template #head>
         <p class="text-overline mb-1">
-          Herramienta B2B · datos públicos de clasificados y Mercado Libre
+          Herramienta B2B · datos públicos de clasificados, Mercado Libre y Marketplace
         </p>
         <h1 class="cu-page-title">Contactos de autos</h1>
         <p class="lead-desk__intro">

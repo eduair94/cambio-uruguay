@@ -1,7 +1,9 @@
 // Arma la consulta de la vista de leads: misma tubería para la tabla y para el CSV, así lo que se
-// descarga es exactamente lo filtrado.
+// descarga es exactamente lo filtrado. Fuente: `propertycontacts` (privada) y los alquileres de
+// Marketplace de `advertcontacts` (facebookLeads.ts).
 import { getQuery, type H3Event } from 'h3'
 import { escapeRegex, type WaFilter } from '../../utils/propertyLeads'
+import { facebookLeadUnion } from './facebookLeads'
 import { waFilterFrom, withWhatsapp } from './leadWhatsapp'
 
 export interface LeadQuery {
@@ -104,6 +106,10 @@ export function leadPipeline(
   // operación del contacto y se toma el primero que exista.
   const pipeline: Record<string, unknown>[] = [
     { $match: base },
+    // Marketplace sólo trae alquileres.
+    ...(query.operation === 'sale'
+      ? []
+      : facebookLeadUnion('alquileres', { ...query, observedAt: base.observedAt, only })),
     // El Mongo del VPS no acepta `localField`/`foreignField` junto con `pipeline`: va `let`+`$expr`.
     {
       $lookup: {
@@ -132,7 +138,8 @@ export function leadPipeline(
     {
       $set: {
         property: {
-          $ifNull: [{ $first: '$rent' }, { $first: '$sale.listing' }],
+          // `listing`: lo que un contacto de Marketplace recuerda de un aviso que ya salió del directorio.
+          $ifNull: [{ $first: '$rent' }, { $ifNull: [{ $first: '$sale.listing' }, '$listing'] }],
         },
       },
     },

@@ -51,10 +51,10 @@ dominante. Son ~450 avisos de ML con número comercial.
   sesiones. La excepción es la cuenta del dueño en Mercado Libre, que es una sesión de verdad y usa
   el gesto real del sitio (sección `ml_session`).
 - Nada de WhatsApp del portal como botón propio, formularios, chat o Messenger.
-- Nada de Facebook en `carcontacts` ni en la mesa de contactos. Desde el 23/12/2026, por pedido del
-  dueño, el número que el vendedor escribió en su aviso de Marketplace sí se ofrece en ese mismo
-  aviso, con un clic: sale de `advertcontacts` ([PRODUCT_LEADS.md](PRODUCT_LEADS.md), «El botón de
-  cada aviso»). Nunca un dato del perfil ni de Messenger.
+- Nada de Facebook en `carcontacts`. Desde el 23/12/2026, por decisión del dueño, el número que el
+  vendedor escribió en su aviso de Marketplace se ofrece en ese mismo aviso, con un clic, y en la mesa
+  de autos: sale de `advertcontacts` ([PRODUCT_LEADS.md](PRODUCT_LEADS.md), «Autos y alquileres de
+  Facebook»). Nunca un dato del perfil ni de Messenger.
 - Nada de JSON interno, `data-*` ocultos, tarjetas recomendadas ni pies de página ajenos.
 - Ninguna unión por número: no hay "avisos de este teléfono", ni búsqueda por número, ni
   exportación. La base es por **aviso**, no por persona.

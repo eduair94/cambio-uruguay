@@ -155,13 +155,20 @@ describe('leadAlertSource', () => {
       ])
     )
     h.carFind.mockReturnValue(query([{ key: 'MLU1', observedAt: '2026-12-09T09:00:00Z' }]))
-    h.productFind.mockReturnValue(
-      query([{ advertId: 'fb:123', observedAt: '2026-12-01T09:00:00Z' }])
+    const advert = { autos: 'fb:200200', alquileres: 'fb:100100' } as Record<string, string>
+    h.productFind.mockImplementation(({ vertical }) =>
+      query([{ advertId: advert[vertical] ?? 'fb:123', observedAt: '2026-12-01T09:00:00Z' }])
     )
     const inventory = await readLeadAlertInventory(Date.parse('2026-12-09T12:00:00Z'))
-    expect(inventory.ids).toEqual(['a:MLU1', 'p:fb:123', 'v:p1'])
+    expect(inventory.ids).toEqual([
+      'a:MLU1',
+      'a:fb-200200',
+      'p:fb:123',
+      'v:facebook:100100',
+      'v:p1',
+    ])
     expect(inventory.sourceVersion).toBe('2026-12-09T09:00:00Z')
-    expect(inventory.algorithm).toBe('lead-search-v1')
+    expect(inventory.algorithm).toBe('lead-search-v2')
   })
 
   it("runs the desk's pipeline only over its own ids, with full numbers", async () => {

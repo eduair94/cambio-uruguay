@@ -88,8 +88,9 @@ describe("refreshAdvertListings", () => {
   it("finds a rental by the advert inside the property", () => {
     const rentals = ADVERT_DIRECTORIES.find((directory) => directory.vertical === "alquileres")!;
     const id = rentals.idOf("fb:123456789")!;
-    const row = { title: "Apto Cordón", department: "Montevideo", offers: [{ listingId: "facebook:1", price: 1 }, { listingId: id, price: 25000, currency: "UYU", lastSeen: "2026-12-22" }] };
-    expect(rentals.facts(row, id)).toMatchObject({ title: "Apto Cordón", price: 25000, currency: "UYU", department: "Montevideo" });
+    const row = { key: "montevideo-cordon-1abc", title: "Apto Cordón", department: "Montevideo", offers: [{ listingId: "facebook:1", price: 1 }, { listingId: id, price: 25000, currency: "UYU", lastSeen: "2026-12-22" }] };
+    expect(rentals.facts(row, id)).toMatchObject({ title: "Apto Cordón", price: 25000, currency: "UYU", department: "Montevideo", propertyKey: "montevideo-cordon-1abc" });
+    expect(rentals.projection).toHaveProperty("key", 1);
   });
 
   it("names what a computer advert really sells, and never calls the rest a computer", () => {

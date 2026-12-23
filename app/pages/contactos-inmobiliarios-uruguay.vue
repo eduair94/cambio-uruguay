@@ -1,8 +1,11 @@
 <template>
   <VContainer>
-    <LeadDesk vertical="viviendas" eyebrow="Herramienta B2B · datos públicos de InfoCasas">
+    <LeadDesk
+      vertical="viviendas"
+      eyebrow="Herramienta B2B · datos públicos de portales y Marketplace"
+    >
       <template #head>
-        <p class="text-overline mb-1">Herramienta B2B · datos públicos de InfoCasas</p>
+        <p class="text-overline mb-1">Herramienta B2B · datos públicos de portales y Marketplace</p>
         <h1 class="cu-page-title">Contactos inmobiliarios</h1>
         <p class="lead-desk__intro">
           Teléfonos de las inmobiliarias que publican en Uruguay, con la operación, la zona, el

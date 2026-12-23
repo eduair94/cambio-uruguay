@@ -87,8 +87,22 @@ gratis; la mesa, con muchos números juntos, filtros y descargas, sigue siendo e
 
 ## Autos y alquileres de Facebook
 
-Su número se muestra en **su propio aviso** (arriba), pero **no en las mesas** de contactos: sumarlos
-ahí es una decisión del dueño, no un detalle técnico.
+Su número se muestra en **su propio aviso** (arriba) y, desde el 23/12/2026 por decisión del dueño, en
+la mesa de su rubro (`/contactos-autos-uruguay`, `/contactos-inmobiliarios-uruguay`), con el origen
+«Facebook Marketplace», que se puede filtrar. No pasan por `carcontacts` ni `propertycontacts`:
+`facebookLeadUnion` (`server/utils/facebookLeads.ts`) los suma con `$unionWith` al principio de la
+tubería de cada mesa, así la tabla, las descargas, los conteos y el aviso diario los cuentan igual.
+
+- **Autos**: sólo los que siguen en el catálogo y con hasta 21 días, como el resto de la mesa.
+- **Viviendas**: siempre alquiler. El cruce es por la clave de la vivienda, que
+  `currency-advert-contacts` copia en `listing.propertyKey`. **Nunca cruzar por
+  `offers.listingId` en un `$lookup`**: su índice tiene intercalación `es`, el cruce no lo usa y tardó
+  27 s para 138 avisos (medido el 23/12/2026). Si el aviso ya salió del directorio, la fila muestra lo
+  que el contacto recuerda de él.
+- La búsqueda por inmobiliaria o automotora los deja afuera: no traen el nombre de una empresa.
+- La baja se pide en su ficha o en el popup de WhatsApp de la fila.
+- Al sumarlos, el inventario de los avisos diarios subió a `lead-search-v2`: el motor lo toma como
+  nuevo punto de partida y no manda por correo, como novedad, lo que ya estaba guardado.
 
 ## Avisos pendientes
 

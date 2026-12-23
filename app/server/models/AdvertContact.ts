@@ -1,9 +1,9 @@
 import mongoose, { Schema } from 'mongoose'
 
 // Private: one document per advert whose seller wrote a phone in it, saved by the backend readers
-// before they clean the public text (classes/advertcontacts/store.ts). Read only by the products
-// lead desk (/api/product-leads, its downloads, its WhatsApp popup and its daily email), censored
-// unless paid. Never sent with a page or a list of adverts. See docs/app/PRODUCT_LEADS.md.
+// before they clean the public text (classes/advertcontacts/store.ts). Read by the lead
+// desks (lists, downloads, WhatsApp popup and daily email), censored unless paid, and by the button
+// of each advert (/api/advert-contact), one number per click. Never sent with a page or a list of adverts. See docs/app/PRODUCT_LEADS.md.
 export interface AdvertContactDocument {
   advertId: string
   source: 'facebook' | 'mercadolibre'
@@ -23,6 +23,7 @@ export interface AdvertContactDocument {
     department: string | null
     location: string | null
     lastSeen: string | null
+    propertyKey?: string
   }
 }
 
