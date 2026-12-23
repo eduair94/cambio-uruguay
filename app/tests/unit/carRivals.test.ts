@@ -57,7 +57,16 @@ describe('los iguales más baratos', () => {
       car('casi-igual', { priceUsd: 9_970 }),
     ])
     expect(rivals).toMatchObject({ listed: 2, clean: 1, cheaper: 0, picks: [] })
-    expect(carRivalsText(rivals, own).title).toBe('Ningún otro Gol 2021 pide menos')
+    expect(carRivalsText(rivals, own).title).toBe('Ningún Gol 2021 comparable pide menos')
+  })
+
+  it('dice por qué no cuentan los más baratos que quedaron afuera', () => {
+    const dirty = ['a', 'b'].map(key => car(key, { priceUsd: 4_000 }))
+    const rivals = rivalsOf([car('casi-igual', { priceUsd: 9_970 })], own, dirty)
+    expect(rivals).toMatchObject({ listed: 4, clean: 1, cheaper: 0 })
+    expect(carRivalsText(rivals, own).note).toBe(
+      'Hay sólo otro sin deuda ni choque declarados. Los otros 2 declaran un problema o no confirman el precio.'
+    )
   })
 
   it('el número del botón cuenta todos los publicados; la comparación, sólo los limpios', () => {

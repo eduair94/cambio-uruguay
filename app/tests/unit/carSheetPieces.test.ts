@@ -72,10 +72,10 @@ describe('las piezas de la ficha', () => {
         { id: 'b', title: '1 año', value: 5_000 },
       ],
     })
-    const heights = [...el.querySelectorAll<HTMLElement>('.value-columns__fill')].map(
-      fill => fill.style.height
+    const shares = [...el.querySelectorAll<HTMLElement>('.value-columns__item')].map(item =>
+      item.style.getPropertyValue('--share')
     )
-    expect(heights).toEqual(['96px', '48px'])
+    expect(shares).toEqual(['1.000', '0.500'])
     expect(el.textContent).toContain('10.000')
   })
 

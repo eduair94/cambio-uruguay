@@ -155,15 +155,27 @@ export function carRivalsText(
         .join(' '),
     }
   }
-  if (rivals.clean > 0)
+  if (rivals.clean > 0) {
+    // Los que quedaron afuera pueden pedir menos y están a la vista más abajo: se dice por qué no
+    // cuentan, o el título parece mentir.
+    const others = rivals.listed - 1 - rivals.clean
     return {
       tone: 'lowest',
-      title: `Ningún otro ${name} pide menos`,
-      note:
+      title: `Ningún ${name} comparable pide menos`,
+      note: [
         rivals.clean === 1
-          ? 'Hay sólo otro publicado sin deuda ni choque declarados.'
+          ? 'Hay sólo otro sin deuda ni choque declarados.'
           : `Comparado con ${grouped(rivals.clean)} sin deuda ni choque declarados.`,
+        others <= 0
+          ? ''
+          : others === 1
+            ? 'El que falta declara un problema o no confirma el precio.'
+            : `Los otros ${grouped(others)} declaran un problema o no confirman el precio.`,
+      ]
+        .filter(Boolean)
+        .join(' '),
     }
+  }
   return rivals.listed > 1
     ? {
         tone: 'none',

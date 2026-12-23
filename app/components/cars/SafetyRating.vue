@@ -32,7 +32,11 @@
 <script setup lang="ts">
 import type { PublicCarSafetyTest } from '~/utils/carsPublic'
 
-const props = defineProps<{ test: PublicCarSafetyTest; compact?: boolean; inline?: boolean }>()
+const props = defineProps<{
+  test: Pick<PublicCarSafetyTest, 'stars' | 'adult' | 'child'>
+  compact?: boolean
+  inline?: boolean
+}>()
 
 const rows = computed(() => [
   { label: 'Ocupante adulto', value: props.test.adult ?? 0 },

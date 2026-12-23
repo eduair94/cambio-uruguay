@@ -140,15 +140,20 @@
         <div v-if="showNcap">
           <dt><VIcon icon="mdi-shield-check-outline" size="20" aria-hidden="true" />Latin NCAP</dt>
           <dd>
-            <a
-              v-for="entry in insight.safety.ncap"
-              :key="entry.url"
-              :href="entry.url"
-              target="_blank"
-              rel="noopener"
-              class="cu-link"
-              >{{ latinNcapLabel(entry) }}</a
-            >
+            <div v-for="entry in insight.safety.ncap" :key="entry.url" class="car-owning__test">
+              <CarsSafetyRating
+                compact
+                :test="{ stars: entry.stars, adult: entry.adultStars, child: entry.childStars }"
+              />
+              <a
+                :href="entry.url"
+                target="_blank"
+                rel="noopener"
+                class="cu-link"
+                data-cta="car-ncap-test"
+                >Ensayo {{ entry.testYear }}, protocolo {{ entry.protocol }}</a
+              >
+            </div>
             <span class="car-owning__note">
               Cada ensayo vale para una versión y un equipamiento: confirmá cuál corresponde a este
               auto.
@@ -161,7 +166,6 @@
 </template>
 
 <script setup lang="ts">
-import { latinNcapLabel } from '~/utils/carAdvisorFigures'
 import { carPartsIndexPhrase } from '~/utils/carParts'
 import { carValueForecast, type CarInsight } from '~/utils/carInsight'
 import { carMarketPath, formatCarUsd } from '~/utils/cars'
@@ -298,6 +302,11 @@ const hasFacts = computed(
 .car-owning__share strong {
   text-align: end;
   font-variant-numeric: tabular-nums;
+}
+.car-owning__test {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
 }
 .car-owning__note {
   font-size: 0.8rem;
