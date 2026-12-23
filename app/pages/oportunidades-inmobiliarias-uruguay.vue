@@ -1008,7 +1008,6 @@ useHead(() => ({
     z-index: 8;
     padding: 5px 0;
     margin-bottom: 8px;
-    flex-wrap: nowrap;
     background: rgb(var(--v-theme-background));
     border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   }

@@ -321,7 +321,10 @@ test('a list filter takes several values at once', async ({ page }) => {
   await asked
   await page.keyboard.press('Escape')
   await expect(page).toHaveURL(/pieza=puerta(,|%2C)faro-delantero/)
-  await expect(page.getByText('Puerta o Faro delantero u óptica').first()).toBeVisible()
+  // El renglón que resume los filtros en el teléfono también lo dice, oculto en escritorio.
+  await expect(
+    page.getByText('Puerta o Faro delantero u óptica').filter({ visible: true }).first()
+  ).toBeVisible()
   await expectNoSideScroll(page)
   await shot(page, 'varias-piezas-1440-light')
 })
