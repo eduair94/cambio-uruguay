@@ -22,7 +22,7 @@
          `maxAdSlots('normal')` = 2. Una página que ya pone su propia unidad `in-article` pasa
          `:ad="false"`: faqSectionAd.test.ts lo exige. -->
     <AdSlot v-if="ad" placement="in-article" class="faq-section__ad" />
-    <h2 v-if="heading" class="cu-section-title mb-3">{{ heading }}</h2>
+    <h2 v-if="heading" :id="headingId" class="cu-section-title mb-3">{{ heading }}</h2>
 
     <!-- Expanded: answers always in the DOM (best for AI Overviews and for reading). -->
     <dl v-if="expanded" class="faq-dl">
@@ -51,12 +51,14 @@ const props = withDefaults(
   defineProps<{
     items: FaqItem[]
     heading?: string
+    /** Ancla del título, para el índice de la página: la sección empieza con un anuncio. */
+    headingId?: string
     emitSchema?: boolean
     expanded?: boolean
     /** La unidad intermedia antes de las preguntas. `false` si la página ya pone la suya. */
     ad?: boolean
   }>(),
-  { heading: '', emitSchema: true, expanded: false, ad: true }
+  { heading: '', headingId: undefined, emitSchema: true, expanded: false, ad: true }
 )
 
 useFaqSchema(

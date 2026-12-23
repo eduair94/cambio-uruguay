@@ -12,6 +12,11 @@ export interface ListingSection {
   note?: string | null
 }
 
+/** Las entradas que esta ficha tiene: `cond && { … }`, con la misma condición que su sección. */
+export const listingSections = (
+  entries: readonly (ListingSection | null | undefined | false | 0 | '')[]
+): ListingSection[] => entries.filter((entry): entry is ListingSection => !!entry)
+
 /**
  * La sección que se está leyendo: la última cuyo comienzo ya pasó la línea de lectura. `tops` son las
  * posiciones en pantalla, en el orden de la página; null es una sección que todavía no está.

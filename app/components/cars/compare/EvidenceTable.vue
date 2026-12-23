@@ -202,12 +202,6 @@ const hiddenRows = computed(
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
-@media (max-width: 767.98px) {
-  .evidence__head th {
-    top: 56px;
-  }
-}
-
 /* Móvil: el rótulo ocupa su renglón y las columnas van lado a lado debajo. */
 @media (max-width: 599.98px) {
   .evidence,
@@ -217,7 +211,7 @@ const hiddenRows = computed(
   }
   .evidence__head {
     position: sticky;
-    top: 56px;
+    top: 64px;
     z-index: 2;
     background: rgb(var(--v-theme-background));
   }

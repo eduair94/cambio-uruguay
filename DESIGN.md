@@ -916,7 +916,9 @@ and one had already lost the rule that kept its source line at the foot.
 | Changing a fuel figure between km/L and L/100 km | `cars/EconomyUnitSwitch` beside the figure; text through `formatEconomy()` | `carConsumption.test.ts`      |
 | Label / value facts in two columns, one box      | `<FactsGrid>` (the Quick View facts; the WhatsApp popup of the lead desks)  | —                             |
 | A listing sheet's key facts under its title      | `listing/KeyFacts` (icon + word, wraps)                                     | `carDetailHead.test.ts`       |
-| «On this page» index that sticks under the bar    | `listing/SectionNav` (row on desktop, bar + sheet on phones; items carry an answer) | `carSheetNav.test.ts`         |
+| «On this page» index that sticks under the bar    | `listing/SectionNav` + `listingSections()` (row on desktop, bar + sheet on phones; items carry an answer). For a sheet of 7+ phone screens and 5+ sections; not for one long list, nor a short sheet | `sectionNavPages.test.ts`     |
+| Landing on an anchor under the fixed bars         | Nothing per page: `--cu-anchor-offset` in `tokens.css` (136 px when the index is there); a jump from code, `holdScrollAt()` | `anchorOffset.test.ts`        |
+| An anchor to a FAQ block                          | `<FaqSection heading-id="…">` (the section itself starts with an ad)        | `sectionNavPages.test.ts`     |
 | Previous / next result from a listing sheet      | `listing/SequenceNav` + `useListingNeighbors` (`bar` top, `cards` at end)   | `listingSequence.test.ts`     |
 | A listing sheet's price + action bar on a phone  | `listing/MobileBar` (below 960 px; leaves its own spacer)                   | `fixedBarsBelowDrawer.test.ts` |
 | A car's alternatives (same model, same money)    | `cars/InsightPicks` (sheet: «Alternativas»; tasador: under its verdict)     | —                             |

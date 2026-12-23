@@ -41,6 +41,13 @@
             </div>
           </header>
 
+          <ListingSectionNav
+            :items="sections"
+            label="En esta ficha"
+            top-label="Resumen"
+            class="mb-8"
+          />
+
           <!-- Score: computed by the same rankedPrograms() the ranking renders -->
           <section class="mb-8" aria-labelledby="programa-puntaje">
             <h2 id="programa-puntaje" class="cu-section-title mb-3">Puntaje en el ranking</h2>
@@ -126,7 +133,7 @@
           </section>
 
           <VCard v-if="page.discounts" variant="flat" class="entity-card cu-panel pa-5 mb-8">
-            <h2 class="cu-block-title mb-2">
+            <h2 id="programa-descuentos" class="cu-block-title mb-2">
               Dónde están los descuentos de {{ page.discounts.bankName }}
             </h2>
             <p class="text-body-2 entity-prose mt-0 mb-3">
@@ -203,6 +210,7 @@
           <FaqSection
             :items="page.faq"
             heading="Preguntas frecuentes"
+            heading-id="preguntas"
             :emit-schema="false"
             expanded
           />
@@ -261,6 +269,7 @@
 <script setup lang="ts">
 import { getCardProgramPage } from '~/utils/cardProgramPages'
 import { cardGuidePath, entityIdForSlug } from '~/utils/entityPageSlugs'
+import { listingSections } from '~/utils/listingSections'
 
 // The slug map is static and import-free, so the guard resolves it directly: an unknown programme
 // is a real 404 before anything renders, never an empty page answered with 200.
@@ -281,6 +290,54 @@ if (!page.value) {
   throw createError({ statusCode: 404, statusMessage: 'Tarjeta no encontrada' })
 }
 
+const sections = computed(() => {
+  const card = page.value
+  if (!card) return []
+  return listingSections([
+    {
+      href: '#programa-puntaje',
+      label: 'Puntaje',
+      icon: 'mdi-trophy-outline',
+      note: `${card.overall}/100, puesto ${card.rank} de ${card.of}`,
+    },
+    card.rationale && {
+      href: '#programa-por-que',
+      label: 'Por qué',
+      icon: 'mdi-text-box-outline',
+      note: 'De dónde sale ese puntaje',
+    },
+    {
+      href: '#programa-ficha',
+      label: 'Beneficios y costo',
+      icon: 'mdi-credit-card-outline',
+      note: 'Acumulación, canje, descuentos y costo',
+    },
+    {
+      href: '#programa-pros',
+      label: 'A favor y en contra',
+      icon: 'mdi-scale-balance',
+      note: `${card.pros.length} a favor, ${card.cons.length} en contra`,
+    },
+    card.discounts && {
+      href: '#programa-descuentos',
+      label: 'Descuentos',
+      icon: 'mdi-tag-multiple-outline',
+      note: `Dónde están los de ${card.discounts.bankName}`,
+    },
+    {
+      href: '#programa-vs',
+      label: 'Comparaciones',
+      icon: 'mdi-swap-horizontal',
+      note: 'Contra otras tarjetas, eje por eje',
+    },
+    card.siblings.length && {
+      href: '#programa-otros',
+      label: 'Otras tarjetas',
+      icon: 'mdi-cards-outline',
+    },
+    { href: '#preguntas', label: 'Preguntas', icon: 'mdi-help-circle-outline' },
+  ])
+})
 const canonicalUrl = computed(() => `https://cambio-uruguay.com${page.value?.path ?? ''}`)
 
 defineOgImageComponent('Cambio', {

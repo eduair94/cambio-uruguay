@@ -70,6 +70,13 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
       </NuxtLink>
     </VAlert>
 
+    <ListingSectionNav
+      :items="sections"
+      label="En esta ficha"
+      top-label="Precio y resumen"
+      class="mt-6"
+    />
+
     <!-- ── Ofertas ────────────────────────────────────────────────────────── -->
     <section id="ofertas" class="modelo-section" aria-labelledby="ofertas-title">
       <h2 id="ofertas-title" class="cu-section-title">Dónde comprarlo</h2>
@@ -215,7 +222,12 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
       </p>
     </section>
 
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection
+      :items="faqItems"
+      heading="Preguntas frecuentes"
+      heading-id="preguntas"
+      :expanded="true"
+    />
 
     <section class="modelo-section" aria-labelledby="metodo-title">
       <h2 id="metodo-title" class="cu-section-title">De dónde salen estos datos</h2>
@@ -239,6 +251,7 @@ import {
   movilidadShortDate,
   movilidadUsd,
 } from '~/utils/movilidad'
+import { movilidadModelSections } from '~/utils/movilidadModelSections'
 import { storeSlugForSeller } from '~/utils/storeDirectory'
 import {
   MONOPATIN_KWH_UYU,
@@ -416,6 +429,16 @@ const compareTo = (sibling: MonopatinModelSummary) => ({
 })
 
 const faqItems = computed(() => bicicletaModelFaq(model.value))
+
+const sections = computed(() =>
+  movilidadModelSections({
+    sellers: model.value.sellers,
+    fromUyu: model.value.newBand?.min ?? model.value.usedBand?.min ?? null,
+    specs: specRows.value,
+    performance: rinde.value,
+    siblings: siblings.value.length,
+  })
+)
 
 // ── SEO ──────────────────────────────────────────────────────────────────
 const canonical = computed(

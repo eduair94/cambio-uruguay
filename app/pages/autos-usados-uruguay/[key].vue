@@ -191,13 +191,7 @@
               v-if="rivals || car.saleSpeed || data.priceHistory"
               :class="data.insight ? 'car-page__side' : 'car-page__pair car-page__group'"
             >
-              <CarsRivals
-                v-if="rivals"
-                id="iguales"
-                :rivals="rivals"
-                :car="car"
-                class="car-page__anchor"
-              />
+              <CarsRivals v-if="rivals" id="iguales" :rivals="rivals" :car="car" />
               <CarsSaleSpeed v-if="car.saleSpeed" :speed="car.saleSpeed" />
               <PriceHistoryBlock
                 v-if="data.priceHistory"
@@ -955,12 +949,6 @@ useHead(() => ({
   margin-top: var(--cu-block-gap);
   padding-top: var(--cu-block-gap);
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  /* Debajo de la barra del sitio y del índice fijo. */
-  scroll-margin-top: calc(var(--cu-anchor-offset) + 56px);
-}
-/* El índice pone el foco acá para que el teclado siga desde la sección; no es un control. */
-.car-page__section:focus {
-  outline: none;
 }
 .car-page__nav + .car-page__sections > .car-page__section:first-child {
   margin-top: 0;
@@ -998,9 +986,6 @@ useHead(() => ({
   display: grid;
   gap: 24px;
   align-items: start;
-}
-.car-page__anchor {
-  scroll-margin-top: calc(var(--cu-anchor-offset) + 56px);
 }
 .car-page__equipment {
   margin-top: 24px;

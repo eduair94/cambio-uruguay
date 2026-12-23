@@ -172,6 +172,7 @@ const { data, execute } = useLazyFetch<{ insight: PropertyInsight | null }>(
 )
 // El servidor nunca pinta este bloque: el centinela y el bloque aparecen recién al montar, así el
 // primer render del cliente coincide con el del servidor.
+const emit = defineEmits<{ ready: [] }>()
 const mounted = ref(false)
 const sentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
@@ -219,6 +220,8 @@ watch(
   },
   { flush: 'pre' }
 )
+// El índice de la ficha lo suma recién cuando está: si no llega, no hay a dónde saltar.
+watch(insight, value => value && emit('ready'), { immediate: true })
 const position = computed(() => insight.value?.position ?? null)
 
 const VERDICT_KEYS: Record<PropertyInsightVerdict, string> = {

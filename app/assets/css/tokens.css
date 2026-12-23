@@ -68,6 +68,12 @@
   }
 }
 
+/* A page with the section index (components/listing/SectionNav.vue) has a second bar under the app
+   bar: 58 px, stuck at 64. Every anchor there lands below both. */
+:root:has(.listing-section-nav) {
+  --cu-anchor-offset: 136px;
+}
+
 /* Light is the first-visit and SSR default (utils/theme.ts, DEFAULT_THEME_MODE), so `:root`
    carries the light values; the dark block comes after so it wins on a shared element. */
 :root,

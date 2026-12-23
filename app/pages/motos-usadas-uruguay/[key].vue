@@ -59,9 +59,11 @@ FAMILY: Sólo español; canonical literal y absoluto.
         </span>
       </div>
 
+      <ListingSectionNav :items="sections" label="En esta ficha" top-label="Resumen" class="mb-6" />
+
       <!-- ── Depreciación ─────────────────────────────────────────────────── -->
       <section class="ficha-section">
-        <h2 class="cu-section-title">Cuánto pierde por año</h2>
+        <h2 id="depreciacion" class="cu-section-title">Cuánto pierde por año</h2>
         <VAlert
           v-if="model.annualDrop != null"
           type="info"
@@ -84,7 +86,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
       <!-- ── Precio por año ───────────────────────────────────────────────── -->
       <section v-if="model.years.length" class="ficha-section">
-        <h2 class="cu-section-title">Precio por año</h2>
+        <h2 id="por-anio" class="cu-section-title">Precio por año</h2>
         <p class="section-note">
           p25 y p75 encierran a la mitad central de los avisos de ese año. En dólares, porque es la
           única escala en la que un aviso en pesos y uno en dólares se pueden comparar.
@@ -119,7 +121,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
       <!-- ── Precio por cilindrada ────────────────────────────────────────── -->
       <section v-if="model.displacements.length" class="ficha-section">
-        <h2 class="cu-section-title">Precio por cilindrada</h2>
+        <h2 id="por-cilindrada" class="cu-section-title">Precio por cilindrada</h2>
         <p class="section-note">
           La dimensión que un directorio de autos no tiene. Un aviso cuyo título no declara la
           cilindrada no entra en ninguna de estas filas: se lee del título y nunca se infiere del
@@ -153,7 +155,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
       <!-- ── Avisos ───────────────────────────────────────────────────────── -->
       <section class="ficha-section">
-        <h2 class="cu-section-title">Avisos vigentes</h2>
+        <h2 id="avisos" class="cu-section-title">Avisos vigentes</h2>
         <p v-if="!listings.length" class="abstain">
           No pudimos traer los avisos de este modelo ahora mismo. Las cifras de arriba son de la
           última corrida y siguen valiendo.
@@ -172,7 +174,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
       <!-- ── Otros modelos de la marca ────────────────────────────────────── -->
       <section v-if="siblings.length" class="ficha-section">
-        <h2 class="cu-section-title">Otros modelos de {{ model.brand }}</h2>
+        <h2 id="otros-modelos" class="cu-section-title">Otros modelos de {{ model.brand }}</h2>
         <div class="sibling-row">
           <VBtn
             v-for="sibling in siblings"
@@ -243,13 +245,20 @@ FAMILY: Sólo español; canonical literal y absoluto.
       </VRow>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
+    <FaqSection
+      :items="faq"
+      heading="Preguntas frecuentes"
+      heading-id="preguntas"
+      :expanded="true"
+      class="mb-8"
+    />
   </VContainer>
 </template>
 
 <script setup lang="ts">
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import type { FaqItem } from '~/utils/faqAnswers'
+import { listingSections } from '~/utils/listingSections'
 import {
   MOTOS_COMPARADOR_PATH,
   MOTOS_PATH,
@@ -360,6 +369,49 @@ const faq = computed<FaqItem[]>(() => {
     })
   }
   return items
+})
+
+const sections = computed(() => {
+  const moto = model.value
+  if (!moto) return []
+  return listingSections([
+    {
+      href: '#depreciacion',
+      label: 'Pérdida de valor',
+      icon: 'mdi-trending-down',
+      note:
+        moto.annualDrop != null
+          ? `Cerca de ${Math.round(moto.annualDrop)} % por año`
+          : 'Todavía sin datos suficientes',
+    },
+    moto.years.length && {
+      href: '#por-anio',
+      label: 'Por año',
+      icon: 'mdi-calendar-outline',
+      note: 'Cuánto se pide según el año',
+    },
+    moto.displacements.length && {
+      href: '#por-cilindrada',
+      label: 'Por cilindrada',
+      icon: 'mdi-engine-outline',
+      note: displacementLine.value,
+    },
+    {
+      href: '#avisos',
+      label: 'Avisos',
+      icon: 'mdi-motorbike',
+      note: listingsTotal.value
+        ? `${listingsTotal.value.toLocaleString('es-UY')} a la venta`
+        : null,
+    },
+    siblings.value.length && {
+      href: '#otros-modelos',
+      label: `Más de ${moto.brand}`,
+      icon: 'mdi-swap-horizontal',
+      note: 'Otros modelos de la marca',
+    },
+    { href: '#preguntas', label: 'Preguntas', icon: 'mdi-help-circle-outline' },
+  ])
 })
 
 // ── SEO ────────────────────────────────────────────────────────────────────

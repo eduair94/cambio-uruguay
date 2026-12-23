@@ -57,6 +57,12 @@
           />
         </div>
       </header>
+      <ListingSectionNav
+        :items="sections"
+        :label="t('onThisPage')"
+        :top-label="t('topShort')"
+        class="sale-detail__nav"
+      />
       <div class="sale-detail__layout">
         <div class="sale-detail__main">
           <PropertySalesGallery
@@ -73,7 +79,7 @@
             v-if="property.conditions.length"
             class="sale-detail__section sale-detail__conditions"
           >
-            <h2 class="cu-block-title">{{ t('conditions') }}</h2>
+            <h2 id="sale-conditions-title" class="cu-block-title">{{ t('conditions') }}</h2>
             <ul>
               <li v-for="condition in property.conditions" :key="condition">{{ t(condition) }}</li>
             </ul>
@@ -96,7 +102,7 @@
             />
           </section>
           <section class="sale-detail__section">
-            <h2 class="cu-block-title">{{ t('description') }}</h2>
+            <h2 id="sale-description-title" class="cu-block-title">{{ t('description') }}</h2>
             <PropertyDescription
               v-if="property.description"
               :text="property.description"
@@ -110,13 +116,13 @@
                maxAdSlots. Ver docs/seo/adsense-growth-loop.md, decimotercera iteración. -->
           <AdSlot placement="in-article" />
           <section v-if="property.amenities.length" class="sale-detail__section">
-            <h2 class="cu-block-title">{{ t('amenities') }}</h2>
+            <h2 id="sale-amenities-title" class="cu-block-title">{{ t('amenities') }}</h2>
             <ul class="sale-detail__amenities">
               <li v-for="amenity in property.amenities" :key="amenity">{{ amenity }}</li>
             </ul>
           </section>
           <section class="sale-detail__section">
-            <h2 class="cu-block-title">{{ t('location') }}</h2>
+            <h2 id="sale-location-title" class="cu-block-title">{{ t('location') }}</h2>
             <template v-if="propertySaleHasGeo(property.geo)">
               <p>{{ t(property.geo?.precision === 'exact' ? 'exact' : 'approximate') }}</p>
               <VBtn
@@ -217,10 +223,14 @@
           </NuxtLink>
         </aside>
       </div>
-      <PropertyPriceInsight operation="venta" :property-key="data.property.key" />
+      <PropertyPriceInsight
+        operation="venta"
+        :property-key="data.property.key"
+        @ready="insightReady = true"
+      />
       <PropertySalesRentability :property="data.property" />
       <section v-if="data.similar.length" class="sale-detail__similar">
-        <h2 class="cu-block-title">{{ t('similar') }}</h2>
+        <h2 id="sale-similar-title" class="cu-block-title">{{ t('similar') }}</h2>
         <div>
           <PropertySalesListingCard
             v-for="item in data.similar.slice(0, 4)"
@@ -246,6 +256,7 @@ import {
   type PropertySaleDetailResponse,
   type PropertySaleAreaBasis,
 } from '~/utils/propertySales'
+import { listingSections } from '~/utils/listingSections'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
 // La ficha es lectura: el marco de siempre, no el ancho del directorio.
 definePageMeta({ wide: false })
@@ -322,6 +333,62 @@ const branches = computed(() =>
       ]
     : []
 )
+// El índice de la ficha (components/listing/SectionNav.vue): cada sección con su respuesta en una línea.
+const insightReady = ref(false)
+const sections = computed(() => {
+  const sale = data.value?.property
+  if (!sale) return []
+  return listingSections([
+    sale.conditions.length && {
+      href: '#sale-conditions-title',
+      label: t('conditions'),
+      icon: 'mdi-alert-outline',
+      note: sale.conditions.map(condition => t(condition)).join(' · '),
+    },
+    data.value?.priceHistory && {
+      href: '#sale-price-history-title',
+      label: t('historyShort'),
+      icon: 'mdi-chart-line',
+      note: t('priceHistoryTitle'),
+    },
+    {
+      href: '#sale-description-title',
+      label: t('descriptionShort'),
+      icon: 'mdi-text-box-outline',
+      note: t('descriptionNote'),
+    },
+    sale.amenities.length && {
+      href: '#sale-amenities-title',
+      label: t('features'),
+      icon: 'mdi-format-list-checks',
+      note: sale.amenities.slice(0, 3).join(', '),
+    },
+    {
+      href: '#sale-location-title',
+      label: t('location'),
+      icon: 'mdi-map-marker-outline',
+      note: [...new Set([sale.neighborhood, sale.locality])].filter(Boolean).join(' · ') || null,
+    },
+    insightReady.value && {
+      href: '#property-insight-title',
+      label: t('compareShort'),
+      icon: 'mdi-scale-balance',
+      note: t('compareNote'),
+    },
+    sale.rentability && {
+      href: '#sale-yield-title',
+      label: t('rentShort'),
+      icon: 'mdi-key-outline',
+      note: t('rentNote'),
+    },
+    data.value?.similar.length && {
+      href: '#sale-similar-title',
+      label: t('similarShort'),
+      icon: 'mdi-home-search-outline',
+      note: t('similar'),
+    },
+  ])
+})
 const date = (value: string) =>
   new Intl.DateTimeFormat(dateLocale(locale.value), {
     dateStyle: 'long',
@@ -629,11 +696,31 @@ defineOgImageComponent('Cambio', {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.sale-detail__nav {
+  margin-bottom: 24px;
+}
 @media (max-width: 959px) {
-  .sale-detail__layout {
+  /* Una sola columna para toda la ficha: el índice va después de las fotos y los datos, y al ser
+     hermano de todas las secciones queda fijo hasta la última. */
+  .sale-detail {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+  }
+  .sale-detail__back {
+    align-self: flex-start;
+  }
+  .sale-detail__layout {
+    display: contents;
+  }
+  .sale-detail__aside {
+    margin-top: 24px;
+  }
+  .sale-detail__nav {
+    order: 2;
+    margin-block: 24px 0;
+  }
+  .sale-detail__nav ~ :not(.sale-detail__layout) {
+    order: 3;
   }
   .sale-detail__main,
   .sale-detail__aside {
@@ -652,11 +739,6 @@ defineOgImageComponent('Cambio', {
   .sale-detail__main > .sale-gallery {
     order: 0;
     width: 100%;
-  }
-  /* El botón es el video de esas fotos: va pegado a la galería. Con el `gap` de 24px de la
-     columna más su propio margen quedaba a 40px, más lejos de ella que de lo que sigue. */
-  .sale-detail__main > .sale-detail__presentation {
-    margin-top: -8px;
   }
   .sale-detail__facts {
     padding: 16px;
