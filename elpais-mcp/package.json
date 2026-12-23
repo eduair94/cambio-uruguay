@@ -1,0 +1,12 @@
+{
+  "name": "elpais-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP privado y sólo lectura para El País de Uruguay, incluida la suscripción premium del dueño.",
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node --test test/*.test.mjs",
+    "smoke": "node smoke.mjs"
+  }
+}
