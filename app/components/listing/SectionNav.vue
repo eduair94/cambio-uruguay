@@ -40,7 +40,7 @@
         v-if="overflows"
         variant="text"
         append-icon="mdi-chevron-down"
-        class="listing-section-nav__all"
+        class="listing-section-nav__all text-none"
         aria-haspopup="dialog"
         :aria-expanded="open"
         data-testid="section-nav-all"
