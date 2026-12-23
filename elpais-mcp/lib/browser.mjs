@@ -1,4 +1,4 @@
-import { isLoginPage, parseArticle, parseRss, parseSearchItems, validateArticleUrl } from './content.mjs'
+import { parseArticle, parseRss, parseSearchItems, validateArticleUrl } from './content.mjs'
 
 const CDP = process.env.ELPAIS_CDP_URL || 'http://127.0.0.1:19222'
 const LATEST = 'https://www.elpais.com.uy/rss/latest'
@@ -118,7 +118,6 @@ export async function readElPaisArticle(rawUrl) {
   const url = validateArticleUrl(rawUrl)
   return withTab(url, async tab => {
     const page = await tab.evaluate('({ html: document.documentElement.outerHTML, href: location.href })')
-    if (isLoginPage(page.html, page.href)) throw new Error('El País pide iniciar sesión; avisar al dueño y no reintentar')
     return parseArticle(page.html, page.href)
   })
 }

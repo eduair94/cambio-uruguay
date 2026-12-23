@@ -33,6 +33,10 @@ test('resultados de búsqueda: únicos, periodísticos y de El País', () => {
     { title: 'Duplicada', url: NOTE },
     { title: 'Buscador', url: 'https://www.elpais.com.uy/search?q=dolar' },
     { title: 'Externa', url: 'https://example.com/nota' },
+    { title: 'Clima', url: 'https://www.elpais.com.uy/clima' },
+    { title: 'Política', url: 'https://www.elpais.com.uy/informacion/politica' },
+    { title: 'El País +', url: 'https://www.elpais.com.uy/noticias/premium' },
+    { title: 'La Palabra 4', url: 'https://www.elpais.com.uy/juegos/es/words/4letras' },
     { title: '', url: 'https://www.elpais.com.uy/negocios/noticias/otra' },
     { title: 'Otra nota', url: 'https://elpais.com.uy/negocios/noticias/otra' },
   ]
@@ -75,6 +79,12 @@ test('el cuerpo HTML conserva párrafos y paywallType marca premium', () => {
   assert.equal(article.premium, true)
 })
 
+test('el enlace Ingresá de la navegación no tapa un artículo público', () => {
+  const html = articleHtml({ '@type': 'NewsArticle', headline: 'Pública', articleBody: 'Texto completo' })
+    .replace('nota', 'Ingresá a tu cuenta')
+  assert.equal(parseArticle(html, NOTE).body, 'Texto completo')
+})
+
 test('sin cuerpo o con login no devuelve una lectura parcial', () => {
   assert.throws(() => parseArticle(articleHtml({ '@type': 'NewsArticle', headline: 'Sin cuerpo' }), NOTE), /cuerpo/)
   const login = '<html><body>Evolok. Ingresá a tu cuenta para seguir leyendo</body></html>'
@@ -85,10 +95,12 @@ test('sin cuerpo o con login no devuelve una lectura parcial', () => {
 test('sólo notas HTTPS de El País, nunca buscador ni credenciales', () => {
   assert.equal(validateArticleUrl(NOTE), NOTE)
   assert.equal(validateArticleUrl('https://elpais.com.uy/negocios/noticias/dolar-hoy'), 'https://elpais.com.uy/negocios/noticias/dolar-hoy')
+  assert.equal(validateArticleUrl('https://www.elpais.com.uy/horoscopo/horoscopo-de-hoy'), 'https://www.elpais.com.uy/horoscopo/horoscopo-de-hoy')
   for (const bad of [
     'http://www.elpais.com.uy/negocios/noticias/dolar-hoy',
     'https://example.com/nota', 'javascript:alert(1)',
     'https://usuario:clave@www.elpais.com.uy/negocios/noticias/dolar-hoy',
-    'https://www.elpais.com.uy/search?q=dolar', '', undefined,
+    'https://www.elpais.com.uy/search?q=dolar', 'https://www.elpais.com.uy/clima',
+    'https://www.elpais.com.uy/noticias/premium', 'https://www.elpais.com.uy/juegos/es/words/4letras', '', undefined,
   ]) assert.throws(() => validateArticleUrl(bad), /URL/)
 })
