@@ -60,7 +60,7 @@ function builder(raw: Record<string, string> = {}, over: Partial<PcAssistantDeps
 }
 
 /** Los montos llevan un espacio que no se corta. */
-const plain = (text: string) => text.replace(/\u00a0/g, ' ')
+const plain = (text: string) => text.replace(/\u00A0/g, ' ')
 
 describe('el asistente del armador', () => {
   it('cada herramienta tiene su renglón de progreso y un esquema que los dos modelos aceptan', () => {
@@ -122,6 +122,19 @@ describe('el asistente del armador', () => {
     expect(shown).toHaveLength(1)
     expect(last()?.changed).toBe('motherboard')
     expect(last()?.params.piezas).toContain('zonic-mother-b450')
+  })
+
+  it('las ofertas de precio dudoso van al final de lo que ve el modelo', async () => {
+    const dear = PC_FIXTURE_OFFERS.filter(offer => offer.role === 'ram' && !offer.facts.sodimm).map(
+      (offer, index) => ({ ...offer, credible: index > 0 })
+    )
+    const { call } = builder(
+      {},
+      { offers: async params => pcOffersAnswer(dear, PC_FIXTURE_DAY, pcOffersQuery(params)) }
+    )
+    const lines = (await call('pc_search_parts', { pieza: 'ram' })).text.split('\n')
+    expect(lines[lines.length - 1]).toContain(dear[0]!.id)
+    expect(lines[lines.length - 1]).toContain('precio dudoso')
   })
 
   it('para cambiar de plataforma muestra lo incompatible y avisa el problema', async () => {
