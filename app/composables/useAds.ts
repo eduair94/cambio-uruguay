@@ -8,6 +8,7 @@ import {
 } from '~/utils/ads'
 import { viewerShowsAds } from '~/utils/adFree'
 import { adsHeldByLanding, landedComparisonPath } from '~/utils/landingComparison'
+import { adsRefusedHere, browserStorage } from '~/utils/automatedClient'
 import { adsWaitForGesture, onFirstGesture } from '~/utils/unattendedLanding'
 
 /**
@@ -117,8 +118,15 @@ export function useAds() {
    * when it arrives, and a unit that asked before is served from AdSense's own queue.
    */
   const awaitingGesture = useState<boolean>('ads-awaiting-gesture', () => false)
+  /**
+   * True in a browser of ours or one driven by a program (utils/automatedClient.ts). No gesture
+   * lifts it: our own tests click and scroll, and an ad they request is invalid traffic too.
+   */
+  const ownBrowser = useState<boolean>('ads-own-browser', () => false)
   /** Browser only: app.vue calls it in onNuxtReady. */
   const holdUntilGesture = () => {
+    ownBrowser.value = adsRefusedHere(navigator, browserStorage())
+    if (ownBrowser.value) return
     awaitingGesture.value = adsWaitForGesture({
       referrer: document.referrer,
       language: navigator.language,
@@ -134,7 +142,11 @@ export function useAds() {
    */
   const scriptAllowed = computed(
     () =>
-      Boolean(pubId) && density.value !== 'none' && !heldByLanding.value && !awaitingGesture.value
+      Boolean(pubId) &&
+      density.value !== 'none' &&
+      !heldByLanding.value &&
+      !awaitingGesture.value &&
+      !ownBrowser.value
   )
 
   // The calculators' unit falls back to the closing unit's id: the same responsive format, so a

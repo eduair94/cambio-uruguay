@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import * as ads from '../../utils/ads'
 import * as adFree from '../../utils/adFree'
 import * as landingComparison from '../../utils/landingComparison'
+import * as automatedClient from '../../utils/automatedClient'
 import * as unattendedLanding from '../../utils/unattendedLanding'
 import { adDensityForPath, maxAdSlots } from '../../utils/ads'
 
@@ -146,6 +147,7 @@ function useAdsAt(
       if (name === '~/utils/adFree') return adFree
       if (name === '~/utils/landingComparison') return landingComparison
       if (name === '~/utils/unattendedLanding') return unattendedLanding
+      if (name === '~/utils/automatedClient') return automatedClient
       throw new Error(`Unexpected import: ${name}`)
     },
     computed: vue.computed,

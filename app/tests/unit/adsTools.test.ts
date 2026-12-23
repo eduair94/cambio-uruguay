@@ -9,6 +9,7 @@ import { adsenseLoaderScripts } from '../../composables/useAds'
 import * as ads from '../../utils/ads'
 import * as adFree from '../../utils/adFree'
 import * as landingComparison from '../../utils/landingComparison'
+import * as automatedClient from '../../utils/automatedClient'
 import * as unattendedLanding from '../../utils/unattendedLanding'
 import {
   adDensityForPath,
@@ -163,6 +164,8 @@ function useAdsAt(
       if (name === '~/utils/adFree') return adFree
       if (name === '~/utils/landingComparison') return landingComparison
       if (name === '~/utils/unattendedLanding') return unattendedLanding
+      if (name === '~/utils/automatedClient')
+        return { ...automatedClient, browserStorage: () => browser.storage ?? null }
       throw new Error(`Unexpected import: ${name}`)
     },
     computed: vue.computed,
@@ -456,5 +459,37 @@ describe('useAds: una pestaña con la firma del rastreador', () => {
   it('para cualquier otra visita carga como siempre', () => {
     expect(land('', 'es-UY').state.scriptAllowed.value).toBe(true)
     expect(land('https://www.google.com/', 'en-US').state.scriptAllowed.value).toBe(true)
+  })
+})
+
+// 22/12/2026: las auditorías propias, marcadas con `cu_internal`, no contaban en GA4 pero pedían
+// anuncios desde Uruguay.
+describe('useAds: un navegador nuestro', () => {
+  const visit = (stored: Record<string, string>, webdriver = false) => {
+    const listeners = new Map<string, (event: unknown) => void>()
+    const state = useAdsAt('/guias/aumento-de-jubilaciones-uruguay', {}, '', null, {
+      storage: { getItem: (key: string) => stored[key] ?? null },
+      document: { referrer: '' },
+      navigator: { language: 'en-US', maxTouchPoints: 0, webdriver, userAgent: 'Chrome/158' },
+      window: {
+        addEventListener: (name: string, fn: (event: unknown) => void) => listeners.set(name, fn),
+        removeEventListener: (name: string) => listeners.delete(name),
+      },
+    })
+    state.holdUntilGesture()
+    listeners.get('pointermove')?.({ isTrusted: true })
+    return state
+  }
+
+  it('no carga AdSense ni después de un gesto, y los espacios conservan su lugar', () => {
+    for (const state of [visit({ cu_internal: '1' }), visit({}, true)]) {
+      expect(state.scriptAllowed.value).toBe(false)
+      expect(state.canRender('content-end')).toBe(true)
+    }
+  })
+
+  it('carga si la prueba lo pide, y en cualquier otro navegador', () => {
+    expect(visit({ cu_internal: '1', cu_ads_automation: '1' }).scriptAllowed.value).toBe(true)
+    expect(visit({}).scriptAllowed.value).toBe(true)
   })
 })

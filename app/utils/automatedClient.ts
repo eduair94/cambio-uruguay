@@ -32,6 +32,17 @@ export const MEASURE_AUTOMATION_KEY = 'cu_measure_automation'
 export const WORKER_AUTOMATION_KEY = 'cu_worker_automation'
 
 /**
+ * localStorage: esta sesión automatizada SÍ quiere cargar anuncios (para probar AdSense).
+ *
+ * El 22/12/2026 las auditorías propias abrieron unas 2.700 páginas desde Uruguay. GA4 y Clarity no
+ * las contaron, pero AdSense sí: la marca interna sólo apagaba la medición. Ese día
+ * tres de cada cuatro pedidos de anuncios uruguayos salieron de computadoras, y Google llenó menos
+ * del 3 % de ésos. Un anuncio pedido por un programa es tráfico inválido, y la
+ * cuenta es una sola para todo el sitio.
+ */
+export const ADS_AUTOMATION_KEY = 'cu_ads_automation'
+
+/**
  * localStorage: este navegador es NUESTRO y no es una visita (`'1'`).
  *
  * El hueco que deja `navigator.webdriver`: un Chrome de verdad manejado por CDP (el del dueño en la
@@ -64,5 +75,28 @@ export function isMarkedInternal(storage: Pick<Storage, 'getItem'> | null | unde
     return storage?.getItem(INTERNAL_BROWSER_KEY) === '1'
   } catch {
     return false
+  }
+}
+
+/** Si este navegador no debe pedir anuncios: es nuestro o lo maneja un programa. */
+export function adsRefusedHere(
+  client: { webdriver?: boolean; userAgent?: string } | null | undefined,
+  storage: Pick<Storage, 'getItem'> | null | undefined
+): boolean {
+  let optedIn = false
+  try {
+    optedIn = storage?.getItem(ADS_AUTOMATION_KEY) === '1'
+  } catch {
+    // Sin almacenamiento no hay permiso explícito.
+  }
+  return isAutomatedClient(client, optedIn, isMarkedInternal(storage))
+}
+
+/** `window.localStorage`, o null cuando el navegador tira al tocarlo (cookies bloqueadas). */
+export function browserStorage(): Storage | null {
+  try {
+    return window.localStorage
+  } catch {
+    return null
   }
 }
