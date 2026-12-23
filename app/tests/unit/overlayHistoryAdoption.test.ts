@@ -108,9 +108,11 @@ describe('Atrás cierra el popup', () => {
   // mientras la lista cargaba se anulaba y la dirección quedaba donde estaba (22/12/2026).
   it('un VOverlay contenido (velo de carga) no se come el Atrás', () => {
     const veils = files.flatMap(({ name, text }) =>
-      [...text.matchAll(/<VOverlay\b[\s\S]*?\n\s*>/g)]
-        .map(match => match[0])
-        .filter(tag => /\n\s*contained\b/.test(tag))
+      text
+        .split('<VOverlay\n')
+        .slice(1)
+        .map(rest => rest.split(/\n *>/, 1)[0]!)
+        .filter(tag => /^ *contained\b/m.test(tag))
         .map(tag => ({ name, free: /:close-on-back="false"/.test(tag) }))
     )
     expect(veils.length).toBeGreaterThan(0)
