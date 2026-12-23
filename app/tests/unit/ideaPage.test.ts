@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { contentPageIssues } from '../../utils/contentPage'
+import type { IdeaDossier, IdeaFact } from '../../utils/ideaDossier'
 import type { IdeaDoc } from '../../utils/ideaEvaluation'
 import {
   factDate,
@@ -11,8 +12,6 @@ import {
   ideaSignals,
   isIdeaIndexable,
   stopReading,
-  type IdeaDossier,
-  type IdeaFact,
 } from '../../utils/ideaPage'
 
 const fact = (over: Partial<IdeaFact> = {}): IdeaFact => ({

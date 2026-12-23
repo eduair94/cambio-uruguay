@@ -9,6 +9,7 @@
 import { sourceHost } from './actualidad'
 import { MAX_PAGE_DESCRIPTION, MAX_PAGE_TITLE, type ContentPageMeta } from './contentPage'
 import { formatIsoDay } from './format'
+import type { IdeaDossier, IdeaFact, IdeaRecordEntry } from './ideaDossier'
 import {
   IDEA_SECTOR,
   IDEA_SOURCE,
@@ -22,31 +23,6 @@ import { pageTitle, type PageSource } from './pageSeo'
 
 export const IDEAS_PATH = '/ideas-de-negocio-para-retomar-uruguay'
 export const ideaPath = (slug: string): string => `${IDEAS_PATH}/${slug}`
-
-/** A fact with the sentence that proves it and the page it is in. */
-export interface IdeaFact {
-  text: string
-  /** YYYY or YYYY-MM. A page without a date has the one it was read on: see `isUndated`. */
-  when: string
-  quote: string
-  url: string
-}
-
-export interface IdeaDossier {
-  story: string
-  reason: IdeaFact | null
-  today: (IdeaFact & { status: 'active' | 'renamed' | 'closed' }) | null
-  facts: IdeaFact[]
-  /** The copies Internet Archive kept of its site, YYYY-MM. */
-  archive: { first: string; last: string; url: string } | null
-  /** YYYY-MM-DD. */
-  researchedAt: string
-}
-
-export interface IdeaRecordEntry {
-  label: string
-  value: string
-}
 
 export interface IdeaPage extends IdeaDetail {
   website: string | null
