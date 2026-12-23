@@ -965,6 +965,10 @@ Paths: components under `app/components/`, primitives in `app/assets/css/primiti
 
 ### Buttons
 
+- **Letter size of the phone:** An in-app browser (X, Instagram, Facebook) applies the phone's letter
+  size to the glyphs and not to boxes in `em`. Look at a header or a button row at 130% too: phone
+  view in Chrome plus `html { text-size-adjust: 130% }`. An icon keeps Vuetify's flex box, which
+  centres what spills (`tests/unit/iconBox.test.ts`).
 - **Shape:** Compact Vuetify controls (4px radius) with at least a 40px visual height.
 - **Primary:** Action Blue, white text, a clear verb, uppercase (`.v-btn` casing is restored) at
   weight 600.
@@ -1031,10 +1035,6 @@ taking off a filter stay neutral, so the red still warns. Owner's approval of th
 
 - **Style:** Pill-shaped, concise, and semantic; filled for selected states, quiet tonal treatments
   for metadata. Weight 600.
-- **Letter size of the phone:** An in-app browser (X, Instagram, Facebook) applies the phone's letter
-  size to the glyphs and not to boxes in `em`. Look at a header or a button row at 130% too: phone
-  view in Chrome plus `html { text-size-adjust: 130% }`. An icon keeps Vuetify's flex box, which
-  centres what spills (`tests/unit/iconBox.test.ts`).
 - **State:** Never use hue alone — retain text, icon, or tier letter.
 - **Never clipped:** a chip keeps its width in a flex row and the text beside it wraps instead,
   and a chip wider than its whole row wraps onto a second line (`legacy-vuetify.css`).
