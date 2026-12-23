@@ -27,7 +27,7 @@
       />
 
       <section v-for="group in tables" :key="group.type" class="mb-8">
-        <h2 class="cu-block-title mb-2">{{ group.title }}</h2>
+        <h2 class="cu-block-title mb-4">{{ group.title }}</h2>
         <div class="barrio-table">
           <VTable class="cu-mobile-cards" density="compact">
             <caption class="text-left text-body-2 text-medium-emphasis pb-2">

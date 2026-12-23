@@ -162,7 +162,7 @@
                hay un acuerdo configurado. El texto de arriba dice lo mismo con o sin ellos, y el
                aviso va a la vista, nunca detrás de un desplegable. -->
           <section v-if="affiliateIds.length" class="guide-affiliates mb-6">
-            <h2 class="cu-block-title mb-2">{{ t('affiliates.title') }}</h2>
+            <h2 class="cu-block-title mb-4">{{ t('affiliates.title') }}</h2>
             <div class="d-flex flex-wrap ga-3">
               <AffiliateLink v-for="id in affiliateIds" :id="id" :key="id" />
             </div>

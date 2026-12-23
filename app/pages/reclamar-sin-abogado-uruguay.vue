@@ -47,7 +47,7 @@
     </VCard>
 
     <!-- Las dos puertas -->
-    <h2 class="cu-block-title mb-2">Las dos puertas, y en qué se diferencian</h2>
+    <h2 class="cu-block-title mb-4">Las dos puertas, y en qué se diferencian</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -97,7 +97,7 @@
     </section>
 
     <!-- El timbre -->
-    <h2 class="cu-block-title mb-2">Cuánto sale: el timbre del 1 %</h2>
+    <h2 class="cu-block-title mb-4">Cuánto sale: el timbre del 1 %</h2>
     <VCard variant="flat" class="cu-surface pa-4 pa-md-5 mb-6">
       <VRow class="align-center">
         <VCol cols="12" sm="6">
@@ -138,7 +138,7 @@
     </ol>
 
     <!-- Inasistencias -->
-    <h2 class="cu-block-title mb-2">Si una de las partes no va a la audiencia</h2>
+    <h2 class="cu-block-title mb-4">Si una de las partes no va a la audiencia</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -189,7 +189,7 @@
       </li>
     </ul>
 
-    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/defensa-al-consumidor-uruguay')" class="cu-link">
         Defensa del Consumidor: qué puede y qué no

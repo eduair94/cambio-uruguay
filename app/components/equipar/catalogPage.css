@@ -31,9 +31,6 @@
 .catalog-section {
   margin-top: var(--cu-section-gap);
 }
-.catalog-section h2 {
-  margin: 0;
-}
 .catalog-section h3 {
   margin: 0;
   font-size: var(--cu-font-lead);

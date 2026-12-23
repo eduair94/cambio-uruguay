@@ -62,7 +62,7 @@
       </VTable>
     </div>
 
-    <h2 class="cu-block-title mb-2">Todas las licencias especiales</h2>
+    <h2 class="cu-block-title mb-4">Todas las licencias especiales</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -132,7 +132,7 @@
       </li>
     </ul>
 
-    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/salario-vacacional-uruguay')" class="cu-link">
         Salario vacacional

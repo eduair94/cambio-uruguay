@@ -575,9 +575,6 @@ useHead(() => {
 .modelo-section {
   margin-top: var(--cu-section-gap);
 }
-.modelo-section h2 {
-  margin: 0;
-}
 .section-intro {
   max-width: 70ch;
   font-size: 0.95rem;

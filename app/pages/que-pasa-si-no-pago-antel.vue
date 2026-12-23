@@ -31,7 +31,7 @@
 
     <!-- La secuencia primero: es la pregunta. -->
     <section aria-labelledby="secuencia-title" class="mb-6">
-      <h2 id="secuencia-title" class="cu-block-title mb-2">Qué pasa, y en qué orden</h2>
+      <h2 id="secuencia-title" class="cu-block-title mb-4">Qué pasa, y en qué orden</h2>
       <StepList>
         <StepListItem
           v-for="(paso, i) in SECUENCIA"
@@ -179,7 +179,7 @@
 
     <!-- Reconexión -->
     <section aria-labelledby="reconexion-title" class="mb-6">
-      <h2 id="reconexion-title" class="cu-block-title mb-2">
+      <h2 id="reconexion-title" class="cu-block-title mb-4">
         Reconexión: cuánto tarda y qué cuesta
       </h2>
       <AntelHechosTabla :hechos="RECONEXION" />
@@ -280,7 +280,7 @@
 
     <!-- Reclamo -->
     <section aria-labelledby="reclamo-title" class="mb-6">
-      <h2 id="reclamo-title" class="cu-block-title mb-2">Reclamar: primero Antel, después URSEC</h2>
+      <h2 id="reclamo-title" class="cu-block-title mb-4">Reclamar: primero Antel, después URSEC</h2>
       <StepList>
         <StepListItem v-for="(paso, i) in RECLAMO" :key="paso.id" :n="i + 1" :title="paso.titulo">
           <p class="text-body-2 mb-1">{{ paso.detalle }}</p>
@@ -316,7 +316,7 @@
       </li>
     </ul>
 
-    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/factura-de-ute-uruguay')" class="cu-link">
         La factura de UTE

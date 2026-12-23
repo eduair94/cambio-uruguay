@@ -297,7 +297,7 @@
 
     <!-- El cambio de metodología -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">
+      <h2 class="cu-section-title mb-4">
         El cambio del CPE que se nota recién en {{ METHODOLOGY_FIRST_IMPACT_YEAR }}
       </h2>
       <VCard variant="flat" class="path-card cu-surface pa-5 pa-md-6">

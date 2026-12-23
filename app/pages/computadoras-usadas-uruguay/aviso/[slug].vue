@@ -182,7 +182,7 @@ después el desglose, la comparación y las parecidas).
 
       <!-- ── Cómo está el precio ──────────────────────────────────────────── -->
       <section class="mt-8" data-testid="pc-price-position">
-        <h2 class="cu-block-title mb-2">¿Cómo está el precio?</h2>
+        <h2 class="cu-block-title mb-4">¿Cómo está el precio?</h2>
         <!-- La oportunidad va primero: es la conclusión más fuerte que la página hace de un aviso,
              y por eso viene con su referencia en números y con el enlace a cómo se decide. -->
         <VAlert

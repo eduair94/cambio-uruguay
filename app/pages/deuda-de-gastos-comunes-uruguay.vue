@@ -66,7 +66,7 @@
     </VList>
 
     <!-- La parte honesta: la pregunta más buscada no la contestan estas normas. -->
-    <h2 class="cu-block-title mb-2">Lo que estas normas no contestan</h2>
+    <h2 class="cu-block-title mb-4">Lo que estas normas no contestan</h2>
     <VAlert
       v-for="r in SIN_RESPUESTA"
       :key="r.titulo"
@@ -93,7 +93,7 @@
       </li>
     </ul>
 
-    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/alquilar-en-uruguay')" class="cu-link">
         Alquilar en Uruguay

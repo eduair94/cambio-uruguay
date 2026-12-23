@@ -112,7 +112,7 @@
       </VListItem>
     </VList>
 
-    <h2 class="cu-block-title mb-2">Qué pasa si hay usura</h2>
+    <h2 class="cu-block-title mb-4">Qué pasa si hay usura</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <tbody>
@@ -145,7 +145,7 @@
       </ul>
     </VAlert>
 
-    <h2 class="cu-block-title mb-2">A quién reclamarle</h2>
+    <h2 class="cu-block-title mb-4">A quién reclamarle</h2>
     <VRow class="mb-6">
       <VCol v-for="c in CONTROL" :key="c.titulo" cols="12" md="6">
         <VCard variant="outlined" class="pa-4 h-100">
@@ -171,7 +171,7 @@
       </li>
     </ul>
 
-    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/saldar-deudas-uruguay')" class="cu-link">
         Negociar una deuda

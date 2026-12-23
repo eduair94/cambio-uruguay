@@ -71,7 +71,7 @@
 
     <!-- Lo que se liquida -->
     <section id="liquidacion" class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">Lo que se liquida el último día</h2>
+      <h2 class="cu-section-title mb-4">Lo que se liquida el último día</h2>
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <ul class="tight-list mb-4">
           <li v-for="nombre in ZAFRAL_SE_LIQUIDA" :key="nombre">{{ nombre }}</li>

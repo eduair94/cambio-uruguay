@@ -51,7 +51,7 @@ hay un precio para hoy).
 
     <!-- ── Ofertas ────────────────────────────────────────────────────────── -->
     <section v-if="offerRows.length" class="detail-section" aria-labelledby="ofertas-title">
-      <h2 id="ofertas-title" class="cu-section-title mb-4">Ofertas por condición</h2>
+      <h2 id="ofertas-title" class="cu-section-title">Ofertas por condición</h2>
       <div class="table-wrap">
         <VTable class="cu-mobile-cards offers-table" density="compact">
           <thead>
@@ -758,9 +758,6 @@ useHead(() => {
 }
 .detail-section {
   margin-top: var(--cu-section-gap);
-}
-.detail-section h2 {
-  margin: 0;
 }
 .detail-section h3 {
   margin: 0 0 6px;

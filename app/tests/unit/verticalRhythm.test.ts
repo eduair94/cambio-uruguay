@@ -39,6 +39,26 @@ describe('vertical rhythm', () => {
     expect(offenders, 'use cu-gap-above / cu-gap-below (assets/css/primitives.css)').toEqual([])
   })
 
+  // `mb-1` and `mb-2` are the gap between a title and its subtitle. In front of a frame they leave the
+  // title sitting on a border: 16 sections measured at 6 or 7 px in production (2026-12-23).
+  it('no section title sits on the border of the frame below it', () => {
+    const component =
+      'VCard|VTable|VAlert|VRow|VExpansionPanels|VDataTable|DataTableTools|StepList|FaqPanels|RowList|Cars\\w+Table'
+    const wrapper = 'div class="(?:table-wrap|table-scroll|d-flex flex-wrap)'
+    const glued = new RegExp(
+      `<h2 [^>]*\\bmb-[12][ "][^>]*>[^<]*</h2>\\s*<(?:${component}|${wrapper})\\b`,
+      'g'
+    )
+    const files = glob.sync('{pages,components,layouts}/**/*.vue', { cwd: appRoot, absolute: true })
+    const offenders = files.flatMap(file =>
+      [...template(readFileSync(file, 'utf8')).matchAll(glued)].map(
+        match =>
+          `${relative(appRoot, file).replaceAll('\\', '/')}: ${match[0].replace(/\s+/g, ' ')}`
+      )
+    )
+    expect(offenders, 'use mb-4, or no class at all').toEqual([])
+  })
+
   it('grows both gaps on a desktop and never past the largest spacing step', () => {
     const tokens = withoutComments(read('assets/css/tokens.css'))
     const values = (name: string) =>

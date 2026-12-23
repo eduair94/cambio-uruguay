@@ -52,7 +52,7 @@
       <li v-for="(example, i) in examples" :key="i" class="text-body-2">«{{ example }}»</li>
     </ul>
 
-    <h2 class="cu-block-title mb-2">Preguntas frecuentes</h2>
+    <h2 class="cu-block-title mb-4">Preguntas frecuentes</h2>
     <FaqPanels :items="FAQ" class="mb-6" />
 
     <p class="text-body-2 text-medium-emphasis">

@@ -88,7 +88,7 @@
 
     <!-- El costo -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">Qué cuesta</h2>
+      <h2 class="cu-section-title mb-4">Qué cuesta</h2>
       <VCard variant="flat" class="cost-card pa-5 pa-md-6">
         <p class="mb-3">
           Un <strong>timbre profesional</strong>, y no se paga aparte: el BPS aclara que «la

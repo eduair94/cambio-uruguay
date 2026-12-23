@@ -559,9 +559,6 @@ useHead(() => ({
 .tienda-section {
   margin-top: var(--cu-section-gap);
 }
-.tienda-section h2 {
-  margin: 0;
-}
 .tienda-section h3 {
   margin: 0;
   font-size: var(--cu-font-lead);

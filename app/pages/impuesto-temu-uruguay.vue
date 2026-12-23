@@ -34,7 +34,7 @@
     <RelatedInline class="mb-6" />
 
     <!-- La regla, que es lo único que no envejece -->
-    <h2 class="cu-block-title mb-2">Las tres reglas que deciden todo</h2>
+    <h2 class="cu-block-title mb-4">Las tres reglas que deciden todo</h2>
     <VRow class="mb-6">
       <VCol v-for="rule in RULES" :key="rule.title" cols="12" md="4">
         <VCard variant="flat" class="rule-card pa-4 h-100">
@@ -97,7 +97,7 @@
       paga IVA sobre el total.
     </p>
 
-    <h2 class="cu-block-title mb-2">Plataforma por plataforma</h2>
+    <h2 class="cu-block-title mb-4">Plataforma por plataforma</h2>
     <VRow class="mb-6">
       <VCol v-for="platform in platforms" :key="platform.id" cols="12" md="4">
         <VCard variant="flat" class="rule-card pa-4 h-100">
@@ -142,7 +142,7 @@
       </li>
     </ul>
 
-    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/franquicia-aduana-uruguay')" class="cu-link">
         Franquicia y aduana: el régimen completo

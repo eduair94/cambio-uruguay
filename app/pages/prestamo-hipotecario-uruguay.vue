@@ -201,7 +201,7 @@
       </li>
     </ul>
 
-    <h2 class="cu-block-title section-heading mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title section-heading mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/comprar-o-alquilar-uruguay')" class="cu-link">
         ¿Comprar o alquilar?

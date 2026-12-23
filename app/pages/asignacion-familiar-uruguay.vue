@@ -168,7 +168,7 @@
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">Lo que esta página no te va a decir</h2>
+      <h2 class="cu-section-title mb-4">Lo que esta página no te va a decir</h2>
       <VCard variant="flat" class="warn-card cu-surface pa-5 pa-md-6">
         <p class="callout-text mb-0">
           <strong>A partir de qué ingreso se considera «vulnerable» un hogar.</strong> El art. 2 de

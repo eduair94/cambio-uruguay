@@ -74,7 +74,7 @@
       </ul>
     </VCard>
 
-    <h2 class="cu-block-title mb-2">Hijos y padres: hasta cuándo</h2>
+    <h2 class="cu-block-title mb-4">Hijos y padres: hasta cuándo</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -120,7 +120,7 @@
       cifra para eso.
     </p>
 
-    <h2 class="cu-block-title mb-2">Qué condiciones se piden</h2>
+    <h2 class="cu-block-title mb-4">Qué condiciones se piden</h2>
     <VCard
       v-for="item in SURVIVOR_REQUIREMENTS"
       :key="item.id"
@@ -181,7 +181,7 @@
       </VTable>
     </div>
 
-    <h2 class="cu-block-title mb-2">Plazos, suspensión y pérdida del derecho</h2>
+    <h2 class="cu-block-title mb-4">Plazos, suspensión y pérdida del derecho</h2>
     <VCard v-for="item in SURVIVOR_DEADLINES" :key="item.id" variant="outlined" class="pa-4 mb-3">
       <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ item.label }}</h3>
       <p class="text-body-2 survivor-detail mb-0">{{ item.detail }}</p>
@@ -215,7 +215,7 @@
       </li>
     </ul>
 
-    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/pension-a-la-vejez-uruguay')" class="cu-link">
         Pensión a la vejez

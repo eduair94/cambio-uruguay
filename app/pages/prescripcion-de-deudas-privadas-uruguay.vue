@@ -74,7 +74,7 @@
 
     <!-- Why two clocks: the one thing readers get wrong -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">Por qué son dos plazos y no uno</h2>
+      <h2 class="cu-section-title mb-4">Por qué son dos plazos y no uno</h2>
       <VRow>
         <VCol cols="12" md="6">
           <VCard variant="flat" class="cu-panel term-card pa-5 h-100">
@@ -124,7 +124,7 @@
 
     <!-- Dated law: why an undated summary is worthless here -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">Estos artículos se reescribieron en 2020</h2>
+      <h2 class="cu-section-title mb-4">Estos artículos se reescribieron en 2020</h2>
       <VCard variant="flat" class="cu-panel trap-card pa-5 pa-md-6">
         <p class="mb-3">{{ REWRITTEN_IN_2020 }}</p>
         <a class="text-body-2" :href="REWRITE_SOURCE" target="_blank" rel="noopener noreferrer">
@@ -135,7 +135,7 @@
 
     <!-- Prescription is not the Clearing -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">Prescribir no es salir del Clearing</h2>
+      <h2 class="cu-section-title mb-4">Prescribir no es salir del Clearing</h2>
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <p class="mb-3">
           Son dos relojes distintos y no se arrastran. La prescripción es el plazo para reclamar en

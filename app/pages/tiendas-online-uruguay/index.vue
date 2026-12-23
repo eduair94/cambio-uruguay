@@ -353,9 +353,6 @@ useHead(() => ({
 .tiendas-section {
   margin-top: 32px;
 }
-.tiendas-section h2 {
-  margin: 0;
-}
 .section-intro {
   max-width: 68ch;
   font-size: var(--cu-font-list);

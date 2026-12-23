@@ -646,9 +646,6 @@ useHead(() => ({
 .equipar-section {
   margin-top: var(--cu-section-gap);
 }
-.equipar-section h2 {
-  margin: 0;
-}
 .section-intro {
   max-width: 68ch;
   opacity: 0.85;

@@ -100,7 +100,7 @@
       <BrandDetailSimilar :items="detail.similar || []" class="mb-8" />
 
       <template v-if="moreSiblings.length">
-        <h2 class="cu-block-title mb-2">Más marcas con descuento en {{ primaryCategory }}</h2>
+        <h2 class="cu-block-title mb-4">Más marcas con descuento en {{ primaryCategory }}</h2>
         <div class="d-flex flex-wrap ga-2 mb-8">
           <VChip
             v-for="sib in moreSiblings"
@@ -114,7 +114,7 @@
         </div>
       </template>
 
-      <h2 class="cu-block-title mb-2">Seguir buscando</h2>
+      <h2 class="cu-block-title mb-4">Seguir buscando</h2>
       <div class="d-flex flex-wrap ga-3 mb-6">
         <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')" class="cu-link">
           Mapa de descuentos con tus tarjetas
