@@ -1021,7 +1021,8 @@ cuatro de las que la ficha tiene.
 - **Bajo 960 px**: una barra con la sección que se está leyendo y «3 de 10». Abre la lista entera, con
   la respuesta de cada una en una línea («Unos $ 14.300 por mes», «8 iguales más baratos»), y una flecha
   lleva a la siguiente.
-- **Escritorio**: todas en una fila con la actual marcada. Diez entran en 1.207 px.
+- **Escritorio**: todas en una fila con la actual marcada. Diez miden 1.130 px; si la columna es más
+  angosta (con el riel de anuncios baja a unos 880) aparece «Todas», que abre la misma lista en un diálogo.
 - Las entradas salen de `utils/carSheetSections.ts` con las mismas condiciones que las secciones; una
   sección nueva lleva `id` en la página y su entrada ahí (`carSheetNav.test.ts` compara ids y orden).
   El costo usa la misma cuenta que «Costos», no la cifra precalculada del aviso, que puede diferir.

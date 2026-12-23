@@ -3,7 +3,8 @@
 
   Celular y tablet (bajo 960 px): una barra con la sección que se está leyendo y «3 de 9», que abre
   la lista entera —cada sección con su respuesta en una línea—, y una flecha a la siguiente.
-  Escritorio: todas en una fila, con la actual marcada.
+  Escritorio: todas en una fila, con la actual marcada. Si no entran (con el riel de anuncios la
+  columna baja a unos 880 px), la fila sigue a la lectura y «Todas» abre la misma lista.
 
   Por qué (dueño, 22/12/2026): era una tira que se deslizaba de costado; en el celular mostraba tres de
   siete, no decía dónde estabas y las demás había que adivinarlas. En las fichas de autos el celular
@@ -19,32 +20,48 @@
 -->
 <template>
   <nav v-if="items.length > 1" class="listing-section-nav" :aria-label="label">
-    <div
-      ref="track"
-      class="listing-section-nav__track cu-edge-fade"
-      :style="edgeFade"
-      @scroll.passive="measure"
-    >
-      <a
-        v-for="(item, index) in items"
-        :key="item.href"
-        :href="item.href"
-        :aria-current="index === current ? 'location' : undefined"
-        @click.exact.prevent="go(item)"
-        >{{ item.label }}</a
+    <div class="listing-section-nav__row">
+      <div
+        ref="track"
+        class="listing-section-nav__track cu-edge-fade"
+        :style="edgeFade"
+        @scroll.passive="measure"
       >
+        <a
+          v-for="(item, index) in items"
+          :key="item.href"
+          :href="item.href"
+          :aria-current="index === current ? 'location' : undefined"
+          @click.exact.prevent="go(item)"
+          >{{ item.label }}</a
+        >
+      </div>
+      <VBtn
+        v-if="overflows"
+        variant="text"
+        append-icon="mdi-chevron-down"
+        class="listing-section-nav__all"
+        aria-haspopup="dialog"
+        :aria-expanded="open"
+        data-testid="section-nav-all"
+        @click="show(true)"
+      >
+        Todas
+      </VBtn>
     </div>
 
     <div class="listing-section-nav__bar">
-      <button
-        type="button"
+      <VBtn
+        variant="text"
+        :ripple="false"
+        :prepend-icon="active?.icon ?? 'mdi-format-list-bulleted'"
+        append-icon="mdi-chevron-down"
         class="listing-section-nav__open"
         aria-haspopup="dialog"
         :aria-expanded="open"
         data-testid="section-nav-open"
-        @click="open = true"
+        @click="show(false)"
       >
-        <VIcon :icon="active?.icon ?? 'mdi-format-list-bulleted'" size="24" aria-hidden="true" />
         <span class="listing-section-nav__where">
           <span class="listing-section-nav__count">
             {{ label }} ·
@@ -52,8 +69,7 @@
           </span>
           <strong>{{ active?.label ?? 'Elegí qué ver' }}</strong>
         </span>
-        <VIcon icon="mdi-chevron-down" size="24" aria-hidden="true" />
-      </button>
+      </VBtn>
       <VBtn
         v-if="next"
         icon="mdi-arrow-down"
@@ -65,9 +81,10 @@
       />
     </div>
 
-    <VBottomSheet
+    <component
+      :is="asDialog ? VDialog : VBottomSheet"
       v-model="open"
-      :close-on-back="false"
+      v-bind="popupProps"
       :aria-labelledby="titleId"
       @after-leave="restoreFocus"
     >
@@ -111,11 +128,12 @@
           </RowList>
         </VCardText>
       </VCard>
-    </VBottomSheet>
+    </component>
   </nav>
 </template>
 
 <script setup lang="ts">
+import { VBottomSheet, VDialog } from 'vuetify/components'
 import type { ListingSection } from '~/utils/listingSections'
 import { whenScrollUnblocked } from '~/utils/overlayScroll'
 import { scrollToPageTop } from '~/utils/paginationScroll'
@@ -133,9 +151,19 @@ const titleId = useId()
 const open = ref(false)
 useOverlayHistory(open)
 const returnFocus = useReturnFocus(open)
+/** Hoja desde la barra del celular, diálogo desde la fila de escritorio: lo decide qué botón se ve. */
+const asDialog = ref(false)
+const popupProps = computed(() => ({
+  closeOnBack: false,
+  maxWidth: asDialog.value ? 480 : undefined,
+}))
+function show(dialog: boolean) {
+  asDialog.value = dialog
+  open.value = true
+}
 
 const track = ref<HTMLElement | null>(null)
-const { measure, reveal, edgeFade } = useScrollEdges(track)
+const { overflows, measure, reveal, edgeFade } = useScrollEdges(track)
 const { current } = useCurrentSection(() => props.items)
 const active = computed(() => props.items[current.value] ?? null)
 const next = computed(() => props.items[current.value + 1] ?? null)
@@ -191,8 +219,18 @@ onBeforeUnmount(() => stopWaiting?.())
 }
 /* The fade is on the links and not on the bar: on the bar it erased its own surface and border, and
    the page showed through the last 40 px (2026-12-22). */
+.listing-section-nav__row {
+  display: flex;
+  align-items: center;
+}
+.listing-section-nav__all {
+  flex: none;
+  margin-inline-end: 4px;
+}
 .listing-section-nav__track {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
   gap: 4px;
   padding: 4px;
   overflow-x: auto;
@@ -256,34 +294,34 @@ onBeforeUnmount(() => stopWaiting?.())
   white-space: nowrap;
 }
 @media (max-width: 959px) {
-  .listing-section-nav__track {
+  .listing-section-nav__row {
     display: none;
   }
   .listing-section-nav__bar {
     display: flex;
     align-items: center;
   }
-  .listing-section-nav__open {
-    display: flex;
+  /* The whole bar is the button: icon and arrow at the ends, the two lines from the start. */
+  .listing-section-nav__open.v-btn {
     flex: 1 1 auto;
-    align-items: center;
-    gap: 12px;
+    height: 56px;
     min-width: 0;
-    min-height: 56px;
-    padding: 6px 12px 6px 16px;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
+    padding: 0 12px 0 16px;
+    letter-spacing: normal;
     text-align: start;
-    cursor: pointer;
+    text-transform: none;
   }
-  .listing-section-nav__open:focus-visible {
-    outline-offset: -2px;
+  .listing-section-nav__open :deep(.v-btn__content) {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: start;
+    white-space: nowrap;
+  }
+  .listing-section-nav__open :deep(.v-btn__prepend) {
+    margin-inline: 0 12px;
   }
   .listing-section-nav__where {
     display: grid;
-    flex: 1 1 auto;
     min-width: 0;
     line-height: 1.3;
   }

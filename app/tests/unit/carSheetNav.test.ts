@@ -121,11 +121,21 @@ describe('SectionNav', () => {
   const replace = vi.fn(() => Promise.resolve())
   const scrollToPageTop = vi.fn()
   const reveal = vi.fn()
+  const overflows = ref(false)
+  const popup = (kind: string) =>
+    defineComponent({
+      props: { modelValue: Boolean },
+      setup:
+        (props, { slots }) =>
+        () =>
+          props.modelValue ? h('div', { 'data-popup': kind }, slots.default?.()) : null,
+    })
   let host: HTMLElement
   let unmount = () => {}
 
   beforeEach(() => {
     current.value = -1
+    overflows.value = false
     vi.clearAllMocks()
     const nav = evaluateComponent(
       compileComponent('components/listing/SectionNav.vue', 'section-nav'),
@@ -134,11 +144,12 @@ describe('SectionNav', () => {
         useRouter: () => ({ replace }),
         useOverlayHistory: () => {},
         useReturnFocus: () => () => {},
-        useScrollEdges: () => ({ measure: () => {}, reveal, edgeFade: {} }),
+        useScrollEdges: () => ({ overflows, measure: () => {}, reveal, edgeFade: {} }),
         useCurrentSection: () => ({ current }),
         document,
       },
       {
+        'vuetify/components': { VBottomSheet: popup('sheet'), VDialog: popup('dialog') },
         '~/utils/overlayScroll': { whenScrollUnblocked: (run: () => void) => (run(), () => {}) },
         '~/utils/paginationScroll': { scrollToPageTop },
       }
@@ -169,16 +180,6 @@ describe('SectionNav', () => {
     app.component('DialogHeader', slot('header'))
     app.component('RowList', slot('ul'))
     app.component('RowItem', slot('a'))
-    app.component(
-      'VBottomSheet',
-      defineComponent({
-        props: { modelValue: Boolean },
-        setup:
-          (props, { slots }) =>
-          () =>
-            props.modelValue ? h('div', slots.default?.()) : null,
-      })
-    )
     app.mount(host)
     unmount = () => app.unmount()
   })
@@ -233,6 +234,17 @@ describe('SectionNav', () => {
     await settle()
     expect(document.getElementById('costos')!.scrollIntoView).toHaveBeenCalled()
     expect(host.querySelector('[data-testid="section-nav-row"]')).toBeNull()
+  })
+
+  it('en escritorio, si la fila no entra, «Todas» abre la misma lista como diálogo', async () => {
+    expect(q('[data-testid="section-nav-all"]')).toBeNull()
+    overflows.value = true
+    await settle()
+    q('[data-testid="section-nav-all"]').click()
+    await settle()
+    expect(
+      host.querySelectorAll('[data-popup="dialog"] [data-testid="section-nav-row"]')
+    ).toHaveLength(items.length)
   })
 
   it('el primer renglón vuelve a las fotos y el precio', async () => {
