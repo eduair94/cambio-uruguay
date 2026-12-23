@@ -983,6 +983,8 @@ pantallas más abajo.
   piden menos, cuántos de ésos tienen además menos km, el que menos pide y el de menos km por esta
   plata (hasta 5 % más). Menos de US$ 50 no es «más barato», y con la moneda del aviso deducida no se
   afirma nada.
+- Si ningún comparable pide menos, lo dice y cuenta los que quedaron afuera y por qué: más abajo se ven
+  avisos más baratos, con una deuda, una entrega o la moneda dudosa.
 - El aviso sale arriba, junto al precio, con un enlace al bloque.
 - El botón «Ver los N <modelo> <año>» abre el directorio filtrado, del más barato al más caro. Su N
   cuenta **todos** los publicados, no sólo los limpios: es lo que la persona encuentra al otro lado.
@@ -1001,6 +1003,8 @@ pantallas más abajo.
 | Oferta de una automotora | tres cifras sueltas | la misma `RangeScale` |
 | Otros modelos por la misma plata | una tabla de ~1.500 px en el celular | una fila por modelo (`RowList`) |
 
+El gráfico de precios por año siempre incluye el del auto (`carYearWindow`) y, con siete u ocho años en un
+teléfono, pasa de columnas a renglones. Cada foto con daños sale una vez, con todo lo que se ve en ella.
 Los comparables viajan como `position.prices` sólo hasta 150: con más, las marcas son una mancha.
 El índice fijo (`ListingSectionNav`) desvanecía su propio fondo en el borde; ahora sólo los enlaces.
 
