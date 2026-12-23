@@ -51,8 +51,8 @@ export interface CopomDecision {
 /**
  * Las reuniones del COPOM de 2026, en orden, tal como las lista la página del Comité.
  *
- * Son las SIETE celebradas hasta la fecha de revisión, no un calendario de las que vienen: el BCU
- * publica el calendario aparte y una reunión anunciada no es una decisión. Las fechas coinciden una
+ * Son las NUEVE celebradas hasta la fecha de revisión, no un calendario de las que vienen: una
+ * reunión anunciada no es una decisión, y las próximas van aparte en `NEXT_COPOM_MEETINGS`. Las fechas coinciden una
  * a una con `COPOM_MEETINGS_2026` de `utils/yieldAccounts.ts`, y
  * `tests/unit/monetaryPolicyRate.test.ts` lo exige para que las dos listas no se separen en
  * silencio.
@@ -101,6 +101,35 @@ export const COPOM_DECISIONS_2026: readonly CopomDecision[] = Object.freeze([
     changeBp: 25,
     headline: 'El BCU incrementa la Tasa de Política Monetaria en 25 puntos básicos hasta 6%',
   },
+  {
+    date: '2026-11-16',
+    levelPct: 6,
+    changeBp: 0,
+    headline: 'El BCU mantiene la Tasa de Política Monetaria en 6%',
+  },
+  {
+    date: '2026-12-23',
+    levelPct: 6.25,
+    changeBp: 25,
+    headline: 'El BCU incrementa la Tasa de Política Monetaria a 6,25%',
+  },
+])
+
+/**
+ * Las próximas reuniones, tal como las anuncia el comunicado del 23/12/2026.
+ *
+ * La primera está confirmada; el resto el BCU las publica «sujeto a confirmación», y así se dice.
+ * Son fechas, nunca una expectativa sobre lo que se va a decidir.
+ */
+export const NEXT_COPOM_MEETINGS: readonly string[] = Object.freeze([
+  '2027-02-11',
+  '2027-03-17',
+  '2027-05-05',
+  '2027-06-09',
+  '2027-07-28',
+  '2027-09-02',
+  '2027-10-21',
+  '2027-12-22',
 ])
 
 /** La última decisión leída. El nivel vigente sale de acá y no de una constante aparte. */
@@ -113,10 +142,10 @@ export const LAST_DECISION: CopomDecision = COPOM_DECISIONS_2026[COPOM_DECISIONS
  * en 6 %» sin decir cuándo se verificó es la misma frase que el sitio publicó durante casi un mes
  * cuando ya era falsa.
  */
-export const POLICY_RATE_REVIEWED = '2026-11-02'
+export const POLICY_RATE_REVIEWED = '2026-12-23'
 
 /**
- * Lo que el comunicado del 8/10/2026 dice, en sus propios términos.
+ * Lo que el comunicado del 23/12/2026 dice, en sus propios términos.
  *
  * Son las cifras que el BCU pone al lado de la decisión para explicarla, y no estimaciones
  * nuestras. El IPC es el dato del INE tal como el comunicado lo cita; las expectativas son las de
@@ -128,16 +157,18 @@ export const DECISION_CONTEXT = Object.freeze({
   /** Horizonte de Política Monetaria, en años. */
   horizonteAnios: 2,
   /** IPC interanual que cita el comunicado, y su mes. */
-  ipcInteranualPct: 4.7,
-  ipcMes: 'setiembre de 2026',
-  /** Expectativas de inflación para el HPM, por tipo de encuestado. */
+  ipcInteranualPct: 5.04,
+  ipcMes: 'noviembre de 2026',
+  /** Inflación subyacente que cita el comunicado. */
+  subyacentePct: 4.8,
+  /** El rango de tolerancia de la meta, en % anual. */
+  rangoPct: Object.freeze([3, 6] as const),
+  /** Expectativas de inflación a dos años, por tipo de encuestado. */
   expectativas: Object.freeze([
-    { quien: 'Analistas', pct: 4.55 },
-    { quien: 'Operadores financieros', pct: 4.58 },
+    { quien: 'Analistas', pct: 4.5 },
+    { quien: 'Operadores financieros', pct: 4.6 },
     { quien: 'Empresas', pct: 5 },
   ]),
-  /** El promedio de las encuestas que publica el comunicado. */
-  promedioEncuestasPct: 4.71,
 })
 
 /**
@@ -190,6 +221,16 @@ export const RATE_CONFUSIONS: readonly RateConfusion[] = Object.freeze([
 
 /** Las fuentes, todas del BCU. */
 export const POLICY_RATE_SOURCES: readonly PolicyRateSource[] = Object.freeze([
+  {
+    label: 'El BCU incrementa la Tasa de Política Monetaria a 6,25% (23/12/2026)',
+    url: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=583',
+    publisher: 'Banco Central del Uruguay',
+  },
+  {
+    label: 'El BCU mantiene la Tasa de Política Monetaria en 6% (16/11/2026)',
+    url: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=569',
+    publisher: 'Banco Central del Uruguay',
+  },
   {
     label: 'El BCU incrementa la Tasa de Política Monetaria en 25 puntos básicos hasta 6%',
     url: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=554&title=El-BCU-incrementa-la-Tasa-de-Pol%C3%ADtica-Monetaria-en-25-puntos-b%C3%A1sicos-hasta-6',

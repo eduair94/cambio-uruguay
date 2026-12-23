@@ -25,20 +25,22 @@
 export const YIELD_LAST_REVIEWED = '2026-08-19'
 
 /** BCU monetary policy rate, in % per year — the anchor these funds track. */
-export const TPM_PCT = 6
+export const TPM_PCT = 6.25
+/** La misma tasa ya escrita, «6,25 %»: dos decimales a lo sumo, para que nadie la redondee a 6,3. */
+export const TPM_LABEL = `${TPM_PCT.toLocaleString('es-UY', { maximumFractionDigits: 2 })} %`
 /**
  * Date of a COPOM communiqué we actually read confirming that level — NOT the
  * date the rate was first set there. The 21/4/2026 statement said the TPM
  * "continúe en 5,75%", so it was already there beforehand and we have no sourced
  * start date. Saying "desde" would be inventing one.
  *
- * Acá el comunicado del 8/10/2026 SÍ es la fecha en que empezó, porque es el que
- * la movió: «el Directorio resolvió por unanimidad un incremento en la TPM de 25
- * puntos básicos hasta 6%». El nombre de la constante igual no cambia: lo que
+ * Acá el comunicado del 23/12/2026 SÍ es la fecha en que empezó, porque es el que
+ * la movió: «el Directorio del BCU decidió incrementar la TPM en 25 puntos básicos,
+ * hasta 6,25%». El nombre de la constante igual no cambia: lo que
  * prueba sigue siendo un comunicado leído, y la próxima reunión puede volver a
  * ser de las que mantienen.
  */
-export const TPM_CONFIRMED = '2026-10-08'
+export const TPM_CONFIRMED = '2026-12-23'
 /**
  * La fecha en que se leyó ESE comunicado, y la única cifra de este archivo que se
  * reverificó en esa pasada.
@@ -49,7 +51,7 @@ export const TPM_CONFIRMED = '2026-10-08'
  * hizo. Una fecha de verificación que viaja con una cifra que no verificó es la
  * misma clase de defecto que una cita que no sostiene su afirmación.
  */
-export const TPM_REVIEWED = '2026-11-02'
+export const TPM_REVIEWED = '2026-12-23'
 
 /** INE headline inflation, last 12 months, in %. The bar a yield must clear. */
 export const IPC_INTERANUAL_PCT = 4.27
@@ -259,7 +261,7 @@ export const YIELD_PRODUCTS: readonly YieldProduct[] = Object.freeze([
       'El artículo 18 del reglamento de BIND fija el tope. La comisión efectiva puede ser menor y se descuenta dentro del fondo: el rendimiento que ves ya está neto.',
     publishedRatePct: null,
     rateNote:
-      'Mercado Pago no publica una tasa. Comunicó que la referencia es la Tasa de Política Monetaria del BCU, en 5,75 % anual al momento del lanzamiento; desde el 8/10/2026 esa tasa está en 6 %. Es una referencia del papel que compra el fondo, no una tasa prometida.',
+      'Mercado Pago no publica una tasa. Comunicó que la referencia es la Tasa de Política Monetaria del BCU, en 5,75 % anual al momento del lanzamiento; desde el 23/12/2026 esa tasa está en 6,25 %. Es una referencia del papel que compra el fondo, no una tasa prometida.',
     liquidity:
       'Los rendimientos se acreditan todos los días hábiles según la valuación diaria del fondo. El capital sigue disponible para pagar, transferir o comprar en cualquier momento.',
     taxNote:
@@ -390,10 +392,10 @@ export const RATE_MYTHS: readonly RateMyth[] = Object.freeze([
   {
     figure: '20,81 % TNA',
     belongsTo: 'la cuenta remunerada de Prex ARGENTINA, en pesos argentinos',
-    why: 'Circula en notas que mezclan los dos países. Es imposible en Uruguay: la Tasa de Política Monetaria del BCU está en 6 % anual y estos fondos compran papel del BCU y del Estado uruguayo, así que su rendimiento se mueve cerca de esa tasa, no tres veces por encima.',
+    why: `Circula en notas que mezclan los dos países. Es imposible en Uruguay: la Tasa de Política Monetaria del BCU está en ${TPM_LABEL} anual y estos fondos compran papel del BCU y del Estado uruguayo, así que su rendimiento se mueve cerca de esa tasa, no tres veces por encima.`,
     source: {
-      label: 'BCU — el COPOM incrementa la Tasa de Política Monetaria a 6 % (8/10/2026)',
-      url: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=554&title=El-BCU-incrementa-la-Tasa-de-Pol%C3%ADtica-Monetaria-en-25-puntos-b%C3%A1sicos-hasta-6',
+      label: 'BCU — el COPOM incrementa la Tasa de Política Monetaria a 6,25 % (23/12/2026)',
+      url: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=583',
       publisher: 'Banco Central del Uruguay',
     },
   },
@@ -421,6 +423,8 @@ export const COPOM_MEETINGS_2026: readonly string[] = Object.freeze([
   '2026-07-01',
   '2026-08-18',
   '2026-10-08',
+  '2026-11-16',
+  '2026-12-23',
 ])
 
 export interface PickCriterion {
@@ -501,10 +505,10 @@ export const YIELD_DRIVERS: readonly YieldDriver[] = Object.freeze([
     id: 'tpm',
     what: 'La Tasa de Política Monetaria del BCU. Es lo que rinde el papel que estos fondos compran, así que cuando el COPOM la mueve, el rendimiento se mueve solo, sin que ninguna fintech anuncie nada.',
     status:
-      'El 8 de octubre de 2026 el COPOM la SUBIÓ 25 puntos básicos, de 5,75 % a 6 % anual, por unanimidad. Es la séptima reunión del año y el primer cambio desde marzo, después de cuatro seguidas sin tocarla. Las fechas de las próximas las publica el BCU.',
+      'El 23 de diciembre de 2026 el COPOM la SUBIÓ 25 puntos básicos, de 6 % a 6,25 % anual. Es la segunda suba del año: la anterior fue el 8 de octubre, de 5,75 % a 6 %. La próxima reunión es el 11 de febrero de 2027.',
     source: {
-      label: 'BCU — el COPOM incrementa la TPM a 6 % (8/10/2026)',
-      url: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=554&title=El-BCU-incrementa-la-Tasa-de-Pol%C3%ADtica-Monetaria-en-25-puntos-b%C3%A1sicos-hasta-6',
+      label: 'BCU — el COPOM incrementa la TPM a 6,25 % (23/12/2026)',
+      url: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=583',
       publisher: 'Banco Central del Uruguay',
     },
   },
@@ -548,7 +552,7 @@ export const YIELD_SOURCES: readonly SourceLink[] = Object.freeze([
     publisher: 'IMPO',
   },
   {
-    label: 'BCU — Tasa de Política Monetaria en 5,75 % anual',
+    label: 'BCU — Tasa de Política Monetaria en 5,75 % anual (la del lanzamiento de Mercado Pago)',
     url: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=504&title=El-BCU-mantiene-la-Tasa-de-Pol%C3%ADtica-Monetaria-en-5,75%25',
     publisher: 'Banco Central del Uruguay',
   },

@@ -28,6 +28,7 @@ import {
   COPOM_DECISIONS_2026,
   DECISION_CONTEXT,
   LAST_DECISION,
+  NEXT_COPOM_MEETINGS,
   POLICY_RATE_REVIEWED,
   POLICY_RATE_SOURCES,
   RATE_CONFUSIONS,
@@ -72,21 +73,21 @@ export const politicaMonetariaGuides: readonly Guide[] = Object.freeze([
   {
     slug: 'tasa-de-politica-monetaria-uruguay',
     title: `Tasa de política monetaria del BCU: ${pct(nivel)}`,
-    description: `El ${fechaCorta(LAST_DECISION.date)} el COPOM la subió de ${pct(nivelAnterior)} a ${pct(nivel)} anual, por unanimidad, con el IPC en ${pct(DECISION_CONTEXT.ipcInteranualPct)} y la meta en ${pct(DECISION_CONTEXT.metaPct)}. Las ${reuniones} reuniones del año, una por una.`,
+    description: `El ${fechaCorta(LAST_DECISION.date)} el COPOM la subió de ${pct(nivelAnterior)} a ${pct(nivel)} anual, con el IPC en ${pct(DECISION_CONTEXT.ipcInteranualPct)} y la meta en ${pct(DECISION_CONTEXT.metaPct)}. Las ${reuniones} reuniones del año, una por una.`,
     tag: 'TASAS',
     updatedAt: POLICY_RATE_REVIEWED,
     sections: [
       {
         heading: 'En cuánto está hoy',
-        body: `La Tasa de Política Monetaria (TPM) del Banco Central del Uruguay está en ${pct(nivel)} anual. El Comité de Política Monetaria (COPOM) la subió ${LAST_DECISION.changeBp} puntos básicos el ${fecha(LAST_DECISION.date)} —venía de ${pct(nivelAnterior)}— y la resolución fue por unanimidad. Es la tasa de referencia con la que el BCU conduce la política monetaria: no es lo que te cobra un banco por un préstamo ni lo que paga un plazo fijo, es el número alrededor del cual se acomodan los dos.`,
+        body: `La Tasa de Política Monetaria (TPM) del Banco Central del Uruguay está en ${pct(nivel)} anual. El Comité de Política Monetaria (COPOM) la subió ${LAST_DECISION.changeBp} puntos básicos el ${fecha(LAST_DECISION.date)} —venía de ${pct(nivelAnterior)}—. Es la tasa de referencia con la que el BCU conduce la política monetaria: no es lo que te cobra un banco por un préstamo ni lo que paga un plazo fijo, es el número alrededor del cual se acomodan los dos.`,
       },
       {
         heading: 'Por qué la subió si la inflación está dentro del rango',
-        body: `El comunicado lo explica sin rodeos. El IPC llegó a ${pct(DECISION_CONTEXT.ipcInteranualPct)} interanual en ${DECISION_CONTEXT.ipcMes}, por encima de la meta de ${pct(DECISION_CONTEXT.metaPct)} en el Horizonte de Política Monetaria a ${DECISION_CONTEXT.horizonteAnios} años, aunque todavía dentro del rango de tolerancia, empujado por bienes importados, frutas, verduras y combustibles. El BCU aclara que la medida «no busca revertir el efecto directo de los aumentos temporales de energía y alimentos sobre los precios, sino actuar proactivamente para limitar su persistencia y evitar que se trasladen al resto de los precios y las expectativas». Y aclara algo que suena contradictorio y no lo es: incluso con la suba, la instancia de la política monetaria sigue siendo expansiva.`,
+        body: `El IPC llegó a ${pct(DECISION_CONTEXT.ipcInteranualPct)} interanual en ${DECISION_CONTEXT.ipcMes}: por encima de la meta de ${pct(DECISION_CONTEXT.metaPct)} a ${DECISION_CONTEXT.horizonteAnios} años, pero dentro del rango de tolerancia de ${DECISION_CONTEXT.rangoPct[0]} % a ${DECISION_CONTEXT.rangoPct[1]} %. La inflación subyacente subió a ${pct(DECISION_CONTEXT.subyacentePct)}, impulsada por el precio de la carne. El BCU dice que no ve señales de que las subas se extiendan al conjunto de los precios, y que movió la tasa «para evitar que los aumentos de precios de corto plazo se transformen en presiones persistentes». Según su proyección, la inflación sigue subiendo en los próximos meses, se mantiene dentro del rango y empieza a bajar a partir del segundo trimestre de 2027.`,
       },
       {
         heading: 'Qué inflación espera el mercado',
-        body: `Las expectativas son el dato que el COPOM mira para saber si la inflación de hoy se va a volver la de mañana, y las publica en el mismo comunicado. Las tres encuestas quedaron en torno al objetivo, y el promedio de todas las encuestas del BCU dio ${pct(DECISION_CONTEXT.promedioEncuestasPct)}. Eso es lo que el Banco Central llama «anclaje»: que nadie esté planificando con una inflación muy distinta de la meta.`,
+        body: `Las expectativas son el dato que el COPOM mira para saber si la inflación de hoy se va a volver la de mañana, y las publica en el mismo comunicado. Las tres encuestas a dos años quedaron en torno a la meta de ${pct(DECISION_CONTEXT.metaPct)}. Eso es lo que el Banco Central llama «anclaje»: que nadie esté planificando con una inflación muy distinta de la meta.`,
         table: {
           headers: ['Quién responde', 'Inflación esperada'],
           rows: DECISION_CONTEXT.expectativas.map(row => [row.quien, pct(row.pct)]),
@@ -94,7 +95,7 @@ export const politicaMonetariaGuides: readonly Guide[] = Object.freeze([
       },
       {
         heading: `Las ${reuniones} reuniones de 2026, una por una`,
-        body: `El COPOM publica un comunicado también cuando no la toca, y eso es la mitad de la respuesta a «¿el mes que viene baja?»: de las ${reuniones} reuniones del año, ${movimientos} movieron la tasa y ${reuniones - movimientos} la dejaron donde estaba. La tasa arrancó 2026 bajando —cien puntos básicos en enero y setenta y cinco en marzo— y se quedó quieta cuatro reuniones seguidas antes de la suba de octubre.`,
+        body: `El COPOM publica un comunicado también cuando no la toca, y eso es la mitad de la respuesta a «¿el mes que viene baja?»: de las ${reuniones} reuniones del año, ${movimientos} movieron la tasa y ${reuniones - movimientos} la dejaron donde estaba. La tasa arrancó 2026 bajando —cien puntos básicos en enero y setenta y cinco en marzo—, se quedó quieta cuatro reuniones seguidas y volvió a subir en octubre y en diciembre, veinticinco puntos cada vez.`,
         table: {
           headers: ['Reunión', 'Decisión', 'Quedó en'],
           rows: [...COPOM_DECISIONS_2026]
@@ -109,13 +110,13 @@ export const politicaMonetariaGuides: readonly Guide[] = Object.freeze([
       },
       {
         heading: 'Lo que esta guía no dice',
-        body: `Ninguna proyección de la próxima reunión. La TPM la decide un Directorio en una fecha, y cualquier número «esperado» que publicáramos sería nuestro y no del BCU; lo que sí se puede decir es qué dijo que va a mirar, que es que los shocks geopolíticos y climáticos no se trasladen al resto de los precios y a las expectativas. Tampoco un «desde cuándo» inventado para las reuniones que la mantienen: sólo se fecha la que la movió. Un comunicado que dice «continúe en ${pct(nivelAnterior)}» no prueba en qué día empezó ese nivel, y escribirlo igual sería darle una fecha de origen a un dato que no la trae.`,
+        body: `Ninguna proyección de la próxima reunión. La TPM la decide un Directorio en una fecha, y cualquier número «esperado» que publicáramos sería nuestro y no del BCU; lo que sí se puede decir es qué dijo que va a mirar: las perspectivas de inflación, la evolución de las expectativas y los riesgos para volver a la meta. Tampoco un «desde cuándo» inventado para las reuniones que la mantienen: sólo se fecha la que la movió. Un comunicado que dice que la tasa «continúe» en un nivel no prueba en qué día empezó ese nivel, y escribirlo igual sería darle una fecha de origen a un dato que no la trae.`,
       },
     ],
     faqs: [
       {
         q: '¿En cuánto está la tasa de política monetaria del BCU?',
-        a: `En ${pct(nivel)} anual desde el ${fecha(LAST_DECISION.date)}, cuando el COPOM la subió ${LAST_DECISION.changeBp} puntos básicos desde ${pct(nivelAnterior)}, por unanimidad.`,
+        a: `En ${pct(nivel)} anual desde el ${fecha(LAST_DECISION.date)}, cuando el COPOM la subió ${LAST_DECISION.changeBp} puntos básicos desde ${pct(nivelAnterior)}.`,
       },
       {
         q: '¿Qué es la Tasa de Política Monetaria?',
@@ -131,11 +132,11 @@ export const politicaMonetariaGuides: readonly Guide[] = Object.freeze([
       },
       {
         q: '¿Va a bajar en la próxima reunión?',
-        a: 'No lo publicamos, porque no lo sabemos: lo decide el Directorio del BCU en su próxima reunión, y el calendario lo publica el propio Banco Central. El comunicado de octubre sí dice qué está mirando.',
+        a: `No lo sabemos: lo decide el Directorio del BCU. La próxima reunión es el ${fecha(NEXT_COPOM_MEETINGS[0]!)}. Lo que dijo en diciembre es que va a seguir evaluando «la necesidad de ajustes adicionales» según cómo vengan la inflación y las expectativas.`,
       },
       {
-        q: '¿Por qué dice que la política sigue siendo expansiva si subió la tasa?',
-        a: `Porque las dos cosas conviven: el comunicado define la suba como una acción preventiva para que los aumentos transitorios de energía y alimentos no se vuelvan persistentes, y aclara que con la TPM en ${pct(nivel)} la instancia de política monetaria se mantiene expansiva.`,
+        q: '¿Cuándo es la próxima reunión del COPOM?',
+        a: `El ${fecha(NEXT_COPOM_MEETINGS[0]!)}. El resto del calendario de 2027 está sujeto a confirmación: ${NEXT_COPOM_MEETINGS.slice(1).map(fechaCorta).join(', ')}.`,
       },
     ],
     related: [

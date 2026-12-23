@@ -5,7 +5,7 @@
 // El viaje tiene un costo fijo que el rendimiento tiene que pagar antes de dejar ganancia: el
 // spread. Vendés los dólares al precio de COMPRA de la casa y los recomprás al de VENTA, así que
 // con el dólar quieto la ida y vuelta inmediata ya pierde (venta / compra − 1): en Prex, 2,0 % el
-// 28/11/2026 (40,24 / 41,06). Con un fondo que rinde cerca de la TPM (6 % anual) ese peaje tarda
+// 28/11/2026 (40,24 / 41,06). Con un fondo que rinde cerca de la TPM (6,25 % anual) ese peaje tarda
 // unos cuatro meses en pagarse, y más en una casa de spread ancho. Esta es la cifra que los
 // titulares de "tu saldo rinde" no hacen.
 //

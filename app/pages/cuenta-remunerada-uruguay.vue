@@ -836,6 +836,7 @@ import {
   RATE_MYTHS,
   TPM_PCT,
   TPM_CONFIRMED,
+  TPM_LABEL,
   YIELD_DRIVERS,
   YIELD_LAST_REVIEWED,
   YIELD_SOURCES,
@@ -976,11 +977,11 @@ const faqs = [
   },
   {
     q: '¿Cuánto paga exactamente?',
-    a: 'Ninguno de los dos publica una tasa. Mercado Pago comunicó que la <strong>referencia</strong> es la Tasa de Política Monetaria del BCU, en 5,75 % anual al lanzamiento —desde el 8/10/2026 está en 6 %—; Prex muestra en la app una <strong>tasa indicativa</strong> calculada sobre el desempeño del fondo en los últimos 30 días. Ambas se mueven todos los días. Cualquier número fijo que veas publicado en otro lado conviene chequearlo contra la app.',
+    a: `Ninguno de los dos publica una tasa. Mercado Pago comunicó que la <strong>referencia</strong> es la Tasa de Política Monetaria del BCU, en 5,75 % anual al lanzamiento —desde el ${fmtDate(TPM_CONFIRMED)} está en ${TPM_LABEL}—; Prex muestra en la app una <strong>tasa indicativa</strong> calculada sobre el desempeño del fondo en los últimos 30 días. Ambas se mueven todos los días. Cualquier número fijo que veas publicado en otro lado conviene chequearlo contra la app.`,
   },
   {
     q: '¿Y el 20,81 % de TNA que leí?',
-    a: 'Es de <strong>Prex Argentina</strong>, en pesos argentinos. Aparece en notas de medios argentinos que cubren el producto del otro país. En Uruguay es imposible: la TPM está en 6 % anual y estos fondos compran papel del BCU y del Estado uruguayo.',
+    a: `Es de <strong>Prex Argentina</strong>, en pesos argentinos. Aparece en notas de medios argentinos que cubren el producto del otro país. En Uruguay es imposible: la TPM está en ${TPM_LABEL} anual y estos fondos compran papel del BCU y del Estado uruguayo.`,
   },
   {
     q: '¿Me conviene contra un plazo fijo?',

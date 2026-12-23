@@ -3,6 +3,7 @@ import {
   COPOM_DECISIONS_2026,
   DECISION_CONTEXT,
   LAST_DECISION,
+  NEXT_COPOM_MEETINGS,
   POLICY_RATE_REVIEWED,
   POLICY_RATE_SOURCES,
   RATE_CONFUSIONS,
@@ -10,7 +11,7 @@ import {
   movesIn2026,
 } from '../../utils/monetaryPolicyRate'
 import { politicaMonetariaGuides } from '../../utils/guidesPoliticaMonetaria'
-import { COPOM_MEETINGS_2026, TPM_CONFIRMED, TPM_PCT } from '../../utils/yieldAccounts'
+import { COPOM_MEETINGS_2026, TPM_CONFIRMED, TPM_LABEL, TPM_PCT } from '../../utils/yieldAccounts'
 
 describe('monetaryPolicyRate - el calendario de decisiones', () => {
   it('está ordenado por fecha y cada fecha es de 2026', () => {
@@ -48,16 +49,24 @@ describe('monetaryPolicyRate - el calendario de decisiones', () => {
     }
   })
 
-  it('la última decisión leída es la del 8/10/2026 y deja la tasa en 6 %', () => {
-    expect(LAST_DECISION.date).toBe('2026-10-08')
-    expect(LAST_DECISION.levelPct).toBe(6)
+  it('la última decisión leída es la del 23/12/2026 y deja la tasa en 6,25 %', () => {
+    expect(LAST_DECISION.date).toBe('2026-12-23')
+    expect(LAST_DECISION.levelPct).toBe(6.25)
     expect(LAST_DECISION.changeBp).toBe(25)
   })
 
   it('cuenta los movimientos del año y no las reuniones', () => {
-    // Tres de las siete movieron la tasa: enero (−100), marzo (−75) y octubre (+25).
-    expect(movesIn2026()).toBe(3)
-    expect(COPOM_DECISIONS_2026.length).toBe(7)
+    // Cuatro de las nueve movieron la tasa: enero (−100), marzo (−75), octubre y diciembre (+25).
+    expect(movesIn2026()).toBe(4)
+    expect(COPOM_DECISIONS_2026.length).toBe(9)
+  })
+
+  it('las próximas reuniones van en orden y son posteriores a la última decisión', () => {
+    // El día que una de estas fechas pase a ser una decisión leída, este test obliga a sacarla de
+    // la lista: una guía que anuncia como próxima una reunión que ya fue es la cifra vieja de siempre.
+    expect(NEXT_COPOM_MEETINGS.length).toBeGreaterThan(0)
+    expect([...NEXT_COPOM_MEETINGS]).toEqual([...NEXT_COPOM_MEETINGS].sort())
+    for (const date of NEXT_COPOM_MEETINGS) expect(date > LAST_DECISION.date, date).toBe(true)
   })
 })
 
@@ -70,6 +79,11 @@ describe('monetaryPolicyRate - paridad con el ancla que ya usaban las calculador
   // que se pone rojo si se separan.
   it('el nivel vigente es el mismo que `TPM_PCT`', () => {
     expect(LAST_DECISION.levelPct).toBe(TPM_PCT)
+  })
+
+  it('la tasa escrita conserva sus dos decimales', () => {
+    // Dos páginas la redondeaban a un decimal: con 6 % no se notaba, con 6,25 % publicaban «6,3 %».
+    expect(TPM_LABEL).toBe('6,25 %')
   })
 
   it('la fecha de la última decisión es la misma que `TPM_CONFIRMED`', () => {
@@ -95,12 +109,14 @@ describe('monetaryPolicyRate - el contexto del comunicado', () => {
     }
   })
 
-  it('el promedio publicado está entre la expectativa más baja y la más alta', () => {
-    // No se recalcula: el comunicado publica 4,71 % como promedio de SUS encuestas, que no son
-    // sólo estas tres. Lo que se puede exigir sin inventar nada es que caiga dentro del rango.
-    const values = DECISION_CONTEXT.expectativas.map(row => row.pct)
-    expect(DECISION_CONTEXT.promedioEncuestasPct).toBeGreaterThanOrEqual(Math.min(...values))
-    expect(DECISION_CONTEXT.promedioEncuestasPct).toBeLessThanOrEqual(Math.max(...values))
+  it('la inflación citada está dentro del rango de tolerancia, como dice la guía', () => {
+    // La guía escribe «por encima de la meta, pero dentro del rango»: si el IPC de un comunicado
+    // futuro se sale, la frase pasa a ser falsa y este test lo dice.
+    const [min, max] = DECISION_CONTEXT.rangoPct
+    expect(DECISION_CONTEXT.ipcInteranualPct).toBeGreaterThanOrEqual(min)
+    expect(DECISION_CONTEXT.ipcInteranualPct).toBeLessThanOrEqual(max)
+    expect(DECISION_CONTEXT.metaPct).toBeGreaterThan(min)
+    expect(DECISION_CONTEXT.metaPct).toBeLessThan(max)
   })
 
   it('el IPC citado está por encima de la meta, que es el motivo de la suba', () => {
