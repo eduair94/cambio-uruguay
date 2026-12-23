@@ -93,14 +93,26 @@ describe('qué lee el trabajo y cuándo', () => {
     expect(interfaceFiles('').size).toBe(0)
   })
 
-  it('lo que cualquier página puede mostrar va antes que todo; los textos largos de utils, al final', () => {
+  it('las páginas editoriales primero, después lo que aparece al tocar, y los textos largos de utils al final', () => {
     const rows = [
       { _id: 'utils/a.ts', tier: interfaceTier('utils/a.ts'), segs: [['largo', 9]] },
       { _id: 'components/A.vue', tier: interfaceTier('components/A.vue'), segs: [['cerrar', 6]] },
+      { _id: '/blog/a', tier: 5, segs: [['post', 4]] },
       { _id: '/guias/a', tier: 1, segs: [['guia', 4]] },
     ]
     const groups = translationGroups(rows, () => false) as Array<{ hashes: string[] }>
-    expect(groups.flatMap(group => group.hashes)).toEqual(['cerrar', 'guia', 'largo'])
+    expect(groups.flatMap(group => group.hashes)).toEqual(['guia', 'cerrar', 'post', 'largo'])
+  })
+
+  it('un texto que comparten la interfaz y una página espera el turno de la página, no el suyo', () => {
+    const rows = [
+      { _id: 'utils/a.ts', tier: interfaceTier('utils/a.ts'), segs: [['ambos', 9]] },
+      { _id: '/cheques', tier: 0, segs: [['ambos', 9]] },
+    ]
+    expect(translationGroups(rows, () => false)).toEqual([
+      { key: '0:0', hashes: ['ambos'] },
+      { key: '0:8', hashes: [] },
+    ])
   })
 
   it('una página con texto nuevo pasa delante de las vencidas, y una al día no se relee', () => {

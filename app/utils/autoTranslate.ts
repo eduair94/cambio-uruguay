@@ -122,6 +122,23 @@ const CORE_LOCALES_ONLY: readonly RegExp[] = Object.freeze([
   /^\/descuentos-con-tarjeta-uruguay\/local\//,
 ])
 
+/**
+ * The locales a page is translated into: the ones at `AUTO_TRANSLATE_THRESHOLD` now, and the ones
+ * it had `reached` before. A page that changes is read again and its new text waits its turn in
+ * the queue; without the second half the page left the language meanwhile, and its URL answered a
+ * 301 to the Spanish page that browsers keep for a day (2026-12-23: 141 pages in French, the
+ * rental directory among them). New text in Spanish on a translated page is the lesser harm.
+ */
+export function pageLocales(page: {
+  cov?: Record<string, number>
+  reached?: readonly string[]
+}): string[] {
+  const now = Object.entries(page.cov ?? {})
+    .filter(([, share]) => share >= AUTO_TRANSLATE_THRESHOLD)
+    .map(([locale]) => locale)
+  return [...new Set([...now, ...(page.reached ?? [])])]
+}
+
 /** Whether the page is served translated only in English and Portuguese. */
 export function isCoreLocalesOnly(path: string): boolean {
   return CORE_LOCALES_ONLY.some(pattern => pattern.test(path))

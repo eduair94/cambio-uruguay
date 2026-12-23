@@ -48,6 +48,7 @@ const jiti = createJiti(import.meta.url, { alias: { '~': APP, '@': APP } })
 const {
   AUTO_TRANSLATE_LOCALES,
   AUTO_TRANSLATE_THRESHOLD,
+  pageLocales,
   isCoreLocalesOnly,
   isEmbargoed,
   isTranslatable,
@@ -186,7 +187,6 @@ async function readInterface(db, sourcesCol) {
     const row = {
       _id: file,
       sha,
-      tier: interfaceTier(file),
       segs: [...keys.values()].map(({ h, s }) => [h, s.length]),
     }
     if (!DRY_RUN) {
@@ -197,7 +197,9 @@ async function readInterface(db, sourcesCol) {
     read++
   }
   log(`interface: ${read} files read, ${files.size} in total`)
-  return [...rows.values()].filter(row => files.has(row._id))
+  return [...rows.values()]
+    .filter(row => files.has(row._id))
+    .map(row => ({ ...row, tier: interfaceTier(row._id) }))
 }
 
 /**
@@ -307,7 +309,7 @@ async function main() {
     // editorial pages reach all the languages before any language gets the catalogues.
     const pages = (
       await pagesCol
-        .find({}, { projection: { segs: 1, tier: 1, at: 1 } })
+        .find({}, { projection: { segs: 1, tier: 1, at: 1, cov: 1, reached: 1 } })
         .sort({ tier: 1, at: 1 })
         .toArray()
     ).sort((a, b) => reserved(a._id) - reserved(b._id))
@@ -429,7 +431,13 @@ async function main() {
         cov[`cov.${locale}`] = Math.round((done / total) * 1000) / 1000
       }
       if (Object.keys(cov).length) {
-        updates.push({ updateOne: { filter: { _id: page._id }, update: { $set: cov } } })
+        // `page.cov` is what the last run left: a page read again in this one keeps the languages
+        // it was already served in while its new text waits (utils/autoTranslate.ts `pageLocales`).
+        const measured = LOCALES.filter(locale => cov[`cov.${locale}`] >= AUTO_TRANSLATE_THRESHOLD)
+        const reached = [...new Set([...pageLocales(page), ...measured])]
+        updates.push({
+          updateOne: { filter: { _id: page._id }, update: { $set: { ...cov, reached } } },
+        })
       }
     }
     if (updates.length && !DRY_RUN) await pagesCol.bulkWrite(updates, { ordered: false })
