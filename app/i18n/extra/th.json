@@ -2025,7 +2025,9 @@
     "seeAllIn": "ดูทุกหน้าของ {n} ใน {section}",
     "seeAllCount": "ดูทุกหน้าของ {n}",
     "notFound": "หาไม่เจอเหรอ?",
-    "searchAll": "ค้นหาทั่วทั้งเว็บไซต์"
+    "searchAll": "ค้นหาทั่วทั้งเว็บไซต์",
+    "startupIncubators": "ศูนย์บ่มเพาะธุรกิจสตาร์ทอัพ",
+    "incubatedIdeas": "ไอเดียธุรกิจน่าเลือก"
   },
   "sitemapPage": {
     "h1": "แผนผังเว็บไซต์ Cambio Uruguay",

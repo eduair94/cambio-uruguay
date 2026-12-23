@@ -2025,7 +2025,9 @@
     "seeAllIn": "تمام صفحات {n} را در {section} ببینید",
     "seeAllCount": "تمام صفحات {n} را ببینید",
     "notFound": "پیداش نمی‌کنید؟",
-    "searchAll": "جستجو در کل سایت"
+    "searchAll": "جستجو در کل سایت",
+    "startupIncubators": "مراکز رشد استارتاپی",
+    "incubatedIdeas": "ایده‌های تجاری برای انتخاب"
   },
   "sitemapPage": {
     "h1": "نقشه سایت Cambio Uruguay",

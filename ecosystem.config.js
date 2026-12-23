@@ -1499,6 +1499,19 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Ideas de emprendimientos que se detuvieron, de /ideas-de-negocio-para-retomar-uruguay: lee las
+      // listas y las fichas del CIE de la ORT y de ANII (~140 páginas, 0,7 s entre pedidos) y evalúa con
+      // Claude sólo lo nuevo o lo que cambió, hasta 20 por fuente. Escribe `incubatedprojects` y
+      // `incubatedprojectmetas` en la base del APP. Semanal, miércoles 05:46 UTC: las listas cambian unas
+      // pocas veces por año. Necesita APP_MONGO_URI. Ver docs/app/INCUBADORAS.md.
+      name: "currency-incubadoras",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_incubadoras.js",
+      cron_restart: "46 5 * * 3",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Fichas de /apps-hechas-en-uruguay/<slug>: salud de la web de cada proyecto y capturas webp
       // (escritorio + celular) con el Chrome del VPS (launchChrome). Escribe `hechasenuyapps`
       // (health, shots) y `hechasenuyshots` (bytes) en la base del APP; nunca el contenido, que carga

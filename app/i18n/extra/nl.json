@@ -2025,7 +2025,9 @@
     "seeAllIn": "Bekijk alle {n}-pagina's in {section}",
     "seeAllCount": "Bekijk alle {n}-pagina's",
     "notFound": "Kun je het niet vinden?",
-    "searchAll": "Doorzoek de hele website."
+    "searchAll": "Doorzoek de hele website.",
+    "startupIncubators": "Start-up incubators",
+    "incubatedIdeas": "Zakelijke ideeën om op te pakken"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay sitemap",

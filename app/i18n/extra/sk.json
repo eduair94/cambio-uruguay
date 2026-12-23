@@ -2025,7 +2025,9 @@
     "seeAllIn": "Zobraziť všetky stránky {n} v {section}",
     "seeAllCount": "Zobraziť všetky stránky {n}",
     "notFound": "Neviete to nájsť?",
-    "searchAll": "Vyhľadať na celej stránke"
+    "searchAll": "Vyhľadať na celej stránke",
+    "startupIncubators": "Inkubátory pre startupy",
+    "incubatedIdeas": "Nápady na podnikanie, ktoré sa oplatí využiť"
   },
   "sitemapPage": {
     "h1": "Mapa stránok Cambio Uruguay",

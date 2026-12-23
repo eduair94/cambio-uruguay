@@ -2025,7 +2025,9 @@
     "seeAllIn": "Вижте всички страници на {n} в {section}",
     "seeAllCount": "Вижте всички страници на {n}",
     "notFound": "Не можете да го намерите?",
-    "searchAll": "Търсене в целия сайт"
+    "searchAll": "Търсене в целия сайт",
+    "startupIncubators": "Инкубатори за стартиращи компании",
+    "incubatedIdeas": "Бизнес идеи, които да вземете"
   },
   "sitemapPage": {
     "h1": "Карта на сайта на Cambio Uruguay",

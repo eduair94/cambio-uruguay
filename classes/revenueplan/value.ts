@@ -241,6 +241,8 @@ export const DIRECTORIO_PATHS = new Set([
   // y sin archivo de página que la sirva hoy. Se conserva porque el tramo tiene que seguir
   // valuando lo que el informe de ingreso trae, no sólo lo que el router resuelve.
   "/oportunidades",
+  // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
+  "/ideas-de-negocio-para-retomar-uruguay",
 ]);
 
 /**
@@ -676,6 +678,8 @@ export const CONTENIDO_PATHS = new Set([
   // arriba. Sin esta línea `bucketOf` las deja en `otro` (no son una familia plegada).
   "/contribucion-inmobiliaria-uruguay/montevideo",
   "/contribucion-inmobiliaria-uruguay/canelones",
+  // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
+  "/incubadoras-de-empresas-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

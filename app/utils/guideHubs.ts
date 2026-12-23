@@ -1963,6 +1963,16 @@ export const guideHubs: readonly GuideHub[] = [
         description: 'Cómo conviene mover la plata si cobrás en dólares.',
         to: '/cobrar-en-dolares-gastar-en-pesos',
       },
+      {
+        label: 'Incubadoras de empresas',
+        description: 'Quién recibe proyectos hoy, qué cobra y qué fondos no se devuelven.',
+        to: '/incubadoras-de-empresas-uruguay',
+      },
+      {
+        label: 'Ideas de negocio para retomar',
+        description: 'Proyectos que se detuvieron, con puntaje y la primera prueba para cada uno.',
+        to: '/ideas-de-negocio-para-retomar-uruguay',
+      },
     ],
     terms: ['irae', 'iva', 'dgi', 'dividendo-ficto', 'ficto-20', 'bpc'],
     relatedHubs: ['sueldo-trabajo-e-impuestos-uruguay', 'ahorrar-e-invertir-uruguay'],

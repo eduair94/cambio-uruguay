@@ -2025,7 +2025,9 @@
     "seeAllIn": "Skatīt visas {n} lapas {section}",
     "seeAllCount": "Skatīt visas {n} lapas",
     "notFound": "Nevarat to atrast?",
-    "searchAll": "Meklēt visā vietnē"
+    "searchAll": "Meklēt visā vietnē",
+    "startupIncubators": "Jaunuzņēmumu inkubatori",
+    "incubatedIdeas": "Biznesa idejas, ko apgūt"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay vietnes karte",

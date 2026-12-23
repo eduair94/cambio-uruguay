@@ -1712,6 +1712,14 @@
         {
           "to": "/cobrar-en-dolares-gastar-en-pesos",
           "label": "Cobrar en dólares, gastar en pesos"
+        },
+        {
+          "to": "/incubadoras-de-empresas-uruguay",
+          "label": "Incubadoras de empresas"
+        },
+        {
+          "to": "/ideas-de-negocio-para-retomar-uruguay",
+          "label": "Ideas de negocio para retomar"
         }
       ],
       "guides": [

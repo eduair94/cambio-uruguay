@@ -2025,7 +2025,9 @@
     "seeAllIn": "{section} のすべての {n} ページを見る",
     "seeAllCount": "{n}のすべてのページを見る",
     "notFound": "見つかりませんか？",
-    "searchAll": "サイト全体を検索"
+    "searchAll": "サイト全体を検索",
+    "startupIncubators": "スタートアップ・インキュベーター",
+    "incubatedIdeas": "これから取り上げるビジネスアイデア"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguayサイトマップ",

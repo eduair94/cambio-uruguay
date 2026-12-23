@@ -2025,7 +2025,9 @@
     "seeAllIn": "Xem tất cả các trang {n} trong {section}",
     "seeAllCount": "Xem tất cả các trang {n}",
     "notFound": "Không tìm thấy à?",
-    "searchAll": "Tìm kiếm trên toàn bộ trang web"
+    "searchAll": "Tìm kiếm trên toàn bộ trang web",
+    "startupIncubators": "Vườn ươm khởi nghiệp",
+    "incubatedIdeas": "Ý tưởng kinh doanh đáng để lựa chọn"
   },
   "sitemapPage": {
     "h1": "Sơ đồ trang web Cambio Uruguay",
