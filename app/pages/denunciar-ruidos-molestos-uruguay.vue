@@ -23,7 +23,7 @@
               hace el ruido, el límite en decibeles, las multas, qué canales no tienen costo y una
               plantilla lista para completar y enviar.
             </p>
-            <OwnVideoHook page="/denunciar-ruidos-molestos-uruguay" class="mt-4" />
+            <OwnVideoLink page="/denunciar-ruidos-molestos-uruguay" />
             <nav
               :aria-label="t('navigation')"
               class="noise-navigation d-flex flex-wrap ga-2 mt-4 cu-actions"

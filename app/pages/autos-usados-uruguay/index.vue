@@ -24,6 +24,7 @@
           <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
             Fuentes y cobertura
           </DirectoryCoverageLink>
+          <OwnVideoLink page="/autos-usados-uruguay" short />
         </template>
       </DirectoryLead>
       <!-- Las oportunidades y "¿el auto tiene deudas?" están en la barra "En esta sección". -->
@@ -36,7 +37,6 @@
           @click="review.savedOpen.value = true"
         />
       </div>
-      <OwnVideoHook page="/autos-usados-uruguay" class="mt-4" />
     </header>
 
     <!--

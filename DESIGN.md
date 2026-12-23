@@ -951,6 +951,8 @@ and one had already lost the rule that kept its source line at the foot.
 | A calculator or tool page                        | `<ToolShell>`                                                               | —                             |
 | The share button of a page's head                | `<ShareButtons corner>`, or the `share` slot of the head component          | `shareCorner.test.ts`         |
 | The site's own short video of a page (the hook)  | `<OwnVideoHook>` + its row in `app/utils/ownVideos.ts`                      | `ownVideos.test.ts`           |
+| The same video on a tool or search page          | `<OwnVideoLink>` (a link and a popup; the card would push the tool down)    | `ownVideos.test.ts`           |
+| A quiet link with an icon that opens a popup     | `<PopupLink>`                                                               | —                             |
 | A link with no line; a link that covers its card | `.cu-link` / `.cu-links`; `.cu-stretched-link`                              | `stylePrimitives.test.ts`     |
 | A control that stands alone (24 px floor)        | `.cu-target`                                                                | `stylePrimitives.test.ts`     |
 | A coloured band with light text (a tool head)    | `--cu-band-fill`                                                            | —                             |

@@ -11,13 +11,15 @@
     <div class="text-overline text-medium-emphasis mb-2">BPS · Prestaciones</div>
     <h1 class="cu-page-title mb-3">Fecha de cobro del BPS: cuándo y dónde cobrás</h1>
 
-    <p class="text-body-1 mb-6" style="max-width: 68ch">
+    <p class="text-body-1 mb-3" style="max-width: 68ch">
       El BPS no tiene un día único para todos: la fecha depende de la prestación y de dónde cobres.
       Acá están las fechas del mes, las cuatro formas de averiguar la tuya con la cédula y las
       reglas que no cambian de un mes al otro.
     </p>
 
-    <OwnVideoHook page="/fecha-de-cobro-bps-uruguay" class="mb-6" />
+    <div class="mb-6">
+      <OwnVideoLink page="/fecha-de-cobro-bps-uruguay" />
+    </div>
 
     <!-- El calendario del mes, y el del mes que viene apenas está cargado -->
     <section class="mb-6" data-testid="bps-calendario">

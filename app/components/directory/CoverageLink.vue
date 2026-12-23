@@ -14,16 +14,15 @@
   (alquileres le da su caja táctil de 44 px dentro de la línea de procedencia).
 -->
 <template>
-  <a
+  <PopupLink
     :href="`#${anchor}`"
-    class="coverage-link cu-link"
-    aria-haspopup="dialog"
+    icon="mdi-database-search-outline"
+    class="coverage-link"
     data-testid="coverage-open"
-    @click.prevent="emit('open')"
+    @open="emit('open')"
   >
-    <VIcon icon="mdi-database-search-outline" size="16" aria-hidden="true" />
-    <span><slot /></span>
-  </a>
+    <slot />
+  </PopupLink>
 </template>
 
 <script setup lang="ts">
@@ -33,21 +32,3 @@ defineProps<{
 }>()
 const emit = defineEmits<{ open: [] }>()
 </script>
-
-<style scoped>
-.coverage-link {
-  align-items: center;
-  display: inline-flex;
-  font-size: var(--cu-font-meta);
-  gap: 6px;
-  min-height: 36px;
-}
-/* Con el dedo, la caja táctil de 44 px; se monta sobre el aire de arriba y de abajo en vez de
-   empujar lo que sigue. */
-@media (pointer: coarse) {
-  .coverage-link {
-    margin-block: -4px;
-    min-height: 44px;
-  }
-}
-</style>

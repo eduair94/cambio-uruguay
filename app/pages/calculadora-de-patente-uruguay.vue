@@ -17,7 +17,7 @@
         las seis cuotas y cuánto ahorrás pagando contado, con la fórmula del Texto Ordenado del
         SUCIVE.
       </p>
-      <OwnVideoHook page="/calculadora-de-patente-uruguay" />
+      <OwnVideoLink page="/calculadora-de-patente-uruguay" />
     </header>
 
     <VRow>
