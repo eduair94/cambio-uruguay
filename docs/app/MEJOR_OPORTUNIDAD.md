@@ -17,6 +17,14 @@ filtro puesto vale lo mismo: si ningún resultado tiene veredicto, la lista es l
 Es el valor por defecto, así que no viaja en la dirección. **«Más recientes» ahora sí viaja**
 (`sort=recent`, `sort=recientes`, `orden=recientes`): un enlace viejo sin orden abre con el nuevo.
 
+## Lo que abre la lista se lee con otra vara
+
+Un descuento grande suele tener un motivo. El primer día la lista de computadoras abría con una MacBook
+«55 % menos que la mediana» cuya descripción decía «La pantalla no le anda». De las 124 oportunidades con
+texto guardado, 13 declaraban una falla que `readFaults` (`classes/computadoras/specs.ts`) no conocía.
+Una falla declarada anula el veredicto, así que la regla nueva las saca del primer lugar sin sacarlas del
+directorio. Antes de sumar otro directorio a la tabla, leer sus primeros veinte avisos uno por uno.
+
 ## Viviendas: el veredicto no está en la fila
 
 Lo escribe otro job, cada hora, en su propio documento. `app/server/utils/propertyDeals.ts` lo lee con

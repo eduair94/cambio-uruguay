@@ -2504,7 +2504,9 @@ watch(
     margin-bottom: 4px;
   }
   .rentals .rentals-toolbar {
-    --rentals-sort-width: 10.25rem;
+    /* «Mejor oportunidad», el orden con el que abre, entra en un renglón (126 px de texto y 58 de
+       relleno y flecha). */
+    --rentals-sort-width: 11.75rem;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--rentals-sort-width);
     align-items: start;
@@ -2546,10 +2548,17 @@ watch(
   /* Sólo el valor mostrado: el <input> sigue en 16 px y iOS no hace zoom al tocarlo. */
   .rentals .rentals-sort :deep(.v-select__selection-text) {
     font-size: 0.875rem;
+    /* Un renglón siempre: en dos, el campo crece y pisa la mediana de abajo. */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rentals .rentals-sort :deep(.v-select__selection) {
+    max-width: 100%;
   }
 }
 /* Entre 600 y 959 sobra renglón: el orden se ensancha hasta que "Menor costo mensual total" (179 px
-   de texto, 58 de relleno y flecha) entra sin cortarse. Abajo de 600 se queda en 10.25rem: más ancho
+   de texto, 58 de relleno y flecha) entra sin cortarse. Abajo de 600 se queda en 11.75rem: más ancho
    partiría la cuenta en tres renglones. */
 @media (min-width: 600px) and (max-width: 959px) {
   .rentals .rentals-toolbar {

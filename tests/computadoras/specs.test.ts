@@ -247,6 +247,34 @@ describe("«detalles» en el título: medido sobre 6.783 avisos, 56 títulos lo 
   });
 });
 
+describe("fallas que abrían «Mejor oportunidad» (23/12/2026)", () => {
+  const faultsOf = (description: string) => readComputerSpecs({ title: "Notebook Lenovo i5 8gb 256gb ssd", description, mlCategory: "MLU1652" }).faults;
+
+  it.each([
+    ["La pantalla no le anda, se tiene que usar enchufada a un monitor externo.", "pantalla"],
+    ["Tuvo un golpe en una de las esquinas.", "falla"],
+    ["La motherboard de la PC se me rompió, pero los demás componentes están en perfecto estado.", "falla"],
+    ["Tiene el disco roto. Viene con cable original", "falla"],
+    ["El único problema es que tiene la batería fundida y hay que usarla cargando", "bateria"],
+    ["La batería presenta un problema y requiere revisión.", "bateria"],
+    ["Algunas teclas no funcionan, por eso se va con un teclado inalámbrico", "teclado"],
+    ["Solo no le anda la a pero siempre la use con teclado externo", "falla"],
+    ["Se vende en el estado en que se encuentra.", "falla"],
+    ["Detalles minimos esteticos que no afectan para nada su uso.", "falla"],
+  ])("«%s»", (text, fault) => {
+    expect(faultsOf(text)).toContain(fault);
+  });
+
+  it.each([
+    "Funciona perfecta, sin ningún problema. Sin golpes ni detalles importantes.",
+    "Excelente estado, nunca tuvo problemas de rendimiento, la batería dura 6 horas",
+    "Procesador con su disipador en buen estado. Se retiró de una motherboard rota.",
+    "La pantalla no tiene rayones y el teclado no tiene marcas",
+  ])("«%s» no declara una falla", (text) => {
+    expect(faultsOf(text)).toEqual([]);
+  });
+});
+
 describe("lo pedido a cambio no es lo que se vende (24/11/2026)", () => {
   const kindOf = (title: string) => readComputerSpecs({ title }).kind;
 
