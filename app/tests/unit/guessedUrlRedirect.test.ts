@@ -142,6 +142,14 @@ describe('guessedUrlRedirect', () => {
   })
 })
 
+describe('guessedUrlRedirect: el directorio de repuestos', () => {
+  it('/repuestos va al directorio, con su idioma, y el directorio no se toca', () => {
+    expect(guessedUrlRedirect('/repuestos')).toBe('/repuestos-de-autos-uruguay')
+    expect(guessedUrlRedirect('/pt/repuestos/')).toBe('/pt/repuestos-de-autos-uruguay')
+    expect(guessedUrlRedirect('/repuestos-de-autos-uruguay')).toBeNull()
+  })
+})
+
 describe('guessedUrlRedirect: rubros y bancos de descuentos escritos a mano', () => {
   const D = '/descuentos-con-tarjeta-uruguay'
 

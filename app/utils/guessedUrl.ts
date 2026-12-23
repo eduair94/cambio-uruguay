@@ -68,6 +68,8 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/alquileres-uruguay/zonas': '/barrios-alquileres-uruguay',
   '/guias/garantia-de-alquiler': '/guias/garantias-de-alquiler-uruguay',
   '/guias/como-leer-una-cotizacion': '/guias/como-leer-cotizacion-dolar',
+  // 2026-12-23: 404 desde Google.
+  '/repuestos': '/repuestos-de-autos-uruguay',
 })
 
 const DEPARTMENT_BY_SLUG = new Map(RENTAL_DEPARTMENTS.map(name => [slugifyDepartment(name), name]))
