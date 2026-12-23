@@ -183,6 +183,13 @@
             >
             dice si te conviene con este consumo y en cuántos años se pagan.
           </p>
+          <p class="cu-links mt-2 mb-0">
+            Estos precios son los vigentes.
+            <NuxtLink :to="localePath('/actualidad/tarifas-2027-ute-antel-ose')"
+              >Cuánto suben la luz, internet y el agua en enero de 2027</NuxtLink
+            >
+            lo calcula sobre lo que pagás hoy.
+          </p>
         </VCol>
       </VRow>
     </section>

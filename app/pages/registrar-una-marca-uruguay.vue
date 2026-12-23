@@ -271,6 +271,13 @@
                 — la forma jurídica según cuánto facturás, que es el paso de antes.
               </li>
               <li>
+                <NuxtLink :to="localePath('/ideas-de-negocio-para-retomar-uruguay')">
+                  Ideas de negocio para retomar
+                </NuxtLink>
+                — proyectos uruguayos que se detuvieron: la idea es libre, el nombre puede tener
+                dueño.
+              </li>
+              <li>
                 <NuxtLink :to="localePath('/facturar-en-monotributo-uruguay')">
                   Facturar en monotributo
                 </NuxtLink>

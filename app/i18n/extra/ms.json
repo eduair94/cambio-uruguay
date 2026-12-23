@@ -2025,7 +2025,9 @@
     "seeAllIn": "Lihat semua halaman {n} dalam {section}",
     "seeAllCount": "Lihat semua halaman {n}",
     "notFound": "Tidak dapat menemuinya?",
-    "searchAll": "Cari di seluruh laman web"
+    "searchAll": "Cari di seluruh laman web",
+    "startupIncubators": "Inkubator syarikat baharu",
+    "incubatedIdeas": "Idea perniagaan untuk diambil"
   },
   "sitemapPage": {
     "h1": "Peta laman Cambio Uruguay",

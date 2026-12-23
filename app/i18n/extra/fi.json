@@ -2025,7 +2025,9 @@
     "seeAllIn": "Katso kaikki {n}-sivut {section}:ssä",
     "seeAllCount": "Katso kaikki {n}-sivut",
     "notFound": "Eikö sitä löydy?",
-    "searchAll": "Hae koko sivustolta"
+    "searchAll": "Hae koko sivustolta",
+    "startupIncubators": "Startup-yritysten inkubaattorit",
+    "incubatedIdeas": "Liikeideoita poimittavaksi"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay-sivustokartta",

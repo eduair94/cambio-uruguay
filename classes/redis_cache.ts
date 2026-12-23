@@ -11,9 +11,11 @@ const KEY_PREFIX = "cambio:";
  *
  * `COMMAND_TIMEOUT_MS`: lo que espera UN comando; al vencer cuenta como "no está en caché".
  * `SOCKET_TIMEOUT_MS`: silencio con comandos pendientes tras el cual se tira el socket y se reconecta.
+ * `MIN_ROTATION_GAP_MS`: lo mínimo entre dos cambios de conexión por comandos vencidos (`rotate`).
  */
 export const COMMAND_TIMEOUT_MS = 1_500;
 export const SOCKET_TIMEOUT_MS = 5_000;
+export const MIN_ROTATION_GAP_MS = 5_000;
 const MAX_RECONNECT_DELAY_MS = 5_000;
 
 interface CacheOptions {
@@ -25,6 +27,7 @@ class RedisCacheService {
   private client: Redis | null = null;
   private connected = false;
   private enabled = false;
+  private lastRotationAt = 0;
 
   constructor(
     redisUrl = process.env.REDIS_URL,
@@ -113,6 +116,23 @@ class RedisCacheService {
   }
 
   /**
+   * Cambia de conexión cuando un comando venció sin respuesta. El camino hasta Redis pierde paquetes
+   * por CONEXIÓN y no parejo: el 23/12/2026, de 80 abiertas a la vez, 6 tuvieron pausas de hasta
+   * 3,4 s y las otras 74 contestaban en 10 ms. Una conexión nueva sale por otro puerto y suele
+   * esquivar el tramo malo. `SOCKET_TIMEOUT_MS` no alcanza: una conexión que pierde paquetes pero no
+   * calla del todo nunca lo dispara, y ese día un proceso siguió media hora sobre una así.
+   *
+   * El tope entre cambios es para cuando el lento es Redis mismo: ahí reconectar no arregla nada.
+   */
+  private rotate(err: Error): void {
+    if (err.message !== "Command timed out" || this.client?.status !== "ready") return;
+    if (Date.now() - this.lastRotationAt < MIN_ROTATION_GAP_MS) return;
+    this.lastRotationAt = Date.now();
+    // `destroy` y no `disconnect(true)`: ese espera el cierre del otro lado, que por acá no llega.
+    this.client.stream.destroy(new Error("comando sin respuesta, se cambia de conexión"));
+  }
+
+  /**
    * Get a cached value by key.
    * Returns null if not found or Redis is unavailable.
    */
@@ -124,6 +144,7 @@ class RedisCacheService {
       return JSON.parse(data) as T;
     } catch (err: any) {
       console.error(`Redis GET error [${key}]:`, err.message);
+      this.rotate(err);
       return null;
     }
   }
@@ -143,6 +164,7 @@ class RedisCacheService {
       return true;
     } catch (err: any) {
       console.error(`Redis SET error [${key}]:`, err.message);
+      this.rotate(err);
       return false;
     }
   }
@@ -157,6 +179,7 @@ class RedisCacheService {
       return true;
     } catch (err: any) {
       console.error(`Redis DEL error [${key}]:`, err.message);
+      this.rotate(err);
       return false;
     }
   }
@@ -255,6 +278,7 @@ class RedisCacheService {
         },
       };
     } catch (err: any) {
+      this.rotate(err);
       return { enabled: true, connected: false, error: err.message };
     }
   }

@@ -2025,7 +2025,9 @@
     "seeAllIn": "Veure totes les pàgines de {n} a {section}",
     "seeAllCount": "Veure totes les pàgines de {n}",
     "notFound": "No ho trobes?",
-    "searchAll": "Cerca a tot el lloc web"
+    "searchAll": "Cerca a tot el lloc web",
+    "startupIncubators": "Incubadores d'empreses emergents",
+    "incubatedIdeas": "Idees de negoci per recollir"
   },
   "sitemapPage": {
     "h1": "Mapa del lloc de Cambio Uruguay",

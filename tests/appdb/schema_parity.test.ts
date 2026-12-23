@@ -28,6 +28,8 @@ import { MovilidadListingModel } from "../../classes/models/MovilidadListing";
 import { MovilidadSpecSnapshotModel } from "../../classes/models/MovilidadSpecSnapshot";
 import { EquiparSpecSnapshotModel } from "../../classes/models/EquiparSpecSnapshot";
 import { MovilidadModelModel } from "../../classes/models/MovilidadModel";
+import { IncubatedProjectModel } from "../../classes/models/IncubatedProject";
+import { IncubatedProjectMetaModel } from "../../classes/models/IncubatedProjectMeta";
 import { ProductosVidaItemModel } from "../../classes/models/ProductosVidaItem";
 import { ProductosVidaMetaModel } from "../../classes/models/ProductosVidaMeta";
 import { ProductosVidaListingModel } from "../../classes/models/ProductosVidaListing";
@@ -319,6 +321,15 @@ describe("app-Mongo schema parity", () => {
     );
     expect(ProductosVidaListingModel.collection.name).toBe("productosvidalistings");
     expect(appModel("ProductosVidaListing")).toContain("'productosvidalistings'");
+  });
+
+  it.each([
+    ["IncubatedProject", IncubatedProjectModel, "incubatedprojects"],
+    ["IncubatedProjectMeta", IncubatedProjectMetaModel, "incubatedprojectmetas"],
+  ])("%s declares exactly the app's top-level fields", (name, model, collection) => {
+    expect(Object.keys(model.schema.obj).sort()).toEqual(appFields(appModel(name)).sort());
+    expect(model.collection.name).toBe(collection);
+    expect(appModel(name)).toContain(`'${collection}'`);
   });
 
   it("EquiparSpecSnapshot declares exactly the app's top-level fields", () => {

@@ -2025,7 +2025,9 @@
     "seeAllIn": "Vedeți toate paginile {n} din {section}",
     "seeAllCount": "Vedeți toate paginile {n}",
     "notFound": "Nu îl găsești?",
-    "searchAll": "Caută pe întregul site"
+    "searchAll": "Caută pe întregul site",
+    "startupIncubators": "Incubatoare de startup-uri",
+    "incubatedIdeas": "Idei de afaceri de preluat"
   },
   "sitemapPage": {
     "h1": "Harta site-ului Cambio Uruguay",

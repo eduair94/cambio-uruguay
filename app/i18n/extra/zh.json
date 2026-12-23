@@ -2025,7 +2025,9 @@
     "seeAllIn": "查看 {section} 中的所有 {n} 页面",
     "seeAllCount": "查看所有 {n} 页面",
     "notFound": "找不到？",
-    "searchAll": "搜索整个网站"
+    "searchAll": "搜索整个网站",
+    "startupIncubators": "创业孵化器",
+    "incubatedIdeas": "值得借鉴的商业想法"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay 网站地图",

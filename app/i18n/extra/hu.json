@@ -2025,7 +2025,9 @@
     "seeAllIn": "Tekintse meg az összes {n} oldalt a {section}-ben",
     "seeAllCount": "Az összes {n} oldal megtekintése",
     "notFound": "Nem találod?",
-    "searchAll": "Keresés a teljes webhelyen"
+    "searchAll": "Keresés a teljes webhelyen",
+    "startupIncubators": "Startup inkubátorok",
+    "incubatedIdeas": "Üzleti ötletek, amiket érdemes kipróbálni"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay oldaltérkép",

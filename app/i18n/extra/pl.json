@@ -2025,7 +2025,9 @@
     "seeAllIn": "Zobacz wszystkie strony {n} w {section}",
     "seeAllCount": "Zobacz wszystkie strony {n}",
     "notFound": "Nie możesz znaleźć?",
-    "searchAll": "Przeszukaj całą witrynę"
+    "searchAll": "Przeszukaj całą witrynę",
+    "startupIncubators": "Inkubatory startupów",
+    "incubatedIdeas": "Pomysły na biznes do podchwycenia"
   },
   "sitemapPage": {
     "h1": "Mapa witryny Cambio Uruguay",

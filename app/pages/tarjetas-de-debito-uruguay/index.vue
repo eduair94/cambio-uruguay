@@ -594,6 +594,12 @@
         <RowItem :to="localePath('/mejores-bancos-uruguay')" icon="mdi-bank-outline">
           Mejores bancos (tier list)
         </RowItem>
+        <RowItem
+          :to="localePath('/actualidad/midinero-caido-que-funciona')"
+          icon="mdi-shield-alert-outline"
+        >
+          MiDinero y el ciberataque: qué funciona
+        </RowItem>
         <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line">
           La plata que rinde sola
         </RowItem>

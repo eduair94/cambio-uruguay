@@ -2014,7 +2014,9 @@
     "seeAllIn": "See all {n} pages in {section}",
     "seeAllCount": "See all {n} pages",
     "notFound": "Can't find it?",
-    "searchAll": "Search the whole site"
+    "searchAll": "Search the whole site",
+    "startupIncubators": "Startup incubators",
+    "incubatedIdeas": "Business ideas to pick up"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay sitemap",

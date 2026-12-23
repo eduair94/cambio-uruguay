@@ -2025,7 +2025,9 @@
     "seeAllIn": "{section}에서 {n}의 모든 페이지를 확인하세요",
     "seeAllCount": "{n} 페이지 전체 보기",
     "notFound": "못 찾으셨나요?",
-    "searchAll": "사이트 전체를 검색하세요"
+    "searchAll": "사이트 전체를 검색하세요",
+    "startupIncubators": "스타트업 인큐베이터",
+    "incubatedIdeas": "사업 아이디어 모음"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay 사이트맵",

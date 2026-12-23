@@ -30,7 +30,12 @@
     <p class="text-body-2 text-medium-emphasis mb-4">
       No es un score ni un ranking de opinión: primero aplicamos las
       <strong>compuertas legales</strong> (un régimen para el que no calificás no es “peor”, es
-      ilegal) y recién después comparamos el costo entre los que te quedan.
+      ilegal) y recién después comparamos el costo entre los que te quedan. Si todavía estás
+      probando la idea, una
+      <NuxtLink :to="localePath('/incubadoras-de-empresas-uruguay')"
+        >incubadora de empresas</NuxtLink
+      >
+      te acompaña antes de que abras la empresa.
     </p>
 
     <VCard variant="flat" class="section-card pa-4 pa-sm-6 mb-6">

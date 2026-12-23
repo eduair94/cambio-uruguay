@@ -318,6 +318,9 @@
 
     <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
+      <NuxtLink :to="localePath('/actualidad/tarifas-2027-ute-antel-ose')" class="cu-link">
+        Aumento de Antel en 2027
+      </NuxtLink>
       <NuxtLink :to="localePath('/factura-de-ute-uruguay')" class="cu-link">
         La factura de UTE
       </NuxtLink>

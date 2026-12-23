@@ -2025,7 +2025,9 @@
     "seeAllIn": "Se alla {n}-sidor i {section}",
     "seeAllCount": "Se alla {n}-sidor",
     "notFound": "Hittar du det inte?",
-    "searchAll": "Sök på hela webbplatsen"
+    "searchAll": "Sök på hela webbplatsen",
+    "startupIncubators": "Startup-inkubatorer",
+    "incubatedIdeas": "Affärsidéer att plocka upp"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay webbplatskarta",

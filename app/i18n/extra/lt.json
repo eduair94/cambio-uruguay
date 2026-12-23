@@ -2025,7 +2025,9 @@
     "seeAllIn": "Žr. visus {n} puslapius {section}",
     "seeAllCount": "Žr. visus {n} puslapius",
     "notFound": "Nerandate?",
-    "searchAll": "Ieškoti visoje svetainėje"
+    "searchAll": "Ieškoti visoje svetainėje",
+    "startupIncubators": "Startuolių inkubatoriai",
+    "incubatedIdeas": "Verslo idėjos, kurias verta pasisemti"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay svetainės schema",

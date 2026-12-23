@@ -2025,7 +2025,9 @@
     "seeAllIn": "Pogledajte sve {n} stranice u {section}",
     "seeAllCount": "Pogledajte sve {n} stranice",
     "notFound": "Ne možete pronaći?",
-    "searchAll": "Pretražite cijelu stranicu"
+    "searchAll": "Pretražite cijelu stranicu",
+    "startupIncubators": "Inkubatori za startupove",
+    "incubatedIdeas": "Poslovne ideje koje možete preuzeti"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay mapa stranice",
