@@ -38,19 +38,6 @@ juegos tienen su página, /juegos-hechos-en-uruguay.
         >
         tienen su propia lista.
       </p>
-      <div class="ah-stats">
-        <StatTile
-          label="Proyectos"
-          :value="String(summary.total)"
-          :note="`en ${summary.groups.length} categorías`"
-        />
-        <StatTile
-          label="Con app en tienda"
-          :value="String(summary.withStore)"
-          note="Google Play o App Store"
-        />
-        <StatTile label="Última revisión" :value="verifiedShort" note="cada ficha dice su día" />
-      </div>
       <ContentTaskLinks label="En esta página" :items="taskLinks" />
     </header>
 
@@ -140,18 +127,21 @@ const isView = directory.isView
 const verifiedLabel = computed(() =>
   summary.value.verifiedAt ? usefulAppsLongDate(summary.value.verifiedAt) : ''
 )
-const verifiedShort = computed(() => verifiedLabel.value.replace(/ de \d{4}$/, ''))
 const threadLabel = usefulAppsLongDate(HECHAS_EN_UY_THREAD.date)
 const faqItems = computed(() => appsHechasFaq(summary.value))
 // El hilo se cita como fuente: sin nofollow, igual que los proyectos (sólo noopener).
 const threadLink = { href: HECHAS_EN_UY_THREAD.url, target: '_blank', rel: 'noopener' }
 
-// Un atajo por categoría con apps: abre la lista ya filtrada.
+// Atajos a las categorías con más apps (las demás están en el filtro): abren la lista ya filtrada.
+const TASK_CATEGORIES = 4
 const taskLinks = computed(() => [
-  ...summary.value.groups.map(({ id }) => ({
-    label: APPS_HECHAS_FILTERS.apps[0]!.options.find(option => option.id === id)?.label ?? id,
-    to: `${localePath(BASE_PATH)}?tema=${id}#lista`,
-  })),
+  ...[...summary.value.groups]
+    .sort((a, b) => b.total - a.total)
+    .slice(0, TASK_CATEGORIES)
+    .map(({ id }) => ({
+      label: APPS_HECHAS_FILTERS.apps[0]!.options.find(option => option.id === id)?.label ?? id,
+      to: `${localePath(BASE_PATH)}?tema=${id}#lista`,
+    })),
   { label: 'Juegos', to: localePath(JUEGOS_HECHOS_EN_UY_PATH) },
   { label: 'Mandá la tuya', to: `${localePath(BASE_PATH)}#manda-tu-app` },
   { label: 'Las apps oficiales', to: localePath('/apps-utiles-uruguay') },
@@ -253,13 +243,6 @@ useHead(() => ({
 .ah-section-intro a,
 .ah-steps a {
   color: rgb(var(--v-theme-link));
-}
-.ah-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: 16px;
-  max-width: 720px;
-  margin-bottom: 24px;
 }
 .ah-block {
   margin-top: var(--cu-section-gap);

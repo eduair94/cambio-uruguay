@@ -1,11 +1,11 @@
 <!--
 Una app o un juego en su lista: la imagen, qué es, cuánto sale y los botones. Todo lo demás está en su
-ficha. Un juego lleva la portada arriba también en el teléfono; una app, la captura chica al costado
+ficha. Un juego con portada la lleva arriba también en el teléfono; el resto, la imagen chica al costado
 del nombre (una captura de web a lo ancho no se lee y alargaba la página).
 -->
 <template>
   <SurfaceCard :id="app.id" stretch padding="compact" class="ah-card">
-    <div class="ah-card__body" :class="{ 'ah-card__body--cover': isGame }">
+    <div class="ah-card__body" :class="{ 'ah-card__body--cover': isGame && app.image }">
       <NuxtLink
         :to="ficha"
         class="ah-card__thumb"
@@ -40,13 +40,8 @@ del nombre (una captura de web a lo ancho no se lee y alargaba la página).
 
     <template #footer>
       <div class="ah-card__actions">
-        <VBtn
-          :to="ficha"
-          color="primary"
-          variant="tonal"
-          :aria-label="`${isGame ? 'Ver el juego' : 'Cómo funciona'} ${app.name}`"
-        >
-          {{ isGame ? 'Ver el juego' : 'Cómo funciona' }}
+        <VBtn :to="ficha" color="primary" variant="tonal" :aria-label="`Ver ficha de ${app.name}`">
+          Ver ficha
         </VBtn>
         <VBtn
           v-for="link in links.site"
@@ -145,13 +140,14 @@ const reviews = computed(() => hechasEnUyReviewsLine(props.app.steamInfo?.review
 .ah-card__name a {
   color: inherit;
 }
-.ah-card__meta {
+/* Un solo renglón de aire entre los datos: SurfaceCard separa párrafos de prosa, y esto no lo es. */
+.ah-card__title .ah-card__meta {
   margin: 2px 0 0;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: var(--cu-font-meta);
   line-height: 1.45;
 }
-.ah-card__price {
+.ah-card__title .ah-card__price {
   margin: var(--cu-space-1) 0 0;
   font-size: var(--cu-font-secondary);
   font-weight: 700;
@@ -171,6 +167,10 @@ const reviews = computed(() => hechasEnUyReviewsLine(props.app.steamInfo?.review
 }
 .ah-card__actions .v-btn {
   min-height: 44px;
+}
+/* Con la web y dos tiendas, los tres íconos entran en la fila del botón a 360 px. */
+.ah-card__actions .v-btn--icon {
+  width: 40px;
 }
 @media (min-width: 600px) {
   .ah-card__body {

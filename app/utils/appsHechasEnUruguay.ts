@@ -468,7 +468,10 @@ export function hechasEnUyFacts(item: Pick<HechaEnUy, 'category' | 'genre' | 'pl
   const topic = item.genre
     ? HECHAS_EN_UY_GENRES.find(genre => genre.id === item.genre)?.label
     : HECHAS_EN_UY_CATEGORIES.find(category => category.id === item.category)?.label
-  return [topic, ...item.platforms.map(platform => HECHAS_EN_UY_PLATFORM_LABELS[platform])]
-    .filter(Boolean)
-    .join(' · ')
+  return (
+    [topic, ...item.platforms.map(platform => HECHAS_EN_UY_PLATFORM_LABELS[platform])]
+      .filter(Boolean)
+      // El punto queda al final del renglón cuando la línea se parte, nunca al principio del siguiente.
+      .join('\u00a0· ')
+  )
 }

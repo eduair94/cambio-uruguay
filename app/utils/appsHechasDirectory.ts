@@ -111,8 +111,8 @@ export const APPS_HECHAS_SORTS: Readonly<Record<AppsHechasScope, readonly SortIt
       { value: 'nombre', title: 'De la A a la Z', short: 'A a Z' },
     ],
     juegos: [
-      { value: 'destacados', title: 'Destacados de cada estudio', short: 'Destacados' },
-      { value: 'resenas', title: 'Con más reseñas en Steam', short: 'Más reseñas' },
+      { value: 'destacados', title: 'Destacados', short: 'Destacados' },
+      { value: 'resenas', title: 'Con más reseñas', short: 'Más reseñas' },
       { value: 'lanzamiento', title: 'Salidos hace poco', short: 'Más nuevos' },
       { value: 'nombre', title: 'De la A a la Z', short: 'A a Z' },
     ],
@@ -253,7 +253,6 @@ export interface AppsHechasSummary {
   total: number
   /** Cuántos juegos hay, también desde la lista de apps, que enlaza a su página. */
   games: number
-  withStore: number
   verifiedAt: string
   /** Por categoría o género, en orden, con las primeras de cada uno. */
   groups: { id: string; total: number; sample: NameAndTagline[] }[]
@@ -376,7 +375,6 @@ export function appsHechasSummary(
   return {
     total: apps.length,
     games: all.filter(inScope('juegos')).length,
-    withStore: apps.filter(app => app.android || app.ios || app.steam).length,
     verifiedAt: hechasEnUyVerifiedAt(apps),
     groups: topics
       .map(topic => {

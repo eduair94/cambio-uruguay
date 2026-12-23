@@ -125,11 +125,11 @@ describe('ayudantes del módulo (sin datos propios)', () => {
 
   it('la línea de datos dice de qué es y dónde se usa', () => {
     expect(hechasEnUyFacts(item({ platforms: ['web', 'android'] }))).toBe(
-      'Herramientas y creatividad · Web · Android'
+      'Herramientas y creatividad\u00a0· Web\u00a0· Android'
     )
     expect(
       hechasEnUyFacts(item({ category: 'juegos', genre: 'rol', platforms: ['windows'] }))
-    ).toBe('Rol · Windows')
+    ).toBe('Rol\u00a0· Windows')
   })
 
   it('el precio: el de lista en Steam, y nada cuando el proyecto no publica uno', () => {
@@ -182,7 +182,7 @@ describe('las dos listas leen la misma API', () => {
 
   it('cada tarjeta y el índice de la A a la Z llevan a la ficha', () => {
     expect(CARD_SRC).toContain('`${HECHAS_EN_UY_PATH}/${props.app.id}`')
-    expect(CARD_SRC).toMatch(/Cómo funciona/)
+    expect(CARD_SRC).toContain('Ver ficha')
     expect(DIRECTORY_SRC).toContain('v-for="app in payload.summary.index"')
     expect(INDEX_SRC).toContain('url: `${canonicalUrl}/${item.id}`')
   })
