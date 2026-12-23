@@ -630,6 +630,8 @@ jobs:
               - 'tsconfig*.json'
               - 'tests/**'
               - 'scripts/deploy-backend.sh'
+              - 'scripts/ensure-redis.sh'
+              - 'ops/redis/**'
               - 'scripts/run-rentals.sh'
               - 'scripts/run-property-opportunities.sh'
               - 'scripts/run-autos.sh'
