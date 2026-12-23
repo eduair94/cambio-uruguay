@@ -14,16 +14,17 @@ test.use({
   extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' },
 })
 
-for (const colorScheme of ['dark', 'light'] as const) {
+for (const theme of ['dark', 'light'] as const) {
   for (const width of [360, 412]) {
-    test(`the video opens in a popup at ${width} px, ${colorScheme}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme })
+    test(`the video opens in a popup at ${width} px, ${theme}`, async ({ page }) => {
+      await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
       await page.setViewportSize({ width, height: 780 })
       await page.route('**://www.youtube-nocookie.com/**', route =>
         route.fulfill({ contentType: 'text/html', body: '<body style="background:#234">' })
       )
       await page.goto(PAGE, { waitUntil: 'networkidle' })
 
+      await expect(page.locator('.v-application')).toHaveClass(new RegExp(`v-theme--${theme}`))
       const link = page.locator('[data-cta="own-video-open"]')
       const coverage = page.getByTestId('coverage-open')
       await expect(link).toBeVisible()
@@ -35,8 +36,7 @@ for (const colorScheme of ['dark', 'light'] as const) {
       expect(Math.abs(before.y - beside.y), 'one line').toBeLessThanOrEqual(1)
       expect(before.height).toBeGreaterThanOrEqual(36)
       expect(before.x + before.width).toBeLessThanOrEqual(width)
-      if (SHOTS)
-        await page.screenshot({ path: `test-results/own-video-${width}-${colorScheme}.png` })
+      if (SHOTS) await page.screenshot({ path: `test-results/own-video-${width}-${theme}.png` })
 
       const scroll = await page.evaluate(() => window.scrollY)
       const dialog = page.getByTestId('own-video-dialog')
@@ -50,7 +50,7 @@ for (const colorScheme of ['dark', 'light'] as const) {
       expect(frame.y + frame.height).toBeLessThanOrEqual(780)
       expect(frame.height / frame.width).toBeCloseTo(16 / 9, 1)
       if (SHOTS)
-        await page.screenshot({ path: `test-results/own-video-${width}-${colorScheme}-open.png` })
+        await page.screenshot({ path: `test-results/own-video-${width}-${theme}-open.png` })
 
       // Back closes the popup, stops the player and leaves the page where it was.
       await page.goBack()
