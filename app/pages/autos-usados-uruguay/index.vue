@@ -36,6 +36,7 @@
           @click="review.savedOpen.value = true"
         />
       </div>
+      <OwnVideoHook page="/autos-usados-uruguay" class="mt-4" />
     </header>
 
     <!--
