@@ -25,24 +25,24 @@
     </fieldset>
     <VRow>
       <VCol cols="12" sm="6">
-        <VRadioGroup v-model="shortStay" color="primary" hide-details>
-          <template #label>
-            <span class="text-subtitle-1 font-weight-bold">¿Cuánto dura cada estadía?</span>
-          </template>
-          <VRadio :value="true" :label="`Hasta ${SEASONAL_MAX_DAYS} días seguidos`" />
-          <VRadio :value="false" :label="`Más de ${SEASONAL_MAX_DAYS} días`" />
-        </VRadioGroup>
+        <fieldset class="registry-checker__group">
+          <legend class="text-subtitle-1 font-weight-bold mb-1">¿Cuánto dura cada estadía?</legend>
+          <VRadioGroup v-model="shortStay" color="primary" hide-details>
+            <VRadio :value="true" :label="`Hasta ${SEASONAL_MAX_DAYS} días seguidos`" />
+            <VRadio :value="false" :label="`Más de ${SEASONAL_MAX_DAYS} días`" />
+          </VRadioGroup>
+        </fieldset>
       </VCol>
       <VCol cols="12" sm="6">
-        <VRadioGroup v-model="alreadyHosting" color="primary" hide-details>
-          <template #label>
-            <span class="text-subtitle-1 font-weight-bold">
-              ¿Ya alquilabas así el {{ formatIsoDay(SEASONAL_DECREE_IN_FORCE_AT) }}?
-            </span>
-          </template>
-          <VRadio :value="true" label="Sí" />
-          <VRadio :value="false" label="No, empiezo ahora" />
-        </VRadioGroup>
+        <fieldset class="registry-checker__group">
+          <legend class="text-subtitle-1 font-weight-bold mb-1">
+            ¿Ya alquilabas así el {{ formatIsoDay(SEASONAL_DECREE_IN_FORCE_AT) }}?
+          </legend>
+          <VRadioGroup v-model="alreadyHosting" color="primary" hide-details>
+            <VRadio :value="true" label="Sí" />
+            <VRadio :value="false" label="No, empiezo ahora" />
+          </VRadioGroup>
+        </fieldset>
       </VCol>
     </VRow>
     <div class="mt-5" aria-live="polite" data-test="registry-verdict">
