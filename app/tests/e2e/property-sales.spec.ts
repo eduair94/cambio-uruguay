@@ -760,6 +760,10 @@ for (const width of [320, 390])
     const chips = page.getByRole('group', { name: 'Filtros aplicados' })
     await expect(chips.locator('.v-chip')).toHaveCount(7)
     await expect(chips).toContainText('Rendimiento mínimo de un enero: 3 %')
+    // From five on, a phone shows three and «+N» (DirectoryFilterChips): unfold to measure them all.
+    await expect(chips.locator('.v-chip').filter({ visible: true })).toHaveCount(3)
+    await page.getByTestId('filter-chips-more').click()
+    await expect(chips.locator('.v-chip').filter({ visible: true })).toHaveCount(7)
     expect(
       await chips
         .locator('.v-chip')

@@ -388,6 +388,27 @@ describe('createOverlayHistory', () => {
     expect(browser.seenByRouter).toEqual([])
     expect(browser.routerPaused).toBe(false)
   })
+  it('un traslado lento (828 ms medidos) no adelanta la navegación ni la deshace al llegar', async () => {
+    const browser = fakeBrowser(page(3))
+    const history = createOverlayHistory(browser.env)
+    const filters = overlay()
+    await history.open(filters.handle, () => filters.state.open)
+    history.close(filters.handle)
+    let navigated = false
+    const guard = history.unwind().then(() => (navigated = true))
+
+    // Dos segundos con la página ocupada: vence todo lo que venza antes y el `popstate` no llegó.
+    for (const timer of browser.timers.filter(timer => timer.ms <= 2000)) timer.fn()
+    await Promise.resolve()
+    expect(navigated).toBe(false)
+
+    await browser.settle()
+    await guard
+    expect(navigated).toBe(true)
+    expect(browser.index).toBe(0)
+    expect(browser.seenByRouter).toEqual([])
+  })
+
   it('si el navegador descarta el traslado, el tiempo límite destraba la navegación', async () => {
     const browser = fakeBrowser(page(0, { current: '/' }), 'router-first', '/')
     browser.routerPush('/alquileres-uruguay', 1)

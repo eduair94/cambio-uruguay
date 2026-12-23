@@ -113,8 +113,15 @@ export interface OverlayHandle {
   close: (reason: OverlayCloseReason) => void
 }
 
-/** Un traslado que el navegador descarta no puede trabar una navegación para siempre. */
-export const OVERLAY_POP_TIMEOUT_MS = 800
+/**
+ * Un traslado que el navegador descarta no puede trabar una navegación para siempre. El límite es
+ * para ESE caso raro, no un presupuesto de velocidad: si vence con el `popstate` todavía en camino,
+ * la navegación sale antes y el traslado, al llegar, la deshace (el filtro recién aplicado se
+ * perdía sin error). Con 800 ms pasaba de verdad: 828 ms medidos en producción el 22/12/2026,
+ * filtrando desde el mapa a pantalla completa en una página ocupada. Mientras tanto no se ve nada
+ * raro: el popup ya se cerró y la lista muestra su velo recién al navegar.
+ */
+export const OVERLAY_POP_TIMEOUT_MS = 5000
 
 export function createOverlayHistory(env: OverlayHistoryEnv) {
   const stack: OverlayHandle[] = []

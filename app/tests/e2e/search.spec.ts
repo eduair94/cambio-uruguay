@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { SECTION_SLUGS } from '../../utils/sitePages'
 
 test.setTimeout(120_000)
 
@@ -268,7 +269,9 @@ test('/mapa-del-sitio links the pages that used to be orphaned', async ({ page }
   expect(await body.locator('a[href^="/casa/"]').count()).toBeGreaterThanOrEqual(40)
 })
 
-test('the mobile drawer exposes every section, including the desktop-only pages', async ({
+// The drawer stopped listing every page on 2026-12-08 (#717): each topic shows its key pages and a
+// link to its own page, /paginas/<tema>, which lists them all.
+test('the mobile drawer leads to every topic, including the desktop-only pages', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -286,12 +289,21 @@ test('the mobile drawer exposes every section, including the desktop-only pages'
   // Sections are collapsed; the links exist in the DOM regardless.
   for (const route of [
     '/mapa', // was desktop-only
-    '/estado', // was desktop-only
     '/prestamos-uruguay', // was footer-only
     '/inversiones-uruguay', // was footer-only
     '/preguntas-frecuentes', // was orphaned
-    '/dolar/records', // was orphaned
   ]) {
     await expect(drawer.locator(`a[href="${route}"]`)).toHaveCount(1)
+  }
+  for (const slug of Object.values(SECTION_SLUGS)) {
+    await expect(drawer.locator(`a[href="/paginas/${slug}"]`), slug).toHaveCount(1)
+  }
+  // Pages that are nobody's key page stay one step away, on their topic's page.
+  for (const [id, route] of [
+    ['market', '/dolar/records'], // was orphaned
+    ['houses', '/estado'], // was desktop-only
+  ] as const) {
+    const topic = await page.request.get(`/paginas/${SECTION_SLUGS[id]}`)
+    expect(await topic.text(), route).toContain(`href="${route}"`)
   }
 })

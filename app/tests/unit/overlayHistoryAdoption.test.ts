@@ -104,6 +104,19 @@ describe('Atrás cierra el popup', () => {
     expect(offenders).toEqual([])
   })
 
+  // Un velo de carga no es un popup: con el closeOnBack de Vuetify (prendido por defecto), Atrás
+  // mientras la lista cargaba se anulaba y la dirección quedaba donde estaba (22/12/2026).
+  it('un VOverlay contenido (velo de carga) no se come el Atrás', () => {
+    const veils = files.flatMap(({ name, text }) =>
+      [...text.matchAll(/<VOverlay\b[\s\S]*?\n\s*>/g)]
+        .map(match => match[0])
+        .filter(tag => /\n\s*contained\b/.test(tag))
+        .map(tag => ({ name, free: /:close-on-back="false"/.test(tag) }))
+    )
+    expect(veils.length).toBeGreaterThan(0)
+    expect(veils.filter(veil => !veil.free).map(veil => veil.name)).toEqual([])
+  })
+
   it('quien lo llama abre un diálogo, o dice por qué no hace falta', () => {
     const bare = callers
       .filter(({ text }) => !overlayTags(text).length && !dynamicDialog(text))

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { openMoreMenu } from './support/navMenu'
 import { pickOption } from './support/vuetifySelect'
 
 test.use({ viewport: { width: 1440, height: 1000 } })
@@ -67,10 +68,7 @@ async function openFixtureHome(page: Page) {
   // editing Nuxt/Vue state or the SSR payload. Opening the header menu first
   // proves hydration has completed before clicking its home link.
   await page.goto('/acerca', { waitUntil: 'domcontentloaded', timeout: 90_000 })
-  await expect(async () => {
-    await page.locator('.primary-nav').getByRole('button', { name: 'Más', exact: true }).click()
-    await expect(page.locator('.mega-menu')).toBeVisible({ timeout: 3000 })
-  }).toPass({ timeout: 60_000 })
+  await openMoreMenu(page)
   await page.keyboard.press('Escape')
   await page.locator('.logo_link').click()
   await expect.poll(() => fetchedRates, { timeout: 60_000 }).toBe(true)

@@ -49,6 +49,7 @@
       contained
       persistent
       no-click-animation
+      :close-on-back="false"
       scroll-strategy="none"
       :transition="false"
       :z-index="2"

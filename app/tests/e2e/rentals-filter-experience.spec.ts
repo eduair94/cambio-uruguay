@@ -555,6 +555,31 @@ for (const mobile of [true, false]) {
   })
 }
 
+// The veil over a loading list is a Vuetify overlay, and Vuetify's overlays answer Back by closing
+// themselves and cancelling the navigation: while a search loaded, Back did nothing.
+test('Back works while the new results are still loading', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await setup(page, 'department=Montevideo')
+  const before = page.url()
+  let release = () => {}
+  const held = new Promise<void>(resolve => (release = resolve))
+  await page.route(/\/api\/rentals\?.*sort=precio/, async route => {
+    await held
+    await route.fallback()
+  })
+  await page.locator('.rentals-sort .v-field').click()
+  await page.getByRole('option', { name: 'Menor alquiler', exact: true }).click()
+  await expect(page).toHaveURL(/sort=precio/)
+  await expect(page.locator('.results-loading__overlay')).toBeVisible()
+  await expect(page.getByRole('listbox')).toBeHidden()
+  await page.goBack()
+  await expect(page).toHaveURL(before)
+  release()
+  await expect(page.locator('#rental-results')).toHaveAttribute('aria-busy', 'false')
+  await expect(page.locator('.rental-card')).toHaveCount(12)
+  await expect(page).toHaveURL(before)
+})
+
 test('390px mobile: a street intersection stays independent from the properties department filter', async ({
   page,
 }) => {

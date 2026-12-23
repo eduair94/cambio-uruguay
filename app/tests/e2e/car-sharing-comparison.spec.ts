@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { PublicCarListing, PublicCarSpecs } from '../../utils/carsPublic'
+import { openMoreMenu } from './support/navMenu'
 
 test.setTimeout(150_000)
 
@@ -106,10 +107,7 @@ async function openComparator(page: Page) {
   }
   // A client navigation makes the HTTP mocks apply to useAsyncData; never alter the SSR payload.
   await page.goto('/acerca', { waitUntil: 'domcontentloaded', timeout: 90_000 })
-  await expect(async () => {
-    await page.locator('.primary-nav').getByRole('button', { name: 'Más', exact: true }).click()
-    await expect(page.locator('.mega-menu')).toBeVisible({ timeout: 3000 })
-  }).toPass({ timeout: 60_000 })
+  await openMoreMenu(page)
   await page.keyboard.press('Escape')
   // The comparator is out of the menu and the footer (noindex, reached from the directory and each
   // advert): navigate through the app's own router, still a client navigation.
