@@ -684,8 +684,8 @@ for (const [width, height] of [
     expect(await bottomGap()).toBeGreaterThan(0)
     const before = (await price.boundingBox())!.y
     // La galería entera llega después de abrir: no puede correr lo que ya se estaba leyendo.
-    await expect(page.locator('.dir-gallery__counter')).toHaveText('Foto 1 de 3')
-    await expect(page.locator('.quick-view .v-window-item')).toHaveCount(3)
+    await expect(page.locator('.dir-gallery__counter')).toHaveText('Foto 1 de 4')
+    await expect(page.locator('.quick-view .v-window-item')).toHaveCount(4)
     expect((await price.boundingBox())!.y).toBeCloseTo(before, 0)
     // Ocupa toda la pantalla: un velo gris detrás sólo se veía como un parpadeo.
     await expect(page.locator('.quick-view-dialog > .v-overlay__scrim')).toHaveCount(0)
