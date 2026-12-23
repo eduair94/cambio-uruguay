@@ -5485,6 +5485,21 @@
         "wifi antel"
       ],
       "hypothesis": "Los primeros resultados de «planes antel» son las paginas de la tienda, una por plan, y ninguna compara ni dice cual alcanza. La pagina junta todos los planes en dos tablas, calcula el mas barato segun el consumo (contando las recargas) y muestra que Fibra con limite 1 da la misma velocidad que Fibra Basico a menos de la mitad. Parte de cero: exito a 28 dias es tener impresiones en «planes antel» y clics en variantes largas (cual conviene, con limite o sin limite, wifi antel precio). Sin impresiones a los 56 dias, revisar indexacion y enlaces antes de tocar el texto."
+    },
+    {
+      "id": "becas-para-estudiar-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/becas-para-estudiar-uruguay"
+      ],
+      "queries": [
+        "beca fondo de solidaridad",
+        "becas fondo de solidaridad 2027",
+        "becas uruguay",
+        "beca butia 2027",
+        "beca bienestar universitario"
+      ],
+      "hypothesis": "Pagina nueva. El sitio explicaba quien PAGA el Fondo de Solidaridad y no quien cobra su beca; la palabra beca solo aparecia en la pagina de pensiones estudiantiles. Lo que sale en la busqueda es un portal por beca y ninguno pone las tres juntas ni dice cuales no se acumulan. La demanda es estacional: la inscripcion del Fondo cierra el 28/2/2027 y la de Butia el 15/3. A 28 dias deberia tener impresiones por las consultas declaradas sin quitarle clics a /fondo-de-solidaridad-uruguay."
     }
   ]
 }

@@ -5134,6 +5134,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'direccion nacional de migracion',
         ],
       },
+      {
+        to: '/becas-para-estudiar-uruguay',
+        labelKey: 'nav.studyGrants',
+        icon: 'mdi-school-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'beca fondo de solidaridad',
+          'becas fondo de solidaridad 2027',
+          'becas uruguay',
+          'becas mec',
+          'beca butia',
+          'beca bienestar universitario',
+          'becas udelar',
+          'becas utu',
+        ],
+      },
     ],
   },
   {

@@ -1972,6 +1972,10 @@
         {
           "to": "/multa-por-no-votar-uruguay",
           "label": "Multa por no votar"
+        },
+        {
+          "to": "/becas-para-estudiar-uruguay",
+          "label": "Becas para estudiar"
         }
       ],
       "guides": [
