@@ -113,6 +113,9 @@ const folds = computed(() => props.chips.length > 1)
   content: ' · ';
 }
 @media (max-width: 959px) {
+  .filter-chips {
+    margin-bottom: 8px;
+  }
   .filter-chips.is-folded > .filter-chips__list {
     display: none;
   }
