@@ -39,9 +39,10 @@ const SHORT_LABEL = [
 
 /** Sin velo, Vuetify cierra el diálogo con cualquier toque fuera de su caja. */
 const closesFromAbove = (source: string) =>
-  tags(source, 'VDialog').filter(
-    tag => /:scrim="(?!true")[^"]*(?:false|!|\?)[^"]*"/.test(tag) && !/\bpersistent\b/.test(tag)
-  )
+  tags(source, 'VDialog').filter(tag => {
+    const scrim = /:scrim="([^"]*)"/.exec(tag)?.[1] ?? 'true'
+    return /false|!|\?/.test(scrim) && !/\bpersistent\b/.test(tag)
+  })
 
 describe('la caja de un control no se mueve ni sale de la columna', () => {
   it('reconoce el defecto', () => {

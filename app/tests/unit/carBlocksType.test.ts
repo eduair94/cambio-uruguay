@@ -29,7 +29,7 @@ const STEPS: Record<string, string> = {
   'var(--cu-font-title)': 'la cifra del bloque',
 }
 const sizes = (source: string) =>
-  Array.from(source.matchAll(/(?<![\w-])font-size:\s*([^;]+);/g), ([, value]) => value!.trim())
+  Array.from(source.matchAll(/(?<![\w-])font-size:([^;]+);/g), ([, value]) => value!.trim())
 
 const blocks = (await glob('components/cars/*.vue', { cwd: appRoot, absolute: true }))
   .map(file => relative(appRoot, file).replace(/\\/g, '/'))
