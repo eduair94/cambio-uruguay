@@ -78,7 +78,7 @@
               <div class="d-flex flex-wrap align-center ga-2 mb-2">
                 <h3 class="text-h6 font-weight-bold mb-0">{{ format.title }}</h3>
                 <VChip size="x-small" variant="flat" color="primary">
-                  {{ t(SPONSORED_LABEL_KEY) }}
+                  {{ format.label ?? t(SPONSORED_LABEL_KEY) }}
                 </VChip>
                 <VChip size="x-small" variant="outlined">rel="{{ format.rel }}"</VChip>
               </div>
