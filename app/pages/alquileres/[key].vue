@@ -1952,6 +1952,10 @@ useHead(() => ({
 .rental-page__contact {
   margin-top: 20px;
 }
+/* La tarjeta del teléfono trae su aire arriba; abajo sigue «Guardar propiedad». */
+.rental-page__phone {
+  margin-bottom: 16px;
+}
 .rental-page__publisher {
   margin-block: 20px;
   padding-top: 16px;
