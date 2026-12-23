@@ -120,8 +120,11 @@ export function carDealerNoOfferReason(car: PublicCarListing): string {
 }
 
 /** «Abolladura en el paragolpes delantero»: un daño de la revisión de fotos, en palabras. */
+const FEMININE_ZONES: ReadonlySet<PublicCarDamageZone> = new Set(['puerta', 'optica', 'llanta'])
 export function carDamageText(item: PublicCarPhotoInspection['items'][number]): string {
-  const where = item.kind === 'airbag' ? 'el habitáculo' : `el ${CAR_DAMAGE_ZONE_LABELS[item.zone]}`
+  const article = FEMININE_ZONES.has(item.zone) ? 'la' : 'el'
+  const where =
+    item.kind === 'airbag' ? 'el habitáculo' : `${article} ${CAR_DAMAGE_ZONE_LABELS[item.zone]}`
   return `${CAR_DAMAGE_KIND_LABELS[item.kind]} en ${where}`
 }
 

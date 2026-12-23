@@ -28,6 +28,7 @@ import {
   type CarAdvisorFuelPrices,
 } from './carAdvisor'
 import type { LatinNcapEntry } from './carAdvisorFigures'
+import { buildCarRivals, type CarRivals } from './carRivals'
 import { carInsuranceBand, carInsuranceZoneOf, carPatenteFromMarket } from './carOwnership'
 import { latinNcapResults } from './latinNcap'
 import {
@@ -57,6 +58,8 @@ export const CAR_INSIGHT_MIN_PEERS = 5
 export const CAR_INSIGHT_PRICE_STRETCH = 1.05
 /** La banda de otros modelos que lee el endpoint: de 90 % a 105 % del precio del aviso. */
 export const CAR_INSIGHT_BAND_FLOOR = 0.9
+/** Más marcas que éstas en la escala de precio son una mancha: no viajan. */
+const PRICE_MARKS_MAX = 150
 /** Fichas mínimas para decir qué parte de un modelo trae un equipamiento. */
 const SHARE_MIN_SHEETS = 5
 /** Piezas con precio mínimas para mostrar repuestos (el mismo umbral que el asesor). */
@@ -87,6 +90,8 @@ export interface CarInsightPosition {
    * no son creíbles o el año no tiene con qué corregirlos.
    */
   verdictBasis: 'median' | 'km'
+  /** Lo que pide cada comparable, de menor a mayor; vacío si son tantos que las marcas se tapan. */
+  prices: number[]
 }
 
 export interface CarInsightKm {
@@ -173,6 +178,8 @@ export interface CarInsight {
   kmDoubtful: boolean
   /** El puesto del aviso entre los de su modelo ordenados por precio contra su año y sus km. */
   kmValue: { rank: number; of: number } | null
+  /** Los del mismo modelo y año: cuántos piden menos y cuál conviene mirar. */
+  rivals: CarRivals
   picks: CarInsightPick[]
   alternatives: CarInsightModelOption[]
   band: { from: number; to: number; body: PublicCarBodyType | null } | null
@@ -323,6 +330,7 @@ function positionOf(car: PublicCarListing, peers: PublicCarListing[]): CarInsigh
     gap,
     verdict: carInsightVerdict(gap),
     verdictBasis: 'median',
+    prices: prices.length <= PRICE_MARKS_MAX ? prices.map(Math.round) : [],
   }
 }
 
@@ -468,6 +476,25 @@ function depreciationOf(
     points: points.sort((a, b) => a.year - b.year),
   }
 }
+
+/**
+ * Los años que entran en el gráfico: los últimos, salvo que el del auto quede afuera (una Hilux 2015
+ * con precios hasta 2024 mostraba 2017–2024). Ahí la ventana arranca dos años antes del suyo.
+ */
+export function carYearWindow<T extends { year: number }>(
+  points: readonly T[],
+  year: number,
+  size = 8
+): T[] {
+  const last = Math.max(0, points.length - size)
+  const own = points.findIndex(point => point.year === year)
+  const start = own < 0 ? last : Math.min(last, Math.max(0, own - 2))
+  return points.slice(start, start + size)
+}
+
+/** Cuánto pediría dentro de 0, 1… `years` años si sigue cayendo a ese ritmo. Una cuenta, no un pronóstico. */
+export const carValueForecast = (priceUsd: number, annualDrop: number, years = 5): number[] =>
+  Array.from({ length: years + 1 }, (_, year) => Math.round(priceUsd * (1 - annualDrop) ** year))
 
 const enoughShare = (share: PublicCarAdvisorShare | null): PublicCarAdvisorShare | null =>
   share && share.n >= SHARE_MIN_SHEETS ? share : null
@@ -649,6 +676,13 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
     position,
     km,
     kmValue,
+    rivals: buildCarRivals({
+      car,
+      listings: input.peers,
+      clean: peers,
+      ceilingUsd: ceiling,
+      trustedKm: trusted,
+    }),
     picks,
     alternatives: alternativesOf(car, (input.band ?? input.alternatives).filter(carInsightClean)),
     kmDoubtful: car.km !== null && ownKm === null,

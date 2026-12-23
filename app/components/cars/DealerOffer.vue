@@ -18,26 +18,31 @@
     </p>
 
     <template v-if="offer">
-      <div class="car-dealer__tiles mb-3">
-        <StatTile
-          label="Pagaría, estimado"
-          :value="`${formatCarUsd(offer.low)} – ${formatCarUsd(offer.high)}`"
-          :note="`Punto medio ${formatCarUsd(offer.mid)}`"
-        />
-        <StatTile
-          :label="askingLabel"
-          :value="formatCarUsd(asking)"
-          :note="car?.currency === 'UYU' ? 'Convertido desde pesos' : undefined"
-        />
-        <StatTile label="Distancia" :value="gapText">
-          <template v-if="!seller" #note>
-            <VChip :color="fitColor" size="small" variant="tonal" label>
-              {{ CAR_DEALER_FIT_LABELS[offer.fit] }}
-            </VChip>
-          </template>
-        </StatTile>
+      <RangeScale
+        :min="scale.min"
+        :max="scale.max"
+        :band="[offer.low, offer.high]"
+        :median="offer.mid"
+        :value="asking"
+        :value-label="`${askingLabel}: ${formatCarUsd(asking)}`"
+        :band-text="`pagaría ${formatCarUsd(offer.low)}–${formatCarUsd(offer.high)}`"
+        :label="`Una automotora pagaría entre ${formatCarUsd(offer.low)} y ${formatCarUsd(offer.high)}; ${askingLabel.toLowerCase()}: ${formatCarUsd(asking)}`"
+        class="mb-4"
+      />
+      <FactsGrid :facts="facts" class="mb-3" />
+      <!-- Un div y no un p: un VChip es un bloque y el navegador cerraría el párrafo antes. -->
+      <div class="text-body-1 mb-2">
+        <VChip
+          v-if="!seller"
+          :color="fitColor"
+          size="small"
+          variant="tonal"
+          label
+          class="car-dealer__fit"
+          >{{ CAR_DEALER_FIT_LABELS[offer.fit] }}</VChip
+        >
+        {{ carDealerOfferSentence(offer, asking, who) }}
       </div>
-      <p class="text-body-1 mb-2">{{ carDealerOfferSentence(offer, asking, who) }}</p>
       <p v-if="seller" class="text-body-2 text-medium-emphasis mb-2">
         Supone que el auto no tiene daños más allá del uso normal: nadie miró sus fotos. Con un
         golpe o algo para arreglar, una automotora va a ofrecer menos.
@@ -88,37 +93,39 @@
       <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Lo que se ve en las fotos</h3>
       <template v-if="inspection && inspection.items.length">
         <ul class="car-dealer__damages cu-list-reset mb-2">
-          <li v-for="(item, index) in inspection.items" :key="`${item.picture}-${index}`">
-            <a :href="item.picture" target="_blank" rel="noopener" class="car-dealer__photo">
+          <li v-for="photo in damagePhotos" :key="photo.picture">
+            <a :href="photo.picture" target="_blank" rel="noopener" class="car-dealer__photo">
               <img
-                :src="item.picture"
-                :alt="`Foto del aviso donde se ve: ${damageText(item)}`"
+                :src="photo.picture"
+                :alt="`Foto del aviso donde se ve: ${photo.items.map(damageText).join('; ')}`"
                 loading="lazy"
                 width="160"
                 height="120"
               />
             </a>
-            <span class="text-body-2">
-              {{ damageText(item) }}
-              <VChip
-                size="x-small"
-                variant="tonal"
-                label
-                :color="item.severity === 'grave' ? 'warning' : undefined"
-              >
-                {{ item.severity }}
-              </VChip>
-            </span>
+            <ul class="cu-list-reset text-body-2">
+              <li v-for="(item, index) in photo.items" :key="index">
+                {{ damageText(item) }}
+                <VChip
+                  size="x-small"
+                  variant="tonal"
+                  label
+                  :color="item.severity === 'grave' ? 'warning' : undefined"
+                >
+                  {{ item.severity }}
+                </VChip>
+              </li>
+            </ul>
           </li>
         </ul>
         <p class="text-caption text-medium-emphasis mb-0">
-          Lo marcó una IA mirando {{ inspection.photos }} fotos del propio aviso el
+          Lo marcó una IA mirando {{ photosLabel }} del propio aviso el
           {{ formatCarDate(inspection.readAt) }}. Puede equivocarse (un reflejo, una sombra): mirá
           cada foto y, antes de comprar, revisalo con un mecánico.
         </p>
       </template>
       <p v-else-if="inspection && inspection.damage === 'ninguno'" class="text-body-2 mb-0">
-        Una IA miró {{ inspection.photos }} fotos del aviso el
+        Una IA miró {{ photosLabel }} del aviso el
         {{ formatCarDate(inspection.readAt) }}
         y no vio daños. Las fotos no muestran todo: la mecánica y lo que no se fotografió se revisan
         en persona.
@@ -155,7 +162,11 @@ import {
   type CarDealerOfferStep,
 } from '~/utils/carDealerOffer'
 import { formatCarDate, formatCarUsd } from '~/utils/cars'
-import type { PublicCarDealerOffer, PublicCarListing } from '~/utils/carsPublic'
+import type {
+  PublicCarDealerOffer,
+  PublicCarListing,
+  PublicCarPhotoInspection,
+} from '~/utils/carsPublic'
 
 const props = defineProps<{
   /** La ficha: la oferta, el precio, las fotos y el motivo cuando no hay número salen del aviso. */
@@ -172,6 +183,17 @@ const BASIS_LABELS: Record<CarDealerOfferBasis, string> = {
 
 const offer = computed(() => (props.seller ? props.seller.offer : props.car?.dealerOffer) ?? null)
 const inspection = computed(() => props.car?.photoInspection ?? null)
+const photosLabel = computed(() => {
+  const count = inspection.value?.photos ?? 0
+  return count === 1 ? 'una foto' : `${count} fotos`
+})
+/** Cada foto una sola vez, con todo lo que se ve en ella. */
+const damagePhotos = computed(() => {
+  const groups = new Map<string, PublicCarPhotoInspection['items']>()
+  for (const item of inspection.value?.items ?? [])
+    groups.set(item.picture, [...(groups.get(item.picture) ?? []), item])
+  return [...groups].map(([picture, items]) => ({ picture, items }))
+})
 /** Con qué se compara: lo que pide el aviso, lo que escribió la persona o el valor de mercado. */
 const asking = computed(() =>
   props.seller
@@ -190,7 +212,30 @@ const askingLabel = computed(() =>
 )
 const steps = computed(() => (offer.value ? carDealerOfferSteps(offer.value) : []))
 
-const gapText = computed(() => carDealerGapText(offer.value?.gap ?? 0))
+const facts = computed(() =>
+  offer.value
+    ? [
+        {
+          label: 'Pagaría, estimado',
+          value: `${formatCarUsd(offer.value.low)}–${formatCarUsd(offer.value.high)}`,
+        },
+        { label: 'Punto medio', value: formatCarUsd(offer.value.mid) },
+        {
+          label:
+            props.car?.currency === 'UYU' ? `${askingLabel.value}, en dólares` : askingLabel.value,
+          value: formatCarUsd(asking.value),
+        },
+        { label: 'Distancia', value: carDealerGapText(offer.value.gap) },
+      ]
+    : []
+)
+/** El eje deja aire a los dos lados: ni la franja ni el precio quedan pegados al borde. */
+const scale = computed(() => {
+  const low = Math.min(offer.value?.low ?? 0, asking.value)
+  const high = Math.max(offer.value?.high ?? 1, asking.value)
+  const air = (high - low) * 0.12
+  return { min: low - air, max: high + air }
+})
 const fitColor = computed(() => (offer.value ? carDealerFitColor(offer.value.fit) : undefined))
 
 const noOfferReason = computed(() =>
@@ -209,10 +254,9 @@ const signed = (step: CarDealerOfferStep): string => {
 </script>
 
 <style scoped>
-.car-dealer__tiles {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+.car-dealer__fit {
+  margin-right: 4px;
+  vertical-align: middle;
 }
 .car-dealer__total td {
   font-weight: 700;
@@ -220,9 +264,9 @@ const signed = (step: CarDealerOfferStep): string => {
 .car-dealer__damages {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
-.car-dealer__damages li {
+.car-dealer__damages > li {
   display: grid;
   gap: 6px;
   min-width: 0;

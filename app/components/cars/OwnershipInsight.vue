@@ -5,163 +5,313 @@
 -->
 <template>
   <section class="car-owning" data-testid="car-ownership-insight">
-    <h2 class="cu-block-title mb-4">Lo que el precio no dice</h2>
-    <VRow>
-      <VCol v-if="insight.depreciation" cols="12" md="6">
-        <h3 class="text-subtitle-1 font-weight-bold mb-2">Cuánto pierde por año</h3>
-        <p class="text-body-2 mt-0 mb-3">
-          {{
-            insight.depreciation.fromMarket
-              ? `No hay curva propia del ${car.model}: un auto usado típico pierde`
-              : `Un ${car.model} pierde`
-          }}
-          <strong>{{ percent(insight.depreciation.annualDrop) }} por año</strong>. Al año, este auto
-          pediría unos {{ formatCarUsd(insight.depreciation.inOneYearUsd) }} ({{
-            formatCarUsd(insight.depreciation.lossPerYearUsd)
-          }}
-          menos).
+    <EngravedHead art="ficha-valor" class="mb-4">
+      <h2 class="cu-block-title mb-2">Lo que el precio no dice</h2>
+      <p v-if="depreciation" class="text-body-2 ma-0">
+        {{
+          depreciation.fromMarket
+            ? `No hay curva propia del ${car.model}: un auto usado típico pierde`
+            : `Un ${car.model} pierde`
+        }}
+        <strong>{{ percent(depreciation.annualDrop) }} por año</strong>.
+      </p>
+    </EngravedHead>
+
+    <div v-if="depreciation" class="car-owning__charts">
+      <CarsFigureBlock title="Si sigue perdiendo a ese ritmo" icon="mdi-trending-down">
+        <template #end>
+          <span class="car-owning__loss">
+            −{{ formatCarUsd(depreciation.lossPerYearUsd) }} en un año
+          </span>
+        </template>
+        <CarsValueColumns
+          :columns="forecast"
+          :label="`Lo que pediría este auto cada año: ${forecastText}`"
+        />
+        <p class="text-caption text-medium-emphasis mb-0">
+          En dólares, sobre lo que pide hoy. Es una cuenta con el ritmo actual, no un pronóstico.
         </p>
-        <div
-          v-if="bars.length >= 3"
-          class="car-owning__bars"
-          role="img"
-          :aria-label="`Precio mediano por año del ${car.model}`"
-        >
-          <div
-            v-for="bar in bars"
-            :key="bar.year"
-            class="car-owning__bar"
-            :class="{ 'car-owning__bar--this': bar.year === car.year }"
-            :title="`${bar.year}: ${formatCarUsd(bar.medianUsd)} (${bar.n} avisos)`"
-          >
-            <span class="car-owning__bar-fill" :style="{ height: `${bar.height}%` }" />
-            <span class="car-owning__bar-year">{{ String(bar.year).slice(2) }}</span>
-          </div>
-        </div>
-        <p v-if="bars.length >= 3" class="text-caption text-medium-emphasis mt-1 mb-0">
-          Precio mediano pedido por año de modelo<template v-if="thisYear"
-            >; resaltado, el {{ car.year }} ({{ formatCarUsd(thisYear.medianUsd) }})</template
+      </CarsFigureBlock>
+      <CarsFigureBlock
+        v-if="bars.length >= 3"
+        :title="`Cuánto se pide por un ${car.model} según su año`"
+        icon="mdi-calendar-range"
+      >
+        <CarsValueColumns
+          :columns="bars"
+          :label="`Precio mediano pedido por año del ${car.model}: ${barsText}`"
+        />
+        <p class="text-caption text-medium-emphasis mb-0">
+          Precio mediano pedido, en dólares, por año de modelo<template v-if="thisYear"
+            >; resaltado, el {{ car.year }}</template
           >.
         </p>
-      </VCol>
-    </VRow>
+      </CarsFigureBlock>
+    </div>
 
-    <template v-if="facts.length || insight.safety.ncap.length">
+    <template v-if="hasFacts">
       <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Datos para decidir</h3>
-      <ul class="car-owning__facts">
-        <li v-for="fact in facts" :key="fact" class="text-body-2">{{ fact }}</li>
-        <li v-if="insight.safety.ncap.length" class="text-body-2">
-          Latin NCAP ensayó este modelo
-          <template v-for="(entry, index) in insight.safety.ncap" :key="entry.url">
-            <a :href="entry.url" target="_blank" rel="noopener">{{ latinNcapLabel(entry) }}</a
-            >{{ index < insight.safety.ncap.length - 1 ? '; ' : '.' }}
-          </template>
-          Cada ensayo vale para una versión y un equipamiento: confirmá cuál corresponde a este
-          auto.
-        </li>
-      </ul>
+      <dl class="car-owning__facts">
+        <div v-if="insight.negotiation">
+          <dt><VIcon icon="mdi-handshake-outline" size="20" aria-hidden="true" />Negociación</dt>
+          <dd>
+            <strong class="car-owning__figure">
+              −{{ percent(insight.negotiation.medianCut) }}
+              <small>≈ {{ formatCarUsd(car.priceUsd * insight.negotiation.medianCut) }} acá</small>
+            </strong>
+            <OfTen
+              :count="cutTenths"
+              icon="mdi-arrow-down-circle"
+              :label="`De cada 10 avisos que cambian de precio, ${cutTenths} bajan`"
+            />
+            <span class="car-owning__note">
+              De cada 10 avisos que cambian de precio, {{ cutTenths }} bajan, con ese recorte típico
+              (todo el mercado, últimos {{ insight.negotiation.windowDays }} días).
+            </span>
+          </dd>
+        </div>
+        <div v-if="insight.parts?.index">
+          <dt><VIcon icon="mdi-car-wrench" size="20" aria-hidden="true" />Repuestos</dt>
+          <dd>
+            <strong class="car-owning__figure">{{ partsFigure }}</strong>
+            <span class="car-owning__note">
+              Sus repuestos {{ carPartsIndexPhrase(insight.parts.index) }}.
+            </span>
+          </dd>
+        </div>
+        <div v-if="equipment.length">
+          <dt>
+            <VIcon icon="mdi-shield-car" size="20" aria-hidden="true" />Equipamiento de seguridad
+          </dt>
+          <dd>
+            <span v-for="item in equipment" :key="item.label" class="car-owning__share">
+              <span>{{ item.label }}</span>
+              <VProgressLinear
+                :model-value="item.value"
+                color="primary"
+                height="8"
+                rounded
+                aria-hidden="true"
+              />
+              <strong>{{ item.value }} %</strong>
+            </span>
+            <span class="car-owning__note">
+              De las fichas de {{ car.model }} que lo informan. Confirmalo en este auto.
+            </span>
+          </dd>
+        </div>
+        <div v-if="sellerGap !== null">
+          <dt>
+            <VIcon icon="mdi-storefront-outline" size="20" aria-hidden="true" />Automotora o
+            particular
+          </dt>
+          <dd>
+            <strong class="car-owning__figure">
+              {{ sellerGap > 0 ? '+' : '−' }}{{ percent(sellerGap) }}
+              <small>en automotora</small>
+            </strong>
+            <span class="car-owning__note">
+              Es lo que piden de {{ sellerGap > 0 ? 'más' : 'menos' }} por el mismo año que un
+              particular<template v-if="car.sellerType"
+                >. Este aviso es de
+                {{ car.sellerType === 'dealer' ? 'una automotora' : 'un particular' }}</template
+              >.
+            </span>
+          </dd>
+        </div>
+        <div v-if="insight.supply.listings">
+          <dt><VIcon icon="mdi-car-multiple" size="20" aria-hidden="true" />Oferta</dt>
+          <dd>
+            <strong class="car-owning__figure">
+              {{ insight.supply.listings.toLocaleString('es-UY') }}
+              <small>{{ car.model }} publicados</small>
+            </strong>
+            <span class="car-owning__note">
+              <template v-if="insight.supply.sameYear">
+                {{ insight.supply.sameYear }} son del {{ car.year }}.
+              </template>
+              <NuxtLink :to="localePath(carMarketPath(car.marketSlug))"
+                >Precios del {{ car.model }} por año y versión</NuxtLink
+              >
+            </span>
+          </dd>
+        </div>
+        <!-- Con el bloque «Seguridad» arriba, el ensayo ya se dijo. -->
+        <div v-if="showNcap">
+          <dt><VIcon icon="mdi-shield-check-outline" size="20" aria-hidden="true" />Latin NCAP</dt>
+          <dd>
+            <div v-for="entry in insight.safety.ncap" :key="entry.url" class="car-owning__test">
+              <CarsSafetyRating
+                compact
+                :test="{ stars: entry.stars, adult: entry.adultStars, child: entry.childStars }"
+              />
+              <a
+                :href="entry.url"
+                target="_blank"
+                rel="noopener"
+                class="cu-link"
+                data-cta="car-ncap-test"
+                >Ensayo {{ entry.testYear }}, protocolo {{ entry.protocol }}</a
+              >
+            </div>
+            <span class="car-owning__note">
+              Cada ensayo vale para una versión y un equipamiento: confirmá cuál corresponde a este
+              auto.
+            </span>
+          </dd>
+        </div>
+      </dl>
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
-import { latinNcapLabel } from '~/utils/carAdvisorFigures'
 import { carPartsIndexPhrase } from '~/utils/carParts'
-import type { CarInsight } from '~/utils/carInsight'
-import { formatCarUsd } from '~/utils/cars'
-import type { PublicCarAdvisorShare, PublicCarListing } from '~/utils/carsPublic'
+import { carValueForecast, carYearWindow, type CarInsight } from '~/utils/carInsight'
+import { carMarketPath, formatCarUsd } from '~/utils/cars'
+import type { PublicCarListing } from '~/utils/carsPublic'
 
 const props = defineProps<{ insight: CarInsight; car: PublicCarListing }>()
+const localePath = useLocalePath()
 
+const depreciation = computed(() => props.insight.depreciation)
 const percent = (value: number): string =>
   `${(Math.round(Math.abs(value) * 1000) / 10).toLocaleString('es-UY')} %`
 
-const bars = computed(() => {
-  const points = props.insight.depreciation?.points ?? []
-  const max = Math.max(...points.map(point => point.medianUsd), 1)
-  return points.slice(-12).map(point => ({ ...point, height: (point.medianUsd / max) * 100 }))
+const forecast = computed(() =>
+  depreciation.value
+    ? carValueForecast(props.car.priceUsd, depreciation.value.annualDrop).map((usd, year) => ({
+        id: String(year),
+        title: year === 0 ? 'Hoy' : `${year} año${year > 1 ? 's' : ''}`,
+        value: usd,
+        on: year === 0,
+      }))
+    : []
+)
+const bars = computed(() =>
+  carYearWindow(depreciation.value?.points ?? [], props.car.year).map(point => ({
+    id: String(point.year),
+    title: String(point.year),
+    value: point.medianUsd,
+    on: point.year === props.car.year,
+    hint: `${point.n} avisos`,
+  }))
+)
+const thisYear = computed(() => bars.value.some(bar => bar.on))
+const inWords = (columns: ReadonlyArray<{ title: string; value: number }>): string =>
+  columns.map(column => `${column.title}, ${formatCarUsd(column.value)}`).join('; ')
+const forecastText = computed(() => inWords(forecast.value))
+const barsText = computed(() => inWords(bars.value))
+
+const cutTenths = computed(() => Math.round((props.insight.negotiation?.cutShare ?? 0) * 10))
+/** El índice contra un auto promedio; menos de 5 % es ruido (utils/carParts.ts). */
+const partsFigure = computed(() => {
+  const diff = Math.round(((props.insight.parts?.index ?? 1) - 1) * 100)
+  return Math.abs(diff) < 5 ? 'En el promedio' : `${diff > 0 ? '+' : '−'}${Math.abs(diff)} %`
 })
-
-const thisYear = computed(() => bars.value.find(bar => bar.year === props.car.year) ?? null)
-
-const shareText = (label: string, share: PublicCarAdvisorShare | null): string | null =>
-  share ? `${label} ${Math.round(share.share * 100)} %` : null
-
-const facts = computed(() => {
-  const list: string[] = []
-  const { insight, car } = props
-  // El detalle por pieza y año vive en el bloque «Repuestos» (components/cars/Parts.vue).
-  if (insight.parts?.index) list.push(`Sus repuestos ${carPartsIndexPhrase(insight.parts.index)}.`)
-  const equipment = [
-    shareText('ABS', insight.safety.abs),
-    shareText('airbags', insight.safety.airbags),
-    shareText('control de estabilidad', insight.safety.esc),
-  ].filter((item): item is string => !!item)
-  if (equipment.length)
-    list.push(`Entre las fichas de ${car.model} que lo informan: ${equipment.join(', ')}.`)
-  if (insight.negotiation) {
-    list.push(
-      `Negociación: de cada 10 avisos que cambian de precio, ${Math.round(insight.negotiation.cutShare * 10)} bajan, con un recorte mediano de ${percent(insight.negotiation.medianCut)} (últimos ${insight.negotiation.windowDays} días, todo el mercado).`
-    )
-  }
-  if (insight.sellerGap && Math.abs(insight.sellerGap.gap) >= 0.02) {
-    const gap = insight.sellerGap.gap
-    list.push(
-      `En el ${car.model}, las automotoras piden ${percent(gap)} ${gap > 0 ? 'más' : 'menos'} que los particulares por el mismo año${car.sellerType ? ` (este aviso es de ${car.sellerType === 'dealer' ? 'una automotora' : 'un particular'})` : ''}.`
-    )
-  }
-  if (insight.supply.listings) {
-    list.push(
-      `Oferta: ${insight.supply.listings.toLocaleString('es-UY')} ${car.model} publicados${insight.supply.sameYear ? `, ${insight.supply.sameYear} del ${car.year}` : ''}.`
-    )
-  }
-  return list
+const equipment = computed(() =>
+  (
+    [
+      ['ABS', props.insight.safety.abs],
+      ['Airbags', props.insight.safety.airbags],
+      ['Control de estabilidad', props.insight.safety.esc],
+    ] as const
+  ).flatMap(([label, share]) => (share ? [{ label, value: Math.round(share.share * 100) }] : []))
+)
+const sellerGap = computed(() => {
+  const gap = props.insight.sellerGap?.gap ?? 0
+  return Math.abs(gap) >= 0.02 ? gap : null
 })
+const showNcap = computed(() => props.insight.safety.ncap.length > 0 && !props.car.safety)
+const hasFacts = computed(
+  () =>
+    !!props.insight.negotiation ||
+    !!props.insight.parts?.index ||
+    equipment.value.length > 0 ||
+    sellerGap.value !== null ||
+    props.insight.supply.listings > 0 ||
+    showNcap.value
+)
 </script>
 
 <style scoped>
-.car-owning__bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 120px;
-  padding-bottom: 18px;
-  position: relative;
+.car-owning__charts {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
 }
-.car-owning__bar {
-  flex: 1 1 0;
+.car-owning__loss {
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* One frame with hairlines between cells, never a box per datum. The negative margin tucks the outer
+   lines under the frame. Flex and not grid: the cells of a short last row share its whole width. */
+.car-owning__facts {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 12px;
+}
+.car-owning__facts > div {
+  display: grid;
+  flex: 1 1 min(100%, 320px);
+  gap: 8px;
+  align-content: start;
   min-width: 0;
-  height: 100%;
+  margin: 0 -1px -1px 0;
+  padding: 16px;
+  border-right: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.car-owning__facts dt {
   display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  gap: 8px;
   align-items: center;
-  position: relative;
+  font-size: 0.875rem;
+  font-weight: 700;
 }
-.car-owning__bar-fill {
-  display: block;
-  width: 100%;
-  max-width: 36px;
-  border-radius: 4px 4px 0 0;
-  background: rgba(var(--v-theme-on-surface), 0.18);
-}
-.car-owning__bar--this .car-owning__bar-fill {
-  background: rgb(var(--v-theme-primary));
-}
-.car-owning__bar-year {
-  position: absolute;
-  bottom: -18px;
-  font-size: 0.75rem;
+.car-owning__facts dt .v-icon {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-.car-owning__bar--this .car-owning__bar-year {
-  font-weight: 700;
-  color: rgb(var(--v-theme-on-surface));
-}
-.car-owning__facts {
-  padding-left: 20px;
-  margin: 0;
+.car-owning__facts dd {
   display: grid;
-  gap: 6px;
+  gap: 8px;
+  justify-items: start;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.car-owning__figure {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.car-owning__figure small {
+  margin-left: 4px;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.car-owning__share {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 3rem;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+.car-owning__share strong {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.car-owning__test {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.car-owning__note {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 </style>

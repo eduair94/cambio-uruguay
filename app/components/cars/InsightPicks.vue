@@ -43,42 +43,35 @@
           <CarsListingCard :car="item.car" row />
         </div>
       </div>
-      <VTable
-        v-if="insight.alternatives.length"
-        density="compact"
-        class="car-picks__table cu-mobile-cards"
-      >
-        <thead>
-          <tr>
-            <th scope="col">Modelo</th>
-            <th scope="col" class="text-end">Avisos</th>
-            <th scope="col" class="text-end">Año típico</th>
-            <th scope="col" class="text-end">Km típicos</th>
-            <th scope="col" class="text-end">Precio típico</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="option in insight.alternatives" :key="option.marketSlug">
-            <td data-label="" class="car-picks__model">
-              <NuxtLink :to="localePath(carMarketPath(option.marketSlug))">
-                {{ option.brand }} {{ option.model }}
-              </NuxtLink>
-            </td>
-            <td class="text-end" data-label="Avisos">{{ option.adverts }}</td>
-            <td class="text-end" data-label="Año típico">{{ option.medianYear }}</td>
-            <td class="text-end" data-label="Km típicos">{{ formatCarKm(option.medianKm) }}</td>
-            <td class="text-end" data-label="Precio típico">
-              {{ formatCarUsd(option.medianUsd) }}
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+      <template v-if="insight.alternatives.length">
+        <p class="text-body-2 text-medium-emphasis mt-0 mb-2">
+          Los modelos con más avisos, con su año, kilómetros y precio típicos (la mediana).
+        </p>
+        <RowList>
+          <RowItem
+            v-for="option in insight.alternatives"
+            :key="option.marketSlug"
+            :to="localePath(carMarketPath(option.marketSlug))"
+          >
+            {{ option.brand }} {{ option.model }}
+            <template #subtitle>
+              {{ option.medianYear }} · {{ formatCarKm(option.medianKm) }} · {{ option.adverts }}
+              avisos
+            </template>
+            <template #append>
+              <span class="car-picks__typical">{{ formatCarUsd(option.medianUsd) }}</span>
+              <VIcon icon="mdi-chevron-right" size="20" class="cu-row__go" aria-hidden="true" />
+            </template>
+          </RowItem>
+        </RowList>
+      </template>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { CarInsight, CarInsightPick } from '~/utils/carInsight'
+import { carDifferences } from '~/utils/carRivals'
 import { CAR_BODY_LABELS, carMarketPath, formatCarKm, formatCarUsd } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
 
@@ -87,6 +80,8 @@ const props = defineProps<{
   car: PublicCarListing
   /** El auto lo escribió la persona en el tasador: «te piden» en vez de «este aviso pide». */
   offer?: boolean
+  /** Los que la página ya mostró arriba (CarsRivals): no se repiten. */
+  shown?: readonly string[]
 }>()
 const localePath = useLocalePath()
 
@@ -111,31 +106,19 @@ function pickLabel(item: CarInsightPick): string {
 }
 
 const sameModelPicks = computed(() =>
-  props.insight.picks.filter(item => !item.kind.startsWith('other-'))
+  props.insight.picks.filter(
+    item => !item.kind.startsWith('other-') && !props.shown?.includes(item.car.key)
+  )
 )
 const otherPicks = computed(() =>
   props.insight.picks.filter(item => item.kind.startsWith('other-'))
 )
 
-const grouped = (value: number): string => Math.round(value).toLocaleString('es-UY')
 /** Contra este aviso: plata, km y año, en una línea. */
-function diffText(other: PublicCarListing): string {
-  const parts: string[] = []
-  const money = other.priceUsd - props.car.priceUsd
-  if (Math.abs(money) >= 50)
-    parts.push(`US$ ${grouped(Math.abs(money))} ${money < 0 ? 'menos' : 'más'}`)
-  else parts.push('mismo precio')
-  if (other.km !== null && props.car.km !== null) {
-    const km = other.km - props.car.km
-    if (Math.abs(km) >= 500) parts.push(`${grouped(Math.abs(km))} km ${km < 0 ? 'menos' : 'más'}`)
-  }
-  const years = other.year - props.car.year
-  if (years)
-    parts.push(
-      `${Math.abs(years)} año${Math.abs(years) > 1 ? 's' : ''} ${years > 0 ? 'más nuevo' : 'más viejo'}`
-    )
-  return `${parts.join(' · ')} que ${props.offer ? 'el que te ofrecen' : 'este'}`
-}
+const diffText = (other: PublicCarListing): string =>
+  `${carDifferences(props.car, other)
+    .map(item => item.text)
+    .join(' · ')} que ${props.offer ? 'el que te ofrecen' : 'este'}`
 </script>
 
 <style scoped>
@@ -170,7 +153,8 @@ function diffText(other: PublicCarListing): string {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin: 0 0 8px;
 }
-.car-picks__model {
-  font-weight: 500;
+.car-picks__typical {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 </style>

@@ -101,6 +101,18 @@ export const CAR_RISK_GUIDE: Record<PublicCarRiskCategory, CarRiskGuideEntry> = 
   },
 }
 
+/** Un dibujo por motivo, junto a su rótulo en la ficha. */
+export const CAR_RISK_ICONS: Record<PublicCarRiskCategory, string> = {
+  deuda: 'mdi-cash-lock',
+  papeles: 'mdi-file-document-alert-outline',
+  siniestro: 'mdi-car-emergency',
+  recupero: 'mdi-shield-car',
+  mecanica: 'mdi-engine-off-outline',
+  reparaciones: 'mdi-wrench-outline',
+  chapa_extranjera: 'mdi-card-text-outline',
+  uso_intensivo: 'mdi-taxi',
+}
+
 export const CAR_RISK_SEVERITY_LABELS: Record<PublicCarRiskSeverity, string> = {
   alta: 'Cambia lo que estás comprando',
   media: 'Para tener en cuenta',

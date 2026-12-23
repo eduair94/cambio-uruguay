@@ -23,9 +23,11 @@
               v-if="row.ease"
               class="car-parts__ease"
               :class="{ 'car-parts__ease--hard': row.ease === 'dificil' }"
-              >{{ CAR_PARTS_EASE_LABELS[row.ease] }}</span
+              ><LevelMeter :level="EASE_LEVELS[row.ease]" />{{
+                CAR_PARTS_EASE_LABELS[row.ease]
+              }}</span
             >
-            <span v-if="row.cost">{{ row.cost }}</span>
+            <span v-if="row.cost" class="car-parts__cost">{{ row.cost }}</span>
             <span v-if="row.notApplicable" class="car-parts__muted">No aplica: es eléctrico</span>
             <span v-else-if="!row.ease && !row.cost" class="car-parts__muted">sin medir</span>
           </dd>
@@ -89,7 +91,7 @@ import {
 } from '~/utils/carParts'
 import { carPartsLocation, carPartsNormalizeQuery } from '~/utils/carPartsDirectory'
 import { formatCarDate } from '~/utils/cars'
-import type { PublicCarListing, PublicCarPartKey } from '~/utils/carsPublic'
+import type { PublicCarListing, PublicCarPartKey, PublicCarPartsEase } from '~/utils/carsPublic'
 
 /**
  * El bloque «Repuestos» de la vista rápida y de la ficha de un auto: qué tan fácil se consiguen y
@@ -115,6 +117,8 @@ const readAt = computed(() => detail.value?.readAt || props.car.parts?.readAt ||
 
 const uyu = (value: number): string => `$ ${Math.round(value).toLocaleString('es-UY')}`
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
+
+const EASE_LEVELS: Record<PublicCarPartsEase, 1 | 2 | 3> = { dificil: 1, regular: 2, facil: 3 }
 
 const rows = computed(() =>
   CAR_PARTS_GROUPS.map(group => {
@@ -175,12 +179,15 @@ const items = computed(() =>
 }
 .car-parts__groups {
   display: grid;
-  gap: 8px;
   margin: 0;
 }
 .car-parts__row {
   display: grid;
   gap: 2px;
+  padding-block: 8px;
+}
+.car-parts__row + .car-parts__row {
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .car-parts__row dt {
   font-size: 0.8rem;
@@ -188,13 +195,18 @@ const items = computed(() =>
 }
 .car-parts__row dd {
   margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 8px;
+  display: grid;
+  gap: 2px;
   font-size: 0.875rem;
 }
 .car-parts__ease {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
   font-weight: 600;
+}
+.car-parts__cost {
+  font-size: 0.8rem;
 }
 /* Ámbar, nunca rojo: el rojo es sólo para borrar algo (DESIGN.md). */
 .car-parts__ease--hard {

@@ -235,8 +235,11 @@ describe('Repuestos: cableado de la ficha y del pedido', () => {
     const page = readFileSync(join(APP, 'pages/autos-usados-uruguay/[key].vue'), 'utf8')
     const section = page.match(/<section\s+v-if="([^"]+)"\s+id="seguridad-y-medidas"/)
     expect(section?.[1]).toContain('car.parts')
-    const stack = page.match(/<div v-if="([^"]+)" class="car-figures__stack">/)
-    expect(stack?.[1]).toContain('car.parts')
+    // La columna de los repuestos se monta siempre que está la sección: los que hay en venta se saben
+    // recién en el navegador, y una condición sobre los datos del aviso los dejaba sin pedir.
+    const stack = page.match(/<div class="car-figures__stack">([\s\S]*?)<\/div>/)
+    expect(stack?.[1]).toContain('<CarsParts :car="car" />')
+    expect(stack?.[1]).toContain('<CarsPartsForSale')
     // Lo nombra por la calificación del modelo o porque hay repuestos en venta, que se sabe en el navegador.
     expect(page).toMatch(/car\.value\?\.parts \|\| partsForSale\.value \? 'repuestos'/)
     expect(page).toContain('@available="partsForSale = $event"')

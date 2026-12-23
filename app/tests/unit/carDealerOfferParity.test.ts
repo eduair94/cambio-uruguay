@@ -15,6 +15,7 @@ import {
   carDealerOfferSteps,
   estimateCarDealerOffer,
   type CarDealerOfferInputs,
+  carDamageText,
 } from '../../utils/carDealerOffer'
 import type { PublicCarMarketSnapshot, PublicCarReportSnapshot } from '../../utils/carsPublic'
 
@@ -33,6 +34,15 @@ const inputs: CarDealerOfferInputs = {
 }
 
 const backend = createDealerOffer(dealerContext)
+
+describe('carDamageText', () => {
+  it('concuerda el artículo con la parte del auto', () => {
+    const text = (zone: 'puerta' | 'capot') =>
+      carDamageText({ picture: '', zone, kind: 'rayon', severity: 'leve' } as never)
+    expect(text('puerta')).toMatch(/ en la puerta$/)
+    expect(text('capot')).toMatch(/ en el capó$/)
+  })
+})
 
 describe('dealer offer parity', () => {
   it('shares one policy', () => {

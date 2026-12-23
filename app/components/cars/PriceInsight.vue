@@ -9,56 +9,58 @@
 -->
 <template>
   <section class="car-insight" data-testid="car-price-insight">
-    <h2 class="cu-block-title mb-4">
-      {{ offer ? '¿Vale lo que te piden?' : '¿Vale lo que piden?' }}
-    </h2>
-
-    <template v-if="position">
-      <div class="car-insight__verdict mb-3">
+    <EngravedHead art="ficha-precio" class="mb-4">
+      <h2 class="cu-block-title mb-0">
+        {{ offer ? '¿Vale lo que te piden?' : '¿Vale lo que piden?' }}
+      </h2>
+      <div v-if="position" class="car-insight__verdict mt-2">
         <CarsVerdictBadge :verdict="position.verdict" />
         <span class="text-body-2 text-medium-emphasis">{{ cohortLabel }}</span>
       </div>
+    </EngravedHead>
 
-      <div
-        class="car-insight__bar"
-        role="img"
-        :aria-label="`Rango de ${formatCarUsd(position.min)} a ${formatCarUsd(position.max)}; mediana ${formatCarUsd(position.median)}; ${offer ? 'te piden' : 'este aviso'} ${formatCarUsd(car.priceUsd)}`"
-      >
-        <div class="car-insight__track" />
-        <div class="car-insight__rail">
-          <div
-            class="car-insight__band"
-            :style="{
-              left: `${at(position.p25)}%`,
-              width: `${at(position.p75) - at(position.p25)}%`,
-            }"
-          />
-          <div class="car-insight__median" :style="{ left: `${at(position.median)}%` }" />
-          <div class="car-insight__marker" :style="{ left: `${at(car.priceUsd)}%` }">
-            <span :class="['car-insight__marker-label', markerEdge]">
-              {{ offer ? 'Te piden' : 'Este' }}: {{ formatCarUsd(car.priceUsd) }}
-            </span>
-          </div>
-        </div>
-      </div>
-      <div class="car-insight__scale text-caption text-medium-emphasis mb-3">
-        <span>{{ formatCarUsd(domain.min) }}</span>
-        <span>mitad central {{ formatCarUsd(position.p25) }}–{{ formatCarUsd(position.p75) }}</span>
-        <span>{{ formatCarUsd(domain.max) }}</span>
-      </div>
+    <template v-if="position">
+      <!-- Dos escalas con el mismo eje: arriba, los comparables tal cual; abajo, lo que se espera por
+           los kilómetros de éste. Así se ve cuál de las dos cosas explica el precio. -->
+      <h3 class="car-insight__label">
+        Los {{ position.n }} comparables, sin deuda ni choque declarados
+      </h3>
+      <RangeScale
+        :min="domain.min"
+        :max="domain.max"
+        :band="[position.p25, position.p75]"
+        :median="position.median"
+        :marks="position.prices"
+        :value="car.priceUsd"
+        :value-label="`${offer ? 'Te piden' : 'Este'}: ${formatCarUsd(car.priceUsd)}`"
+        :min-text="formatCarUsd(domain.min)"
+        :max-text="formatCarUsd(domain.max)"
+        :band-text="`mitad central ${formatCarUsd(position.p25)}–${formatCarUsd(position.p75)}`"
+        :label="`Rango de ${formatCarUsd(position.min)} a ${formatCarUsd(position.max)}; mediana ${formatCarUsd(position.median)}; ${offer ? 'te piden' : 'este aviso'} ${formatCarUsd(car.priceUsd)}`"
+        class="mb-4"
+      />
+      <template v-if="insight.km">
+        <h3 class="car-insight__label" data-testid="car-insight-km">
+          Lo esperable por sus {{ formatCarKm(car.km) }}
+        </h3>
+        <RangeScale
+          :min="domain.min"
+          :max="domain.max"
+          :band="[insight.km.low, insight.km.high]"
+          :median="insight.km.expected"
+          :value="car.priceUsd"
+          :band-text="`unos ${formatCarUsd(insight.km.expected)}, entre ${formatCarUsd(insight.km.low)} y ${formatCarUsd(insight.km.high)}`"
+          :label="`Por sus ${formatCarKm(car.km)} se espera entre ${formatCarUsd(insight.km.low)} y ${formatCarUsd(insight.km.high)}; ${offer ? 'te piden' : 'este aviso pide'} ${formatCarUsd(car.priceUsd)}`"
+          class="mb-4"
+        />
+      </template>
 
-      <!-- Las cifras que sostienen el veredicto, una por casillero: en dos párrafos de seis renglones
-           había que leer todo para encontrar un número (2026-12-12). La oración de abajo las une. -->
       <FactsGrid :facts="evidence" class="mb-3" />
-      <p class="text-body-1 mb-3" :data-testid="insight.km ? 'car-insight-km' : undefined">
-        {{ position.n }} avisos comparables, sin deuda ni choque declarados. {{ asks }}
-        <strong>{{ formatCarUsd(car.priceUsd) }}</strong
-        >: {{ gapText(position.gap) }} la mediana<template v-if="insight.km">
-          y {{ gapText(insight.km.gap) }} lo esperable por sus {{ formatCarKm(car.km) }} (la mediana
-          de {{ KM_BASIS_LABELS[insight.km.basis] }} es
-          {{ formatCarKm(insight.km.kmMedian) }})</template
-        ><template v-if="position.verdictBasis === 'km'"
-          >. El veredicto va contra lo esperable por sus kilómetros</template
+      <p v-if="insight.km" class="text-body-2 text-medium-emphasis mb-3">
+        La mediana de {{ KM_BASIS_LABELS[insight.km.basis] }} tiene
+        {{ formatCarKm(insight.km.kmMedian)
+        }}<template v-if="position.verdictBasis === 'km'"
+          >; el veredicto va contra lo esperable por los kilómetros</template
         >.
       </p>
       <VAlert
@@ -152,38 +154,21 @@ const cohortLabel = computed(() => {
   return `contra los ${props.car.model} ${value.yearFrom}–${value.yearTo}${km}`
 })
 
-/** El dominio de la barra incluye al aviso aunque pida más (o menos) que todos. */
+/** El eje de las dos escalas: entra el aviso aunque pida más (o menos) que todos, y lo esperable. */
 const domain = computed(() => {
   const value = position.value
   if (!value) return { min: 0, max: 1 }
+  const km = props.insight.km
   return {
-    min: Math.min(value.min, props.car.priceUsd),
-    max: Math.max(value.max, props.car.priceUsd),
+    min: Math.min(value.min, props.car.priceUsd, km?.low ?? Infinity),
+    max: Math.max(value.max, props.car.priceUsd, km?.high ?? 0),
   }
 })
-const at = (price: number): number => {
-  const { min, max } = domain.value
-  if (max <= min) return 50
-  return Math.min(100, Math.max(0, ((price - min) / (max - min)) * 100))
-}
 
-/** Cerca de un borde la etiqueta se apoya hacia adentro para no salirse de la página. */
-const markerEdge = computed(() => {
-  const left = at(props.car.priceUsd)
-  return left < 15
-    ? 'car-insight__marker-label--start'
-    : left > 85
-      ? 'car-insight__marker-label--end'
-      : ''
-})
-
-const percent = (value: number): string => `${Math.round(Math.abs(value) * 100)} %`
 const gapText = (gap: number): string =>
   Math.abs(gap) < 0.01
-    ? 'justo en'
-    : gap < 0
-      ? `${percent(gap)} por debajo de`
-      : `${percent(gap)} por encima de`
+    ? 'igual que la mediana'
+    : `${Math.round(Math.abs(gap) * 100)} % ${gap < 0 ? 'por debajo' : 'por encima'}`
 
 /** «Más barato que…» en pocas palabras, para su casillero. */
 const cheaperShort = computed(() => {
@@ -201,13 +186,9 @@ const evidence = computed(() => {
   const km = props.insight.km
   const rank = props.insight.kmValue
   return quickFacts([
-    [`Mediana de ${value?.n ?? 0} comparables`, value && formatCarUsd(value.median)],
+    ['Mediana', value && formatCarUsd(value.median)],
+    ['Contra la mediana', value && gapText(value.gap)],
     ['Más barato que', cheaperShort.value],
-    ['Esperable por sus km', km && formatCarUsd(km.expected)],
-    [
-      'Rango por sus km',
-      km && `${formatCarUsd(km.low)}–${Math.round(km.high).toLocaleString('es-UY')}`,
-    ],
     [
       'Cada 10.000 km de más',
       km?.perTenThousandUsd ? `${formatCarUsd(km.perTenThousandUsd)} menos` : null,
@@ -225,96 +206,10 @@ const evidence = computed(() => {
   align-items: center;
   gap: 8px 12px;
 }
-.car-insight__bar {
-  position: relative;
-  height: 44px;
-  margin: 28px 0 4px;
-}
-/* El riel va 8px adentro de cada punta para que el marcador (16px) en un extremo no se salga, y la
-   pista va al ras: así la barra arranca y termina exactamente donde el texto de arriba y de abajo. */
-.car-insight__rail {
-  position: absolute;
-  inset: 0 8px;
-}
-.car-insight__track {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 18px;
-  height: 8px;
-  border-radius: 4px;
-  background: rgba(var(--v-theme-on-surface), 0.1);
-}
-.car-insight__band {
-  position: absolute;
-  top: 18px;
-  height: 8px;
-  border-radius: 4px;
-  background: rgba(var(--v-theme-primary), 0.45);
-}
-.car-insight__median {
-  position: absolute;
-  top: 12px;
-  width: 2px;
-  height: 20px;
-  margin-left: -1px;
-  background: rgb(var(--v-theme-on-surface));
-}
-.car-insight__marker {
-  position: absolute;
-  top: 10px;
-  width: 16px;
-  height: 24px;
-  margin-left: -8px;
-  border-radius: 8px;
-  background: rgb(var(--v-theme-primary));
-  border: 2px solid rgb(var(--v-theme-surface));
-}
-.car-insight__marker-label {
-  position: absolute;
-  bottom: 28px;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-.car-insight__marker-label--start {
-  left: 0;
-  transform: none;
-}
-.car-insight__marker-label--end {
-  left: auto;
-  right: 0;
-  transform: none;
-}
-/* Las puntas quedan en sus bordes y la mitad central se parte en su columna: con `flex-wrap` el
-   máximo caía solo al renglón de abajo en el teléfono (2026-12-12). */
-.car-insight__scale {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: 'min mid max';
-  gap: 4px 8px;
-  font-variant-numeric: tabular-nums;
-}
-.car-insight__scale > :nth-child(1) {
-  grid-area: min;
-}
-.car-insight__scale > :nth-child(2) {
-  grid-area: mid;
-  text-align: center;
-}
-.car-insight__scale > :nth-child(3) {
-  grid-area: max;
-  text-align: end;
-}
-/* En el teléfono la mitad central no entra entre las puntas sin partirse en dos renglones: baja a su
-   propio renglón, centrada bajo la barra. */
-@media (max-width: 599.98px) {
-  .car-insight__scale {
-    grid-template-columns: auto auto;
-    grid-template-areas: 'min max' 'mid mid';
-    justify-content: space-between;
-  }
+.car-insight__label {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
 }
 </style>

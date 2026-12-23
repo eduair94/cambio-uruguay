@@ -114,6 +114,17 @@
               Ver aviso en {{ car.sourceName }}
             </VBtn>
             <CarsCompareLink :car-key="car.key" size="default" class="cu-cta-btn" />
+            <VBtn
+              v-if="rivals && rivals.listed > 1"
+              variant="outlined"
+              class="cu-cta-btn"
+              rel="nofollow"
+              prepend-icon="mdi-car-multiple"
+              :to="localePath({ path: CARS_PATH, query: carSameYearQuery(car) })"
+              data-cta="car-same-year-hero"
+            >
+              Ver los {{ rivals.listed.toLocaleString('es-UY') }} {{ car.model }} {{ car.year }}
+            </VBtn>
           </div>
           <CarsSellerPhone :car="car" />
 
@@ -145,53 +156,53 @@
           class="car-page__section"
           data-testid="car-price-section"
         >
-          <CarsPriceInsight
-            v-if="data.insight"
-            :insight="data.insight"
-            :car="car"
-            :cohort="data.cohort"
-            :picks="false"
-          />
-          <template v-else-if="data.cohort">
-            <h2 class="cu-block-title mb-4">¿Cómo está el precio?</h2>
-            <p class="text-body-1 mb-0">
-              Para {{ car.brand }} {{ car.model }} {{ data.cohort.trim || '' }} {{ car.year }} hay
-              {{ data.cohort.n }} avisos comparables: la mitad pide menos de
-              <strong>{{ formatCarUsd(data.cohort.median) }}</strong> y el rango central va de
-              {{ formatCarUsd(data.cohort.p25) }} a {{ formatCarUsd(data.cohort.p75) }}, con
-              {{ formatCarKm(data.cohort.kmMedian) }} de mediana. Este aviso pide
-              {{ formatCarUsd(car.priceUsd) }}.
-            </p>
-          </template>
-          <p v-if="car.reference" class="car-page__fine car-page__reference">
-            Guía de precios de Mercado Libre: {{ formatCarUsd(car.reference.priceUsd) }}
-            <template v-if="car.reference.basis === 'year'">
-              (promedio del año, todas las versiones)</template
-            >.
-          </p>
-          <!-- El historial va con el precio y con un solo título: como sección propia eran dos títulos
-               apilados para decir, casi siempre, que el precio no cambió (2026-12-12). -->
-          <!-- Velocidad de venta estimada (utils/carSaleSpeed.ts): el tramo, la cifra y de dónde sale.
-               Nunca días: el vencimiento de Mercado Libre corta la medición a los 30. -->
-          <div v-if="car.saleSpeed" class="car-page__group" data-testid="car-sale-speed">
-            <h3 class="text-subtitle-1 font-weight-bold mb-2">
-              Qué tan rápido se vende:
-              {{ CAR_SALE_SPEED_LABELS[car.saleSpeed.tier].toLowerCase() }}
-            </h3>
-            <p class="text-body-2 mt-0 mb-1">{{ carSaleSpeedSentence(car.saleSpeed) }}</p>
-            <p class="text-caption text-medium-emphasis mb-0">
-              Estimado por el modelo, lo que pide contra los iguales y quién lo vende. Que un aviso
-              se retire antes de vencer suele ser una venta, pero no siempre.
-            </p>
+          <div :class="{ 'car-page__price-grid': data.insight }">
+            <div>
+              <CarsPriceInsight
+                v-if="data.insight"
+                :insight="data.insight"
+                :car="car"
+                :cohort="data.cohort"
+                :picks="false"
+              />
+              <template v-else-if="data.cohort">
+                <h2 class="cu-block-title mb-4">¿Cómo está el precio?</h2>
+                <p class="text-body-1 mb-0">
+                  Para {{ car.brand }} {{ car.model }} {{ data.cohort.trim || '' }}
+                  {{ car.year }} hay {{ data.cohort.n }} avisos comparables: la mitad pide menos de
+                  <strong>{{ formatCarUsd(data.cohort.median) }}</strong> y el rango central va de
+                  {{ formatCarUsd(data.cohort.p25) }} a {{ formatCarUsd(data.cohort.p75) }}, con
+                  {{ formatCarKm(data.cohort.kmMedian) }} de mediana. Este aviso pide
+                  {{ formatCarUsd(car.priceUsd) }}.
+                </p>
+              </template>
+              <p v-if="car.reference" class="car-page__fine car-page__reference">
+                {{ referenceText }}
+              </p>
+            </div>
+            <!-- Al lado del precio, lo que ayuda a decidir si esperar: los iguales más baratos, cuánto
+                 tarda en venderse y el historial, éste con un solo título (2026-12-12). -->
+            <div
+              v-if="rivals || car.saleSpeed || data.priceHistory"
+              :class="data.insight ? 'car-page__side' : 'car-page__pair car-page__group'"
+            >
+              <CarsRivals
+                v-if="rivals"
+                id="iguales"
+                :rivals="rivals"
+                :car="car"
+                class="car-page__anchor"
+              />
+              <CarsSaleSpeed v-if="car.saleSpeed" :speed="car.saleSpeed" />
+              <PriceHistoryBlock
+                v-if="data.priceHistory"
+                id="car-price-history"
+                :series="data.priceHistory"
+                title="Cómo cambió su precio"
+                data-testid="car-price-history"
+              />
+            </div>
           </div>
-          <PriceHistoryBlock
-            v-if="data.priceHistory"
-            id="car-price-history"
-            class="car-page__history"
-            :series="data.priceHistory"
-            title="Cómo cambió su precio"
-            data-testid="car-price-history"
-          />
         </section>
 
         <!-- La unidad intermedia de la ficha, en el primer corte después de lo que la persona vino
@@ -205,7 +216,9 @@
           class="car-page__section car-page__check"
           aria-labelledby="car-check-title"
         >
-          <h2 id="car-check-title" class="cu-block-title mb-0">Antes de señar</h2>
+          <EngravedHead art="ficha-senar">
+            <h2 id="car-check-title" class="cu-block-title mb-0">Antes de señar</h2>
+          </EngravedHead>
           <VAlert
             v-for="flag in car.flags"
             :key="flag"
@@ -217,19 +230,30 @@
           </VAlert>
           <div v-if="car.risks?.length" class="car-declared">
             <h3 class="car-page__subtitle">Lo que declara este aviso</h3>
-            <div v-for="risk in car.risks" :key="risk.category" class="car-declared__item">
-              <p class="car-declared__label">{{ CAR_RISK_GUIDE[risk.category].label }}</p>
-              <blockquote class="car-declared__quote">
-                <q>{{ risk.quote }}</q>
-                <span class="car-page__fine">
-                  — {{ risk.from === 'title' ? 'título del aviso' : 'descripción del aviso' }}
-                </span>
-              </blockquote>
-              <p class="text-body-2 mb-0">
-                {{ CAR_RISK_GUIDE[risk.category].meaning }}
-                <strong>{{ CAR_RISK_GUIDE[risk.category].check }}</strong>
-              </p>
-            </div>
+            <ul class="cu-panel cu-list-reset car-declared__list">
+              <li v-for="risk in car.risks" :key="risk.category" class="car-declared__item">
+                <VIcon
+                  :icon="CAR_RISK_ICONS[risk.category]"
+                  size="24"
+                  class="car-declared__icon"
+                  aria-hidden="true"
+                />
+                <div class="car-declared__body">
+                  <p class="car-declared__label">{{ CAR_RISK_GUIDE[risk.category].label }}</p>
+                  <blockquote class="car-declared__quote">
+                    <q>{{ risk.quote }}</q>
+                    <span class="car-page__fine">
+                      — {{ risk.from === 'title' ? 'título del aviso' : 'descripción del aviso' }}
+                    </span>
+                  </blockquote>
+                  <p class="text-body-2 ma-0">{{ CAR_RISK_GUIDE[risk.category].meaning }}</p>
+                  <p class="car-declared__check">
+                    <VIcon icon="mdi-clipboard-check-outline" size="20" aria-hidden="true" />
+                    <span>{{ CAR_RISK_GUIDE[risk.category].check }}</span>
+                  </p>
+                </div>
+              </li>
+            </ul>
             <p class="text-body-2 mb-0">
               Lo dice el vendedor, no nosotros. Más avisos así, y cuánto descuenta el mercado por
               cada motivo, en
@@ -242,12 +266,20 @@
             :name="`${car.brand} ${car.model}`"
             advert
           />
-          <p class="text-body-2 mb-0">
-            Pedí la libreta y el número de chasis, y
-            <NuxtLink :to="localePath('/comprar-auto-con-deuda-uruguay')"
-              >revisá las deudas antes de señar</NuxtLink
-            >.
-          </p>
+          <StepList>
+            <StepListItem :n="1" title="Pedí la libreta y el número de chasis">
+              Tienen que coincidir con el auto que estás mirando.
+            </StepListItem>
+            <StepListItem :n="2" title="Revisá las deudas">
+              La patente impaga la hereda quien compra.
+              <NuxtLink :to="localePath('/comprar-auto-con-deuda-uruguay')"
+                >Cómo revisar las deudas antes de señar</NuxtLink
+              >.
+            </StepListItem>
+            <StepListItem :n="3" title="Llevalo a un mecánico de confianza">
+              Antes de la seña, no después.
+            </StepListItem>
+          </StepList>
         </section>
 
         <!-- El separador de la sección va a todo el ancho, como las demás; el desglose conserva su
@@ -271,7 +303,7 @@
         >
           <h2 id="car-figures-title" class="cu-block-title mb-4">{{ figuresTitle }}</h2>
           <div class="car-figures">
-            <div v-if="car.safety || car.parts || hasConsumption" class="car-figures__stack">
+            <div class="car-figures__stack">
               <CarsSafety :safety="car.safety" />
               <CarsParts :car="car" />
               <CarsPartsForSale
@@ -280,6 +312,14 @@
                 :year="car.year"
                 @available="partsForSale = $event"
               />
+            </div>
+            <div class="car-figures__stack">
+              <CarsDimensions
+                v-if="car.dimensions"
+                :dimensions="car.dimensions"
+                :body="car.body?.type"
+                :size="car.size"
+              />
               <CarsConsumption
                 v-if="hasConsumption"
                 :fuel="car.fuel"
@@ -287,12 +327,6 @@
                 :costs="data.insight?.costs"
               />
             </div>
-            <CarsDimensions
-              v-if="car.dimensions"
-              :dimensions="car.dimensions"
-              :body="car.body?.type"
-              :size="car.size"
-            />
           </div>
           <CarsModelFacts :facts="car.modelFacts" class="mt-4" />
         </section>
@@ -384,7 +418,12 @@
           aria-labelledby="car-similar-title"
         >
           <h2 id="car-similar-title" class="cu-block-title mb-4">Alternativas</h2>
-          <CarsInsightPicks v-if="hasPicks && data.insight" :insight="data.insight" :car="car" />
+          <CarsInsightPicks
+            v-if="hasPicks && data.insight"
+            :insight="data.insight"
+            :car="car"
+            :shown="rivalKeys"
+          />
           <template v-if="similar.length">
             <h3
               class="text-subtitle-1 font-weight-bold mb-2"
@@ -438,9 +477,9 @@
 </template>
 
 <script setup lang="ts">
-import { CAR_SALE_SPEED_LABELS, carSaleSpeedSentence } from '~/utils/carSaleSpeed'
+import { carRivalsText, carSameYearQuery } from '~/utils/carRivals'
 import { carElectricText, carRecallsFor } from '~/utils/carCare'
-import { CAR_RISKS_PATH, CAR_RISK_GUIDE } from '~/utils/carsRisk'
+import { CAR_RISKS_PATH, CAR_RISK_GUIDE, CAR_RISK_ICONS } from '~/utils/carsRisk'
 import { carConsumptionFigure } from '~/utils/carConsumption'
 import {
   CAR_CONSUMPTION_FACT,
@@ -584,13 +623,28 @@ const specFacts = computed(() =>
 const specEstimated = computed(() => carSpecFactsEstimated(specFacts.value))
 /** El veredicto en una línea junto al precio; el análisis entero sigue en «¿Vale lo que piden?». */
 // Las alternativas que arma el análisis, y los parecidos sin repetir los que ya están ahí.
-const hasPicks = computed(
-  () =>
-    !!data.value?.insight &&
-    (data.value.insight.picks.length > 0 || data.value.insight.alternatives.length > 0)
-)
+const rivals = computed(() => data.value?.insight?.rivals ?? null)
+/** La Guía de Mercado Libre, entera en el script: partida en la plantilla dejaba «US$ 13.500 .». */
+const referenceText = computed(() => {
+  const reference = car.value?.reference
+  if (!reference) return ''
+  const scope = reference.basis === 'year' ? ' (promedio del año, todas las versiones)' : ''
+  return `Guía de precios de Mercado Libre: ${formatCarUsd(reference.priceUsd)}${scope}.`
+})
+const rivalKeys = computed(() => rivals.value?.picks.map(pick => pick.car.key) ?? [])
+const hasPicks = computed(() => {
+  const insight = data.value?.insight
+  return (
+    !!insight &&
+    (insight.alternatives.length > 0 ||
+      insight.picks.some(pick => !rivalKeys.value.includes(pick.car.key)))
+  )
+})
 const similar = computed(() => {
-  const shown = new Set(data.value?.insight?.picks.map(pick => pick.car.key) ?? [])
+  const shown = new Set([
+    ...rivalKeys.value,
+    ...(data.value?.insight?.picks.map(pick => pick.car.key) ?? []),
+  ])
   return (data.value?.similar ?? []).filter(other => !shown.has(other.key))
 })
 
@@ -642,6 +696,15 @@ const notices = computed(() => {
           : `Hay ${recalls.value.length} campañas de retiro que pueden alcanzarlo.`,
       href: '#antes-de-senar',
       link: 'Ver cuál',
+    })
+  // Lo que más le sirve a quien busca precio: hay uno igual que pide menos.
+  const cheapest = rivals.value?.picks.find(pick => pick.kind === 'cheapest')
+  if (rivals.value && cheapest)
+    out.push({
+      type: 'info',
+      text: `${carRivalsText(rivals.value, value).title}, desde ${formatCarUsd(cheapest.car.priceUsd)}.`,
+      href: '#iguales',
+      link: 'Verlos',
     })
   if (value.currencyInferred)
     out.push({
@@ -886,9 +949,19 @@ useHead(() => ({
 }
 /* Un grupo dentro de una sección (el historial bajo el precio, los parecidos bajo las alternativas):
    el aire entre grupos, 24 px. */
-.car-page__history,
 .car-page__group {
   margin-top: 24px;
+}
+/* El precio contra los comparables y, al lado, los iguales que piden menos: en el teléfono, apilados. */
+.car-page__price-grid,
+.car-page__side,
+.car-page__pair {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+.car-page__anchor {
+  scroll-margin-top: calc(var(--cu-anchor-offset) + 56px);
 }
 .car-page__equipment {
   margin-top: 24px;
@@ -906,19 +979,45 @@ useHead(() => ({
   display: grid;
   gap: 16px;
 }
+.car-declared__list {
+  overflow: hidden;
+}
 .car-declared__item {
   display: grid;
-  gap: 4px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+}
+.car-declared__item + .car-declared__item {
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.car-declared__icon {
+  color: var(--cu-warning-ink);
+}
+.car-declared__body {
+  display: grid;
+  gap: 8px;
+  max-width: 72ch;
 }
 .car-declared__label {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 700;
+  line-height: 1.5;
 }
 .car-declared__quote {
   display: grid;
   gap: 4px;
   margin: 0;
+  font-size: 0.95rem;
+}
+.car-declared__check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 /* Seguridad y consumo apilados en la columna angosta, con el mismo aire que la grilla. */
 .car-figures {
@@ -930,6 +1029,9 @@ useHead(() => ({
   display: grid;
   gap: 16px;
   align-content: start;
+}
+.car-figures__stack:empty {
+  display: none;
 }
 .car-specs {
   display: grid;
@@ -961,7 +1063,8 @@ useHead(() => ({
   gap: 16px;
 }
 @media (min-width: 600px) {
-  .car-figures:has(> .car-figures__stack + *) {
+  /* Los repuestos en venta llegan después: hasta que una columna tenga algo, la otra va entera. */
+  .car-figures:not(:has(> .car-figures__stack:empty)) {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 }
@@ -974,6 +1077,13 @@ useHead(() => ({
   .car-page__media {
     position: sticky;
     top: 80px;
+  }
+  .car-page__price-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 40px;
+  }
+  .car-page__pair {
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   }
   .car-specs {
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
