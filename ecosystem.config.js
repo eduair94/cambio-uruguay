@@ -1513,9 +1513,9 @@ module.exports = {
     },
     {
       // Ideas de emprendimientos que se detuvieron, de /ideas-de-negocio-para-retomar-uruguay: lee las
-      // listas y las fichas del CIE de la ORT y de ANII (~140 páginas, 0,7 s entre pedidos) y evalúa con
-      // Claude sólo lo nuevo o lo que cambió (hasta 20) e investiga en la web qué pasó con cada proyecto
-      // (hasta 5, cada cita verificada en su página). Escribe `incubatedprojects` y
+      // listas y las fichas del CIE de la ORT y de ANII (~140 páginas, 0,7 s entre pedidos). No llama a
+      // ninguna IA: lo que falta evaluar o investigar queda en el log («pendientes») y lo completa
+      // `npm run incubadoras_review` con el Claude CLI. Escribe `incubatedprojects` y
       // `incubatedprojectmetas` en la base del APP. Semanal, miércoles 05:41 UTC: las listas cambian unas
       // pocas veces por año. Necesita APP_MONGO_URI. Ver docs/app/INCUBADORAS.md.
       name: "currency-incubadoras",

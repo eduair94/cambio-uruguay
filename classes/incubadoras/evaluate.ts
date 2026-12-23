@@ -2,10 +2,10 @@
 // pone la IA (rubric.ts). Una respuesta que inventa cifras, nombra a una persona o se pasa de largo se
 // rechaza y se pregunta una vez más.
 import { createHash } from "crypto";
-import { askClaudeJSON } from "../anthropic";
+import { askClaudeCli } from "../claude_cli";
 import { DIMENSIONS, SECTORS, type Evaluation, type EvaluationRecord, type ProjectSheet } from "./types";
 
-/** Subirla obliga a evaluar todo de nuevo (y a pagarlo): sólo si cambia lo que se pregunta. */
+/** Subirla obliga a evaluar todo de nuevo (más de cien preguntas): sólo si cambia lo que se pregunta. */
 export const RUBRIC_VERSION = 1;
 
 const TEXT_LIMITS = {
@@ -97,14 +97,8 @@ export const evaluateWithClaude: Evaluate = async (sheet, day) => {
   const question = `Año de inicio: ${sheet.startYear ?? "no lo dice"}\nNombre: ${sheet.name}\n\n<ficha>\n${sheet.text}\n</ficha>`;
   let correction = "";
   for (let attempt = 0; attempt < 2; attempt++) {
-    const reply = await askClaudeJSON<Evaluation>(question + correction, SCHEMA, {
-      system: SYSTEM,
-      cacheSystem: true,
-      model: "opus",
-      effort: "medium",
-      maxTokens: 6000,
-    });
-    if (!reply) return null;
+    const reply = await askClaudeCli<Evaluation>(question + correction, { system: SYSTEM, schema: SCHEMA, model: "opus", effort: "medium" });
+    if (!reply?.value) return null;
     const problems = evaluationProblems(reply.value, sheet.people);
     if (!problems.length) return { ...reply.value, hash: evaluationHash(sheet), model: reply.model, evaluatedAt: day };
     console.warn(`[incubadoras] ${sheet.slug}: ${problems.join("; ")}`);

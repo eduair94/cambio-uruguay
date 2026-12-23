@@ -1,12 +1,11 @@
 // Ideas de emprendimientos que se detuvieron (pm2 `currency-incubadoras`, semanal) para
 // /ideas-de-negocio-para-retomar-uruguay y la página de cada proyecto. Lee las listas y las fichas
 // públicas del CIE de la ORT y de ANII (classes/incubadoras/sources/), comprueba si el sitio propio de
-// cada proyecto contesta y le pide a Claude, sólo por lo nuevo o lo que cambió, la evaluación de la idea
-// y la investigación de qué pasó con el proyecto. Cada proyecto se guarda apenas está: una corrida
-// cortada no pierde lo ya pagado. Una fuente que falla no frena a la otra, conserva lo guardado y hace
-// que la corrida salga con 1.
+// cada proyecto contesta y le pone la evaluación y la investigación que ya están escritas. No llama a
+// ninguna IA: lo que falta lo dice al final («pendientes») y se completa con `npm run incubadoras_review`.
+// Una fuente que falla no frena a la otra, conserva lo guardado y hace que la corrida salga con 1.
 //
-// `--dry-run` lee todo sin base y sin IA; con `--json=<archivo>` deja lo que leería la API, que el app
+// `--dry-run` lee todo sin base; con `--json=<archivo>` deja lo que leería la API, que el app
 // muestra en desarrollo con INCUBADORAS_PREVIEW_FILE.
 import "./sentry_job";
 import "dotenv/config";
@@ -14,43 +13,31 @@ import "dotenv/config";
 import fs from "fs";
 import { montevideoDay } from "./classes/apikeys/window";
 import { appDbConfigured } from "./classes/appdb";
-import { evaluateWithClaude, evaluationHash } from "./classes/incubadoras/evaluate";
+import { evaluationHash } from "./classes/incubadoras/evaluate";
 import { politeHttp } from "./classes/incubadoras/http";
 import { keeper } from "./classes/incubadoras/keeper";
 import { PageSlugs } from "./classes/incubadoras/pageSlug";
-import { readArchive, readCitedPage } from "./classes/incubadoras/pages";
 import { refreshSource, type RefreshDeps, type RefreshResult } from "./classes/incubadoras/refresh";
-import { researchHash, researchProject } from "./classes/incubadoras/research";
+import { researchHash } from "./classes/incubadoras/research";
 import { REVIEWED } from "./classes/incubadoras/reviewed";
 import { SOURCES } from "./classes/incubadoras/sources";
 import type { IdeaSource } from "./classes/incubadoras/sources/source";
 import { loadPageSlugs, loadProjects, saveCounts, saveProject, unlistMissing } from "./classes/incubadoras/store";
 import { INCUBATORS_META_KEY, type IncubatedProject, type IncubatedProjectMeta } from "./classes/incubadoras/types";
 
-const MAX_EVALUATIONS = 20;
-const MAX_RESEARCHES = 5;
-/** Un proyecto se vuelve a investigar al año: puede haber salido una nota, o haber vuelto. */
-const RESEARCH_DAYS = 365;
-
 const dryRun = process.argv.includes("--dry-run");
-const now = new Date();
-const day = montevideoDay(now);
+const day = montevideoDay(new Date());
 const http = politeHttp();
 
 const evaluations = keeper({
   hashOf: evaluationHash,
   dayOf: evaluation => evaluation.evaluatedAt,
   reviewed: REVIEWED.evaluations,
-  ask: sheet => evaluateWithClaude(sheet, day),
-  budget: dryRun ? 0 : MAX_EVALUATIONS,
 });
 const dossiers = keeper({
   hashOf: researchHash,
   dayOf: dossier => dossier.researchedAt,
   reviewed: REVIEWED.dossiers,
-  ask: sheet => researchProject(sheet, { day, readPage: readCitedPage, archiveOf: readArchive }),
-  budget: dryRun ? 0 : MAX_RESEARCHES,
-  staleBefore: montevideoDay(new Date(now.getTime() - RESEARCH_DAYS * 86_400_000)),
 });
 
 const refresh = (
@@ -65,9 +52,9 @@ function report(source: IdeaSource, { counts, failedSheets }: RefreshResult): vo
   );
 }
 
-function reportQuestions(): void {
-  for (const [label, { asked, pending }] of Object.entries({ evaluaciones: evaluations, investigaciones: dossiers })) {
-    console.log(`[incubadoras] ${label}: ${asked} preguntas a la IA, ${pending.length} pendientes ${pending.join(", ")}`.trim());
+function reportPending(): void {
+  for (const [kind, { pending }] of Object.entries({ evaluations, dossiers })) {
+    if (pending.length) console.log(`[incubadoras] ${pending.length} pendientes (npm run incubadoras_review -- ${kind}): ${pending.join(", ")}`);
   }
 }
 
@@ -102,7 +89,7 @@ async function main(): Promise<void> {
       failed.push(source.id);
     }
   }
-  reportQuestions();
+  reportPending();
   const jsonFile = process.argv.find(arg => arg.startsWith("--json="))?.slice("--json=".length);
   if (dryRun && jsonFile) fs.writeFileSync(jsonFile, JSON.stringify({ meta, projects }, null, 1));
   if (failed.length) throw new Error(`fuentes con error: ${failed.join(", ")}`);

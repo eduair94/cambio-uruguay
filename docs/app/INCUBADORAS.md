@@ -30,10 +30,11 @@ De ANII entran sólo las fichas con un resumen de verdad (`MIN_SUMMARY`): la may
 3. Una respuesta con montos o porcentajes se rechaza: el modelo no los puede saber.
 4. Cannabis y apuestas (`outOfScope`) no se publican, y la página dice cuántas son.
 
-Cada evaluación guarda el `hash` del texto que leyó. Mientras la ficha no cambie, no se vuelve a pagar.
+Cada evaluación guarda el `hash` del texto que leyó. Mientras la ficha no cambie, no se vuelve a preguntar.
 
-`reviewedEvaluations.json` es la primera tanda, leída antes de publicarse. Sirve además de semilla: el
-job la usa antes de preguntar, así que llenar una base vacía no cuesta nada. Para ampliarla:
+Todas viven en `reviewedEvaluations.json` y se leen antes de publicarse. El job semanal no llama a la IA: lista
+en su log lo que falta. Las escribe el Claude CLI (`classes/claude_cli.ts`), con el plan de quien lo corre y
+nunca con una clave de API: la primera tanda, por API, gastó en una noche el crédito del mes. Para ampliarla:
 `npm run incubadoras_review -- evaluations` (sólo lo que falta) o
 `npm run incubadoras_review -- evaluations cie-ort:<slug>` (rehace una), y después leer el diff.
 
@@ -59,7 +60,7 @@ La página contesta «¿por qué se detuvo?» en este orden (`stopReading`):
 Se indexa sólo la que cita dos o más páginas de afuera (`isIdeaIndexable`); el resto lleva
 `noindex, follow` y no va al sitemap, porque dice poco más que la ficha oficial.
 
-`reviewedDossiers.json` es la primera tanda, leída antes de publicarse, y la semilla del job. Para ampliarla:
+Todas viven en `reviewedDossiers.json`, leídas antes de publicarse. Para ampliarla, también por el CLI:
 `npm run incubadoras_review -- dossiers [clave…]`. Cada respuesta de la IA queda en
 `.scratch/data/incubadoras-answers/` antes de verificarse, así que volver a verificar no cuesta nada.
 
@@ -78,8 +79,9 @@ Se indexa sólo la que cita dos o más páginas de afuera (`isIdeaIndexable`); e
 
 - Lista un 30 % más corta que la guardada, o la mitad de las fichas caídas: no se toca nada de esa
   fuente y la corrida sale con 1.
-- Hasta 20 evaluaciones y 5 investigaciones nuevas. El resto queda para la semana siguiente. Una
-  investigación se repite al año.
+- Una ficha nueva se guarda sin evaluación (la página todavía no la muestra) y una con el texto cambiado
+  sigue con la anterior. Las dos salen en el log como «pendientes», con el comando que las completa. Una
+  investigación se repite al año: también la elige ese comando.
 - Cada proyecto se guarda apenas está listo. Los que salieron de la lista quedan con `listed: false`.
 
 `--dry-run` lee las fuentes y no abre la base; `--json=<archivo>` guarda lo que hubiera escrito, que el app
