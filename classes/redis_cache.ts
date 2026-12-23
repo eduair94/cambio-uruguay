@@ -1,5 +1,6 @@
 import "dotenv/config";
 import Redis from "ioredis";
+import { redisTarget } from "./redis_target";
 
 const DEFAULT_TTL = 300; // 5 minutes default
 const KEY_PREFIX = "cambio:";
@@ -30,7 +31,7 @@ class RedisCacheService {
   private lastRotationAt = 0;
 
   constructor(
-    redisUrl = process.env.REDIS_URL,
+    redisUrl = redisTarget().url,
     timeouts: { commandMs?: number; socketMs?: number } = {}
   ) {
     if (!redisUrl) {
