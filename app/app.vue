@@ -73,7 +73,7 @@ useSeoMeta({
 // promises zero third-party requests, and the account and contact flows are
 // worth more finished than monetised. The account meta stays unconditional so
 // site verification still works from any URL.
-const { pubId: adsensePubId, scriptAllowed, rememberLanding } = useAds()
+const { pubId: adsensePubId, scriptAllowed, rememberLanding, holdUntilGesture } = useAds()
 if (adsensePubId) {
   // A donor's account (/cuenta/sin-publicidad) gets no loader at all: plugins/ad-free.client.ts
   // settles `viewer` right after hydration, and the loader waits for it (utils/adFree.ts).
@@ -86,6 +86,9 @@ if (adsensePubId) {
   onNuxtReady(() => {
     // First, in the same callback: a tab that landed on a comparison with a listing picked (the
     // farm of 23–25/11/2026) holds the loader while it stays there (utils/landingComparison.ts).
+    // And a landing with the crawler's signature holds it until the first gesture
+    // (utils/unattendedLanding.ts).
+    holdUntilGesture()
     rememberLanding(tabLandingUrl())
     hydrated.value = true
   })

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { ChairCatalogProduct } from '../../utils/chairCatalog'
-import { chairProductJsonLd } from '../../utils/chairProductLd'
+import { chairBoardItemLd, chairProductJsonLd } from '../../utils/chairProductLd'
 
 /**
  * Las estrellas de una silla son un compuesto de compradores de Mercado Libre y de Reddit: ninguna
@@ -160,5 +160,54 @@ describe('pages/sillas-escritorio-uruguay/[slug].vue', () => {
   it('la nota visible nombra sus fuentes y lleva a cómo se calcula', () => {
     expect(code).toContain('href="#signals-title"')
     expect(code).toContain('chairDetail.signal.')
+  })
+})
+
+describe('chairBoardItemLd', () => {
+  const at = { position: 3, url: 'https://cambio-uruguay.com/sillas-escritorio-uruguay#leap' }
+  const offer = {
+    title: 'Leap V2',
+    seller: 'Tienda',
+    price: 25000,
+    currency: 'UYU',
+    url: 'https://tienda.uy/leap',
+    condition: 'used',
+  }
+
+  // Search Console, 22/12/2026: 200 productos inválidos, todos del ranking, con `offers: []`.
+  it('una silla sin aviso queda en la lista, sin Product', () => {
+    for (const offers of [[], undefined]) {
+      const row = chairBoardItemLd({ name: 'Leap', tier: 'S', offers }, at)
+      expect(row).toEqual({
+        '@type': 'ListItem',
+        position: 3,
+        name: 'Leap — Tier S',
+        url: at.url,
+      })
+    }
+  })
+
+  it('con aviso publica el Product con sus ofertas', () => {
+    const row = chairBoardItemLd(
+      { name: 'Leap', tier: 'S', brand: 'Steelcase', summary: 'Buena.', offers: [offer] },
+      at
+    ) as Record<string, any>
+    expect(row.item['@type']).toBe('Product')
+    expect(row.item.brand).toEqual({ '@type': 'Brand', name: 'Steelcase' })
+    expect(row.item.offers).toHaveLength(1)
+    expect(row.item.offers[0]).toMatchObject({
+      price: 25000,
+      priceCurrency: 'UYU',
+      itemCondition: 'https://schema.org/UsedCondition',
+    })
+  })
+
+  it('es lo que publica la página del ranking', () => {
+    const page = readFileSync(
+      resolve(__dirname, '../../pages/sillas-escritorio-uruguay/index.vue'),
+      'utf8'
+    )
+    expect(page).toContain('chairBoardItemLd(chair, {')
+    expect(page).not.toContain("'@type': 'Product'")
   })
 })

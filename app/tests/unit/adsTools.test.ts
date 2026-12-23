@@ -9,6 +9,7 @@ import { adsenseLoaderScripts } from '../../composables/useAds'
 import * as ads from '../../utils/ads'
 import * as adFree from '../../utils/adFree'
 import * as landingComparison from '../../utils/landingComparison'
+import * as unattendedLanding from '../../utils/unattendedLanding'
 import {
   adDensityForPath,
   adsAllowed,
@@ -148,17 +149,20 @@ function useAdsAt(
   path: string,
   config: Record<string, unknown> = {},
   landing = '',
-  error: unknown = null
+  error: unknown = null,
+  browser: Record<string, unknown> = {}
 ) {
   const { outputText } = ts.transpileModule(composableSource, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   })
   const context = {
+    ...browser,
     exports: {} as any,
     require: (name: string) => {
       if (name === '~/utils/ads') return ads
       if (name === '~/utils/adFree') return adFree
       if (name === '~/utils/landingComparison') return landingComparison
+      if (name === '~/utils/unattendedLanding') return unattendedLanding
       throw new Error(`Unexpected import: ${name}`)
     },
     computed: vue.computed,
@@ -177,6 +181,7 @@ function useAdsAt(
     canRender: (placement: string) => boolean
     slotIdFor: (placement: string) => string
     rememberLanding: (url: unknown) => void
+    holdUntilGesture: () => void
   }
   // What app.vue does in onNuxtReady, before the loader goes in.
   if (landing) api.rememberLanding(landing)
@@ -419,5 +424,37 @@ describe('useAds: la pestaña que arranca en una comparación ya elegida', () =>
       'https://cambio-uruguay.com/autos-usados-uruguay/comparar'
     )
     expect(empty.loader).toHaveLength(1)
+  })
+})
+
+describe('useAds: una pestaña con la firma del rastreador', () => {
+  const PATH = '/autos-usados-uruguay'
+
+  function land(referrer: string, language: string) {
+    const listeners = new Map<string, (event: unknown) => void>()
+    const browser = {
+      document: { referrer },
+      navigator: { language, maxTouchPoints: 0 },
+      window: {
+        addEventListener: (name: string, fn: (event: unknown) => void) => listeners.set(name, fn),
+        removeEventListener: (name: string) => listeners.delete(name),
+      },
+    }
+    const state = useAdsAt(PATH, {}, '', null, browser)
+    state.holdUntilGesture()
+    return { state, move: () => listeners.get('pointermove')?.({ isTrusted: true }) }
+  }
+
+  it('no carga AdSense hasta el primer gesto, sin sacar los espacios de la página', () => {
+    const { state, move } = land('', 'en-US')
+    expect(state.scriptAllowed.value).toBe(false)
+    expect(state.canRender('content-end')).toBe(true)
+    move()
+    expect(state.scriptAllowed.value).toBe(true)
+  })
+
+  it('para cualquier otra visita carga como siempre', () => {
+    expect(land('', 'es-UY').state.scriptAllowed.value).toBe(true)
+    expect(land('https://www.google.com/', 'en-US').state.scriptAllowed.value).toBe(true)
   })
 })

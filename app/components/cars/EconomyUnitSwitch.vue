@@ -52,6 +52,10 @@ const { t } = useI18n({
   /* El fondo al tocarlo tiene sus 8 px de aire; en el renglón ocupa como si fueran 4. */
   padding: 0 8px;
   margin-inline: -4px;
+  /* El margen negativo achica al contenedor que se ajusta al botón (la esquina de la celda): con el
+     tope de 100 % de Vuetify la unidad se partía en dos renglones y tapaba el dato. */
+  max-width: none;
+  white-space: nowrap;
   font-size: var(--cu-font-label);
   letter-spacing: 0;
   color: var(--cu-primary-ink);
@@ -59,8 +63,9 @@ const { t } = useI18n({
 .economy-switch :deep(.v-btn__prepend) {
   margin-inline: 0 4px;
 }
-/* En una celda de menos de 150 px el ícono no entra al lado del rótulo: queda la unidad. */
-@media (max-width: 359.98px) {
+/* La celda de la ficha necesita 156 px para el rótulo, el ícono y la unidad, y a 360 px mide 151:
+   en un teléfono angosto queda la unidad sola. */
+@media (max-width: 399.98px) {
   .economy-switch:not(.economy-switch--icon) :deep(.v-btn__prepend) {
     display: none;
   }

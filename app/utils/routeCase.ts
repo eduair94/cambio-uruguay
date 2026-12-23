@@ -1,4 +1,4 @@
-// One page, one URL — for the two families where that was not true.
+// One page, one URL — for the families where that was not true.
 //
 // WHAT WAS BROKEN (medido 2026-09-02 contra el sitio en vivo). `/historico/brou/usd` y
 // `/historico/brou/USD` devuelven las dos 200 con el mismo contenido, y cada una se declara canónica
@@ -16,9 +16,9 @@
 // `/dolar/<departamento>`. El redirect 301 (server/middleware/lowercase-routes.ts) es lo que
 // consolida de verdad; el canonical se arregla solo cuando hay una sola URL que responde 200.
 //
-// Sólo estas dos familias. No es una regla global de minúsculas: `/casa/<origin>/<intent>` y el
-// resto del sitio ya nacen en minúscula, y una regla que toque todo es una regla que algún día
-// rompe una ruta que necesitaba su mayúscula.
+// Sólo las familias de la lista de abajo, cada una medida antes de entrar. No es una regla global de
+// minúsculas: una regla que toque todo es una regla que algún día rompe una ruta que necesitaba su
+// mayúscula (la clave de un aviso de autos, por ejemplo).
 
 import { PREFIXED_LOCALE_CODES } from './locales'
 
@@ -28,10 +28,22 @@ import { PREFIXED_LOCALE_CODES } from './locales'
 // `/rubro/Farmacias` y `/marca/GRIDO` daban 404 a quien escribe el nombre como lo ve. Ahí todo nace
 // en minúscula (emisores y rubros de `utils/bankosPages.ts`, marcas por `slugifyText`, y los 7.658
 // ids de local del catálogo de ese día: ninguno con mayúscula), así que bajar la cola no rompe nada.
+//
+// Las otras seis se sumaron el 23/12/2026 por lo mismo: `/repuestos-de-autos-uruguay/Fiat`,
+// `/casa/BROU`, `/alquiler/Montevideo/Pocitos` y una guía con su título en mayúscula daban 404, y
+// `/cotizacion/Euro` contestaba 200 como copia de `/cotizacion/euro`. En el sitemap de ese día las
+// 848 URLs de esas familias están en minúscula. Autos, motos y alquileres NO entran: la clave de un
+// aviso (`ml-MLU…`) lleva mayúsculas y bajarla rompe la ficha.
 export const LOWERCASE_ROUTE_FAMILIES: readonly string[] = Object.freeze([
   'historico',
   'sucursales',
   'descuentos-con-tarjeta-uruguay',
+  'alquiler',
+  'casa',
+  'celulares-uruguay',
+  'cotizacion',
+  'guias',
+  'repuestos-de-autos-uruguay',
 ])
 
 /** Prefijos de idioma que el router puede anteponer. */

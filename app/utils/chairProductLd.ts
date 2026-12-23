@@ -37,3 +37,65 @@ export function chairProductJsonLd(
     },
   }
 }
+
+interface ChairBoardRow {
+  name: string
+  tier: string
+  brand?: string | null
+  summary?: string
+  generalReview?: { verdict?: string } | null
+  offers?: ReadonlyArray<{
+    title: string
+    seller: string
+    price: number
+    currency: string
+    url: string
+    condition?: string
+  }>
+}
+
+const OFFER_CONDITION: Readonly<Record<string, string>> = Object.freeze({
+  new: 'https://schema.org/NewCondition',
+  refurbished: 'https://schema.org/RefurbishedCondition',
+  used: 'https://schema.org/UsedCondition',
+})
+
+/**
+ * Un renglón del ranking (`/sillas-escritorio-uruguay`) en su `ItemList`.
+ *
+ * La misma regla de arriba: sin ofertas no hay `Product`. El ranking sale de opiniones y muchas
+ * sillas no tienen un aviso hoy; publicadas con `offers: []`, Search Console las contaba como 200
+ * productos inválidos (22/12/2026). El renglón queda igual en la lista, con su nombre y su ancla.
+ */
+export function chairBoardItemLd(
+  chair: ChairBoardRow,
+  at: { position: number; url: string; image?: string }
+): Record<string, unknown> {
+  const row = {
+    '@type': 'ListItem',
+    position: at.position,
+    name: `${chair.name} — Tier ${chair.tier}`,
+    url: at.url,
+  }
+  if (!chair.offers?.length) return row
+  return {
+    ...row,
+    item: {
+      '@type': 'Product',
+      name: chair.name,
+      brand: chair.brand ? { '@type': 'Brand', name: chair.brand } : undefined,
+      image: at.image,
+      description: chair.generalReview?.verdict || chair.summary,
+      url: at.url,
+      offers: chair.offers.map(offer => ({
+        '@type': 'Offer',
+        name: offer.title,
+        seller: { '@type': 'Organization', name: offer.seller },
+        price: offer.price,
+        priceCurrency: offer.currency,
+        url: offer.url,
+        itemCondition: offer.condition ? OFFER_CONDITION[offer.condition] : undefined,
+      })),
+    },
+  }
+}

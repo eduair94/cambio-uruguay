@@ -5579,6 +5579,20 @@
         "donde dormir si no tengo casa montevideo"
       ],
       "hypothesis": "Página de servicio, sin anuncios. El teléfono y el recorrido para conseguir un lugar están repartidos en varias páginas oficiales. Se mide sólo para saber si llega a quien lo busca: a 28 días debería tener impresiones por «refugios mides»."
+    },
+    {
+      "id": "nafta-responde-por-combustibles-y-llenar-el-tanque",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/precio-de-la-nafta-uruguay"
+      ],
+      "queries": [
+        "precio combustible uruguay",
+        "precios combustible uruguay",
+        "combustible uruguay",
+        "precio del combustible en uruguay hoy"
+      ],
+      "hypothesis": "La página tiene los seis combustibles, pero sus subtítulos sólo dicen «producto», y las búsquedas por «combustible» (varias de miles por mes) apenas la muestran. Se nombra lo que la tabla es y se suma cuánto sale llenar un tanque, que ni ANCAP ni la prensa publican. El título no cambia. A 28 días debería crecer la porción de impresiones y clics por «combustible»."
     }
   ]
 }
