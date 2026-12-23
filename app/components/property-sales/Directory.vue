@@ -120,13 +120,11 @@
           />
         </div>
         <DirectoryFilterChips
-          v-if="chips.length"
           class="sales-directory__chips"
           :chips="chips"
           :group-label="t('activeFilters')"
           :clear-label="t('clear')"
           :remove-label="name => t('removeFilter', { name })"
-          :more-label="n => t('moreFilters', { n })"
           @remove="chip => removeFilter(chip.key)"
           @clear="clearFilters"
         />
@@ -912,7 +910,7 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   margin-left: 6px;
 }
 .sales-directory__chips {
-  padding-top: 16px;
+  margin-top: 16px;
 }
 .sales-directory__result-head {
   display: flex;
@@ -1078,7 +1076,7 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
     padding-inline: 0;
   }
   .sales-directory__chips {
-    padding-top: 8px;
+    margin-top: 8px;
   }
   .sales-directory__view-label {
     display: none;

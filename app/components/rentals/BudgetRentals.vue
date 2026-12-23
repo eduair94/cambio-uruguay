@@ -117,18 +117,15 @@
           :description="chips.map(chip => chip.label).join(' · ')"
         />
       </div>
-      <div v-if="chips.length" class="budget-chips" :aria-label="t('activeFilters')">
-        <VChip
-          v-for="chip in chips"
-          :key="chip.key"
-          closable
-          color="link"
-          variant="tonal"
-          :close-label="t('remove', { name: chip.label })"
-          @click:close="removeFilter(chip.key)"
-          >{{ chip.label }}</VChip
-        >
-      </div>
+      <DirectoryFilterChips
+        class="budget-chips"
+        :chips="chips"
+        :group-label="t('activeFilters')"
+        :clear-label="t('clear')"
+        :remove-label="name => t('remove', { name })"
+        @remove="chip => removeFilter(chip.key)"
+        @clear="clear"
+      />
       <section
         id="budget-results"
         ref="results"
@@ -740,20 +737,6 @@ availability.watchChanges(async () => {
   font-size: 0.875rem;
   line-height: 1.5;
   margin: 12px 0 18px;
-}
-.budget-chips {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 4px 0;
-}
-.budget-chips :deep(.v-chip) {
-  min-height: 44px;
-  flex: none;
-}
-.budget-chips :deep(.v-chip__close) {
-  min-width: 44px;
-  min-height: 44px;
 }
 .budget-list {
   display: grid;

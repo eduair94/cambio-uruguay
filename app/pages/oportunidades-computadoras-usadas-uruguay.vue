@@ -156,9 +156,9 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
             value => navigate({ ...query, orden: value as ComputerDealSort, pagina: 1 })
           "
         />
-        <CarsActiveFilters
+        <DirectoryFilterChips
           :chips="chips"
-          @remove="keys => removeChip(keys)"
+          @remove="chip => removeChip(chip.keys)"
           @clear="navigate(computerDealNormalizeQuery({ orden: query.orden }))"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">

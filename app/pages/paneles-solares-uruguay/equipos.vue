@@ -113,9 +113,11 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
           @open="filtersOpen = true"
           @update:sort="sortBy"
         />
-        <CarsActiveFilters
+        <DirectoryFilterChips
           :chips="chips"
-          @remove="keys => update(solarEquipmentWithout(query, keys as SolarEquipmentQueryKey[]))"
+          @remove="
+            chip => update(solarEquipmentWithout(query, chip.keys as SolarEquipmentQueryKey[]))
+          "
           @clear="clear"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">

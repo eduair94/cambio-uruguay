@@ -220,9 +220,9 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
         :total="searchData?.total ?? null"
         @apply="searchWith"
       />
-      <CarsActiveFilters
+      <DirectoryFilterChips
         :chips="searchChips"
-        @remove="chipKeys => searchWith(carsQueryWithout(searchQuery, chipKeys))"
+        @remove="chip => searchWith(carsQueryWithout(searchQuery, chip.keys))"
         @clear="searchWith(normalizeCarsQuery({ sort: searchQuery.sort }))"
       />
       <VAlert v-if="searchError" type="warning" variant="outlined" class="mt-4">

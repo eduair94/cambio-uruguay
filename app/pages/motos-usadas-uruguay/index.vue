@@ -119,9 +119,9 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           @open="filtersOpen = true"
           @update:sort="value => update({ ...query, sort: value as MotoSort, page: 1 })"
         />
-        <CarsActiveFilters
+        <DirectoryFilterChips
           :chips="chips"
-          @remove="keys => update(motoQueryWithout(query, keys))"
+          @remove="chip => update(motoQueryWithout(query, chip.keys))"
           @clear="update(motoNormalizeQuery({ sort: query.sort }))"
         />
         <!-- Sin filtros puestos: volver a una búsqueda reciente. Arriba del contador (comp aprobado). -->

@@ -102,9 +102,17 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
             :aria-expanded="filtersOpen"
             data-testid="opportunity-filter-trigger"
             @click="openFilters"
-            >{{ t('filters')
-            }}<span v-if="filterChips.length"> ({{ filterChips.length }})</span></VBtn
+            >{{
+              filterChips.length ? `${t('filters')} (${filterChips.length})` : t('filters')
+            }}</VBtn
           >
+          <!-- La IA a la vista en la barra; la tarjeta va después de la primera oportunidad. -->
+          <AssistantCta
+            v-if="smAndDown"
+            :topic="assistantTopic"
+            :filters="filterChips.map(chip => chip.label)"
+            compact
+          />
           <VBtn
             v-if="smAndDown"
             icon="mdi-share-variant-outline"
@@ -129,13 +137,11 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
           />
         </div>
         <DirectoryFilterChips
-          v-if="filterChips.length"
           class="opportunities__chips"
           :chips="filterChips"
           :group-label="t('activeFilters')"
           :clear-label="t('clearFilters')"
           :remove-label="name => t('remove', { name })"
-          :more-label="n => t('foldedFilters', { n })"
           @remove="chip => removeFilter(chip.key)"
           @clear="clearFilters"
         />

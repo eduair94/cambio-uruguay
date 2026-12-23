@@ -41,7 +41,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 
     <!-- Los tres tipos a un toque: es la primera pregunta de quien llega («¿tractor o cortadora?»),
          y en el celular el panel de filtros es un cajón cerrado. -->
-    <div class="d-flex flex-wrap ga-2 mb-6 cu-actions" data-testid="cc-kinds">
+    <div class="cc-kinds d-flex flex-wrap ga-2 mb-6 cu-actions" data-testid="cc-kinds">
       <VBtn
         v-for="kind in CORTACESPED_KINDS"
         :key="kind"
@@ -59,7 +59,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 
     <!-- El precio típico de cada tipo y motor: la mediana de lo que se pide, con su rango del medio.
          Sale del resumen de la corrida (sólo filas publicadas, nuevo y usado nunca mezclados). -->
-    <section v-if="summaryTiles.length" class="mb-8" aria-labelledby="cc-precios">
+    <section v-if="summaryTiles.length" class="mb-4 mb-sm-8" aria-labelledby="cc-precios">
       <h2 id="cc-precios" class="cc-section-title">Cuánto se pide hoy por cada tipo</h2>
       <div id="cc-tiles" class="cc-tiles" :class="{ 'is-folded': !tilesOpen }">
         <VBtn
@@ -151,9 +151,9 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           @open="filtersOpen = true"
           @update:sort="value => update({ ...query, orden: value as CortacespedSort, pagina: 1 })"
         />
-        <CarsActiveFilters
+        <DirectoryFilterChips
           :chips="chips"
-          @remove="keys => update(cortacespedQueryWithout(query, keys))"
+          @remove="chip => update(cortacespedQueryWithout(query, chip.keys))"
           @clear="update(cortacespedNormalizeQuery({ orden: query.orden }))"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
@@ -180,7 +180,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
             @update:model-value="value => update({ ...query, orden: value, pagina: 1 })"
           />
         </div>
-        <p class="price-note">
+        <p class="price-note" :class="{ 'price-note--list': !sortNote }">
           El filtro de precio va en dólares: es la única escala en la que un aviso en pesos y uno en
           dólares se pueden comparar. Cada aviso se muestra en su propia moneda.
           <template v-if="sortNote">{{ sortNote }}</template>
@@ -735,7 +735,14 @@ useHead(() => ({
 }
 @media (max-width: 599px) {
   .cc-tiles.is-folded > :nth-child(n + 3),
-  .price-note--tiles.is-folded {
+  .price-note--tiles.is-folded,
+  /* El H1, los botones y los filtros puestos ya lo dicen; el panel dice que el precio va en USD. */
+  .results-kind,
+  .price-note--list {
+    display: none;
+  }
+  /* Sin ícono, los tres tipos entran en un renglón. */
+  .cc-kinds :deep(.v-btn__prepend) {
     display: none;
   }
   .cc-tiles__more {

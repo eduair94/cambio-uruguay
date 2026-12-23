@@ -77,9 +77,9 @@
           @open="filtersOpen = true"
           @update:sort="value => update({ ...query, sort: value as CarSort, page: 1 })"
         />
-        <CarsActiveFilters
+        <DirectoryFilterChips
           :chips="filterChips"
-          @remove="keys => update(carsQueryWithout(query, keys))"
+          @remove="chip => update(carsQueryWithout(query, chip.keys))"
           @clear="update(normalizeCarsQuery({ sort: query.sort }))"
         />
         <!-- Sin filtros puestos: volver a una búsqueda reciente con un toque. Arriba del contador,

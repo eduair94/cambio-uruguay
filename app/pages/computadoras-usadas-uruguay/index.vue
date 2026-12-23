@@ -146,9 +146,9 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           @open="filtersOpen = true"
           @update:sort="value => update({ ...query, orden: value as ComputerSort, pagina: 1 })"
         />
-        <CarsActiveFilters
+        <DirectoryFilterChips
           :chips="chips"
-          @remove="keys => update(computerQueryWithout(query, keys))"
+          @remove="chip => update(computerQueryWithout(query, chip.keys))"
           @clear="update(computerNormalizeQuery({ orden: query.orden }))"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">

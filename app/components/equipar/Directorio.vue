@@ -45,9 +45,9 @@
             value => emit('update', { ...query, orden: value as EquiparProductosSort, page: 1 })
           "
         />
-        <EquiparActiveFilters
+        <DirectoryFilterChips
           :chips="chips"
-          @remove="keys => emit('remove', keys)"
+          @remove="chip => emit('remove', chip.keys)"
           @clear="emit('clear')"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">

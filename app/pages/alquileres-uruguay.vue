@@ -129,13 +129,11 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           </VMenu>
         </div>
         <DirectoryFilterChips
-          v-if="filterChips.length"
           class="rentals-chips"
           :chips="filterChips"
           :group-label="t('activeFilters')"
           :clear-label="t('reset')"
           :remove-label="name => t('remove', { name })"
-          :more-label="n => t('moreFilters', { n })"
           @remove="chip => removeFilter(chip.keys)"
           @clear="clearFilters"
         />

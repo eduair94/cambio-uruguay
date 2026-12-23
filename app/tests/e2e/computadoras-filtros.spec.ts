@@ -233,7 +233,7 @@ test('several options per filter, the card of a notebook and the performance sor
   const results = page.locator('#pc-resultados')
   // The desktop column applies by itself (composables/useLiveFilters.ts): no «Aplicar» to press.
   await expect(page.locator('[data-testid="car-filters-apply"]:visible')).toHaveCount(0)
-  const chips = page.getByTestId('car-active-filters')
+  const chips = page.getByTestId('active-filters')
 
   // Two brands at once: either of them.
   await openSelect(page, 'filtro-marca-equipo')
@@ -263,7 +263,7 @@ test('several options per filter, the card of a notebook and the performance sor
   await shot(page, 'desktop-brands-and-card')
 
   // Without the brands, the same card on a notebook and on a desktop PC.
-  await page.getByTestId('car-active-clear').click()
+  await page.getByTestId('active-filters-clear').click()
   await expect(results).toContainText('6 avisos')
   await gpu.locator('input:not([type="hidden"])').fill('rtx')
   await pickOption(page, /RTX 5050 \(2\)/)
@@ -297,7 +297,7 @@ test('several options per filter, the card of a notebook and the performance sor
   await shot(page, 'desktop-narrow-card-field')
 
   // Best to worst by the index of each advert; the one without an index stays, at the end.
-  await page.getByTestId('car-active-clear').click()
+  await page.getByTestId('active-filters-clear').click()
   await expect(results).toContainText('6 avisos')
   const sort = page.locator('.sort-select:visible')
   await sort.locator('.v-field__append-inner').click()
@@ -348,7 +348,7 @@ test('on a phone the panel takes several options without widening the screen', a
   await expect(page).toHaveURL(/tipo=notebook(?:,|%2C)desktop/)
   await expect(page).toHaveURL(/marcaEquipo=HP(?:,|%2C)Lenovo/)
   await expect(page.locator('#pc-resultados')).toContainText('4 avisos')
-  await expect(page.getByTestId('car-active-filters')).toContainText('Notebook o PC de escritorio')
+  await expect(page.getByTestId('active-filters')).toContainText('Notebook o PC de escritorio')
   await expectNoSidewaysScroll(page)
   await shot(page, 'phone-results')
 })
