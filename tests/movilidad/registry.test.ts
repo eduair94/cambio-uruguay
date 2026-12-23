@@ -344,6 +344,13 @@ describe("bicicleta: los accesorios que nombran la bici a la que van (4/11/2026)
     // 5/12/2026: las piezas de MercadoLibre que encabezaban «más baratas» cuando las bicis de
     // Facebook leídas en pesos dejaron de hacerlo. Abren el título con una pieza que la lista no tenía.
     "Frenos Disco Hidráulicos Zoom Hb-100 Mtb Ebike 2-pistón",
+    // 23/12/2026: lo que quedaba arriba de «más baratas» sin los avisos de precio simbólico.
+    "Placas Disco Bucklos 25pc Mtb Bicicleta Ebike Bicicleta",
+    "Placas Freno Bicicleta Metal Sinterizado 25 Pares Mtb Ebike",
+    "Poste Sillín Hidráulico Dropper Coomeng 31.6mm Mtb E-bike",
+    // El precio de una rifa es el del número, no el del vehículo.
+    "Bicicleta eléctrica (rifa)",
+    "Monopatín eléctrico (rifa)",
     "Rotor Disco Freno Bicicleta Dyisland 180mm Mtb E-bike",
     "Plato Cadena Fomtor 104 Bcd 44t Mtb/bicicleta Ebike",
     "Juego Guardabarros Bicicleta Rbrl Mtb E-bike 27.5/29",

@@ -63,6 +63,15 @@ describe('equiparProductosNormalize', () => {
     })
   })
 
+  it('the doubtful prices are a filter: in the URL, as a chip, and removable', () => {
+    const query = equiparProductosNormalize({ precio: 'dudoso' })
+    expect(equiparProductosParams(query)).toEqual({ precio: 'dudoso' })
+    expect(equiparProductosFiltered(query)).toBe(true)
+    expect(equiparProductosChips(query).map(chip => chip.label)).toEqual(['Precio dudoso'])
+    expect(equiparProductosWithout(query, ['precio'])).toEqual(equiparProductosNormalize({}))
+    expect(equiparProductosFiltered(equiparProductosNormalize({}))).toBe(false)
+  })
+
   it('rejects what it does not know and clamps the page', () => {
     const query = equiparProductosNormalize({
       categoria: 'heladera',

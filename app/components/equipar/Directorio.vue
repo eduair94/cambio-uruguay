@@ -56,13 +56,22 @@
           <div class="eq-toolbar__title d-flex flex-wrap align-center gc-4 gr-0">
             <h2 :id="anchorId" class="cu-block-title mb-0 eq-anchor">
               {{ data ? `${data.total.toLocaleString('es-UY')} avisos` : 'Avisos' }}
-              <span v-if="data?.suspect" class="text-caption text-medium-emphasis eq-suspect">
-                (+{{ data.suspect }} con precio dudoso, fuera de la lista)
-              </span>
             </h2>
             <DirectoryCoverageLink :anchor="coverageAnchor" @open="coverageOpen = true">
               Fuentes y cobertura
             </DirectoryCoverageLink>
+            <!-- Los que publican «$ 1» o un precio muy por debajo de los parecidos no se mezclan con
+                 el resto: se miran aparte, cada uno con su etiqueta. -->
+            <VBtn
+              v-if="doubtfulToggle"
+              variant="text"
+              size="small"
+              class="cu-btn-flush"
+              data-testid="equipar-doubtful-toggle"
+              @click="emit('update', { ...query, precio: doubtfulToggle.precio, page: 1 })"
+            >
+              {{ doubtfulToggle.label }}
+            </VBtn>
           </div>
           <!-- Guardados y orden juntos, a la derecha del título (y debajo cuando no entran). -->
           <div class="d-flex align-center ga-2">
@@ -90,8 +99,19 @@
         <VAlert v-if="error" type="warning" variant="outlined" class="mb-4">
           {{ UPDATING_NOTE }}
         </VAlert>
+        <VAlert
+          v-if="query.precio === 'dudoso' && data?.items.length"
+          type="info"
+          variant="tonal"
+          density="compact"
+          class="mb-4"
+        >
+          Estos avisos publican un precio que no se puede tomar como tal: «$ 1» en vez del real, o
+          un monto muy por debajo de los parecidos. No entran en la lista, en los filtros ni en las
+          medianas. Preguntale al vendedor cuánto pide antes de ir.
+        </VAlert>
         <EmptyResults
-          v-else-if="data && !data.items.length"
+          v-if="!error && data && !data.items.length"
           :art="vertical === 'movilidad' ? 'busqueda' : 'casa'"
           :title="
             chips.length ? 'Ningún aviso con estos filtros' : 'No hay avisos publicados ahora'
@@ -298,7 +318,7 @@ const coverageNotes = computed(() => {
   } else if (props.chips.length) {
     notes.push('Las cifras cuentan sólo los avisos que cumplen los filtros puestos.')
   }
-  const suspect = props.data?.suspect ?? 0
+  const suspect = props.query.precio ? 0 : (props.data?.suspect ?? 0)
   if (suspect === 1) {
     notes.push('Un aviso con precio dudoso quedó fuera de la lista.')
   } else if (suspect > 1) {
@@ -307,6 +327,18 @@ const coverageNotes = computed(() => {
     )
   }
   return notes
+})
+
+/** Pasar a los avisos apartados por su precio, y volver. Sin ninguno apartado no hay botón. */
+const doubtfulToggle = computed<{ precio?: 'dudoso'; label: string } | null>(() => {
+  if (props.query.precio) return { label: 'Volver a la lista' }
+  const suspect = props.data?.suspect ?? 0
+  if (!suspect) return null
+  const label =
+    suspect === 1
+      ? 'Ver el aviso con precio dudoso'
+      : `Ver ${suspect.toLocaleString('es-UY')} con precio dudoso`
+  return { precio: 'dudoso', label }
 })
 
 const filtersOpen = ref(false)
@@ -441,9 +473,5 @@ const review = useDirectoryReview<EquiparProductoPublic>({
 .eq-anchor {
   /* The site bar is fixed (65 px): without this the list heading hides right after paginating. */
   scroll-margin-top: 84px;
-}
-.eq-suspect {
-  font-weight: 400;
-  display: inline-block;
 }
 </style>

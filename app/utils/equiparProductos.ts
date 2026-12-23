@@ -137,6 +137,8 @@ export interface EquiparListingDoc {
   location: string | null
   freeShipping: boolean | null
   suspect: boolean
+  /** Por qué se dudó del precio (classes/equipar/bands.ts). */
+  priceFlag?: EquiparPriceFlag | null
   /** Facebook dijo pesos y el monto sólo cierra en dólares (classes/retail/fbCurrency.ts). */
   currencyInferred?: boolean
   observedAt: string
@@ -182,7 +184,31 @@ export interface EquiparProductoPublic {
   /** Sólo cuando es cierto: Facebook dijo pesos y el monto sólo cierra en dólares, así que el precio
    * está en dólares por deducción (classes/retail/fbCurrency.ts) y la tarjeta lo dice. */
   currencyInferred?: true
+  /** Sólo en un aviso cuyo precio no se puede tomar como tal: está fuera de la lista y la tarjeta lo dice. */
+  priceFlag?: EquiparPriceFlag
 }
+
+/**
+ * Por qué un precio quedó fuera de la lista (classes/equipar/bands.ts): `simbolico`, el vendedor no
+ * puso un precio («$ 1», «$ 11.111»); `bajo`, está muy por debajo de los avisos parecidos.
+ */
+export type EquiparPriceFlag = 'simbolico' | 'bajo'
+
+export const EQUIPAR_PRICE_FLAGS: Readonly<
+  Record<EquiparPriceFlag, { label: string; note: string }>
+> = {
+  simbolico: {
+    label: 'Precio simbólico',
+    note: 'No es el precio real: preguntale al vendedor cuánto pide',
+  },
+  bajo: {
+    label: 'Precio dudoso',
+    note: 'Muy por debajo de los avisos parecidos: confirmalo antes de ir',
+  },
+}
+
+export const isEquiparPriceFlag = (value: unknown): value is EquiparPriceFlag =>
+  value === 'simbolico' || value === 'bajo'
 
 /** La aclaración que acompaña a un precio cuya moneda se dedujo del monto. */
 export const EQUIPAR_CURRENCY_INFERRED_NOTE =
@@ -258,6 +284,8 @@ export interface EquiparProductosQuery {
   q: string
   orden: EquiparProductosSort
   page: number
+  /** Sólo los avisos que quedaron fuera de la lista por su precio. Ausente en la lista normal. */
+  precio?: 'dudoso'
   /** Sólo con la vertical de movilidad: los filtros por ficha técnica. Ausente en equipar. */
   ficha?: MovilidadFichaQuery
   /** Sólo equipar con una categoría con ficha (heladera, lavarropas, tv, aire): sus filtros. */
@@ -339,6 +367,7 @@ export function equiparProductosNormalize(
     orden: sorts.includes(orden) ? (orden as EquiparProductosSort) : 'precio_asc',
     page: directoryPage(raw.page),
   }
+  if (text(raw.precio) === 'dudoso') query.precio = 'dudoso'
   if (vertical === 'movilidad') query.ficha = monopatinFichaNormalize(raw, query.categoria)
   if (vertical === 'equipar') {
     const eqficha = equiparFichaNormalize(raw, query.categoria)
@@ -359,6 +388,7 @@ export function equiparProductosParams(query: EquiparProductosQuery): Record<str
   if (query.precioMin !== null) params.precioMin = String(query.precioMin)
   if (query.precioMax !== null) params.precioMax = String(query.precioMax)
   if (query.q) params.q = query.q
+  if (query.precio) params.precio = query.precio
   if (query.orden !== 'precio_asc') params.orden = query.orden
   if (query.page > 1) params.page = String(query.page)
   return { ...params, ...monopatinFichaParams(query.ficha), ...equiparFichaParams(query.eqficha) }
@@ -373,6 +403,7 @@ const EQUIPAR_FILTER_KEYS: ReadonlyArray<keyof EquiparProductosQuery> = [
   'marca',
   'precioMin',
   'precioMax',
+  'precio',
   'q',
 ]
 
@@ -386,7 +417,7 @@ export function equiparProductosFiltered(
   return EQUIPAR_FILTER_KEYS.some(key => {
     if (ignore.includes(key)) return false
     const value = query[key]
-    return value !== '' && value !== null
+    return value !== undefined && value !== '' && value !== null
   })
 }
 
@@ -423,6 +454,7 @@ export function equiparProductosWithout(
     if (key === 'precioMin' || key === 'precioMax') next[key] = null
     else if (key === 'orden') next.orden = 'precio_asc'
     else if (key === 'page') next.page = 1
+    else if (key === 'precio') delete next.precio
     else next[key] = ''
     // A variant only means something inside its category.
     if (key === 'categoria') next.variante = ''
@@ -501,6 +533,7 @@ export function equiparProductosChips(
       keys: ['precioMax'],
     })
   }
+  if (query.precio) chips.push({ key: 'precio', label: 'Precio dudoso', keys: ['precio'] })
   if (query.ficha) chips.push(...fichaChips(query.ficha))
   if (query.eqficha)
     chips.push(

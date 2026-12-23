@@ -31,6 +31,13 @@
         <span v-if="!hideCategory" class="cu-listing-card__pill cu-listing-card__pill--plain">{{
           producto.categoryLabel
         }}</span>
+        <span
+          v-if="priceFlag"
+          class="cu-listing-card__tag cu-listing-card__tag--flag"
+          data-testid="equipar-price-flag"
+        >
+          {{ priceFlag.label }}
+        </span>
       </div>
       <!-- Con `quickView`, tocar la tarjeta (el título la cubre) abre la vista rápida; la ficha se
            abre desde ahí (9/12/2026). Ctrl, Cmd o el botón del medio siguen yendo al enlace. -->
@@ -48,6 +55,9 @@
         <span v-if="producto.currency === 'USD'" class="eq-card__approx">
           (≈ {{ equiparMoneyNbsp(producto.priceUyu) }})
         </span>
+      </p>
+      <p v-if="priceFlag" class="cu-listing-card__meta cu-listing-card__meta--product">
+        {{ priceFlag.note }}
       </p>
       <!-- Marketplace dice pesos por defecto: cuando el monto sólo cierra en dólares el backend lo
            lee en dólares (classes/retail/fbCurrency.ts) y la tarjeta no lo esconde. -->
@@ -113,6 +123,7 @@ import { movilidadModelPath } from '~/utils/movilidadModelos'
 import { equiparCategoryIcon, equiparSeenDate, equiparSourceLine } from '~/utils/equiparQuickView'
 import {
   EQUIPAR_CURRENCY_INFERRED_NOTE,
+  EQUIPAR_PRICE_FLAGS,
   EQUIPAR_SOURCE_LABELS,
   equiparMoneyNbsp,
   equiparProductoPrecio,
@@ -136,6 +147,9 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ toggle: [producto: EquiparProductoPublic]; 'quick-view': [] }>()
 
+const priceFlag = computed(() =>
+  props.producto.priceFlag ? EQUIPAR_PRICE_FLAGS[props.producto.priceFlag] : null
+)
 const sourceLabel = computed(() => EQUIPAR_SOURCE_LABELS[props.producto.source])
 const sourceLine = computed(() => equiparSourceLine(props.producto))
 const facts = computed(() =>

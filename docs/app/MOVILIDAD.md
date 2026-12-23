@@ -284,7 +284,8 @@ ayer no se vio HOY. Ver [PRICEWATCH.md](PRICEWATCH.md).
   (`EquiparListingRow`) y el tipo es el mismo a propósito: `buildEquiparListings` devuelve esa fila
   sea cual sea el registro inyectado, así que declarar una paralela sólo habilitaría que las dos
   deriven. La COLECCIÓN es aparte porque un monopatín no puede aparecer en el directorio de equipar
-  la casa. Las filas `suspect` se guardan (para poder publicar el conteo) y **nunca se sirven**;
+  la casa. Las filas `suspect` se guardan y **nunca se mezclan con la lista**: se ven
+  aparte con `?precio=dudoso`, cada una con su `priceFlag` (EQUIPAR.md, «Precio simbólico y precio dudoso»);
   poda a 30 días con el mismo corte de equipar (`equiparListingPruneCutoff`). Las escriben las dos
   corridas, la diaria y la horaria, con el `observedAt` que cada aviso realmente tiene.
 - `pricewatchoffers` (compartida con equipar/sillas, vertical `movilidad`; ver

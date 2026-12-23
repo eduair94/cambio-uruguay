@@ -41,6 +41,8 @@ const ProductosVidaListingSchema = new Schema(
     location: { type: String, default: null },
     freeShipping: { type: Boolean, default: null },
     suspect: { type: Boolean, default: false },
+    // Por qué se dudó del precio: "simbolico" o "bajo" (classes/equipar/bands.ts).
+    priceFlag: { type: String, default: null },
     observedAt: { type: String, required: true },
     firstSeen: { type: String, required: true },
     lastSeen: { type: String, required: true },

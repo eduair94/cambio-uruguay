@@ -98,6 +98,22 @@ describe('equiparProductoPublic', () => {
     expect(photo('https://http2.mlstatic.com/D_1.jpg')).toBe('https://http2.mlstatic.com/D_1.jpg')
   })
 
+  it('says why a price was doubted, and only with a flag it knows', () => {
+    expect(equiparProductoPublic({ listingId: 'fb:4', priceFlag: 'simbolico' }).priceFlag).toBe(
+      'simbolico'
+    )
+    expect('priceFlag' in equiparProductoPublic({ listingId: 'fb:5', priceFlag: null })).toBe(false)
+    expect(EQUIPAR_PRODUCTOS_PROJECTION.priceFlag).toBe(1)
+  })
+
+  it('never mixes a doubted price with the list: on its own, or not at all', () => {
+    const match = (raw: Record<string, unknown>) =>
+      equiparProductosMatch(equiparProductosNormalize(raw), '2026-12-19')
+    expect(match({}).suspect).toBe(false)
+    expect(match({ precio: 'cualquiera' }).suspect).toBe(false)
+    expect(match({ precio: 'dudoso' }).suspect).toBe(true)
+  })
+
   it('publishes a deduced currency only when it is true, so the card can say it', () => {
     expect(
       equiparProductoPublic({ listingId: 'fb:2', currencyInferred: true }).currencyInferred

@@ -1,6 +1,7 @@
 import { equiparFichaStrip } from '~/utils/equiparFicha'
 import {
   EQUIPAR_CURRENCY_INFERRED_NOTE,
+  EQUIPAR_PRICE_FLAGS,
   EQUIPAR_SOURCE_LABELS,
   equiparMoneyNbsp,
   equiparProductoPrecio,
@@ -54,6 +55,7 @@ export function equiparSourceLine(producto: EquiparProductoPublic): string {
 
 function equiparPriceNote(producto: EquiparProductoPublic): string | null {
   const parts: string[] = []
+  if (producto.priceFlag) parts.push(EQUIPAR_PRICE_FLAGS[producto.priceFlag].note)
   if (producto.currency === 'USD') parts.push(`≈ ${equiparMoneyNbsp(producto.priceUyu)}`)
   if (producto.currencyInferred) parts.push(EQUIPAR_CURRENCY_INFERRED_NOTE)
   if (producto.listPrice && producto.listPrice > producto.price)

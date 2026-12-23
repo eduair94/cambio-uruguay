@@ -103,7 +103,7 @@ const PIEZA_ABRE_EL_TITULO =
   /^(pantalla|panel|display|palanca|maneta|manija|pastilla|pastillas|faro|faros|sprocket|pinon|corona|biela|bielas|bolso|bolsa|mochila|canasto|canasta|llanta|llantas|camara|camaras|cubierta|cubiertas|neumatico|neumaticos|rueda|ruedas|guardabarro|guardabarros|cargador|cargadores|bateria|baterias|celda|celdas|controlador|acelerador|puno|punos|manubrio|asiento|sillin|portaequipaje|parrilla|soporte|funda|espejo|espejos|timbre|bocina|candado|bomba|inflador|motor|eje|rodamiento|tornillo|cable|cables|conector|velocimetro|odometro|casco|cascos|guantes|chaleco|alarma|gps|protector|cubre|adaptador|valvula|repuesto|repuestos|juego|proteccion|rotor|rotores|disco|discos|freno|frenos|plato|platos|amortiguador|amortiguadores|horquilla)\b/;
 
 const MONOPATIN_EXCLUDE_WORDS =
-  /\b(bateria|baterias|cargador|cargadores|casco|cascos|cubierta|cubiertas|neumatico|neumaticos|camara( de aire)?|conversion|convertir|kit|accesorio|accesorios|moto|motos|motoneta|ciclomotor|triciclo|triciclos|cuatriciclo|cuatriciclos|yumbo|homologad\w*|empadronable|matricula|hoverboard|guante|guantes)\b/;
+  /\b(bateria|baterias|cargador|cargadores|casco|cascos|cubierta|cubiertas|neumatico|neumaticos|camara( de aire)?|conversion|convertir|kit|accesorio|accesorios|moto|motos|motoneta|ciclomotor|triciclo|triciclos|cuatriciclo|cuatriciclos|yumbo|homologad\w*|rifa|rifas|sorteo|empadronable|matricula|hoverboard|guante|guantes)\b/;
 
 /** `"bicicleta electrica"`/`"bicicletas electricas"`, `"bici electrica"`, `"e-bike"`/`"ebike"`. Never
  * a bare "bicicleta": a normal pedal bike is not this category, and Loop's own catalogue tags a plain
@@ -129,7 +129,7 @@ const BICICLETA_INCLUDE = /\b(bicicletas? electric[oa]s?|bici electric[oa]|e-?bi
  * bare and stays.
  */
 const BICICLETA_EXCLUDE_WORDS =
-  /\b(bateria|baterias|cargador|cargadores|casco|cascos|cubierta|cubiertas|neumatico|neumaticos|camara( de aire)?|conversion|convertidor|convertir|kit|accesorio|accesorios|triciclo|triciclos|cuatriciclo|cuatriciclos|lubricante)\b/;
+  /\b(bateria|baterias|cargador|cargadores|casco|cascos|cubierta|cubiertas|neumatico|neumaticos|camara( de aire)?|conversion|convertidor|convertir|kit|accesorio|accesorios|triciclo|triciclos|cuatriciclo|cuatriciclos|lubricante|rifa|rifas|sorteo)\b/;
 
 /** Explicit power/speed language, or an unambiguous off-road/dual-motor claim. Kept as `match` (a
  * plain regex over the title), not `numeric`, because `EquiparUnit` has no watts/km-per-hour unit and
@@ -161,7 +161,8 @@ const JUEGO_DE_PIEZAS =
  *   * "para / compatible con / apto para" + la palabra bici: "Set De Frenos Hidráulicos A Disco Para
  *     Bicicleta Eléctrica", "Cesto E-bike Retroceso Compatible Con Todas Las Bicicletas". Una bici es
  *     "para adultos" o "para niños", nunca "para bicicleta";
- *   * un accesorio que abre el título y no está en {@link PIEZA_ABRE_EL_TITULO} (luz, cadena, cesto,
+ *   * un accesorio que abre el título y no está en {@link PIEZA_ABRE_EL_TITULO} (luz, placas de freno,
+ *     poste de asiento, cadena, cesto,
  *     portabicicletas, camiseta, remolque, medidor, indicador, conmutador, "set", "1 par"), o una marca
  *     seguida de la pieza ("Jadeshay Bike Acelerador 36v", "Bafang Pantalla De Bicicleta Electrica");
  *   * un sustantivo de accesorio de las importaciones en inglés ("E-bike Headlight", "Bike Handlebar
@@ -178,7 +179,7 @@ const JUEGO_DE_PIEZAS =
  * por eso "luz", "canasto" y "cesta" sólo cuentan si ABREN el título.
  */
 const BICI_ACCESORIO =
-  /\b(?:para|compatibles? con|apto para)\s+(?:(?:tu|la|su|el|una|todas las|\d+)\s+)?(?:bicicletas?|bicis?|e-?bikes?|ebikes?|bicycles?|cadena)\b|^(?:luz|luces|cadena|cadenas|cesta|cesto|portabicicletas?|porta ?bicis?|camiseta|remolque|medidor|indicador|conmutador|set|chip|1 par)\b|^\S+ (?:bike |e-?bike )?(?:acelerador|pantalla|display|controlador|cargador|bateria)\b|^(?!bicicletas?\b|bicis?\b).*\b(?:headlights?|headlamp|taillights?|holder|bracket|stabilizer|hitch|apparel|empunaduras?)\b|\b(?:portabicicletas?|camiseta|deslimitador|speedbox)\b|\b(?:cambio|cambia|permuto|permuta) por (?:una? )?(?:bici|bicicleta) electric/;
+  /\b(?:para|compatibles? con|apto para)\s+(?:(?:tu|la|su|el|una|todas las|\d+)\s+)?(?:bicicletas?|bicis?|e-?bikes?|ebikes?|bicycles?|cadena)\b|^(?:luz|luces|placas?|poste|cadena|cadenas|cesta|cesto|portabicicletas?|porta ?bicis?|camiseta|remolque|medidor|indicador|conmutador|set|chip|1 par)\b|^\S+ (?:bike |e-?bike )?(?:acelerador|pantalla|display|controlador|cargador|bateria)\b|^(?!bicicletas?\b|bicis?\b).*\b(?:headlights?|headlamp|taillights?|holder|bracket|stabilizer|hitch|apparel|empunaduras?)\b|\b(?:portabicicletas?|camiseta|deslimitador|speedbox)\b|\b(?:cambio|cambia|permuto|permuta) por (?:una? )?(?:bici|bicicleta) electric/;
 
 /** Las dos listas de palabras, cada una con las dos reglas de pieza. */
 const MONOPATIN_EXCLUDE = new RegExp(

@@ -21,6 +21,7 @@ import { MovilidadStoreSnapshotModel } from "../models/MovilidadStoreSnapshot";
 import type { RetailListing } from "../retail/types";
 import { equiparListingPruneCutoff, equiparListingUpsert } from "../equipar/store";
 import type { EquiparListingRow } from "../equipar/listings";
+import { settleStoredPriceFlags } from "../equipar/priceFlags";
 import { storeSnapshotBytes, storeSnapshotRows, STORE_SNAPSHOT_MAX_BYTES } from "../equipar/storeSnapshot";
 import type { EquiparItem } from "../equipar/types";
 import type { MovilidadMeta } from "./types";
@@ -147,6 +148,12 @@ export async function loadStoreSnapshot(): Promise<{ generatedAt: string; listin
     .lean()) as unknown as { generatedAt: string; listings?: RetailListing[] } | null;
   return row ? { generatedAt: row.generatedAt, listings: row.listings ?? [] } : null;
 }
+
+/** La marca final de precio bajo, sobre el directorio entero (classes/equipar/priceFlags.ts). */
+export const settleMovilidadPriceFlags = <T extends EquiparListingRow>(
+  rows: readonly T[],
+  today: string
+): Promise<{ rows: T[]; changed: number }> => settleStoredPriceFlags(MovilidadListingModel, rows, today);
 
 /** Upserts in batches, like equipar's — one bulkWrite with thousands of ops is a needless risk. */
 const LISTING_BATCH = 500;

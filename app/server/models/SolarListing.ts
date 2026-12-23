@@ -39,6 +39,8 @@ const SolarListingSchema = new Schema(
     department: { type: String, default: null },
     freeShipping: { type: Boolean, default: null },
     suspect: { type: Boolean, default: false },
+    // Por qué se dudó del precio: 'simbolico' o 'bajo' (classes/equipar/bands.ts).
+    priceFlag: { type: String, default: null },
     // Siempre false acá (no hay fuente de Facebook); viene en la fila compartida de equipar.
     currencyInferred: { type: Boolean, default: false },
     observedAt: { type: String, required: true },

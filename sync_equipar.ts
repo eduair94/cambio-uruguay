@@ -32,6 +32,7 @@ import {
   loadStoreSnapshot,
   saveEquiparCatalog,
   saveEquiparListings,
+  settleEquiparPriceFlags,
   repairEquiparListingsCurrency,
   repairEquiparListingsTitles,
   saveStoreSnapshot,
@@ -229,9 +230,19 @@ async function main(): Promise<void> {
       console.error("[equipar] no se pudieron leer las fichas técnicas; las filas se guardan sin ellas", error);
       rows = rows.map(withoutEmptyBrand);
     }
+    // La marca de precio simbólico o dudoso se decide contra el directorio entero: una corrida corta no
+    // tiene muestra para verla y desmarcaba lo que la diaria había marcado (classes/equipar/priceFlags.ts).
+    let reflagged = 0;
+    try {
+      const settled = await settleEquiparPriceFlags(rows, today);
+      rows = settled.rows;
+      reflagged = settled.changed;
+    } catch (error) {
+      console.error("[equipar] no se pudo revisar la marca de precio contra lo guardado", error);
+    }
     const saved = await saveEquiparListings(rows, today);
     console.log(
-      `[equipar] avisos: ${saved.written} escritos, ${saved.pruned} podados, ${built.rejected} rechazados por la banda, ${built.suspect} sospechosos`
+      `[equipar] avisos: ${saved.written} escritos, ${saved.pruned} podados, ${built.rejected} rechazados por la banda, ${rows.filter((row) => row.suspect).length} con precio dudoso, ${reflagged} guardados con la marca corregida`
     );
     // Saving unmarked the rows kept; the ones dropped get their verdict back, so a mark the photo
     // job failed to write (or wrote out of order) is repaired by this run (fbphotos/unavailable.ts).

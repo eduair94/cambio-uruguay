@@ -41,6 +41,8 @@ const EquiparListingSchema = new Schema(
     location: { type: String, default: null },
     freeShipping: { type: Boolean, default: null },
     suspect: { type: Boolean, default: false },
+    // Por qué se dudó del precio: "simbolico" o "bajo" (classes/equipar/bands.ts).
+    priceFlag: { type: String, default: null },
     // Moneda deducida del monto (classes/retail/fbCurrency.ts): la tarjeta lo dice.
     currencyInferred: { type: Boolean, default: false },
     observedAt: { type: String, required: true },
