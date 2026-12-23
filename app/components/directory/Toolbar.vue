@@ -1,5 +1,10 @@
 <template>
-  <div class="car-toolbar" :class="{ 'car-toolbar--phone': phoneOnly }" data-testid="car-toolbar">
+  <div
+    class="car-toolbar"
+    :class="{ 'car-toolbar--phone': phoneOnly }"
+    data-results-bar
+    data-testid="car-toolbar"
+  >
     <VBtn
       class="car-toolbar__filters"
       color="primary"

@@ -458,6 +458,7 @@ watch(
   },
   { deep: true }
 )
+useScrollToResults(() => JSON.stringify(armadoresQueryFromState(state)), 'directorio')
 const visibleLocal = computed(() => groups.value.local.slice(0, localLimit.value))
 const visibleCity = computed(() => groups.value.citywide.slice(0, cityLimit.value))
 const visibleNear = computed(() => groups.value.nearby.slice(0, nearLimit.value))

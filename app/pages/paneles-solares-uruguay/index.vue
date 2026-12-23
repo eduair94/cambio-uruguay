@@ -284,6 +284,7 @@ watch(
   },
   { deep: true }
 )
+useScrollToResults(() => JSON.stringify(solarQueryFromState(state)), 'directorio')
 const visible = computed(() => results.value.companies.slice(0, limit.value))
 
 // El cajón sólo existe en el celular: si la ventana crece con él abierto, la grilla ya está.
