@@ -1,0 +1,45 @@
+{
+  "slug": "parlamento-uy",
+  "status": "published",
+  "name": "Parlamento",
+  "url": "https://parlamento-uy.vercel.app/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Muestra la actividad de los 130 legisladores titulares con datos oficiales del Parlamento: asistencia, licencias, proyectos y pedidos de informes, uno por uno y por partido.",
+  "tagline": "con lo que hace cada legislador",
+  "howItWorks": [
+    {
+      "title": "Elegí un legislador",
+      "text": "Se busca por nombre, partido o departamento."
+    },
+    {
+      "title": "Abrí su ficha",
+      "text": "Asistencia, faltas, sesiones de licencia y proyectos presentados y aprobados."
+    },
+    {
+      "title": "Compará por partido",
+      "text": "Las tablas suman la actividad de cada bancada y cuentan qué organismos responden los pedidos."
+    }
+  ],
+  "features": [
+    "Diputados y Senado",
+    "Pedidos de informes respondidos por ministerio",
+    "Enlace a las sesiones en vivo"
+  ],
+  "audience": "Para quien quiere ver los datos del Parlamento sin leer planillas.",
+  "priceKind": null,
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web muestra datos oficiales del Parlamento de Uruguay, pero no dice quién la hace; llegó por un hilo de r/uruguay.",
+  "note": "No es un sitio oficial del Parlamento.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Parlamento",
+      "url": "https://parlamento-uy.vercel.app/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

@@ -1,0 +1,70 @@
+{
+  "slug": "enterate",
+  "status": "published",
+  "name": "Enterate",
+  "url": "https://enterate.com.uy/",
+  "platforms": [
+    "web",
+    "android",
+    "ios"
+  ],
+  "android": {
+    "id": "com.app.enterate"
+  },
+  "ios": {
+    "id": "6799496072"
+  },
+  "category": "dia-a-dia",
+  "summary": "Junta en un solo lugar las noticias, los eventos y los avisos de tu ciudad: portales de las intendencias, diarios locales, cuentas de Instagram y cortes de UTE y OSE.",
+  "tagline": "con las noticias de tu ciudad",
+  "howItWorks": [
+    {
+      "title": "Elegí tu ciudad",
+      "text": "Sirve para los 19 departamentos. La app deduce de qué ciudad es cada nota."
+    },
+    {
+      "title": "Mirá noticias, eventos o avisos",
+      "text": "Todo va ordenado por fecha, con la fuente a la vista y el enlace al original."
+    },
+    {
+      "title": "Guardá o marcá «Voy»",
+      "text": "Si vas a un evento, te avisa el día antes."
+    }
+  ],
+  "features": [
+    "Cortes programados de UTE y OSE",
+    "Alertas de INUMET",
+    "Comunicados de la intendencia, DGI, BPS y ministerios",
+    "Agenda con filtros de hoy, este fin de semana y gratis"
+  ],
+  "audience": "Para quien vive en el interior y hoy mira seis lugares para saber qué pasó.",
+  "price": "Gratis y sin cuenta para leer; hay planes pagos para negocios.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice «Hecho en Uruguay».",
+  "originSource": "https://enterate.com.uy/",
+  "faq": [
+    {
+      "q": "¿Es un servicio del Estado?",
+      "a": "No. Su ficha aclara que no tiene vínculo con ningún organismo público; muestra información que ellos publican."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de Enterate",
+      "url": "https://enterate.com.uy/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Fuentes y aviso legal",
+      "url": "https://enterate.com.uy/aviso-legal/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.app.enterate&hl=es&gl=UY",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

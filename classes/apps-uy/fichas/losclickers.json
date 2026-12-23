@@ -1,0 +1,45 @@
+{
+  "slug": "losclickers",
+  "status": "published",
+  "name": "losclickers",
+  "url": "https://www.losclickers.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "juegos",
+  "summary": "Juegos cortos de hacer clic para el navegador. En «Imperio del Mate» cebás hasta que el país entero tome de tu termo.",
+  "tagline": "con juegos de clic y mate",
+  "howItWorks": [
+    {
+      "title": "Elegí un juego",
+      "text": "Hay tres publicados y la web anuncia más."
+    },
+    {
+      "title": "Hacé clic",
+      "text": "En «Cultivo Nacional» cosechás y en «Aura Farming» juntás aura en la plaza."
+    },
+    {
+      "title": "Mirá el ranking",
+      "text": "Una tabla muestra los mejores puntajes."
+    }
+  ],
+  "features": [
+    "Tres juegos",
+    "Ranking compartido",
+    "Sin instalar nada"
+  ],
+  "audience": "Para pasar un rato sin aprender reglas.",
+  "priceKind": null,
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice «Hecho en Uruguay, a puro click».",
+  "originSource": "https://www.losclickers.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de losclickers",
+      "url": "https://www.losclickers.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

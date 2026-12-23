@@ -1,0 +1,56 @@
+{
+  "slug": "tulicencia",
+  "status": "published",
+  "name": "TuLicencia",
+  "url": "https://tulicencia.uy/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Simulacro gratis del examen teórico de la libreta de conducir, con más de 250 preguntas sacadas de la Guía Nacional de Conducción, para auto y moto.",
+  "tagline": "para practicar el teórico de la libreta",
+  "howItWorks": [
+    {
+      "title": "Elegí cómo practicar",
+      "text": "Un examen de prueba de 15 preguntas, el simulacro completo de 30 o un tema sin reloj."
+    },
+    {
+      "title": "Mirá en qué le erraste",
+      "text": "Al final te muestra tu respuesta y la correcta."
+    },
+    {
+      "title": "Andá al manual",
+      "text": "Cada error lleva a la página del manual oficial que lo explica."
+    }
+  ],
+  "features": [
+    "Las 68 señales con su significado",
+    "El manual oficial para leer y buscar",
+    "Sirve para las categorías A (auto) y G (moto)",
+    "Funciona en el navegador, sin instalar nada"
+  ],
+  "audience": "Para quien está por rendir el teórico en cualquier departamento.",
+  "price": "Gratis y sin registrarse.",
+  "priceKind": "gratis",
+  "publisher": "ELEM, según su web",
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web prepara el examen teórico de Uruguay y dice que la hizo ELEM; llegó por un hilo de r/uruguay.",
+  "faq": [
+    {
+      "q": "¿Es un sitio oficial?",
+      "a": "No. Su web aclara que es un proyecto independiente; para fechas y requisitos hay que consultar a la intendencia."
+    },
+    {
+      "q": "¿El examen es igual en todo el país?",
+      "a": "Sí. Según su web, el teórico es nacional y tiene el mismo temario en los 19 departamentos."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de TuLicencia",
+      "url": "https://tulicencia.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

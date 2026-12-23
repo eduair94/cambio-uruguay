@@ -1,0 +1,61 @@
+{
+  "slug": "vamoo",
+  "status": "published",
+  "name": "Vamoo",
+  "url": "https://vamoo.mioht.com/",
+  "platforms": [
+    "web",
+    "ios"
+  ],
+  "ios": {
+    "id": "6812533442"
+  },
+  "category": "transporte",
+  "summary": "App para iPhone con los ómnibus en vivo de Montevideo, el área metropolitana, Maldonado y Punta del Este, con viajes puerta a puerta y aviso de llegada. El mapa también se abre en la web.",
+  "tagline": "para saber cuándo llega el ómnibus",
+  "howItWorks": [
+    {
+      "title": "Elegí a dónde vas",
+      "text": "Buscás el destino y te guía caminando hasta la parada que te sirve."
+    },
+    {
+      "title": "Esperá con el aviso",
+      "text": "Ves cuántos minutos le faltan al ómnibus y te avisa cuando está llegando."
+    },
+    {
+      "title": "Seguí el recorrido",
+      "text": "Mirás el viaje parada por parada para saber dónde bajarte."
+    }
+  ],
+  "features": [
+    "Posición de los ómnibus en tiempo real",
+    "Paradas cercanas con los próximos arribos",
+    "Rutinas para el viaje de todos los días",
+    "Tarifa y recorridos comparados antes de salir"
+  ],
+  "audience": "Para quien viaja en ómnibus con un iPhone.",
+  "price": "Gratis, sin anuncios y sin cuenta, según su web; la ficha del App Store indica compras dentro de la app.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web cierra con «Hecho en Uruguay».",
+  "originSource": "https://vamoo.mioht.com/privacidad",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Vamoo",
+      "url": "https://vamoo.mioht.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Política de privacidad de Vamoo",
+      "url": "https://vamoo.mioht.com/privacidad",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en el App Store",
+      "url": "https://apps.apple.com/uy/app/id6812533442",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

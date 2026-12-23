@@ -1,0 +1,50 @@
+{
+  "slug": "queveruy",
+  "status": "published",
+  "name": "QuéVerUy",
+  "url": "https://quever.uy/",
+  "platforms": [
+    "web"
+  ],
+  "category": "salidas",
+  "summary": "Guía de cine y series en Uruguay que se arma con las calificaciones del público: qué hay en los cines, a qué hora y qué se puede ver en streaming.",
+  "tagline": "con cine y series puntuados por el público",
+  "howItWorks": [
+    {
+      "title": "Mirá la cartelera",
+      "text": "Cada película muestra dónde se da y su próxima función."
+    },
+    {
+      "title": "Leé la nota del público",
+      "text": "El puntaje sale de quienes ya la vieron."
+    },
+    {
+      "title": "Calificá lo que viste",
+      "text": "Tu nota ayuda a otros a elegir."
+    }
+  ],
+  "features": [
+    "Cines comerciales y salas culturales",
+    "Mapa de salas",
+    "Series y películas en streaming"
+  ],
+  "audience": "Para quien no sabe qué mirar y quiere una opinión de acá.",
+  "priceKind": null,
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web se define como un proyecto independiente con base en Maldonado, Uruguay.",
+  "originSource": "https://quever.uy/privacidad",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de QuéVerUy",
+      "url": "https://quever.uy/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Política de privacidad de QuéVerUy",
+      "url": "https://quever.uy/privacidad",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

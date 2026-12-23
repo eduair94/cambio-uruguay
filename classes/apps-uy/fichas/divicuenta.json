@@ -1,0 +1,62 @@
+{
+  "slug": "divicuenta",
+  "status": "published",
+  "name": "DiviCuenta",
+  "url": "https://www.divicuenta.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "plata",
+  "summary": "Divide la cuenta del restaurante con una foto del ticket: marcás quién consumió qué y calcula cuánto paga cada uno, con los descuentos y la propina.",
+  "tagline": "que divide la cuenta con una foto",
+  "howItWorks": [
+    {
+      "title": "Sacale una foto al ticket",
+      "text": "La app lee los platos y los precios."
+    },
+    {
+      "title": "Marcá quién consumió qué",
+      "text": "Lo que se compartió se reparte entre quienes lo pidieron."
+    },
+    {
+      "title": "Mandá el enlace",
+      "text": "Cada uno abre su parte y ve a quién transferirle, sin registrarse."
+    }
+  ],
+  "features": [
+    "Planillas para los gastos de un viaje o de la casa",
+    "Al cerrar, dice quién le transfiere cuánto a quién",
+    "Reparto en partes iguales o por ítems",
+    "Calculadoras de propina e IVA con tarjeta"
+  ],
+  "audience": "Para grupos que salen a comer, viajan juntos o comparten gastos.",
+  "price": "Dividir una cuenta es gratis y sin registrarse; los planes Básico y Pro cuestan $ 99 y $ 149 por mes.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos se rigen por las leyes de Uruguay, y su web cuenta que está enfocada en Uruguay.",
+  "originSource": "https://www.divicuenta.com/terminos",
+  "faq": [
+    {
+      "q": "¿La app mueve la plata?",
+      "a": "No. Dice cuánto pone cada uno y a quién; la transferencia la hace cada uno desde su banco."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de DiviCuenta",
+      "url": "https://www.divicuenta.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Quiénes somos",
+      "url": "https://www.divicuenta.com/quienes-somos",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de DiviCuenta",
+      "url": "https://www.divicuenta.com/terminos",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

@@ -1,0 +1,52 @@
+{
+  "slug": "x-unipersonal",
+  "status": "published",
+  "name": "X Unipersonal",
+  "url": "https://unipersonal.xbuilderlab.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "negocios",
+  "summary": "Ordena los impuestos de quien tiene una unipersonal: arma el calendario de DGI, BPS y Caja, lee las facturas en PDF y estima el IVA y el IRPF del bimestre.",
+  "tagline": "para los impuestos de tu unipersonal",
+  "howItWorks": [
+    {
+      "title": "Contá a qué te dedicás",
+      "text": "Con tu trabajo registrado, arma los vencimientos de cada mes."
+    },
+    {
+      "title": "Sumá tus facturas",
+      "text": "Subís el PDF o vinculás tu certificado para traer los comprobantes de la DGI."
+    },
+    {
+      "title": "Pagá a tiempo",
+      "text": "Avisa el día anterior y el mismo día, y te acompaña pantalla por pantalla en el sitio oficial."
+    }
+  ],
+  "features": [
+    "Guía para recién recibidos",
+    "Panel para gestores con varios clientes",
+    "Consulta y carga por WhatsApp",
+    "Exporta a Excel para el contador"
+  ],
+  "audience": "Para profesionales y unipersonales, y para quien les lleva las cuentas.",
+  "price": "Tiene prueba gratis sin tarjeta; después se paga por adelantado, sin renovación automática.",
+  "priceKind": "pago",
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web está hecha para quien trabaja por su cuenta dentro de Uruguay y habla de los organismos de Uruguay, pero no dice quién la hace; llegó por un hilo de r/uruguay.",
+  "note": "No reemplaza a un contador ni presenta declaraciones, como aclara su propia web.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de X Unipersonal",
+      "url": "https://unipersonal.xbuilderlab.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de X Unipersonal",
+      "url": "https://unipersonal.xbuilderlab.com/terminos",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "spliteo",
+  "status": "published",
+  "name": "Spliteo",
+  "url": "https://www.spliteo.app/es",
+  "platforms": [
+    "web",
+    "android",
+    "ios"
+  ],
+  "android": {
+    "id": "com.spliteo.app"
+  },
+  "ios": {
+    "id": "6760162399"
+  },
+  "category": "plata",
+  "summary": "Lleva los gastos compartidos de un grupo (un viaje, el alquiler, una salida) y dice quién le debe a quién. También sirve para seguir tus gastos personales.",
+  "tagline": "para gastos compartidos en grupo",
+  "howItWorks": [
+    {
+      "title": "Creá el grupo",
+      "text": "Invitás con un enlace por WhatsApp o sumás a alguien sólo por su nombre, sin que tenga cuenta."
+    },
+    {
+      "title": "Cargá los gastos",
+      "text": "Se reparten en partes iguales, por importe o por partes, y pueden pagar varios."
+    },
+    {
+      "title": "Saldá las cuentas",
+      "text": "La app muestra los saldos y cómo cerrar cuentas entre todos."
+    }
+  ],
+  "features": [
+    "Más de 100 monedas, sin conversiones obligatorias",
+    "Lectura de tickets con la cámara",
+    "Presupuesto y meta de ahorro personales",
+    "En español y en inglés"
+  ],
+  "audience": "Para quienes comparten casa, viajes o salidas.",
+  "price": "Gratis hasta seis grupos; Spliteo Premium es una suscripción mensual o anual.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su ficha de Google Play ubica en Uruguay a quien la publica.",
+  "originSource": "https://play.google.com/store/apps/details?id=com.spliteo.app&hl=es&gl=UY",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Spliteo",
+      "url": "https://www.spliteo.app/es",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.spliteo.app&hl=es&gl=UY",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

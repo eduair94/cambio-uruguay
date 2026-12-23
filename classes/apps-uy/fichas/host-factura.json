@@ -1,0 +1,58 @@
+{
+  "slug": "host-factura",
+  "status": "published",
+  "name": "Host Factura",
+  "url": "https://hostadmin.uy/host-factura",
+  "platforms": [
+    "web"
+  ],
+  "category": "negocios",
+  "summary": "Facturación electrónica para monotributistas, profesionales y pymes: e-Facturas, e-Tickets, notas de crédito y remitos desde el celular o la computadora.",
+  "tagline": "para emitir e-Facturas y e-Tickets",
+  "howItWorks": [
+    {
+      "title": "Juntá los requisitos",
+      "text": "RUT, certificado digital de la empresa y la numeración que autoriza la DGI."
+    },
+    {
+      "title": "Elegí el plan",
+      "text": "Va según cuántos comprobantes emitís por mes."
+    },
+    {
+      "title": "Emití",
+      "text": "El comprobante se manda desde la web y queda guardado con su estado."
+    }
+  ],
+  "features": [
+    "Facturas recurrentes que salen solas",
+    "Presupuestos que pasan a factura",
+    "Integración con Mercado Libre y WooCommerce",
+    "Conexión con Claude y ChatGPT"
+  ],
+  "audience": "Para quien empieza a facturar o quiere cambiar de proveedor.",
+  "price": "Desde $ 100 + IVA por mes, con dos comprobantes incluidos; el plan Básico cuesta $ 200 + IVA.",
+  "priceKind": "pago",
+  "publisher": "Host Admin SAS, según sus términos",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos dicen que la presta una sociedad constituida en Uruguay, con domicilio en Montevideo.",
+  "originSource": "https://hostadmin.uy/legal/terms-of-service",
+  "faq": [
+    {
+      "q": "¿Está habilitada por la DGI?",
+      "a": "Su web dice que figura en el Registro de Proveedores Habilitados de la DGI."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de Host Factura",
+      "url": "https://hostadmin.uy/host-factura",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de Host Factura",
+      "url": "https://hostadmin.uy/legal/terms-of-service",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

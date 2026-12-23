@@ -1,0 +1,64 @@
+{
+  "slug": "kongo",
+  "status": "published",
+  "name": "Kongo",
+  "url": "https://kongofit.com/",
+  "platforms": [
+    "android",
+    "ios"
+  ],
+  "android": {
+    "id": "com.kongofit.app"
+  },
+  "ios": {
+    "id": "6758111587"
+  },
+  "category": "deporte",
+  "summary": "Registro de entrenamientos para el gimnasio: anotás cada serie, ves lo que levantaste la última vez, mantenés la racha y competís con amigos.",
+  "tagline": "para anotar tus series en el gimnasio",
+  "howItWorks": [
+    {
+      "title": "Elegí la rutina",
+      "text": "Un programa de la app o una rutina propia, con más de 270 ejercicios."
+    },
+    {
+      "title": "Anotá cada serie",
+      "text": "La app muestra lo que hiciste la vez anterior para que lo superes."
+    },
+    {
+      "title": "Mantené la racha",
+      "text": "Elegís cuántos días por semana entrenás; los descansos no la cortan."
+    }
+  ],
+  "features": [
+    "Superseries, descendentes, cardio y EMOM",
+    "Tabla de posiciones con amigos",
+    "Funciona con Apple Watch",
+    "En español, inglés y portugués"
+  ],
+  "audience": "Para quien hace pesas y quiere ver su progreso.",
+  "price": "Gratis para registrar; Kongo Pro, opcional, cuesta USD 4,99 por mes o USD 24,99 por año.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos se rigen por las leyes de Uruguay.",
+  "originSource": "https://kongofit.com/terms/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Kongo",
+      "url": "https://kongofit.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de Kongo",
+      "url": "https://kongofit.com/terms/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en el App Store",
+      "url": "https://apps.apple.com/uy/app/id6758111587",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

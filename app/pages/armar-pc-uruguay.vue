@@ -258,6 +258,7 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
 </template>
 
 <script setup lang="ts">
+import { VSlider } from 'vuetify/components'
 import {
   COMPUTADORAS_PATH,
   COMPUTER_COMPONENTS_PATH,

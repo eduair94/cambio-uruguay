@@ -1,0 +1,51 @@
+{
+  "slug": "datadevs",
+  "status": "published",
+  "name": "DataDevs",
+  "url": "https://datadevs.app/",
+  "platforms": [
+    "web"
+  ],
+  "category": "herramientas",
+  "summary": "Sueldos de desarrolladores en dólares y opiniones sobre empresas de software, cargados por la comunidad de forma anónima, con calculadoras y un armador de CV.",
+  "tagline": "con sueldos de devs en dólares",
+  "howItWorks": [
+    {
+      "title": "Mirá los sueldos",
+      "text": "Por rol y experiencia, llevados a dólares con el tipo de cambio del BCU."
+    },
+    {
+      "title": "Leé sobre la empresa",
+      "text": "Las opiniones son anónimas y las escribe gente que trabajó ahí."
+    },
+    {
+      "title": "Usá las herramientas",
+      "text": "Sueldo líquido, dependencia contra contractor y CV en PDF."
+    }
+  ],
+  "features": [
+    "Datos sin vínculo con quien los carga",
+    "Más de 30 empresas",
+    "Calculadoras gratis y sin registro"
+  ],
+  "audience": "Para quien trabaja en software y está por negociar o cambiar de trabajo.",
+  "price": "Las herramientas son gratis; el acceso completo se paga una vez: USD 4,99 por siete días o USD 12,99 por tres meses.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos dicen que se opera desde Uruguay.",
+  "originSource": "https://datadevs.app/terminos",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de DataDevs",
+      "url": "https://datadevs.app/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de DataDevs",
+      "url": "https://datadevs.app/terminos",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

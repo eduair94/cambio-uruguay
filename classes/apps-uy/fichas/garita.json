@@ -1,0 +1,62 @@
+{
+  "slug": "garita",
+  "status": "published",
+  "name": "Garita",
+  "url": "https://garita.uy/",
+  "platforms": [
+    "web"
+  ],
+  "category": "transporte",
+  "summary": "Muestra en el navegador dónde viene cada ómnibus y cuánto le falta para tu parada, en vivo en nueve departamentos, y los horarios de los viajes entre ciudades.",
+  "tagline": "con los ómnibus en vivo, sin instalar nada",
+  "howItWorks": [
+    {
+      "title": "Abrí el mapa",
+      "text": "Entrás a garita.uy desde el celular. No hay que bajar nada de la tienda ni crear una cuenta."
+    },
+    {
+      "title": "Tocá tu garita",
+      "text": "El botón «¿Dónde estoy?» te ubica en la más cercana y te dice qué líneas vienen y en cuántos minutos."
+    },
+    {
+      "title": "Armá el viaje",
+      "text": "En «Cómo llegar» ponés origen y destino y te dice qué ómnibus tomar, dónde bajarte y dónde cambiar."
+    }
+  ],
+  "features": [
+    "Posición en vivo en Maldonado, Montevideo, Canelones, San José, Rivera, Colonia, Rocha, Paysandú y Salto",
+    "Una página por cada línea, con su recorrido",
+    "Horarios de los ómnibus entre ciudades y de las terminales",
+    "Funciona con lector de pantalla (VoiceOver y TalkBack)"
+  ],
+  "audience": "Para quien usa el ómnibus en el interior o en Montevideo y no quiere instalar otra app.",
+  "price": "Gratis y sin registrarte.",
+  "priceKind": "gratis",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que la hace un estudio de Maldonado, y sus términos se rigen por las leyes de Uruguay.",
+  "originSource": "https://garita.uy/acerca",
+  "faq": [
+    {
+      "q": "¿La puedo tener como app en el celular?",
+      "a": "Sí. Se instala desde el propio navegador, sin pasar por la tienda."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de Garita",
+      "url": "https://garita.uy/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Acerca de Garita",
+      "url": "https://garita.uy/acerca",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de Garita",
+      "url": "https://garita.uy/terminos",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

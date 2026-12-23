@@ -1,0 +1,44 @@
+{
+  "slug": "urudle",
+  "status": "published",
+  "name": "Urudle",
+  "url": "https://urudle.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "juegos",
+  "summary": "Juego diario al estilo Wordle con palabras uruguayas: tenés seis intentos para adivinar una de cinco letras.",
+  "tagline": "el Wordle con palabras uruguayas",
+  "howItWorks": [
+    {
+      "title": "Escribí una palabra",
+      "text": "Tiene que ser válida y de cinco letras."
+    },
+    {
+      "title": "Mirá los colores",
+      "text": "Dicen qué letras están y cuáles van en ese lugar."
+    },
+    {
+      "title": "Adiviná en seis",
+      "text": "Al otro día hay una nueva."
+    }
+  ],
+  "features": [
+    "Términos y expresiones de acá, como asado o playa",
+    "Una palabra por día",
+    "Se juega en el navegador"
+  ],
+  "audience": "Para el rato del mate.",
+  "priceKind": null,
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web usa palabras y expresiones de Uruguay, pero no dice quién la hace; llegó por un hilo de r/uruguay.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Urudle",
+      "url": "https://urudle.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

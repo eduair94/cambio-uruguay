@@ -1,0 +1,62 @@
+{
+  "slug": "encaja",
+  "status": "published",
+  "name": "EnCaja",
+  "url": "https://www.encaja.uy/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Calcula y genera los recibos de sueldo del personal doméstico, con aportes, aguinaldo, salario vacacional y licencia según las normas del BPS.",
+  "tagline": "con recibos para personal doméstico",
+  "howItWorks": [
+    {
+      "title": "Cargá los datos una vez",
+      "text": "Nombre, cédula, días y horarios de quien trabaja en tu casa."
+    },
+    {
+      "title": "Completá el mes",
+      "text": "Sólo si hubo cambios: horas extras, ausencias o días de licencia."
+    },
+    {
+      "title": "Descargá el recibo",
+      "text": "Sale en PDF, listo para firmar y entregar."
+    }
+  ],
+  "features": [
+    "Aguinaldo, licencia, renuncia y despido",
+    "Registro de la jornada con código QR",
+    "Aviso de vencimientos de aportes",
+    "Calculadora de lo que cuesta como empleador"
+  ],
+  "audience": "Para hogares que emplean limpieza, cuidados o jardinería.",
+  "price": "Gratis durante la fase de acceso anticipado, según su web.",
+  "priceKind": "gratis",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice «Hecho en Uruguay» y sus términos se rigen por las leyes de Uruguay.",
+  "originSource": "https://www.encaja.uy/nosotros",
+  "faq": [
+    {
+      "q": "¿Presenta la declaración en el BPS?",
+      "a": "Todavía no: su web lo anuncia como próximo paso. Hoy avisa de los vencimientos."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de EnCaja",
+      "url": "https://www.encaja.uy/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Acerca de EnCaja",
+      "url": "https://www.encaja.uy/nosotros",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Términos de EnCaja",
+      "url": "https://www.encaja.uy/terms",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

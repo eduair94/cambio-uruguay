@@ -1,0 +1,45 @@
+{
+  "slug": "recolecta",
+  "status": "published",
+  "name": "Recolecta.uy",
+  "url": "https://recolecta.uy/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Mapa en vivo de los camiones de basura de Montevideo: tocás un camión y ves su recorrido reciente por GPS, con datos públicos de la Intendencia.",
+  "tagline": "con los camiones de basura en vivo",
+  "howItWorks": [
+    {
+      "title": "Abrí el mapa",
+      "text": "Los camiones que están en la calle aparecen sobre Montevideo."
+    },
+    {
+      "title": "Tocá un camión",
+      "text": "Se dibuja su recorrido GPS reciente."
+    },
+    {
+      "title": "Mirá el último tramo",
+      "text": "La opción «Último vaciado» reproduce el último recorrido disponible."
+    }
+  ],
+  "features": [
+    "Vista en 3D y en 2D",
+    "Turquesa para el movimiento reciente, violeta para la última posición",
+    "Anuncia avisos de cercanía para más adelante"
+  ],
+  "audience": "Para quien quiere saber por dónde anda el camión antes de sacar la basura.",
+  "priceKind": null,
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web usa datos públicos de la Intendencia de Montevideo, de Uruguay, y se define como un proyecto independiente que no dice quién lo hace; llegó por un hilo de r/uruguay.",
+  "note": "Está en beta: sólo un registro de la Intendencia confirma que un contenedor se vació, como aclara su web.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Recolecta.uy",
+      "url": "https://recolecta.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

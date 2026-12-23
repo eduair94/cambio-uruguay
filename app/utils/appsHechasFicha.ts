@@ -59,6 +59,10 @@ export function fichaLdType(app: Pick<HechaEnUyPublic, 'platforms' | 'android' |
 }
 
 const LD_CATEGORY: Record<string, string> = {
+  transporte: 'TravelApplication',
+  plata: 'FinanceApplication',
+  salidas: 'EntertainmentApplication',
+  deporte: 'SportsApplication',
   'dia-a-dia': 'LifestyleApplication',
   herramientas: 'UtilitiesApplication',
   juegos: 'GameApplication',
