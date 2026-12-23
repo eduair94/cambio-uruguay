@@ -13,6 +13,7 @@ import {
   monthOfYearLabel,
   nextMonthLabel,
   nextMonthOfYearLabel,
+  tankCosts,
   yearAgo,
 } from '../../utils/fuelPrices'
 import type { FuelRow } from '../../utils/fuelPrices'
@@ -194,5 +195,22 @@ describe('catálogo', () => {
     for (const s of FUEL_SOURCES) expect(s.url).toMatch(/^https:\/\//)
     expect(FUEL_VERIFIED_AT).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(FUEL_HOW_IT_WORKS.length).toBeGreaterThanOrEqual(4)
+  })
+})
+
+describe('tankCosts', () => {
+  it('multiplica el precio del litro por cada tanque, de menor a mayor', () => {
+    const tanks = tankCosts(row('2026-12-01', 87.01, 62.79))
+    const litres = tanks.map(tank => tank.litres)
+    expect(litres).toEqual([...litres].sort((a, b) => a - b))
+    const medium = tanks.find(tank => tank.litres === 45)!
+    expect(medium.cost.super95).toBe(3915.45)
+    expect(medium.cost.gasoil50s).toBe(2825.55)
+  })
+
+  it('un combustible sin precio queda vacío, y sin ninguno no hay tabla', () => {
+    const base = row('2026-12-01', 87.01)
+    expect(tankCosts({ ...base, premium97: null })[0]!.cost.premium97).toBeNull()
+    expect(tankCosts({ ...base, super95: null, premium97: null, gasoil50s: null })).toEqual([])
   })
 })

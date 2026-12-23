@@ -38,6 +38,37 @@ export const FUEL_PRODUCTS: readonly FuelProduct[] = [
   { key: 'supergas', label: 'Supergás', short: 'Supergás', unit: 'kg' },
 ]
 
+/** Lo que se carga en un tanque: los tres que venden todas las estaciones. */
+export const TANK_PRODUCTS = [
+  { key: 'super95', label: 'Súper 95' },
+  { key: 'premium97', label: 'Premium 97' },
+  { key: 'gasoil50s', label: 'Gasoil 50-S' },
+] as const satisfies ReadonlyArray<{ key: FuelKey; label: string }>
+
+export type TankProductKey = (typeof TANK_PRODUCTS)[number]['key']
+
+/** De una moto grande a una pickup. Litros y no modelos: la capacidad la dice cada manual. */
+const TANK_LITRES = [15, 35, 45, 55, 80] as const
+
+/** Lo que cuesta llenar cada tamaño de tanque desde vacío. Vacío si no hay ningún precio. */
+export function tankCosts(
+  row: FuelRow
+): Array<{ litres: number; cost: Record<TankProductKey, number | null> }> {
+  if (TANK_PRODUCTS.every(p => row[p.key] == null)) return []
+  const cost = (key: TankProductKey, litres: number) => {
+    const price = row[key]
+    return price == null ? null : round2(price * litres)
+  }
+  return TANK_LITRES.map(litres => ({
+    litres,
+    cost: {
+      super95: cost('super95', litres),
+      premium97: cost('premium97', litres),
+      gasoil50s: cost('gasoil50s', litres),
+    },
+  }))
+}
+
 export const FUEL_VERIFIED_AT = '2026-09-15'
 
 const MONTHS = [

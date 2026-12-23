@@ -29,7 +29,7 @@
     </header>
 
     <section class="mb-8">
-      <h2 class="cu-section-title mb-3">Precios vigentes por producto</h2>
+      <h2 class="cu-section-title mb-3">Precio de los combustibles en Uruguay, uno por uno</h2>
       <div class="table-wrap">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
@@ -62,6 +62,36 @@
         </span>
       </VAlert>
       <p class="text-caption text-medium-emphasis mt-2">Fuente: ANCAP. {{ asOfLabel }}</p>
+    </section>
+
+    <section v-if="tanks.length" class="mb-8">
+      <h2 class="cu-section-title mb-3">Cuánto sale llenar el tanque</h2>
+      <p class="mb-3" style="max-width: 68ch">
+        Con los precios de hoy, desde vacío. La capacidad de tu vehículo está en el manual.
+      </p>
+      <VTable class="cu-mobile-cards" density="comfortable">
+        <thead>
+          <tr>
+            <th scope="col">Tanque</th>
+            <th v-for="p in TANK_PRODUCTS" :key="p.key" scope="col" class="text-right">
+              {{ p.label }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="tank in tanks" :key="tank.litres">
+            <td data-label="">{{ tank.litres }} litros</td>
+            <td
+              v-for="p in TANK_PRODUCTS"
+              :key="p.key"
+              :data-label="p.label"
+              class="text-right font-weight-bold"
+            >
+              {{ fmtWhole(tank.cost[p.key]) }}
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <section class="mb-8">
@@ -162,6 +192,7 @@ import {
   FUEL_PRODUCTS,
   FUEL_SOURCES,
   FUEL_VERIFIED_AT,
+  TANK_PRODUCTS,
   buildFuelFaq,
   changeBetween,
   formatUyu,
@@ -169,6 +200,7 @@ import {
   monthLabel,
   monthOfYearLabel,
   nextMonthOfYearLabel,
+  tankCosts,
   yearAgo,
 } from '~/utils/fuelPrices'
 import type { FuelResponse, FuelRow } from '~/utils/fuelPrices'
@@ -202,6 +234,10 @@ const fmt = (value: number | null | undefined) => formatUyu(value).replace('$ ',
 // "setiembre de 2026": estas dos van dentro de la frase «1.º de …». Las celdas de la tabla siguen
 // con `monthLabel` ("setiembre 2026"), que es una etiqueta y no una oración.
 const month = computed(() => monthOfYearLabel(latest.value.from))
+const tanks = computed(() => tankCosts(latest.value))
+/** Un tanque entero se lee en pesos redondos: los centésimos no los paga nadie. */
+const fmtWhole = (value: number | null) =>
+  value == null ? '—' : `$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 const nextMonth = computed(() => nextMonthOfYearLabel(latest.value.from))
 
 // El mes de hoy en Montevideo, resuelto UNA vez en setup: en el template `Date.now()` se
