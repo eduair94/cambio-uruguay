@@ -48,8 +48,8 @@ describe('en el teléfono el precio se ve al abrir y nada lo corre', () => {
 
   it('lo que llega después de abrir va debajo del precio, nunca arriba', () => {
     const places = order(
-      'class="quick-view__title"',
-      'class="quick-view__price"',
+      '<h2 :id="titleId"',
+      'data-testid="quick-view-price"',
       'v-for="notice in shownNotices"',
       '<slot name="lead" />'
     )
