@@ -139,6 +139,19 @@ export const OWN_VIDEOS: readonly OwnVideo[] = Object.freeze([
     until: '2027-01-01',
   },
   {
+    videoId: '-9HeVoSZv6U',
+    title: 'Autos usados en Uruguay: ¿caro o ganga? Así se sabe',
+    publishedAt: '2026-12-23',
+    seconds: 38,
+    page: '/autos-usados-uruguay',
+    hook: '¿Ese auto está caro o es una ganga?',
+    summary:
+      'Un Swift al lado de los otros 16 del mismo año y versión, y cuánto sale tenerlo por mes.',
+    readLabel: 'Buscar autos usados',
+    // Muestra precios pedidos leídos el 23 de diciembre: a los dos meses el ejemplo ya es viejo.
+    until: '2027-02-28',
+  },
+  {
     videoId: 'U6npyoHL35g',
     title: 'Cambio Uruguay: el dólar y tu plata, en claro',
     publishedAt: '2026-12-18',
