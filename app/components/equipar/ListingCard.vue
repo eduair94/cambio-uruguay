@@ -9,18 +9,12 @@
       class="cu-listing-card__photo cu-listing-card__photo--product"
       @quick-view="emit('quick-view')"
     >
-      <img
-        v-if="producto.image && !failed"
-        class="cu-cover"
+      <DirectoryCardImage
         :src="producto.image"
         :alt="producto.title"
-        loading="lazy"
-        width="320"
-        height="240"
-        referrerpolicy="no-referrer"
-        @error="failed = true"
+        :icon="roomIcon"
+        :eager="eager"
       />
-      <span v-else class="cu-listing-card__nophoto"><VIcon :icon="roomIcon" size="36" /></span>
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
       <div class="cu-listing-card__badges">
@@ -137,10 +131,11 @@ const props = defineProps<{
   hideList?: boolean
   /** La foto abre la vista rápida de la lista (docs/app/MODO_REPASO.md); sin ella, el aviso. */
   quickView?: boolean
+  /** Está en la primera pantalla: su foto no espera a que se baje. */
+  eager?: boolean
 }>()
 const emit = defineEmits<{ toggle: [producto: EquiparProductoPublic]; 'quick-view': [] }>()
 
-const failed = ref(false)
 const sourceLabel = computed(() => EQUIPAR_SOURCE_LABELS[props.producto.source])
 const sourceLine = computed(() => equiparSourceLine(props.producto))
 const facts = computed(() =>

@@ -2,6 +2,7 @@ import { CarPartListingModel } from '../../models/CarPartListing'
 import { CarPartMetaModel } from '../../models/CarPartMeta'
 import { readCarPartsPreview } from '../../utils/carPartsPreview'
 import { connectDb } from '../../utils/db'
+import { withFacebookCovers } from '../../utils/facebookCovers'
 import type { ComputerFacetRow } from '../../../utils/computadoras'
 import {
   CAR_PARTS_PER_PAGE,
@@ -77,8 +78,11 @@ export default defineEventHandler(async (event): Promise<CarPartsListResponse> =
       total,
       page: query.pagina,
       perPage: CAR_PARTS_PER_PAGE,
-      items: (rows as unknown as CarPartPublicListing[]).map(row =>
-        carPartsPublicRow(row, now.getTime())
+      items: await withFacebookCovers(
+        (rows as unknown as CarPartPublicListing[]).map(row =>
+          carPartsPublicRow(row, now.getTime())
+        ),
+        { link: 'url', photo: 'image' }
       ),
       facets,
       coverage,

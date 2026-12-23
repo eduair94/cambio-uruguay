@@ -25,6 +25,7 @@ import {
   publicCarRow,
 } from '../../utils/cars'
 import { connectDb } from '../../utils/db'
+import { withFacebookCovers } from '../../utils/facebookCovers'
 
 async function facet(
   match: Record<string, unknown>,
@@ -119,7 +120,10 @@ export default defineEventHandler(async event => {
       total,
       page: query.page,
       perPage: CARS_PER_PAGE,
-      items: rows.map(row => publicCarRow(row as Record<string, unknown>)),
+      items: await withFacebookCovers(
+        rows.map(row => publicCarRow(row as Record<string, unknown>)),
+        { link: 'permalink', photo: 'picture' }
+      ),
       facets: {
         brands,
         models,

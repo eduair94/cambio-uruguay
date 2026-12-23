@@ -1,7 +1,7 @@
 <template>
   <!--
-    La misma ficha que autos, motos y computadoras: fila con foto en el celular, tarjeta con foto 3:2
-    desde 600 px, y el título como enlace que cubre la tarjeta entera. Acá el enlace va al AVISO
+    La misma ficha que autos, motos y computadoras: la foto manda en el teléfono y en la tarjeta
+    (assets/css/listing-cards.css), y el título es el enlace que la cubre entera. Acá va al AVISO
     ORIGINAL (no hay ficha propia: la máquina se compra donde se publicó), en otra pestaña y con
     `nofollow`, como el directorio de equipar la casa.
   -->
@@ -13,20 +13,16 @@
       :title="listing.title"
       :quick-view="quickView"
       :tabindex="quickView ? undefined : -1"
-      class="cc-card__photo cu-listing-card__photo"
+      class="cu-listing-card__photo"
       @quick-view="emit('quick-view')"
     >
-      <img
-        v-if="listing.image && !failed"
+      <DirectoryCardImage
         :src="listing.image"
         :alt="listing.title"
-        loading="lazy"
-        width="360"
-        height="240"
-        referrerpolicy="no-referrer"
-        @error="failed = true"
+        :icon="icon"
+        whole
+        :eager="eager"
       />
-      <span v-else class="cu-listing-card__nophoto"><VIcon :icon="icon" size="40" /></span>
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
       <p class="cc-card__kind">{{ kindLine }}</p>
@@ -83,11 +79,12 @@ const props = withDefaults(
     listing: CortacespedPublicListing
     /** La foto abre la vista rápida de la lista (docs/app/MODO_REPASO.md); sin ella, el aviso. */
     quickView?: boolean
+    /** Está en la primera pantalla: su foto no espera a que se baje. */
+    eager?: boolean
   }>(),
   { quickView: false }
 )
 const emit = defineEmits<{ 'quick-view': [] }>()
-const failed = ref(false)
 
 const icon = computed(() => CORTACESPED_KIND_ICON[props.listing.kind] ?? 'mdi-mower')
 const kindLine = computed(() =>
@@ -107,15 +104,6 @@ const source = computed(() => cortacespedSourceLine(props.listing))
 </script>
 
 <style scoped>
-.cc-card__photo img {
-  width: 100%;
-  height: 100%;
-  /* Las tiendas fotografían la máquina sobre fondo blanco: `contain` la muestra entera en vez de
-     cortarle la manija o el tractor por la mitad. */
-  object-fit: contain;
-  display: block;
-  background: #fff;
-}
 .cc-card__kind {
   margin: 0;
   font-size: 0.75rem;

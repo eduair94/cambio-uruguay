@@ -8,6 +8,7 @@
     :aria-labelledby="headingId"
     data-testid="opportunity-card"
     layout="row"
+    photo-first
     :heading-id="headingId"
     :title="subject.title"
     :to="propertyPath && localePath(propertyPath)"
@@ -322,6 +323,17 @@ function specs(listing: OpportunityPublicListing) {
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: 6px;
+}
+/* En el teléfono la foto manda, pero el precio, que es de lo que trata esta tarjeta, tiene que entrar
+   en la primera pantalla: 3:2 y el precio pegado a la foto, antes que el lugar y el título
+   (tests/e2e/property-opportunities.spec.ts). */
+@media (min-width: 360px) and (max-width: 959px) {
+  .opportunity-card :deep(.property-card__photo) {
+    aspect-ratio: 3 / 2;
+  }
+  .opportunity-card__asking {
+    order: -3;
+  }
 }
 .opportunity-card__comparison p {
   font-size: 0.8125rem;

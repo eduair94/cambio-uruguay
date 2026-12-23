@@ -197,7 +197,7 @@
             la regla es exigente a propósito.
           </p>
           <DirectoryResultsLoading :busy="pending" label="Buscando oportunidades…">
-            <div ref="resultsList" class="cars-rows">
+            <div ref="resultsList" class="cu-listing-grid cu-listing-grid--rows">
               <AssistantCta
                 v-if="data.items.length"
                 topic="oportunidadesAutos"
@@ -577,15 +577,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-/* Las fichas son filas (ListingCard `layout="row"`): una columna en el ancho de siempre (~650) y dos,
-   del mismo tamaño, cuando el marco ancho del layout (`wide`) da lugar. `start` para que abrir los
-   comparables de una no estire a su vecina. FeedAd y FeedEdge ocupan la fila entera (grid-column: 1 / -1). */
-.cars-rows {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
-  align-items: start;
-  gap: 16px;
-}
 .deal-filters {
   display: flex;
   flex-direction: column;

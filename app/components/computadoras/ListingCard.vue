@@ -1,8 +1,8 @@
 <template>
   <!--
-    La misma ficha que autos y motos: fila con foto en el celular, tarjeta con foto 3:2 desde
-    600 px, y el título como enlace que cubre la tarjeta entera. Lo que cambia es lo que se lee:
-    qué tiene adentro (procesador, placa, RAM, disco) y cuánto suman sus piezas.
+    La misma ficha que autos y motos: la foto manda en el teléfono y en la tarjeta
+    (assets/css/listing-cards.css), y el título es el enlace que la cubre entera. Lo que cambia es lo
+    que se lee: qué tiene adentro (procesador, placa, RAM, disco) y cuánto suman sus piezas.
   -->
   <article class="cu-listing-card" :data-computer-slug="computer.slug">
     <!-- Sin vista rápida, el título ya es el enlace a la ficha para el teclado: la foto no repite
@@ -15,18 +15,7 @@
       class="cu-listing-card__photo"
       @quick-view="emit('quick-view')"
     >
-      <img
-        v-if="computer.image && !failed"
-        class="cu-cover"
-        :src="computer.image"
-        :alt="computer.title"
-        loading="lazy"
-        width="360"
-        height="240"
-        referrerpolicy="no-referrer"
-        @error="failed = true"
-      />
-      <span v-else class="cu-listing-card__nophoto"><VIcon :icon="icon" size="40" /></span>
+      <DirectoryCardImage :src="computer.image" :alt="computer.title" :icon="icon" :eager="eager" />
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
       <!-- Con oportunidad, el veredicto se calla: la línea de la oportunidad dice lo mismo con números. -->
@@ -121,6 +110,8 @@ const props = withDefaults(
     computer: ComputerPublicListing
     /** La foto abre la vista rápida de la lista (docs/app/MODO_REPASO.md); sin ella, la ficha. */
     quickView?: boolean
+    /** Está en la primera pantalla: su foto no espera a que se baje. */
+    eager?: boolean
     /** Muestra el índice de rendimiento (la lista ordenada «de mejor a peor»). */
     showPerformance?: boolean
   }>(),
@@ -128,7 +119,6 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ 'quick-view': [] }>()
 const localePath = useLocalePath()
-const failed = ref(false)
 
 const icon = computed(() => COMPUTER_KIND_ICON[props.computer.kind] ?? 'mdi-laptop')
 const kindLine = computed(() =>

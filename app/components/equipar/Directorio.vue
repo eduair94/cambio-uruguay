@@ -128,7 +128,7 @@
           :busy="pending"
           :label="vertical === 'movilidad' ? 'Buscando vehículos…' : 'Buscando productos…'"
         >
-          <div ref="resultsList" class="eq-grid">
+          <div ref="resultsList" class="cu-listing-grid">
             <AssistantCta :topic="assistant" :filters="assistantFilters" class="cu-feed-aside" />
             <FeedEdge :feed="feed" edge="top" />
             <template v-for="(producto, index) in feed.items" :key="producto.listingId">
@@ -142,6 +142,7 @@
                 :in-list="!hideList && lista.has(producto.listingId)"
                 :hide-category="Boolean(fixedCategoria) || hideCategory"
                 :hide-list="hideList"
+                :eager="index === 0 && feed.atStart"
                 quick-view
                 @toggle="toggle"
                 @quick-view="review.open(producto.listingId)"
@@ -432,17 +433,6 @@ const review = useDirectoryReview<EquiparProductoPublic>({
   .eq-toolbar__title {
     flex: 1 1 0;
     min-width: 0;
-  }
-}
-.eq-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-@media (min-width: 600px) {
-  .eq-grid {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 16px;
   }
 }
 .eq-sort {

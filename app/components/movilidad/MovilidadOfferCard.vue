@@ -21,18 +21,7 @@
       class="cu-listing-card__photo cu-listing-card__photo--product"
       :aria-label="`${offer.title} (abre el aviso en ${sourceLabel})`"
     >
-      <img
-        v-if="offer.image && !failed"
-        :src="offer.image"
-        :alt="offer.title"
-        class="cu-cover"
-        loading="lazy"
-        width="320"
-        height="320"
-        referrerpolicy="no-referrer"
-        @error="failed = true"
-      />
-      <span v-else class="cu-listing-card__nophoto"><VIcon :icon="icon" size="32" /></span>
+      <DirectoryCardImage :src="offer.image" :alt="offer.title" :icon="icon" />
     </a>
 
     <div class="cu-listing-card__body">
@@ -104,7 +93,6 @@ const props = defineProps<{
 }>()
 
 const localePath = useLocalePath()
-const failed = ref(false)
 
 const SOURCE_LABELS: Record<MovilidadOffer['source'], string> = {
   store: 'la tienda',

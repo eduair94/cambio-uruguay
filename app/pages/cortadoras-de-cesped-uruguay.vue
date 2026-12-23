@@ -214,7 +214,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
         </EmptyResults>
 
         <DirectoryResultsLoading v-else :busy="pending" label="Buscando cortadoras…">
-          <div ref="resultsList" class="cc-grid">
+          <div ref="resultsList" class="cu-listing-grid">
             <FeedEdge :feed="feed" edge="top" />
             <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
             <template v-for="(item, index) in feed.items" :key="item.listingId">
@@ -223,6 +223,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
               <CortacespedListingCard
                 v-else
                 :listing="item"
+                :eager="index === 0 && feed.atStart"
                 quick-view
                 @quick-view="review.open(item.listingId)"
               />
@@ -698,18 +699,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.cc-grid {
-  display: grid;
-  /* En el celular la ficha es una fila a todo el ancho; desde 600 px, tarjetas con foto. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-@media (min-width: 600px) {
-  .cc-grid {
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 16px;
-  }
-}
 /* Rol Display de DESIGN.md (el idiom .hero-title). */
 .cc-title {
   margin: 0 0 8px;

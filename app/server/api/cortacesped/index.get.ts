@@ -1,6 +1,7 @@
 import { CortacespedListingModel } from '../../models/CortacespedListing'
 import { CortacespedMetaModel } from '../../models/CortacespedMeta'
 import { connectDb } from '../../utils/db'
+import { withFacebookCovers } from '../../utils/facebookCovers'
 import { cortacespedPreviewToday, readCortacespedPreview } from '../../utils/cortacespedPreview'
 import {
   CORTACESPED_CUT_RANGES,
@@ -116,7 +117,10 @@ export default defineEventHandler(async (event): Promise<CortacespedListResponse
       total,
       page: query.pagina,
       perPage: CORTACESPED_PER_PAGE,
-      items: (items ?? []) as unknown as CortacespedPublicListing[],
+      items: await withFacebookCovers((items ?? []) as unknown as CortacespedPublicListing[], {
+        link: 'url',
+        photo: 'image',
+      }),
       facets,
       coverage,
     }

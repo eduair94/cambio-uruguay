@@ -163,7 +163,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
         <DirectoryUsdFilterNote />
 
         <!-- Lo de la búsqueda anterior se atenúa mientras llega la nueva (mismo arreglo que autos). -->
-        <div v-if="searching && !payload.items.length" class="motos-grid mb-4">
+        <div v-if="searching && !payload.items.length" class="cu-listing-grid mb-4">
           <DirectoryListingSkeleton shape="listing" label="Buscando motos…" />
         </div>
         <EmptyResults
@@ -202,7 +202,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           :busy="searching"
           label="Buscando motos…"
         >
-          <div ref="resultsList" class="motos-grid">
+          <div ref="resultsList" class="cu-listing-grid">
             <AssistantCta
               topic="motos"
               :filters="chips.map(chip => chip.label)"
@@ -217,6 +217,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
                 v-else
                 :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
                 :moto="item"
+                :eager="index === 0 && feed.atStart"
                 quick-view
                 @quick-view="review.open(item.key)"
               />
@@ -798,18 +799,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.motos-grid {
-  display: grid;
-  /* En el celular la ficha es una fila a todo el ancho; desde 600 px, tarjetas con foto. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-@media (min-width: 600px) {
-  .motos-grid {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 16px;
-  }
-}
 .market-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

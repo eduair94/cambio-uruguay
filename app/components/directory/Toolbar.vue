@@ -105,6 +105,8 @@ const sortLabel = computed(() => {
   top: 64px;
   z-index: 8;
   display: flex;
+  /* Con el texto al 200 % los tres botones no entran en un renglón: el orden baja al segundo. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 8px 0;
@@ -155,12 +157,18 @@ const sortLabel = computed(() => {
   }
 }
 .car-toolbar__sort {
-  /* Empuja el orden contra el borde derecho; los filtros quedan bajo el pulgar. */
+  /* Empuja el orden contra el borde derecho; los filtros quedan bajo el pulgar. Con lo que queda
+     del renglón recorta su texto, desde 5rem: en 320 px con un filtro puesto se salía 16 px. */
+  flex: 1 1 5rem;
+  max-width: max-content;
   margin-left: auto;
   min-width: 0;
   padding-inline: 8px;
   letter-spacing: 0;
   font-size: 0.875rem;
+}
+.car-toolbar__sort :deep(.v-btn__content) {
+  min-width: 0;
 }
 .car-toolbar__sort-label {
   display: block;

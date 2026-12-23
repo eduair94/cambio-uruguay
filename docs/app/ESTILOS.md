@@ -86,7 +86,6 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-list-reset`     | lista de maquetación: sin viñetas, margen ni sangría                           |
 | `.cu-surface`        | tarjeta sobre el color de superficie con borde fino (grillas, libros)          |
 | `.cu-cover`          | imagen que llena su caja recortando (`object-fit: cover`)                      |
-| `.cu-listing-grid`   | grilla de tarjetas de avisos con foto (`auto-fill`, 210 px)                    |
 | `.cu-compare-keys`   | los tres colores que identifican a cada modelo en `cars/compare/*`             |
 | `.cu-edge-fade`      | fila que se desliza de costado: desvanece el borde que tiene más (`useScrollEdges`) |
 | `.cu-scroll-stable`  | caja con scroll propio (columna de filtros): reserva el lugar de la barra, fina, para que abrir un grupo no angoste los campos |
@@ -125,15 +124,20 @@ Para apartarse, la página agrega su clase y una regla con alcance con SÓLO la 
 ## Tarjeta de aviso (`app/assets/css/listing-cards.css`)
 
 La tarjeta de los directorios de avisos (autos, motos, computadoras, cortadoras, equipar la casa,
-monopatines y bicicletas): una FILA en
-el teléfono (foto a la izquierda) y una TARJETA con la foto arriba desde 600 px. Hasta el 5/12/2026
+monopatines y bicicletas). La LISTA de un directorio va siempre en `cu-listing-grid`, la única grilla
+(la de autos: columnas de 210 px y 16 de aire desde 600 px); `--homes` las pide de 280 px y `--rows`
+de 520 px. Adentro de ella, entre 360 y 599 px, **la foto va primero**: a todo el ancho, 4:3, sin
+caja y con 32 px entre avisos (pedido del dueño, 22/12/2026; alquileres desde el 4/12). Fuera de ella
+(los «parecidos» de una ficha) y abajo de 360 px, el teléfono sigue con la FILA compacta. La imagen
+es `directory/CardImage` (foto, ícono si falta o falla, `whole` para la foto de tienda, `eager` en
+el primer aviso). Hasta el 5/12/2026
 cada directorio tenía una copia idéntica y las copias derivaban (la de motos había perdido el
 `flex-grow` del cuerpo y su fuente no llegaba al pie).
 
 | Clase                                                                     | Pieza                                                                                                 |
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `.cu-listing-card`                                                        | el marco (en el `<article>`)                                                                          |
-| `__photo`, `__nophoto`                                                    | la foto 4:3 / 3:2 y el ícono sin foto                                                                 |
+| `__photo`, `__nophoto`, `__whole`                                         | la foto 4:3 / 3:2, el ícono sin foto y la foto entera sobre blanco                                    |
 | `__body`                                                                  | la columna de datos                                                                                   |
 | `__badges`, `__tag`, `__tag--drop/flag/plain`                             | etiquetas de radio fijo (teal, ámbar, atenuada)                                                       |
 | `__title`, `__price`                                                      | título a dos renglones y precio                                                                       |

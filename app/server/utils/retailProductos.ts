@@ -1,5 +1,6 @@
 import type { Model } from 'mongoose'
 import { connectDb } from './db'
+import { withFacebookCovers } from './facebookCovers'
 import { pricewatchHistory } from './priceHistory'
 import { monopatinFichaFacets } from './monopatinFichaFacets'
 import { equiparFichaFacets } from './equiparFichaFacets'
@@ -104,6 +105,12 @@ async function withHistory(items: EquiparProductoPublic[]): Promise<EquiparProdu
   )
 }
 
+/** Las filas como las ve el lector: con su variación de precio y la portada nítida si la copiamos. */
+async function publicRows(rows: readonly unknown[]): Promise<EquiparProductoPublic[]> {
+  const items = rows.map(row => equiparProductoPublic(row as Record<string, unknown>))
+  return withFacebookCovers(await withHistory(items), { link: 'url', photo: 'image' })
+}
+
 export async function retailProductosResponse(
   event: any,
   raw: Record<string, unknown>,
@@ -131,9 +138,7 @@ export async function retailProductosResponse(
         total: rows.length,
         page: 1,
         perPage: rows.length,
-        items: await withHistory(
-          rows.map((row: unknown) => equiparProductoPublic(row as Record<string, unknown>))
-        ),
+        items: await publicRows(rows),
         facets: EQUIPAR_PRODUCTOS_EMPTY_FACETS,
         suspect: 0,
       }
@@ -267,9 +272,7 @@ export async function retailProductosResponse(
       total,
       page: query.page,
       perPage: EQUIPAR_PRODUCTOS_PER_PAGE,
-      items: await withHistory(
-        rows.map((row: unknown) => equiparProductoPublic(row as Record<string, unknown>))
-      ),
+      items: await publicRows(rows),
       facets: {
         categorias,
         variantes,
