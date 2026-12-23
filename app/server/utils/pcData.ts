@@ -13,6 +13,7 @@ import {
   type PcBuildGrid,
   type PcStoredOffer,
 } from '../../utils/pcBuilder'
+import { pcWithFacts } from '../../utils/pcOffers'
 import { readComputerPreview } from './computadorasPreview'
 import { connectDb } from './db'
 
@@ -57,7 +58,7 @@ async function readPcData(): Promise<PcData> {
     (metas as unknown as { key: string; meta?: unknown }[]).find(doc => doc.key === key)?.meta ??
     null
   return bundle(
-    offers as unknown as PcStoredOffer[],
+    pcWithFacts(offers as unknown as PcStoredOffer[]),
     meta(PC_BUILDS_ID) as PcBuildGrid | null,
     meta(PC_ANALYSIS_ID) as PcAnalysis | null
   )

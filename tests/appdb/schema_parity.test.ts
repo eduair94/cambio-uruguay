@@ -468,6 +468,9 @@ describe("app-Mongo schema parity", () => {
     expect(appModel("ComputerPart")).toContain("'computerparts'");
     expect(Object.keys(ComputerPartOfferModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerPartOffer")).sort());
     expect(ComputerPartOfferModel.collection.name).toBe("computerpartoffers");
+    // Un gabinete no tiene datos técnicos: su `facts` vacío se guarda igual (el 23/12/2026 faltaba en
+    // 553 ofertas y la lista de componentes contestaba con error).
+    expect(ComputerPartOfferModel.schema.get("minimize")).toBe(false);
     expect(appModel("ComputerPartOffer")).toContain("'computerpartoffers'");
     expect(Object.keys(ComputerMetaModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerMeta")).sort());
     expect(ComputerMetaModel.collection.name).toBe("computermetas");

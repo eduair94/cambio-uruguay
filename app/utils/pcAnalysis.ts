@@ -108,7 +108,9 @@ export function pcBestValues(
 ): PcBestValue[] {
   return rows
     .filter(
-      row => row.score >= floor && !(row.vramGb && row.year && row.year < PC_GPU_SUPPORTED_FROM)
+      row =>
+        row.score >= floor &&
+        !(row.slug.startsWith('gpu:') && row.year && row.year < PC_GPU_SUPPORTED_FROM)
     )
     .flatMap(row => {
       const { slug, label, score } = row
