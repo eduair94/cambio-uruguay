@@ -72,8 +72,8 @@
       <FactTable :headers="CLAIM_HEADERS" :items="REGISTRY_CLAIMS" />
       <template #note>
         El anuncio sobre las plataformas es del
-        <a :href="MINTUR_DRAFT_URL" target="_blank" rel="noopener noreferrer"
-          >Ministerio de Turismo, noviembre de 2025</a
+        <a :href="MINTUR_DRAFT_URL" target="_blank" rel="noopener noreferrer">
+          Ministerio de Turismo, noviembre de 2025</a
         >. Que el texto final no las obliga a verificar lo señaló también el presidente de la Cámara
         de Turismo en
         <a :href="BUSQUEDA_URL" target="_blank" rel="noopener noreferrer">Búsqueda</a>.
