@@ -49,6 +49,13 @@ hay un precio para hoy).
       comprar.
     </VAlert>
 
+    <ListingSectionNav
+      :items="sections"
+      label="En esta ficha"
+      top-label="Precio y resumen"
+      class="mt-6"
+    />
+
     <!-- ── Ofertas ────────────────────────────────────────────────────────── -->
     <section v-if="offerRows.length" class="detail-section" aria-labelledby="ofertas-title">
       <h2 id="ofertas-title" class="cu-section-title">Ofertas por condición</h2>
@@ -288,7 +295,12 @@ hay un precio para hoy).
       </p>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection
+      :items="faq"
+      heading="Preguntas frecuentes"
+      heading-id="preguntas"
+      :expanded="true"
+    />
 
     <!-- ── Otros almacenamientos y modelos de la marca ───────────────────── -->
     <section v-if="detail.siblings.length" class="detail-section" aria-labelledby="hermanos-title">
@@ -310,6 +322,7 @@ hay un precio para hoy).
 <script setup lang="ts">
 import { LAST_RESEARCHED } from '~/utils/importRules'
 import { dateLocale } from '~/utils/format'
+import { listingSections } from '~/utils/listingSections'
 import { pickTitle } from '~/utils/liveRateSeo'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { storeSlugForSeller } from '~/utils/storeDirectory'
@@ -472,6 +485,48 @@ const bandRows = computed(() =>
     band: model.value.bands[condition] ?? null,
     ambiguous: model.value.ambiguousConditions.includes(condition),
   }))
+)
+
+const sections = computed(() =>
+  listingSections([
+    offerRows.value.length && {
+      href: '#ofertas-title',
+      label: 'Ofertas',
+      icon: 'mdi-storefront-outline',
+      note: `${offerRows.value.length} ${offerRows.value.length === 1 ? 'oferta' : 'ofertas'}, con su vendedor`,
+    },
+    bandRows.value.length && {
+      href: '#bandas-title',
+      label: 'Por condición',
+      icon: 'mdi-tag-outline',
+      note: bandRows.value.map(row => PHONE_CONDITION_LABEL[row.condition]).join(', '),
+    },
+    {
+      href: '#historia-title',
+      label: 'Evolución',
+      icon: 'mdi-chart-line',
+      note: 'Cómo se movió el precio nuevo',
+    },
+    {
+      href: '#traer-title',
+      label: 'Traerlo de EE.UU.',
+      icon: 'mdi-airplane',
+      note: 'En la valija o por courier, con impuestos',
+    },
+    {
+      href: '#garantia-title',
+      label: 'Garantía',
+      icon: 'mdi-shield-check-outline',
+      note: 'Quién responde si es importado',
+    },
+    { href: '#preguntas', label: 'Preguntas', icon: 'mdi-help-circle-outline' },
+    detail.value.siblings.length && {
+      href: '#hermanos-title',
+      label: `Más ${model.value.brandLabel}`,
+      icon: 'mdi-swap-horizontal',
+      note: 'Otros modelos de la marca',
+    },
+  ])
 )
 
 function bestNewOffer(): PhoneOfferDoc | null {

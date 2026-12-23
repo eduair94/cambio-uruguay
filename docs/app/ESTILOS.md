@@ -44,7 +44,8 @@ no llegan a 4,5:1 sobre blanco a 12 px).
 
 **Anclas dentro de la página.** La barra de arriba es fija, así que `critical.css` le da a todo
 `id` dentro de `.v-main` un `scroll-margin-top: var(--cu-anchor-offset)` con especificidad cero
-(`:where()`): un `href="#x"` nuevo ya cae debajo de la barra sin escribir nada. Un componente que
+(`:where()`): un `href="#x"` nuevo ya cae debajo de la barra sin escribir nada. En una página con el índice de
+secciones (`listing/SectionNav`) el token vale 136px solo: son dos barras. Un componente que
 queda bajo una barra más alta (filtros pegajosos, pestañas) escribe su propio `scroll-margin-top`,
 que gana.
 

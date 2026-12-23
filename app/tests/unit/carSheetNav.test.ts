@@ -4,8 +4,10 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick, ref, type Ref } from 'vue'
 import { useCurrentSection } from '~/composables/useCurrentSection'
+import { holdScrollAt } from '~/utils/anchorHold'
 import { carSheetSections, joinFigures, type CarSheetSectionsInput } from '~/utils/carSheetSections'
 import { currentSection } from '~/utils/listingSections'
+import { sectionNavMessages } from '~/utils/sectionNavMessages'
 import { compileComponent, evaluateComponent, registerStubs } from './helpers/sfc'
 
 const APP = join(__dirname, '..', '..')
@@ -140,6 +142,10 @@ describe('SectionNav', () => {
     const nav = evaluateComponent(
       compileComponent('components/listing/SectionNav.vue', 'section-nav'),
       {
+        useI18n: () => ({
+          t: (key: keyof typeof sectionNavMessages.es, params: Record<string, unknown> = {}) =>
+            sectionNavMessages.es[key].replace(/\{(\w+)\}/g, (_, name) => String(params[name])),
+        }),
         useRoute: () => ({ query: { ref: 'x' } }),
         useRouter: () => ({ replace }),
         useOverlayHistory: () => {},
@@ -152,6 +158,8 @@ describe('SectionNav', () => {
         'vuetify/components': { VBottomSheet: popup('sheet'), VDialog: popup('dialog') },
         '~/utils/overlayScroll': { whenScrollUnblocked: (run: () => void) => (run(), () => {}) },
         '~/utils/paginationScroll': { scrollToPageTop },
+        '~/utils/anchorHold': { holdScrollAt },
+        '~/utils/sectionNavMessages': { sectionNavMessages },
       }
     )
     host = document.createElement('div')

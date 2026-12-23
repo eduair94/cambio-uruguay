@@ -63,8 +63,10 @@
         </VAlert>
       </header>
 
+      <ListingSectionNav :items="sections" label="En esta ficha" top-label="Resumen" class="mb-8" />
+
       <section v-if="data.market.years.length" class="mb-8">
-        <h2 class="cu-block-title mb-4">Precio por año</h2>
+        <h2 id="por-anio" class="cu-block-title mb-4">Precio por año</h2>
         <CarsMarketTable
           :rows="data.market.years"
           :year-to="yearDirectoryLink"
@@ -73,7 +75,7 @@
       </section>
 
       <section v-if="data.market.patentes?.length" class="mb-8">
-        <h2 class="cu-block-title mb-4">Patente del {{ name }} por año</h2>
+        <h2 id="patente" class="cu-block-title mb-4">Patente del {{ name }} por año</h2>
         <CarsPatenteTable :years="data.market.patentes" />
       </section>
 
@@ -85,13 +87,14 @@
 
       <CarsRecalls
         v-if="data.care?.recalls.length"
+        id="retiros"
         :recalls="data.care.recalls"
         :name="name"
         class="mb-8"
       />
 
       <section v-if="data.market.rows.length" class="mb-8">
-        <h2 class="cu-block-title mb-4">Precio por año y versión</h2>
+        <h2 id="por-version" class="cu-block-title mb-4">Precio por año y versión</h2>
         <CarsMarketTable
           :rows="data.market.rows"
           :year-to="yearDirectoryLink"
@@ -102,7 +105,7 @@
       </section>
 
       <section class="mb-8">
-        <h2 class="cu-block-title mb-1">Cómo se mueve el precio</h2>
+        <h2 id="evolucion" class="cu-block-title mb-1">Cómo se mueve el precio</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           La mediana de cada día y cuánto cambió el mismo aviso contra su propio precio. Todos los
           modelos en
@@ -115,14 +118,14 @@
       </section>
 
       <section v-if="data.market.guide.length" class="mb-8">
-        <h2 class="cu-block-title mb-4">Guía de precios de Mercado Libre</h2>
+        <h2 id="guia-ml" class="cu-block-title mb-4">Guía de precios de Mercado Libre</h2>
         <CarsGuideTable :rows="data.market.guide" :updated-at="data.market.guideUpdatedAt" />
       </section>
 
-      <CarsModelInfo v-if="data.modelInfo" :info="data.modelInfo" class="mb-8" />
+      <CarsModelInfo v-if="data.modelInfo" id="modelo" :info="data.modelInfo" class="mb-8" />
 
       <section v-if="data.opportunities.length" class="mb-8">
-        <h2 class="cu-block-title mb-3">Oportunidades de este modelo</h2>
+        <h2 id="oportunidades" class="cu-block-title mb-3">Oportunidades de este modelo</h2>
         <div class="cu-listing-grid cu-listing-grid--rows">
           <CarsOpportunityCard
             v-for="item in data.opportunities"
@@ -134,7 +137,7 @@
 
       <section v-if="data.listings.length" class="mb-8">
         <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
-          <h2 class="cu-block-title mb-0">Avisos vigentes</h2>
+          <h2 id="avisos" class="cu-block-title mb-0">Avisos vigentes</h2>
           <VBtn variant="text" class="cu-btn-flush" :to="directoryLink">
             Filtrar en el directorio
           </VBtn>
@@ -159,6 +162,8 @@ import {
   formatCarUsd,
   type CarMarketResponse,
 } from '~/utils/cars'
+import { carModelInfoNote } from '~/utils/carSheetSections'
+import { listingSections } from '~/utils/listingSections'
 import { pickTitle } from '~/utils/liveRateSeo'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
@@ -218,6 +223,70 @@ const latest = computed(
   () =>
     [...(data.value?.market.years ?? [])].sort((a, b) => b.n - a.n || b.year - a.year)[0] ?? null
 )
+// El índice de la página: los avisos quedan a decenas de pantallas en el celular.
+const sections = computed(() => {
+  const view = data.value
+  if (!view) return []
+  const { market } = view
+  return listingSections([
+    market.years.length && {
+      href: '#por-anio',
+      label: 'Por año',
+      icon: 'mdi-calendar-outline',
+      note: latest.value
+        ? `Un ${latest.value.year}, unos ${formatCarUsd(latest.value.median)}`
+        : null,
+    },
+    market.patentes?.length && {
+      href: '#patente',
+      label: 'Patente',
+      icon: 'mdi-card-text-outline',
+      note: 'Cuánto paga según el año',
+    },
+    view.care?.recalls.length && {
+      href: '#retiros',
+      label: 'Retiros',
+      icon: 'mdi-alert-outline',
+      note: `${view.care.recalls.length} ${view.care.recalls.length === 1 ? 'campaña' : 'campañas'} de retiro`,
+    },
+    market.rows.length && {
+      href: '#por-version',
+      label: 'Por versión',
+      icon: 'mdi-car-cog',
+      note: 'Separado por versión, motor y caja',
+    },
+    {
+      href: '#evolucion',
+      label: 'Evolución',
+      icon: 'mdi-chart-line',
+      note: 'Si el precio sube o baja',
+    },
+    market.guide.length && {
+      href: '#guia-ml',
+      label: 'Guía de ML',
+      icon: 'mdi-book-open-variant',
+      note: 'La referencia de Mercado Libre, por versión',
+    },
+    view.modelInfo && {
+      href: '#modelo',
+      label: 'El modelo',
+      icon: 'mdi-car-info',
+      note: carModelInfoNote(view.modelInfo.videos.length),
+    },
+    view.opportunities.length && {
+      href: '#oportunidades',
+      label: 'Oportunidades',
+      icon: 'mdi-star-outline',
+      note: `${view.opportunities.length} por debajo de sus iguales`,
+    },
+    view.listings.length && {
+      href: '#avisos',
+      label: 'Avisos',
+      icon: 'mdi-car-multiple',
+      note: `${market.listings} a la venta`,
+    },
+  ])
+})
 const description = computed(() =>
   latest.value
     ? `Cuánto se pide por un ${name.value} usado en Uruguay: un ${latest.value.year} tiene mediana de ${formatCarUsd(latest.value.median)} sobre ${latest.value.n} avisos. Precios por año y versión, actualizados todos los días.`

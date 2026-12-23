@@ -4,7 +4,7 @@
 import { formatCarUyu } from './carOwnership'
 import { formatCarUsd } from './cars'
 import type { PublicCarDealerOffer } from './carsPublic'
-import type { ListingSection } from './listingSections'
+import { listingSections, type ListingSection } from './listingSections'
 
 export interface CarSheetSectionsInput {
   price: { verdict: string | null; cheaper: number } | null
@@ -30,6 +30,14 @@ export const joinFigures = (parts: readonly string[]): string =>
     parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : (parts[0] ?? '')
   )
 
+/** Qué trae el bloque del modelo; también lo usa el índice de la página de precios de ese modelo. */
+export const carModelInfoNote = (videos: number): string =>
+  videos > 1
+    ? `Qué es y ${videos} videos que lo prueban`
+    : videos === 1
+      ? 'Qué es y un video que lo prueba'
+      : 'Qué es, según la enciclopedia'
+
 export function carSheetSections(input: CarSheetSectionsInput): ListingSection[] {
   const { price, check, costs, figures, specs, dealer, ownership, modelInfo, alternatives } = input
   const cheaper = price?.cheaper
@@ -41,7 +49,7 @@ export function carSheetSections(input: CarSheetSectionsInput): ListingSection[]
       ? `${check.recalls} ${check.recalls === 1 ? 'campaña' : 'campañas'} de retiro`
       : null,
   ].filter(Boolean)
-  const sections: (ListingSection | null)[] = [
+  return listingSections([
     price && {
       href: '#precio',
       label: 'Precio',
@@ -108,12 +116,7 @@ export function carSheetSections(input: CarSheetSectionsInput): ListingSection[]
       href: '#modelo',
       label: 'El modelo',
       icon: 'mdi-car-info',
-      note:
-        modelInfo.videos > 1
-          ? `Qué es y ${modelInfo.videos} videos que lo prueban`
-          : modelInfo.videos === 1
-            ? 'Qué es y un video que lo prueba'
-            : 'Qué es, según la enciclopedia',
+      note: carModelInfoNote(modelInfo.videos),
     },
     alternatives && {
       href: '#alternativas',
@@ -126,6 +129,5 @@ export function carSheetSections(input: CarSheetSectionsInput): ListingSection[]
             ? 'Otro auto para comparar'
             : 'Otros modelos por la misma plata',
     },
-  ]
-  return sections.filter((item): item is ListingSection => !!item)
+  ])
 }

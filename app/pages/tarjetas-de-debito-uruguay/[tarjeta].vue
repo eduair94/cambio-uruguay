@@ -53,6 +53,13 @@
             </div>
           </header>
 
+          <ListingSectionNav
+            :items="sections"
+            label="En esta ficha"
+            top-label="Resumen"
+            class="mb-8"
+          />
+
           <!-- What it costs abroad, field by field -->
           <section class="mb-8" aria-labelledby="tarjeta-costos">
             <h2 id="tarjeta-costos" class="cu-section-title mb-3">Qué cobra al comprar afuera</h2>
@@ -187,7 +194,7 @@
           </section>
 
           <VCard v-if="page.discounts" variant="flat" class="entity-card cu-panel pa-5 mb-8">
-            <h2 class="cu-block-title mb-2">
+            <h2 id="tarjeta-descuentos" class="cu-block-title mb-2">
               Dónde tiene descuentos {{ page.discounts.bankName }}
             </h2>
             <p class="text-body-2 entity-prose mt-0 mb-3">
@@ -260,6 +267,7 @@
           <FaqSection
             :items="page.faq"
             heading="Preguntas frecuentes"
+            heading-id="preguntas"
             :emit-schema="false"
             expanded
           />
@@ -323,6 +331,7 @@
 import { DEBIT_EXAMPLE_USD, getDebitCardPage } from '~/utils/debitCardPages'
 import { cardGuidePath, entityIdForSlug } from '~/utils/entityPageSlugs'
 import { formatUsd } from '~/utils/entityPages'
+import { listingSections } from '~/utils/listingSections'
 
 // The slug map is static and import-free, so the guard resolves it directly: an unknown card is a
 // real 404 before anything renders, never an empty page answered with 200.
@@ -344,6 +353,60 @@ if (!page.value) {
 }
 
 const purchaseLabel = formatUsd(DEBIT_EXAMPLE_USD)
+const sections = computed(() => {
+  const card = page.value
+  if (!card) return []
+  return listingSections([
+    {
+      href: '#tarjeta-costos',
+      label: 'Costo afuera',
+      icon: 'mdi-earth',
+      note: 'Qué cobra al comprar en el exterior',
+    },
+    card.example && {
+      href: '#tarjeta-ejemplo',
+      label: 'Ejemplo',
+      icon: 'mdi-calculator-variant-outline',
+      note: `Una compra de ${purchaseLabel}, paso a paso`,
+    },
+    {
+      href: '#tarjeta-puntaje',
+      label: 'Puntaje',
+      icon: 'mdi-trophy-outline',
+      note: `${card.overall}/100, puesto ${card.rank} de ${card.of}`,
+    },
+    {
+      href: '#tarjeta-rendimiento',
+      label: '¿Rinde?',
+      icon: 'mdi-trending-up',
+      note: card.balanceYield.label,
+    },
+    {
+      href: '#tarjeta-pros',
+      label: 'A favor y en contra',
+      icon: 'mdi-scale-balance',
+      note: `${card.pros.length} a favor, ${card.cons.length} en contra`,
+    },
+    card.discounts && {
+      href: '#tarjeta-descuentos',
+      label: 'Descuentos',
+      icon: 'mdi-tag-multiple-outline',
+      note: `Dónde los tiene ${card.discounts.bankName}`,
+    },
+    card.comparisons.length && {
+      href: '#tarjeta-vs',
+      label: 'Comparaciones',
+      icon: 'mdi-swap-horizontal',
+      note: 'Contra otras tarjetas, eje por eje',
+    },
+    card.siblings.length && {
+      href: '#tarjeta-otras',
+      label: 'Otras tarjetas',
+      icon: 'mdi-cards-outline',
+    },
+    { href: '#preguntas', label: 'Preguntas', icon: 'mdi-help-circle-outline' },
+  ])
+})
 const canonicalUrl = computed(() => `https://cambio-uruguay.com${page.value?.path ?? ''}`)
 
 defineOgImageComponent('Cambio', {

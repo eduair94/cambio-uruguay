@@ -12,6 +12,7 @@ import RentalPhotoFacts from '~/components/rentals/RentalPhotoFacts.vue'
 import RentalReactionVideos from '~/components/rentals/RentalReactionVideos.vue'
 import BudgetPlanner from '~/components/rentals/BudgetPlanner.vue'
 import PropertyGallery from '~/components/rentals/PropertyGallery.vue'
+import { listingSections } from '~/utils/listingSections'
 import { rentalPageMessages } from '~/utils/rentalPageMessages'
 import type { RentalPageResponse } from '~/utils/rentalPage'
 import { rentalPageSchema } from '~/utils/rentalPageSeo'
@@ -444,6 +445,75 @@ const difference = computed(() => {
   )
   return rent === null ? null : Math.round((rent / market.value.medianRentUyu - 1) * 100)
 })
+// El índice de la ficha (components/listing/SectionNav.vue): cada sección con su respuesta en una línea.
+const insightReady = ref(false)
+const marketNote = computed(() => {
+  if (difference.value === null) return null
+  return Math.abs(difference.value) < 1
+    ? t('atMedian')
+    : t('marketDifference', {
+        n: Math.abs(difference.value),
+        direction: t(difference.value > 0 ? 'above' : 'below'),
+      })
+})
+const sections = computed(() =>
+  listingSections([
+    {
+      href: '#rental-facts-title',
+      label: t('factsShort'),
+      icon: 'mdi-format-list-checks',
+      note: keyFacts.value.map(fact => fact.text).join(' · ') || null,
+    },
+    selectedOffer.value?.priceHistory && {
+      href: '#rental-price-history-title',
+      label: t('historyShort'),
+      icon: 'mdi-chart-line',
+      note: t('priceHistoryTitle'),
+    },
+    {
+      href: '#rental-description-title',
+      label: t('descriptionShort'),
+      icon: 'mdi-text-box-outline',
+      note: t('descriptionNote'),
+    },
+    {
+      href: '#rental-location-title',
+      label: t('locationShort'),
+      icon: 'mdi-map-marker-outline',
+      note: [street.value, zone.value].filter(Boolean).join(' · ') || null,
+    },
+    market.value?.status !== 'not_comparable' && {
+      href: '#rental-market-title',
+      label: t('marketShort'),
+      icon: 'mdi-tag-outline',
+      note: marketNote.value,
+    },
+    {
+      href: '#rental-offers-title',
+      label: t('offersShort'),
+      icon: 'mdi-bullhorn-outline',
+      note: [...new Set(offers.value.map(source))].join(', ') || null,
+    },
+    {
+      href: '#rental-visit-title',
+      label: t('visitShort'),
+      icon: 'mdi-clipboard-check-outline',
+      note: t('visitTitle'),
+    },
+    insightReady.value && {
+      href: '#property-insight-title',
+      label: t('compareShort'),
+      icon: 'mdi-scale-balance',
+      note: t('compareNote'),
+    },
+    data.value?.similar.length && {
+      href: '#rental-similar-title',
+      label: t('similarShort'),
+      icon: 'mdi-home-search-outline',
+      note: t('similarTitle'),
+    },
+  ])
+)
 // Lo que el snippet de búsqueda dice de esta vivienda: título, descripción y la miga final
 // (utils/rentalPageSnippet.ts). Con el aviso que la ficha muestra por defecto, ya repreciado.
 const snippet = computed<RentalSnippetInput | null>(() =>
@@ -826,13 +896,12 @@ useHead(() => ({
           />
         </header>
         <PropertyGallery :property="property" class="rental-page__gallery" />
-        <nav class="rental-page__sections" :aria-label="t('onThisPage')">
-          <a href="#rental-facts-title">{{ t('factsShort') }}</a>
-          <a href="#rental-description-title">{{ t('descriptionShort') }}</a>
-          <a href="#rental-location-title">{{ t('locationShort') }}</a>
-          <a href="#rental-page-offers">{{ t('costsShort') }}</a>
-          <a href="#rental-visit-title">{{ t('visitShort') }}</a>
-        </nav>
+        <ListingSectionNav
+          :items="sections"
+          :label="t('onThisPage')"
+          :top-label="t('topShort')"
+          class="rental-page__nav"
+        />
         <section class="rental-page__section" aria-labelledby="rental-facts-title">
           <h2 id="rental-facts-title" class="cu-block-title">{{ t('features') }}</h2>
           <p v-if="uncertainData" class="rental-page__note">
@@ -1019,16 +1088,7 @@ useHead(() => ({
                 </dd>
               </div>
             </dl>
-            <p v-if="difference !== null" class="rental-page__verdict">
-              {{
-                Math.abs(difference) < 1
-                  ? t('atMedian')
-                  : t('marketDifference', {
-                      n: Math.abs(difference),
-                      direction: t(difference > 0 ? 'above' : 'below'),
-                    })
-              }}
-            </p>
+            <p v-if="marketNote" class="rental-page__verdict">{{ marketNote }}</p>
             <p class="rental-page__note">
               {{
                 t('marketIntro', { n: market.sampleSize, zone: market.scope?.neighborhood || zone })
@@ -1219,6 +1279,7 @@ useHead(() => ({
           :property-key="data.property.key"
           class="rental-page__section"
           data-link-area="rental_insight"
+          @ready="insightReady = true"
         />
       </article>
       <aside class="rental-page__decision" aria-labelledby="rental-cost-title">
@@ -1555,47 +1616,8 @@ useHead(() => ({
   margin-top: 20px;
 }
 
-/* In-page nav: one row, scrolls sideways on a phone, sticks under the app bar. */
-.rental-page__sections {
-  position: sticky;
-  top: 64px;
-  z-index: 2;
-  display: flex;
-  gap: 4px;
+.rental-page__nav {
   margin-top: 16px;
-  padding-block: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  background: rgb(var(--v-theme-background));
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.rental-page__sections::-webkit-scrollbar {
-  display: none;
-}
-.rental-page__sections a {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color 150ms ease;
-}
-.rental-page__sections a:hover {
-  background: rgba(var(--v-theme-primary), 0.08);
-}
-/* Keep the padding, move the box: the first label sits on the column edge like every heading
-   below it, and its hover pill still breathes on both sides (the `cu-btn-flush` idiom). */
-.rental-page__sections a:first-child {
-  margin-inline-start: -12px;
-}
-.rental-page h2[id],
-.rental-page__section,
-.rental-page__section :deep(.nearby-services) {
-  scroll-margin-top: 124px;
 }
 /* "La vida cerca" vive dentro de Ubicación pero se lee como una sección más: mismo filete, mismo
    aire arriba (32 + 28) y nada abajo, que el aire lo pone la sección siguiente. */
@@ -2149,15 +2171,13 @@ useHead(() => ({
     overflow-y: visible;
     padding: 20px;
   }
-  /* The chip row scrolls sideways; the fade says so before anyone swipes. */
-  .rental-page__sections {
+  .rental-page__nav {
     margin-top: 0;
-    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
   }
   .rental-page__section:first-of-type {
     margin-top: 20px;
   }
-  /* 1003: above the sticky chip row, below Vuetify's app bar (1004), the drawer's scrim (1005)
+  /* 1003: above the sticky section index, below Vuetify's app bar (1004), the drawer's scrim (1005)
      and the drawer (1006), so the open menu covers this bar (fixedBarsBelowDrawer.test.ts). */
   .rental-page__mobile-action {
     position: fixed;
@@ -2216,16 +2236,6 @@ useHead(() => ({
   .rental-page__bar-price .rental-page__bar-seen.is-warning {
     color: rgb(var(--v-theme-on-surface));
     font-weight: 600;
-  }
-}
-@media (max-width: 767px) {
-  .rental-page__sections {
-    top: 56px;
-  }
-  .rental-page h2[id],
-  .rental-page__section,
-  .rental-page__section :deep(.nearby-services) {
-    scroll-margin-top: 112px;
   }
 }
 /* Desktop shows the breadcrumb; a "back" that only repeats its middle crumb adds nothing. */
@@ -2301,7 +2311,6 @@ useHead(() => ({
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rental-page__sections a,
   .rental-page__offers > li {
     transition: none;
   }

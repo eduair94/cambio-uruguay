@@ -1029,6 +1029,13 @@ cuatro de las que la ficha tiene.
 - Un salto **reemplaza** la dirección: Atrás sale de la ficha en vez de recorrer cada sección visitada.
   Con la lista abierta, Atrás sólo la cierra.
 - La sección actual la da `useCurrentSection`: la última cuyo comienzo pasó su `scroll-margin-top`.
+- Desde el 23/12/2026 lo usan además las fichas de alquiler, venta, modelo de auto (`/precios/<modelo>`) y
+  de moto, monopatín, bicicleta y celular, y las páginas de categoría de equipar e importar, tarjeta de
+  crédito y débito, y courier. El criterio: siete pantallas de teléfono o más y cinco secciones propias o
+  más. Las que son una sola lista larga (supermercado, promos de un banco) o una ficha corta quedaron afuera.
+  El lugar donde cae cada ancla lo pone `tokens.css` (`--cu-anchor-offset`) cuando la página tiene índice: ninguna lleva
+  `scroll-margin-top` propio. Si lo de arriba termina de cargar después del salto, `holdScrollAt` recoloca
+  la sección hasta que la persona toca la página. `sectionNavPages.test.ts` compara ids y orden en todas.
 
 ## La ficha técnica y la galería del aviso (2026-09-22)
 

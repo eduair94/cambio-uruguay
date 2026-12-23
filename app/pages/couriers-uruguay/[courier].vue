@@ -42,6 +42,13 @@
             <strong>{{ page.name }}, al {{ page.verifiedLabel }}.</strong> {{ page.notice }}
           </VAlert>
 
+          <ListingSectionNav
+            :items="sections"
+            label="En esta ficha"
+            top-label="Resumen"
+            class="mb-8"
+          />
+
           <!-- Tariff and conditions, straight from the catalogue row -->
           <section class="mb-8" aria-labelledby="courier-tarifa">
             <h2 id="courier-tarifa" class="cu-section-title mb-3">Tarifa y condiciones</h2>
@@ -260,6 +267,7 @@
           <FaqSection
             :items="page.faq"
             heading="Preguntas frecuentes"
+            heading-id="preguntas"
             :emit-schema="false"
             expanded
           />
@@ -316,6 +324,7 @@
 <script setup lang="ts">
 import { courierEstimate, getCourierPage } from '~/utils/courierPages'
 import { entityIdForSlug } from '~/utils/entityPageSlugs'
+import { listingSections } from '~/utils/listingSections'
 
 // The slug map is static and import-free, so the guard resolves it directly: an unknown courier
 // is a real 404 before anything renders, never an empty page answered with 200. `validate` is
@@ -346,6 +355,50 @@ const parcelRows = computed(() => {
   if (!model?.reference) return []
   if (!model.estimator || kg.value === model.reference.kg) return model.reference.rows
   return courierEstimate(model.id, kg.value)?.rows ?? model.reference.rows
+})
+const sections = computed(() => {
+  const courier = page.value
+  if (!courier) return []
+  return listingSections([
+    {
+      href: '#courier-tarifa',
+      label: 'Tarifa',
+      icon: 'mdi-tag-outline',
+      note: 'Precio por kilo, demora y condiciones',
+    },
+    courier.reference && {
+      href: '#courier-paquete',
+      label: 'Tu envío',
+      icon: 'mdi-package-variant-closed',
+      note: courier.estimator
+        ? 'Cuánto sale, según el peso'
+        : `Un paquete de ${courier.reference.kg} kilos`,
+    },
+    courier.calculatorUrl && {
+      href: '#courier-calculadora',
+      label: 'Su calculadora',
+      icon: 'mdi-calculator-variant-outline',
+      note: 'Lo que devolvió, y cómo abrirla',
+    },
+    courier.reviewsNote && {
+      href: '#courier-opiniones',
+      label: 'Opiniones',
+      icon: 'mdi-star-outline',
+      note: courier.ratingLabel ? `${courier.ratingLabel} de 5` : 'Qué dicen los usuarios',
+    },
+    courier.comparisons.length && {
+      href: '#courier-vs',
+      label: 'Comparaciones',
+      icon: 'mdi-swap-horizontal',
+      note: 'Contra otros couriers',
+    },
+    courier.siblings.length && {
+      href: '#courier-otros',
+      label: 'Otros couriers',
+      icon: 'mdi-truck-outline',
+    },
+    { href: '#preguntas', label: 'Preguntas', icon: 'mdi-help-circle-outline' },
+  ])
 })
 const canonicalUrl = computed(() => `https://cambio-uruguay.com${page.value?.path ?? ''}`)
 

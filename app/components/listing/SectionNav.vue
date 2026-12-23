@@ -13,7 +13,11 @@
   Los enlaces de la fila van siempre en el HTML; el CSS elige cuál de las dos formas se ve, así no
   hay salto al hidratar. Un salto REEMPLAZA la dirección: «Atrás» sale de la ficha, no la recorre.
 
-  Cada destino lleva su `id` y un `scroll-margin-top` que lo deje debajo de esta barra.
+  Cada destino sólo necesita su `id`: tokens.css corre todas las anclas de una página con índice
+  para que caigan debajo de esta barra.
+
+  Va en una ficha de unas siete pantallas de celular o más, con cinco secciones propias o más
+  (DESIGN.md); en una más corta es una barra fija que tapa lo que se vino a leer.
 
   Uso: <ListingSectionNav :items="sections" label="En esta ficha" top-label="Fotos y precio" />
   (`ListingSection` en utils/listingSections.ts).
@@ -46,7 +50,7 @@
         data-testid="section-nav-all"
         @click="show(true)"
       >
-        Todas
+        {{ t('all') }}
       </VBtn>
     </div>
 
@@ -65,9 +69,13 @@
         <span class="listing-section-nav__where">
           <span class="listing-section-nav__count">
             {{ label }} ·
-            {{ active ? `${current + 1} de ${items.length}` : `${items.length} secciones` }}
+            {{
+              active
+                ? t('count', { n: current + 1, total: items.length })
+                : t('total', { total: items.length })
+            }}
           </span>
-          <strong>{{ active?.label ?? 'Elegí qué ver' }}</strong>
+          <strong>{{ active?.label ?? t('choose') }}</strong>
         </span>
       </VBtn>
       <VBtn
@@ -75,7 +83,7 @@
         icon="mdi-arrow-down"
         variant="text"
         class="listing-section-nav__next"
-        :aria-label="`Siguiente: ${next.label}`"
+        :aria-label="t('next', { label: next.label })"
         data-testid="section-nav-next"
         @click="go(next)"
       />
@@ -92,7 +100,7 @@
         <DialogHeader
           :title="label"
           :title-id="titleId"
-          close-label="Cerrar"
+          :close-label="t('close')"
           class="listing-section-nav__head"
           @close="open = false"
         />
@@ -107,7 +115,7 @@
             >
               {{ topLabel }}
               <template #append>
-                <span v-if="current < 0" class="listing-section-nav__here">Estás acá</span>
+                <span v-if="current < 0" class="listing-section-nav__here">{{ t('here') }}</span>
               </template>
             </RowItem>
             <RowItem
@@ -122,7 +130,9 @@
               {{ item.label }}
               <template v-if="item.note" #subtitle>{{ item.note }}</template>
               <template #append>
-                <span v-if="index === current" class="listing-section-nav__here">Estás acá</span>
+                <span v-if="index === current" class="listing-section-nav__here">{{
+                  t('here')
+                }}</span>
               </template>
             </RowItem>
           </RowList>
@@ -135,8 +145,10 @@
 <script setup lang="ts">
 import { VBottomSheet, VDialog } from 'vuetify/components'
 import type { ListingSection } from '~/utils/listingSections'
+import { holdScrollAt } from '~/utils/anchorHold'
 import { whenScrollUnblocked } from '~/utils/overlayScroll'
 import { scrollToPageTop } from '~/utils/paginationScroll'
+import { sectionNavMessages } from '~/utils/sectionNavMessages'
 
 const props = defineProps<{
   items: readonly ListingSection[]
@@ -145,6 +157,7 @@ const props = defineProps<{
   topLabel?: string
 }>()
 
+const { t } = useI18n({ useScope: 'local', messages: sectionNavMessages })
 const route = useRoute()
 const router = useRouter()
 const titleId = useId()
@@ -180,25 +193,32 @@ function restoreFocus() {
   jumped = false
 }
 
-let stopWaiting: (() => void) | null = null
+let cancelJump: (() => void)[] = []
+function dropJump() {
+  cancelJump.forEach(cancel => cancel())
+  cancelJump = []
+}
 async function go(item: ListingSection | null) {
   jumped = open.value
   open.value = false
   // El router espera a que la lista saque su entrada del historial (composables/useOverlayHistory.ts).
   await router.replace({ query: route.query, hash: item?.href ?? '' })
-  stopWaiting?.()
+  dropJump()
   // Y se vuelve a ubicar acá: con el mismo `#ancla` de antes el router no mueve nada.
-  stopWaiting = whenScrollUnblocked(() => {
+  const stopWaiting = whenScrollUnblocked(() => {
     if (!item) return scrollToPageTop()
     const target = document.getElementById(item.href.slice(1))
     if (!target) return
-    target.scrollIntoView({ behavior: 'auto', block: 'start' })
-    // El teclado y el lector de pantalla siguen desde la sección, no desde el índice.
+    cancelJump.push(holdScrollAt(target))
+    // El teclado y el lector de pantalla siguen desde la sección, no desde el índice. Sin contorno:
+    // no es un control, y el índice ya marca dónde se está.
     target.tabIndex = -1
+    target.style.outline = 'none'
     target.focus({ preventScroll: true })
   })
+  cancelJump.push(stopWaiting)
 }
-onBeforeUnmount(() => stopWaiting?.())
+onBeforeUnmount(dropJump)
 </script>
 
 <style scoped>

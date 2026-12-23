@@ -33,9 +33,16 @@
             </div>
           </VCard>
 
+          <ListingSectionNav
+            :items="sections"
+            label="En esta página"
+            top-label="Principio"
+            class="mb-8"
+          />
+
           <!-- Veredicto por régimen: la respuesta a "¿cuánto pago?" antes de cualquier prosa -->
           <section class="mb-8">
-            <h2 class="cu-block-title mb-1">Cuánto paga, según cómo entre</h2>
+            <h2 id="cuanto-paga" class="cu-block-title mb-1">Cuánto paga, según cómo entre</h2>
             <p class="text-body-2 text-grey-lighten-1 section-intro mb-4">
               Un envío entra por un solo camino. Los dos primeros son los regímenes postales (hasta
               US$&nbsp;{{ FRANCHISE_ANNUAL_USD }} y {{ MAX_WEIGHT_KG }} kg por envío); el tercero es
@@ -67,7 +74,9 @@
 
           <!-- Qué entra en esta categoría -->
           <section class="mb-8">
-            <h2 class="cu-block-title mb-3">Qué cuenta como {{ category.navLabel }}</h2>
+            <h2 id="que-entra" class="cu-block-title mb-3">
+              Qué cuenta como {{ category.navLabel }}
+            </h2>
             <div class="d-flex flex-wrap ga-2 mb-3">
               <VChip
                 v-for="example in category.examples"
@@ -89,7 +98,7 @@
 
           <!-- Tributo por tributo -->
           <section class="mb-8">
-            <h2 class="cu-block-title mb-3">Impuestos, uno por uno</h2>
+            <h2 id="impuestos" class="cu-block-title mb-3">Impuestos, uno por uno</h2>
             <VTable class="category-table cu-mobile-cards">
               <thead>
                 <tr>
@@ -123,7 +132,7 @@
 
           <!-- Beneficios -->
           <section v-if="category.benefits.length" class="mb-8">
-            <h2 class="cu-block-title mb-3">Beneficios a los que podés acceder</h2>
+            <h2 id="beneficios" class="cu-block-title mb-3">Beneficios a los que podés acceder</h2>
             <VCard
               v-for="benefit in category.benefits"
               :key="benefit.title"
@@ -150,7 +159,9 @@
 
           <!-- Cómo declararlo: el corazón de la página -->
           <section class="mb-8">
-            <h2 class="cu-block-title mb-2">Cómo declararlo para que te apliquen el beneficio</h2>
+            <h2 id="declararlo" class="cu-block-title mb-2">
+              Cómo declararlo para que te apliquen el beneficio
+            </h2>
             <p class="text-body-2 text-grey-lighten-1 section-intro mb-4">
               {{ glueAmounts(category.declare.intro) }}
             </p>
@@ -179,7 +190,7 @@
 
           <!-- Trámites ante otros organismos -->
           <section v-if="category.procedures?.length" class="mb-8">
-            <h2 class="cu-block-title mb-3">Trámites antes de que te lo liberen</h2>
+            <h2 id="tramites" class="cu-block-title mb-3">Trámites antes de que te lo liberen</h2>
             <VCard
               v-for="proc in category.procedures"
               :key="proc.organism"
@@ -211,7 +222,7 @@
 
           <!-- Cosas a considerar -->
           <section v-if="category.considerations.length" class="mb-8">
-            <h2 class="cu-block-title mb-3">Cosas a considerar</h2>
+            <h2 id="considerar" class="cu-block-title mb-3">Cosas a considerar</h2>
             <ul class="consideration-list">
               <li v-for="(item, i) in category.considerations" :key="i" class="mb-2">
                 <BreakableText :text="glueAmounts(item)" />
@@ -221,7 +232,7 @@
 
           <!-- Calculadora, precargada con esta categoría -->
           <VCard class="cu-callout my-8 pa-6" variant="flat">
-            <h2 class="cu-block-title mb-2">Calculá tu envío</h2>
+            <h2 id="calcular" class="cu-block-title mb-2">Calculá tu envío</h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4 cta-text">
               La calculadora aplica el tratamiento de esta categoría y compara los dos regímenes
               postales para tu valor y tu peso.
@@ -234,7 +245,7 @@
 
           <!-- FAQ -->
           <section v-if="category.faqs.length" class="mb-8">
-            <h2 class="cu-block-title mb-3">Preguntas frecuentes</h2>
+            <h2 id="preguntas" class="cu-block-title mb-3">Preguntas frecuentes</h2>
             <VExpansionPanels variant="accordion" class="category-faq-panels">
               <VExpansionPanel v-for="(faq, i) in category.faqs" :key="i">
                 <VExpansionPanelTitle class="font-weight-medium">{{ faq.q }}</VExpansionPanelTitle>
@@ -249,7 +260,7 @@
 
           <!-- Fuentes -->
           <VCard variant="flat" class="category-sources pa-5 mb-6">
-            <h2 class="cu-block-title mb-3">
+            <h2 id="fuentes" class="cu-block-title mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
@@ -272,7 +283,7 @@
 
           <!-- Otras categorías -->
           <VCard variant="flat" class="related-links pa-5">
-            <h2 class="cu-block-title mb-3">Otras categorías</h2>
+            <h2 id="otras-categorias" class="cu-block-title mb-3">Otras categorías</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
                 v-for="other in otherCategories"
@@ -297,6 +308,7 @@
 <script setup lang="ts">
 import { FRANCHISE_ANNUAL_USD, MAX_WEIGHT_KG } from '~/utils/importRules'
 import { IMPORT_CATEGORIES, getImportCategory, type RegimeOutcome } from '~/utils/importCategories'
+import { listingSections } from '~/utils/listingSections'
 import { glueAmounts } from '~/utils/ogCardText'
 
 // Slug desconocido → 404 sin render parcial. El guard extraído por Nuxt carga
@@ -348,6 +360,69 @@ const regimeRows = computed(() => {
     { key: 'prestacion', label: 'Prestación única', outcome: c.regimes.prestacionUnica },
     { key: 'general', label: 'Régimen general', outcome: c.regimes.general },
   ]
+})
+
+const sections = computed(() => {
+  const c = category.value
+  if (!c) return []
+  const benefits = c.benefits.length
+  return listingSections([
+    {
+      href: '#cuanto-paga',
+      label: 'Cuánto paga',
+      icon: 'mdi-cash-multiple',
+      note: `Con franquicia: ${glueAmounts(c.regimes.franquicia.verdict)}`,
+    },
+    {
+      href: '#que-entra',
+      label: 'Qué entra',
+      icon: c.icon,
+      note: `Qué cuenta como ${c.navLabel}`,
+    },
+    {
+      href: '#impuestos',
+      label: 'Impuestos',
+      icon: 'mdi-percent-outline',
+      note: 'Uno por uno, y por qué',
+    },
+    c.benefits.length && {
+      href: '#beneficios',
+      label: 'Beneficios',
+      icon: 'mdi-gift-outline',
+      note: `${benefits} ${benefits === 1 ? 'al que podés' : 'a los que podés'} acceder`,
+    },
+    {
+      href: '#declararlo',
+      label: 'Cómo declararlo',
+      icon: 'mdi-file-sign',
+      note: 'Paso a paso, y lo que hace perder el beneficio',
+    },
+    c.procedures?.length && {
+      href: '#tramites',
+      label: 'Trámites',
+      icon: 'mdi-file-document-check-outline',
+      note: c.procedures.map(item => item.organism).join(', '),
+    },
+    c.considerations.length && {
+      href: '#considerar',
+      label: 'A considerar',
+      icon: 'mdi-clipboard-check-outline',
+      note: 'Antes de comprar',
+    },
+    {
+      href: '#calcular',
+      label: 'Calculadora',
+      icon: 'mdi-calculator-variant-outline',
+      note: 'Con tu valor y tu peso',
+    },
+    c.faqs.length && { href: '#preguntas', label: 'Preguntas', icon: 'mdi-help-circle-outline' },
+    { href: '#fuentes', label: 'Fuentes', icon: 'mdi-link-variant' },
+    {
+      href: '#otras-categorias',
+      label: 'Otras categorías',
+      icon: 'mdi-swap-horizontal',
+    },
+  ])
 })
 
 const otherCategories = computed(() => IMPORT_CATEGORIES.filter(c => c.slug !== slug.value))

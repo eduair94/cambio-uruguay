@@ -19,6 +19,8 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
       </p>
     </header>
 
+    <ListingSectionNav :items="sections" label="En esta página" top-label="Resumen" class="mt-6" />
+
     <!-- ── Cuánto sale, por tamaño ────────────────────────────────────────── -->
     <section class="catalog-section" aria-labelledby="variantes-title">
       <h2 id="variantes-title" class="cu-section-title">Cuánto sale hoy, por tamaño o tipo</h2>
@@ -269,7 +271,12 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
       <p class="section-intro">{{ hourlyCost }}</p>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection
+      :items="faq"
+      heading="Preguntas frecuentes"
+      heading-id="preguntas"
+      :expanded="true"
+    />
 
     <!-- ── Otras categorías ───────────────────────────────────────────────── -->
     <section v-if="siblings.length" class="catalog-section" aria-labelledby="otras-title">
@@ -323,6 +330,7 @@ import {
 } from '~/utils/equipar'
 import { equiparEs } from '~/utils/equiparEs'
 import { dateLocale } from '~/utils/format'
+import { listingSections } from '~/utils/listingSections'
 import { storeSlugForSeller } from '~/utils/storeDirectory'
 import { isEquiparFichaCategoria, type EquiparFichaCategoria } from '~/utils/equiparFicha'
 
@@ -614,6 +622,72 @@ const hourlyCost = computed(() => {
   const cost = equiparHourlyCostUyu(watts).toLocaleString('es-UY', { maximumFractionDigits: 1 })
   return `${article} ${page.value.label.toLowerCase()} de ${watts.toLocaleString('es-UY')} W ${lit} una hora ${plural ? 'cuestan' : 'cuesta'} unos $ ${cost} con IVA, si tu casa está en el escalón de 101 a 600 kWh de la tarifa residencial simple.`
 })
+
+const sections = computed(() =>
+  listingSections([
+    {
+      href: '#variantes-title',
+      label: 'Cuánto sale',
+      icon: 'mdi-tag-outline',
+      note: 'Por tamaño o tipo, nuevo y usado',
+    },
+    asesorCategoria.value && {
+      href: '#asesor-title',
+      label: 'Qué tamaño',
+      icon: asesorIcon.value,
+      note: 'El que necesitás, según tu casa',
+    },
+    variants.value.length && {
+      href: '#historia-title',
+      label: 'Evolución',
+      icon: 'mdi-chart-line',
+      note: 'Cómo se movió la mediana',
+    },
+    productRows.value.length && {
+      href: '#modelos-title',
+      label: 'Modelos',
+      icon: 'mdi-format-list-bulleted',
+      note: `${productRows.value.length} ${productRows.value.length === 1 ? 'modelo' : 'modelos'} con sus mejores ofertas`,
+    },
+    (cheapestNew.value.length || cheapestUsed.value.length) && {
+      href: '#baratos-title',
+      label: 'Los más baratos',
+      icon: 'mdi-trending-down',
+      note: 'Los avisos de menor precio de la semana',
+    },
+    {
+      href: '#tier-title',
+      label: 'Prioridad',
+      icon: 'mdi-order-numeric-ascending',
+      note: `Tier ${page.value.tier}: ${tierName.value}`,
+    },
+    page.value.guide && {
+      href: '#guia-title',
+      label: 'Qué mirar',
+      icon: 'mdi-clipboard-check-outline',
+      note: 'Antes de comprar',
+    },
+    page.value.planRedondo && {
+      href: '#plan-title',
+      label: 'Plan Redondo',
+      icon: 'mdi-lightning-bolt-outline',
+      note: 'El descuento de UTE',
+    },
+    hourlyCost.value && {
+      href: '#consumo-title',
+      label: 'Consumo',
+      icon: 'mdi-flash-outline',
+      note: 'Cuánto gasta prendido',
+    },
+    { href: '#preguntas', label: 'Preguntas', icon: 'mdi-help-circle-outline' },
+    siblings.value.length && {
+      href: '#otras-title',
+      label: 'Otras categorías',
+      icon: 'mdi-sofa-outline',
+      note: `Lo demás ${roomName.value}`,
+    },
+  ])
+)
 
 const faq = computed(() =>
   equiparCategoryFaq(page.value, items.value, generatedAt.value).map((entry, index) => ({
