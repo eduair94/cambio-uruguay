@@ -229,6 +229,12 @@
           <NuxtLink :to="localePath('/indicadores/bpc')">El valor de la BPC</NuxtLink> es lo único
           que hace mover este monto de un año al otro.
         </li>
+        <li>
+          Con este aporte se paga
+          <NuxtLink :to="localePath('/becas-para-estudiar-uruguay')"
+            >la beca del Fondo de Solidaridad</NuxtLink
+          >: quién la recibe, cuánto es y hasta cuándo se pide.
+        </li>
       </ul>
     </section>
 

@@ -688,6 +688,7 @@ export const CONTENIDO_PATHS = new Set([
   "/registro-alquiler-turistico-uruguay",
   // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
   "/planes-antel-uruguay",
+  "/becas-para-estudiar-uruguay",
   // 2026-12-23: las páginas de «Conseguir trabajo», clasificadas en el mismo commit que las publica.
   "/conseguir-trabajo-uruguay",
   "/programas-de-empleo-uruguay",

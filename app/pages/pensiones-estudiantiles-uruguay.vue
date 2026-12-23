@@ -229,7 +229,11 @@
     <p class="text-body-2 text-medium-emphasis mb-4">
       El error más caro no es elegir mal la pensión: es no saber que existía una plaza gratis y que
       la inscripción cerró en enero. Casi todo esto se pide
-      <strong>entre octubre y febrero, para el año siguiente</strong>.
+      <strong>entre octubre y febrero, para el año siguiente</strong>. Las que pagan en dinero están
+      en
+      <NuxtLink :to="localePath('/becas-para-estudiar-uruguay')"
+        >becas para estudiar en 2027</NuxtLink
+      >.
     </p>
 
     <VRow class="mb-4">

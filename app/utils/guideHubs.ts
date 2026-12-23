@@ -2300,6 +2300,12 @@ export const guideHubs: readonly GuideHub[] = [
         description: '1 UR la primera vez, 3 UR cada siguiente, y los 8 trámites que traba.',
         to: '/multa-por-no-votar-uruguay',
       },
+      {
+        label: 'Becas para estudiar',
+        description:
+          'Fondo de Solidaridad, Bienestar Universitario y Butiá: monto, plazo y cuáles no se juntan.',
+        to: '/becas-para-estudiar-uruguay',
+      },
     ],
     terms: ['residencia-fiscal', 'dgi'],
     relatedHubs: ['derechos-y-reclamos-uruguay', 'pareja-familia-y-dinero-uruguay'],
