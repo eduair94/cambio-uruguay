@@ -42,9 +42,7 @@
       </div>
 
       <aside class="evidence-key" aria-labelledby="evidence-key-title">
-        <h2 id="evidence-key-title" class="text-subtitle-1 font-weight-bold mb-2">
-          Qué respalda cada respuesta
-        </h2>
+        <h2 id="evidence-key-title" class="cu-block-title mb-2">Qué respalda cada respuesta</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           La etiqueta separa una obligación jurídica de un dato, un trámite o un criterio prudente.
         </p>
@@ -76,7 +74,7 @@
     <section class="search-workbench cu-gap-below" aria-labelledby="search-title">
       <div class="search-workbench__heading">
         <div>
-          <h2 id="search-title" class="text-h6 font-weight-bold mb-1">Encontrá tu caso</h2>
+          <h2 id="search-title" class="cu-block-title mb-1">Encontrá tu caso</h2>
           <p class="text-body-2 text-medium-emphasis mb-0">
             Buscá por situación, organismo o término: “Clearing”, “AFAP”, “IRPF”, “cuotas” o
             “cripto”.
@@ -134,7 +132,7 @@
           <div class="faq-group__heading mb-4">
             <div>
               <p class="faq-group__eyebrow mb-1">{{ group.items.length }} preguntas</p>
-              <h2 :id="`title-${group.category}`" class="text-h5 font-weight-bold mb-1">
+              <h2 :id="`title-${group.category}`" class="cu-section-title mb-1">
                 <VIcon start color="primary" size="small">{{ group.icon }}</VIcon>
                 {{ group.label }}
               </h2>
@@ -218,7 +216,7 @@
       <section class="method-note cu-gap-above" aria-labelledby="method-title">
         <div>
           <p class="faq-kicker mb-2">Método editorial</p>
-          <h2 id="method-title" class="text-h5 font-weight-bold mb-3">
+          <h2 id="method-title" class="cu-section-title mb-3">
             Una duda social no se convierte en un hecho
           </h2>
           <p class="text-body-2 text-medium-emphasis mb-0">
@@ -234,9 +232,7 @@
       <section class="source-index cu-gap-above" aria-labelledby="sources-title">
         <div class="source-index__heading">
           <div>
-            <h2 id="sources-title" class="text-h5 font-weight-bold mb-1">
-              Índice de fuentes verificadas
-            </h2>
+            <h2 id="sources-title" class="cu-section-title mb-1">Índice de fuentes verificadas</h2>
             <p class="text-body-2 text-medium-emphasis mb-0">
               Acceso directo a las {{ sourceIndex.length }} normas, estadísticas y páginas
               institucionales citadas.
@@ -443,7 +439,7 @@ useHead(() => ({
 
 .faq-lede {
   max-width: 68ch;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.7;
 }
 
@@ -452,7 +448,7 @@ useHead(() => ({
   flex-wrap: wrap;
   gap: 10px 20px;
   color: rgba(var(--v-theme-on-surface), 0.72);
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
 }
 
 .faq-metrics span {
@@ -495,7 +491,7 @@ useHead(() => ({
 }
 
 .evidence-key__list strong {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
 }
 
 .evidence-key__list small {
@@ -615,7 +611,7 @@ useHead(() => ({
   padding: 3px 7px;
   border: 1px solid currentColor;
   border-radius: 999px;
-  font-size: 0.66rem;
+  font-size: var(--cu-font-label);
   font-weight: 800;
   line-height: 1.2;
   white-space: nowrap;
@@ -680,7 +676,7 @@ useHead(() => ({
   gap: 5px;
   align-items: center;
   color: var(--cu-primary-ink);
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 750;
   text-decoration: none;
 }
@@ -731,7 +727,7 @@ useHead(() => ({
 }
 
 .source-index__list span {
-  font-size: 0.83rem;
+  font-size: var(--cu-font-meta);
   font-weight: 750;
   line-height: 1.35;
 }

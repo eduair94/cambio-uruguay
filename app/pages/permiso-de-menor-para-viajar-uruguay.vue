@@ -25,7 +25,7 @@
 
     <!-- Cuándo no hace falta -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los seis casos en que no se exige</h2>
+      <h2 class="cu-section-title mb-2">Los seis casos en que no se exige</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Van primero a propósito: la mitad de las familias que buscan este trámite no lo necesita, y
         averiguarlo antes ahorra la agenda, el arancel y el viaje a la oficina. La lista es la de la
@@ -64,7 +64,7 @@
 
     <!-- El arancel -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto sale</h2>
+      <h2 class="cu-section-title mb-2">Cuánto sale</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La ficha publica <strong>{{ arancelUi }}</strong
         >, no un monto en pesos, y eso cambia cómo se lee: la Unidad Indexada se ajusta todos los
@@ -128,7 +128,7 @@
 
     <!-- Quién va -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Quién tiene que ir a firmar</h2>
+      <h2 class="cu-section-title mb-2">Quién tiene que ir a firmar</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Es la parte que más viajes arruina, porque se descubre tarde: el permiso lo firma quien se
         queda, no quien viaja.
@@ -164,7 +164,7 @@
 
     <!-- Carta poder -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si uno de los padres no puede firmar en persona</h2>
+      <h2 class="cu-section-title mb-2">Si uno de los padres no puede firmar en persona</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Hay una variante por carta poder, y su plazo es el detalle que la hace servir o no servir:
         una carta de hace dos meses no se tira, se actualiza.
@@ -191,7 +191,7 @@
 
     <!-- Documentos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los papeles, con la letra chica</h2>
+      <h2 class="cu-section-title mb-2">Los papeles, con la letra chica</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La lista corta la sabe todo el mundo; lo que hace volver a casa es el detalle de abajo. Es
         el de la ficha del caso más consultado, el del menor que viaja solo o con un solo padre.
@@ -213,7 +213,7 @@
 
     <!-- Vigencia -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto dura, y qué pasa si te arrepentís</h2>
+      <h2 class="cu-section-title mb-2">Cuánto dura, y qué pasa si te arrepentís</h2>
       <p class="body-text mb-5">
         El permiso vale <strong>hasta {{ PERMIT_MAX_VALIDITY_MONTHS }} meses</strong> —el plazo lo
         fijan los padres dentro de ese techo— y puede cubrir más de un viaje: en el mismo trámite se
@@ -235,7 +235,7 @@
 
     <!-- Variantes -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los doce tipos de permiso</h2>
+      <h2 class="cu-section-title mb-2">Los doce tipos de permiso</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Si tu caso no es el simple, existe una variante con requisitos propios. El buscador oficial
         las muestra de a una; estas son las doce que enumera la ficha general, para que sepas por
@@ -252,7 +252,7 @@
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Dos cifras que acá no vas a encontrar</h2>
+      <h2 class="cu-section-title mb-2">Dos cifras que acá no vas a encontrar</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Circulan y no las publicamos: la fuente que las daba ya no está en pie o no es la que cobra.
       </p>
@@ -272,13 +272,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="faqs" />
     </section>
 
     <!-- Seguir -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Antes de viajar</h2>
+      <h2 class="cu-section-title mb-4">Antes de viajar</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="link in RELATED"

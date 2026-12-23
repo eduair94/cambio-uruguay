@@ -163,7 +163,7 @@
       <!-- Exchange Houses Grid -->
       <v-row>
         <v-col cols="12">
-          <h2 class="text-h5 mb-4 d-flex align-center">
+          <h2 class="cu-section-title mb-4 d-flex align-center">
             <v-icon start color="primary">mdi-bank</v-icon>
             {{ $t('sucursales.casasDeCambio') }}
           </h2>

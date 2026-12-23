@@ -245,7 +245,7 @@
 
     <!-- La cascada -->
     <section v-if="plan.verdict !== 'no-alcanza'" class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-2">El orden, peso por peso</h2>
+      <h2 class="cu-section-title mb-2">El orden, peso por peso</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         De tus {{ formatUYU(plan.budget.income, 0) }}, lo esencial y los mínimos son obligación:
         quedan <strong>{{ formatUYU(plan.pot, 0) }}</strong> para repartir. Un paso con
@@ -303,7 +303,7 @@
 
     <!-- De dónde salen las tasas -->
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-2">De dónde sale cada tasa</h2>
+      <h2 class="cu-section-title mb-2">De dónde sale cada tasa</h2>
       <div class="table-scroll">
         <VTable density="comfortable" class="cu-mobile-cards">
           <thead>
@@ -339,7 +339,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Seguí con el detalle</h2>
+      <h2 class="cu-section-title mb-3">Seguí con el detalle</h2>
       <VRow>
         <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6" md="4">
           <VCard variant="outlined" class="pa-4 h-100" :to="localePath(link.to)">
@@ -659,7 +659,7 @@ useHead(() => ({
 }
 .cv-label {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.8;
 }
 .cv-debt {

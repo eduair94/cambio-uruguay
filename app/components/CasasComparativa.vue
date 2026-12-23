@@ -408,7 +408,7 @@
     <!-- Best-for picks. Computed over whatever slice is on screen, so after
          filtering by department the picks answer "best here", not "best in the
          country". Off-market quotes are never crowned. -->
-    <h2 class="text-h6 font-weight-bold mt-6 mb-2">{{ c.bestForTitle }}</h2>
+    <h2 class="cu-block-title mt-6 mb-2">{{ c.bestForTitle }}</h2>
     <VRow dense class="mb-2">
       <VCol v-for="pick in bestPicks" :key="pick.label" cols="12" sm="6" md="3">
         <VCard class="casas-pick pa-4 h-100" variant="flat" :data-testid="`casas-pick-${pick.id}`">
@@ -431,7 +431,7 @@
 
     <!-- Per-casa details -->
     <VCard v-if="detailRows.length" variant="flat" class="casas-section mt-6 pa-5">
-      <h2 class="text-h6 font-weight-bold mb-3">{{ c.detailsTitle }}</h2>
+      <h2 class="cu-block-title mb-3">{{ c.detailsTitle }}</h2>
       <VExpansionPanels variant="accordion" multiple>
         <VExpansionPanel
           v-for="r in detailRows"
@@ -556,19 +556,19 @@
 
     <!-- Context: casa vs banco vs fintech -->
     <VCard variant="flat" class="casas-section mt-6 pa-5">
-      <h2 class="text-h6 font-weight-bold mb-2">{{ c.contextTitle }}</h2>
+      <h2 class="cu-block-title mb-2">{{ c.contextTitle }}</h2>
       <p v-for="(p, i) in c.context" :key="i" class="casas-prose">{{ p }}</p>
     </VCard>
 
     <!-- Context: border / interior -->
     <VCard variant="flat" class="casas-section mt-4 pa-5">
-      <h2 class="text-h6 font-weight-bold mb-2">{{ c.borderTitle }}</h2>
+      <h2 class="cu-block-title mb-2">{{ c.borderTitle }}</h2>
       <p v-for="(p, i) in c.border" :key="i" class="casas-prose">{{ p }}</p>
     </VCard>
 
     <!-- Safety / regulation -->
     <VCard variant="flat" class="casas-section mt-4 pa-5">
-      <h2 class="text-h6 font-weight-bold mb-2">{{ c.safetyTitle }}</h2>
+      <h2 class="cu-block-title mb-2">{{ c.safetyTitle }}</h2>
       <p v-for="(p, i) in c.safety" :key="i" class="casas-prose">{{ p }}</p>
       <p class="casas-prose mb-0">
         <NuxtLink to="/casas-de-cambio-habilitadas-bcu" class="cu-link">
@@ -580,7 +580,7 @@
     <!-- Department index: one link per department, so every /dolar/<dept> page
          is reachable from here instead of only from the sitemap. -->
     <VCard v-if="departmentLinks.length" variant="flat" class="casas-section mt-4 pa-5">
-      <h2 class="text-h6 font-weight-bold mb-2">{{ c.deptFilterLabel }}</h2>
+      <h2 class="cu-block-title mb-2">{{ c.deptFilterLabel }}</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="d in departmentLinks"
@@ -597,7 +597,7 @@
 
     <!-- FAQ -->
     <VCard variant="flat" class="casas-section mt-4 pa-5" data-testid="casas-faq">
-      <h2 class="text-h6 font-weight-bold mb-3">{{ c.faqTitle }}</h2>
+      <h2 class="cu-block-title mb-3">{{ c.faqTitle }}</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="(item, i) in c.faq" :key="i">
           <VExpansionPanelTitle class="text-subtitle-2 font-weight-medium">
@@ -623,7 +623,7 @@
 
     <!-- Sources -->
     <VCard v-if="allSources.length" variant="flat" class="casas-section mt-4 pa-5">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         {{ c.sourcesTitle }}
       </h2>
@@ -636,7 +636,7 @@
 
     <!-- CTA -->
     <VCard class="cu-callout mt-6 pa-6 text-center" variant="flat">
-      <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ c.ctaTitle }}</h2>
+      <h2 class="cu-block-title mb-2 text-white">{{ c.ctaTitle }}</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">{{ c.ctaBody }}</p>
       <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
         <VBtn :to="localePath(ratesCtaPath)" color="primary" variant="elevated" class="cu-cta-btn">
@@ -1387,7 +1387,7 @@ useHead(() => ({
 
 .casas-meta {
   color: rgba(var(--v-theme-on-surface), 0.74);
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
 }
 
@@ -1474,7 +1474,7 @@ useHead(() => ({
 .casas-list li,
 .casas-sources li {
   margin-bottom: 0.35rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   color: rgba(var(--v-theme-on-surface), 0.82);
   line-height: 1.55;
 }
@@ -1547,7 +1547,7 @@ useHead(() => ({
 
 .casa-specs dd {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

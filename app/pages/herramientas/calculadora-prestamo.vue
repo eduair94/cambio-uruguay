@@ -85,7 +85,7 @@
          tablero de /mejores-prestamos-uruguay (utils/loanTierlist.ts + /api/loan-tiers); la cuenta
          y la regla de los rangos viven en utils/loanSimulator.ts. -->
     <VCard variant="flat" class="lenders-panel tool-info-box mt-6 pa-4 pa-sm-5">
-      <h2 class="lenders-title">Tu cuota con cada prestamista</h2>
+      <h2 class="cu-block-title lenders-title">Tu cuota con cada prestamista</h2>
       <p class="lenders-intro">
         Para <strong>{{ pesos(principal || 0) }}</strong> en
         <strong>{{ monthsCount }} {{ monthsCount === 1 ? 'cuota' : 'cuotas' }}</strong
@@ -178,7 +178,7 @@
     <template #content>
       <div class="tool-article-grid">
         <section>
-          <h2>Sistema francés</h2>
+          <h2 class="cu-block-title">Sistema francés</h2>
           <p>
             La calculadora usa el <strong>sistema francés</strong>: cuota fija mensual durante todo
             el préstamo. Al principio pagás más intereses y menos capital, y la proporción se
@@ -186,7 +186,7 @@
           </p>
         </section>
         <section>
-          <h2>TEA o tasa nominal</h2>
+          <h2 class="cu-block-title">TEA o tasa nominal</h2>
           <p>
             Los prestamistas en Uruguay publican la <strong>tasa efectiva anual (TEA)</strong>. Para
             pasarla a la tasa de cada mes no se divide entre 12: se saca la raíz duodécima de (1 +
@@ -195,7 +195,7 @@
           </p>
         </section>
         <section>
-          <h2>El IVA va aparte</h2>
+          <h2 class="cu-block-title">El IVA va aparte</h2>
           <p>
             Casi todos cobran el <strong>IVA sobre los intereses</strong> aparte de la TEA ("28 % +
             IVA"): con la llave de IVA prendida, cada cuota paga el {{ ivaPct }} % encima del
@@ -343,9 +343,6 @@ const faq = computed(() => {
 }
 
 .lenders-title {
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.4;
   margin-bottom: 8px;
 }
 

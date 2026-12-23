@@ -67,7 +67,7 @@ docs/app/PANELES_SOLARES.md.
       </div>
 
       <div class="sol-results-head">
-        <h2 id="sol-directorio-title" class="sol-results-title">Empresas</h2>
+        <h2 id="sol-directorio-title" class="cu-block-title sol-results-title">Empresas</h2>
         <p class="sol-count" aria-live="polite" data-testid="solar-count">
           <strong>{{ results.companies.length }}</strong> {{ resultsLabel }}
         </p>
@@ -474,9 +474,6 @@ useHead({
 }
 .sol-results-title {
   margin-bottom: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.4;
 }
 .sol-count {
   margin-bottom: 0;
@@ -500,7 +497,7 @@ useHead({
 }
 .sol-subtitle {
   margin-bottom: 8px;
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.4;
 }

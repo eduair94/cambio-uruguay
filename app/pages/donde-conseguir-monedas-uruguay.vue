@@ -32,7 +32,7 @@
 
     <!-- TL;DR quick answer -->
     <VCard class="coins-tldr cu-panel pa-4 pa-sm-5 mb-4" variant="flat">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start size="small" color="primary">mdi-lightning-bolt</VIcon>{{ c.ui.tldrTitle }}
       </h2>
       <ul class="coins-tldr-list">
@@ -58,7 +58,7 @@
       variant="flat"
       class="coins-section cu-panel mb-4 pa-5"
     >
-      <h2 :id="section.id" class="text-h6 font-weight-bold mb-3">{{ section.heading }}</h2>
+      <h2 :id="section.id" class="cu-block-title mb-3">{{ section.heading }}</h2>
       <p
         v-for="(p, i) in section.paragraphs"
         :key="i"
@@ -73,7 +73,7 @@
 
     <!-- Step by step -->
     <VCard variant="flat" class="coins-section cu-panel mb-4 pa-5">
-      <h2 class="text-h6 font-weight-bold mb-3">{{ c.ui.stepsTitle }}</h2>
+      <h2 class="cu-block-title mb-3">{{ c.ui.stepsTitle }}</h2>
       <StepList class="coins-steps">
         <StepListItem v-for="(step, i) in c.steps" :key="i" :n="i + 1" :title="step.name">
           <span class="text-grey-lighten-1">{{ step.text }}</span>
@@ -83,13 +83,13 @@
 
     <!-- FAQ -->
     <VCard variant="flat" class="coins-section cu-panel mb-4 pa-5">
-      <h2 class="text-h6 font-weight-bold mb-3">{{ c.ui.faqTitle }}</h2>
+      <h2 class="cu-block-title mb-3">{{ c.ui.faqTitle }}</h2>
       <FaqPanels :items="c.faq" />
     </VCard>
 
     <!-- CTA -->
     <VCard class="cu-callout mb-4 pa-6 text-center" variant="flat">
-      <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ c.ui.ctaTitle }}</h2>
+      <h2 class="cu-block-title mb-2 text-white">{{ c.ui.ctaTitle }}</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">{{ c.ui.ctaText }}</p>
       <VBtn :to="localePath('/mapa')" color="primary" variant="elevated" class="cu-cta-btn">
         <VIcon start>mdi-map-marker-radius</VIcon>{{ c.ui.ctaButton }}
@@ -98,7 +98,7 @@
 
     <!-- Related links -->
     <VCard variant="flat" class="coins-section cu-panel mb-4 pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">{{ c.ui.relatedTitle }}</h2>
+      <h2 class="cu-block-title mb-3">{{ c.ui.relatedTitle }}</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="link in c.related"
@@ -116,7 +116,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="coins-section cu-panel pa-5">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>{{ c.ui.sourcesTitle }}
       </h2>
       <ul class="coins-sources cu-links">
@@ -302,7 +302,7 @@ useHead(() => ({
 }
 
 .coins-sources li {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .coins-sources a:hover {

@@ -158,7 +158,7 @@ onMounted(() => {
   padding: 10px;
   border-radius: 8px;
   font-family: 'Monaco', 'Menlo', monospace;
-  font-size: 12px;
+  font-size: var(--cu-font-label);
   z-index: 10000;
   min-width: 200px;
   backdrop-filter: blur(10px);

@@ -47,7 +47,7 @@
     <IneMcpDemo class="ine-section" />
 
     <section class="ine-section" aria-labelledby="ine-how">
-      <h2 id="ine-how" class="ine-h2">Cinco pasos que no se pueden saltear</h2>
+      <h2 id="ine-how" class="cu-section-title ine-h2">Cinco pasos que no se pueden saltear</h2>
       <p class="ine-prose">
         Un asistente que contesta estadísticas de memoria inventa cifras que suenan bien. Acá el
         servidor no se lo permite: cada paso sólo acepta lo que devolvió el anterior, y si la IA se
@@ -72,7 +72,7 @@
     </section>
 
     <section class="ine-section" aria-labelledby="ine-data">
-      <h2 id="ine-data" class="ine-h2">Qué datos tiene</h2>
+      <h2 id="ine-data" class="cu-section-title ine-h2">Qué datos tiene</h2>
       <p class="ine-prose">
         Al {{ INE_CATALOG_DATE }} el catálogo reúne {{ INE_CATALOG_TOTALS.spreadsheets }} planillas
         de {{ INE_CATALOG_TOTALS.operations }} operaciones, y {{ INE_CATALOG_TOTALS.readable }} se
@@ -90,7 +90,7 @@
     </section>
 
     <section id="conectar" class="ine-section" aria-labelledby="ine-connect">
-      <h2 id="ine-connect" class="ine-h2">Conectalo a tu asistente</h2>
+      <h2 id="ine-connect" class="cu-section-title ine-h2">Conectalo a tu asistente</h2>
       <p class="ine-prose">
         Gratis, sin cuenta ni clave, y sólo lee datos públicos. La dirección para Claude, ChatGPT,
         Cursor, VS Code o cualquier cliente MCP es:
@@ -134,7 +134,7 @@
     </section>
 
     <section class="ine-section" aria-labelledby="ine-origin">
-      <h2 id="ine-origin" class="ine-h2">De dónde sale la idea</h2>
+      <h2 id="ine-origin" class="cu-section-title ine-h2">De dónde sale la idea</h2>
       <div class="ine-origin">
         <div class="ine-origin__text">
           <p class="ine-prose">
@@ -166,7 +166,7 @@
     </section>
 
     <section class="ine-section" aria-labelledby="ine-alt">
-      <h2 id="ine-alt" class="ine-h2">Otras opciones</h2>
+      <h2 id="ine-alt" class="cu-section-title ine-h2">Otras opciones</h2>
       <p class="ine-prose">
         Revisamos una por una las alternativas para llegar a estadísticas uruguayas desde un
         programa o un asistente (al {{ INE_CATALOG_DATE }}). Ninguna lee las tablas que el INE
@@ -180,7 +180,7 @@
     </section>
 
     <section class="ine-section" aria-labelledby="ine-faq">
-      <h2 id="ine-faq" class="ine-h2">Preguntas frecuentes</h2>
+      <h2 id="ine-faq" class="cu-section-title ine-h2">Preguntas frecuentes</h2>
       <dl class="ine-faq">
         <template v-for="f in faq" :key="f.q">
           <dt>{{ f.q }}</dt>
@@ -455,12 +455,11 @@ useHead(() => ({
   margin-top: 24px;
 }
 
-:deep(.ine-h2),
+:deep(.ine-h2) {
+  margin-bottom: 8px;
+  text-wrap: balance;
+}
 .ine-h2 {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
   margin-bottom: 8px;
   text-wrap: balance;
 }

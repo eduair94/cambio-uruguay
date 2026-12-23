@@ -45,7 +45,7 @@
 
     <!-- Con tarjeta -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Tarifas con tarjeta STM</h2>
+      <h2 class="cu-block-title mb-2">Tarifas con tarjeta STM</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Dinero electrónico o pospago. El orden es el de la tabla oficial, para que se pueda cotejar
         renglón a renglón.
@@ -81,7 +81,7 @@
 
     <!-- En efectivo -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Tarifas en efectivo</h2>
+      <h2 class="cu-block-title mb-2">Tarifas en efectivo</h2>
       <VTable density="comfortable" class="cu-mobile-cards data-table mb-3">
         <thead>
           <tr>
@@ -107,7 +107,7 @@
 
     <!-- El sobreprecio -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Cuánto más sale pagar en efectivo</h2>
+      <h2 class="cu-block-title mb-2">Cuánto más sale pagar en efectivo</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Es la única cuenta propia de esta página, y está hecha restando los dos precios publicados
         de cada renglón. En los boletos urbanos el efectivo sale entre
@@ -163,9 +163,7 @@
 
     <!-- Suburbano -->
     <section id="suburbano" class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">
-        Boleto suburbano: cuánto sale según la distancia
-      </h2>
+      <h2 class="cu-block-title mb-2">Boleto suburbano: cuánto sale según la distancia</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         El ómnibus que sale de Montevideo hacia Canelones o San José no usa la tabla de la
         Intendencia: el precio lo fija el Ministerio de Transporte por kilómetros. Desde el
@@ -234,7 +232,7 @@
 
     <!-- TUS -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Boleto TUS: la devolución del MIDES</h2>
+      <h2 class="cu-block-title mb-2">Boleto TUS: la devolución del MIDES</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Para quienes tienen la Tarjeta Uruguay Social del Ministerio de Desarrollo Social, la
         Intendencia devuelve parte del boleto a mes vencido, y cuánto depende del tipo de viaje. Los
@@ -265,7 +263,7 @@
 
     <!-- Costo de las tarjetas -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Qué cuesta la tarjeta, y qué cuesta reponerla</h2>
+      <h2 class="cu-block-title mb-2">Qué cuesta la tarjeta, y qué cuesta reponerla</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         La Intendencia publica este precio <em>en viajes comunes</em>, no en pesos: así no queda
         viejo cuando cambia la tarifa. Sube con cada reposición, que es la parte que suele
@@ -296,7 +294,7 @@
 
     <!-- Lo que no está -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Lo que acá no vas a encontrar</h2>
+      <h2 class="cu-block-title mb-2">Lo que acá no vas a encontrar</h2>
       <VCard variant="flat" class="gap-card pa-4 pa-md-5">
         <div class="d-flex align-start">
           <VIcon icon="mdi-alert-circle-outline" color="warning" class="mr-3 mt-1" />
@@ -327,7 +325,7 @@
 
     <!-- Relacionadas -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-2">Seguir por acá</h2>
       <ul class="plain-list mb-0">
         <li>
           <NuxtLink :to="localePath('/conviene-auto-moto-o-omnibus-uruguay')"
@@ -553,7 +551,7 @@ useHead(() => ({
 }
 .table-note,
 .sources-note {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
 }
 .plain-list {

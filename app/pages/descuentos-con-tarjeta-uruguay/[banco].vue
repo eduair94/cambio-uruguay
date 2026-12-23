@@ -90,7 +90,7 @@
     <template v-else-if="data && data.totals.brands">
       <!-- 1. Cuánto es el descuento: los textos deduplicados, que es la pregunta real -->
       <section id="cuanto-es-el-descuento" class="mb-8">
-        <h2 class="text-h6 font-weight-bold mb-1">Cuánto es el descuento de {{ bank?.name }}</h2>
+        <h2 class="cu-block-title mb-1">Cuánto es el descuento de {{ bank?.name }}</h2>
         <p class="text-body-2 text-medium-emphasis mb-3 lead">
           {{ page.howItWorks }}
         </p>
@@ -143,9 +143,7 @@
            el dueño, en el teléfono, la llamó «horrible». Los enlaces a cada rubro quedan debajo
            de la tabla (components/bankos/BrandDiscountTable.vue). -->
       <section id="marcas-por-rubro" class="mb-8 scroll-anchor">
-        <h2 class="text-h6 font-weight-bold mb-1">
-          Dónde tenés descuento con {{ bank?.name }}, por rubro
-        </h2>
+        <h2 class="cu-block-title mb-1">Dónde tenés descuento con {{ bank?.name }}, por rubro</h2>
         <p class="text-body-2 text-medium-emphasis mb-4 lead">
           Buscá un comercio por nombre o por lo que vende, o quedate con un rubro. Cada fila dice
           qué es el local, el descuento tal como lo publica {{ bank?.name }} y en cuántos locales
@@ -164,7 +162,7 @@
       <!-- 2b. Sólo Mercado Pago: los topes que publica en sus propios términos y que el mapa no
            trae. Es la diferencia entre "20 %" y "$ 300 por mes", que no son lo mismo. -->
       <section v-if="mpPromos.length" class="mb-8">
-        <h2 class="text-h6 font-weight-bold mb-1">Cuánto se ahorra de verdad: el tope</h2>
+        <h2 class="cu-block-title mb-1">Cuánto se ahorra de verdad: el tope</h2>
         <p class="text-body-2 text-medium-emphasis mb-3 lead">
           Ninguno de estos descuentos es un porcentaje libre: todos topean, y el tope está en los
           términos de cada campaña, no en el mapa. Con un techo de {{ formatUYU(300, 0) }} por mes,
@@ -220,7 +218,7 @@
       <!-- 3. Cómo se compara. Sale de /api/bankos/analysis, que es una reducción chica del mismo
            catálogo cacheado: no vuelve a bajar el mapa entero. -->
       <section v-if="comparison.length" class="mb-8">
-        <h2 class="text-h6 font-weight-bold mb-1">{{ bank?.name }} frente a los otros emisores</h2>
+        <h2 class="cu-block-title mb-1">{{ bank?.name }} frente a los otros emisores</h2>
         <p class="text-body-2 text-medium-emphasis mb-3 lead">
           Cobertura contada del mismo mapa. No mide cuánto ahorrás: mide en cuántas marcas y locales
           tenés beneficio, que es lo único que el catálogo permite comparar sin inventar.
@@ -277,7 +275,7 @@
 
     <!-- Hermanos: el camino lateral de la familia -->
     <section class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-3">Descuentos de los otros emisores</h2>
+      <h2 class="cu-block-title mb-3">Descuentos de los otros emisores</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="other in siblings"
@@ -293,7 +291,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguí por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguí por acá</h2>
       <ul class="related">
         <li v-for="link in page.related" :key="link.to">
           <NuxtLink :to="localePath(link.to)">{{ link.label }}</NuxtLink>
@@ -712,6 +710,6 @@ useHead(() => ({
 }
 .related li {
   margin-bottom: 6px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 </style>

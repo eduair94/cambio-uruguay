@@ -432,7 +432,7 @@ onBeforeUnmount(() => {
   text-align: center;
 }
 .availability-dialog :deep(input) {
-  font-size: 16px;
+  font-size: var(--cu-font-body);
 }
 @media (max-width: 599px) {
   .availability-dialog footer {

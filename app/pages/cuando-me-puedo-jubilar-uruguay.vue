@@ -30,7 +30,7 @@
 
     <!-- La calculadora -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Tu año de nacimiento</h2>
+      <h2 class="cu-section-title mb-2">Tu año de nacimiento</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La respuesta que sigue supone <strong>30 años de trabajo computados</strong>, que es la
         carrera completa. Si no llegás a esos 30 años, la escala de más abajo es la que manda.
@@ -74,7 +74,7 @@
 
     <!-- Nuevo sistema -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         Nacidos desde el 1/1/1973: el nuevo sistema previsional común
       </h2>
       <p class="section-intro text-medium-emphasis mb-5">
@@ -101,7 +101,7 @@
 
     <!-- Menos de 30 años -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si no llegás a 30 años de trabajo</h2>
+      <h2 class="cu-section-title mb-2">Si no llegás a 30 años de trabajo</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Cada año que esperás te descuenta dos años de trabajo exigidos. El BPS publica la misma
         escala para el nuevo sistema y para la jubilación <strong>por edad avanzada</strong> del
@@ -147,7 +147,7 @@
 
     <!-- Régimen anterior -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Nacidos antes del 1/1/1973: el régimen anterior</h2>
+      <h2 class="cu-section-title mb-2">Nacidos antes del 1/1/1973: el régimen anterior</h2>
       <p class="body-text mb-0">
         La causal común se configura a los
         <strong>{{ PREVIOUS_SYSTEM_NORMAL.age }} años</strong> con
@@ -160,7 +160,7 @@
 
     <!-- Anticipadas -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las dos formas de jubilarte antes</h2>
+      <h2 class="cu-section-title mb-2">Las dos formas de jubilarte antes</h2>
 
       <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Por extensa carrera laboral</h3>
       <p class="section-intro text-medium-emphasis mb-4">
@@ -204,7 +204,7 @@
 
     <!-- Mínima y máxima -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto es la mínima y cuál es el tope</h2>
+      <h2 class="cu-section-title mb-2">Cuánto es la mínima y cuál es el tope</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La jubilación mínima general en 2026 es de {{ formatUYU(RETIREMENT_MIN_GENERAL_2026, 0) }}.
         El monto inicial cambia según la edad en que te jubilás, y también hay tope máximo: no uno
@@ -245,7 +245,7 @@
 
     <!-- Incapacidad -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si no podés seguir trabajando por salud</h2>
+      <h2 class="cu-section-title mb-2">Si no podés seguir trabajando por salud</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Hay tres figuras del BPS: dos contributivas —según si la incapacidad es total o parcial—,
         que decide una junta médica, y una tercera no contributiva, la pensión por invalidez, que el
@@ -287,7 +287,7 @@
 
     <!-- Mi jubilación estimada -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Mirá tu jubilación estimada</h2>
+      <h2 class="cu-section-title mb-2">Mirá tu jubilación estimada</h2>
       <p class="body-text mb-3">
         El BPS tiene un servicio propio, "Mi jubilación estimada", que calcula el monto aproximado
         de tu jubilación para la edad en que cumplas los requisitos y para tres edades posteriores.
@@ -318,13 +318,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="RETIREMENT_FAQ" />
     </section>
 
     <!-- Fuentes -->
     <section class="mb-4">
-      <h2 class="text-h5 font-weight-bold mb-2">De dónde salen estas cifras</h2>
+      <h2 class="cu-section-title mb-2">De dónde salen estas cifras</h2>
       <p class="section-intro text-medium-emphasis mb-4">
         Ninguna tabla de esta página la calculamos nosotros: están copiadas de la norma y de las
         páginas del BPS que la aplican. Los requisitos jubilatorios cambian por ley, así que
@@ -340,7 +340,7 @@
     <VDivider class="my-8" />
 
     <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Seguí leyendo</h2>
+      <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
       <RowList>
         <RowItem v-for="link in relatedLinks" :key="link.to" :to="localePath(link.to)">{{
           link.label
@@ -484,7 +484,7 @@ useHead(() => ({
 <style scoped>
 .lead {
   margin-top: 0;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.7;
   max-width: 62ch;
 }
@@ -516,17 +516,17 @@ useHead(() => ({
 
 .result-lead {
   margin-top: 0;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 
 .result-sub {
   margin-top: 0;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   opacity: 0.8;
 }
 
 .fineprint {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.65;
   max-width: 68ch;
   opacity: 0.85;

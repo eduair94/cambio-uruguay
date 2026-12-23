@@ -24,7 +24,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">1. Qué es Cambio Uruguay</h2>
+            <h2 class="cu-section-title mb-3">1. Qué es Cambio Uruguay</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               Cambio Uruguay es una plataforma informativa y gratuita que reúne y compara
               cotizaciones de divisas publicadas por el Banco Central del Uruguay y por casas de
@@ -34,7 +34,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">2. Las cotizaciones son informativas</h2>
+            <h2 class="cu-section-title mb-3">2. Las cotizaciones son informativas</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               Las cotizaciones, indicadores y cálculos que mostramos tienen carácter exclusivamente
               informativo y de referencia. Pueden tener demoras o diferencias respecto del precio
@@ -45,7 +45,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">3. Limitación de responsabilidad</h2>
+            <h2 class="cu-section-title mb-3">3. Limitación de responsabilidad</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               El sitio se ofrece «tal cual». En la medida que la ley lo permita, no nos
               responsabilizamos por decisiones tomadas en base a la información del sitio, ni por
@@ -54,7 +54,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">4. Uso aceptable</h2>
+            <h2 class="cu-section-title mb-3">4. Uso aceptable</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               Te comprometés a no usar el sitio de forma que afecte su funcionamiento, vulnere
               derechos de terceros o infrinja la ley, incluido el raspado masivo que degrade el
@@ -63,7 +63,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">5. Propiedad intelectual</h2>
+            <h2 class="cu-section-title mb-3">5. Propiedad intelectual</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               La marca, el diseño y el contenido editorial de Cambio Uruguay pertenecen a sus
               autores. Las cotizaciones provienen de sus fuentes respectivas. Podés compartir
@@ -73,7 +73,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">6. Publicidad y enlaces de terceros</h2>
+            <h2 class="cu-section-title mb-3">6. Publicidad y enlaces de terceros</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               El sitio puede mostrar publicidad (por ejemplo, Google AdSense) y enlaces a sitios de
               terceros. No controlamos ni respaldamos su contenido y no somos responsables de ellos.
@@ -110,7 +110,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">7. Privacidad</h2>
+            <h2 class="cu-section-title mb-3">7. Privacidad</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               El tratamiento de tus datos se rige por nuestra
               <!-- eslint-disable-next-line vue/max-attributes-per-line -->
@@ -121,7 +121,7 @@
           </section>
 
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">8. Cambios y ley aplicable</h2>
+            <h2 class="cu-section-title mb-3">8. Cambios y ley aplicable</h2>
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               Podemos actualizar estos términos; los cambios se publican en esta página. Estos
               términos se rigen por las leyes de la República Oriental del Uruguay.

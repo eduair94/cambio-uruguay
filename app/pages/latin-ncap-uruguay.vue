@@ -43,9 +43,7 @@
 
     <!-- 1. El caso que no admite otra lectura -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        El mismo modelo, el mismo año, dos resultados distintos
-      </h2>
+      <h2 class="cu-section-title mb-2">El mismo modelo, el mismo año, dos resultados distintos</h2>
       <p class="section-intro mb-5">
         No hace falta discutirlo en abstracto: hay {{ sameYearPairs.length }} pares de ensayos del
         mismo modelo, el mismo protocolo y el mismo año que dieron notas distintas. Ni la fecha ni
@@ -89,7 +87,7 @@
 
     <!-- 2. Los protocolos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las notas de dos protocolos no se comparan</h2>
+      <h2 class="cu-section-title mb-2">Las notas de dos protocolos no se comparan</h2>
       <p class="section-intro mb-5">
         Latin NCAP cambió cómo califica. Hasta 2019 publicaba dos notas separadas —ocupante adulto y
         ocupante niño— y desde 2020 publica una sola calificación para todo el ensayo, con una
@@ -121,7 +119,7 @@
 
     <!-- 3. La tabla entera -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Todos los ensayos, marca por marca</h2>
+      <h2 class="cu-section-title mb-2">Todos los ensayos, marca por marca</h2>
       <p class="section-intro mb-5">
         Cada ensayo con su nombre completo tal como lo publica Latin NCAP —ahí está la cantidad de
         airbags de la unidad ensayada—, su año y el enlace a su resultado oficial. El más nuevo de
@@ -161,7 +159,7 @@
 
     <!-- 4. Los límites -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no dice</h2>
+      <h2 class="cu-section-title mb-2">Lo que esta página no dice</h2>
       <ul class="plain-list">
         <li>
           <strong>No elige «el auto más seguro».</strong> Un ranking pediría comparar notas de
@@ -188,7 +186,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Seguí con el auto que estás mirando</h2>
+      <h2 class="cu-section-title mb-3">Seguí con el auto que estás mirando</h2>
       <VRow>
         <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6" md="4">
           <VCard variant="outlined" class="pa-4 h-100" :to="localePath(link.to)">
@@ -200,7 +198,7 @@
     </section>
 
     <section class="mb-4">
-      <h2 class="text-h6 font-weight-bold mb-2">Fuente</h2>
+      <h2 class="cu-block-title mb-2">Fuente</h2>
       <ul class="sources">
         <li>
           Los
@@ -391,7 +389,7 @@ useHead(() => ({
 
 <style scoped>
 .lead {
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.7;
   max-width: 72ch;
   margin-top: 0;

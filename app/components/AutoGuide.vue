@@ -17,7 +17,7 @@
     <!-- The first screen. Somebody arriving from a Reddit comment has one thing they want to know;
          answering it here is what decides whether the rest gets read. -->
     <section v-if="guide.verdicts.length" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">La respuesta corta</h2>
+      <h2 class="cu-section-title mb-4">La respuesta corta</h2>
       <VRow>
         <VCol
           v-for="v in guide.verdicts"
@@ -34,14 +34,14 @@
     </section>
 
     <section v-for="section in guide.sections" :key="section.heading" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-3">{{ section.heading }}</h2>
+      <h2 class="cu-section-title mb-3">{{ section.heading }}</h2>
       <p v-for="(paragraph, i) in section.body" :key="i" class="text-body-1 autoguide-prose mb-3">
         {{ paragraph }}
       </p>
     </section>
 
     <section v-if="guide.steps.length" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Paso a paso</h2>
+      <h2 class="cu-section-title mb-4">Paso a paso</h2>
       <StepList
         :steps="guide.steps.map(step => ({ title: step.title, text: step.detail }))"
         title-tag="h3"
@@ -51,14 +51,14 @@
     <!-- Kept visible on purpose: the honest limit of what the sources establish is more useful to
          a reader than a gap quietly rounded into a claim. -->
     <section v-if="guide.notConfirmed.length" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-3">Lo que no pudimos confirmar</h2>
+      <h2 class="cu-section-title mb-3">Lo que no pudimos confirmar</h2>
       <VAlert type="info" variant="tonal" density="comfortable">
         <p v-for="(item, i) in guide.notConfirmed" :key="i" class="mb-2 last-mb-0">{{ item }}</p>
       </VAlert>
     </section>
 
     <section v-if="guide.faqs.length" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="faq in guide.faqs" :key="faq.question">
           <VExpansionPanelTitle class="font-weight-medium">{{ faq.question }}</VExpansionPanelTitle>
@@ -73,7 +73,7 @@
          already exists is worth more than another paragraph — and it keeps a new page from being
          an orphan with nothing linking out of it. -->
     <section v-if="related.length" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Seguí por acá</h2>
+      <h2 class="cu-section-title mb-4">Seguí por acá</h2>
       <VRow>
         <VCol v-for="link in related" :key="link.to" cols="12" sm="6">
           <VCard :to="link.to" variant="flat" class="plain-card pa-4 h-100">
@@ -87,7 +87,7 @@
     </section>
 
     <section class="mb-4">
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
+      <h2 class="cu-block-title mb-3">Fuentes</h2>
       <ul class="autoguide-sources cu-list-reset">
         <li v-for="source in guide.sources" :key="source.url" class="mb-2">
           <a :href="source.url" target="_blank" rel="noopener nofollow">{{ source.title }}</a>
@@ -208,14 +208,14 @@ useHead(() => ({
 
 <style scoped>
 .lead {
-  font-size: 1.08rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.75;
 }
 .autoguide-prose {
   line-height: 1.75;
 }
 .autoguide-sources {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .last-mb-0:last-child {
   margin-bottom: 0 !important;

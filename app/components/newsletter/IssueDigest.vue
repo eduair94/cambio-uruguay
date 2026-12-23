@@ -2,7 +2,7 @@
   <div class="issue-digest">
     <!-- Market table -->
     <section v-if="rows.length" class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start size="small" color="primary">mdi-cash-multiple</VIcon>
         El mercado ese día
       </h2>
@@ -58,7 +58,7 @@
 
     <!-- AI commentary -->
     <section v-if="ai" class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start size="small" color="primary">mdi-robot-outline</VIcon>
         Lectura del día
       </h2>
@@ -74,7 +74,7 @@
 
     <!-- Headlines -->
     <section v-if="news.length">
-      <h2 class="text-h6 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start size="small" color="primary">mdi-newspaper-variant-outline</VIcon>
         Las noticias de ese día
       </h2>
@@ -199,7 +199,7 @@ const rows = computed(() =>
 .issue-digest__prose :deep(h2),
 .issue-digest__prose :deep(h3),
 .issue-digest__prose :deep(h4) {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.4;
   margin: 1.25rem 0 0.5rem;

@@ -34,9 +34,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">
-        Mes a mes: cuánto ganó o perdió cada sector en un año
-      </h2>
+      <h2 class="cu-section-title mb-3">Mes a mes: cuánto ganó o perdió cada sector en un año</h2>
       <p class="text-body-2 mb-3" style="max-width: 68ch">
         Cada fila compara el salario real de ese mes con el del mismo mes del año anterior.
         Positivo: los sueldos subieron más que los precios.
@@ -70,7 +68,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Desde 2015</h2>
+      <h2 class="cu-section-title mb-3">Desde 2015</h2>
       <p class="text-body-2 mb-3" style="max-width: 68ch">
         Índice de salario real del INE (julio de 2008 = 100): si la línea sube, el sueldo promedio
         compra más que antes. Los saltos de enero y julio son los ajustes de los convenios.
@@ -90,7 +88,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Año por año</h2>
+      <h2 class="cu-section-title mb-3">Año por año</h2>
       <p class="text-body-2 mb-3" style="max-width: 68ch">
         Promedio del salario real de cada año contra el del año anterior. Sólo años completos.
       </p>
@@ -115,7 +113,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Cómo leer estos números</h2>
+      <h2 class="cu-section-title mb-3">Cómo leer estos números</h2>
       <p class="text-body-2 mb-3" style="max-width: 68ch">
         El salario real es el sueldo medido por lo que alcanza a comprar. El INE lo calcula con el
         Índice Medio de Salarios de trabajadores dependientes permanentes del sector formal, público
@@ -145,7 +143,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">¿Y tu sueldo?</h2>
+      <h2 class="cu-section-title mb-3">¿Y tu sueldo?</h2>
       <p class="text-body-2 mb-3" style="max-width: 68ch">
         Para saber si a vos te alcanzó, compará tu aumento con la inflación del mismo período y mirá
         cuánto te corresponde por laudo.
@@ -158,7 +156,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
     <section class="mt-8 mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Fuentes</h2>
+      <h2 class="cu-section-title mb-3">Fuentes</h2>
       <ul class="sources">
         <li v-for="s in sources" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
@@ -171,7 +169,7 @@
     </section>
 
     <section>
-      <h2 class="text-h5 font-weight-bold mb-3">Seguir leyendo</h2>
+      <h2 class="cu-section-title mb-3">Seguir leyendo</h2>
       <RowList>
         <RowItem v-for="l in related" :key="l.to" :to="localePath(l.to)">{{ l.label }}</RowItem>
       </RowList>
@@ -416,6 +414,6 @@ useHead(() => ({
   margin-bottom: 6px;
 }
 .sources {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 </style>

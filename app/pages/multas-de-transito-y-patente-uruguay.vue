@@ -42,7 +42,7 @@
 
     <!-- Steps -->
     <section id="pasos" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">El camino, paso a paso</h2>
+      <h2 class="cu-section-title mb-4">El camino, paso a paso</h2>
       <StepList>
         <StepListItem v-for="s in FINE_STEPS" :key="s.n" :n="s.n" :title="s.title">
           <VChip
@@ -61,7 +61,7 @@
 
     <!-- Prescription -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">¿Prescriben?</h2>
+      <h2 class="cu-section-title mb-4">¿Prescriben?</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <p class="presc-n mb-1">{{ FINE_PRESCRIPTION_YEARS }} años</p>
         <p class="mb-0">{{ FINE_PRESCRIPTION_RULE }}</p>
@@ -87,7 +87,7 @@
 
     <!-- Refund -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Si ya pagaste algo que no correspondía</h2>
+      <h2 class="cu-section-title mb-4">Si ya pagaste algo que no correspondía</h2>
       <VRow>
         <VCol v-for="r in FINE_REFUND_ROUTES" :key="r.label" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
@@ -107,9 +107,7 @@
 
     <!-- Patente: cómo se calcula -->
     <section id="patente" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">
-        La patente en el SUCIVE: de dónde sale ese número
-      </h2>
+      <h2 class="cu-section-title mb-4">La patente en el SUCIVE: de dónde sale ese número</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <div class="text-overline mb-2">El aforo</div>
         <p class="mb-0">{{ PATENTE_AFORO_RULE }}</p>
@@ -221,7 +219,7 @@
 
     <!-- Vencimientos y bonificaciones -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Cuándo se paga y cuánto te descuentan</h2>
+      <h2 class="cu-section-title mb-4">Cuándo se paga y cuánto te descuentan</h2>
       <VRow>
         <VCol v-for="b in PATENTE_BONIFICACIONES" :key="b.label" cols="12" md="6">
           <VCard variant="flat" class="cu-panel highlight-card pa-5 h-100">
@@ -261,7 +259,7 @@
 
     <!-- Medios de pago -->
     <section id="como-pagar" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Cómo se paga la patente</h2>
+      <h2 class="cu-section-title mb-4">Cómo se paga la patente</h2>
       <VCard variant="flat" class="cu-panel pa-0 mb-2">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
@@ -286,7 +284,7 @@
 
     <!-- Motos -->
     <section id="motos" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto debe una moto</h2>
+      <h2 class="cu-section-title mb-2">Cuánto debe una moto</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Para motos de 500 cc o más, la alícuota está fijada a nivel nacional:
       </p>
@@ -318,7 +316,7 @@
 
     <!-- Si no pagás -->
     <section id="impago" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si no pagás la patente: qué hace el SUCIVE</h2>
+      <h2 class="cu-section-title mb-2">Si no pagás la patente: qué hace el SUCIVE</h2>
 
       <div v-if="drivingFine" id="circular-con-deuda" class="mb-6">
         <h3 class="text-h6 font-weight-bold mb-2">{{ t('drivingFineHeading') }}</h3>
@@ -396,7 +394,7 @@
 
     <!-- Convenio -->
     <section id="convenio" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">El convenio de pago del SUCIVE</h2>
+      <h2 class="cu-section-title mb-4">El convenio de pago del SUCIVE</h2>
       <VRow>
         <VCol v-for="c in CONVENIO_FACTS" :key="c.label" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
@@ -423,7 +421,7 @@
 
     <!-- Reempadronar -->
     <section id="reempadronar" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Reempadronar en otro departamento</h2>
+      <h2 class="cu-section-title mb-4">Reempadronar en otro departamento</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <p class="mb-0">{{ REEMPADRONAR_RULE }}</p>
       </VCard>
@@ -457,13 +455,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="FINES_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">{{ t('relatedHeading') }}</h2>
+      <h2 class="cu-block-title mb-3">{{ t('relatedHeading') }}</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">{{ t('relatedIntro') }}</p>
       <RowList>
         <RowItem :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')">{{

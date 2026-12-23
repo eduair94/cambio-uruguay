@@ -251,7 +251,7 @@
     </VCard>
 
     <template #content>
-      <h2 class="mt-0">Cómo se calcula la licencia</h2>
+      <h2 class="cu-block-title mt-0">Cómo se calcula la licencia</h2>
       <p>
         Son <strong>20 días por año</strong> como mínimo (Ley 12.590, art. 1), y con más de cinco
         años en la misma empresa se suma un día por cada cuatro años de antigüedad (art. 2): 21 días
@@ -266,7 +266,7 @@
         días.
       </p>
 
-      <h2>Qué días se cuentan: domingos, feriados y sábados</h2>
+      <h2 class="cu-block-title">Qué días se cuentan: domingos, feriados y sábados</h2>
       <p>
         Dentro de la licencia <strong>no se cuentan los feriados ni los domingos</strong>, y los
         sábados sí. Las dos páginas del MTSS no lo dicen igual. Sus preguntas frecuentes dicen que
@@ -282,7 +282,7 @@
         si en tu empresa hay uno, manda el convenio.
       </p>
 
-      <h2>Cómo se calcula el salario vacacional</h2>
+      <h2 class="cu-block-title">Cómo se calcula el salario vacacional</h2>
       <p>
         Es el <strong>100 % del jornal líquido de vacaciones</strong> por cada día de licencia (Ley
         16.101, art. 4). El jornal del mensual es la treintava parte del sueldo; el del jornalero,
@@ -304,7 +304,7 @@
         >.
       </p>
 
-      <h2>Lo que esta cuenta no hace</h2>
+      <h2 class="cu-block-title">Lo que esta cuenta no hace</h2>
       <p>
         Es el mínimo legal de la actividad privada. Un laudo o un convenio colectivo pueden darte
         más, nunca menos. La construcción liquida la licencia por su propio régimen:

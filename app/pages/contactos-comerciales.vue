@@ -64,7 +64,7 @@ FORM: Extension of the existing agency directory; no new visual identity or deco
         <p v-if="!hasFacebook" class="text-body-2 mb-4">{{ t('noFacebook') }}</p>
 
         <div v-if="!filtered.length" class="contacts-empty">
-          <h2 class="text-h6">{{ t(contacts.length ? 'empty' : 'emptyCatalogue') }}</h2>
+          <h2 class="cu-block-title">{{ t(contacts.length ? 'empty' : 'emptyCatalogue') }}</h2>
           <VBtn
             v-if="query || sector || platform"
             variant="outlined"
@@ -77,7 +77,7 @@ FORM: Extension of the existing agency directory; no new visual identity or deco
           <li v-for="contact in filtered" :key="contact.id" class="contact-row">
             <div class="contact-identity">
               <p class="text-body-2 text-medium-emphasis">{{ t(contact.sector) }}</p>
-              <h2 class="text-h6">{{ contact.name }}</h2>
+              <h2 class="cu-block-title">{{ contact.name }}</h2>
               <div
                 v-for="link in contact.platforms"
                 :key="link.kind + link.url"
@@ -288,7 +288,7 @@ onBeforeUnmount(() => {
   gap: 8px;
 }
 .contact-phone {
-  font-size: 1.2rem;
+  font-size: var(--cu-font-title);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

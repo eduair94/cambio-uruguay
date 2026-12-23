@@ -413,6 +413,6 @@ useHead(() => ({
   border-radius: 50%;
   background: rgb(var(--v-theme-primary));
   color: #fff;
-  font-size: 12px;
+  font-size: var(--cu-font-label);
 }
 </style>

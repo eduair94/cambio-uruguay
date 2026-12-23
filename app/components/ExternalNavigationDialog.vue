@@ -258,7 +258,7 @@ onBeforeUnmount(() => {
 }
 
 .external-exit__destination strong {
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   overflow-wrap: anywhere;
   text-align: start;
 }

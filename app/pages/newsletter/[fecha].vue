@@ -82,7 +82,7 @@
                this is the one place on the site where the ask is already
                answered. Until now the signup form lived on /newsletter only. -->
           <VCard class="issue-page__cta my-8 pa-6" variant="flat">
-            <h2 class="text-h6 font-weight-bold mb-2">
+            <h2 class="cu-block-title mb-2">
               {{ $t('newsletterArchive.subscribeTitle') }}
             </h2>
             <p class="text-body-2 text-medium-emphasis mb-4">
@@ -231,7 +231,7 @@ useHead({
 <style scoped>
 .issue-page__lead {
   line-height: 1.7;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .issue-page__nav-card,
 .issue-page__cta,

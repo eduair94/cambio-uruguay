@@ -87,7 +87,7 @@
     </VCard>
 
     <template #content>
-      <h2>IRPF sobre el sueldo</h2>
+      <h2 class="cu-block-title">IRPF sobre el sueldo</h2>
       <p>
         El IRPF de las rentas del trabajo se calcula <strong>por franjas</strong>: cada tramo del
         sueldo paga su propia tasa, de 0% a 36%, de forma progresiva. Las franjas se expresan en

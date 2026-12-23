@@ -173,7 +173,7 @@
         </div>
         <div class="slip-row">
           <span>Sueldo nominal</span>
-          <span class="slip-rate">—</span>
+          <span class="slip-rate slip-rate--none">—</span>
           <span class="slip-amt">{{ formatUYU(r.nominal) }}</span>
         </div>
         <div class="slip-row slip-row--neg">
@@ -198,12 +198,12 @@
         </div>
         <div class="slip-row slip-row--neg">
           <span>IRPF retenido</span>
-          <span class="slip-rate">—</span>
+          <span class="slip-rate slip-rate--none">—</span>
           <span class="slip-amt">−{{ formatUYU(r.irpf.tax) }}</span>
         </div>
         <div class="slip-row slip-row--total">
           <span>Sueldo líquido</span>
-          <span class="slip-rate" />
+          <span class="slip-rate slip-rate--none" />
           <span class="slip-amt">{{ formatUYU(r.liquido) }}</span>
         </div>
       </div>
@@ -310,7 +310,7 @@
          de `utils/sueldoLiquidoTabla.ts` (computePayroll), fijada por su test. -->
     <template #content>
       <section class="sueldo-bloque">
-        <h2>De nominal a líquido en {{ anio }}: cuánto te queda en mano</h2>
+        <h2 class="cu-block-title">De nominal a líquido en {{ anio }}: cuánto te queda en mano</h2>
         <p>{{ textos.intro }}</p>
         <p>{{ textos.supuestos }}</p>
         <!-- Cinco columnas: a 640 px se deslizaba 12 px, así que sigue en tarjetas hasta 960 px. El
@@ -362,7 +362,7 @@
 
       <div class="tool-article-grid sueldo-bloque">
         <section>
-          <h2>De líquido a nominal: qué sueldo nominal necesitás</h2>
+          <h2 class="cu-block-title">De líquido a nominal: qué sueldo nominal necesitás</h2>
           <p>
             Si te ofrecen un sueldo «en mano», este es el nominal que tiene que figurar en el
             contrato para que te depositen esa cifra, sin hijos ni cónyuge a cargo, redondeado al
@@ -394,7 +394,7 @@
         </section>
 
         <section>
-          <h2>Sueldo nominal y sueldo líquido: cuál es la diferencia</h2>
+          <h2 class="cu-block-title">Sueldo nominal y sueldo líquido: cuál es la diferencia</h2>
           <p>
             El <strong>nominal</strong> es el sueldo bruto acordado: la cifra que figura en el
             contrato o en el aviso de trabajo, antes de cualquier descuento. El
@@ -413,7 +413,7 @@
       </div>
 
       <section class="sueldo-bloque">
-        <h2>Con hijos o cónyuge a cargo</h2>
+        <h2 class="cu-block-title">Con hijos o cónyuge a cargo</h2>
         <p>{{ textos.familia }}</p>
         <p>{{ textos.familiaComparacion }}</p>
         <VTable
@@ -454,7 +454,7 @@
 
       <div class="tool-article-grid sueldo-bloque">
         <section>
-          <h2>Qué te descuentan del sueldo</h2>
+          <h2 class="cu-block-title">Qué te descuentan del sueldo</h2>
           <ul>
             <li>
               <strong>Aporte jubilatorio:</strong> {{ pct(PAYROLL_UY.jubilatorioRate) }} del
@@ -503,7 +503,7 @@
         </section>
 
         <section>
-          <h2>La cuenta, paso a paso</h2>
+          <h2 class="cu-block-title">La cuenta, paso a paso</h2>
           <p>Con {{ formatUYU(paso.r.nominal, 0) }} nominales, sin hijos ni cónyuge a cargo:</p>
           <StepList class="sueldo-pasos">
             <StepListItem :n="1">
@@ -745,7 +745,7 @@ const faq = [
   gap: 8px;
   align-items: center;
   padding: 10px 14px;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   border-bottom: 1px solid rgba(var(--v-border-color), 0.1);
 }
 .slip-row:last-child {
@@ -781,6 +781,24 @@ const faq = [
   background: rgba(var(--v-theme-primary), 0.08);
 }
 
+/* On a phone the two fixed columns left 26px for the name: the rate goes under it. */
+@media (max-width: 599px) {
+  .slip-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+  }
+  .slip-row > .slip-amt {
+    grid-area: 1 / 2;
+  }
+  .slip-row > .slip-rate {
+    grid-area: 2 / 1;
+    text-align: start;
+  }
+  .slip-row > .slip-rate--none {
+    display: none;
+  }
+}
+
 /* IRPF detail */
 .irpf-lines {
   display: flex;
@@ -791,7 +809,7 @@ const faq = [
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   padding: 4px 0;
   border-bottom: 1px dashed rgba(var(--v-border-color), 0.16);
 }

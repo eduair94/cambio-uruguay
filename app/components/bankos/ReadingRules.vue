@@ -11,7 +11,7 @@
 -->
 <template>
   <section class="reading-rules cu-links mt-8">
-    <h2 class="text-h6 font-weight-bold mb-1">Cómo funciona</h2>
+    <h2 class="cu-block-title mb-1">Cómo funciona</h2>
     <p class="text-body-2 mb-4" style="max-width: 75ch">
       Cada banco negocia sus propios descuentos con los comercios. El mapa muestra únicamente los
       locales con beneficio para tus tarjetas, con el detalle de crédito y débito; si tenés de

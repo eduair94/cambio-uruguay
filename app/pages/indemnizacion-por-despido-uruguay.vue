@@ -26,7 +26,7 @@
 
     <!-- La escala -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuántas mensualidades te tocan</h2>
+      <h2 class="cu-section-title mb-2">Cuántas mensualidades te tocan</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Un mes por año o fracción, hasta el tope que te corresponda. Las dos columnas son la misma
         ley: cambia sólo si tenés derecho a jubilación.
@@ -73,7 +73,7 @@
 
     <!-- Derecho a jubilación -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué significa «tener derecho a jubilación»</h2>
+      <h2 class="cu-section-title mb-2">Qué significa «tener derecho a jubilación»</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         No es una frase abierta a interpretación: el art. 5 de la Ley 12.597 la define con dos
         números, y son <strong>acumulativos</strong>.
@@ -99,7 +99,7 @@
 
     <!-- Jornaleros -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si trabajás a jornal</h2>
+      <h2 class="cu-section-title mb-2">Si trabajás a jornal</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La Ley 12.597 resuelve el caso del año incompleto, que es el que más se da y el que más
         dudas genera.
@@ -132,7 +132,7 @@
 
     <!-- Plazos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Hasta cuándo podés reclamar</h2>
+      <h2 class="cu-section-title mb-2">Hasta cuándo podés reclamar</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Es donde se pierden los reclamos que tenían razón: por calendario. La Ley 18.091 maneja dos
         plazos distintos y conviene no confundirlos.
@@ -199,7 +199,7 @@
 
     <!-- Reglas -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las reglas que deciden el número</h2>
+      <h2 class="cu-section-title mb-2">Las reglas que deciden el número</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Cada una sale de un artículo concreto, y varias contradicen lo que se suele dar por sentado.
       </p>
@@ -228,9 +228,7 @@
          el pie está a once mil píxeles (docs/app/INTERCONEXIONES.md). -->
     <section class="cu-gap-below">
       <VCard variant="flat" class="cu-surface pa-5 pa-md-6">
-        <h2 class="text-h6 font-weight-bold mb-2">
-          Los contratos a los que nada de esto se aplica
-        </h2>
+        <h2 class="cu-block-title mb-2">Los contratos a los que nada de esto se aplica</h2>
         <p class="text-body-2 mb-0">
           Toda la cuenta de arriba gradúa la indemnización de quien tiene derecho a cobrarla, y hay
           contratos que no lo tienen. La propia página de despido del régimen común del MTSS abre su
@@ -266,13 +264,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="DESPIDO_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/seguro-de-paro-uruguay')"> Seguro de paro </RowItem>
         <RowItem :to="localePath('/salario-vacacional-uruguay')">

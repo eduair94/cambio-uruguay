@@ -167,7 +167,7 @@ const rowDate = (iso: string): string => {
   justify-content: center;
   width: 18px;
   height: 18px;
-  font-size: 18px;
+  font-size: 18px; /* glyph */
   line-height: 1;
   color: var(--guide-row-muted);
   transition:

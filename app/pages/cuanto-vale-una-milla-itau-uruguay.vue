@@ -44,7 +44,7 @@
 
     <!-- The missing number -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-3">El dato que falta, y por qué falta</h2>
+      <h2 class="cu-block-title mb-3">El dato que falta, y por qué falta</h2>
       <p class="text-body-2 mb-3">
         Volar publica con precisión cuántas millas ganás y no publica cuánto valen. La ficha del
         producto lo dice con todas las letras:
@@ -88,7 +88,7 @@
     <VCard id="valor-milla" variant="flat" class="calc-card pa-4 pa-sm-5 mb-5">
       <div class="d-flex align-center ga-2 mb-1">
         <VIcon size="20" color="primary">mdi-airplane-search</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">Medí cuánto vale TU milla</h2>
+        <h2 class="cu-block-title mb-0">Medí cuánto vale TU milla</h2>
       </div>
       <p class="text-caption text-medium-emphasis mb-4">
         Una sola consulta al catálogo: buscá el pasaje que realmente canjearías, mirá cuántas millas
@@ -145,7 +145,7 @@
     <VCard id="calculadora" variant="flat" class="calc-card pa-4 pa-sm-5 mb-5">
       <div class="d-flex align-center ga-2 mb-1">
         <VIcon size="20" color="primary">mdi-calculator-variant-outline</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">¿Te deja plata la maniobra?</h2>
+        <h2 class="cu-block-title mb-0">¿Te deja plata la maniobra?</h2>
       </div>
 
       <VBtnToggle
@@ -324,7 +324,7 @@
 
     <!-- The lever -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-1">La palanca es la frecuencia, no la tarjeta</h2>
+      <h2 class="cu-block-title mb-1">La palanca es la frecuencia, no la tarjeta</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Con débito, todo el costo de la maniobra es el rendimiento de la plata parada en el banco. Y
         eso no depende de Itaú: depende de cuántas veces por mes movés plata. La transferencia Prex
@@ -359,7 +359,7 @@
 
     <!-- Fine print -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-3">La letra chica que mueve la cuenta</h2>
+      <h2 class="cu-block-title mb-3">La letra chica que mueve la cuenta</h2>
       <VRow density="compact">
         <VCol v-for="f in FINEPRINT" :key="f.title" cols="12" md="6">
           <div class="fine-item">
@@ -378,7 +378,7 @@
 
     <!-- Related -->
     <section class="mb-8">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguí por acá</h2>
       <RowList>
         <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line">
           Qué rinde tu saldo
@@ -402,7 +402,7 @@
     <VCard variant="flat" class="pa-4 pa-sm-5">
       <div class="d-flex align-center ga-2 mb-2">
         <VIcon size="18" color="primary">mdi-book-open-variant</VIcon>
-        <h2 class="text-subtitle-1 font-weight-bold mb-0">Fuentes</h2>
+        <h2 class="cu-block-title mb-0">Fuentes</h2>
       </div>
       <p class="text-caption text-medium-emphasis mb-3">
         Verificado el {{ fmtDate(MILES_STRATEGY_VERIFIED_AT) }}. La anualidad se convierte con la UI
@@ -693,7 +693,7 @@ function fmtDate(iso: string): string {
   color: #fff;
 }
 .hero-eyebrow {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   opacity: 0.85;
@@ -706,10 +706,10 @@ function fmtDate(iso: string): string {
   display: block;
   font-weight: 600;
   opacity: 0.92;
-  font-size: 0.82em;
+  font-size: var(--cu-font-section);
 }
 .hero-lead {
-  font-size: 0.98rem;
+  font-size: var(--cu-font-body);
   line-height: 1.6;
   max-width: 62ch;
   margin-bottom: 1rem;
@@ -726,7 +726,7 @@ function fmtDate(iso: string): string {
   padding: 0.5rem 0.8rem;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.14);
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.45;
 }
 
@@ -753,7 +753,7 @@ function fmtDate(iso: string): string {
   background: rgba(var(--v-theme-error), 0.08);
 }
 .known-tag {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.75;
@@ -762,7 +762,7 @@ function fmtDate(iso: string): string {
 .known-list {
   margin: 0;
   padding-left: 1.1rem;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.7;
 }
 
@@ -787,13 +787,13 @@ function fmtDate(iso: string): string {
   line-height: 1.2;
 }
 .mile-lbl {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.7;
 }
 .mile-num {
-  font-size: 1.6rem;
+  font-size: var(--cu-font-section);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--cu-primary-ink);
@@ -807,7 +807,7 @@ function fmtDate(iso: string): string {
 }
 .breakdown .muted {
   opacity: 0.65;
-  font-size: 0.85em;
+  font-size: var(--cu-font-list);
 }
 .pos {
   color: var(--cu-success-ink);
@@ -834,7 +834,7 @@ function fmtDate(iso: string): string {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   color: var(--cu-primary-ink);
   text-decoration: none;
 }

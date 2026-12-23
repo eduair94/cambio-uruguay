@@ -136,7 +136,7 @@ function onClick() {
 }
 .leads-cta__text {
   margin: 0;
-  font-size: 0.925rem;
+  font-size: var(--cu-font-secondary);
   line-height: 1.5;
 }
 .leads-cta__button {

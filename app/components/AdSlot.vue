@@ -227,7 +227,7 @@ onBeforeUnmount(() => {
   grid-column: 1;
   grid-row: 1;
   margin-bottom: 4px;
-  font-size: 0.6875rem;
+  font-size: var(--cu-font-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   /* 0.55 gave #808182 on the page's #f6f7f9: 3.64:1, under the 4.5:1 that 11 px text needs

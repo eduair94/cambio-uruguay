@@ -23,7 +23,7 @@
 
     <!-- Lo urgente -->
     <section class="mb-8" aria-label="Frenar el cobro">
-      <h2 class="section-heading mb-1">Primero, que pare</h2>
+      <h2 class="cu-block-title mb-1">Primero, que pare</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Antes del reclamo de fondo. Ordenado de más a menos certeza jurídica — rescindir el contrato
         y cortar el medio de pago son dos cosas distintas, y hay que hacer las dos.
@@ -54,7 +54,7 @@
 
     <!-- Quién hace qué -->
     <section class="mb-8" aria-label="Quién hace qué">
-      <h2 class="section-heading mb-1">Quién puede hacer qué</h2>
+      <h2 class="cu-block-title mb-1">Quién puede hacer qué</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         La columna que decide es la tercera. Poner meses de expectativa en la ventanilla equivocada
         es el error caro de este tema.
@@ -104,7 +104,7 @@
 
     <!-- Qué pedir -->
     <section class="mb-8" aria-label="Qué papeles pedir">
-      <h2 class="section-heading mb-1">Los papeles que hay que pedir</h2>
+      <h2 class="cu-block-title mb-1">Los papeles que hay que pedir</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         En el orden en que sirven. El último es el que casi todos se saltean.
       </p>
@@ -126,7 +126,7 @@
 
     <!-- La norma -->
     <section class="mb-8" aria-label="Qué dice la norma">
-      <h2 class="section-heading mb-1">Qué dice la norma, textual</h2>
+      <h2 class="cu-block-title mb-1">Qué dice la norma, textual</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Citalas con el número de artículo en tu reclamo. Cambia el tono de la respuesta.
       </p>
@@ -141,7 +141,7 @@
 
     <!-- Trampas -->
     <section class="mb-8" aria-label="Las trampas">
-      <h2 class="section-heading mb-1">Las trampas</h2>
+      <h2 class="cu-block-title mb-1">Las trampas</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Lo que hace perder plata, tiempo o el derecho entero.
       </p>
@@ -159,7 +159,7 @@
 
     <!-- Huecos -->
     <section class="mb-8" aria-label="Lo que no está publicado">
-      <h2 class="section-heading mb-1">Lo que no está publicado</h2>
+      <h2 class="cu-block-title mb-1">Lo que no está publicado</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Lo buscamos y no existe. Lo decimos en vez de estimarlo: en este tema una cifra inventada te
         manda a discutir con un argumento que no se sostiene.
@@ -176,13 +176,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="mb-8" aria-label="Preguntas frecuentes">
-      <h2 class="section-heading mb-3">Preguntas frecuentes</h2>
+      <h2 class="cu-block-title mb-3">Preguntas frecuentes</h2>
       <FaqPanels :items="CHARGE_FAQS" />
     </section>
 
     <!-- Fuentes -->
     <VCard variant="flat" class="sources-card pa-5 mb-6">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
@@ -200,7 +200,7 @@
 
     <!-- Relacionadas -->
     <VCard variant="flat" class="related pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="link in related"
@@ -348,11 +348,6 @@ useHead({
   font-weight: 700;
   color: var(--cu-primary-ink);
   margin-bottom: 4px;
-}
-
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 700;
 }
 
 .docs,

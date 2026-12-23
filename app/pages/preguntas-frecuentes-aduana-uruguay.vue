@@ -35,9 +35,7 @@
       </div>
 
       <aside class="reading-key" aria-labelledby="reading-key-title">
-        <h2 id="reading-key-title" class="text-subtitle-1 font-weight-bold mb-3">
-          Cómo marcamos la certeza
-        </h2>
+        <h2 id="reading-key-title" class="cu-block-title mb-3">Cómo marcamos la certeza</h2>
         <dl class="reading-key__list">
           <div>
             <dt><span class="evidence-dot evidence-dot--norma" /> Norma verificada</dt>
@@ -70,7 +68,7 @@
     <section class="search-workbench mb-8" aria-labelledby="buscar-duda">
       <div class="search-workbench__top">
         <div>
-          <h2 id="buscar-duda" class="text-h6 font-weight-bold mb-1">Buscá tu caso</h2>
+          <h2 id="buscar-duda" class="cu-block-title mb-1">Buscá tu caso</h2>
           <p class="text-body-2 text-medium-emphasis mb-0">
             Probá producto, plataforma, monto o síntoma: “semillas”, “tarjeta”, “retenido”, “DHL”.
           </p>
@@ -125,10 +123,7 @@
         >
           <div class="faq-group__heading mb-4">
             <div>
-              <h2
-                :id="`titulo-${group.id}`"
-                class="d-flex align-center text-h5 font-weight-bold mb-1"
-              >
+              <h2 :id="`titulo-${group.id}`" class="cu-section-title d-flex align-center mb-1">
                 <VIcon start color="primary" size="small">{{ group.icon }}</VIcon>
                 {{ group.label }}
               </h2>
@@ -210,7 +205,7 @@
       <section class="source-index cu-gap-above" aria-labelledby="fuentes-title">
         <div class="source-index__heading">
           <div>
-            <h2 id="fuentes-title" class="text-h5 font-weight-bold mb-1">
+            <h2 id="fuentes-title" class="cu-section-title mb-1">
               Fuentes oficiales y de primera parte
             </h2>
             <p class="text-body-2 text-medium-emphasis mb-0">
@@ -396,7 +391,7 @@ useHead(() => ({
 
 .faq-lede {
   max-width: 68ch;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.7;
 }
 
@@ -422,14 +417,14 @@ useHead(() => ({
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   font-weight: 800;
 }
 
 .reading-key dd {
   margin: 0 0 0 18px;
   color: rgba(var(--v-theme-on-surface), 0.72);
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.45;
 }
 
@@ -474,7 +469,7 @@ useHead(() => ({
   flex: 0 0 auto;
   padding-top: 3px;
   color: var(--cu-primary-ink);
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   font-weight: 800;
 }
 
@@ -527,7 +522,7 @@ useHead(() => ({
 .faq-answer {
   max-width: 74ch;
   color: rgba(var(--v-theme-on-surface), 0.88);
-  font-size: 0.94rem;
+  font-size: var(--cu-font-secondary);
   line-height: 1.7;
 }
 
@@ -553,7 +548,7 @@ useHead(() => ({
 
 .related-link {
   color: rgb(var(--v-theme-link));
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
 }
 
 .source-links {

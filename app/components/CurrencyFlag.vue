@@ -97,7 +97,7 @@ const isHttpUrl = (url: string): boolean => {
 }
 
 .currency-flag-emoji {
-  font-size: 16px;
+  font-size: 16px; /* glyph */
   line-height: 1;
   display: inline-block;
 }
@@ -110,7 +110,7 @@ const isHttpUrl = (url: string): boolean => {
   }
 
   .currency-flag-emoji {
-    font-size: 14px;
+    font-size: 14px; /* glyph */
   }
 }
 </style>

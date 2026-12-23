@@ -302,7 +302,7 @@ const onLinkClick = createSpaLinkHandler(path => {
   justify-content: center;
   width: 24px;
   height: 24px;
-  font-size: 24px;
+  font-size: 24px; /* glyph */
   line-height: 1;
   font-style: normal;
 }

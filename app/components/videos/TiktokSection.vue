@@ -8,7 +8,7 @@
 -->
 <template>
   <section v-if="videos.length" class="cu-gap-below" :aria-labelledby="headingId">
-    <h2 :id="headingId" class="section-heading mb-1">
+    <h2 :id="headingId" class="cu-section-title section-heading mb-1">
       <VIcon size="small" class="mr-1" aria-hidden="true">mdi-cellphone-play</VIcon>
       {{ heading }}
     </h2>

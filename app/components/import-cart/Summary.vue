@@ -115,7 +115,7 @@ const { t } = useI18n()
 }
 .summary-row--total dt,
 .summary-row--total dd {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
 }
 .summary-row--uyu dd {

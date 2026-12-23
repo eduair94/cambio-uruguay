@@ -57,7 +57,7 @@
 
       <!-- A guide published this week has no visits yet: by reads alone it would sit last. -->
       <section v-if="showNewest" class="gi-new" aria-labelledby="guias-nuevas">
-        <h2 id="guias-nuevas" class="text-h6 font-weight-bold gi-h2">
+        <h2 id="guias-nuevas" class="cu-block-title gi-h2">
           {{ t('guias.newTitle') }}
         </h2>
         <ul class="gi-new-list cu-list-reset" data-testid="guides-new">
@@ -75,7 +75,7 @@
         <template v-if="visible.length">
           <div class="gi-list-head">
             <div class="gi-list-title">
-              <h2 id="guias-lista" class="text-h6 font-weight-bold gi-h2">{{ heading }}</h2>
+              <h2 id="guias-lista" class="cu-block-title gi-h2">{{ heading }}</h2>
               <NuxtLink
                 v-if="activeTheme && !query"
                 :to="localePath(`/temas/${activeTheme.slug}`)"
@@ -131,7 +131,7 @@
 
         <!-- Nothing matched: say what happened and where the answer may be. -->
         <div v-else class="gi-empty" role="status" data-testid="guides-empty">
-          <h2 id="guias-lista" class="text-h6 font-weight-bold">
+          <h2 id="guias-lista" class="cu-block-title">
             {{ t('guias.emptyTitle', { q: query }) }}
           </h2>
           <p>{{ t('guias.emptyText') }}</p>
@@ -161,7 +161,7 @@
 
       <!-- CTA back to comparator -->
       <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
-        <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ t('guias.ctaTitle') }}</h2>
+        <h2 class="cu-block-title mb-2 text-white">{{ t('guias.ctaTitle') }}</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">{{ t('guias.ctaText') }}</p>
         <VBtn :to="localePath('/')" color="primary" variant="elevated">
           <VIcon start>mdi-chart-line</VIcon>

@@ -44,7 +44,7 @@
 
           <!-- 1. El número que decide la consulta -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">El tope de ingresos del hogar</h2>
+            <h2 class="cu-section-title mb-3">El tope de ingresos del hogar</h2>
             <p class="text-body-1 coop-prose mb-4">
               Es un tope del ingreso de <em>todo</em> el núcleo, no de cada socio, y sube con la
               cantidad de integrantes. La ficha del esquema general del MVOT titula su columna
@@ -87,7 +87,7 @@
 
           <!-- 2. Los requisitos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Lo demás que pide el MVOT</h2>
+            <h2 class="cu-section-title mb-3">Lo demás que pide el MVOT</h2>
             <VCard
               v-for="rule in requirements"
               :key="rule.id"
@@ -101,7 +101,7 @@
 
           <!-- 3. El camino, y quién resuelve cada paso -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">El camino, y quién decide en cada paso</h2>
+            <h2 class="cu-section-title mb-3">El camino, y quién decide en cada paso</h2>
             <p class="text-body-1 coop-prose mb-4">
               No es un solo organismo: la personería la da el Registro de Personas Jurídicas, la
               regularidad y el sorteo son del MVOT, y la factibilidad, el proyecto, la escritura y
@@ -126,7 +126,7 @@
 
           <!-- 4. Lo que no publicamos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cuatro cifras que acá no vas a encontrar</h2>
+            <h2 class="cu-section-title mb-3">Cuatro cifras que acá no vas a encontrar</h2>
             <p class="text-body-1 coop-prose mb-4">
               Porque no pudimos sostenerlas con una fuente oficial vigente, y una cifra sin fuente
               en una decisión de este tamaño es peor que ninguna.
@@ -143,13 +143,13 @@
           <AdSlot placement="in-article" class="mb-6" />
           <!-- 5. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
           <!-- 6. Fuentes y vecinos -->
           <section class="mb-4">
-            <h2 class="text-h5 font-weight-bold mb-3">Fuentes</h2>
+            <h2 class="cu-section-title mb-3">Fuentes</h2>
             <ul class="coop-list mb-6">
               <li v-for="source in sources" :key="source.id">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
@@ -384,7 +384,7 @@ useHead(() => ({
 }
 
 .coop-lead {
-  font-size: 1.0625rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.7;
 }
 

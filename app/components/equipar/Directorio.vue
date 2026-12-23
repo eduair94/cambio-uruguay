@@ -54,7 +54,7 @@
           <!-- El conteo y, a su lado, de dónde sale: «Fuentes y cobertura» abre un popup porque
                la sección que lo explica queda debajo de una lista que crece al bajar. -->
           <div class="eq-toolbar__title d-flex flex-wrap align-center gc-4 gr-0">
-            <h2 :id="anchorId" class="text-h6 mb-0 eq-anchor">
+            <h2 :id="anchorId" class="cu-block-title mb-0 eq-anchor">
               {{ data ? `${data.total.toLocaleString('es-UY')} avisos` : 'Avisos' }}
               <span v-if="data?.suspect" class="text-caption text-medium-emphasis eq-suspect">
                 (+{{ data.suspect }} con precio dudoso, fuera de la lista)

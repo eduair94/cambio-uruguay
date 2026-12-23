@@ -62,7 +62,7 @@
     <EquiparListaBar />
 
     <section v-if="siblings.length" class="cu-gap-above" aria-labelledby="otras-title">
-      <h2 id="otras-title" class="text-h5 mb-3">Otras categorías {{ roomName }}</h2>
+      <h2 id="otras-title" class="cu-section-title mb-3">Otras categorías {{ roomName }}</h2>
       <div class="d-flex flex-wrap ga-2">
         <VBtn
           v-for="sibling in siblings"
@@ -77,7 +77,7 @@
     </section>
 
     <section class="cu-gap-above" aria-labelledby="como-leer-title">
-      <h2 id="como-leer-title" class="text-h5 mb-3">Cómo leer estos datos</h2>
+      <h2 id="como-leer-title" class="cu-section-title mb-3">Cómo leer estos datos</h2>
       <ul class="text-body-1 pl-5">
         <li>Son precios <strong>pedidos</strong> en avisos, no precios de venta cerrados.</li>
         <li>

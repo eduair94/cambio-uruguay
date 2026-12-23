@@ -49,7 +49,7 @@
     <EquiparListaBar />
 
     <section class="cu-gap-above" aria-labelledby="por-categoria-title">
-      <h2 id="por-categoria-title" class="text-h5 mb-3">Avisos por categoría</h2>
+      <h2 id="por-categoria-title" class="cu-section-title mb-3">Avisos por categoría</h2>
       <p class="text-body-2 mb-3">
         Cada categoría tiene su propio buscador, con el tamaño o tipo como primer filtro y la
         comparativa de precios al lado.
@@ -68,7 +68,7 @@
     </section>
 
     <section class="cu-gap-above" aria-labelledby="como-leer-title">
-      <h2 id="como-leer-title" class="text-h5 mb-3">Cómo leer estos datos</h2>
+      <h2 id="como-leer-title" class="cu-section-title mb-3">Cómo leer estos datos</h2>
       <ul class="text-body-1 pl-5">
         <li>Son precios <strong>pedidos</strong> en avisos, no precios de venta cerrados.</li>
         <li>

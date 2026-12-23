@@ -43,7 +43,7 @@
 
     <!-- The one thing to understand -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-3">Lo que la ley dice, en cuatro palabras</h2>
+      <h2 class="cu-block-title mb-3">Lo que la ley dice, en cuatro palabras</h2>
       <blockquote class="law-quote">
         <p class="law-quote-text">“No genera intereses.”</p>
         <footer class="law-quote-src">
@@ -108,9 +108,7 @@
 
     <!-- Products -->
     <section class="mb-6" aria-labelledby="productos-title">
-      <h2 id="productos-title" class="text-h6 font-weight-bold mb-1">
-        Quién lo ofrece hoy en Uruguay
-      </h2>
+      <h2 id="productos-title" class="cu-block-title mb-1">Quién lo ofrece hoy en Uruguay</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Dos productos, los dos en pesos, los dos con la misma arquitectura: billetera → fondo de
         inversión → papel del BCU y del Estado. Ninguno de los dos publica una tasa.
@@ -231,7 +229,7 @@
 
     <!-- ¿Cuál conviene? -->
     <section class="mb-6" aria-labelledby="cual-title">
-      <h2 id="cual-title" class="text-h6 font-weight-bold mb-1">¿Cuál conviene?</h2>
+      <h2 id="cual-title" class="cu-block-title mb-1">¿Cuál conviene?</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         En lo que casi todo el mundo compara —la tasa— no se diferencian: ninguno de los dos publica
         una, y los dos siguen el mismo papel del BCU. Lo que sí cambia es el resto, y eso se puede
@@ -284,7 +282,7 @@
 
     <!-- ¿Va a bajar? -->
     <section class="mb-6" aria-labelledby="baja-title">
-      <h2 id="baja-title" class="text-h6 font-weight-bold mb-1">
+      <h2 id="baja-title" class="cu-block-title mb-1">
         ¿Es verdad que van a bajar el rendimiento?
       </h2>
       <p class="text-body-2 mb-3">
@@ -323,7 +321,7 @@
     <VCard id="calculadora" variant="flat" class="calc-card pa-4 pa-sm-5 mb-5">
       <div class="d-flex align-center ga-2 mb-1">
         <VIcon size="20" color="primary">mdi-calculator-variant-outline</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">¿Cuánto rinde de verdad tu saldo?</h2>
+        <h2 class="cu-block-title mb-0">¿Cuánto rinde de verdad tu saldo?</h2>
       </div>
 
       <VBtnToggle
@@ -691,7 +689,7 @@
     <VCard v-for="m in RATE_MYTHS" :key="m.figure" variant="flat" class="pa-4 pa-sm-5 mb-5 myth">
       <div class="d-flex align-center ga-2 mb-2">
         <VIcon size="20" color="error">mdi-close-octagon-outline</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">
+        <h2 class="cu-block-title mb-0">
           El “{{ m.figure }}” que vas a ver por ahí no es de Uruguay
         </h2>
       </div>
@@ -706,7 +704,7 @@
 
     <!-- Benchmarks -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-1">Contra qué se compara</h2>
+      <h2 class="cu-block-title mb-1">Contra qué se compara</h2>
       <p class="text-caption text-medium-emphasis mb-3">
         La gracia de estos productos no es la tasa: es que rinden <em>sin</em> inmovilizar la plata.
         Un plazo fijo paga parecido, pero te la traba.
@@ -753,7 +751,7 @@
 
     <!-- Fine print -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-3">La letra chica que sí importa</h2>
+      <h2 class="cu-block-title mb-3">La letra chica que sí importa</h2>
       <ul class="tips cu-list-reset">
         <li v-for="(t, i) in fineprint" :key="i">
           <VIcon size="18" color="primary" class="mr-2">{{ t.icon }}</VIcon>
@@ -769,7 +767,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-3">Preguntas frecuentes</h2>
+      <h2 class="cu-block-title mb-3">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="(f, i) in faqs" :key="i">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
@@ -783,7 +781,7 @@
 
     <!-- Related -->
     <section class="mb-8">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
+      <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
       <RowList>
         <RowItem :to="localePath('/tarjetas-de-debito-uruguay')" icon="mdi-credit-card-outline">
           Tarjetas de débito (tier list)
@@ -807,7 +805,7 @@
     <VCard variant="flat" class="pa-4 pa-sm-5">
       <div class="d-flex align-center ga-2 mb-2">
         <VIcon size="18" color="primary">mdi-book-open-variant</VIcon>
-        <h2 class="text-subtitle-1 font-weight-bold mb-0">Fuentes y referencias</h2>
+        <h2 class="cu-block-title mb-0">Fuentes y referencias</h2>
       </div>
       <p class="text-caption text-medium-emphasis mb-3">
         Verificado por última vez: {{ YIELD_LAST_REVIEWED }}. Las tasas, comisiones y reglamentos
@@ -1133,7 +1131,7 @@ function fmtDate(iso: string): string {
 }
 .hero-title-accent {
   display: block;
-  font-size: 0.6em;
+  font-size: var(--cu-font-title);
   font-weight: 600;
   color: #cfe9ff;
   margin-top: 0.2rem;
@@ -1152,7 +1150,7 @@ function fmtDate(iso: string): string {
   display: inline-flex;
   align-items: flex-start;
   color: rgba(255, 255, 255, 0.82);
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
 }
 
@@ -1163,7 +1161,7 @@ function fmtDate(iso: string): string {
   margin: 0 0 1rem;
 }
 .law-quote-text {
-  font-size: clamp(1.35rem, 4vw, 1.9rem);
+  font-size: var(--cu-font-content);
   font-weight: 800;
   letter-spacing: -0.01em;
   margin-bottom: 0.35rem;
@@ -1176,7 +1174,7 @@ function fmtDate(iso: string): string {
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 0.75rem;
   font-style: italic;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 /* Is / is not */
@@ -1207,7 +1205,7 @@ function fmtDate(iso: string): string {
   opacity: 1;
 }
 .split-tag {
-  font-size: 0.7rem;
+  font-size: var(--cu-font-label);
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1217,7 +1215,7 @@ function fmtDate(iso: string): string {
 .split-list {
   margin: 0;
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.65;
 }
 
@@ -1245,7 +1243,7 @@ function fmtDate(iso: string): string {
 .prod-provider {
   font-weight: 500;
   opacity: 0.7;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 /* Las tablas son VTable: relleno, bordes y tipografía de Vuetify. Acá sólo va la disposición. */
 .spec__key {
@@ -1285,11 +1283,11 @@ function fmtDate(iso: string): string {
   font-weight: 700;
 }
 .breakdown .total td {
-  font-size: 1.02rem;
+  font-size: var(--cu-font-body);
 }
 .breakdown .muted {
   opacity: 0.65;
-  font-size: 0.85em;
+  font-size: var(--cu-font-list);
 }
 .pos {
   color: var(--cu-success-ink);
@@ -1315,7 +1313,7 @@ function fmtDate(iso: string): string {
   background: rgba(var(--v-theme-error), 0.14);
 }
 .calc-pill-num {
-  font-size: 1.35rem;
+  font-size: var(--cu-font-stat);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -1350,20 +1348,20 @@ function fmtDate(iso: string): string {
   line-height: 1.25;
 }
 .estimator-lbl {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.7;
 }
 .estimator-num {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   opacity: 0.75;
 }
 .estimator-num--key {
-  font-size: 1.35rem;
+  font-size: var(--cu-font-stat);
   opacity: 1;
   color: var(--cu-primary-ink);
 }
@@ -1392,7 +1390,7 @@ function fmtDate(iso: string): string {
 /* Shared bits */
 .pros,
 .cons {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 .pros li,
@@ -1413,7 +1411,7 @@ function fmtDate(iso: string): string {
 .tips li {
   display: flex;
   align-items: flex-start;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
   line-height: 1.6;
 }
 .src-link {
@@ -1427,7 +1425,7 @@ function fmtDate(iso: string): string {
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.7;
 }
 .muted {

@@ -17,7 +17,7 @@
 
     <!-- Three regimes -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Tres regímenes, no uno</h2>
+      <h2 class="cu-section-title mb-2">Tres regímenes, no uno</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Antes de contar años, mirá de qué deuda estamos hablando. El plazo cambia por completo.
       </p>
@@ -45,7 +45,7 @@
 
     <!-- DGI -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Impuestos nacionales: el plazo del artículo 38</h2>
+      <h2 class="cu-section-title mb-4">Impuestos nacionales: el plazo del artículo 38</h2>
       <VRow class="mb-4">
         <VCol cols="12" md="6">
           <VCard variant="flat" class="cu-panel term-card pa-5 h-100">
@@ -95,7 +95,7 @@
 
     <!-- The trap -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">La confusión más cara: la patente</h2>
+      <h2 class="cu-section-title mb-4">La confusión más cara: la patente</h2>
       <VCard variant="flat" class="cu-panel trap-card pa-5 pa-md-6">
         <p class="mb-3">{{ DEPARTMENTAL_EXCLUSION }}</p>
         <p class="mb-0 text-medium-emphasis">
@@ -110,13 +110,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="faq" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/saldar-deudas-uruguay')"> Negociar y saldar deudas </RowItem>
         <RowItem :to="localePath('/salir-del-clearing')"> Salir del Clearing </RowItem>
@@ -237,7 +237,7 @@ useHead(() => ({
 }
 
 .regime-h {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.65;
@@ -255,7 +255,7 @@ useHead(() => ({
   color: var(--cu-warning-ink);
 }
 .term-h {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.65;

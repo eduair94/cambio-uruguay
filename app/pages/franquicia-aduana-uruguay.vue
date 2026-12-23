@@ -50,7 +50,7 @@
 
     <!-- The semáforo -->
     <section class="mb-8" aria-label="Calculadora: ¿tu envío paga IVA?">
-      <h2 class="section-heading mb-4">Contame tu compra</h2>
+      <h2 class="cu-block-title mb-4">Contame tu compra</h2>
 
       <VCard variant="flat" class="calc pa-4 pa-sm-6">
         <VRow>
@@ -192,7 +192,7 @@
 
     <!-- The two regimes -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Los dos regímenes (y por qué no se mezclan)</h2>
+      <h2 class="cu-block-title mb-1">Los dos regímenes (y por qué no se mezclan)</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Es la confusión más cara del régimen nuevo: un envío entra en
         <strong>uno o en el otro</strong>, nunca se parte entre los dos. Si te quedan US$ 100 de
@@ -268,7 +268,7 @@
 
     <!-- The channel: express vs non-express, and the cap that no longer exists -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">
+      <h2 class="cu-block-title mb-1">
         Correo exprés, no exprés y courier: qué cambió (y qué te van a seguir diciendo mal)
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
@@ -363,7 +363,7 @@
 
     <!-- The all-or-nothing trap -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Las tres trampas que le cuestan plata a la gente</h2>
+      <h2 class="cu-block-title mb-1">Las tres trampas que le cuestan plata a la gente</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Las tres salen del texto del decreto, y las tres son contraintuitivas.
       </p>
@@ -391,7 +391,7 @@
          the date that counts. Read against the DNA, IMPO and the MEF on 2026-09-22. What we could not
          see first-hand (the screen behind the personal ID Uruguay login) is said as such. -->
     <section class="mb-8" aria-labelledby="consulta-franquicias">
-      <h2 id="consulta-franquicias" class="section-heading mb-1">
+      <h2 id="consulta-franquicias" class="cu-block-title mb-1">
         Cómo consultar cuántas franquicias te quedan
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
@@ -595,7 +595,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ: coupons / discounts and the USD 200 line -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Preguntas frecuentes</h2>
+      <h2 class="cu-block-title mb-1">Preguntas frecuentes</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Las dudas que más se repiten sobre el valor que mira la Aduana.
       </p>
@@ -622,7 +622,7 @@
 
     <!-- Seller registry enforcement -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">
+      <h2 class="cu-block-title mb-1">
         {{
           registryEnforced ? `Qué cambió el ${ENFORCED_LABEL}` : `Qué cambia el ${ENFORCED_LABEL}`
         }}
@@ -682,7 +682,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="sources-card pa-5 mb-6">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
@@ -1151,10 +1151,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-}
 .calc,
 .regime,
 .traps,
@@ -1166,7 +1162,7 @@ useHead(() => ({
 .verdict-reasons {
   margin: 0;
   padding-left: 18px;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 .channel-toggle {
@@ -1186,7 +1182,7 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 .tl-row {
@@ -1200,14 +1196,14 @@ useHead(() => ({
   border-bottom: none;
 }
 .tl-date {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--cu-primary-ink);
 }
 .tl-body p {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 .tl-src {
@@ -1229,7 +1225,7 @@ useHead(() => ({
   font-size: 0.95rem;
 }
 .faq-a {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.65;
 }
 .faq-a :deep(a):hover,

@@ -276,7 +276,7 @@ const onLinkClick = createSpaLinkHandler(path => {
 .nav-more__topic-icon,
 .nav-more__pick-icon {
   flex: 0 0 auto;
-  font-size: 18px;
+  font-size: 18px; /* glyph */
   line-height: 1;
   opacity: var(--v-medium-emphasis-opacity);
 }
@@ -290,7 +290,7 @@ const onLinkClick = createSpaLinkHandler(path => {
 
 .nav-more__chevron {
   flex: 0 0 auto;
-  font-size: 18px;
+  font-size: 18px; /* glyph */
   line-height: 1;
   opacity: 0;
 }
@@ -381,7 +381,7 @@ const onLinkClick = createSpaLinkHandler(path => {
   padding: 6px 8px;
   border-radius: var(--cu-radius-sm);
   color: var(--cu-ink-soft);
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.3;
   text-decoration: none;
   transition: background-color 0.15s ease;

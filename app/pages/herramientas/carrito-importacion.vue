@@ -11,7 +11,7 @@
         <!-- Cart + add -->
         <VCol cols="12" md="7" lg="8">
           <div class="d-flex align-center justify-space-between mb-4 flex-wrap ga-2">
-            <h2 class="text-h6 font-weight-bold d-flex align-center mb-0">
+            <h2 class="cu-block-title d-flex align-center mb-0">
               <VIcon start color="primary">mdi-cart</VIcon>
               {{ t('importCart.yourCart') }}
               <VChip v-if="store.items.length" size="small" class="ml-2" variant="tonal">

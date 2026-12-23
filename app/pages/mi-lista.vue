@@ -573,7 +573,6 @@ useHead({
 }
 
 .wl-section-title {
-  letter-spacing: -0.01em;
   margin: 0 0 8px;
 }
 

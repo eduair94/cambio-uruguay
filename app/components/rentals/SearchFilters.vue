@@ -14,7 +14,7 @@
       @submit.prevent="submit"
     >
       <header class="rental-search__header" :class="{ 'cu-dialog-tone': mobile }">
-        <h2 id="rental-filters-title" ref="dialogHeading" tabindex="-1">
+        <h2 id="rental-filters-title" ref="dialogHeading" tabindex="-1" class="cu-block-title">
           {{ t('mobileFilters') }}
         </h2>
         <VBtn
@@ -1281,7 +1281,7 @@ function clearNeighborhoods() {
 .rental-search__selected {
   display: block;
   margin-top: 4px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   font-weight: 400;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -1430,8 +1430,6 @@ legend {
 }
 .rental-search__header h2 {
   margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.3;
 }
 .rental-search--sidebar .rental-search__header {
   padding: 16px;
@@ -1454,7 +1452,7 @@ legend {
   gap: 0;
 }
 .rental-search :deep(input) {
-  font-size: 16px;
+  font-size: var(--cu-font-body);
 }
 .rental-search :deep(.v-selection-control) {
   min-height: 44px;
@@ -1531,7 +1529,7 @@ legend {
 }
 @media (max-width: 360px) {
   .rental-search--dialog :deep(.v-field-label:not(.v-field-label--floating)) {
-    font-size: 14px;
+    font-size: var(--cu-font-list);
   }
 }
 </style>

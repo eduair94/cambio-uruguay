@@ -47,7 +47,7 @@
     </VCard>
 
     <!-- Las dos puertas -->
-    <h2 class="text-h6 font-weight-bold mb-2">Las dos puertas, y en qué se diferencian</h2>
+    <h2 class="cu-block-title mb-2">Las dos puertas, y en qué se diferencian</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -75,7 +75,7 @@
     </div>
 
     <!-- El proceso de consumo -->
-    <h2 class="text-h6 font-weight-bold mb-2">El reclamo de consumo, paso por paso</h2>
+    <h2 class="cu-block-title mb-2">El reclamo de consumo, paso por paso</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       Es el procedimiento sumario del artículo 2 de la Ley 18.507, y casi todos sus plazos están en
       la propia ley.
@@ -97,7 +97,7 @@
     </section>
 
     <!-- El timbre -->
-    <h2 class="text-h6 font-weight-bold mb-2">Cuánto sale: el timbre del 1 %</h2>
+    <h2 class="cu-block-title mb-2">Cuánto sale: el timbre del 1 %</h2>
     <VCard variant="flat" class="cu-surface pa-4 pa-md-5 mb-6">
       <VRow class="align-center">
         <VCol cols="12" sm="6">
@@ -128,7 +128,7 @@
     </VCard>
 
     <!-- Qué tiene que decir el escrito -->
-    <h2 class="text-h6 font-weight-bold mb-2">Qué tiene que decir el escrito</h2>
+    <h2 class="cu-block-title mb-2">Qué tiene que decir el escrito</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       El artículo 2.1 de la Ley 18.507 le pide los requisitos del artículo 117 del CGP, más el monto
       máximo reclamado.
@@ -138,7 +138,7 @@
     </ol>
 
     <!-- Inasistencias -->
-    <h2 class="text-h6 font-weight-bold mb-2">Si una de las partes no va a la audiencia</h2>
+    <h2 class="cu-block-title mb-2">Si una de las partes no va a la audiencia</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -160,7 +160,7 @@
     </div>
 
     <!-- Conciliación previa -->
-    <h2 class="text-h6 font-weight-bold mb-2">Conciliación previa: de qué asuntos se exceptúa</h2>
+    <h2 class="cu-block-title mb-2">Conciliación previa: de qué asuntos se exceptúa</h2>
     <p class="text-body-2 mb-2" style="max-width: 68ch">
       Antes de iniciar cualquier otro proceso hay que pedir audiencia de conciliación ante el
       Juzgado de Paz o de Conciliación del domicilio del demandado (CGP art. 293). Estos asuntos
@@ -178,7 +178,7 @@
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale esto</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Todo lo de arriba sale del texto actualizado de las normas en IMPO. Última lectura:
       {{ verifiedAt }}.
@@ -189,7 +189,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/defensa-al-consumidor-uruguay')" class="cu-link">
         Defensa del Consumidor: qué puede y qué no
@@ -370,7 +370,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;
@@ -379,7 +379,7 @@ useHead(() => ({
   padding-left: 1.2rem;
 }
 .content-list li {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   margin-bottom: 4px;
 }
 </style>

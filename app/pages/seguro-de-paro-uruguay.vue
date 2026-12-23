@@ -28,7 +28,7 @@
 
     <!-- Calculator -->
     <section id="calculadora" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Calculá lo tuyo</h2>
+      <h2 class="cu-section-title mb-2">Calculá lo tuyo</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Se calcula sobre el promedio mensual de tus remuneraciones
         <strong>nominales</strong> de los últimos seis meses, no sobre el líquido.
@@ -169,7 +169,7 @@
 
     <!-- Requirements -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué tenés que tener aportado</h2>
+      <h2 class="cu-section-title mb-2">Qué tenés que tener aportado</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         En industria y comercio se miran los <strong>12 meses anteriores</strong> a que se configure
         la causal, y ahí la palabra clave es que
@@ -191,7 +191,7 @@
 
     <!-- Exit rules -->
     <section id="como-terminaste" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cómo terminó el vínculo</h2>
+      <h2 class="cu-section-title mb-2">Cómo terminó el vínculo</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Es lo primero que mira BPS y lo último que pregunta el trabajador. Lo que decide no es si te
         pagaron la indemnización: es si la desocupación fue
@@ -237,7 +237,7 @@
 
     <!-- Partial unemployment: suspension and reduced schedule -->
     <section id="paro-parcial" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Paro parcial: reducción de jornada o suspensión</h2>
+      <h2 class="cu-section-title mb-2">Paro parcial: reducción de jornada o suspensión</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         BPS junta estas dos causales en una sola página y un solo trámite: te suspendieron —no
         trabajás ni cobrás sueldo, pero seguís siendo empleado— o te bajaron la jornada
@@ -308,7 +308,7 @@
 
     <!-- Coverage -->
     <section id="a-quien-ampara" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">A quién ampara</h2>
+      <h2 class="cu-section-title mb-2">A quién ampara</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         El caso base son los empleados de la actividad privada. Todo lo demás entra porque una norma
         lo incorporó y BPS lo enumera por su nombre o por su vínculo funcional. Esto reproduce esa
@@ -338,7 +338,7 @@
 
     <!-- Termination -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué te corta el subsidio</h2>
+      <h2 class="cu-section-title mb-2">Qué te corta el subsidio</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Es la parte que más sorpresas da, y la causa más común de que después BPS reclame que
         devuelvas lo cobrado. Cada corte va con las condiciones que le pone la norma: sin ellas,
@@ -353,7 +353,7 @@
 
     <!-- Unipersonal -->
     <section id="unipersonal" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Y si abro una unipersonal mientras cobro?</h2>
+      <h2 class="cu-section-title mb-2">¿Y si abro una unipersonal mientras cobro?</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Acá no vas a encontrar la respuesta que querés escuchar, porque
         <strong>no existe fuente oficial que la diga</strong>. Lo que sí se puede publicar es la
@@ -368,7 +368,7 @@
 
     <!-- Procedure -->
     <section id="tramite" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El trámite</h2>
+      <h2 class="cu-section-title mb-2">El trámite</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Lo arranca la empresa, así que el trabajador se entera de que no se ingresó cuando ya pasó
         el plazo. Por eso el paso que importa no es «solicitar» sino
@@ -399,7 +399,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="UNEMPLOYMENT_FAQ" />
     </section>
 
@@ -596,7 +596,7 @@ useHead(() => ({
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .causal-h {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.65;

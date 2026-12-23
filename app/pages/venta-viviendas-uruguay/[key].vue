@@ -73,7 +73,7 @@
             v-if="property.conditions.length"
             class="sale-detail__section sale-detail__conditions"
           >
-            <h2>{{ t('conditions') }}</h2>
+            <h2 class="cu-block-title">{{ t('conditions') }}</h2>
             <ul>
               <li v-for="condition in property.conditions" :key="condition">{{ t(condition) }}</li>
             </ul>
@@ -85,7 +85,9 @@
             data-testid="sale-price-history"
             aria-labelledby="sale-price-history-title"
           >
-            <h2 id="sale-price-history-title">{{ t('priceHistoryTitle') }}</h2>
+            <h2 id="sale-price-history-title" class="cu-block-title">
+              {{ t('priceHistoryTitle') }}
+            </h2>
             <PriceHistoryBlock
               id="sale-price-history"
               :series="data.priceHistory"
@@ -94,7 +96,7 @@
             />
           </section>
           <section class="sale-detail__section">
-            <h2>{{ t('description') }}</h2>
+            <h2 class="cu-block-title">{{ t('description') }}</h2>
             <PropertyDescription
               v-if="property.description"
               :text="property.description"
@@ -108,13 +110,13 @@
                maxAdSlots. Ver docs/seo/adsense-growth-loop.md, decimotercera iteración. -->
           <AdSlot placement="in-article" />
           <section v-if="property.amenities.length" class="sale-detail__section">
-            <h2>{{ t('amenities') }}</h2>
+            <h2 class="cu-block-title">{{ t('amenities') }}</h2>
             <ul class="sale-detail__amenities">
               <li v-for="amenity in property.amenities" :key="amenity">{{ amenity }}</li>
             </ul>
           </section>
           <section class="sale-detail__section">
-            <h2>{{ t('location') }}</h2>
+            <h2 class="cu-block-title">{{ t('location') }}</h2>
             <template v-if="propertySaleHasGeo(property.geo)">
               <p>{{ t(property.geo?.precision === 'exact' ? 'exact' : 'approximate') }}</p>
               <VBtn
@@ -152,7 +154,7 @@
         </div>
         <aside class="sale-detail__aside">
           <section class="sale-detail__facts">
-            <h2>{{ t('facts') }}</h2>
+            <h2 class="cu-block-title">{{ t('facts') }}</h2>
             <PropertySalesFacts :property="property" :area-basis="preferredArea" />
             <p class="sale-detail__monthly">{{ t('monthlyHint') }}</p>
             <VBtn
@@ -218,7 +220,7 @@
       <PropertyPriceInsight operation="venta" :property-key="data.property.key" />
       <PropertySalesRentability :property="data.property" />
       <section v-if="data.similar.length" class="sale-detail__similar">
-        <h2>{{ t('similar') }}</h2>
+        <h2 class="cu-block-title">{{ t('similar') }}</h2>
         <div>
           <PropertySalesListingCard
             v-for="item in data.similar.slice(0, 4)"
@@ -444,7 +446,7 @@ defineOgImageComponent('Cambio', {
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sale-detail__header {
   padding: 16px 0 24px;
@@ -474,7 +476,7 @@ defineOgImageComponent('Cambio', {
   margin-top: 16px;
 }
 .sale-detail__header-actions > span {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   margin-right: auto;
   color: rgba(var(--v-theme-on-surface), 0.7);
 }
@@ -509,10 +511,7 @@ defineOgImageComponent('Cambio', {
   background: rgb(var(--v-theme-surface));
   padding: 24px;
 }
-.sale-detail h2 {
-  font-size: 1.2rem;
-  font-weight: 800;
-}
+
 .sale-detail__facts h2 {
   margin-bottom: 16px;
 }
@@ -522,7 +521,7 @@ defineOgImageComponent('Cambio', {
 }
 .sale-detail .sale-detail__monthly,
 .sale-detail .sale-detail__source-hint {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.65;
   color: rgba(var(--v-theme-on-surface), 0.72);
   margin-top: 16px;
@@ -570,7 +569,7 @@ defineOgImageComponent('Cambio', {
   margin: 12px 0;
 }
 .sale-detail__conditions p {
-  font-size: 0.83rem;
+  font-size: var(--cu-font-meta);
 }
 .sale-detail__amenities {
   display: flex;
@@ -584,7 +583,7 @@ defineOgImageComponent('Cambio', {
   padding: 8px 12px;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.15);
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 /* "La vida cerca" vive dentro de Ubicación pero se lee como otra sección: el mismo filete y el
    mismo aire que separa las secciones de esta ficha (24 + 24), sin nada abajo. */
@@ -604,7 +603,7 @@ defineOgImageComponent('Cambio', {
   gap: 8px;
   min-height: 44px;
   margin-top: 16px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .sale-detail__similar {
   margin-top: var(--cu-section-gap);

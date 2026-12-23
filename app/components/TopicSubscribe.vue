@@ -172,7 +172,7 @@ async function submit() {
 }
 .topic-subscribe__lead {
   margin: 0 0 12px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.78);
 }

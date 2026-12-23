@@ -97,7 +97,7 @@ function label(link: DirectoryLink): string {
   gap: 6px;
   // The theme's link token clears AA in both modes; `info` (teal #00897b) is 4.3:1 on white.
   color: rgb(var(--v-theme-link));
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   text-decoration: none;
   overflow-wrap: anywhere;
 

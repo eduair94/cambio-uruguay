@@ -114,12 +114,20 @@ const DETECTORS = {
     d.get('object-fit') === 'cover' &&
     d.get('width') === '100%' &&
     d.get('height') === '100%',
+  // A size alone is not a copy, nor is a headline figure (tabular) at a title's step. That a title
+  // carries its class is what `typeScale.test.ts` checks, in every file.
   /** The editorial H1 written out instead of `.cu-page-title`. */
   copiedPageTitle: (_rule: Rule, d: Map<string, string>) =>
-    d.get('font-size') === 'clamp(1.55rem, 4.4vw, 2.5rem)' && d.get('font-weight') === '800',
+    d.get('font-size') === 'var(--cu-font-page)' &&
+    d.get('font-weight') === '800' &&
+    d.get('line-height') === '1.1' &&
+    d.get('font-variant-numeric') !== 'tabular-nums',
   /** The editorial H2 written out instead of `.cu-section-title`. */
   copiedSectionTitle: (_rule: Rule, d: Map<string, string>) =>
-    d.get('font-size') === 'clamp(1.35rem, 3vw, 1.75rem)',
+    d.get('font-size') === 'var(--cu-font-section)' &&
+    d.get('font-weight') === '700' &&
+    d.get('line-height') === '1.2' &&
+    d.get('font-variant-numeric') !== 'tabular-nums',
 } as const
 
 /** Kinds measured over the whole block rather than one rule at a time. */

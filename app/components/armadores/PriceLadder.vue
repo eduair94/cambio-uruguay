@@ -23,7 +23,7 @@ const prestadores = (n: number): string => (n === 1 ? '1 prestador' : `${n} pres
 <template>
   <section class="am-ladder" aria-labelledby="am-ladder-title">
     <div class="am-ladder__head">
-      <h2 id="am-ladder-title" class="am-ladder__title">Cuánto cobran por mueble</h2>
+      <h2 id="am-ladder-title" class="cu-block-title am-ladder__title">Cuánto cobran por mueble</h2>
       <p class="am-ladder__intro">
         Por cada mueble, el precio más bajo que publica cada prestador: del más barato al más caro,
         con la mediana marcada. Tocá un mueble para ordenar el directorio por su precio.
@@ -86,9 +86,6 @@ const prestadores = (n: number): string => (n === 1 ? '1 prestador' : `${n} pres
 }
 .am-ladder__title {
   margin-bottom: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.4;
 }
 .am-ladder__intro,
 .am-ladder__ads,

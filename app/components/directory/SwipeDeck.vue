@@ -389,7 +389,7 @@ defineExpose({ fling })
   margin: 0;
 }
 .swipe-deck__price {
-  font-size: 1.75rem;
+  font-size: var(--cu-font-section);
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;

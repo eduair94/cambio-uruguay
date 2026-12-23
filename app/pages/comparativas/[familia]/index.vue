@@ -38,7 +38,7 @@
 
           <!-- One block per entity: every comparison it takes part in -->
           <section v-for="entity in family.entities" :key="entity.slug" class="mb-7">
-            <h2 class="text-h6 font-weight-bold mb-1">{{ entity.name }}</h2>
+            <h2 class="cu-block-title mb-1">{{ entity.name }}</h2>
             <p class="text-caption text-medium-emphasis mb-3">
               {{ entity.subtitle
               }}<span v-if="entity.overall !== null">

@@ -605,7 +605,7 @@ useHead(() => ({
   overflow-wrap: anywhere;
 }
 .phone-card__price {
-  font-size: 0.825rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.85;
 }
 
@@ -615,11 +615,10 @@ useHead(() => ({
 }
 .hub-section h2 {
   margin: 0 0 8px;
-  line-height: 1.25;
 }
 .hub-section h3 {
   margin: 0 0 4px;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .section-intro {
   max-width: 72ch;
@@ -635,7 +634,7 @@ useHead(() => ({
 }
 .import-paths article p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .table-wrap {
   overflow-x: auto;

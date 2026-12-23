@@ -390,7 +390,7 @@ const readDate = computed(() =>
 
 .spd-count {
   margin: 0 0 16px;
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.4;
 }
@@ -427,7 +427,7 @@ const readDate = computed(() =>
   gap: 4px 10px;
   margin-top: auto;
   padding-top: 4px;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.4;
   color: var(--spd-muted);
 }
@@ -507,7 +507,7 @@ const readDate = computed(() =>
 }
 
 .spd-card--podium .spd-title {
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
 }
 
 .spd-card--podium .spd-blurb {
@@ -521,7 +521,7 @@ const readDate = computed(() =>
 }
 
 .spd-place {
-  font-size: 2.25rem;
+  font-size: 2.25rem; /* glyph */
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;

@@ -53,7 +53,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
         <div class="d-flex align-start justify-space-between ga-3 mb-5">
           <div>
             <p class="panel-kicker mb-1">Orientación rápida</p>
-            <h2 class="text-h6 font-weight-bold mb-1">Probá tu caso</h2>
+            <h2 class="cu-block-title mb-1">Probá tu caso</h2>
             <p class="text-body-2 text-medium-emphasis mb-0">
               Asume uso personal, hasta 20 kg y cupo anual disponible.
             </p>
@@ -156,7 +156,9 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
       <section class="section-block" aria-labelledby="situaciones-title">
         <div class="section-intro">
           <p class="section-kicker">Tu situación jurídica cambia la ruta</p>
-          <h2 id="situaciones-title" class="section-heading">Tres casos que no conviene mezclar</h2>
+          <h2 id="situaciones-title" class="cu-section-title section-heading">
+            Tres casos que no conviene mezclar
+          </h2>
           <p class="text-medium-emphasis">
             “Extranjero”, “turista” y “persona sin cédula uruguaya” no significan exactamente lo
             mismo. Para encomiendas postales, la norma mira el documento uruguayo.
@@ -220,7 +222,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
       <section class="mercosur-section section-block" aria-labelledby="mercosur-title">
         <div class="mercosur-copy">
           <p class="section-kicker">La confusión más común</p>
-          <h2 id="mercosur-title" class="section-heading">
+          <h2 id="mercosur-title" class="cu-section-title section-heading">
             Mercosur no convierte el paquete en correo doméstico
           </h2>
           <p>
@@ -264,7 +266,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
       <section class="section-block" aria-labelledby="canales-title">
         <div class="section-intro">
           <p class="section-kicker">Elegí el canal antes de pagar</p>
-          <h2 id="canales-title" class="section-heading">
+          <h2 id="canales-title" class="cu-section-title section-heading">
             Amazon, sitios chinos y cosas de tu país
           </h2>
         </div>
@@ -343,7 +345,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
       <section class="plan-section section-block" aria-labelledby="plan-title">
         <div class="section-intro">
           <p class="section-kicker">Plan razonable para seis meses</p>
-          <h2 id="plan-title" class="section-heading">
+          <h2 id="plan-title" class="cu-section-title section-heading">
             Qué resolver antes de hacer la primera compra
           </h2>
         </div>
@@ -386,7 +388,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
       <section class="section-block" aria-labelledby="faq-title">
         <div class="section-intro">
           <p class="section-kicker">Dudas de una estadía temporal</p>
-          <h2 id="faq-title" class="section-heading">Preguntas frecuentes</h2>
+          <h2 id="faq-title" class="cu-section-title section-heading">Preguntas frecuentes</h2>
         </div>
 
         <FaqPanels :items="faqs" />
@@ -395,7 +397,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
       <VCard variant="flat" class="sources-card pa-5 pa-sm-6 mt-8 mb-4">
         <div class="d-flex align-center ga-2 mb-3">
           <VIcon color="primary">mdi-source-branch</VIcon>
-          <h2 class="text-h6 font-weight-bold">Fuentes oficiales</h2>
+          <h2 class="cu-block-title">Fuentes oficiales</h2>
         </div>
         <ul class="sources-list">
           <li v-for="source in sources" :key="source.url">
@@ -716,7 +718,7 @@ useHead(() => ({
 
 .hero-lede {
   max-width: 67ch;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.7;
 }
 
@@ -764,7 +766,7 @@ useHead(() => ({
   align-items: center;
   gap: 8px;
   color: rgb(var(--v-theme-on-surface));
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   font-weight: 700;
 }
 
@@ -807,7 +809,7 @@ useHead(() => ({
 
 .control-group legend {
   margin-bottom: 8px;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   font-weight: 800;
 }
 
@@ -863,10 +865,6 @@ useHead(() => ({
 
 .section-heading {
   margin-bottom: 10px;
-  font-size: clamp(1.55rem, 3vw, 2.125rem);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -885,7 +883,7 @@ useHead(() => ({
 .scenario-row h3,
 .channel-row h3 {
   margin-bottom: 6px;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 800;
 }
 
@@ -901,7 +899,7 @@ useHead(() => ({
   align-items: center;
   gap: 10px;
   align-self: center;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   font-weight: 800;
 }
 
@@ -956,7 +954,7 @@ useHead(() => ({
   gap: 8px;
   align-items: center;
   color: rgb(var(--v-theme-on-surface));
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 700;
   line-height: 1.35;
   text-align: center;
@@ -975,7 +973,7 @@ useHead(() => ({
   padding-top: 16px;
   margin: 8px 0 0;
   color: rgb(var(--v-theme-on-surface));
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 800;
   text-align: center;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
@@ -1023,7 +1021,7 @@ useHead(() => ({
   gap: 8px;
   padding-left: 18px;
   margin: 0;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
 }
 

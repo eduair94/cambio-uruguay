@@ -239,7 +239,7 @@
     </VRow>
 
     <section id="patente-2027" class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Qué se resolvió para 2027</h2>
+      <h2 class="cu-section-title mb-3">Qué se resolvió para 2027</h2>
       <ul class="text-body-1 pl-5">
         <li>
           <strong>Vehículos a nafta o gasoil:</strong> «se mantiene el valor de la patente 2026 para
@@ -271,7 +271,7 @@
     </section>
 
     <section class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Cómo se calcula, paso a paso</h2>
+      <h2 class="cu-section-title mb-3">Cómo se calcula, paso a paso</h2>
       <StepList class="text-body-1">
         <StepListItem :n="1">
           Se parte del <strong>valor de mercado</strong> del vehículo. El SUCIVE usa su aforo, un
@@ -304,7 +304,7 @@
     </section>
 
     <section class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Alícuotas de la patente</h2>
+      <h2 class="cu-section-title mb-3">Alícuotas de la patente</h2>
       <VTable class="cu-mobile-cards cu-roomy" density="comfortable">
         <thead>
           <tr>
@@ -329,7 +329,7 @@
     </section>
 
     <section class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Patente según el valor del auto</h2>
+      <h2 class="cu-section-title mb-3">Patente según el valor del auto</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Auto o camioneta usado a nafta o gasoil. Vale para 2026 y para 2027.
       </p>
@@ -356,7 +356,7 @@
     </section>
 
     <section v-if="modelRows.length" class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Patente estimada de los autos más publicados</h2>
+      <h2 class="cu-section-title mb-3">Patente estimada de los autos más publicados</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Con el precio mediano que se pide hoy por cada modelo en su año más común, más lo que el
         aforo suele quedar por encima. Es una estimación: en la página de cada modelo está la
@@ -386,7 +386,7 @@
     </section>
 
     <section class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Cuándo vence cada cuota</h2>
+      <h2 class="cu-section-title mb-3">Cuándo vence cada cuota</h2>
       <p class="text-body-1 mb-2">
         Las cuotas vencen el día 20 de los meses impares. Si el 20 cae sábado, domingo o feriado, no
         hay multas ni recargos hasta pasado el primer día hábil. En 2026 fueron:
@@ -402,7 +402,7 @@
     </section>
 
     <section id="motos" class="cu-gap-above">
-      <h2 class="text-h5 mb-3">La patente de las motos</h2>
+      <h2 class="cu-section-title mb-3">La patente de las motos</h2>
       <p class="text-body-1 mb-3">{{ MOTO_CILINDRADA_RULE }}</p>
       <p class="text-body-2 text-medium-emphasis mb-2">
         Como referencia, lo que fijó Montevideo para las motos de hasta 500 cc empadronadas 0 km
@@ -442,7 +442,7 @@
     />
 
     <section class="cu-gap-above">
-      <h2 class="text-h6 mb-2">Fuentes</h2>
+      <h2 class="cu-block-title mb-2">Fuentes</h2>
       <ul class="text-body-2 pl-5 mb-0">
         <li v-for="source in SOURCES" :key="source.href">
           <a :href="source.href" v-bind="NEW_TAB">{{ source.label }}</a

@@ -220,7 +220,7 @@ dd {
   flex: 0 0 auto;
 }
 .result-heading > strong {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .result-main {
   display: grid;
@@ -245,11 +245,11 @@ dd {
   min-width: 0;
 }
 .location {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   margin-bottom: 6px;
 }
 h3 {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.4;
   margin-bottom: 8px;
   overflow-wrap: anywhere;
@@ -266,10 +266,10 @@ h3 a:hover {
 }
 .result-cost p {
   margin-top: 4px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .price {
-  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  font-size: var(--cu-font-section);
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -310,7 +310,7 @@ dt {
   font-size: 0.8rem;
 }
 dd {
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   margin-top: 4px;
 }
@@ -342,7 +342,7 @@ dd {
   overflow-wrap: anywhere;
 }
 .trip-details li p {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .trip-details .small {
   margin-top: 8px;
@@ -355,7 +355,7 @@ dd {
   margin-top: 16px;
 }
 .result-actions a {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   padding-block: 12px;
 }
 .v-btn {

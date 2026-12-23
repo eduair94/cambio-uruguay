@@ -211,7 +211,7 @@ const formatPct = (n: number) =>
 
 .savings__figure {
   /* The Display step: this figure is the card's whole answer. */
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
+  font-size: var(--cu-font-page);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;

@@ -572,7 +572,7 @@
     </VCard>
 
     <template #tips>
-      <h2>Ojo con estos detalles</h2>
+      <h2 class="cu-block-title">Ojo con estos detalles</h2>
       <ul>
         <li>
           <strong>Sobre qué se calcula:</strong> el valor es el <em>total de la factura</em> de
@@ -644,7 +644,7 @@
     <template #content>
       <div class="tool-article-grid">
         <section>
-          <h2>Cómo funciona</h2>
+          <h2 class="cu-block-title">Cómo funciona</h2>
           <p>
             <strong>Compra online (courier):</strong> hay
             <strong>dos regímenes y son excluyentes</strong>
@@ -749,7 +749,7 @@
         </section>
 
         <section>
-          <h2>Tipo de producto: IVA, trámites y prohibidos</h2>
+          <h2 class="cu-block-title">Tipo de producto: IVA, trámites y prohibidos</h2>
           <p>
             Elegí el <strong>tipo de producto</strong> para ajustar el IVA y ver si necesitás
             trámites:

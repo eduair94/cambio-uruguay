@@ -36,7 +36,7 @@
 
     <!-- Cuándo -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las tres fechas, y qué fija cada una</h2>
+      <h2 class="cu-section-title mb-2">Las tres fechas, y qué fija cada una</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La licencia y su salario vacacional tienen momentos distintos: primero se genera el derecho,
         después se cobra el jornal del período, y el salario vacacional acompaña a ese pago.
@@ -74,7 +74,7 @@
 
     <!-- Cuántos días -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuántos días de licencia te tocan</h2>
+      <h2 class="cu-section-title mb-2">Cuántos días de licencia te tocan</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Veinte días es el piso para cualquier trabajador de la actividad privada. La antigüedad
         <strong>en la misma empresa</strong> suma días complementarios —uno por cada cuatro años, a
@@ -123,7 +123,7 @@
 
     <!-- Cuánto -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cómo sale el número</h2>
+      <h2 class="cu-section-title mb-2">Cómo sale el número</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Dos pasos, los dos escritos en la norma: primero se obtiene el jornal líquido de vacaciones,
         y después se multiplica por los días que se van a gozar.
@@ -234,7 +234,7 @@
 
     <!-- Simulador -->
     <section id="simulador" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Simulador: cuánto te tendrían que pagar</h2>
+      <h2 class="cu-section-title mb-2">Simulador: cuánto te tendrían que pagar</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Para un trabajador <strong>mensual</strong> de la actividad privada. Escribí tu sueldo
         nominal y los días de licencia que te tomás en este tramo; los aportes salen de las tasas
@@ -413,13 +413,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="SALARIO_VACACIONAL_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/herramientas/calculadora-licencia-y-salario-vacacional')">
           Calculadora de licencia y salario vacacional
@@ -673,7 +673,7 @@ useHead(() => ({
   gap: 12px;
   padding: 4px 0;
   border-bottom: 1px dashed rgba(var(--v-border-color), 0.18);
-  font-size: 0.93rem;
+  font-size: var(--cu-font-secondary);
 }
 .slip__row dt,
 .slip__row dd {

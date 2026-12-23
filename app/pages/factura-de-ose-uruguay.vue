@@ -49,7 +49,7 @@ depende de vos.
 
     <!-- De qué está hecha -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">De qué está hecha la factura</h2>
+      <h2 class="cu-section-title mb-2">De qué está hecha la factura</h2>
       <p class="section-intro mb-5">
         Son cuatro conceptos, no dos: cada uno de los dos servicios tiene su cargo fijo y su cargo
         variable. Así los describe URSEA, el regulador del sector.
@@ -79,7 +79,7 @@ depende de vos.
 
     <!-- La regla que duplica -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">La regla que duplica</h2>
+      <h2 class="cu-section-title mb-2">La regla que duplica</h2>
       <p class="section-intro mb-5">
         Es la línea que explica casi toda la sorpresa de una factura alta. El saneamiento no mide
         cuánta agua sale de tu casa: copia lo que se midió al entrar.
@@ -100,7 +100,7 @@ depende de vos.
 
     <!-- Por qué sube -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Por qué sube más que el agua que usaste</h2>
+      <h2 class="cu-section-title mb-2">Por qué sube más que el agua que usaste</h2>
       <p class="section-intro mb-5">
         Porque hay dos efectos que se multiplican, y ninguno de los dos es proporcional al consumo.
       </p>
@@ -124,7 +124,7 @@ depende de vos.
 
     <!-- Aumento 2026 -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto aumentó en 2026</h2>
+      <h2 class="cu-section-title mb-2">Cuánto aumentó en 2026</h2>
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <div class="floor-grid">
           <div class="floor-item">
@@ -151,7 +151,7 @@ depende de vos.
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no publica, y por qué</h2>
+      <h2 class="cu-section-title mb-2">Lo que esta página no publica, y por qué</h2>
       <VCard variant="flat" class="warn-card cu-panel pa-5">
         <p class="card-title mb-2">La tabla de tramos del cargo variable de agua</p>
         <p class="mb-3">
@@ -175,13 +175,13 @@ depende de vos.
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="faq" />
     </section>
 
     <!-- Las otras dos del hogar -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Las otras dos facturas del hogar</h2>
+      <h2 class="cu-section-title mb-4">Las otras dos facturas del hogar</h2>
       <div class="rule-list">
         <VCard variant="flat" class="cu-panel pa-5">
           <p class="card-title mb-2">Factura de UTE: por qué sube</p>
@@ -354,7 +354,7 @@ useHead(() => ({
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .floor-h {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.65;
@@ -366,7 +366,7 @@ useHead(() => ({
 }
 .floor-item p {
   margin-top: 0.35rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   opacity: 0.8;
 }
 
@@ -384,7 +384,7 @@ useHead(() => ({
 }
 .quote-attr {
   margin-top: 0;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   opacity: 0.7;
 }
 </style>

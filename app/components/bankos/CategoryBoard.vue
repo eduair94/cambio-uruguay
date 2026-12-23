@@ -11,7 +11,7 @@
 -->
 <template>
   <section class="category-board mt-8">
-    <h2 class="text-h6 font-weight-bold mb-1">Descuentos por rubro</h2>
+    <h2 class="cu-block-title mb-1">Descuentos por rubro</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 75ch">
       ¿Con qué tarjeta conviene el supermercado, la farmacia o salir a comer? El emisor con más
       marcas adheridas en cada rubro y los dos que le siguen.

@@ -26,7 +26,7 @@
 
     <!-- La escala -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">La escala: se paga por años, no por trámite</h2>
+      <h2 class="cu-section-title mb-2">La escala: se paga por años, no por trámite</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El monto de emisión corresponde a la primera libreta y a las que se dan por 10 años. Cuando
         el plazo se recorta, se cobra una fracción.
@@ -53,7 +53,7 @@
 
     <!-- La discrepancia -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Dónde la norma y el mostrador no coinciden</h2>
+      <h2 class="cu-section-title mb-2">Dónde la norma y el mostrador no coinciden</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Esto no lo aclara ninguna de las dos fuentes, así que va acá tal cual está. Si tenés menos
         de {{ REDUCTION_FROM_AGE }} años y te otorgan un plazo corto, confirmá el importe antes de
@@ -101,7 +101,7 @@
 
     <!-- Años por edad -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuántos años te dan, y qué sale entonces</h2>
+      <h2 class="cu-section-title mb-2">Cuántos años te dan, y qué sale entonces</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Plazos máximos de las categorías no profesionales (A, G1 y G2). El examen médico puede
         acortarlos, así que lo que vale es el vencimiento impreso en tu libreta. Las categorías
@@ -146,7 +146,7 @@
 
     <!-- Reglas -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las seis reglas que gobiernan la libreta</h2>
+      <h2 class="cu-section-title mb-2">Las seis reglas que gobiernan la libreta</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Cada una lleva la transcripción textual de la norma que la dice. Si en la ventanilla te
         responden otra cosa, esta es la letra.
@@ -173,7 +173,7 @@
 
     <!-- Extras -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que NO está unificado</h2>
+      <h2 class="cu-section-title mb-2">Lo que NO está unificado</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los timbres y sellados los pone cada intendencia y no entraron en la unificación. Van los
         dos casos que publican su importe; no son una tabla nacional y por eso llevan el
@@ -208,13 +208,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- Preguntas -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="faqs" />
     </section>
 
     <!-- Relacionadas -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguí por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguí por acá</h2>
       <RowList>
         <RowItem v-for="link in related" :key="link.to" :to="localePath(link.to)">{{
           link.label
@@ -392,7 +392,7 @@ useHead({
 
 .lead {
   max-width: 74ch;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 
 .section-intro {
@@ -446,12 +446,12 @@ useHead({
 }
 
 .price-pesos {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
 .extra-amount {
-  font-size: 1.15rem;
+  font-size: var(--cu-font-lead);
 }
 
 .extra-alert {

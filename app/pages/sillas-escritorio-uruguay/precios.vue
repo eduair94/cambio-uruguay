@@ -21,7 +21,7 @@ STORY: Arrive with a chair or a budget in mind, narrow it, open the cheapest sel
     <aside class="prices-close">
       <div>
         <p class="prices-close__kicker">{{ t('chairTiers.boardKicker') }}</p>
-        <h2>{{ t('chairMarket.backToTiers') }}</h2>
+        <h2 class="cu-section-title">{{ t('chairMarket.backToTiers') }}</h2>
         <p>{{ t('chairMarket.backToTiersLead') }}</p>
       </div>
       <div class="prices-close__actions">
@@ -176,10 +176,6 @@ useHead(() => ({
 .prices-close h2 {
   margin: 5px 0 0;
   max-width: 26ch;
-  font-size: clamp(1.5rem, 3vw, 2.125rem);
-  font-weight: 300;
-  line-height: 1.14;
-  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 

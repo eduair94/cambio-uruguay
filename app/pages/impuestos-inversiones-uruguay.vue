@@ -69,7 +69,7 @@
 
     <!-- 2. Depósitos y renta fija -->
     <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title">
+      <h2 class="cu-block-title mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-bank-outline</VIcon>
         Depósitos, plazos fijos y obligaciones negociables
       </h2>
@@ -120,7 +120,7 @@
 
     <!-- 3. Dividendos -->
     <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title">
+      <h2 class="cu-block-title mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-cash-multiple</VIcon>
         Dividendos y utilidades: 7%
       </h2>
@@ -145,7 +145,7 @@
 
     <!-- 4. Deuda pública -->
     <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title">
+      <h2 class="cu-block-title mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-file-certificate-outline</VIcon>
         Deuda pública uruguaya: exenta
       </h2>
@@ -169,7 +169,7 @@
 
     <!-- 5. Alquileres -->
     <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title">
+      <h2 class="cu-block-title mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-home-city-outline</VIcon>
         Alquileres: 12% sobre la renta neta (el 10,5% es la retención)
       </h2>
@@ -223,7 +223,7 @@
          docs/seo/adsense-growth-loop.md, decimotercera iteración). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title">
+      <h2 class="cu-block-title mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-trending-up</VIcon>
         Ganancias de capital (incrementos patrimoniales)
       </h2>
@@ -307,7 +307,7 @@
 
     <!-- 7. FCI -->
     <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title">
+      <h2 class="cu-block-title mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-chart-pie</VIcon>
         Fondos de inversión (FCI) locales
       </h2>
@@ -323,7 +323,7 @@
 
     <!-- 8. Cripto — NO RATE. -->
     <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title">
+      <h2 class="cu-block-title mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-bitcoin</VIcon>
         Criptomonedas: no está resuelto
       </h2>
@@ -367,7 +367,7 @@
 
     <!-- 9. Reforma 2026 — bloque destacado -->
     <VCard variant="flat" class="imp-reform mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title-reform">
+      <h2 class="cu-block-title mb-3 imp-title-reform">
         <VIcon start size="small" color="warning">mdi-star-four-points-outline</VIcon>
         La reforma 2026: tus inversiones en el exterior ahora pagan IRPF
       </h2>
@@ -532,7 +532,7 @@
 
     <!-- 10. Residencia fiscal y tax holiday -->
     <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title">
+      <h2 class="cu-block-title mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-passport</VIcon>
         Residencia fiscal y tax holiday
       </h2>
@@ -652,7 +652,7 @@
 
     <!-- 11. Impuesto al Patrimonio -->
     <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title">
+      <h2 class="cu-block-title mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-scale-balance</VIcon>
         Impuesto al Patrimonio (personas físicas)
       </h2>
@@ -721,7 +721,7 @@
 
     <!-- 12. IASS -->
     <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title">
+      <h2 class="cu-block-title mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-account-cash-outline</VIcon>
         IASS 2026 (jubilaciones y pensiones)
       </h2>
@@ -775,7 +775,7 @@
 
     <!-- 13. Cómo se declara -->
     <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title">
+      <h2 class="cu-block-title mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-file-document-edit-outline</VIcon>
         Cómo se declara
       </h2>
@@ -819,7 +819,7 @@
 
     <!-- 14. CRS -->
     <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title">
+      <h2 class="cu-block-title mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-eye-outline</VIcon>
         CRS: ¿la DGI ya ve tu cuenta del exterior?
       </h2>
@@ -852,7 +852,7 @@
 
     <!-- 15. Mitos -->
     <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 imp-title">
+      <h2 class="cu-block-title mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-comment-remove-outline</VIcon>
         Mitos que circulan (y lo que dice la norma)
       </h2>
@@ -903,7 +903,7 @@
 
     <!-- 17. Fuentes -->
     <VCard variant="flat" class="cu-panel mb-6 pa-5">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes primarias
       </h2>
@@ -930,9 +930,7 @@
           variant="flat"
         >
           <VIcon color="primary" class="mb-2">mdi-chart-box-outline</VIcon>
-          <h2 class="text-subtitle-1 font-weight-bold mb-1">
-            Calculadora de impuestos sobre inversiones
-          </h2>
+          <h2 class="cu-block-title mb-1">Calculadora de impuestos sobre inversiones</h2>
           <p class="text-body-2 imp-muted mb-0">
             Las mismas tasas de esta página, aplicadas a tu caso: cuánto IRPF paga tu plazo fijo, tu
             dividendo, tu alquiler o tu cuenta en el exterior, y cuál es tu
@@ -950,7 +948,7 @@
           variant="flat"
         >
           <VIcon color="primary" class="mb-2">mdi-swap-vertical-circle-outline</VIcon>
-          <h2 class="text-subtitle-1 font-weight-bold mb-1">Costo real de invertir afuera</h2>
+          <h2 class="cu-block-title mb-1">Costo real de invertir afuera</h2>
           <p class="text-body-2 imp-muted mb-0">
             El IRPF es un eslabón, no la cuenta entera. Ponés dólares en un ETF y los traés de
             vuelta: giros, corresponsales, comisiones, el <strong>30% que retiene EE.UU.</strong>
@@ -967,7 +965,7 @@
           variant="flat"
         >
           <VIcon color="primary" class="mb-2">mdi-chart-line</VIcon>
-          <h2 class="text-subtitle-1 font-weight-bold mb-1">Dónde invertir en Uruguay</h2>
+          <h2 class="cu-block-title mb-1">Dónde invertir en Uruguay</h2>
           <p class="text-body-2 imp-muted mb-0">
             Bancos, fintech, brókers internacionales, renta fija local, fondos y cripto: riesgos,
             mínimos, comisiones y regulación de cada opción.
@@ -982,7 +980,7 @@
           variant="flat"
         >
           <VIcon color="primary" class="mb-2">mdi-calculator</VIcon>
-          <h2 class="text-subtitle-1 font-weight-bold mb-1">Calculadora de IRPF (sueldo)</h2>
+          <h2 class="cu-block-title mb-1">Calculadora de IRPF (sueldo)</h2>
           <p class="text-body-2 imp-muted mb-0">
             Ojo: esa calculadora es de <strong>IRPF Categoría II</strong> (rentas del trabajo). Lo
             de esta página es la <strong>Categoría I</strong>, las rentas de capital. Son dos
@@ -1462,7 +1460,7 @@ useHead(() => ({
 }
 
 .imp-table :deep(td) {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   padding-block: 8px;
 }
@@ -1491,7 +1489,7 @@ useHead(() => ({
 
 .imp-list li {
   margin-bottom: 0.4rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 
@@ -1515,7 +1513,7 @@ useHead(() => ({
 
 .imp-sources li {
   margin-bottom: 0.4rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 

@@ -10,7 +10,7 @@
       @cancel="navigateTo(localePath('/alquileres-uruguay'))"
     />
     <section v-if="barrioGroups.length" class="barrio-pages" aria-labelledby="barrio-pages-title">
-      <h2 id="barrio-pages-title">{{ t('barrioPagesTitle') }}</h2>
+      <h2 id="barrio-pages-title" class="cu-section-title">{{ t('barrioPagesTitle') }}</h2>
       <p class="barrio-pages-intro">{{ t('barrioPagesIntro') }}</p>
       <div v-for="group in barrioGroups" :key="group.department" class="barrio-pages-group">
         <h3>{{ group.department }}</h3>
@@ -134,8 +134,6 @@ function apply(zones: RentalZonePreferences) {
 }
 .barrio-pages h2 {
   margin: 0 0 8px;
-  font-size: 1.35rem;
-  font-weight: 700;
 }
 .barrio-pages-intro {
   margin: 0 0 16px;
@@ -146,7 +144,7 @@ function apply(zones: RentalZonePreferences) {
 }
 .barrio-pages h3 {
   margin: 0 0 8px;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
 }
 .barrio-pages ul {

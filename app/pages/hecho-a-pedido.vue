@@ -49,7 +49,9 @@
 
     <!-- 1. Cómo funciona -->
     <section class="cu-gap-below" aria-labelledby="como">
-      <h2 id="como" class="section-heading mb-1">Cómo llega un pedido, y qué se publica de él</h2>
+      <h2 id="como" class="cu-section-title section-heading mb-1">
+        Cómo llega un pedido, y qué se publica de él
+      </h2>
       <p class="section-lead text-body-2 mb-4">
         Tres puertas, y cada una cambia qué se puede contar después.
       </p>
@@ -69,7 +71,7 @@
 
     <!-- 2. Las fichas -->
     <section class="cu-gap-below" aria-labelledby="listado">
-      <h2 id="listado" class="section-heading mb-4">Lo que se construyó</h2>
+      <h2 id="listado" class="cu-section-title section-heading mb-4">Lo que se construyó</h2>
 
       <VCard
         v-for="feature in REQUESTED_FEATURES"
@@ -137,7 +139,7 @@
 
     <!-- 3. Qué no publicamos -->
     <section class="cu-gap-below" aria-labelledby="privacidad">
-      <h2 id="privacidad" class="section-heading mb-1">Qué no vas a leer acá</h2>
+      <h2 id="privacidad" class="cu-section-title section-heading mb-1">Qué no vas a leer acá</h2>
       <p class="section-lead text-body-2 mb-4">
         De cada pedido se publica el contenido funcional y nada más. No hay nombres, ni direcciones
         de correo —ni completas ni ofuscadas—, ni capturas, ni citas textuales del mensaje, ni
@@ -168,7 +170,7 @@
 
     <!-- 4. Qué se puede pedir -->
     <section class="cu-gap-below" aria-labelledby="pedir">
-      <h2 id="pedir" class="section-heading mb-1">Qué tiene sentido pedir</h2>
+      <h2 id="pedir" class="cu-section-title section-heading mb-1">Qué tiene sentido pedir</h2>
       <p class="section-lead text-body-2 mb-4">
         Sin promesas de plazo: esto lo mantiene una persona. Pero estas cosas suelen salir, y estas
         otras no van a salir nunca.
@@ -206,7 +208,7 @@
 
     <!-- 6. CTA -->
     <section aria-labelledby="cta">
-      <h2 id="cta" class="section-heading mb-3">Pedí lo tuyo</h2>
+      <h2 id="cta" class="cu-section-title section-heading mb-3">Pedí lo tuyo</h2>
       <p class="text-body-1 mb-3">
         Si te falta un dato, una moneda, un país, un campo en la API o una página que conteste algo
         que nadie contesta, escribí. La mitad de esta lista empezó exactamente así.
@@ -407,9 +409,6 @@ useHead(() => ({
 }
 .section-heading {
   margin-top: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.3;
 }
 .section-lead {
   margin-top: 0;

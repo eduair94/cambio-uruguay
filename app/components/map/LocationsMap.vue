@@ -1523,7 +1523,7 @@ watch(() => props.zoneMinZoom, syncZoneLayer)
 /* The place's kind before the number, in the pill's own ink. */
 .locations-map :deep(.map-pill__icon) {
   margin-inline-end: 3px;
-  font-size: 14px;
+  font-size: 14px; /* glyph */
   line-height: 1;
   vertical-align: -1px;
   opacity: 0.8;
@@ -1541,7 +1541,7 @@ watch(() => props.zoneMinZoom, syncZoneLayer)
   border-radius: 50%;
   box-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
   color: #fff;
-  font-size: 13px;
+  font-size: 13px; /* glyph */
   line-height: 1;
 }
 .locations-map :deep(.casa-pin--label:hover .map-pill__text) {
@@ -1679,7 +1679,7 @@ watch(() => props.zoneMinZoom, syncZoneLayer)
   color: #fff;
   border: 3px solid #fff;
   border-radius: 50%;
-  font-size: 26px;
+  font-size: 26px; /* glyph */
   line-height: 1;
   font-weight: 700;
 }
@@ -1693,7 +1693,7 @@ watch(() => props.zoneMinZoom, syncZoneLayer)
   border-radius: 12px;
   background: #123f65;
   color: #fff;
-  font-size: 15px;
+  font-size: 15px; /* glyph */
   font-weight: 800;
   line-height: 1;
 }

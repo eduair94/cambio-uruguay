@@ -215,7 +215,7 @@ const validationHeaders = computed<DataTableToolsHeader<YieldValidation>[]>(() =
 }
 .sale-zones__heading {
   margin-top: 24px;
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
 }
 .sale-zones__method {
   margin: 16px 0;

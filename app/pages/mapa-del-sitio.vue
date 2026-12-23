@@ -17,7 +17,7 @@
         :key="section.id"
         class="cu-gap-below sitemap-page__section"
       >
-        <h2 class="text-h6 font-weight-bold mb-4 d-flex align-center">
+        <h2 class="cu-block-title mb-4 d-flex align-center">
           <VIcon start color="primary">mdi-folder-outline</VIcon>
           {{ $t(section.titleKey) }}
         </h2>
@@ -192,7 +192,7 @@ useHead({
 }
 
 .sitemap-page__links--dense {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
 }
 
 .sitemap-page__link {

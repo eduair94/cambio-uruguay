@@ -81,7 +81,7 @@ const money = (value: number) => `UYU ${number(value)}`
   line-height: 1.4;
 }
 .rate-amount__total {
-  font-size: clamp(0.875rem, 2vw, 1rem);
+  font-size: var(--cu-font-secondary);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;

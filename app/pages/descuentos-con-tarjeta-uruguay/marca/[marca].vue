@@ -73,7 +73,7 @@
       <!-- Quién lo da y cuánto. El texto va TAL CUAL lo publica el emisor: "hasta 30% Off" y
            "30% de descuento" no son lo mismo y no hay regex que sepa la diferencia. -->
       <section class="mb-8" aria-labelledby="brand-issuers-title">
-        <h2 id="brand-issuers-title" class="text-h6 font-weight-bold mb-1">
+        <h2 id="brand-issuers-title" class="cu-block-title mb-1">
           Qué tarjetas tienen descuento en {{ detail.name }}
         </h2>
         <p class="text-body-2 text-medium-emphasis mt-0 mb-3">
@@ -100,9 +100,7 @@
       <BrandDetailSimilar :items="detail.similar || []" class="mb-8" />
 
       <template v-if="moreSiblings.length">
-        <h2 class="text-h6 font-weight-bold mb-2">
-          Más marcas con descuento en {{ primaryCategory }}
-        </h2>
+        <h2 class="cu-block-title mb-2">Más marcas con descuento en {{ primaryCategory }}</h2>
         <div class="d-flex flex-wrap ga-2 mb-8">
           <VChip
             v-for="sib in moreSiblings"
@@ -116,7 +114,7 @@
         </div>
       </template>
 
-      <h2 class="text-h6 font-weight-bold mb-2">Seguir buscando</h2>
+      <h2 class="cu-block-title mb-2">Seguir buscando</h2>
       <div class="d-flex flex-wrap ga-3 mb-6">
         <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')" class="cu-link">
           Mapa de descuentos con tus tarjetas

@@ -28,7 +28,7 @@
 
     <!-- El buscador por fecha de nacimiento -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué plazo te toca</h2>
+      <h2 class="cu-section-title mb-2">Qué plazo te toca</h2>
       <p class="section-intro mb-5">
         Poné tu fecha de nacimiento y te decimos en qué franja del cuadro caés y qué día cierra. No
         se guarda ni se envía a ninguna parte: la cuenta se hace en tu navegador.
@@ -80,7 +80,7 @@
 
     <!-- El cuadro completo -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El cuadro del BPS, entero</h2>
+      <h2 class="cu-section-title mb-2">El cuadro del BPS, entero</h2>
       <p class="section-intro mb-5">
         Las cuatro franjas con su día de apertura y su día de cierre, como las publica el BPS. La
         columna de la derecha es el estado de hoy, {{ fmtDate(today) }}.
@@ -130,7 +130,7 @@
 
     <!-- Lo que hay que llevar -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué se necesita y dónde se hace</h2>
+      <h2 class="cu-section-title mb-2">Qué se necesita y dónde se hace</h2>
       <p class="section-intro mb-5">
         El trámite es <strong>presencial</strong> y lo tiene que iniciar el titular o un apoderado
         registrado en BPS.
@@ -162,7 +162,7 @@
 
     <!-- Lo que NO es este trámite -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Si lo que te falta es posterior a abril de 1996</h2>
+      <h2 class="cu-section-title mb-4">Si lo que te falta es posterior a abril de 1996</h2>
       <VCard variant="flat" class="note-card pa-5 pa-md-6">
         <p class="mb-3">
           Entonces no es este trámite. Ese período <strong>debería estar registrado</strong>, y lo
@@ -183,13 +183,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-5">Preguntas frecuentes</h2>
       <FaqPanels :items="WORK_YEARS_FAQ" />
     </section>
 
     <!-- Seguir leyendo -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Seguir leyendo</h2>
+      <h2 class="cu-section-title mb-4">Seguir leyendo</h2>
       <VRow>
         <VCol v-for="link in RELATED" :key="link.to" cols="12" sm="6">
           <VCard :to="localePath(link.to)" variant="flat" class="rel-card pa-5 h-100">
@@ -407,7 +407,7 @@ useHead(() => ({
 
 <style scoped>
 .lead {
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.7;
   max-width: 72ch;
   margin-top: 0;
@@ -433,7 +433,7 @@ useHead(() => ({
 }
 
 .result-band {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.7;
@@ -456,7 +456,7 @@ useHead(() => ({
 
 .footnote {
   max-width: 72ch;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   opacity: 0.7;
 }
 </style>

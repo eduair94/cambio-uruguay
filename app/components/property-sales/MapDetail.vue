@@ -117,7 +117,7 @@ const description = computed(() => {
   }
 }
 .sale-map-detail__price {
-  font-size: 1.15rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
 }
 .sale-map-detail__loading {
@@ -135,12 +135,12 @@ const description = computed(() => {
   align-items: center;
   gap: 6px;
   margin-top: 12px;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .sale-map-detail__description {
   margin-top: 16px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }

@@ -133,7 +133,7 @@ const floors = computed(() => {
   max-width: 72ch;
   margin-top: 8px;
   color: rgba(var(--v-theme-on-surface), 0.76);
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.55;
 }
 @media (max-width: 599px) {

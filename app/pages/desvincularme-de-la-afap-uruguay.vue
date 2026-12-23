@@ -17,7 +17,7 @@
 
     <!-- Two paths -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Las dos cosas que no son la misma</h2>
+      <h2 class="cu-section-title mb-4">Las dos cosas que no son la misma</h2>
       <VRow>
         <VCol v-for="p in AFAP_PATHS" :key="p.id" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
@@ -38,7 +38,7 @@
 
     <!-- Checker -->
     <section id="me-corresponde" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Te da para revocar?</h2>
+      <h2 class="cu-section-title mb-2">¿Te da para revocar?</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Hay dos condiciones que podés chequear vos y otras que sólo puede confirmar BPS.
       </p>
@@ -103,7 +103,7 @@
 
     <!-- Steps -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">El trámite, paso a paso</h2>
+      <h2 class="cu-section-title mb-4">El trámite, paso a paso</h2>
       <StepList>
         <StepListItem v-for="s in AFAP_STEPS" :key="s.n" :n="s.n" :title="s.title">
           <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
@@ -116,7 +116,7 @@
 
     <!-- ¿Desde qué sueldo va plata a la AFAP? -->
     <section id="desde-que-sueldo" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Desde qué sueldo va plata a la AFAP?</h2>
+      <h2 class="cu-section-title mb-2">¿Desde qué sueldo va plata a la AFAP?</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">{{ AFAP_TOPE_ANSWER }}</p>
 
       <VRow>
@@ -271,9 +271,7 @@
 
     <!-- ¿En qué está invertida la plata? -->
     <section id="donde-esta-la-plata" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        ¿En qué está invertida la plata y por qué no va afuera?
-      </h2>
+      <h2 class="cu-section-title mb-2">¿En qué está invertida la plata y por qué no va afuera?</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">{{ AFAP_WHY_NOT_ABROAD }}</p>
 
       <VCard variant="flat" class="cu-panel pa-0 mb-5">
@@ -374,7 +372,7 @@
 
     <!-- ¿Sobre qué te cobran? -->
     <section id="que-te-cobran" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Sobre qué te cobra la AFAP?</h2>
+      <h2 class="cu-section-title mb-2">¿Sobre qué te cobra la AFAP?</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">{{ AFAP_FEE_MYTH }}</p>
 
       <VCard class="cu-panel warn-card pa-5 pa-md-6 mb-5" variant="flat">
@@ -452,13 +450,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="AFAP_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/guias/reforma-jubilatoria-uruguay-que-cambia')">
           Qué cambió con la reforma

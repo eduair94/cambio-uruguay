@@ -139,7 +139,7 @@ watch(
 }
 .rental-budget__result dd {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

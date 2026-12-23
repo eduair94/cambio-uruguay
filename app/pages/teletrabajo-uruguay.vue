@@ -26,7 +26,7 @@
     </VAlert>
 
     <!-- Los cuatro números primero: son la pregunta. -->
-    <h2 class="text-h6 font-weight-bold mb-2">Los cuatro plazos de la ley y su decreto</h2>
+    <h2 class="cu-block-title mb-2">Los cuatro plazos de la ley y su decreto</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -52,7 +52,7 @@
       </VTable>
     </div>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Lo que pone la empresa</h2>
+    <h2 class="cu-block-title mb-2">Lo que pone la empresa</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       La provisión de las herramientas se acuerda entre las partes y tiene que constar en el
       contrato. Lo que la norma resuelve es el caso en que no se acordó nada.
@@ -88,7 +88,7 @@
       </p>
     </VAlert>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Tus derechos como teletrabajador</h2>
+    <h2 class="cu-block-title mb-2">Tus derechos como teletrabajador</h2>
     <VList density="comfortable" class="mb-6 rules">
       <VListItem v-for="d in TELETRABAJO_DERECHOS" :key="d.derecho">
         <template #prepend>
@@ -101,7 +101,7 @@
       </VListItem>
     </VList>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Qué tiene que decir el acuerdo por escrito</h2>
+    <h2 class="cu-block-title mb-2">Qué tiene que decir el acuerdo por escrito</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       El decreto enumera lo que tiene que constar en el documento. Si alguno de estos puntos no está
       en tu contrato o en su anexo, falta, y es justo el que después se discute.
@@ -126,7 +126,7 @@
          tiene que emitir un segundo nodo (`faqSchemaOnce.test.ts`). -->
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded :emit-schema="false" />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale todo esto</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde sale todo esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Del texto vigente de cada norma, leído artículo por artículo, no de un resumen. Última
       lectura: {{ verifiedAt }}. Son {{ articulos.length }} artículos entre la Ley 19.978, el
@@ -139,7 +139,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink
         v-for="rel in TELETRABAJO_RELATED"
@@ -280,7 +280,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;

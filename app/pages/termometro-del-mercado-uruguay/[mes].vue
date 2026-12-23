@@ -25,7 +25,7 @@ FORM: página de lectura; un mes sin informe (o una URL que no es un mes) es 404
     </header>
 
     <section class="page-section" aria-labelledby="titulares-title">
-      <h2 id="titulares-title" class="section-heading mb-3">Los titulares</h2>
+      <h2 id="titulares-title" class="cu-block-title mb-3">Los titulares</h2>
       <ul class="headline-list">
         <li v-for="h in headlineRows" :key="h.key">
           <NuxtLink v-if="h.path" :to="localePath(h.path)">{{ h.text }}</NuxtLink>
@@ -42,7 +42,7 @@ FORM: página de lectura; un mes sin informe (o una URL que no es un mes) es 404
     </section>
 
     <section class="page-section" aria-labelledby="conteos-title">
-      <h2 id="conteos-title" class="section-heading mb-3">Cuántas series se movieron</h2>
+      <h2 id="conteos-title" class="cu-block-title mb-3">Cuántas series se movieron</h2>
       <ul class="method-list">
         <li v-for="row in countRows" :key="row.vertical">
           <strong>{{ row.label }}.</strong> {{ row.text }}
@@ -51,7 +51,7 @@ FORM: página de lectura; un mes sin informe (o una URL que no es un mes) es 404
     </section>
 
     <section class="page-section" aria-labelledby="seguir-title">
-      <h2 id="seguir-title" class="section-heading mb-3">Para seguir</h2>
+      <h2 id="seguir-title" class="cu-block-title mb-3">Para seguir</h2>
       <p class="text-body-1 mb-0">
         Lo que dice hoy, y cómo lo medimos, en el
         <NuxtLink :to="localePath(MARKET_TRENDS_PATH)">termómetro del mercado</NuxtLink>.
@@ -193,10 +193,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-}
 .page-section {
   margin-bottom: 32px;
 }

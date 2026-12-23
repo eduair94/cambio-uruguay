@@ -21,7 +21,7 @@
 
     <!-- El cuadro -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los cuatro precios</h2>
+      <h2 class="cu-section-title mb-2">Los cuatro precios</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La ficha del trámite publica el arancel y el certificado por separado, con un «+» en el
         medio. Acá va la suma, que es lo que se paga en el mostrador.
@@ -65,7 +65,7 @@
 
     <!-- Las tres fichas -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuál de los tres trámites te toca</h2>
+      <h2 class="cu-section-title mb-2">Cuál de los tres trámites te toca</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         gub.uy tiene una ficha distinta según cómo tengas la ciudadanía, y ahí se pierde mucha
         gente. Cambia la documentación que hay que llevar; <strong>el precio no</strong>: las tres
@@ -103,7 +103,7 @@
 
     <!-- Plazos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto se demora</h2>
+      <h2 class="cu-section-title mb-2">Cuánto se demora</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los plazos, tal como los publica la ficha. En Montevideo no hay un plazo de entrega en días:
         el pasaporte se retira el mismo día de la gestión, y lo que depende de la demanda es llegar
@@ -138,7 +138,7 @@
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Dos preguntas que acá no se contestan</h2>
+      <h2 class="cu-section-title mb-2">Dos preguntas que acá no se contestan</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Y no por olvido: la fuente oficial no las contesta, y completarlas de memoria es cómo se
         publica un dato falso con cara de dato oficial. Acá había una tercera —cuánto sale la
@@ -163,13 +163,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="PASSPORT_FAQ" />
     </section>
 
     <!-- Seguir -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Si el pasaporte es para viajar</h2>
+      <h2 class="cu-section-title mb-4">Si el pasaporte es para viajar</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="link in RELATED"

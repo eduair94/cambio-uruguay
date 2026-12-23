@@ -185,7 +185,7 @@
 
     <!-- ── Tus números ───────────────────────────────────────────────── -->
     <VCard variant="elevated" class="pa-4 pa-sm-6 mb-6">
-      <h2 class="text-h5 font-weight-bold mb-1">Tus números</h2>
+      <h2 class="cu-section-title mb-1">Tus números</h2>
       <p class="text-body-2 text-medium-emphasis mp-para">
         Mifflin–St Jeor para el metabolismo basal, factor de actividad para el gasto total, y el
         objetivo que elegiste. Son fórmulas poblacionales (±10 % para la mitad de la gente), no una
@@ -291,7 +291,7 @@
 
     <!-- ── Plan semanal ──────────────────────────────────────────────── -->
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-1">La semana</h2>
+      <h2 class="cu-section-title mb-1">La semana</h2>
       <div class="text-body-2 text-medium-emphasis mp-para">
         El día de cocina es el <strong>domingo</strong>. Cada celda dice de dónde sale el plato:
         <VChip size="x-small" color="success" variant="tonal">heladera</VChip> hasta el día que la
@@ -369,7 +369,7 @@
 
     <!-- ── Día de cocina ─────────────────────────────────────────────── -->
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-1">El día de cocina</h2>
+      <h2 class="cu-section-title mb-1">El día de cocina</h2>
       <p class="text-body-2 text-medium-emphasis mp-para">
         <strong>{{ plan.cook.tasks.length }} recetas</strong> en tandas,
         <strong>{{ plan.cook.containers }} tuppers</strong>
@@ -447,7 +447,7 @@
 
     <!-- ── Lista de compras ──────────────────────────────────────────── -->
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-1">La lista de compras</h2>
+      <h2 class="cu-section-title mb-1">La lista de compras</h2>
       <div class="text-body-2 text-medium-emphasis mp-para">
         Cantidades con la merma incluida (la banana se compra con cáscara, la pata-muslo con hueso)
         y redondeadas al paquete: lo que sobra sirve la semana que viene. La despensa (aceite, sal,
@@ -545,7 +545,7 @@
 
     <!-- ── Recetas ───────────────────────────────────────────────────── -->
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-1">Todas las recetas del plan</h2>
+      <h2 class="cu-section-title mb-1">Todas las recetas del plan</h2>
       <p class="text-body-2 text-medium-emphasis mp-para">
         Ingredientes por porción ya escalados a tus kcal. Los pesos son crudos, que es lo que se
         compra y se pesa.
@@ -594,7 +594,7 @@
 
     <!-- ── Seguridad alimentaria ─────────────────────────────────────── -->
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-1">Para que no se eche a perder</h2>
+      <h2 class="cu-section-title mb-1">Para que no se eche a perder</h2>
       <p class="text-body-2 text-medium-emphasis mp-para">
         El plan cumple estas reglas al asignar cada tupper. Lo que queda de tu lado es ejecutarlas.
       </p>
@@ -610,7 +610,7 @@
 
     <!-- ── Cómo se calcula ───────────────────────────────────────────── -->
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Cómo se calcula</h2>
+      <h2 class="cu-section-title mb-3">Cómo se calcula</h2>
       <ul class="mp-list text-body-2">
         <li>
           <strong>Calorías:</strong> metabolismo basal por Mifflin–St Jeor (10·kg + 6,25·cm −
@@ -645,7 +645,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Seguí con el detalle</h2>
+      <h2 class="cu-section-title mb-3">Seguí con el detalle</h2>
       <VRow>
         <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6" md="3">
           <VCard variant="outlined" class="pa-4 h-100" :to="localePath(link.to)">
@@ -1127,7 +1127,7 @@ useHead(() => ({
   margin-bottom: 0.75rem;
 }
 .hero-lead--small {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   margin-bottom: 0;
   color: rgba(255, 255, 255, 0.78);
 }
@@ -1189,7 +1189,7 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.7);
 }
 .mp-stat-value {
-  font-size: 1.35rem;
+  font-size: var(--cu-font-stat);
   font-weight: 800;
   line-height: 1.2;
 }
@@ -1227,7 +1227,7 @@ useHead(() => ({
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .mp-label {
   border: 1px dashed rgb(var(--v-border-color), var(--v-border-opacity));

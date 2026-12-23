@@ -51,7 +51,7 @@
     </header>
 
     <section v-if="ranking" id="ranking" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Dónde se avisaron más cortes y dónde menos</h2>
+      <h2 class="cu-section-title mb-2">Dónde se avisaron más cortes y dónde menos</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Avisos de corte programado en la ventana medida. La columna de comparación dice qué parte de
         las otras zonas con dato está peor: 100 % es la zona con menos avisos de todas.
@@ -105,7 +105,7 @@
     </section>
 
     <section id="como-se-mide" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Cómo se cuenta, y qué no dice este número</h2>
+      <h2 class="cu-section-title mb-4">Cómo se cuenta, y qué no dice este número</h2>
       <VCard variant="flat" class="method-card pa-5 pa-md-6">
         <ul class="method-list mb-0">
           <li>
@@ -144,7 +144,7 @@
     </section>
 
     <section id="que-hacer" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Si te dejaron sin agua</h2>
+      <h2 class="cu-section-title mb-4">Si te dejaron sin agua</h2>
       <p class="mb-4" style="max-width: 72ch">
         El aviso de OSE dice la fecha, la franja horaria y la zona de cada corte programado, así que
         es lo primero que conviene mirar antes de reclamar: un corte avisado no es una falla. Si no
@@ -297,7 +297,7 @@ useHead(() => ({
 <style scoped>
 .water-cuts-page .lead {
   max-width: 72ch;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.6;
 }
 .method-card {

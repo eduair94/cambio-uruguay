@@ -74,7 +74,7 @@
     </VCard>
 
     <template #content>
-      <h2>Cómo usar el conversor</h2>
+      <h2 class="cu-block-title">Cómo usar el conversor</h2>
       <p>
         Ingresá un monto y elegí la moneda (dólar, euro, real o peso argentino). El conversor usa la
         <strong>mejor cotización en vivo</strong> de más de 40 casas de cambio de Uruguay.

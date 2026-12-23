@@ -161,7 +161,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
     <NuxtLink :to="localePath('/sillas-escritorio-uruguay/precios')" class="directory-bridge">
       <div class="directory-bridge__copy">
         <p class="board-kicker">{{ t('chairTiers.directory.kicker') }}</p>
-        <h2>{{ t('chairTiers.directory.title') }}</h2>
+        <h2 class="cu-section-title">{{ t('chairTiers.directory.title') }}</h2>
         <p class="directory-bridge__text">
           {{
             catalogMeta
@@ -199,7 +199,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
       <header class="budget-tool__intro">
         <div>
           <p class="board-kicker">{{ t('chairTiers.budget.kicker') }}</p>
-          <h2 id="budget-title">{{ t('chairTiers.budget.title') }}</h2>
+          <h2 id="budget-title" class="cu-section-title">{{ t('chairTiers.budget.title') }}</h2>
         </div>
         <p>{{ t('chairTiers.budget.lead') }}</p>
       </header>
@@ -326,7 +326,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
 
     <section v-else-if="!snapshot?.tiers.length" class="empty-state">
       <VIcon icon="mdi-chair-rolling" size="52" color="primary" />
-      <h2>{{ t('chairTiers.emptyTitle') }}</h2>
+      <h2 class="cu-section-title">{{ t('chairTiers.emptyTitle') }}</h2>
       <p>{{ t('chairTiers.emptyText') }}</p>
     </section>
 
@@ -334,7 +334,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
       <header class="board-intro">
         <div>
           <p class="board-kicker">{{ t('chairTiers.boardKicker') }}</p>
-          <h2 id="tier-board-title">{{ t('chairTiers.boardTitle') }}</h2>
+          <h2 id="tier-board-title" class="cu-section-title">{{ t('chairTiers.boardTitle') }}</h2>
         </div>
         <p>{{ t('chairTiers.boardLead') }}</p>
       </header>
@@ -661,7 +661,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
     <section v-if="snapshot?.watchlist.length" class="watchlist">
       <div>
         <p class="board-kicker">{{ t('chairTiers.watchKicker') }}</p>
-        <h2>{{ t('chairTiers.watchTitle') }}</h2>
+        <h2 class="cu-section-title">{{ t('chairTiers.watchTitle') }}</h2>
         <p>{{ t('chairTiers.watchText') }}</p>
       </div>
       <div class="watchlist__items">
@@ -680,7 +680,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
     <section class="method" aria-labelledby="method-title">
       <div class="method__intro">
         <p class="board-kicker">{{ t('chairTiers.methodKicker') }}</p>
-        <h2 id="method-title">{{ t('chairTiers.methodTitle') }}</h2>
+        <h2 id="method-title" class="cu-section-title">{{ t('chairTiers.methodTitle') }}</h2>
         <p>{{ t('chairTiers.methodLead') }}</p>
         <VBtn
           href="https://www.reddit.com/r/CharruaDevs/"
@@ -706,7 +706,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
 
     <div class="page-close">
       <div>
-        <h2>{{ t('chairTiers.closeTitle') }}</h2>
+        <h2 class="cu-section-title">{{ t('chairTiers.closeTitle') }}</h2>
         <p>{{ t('chairTiers.closeText') }}</p>
       </div>
       <div class="d-flex flex-wrap ga-3">
@@ -1118,7 +1118,7 @@ h1 {
   max-width: 65ch;
   margin: 24px 0 0;
   color: #b3bdcc;
-  font-size: clamp(0.98rem, 1.4vw, 1.08rem);
+  font-size: var(--cu-font-lead);
   line-height: 1.68;
 }
 
@@ -1186,7 +1186,7 @@ h1 {
 
 .rig-chair {
   margin: 0 0 10px;
-  font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+  font-size: clamp(1.7rem, 3.2vw, 2.5rem); /* glyph */
   font-weight: 300;
   line-height: 1.08;
   letter-spacing: -0.025em;
@@ -1446,10 +1446,6 @@ h1 {
 .directory-bridge h2 {
   margin: 5px 0 0;
   max-width: 26ch;
-  font-size: clamp(1.5rem, 3vw, 2.125rem);
-  font-weight: 300;
-  line-height: 1.14;
-  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -1480,7 +1476,7 @@ h1 {
 .directory-bridge__stats dd {
   margin: 4px 0 0;
   /* Headline, not Display: these are the card's second voice, under its heading. */
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-size: var(--cu-font-section);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1526,10 +1522,6 @@ h1 {
 .budget-tool__intro h2 {
   margin: 5px 0 0;
   max-width: 26ch;
-  font-size: clamp(1.5rem, 3vw, 2.125rem);
-  font-weight: 300;
-  line-height: 1.14;
-  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -1656,10 +1648,6 @@ h1 {
 .page-close h2 {
   margin: 5px 0 0;
   max-width: 26ch;
-  font-size: clamp(1.5rem, 3vw, 2.125rem);
-  font-weight: 300;
-  line-height: 1.14;
-  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -1707,14 +1695,14 @@ h1 {
   border-radius: 16px;
   background: var(--tier-color);
   color: #080b14;
-  font-size: 1.9rem;
+  font-size: 1.9rem; /* glyph */
   font-weight: 800;
   box-shadow: 7px 9px 0 color-mix(in srgb, var(--tier-color) 18%, transparent);
 }
 
 .tier-marker h3 {
   margin: 3px 0 5px;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 
 .tier-marker p {
@@ -1774,7 +1762,7 @@ h1 {
 
 .chair-result h4 {
   margin: 0;
-  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-size: var(--cu-font-title);
   font-weight: 600;
 }
 
@@ -1813,7 +1801,7 @@ h1 {
 }
 
 .chair-score strong {
-  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  font-size: var(--cu-font-page);
   line-height: 1;
 }
 
@@ -2016,7 +2004,7 @@ h1 {
   flex-direction: column;
   align-items: flex-end;
   gap: 1px;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -2370,7 +2358,7 @@ h1 {
   }
 
   .rig-chair {
-    font-size: 1.55rem;
+    font-size: 1.55rem; /* glyph */
   }
 
   .photo-frame.is-hero img,

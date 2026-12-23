@@ -34,7 +34,7 @@
 
           <!-- 1. El precio -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cuánto sale</h2>
+            <h2 class="cu-section-title mb-3">Cuánto sale</h2>
             <p class="text-body-1 caj-prose mb-4">
               El precio es el mismo «para todos los destinos»: no cambia según para qué lo pidas,
               aunque el formulario te haga declararlo.
@@ -102,7 +102,7 @@
 
           <!-- 3. Cuál de los dos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cuál de los dos te piden</h2>
+            <h2 class="cu-section-title mb-3">Cuál de los dos te piden</h2>
             <p class="text-body-1 caj-prose mb-4">
               El certificado de la <strong>Ley N° 19.791</strong> no es una versión «más completa»
               del común: es otro documento, con otro alcance. Certifica únicamente los delitos que
@@ -136,7 +136,7 @@
 
           <!-- 4. Cómo se hace -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cómo se tramita</h2>
+            <h2 class="cu-section-title mb-3">Cómo se tramita</h2>
             <ul class="caj-list">
               <li>
                 <strong>Con Identidad digital avanzada</strong> — se hace enteramente en línea, sin
@@ -160,13 +160,13 @@
           <AdSlot placement="in-article" class="mb-6" />
           <!-- 5. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
           <!-- 6. Lo que no contestamos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Lo que esta página no contesta</h2>
+            <h2 class="cu-section-title mb-3">Lo que esta página no contesta</h2>
             <p class="text-body-1 caj-prose mb-4">
               Son preguntas reales que la ficha oficial no responde. Preferimos decir que no las
               sabemos antes que copiar un número de un blog.

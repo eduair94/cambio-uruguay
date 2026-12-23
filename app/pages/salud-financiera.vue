@@ -32,7 +32,7 @@
 
     <!-- ══ Sección 1: Diagnóstico interactivo ══ -->
     <section class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-1 salud-section-title">
+      <h2 class="cu-block-title mb-1 salud-section-title">
         <VIcon start size="small" color="primary">mdi-clipboard-pulse-outline</VIcon>
         Diagnóstico de salud financiera
       </h2>
@@ -127,7 +127,7 @@
 
     <!-- ══ Sección 2: Ideas de ingresos extra ══ -->
     <section class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-1 salud-section-title">
+      <h2 class="cu-block-title mb-1 salud-section-title">
         <VIcon start size="small" color="primary">mdi-cash-plus</VIcon>
         Ideas de ingresos extra en Uruguay
       </h2>
@@ -193,7 +193,7 @@
 
     <!-- ══ Sección 3: Datos útiles de Uruguay ══ -->
     <section class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-1 salud-section-title">
+      <h2 class="cu-block-title mb-1 salud-section-title">
         <VIcon start size="small" color="primary">mdi-book-information-variant</VIcon>
         Datos útiles de Uruguay
       </h2>
@@ -265,7 +265,7 @@
 
     <!-- Calculators strip -->
     <section class="mb-8">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3 salud-group-title">
+      <h2 class="cu-block-title mb-3 salud-group-title">
         <VIcon start size="small" color="primary">mdi-calculator-variant-outline</VIcon>
         Calculadoras que te ayudan
       </h2>
@@ -589,7 +589,7 @@ useHead(() => ({
   border-radius: 16px;
 }
 .score-number {
-  font-size: 2.2rem;
+  font-size: var(--cu-font-content);
   font-weight: 800;
 }
 .score-advice {
@@ -607,7 +607,7 @@ useHead(() => ({
   margin-bottom: 2px;
 }
 .salud-tip {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   color: rgba(255, 255, 255, 0.55);
   margin: -4px 0 8px 40px;
   line-height: 1.4;
@@ -628,7 +628,7 @@ useHead(() => ({
   margin: 0 0 8px;
 }
 .idea-specs dt {
-  font-size: 0.66rem;
+  font-size: var(--cu-font-label);
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));

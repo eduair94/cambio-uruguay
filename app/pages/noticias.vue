@@ -49,7 +49,7 @@
                   relativeDate(item.pubDate)
                 }}</span>
               </div>
-              <h2 class="text-body-1 font-weight-bold mb-2 news-title">{{ item.title }}</h2>
+              <h2 class="cu-block-title mb-2 news-title">{{ item.title }}</h2>
               <div class="mt-auto pt-2">
                 <span class="text-caption text-link font-weight-medium">
                   {{ t('noticias.readMore') }}
@@ -70,7 +70,7 @@
 
       <!-- CTA back to comparator (internal link for SEO + conversion) -->
       <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
-        <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ t('noticias.ctaTitle') }}</h2>
+        <h2 class="cu-block-title mb-2 text-white">{{ t('noticias.ctaTitle') }}</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">{{ t('noticias.ctaText') }}</p>
         <VBtn :to="localePath('/')" color="primary" variant="elevated">
           <VIcon start>mdi-chart-line</VIcon>
@@ -267,7 +267,7 @@ useHead(() => ({
 }
 .ai-pulse-content :deep(em) {
   color: rgba(255, 255, 255, 0.6);
-  font-size: 0.86em;
+  font-size: var(--cu-font-list);
 }
 .ai-pulse-content :deep(ul),
 .ai-pulse-content :deep(ol) {
@@ -286,7 +286,7 @@ useHead(() => ({
 .ai-pulse-content :deep(td) {
   border: 1px solid rgba(255, 255, 255, 0.14);
   padding: 0.3rem 0.5rem;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 
 .v-theme--light .ai-pulse-content :deep(h1),
@@ -318,7 +318,6 @@ useHead(() => ({
 }
 
 .news-title {
-  line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   line-clamp: 3;

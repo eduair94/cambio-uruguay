@@ -44,7 +44,7 @@
       <v-row dense class="mb-2">
         <v-col cols="12" md="6">
           <v-card variant="outlined" class="pa-4 h-100">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">
+            <h2 class="cu-block-title mb-3">
               <v-icon icon="mdi-chart-box-outline" size="small" class="mr-1" />
               {{ t('estado.insights') }}
             </h2>
@@ -59,7 +59,7 @@
 
         <v-col cols="12" md="6">
           <v-card variant="outlined" class="pa-4 h-100">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">
+            <h2 class="cu-block-title mb-3">
               <v-icon icon="mdi-bug-outline" size="small" class="mr-1" />
               {{ t('estado.issuesHeading') }}
             </h2>
@@ -152,7 +152,7 @@
 
       <!-- Methodology -->
       <v-card variant="flat" class="cu-panel pa-4 mt-4">
-        <h2 class="text-subtitle-1 font-weight-bold mb-2">
+        <h2 class="cu-block-title mb-2">
           <v-icon icon="mdi-information-outline" size="small" class="mr-1" />
           {{ t('estado.methodologyHeading') }}
         </h2>

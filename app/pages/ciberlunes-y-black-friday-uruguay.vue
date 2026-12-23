@@ -36,7 +36,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
 
     <!-- ── Fechas ────────────────────────────────────────────────────────── -->
     <section class="page-section" aria-labelledby="fechas-title">
-      <h2 id="fechas-title" class="section-heading mb-3">Cuándo es</h2>
+      <h2 id="fechas-title" class="cu-block-title mb-3">Cuándo es</h2>
 
       <VCard v-if="countdown" variant="flat" class="countdown-card pa-4 pa-sm-5 mb-4">
         <p class="countdown-headline mb-0">{{ priceEventCountdownHeadline(countdown) }}</p>
@@ -124,7 +124,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
       ya existe; ninguno promete algo que el sitio no haga.
     -->
     <section class="page-section" aria-labelledby="uso-title">
-      <h2 id="uso-title" class="section-heading mb-3">Cómo usarla antes y durante el evento</h2>
+      <h2 id="uso-title" class="cu-block-title mb-3">Cómo usarla antes y durante el evento</h2>
       <p class="text-body-2 mb-3">
         Un descuento sólo se juzga contra el precio de antes, y ese día la tienda te muestra el
         suyo, tachado, no el que cobraba la semana anterior.
@@ -172,7 +172,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
 
     <!-- ── Cómo medimos ─────────────────────────────────────────────────── -->
     <section class="page-section" aria-labelledby="metodo-title">
-      <h2 id="metodo-title" class="section-heading mb-3">Cómo medimos</h2>
+      <h2 id="metodo-title" class="cu-block-title mb-3">Cómo medimos</h2>
       <p class="text-body-2 mb-3">
         Todos los días guardamos un precio por oferta (no por producto): la misma heladera en la
         misma tienda, con su precio de venta y —cuando la tienda lo muestra— su precio de lista
@@ -231,7 +231,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
 
     <!-- ── Sin datos suficientes todavía ────────────────────────────────── -->
     <section v-if="!hasData" class="page-section" aria-labelledby="vacio-title">
-      <h2 id="vacio-title" class="section-heading mb-3">Bajas y tachados de hoy</h2>
+      <h2 id="vacio-title" class="cu-block-title mb-3">Bajas y tachados de hoy</h2>
       <VAlert type="info" variant="tonal" density="comfortable" icon="mdi-database-clock-outline">
         {{ emptyStateMessage }}
       </VAlert>
@@ -240,7 +240,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
     <template v-else>
       <!-- ── Bajas reales de hoy (o del día del snapshot, si quedó viejo) ─── -->
       <section class="page-section" aria-labelledby="bajas-title">
-        <h2 id="bajas-title" class="section-heading mb-1">
+        <h2 id="bajas-title" class="cu-block-title mb-1">
           Bajas reales {{ isToday ? 'de hoy' : `del ${snapshotDayLabel}` }}
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
@@ -309,7 +309,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
           título nuevo describe la MEDIDA ("cuántos quedan por encima"), no una acusación, y la bajada
           dice explícito que un 0 es un 0.
         -->
-        <h2 id="tachados-title" class="section-heading mb-1">
+        <h2 id="tachados-title" class="cu-block-title mb-1">
           Precios tachados por tienda: cuántos quedan por encima de lo que registramos
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
@@ -350,7 +350,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
 
       <!-- ── Serie de 30 días ─────────────────────────────────────────────── -->
       <section v-if="chart" class="page-section" aria-labelledby="serie-title">
-        <h2 id="serie-title" class="section-heading mb-1">Los últimos 30 días</h2>
+        <h2 id="serie-title" class="cu-block-title mb-1">Los últimos 30 días</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Bajas reales y precios tachados por encima del historial, contados por día.
         </p>
@@ -371,7 +371,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
 
     <!-- ── Qué dice la ley ──────────────────────────────────────────────── -->
     <section v-if="legalScenario" class="page-section" aria-labelledby="ley-title">
-      <h2 id="ley-title" class="section-heading mb-3">Qué dice la ley</h2>
+      <h2 id="ley-title" class="cu-block-title mb-3">Qué dice la ley</h2>
       <!-- M10 (final review): sin esta línea, la cita legal justo debajo de la tabla de tiendas lee
            como un veredicto sobre ellas. Es el marco general, no una imputación. -->
       <p class="text-body-2 text-medium-emphasis mb-2">
@@ -392,7 +392,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
 
     <!-- ── Enlaces relacionados ─────────────────────────────────────────── -->
     <section class="page-section" aria-labelledby="relacionados-title">
-      <h2 id="relacionados-title" class="section-heading mb-3">Seguí comparando</h2>
+      <h2 id="relacionados-title" class="cu-block-title mb-3">Seguí comparando</h2>
       <ul class="related-list cu-list-reset">
         <li>
           <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')"
@@ -682,10 +682,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-}
 .page-section {
   margin-bottom: 32px;
 }
@@ -697,7 +693,7 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.04);
 }
 .countdown-headline {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
 }
 .source-link {
@@ -731,12 +727,12 @@ useHead(() => ({
 }
 .upcoming-note {
   margin: 4px 0 0;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.75;
 }
 
 .howto-list {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .past-list {
@@ -749,7 +745,7 @@ useHead(() => ({
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
 }
 .past-label {
   font-weight: 700;
@@ -764,13 +760,13 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 
 .empty-note {
   opacity: 0.7;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
 }
 
 /* F2 (hallazgo 1): esta clase vive en un <span> DENTRO de la celda de "Enlace", nunca en el <td>

@@ -97,7 +97,7 @@
 
       <!-- Tabla local por local -->
       <section id="locales" class="cu-gap-below">
-        <h2 class="text-h5 font-weight-bold mb-2">Local por local</h2>
+        <h2 class="cu-section-title mb-2">Local por local</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Con la fecha que declaró cada local. Filtrá por departamento o buscá tu supermercado; las
           filas marcadas se muestran igual pero no encabezan el ranking.
@@ -347,7 +347,7 @@
 
       <!-- Serie propia -->
       <section v-if="series.length > 1" class="cu-gap-below">
-        <h2 class="text-h5 font-weight-bold mb-2">Cómo se movió</h2>
+        <h2 class="cu-section-title mb-2">Cómo se movió</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           La mediana del país, día por día. Esta serie no existe en la fuente oficial: su API
           devuelve sólo el precio de hoy, así que el histórico arranca el día que empezamos a
@@ -381,7 +381,7 @@
 
       <!-- Del mismo grupo -->
       <section v-if="sameGroup.length" class="cu-gap-below">
-        <h2 class="text-h5 font-weight-bold mb-2">Otras marcas de {{ article.group }}</h2>
+        <h2 class="cu-section-title mb-2">Otras marcas de {{ article.group }}</h2>
         <p v-if="perUnit" class="text-body-2 text-medium-emphasis mb-4">
           Ordenadas por precio por {{ perUnit.label }} a precio mediano, para comparar envases
           distintos. Esta sale {{ money(perUnit.value) }} por {{ perUnit.label }}.
@@ -405,7 +405,7 @@
       </section>
 
       <section>
-        <h2 class="text-h5 font-weight-bold mb-3">De dónde sale esto</h2>
+        <h2 class="cu-section-title mb-3">De dónde sale esto</h2>
         <p class="text-body-2 mb-2">
           Los precios los declaran los propios comercios al
           <strong>SIPC</strong>, el Sistema de Información de Precios al Consumidor del Ministerio

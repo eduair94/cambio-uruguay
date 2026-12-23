@@ -162,7 +162,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
           @clear="navigate(computerDealNormalizeQuery({ orden: query.orden }))"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
-          <h2 id="deal-results" class="results-title pc-anchor">
+          <h2 id="deal-results" class="cu-block-title results-title pc-anchor">
             {{ payload.total.toLocaleString('es-UY') }}
             {{ payload.total === 1 ? 'oportunidad' : 'oportunidades' }}
           </h2>
@@ -575,8 +575,6 @@ useHead(() => ({
 }
 .results-title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 500;
 }
 .sort-select {
   max-width: 240px;

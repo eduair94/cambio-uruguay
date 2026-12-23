@@ -108,7 +108,7 @@
              salto del bloque de arriba. -->
         <v-card id="cotizaciones" variant="elevated" class="brand-quotes mt-4">
           <v-card-title v-if="!isBcu" class="py-4">
-            <h2 class="brand-quotes__title text-wrap">
+            <h2 class="cu-block-title brand-quotes__title text-wrap">
               {{ $t('historical.currentQuotes') }}
             </h2>
           </v-card-title>
@@ -896,9 +896,6 @@ useHead(() => ({
 }
 .brand-quotes__title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 500;
-  line-height: 1.6;
 }
 .casa-hub-link {
   min-height: 44px;

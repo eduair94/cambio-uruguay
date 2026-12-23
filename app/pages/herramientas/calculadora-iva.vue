@@ -73,7 +73,7 @@
     </VCard>
 
     <template #content>
-      <h2 class="mt-0">Cuánto es el IVA en Uruguay</h2>
+      <h2 class="cu-block-title mt-0">Cuánto es el IVA en Uruguay</h2>
       <p>
         El IVA tiene dos tasas, fijadas en el artículo 34 del Título 10 del Texto Ordenado 2023: la
         <strong>básica, de {{ IVA_TASA_BASICA }}&nbsp;%</strong>, que es la de casi todo, y la
@@ -97,7 +97,7 @@
         >.
       </p>
 
-      <h2 id="tabla-mas-iva">Cuánto es cada monto más IVA</h2>
+      <h2 id="tabla-mas-iva" class="cu-block-title">Cuánto es cada monto más IVA</h2>
       <p>
         Si el importe todavía no tiene IVA, buscalo en la primera columna: al lado está el IVA al
         {{ IVA_TASA_BASICA }}&nbsp;% y el total a cada tasa. Para otro monto, usá la calculadora de
@@ -142,7 +142,7 @@
         </VTable>
       </div>
 
-      <h2 id="tabla-sin-iva">Cuánto es un precio sin IVA</h2>
+      <h2 id="tabla-sin-iva" class="cu-block-title">Cuánto es un precio sin IVA</h2>
       <p>
         Del precio final, el IVA es el {{ shareBasica }}&nbsp;% a tasa básica y el
         {{ shareMinima }}&nbsp;% a la mínima. Si el precio ya incluye el impuesto, esto es lo que
@@ -185,7 +185,7 @@
 
       <div class="tool-article-grid iva-article-grid">
         <section>
-          <h2>Cómo sumarle el IVA a un precio</h2>
+          <h2 class="cu-block-title">Cómo sumarle el IVA a un precio</h2>
           <p>
             Multiplicá el importe por {{ factorBasica }} (tasa básica) o por {{ factorMinima }}
             (mínima).
@@ -195,7 +195,7 @@
           </p>
         </section>
         <section>
-          <h2>Cómo sacarle el IVA a un precio</h2>
+          <h2 class="cu-block-title">Cómo sacarle el IVA a un precio</h2>
           <p>
             Dividí el precio final entre {{ factorBasica }} (o entre {{ factorMinima }} a la tasa
             mínima). De {{ ivaMoney(exRemove.gross) }} con IVA,
@@ -211,7 +211,7 @@
           </p>
         </section>
         <section>
-          <h2>Qué paga el {{ IVA_TASA_MINIMA }}&nbsp;%</h2>
+          <h2 class="cu-block-title">Qué paga el {{ IVA_TASA_MINIMA }}&nbsp;%</h2>
           <p>La tasa mínima es una lista cerrada (artículo 36 del Título 10):</p>
           <ul>
             <li v-for="item in IVA_MINIMA_ITEMS" :key="item.ref">
@@ -220,7 +220,7 @@
           </ul>
         </section>
         <section>
-          <h2>Qué no paga IVA</h2>
+          <h2 class="cu-block-title">Qué no paga IVA</h2>
           <p>Están exonerados, entre otros (artículo 38 del Título 10):</p>
           <ul>
             <li v-for="item in IVA_EXONERADOS" :key="item.ref">
@@ -230,7 +230,7 @@
           <p>{{ IVA_INTEREST_NOTE }}</p>
         </section>
         <section>
-          <h2>Cuando un presupuesto dice «más IVA»</h2>
+          <h2 class="cu-block-title">Cuando un presupuesto dice «más IVA»</h2>
           <p>
             Quiere decir que el impuesto todavía no está sumado: «{{ ivaMoney(exBudget.net) }} +
             IVA» son <strong>{{ ivaMoney(exBudget.grossBasica) }}</strong> a la tasa básica. Al

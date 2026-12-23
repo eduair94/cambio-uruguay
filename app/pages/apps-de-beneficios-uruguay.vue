@@ -29,7 +29,7 @@
       <VCol v-for="finding in FINDINGS" :key="finding.title" cols="12" md="4">
         <VCard variant="flat" class="cu-panel h-100">
           <VCardItem class="pb-1">
-            <h2 class="text-subtitle-1 font-weight-medium d-flex align-center ga-2">
+            <h2 class="cu-block-title d-flex align-center ga-2">
               <VIcon size="small" color="primary">{{ finding.icon }}</VIcon>
               {{ finding.title }}
             </h2>
@@ -41,7 +41,7 @@
 
     <!-- The comparison table: what each program actually returns -->
     <section id="retorno" class="mb-8">
-      <h2 class="text-h6 font-weight-medium mb-1">Cuánto devuelve cada programa</h2>
+      <h2 class="cu-block-title mb-1">Cuánto devuelve cada programa</h2>
       <p class="text-body-2 text-medium-emphasis mb-3 benefits-intro">
         Para saber el retorno hacen falta dos datos: cuántos puntos deja cada peso y cuánto vale un
         punto. De {{ BENEFIT_PROGRAMS.length }} programas,
@@ -112,7 +112,7 @@
 
     <!-- Program cards, grouped by category -->
     <section v-for="category in categories" :key="category" class="mb-8">
-      <h2 class="text-h6 font-weight-medium mb-3 d-flex align-center ga-2">
+      <h2 class="cu-block-title mb-3 d-flex align-center ga-2">
         <VIcon size="small" color="primary">{{ BENEFIT_CATEGORY_ICONS[category] }}</VIcon>
         {{ BENEFIT_CATEGORIES[category] }}
       </h2>
@@ -250,7 +250,7 @@
     <!-- How to judge a loyalty programme -->
     <VCard variant="outlined" class="mb-8">
       <VCardItem class="pb-1">
-        <h2 class="text-subtitle-1 font-weight-medium d-flex align-center ga-2">
+        <h2 class="cu-block-title d-flex align-center ga-2">
           <VIcon size="small">mdi-clipboard-check-outline</VIcon>
           Cómo mirar un programa de fidelidad en 30 segundos
         </h2>
@@ -262,7 +262,7 @@
 
     <!-- The third-party finders live in one component, shared with the card pages -->
     <section class="mb-8">
-      <h2 class="text-h6 font-weight-medium mb-1">
+      <h2 class="cu-block-title mb-1">
         Buscadores de descuentos: la app para saber dónde tenés beneficio hoy
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3 benefits-intro">
@@ -288,7 +288,7 @@
     <!-- Sources -->
     <VCard variant="outlined" class="mt-6">
       <VCardItem class="pb-1">
-        <h2 class="text-subtitle-1 font-weight-medium d-flex align-center ga-2">
+        <h2 class="cu-block-title d-flex align-center ga-2">
           <VIcon size="small">mdi-link-variant</VIcon>
           Fuentes
         </h2>

@@ -88,7 +88,7 @@
 
       <!-- What dolar.uy does not have: the whole market, nothing filtered. -->
       <section class="pz-full">
-        <h2 class="pz-h2">{{ t('pizarra.allTitle') }}</h2>
+        <h2 class="cu-block-title pz-h2">{{ t('pizarra.allTitle') }}</h2>
         <p class="pz-legend">{{ t('pizarra.allHint') }}</p>
 
         <div v-if="!groups.length" class="pz-empty" data-testid="pizarra-empty">
@@ -436,7 +436,7 @@ useHead(() => ({
    figures stay in the ink colour rather than each taking a signal colour they
    have not earned. */
 .pz-num {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
+  font-size: var(--cu-font-page);
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -482,9 +482,6 @@ useHead(() => ({
 }
 
 .pz-h2 {
-  font-size: 1.25rem;
-  font-weight: 500;
-  line-height: 1.6;
   margin: 0;
 }
 

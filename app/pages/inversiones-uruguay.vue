@@ -37,7 +37,7 @@
     <!-- Por monto: las consultas con cifra que la página recibe. Las cuentas son de
          utils/inversionesResumen.ts y cada número trae su fecha. -->
     <section id="por-monto" class="mb-6">
-      <h2 class="text-h6 font-weight-bold mb-2 inversiones-group-title">
+      <h2 class="cu-block-title mb-2 inversiones-group-title">
         ¿En qué invertir 1.000, 5.000 o 10.000 dólares? ¿Y 2 millones de pesos?
       </h2>
       <p class="text-body-2 mb-3">
@@ -83,9 +83,7 @@
 
     <!-- Lo que paga hoy cada opción de riesgo bajo, con su fecha, su IRPF y su salida. -->
     <section id="bajo-riesgo-hoy" class="mb-6">
-      <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
-        Cuánto paga hoy lo de bajo riesgo
-      </h2>
+      <h2 class="cu-block-title mb-3 inversiones-group-title">Cuánto paga hoy lo de bajo riesgo</h2>
       <VCard variant="elevated" class="inversiones-card cu-panel pa-4 pa-sm-6">
         <VTable density="comfortable" class="inversiones-table cu-mobile-cards cu-roomy">
           <thead>
@@ -165,7 +163,7 @@
 
     <!-- Comparison groups -->
     <div v-for="group in groups" :key="group.category" class="mb-6">
-      <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
+      <h2 class="cu-block-title mb-3 inversiones-group-title">
         <VIcon start size="small" color="primary">{{ groupIcon(group.category) }}</VIcon>
         {{ group.label }}
       </h2>
@@ -248,7 +246,7 @@
       <div class="d-flex align-start justify-space-between flex-wrap ga-3 mb-3">
         <div>
           <p class="text-overline text-primary font-weight-bold mb-1">Análisis del intermediario</p>
-          <h2 class="text-h6 font-weight-bold mb-1 inversiones-group-title">
+          <h2 class="cu-block-title mb-1 inversiones-group-title">
             ¿Qué tan seguro es invertir mediante Gletir?
           </h2>
           <p class="text-caption text-medium-emphasis mb-0">
@@ -358,7 +356,7 @@
       <div class="d-flex align-start justify-space-between flex-wrap ga-3 mb-3">
         <div>
           <p class="text-overline text-primary font-weight-bold mb-1">Custodia e insolvencia</p>
-          <h2 class="text-h6 font-weight-bold mb-1 inversiones-group-title">
+          <h2 class="cu-block-title mb-1 inversiones-group-title">
             Si el corredor quiebra, ¿qué pasa con mis títulos?
           </h2>
           <p class="text-caption text-medium-emphasis mb-0">
@@ -458,7 +456,7 @@
          docs/seo/adsense-growth-loop.md, decimotercera iteración). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <VCard variant="flat" class="inversiones-section cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
+      <h2 class="cu-block-title mb-3 inversiones-group-title">
         <VIcon start size="small" color="primary">mdi-piggy-bank-outline</VIcon>
         AFAP: el ahorro previsional obligatorio
       </h2>
@@ -501,7 +499,7 @@
 
     <!-- Inmobiliario editorial section -->
     <VCard variant="flat" class="inversiones-section cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
+      <h2 class="cu-block-title mb-3 inversiones-group-title">
         <VIcon start size="small" color="primary">mdi-home-city-outline</VIcon>
         Inmobiliario
       </h2>
@@ -528,7 +526,7 @@
 
     <!-- Impuestos editorial section -->
     <VCard variant="flat" class="inversiones-section cu-panel mb-6 pa-5 pa-sm-6">
-      <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
+      <h2 class="cu-block-title mb-3 inversiones-group-title">
         <VIcon start size="small" color="primary">mdi-file-percent-outline</VIcon>
         Impuestos sobre las inversiones
       </h2>
@@ -643,7 +641,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="inversiones-section cu-panel mt-4 pa-5">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
       </h2>
@@ -664,7 +662,7 @@
           variant="flat"
         >
           <VIcon color="primary" class="mb-2">mdi-sprout-outline</VIcon>
-          <h2 class="text-subtitle-1 font-weight-bold mb-1">Invertir en proyectos uruguayos</h2>
+          <h2 class="cu-block-title mb-1">Invertir en proyectos uruguayos</h2>
           <p class="text-body-2 text-grey-lighten-1 mb-0">
             Crowdfunding, obligaciones negociables, fideicomisos de forestación e infraestructura,
             agro, inmobiliario y startups: cómo poner tu dinero en la economía real de Uruguay.
@@ -679,7 +677,7 @@
           variant="flat"
         >
           <VIcon color="primary" class="mb-2">mdi-heart-pulse</VIcon>
-          <h2 class="text-subtitle-1 font-weight-bold mb-1">Salud financiera e ingresos extra</h2>
+          <h2 class="cu-block-title mb-1">Salud financiera e ingresos extra</h2>
           <p class="text-body-2 text-grey-lighten-1 mb-0">
             Antes de invertir, ordená tus finanzas: hacé el diagnóstico de salud financiera y mirá
             ideas para generar ingresos extra en Uruguay.
@@ -690,7 +688,7 @@
 
     <!-- Learn-to-invest guides + external educational resources -->
     <VCard variant="flat" class="inversiones-section cu-panel mt-4 pa-5 pa-sm-6">
-      <h2 class="text-subtitle-1 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-school-outline</VIcon>
         Aprender a invertir: guías y recursos
       </h2>
@@ -728,7 +726,7 @@
 
     <!-- CTA -->
     <VCard class="cta-inversiones mt-6 pa-6 text-center" variant="flat">
-      <h2 class="text-h6 font-weight-bold mb-2 text-white">¿Cuánto rendiría tu plazo fijo?</h2>
+      <h2 class="cu-block-title mb-2 text-white">¿Cuánto rendiría tu plazo fijo?</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">
         Simulá el interés de un plazo fijo en pesos, dólares o UI, o convertí tu dinero a la moneda
         que necesitás para invertir con nuestras herramientas.
@@ -1008,7 +1006,7 @@ useHead(() => ({
 }
 
 .inversiones-note {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.78);
 }
@@ -1023,7 +1021,7 @@ useHead(() => ({
 
 .inversiones-sources li {
   margin-bottom: 0.4rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   color: rgba(255, 255, 255, 0.78);
   line-height: 1.6;
 }
@@ -1064,7 +1062,7 @@ useHead(() => ({
 
 .gletir-list {
   padding-left: 1.2rem;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
 }
 
 .gletir-list li + li {
@@ -1113,7 +1111,7 @@ useHead(() => ({
   background: rgba(15, 118, 110, 0.14);
   padding: 2px 8px;
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .investment-specs {
@@ -1135,7 +1133,7 @@ useHead(() => ({
 
 .investment-specs dd {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
   color: rgba(255, 255, 255, 0.85);
 }

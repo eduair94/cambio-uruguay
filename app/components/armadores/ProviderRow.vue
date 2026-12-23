@@ -364,7 +364,7 @@ const tariffSource = computed(() => props.entry.prices[0]?.sourceUrl ?? props.en
 }
 .ar-row__name {
   margin-bottom: 0;
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;

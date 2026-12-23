@@ -74,7 +74,7 @@
     </VCard>
 
     <template #content>
-      <h2>Propina y división de cuenta</h2>
+      <h2 class="cu-block-title">Propina y división de cuenta</h2>
       <p>
         Calculá la propina sobre el total y dividí la cuenta entre todos en segundos. Elegí un
         porcentaje rápido o ingresá el tuyo.

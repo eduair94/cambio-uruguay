@@ -358,7 +358,7 @@ useHead({
 .emp-profile__pic--initial {
   display: grid;
   place-items: center;
-  font-size: 2rem;
+  font-size: 2rem; /* glyph */
   font-weight: 800;
 }
 .emp-profile__text {

@@ -54,7 +54,9 @@
 
     <!-- 1. La solicitud, sin datos personales -->
     <section class="cu-gap-below" aria-labelledby="solicitud">
-      <h2 id="solicitud" class="section-heading mb-3">La solicitud, y qué no vas a leer acá</h2>
+      <h2 id="solicitud" class="cu-section-title section-heading mb-3">
+        La solicitud, y qué no vas a leer acá
+      </h2>
       <p class="text-body-1 mb-4">
         El pedido llegó por correo electrónico desde una casilla institucional de UTEC. Publicamos
         <strong>qué se pidió</strong> —una funcionalidad de una API pública— y
@@ -159,7 +161,7 @@
 
     <!-- 2. El endpoint -->
     <section class="cu-gap-below" aria-labelledby="endpoint">
-      <h2 id="endpoint" class="section-heading mb-3">Qué se agregó</h2>
+      <h2 id="endpoint" class="cu-section-title section-heading mb-3">Qué se agregó</h2>
       <p class="text-body-1 mb-4">
         Un endpoint nuevo, público, sin autenticación y sin límite de llamadas declarado. No maneja
         ni devuelve datos de personas: sólo precios que las casas de cambio publican.
@@ -231,7 +233,9 @@
 
     <!-- 3. Demo en vivo -->
     <section class="cu-gap-below" aria-labelledby="vivo">
-      <h2 id="vivo" class="section-heading mb-3">El dólar de hoy, movimiento por movimiento</h2>
+      <h2 id="vivo" class="cu-section-title section-heading mb-3">
+        El dólar de hoy, movimiento por movimiento
+      </h2>
       <p class="text-body-1 mb-4">
         Esta tabla se arma con la misma llamada que acabás de ver, sin nada agregado. Si una casa no
         tocó el precio en todo el día, su fila muestra cero cambios: eso también es información.
@@ -287,7 +291,7 @@
 
     <!-- 4. Cómo se calcula la apertura -->
     <section class="cu-gap-below" aria-labelledby="apertura">
-      <h2 id="apertura" class="section-heading mb-3">
+      <h2 id="apertura" class="cu-section-title section-heading mb-3">
         De dónde sale la apertura (y por qué cuesta)
       </h2>
       <p class="text-body-1 mb-4">
@@ -322,7 +326,9 @@
 
     <!-- 5. Qué mirar además -->
     <section class="cu-gap-below" aria-labelledby="relacionado">
-      <h2 id="relacionado" class="section-heading mb-3">Los otros endpoints del mismo tema</h2>
+      <h2 id="relacionado" class="cu-section-title section-heading mb-3">
+        Los otros endpoints del mismo tema
+      </h2>
       <VRow>
         <VCol v-for="item in RELATED" :key="item.path" cols="12" md="6">
           <VCard variant="outlined" class="pa-4 h-100">
@@ -811,9 +817,6 @@ useHead(() => ({
 }
 .section-heading {
   margin-top: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.3;
 }
 .alert-title {
   margin-top: 0;
@@ -835,7 +838,7 @@ useHead(() => ({
 }
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.9em;
+  font-size: var(--cu-font-list);
   padding: 1px 5px;
   border-radius: 4px;
   background: rgba(128, 128, 128, 0.16);
@@ -847,7 +850,7 @@ code {
   border-radius: 12px;
   background: rgba(128, 128, 128, 0.12);
   border: 1px solid rgba(128, 128, 128, 0.22);
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.55;
 }
 .code-block code {

@@ -92,7 +92,7 @@
           @select="params => update(normalizeCarsQuery(params))"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
-          <h2 id="cars-results" class="text-h6 mb-0 cars-anchor" aria-live="polite">
+          <h2 id="cars-results" class="cu-block-title mb-0 cars-anchor" aria-live="polite">
             {{
               searching
                 ? 'Buscando avisos…'
@@ -253,7 +253,7 @@
     />
 
     <section v-if="data?.coverage.models.length" class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Precios por modelo</h2>
+      <h2 class="cu-section-title mb-3">Precios por modelo</h2>
       <p class="text-body-2 mb-3">
         Cuánto se pide por cada modelo según el año y la versión, con el rango central de los
         avisos.
@@ -272,7 +272,7 @@
     </section>
 
     <section id="como-leer" class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Cómo leer estos datos</h2>
+      <h2 class="cu-section-title mb-3">Cómo leer estos datos</h2>
       <ul class="text-body-1 pl-5">
         <li>Son precios <strong>pedidos</strong> en avisos, no precios de venta cerrados.</li>
         <li>

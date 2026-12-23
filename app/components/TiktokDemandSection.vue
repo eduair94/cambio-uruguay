@@ -1,6 +1,6 @@
 <template>
   <section>
-    <h2 class="text-h6 mb-2">Lo que se habla en TikTok</h2>
+    <h2 class="cu-block-title mb-2">Lo que se habla en TikTok</h2>
     <p class="text-body-2 text-medium-emphasis mb-3">
       Temas de los videos de las cuentas uruguayas que sigue el sitio, agrupados y comparados contra
       el índice propio. TikTok muestra de qué habla la gente semanas antes que Search Console. Los

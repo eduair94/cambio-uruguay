@@ -114,7 +114,7 @@ después el desglose, la comparación y las parecidas).
 
       <!-- ── Lo que dice el aviso ─────────────────────────────────────────── -->
       <section class="mt-8" data-testid="pc-specs">
-        <h2 class="text-h6 mb-1">Lo que dice el aviso</h2>
+        <h2 class="cu-block-title mb-1">Lo que dice el aviso</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Leído {{ computer.detailRead ? 'del título y de la descripción' : 'del título' }} del
           aviso{{ computer.photoRead?.fields?.length ? ' y de sus fotos' : '' }}. Es lo que publicó
@@ -156,7 +156,7 @@ después el desglose, la comparación y las parecidas).
         class="mt-8"
         data-testid="pc-valuation-section"
       >
-        <h2 class="text-h6 mb-1">¿Cuánto saldría armarla hoy?</h2>
+        <h2 class="cu-block-title mb-1">¿Cuánto saldría armarla hoy?</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Cada pieza que se leyó del aviso, con lo que sale hoy nueva y usada. Tocá una pieza para
           verla en la tabla de componentes.
@@ -168,7 +168,7 @@ después el desglose, la comparación y las parecidas).
         class="mt-8"
         data-testid="pc-valuation-section"
       >
-        <h2 class="text-h6 mb-1">¿Cuánto sale esta pieza hoy?</h2>
+        <h2 class="cu-block-title mb-1">¿Cuánto sale esta pieza hoy?</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           La misma pieza, nueva y usada, en lo que se publicó hoy en Uruguay.
         </p>
@@ -182,7 +182,7 @@ después el desglose, la comparación y las parecidas).
 
       <!-- ── Cómo está el precio ──────────────────────────────────────────── -->
       <section class="mt-8" data-testid="pc-price-position">
-        <h2 class="text-h6 mb-2">¿Cómo está el precio?</h2>
+        <h2 class="cu-block-title mb-2">¿Cómo está el precio?</h2>
         <!-- La oportunidad va primero: es la conclusión más fuerte que la página hace de un aviso,
              y por eso viene con su referencia en números y con el enlace a cómo se decide. -->
         <VAlert
@@ -242,7 +242,7 @@ después el desglose, la comparación y las parecidas).
       </section>
 
       <section v-if="data.similar.length" class="mt-8">
-        <h2 class="text-h6 mb-3">{{ similarTitle }}</h2>
+        <h2 class="cu-block-title mb-3">{{ similarTitle }}</h2>
         <div class="pc-grid">
           <ComputadorasListingCard
             v-for="other in data.similar"

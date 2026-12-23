@@ -25,7 +25,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
     <!-- El bloque en vivo. Es el argumento entero de la página, así que va antes de la tabla. -->
     <VCard v-if="stats" variant="outlined" class="mb-6">
       <VCardItem class="pb-0">
-        <h2 class="text-subtitle-1 font-weight-medium">Cuánto ve cada portal</h2>
+        <h2 class="cu-block-title">Cuánto ve cada portal</h2>
         <p class="text-caption text-medium-emphasis mb-0">
           Viviendas con avisos vigentes ahora mismo, contadas sobre el mismo catálogo que sirve la
           búsqueda. Lectura del {{ readAt }}.
@@ -77,7 +77,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
     <!-- La comparativa. Filas estructurales, no auditoría de interfaces ajenas. -->
     <VCard variant="outlined" class="mb-6">
       <VCardItem class="pb-0">
-        <h2 class="text-subtitle-1 font-weight-medium">Comparativa</h2>
+        <h2 class="cu-block-title">Comparativa</h2>
         <p class="text-caption text-medium-emphasis mb-0">
           Cada fila compara algo estructural —qué inventario alcanza cada uno, quién puede contactar
           al anunciante, dónde se publica un aviso—, no una lista de botones. Los portales cambian
@@ -140,7 +140,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
     <!-- La credibilidad sale de decir esto, no de omitirlo. -->
     <VCard variant="outlined" class="mb-6">
       <VCardItem class="pb-1">
-        <h2 class="text-subtitle-1 font-weight-medium d-flex align-center ga-2">
+        <h2 class="cu-block-title d-flex align-center ga-2">
           <VIcon size="small">mdi-scale-balance</VIcon>
           En qué te conviene ir al portal
         </h2>
@@ -176,7 +176,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
 
     <VCard variant="outlined" class="mb-6">
       <VCardItem class="pb-1">
-        <h2 class="text-subtitle-1 font-weight-medium d-flex align-center ga-2">
+        <h2 class="cu-block-title d-flex align-center ga-2">
           <VIcon size="small">mdi-eye-off-outline</VIcon>
           Lo que no cubrimos
         </h2>

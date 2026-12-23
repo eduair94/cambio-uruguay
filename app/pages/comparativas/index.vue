@@ -38,7 +38,7 @@
           </VRow>
 
           <section class="mt-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Las más buscadas</h2>
+            <h2 class="cu-section-title mb-3">Las más buscadas</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
                 v-for="pair in highlights"
@@ -177,15 +177,15 @@ useHead({
 }
 .family-title {
   font-weight: 700;
-  font-size: 1.02rem;
+  font-size: var(--cu-font-body);
 }
 .family-count {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), 0.6);
   margin-bottom: 8px;
 }
 .family-intro {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   color: rgba(var(--v-theme-on-surface), 0.78);
   margin-bottom: 0;

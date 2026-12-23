@@ -30,7 +30,7 @@
     </header>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Las cuatro tasas, con su norma</h2>
+      <h2 class="cu-section-title mb-3">Las cuatro tasas, con su norma</h2>
       <p class="mb-4">
         Se calculan sobre las partidas que constituyen materia gravada por contribuciones especiales
         de seguridad social, no sólo sobre el sueldo base: las horas extra, la nocturnidad, el
@@ -81,7 +81,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Qué sale el mes y qué sale el año</h2>
+      <h2 class="cu-section-title mb-3">Qué sale el mes y qué sale el año</h2>
       <p class="mb-4">
         Tres nominales redondos, elegidos para que la cuenta se pueda seguir a mano. No dicen cuánto
         se paga en ningún rubro: son la aritmética de las cuatro tasas aplicada a un número.
@@ -123,7 +123,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Lo que este total NO incluye</h2>
+      <h2 class="cu-section-title mb-3">Lo que este total NO incluye</h2>
       <p class="mb-4">
         El total de arriba es <strong>parcial</strong>, y decirlo acá es parte de la cuenta: un
         total baja por faltarle cosas, así que cada faltante va con el motivo por el que no lleva
@@ -144,7 +144,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Los límites de esta cuenta</h2>
+      <h2 class="cu-section-title mb-3">Los límites de esta cuenta</h2>
       <ul class="limits">
         <li>
           <strong>No modela el tope de cotización.</strong> El sitio tiene verificado el tope que se
@@ -169,7 +169,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Seguí por acá</h2>
+      <h2 class="cu-section-title mb-3">Seguí por acá</h2>
       <VRow>
         <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6" md="4">
           <VCard variant="outlined" class="pa-4 h-100" :to="localePath(link.to)">
@@ -366,7 +366,7 @@ useHead(() => ({
 
 <style scoped>
 .lead {
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.7;
   max-width: 72ch;
   margin-top: 0;
@@ -403,6 +403,6 @@ useHead(() => ({
 .sources li {
   margin-top: 0.5rem;
   line-height: 1.6;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 </style>

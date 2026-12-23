@@ -52,7 +52,7 @@
     <VCard variant="elevated" class="cu-panel mb-8 pa-5 pa-sm-6">
       <div class="d-flex align-center mb-4">
         <VIcon color="primary" class="mr-2">mdi-calculator-variant-outline</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">¿Te conviene? Calculalo</h2>
+        <h2 class="cu-block-title mb-0">¿Te conviene? Calculalo</h2>
       </div>
 
       <VRow>
@@ -145,7 +145,7 @@
 
     <!-- What is Totalnet -->
     <section class="mb-6">
-      <h2 class="text-h6 font-weight-bold mb-3 pagar-section-title">
+      <h2 class="cu-block-title mb-3 pagar-section-title">
         <VIcon start size="small" color="primary">mdi-help-circle-outline</VIcon>
         ¿Qué es pagos.totalnet.uy?
       </h2>
@@ -181,7 +181,7 @@
 
     <!-- Points / Itaú -->
     <section class="mb-6">
-      <h2 class="text-h6 font-weight-bold mb-3 pagar-section-title">
+      <h2 class="cu-block-title mb-3 pagar-section-title">
         <VIcon start size="small" color="primary">mdi-star-four-points-outline</VIcon>
         ¿Suma puntos o millas? El caso de Itaú
       </h2>
@@ -217,7 +217,7 @@
 
     <!-- Surcharge (corrected) -->
     <section class="mb-6">
-      <h2 class="text-h6 font-weight-bold mb-3 pagar-section-title">
+      <h2 class="cu-block-title mb-3 pagar-section-title">
         <VIcon start size="small" color="primary">mdi-cash-remove</VIcon>
         ¿Hay recargo por pagar con crédito?
       </h2>
@@ -283,7 +283,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="cu-panel mt-4 pa-5">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
@@ -296,7 +296,7 @@
 
     <!-- Cross-link -->
     <VCard class="cta-pagar mt-6 pa-6 text-center" variant="flat">
-      <h2 class="text-h6 font-weight-bold mb-2 text-white">¿Qué tarjeta da los mejores puntos?</h2>
+      <h2 class="cu-block-title mb-2 text-white">¿Qué tarjeta da los mejores puntos?</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">
         Comparamos y rankeamos los programas de puntos y beneficios de las tarjetas de crédito
         uruguayas con criterios transparentes.
@@ -500,7 +500,7 @@ useHead(() => ({
 
 /* Calculator */
 .calc-label {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   font-weight: 600;
   color: rgba(255, 255, 255, 0.75);
   display: block;
@@ -539,7 +539,7 @@ useHead(() => ({
   color: rgba(0, 0, 0, 0.66);
 }
 .calc-net {
-  font-size: 2.1rem;
+  font-size: var(--cu-font-content);
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -556,7 +556,7 @@ useHead(() => ({
   font-weight: 700;
 }
 .calc-breakdown {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   padding-top: 10px;
 }
@@ -573,7 +573,7 @@ useHead(() => ({
 }
 .pagar-list li {
   margin-bottom: 0.5rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
 }
 .pagar-pro li::marker {
@@ -593,7 +593,7 @@ useHead(() => ({
 }
 .pagar-sources li {
   margin-bottom: 0.4rem;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
 }
 

@@ -44,7 +44,7 @@
 
     <form v-else class="feedback-form__form" novalidate @submit.prevent="send">
       <div v-if="!embedded" class="feedback-form__head">
-        <h2 :id="titleId" class="feedback-form__h">{{ t('form.title') }}</h2>
+        <h2 :id="titleId" class="cu-block-title">{{ t('form.title') }}</h2>
         <p class="feedback-form__text">{{ t('form.intro') }}</p>
       </div>
       <p v-else :id="titleId" class="d-sr-only">{{ t('form.title') }}</p>
@@ -281,16 +281,12 @@ function reset() {
   display: grid;
   gap: 6px;
 }
-.feedback-form__h {
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
+
 .feedback-form__title {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
 }
 .feedback-form__title:focus-visible {
@@ -302,7 +298,7 @@ function reset() {
 }
 .feedback-form__text {
   max-width: 65ch;
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
@@ -323,7 +319,7 @@ function reset() {
 }
 .feedback-form__tech-hint {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .feedback-form__trap {
@@ -334,7 +330,7 @@ function reset() {
   overflow: hidden;
 }
 .feedback-form__error {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .feedback-form__actions {
   display: flex;
@@ -343,7 +339,7 @@ function reset() {
   gap: 12px 16px;
 }
 .feedback-form__privacy {
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .feedback-form__privacy a {

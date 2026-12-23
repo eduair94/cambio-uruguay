@@ -292,7 +292,7 @@
           </CarsDealerOffer>
 
           <section v-if="appraisal.comparables.length" class="mt-8" data-testid="valuation-similar">
-            <h2 class="text-h6 mb-1">
+            <h2 class="cu-block-title mb-1">
               {{ appraisal.market.brand }} {{ appraisal.market.model }} parecidos a la venta
             </h2>
             <p class="text-body-2 text-medium-emphasis mb-3">
@@ -314,7 +314,7 @@
     </VRow>
 
     <section class="cu-gap-above">
-      <h2 class="text-h5 font-weight-bold mb-3">Cómo se calcula</h2>
+      <h2 class="cu-section-title mb-3">Cómo se calcula</h2>
       <ul class="text-body-1 pl-5">
         <li>
           Se toman los avisos vigentes del <strong>mismo modelo y año</strong> —o de la misma

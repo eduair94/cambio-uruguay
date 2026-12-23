@@ -14,7 +14,7 @@
   -->
   <section v-if="visible" class="chw" :aria-labelledby="headingId" data-testid="casa-how-it-works">
     <header class="chw__head">
-      <h2 :id="headingId" class="chw__title">{{ t('title', { casa }) }}</h2>
+      <h2 :id="headingId" class="cu-block-title chw__title">{{ t('title', { casa }) }}</h2>
       <a v-if="historyAnchor" :href="`#${historyAnchor}`" class="chw__link chw__skip">
         {{ historyLabel || t('toHistory') }}
         <VIcon size="16" aria-hidden="true">mdi-arrow-down</VIcon>
@@ -620,9 +620,6 @@ const otherCurrencies = computed(() =>
   gap: 4px 16px;
 }
 .chw__title {
-  font-size: 1.25rem;
-  font-weight: 500;
-  line-height: 1.6;
   text-wrap: balance;
 }
 .chw__meta {

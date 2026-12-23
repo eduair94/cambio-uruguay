@@ -503,7 +503,7 @@ onUnmounted(() => clearTimeout(noResultTimer))
   border: 0;
   background: transparent;
   color: rgb(var(--v-theme-on-surface));
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   outline: none;
 
   &::placeholder {
@@ -571,13 +571,13 @@ onUnmounted(() => clearTimeout(noResultTimer))
 }
 
 .search-palette__pinned-value {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   color: var(--cu-info-ink);
 }
 
 .search-palette__did-you-mean {
   padding: 12px 16px 0;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   opacity: 0.75;
 }
 
@@ -588,7 +588,7 @@ onUnmounted(() => clearTimeout(noResultTimer))
   gap: 6px;
   padding: 12px;
   color: rgb(var(--v-theme-info));
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   text-decoration: none;
 
   &:hover {
@@ -603,7 +603,7 @@ onUnmounted(() => clearTimeout(noResultTimer))
   gap: 6px;
   padding: 0 12px 12px;
   color: rgb(var(--v-theme-info));
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   text-decoration: none;
   overflow-wrap: anywhere;
 

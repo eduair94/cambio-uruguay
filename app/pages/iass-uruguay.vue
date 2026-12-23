@@ -27,7 +27,7 @@
 
     <!-- Calculadora -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto te retienen por mes</h2>
+      <h2 class="cu-section-title mb-2">Cuánto te retienen por mes</h2>
       <p class="section-intro mb-5">
         Poné la pasividad nominal del mes —lo que figura antes de los descuentos— y la cuenta se
         abre tramo por tramo. Es la retención del IASS y nada más: ni FONASA, ni cuota mutual, ni
@@ -116,7 +116,7 @@
 
     <!-- La escala -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">La escala, al año y al mes</h2>
+      <h2 class="cu-section-title mb-2">La escala, al año y al mes</h2>
       <p class="section-intro mb-5">
         La misma escala en las dos unidades. La columna anual es la que publica el BPS; la mensual
         es esa misma dividida en doce, y es la que explica un recibo.
@@ -164,7 +164,7 @@
 
     <!-- Varios organismos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si cobrás de más de un organismo</h2>
+      <h2 class="cu-section-title mb-2">Si cobrás de más de un organismo</h2>
       <p class="section-intro mb-5">
         Es el caso que casi no está explicado en ningún lado, y el que más sorpresas da en el ajuste
         final. Cada organismo retiene sobre lo que paga él, sin saber lo que pagan los otros, así
@@ -207,7 +207,7 @@
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no te va a decir</h2>
+      <h2 class="cu-section-title mb-2">Lo que esta página no te va a decir</h2>
       <p class="section-intro mb-5">
         Tres cosas que dependen de datos que la fuente oficial no publica. Preferimos mandarte al
         organismo antes que estimarlas.
@@ -224,7 +224,7 @@
 
     <!-- Fuentes -->
     <section class="mb-4">
-      <h2 class="text-h5 font-weight-bold mb-2">Fuentes</h2>
+      <h2 class="cu-section-title mb-2">Fuentes</h2>
       <p class="section-intro mb-4">
         Los tramos, las tasas y la escala de varios organismos se leyeron el {{ verifiedAt }} en
         estas dos fuentes. Si vas a tomar una decisión con un número de acá, confirmalo en la
@@ -421,7 +421,7 @@ useHead(() => ({
 
 <style scoped>
 .lead {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.65;
   margin-top: 0;
 }
@@ -438,12 +438,12 @@ useHead(() => ({
   margin-top: 0;
 }
 .verdict-label {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .verdict-amount {
   margin-top: 0;
-  font-size: 2rem;
+  font-size: var(--cu-font-content);
   font-weight: 700;
   line-height: 1.1;
 }
@@ -457,7 +457,7 @@ useHead(() => ({
   flex-direction: column;
 }
 .vg-label {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .vg-value {
@@ -473,7 +473,7 @@ useHead(() => ({
 .sources {
   margin-top: 0;
   padding-left: 1.1rem;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
 }
 .sources li {
   margin-bottom: 6px;

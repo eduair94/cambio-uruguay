@@ -21,7 +21,7 @@
 
     <!-- The calculator -->
     <section class="mb-8" aria-label="Calculadora: ¿tu equipaje paga impuesto?">
-      <h2 class="section-heading mb-4">Contame tu viaje</h2>
+      <h2 class="cu-block-title mb-4">Contame tu viaje</h2>
 
       <VCard variant="flat" class="calc pa-4 pa-sm-6">
         <VRow>
@@ -80,7 +80,7 @@
 
     <!-- How it works in practice -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Cómo funciona en la práctica</h2>
+      <h2 class="cu-block-title mb-1">Cómo funciona en la práctica</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Responde directo la pregunta que más se repite: ¿podés pagar ahí mismo y llevarte tus cosas?
       </p>
@@ -124,7 +124,7 @@
 
     <!-- If it doesn't qualify as baggage -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Si Aduana lo considera importación comercial</h2>
+      <h2 class="cu-block-title mb-1">Si Aduana lo considera importación comercial</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Si por cantidad, naturaleza o variedad no pasa como equipaje (ver la zona gris más arriba),
         no es que pagués más del 50% — es que <strong>cambia todo el mecanismo</strong>: sale del
@@ -169,7 +169,7 @@
 
     <!-- FAQ -->
     <section class="mb-8" aria-label="Preguntas frecuentes">
-      <h2 class="section-heading mb-4">Lo que realmente preguntan</h2>
+      <h2 class="cu-block-title mb-4">Lo que realmente preguntan</h2>
       <VExpansionPanels variant="accordion" class="faq-panels">
         <VExpansionPanel v-for="f in faqs" :key="f.q">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
@@ -191,7 +191,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="sources-card pa-5 mb-6">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
@@ -391,10 +391,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-}
 .calc,
 .practica,
 .sources-card {
@@ -407,7 +403,7 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 .faq-panels {

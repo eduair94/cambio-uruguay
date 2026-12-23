@@ -41,7 +41,7 @@
 
     <AssistantDirectories class="mb-8" />
 
-    <h2 class="text-h6 font-weight-bold mb-3">Qué le podés pedir</h2>
+    <h2 class="cu-block-title mb-3">Qué le podés pedir</h2>
     <VRow class="mb-6">
       <VCol v-for="group in exampleGroups" :key="group.id" cols="12" md="4">
         <VCard variant="flat" class="ai-card pa-4 h-100">
@@ -65,7 +65,7 @@
       </VCol>
     </VRow>
 
-    <h2 id="conectar" class="text-h6 font-weight-bold mb-2">Cómo conectarlo</h2>
+    <h2 id="conectar" class="cu-block-title mb-2">Cómo conectarlo</h2>
     <p class="text-body-2 mb-3" style="max-width: 68ch">
       Es un servidor <strong>MCP</strong> (Model Context Protocol), el estándar con el que los
       asistentes de IA usan herramientas externas. Es gratis, no pide cuenta ni clave y sólo lee
@@ -105,7 +105,7 @@
       </VExpansionPanel>
     </VExpansionPanels>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Sólo lo que usás</h2>
+    <h2 class="cu-block-title mb-2">Sólo lo que usás</h2>
     <p class="text-body-2 mb-3" style="max-width: 68ch">
       La dirección de arriba trae las {{ AI_TOOL_COUNT }} herramientas. Si tu asistente se confunde
       con tantas, conectá sólo la parte que te sirve:
@@ -135,7 +135,7 @@
       <NuxtLink :to="localePath('/mcp-ine-uruguay')">el MCP del INE Uruguay</NuxtLink>.
     </p>
 
-    <h2 class="text-h6 font-weight-bold mb-2">La skill para Claude</h2>
+    <h2 class="cu-block-title mb-2">La skill para Claude</h2>
     <p class="text-body-2 mb-3" style="max-width: 68ch">
       La skill le enseña a Claude cómo buscar bien en Uruguay: qué preguntarte antes (sin
       interrogatorios), qué herramienta usar para cada pedido, que el total de un alquiler incluye
@@ -171,7 +171,7 @@
       </VBtn>
     </div>
 
-    <h2 class="text-h6 font-weight-bold mb-3">Todas las herramientas</h2>
+    <h2 class="cu-block-title mb-3">Todas las herramientas</h2>
     <VRow class="mb-6">
       <VCol v-for="set in AI_TOOLSETS" :key="set.id" cols="12" sm="6">
         <VCard variant="flat" class="ai-card pa-4 h-100">
@@ -188,7 +188,7 @@
       </VCol>
     </VRow>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Qué hace con tus datos y qué no puede hacer</h2>
+    <h2 class="cu-block-title mb-2">Qué hace con tus datos y qué no puede hacer</h2>
     <ul class="limits mb-6">
       <li class="text-body-2">
         Sólo lee datos públicos del sitio. No crea cuentas, no guarda búsquedas y no contacta a
@@ -337,7 +337,7 @@ useHead(() => ({
 }
 .snippet-inline,
 .snippet {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   background: rgba(var(--v-theme-on-surface), 0.06);
   border-radius: 8px;
   padding: 6px 10px;

@@ -28,7 +28,7 @@
 
           <!-- Sources -->
           <VCard v-if="post.headlines.length" variant="flat" class="sources-box cu-panel pa-5 mt-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">
+            <h2 class="cu-block-title mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Titulares en los que se basa
             </h2>
@@ -49,7 +49,7 @@
 
           <!-- Related posts -->
           <VCard v-if="related.length" variant="flat" class="related-box cu-panel pa-5 mt-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Más análisis</h2>
+            <h2 class="cu-block-title mb-3">Más análisis</h2>
             <div class="d-flex flex-column ga-2">
               <NuxtLink
                 v-for="r in related"
@@ -64,7 +64,7 @@
 
           <!-- CTA -->
           <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
-            <h2 class="text-h6 font-weight-bold mb-2 text-white">Cotización del dólar en vivo</h2>
+            <h2 class="cu-block-title mb-2 text-white">Cotización del dólar en vivo</h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4">
               Compará compra y venta en más de 40 casas de cambio de Uruguay.
             </p>
@@ -232,19 +232,19 @@ useHead({
 <style scoped>
 .post-lead {
   line-height: 1.7;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .post-body {
   line-height: 1.8;
 }
 .post-body :deep(h2) {
-  font-size: 1.3rem;
+  font-size: var(--cu-font-title);
   font-weight: 700;
   line-height: 1.35;
   margin: 1.5rem 0 0.75rem;
 }
 .post-body :deep(h3) {
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.35;
   margin: 1.25rem 0 0.5rem;
@@ -277,7 +277,7 @@ useHead({
 }
 .sources-list li {
   margin-bottom: 0.4rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources-list a {
   color: rgb(var(--v-theme-link));
@@ -289,7 +289,7 @@ useHead({
 .related-link {
   color: rgb(var(--v-theme-link));
   text-decoration: none;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
 }
 .related-link:hover {
   text-decoration: var(--cu-link-hover, underline);

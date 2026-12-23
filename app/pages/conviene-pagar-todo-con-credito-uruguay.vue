@@ -47,7 +47,7 @@
 
     <!-- The one-line arithmetic -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-3">La cuenta, en dos números</h2>
+      <h2 class="cu-block-title mb-3">La cuenta, en dos números</h2>
       <div class="versus">
         <div class="versus-box versus-box--cost">
           <div class="versus-tag">Lo que resignás</div>
@@ -80,7 +80,7 @@
     <VCard id="calculadora" variant="flat" class="calc-card pa-4 pa-sm-5 mb-5">
       <div class="d-flex align-center ga-2 mb-1">
         <VIcon size="20" color="primary">mdi-calculator-variant-outline</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">Cuánto te deja —o te cuesta— con tu ingreso</h2>
+        <h2 class="cu-block-title mb-0">Cuánto te deja —o te cuesta— con tu ingreso</h2>
       </div>
       <p class="text-caption text-medium-emphasis mb-4">
         Todo se mide sobre el mismo mes de gasto: lo que el flote rinde contra lo que la rebaja de
@@ -292,7 +292,7 @@
 
     <!-- Where it wins -->
     <section class="mb-6" aria-labelledby="donde-title">
-      <h2 id="donde-title" class="text-h6 font-weight-bold mb-1">Dónde sí cierra</h2>
+      <h2 id="donde-title" class="cu-block-title mb-1">Dónde sí cierra</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         La maniobra no es buena ni mala en abstracto: depende de si pagar con crédito te hace
         resignar algo. En estos tres casos no resignás nada.
@@ -310,7 +310,7 @@
 
     <!-- Routes -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-1">Por dónde vuelve la plata</h2>
+      <h2 class="cu-block-title mb-1">Por dónde vuelve la plata</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         La asimetría que decide la elección: Prex exonera un banco por su nombre y cobra a todos los
         demás; Mercado Pago no le cobra a ninguno, pero tampoco acredita en el día.
@@ -361,7 +361,7 @@
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5 risk">
       <div class="d-flex align-center ga-2 mb-2">
         <VIcon size="20" color="error">mdi-alert-octagon-outline</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">El día que se te pasa el vencimiento</h2>
+        <h2 class="cu-block-title mb-0">El día que se te pasa el vencimiento</h2>
       </div>
       <p class="text-body-2 mb-3">
         Toda la maniobra depende de pagar el total el día exacto. Un solo mes de atraso sobre
@@ -390,7 +390,7 @@
 
     <!-- Related -->
     <section class="mb-8">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguí por acá</h2>
       <RowList>
         <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line">
           Qué rinde tu saldo
@@ -417,7 +417,7 @@
     <VCard variant="flat" class="pa-4 pa-sm-5">
       <div class="d-flex align-center ga-2 mb-2">
         <VIcon size="18" color="primary">mdi-book-open-variant</VIcon>
-        <h2 class="text-subtitle-1 font-weight-bold mb-0">Fuentes</h2>
+        <h2 class="cu-block-title mb-0">Fuentes</h2>
       </div>
       <p class="text-caption text-medium-emphasis mb-3">
         Verificado el {{ fmtDate(FLOAT_STRATEGY_VERIFIED_AT) }}. Los tarifarios cambian con preaviso
@@ -724,7 +724,7 @@ function fmtDate(iso: string): string {
   color: #fff;
 }
 .hero-eyebrow {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   opacity: 0.85;
@@ -737,10 +737,10 @@ function fmtDate(iso: string): string {
   display: block;
   font-weight: 600;
   opacity: 0.92;
-  font-size: 0.82em;
+  font-size: var(--cu-font-section);
 }
 .hero-lead {
-  font-size: 0.98rem;
+  font-size: var(--cu-font-body);
   line-height: 1.6;
   max-width: 62ch;
   margin-bottom: 1rem;
@@ -757,7 +757,7 @@ function fmtDate(iso: string): string {
   padding: 0.5rem 0.8rem;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.14);
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.45;
 }
 
@@ -785,19 +785,19 @@ function fmtDate(iso: string): string {
   background: rgba(var(--v-theme-success), 0.08);
 }
 .versus-tag {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.75;
 }
 .versus-num {
-  font-size: 2rem;
+  font-size: var(--cu-font-content);
   font-weight: 800;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 .versus-txt {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   margin: 0.4rem 0 0;
 }
@@ -825,7 +825,7 @@ function fmtDate(iso: string): string {
 }
 .breakdown .muted {
   opacity: 0.65;
-  font-size: 0.85em;
+  font-size: var(--cu-font-list);
 }
 .pos {
   color: var(--cu-success-ink);
@@ -849,12 +849,12 @@ function fmtDate(iso: string): string {
 }
 .route-dest {
   display: block;
-  font-size: 0.85em;
+  font-size: var(--cu-font-list);
   opacity: 0.7;
 }
 .route-quote {
   display: block;
-  font-size: 0.82em;
+  font-size: var(--cu-font-list);
   opacity: 0.7;
   font-style: italic;
   margin-top: 0.2rem;
@@ -868,7 +868,7 @@ function fmtDate(iso: string): string {
   display: inline-flex;
   align-items: baseline;
   gap: 0.3rem;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   color: var(--cu-primary-ink);
   text-decoration: none;
 }

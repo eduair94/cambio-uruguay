@@ -45,27 +45,27 @@
 
       <div class="op-admin__grid">
         <section>
-          <h2 class="text-h6">¿Encontraste lo que buscabas?</h2>
+          <h2 class="cu-block-title">¿Encontraste lo que buscabas?</h2>
           <CountList :counts="data.found" :label="value => optionLabel(FOUND_OPTIONS, value)" />
         </section>
         <section>
-          <h2 class="text-h6">Qué faltó</h2>
+          <h2 class="cu-block-title">Qué faltó</h2>
           <CountList :counts="data.reasons" :label="value => optionLabel(MISSING_REASONS, value)" />
         </section>
         <section>
-          <h2 class="text-h6">Qué venían a hacer</h2>
+          <h2 class="cu-block-title">Qué venían a hacer</h2>
           <CountList :counts="data.goals" :label="value => optionLabel(GOALS, value)" />
         </section>
         <section>
-          <h2 class="text-h6">Desde dónde</h2>
+          <h2 class="cu-block-title">Desde dónde</h2>
           <CountList :counts="data.bySurface" />
         </section>
         <section>
-          <h2 class="text-h6">Zonas (alertas)</h2>
+          <h2 class="cu-block-title">Zonas (alertas)</h2>
           <CountList :counts="data.zones" />
         </section>
         <section v-for="question in listQuestions" :key="question.id">
-          <h2 class="text-h6">{{ question.title }}</h2>
+          <h2 class="cu-block-title">{{ question.title }}</h2>
           <CountList
             :counts="data.survey.answers[question.id] || {}"
             :label="value => optionLabel(question.options, value)"
@@ -74,7 +74,7 @@
       </div>
 
       <section class="mt-8">
-        <h2 class="text-h6 mb-2">Últimas respuestas</h2>
+        <h2 class="cu-block-title mb-2">Últimas respuestas</h2>
         <VTable density="comfortable" class="cu-mobile-cards cu-roomy">
           <thead>
             <tr>

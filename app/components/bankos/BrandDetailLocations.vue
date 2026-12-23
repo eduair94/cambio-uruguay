@@ -2,7 +2,7 @@
   <!-- Los locales de la marca: en el mapa y en una lista, cada uno con su página (dirección
        aproximada, cómo llegar y qué más hay cerca). -->
   <section v-if="points.length" aria-labelledby="brand-locations-title">
-    <h2 id="brand-locations-title" class="text-h6 font-weight-bold mb-1">
+    <h2 id="brand-locations-title" class="cu-block-title mb-1">
       Dónde están los locales de {{ name }}
     </h2>
     <p class="text-body-2 text-medium-emphasis mt-0 mb-3">

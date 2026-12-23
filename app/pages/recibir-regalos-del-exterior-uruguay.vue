@@ -453,7 +453,7 @@
     <!-- Sources -->
     <section id="fuentes" class="mb-6">
       <VCard variant="flat" class="panel sources-card pa-5">
-        <h2 class="sources-title">
+        <h2 class="cu-section-title sources-title">
           <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
           De dónde sale cada dato
         </h2>
@@ -889,10 +889,6 @@ useHead(() => ({
 /* Sólo los pasos del ramp de DESIGN.md: label 0.75rem, body-2 0.875rem (el token de Vuetify),
    body 1rem, title 1.25rem, y los dos clamps documentados para display y headline. */
 .page {
-  --t-label: 0.75rem;
-  --t-small: 0.875rem;
-  --t-body: 1rem;
-  --t-title: 1.25rem;
 }
 
 /* Todo el espaciado vertical de esta página está declarado acá o en una utilidad
@@ -910,7 +906,7 @@ useHead(() => ({
   margin-bottom: 10px;
 }
 .lede {
-  font-size: var(--t-body);
+  font-size: var(--cu-font-body);
   line-height: 1.6;
   max-width: 62ch;
 }
@@ -919,8 +915,6 @@ useHead(() => ({
   scroll-margin-top: 84px;
 }
 .section-heading {
-  font-weight: 800;
-  letter-spacing: -0.01em;
   scroll-margin-top: 84px;
 }
 
@@ -938,7 +932,7 @@ useHead(() => ({
   padding: 4px 12px;
   border: 1px solid rgba(var(--v-border-color), 0.18);
   border-radius: 999px;
-  font-size: var(--t-small);
+  font-size: var(--cu-font-list);
   font-weight: 600;
   color: inherit;
   text-decoration: none;
@@ -979,13 +973,13 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.12);
 }
 .answer-q {
-  font-size: var(--t-body);
+  font-size: var(--cu-font-body);
   font-weight: 700;
   line-height: 1.35;
   margin-bottom: 8px;
 }
 .answer-body {
-  font-size: var(--t-small);
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 
@@ -995,12 +989,12 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 12px;
-  font-size: var(--t-small);
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 .io-list--tight {
   gap: 10px;
-  font-size: var(--t-small);
+  font-size: var(--cu-font-list);
 }
 .io-list li {
   display: grid;
@@ -1024,7 +1018,7 @@ useHead(() => ({
   margin-bottom: 8px;
 }
 .card-head-title {
-  font-size: var(--t-body);
+  font-size: var(--cu-font-body);
   font-weight: 700;
   line-height: 1.3;
   min-width: 0;
@@ -1063,13 +1057,13 @@ useHead(() => ({
   min-width: 0;
 }
 .blocker-title {
-  font-size: var(--t-body);
+  font-size: var(--cu-font-body);
   font-weight: 800;
   letter-spacing: -0.01em;
   margin-bottom: 2px;
 }
 .blocker-intro {
-  font-size: var(--t-small);
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   opacity: 0.85;
 }
@@ -1078,7 +1072,7 @@ useHead(() => ({
   grid-template-columns: 18px minmax(0, 1fr);
   gap: 8px;
   align-items: start;
-  font-size: var(--t-small);
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   padding-top: 8px;
   border-top: 1px dashed rgba(var(--v-border-color), 0.2);
@@ -1089,7 +1083,7 @@ useHead(() => ({
 
 /* Declaración postal */
 .field-name {
-  font-size: var(--t-label);
+  font-size: var(--cu-font-label);
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1101,7 +1095,7 @@ useHead(() => ({
   grid-template-columns: 18px minmax(0, 1fr);
   gap: 8px;
   align-items: start;
-  font-size: var(--t-small);
+  font-size: var(--cu-font-list);
   line-height: 1.5;
 }
 .ex :deep(.v-icon) {
@@ -1132,7 +1126,7 @@ useHead(() => ({
   border-radius: 12px;
   background: rgba(var(--v-border-color), 0.06);
   font-family: inherit;
-  font-size: var(--t-small);
+  font-size: var(--cu-font-list);
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -1146,10 +1140,10 @@ useHead(() => ({
 /* FAQ */
 .faq-q {
   font-weight: 700;
-  font-size: var(--t-body);
+  font-size: var(--cu-font-body);
 }
 .faq-a {
-  font-size: var(--t-small);
+  font-size: var(--cu-font-list);
   line-height: 1.65;
 }
 .faq-a :deep(a):hover {
@@ -1174,15 +1168,13 @@ useHead(() => ({
 
 /* Fuentes */
 .sources-title {
-  font-size: var(--t-body);
-  font-weight: 800;
   margin-bottom: 4px;
 }
 .sources-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: var(--t-small);
+  font-size: var(--cu-font-list);
 }
 .sources-list li {
   display: grid;
@@ -1190,7 +1182,7 @@ useHead(() => ({
   gap: 2px;
 }
 .source-org {
-  font-size: var(--t-label);
+  font-size: var(--cu-font-label);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;

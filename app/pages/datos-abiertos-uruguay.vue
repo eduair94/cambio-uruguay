@@ -55,7 +55,7 @@
 
     <!-- Quién ya usa los datos: lo primero que ve el que llega a evaluar si sirve. -->
     <section class="cu-gap-below" aria-labelledby="ya-los-usan">
-      <h2 id="ya-los-usan" class="section-heading mb-3">Ya los usan</h2>
+      <h2 id="ya-los-usan" class="cu-section-title section-heading mb-3">Ya los usan</h2>
       <SurfaceCard class="used-by mb-4">
         <div class="d-flex flex-column flex-md-row ga-4 align-md-center">
           <div class="flex-grow-1">
@@ -94,7 +94,7 @@
 
     <!-- Muestra en vivo: la página también es la tabla que se cita. -->
     <section class="cu-gap-below" aria-labelledby="muestra">
-      <h2 id="muestra" class="section-heading mb-1">
+      <h2 id="muestra" class="cu-section-title section-heading mb-1">
         Ejemplo en vivo: alquiler de un apartamento de 2 dormitorios en Montevideo
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
@@ -141,7 +141,7 @@
 
     <!-- Las rutas -->
     <section class="cu-gap-below" aria-labelledby="rutas">
-      <h2 id="rutas" class="section-heading mb-1">Las rutas</h2>
+      <h2 id="rutas" class="cu-section-title section-heading mb-1">Las rutas</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Todas responden <code>GET</code> con un sobre JSON: <code>fuente</code> (quién, licencia y
         cómo citarnos), <code>actualizado</code> y los <code>datos</code>. El catálogo entero está
@@ -203,7 +203,9 @@
 
     <!-- MCP -->
     <section class="cu-gap-below" aria-labelledby="mcp">
-      <h2 id="mcp" class="section-heading mb-3">Para asistentes de IA: el servidor MCP</h2>
+      <h2 id="mcp" class="cu-section-title section-heading mb-3">
+        Para asistentes de IA: el servidor MCP
+      </h2>
       <p class="text-body-1 mb-3">
         El mismo contenido, pero para que lo use un asistente (Claude, ChatGPT, Cursor, VS Code…):
         <strong>{{ AI_TOOL_COUNT }} herramientas</strong> que buscan alquileres con filtros y
@@ -247,7 +249,7 @@
 
     <!-- Licencia y cómo citar -->
     <section class="cu-gap-below" aria-labelledby="licencia">
-      <h2 id="licencia" class="section-heading mb-3">Licencia y cómo citarnos</h2>
+      <h2 id="licencia" class="cu-section-title section-heading mb-3">Licencia y cómo citarnos</h2>
       <p class="text-body-1 mb-3">
         Las <strong>estadísticas</strong> (medianas, cuartiles, variaciones y conteos de
         <code>/api/datos/mercado/*</code>, y las bandas de autos por modelo, año y versión de
@@ -280,7 +282,7 @@
     </section>
 
     <section class="cu-gap-below" aria-labelledby="otras">
-      <h2 id="otras" class="section-heading mb-3">Las otras APIs del sitio</h2>
+      <h2 id="otras" class="cu-section-title section-heading mb-3">Las otras APIs del sitio</h2>
       <ul class="tight-list text-body-1">
         <li>
           <NuxtLink :to="localePath('/desarrolladores')">Cotizaciones</NuxtLink> de más de 40 casas
@@ -534,9 +536,6 @@ useHead(() => ({
 }
 .section-heading {
   margin-top: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.3;
 }
 .used-by-quote {
   margin-left: 0;
@@ -576,7 +575,7 @@ li code,
   padding: 12px 14px;
   border-radius: 12px;
   background: rgba(128, 128, 128, 0.12);
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   overflow-x: auto;
   white-space: pre;

@@ -141,7 +141,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
       </header>
 
       <section class="detail-block" aria-labelledby="offers-title">
-        <h2 id="offers-title">{{ t('chairDetail.offersTitle') }}</h2>
+        <h2 id="offers-title" class="cu-block-title">{{ t('chairDetail.offersTitle') }}</h2>
         <p class="block-lead">{{ t('chairDetail.offersLead') }}</p>
 
         <div v-for="group in platforms" :key="group.source" class="platform">
@@ -228,7 +228,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
         class="detail-block"
         aria-labelledby="history-title"
       >
-        <h2 id="history-title">{{ t('chairDetail.historyTitle') }}</h2>
+        <h2 id="history-title" class="cu-block-title">{{ t('chairDetail.historyTitle') }}</h2>
         <p class="block-lead">
           {{ t('chairDetail.historyLead', { days: product.history.length }) }}
           <strong v-if="trend !== null" :class="trend > 0 ? 'trend-up' : 'trend-down'">
@@ -279,7 +279,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
         class="detail-block"
         aria-labelledby="opinion-title"
       >
-        <h2 id="opinion-title">{{ t('chairDetail.opinionTitle') }}</h2>
+        <h2 id="opinion-title" class="cu-block-title">{{ t('chairDetail.opinionTitle') }}</h2>
         <div class="opinion-grid">
           <div v-if="product.pros.length">
             <h3>{{ t('chairTiers.pros') }}</h3>
@@ -311,7 +311,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
         class="detail-block"
         aria-labelledby="signals-title"
       >
-        <h2 id="signals-title">{{ t('chairDetail.signalsTitle') }}</h2>
+        <h2 id="signals-title" class="cu-block-title">{{ t('chairDetail.signalsTitle') }}</h2>
         <p class="block-lead">{{ t('chairDetail.signalsLead') }}</p>
         <ul class="signal-list cu-list-reset">
           <VCard
@@ -333,7 +333,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
       </section>
 
       <section v-if="product.evidence.length" class="detail-block" aria-labelledby="evidence-title">
-        <h2 id="evidence-title">
+        <h2 id="evidence-title" class="cu-block-title">
           {{ t('chairDetail.evidenceTitle', { count: product.evidence.length }) }}
         </h2>
         <p class="block-lead">{{ t('chairDetail.evidenceLead') }}</p>
@@ -377,7 +377,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
       </section>
 
       <section v-if="product.specs.length" class="detail-block" aria-labelledby="specs-title">
-        <h2 id="specs-title">{{ t('chairDetail.specsTitle') }}</h2>
+        <h2 id="specs-title" class="cu-block-title">{{ t('chairDetail.specsTitle') }}</h2>
         <p class="block-lead">{{ t('chairDetail.specsLead') }}</p>
         <VTable class="spec-table cu-mobile-cards">
           <tbody>
@@ -390,7 +390,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
       </section>
 
       <section v-if="product.reviews.length" class="detail-block" aria-labelledby="reviews-title">
-        <h2 id="reviews-title">{{ t('chairDetail.reviewsTitle') }}</h2>
+        <h2 id="reviews-title" class="cu-block-title">{{ t('chairDetail.reviewsTitle') }}</h2>
         <ul class="review-list cu-list-reset">
           <VCard
             v-for="review in product.reviews"
@@ -414,7 +414,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
       <!-- Same card grammar as the directory: photo plate, name, rating, price. A row of bare
            underlined links was the one place on the site where a chair had no face. -->
       <section v-if="related.length" class="detail-block" aria-labelledby="related-title">
-        <h2 id="related-title">{{ t('chairDetail.relatedTitle') }}</h2>
+        <h2 id="related-title" class="cu-block-title">{{ t('chairDetail.relatedTitle') }}</h2>
         <p class="block-lead">{{ t('chairDetail.relatedLead') }}</p>
         <ul class="related-grid cu-list-reset">
           <li v-for="item in related" :key="item.slug" class="related-card">
@@ -883,8 +883,6 @@ useHead(() => ({
 }
 
 .detail-block h2 {
-  font-size: 1.25rem;
-  font-weight: 500;
   margin: 0 0 4px;
 }
 
@@ -1087,7 +1085,7 @@ useHead(() => ({
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), 0.72);
 }
 

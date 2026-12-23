@@ -112,7 +112,7 @@
         @select="params => update(carPartsNormalizeQuery(params))"
       />
       <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-2">
-        <h2 id="cr-resultados" class="text-h6 mb-0 cr-anchor" aria-live="polite">
+        <h2 id="cr-resultados" class="cu-block-title mb-0 cr-anchor" aria-live="polite">
           {{ carPartsNumber(payload.total) }}
           {{ payload.total === 1 ? 'aviso' : 'avisos' }}
           <span class="results-kind">· {{ listLabel }}</span>

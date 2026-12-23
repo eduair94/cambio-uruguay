@@ -24,7 +24,7 @@
       @click="emit('back')"
     />
     <VIcon v-if="icon" :icon="icon" size="24" aria-hidden="true" />
-    <h2 :id="titleId" ref="heading" tabindex="-1">{{ title }}</h2>
+    <h2 :id="titleId" ref="heading" tabindex="-1" class="cu-block-title">{{ title }}</h2>
     <slot />
     <VBtn
       v-if="closeLabel"

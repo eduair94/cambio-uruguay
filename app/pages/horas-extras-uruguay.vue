@@ -19,7 +19,7 @@
     </p>
 
     <!-- Los dos recargos primero: es la pregunta. -->
-    <h2 class="text-h6 font-weight-bold mb-2">Cuánto se paga</h2>
+    <h2 class="cu-block-title mb-2">Cuánto se paga</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -45,7 +45,7 @@
       </VTable>
     </div>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Desde cuándo es extra</h2>
+    <h2 class="cu-block-title mb-2">Desde cuándo es extra</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       El límite no es el mismo en toda la actividad privada, y la diferencia entre 44 y 48 horas es
       una jornada entera al mes. La hora extra empieza donde termina el tope que te aplica.
@@ -73,7 +73,7 @@
       </VTable>
     </div>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Las reglas que casi nadie sabe</h2>
+    <h2 class="cu-block-title mb-2">Las reglas que casi nadie sabe</h2>
     <VList density="comfortable" class="mb-6 rules border rounded-lg">
       <VListItem v-for="r in REGLAS" :key="r.regla">
         <template #prepend>
@@ -86,7 +86,7 @@
       </VListItem>
     </VList>
 
-    <h2 class="text-h6 font-weight-bold mb-2">El recargo nocturno es otra cosa</h2>
+    <h2 class="cu-block-title mb-2">El recargo nocturno es otra cosa</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       Es la confusión más común en lo que hay publicado: el nocturno no es una hora extra, es un
       recargo por el horario, y sale de otra ley. Una misma hora puede ser extra, nocturna, o las
@@ -106,7 +106,7 @@
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde salen estos números</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde salen estos números</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Del texto vigente de cada norma, no de un resumen. Última lectura: {{ verifiedAt }}.
     </p>
@@ -116,7 +116,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/teletrabajo-uruguay')" class="cu-link">
         Si teletrabajás, el exceso diario no es hora extra
@@ -246,7 +246,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;

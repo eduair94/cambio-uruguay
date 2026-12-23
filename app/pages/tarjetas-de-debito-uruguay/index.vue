@@ -46,7 +46,7 @@
     <VCard id="calculadora" variant="flat" class="calc-card pa-4 pa-sm-5 mb-5">
       <div class="d-flex align-center ga-2 mb-1">
         <VIcon size="20" color="primary">mdi-calculator-variant-outline</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">¿Cuánto me sale de verdad?</h2>
+        <h2 class="cu-block-title mb-0">¿Cuánto me sale de verdad?</h2>
       </div>
       <p class="text-caption text-medium-emphasis mb-4">
         Elegí una tarjeta y el monto en dólares. Te mostramos el desglose real: comisión, cargo
@@ -193,9 +193,7 @@
 
     <!-- Explainer: the two costs -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-3">
-        ¿Por qué una compra de USD 49,99 salió $&nbsp;2.168?
-      </h2>
+      <h2 class="cu-block-title mb-3">¿Por qué una compra de USD 49,99 salió $&nbsp;2.168?</h2>
       <p class="text-body-2 mb-4">
         La cuenta que hiciste en el post está bien encaminada: no te cobraron “una” comisión del
         6,8&nbsp;%, te cobraron <strong>dos cosas que se suman</strong>.
@@ -239,7 +237,7 @@
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5 news-card">
       <div class="d-flex align-center ga-2 mb-2">
         <VIcon size="20" color="success">mdi-chart-line</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">Novedad 2026: ahora el saldo rinde</h2>
+        <h2 class="cu-block-title mb-0">Novedad 2026: ahora el saldo rinde</h2>
       </div>
       <p class="text-body-2 mb-3">
         <strong>Prex</strong> (Inversión Violeta, desde el 30/3/2026) y
@@ -304,7 +302,7 @@
 
     <!-- Tier list: a fast editorial view, separate from the detailed cost ranking below. -->
     <section class="mb-6" aria-labelledby="debit-tier-title">
-      <h2 id="debit-tier-title" class="text-h6 font-weight-bold mb-1">
+      <h2 id="debit-tier-title" class="cu-block-title mb-1">
         Tier list de tarjetas que se pueden pedir en Uruguay
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
@@ -526,7 +524,7 @@
 
     <!-- Head-to-head -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-1">Comparativa: un ítem de USD 50, lado a lado</h2>
+      <h2 class="cu-block-title mb-1">Comparativa: un ítem de USD 50, lado a lado</h2>
       <p class="text-caption text-medium-emphasis mb-3">
         Costo estimado de comprar un ítem de <strong>US$ 50</strong> pagando con saldo en pesos,
         convertido a <strong>$&nbsp;{{ fmtNum(tableFxVenta) }}/US$</strong> (venta) frente a un
@@ -558,7 +556,7 @@
 
     <!-- Tips -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-3">Cómo pagar menos al comprar en dólares</h2>
+      <h2 class="cu-block-title mb-3">Cómo pagar menos al comprar en dólares</h2>
       <ul class="tips cu-list-reset">
         <li v-for="(t, i) in tips" :key="i">
           <VIcon size="18" color="primary" class="mr-2">{{ t.icon }}</VIcon>
@@ -577,7 +575,7 @@
 
     <!-- FAQ -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-3">Preguntas frecuentes</h2>
+      <h2 class="cu-block-title mb-3">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="(f, i) in faqs" :key="i">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
@@ -591,7 +589,7 @@
 
     <!-- Related -->
     <section class="mb-8">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
+      <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
       <RowList>
         <RowItem :to="localePath('/mejores-bancos-uruguay')" icon="mdi-bank-outline">
           Mejores bancos (tier list)
@@ -645,7 +643,7 @@
     <VCard variant="flat" class="pa-4 pa-sm-5">
       <div class="d-flex align-center ga-2 mb-2">
         <VIcon size="18" color="primary">mdi-book-open-variant</VIcon>
-        <h2 class="text-subtitle-1 font-weight-bold mb-0">Fuentes y referencias</h2>
+        <h2 class="cu-block-title mb-0">Fuentes y referencias</h2>
       </div>
       <p class="text-caption text-medium-emphasis mb-3">
         Verificado por última vez: {{ reviewedLabel }}. Las comisiones y tipos de cambio cambian;
@@ -1020,7 +1018,7 @@ function fmtPesos(n: number): string {
 }
 .hero-title-accent {
   display: block;
-  font-size: 0.6em;
+  font-size: var(--cu-font-title);
   font-weight: 600;
   color: #cfe9ff;
   margin-top: 0.2rem;
@@ -1043,7 +1041,7 @@ function fmtPesos(n: number): string {
   display: inline-flex;
   align-items: center;
   color: rgba(255, 255, 255, 0.85);
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
 }
 
 /* Calculator */
@@ -1052,7 +1050,7 @@ function fmtPesos(n: number): string {
   border-radius: 16px;
 }
 .calc-warn {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   color: var(--cu-warning-ink);
   display: flex;
   align-items: flex-start;
@@ -1067,7 +1065,7 @@ function fmtPesos(n: number): string {
 }
 .breakdown tr.total td {
   font-weight: 800;
-  font-size: 1.02rem;
+  font-size: var(--cu-font-body);
 }
 .calc-headline {
   display: flex;
@@ -1165,7 +1163,7 @@ function fmtPesos(n: number): string {
 }
 .rubric-label {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .rubric-weight {
   margin-left: auto;
@@ -1173,14 +1171,14 @@ function fmtPesos(n: number): string {
   color: var(--cu-primary-ink);
 }
 .rubric-what {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), 0.7);
   margin: 4px 0 0;
 }
 
 /* Podium */
 .podium-medal {
-  font-size: 1.6rem;
+  font-size: 1.6rem; /* glyph */
   line-height: 1;
 }
 .podium-score {
@@ -1209,13 +1207,13 @@ function fmtPesos(n: number): string {
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
 }
 .rank-score {
   white-space: nowrap;
 }
 .rank-score-num {
-  font-size: 1.3rem;
+  font-size: var(--cu-font-title);
   font-weight: 800;
   color: var(--cu-primary-ink);
 }
@@ -1227,7 +1225,7 @@ function fmtPesos(n: number): string {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   margin-top: 4px;
   color: rgba(var(--v-theme-on-surface), 0.85);
 }
@@ -1295,7 +1293,7 @@ function fmtPesos(n: number): string {
   display: flex;
   align-items: flex-start;
   margin-bottom: 12px;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
   line-height: 1.5;
 }
 .sources {
@@ -1303,7 +1301,7 @@ function fmtPesos(n: number): string {
   margin: 0;
 }
 .sources li {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   margin-bottom: 6px;
 }
 .sources a {

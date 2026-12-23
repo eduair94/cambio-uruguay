@@ -300,7 +300,7 @@ a.cmp-value {
     flex-direction: column;
     align-items: flex-start;
     padding-right: 30px !important;
-    font-size: 0.8125rem;
+    font-size: var(--cu-font-meta);
   }
   .cmp-model :deep(.mv-thumb) {
     width: 40px;
@@ -345,7 +345,7 @@ a.cmp-value {
     padding: 12px 12px 0;
   }
   .cmp-model__detail {
-    font-size: 0.8125rem;
+    font-size: var(--cu-font-meta);
   }
   .cmp-table .cmp-group th {
     grid-column: 1 / -1;

@@ -534,7 +534,7 @@
     </VCard>
 
     <template #content>
-      <h2>Contempla tu caso, no un promedio</h2>
+      <h2 class="cu-block-title">Contempla tu caso, no un promedio</h2>
       <p>
         No hay un solo "cuánto se necesita para vivir": cambia enormemente según dónde vivas, cómo
         te movés y tu estilo de gasto. Por eso podés ajustar la <strong>zona</strong> de Montevideo,
@@ -552,13 +552,13 @@
         intro="Un creador uruguayo arma un presupuesto de Montevideo rubro por rubro y explica por qué el país es de los más caros de la región. Si te sirve, suscribite a su canal."
       />
 
-      <h2>¿Cobrás en dólares?</h2>
+      <h2 class="cu-block-title">¿Cobrás en dólares?</h2>
       <p>
         Elegí "Dólares" y la herramienta convierte tu ingreso a pesos con la
         <strong>cotización en vivo</strong> del sitio (el mejor precio al que las casas te compran
         los dólares) para armar el presupuesto, y te muestra los equivalentes en USD.
       </p>
-      <h2>Vivir fuera de Montevideo</h2>
+      <h2 class="cu-block-title">Vivir fuera de Montevideo</h2>
       <p>
         El "interior" de la calculadora es una <strong>región</strong>, no tu departamento: es la
         misma apertura que usa el INE, porque las canastas oficiales y el ingreso de los hogares se
@@ -570,14 +570,14 @@
           rentPeriod
         }}). Elegí "Interior" y vas a ver la tabla completa y la advertencia de Maldonado.
       </p>
-      <h2>Canasta básica no es costo de vida</h2>
+      <h2 class="cu-block-title">Canasta básica no es costo de vida</h2>
       <p>
         La CBA (alimentos) y la CBT (alimentos + resto) son los umbrales con los que el INE
         <em>mide</em> la indigencia y la pobreza. Sirven como piso de referencia y como manera de
         comparar regiones, pero no describen un presupuesto real: por eso están abajo del cálculo,
         con su fecha y su región, y no arriba como "lo que cuesta vivir en Uruguay".
       </p>
-      <h2>El ahorro va primero</h2>
+      <h2 class="cu-block-title">El ahorro va primero</h2>
       <p>
         El resultado te dice cuánto podés apartar por mes. La regla de oro: pagate a vos primero
         —automatizá el ahorro apenas cobrás— y viví con lo que queda, no al revés.
@@ -901,14 +901,14 @@ const faq = computed(() => [
 
 <style scoped>
 .cv-section-title {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   font-weight: 800;
   letter-spacing: 0.02em;
   color: var(--cu-primary-ink);
   margin-bottom: 8px;
 }
 .cv-label {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   font-weight: 600;
   color: rgba(var(--v-theme-on-surface), 0.75);
   display: block;
@@ -926,7 +926,7 @@ const faq = computed(() => [
   line-height: 1.55;
 }
 .cv-emoji {
-  font-size: 2rem;
+  font-size: 2rem; /* glyph */
   line-height: 1;
 }
 .cv-noAlcanza {
@@ -1014,7 +1014,7 @@ const faq = computed(() => [
   background: repeating-linear-gradient(45deg, #dc2626, #dc2626 6px, #b91c1c 6px, #b91c1c 12px);
 }
 .cv-legend {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
 }
 .cv-legend span {
   display: inline-flex;
@@ -1050,7 +1050,7 @@ const faq = computed(() => [
   }
 }
 .cv-line-label {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), 0.8);
 }
 .cv-line-track {
@@ -1072,7 +1072,7 @@ const faq = computed(() => [
   transform-origin: right center;
 }
 .cv-line-amount {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   font-weight: 700;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1101,7 +1101,7 @@ const faq = computed(() => [
 }
 .cv-region-list li,
 .cv-basket-caveats li {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   margin-bottom: 0.35rem;
 }
@@ -1131,7 +1131,7 @@ const faq = computed(() => [
   color: var(--cu-primary-ink);
 }
 .cv-basket-label {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 700;
   margin: 2px 0 4px;
 }
@@ -1175,7 +1175,7 @@ const faq = computed(() => [
 }
 .cv-tips li {
   margin-bottom: 0.35rem;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
 }
 .cv-tips li:last-child {

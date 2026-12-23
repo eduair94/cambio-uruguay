@@ -182,7 +182,7 @@
             <!-- No quotes -->
             <v-card-text v-else class="text-center pa-8" data-testid="cotizacion-empty">
               <v-icon size="64" color="grey-lighten-1" class="mb-4">mdi-bank-off</v-icon>
-              <h2 class="text-h6 mb-2">{{ $t('cotizacion.emptyTitle') }}</h2>
+              <h2 class="cu-block-title mb-2">{{ $t('cotizacion.emptyTitle') }}</h2>
               <p class="text-body-2 text-grey">
                 {{ $t('cotizacion.emptyText', { currency: currencyName, prep }) }}
               </p>
@@ -285,7 +285,7 @@
       <v-row class="mt-4">
         <v-col cols="12">
           <v-card class="cu-callout pa-6 text-center" variant="flat">
-            <h2 class="text-h6 font-weight-bold mb-2 text-white">
+            <h2 class="cu-block-title mb-2 text-white">
               {{ $t('cotizacion.ctaTitle', { currency: currencyName, prep }) }}
             </h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4">

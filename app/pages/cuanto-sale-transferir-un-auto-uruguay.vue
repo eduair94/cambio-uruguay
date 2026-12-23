@@ -25,7 +25,7 @@
 
     <!-- El cuadro de aranceles -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que dice cada ficha</h2>
+      <h2 class="cu-section-title mb-2">Lo que dice cada ficha</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El importe vigente es el mismo en todas; lo que cambia es lo que cada ficha alcanzó a
         escribir. Por eso cada fila trae la fecha que la propia ficha muestra como «Última
@@ -85,7 +85,7 @@
 
     <!-- Los requisitos comparados -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué pide cada intendencia</h2>
+      <h2 class="cu-section-title mb-2">Qué pide cada intendencia</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         «Sí» es lo que la ficha lista; «en algún caso» es lo que pide bajo condición; y un guion
         quiere decir que esa ficha no lo nombra, no que la intendencia no lo pida. La ausencia no es
@@ -118,7 +118,7 @@
 
     <!-- Lo propio de cada ficha -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que pide una y no piden las otras</h2>
+      <h2 class="cu-section-title mb-2">Lo que pide una y no piden las otras</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Las sorpresas que cuestan un viaje de vuelta no están en la lista común: están acá.
       </p>
@@ -144,7 +144,7 @@
 
     <!-- Los que no tienen ficha -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         Los {{ CAR_TRANSFER_NO_FICHA.length }} departamentos sin ficha en el catálogo nacional
       </h2>
       <VCard class="unpublished-card cu-surface pa-5" variant="flat">
@@ -182,7 +182,7 @@
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no publica</h2>
+      <h2 class="cu-section-title mb-2">Lo que esta página no publica</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Preguntas que la gente hace y que contestaríamos de memoria. Las fuentes oficiales no las
         traen, así que acá no hay número.
@@ -199,13 +199,13 @@
 
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="CAR_TRANSFER_FAQ" />
     </section>
 
     <!-- Seguí leyendo -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Antes de firmar</h2>
+      <h2 class="cu-section-title mb-4">Antes de firmar</h2>
       <VRow density="compact">
         <VCol v-for="link in RELATED" :key="link.to" cols="12" sm="6" md="4">
           <NuxtLink :to="localePath(link.to)" class="related-link cu-surface d-block pa-4">

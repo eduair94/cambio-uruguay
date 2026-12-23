@@ -50,7 +50,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
 
     <!-- The four answers -->
     <section class="mb-8" aria-label="Las cuatro respuestas cortas">
-      <h2 class="section-heading mb-4">Las cuatro dudas, respondidas de una</h2>
+      <h2 class="cu-block-title mb-4">Las cuatro dudas, respondidas de una</h2>
       <VRow>
         <VCol v-for="a in quickAnswers" :key="a.q" cols="12" md="6">
           <VCard variant="flat" class="quick-card pa-4 h-100">
@@ -68,7 +68,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
 
     <!-- Simulator -->
     <section class="mb-8" aria-label="Simulador de ruta y costo">
-      <h2 class="section-heading mb-1">Probá tu pedido</h2>
+      <h2 class="cu-block-title mb-1">Probá tu pedido</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Estimación de referencia. El arancel depende del código NCM de cada producto, así que es un
         campo que completás vos —
@@ -243,7 +243,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
 
     <!-- Where the 60% is paid -->
     <section class="mb-8" aria-label="Cómo se paga el 60%">
-      <h2 class="section-heading mb-1">¿Dónde y cómo se paga el 60%?</h2>
+      <h2 class="cu-block-title mb-1">¿Dónde y cómo se paga el 60%?</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Spoiler: en ningún lado, en el sentido que la pregunta espera. No hay formulario de DGI ni
         boleta que imprimir.
@@ -255,7 +255,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
 
     <!-- Company -->
     <section class="mb-8" aria-label="Cuándo abrir la empresa">
-      <h2 class="section-heading mb-1">¿Me abro la unipersonal antes o después de importar?</h2>
+      <h2 class="cu-block-title mb-1">¿Me abro la unipersonal antes o después de importar?</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Aduana no te pide RUT para liberar un envío por el 60%. DGI te lo pide en cuanto
         <strong>vendés</strong>. Son dos obligaciones distintas y en ese orden.
@@ -281,7 +281,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
 
     <!-- Product procedures -->
     <section class="mb-8" aria-label="Trámites por producto">
-      <h2 class="section-heading mb-1">Trámites extra, producto por producto</h2>
+      <h2 class="cu-block-title mb-1">Trámites extra, producto por producto</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Los rubros de accesorios de celular que más se piden. Dos resultados sorprenden a casi
         todos: un cargador de pared común <strong>no</strong> necesita autorización previa, y unos
@@ -333,7 +333,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
 
     <!-- FAQ -->
     <section class="mb-8" aria-label="Preguntas frecuentes">
-      <h2 class="section-heading mb-4">Lo que se pregunta después</h2>
+      <h2 class="cu-block-title mb-4">Lo que se pregunta después</h2>
       <VExpansionPanels variant="accordion" class="faq-panels">
         <VExpansionPanel v-for="f in faqs" :key="f.q">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
@@ -355,7 +355,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
 
     <!-- Sources -->
     <VCard variant="flat" class="sources-card pa-5 mb-6">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las fuentes, sin intermediarios
       </h2>
@@ -607,10 +607,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-}
 .answer-slab {
   display: flex;
   gap: 14px;
@@ -657,18 +653,18 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
 }
 .cost-title {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--cu-primary-ink);
 }
 .cost-figure {
-  font-size: 1.6rem;
+  font-size: var(--cu-font-section);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -676,7 +672,7 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
 }
 .cost-lines li {
   display: flex;
@@ -697,7 +693,7 @@ useHead(() => ({
   align-items: center;
   gap: 4px;
   margin-top: 6px;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   font-weight: 600;
 }
 .faq-panels {
@@ -709,6 +705,6 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 </style>

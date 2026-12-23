@@ -17,7 +17,7 @@
           <FeedbackForm anchor-id="sugerencias" :initial-kind="initialKind" class="mb-6" />
 
           <VCard class="pa-4 pa-sm-6 mb-6" variant="tonal" color="primary">
-            <h2 class="text-h6 font-weight-bold mb-2">{{ t('legal.contact.emailTitle') }}</h2>
+            <h2 class="cu-block-title mb-2">{{ t('legal.contact.emailTitle') }}</h2>
             <!-- eslint-disable-next-line vue/max-attributes-per-line -->
             <a class="contact-email" href="mailto:admin@cambio-uruguay.com">
               admin@cambio-uruguay.com
@@ -25,7 +25,7 @@
           </VCard>
 
           <section>
-            <h2 class="text-h6 font-weight-bold mb-4">{{ t('legal.contact.socialTitle') }}</h2>
+            <h2 class="cu-block-title mb-4">{{ t('legal.contact.socialTitle') }}</h2>
             <RowList>
               <RowItem
                 v-for="s in socials"
@@ -140,8 +140,7 @@ useHead({
 .contact-email {
   color: var(--cu-primary-ink);
   text-decoration: none;
-  /* 1.25rem donde entra; en el teléfono baja para que la dirección no se corte en «.co / m». */
-  font-size: clamp(1rem, 4.6vw, 1.25rem);
+  font-size: var(--cu-font-lead);
   line-height: 1.6;
   font-weight: 700;
   overflow-wrap: anywhere;

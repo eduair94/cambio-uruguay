@@ -405,11 +405,11 @@ svg {
 }
 .axis text {
   fill: rgba(var(--v-theme-on-surface), 0.72);
-  font-size: 12px;
+  font-size: var(--cu-font-label);
 }
 .axis .title {
   fill: rgba(var(--v-theme-on-surface), 0.86);
-  font-size: 12px;
+  font-size: var(--cu-font-label);
   font-weight: 600;
 }
 .trend {
@@ -430,7 +430,7 @@ svg {
 }
 .tip text {
   fill: rgb(var(--v-theme-on-surface));
-  font-size: 12px;
+  font-size: var(--cu-font-label);
 }
 .blocks {
   margin-top: 12px;

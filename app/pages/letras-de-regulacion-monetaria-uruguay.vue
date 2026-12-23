@@ -41,9 +41,7 @@
     <RelatedInline class="mb-6" />
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">
-        Tasa de corte de la última licitación, por plazo
-      </h2>
+      <h2 class="cu-section-title mb-3">Tasa de corte de la última licitación, por plazo</h2>
       <p class="text-body-2 lead mb-3">
         El BCU adjudica cada licitación a una sola tasa, la de corte: todos los que entran cobran
         esa. Es tasa efectiva anual en pesos, antes de la comisión del banco.
@@ -98,7 +96,7 @@
     </section>
 
     <section v-if="chartRows.length > 4" class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Cómo se movió la tasa en el último año</h2>
+      <h2 class="cu-section-title mb-3">Cómo se movió la tasa en el último año</h2>
       <p v-if="yearMove" class="text-body-2 lead mb-3">{{ yearMove }}</p>
       <div class="chart-wrap">
         <ClientOnly>
@@ -151,7 +149,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Próximas licitaciones</h2>
+      <h2 class="cu-section-title mb-3">Próximas licitaciones</h2>
       <template v-if="upcoming.length">
         <div class="table-wrap">
           <VTable class="cu-mobile-cards" density="comfortable">
@@ -201,9 +199,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">
-        ¿Le gana a un plazo fijo? Depende de cuánto pongas
-      </h2>
+      <h2 class="cu-section-title mb-3">¿Le gana a un plazo fijo? Depende de cuánto pongas</h2>
       <p class="text-body-2 lead mb-3">
         La letra no paga IRPF y el plazo fijo sí. Pero una persona no compra en la licitación:
         compra por su banco o por un corredor, y la comisión se cobra aparte. Elegí un monto y un
@@ -365,7 +361,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Cómo comprar LRM siendo una persona</h2>
+      <h2 class="cu-section-title mb-3">Cómo comprar LRM siendo una persona</h2>
       <StepList>
         <StepListItem :n="1" title="Por un banco o un corredor de bolsa, nunca directo.">
           En la licitación compiten sólo los Operadores Primarios que designa el BCU; el resto de
@@ -401,7 +397,7 @@
     />
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Dónde comprar LRM: qué publica cada banco</h2>
+      <h2 class="cu-section-title mb-3">Dónde comprar LRM: qué publica cada banco</h2>
       <p class="text-body-2 lead mb-3">
         Lo que cada banco publica en su sitio y en su tarifario, leído el
         {{ longDay(LRM_TARIFFS_VERIFIED_AT, true) }}. De estos cinco, sólo el BROU y el Itaú
@@ -459,7 +455,7 @@
     </section>
 
     <section v-if="example" class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Cómo se lee la tasa</h2>
+      <h2 class="cu-section-title mb-3">Cómo se lee la tasa</h2>
       <p class="text-body-2 lead mb-2">
         El BCU calcula lo que se paga hoy con VA = VN / (1 + i)<sup>t/365</sup>: el valor nominal
         que se cobra al vencer, descontado a la tasa de corte por los días del plazo.
@@ -476,7 +472,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Impuestos: las LRM no pagan IRPF</h2>
+      <h2 class="cu-section-title mb-3">Impuestos: las LRM no pagan IRPF</h2>
       <p class="text-body-2 lead mb-2">
         El Título 7, art. 38, literal A exonera del IRPF «los intereses de los títulos de deuda
         pública», y también la ganancia por venderlos antes de que venzan. La DGI trata a las LRM
@@ -492,7 +488,7 @@
     </section>
 
     <section v-if="treasury.length" class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">¿Y en UI? Las Notas del Tesoro</h2>
+      <h2 class="cu-section-title mb-3">¿Y en UI? Las Notas del Tesoro</h2>
       <p class="text-body-2 lead mb-3">
         Hoy el BCU emite LRM sólo en pesos nominales. Para indexar a la inflación, el instrumento
         del Estado es la Nota del Tesoro del MEF, que el BCU licita en el mismo calendario. Paga
@@ -540,7 +536,7 @@
     </PageSources>
 
     <section>
-      <h2 class="text-h5 font-weight-bold mb-3">Seguir leyendo</h2>
+      <h2 class="cu-section-title mb-3">Seguir leyendo</h2>
       <RowList>
         <RowItem v-for="l in related" :key="l.to" :to="localePath(l.to)">{{ l.label }}</RowItem>
       </RowList>
@@ -1083,7 +1079,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;

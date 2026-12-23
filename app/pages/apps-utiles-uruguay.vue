@@ -497,6 +497,9 @@ useHead(() => ({
 .ua-section-title {
   margin-bottom: 8px;
 }
+.ua-explorer > .ua-section-title {
+  margin-bottom: 16px;
+}
 .ua-section-intro {
   max-width: 72ch;
   margin-top: 12px;

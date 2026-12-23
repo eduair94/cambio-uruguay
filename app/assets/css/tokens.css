@@ -40,6 +40,11 @@
   --cu-font-lead: 1.075rem;
   --cu-font-title: 1.25rem;
   --cu-font-stat: 1.5rem;
+  /* The fluid steps of the titles. The title classes of primitives.css set them, and a headline
+     figure (a score, the result of a calculator) may use one too. */
+  --cu-font-section: clamp(1.35rem, 3vw, 1.75rem);
+  --cu-font-content: clamp(1.5rem, 3vw, 2.125rem);
+  --cu-font-page: clamp(1.55rem, 4.4vw, 2.5rem);
 
   /* Reading measure of a lead paragraph or a section intro. */
   --cu-measure: 72ch;

@@ -10,7 +10,7 @@
       <div class="topic-followup__head">
         <VIcon color="primary" size="28" aria-hidden="true">mdi-bell-plus-outline</VIcon>
         <div>
-          <h2 class="topic-followup__title">{{ t('followUp.alertTitle') }}</h2>
+          <h2 class="cu-block-title topic-followup__title">{{ t('followUp.alertTitle') }}</h2>
           <p class="topic-followup__lead">{{ t('followUp.alertLead') }}</p>
         </div>
       </div>
@@ -71,13 +71,10 @@ onBeforeUnmount(() => observer?.disconnect())
 }
 .topic-followup__title {
   margin: 0 0 4px;
-  font-size: 1rem;
-  line-height: 1.4;
-  font-weight: 700;
 }
 .topic-followup__lead {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.78);
 }

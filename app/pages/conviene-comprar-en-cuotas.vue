@@ -51,7 +51,7 @@
 
     <!-- The rule -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">La pregunta correcta no es "¿cuotas o contado?"</h2>
+      <h2 class="cu-section-title mb-4">La pregunta correcta no es "¿cuotas o contado?"</h2>
       <p class="mb-4">
         Es <strong>"¿cuál es la tasa implícita?"</strong>. Y no te la van a decir: en Uruguay el
         vendedor está obligado a informarte el precio contado, el total financiado y la cantidad de
@@ -80,7 +80,7 @@
 
     <!-- Calculator -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Calculalo con tu caso</h2>
+      <h2 class="cu-section-title mb-2">Calculalo con tu caso</h2>
       <p class="text-medium-emphasis mb-5">
         Sirve para cualquier compra grande, no solo un celular: heladera, tele, moto, lo que sea.
       </p>
@@ -310,7 +310,7 @@
 
     <!-- Monte Carlo -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Y si tenés suerte?</h2>
+      <h2 class="cu-section-title mb-2">¿Y si tenés suerte?</h2>
       <p class="mb-5">
         El rendimiento del fondo no lo sabés de antemano, y tampoco sabés si vas a poder pagar las
         24 cuotas sin fallar una. Así que en vez de un número único, simulamos
@@ -374,7 +374,7 @@
 
     <!-- Debunk -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-5">Tres cosas que casi todos calculan mal</h2>
+      <h2 class="cu-section-title mb-5">Tres cosas que casi todos calculan mal</h2>
 
       <div class="cu-panel myth mb-5">
         <div class="myth-h">
@@ -428,9 +428,7 @@
 
     <!-- The 1% question -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">
-        El 1% de BROU Recompensa: sí existe, y no cambia nada
-      </h2>
+      <h2 class="cu-section-title mb-4">El 1% de BROU Recompensa: sí existe, y no cambia nada</h2>
       <p class="mb-4">
         Es cierto: la tarjeta de <strong>crédito</strong> BROU Recompensa da 1 punto cada
         $&nbsp;100, y cada punto vale $&nbsp;1. Es exactamente <strong>1,00%</strong>. En un celular
@@ -461,7 +459,7 @@
 
     <!-- What to ask -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">La pregunta que tenés que hacer en el local</h2>
+      <h2 class="cu-section-title mb-4">La pregunta que tenés que hacer en el local</h2>
       <p class="mb-4">
         Antel publicita <strong>24 cuotas sin recargo</strong> con tarjeta Visa Itaú, solo en
         locales físicos. Pero <strong>no aclara</strong> si ese 0% se aplica sobre el precio contado
@@ -494,7 +492,7 @@
 
     <!-- Market -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El mismo celular, cuatro tasas distintas</h2>
+      <h2 class="cu-section-title mb-2">El mismo celular, cuatro tasas distintas</h2>
       <p class="text-medium-emphasis mb-5">
         Precios verificados el 12 de julio de 2026. Las promos en Uruguay rotan todas las semanas:
         verificá antes de comprar.
@@ -530,7 +528,7 @@
 
     <!-- What actually matters -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que sí te mueve la aguja</h2>
+      <h2 class="cu-section-title mb-2">Lo que sí te mueve la aguja</h2>
       <p class="mb-5">
         Toda la discusión de cuotas se juega por unos $&nbsp;2.000 en dos años. Estas dos cosas
         valen entre cinco y veinte veces más, y nadie las discute.
@@ -595,9 +593,7 @@
 
     <!-- Where to park -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        ¿Dónde poner la plata, si igual la vas a invertir?
-      </h2>
+      <h2 class="cu-section-title mb-2">¿Dónde poner la plata, si igual la vas a invertir?</h2>
       <p class="text-medium-emphasis mb-5">
         Rendimientos para ~$&nbsp;50.000 a 24 meses. El "neto" ya descuenta comisión e IRPF.
       </p>
@@ -638,7 +634,7 @@
 
     <!-- Bad numbers -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Números que vas a encontrar y están mal</h2>
+      <h2 class="cu-section-title mb-2">Números que vas a encontrar y están mal</h2>
       <p class="text-medium-emphasis mb-5">
         Los buscamos y los verificamos uno por uno. Estos son los que más aparecen y los que más
         daño hacen, porque todos empujan la decisión para el <strong>mismo lado equivocado</strong>.
@@ -663,13 +659,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="faq" />
     </section>
 
     <!-- Links -->
     <section class="mb-6">
-      <h2 class="text-h6 font-weight-bold mb-4">Seguir leyendo</h2>
+      <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
       <VRow density="comfortable">
         <VCol v-for="l in enlaces" :key="l.to" cols="12" sm="6" md="4">
           <VBtn :to="localePath(l.to)" variant="tonal" color="primary" block class="justify-start">
@@ -1026,7 +1022,7 @@ useHead(() => ({
   gap: 1.25rem;
 }
 .verdict-h {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.65;
@@ -1038,7 +1034,7 @@ useHead(() => ({
   margin-bottom: 0.5rem;
 }
 .verdict-item p {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   margin: 0;
   opacity: 0.85;
@@ -1065,13 +1061,13 @@ useHead(() => ({
   background: rgba(0, 0, 0, 0.03);
 }
 .tea {
-  font-size: 2.4rem;
+  font-size: var(--cu-font-content);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
 .tea-sub {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   font-weight: 500;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
@@ -1089,7 +1085,7 @@ useHead(() => ({
 }
 
 .breakdown {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .bd-row {
   display: flex;
@@ -1102,10 +1098,10 @@ useHead(() => ({
   white-space: nowrap;
 }
 .bd-row.is-extra {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .bd-row.is-total {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
 }
 .is-pos {
@@ -1117,7 +1113,7 @@ useHead(() => ({
 
 /* Monte Carlo */
 .mc-headline {
-  font-size: 3rem;
+  font-size: var(--cu-font-page);
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.03em;
@@ -1133,7 +1129,7 @@ useHead(() => ({
   padding: 0.55rem 0.75rem;
   background: rgba(255, 255, 255, 0.04);
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .v-theme--light .mc-stat {
   background: rgba(0, 0, 0, 0.03);
@@ -1154,7 +1150,7 @@ useHead(() => ({
   display: flex;
   align-items: center;
   font-weight: 700;
-  font-size: 1.02rem;
+  font-size: var(--cu-font-body);
   margin-bottom: 0.6rem;
 }
 .myth p {
@@ -1184,7 +1180,7 @@ useHead(() => ({
 }
 .ask-q {
   font-weight: 800;
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   margin-bottom: 0.5rem;
 }
 
@@ -1228,7 +1224,7 @@ useHead(() => ({
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .rate-pill.is-zero {
   background: rgba(var(--v-theme-success), 0.16);
@@ -1245,7 +1241,7 @@ useHead(() => ({
 
 .matters-h {
   font-weight: 700;
-  font-size: 1.08rem;
+  font-size: var(--cu-font-lead);
   margin-bottom: 0.6rem;
 }
 

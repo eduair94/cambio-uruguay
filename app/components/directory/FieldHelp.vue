@@ -43,7 +43,7 @@ defineProps<{
   cursor: help;
 }
 .dir-field-help :deep(.v-icon) {
-  font-size: 18px;
+  font-size: 18px; /* glyph */
 }
 .dir-field-help:hover,
 .dir-field-help:focus-visible {

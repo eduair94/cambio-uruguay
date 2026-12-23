@@ -185,7 +185,7 @@ const followers = computed(() => (props.compact ? null : followersLabel(props.it
   display: grid;
   place-items: center;
   color: rgba(var(--v-theme-on-surface), 0.35);
-  font-size: 2.5rem;
+  font-size: 2.5rem; /* glyph */
   font-weight: 800;
 }
 .emp-card--compact .emp-card__photos {
@@ -211,7 +211,7 @@ const followers = computed(() => (props.compact ? null : followersLabel(props.it
 .emp-card--compact .emp-card__name {
   grid-column: 1 / -1;
   min-height: 2.6em;
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
 }
 .emp-card--compact .emp-card__body {
   padding: 12px;

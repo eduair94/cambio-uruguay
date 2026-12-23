@@ -56,9 +56,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
 
           <!-- 1. Cómo llega la plata -->
           <section class="mb-8" aria-labelledby="mecanismo-title">
-            <h2 id="mecanismo-title" class="text-h5 font-weight-bold mb-3">
-              Cómo llega la compensación
-            </h2>
+            <h2 id="mecanismo-title" class="cu-section-title mb-3">Cómo llega la compensación</h2>
             <p class="text-body-1 outage-prose mb-4">
               Las metas de calidad no se miden corte por corte: se miden por semestre y por grupo de
               suministros. Eso explica las dos cosas que más desconciertan —que un apagón largo
@@ -75,9 +73,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
 
           <!-- 2. Lo que no cuenta -->
           <section class="mb-8" aria-labelledby="excluidos-title">
-            <h2 id="excluidos-title" class="text-h5 font-weight-bold mb-3">
-              Los cortes que no cuentan
-            </h2>
+            <h2 id="excluidos-title" class="cu-section-title mb-3">Los cortes que no cuentan</h2>
             <p class="text-body-1 outage-prose mb-4">
               Es la mitad que casi nunca se cuenta, y la que explica por qué después de un temporal
               con media ciudad a oscuras puede no haber compensación. Ojo con la segunda: la fuerza
@@ -105,7 +101,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
 
           <!-- 3. El reclamo que sí se hace -->
           <section class="mb-8" aria-labelledby="reclamo-title">
-            <h2 id="reclamo-title" class="text-h5 font-weight-bold mb-3">
+            <h2 id="reclamo-title" class="cu-section-title mb-3">
               El reclamo que sí se hace, paso por paso
             </h2>
             <p class="text-body-1 outage-prose mb-4">
@@ -139,7 +135,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
 
           <!-- 4. Lo que esta página no publica -->
           <section class="mb-8" aria-labelledby="no-publicado-title">
-            <h2 id="no-publicado-title" class="text-h5 font-weight-bold mb-3">
+            <h2 id="no-publicado-title" class="cu-section-title mb-3">
               Lo que esta página no publica, y por qué
             </h2>
             <p class="text-body-1 outage-prose mb-4">
@@ -167,7 +163,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
 
           <!-- 6. Seguir -->
           <section class="mt-8" aria-labelledby="seguir-title">
-            <h2 id="seguir-title" class="text-h5 font-weight-bold mb-3">Para seguir</h2>
+            <h2 id="seguir-title" class="cu-section-title mb-3">Para seguir</h2>
             <ul class="outage-list">
               <li>
                 A qué organismo va cada problema y con qué plazo:
@@ -342,7 +338,7 @@ useHead({
 }
 .step-basis {
   margin-top: 0.35rem;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   color: rgb(var(--v-theme-on-surface));
   opacity: 0.68;
 }

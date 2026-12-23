@@ -26,7 +26,7 @@
 
     <!-- El cuadro de tarifas -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las tarifas por categoría</h2>
+      <h2 class="cu-section-title mb-2">Las tarifas por categoría</h2>
       <p class="section-intro mb-5">
         El cuadro del MTOP, fila por fila y en el orden de la fuente. Rigen desde la hora cero del
         {{ effectiveFrom }}, incluyen IVA y son <strong>en cada sentido</strong>: una ida y vuelta
@@ -67,7 +67,7 @@
 
     <!-- Calculadora -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto te sale el viaje</h2>
+      <h2 class="cu-section-title mb-2">Cuánto te sale el viaje</h2>
       <p class="section-intro mb-5">
         Elegí la categoría, cuántos peajes cruza tu ruta y si es ida y vuelta. La cuenta es la
         tarifa oficial por la cantidad de pasadas, nada más: esta página no sabe qué peajes cruza
@@ -115,9 +115,7 @@
 
     <!-- Los puestos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        Los {{ TOLL_PLAZAS.length }} puestos que lista el MTOP
-      </h2>
+      <h2 class="cu-section-title mb-2">Los {{ TOLL_PLAZAS.length }} puestos que lista el MTOP</h2>
       <p class="section-intro mb-5">
         Con la ruta, el kilómetro y el concesionario que los opera, tal como los publica el
         ministerio. No se agrega el departamento porque el listado oficial no lo trae y deducirlo
@@ -140,7 +138,7 @@
 
     <!-- Quién no paga -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Quién no paga</h2>
+      <h2 class="cu-section-title mb-2">Quién no paga</h2>
       <p class="section-intro mb-5">
         Las exoneraciones generales valen en cualquier peaje del país y salen de los arts. 19 y 20
         del Reglamento.
@@ -180,7 +178,7 @@
 
     <!-- Bonificaciones -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las bonificaciones</h2>
+      <h2 class="cu-section-title mb-2">Las bonificaciones</h2>
       <p class="section-intro mb-5">
         Todas exigen lo mismo: acogerse al pago anticipado, o sea tener cuenta de Telepeaje. Y no
         son acumulables — en un mismo puesto cada usuario puede tener sólo uno de los beneficios,
@@ -223,9 +221,7 @@
 
     <!-- Multas -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        Evadir sale {{ TOLL_FINE_MULTIPLIER }} veces caro
-      </h2>
+      <h2 class="cu-section-title mb-2">Evadir sale {{ TOLL_FINE_MULTIPLIER }} veces caro</h2>
       <p class="section-intro mb-5">
         No es lo mismo pasar sin pagar que evadir. Lo primero se cobra después por el SUCIVE; lo
         segundo habilita al MTOP a aplicar una multa equivalente a
@@ -262,7 +258,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="TOLL_FAQ" />
     </section>
 
@@ -416,7 +412,7 @@ useHead(() => ({
 
 <style scoped>
 .lead {
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.7;
   max-width: 72ch;
   margin-top: 0;

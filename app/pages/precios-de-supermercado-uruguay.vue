@@ -74,7 +74,7 @@
     <template v-else>
       <!-- Resumen: la respuesta en frases, antes que las tablas -->
       <section v-if="hasSummary" id="resumen" class="cu-gap-below">
-        <h2 class="text-h5 font-weight-bold mb-2">Qué supermercado es más barato</h2>
+        <h2 class="cu-section-title mb-2">Qué supermercado es más barato</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Lectura del {{ summary.dayLabel }}. El nivel de precios compara lo que cobra cada local
           por los artículos de la canasta que declara con la mediana del país de esos mismos
@@ -116,7 +116,7 @@
 
       <!-- Buscador -->
       <section id="buscador" class="cu-gap-below">
-        <h2 class="text-h5 font-weight-bold mb-2">Buscá un producto</h2>
+        <h2 class="cu-section-title mb-2">Buscá un producto</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           {{ articleCount }} artículos con precio mínimo, mediana y máximo del país. La diferencia
           entre el más barato y el más caro del mismo producto llega a
@@ -314,7 +314,7 @@
 
       <!-- Canasta -->
       <section v-if="basket" id="canasta" class="cu-gap-below">
-        <h2 class="text-h5 font-weight-bold mb-2">La canasta, y qué se puede comparar</h2>
+        <h2 class="cu-section-title mb-2">La canasta, y qué se puede comparar</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Una canasta fija de <strong>{{ basket.basketItems }} artículos</strong> fijada el
           {{ preciosDayLabel(basket.basketPinnedAt) }}. Se calcula sólo con precios observados:
@@ -621,7 +621,7 @@
 
       <!-- Método -->
       <section id="metodo" class="cu-gap-below">
-        <h2 class="text-h5 font-weight-bold mb-3">Cómo se mide, y qué se descarta</h2>
+        <h2 class="cu-section-title mb-3">Cómo se mide, y qué se descarta</h2>
         <VRow>
           <VCol v-for="card in methodCards" :key="card.title" cols="12" md="6">
             <VCard variant="outlined" class="pa-4 h-100">
@@ -640,7 +640,7 @@
       />
 
       <section class="mb-4">
-        <h2 class="text-h5 font-weight-bold mb-3">Seguí con el resto del presupuesto</h2>
+        <h2 class="cu-section-title mb-3">Seguí con el resto del presupuesto</h2>
         <VRow>
           <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6" md="4">
             <VCard variant="outlined" class="pa-4 h-100" :to="localePath(link.to)">

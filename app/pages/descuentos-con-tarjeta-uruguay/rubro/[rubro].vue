@@ -73,7 +73,7 @@
     <template v-else-if="data && data.totals.brands">
       <!-- 1. La pregunta del rubro: con qué tarjeta conviene -->
       <section class="mb-8">
-        <h2 class="text-h6 font-weight-bold mb-1">
+        <h2 class="cu-block-title mb-1">
           Qué tarjeta conviene para {{ page.label.toLowerCase() }}
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-3 lead">
@@ -109,7 +109,7 @@
 
       <!-- 2. Qué dice cada emisor, con el texto sin tocar y deduplicado -->
       <section id="emisores-del-rubro" class="mb-8 scroll-anchor">
-        <h2 class="text-h6 font-weight-bold mb-1">
+        <h2 class="cu-block-title mb-1">
           Qué ofrece cada emisor en {{ page.label.toLowerCase() }}
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-3 lead">
@@ -151,7 +151,7 @@
            (components/bankos/BrandDiscountTable.vue). Era una lista de 566 renglones en
            Restaurantes, sin forma de buscar un local ni de quedarse con un emisor. -->
       <section id="marcas-del-rubro" class="mb-8 scroll-anchor">
-        <h2 class="text-h6 font-weight-bold mb-1">{{ page.label }} con descuento en Uruguay</h2>
+        <h2 class="cu-block-title mb-1">{{ page.label }} con descuento en Uruguay</h2>
         <p class="text-body-2 text-medium-emphasis mb-3 lead">
           Buscá un comercio por nombre o por lo que vende, o quedate con los de tu emisor. Cada fila
           dice qué es el local, qué emisores le dan beneficio hoy y en cuántos locales del mapa.
@@ -183,7 +183,7 @@
     />
 
     <section class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-3">Descuentos en otros rubros</h2>
+      <h2 class="cu-block-title mb-3">Descuentos en otros rubros</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="other in siblings"
@@ -199,7 +199,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-3">Descuentos por emisor</h2>
+      <h2 class="cu-block-title mb-3">Descuentos por emisor</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="bank in bankPages"
@@ -215,7 +215,7 @@
     </section>
 
     <section class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguí por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguí por acá</h2>
       <ul class="related">
         <li v-for="link in page.related" :key="link.to">
           <NuxtLink :to="localePath(link.to)">{{ link.label }}</NuxtLink>
@@ -510,6 +510,6 @@ h3 a:focus-visible {
 }
 .related li {
   margin-bottom: 6px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 </style>

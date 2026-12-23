@@ -18,7 +18,7 @@
     </p>
 
     <!-- Calculadora -->
-    <h2 class="text-h6 font-weight-bold mb-2">Calculá tu suplemento estimado</h2>
+    <h2 class="cu-block-title mb-2">Calculá tu suplemento estimado</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       Es una estimación: el BPS considera todos tus ingresos, y esta cuenta sólo cubre la jubilación
       o pensión de origen y un otro ingreso declarado.
@@ -83,7 +83,7 @@
     </VRow>
 
     <!-- ¿Te corresponde? -->
-    <h2 class="text-h6 font-weight-bold mb-2">¿Te corresponde?</h2>
+    <h2 class="cu-block-title mb-2">¿Te corresponde?</h2>
     <ul class="plain-list mb-4">
       <li v-for="e in ELIGIBLE" :key="e">{{ e }}</li>
     </ul>
@@ -99,7 +99,7 @@
     </p>
 
     <!-- Cómo se calcula -->
-    <h2 class="text-h6 font-weight-bold mb-2">Cómo se calcula</h2>
+    <h2 class="cu-block-title mb-2">Cómo se calcula</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       Valor base menos el {{ DEDUCTION_PCT }}&nbsp;% de tus prestaciones previsionales. Estos
       ejemplos salen de la misma fórmula que usa la calculadora, sin otros ingresos.
@@ -124,7 +124,7 @@
     </div>
 
     <!-- Cómo se pide -->
-    <h2 class="text-h6 font-weight-bold mb-4">Cómo se pide</h2>
+    <h2 class="cu-block-title mb-4">Cómo se pide</h2>
     <StepList class="mb-6">
       <StepListItem v-for="(s, i) in APPLY_STEPS" :key="s.title" :n="i + 1" :title="s.title">
         <p class="text-body-2 text-medium-emphasis mb-0">{{ s.detail }}</p>
@@ -132,7 +132,7 @@
     </StepList>
 
     <!-- Referencias 2026 -->
-    <h2 class="text-h6 font-weight-bold mb-2">Referencias 2026</h2>
+    <h2 class="cu-block-title mb-2">Referencias 2026</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <tbody>
@@ -160,7 +160,7 @@
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale esto</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Contrastado contra el BPS. Última lectura: {{ verifiedAt }}.
     </p>
@@ -170,7 +170,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/cuando-me-puedo-jubilar-uruguay')" class="cu-link">
         Cuándo me puedo jubilar
@@ -322,7 +322,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;

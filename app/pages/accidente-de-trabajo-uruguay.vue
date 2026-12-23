@@ -29,7 +29,7 @@
 
     <!-- El artículo que contesta la escena entera -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
-      <h2 class="text-h6 font-weight-bold mb-3">La frase que hay que conocer</h2>
+      <h2 class="cu-block-title mb-3">La frase que hay que conocer</h2>
       <blockquote class="law-quote">
         <p class="law-quote-text">
           “…mantienen el derecho a la indemnización aún cuando el accidente se haya producido
@@ -49,7 +49,7 @@
 
     <!-- Los hechos, con artículo -->
     <section class="mb-6" aria-labelledby="hechos-title">
-      <h2 id="hechos-title" class="text-h6 font-weight-bold mb-3">
+      <h2 id="hechos-title" class="cu-block-title mb-3">
         Lo que dice la ley, artículo por artículo
       </h2>
       <VExpansionPanels variant="accordion">
@@ -78,7 +78,7 @@
 
     <!-- Qué hacer -->
     <section class="mb-6" aria-labelledby="pasos-title">
-      <h2 id="pasos-title" class="text-h6 font-weight-bold mb-1">Qué hacer, y en qué orden</h2>
+      <h2 id="pasos-title" class="cu-block-title mb-1">Qué hacer, y en qué orden</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Los primeros días definen cómo queda registrado el accidente, y eso pesa mucho más adelante
         que cualquier discusión posterior.
@@ -90,9 +90,7 @@
 
     <!-- Mitos -->
     <section class="mb-6" aria-labelledby="mitos-title">
-      <h2 id="mitos-title" class="text-h6 font-weight-bold mb-3">
-        Lo que se dice y lo que dice la ley
-      </h2>
+      <h2 id="mitos-title" class="cu-block-title mb-3">Lo que se dice y lo que dice la ley</h2>
       <div class="myth-grid">
         <VCard v-for="m in ACCIDENT_MYTHS" :key="m.myth" variant="outlined" class="pa-4">
           <p class="myth-claim mb-2">“{{ m.myth }}”</p>
@@ -103,7 +101,7 @@
     </section>
 
     <VCard variant="outlined" class="pa-4">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
+      <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
       <ul class="related">
         <li>
           <NuxtLink :to="localePath('/denunciar-trabajo-en-negro-uruguay')">

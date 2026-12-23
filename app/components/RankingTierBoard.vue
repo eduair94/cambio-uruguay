@@ -85,7 +85,7 @@ function tierStyle(tier: RankingTierId): Record<string, string> {
 .ranking-tier-label {
   display: grid;
   place-items: center;
-  font-size: 2rem;
+  font-size: 2rem; /* glyph */
   font-weight: 950;
   letter-spacing: -0.06em;
 }
@@ -146,7 +146,7 @@ function tierStyle(tier: RankingTierId): Record<string, string> {
 .ranking-tier-name {
   min-width: 0;
   flex: 1;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 700;
   line-height: 1.3;
   /* El nombre va entero, en los renglones que necesite: un corte con puntos suspensivos caía justo
@@ -156,7 +156,7 @@ function tierStyle(tier: RankingTierId): Record<string, string> {
 }
 
 .ranking-tier-score {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
@@ -174,7 +174,7 @@ function tierStyle(tier: RankingTierId): Record<string, string> {
   }
 
   .ranking-tier-label {
-    font-size: 1.55rem;
+    font-size: 1.55rem; /* glyph */
   }
 
   .ranking-tier-content {

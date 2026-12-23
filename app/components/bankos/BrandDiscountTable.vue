@@ -581,7 +581,7 @@ function fmt(n: number): string {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.4;
   font-weight: 400;
 }

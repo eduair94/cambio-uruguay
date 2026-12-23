@@ -32,7 +32,7 @@
 
           <!-- 1. Qué habilita cada edad -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Qué te habilita cada edad</h2>
+            <h2 class="cu-section-title mb-3">Qué te habilita cada edad</h2>
             <p class="text-body-1 teen-prose mb-3">
               La edad mínima para trabajar son 15 años. Antes de esa edad el trabajo está prohibido,
               salvo una excepción que el INAU autoriza caso por caso.
@@ -57,7 +57,7 @@
 
           <!-- 2. El carné -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">El carné de trabajo del INAU</h2>
+            <h2 class="cu-section-title mb-3">El carné de trabajo del INAU</h2>
             <p class="text-body-1 teen-prose mb-3">
               Es gratis y es obligatorio. Un detalle que sorprende a casi todos:
               <strong>primero conseguís el trabajo y después tramitás el carné</strong>, porque
@@ -91,7 +91,7 @@
 
           <!-- 3. Límites de la jornada -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cuánto podés trabajar</h2>
+            <h2 class="cu-section-title mb-3">Cuánto podés trabajar</h2>
             <VTable class="teen-table cu-mobile-cards">
               <thead>
                 <tr>
@@ -110,7 +110,7 @@
 
           <!-- 4. Trabajos prohibidos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Trabajos que no podés hacer</h2>
+            <h2 class="cu-section-title mb-3">Trabajos que no podés hacer</h2>
             <p class="text-body-1 teen-prose mb-3">
               El INAU tiene una lista de trabajos peligrosos prohibidos para adolescentes. Ninguna
               autorización habilita una tarea de esta lista.
@@ -122,7 +122,7 @@
 
           <!-- 5. Formas de ganar dinero -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Formas legales de ganar dinero</h2>
+            <h2 class="cu-section-title mb-3">Formas legales de ganar dinero</h2>
             <div v-for="route in routes" :key="route.title" class="teen-route cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ route.title }}</h3>
               <p class="text-body-2 teen-prose mb-2">{{ route.body }}</p>
@@ -135,7 +135,7 @@
 
           <!-- 6. Consejos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Antes de aceptar un trabajo</h2>
+            <h2 class="cu-section-title mb-3">Antes de aceptar un trabajo</h2>
             <div v-for="tip in tips" :key="tip.title" class="teen-tip cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ tip.title }}</h3>
               <p class="text-body-2 teen-prose mb-0">{{ tip.body }}</p>
@@ -147,13 +147,13 @@
           <AdSlot placement="in-article" class="mb-6" />
           <!-- 7. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
           <!-- 8. Fuentes -->
           <VCard variant="flat" class="cu-panel pa-5 mb-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">
+            <h2 class="cu-block-title mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
@@ -168,7 +168,7 @@
           </VCard>
 
           <VCard variant="flat" class="cu-panel pa-5">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
+            <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
                 :to="localePath('/herramientas/calculadora-sueldo-liquido')"

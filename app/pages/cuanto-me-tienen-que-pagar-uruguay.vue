@@ -17,7 +17,7 @@
 
     <!-- Layers -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Tu mínimo sale de tres capas</h2>
+      <h2 class="cu-section-title mb-2">Tu mínimo sale de tres capas</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Sin entender esto es imposible encontrar el laudo propio, y es donde casi todos se equivocan
         de entrada.
@@ -35,7 +35,7 @@
 
     <!-- Steps -->
     <section id="como-lo-busco" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cómo encontrar el tuyo</h2>
+      <h2 class="cu-section-title mb-2">Cómo encontrar el tuyo</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         No publicamos tablas de laudos a propósito: son decenas de grupos por subgrupos por
         categorías y cambian en cada ronda. Una tabla acá sería dato viejo garantizado. Esto en
@@ -60,7 +60,7 @@
 
     <!-- Groups -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los grupos de industria y comercio</h2>
+      <h2 class="cu-section-title mb-2">Los grupos de industria y comercio</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Los 20 que publica el MTSS bajo «Industria, Comercio y actividades en general». En el sitio
         del MTSS el listado va paginado de a 10, así que si buscás ahí y no encontrás tu rama,
@@ -82,7 +82,7 @@
 
     <!-- Beyond -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El laudo te da más que un número</h2>
+      <h2 class="cu-section-title mb-2">El laudo te da más que un número</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Es habitual que alguien cobre el mínimo correcto y no esté cobrando una prima que su
         convenio le da.
@@ -99,13 +99,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="WAGE_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/guias/salario-minimo-uruguay-cuanto-es')">
           Cuánto es el Salario Mínimo Nacional

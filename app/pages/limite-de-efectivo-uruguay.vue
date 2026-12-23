@@ -25,7 +25,7 @@
 
     <!-- La cuenta, en vivo -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuánto es hoy, en pesos</h2>
+      <h2 class="cu-section-title mb-2">Cuánto es hoy, en pesos</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los topes están escritos en Unidades Indexadas, así que en pesos se mueven todos los meses.
         Con la UI en
@@ -86,7 +86,7 @@
 
     <!-- Los dos quiebres -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Por qué el tope no crece indefinidamente</h2>
+      <h2 class="cu-section-title mb-2">Por qué el tope no crece indefinidamente</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Como se aplica la condición más favorable de las dos, la curva tiene dos quiebres que casi
         nadie menciona. Hasta los 4.000.000 UI de operación manda siempre el tope fijo, porque el
@@ -130,7 +130,7 @@
 
     <!-- Los artículos derogados -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         Si leíste que los autos y las casas tienen su propia regla, está viejo
       </h2>
       <p class="section-intro text-medium-emphasis mb-5">
@@ -155,7 +155,7 @@
 
     <!-- Excepciones -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cuándo el tope no aplica</h2>
+      <h2 class="cu-section-title mb-2">Cuándo el tope no aplica</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El artículo 38 deja fuera las operaciones en las que una de las partes es una entidad
         financiera regulada por el Banco Central. Para este sitio importa una en particular:
@@ -182,7 +182,7 @@
 
     <!-- Multa -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-5">Qué pasa si se incumple</h2>
+      <h2 class="cu-section-title mb-5">Qué pasa si se incumple</h2>
       <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6">
         <div class="cu-formula mb-3">
           <span class="cu-term cu-term-law">25&nbsp;% del monto mal pagado</span>
@@ -213,7 +213,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-5">Preguntas frecuentes</h2>
       <FaqPanels :items="CASH_LIMIT_FAQ" />
     </section>
 
@@ -420,7 +420,7 @@ useHead(() => ({
 }
 
 .calc-label {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
 }
 .calc-grid {
@@ -435,12 +435,12 @@ useHead(() => ({
   background: rgba(var(--v-theme-on-surface), 0.05);
 }
 .calc-cell__label {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   opacity: 0.75;
   margin-top: 0;
 }
 .calc-cell__value {
-  font-size: 1.35rem;
+  font-size: var(--cu-font-stat);
   font-weight: 700;
   margin-top: 0;
 }

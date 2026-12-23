@@ -121,7 +121,7 @@ const rows = computed(() => [
 .sale-comparison > p {
   margin: 0;
   padding: 16px 20px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .sale-comparison__scroll {
   overflow: auto;

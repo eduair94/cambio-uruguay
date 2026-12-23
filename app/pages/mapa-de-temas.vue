@@ -70,7 +70,7 @@
 
     <!-- MAP -->
     <section class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-1 mapa-section-title">
+      <h2 class="cu-block-title mb-1 mapa-section-title">
         <VIcon start size="small" color="primary">mdi-map-marker-radius-outline</VIcon>
         El mapa de la conversación
       </h2>
@@ -222,7 +222,7 @@
 
     <!-- RANKING -->
     <section class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-1 mapa-section-title">
+      <h2 class="cu-block-title mb-1 mapa-section-title">
         <VIcon start size="small" color="primary">mdi-sort-variant</VIcon>
         Ranking por consultas de los últimos 90 días
       </h2>
@@ -247,7 +247,7 @@
 
     <!-- COVERAGE -->
     <section class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-1 mapa-section-title">
+      <h2 class="cu-block-title mb-1 mapa-section-title">
         <VIcon start size="small" color="primary">mdi-scale-balance</VIcon>
         Demanda vs. nuestra cobertura
       </h2>
@@ -304,7 +304,7 @@
 
     <!-- AI NARRATIVE -->
     <section class="mb-8">
-      <h2 class="text-h6 font-weight-bold mb-1 mapa-section-title">
+      <h2 class="cu-block-title mb-1 mapa-section-title">
         <VIcon start size="small" color="primary">mdi-lightbulb-on-outline</VIcon>
         El análisis de la IA
       </h2>
@@ -378,7 +378,7 @@
 
     <!-- TOPIC GRID -->
     <section class="mb-6">
-      <h2 class="text-h6 font-weight-bold mb-1 mapa-section-title">
+      <h2 class="cu-block-title mb-1 mapa-section-title">
         <VIcon start size="small" color="primary">mdi-shape-outline</VIcon>
         Explorá los {{ TOPIC_DEFS.length }} temas
       </h2>
@@ -723,7 +723,7 @@ useHead(() => ({
 }
 .mapa-eyebrow {
   font-family: 'SFMono-Regular', ui-monospace, 'Cascadia Code', Consolas, monospace;
-  font-size: 11px;
+  font-size: var(--cu-font-label);
   letter-spacing: 0.18em;
   color: rgba(255, 255, 255, 0.62);
   font-weight: 600;
@@ -734,7 +734,7 @@ useHead(() => ({
 }
 .mapa-stamp {
   font-family: 'SFMono-Regular', ui-monospace, 'Cascadia Code', Consolas, monospace;
-  font-size: 11.5px !important;
+  font-size: var(--cu-font-label) !important;
   color: #fff !important;
 }
 
@@ -742,7 +742,7 @@ useHead(() => ({
 .kpi-value {
   font-family: 'SFMono-Regular', ui-monospace, 'Cascadia Code', Consolas, monospace;
   font-variant-numeric: tabular-nums;
-  font-size: 34px;
+  font-size: var(--cu-font-content);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -754,7 +754,7 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.35);
 }
 .kpi-label {
-  font-size: 12.5px;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), 0.6);
   margin-top: 8px;
 }
@@ -789,25 +789,25 @@ useHead(() => ({
 }
 .ds-k {
   font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
-  font-size: 10px;
+  font-size: var(--cu-font-label);
   letter-spacing: 0.12em;
   color: rgba(var(--v-theme-on-surface), 0.64);
 }
 .ds-v {
   font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
   font-variant-numeric: tabular-nums;
-  font-size: 21px;
+  font-size: var(--cu-font-title);
   font-weight: 600;
   margin-top: 2px;
 }
 .detail-insight {
-  font-size: 13.5px;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   color: rgba(var(--v-theme-on-surface), 0.82);
 }
 .ai-tag {
   font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
-  font-size: 9.5px;
+  font-size: var(--cu-font-label);
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: rgb(var(--v-theme-link));
@@ -828,7 +828,7 @@ useHead(() => ({
   justify-content: center;
   height: 100%;
   min-height: 220px;
-  font-size: 13.5px;
+  font-size: var(--cu-font-list);
   padding: 20px;
 }
 
@@ -877,7 +877,7 @@ useHead(() => ({
 }
 .ai-gemtag {
   font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
-  font-size: 11px;
+  font-size: var(--cu-font-label);
   letter-spacing: 0.1em;
   color: rgb(var(--v-theme-link));
   font-weight: 600;
@@ -886,7 +886,7 @@ useHead(() => ({
   gap: 8px;
 }
 .ai-para {
-  font-size: 15.5px;
+  font-size: var(--cu-font-secondary);
   line-height: 1.68;
   color: rgba(var(--v-theme-on-surface), 0.85);
   max-width: 72ch;
@@ -908,14 +908,14 @@ useHead(() => ({
   border-color: rgba(245, 165, 36, 0.5);
 }
 .opp-clear {
-  font-size: 12.5px;
+  font-size: var(--cu-font-meta);
   line-height: 1.6;
   color: rgba(var(--v-theme-on-surface), 0.65);
   border-color: rgba(52, 211, 153, 0.35);
   padding: 13px 14px;
 }
 .opp-h {
-  font-size: 13.5px;
+  font-size: var(--cu-font-list);
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -923,7 +923,7 @@ useHead(() => ({
   gap: 8px;
 }
 .opp-b {
-  font-size: 12.5px;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), 0.6);
   margin-top: 6px;
   line-height: 1.5;
@@ -936,12 +936,12 @@ useHead(() => ({
 }
 .src-k {
   font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
-  font-size: 10px;
+  font-size: var(--cu-font-label);
   letter-spacing: 0.13em;
   color: rgba(var(--v-theme-on-surface), 0.64);
 }
 .src-chip {
-  font-size: 12px;
+  font-size: var(--cu-font-label);
   background: var(--cu-panel-fill);
   border: 1px solid rgba(var(--v-border-color), 0.1);
   border-radius: 8px;

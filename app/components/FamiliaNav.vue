@@ -265,7 +265,7 @@ function trackClick(destination: string, placement: string) {
 }
 .familia-nav__grupo-titulo {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   font-weight: 600;
 }
 .familia-nav__link {
@@ -368,7 +368,7 @@ function trackClick(destination: string, placement: string) {
   padding: 14px 14px 6px;
   border-top: 1px solid rgba(var(--v-border-color), 0.15);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   font-weight: 600;
   line-height: 1.3;
 }
@@ -382,7 +382,7 @@ function trackClick(destination: string, placement: string) {
   min-height: 48px;
   padding: 10px 14px;
   color: rgb(var(--v-theme-link));
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
   font-weight: 500;
   line-height: 1.35;
   text-decoration: none;

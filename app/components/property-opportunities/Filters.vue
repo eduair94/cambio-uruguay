@@ -13,7 +13,9 @@
       @submit.prevent="submit"
     >
       <header :class="{ 'cu-dialog-tone': mobile }">
-        <h2 id="opportunity-filters-title" ref="heading" tabindex="-1">{{ t('filters') }}</h2>
+        <h2 id="opportunity-filters-title" ref="heading" tabindex="-1" class="cu-block-title">
+          {{ t('filters') }}
+        </h2>
         <VBtn
           v-if="mobile"
           icon="mdi-close"
@@ -304,7 +306,6 @@ header {
 }
 h2 {
   margin: 0;
-  font-size: 1.15rem;
 }
 .opportunity-filters__scroll {
   flex: 1 1 auto;
@@ -344,7 +345,7 @@ h2 {
 .opportunity-filters__selected {
   display: block;
   margin-top: 4px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   font-weight: 400;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -363,7 +364,7 @@ h2 {
 }
 .opportunity-filters__error {
   margin: -8px 0 0;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   color: var(--cu-error-ink);
 }
 footer {
@@ -381,9 +382,9 @@ footer :deep(.v-btn) {
 .opportunity-filters :deep(input),
 .opportunity-filters :deep(.v-select__selection),
 .opportunity-filters :deep(.v-autocomplete__selection) {
-  font-size: 16px;
+  font-size: var(--cu-font-body);
 }
 .opportunity-filters :deep(.v-field-label:not(.v-field-label--floating)) {
-  font-size: 14px;
+  font-size: var(--cu-font-list);
 }
 </style>

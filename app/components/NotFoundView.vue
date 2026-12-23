@@ -238,7 +238,7 @@ onMounted(() => {
 .nf__code {
   margin: 0 0 var(--cu-space-2);
   color: var(--cu-primary-ink);
-  font-size: clamp(4.5rem, 16vw, 7.5rem);
+  font-size: clamp(4.5rem, 16vw, 7.5rem); /* glyph */
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;

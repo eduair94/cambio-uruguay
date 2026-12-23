@@ -195,7 +195,7 @@ const renderedInsight = computed(() => {
   font-size: 1.25rem;
 }
 .ai-insight-content :deep(h3) {
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
 }
 .ai-insight-content :deep(h4) {
   font-size: 1rem;
@@ -233,7 +233,7 @@ const renderedInsight = computed(() => {
 .ai-insight-content :deep(table) {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   margin: 0.5rem 0;
   overflow-x: auto;
   display: block;
@@ -274,7 +274,7 @@ const renderedInsight = computed(() => {
   background: rgba(255, 255, 255, 0.08);
   padding: 0.15rem 0.35rem;
   border-radius: 4px;
-  font-size: 0.85em;
+  font-size: var(--cu-font-list);
 }
 
 .ai-insight-content :deep(pre) {

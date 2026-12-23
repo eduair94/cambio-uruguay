@@ -30,7 +30,7 @@
 
           <!-- 1. Cuál de los dos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Apostilla o legalización: cuál te toca</h2>
+            <h2 class="cu-section-title mb-3">Apostilla o legalización: cuál te toca</h2>
             <p class="text-body-1 apo-prose mb-4">
               No lo elegís vos. Lo decide el país donde vas a presentar el documento: si ratificó el
               Convenio sobre la Apostilla va apostilla, y si no lo ratificó va legalización y
@@ -63,9 +63,7 @@
 
           <!-- 2. El corazón de la página: el paso previo -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
-              Qué paso va antes, según quién firmó tu documento
-            </h2>
+            <h2 class="cu-section-title mb-3">Qué paso va antes, según quién firmó tu documento</h2>
             <p class="text-body-1 apo-prose mb-4">
               Esta es la parte que nadie pone junta, y la que decide cuánto vas a terminar pagando.
               Cancillería sólo apostilla firmas que ya están registradas ante ella: todo lo demás
@@ -146,7 +144,7 @@
 
           <!-- 4. Cómo se hace -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cómo se tramita</h2>
+            <h2 class="cu-section-title mb-3">Cómo se tramita</h2>
             <StepList :steps="etapas.map(etapa => ({ title: etapa.title, text: etapa.body }))" />
             <p class="text-body-2 apo-prose apo-note">
               Se atiende en {{ contacto.direccion }}. {{ contacto.horario }}. Consultas al
@@ -158,7 +156,7 @@
 
           <!-- 5. Exoneraciones -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Los casos que no se pagan</h2>
+            <h2 class="cu-section-title mb-3">Los casos que no se pagan</h2>
             <p class="text-body-1 apo-prose mb-4">
               La ficha del MRREE lista cuatro exoneraciones. Ninguna se pide en el formulario: como
               el sistema habilita la agenda recién después del pago, hay que comunicarlas antes al
@@ -174,13 +172,13 @@
           <AdSlot placement="in-article" class="mb-6" />
           <!-- 6. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
           <!-- 7. Lo que no contestamos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Lo que esta página no contesta</h2>
+            <h2 class="cu-section-title mb-3">Lo que esta página no contesta</h2>
             <p class="text-body-1 apo-prose mb-4">
               Son preguntas reales que las fichas oficiales no responden. Preferimos decir que no
               las sabemos antes que copiar un número de un blog.
@@ -193,7 +191,7 @@
 
           <!-- 8. Seguir por acá -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Seguir por acá</h2>
+            <h2 class="cu-section-title mb-3">Seguir por acá</h2>
             <ul class="apo-list">
               <li>
                 <NuxtLink :to="localePath('/cuanto-sale-la-partida-de-nacimiento-uruguay')">

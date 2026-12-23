@@ -23,7 +23,7 @@
 
     <!-- Calculator -->
     <section class="mb-8" aria-label="Calculadora: tasa hoy vs. tasa 2027">
-      <h2 class="section-heading mb-4">Tu caso: tasa hoy vs. tasa 2027</h2>
+      <h2 class="cu-block-title mb-4">Tu caso: tasa hoy vs. tasa 2027</h2>
 
       <VCard variant="flat" class="calc pa-4 pa-sm-6">
         <div class="text-overline text-medium-emphasis mb-2">Propulsión</div>
@@ -101,7 +101,7 @@
 
     <!-- The full matrix -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">La matriz completa del Decreto 147/026</h2>
+      <h2 class="cu-block-title mb-1">La matriz completa del Decreto 147/026</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Ningún medio uruguayo publicó esta tabla entera. Son tres tramos de valor en aduana, y en
         cada uno la tasa depende de si el vehículo es eléctrico puro o híbrido, y de la subcategoría
@@ -142,7 +142,7 @@
 
     <!-- Comparison with today -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Lo vigente hoy, y el hallazgo</h2>
+      <h2 class="cu-block-title mb-1">Lo vigente hoy, y el hallazgo</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Hasta el 31/12/2026 rige el Decreto 390/021, que NO distingue por valor en aduana: es una
         sola tabla para todos.
@@ -183,7 +183,7 @@
 
     <!-- Definitions -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Qué subcategoría de híbrido tenés</h2>
+      <h2 class="cu-block-title mb-1">Qué subcategoría de híbrido tenés</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Decreto 96/990, art. 35. Es lo que decide qué columna de la matriz te toca.
       </p>
@@ -207,7 +207,7 @@
          docs/seo/adsense-growth-loop.md, decimotercera iteración). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <section class="mb-8">
-      <h2 class="section-heading mb-3">Por qué "9 % de IMESI" no es "el auto sube 9 %"</h2>
+      <h2 class="cu-block-title mb-3">Por qué "9 % de IMESI" no es "el auto sube 9 %"</h2>
       <VCard variant="flat" class="practica pa-5">
         <ul class="practica-list mb-0">
           <li>
@@ -245,7 +245,7 @@
 
     <!-- Customs value vs. sticker price -->
     <section class="mb-8">
-      <h2 class="section-heading mb-3">Valor en aduana vs. precio de vidriera</h2>
+      <h2 class="cu-block-title mb-3">Valor en aduana vs. precio de vidriera</h2>
       <VCard variant="flat" class="practica pa-5">
         <p class="text-body-2 mb-3">
           El decreto habla siempre de "valor en aduana en ocasión de la importación", nunca de
@@ -269,7 +269,7 @@
 
     <!-- The window until 31/12/2026 and the honest gap -->
     <section class="mb-8">
-      <h2 class="section-heading mb-3">
+      <h2 class="cu-block-title mb-3">
         La ventana hasta el 31/12/2026 (y lo que no está resuelto)
       </h2>
       <VCard variant="flat" class="practica pa-5">
@@ -309,7 +309,7 @@
 
     <!-- How many cars this reaches -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Cuánto alcanza este cambio</h2>
+      <h2 class="cu-block-title mb-1">Cuánto alcanza este cambio</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Dos funcionarios dieron cifras que no coinciden porque miden universos distintos. Ninguno
         publicó el dataset detrás.
@@ -356,7 +356,7 @@
 
     <!-- What the decree doesn't touch -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Lo que este decreto no toca</h2>
+      <h2 class="cu-block-title mb-1">Lo que este decreto no toca</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Dos beneficios de los eléctricos siguen intactos. Los dos números de abajo
         <strong>no se reverificaron en esta pasada</strong> contra su fuente primaria: se citan tal
@@ -389,7 +389,7 @@
 
     <!-- What to ask, and where to keep reading -->
     <section class="mb-8">
-      <h2 class="section-heading mb-3">Qué preguntar antes de firmar</h2>
+      <h2 class="cu-block-title mb-3">Qué preguntar antes de firmar</h2>
       <VCard variant="flat" class="practica pa-5 mb-4">
         <ul class="practica-list mb-0">
           <li>
@@ -437,7 +437,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="sources-card pa-5 mb-6">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
@@ -647,10 +647,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-}
 .calc,
 .practica,
 .sources-card,
@@ -664,7 +660,7 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 /* Las matrices son VTable con tarjetas en el teléfono (responsive-tables.css). Los encabezados

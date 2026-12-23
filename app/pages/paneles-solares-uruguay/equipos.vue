@@ -121,7 +121,7 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
           @clear="clear"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
-          <h2 id="sol-eq-resultados" class="text-title-large my-0" data-testid="solar-eq-count">
+          <h2 id="sol-eq-resultados" class="cu-block-title my-0" data-testid="solar-eq-count">
             {{ payload.total.toLocaleString('es-UY') }}
             {{ payload.total === 1 ? 'aviso' : 'avisos' }}
           </h2>

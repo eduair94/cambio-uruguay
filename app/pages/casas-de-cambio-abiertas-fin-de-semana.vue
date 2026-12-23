@@ -46,7 +46,7 @@
 
             <section class="cu-gap-below">
               <div class="d-flex align-center flex-wrap ga-2 mb-1">
-                <h2 class="text-h5 font-weight-bold mb-0">Abiertas los sábados</h2>
+                <h2 class="cu-section-title mb-0">Abiertas los sábados</h2>
                 <VChip size="x-small" variant="tonal" color="primary">{{ saturdayCount }}</VChip>
               </div>
               <p class="text-body-2 text-medium-emphasis mb-4">
@@ -86,7 +86,7 @@
 
             <section class="cu-gap-below">
               <div class="d-flex align-center flex-wrap ga-2 mb-1">
-                <h2 class="text-h5 font-weight-bold mb-0">Abiertas los domingos</h2>
+                <h2 class="cu-section-title mb-0">Abiertas los domingos</h2>
                 <VChip size="x-small" variant="tonal" color="primary">{{ sundayCount }}</VChip>
               </div>
               <p v-if="sundayTopLabel" class="text-body-2 text-medium-emphasis mb-4">
@@ -117,7 +117,7 @@
             </section>
 
             <VCard variant="flat" class="cu-panel pa-5 mb-6">
-              <h2 class="text-subtitle-1 font-weight-bold mb-3">Qué mirar antes de ir</h2>
+              <h2 class="cu-block-title mb-3">Qué mirar antes de ir</h2>
               <ul class="weekend-list">
                 <li v-if="commonClose">
                   El sábado suele ser media jornada: el cierre más repetido es a las
@@ -154,7 +154,7 @@
             </VCard>
 
             <VCard variant="flat" class="cu-panel pa-5">
-              <h2 class="text-subtitle-2 font-weight-bold mb-2">
+              <h2 class="cu-block-title mb-2">
                 <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
                 Fuente
               </h2>
@@ -365,11 +365,11 @@ useHead(() => ({
 .weekend-note {
   margin-top: 0;
   line-height: 1.7;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .weekend-link {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .weekend-tile {
@@ -390,7 +390,7 @@ useHead(() => ({
   font-size: 0.95rem;
 }
 .weekend-tile-address {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.4;
   color: rgba(var(--v-theme-on-surface), 0.78);
 }
@@ -400,7 +400,7 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.66);
 }
 .weekend-tile-sunday {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 600;
   color: var(--cu-primary-ink);
 }
@@ -412,13 +412,13 @@ useHead(() => ({
 .weekend-list li {
   margin-top: 0.6rem;
   line-height: 1.7;
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
 }
 
 .sources-list {
   margin-top: 0.25rem;
   padding-left: 1.1rem;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
 }
 .sources-list li {
   margin-top: 0.35rem;

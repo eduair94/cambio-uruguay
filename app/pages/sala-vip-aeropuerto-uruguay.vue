@@ -52,7 +52,7 @@
     <VCard variant="flat" class="answer-card pa-4 pa-sm-5 mb-5">
       <div class="d-flex align-center ga-2 mb-3">
         <VIcon size="20" color="primary">mdi-lightbulb-on-outline</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">La respuesta corta</h2>
+        <h2 class="cu-block-title mb-0">La respuesta corta</h2>
       </div>
       <ul class="answer-list">
         <li>
@@ -105,7 +105,7 @@
     <VCard id="calculadora" variant="flat" class="calc-card pa-4 pa-sm-5 mb-5">
       <div class="d-flex align-center ga-2 mb-1">
         <VIcon size="20" color="primary">mdi-calculator-variant-outline</VIcon>
-        <h2 class="text-h6 font-weight-bold mb-0">¿Qué te conviene según cuánto viajás?</h2>
+        <h2 class="cu-block-title mb-0">¿Qué te conviene según cuánto viajás?</h2>
       </div>
       <p class="text-caption text-medium-emphasis mb-4">
         Contá solo las veces por año que <em>realmente</em> usarías la sala, y cuántos adultos
@@ -197,7 +197,7 @@
 
     <!-- ── Cards by issuer ── -->
     <section id="tarjetas" class="mb-6">
-      <h2 class="section-title">Qué da cada tarjeta uruguaya</h2>
+      <h2 class="cu-block-title section-title">Qué da cada tarjeta uruguaya</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Ordenadas por accesos sin costo. “Compartido” significa que titular y adicionales sacan de
         la misma bolsa; “cada uno” que la cuenta se repite por tarjetahabiente. Esa distinción vale
@@ -291,7 +291,9 @@
 
     <!-- ── Without a card ── -->
     <section id="sin-tarjeta" class="mb-6">
-      <h2 class="section-title">Sin tarjeta premium: comprar, asociarse o canjear</h2>
+      <h2 class="cu-block-title section-title">
+        Sin tarjeta premium: comprar, asociarse o canjear
+      </h2>
       <VRow density="compact">
         <VCol v-for="route in nonCardRoutes" :key="route.id" cols="12" md="6">
           <VCard variant="outlined" class="pa-4 h-100">
@@ -334,7 +336,7 @@
 
     <!-- ── The lounges ── -->
     <section id="salas" class="mb-6">
-      <h2 class="section-title">Las tres salas</h2>
+      <h2 class="cu-block-title section-title">Las tres salas</h2>
       <VRow density="compact">
         <VCol v-for="lounge in LOUNGES" :key="lounge.id" cols="12" md="4">
           <VCard variant="outlined" class="pa-4 h-100">
@@ -412,7 +414,7 @@
 
     <!-- ── FAQ ── -->
     <section id="faq" class="mb-6">
-      <h2 class="section-title">Preguntas frecuentes</h2>
+      <h2 class="cu-block-title section-title">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="(faq, i) in FAQS" :key="i" :value="`faq-${i}`">
           <VExpansionPanelTitle>
@@ -427,7 +429,7 @@
 
     <!-- ── Sources ── -->
     <VCard variant="flat" class="sources-card pa-4 pa-sm-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon size="20" class="mr-1">mdi-link-variant</VIcon>
         Fuentes
       </h2>
@@ -705,7 +707,7 @@ useHead(() => ({
 }
 .hero-title-accent {
   display: block;
-  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  font-size: var(--cu-font-lead);
   font-weight: 600;
   color: #bfe6ff;
   margin-top: 0.5rem;
@@ -713,7 +715,7 @@ useHead(() => ({
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.88);
-  font-size: 0.98rem;
+  font-size: var(--cu-font-body);
   line-height: 1.6;
   max-width: 62ch;
   margin-bottom: 0.75rem;
@@ -732,7 +734,7 @@ useHead(() => ({
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 999px;
   padding: 0.35rem 0.85rem;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
 }
 
 /* Cards */
@@ -755,16 +757,14 @@ useHead(() => ({
 }
 .sources-list li {
   margin-bottom: 0.35rem;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .section-title {
-  font-size: 1.15rem;
-  font-weight: 800;
   margin-bottom: 0.5rem;
 }
 .price-tag {
   font-weight: 800;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   white-space: nowrap;
 }
 /* Las filas y celdas las dibuja DataTableTools, sin el atributo de este scope: el selector entero

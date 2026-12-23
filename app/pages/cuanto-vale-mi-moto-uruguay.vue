@@ -204,7 +204,7 @@
           />
 
           <section class="mt-8" data-testid="moto-val-similar">
-            <h2 class="text-h6 font-weight-bold mb-1">Los avisos más parecidos</h2>
+            <h2 class="cu-block-title mb-1">Los avisos más parecidos</h2>
             <p class="text-body-2 text-medium-emphasis mb-3">
               Sin deuda, choque ni problemas de papeles declarados. Al lado de cada precio, lo que
               equivale con tu año y tus kilómetros.
@@ -267,7 +267,7 @@
     </VRow>
 
     <section class="cu-gap-above">
-      <h2 class="text-h5 font-weight-bold mb-3">Cómo se calcula</h2>
+      <h2 class="cu-section-title mb-3">Cómo se calcula</h2>
       <ul class="text-body-1 pl-5">
         <li>
           Primero se buscan los avisos vigentes del <strong>mismo modelo</strong>, de un año de

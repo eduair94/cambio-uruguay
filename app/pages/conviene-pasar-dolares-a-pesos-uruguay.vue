@@ -97,7 +97,7 @@
       <div class="trip-stations">
         <article class="station">
           <div class="station-art art-vender" aria-hidden="true" />
-          <h2 class="station-label">Vendés dólares</h2>
+          <h2 class="cu-eyebrow station-label">Vendés dólares</h2>
           <p class="station-figure">{{ noQuote ? '—' : uyu(r.pesosStart) }}</p>
           <p class="station-meta">
             {{
@@ -110,7 +110,7 @@
 
         <article class="station">
           <div class="station-art art-rinde" aria-hidden="true" />
-          <h2 class="station-label">Rinden {{ monthLabel(months, true) }}</h2>
+          <h2 class="cu-eyebrow station-label">Rinden {{ monthLabel(months, true) }}</h2>
           <p class="station-figure">{{ noQuote ? '—' : uyu(r.pesosEnd) }}</p>
           <p class="station-meta">
             <template v-if="!noQuote">+ {{ uyu(r.interestUyu) }} · </template>{{ rateNote }}
@@ -121,7 +121,7 @@
 
         <article class="station">
           <div class="station-art art-volver" aria-hidden="true" />
-          <h2 class="station-label">Volvés a dólares</h2>
+          <h2 class="cu-eyebrow station-label">Volvés a dólares</h2>
           <p class="station-figure">{{ noQuote ? '—' : usdFmt(r.usdEnd) }}</p>
           <p class="station-meta">
             {{ noQuote ? 'sin cotización de hoy' : sellMeta }}
@@ -163,7 +163,9 @@
 
         <!-- Escenario del dólar -->
         <section class="scenario" aria-labelledby="scenario-h">
-          <h2 id="scenario-h" class="scenario-title">¿Y si el dólar se mueve hasta que vuelvas?</h2>
+          <h2 id="scenario-h" class="cu-block-title scenario-title">
+            ¿Y si el dólar se mueve hasta que vuelvas?
+          </h2>
           <VChipGroup v-model="move" column selected-class="chip-on" class="scenario-chips">
             <VChip v-for="m in MOVE_OPTIONS" :key="m" :value="m" variant="outlined">
               {{ m === 0 ? 'Queda igual' : moveLabel(m, true) }}
@@ -1090,9 +1092,6 @@ useHead(() => ({
 }
 
 .scenario-title {
-  font-size: 1.25rem;
-  font-weight: 500;
-  line-height: 1.6;
   margin: 0 0 8px;
 }
 
@@ -1134,8 +1133,10 @@ useHead(() => ({
 
 /* ── Secciones ── */
 .section-title {
-  letter-spacing: -0.01em;
   margin: 0 0 8px;
+}
+.faq > .section-title {
+  margin-bottom: 16px;
 }
 
 .section-lead {

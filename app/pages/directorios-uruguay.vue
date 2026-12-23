@@ -32,7 +32,7 @@ directorios está vacío de verdad y un cero diría algo falso sobre él.
       class="familia cu-gap-below"
       :aria-labelledby="`familia-${group.familia}`"
     >
-      <h2 :id="`familia-${group.familia}`" class="text-h6 font-weight-bold mb-4">
+      <h2 :id="`familia-${group.familia}`" class="cu-block-title mb-4">
         {{ group.label }}
       </h2>
       <p v-if="group.compartidos.length" class="familia__analisis" data-testid="familia-analisis">
@@ -99,7 +99,7 @@ directorios está vacío de verdad y un cero diría algo falso sobre él.
     </section>
 
     <section class="como-leer" aria-labelledby="como-leer">
-      <h2 id="como-leer" class="text-h6 font-weight-bold mb-3">Cómo leer las cifras</h2>
+      <h2 id="como-leer" class="cu-block-title mb-3">Cómo leer las cifras</h2>
       <p class="text-body-2 lead mb-2">
         Hay dos tipos de directorio. Los que <strong>relevamos</strong> se recalculan solos, casi
         todos una vez por día: la fecha es la de la última lectura. Los que
@@ -298,7 +298,7 @@ useHead(() => ({
 }
 .directorio-card__title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -311,15 +311,15 @@ useHead(() => ({
 }
 .directorio-card__what {
   margin: 0 !important;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   opacity: 0.85;
 }
 .directorio-card__cifra {
   margin: auto 0 0 !important;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .directorio-card__cifra strong {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .directorio-card__asof {
   opacity: 0.7;
@@ -350,7 +350,7 @@ useHead(() => ({
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .como-leer {
   padding-top: 24px;

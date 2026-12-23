@@ -36,7 +36,7 @@
       </section>
 
       <section v-else-if="!ordered.length" class="eq-lista__empty" aria-labelledby="vacia-title">
-        <h2 id="vacia-title" class="text-h6 mb-2">Todavía no guardaste nada</h2>
+        <h2 id="vacia-title" class="cu-block-title mb-2">Todavía no guardaste nada</h2>
         <p class="text-body-1 mb-4">
           Desde cualquier aviso del buscador, «Agregar a mi lista» lo trae acá. Empezá por lo que la
           casa no puede esperar: heladera, colchón, cocina, calefón.
@@ -53,7 +53,7 @@
 
       <template v-else>
         <section class="eq-lista__summary" aria-labelledby="total-title">
-          <h2 id="total-title" class="eq-lista__total">
+          <h2 id="total-title" class="cu-block-title eq-lista__total">
             <span class="eq-lista__total-label">Total</span>
             <span class="eq-lista__total-value">{{ equiparMoneyNbsp(total) }}</span>
             <span v-if="usd" class="eq-lista__total-usd">≈ US$&nbsp;{{ usd }}</span>
@@ -102,7 +102,7 @@
           aria-labelledby="faltan-title"
           data-testid="equipar-lista-faltantes"
         >
-          <h2 id="faltan-title" class="text-h6 mb-1">
+          <h2 id="faltan-title" class="cu-block-title mb-1">
             Sin esto la casa no funciona, y todavía falta
           </h2>
           <p class="text-body-2 mb-2">
@@ -122,7 +122,7 @@
         </section>
 
         <section aria-labelledby="lineas-title">
-          <h2 id="lineas-title" class="text-h6 mb-3">Lo que guardaste</h2>
+          <h2 id="lineas-title" class="cu-block-title mb-3">Lo que guardaste</h2>
           <ol class="eq-lista__lines cu-list-reset">
             <li
               v-for="line in ordered"
@@ -202,7 +202,7 @@
     </ClientOnly>
 
     <section class="cu-gap-above" aria-labelledby="como-title">
-      <h2 id="como-title" class="text-h5 mb-3">Cómo funciona</h2>
+      <h2 id="como-title" class="cu-section-title mb-3">Cómo funciona</h2>
       <ul class="text-body-1 pl-5">
         <li>
           La lista se guarda en tu navegador (hasta {{ EQUIPAR_LISTA_MAX }} avisos). Si borrás los

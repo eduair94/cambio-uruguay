@@ -168,7 +168,7 @@
           >
             <header class="housing-card__head">
               <div>
-                <h2 class="text-h6 font-weight-bold mb-0">{{ index + 1 }}. {{ result.name }}</h2>
+                <h2 class="cu-block-title mb-0">{{ index + 1 }}. {{ result.name }}</h2>
                 <p class="text-body-2 text-medium-emphasis mb-0">
                   {{ bedroomsText }} · {{ query.department }}
                   <template v-if="result.official && foldName(result.official) !== result.id">
@@ -340,7 +340,7 @@
     </VRow>
 
     <section class="cu-gap-above">
-      <h2 class="text-h5 font-weight-bold mb-3">Antes de firmar</h2>
+      <h2 class="cu-section-title mb-3">Antes de firmar</h2>
       <ol class="housing-checklist pl-5">
         <li v-for="item in HOUSING_ADVISOR_CHECKLIST" :key="item.title" class="mb-3">
           <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ item.title }}</h3>
@@ -362,7 +362,7 @@
     </section>
 
     <section class="cu-gap-above">
-      <h2 class="text-h5 font-weight-bold mb-3">Cómo se calcula</h2>
+      <h2 class="cu-section-title mb-3">Cómo se calcula</h2>
       <ul class="housing-method text-body-1 pl-5 mb-4">
         <li>
           <strong>Los precios.</strong> Para cada barrio, la mediana de lo que se pide por

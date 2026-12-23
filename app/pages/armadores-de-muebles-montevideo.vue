@@ -113,7 +113,9 @@ el teléfono.
       </div>
 
       <div class="am-results-head">
-        <h2 id="am-directorio-title" class="am-results-title">Directorio de armadores</h2>
+        <h2 id="am-directorio-title" class="cu-block-title am-results-title">
+          Directorio de armadores
+        </h2>
         <p v-if="payload" class="am-count" aria-live="polite">
           <strong>{{ resultCount }}</strong> {{ resultsLabel }}
         </p>
@@ -725,9 +727,6 @@ useHead(() => ({
 }
 .am-results-title {
   margin-bottom: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.4;
 }
 .am-count {
   margin-bottom: 0;

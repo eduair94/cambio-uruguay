@@ -1151,7 +1151,7 @@
     <BankosCategoryBoard :categories="hub.categories" />
 
     <section v-if="hub.topBrands.length" class="mt-8">
-      <h2 class="text-h6 font-weight-bold mb-1">Marcas con descuento en Uruguay</h2>
+      <h2 class="cu-block-title mb-1">Marcas con descuento en Uruguay</h2>
       <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 70ch">
         Las cadenas con más locales del catálogo. Cada una abre su página: qué emisor da el
         beneficio, si aplica con débito y el mapa de sus locales.
@@ -3388,7 +3388,7 @@ html[data-cu-bankos-cards] .results-empty {
   line-height: 1.2;
 }
 .comercio-pct__value {
-  font-size: 1.375rem;
+  font-size: var(--cu-font-stat);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -3775,7 +3775,7 @@ html[data-cu-bankos-cards] .results-empty {
   border-color: rgb(var(--v-theme-link));
 }
 .brand-pill__count {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   color: rgba(var(--v-theme-on-surface), 0.6);
   font-variant-numeric: tabular-nums;
 }

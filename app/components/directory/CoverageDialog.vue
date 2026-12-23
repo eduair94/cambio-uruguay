@@ -234,7 +234,7 @@ onMounted(() => {
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   display: grid;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   gap: 10px;
   line-height: 1.5;
   padding-top: 16px;

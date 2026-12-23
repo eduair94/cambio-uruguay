@@ -39,7 +39,7 @@
       <VCol cols="12" md="10" lg="9">
         <div class="d-flex align-end justify-space-between flex-wrap ga-3 mb-4">
           <div>
-            <h2 class="text-h6 font-weight-bold mb-1">{{ $t('newsletterArchive.recentTitle') }}</h2>
+            <h2 class="cu-block-title mb-1">{{ $t('newsletterArchive.recentTitle') }}</h2>
             <p class="text-body-2 text-medium-emphasis mb-0">
               {{ $t('newsletterArchive.recentSubtitle') }}
             </p>

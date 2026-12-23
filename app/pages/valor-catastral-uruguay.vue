@@ -33,7 +33,7 @@
 
           <!-- 1. Qué es, y qué no es -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Qué es, y qué no es</h2>
+            <h2 class="cu-section-title mb-3">Qué es, y qué no es</h2>
             <p class="text-body-1 cat-prose mb-4">
               Catastro le pone un valor a cada padrón del país. Ese valor es la base de la
               <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay')" class="cu-link">
@@ -54,7 +54,7 @@
 
           <!-- 2. Los tres trámites -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
+            <h2 class="cu-section-title mb-3">
               Cédula catastral común, informada o revisión: cuál te toca
             </h2>
             <p class="text-body-1 cat-prose mb-4">
@@ -105,7 +105,7 @@
 
           <!-- 3. Qué datos hay que tener -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Qué datos hay que tener a mano</h2>
+            <h2 class="cu-section-title mb-3">Qué datos hay que tener a mano</h2>
             <p class="text-body-1 cat-prose mb-4">
               Depende del régimen del padrón. Si no sabés el número, está en la factura de la
               contribución inmobiliaria.
@@ -135,9 +135,7 @@
 
           <!-- 3b. La cédula común, paso a paso (2026-11-15): ver CEDULA_PASOS -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
-              Cómo sacar la cédula catastral común, paso a paso
-            </h2>
+            <h2 class="cu-section-title mb-3">Cómo sacar la cédula catastral común, paso a paso</h2>
             <StepList class="mb-0">
               <StepListItem
                 v-for="(item, i) in cedulaPasos"
@@ -156,7 +154,7 @@
 
           <!-- 4. Si el valor está mal -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Si creés que el valor está mal</h2>
+            <h2 class="cu-section-title mb-3">Si creés que el valor está mal</h2>
             <p class="text-body-1 cat-prose mb-4">
               Hay un trámite de revisión, y la solicitud no se cobra. El gasto está en otro lado, y
               conviene saberlo antes de arrancar:
@@ -175,7 +173,7 @@
 
           <!-- 5. Lo que se consulta gratis y sin cuenta -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Lo que se consulta gratis y sin cuenta</h2>
+            <h2 class="cu-section-title mb-3">Lo que se consulta gratis y sin cuenta</h2>
             <p class="text-body-1 cat-prose mb-4">
               La lista de acceso libre de la Sede Electrónica es más larga que la cédula sola. Tres
               de estos servicios contestan preguntas por las que se suele pagar un gestor:
@@ -187,7 +185,7 @@
 
           <!-- 6. Presencial -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">En persona</h2>
+            <h2 class="cu-section-title mb-3">En persona</h2>
             <p class="text-body-1 cat-prose mb-2">
               <strong>{{ office.address }}</strong
               >. {{ office.hours }}.
@@ -200,13 +198,13 @@
           <AdSlot placement="in-article" class="mb-6" />
           <!-- 7. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
           <!-- 8. Lo que no contestamos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Lo que esta página no contesta</h2>
+            <h2 class="cu-section-title mb-3">Lo que esta página no contesta</h2>
             <p class="text-body-1 cat-prose mb-4">
               Son preguntas reales que las fichas oficiales no responden. Preferimos decir que no
               las sabemos antes que copiar un número de un blog.
@@ -219,7 +217,7 @@
 
           <!-- 9. Seguir por acá -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Seguir por acá</h2>
+            <h2 class="cu-section-title mb-3">Seguir por acá</h2>
             <ul class="cat-list">
               <li>
                 <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay')">

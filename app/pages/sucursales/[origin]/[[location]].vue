@@ -208,9 +208,7 @@
              La tabla de arriba pinta el departamento y la dirección como texto, así que no servía
              de ruta de rastreo ni de navegación. -->
         <nav v-if="deptLinks.length" class="mt-6" :aria-label="$t('sucursales')">
-          <h2 class="text-subtitle-1 font-weight-bold mb-2">
-            {{ exchangeHouseName }} por departamento
-          </h2>
+          <h2 class="cu-block-title mb-2">{{ exchangeHouseName }} por departamento</h2>
           <div class="d-flex flex-wrap ga-2">
             <NuxtLink
               v-for="d in deptLinks"
@@ -225,7 +223,7 @@
         </nav>
 
         <nav v-if="branchLinks.length" class="mt-6" :aria-label="$t('listaSucursales')">
-          <h2 class="text-subtitle-1 font-weight-bold mb-2">Ficha de cada sucursal</h2>
+          <h2 class="cu-block-title mb-2">Ficha de cada sucursal</h2>
           <ul class="suc-list">
             <li v-for="b in branchLinks" :key="b.to">
               <NuxtLink :to="localePath(b.to)" class="suc-link text-body-2">{{ b.label }}</NuxtLink>

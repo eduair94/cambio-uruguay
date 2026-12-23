@@ -50,7 +50,7 @@
     </header>
 
     <section v-if="ranking" id="familias" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las tres familias, una por una</h2>
+      <h2 class="cu-section-title mb-2">Las tres familias, una por una</h2>
       <p class="text-medium-emphasis mb-6" style="max-width: 72ch">
         La tasa es <strong>reclamos cada 1.000 clientes de UTE</strong> del mismo barrio en la
         ventana medida. La columna de comparación dice qué parte de los otros barrios con dato
@@ -116,7 +116,7 @@
     </section>
 
     <section id="como-se-mide" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Cómo se cuenta, y qué no dice este número</h2>
+      <h2 class="cu-section-title mb-4">Cómo se cuenta, y qué no dice este número</h2>
       <VCard variant="flat" class="method-card pa-5 pa-md-6">
         <ul class="method-list mb-0">
           <li>
@@ -165,7 +165,7 @@
     </section>
 
     <section id="como-reclamar" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Si tenés algo para reclamar</h2>
+      <h2 class="cu-section-title mb-4">Si tenés algo para reclamar</h2>
       <p class="mb-4" style="max-width: 72ch">
         Los reclamos de esta página entran por la Intendencia, que es la que atiende el alumbrado,
         el saneamiento y la limpieza de la vía pública. Lo que se corta de luz adentro de tu casa es
@@ -319,7 +319,7 @@ useHead(() => ({
 <style scoped>
 .im-claims-page .lead {
   max-width: 72ch;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.6;
 }
 .family + .family {

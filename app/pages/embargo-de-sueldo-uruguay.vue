@@ -26,7 +26,7 @@
 
     <!-- Los topes -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las únicas puertas para embargar un sueldo</h2>
+      <h2 class="cu-section-title mb-2">Las únicas puertas para embargar un sueldo</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El numeral 1 del artículo 381 protege las remuneraciones de empleados públicos y privados y
         también las pensiones, jubilaciones y retiros. Todo lo que no está en esta tabla queda del
@@ -60,7 +60,7 @@
 
     <!-- El piso -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El piso que nadie puede perforar</h2>
+      <h2 class="cu-section-title mb-2">El piso que nadie puede perforar</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El artículo 3 de la Ley 17.829 no mira la deuda: te mira a vos. Ninguna persona física puede
         percibir por su salario o pasividad menos del {{ RETENTION_FLOOR_PCT }} % del monto nominal,
@@ -183,7 +183,7 @@
 
     <!-- Orden de prelación -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si no alcanza, ¿cuál se cae primero?</h2>
+      <h2 class="cu-section-title mb-2">Si no alcanza, ¿cuál se cae primero?</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El orden lo fija el artículo 1 de la Ley 17.829 y no lo negocian los acreedores. El primer
         lugar, por encima de toda retención que hayas firmado, es de
@@ -203,7 +203,7 @@
 
     <!-- Otros bienes -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que tampoco se embarga</h2>
+      <h2 class="cu-section-title mb-2">Lo que tampoco se embarga</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El mismo artículo 381 protege otras cosas, cada una con su salvedad. Los bienes suntuarios
         quedan siempre fuera de la protección.
@@ -225,13 +225,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="SALARY_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/salir-del-clearing')"> Salir del Clearing </RowItem>
         <RowItem :to="localePath('/saldar-deudas-uruguay')"> Saldar deudas </RowItem>
@@ -446,7 +446,7 @@ useHead(() => ({
   opacity: 0.7;
 }
 .result-value {
-  font-size: 1.35rem;
+  font-size: var(--cu-font-stat);
   font-weight: 700;
   margin-top: 2px;
 }

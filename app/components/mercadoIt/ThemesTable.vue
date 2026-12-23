@@ -66,7 +66,7 @@ function delta(t: ThemeStat): string {
 }
 .name {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.25;
 }
 .name small {

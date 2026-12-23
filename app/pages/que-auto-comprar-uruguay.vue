@@ -167,7 +167,7 @@
           >
             <header class="advisor-card__head">
               <div>
-                <h2 class="text-h6 font-weight-bold mb-0">
+                <h2 class="cu-block-title mb-0">
                   {{ index + 1 }}. {{ result.brand }} {{ result.model }} {{ result.year }}
                 </h2>
                 <p class="text-body-2 text-medium-emphasis mb-0">
@@ -389,7 +389,7 @@
     <AdSlot placement="in-article" class="cu-gap-above" />
 
     <section class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Antes de señar</h2>
+      <h2 class="cu-section-title mb-3">Antes de señar</h2>
       <StepList>
         <StepListItem
           v-for="(item, i) in CAR_ADVISOR_CHECKLIST"
@@ -416,7 +416,7 @@
     </section>
 
     <section class="cu-gap-above">
-      <h2 class="text-h5 mb-3">Cómo se calcula</h2>
+      <h2 class="cu-section-title mb-3">Cómo se calcula</h2>
       <ul class="text-body-1 pl-5">
         <li>
           <strong>El año.</strong> Para cada modelo, combustible y caja, el año más nuevo cuya

@@ -132,7 +132,7 @@
     </VCard>
 
     <template #content>
-      <h2>Cómo se calcula el aguinaldo</h2>
+      <h2 class="cu-block-title">Cómo se calcula el aguinaldo</h2>
       <p>
         El aguinaldo (sueldo anual complementario) equivale a la <strong>doceava parte</strong> del
         total nominal cobrado en el semestre. La fórmula es simple: sumás lo ganado en el período y
@@ -147,7 +147,7 @@
         >. Esta estimación toma el nominal; el monto efectivo puede variar por descuentos y partidas
         especiales.
       </p>
-      <h2>Cuánto te descuentan del aguinaldo</h2>
+      <h2 class="cu-block-title">Cuánto te descuentan del aguinaldo</h2>
       <p>
         El aguinaldo no se cobra entero. Lleva el <strong>aporte jubilatorio del 15&nbsp;%</strong>,
         el <strong>FONASA</strong> y el <strong>FRL del 0,10&nbsp;%</strong>, igual que el sueldo:

@@ -95,7 +95,7 @@
            filas de Search Console, valuadas por lo que paga la familia de página que recibiría el
            clic. Con un RPM que varía por un factor de trescientos según la plantilla, ordenar por
            clics y ordenar por plata no son la misma lista. -->
-      <h2 class="text-h6 mb-2">Qué hacer, ordenado por plata</h2>
+      <h2 class="cu-block-title mb-2">Qué hacer, ordenado por plata</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Las oportunidades de abajo, multiplicadas por lo que vale un clic en la familia de página
         que lo recibiría. Lo escribe el job <code>currency-revenue-plan</code> todos los días a las
@@ -311,7 +311,7 @@
       <!-- La cola de qué escribir. Va JUSTO DESPUÉS del pozo de cero clics porque es su respuesta:
            si el 43 % de las impresiones no puede convertirse en clic, crecer es entrar donde el
            sitio hoy no aparece, y eso no lo puede ver Search Console. -->
-      <h2 class="text-h6 mb-2">Qué escribir (fuera de lo que ya rankeamos)</h2>
+      <h2 class="cu-block-title mb-2">Qué escribir (fuera de lo que ya rankeamos)</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Search Console sólo lista consultas donde el sitio <em>ya</em> aparece. Esta cola sale del
         autocompletado uruguayo: preguntas que la gente tipea, filtradas por las temáticas del
@@ -389,7 +389,7 @@
            demanda que mide Search Console. -->
       <TiktokDemandSection :queue="tiktok" :collector="tiktokCollector" :hint="tiktokHint" />
 
-      <h2 class="text-h6 mb-2">Demanda y plata, en la misma fila</h2>
+      <h2 class="cu-block-title mb-2">Demanda y plata, en la misma fila</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Lo que Search Console mide de demanda y lo que GA4 mide de ingreso, por familia de
         plantilla. Se pueden cruzar porque las dos usan el mismo criterio de familia. Es la tabla
@@ -455,7 +455,7 @@
         otra cosa.
       </p>
 
-      <h2 class="text-h6 mb-2">Rendimiento por familia de página</h2>
+      <h2 class="cu-block-title mb-2">Rendimiento por familia de página</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         La tabla que decide dónde escribir: el clic por impresión de cada plantilla, medido, no
         supuesto.
@@ -485,7 +485,7 @@
         </tbody>
       </VTable>
 
-      <h2 class="text-h6 mb-2">Oportunidades</h2>
+      <h2 class="cu-block-title mb-2">Oportunidades</h2>
       <VChipGroup v-model="kindFilter" class="mb-3" column>
         <VChip value="" filter size="small">Todas</VChip>
         <VChip
@@ -533,7 +533,7 @@
         </tbody>
       </VTable>
 
-      <h2 class="text-h6 mb-2">Curva de CTR del propio sitio</h2>
+      <h2 class="cu-block-title mb-2">Curva de CTR del propio sitio</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Cuánto paga cada posición <em>acá</em>, calculado con las consultas que sí admiten clic. Es
         contra esta curva que se mide "CTR bajo la curva", no contra una tabla de la industria.
@@ -565,7 +565,7 @@
         En gris, los puntos interpolados por falta de muestra.
       </p>
 
-      <h2 class="text-h6 mb-2">Indexación (muestra rotativa)</h2>
+      <h2 class="cu-block-title mb-2">Indexación (muestra rotativa)</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         <template v-if="snapshot.indexation.skippedReason">{{
           snapshot.indexation.skippedReason

@@ -1,6 +1,6 @@
 <template>
   <section v-if="addendum" class="page-addenda">
-    <h2 class="text-h5 font-weight-bold mb-2">Lo que nos preguntaron</h2>
+    <h2 class="cu-section-title mb-2">Lo que nos preguntaron</h2>
     <p class="text-body-2 text-medium-emphasis mb-5">
       Dudas que aparecieron sobre este tema y que la página no cubría. Verificadas contra su fuente
       el {{ fmtDate(addendum.updatedAt) }}.

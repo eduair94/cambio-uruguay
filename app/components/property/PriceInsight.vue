@@ -16,7 +16,7 @@
     data-testid="property-price-insight"
     aria-labelledby="property-insight-title"
   >
-    <h2 id="property-insight-title">{{ t('title') }}</h2>
+    <h2 id="property-insight-title" class="cu-block-title">{{ t('title') }}</h2>
 
     <template v-if="insight">
       <p class="property-insight__note">
@@ -351,7 +351,6 @@ function diffText(listing: PropertyInsightListing): string {
   height: 1px;
 }
 .property-insight h2 {
-  font-size: 1.25rem;
   margin: 0 0 8px;
 }
 .property-insight h3 {

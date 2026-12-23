@@ -152,7 +152,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           @clear="update(computerNormalizeQuery({ orden: query.orden }))"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
-          <h2 id="pc-resultados" class="results-title pc-anchor">
+          <h2 id="pc-resultados" class="cu-block-title results-title pc-anchor">
             {{ payload.total.toLocaleString('es-UY') }}
             {{ payload.total === 1 ? 'aviso' : 'avisos' }}
             <span class="results-kind">· {{ computerTipoLabel(query.tipo) }}</span>
@@ -724,8 +724,6 @@ useHead(() => ({
 }
 .results-title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 500;
 }
 .results-kind {
   font-size: 1rem;

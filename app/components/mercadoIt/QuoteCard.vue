@@ -61,7 +61,7 @@ const thread = computed(() =>
 }
 .text {
   margin: 0;
-  font-size: 0.97rem;
+  font-size: var(--cu-font-secondary);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }

@@ -591,7 +591,7 @@
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/que-empresa-abrir-uruguay')"> Qué empresa abrir </RowItem>
         <RowItem :to="localePath('/contractor-en-uruguay')"> Facturar al exterior </RowItem>
@@ -839,7 +839,6 @@ useHead(() => ({
 
 /* Dos intervalos y nada más: 8px adentro de un grupo, 24px entre grupos. */
 .section-title {
-  letter-spacing: -0.01em;
   margin-bottom: 8px;
 }
 .section-intro {
@@ -872,7 +871,7 @@ useHead(() => ({
   margin-bottom: 8px;
 }
 .card-title--sm {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .card-lead {
   margin-bottom: 24px;
@@ -909,7 +908,7 @@ useHead(() => ({
   font-weight: 700;
 }
 .table-note {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   opacity: 0.72;
   margin-bottom: 24px;
 }

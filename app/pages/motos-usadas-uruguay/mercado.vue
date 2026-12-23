@@ -34,7 +34,7 @@
 
     <template v-else>
       <section class="cu-gap-below">
-        <h2 class="text-h5 mb-3">El mercado en cuatro números</h2>
+        <h2 class="cu-section-title mb-3">El mercado en cuatro números</h2>
         <VRow>
           <VCol v-for="card in headline" :key="card.label" cols="6" md="3">
             <div class="report-card">
@@ -47,7 +47,7 @@
       </section>
 
       <section v-if="report.displacements.length" class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Cuántas motos hay en cada cilindrada</h2>
+        <h2 class="cu-section-title mb-3">Cuántas motos hay en cada cilindrada</h2>
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -78,7 +78,7 @@
       </section>
 
       <section v-if="report.brands.length" class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Qué marcas tienen más avisos</h2>
+        <h2 class="cu-section-title mb-3">Qué marcas tienen más avisos</h2>
         <DataTableTools :headers="brandHeaders" noun="marcas" :items="topBrands">
           <template #item.share="{ item: brand }">
             {{ motoReportPercent(brand.adverts / report.adverts) }}
@@ -96,7 +96,7 @@
       </section>
 
       <section v-if="composition.length" class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Qué se ofrece: tipo, motor y quién vende</h2>
+        <h2 class="cu-section-title mb-3">Qué se ofrece: tipo, motor y quién vende</h2>
         <VRow>
           <VCol v-for="block in composition" :key="block.title" cols="12" md="4">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ block.title }}</h3>
@@ -111,7 +111,7 @@
       </section>
 
       <section v-if="depreciation.keeps.length" class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Cuánto pierde por año cada modelo</h2>
+        <h2 class="cu-section-title mb-3">Cuánto pierde por año cada modelo</h2>
         <p class="text-body-2 mb-3">
           Es la pendiente de la mediana de lo que se pide por el mismo modelo en cada año, no una
           tasación: sólo se publica un modelo con al menos dos años medidos.
@@ -145,7 +145,7 @@
       </section>
 
       <section v-if="report.budgets.length" class="cu-gap-below">
-        <h2 class="text-h5 mb-3">Qué compra cada presupuesto</h2>
+        <h2 class="cu-section-title mb-3">Qué compra cada presupuesto</h2>
         <VRow>
           <VCol v-for="budget in report.budgets" :key="budget.maxUsd" cols="12" sm="6" md="4">
             <div class="report-card">
@@ -173,7 +173,7 @@
       </section>
 
       <section class="mb-6">
-        <h2 class="text-h5 mb-3">Qué no dice este informe</h2>
+        <h2 class="cu-section-title mb-3">Qué no dice este informe</h2>
         <ul class="report-caveats">
           <li v-for="line in report.caveats" :key="line">{{ line }}</li>
           <li>
@@ -186,7 +186,7 @@
       </section>
 
       <section>
-        <h2 class="text-h5 mb-3">Seguir por acá</h2>
+        <h2 class="cu-section-title mb-3">Seguir por acá</h2>
         <div class="report-chips">
           <NuxtLink
             v-for="link in related"
@@ -455,7 +455,7 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.2);
   border-radius: 12px;
   padding: 8px 12px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .report-chip span {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));

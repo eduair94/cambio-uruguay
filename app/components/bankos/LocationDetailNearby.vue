@@ -2,7 +2,7 @@
   <!-- Otras marcas con descuento a menos de 1 km de este local: el local más cercano de cada una,
        una vez por marca (en un shopping hay tres de la misma cadena y la pregunta es "qué más hay"). -->
   <section aria-labelledby="location-nearby-title">
-    <h2 id="location-nearby-title" class="text-h6 font-weight-bold mb-1">Otros descuentos cerca</h2>
+    <h2 id="location-nearby-title" class="cu-block-title mb-1">Otros descuentos cerca</h2>
     <p class="text-body-2 text-medium-emphasis mt-0 mb-3">
       Comercios con descuento con tarjeta a menos de 1 km de este local, del más cercano al más
       lejano.

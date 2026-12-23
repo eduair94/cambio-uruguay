@@ -44,7 +44,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
     </header>
 
     <section class="cu-gap-below" aria-labelledby="tarifario">
-      <h2 id="tarifario" class="section-title mb-2">
+      <h2 id="tarifario" class="cu-section-title section-title mb-2">
         Los cinco conceptos, y dónde cae en cada uno
       </h2>
       <p class="reading-width mb-5">
@@ -100,7 +100,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
     </section>
 
     <section class="cu-gap-below" aria-labelledby="regimenes">
-      <h2 id="regimenes" class="section-title mb-2">Qué publica cada régimen</h2>
+      <h2 id="regimenes" class="cu-section-title section-title mb-2">Qué publica cada régimen</h2>
       <p class="reading-width mb-5">
         El MSP imprime varias columnas por régimen y el encabezado de cada una es el único lugar
         donde puede estar la condición que la explica. Acá va el <strong>rango</strong> de los
@@ -148,7 +148,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
     </section>
 
     <section class="cu-gap-below" aria-labelledby="fuente">
-      <h2 id="fuente" class="section-title mb-2">De dónde sale cada cifra</h2>
+      <h2 id="fuente" class="cu-section-title section-title mb-2">De dónde sale cada cifra</h2>
       <p class="reading-width mb-4">
         De una sola fuente: la planilla de precios de tasas moderadoras de las IAMC que publica el
         MSP. No se le aplica ningún ajuste, no se completa ningún hueco y no se interpreta el
@@ -183,7 +183,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
     </section>
 
     <section class="next-step" aria-labelledby="seguir">
-      <h2 id="seguir" class="section-title mb-2">Seguir por acá</h2>
+      <h2 id="seguir" class="cu-section-title section-title mb-2">Seguir por acá</h2>
       <ul class="next-list">
         <li>
           <NuxtLink :to="localePath(page.indexPath)">{{ page.indexLabel }}</NuxtLink> — las
@@ -339,18 +339,15 @@ useHead({
   line-height: 1.7;
 }
 .lead-note {
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
 }
 .section-title {
   margin-top: 0;
-  font-size: clamp(1.2rem, 3vw, 1.5rem);
-  line-height: 1.3;
-  font-weight: 750;
   text-wrap: balance;
 }
 .regime-title {
   margin-top: 0;
-  font-size: 1.0625rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
 }
 .intro-actions,
@@ -387,14 +384,14 @@ useHead({
 .value-note {
   max-width: 28ch;
   margin: 6px 0 0 auto;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
   white-space: normal;
 }
 .rank-note {
   display: block;
   margin-top: 2px;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
 }
 .regime-list,
 .next-list {
@@ -409,7 +406,7 @@ useHead({
 .regime-note {
   display: block;
   margin-top: 4px;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
 }
 .contradiction {

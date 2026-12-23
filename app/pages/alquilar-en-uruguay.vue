@@ -679,7 +679,7 @@
     </section>
 
     <VCard variant="flat" class="sources-card pa-5 pa-sm-6 mb-6">
-      <h2 class="text-subtitle-1 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start color="primary">mdi-bookshelf</VIcon>
         Fuentes y criterio de esta guía
       </h2>
@@ -943,14 +943,11 @@ useHead(() => ({
   color: var(--cu-error-ink);
 }
 .hero-copy {
-  font-size: 1.05rem !important;
+  font-size: var(--cu-font-lead) !important;
   line-height: 1.7;
   max-width: 820px;
 }
-.section-heading {
-  font-weight: 800;
-  line-height: 1.25;
-}
+
 .anchor-section {
   scroll-margin-top: 90px;
 }
@@ -992,7 +989,7 @@ useHead(() => ({
 }
 .route-step p {
   color: rgba(var(--v-theme-on-surface), 0.68);
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
   margin: 0;
 }
@@ -1002,7 +999,7 @@ useHead(() => ({
 }
 .portal-caution {
   color: var(--cu-error-ink);
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.45;
 }
 .table-scroll {
@@ -1056,7 +1053,7 @@ useHead(() => ({
   align-items: center;
   gap: 4px;
   margin-top: 10px;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 700;
   color: var(--cu-primary-ink);
   text-decoration: none;
@@ -1080,7 +1077,7 @@ useHead(() => ({
   text-transform: uppercase;
 }
 .guarantee-grid dd {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   margin: 4px 0 0;
 }
@@ -1111,7 +1108,7 @@ useHead(() => ({
   align-items: flex-start;
   border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
   display: flex;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   gap: 10px;
   line-height: 1.55;
   padding: 10px 0;
@@ -1140,7 +1137,7 @@ useHead(() => ({
 .red-flags > div {
   align-items: flex-start;
   display: flex;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   gap: 10px;
   line-height: 1.5;
   padding: 7px;
@@ -1204,20 +1201,20 @@ useHead(() => ({
 }
 .risk-legend-item > span:not(.v-chip) {
   color: rgba(var(--v-theme-on-surface), 0.72);
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.4;
 }
 .channel-block-title {
   align-items: center;
   display: flex;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 800;
   letter-spacing: -0.01em;
   margin-bottom: 4px;
 }
 .channel-block-intro {
   color: rgba(var(--v-theme-on-surface), 0.68);
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   margin-bottom: 14px;
   max-width: 760px;
@@ -1234,7 +1231,7 @@ useHead(() => ({
 }
 .channel-kind {
   color: rgba(var(--v-theme-on-surface), 0.64);
-  font-size: 0.66rem;
+  font-size: var(--cu-font-label);
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -1257,7 +1254,7 @@ useHead(() => ({
 }
 .channel-note {
   color: rgba(var(--v-theme-on-surface), 0.72);
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.5;
   margin: 0;
 }

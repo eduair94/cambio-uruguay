@@ -27,7 +27,7 @@
       />
 
       <section v-for="group in tables" :key="group.type" class="mb-8">
-        <h2 class="text-h6 mb-2">{{ group.title }}</h2>
+        <h2 class="cu-block-title mb-2">{{ group.title }}</h2>
         <div class="barrio-table">
           <VTable class="cu-mobile-cards" density="compact">
             <caption class="text-left text-body-2 text-medium-emphasis pb-2">
@@ -88,7 +88,7 @@
 
       <section v-if="data.listings.length" class="mb-8">
         <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
-          <h2 class="text-h6 mb-0">Avisos recientes en {{ data.neighborhood }}</h2>
+          <h2 class="cu-block-title mb-0">Avisos recientes en {{ data.neighborhood }}</h2>
           <VBtn variant="text" class="cu-btn-flush" :to="data.directoryPath">
             Ver todos en el directorio
           </VBtn>
@@ -142,7 +142,7 @@
       </div>
 
       <section v-if="data.similar.length" class="mb-8">
-        <h2 class="text-h6 mb-1">Barrios con precios parecidos</h2>
+        <h2 class="cu-block-title mb-1">Barrios con precios parecidos</h2>
         <p class="text-body-2 text-medium-emphasis mb-2">
           {{ rentalBarrioChipCaption(data.rank?.bedrooms ?? 'any') }}
         </p>
@@ -160,7 +160,7 @@
       </section>
 
       <section v-if="data.largest.length" class="mb-8">
-        <h2 class="text-h6 mb-1">Barrios de {{ data.department }} con más avisos</h2>
+        <h2 class="cu-block-title mb-1">Barrios de {{ data.department }} con más avisos</h2>
         <p class="text-body-2 text-medium-emphasis mb-2">{{ rentalBarrioChipCaption('any') }}</p>
         <div class="d-flex flex-wrap ga-2">
           <VChip
@@ -176,7 +176,7 @@
       </section>
 
       <section class="mb-8">
-        <h2 class="text-h6 mb-2">Antes de alquilar</h2>
+        <h2 class="cu-block-title mb-2">Antes de alquilar</h2>
         <ul class="barrio-guides">
           <li v-for="guide in GUIDES" :key="guide.to">
             <NuxtLink :to="localePath(guide.to)">{{ guide.label }}</NuxtLink>

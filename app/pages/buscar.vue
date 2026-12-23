@@ -100,7 +100,7 @@
 
       <!-- No query: an indexable landing that links the whole site. -->
       <section v-else-if="!query" class="search-page__popular">
-        <h2 class="text-h6 font-weight-bold mb-4">{{ $t('search.suggestions') }}</h2>
+        <h2 class="cu-block-title mb-4">{{ $t('search.suggestions') }}</h2>
         <VRow>
           <VCol v-for="doc in popular" :key="doc.id" cols="12" sm="6" md="4">
             <VCard

@@ -35,6 +35,12 @@
   outline: none;
 }
 
+/* A menu anchored to its button keeps its title at text size. Outside the layer because
+ * `.cu-block-title` is. */
+.cu-dialog-header--compact .cu-block-title {
+  font-size: var(--cu-font-body);
+}
+
 @layer vuetify-overrides.cu-dialogs {
   .cu-dialog-tone {
     background: var(--cu-dialog-tone);
@@ -63,17 +69,10 @@
     min-height: 52px;
     padding: 0 4px 0 var(--cu-dialog-gutter);
   }
-  .cu-dialog-header.cu-dialog-header--compact h2 {
-    font-size: 1rem;
-  }
   .cu-dialog-header h2 {
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.4;
-    letter-spacing: normal;
     overflow-wrap: anywhere;
   }
 

@@ -87,7 +87,7 @@ watch(() => translation.value?.translated, evaluate)
   max-width: 1200px;
   margin: 0 auto;
   padding: 2px 4px 2px 16px;
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.35;
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }

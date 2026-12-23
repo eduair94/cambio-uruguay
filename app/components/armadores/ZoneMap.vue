@@ -71,7 +71,7 @@ const zoneModel = computed({
 <template>
   <section class="am-map" aria-labelledby="am-map-title">
     <div class="am-map__head">
-      <h2 id="am-map-title" class="am-map__title">¿En qué zona estás?</h2>
+      <h2 id="am-map-title" class="cu-block-title am-map__title">¿En qué zona estás?</h2>
       <p class="am-map__readout" aria-live="polite">
         {{ readout ?? 'Tocá tu barrio en el mapa o elegí una zona.' }}
       </p>
@@ -174,9 +174,6 @@ const zoneModel = computed({
 }
 .am-map__title {
   margin-bottom: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.4;
 }
 .am-map__readout {
   min-height: 1.45em;

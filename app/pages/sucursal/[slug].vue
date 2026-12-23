@@ -98,7 +98,7 @@
 
           <!-- Weekly hours, only when the free-text schedule parsed unambiguously -->
           <section v-if="weekly.length" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Horarios de {{ branch.casaName }}</h2>
+            <h2 class="cu-section-title mb-3">Horarios de {{ branch.casaName }}</h2>
             <p class="text-body-2 text-medium-emphasis mb-3">
               Horario publicado para esta sucursal, con fuente propia cuando hay una actualización.
               Los feriados y las vísperas pueden alterarlo: si vas por algo puntual, conviene
@@ -122,9 +122,7 @@
 
           <!-- Today's quotes for this casa -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
-              Cotizaciones de hoy en {{ branch.casaName }}
-            </h2>
+            <h2 class="cu-section-title mb-3">Cotizaciones de hoy en {{ branch.casaName }}</h2>
             <p v-if="rates.length" class="text-body-2 text-medium-emphasis mb-3">
               Precios que publica {{ branch.casaName }} hoy. La pizarra es de la casa, no de la
               sucursal: salvo aviso en el local, estos son los valores que te aplican en
@@ -172,7 +170,7 @@
 
           <!-- Map, only when the coordinate is trustworthy for this department -->
           <section v-if="mapBranches.length" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Dónde queda</h2>
+            <h2 class="cu-section-title mb-3">Dónde queda</h2>
             <!-- `fit-to-markers` y no un centro fijo: sin esto el mapa abría en Montevideo con
                  zoom 15 para CUALQUIER sucursal, así que la de Rivera o la de Salto se veían como
                  un mapa vacío del centro de Montevideo. Encuadra sobre el punto real. -->
@@ -187,7 +185,7 @@
 
           <!-- Other branches of the same casa -->
           <section v-if="siblings.length" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Otras sucursales de {{ branch.casaName }}</h2>
+            <h2 class="cu-section-title mb-3">Otras sucursales de {{ branch.casaName }}</h2>
             <!-- A VList of links renders role="list" with role="link" children and no list item
                  (axe aria-required-children), so it is presentation. Vuetify gives every link of a
                  VList tabindex="-2" and keeps the list as the only tab stop; with the list at -1
@@ -222,9 +220,7 @@
 
           <!-- Alternatives nearby: one branch per competing casa in the department -->
           <section v-if="competitors.length" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
-              Otras casas de cambio en {{ branch.deptLabel }}
-            </h2>
+            <h2 class="cu-section-title mb-3">Otras casas de cambio en {{ branch.deptLabel }}</h2>
             <p class="text-body-2 text-medium-emphasis mb-3">
               Antes de cambiar conviene mirar al menos dos pizarras: en un mismo departamento la
               diferencia entre la mejor y la peor cotización suele ser de varios pesos por dólar.
@@ -250,7 +246,7 @@
           </section>
 
           <VCard variant="flat" class="cu-panel pa-5">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
+            <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
                 :to="localePath(`/dolar/${branch.deptSlugValue}`)"
@@ -586,17 +582,17 @@ useHead({
   margin-bottom: 14px;
 }
 .branch-label {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .branch-value {
-  font-size: 0.98rem;
+  font-size: var(--cu-font-body);
   line-height: 1.5;
 }
 .branch-link {
-  font-size: 0.98rem;
+  font-size: var(--cu-font-body);
 }
 .branch-link:hover {
   text-decoration: var(--cu-link-hover, underline);

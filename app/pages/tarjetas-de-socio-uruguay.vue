@@ -155,7 +155,7 @@
     <!-- Hallazgos negativos -->
     <v-card variant="outlined" class="mb-6">
       <v-card-item class="pb-1">
-        <h2 class="text-subtitle-1 font-weight-medium">Lo que no existe (aunque lo busques)</h2>
+        <h2 class="cu-block-title">Lo que no existe (aunque lo busques)</h2>
         <p class="text-caption text-medium-emphasis mb-2">
           Programas que la gente da por hecho y que, al ir a buscarlos, no están. Te ahorramos la
           búsqueda.
@@ -172,7 +172,7 @@
     <!-- Método -->
     <v-card variant="flat" class="cu-panel mb-6">
       <v-card-text style="max-width: 78ch">
-        <h2 class="text-h6 mb-2">Cómo se armó esta lista</h2>
+        <h2 class="cu-block-title mb-2">Cómo se armó esta lista</h2>
         <p class="text-body-2 mb-2">
           Se relevaron 83 programas candidatos y cada uno se verificó contra la web oficial del
           emisor. Después, un segundo control intentó refutar cada ficha leyendo las mismas fuentes:

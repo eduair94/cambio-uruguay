@@ -67,7 +67,9 @@
 
     <!-- 1. El pedido -->
     <section class="cu-gap-below" aria-labelledby="pedido">
-      <h2 id="pedido" class="section-heading mb-3">El pedido, y qué no vas a leer acá</h2>
+      <h2 id="pedido" class="cu-section-title section-heading mb-3">
+        El pedido, y qué no vas a leer acá
+      </h2>
       <p class="text-body-1 mb-4">
         El mensaje llegó por correo desde casillas institucionales de UTEC. Publicamos
         <strong>qué se pidió</strong> —cobertura de divisas regionales en una API pública— y
@@ -101,7 +103,7 @@
 
     <!-- 2. Endpoints -->
     <section class="cu-gap-below" aria-labelledby="endpoints">
-      <h2 id="endpoints" class="section-heading mb-1">Los ocho endpoints</h2>
+      <h2 id="endpoints" class="cu-section-title section-heading mb-3">Los ocho endpoints</h2>
       <p class="section-lead text-body-2 mb-4">
         Todos son <strong>GET</strong>, públicos, sin autenticación, sobre HTTPS y con CORS abierto.
         Base: <code>{{ API_BASE }}</code>
@@ -155,7 +157,9 @@
 
     <!-- 3. Ejemplo vivo -->
     <section class="cu-gap-below" aria-labelledby="ejemplo">
-      <h2 id="ejemplo" class="section-heading mb-1">Una respuesta de verdad, de hace un rato</h2>
+      <h2 id="ejemplo" class="cu-section-title section-heading mb-3">
+        Una respuesta de verdad, de hace un rato
+      </h2>
       <p class="section-lead text-body-2 mb-4">
         Esto no es un ejemplo escrito a mano: es una cotización del tablero de este momento ({{
           freshness
@@ -200,7 +204,9 @@
 
     <!-- 4. Series -->
     <section class="cu-gap-below" aria-labelledby="series">
-      <h2 id="series" class="section-heading mb-1">Qué historia hay, y desde cuándo</h2>
+      <h2 id="series" class="cu-section-title section-heading mb-3">
+        Qué historia hay, y desde cuándo
+      </h2>
       <p class="section-lead text-body-2 mb-4">
         Inventario en vivo de <code>GET /regional/series</code>. Las series largas son las que
         publica el propio emisor; las de un solo día empezaron cuando este tablero salió, porque
@@ -237,7 +243,9 @@
 
     <!-- 5. Fuentes -->
     <section class="cu-gap-below" aria-labelledby="fuentes">
-      <h2 id="fuentes" class="section-heading mb-1">Las fuentes, y a quién citar</h2>
+      <h2 id="fuentes" class="cu-section-title section-heading mb-3">
+        Las fuentes, y a quién citar
+      </h2>
       <p class="section-lead text-body-2 mb-4">
         Salvo la fila de Uruguay, ningún dato es nuestro: somos un intermediario que normaliza. Si
         publicás un número tomado de acá, <strong>citá a quien lo publica</strong> —el catálogo está
@@ -264,7 +272,9 @@
 
     <!-- 6. Límites -->
     <section class="cu-gap-below" aria-labelledby="limites">
-      <h2 id="limites" class="section-heading mb-3">Límites, y qué NO garantiza</h2>
+      <h2 id="limites" class="cu-section-title section-heading mb-3">
+        Límites, y qué NO garantiza
+      </h2>
       <VRow>
         <VCol v-for="limit in LIMITS" :key="limit.title" cols="12" md="6">
           <VCard variant="outlined" class="pa-4 h-100">
@@ -280,7 +290,7 @@
 
     <!-- 7. Ejemplos de uso -->
     <section class="cu-gap-below" aria-labelledby="usos">
-      <h2 id="usos" class="section-heading mb-3">Tres llamadas para empezar</h2>
+      <h2 id="usos" class="cu-section-title section-heading mb-3">Tres llamadas para empezar</h2>
       <pre class="code-block"><code>{{ CURL_EXAMPLES }}</code></pre>
       <p class="text-body-2 mt-3 mb-0">
         Para series largas conviene filtrar por <code>country</code> + <code>market</code> +
@@ -296,7 +306,7 @@
 
     <!-- 9. Pedir algo -->
     <section aria-labelledby="pedir">
-      <h2 id="pedir" class="section-heading mb-3">¿Necesitás otra cosa?</h2>
+      <h2 id="pedir" class="cu-section-title section-heading mb-3">¿Necesitás otra cosa?</h2>
       <p class="text-body-1 mb-3">
         Esta página existe porque alguien preguntó. Si te falta una moneda, un país, un campo o un
         formato, escribinos: si es razonable y la fuente es pública, se hace.
@@ -722,9 +732,6 @@ useHead(() => ({
 }
 .section-heading {
   margin-top: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.3;
 }
 .section-lead {
   margin-top: 0;
@@ -753,7 +760,7 @@ useHead(() => ({
 }
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.9em;
+  font-size: var(--cu-font-list);
   padding: 1px 5px;
   border-radius: 4px;
   background: rgba(128, 128, 128, 0.16);
@@ -765,7 +772,7 @@ code {
   border-radius: 12px;
   background: rgba(128, 128, 128, 0.12);
   border: 1px solid rgba(128, 128, 128, 0.22);
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.55;
 }
 .code-block code {

@@ -35,7 +35,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
     </nav>
 
     <section id="mercado-alquileres" aria-labelledby="market-title" class="rental-analysis__market">
-      <h2 id="market-title">{{ t('market') }}</h2>
+      <h2 id="market-title" class="cu-section-title">{{ t('market') }}</h2>
       <form
         class="rental-analysis__filters"
         :aria-label="t('filters')"
@@ -392,7 +392,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
       class="rental-analysis__method"
       aria-labelledby="method-title"
     >
-      <h2 id="method-title">{{ t('methodTitle') }}</h2>
+      <h2 id="method-title" class="cu-section-title">{{ t('methodTitle') }}</h2>
       <div class="rental-analysis__method-columns">
         <div>
           <p>{{ t('methodSample', { days: data?.coverage.staleDays ?? 10 }) }}</p>
@@ -414,7 +414,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
       </div>
     </section>
     <footer class="rental-analysis__next">
-      <h2>{{ t('nextTitle') }}</h2>
+      <h2 class="cu-section-title">{{ t('nextTitle') }}</h2>
       <p>{{ t('nextText') }}</p>
       <div class="rental-analysis__links">
         <VBtn :to="directoryLink" color="primary" variant="flat">{{ t('directory') }}</VBtn>
@@ -740,13 +740,9 @@ useHead(() => ({
 .rental-analysis ul {
   margin: 0;
 }
-.rental-analysis h2 {
-  font-size: clamp(1.4rem, 2.5vw, 1.8rem);
-  line-height: 1.25;
-  font-weight: 700;
-}
+
 .rental-analysis h3 {
-  font-size: 1.15rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.35;
   font-weight: 700;
 }
@@ -819,7 +815,7 @@ useHead(() => ({
 }
 .rental-analysis__provenance span,
 .rental-analysis__note {
-  font-size: 0.83rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), 0.78);
 }
 .rental-analysis__note {
@@ -833,11 +829,11 @@ useHead(() => ({
   border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.16);
 }
 .rental-analysis__measures dt {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .rental-analysis__measures dd {
   margin-top: 7px;
-  font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+  font-size: var(--cu-font-section);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -858,7 +854,7 @@ useHead(() => ({
 }
 .rental-analysis__budget-facts {
   margin-top: 16px !important;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .rental-analysis__budget-facts > div {
   display: flex;
@@ -882,7 +878,7 @@ useHead(() => ({
 .rental-analysis__chart-grid p,
 .rental-analysis__income p {
   margin-top: 8px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .rental-analysis__sort {
   min-width: 210px !important;
@@ -920,7 +916,7 @@ useHead(() => ({
   text-decoration: var(--cu-link-line);
   color: rgb(var(--v-theme-link));
   min-height: 44px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .rental-analysis__range-track {
   height: 20px;
@@ -962,11 +958,11 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
 }
 .rental-analysis__zone-count {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .rental-analysis small {
   display: block;
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   font-weight: 400;
   margin-top: 3px;
 }
@@ -1026,12 +1022,12 @@ useHead(() => ({
   align-self: center;
 }
 .rental-analysis__budget > span {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .rental-analysis__budget > strong {
   display: block;
   margin-top: 6px;
-  font-size: 1.8rem;
+  font-size: var(--cu-font-section);
   font-variant-numeric: tabular-nums;
 }
 .rental-analysis__estimator,
@@ -1047,7 +1043,7 @@ useHead(() => ({
 }
 .rental-analysis__method p {
   margin-top: 16px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .rental-analysis__method h3 {
   margin-top: 24px;

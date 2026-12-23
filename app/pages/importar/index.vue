@@ -27,7 +27,7 @@
 
           <!-- Lo común a todas las categorías -->
           <VCard variant="flat" class="hub-frame pa-5 mb-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Lo que vale para cualquier envío</h2>
+            <h2 class="cu-block-title mb-3">Lo que vale para cualquier envío</h2>
             <ul class="hub-list">
               <li>
                 <strong>Franquicia anual:</strong> hasta US$ {{ FRANCHISE_ANNUAL_USD }} por año en
@@ -84,7 +84,7 @@
           </VCard>
 
           <!-- El catálogo -->
-          <h2 class="text-h6 font-weight-bold mb-3">Elegí qué vas a importar</h2>
+          <h2 class="cu-block-title mb-3">Elegí qué vas a importar</h2>
           <div class="category-grid mb-8">
             <VCard
               v-for="category in categories"

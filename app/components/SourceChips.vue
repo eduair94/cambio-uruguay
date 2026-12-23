@@ -38,7 +38,7 @@ const KIND_ICON: Record<SourceKind, string> = {
 }
 
 .source-chip {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   display: inline-flex;
   align-items: center;
   padding: 3px 9px;

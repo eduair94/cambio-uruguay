@@ -28,7 +28,7 @@
 
     <!-- La tabla por parentesco va primero porque es la pregunta que más se busca, y porque las
          filas de 0 días son las que nadie contesta. -->
-    <h2 class="text-h6 font-weight-bold mb-2">Días por fallecimiento, según el parentesco</h2>
+    <h2 class="cu-block-title mb-2">Días por fallecimiento, según el parentesco</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       El artículo 7 nombra ocho parentescos y ninguno más. Si el tuyo no está en la lista, la ley no
       te da días — aunque el convenio colectivo de tu rama sí puede dártelos.
@@ -62,7 +62,7 @@
       </VTable>
     </div>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Todas las licencias especiales</h2>
+    <h2 class="cu-block-title mb-2">Todas las licencias especiales</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -93,7 +93,7 @@
       </VTable>
     </div>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Lo que vale para todas</h2>
+    <h2 class="cu-block-title mb-2">Lo que vale para todas</h2>
     <VList density="comfortable" bg-color="transparent" class="mb-6 rules">
       <VListItem v-for="regla in REGLAS_COMUNES" :key="regla.regla" class="px-0">
         <template #prepend>
@@ -121,7 +121,7 @@
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde salen estos días</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde salen estos días</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Todo lo de esta página sale del texto vigente de la ley, no de un resumen. Última lectura de
       la norma: {{ verifiedAt }}.
@@ -132,7 +132,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/salario-vacacional-uruguay')" class="cu-link">
         Salario vacacional
@@ -265,7 +265,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;

@@ -25,7 +25,7 @@
 
     <!-- The two Argentine reference rates -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-4">Las dos cotizaciones argentinas</h2>
+      <h2 class="cu-block-title mb-4">Las dos cotizaciones argentinas</h2>
 
       <VRow v-if="data?.blue || data?.oficial">
         <VCol cols="12" sm="4">
@@ -81,9 +81,7 @@
 
     <!-- The join: what a peso costs by route -->
     <section v-if="comparison" class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">
-        Cuánto te sale un peso argentino, según cómo lo consigas
-      </h2>
+      <h2 class="cu-block-title mb-2">Cuánto te sale un peso argentino, según cómo lo consigas</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Todo medido en pesos uruguayos por cada peso argentino. Cuanto más bajo, mejor.
       </p>
@@ -141,7 +139,7 @@
 
     <!-- ARS in Uruguayan casas -->
     <section v-if="arsQuotes.length" class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-2">Pesos argentinos en casas de cambio uruguayas</h2>
+      <h2 class="cu-block-title mb-2">Pesos argentinos en casas de cambio uruguayas</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Ordenado por el precio de venta, que es el que pagás si vas a comprar pesos. Mostramos
         {{ arsQuotes.length }}
@@ -205,7 +203,7 @@
       v-if="data?.blueChange30d !== null || data?.blueChange365d !== null"
       class="cu-gap-below"
     >
-      <h2 class="text-h6 font-weight-bold mb-4">Cómo viene el blue</h2>
+      <h2 class="cu-block-title mb-4">Cómo viene el blue</h2>
       <VRow>
         <VCol cols="12" sm="6">
           <VCard variant="flat" class="blue-page__stat cu-panel pa-5 h-100">
@@ -236,7 +234,7 @@
 
     <!-- Explainer -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-4">Qué es el dólar blue, en criollo</h2>
+      <h2 class="cu-block-title mb-4">Qué es el dólar blue, en criollo</h2>
       <div class="blue-page__prose">
         <p>
           En Argentina convivieron durante años dos precios para el mismo dólar: el
@@ -269,7 +267,7 @@
 
     <!-- Related -->
     <section>
-      <h2 class="text-h6 font-weight-bold mb-4">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-4">Seguir por acá</h2>
       <VRow>
         <VCol v-for="link in RELATED" :key="link.to" cols="12" sm="6" md="4">
           <VCard
@@ -493,7 +491,7 @@ useHead({
 .blue-page__lead {
   max-width: 68ch;
   line-height: 1.7;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .blue-page__stat,
 .blue-page__related {

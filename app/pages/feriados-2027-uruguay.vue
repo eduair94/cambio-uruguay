@@ -31,9 +31,7 @@
          `almanaqueDe`). Va primero porque es lo que pide quien busca "calendario 2027". -->
     <section class="almanaque cu-gap-below" aria-labelledby="almanaque-titulo">
       <div class="almanaque-cabeza mb-2">
-        <h2 id="almanaque-titulo" class="text-h5 font-weight-bold mb-0">
-          Calendario 2027 con feriados
-        </h2>
+        <h2 id="almanaque-titulo" class="cu-section-title mb-0">Calendario 2027 con feriados</h2>
         <VBtn
           class="no-print"
           variant="tonal"
@@ -100,7 +98,7 @@
 
     <!-- Fines de semana largos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los {{ tramos.length }} fines de semana largos</h2>
+      <h2 class="cu-section-title mb-2">Los {{ tramos.length }} fines de semana largos</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Tramos de tres días o más sin un día hábil en medio, contando sábado y domingo como no
         hábiles —el supuesto es la semana de lunes a viernes, no una regla legal: ninguna norma
@@ -125,7 +123,7 @@
 
     <!-- El calendario -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El calendario, día por día</h2>
+      <h2 class="cu-section-title mb-2">El calendario, día por día</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La columna que importa para planificar es <strong>«se observa»</strong>: es el día en que el
         feriado efectivamente cae en 2027, ya corrido si correspondía.
@@ -190,7 +188,7 @@
 
     <!-- Lo que 2027 se come -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         Los {{ resumen.enFinDeSemana }} feriados que 2027 se come
       </h2>
       <p class="section-intro text-medium-emphasis mb-5">
@@ -216,9 +214,7 @@
 
     <!-- Para cambiar plata -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        Si el feriado te agarra necesitando cambiar plata
-      </h2>
+      <h2 class="cu-section-title mb-2">Si el feriado te agarra necesitando cambiar plata</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Esta página no te puede decir si abre tu casa de cambio: ninguna norma las obliga a cerrar
         en feriado ni a abrir, así que cada casa lo decide y el horario de un feriado no siempre es
@@ -243,7 +239,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="FAQ" />
     </section>
 
@@ -498,7 +494,7 @@ useHead(() => ({
 
 <style scoped>
 .lead {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.75;
   margin-top: 0;
 }
@@ -576,7 +572,7 @@ useHead(() => ({
 }
 
 .mes-tabla th {
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   font-weight: 600;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   padding: 0 0 0.25rem;
@@ -586,7 +582,7 @@ useHead(() => ({
 .mes-tabla td {
   text-align: center;
   padding: 2px 0;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 
 .dia-marca {

@@ -143,7 +143,7 @@
           </VCardText>
         </VCard>
 
-        <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí por acá</h2>
+        <h2 class="cu-block-title mb-3">Seguí por acá</h2>
         <RowList>
           <RowItem
             v-for="link in relatedLinks"

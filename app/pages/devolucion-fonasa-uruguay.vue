@@ -61,7 +61,7 @@
 
     <!-- La cuenta -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">La cuenta, en una línea</h2>
+      <h2 class="cu-section-title mb-2">La cuenta, en una línea</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         El artículo 3 de la Ley 18.731 manda comparar, al 31 de diciembre de cada año, tus aportes
         personales al FONASA del año civil contra el costo promedio equivalente (CPE) de tu
@@ -97,7 +97,7 @@
 
     <!-- Dónde y cómo se cobra en 2026 -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Dónde y cómo se cobra en 2026</h2>
+      <h2 class="cu-section-title mb-2">Dónde y cómo se cobra en 2026</h2>
       <p v-if="!chooseByPassed" class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Esto es lo único que depende de vos y lo único que puede demorarte el cobro: elegir dónde
         recibir el dinero antes del {{ chooseByDate }}.
@@ -141,7 +141,7 @@
 
     <!-- Calculadora -->
     <section id="calcular" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Calculá tu tope y tu excedente</h2>
+      <h2 class="cu-section-title mb-2">Calculá tu tope y tu excedente</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Con el CPE vigente del ejercicio {{ CPE_EXERCISE }} ({{ money(CPE_CURRENT.monthly) }} desde
         julio), o sea la devolución que se cobra en {{ CPE_EXERCISE + 1 }}. El aporte personal al
@@ -250,7 +250,7 @@
 
     <!-- Cómo se cobra -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Cómo se cobra, paso a paso</h2>
+      <h2 class="cu-section-title mb-4">Cómo se cobra, paso a paso</h2>
       <StepList>
         <StepListItem v-for="s in FONASA_STEPS" :key="s.n" :n="s.n" :title="s.title">
           <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
@@ -260,7 +260,7 @@
 
     <!-- Cifras oficiales -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El último ejercicio con cifras oficiales</h2>
+      <h2 class="cu-section-title mb-2">El último ejercicio con cifras oficiales</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Los umbrales del ejercicio {{ latest.year + 1 }} todavía no están publicados. Cuando el BPS
         los anuncie —normalmente a comienzos de setiembre, junto con la habilitación de las
@@ -297,7 +297,7 @@
 
     <!-- El cambio de metodología -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         El cambio del CPE que se nota recién en {{ METHODOLOGY_FIRST_IMPACT_YEAR }}
       </h2>
       <VCard variant="flat" class="path-card cu-surface pa-5 pa-md-6">
@@ -320,7 +320,7 @@
 
     <!-- Los dos ajustes de precios de salud de 2026: el CPE sale del mismo decreto que sube cuotas y tickets -->
     <section class="cu-gap-below" aria-labelledby="ajustes-2026">
-      <h2 id="ajustes-2026" class="text-h5 font-weight-bold mb-2">
+      <h2 id="ajustes-2026" class="cu-section-title mb-2">
         Cuotas, tickets y CPE: los dos ajustes de 2026
       </h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
@@ -404,7 +404,7 @@
 
     <!-- Anticipo FONASA de servicios personales -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Anticipo FONASA para servicios personales</h2>
+      <h2 class="cu-section-title mb-2">Anticipo FONASA para servicios personales</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         No confundir con la devolución: es un trámite mensual, no anual. Lo pagan los titulares de
         servicios personales que no están incluidos en el FONASA por otra actividad (dependiente o
@@ -428,7 +428,7 @@
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/cambiar-de-mutualista-uruguay')">
           Cambiar de mutualista

@@ -46,7 +46,7 @@
         >.
       </p>
 
-      <h2 class="text-h5 font-weight-bold mb-3">Qué datos hay</h2>
+      <h2 class="cu-section-title mb-3">Qué datos hay</h2>
       <VRow class="mb-8">
         <VCol v-for="item in DATA" :key="item.title" cols="12" sm="6" md="4">
           <VCard variant="outlined" class="pa-4 h-100">
@@ -60,7 +60,7 @@
         </VCol>
       </VRow>
 
-      <h2 class="text-h5 font-weight-bold mb-3">Qué se puede construir</h2>
+      <h2 class="cu-section-title mb-3">Qué se puede construir</h2>
       <ul class="empresas-page__list text-body-1 mb-8">
         <li v-for="use in USES" :key="use.title">
           <strong>{{ use.title }}.</strong> {{ use.text }}
@@ -89,7 +89,7 @@
         </li>
       </ul>
 
-      <h2 class="text-h5 font-weight-bold mb-3">Planes</h2>
+      <h2 class="cu-section-title mb-3">Planes</h2>
       <VRow class="mb-2">
         <VCol v-for="plan in PLANS" :key="plan.id" cols="12" md="4">
           <VCard
@@ -111,7 +111,7 @@
         <code>X-RateLimit-Remaining</code>, y <code>/usage</code> te dice cuánto llevás.
       </p>
 
-      <h2 class="text-h5 font-weight-bold mb-3">Cómo se usa la clave</h2>
+      <h2 class="cu-section-title mb-3">Cómo se usa la clave</h2>
       <p class="text-body-2 mb-2">
         En la cabecera <code>X-API-Key</code> (o <code>Authorization: Bearer</code>). Si tu
         herramienta no puede poner cabeceras, como una planilla, va en la dirección con
@@ -119,12 +119,12 @@
       </p>
       <pre class="empresas-page__code mb-8"><code>{{ CURL }}</code></pre>
 
-      <h2 id="condiciones" class="text-h5 font-weight-bold mb-3">Condiciones de uso</h2>
+      <h2 id="condiciones" class="cu-section-title mb-3">Condiciones de uso</h2>
       <ol class="empresas-page__list text-body-2 mb-8">
         <li v-for="rule in TERMS" :key="rule">{{ rule }}</li>
       </ol>
 
-      <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
       <div v-for="item in FAQ" :key="item.question" class="mb-4">
         <h3 class="text-subtitle-1 font-weight-bold">{{ item.question }}</h3>
         <p class="text-body-2">{{ item.answer }}</p>
@@ -414,7 +414,7 @@ useHead(() => ({
   padding: 12px 16px;
   border-radius: 8px;
   background: rgba(var(--v-theme-on-surface), 0.06);
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   overflow-x: auto;
   max-width: 820px;
 }

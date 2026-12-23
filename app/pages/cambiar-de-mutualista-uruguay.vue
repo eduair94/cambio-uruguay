@@ -24,7 +24,7 @@
 
     <!-- Checker -->
     <section id="cuando-me-toca" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Cuándo te toca?</h2>
+      <h2 class="cu-section-title mb-2">¿Cuándo te toca?</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         El último dígito de tu cédula es el que va después del guión (el verificador).
       </p>
@@ -103,7 +103,7 @@
 
     <!-- Requirements -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Qué te va a pedir BPS</h2>
+      <h2 class="cu-section-title mb-4">Qué te va a pedir BPS</h2>
       <VRow>
         <VCol v-for="r in MOBILITY_REQUIREMENTS" :key="r.label" class="pair-col" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
@@ -116,7 +116,7 @@
 
     <!-- Exceptions -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las cinco salidas fuera de fecha</h2>
+      <h2 class="cu-section-title mb-2">Las cinco salidas fuera de fecha</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Si estás en alguna de estas, no tenés que esperar a tu mes.
       </p>
@@ -138,7 +138,7 @@
 
     <!-- Refund -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">La devolución de FONASA</h2>
+      <h2 class="cu-section-title mb-2">La devolución de FONASA</h2>
       <p class="mb-5" style="max-width: 72ch">
         Aportás al FONASA un porcentaje de tu ingreso, pero la cobertura que comprás tiene un costo
         tope anual. <strong>Si aportaste por encima de ese tope, la diferencia vuelve.</strong> Es
@@ -207,9 +207,7 @@
 
     <!-- Cuando se corta el trabajo -->
     <section id="si-se-cae-el-amparo" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        Si se te cae el amparo: renuncia, despido, fin del paro
-      </h2>
+      <h2 class="cu-section-title mb-2">Si se te cae el amparo: renuncia, despido, fin del paro</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Mientras cobrás el seguro de paro seguís cubierto y el aporte sale del propio subsidio. El
         problema empieza el día después: para el generante no hay período de continuidad publicado.
@@ -248,9 +246,7 @@
 
     <!-- Urgencia y emergencia -->
     <section id="urgencia-y-emergencia" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        Urgencia y emergencia en un prestador que no es el tuyo
-      </h2>
+      <h2 class="cu-section-title mb-2">Urgencia y emergencia en un prestador que no es el tuyo</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         No son la misma regla, y la diferencia decide adónde tenés que ir. Ley 19.535 arts. 145 a
         148 y su Decreto reglamentario 211/018.
@@ -272,7 +268,7 @@
 
     <!-- Obligatoriedad -->
     <section id="es-obligatorio" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Es obligatorio el FONASA?</h2>
+      <h2 class="cu-section-title mb-2">¿Es obligatorio el FONASA?</h2>
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-5">
         <p class="mb-2">{{ FONASA_MANDATORY_RULE }}</p>
         <p class="mb-0">{{ FONASA_RATE_RULE }}</p>
@@ -296,7 +292,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="HEALTH_FAQ" />
     </section>
 
@@ -475,7 +471,7 @@ useHead(() => ({
 }
 
 .formula {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;

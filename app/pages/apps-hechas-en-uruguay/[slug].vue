@@ -93,12 +93,12 @@ aviso + noindex.
     </section>
 
     <section v-if="app.howItWorks.length" class="af-block" aria-labelledby="af-como">
-      <h2 id="af-como" class="af-section-title">Cómo funciona</h2>
+      <h2 id="af-como" class="cu-section-title af-section-title">Cómo funciona</h2>
       <StepList :steps="app.howItWorks" title-tag="h3" />
     </section>
 
     <section v-if="app.features.length" class="af-block" aria-labelledby="af-ofrece">
-      <h2 id="af-ofrece" class="af-section-title">Qué ofrece</h2>
+      <h2 id="af-ofrece" class="cu-section-title af-section-title">Qué ofrece</h2>
       <ul class="af-features">
         <li v-for="feature in app.features" :key="feature">
           <VIcon size="18" color="primary" aria-hidden="true">mdi-check-circle-outline</VIcon>
@@ -108,7 +108,7 @@ aviso + noindex.
     </section>
 
     <section class="af-block af-facts" aria-labelledby="af-datos">
-      <h2 id="af-datos" class="af-section-title">En pocas palabras</h2>
+      <h2 id="af-datos" class="cu-section-title af-section-title">En pocas palabras</h2>
       <dl class="af-facts__list">
         <div v-if="app.audience">
           <dt>Para quién es</dt>
@@ -143,7 +143,7 @@ aviso + noindex.
     />
 
     <section class="af-block" aria-labelledby="af-fuentes">
-      <h2 id="af-fuentes" class="af-section-title">De dónde sale esta ficha</h2>
+      <h2 id="af-fuentes" class="cu-section-title af-section-title">De dónde sale esta ficha</h2>
       <p class="af-muted">
         La escribimos con lo que dice el propio proyecto, en estas páginas. Revisada el
         {{ usefulAppsLongDate(app.verifiedAt) }}.
@@ -157,7 +157,7 @@ aviso + noindex.
     </section>
 
     <section v-if="related.length" class="af-block" aria-labelledby="af-otras">
-      <h2 id="af-otras" class="af-section-title">Otras apps hechas en Uruguay</h2>
+      <h2 id="af-otras" class="cu-section-title af-section-title">Otras apps hechas en Uruguay</h2>
       <ul class="af-related">
         <li v-for="item in related" :key="item.id">
           <NuxtLink :to="localePath(`${BASE_PATH}/${item.id}`)" class="af-related__link">
@@ -178,7 +178,7 @@ aviso + noindex.
     </section>
 
     <section class="af-block" aria-labelledby="af-corregir">
-      <h2 id="af-corregir" class="af-section-title">¿Es tuya y algo está mal?</h2>
+      <h2 id="af-corregir" class="cu-section-title af-section-title">¿Es tuya y algo está mal?</h2>
       <p class="af-muted">
         Contanos qué cambió y lo revisamos en tu web. Si preferís que no aparezca, también.
       </p>
@@ -383,7 +383,6 @@ useHead(() => ({
 }
 .af-section-title {
   margin-bottom: 16px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
 }
 .af-shots {
   display: grid;

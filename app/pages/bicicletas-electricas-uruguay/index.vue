@@ -195,7 +195,7 @@
 
     <!-- ── Normativa ─────────────────────────────────────────────────────── -->
     <section class="catalog-section" aria-labelledby="normativa-title">
-      <h2 id="normativa-title" class="cu-section-title">Normativa por departamento</h2>
+      <h2 id="normativa-title" class="cu-section-title mb-4">Normativa por departamento</h2>
       <MovilidadNormativaTable />
     </section>
 

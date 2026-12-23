@@ -178,7 +178,7 @@ defineOgImageComponent('Shared', {
   align-items: center;
   gap: 8px;
   margin: 0 0 20px;
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
   font-weight: 600;
 }
 
@@ -190,7 +190,7 @@ defineOgImageComponent('Shared', {
 .shared-page__description {
   max-width: 65ch;
   margin: 20px 0 0;
-  font-size: 1.0625rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
@@ -223,7 +223,7 @@ defineOgImageComponent('Shared', {
 
 .shared-page__selection {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
   font-weight: 600;
 }
 

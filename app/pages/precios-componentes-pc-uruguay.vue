@@ -413,7 +413,7 @@ useHead(() => ({
 }
 .pc-preset h3 {
   margin: 0 0 4px;
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
 }
 .pc-preset__description {

@@ -45,7 +45,7 @@
 
           <!-- 1. La prueba primero -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Antes que nada: guardá la prueba</h2>
+            <h2 class="cu-section-title mb-3">Antes que nada: guardá la prueba</h2>
             <p class="text-body-1 rec-prose mb-4">
               El primer impulso es bloquear la cuenta, y bloquear es justo lo que no conviene
               todavía: dejás de ver el video y el video sigue arriba para todos los demás. Guardá
@@ -59,7 +59,7 @@
 
           <!-- 2. Qué caso es el tuyo -->
           <section id="tu-caso" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">¿Cuál de estos es tu caso?</h2>
+            <h2 class="cu-section-title mb-3">¿Cuál de estos es tu caso?</h2>
             <p class="text-body-1 rec-prose mb-4">
               No es una pregunta de trámite. Los cuatro casos se resuelven distinto: cambian quién
               decide, con qué velocidad y si hay delito o no. Elegí el tuyo y el texto del reclamo
@@ -127,7 +127,7 @@
 
           <!-- 3. Por qué el reporte no funcionó -->
           <section id="plataformas" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">{{ t('reportedNothingHeading') }}</h2>
+            <h2 class="cu-section-title mb-3">{{ t('reportedNothingHeading') }}</h2>
             <p class="text-body-1 rec-prose mb-4">{{ t('reportedNothingAnswer') }}</p>
             <VTable class="rec-table cu-mobile-cards">
               <thead>
@@ -176,7 +176,7 @@
 
           <!-- 4. Plazos -->
           <section id="plazos" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Los plazos que ya están corriendo</h2>
+            <h2 class="cu-section-title mb-3">Los plazos que ya están corriendo</h2>
             <p class="text-body-1 rec-prose mb-4">
               El de arriba es el que más se pierde: tres meses alcanzan para discutir con un buzón
               de soporte y quedarse sin vía penal sin haberse enterado de que existía.
@@ -206,13 +206,13 @@
 
           <!-- 5. Paso a paso -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Paso a paso</h2>
+            <h2 class="cu-section-title mb-3">Paso a paso</h2>
             <StepList :steps="steps.map(step => ({ title: step.name, text: step.text }))" />
           </section>
 
           <!-- 6. El reclamo -->
           <section id="reclamo" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Escribí el reclamo</h2>
+            <h2 class="cu-section-title mb-3">Escribí el reclamo</h2>
             <p class="text-body-1 rec-prose mb-4">
               Completá los campos. El texto se arma solo con el fundamento del caso que elegiste
               arriba. Lo que dejes vacío queda marcado como <code>[completar]</code>.
@@ -347,7 +347,7 @@
 
           <!-- 7. Dónde se denuncia -->
           <section id="donde-denunciar" class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Dónde se denuncia si no lo bajan</h2>
+            <h2 class="cu-section-title mb-3">Dónde se denuncia si no lo bajan</h2>
             <VTable class="rec-table cu-mobile-cards">
               <thead>
                 <tr>
@@ -390,7 +390,7 @@
 
           <!-- 8. Lo que no va a pasar -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Lo que no va a pasar</h2>
+            <h2 class="cu-section-title mb-3">Lo que no va a pasar</h2>
             <p class="text-body-1 rec-prose mb-4">
               Cuatro expectativas que se caen, dichas ahora y no dentro de tres semanas.
             </p>
@@ -405,13 +405,13 @@
           <AdSlot placement="in-article" class="mb-6" />
           <!-- 9. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
           <!-- 10. Fuentes -->
           <VCard variant="flat" class="cu-panel pa-5 mb-6">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">
+            <h2 class="cu-block-title mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
@@ -426,7 +426,7 @@
           </VCard>
 
           <VCard variant="flat" class="cu-panel pa-5">
-            <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
+            <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
                 :to="localePath('/a-quien-le-reclamo-uruguay')"
@@ -679,7 +679,7 @@ useHead(() => ({
   gap: 4px;
 }
 .rec-detail-list dt {
-  font-size: 0.76rem;
+  font-size: var(--cu-font-label);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -699,7 +699,7 @@ useHead(() => ({
   white-space: pre-wrap;
   word-break: break-word;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   margin: 0;
   color: rgba(var(--v-theme-on-surface), 0.9);
@@ -707,7 +707,7 @@ useHead(() => ({
 
 .rec-missing {
   padding-left: 1.1rem;
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
 }
 
 .rec-table th,

@@ -186,7 +186,7 @@
             <!-- No rates -->
             <v-card-text v-else class="text-center pa-8" data-testid="casa-empty">
               <v-icon size="64" color="grey-lighten-1" class="mb-4">mdi-cash-remove</v-icon>
-              <h2 class="text-h6 mb-2">{{ $t('casaPage.emptyTitle') }}</h2>
+              <h2 class="cu-block-title mb-2">{{ $t('casaPage.emptyTitle') }}</h2>
               <p class="text-body-2 text-grey">
                 {{ $t('casaPage.emptyText', { casa: casaName }) }}
               </p>
@@ -238,7 +238,7 @@
       <v-row v-if="records" class="mt-2">
         <v-col cols="12">
           <v-card variant="flat" class="cu-panel pa-5 pa-md-6">
-            <h2 class="text-h6 font-weight-bold mb-1">
+            <h2 class="cu-block-title mb-1">
               {{ $t('casaPage.recordsTitle', { casa: casaName }) }}
             </h2>
             <p class="text-body-2 text-medium-emphasis mb-4">
@@ -306,7 +306,7 @@
       <v-row class="mt-2">
         <v-col cols="12">
           <v-card class="cu-callout pa-6 text-center" variant="flat">
-            <h2 class="text-h6 font-weight-bold mb-2 text-white">
+            <h2 class="cu-block-title mb-2 text-white">
               {{ $t('casaPage.ctaTitle', { casa: casaName }) }}
             </h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4">
@@ -751,7 +751,7 @@ useHead({
   text-transform: uppercase;
 }
 .cu-record dd {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   margin: 0;

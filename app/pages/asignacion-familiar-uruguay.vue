@@ -24,7 +24,7 @@
 
     <!-- Comparación -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las dos asignaciones, lado a lado</h2>
+      <h2 class="cu-section-title mb-2">Las dos asignaciones, lado a lado</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La contributiva se genera por trabajar (o por haber trabajado); la del Plan de Equidad, por
         la situación del hogar. Cambian el monto, la frecuencia del pago y hasta quién decide si te
@@ -51,9 +51,7 @@
 
     <!-- Contributiva -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        Cuánto paga la contributiva, y hasta qué ingreso
-      </h2>
+      <h2 class="cu-section-title mb-2">Cuánto paga la contributiva, y hasta qué ingreso</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Dos franjas, y por encima de la segunda no corresponde nada. Los topes son de los
         <strong>ingresos nominales sumados del hogar</strong>, y valen para hogares de hasta dos
@@ -103,7 +101,7 @@
 
     <!-- La fórmula -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         Por qué en el Plan de Equidad cada hijo cobra menos que el anterior
       </h2>
       <p class="section-intro text-medium-emphasis mb-5">
@@ -170,7 +168,7 @@
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no te va a decir</h2>
+      <h2 class="cu-section-title mb-2">Lo que esta página no te va a decir</h2>
       <VCard variant="flat" class="warn-card cu-surface pa-5 pa-md-6">
         <p class="callout-text mb-0">
           <strong>A partir de qué ingreso se considera «vulnerable» un hogar.</strong> El art. 2 de
@@ -189,13 +187,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="ASIGNACION_FAMILIAR_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/licencia-por-maternidad-y-paternidad-uruguay')">
           Licencia por maternidad y paternidad

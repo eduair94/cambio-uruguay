@@ -39,7 +39,7 @@
 
     <!-- Videos -->
     <section v-if="topicVideos.length" class="cu-gap-below">
-      <h2 class="section-heading mb-1">Los que más importan ahora</h2>
+      <h2 class="cu-section-title mb-1">Los que más importan ahora</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Nuevos primero, y a igual fecha gana la fuente uruguaya. La fecha está en cada tarjeta. Se
         listan los videos publicados en los últimos {{ MAX_AGE_DAYS }} días; los Shorts quedan
@@ -77,7 +77,7 @@
     <!-- Which channels are behind this topic. Unique per topic and per lectura, and it is the
          attribution the list owes: quién publicó lo que estás viendo acá. -->
     <section v-if="contributingChannels.length" class="cu-gap-below">
-      <h2 class="section-heading mb-3">Quién está publicando sobre esto</h2>
+      <h2 class="cu-section-title mb-3">Quién está publicando sobre esto</h2>
       <div class="channel-grid">
         <div v-for="channel in contributingChannels" :key="channel.id" class="channel">
           <div class="channel-head">
@@ -106,7 +106,7 @@
     <!-- The site's own answer to the same question. This is what keeps a topic page from being a
          list of somebody else's videos and nothing more. -->
     <section class="cu-gap-below">
-      <h2 class="section-heading mb-1">Lo mismo, por escrito y con los números de hoy</h2>
+      <h2 class="cu-section-title mb-1">Lo mismo, por escrito y con los números de hoy</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Un video queda fijo en el día que se grabó. Estas páginas del sitio se actualizan con los
         datos vigentes.
@@ -120,7 +120,7 @@
 
     <!-- Sibling topics: el camino lateral entre las páginas de la familia. -->
     <section class="mb-4">
-      <h2 class="section-heading mb-3">Otros temas</h2>
+      <h2 class="cu-section-title mb-3">Otros temas</h2>
       <div class="topic-chips">
         <VChip
           v-for="other in siblingTopics"
@@ -281,12 +281,6 @@ useHead(() => ({
   max-width: 68ch;
 }
 
-.section-heading {
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
 .video-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
@@ -326,7 +320,7 @@ useHead(() => ({
 
 .channel-count {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
@@ -340,7 +334,7 @@ useHead(() => ({
   margin-left: 0.45rem;
   padding: 0 0.4rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: var(--cu-font-label);
   font-weight: 700;
   background: rgba(var(--v-theme-primary), 0.16);
 }

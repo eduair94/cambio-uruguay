@@ -28,7 +28,7 @@
 
     <!-- El piso del art. 46 -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El único número que la ley escribe</h2>
+      <h2 class="cu-section-title mb-2">El único número que la ley escribe</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Es reciente y casi nadie lo cita: lo agregó la Ley 20.212 de noviembre de 2023 al final del
         artículo 46. Cuando el tribunal no cuenta con información sobre los ingresos del obligado
@@ -56,7 +56,7 @@
 
     <!-- Qué cubre -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué es «alimentos» para la ley</h2>
+      <h2 class="cu-section-title mb-2">Qué es «alimentos» para la ley</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La palabra engaña: suena a comida y el artículo 46 enumera siete conceptos. Sirve para
         discutir una cuota, porque una prestación que sólo cubre el supermercado no está cubriendo
@@ -75,7 +75,7 @@
 
     <!-- Quién la debe -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Quién la debe, y en qué orden</h2>
+      <h2 class="cu-section-title mb-2">Quién la debe, y en qué orden</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El artículo 51 arma una escalera. Sólo se baja un escalón cuando el anterior es imposible o
         insuficiente: los abuelos no deben nada mientras el padre o la madre puedan. Si hay varios
@@ -108,7 +108,7 @@
 
     <!-- Caracteres -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Cinco reglas que sorprenden</h2>
+      <h2 class="cu-section-title mb-2">Cinco reglas que sorprenden</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Las cuatro primeras salen de los artículos 52 y 53, y la última del 47. La cuarta es la que
         más se olvida: los caracteres del artículo 52 valen hacia adelante, y para las cuotas ya
@@ -139,7 +139,7 @@
 
     <!-- Si no pagan -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si no la pagan: las tres palancas de dinero</h2>
+      <h2 class="cu-section-title mb-2">Si no la pagan: las tres palancas de dinero</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Las tres son independientes y pueden correr a la vez. Ninguna se activa sola: las tres salen
         de una resolución judicial.
@@ -172,7 +172,7 @@
 
     <!-- Registro -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El registro de deudores alimentarios morosos</h2>
+      <h2 class="cu-section-title mb-2">El registro de deudores alimentarios morosos</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Es la palanca menos conocida y la más concreta en plata: la morosidad alimentaria se
         convierte en una inhabilitación bancaria. Vive en la Sección Interdicciones del Registro
@@ -213,7 +213,7 @@
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no publica, y por qué</h2>
+      <h2 class="cu-section-title mb-2">Lo que esta página no publica, y por qué</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Tres datos que se buscan mucho y que acá no vas a encontrar. En una negociación real un
         número inventado funciona como ancla, así que es preferible el hueco.
@@ -232,13 +232,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="CHILD_SUPPORT_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/embargo-de-sueldo-uruguay')"> Embargo de sueldo </RowItem>
         <RowItem :to="localePath('/salir-del-clearing')"> Salir del Clearing </RowItem>
@@ -405,7 +405,7 @@ useHead(() => ({
   gap: 10px;
 }
 .floor-value {
-  font-size: 2rem;
+  font-size: var(--cu-font-content);
   font-weight: 700;
   line-height: 1.1;
 }
@@ -449,7 +449,7 @@ useHead(() => ({
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   background: rgba(var(--v-theme-on-surface), 0.08);
 }
 .order-badge.is-primary {

@@ -54,7 +54,7 @@
       invitación busca «telar», nunca el nombre de una empresa — porque no hay empresa.
     -->
     <VCard variant="flat" class="aka pa-4 mb-6" :class="{ 'aka-hit': schemeHit }">
-      <h2 class="text-subtitle-1 font-weight-bold mb-1">
+      <h2 class="cu-block-title mb-1">
         <VIcon size="18" class="mr-1" color="warning">mdi-account-group-outline</VIcon>
         ¿Te invitaron a un «telar» o a una «célula de la abundancia»?
       </h2>
@@ -159,7 +159,7 @@
     <!-- Cross-link -->
     <VCard :to="localePath('/estafas-uruguay')" variant="flat" class="cross pa-4 mt-6" hover>
       <VIcon color="primary" class="mb-2">mdi-shield-alert-outline</VIcon>
-      <h2 class="text-subtitle-1 font-weight-bold mb-1">¿Ya te estafaron?</h2>
+      <h2 class="cu-block-title mb-1">¿Ya te estafaron?</h2>
       <p class="text-body-2 text-medium-emphasis mb-0">
         Qué te debe el emisor según la ley, los plazos que corren y el reclamo listo para copiar.
       </p>
@@ -324,7 +324,7 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.06);
 }
 .aka-hit-line {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 700;
   color: var(--cu-primary-ink);
 }
@@ -333,17 +333,17 @@ useHead(() => ({
   opacity: 0.65;
 }
 .warn-entities {
-  font-size: 0.98rem;
+  font-size: var(--cu-font-body);
   font-weight: 700;
   line-height: 1.4;
 }
 .warn-title {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   opacity: 0.85;
 }
 .warn-src {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   display: inline-flex;
   align-items: center;
   white-space: nowrap;

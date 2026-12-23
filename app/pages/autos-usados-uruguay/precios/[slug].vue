@@ -64,7 +64,7 @@
       </header>
 
       <section v-if="data.market.years.length" class="mb-8">
-        <h2 class="text-h6 mb-2">Precio por año</h2>
+        <h2 class="cu-block-title mb-2">Precio por año</h2>
         <CarsMarketTable
           :rows="data.market.years"
           :year-to="yearDirectoryLink"
@@ -73,7 +73,7 @@
       </section>
 
       <section v-if="data.market.patentes?.length" class="mb-8">
-        <h2 class="text-h6 mb-2">Patente del {{ name }} por año</h2>
+        <h2 class="cu-block-title mb-2">Patente del {{ name }} por año</h2>
         <CarsPatenteTable :years="data.market.patentes" />
       </section>
 
@@ -91,7 +91,7 @@
       />
 
       <section v-if="data.market.rows.length" class="mb-8">
-        <h2 class="text-h6 mb-2">Precio por año y versión</h2>
+        <h2 class="cu-block-title mb-2">Precio por año y versión</h2>
         <CarsMarketTable
           :rows="data.market.rows"
           :year-to="yearDirectoryLink"
@@ -102,7 +102,7 @@
       </section>
 
       <section class="mb-8">
-        <h2 class="text-h6 mb-1">Cómo se mueve el precio</h2>
+        <h2 class="cu-block-title mb-1">Cómo se mueve el precio</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           La mediana de cada día y cuánto cambió el mismo aviso contra su propio precio. Todos los
           modelos en
@@ -115,14 +115,14 @@
       </section>
 
       <section v-if="data.market.guide.length" class="mb-8">
-        <h2 class="text-h6 mb-2">Guía de precios de Mercado Libre</h2>
+        <h2 class="cu-block-title mb-2">Guía de precios de Mercado Libre</h2>
         <CarsGuideTable :rows="data.market.guide" :updated-at="data.market.guideUpdatedAt" />
       </section>
 
       <CarsModelInfo v-if="data.modelInfo" :info="data.modelInfo" class="mb-8" />
 
       <section v-if="data.opportunities.length" class="mb-8">
-        <h2 class="text-h6 mb-3">Oportunidades de este modelo</h2>
+        <h2 class="cu-block-title mb-3">Oportunidades de este modelo</h2>
         <div class="cu-listing-grid cu-listing-grid--rows">
           <CarsOpportunityCard
             v-for="item in data.opportunities"
@@ -134,7 +134,7 @@
 
       <section v-if="data.listings.length" class="mb-8">
         <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
-          <h2 class="text-h6 mb-0">Avisos vigentes</h2>
+          <h2 class="cu-block-title mb-0">Avisos vigentes</h2>
           <VBtn variant="text" class="cu-btn-flush" :to="directoryLink">
             Filtrar en el directorio
           </VBtn>

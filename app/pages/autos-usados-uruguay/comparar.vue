@@ -34,7 +34,7 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
     >
       <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
         <div class="d-flex flex-wrap align-center" style="gap: 4px 16px">
-          <h2 id="comparison-selection" class="text-h5 mb-0">{{ t('selection') }}</h2>
+          <h2 id="comparison-selection" class="cu-section-title mb-0">{{ t('selection') }}</h2>
           <span class="text-body-2" aria-live="polite">{{
             t('count', { count: keys.length })
           }}</span>
@@ -156,7 +156,7 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
       class="comparison-search cu-gap-below"
       aria-labelledby="comparison-search"
     >
-      <h2 id="comparison-search" class="text-h5 mb-2">
+      <h2 id="comparison-search" class="cu-section-title mb-2">
         {{ keys.length ? t('search') : t('empty') }}
       </h2>
       <p v-if="!keys.length" class="comparison-prose text-body-1 mb-4">{{ t('emptyHelp') }}</p>
@@ -275,7 +275,7 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
     <p v-else class="text-body-2 mb-8">{{ t('full') }}</p>
 
     <section class="comparison-guide" aria-labelledby="comparison-guide">
-      <h2 id="comparison-guide" class="text-h5 font-weight-bold mb-3">{{ t('guideTitle') }}</h2>
+      <h2 id="comparison-guide" class="cu-section-title mb-3">{{ t('guideTitle') }}</h2>
       <p class="text-body-1 mb-5">{{ t('guideIntro') }}</p>
       <section v-for="part in ['Same', 'Price', 'Ownership', 'Review']" :key="part" class="mb-5">
         <h3 class="text-h6 mb-2">{{ t(`guide${part}Title`) }}</h3>

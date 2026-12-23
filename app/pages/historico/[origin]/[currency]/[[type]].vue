@@ -407,7 +407,7 @@
                 data-history-tab="sucursales"
                 aria-labelledby="sucursales-titulo"
               >
-                <h2 id="sucursales-titulo" class="cu-hist__h2">
+                <h2 id="sucursales-titulo" class="cu-block-title cu-hist__h2">
                   {{ tx('branchesTitle', { casa: exchangeHouseName }) }}
                 </h2>
                 <CasaBranches
@@ -445,7 +445,7 @@
           class="cu-changes"
           :class="{ 'cu-changes--other-tab': tab !== 'historico' }"
         >
-          <h2 class="cu-hist__h2">
+          <h2 class="cu-block-title cu-hist__h2">
             {{
               $t('historical.recentChangesTitle', {
                 origin: exchangeHouseName,
@@ -494,7 +494,7 @@
       <!-- El resto del histórico, a todo el ancho: resumen del período, análisis y tabla. -->
       <div v-show="tab === 'historico'" class="cu-hist__rest" data-history-tab="historico">
         <section class="cu-hist__summary">
-          <h2 class="cu-hist__h2">{{ $t('historicoCotizaciones') }}</h2>
+          <h2 class="cu-block-title cu-hist__h2">{{ $t('historicoCotizaciones') }}</h2>
           <!-- Records for THIS casa and THIS currency: facts no single-rate competitor can publish,
                and unique text per URL, which is what the near-identical templates lacked. -->
           <dl v-if="periodRecords" class="cu-records">
@@ -615,7 +615,7 @@
 
         <VCard border>
           <div class="cu-hist__table-head">
-            <h2 class="cu-hist__h2">{{ $t('datosDetallados') }}</h2>
+            <h2 class="cu-block-title cu-hist__h2">{{ $t('datosDetallados') }}</h2>
             <VTextField
               v-model="search"
               class="cu-hist__search"
@@ -2114,7 +2114,7 @@ useHead(() => ({
 }
 
 .cu-hist__h2 {
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.4;
   text-wrap: balance;
@@ -2174,7 +2174,7 @@ useHead(() => ({
 .cu-hist__tabs :deep(.v-tab) {
   min-width: 0;
   padding-inline: 8px;
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -2267,7 +2267,7 @@ useHead(() => ({
   gap: 2px 12px;
   padding: 10px 0;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  font-size: 0.9375rem;
+  font-size: var(--cu-font-secondary);
   line-height: 1.5;
 }
 .cu-change__day {
@@ -2297,7 +2297,7 @@ useHead(() => ({
   gap: 16px 24px;
 }
 .cu-record dd {
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

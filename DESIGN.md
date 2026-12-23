@@ -352,11 +352,12 @@ read as drift.
 **The One Scale Rule.** A new page or component picks its sizes, it does not write them. The H1 is
 `<PageHead>` or `cu-page-title` (`cu-section-title` on a listing sheet, a dense tool or a "not
 found" state; `cu-content-title` when it is a product's name), a section's H2 is `cu-section-title`,
-a block's H2 is `cu-block-title`, and any other `font-size` is a `--cu-font-*` token. Never `text-h4
-text-md-h3` on a title: that is how titles of the same rank came to four sizes, and the site to 180
-`font-size` values (measured 2026-12-22). `app/tests/unit/typeScale.test.ts` fails a new file that
-breaks it; the older ones are listed with what they owe, which only goes down: whoever touches one
-lowers it.
+a block's H2 is `cu-block-title`, an H2 that only labels a column or a group (the footer, the search
+results) is `cu-eyebrow`, and any other `font-size` is a `--cu-font-*` token. Never `text-h4
+text-md-h3` on a title, nor a font property in a page's own `h2` rule: that is how titles of the same
+rank came to four sizes, and the site to 180 `font-size` values (measured 2026-12-22, and all brought
+to the scale that day). `app/tests/unit/typeScale.test.ts` fails any page, component, layout or shared
+sheet that breaks it, with no list of exceptions; `pt` is allowed for `@media print`.
 
 **The Stat Step.** A headline figure in a stat or metric card is `stat` (700, 1.5rem, tabular
 nums) — the one size above Title that is not a heading. It exists because The Number Breathes Rule

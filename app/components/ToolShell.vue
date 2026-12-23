@@ -105,7 +105,7 @@
 
     <!-- Sources / fuentes -->
     <VCard v-if="sources && sources.length" variant="flat" class="tool-section cu-panel mt-4 pa-5">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
       </h2>
@@ -118,7 +118,7 @@
 
     <!-- FAQ -->
     <VCard v-if="faq && faq.length" variant="flat" class="tool-section cu-panel mt-6 pa-5">
-      <h2 class="text-h6 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-block-title mb-4">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="(item, i) in faq" :key="i" :title="item.q">
           <template #text>
@@ -130,7 +130,7 @@
 
     <!-- Related tools -->
     <VCard variant="flat" class="tool-section cu-panel mt-6 pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Más herramientas</h2>
+      <h2 class="cu-block-title mb-3">Más herramientas</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="other in relatedTools"
@@ -149,7 +149,7 @@
 
     <!-- CTA -->
     <VCard class="cu-callout mt-6 pa-6 text-center" variant="flat">
-      <h2 class="text-h6 font-weight-bold mb-2 text-white">Compará la cotización del dólar hoy</h2>
+      <h2 class="cu-block-title mb-2 text-white">Compará la cotización del dólar hoy</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">
         Mirá el precio de compra y venta en más de 40 casas de cambio de Uruguay, actualizado en
         tiempo real.
@@ -318,8 +318,6 @@ useHead(() => ({
 }
 
 .tool-aside :deep(h2) {
-  font-size: 1.05rem;
-  font-weight: 700;
   margin-bottom: 0.75rem;
 }
 
@@ -331,7 +329,7 @@ useHead(() => ({
   line-height: 1.7;
   margin-bottom: 0.75rem;
   color: rgba(255, 255, 255, 0.78);
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
 }
 
 .tool-aside :deep(a) {
@@ -351,7 +349,7 @@ useHead(() => ({
 
 .sources-list li {
   margin-bottom: 0.35rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .sources-list a {
@@ -389,7 +387,7 @@ useHead(() => ({
 .tool-tips :deep(li) {
   line-height: 1.65;
   margin-bottom: 0.95rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   color: rgba(255, 255, 255, 0.8);
 }
 .tool-tips :deep(li:last-child) {
@@ -428,8 +426,6 @@ useHead(() => ({
 }
 
 .tool-article :deep(h2) {
-  font-size: 1.25rem;
-  font-weight: 700;
   margin: 1.75rem 0 0.85rem;
 }
 /* First heading in a column shouldn't push down from the card's top padding. */

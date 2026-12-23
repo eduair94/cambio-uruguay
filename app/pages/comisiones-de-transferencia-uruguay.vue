@@ -66,7 +66,7 @@
 
     <!-- Calculadora -->
     <section id="calculadora" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-3">Tu ruta, con las comisiones adentro</h2>
+      <h2 class="cu-section-title mb-3">Tu ruta, con las comisiones adentro</h2>
 
       <VCard variant="elevated" class="pa-4 pa-sm-6 mb-5">
         <VRow>
@@ -247,9 +247,7 @@
 
     <!-- Ranking de destinos -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
-        Desde {{ homeLabel }}, ¿a dónde conviene moverlo?
-      </h2>
+      <h2 class="cu-section-title mb-2">Desde {{ homeLabel }}, ¿a dónde conviene moverlo?</h2>
       <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
         Los mismos {{ amountLabel }}, contra cada institución que publica pizarra y tarifario. La
         columna que importa es la última: es la diferencia de pizarra ya con las dos transferencias
@@ -315,7 +313,7 @@
 
     <!-- Tarifarios -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que cobra cada institución por transferir</h2>
+      <h2 class="cu-section-title mb-2">Lo que cobra cada institución por transferir</h2>
       <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
         Salida a otra institución, por canal digital, persona física. Cada fila es la del documento
         oficial, sin reescribir.
@@ -371,7 +369,7 @@
 
     <!-- Escalones -->
     <section v-if="cliffs.length" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los escalones: un peso más y la comisión salta</h2>
+      <h2 class="cu-section-title mb-2">Los escalones: un peso más y la comisión salta</h2>
       <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
         Ninguna de estas tarifas es continua. En estos cortes, transferir un peso de más cambia de
         banda y multiplica la comisión. Salen calculados del propio tarifario, no de una lista
@@ -393,7 +391,7 @@
 
     <!-- Otros pro-tips -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las otras exoneraciones que ya están escritas</h2>
+      <h2 class="cu-section-title mb-2">Las otras exoneraciones que ya están escritas</h2>
       <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
         Buscando el costo de la ruta aparecieron varias más, en los mismos documentos. Ninguna es un
         truco: son renglones de tarifario que casi nadie lee.
@@ -415,7 +413,7 @@
 
     <!-- Lo que no se puede decir -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-3">Lo que esta página no puede decirte</h2>
+      <h2 class="cu-section-title mb-3">Lo que esta página no puede decirte</h2>
       <VCard variant="tonal" color="warning" class="pa-4 pa-md-5">
         <ul class="honest-list mb-0">
           <li class="mb-2">
@@ -450,7 +448,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
 
     <section class="mb-8">
-      <h2 class="text-h5 font-weight-bold mb-3">Seguí con el detalle</h2>
+      <h2 class="cu-section-title mb-3">Seguí con el detalle</h2>
       <VRow>
         <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6" md="4">
           <VCard variant="outlined" class="pa-4 h-100" :to="localePath(link.to)">
@@ -849,7 +847,7 @@ useHead(() => ({
   border-radius: 8px;
 }
 .big-n {
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-size: var(--cu-font-page);
   font-weight: 800;
   line-height: 1.05;
 }

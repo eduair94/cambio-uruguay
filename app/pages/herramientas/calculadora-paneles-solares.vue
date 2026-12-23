@@ -74,7 +74,7 @@
     </VCard>
 
     <template #content>
-      <h2>Por qué no alcanza con mirar cuánto generan</h2>
+      <h2 class="cu-block-title">Por qué no alcanza con mirar cuánto generan</h2>
       <p class="cu-measure">
         En Uruguay UTE no te descuenta un kWh por cada kWh que entregás: te lo compra. Lo que usás
         en el momento te evita comprar energía a precio de tarifa más IVA. Lo que sobra UTE lo paga
@@ -94,7 +94,7 @@
         criterio nuestro.
       </p>
 
-      <h2>Cuánto tardan en pagarse según tu consumo</h2>
+      <h2 class="cu-block-title">Cuánto tardan en pagarse según tu consumo</h2>
       <p class="cu-measure">
         Con la tarifa Simple, {{ solarNumber(exampleInputs.contractedKw) }} kW contratados, techo al
         norte en Montevideo, pago al contado, dólar a {{ formatUYU(exampleInputs.usdUyu) }} y el
@@ -137,7 +137,7 @@
         contamos desde que sale del todo.
       </p>
 
-      <h2>De dónde sale el precio</h2>
+      <h2 class="cu-block-title">De dónde sale el precio</h2>
       <p class="cu-measure">
         De los sistemas conectados a la red que se ofrecen con precio publicado. Con ellos
         calculamos un costo fijo más un tanto por kWp. Son avisos, no presupuestos: el techo, la
@@ -172,7 +172,7 @@
         >.
       </p>
 
-      <h2>Lo que pide UTE</h2>
+      <h2 class="cu-block-title">Lo que pide UTE</h2>
       <ul class="cu-measure">
         <li>
           La generación estimada del año no puede superar tu consumo anual (<a
@@ -211,7 +211,7 @@
         </li>
       </ul>
 
-      <h2>Lo que esta cuenta no sabe</h2>
+      <h2 class="cu-block-title">Lo que esta cuenta no sabe</h2>
       <p class="cu-measure">
         No ve sombras, el estado del techo ni la instalación eléctrica. No incluye baterías ni
         sistemas aislados de la red. La parte que usás en el momento sale de una simulación con el

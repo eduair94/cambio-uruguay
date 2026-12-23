@@ -97,7 +97,7 @@ const link = computed(() => ({
   line-height: 1.3;
 }
 .compare-tray__hint {
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.72;
 }
 .compare-tray__list {

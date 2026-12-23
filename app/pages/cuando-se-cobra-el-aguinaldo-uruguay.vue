@@ -29,7 +29,7 @@
 
     <!-- Las dos fechas -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Las dos cuotas, con lo que las fija cada una</h2>
+      <h2 class="cu-section-title mb-2">Las dos cuotas, con lo que las fija cada una</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Cuando el Ejecutivo dispone el pago en dos veces, el año del aguinaldo queda partido en dos
         semestres. La cuota de junio tiene tope en la norma que la habilita; la de diciembre tiene
@@ -55,7 +55,7 @@
 
     <!-- El calendario 2026 -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Diciembre 2026: la fecha exacta y quién la fija</h2>
+      <h2 class="cu-section-title mb-2">Diciembre 2026: la fecha exacta y quién la fija</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El {{ AGUINALDO_2026_DECREE.number }} (promulgado el
         {{ AGUINALDO_2026_DECREE.promulgatedOn }}, publicado el
@@ -103,7 +103,7 @@
 
     <!-- Qué integra la base -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Qué entra en el cálculo y qué queda afuera</h2>
+      <h2 class="cu-section-title mb-2">Qué entra en el cálculo y qué queda afuera</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El aguinaldo es la <strong>doceava parte del total pagado en dinero</strong> en los doce
         meses anteriores al 1.º de diciembre. La palabra «dinero» es la que decide: lo que no se
@@ -155,7 +155,7 @@
 
     <!-- Egreso -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si te vas del trabajo antes de fin de año</h2>
+      <h2 class="cu-section-title mb-2">Si te vas del trabajo antes de fin de año</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El aguinaldo no se pierde por irte. Cuando la relación laboral termina —por renuncia,
         jubilación o despido— cobrás la parte proporcional al tiempo trabajado en el período,
@@ -175,7 +175,7 @@
 
     <!-- Plazo y reclamo -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El plazo y qué hacer si no te lo pagan</h2>
+      <h2 class="cu-section-title mb-2">El plazo y qué hacer si no te lo pagan</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         {{ AGUINALDO_2026_DECREE.juneNote }} {{ AGUINALDO_2026_DECREE.decemberNote }} Si esa fecha
         pasa y no cobraste, hay dos consecuencias que se acumulan, y sólo una es plata para vos.
@@ -224,7 +224,7 @@
 
     <!-- En negro -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si estás en negro, te corresponde igual</h2>
+      <h2 class="cu-section-title mb-2">Si estás en negro, te corresponde igual</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         {{ AGUINALDO_UNREGISTERED.right }}
       </p>
@@ -239,7 +239,7 @@
 
     <!-- Construcción -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">En la construcción lo paga el BPS</h2>
+      <h2 class="cu-section-title mb-2">En la construcción lo paga el BPS</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         {{ AGUINALDO_CONSTRUCTION.mechanism }}
       </p>
@@ -265,7 +265,7 @@
 
     <!-- Licencia, enfermedad, accidente, maternidad, seguro de paro -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">
+      <h2 class="cu-section-title mb-2">
         Si estuviste de licencia, enfermo, en el BSE, en maternidad o en seguro de paro
       </h2>
       <p class="section-intro text-medium-emphasis mb-5">
@@ -297,7 +297,7 @@
 
     <!-- Jubilados -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">{{ AGUINALDO_RETIREES.headline }}</h2>
+      <h2 class="cu-section-title mb-2">{{ AGUINALDO_RETIREES.headline }}</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         {{ AGUINALDO_RETIREES.detail }} {{ AGUINALDO_RETIREES.benefit }}
       </p>
@@ -314,13 +314,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="AGUINALDO_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/herramientas/calculadora-aguinaldo')">
           Calculadora de aguinaldo

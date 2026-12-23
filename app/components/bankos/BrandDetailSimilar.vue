@@ -2,7 +2,7 @@
   <!-- Comercios del mismo rubro, primero los que descuentan los MISMOS emisores: quien llegó con
        su tarjeta quiere otra marca donde le sirva la misma. -->
   <section v-if="items.length" aria-labelledby="brand-similar-title">
-    <h2 id="brand-similar-title" class="text-h6 font-weight-bold mb-1">{{ title }}</h2>
+    <h2 id="brand-similar-title" class="cu-block-title mb-1">{{ title }}</h2>
     <p class="text-body-2 text-medium-emphasis mt-0 mb-3">{{ subtitle }}</p>
     <VRow dense>
       <VCol v-for="item in items" :key="item.slug" cols="12" sm="6" md="4">

@@ -79,7 +79,7 @@
 
     <!-- Comparison groups -->
     <div v-for="group in groups" :key="group.category" class="mb-6">
-      <h2 class="text-h6 font-weight-bold mb-3 d-flex align-center proyectos-group-title">
+      <h2 class="cu-block-title mb-3 d-flex align-center proyectos-group-title">
         <VIcon start size="small" color="primary">{{ groupIcon(group.category) }}</VIcon>
         {{ group.label }}
       </h2>
@@ -180,7 +180,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="cu-panel mt-4 pa-5">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
       </h2>
@@ -239,7 +239,7 @@
 
     <!-- CTA -->
     <VCard class="cta-proyectos mt-6 pa-6 text-center" variant="flat">
-      <h2 class="text-h6 font-weight-bold mb-2 text-white">¿Cuánto rendiría tu inversión?</h2>
+      <h2 class="cu-block-title mb-2 text-white">¿Cuánto rendiría tu inversión?</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">
         Simulá el interés compuesto de un plazo o convertí tu dinero a la moneda que necesitás con
         nuestras herramientas.
@@ -436,7 +436,7 @@ useHead(() => ({
 }
 
 .proyecto-note {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.78);
 }
@@ -445,7 +445,7 @@ useHead(() => ({
 }
 
 .proyecto-note-inline {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.82);
 }
@@ -458,7 +458,7 @@ useHead(() => ({
   white-space: nowrap;
   padding: 2px 10px;
   border-radius: 8px;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
 }
 .risk-bajo {
   color: var(--cu-success-ink);
@@ -498,7 +498,7 @@ useHead(() => ({
 }
 .proyecto-specs dd {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
   color: rgba(255, 255, 255, 0.88);
 }
@@ -512,7 +512,7 @@ useHead(() => ({
 }
 .proyectos-sources li {
   margin-bottom: 0.4rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   color: rgba(255, 255, 255, 0.78);
   line-height: 1.6;
 }

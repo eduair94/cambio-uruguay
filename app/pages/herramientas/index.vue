@@ -15,7 +15,7 @@
 
       <!-- Grouped by category -->
       <section v-for="group in groups" :key="group.category" class="mb-8">
-        <h2 class="text-h6 font-weight-bold mb-4 d-flex align-center">
+        <h2 class="cu-block-title mb-4 d-flex align-center">
           <VIcon start color="primary">mdi-folder-outline</VIcon>
           {{ group.label }}
         </h2>
@@ -47,7 +47,7 @@
 
       <!-- CTA -->
       <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
-        <h2 class="text-h6 font-weight-bold mb-2 text-white">¿Vas a comprar o vender dólares?</h2>
+        <h2 class="cu-block-title mb-2 text-white">¿Vas a comprar o vender dólares?</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">
           Compará la cotización en más de 40 casas de cambio antes de operar.
         </p>

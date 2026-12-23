@@ -16,7 +16,7 @@
     <SurfaceCard>
       <div class="d-flex align-center ga-2 mb-1">
         <VIcon color="#cc0000" size="22" aria-hidden="true">mdi-youtube</VIcon>
-        <h2 :id="headingId" class="text-h6 font-weight-bold mb-0">{{ title || t('title') }}</h2>
+        <h2 :id="headingId" class="cu-block-title mb-0">{{ title || t('title') }}</h2>
       </div>
       <p class="text-body-2 text-medium-emphasis creator-videos__intro">
         {{ intro || t('intro') }}
@@ -261,7 +261,7 @@ function onClick(creatorId: string, linkKind: 'video' | 'channel' | 'subscribe')
 
 .creator-videos__blurb {
   margin: 2px 0 0;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.45;
   color: rgba(var(--v-theme-on-surface), 0.72);
 }

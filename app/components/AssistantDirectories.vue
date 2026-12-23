@@ -1,6 +1,6 @@
 <template>
   <nav class="assistant-directories" :aria-label="t('title')" data-testid="assistant-directories">
-    <h2 class="text-h6 font-weight-bold mb-2">{{ t('title') }}</h2>
+    <h2 class="cu-block-title mb-2">{{ t('title') }}</h2>
     <p class="text-body-2 text-medium-emphasis mb-3">{{ t('intro') }}</p>
     <ul class="assistant-directories__links cu-list-reset">
       <li v-for="topic in ASSISTANT_FEATURED_TOPICS" :key="topic">

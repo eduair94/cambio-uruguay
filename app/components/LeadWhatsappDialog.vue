@@ -393,7 +393,7 @@ function siteLabel(url: string): string {
 }
 .lead-wa__name {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--cu-font-lead);
   font-weight: 700;
   line-height: 1.3;
   overflow-wrap: anywhere;

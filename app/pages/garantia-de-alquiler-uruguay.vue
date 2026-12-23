@@ -45,7 +45,7 @@
     </VCard>
 
     <!-- La comparación -->
-    <h2 class="text-h6 font-weight-bold mb-2">Las cinco opciones, comparadas</h2>
+    <h2 class="cu-block-title mb-2">Las cinco opciones, comparadas</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       Un guion significa que el emisor no publica esa cifra. Las garantías privadas cotizan caso a
       caso y no publican precio, así que acá tampoco hay uno inventado.
@@ -99,7 +99,7 @@
     </div>
 
     <!-- Cuánto se lleva el 3 % -->
-    <h2 class="text-h6 font-weight-bold mb-2">Qué se lleva el 3 % en un mes</h2>
+    <h2 class="cu-block-title mb-2">Qué se lleva el 3 % en un mes</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
       La comisión de la CGN se cobra a las dos partes, así que sobre el alquiler el servicio se
       lleva el doble del porcentaje que figura en el folleto. Sobre tres alquileres de ejemplo:
@@ -126,7 +126,7 @@
     </div>
 
     <!-- El detalle de cada una -->
-    <h2 class="text-h6 font-weight-bold mb-3">Qué pide cada una</h2>
+    <h2 class="cu-block-title mb-3">Qué pide cada una</h2>
     <VExpansionPanels variant="accordion" class="mb-6">
       <VExpansionPanel v-for="o in GUARANTEE_OPTIONS" :key="o.id">
         <VExpansionPanelTitle>
@@ -163,7 +163,7 @@
          Sin esto el componente emite un SEGUNDO nodo FAQPage con las mismas preguntas. -->
     <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" expanded />
 
-    <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale esto</h2>
+    <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Cada cifra de esta página está leída de la fuente oficial del programa. Última lectura:
       {{ verifiedAt }}. Lo que el emisor no publica queda como un guion: ninguna garantía privada
@@ -175,7 +175,7 @@
       </li>
     </ul>
 
-    <h2 class="text-h6 font-weight-bold mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/primer-alquiler-uruguay')" class="cu-link">
         Guía del primer alquiler
@@ -355,7 +355,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-bottom: 4px;
@@ -364,7 +364,7 @@ useHead(() => ({
   padding-left: 1.1rem;
 }
 .req-list li {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   margin-bottom: 4px;
 }
 .benchmark {

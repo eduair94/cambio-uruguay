@@ -196,7 +196,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           <div class="rentals-toolbar">
             <div class="rentals-summary" role="status" aria-live="polite">
               <!-- Con el aviso de error a la vista no sabemos cuántas hay: «0 propiedades» mentía. -->
-              <h2 v-if="!error || pending">
+              <h2 v-if="!error || pending" class="cu-block-title">
                 {{ pending ? t('searching') : t('results', { n: numberFormat(total) }) }}
               </h2>
               <p v-if="medianUyu && !pending">
@@ -637,7 +637,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
       <RentalReactionChannels />
     </ClientOnly>
     <section id="rental-coverage" class="rentals-notes cu-prose">
-      <h2>{{ t('methodology') }}</h2>
+      <h2 class="cu-block-title">{{ t('methodology') }}</h2>
       <p>{{ t('methodText') }}</p>
       <p>{{ t('scopeText') }} {{ t('freshnessText') }}</p>
       <CollapsibleSection class="rentals-coverage" :title="t('coverage')">
@@ -2104,7 +2104,7 @@ watch(
   margin-top: 16px;
 }
 .rentals--mobile .rentals-summary h2 {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
 }
 .rentals--mobile .rentals-results {
   scroll-margin-top: 126px;
@@ -2126,8 +2126,6 @@ watch(
 }
 .rentals-summary h2 {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
 }
 .rentals-summary p {
   margin: 4px 0 0;
@@ -2219,7 +2217,7 @@ watch(
   color: #1565c0;
   background: rgba(255, 255, 255, 0.9);
   border-radius: 4px;
-  font-size: 28px;
+  font-size: 28px; /* glyph */
   line-height: 1;
 }
 .rentals-map__coverage {
@@ -2259,7 +2257,6 @@ watch(
 }
 .rentals-notes h2 {
   margin: 0 0 16px;
-  font-size: 1.25rem;
 }
 .rentals-notes p {
   margin: 12px 0;

@@ -66,7 +66,7 @@
     </header>
 
     <section v-if="ranking" id="ranking" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Dónde hay más y dónde hay menos cortes</h2>
+      <h2 class="cu-section-title mb-2">Dónde hay más y dónde hay menos cortes</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Minutos por cliente y por mes, sólo cortes <strong>no programados</strong>. La columna de
         referencia compara contra los {{ POWER_OUTAGE_BENCHMARK_MINUTES }} min al mes que salen del
@@ -128,7 +128,7 @@
     </section>
 
     <section id="como-se-mide" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Cómo se mide, y qué no dice este número</h2>
+      <h2 class="cu-section-title mb-4">Cómo se mide, y qué no dice este número</h2>
       <VCard variant="flat" class="method-card pa-5 pa-md-6">
         <ul class="method-list mb-0">
           <li>
@@ -160,7 +160,7 @@
     </section>
 
     <section id="reclamo" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Si el corte te afectó</h2>
+      <h2 class="cu-section-title mb-4">Si el corte te afectó</h2>
       <p class="mb-4" style="max-width: 72ch">
         El reclamo arranca en UTE y, si la respuesta no conforma, URSEA atiende en segunda
         instancia. Las compensaciones por incumplimiento de los indicadores de calidad no se piden
@@ -306,7 +306,7 @@ useHead(() => ({
 <style scoped>
 .outages-page .lead {
   max-width: 72ch;
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   line-height: 1.6;
 }
 .method-card {
@@ -325,7 +325,7 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 .sources li {
   margin-top: 4px;

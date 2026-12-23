@@ -71,7 +71,7 @@
 
     <!-- Comparison groups -->
     <div v-for="group in groups" :key="group.type" class="mb-6">
-      <h2 class="text-h6 font-weight-bold mb-3 prestamos-group-title">
+      <h2 class="cu-block-title mb-3 prestamos-group-title">
         <VIcon start size="small" color="primary">{{ groupIcon(group.type) }}</VIcon>
         {{ group.label }}
       </h2>
@@ -188,7 +188,7 @@
          docs/seo/adsense-growth-loop.md, decimotercera iteración). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <section class="mb-6">
-      <h2 class="text-h6 font-weight-bold mb-3 prestamos-group-title">
+      <h2 class="cu-block-title mb-3 prestamos-group-title">
         <VIcon start size="small" color="primary">mdi-account-group-outline</VIcon>
         ¿Los sindicatos dan préstamos? El fondo solidario o la cooperativa de tu gremio
       </h2>
@@ -331,7 +331,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="prestamos-section cu-panel mt-4 pa-5">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
       </h2>
@@ -347,7 +347,7 @@
 
     <!-- CTA -->
     <VCard class="cta-prestamos mt-6 pa-6 text-center" variant="flat">
-      <h2 class="text-h6 font-weight-bold mb-2 text-white">¿Cuánto vas a pagar por mes?</h2>
+      <h2 class="cu-block-title mb-2 text-white">¿Cuánto vas a pagar por mes?</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">
         Usá la calculadora de préstamos: ingresá monto, tasa y plazo para ver la cuota mensual
         estimada y el costo total del crédito.
@@ -745,7 +745,7 @@ useHead(() => ({
 
 .prestamos-sources li {
   margin-bottom: 0.4rem;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   color: rgba(255, 255, 255, 0.78);
   line-height: 1.6;
 }
@@ -801,7 +801,7 @@ useHead(() => ({
   background: rgba(124, 58, 237, 0.12);
   padding: 2px 8px;
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
 }
 
 .v-theme--light .lender-rate {
@@ -824,7 +824,7 @@ useHead(() => ({
 
 .lender-specs dd {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
   color: rgba(255, 255, 255, 0.85);
 }
@@ -851,7 +851,7 @@ useHead(() => ({
   display: flex;
   align-items: flex-start;
   gap: 4px;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   padding: 12px 14px;
   background: rgba(124, 58, 237, 0.08);
@@ -880,7 +880,7 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
 }
 </style>

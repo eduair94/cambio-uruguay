@@ -2,7 +2,7 @@
   <article class="longform-article">
     <!-- Body sections -->
     <section v-for="(section, i) in doc.sections" :key="`s-${i}`" class="mb-6">
-      <h2 class="text-h5 font-weight-bold mb-3">{{ section.heading }}</h2>
+      <h2 class="cu-section-title mb-3">{{ section.heading }}</h2>
       <p class="text-body-1 longform-prose">{{ section.body }}</p>
 
       <ul v-if="section.bullets?.length" class="longform-bullets mt-3">
@@ -51,13 +51,13 @@
 
     <!-- Procedural steps (also emitted as HowTo schema by the page) -->
     <section v-if="doc.steps?.length" class="mb-6">
-      <h2 class="text-h5 font-weight-bold mb-3">Paso a paso</h2>
+      <h2 class="cu-section-title mb-3">Paso a paso</h2>
       <StepList :steps="doc.steps.map(step => ({ title: step.name, text: step.text }))" />
     </section>
 
     <!-- FAQ (also emitted as FAQPage schema by the page) -->
     <section v-if="doc.faqs?.length" class="mb-6">
-      <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion" class="longform-faq-panels">
         <VExpansionPanel v-for="(faq, i) in doc.faqs" :key="i">
           <VExpansionPanelTitle class="font-weight-medium">{{ faq.q }}</VExpansionPanelTitle>
@@ -70,7 +70,7 @@
 
     <!-- Sources: primary references for any legal or numeric claim above -->
     <VCard v-if="doc.sources?.length" variant="flat" class="cu-panel mt-8 pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">
+      <h2 class="cu-block-title mb-3">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
@@ -84,7 +84,7 @@
 
     <!-- Related links: family defaults are passed in by the page -->
     <VCard v-if="allRelated.length" variant="flat" class="cu-panel mt-6 pa-5">
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
+      <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="link in allRelated"

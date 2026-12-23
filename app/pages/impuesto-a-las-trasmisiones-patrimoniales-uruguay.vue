@@ -36,9 +36,7 @@
 
           <!-- 1. Las cuatro tasas -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
-              Las cuatro tasas, y a quién le toca cada una
-            </h2>
+            <h2 class="cu-section-title mb-3">Las cuatro tasas, y a quién le toca cada una</h2>
             <p class="text-body-1 itp-prose mb-4">
               Las fija el artículo 7.º del Título 19. En una compraventa hay
               <strong>dos contribuyentes</strong>, no uno: el artículo 3.º hace contribuyentes a los
@@ -71,7 +69,7 @@
 
           <!-- 2. La base -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">La base no es el precio</h2>
+            <h2 class="cu-section-title mb-3">La base no es el precio</h2>
             <p class="text-body-1 itp-prose mb-4">
               El monto imponible es el
               <NuxtLink :to="localePath('/valor-catastral-uruguay')" class="cu-link">
@@ -176,7 +174,7 @@
 
           <!-- 3. El vendedor paga dos impuestos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">El que vende paga dos impuestos, no uno</h2>
+            <h2 class="cu-section-title mb-3">El que vende paga dos impuestos, no uno</h2>
             <p class="text-body-1 itp-prose mb-4">
               El ITP del {{ ITP_SELLER_RATE }} % es uno. El otro es el
               <strong>IRPF por incremento patrimonial</strong>, de la Categoría I: la tasa es
@@ -216,7 +214,7 @@
 
           <!-- 4. La exoneración que se busca -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">
+            <h2 class="cu-section-title mb-3">
               No hay exoneración de ITP por ser tu primera vivienda
             </h2>
             <p class="text-body-1 itp-prose mb-4">
@@ -255,7 +253,7 @@
 
           <!-- 5. Plazos y trámite -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Cuándo se paga, y con qué formulario</h2>
+            <h2 class="cu-section-title mb-3">Cuándo se paga, y con qué formulario</h2>
             <VTable class="itp-table cu-mobile-cards mb-4">
               <thead>
                 <tr>
@@ -284,7 +282,7 @@
 
           <!-- 6. Lo que no publicamos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Lo que esta página no dice, y por qué</h2>
+            <h2 class="cu-section-title mb-3">Lo que esta página no dice, y por qué</h2>
             <div v-for="item in unpublished" :key="item.id" class="mb-3">
               <p class="text-body-2 font-weight-bold itp-unpublished-q mb-1">{{ item.what }}</p>
               <p class="text-body-2 itp-prose">{{ item.why }}</p>
@@ -293,7 +291,7 @@
 
           <!-- 7. Relacionadas -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Seguir por acá</h2>
+            <h2 class="cu-section-title mb-3">Seguir por acá</h2>
             <ul class="itp-list">
               <li>
                 <NuxtLink
@@ -333,7 +331,7 @@
           <AdSlot placement="in-article" class="mb-6" />
           <!-- 8. FAQ -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">Preguntas frecuentes</h2>
+            <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 

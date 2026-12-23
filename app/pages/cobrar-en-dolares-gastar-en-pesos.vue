@@ -25,7 +25,7 @@
 
     <!-- Measure -->
     <section id="medir" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Paso 1: medí tu tipo de cambio real</h2>
+      <h2 class="cu-section-title mb-2">Paso 1: medí tu tipo de cambio real</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Buscá en tu estado de cuenta en dólares una compra que hiciste en pesos. Con esos dos
         importes alcanza.
@@ -99,7 +99,7 @@
 
     <!-- Compare -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Paso 2: compará las tres rutas</h2>
+      <h2 class="cu-section-title mb-2">Paso 2: compará las tres rutas</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Sobre el mismo gasto mensual en pesos, cuántos dólares te consume cada camino.
       </p>
@@ -203,7 +203,7 @@
 
     <!-- IVA -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El detalle que casi todos calculan mal</h2>
+      <h2 class="cu-section-title mb-2">El detalle que casi todos calculan mal</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6">
         <p class="mb-2">
           La Ley 19.210 le saca {{ IVA_DEBITO_PUNTOS }} puntos de IVA a las compras con débito o
@@ -222,13 +222,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="SPENDING_FAQ" />
     </section>
 
     <!-- Related -->
     <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Para conseguir el mejor tipo de cambio</h2>
+      <h2 class="cu-block-title mb-3">Para conseguir el mejor tipo de cambio</h2>
       <RowList>
         <RowItem :to="localePath('/')">Comparador de cotizaciones</RowItem>
         <RowItem :to="localePath('/mejor-casa-de-cambio')"> Mejor casa de cambio </RowItem>

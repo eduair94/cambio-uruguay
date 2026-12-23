@@ -30,7 +30,7 @@
 
     <!-- ── 1. La calculadora ─────────────────────────────────────────────── -->
     <section id="calculadora" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Poné la oferta que te hicieron</h2>
+      <h2 class="cu-section-title mb-2">Poné la oferta que te hicieron</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La ventana horaria de un aviso no dice cuántas horas vas a trabajar: eso lo decide el corte
         del medio, que casi nunca está escrito. Poné lo que te dijeron y mirá qué sale.
@@ -130,7 +130,7 @@
 
     <!-- ── 2. La trampa del doble límite ─────────────────────────────────── -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Nueve horas no es ilegal. Depende del corte</h2>
+      <h2 class="cu-section-title mb-2">Nueve horas no es ilegal. Depende del corte</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El tope de trabajo efectivo es de 8 horas por día. Que el aviso diga «de 9 a 18» no dice
         nada todavía, porque lo que decide es qué pasa entre medio — y ahí la regla es
@@ -189,7 +189,7 @@
 
     <!-- ── 3. El relevamiento ────────────────────────────────────────────── -->
     <section id="relevamiento" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">¿Es real que las ofertas son así?</h2>
+      <h2 class="cu-section-title mb-2">¿Es real que las ofertas son así?</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Para no contestar de memoria leímos los avisos. {{ BOARD_CENSUS.avisos }} avisos únicos de
         {{ BOARD_CENSUS.zona }} en {{ BOARD_CENSUS.fuente }}, el {{ censusDate }}, y en
@@ -250,7 +250,7 @@
 
     <!-- ── 4. Ejemplos ───────────────────────────────────────────────────── -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los avisos, transcriptos</h2>
+      <h2 class="cu-section-title mb-2">Los avisos, transcriptos</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Salen del mismo relevamiento, ordenados por monto. Van sin nombre de empresa a propósito: lo
         que prueba el ejemplo es el par monto + jornada declarada, y ponerle nombre propio a una
@@ -314,7 +314,7 @@
 
     <!-- ── 5. ¿Cómo hacen? ───────────────────────────────────────────────── -->
     <section id="como-hacen" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Entonces, ¿cómo hacen para vivir así?</h2>
+      <h2 class="cu-section-title mb-2">Entonces, ¿cómo hacen para vivir así?</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La respuesta honesta es aritmética y es incómoda. Estos números salen del INE y del cálculo
         de aportes que usa la calculadora de sueldo líquido del sitio.
@@ -347,7 +347,7 @@
 
     <!-- ── 6. Los arreglos ───────────────────────────────────────────────── -->
     <section id="arreglos" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Con quién vivís cambia más que cuánto ganás</h2>
+      <h2 class="cu-section-title mb-2">Con quién vivís cambia más que cuánto ganás</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Vivir solo y alquilando es lo más caro que se puede hacer con este sueldo y, justamente por
         eso, es lo que menos gente de esta banda hace. Acá están los {{ cuantosArreglos }} arreglos
@@ -523,7 +523,7 @@
 
     <!-- ── 7. Lo que pone el Estado ──────────────────────────────────────── -->
     <section id="apoyos" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que el Estado pone, y casi nadie pide</h2>
+      <h2 class="cu-section-title mb-2">Lo que el Estado pone, y casi nadie pide</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Hasta acá la cuenta miró el sueldo solo, y así no cierra. Pero el sueldo no es todo el
         ingreso al que ese hogar tiene derecho: hay transferencias con ley y monto publicado, y
@@ -763,7 +763,7 @@
 
     <!-- ── 6. Qué hacer ──────────────────────────────────────────────────── -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Si te acaban de hacer una oferta así</h2>
+      <h2 class="cu-section-title mb-2">Si te acaban de hacer una oferta así</h2>
       <StepList>
         <StepListItem v-for="(q, i) in QUE_HACER" :key="q.titulo" :n="i + 1" :title="q.titulo">
           <p class="mb-0 text-medium-emphasis">{{ q.detalle }}</p>
@@ -776,13 +776,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- ── 7. FAQ ────────────────────────────────────────────────────────── -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="FAQ_COMPLETA" />
     </section>
 
     <!-- ── 8. Relacionadas ───────────────────────────────────────────────── -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
+      <h2 class="cu-block-title mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
           Cuál es tu mínimo real (el laudo)
@@ -1466,12 +1466,12 @@ useHead(() => ({
 }
 
 .answer-title {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   margin-top: 0;
 }
 .split-lead,
 .finding-lead {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   margin-top: 0;
 }
 .split-card.ok {
@@ -1486,7 +1486,7 @@ useHead(() => ({
 }
 
 .metric-label {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.7;
@@ -1528,7 +1528,7 @@ useHead(() => ({
   line-height: 1.2;
 }
 .stat-label {
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.75;
   margin-top: 0.3rem;
   line-height: 1.35;
@@ -1567,11 +1567,11 @@ useHead(() => ({
   white-space: normal;
 }
 .math-value.strong {
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
 }
 .math-value.bad {
   color: var(--cu-warning-ink);
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
 }
 
 .num {

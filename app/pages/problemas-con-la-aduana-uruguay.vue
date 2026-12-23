@@ -25,7 +25,7 @@
 
     <!-- Diagnóstico -->
     <section class="mb-8" aria-label="¿Qué te está pasando?">
-      <h2 class="section-heading mb-1">¿Qué te está pasando?</h2>
+      <h2 class="cu-block-title mb-1">¿Qué te está pasando?</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Elegí tu síntoma. Te mostramos el plan de acción, no la teoría.
       </p>
@@ -116,7 +116,7 @@
 
     <!-- Verificador de cobro -->
     <section class="mb-8" aria-label="Verificador de cobro">
-      <h2 class="section-heading mb-1">¿Ese cobro es de la aduana o del courier?</h2>
+      <h2 class="cu-block-title mb-1">¿Ese cobro es de la aduana o del courier?</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Cargá lo que te cobraron, concepto por concepto. Te decimos qué es tributo, qué es precio de
         lista del courier y qué no tiene respaldo de ninguno de los dos.
@@ -193,7 +193,7 @@
 
     <!-- Contador de franquicias -->
     <section class="mb-8" aria-label="Contador de franquicias">
-      <h2 class="section-heading mb-1">¿Cuánto cupo de franquicia me queda?</h2>
+      <h2 class="cu-block-title mb-1">¿Cuánto cupo de franquicia me queda?</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Cargá tus compras del año, una por una. Te mostramos cuánto usaste, cuánto te queda y qué
         pasa con la próxima. No cargues acá los libros: no consumen ni el tope anual ni los tres
@@ -298,7 +298,7 @@
 
     <!-- Generador de reclamo -->
     <section id="generador-de-reclamo" class="mb-8" aria-label="Generador de reclamo">
-      <h2 class="section-heading mb-1">Armá tu reclamo</h2>
+      <h2 class="cu-block-title mb-1">Armá tu reclamo</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Elegí tu situación, completá los datos y armamos el texto.
         <strong>No lo mandamos nosotros</strong>: lo copiás y lo presentás vos, por el canal que
@@ -403,7 +403,7 @@
 
     <!-- Las situaciones, una por una -->
     <section class="mb-8" aria-label="Cada situación, en detalle">
-      <h2 class="section-heading mb-1">Cada situación, en detalle</h2>
+      <h2 class="cu-block-title mb-1">Cada situación, en detalle</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Para cada una: qué dice la norma, qué hacer, y lo que la gente cuenta — separado, porque una
         cosa no es la otra.
@@ -606,7 +606,7 @@
 
     <!-- Cross-links -->
     <section class="mb-8" aria-label="Seguí leyendo">
-      <h2 class="section-heading mb-4">Seguí leyendo</h2>
+      <h2 class="cu-block-title mb-4">Seguí leyendo</h2>
       <VRow>
         <VCol cols="12" sm="6" md="3">
           <NuxtLink :to="localePath('/declarar-compra-exterior-uruguay')" class="cross-link">
@@ -1171,10 +1171,7 @@ useHead(() => ({
   color: rgb(var(--v-theme-link));
   margin-bottom: 4px;
 }
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-}
+
 .block-label {
   font-size: 0.75rem;
   font-weight: 800;
@@ -1214,7 +1211,7 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.08);
 }
 .scenario-label {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   font-weight: 700;
   line-height: 1.35;
 }
@@ -1238,11 +1235,11 @@ useHead(() => ({
   padding: 12px 14px;
 }
 .verdict-charge {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   font-weight: 700;
 }
 .verdict-explain {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   opacity: 0.9;
 }
@@ -1256,7 +1253,7 @@ useHead(() => ({
   font-style: italic;
 }
 .verdict-hint {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.85;
 }
 
@@ -1275,7 +1272,7 @@ useHead(() => ({
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   padding: 6px 10px;
   background: rgba(var(--v-border-color), 0.06);
   border-radius: 8px;
@@ -1299,13 +1296,13 @@ useHead(() => ({
 /* Generador de reclamo */
 .claim-textarea :deep(textarea) {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.6;
 }
 
 /* Las doce situaciones */
 .problem-title {
-  font-size: 1.05rem;
+  font-size: var(--cu-font-lead);
   font-weight: 800;
 }
 .norm-panels {
@@ -1314,7 +1311,7 @@ useHead(() => ({
   overflow: hidden;
 }
 .norm-text {
-  font-size: 0.88rem;
+  font-size: var(--cu-font-list);
   line-height: 1.7;
   opacity: 0.92;
 }
@@ -1359,7 +1356,7 @@ useHead(() => ({
 }
 .quotes-list a {
   display: block;
-  font-size: 0.82rem;
+  font-size: var(--cu-font-meta);
   font-style: italic;
   line-height: 1.55;
   text-decoration: none;
@@ -1380,7 +1377,7 @@ useHead(() => ({
   margin-top: 3px;
 }
 .reports-line {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.75;
   margin: 0;
   display: flex;
@@ -1407,7 +1404,7 @@ useHead(() => ({
   padding-bottom: 0;
 }
 .fact-main {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1463,11 +1460,11 @@ useHead(() => ({
   border-color: rgba(var(--v-theme-primary), 0.5);
 }
 .cross-title {
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
   font-weight: 700;
 }
 .cross-desc {
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.7;
   line-height: 1.4;
 }

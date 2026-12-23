@@ -18,7 +18,7 @@
 
     <!-- Scenario picker -->
     <section class="mb-8" aria-label="¿Qué te pasó?">
-      <h2 class="section-heading mb-4">¿Qué te pasó?</h2>
+      <h2 class="cu-block-title mb-4">¿Qué te pasó?</h2>
       <div class="scenarios">
         <button
           v-for="s in FRAUD_SCENARIOS"
@@ -88,7 +88,7 @@
 
     <!-- Reclamo template -->
     <section v-if="active" class="mb-8">
-      <h2 class="section-heading mb-1">El reclamo, listo para copiar</h2>
+      <h2 class="cu-block-title mb-1">El reclamo, listo para copiar</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Presentalo por escrito y <strong>exigí constancia con fecha y hora</strong>. Ese instante es
         la pieza sobre la que pivota toda tu defensa.
@@ -118,7 +118,7 @@
 
     <!-- Live radar -->
     <section class="mb-8" aria-label="Estafas que se están reportando">
-      <h2 class="section-heading mb-1">Qué están reportando ahora</h2>
+      <h2 class="cu-block-title mb-1">Qué están reportando ahora</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Leemos todos los días los hilos de r/uruguay, r/Burises, r/UruguayFinanzas y r/AskUruguayan
         y agrupamos lo que la gente cuenta por <strong>modus operandi</strong>. No publicamos
@@ -214,7 +214,7 @@
 
     <!-- Escalation ladder -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">La escalera, en orden</h2>
+      <h2 class="cu-block-title mb-1">La escalera, en orden</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Los plazos son fatales: el de 48 horas es el que más plata hace perder.
       </p>
@@ -235,7 +235,7 @@
 
     <!-- The e-money gap -->
     <section class="mb-8">
-      <h2 class="section-heading mb-1">Si tu emisor es una billetera (Prex, Mi Dinero…)</h2>
+      <h2 class="cu-block-title mb-1">Si tu emisor es una billetera (Prex, Mi Dinero…)</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Tenés <strong>menos herramientas</strong> que con un banco, y ocultártelo sería lo peor que
         podríamos hacer. La parte de la normativa del BCU que contiene la regla de oro —"si el
@@ -271,7 +271,7 @@
 
     <!-- Sources -->
     <VCard variant="flat" class="sources-card pa-5 mb-6">
-      <h2 class="text-subtitle-2 font-weight-bold mb-2">
+      <h2 class="cu-block-title mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
@@ -563,10 +563,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.section-heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-}
 .scenarios {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -595,7 +591,7 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.08);
 }
 .scenario-label {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   font-weight: 700;
   line-height: 1.35;
 }
@@ -638,7 +634,7 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
 }
 .block-list--clock li {
@@ -647,13 +643,13 @@ useHead(() => ({
 .articles {
   margin: 0;
   padding-left: 18px;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   opacity: 0.75;
   line-height: 1.6;
 }
 .letter-text {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;
@@ -679,11 +675,11 @@ useHead(() => ({
   color: var(--cu-primary-ink);
 }
 .step-title {
-  font-size: 0.92rem;
+  font-size: var(--cu-font-secondary);
   font-weight: 700;
 }
 .step-detail {
-  font-size: 0.86rem;
+  font-size: var(--cu-font-list);
   line-height: 1.6;
   opacity: 0.9;
 }
@@ -703,7 +699,7 @@ useHead(() => ({
   border-radius: 12px;
 }
 .pattern-how {
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   line-height: 1.65;
   opacity: 0.9;
 }

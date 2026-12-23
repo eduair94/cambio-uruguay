@@ -169,7 +169,7 @@
       <VCard variant="outlined" class="pa-4 pa-md-5 mb-5">
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
           <div>
-            <h2 class="text-h6 font-weight-bold mb-1">{{ t('siteStats.trendTitle') }}</h2>
+            <h2 class="cu-block-title mb-1">{{ t('siteStats.trendTitle') }}</h2>
             <p class="text-body-2 text-medium-emphasis mb-0">{{ t('siteStats.trendHint') }}</p>
           </div>
           <div class="site-stats__controls">
@@ -211,7 +211,7 @@
 
       <!-- Top pages -->
       <VCard variant="outlined" class="pa-4 pa-md-5 mb-5">
-        <h2 class="text-h6 font-weight-bold mb-1">{{ t('siteStats.pagesTitle') }}</h2>
+        <h2 class="cu-block-title mb-1">{{ t('siteStats.pagesTitle') }}</h2>
         <p class="text-body-2 text-medium-emphasis mb-2">{{ t('siteStats.pagesHint') }}</p>
         <p class="text-body-2 mb-4">
           <NuxtLink :to="localePath('/paginas-mas-visitadas')" class="stats-link">
@@ -264,7 +264,7 @@
       <VRow dense class="mb-5">
         <VCol v-for="group in breakdowns" :key="group.key" cols="12" md="4">
           <VCard variant="outlined" class="pa-4 h-100">
-            <h2 class="text-subtitle-1 font-weight-bold mb-1">
+            <h2 class="cu-block-title mb-1">
               <VIcon :icon="group.icon" size="small" class="mr-1" />
               {{ t(`siteStats.breakdown.${group.key}`) }}
             </h2>
@@ -300,7 +300,7 @@
 
       <!-- Events -->
       <VCard variant="outlined" class="pa-4 pa-md-5 mb-5">
-        <h2 class="text-h6 font-weight-bold mb-1">{{ t('siteStats.eventsTitle') }}</h2>
+        <h2 class="cu-block-title mb-1">{{ t('siteStats.eventsTitle') }}</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">{{ t('siteStats.eventsHint') }}</p>
 
         <VTable density="comfortable" class="cu-mobile-cards stats-table">
@@ -346,7 +346,7 @@
 
       <!-- How this is measured -->
       <VCard variant="outlined" class="pa-4 pa-md-5">
-        <h2 class="text-h6 font-weight-bold mb-3">{{ t('siteStats.methodTitle') }}</h2>
+        <h2 class="cu-block-title mb-3">{{ t('siteStats.methodTitle') }}</h2>
         <ul class="method-list">
           <li v-for="(item, i) in methodItems" :key="i" class="text-body-2">{{ item }}</li>
         </ul>
@@ -912,7 +912,7 @@ useHead(() => ({
   margin-top: 0;
 }
 .event-name {
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
 }
 .method-list {
   margin: 0;

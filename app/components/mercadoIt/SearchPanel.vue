@@ -399,7 +399,7 @@ const feed = useInfiniteFeed<SearchResponse['items'][number]>({
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  font-size: 0.85rem;
+  font-size: var(--cu-font-list);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .filters {

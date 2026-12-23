@@ -34,7 +34,7 @@
 
           <!-- A quién llega -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">{{ t('publicidad.audienceTitle') }}</h2>
+            <h2 class="cu-section-title mb-3">{{ t('publicidad.audienceTitle') }}</h2>
             <p class="text-body-1 text-grey-lighten-1 publicidad-prose">
               {{ t('publicidad.audienceIntro') }}
             </p>
@@ -65,7 +65,7 @@
 
           <!-- Formatos -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">{{ t('publicidad.formatsTitle') }}</h2>
+            <h2 class="cu-section-title mb-3">{{ t('publicidad.formatsTitle') }}</h2>
             <p class="text-body-1 text-grey-lighten-1 publicidad-prose">
               {{ t('publicidad.formatsIntro') }}
             </p>
@@ -106,7 +106,7 @@
 
           <!-- Lo que no se vende -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">{{ t('publicidad.notSoldTitle') }}</h2>
+            <h2 class="cu-section-title mb-3">{{ t('publicidad.notSoldTitle') }}</h2>
             <ul class="publicidad-list">
               <li v-for="item in notSold" :key="item">{{ item }}</li>
             </ul>
@@ -114,7 +114,7 @@
 
           <!-- Reglas -->
           <section class="mb-8">
-            <h2 class="text-h5 font-weight-bold mb-3">{{ t('publicidad.rulesTitle') }}</h2>
+            <h2 class="cu-section-title mb-3">{{ t('publicidad.rulesTitle') }}</h2>
             <div v-for="rule in rules" :key="rule.id" class="publicidad-rule">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ rule.title }}</h3>
               <p class="text-body-2 text-grey-lighten-1 publicidad-rule__text">{{ rule.text }}</p>
@@ -126,7 +126,7 @@
 
           <!-- Contacto -->
           <VCard class="pa-6 text-center publicidad-contact" variant="tonal" color="primary">
-            <h2 class="text-h6 font-weight-bold mb-2">{{ t('publicidad.contactTitle') }}</h2>
+            <h2 class="cu-block-title mb-2">{{ t('publicidad.contactTitle') }}</h2>
             <p class="text-body-2 mb-4 publicidad-contact__text">
               {{ t('publicidad.contactText') }}
             </p>

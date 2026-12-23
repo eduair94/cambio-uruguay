@@ -16,7 +16,7 @@
 
     <!-- Routing -->
     <section id="organismos" class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">El organismo que te corresponde</h2>
+      <h2 class="cu-section-title mb-2">El organismo que te corresponde</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Defensa del Consumidor es el default. Los servicios regulados tienen el suyo.
       </p>
@@ -78,7 +78,7 @@
 
     <!-- Deadlines -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Los plazos no son el mismo</h2>
+      <h2 class="cu-section-title mb-2">Los plazos no son el mismo</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Es el detalle que hace perder la instancia: uno cuenta días hábiles y el otro días corridos.
       </p>
@@ -105,7 +105,7 @@
 
     <!-- BCU limits -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-2">Lo que el Banco Central no puede hacer</h2>
+      <h2 class="cu-section-title mb-2">Lo que el Banco Central no puede hacer</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Vale la pena saberlo antes de poner la expectativa ahí. El BCU lo dice expresamente.
       </p>
@@ -124,13 +124,13 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="cu-gap-below">
-      <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="ROUTING_FAQ" />
     </section>
 
     <!-- Related -->
     <section class="cu-gap-below">
-      <h2 class="text-h6 font-weight-bold mb-3">El detalle de cada caso</h2>
+      <h2 class="cu-block-title mb-3">El detalle de cada caso</h2>
       <RowList>
         <RowItem :to="localePath('/derechos-consumidor-compras-online')">
           Tus derechos al comprar online
@@ -148,7 +148,7 @@
 
     <!-- Sources -->
     <section>
-      <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
+      <h2 class="cu-block-title mb-3">Fuentes</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Competencias y plazos contrastados el {{ verifiedAt }} con cada organismo. Es información de
         referencia: lo que resuelve cada oficina es lo que vale.

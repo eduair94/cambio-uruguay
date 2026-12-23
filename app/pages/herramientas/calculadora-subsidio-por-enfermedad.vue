@@ -121,7 +121,7 @@
     </VCard>
 
     <template #content>
-      <h2 class="mt-0">Cuánto paga el BPS cuando te certifican</h2>
+      <h2 class="cu-block-title mt-0">Cuánto paga el BPS cuando te certifican</h2>
       <p>
         El subsidio por enfermedad es el <strong>{{ ratePct }}</strong> de lo que cobrás, y no sale
         de tu último sueldo: el BPS lo calcula sobre «el equivalente al {{ ratePct }} de todos sus
@@ -146,7 +146,7 @@
           >la guía del subsidio por enfermedad</NuxtLink
         >.
       </p>
-      <h2>Desde qué día se paga</h2>
+      <h2 class="cu-block-title">Desde qué día se paga</h2>
       <p>
         Desde el cuarto. El artículo 14 dice que el beneficiario percibe el subsidio «a partir del
         cuarto día de ausencia provocada por enfermedad o accidente», y el BPS lo repite: «El
@@ -162,7 +162,7 @@
         caso de internación, en la mutualista o en el domicilio, se abonará a partir del primer
         día».
       </p>
-      <h2>El aguinaldo del subsidio no se pierde</h2>
+      <h2 class="cu-block-title">El aguinaldo del subsidio no se pierde</h2>
       <p>
         Se cobra aparte: el decreto-ley se lo reconoce al beneficiario (art. 28) y su reglamento
         manda pagar «la doceava parte» junto con el subsidio (Decreto 7/976, art. 12). Es la línea
@@ -170,7 +170,7 @@
         Banco de Seguros del Estado cubre dos tercios del jornal (66,67&nbsp;%) y el BPS agrega el
         3,33&nbsp;% restante hasta llegar al {{ ratePct }}.
       </p>
-      <h2>Cuánto puede durar</h2>
+      <h2 class="cu-block-title">Cuánto puede durar</h2>
       <p>
         Hasta un año, «que podrá ser extendido hasta en un año más por votación unánime y fundada de
         los integrantes del Directorio» (art. 14). El máximo a cobrar son
