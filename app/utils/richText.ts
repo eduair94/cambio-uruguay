@@ -12,7 +12,13 @@ const MARK = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^()\s]+)\)/g
 
 /** Only a path of this site or an absolute https address is a link. */
 export function isSafeHref(href: string): boolean {
-  return /^\/(?!\/)\S*$/.test(href) || /^https:\/\/[^\s/]+\.[^\s]+$/.test(href)
+  if (/^\/(?!\/)\S*$/.test(href)) return true
+  if (!/^https:\/\/\S+$/.test(href)) return false
+  try {
+    return new URL(href).hostname.includes('.')
+  } catch {
+    return false
+  }
 }
 
 export function parseRichText(source: string): RichToken[] {
