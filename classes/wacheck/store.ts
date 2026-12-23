@@ -3,7 +3,7 @@
 // porque `sync_autos` reescribe `carcontacts` entero en cada publicación: un veredicto guardado ahí
 // se borraría cada hora. Las mesas de contactos lo cruzan por `phone`.
 import { appConnection } from "../appdb";
-import { DESK_VERTICALS } from "../advertcontacts/directories";
+import { ADVERT_VERTICALS } from "../advertcontacts/directories";
 import { ADVERT_CONTACT_COLLECTION } from "../advertcontacts/store";
 import { CAR_CONTACTS_COLLECTION, CAR_CONTACT_ML_COLLECTION, loadContactOptOuts } from "../autos/store";
 import { carContactHash } from "../autos/contacts/optout";
@@ -35,18 +35,18 @@ export async function ensureIndexes(): Promise<void> {
 export async function contactPhones(): Promise<{ phones: string[]; bySource: Record<string, number>; optedOut: number }> {
   await ready();
   const db = appConnection();
-  const [cars, carsMl, properties, products, optOuts] = await Promise.all([
+  const [cars, carsMl, properties, adverts, optOuts] = await Promise.all([
     // La línea de sucursal se consulta sólo desde la ficha, no alimenta la mesa.
     db.collection(CAR_CONTACTS_COLLECTION).distinct("phones.value", { origin: { $ne: "dealer_branch" } }),
     db.collection(CAR_CONTACT_ML_COLLECTION).distinct("phones.value"),
     db.collection(PROPERTY_CONTACT_COLLECTION).distinct("phone"),
-    // Sólo los rubros que muestra la mesa de productos.
-    db.collection(ADVERT_CONTACT_COLLECTION).distinct("phone", { vertical: { $in: [...DESK_VERTICALS] } }),
+    // Los tres escritorios: productos, y autos y alquileres de Marketplace en los suyos.
+    db.collection(ADVERT_CONTACT_COLLECTION).distinct("phone", { vertical: { $in: [...ADVERT_VERTICALS] } }),
     loadContactOptOuts(),
   ]);
   const all = new Set<string>();
   let optedOut = 0;
-  for (const value of [...cars, ...carsMl, ...properties, ...products]) {
+  for (const value of [...cars, ...carsMl, ...properties, ...adverts]) {
     if (typeof value !== "string" || !value) continue;
     if (optOuts.has(carContactHash(value))) {
       optedOut++;
@@ -56,7 +56,7 @@ export async function contactPhones(): Promise<{ phones: string[]; bySource: Rec
   }
   return {
     phones: [...all],
-    bySource: { autos: cars.length, autosMl: carsMl.length, viviendas: properties.length, productos: products.length },
+    bySource: { autos: cars.length, autosMl: carsMl.length, viviendas: properties.length, avisos: adverts.length },
     optedOut,
   };
 }

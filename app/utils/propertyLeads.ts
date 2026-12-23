@@ -2,7 +2,16 @@
 //
 // El teléfono viaja CENSURADO salvo que la sesión tenga el aporte sin anuncios (o sea del equipo):
 // la página es pública, se comparte, y el número completo es lo que se paga.
-export const LEAD_ORIGINS = ['ui_whatsapp', 'ui_call', 'page_json'] as const
+/** El número que el vendedor escribió en su aviso de Marketplace (server/utils/facebookLeads.ts). */
+export const FACEBOOK_LEAD_ORIGIN = 'facebook'
+
+export const LEAD_ORIGINS = [
+  'ui_whatsapp',
+  'ui_call',
+  'page_json',
+  'ml_session',
+  FACEBOOK_LEAD_ORIGIN,
+] as const
 export type LeadOrigin = (typeof LEAD_ORIGINS)[number]
 
 export const LEAD_OPERATIONS = ['rent', 'sale'] as const
@@ -246,8 +255,13 @@ export function escapeRegex(value: string): string {
 // --- Autos ------------------------------------------------------------------------------------
 // El mismo escritorio para los teléfonos de autos: los escribe `sync_autos` (texto del aviso y
 // páginas de automotora) y `sync_ml_contacts` (sesión del dueño en Mercado Libre). Vencen a los 21
-// días, igual que en la ficha.
-export const CAR_LEAD_ORIGINS = ['advert_text', 'dealer_site', 'ml_session'] as const
+// días, igual que en la ficha. Los de Marketplace salen de `advertcontacts`.
+export const CAR_LEAD_ORIGINS = [
+  'advert_text',
+  'dealer_site',
+  'ml_session',
+  FACEBOOK_LEAD_ORIGIN,
+] as const
 export type CarLeadOrigin = (typeof CAR_LEAD_ORIGINS)[number]
 
 export const CAR_LEAD_SORTS = ['observedAt', 'price', 'year', 'km', 'brand', 'dealerGap'] as const

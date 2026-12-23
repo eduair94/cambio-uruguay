@@ -11,8 +11,8 @@ export const ADVERT_VERTICALS = [
 export type AdvertVertical = (typeof ADVERT_VERTICALS)[number];
 
 /**
- * The verticals of the products desk. Cars and rentals have desks of their own, whose policy leaves
- * Facebook out (docs/app/AUTOS_CONTACTOS.md): their contacts are stored and shown in no list.
+ * The verticals of the products desk. Cars and rentals go to the desks of their own trade
+ * (app/server/utils/facebookLeads.ts).
  * Mirrored in app/utils/propertyLeads.ts (PRODUCT_LEAD_VERTICALS), with a parity test there.
  */
 export const DESK_VERTICALS: readonly AdvertVertical[] = [
@@ -30,6 +30,8 @@ export interface AdvertListing {
   department: string | null;
   location: string | null;
   lastSeen: string | null;
+  /** Rentals only: the property that lists the advert, which the homes desk joins by. */
+  propertyKey?: string;
 }
 
 type Row = Record<string, any>;
@@ -151,7 +153,7 @@ export const ADVERT_DIRECTORIES: readonly AdvertDirectory[] = [
     idField: "offers.listingId",
     idOf: facebookOnly("facebook:"),
     projection: {
-      _id: 0, title: 1, department: 1, neighborhood: 1, "offers.listingId": 1, "offers.price": 1,
+      _id: 0, key: 1, title: 1, department: 1, neighborhood: 1, "offers.listingId": 1, "offers.price": 1,
       "offers.currency": 1, "offers.sellerType": 1, "offers.lastSeen": 1,
     },
     facts: (row, id) => {
@@ -159,6 +161,7 @@ export const ADVERT_DIRECTORIES: readonly AdvertDirectory[] = [
       return {
         ...common({ ...offer, title: row.title, department: row.department, neighborhood: row.neighborhood }, "alquiler", "Alquiler"),
         condition: null,
+        ...(text(row.key) ? { propertyKey: String(row.key) } : {}),
       };
     },
   },

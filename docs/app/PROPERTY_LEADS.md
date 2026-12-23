@@ -17,6 +17,10 @@ a las 09:37: se quedaba con todo el cupo. Lo revelado entra como origen «Mercad
 como cualquier otro. Es un goteo, no un barrido.
 
 La cola de ML sólo recorre alquileres. Hoy las ventas provienen de InfoCasas y Casasweb.
+
+Desde el 23/12/2026 las mesas de autos y de viviendas suman los avisos de Facebook Marketplace cuyo
+vendedor escribió su número (origen «Facebook Marketplace»), que viven en `advertcontacts`: ver
+[PRODUCT_LEADS.md](PRODUCT_LEADS.md), «Autos y alquileres de Facebook».
 Por vivienda se elige el aviso de ML visto más recientemente entre los últimos 10 días, con ID
 y enlace coincidentes. De `propertycontacts` sólo se leen metadatos. Un contacto de hasta
 30 días cubre la vivienda si todavía coinciden el aviso, el portal y la vivienda. Si el aviso
@@ -143,7 +147,7 @@ que una búsqueda se comparte copiando la dirección.
 
 ## Reglas
 
-- Avisos de InfoCasas y, con la sesión del dueño, de Mercado Libre (ver arriba).
+- Avisos de InfoCasas, de Mercado Libre con la sesión del dueño y de Marketplace (ver arriba).
 - El número se lee de la tabla privada `propertycontacts`; el join trae la zona y el precio del
   aviso (`rentallistings` por `key`, `propertysalelistings` por `id`).
 - «Cómo se obtuvo» separa el gesto real (`ui_whatsapp`, `ui_call`) del respaldo del JSON

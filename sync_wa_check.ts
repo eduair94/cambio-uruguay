@@ -111,7 +111,7 @@ async function main(): Promise<void> {
   const due = pickDue(phones, records, started, Number.MAX_SAFE_INTEGER);
   const queue = due.slice(0, LIMIT);
   console.log(
-    `[contactos-whatsapp] ${phones.length} números (autos ${bySource.autos}, ML ${bySource.autosMl}, viviendas ${bySource.viviendas}, productos ${bySource.productos}; ${optedOut} con baja), ` +
+    `[contactos-whatsapp] ${phones.length} números (autos ${bySource.autos}, ML ${bySource.autosMl}, viviendas ${bySource.viviendas}, avisos ${bySource.avisos}; ${optedOut} con baja), ` +
       `${records.size} ya guardados, ${due.length} para consultar, esta corrida ${queue.length}${dryRun ? " (dry-run)" : ""}`
   );
 

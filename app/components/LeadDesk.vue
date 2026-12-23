@@ -580,9 +580,10 @@ import {
   AD_FREE_MONTHS,
 } from '~/utils/adFree'
 import { promotionParams, type AdFreeSlot } from '~/utils/adFreeFunnel'
-import { advertContactOptOut } from '~/utils/advertContact'
+import { advertContactId, advertContactOptOut } from '~/utils/advertContact'
 import { observeFirstImpression } from '~/utils/newsletterFunnel'
 import {
+  FACEBOOK_LEAD_ORIGIN,
   LEAD_DEPARTMENTS,
   LEAD_DESK_PATH,
   LEAD_EXPORT_LIMITS,
@@ -633,11 +634,11 @@ const EMPRESA_ROWS = LEAD_EXPORT_LIMITS.empresa.rows.toLocaleString('es-UY')
 const COPY = {
   viviendas: {
     noun: 'contactos',
-    foot: 'Los teléfonos se leen del gesto de contacto de cada aviso con la sesión del dueño del sitio. «Respaldo del aviso» es el número que la inmobiliaria registró en InfoCasas cuando el gesto no lo devolvió. Fecha y enlace del aviso acompañan cada fila.',
+    foot: 'Los teléfonos se leen del gesto de contacto de cada aviso con la sesión del dueño del sitio. «Respaldo del aviso» es el número que la inmobiliaria registró en InfoCasas cuando el gesto no lo devolvió. «Facebook Marketplace» es el que el vendedor escribió en su propio aviso. Fecha y enlace del aviso acompañan cada fila.',
   },
   autos: {
     noun: 'contactos',
-    foot: 'Los teléfonos salen del texto público de cada aviso, de la página de contacto de la automotora y de Mercado Libre con la sesión del dueño. Vencen a los 21 días: la fecha y el enlace del aviso acompañan cada fila.',
+    foot: 'Los teléfonos salen del texto público de cada aviso, de la página de contacto de la automotora y de Mercado Libre con la sesión del dueño. En los de Facebook Marketplace, es el que el vendedor escribió en su aviso. Vencen a los 21 días: la fecha y el enlace del aviso acompañan cada fila.',
   },
   productos: {
     noun: 'contactos',
@@ -785,11 +786,13 @@ const propertyOriginOptions = [
   { title: 'Teléfono del aviso', value: 'ui_call' },
   { title: 'Respaldo del aviso', value: 'page_json' },
   { title: 'Mercado Libre', value: 'ml_session' },
+  { title: 'Facebook Marketplace', value: FACEBOOK_LEAD_ORIGIN },
 ]
 const carOriginOptions = [
   { title: 'Texto del aviso', value: 'advert_text' },
   { title: 'Página de la automotora', value: 'dealer_site' },
   { title: 'Mercado Libre', value: 'ml_session' },
+  { title: 'Facebook Marketplace', value: FACEBOOK_LEAD_ORIGIN },
 ]
 const fuelOptions = ['nafta', 'diesel', 'electrico', 'hibrido', 'gnc'].map(value => ({
   title: value,
@@ -957,9 +960,16 @@ function onOptions() {
 const whatsappOpen = ref(false)
 const whatsappRow = ref<Row | null>(null)
 const rowId = (row: Row): string | null => row[SOURCE[props.vertical].id] ?? null
-// La baja desde la mesa: sólo la de productos, cuyos avisos no tienen ficha donde pedirla.
+// La baja desde la mesa: los avisos de productos no tienen ficha donde pedirla, y uno de Marketplace
+// puede haber salido ya del directorio.
 const optoutEndpoint = computed(() => {
-  const id = props.vertical === 'productos' && whatsappRow.value ? rowId(whatsappRow.value) : null
+  const row = whatsappRow.value
+  const id =
+    row && props.vertical === 'productos'
+      ? rowId(row)
+      : row?.origin === FACEBOOK_LEAD_ORIGIN
+        ? advertContactId(row.url)
+        : null
   return id ? advertContactOptOut(id) : null
 })
 function onOptedOut() {

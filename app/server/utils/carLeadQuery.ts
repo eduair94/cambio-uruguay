@@ -1,5 +1,6 @@
 // Consulta de la mesa de leads de AUTOS: misma tubería para la tabla y el CSV.
-// Fuente: `carcontacts` (privada) cruzada con el catálogo vigente por `key`.
+// Fuente: `carcontacts` (privada) y los avisos de Marketplace de `advertcontacts` (facebookLeads.ts),
+// cruzados con el catálogo vigente por `key`.
 import { getQuery, type H3Event } from 'h3'
 import {
   CAR_CONTACT_FRESH_DAYS,
@@ -7,6 +8,7 @@ import {
   escapeRegex,
   type WaFilter,
 } from '../../utils/propertyLeads'
+import { facebookLeadUnion } from './facebookLeads'
 import { waFilterFrom, withWhatsapp } from './leadWhatsapp'
 
 /** Qué valores de `dealerOffer.fit` entran con cada filtro: cada escalón incluye a los de abajo. */
@@ -114,6 +116,7 @@ export function carLeadPipeline(
 
   const pipeline: Record<string, unknown>[] = [
     { $match: base },
+    ...facebookLeadUnion('autos', { ...query, observedAt: base.observedAt, only }),
     {
       $lookup: {
         from: 'carcatalog',

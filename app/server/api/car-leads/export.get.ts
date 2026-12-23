@@ -11,6 +11,7 @@ const ORIGIN_LABEL: Record<string, string> = {
   advert_text: 'texto del aviso',
   dealer_site: 'página de la automotora',
   ml_session: 'Mercado Libre',
+  facebook: 'Facebook Marketplace',
 }
 
 const HEADER = [
