@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   NO_CALL_FILTERS,
   WITHOUT_TITLE,
+  callAsks,
   callRow,
   callTitle,
   callsResponse,
@@ -92,6 +93,14 @@ describe('publicCalls', () => {
     expect(find({ studies: WITHOUT_TITLE })).toEqual(['a', 'b'])
     expect(find({ trait: 'sorteo,sin-libreta' })).toEqual(['a'])
     expect(find({ search: 'medico' })).toEqual(['c'])
+  })
+
+  it('lists only what the call says, also when it says almost nothing', () => {
+    expect(callAsks(callRow(doc({ reading: null })))).toHaveLength(1)
+    const row = callRow(doc({ reading: reading({ licence: 'libreta G2', draw: 'sorteo' }) }))
+    expect(callAsks(row).map(item => item.text)).toEqual(
+      expect.arrayContaining(['Pide libreta de conducir', 'Hay sorteo'])
+    )
   })
 
   it('says when it closes', () => {

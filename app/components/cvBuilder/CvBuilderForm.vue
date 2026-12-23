@@ -72,6 +72,8 @@
         <VChip
           v-for="kind in EXPERIENCE_KINDS"
           :key="kind.id"
+          tag="button"
+          type="button"
           :prepend-icon="kind.icon"
           variant="tonal"
           @click="addJob(kind)"
@@ -124,6 +126,7 @@
 </template>
 
 <script setup lang="ts">
+import { VCombobox } from 'vuetify/components/VCombobox'
 import {
   CV_AVAILABILITY,
   CV_PAPERS,

@@ -62,6 +62,7 @@ useScrollToResults(() => props.searchKey, RESULTS_ID)
 .job-list__filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  align-items: start;
   gap: var(--cu-space-3);
 }
 .job-list__count {

@@ -102,6 +102,10 @@ test('the calls: says it has none, brings them on retry, filters and opens one',
   const count = page.locator('#resultados')
   await expect(count).toContainText(`${list.calls.length} llamados abiertos`)
 
+  // A card that fails to draw leaves an empty place in the list.
+  const cards = page.getByRole('button', { name: /^Ver qué pide: / })
+  await expect(cards).toHaveCount(Math.min(list.calls.length, 12))
+
   const withoutTitle = filterCalls(list.calls, { ...NO_CALL_FILTERS, studies: WITHOUT_TITLE })
   await page.getByRole('button', { name: /Sin título ni curso/ }).click()
   await expect(count.locator('strong')).toHaveText(String(withoutTitle.length))
@@ -123,6 +127,7 @@ test('the CV is written, kept in the browser and downloaded as a PDF', async ({ 
   await expect(download).toBeDisabled()
   await builder.getByLabel('Nombre y apellido').fill('Ana Núñez')
   await builder.getByLabel('Teléfono').fill('099 000 000')
+  await builder.getByLabel('Puesto que buscás').fill('Reponedor')
   await builder.locator('.cv-form__kinds .v-chip').first().click()
 
   const [file] = await Promise.all([page.waitForEvent('download'), download.click()])

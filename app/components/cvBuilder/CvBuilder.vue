@@ -8,17 +8,13 @@
 
     <aside class="cv-builder__side" aria-label="Tu currículum">
       <CvBuilderSheet :sheet="sheet" />
-      <VAlert
-        v-if="issues.length"
-        type="info"
-        variant="tonal"
-        density="compact"
-        title="Antes de mandarlo"
-      >
-        <ul class="cv-builder__issues">
-          <li v-for="issue in issues" :key="issue.id">{{ issue.text }}</li>
-        </ul>
-      </VAlert>
+      <KeyNote v-if="issues.length" tone="info" title="Antes de mandarlo">
+        <template #block>
+          <ul class="cv-builder__issues">
+            <li v-for="issue in issues" :key="issue.id">{{ issue.text }}</li>
+          </ul>
+        </template>
+      </KeyNote>
       <div class="cu-actions">
         <VBtn
           color="primary"

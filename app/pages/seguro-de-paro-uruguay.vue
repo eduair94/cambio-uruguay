@@ -448,6 +448,8 @@ import {
   type BenefitInput,
 } from '~/utils/unemploymentBenefit'
 
+const localePath = useLocalePath()
+
 const form = reactive<BenefitInput>({
   averageNominal: 60000,
   causal: 'despido',

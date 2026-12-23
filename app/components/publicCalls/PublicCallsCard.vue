@@ -44,14 +44,7 @@
 
 <script setup lang="ts">
 import { formatIsoDay } from '~/utils/format'
-import {
-  ageText,
-  closingText,
-  daysBetween,
-  payText,
-  studiesText,
-  type CallRow,
-} from '~/utils/publicCalls'
+import { callAsks, closingText, daysBetween, type CallRow } from '~/utils/publicCalls'
 
 const props = defineProps<{ call: CallRow; today: string }>()
 const emit = defineEmits<{ open: [] }>()
@@ -60,19 +53,7 @@ const upcoming = computed(() => props.call.opensOn > props.today)
 const opens = computed(() => formatIsoDay(props.call.opensOn).replace(/ de \d{4}$/, ''))
 const soon = computed(() => !upcoming.value && daysBetween(props.today, props.call.closesOn) <= 3)
 
-const asks = computed(() => {
-  const { call } = props
-  const age = ageText(call)
-  return [
-    { icon: 'mdi-school-outline', text: studiesText(call) },
-    call.experience === true && { icon: 'mdi-briefcase-outline', text: 'Pide experiencia' },
-    call.licence && { icon: 'mdi-card-account-details-outline', text: 'Pide libreta de conducir' },
-    call.student && { icon: 'mdi-book-open-variant', text: 'Para quien está estudiando' },
-    age && { icon: 'mdi-account-outline', text: age },
-    call.draw && { icon: 'mdi-dice-multiple-outline', text: 'Hay sorteo' },
-    call.pay && { icon: 'mdi-cash', text: payText(call.pay) },
-  ].filter(item => typeof item === 'object')
-})
+const asks = computed(() => callAsks(props.call))
 </script>
 
 <style scoped>

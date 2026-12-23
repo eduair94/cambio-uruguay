@@ -275,9 +275,9 @@ const byClosing = (a: CallRow, b: CallRow) =>
   a.closesOn.localeCompare(b.closesOn) || a.title.localeCompare(b.title, 'es')
 
 export const CALL_SORTS = [
-  { value: 'accesibles', title: 'Los que piden menos estudios', short: 'Menos estudios' },
-  { value: 'cierre', title: 'Los que cierran antes', short: 'Cierran antes' },
-  { value: 'nuevos', title: 'Los que abrieron último', short: 'Nuevos' },
+  { value: 'accesibles', title: 'Menos estudios primero', short: 'Menos estudios' },
+  { value: 'cierre', title: 'Cierran antes primero', short: 'Cierran antes' },
+  { value: 'nuevos', title: 'Más nuevos primero', short: 'Nuevos' },
 ] as const
 export type CallSort = (typeof CALL_SORTS)[number]['value']
 
@@ -381,3 +381,19 @@ const PAY_BASIS = { nominal: ' nominales', liquido: ' líquidos', 'sin-aclarar':
 
 export const payText = ({ amount, basis }: NonNullable<CallRow['pay']>): string =>
   `$ ${amount.toLocaleString('es-UY')}${PAY_BASIS[basis]}`
+
+/** What the call asks and pays, for its card: only what its text says. */
+export function callAsks(call: CallRow): { icon: string; text: string }[] {
+  return [
+    { icon: 'mdi-school-outline', text: studiesText(call) },
+    { icon: 'mdi-briefcase-outline', text: call.experience ? 'Pide experiencia' : '' },
+    {
+      icon: 'mdi-card-account-details-outline',
+      text: call.licence ? 'Pide libreta de conducir' : '',
+    },
+    { icon: 'mdi-book-open-variant', text: call.student ? 'Para quien está estudiando' : '' },
+    { icon: 'mdi-account-outline', text: ageText(call) },
+    { icon: 'mdi-dice-multiple-outline', text: call.draw ? 'Hay sorteo' : '' },
+    { icon: 'mdi-cash', text: call.pay ? payText(call.pay) : '' },
+  ].filter(item => item.text)
+}
