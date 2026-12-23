@@ -7,7 +7,7 @@ import type {
   PublicPropertyContact,
   PublicPropertyContactSource,
 } from '../../utils/propertyContact'
-import { carContactHash, displayCarPhone, uyContactPhoneValid } from './carContacts'
+import { carContactHash, publicContactPhone, uyContactPhoneValid } from './carContacts'
 
 /**
  * Igual que PROPERTY_CONTACT_MAX_AGE_DAYS de classes/propertycontacts/store.ts (un test compara
@@ -37,6 +37,12 @@ const PORTALS: { name: string; host: RegExp; origins: ReadonlySet<string> }[] = 
     name: 'Mercado Libre',
     host: /(?:^|\.)mercadolibre\.com\.uy$/,
     origins: new Set(['ml_session']),
+  },
+  {
+    // Lo que el vendedor escribió en su propio aviso (`advertcontacts`, propertyContactStore.ts).
+    name: 'Facebook Marketplace',
+    host: /^www\.facebook\.com$/,
+    origins: new Set(['advert_text']),
   },
 ]
 
@@ -123,13 +129,7 @@ export function publicPropertyContact(
     if (!uyContactPhoneValid(value) || options.optedOut.has(carContactHash(value))) continue
     if (phones.size >= 4 && !phones.has(value)) continue
     const offer = offers.get(String(doc.listingId))!
-    if (!phones.has(value))
-      phones.set(value, {
-        value,
-        display: displayCarPhone(value),
-        // WhatsApp sólo para celulares: se decide por el número, no por lo que diga la base.
-        mobile: value.startsWith('+5989'),
-      })
+    if (!phones.has(value)) phones.set(value, publicContactPhone(value))
     if (!sources.has(offer.url))
       sources.set(offer.url, {
         url: offer.url,

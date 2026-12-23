@@ -72,6 +72,19 @@ describe('publicPropertyContact', () => {
     ])
   })
 
+  it('shows the phone a Marketplace seller wrote, only on that advert', () => {
+    const url = 'https://www.facebook.com/marketplace/item/900000006/'
+    const rental = rentalContactListing('casa-en-pocitos', [
+      { listingId: 'facebook:900000006', url },
+      { listingId: '123456', url: IC_URL },
+    ])
+    const written = { ...doc, listingId: 'facebook:900000006', origin: 'advert_text', agency: null }
+    expect(publicPropertyContact([written], rental, options)?.sources).toEqual([
+      { url, name: 'Facebook Marketplace', observedAt: doc.observedAt },
+    ])
+    expect(publicPropertyContact([{ ...written, listingId: '123456' }], rental, options)).toBeNull()
+  })
+
   it('expires numbers read more than 30 days ago, like the backend prune', () => {
     const old = new Date(NOW.getTime() - (PROPERTY_CONTACT_MAX_AGE_DAYS + 1) * 86_400_000)
     expect(

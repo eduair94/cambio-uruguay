@@ -1,15 +1,18 @@
 // Las lecturas de Mongo del teléfono de una vivienda: la vivienda vigente, sus documentos de
-// `propertycontacts` (una consulta por el índice `propertyKey_1`, que crea el job de contactos) y
-// las bajas. La frontera pública es server/utils/propertyContacts.ts.
+// `propertycontacts` (una consulta por el índice `propertyKey_1`, que crea el job de contactos), los
+// de sus avisos de Marketplace (`advertcontacts`, por id) y las bajas. La frontera pública es
+// server/utils/propertyContacts.ts.
 import { RENTAL_STALE_DAYS, rentalValidKey } from '../../utils/rentals'
 import { propertySaleValidKey } from '../../utils/propertySales'
 import { propertySalesVisibleFilter } from '../../utils/propertySalesQuery'
 import type { PropertyContactOperation, PublicPropertyContact } from '../../utils/propertyContact'
-import { CarContactOptOutModel } from '../models/CarContactOptOut'
 import { PropertyContactModel } from '../models/PropertyContact'
 import { PropertySaleCatalogModel } from '../models/PropertySaleCatalog'
 import { RentalListingModel } from '../models/RentalListing'
-import { carContactHash, uyContactPhoneValid } from './carContacts'
+import { loadAdvertContactRows, onlyAvailableAdverts } from './advertContactStore'
+import { ADVERT_TEXT_ORIGIN } from './advertContacts'
+import { uyContactPhoneValid } from './carContacts'
+import { loadOptedOutPhones } from './contactOptOut'
 import {
   publicPropertyContact,
   rentalContactListing,
@@ -58,8 +61,47 @@ export async function loadPropertyContactListing(
   return row ? saleContactListing(row) : null
 }
 
+/** Los avisos de alquiler de Marketplace van en `offers[].listingId` como `facebook:<id>`. */
+const FACEBOOK_OFFER = /^facebook:(\d{6,20})$/
+
+/**
+ * El teléfono que el vendedor escribió en su aviso de Marketplace, con la forma de un documento de
+ * `propertycontacts` (uno por número), así pasa por la misma frontera que los demás portales.
+ */
+async function loadFacebookContactDocs(
+  listing: PropertyContactListing
+): Promise<Record<string, unknown>[]> {
+  const listingIds = new Map<string, string>()
+  for (const offer of listing.offers) {
+    const id = FACEBOOK_OFFER.exec(offer.listingId)?.[1]
+    if (id) listingIds.set(`fb:${id}`, offer.listingId)
+  }
+  const rows = await onlyAvailableAdverts(await loadAdvertContactRows([...listingIds.keys()]))
+  return rows.flatMap(row =>
+    row.phones.map(phone => ({
+      listingId: listingIds.get(row.advertId),
+      propertyKey: listing.propertyKey,
+      operation: listing.operation,
+      phone,
+      origin: ADVERT_TEXT_ORIGIN,
+      agency: null,
+      observedAt: row.observedAt,
+    }))
+  )
+}
+
 /** Los documentos de la vivienda, crudos: la baja también los necesita. */
 export async function loadPropertyContactDocs(
+  listing: PropertyContactListing
+): Promise<Record<string, unknown>[]> {
+  const [portal, facebook] = await Promise.all([
+    loadPortalContactDocs(listing),
+    loadFacebookContactDocs(listing),
+  ])
+  return [...portal, ...facebook]
+}
+
+async function loadPortalContactDocs(
   listing: PropertyContactListing
 ): Promise<Record<string, unknown>[]> {
   return PropertyContactModel.find({
@@ -90,14 +132,7 @@ export async function findPropertyContact(
   const docs = await loadPropertyContactDocs(listing)
   const values = [...new Set(docs.map(doc => String(doc.phone ?? '')).filter(uyContactPhoneValid))]
   if (!values.length) return null
-  const optedOut = new Set(
-    (
-      await CarContactOptOutModel.find({ _id: { $in: values.map(carContactHash) } })
-        .select({ _id: 1 })
-        .maxTimeMS(3_000)
-        .lean()
-    ).map(item => String(item._id))
-  )
+  const optedOut = await loadOptedOutPhones(values)
   return publicPropertyContact(docs, listing, { now, optedOut })
 }
 

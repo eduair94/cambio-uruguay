@@ -86,6 +86,7 @@ después el desglose, la comparación y las parecidas).
             </VBtn>
             <VBtn variant="outlined" :to="localePath(COMPUTADORAS_PATH)">Volver al directorio</VBtn>
           </div>
+          <DirectoryAdvertPhone :href="computer.url" :title="computer.title" class="mb-6" />
 
           <dl class="pc-facts">
             <div>

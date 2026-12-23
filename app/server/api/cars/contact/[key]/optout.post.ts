@@ -3,22 +3,20 @@
 // propósito: sacar un número de la vista es el lado seguro de equivocarse.
 import { carKeyValid } from '../../../../../utils/cars'
 import { CarContactModel } from '../../../../models/CarContact'
-import { carContactRateOk } from '../../../../utils/carContacts'
 import { optOutPhones } from '../../../../utils/contactOptOut'
+import {
+  contactNotFound,
+  contactUnavailable,
+  openContactRequest,
+  type ContactBucket,
+} from '../../../../utils/contactRoute'
 import { connectDb } from '../../../../utils/db'
 
-const requests = new Map<string, { count: number; resetAt: number }>()
+const requests: ContactBucket = new Map()
 
 export default defineEventHandler(async event => {
-  setResponseHeader(event, 'cache-control', 'private, no-store')
-  setResponseHeader(event, 'x-robots-tag', 'noindex, nofollow')
   const key = String(getRouterParam(event, 'key') || '')
-  if (!carKeyValid(key)) throw createError({ statusCode: 404, statusMessage: 'Contact not found' })
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
-  if (!carContactRateOk(requests, ip, 5, 10 * 60_000)) {
-    setResponseHeader(event, 'retry-after', '600')
-    throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
-  }
+  openContactRequest(event, { bucket: requests, limit: 5, valid: carKeyValid(key) })
   try {
     await connectDb()
     const doc = await CarContactModel.findOne({ key })
@@ -32,16 +30,12 @@ export default defineEventHandler(async event => {
           .filter(Boolean)
       ),
     ]
-    if (!values.length) throw createError({ statusCode: 404, statusMessage: 'Contact not found' })
+    if (!values.length) throw contactNotFound()
     await optOutPhones(values, key)
     await CarContactModel.deleteOne({ key })
     return { removed: values.length }
   } catch (error) {
     if ((error as { statusCode?: number })?.statusCode === 404) throw error
-    throw createError({
-      statusCode: 503,
-      statusMessage: 'Opt-out temporarily unavailable',
-      cause: error,
-    })
+    throw contactUnavailable(error, 'Opt-out temporarily unavailable')
   }
 })

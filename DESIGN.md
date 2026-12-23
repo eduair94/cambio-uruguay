@@ -881,7 +881,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A tonal authored card                            | `<SurfaceCard>`; a plain card on the surface, `.cu-surface`                 | `styleDebt.test.ts`           |
 | A pointer to a related tool or page              | `.cu-callout`                                                               | `stylePrimitives.test.ts`     |
 | A way into a lead desk (live counts, filtered)   | `<LeadsCta>`; a plain link to a desk, `leadDeskLink()`                      | `leadExport.test.ts`          |
-| A listing's phone, revealed with one click       | `<ContactReveal>` (wrappers `cars/SellerPhone`, `property/PhoneReveal`)     | `rowLists.test.ts`            |
+| A listing's phone, revealed with one click       | `<ContactReveal>` (wrappers `cars/SellerPhone`, `property/PhoneReveal`, `directory/AdvertPhone`) | `rowLists.test.ts`            |
 | The phone of a business with a Google Maps page   | `directory/GooglePhone` (asked live to Google on tap, never stored)          | —                             |
 | A large figure with its label and note           | `<StatTile>`                                                                | —                             |
 | Where one amount falls in a range (price, offer) | `<RangeScale>` (band, median, one mark per known price)                     | `carSheetPieces.test.ts`      |

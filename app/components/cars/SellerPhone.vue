@@ -50,6 +50,9 @@
       </p>
     </template>
   </ContactReveal>
+  <!-- `carcontacts` no guarda números de Facebook: los que el vendedor escribió en su aviso de
+       Marketplace están en `advertcontacts`. -->
+  <DirectoryAdvertPhone v-else :href="car.permalink" :title="car.title" :heading-tag="headingTag" />
 </template>
 
 <script setup lang="ts">

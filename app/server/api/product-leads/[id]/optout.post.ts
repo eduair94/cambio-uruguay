@@ -1,34 +1,30 @@
-// "¿Es tu número? Sacalo de este sitio", desde la mesa de contactos de productos: los avisos de esa
-// mesa no tienen ficha propia donde pedirlo. No pide pruebas de titularidad a propósito, como en
-// autos y viviendas: sacar un número de la vista es el lado seguro de equivocarse.
-import { AdvertContactModel } from '../../../models/AdvertContact'
-import { carContactRateOk } from '../../../utils/carContacts'
+// "¿Es tu número? Sacalo de este sitio", para un aviso de `advertcontacts`: lo piden el botón de cada
+// aviso (/api/advert-contact/<id>) y el popup de la mesa de contactos de productos. No pide pruebas de titularidad a propósito,
+// como en autos y viviendas: sacar un número de la vista es el lado seguro de equivocarse.
+import { ADVERT_CONTACT_ID } from '../../../../utils/advertContact'
+import { loadAdvertContactRows } from '../../../utils/advertContactStore'
 import { optOutPhones } from '../../../utils/contactOptOut'
+import {
+  contactNotFound,
+  contactUnavailable,
+  openContactRequest,
+  type ContactBucket,
+} from '../../../utils/contactRoute'
 import { connectDb } from '../../../utils/db'
-import { productLeadScope } from '../../../utils/productLeadQuery'
 
-const requests = new Map<string, { count: number; resetAt: number }>()
+const bucket: ContactBucket = new Map()
 
 export default defineEventHandler(async event => {
-  setResponseHeader(event, 'cache-control', 'private, no-store')
-  setResponseHeader(event, 'x-robots-tag', 'noindex, nofollow')
   const id = getRouterParam(event, 'id', { decode: true }) ?? ''
-  if (!/^(?:fb|ml):\w{1,40}$/.test(id))
-    throw createError({ statusCode: 404, statusMessage: 'Contact not found' })
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
-  if (!carContactRateOk(requests, ip, 5, 10 * 60_000)) {
-    setResponseHeader(event, 'retry-after', '600')
-    throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
+  openContactRequest(event, { bucket, limit: 5, valid: ADVERT_CONTACT_ID.test(id) })
+  let row
+  try {
+    await connectDb()
+    ;[row] = await loadAdvertContactRows([id])
+    if (row) await optOutPhones(row.phones, `advert:${id}`)
+  } catch (error) {
+    throw contactUnavailable(error, 'Opt-out temporarily unavailable')
   }
-  await connectDb()
-  const doc = await AdvertContactModel.findOne(
-    { ...productLeadScope(), advertId: id },
-    { _id: 0, phones: 1 }
-  )
-    .maxTimeMS(3_000)
-    .lean()
-  if (!doc?.phones?.length)
-    throw createError({ statusCode: 404, statusMessage: 'Contact not found' })
-  await optOutPhones(doc.phones, `advert:${id}`)
-  return { removed: doc.phones.length }
+  if (!row?.phones.length) throw contactNotFound()
+  return { removed: row.phones.length }
 })
