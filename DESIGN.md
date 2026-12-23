@@ -750,6 +750,13 @@ icon tiles the home had accumulated, all of which this document already banned.
   `vacio-busqueda.webp` (a spyglass on a sill looking at an empty river horizon), the default.
   The drawing says "nothing here"; the component's buttons say what to do about it: one per
   filter in place, with how many results come back without it (`useRelaxCounts`).
+- **The car sheet** (`/autos-usados-uruguay/<key>`, 2026-12-22): four vignettes at the right of a
+  section's title, printed by `<EngravedHead>` as a lazy `<img>` (96 × 64 on phones, 144 × 96 from
+  600 px): `ficha-precio.webp` (a key with a blank price tag beside a compact car),
+  `ficha-senar.webp` (a magnifying glass over the logbook), `ficha-costos.webp` (jerrycan, spanner,
+  spark plug and coins; also in the cost breakdown of the appraisers) and `ficha-valor.webp` (an
+  hourglass beside the car). They mark the sections a reader jumps to; the data under them is drawn
+  with `RangeScale`, `OfTen`, `LevelMeter` and `cars/ValueColumns`, never with an illustration.
 - **The one engraving that moves** (`app/public/videos/grabado-casas-de-cambio.mp4`, 6.25 s, no
   audio, with its first frame as a lazy `.webp` poster): a street of the Ciudad Vieja with five
   exchange houses, animated from a still made the same way. It is not ink-only, it keeps its paper
@@ -869,6 +876,10 @@ and one had already lost the rule that kept its source line at the foot.
 | A listing's phone, revealed with one click       | `<ContactReveal>` (wrappers `cars/SellerPhone`, `property/PhoneReveal`)     | `rowLists.test.ts`            |
 | The phone of a business with a Google Maps page   | `directory/GooglePhone` (asked live to Google on tap, never stored)          | —                             |
 | A large figure with its label and note           | `<StatTile>`                                                                | —                             |
+| Where one amount falls in a range (price, offer) | `<RangeScale>` (band, median, one mark per known price)                     | `carSheetPieces.test.ts`      |
+| «7 de cada 10»                                   | `<OfTen>`: ten marks, the sentence beside it                                | `carSheetPieces.test.ts`      |
+| A level in three steps (slow / normal / fast)    | `<LevelMeter>` beside its word, 1 is the worst for the reader               | `carSheetPieces.test.ts`      |
+| A block's head with an engraving                 | `<EngravedHead art>` (below the fold; the file in `public/img/grabados/`)   | `carSheetPieces.test.ts`      |
 | Numbers in a table or breakdown                  | `.cu-num`                                                                   | `styleDebt.test.ts`           |
 | Sources at the foot                              | `<PageSources>`; chips that name the origin inside a block, `<SourceChips>` | `pageKit.test.ts`             |
 | The questions of a page                          | `Faq/FaqSection`; under a heading of its own, `Faq/FaqPanels`               | `faqPanels.test.ts`           |
@@ -907,6 +918,7 @@ and one had already lost the rule that kept its source line at the foot.
 | Previous / next result from a listing sheet      | `listing/SequenceNav` + `useListingNeighbors` (`bar` top, `cards` at end)   | `listingSequence.test.ts`     |
 | A listing sheet's price + action bar on a phone  | `listing/MobileBar` (below 960 px; leaves its own spacer)                   | `fixedBarsBelowDrawer.test.ts` |
 | A car's alternatives (same model, same money)    | `cars/InsightPicks` (sheet: «Alternativas»; tasador: under its verdict)     | —                             |
+| Same model and year, cheaper or with fewer km    | `cars/Rivals` with `app/utils/carRivals.ts` (and the button to all of them) | `carRivals.test.ts`           |
 | A saved listing no longer for sale               | `directory/FacebookStateChip`; the notice, `directory/UnavailableNotice`    | `facebookAvailability.test.ts`|
 | Following one advert until it sells              | `directory/WatchSaleButton` (opens the alert dialog; kind `listing-watch`)  | `watchSaleButton.test.ts`     |
 | Where a directory’s listings come from           | `directory/CoverageLink` + `directory/CoverageDialog` (popup, never a jump) | `coveragePopup.test.ts`       |

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { buildCarInsight, carInsightVerdict, type CarInsightInput } from '../../utils/carInsight'
+import {
+  buildCarInsight,
+  carInsightVerdict,
+  carValueForecast,
+  type CarInsightInput,
+} from '../../utils/carInsight'
 import type {
   PublicCarAdvisorSnapshot,
   PublicCarListing,
@@ -579,5 +584,12 @@ describe('buildCarInsight — owning it', () => {
     expect(insight.safety.abs).toEqual({ share: 1, n: 40 })
     expect(insight.negotiation).toMatchObject({ medianCut: 0.045, cutShare: 0.75 })
     expect(insight.sellerGap?.gap).toBe(0.06)
+  })
+})
+
+describe('lo que dibuja la ficha', () => {
+  it('la proyección parte del precio de hoy y cae siempre al mismo ritmo', () => {
+    expect(carValueForecast(10_000, 0.1, 3)).toEqual([10_000, 9_000, 8_100, 7_290])
+    expect(carValueForecast(10_000, 0.1)).toHaveLength(6)
   })
 })

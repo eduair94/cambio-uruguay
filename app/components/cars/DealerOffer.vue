@@ -18,26 +18,30 @@
     </p>
 
     <template v-if="offer">
-      <div class="car-dealer__tiles mb-3">
-        <StatTile
-          label="Pagaría, estimado"
-          :value="`${formatCarUsd(offer.low)} – ${formatCarUsd(offer.high)}`"
-          :note="`Punto medio ${formatCarUsd(offer.mid)}`"
-        />
-        <StatTile
-          :label="askingLabel"
-          :value="formatCarUsd(asking)"
-          :note="car?.currency === 'UYU' ? 'Convertido desde pesos' : undefined"
-        />
-        <StatTile label="Distancia" :value="gapText">
-          <template v-if="!seller" #note>
-            <VChip :color="fitColor" size="small" variant="tonal" label>
-              {{ CAR_DEALER_FIT_LABELS[offer.fit] }}
-            </VChip>
-          </template>
-        </StatTile>
-      </div>
-      <p class="text-body-1 mb-2">{{ carDealerOfferSentence(offer, asking, who) }}</p>
+      <RangeScale
+        :min="scale.min"
+        :max="scale.max"
+        :band="[offer.low, offer.high]"
+        :median="offer.mid"
+        :value="asking"
+        :value-label="`${askingLabel}: ${formatCarUsd(asking)}`"
+        :band-text="`pagaría ${formatCarUsd(offer.low)}–${formatCarUsd(offer.high)}`"
+        :label="`Una automotora pagaría entre ${formatCarUsd(offer.low)} y ${formatCarUsd(offer.high)}; ${askingLabel.toLowerCase()}: ${formatCarUsd(asking)}`"
+        class="mb-4"
+      />
+      <FactsGrid :facts="facts" class="mb-3" />
+      <p class="text-body-1 mb-2">
+        <VChip
+          v-if="!seller"
+          :color="fitColor"
+          size="small"
+          variant="tonal"
+          label
+          class="car-dealer__fit"
+          >{{ CAR_DEALER_FIT_LABELS[offer.fit] }}</VChip
+        >
+        {{ carDealerOfferSentence(offer, asking, who) }}
+      </p>
       <p v-if="seller" class="text-body-2 text-medium-emphasis mb-2">
         Supone que el auto no tiene daños más allá del uso normal: nadie miró sus fotos. Con un
         golpe o algo para arreglar, una automotora va a ofrecer menos.
@@ -190,7 +194,30 @@ const askingLabel = computed(() =>
 )
 const steps = computed(() => (offer.value ? carDealerOfferSteps(offer.value) : []))
 
-const gapText = computed(() => carDealerGapText(offer.value?.gap ?? 0))
+const facts = computed(() =>
+  offer.value
+    ? [
+        {
+          label: 'Pagaría, estimado',
+          value: `${formatCarUsd(offer.value.low)}–${formatCarUsd(offer.value.high)}`,
+        },
+        { label: 'Punto medio', value: formatCarUsd(offer.value.mid) },
+        {
+          label:
+            props.car?.currency === 'UYU' ? `${askingLabel.value}, en dólares` : askingLabel.value,
+          value: formatCarUsd(asking.value),
+        },
+        { label: 'Distancia', value: carDealerGapText(offer.value.gap) },
+      ]
+    : []
+)
+/** El eje deja aire a los dos lados: ni la franja ni el precio quedan pegados al borde. */
+const scale = computed(() => {
+  const low = Math.min(offer.value?.low ?? 0, asking.value)
+  const high = Math.max(offer.value?.high ?? 1, asking.value)
+  const air = (high - low) * 0.12
+  return { min: low - air, max: high + air }
+})
 const fitColor = computed(() => (offer.value ? carDealerFitColor(offer.value.fit) : undefined))
 
 const noOfferReason = computed(() =>
@@ -209,10 +236,9 @@ const signed = (step: CarDealerOfferStep): string => {
 </script>
 
 <style scoped>
-.car-dealer__tiles {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+.car-dealer__fit {
+  margin-right: 4px;
+  vertical-align: middle;
 }
 .car-dealer__total td {
   font-weight: 700;

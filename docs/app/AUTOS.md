@@ -971,6 +971,39 @@ Medido en el celular (390 px) sobre el mismo aviso, antes → después:
 
 Las piezas `listing/*` no saben nada de autos. La ficha de alquiler tiene sus propias copias de datos clave, índice y barra, y es la próxima candidata a usarlas.
 
+## La ficha, más visual, y «hay uno igual más barato» (2026-12-22)
+
+Pedido del dueño: que la información se digiera mirando, y que quien busca precio sepa si hay otro
+igual que conviene más. Antes, casi todo dato era una oración, y el auto igual más barato estaba nueve
+pantallas más abajo.
+
+**Los iguales** (`app/utils/carRivals.ts`, `components/cars/Rivals.vue`; sale en `insight.rivals`):
+
+- Mismo modelo y mismo año, contra avisos limpios (sin deuda, choque ni moneda deducida). Dice cuántos
+  piden menos, cuántos de ésos tienen además menos km, el que menos pide y el de menos km por esta
+  plata (hasta 5 % más). Menos de US$ 50 no es «más barato», y con la moneda del aviso deducida no se
+  afirma nada.
+- El aviso sale arriba, junto al precio, con un enlace al bloque.
+- El botón «Ver los N <modelo> <año>» abre el directorio filtrado, del más barato al más caro. Su N
+  cuenta **todos** los publicados, no sólo los limpios: es lo que la persona encuentra al otro lado.
+- Lo que ya salió ahí no se repite en «Alternativas» (`shown` de `CarsInsightPicks`).
+
+**Lo que pasó de oración a dibujo:**
+
+| Dato | Antes | Ahora |
+|---|---|---|
+| Precio contra los comparables y contra sus km | una barra y un párrafo | dos `RangeScale` con el mismo eje, una marca por comparable |
+| Velocidad de venta | un párrafo | `CarsSaleSpeed`: nivel de tres pasos y «N de cada 10» |
+| Lo que declara el vendedor | párrafos | un renglón por motivo, con ícono, la cita y qué revisar |
+| Antes de señar | una oración | `StepList` de tres pasos |
+| Pérdida de valor | una oración | columnas de hoy a 5 años (`carValueForecast`: una cuenta con el ritmo actual, no un pronóstico) |
+| Negociación, repuestos, equipamiento, automotora o particular, oferta | una lista de viñetas | «Datos para decidir»: un solo marco con su cifra y, donde hay proporción, su medidor |
+| Oferta de una automotora | tres cifras sueltas | la misma `RangeScale` |
+| Otros modelos por la misma plata | una tabla de ~1.500 px en el celular | una fila por modelo (`RowList`) |
+
+Los comparables viajan como `position.prices` sólo hasta 150: con más, las marcas son una mancha.
+El índice fijo (`ListingSectionNav`) desvanecía su propio fondo en el borde; ahora sólo los enlaces.
+
 ## La ficha técnica y la galería del aviso (2026-09-22)
 
 La página de cada aviso (`/autos-usados-uruguay/<key>`) publica la **ficha técnica** que la página

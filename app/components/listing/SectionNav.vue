@@ -12,15 +12,15 @@
   Uso: <ListingSectionNav :items="[{ href: '#precio', label: 'Precio' }]" label="En esta ficha" />
 -->
 <template>
-  <nav
-    v-if="items.length > 1"
-    ref="track"
-    class="listing-section-nav cu-edge-fade"
-    :style="edgeFade"
-    :aria-label="label"
-    @scroll.passive="measure"
-  >
-    <a v-for="item in items" :key="item.href" :href="item.href">{{ item.label }}</a>
+  <nav v-if="items.length > 1" class="listing-section-nav" :aria-label="label">
+    <div
+      ref="track"
+      class="listing-section-nav__track cu-edge-fade"
+      :style="edgeFade"
+      @scroll.passive="measure"
+    >
+      <a v-for="item in items" :key="item.href" :href="item.href">{{ item.label }}</a>
+    </div>
   </nav>
 </template>
 
@@ -43,17 +43,22 @@ const { measure, edgeFade } = useScrollEdges(track)
   position: sticky;
   top: 64px;
   z-index: 2;
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow: hidden;
   background: rgb(var(--v-theme-surface));
   border: 1px solid var(--cu-panel-stroke);
   border-radius: var(--cu-radius-md);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
-.listing-section-nav::-webkit-scrollbar {
+/* The fade is on the links and not on the bar: on the bar it erased its own surface and border, and
+   the page showed through the last 40 px (2026-12-22). */
+.listing-section-nav__track {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.listing-section-nav__track::-webkit-scrollbar {
   display: none;
 }
 .listing-section-nav a {
