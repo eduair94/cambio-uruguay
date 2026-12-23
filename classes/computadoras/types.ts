@@ -628,3 +628,39 @@ export interface PartsAnalysis {
   budgets: BudgetComparison[];
 }
 export const PARTS_ANALYSIS_ID = "uy-computadoras-analisis";
+
+// ── Lo que sale en EE.UU. (`abroad.ts`) ────────────────────────────────────
+
+/** El precio de un modelo en una tienda de EE.UU., antes del impuesto de Florida y del flete. */
+export interface AbroadPrice {
+  slug: string;
+  role: PartRole;
+  label: string;
+  store: "amazon" | "ebay";
+  condition: "new" | "used";
+  usd: number;
+  medianUsd: number;
+  /** De cuántos avisos creíbles sale. */
+  n: number;
+  title: string;
+  /** Amazon: el producto. eBay: la búsqueda, porque la fuente no da la dirección del aviso. */
+  url: string;
+  image: string | null;
+  day: string;
+}
+export interface AbroadTask {
+  id: string;
+  source: "google" | "amazon";
+  slug: string;
+  at: string;
+}
+/** La memoria del job: no sale a ninguna API. */
+export interface AbroadTasks {
+  pending: AbroadTask[];
+  /** Cuándo se preguntó por última vez cada modelo. */
+  asked: Record<string, string>;
+  /** Lo gastado por mes, en dólares. */
+  spend: Record<string, number>;
+}
+export const ABROAD_ID = "uy-computadoras-eeuu";
+export const ABROAD_TASKS_ID = "uy-computadoras-eeuu-pedidos";

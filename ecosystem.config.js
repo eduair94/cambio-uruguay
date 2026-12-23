@@ -382,6 +382,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Lo que salen en EE.UU. las piezas que usa el armador (Amazon y eBay por DataForSEO): recoge lo
+      // que pidió la corrida anterior y pide lo que venció. Seis por día porque la cola estándar tarda
+      // hasta 45 minutos; el tope mensual vive en classes/computadoras/abroad.ts. No usa el puente de
+      // Mercado Libre ni el Chrome de Facebook.
+      name: "currency-computadoras-eeuu",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_computadoras_eeuu.js",
+      cron_restart: "38 1,5,9,13,17,21 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Lee en las FOTOS de los avisos de computadoras de Facebook lo que su texto no dice (la
       // captura de «Acerca de», la etiqueta, la factura): Claude Haiku transcribe y el lector del
       // directorio decide qué pieza es (docs/app/COMPUTADORAS.md, «Especificaciones leídas de las
