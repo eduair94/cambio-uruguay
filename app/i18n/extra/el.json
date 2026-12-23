@@ -2037,7 +2037,8 @@
     "searchAll": "Αναζήτηση σε ολόκληρο τον ιστότοπο",
     "startupIncubators": "Θερμοκοιτίδες νεοσύστατων επιχειρήσεων",
     "incubatedIdeas": "Επιχειρηματικές ιδέες για να ξεκινήσετε",
-    "touristRentalRegistry": "Μητρώο τουριστικών ενοικιαζόμενων δωματίων"
+    "touristRentalRegistry": "Μητρώο τουριστικών ενοικιαζόμενων δωματίων",
+    "antelPlans": "Σχέδια Antel"
   },
   "sitemapPage": {
     "h1": "Χάρτης ιστότοπου Cambio Uruguay",

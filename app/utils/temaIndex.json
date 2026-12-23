@@ -1604,6 +1604,10 @@
           "label": "Cortes de agua por barrio"
         },
         {
+          "to": "/planes-antel-uruguay",
+          "label": "Planes de Antel"
+        },
+        {
           "to": "/que-pasa-si-no-pago-antel",
           "label": "Deuda con Antel"
         },

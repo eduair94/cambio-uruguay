@@ -5470,6 +5470,21 @@
         "decreto 338/026"
       ],
       "hypothesis": "Página nueva, el día que el decreto sale en el Diario Oficial (N.º 32.068, 23/12/2026). Las notas de prensa del 17 al 22/12 cuentan el registro, pero ninguna de las que leímos trae el número del decreto ni la fecha en que vencen los 180 días. El autocompletado uruguayo ofrece «ley airbnb uruguay» y «ley de vivienda turistica uruguay» y el sitio sólo tenía la página del contrato de temporada, que queda para el contrato. A 28 días debería tener impresiones por esas dos consultas sin quitarle clics a /alquiler-de-temporada-uruguay."
+    },
+    {
+      "id": "planes-antel-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/planes-antel-uruguay"
+      ],
+      "queries": [
+        "planes antel",
+        "planes antel movil",
+        "planes internet antel",
+        "contrato antel",
+        "wifi antel"
+      ],
+      "hypothesis": "Los primeros resultados de «planes antel» son las paginas de la tienda, una por plan, y ninguna compara ni dice cual alcanza. La pagina junta todos los planes en dos tablas, calcula el mas barato segun el consumo (contando las recargas) y muestra que Fibra con limite 1 da la misma velocidad que Fibra Basico a menos de la mitad. Parte de cero: exito a 28 dias es tener impresiones en «planes antel» y clics en variantes largas (cual conviene, con limite o sin limite, wifi antel precio). Sin impresiones a los 56 dias, revisar indexacion y enlaces antes de tocar el texto."
     }
   ]
 }
