@@ -89,7 +89,7 @@ export function registerRentals(server: McpServer, site: SiteApi): void {
         neighborhoodQuality: z.array(z.enum(NEIGHBORHOOD_QUALITY)).optional().describe("Barrios top en esos rubros (denuncias = menos delitos)."),
         postedWithinDays: z.number().int().min(1).max(90).optional().describe("Publicados en los últimos N días."),
         priceDropped: z.boolean().optional().describe("Bajaron el alquiler en 30 días."),
-        sort: z.enum(RENTAL_SORTS).optional().describe("Default recientes; total = menor total, baja = mayor baja."),
+        sort: z.enum(RENTAL_SORTS).optional().describe("Default recientes; oportunidad = bajo sus parecidas, total = menor total, baja = mayor baja."),
         page: page(200).optional(),
         perPage: perPage().optional(),
       },

@@ -59,14 +59,14 @@ describe("searchUsedCars", () => {
       priceMax: 12000,
       opportunity: true,
       noRisk: true,
-      sort: undefined,
+      sort: "recent",
     });
     const { site, calls } = fakeSite({ "/api/cars": { total: 1, items: [car()], facets: { brands: [{ slug: "peugeot", name: "Peugeot", count: 5 }] } } });
     const out = await searchUsedCars(site, { priceMaxUsd: 10000, transmission: "manual" });
     expect(calls[0]!.query).toMatchObject({ priceMax: 10000, transmission: "manual" });
     expect(out.text).toContain("US$ 7.900");
     expect(out.text).toContain("27 % bajo su cohorte");
-    expect(out.data.siteUrl).toBe("https://cambio-uruguay.com/autos-usados-uruguay?priceMax=10000&transmission=manual");
+    expect(out.data.siteUrl).toBe("https://cambio-uruguay.com/autos-usados-uruguay?priceMax=10000&transmission=manual&sort=recent");
   });
 });
 

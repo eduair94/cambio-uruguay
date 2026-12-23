@@ -26,6 +26,7 @@ import type { PipelineStage } from 'mongoose'
 import { RentalListingModel } from '../models/RentalListing'
 import { RentalMetaModel } from '../models/RentalMeta'
 import { connectDb } from './db'
+import { loadPropertyDeals, type PropertyDeals } from './propertyDeals'
 import { loadRentalAvailabilityIndex, type RentalAvailabilityIndex } from './rentalAvailability'
 import { rentalCoverageFromFacet } from './rentalCoverage'
 import {
@@ -211,18 +212,26 @@ export interface RentalDirectoryInputs {
   serviceZones?: readonly string[] | null
   /** The adverts the reader's availability filter hides. */
   excluded: readonly string[]
+  /**
+   * The homes with an opportunity verdict, best first; empty unless the search is ordered by it.
+   * NOT in the memo keys: like the exchange rate, a new hourly analysis enters with the TTL.
+   */
+  dealKeys?: readonly string[]
 }
 
 export interface RentalDirectoryLoaded {
   inputs: RentalDirectoryInputs
   meta: RentalMeta | null
   availability: RentalAvailabilityIndex
+  deals: PropertyDeals
 }
 
 export interface RentalDirectoryIo {
   connect(): Promise<unknown>
   loadAvailability(): Promise<RentalAvailabilityIndex>
   loadMeta(): Promise<RentalMeta | null>
+  /** Never rejects: without verdicts the default order is the newest first. */
+  loadDeals(): Promise<PropertyDeals>
   loadRentalServiceZoneIds(
     selections: NonNullable<RentalQuery['servicios']>
   ): Promise<readonly string[] | null>
@@ -399,6 +408,7 @@ export function createRentalDirectoryData(
           skip: w * size,
           limit: size,
           count: count === true,
+          dealKeys: s.inputs.dealKeys,
         }),
         // A deep window retains every preceding public row in Mongo's top-k sort; even the keys
         // alone may spill on a wide search.
@@ -578,7 +588,7 @@ export function createRentalDirectoryData(
       console.warn('[api/rentals] fallback', error)
       const items = await aggregate<RentalProperty>(
         'legacy',
-        rentalDirectoryItemsPipeline(query, s.publicStages, s.offerStages),
+        rentalDirectoryItemsPipeline(query, s.publicStages, s.offerStages, inputs.dealKeys),
         // The single pass sorts every public card: at this inventory size even the slim
         // projection can exceed 100 MiB, so it may spill to disk.
         true
@@ -645,9 +655,13 @@ export function createRentalDirectoryData(
   }
 
   async function load(query: RentalQuery): Promise<RentalDirectoryLoaded> {
-    const { connect, loadAvailability, loadMeta, loadRentalServiceZoneIds } = io
+    const { connect, loadAvailability, loadMeta, loadDeals, loadRentalServiceZoneIds } = io
     await connect()
-    const [availability, meta] = await Promise.all([loadAvailability(), loadMeta()])
+    const [availability, meta, deals] = await Promise.all([
+      loadAvailability(),
+      loadMeta(),
+      loadDeals(),
+    ])
     const serviceZones = query.servicios?.length
       ? await loadRentalServiceZoneIds(query.servicios)
       : undefined
@@ -657,9 +671,11 @@ export function createRentalDirectoryData(
         usdUyu: Number(meta?.usdUyu) || 0,
         serviceZones,
         excluded: availability.excludedAdvertIds(query.availability),
+        dealKeys: query.sort === 'oportunidad' ? deals.order : [],
       },
       meta,
       availability,
+      deals,
     }
   }
 
@@ -688,6 +704,7 @@ const DEFAULT_IO: RentalDirectoryIo = {
     (await RentalMetaModel.findOne({ key: 'uy-rentals' })
       .select({ _id: 0, __v: 0 })
       .lean()) as RentalMeta | null,
+  loadDeals: () => loadPropertyDeals('rent'),
   loadRentalServiceZoneIds,
 }
 

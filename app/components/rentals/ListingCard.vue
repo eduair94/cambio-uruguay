@@ -143,6 +143,7 @@ import { rentalDisplayTitle, rentalDisplayZone } from '~/utils/rentalDisplayPlac
 import type { RentalLayout } from '~/utils/rentalLayout'
 import type { PropertyGallerySource } from '~/utils/photoViewer'
 import { propertyCardDay, type PropertyCardMark } from '~/utils/propertyCard'
+import { propertyDealCardMark } from '~/utils/propertyDealText'
 import { portalPriceGap, rentalListedFor, rentalPortalsSummary } from '~/utils/rentalPortals'
 import {
   rentalCardPhotoRefs,
@@ -299,11 +300,11 @@ const featureNotes = computed<PropertyCardMark[]>(() => {
     })
   return list
 })
-// Con color sólo lo que ningún portal puede escribir (la baja de precio y la diferencia entre
-// portales) y la advertencia que evita leer mal el precio (alquiler de invierno).
+// Con color sólo lo que ningún portal puede escribir (cuánto menos pide que sus parecidas, la baja
+// de precio y la diferencia entre portales) y la advertencia que evita leer mal el precio (alquiler de invierno).
 const marks = computed<PropertyCardMark[]>(() => {
   const { property } = props
-  const list: PropertyCardMark[] = []
+  const list = propertyDealCardMark(property.deal, t, locale.value)
   const gap = portalPriceGap(property)
   const drop = property.priceDrop
   if (drop)

@@ -79,6 +79,8 @@ describe("search_used_computers", () => {
 
   it("sends whole dollars (the site reads 380.5 as 3805) and only steps the site accepts", () => {
     const params = computerSearchParams({ priceMaxUsd: 380.5, ramMinGb: 20, sinceDays: 5, cpuYearMin: 2019, sort: "best_value" });
+    expect(computerSearchParams({}).orden).toBe("recientes");
+    expect(computerSearchParams({ sort: "opportunity" }).orden).toBe("oportunidad");
     expect(params).toMatchObject({ precioMaxUsd: 381, ramMin: 16, dias: 7, cpuAnio: 2018, orden: "relacion" });
   });
 

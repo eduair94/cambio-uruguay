@@ -505,6 +505,7 @@ const sortItems = computed(() => {
   const { rent } = query.value
   const item = (value: PropertySalesQuery['sort'], label: string) => ({ title: t(label), value })
   return [
+    item('opportunity', 'dealSort'),
     item('recent', 'recentSort'),
     item('price_asc', 'priceAsc'),
     item('price_desc', 'priceDesc'),

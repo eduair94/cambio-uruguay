@@ -9,6 +9,7 @@ import * as rentalDirectoryParts from '../../utils/rentalDirectoryParts'
 import * as rentalPricePerM2 from '../../utils/rentalPricePerM2'
 import * as rentalDetail from '../../server/utils/rentalDetail'
 import * as rentalDirectoryOrder from '../../server/utils/rentalDirectoryOrder'
+import { propertyDealMark } from '../../server/utils/propertyDeals'
 import * as rentalGalleryPreview from '../../server/utils/rentalGalleryPreview'
 import * as rentalMemoModule from '../../server/utils/rentalMemo'
 import {
@@ -187,6 +188,7 @@ function loadRoute(
       loadAvailability: async () =>
         ({ excludedAdvertIds: () => [], byAdvertId: new Map() }) as never,
       loadMeta: async () => ({ usdUyu: 40 }) as never,
+      loadDeals: async () => ({ order: [], byRow: new Map() }),
       loadRentalServiceZoneIds: async () => [],
     },
   })
@@ -214,6 +216,7 @@ function loadRoute(
     '../../utils/rentalDirectoryOrder': rentalDirectoryOrder,
     '../../utils/rentalDetail': rentalDetail,
     '../../utils/rentalGalleryPreview': rentalGalleryPreview,
+    '../../utils/propertyDeals': { propertyDealMark },
     '../../utils/rentalAvailability': {
       annotateRentalAvailability: (property: unknown) => property,
     },
@@ -341,62 +344,66 @@ afterEach(() => {
 })
 
 describe('rental endpoint sort input', () => {
-  it.each(['precio', 'precio-desc', 'metros', 'recientes', 'total', 'precio-m2', 'baja'])(
-    'retains every %s sort key while removing private evidence before buffering',
-    async sort => {
-      const query = { sort, source: 'casasweb' }
-      const { items, keys, median, keysOptions, itemsOptions } = await capture(query)
-      // The window pass is the one that sorts the whole search: it may spill to disk. The cards
-      // pass sorts the cards of one page.
-      expect(keysOptions.allowDiskUse).toBe(true)
-      expect(itemsOptions!.allowDiskUse).toBe(false)
-      for (const pipeline of [keys, items, median]) {
-        const projection = pipeline.findIndex(stage => stage.$project)
-        expect(projection).toBeGreaterThanOrEqual(0)
-        expect(projection).toBeLessThan(sortAt(pipeline))
-      }
-      // Nothing but the key and the sort keys enters the whole search's blocking sort.
-      expect(keys.find(stage => stage.$project)!.$project).toEqual(
-        rentalDirectoryOrder.rentalSortKeyProjection(rentals.normalizeRentalQuery(query))
-      )
-      const projection = items.find(stage => stage.$project)!.$project
-      // "Más recientes" sorts on fields computed in this same projection (the homes-first tier and
-      // the hash of the key), so the blocking sort never sees the whole document.
-      const recentSortFields = rentals.rentalRecentSortProjection(
-        rentals.normalizeRentalQuery(query)
-      )
-      for (const key of Object.keys(rentals.rentalMongoSort(sort as rentals.RentalSort))) {
-        // `priceDrop.pct` rides the public `priceDrop`.
-        const projected = key === 'priceDrop.pct' ? 'priceDrop' : key
-        expect(projection[projected]).toEqual(key in recentSortFields ? recentSortFields[key] : 1)
-      }
-      expect(projection).toEqual({
-        ...rentalPublicPropertyProjection,
-        ...recentSortFields,
-        ...(sort === 'total'
-          ? Object.fromEntries(rentals.RENTAL_TOTAL_SORT_FIELDS.map(field => [field, 1]))
-          : {}),
-        ...(sort === 'precio-m2'
-          ? Object.fromEntries(
-              rentalPricePerM2.RENTAL_PRICE_PER_M2_SORT_FIELDS.map(field => [field, 1])
-            )
-          : {}),
-      })
-      if (sort === 'total')
-        expect(items.at(-1)).toEqual({ $unset: [...rentals.RENTAL_TOTAL_SORT_FIELDS] })
-      if (sort === 'recientes' || sort === 'baja')
-        expect(items.at(-1)).toEqual({ $unset: [...rentals.RENTAL_RECENT_SORT_FIELDS] })
-      else
-        expect(JSON.stringify(items)).not.toMatch(
-          new RegExp(rentals.RENTAL_RECENT_SORT_FIELDS.join('|'))
-        )
-      if (sort === 'precio-m2')
-        expect(items.at(-1)).toEqual({
-          $unset: [...rentalPricePerM2.RENTAL_PRICE_PER_M2_SORT_FIELDS],
-        })
-      expect(median.find(stage => stage.$project)!.$project).toEqual({ _id: 0, priceUyu: 1 })
+  it.each([
+    'oportunidad',
+    'precio',
+    'precio-desc',
+    'metros',
+    'recientes',
+    'total',
+    'precio-m2',
+    'baja',
+  ])('retains every %s sort key while removing private evidence before buffering', async sort => {
+    const query = { sort, source: 'casasweb' }
+    const { items, keys, median, keysOptions, itemsOptions } = await capture(query)
+    // The window pass is the one that sorts the whole search: it may spill to disk. The cards
+    // pass sorts the cards of one page.
+    expect(keysOptions.allowDiskUse).toBe(true)
+    expect(itemsOptions!.allowDiskUse).toBe(false)
+    for (const pipeline of [keys, items, median]) {
+      const projection = pipeline.findIndex(stage => stage.$project)
+      expect(projection).toBeGreaterThanOrEqual(0)
+      expect(projection).toBeLessThan(sortAt(pipeline))
     }
-  )
+    // Nothing but the key and the sort keys enters the whole search's blocking sort.
+    expect(keys.find(stage => stage.$project)!.$project).toEqual(
+      rentalDirectoryOrder.rentalSortKeyProjection(rentals.normalizeRentalQuery(query))
+    )
+    const projection = items.find(stage => stage.$project)!.$project
+    // "Más recientes" sorts on fields computed in this same projection (the homes-first tier and
+    // the hash of the key), so the blocking sort never sees the whole document.
+    const recentSortFields = rentals.rentalRecentSortProjection(rentals.normalizeRentalQuery(query))
+    for (const key of Object.keys(rentals.rentalMongoSort(sort as rentals.RentalSort))) {
+      // `priceDrop.pct` rides the public `priceDrop`.
+      const projected = key === 'priceDrop.pct' ? 'priceDrop' : key
+      expect(projection[projected]).toEqual(key in recentSortFields ? recentSortFields[key] : 1)
+    }
+    expect(projection).toEqual({
+      ...rentalPublicPropertyProjection,
+      ...recentSortFields,
+      ...(sort === 'total'
+        ? Object.fromEntries(rentals.RENTAL_TOTAL_SORT_FIELDS.map(field => [field, 1]))
+        : {}),
+      ...(sort === 'precio-m2'
+        ? Object.fromEntries(
+            rentalPricePerM2.RENTAL_PRICE_PER_M2_SORT_FIELDS.map(field => [field, 1])
+          )
+        : {}),
+    })
+    if (sort === 'total')
+      expect(items.at(-1)).toEqual({ $unset: [...rentals.RENTAL_TOTAL_SORT_FIELDS] })
+    if (Object.keys(recentSortFields).length)
+      expect(items.at(-1)).toEqual({ $unset: Object.keys(recentSortFields) })
+    else
+      expect(JSON.stringify(items)).not.toMatch(
+        new RegExp(rentals.RENTAL_RECENT_SORT_FIELDS.join('|'))
+      )
+    if (sort === 'precio-m2')
+      expect(items.at(-1)).toEqual({
+        $unset: [...rentalPricePerM2.RENTAL_PRICE_PER_M2_SORT_FIELDS],
+      })
+    expect(median.find(stage => stage.$project)!.$project).toEqual({ _id: 0, priceUyu: 1 })
+  })
 
   it('takes the median in the facet pass instead of a pass of its own', async () => {
     // 2026-10-08: the separate pass ran after the other six and cost ~1,4 s of every uncached search.

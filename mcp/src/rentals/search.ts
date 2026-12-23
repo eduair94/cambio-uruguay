@@ -227,7 +227,8 @@ export function rentalSearchParams(
     dias: input.postedWithinDays,
     bajo: input.priceDropped,
     ...(point ? { refLat: point.lat, refLng: point.lng, refLabel: point.label?.slice(0, 60) } : {}),
-    sort: point ? "distancia" : input.sort,
+    // The directory opens with the best opportunities: this tool's own default always travels.
+    sort: point ? "distancia" : (input.sort ?? "recientes"),
     page: input.page && input.page > 1 ? input.page : undefined,
     perPage,
   };
@@ -235,6 +236,7 @@ export function rentalSearchParams(
 
 const SORT_LABEL: Record<string, string> = {
   recientes: "más recientes",
+  oportunidad: "mejor oportunidad",
   precio: "precio de menor a mayor",
   "precio-desc": "precio de mayor a menor",
   total: "menor total mensual",

@@ -1,6 +1,9 @@
+import { propertyDealMessages } from './propertyDealText'
+
 /** Route-local messages shared by the rental search and its controls. */
 export const rentalMessages = {
   es: {
+    ...propertyDealMessages.es,
     'service-denuncias': 'Denuncias registradas',
     'service-luz': 'Cortes de luz',
     'service-agua': 'Cortes de agua programados',
@@ -399,6 +402,7 @@ export const rentalMessages = {
     share: 'Compartir búsqueda',
     copied: 'Enlace copiado',
     copyError: 'No se pudo copiar. Podés copiar la dirección del navegador.',
+    oportunidad: 'Mejor oportunidad',
     recientes: 'Más recientes',
     precio: 'Menor alquiler',
     'precio-desc': 'Mayor alquiler',
@@ -416,6 +420,7 @@ export const rentalMessages = {
     aseguradora: 'Aseguradora',
   },
   en: {
+    ...propertyDealMessages.en,
     'service-denuncias': 'Registered crime reports',
     'service-luz': 'Power cuts',
     'service-agua': 'Scheduled water cuts',
@@ -802,6 +807,7 @@ export const rentalMessages = {
     share: 'Share search',
     copied: 'Link copied',
     copyError: 'Could not copy. You can copy the browser address.',
+    oportunidad: 'Best deal',
     recientes: 'Most recent',
     precio: 'Lowest rent',
     'precio-desc': 'Highest rent',
@@ -819,6 +825,7 @@ export const rentalMessages = {
     aseguradora: 'Insurance company',
   },
   pt: {
+    ...propertyDealMessages.pt,
     'service-denuncias': 'Denúncias registradas',
     'service-luz': 'Quedas de energia',
     'service-agua': 'Cortes de água programados',
@@ -1214,6 +1221,7 @@ export const rentalMessages = {
     share: 'Compartilhar busca',
     copied: 'Link copiado',
     copyError: 'Não foi possível copiar. Você pode copiar o endereço do navegador.',
+    oportunidad: 'Melhor oportunidade',
     recientes: 'Mais recentes',
     precio: 'Menor aluguel',
     'precio-desc': 'Maior aluguel',

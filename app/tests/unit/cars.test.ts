@@ -13,6 +13,7 @@ import {
   carsQueryParams,
   carsQueryWithout,
   carsSort,
+  carsSortField,
   carTitleWithYear,
   formatCarKm,
   formatCarUsd,
@@ -93,12 +94,14 @@ describe('normalizeCarsQuery', () => {
   it('round-trips through URL params without defaults', () => {
     const query = normalizeCarsQuery({
       brand: 'peugeot',
-      sort: 'recent',
+      sort: 'opportunity',
       page: '1',
       kmMax: '90000',
     })
     expect(carsQueryParams(query)).toEqual({ brand: 'peugeot', kmMax: '90000' })
     expect(normalizeCarsQuery(carsQueryParams(query))).toEqual(query)
+    // «Más recientes» dejó de ser el orden por defecto: tiene que viajar en la URL.
+    expect(carsQueryParams(normalizeCarsQuery({ sort: 'recent' }))).toEqual({ sort: 'recent' })
   })
 })
 
@@ -136,7 +139,23 @@ describe('carsMatch / carsSort', () => {
   })
   it('sorts deterministically', () => {
     expect(carsSort(normalizeCarsQuery({ sort: 'price_asc' }))).toEqual({ priceUsd: 1, key: 1 })
-    expect(carsSort(normalizeCarsQuery({}))).toEqual({ firstSeen: -1, key: 1 })
+    expect(carsSort(normalizeCarsQuery({ sort: 'recent' }))).toEqual({ firstSeen: -1, key: 1 })
+  })
+  it('opens with the best opportunities and drops nothing', () => {
+    const query = normalizeCarsQuery({})
+    expect(query.sort).toBe('opportunity')
+    expect(Object.entries(carsSort(query))).toEqual([
+      ['opportunity.tier', -1],
+      ['opportunity.gap', -1],
+      ['firstSeen', -1],
+      ['key', 1],
+    ])
+    // Descendente por nombre: el nivel sólido tiene que quedar antes que el exploratorio.
+    expect('strict' > 'exploratory').toBe(true)
+    expect(carsMatch(query, NOW, 4)).toEqual(
+      carsMatch(normalizeCarsQuery({ sort: 'recent' }), NOW, 4)
+    )
+    expect(carsSortField(query)).toBeNull()
   })
   it('filters and sorts by what a dealer would pay', () => {
     const query = normalizeCarsQuery({ dealerBelow: '1', sort: 'dealer_gap' })

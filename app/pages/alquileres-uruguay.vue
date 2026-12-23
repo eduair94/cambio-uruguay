@@ -774,6 +774,7 @@ import {
 } from '~/utils/rentalCatalogSeo'
 import {
   RENTAL_SOURCE_LABEL,
+  RENTAL_DEFAULT_SORT,
   RENTAL_SORTS,
   normalizeRentalQuery,
   rentalQueryToParams,
@@ -1179,8 +1180,8 @@ watch(requestKey, (next, prev) => {
   trackSortChange(
     track,
     'alquileres',
-    before.sort ?? 'recientes',
-    after.sort ?? 'recientes',
+    before.sort ?? RENTAL_DEFAULT_SORT,
+    after.sort ?? RENTAL_DEFAULT_SORT,
     RENTAL_TRACKED_SORTS
   )
 })
@@ -1481,7 +1482,7 @@ function removeReference() {
     refLat: null,
     refLng: null,
     refLabel: '',
-    sort: query.value.sort === 'distancia' ? 'recientes' : query.value.sort,
+    sort: query.value.sort === 'distancia' ? RENTAL_DEFAULT_SORT : query.value.sort,
     page: 1,
   })
 }

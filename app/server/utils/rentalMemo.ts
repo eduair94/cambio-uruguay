@@ -27,7 +27,12 @@
  * log line is written from a request, at most every 10 minutes.
  */
 import { createHash } from 'node:crypto'
-import { RENTAL_PER_PAGE, rentalQueryToParams, type RentalQuery } from '../../utils/rentals'
+import {
+  RENTAL_DEFAULT_SORT,
+  RENTAL_PER_PAGE,
+  rentalQueryToParams,
+  type RentalQuery,
+} from '../../utils/rentals'
 import { rentalFlag } from './rentalFlags'
 
 export type RentalMemoKind = 'win' | 'facet' | 'dept' | 'barrio' | 'map'
@@ -666,7 +671,7 @@ export function rentalMemoKey(
     ...query,
     page: 1,
     ...(kind === 'win' ? {} : { perPage: RENTAL_PER_PAGE }),
-    ...(ordered ? {} : { sort: 'recientes', refLat: null, refLng: null, refLabel: '' }),
+    ...(ordered ? {} : { sort: RENTAL_DEFAULT_SORT, refLat: null, refLng: null, refLabel: '' }),
   }
   const params = rentalQueryToParams(normalised, {
     includeReference: kind === 'win' || kind === 'map' ? 'point' : false,

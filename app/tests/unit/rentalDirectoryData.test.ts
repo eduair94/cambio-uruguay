@@ -146,6 +146,7 @@ function harness(options: HarnessOptions = {}) {
     connect: async () => {},
     loadAvailability: async () => availability as never,
     loadMeta: async () => ({ usdUyu: 40 }) as never,
+    loadDeals: async () => ({ order: ['home-3'], byRow: new Map() }),
     loadRentalServiceZoneIds: async () => ['Pocitos'],
   }
   const data = createRentalDirectoryData({
@@ -817,6 +818,7 @@ describe.skipIf(!uri)('windows against the page pass on a real MongoDB (read-onl
   }
 
   it.each([
+    'oportunidad',
     'recientes',
     'baja',
     'precio',

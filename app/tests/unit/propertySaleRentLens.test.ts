@@ -103,7 +103,7 @@ describe('cambiar de lente', () => {
   it('al apagarla no deja nada que la vuelva a prender', () => {
     const season = normalizePropertySalesQuery({ rent: 'season', sort: 'season_desc', minYield: 3 })
     const off = propertySalesWithRent(season, '')
-    expect(off).toMatchObject({ rent: '', sort: 'recent', minYield: null })
+    expect(off).toMatchObject({ rent: '', sort: 'opportunity', minYield: null })
     expect(normalizePropertySalesQuery(propertySalesQueryToParams(off)).rent).toBe('')
     expect(propertySalesWithRent({ ...season, sort: 'price_desc' }, '').sort).toBe('price_desc')
   })

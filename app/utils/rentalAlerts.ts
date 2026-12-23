@@ -1,4 +1,5 @@
 import {
+  RENTAL_DEFAULT_SORT,
   normalizeRentalQuery,
   rentalQueryToParams,
   RENTAL_GUARANTEE_PUBLISHED,
@@ -396,7 +397,8 @@ export function normalizeRentalAlertFilters(
       ...query,
       page: 1,
       perPage: 24,
-      sort: 'recientes',
+      // The default order never travels, so an alert's identity does not depend on it.
+      sort: RENTAL_DEFAULT_SORT,
       sinceDays: null,
       refLat: null,
       refLng: null,

@@ -21,10 +21,13 @@ interface RentalsPage {
  * contactos, coordenadas ni URL del portal de origen (ver el encabezado de utils/openData.ts).
  */
 export default defineEventHandler(async event => {
-  const { query, page, limit } = internalListingQuery(
-    getQuery(event) as Record<string, unknown>,
-    RENTAL_FILTERS
-  )
+  const {
+    query: asked,
+    page,
+    limit,
+  } = internalListingQuery(getQuery(event) as Record<string, unknown>, RENTAL_FILTERS)
+  // El contrato público es «del más nuevo al más viejo»; la página abre por oportunidad.
+  const query = { sort: 'recientes', ...asked }
   let res: RentalsPage
   try {
     res = await $fetch<RentalsPage>('/api/rentals', { query, timeout: 20_000 })

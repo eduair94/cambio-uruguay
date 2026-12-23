@@ -152,10 +152,10 @@ function valuation(overrides: Partial<ComputerPublicValuation> = {}): ComputerPu
 const q = (raw: Record<string, unknown> = {}): ComputerQuery => computerNormalizeQuery(raw)
 
 describe('computerNormalizeQuery', () => {
-  it('sin nada es la vista por defecto: computadoras, más recientes, página 1', () => {
+  it('sin nada es la vista por defecto: computadoras, mejor oportunidad, página 1', () => {
     const query = q()
     expect(query.tipo).toBe('')
-    expect(query.orden).toBe('recientes')
+    expect(query.orden).toBe('oportunidad')
     expect(query.pagina).toBe(1)
     expect(computerFiltered(query)).toBe(false)
   })
@@ -182,7 +182,7 @@ describe('computerNormalizeQuery', () => {
       ramMin: null,
       fuente: '',
       dias: null,
-      orden: 'recientes',
+      orden: 'oportunidad',
       pagina: 1,
     })
   })
@@ -1180,6 +1180,29 @@ describe('los filtros nuevos del directorio', () => {
     )
     expect(computerSortSpec('ahorro')).toMatchObject({ 'opportunity.savingsPct': -1 })
     expect(computerSortSpec('disco')).toMatchObject({ storageGb: -1 })
+  })
+
+  it('mejor oportunidad pone primero lo que tiene veredicto y no saca a nadie', () => {
+    const at = (slug: string, lastSeen: string, deal?: ReturnType<typeof opportunity>) =>
+      listing({ slug, lastSeen, opportunity: deal ?? null })
+    const rows = [
+      at('nueva', '2026-12-23'),
+      at('exploratoria', '2026-12-20', opportunity({ tier: 'exploratoria', savingsPct: 0.45 })),
+      at('vieja', '2026-12-10'),
+      at('solida-chica', '2026-12-20', opportunity({ savingsPct: 0.2 })),
+      at('solida-grande', '2026-12-19', opportunity({ savingsPct: 0.35 })),
+    ]
+    const query = q()
+    expect(computerSortRows(rows, computerSortSpec(query.orden)).map(row => row.slug)).toEqual([
+      'solida-grande',
+      'solida-chica',
+      'exploratoria',
+      'nueva',
+      'vieja',
+    ])
+    expect(rows.every(row => computerFilterMatches(computerMatch(query, TODAY, 4), row))).toBe(true)
+    expect(computerQueryParams(query)).not.toHaveProperty('orden')
+    expect(computerQueryParams(q({ orden: 'recientes' }))).toMatchObject({ orden: 'recientes' })
   })
 
   it('la línea se cuenta sólo con una marca de equipo elegida', () => {

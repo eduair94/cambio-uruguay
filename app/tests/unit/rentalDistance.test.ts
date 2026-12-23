@@ -49,7 +49,7 @@ describe('map reference query', () => {
       ...query,
       refLat: null,
       refLng: null,
-      sort: 'recientes',
+      sort: 'oportunidad',
       page: 1,
     })
   })
@@ -75,7 +75,12 @@ describe('map reference query', () => {
     expect(parseRentalReferencePoint(input)).toBeNull()
     expect(rentalDistanceStages(input)).toEqual([])
     const query = normalizeRentalQuery({ ...input, sort: 'distancia', type: 'oficina' })
-    expect(query).toMatchObject({ refLat: null, refLng: null, sort: 'recientes', type: 'oficina' })
+    expect(query).toMatchObject({
+      refLat: null,
+      refLng: null,
+      sort: 'oportunidad',
+      type: 'oficina',
+    })
     expect(rentalQueryToParams(query)).toEqual({ type: 'oficina' })
   })
 
