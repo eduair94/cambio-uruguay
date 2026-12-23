@@ -1337,6 +1337,9 @@ Guarded by `shareCorner.test.ts`.
 - **Do** preserve readable content and meaning when reduced motion is requested — the global
   `prefers-reduced-motion` block already flattens durations; do not fight it.
 - **Do** put `min-width: 0` on grid and flex items that can hold media or long unbroken strings.
+- **Do** write text so it can be translated whole (the site is served in 39 languages): a value that is
+  not a number goes in its own element, never glued into the sentence. A repeated one-word button is
+  a vue-i18n key. See `AGENTS.md`, «Traducir siempre».
 - **Do** register every new route in `app/utils/siteNav.ts` so nav, sitemap, search, and the command
   palette stay in agreement.
 

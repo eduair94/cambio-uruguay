@@ -1,7 +1,12 @@
 import { setResponseHeader } from 'h3'
 import { isAutoTranslateLocale, isEmbargoed, untranslatedRedirect } from '../../utils/autoTranslate'
 import { splitLocalePath } from '../../utils/localizedRoutes'
-import { embargoedRoutes, lookupTranslations, translatedLocales } from '../utils/autoTranslateStore'
+import {
+  embargoedRoutes,
+  lookupTranslations,
+  requestReread,
+  translatedLocales,
+} from '../utils/autoTranslateStore'
 import { rawRequestPath } from '../utils/rawRequestPath'
 
 export interface AutoTranslateContext {
@@ -12,6 +17,8 @@ export interface AutoTranslateContext {
   embargoed: boolean
   /** hash → stored translation, for the current locale; empty for Spanish. */
   lookup: (hashes: readonly string[]) => Promise<Map<string, string>>
+  /** Tell the job which segments of this page had no translation. */
+  reportMissing: (hashes: readonly string[]) => Promise<void>
 }
 
 declare module 'h3' {
@@ -66,5 +73,6 @@ export default defineEventHandler(async event => {
       isAutoTranslateLocale(locale)
         ? lookupTranslations(locale, hashes)
         : Promise.resolve(new Map()),
+    reportMissing: hashes => requestReread(path, hashes),
   }
 })

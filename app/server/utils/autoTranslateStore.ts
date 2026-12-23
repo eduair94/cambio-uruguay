@@ -7,8 +7,8 @@ import { connectDb } from './db'
  * The translation memory that `utils/autoTranslate.ts` reads, and what the pages know about it.
  *
  * Written ONLY by the translation job (scripts/i18n/autotranslate-job.mjs, pm2
- * `currency-autotranslate`); the server never calls a translation service. Three collections of
- * the app database:
+ * `currency-autotranslate`); the server never calls a translation service, and the one thing it
+ * writes is `wanted` on a page whose text changed (`requestReread`). The app database holds:
  *
  * - `autotranslations`: `{ _id: '<locale>|<hash>', t }`, one stored translation per segment.
  * - `autotranslationpages`: `{ _id: '<spanish path>', cov: { en: 0.97, … } }`, the share of the
@@ -160,6 +160,41 @@ export async function translatedLocales(path: string): Promise<string[]> {
       .filter(([, share]) => share >= AUTO_TRANSLATE_THRESHOLD)
       .map(([locale]) => locale)
   )
+}
+
+/** A page is asked about at most this often, by each worker. */
+const REREAD_CHECK_TTL = 60 * 60 * 1000
+/** A page read more recently than this waits: a directory prints a new listing on every visit. */
+const REREAD_MIN_AGE = 6 * 60 * 60 * 1000
+const rereadChecked = new Map<string, number>()
+
+/**
+ * A translated page printed segments without a translation. If the job has never seen one of them
+ * the page changed since it was read, and it goes to the front of the next run instead of waiting
+ * up to 14 days in Spanish (2026-12-23). A segment it knows and could not translate asks for
+ * nothing. Never awaited by a render, and never throws.
+ */
+export async function requestReread(path: string, missing: readonly string[]): Promise<void> {
+  if (!missing.length || process.env.AUTO_TRANSLATE_FILE) return
+  const now = Date.now()
+  if (now - (rereadChecked.get(path) ?? 0) < REREAD_CHECK_TTL) return
+  if (rereadChecked.size > 20_000) rereadChecked.clear()
+  rereadChecked.set(path, now)
+  try {
+    const hashes = [...new Set(missing)]
+    const [sources, pages] = await Promise.all([
+      collection('autotranslationsources'),
+      collection('autotranslationpages'),
+    ])
+    if (!sources || !pages) return
+    const seen = await sources.countDocuments({ _id: { $in: hashes } } as never)
+    if (seen === hashes.length) return
+    await pages.updateOne({ _id: path, at: { $lt: new Date(now - REREAD_MIN_AGE) } } as never, {
+      $set: { wanted: true },
+    })
+  } catch {
+    // Without the flag the page is read on its usual turn.
+  }
 }
 
 let allPagesCache: { pages: Map<string, string[]>; at: number } | null = null

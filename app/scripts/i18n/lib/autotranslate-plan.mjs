@@ -32,6 +32,57 @@ export function familyOf(path) {
 }
 
 /**
+ * The source files whose text the interface prints, and the priority of that text: what every page
+ * can show (components, layouts, pages) before the editorial families, the long copy of utils/
+ * after all of them, since most of it is already read from the pages. `null` = not Spanish copy.
+ */
+export function interfaceTier(file) {
+  if (/(?:^|\/)(?:[^/]*(?:En|Pt)|linkedinPosts|tweet[^/]*|social[^/]*)\.ts$/.test(file)) return null
+  if (/^(?:components|layouts|pages)\/.*\.vue$/.test(file)) return -1
+  if (/^(?:composables|utils)\/.*\.ts$/.test(file)) return 8
+  return null
+}
+
+/** The rows of `git ls-files -s`: path → content hash, for the files `interfaceTier` accepts. */
+export function interfaceFiles(listing) {
+  const files = new Map()
+  for (const line of listing.split('\n')) {
+    const match = /^\d+ ([0-9a-f]+) \d\t(.+)$/.exec(line)
+    if (match && interfaceTier(match[2]) !== null) files.set(match[2], match[1])
+  }
+  return files
+}
+
+/**
+ * Which Spanish pages the job reads next. Never read first; then the ones a visitor found with text
+ * the memory has never seen (`wanted`, server/utils/autoTranslateStore.ts `requestReread`); then
+ * the ones read before `stale`. Inside each, the pages that can be announced now, by family.
+ *
+ * @param {string[]} paths the Spanish sitemap
+ * @param {Map<string, { at?: Date | string, wanted?: boolean }>} known the pages already read
+ */
+export function crawlOrder(paths, known, { stale, isReserved }) {
+  const turn = path => {
+    const page = known.get(path)
+    if (!page) return 0
+    if (page.wanted) return 1
+    return new Date(page.at).getTime() < stale ? 2 : null
+  }
+  return paths
+    .map((path, order) => ({
+      path,
+      order,
+      tier: familyOf(path),
+      turn: turn(path),
+      reserved: isReserved(path) ? 1 : 0,
+    }))
+    .filter(entry => entry.tier !== null && entry.turn !== null)
+    .sort(
+      (a, b) => a.turn - b.turn || a.reserved - b.reserved || a.tier - b.tier || a.order - b.order
+    )
+}
+
+/**
  * The routes of change-log rows still inside their 28-day window (docs/seo/experiments.json):
  * those pages are rendered exactly as before. Two exceptions, both about the rollout itself
  * rather than a page: the language rows (`idiomas-traducidos-por-maquina*`,
