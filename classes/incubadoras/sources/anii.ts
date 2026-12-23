@@ -4,7 +4,8 @@
 // canceló no se leen: es un dato sobre la relación con la agencia y no dice nada de la idea.
 import * as cheerio from "cheerio";
 import type { Http } from "../http";
-import { optionalCount, tidy, type IdeaSource } from "./source";
+import type { RecordEntry } from "../types";
+import { optionalCount, peopleIn, tidy, type IdeaSource } from "./source";
 
 const BASE = "https://anii.org.uy";
 const SEARCH_URL = `${BASE}/app/ajax/frontend/getMoreProjects.php`;
@@ -53,6 +54,35 @@ function readableName(raw: string): string {
   const name = tidy(raw).replace(/\.$/, "");
   const shouting = name === name.toUpperCase() && name.split(" ").length > 2;
   return shouting ? name.charAt(0) + name.slice(1).toLowerCase() : name;
+}
+
+/** «USD 20000» → «US$ 20.000»; un formato desconocido o un cero no se muestran. */
+function supportAmount(raw = ""): string | null {
+  const [, currency, digits] = /^(USD|UYU|\$U?)\s*([\d.,]+)$/i.exec(raw) ?? [];
+  const amount = Number(digits?.replace(/[.,]\d{1,2}$/, "").replace(/[.,]/g, ""));
+  if (!amount) return null;
+  return `${/USD/i.test(currency) ? "US$" : "$"} ${String(amount).replace(/\B(?=(\d{3})+$)/g, ".")}`;
+}
+
+/** ANII escribe «00.00.0000» cuando el proyecto nunca registró un inicio. */
+function startDay(raw: string | undefined): string | null {
+  if (!raw) return null;
+  return /^0+\D/.test(raw) ? "Sin fecha de inicio registrada" : raw.replaceAll(".", "/");
+}
+
+/** Los campos del registro que le sirven a un lector, con el nombre que se entiende. */
+function recordOf(facts: ReadonlyMap<string, string>): RecordEntry[] {
+  const known = (value: string | undefined): string | null => (value && !/^ningun[oa]$/i.test(value) ? value : null);
+  const entries: Array<[string, string | null]> = [
+    ["Estado", "Desistido por quienes lo presentaron"],
+    ["Programa", known(facts.get("INSTRUMENTO"))],
+    ["Convocatoria", known(facts.get("AÑO CONVOCATORIA"))],
+    ["Apoyo aprobado", supportAmount(facts.get("SUBSIDIO"))],
+    ["Inicio", startDay(facts.get("FECHA DE INICIO"))],
+    ["Duración prevista", known(facts.get("DURACIÓN"))],
+    ["Código", known(facts.get("CÓDIGO"))],
+  ];
+  return entries.flatMap(([label, value]) => (value ? [{ label, value }] : []));
 }
 
 export const anii: IdeaSource = {
@@ -105,8 +135,10 @@ export const anii: IdeaSource = {
       url,
       startYear: Number(facts.get("AÑO CONVOCATORIA")) || null,
       website: null,
+      accounts: [],
+      record: recordOf(facts),
       text,
-      people: (facts.get("BENEFICIARIO") ?? "").split(":").map(tidy).filter(Boolean),
+      people: peopleIn(facts.get("BENEFICIARIO") ?? "", name),
     };
   },
 };

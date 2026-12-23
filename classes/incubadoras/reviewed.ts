@@ -1,20 +1,31 @@
-// La primera tanda de evaluaciones: las escribió Claude con la misma rúbrica del job y se leyeron
-// antes de publicarlas. El job la usa mientras el texto de la ficha no cambie, así nadie paga dos veces
-// por la misma respuesta. Para sumar o rehacer entradas: `npm run incubadoras_review`.
+// La primera tanda de evaluaciones y de investigaciones: las escribió Claude con las mismas preguntas
+// del job y se leyeron antes de publicarlas. El job las usa mientras el texto de la ficha no cambie, así
+// nadie paga dos veces por la misma respuesta. Para sumar o rehacer entradas: `npm run incubadoras_review`.
 import fs from "fs";
 import path from "path";
-import type { EvaluationRecord } from "./types";
-import data from "./reviewedEvaluations.json";
-
-export type ReviewedEvaluations = Record<string, EvaluationRecord>;
+import type { Dossier, EvaluationRecord } from "./types";
+import dossiers from "./reviewedDossiers.json";
+import evaluations from "./reviewedEvaluations.json";
 
 /** Por clave de proyecto (`cie-ort:<slug>`). */
-export const REVIEWED = data as unknown as ReviewedEvaluations;
+type ByKey<T> = Record<string, T>;
+export interface Reviewed {
+  evaluations: ByKey<EvaluationRecord>;
+  dossiers: ByKey<Dossier>;
+}
 
-const FILE = path.resolve(__dirname, "reviewedEvaluations.json");
+export const REVIEWED: Reviewed = {
+  evaluations: evaluations as unknown as ByKey<EvaluationRecord>,
+  dossiers: dossiers as unknown as ByKey<Dossier>,
+};
+
+const FILES: Record<keyof Reviewed, string> = {
+  evaluations: "reviewedEvaluations.json",
+  dossiers: "reviewedDossiers.json",
+};
 
 /** Reescribe el archivo entero, ordenado por clave para que el diff sea legible. */
-export function saveReviewed(evaluations: ReviewedEvaluations): void {
-  const sorted = Object.fromEntries(Object.entries(evaluations).sort(([a], [b]) => a.localeCompare(b)));
-  fs.writeFileSync(FILE, `${JSON.stringify(sorted, null, 2)}\n`);
+export function saveReviewed<K extends keyof Reviewed>(kind: K, records: Reviewed[K]): void {
+  const sorted = Object.fromEntries(Object.entries(records).sort(([a], [b]) => a.localeCompare(b)));
+  fs.writeFileSync(path.resolve(__dirname, FILES[kind]), `${JSON.stringify(sorted, null, 2)}\n`);
 }

@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { evaluationHash } from "../../classes/incubadoras/evaluate";
 import type { Http } from "../../classes/incubadoras/http";
+import type { Keeper } from "../../classes/incubadoras/keeper";
+import { PageSlugs } from "../../classes/incubadoras/pageSlug";
 import { refreshSource, type RefreshDeps } from "../../classes/incubadoras/refresh";
 import type { IdeaSource } from "../../classes/incubadoras/sources/source";
-import type { EvaluationRecord, IncubatedProject } from "../../classes/incubadoras/types";
+import type { Dossier, EvaluationRecord, IncubatedProject } from "../../classes/incubadoras/types";
 
 const DAY = "2026-12-23";
 const sheetText = (slug: string) => `La empresa: texto de ${slug}`;
@@ -18,10 +19,21 @@ const record = (slug: string, over: Partial<EvaluationRecord> = {}): EvaluationR
   firstVersion: "f",
   hardPart: "h",
   cheapTest: "t",
-  hash: evaluationHash({ name: slug, text: sheetText(slug) }),
+  hash: slug,
   model: "claude-opus-5-6",
   evaluatedAt: "2026-12-01",
   ...over,
+});
+
+const dossier = (slug: string): Dossier => ({
+  story: slug,
+  reason: null,
+  today: null,
+  facts: [],
+  archive: null,
+  hash: slug,
+  model: "claude-opus-5-6",
+  researchedAt: DAY,
 });
 
 const COUNTS = { stopped: 3, finished: 9, active: null };
@@ -41,6 +53,8 @@ const fakeSource = (slugs: string[]): IdeaSource => ({
           url,
           startYear: null,
           website: `https://${slug}.example`,
+          accounts: [],
+          record: [{ label: "Estado", value: "Suspendido" }],
           text: sheetText(slug),
           people: [],
         },
@@ -55,65 +69,88 @@ const httpFailingOn = (broken: string[]): Http =>
     },
   }) as unknown as Http;
 
+const keeperOf = <T>(recordFor: Keeper<T>["recordFor"]) => ({ asked: 0, pending: [], recordFor: vi.fn(recordFor) });
+
 async function run(slugs: string[], over: Partial<RefreshDeps> = {}, broken: string[] = []) {
   const saved: IncubatedProject[] = [];
-  const evaluate = vi.fn(async (sheet: { slug: string }) => record(sheet.slug, { evaluatedAt: DAY }));
+  const evaluations = keeperOf<EvaluationRecord>(async sheet => record(sheet.slug));
+  const dossiers = keeperOf<Dossier>(async sheet => dossier(sheet.slug));
   const result = await refreshSource(fakeSource(slugs), {
     day: DAY,
     previous: [],
-    reviewed: {},
-    evaluate,
+    pageSlugs: new PageSlugs(),
+    evaluations,
+    dossiers,
     onProject: async project => void saved.push(project),
     http: httpFailingOn(broken),
     checkSite: async () => "up",
     ...over,
   });
-  return { result, saved, evaluate };
+  return { result, saved, evaluations, dossiers };
 }
 
 const stored = (slug: string, over: Partial<IncubatedProject> = {}): IncubatedProject => ({
   key: `cie-ort:${slug}`,
   source: "cie-ort",
   slug,
+  pageSlug: slug,
   name: slug,
   url: sheetUrl(slug),
   startYear: null,
+  website: null,
+  accounts: [],
+  record: [],
   site: null,
   listed: true,
   evaluation: record(slug),
+  dossier: null,
   score: 80,
   path: "probar",
   ...over,
 });
 
 describe("una corrida", () => {
-  it("evalúa sólo lo que no tiene evaluación vigente", async () => {
-    const { result, saved, evaluate } = await run(["guardada", "revisada", "nueva"], {
-      previous: [stored("guardada")],
-      reviewed: { "cie-ort:revisada": record("revisada") },
-    });
-    expect(evaluate.mock.calls.map(([sheet]) => sheet.slug)).toEqual(["nueva"]);
-    expect(saved.map(project => [project.slug, project.score, project.path])).toEqual([
-      ["guardada", 80, "probar"],
-      ["revisada", 80, "probar"],
-      ["nueva", 80, "probar"],
+  it("junta la ficha, el puntaje, la investigación y el estado del sitio", async () => {
+    const { result, saved } = await run(["a"]);
+    expect(saved).toEqual([
+      {
+        key: "cie-ort:a",
+        source: "cie-ort",
+        slug: "a",
+        pageSlug: "a",
+        name: "a",
+        url: sheetUrl("a"),
+        startYear: null,
+        website: "https://a.example/",
+        accounts: [],
+        record: [{ label: "Estado", value: "Suspendido" }],
+        site: { status: "up", checkedAt: DAY },
+        listed: true,
+        evaluation: record("a"),
+        dossier: dossier("a"),
+        score: 80,
+        path: "probar",
+      },
     ]);
-    expect(saved[0]!.site).toEqual({ status: "up", checkedAt: DAY });
-    expect(result).toMatchObject({ evaluated: 1, pending: [], counts: COUNTS });
+    expect(result).toEqual({ counts: COUNTS, urls: [sheetUrl("a")], failedSheets: [] });
   });
 
-  it("con el texto cambiado y la IA caída deja publicada la evaluación anterior", async () => {
-    const old = record("a", { hash: "vieja" });
-    const { result, saved } = await run(["a"], { previous: [stored("a", { evaluation: old })], evaluate: async () => null });
-    expect(saved[0]!.evaluation).toEqual(old);
-    expect(result.pending).toEqual(["a"]);
+  it("le pasa a la IA lo que ya estaba guardado", async () => {
+    const old = stored("a", { dossier: dossier("a") });
+    const { evaluations, dossiers } = await run(["a"], { previous: [old] });
+    expect(evaluations.recordFor).toHaveBeenCalledWith(expect.objectContaining({ slug: "a" }), old.evaluation);
+    expect(dossiers.recordFor).toHaveBeenCalledWith(expect.objectContaining({ slug: "a" }), old.dossier);
   });
 
-  it("no pasa del tope de evaluaciones pagas", async () => {
-    const { result, saved, evaluate } = await run(["a", "b", "c"], { maxEvaluations: 2 });
-    expect(evaluate).toHaveBeenCalledTimes(2);
-    expect(result.pending).toEqual(["c"]);
-    expect(saved[2]).toMatchObject({ slug: "c", evaluation: null, score: null, path: null });
+  it.each([null, record("a", { outOfScope: true })])("lo que no se publica no se investiga", async evaluation => {
+    const { saved, dossiers } = await run(["a"], { evaluations: keeperOf(async () => evaluation) });
+    expect(dossiers.recordFor).not.toHaveBeenCalled();
+    expect(saved[0]).toMatchObject({ evaluation, dossier: null });
+  });
+
+  it("sin evaluación se guarda la ficha y espera", async () => {
+    const { saved } = await run(["a"], { evaluations: keeperOf(async () => null) });
+    expect(saved[0]).toMatchObject({ slug: "a", evaluation: null, score: null, path: null });
   });
 
   it("una ficha que no abre se saltea y las demás se guardan", async () => {
