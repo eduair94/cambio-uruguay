@@ -5678,6 +5678,22 @@
         "divicuenta"
       ],
       "hypothesis": "41 fichas nuevas de apps uruguayas presentadas en Reddit: quien busca una por su nombre encuentra qué hace, cuánto cuesta y quién la publica, con la fuente. Páginas nuevas: se mide por porción de clics del sitio a 28 días."
+    },
+    {
+      "id": "armar-pc-componentes-y-analisis",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/armar-pc-uruguay",
+        "/componentes-pc-uruguay",
+        "/analisis-computadoras-uruguay"
+      ],
+      "queries": [
+        "armar pc uruguay",
+        "armar pc gamer uruguay",
+        "componentes pc uruguay",
+        "armar pc"
+      ],
+      "hypothesis": "Páginas nuevas que parten de cero. El sitio tenía el precio del medio de cada pieza pero no las ofertas, y nadie en Uruguay arma una PC con avisos de varias tiendas, Mercado Libre y Marketplace comprobando que las piezas entren. El armador responde a «armar pc», el listado a «componentes pc» y el análisis a si conviene armarla o comprarla armada. Diez clics o más entre las tres en los 28 días archivados es que mejoró."
     }
   ]
 }

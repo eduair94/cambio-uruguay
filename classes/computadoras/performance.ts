@@ -381,7 +381,7 @@ function integratedLevel(cpu: Cpu | null, notebook: boolean): number | null {
 // Memoria y disco
 
 /** 4 GB = 20, 8 = 40, 16 = 60, 32 = 80, 64 o más = 100. Sin declarar, como 4 GB. */
-function ramIndex(gb: number | null): number {
+export function ramIndex(gb: number | null): number {
   if (!gb || gb <= 0) return 20;
   return Math.max(5, Math.min(100, Math.round((100 * Math.log2(gb / 2)) / 5)));
 }
@@ -394,6 +394,33 @@ function storageIndex(storage: readonly Drive[]): number {
 }
 
 // ---------------------------------------------------------------------------------------------
+
+// Los índices por pieza, para armar una PC con piezas sueltas (`builds.ts`): la misma escala que
+// ordena el directorio, así «esta PC armada» y «aquella usada» se comparan con la misma vara.
+
+/** El procesador de escritorio, de 1 a 100; null si no se lo conoce. */
+export function cpuIndexOf(cpu: Cpu): number | null {
+  const level = cpuLevel(cpu, false, false);
+  return level ? toIndex(level.raw, CPU_REF) : null;
+}
+
+/** La placa dedicada de escritorio, de 1 a 100; null si el modelo no está en la tabla. */
+export function gpuIndexOf(gpu: Gpu): number | null {
+  const level = dedicatedLevel(gpu);
+  return level.approx ? null : toIndex(level.raw, GPU_REF);
+}
+
+/** Los gráficos que trae el procesador de escritorio, o null si sin placa no da imagen. */
+export function integratedIndexOf(cpu: Cpu): number | null {
+  const raw = integratedLevel(cpu, false);
+  return raw == null ? null : toIndex(raw, GPU_REF);
+}
+
+/** El índice de una PC armada con piezas conocidas: la misma suma que `performanceOf`. */
+export function machineIndexOf(parts: { cpu: number; gpu: number; ramGb: number; drive: Drive["type"] }): number {
+  const weights = PERFORMANCE_WEIGHTS;
+  return Math.round(weights.cpu * parts.cpu + weights.gpu * parts.gpu + weights.ram * ramIndex(parts.ramGb) + weights.storage * DRIVE_INDEX[parts.drive]);
+}
 
 /**
  * El índice de un aviso, o null si no hay con qué armarlo. En una máquina combina procesador, placa,

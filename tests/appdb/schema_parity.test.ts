@@ -48,6 +48,7 @@ import { TransportSnapshotModel } from "../../classes/models/TransportSnapshot";
 import { ComputerCatalogModel } from "../../classes/models/ComputerCatalog";
 import { ComputerMetaModel } from "../../classes/models/ComputerMeta";
 import { ComputerPartModel } from "../../classes/models/ComputerPart";
+import { ComputerPartOfferModel } from "../../classes/models/ComputerPartOffer";
 import { CortacespedListingModel } from "../../classes/models/CortacespedListing";
 import { CarQuestionModel } from "../../classes/models/CarQuestion";
 import { CarPartListingModel } from "../../classes/models/CarPartListing";
@@ -454,7 +455,7 @@ describe("app-Mongo schema parity", () => {
     expect(MotoMarketSnapshotModel.collection.name).toBe("motomarketsnapshots");
   });
 
-  it("las tres colecciones públicas de computadoras declaran exactamente los campos del app", () => {
+  it("las cuatro colecciones públicas de computadoras declaran exactamente los campos del app", () => {
     // /computadoras-usadas-uruguay y /precios-componentes-pc-uruguay. El catálogo y la tabla de
     // piezas son `strict: false` en los dos lados (la fila entera la arma classes/computadoras/); lo
     // que se fija acá es la clave única y el nombre de la colección: uno mal escrito deja la página
@@ -465,6 +466,9 @@ describe("app-Mongo schema parity", () => {
     expect(Object.keys(ComputerPartModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerPart")).sort());
     expect(ComputerPartModel.collection.name).toBe("computerparts");
     expect(appModel("ComputerPart")).toContain("'computerparts'");
+    expect(Object.keys(ComputerPartOfferModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerPartOffer")).sort());
+    expect(ComputerPartOfferModel.collection.name).toBe("computerpartoffers");
+    expect(appModel("ComputerPartOffer")).toContain("'computerpartoffers'");
     expect(Object.keys(ComputerMetaModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerMeta")).sort());
     expect(ComputerMetaModel.collection.name).toBe("computermetas");
     expect(appModel("ComputerMeta")).toContain("'computermetas'");

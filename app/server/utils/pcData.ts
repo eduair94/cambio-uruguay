@@ -1,0 +1,80 @@
+// Las ofertas de piezas, la grilla de armados y el análisis, en memoria del proceso.
+//
+// Son ~4.000 filas (3,3 MB) que el job reescribe una vez por hora. Las tres rutas las filtran, las
+// cuentan y las cruzan enteras, y leerlas de a poco obligaría a escribir cada regla de
+// compatibilidad dos veces (una para Mongo y otra para el navegador): se leen juntas cada cinco
+// minutos y el resto es una función pura de `utils/pcBuilder.ts` y `utils/pcOffers.ts`.
+import { ComputerMetaModel } from '../models/ComputerMeta'
+import { ComputerPartOfferModel } from '../models/ComputerPartOffer'
+import type { PcAnalysis } from '../../utils/pcAnalysis'
+import {
+  PC_ANALYSIS_ID,
+  PC_BUILDS_ID,
+  type PcBuildGrid,
+  type PcStoredOffer,
+} from '../../utils/pcBuilder'
+import { readComputerPreview } from './computadorasPreview'
+import { connectDb } from './db'
+
+const TTL_MS = 5 * 60_000
+/** Una oferta que nadie volvió a ver en estos días no se muestra, aunque el job se haya frenado. */
+const FRESH_DAYS = 5
+
+export interface PcData {
+  generatedAt: string
+  offers: PcStoredOffer[]
+  grid: PcBuildGrid | null
+  analysis: PcAnalysis | null
+}
+
+const bundle = (
+  offers: PcStoredOffer[],
+  grid: PcBuildGrid | null,
+  analysis: PcAnalysis | null
+): PcData => ({
+  generatedAt: grid?.generatedAt ?? analysis?.generatedAt ?? '',
+  offers,
+  grid,
+  analysis,
+})
+
+async function readPcData(): Promise<PcData> {
+  const file = await readComputerPreview()
+  if (file) return bundle(file.partOffers, file.builds, file.analysis)
+  await connectDb()
+  const since = new Date(Date.now() - FRESH_DAYS * 86_400_000).toISOString().slice(0, 10)
+  const [offers, metas] = await Promise.all([
+    ComputerPartOfferModel.find({ lastSeen: { $gte: since } })
+      .select({ _id: 0, __v: 0 })
+      .maxTimeMS(10_000)
+      .lean(),
+    ComputerMetaModel.find({ key: { $in: [PC_BUILDS_ID, PC_ANALYSIS_ID] } })
+      .select({ _id: 0, key: 1, meta: 1 })
+      .maxTimeMS(5_000)
+      .lean(),
+  ])
+  const meta = (key: string) =>
+    (metas as unknown as { key: string; meta?: unknown }[]).find(doc => doc.key === key)?.meta ??
+    null
+  return bundle(
+    offers as unknown as PcStoredOffer[],
+    meta(PC_BUILDS_ID) as PcBuildGrid | null,
+    meta(PC_ANALYSIS_ID) as PcAnalysis | null
+  )
+}
+
+let cached: { at: number; data: Promise<PcData> } | null = null
+
+/** Los pedidos que llegan juntos comparten la lectura; una que falla no queda guardada. */
+export function pcData(): Promise<PcData> {
+  if (cached && Date.now() - cached.at < TTL_MS) return cached.data
+  const data = readPcData()
+  const entry = { at: Date.now(), data }
+  cached = entry
+  data.catch(() => {
+    if (cached === entry) cached = null
+  })
+  return data
+}
+
+export const PC_CACHE_CONTROL = 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'

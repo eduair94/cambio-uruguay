@@ -325,6 +325,21 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/computadoras-usadas-uruguay',
       },
       {
+        label: 'Armar una PC',
+        description: 'Con tu presupuesto y ofertas de hoy, con piezas que entran entre sí.',
+        to: '/armar-pc-uruguay',
+      },
+      {
+        label: 'Componentes de PC',
+        description: 'Piezas nuevas y usadas a la venta, contra la mediana de cada modelo.',
+        to: '/componentes-pc-uruguay',
+      },
+      {
+        label: '¿Armar una PC o comprarla armada?',
+        description: 'Qué rinde más por dólar y qué piezas conviene comprar usadas.',
+        to: '/analisis-computadoras-uruguay',
+      },
+      {
         label: 'Precios de componentes de PC',
         description:
           'Procesadores, placas de video y RAM, nuevos y usados, y cuánto sale armar una PC.',

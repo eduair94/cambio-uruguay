@@ -18,6 +18,12 @@ import {
   CORTACESPED_TRACKED_VALUES,
 } from '../../utils/cortacesped'
 import {
+  pcOffersParams,
+  pcOffersQuery,
+  PC_OFFER_SORTS,
+  PC_OFFER_TRACKED_VALUES,
+} from '../../utils/pcOffers'
+import {
   SOLAR_EQ_TRACKED_SORTS,
   SOLAR_EQ_TRACKED_VALUES,
   solarEquipmentNormalize,
@@ -106,6 +112,14 @@ const DIRECTORIES: Directory[] = [
     sorts: COMPUTER_SORTS,
     sortParam: 'orden',
     roundTrip: input => computerQueryParams(computerNormalizeQuery(input)),
+  },
+  {
+    name: 'componentes',
+    free: ['q', 'modelo', 'vende', 'precioMinUsd', 'precioMaxUsd'],
+    values: PC_OFFER_TRACKED_VALUES,
+    sorts: PC_OFFER_SORTS,
+    sortParam: 'orden',
+    roundTrip: input => pcOffersParams(pcOffersQuery(input)),
   },
   {
     name: 'cortacesped',

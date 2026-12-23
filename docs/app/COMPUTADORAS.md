@@ -2,7 +2,7 @@
 
 Las computadoras y piezas usadas que se publican en Facebook Marketplace y Mercado Libre, cada una
 con lo que se leyó de ella (procesador, placa de video, RAM, discos, fuente, mother) y lo que cuesta
-**armarla hoy** pieza por pieza: el precio nuevo de cada pieza en Uruguay (Mercado Libre y nueve
+**armarla hoy** pieza por pieza: el precio nuevo de cada pieza en Uruguay (Mercado Libre y diez
 tiendas de informática) y el precio usado (las piezas sueltas del mismo directorio). Job:
 `currency-computadoras` (diaria) y `currency-computadoras-hourly` (`sync_computadoras.ts --fast`).
 Diseño: `docs/superpowers/specs/2026-11-23-computadoras-usadas-design.md`.
@@ -20,7 +20,7 @@ presupuesto; `/asistente-ia` dibuja sus resultados como tarjetas y las páginas 
 | Ficha de Facebook | la descripción (las piezas, casi siempre en líneas rotuladas), `attribute_data` (estado, marca, sistema), la fecha de publicación | `readFacebookPageTexts` sobre `/marketplace/item/<id>/`, 60 por diaria y 40 por horaria a 6 s: primero los candidatos a oportunidad y las máquinas con precio dudoso, después las nunca leídas. Se relee a los 21 días; una que cargó a medias, a los 2. |
 | Mercado Libre usados | PCs (MLU1649), notebooks (MLU1652), mini PC (MLU407379), iMac/all-in-one (MLU443594) y piezas usadas | puente `:9656`, `condition=used`, 20 por página, secuencial a 1,5 s. |
 | Mercado Libre nuevos | la tabla de precios nuevos | las categorías de pieza (procesador MLU1693, placa MLU1658, RAM MLU1694/MLU3582, discos MLU1672, mother MLU1692, fuente MLU1695, gabinete MLU1696, notebooks MLU1652) + búsquedas puntuales de los procesadores y placas que usa el directorio y la tabla no tiene. |
-| Tiendas | precio nuevo de las piezas | WooCommerce Store API con el adaptador de `classes/retail/`: Thot, Tecsys, Zonic, Digital World, Laaca, Lidertek, Aslan, PC Parts, Obsidian. Todas en dólares; el adaptador lee la moneda dibujada y divide por `currency_minor_unit`. |
+| Tiendas | precio nuevo de las piezas | WooCommerce Store API con el adaptador de `classes/retail/`: Thot, Zonic, Digital World, Laaca, Lidertek, Aslan, PC Parts, Obsidian (Tecsys apagada el 23/12/2026: 403 a la IP del servidor). Todas en dólares; el adaptador lee la moneda dibujada y divide por `currency_minor_unit`. Desde el 23/12/2026 también Gamer.com.uy y TCOMPONENTES (`sources/catalogs.ts`), que publican su catálogo entero en una sola página o archivo. |
 
 **Lo que no se puede leer:** la ficha de un usado de Mercado Libre (el puente sólo atiende fichas de
 catálogo — `/product/<id>` contesta «listing ids are not supported» — y `articulo.mercadolibre.com.uy`
@@ -276,6 +276,55 @@ el «all in one» de otros rubros («Pioneer DJ … All-in-One»); el despiece (
 varios equipos dichos con palabras («Dos notebook Lenovo»); y el título que llega con `+` por
 espacios («Computadora+para+respuesto+»).
 
+## Armar una PC, los componentes en venta y el análisis (23/12/2026)
+
+Diseño: `docs/superpowers/specs/2026-12-23-armar-pc-analiticas-design.md`. Hasta ese día el job leía
+unas 3.300 ofertas nuevas por corrida para sacar medianas y **las descartaba**. Ahora las guarda, y con
+ellas salen tres páginas:
+
+| página | qué contesta | dato |
+|---|---|---|
+| `/armar-pc-uruguay` | la PC que se puede comprar hoy con tu plata, pieza por pieza | `computermetas` `uy-computadoras-armados` + `computerpartoffers` |
+| `/componentes-pc-uruguay` | los avisos de cada pieza, nuevos y usados, contra la mediana | `computerpartoffers` |
+| `/analisis-computadoras-uruguay` | armar o comprar armada, qué rinde más por dólar, qué conviene usado, si los precios se mueven | `computermetas` `uy-computadoras-analisis` |
+
+**Ofertas** (`offers.ts` → `computerpartoffers`): una fila por aviso de UNA pieza (`isSinglePart` saca
+combos, kits y accesorios), con los datos que deciden si entra: zócalo, chipset, tipo de RAM, watts,
+gráficos propios, cooler. La diaria las rehace; una tienda que no contestó conserva las suyas 4 días
+(`OFFER_KEEP_DAYS`), Mercado Libre 2. Las usadas salen de las piezas sueltas del directorio en cada
+corrida. `offerPricing.ts` les pone la mediana de su pieza en su mismo estado y `credible`: por debajo
+del 70 % (nueva) o del 50 % (usada) de la mediana el aviso se ve, pero no entra solo en un armado.
+Medido el 23/12: 4.122 ofertas, 3.036 nuevas de 8 tiendas y Mercado Libre y 1.086 usadas.
+
+**Compatibilidad** (`compat.ts`, y `pcIssues` en `app/utils/pcBuilder.ts` para lo que el lector cambia
+a mano): procesador ↔ chipset por la lista de cada generación (el zócalo solo miente: una B450 pide
+BIOS nueva para un Ryzen 5000), tipo de RAM, SO-DIMM, NVMe en mothers de DDR3, watts que pide la placa
+(+100 W con los procesadores que más consumen) y nivel de cooler (`coolers.ts`). No se comprueban las
+medidas del gabinete: los avisos no las dicen, y la página lo avisa.
+
+**Armados** (`builds.ts`): la mejor combinación por uso (4) × modo (nuevo, nuevo y usado) × presupuesto
+(48 pasos de US$ 300 a 5.000), todas de una vez. Los pasos del control de la página SON la grilla, así
+que nadie espera un cálculo. Fuente, disco y cooler van siempre nuevos. Una diferencia que no se nota
+(`SAME_VALUE`) la gana el más barato. Una placa que ya no recibe drivers para juegos (`GPU_SUPPORTED_FROM`)
+cuenta un 20 % menos al elegir, así que entra sólo si le saca ventaja a las demás, y la página lo avisa.
+`app/utils/pcBuilder.ts` es espejo de los pasos, los pesos del índice y las reglas:
+`tests/computadoras/app_mirror.test.ts` compara los dos lados.
+
+**La dirección es el armado** (`uso`, `presupuesto`, `modo`, `piezas`, `tengo`): se comparte y «Atrás»
+deshace. `tengo` guarda modelos, no avisos: lo que el lector ya tiene no suma y el resto se vuelve a
+buscar con toda la plata (`pcBestAround`, ~1 ms sobre la grilla). Sólo la dirección limpia se indexa.
+
+**Análisis** (`analysis.ts`): ahorro de lo usado por pieza y rubro, puntos de rendimiento por US$ 100,
+movimiento de precios (cada pieza contra sí misma, 14 días como mínimo) y, por presupuesto, el armado
+contra la PC de escritorio usada del medio. Una pieza descatalogada con otra igual o mejor mucho más
+barata va `outpriced` y su precio nuevo no se recomienda. Las frases de la página salen de esas cifras
+(`app/utils/pcAnalysis.ts`): sin dato no hay frase.
+
+El servidor del sitio tiene las ofertas en memoria (`app/server/utils/pcData.ts`): armar tarda menos de
+1 ms y filtrar el listado entre 10 y 65 ms con las 4.122. El identificador de un particular
+(`sellerId`) nunca sale de la API (`pcPublicOffer`). Para mirar las páginas sin base:
+`--replay=<dump> --json=<archivo>` y `COMPUTADORAS_PREVIEW_FILE=<archivo>` en el dev del app.
+
 ## Corridas y guardas
 
 - Diaria 17:17 UTC, horaria :03. Candado propio (`cambio-computadoras.lock` en el tmp): la horaria
@@ -297,8 +346,10 @@ espacios («Computadora+para+respuesto+»).
 `computerphotospecs` (privada: lo que se leyó en las fotos de cada aviso, con el renglón
 transcripto; ver «Especificaciones leídas de las fotos»),
 `computercatalog` (pública, una fila por aviso, sin descripción ni vendedor), `computerparts`
-(pública, una fila por pieza), `computermetas` (`uy-computadoras` la corrida, `uy-computadoras-refs`
-las notebooks nuevas de referencia, `uy-computadoras-refusal` la última negativa).
+(pública, una fila por pieza), `computerpartoffers` (una fila por oferta de una pieza; la API nunca
+entrega `sellerId`), `computermetas` (`uy-computadoras` la corrida, `uy-computadoras-refs` las
+notebooks nuevas de referencia, `uy-computadoras-refusal` la última negativa,
+`uy-computadoras-armados` la grilla de armados y `uy-computadoras-analisis` el análisis).
 
 ## Vista rápida y modo repaso (5/12/2026)
 

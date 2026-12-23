@@ -220,6 +220,10 @@ export const DIRECTORIO_PATHS = new Set([
   // oportunidades y el informe del mercado de autos ya están en este tramo.
   "/oportunidades-computadoras-usadas-uruguay",
   "/precios-notebooks-usadas-uruguay",
+  // El armador, las ofertas de piezas y su análisis (2026-12-23), con su directorio.
+  "/armar-pc-uruguay",
+  "/componentes-pc-uruguay",
+  "/analisis-computadoras-uruguay",
   // Cortadoras de césped y tractores (2026-12-04): directorio de avisos relevado por un job, como
   // computadoras.
   "/cortadoras-de-cesped-uruguay",

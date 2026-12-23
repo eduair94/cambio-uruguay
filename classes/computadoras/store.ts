@@ -5,7 +5,8 @@ import { ComputerFbDetailModel } from "../models/ComputerFbDetail";
 import { ComputerListingModel } from "../models/ComputerListing";
 import { ComputerMetaModel } from "../models/ComputerMeta";
 import { ComputerPartModel } from "../models/ComputerPart";
-import { COMPUTER_META_ID, type ComputerCatalogRow, type ComputerMeta, type FacebookComputerDetail, type PartRow, type RawComputerListing } from "./types";
+import { ComputerPartOfferModel } from "../models/ComputerPartOffer";
+import { COMPUTER_META_ID, type ComputerCatalogRow, type ComputerMeta, type FacebookComputerDetail, type PartOffer, type PartRow, type RawComputerListing } from "./types";
 
 const CHUNK = 500;
 
@@ -88,4 +89,15 @@ export async function publish(rows: readonly ComputerCatalogRow[], parts: readon
   await chunked(parts, (slice) => ComputerPartModel.bulkWrite(slice.map((row) => ({ replaceOne: { filter: { slug: row.slug }, replacement: row, upsert: true } })), { ordered: false }));
   await ComputerPartModel.deleteMany({ slug: { $nin: parts.map((row) => row.slug) } });
   await saveMeta(COMPUTER_META_ID, meta, meta.generatedAt);
+}
+
+/** Las ofertas nuevas y las usadas de tienda guardadas: las del directorio se rehacen en cada corrida. */
+export async function loadPartOffers(): Promise<PartOffer[]> {
+  return ComputerPartOfferModel.find({ listing: null }).select({ _id: 0, __v: 0 }).lean<PartOffer[]>().exec();
+}
+
+/** Reemplaza las ofertas publicadas por las de esta corrida. */
+export async function publishPartOffers(offers: readonly PartOffer[]): Promise<void> {
+  await chunked(offers, (slice) => ComputerPartOfferModel.bulkWrite(slice.map((offer) => ({ replaceOne: { filter: { id: offer.id }, replacement: offer, upsert: true } })), { ordered: false }));
+  await ComputerPartOfferModel.deleteMany({ id: { $nin: offers.map((offer) => offer.id) } });
 }

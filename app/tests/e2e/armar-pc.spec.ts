@@ -1,0 +1,218 @@
+import { expect, test, type Page } from '@playwright/test'
+import { pcBuilderAnswer, pcBuilderQuery } from '../../utils/pcBuilder'
+import { pcOffersAnswer, pcOffersQuery } from '../../utils/pcOffers'
+import {
+  PC_FIXTURE_ANALYSIS,
+  PC_FIXTURE_DAY,
+  PC_FIXTURE_GRID,
+  PC_FIXTURE_OFFERS,
+} from '../fixtures/pcParts'
+
+// The PC builder, the parts directory and the analysis. CI has no database, so the pages are reached
+// by client navigation from the used computers directory and their API is answered here with the SAME
+// functions the routes use, over an invented market. With `TABLE_AUDIT_SHOTS=1` (the `shots` input
+// of the e2e workflow) every width is captured.
+const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
+
+test.setTimeout(150_000)
+test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
+
+const ARMED = [
+  {
+    slug: 'pc-gamer-ryzen-5',
+    title: 'PC Gamer Ryzen 5 3600 con RTX 2060, 16 GB de RAM y gabinete RGB, impecable',
+    image: null,
+    price: 850,
+    currency: 'USD' as const,
+    priceUsd: 850,
+    score: 49,
+    specs: ['Ryzen 5 3600', 'RTX 2060', '16 GB'],
+  },
+]
+
+async function open(page: Page, theme: 'light' | 'dark' = 'light') {
+  const domain = new URL(test.info().project.use.baseURL || 'http://localhost:3311').hostname
+  await page.context().addCookies([
+    { name: 'lang', value: 'es', domain, path: '/' },
+    { name: 'cu_consent', value: 'denied', domain, path: '/' },
+  ])
+  await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
+  await page.route('**/api/computadoras/armar*', route => {
+    const query = Object.fromEntries(new URL(route.request().url()).searchParams)
+    const answer = pcBuilderAnswer(PC_FIXTURE_OFFERS, PC_FIXTURE_GRID, pcBuilderQuery(query))
+    return route.fulfill({ json: { ...answer, armed: answer.slots ? ARMED : [] } })
+  })
+  await page.route('**/api/computadoras/ofertas*', route => {
+    const { para = '', ...query } = Object.fromEntries(new URL(route.request().url()).searchParams)
+    return route.fulfill({
+      json: pcOffersAnswer(
+        PC_FIXTURE_OFFERS,
+        PC_FIXTURE_DAY,
+        pcOffersQuery(query),
+        para.split(',').filter(Boolean)
+      ),
+    })
+  })
+  await page.route('**/api/computadoras/analisis*', route =>
+    route.fulfill({ json: { status: 'ok', analysis: PC_FIXTURE_ANALYSIS } })
+  )
+  await page.goto('/computadoras-usadas-uruguay', {
+    waitUntil: 'domcontentloaded',
+    timeout: 90_000,
+  })
+  await expect(async () => {
+    await page.getByTestId('pc-ctas').getByRole('link', { name: 'Armar una PC' }).click()
+    await expect(page).toHaveURL(/\/armar-pc-uruguay$/, { timeout: 5_000 })
+  }).toPass({ timeout: 60_000 })
+  await expect(page.locator('h1')).toContainText('Armar una PC')
+  await expect(page.getByTestId('pc-total')).toContainText('970')
+}
+
+const total = (page: Page) => page.getByTestId('pc-total')
+
+async function goNext(page: Page, name: string, path: RegExp) {
+  await page.getByRole('link', { name }).last().click()
+  await expect(page).toHaveURL(path)
+}
+
+async function expectNoSideScroll(page: Page) {
+  const overflow = await page.evaluate(() => {
+    const width = document.documentElement.clientWidth
+    const wide = [...document.querySelectorAll('main article, main table, main h1, main h2')]
+      .filter(node => node.getBoundingClientRect().right > width + 1)
+      .map(node => node.className || node.tagName)
+    const sliding = [...document.querySelectorAll('main .v-table__wrapper')].filter(
+      node => node.scrollWidth > node.clientWidth + 1
+    ).length
+    return { page: document.documentElement.scrollWidth - width, wide, sliding }
+  })
+  expect(overflow.wide).toEqual([])
+  expect(overflow.sliding).toBe(0)
+  expect(overflow.page).toBeLessThanOrEqual(1)
+}
+
+async function shot(page: Page, name: string, fullPage = false) {
+  if (!SHOTS) return
+  await page.waitForTimeout(400)
+  await page.screenshot({
+    path: `test-results/armar-pc/${name}.png`,
+    animations: 'disabled',
+    fullPage,
+  })
+}
+
+for (const [width, theme] of [
+  [360, 'light'],
+  [360, 'dark'],
+  [740, 'light'],
+  [1440, 'light'],
+  [1440, 'dark'],
+] as const) {
+  test(`the three pages fit at ${width} px (${theme})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width < 960 ? 800 : 900 })
+    await open(page, theme)
+    await expectNoSideScroll(page)
+    await shot(page, `armar-${width}-${theme}`)
+    await shot(page, `armar-completa-${width}-${theme}`, true)
+    await goNext(page, 'Todas las piezas publicadas hoy', /\/componentes-pc-uruguay$/)
+    await expect(page.getByTestId('pc-offers-count')).toContainText('20 avisos')
+    await expectNoSideScroll(page)
+    await shot(page, `componentes-${width}-${theme}`, true)
+    await page.goBack()
+    await goNext(page, '¿Conviene armarla o comprarla armada?', /\/analisis-computadoras-uruguay$/)
+    await expect(page.getByText('Lo que dicen los datos hoy')).toBeVisible()
+    await expectNoSideScroll(page)
+    await shot(page, `analisis-${width}-${theme}`, true)
+  })
+}
+
+test('another use, another mode and «too little money» are other addresses', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page)
+  await page.getByTestId('pc-modo-nuevo').click()
+  await expect(page).toHaveURL(/modo=nuevo/)
+  await expect(total(page)).toContainText('815')
+  await page.getByTestId('pc-uso-oficina').click()
+  await expect(page).toHaveURL(/uso=oficina/)
+  const slider = page.getByTestId('pc-presupuesto').getByRole('slider')
+  await slider.focus()
+  await page.keyboard.press('Home')
+  await expect(page).toHaveURL(/presupuesto=300/)
+  const short = page.getByTestId('pc-no-alcanza')
+  await expect(short).toContainText('no se arma una PC completa')
+  await shot(page, 'no-alcanza-1440')
+  await short.getByRole('button').click()
+  await expect(total(page)).toContainText('815')
+  await page.goBack()
+  await expect(short).toBeVisible()
+})
+
+for (const width of [360, 1440]) {
+  test(`changing a part and marking another as owned (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await open(page)
+    await page
+      .getByTestId('pc-slot-gpu')
+      .getByRole('button', { name: /^Cambiar/ })
+      .click()
+    const picker = page.getByTestId('pc-picker')
+    await expect(picker.getByText('NVIDIA RTX 3060 12 GB').first()).toBeVisible()
+    await shot(page, `cambiar-${width}`)
+    await picker
+      .getByRole('listitem')
+      .filter({ hasText: 'RTX 3060' })
+      .getByRole('button', { name: /^Elegir/ })
+      .click()
+    await expect(picker).toBeHidden()
+    await expect(page).toHaveURL(/piezas=/)
+    await expect(total(page)).toContainText('800')
+    await expect(page.getByRole('heading', { name: 'Tu armado' })).toBeVisible()
+
+    await page
+      .getByTestId('pc-slot-case')
+      .getByRole('button', { name: /^Ya la tengo/ })
+      .click()
+    await expect(page).toHaveURL(/tengo=case/)
+    await expect(total(page)).toContainText('755')
+    await expectNoSideScroll(page)
+    await shot(page, `propio-${width}`, true)
+
+    await page.getByRole('button', { name: 'Volver al armado sugerido' }).click()
+    await expect(total(page)).toContainText('970')
+  })
+}
+
+test('a shared build that does not work says why and how to fix it', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await open(page)
+  // The address someone shared, opened inside the running app: CI's server has no data.
+  await page.evaluate(
+    path =>
+      (
+        document.querySelector('#__nuxt') as unknown as {
+          __vue_app__: { config: { globalProperties: { $router: { push(to: string): unknown } } } }
+        }
+      ).__vue_app__.config.globalProperties.$router.push(path),
+    '/armar-pc-uruguay?piezas=zonic-cpu-5600,zonic-mother-b650,zonic-ram-ddr4,zonic-gpu-4060,zonic-ssd-1tb,zonic-psu-450,zonic-case'
+  )
+  await expect(page.getByTestId('pc-issue-cpu-board')).toContainText('no entra')
+  await expect(page.getByTestId('pc-issue-gpu-psu')).toContainText('550 W')
+  await expectNoSideScroll(page)
+  await shot(page, 'no-entra-360', true)
+  await page.getByTestId('pc-issue-gpu-psu').getByRole('button').click()
+  await expect(page.getByTestId('pc-picker')).toContainText('Fuente 650 W')
+  await expect(page.getByTestId('pc-picker')).not.toContainText('Fuente 450 W')
+})
+
+test('the parts directory filters by several values and takes them back', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page)
+  await goNext(page, 'Todas las piezas publicadas hoy', /\/componentes-pc-uruguay$/)
+  await page.getByTestId('pc-offers-pieza').locator('.v-field').click()
+  await page.getByRole('option', { name: /^Placas de video/ }).click()
+  await page.getByRole('option', { name: /^Memorias RAM/ }).click()
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/pieza=ram(,|%2C)gpu|pieza=gpu(,|%2C)ram/)
+  await expect(page.getByTestId('pc-offers-count')).toContainText('7 avisos')
+  await shot(page, 'componentes-filtros-1440')
+})

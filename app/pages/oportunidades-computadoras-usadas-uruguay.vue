@@ -295,7 +295,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
     <section class="pc-section">
       <h2 class="cu-section-title">Seguí con el detalle</h2>
       <VRow dense>
-        <VCol cols="12" md="4">
+        <VCol cols="12" md="6">
           <VCard variant="outlined" :to="localePath(COMPUTADORAS_PATH)" class="pa-4 h-100">
             <p class="card-title">Todas las computadoras usadas</p>
             <p class="card-text">
@@ -303,7 +303,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
             </p>
           </VCard>
         </VCol>
-        <VCol cols="12" md="4">
+        <VCol cols="12" md="6">
           <VCard variant="outlined" :to="localePath(COMPUTER_NOTEBOOKS_PATH)" class="pa-4 h-100">
             <p class="card-title">Precios de notebooks usadas</p>
             <p class="card-text">
@@ -311,11 +311,19 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
             </p>
           </VCard>
         </VCol>
-        <VCol cols="12" md="4">
+        <VCol cols="12" md="6">
           <VCard variant="outlined" :to="localePath(COMPUTER_COMPONENTS_PATH)" class="pa-4 h-100">
             <p class="card-title">Precios de componentes de PC</p>
             <p class="card-text">
               La tabla contra la que se mide cada PC: cada pieza nueva y usada, hoy.
+            </p>
+          </VCard>
+        </VCol>
+        <VCol cols="12" md="6">
+          <VCard variant="outlined" :to="localePath(PC_BUILDER_PATH)" class="pa-4 h-100">
+            <p class="card-title">Armar una PC con tu presupuesto</p>
+            <p class="card-text">
+              Piezas nuevas y usadas publicadas hoy que entran entre sí, con el aviso de cada una.
             </p>
           </VCard>
         </VCol>
@@ -357,6 +365,7 @@ import {
   type ComputerDealSort,
   type ComputerDealsResponse,
 } from '~/utils/computadoras'
+import { PC_BUILDER_PATH } from '~/utils/pcBuilder'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Directorio: filtros + grilla con el ancho del marco, como el de oportunidades de autos.

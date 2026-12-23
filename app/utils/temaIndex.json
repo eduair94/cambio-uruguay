@@ -248,6 +248,18 @@
           "label": "Computadoras usadas"
         },
         {
+          "to": "/armar-pc-uruguay",
+          "label": "Armar una PC"
+        },
+        {
+          "to": "/componentes-pc-uruguay",
+          "label": "Componentes de PC"
+        },
+        {
+          "to": "/analisis-computadoras-uruguay",
+          "label": "¿Armar una PC o comprarla armada?"
+        },
+        {
           "to": "/precios-componentes-pc-uruguay",
           "label": "Precios de componentes de PC"
         },

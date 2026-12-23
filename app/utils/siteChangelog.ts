@@ -62,6 +62,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-23',
     kind: 'nuevo',
+    title: 'Armá tu PC con ofertas de hoy',
+    body: 'Decís para qué la querés y cuánto tenés, y te proponemos la PC que más rinde con piezas publicadas en tiendas uruguayas, Mercado Libre y Marketplace. Cambiás la que quieras, marcás lo que ya tenés y te avisamos si algo no entra.',
+    to: '/armar-pc-uruguay',
+  },
+  {
+    date: '2026-12-23',
+    kind: 'nuevo',
     title: 'WhatsApp o llamar, desde el aviso',
     body: 'Si el vendedor escribió su teléfono en el aviso, ahora le escribís por WhatsApp o lo llamás desde acá: motos, computadoras, productos usados, autos y alquileres de Marketplace. ¿Es tu número? Lo sacás ahí mismo con un toque.',
     to: '/motos-usadas-uruguay',

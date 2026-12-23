@@ -769,6 +769,25 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/sillas-escritorio-uruguay',
     '/mercado-it-uruguay',
   ],
+  // El armador, las ofertas de piezas y su análisis (23/12/2026): mismas vecinas.
+  '/armar-pc-uruguay': [
+    '/estafas-uruguay',
+    '/tiendas-online-uruguay',
+    '/ciberlunes-y-black-friday-uruguay',
+    '/sillas-escritorio-uruguay',
+  ],
+  '/componentes-pc-uruguay': [
+    '/estafas-uruguay',
+    '/tiendas-online-uruguay',
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+  ],
+  '/analisis-computadoras-uruguay': [
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/tiendas-online-uruguay',
+    '/mercado-it-uruguay',
+  ],
   '/precios-componentes-pc-uruguay': [
     '/ciberlunes-y-black-friday-uruguay',
     '/cambios-de-precio-uruguay',

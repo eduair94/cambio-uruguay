@@ -4,6 +4,8 @@ import type {
   ComputerPublicNotebookReport,
   ComputerPublicPart,
 } from '../../utils/computadorasPublic'
+import type { PcAnalysis } from '../../utils/pcAnalysis'
+import type { PcBuildGrid, PcStoredOffer } from '../../utils/pcBuilder'
 
 /** Lo que escribe `sync_computadoras.ts --dry-run --json=<archivo>`. */
 export interface ComputerPreviewFile {
@@ -12,10 +14,14 @@ export interface ComputerPreviewFile {
   parts: ComputerPublicPart[]
   /** El informe de notebooks (`uy-computadoras-notebooks`), desde el 24/11/2026. */
   notebookReport: ComputerPublicNotebookReport | null
+  /** Las ofertas de piezas, los armados y el análisis, desde el 23/12/2026. */
+  partOffers: PcStoredOffer[]
+  builds: PcBuildGrid | null
+  analysis: PcAnalysis | null
 }
 
 /**
- * La vista previa de dev de las tres rutas de computadoras: el JSON del dry-run del job en vez de
+ * La vista previa de dev de las rutas de computadoras: el JSON del dry-run del job en vez de
  * Mongo, porque el `.env` local apunta a la base de PRODUCCIÓN y una prueba local no tiene por qué
  * leerla (ni escribirla). Sólo con `import.meta.dev`: el build de producción saca la rama entera.
  *
@@ -33,6 +39,9 @@ export async function readComputerPreview(): Promise<ComputerPreviewFile | null>
     items: Array.isArray(file?.items) ? file.items : [],
     parts: Array.isArray(file?.parts) ? file.parts : [],
     notebookReport: file?.notebookReport ?? null,
+    partOffers: Array.isArray(file?.partOffers) ? file.partOffers : [],
+    builds: file?.builds ?? null,
+    analysis: file?.analysis ?? null,
   }
 }
 

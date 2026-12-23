@@ -45,9 +45,9 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
       </DirectoryLead>
     </header>
 
-    <!-- Las dos páginas que salen de este catálogo, a la vista: la barra de la familia también las
-         nombra, pero en el celular es un desplegable cerrado y estas son las dos preguntas que más
-         trae la gente («¿hay alguna barata?», «¿cuánto sale una notebook?»). -->
+    <!-- Las páginas que salen de este catálogo, a la vista: la barra de la familia también las nombra,
+         pero en el celular es un desplegable cerrado y estas son las preguntas que más trae la gente
+         («¿hay alguna barata?», «¿cuánto sale una notebook?», «¿y si la armo?»). -->
     <div class="d-flex flex-wrap ga-2 mb-6 cu-actions" data-testid="pc-ctas">
       <VBtn
         color="primary"
@@ -65,6 +65,14 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
         :to="localePath(COMPUTER_NOTEBOOKS_PATH)"
       >
         Precios de notebooks
+      </VBtn>
+      <VBtn
+        variant="outlined"
+        size="small"
+        prepend-icon="mdi-desktop-tower"
+        :to="localePath(PC_BUILDER_PATH)"
+      >
+        Armar una PC
       </VBtn>
       <VBtn
         v-if="!query.tipo"
@@ -357,6 +365,22 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
       <h2 class="cu-section-title">Seguí con el detalle</h2>
       <VRow dense>
         <VCol cols="12" md="6">
+          <VCard variant="outlined" :to="localePath(PC_BUILDER_PATH)" class="pa-4 h-100">
+            <p class="card-title">Armar una PC con tu presupuesto</p>
+            <p class="card-text">
+              Piezas nuevas y usadas publicadas hoy que entran entre sí, con el aviso de cada una.
+            </p>
+          </VCard>
+        </VCol>
+        <VCol cols="12" md="6">
+          <VCard variant="outlined" :to="localePath(PC_ANALYSIS_PATH)" class="pa-4 h-100">
+            <p class="card-title">¿Armar una PC o comprarla armada?</p>
+            <p class="card-text">
+              Qué rinde más con cada presupuesto y qué piezas conviene comprar usadas.
+            </p>
+          </VCard>
+        </VCol>
+        <VCol cols="12" md="6">
           <VCard variant="outlined" :to="localePath(COMPUTER_COMPONENTS_PATH)" class="pa-4 h-100">
             <p class="card-title">Precios de componentes de PC en Uruguay</p>
             <p class="card-text">
@@ -439,6 +463,7 @@ import {
   COMPUTER_SORTS,
   COMPUTER_TRACKED_VALUES,
 } from '~/utils/computadoras'
+import { PC_ANALYSIS_PATH, PC_BUILDER_PATH } from '~/utils/pcBuilder'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Directorio: filtros + grilla con el ancho del marco, como autos (`.container_custom--wide`).
