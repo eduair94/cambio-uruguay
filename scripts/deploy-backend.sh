@@ -291,7 +291,10 @@ if [ "$SKIP_BUILD" != "1" ]; then
 
   log "Building into staging dir ($STAGING) — live dist/ keeps serving…"
   rm -rf "$STAGING"
-  "${LOW_PRIORITY[@]}" npx tsc -p tsconfig.production.json --outDir "$STAGING"
+  # El tope de Node por defecto (2 GB) dejó de alcanzar el 22/12/2026: dos deploys seguidos murieron con
+  # «JavaScript heap out of memory» y el backend mergeado quedó sin publicar.
+  "${LOW_PRIORITY[@]}" env NODE_OPTIONS="--max-old-space-size=4096" \
+    npx tsc -p tsconfig.production.json --outDir "$STAGING"
 
   # Sanity: the staging build must have real entry points before we swap. A
   # failed/partial build must never take the live API down.
