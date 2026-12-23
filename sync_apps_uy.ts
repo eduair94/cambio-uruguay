@@ -16,7 +16,8 @@
 // `--seed-only`) hace sólo las fichas sin ninguna captura sumadas en los últimos 30 días: una ficha
 // nueva tiene imagen cuando termina su deploy y no el martes siguiente.
 //
-// Una Chrome por corrida, cerrada en `finally`, con tope de 15 minutos. Sale con 1 si ninguna web
+// Un Chrome a la vez, reemplazado después de una captura fallida (classes/apps-uy/session.ts) y cerrado
+// en `finally`, con tope de 15 minutos. Sale con 1 si ninguna web
 // contestó (la red o el VPS, no los proyectos). `--dry-run` no escribe; `--only=<slug>` una sola.
 import "./sentry_job";
 import "dotenv/config";
@@ -34,6 +35,7 @@ import {
   shotHash,
 } from "./classes/apps-uy/capture";
 import type { AppUy, AppUyShotKind, AppUyShotMeta } from "./classes/apps-uy/types";
+import { CaptureSession } from "./classes/apps-uy/session";
 import { planSeedWrite, readSeedFichas } from "./classes/apps-uy/seed";
 import { AppUyModel } from "./classes/models/AppUy";
 import { AppUyShotModel } from "./classes/models/AppUyShot";
@@ -145,57 +147,58 @@ async function main(): Promise<number> {
   }
 
   if (toShoot.length) {
-    const chrome = await launchChrome(null, "apps-uy");
-    if (!chrome) {
-      console.warn("[apps-uy] Chrome no arrancó: sin capturas esta corrida.");
-    } else {
-      try {
-        const { browser, page } = chrome;
-        for (const { app, kinds } of toShoot) {
-          for (const kind of kinds) {
-            if (Date.now() - started > RUN_BUDGET_MS) {
-              console.warn("[apps-uy] tope de 15 minutos: el resto queda para la próxima.");
-              break;
+    const session = new CaptureSession(() => launchChrome(null, "apps-uy"));
+    try {
+      shooting: for (const { app, kinds } of toShoot) {
+        for (const kind of kinds) {
+          if (Date.now() - started > RUN_BUDGET_MS) {
+            console.warn("[apps-uy] tope de 15 minutos: el resto queda para la próxima.");
+            break shooting;
+          }
+          const page = await session.page();
+          if (!page) {
+            console.warn("[apps-uy] sin Chrome: el resto queda sin captura esta corrida.");
+            break shooting;
+          }
+          const vp = APPS_UY_VIEWPORTS[kind];
+          try {
+            await page.setViewport(vp);
+            await gotoForCapture(page, app.url!);
+            await page.addStyleTag({ content: APPS_UY_HIDE_BANNERS_CSS }).catch(() => undefined);
+            await sleep(2000);
+            const title = (await page.title()).trim();
+            const webp = Buffer.from(await page.screenshot({ type: "webp", quality: 70 }));
+            if (isBlankCapture(webp.length, title)) {
+              console.warn(`[apps-uy] ${app.slug} ${kind}: captura descartada (${webp.length} B, «${title}»)`);
+              continue;
             }
-            const vp = APPS_UY_VIEWPORTS[kind];
-            try {
-              await page.setViewport(vp);
-              await gotoForCapture(page, app.url!);
-              await page.addStyleTag({ content: APPS_UY_HIDE_BANNERS_CSS }).catch(() => undefined);
-              await sleep(2000);
-              const title = (await page.title()).trim();
-              const webp = Buffer.from(await page.screenshot({ type: "webp", quality: 70 }));
-              if (isBlankCapture(webp.length, title)) {
-                console.warn(`[apps-uy] ${app.slug} ${kind}: captura descartada (${webp.length} B, «${title}»)`);
-                continue;
-              }
-              const meta: AppUyShotMeta = {
-                kind,
-                hash: shotHash(webp),
-                w: vp.width * vp.deviceScaleFactor,
-                h: vp.height * vp.deviceScaleFactor,
-                capturedAt: new Date().toISOString(),
-                alt: title || app.name,
-              };
-              console.log(`[apps-uy] ${app.slug} ${kind}: ${Math.round(webp.length / 1024)} KB`);
-              if (dryRun) continue;
-              await AppUyShotModel.replaceOne(
-                { slug: app.slug, kind },
-                { slug: app.slug, kind, hash: meta.hash, webp, w: meta.w, h: meta.h, capturedAt: meta.capturedAt },
-                { upsert: true },
-              );
-              const shots = [...(app.shots ?? []).filter(s => s.kind !== kind), meta];
-              app.shots = shots;
-              await AppUyModel.updateOne({ slug: app.slug }, { $set: { shots } });
-            } catch (error) {
-              console.warn(`[apps-uy] ${app.slug} ${kind}: ${(error as Error).message}`);
-            }
+            const meta: AppUyShotMeta = {
+              kind,
+              hash: shotHash(webp),
+              w: vp.width * vp.deviceScaleFactor,
+              h: vp.height * vp.deviceScaleFactor,
+              capturedAt: new Date().toISOString(),
+              alt: title || app.name,
+            };
+            console.log(`[apps-uy] ${app.slug} ${kind}: ${Math.round(webp.length / 1024)} KB`);
+            if (dryRun) continue;
+            await AppUyShotModel.replaceOne(
+              { slug: app.slug, kind },
+              { slug: app.slug, kind, hash: meta.hash, webp, w: meta.w, h: meta.h, capturedAt: meta.capturedAt },
+              { upsert: true },
+            );
+            const shots = [...(app.shots ?? []).filter(s => s.kind !== kind), meta];
+            app.shots = shots;
+            await AppUyModel.updateOne({ slug: app.slug }, { $set: { shots } });
+          } catch (error) {
+            console.warn(`[apps-uy] ${app.slug} ${kind}: ${(error as Error).message}`);
+            // Una web que cuelga la pestaña no puede dejar sin captura a las que siguen.
+            await session.discard();
           }
         }
-        await browser.close().catch(() => undefined);
-      } finally {
-        await chrome.browser.close().catch(() => undefined);
       }
+    } finally {
+      await session.discard();
     }
   }
 
