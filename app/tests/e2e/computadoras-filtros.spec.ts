@@ -404,11 +404,14 @@ for (const width of [360, 1280]) {
     await expect(popup).toBeHidden()
     await stays()
 
-    await watch.click()
-    await expect(popup).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(popup).toBeHidden()
-    await stays()
+    // Escape right after opening: Vuetify learns which popup is on top one turn late.
+    for (let i = 0; i < 5; i++) {
+      await watch.click()
+      await expect(popup).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(popup).toBeHidden()
+      await stays()
+    }
 
     // Back takes one popup at a time, and Escape still closes the quick view itself.
     await watch.click()

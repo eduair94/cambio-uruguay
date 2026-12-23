@@ -2066,7 +2066,7 @@ watch(
 }
 @media (max-width: 959px) {
   .rentals-chips {
-    margin-top: 8px;
+    margin-top: 4px;
   }
 
   .rentals-quick {

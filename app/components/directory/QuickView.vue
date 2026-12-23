@@ -930,9 +930,16 @@ const positionLabel = computed(() => {
 function syncOpen(value: boolean) {
   if (value !== props.open) emit('update:open', value)
 }
-/** Con `persistent` Vuetify no la cierra; avisa sólo si es el popup de más arriba. */
+/**
+ * Con `persistent` Vuetify no la cierra. Avisa sólo al popup de más arriba, pero eso lo actualiza un
+ * turno después de abrir otro: Escape en ese instante cerraba los dos. Se mira qué hay dibujado.
+ */
 function onEscape() {
-  if (compact.value) emit('update:open', false)
+  if (!compact.value) return
+  const layers = Array.from(document.querySelectorAll<HTMLElement>('.v-dialog.v-overlay--active'))
+  const height = (layer: HTMLElement) => Number(getComputedStyle(layer).zIndex) || 0
+  const top = layers.sort((a, b) => height(a) - height(b)).at(-1)
+  if (top?.querySelector('.quick-view')) emit('update:open', false)
 }
 
 // En el primer aviso o en el último, la flecha que se acaba de usar se deshabilita: el foco se
