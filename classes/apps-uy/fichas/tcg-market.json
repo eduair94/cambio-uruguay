@@ -1,0 +1,58 @@
+{
+  "slug": "tcg-market",
+  "status": "published",
+  "name": "TCG Market",
+  "url": "https://tcgmarket.uy/",
+  "platforms": ["web"],
+  "category": "juegos",
+  "summary": "Mercado en línea para comprar y vender cartas coleccionables (Pokémon, Magic, Yu-Gi-Oh! y otras), con los precios de cada vendedor lado a lado y pago con Mercado Pago.",
+  "tagline": "Cartas coleccionables: compará vendedores, comprá o publicá las tuyas",
+  "howItWorks": [
+    {
+      "title": "Buscás la carta",
+      "text": "Por nombre, juego, idioma o condición. La búsqueda se puede mirar sin crear una cuenta."
+    },
+    {
+      "title": "Comparás vendedores",
+      "text": "La ficha de cada carta lista quién la vende, en qué condición y a cuánto, con el precio más bajo y las últimas ventas registradas en el sitio."
+    },
+    {
+      "title": "Pagás a cada vendedor",
+      "text": "Se paga con Mercado Pago. Si el carrito tiene cartas de varios vendedores, le pagás a cada uno por separado."
+    },
+    {
+      "title": "Coordinás la entrega",
+      "text": "El envío es responsabilidad del vendedor: modalidad, costo y plazo se acuerdan con él por el chat del sitio."
+    }
+  ],
+  "features": [
+    "Buscador con filtros por juego, condición, idioma, rareza y precio",
+    "Precios en dólares o en pesos",
+    "Historial de precios y últimas ventas de cada carta",
+    "Mazos armados y cartas gradeadas a la venta",
+    "Páginas de tiendas verificadas",
+    "Se puede instalar en el celular desde el navegador"
+  ],
+  "audience": "Coleccionistas y jugadores que compran o venden cartas en Uruguay, y tiendas del rubro que quieren publicar su inventario.",
+  "price": "Publicar es gratis; con la cuenta personal el sitio cobra al vendedor 10 % de cada venta. Hay planes para tiendas de $ 450 y $ 1.000 por mes, con comisión menor.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web cierra con «Hecho en Uruguay», y sus términos se rigen por las leyes de Uruguay.",
+  "faq": [
+    {
+      "q": "¿Cuánto cobra por vender?",
+      "a": "Según su política de cobros, 10 % de cada operación con la cuenta personal, 8 % con el plan Básica ($ 450 por mes) y 6 % con el plan Pro ($ 1.000 por mes). Lo que cobra Mercado Pago por procesar el pago va aparte."
+    },
+    {
+      "q": "¿Quién se encarga del envío?",
+      "a": "El vendedor. El sitio no participa de la logística, y recomienda usar envíos con código de seguimiento, sobre todo si la compra pasa los $ 500."
+    }
+  ],
+  "sources": [
+    { "label": "TCG Market: sobre el sitio", "url": "https://tcgmarket.uy/sobre", "readAt": "2026-12-23" },
+    { "label": "TCG Market: política de cobros", "url": "https://tcgmarket.uy/legal/cobros", "readAt": "2026-12-23" },
+    { "label": "TCG Market: política de envíos", "url": "https://tcgmarket.uy/legal/envios", "readAt": "2026-12-23" },
+    { "label": "TCG Market: términos y condiciones", "url": "https://tcgmarket.uy/legal/terminos", "readAt": "2026-12-23" }
+  ],
+  "verifiedAt": "2026-12-23"
+}
