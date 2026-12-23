@@ -28,6 +28,7 @@ import { equiparSpecs } from "./classes/equipar/classify";
 import { EQUIPAR_CATEGORIES } from "./classes/equipar/registry";
 import {
   countStoredItems,
+  loadEquiparUsed,
   loadPreviousItems,
   loadStoreSnapshot,
   saveEquiparCatalog,
@@ -46,6 +47,7 @@ import { applyUnitGuard } from "./classes/retail/unitGuard";
 import { applyFacebookCurrency, currencyInferred, facebookCurrencyReference } from "./classes/retail/fbCurrency";
 import { EQUIPAR_STORE_KEYS, EQUIPAR_STORE_QUERIES } from "./classes/equipar/budget";
 import { mergeStoreSnapshot } from "./classes/equipar/storeSnapshot";
+import { withStoredUsed } from "./classes/equipar/usedMarket";
 import { recordTitleContacts } from "./classes/advertcontacts/harvest";
 import { recordPricewatch } from "./classes/pricewatch/record";
 import { dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRows } from "./classes/fbphotos/unavailable";
@@ -181,8 +183,17 @@ async function main(): Promise<void> {
     console.log("[equipar] sin foto de tiendas de la diaria: se publica sólo lo leído en esta corrida");
   }
 
-  const items = buildEquiparCatalog({ listings: listings.filter((listing) => !currencyInferred(listing)), usdUyu });
-  const priced = items.filter((item) => item.newBand || item.usedBand);
+  // One hour's Marketplace slice is too thin for a used band: the rest comes from the directory
+  // (classes/equipar/usedMarket.ts). Only the catalogue sees these rows.
+  const market = await withStoredUsed(
+    "equipar",
+    loadEquiparUsed,
+    listings.filter((listing) => !currencyInferred(listing)),
+    harvest.listings
+  );
+  const items = buildEquiparCatalog({ listings: market, usdUyu });
+  // The new side only: the used one is completed with stored adverts, so it would hide an outage.
+  const priced = items.filter((item) => item.newBand);
 
   // A run that priced almost nothing is an outage, not a market. Publishing it would blank a page
   // that was correct yesterday.

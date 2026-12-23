@@ -25,11 +25,13 @@ const saveStoreSnapshotMock = vi.fn();
 const withHistoryMock = vi.fn();
 const saveMovilidadListingsMock = vi.fn();
 const loadFichaByListingIdMock = vi.fn();
+const loadMovilidadUsedMock = vi.fn();
 vi.mock("../../classes/movilidad/store", () => ({
   saveMovilidadListings: (...args: unknown[]) => saveMovilidadListingsMock(...args),
   repairMovilidadListingsCurrency: async () => 0,
   repairMovilidadListingsTitles: async () => 0,
   loadFichaByListingId: (...args: unknown[]) => loadFichaByListingIdMock(...args),
+  loadMovilidadUsed: (...args: unknown[]) => loadMovilidadUsedMock(...args),
   loadPreviousItems: (...args: unknown[]) => loadPreviousItemsMock(...args),
   countStoredItems: (...args: unknown[]) => countStoredItemsMock(...args),
   loadStoreSnapshot: (...args: unknown[]) => loadStoreSnapshotMock(...args),
@@ -103,6 +105,7 @@ beforeEach(() => {
   recordPricewatchMock.mockResolvedValue({ written: 0, skipped: 0, pruned: 0 });
   saveMovilidadListingsMock.mockResolvedValue({ written: 0, pruned: 0 });
   loadFichaByListingIdMock.mockResolvedValue(new Map());
+  loadMovilidadUsedMock.mockResolvedValue([]);
   fetchUsdUyuRateMock.mockResolvedValue(40);
   harvestRetailMock.mockResolvedValue({ listings: [], runs: [] });
   loadFacebookUnavailableMock.mockResolvedValue(new Map());
@@ -140,6 +143,7 @@ describe("sync_movilidad main()", () => {
     expect(loadPreviousItemsMock).not.toHaveBeenCalled();
     expect(countStoredItemsMock).not.toHaveBeenCalled();
     expect(loadStoreSnapshotMock).not.toHaveBeenCalled();
+    expect(loadMovilidadUsedMock).not.toHaveBeenCalled();
     expect(saveMovilidadCatalogMock).not.toHaveBeenCalled();
     expect(saveStoreSnapshotMock).not.toHaveBeenCalled();
     expect(recordPricewatchMock).not.toHaveBeenCalled();
@@ -297,5 +301,48 @@ describe("sync_movilidad main()", () => {
 
     const [savedItems] = saveMovilidadCatalogMock.mock.calls[0] as [Array<{ key: string }>, unknown];
     expect(savedItems.map((item) => item.key)).not.toContain("monopatin-electrico:alto-rendimiento");
+  });
+
+  const storedUsed = Array.from({ length: 6 }, (_, index) => ({
+    listingId: `fb:${900 + index}`,
+    category: "monopatin-electrico",
+    source: "facebook",
+    sellerKey: "facebook",
+    sellerName: "Facebook Marketplace",
+    channel: "classifieds",
+    title: "Monopatin Electrico Urbano",
+    url: `https://www.facebook.com/marketplace/item/${900 + index}/`,
+    price: 15000 + index * 1000,
+    currency: "UYU",
+    observedAt: new Date(Date.now() - 8 * 3_600_000).toISOString(),
+  }));
+
+  it("la banda de usado sale también de lo que leyeron otras corridas, sin volver a guardarlo", async () => {
+    process.env.APP_MONGO_URI = "mongodb://fake-app-db/test";
+    setArgv("--fast");
+    harvestRetailMock.mockResolvedValue({
+      listings: [storeListing({ attributes: { CATEGORY_SPEC: "monopatin-electrico" } })],
+      runs: [],
+    });
+    loadMovilidadUsedMock.mockResolvedValue(storedUsed);
+
+    await expect(main()).resolves.toBeUndefined();
+
+    const [savedItems] = saveMovilidadCatalogMock.mock.calls[0] as [Array<{ key: string; usedBand: { n: number } | null }>, unknown];
+    expect(savedItems.find((item) => item.key === "monopatin-electrico:urbano")?.usedBand?.n).toBe(6);
+    const [rows] = saveMovilidadListingsMock.mock.calls[0]!;
+    expect(rows.map((row: { listingId: string }) => row.listingId)).toEqual(["store:delcar:1"]);
+    const [observed] = recordPricewatchMock.mock.calls[0]!;
+    expect(observed.map((listing: { listingId: string }) => listing.listingId)).toEqual(["store:delcar:1"]);
+  });
+
+  it("los usados guardados no esconden una corrida que no leyó nada", async () => {
+    process.env.APP_MONGO_URI = "mongodb://fake-app-db/test";
+    setArgv("--fast");
+    countStoredItemsMock.mockResolvedValue(1);
+    loadMovilidadUsedMock.mockResolvedValue(storedUsed);
+
+    await expect(main()).rejects.toThrow(/se conserva el catálogo anterior/);
+    expect(saveMovilidadCatalogMock).not.toHaveBeenCalled();
   });
 });
