@@ -38,14 +38,16 @@
           :items="sortItems"
           :active-count="chips.length"
           :open="filtersOpen"
+          :assistant="assistant"
+          :assistant-filters="assistantFilters"
           @open="filtersOpen = true"
           @update:sort="
             value => emit('update', { ...query, orden: value as EquiparProductosSort, page: 1 })
           "
         />
-        <EquiparActiveFilters
+        <DirectoryFilterChips
           :chips="chips"
-          @remove="keys => emit('remove', keys)"
+          @remove="chip => emit('remove', chip.keys)"
           @clear="emit('clear')"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
@@ -85,8 +87,6 @@
           </div>
         </div>
 
-        <slot name="before-results" />
-
         <VAlert v-if="error" type="warning" variant="outlined" class="mb-4">
           {{ UPDATING_NOTE }}
         </VAlert>
@@ -109,6 +109,12 @@
             más recortan.
           </template>
         </EmptyResults>
+        <AssistantCta
+          v-if="data && !data.items.length"
+          :topic="assistant"
+          :filters="assistantFilters"
+          class="mb-4"
+        />
 
         <DirectoryUnavailableNotice :review="review" />
         <DirectoryHiddenNotice
@@ -123,6 +129,7 @@
           :label="vertical === 'movilidad' ? 'Buscando vehículos…' : 'Buscando productos…'"
         >
           <div ref="resultsList" class="eq-grid">
+            <AssistantCta :topic="assistant" :filters="assistantFilters" class="cu-feed-aside" />
             <FeedEdge :feed="feed" edge="top" />
             <template v-for="(producto, index) in feed.items" :key="producto.listingId">
               <FeedAd :index="index" :feed="feed" />
@@ -130,6 +137,7 @@
               <div v-if="review.hidden.has(producto.listingId)" class="d-none" aria-hidden="true" />
               <EquiparListingCard
                 v-else
+                :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
                 :producto="producto"
                 :in-list="!hideList && lista.has(producto.listingId)"
                 :hide-category="Boolean(fixedCategoria) || hideCategory"
@@ -189,6 +197,7 @@
 import { directoryPageCount } from '~/utils/pageWithinResults'
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
+import type { AssistantTopic } from '~/utils/assistantPrompt'
 import type { CoverageSource } from '~/utils/directoryCoverage'
 import { equiparListingMark, equiparQuickView } from '~/utils/equiparQuickView'
 import { movilidadLongDate } from '~/utils/movilidad'
@@ -231,6 +240,8 @@ const props = withDefaults(
     hideCategory?: boolean
     /** Contra qué vocabulario valida la categoría el panel de filtros (equipar o movilidad). */
     vertical?: RetailProductosVertical
+    /** El tema del asistente con IA: el botón «IA» de la barra y la tarjeta tras el primer aviso. */
+    assistant?: AssistantTopic
   }>(),
   {
     fixedCategoria: '',
@@ -239,6 +250,7 @@ const props = withDefaults(
     hideList: false,
     hideCategory: false,
     vertical: 'equipar',
+    assistant: 'equipar',
   }
 )
 const emit = defineEmits<{
@@ -248,6 +260,7 @@ const emit = defineEmits<{
 }>()
 
 const { smAndDown } = useDisplay()
+const assistantFilters = computed(() => props.chips.map(chip => chip.label))
 // Los órdenes por ficha técnica sólo existen donde hay ficha leída: monopatines y, desde el
 // 4/11/2026, bicicletas.
 const sortItems = computed(() =>

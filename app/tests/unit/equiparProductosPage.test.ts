@@ -38,13 +38,7 @@ describe('los archivos existen donde Nuxt los enruta', () => {
   })
 
   it('los componentes que las páginas montan existen (Nuxt no falla por uno que no resuelve)', () => {
-    for (const name of [
-      'Directorio',
-      'ListingCard',
-      'ProductosFilters',
-      'ActiveFilters',
-      'ListaBar',
-    ]) {
+    for (const name of ['Directorio', 'ListingCard', 'ProductosFilters', 'ListaBar']) {
       expect(existsSync(join(COMPONENTS, `${name}.vue`))).toBe(true)
     }
   })

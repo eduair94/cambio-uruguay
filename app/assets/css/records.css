@@ -329,3 +329,16 @@
     min-height: 44px;
   }
 }
+
+/* A full-width block inside a grid of listings (the AI card, the quick filters): above the listings
+   on a computer, right after the first one (`.cu-feed-lead`) on a phone, so a listing opens the
+   list. By `order`, because the feed window counts one DOM element per listing. */
+.cu-feed-aside {
+  grid-column: 1 / -1;
+  order: -1;
+}
+@media (max-width: 599px) {
+  .cu-feed-lead {
+    order: -2;
+  }
+}

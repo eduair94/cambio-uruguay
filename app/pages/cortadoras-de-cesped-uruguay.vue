@@ -21,7 +21,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 
     <header class="mb-6">
       <h1 class="cc-title cu-page-title">Tractores y cortadoras de césped en Uruguay</h1>
-      <p class="lead">
+      <DirectoryLead>
         Tractores cortacésped, cortadoras de empuje y robots publicados en Mercado Libre, Facebook
         Marketplace y tiendas uruguayas de jardín y herramientas, nuevos y usados, con lo que dice
         cada aviso: motor, potencia y ancho de corte. Son precios
@@ -29,17 +29,19 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
         <template v-if="payload.status === 'ok' && payload.total > 0">
           {{ leadCount }}
         </template>
-      </p>
-      <!-- De dónde salen los avisos y cuántos trajo cada fuente, en un popup: «Cómo leer estos
+        <template #links>
+          <!-- De dónde salen los avisos y cuántos trajo cada fuente, en un popup: «Cómo leer estos
            datos» queda debajo de una lista que crece al bajar. -->
-      <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
-        Fuentes y cobertura
-      </DirectoryCoverageLink>
+          <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
+            Fuentes y cobertura
+          </DirectoryCoverageLink>
+        </template>
+      </DirectoryLead>
     </header>
 
     <!-- Los tres tipos a un toque: es la primera pregunta de quien llega («¿tractor o cortadora?»),
          y en el celular el panel de filtros es un cajón cerrado. -->
-    <div class="d-flex flex-wrap ga-2 mb-6 cu-actions" data-testid="cc-kinds">
+    <div class="cc-kinds d-flex flex-wrap ga-2 mb-6 cu-actions" data-testid="cc-kinds">
       <VBtn
         v-for="kind in CORTACESPED_KINDS"
         :key="kind"
@@ -47,18 +49,19 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
         :color="query.tipo === kind ? 'primary' : undefined"
         size="small"
         :prepend-icon="CORTACESPED_KIND_ICON[kind]"
+        :aria-label="CORTACESPED_KIND_PLURAL[kind]"
         :aria-pressed="query.tipo === kind"
         @click="applyShortcut(query.tipo === kind ? {} : { tipo: kind })"
       >
-        {{ CORTACESPED_KIND_PLURAL[kind] }}
+        {{ CORTACESPED_KIND_SHORT[kind] }}
       </VBtn>
     </div>
 
     <!-- El precio típico de cada tipo y motor: la mediana de lo que se pide, con su rango del medio.
          Sale del resumen de la corrida (sólo filas publicadas, nuevo y usado nunca mezclados). -->
-    <section v-if="summaryTiles.length" class="mb-8" aria-labelledby="cc-precios">
+    <section v-if="summaryTiles.length" class="mb-4 mb-sm-8" aria-labelledby="cc-precios">
       <h2 id="cc-precios" class="cc-section-title">Cuánto se pide hoy por cada tipo</h2>
-      <div class="cc-tiles">
+      <div id="cc-tiles" class="cc-tiles" :class="{ 'is-folded': !tilesOpen }">
         <VBtn
           v-for="tile in summaryTiles"
           :key="tile.key"
@@ -75,7 +78,17 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           <span class="cc-tile__n">{{ tile.n }}</span>
         </VBtn>
       </div>
-      <p class="price-note price-note--tiles">
+      <VBtn
+        v-if="!tilesOpen && summaryTiles.length > 2"
+        variant="text"
+        size="small"
+        class="cc-tiles__more"
+        aria-expanded="false"
+        aria-controls="cc-tiles"
+        @click="tilesOpen = true"
+        >Ver los {{ summaryTiles.length }} tipos</VBtn
+      >
+      <p class="price-note price-note--tiles" :class="{ 'is-folded': !tilesOpen }">
         Mediana de los precios pedidos por máquinas <strong>nuevas</strong>, y entre paréntesis la
         mitad del medio de los avisos. Tocá un tipo para ver sus avisos.
       </p>
@@ -138,9 +151,9 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           @open="filtersOpen = true"
           @update:sort="value => update({ ...query, orden: value as CortacespedSort, pagina: 1 })"
         />
-        <CarsActiveFilters
+        <DirectoryFilterChips
           :chips="chips"
-          @remove="keys => update(cortacespedQueryWithout(query, keys))"
+          @remove="chip => update(cortacespedQueryWithout(query, chip.keys))"
           @clear="update(cortacespedNormalizeQuery({ orden: query.orden }))"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
@@ -167,11 +180,9 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
             @update:model-value="value => update({ ...query, orden: value, pagina: 1 })"
           />
         </div>
-        <p class="price-note">
-          El filtro de precio va en dólares: es la única escala en la que un aviso en pesos y uno en
-          dólares se pueden comparar. Cada aviso se muestra en su propia moneda.
-          <template v-if="sortNote">{{ sortNote }}</template>
-        </p>
+        <DirectoryUsdFilterNote
+          ><template v-if="sortNote">{{ sortNote }}</template></DirectoryUsdFilterNote
+        >
 
         <DirectoryUnavailableNotice :review="review" />
         <DirectoryHiddenNotice
@@ -372,6 +383,7 @@ import type { FaqItem } from '~/utils/faqAnswers'
 import {
   CORTACESPED_KIND_ICON,
   CORTACESPED_KIND_PLURAL,
+  CORTACESPED_KIND_SHORT,
   CORTACESPED_KINDS,
   CORTACESPED_PATH,
   CORTACESPED_RUN_NAMES,
@@ -557,6 +569,9 @@ const summaryTiles = computed(() =>
     })
 )
 
+/** En el celular los siete precios ocupaban 440 px antes de la lista: se ven dos y el resto a un toque. */
+const tilesOpen = ref(false)
+
 const track = useTrack()
 /** La página no es un filtro: sin esto, paginar contaría como «cambió un filtro». */
 const trackedParams = (next: CortacespedQuery) => {
@@ -699,11 +714,6 @@ useHead(() => ({
 .cc-title {
   margin: 0 0 8px;
 }
-/* El reset de Vuetify 4 no cero-ea el margen de bloque del texto (app/AGENTS.md). */
-.lead {
-  max-width: 68ch;
-  margin: 0 0 8px;
-}
 .cc-section-title {
   margin: 0 0 12px;
   font-size: 1.125rem;
@@ -717,6 +727,29 @@ useHead(() => ({
   /* Dos por fila desde 320 px: una por fila apilaba siete tarjetas antes de la lista. */
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
   gap: 8px;
+}
+.cc-tiles__more {
+  display: none;
+}
+@media (max-width: 599px) {
+  .cc-tiles.is-folded > :nth-child(n + 3),
+  .price-note--tiles.is-folded,
+  /* El H1, los botones y los filtros puestos ya lo dicen. */
+  .results-kind {
+    display: none;
+  }
+  /* Sin ícono, los tres tipos entran en un renglón. */
+  .cc-kinds :deep(.v-btn__prepend) {
+    display: none;
+  }
+  .cc-tiles__more {
+    display: inline-grid;
+    min-height: 44px;
+    margin-inline-start: -8px;
+    padding-inline: 8px;
+    text-transform: none;
+    letter-spacing: normal;
+  }
 }
 /* Un VBtn por tarjeta (filtra la lista): el contenido en columna y alineado a la izquierda, y el
    borde fino de las tarjetas del sitio en vez del currentColor del variant outlined. Arriba y no al medio: con una

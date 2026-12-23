@@ -105,7 +105,7 @@ describe('index.vue: el directorio', () => {
 
   it('dice que los precios son pedidos y que el filtro de precio va en dólares', () => {
     expect(indexSrc).toContain('no precios de venta cerrados')
-    expect(indexSrc).toContain('única escala')
+    expect(indexSrc).toContain('<DirectoryUsdFilterNote')
     expect(filtersSrc).toContain('label="Precio en US$"')
   })
 
@@ -114,7 +114,7 @@ describe('index.vue: el directorio', () => {
     expect(template).toContain('<CarsSidebarLayout')
     expect(template).toContain('<ComputadorasFilters')
     expect(template).toContain('<DirectoryToolbar')
-    expect(template).toContain('<CarsActiveFilters')
+    expect(template).toContain('<DirectoryFilterChips')
     expect(template).toContain('<FeedEdge')
     expect(template).toContain('<FeedAd')
     expect(template).toContain('<ComputadorasListingCard')
@@ -383,7 +383,7 @@ describe('oportunidades-computadoras-usadas-uruguay.vue', () => {
     expect(template).toContain('<CarsSidebarLayout')
     expect(template).toContain('<DirectoryFilterPanel')
     expect(template).toContain('<DirectoryToolbar')
-    expect(template).toContain('<CarsActiveFilters')
+    expect(template).toContain('<DirectoryFilterChips')
     expect(template).toContain('<ComputadorasListingCard')
     expect(template).toContain('<FeedAd')
     expect(dealsSrc).toContain('definePageMeta({ wide: true })')

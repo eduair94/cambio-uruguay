@@ -196,7 +196,9 @@ no van al sitemap, así que nadie tiene que enlazarlas.
    conecta a las páginas sin barra entre sí). Lo que ya viaja en la barra se excluye solo del bloque
    de abajo: `familiaNavRutas(path)` es lo primero que descarta.
 5. Si es un directorio: el botón `AssistantCta` con su tema en `utils/assistantPrompt.ts` y su
-   pregunta en los tres idiomas (`utils/assistantCtaMessages.ts`), como los otros doce.
+   pregunta en los tres idiomas (`utils/assistantCtaMessages.ts`), como los otros doce. La tarjeta va DENTRO de la grilla
+   (`cu-feed-aside`, y `cu-feed-lead` en el primer aviso: en el teléfono el aviso va antes) y el
+   botón «IA» en la barra de filtros (`assistant` de `DirectoryToolbar`).
 6. Y un enlace desde el **contenido** de la página cuyo lector la necesita, no sólo desde los
    registros del layout: sin eso la página entra en la deuda de
    `tests/unit/enlacesDeContexto.test.ts`, que no deja subirla.

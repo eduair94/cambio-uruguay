@@ -139,10 +139,11 @@
           :items="sortItems"
           :active-count="activeCount"
           :open="filtersOpen"
+          assistant="oportunidadesAutos"
           @open="filtersOpen = true"
           @update:sort="value => navigate({ ...query, sort: value as CarOpportunitySort, page: 1 })"
         />
-        <AssistantCta topic="oportunidadesAutos" class="mb-4" />
+        <AssistantCta v-if="!data?.items.length" topic="oportunidadesAutos" class="mb-4" />
         <VAlert v-if="error" type="info" variant="outlined" class="mb-4">
           La comparación se está calculando. Volvé en unos minutos.
         </VAlert>
@@ -197,10 +198,18 @@
           </p>
           <DirectoryResultsLoading :busy="pending" label="Buscando oportunidades…">
             <div ref="resultsList" class="cars-rows">
+              <AssistantCta
+                v-if="data.items.length"
+                topic="oportunidadesAutos"
+                class="cu-feed-aside"
+              />
               <FeedEdge :feed="feed" edge="top" />
               <template v-for="(item, index) in feed.items" :key="item.subject.key">
                 <FeedAd :index="index" :feed="feed" />
-                <CarsOpportunityCard :item="item" />
+                <CarsOpportunityCard
+                  :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
+                  :item="item"
+                />
               </template>
               <FeedEdge :feed="feed" edge="bottom" />
             </div>

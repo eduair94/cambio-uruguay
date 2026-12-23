@@ -95,23 +95,13 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
           />
         </div>
 
-        <div v-if="activeFilters.length" class="active-filters">
-          <VChip
-            v-for="chip in activeFilters"
-            :key="chip.id"
-            size="small"
-            variant="tonal"
-            color="primary"
-            closable
-            :aria-label="t('chairMarket.removeFilter', { filter: chip.label })"
-            @click:close="chip.clear()"
-          >
-            {{ chip.label }}
-          </VChip>
-          <VBtn variant="text" size="small" rounded="lg" @click="resetFilters">
-            {{ t('chairMarket.clearAll') }}
-          </VBtn>
-        </div>
+        <DirectoryFilterChips
+          :chips="activeFilters"
+          :clear-label="t('chairMarket.clearAll')"
+          :remove-label="filter => t('chairMarket.removeFilter', { filter })"
+          @remove="chip => chip.clear()"
+          @clear="resetFilters"
+        />
 
         <VAlert v-if="!pending && !products.length" type="info" variant="tonal" rounded="lg">
           {{ t('chairMarket.empty') }}
@@ -446,41 +436,41 @@ function resetFilters(): void {
 
 /** Removable summary of what is currently narrowing the list. */
 const activeFilters = computed(() => {
-  const chips: Array<{ id: string; label: string; clear: () => void }> = []
+  const chips: Array<{ key: string; label: string; clear: () => void }> = []
   if (filters.query.trim()) {
     chips.push({
-      id: 'query',
+      key: 'query',
       label: `"${filters.query.trim()}"`,
       clear: () => (filters.query = ''),
     })
   }
   if (filters.category !== 'all') {
     chips.push({
-      id: 'category',
+      key: 'category',
       label: t(`chairMarket.category.${filters.category}`),
       clear: () => (filters.category = 'all'),
     })
   }
   if (filters.brand !== 'all') {
-    chips.push({ id: 'brand', label: filters.brand, clear: () => (filters.brand = 'all') })
+    chips.push({ key: 'brand', label: filters.brand, clear: () => (filters.brand = 'all') })
   }
   if (filters.condition !== 'all') {
     chips.push({
-      id: 'condition',
+      key: 'condition',
       label: t(`chairMarket.condition.${filters.condition}`),
       clear: () => (filters.condition = 'all'),
     })
   }
   if (filters.maxPrice !== null) {
     chips.push({
-      id: 'price',
+      key: 'price',
       label: t('chairMarket.upTo', { price: formatChairPrice(filters.maxPrice) }),
       clear: () => (filters.maxPrice = null),
     })
   }
   if (filters.minStars > 0) {
     chips.push({
-      id: 'stars',
+      key: 'stars',
       label: t('chairMarket.rating.from', { stars: filters.minStars }),
       clear: () => (filters.minStars = 0),
     })
@@ -656,13 +646,6 @@ const ratingAria = (product: ChairCatalogCard): string =>
   flex: 0 0 auto;
   margin-left: auto;
   width: 220px;
-}
-
-.active-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
 }
 
 .market-grid {

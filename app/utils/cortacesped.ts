@@ -195,6 +195,12 @@ export const CORTACESPED_KIND_PLURAL: Readonly<Record<CortacespedKind, string>> 
   cortadora: 'Cortadoras de césped',
   robot: 'Robots cortacésped',
 })
+/** Para los tres botones de tipo, que en el teléfono entran en un renglón. */
+export const CORTACESPED_KIND_SHORT: Readonly<Record<CortacespedKind, string>> = Object.freeze({
+  tractor: 'Tractores',
+  cortadora: 'Cortadoras',
+  robot: 'Robots',
+})
 export const CORTACESPED_KINDS: readonly CortacespedKind[] = Object.freeze([
   'cortadora',
   'tractor',

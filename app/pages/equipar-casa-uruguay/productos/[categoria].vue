@@ -11,14 +11,14 @@
     />
     <header class="mb-6">
       <h1 class="cu-page-title mb-2">{{ h1 }}</h1>
-      <p class="text-body-1 mb-2">
+      <DirectoryLead class="mb-2">
         {{ intro }}
         <template v-if="data">
           Hoy hay {{ data.total.toLocaleString('es-UY') }}
           {{ data.total === 1 ? 'aviso vigente' : 'avisos vigentes'
           }}<template v-if="sourceLine"> ({{ sourceLine }})</template>.
         </template>
-      </p>
+      </DirectoryLead>
       <div class="d-flex flex-wrap ga-2">
         <VBtn
           color="primary"

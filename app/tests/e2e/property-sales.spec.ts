@@ -773,6 +773,11 @@ for (const width of [320, 390])
       'Rentabilidad: alquiler de temporada',
       'Rendimiento mínimo de un enero: 3 %',
     ])
+    // On a phone they are one line of text until it is opened (DirectoryFilterChips).
+    await expect(chips.locator('.v-chip').first()).toBeHidden()
+    expect((await chips.boundingBox())!.height).toBeLessThanOrEqual(44)
+    await chips.getByTestId('active-filters-summary').click()
+    await expect(chips.locator('.v-chip').first()).toBeVisible()
     const row = await chips.evaluate(node => {
       const box = node.getBoundingClientRect()
       const items = [...node.querySelectorAll('.v-chip')].map(chip => {

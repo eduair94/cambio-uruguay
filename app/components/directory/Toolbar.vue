@@ -19,6 +19,14 @@
       {{ filtersLabel
       }}<span v-if="activeCount" class="car-toolbar__count">({{ activeCount }})</span>
     </VBtn>
+    <!-- La IA a la vista en la barra pegajosa; la tarjeta va después del primer aviso. -->
+    <AssistantCta
+      v-if="assistant"
+      :topic="assistant"
+      :filters="assistantFilters"
+      compact
+      class="car-toolbar__assistant"
+    />
     <VMenu>
       <template #activator="{ props: menuProps }">
         <VBtn
@@ -52,6 +60,8 @@
 // motos, computadoras, equipar, casas de cambio y armadores. Las clases y los `data-testid` siguen
 // diciendo `car-` porque los miran las pruebas y el CSS de esas páginas. Abre el cajón de
 // `directory/FilterPanel.vue`.
+import type { AssistantTopic } from '~/utils/assistantPrompt'
+
 const props = withDefaults(
   defineProps<{
     /** El valor de orden vigente, tal cual viaja en la URL. */
@@ -65,8 +75,17 @@ const props = withDefaults(
      *  su fila de filtros. Un `d-md-none` de afuera no alcanza: Vuetify lo pone en una capa y el
      *  `display: flex` de acá le gana. */
     phoneOnly?: boolean
+    /** El tema del asistente con IA; sin él, la barra no lleva el botón «IA». */
+    assistant?: AssistantTopic
+    /** Los filtros puestos, para escribir la pregunta. Nunca una dirección. */
+    assistantFilters?: readonly string[]
   }>(),
-  { filtersLabel: 'Filtros', phoneOnly: false }
+  {
+    filtersLabel: 'Filtros',
+    phoneOnly: false,
+    assistant: undefined,
+    assistantFilters: () => [],
+  }
 )
 const emit = defineEmits<{ open: []; 'update:sort': [value: string] }>()
 
@@ -118,6 +137,22 @@ const sortLabel = computed(() => {
 .car-toolbar__count {
   /* El espacio del template lo come el compilador y quedaba "Filtros(1)". */
   margin-left: 4px;
+}
+.car-toolbar__assistant {
+  flex: none;
+  padding-inline: 12px;
+  letter-spacing: 0;
+}
+/* A 320 px con filtros puestos, los tres rótulos no entran: «IA» y el orden quedan sin su ícono. */
+@media (max-width: 379px) {
+  .car-toolbar__assistant {
+    min-width: 44px;
+    padding-inline: 0;
+  }
+  .car-toolbar__sort :deep(.v-btn__content > .v-icon),
+  .car-toolbar__assistant :deep(.v-btn__prepend) {
+    display: none;
+  }
 }
 .car-toolbar__sort {
   /* Empuja el orden contra el borde derecho; los filtros quedan bajo el pulgar. */

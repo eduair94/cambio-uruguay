@@ -19,8 +19,12 @@
   lead's measure.
 -->
 <template>
-  <header class="page-head" :class="[`page-head--${align}`]">
-    <!-- On the eyebrow's line: a head that uses it has an eyebrow. -->
+  <header
+    class="page-head"
+    :class="[`page-head--${align}`, { 'page-head--share-title': $slots.share && !eyebrow }]"
+  >
+    <!-- On the eyebrow's line, or on the title's when there is no eyebrow: the title then leaves it
+         room on a phone (the button covered «¿Chevrolet Onix o Hyundai HB20?»). -->
     <div v-if="$slots.share" class="page-head__share"><slot name="share" /></div>
     <VChip v-if="eyebrow" class="page-head__eyebrow" color="primary" size="small" variant="tonal">
       <VIcon v-if="icon" start size="small">{{ icon }}</VIcon>
@@ -112,6 +116,14 @@ withDefaults(
   align-self: stretch;
 }
 
+@media (max-width: 959px) {
+  .page-head--share-title .page-head__title {
+    padding-inline-end: 52px;
+  }
+  .page-head--share-title.page-head--center .page-head__title {
+    padding-inline-start: 52px;
+  }
+}
 @media (min-width: 960px) {
   .page-head {
     padding-top: var(--cu-space-4);

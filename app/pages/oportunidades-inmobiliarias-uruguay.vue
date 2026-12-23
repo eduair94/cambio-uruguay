@@ -102,9 +102,17 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
             :aria-expanded="filtersOpen"
             data-testid="opportunity-filter-trigger"
             @click="openFilters"
-            >{{ t('filters')
-            }}<span v-if="filterChips.length"> ({{ filterChips.length }})</span></VBtn
+            >{{
+              filterChips.length ? `${t('filters')} (${filterChips.length})` : t('filters')
+            }}</VBtn
           >
+          <!-- La IA a la vista en la barra; la tarjeta va después de la primera oportunidad. -->
+          <AssistantCta
+            v-if="smAndDown"
+            :topic="assistantTopic"
+            :filters="filterChips.map(chip => chip.label)"
+            compact
+          />
           <VBtn
             v-if="smAndDown"
             icon="mdi-share-variant-outline"
@@ -128,22 +136,15 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
             :compact="smAndDown"
           />
         </div>
-        <div
-          v-if="filterChips.length"
+        <DirectoryFilterChips
           class="opportunities__chips"
-          :aria-label="t('activeFilters')"
-        >
-          <VChip
-            v-for="chip in filterChips"
-            :key="chip.key"
-            closable
-            variant="tonal"
-            color="link"
-            :close-label="t('remove', { name: chip.label })"
-            @click:close="removeFilter(chip.key)"
-            >{{ chip.label }}</VChip
-          ><VBtn variant="text" @click="clearFilters">{{ t('clearFilters') }}</VBtn>
-        </div>
+          :chips="filterChips"
+          :group-label="t('activeFilters')"
+          :clear-label="t('clearFilters')"
+          :remove-label="name => t('remove', { name })"
+          @remove="chip => removeFilter(chip.key)"
+          @clear="clearFilters"
+        />
         <section
           id="opportunity-results"
           ref="resultsElement"
@@ -239,10 +240,14 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
             :label="t('searching')"
           >
             <div ref="resultsList" class="opportunities__list">
+              <!-- En el celular va después de la primera vivienda: arriba empujaba su comparación
+                   fuera de la primera pantalla (cinco e2e de property-opportunities). -->
+              <AssistantCta v-if="items.length" :topic="assistantTopic" class="cu-feed-aside" />
               <FeedEdge :feed="feed" edge="top" />
               <template v-for="(item, index) in feed.items" :key="item.subject.id">
                 <FeedAd :index="index" :feed="feed" />
                 <OpportunityCard
+                  :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
                   :item="item"
                   :signal="query.signal"
                   :stale="data?.stale"
@@ -288,15 +293,7 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
               </nav>
             </template>
           </FeedControls>
-          <!--
-            Después de los resultados: arriba empujaba la comparación de la primera tarjeta fuera de
-            la primera pantalla en el celular (cinco e2e de property-opportunities), como en el
-            directorio de alquileres.
-          -->
-          <AssistantCta
-            :topic="query.operation === 'sale' ? 'oportunidadesVenta' : 'oportunidadesAlquiler'"
-            class="mt-6"
-          />
+          <AssistantCta v-if="!items.length" :topic="assistantTopic" class="mt-6" />
         </section>
         <section id="opportunity-method" class="opportunities__method">
           <h2>{{ t('method') }}</h2>
@@ -522,6 +519,9 @@ type FilterKey =
   | 'confidence'
   | 'signal'
   | 'evidence'
+const assistantTopic = computed(() =>
+  query.value.operation === 'sale' ? 'oportunidadesVenta' : 'oportunidadesAlquiler'
+)
 const filterChips = computed(() => {
   const q = query.value
   const chips: { key: FilterKey; label: string }[] = []
@@ -754,7 +754,8 @@ useHead(() => ({
   gap: 0 20px;
   margin-top: 8px;
 }
-.opportunities a {
+/* Un botón que es enlace conserva su color: «IA» salía azul sobre azul. */
+.opportunities a:where(:not(.v-btn)) {
   color: rgb(var(--v-theme-link));
 }
 .opportunities__intro-links a {
@@ -827,20 +828,7 @@ useHead(() => ({
   margin-left: auto;
 }
 .opportunities__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 18px;
-}
-.opportunities__chips :deep(.v-chip) {
-  min-height: 44px;
-  height: auto;
-  white-space: normal;
-}
-.opportunities__chips :deep(.v-chip__close) {
-  min-width: 44px;
-  min-height: 44px;
-  justify-content: center;
+  margin: 0 0 16px;
 }
 .opportunities__toolbar {
   display: flex;
@@ -1022,6 +1010,7 @@ useHead(() => ({
     border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   }
   .opportunities__controls :deep(.v-btn) {
+    text-transform: none;
     height: 44px;
     min-height: 44px;
     letter-spacing: 0;
@@ -1031,23 +1020,7 @@ useHead(() => ({
     flex: 0 0 44px;
   }
   .opportunities__chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
     margin-bottom: 8px;
-    scrollbar-width: thin;
-  }
-  .opportunities__chips :deep(.v-chip) {
-    height: 44px;
-    max-width: none;
-    flex: none;
-  }
-  .opportunities__chips :deep(.v-chip__content) {
-    white-space: nowrap;
-  }
-  .opportunities__chips > .v-btn {
-    min-height: 44px;
-    flex: none;
   }
   .opportunities__share {
     margin-left: 0;

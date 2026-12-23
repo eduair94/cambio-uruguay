@@ -1,62 +1,93 @@
 <!--
-  Los filtros puestos de un directorio, con su cruz y «Limpiar filtros»: alquileres y ventas.
-  En el teléfono las fichas parten en renglones (una fila que se desliza escondía filtros) y miden
-  36 px, con la cruz en un cuadrado de 36 y 8 px entre renglones: cada cruz queda a 44 px de la de
-  arriba y de la de abajo. Con más de cuatro filtros muestra tres y «+N más»: cinco filtros ocupaban
-  208 px antes del primer aviso (alquileres a 400 px, 22/12/2026). El plegado es CSS y no
-  `useDisplay`, así el servidor y el navegador dibujan lo mismo.
+  Los filtros puestos de un directorio, con su cruz y «Limpiar filtros». La usan todos.
+
+  En el teléfono, con dos o más, son UN renglón de texto («Montevideo · Apartamento · 1+ dormitorios»)
+  que al tocarlo despliega las fichas: cinco filtros ocupaban 208 px antes del primer aviso y, partidos
+  en dos renglones con un «+2», todavía 92 (alquileres a 400 px, 22/12/2026). InfoCasas y Mercado Libre
+  tampoco ponen fichas sobre la lista: dejan el número en el botón de filtros. Con uno solo se ve la
+  ficha, que ocupa lo mismo y se quita con un toque.
+
+  Desplegadas miden 36 px, con la cruz en un cuadrado de 36 y 8 px entre renglones: cada cruz queda a
+  44 px de la de arriba y de la de abajo. No se deslizan: una fila deslizable escondía filtros. El
+  plegado es CSS y no `useDisplay`, así el servidor y el navegador dibujan lo mismo.
 -->
 <template>
-  <div class="filter-chips" :class="{ 'is-folded': folded }" role="group" :aria-label="groupLabel">
-    <VChip
-      v-for="(chip, index) in chips"
-      :key="chip.key"
-      closable
-      variant="tonal"
-      color="primary"
-      :class="{ 'filter-chips__extra': index >= FOLDED }"
-      :close-label="removeLabel(chip.label)"
-      :translate="chip.verbatim ? 'no' : undefined"
-      @click:close="emit('remove', chip)"
-      >{{ chip.label }}</VChip
-    >
+  <div
+    v-if="chips.length"
+    class="filter-chips"
+    :class="{ 'is-folded': folds && !open }"
+    role="group"
+    :aria-label="groupLabel"
+    data-testid="active-filters"
+  >
     <VBtn
-      v-if="folded"
+      v-if="folds"
       variant="text"
-      size="small"
-      class="filter-chips__more"
-      aria-expanded="false"
-      :aria-label="moreLabel(chips.length - FOLDED)"
-      data-testid="filter-chips-more"
-      @click="open = true"
-      >+{{ chips.length - FOLDED }}</VBtn
+      color="link"
+      class="filter-chips__summary"
+      :append-icon="open ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+      :aria-expanded="open"
+      :aria-controls="listId"
+      data-testid="active-filters-summary"
+      @click="open = !open"
     >
-    <VBtn variant="text" size="small" @click="emit('clear')">{{ clearLabel }}</VBtn>
+      <!-- Desplegadas, las fichas de abajo ya dicen cuáles son. -->
+      <span :class="{ 'd-sr-only': !open }">{{ groupLabel }}</span>
+      <span
+        v-for="chip in open ? [] : chips"
+        :key="chip.key"
+        class="filter-chips__name"
+        :translate="chip.verbatim ? 'no' : undefined"
+        >{{ chip.label }}</span
+      >
+    </VBtn>
+    <div :id="listId" class="filter-chips__list">
+      <VChip
+        v-for="chip in chips"
+        :key="chip.key"
+        closable
+        variant="tonal"
+        color="primary"
+        :close-label="removeLabel(chip.label)"
+        :translate="chip.verbatim ? 'no' : undefined"
+        @click:close="emit('remove', chip)"
+        >{{ chip.label }}</VChip
+      >
+      <VBtn variant="text" size="small" data-testid="active-filters-clear" @click="emit('clear')">{{
+        clearLabel
+      }}</VBtn>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts" generic="Chip extends { key: string; label: string; verbatim?: boolean }">
-/** Fichas a la vista en el teléfono cuando hay más de las que entran en dos renglones. */
-const FOLDED = 3
-const FOLD_FROM = 5
-
-const props = defineProps<{
-  chips: ReadonlyArray<Chip>
-  /** Nombre del grupo para el lector de pantalla («Filtros aplicados»). */
-  groupLabel: string
-  clearLabel: string
-  removeLabel: (name: string) => string
-  /** Nombre accesible de «+2»: «Ver 2 filtros más». */
-  moreLabel: (n: number) => string
-}>()
+const props = withDefaults(
+  defineProps<{
+    chips: ReadonlyArray<Chip>
+    /** Nombre del grupo para el lector de pantalla. */
+    groupLabel?: string
+    clearLabel?: string
+    removeLabel?: (name: string) => string
+  }>(),
+  {
+    groupLabel: 'Filtros aplicados',
+    clearLabel: 'Limpiar filtros',
+    removeLabel: (name: string) => `Quitar ${name}`,
+  }
+)
 const emit = defineEmits<{ remove: [chip: Chip]; clear: [] }>()
 
+const listId = useId()
 const open = ref(false)
-const folded = computed(() => !open.value && props.chips.length >= FOLD_FROM)
+const folds = computed(() => props.chips.length > 1)
 </script>
 
 <style scoped>
 .filter-chips {
+  min-width: 0;
+  margin-bottom: 12px;
+}
+.filter-chips__list {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -71,19 +102,42 @@ const folded = computed(() => !open.value && props.chips.length >= FOLD_FROM)
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.filter-chips > .v-btn {
+.filter-chips :deep(.v-btn) {
   text-transform: none;
   letter-spacing: normal;
 }
-.filter-chips__more {
+.filter-chips__summary {
   display: none;
 }
+.filter-chips__name + .filter-chips__name::before {
+  content: ' · ';
+}
 @media (max-width: 959px) {
-  .filter-chips.is-folded > .filter-chips__extra {
+  .filter-chips.is-folded > .filter-chips__list {
     display: none;
   }
-  .filter-chips__more {
-    display: inline-grid;
+  /* 44 de alto para el dedo en un renglón que ocupa 24: el sobrante se monta sobre el aire. */
+  .filter-chips > .filter-chips__summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, max-content) auto;
+    justify-content: start;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    margin-block: -10px;
+    padding-inline: 0;
+    font-size: var(--cu-font-meta);
+    font-weight: 500;
+  }
+  .filter-chips__summary :deep(.v-btn__content) {
+    display: block;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .filter-chips__summary + .filter-chips__list {
+    margin-top: 12px;
   }
   .filter-chips :deep(.v-chip) {
     flex: 0 1 auto;
@@ -108,8 +162,8 @@ const folded = computed(() => !open.value && props.chips.length >= FOLD_FROM)
     min-height: 36px;
     margin-inline: 0;
   }
-  /* 44 de alto para el dedo, montados sobre los 8 px de aire: el renglón sigue midiendo 36. */
-  .filter-chips > .v-btn {
+  /* También 44, montados sobre los 8 px entre renglones: el renglón sigue midiendo 36. */
+  .filter-chips__list > .v-btn {
     flex: none;
     min-width: 44px;
     min-height: 44px;

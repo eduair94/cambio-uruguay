@@ -1191,7 +1191,7 @@ const BUSY_SEARCH =
   '&refLat=-34.906&refLng=-56.192&refLabel=Plaza+Independencia&sort=distancia'
 for (const width of [360, 400])
   for (const [state, query, limit] of [
-    ['busy', BUSY_SEARCH, 500],
+    ['busy', BUSY_SEARCH, 460],
     ['plain', '', 400],
   ] as const)
     for (const theme of ['light', 'dark'] as const)
@@ -1210,11 +1210,18 @@ for (const width of [360, 400])
         await expect(ask).toHaveAttribute('href', /asistente-ia\?/)
         await reachable(page.getByTestId('rental-mobile-filters-trigger'))
         if (query) {
-          // Five filters: three chips and «+2», which shows the rest.
-          await expect(
-            page.locator('.rentals-chips .v-chip').filter({ visible: true })
-          ).toHaveCount(3)
-          await expect(page.getByTestId('filter-chips-more')).toHaveText('+2')
+          // Five filters: one line of text that opens the chips.
+          const chips = page.locator('.rentals-chips .v-chip').filter({ visible: true })
+          const summary = page.getByTestId('active-filters-summary')
+          await expect(chips).toHaveCount(0)
+          await expect(summary).toContainText('Montevideo')
+          await expect(summary).toContainText('Apartamento')
+          await reachable(summary)
+          await summary.click()
+          await expect(chips).toHaveCount(5)
+          await page.screenshot({ path: info.outputPath(`open-${state}-${width}-${theme}.png`) })
+          await summary.click()
+          await expect(chips).toHaveCount(0)
           const reference = page.getByTestId('rental-reference')
           await expect(reference).toContainText('Plaza Independencia')
           expect((await reference.boundingBox())!.height).toBeLessThanOrEqual(64)

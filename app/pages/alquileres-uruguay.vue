@@ -129,13 +129,11 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           </VMenu>
         </div>
         <DirectoryFilterChips
-          v-if="filterChips.length"
           class="rentals-chips"
           :chips="filterChips"
           :group-label="t('activeFilters')"
           :clear-label="t('reset')"
           :remove-label="name => t('remove', { name })"
-          :more-label="n => t('moreFilters', { n })"
           @remove="chip => removeFilter(chip.keys)"
           @clear="clearFilters"
         />
@@ -486,7 +484,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                  después del primero en el teléfono, donde arriba sacaba el primer precio de pantalla. -->
               <div
                 v-if="quickFilters.length"
-                class="rentals-quick"
+                class="rentals-quick cu-feed-aside"
                 role="group"
                 :aria-label="t('quickFilters')"
                 data-testid="rental-quick-filters"
@@ -507,10 +505,10 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                 v-if="items.length"
                 topic="alquiler"
                 :filters="filterChips.map(chip => chip.label)"
-                class="rentals-assistant"
+                class="cu-feed-aside"
               />
               <FeedEdge :feed="feed" edge="top" />
-              <!-- `--lead` y no `:first-of-type`: con "cargar más al bajar", el primer aviso del DOM
+              <!-- `cu-feed-lead` y no `:first-of-type`: con "cargar más al bajar", el primer aviso del DOM
                  cambia cada vez que una página sale de la ventana y la fila de atajos saltaría. -->
               <!-- Un aviso oculto (modo repaso) deja un elemento vacío en su lugar: la ventana de
                  «cargar más al bajar» cuenta un elemento por aviso (composables/useInfiniteFeed.ts). -->
@@ -519,7 +517,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                 <div v-if="hidden.has(property.key)" class="d-none" aria-hidden="true" />
                 <RentalsListingCard
                   v-else
-                  :class="{ 'rental-card--lead': index === 0 && feed.atStart }"
+                  :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
                   :data-rental-key="property.key"
                   :property="property"
                   :layout="layout"
@@ -2057,13 +2055,7 @@ watch(
   margin: 8px 0 12px;
 }
 /* Fila de la grilla de avisos a todo el ancho, siempre la primera en escritorio. */
-.rentals-assistant {
-  grid-column: 1 / -1;
-  order: -1;
-}
 .rentals-quick {
-  grid-column: 1 / -1;
-  order: -1;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -2472,11 +2464,6 @@ watch(
 /* Teléfono: los atajos van después del primer aviso (una sola fila que se desliza): a 320×640 el
    primer precio quedaba a 15 px del borde. Desde 600 hay dos columnas y el aviso solo en su fila
    dejaría un hueco al lado, así que ahí los atajos vuelven arriba, como en la computadora. */
-@media (max-width: 599px) {
-  .rentals-grid > article.rental-card--lead {
-    order: -2;
-  }
-}
 /* Tableta: con la foto a lo ancho, una columna de 900 px daba fotos de 670 px de alto. */
 @media (min-width: 600px) and (max-width: 959px) {
   .rentals-grid {

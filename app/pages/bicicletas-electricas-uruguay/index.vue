@@ -134,20 +134,13 @@
         hide-list
         hide-category
         vertical="movilidad"
+        assistant="bicicletas"
         anchor-id="movilidad-resultados"
         class="movilidad-directorio"
         @update="dirUpdate"
         @remove="dirRemove"
         @clear="dirClear"
-      >
-        <template #before-results>
-          <AssistantCta
-            topic="bicicletas"
-            :filters="dirChips.map(chip => chip.label)"
-            class="mb-4"
-          />
-        </template>
-      </EquiparDirectorio>
+      />
     </section>
 
     <!-- ── Qué esperar de cada tipo ──────────────────────────────────────── -->

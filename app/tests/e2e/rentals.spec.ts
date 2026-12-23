@@ -349,19 +349,20 @@ async function revealFilterGroup(field: Locator) {
 
 /**
  * The applied filters above the results: 36px chips with 8px between rows, so each removal target
- * sits 44px from the one above and below (DirectoryFilterChips). Five or more fold to three.
+ * sits 44px from the one above and below (DirectoryFilterChips). Two or more fold into one line of text
+ * that opens them.
  */
 async function expectAppliedChipTargets(page: Page) {
   const buttons = page.locator('.rentals-chips .v-chip__close')
   await page.evaluate(() => window.scrollTo(0, 0))
   const total = await buttons.count()
   expect(total).toBeGreaterThan(0)
-  if (total >= 5) {
-    await expect(buttons.filter({ visible: true })).toHaveCount(3)
-    const more = page.getByTestId('filter-chips-more')
-    await expect(more).toHaveText(`+${total - 3}`)
-    await more.click()
-    await expect(more).toHaveCount(0)
+  if (total > 1) {
+    await expect(buttons.filter({ visible: true })).toHaveCount(0)
+    const summary = page.getByTestId('active-filters-summary')
+    expect((await summary.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await summary.click()
+    await expect(summary).toHaveAttribute('aria-expanded', 'true')
   }
   await expect(buttons.filter({ visible: true })).toHaveCount(total)
   const boxes = []

@@ -114,8 +114,6 @@ describe('where the call lives', () => {
     ['pages/equipar-casa-uruguay/index.vue', 'equipar'],
     ['pages/celulares-uruguay/index.vue', 'celulares'],
     ['pages/sillas-escritorio-uruguay/index.vue', 'sillas'],
-    ['pages/monopatines-electricos-uruguay/index.vue', 'monopatines'],
-    ['pages/bicicletas-electricas-uruguay/index.vue', 'bicicletas'],
     ['pages/precios-de-supermercado-uruguay.vue', 'super'],
   ]
 
@@ -123,6 +121,30 @@ describe('where the call lives', () => {
     const source = read(file)
     expect(source).toMatch(/<AssistantCta\b/)
     expect(source).toMatch(new RegExp(`topic="${topic}"|'${topic}'`))
+  })
+
+  // These pages hand their topic to the shared directory, which draws the card and the bar button.
+  it.each([
+    ['pages/monopatines-electricos-uruguay/index.vue', 'monopatines'],
+    ['pages/bicicletas-electricas-uruguay/index.vue', 'bicicletas'],
+  ])('%s hands its topic to the shared directory', (file, topic) => {
+    expect(read(file)).toMatch(new RegExp(`<EquiparDirectorio\\b[\\s\\S]*?\\sassistant="${topic}"`))
+    const directory = read('components/equipar/Directorio.vue')
+    expect(directory).toMatch(/<AssistantCta\s[^>]*class="cu-feed-aside"/)
+  })
+
+  it.each([
+    'pages/autos-usados-uruguay/index.vue',
+    'pages/motos-usadas-uruguay/index.vue',
+    'pages/computadoras-usadas-uruguay/index.vue',
+    'pages/oportunidades-autos-usados-uruguay.vue',
+    'pages/oportunidades-computadoras-usadas-uruguay.vue',
+    'components/equipar/Directorio.vue',
+  ])('%s offers it in the phone bar and inside the listings, never before the first', file => {
+    const source = read(file)
+    expect(source).toMatch(/<DirectoryToolbar\b[\s\S]*?\s:?assistant="/)
+    expect(source).toContain('class="cu-feed-aside"')
+    expect(source).toContain("'cu-feed-lead': index === 0 && feed.atStart")
   })
 
   it('the rental call carries the filter chips and never the reference address', () => {
@@ -142,7 +164,7 @@ describe('where the call lives', () => {
       source.indexOf('<DirectoryFilterChips')
     )
     expect(bar).toMatch(/<AssistantCta\b[\s\S]*?\scompact\s/)
-    const card = source.indexOf('class="rentals-assistant"')
+    const card = source.search(/<AssistantCta\s(?:(?!\/>)[\s\S])*cu-feed-aside/)
     expect(card).toBeGreaterThan(source.indexOf('data-testid="rental-results-grid"'))
     expect(card).toBeLessThan(source.indexOf('<RentalsListingCard'))
   })
