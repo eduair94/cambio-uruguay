@@ -26,6 +26,8 @@
  *
  * 7) High contrast (forced colors): a pressed toggle keeps looking pressed.
  *
+ * 8) A VRow of cards: on a phone its cards stand closer than the blocks of the page.
+ *
  * Remove this file when adopting MD3 elevations/typography (follow-up).
  */
 
@@ -667,4 +669,20 @@
   :where([aria-pressed='true'], .v-chip--selected) :where(*) {
     color: inherit;
   }
+}
+
+/*
+ * 8) Vuetify 4 gives a VRow 24px of gutter at every width, so on a phone, where the columns stack, the
+ * cards stood as far apart as two blocks of the page (owner, 2026-12-23: 89 rows in 110 pages). Only a
+ * row whose columns hold nothing but cards, or a link around one: columns of text, of fields or of a
+ * whole panel keep Vuetify's air, and `dense` keeps its 8px. `:where` so that a page may still set its
+ * own gutter.
+ */
+:where(
+  .v-row--density-default:has(> .v-col > .v-card, > .v-col > a > .v-card):not(
+      :has(> .v-col > :not(.v-card, a))
+    )
+) {
+  --v-col-gap-x: var(--cu-card-gap);
+  --v-col-gap-y: var(--cu-card-gap);
 }

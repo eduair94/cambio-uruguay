@@ -3523,6 +3523,11 @@ useSeoMeta({
     --v-col-gap-y: 8px;
   }
 
+  /* Two panels without a frame here, each with its own title: blocks, not cards of a row. */
+  .best-rates-grid {
+    --v-col-gap-y: var(--cu-block-gap);
+  }
+
   /* The home's own grids (houses, steps, guides, links, features): 12 px between stacked cards
      instead of 24, and the head row 16 px above them instead of 56. */
   .home-container > section:not(.hero-section) .v-row {

@@ -468,7 +468,9 @@ carry no vertical margin. Reserved ad height is not blank space and is never cut
 2026-12-22 over 46 pages at 390px: 136 blank bands of 48px or more, nearly all of them two or three
 owners adding up (share row's padding + its margin + the ad's; page padding + last margin + the
 tail's 40). A fixed bottom bar carries `cu-bottom-bar`, and the footer, not the middle of the page,
-makes room for it. `app/tests/unit/verticalRhythm.test.ts` reads the source.
+makes room for it. Cards are closer than blocks: a `<VRow>` whose columns hold only cards takes
+`--cu-card-gap` (12px on a phone, 16 from 600, 24 from 960) by itself, never a gutter written on the
+page. `app/tests/unit/verticalRhythm.test.ts` reads the source.
 
 **The Eyebrow Belongs To Its Title Rule.** The centred head that opens an index page — a chip, the
 `h1`, a lead — is one group, and on a phone it spends its height on content. Measured at 390px on

@@ -67,6 +67,21 @@ describe('vertical rhythm', () => {
     expect(values('--cu-block-gap')).toEqual([24, 32])
   })
 
+  // Vuetify 4 gives a `<VRow>` 24 px of gutter at every width: 89 rows of cards in 110 pages stood on a
+  // phone as far apart as two blocks of the page, over the 16 px a card has inside (2026-12-23).
+  it('stacks the cards of a row closer than the blocks of the page', () => {
+    const tokens = withoutComments(read('assets/css/tokens.css'))
+    const cardGap = [...tokens.matchAll(/--cu-card-gap: (\d+)px/g)].map(m => Number(m[1]))
+    expect(cardGap).toEqual([12, 16, 24])
+
+    const sheet = withoutComments(read('assets/css/legacy-vuetify.css'))
+    const body = sheet.match(
+      /:where\(\s*\.v-row--density-default:has\(> \.v-col > \.v-card, > \.v-col > a > \.v-card\)[^{]*\{([^}]*)\}/
+    )?.[1]
+    expect(body).toContain('--v-col-gap-x: var(--cu-card-gap);')
+    expect(body).toContain('--v-col-gap-y: var(--cu-card-gap);')
+  })
+
   it('lets the layout own the bottom of the page', () => {
     const layout = withoutComments(read('layouts/default.vue'))
     expect(layout).toMatch(
