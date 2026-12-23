@@ -600,6 +600,10 @@ Medido el 2026-09-18 sobre 18.796 avisos vigentes, y estas tres cifras explican 
 
 Reglas, todas en `classes/autos/risk.ts` y `riskAnalyze.ts`:
 
+- **Nombrar al SUCIVE no es tener deuda** (22/12/2026). La palabra sola contaba como deuda: 71 de los 82
+  avisos guardados que la nombran salían con «Deuda, prenda o embargo», casi todos por decir «SUCIVE al
+  día», «saldo a favor» o el «valor estimado de la patente» de una automotora. Ahora hace falta que el
+  vendedor hable de una deuda, un convenio o un atraso: quedan 11, todos con deuda.
 - **El que afirma es el vendedor.** Se publica su frase, nunca una conclusión nuestra. Para poder citar
   sin desalinear los índices existe `foldOffsets` (baja acentos y mayúsculas sin mover un carácter).
 - **Lo negado no cuenta.** "Sin deuda" y "nunca chocado" son argumentos de venta. De 43 coincidencias

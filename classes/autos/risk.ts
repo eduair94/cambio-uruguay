@@ -37,12 +37,16 @@ export const RISK_RULES: readonly RiskRule[] = [
   {
     category: "deuda", severity: "alta",
     // An amount is required for the generic "debe"/"deuda de": "deuda" alone is almost always part of
-    // "libre de deuda". "Deuda de SUCIVE" and "prenda" name themselves and need no amount.
+    // "libre de deuda". "Deuda de SUCIVE" names itself and needs no amount.
+    // SUCIVE alone is the vehicle tax office, not a debt: until 2026-12-22 the bare word counted, and 71
+    // of the 82 adverts that named it were published as "Deuda, prenda o embargo" — nearly all of them
+    // saying "SUCIVE al día", "saldo a favor en SUCIVE" or the dealer's "valor estimado de la patente".
+    // "USD 6000 + SUCIVE USD 2500" is a price plus a debt (the "+" folds to a space).
     // A bare "prenda" is a dealer's financing paperwork ("costo de certificados, prenda y títulos") and
     // "crédito prendario" a loan they offer: only a car that HAS a lien counts.
     // Fines: "impagable" is how one seller explained a 38 % discount (ml-MLU700970425); `impagas?\b`
     // stopped at "impaga|ble". "Tiene/con/debe multas" is a disclosure; "sin multas" stays negated.
-    source: "\\b(sucive|prendad[oa]s?|(?:tiene|esta con|bajo) (?:una )?prenda|prenda (?:vigente|pendiente|a cancelar|sin cancelar)|empeñad[oa]s?|embargad[oa]s?|patente atrasada|patentes atrasadas|multas? (?:impag(?:as?|ables?)|pendientes?|sin pagar|por pagar|a pagar|atrasad[oa]s?|vencid[oa]s?)|(?:con|tiene|debe) (?:algunas? |unas? |varias? )?multas?|con deudas?|tiene (?:una |alguna )?deudas?|deudas? (?:total )?(?:de )?(?:u?\\$s?\\s?)?[1-9]\\w*|debe (?:u?\\$s?\\s?)?[1-9]\\w*)\\b",
+    source: "\\b((?:deudas?|convenios?|debe|adeuda|atrasos?)(?: [\\w$]+(?:[.,]\\w+)*){0,5} (?:en|de|del|con|ante) (?:el |la )?sucive|deudas? (?:total )?sucive|sucive (?:atrasad[oa]|impag[oa]|vencid[oa]|pendiente|con deudas?)|usd [\\d.]+ sucive usd|prendad[oa]s?|(?:tiene|esta con|bajo) (?:una )?prenda|prenda (?:vigente|pendiente|a cancelar|sin cancelar)|empeñad[oa]s?|embargad[oa]s?|patente atrasada|patentes atrasadas|multas? (?:impag(?:as?|ables?)|pendientes?|sin pagar|por pagar|a pagar|atrasad[oa]s?|vencid[oa]s?)|(?:con|tiene|debe) (?:algunas? |unas? |varias? )?multas?|con deudas?|tiene (?:una |alguna )?deudas?|deudas? (?:total )?(?:de )?(?:u?\\$s?\\s?)?[1-9]\\w*|debe (?:u?\\$s?\\s?)?[1-9]\\w*)\\b",
   },
   {
     category: "papeles", severity: "alta",
