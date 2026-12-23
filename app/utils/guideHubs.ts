@@ -703,6 +703,12 @@ export const guideHubs: readonly GuideHub[] = [
         description: 'Alternativas de alojamiento para estudiantes y cuánto cuestan.',
         to: '/pensiones-estudiantiles-uruguay',
       },
+      {
+        label: 'Registro de alquiler turístico',
+        description:
+          'Si alquilás por Airbnb o Booking: qué servicio te obliga a registrarte, el trámite, el plazo y la multa.',
+        to: '/registro-alquiler-turistico-uruguay',
+      },
     ],
     terms: ['ipc', 'unidad-reajustable', 'ui', 'inflacion'],
     relatedHubs: ['comprar-vivienda-uruguay', 'deudas-y-credito-uruguay'],

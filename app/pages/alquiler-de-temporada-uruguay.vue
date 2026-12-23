@@ -91,12 +91,12 @@
             </VTable>
             <VAlert type="info" variant="tonal" density="comfortable">
               <p class="text-body-2 temporada-alert">
-                <strong>El reglamento ya está firmado.</strong> El Poder Ejecutivo firmó el
-                {{ decreeSignedDisplay }} el decreto que reglamenta la Ley 20.352. Rige desde que se
-                publique en el Diario Oficial, y quien ya alquila tiene desde ese día
-                <strong>{{ transitionDays }} días corridos</strong> para inscribirse sin que le
-                apliquen sanciones por no estar registrado. Pasado ese plazo, alquilar sin registro
-                está prohibido (art. 13).
+                <strong>El reglamento ya rige.</strong> El Decreto {{ decreeNumber }} salió en el
+                Diario Oficial el {{ decreeInForceDisplay }}. Quien ya alquilaba ese día tiene
+                {{ transitionDays }} días corridos, hasta el
+                <strong>{{ transitionEndsDisplay }}</strong
+                >, para inscribirse sin que le apliquen sanciones por no estar registrado. Quien
+                empieza después tiene que inscribirse antes (arts. 4 y 13).
               </p>
             </VAlert>
           </section>
@@ -117,16 +117,14 @@
               <li v-for="service in servicesOut" :key="service.id">{{ service.label }}</li>
             </ul>
             <p class="text-body-1 temporada-prose mb-4">
-              Lo que se repite en estos días —que «todo el que alquila tiene que registrarse» o que
-              el decreto trae un impuesto nuevo— no es lo que dice el texto: quien sólo entrega la
-              llave y limpia al final queda afuera, y ninguno de sus 17 artículos crea un tributo.
-              Dejar sábanas y toallas, en cambio, ya es un servicio adicional.
+              Dejar sábanas, entonces, ya te hace entrar; entregar la llave y limpiar al final, no.
+              Cómo es el trámite, qué hacer con cada huésped y un verificador para tu caso están en
+              <NuxtLink :to="localePath('/registro-alquiler-turistico-uruguay')" class="cu-link">
+                registro de alquileres turísticos</NuxtLink
+              >.
             </p>
 
-            <h3 class="text-h6 font-weight-bold mb-3">El trámite y lo que viene después</h3>
-            <StepList :steps="decreeSteps" />
-
-            <h3 class="text-h6 font-weight-bold mt-6 mb-3">La multa</h3>
+            <h3 class="text-h6 font-weight-bold mb-3">La multa</h3>
             <p class="text-body-1 temporada-prose mb-0">
               El decreto (art. 11) remite a las sanciones de la Ley 19.253, la ley de turismo:
               advertencia, amonestación y una multa de hasta <strong>{{ maxFineText }}</strong
@@ -196,8 +194,8 @@ import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
 import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
 import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import {
-  SEASONAL_DECREE_SIGNED_AT,
-  SEASONAL_DECREE_STEPS,
+  SEASONAL_DECREE_IN_FORCE_AT,
+  SEASONAL_DECREE_NUMBER,
   SEASONAL_DUTIES,
   SEASONAL_EVICTION_DAYS,
   SEASONAL_FAQ,
@@ -209,6 +207,7 @@ import {
   SEASONAL_SERVICES_OUT,
   SEASONAL_SOURCES,
   SEASONAL_TRANSITION_DAYS,
+  SEASONAL_TRANSITION_ENDS_AT,
   SEASONAL_UNPUBLISHED,
   SEASONAL_VERIFIED_AT,
 } from '~/utils/seasonalRental'
@@ -224,7 +223,7 @@ const maxDays = SEASONAL_MAX_DAYS
 const evictionDays = SEASONAL_EVICTION_DAYS
 const servicesIn = SEASONAL_SERVICES_IN
 const servicesOut = SEASONAL_SERVICES_OUT
-const decreeSteps = SEASONAL_DECREE_STEPS
+const decreeNumber = SEASONAL_DECREE_NUMBER
 const transitionDays = SEASONAL_TRANSITION_DAYS
 const maxFineText = SEASONAL_MAX_FINE_TEXT
 
@@ -237,7 +236,8 @@ const displayDate = (iso: string): string =>
   })
 
 const verifiedDisplay = displayDate(SEASONAL_VERIFIED_AT)
-const decreeSignedDisplay = displayDate(SEASONAL_DECREE_SIGNED_AT)
+const decreeInForceDisplay = displayDate(SEASONAL_DECREE_IN_FORCE_AT)
+const transitionEndsDisplay = displayDate(SEASONAL_TRANSITION_ENDS_AT)
 
 const canonicalUrl = `https://cambio-uruguay.com${SEASONAL_PATH}`
 

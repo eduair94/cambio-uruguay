@@ -81,6 +81,17 @@ export const DESTINATIONS: readonly Destination[] = Object.freeze([
     ],
   },
   {
+    path: "/registro-alquiler-turistico-uruguay",
+    title: "Registro de alquiler turístico",
+    family: "alquileres",
+    describe:
+      "Quién tiene que inscribirse en el Ministerio de Turismo para alquilar por Airbnb o Booking (Decreto 338/026): qué servicio obliga, trámite, plazo y multa.",
+    patterns: [
+      /\b(airbnb|booking|alquiler(es)? turisticos?|vivienda turistica)\b.{0,60}\b(registr\w*|ley|decreto|multas?|mintur|ministerio de turismo|legal)\b/,
+      /\b(registr\w*|ley|decreto|multas?|mintur|ministerio de turismo)\b.{0,60}\b(airbnb|booking|alquiler(es)? turisticos?|vivienda turistica)\b/,
+    ],
+  },
+  {
     path: "/primer-alquiler-uruguay",
     title: "Tu primer alquiler",
     family: "alquileres",
