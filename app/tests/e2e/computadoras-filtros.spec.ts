@@ -5,6 +5,7 @@ import type {
   ComputerPublicListing,
   ComputerPublicMeta,
 } from '../../utils/computadorasPublic'
+import { expectSteadyToggle } from './support/controlBox'
 import { pickOption } from './support/vuetifySelect'
 
 // The filter panel of /computadoras-usadas-uruguay in a real browser, with real Vuetify controls:
@@ -356,9 +357,69 @@ test('on a phone the panel takes several options without widening the screen', a
   await expect(page).toHaveURL(/marcaEquipo=HP(?:,|%2C)Lenovo/)
   await expect(page.locator('#pc-resultados')).toContainText('4 avisos')
   await expect(page.getByTestId('active-filters')).toContainText('Notebook o PC de escritorio')
+  await expectSteadyToggle(
+    page.getByTestId('active-filters-summary'),
+    page.getByTestId('car-filters-trigger'),
+    page.getByTestId('active-filters')
+  )
   await expectNoSidewaysScroll(page)
   await shot(page, 'phone-results')
 })
+
+// The alert popup is drawn over the quick view but is not its child: with no scrim (a phone), Vuetify
+// took any tap inside it for a tap outside the quick view and closed both (2026-12-23).
+for (const width of [360, 1280]) {
+  test(`closing the alert popup leaves the quick view open at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await openDirectory(page)
+    await page
+      .locator('.pc-card__title')
+      .getByRole('link', { name: 'Notebook HP 14 pulgadas' })
+      .click()
+    const view = page.getByTestId('quick-view-price')
+    await expect(view).toBeVisible()
+    const watch = page.getByTestId('watch-sale')
+    const popup = page.locator('.rental-alert-dialog')
+
+    // A block of the column like its neighbours, not loose text between two boxes.
+    await watch.scrollIntoViewIfNeeded()
+    const own = (await watch.boundingBox())!
+    const facts = (await page.locator('.quick-view .facts-grid').boundingBox())!
+    expect(Math.abs(own.x - facts.x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(own.width - facts.width)).toBeLessThanOrEqual(1)
+    await expect(watch).toHaveCSS('text-transform', 'none')
+    await shot(page, `watch-sale-${width}`)
+
+    // Vuetify closes a turn after the tap: wait before believing it stayed.
+    const stays = async () => {
+      await page.waitForTimeout(700)
+      await expect(view).toBeVisible()
+    }
+    await watch.click()
+    await expect(popup).toBeVisible()
+    await popup.locator('h3').first().click()
+    await stays()
+    await expect(popup).toBeVisible()
+    await popup.getByRole('button', { name: 'Cerrar', exact: true }).click()
+    await expect(popup).toBeHidden()
+    await stays()
+
+    await watch.click()
+    await expect(popup).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(popup).toBeHidden()
+    await stays()
+
+    // Back takes one popup at a time, and Escape still closes the quick view itself.
+    await watch.click()
+    await expect(popup).toBeVisible()
+    await page.goBack()
+    await expect(popup).toBeHidden()
+    await stays()
+    await page.keyboard.press('Escape')
+    await expect(view).toHaveCount(0)
+  })
+}
 
 // «WhatsApp o llamar» (components/directory/AdvertPhone.vue): only on the advert whose seller wrote a
 // phone, and the number is asked for only when the button is pressed. Invented number.

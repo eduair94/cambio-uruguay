@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { RentalOffer, RentalProperty, RentalsResponse } from '../../utils/rentals'
 import { familiaNavParaRuta, familiaNavTotal } from '../../utils/familiaNav'
+import { expectSteadyToggle } from './support/controlBox'
 import { siteBarsSettled } from './support/siteBars'
 
 // The section bar's own source: its links are the siblings minus the current page, plus the groups.
@@ -1244,7 +1245,11 @@ for (const width of [360, 400])
           await expect(summary).toContainText('Montevideo')
           await expect(summary).toContainText('Apartamento')
           await reachable(summary)
-          await summary.click()
+          await expectSteadyToggle(
+            summary,
+            page.getByTestId('rental-mobile-filters-trigger'),
+            page.locator('.rentals-chips')
+          )
           await expect(chips).toHaveCount(5)
           await page.screenshot({ path: info.outputPath(`open-${state}-${width}-${theme}.png`) })
           await summary.click()

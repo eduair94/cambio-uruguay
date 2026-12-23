@@ -7,7 +7,7 @@
   <li class="history-row" :class="{ 'history-row--current': current }">
     <VBtn
       variant="text"
-      class="history-row__open cu-btn-flush"
+      class="history-row__open"
       :aria-label="openLabel"
       :aria-current="current ? 'true' : undefined"
       :disabled="disabled"
@@ -57,14 +57,16 @@ const emit = defineEmits<{ open: []; remove: [] }>()
 .history-row:last-child {
   border-bottom: 0;
 }
-/* The text starts on the vertical of the popup's title: `cu-btn-flush`, which keeps the button's air. */
+/* The text starts on the vertical of the popup's title, and the box pokes out 8px of it: with
+   `cu-btn-flush` (16px) the box touched the edge of the popup. */
 .history-row__open {
   flex: 1 1 auto;
   justify-content: flex-start;
   min-width: 0;
   height: auto;
   min-height: 56px;
-  padding-block: 8px;
+  margin-inline-start: -8px;
+  padding: 8px;
   text-align: start;
   text-transform: none;
   letter-spacing: normal;

@@ -467,6 +467,17 @@
   --cu-btn-pad: 24px;
 }
 
+/* On a touch screen `:hover` stays on the last thing tapped, so Vuetify's hover box stayed painted
+ * around a text button until the next tap: a shape nobody asked for, 16px out of the column with
+ * `cu-btn-flush`. The ripple already answers the tap. An active button, an open menu and the
+ * keyboard focus keep their own box. */
+@media (hover: none) {
+  .v-btn:hover:not(:focus-visible, .v-btn--active, [aria-haspopup='menu'][aria-expanded='true'])
+    > .v-btn__overlay {
+    opacity: 0;
+  }
+}
+
 /* ───────────────────────────────────────────────────────────────────────────
  * 5) Breadcrumbs — Vuetify's VBreadcrumbs defaults, measured in production on
  * 2026-11-20, failed three ways on every page that opens with crumbs:

@@ -31,17 +31,24 @@
     vez (sin velo ni fundido sobre la lista), la foto deja lugar para el título y el precio
     (`--gallery-height`), y lo que llega después (los avisos sobre el aviso, el resto de las fotos)
     no corre lo que ya se estaba leyendo.
+
+    `persistent` va con el `scrim` apagado: sin velo, para Vuetify todo toque fuera de su caja la
+    cierra, también uno dentro de un popup abierto encima que no es hijo suyo. Tocar cualquier parte
+    de «Avisarme si se vende» cerraba también la ficha (23/12/2026). Escape la sigue cerrando.
   -->
   <VDialog
     :model-value="open"
     :fullscreen="compact || expanded"
     :max-width="compact || expanded ? undefined : deckMode ? 520 : 1280"
     :scrim="!compact"
+    :persistent="compact"
+    :no-click-animation="compact"
     :transition="compact ? false : 'quick-view-transition'"
     class="quick-view-dialog"
     :close-on-back="false"
     :aria-labelledby="titleId"
     data-testid="quick-view"
+    @keydown.esc="onEscape"
     @update:model-value="syncOpen"
   >
     <div
@@ -923,6 +930,10 @@ const positionLabel = computed(() => {
 function syncOpen(value: boolean) {
   if (value !== props.open) emit('update:open', value)
 }
+/** Con `persistent` Vuetify no la cierra; avisa sólo si es el popup de más arriba. */
+function onEscape() {
+  if (compact.value) emit('update:open', false)
+}
 
 // En el primer aviso o en el último, la flecha que se acaba de usar se deshabilita: el foco se
 // pasa a la otra, que si no caía al body y el teclado quedaba fuera del diálogo.
@@ -1054,8 +1065,9 @@ watch(listingId, () => {
   color: rgb(var(--v-theme-on-surface));
   font-variant-numeric: tabular-nums;
 }
-/* Los botones dicen su palabra como se escribe, sin mayúsculas: se leen mejor. */
-.quick-view .v-btn {
+/* Los botones dicen su palabra como se escribe, sin mayúsculas: se leen mejor. `:deep` porque los de
+   cada bloque (repuestos, «Avisarme si se vende») son de otro componente y seguían en mayúsculas. */
+.quick-view :deep(.v-btn) {
   text-transform: none;
   letter-spacing: normal;
 }
@@ -1167,6 +1179,7 @@ watch(listingId, () => {
   margin-top: 4px;
   font-size: 0.8rem;
   font-weight: 400;
+  line-height: 1.45;
   letter-spacing: 0;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
@@ -1178,14 +1191,15 @@ watch(listingId, () => {
   display: grid;
   gap: 4px;
 }
+/* Los mismos tamaños que los bloques de abajo (cars/FigureBlock.vue). */
 .quick-view__seller-title {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--cu-font-list);
   font-weight: 700;
 }
 .quick-view__seller-text {
   margin: 0;
-  font-size: var(--cu-font-secondary);
+  font-size: var(--cu-font-list);
   line-height: 1.55;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -1200,6 +1214,13 @@ watch(listingId, () => {
 .quick-view__seller-more {
   justify-self: start;
   min-height: 44px;
+}
+/* El teléfono del vendedor es un bloque más: el aire lo pone la columna y su título mide lo mismo. */
+.quick-view__body :deep(.contact-reveal) {
+  margin-top: 0;
+}
+.quick-view__body :deep(.contact-reveal__title) {
+  font-size: var(--cu-font-list);
 }
 /* En escritorio cada botón mide su texto («Ver en Mercado Libre» partía en dos renglones). */
 .quick-view__actions {

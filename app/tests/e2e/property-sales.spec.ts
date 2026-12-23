@@ -7,6 +7,7 @@ import {
   type PropertySalesQuery,
   type PropertySalesResponse,
 } from '../../utils/propertySales'
+import { expectSteadyToggle } from './support/controlBox'
 import { siteBarsSettled } from './support/siteBars'
 
 // With `TABLE_AUDIT_SHOTS=1` (the `shots` input of the e2e workflow) the rent lens is also
@@ -778,7 +779,8 @@ for (const width of [320, 390])
     // On a phone they are one line of text until it is opened (DirectoryFilterChips).
     await expect(chips.locator('.v-chip').first()).toBeHidden()
     expect((await chips.boundingBox())!.height).toBeLessThanOrEqual(44)
-    await chips.getByTestId('active-filters-summary').click()
+    const summary = chips.getByTestId('active-filters-summary')
+    await expectSteadyToggle(summary, chips, chips)
     await expect(chips.locator('.v-chip').first()).toBeVisible()
     const row = await chips.evaluate(node => {
       const box = node.getBoundingClientRect()

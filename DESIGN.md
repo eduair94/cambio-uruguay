@@ -979,6 +979,14 @@ Paths: components under `app/components/`, primitives in `app/assets/css/primiti
   `tests/unit/btnPadding.test.ts` fails on a text button with less than 8px (labels centred in equal
   columns are listed there, with the reason); `app/scripts/btn-overflow-audit.mjs` measures it on a
   live page as `FLUSH`.
+- **Box:** aligning the label is half of it; the box has to be right too, and a text button only shows
+  it when touched. A button that opens or closes something is a box of the column: full width, always
+  visible (`--cu-panel-fill`, `--cu-panel-stroke`), the arrow at the end, so the tap changes neither
+  its width nor its place, whatever it says inside (`directory/FilterChips`). `cu-btn-flush` is for a
+  lone short label. Between framed blocks, an action is framed too («Avisarme si se vende»). On a
+  touch screen the hover box is off (`legacy-vuetify.css`): it stayed painted after the tap. Checked by
+  `tests/unit/controlBox.test.ts` and, on the page, `expectSteadyToggle`
+  (`tests/e2e/support/controlBox.ts`): neighbours and before/after the tap, never the label alone.
 - **Disabled:** a filled button that is off is neutral (12% ink fill, 60% ink label), never a pale
   Action Blue. One that is loading keeps its colour. Defined once in `legacy-vuetify.css`.
 - **Options (segmented control):** `<VBtnToggle color="primary" class="cu-btn-grid">`: one 1px frame at
@@ -1261,7 +1269,10 @@ comparison, the facts grid, then whatever the directory adds. On a phone the pri
 without scrolling: the photo is 4:3 only while it leaves 184px for title and price
 (`--gallery-height`, in `cqh` of the scroll area), there is no thumbnail strip, and nothing that
 arrives after opening may render above the price. It opens in one frame there, with no scrim or
-fade over the list. Groups are separated by space, the
+fade over the list; a dialog without a scrim is `persistent`, or Vuetify closes it with any tap in a
+popup opened over it. Its blocks share one text scale: 14px for block titles and text (set by
+`cars/FigureBlock`, never inherited from the page), 12.8px notes, 12px labels, 16px a highlighted
+fact, 20px the block's figure (`carBlocksType.test.ts`). Groups are separated by space, the
 facts grid is the only box, and the step to the full page is always visible in the foot. A
 directory adds content through the slot, never a second scroll or a card inside the dialog.
 Its photos are `directory/Gallery`, the same piece the full pages of a car, a motorbike and a

@@ -40,7 +40,7 @@ const rows = computed(() => carModelFactRows(props.facts))
 }
 .car-facts dd {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--cu-font-list);
   font-weight: 700;
 }
 .car-facts__note {

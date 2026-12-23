@@ -67,7 +67,7 @@ const labels = computed(() =>
 <style scoped>
 .car-consumption__value {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--cu-font-title);
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
