@@ -1473,18 +1473,27 @@ defineOgImageComponent('Cambio', {
 }
 
 @media (max-width: 600px) {
-  .analytics-hero__board > div {
-    padding: 11px 9px;
+  /* One row per figure: three columns of 67px broke «Instituciones» in the middle of the word. */
+  .analytics-hero__board {
+    grid-template-columns: 1fr;
   }
 
-  .analytics-hero__board span {
-    font-size: var(--cu-font-label);
-    letter-spacing: 0.06em;
+  .analytics-hero__board > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 14px;
+  }
+
+  .analytics-hero__board > div + div {
+    border-inline-start: 0;
+    border-block-start: 1px solid rgba(184, 243, 230, 0.18);
   }
 
   .analytics-hero__board strong {
-    overflow: visible;
-    font-size: 0.75rem;
+    margin-top: 0;
+    text-align: end;
     white-space: normal;
   }
 

@@ -41,7 +41,7 @@
             <span>{{ t('eyebrow') }}</span>
             <span class="own-video__length">· {{ ownVideoLength(shown.seconds) }}</span>
           </p>
-          <component :is="headingTag" :id="headingId" class="own-video__hook">
+          <component :is="headingTag" :id="headingId" class="cu-block-title own-video__hook">
             {{ shown.hook }}
           </component>
           <p class="own-video__summary cu-ink-soft">{{ shown.summary }}</p>
@@ -214,9 +214,6 @@ function onLink(linkKind: 'channel' | 'page') {
 
 .own-video__hook {
   margin: 0;
-  font-size: var(--cu-font-lead);
-  font-weight: 700;
-  line-height: 1.3;
   text-wrap: balance;
 }
 
@@ -242,10 +239,6 @@ function onLink(linkKind: 'channel' | 'page') {
     grid-template-columns: 104px minmax(0, 1fr);
     align-items: center;
     gap: 18px;
-  }
-
-  .own-video__hook {
-    font-size: var(--cu-font-lead);
   }
 }
 

@@ -27,7 +27,7 @@ const KINDS = ['h1', 'h2', 'size'] as const
 
 // The steps of tokens.css, the fluid ones of the titles included (a headline figure may use them).
 const tokens = new Set(
-  [...read('assets/css/tokens.css').matchAll(/--cu-font-[\w-]+:\s*([^;]+);/g)].map(m => m[1]!)
+  [...read('assets/css/tokens.css').matchAll(/--cu-font-[\w-]+:([^;]+);/g)].map(m => m[1]!.trim())
 )
 
 const TITLE = {

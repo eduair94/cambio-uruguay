@@ -55,7 +55,7 @@ history.replaceState.
     />
 
     <section id="explorar" class="ua-block ua-explorer" aria-labelledby="ua-explorar-title">
-      <h2 id="ua-explorar-title" class="ua-section-title cu-section-title">
+      <h2 id="ua-explorar-title" class="ua-section-title cu-section-title mb-4">
         Todas las apps, por categoría
       </h2>
       <UsefulAppsCategoryNav :tabs="tabLinks" :current="state.tab" @select="selectTab" />

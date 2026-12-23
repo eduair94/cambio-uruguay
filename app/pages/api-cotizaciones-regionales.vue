@@ -103,7 +103,7 @@
 
     <!-- 2. Endpoints -->
     <section class="cu-gap-below" aria-labelledby="endpoints">
-      <h2 id="endpoints" class="cu-section-title section-heading mb-1">Los ocho endpoints</h2>
+      <h2 id="endpoints" class="cu-section-title section-heading mb-3">Los ocho endpoints</h2>
       <p class="section-lead text-body-2 mb-4">
         Todos son <strong>GET</strong>, públicos, sin autenticación, sobre HTTPS y con CORS abierto.
         Base: <code>{{ API_BASE }}</code>
@@ -157,7 +157,7 @@
 
     <!-- 3. Ejemplo vivo -->
     <section class="cu-gap-below" aria-labelledby="ejemplo">
-      <h2 id="ejemplo" class="cu-section-title section-heading mb-1">
+      <h2 id="ejemplo" class="cu-section-title section-heading mb-3">
         Una respuesta de verdad, de hace un rato
       </h2>
       <p class="section-lead text-body-2 mb-4">
@@ -204,7 +204,7 @@
 
     <!-- 4. Series -->
     <section class="cu-gap-below" aria-labelledby="series">
-      <h2 id="series" class="cu-section-title section-heading mb-1">
+      <h2 id="series" class="cu-section-title section-heading mb-3">
         Qué historia hay, y desde cuándo
       </h2>
       <p class="section-lead text-body-2 mb-4">
@@ -243,7 +243,7 @@
 
     <!-- 5. Fuentes -->
     <section class="cu-gap-below" aria-labelledby="fuentes">
-      <h2 id="fuentes" class="cu-section-title section-heading mb-1">
+      <h2 id="fuentes" class="cu-section-title section-heading mb-3">
         Las fuentes, y a quién citar
       </h2>
       <p class="section-lead text-body-2 mb-4">

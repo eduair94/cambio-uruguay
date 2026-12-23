@@ -380,7 +380,7 @@
 
     <!-- Preguntas -->
     <section class="faq mb-4" aria-labelledby="faq-h">
-      <h2 id="faq-h" class="section-title cu-section-title">Preguntas frecuentes</h2>
+      <h2 id="faq-h" class="section-title cu-section-title mb-4">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion" flat class="faq-panels">
         <VExpansionPanel v-for="f in faqs" :key="f.q">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>

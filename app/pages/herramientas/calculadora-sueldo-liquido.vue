@@ -173,7 +173,7 @@
         </div>
         <div class="slip-row">
           <span>Sueldo nominal</span>
-          <span class="slip-rate">—</span>
+          <span class="slip-rate slip-rate--none">—</span>
           <span class="slip-amt">{{ formatUYU(r.nominal) }}</span>
         </div>
         <div class="slip-row slip-row--neg">
@@ -198,12 +198,12 @@
         </div>
         <div class="slip-row slip-row--neg">
           <span>IRPF retenido</span>
-          <span class="slip-rate">—</span>
+          <span class="slip-rate slip-rate--none">—</span>
           <span class="slip-amt">−{{ formatUYU(r.irpf.tax) }}</span>
         </div>
         <div class="slip-row slip-row--total">
           <span>Sueldo líquido</span>
-          <span class="slip-rate" />
+          <span class="slip-rate slip-rate--none" />
           <span class="slip-amt">{{ formatUYU(r.liquido) }}</span>
         </div>
       </div>
@@ -779,6 +779,24 @@ const faq = [
   font-weight: 800;
   font-size: 1rem;
   background: rgba(var(--v-theme-primary), 0.08);
+}
+
+/* On a phone the two fixed columns left 26px for the name: the rate goes under it. */
+@media (max-width: 599px) {
+  .slip-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+  }
+  .slip-row > .slip-amt {
+    grid-area: 1 / 2;
+  }
+  .slip-row > .slip-rate {
+    grid-area: 2 / 1;
+    text-align: start;
+  }
+  .slip-row > .slip-rate--none {
+    display: none;
+  }
 }
 
 /* IRPF detail */

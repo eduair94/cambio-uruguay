@@ -51,7 +51,7 @@ hay un precio para hoy).
 
     <!-- ── Ofertas ────────────────────────────────────────────────────────── -->
     <section v-if="offerRows.length" class="detail-section" aria-labelledby="ofertas-title">
-      <h2 id="ofertas-title" class="cu-section-title">Ofertas por condición</h2>
+      <h2 id="ofertas-title" class="cu-section-title mb-4">Ofertas por condición</h2>
       <div class="table-wrap">
         <VTable class="cu-mobile-cards offers-table" density="compact">
           <thead>
