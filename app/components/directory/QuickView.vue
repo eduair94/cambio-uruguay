@@ -1145,6 +1145,9 @@ watch(listingId, () => {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  /* Lo que no declara tamaño (un aviso, un párrafo de un bloque) hereda éste y no los 16px de la
+     página, que lo dejaban más grande que el título de su propio bloque. */
+  font-size: var(--cu-font-list);
   padding: 8px 20px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;

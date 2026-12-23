@@ -41,6 +41,13 @@ describe('los bloques de un auto comparten sus tamaños de texto', () => {
     expect(sizes(frame)).toEqual(['var(--cu-font-list)'])
   })
 
+  it('el cuerpo de la vista rápida también: un aviso suelto no hereda los 16 px de la página', () => {
+    const body = /\.quick-view__body \{([^}]*)\}/.exec(
+      read('components/directory/QuickView.vue')
+    )![1]!
+    expect(sizes(body)).toEqual(['var(--cu-font-list)'])
+  })
+
   it('encuentra los bloques', () => {
     expect(blocks).toContain('components/cars/PartsForSale.vue')
     expect(blocks.length).toBeGreaterThan(6)
