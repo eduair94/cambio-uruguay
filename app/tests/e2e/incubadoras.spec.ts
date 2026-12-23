@@ -51,7 +51,7 @@ const docs: IdeaDoc[] = Object.entries(reviewed).map(([key, evaluation], index) 
     accounts: ['https://www.instagram.com/proyecto/'],
     record: [
       { label: 'Estado', value: 'Suspendido' },
-      { label: 'Año de inicio', value: String(2010 + (index % 14)) },
+      { label: 'Inicio, según el CIE', value: String(2010 + (index % 14)) },
     ],
     dossier: dossiers[key] ?? null,
     site: index % 5 ? null : { status: 'up', checkedAt: '2026-12-23' },

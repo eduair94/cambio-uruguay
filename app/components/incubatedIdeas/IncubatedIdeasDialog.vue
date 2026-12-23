@@ -49,10 +49,8 @@
             </VAlert>
             <IncubatedIdeasEvaluation :idea="detail" />
             <p class="idea-dialog__origin">
-              {{ IDEA_SOURCE[detail.source].state
-              }}<template v-if="detail.startYear"> (empezó en {{ detail.startYear }})</template>.
-              Evaluada por una IA el {{ formatIsoDay(detail.evaluatedAt) }} a partir de su ficha
-              pública.
+              {{ IDEA_SOURCE[detail.source].state }}. Evaluada por una IA el
+              {{ formatIsoDay(detail.evaluatedAt) }} a partir de su ficha pública.
             </p>
           </template>
         </div>

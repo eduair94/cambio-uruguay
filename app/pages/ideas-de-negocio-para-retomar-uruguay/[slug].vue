@@ -82,7 +82,13 @@
       intro="Contanos qué pasó o qué hay que corregir, con un enlace si lo tenés. Si preferís que no aparezca, también."
     >
       <SurfaceCard>
-        <FeedbackForm embedded lock-kind initial-kind="suggestion" anchor-id="corregir-proyecto" />
+        <FeedbackForm
+          embedded
+          lock-kind
+          initial-kind="suggestion"
+          anchor-id="corregir-proyecto"
+          :prompt="CORRECTION_PROMPT"
+        />
       </SurfaceCard>
     </PageSection>
   </ContentPage>
@@ -101,6 +107,11 @@ const slug = rawSlug.toLowerCase()
 
 // One address per project, whatever the capitals of the link.
 if (rawSlug !== slug) await navigateTo(localePath(ideaPath(slug)), { redirectCode: 301 })
+
+const CORRECTION_PROMPT = {
+  label: '¿Qué hay que corregir?',
+  placeholder: 'Ej.: el proyecto sigue activo, o cerró por otro motivo',
+}
 
 const { data: idea, error } = await useFetch<IdeaPage>(
   `/api/incubadoras/ideas/${encodeURIComponent(slug)}`,
