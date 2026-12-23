@@ -1219,7 +1219,6 @@ export const irpfDeAlquileresGuide: Guide = {
     { label: 'Declaración de IRPF', to: '/declaracion-de-irpf-uruguay' },
     { label: 'Alquiler temporario y Airbnb', to: '/guias/alquiler-temporario-uruguay' },
     { label: 'Alquiler de temporada', to: '/alquiler-de-temporada-uruguay' },
-    { label: 'Registro de alquiler turístico', to: '/registro-alquiler-turistico-uruguay' },
     {
       label: 'Calculadora de impuestos sobre inversiones',
       to: '/herramientas/calculadora-impuestos-inversiones',
