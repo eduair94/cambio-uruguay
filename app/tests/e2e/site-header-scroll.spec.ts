@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { waitForHydration } from './support/hydration'
 import { expectCatalogueResults, usePublicCatalogue } from './support/publicCatalogue'
+import { siteBarsSettled } from './support/siteBars'
 
 test.use({ serviceWorkers: 'block' })
 test.setTimeout(150_000)
@@ -53,7 +54,9 @@ test('phone: the site bar hides going down, the filters take its place, and it r
   page,
 }) => {
   await openListings(page)
-  expect(await topOf(page, HEADER)).toBe(0)
+  // Choosing the order scrolled the page: start from the top, where the bar always shows.
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect.poll(() => topOf(page, HEADER)).toBe(0)
 
   await scrollBy(page, 1600)
   await expect.poll(() => bottomOf(page, HEADER)).toBeLessThanOrEqual(0)
@@ -70,6 +73,7 @@ test('phone: opening and closing the filters leaves the bars where they were', a
   await openListings(page)
   await scrollBy(page, 1600)
   await expect.poll(() => topOf(page, FILTERS)).toBe(0)
+  await siteBarsSettled(page)
 
   await page.getByTestId('rental-mobile-filters-trigger').click()
   await page.getByTestId('rental-filters-cancel').click()

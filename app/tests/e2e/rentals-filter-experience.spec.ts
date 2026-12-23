@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { RentalOffer, RentalProperty, RentalsResponse } from '../../utils/rentals'
 import { familiaNavParaRuta, familiaNavTotal } from '../../utils/familiaNav'
+import { siteBarsSettled } from './support/siteBars'
 
 // The section bar's own source: its links are the siblings minus the current page, plus the groups.
 // A hard-coded 12 went stale the day the family grew to 15 links (2026-10-03).
@@ -908,6 +909,7 @@ test('mobile range drafts cancel without changing results; applying and Back pre
   const originalUrl = page.url()
   const initialReads = state.reads.length
   await page.evaluate(() => scrollTo(0, 1200))
+  await siteBarsSettled(page)
   const scroll = await page.evaluate(() => scrollY)
   const trigger = page.getByTestId('rental-mobile-filters-trigger')
   await reachable(trigger)

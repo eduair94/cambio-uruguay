@@ -8,6 +8,7 @@ import {
   type RentalBudgetResponse,
 } from '../../utils/rentalBudget'
 import type { RentalOffer } from '../../utils/rentals'
+import { siteBarsSettled } from './support/siteBars'
 
 const artifactRoot = fileURLToPath(new URL('../../../', import.meta.url))
 const path = '/oportunidades-inmobiliarias-uruguay'
@@ -233,6 +234,7 @@ for (const width of [320, 390]) {
     const trigger = page.getByTestId('budget-filter-trigger')
     await expect(trigger).toBeInViewport()
     expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await siteBarsSettled(page)
     const before = page.url(),
       scroll = await page.evaluate(() => scrollY),
       reads = state.reads.filter(url => url.searchParams.get('perPage') !== '1').length
