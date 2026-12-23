@@ -124,7 +124,7 @@ depende de vos.
 
     <!-- Aumento 2026 -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">Cuánto aumentó en 2026</h2>
+      <h2 class="cu-section-title mb-4">Cuánto aumentó en 2026</h2>
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <div class="floor-grid">
           <div class="floor-item">
@@ -151,7 +151,7 @@ depende de vos.
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">Lo que esta página no publica, y por qué</h2>
+      <h2 class="cu-section-title mb-4">Lo que esta página no publica, y por qué</h2>
       <VCard variant="flat" class="warn-card cu-panel pa-5">
         <p class="card-title mb-2">La tabla de tramos del cargo variable de agua</p>
         <p class="mb-3">

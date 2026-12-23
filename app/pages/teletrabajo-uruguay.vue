@@ -26,7 +26,7 @@
     </VAlert>
 
     <!-- Los cuatro números primero: son la pregunta. -->
-    <h2 class="cu-block-title mb-2">Los cuatro plazos de la ley y su decreto</h2>
+    <h2 class="cu-block-title mb-4">Los cuatro plazos de la ley y su decreto</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -139,7 +139,7 @@
       </li>
     </ul>
 
-    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink
         v-for="rel in TELETRABAJO_RELATED"

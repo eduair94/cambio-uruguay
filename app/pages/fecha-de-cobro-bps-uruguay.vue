@@ -173,7 +173,7 @@
     </VRow>
 
     <!-- Las cuatro vías -->
-    <h2 class="cu-block-title mb-2">Las cuatro vías para consultar</h2>
+    <h2 class="cu-block-title mb-4">Las cuatro vías para consultar</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -207,7 +207,7 @@
     </div>
 
     <!-- El mecanismo -->
-    <h2 class="cu-block-title mb-2">Tres reglas que no cambian</h2>
+    <h2 class="cu-block-title mb-4">Tres reglas que no cambian</h2>
     <VRow class="mb-6">
       <VCol v-for="rule in RULES" :key="rule.title" cols="12" md="4">
         <VCard variant="flat" class="cu-surface pa-4 h-100">
@@ -218,7 +218,7 @@
     </VRow>
 
     <!-- Dónde -->
-    <h2 class="cu-block-title mb-2">Dónde se cobra</h2>
+    <h2 class="cu-block-title mb-4">Dónde se cobra</h2>
     <div class="table-wrap mb-4">
       <VTable density="comfortable" class="cu-mobile-cards">
         <tbody>
@@ -267,7 +267,7 @@
       </li>
     </ul>
 
-    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/suplemento-solidario-bps')" class="cu-link">
         Suplemento solidario del BPS

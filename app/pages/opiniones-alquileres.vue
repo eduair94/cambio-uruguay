@@ -74,7 +74,7 @@
       </div>
 
       <section class="mt-8">
-        <h2 class="cu-block-title mb-2">Últimas respuestas</h2>
+        <h2 class="cu-block-title mb-4">Últimas respuestas</h2>
         <VTable density="comfortable" class="cu-mobile-cards cu-roomy">
           <thead>
             <tr>

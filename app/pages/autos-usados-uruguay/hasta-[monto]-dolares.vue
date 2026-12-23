@@ -34,7 +34,7 @@
       </header>
 
       <section v-if="data.models.length" class="mb-8">
-        <h2 class="cu-block-title mb-2">Qué modelos se compran con {{ usd }}</h2>
+        <h2 class="cu-block-title mb-4">Qué modelos se compran con {{ usd }}</h2>
         <div class="budget-table">
           <VTable class="cu-mobile-cards" density="compact">
             <caption class="text-left text-body-2 text-medium-emphasis pb-2">
@@ -104,7 +104,7 @@
       </section>
 
       <section class="mb-8">
-        <h2 class="cu-block-title mb-2">Otros presupuestos</h2>
+        <h2 class="cu-block-title mb-4">Otros presupuestos</h2>
         <div class="d-flex flex-wrap ga-2 mb-3">
           <VChip
             v-for="other in data.others"

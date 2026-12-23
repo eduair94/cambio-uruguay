@@ -292,7 +292,7 @@
 
     <!-- Refund -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">La regla que decide cuándo cobrás</h2>
+      <h2 class="cu-section-title mb-4">La regla que decide cuándo cobrás</h2>
       <VCard variant="flat" class="highlight-card cu-panel pa-5 pa-md-6">
         <p class="text-h6 font-weight-bold mb-2">
           Presentá antes del día {{ IRPF_CAMPAIGN.refundCutoffDay }}.
@@ -306,7 +306,7 @@
 
     <!-- Caso 2: sale negativo = crédito. Calendario oficial de devoluciones 2026. -->
     <section id="sale-negativo" class="cu-gap-below" aria-labelledby="sale-negativo-title">
-      <h2 id="sale-negativo-title" class="cu-section-title mb-2">
+      <h2 id="sale-negativo-title" class="cu-section-title mb-4">
         Si el IRPF sale negativo: es crédito, y así se cobra
       </h2>
       <VCard variant="flat" class="ok-card cu-panel pa-5 mb-5">

@@ -19,7 +19,7 @@
     </p>
 
     <!-- Los dos recargos primero: es la pregunta. -->
-    <h2 class="cu-block-title mb-2">Cuánto se paga</h2>
+    <h2 class="cu-block-title mb-4">Cuánto se paga</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
@@ -116,7 +116,7 @@
       </li>
     </ul>
 
-    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/teletrabajo-uruguay')" class="cu-link">
         Si teletrabajás, el exceso diario no es hora extra

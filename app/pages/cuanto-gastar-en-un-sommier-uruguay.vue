@@ -687,9 +687,6 @@ useHead(() => ({
 .sommier-section {
   margin-top: var(--cu-section-gap);
 }
-.sommier-section h2 {
-  margin: 0;
-}
 .sommier-section h3 {
   margin: 0;
   font-size: var(--cu-font-lead);

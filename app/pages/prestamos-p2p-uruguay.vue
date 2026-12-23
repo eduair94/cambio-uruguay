@@ -413,7 +413,7 @@
 
     <!-- Casos uruguayos -->
     <section id="casos" class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">Lo que sí salió mal en Uruguay</h2>
+      <h2 class="cu-section-title mb-4">Lo que sí salió mal en Uruguay</h2>
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-5" icon="mdi-tag-outline">
         <strong
           >Ninguno de estos casos fue una plataforma de préstamos entre personas inscripta.</strong

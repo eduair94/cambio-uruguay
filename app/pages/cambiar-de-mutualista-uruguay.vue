@@ -268,7 +268,7 @@
 
     <!-- Obligatoriedad -->
     <section id="es-obligatorio" class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">¿Es obligatorio el FONASA?</h2>
+      <h2 class="cu-section-title mb-4">¿Es obligatorio el FONASA?</h2>
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-5">
         <p class="mb-2">{{ FONASA_MANDATORY_RULE }}</p>
         <p class="mb-0">{{ FONASA_RATE_RULE }}</p>

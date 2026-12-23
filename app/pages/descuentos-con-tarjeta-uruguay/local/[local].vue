@@ -45,7 +45,7 @@
       <!-- Dónde queda. El catálogo publica el punto, no la dirección: la dirección es la que Google
            ubica en ese punto, y la página lo dice. -->
       <section class="mb-8" aria-labelledby="location-where-title">
-        <h2 id="location-where-title" class="cu-block-title mb-2">Dónde queda</h2>
+        <h2 id="location-where-title" class="cu-block-title mb-4">Dónde queda</h2>
         <div class="d-flex flex-wrap align-center ga-3 mb-3">
           <div class="text-body-1">
             <VIcon icon="mdi-map-marker-outline" size="small" class="mr-1" aria-hidden="true" />
@@ -127,7 +127,7 @@
 
       <LocationDetailNearby :items="detail.nearby" class="mb-8" />
 
-      <h2 class="cu-block-title mb-2">Seguir buscando</h2>
+      <h2 class="cu-block-title mb-4">Seguir buscando</h2>
       <div class="d-flex flex-wrap ga-3 mb-6">
         <NuxtLink v-if="brandHref" :to="brandHref" class="cu-link">
           Todos los locales de {{ detail.brandName }}

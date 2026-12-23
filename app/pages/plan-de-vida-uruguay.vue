@@ -303,7 +303,7 @@
 
     <!-- De dónde salen las tasas -->
     <section class="mb-8">
-      <h2 class="cu-section-title mb-2">De dónde sale cada tasa</h2>
+      <h2 class="cu-section-title mb-4">De dónde sale cada tasa</h2>
       <div class="table-scroll">
         <VTable density="comfortable" class="cu-mobile-cards">
           <thead>

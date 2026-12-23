@@ -144,7 +144,7 @@
 
     <!-- Los que no tienen ficha -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">
+      <h2 class="cu-section-title mb-4">
         Los {{ CAR_TRANSFER_NO_FICHA.length }} departamentos sin ficha en el catálogo nacional
       </h2>
       <VCard class="unpublished-card cu-surface pa-5" variant="flat">

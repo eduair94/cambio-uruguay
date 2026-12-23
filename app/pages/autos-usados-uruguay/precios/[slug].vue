@@ -64,7 +64,7 @@
       </header>
 
       <section v-if="data.market.years.length" class="mb-8">
-        <h2 class="cu-block-title mb-2">Precio por año</h2>
+        <h2 class="cu-block-title mb-4">Precio por año</h2>
         <CarsMarketTable
           :rows="data.market.years"
           :year-to="yearDirectoryLink"
@@ -73,7 +73,7 @@
       </section>
 
       <section v-if="data.market.patentes?.length" class="mb-8">
-        <h2 class="cu-block-title mb-2">Patente del {{ name }} por año</h2>
+        <h2 class="cu-block-title mb-4">Patente del {{ name }} por año</h2>
         <CarsPatenteTable :years="data.market.patentes" />
       </section>
 
@@ -91,7 +91,7 @@
       />
 
       <section v-if="data.market.rows.length" class="mb-8">
-        <h2 class="cu-block-title mb-2">Precio por año y versión</h2>
+        <h2 class="cu-block-title mb-4">Precio por año y versión</h2>
         <CarsMarketTable
           :rows="data.market.rows"
           :year-to="yearDirectoryLink"
@@ -115,7 +115,7 @@
       </section>
 
       <section v-if="data.market.guide.length" class="mb-8">
-        <h2 class="cu-block-title mb-2">Guía de precios de Mercado Libre</h2>
+        <h2 class="cu-block-title mb-4">Guía de precios de Mercado Libre</h2>
         <CarsGuideTable :rows="data.market.guide" :updated-at="data.market.guideUpdatedAt" />
       </section>
 

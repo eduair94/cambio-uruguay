@@ -584,7 +584,7 @@
 
     <section class="cu-gap-below" aria-labelledby="contrato-title">
       <p class="step-kicker">Paso 7</p>
-      <h2 id="contrato-title" class="section-heading cu-section-title mb-2">
+      <h2 id="contrato-title" class="section-heading cu-section-title mb-4">
         No firmes hasta poder explicar cada cláusula
       </h2>
       <VRow class="mt-3">

@@ -177,7 +177,7 @@
     </VRow>
 
     <section id="avisos" class="cu-gap-below smn-avisos" aria-labelledby="smn-avisos-titulo">
-      <h2 id="smn-avisos-titulo" class="cu-section-title mb-1">
+      <h2 id="smn-avisos-titulo" class="cu-section-title mb-4">
         Los avisos que entran: {{ forma.titulo }}
       </h2>
       <VAlert v-if="error" type="info" variant="outlined" class="my-4">

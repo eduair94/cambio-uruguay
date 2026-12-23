@@ -81,7 +81,7 @@
 
     <!-- En efectivo -->
     <section class="cu-gap-below">
-      <h2 class="cu-block-title mb-2">Tarifas en efectivo</h2>
+      <h2 class="cu-block-title mb-4">Tarifas en efectivo</h2>
       <VTable density="comfortable" class="cu-mobile-cards data-table mb-3">
         <thead>
           <tr>
@@ -294,7 +294,7 @@
 
     <!-- Lo que no está -->
     <section class="cu-gap-below">
-      <h2 class="cu-block-title mb-2">Lo que acá no vas a encontrar</h2>
+      <h2 class="cu-block-title mb-4">Lo que acá no vas a encontrar</h2>
       <VCard variant="flat" class="gap-card pa-4 pa-md-5">
         <div class="d-flex align-start">
           <VIcon icon="mdi-alert-circle-outline" color="warning" class="mr-3 mt-1" />

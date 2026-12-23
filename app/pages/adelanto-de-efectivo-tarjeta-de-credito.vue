@@ -264,7 +264,7 @@
 
     <!-- ── The three layers ── -->
     <section class="mb-6">
-      <h2 class="cu-section-title section-title">Cómo se arma el costo real</h2>
+      <h2 class="cu-section-title">Cómo se arma el costo real</h2>
       <p class="section-lead">
         Nadie te cobra “el adelanto”. Te cobran tres cosas separadas que aparecen en renglones
         distintos del estado de cuenta, y la primera —la única que la gente mira— suele ser cero.
@@ -285,7 +285,7 @@
 
     <!-- ── Issuer table ── -->
     <section id="emisores" class="mb-6">
-      <h2 class="cu-section-title section-title">Qué publica cada emisor</h2>
+      <h2 class="cu-section-title">Qué publica cada emisor</h2>
       <p class="section-lead">
         Una fila por emisor, con lo que dice su propio documento y la fecha que ese documento
         declara. Donde no publican, dice “no publicado” — no estimamos.
@@ -417,7 +417,7 @@
 
     <!-- ── The 10.000 UI cliff ── -->
     <section class="mb-6">
-      <h2 class="cu-section-title section-title">El escalón de las 10.000 UI</h2>
+      <h2 class="cu-section-title">El escalón de las 10.000 UI</h2>
       <VCard variant="tonal" color="warning" class="pa-4 pa-sm-5 cliff-card">
         <p class="text-body-1 mb-3">
           La rareza más cara del sistema uruguayo, y la que explica por qué “tasa máxima permitida”
@@ -471,9 +471,7 @@
 
     <!-- ── Crypto route ── -->
     <section id="cripto" class="mb-6">
-      <h2 class="cu-section-title section-title">
-        ¿Y comprar cripto con la tarjeta y venderla en Binance?
-      </h2>
+      <h2 class="cu-section-title">¿Y comprar cripto con la tarjeta y venderla en Binance?</h2>
       <p class="section-lead">
         Es la pregunta que sigue naturalmente, y la respuesta depende de una sola cosa que
         <strong>vos no controlás</strong>: si tu emisor marca la compra como quasi-cash.
@@ -706,7 +704,7 @@
 
     <!-- ── Alternatives ── -->
     <section class="mb-6">
-      <h2 class="cu-section-title section-title">Qué sale más barato</h2>
+      <h2 class="cu-section-title">Qué sale más barato</h2>
       <p class="section-lead">
         Todas las tasas de abajo están publicadas sin IVA, igual que las de los emisores, así que se
         comparan de frente.
@@ -751,7 +749,7 @@
 
     <!-- ── Pros / cons ── -->
     <section class="mb-6">
-      <h2 class="cu-section-title section-title">Pros y contras, sin adornos</h2>
+      <h2 class="cu-section-title">Pros y contras, sin adornos</h2>
       <VRow dense>
         <VCol cols="12" md="6">
           <VCard variant="tonal" color="success" class="pa-4 h-100">
@@ -780,7 +778,7 @@
 
     <!-- ── FAQ ── -->
     <section id="faq" class="mb-6">
-      <h2 class="cu-section-title section-title">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="(f, i) in faqs" :key="i">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
@@ -810,7 +808,7 @@
 
     <!-- ── Sources ── -->
     <section class="mb-4">
-      <h2 class="cu-section-title section-title">Fuentes</h2>
+      <h2 class="cu-section-title">Fuentes</h2>
       <VCard variant="flat" class="table-card pa-4">
         <ol class="sources-list">
           <li v-for="(s, i) in ADVANCE_SOURCES" :key="i">
@@ -1249,9 +1247,6 @@ function fmtDate(iso: string): string {
 }
 
 /* Sections */
-.section-title {
-  margin-bottom: 0.4rem;
-}
 .section-lead {
   color: rgba(var(--v-theme-on-surface), 0.72);
   line-height: 1.6;

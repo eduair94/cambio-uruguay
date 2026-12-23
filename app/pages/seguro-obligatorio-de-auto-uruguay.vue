@@ -122,7 +122,7 @@
     </section>
 
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">Los dos plazos que corren</h2>
+      <h2 class="cu-section-title mb-4">Los dos plazos que corren</h2>
       <VTable density="default" class="cu-mobile-cards soa-table">
         <thead>
           <tr>

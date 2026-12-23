@@ -22,7 +22,7 @@
     </p>
 
     <section class="mb-8" aria-labelledby="por-departamento">
-      <h2 id="por-departamento" class="cu-block-title mb-2">
+      <h2 id="por-departamento" class="cu-block-title mb-4">
         Cuándo vence, qué descuento hay y dónde se paga, por departamento
       </h2>
       <RowList class="mb-2">
@@ -225,7 +225,7 @@
 
     <!-- Cómo se paga -->
     <section class="cu-gap-below">
-      <h2 class="cu-block-title mb-2">En cuántas cuotas y dónde se paga</h2>
+      <h2 class="cu-block-title mb-4">En cuántas cuotas y dónde se paga</h2>
       <VTable density="compact" class="cu-mobile-cards data-table mb-3">
         <thead>
           <tr>

@@ -203,7 +203,7 @@
 
     <!-- IVA -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">El detalle que casi todos calculan mal</h2>
+      <h2 class="cu-section-title mb-4">El detalle que casi todos calculan mal</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6">
         <p class="mb-2">
           La Ley 19.210 le saca {{ IVA_DEBITO_PUNTOS }} puntos de IVA a las compras con débito o

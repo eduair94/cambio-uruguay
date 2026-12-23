@@ -763,7 +763,7 @@
 
     <!-- ── 6. Qué hacer ──────────────────────────────────────────────────── -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">Si te acaban de hacer una oferta así</h2>
+      <h2 class="cu-section-title mb-4">Si te acaban de hacer una oferta así</h2>
       <StepList>
         <StepListItem v-for="(q, i) in QUE_HACER" :key="q.titulo" :n="i + 1" :title="q.titulo">
           <p class="mb-0 text-medium-emphasis">{{ q.detalle }}</p>

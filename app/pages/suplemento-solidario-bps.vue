@@ -132,7 +132,7 @@
     </StepList>
 
     <!-- Referencias 2026 -->
-    <h2 class="cu-block-title mb-2">Referencias 2026</h2>
+    <h2 class="cu-block-title mb-4">Referencias 2026</h2>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
         <tbody>
@@ -170,7 +170,7 @@
       </li>
     </ul>
 
-    <h2 class="cu-block-title mb-2">Seguir leyendo</h2>
+    <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
       <NuxtLink :to="localePath('/cuando-me-puedo-jubilar-uruguay')" class="cu-link">
         Cuándo me puedo jubilar

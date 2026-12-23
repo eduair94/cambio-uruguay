@@ -142,7 +142,7 @@
 
     <!-- Abusive clauses -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">La letra chica que no vale</h2>
+      <h2 class="cu-section-title mb-4">La letra chica que no vale</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <p class="mb-0">{{ ABUSIVE_CLAUSE_RULE }}</p>
       </VCard>

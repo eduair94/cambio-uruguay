@@ -408,7 +408,7 @@
     <!-- Best-for picks. Computed over whatever slice is on screen, so after
          filtering by department the picks answer "best here", not "best in the
          country". Off-market quotes are never crowned. -->
-    <h2 class="cu-block-title mt-6 mb-2">{{ c.bestForTitle }}</h2>
+    <h2 class="cu-block-title mt-6 mb-4">{{ c.bestForTitle }}</h2>
     <VRow dense class="mb-2">
       <VCol v-for="pick in bestPicks" :key="pick.label" cols="12" sm="6" md="3">
         <VCard class="casas-pick pa-4 h-100" variant="flat" :data-testid="`casas-pick-${pick.id}`">
@@ -580,7 +580,7 @@
     <!-- Department index: one link per department, so every /dolar/<dept> page
          is reachable from here instead of only from the sitemap. -->
     <VCard v-if="departmentLinks.length" variant="flat" class="casas-section mt-4 pa-5">
-      <h2 class="cu-block-title mb-2">{{ c.deptFilterLabel }}</h2>
+      <h2 class="cu-block-title mb-4">{{ c.deptFilterLabel }}</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
           v-for="d in departmentLinks"
