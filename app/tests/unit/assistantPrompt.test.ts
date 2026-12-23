@@ -130,7 +130,7 @@ describe('where the call lives', () => {
   ])('%s hands its topic to the shared directory', (file, topic) => {
     expect(read(file)).toMatch(new RegExp(`<EquiparDirectorio\\b[\\s\\S]*?\\sassistant="${topic}"`))
     const directory = read('components/equipar/Directorio.vue')
-    expect(directory).toMatch(/<AssistantCta\b[^>]*class="cu-feed-aside"/)
+    expect(directory).toMatch(/<AssistantCta\s[^>]*class="cu-feed-aside"/)
   })
 
   it.each([
@@ -164,7 +164,7 @@ describe('where the call lives', () => {
       source.indexOf('<DirectoryFilterChips')
     )
     expect(bar).toMatch(/<AssistantCta\b[\s\S]*?\scompact\s/)
-    const card = source.search(/<AssistantCta\b(?:(?!\/>)[\s\S])*cu-feed-aside/)
+    const card = source.search(/<AssistantCta\s(?:(?!\/>)[\s\S])*cu-feed-aside/)
     expect(card).toBeGreaterThan(source.indexOf('data-testid="rental-results-grid"'))
     expect(card).toBeLessThan(source.indexOf('<RentalsListingCard'))
   })
