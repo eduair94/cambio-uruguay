@@ -48,8 +48,9 @@
 
     <PageSection id="multa" title="Qué pasa si no lo hacés">
       <p>
-        Pasado el plazo, alquilar sin registro queda prohibido (art. 13). El decreto manda aplicar
-        las sanciones de la ley de turismo: advertencia, amonestación y una multa de hasta
+        Si te toca, alojar sin estar inscripto está prohibido (art. 13); a quien ya alquilaba no se
+        lo sanciona por eso hasta que venza el plazo. Las sanciones son las de la ley de turismo:
+        advertencia, amonestación y una multa de hasta
         <strong>{{ SEASONAL_MAX_FINE_TEXT }}</strong
         ><template v-if="finePesos">, unos $ {{ finePesos }} al valor de hoy</template>, que puede
         llegar al doble si reincidís. Tienen que ser proporcionales y graduales, y la clausura o la

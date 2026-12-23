@@ -70,8 +70,7 @@
               Alquilar por temporada y ofrecer hospedaje no son lo mismo. La Ley 20.352 alcanza al
               «hospedaje transitorio, en condiciones de inmediata ocupación en el que se ofrezcan
               uno o más servicios en forma onerosa», y a eso le llama
-              <strong>inmuebles de uso turístico</strong>. Son cinco obligaciones y ninguna depende
-              de cuántos días dure la estadía.
+              <strong>inmuebles de uso turístico</strong>. Son cinco obligaciones.
             </p>
             <VTable class="temporada-table cu-mobile-cards mb-4" density="comfortable">
               <thead>
