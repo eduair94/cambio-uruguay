@@ -1,0 +1,56 @@
+{
+  "slug": "wings-of-endless",
+  "status": "published",
+  "name": "Wings of Endless",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "2666610"
+  },
+  "category": "juegos",
+  "genre": "rol",
+  "summary": "Rol de acción y plataformas en pixel art: un cazarrecompensas y su búho parlante descubren una guerra que se creía terminada.",
+  "tagline": "rol de acción con un búho que habla",
+  "howItWorks": [
+    {
+      "title": "Explorá",
+      "text": "Desiertos, pantanos, bosques y nieve."
+    },
+    {
+      "title": "Cambiá de héroe",
+      "text": "Son tres y se alternan con un botón en plena pelea."
+    },
+    {
+      "title": "Prepará pociones",
+      "text": "Mezclás ingredientes para crear objetos."
+    }
+  ],
+  "features": [
+    "Tres héroes intercambiables",
+    "Misiones secundarias y acertijos",
+    "Creación de pociones",
+    "En español"
+  ],
+  "audience": "Para quien busca una aventura larga en 2D.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Isoca Games, según su ficha de Steam",
+  "uruguayBy": "camara-uruguaya",
+  "origin": "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.",
+  "originSource": "https://cavi.uy/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/2666610/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Directorio de CAVI, la cámara uruguaya de videojuegos",
+      "url": "https://cavi.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

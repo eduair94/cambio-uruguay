@@ -1,0 +1,73 @@
+{
+  "slug": "kingdom-rush-vengeance",
+  "status": "published",
+  "name": "Kingdom Rush Vengeance",
+  "url": "https://www.ironhidegames.com/Games/kingdom-rush-vengeance",
+  "platforms": [
+    "android",
+    "windows",
+    "mac"
+  ],
+  "android": {
+    "id": "com.ironhidegames.android.kingdomrush4"
+  },
+  "steam": {
+    "id": "1367550"
+  },
+  "category": "juegos",
+  "genre": "estrategia",
+  "summary": "La cuarta entrega da vuelta los papeles: jugás para Vez’nan, el mago malo del primer juego, y sos vos quien conquista los reinos.",
+  "tagline": "la saga jugada del lado del villano",
+  "howItWorks": [
+    {
+      "title": "Elegí tu arsenal",
+      "text": "Antes de cada nivel armás tu selección entre 20 torres."
+    },
+    {
+      "title": "Conquistá reinos",
+      "text": "Son 31 niveles repartidos en siete reinos."
+    },
+    {
+      "title": "Derrotá a los reyes",
+      "text": "Los jefes cierran cada etapa."
+    }
+  ],
+  "features": [
+    "20 torres con poderes especiales",
+    "31 niveles en siete reinos",
+    "15 héroes",
+    "30 mejoras para el ejército",
+    "En español"
+  ],
+  "audience": "Para quien quiere elegir qué torres lleva a cada batalla.",
+  "price": "De pago en Steam y en Google Play.",
+  "priceKind": "pago",
+  "publisher": "Ironhide Game Studio, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web presenta al estudio como desarrolladores independientes de Uruguay.",
+  "originSource": "https://www.ironhidegames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Kingdom Rush Vengeance",
+      "url": "https://www.ironhidegames.com/Games/kingdom-rush-vengeance",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/1367550/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.ironhidegames.android.kingdomrush4&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.ironhidegames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

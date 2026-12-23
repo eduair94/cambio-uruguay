@@ -1,0 +1,57 @@
+{
+  "slug": "primos-hermanos",
+  "status": "published",
+  "name": "Primos Hermanos",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "4124800"
+  },
+  "category": "juegos",
+  "genre": "accion",
+  "summary": "Luchadores contra zombis, ninjas y alienígenas a puro cabezazo: esquivás entre la multitud y aguantás todo lo que puedas.",
+  "tagline": "lucha a cabezazos contra zombis y ninjas",
+  "howItWorks": [
+    {
+      "title": "Elegí luchador",
+      "text": "Hay una docena, con habilidades distintas."
+    },
+    {
+      "title": "Esquivá para pegar",
+      "text": "El cabezazo sale cuando atravesás a los enemigos."
+    },
+    {
+      "title": "Sumá puntos",
+      "text": "Gana quien aguanta más."
+    }
+  ],
+  "features": [
+    "Una docena de personajes",
+    "Modo de a dos en la misma pantalla",
+    "Torneo de dúos con amigos",
+    "Se puede acariciar al perro",
+    "En español"
+  ],
+  "audience": "Para partidas cortas con gente en casa.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Bun Band Games, según su ficha de Steam",
+  "uruguayBy": "camara-uruguaya",
+  "origin": "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.",
+  "originSource": "https://cavi.uy/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/4124800/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Directorio de CAVI, la cámara uruguaya de videojuegos",
+      "url": "https://cavi.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

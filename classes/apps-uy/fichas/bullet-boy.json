@@ -1,0 +1,62 @@
+{
+  "slug": "bullet-boy",
+  "status": "published",
+  "name": "Bullet Boy",
+  "url": "https://www.pomelogames.com/bullet-boy/",
+  "platforms": [
+    "android"
+  ],
+  "android": {
+    "id": "com.pomelogames.bulletboy.google"
+  },
+  "category": "juegos",
+  "genre": "accion",
+  "summary": "Un niño con jetpack se dispara de cañón en cañón por mundos flotantes, escapando de un tornado y esquivando pájaros, edificios y máquinas.",
+  "tagline": "para volar de cañón en cañón",
+  "howItWorks": [
+    {
+      "title": "Apuntá al próximo cañón",
+      "text": "Entre uno y otro hay obstáculos que se mueven."
+    },
+    {
+      "title": "Disparate",
+      "text": "Si no llegás, perdés la vuelta."
+    },
+    {
+      "title": "Usá el jetpack",
+      "text": "Sirve para esquivar y corregir en el aire."
+    }
+  ],
+  "features": [
+    "Más de 60 niveles",
+    "Tramos generados al azar",
+    "Piezas de estatuas para juntar",
+    "Tres potenciadores"
+  ],
+  "audience": "Para jugar de a ratos en el teléfono.",
+  "price": "Gratis en Google Play, con anuncios.",
+  "priceKind": "gratis",
+  "publisher": "Pomelo Games, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web ubica al estudio en Montevideo, Uruguay.",
+  "originSource": "https://www.pomelogames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Bullet Boy",
+      "url": "https://www.pomelogames.com/bullet-boy/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.pomelogames.bulletboy.google&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.pomelogames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

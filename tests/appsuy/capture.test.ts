@@ -92,3 +92,12 @@ describe("lacksShots", () => {
     expect(lacksShots({ shots: [], listedAt: "2026-11-01T00:00:00Z" }, NOW)).toBe(false);
   });
 });
+
+describe("juegos con ficha en Steam", () => {
+  it("no se capturan: su imagen es la de la tienda", () => {
+    const game = { shots: [], listedAt: "2026-12-09T00:00:00Z", steam: { id: "246420" } };
+    expect(lacksShots(game, NOW)).toBe(false);
+    expect(needsCapture(game, "desktop", "Kingdom Rush", NOW)).toBe(false);
+    expect(lacksShots({ ...game, steam: undefined }, NOW)).toBe(true);
+  });
+});

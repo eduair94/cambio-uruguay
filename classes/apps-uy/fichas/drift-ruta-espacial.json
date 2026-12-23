@@ -1,0 +1,50 @@
+{
+  "slug": "drift-ruta-espacial",
+  "status": "published",
+  "name": "D.R.I.F.T.",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "4036980"
+  },
+  "category": "juegos",
+  "genre": "simulacion",
+  "summary": "Simulador espacial lento: aceptás contratos de carga y tu reputación decide los precios, los accesos y las oportunidades.",
+  "tagline": "un simulador lento de carga espacial",
+  "howItWorks": [
+    {
+      "title": "Tomá un contrato",
+      "text": "No hay misiones con historia."
+    },
+    {
+      "title": "Cumplí o no",
+      "text": "La reputación guarda memoria."
+    },
+    {
+      "title": "Mirá cómo reacciona",
+      "text": "Los precios y los accesos cambian con lo que hiciste."
+    }
+  ],
+  "features": [
+    "Contratos en lugar de misiones",
+    "Reputación que define precios",
+    "Ritmo pausado, sin acción",
+    "En español"
+  ],
+  "audience": "Para quien disfruta los simuladores de gestión.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "ResilientLogic Games, según su ficha de Steam",
+  "uruguayBy": "hilo",
+  "origin": "Su ficha de Steam no dice de dónde es; quien lo hizo lo presentó en r/CharruaDevs.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/4036980/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

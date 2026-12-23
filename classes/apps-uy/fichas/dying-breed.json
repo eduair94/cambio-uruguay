@@ -1,0 +1,57 @@
+{
+  "slug": "dying-breed",
+  "status": "published",
+  "name": "Dying Breed",
+  "platforms": [
+    "windows",
+    "mac"
+  ],
+  "steam": {
+    "id": "2088550"
+  },
+  "category": "juegos",
+  "genre": "estrategia",
+  "summary": "Estrategia en tiempo real a la antigua: en una historia alternativa, humanos y mutantes pelean por una fuente de energía que sale del centro de la Tierra.",
+  "tagline": "estrategia en tiempo real como la de los 90",
+  "howItWorks": [
+    {
+      "title": "Elegí bando",
+      "text": "Humanos o mutantes."
+    },
+    {
+      "title": "Armá la base y el ejército",
+      "text": "Peleás por tierra, bajo tierra, aire y agua."
+    },
+    {
+      "title": "Usá a los héroes",
+      "text": "Resuelven partes que un ejército no puede."
+    }
+  ],
+  "features": [
+    "Batallas en varios planos a la vez, también dentro de edificios",
+    "Héroes con habilidades",
+    "Homenaje a los primeros juegos del género"
+  ],
+  "audience": "Para quien extraña la estrategia de los 90.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Sarnayer, según su ficha de Steam",
+  "uruguayBy": "camara-uruguaya",
+  "origin": "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.",
+  "originSource": "https://cavi.uy/",
+  "note": "Está sólo en inglés.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/2088550/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Directorio de CAVI, la cámara uruguaya de videojuegos",
+      "url": "https://cavi.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

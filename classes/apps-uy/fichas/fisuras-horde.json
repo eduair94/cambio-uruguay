@@ -1,0 +1,48 @@
+{
+  "slug": "fisuras-horde",
+  "status": "published",
+  "name": "Fisuras Horde",
+  "url": "https://warhar.itch.io/fisuras-horde",
+  "urlLabel": "Bajar de itch.io",
+  "platforms": [
+    "windows"
+  ],
+  "category": "juegos",
+  "genre": "accion",
+  "summary": "Acción contra hordas a los golpes: agarrás enemigos, les pegás o los tirás contra el resto, con oleadas de gnomos en el medio.",
+  "tagline": "acción contra hordas y gnomos",
+  "howItWorks": [
+    {
+      "title": "Bajalo",
+      "text": "Es un archivo para Windows."
+    },
+    {
+      "title": "Agarrá y tirá",
+      "text": "Un enemigo lanzado sirve de proyectil."
+    },
+    {
+      "title": "Mejorá entre oleadas",
+      "text": "Hay una tienda con armas y mejoras."
+    }
+  ],
+  "features": [
+    "Oleadas sorpresa",
+    "Tienda de mejoras",
+    "Tabla con los diez mejores puntajes"
+  ],
+  "audience": "Para partidas cortas en la computadora.",
+  "price": "Gratis en itch.io, con aporte voluntario.",
+  "priceKind": "gratis",
+  "uruguayBy": "hilo",
+  "origin": "Su página en itch.io no dice de dónde es; quien lo hizo lo presentó en r/uruguay.",
+  "note": "Está en desarrollo y se actualiza seguido.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Fisuras Horde en itch.io",
+      "url": "https://warhar.itch.io/fisuras-horde",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

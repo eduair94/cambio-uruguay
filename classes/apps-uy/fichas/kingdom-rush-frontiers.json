@@ -1,0 +1,73 @@
+{
+  "slug": "kingdom-rush-frontiers",
+  "status": "published",
+  "name": "Kingdom Rush Frontiers",
+  "url": "https://www.ironhidegames.com/Games/kingdom-rush-frontiers",
+  "platforms": [
+    "android",
+    "windows",
+    "mac",
+    "linux"
+  ],
+  "android": {
+    "id": "com.ironhidegames.android.kingdomrushfrontiers"
+  },
+  "steam": {
+    "id": "458710"
+  },
+  "category": "juegos",
+  "genre": "estrategia",
+  "summary": "La segunda entrega de la saga lleva la defensa de torres a desiertos, junglas y al inframundo, con dragones, plantas carnívoras y gusanos de arena del otro lado.",
+  "tagline": "la saga en el desierto y la jungla",
+  "howItWorks": [
+    {
+      "title": "Armá la línea",
+      "text": "Ponés torres en los lugares del camino antes de cada oleada."
+    },
+    {
+      "title": "Elegí la especialización",
+      "text": "Hay ocho, desde ballesteros y templarios hasta torres que caminan."
+    },
+    {
+      "title": "Usá al héroe",
+      "text": "Lo movés por el mapa y sumás refuerzos y meteoritos."
+    }
+  ],
+  "features": [
+    "Ocho especializaciones de torres",
+    "Más de 18 habilidades para las torres",
+    "Más de 40 enemigos con habilidades propias",
+    "En español"
+  ],
+  "audience": "Para quien ya jugó el primero y quiere más mapas y enemigos.",
+  "price": "De pago en Steam y en Google Play.",
+  "priceKind": "pago",
+  "publisher": "Ironhide Game Studio, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web presenta al estudio como desarrolladores independientes de Uruguay.",
+  "originSource": "https://www.ironhidegames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Kingdom Rush Frontiers",
+      "url": "https://www.ironhidegames.com/Games/kingdom-rush-frontiers",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/458710/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.ironhidegames.android.kingdomrushfrontiers&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.ironhidegames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

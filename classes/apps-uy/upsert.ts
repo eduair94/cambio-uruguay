@@ -5,7 +5,7 @@ import { APPS_UY_EMPTY_HEALTH, type AppUy, type AppUyInput } from "./types";
 export const APPS_UY_HISTORY_MAX = 20;
 
 const CONTENT_KEYS: (keyof AppUyInput)[] = [
-  "status", "name", "url", "urlLabel", "docs", "platforms", "android", "ios", "category", "summary", "tagline",
+  "status", "name", "url", "urlLabel", "docs", "platforms", "android", "ios", "steam", "category", "genre", "summary", "tagline",
   "howItWorks", "features", "audience", "price", "priceKind", "publisher", "uruguayBy", "origin", "originSource",
   "note", "faq", "sources", "verifiedAt",
 ];
@@ -22,6 +22,8 @@ export function planUpsert(existing: AppUy | null, input: AppUyInput, now: strin
     updatedAt: changed.length > 0 ? now : (existing?.updatedAt ?? now),
     shots: existing?.shots ?? [],
     health: existing?.health ?? { ...APPS_UY_EMPTY_HEALTH },
+    // Lo leído de Steam es del juego que la ficha enlaza: si cambia el id, se lee de nuevo.
+    steamInfo: existing?.steam?.id === input.steam?.id ? (existing?.steamInfo ?? null) : null,
     history:
       changed.length > 0
         ? [...history, { at: now, by, fields: changed.map(String) }].slice(-APPS_UY_HISTORY_MAX)

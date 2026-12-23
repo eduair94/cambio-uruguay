@@ -1,0 +1,57 @@
+{
+  "slug": "ship-miner",
+  "status": "published",
+  "name": "Ship Miner",
+  "platforms": [
+    "windows",
+    "linux"
+  ],
+  "steam": {
+    "id": "3113690"
+  },
+  "category": "juegos",
+  "genre": "accion",
+  "summary": "Minás asteroides con una nave, juntás minerales y la mejorás antes de que aparezca la Anomalía, una amenaza que hay que pelear o esquivar.",
+  "tagline": "para minar asteroides antes de que llegue la Anomalía",
+  "howItWorks": [
+    {
+      "title": "Excavá",
+      "text": "Los asteroides se generan distintos en cada salto."
+    },
+    {
+      "title": "Mejorá la nave",
+      "text": "Los minerales pagan mejoras y tecnologías."
+    },
+    {
+      "title": "Decidí",
+      "text": "Cuando aparece la Anomalía, peleás o te vas."
+    }
+  ],
+  "features": [
+    "Asteroides generados al azar",
+    "Estaciones y drones para construir",
+    "Cooperativo en la misma pantalla",
+    "En español"
+  ],
+  "audience": "Para quien disfruta mejorar algo de a poco, con presión.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Pixel Core Games, según su ficha de Steam",
+  "uruguayBy": "camara-uruguaya",
+  "origin": "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.",
+  "originSource": "https://cavi.uy/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/3113690/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Directorio de CAVI, la cámara uruguaya de videojuegos",
+      "url": "https://cavi.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

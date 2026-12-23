@@ -1,0 +1,73 @@
+{
+  "slug": "kingdom-rush-origins",
+  "status": "published",
+  "name": "Kingdom Rush Origins",
+  "url": "https://www.ironhidegames.com/Games/kingdom-rush-origins",
+  "platforms": [
+    "android",
+    "windows",
+    "mac",
+    "linux"
+  ],
+  "android": {
+    "id": "com.ironhidegames.android.kingdomrushorigins"
+  },
+  "steam": {
+    "id": "816340"
+  },
+  "category": "juegos",
+  "genre": "estrategia",
+  "summary": "La tercera entrega es una precuela: comandás un ejército de elfos y defendés sus bosques de gnolls, arañas gigantes y hechiceros, antes de la historia del primer juego.",
+  "tagline": "la precuela de los elfos",
+  "howItWorks": [
+    {
+      "title": "Poné las torres",
+      "text": "Arqueros elfos, magos, druidas de piedra e infantería."
+    },
+    {
+      "title": "Especializalas",
+      "text": "Cada torre avanza hacia una versión con habilidades propias."
+    },
+    {
+      "title": "Sumá al héroe",
+      "text": "Rayos, refuerzos y el poder de cada héroe deciden las oleadas difíciles."
+    }
+  ],
+  "features": [
+    "Torres especializadas con más de 18 habilidades",
+    "Más de 70 logros",
+    "Tres modos de dificultad",
+    "En español"
+  ],
+  "audience": "Para quien disfruta la defensa de torres con ambientación de elfos.",
+  "price": "De pago en Steam y en Google Play.",
+  "priceKind": "pago",
+  "publisher": "Ironhide Game Studio, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web presenta al estudio como desarrolladores independientes de Uruguay.",
+  "originSource": "https://www.ironhidegames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Kingdom Rush Origins",
+      "url": "https://www.ironhidegames.com/Games/kingdom-rush-origins",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/816340/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.ironhidegames.android.kingdomrushorigins&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.ironhidegames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

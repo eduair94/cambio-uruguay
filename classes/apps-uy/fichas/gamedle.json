@@ -1,0 +1,57 @@
+{
+  "slug": "gamedle",
+  "status": "published",
+  "name": "Gamedle",
+  "url": "https://www.gamedle.wtf/",
+  "platforms": [
+    "web",
+    "android"
+  ],
+  "android": {
+    "id": "wtf.gamedle.www.twa"
+  },
+  "category": "juegos",
+  "genre": "ingenio",
+  "summary": "Adivinanza diaria de videojuegos: hay que reconocer un juego por su portada, un personaje o unas palabras clave. Trae desafíos nuevos cada 24 horas.",
+  "tagline": "una adivinanza diaria de videojuegos",
+  "howItWorks": [
+    {
+      "title": "Elegí el modo",
+      "text": "Portada, arte, personaje, palabras clave o preguntas."
+    },
+    {
+      "title": "Adiviná",
+      "text": "La imagen arranca pixelada."
+    },
+    {
+      "title": "Volvé mañana",
+      "text": "Los desafíos cambian cada día."
+    }
+  ],
+  "features": [
+    "Seis desafíos nuevos por día",
+    "Un tema distinto cada semana",
+    "Salas privadas para jugar con amigos, en beta",
+    "No pide cuenta",
+    "En español"
+  ],
+  "audience": "Para quien juega a las adivinanzas diarias.",
+  "price": "Gratis, con anuncios.",
+  "priceKind": "gratis",
+  "uruguayBy": "hilo",
+  "origin": "Su web no dice de dónde es; quien lo hizo lo presentó en r/CharruaDevs.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Gamedle",
+      "url": "https://www.gamedle.wtf/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=wtf.gamedle.www.twa&gl=UY",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

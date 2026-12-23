@@ -1,0 +1,54 @@
+{
+  "slug": "necromancers-ruins",
+  "status": "published",
+  "name": "Necromancer’s Ruins",
+  "url": "https://tacuabegames.itch.io/necromancers-ruins",
+  "urlLabel": "Jugar en itch.io",
+  "platforms": [
+    "web"
+  ],
+  "category": "juegos",
+  "genre": "accion",
+  "summary": "Plataformas dibujadas a mano: un cazador de tesoros entra a unas ruinas con un látigo que sirve para pegar y para colgarse.",
+  "tagline": "plataformas con látigo dibujadas a mano",
+  "howItWorks": [
+    {
+      "title": "Entrá a las ruinas",
+      "text": "Cada sala es un desafío."
+    },
+    {
+      "title": "Usá el látigo",
+      "text": "Pega, y también te impulsa."
+    },
+    {
+      "title": "Juntá cartas",
+      "text": "Las que sueltan los enemigos cambian tu forma de jugar."
+    }
+  ],
+  "features": [
+    "Dibujado a mano",
+    "Cartas que se combinan",
+    "Cada partida es distinta"
+  ],
+  "audience": "Para quien disfruta los juegos de plataformas exigentes.",
+  "priceKind": null,
+  "publisher": "Tacuabé Games, según su página en itch.io",
+  "uruguayBy": "camara-uruguaya",
+  "origin": "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.",
+  "originSource": "https://cavi.uy/",
+  "note": "Es un prototipo: el estudio avisa que hay partes sin terminar.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Necromancer’s Ruins en itch.io",
+      "url": "https://tacuabegames.itch.io/necromancers-ruins",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Directorio de CAVI, la cámara uruguaya de videojuegos",
+      "url": "https://cavi.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

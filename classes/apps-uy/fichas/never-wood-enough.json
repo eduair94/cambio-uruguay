@@ -1,0 +1,48 @@
+{
+  "slug": "never-wood-enough",
+  "status": "published",
+  "name": "Never Wood Enough",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "5062370"
+  },
+  "category": "juegos",
+  "genre": "simulacion",
+  "summary": "Cortás árboles contra el reloj para cumplir los encargos de Bob, un castor que cada vez pide más.",
+  "tagline": "cortar madera para un castor impaciente",
+  "howItWorks": [
+    {
+      "title": "Recibí el encargo",
+      "text": "Bob pide una cantidad de madera."
+    },
+    {
+      "title": "Cortá",
+      "text": "El reloj no para."
+    },
+    {
+      "title": "Empezá mejor",
+      "text": "Cuando no llegás, comprás mejoras permanentes y arrancás de nuevo."
+    }
+  ],
+  "features": [
+    "Distintos árboles y hachas",
+    "Mejoras que quedan entre partidas",
+    "En español"
+  ],
+  "audience": "Para quien disfruta los juegos de progreso rápido.",
+  "priceKind": null,
+  "publisher": "WishTree Games, según su ficha de Steam",
+  "uruguayBy": "hilo",
+  "origin": "Su ficha de Steam no dice de dónde es; quien lo hizo lo presentó en r/CharruaDevs.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/5062370/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

@@ -1,0 +1,71 @@
+{
+  "slug": "iron-marines-invasion",
+  "status": "published",
+  "name": "Iron Marines Invasion",
+  "url": "https://www.ironhidegames.com/Games/ironmarinesinvasion",
+  "platforms": [
+    "android",
+    "windows"
+  ],
+  "android": {
+    "id": "com.ironhidegames.android.ironmarines.invasion.rts"
+  },
+  "steam": {
+    "id": "2187920"
+  },
+  "category": "juegos",
+  "genre": "estrategia",
+  "summary": "La continuación de Iron Marines: más planetas, más tropas y la posibilidad de mezclar unidades distintas en un mismo escuadrón.",
+  "tagline": "la continuación de Iron Marines",
+  "howItWorks": [
+    {
+      "title": "Elegí las unidades",
+      "text": "Rangers, francotiradores, mechas o clanes alienígenas."
+    },
+    {
+      "title": "Combinalas",
+      "text": "Cada unidad aporta una técnica al escuadrón."
+    },
+    {
+      "title": "Completá la misión",
+      "text": "Cada planeta tiene enemigos y condiciones propias."
+    }
+  ],
+  "features": [
+    "Más de 25 misiones de campaña",
+    "70 operaciones especiales",
+    "Diez grupos de unidades y 30 tropas distintas",
+    "En español"
+  ],
+  "audience": "Para quien terminó el primero o quiere estrategia con partidas cortas.",
+  "price": "De pago en Steam y en Google Play.",
+  "priceKind": "pago",
+  "publisher": "Ironhide Game Studio, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web presenta al estudio como desarrolladores independientes de Uruguay.",
+  "originSource": "https://www.ironhidegames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Iron Marines Invasion",
+      "url": "https://www.ironhidegames.com/Games/ironmarinesinvasion",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/2187920/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.ironhidegames.android.ironmarines.invasion.rts&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.ironhidegames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

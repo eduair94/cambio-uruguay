@@ -131,4 +131,25 @@ describe("validateAppUy", () => {
   it("se puede abrir: web propia o ficha de tienda", () => {
     expect(errs({ url: undefined, urlLabel: undefined }).join()).toMatch(/url/);
   });
+
+  it("todo juego lleva género, y sólo un juego", () => {
+    expect(errs({ category: "juegos" }).join()).toMatch(/genre/);
+    expect(errs({ genre: "rol" }).join()).toMatch(/genre/);
+    expect(errs({ category: "juegos", genre: "rol" })).toEqual([]);
+  });
+
+  it("Steam pide un id numérico y una plataforma de computadora, y alcanza para abrir la ficha", () => {
+    const game = { category: "juegos", genre: "rol", url: undefined, urlLabel: undefined, steam: { id: "246420" } } as const;
+    expect(errs({ ...game, platforms: ["windows"] })).toEqual([]);
+    expect(errs({ ...game, platforms: ["web"] }).join()).toMatch(/steam/);
+    expect(errs({ ...game, platforms: ["windows"], steam: { id: "kingdom-rush" } }).join()).toMatch(/steam/);
+  });
+
+  it("el escalón de la cámara nombra a CAVI y la lleva entre las fuentes", () => {
+    const origin = "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.";
+    const cavi = { label: "Directorio de CAVI", url: "https://cavi.uy/", readAt: "2026-12-23" };
+    expect(errs({ uruguayBy: "camara-uruguaya", origin, sources: [cavi] })).toEqual([]);
+    expect(errs({ uruguayBy: "camara-uruguaya", origin }).join()).toMatch(/CAVI/);
+    expect(errs({ uruguayBy: "camara-uruguaya", origin: "Es un estudio de Montevideo.", sources: [cavi] }).join()).toMatch(/CAVI/);
+  });
 });

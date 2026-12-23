@@ -1,0 +1,56 @@
+{
+  "slug": "bleeding-border",
+  "status": "published",
+  "name": "Bleeding Border",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "416290"
+  },
+  "category": "juegos",
+  "genre": "terror",
+  "summary": "Terror en primera persona dentro de un edificio lleno de criaturas. Tu única arma es tu propia sangre, y usarla te va matando.",
+  "tagline": "terror donde la sangre es tu única arma",
+  "howItWorks": [
+    {
+      "title": "Escondete o corré",
+      "text": "Pelear es el último recurso."
+    },
+    {
+      "title": "Usá tu sangre",
+      "text": "Frena a las criaturas, pero empezás a desangrarte."
+    },
+    {
+      "title": "Curate a tiempo",
+      "text": "Si no tratás la herida, perdés."
+    }
+  ],
+  "features": [
+    "Modo historia",
+    "Modo de supervivencia sin final",
+    "En español"
+  ],
+  "audience": "Para quien disfruta los juegos de terror clásicos.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Curse Box Studios, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que el estudio es de Uruguay.",
+  "originSource": "https://www.curseboxstudios.com/",
+  "note": "Tiene violencia y sangre.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/416290/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.curseboxstudios.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

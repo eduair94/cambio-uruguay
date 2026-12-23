@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { AppUyDoc } from '../../utils/appsHechasEnUruguay'
 import {
+  APPS_HECHAS_TTL_MS,
   isAppStale,
   loadPublishedApps,
   normalizeSlug,
@@ -64,6 +65,26 @@ describe('toPublicApp', () => {
     )
   })
 
+  it('un juego saca su género y lo que se leyó de Steam', () => {
+    const steamInfo = {
+      state: 'disponible' as const,
+      releaseDate: '2014-07-28',
+      releasePrecision: 'dia' as const,
+      isFree: false,
+      listPriceUyu: 142,
+      coverUrl: 'https://shared.akamai.steamstatic.com/x/header.jpg',
+      screenshots: [],
+      reviews: { count: 10, percentPositive: 90 },
+      checkedAt: '2026-12-23T00:00:00Z',
+    }
+    const pub = toPublicApp(
+      doc({ category: 'juegos', genre: 'estrategia', steam: { id: '246420' }, steamInfo }),
+      NOW
+    )
+    expect(pub).toMatchObject({ genre: 'estrategia', steam: { id: '246420' }, steamInfo })
+    expect(toPublicApp(doc(), NOW)).not.toHaveProperty('steamInfo')
+  })
+
   it('caída hace 15 días es vieja; hace 13, no', () => {
     expect(
       toPublicApp(
@@ -104,8 +125,21 @@ describe('loadPublishedApps', () => {
     await loadPublishedApps(async () => [doc(), doc({ slug: 'luce', name: 'Luce' })])
     const out = await loadPublishedApps(async () => {
       throw new Error('mongo caído')
-    })
+    }, Date.now() + APPS_HECHAS_TTL_MS)
     expect(out.unavailable).toBe(false)
     expect(out.items.map(i => i.id)).toEqual(['luce', 'subtitio'])
+  })
+
+  it('lee la base una vez por minuto, no una por pedido', async () => {
+    let reads = 0
+    const fetchDocs = async () => {
+      reads++
+      return [doc()]
+    }
+    await loadPublishedApps(fetchDocs, NOW)
+    await loadPublishedApps(fetchDocs, NOW + APPS_HECHAS_TTL_MS - 1)
+    expect(reads).toBe(1)
+    await loadPublishedApps(fetchDocs, NOW + APPS_HECHAS_TTL_MS)
+    expect(reads).toBe(2)
   })
 })

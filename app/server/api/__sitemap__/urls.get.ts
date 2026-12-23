@@ -524,34 +524,54 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
       // search, and the index takes the most recent edit of any project as its `lastmod`.
       const apps = await AppUyModel.find(
         { status: 'published' },
-        { _id: 0, slug: 1, name: 1, updatedAt: 1, health: 1, shots: 1 }
+        {
+          _id: 0,
+          slug: 1,
+          name: 1,
+          category: 1,
+          updatedAt: 1,
+          health: 1,
+          shots: 1,
+          'steamInfo.coverUrl': 1,
+        }
       ).lean<
         {
           slug: string
           name: string
+          category: string
           updatedAt?: string
           health?: { downSince: string | null } | null
           shots?: { kind: string; hash: string }[]
+          steamInfo?: { coverUrl?: string | null } | null
         }[]
       >()
-      let latest = ''
+      // Two lists over the same collection: the games have their own.
+      const latest = { '/apps-hechas-en-uruguay': '', '/juegos-hechos-en-uruguay': '' }
       for (const app of apps) {
         if (isAppStale(app.health ?? null)) continue
         const lastmod = String(app.updatedAt || '').slice(0, 10)
-        if (lastmod > latest) latest = lastmod
+        const list =
+          app.category === 'juegos' ? '/juegos-hechos-en-uruguay' : '/apps-hechas-en-uruguay'
+        if (lastmod > latest[list]) latest[list] = lastmod
+        const cover = app.steamInfo?.coverUrl
         urls.push({
           loc: `/apps-hechas-en-uruguay/${app.slug}`,
           lastmod: lastmod || undefined,
           changefreq: 'weekly',
           priority: 0.5,
-          images: (app.shots ?? []).map(shot => ({
-            loc: `https://cambio-uruguay.com${appsHechasShotSrc(app.slug, shot.kind, shot.hash)}`,
-            title: `${app.name} en ${shot.kind === 'mobile' ? 'el celular' : 'la computadora'}`,
-          })),
+          images: [
+            ...(cover ? [{ loc: cover, title: `Portada de ${app.name}` }] : []),
+            ...(app.shots ?? []).map(shot => ({
+              loc: `https://cambio-uruguay.com${appsHechasShotSrc(app.slug, shot.kind, shot.hash)}`,
+              title: `${app.name} en ${shot.kind === 'mobile' ? 'el celular' : 'la computadora'}`,
+            })),
+          ],
         })
       }
-      const index = urls.find(url => url.loc === '/apps-hechas-en-uruguay')
-      if (index && latest && !index.lastmod) index.lastmod = latest
+      for (const [list, lastmod] of Object.entries(latest)) {
+        const index = urls.find(url => url.loc === list)
+        if (index && lastmod && !index.lastmod) index.lastmod = lastmod
+      }
     } catch (appsHechasError) {
       complete = false
       console.warn('Failed to add apps-hechas pages to sitemap:', appsHechasError)

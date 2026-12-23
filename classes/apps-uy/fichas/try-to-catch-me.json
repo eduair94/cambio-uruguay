@@ -1,0 +1,55 @@
+{
+  "slug": "try-to-catch-me",
+  "status": "published",
+  "name": "Try To Catch Me!",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "3219680"
+  },
+  "category": "juegos",
+  "genre": "accion",
+  "summary": "Juego de fiesta en línea ambientado en el último día de clases: sos un niño con superpoderes que revive las peores travesuras del año.",
+  "tagline": "un juego de fiesta en una escuela",
+  "howItWorks": [
+    {
+      "title": "Entrá con amigos",
+      "text": "Se juega en línea."
+    },
+    {
+      "title": "Usá lo que haya",
+      "text": "Leche para correr, ajíes para quemar, pociones para crecer."
+    },
+    {
+      "title": "Pasá al próximo juego",
+      "text": "Son muchos minijuegos cortos."
+    }
+  ],
+  "features": [
+    "Minijuegos cortos",
+    "Objetos que cambian la partida",
+    "Trajes para personalizar"
+  ],
+  "audience": "Para grupos de amigos en línea.",
+  "priceKind": null,
+  "publisher": "TukoGames, según su ficha de Steam",
+  "uruguayBy": "camara-uruguaya",
+  "origin": "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.",
+  "originSource": "https://cavi.uy/",
+  "note": "Está sólo en inglés.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/3219680/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Directorio de CAVI, la cámara uruguaya de videojuegos",
+      "url": "https://cavi.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

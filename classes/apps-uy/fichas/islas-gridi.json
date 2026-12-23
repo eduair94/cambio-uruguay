@@ -1,0 +1,61 @@
+{
+  "slug": "islas-gridi",
+  "status": "published",
+  "name": "Islas Gridi",
+  "url": "https://www.pomelogames.com/griddie-islands/",
+  "platforms": [
+    "android"
+  ],
+  "android": {
+    "id": "com.pomelogames.Islands"
+  },
+  "category": "juegos",
+  "genre": "ingenio",
+  "summary": "Juego de combinar criaturas en islas diminutas: juntás dos gridis iguales, sale uno de más nivel y las pulgas que atrae producen plata para comprar otros.",
+  "tagline": "para combinar criaturas en islas diminutas",
+  "howItWorks": [
+    {
+      "title": "Poné gridis en la isla",
+      "text": "Las pulgas saltan alrededor y producen monedas."
+    },
+    {
+      "title": "Juntá dos iguales",
+      "text": "Se fusionan en uno de mayor nivel."
+    },
+    {
+      "title": "Descubrí el resto",
+      "text": "Hay más de 50 niveles de gridis."
+    }
+  ],
+  "features": [
+    "Más de 50 niveles de criaturas",
+    "Cada nivel tiene su aspecto",
+    "Funciona sin internet"
+  ],
+  "audience": "Para quien busca algo tranquilo y sin apuro.",
+  "price": "Gratis en Google Play, con anuncios.",
+  "priceKind": "gratis",
+  "publisher": "Pomelo Games, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web ubica al estudio en Montevideo, Uruguay.",
+  "originSource": "https://www.pomelogames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Islas Gridi",
+      "url": "https://www.pomelogames.com/griddie-islands/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.pomelogames.Islands&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.pomelogames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

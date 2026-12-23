@@ -1,0 +1,50 @@
+{
+  "slug": "dream-survival",
+  "status": "published",
+  "name": "DREAM SURVIVAL",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "2336640"
+  },
+  "category": "juegos",
+  "genre": "accion",
+  "summary": "Aventura en 2D con animales guardianes: enfrentás hordas de oscuridad en siete mundos y reparás los portales de cada pueblo.",
+  "tagline": "animales guardianes contra la oscuridad",
+  "howItWorks": [
+    {
+      "title": "Elegí guardián",
+      "text": "Son cinco, y se desbloquean al viajar."
+    },
+    {
+      "title": "Aguantá las hordas",
+      "text": "Con armas, hechizos y pociones que fabricás."
+    },
+    {
+      "title": "Repará los portales",
+      "text": "Cada pueblo recupera la luz y abre el siguiente."
+    }
+  ],
+  "features": [
+    "Cinco personajes",
+    "Siete mundos",
+    "Fabricación de armas y pociones",
+    "Cooperativo",
+    "En español"
+  ],
+  "audience": "Para quien busca acción con personajes tiernos.",
+  "priceKind": null,
+  "publisher": "MnD, según su ficha de Steam",
+  "uruguayBy": "hilo",
+  "origin": "Su ficha de Steam no dice de dónde es; quien lo hizo lo presentó en r/CharruaDevs.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/2336640/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

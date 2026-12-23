@@ -17,6 +17,8 @@ export type FilterDirectory =
   | 'repuestos'
   | 'solar'
   | 'componentes'
+  | 'apps'
+  | 'juegos'
 
 /**
  * Lo que no es un filtro: paginación, orden y vista. Además el punto de referencia de alquileres

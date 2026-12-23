@@ -25,10 +25,13 @@
 // viven estas reglas) y la sirven /api/apps-hechas y /api/apps-hechas/<slug>. Este módulo conserva los
 // tipos, categorías, etiquetas y los ayudantes puros, que reciben la lista como parámetro.
 //
+// Desde el 23/12/2026 los juegos tienen su página propia, /juegos-hechos-en-uruguay, con la misma
+// colección, la misma API paginada y las mismas fichas (utils/appsHechasDirectory.ts decide qué va en
+// cada lista). La portada, el precio de lista y las reseñas de un juego de Steam los lee el job.
+//
 // Módulo puro (sin Vue ni Nuxt) para que lo cargue vitest. `utils/` es un espacio de auto-import
 // plano: todo lo exportado lleva el prefijo HECHAS_EN_UY / hechasEnUy para no chocar con moneyApps.ts
 // ni con usefulApps.ts.
-import type { FaqItem } from './faqAnswers'
 import { usefulAppAppStoreUrl, usefulAppPlayUrl } from './usefulApps'
 
 export type HechaEnUyCategoryId =
@@ -42,7 +45,20 @@ export type HechaEnUyCategoryId =
   | 'negocios'
   | 'codigo-abierto'
 
-export type HechaEnUyPlatform = 'web' | 'android' | 'ios' | 'api' | 'biblioteca'
+export type HechaEnUyPlatform =
+  'web' | 'android' | 'ios' | 'windows' | 'mac' | 'linux' | 'consola' | 'api' | 'biblioteca'
+
+/** El género de un juego: sólo lo llevan las fichas de la categoría «juegos». */
+export type HechaEnUyGenreId =
+  | 'estrategia'
+  | 'accion'
+  | 'rol'
+  | 'terror'
+  | 'aventura'
+  | 'deporte'
+  | 'cartas'
+  | 'ingenio'
+  | 'simulacion'
 
 export interface HechaEnUyCategory {
   id: HechaEnUyCategoryId
@@ -57,11 +73,29 @@ export interface HechaEnUyCategory {
  * uruguayos» que estar hecha PARA Uruguay: un buscador de tiendas uruguayas lo puede hacer cualquiera.
  * - `hecha-por-uruguayos`: el proyecto lo dice con esas palabras en su web o su ficha.
  * - `domicilio-en-uruguay`: sus términos o su ficha de tienda ubican a quien lo hace en Uruguay.
+ * - `camara-uruguaya`: el estudio figura entre los socios de la Cámara Uruguaya de Videojuegos.
  * - `para-uruguay`: su web está hecha para el mercado uruguayo, pero no dice quién lo hace.
  * - `hilo`: su web no dice nada de Uruguay; llegó porque su autor lo compartió en el hilo.
  */
 export type HechaEnUyOrigin =
-  'hecha-por-uruguayos' | 'domicilio-en-uruguay' | 'para-uruguay' | 'hilo'
+  'hecha-por-uruguayos' | 'domicilio-en-uruguay' | 'camara-uruguaya' | 'para-uruguay' | 'hilo'
+
+export type HechaEnUySteamState = 'disponible' | 'acceso-anticipado' | 'proximamente'
+
+/** Lo que el job lee de Steam (espejo de `AppUySteamInfo` en classes/apps-uy/types.ts). */
+export interface HechaEnUySteamInfo {
+  state: HechaEnUySteamState
+  /** YYYY-MM-DD; `releasePrecision` dice hasta dónde vale. */
+  releaseDate: string | null
+  releasePrecision: 'dia' | 'mes' | 'trimestre' | 'anio' | null
+  isFree: boolean
+  /** En pesos uruguayos, sin rebajas. null = gratis o todavía sin precio. */
+  listPriceUyu: number | null
+  coverUrl: string | null
+  screenshots: string[]
+  reviews: { count: number; percentPositive: number } | null
+  checkedAt: string
+}
 
 export interface HechaEnUy {
   /** kebab-case, único: también es el #ancla de la tarjeta. */
@@ -79,7 +113,10 @@ export interface HechaEnUy {
   android?: { id: string }
   /** Id numérico del App Store; el botón se arma con usefulAppAppStoreUrl(). */
   ios?: { id: string }
+  /** Id numérico de la ficha de Steam. */
+  steam?: { id: string }
   category: HechaEnUyCategoryId
+  genre?: HechaEnUyGenreId
   /** Qué hace, en una o dos frases, con lo que dice su web o su ficha. */
   what: string
   /** `what` en pocas palabras, para la pregunta frecuente que lista todos («que traduce subtítulos con IA»). */
@@ -136,6 +173,7 @@ export interface HechaEnUyPublic extends HechaEnUy {
   faq: { q: string; a: string }[]
   sources: HechaEnUySource[]
   shots: HechaEnUyShot[]
+  steamInfo?: HechaEnUySteamInfo
   /** La web del proyecto no contesta hace más de 14 días: aviso, fuera del sitemap y noindex. */
   stale: boolean
   listedAt: string
@@ -153,7 +191,9 @@ export interface AppUyDoc {
   platforms: HechaEnUyPlatform[]
   android?: { id: string }
   ios?: { id: string }
+  steam?: { id: string }
   category: HechaEnUyCategoryId
+  genre?: HechaEnUyGenreId
   summary: string
   tagline: string
   howItWorks: HechaEnUyStep[]
@@ -185,6 +225,7 @@ export interface AppUyDoc {
     status: number | null
     downSince: string | null
   } | null
+  steamInfo?: HechaEnUySteamInfo | null
   history: { at: string; by: string; fields: string[] }[]
 }
 
@@ -192,6 +233,9 @@ export interface AppUyDoc {
 export function hechasEnUyVerifiedAt(items: readonly Pick<HechaEnUy, 'verifiedAt'>[]): string {
   return items.reduce((max, item) => (item.verifiedAt > max ? item.verifiedAt : max), '')
 }
+
+export const HECHAS_EN_UY_PATH = '/apps-hechas-en-uruguay'
+export const JUEGOS_HECHOS_EN_UY_PATH = '/juegos-hechos-en-uruguay'
 
 /** La única referencia a Reddit de la página: el hilo, con su fecha. Sin usuarios ni citas. */
 export const HECHAS_EN_UY_THREAD = Object.freeze({
@@ -258,11 +302,31 @@ export const HECHAS_EN_UY_CATEGORIES: readonly HechaEnUyCategory[] = Object.free
   },
 ])
 
+export const HECHAS_EN_UY_GENRES: readonly {
+  id: HechaEnUyGenreId
+  label: string
+  icon: string
+}[] = Object.freeze([
+  { id: 'estrategia', label: 'Estrategia', icon: 'mdi-chess-rook' },
+  { id: 'accion', label: 'Acción', icon: 'mdi-sword' },
+  { id: 'rol', label: 'Rol', icon: 'mdi-sword-cross' },
+  { id: 'terror', label: 'Terror', icon: 'mdi-ghost-outline' },
+  { id: 'aventura', label: 'Aventura', icon: 'mdi-compass-outline' },
+  { id: 'deporte', label: 'Deporte', icon: 'mdi-soccer' },
+  { id: 'cartas', label: 'Cartas', icon: 'mdi-cards-outline' },
+  { id: 'ingenio', label: 'Ingenio y palabras', icon: 'mdi-puzzle-outline' },
+  { id: 'simulacion', label: 'Simulación', icon: 'mdi-tractor-variant' },
+])
+
 export const HECHAS_EN_UY_PLATFORM_LABELS: Readonly<Record<HechaEnUyPlatform, string>> =
   Object.freeze({
     web: 'Web',
     android: 'Android',
     ios: 'iPhone',
+    windows: 'Windows',
+    mac: 'Mac',
+    linux: 'Linux',
+    consola: 'Consola',
     api: 'API',
     biblioteca: 'Biblioteca de Python',
   })
@@ -272,9 +336,18 @@ export const HECHAS_EN_UY_PLATFORM_ICONS: Readonly<Record<HechaEnUyPlatform, str
     web: 'mdi-web',
     android: 'mdi-android',
     ios: 'mdi-apple',
+    windows: 'mdi-microsoft-windows',
+    mac: 'mdi-laptop',
+    linux: 'mdi-linux',
+    consola: 'mdi-controller',
     api: 'mdi-api',
     biblioteca: 'mdi-code-braces',
   })
+
+/** La ficha de un juego en Steam, sin parámetros de seguimiento. */
+export function hechasEnUySteamUrl(id: string): string {
+  return `https://store.steampowered.com/app/${encodeURIComponent(id)}/`
+}
 
 export interface HechaEnUyLink {
   label: string
@@ -288,7 +361,12 @@ export interface HechaEnUyLink {
  * elección editorial (sólo `noopener`, para que el desarrollador vea de dónde llegó la visita) y los
  * de tienda copian a /apps-utiles-uruguay (`noopener noreferrer nofollow`).
  */
-export function hechasEnUyLinks(item: HechaEnUy): {
+export type HechaEnUyLinkable = Pick<
+  HechaEnUy,
+  'name' | 'url' | 'urlLabel' | 'docs' | 'android' | 'ios' | 'steam'
+>
+
+export function hechasEnUyLinks(item: HechaEnUyLinkable): {
   site: HechaEnUyLink[]
   stores: HechaEnUyLink[]
 } {
@@ -311,6 +389,14 @@ export function hechasEnUyLinks(item: HechaEnUy): {
     })
   }
   const stores: HechaEnUyLink[] = []
+  if (item.steam) {
+    stores.push({
+      label: 'Steam',
+      href: hechasEnUySteamUrl(item.steam.id),
+      icon: 'mdi-steam',
+      ariaLabel: `${item.name} en Steam (se abre en otra pestaña)`,
+    })
+  }
   if (item.android) {
     stores.push({
       label: 'Google Play',
@@ -331,36 +417,14 @@ export function hechasEnUyLinks(item: HechaEnUy): {
 }
 
 /** El nombre corto de un proyecto, para la prosa: «Clara: Bienestar Digital» → «Clara». */
-export function hechasEnUyShortName(item: HechaEnUy): string {
+export function hechasEnUyShortName(item: Pick<HechaEnUy, 'name'>): string {
   return item.name.split(':')[0]!.trim()
 }
 
-/** «a; b; y c» (las partes llevan comas adentro, así que se separan con punto y coma). */
-function joinParts(parts: string[]): string {
-  if (parts.length <= 1) return parts.join('')
-  return `${parts.slice(0, -1).join('; ')}; y ${parts[parts.length - 1]}`
+/** «Ironhide Game Studio, según su web» → «Ironhide Game Studio». */
+export function hechasEnUyStudio(item: Pick<HechaEnUy, 'publisher'>): string | null {
+  return item.publisher?.split(',')[0]!.trim() || null
 }
-
-/** Cuántas apps nombra cada categoría en la respuesta: con toda la lista el texto no se podía leer. */
-const FAQ_APPS_POR_CATEGORIA = 3
-
-/**
- * Las dos respuestas que nombran proyectos se ARMAN con la lista que llega de la base: la página invita a mandar apps,
- * y una lista escrita a mano quedaría vieja con la primera que se sume.
- */
-function faqQueApps(items: readonly HechaEnUy[]): string {
-  return hechasEnUyByCategory(items)
-    .map(({ category, items: inGroup }) => {
-      const named = inGroup
-        .slice(0, FAQ_APPS_POR_CATEGORIA)
-        .map(item => `${hechasEnUyShortName(item)}, ${item.tagline}`)
-      const more = inGroup.length - named.length
-      return `${category.label}: ${joinParts(more > 0 ? [...named, `${more} más`] : named)}.`
-    })
-    .join(' ')
-}
-
-type HechaEnUyConPrecio = HechaEnUy & { priceKind?: HechaEnUyPriceKind | null }
 
 const HECHAS_EN_UY_PRICE_LABELS: Record<HechaEnUyPriceKind, string> = {
   gratis: 'Gratis',
@@ -369,76 +433,42 @@ const HECHAS_EN_UY_PRICE_LABELS: Record<HechaEnUyPriceKind, string> = {
   pago: 'De pago',
 }
 
-/** Precio y dónde se usa, en una línea para la tarjeta del índice: «Gratis · Web · Android». */
-export function hechasEnUyFacts(item: HechaEnUyConPrecio): string {
-  return [
-    ...(item.priceKind ? [HECHAS_EN_UY_PRICE_LABELS[item.priceKind]] : []),
-    ...item.platforms.map(platform => HECHAS_EN_UY_PLATFORM_LABELS[platform]),
-  ].join(' · ')
+/** `$ 1.234`, como lo escribe el sitio. */
+export function hechasEnUyPesos(value: number): string {
+  return `$ ${Math.round(value).toLocaleString('es-UY')}`
 }
 
-/** Un conteo y no la lista de precios: el de cada app va en su ficha, con las palabras del proyecto. */
-function faqSonGratis(items: readonly HechaEnUyConPrecio[]): string {
-  const count = (...kinds: HechaEnUyPriceKind[]) =>
-    items.filter(item => item.priceKind && kinds.includes(item.priceKind)).length
-  const unpriced = items.filter(item => !item.priceKind).length
-  const parts = [
-    { n: count('gratis', 'codigo-abierto'), one: 'es gratis', many: 'son gratis' },
-    { n: count('freemium'), one: 'tiene una parte paga', many: 'tienen una parte paga' },
-    { n: count('pago'), one: 'es paga', many: 'son pagas' },
-    { n: unpriced, one: 'no publica un precio', many: 'no publican un precio' },
-  ]
-    .filter(part => part.n > 0)
-    .map(part => `${part.n} ${part.n === 1 ? part.one : part.many}`)
-  return `Depende de cada una. De las ${items.length} de la lista: ${joinParts(parts)}. El precio, con lo que dice el propio proyecto, va en cada ficha.`
+type HechaEnUyPriced = Pick<HechaEnUy, 'android' | 'steam'> & {
+  priceKind?: HechaEnUyPriceKind | null
+  steamInfo?: Pick<HechaEnUySteamInfo, 'state' | 'listPriceUyu'> | null
 }
 
-/** Preguntas frecuentes, en texto plano (FaqSection emite el FAQPage con estas mismas palabras). */
-export function hechasEnUyFaq(items: readonly HechaEnUyConPrecio[]): FaqItem[] {
-  return [
-    {
-      id: 'que-apps',
-      question: '¿Qué apps hechas en Uruguay hay en esta lista?',
-      answer: faqQueApps(items),
-    },
-    {
-      id: 'sumar-mi-app',
-      question: '¿Cómo sumo mi app a la lista?',
-      answer:
-        'Mandanos el nombre, el enlace a su web o a su ficha de tienda y qué hace en una frase, desde el formulario de esta misma página. La revisamos en su propia web y, si encaja, la sumamos con lo que dice ella. No se cobra nada por aparecer.',
-    },
-    {
-      id: 'por-que-no-apps-utiles',
-      question: '¿Por qué estas apps no están en Apps útiles?',
-      answer:
-        'Ese directorio sólo lleva apps de Google Play o del App Store de Uruguay que publica quien presta el servicio, como la del BPS o la de UTE, y alguna no oficial sólo si la usa muchísima gente. Las de esta lista son proyectos independientes, que no hablan en nombre de ningún organismo, y muchas funcionan sólo en la web.',
-      link: { label: 'Apps útiles en Uruguay', to: '/apps-utiles-uruguay' },
-    },
-    {
-      id: 'son-gratis',
-      question: '¿Son gratis?',
-      answer: faqSonGratis(items),
-    },
-    {
-      id: 'quien-elige',
-      question: '¿Quién elige qué entra?',
-      answer:
-        'Es una lista editorial de Cambio Uruguay. Empezó con lo que la gente compartió en un hilo de r/CharruaDevs, suma lo que llega por el formulario de esta página o se presenta en otras comunidades uruguayas de Reddit, y cada proyecto se revisa a mano en su propia web o ficha de tienda. Nadie paga por aparecer y los enlaces no son de afiliados.',
-    },
-  ]
+/**
+ * El precio de la tarjeta. El de Steam es el de lista (sin rebajas, que duran días); un juego que
+ * todavía no salió no tiene precio aunque su ficha lo adelante. '' = el proyecto no publica ninguno.
+ */
+export function hechasEnUyPriceLine(item: HechaEnUyPriced): string {
+  if (item.steamInfo?.state === 'proximamente') return 'Todavía no salió'
+  const listed = item.steamInfo?.listPriceUyu
+  if (listed && item.priceKind === 'pago') return `${hechasEnUyPesos(listed)} en Steam`
+  if (listed && item.priceKind === 'freemium' && item.android)
+    return `Gratis en Android, ${hechasEnUyPesos(listed)} en Steam`
+  return item.priceKind ? HECHAS_EN_UY_PRICE_LABELS[item.priceKind] : ''
 }
 
-/** Las categorías en orden, cada una con sus proyectos; una categoría vacía no se devuelve. */
-export function hechasEnUyByCategory<T extends HechaEnUy>(
-  items: readonly T[]
-): { category: HechaEnUyCategory; items: T[] }[] {
-  return HECHAS_EN_UY_CATEGORIES.map(category => ({
-    category,
-    items: items.filter(item => item.category === category.id),
-  })).filter(group => group.items.length > 0)
+/** «97 % positivas en Steam (17.693 reseñas)». */
+export function hechasEnUyReviewsLine(reviews: HechaEnUySteamInfo['reviews'] | undefined): string {
+  if (!reviews) return ''
+  const noun = reviews.count === 1 ? 'reseña' : 'reseñas'
+  return `${reviews.percentPositive} % positivas en Steam (${reviews.count.toLocaleString('es-UY')} ${noun})`
 }
 
-/** Cuántos tienen ficha en Google Play o en el App Store. */
-export function hechasEnUyWithStore(items: readonly HechaEnUy[]): number {
-  return items.filter(item => Boolean(item.android || item.ios)).length
+/** Género o categoría y dónde se usa, en una línea: «Estrategia · Android · Windows». */
+export function hechasEnUyFacts(item: Pick<HechaEnUy, 'category' | 'genre' | 'platforms'>): string {
+  const topic = item.genre
+    ? HECHAS_EN_UY_GENRES.find(genre => genre.id === item.genre)?.label
+    : HECHAS_EN_UY_CATEGORIES.find(category => category.id === item.category)?.label
+  return [topic, ...item.platforms.map(platform => HECHAS_EN_UY_PLATFORM_LABELS[platform])]
+    .filter(Boolean)
+    .join(' · ')
 }

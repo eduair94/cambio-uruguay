@@ -1,0 +1,56 @@
+{
+  "slug": "fading-luna",
+  "status": "published",
+  "name": "Fading Luna",
+  "platforms": [
+    "windows",
+    "mac"
+  ],
+  "steam": {
+    "id": "4855150"
+  },
+  "category": "juegos",
+  "genre": "aventura",
+  "summary": "Aventura sobre lo que uno deja atrás: de un lado del espejo sos Luna y resolvés acertijos; del otro sos Shadow y peleás. Lo que hacés en uno cambia el otro.",
+  "tagline": "una aventura a los dos lados del espejo",
+  "howItWorks": [
+    {
+      "title": "Cruzá el espejo",
+      "text": "Pasás de Luna a Shadow."
+    },
+    {
+      "title": "Usá los dos mundos",
+      "text": "Una puerta cerrada de un lado está abierta del otro."
+    },
+    {
+      "title": "Peleá o conversá",
+      "text": "Shadow combate; Luna habla y explora."
+    }
+  ],
+  "features": [
+    "Dos personajes en el mismo mundo",
+    "Acertijos que se resuelven desde los dos lados",
+    "Cuatro mundos",
+    "En español"
+  ],
+  "audience": "Para quien busca una historia además de acción.",
+  "priceKind": null,
+  "publisher": "Luminara Game Studio, según su ficha de Steam",
+  "uruguayBy": "camara-uruguaya",
+  "origin": "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.",
+  "originSource": "https://cavi.uy/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/4855150/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Directorio de CAVI, la cámara uruguaya de videojuegos",
+      "url": "https://cavi.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

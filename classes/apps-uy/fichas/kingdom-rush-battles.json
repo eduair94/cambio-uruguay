@@ -1,0 +1,62 @@
+{
+  "slug": "kingdom-rush-battles",
+  "status": "published",
+  "name": "Kingdom Rush Battles",
+  "url": "https://www.ironhidegames.com/Games/kingdom-rush-battles",
+  "platforms": [
+    "android"
+  ],
+  "android": {
+    "id": "com.ironhidegames.kingdomrush.mp"
+  },
+  "category": "juegos",
+  "genre": "estrategia",
+  "summary": "Kingdom Rush de a dos y en línea: cada jugador defiende su camino con torres y héroes mientras le manda tropas al rival.",
+  "tagline": "Kingdom Rush uno contra uno en línea",
+  "howItWorks": [
+    {
+      "title": "Armá tu mazo",
+      "text": "Elegís las torres y los héroes que llevás."
+    },
+    {
+      "title": "Defendé tu lado",
+      "text": "Ponés torres para frenar lo que manda el otro."
+    },
+    {
+      "title": "Atacá",
+      "text": "Mandás enemigos al rival hasta superar su defensa."
+    }
+  ],
+  "features": [
+    "Partidas en tiempo real contra otra persona",
+    "Más de 33 torres, 22 héroes y 18 hechizos",
+    "Torres y héroes conocidos de la saga"
+  ],
+  "audience": "Para quien conoce Kingdom Rush y quiere competir.",
+  "price": "Gratis en Google Play.",
+  "priceKind": "gratis",
+  "publisher": "Ironhide Game Studio, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web presenta al estudio como desarrolladores independientes de Uruguay.",
+  "originSource": "https://www.ironhidegames.com/",
+  "note": "Necesita conexión a internet.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Kingdom Rush Battles",
+      "url": "https://www.ironhidegames.com/Games/kingdom-rush-battles",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.ironhidegames.kingdomrush.mp&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.ironhidegames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

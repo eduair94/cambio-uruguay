@@ -1,0 +1,60 @@
+{
+  "slug": "mapa-en-clave",
+  "status": "published",
+  "name": "El mapa en clave: 5 pistas para descubrir Uruguay",
+  "url": "https://tina-gateway-app-production.up.railway.app/mateina/pistas",
+  "platforms": [
+    "web"
+  ],
+  "category": "juegos",
+  "genre": "ingenio",
+  "summary": "Un juego de cinco pistas: te muestra el código oficial de un departamento, como UYTT, y elegís a cuál corresponde entre tres opciones. Cada respuesta enlaza a la tabla de códigos del Instituto Geográfico Militar.",
+  "tagline": "un juego para adivinar departamentos por su código oficial",
+  "howItWorks": [
+    {
+      "title": "Abrí el juego en el navegador",
+      "text": "Se juega desde la web y sin registro. La historia: un GPS perdió los nombres de cinco departamentos y dejó sólo sus códigos oficiales."
+    },
+    {
+      "title": "Mirá el código de la pista",
+      "text": "Cada pista muestra un código, como UYTT, y tres departamentos para elegir."
+    },
+    {
+      "title": "Elegí el departamento",
+      "text": "Al responder te marca la opción correcta y te enlaza a la tabla de códigos del Instituto Geográfico Militar para comprobarla."
+    },
+    {
+      "title": "Mirá tu resultado",
+      "text": "Después de las cinco pistas ves cuántas acertaste. Podés mandarle el desafío a alguien por WhatsApp o jugar de nuevo."
+    }
+  ],
+  "features": [
+    "Cinco pistas con los códigos oficiales de los departamentos de Uruguay.",
+    "Tres opciones por pista y un contador de aciertos.",
+    "Cada respuesta enlaza a la fuente oficial del Instituto Geográfico Militar.",
+    "Sin registro, sin premios y sin seguimiento personal; las acciones se cuentan de forma agregada.",
+    "Un botón para desafiar a otra persona por WhatsApp.",
+    "Al final, un enlace a otro desafío sobre Uruguay con ocho preguntas más."
+  ],
+  "audience": "Para quien quiere poner a prueba lo que sabe del mapa de Uruguay en un juego corto.",
+  "priceKind": null,
+  "publisher": "Mateína, según su web",
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web es de Mateína, que se presenta como noticias y entretenimiento de Uruguay, pero no dice quién la hace; nos la mandaron por la invitación de esta página.",
+  "originSource": "https://tina-gateway-app-production.up.railway.app/mateina/pistas",
+  "note": "Se juega en el navegador y sin registro; las cinco pistas son siempre las mismas.",
+  "faq": [
+    {
+      "q": "¿Hace falta registrarse?",
+      "a": "No. Es un juego original, sin registro, premios ni seguimiento personal."
+    }
+  ],
+  "sources": [
+    {
+      "label": "El mapa en clave, en la web de Mateína",
+      "url": "https://tina-gateway-app-production.up.railway.app/mateina/pistas",
+      "readAt": "2026-12-01"
+    }
+  ],
+  "verifiedAt": "2026-12-01"
+}

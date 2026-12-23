@@ -46,6 +46,20 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-23',
+    kind: 'nuevo',
+    title: 'Juegos hechos por uruguayos',
+    body: 'Los videojuegos de estudios y desarrolladores de Uruguay en una sola lista: la portada, dónde se juegan, cuánto salen en pesos y qué dicen quienes los jugaron. Los filtrás por género, plataforma y precio.',
+    to: '/juegos-hechos-en-uruguay',
+  },
+  {
+    date: '2026-12-23',
+    kind: 'mejora',
+    title: 'Las apps uruguayas, con buscador y filtros',
+    body: 'La lista de apps hechas en Uruguay se busca y se filtra por tema, por dónde se usa y por precio, y carga de a una página.',
+    to: '/apps-hechas-en-uruguay',
+  },
+  {
+    date: '2026-12-23',
     kind: 'mejora',
     origin: 'comunidad',
     title: '41 apps uruguayas más',

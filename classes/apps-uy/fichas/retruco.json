@@ -1,0 +1,68 @@
+{
+  "slug": "retruco",
+  "status": "published",
+  "name": "Retruco! Truco Uruguayo",
+  "url": "https://retruco.dev/",
+  "platforms": [
+    "android",
+    "windows",
+    "linux"
+  ],
+  "android": {
+    "id": "dev.retruco.game"
+  },
+  "steam": {
+    "id": "5574810"
+  },
+  "category": "juegos",
+  "genre": "cartas",
+  "summary": "Truco uruguayo con muestra, piezas, flor y pico a pico, contra la computadora sin internet o en línea contra gente en la computadora y en Android.",
+  "tagline": "truco uruguayo en línea o sin internet",
+  "howItWorks": [
+    {
+      "title": "Elegí la mesa",
+      "text": "Mano a mano, dos contra dos o tres contra tres."
+    },
+    {
+      "title": "Cantá",
+      "text": "Hay una voz para cada canto."
+    },
+    {
+      "title": "Aprendé si no sabés",
+      "text": "El tutorial tiene 31 lecciones."
+    }
+  ],
+  "features": [
+    "Contra la computadora, gratis y sin límite",
+    "Mesas privadas con código",
+    "Torneos y tabla de posiciones",
+    "Sin apuestas: los porotos no son plata",
+    "En español"
+  ],
+  "audience": "Para quien sabe jugar y para quien quiere aprender.",
+  "price": "Gratis en Steam y en Google Play; tiene una tienda que no cambia el resultado.",
+  "priceKind": "gratis",
+  "publisher": "Serbal Dev, según su ficha de Steam",
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web lo presenta como el truco de Uruguay, en una mesa de bar de Montevideo; el estudio lo mostró en r/CharruaDevs.",
+  "originSource": "https://retruco.dev/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Retruco! Truco Uruguayo",
+      "url": "https://retruco.dev/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/5574810/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=dev.retruco.game&gl=UY",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

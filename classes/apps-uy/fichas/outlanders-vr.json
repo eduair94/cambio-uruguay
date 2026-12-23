@@ -1,0 +1,56 @@
+{
+  "slug": "outlanders-vr",
+  "status": "published",
+  "name": "Outlanders VR",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "4873850"
+  },
+  "category": "juegos",
+  "genre": "simulacion",
+  "summary": "La versión de realidad virtual de Outlanders: el pueblo queda sobre una maqueta adelante tuyo y lo construís con las manos.",
+  "tagline": "Outlanders en realidad virtual",
+  "howItWorks": [
+    {
+      "title": "Ponete el visor",
+      "text": "Sólo se juega en realidad virtual."
+    },
+    {
+      "title": "Construí el pueblo",
+      "text": "Ponés edificios y administrás los recursos."
+    },
+    {
+      "title": "Mirá qué deciden",
+      "text": "Los habitantes eligen trabajo, casa y qué construir."
+    }
+  ],
+  "features": [
+    "Campaña de misiones con historia",
+    "Decretos que cambian las reglas",
+    "En español"
+  ],
+  "audience": "Para quien tiene un visor de realidad virtual conectado a la computadora.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Pomelo Games, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web ubica al estudio en Montevideo, Uruguay.",
+  "originSource": "https://www.pomelogames.com/",
+  "note": "La publica Pomelo Games; la versión de realidad virtual la hizo Mucho Games. Hace falta un visor de realidad virtual compatible con Steam.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/4873850/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.pomelogames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

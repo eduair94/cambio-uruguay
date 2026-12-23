@@ -1,0 +1,57 @@
+{
+  "slug": "down-the-darkest-pit",
+  "status": "published",
+  "name": "Down the Darkest Pit",
+  "platforms": [
+    "windows",
+    "mac",
+    "linux"
+  ],
+  "steam": {
+    "id": "4129830"
+  },
+  "category": "juegos",
+  "genre": "rol",
+  "summary": "Exploración de mazmorras por turnos: llevás un grupo de héroes cada vez más abajo y decidís cuándo salir con lo que juntaste, antes de perderlo todo.",
+  "tagline": "mazmorras por turnos donde hay que saber irse",
+  "howItWorks": [
+    {
+      "title": "Armá el grupo",
+      "text": "Cada héroe tiene habilidades y armas propias."
+    },
+    {
+      "title": "Bajá",
+      "text": "La mazmorra se genera distinta en cada incursión."
+    },
+    {
+      "title": "Volvé a tiempo",
+      "text": "Lo que saques mejora tu asentamiento."
+    }
+  ],
+  "features": [
+    "Combate táctico por turnos",
+    "Mazmorras generadas al azar",
+    "Asentamiento que crece entre expediciones",
+    "En español"
+  ],
+  "audience": "Para quien disfruta la estrategia y el riesgo.",
+  "priceKind": null,
+  "publisher": "Hipocampo, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web ubica al estudio en Montevideo, Uruguay.",
+  "originSource": "https://www.hipocampogames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/4129830/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.hipocampogames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

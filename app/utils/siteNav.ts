@@ -5462,6 +5462,27 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'kiosko',
         ],
       },
+      {
+        // Los juegos de la misma colección que las apps de arriba (23/12/2026).
+        to: '/juegos-hechos-en-uruguay',
+        labelKey: 'nav.juegosHechosEnUruguay',
+        icon: 'mdi-gamepad-variant-outline',
+        priority: 0.6,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'juegos uruguayos',
+          'videojuegos uruguayos',
+          'juegos hechos en uruguay',
+          'juegos hechos por uruguayos',
+          'estudios de videojuegos uruguay',
+          'ironhide game studio',
+          'kingdom rush',
+          'pomelo games',
+          'truco uruguayo online',
+          'steam uruguay',
+        ],
+      },
     ],
   },
   {

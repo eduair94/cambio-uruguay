@@ -1,0 +1,70 @@
+{
+  "slug": "pixel-cup-soccer",
+  "status": "published",
+  "name": "Pixel Cup Soccer: Ultimate Edition",
+  "url": "https://batovi.com/",
+  "urlLabel": "Web del estudio",
+  "platforms": [
+    "android",
+    "windows",
+    "mac",
+    "linux"
+  ],
+  "android": {
+    "id": "com.BatoviGamesStudio.PixelCupSoccer19"
+  },
+  "steam": {
+    "id": "1620540"
+  },
+  "category": "juegos",
+  "genre": "deporte",
+  "summary": "Fútbol arcade en pixel art, con controles simples y partidos rápidos. Tiene un modo carrera en el que dirigís y administrás un club propio.",
+  "tagline": "fútbol arcade en pixel art",
+  "howItWorks": [
+    {
+      "title": "Elegí el modo",
+      "text": "Amistoso, torneo, carrera o penales."
+    },
+    {
+      "title": "Jugá solo o acompañado",
+      "text": "Hasta ocho personas en la misma pantalla."
+    },
+    {
+      "title": "Hacé crecer al club",
+      "text": "En el modo carrera vas de la liga D a la copa global."
+    }
+  ],
+  "features": [
+    "Hasta ocho jugadores, cuatro contra cuatro",
+    "Modo carrera con club propio",
+    "Copas masculinas y femeninas",
+    "Una copa inspirada en el Mundial de 1930",
+    "En español"
+  ],
+  "audience": "Para jugar al fútbol con amigos en el sillón.",
+  "price": "De pago en Steam y en Google Play.",
+  "priceKind": "pago",
+  "publisher": "Batoví Games Studio, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web ubica al estudio en Montevideo, Uruguay.",
+  "originSource": "https://batovi.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web del estudio",
+      "url": "https://batovi.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/1620540/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.BatoviGamesStudio.PixelCupSoccer19&gl=UY",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

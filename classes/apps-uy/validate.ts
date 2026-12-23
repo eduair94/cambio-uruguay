@@ -4,11 +4,47 @@
 // a validateAppUy y abortan ante el primer error. Módulo puro: sin Mongo, sin red.
 import {
   APPS_UY_CATEGORIES,
+  APPS_UY_GENRES,
   APPS_UY_ORIGINS,
   APPS_UY_PLATFORMS,
   APPS_UY_PRICE_KINDS,
   type AppUyInput,
 } from "./types";
+
+/**
+ * Los estudios de videojuegos, con la fuente donde se presentan y las fichas de sus juegos. Son marcas: un
+ * estudio que firma con el nombre de una persona no va acá y su ficha no dice quién la publica.
+ */
+const STUDIOS: readonly { publisher: string; games: readonly string[] }[] = [
+  { publisher: "Ironhide Game Studio, según su web", games: ["kingdom-rush", "kingdom-rush-frontiers", "kingdom-rush-origins", "kingdom-rush-vengeance", "kingdom-rush-5-alliance", "kingdom-rush-6-genesis", "legends-of-kingdom-rush", "iron-marines", "iron-marines-invasion", "kingdom-rush-battles"] },
+  { publisher: "Pomelo Games, según su web", games: ["outlanders", "outlanders-vr", "rogue-waves", "bullet-boy", "once-upon-a-tower", "mars-mars", "islas-gridi"] },
+  { publisher: "Batoví Games Studio, según su web", games: ["pixel-cup-soccer", "charrua-soccer"] },
+  { publisher: "Curse Box Studios, según su web", games: ["bleeding-border", "eyes-over-us"] },
+  { publisher: "Great Oak Games, según su web", games: ["anglers-lake"] },
+  { publisher: "PixelChisel, según su web", games: ["levelfighters"] },
+  { publisher: "Hipocampo, según su web", games: ["pegote", "down-the-darkest-pit"] },
+  { publisher: "Coki Studio, según su ficha de Steam", games: ["war-of-the-damned"] },
+  { publisher: "Bun Band Games, según su ficha de Steam", games: ["primos-hermanos"] },
+  { publisher: "Luminara Game Studio, según su ficha de Steam", games: ["fading-luna"] },
+  { publisher: "Isoca Games, según su ficha de Steam", games: ["lootlite", "wings-of-endless"] },
+  { publisher: "Rubber Duck Games, según su ficha de Steam", games: ["evil-wizard", "kingdom-of-cards"] },
+  { publisher: "Studio Pathos, según su ficha de Steam", games: ["the-death-night-show"] },
+  { publisher: "Trágico Media, según su web", games: ["tourist-trap"] },
+  { publisher: "Pixel Core Games, según su ficha de Steam", games: ["ship-miner"] },
+  { publisher: "Sarnayer, según su ficha de Steam", games: ["dying-breed"] },
+  { publisher: "TukoGames, según su ficha de Steam", games: ["try-to-catch-me"] },
+  { publisher: "Totem Games, según su ficha de Google Play", games: ["moyva"] },
+  { publisher: "Tacuabé Games, según su página en itch.io", games: ["necromancers-ruins"] },
+  { publisher: "WishTree Games, según su ficha de Steam", games: ["never-wood-enough"] },
+  { publisher: "ResilientLogic Games, según su ficha de Steam", games: ["the-beekeeper", "drift-ruta-espacial"] },
+  { publisher: "Crisalu Games, según su ficha de Steam", games: ["goblin-cleanup"] },
+  { publisher: "Ultraton Studios, según su web", games: ["roomballs"] },
+  { publisher: "MnD, según su ficha de Steam", games: ["loopfang", "dream-survival"] },
+  { publisher: "Supracorpus, según su ficha de Steam", games: ["what-you-didnt-see"] },
+  { publisher: "Serbal Dev, según su ficha de Steam", games: ["retruco"] },
+  { publisher: "Dragon Dropper, según su web", games: ["beast-dungeon", "into-the-inferno"] },
+  { publisher: "Gauchito Game Labs, según su ficha de Google Play", games: ["lunar-base-corp"] },
+];
 
 /** Quién puede aparecer como "lo publica": marcas u organizaciones que el propio proyecto declara. */
 export const APPS_UY_PUBLISHERS_ALLOWED: Readonly<Record<string, string>> = Object.freeze({
@@ -18,6 +54,7 @@ export const APPS_UY_PUBLISHERS_ALLOWED: Readonly<Record<string, string>> = Obje
   tulicencia: "ELEM, según su web",
   chorizo: "Lunarkoi, según sus términos",
   "host-factura": "Host Admin SAS, según sus términos",
+  ...Object.fromEntries(STUDIOS.flatMap(({ publisher, games }) => games.map(slug => [slug, publisher]))),
 });
 
 /** Los únicos dueños de GitHub enlazables: organizaciones, nunca un perfil personal. */
@@ -94,9 +131,15 @@ export function validateAppUy(input: AppUyInput): string[] {
   }
   if (input.android && !/^[A-Z]\w*(\.\w+)+$/i.test(input.android.id)) out.push("android: id inválido");
   if (input.ios && !/^\d{6,12}$/.test(input.ios.id)) out.push("ios: id inválido");
+  if (input.steam && !/^\d{3,8}$/.test(input.steam.id)) out.push("steam: id inválido");
+  if (input.steam && !input.platforms.some(p => p === "windows" || p === "mac" || p === "linux")) {
+    out.push("steam: sin una plataforma de computadora");
+  }
+  if (Boolean(input.genre) !== (input.category === "juegos")) out.push("genre: lo lleva todo juego, y sólo un juego");
+  if (input.genre && !(APPS_UY_GENRES as readonly string[]).includes(input.genre)) out.push("genre: inválido");
   if (Boolean(input.android) !== input.platforms.includes("android")) out.push("android: ficha y plataforma no coinciden");
   if (Boolean(input.ios) !== input.platforms.includes("ios")) out.push("ios: ficha y plataforma no coinciden");
-  if (!input.url && !input.android && !input.ios) out.push("url: sin web propia ni ficha de tienda no se puede abrir");
+  if (!input.url && !input.android && !input.ios && !input.steam) out.push("url: sin web propia ni ficha de tienda no se puede abrir");
   if (input.urlLabel && !input.url) out.push("urlLabel: sin url");
 
   // Enlaces.
@@ -150,6 +193,11 @@ export function validateAppUy(input: AppUyInput): string[] {
     case "domicilio-en-uruguay":
       if (!/Uruguay/.test(origin) || !/términos|ficha|Su web/.test(origin)) {
         out.push("origin: domicilio-en-uruguay tiene que decir Uruguay y dónde lo dice (términos, ficha o su web)");
+      }
+      break;
+    case "camara-uruguaya":
+      if (!/cámara uruguaya/i.test(origin) || !/CAVI/.test(origin) || !input.sources.some(s => /^https:\/\/cavi\.uy\//.test(s.url))) {
+        out.push("origin: camara-uruguaya nombra a la cámara uruguaya (CAVI) y la lleva entre las fuentes");
       }
       break;
     case "para-uruguay":

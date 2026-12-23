@@ -1,0 +1,49 @@
+{
+  "slug": "loopfang",
+  "status": "published",
+  "name": "LOOPFANG",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "5001400"
+  },
+  "category": "juegos",
+  "genre": "accion",
+  "summary": "La viborita de siempre, pero armada: cada segmento del cuerpo es un arma que dispara sola, y el orden en que las ponés cambia lo que hacen.",
+  "tagline": "la viborita con armas en el cuerpo",
+  "howItWorks": [
+    {
+      "title": "Dirigí",
+      "text": "Nunca apuntás: sólo movés la víbora."
+    },
+    {
+      "title": "Sumá segmentos",
+      "text": "Cada nivel te da un arma nueva."
+    },
+    {
+      "title": "Ordenalos",
+      "text": "Dos armas vecinas se potencian, y dos iguales se funden en una."
+    }
+  ],
+  "features": [
+    "Once armas",
+    "24 enemigos inspirados en internet",
+    "El orden del cuerpo es el rompecabezas",
+    "En español"
+  ],
+  "audience": "Para quien disfruta los juegos de sobrevivir a la multitud.",
+  "priceKind": null,
+  "publisher": "MnD, según su ficha de Steam",
+  "uruguayBy": "hilo",
+  "origin": "Su ficha de Steam no dice de dónde es; quien lo hizo lo presentó en r/CharruaDevs.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/5001400/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

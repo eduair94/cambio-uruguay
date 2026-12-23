@@ -1,7 +1,12 @@
 // El SEO y los vecinos de /apps-hechas-en-uruguay/<slug>: título y descripción dentro de los
 // presupuestos del repo (60 con « | Cambio Uruguay», 155), el JSON-LD y las fichas relacionadas.
 // Módulo puro para que lo cargue vitest.
-import type { HechaEnUyPublic } from './appsHechasEnUruguay'
+import {
+  type HechaEnUyPublic,
+  type HechaEnUySteamInfo,
+  hechasEnUyStudio,
+} from './appsHechasEnUruguay'
+import { usefulAppsLongDate } from './usefulAppsStores'
 
 /** 60 de presupuesto − 17 de « | Cambio Uruguay». */
 export const FICHA_TITLE_MAX = 43
@@ -52,10 +57,9 @@ export function fichaDescription(app: Pick<HechaEnUyPublic, 'what'>): string {
 type LdType = 'WebApplication' | 'MobileApplication' | 'SoftwareApplication'
 
 export function fichaLdType(app: Pick<HechaEnUyPublic, 'platforms' | 'android' | 'ios'>): LdType {
-  if (app.android || app.ios) return 'MobileApplication'
-  if (app.platforms.includes('biblioteca') || app.platforms.includes('api'))
+  if (app.platforms.some(platform => !['web', 'android', 'ios'].includes(platform)))
     return 'SoftwareApplication'
-  return 'WebApplication'
+  return app.android || app.ios ? 'MobileApplication' : 'WebApplication'
 }
 
 const LD_CATEGORY: Record<string, string> = {
@@ -74,6 +78,10 @@ const OS: Record<string, string> = {
   web: 'Web',
   android: 'Android',
   ios: 'iOS',
+  windows: 'Windows',
+  mac: 'macOS',
+  linux: 'Linux',
+  consola: 'Consola',
   biblioteca: 'Python, JavaScript',
   api: 'Web',
 }
@@ -100,22 +108,66 @@ export function fichaAppNode(
     mainEntityOfPage: canonical,
     inLanguage: 'es',
   }
-  if (desktop) node.image = `${siteUrl}${desktop.src}`
-  if (app.publisher) node.publisher = { '@type': 'Organization', name: app.publisher.split(',')[0] }
+  const image = app.steamInfo?.coverUrl ?? (desktop ? `${siteUrl}${desktop.src}` : null)
+  if (image) node.image = image
+  const studio = hechasEnUyStudio(app)
+  if (studio) node.publisher = { '@type': 'Organization', name: studio }
   if (app.priceKind === 'gratis' || app.priceKind === 'codigo-abierto') {
     node.offers = { '@type': 'Offer', price: 0, priceCurrency: 'UYU' }
   }
   return node
 }
 
-/** Hasta `n` fichas de la misma categoría, sin la propia; si no alcanzan, completa con otras. */
-export function fichaRelated<T extends Pick<HechaEnUyPublic, 'id' | 'category'>>(
-  app: T,
-  items: readonly T[],
+export type FichaNeighbour = Pick<HechaEnUyPublic, 'id' | 'name' | 'tagline'>
+
+/** La ficha y sus vecinas: lo que sirve /api/apps-hechas/<slug>. */
+export type FichaResponse = HechaEnUyPublic & { related: FichaNeighbour[] }
+
+/**
+ * Hasta `n` fichas vecinas, sin la propia: del mismo estudio primero, después del mismo género o
+ * categoría y, si no alcanzan, otras. Un juego sólo lleva a juegos y una app sólo a apps.
+ */
+export function fichaRelated(
+  app: HechaEnUyPublic,
+  items: readonly HechaEnUyPublic[],
   n = 4
-): T[] {
-  const others = items.filter(item => item.id !== app.id)
-  const same = others.filter(item => item.category === app.category)
-  const rest = others.filter(item => item.category !== app.category)
-  return [...same, ...rest].slice(0, n)
+): FichaNeighbour[] {
+  const isGame = app.category === 'juegos'
+  const studio = hechasEnUyStudio(app)
+  const distance = (item: HechaEnUyPublic) => {
+    if (studio && hechasEnUyStudio(item) === studio) return 0
+    return (isGame ? item.genre === app.genre : item.category === app.category) ? 1 : 2
+  }
+  return items
+    .filter(item => item.id !== app.id && (item.category === 'juegos') === isGame)
+    .sort((a, b) => distance(a) - distance(b))
+    .slice(0, n)
+    .map(({ id, name, tagline }) => ({ id, name, tagline }))
+}
+
+const QUARTERS = ['primer', 'segundo', 'tercer', 'cuarto']
+
+/**
+ * «Salió el 28 de julio de 2014», «Sale en 2027»: con la precisión que publicó el estudio. '' si no
+ * hay fecha.
+ */
+export function fichaReleaseLine(
+  info: Pick<HechaEnUySteamInfo, 'state' | 'releaseDate' | 'releasePrecision'>
+): string {
+  const upcoming = info.state === 'proximamente'
+  if (!info.releaseDate) return upcoming ? 'Todavía no tiene fecha de salida en Steam.' : ''
+  const [year, month] = info.releaseDate.split('-') as [string, string]
+  const long = usefulAppsLongDate(info.releaseDate)
+  const when: Record<NonNullable<typeof info.releasePrecision>, string> = {
+    dia: `el ${long}`,
+    mes: `en ${long.replace(/^\d+ de /, '')}`,
+    trimestre: `en el ${QUARTERS[Math.floor((Number(month) - 1) / 3)]} trimestre de ${year}`,
+    anio: `en ${year}`,
+  }
+  const verb = upcoming
+    ? 'Sale'
+    : info.state === 'acceso-anticipado'
+      ? 'En acceso anticipado: salió'
+      : 'Salió'
+  return `${verb} ${when[info.releasePrecision ?? 'dia']} en Steam.`
 }

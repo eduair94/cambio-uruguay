@@ -336,6 +336,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Crowdfunding (Crowder), obligaciones negociables, fideicomisos de forestación e infraestructura, agro y startups: regulación BCU, riesgo e impuestos.',
   '/jubilacion-por-incapacidad-uruguay':
     'El subsidio transitorio por incapacidad parcial se paga hasta 3 años con piso de $ 18.575; la jubilación por incapacidad total es vitalicia. Piden 2 años.',
+  '/juegos-hechos-en-uruguay':
+    'De Kingdom Rush al truco: juegos de estudios y desarrolladores de Uruguay para PC, celular y navegador, con su precio en pesos y dónde jugarlos.',
   '/latin-ncap-uruguay':
     'Los 124 ensayos de Latin NCAP de 61 modelos que se venden en Uruguay, con enlace a cada resultado. Con el protocolo 2020, 13 dieron 0 de 5 y 10 dieron 5.',
   '/letras-de-regulacion-monetaria-uruguay':

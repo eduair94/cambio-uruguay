@@ -5,6 +5,13 @@ Un archivo `<slug>.json` por app, con la forma de `AppUyInput` (`../types.ts`) y
 `tests/appsuy/fichas.test.ts` las valida en la CI. El archivo manda: editar la ficha con
 `apps_uy_upsert` no sirve, el próximo deploy la vuelve a lo que dice acá, salvo si está oculta.
 
+## Juegos
+
+- `category: "juegos"` lleva la ficha a `/juegos-hechos-en-uruguay` y exige `genre` (la lista está
+  en `../types.ts`). Todo lo demás va a `/apps-hechas-en-uruguay`.
+- Con `steam: { "id": "<número>" }`, el precio de lista en pesos, la fecha de salida, las reseñas, la
+  portada y las capturas se leen de Steam en el deploy y cada semana: no se escriben en el archivo.
+
 ## Retirar y republicar
 
 - Una ficha que se ocultó con `npm run apps_uy_upsert -- --hide <slug> --write` sigue oculta

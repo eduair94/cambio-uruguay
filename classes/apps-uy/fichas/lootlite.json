@@ -1,0 +1,58 @@
+{
+  "slug": "lootlite",
+  "status": "published",
+  "name": "LootLite",
+  "platforms": [
+    "windows",
+    "mac"
+  ],
+  "steam": {
+    "id": "1550080"
+  },
+  "category": "juegos",
+  "genre": "accion",
+  "summary": "Acción en pixel art vista desde arriba: elegís un héroe y recuperás lo que te robaron los dragones en una península que se arma distinta cada vez.",
+  "tagline": "acción en pixel art contra dragones ladrones",
+  "howItWorks": [
+    {
+      "title": "Elegí la clase",
+      "text": "Son siete, del guerrero al nigromante."
+    },
+    {
+      "title": "Explorá",
+      "text": "Hay mazmorras, un volcán y caminos escondidos."
+    },
+    {
+      "title": "Superá el 100 %",
+      "text": "Con más vueltas subís en la tabla global."
+    }
+  ],
+  "features": [
+    "Siete clases con habilidades propias",
+    "Niveles generados en cada partida",
+    "Cooperativo en la misma pantalla",
+    "Tablas globales y semanales",
+    "En español"
+  ],
+  "audience": "Para quien disfruta repetir una partida hasta mejorarla.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Isoca Games, según su ficha de Steam",
+  "uruguayBy": "camara-uruguaya",
+  "origin": "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.",
+  "originSource": "https://cavi.uy/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/1550080/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Directorio de CAVI, la cámara uruguaya de videojuegos",
+      "url": "https://cavi.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

@@ -1,0 +1,56 @@
+{
+  "slug": "kingdom-of-cards",
+  "status": "published",
+  "name": "Kingdom of Cards",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "3160500"
+  },
+  "category": "juegos",
+  "genre": "cartas",
+  "summary": "Administrás un reino combinando cartas: un campesino más un hacha da un leñador, y con recursos armás soldados para conquistar pueblos.",
+  "tagline": "para manejar un reino combinando cartas",
+  "howItWorks": [
+    {
+      "title": "Combiná cartas",
+      "text": "El resultado depende del edificio donde las juntás."
+    },
+    {
+      "title": "Sumá recursos",
+      "text": "Cultivás, explorás cuevas o robás mansiones."
+    },
+    {
+      "title": "Conquistá",
+      "text": "Mandás unidades a pelear mientras el resto sigue andando."
+    }
+  ],
+  "features": [
+    "Cientos de cartas para descubrir",
+    "Un álbum con las recetas",
+    "Todo pasa al mismo tiempo, combates incluidos",
+    "En español"
+  ],
+  "audience": "Para quien disfruta probar combinaciones.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Rubber Duck Games, según su ficha de Steam",
+  "uruguayBy": "camara-uruguaya",
+  "origin": "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.",
+  "originSource": "https://cavi.uy/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/3160500/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Directorio de CAVI, la cámara uruguaya de videojuegos",
+      "url": "https://cavi.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

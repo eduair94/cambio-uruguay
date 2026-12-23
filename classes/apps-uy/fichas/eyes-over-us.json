@@ -1,0 +1,56 @@
+{
+  "slug": "eyes-over-us",
+  "status": "published",
+  "name": "Eyes Over Us",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "1819660"
+  },
+  "category": "juegos",
+  "genre": "terror",
+  "summary": "Estrategia y horror con los papeles cambiados: sos la entidad encerrada con dos humanos de un experimento, y los controlás a través de la locura.",
+  "tagline": "terror donde el monstruo sos vos",
+  "howItWorks": [
+    {
+      "title": "Influí en los humanos",
+      "text": "El miedo y la locura son tus herramientas."
+    },
+    {
+      "title": "Probá",
+      "text": "El juego no explica todo: hay que experimentar."
+    },
+    {
+      "title": "Seguí la historia",
+      "text": "La narración se genera distinta en cada partida."
+    }
+  ],
+  "features": [
+    "Historia generada en cada partida",
+    "Animaciones hechas sobre personas reales",
+    "En español"
+  ],
+  "audience": "Para quien busca un juego experimental y perturbador.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Curse Box Studios, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que el estudio es de Uruguay.",
+  "originSource": "https://www.curseboxstudios.com/",
+  "note": "Trata temas de sufrimiento y tortura.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/1819660/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.curseboxstudios.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

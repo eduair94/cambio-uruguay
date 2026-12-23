@@ -1,0 +1,65 @@
+{
+  "slug": "tourist-trap",
+  "status": "published",
+  "name": "Tourist Trap",
+  "url": "https://tragico.media/",
+  "urlLabel": "Web del estudio",
+  "platforms": [
+    "windows",
+    "consola"
+  ],
+  "steam": {
+    "id": "2206660"
+  },
+  "category": "juegos",
+  "genre": "aventura",
+  "summary": "Aventura gráfica surrealista en Santa Ballena, una ciudad sudamericana tomada por el turismo. Sos un guía que queda en medio de una conspiración.",
+  "tagline": "una aventura gráfica en un balneario raro",
+  "howItWorks": [
+    {
+      "title": "Recorré Santa Ballena",
+      "text": "Señalás y hacés clic: alcanza con un botón."
+    },
+    {
+      "title": "Hablá con la gente",
+      "text": "La historia manda sobre los acertijos."
+    },
+    {
+      "title": "Seguí la conspiración",
+      "text": "Hay secuestros, rebeldes y una empresa extranjera."
+    }
+  ],
+  "features": [
+    "Dibujado a mano en 2D",
+    "Dura de dos a tres horas",
+    "Acertijos sencillos",
+    "En español"
+  ],
+  "audience": "Para una tarde, y para quien no suele jugar.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Trágico Media, según su web",
+  "uruguayBy": "camara-uruguaya",
+  "origin": "Su estudio figura en el directorio de CAVI, la cámara uruguaya de videojuegos.",
+  "originSource": "https://cavi.uy/",
+  "note": "También salió para Xbox.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web del estudio",
+      "url": "https://tragico.media/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/2206660/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Directorio de CAVI, la cámara uruguaya de videojuegos",
+      "url": "https://cavi.uy/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

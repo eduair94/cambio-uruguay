@@ -7,6 +7,7 @@
     "web"
   ],
   "category": "juegos",
+  "genre": "ingenio",
   "summary": "Juego diario al estilo Wordle con palabras uruguayas: tenés seis intentos para adivinar una de cinco letras.",
   "tagline": "el Wordle con palabras uruguayas",
   "howItWorks": [

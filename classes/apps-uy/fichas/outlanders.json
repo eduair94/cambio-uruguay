@@ -1,0 +1,62 @@
+{
+  "slug": "outlanders",
+  "status": "published",
+  "name": "Outlanders",
+  "url": "https://www.pomelogames.com/outlanders/",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "1766720"
+  },
+  "category": "juegos",
+  "genre": "simulacion",
+  "summary": "Construcción de pueblos con gente que decide sola: ponés edificios, repartís puestos de trabajo y dictás decretos, y cada habitante elige dónde trabajar y dónde vivir.",
+  "tagline": "para fundar un pueblo de gente con voluntad propia",
+  "howItWorks": [
+    {
+      "title": "Poné los edificios",
+      "text": "Casas, cultivos, aserraderos: el orden importa."
+    },
+    {
+      "title": "Definí los puestos",
+      "text": "Decís cuántos lugares hay en cada trabajo, no quién los ocupa."
+    },
+    {
+      "title": "Dictá decretos",
+      "text": "Cambian las reglas, por ejemplo con jornadas más largas, a costa del ánimo."
+    }
+  ],
+  "features": [
+    "Campaña de misiones con historia y objetivos propios",
+    "Edificios y mecánicas nuevas en cada etapa",
+    "Decretos que cambian las reglas",
+    "En español"
+  ],
+  "audience": "Para quien busca un juego de construcción tranquilo y con metas claras.",
+  "price": "Pago único en Steam.",
+  "priceKind": "pago",
+  "publisher": "Pomelo Games, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web ubica al estudio en Montevideo, Uruguay.",
+  "originSource": "https://www.pomelogames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Outlanders",
+      "url": "https://www.pomelogames.com/outlanders/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/1766720/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.pomelogames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

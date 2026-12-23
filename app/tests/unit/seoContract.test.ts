@@ -198,8 +198,8 @@ const NOINDEXED = [
   'analisis-alquileres-uruguay.vue',
   // El análisis de computadoras: noindex sólo mientras el job no publicó el primero.
   'analisis-computadoras-uruguay.vue',
-  // Apps hechas en Uruguay (1/12/2026, datos en la base): el índice sólo se sale cuando la base no
-  // contesta en frío (lista vacía); una ficha, cuando la web del proyecto no responde hace más de
+  // Apps hechas en Uruguay (1/12/2026, datos en la base): el índice se sale cuando la base no
+  // contesta en frío (lista vacía) y en sus vistas filtradas o paginadas; una ficha, cuando la web del proyecto no responde hace más de
   // 14 días (aviso + fuera del sitemap). En condiciones normales las dos se indexan.
   'apps-hechas-en-uruguay/[slug].vue',
   'apps-hechas-en-uruguay/index.vue',
@@ -285,6 +285,8 @@ const NOINDEXED = [
   // Agency pages exclude empty/error states, thin profiles and filtered directory copies.
   'inmobiliarias-uruguay/[key].vue',
   'inmobiliarias-uruguay/index.vue',
+  // Los juegos de la misma colección que apps-hechas: se indexa la lista entera, no sus filtros.
+  'juegos-hechos-en-uruguay.vue',
   // Monopatines por modelo (4/11/2026): se indexa con dos vendedores y ficha; un modelo flaco
   // se sale. El comparador es una combinación de modelos elegida por el lector: siempre noindex.
   'monopatines-electricos-uruguay/[modelo].vue',

@@ -1,0 +1,48 @@
+{
+  "slug": "go-devops-go",
+  "status": "published",
+  "name": "Go Devops Go!",
+  "url": "https://lluchosotto.itch.io/go-devops-go",
+  "urlLabel": "Jugar en itch.io",
+  "platforms": [
+    "web"
+  ],
+  "category": "juegos",
+  "genre": "ingenio",
+  "summary": "Son las seis de la tarde y sos de informática: tenés que irte de la oficina, y cada usuario que te agarra te hace una pregunta de opción múltiple.",
+  "tagline": "para escaparse de la oficina siendo de informática",
+  "howItWorks": [
+    {
+      "title": "Elegí personaje",
+      "text": "Gonzalo o Susana."
+    },
+    {
+      "title": "Esquivá",
+      "text": "Entre vos y la salida hay usuarios con «una consulta rapidita»."
+    },
+    {
+      "title": "Contestá",
+      "text": "Si le errás, volvés al principio del nivel."
+    }
+  ],
+  "features": [
+    "Preguntas reales de informática",
+    "En español",
+    "Se juega en el navegador"
+  ],
+  "audience": "Para quien trabaja en soporte o está estudiando informática.",
+  "price": "La demo es gratis.",
+  "priceKind": "gratis",
+  "uruguayBy": "hilo",
+  "origin": "Su página en itch.io no dice de dónde es; quien lo hizo lo presentó en r/uruguay.",
+  "note": "Por ahora es una demo con el primer nivel y gráficos de prototipo.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Go Devops Go! en itch.io",
+      "url": "https://lluchosotto.itch.io/go-devops-go",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

@@ -1,0 +1,61 @@
+{
+  "slug": "once-upon-a-tower",
+  "status": "published",
+  "name": "Once Upon a Tower",
+  "url": "https://www.pomelogames.com/once-upon-a-tower/",
+  "platforms": [
+    "android"
+  ],
+  "android": {
+    "id": "com.pomelogames.TowerGame"
+  },
+  "category": "juegos",
+  "genre": "accion",
+  "summary": "Al caballero se lo comió el dragón, así que la princesa agarra el martillo y escapa sola de la torre, piso por piso y hacia abajo.",
+  "tagline": "la princesa que se escapa sola de la torre",
+  "howItWorks": [
+    {
+      "title": "Bajá la torre",
+      "text": "El martillo del caballero ahora es tuyo."
+    },
+    {
+      "title": "Esquivá",
+      "text": "Hay enemigos y trampas en cada nivel, y se ponen peores."
+    },
+    {
+      "title": "Volvé a intentar",
+      "text": "Si perdés, arrancás de nuevo desde arriba."
+    }
+  ],
+  "features": [
+    "Varias princesas para jugar",
+    "Niveles que cambian en cada partida",
+    "Partidas cortas"
+  ],
+  "audience": "Para quien quiere un juego de reflejos en el teléfono.",
+  "price": "Gratis en Google Play, con anuncios.",
+  "priceKind": "gratis",
+  "publisher": "Pomelo Games, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web ubica al estudio en Montevideo, Uruguay.",
+  "originSource": "https://www.pomelogames.com/",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web de Once Upon a Tower",
+      "url": "https://www.pomelogames.com/once-upon-a-tower/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.pomelogames.TowerGame&gl=UY",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Web del estudio",
+      "url": "https://www.pomelogames.com/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}

@@ -4,7 +4,8 @@ cómo se usa y si le sirve, sin salir del sitio: capturas, los pasos en orden, q
 el precio si el proyecto lo publica y de dónde sale lo de "hecho en Uruguay", con las fuentes fechadas.
 FIRST VIEWPORT: Migas, nombre (H1), la frase de qué hace, botones para abrirla y la captura.
 FORM: Lectura. Datos de /api/apps-hechas/<slug> (colección `hechasenuyapps`); capturas del job
-`currency-apps-uy`. Oculta o inexistente → 404; base caída → 503; web caída hace más de 14 días →
+`currency-apps-uy`. Un juego cuelga de /juegos-hechos-en-uruguay (migas, vecinos y «Ver todos») y, si
+está en Steam, muestra las imágenes, el precio de lista y las reseñas de esa ficha. Oculta o inexistente → 404; base caída → 503; web caída hace más de 14 días →
 aviso + noindex.
 -->
 <template>
@@ -12,7 +13,7 @@ aviso + noindex.
     <VBreadcrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
-        { title: 'Apps hechas en Uruguay', to: localePath(BASE_PATH) },
+        { title: hub.label, to: localePath(hub.path) },
         { title: app.name, disabled: true },
       ]"
       class="px-0 pb-2"
@@ -20,7 +21,7 @@ aviso + noindex.
 
     <header class="af-header">
       <div class="af-header__text">
-        <p class="af-eyebrow">{{ categoryLabel }}</p>
+        <p class="af-eyebrow">{{ topicLabel }}</p>
         <h1 class="cu-page-title af-title" translate="no">{{ app.name }}</h1>
         <p class="af-tagline">{{ capitalize(fichaTagline(app)) }}</p>
         <p class="af-lead">{{ app.what }}</p>
@@ -67,7 +68,24 @@ aviso + noindex.
       cambiado de dirección o que ya no esté disponible.
     </VAlert>
 
-    <section v-if="desktopShot || mobileShot" class="af-shots" aria-label="Capturas">
+    <section v-if="steamImages.length" class="af-block" aria-label="Imágenes del juego">
+      <ul class="af-gallery cu-list-reset" :class="{ 'af-gallery--one': steamImages.length === 1 }">
+        <li v-for="(image, index) in steamImages" :key="image.src">
+          <img
+            :src="image.src"
+            :alt="image.alt"
+            :width="image.w"
+            :height="image.h"
+            :loading="index < 2 ? 'eager' : 'lazy'"
+            :fetchpriority="index === 0 ? 'high' : undefined"
+            decoding="async"
+            referrerpolicy="no-referrer"
+          />
+        </li>
+      </ul>
+      <p class="af-muted af-gallery__note">Imágenes de su ficha en Steam.</p>
+    </section>
+    <section v-else-if="desktopShot || mobileShot" class="af-shots" aria-label="Capturas">
       <figure v-if="desktopShot" class="af-shot af-shot--desktop">
         <img
           :src="desktopShot.src"
@@ -116,10 +134,18 @@ aviso + noindex.
         </div>
         <div>
           <dt>Precio</dt>
-          <dd>{{ app.price ?? 'El proyecto no publica un precio.' }}</dd>
+          <dd>{{ priceText }}</dd>
+        </div>
+        <div v-if="release">
+          <dt>Lanzamiento</dt>
+          <dd>{{ release }}</dd>
+        </div>
+        <div v-if="reviews">
+          <dt>Qué dicen quienes lo jugaron</dt>
+          <dd>{{ reviews }}, al {{ steamReadLabel }}.</dd>
         </div>
         <div v-if="app.publisher">
-          <dt>Lo publica</dt>
+          <dt>Quién lo hace</dt>
           <dd>{{ capitalize(app.publisher) }}.</dd>
         </div>
         <div>
@@ -157,7 +183,9 @@ aviso + noindex.
     </section>
 
     <section v-if="related.length" class="af-block" aria-labelledby="af-otras">
-      <h2 id="af-otras" class="cu-section-title af-section-title">Otras apps hechas en Uruguay</h2>
+      <h2 id="af-otras" class="cu-section-title af-section-title">
+        {{ isGame ? 'Otros juegos hechos en Uruguay' : 'Otras apps hechas en Uruguay' }}
+      </h2>
       <ul class="af-related">
         <li v-for="item in related" :key="item.id">
           <NuxtLink :to="localePath(`${BASE_PATH}/${item.id}`)" class="af-related__link">
@@ -167,13 +195,13 @@ aviso + noindex.
         </li>
       </ul>
       <VBtn
-        :to="localePath(BASE_PATH)"
+        :to="localePath(hub.path)"
         variant="text"
         color="primary"
         class="cu-btn-flush"
         prepend-icon="mdi-arrow-left"
       >
-        Ver todas
+        {{ isGame ? 'Ver todos' : 'Ver todas' }}
       </VBtn>
     </section>
 
@@ -192,15 +220,20 @@ aviso + noindex.
 <script setup lang="ts">
 import {
   HECHAS_EN_UY_CATEGORIES,
+  HECHAS_EN_UY_GENRES,
   HECHAS_EN_UY_PLATFORM_ICONS,
   HECHAS_EN_UY_PLATFORM_LABELS,
-  type HechaEnUyPublic,
+  JUEGOS_HECHOS_EN_UY_PATH,
   hechasEnUyLinks,
+  hechasEnUyPesos,
+  hechasEnUyReviewsLine,
 } from '~/utils/appsHechasEnUruguay'
+import { STEAM_COVER_SIZE } from '~/utils/appsHechasDirectory'
 import {
+  type FichaResponse,
   fichaAppNode,
   fichaDescription,
-  fichaRelated,
+  fichaReleaseLine,
   fichaTagline,
   fichaTitle,
 } from '~/utils/appsHechasFicha'
@@ -224,7 +257,7 @@ if (rawSlug !== slug) {
   await navigateTo(localePath(`${BASE_PATH}/${slug}`), { redirectCode: 301 })
 }
 
-const { data: app, error } = await useFetch<HechaEnUyPublic>(`/api/apps-hechas/${slug}`, {
+const { data: app, error } = await useFetch<FichaResponse>(`/api/apps-hechas/${slug}`, {
   key: `apps-hechas-${slug}`,
 })
 if (error.value || !app.value) {
@@ -236,19 +269,54 @@ if (error.value || !app.value) {
   })
 }
 
-// Los vecinos salen de la misma lista que el índice (cacheada en el borde).
-const { data: list } = await useFetch<{ items: HechaEnUyPublic[]; unavailable: boolean }>(
-  '/api/apps-hechas',
-  { key: 'apps-hechas', default: () => ({ items: [], unavailable: false }) }
+const isGame = computed(() => app.value!.category === 'juegos')
+/** La lista de la que cuelga la ficha: la de juegos o la de apps. */
+const hub = computed(() =>
+  isGame.value
+    ? { path: JUEGOS_HECHOS_EN_UY_PATH, label: 'Juegos hechos en Uruguay' }
+    : { path: BASE_PATH, label: 'Apps hechas en Uruguay' }
 )
-
-const categoryLabel = computed(
-  () => HECHAS_EN_UY_CATEGORIES.find(c => c.id === app.value!.category)?.label ?? ''
+const topicLabel = computed(() =>
+  app.value!.genre
+    ? `Juego de ${HECHAS_EN_UY_GENRES.find(g => g.id === app.value!.genre)?.label.toLowerCase()}`
+    : (HECHAS_EN_UY_CATEGORIES.find(c => c.id === app.value!.category)?.label ?? '')
 )
 const links = computed(() => hechasEnUyLinks(app.value!))
 const desktopShot = computed(() => app.value!.shots.find(s => s.kind === 'desktop') ?? null)
 const mobileShot = computed(() => app.value!.shots.find(s => s.kind === 'mobile') ?? null)
-const related = computed(() => fichaRelated(app.value!, list.value?.items ?? [], 4))
+const related = computed(() => app.value!.related)
+
+// Lo que trae la ficha de Steam. Las imágenes son las suyas, enlazadas; el precio es el de lista.
+const steam = computed(() => app.value!.steamInfo)
+const steamImages = computed(() => {
+  const info = steam.value
+  if (!info) return []
+  if (info.screenshots.length) {
+    return info.screenshots.map((src, index) => ({
+      src,
+      w: 600,
+      h: 338,
+      alt: `Captura ${index + 1} de ${app.value!.name}`,
+    }))
+  }
+  return info.coverUrl
+    ? [{ src: info.coverUrl, ...STEAM_COVER_SIZE, alt: `Portada de ${app.value!.name}` }]
+    : []
+})
+const steamReadLabel = computed(() =>
+  steam.value ? usefulAppsLongDate(steam.value.checkedAt.slice(0, 10)) : ''
+)
+const release = computed(() => (steam.value ? fichaReleaseLine(steam.value) : ''))
+const reviews = computed(() => hechasEnUyReviewsLine(steam.value?.reviews))
+const priceText = computed(() => {
+  const info = steam.value
+  if (info?.state === 'proximamente') return 'Todavía no salió, así que no tiene precio.'
+  const own = app.value!.price ?? (info ? '' : 'El proyecto no publica un precio.')
+  const listed = info?.listPriceUyu
+    ? `En Steam cuesta ${hechasEnUyPesos(info.listPriceUyu)} para Uruguay, sin contar rebajas, al ${steamReadLabel.value}.`
+    : ''
+  return [own, listed].filter(Boolean).join(' ')
+})
 const faqItems = computed<FaqItem[]>(() =>
   app.value!.faq.map((item, index) => ({
     id: `faq-${index + 1}`,
@@ -267,7 +335,13 @@ const title = fichaTitle(app.value)
 const description = fichaDescription(app.value)
 // La captura de escritorio es la imagen al compartir. Con `defineOgImage({ url })`, como los avisos
 // de autos: un `ogImage` en useSeoMeta lo pisa nuxt-og-image con su tarjeta por defecto.
-if (desktopShot.value) {
+if (steam.value?.coverUrl) {
+  defineOgImage({
+    url: steam.value.coverUrl,
+    width: STEAM_COVER_SIZE.w,
+    height: STEAM_COVER_SIZE.h,
+  })
+} else if (desktopShot.value) {
   defineOgImage({
     url: desktopShot.value.src,
     width: desktopShot.value.w,
@@ -311,8 +385,8 @@ useHead(() => ({
               {
                 '@type': 'ListItem',
                 position: 2,
-                name: 'Apps hechas en Uruguay',
-                item: `${SITE}${BASE_PATH}`,
+                name: hub.value.label,
+                item: `${SITE}${hub.value.path}`,
               },
               { '@type': 'ListItem', position: 3, name: app.value!.name, item: canonicalUrl },
             ],
@@ -383,6 +457,25 @@ useHead(() => ({
 }
 .af-section-title {
   margin-bottom: 16px;
+}
+.af-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--cu-space-3);
+}
+/* Sin capturas queda la portada, a su tamaño: estirada a lo ancho se veía borrosa. */
+.af-gallery--one {
+  max-width: 460px;
+}
+.af-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.af-gallery__note {
+  margin-top: var(--cu-space-2);
+  font-size: var(--cu-font-meta);
 }
 .af-shots {
   display: grid;

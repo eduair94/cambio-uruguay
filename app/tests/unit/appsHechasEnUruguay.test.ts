@@ -9,22 +9,29 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   HECHAS_EN_UY_CATEGORIES,
+  HECHAS_EN_UY_GENRES,
   HECHAS_EN_UY_PLATFORM_ICONS,
   HECHAS_EN_UY_PLATFORM_LABELS,
   HECHAS_EN_UY_THREAD,
   type HechaEnUy,
-  hechasEnUyByCategory,
   hechasEnUyFacts,
-  hechasEnUyFaq,
   hechasEnUyLinks,
+  hechasEnUyPriceLine,
+  hechasEnUyReviewsLine,
   hechasEnUyShortName,
+  hechasEnUyStudio,
   hechasEnUyVerifiedAt,
-  hechasEnUyWithStore,
 } from '../../utils/appsHechasEnUruguay'
 
 const APP = join(__dirname, '..', '..')
 const INDEX_SRC = readFileSync(join(APP, 'pages', 'apps-hechas-en-uruguay', 'index.vue'), 'utf8')
 const FICHA_SRC = readFileSync(join(APP, 'pages', 'apps-hechas-en-uruguay', '[slug].vue'), 'utf8')
+const GAMES_SRC = readFileSync(join(APP, 'pages', 'juegos-hechos-en-uruguay.vue'), 'utf8')
+const component = (name: string) =>
+  readFileSync(join(APP, 'components', 'appsHechas', `${name}.vue`), 'utf8')
+const CARD_SRC = component('AppsHechasCard')
+const DIRECTORY_SRC = component('AppsHechasDirectory')
+const SUBMIT_SRC = component('AppsHechasSubmit')
 const UTILES_SRC = readFileSync(join(APP, 'pages', 'apps-utiles-uruguay.vue'), 'utf8')
 const MODULE_SRC = readFileSync(join(APP, 'utils', 'appsHechasEnUruguay.ts'), 'utf8')
 const BACKEND_TYPES = readFileSync(join(APP, '..', 'classes', 'apps-uy', 'types.ts'), 'utf8')
@@ -79,37 +86,22 @@ const FIXTURES: HechaEnUy[] = [
   item({ id: 'mapa-en-clave', name: 'El mapa en clave', category: 'juegos' }),
 ]
 
-/** Con el tipo de precio que trae la API pública, que es lo que cuenta la pregunta «¿Son gratis?». */
-const PRICED = FIXTURES.map((fixture, index) => ({
-  ...fixture,
-  priceKind: ([null, 'gratis', 'gratis', 'pago', 'codigo-abierto', 'freemium'] as const)[index],
-}))
-
 describe('ayudantes del módulo (sin datos propios)', () => {
   it('el módulo ya no lleva la lista: viene de la base', () => {
     expect(MODULE_SRC).not.toMatch(/export const HECHAS_EN_UY\b/)
     expect(MODULE_SRC).not.toMatch(
-      /https:\/\/(?!www\.reddit\.com\/r\/CharruaDevs\/)[a-z0-9.-]+\.[a-z]{2,}\//i
+      /https:\/\/(?!www\.reddit\.com\/r\/CharruaDevs\/|store\.steampowered\.com\/app\/)[a-z0-9.-]+\.[a-z]{2,}\//i
     )
   })
 
   it('las categorías del app son las mismas que valida el backend', () => {
     for (const category of HECHAS_EN_UY_CATEGORIES)
       expect(BACKEND_TYPES).toContain(`"${category.id}"`)
+    for (const genre of HECHAS_EN_UY_GENRES) expect(BACKEND_TYPES).toContain(`"${genre.id}"`)
     for (const p of Object.keys(HECHAS_EN_UY_PLATFORM_LABELS))
       expect(BACKEND_TYPES).toContain(`"${p}"`)
     for (const icon of Object.values(HECHAS_EN_UY_PLATFORM_ICONS))
       expect(icon).toMatch(/^mdi-[a-z0-9-]+$/)
-  })
-
-  it('agrupa por categoría en el orden de las categorías y omite las vacías', () => {
-    const grouped = hechasEnUyByCategory(FIXTURES)
-    const order = HECHAS_EN_UY_CATEGORIES.map(c => c.id)
-    expect(grouped.map(g => g.category.id)).toEqual(
-      order.filter(id => FIXTURES.some(f => f.category === id))
-    )
-    expect(grouped.flatMap(g => g.items)).toHaveLength(FIXTURES.length)
-    expect(hechasEnUyByCategory([])).toEqual([])
   })
 
   it('los botones de tienda se arman con los ayudantes de apps útiles', () => {
@@ -126,79 +118,101 @@ describe('ayudantes del módulo (sin datos propios)', () => {
     }
   })
 
-  it('las preguntas frecuentes se arman con la lista, sin enlaces crudos y sin inventar «gratis»', () => {
-    const faq = hechasEnUyFaq(PRICED)
-    const queApps = faq.find(f => f.id === 'que-apps')!.answer
-    const sonGratis = faq.find(f => f.id === 'son-gratis')!.answer
-    for (const fixture of FIXTURES) {
-      expect(queApps).toContain(`${hechasEnUyShortName(fixture)}, ${fixture.tagline}`)
-    }
-    expect(sonGratis).toContain(
-      'De las 6 de la lista: 3 son gratis; 1 tiene una parte paga; 1 es paga; y 1 no publica un precio.'
+  it('un juego de Steam lleva el botón de su ficha, sin parámetros de seguimiento', () => {
+    const { stores } = hechasEnUyLinks(item({ url: undefined, steam: { id: '246420' } }))
+    expect(stores.map(store => store.href)).toEqual(['https://store.steampowered.com/app/246420/'])
+  })
+
+  it('la línea de datos dice de qué es y dónde se usa', () => {
+    expect(hechasEnUyFacts(item({ platforms: ['web', 'android'] }))).toBe(
+      'Herramientas y creatividad · Web · Android'
     )
-    for (const f of faq) {
-      expect(f.answer).not.toMatch(/https?:\/\/|<[a-z]/i)
-      expect(f.question.endsWith('?'), f.id).toBe(true)
-    }
+    expect(
+      hechasEnUyFacts(item({ category: 'juegos', genre: 'rol', platforms: ['windows'] }))
+    ).toBe('Rol · Windows')
+  })
+
+  it('el precio: el de lista en Steam, y nada cuando el proyecto no publica uno', () => {
+    const steam = (listPriceUyu: number | null, state = 'disponible' as const) => ({
+      steamInfo: { state, listPriceUyu },
+    })
+    expect(hechasEnUyPriceLine({ priceKind: 'pago', ...steam(1234) })).toBe('$ 1.234 en Steam')
+    expect(
+      hechasEnUyPriceLine({ priceKind: 'freemium', android: { id: 'a.b' }, ...steam(142) })
+    ).toBe('Gratis en Android, $ 142 en Steam')
+    expect(hechasEnUyPriceLine({ priceKind: 'freemium' })).toBe('Gratis, con parte paga')
+    expect(hechasEnUyPriceLine({ priceKind: 'gratis', ...steam(null) })).toBe('Gratis')
+    expect(hechasEnUyPriceLine({ priceKind: null })).toBe('')
+    // Un juego que no salió no tiene precio aunque Steam lo adelante.
+    expect(
+      hechasEnUyPriceLine({
+        priceKind: 'pago',
+        steamInfo: { state: 'proximamente', listPriceUyu: 300 },
+      })
+    ).toBe('Todavía no salió')
+  })
+
+  it('las reseñas y el estudio, en palabras', () => {
+    expect(hechasEnUyReviewsLine({ count: 17693, percentPositive: 97 })).toBe(
+      '97 % positivas en Steam (17.693 reseñas)'
+    )
+    expect(hechasEnUyReviewsLine({ count: 1, percentPositive: 100 })).toContain('(1 reseña)')
+    expect(hechasEnUyReviewsLine(null)).toBe('')
+    expect(hechasEnUyStudio({ publisher: 'Pomelo Games, según su web' })).toBe('Pomelo Games')
+    expect(hechasEnUyStudio({})).toBeNull()
     expect(hechasEnUyShortName(FIXTURES[2]!)).toBe('Clara')
-  })
-
-  it('una categoría con muchas apps nombra tres y cuenta el resto', () => {
-    const juegos = Array.from({ length: 7 }, (_, i) =>
-      item({ id: `juego-${i}`, name: `Juego ${i}`, category: 'juegos', tagline: 'para jugar' })
-    )
-    const queApps = hechasEnUyFaq(juegos).find(f => f.id === 'que-apps')!.answer
-    expect(queApps).toContain('Juego 2, para jugar; y 4 más.')
-    expect(queApps).not.toContain('Juego 3')
-  })
-
-  it('la línea de la tarjeta dice el precio y dónde se usa, y calla un precio que no se publica', () => {
-    const base = item({ platforms: ['web', 'android'] })
-    expect(hechasEnUyFacts({ ...base, priceKind: 'freemium' })).toBe(
-      'Gratis, con parte paga · Web · Android'
-    )
-    expect(hechasEnUyFacts({ ...base, priceKind: null })).toBe('Web · Android')
   })
 
   it('la última revisión es la más reciente de las fichas', () => {
     expect(hechasEnUyVerifiedAt(FIXTURES)).toBe('2026-12-01')
     expect(hechasEnUyVerifiedAt([])).toBe('')
-    expect(hechasEnUyWithStore(FIXTURES)).toBe(2)
   })
 })
 
-describe('el índice lee la API', () => {
-  it('pide /api/apps-hechas y no lleva una lista escrita a mano', () => {
-    expect(INDEX_SRC).toContain("'/api/apps-hechas'")
-    expect(INDEX_SRC).toMatch(/v-for="item in group\.items"/)
-    expect(INDEX_SRC).toContain('{{ items.length }}')
+describe('las dos listas leen la misma API', () => {
+  it('ninguna lleva una lista escrita a mano ni baja la colección entera', () => {
+    expect(INDEX_SRC).toContain("useAppsHechasDirectory('apps')")
+    expect(GAMES_SRC).toContain("useAppsHechasDirectory('juegos')")
+    for (const src of [INDEX_SRC, GAMES_SRC]) {
+      expect(src).toContain('<AppsHechasDirectory :directory="directory"')
+      expect(src).toContain('{{ summary.total }}')
+    }
+    expect(DIRECTORY_SRC).toContain('useInfiniteFeed<AppsHechasCard>')
   })
 
-  it('cada tarjeta lleva a su ficha', () => {
-    expect(INDEX_SRC).toContain('`${BASE_PATH}/${item.id}`')
-    expect(INDEX_SRC).toMatch(/Cómo funciona/)
+  it('cada tarjeta y el índice de la A a la Z llevan a la ficha', () => {
+    expect(CARD_SRC).toContain('`${HECHAS_EN_UY_PATH}/${props.app.id}`')
+    expect(CARD_SRC).toMatch(/Cómo funciona/)
+    expect(DIRECTORY_SRC).toContain('v-for="app in payload.summary.index"')
     expect(INDEX_SRC).toContain('url: `${canonicalUrl}/${item.id}`')
   })
 
-  it('sin base lo dice y esa respuesta no se indexa', () => {
-    expect(INDEX_SRC).toMatch(/v-if="unavailable"/)
-    expect(INDEX_SRC).toMatch(/robots: \(\) => \(unavailable\.value \? 'noindex, follow'/)
+  it('sin base lo dice; esa respuesta y una vista filtrada no se indexan', () => {
+    expect(DIRECTORY_SRC).toMatch(/v-if="payload\.unavailable"/)
+    expect(INDEX_SRC).toMatch(
+      /robots: \(\) => \(unavailable\.value \|\| isView\.value \? 'noindex, follow'/
+    )
+    expect(GAMES_SRC).toContain("robots: indexable.value ? undefined : 'noindex, follow'")
   })
 
   it('los enlaces al proyecto llevan sólo noopener; los de tienda, los de apps útiles', () => {
-    for (const src of [INDEX_SRC, FICHA_SRC]) {
+    for (const src of [CARD_SRC, FICHA_SRC]) {
       const rels = [...src.matchAll(/\srel="([^"]+)"/g)].map(m => m[1])
       expect(rels.length).toBeGreaterThan(0)
       for (const rel of rels)
         expect(['noopener', 'noopener noreferrer nofollow'], rel).toContain(rel)
     }
-    const storeBlock = INDEX_SRC.slice(INDEX_SRC.indexOf('linksOf(item).stores"'))
+    const storeBlock = CARD_SRC.slice(CARD_SRC.indexOf('links.stores"'))
     expect(storeBlock.slice(0, 400)).toMatch(/rel="noopener noreferrer nofollow"/)
     expect(INDEX_SRC).toMatch(/const threadLink = \{[^}]*rel: 'noopener' \}/)
   })
 
+  it('las imágenes de Steam se piden sin decir de qué página vienen', () => {
+    for (const src of [CARD_SRC, FICHA_SRC]) expect(src).toContain('referrerpolicy="no-referrer"')
+  })
+
   it('los nombres de los proyectos no se traducen', () => {
-    expect(INDEX_SRC).toMatch(/class="ah-card__name" translate="no"/)
+    expect(CARD_SRC).toMatch(/class="ah-card__name" translate="no"/)
     expect(FICHA_SRC).toMatch(/<h1 class="cu-page-title af-title" translate="no">/)
   })
 
@@ -208,8 +222,9 @@ describe('el índice lee la API', () => {
   })
 
   it('invita a mandar una app por el buzón que ya existe', () => {
-    expect(INDEX_SRC).toMatch(/id="manda-tu-app"/)
-    expect(INDEX_SRC).toMatch(/<FeedbackForm embedded lock-kind initial-kind="suggestion"/)
+    for (const src of [INDEX_SRC, GAMES_SRC]) expect(src).toContain('<AppsHechasSubmit')
+    expect(SUBMIT_SRC).toMatch(/id="manda-tu-app"/)
+    expect(SUBMIT_SRC).toMatch(/<FeedbackForm embedded lock-kind initial-kind="suggestion"/)
   })
 
   it('la description dice para qué sirven y no lleva un conteo que quede viejo', () => {
@@ -223,7 +238,7 @@ describe('el índice lee la API', () => {
 
   it('los atajos salen de las categorías que tienen apps', () => {
     expect(INDEX_SRC).toMatch(/const taskLinks = computed\(/)
-    expect(INDEX_SRC).toContain('`${localePath(BASE_PATH)}#${category.id}`')
+    expect(INDEX_SRC).toContain('?tema=${id}#lista')
   })
 
   it('el JSON-LD del índice lista las fichas y no inventa nodos de software ni un FAQPage', () => {
@@ -274,6 +289,12 @@ describe('la ficha', () => {
   })
 
   it('un precio sólo si el proyecto lo publica', () => {
-    expect(FICHA_SRC).toContain("app.price ?? 'El proyecto no publica un precio.'")
+    expect(FICHA_SRC).toContain("'El proyecto no publica un precio.'")
+  })
+
+  it('un juego cuelga de la lista de juegos', () => {
+    expect(FICHA_SRC).toContain('path: JUEGOS_HECHOS_EN_UY_PATH')
+    expect(FICHA_SRC).toContain(':to="localePath(hub.path)"')
+    expect(FICHA_SRC).toContain('item: `${SITE}${hub.value.path}`')
   })
 })

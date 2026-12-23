@@ -1,0 +1,58 @@
+{
+  "slug": "roomballs",
+  "status": "published",
+  "name": "Roomballs",
+  "url": "https://ultratonstudios.com/",
+  "urlLabel": "Web del estudio",
+  "platforms": [
+    "windows"
+  ],
+  "steam": {
+    "id": "2882310"
+  },
+  "category": "juegos",
+  "genre": "deporte",
+  "summary": "Fútbol con robots aspiradora, mezclado con hockey de mesa: tiros con efecto, turbo y choques, en línea o en pantalla dividida.",
+  "tagline": "fútbol con robots aspiradora",
+  "howItWorks": [
+    {
+      "title": "Elegí tu robot",
+      "text": "Hay más de 300 personajes y accesorios."
+    },
+    {
+      "title": "Entrá a la cancha",
+      "text": "En línea, en casa o contra la máquina."
+    },
+    {
+      "title": "Pegale con efecto",
+      "text": "El turbo y los rebotes cambian la jugada."
+    }
+  ],
+  "features": [
+    "Hasta ocho jugadores en línea",
+    "Hasta cuatro en pantalla dividida",
+    "36 copas para jugar solo",
+    "Modo academia para aprender",
+    "En español"
+  ],
+  "audience": "Para partidos cortos con amigos.",
+  "price": "Gratis en Steam.",
+  "priceKind": "gratis",
+  "publisher": "Ultraton Studios, según su web",
+  "uruguayBy": "hilo",
+  "origin": "Su ficha de Steam no dice de dónde es; quien lo hizo lo presentó en r/CharruaDevs.",
+  "faq": [],
+  "sources": [
+    {
+      "label": "Web del estudio",
+      "url": "https://ultratonstudios.com/",
+      "readAt": "2026-12-23"
+    },
+    {
+      "label": "Ficha en Steam",
+      "url": "https://store.steampowered.com/app/2882310/",
+      "readAt": "2026-12-23"
+    }
+  ],
+  "verifiedAt": "2026-12-23"
+}
