@@ -7,7 +7,10 @@ describe("las investigaciones revisadas", () => {
 
   it("cada dato trae su cita y ninguna cifra que no esté en ella", () => {
     const broken = all.flatMap(([key, { reason, today, facts }]) =>
-      [reason, today, ...facts].flatMap(claim => (claim && claimProblem(claim, { people: [], name: "" }) ? [`${key}: ${claimProblem(claim, [])}`] : []))
+      [reason, today, ...facts].flatMap(claim => {
+        const problem = claim && claimProblem(claim, { people: [], name: "" });
+        return problem ? [`${key}: ${problem}`] : [];
+      })
     );
     expect(broken).toEqual([]);
   });

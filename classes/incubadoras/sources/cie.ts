@@ -99,7 +99,7 @@ export const cie: IdeaSource = {
       accounts: [...new Set(accounts)],
       record: [
         { label: "Estado", value: "Suspendido" },
-        ...(startYear ? [{ label: "Año de inicio", value: String(startYear) }] : []),
+        ...(startYear ? [{ label: "Inicio, según el CIE", value: String(startYear) }] : []),
       ],
       text,
       people: peopleIn($(".fichaData-personas strong").text(), name),
