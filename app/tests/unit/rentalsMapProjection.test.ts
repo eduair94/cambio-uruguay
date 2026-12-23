@@ -57,6 +57,10 @@ vi.mock('../../server/models/RentalMeta', () => ({
   RentalMetaModel: { findOne: () => ({ select: () => ({ lean: async () => ({ usdUyu: 40 }) }) }) },
 }))
 vi.mock('../../server/utils/db', () => ({ connectDb: async () => {} }))
+// The verdicts live in another collection: without this the default order waits for a database.
+vi.mock('../../server/utils/propertyDeals', () => ({
+  loadPropertyDeals: async () => ({ order: ['best-home', 'second-home'], byRow: new Map() }),
+}))
 vi.mock('../../server/utils/rentalAvailability', () => ({
   loadRentalAvailabilityIndex: async () => ({ excludedAdvertIds: () => [], byAdvertId: new Map() }),
 }))
@@ -135,13 +139,23 @@ describe('map sort keys survive the slim projection', () => {
   })
 
   it('computes the "más recientes" tier, hour and mix in the projection, not on whole documents', async () => {
-    const { pipeline, projectAt } = await sortedPass({})
+    const { pipeline, projectAt } = await sortedPass({ sort: 'recientes' })
     const projection = pipeline[projectAt]!.$project
     expect(projection._rentalTier).toHaveProperty('$cond')
     expect(projection._rentalHour).toHaveProperty('$trunc')
     expect(projection._rentalMix).toEqual({ $toHashedIndexKey: '$key' })
     for (const field of ['_rentalTier', '_rentalHour', '_rentalMix'])
       expect(pipeline.slice(0, projectAt).some(stage => stage.$set?.[field])).toBe(false)
+  })
+
+  it('ranks the homes with a verdict in the projection, only for the order that uses them', async () => {
+    const opening = await sortedPass({})
+    expect(opening.pipeline[opening.projectAt]!.$project._rentalDeal).toEqual({
+      $indexOfArray: [{ $literal: ['second-home', 'best-home'] }, '$key'],
+    })
+    expect(Object.keys(opening.sort)[0]).toBe('_rentalDeal')
+    const recent = await sortedPass({ sort: 'recientes' })
+    expect(recent.pipeline[recent.projectAt]!.$project).not.toHaveProperty('_rentalDeal')
   })
 
   // A marker needs its key, its point, its price and its barrio; the offer Mongo chose gives the
