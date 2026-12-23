@@ -47,6 +47,14 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-23',
     kind: 'mejora',
+    origin: 'comunidad',
+    title: '41 apps uruguayas más',
+    body: 'La lista de apps hechas en Uruguay suma las que sus autores presentaron en Reddit: ómnibus en vivo, cartelera de cine, gastos compartidos, deporte y juegos. Cada una con su ficha: qué hace, cuánto cuesta y dónde probarla.',
+    to: '/apps-hechas-en-uruguay',
+  },
+  {
+    date: '2026-12-23',
+    kind: 'mejora',
     title: 'Contactos de Marketplace en las listas de autos y viviendas',
     body: 'Las listas de contactos de autos usados y de viviendas suman los avisos de Facebook Marketplace donde el vendedor escribió su teléfono. Los filtrás por origen y los descargás como los demás.',
     to: '/contactos-autos-uruguay',

@@ -362,7 +362,22 @@ function faqQueApps(items: readonly HechaEnUy[]): string {
 
 type HechaEnUyConPrecio = HechaEnUy & { priceKind?: HechaEnUyPriceKind | null }
 
-/** Un conteo y no la lista de precios: el de cada app va en su tarjeta, con las palabras del proyecto. */
+const HECHAS_EN_UY_PRICE_LABELS: Record<HechaEnUyPriceKind, string> = {
+  gratis: 'Gratis',
+  'codigo-abierto': 'Gratis, código abierto',
+  freemium: 'Gratis, con parte paga',
+  pago: 'De pago',
+}
+
+/** Precio y dónde se usa, en una línea para la tarjeta del índice: «Gratis · Web · Android». */
+export function hechasEnUyFacts(item: HechaEnUyConPrecio): string {
+  return [
+    ...(item.priceKind ? [HECHAS_EN_UY_PRICE_LABELS[item.priceKind]] : []),
+    ...item.platforms.map(platform => HECHAS_EN_UY_PLATFORM_LABELS[platform]),
+  ].join(' · ')
+}
+
+/** Un conteo y no la lista de precios: el de cada app va en su ficha, con las palabras del proyecto. */
 function faqSonGratis(items: readonly HechaEnUyConPrecio[]): string {
   const count = (...kinds: HechaEnUyPriceKind[]) =>
     items.filter(item => item.priceKind && kinds.includes(item.priceKind)).length
@@ -375,7 +390,7 @@ function faqSonGratis(items: readonly HechaEnUyConPrecio[]): string {
   ]
     .filter(part => part.n > 0)
     .map(part => `${part.n} ${part.n === 1 ? part.one : part.many}`)
-  return `Depende de cada una. De las ${items.length} de la lista: ${joinParts(parts)}. El precio va en cada tarjeta, con lo que dice el propio proyecto.`
+  return `Depende de cada una. De las ${items.length} de la lista: ${joinParts(parts)}. El precio, con lo que dice el propio proyecto, va en cada ficha.`
 }
 
 /** Preguntas frecuentes, en texto plano (FaqSection emite el FAQPage con estas mismas palabras). */
@@ -426,12 +441,4 @@ export function hechasEnUyByCategory<T extends HechaEnUy>(
 /** Cuántos tienen ficha en Google Play o en el App Store. */
 export function hechasEnUyWithStore(items: readonly HechaEnUy[]): number {
   return items.filter(item => Boolean(item.android || item.ios)).length
-}
-
-/**
- * La línea de dónde sale el "hecho en Uruguay" de cada tarjeta: la de la entrada, escrita con lo que
- * dice su fuente (el test ata cada `uruguayBy` a las entradas que de verdad lo tienen).
- */
-export function hechasEnUyOriginLine(item: HechaEnUy): string {
-  return item.origin
 }
