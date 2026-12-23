@@ -30,6 +30,9 @@
      head and the page, and between the blocks of the page's foot: 24 and 32. */
   --cu-section-gap: 32px;
   --cu-block-gap: 24px;
+  /* Between two cards of a row: less than the 16 px a card has inside, or the air around it weighs
+     more than the card (legacy-vuetify.css, 8). 16 from 600 px, 24 from 960. */
+  --cu-card-gap: 12px;
 
   /* Type ramp (DESIGN.md, Typography). */
   --cu-font-label: 0.75rem;
@@ -70,10 +73,17 @@
   --cu-band-fill: #0d47a1;
 }
 
+@media (min-width: 600px) {
+  :root {
+    --cu-card-gap: 16px;
+  }
+}
+
 @media (min-width: 960px) {
   :root {
     --cu-section-gap: 40px;
     --cu-block-gap: 32px;
+    --cu-card-gap: 24px;
   }
 }
 
