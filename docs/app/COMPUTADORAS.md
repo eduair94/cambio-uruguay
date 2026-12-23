@@ -325,6 +325,36 @@ El servidor del sitio tiene las ofertas en memoria (`app/server/utils/pcData.ts`
 (`sellerId`) nunca sale de la API (`pcPublicOffer`). Para mirar las páginas sin base:
 `--replay=<dump> --json=<archivo>` y `COMPUTADORAS_PREVIEW_FILE=<archivo>` en el dev del app.
 
+### La torre, la importación y el asistente (23/12/2026)
+
+Diseño: `docs/superpowers/specs/2026-12-23-armador-ia-visual-design.md`.
+
+**La torre** (`components/pc/Tower.client.vue`): three.js, sin modelos ni texturas bajadas; cada pieza
+se dibuja en `utils/pcTower/scene.ts` según sus datos (`utils/pcTower.ts`: largo de placa, módulos,
+torre de aire o líquida) y la que falta queda en contorno. Se baja recién cuando está por entrar en
+pantalla, no se dibuja sin WebGL y nada depende de ella: las tarjetas dicen lo mismo.
+
+**Precios de EE.UU.** (`currency-computadoras-eeuu`, `abroad.ts` → `computermetas`
+`uy-computadoras-eeuu`): Amazon y eBay por la API Merchant de DataForSEO, sólo procesador, memoria,
+disco y placa (`ABROAD_*` tiene los topes; US$ 3 por mes, en código). Los avisos de Amazon y eBay no se
+leen de sus páginas: sus robots.txt lo prohíben. Cada pedido se guarda al pagarlo y se recoge en la
+corrida siguiente, así que un modelo nuevo tiene precio unas 4 horas después. Lo de eBay cuenta siempre
+como usado, porque la fuente no dice el estado. El sitio muestra un precio de 14 días como máximo.
+
+**La cuenta de traer** (`app/utils/pcImport.ts`): mercadería + impuesto de venta de Miami (entra en la
+factura que mira la Aduana) + flete del courier más barato que publica su tarifa completa + IVA si
+corresponde. Las reglas son las de `courierImport` y las cifras del régimen, las de `/api/aduana`: acá
+no se repite ninguna. `pcImportPlan` prueba todas las combinaciones que entran sin IVA y propone la que
+más ahorra, desde US$ 15. Lo marcado viaja en `traer=cpu,ram`.
+
+**El asistente** (`app/utils/pcAssistant.ts`, `components/assistant/Bubble.vue`): el chat de
+`/asistente-ia` en un panel al lado del armado, con herramientas propias (`pc_*`) que corren en el
+navegador. Cada una termina en una dirección nueva del armador, así que lo que hace la IA se ve, se
+comparte y se deshace con «Atrás». El modelo sólo puede poner ofertas que devolvió una búsqueda, y los
+totales, la compatibilidad y la importación los calcula la página. Con `traer_de_eeuu` también se prueban
+los armados de los cuatro escalones de arriba: vale el que, con el paquete puesto en Uruguay, entra en la
+plata que hay. El contrato para otra página es `utils/assistantWorkspace.ts` (ver `ASISTENTE_IA.md`).
+
 ## Corridas y guardas
 
 - Diaria 17:17 UTC, horaria :03. Candado propio (`cambio-computadoras.lock` en el tmp): la horaria

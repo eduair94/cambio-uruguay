@@ -76,6 +76,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-23',
     kind: 'nuevo',
+    title: 'La IA te arma la PC, y la ves en la torre',
+    body: 'En el armador, contale a la IA cuánta plata tenés y qué querés: elige las piezas y las pone en una torre en 3D. También te dice qué piezas conviene traer de Amazon o eBay, con el flete, el impuesto y el tope sin IVA ya calculados.',
+    to: '/armar-pc-uruguay',
+  },
+  {
+    date: '2026-12-23',
+    kind: 'nuevo',
     title: 'Armá tu PC con ofertas de hoy',
     body: 'Decís para qué la querés y cuánto tenés, y te proponemos la PC que más rinde con piezas publicadas en tiendas uruguayas, Mercado Libre y Marketplace. Cambiás la que quieras, marcás lo que ya tenés y te avisamos si algo no entra.',
     to: '/armar-pc-uruguay',

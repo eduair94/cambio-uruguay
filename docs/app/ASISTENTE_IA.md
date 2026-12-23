@@ -32,6 +32,21 @@ Verificación: pruebas unitarias de `assistantDirectories`, `assistantPrompt`,
 El paquete `mcp/` tiene sus propias pruebas y build, y requiere su despliegue
 separado para publicar cambios en herramientas.
 
+## Adentro de una página (23/12/2026)
+
+`<AssistantBubble :workspace label title>` pone el mismo chat en una página, en un panel que no la tapa
+ni la bloquea. El `workspace` (`utils/assistantWorkspace.ts`) trae las herramientas de esa página, que
+corren en el navegador, su texto de bienvenida, sus instrucciones con lo que hay en pantalla y qué
+toolsets del MCP sirven ahí. El primero es el armador de PC (`utils/pcAssistant.ts`).
+
+- `AssistantChat` con `workspace` llena el panel, usa las reglas de teléfono (`.is-narrow`) y no ofrece
+  pantalla completa ni la lista de conversaciones. La suya se guarda con las demás y se retoma sólo en
+  la misma pestaña.
+- Una herramienta de página cambia la dirección con `router.push`: por eso el panel no usa
+  `useOverlayHistory` y «Atrás» deshace el último paso. Recibe el `signal` de «Detener» y después de él
+  no cambia nada.
+- El chat y Puter se cargan al abrir la burbuja por primera vez, nunca con la página.
+
 ## Un turno siempre termina
 
 Desde el 22/12/2026. El dueño mandó una captura del teléfono con dos «Buscando autos» girando para
