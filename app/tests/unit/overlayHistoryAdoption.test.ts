@@ -34,6 +34,8 @@ const ADOPTION: readonly string[] = Object.freeze([
   'components/ShareButtons.vue',
   // Las conversaciones del asistente: sobre el chat a pantalla completa, Atrás cierra sólo la lista.
   'components/assistant/Chats.vue',
+  // El índice de una ficha larga en el celular: Atrás cierra la lista, no la ficha.
+  'components/listing/SectionNav.vue',
 ])
 
 /** Lo usan sin ser un overlay de Vuetify: no hay `closeOnBack` que apagar. */

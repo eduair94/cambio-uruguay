@@ -948,7 +948,7 @@ Cómo quedó:
   - «Ver aviso» y «Comparar»;
   - el teléfono;
   - el resto de los datos en `FactsGrid` (`carSpecFacts`).
-- **El índice de secciones** (`ListingSectionNav`) queda fijo bajo la barra del sitio. Lleva a Precio, Antes de señar, Costos, Seguridad y medidas, Ficha técnica, Automotora y Parecidos sin deslizar.
+- **El índice de secciones** (`ListingSectionNav`) queda fijo bajo la barra del sitio. Rehecho el 22/12/2026: ver «El índice de la ficha».
 - **Las secciones siguen ese orden.** Todas tienen el mismo ritmo: 32/40 px y un filete arriba, título `cu-block-title`. Ese título reemplaza a `text-h6`, que en 500 de peso quedaba por debajo de los títulos de tarjeta en negrita.
 - **En el celular, una barra fija abajo** (`ListingMobileBar`) muestra el precio, el veredicto y «Ver aviso». Se esconde mientras el precio o los botones de arriba están en pantalla (`hide-while`), así no se repiten en la primera pantalla. Escondida queda `inert`.
 - **El veredicto usa las tintas de estado** (`CarsVerdictBadge`, `--cu-*-ink`). El amarillo crudo de antes no llegaba al contraste en el tema claro.
@@ -1011,6 +1011,23 @@ El gráfico de precios por año siempre incluye el del auto (`carYearWindow`) y,
 teléfono, pasa de columnas a renglones. Cada foto con daños sale una vez, con todo lo que se ve en ella.
 Los comparables viajan como `position.prices` sólo hasta 150: con más, las marcas son una mancha.
 El índice fijo (`ListingSectionNav`) desvanecía su propio fondo en el borde; ahora sólo los enlaces.
+
+### El índice de la ficha (`ListingSectionNav`, 2026-12-22)
+
+Pedido del dueño: «la navegación dentro de la ficha no es muy amigable». Era una tira que se deslizaba
+de costado: en el celular mostraba tres de siete secciones, no decía en cuál estabas y le faltaban
+cuatro de las que la ficha tiene.
+
+- **Bajo 960 px**: una barra con la sección que se está leyendo y «3 de 10». Abre la lista entera, con
+  la respuesta de cada una en una línea («Unos $ 14.300 por mes», «8 iguales más baratos»), y una flecha
+  lleva a la siguiente.
+- **Escritorio**: todas en una fila con la actual marcada. Diez entran en 1.207 px.
+- Las entradas salen de `utils/carSheetSections.ts` con las mismas condiciones que las secciones; una
+  sección nueva lleva `id` en la página y su entrada ahí (`carSheetNav.test.ts` compara ids y orden).
+  El costo usa la misma cuenta que «Costos», no la cifra precalculada del aviso, que puede diferir.
+- Un salto **reemplaza** la dirección: Atrás sale de la ficha en vez de recorrer cada sección visitada.
+  Con la lista abierta, Atrás sólo la cierra.
+- La sección actual la da `useCurrentSection`: la última cuyo comienzo pasó su `scroll-margin-top`.
 
 ## La ficha técnica y la galería del aviso (2026-09-22)
 

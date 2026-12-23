@@ -13,6 +13,8 @@ import * as carDetailHead from '../../utils/carDetailHead'
 import * as carCare from '../../utils/carCare'
 import * as carConsumption from '../../utils/carConsumption'
 import * as carSaleSpeed from '../../utils/carSaleSpeed'
+import * as carOwnership from '../../utils/carOwnership'
+import * as carSheetSections from '../../utils/carSheetSections'
 import * as carSize from '../../utils/carSize'
 import * as carRivals from '../../utils/carRivals'
 import * as carsRisk from '../../utils/carsRisk'
@@ -120,6 +122,8 @@ async function setupPage(scenario: Scenario) {
         '~/utils/carDetailHead': carDetailHead,
         '~/utils/carCare': carCare,
         '~/utils/carConsumption': carConsumption,
+        '~/utils/carOwnership': carOwnership,
+        '~/utils/carSheetSections': carSheetSections,
         '~/utils/carSize': carSize,
         '~/utils/carSaleSpeed': carSaleSpeed,
         '~/utils/carRivals': carRivals,
