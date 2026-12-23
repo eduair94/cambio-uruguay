@@ -18,7 +18,7 @@ import Nixus from "../classes/cambios/nixus";
 import Brimar, { brimarPair } from "../classes/cambios/brimar";
 import Bacacay from "../classes/cambios/bacacay";
 import Val from "../classes/cambios/val";
-import { boardRows, decodeHtml, normLabel } from "../classes/cambios/board";
+import { boardRows, decodeHtml, fetchBoardHtml, normLabel } from "../classes/cambios/board";
 import { origins } from "../classes/origins";
 
 const fixture = (name: string) => readFileSync(join(__dirname, "fixtures", "casas_bcu", `${name}.html`));
@@ -123,6 +123,14 @@ describe("board.ts", () => {
   it("decodeHtml lee UTF-8 aunque la cabecera diga otra cosa, y Latin-1 si no es UTF-8", () => {
     expect(decodeHtml(Buffer.from("Dólar", "utf8"))).toBe("Dólar");
     expect(decodeHtml(Buffer.from("Dólar", "latin1"))).toBe("Dólar");
+  });
+
+  it("fetchBoardHtml pide la página sin caché: la de Bacacay servía una copia vieja a axios", async () => {
+    get.mockResolvedValue({ data: Buffer.from("<p>ok</p>") });
+    await fetchBoardHtml("https://ejemplo.uy/");
+    const [, config] = get.mock.calls[0] as [string, { headers: Record<string, string> }];
+    expect(config.headers["Cache-Control"]).toBe("no-cache");
+    expect(config.headers.Pragma).toBe("no-cache");
   });
 
   it("boardRows exige la etiqueta entera y descarta montos en cero", () => {

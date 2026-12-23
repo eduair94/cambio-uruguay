@@ -21,11 +21,19 @@ export type BoardConversions = Record<string, { code: string; type: string }>;
  * `charset=iso-8859-1` en la cabecera y el cuerpo en UTF-8, y leído como Latin-1 «Dólar» llega
  * como «DÃ³lar» y no coincide con ninguna etiqueta. UTF-8 estricto primero; si no es UTF-8
  * válido, Latin-1.
+ *
+ * `no-cache` porque la caché del servidor de Bacacay guarda una copia por `Accept-Encoding`: el
+ * 23/12/2026 la copia que recibe axios tenía el dólar a 40,30 y la que recibe un navegador a 40,10,
+ * en el mismo segundo y en la misma URL. Con la cabecera, la respuesta es la página de ahora.
  */
 export async function fetchBoardHtml(url: string): Promise<string> {
   const res = await axios.get<ArrayBuffer>(url, {
     responseType: "arraybuffer",
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; CambioUruguayBot/1.0; +https://cambio-uruguay.com)" },
+    headers: {
+      "User-Agent": "Mozilla/5.0 (compatible; CambioUruguayBot/1.0; +https://cambio-uruguay.com)",
+      "Cache-Control": "no-cache",
+      Pragma: "no-cache",
+    },
   });
   return decodeHtml(Buffer.from(res.data));
 }
