@@ -21,6 +21,11 @@ const doc = (name: string, { evaluation, ...over }: DocOverrides = {}): IdeaDoc 
   name,
   url: `https://cie.ort.edu.uy/emprendimientos/${name}`,
   startYear: 2019,
+  pageSlug: name,
+  website: null,
+  accounts: [],
+  record: [],
+  dossier: null,
   site: null,
   listed: true,
   score: 70,
@@ -76,6 +81,7 @@ describe('lo que manda la API', () => {
     const stored = { ...doc('a'), slug: 'a', _id: 'x' }
     expect(ideaDetail(stored)).not.toHaveProperty('_id')
     expect(ideaDetail(stored)).not.toHaveProperty('listed')
+    expect(ideaDetail(stored)).not.toHaveProperty('dossier')
   })
 })
 

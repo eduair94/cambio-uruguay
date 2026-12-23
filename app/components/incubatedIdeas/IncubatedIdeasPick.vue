@@ -5,7 +5,9 @@
       <p class="cu-eyebrow mb-0">{{ IDEA_SECTOR[idea.sector].label }}</p>
       <IncubatedIdeasScore :score="idea.score" />
     </div>
-    <h3 class="cu-block-title mb-0">{{ idea.name }}</h3>
+    <h3 class="cu-block-title mb-0">
+      <NuxtLink :to="localePath(ideaPath(idea.slug))">{{ idea.name }}</NuxtLink>
+    </h3>
     <p class="idea-pick__origin">{{ ideaOrigin(idea) }}</p>
     <p class="idea-pick__idea">{{ idea.idea }}</p>
     <dl class="idea-pick__facts">
@@ -25,9 +27,11 @@
 
 <script setup lang="ts">
 import { IDEA_SECTOR, ideaOrigin, type IdeaDetail } from '~/utils/ideaEvaluation'
+import { ideaPath } from '~/utils/ideaPage'
 
 const props = defineProps<{ idea: IdeaDetail }>()
 const emit = defineEmits<{ open: [] }>()
+const localePath = useLocalePath()
 
 const facts = computed(() => [
   { label: 'Qué cambió', icon: 'mdi-robot-outline', text: props.idea.whyNow },

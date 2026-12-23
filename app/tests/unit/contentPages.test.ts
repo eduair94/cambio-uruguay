@@ -33,6 +33,10 @@ const kitPages = vueFiles(PAGES)
   .filter(file => /<ContentPage[\s/>]/.test(read(file)))
   .map(file => relative(PAGES, file).replaceAll('\\', '/'))
 
+/** One page per item of a collection: its object is built from data, by a function with its own test. */
+const isFamily = (file: string) => file.includes('[')
+const cataloguePages = kitPages.filter(file => !isFamily(file))
+
 const withoutComments = (source: string) => source.replace(/<!--[\s\S]*?-->/g, '')
 
 /** Every component of the site by the tag a page writes: `cars/CarCard.vue` is `CarCard`, and
@@ -94,7 +98,7 @@ describe('las páginas de contenido', () => {
     expect(kitPages).toContain('renovar-cedula-de-identidad-uruguay.vue')
   })
 
-  it.each(kitPages)('%s publica un objeto sin errores', async file => {
+  it.each(cataloguePages)('%s publica un objeto sin errores', async file => {
     const page = await pageObject(file)
     expect(contentPageIssues(page)).toEqual([])
     expect(page.path, 'la ruta del objeto es la del archivo').toBe(
@@ -102,7 +106,7 @@ describe('las páginas de contenido', () => {
     )
   })
 
-  it.each(kitPages)('%s sólo enlaza páginas que existen', async file => {
+  it.each(cataloguePages)('%s sólo enlaza páginas que existen', async file => {
     const page = await pageObject(file)
     const links = [
       ...(page.related ?? []).map(link => link.to),
@@ -113,14 +117,14 @@ describe('las páginas de contenido', () => {
   })
 
   it.each(kitPages)('%s usa el marco sin repetirlo ni dejarlo a medias', async file => {
-    const page = await pageObject(file)
+    const page = isFamily(file) ? null : await pageObject(file)
     const source = withoutComments(read(join(PAGES, file)))
     expect(
       frameIssues({
         source,
         components: componentsOf(source),
-        faqs: !!page.faqs?.length,
-        related: !!page.related?.length,
+        faqs: !!page?.faqs?.length,
+        related: !!page?.related?.length,
       })
     ).toEqual([])
   })

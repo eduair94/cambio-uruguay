@@ -4,6 +4,7 @@
 // The job that reads the sources and asks for the notes is `sync_incubadoras.ts`; the ids and the
 // weights mirror `classes/incubadoras/` and `tests/incubadoras/parity.test.ts` keeps them equal.
 
+import type { IdeaDossier, IdeaRecordEntry } from './ideaPage'
 import { multiFilterList } from './multiFilter'
 
 interface Term<Id extends string> {
@@ -16,16 +17,22 @@ export type IdeaSourceId = 'cie-ort' | 'anii'
 export const IDEA_SOURCES: readonly (Term<IdeaSourceId> & {
   /** What the state published by the source means, said without going further than it does. */
   readonly state: string
+  /** The same for who asks why the project stopped. */
+  readonly meaning: string
 })[] = [
   {
     id: 'cie-ort',
     label: 'CIE de la ORT',
     state: 'El CIE lo tiene en su lista de emprendimientos suspendidos',
+    meaning:
+      'El centro de emprendimientos de la ORT (CIE) lo tiene en su lista de suspendidos. La lista dice el estado y no el motivo.',
   },
   {
     id: 'anii',
     label: 'ANII',
     state: 'Quienes lo presentaron renunciaron al apoyo de ANII',
+    meaning:
+      'En el registro de ANII figura «Desistido»: quienes lo presentaron renunciaron al apoyo. Es el estado del apoyo y no el de la empresa, que pudo seguir por su cuenta.',
   },
 ]
 
@@ -146,6 +153,8 @@ export interface IdeaSiteCheck {
 /** What a card of the list needs. */
 export interface IdeaRow {
   key: string
+  /** Its page: `ideaPath(slug)`. */
+  slug: string
   source: IdeaSourceId
   name: string
   startYear: number | null
@@ -172,6 +181,11 @@ export interface IdeaDetail extends IdeaRow {
 
 /** A project of `incubatedprojects`, as the job writes it. */
 export interface IdeaDoc extends Pick<IdeaDetail, 'key' | 'source' | 'name' | 'url' | 'startYear'> {
+  pageSlug: string
+  website: string | null
+  accounts: string[]
+  record: IdeaRecordEntry[]
+  dossier: IdeaDossier | null
   site: IdeaSiteCheck | null
   listed: boolean
   score: number | null
@@ -235,6 +249,7 @@ export function ideaDetail(doc: IdeaDoc): IdeaDetail | null {
   if (!doc.listed || !evaluation || evaluation.outOfScope || score === null || !path) return null
   return {
     key: doc.key,
+    slug: doc.pageSlug,
     source: doc.source,
     name: doc.name,
     url: doc.url,
@@ -254,9 +269,9 @@ export function ideaDetail(doc: IdeaDoc): IdeaDetail | null {
   }
 }
 
-function ideaRow(detail: IdeaDetail): IdeaRow {
-  const { key, source, name, startYear, sector, path, score, idea } = detail
-  return { key, source, name, startYear, sector, path, score, idea }
+export function ideaRow(detail: IdeaDetail): IdeaRow {
+  const { key, slug, source, name, startYear, sector, path, score, idea } = detail
+  return { key, slug, source, name, startYear, sector, path, score, idea }
 }
 
 export function ideasResponse(meta: IdeaMetaDoc | null, docs: readonly IdeaDoc[]): IdeasResponse {

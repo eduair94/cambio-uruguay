@@ -6100,6 +6100,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   // Una ficha por proyecto de /apps-hechas-en-uruguay (1/12/2026, colección `hechasenuyapps`);
   // misma sección que el hub.
   'apps-hechas-en-uruguay/[slug]': 'tools',
+  // Una página por proyecto detenido (colección `incubatedprojects`); misma sección que la lista.
+  'ideas-de-negocio-para-retomar-uruguay/[slug]': 'invest',
   'emprendimientos-de-instagram-uruguay/[rubro]': 'consumer',
   'emprendimientos-de-instagram-uruguay/cuenta/[handle]': 'consumer',
   // Una página por modelo de celular (marca+familia+almacenamiento) de /celulares-uruguay. El slug
