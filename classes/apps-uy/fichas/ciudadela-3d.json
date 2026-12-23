@@ -1,0 +1,58 @@
+{
+  "slug": "ciudadela-3d",
+  "status": "published",
+  "name": "Ciudadela 3D",
+  "url": "https://ciudadela.gustavguez.com/",
+  "platforms": ["web"],
+  "category": "juegos",
+  "summary": "Recorré en el navegador el Montevideo amurallado de hacia 1810: la Ciudadela, las murallas y las calles coloniales en 3D, con la ciudad de hoy dibujada encima para ubicarte.",
+  "tagline": "para caminar el Montevideo colonial en 3D",
+  "howItWorks": [
+    {
+      "title": "Abrila en el navegador",
+      "text": "No se instala nada: la ciudad se carga en la misma página."
+    },
+    {
+      "title": "Volá o caminá",
+      "text": "Con el teclado te movés por las calles, sobrevolás las murallas y entrás a algunos edificios."
+    },
+    {
+      "title": "Compará con hoy",
+      "text": "Superponé las calles actuales sobre el plano colonial o mové la línea de tiempo para ver cómo cambió la ciudad."
+    },
+    {
+      "title": "Leé la ficha de cada lugar",
+      "text": "Cada edificio dice de qué fuente sale y qué tan seguro es el dato: documentado, aproximado, conjetural o ambientación."
+    }
+  ],
+  "features": [
+    "La Ciudadela, las murallas y las calles del Montevideo de hacia 1810, en 3D.",
+    "Línea de tiempo desde la fundación de la ciudad hasta hoy.",
+    "La ciudad actual superpuesta sobre la colonial.",
+    "Buscador de calles y esquinas.",
+    "Visita guiada por paradas.",
+    "Misiones y personajes históricos para encontrar en el recorrido.",
+    "Versión en inglés."
+  ],
+  "audience": "Para quien quiere entender cómo era la Ciudad Vieja, y para docentes que buscan mostrar el Montevideo colonial en clase.",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que quien lo desarrolla trabaja en Uruguay.",
+  "originSource": "https://gustavguez.com/es/",
+  "note": "Su web lo presenta como un proyecto en curso, con partes de la muralla todavía por completar.",
+  "faq": [
+    {
+      "q": "¿Hay que instalar algo para usar Ciudadela 3D?",
+      "a": "No. Funciona en el navegador. Para caminar por la ciudad es más cómodo hacerlo en una computadora, porque se maneja con el teclado."
+    },
+    {
+      "q": "¿La reconstrucción es exacta?",
+      "a": "No en todo, y lo aclara: la ficha de cada lugar indica si está documentado o si es aproximado, conjetural o ambientación."
+    }
+  ],
+  "sources": [
+    { "label": "Ciudadela 3D", "url": "https://ciudadela.gustavguez.com/", "readAt": "2026-12-23" },
+    { "label": "Página del proyecto", "url": "https://gustavguez.com/es/projects/ciudadela-3d/", "readAt": "2026-12-23" },
+    { "label": "Web de quien lo desarrolla", "url": "https://gustavguez.com/es/", "readAt": "2026-12-23" }
+  ],
+  "verifiedAt": "2026-12-23"
+}

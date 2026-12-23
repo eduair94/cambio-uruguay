@@ -147,6 +147,12 @@ depende de vos.
           </div>
         </div>
       </VCard>
+      <p class="cu-links mt-4 mb-0">
+        ¿Y el año que viene?
+        <NuxtLink :to="localePath('/actualidad/tarifas-2027-ute-antel-ose')"
+          >Qué se sabe del aumento de OSE, UTE y Antel en 2027</NuxtLink
+        >.
+      </p>
     </section>
 
     <!-- Lo que no publicamos -->
