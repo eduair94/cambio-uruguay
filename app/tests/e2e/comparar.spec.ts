@@ -1,4 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test'
+import { waitForHydration } from './support/hydration'
 import { mkdir, writeFile } from 'node:fs/promises'
 
 type Scenario = 'success' | 'failed' | 'partial' | 'empty'
@@ -120,16 +121,7 @@ test.use({ userAgent: 'CambioUruguayComparisonTest/1.0', serviceWorkers: 'block'
 async function selectTwoHouses(page: Page) {
   await page.goto('/comparar')
   await expect(page.locator('h1')).toBeVisible()
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const root = document.getElementById('__nuxt') as HTMLElement & {
-          __vue_app__?: { config: { globalProperties: { $nuxt?: { isHydrating: boolean } } } }
-        }
-        return root?.__vue_app__?.config.globalProperties.$nuxt?.isHydrating === false
-      })
-    )
-    .toBe(true)
+  await waitForHydration(page)
   const houses = page.getByTestId('compare-houses')
   const options = page.locator('.v-overlay .v-list-item')
   await expect(async () => {

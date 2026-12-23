@@ -102,7 +102,8 @@ const sortLabel = computed(() => {
 .car-toolbar {
   position: sticky;
   /* Debajo del encabezado del sitio, como la barra de /alquileres-uruguay. */
-  top: 64px;
+  top: var(--cu-header-offset);
+  transition: top var(--cu-header-motion);
   z-index: 8;
   display: flex;
   /* Con el texto al 200 % los tres botones no entran en un renglón: el orden baja al segundo. */

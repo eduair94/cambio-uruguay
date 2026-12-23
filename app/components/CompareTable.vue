@@ -202,7 +202,7 @@ const groups = computed(() => groupCompareRows(props.rows))
 /* Qué columna es cuál, siempre a la vista. Dentro de un popup quien lo usa pone `--cmp-top: 0`. */
 .cmp-head {
   position: sticky;
-  top: var(--cmp-top, 64px);
+  top: var(--cmp-top, var(--cu-header-offset));
   z-index: 2;
   background: rgb(var(--v-theme-surface));
 }
@@ -270,8 +270,9 @@ a.cmp-value {
   .cmp-head {
     display: block;
     position: sticky;
-    /* Debajo de la barra de la app (VAppBar, 64 px). */
-    top: var(--cmp-top, 64px);
+    /* Debajo de la barra del sitio. */
+    top: var(--cmp-top, var(--cu-header-offset));
+    transition: top var(--cu-header-motion);
     z-index: 2;
     background: rgb(var(--v-theme-surface));
     border-bottom: 1px solid rgba(var(--v-border-color), 0.25);
