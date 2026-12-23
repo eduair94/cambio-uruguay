@@ -30,14 +30,9 @@ de sugerencias que el sitio ya tiene.
       </h1>
       <p class="cu-lead ah-lead">
         {{ items.length }} apps, webs y herramientas que hacen desarrolladores uruguayos por su
-        cuenta, en {{ groups.length }} categorías: entre ellas, varias para saber dónde viene el
-        ómnibus, una cartelera de cine y un buscador de ropa en más de 400 tiendas de acá. La lista
-        empezó con un
-        <a v-bind="threadLink">hilo de {{ HECHAS_EN_UY_THREAD.subreddit }} del {{ threadLabel }}</a>
-        donde la gente compartió apps de acá, varias propias, y suma las que nos mandan desde esta
-        página y las que sus autores presentan en otras comunidades uruguayas de Reddit. Cada
-        tarjeta la escribimos con lo que dice la web o la ficha de tienda del propio proyecto, y
-        dice el día en que la abrimos; la última revisión fue el {{ verifiedLabel }}.
+        cuenta: para saber dónde viene el ómnibus, ver la cartelera de cine, dividir gastos o jugar
+        un rato. Cada una la revisamos en su propia web o en su ficha de tienda; la última revisión
+        fue el {{ verifiedLabel }}.
       </p>
       <div class="ah-stats">
         <StatTile
@@ -50,7 +45,7 @@ de sugerencias que el sitio ya tiene.
           :value="String(withStore)"
           note="Google Play o App Store"
         />
-        <StatTile label="Última revisión" :value="verifiedShort" note="cada tarjeta dice su día" />
+        <StatTile label="Última revisión" :value="verifiedShort" note="cada ficha dice su día" />
       </div>
       <ContentTaskLinks label="En esta página" :items="taskLinks" />
     </header>
@@ -73,78 +68,58 @@ de sugerencias que el sitio ya tiene.
       <p class="ah-section-intro">{{ group.category.blurb }}</p>
       <ul class="ah-grid">
         <li v-for="item in group.items" :key="item.id">
-          <SurfaceCard :id="item.id" stretch class="ah-card">
-            <NuxtLink
-              v-if="thumbOf(item)"
-              :to="fichaPath(item)"
-              class="ah-card__thumb"
-              :aria-label="`Cómo funciona ${item.name}`"
-            >
-              <img
-                class="cu-cover"
-                :src="thumbOf(item)!.src"
-                :alt="thumbOf(item)!.alt"
-                :width="thumbOf(item)!.w"
-                :height="thumbOf(item)!.h"
-                loading="lazy"
-                decoding="async"
-              />
-            </NuxtLink>
-            <div class="ah-card__head">
-              <UsefulAppsIcon :name="item.name" :size="48" />
+          <SurfaceCard :id="item.id" stretch padding="compact" class="ah-card">
+            <div class="ah-card__body">
+              <NuxtLink
+                :to="fichaPath(item)"
+                class="ah-card__thumb"
+                :class="{ 'ah-card__thumb--icon': !thumbOf(item) }"
+                tabindex="-1"
+                aria-hidden="true"
+              >
+                <img
+                  v-if="thumbOf(item)"
+                  class="cu-cover"
+                  :src="thumbOf(item)!.src"
+                  alt=""
+                  :width="thumbOf(item)!.w"
+                  :height="thumbOf(item)!.h"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <UsefulAppsIcon v-else :name="item.name" :size="48" />
+              </NuxtLink>
               <div class="ah-card__title">
-                <h3 class="ah-card__name" translate="no">{{ item.name }}</h3>
-                <ul class="ah-chips" aria-label="Dónde se usa">
-                  <li v-for="platform in item.platforms" :key="platform" class="ah-chip">
-                    <VIcon size="14" aria-hidden="true">{{
-                      HECHAS_EN_UY_PLATFORM_ICONS[platform]
-                    }}</VIcon>
-                    {{ HECHAS_EN_UY_PLATFORM_LABELS[platform] }}
-                  </li>
-                </ul>
+                <h3 class="ah-card__name" translate="no">
+                  <NuxtLink :to="fichaPath(item)">{{ item.name }}</NuxtLink>
+                </h3>
+                <p class="ah-card__facts">{{ factsOf(item) }}</p>
               </div>
+              <p class="ah-card__what">{{ item.what }}</p>
             </div>
 
-            <p class="ah-card__what">{{ item.what }}</p>
-            <p v-if="item.price" class="ah-card__line">
-              <VIcon size="16" aria-hidden="true">mdi-tag-outline</VIcon>
-              <span>{{ item.price }}</span>
-            </p>
-            <p v-if="item.publisher" class="ah-card__line">
-              <VIcon size="16" aria-hidden="true">mdi-check-decagram-outline</VIcon>
-              <span>Lo publica {{ item.publisher }}.</span>
-            </p>
-            <p class="ah-card__line">
-              <VIcon size="16" aria-hidden="true">mdi-map-marker-outline</VIcon>
-              <span>{{ hechasEnUyOriginLine(item) }}</span>
-            </p>
-            <p v-if="item.note" class="ah-card__note">{{ item.note }}</p>
-            <p class="ah-card__note">Revisado el {{ usefulAppsLongDate(item.verifiedAt) }}.</p>
-
             <template #footer>
-              <div class="ah-card__actions cu-actions">
+              <div class="ah-card__actions">
                 <VBtn
                   :to="fichaPath(item)"
                   color="primary"
-                  variant="flat"
-                  prepend-icon="mdi-information-outline"
+                  variant="tonal"
                   :aria-label="`Cómo funciona ${item.name}`"
                 >
                   Cómo funciona
                 </VBtn>
                 <VBtn
-                  v-for="(link, index) in linksOf(item).site"
+                  v-for="link in linksOf(item).site"
                   :key="link.href"
                   :href="link.href"
                   target="_blank"
                   rel="noopener"
                   color="primary"
-                  :variant="index === 0 ? 'tonal' : 'text'"
-                  :prepend-icon="link.icon"
+                  variant="text"
+                  :icon="link.icon"
+                  :title="link.label"
                   :aria-label="link.ariaLabel"
-                >
-                  {{ link.label }}
-                </VBtn>
+                />
                 <VBtn
                   v-for="link in linksOf(item).stores"
                   :key="link.href"
@@ -152,12 +127,11 @@ de sugerencias que el sitio ya tiene.
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   color="primary"
-                  variant="tonal"
-                  :prepend-icon="link.icon"
+                  variant="text"
+                  :icon="link.icon"
+                  :title="link.label"
                   :aria-label="link.ariaLabel"
-                >
-                  {{ link.label }}
-                </VBtn>
+                />
               </div>
             </template>
           </SurfaceCard>
@@ -214,15 +188,14 @@ de sugerencias que el sitio ya tiene.
         </li>
         <li>
           «Revisado» quiere decir que abrimos la web o la ficha de tienda de cada proyecto ese día,
-          y que la tarjeta dice sólo lo que el proyecto dice de sí mismo. Un precio aparece
-          únicamente si el proyecto lo publica.
+          y que su ficha dice sólo lo que el proyecto dice de sí mismo. Un precio aparece únicamente
+          si el proyecto lo publica.
         </li>
         <li>
-          La línea con el ícono de ubicación dice de dónde sale lo de «hecho en Uruguay», con lo que
-          dice la fuente: si el proyecto dice que lo hacen uruguayos, si sus términos o su ficha de
-          tienda lo ubican acá, si su web está hecha para el mercado uruguayo sin decir quién la
-          hace, o si su web no dice nada y llegó porque su autor lo compartió en una comunidad
-          uruguaya de Reddit.
+          «Hecho en Uruguay», en cada ficha, dice de dónde sale: con lo que dice la fuente: si el
+          proyecto dice que lo hacen uruguayos, si sus términos o su ficha de tienda lo ubican acá,
+          si su web está hecha para el mercado uruguayo sin decir quién la hace, o si su web no dice
+          nada y llegó porque su autor lo compartió en una comunidad uruguaya de Reddit.
         </li>
         <li>
           Quedó afuera lo que todavía no está publicado y lo que no se pudo identificar con certeza.
@@ -247,15 +220,13 @@ de sugerencias que el sitio ya tiene.
 
 <script setup lang="ts">
 import {
-  HECHAS_EN_UY_PLATFORM_ICONS,
-  HECHAS_EN_UY_PLATFORM_LABELS,
   HECHAS_EN_UY_THREAD,
   type HechaEnUy,
   type HechaEnUyPublic,
   hechasEnUyByCategory,
   hechasEnUyFaq,
+  hechasEnUyFacts,
   hechasEnUyLinks,
-  hechasEnUyOriginLine,
   hechasEnUyVerifiedAt,
   hechasEnUyWithStore,
 } from '~/utils/appsHechasEnUruguay'
@@ -295,6 +266,8 @@ function linksOf(item: HechaEnUy) {
 function fichaPath(item: HechaEnUy): string {
   return localePath(`${BASE_PATH}/${item.id}`)
 }
+
+const factsOf = hechasEnUyFacts
 
 function thumbOf(item: HechaEnUyPublic) {
   return item.shots.find(shot => shot.kind === 'desktop') ?? null
@@ -447,19 +420,30 @@ useHead(() => ({
 .ah-grid > :deep(.google-auto-placed) {
   grid-column: 1 / -1;
 }
-@media (min-width: 600px) {
-  .ah-grid {
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 16px;
-  }
-}
 .ah-card {
   scroll-margin-top: 84px;
 }
-.ah-card__head {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
+/* En el teléfono la captura va chica al costado del nombre: con decenas de apps, una captura entera
+   por tarjeta dejaba la página en 45.000 px. Desde 600 px va arriba, a lo ancho. */
+.ah-card__body {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+}
+.ah-card__thumb {
+  display: block;
+  overflow: hidden;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 12px;
+  aspect-ratio: 16 / 10;
+}
+.ah-card__thumb img {
+  object-position: top center;
+}
+.ah-card__thumb--icon {
+  display: grid;
+  place-items: center;
 }
 .ah-card__title {
   min-width: 0;
@@ -471,59 +455,38 @@ useHead(() => ({
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
-.ah-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 6px;
-  margin: 6px 0 0;
-  padding: 0;
-  list-style: none;
+.ah-card__name a {
+  color: inherit;
 }
-.ah-chip {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  padding: 0 8px;
-  border: 1px solid rgba(var(--v-border-color), 0.2);
-  border-radius: 999px;
-  background: rgba(var(--v-theme-on-surface), 0.05);
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1.6;
-}
-.ah-card__what {
-  margin-top: 12px;
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-.ah-card__line {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  margin-top: 8px;
-  font-size: 0.875rem;
-  line-height: 1.45;
-}
-.ah-card__line .v-icon {
-  flex-shrink: 0;
-  margin-top: 1px;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.ah-card__note {
-  margin-top: 8px;
+.ah-card__facts {
+  margin: 2px 0 0;
   font-size: 0.8rem;
   line-height: 1.45;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
+.ah-card__what {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
 .ah-card__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+  gap: 4px;
+  align-items: center;
 }
 .ah-card__actions .v-btn {
   min-height: 44px;
+}
+@media (min-width: 600px) {
+  .ah-grid {
+    grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+    gap: 16px;
+  }
+  .ah-card__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .ah-form {
   max-width: 720px;
@@ -537,16 +500,5 @@ useHead(() => ({
 }
 .ah-steps li + li {
   margin-top: 8px;
-}
-.ah-card__thumb {
-  display: block;
-  margin: -4px -4px 12px;
-  overflow: hidden;
-  border-radius: 12px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  aspect-ratio: 16 / 10;
-}
-.ah-card__thumb img {
-  object-position: top center;
 }
 </style>

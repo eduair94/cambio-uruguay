@@ -42,7 +42,7 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
   '/apps-economia-uruguay':
     'Directorio de apps para tu plata en Uruguay: BROU, Itaú, Santander, BBVA, Scotiabank, Mercado Pago, Prex y MiDinero, más inversión, cripto, BPS y DGI.',
   '/apps-hechas-en-uruguay':
-    'Luce (ropa de más de 400 tiendas uruguayas), Subtitio (subtítulos con IA), Kiosko.uy (caja para almacenes) y nueve más, hechos por desarrolladores de acá.',
+    'Ómnibus en vivo, cartelera de cine, descuentos de tarjetas, gastos compartidos y juegos: apps de desarrolladores de acá, revisadas una por una en su web.',
   '/apps-utiles-uruguay':
     'Cómo ir es la app oficial del ómnibus en Montevideo; STM Montevideo no es de la IM. BPS, ASSE, UTE, DGI y más, con el desarrollador de cada tienda.',
   '/armadores-de-muebles-montevideo':

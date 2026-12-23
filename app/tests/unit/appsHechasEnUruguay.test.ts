@@ -14,6 +14,7 @@ import {
   HECHAS_EN_UY_THREAD,
   type HechaEnUy,
   hechasEnUyByCategory,
+  hechasEnUyFacts,
   hechasEnUyFaq,
   hechasEnUyLinks,
   hechasEnUyShortName,
@@ -149,6 +150,14 @@ describe('ayudantes del módulo (sin datos propios)', () => {
     const queApps = hechasEnUyFaq(juegos).find(f => f.id === 'que-apps')!.answer
     expect(queApps).toContain('Juego 2, para jugar; y 4 más.')
     expect(queApps).not.toContain('Juego 3')
+  })
+
+  it('la línea de la tarjeta dice el precio y dónde se usa, y calla un precio que no se publica', () => {
+    const base = item({ platforms: ['web', 'android'] })
+    expect(hechasEnUyFacts({ ...base, priceKind: 'freemium' })).toBe(
+      'Gratis, con parte paga · Web · Android'
+    )
+    expect(hechasEnUyFacts({ ...base, priceKind: null })).toBe('Web · Android')
   })
 
   it('la última revisión es la más reciente de las fichas', () => {
