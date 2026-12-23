@@ -9,6 +9,7 @@ import {
   pcFindings,
   pcPct,
   pcSavingsSplit,
+  pcValueTable,
   PC_VALUE_FLOOR,
   type PcAnalysis,
 } from '../../utils/pcAnalysis'
@@ -22,6 +23,13 @@ describe('lo que dicen los datos', () => {
     expect(best.map(row => row.slug)).not.toContain('gpu:gtx-1080')
     expect(best.map(row => row.slug)).not.toContain('gpu:gt-1030')
     expect(finding('placa')!.title).toContain('RTX 3060 12 GB')
+  })
+
+  it('la tabla abre con las recomendables, aunque una vieja rinda más por dólar, y no pierde ninguna', () => {
+    const slugs = pcValueTable(PC_FIXTURE_ANALYSIS.gpus, PC_VALUE_FLOOR.gpu).map(row => row.slug)
+    expect(slugs[0]).toContain('rtx-3060')
+    expect(slugs.slice(-2)).toEqual(['gpu:gtx-1080', 'gpu:gt-1030'])
+    expect(slugs).toHaveLength(PC_FIXTURE_ANALYSIS.gpus.length)
   })
 
   it('un precio nuevo superado por otra placa nueva no se recomienda', () => {

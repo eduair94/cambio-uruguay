@@ -97,6 +97,33 @@ export interface PcBestValue {
   per100: number
 }
 
+/** Alcanza el piso de rendimiento y, si es una placa, todavía recibe drivers para juegos. */
+const recommendable = (row: PcValueRow, floor: number): boolean =>
+  row.score >= floor &&
+  !(row.slug.startsWith('gpu:') && row.year && row.year < PC_GPU_SUPPORTED_FROM)
+
+export interface PcValueTableRow extends PcValueRow {
+  /** Puntos por US$ 100 al mejor de sus dos precios. */
+  per100: number | null
+}
+
+/**
+ * La tabla entera de modelos: primero los recomendables, del que más rinde por dólar al que menos, y
+ * después el resto. Ordenada sólo por puntos por dólar la encabeza un procesador de hace diez años.
+ */
+export const pcValueTable = (rows: readonly PcValueRow[], floor: number): PcValueTableRow[] =>
+  rows
+    .map(row => ({
+      ...row,
+      per100: Math.max(row.newPer100 ?? 0, row.usedPer100 ?? 0) || null,
+    }))
+    .sort(
+      (a, b) =>
+        Number(recommendable(b, floor)) - Number(recommendable(a, floor)) ||
+        (b.per100 ?? 0) - (a.per100 ?? 0) ||
+        b.score - a.score
+    )
+
 /**
  * Los precios que se pueden pagar hoy por cada modelo, del que más rinde por dólar al que menos. Una
  * placa que ya no recibe drivers para juegos queda en la tabla, pero no se recomienda en una frase.
@@ -107,11 +134,7 @@ export function pcBestValues(
   state?: 'new' | 'used'
 ): PcBestValue[] {
   return rows
-    .filter(
-      row =>
-        row.score >= floor &&
-        !(row.slug.startsWith('gpu:') && row.year && row.year < PC_GPU_SUPPORTED_FROM)
-    )
+    .filter(row => recommendable(row, floor))
     .flatMap(row => {
       const { slug, label, score } = row
       const out: PcBestValue[] = []
