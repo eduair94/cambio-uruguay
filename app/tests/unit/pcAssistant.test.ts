@@ -113,11 +113,11 @@ describe('el asistente del armador', () => {
 
   it('busca lo que entra con el resto, y sólo se elige lo que salió de una búsqueda', async () => {
     const { call, last, shown } = builder()
-    expect((await call('pc_pick_part', { oferta: 'zonic-mother-b450' })).isError).toBe(true)
+    expect((await call('pc_pick_parts', { ofertas: ['zonic-mother-b450'] })).isError).toBe(true)
     const list = await call('pc_search_parts', { pieza: 'motherboard' })
     expect(list.text).toContain('zonic-mother-b450')
     expect(list.text).not.toContain('zonic-mother-b650')
-    const picked = await call('pc_pick_part', { oferta: 'zonic-mother-b450' })
+    const picked = await call('pc_pick_parts', { ofertas: ['zonic-mother-b450'] })
     expect(picked.isError).toBe(false)
     expect(shown).toHaveLength(1)
     expect(last()?.changed).toBe('motherboard')
@@ -140,16 +140,32 @@ describe('el asistente del armador', () => {
   it('para cambiar de plataforma muestra lo incompatible y avisa el problema', async () => {
     const { call } = builder()
     await call('pc_search_parts', { pieza: 'cpu', texto: '8600g', incluir_incompatibles: true })
-    const picked = await call('pc_pick_part', { oferta: 'zonic-cpu-8600g' })
+    const picked = await call('pc_pick_parts', { ofertas: ['zonic-cpu-8600g'] })
     expect(picked.text).toContain('PROBLEMA')
     expect(picked.text).toContain('no entra')
+  })
+
+  it('las piezas que dependen entre sí entran juntas, en un solo paso', async () => {
+    const { call, last, shown } = builder()
+    for (const [pieza, texto] of [
+      ['cpu', '8600g'],
+      ['motherboard', 'b650'],
+      ['ram', 'ddr5'],
+    ])
+      await call('pc_search_parts', { pieza, texto, incluir_incompatibles: true })
+    const ofertas = ['zonic-cpu-8600g', 'zonic-mother-b650', 'zonic-ram-ddr5']
+    const picked = await call('pc_pick_parts', { ofertas })
+    expect(picked.text).not.toContain('PROBLEMA')
+    expect(shown).toHaveLength(1)
+    for (const id of ofertas) expect(last()?.params.piezas).toContain(id)
+    expect((await call('pc_pick_parts', { ofertas: [...ofertas, 'otra'] })).text).toContain('otra')
   })
 
   it('dos cambios pedidos juntos se encadenan', async () => {
     const { call, last } = builder()
     await call('pc_search_parts', { pieza: 'motherboard' })
     const [picked, brought] = await Promise.all([
-      call('pc_pick_part', { oferta: 'zonic-mother-b450' }),
+      call('pc_pick_parts', { ofertas: ['zonic-mother-b450'] }),
       call('pc_import_from_us', { piezas: ['cpu'] }),
     ])
     expect([picked.isError, brought.isError]).toEqual([false, false])

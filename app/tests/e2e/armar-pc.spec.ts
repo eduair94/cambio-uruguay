@@ -288,7 +288,7 @@ for (const [width, height, theme] of [
       [
         asks('pc_build_suggest', { uso: 'juegos', presupuesto: 800, moneda: 'USD' }),
         asks('pc_search_parts', { pieza: 'gpu', texto: 'rtx 3060' }),
-        asks('pc_pick_part', { oferta: 'fb-gpu-3060' }),
+        asks('pc_pick_parts', { ofertas: ['fb-gpu-3060'] }),
         says(
           'Te armé una PC para juegos y cambié la placa por una **RTX 3060 de 12 GB** usada, que tiene más memoria y sigue recibiendo drivers. Entra en los US$ 800. Pedile al vendedor diez minutos de un juego antes de pagar.'
         ),

@@ -87,10 +87,13 @@ export const PC_ASSISTANT_TOOLS: readonly McpTool[] = Object.freeze([
   ),
   tool(
     'pc_search_parts',
-    'Busca ofertas publicadas hoy de UNA pieza, que entren con el resto del armado. Devuelve el id que pide pc_pick_part.',
+    'Busca ofertas publicadas hoy de UNA pieza, que entren con el resto del armado. Devuelve el id que pide pc_pick_parts.',
     {
       pieza: roleSchema,
-      texto: { type: 'string', description: 'Modelo o marca, por ejemplo "rtx 4060" o "corsair"' },
+      texto: {
+        type: 'string',
+        description: 'Una o dos palabras del modelo o la marca: "rtx 4060", "corsair", "32gb"',
+      },
       max_usd: { type: 'number' },
       estado: { type: 'string', enum: ['nuevo', 'usado'] },
       orden: {
@@ -108,10 +111,16 @@ export const PC_ASSISTANT_TOOLS: readonly McpTool[] = Object.freeze([
     ['pieza']
   ),
   tool(
-    'pc_pick_part',
-    'Pone en el armado una oferta encontrada con pc_search_parts, en lugar de la que había.',
-    { oferta: { type: 'string', description: 'El id de la oferta' } },
-    ['oferta']
+    'pc_pick_parts',
+    'Pone en el armado ofertas encontradas con pc_search_parts, cada una en lugar de la que había. Si son varias piezas que dependen entre sí (procesador, mother, memoria), pasalas todas juntas.',
+    {
+      ofertas: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'Los id, uno por pieza',
+      },
+    },
+    ['ofertas']
   ),
   tool(
     'pc_remove_part',
@@ -146,7 +155,7 @@ export const PC_ASSISTANT_TOOLS: readonly McpTool[] = Object.freeze([
 export const PC_ASSISTANT_STATUS: Readonly<Record<string, string>> = Object.freeze({
   pc_build_suggest: 'Armando la PC',
   pc_search_parts: 'Buscando piezas',
-  pc_pick_part: 'Poniendo la pieza en la torre',
+  pc_pick_parts: 'Poniendo las piezas en la torre',
   pc_remove_part: 'Sacando la pieza',
   pc_own_part: 'Anotando lo que ya tenés',
   pc_import_from_us: 'Sacando la cuenta de traerla de EE.UU.',
@@ -156,7 +165,7 @@ export const PC_ASSISTANT_STATUS: Readonly<Record<string, string>> = Object.free
 export const PC_ASSISTANT_INSTRUCTIONS = [
   'Estás DENTRO del armador de PC de cambio-uruguay.com. La persona ve su armado al lado del chat: la torre, la lista de piezas, el total y los avisos. Las herramientas pc_* cambian ese armado en el acto.',
   'Elegí vos las piezas. Con el uso y el presupuesto alcanza para empezar con pc_build_suggest; si falta el presupuesto, pedilo en un solo mensaje, y si falta el uso, suponé juegos y decilo. No preguntes detalles que podés resolver.',
-  'Los pedidos concretos (una marca, más memoria, sin luces, más silenciosa, sólo nueva) se resuelven con pc_search_parts y pc_pick_part sobre el armado que hay. Si algo no se puede filtrar porque los avisos no lo dicen, decilo.',
+  'Los pedidos concretos (una marca, más memoria, sin luces, más silenciosa, sólo nueva) se resuelven con pc_search_parts y pc_pick_parts sobre el armado que hay. Si algo no se puede filtrar porque los avisos no lo dicen, decilo.',
   'Para cambiar de marca o de plataforma, buscá el procesador con orden por_dolar y una mother que lleve la memoria que ya está puesta: pasar de DDR4 a DDR5 encarece mucho. Si aun así se pasa, decí por cuánto.',
   'Para bajar el total, primero probá pc_build_suggest con un presupuesto menor. No abarates la fuente ni el disco: ahí no se ahorra. No pongas una oferta con «precio dudoso» si la persona no la pidió.',
   'Mirá el resultado de cada cambio: si quedó un problema de compatibilidad o el total se pasa del presupuesto, corregilo antes de contestar.',
@@ -434,13 +443,18 @@ export function createPcAssistant(deps: PcAssistantDeps): AssistantWorkspace['ca
   }
 
   async function pick(args: Record<string, unknown>): Promise<string> {
-    const offer = found.get(String(args.oferta))
-    if (!offer)
+    const ids = (Array.isArray(args.ofertas) ? args.ofertas : [args.ofertas]).map(String)
+    const chosen = ids.flatMap(id => found.get(id) ?? [])
+    if (!chosen.length || chosen.length < ids.length)
       throw new PcAssistantError(
-        'Ese id no salió de una búsqueda: buscá la pieza con pc_search_parts y usá el id que devuelve.'
+        `No salieron de una búsqueda: ${ids.filter(id => !found.has(id)).join(', ')}. Buscá la pieza con pc_search_parts y usá el id que devuelve.`
       )
-    const { query, slots } = await build()
-    return apply(pcChoose(query, slots, offer), offer.role)
+    let { query, slots } = await build()
+    for (const offer of chosen) {
+      query = pcChoose(query, slots, offer)
+      slots = { ...slots, [offer.role]: { offer, owned: false } }
+    }
+    return apply(query, chosen[0]!.role)
   }
 
   async function remove(args: Record<string, unknown>): Promise<string> {
@@ -504,7 +518,7 @@ export function createPcAssistant(deps: PcAssistantDeps): AssistantWorkspace['ca
   const run: Record<string, (args: Record<string, unknown>) => Promise<string>> = {
     pc_build_suggest: suggest,
     pc_search_parts: search,
-    pc_pick_part: pick,
+    pc_pick_parts: pick,
     pc_remove_part: remove,
     pc_own_part: own,
     pc_import_from_us: bring,
