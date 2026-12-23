@@ -2,12 +2,12 @@
 // textual y la dirección; verify.ts los comprueba de a uno y lo que no se sostiene se tira. Que no haya
 // un motivo publicado es un resultado normal: la página lo dice en vez de suponer uno.
 import { createHash } from "crypto";
-import { askClaudeGroundedJSON } from "../anthropic";
+import { askClaudeCli } from "../claude_cli";
 import { ownSiteUrl } from "./http";
 import { TODAY_STATUSES, type Dossier, type ProjectSheet, type SiteArchive, type Sourced } from "./types";
 import { namesAPerson, projectNames, verifyClaim, type ReadPage } from "./verify";
 
-/** Subirla obliga a investigar todo de nuevo (y a pagarlo). */
+/** Subirla obliga a investigar todo de nuevo (más de cien búsquedas largas). */
 export const RESEARCH_VERSION = 1;
 const MAX_STORY = 700;
 const MAX_TEXT = 260;
@@ -15,7 +15,7 @@ const MAX_FACTS = 8;
 
 const SYSTEM = `Investigás qué pasó con emprendimientos uruguayos que se detuvieron, para una ficha pública que lee gente que piensa retomar la idea. Buscá en la web notas de prensa, el sitio del proyecto, su incubadora, concursos y premios, tiendas de aplicaciones, entrevistas y publicaciones de la empresa.
 
-Buscá en este orden: el nombre del proyecto con «Uruguay»; el nombre con el de sus emprendedores; y por qué cerró o qué hacen hoy. Hay muchos proyectos del mundo con el mismo nombre: usá sólo páginas que hablen de ESTE, y si dudás, no lo uses.
+Hacé hasta ocho búsquedas y abrí las páginas que vayas a citar: la cita tiene que salir de la página, no del resumen del buscador. Buscá en este orden: el nombre del proyecto con «Uruguay»; el nombre con el de sus emprendedores; y por qué cerró o qué hacen hoy. Hay muchos proyectos del mundo con el mismo nombre: usá sólo páginas que hablen de ESTE, y si dudás, no lo uses.
 
 Mirá siempre el sitio propio y sus cuentas: si hoy siguen ofreciendo el servicio, eso va en "today". Los documentos oficiales en PDF (resoluciones de ANII, ANDE o intendencias) también sirven.
 
@@ -86,16 +86,10 @@ export interface ResearchDeps {
 
 export type AskFindings = (prompt: string) => Promise<{ value: Findings; model: string } | null>;
 
-export const askClaudeFindings: AskFindings = prompt =>
-  askClaudeGroundedJSON<Findings>(prompt, {
-    system: SYSTEM,
-    cacheSystem: true,
-    model: "opus",
-    effort: "medium",
-    maxTokens: 12_000,
-    maxSearches: 8,
-    timeoutMs: 300_000,
-  });
+export const askClaudeFindings: AskFindings = async prompt => {
+  const reply = await askClaudeCli<Findings>(prompt, { system: SYSTEM, web: true, model: "opus", effort: "medium", timeoutMs: 600_000 });
+  return reply?.value ? { value: reply.value, model: reply.model } : null;
+};
 
 /** `null` si la IA no contestó o su relato no sirve: queda para la próxima corrida. */
 export async function researchProject(sheet: ProjectSheet, deps: ResearchDeps): Promise<Dossier | null> {

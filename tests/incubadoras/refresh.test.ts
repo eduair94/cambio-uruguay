@@ -69,12 +69,12 @@ const httpFailingOn = (broken: string[]): Http =>
     },
   }) as unknown as Http;
 
-const keeperOf = <T>(recordFor: Keeper<T>["recordFor"]) => ({ asked: 0, pending: [], recordFor: vi.fn(recordFor) });
+const keeperOf = <T>(recordFor: Keeper<T>["recordFor"]) => ({ pending: [], recordFor: vi.fn(recordFor) });
 
 async function run(slugs: string[], over: Partial<RefreshDeps> = {}, broken: string[] = []) {
   const saved: IncubatedProject[] = [];
-  const evaluations = keeperOf<EvaluationRecord>(async sheet => record(sheet.slug));
-  const dossiers = keeperOf<Dossier>(async sheet => dossier(sheet.slug));
+  const evaluations = keeperOf<EvaluationRecord>(sheet => record(sheet.slug));
+  const dossiers = keeperOf<Dossier>(sheet => dossier(sheet.slug));
   const result = await refreshSource(fakeSource(slugs), {
     day: DAY,
     previous: [],
@@ -135,7 +135,7 @@ describe("una corrida", () => {
     expect(result).toEqual({ counts: COUNTS, urls: [sheetUrl("a")], failedSheets: [] });
   });
 
-  it("le pasa a la IA lo que ya estaba guardado", async () => {
+  it("busca lo escrito a partir de lo que ya estaba guardado", async () => {
     const old = stored("a", { dossier: dossier("a") });
     const { evaluations, dossiers } = await run(["a"], { previous: [old] });
     expect(evaluations.recordFor).toHaveBeenCalledWith(expect.objectContaining({ slug: "a" }), old.evaluation);
@@ -143,13 +143,13 @@ describe("una corrida", () => {
   });
 
   it.each([null, record("a", { outOfScope: true })])("lo que no se publica no se investiga", async evaluation => {
-    const { saved, dossiers } = await run(["a"], { evaluations: keeperOf(async () => evaluation) });
+    const { saved, dossiers } = await run(["a"], { evaluations: keeperOf(() => evaluation) });
     expect(dossiers.recordFor).not.toHaveBeenCalled();
     expect(saved[0]).toMatchObject({ evaluation, dossier: null });
   });
 
   it("sin evaluación se guarda la ficha y espera", async () => {
-    const { saved } = await run(["a"], { evaluations: keeperOf(async () => null) });
+    const { saved } = await run(["a"], { evaluations: keeperOf(() => null) });
     expect(saved[0]).toMatchObject({ slug: "a", evaluation: null, score: null, path: null });
   });
 

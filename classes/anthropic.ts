@@ -599,7 +599,7 @@ export function toClaudeSchema(schema: unknown): Record<string, unknown> {
 }
 
 /** Strict parse first; then the object/array inside fences or prose, which should not happen under a schema. */
-function parseJsonText(text: string): unknown | undefined {
+export function parseJsonText(text: string): unknown | undefined {
   try {
     return JSON.parse(text);
   } catch {
@@ -781,18 +781,4 @@ export async function askClaudeGrounded(prompt: string, opts: ClaudeCallOptions 
     supports,
     resolvedByChunk: [...urls],
   };
-}
-
-/**
- * A grounded question whose answer is a JSON object, asked for in the prompt: structured outputs and
- * search citations cannot go in the same request, so nothing enforces a schema here. The caller checks
- * every field. `null` like `askClaudeGrounded`, and also when the text holds no JSON.
- */
-export async function askClaudeGroundedJSON<T>(
-  prompt: string,
-  opts: ClaudeCallOptions = {}
-): Promise<{ value: T; model: string } | null> {
-  const reply = await askClaudeGrounded(prompt, opts);
-  const value = reply ? parseJsonText(reply.text) : undefined;
-  return value === undefined ? null : { value: value as T, model: requestedModel(opts) };
 }

@@ -1,6 +1,6 @@
-// Una corrida de `currency-incubadoras` sobre una fuente: lee la lista y las fichas, reutiliza lo ya
-// escrito y le pregunta a la IA sólo por lo nuevo, lo que cambió o lo que envejeció. No conoce la base:
-// recibe lo guardado y avisa por `onProject` cada proyecto listo, para que quede guardado en el momento.
+// Una corrida de `currency-incubadoras` sobre una fuente: lee la lista y las fichas y les pone lo que la IA
+// ya escribió de cada una (keeper.ts). No conoce la base: recibe lo guardado y avisa por `onProject` cada
+// proyecto listo, para que quede guardado en el momento.
 import { checkSite as httpCheckSite, ownSiteUrl, type Http } from "./http";
 import type { Keeper } from "./keeper";
 import type { PageSlugs } from "./pageSlug";
@@ -65,7 +65,7 @@ export async function refreshSource(source: IdeaSource, deps: RefreshDeps): Prom
     const key = projectKey(sheet.source, slug);
     const stored = previous.get(key);
     const website = ownSiteUrl(sheet.website);
-    const evaluation = await deps.evaluations.recordFor(sheet, stored?.evaluation);
+    const evaluation = deps.evaluations.recordFor(sheet, stored?.evaluation);
     // Lo que el sitio no publica (cannabis, apuestas) no se investiga.
     const isPublished = evaluation !== null && !evaluation.outOfScope;
     return {
@@ -82,7 +82,7 @@ export async function refreshSource(source: IdeaSource, deps: RefreshDeps): Prom
       site: await siteOf(website, stored?.site ?? null),
       listed: true,
       evaluation,
-      dossier: isPublished ? await deps.dossiers.recordFor(sheet, stored?.dossier) : null,
+      dossier: isPublished ? deps.dossiers.recordFor(sheet, stored?.dossier) : null,
       score: evaluation ? scoreOf(evaluation.scores) : null,
       path: evaluation ? pathOf(evaluation) : null,
     };

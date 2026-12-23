@@ -4,7 +4,6 @@ import {
   __setAnthropicClientFactoryForTests,
   anthropicUsage,
   askClaudeGrounded,
-  askClaudeGroundedJSON,
   claudeGroundedEnabled,
   webSearchToolFor,
 } from "../../classes/anthropic";
@@ -76,17 +75,6 @@ describe("askClaudeGrounded", () => {
     await askClaudeGrounded("¿tasa?", { model: "opus", maxSearches: 8 });
     expect(calls[0].model).toMatch(/^claude-opus-/);
     expect(calls[0].tools[0]).toMatchObject({ type: "web_search_20260209", max_uses: 8 });
-  });
-
-  it("reads the JSON the prompt asked for, and says which model wrote it", async () => {
-    const answer = (text: string) => ({ ...SEARCH_REPLY, content: [{ type: "text", text }] });
-    fakeClient(answer('Encontré esto:\n{"tasa": 8}'));
-    expect(await askClaudeGroundedJSON("¿tasa?", { model: "opus" })).toEqual({
-      value: { tasa: 8 },
-      model: expect.stringMatching(/^claude-opus-/),
-    });
-    fakeClient(answer("No encontré nada."));
-    expect(await askClaudeGroundedJSON("¿tasa?")).toBeNull();
   });
 
   it("searches from Uruguay", async () => {
