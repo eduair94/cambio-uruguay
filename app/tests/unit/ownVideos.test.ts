@@ -89,8 +89,8 @@ describe('the registry of the channel’s own videos', () => {
       }
       const file = pageFile(v.page)
       expect(file, `${v.videoId}: la página ${v.page} no existe`).toBeDefined()
-      expect(read(file!), `${v.page} no dibuja <OwnVideoHook page="${v.page}">`).toMatch(
-        new RegExp(`<OwnVideoHook[^>]*page="${v.page.replace(/\//g, '\\/')}"`)
+      expect(read(file!), `${v.page} no dibuja su video (OwnVideoHook u OwnVideoLink)`).toMatch(
+        new RegExp(`<OwnVideo(?:Hook|Link)[^>]*page="${v.page.replace(/\//g, '\\/')}"`)
       )
     }
   })
@@ -172,6 +172,31 @@ describe('the hook component', () => {
 
   it('links the channel without `noreferrer`, so YouTube sees where the visit came from', () => {
     expect(source).toMatch(/rel="noopener"/)
+    expect(source).not.toMatch(/noreferrer/)
+  })
+})
+
+describe('the video of a tool page', () => {
+  // Dueño, 2026-12-23: en /autos-usados-uruguay la tarjeta del video dejaba el buscador fuera de la
+  // primera pantalla del teléfono. Donde se viene a hacer algo, el video es un enlace y un popup.
+  const TOOL_PAGES = [
+    '/autos-usados-uruguay',
+    '/calculadora-de-patente-uruguay',
+    '/fecha-de-cobro-bps-uruguay',
+    '/denunciar-ruidos-molestos-uruguay',
+  ]
+
+  it.each(TOOL_PAGES)('%s opens it in a popup, never as a card over the tool', page => {
+    const source = read(pageFile(page)!)
+    expect(source).toMatch(new RegExp(`<OwnVideoLink[^>]*page="${page}"`))
+    expect(source).not.toMatch(/<OwnVideoHook/)
+  })
+
+  it('plays through the shared facade, inside a popup that Back closes', () => {
+    const source = read(resolve(APP, 'components/OwnVideoLink.vue'))
+    expect(source).toMatch(/<VDialog[\s\S]*<VideosEmbed\s[^>]*\bvertical\b/)
+    expect(source).toMatch(/useOverlayHistory\(open\)/)
+    expect(source).not.toMatch(/<iframe/)
     expect(source).not.toMatch(/noreferrer/)
   })
 })
