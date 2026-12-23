@@ -472,6 +472,6 @@ export function hechasEnUyFacts(item: Pick<HechaEnUy, 'category' | 'genre' | 'pl
     [topic, ...item.platforms.map(platform => HECHAS_EN_UY_PLATFORM_LABELS[platform])]
       .filter(Boolean)
       // El punto queda al final del renglón cuando la línea se parte, nunca al principio del siguiente.
-      .join('\u00a0· ')
+      .join('\u00A0· ')
   )
 }

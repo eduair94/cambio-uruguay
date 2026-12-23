@@ -125,11 +125,11 @@ describe('ayudantes del módulo (sin datos propios)', () => {
 
   it('la línea de datos dice de qué es y dónde se usa', () => {
     expect(hechasEnUyFacts(item({ platforms: ['web', 'android'] }))).toBe(
-      'Herramientas y creatividad\u00a0· Web\u00a0· Android'
+      'Herramientas y creatividad\u00A0· Web\u00A0· Android'
     )
     expect(
       hechasEnUyFacts(item({ category: 'juegos', genre: 'rol', platforms: ['windows'] }))
-    ).toBe('Rol\u00a0· Windows')
+    ).toBe('Rol\u00A0· Windows')
   })
 
   it('el precio: el de lista en Steam, y nada cuando el proyecto no publica uno', () => {
