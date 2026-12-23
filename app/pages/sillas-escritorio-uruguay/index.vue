@@ -758,6 +758,7 @@ import {
   type ChairTierSnapshot,
 } from '~/utils/chairTiers'
 import { formatChairPrice, type ChairCatalogResponse } from '~/utils/chairCatalog'
+import { chairBoardItemLd } from '~/utils/chairProductLd'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 
 const { t, locale } = useI18n()
@@ -1009,44 +1010,13 @@ useHead(() => ({
               {
                 '@type': 'ItemList',
                 name: t('chairTiers.boardTitle'),
-                itemListElement: snapshot.value.tiers.map((chair, index) => ({
-                  '@type': 'ListItem',
-                  position: index + 1,
-                  name: `${chair.name} — Tier ${chair.tier}`,
-                  url: `${canonicalUrl.value}#${chair.slug}`,
-                  item: {
-                    '@type': 'Product',
-                    name: chair.name,
-                    brand: chair.brand
-                      ? {
-                          '@type': 'Brand',
-                          name: chair.brand,
-                        }
-                      : undefined,
-                    image: chairMedia(chair)?.url,
-                    description: chair.generalReview?.verdict || chair.summary,
+                itemListElement: snapshot.value.tiers.map((chair, index) =>
+                  chairBoardItemLd(chair, {
+                    position: index + 1,
                     url: `${canonicalUrl.value}#${chair.slug}`,
-                    offers: (chair.offers ?? []).map(offer => ({
-                      '@type': 'Offer',
-                      name: offer.title,
-                      seller: {
-                        '@type': 'Organization',
-                        name: offer.seller,
-                      },
-                      price: offer.price,
-                      priceCurrency: offer.currency,
-                      url: offer.url,
-                      itemCondition:
-                        offer.condition === 'new'
-                          ? 'https://schema.org/NewCondition'
-                          : offer.condition === 'refurbished'
-                            ? 'https://schema.org/RefurbishedCondition'
-                            : offer.condition === 'used'
-                              ? 'https://schema.org/UsedCondition'
-                              : undefined,
-                    })),
-                  },
-                })),
+                    image: chairMedia(chair)?.url,
+                  })
+                ),
               },
             ],
           }),
