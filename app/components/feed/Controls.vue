@@ -90,6 +90,7 @@ const pagesLoaded = computed(() => props.feed.last - props.feed.first + 1)
   gap: 4px 16px;
 }
 .feed-controls__switch {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 </style>
