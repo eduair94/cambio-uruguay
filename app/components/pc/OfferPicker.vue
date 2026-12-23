@@ -236,8 +236,12 @@ function own(offer: PcOffer) {
 }
 .pc-picker__row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--cu-space-3);
+}
+@media (min-width: 600px) {
+  .pc-picker__row {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
 }
 .pc-picker__list {
   display: grid;

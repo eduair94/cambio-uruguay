@@ -5,7 +5,8 @@
 // Diaria (`currency-computadoras`): todas las búsquedas de Marketplace, los usados de ML, las piezas
 // nuevas de ML y de nueve tiendas uruguayas, fichas de Facebook con presupuesto, y publicación.
 // Horaria (`--fast`, `currency-computadoras-hourly`): un tramo rotativo de búsquedas de Marketplace
-// por más nuevas, fichas, y republicación sobre lo guardado. La horaria nunca retira por ausencia:
+// por más nuevas, fichas, y republicación sobre lo guardado. Sólo si no queda ninguna oferta nueva
+// vigente lee ella las piezas nuevas. La horaria nunca retira por ausencia:
 // un aviso sale cuando no se lo vio en `COMPUTER_FRESH_DAYS` días.
 //
 // `--dry-run` no escribe; `--json=<archivo>` además deja `{ meta, items, parts }` para mirar la
@@ -22,7 +23,7 @@ import { buildPartsAnalysis } from "./classes/computadoras/analysis";
 import { buildGrid } from "./classes/computadoras/builds";
 import { HOLD_MAX_UYU, buildComputerCatalog, notebookRefKey, readListings, usageOf, usedPartObservations } from "./classes/computadoras/catalog";
 import { withPricing } from "./classes/computadoras/offerPricing";
-import { mergeOffers, offerInputFromMl, offerInputFromStore, readOffers, usedOffersFrom } from "./classes/computadoras/offers";
+import { hasFreshNewOffers, mergeOffers, offerInputFromMl, offerInputFromStore, readOffers, usedOffersFrom } from "./classes/computadoras/offers";
 import { buildPartTable } from "./classes/computadoras/parts";
 import { loadPhotoReads } from "./classes/computadoras/photos/store";
 import { buildPresets } from "./classes/computadoras/presets";
@@ -259,19 +260,22 @@ async function main(): Promise<void> {
   const readFresh = readWindow.filter(({ raw }) => raw.lastSeen >= freshCut);
   const usage = usageOf(readFresh);
 
-  // 4. Piezas nuevas (sólo la diaria): ML por categoría, los modelos del directorio y las tiendas.
+  // 4. Piezas nuevas (la diaria): ML por categoría, los modelos del directorio y las tiendas.
   const previousParts = db ? await loadParts() : [];
   const previousRefs = db ? await loadMeta<Refs>(REFS_ID) : null;
   let newObservations: PartObservation[] = [];
   let newOk = false;
   // Las ofertas, una por una: la horaria trabaja con las que guardó la diaria.
   const storedOffers = db ? await loadPartOffers() : [];
+  // Sin ninguna oferta nueva vigente (recién estrenada la colección, o diarias caídas hasta que
+  // vencieron) no hay con qué armar una PC: la horaria no espera a la próxima diaria.
+  const readsNewParts = !fast || (db && !hasFreshNewOffers(storedOffers, now));
   const todayOffers: PartOffer[] = [];
   const okSellers = new Set<string>();
   // Las referencias guardadas valen mientras sean recientes: una de hace un mes es otro precio.
   const refCut = daysBefore(now, REF_MAX_AGE_DAYS);
   let notebookRefs: Refs["notebooks"] = Object.fromEntries(Object.entries(previousRefs?.notebooks ?? {}).filter(([, ref]) => (ref.day ?? "") >= refCut));
-  if (!fast) {
+  if (readsNewParts) {
     const priced = new Set(previousParts.filter((row) => row.new).map((row) => row.slug));
     const wanted = [...usage.entries()]
       .filter(([slug]) => /^(cpu|gpu):/.test(slug) && !priced.has(slug))
@@ -349,14 +353,14 @@ async function main(): Promise<void> {
   await publish(rows, parts, meta);
   // El informe de notebooks sale del mismo catálogo; sin muestra (primeras corridas) se conserva el anterior.
   if (report) await saveMeta(NOTEBOOK_REPORT_ID, report, now.toISOString());
-  // Sin ofertas nuevas (la primera horaria antes de una diaria) no hay con qué armar: se espera.
+  // Sin ofertas nuevas (ni Mercado Libre ni las tiendas contestaron) no hay con qué armar: se espera.
   if (partOffers.some((offer) => offer.condition === "new")) {
     await publishPartOffers(partOffers);
     await saveMeta(BUILD_GRID_ID, builds, now.toISOString());
     await saveMeta(PARTS_ANALYSIS_ID, analysis, now.toISOString());
   }
+  if (readsNewParts) await saveMeta(REFS_ID, { notebooks: notebookRefs } satisfies Refs, now.toISOString());
   if (!fast) {
-    await saveMeta(REFS_ID, { notebooks: notebookRefs } satisfies Refs, now.toISOString());
     const pruned = await pruneRawListings(daysBefore(now, 60));
     if (pruned) console.log(`[computadoras] ${pruned} avisos de hace más de 60 días borrados de lo crudo`);
   }

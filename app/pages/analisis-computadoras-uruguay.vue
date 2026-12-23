@@ -190,7 +190,7 @@ Todo lo calcula sync_computadoras.ts (`classes/computadoras/analysis.ts`); acá 
     </PageSection>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
-    <PageNextSteps :links="NEXT" />
+    <PageNextSteps :links="NEXT" class="cu-gap-above" />
   </VContainer>
 </template>
 

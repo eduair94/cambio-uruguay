@@ -29,8 +29,8 @@
         El aviso no dice la moneda: la dedujimos por el monto.
       </p>
       <slot />
-      <div v-if="$slots.actions" class="pc-offer__actions"><slot name="actions" /></div>
     </div>
+    <div v-if="$slots.actions" class="pc-offer__actions"><slot name="actions" /></div>
   </div>
 </template>
 
@@ -87,10 +87,11 @@ const deal = computed(() => pcOfferDeal(props.offer))
   color: var(--cu-success-ink);
   font-weight: 600;
 }
+/* A lo ancho de la tarjeta: al lado de la foto los tres botones quedaban uno por renglón. */
 .pc-offer__actions {
   display: flex;
   flex-wrap: wrap;
+  grid-column: 1 / -1;
   gap: var(--cu-space-2);
-  margin-top: var(--cu-space-2);
 }
 </style>

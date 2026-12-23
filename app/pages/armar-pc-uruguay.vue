@@ -253,7 +253,7 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
     </PageSection>
 
     <FaqSection :items="FAQ" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
-    <PageNextSteps :links="NEXT" />
+    <PageNextSteps :links="NEXT" class="cu-gap-above" />
   </VContainer>
 </template>
 
