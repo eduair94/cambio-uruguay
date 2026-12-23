@@ -60,5 +60,9 @@ lee en desarrollo con `INCUBADORAS_PREVIEW_FILE`.
   Filtrar y ordenar es del navegador: son poco más de cien filas.
 - `GET /api/incubadoras/ideas/<clave>`: la evaluación completa, que se pide al abrir la ficha.
 
-Las dos se guardan en el borde. Si la base no contesta, la primera devuelve la forma vacía con
+Cloudflare guarda las páginas (diez minutos, con la lista ya dentro del HTML) y no las rutas `/api` del
+sitio: la caché de estas dos es la del navegador, media hora. En el servidor la lista tarda 20 a 30 ms y pesa
+12 KB comprimida (medido el 23/12/2026 con 119 proyectos).
+
+Si la base no contesta, la primera devuelve la forma vacía con
 `unavailable: true` y sin caché, y la página muestra el aviso de error con «Reintentar».
