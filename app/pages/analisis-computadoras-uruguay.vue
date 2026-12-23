@@ -97,7 +97,6 @@ Todo lo calcula sync_computadoras.ts (`classes/computadoras/analysis.ts`); acá 
           :noun="table.noun"
           :noun-gender="table.gender"
           :label="table.label"
-          :initial-sort="[{ key: 'per100', order: 'desc' }]"
         >
           <template #item.label="{ item }">
             <NuxtLink class="cu-link cu-target" :to="offersLink(item.slug)">
@@ -207,9 +206,11 @@ import {
   pcFindings,
   pcPct,
   pcSavingsSplit,
+  pcValueTable,
+  PC_VALUE_FLOOR,
   type PcAnalysisResponse,
   type PcSavingRow,
-  type PcValueRow,
+  type PcValueTableRow,
 } from '~/utils/pcAnalysis'
 import {
   PC_ANALYSIS_PATH,
@@ -253,14 +254,13 @@ const BUDGET_HEADERS = [
   { key: 'nuevo', title: 'Armar todo nuevo' },
   { key: 'armed', title: 'Comprar armada y usada' },
 ]
-type ValueTableRow = PcValueRow & { per100: number | null }
 const usdCell = (usd: number | null, n: number) =>
   usd ? `${computerUsd(usd)} (${n.toLocaleString('es-UY')})` : '—'
-const perCell = (row: ValueTableRow) =>
+const perCell = (row: PcValueTableRow) =>
   row.per100 == null
     ? '—'
     : `${row.per100.toLocaleString('es-UY')} ${row.per100 === row.usedPer100 ? 'usado' : 'nuevo'}`
-const VALUE_HEADERS: DataTableToolsHeader<ValueTableRow>[] = [
+const VALUE_HEADERS: DataTableToolsHeader<PcValueTableRow>[] = [
   { key: 'label', title: 'Modelo' },
   { key: 'score', title: 'Rendimiento', filterable: false },
   {
@@ -288,11 +288,6 @@ const VALUE_HEADERS: DataTableToolsHeader<ValueTableRow>[] = [
     sortValue: row => row.per100,
   },
 ]
-const withBest = (rows: readonly PcValueRow[]): ValueTableRow[] =>
-  rows.map(row => ({
-    ...row,
-    per100: Math.max(row.newPer100 ?? 0, row.usedPer100 ?? 0) || null,
-  }))
 const valueTables = computed(() =>
   analysis.value
     ? [
@@ -300,21 +295,21 @@ const valueTables = computed(() =>
           id: 'placas',
           title: 'Placas de video: cuál rinde más por dólar',
           intro:
-            'Ordená por rendimiento si sabés qué querés jugar, o por puntos por dólar si buscás la mejor compra.',
+            'Primero las que llegan al nivel de una RTX 2060 y reciben drivers para juegos, de la que más rinde por dólar a la que menos. Abajo, las demás.',
           noun: 'placas',
           gender: 'f' as const,
           label: 'las placas de video',
-          rows: withBest(analysis.value.gpus),
+          rows: pcValueTable(analysis.value.gpus, PC_VALUE_FLOOR.gpu),
         },
         {
           id: 'procesadores',
           title: 'Procesadores: cuál rinde más por dólar',
           intro:
-            'Antes de elegir uno barato mirá su mother: a veces lo que ahorrás en el procesador se va en ella.',
+            'Primero los que llegan al nivel de un Ryzen 5 3600, del que más rinde por dólar al que menos. Antes de elegir uno barato mirá su mother: a veces lo que ahorrás se va en ella.',
           noun: 'procesadores',
           gender: 'm' as const,
           label: 'los procesadores',
-          rows: withBest(analysis.value.cpus),
+          rows: pcValueTable(analysis.value.cpus, PC_VALUE_FLOOR.cpu),
         },
       ]
     : []
