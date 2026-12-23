@@ -49,6 +49,15 @@
   /* Reading measure of a lead paragraph or a section intro. */
   --cu-measure: 72ch;
 
+  /* The site's bar (VAppBar). On a phone it hides while the reader scrolls down
+     (composables/useSiteHeader.ts), so a bar that sticks under it never writes 64px: it takes
+     `top: var(--cu-header-offset)` with `transition: top var(--cu-header-motion)`, and both move as
+     one (tests/unit/siteHeader.test.ts). The motion is the one VAppBar brings. Not Vuetify's
+     `--v-layout-top`: the server sends it as 0. */
+  --cu-header-height: 64px;
+  --cu-header-offset: var(--cu-header-height);
+  --cu-header-motion: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
   /* Where an in-page anchor (`href="#x"`) lands: below the fixed app bar (64 px) plus air.
      critical.css applies it to every id inside the page; a component that sits under a taller
      sticky bar writes its own `scroll-margin-top`, which wins. */
@@ -66,6 +75,10 @@
     --cu-section-gap: 40px;
     --cu-block-gap: 32px;
   }
+}
+
+.v-main.cu-header-hidden {
+  --cu-header-offset: 0px;
 }
 
 /* A page with the section index (components/listing/SectionNav.vue) has a second bar under the app

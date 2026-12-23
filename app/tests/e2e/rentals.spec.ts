@@ -8,6 +8,7 @@ import type {
   RentalsResponse,
 } from '../../utils/rentals'
 import { RENTAL_SAVED_STORAGE_ID } from '../../utils/rentalSaved'
+import { siteBarsSettled } from './support/siteBars'
 
 // Synthetic browser fixtures only. No production listing or storage is modified by these tests.
 const day = '2026-09-04'
@@ -1355,6 +1356,7 @@ test.describe('rental directory', () => {
       // This is a real page scroll across several cards, not a scroll to the form.
       await page.evaluate(() => window.scrollTo(0, window.innerHeight * 3))
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(740 * 2)
+      await siteBarsSettled(page)
       const previousScroll = await page.evaluate(() => window.scrollY)
       const previousHeadingTop = await page
         .locator('.rentals-head')

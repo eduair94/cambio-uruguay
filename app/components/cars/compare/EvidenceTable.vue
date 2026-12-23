@@ -122,7 +122,7 @@ const hiddenRows = computed(
 .evidence__head th {
   position: sticky;
   /* Debajo del encabezado del sitio, como la barra de filtros del directorio. */
-  top: 64px;
+  top: var(--cu-header-offset);
   z-index: 2;
   background: rgb(var(--v-theme-background));
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
@@ -211,7 +211,8 @@ const hiddenRows = computed(
   }
   .evidence__head {
     position: sticky;
-    top: 64px;
+    top: var(--cu-header-offset);
+    transition: top var(--cu-header-motion);
     z-index: 2;
     background: rgb(var(--v-theme-background));
   }

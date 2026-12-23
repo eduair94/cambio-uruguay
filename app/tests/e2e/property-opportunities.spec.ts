@@ -4,6 +4,7 @@ import {
   normalizeOpportunityQuery,
   type PropertyOpportunitiesResponse,
 } from '../../utils/propertyOpportunityQuery'
+import { siteBarsSettled } from './support/siteBars'
 
 test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
 
@@ -260,6 +261,7 @@ for (const width of [320, 390, 1440]) {
       await page.locator('#opportunity-coverage').scrollIntoViewIfNeeded()
       const trigger = page.getByTestId('opportunity-filter-trigger')
       await expect(trigger).toBeInViewport()
+      await siteBarsSettled(page)
       const before = await page.evaluate(() => scrollY)
       await trigger.click()
       filterScope = page.getByRole('dialog', { name: 'Filtros', exact: true })

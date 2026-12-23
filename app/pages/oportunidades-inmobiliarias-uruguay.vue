@@ -1002,7 +1002,8 @@ useHead(() => ({
   }
   .opportunities__controls {
     position: sticky;
-    top: 64px;
+    top: var(--cu-header-offset);
+    transition: top var(--cu-header-motion);
     z-index: 8;
     padding: 5px 0;
     margin-bottom: 8px;

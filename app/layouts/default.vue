@@ -33,7 +33,15 @@
       />
     </VNavigationDrawer>
 
-    <VAppBar class="app-bar px-2 px-sm-4" flat>
+    <!-- On a phone it hides while scrolling down and comes back on the way up, or as soon as the
+         keyboard reaches one of its controls (composables/useSiteHeader.ts). -->
+    <VAppBar
+      ref="appBar"
+      :model-value="!headerHidden"
+      class="app-bar px-2 px-sm-4"
+      flat
+      @focusin="revealHeader"
+    >
       <!-- Mobile menu button -->
       <VAppBarNavIcon
         class="d-flex mr-1 mr-sm-2"
@@ -41,6 +49,7 @@
         :aria-label="$t('a11y.menu')"
         :title="$t('a11y.menu')"
         aria-controls="mobile-navigation"
+        data-cta="menu-open-mobile"
         :aria-expanded="drawer"
         @click.stop="drawer = !drawer"
       />
@@ -163,7 +172,11 @@
       <LazySearchPalette v-if="paletteActivated" v-model="paletteOpen" />
     </ClientOnly>
 
-    <VMain id="main" tabindex="-1" :class="formatNameRoute()">
+    <VMain
+      id="main"
+      tabindex="-1"
+      :class="[formatNameRoute(), { 'cu-header-hidden': headerHidden }]"
+    >
       <CookieConsent />
       <!-- A quien lee español y cayó en otra versión: la misma página, en español (un enlace, nunca
            una redirección). Regla en utils/languageHint.ts. -->
@@ -252,6 +265,7 @@
 </template>
 
 <script setup lang="ts">
+import { useDisplay } from 'vuetify'
 import { useLocalePath } from '#imports'
 import { useLoadingStore } from '~/stores/loading'
 import { normalizeAdPath } from '~/utils/ads'
@@ -292,6 +306,15 @@ onMounted(() => {
   navigationReady.value = true
 })
 
+// The site bar on a phone: out of the way while reading down, back on the way up.
+const { smAndDown } = useDisplay()
+const appBar = ref<{ $el: HTMLElement } | null>(null)
+const { hidden: headerHidden, reveal: revealHeader } = useSiteHeaderAutoHide({
+  header: () => appBar.value?.$el ?? null,
+  enabled: () => smAndDown.value,
+  held: () => drawer.value,
+})
+
 // Route change loading management. router.beforeEach/afterEach add GLOBAL guards
 // and return their removers; capture them and dispose on scope teardown so a
 // layout swap (error/widget layout) or HMR can't stack duplicate guards.
@@ -327,6 +350,7 @@ watch(
       drawer.value = false
     }
     moreOpen.value = false
+    revealHeader()
   }
 )
 

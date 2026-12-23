@@ -904,7 +904,8 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   flex-wrap: wrap;
   background: rgb(var(--v-theme-background));
   position: sticky;
-  top: 64px;
+  top: var(--cu-header-offset);
+  transition: top var(--cu-header-motion);
   z-index: 5;
   padding: 8px 0;
   border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
@@ -1040,7 +1041,6 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
     height: 0;
   }
   .sales-directory__toolbar {
-    top: 64px;
     margin: 0;
     padding: 8px 0;
     gap: 8px;

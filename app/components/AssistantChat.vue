@@ -1085,7 +1085,8 @@ onMounted(async () => {
    otherwise be a long scroll away. */
 .chat-bar.docked {
   position: sticky;
-  top: var(--v-layout-top, 64px);
+  top: var(--cu-header-offset);
+  transition: top var(--cu-header-motion);
   z-index: 2;
   margin-inline: -16px;
   padding: 8px 16px;
@@ -1202,7 +1203,7 @@ onMounted(async () => {
   gap: 12px;
   min-width: 0;
   /* Under the app bar and the chat's own (.chat-bar.docked), or an answer starts behind them. */
-  scroll-margin-top: calc(var(--v-layout-top, 64px) + 80px);
+  scroll-margin-top: calc(var(--cu-header-height) + 80px);
 }
 .bubble {
   max-width: 85%;
