@@ -798,7 +798,7 @@ export type ToolFamily = 'alquileres' | 'autos' | 'computadoras' | 'productos' |
 /** Which part of the site a tool reads: it picks the icon of its step. */
 export function toolFamily(name: string): ToolFamily {
   if (/rental|propert|neighborhood|fair_rent|geocode/.test(name)) return 'alquileres'
-  if (/computer/.test(name)) return 'computadoras'
+  if (/^pc_|computer/.test(name)) return 'computadoras'
   if (/car/.test(name)) return 'autos'
   if (/product|home_setup|store|supermarket|directories/.test(name)) return 'productos'
   if (/site|read_page|sections/.test(name)) return 'sitio'

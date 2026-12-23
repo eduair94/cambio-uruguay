@@ -7,7 +7,7 @@ La dirección ES el armado (`utils/pcBuilder.ts`): se comparte, se guarda y «At
 Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTADORAS.md).
 -->
 <template>
-  <VContainer class="pcb">
+  <VContainer :class="['pcb', { 'pcb--beside': assistantOpen }]">
     <VBreadcrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
@@ -283,6 +283,20 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
 
     <FaqSection :items="FAQ" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
     <PageNextSteps :links="NEXT" class="cu-gap-above" />
+
+    <AssistantBubble
+      v-if="payload.status === 'ok' || assistantOpen"
+      v-model:open="assistantOpen"
+      :workspace="workspace"
+      label="Armala con la IA"
+      title="Armar la PC con la IA"
+    >
+      <p v-if="slots" class="pcb-live" aria-live="polite" data-testid="pc-live">
+        <strong>{{ computerUsd(totals.usd) }}</strong>
+        <span>{{ score ? `Rendimiento ${score} de 100` : 'Falta una pieza' }}</span>
+        <span v-if="marked && slots[marked]">{{ slots[marked]!.offer.label }}</span>
+      </p>
+    </AssistantBubble>
   </VContainer>
 </template>
 
@@ -296,7 +310,9 @@ import {
   computerUsd,
 } from '~/utils/computadoras'
 import type { FaqItem } from '~/utils/faqAnswers'
+import { pcAssistantWorkspace } from '~/utils/pcAssistant'
 import { pcFullTotals, pcImportItems, pcImportPlan } from '~/utils/pcImport'
+import type { PcOffersResponse } from '~/utils/pcOffers'
 import { regimeRulesFromPayload } from '~/utils/regimeOverlay'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 import {
@@ -334,12 +350,11 @@ const track = useTrack()
 const uid = useId()
 
 const query = computed(() => pcBuilderQuery(route.query as Record<string, unknown>))
-const { data, pending, refresh } = await useAsyncData(
-  'armar-pc',
-  () =>
-    $fetch<PcBuilderResponse>('/api/computadoras/armar', { query: pcBuilderParams(query.value) }),
-  { watch: [query] }
-)
+const buildFor = (wanted: PcBuilderQuery) =>
+  $fetch<PcBuilderResponse>('/api/computadoras/armar', { query: pcBuilderParams(wanted) })
+const { data, pending, refresh } = await useAsyncData('armar-pc', () => buildFor(query.value), {
+  watch: [query],
+})
 const payload = computed(() => data.value ?? pcEmptyBuilder('unavailable'))
 const slots = computed(() => payload.value.slots)
 const custom = computed(() => query.value.piezas.length > 0)
@@ -401,6 +416,24 @@ function bring(traer: PcRole[]) {
 }
 /** La pieza marcada en la torre. */
 const marked = ref<PcRole | null>(null)
+
+// ── El asistente: elige piezas con los mismos pasos, escribiendo la dirección ──
+const assistantOpen = ref(false)
+const workspace = pcAssistantWorkspace({
+  query: () => query.value,
+  answer: () => payload.value,
+  rules: () => regime.value,
+  build: buildFor,
+  offers: params => $fetch<PcOffersResponse>('/api/computadoras/ofertas', { query: params }),
+  show: async (next, changed) => {
+    track('pc_builder_change', { content_path: PC_BUILDER_PATH, action: 'ia' })
+    await go(next)
+    marked.value = changed
+  },
+})
+watch(assistantOpen, open => {
+  if (open) track('pc_builder_change', { content_path: PC_BUILDER_PATH, action: 'ia_abrir' })
+})
 
 const stepOf = (budget: number) => Math.max(0, PC_BUDGETS.indexOf(budget))
 const step = ref(stepOf(query.value.presupuesto))
@@ -571,6 +604,14 @@ const shareUrl = computed(() => {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: var(--cu-space-4);
 }
+.pcb-live {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--cu-space-3);
+  margin: 0;
+  font-size: var(--cu-font-list);
+  font-variant-numeric: tabular-nums;
+}
 @media (min-width: 960px) {
   .pcb-controls {
     padding: var(--cu-space-5);
@@ -583,6 +624,13 @@ const shareUrl = computed(() => {
     position: sticky;
     top: calc(var(--cu-header-offset) + var(--cu-space-3));
     transition: top var(--cu-header-motion);
+  }
+}
+/* Con el asistente abierto, la página le deja su lugar: la torre y las piezas quedan a la vista. */
+@media (min-width: 1280px) {
+  .pcb--beside {
+    width: calc(100% - 432px);
+    margin-inline-end: 432px;
   }
 }
 </style>

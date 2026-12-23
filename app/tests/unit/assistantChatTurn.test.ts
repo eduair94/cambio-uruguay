@@ -324,6 +324,68 @@ describe('un turno que no avanza', () => {
   })
 })
 
+describe('adentro de una página', () => {
+  const call = vi.fn(async (_name: string, _args: object) => ({
+    text: 'Total: US$ 800.',
+    isError: false,
+    data: null,
+  }))
+  const workspace = {
+    id: 'prueba',
+    title: 'Contame qué PC querés',
+    lead: 'Elijo las piezas.',
+    suggestions: [{ text: 'Una PC para juegos', kicker: 'Desde cero', icon: 'mdi-laptop' }],
+    mcpUrl: 'https://mcp.cambio-uruguay.com/mcp?toolsets=computadoras',
+    tools: [{ name: 'pc_build_suggest', inputSchema: { type: 'object' } }],
+    statuses: { pc_build_suggest: 'Armando la PC' },
+    instructions: () => 'EN PANTALLA: 7 piezas',
+    call,
+  }
+  const asksTheBuild: Reply = {
+    message: {
+      role: 'assistant',
+      content: '',
+      tool_calls: [
+        {
+          id: 'a',
+          type: 'function',
+          function: { name: 'pc_build_suggest', arguments: '{"presupuesto":800}' },
+        },
+      ],
+    },
+  }
+  beforeEach(() => call.mockClear())
+
+  it('la herramienta de la página corre acá, y el modelo sabe qué hay en pantalla', async () => {
+    replies = [asksTheBuild, says('Listo.')]
+    await mount({ workspace })
+    document.querySelector<HTMLButtonElement>('.idea')!.click()
+    await settle()
+    expect(call).toHaveBeenCalledWith(
+      'pc_build_suggest',
+      { presupuesto: 800 },
+      expect.any(AbortSignal)
+    )
+    expect(document.querySelector('.answer')!.textContent).toContain('Listo.')
+    expect(JSON.stringify(chat.mock.calls[0])).toContain('EN PANTALLA: 7 piezas')
+    expect(JSON.stringify(chat.mock.calls[0])).toContain('pc_build_suggest')
+  })
+
+  it('no ofrece lo que es de /asistente-ia, y guarda aparte su conversación', async () => {
+    replies = [says('Listo.')]
+    await mount({ workspace })
+    await ask('Una PC para juegos')
+    expect(document.querySelector('[data-testid=assistant-fullscreen-toggle]')).toBeNull()
+    expect(button('Conversaciones')).toBeUndefined()
+    expect(sessionStorage.getItem('cu_assistant_chat:prueba')).toBeTruthy()
+    expect(sessionStorage.getItem('cu_assistant_chat')).toBeNull()
+    // Another page's chat does not pick up this one, nor the other way round.
+    sessionStorage.clear()
+    await reload({ workspace })
+    expect(document.querySelectorAll('.bubble')).toHaveLength(0)
+  })
+})
+
 describe('las conversaciones guardadas', () => {
   const bubbles = () => [...document.querySelectorAll('.bubble')].map(el => el.textContent)
   const rows = () =>
