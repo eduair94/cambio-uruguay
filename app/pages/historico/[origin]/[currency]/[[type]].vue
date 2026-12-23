@@ -1,10 +1,6 @@
 <template>
   <VContainer fluid>
-    <VAlert v-if="error && !loading" type="error" variant="flat" prominent class="mb-6">
-      <h3>{{ $t('errorCargarDatos') }}</h3>
-      <p>{{ error.message || error }}</p>
-      <VBtn color="error" variant="text" @click="refresh()">{{ $t('reintentar') }}</VBtn>
-    </VAlert>
+    <LoadError v-if="error && !loading" class="mb-6" @retry="refresh()" />
     <LoadingState
       v-else-if="!evolutionData"
       variant="block"

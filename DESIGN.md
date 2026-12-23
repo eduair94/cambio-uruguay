@@ -936,7 +936,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A formula line (terms and operators)             | `.cu-formula` + `.cu-term` (`.cu-term-law`, `.cu-term-result`)              | `stylePrimitives.test.ts`     |
 | Price bands by variant (new / used)              | `equipar/VariantBands`                                                      | —                             |
 | A price-catalog page (header, sections, guide)   | `app/components/equipar/catalogPage.css` + `app/components/movilidad/hubPage.css`, as scoped src | `catalogPageShell.test.ts`    |
-| No results; still loading                        | `<EmptyResults>`; `<LoadingState>`                                          | —                             |
+| No results; still loading; the load failed       | `<EmptyResults>`; `<LoadingState>`; `<LoadError @retry>`                    | —                             |
 | A directory's results while a search loads       | `directory/ResultsLoading`; first load, `directory/ListingSkeleton`         | `resultsLoading.test.ts`      |
 | A list that goes back to its first result when it is filtered or sorted | `useInfiniteFeed` does it; a list without the feed calls `useScrollToResults` | `useScrollToResults.test.ts` |
 | A calculator or tool page                        | `<ToolShell>`                                                               | —                             |
