@@ -1,37 +1,204 @@
 <!--
-  «En esta ficha»: una fila de enlaces a las secciones de una ficha larga, fija bajo la barra del
-  sitio mientras se baja. En el celular se desliza de costado y el borde se desvanece para decirlo
-  antes de que nadie lo intente (`.cu-edge-fade` + `useScrollEdges`).
+  El índice fijo de una ficha larga: en qué sección estás y a cuál podés ir.
 
-  Por qué: en las fichas de autos el celular lee en promedio el 23 % de la página (Clarity,
-  12/12/2026); sin un índice, lo que está más abajo no existe para casi nadie.
+  Celular y tablet (bajo 960 px): una barra con la sección que se está leyendo y «3 de 9», que abre
+  la lista entera —cada sección con su respuesta en una línea—, y una flecha a la siguiente.
+  Escritorio: todas en una fila, con la actual marcada. Si no entran (con el riel de anuncios la
+  columna baja a unos 880 px), la fila sigue a la lectura y «Todas» abre la misma lista.
 
-  Cada destino lleva `class="listing-section"` (o su propio `scroll-margin-top`) para que el salto
-  no lo deje debajo de esta fila.
+  Por qué (dueño, 22/12/2026): era una tira que se deslizaba de costado; en el celular mostraba tres de
+  siete, no decía dónde estabas y las demás había que adivinarlas. En las fichas de autos el celular
+  lee en promedio el 23 % de la página (Clarity, 12/12/2026).
 
-  Uso: <ListingSectionNav :items="[{ href: '#precio', label: 'Precio' }]" label="En esta ficha" />
+  Los enlaces de la fila van siempre en el HTML; el CSS elige cuál de las dos formas se ve, así no
+  hay salto al hidratar. Un salto REEMPLAZA la dirección: «Atrás» sale de la ficha, no la recorre.
+
+  Cada destino lleva su `id` y un `scroll-margin-top` que lo deje debajo de esta barra.
+
+  Uso: <ListingSectionNav :items="sections" label="En esta ficha" top-label="Fotos y precio" />
+  (`ListingSection` en utils/listingSections.ts).
 -->
 <template>
   <nav v-if="items.length > 1" class="listing-section-nav" :aria-label="label">
-    <div
-      ref="track"
-      class="listing-section-nav__track cu-edge-fade"
-      :style="edgeFade"
-      @scroll.passive="measure"
-    >
-      <a v-for="item in items" :key="item.href" :href="item.href">{{ item.label }}</a>
+    <div class="listing-section-nav__row">
+      <div
+        ref="track"
+        class="listing-section-nav__track cu-edge-fade"
+        :style="edgeFade"
+        @scroll.passive="measure"
+      >
+        <a
+          v-for="(item, index) in items"
+          :key="item.href"
+          :href="item.href"
+          :aria-current="index === current ? 'location' : undefined"
+          @click.exact.prevent="go(item)"
+          >{{ item.label }}</a
+        >
+      </div>
+      <VBtn
+        v-if="overflows"
+        variant="text"
+        append-icon="mdi-chevron-down"
+        class="listing-section-nav__all text-none"
+        aria-haspopup="dialog"
+        :aria-expanded="open"
+        data-testid="section-nav-all"
+        @click="show(true)"
+      >
+        Todas
+      </VBtn>
     </div>
+
+    <div class="listing-section-nav__bar">
+      <VBtn
+        variant="text"
+        :ripple="false"
+        :prepend-icon="active?.icon ?? 'mdi-format-list-bulleted'"
+        append-icon="mdi-chevron-down"
+        class="listing-section-nav__open"
+        aria-haspopup="dialog"
+        :aria-expanded="open"
+        data-testid="section-nav-open"
+        @click="show(false)"
+      >
+        <span class="listing-section-nav__where">
+          <span class="listing-section-nav__count">
+            {{ label }} ·
+            {{ active ? `${current + 1} de ${items.length}` : `${items.length} secciones` }}
+          </span>
+          <strong>{{ active?.label ?? 'Elegí qué ver' }}</strong>
+        </span>
+      </VBtn>
+      <VBtn
+        v-if="next"
+        icon="mdi-arrow-down"
+        variant="text"
+        class="listing-section-nav__next"
+        :aria-label="`Siguiente: ${next.label}`"
+        data-testid="section-nav-next"
+        @click="go(next)"
+      />
+    </div>
+
+    <component
+      :is="asDialog ? VDialog : VBottomSheet"
+      v-model="open"
+      v-bind="popupProps"
+      :aria-labelledby="titleId"
+      @after-leave="restoreFocus"
+    >
+      <VCard class="listing-section-nav__sheet">
+        <DialogHeader
+          :title="label"
+          :title-id="titleId"
+          close-label="Cerrar"
+          class="listing-section-nav__head"
+          @close="open = false"
+        />
+        <VCardText class="listing-section-nav__list">
+          <RowList stack>
+            <RowItem
+              v-if="topLabel"
+              href="#"
+              icon="mdi-arrow-up"
+              :aria-current="current < 0 ? 'location' : undefined"
+              @click.exact.prevent="go(null)"
+            >
+              {{ topLabel }}
+              <template #append>
+                <span v-if="current < 0" class="listing-section-nav__here">Estás acá</span>
+              </template>
+            </RowItem>
+            <RowItem
+              v-for="(item, index) in items"
+              :key="item.href"
+              :href="item.href"
+              :icon="item.icon"
+              :aria-current="index === current ? 'location' : undefined"
+              data-testid="section-nav-row"
+              @click.exact.prevent="go(item)"
+            >
+              {{ item.label }}
+              <template v-if="item.note" #subtitle>{{ item.note }}</template>
+              <template #append>
+                <span v-if="index === current" class="listing-section-nav__here">Estás acá</span>
+              </template>
+            </RowItem>
+          </RowList>
+        </VCardText>
+      </VCard>
+    </component>
   </nav>
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  items: ReadonlyArray<{ href: string; label: string }>
+import { VBottomSheet, VDialog } from 'vuetify/components'
+import type { ListingSection } from '~/utils/listingSections'
+import { whenScrollUnblocked } from '~/utils/overlayScroll'
+import { scrollToPageTop } from '~/utils/paginationScroll'
+
+const props = defineProps<{
+  items: readonly ListingSection[]
   label: string
+  /** El primer renglón de la lista: lo que hay arriba de todo. Sin esto no hay cómo volver ahí. */
+  topLabel?: string
 }>()
 
+const route = useRoute()
+const router = useRouter()
+const titleId = useId()
+const open = ref(false)
+useOverlayHistory(open)
+const returnFocus = useReturnFocus(open)
+/** Hoja desde la barra del celular, diálogo desde la fila de escritorio: lo decide qué botón se ve. */
+const asDialog = ref(false)
+const popupProps = computed(() => ({
+  closeOnBack: false,
+  maxWidth: asDialog.value ? 480 : undefined,
+}))
+function show(dialog: boolean) {
+  asDialog.value = dialog
+  open.value = true
+}
+
 const track = ref<HTMLElement | null>(null)
-const { measure, edgeFade } = useScrollEdges(track)
+const { overflows, measure, reveal, edgeFade } = useScrollEdges(track)
+const { current } = useCurrentSection(() => props.items)
+const active = computed(() => props.items[current.value] ?? null)
+const next = computed(() => props.items[current.value + 1] ?? null)
+
+// Con más secciones que ancho, la fila sigue a la lectura.
+watch(current, index => {
+  reveal(track.value?.children[Math.max(index, 0)] as HTMLElement | undefined)
+})
+
+/** Un salto ya puso el foco en la sección: al terminar de cerrarse la lista no vuelve al botón. */
+let jumped = false
+function restoreFocus() {
+  if (!jumped) returnFocus()
+  jumped = false
+}
+
+let stopWaiting: (() => void) | null = null
+async function go(item: ListingSection | null) {
+  jumped = open.value
+  open.value = false
+  // El router espera a que la lista saque su entrada del historial (composables/useOverlayHistory.ts).
+  await router.replace({ query: route.query, hash: item?.href ?? '' })
+  stopWaiting?.()
+  // Y se vuelve a ubicar acá: con el mismo `#ancla` de antes el router no mueve nada.
+  stopWaiting = whenScrollUnblocked(() => {
+    if (!item) return scrollToPageTop()
+    const target = document.getElementById(item.href.slice(1))
+    if (!target) return
+    target.scrollIntoView({ behavior: 'auto', block: 'start' })
+    // El teclado y el lector de pantalla siguen desde la sección, no desde el índice.
+    target.tabIndex = -1
+    target.focus({ preventScroll: true })
+  })
+}
+onBeforeUnmount(() => stopWaiting?.())
 </script>
 
 <style scoped>
@@ -41,6 +208,7 @@ const { measure, edgeFade } = useScrollEdges(track)
    12 px of it in the scroller's start overflow, which is clipped. */
 .listing-section-nav {
   position: sticky;
+  /* The site's bar is 64px at every width; at 56px it cut the top of this one on phones. */
   top: 64px;
   z-index: 2;
   overflow: hidden;
@@ -51,8 +219,18 @@ const { measure, edgeFade } = useScrollEdges(track)
 }
 /* The fade is on the links and not on the bar: on the bar it erased its own surface and border, and
    the page showed through the last 40 px (2026-12-22). */
+.listing-section-nav__row {
+  display: flex;
+  align-items: center;
+}
+.listing-section-nav__all {
+  flex: none;
+  margin-inline-end: 4px;
+}
 .listing-section-nav__track {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
   gap: 4px;
   padding: 4px;
   overflow-x: auto;
@@ -61,7 +239,7 @@ const { measure, edgeFade } = useScrollEdges(track)
 .listing-section-nav__track::-webkit-scrollbar {
   display: none;
 }
-.listing-section-nav a {
+.listing-section-nav__track a {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -70,18 +248,105 @@ const { measure, edgeFade } = useScrollEdges(track)
   /* Concentric with the bar: its 12 px corner minus the 4 px padding. */
   border-radius: var(--cu-radius-sm);
   color: rgb(var(--v-theme-on-surface));
-  font-size: 0.875rem;
+  font-size: var(--cu-font-list);
   font-weight: 600;
   text-decoration: none;
   transition: background-color 150ms ease;
 }
-.listing-section-nav a:hover,
-.listing-section-nav a:focus-visible {
+.listing-section-nav__track a:hover,
+.listing-section-nav__track a:focus-visible {
   background: rgba(var(--v-theme-primary), 0.08);
 }
-@media (max-width: 767px) {
-  .listing-section-nav {
-    top: 56px;
+.listing-section-nav__track a[aria-current],
+.listing-section-nav__list :deep([aria-current]) {
+  background: rgba(var(--v-theme-primary), 0.14);
+}
+.listing-section-nav__track a[aria-current],
+.listing-section-nav__list :deep([aria-current] .v-list-item-title),
+.listing-section-nav__here {
+  color: var(--cu-primary-ink);
+}
+/* Ten sections fit on a phone without scrolling the list. */
+.listing-section-nav__list :deep(.cu-row__item) {
+  padding-block: 8px;
+}
+.listing-section-nav__bar {
+  display: none;
+}
+.listing-section-nav__sheet {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.listing-section-nav__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: none;
+}
+.listing-section-nav__list {
+  flex: none;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+}
+.listing-section-nav__here {
+  font-size: var(--cu-font-label);
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (max-width: 959px) {
+  .listing-section-nav__row {
+    display: none;
+  }
+  .listing-section-nav__bar {
+    display: flex;
+    align-items: center;
+  }
+  /* The whole bar is the button: icon and arrow at the ends, the two lines from the start. */
+  .listing-section-nav__open.v-btn {
+    flex: 1 1 auto;
+    height: 56px;
+    min-width: 0;
+    padding: 0 12px 0 16px;
+    letter-spacing: normal;
+    text-align: start;
+    text-transform: none;
+  }
+  .listing-section-nav__open :deep(.v-btn__content) {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: start;
+    white-space: nowrap;
+  }
+  .listing-section-nav__open :deep(.v-btn__prepend) {
+    margin-inline: 0 12px;
+  }
+  .listing-section-nav__where {
+    display: grid;
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .listing-section-nav__count {
+    color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+    font-size: var(--cu-font-label);
+    font-variant-numeric: tabular-nums;
+  }
+  .listing-section-nav__where strong {
+    overflow: hidden;
+    font-size: var(--cu-font-body);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .listing-section-nav__next {
+    flex: none;
+    margin-inline-end: 4px;
+  }
+  /* The next arrow is its own target: a hairline keeps it from reading as part of the button. */
+  .listing-section-nav__next::before {
+    position: absolute;
+    inset: 8px auto 8px -2px;
+    width: 1px;
+    background: var(--cu-panel-stroke);
+    content: '';
   }
 }
 </style>

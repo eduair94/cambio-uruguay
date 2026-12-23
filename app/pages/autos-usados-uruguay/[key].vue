@@ -146,7 +146,12 @@
         </div>
       </div>
 
-      <ListingSectionNav :items="sections" label="En esta ficha" class="car-page__nav" />
+      <ListingSectionNav
+        :items="sections"
+        label="En esta ficha"
+        top-label="Fotos y precio"
+        class="car-page__nav"
+      />
 
       <div class="car-page__sections">
         <!-- Sólo si hay algo que decir del precio: vacía, dejaba 80 px en blanco bajo el índice. -->
@@ -390,13 +395,19 @@
 
         <CarsDealerOffer id="automotora" :car="car" class="car-page__section" />
 
-        <section v-if="data.opportunity" class="car-page__section" aria-labelledby="car-opp-title">
+        <section
+          v-if="data.opportunity"
+          id="oportunidad"
+          class="car-page__section"
+          aria-labelledby="car-opp-title"
+        >
           <h2 id="car-opp-title" class="cu-block-title mb-4">Por qué aparece como oportunidad</h2>
           <CarsOpportunityCard :item="data.opportunity" hide-subject-link />
         </section>
 
         <CarsOwnershipInsight
           v-if="data.insight && hasOwnership"
+          id="valor"
           :insight="data.insight"
           :car="car"
           class="car-page__section"
@@ -404,6 +415,7 @@
 
         <CarsModelInfo
           v-if="data.modelInfo"
+          id="modelo"
           :info="data.modelInfo"
           for-advert
           class="car-page__section"
@@ -478,6 +490,8 @@
 
 <script setup lang="ts">
 import { carRivalsText, carSameYearQuery } from '~/utils/carRivals'
+import { carSheetSections, joinFigures } from '~/utils/carSheetSections'
+import { CAR_COST_DEFAULT } from '~/utils/carOwnership'
 import { carElectricText, carRecallsFor } from '~/utils/carCare'
 import { CAR_RISKS_PATH, CAR_RISK_GUIDE, CAR_RISK_ICONS } from '~/utils/carsRisk'
 import { carConsumptionFigure } from '~/utils/carConsumption'
@@ -511,7 +525,7 @@ import {
   carHasSpecSheet,
   carSpecTables,
 } from '~/utils/carsSpecs'
-import { carCostChoiceFor } from '~/utils/vehicleCosts'
+import { carCostChoiceFor, carCostItems, vehicleCostSummary } from '~/utils/vehicleCosts'
 import { facebookGallery } from '~/utils/facebookItem'
 
 // Una clave que no tiene forma de clave (`ml-MLU1; drop`) es un 404 ANTES de tocar la base y
@@ -565,18 +579,16 @@ const hasConsumption = computed(
     })
 )
 const partsForSale = ref(false)
-/** «Seguridad, consumo y medidas», nombrando sólo los bloques que hay. */
-const figuresTitle = computed(() => {
-  const parts = [
+/** Los bloques que hay en «Seguridad, consumo y medidas»: su título y su entrada en el índice. */
+const figures = computed(() =>
+  [
     car.value?.safety ? 'seguridad' : null,
     car.value?.parts || partsForSale.value ? 'repuestos' : null,
     hasConsumption.value ? 'consumo' : null,
     car.value?.dimensions ? 'medidas' : null,
   ].filter((part): part is string => !!part)
-  const text =
-    parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : (parts[0] ?? '')
-  return text.charAt(0).toUpperCase() + text.slice(1)
-})
+)
+const figuresTitle = computed(() => joinFigures(figures.value))
 // The advert's own gallery when its page was read; the search-card cover otherwise. A Facebook
 // Marketplace card carries ONE 261 px crop: the photos `currency-fb-photos` copied from the advert's
 // page (960 px, all of them) replace it once read, and asking for them queues the read
@@ -632,13 +644,13 @@ const referenceText = computed(() => {
   return `Guía de precios de Mercado Libre: ${formatCarUsd(reference.priceUsd)}${scope}.`
 })
 const rivalKeys = computed(() => rivals.value?.picks.map(pick => pick.car.key) ?? [])
+/** Los del análisis que no están ya en «iguales», junto al precio. */
+const newPicks = computed(() =>
+  (data.value?.insight?.picks ?? []).filter(pick => !rivalKeys.value.includes(pick.car.key))
+)
 const hasPicks = computed(() => {
   const insight = data.value?.insight
-  return (
-    !!insight &&
-    (insight.alternatives.length > 0 ||
-      insight.picks.some(pick => !rivalKeys.value.includes(pick.car.key)))
-  )
+  return !!insight && (insight.alternatives.length > 0 || newPicks.value.length > 0)
 })
 const similar = computed(() => {
   const shown = new Set([
@@ -659,6 +671,10 @@ const verdictTone = computed(() => {
   const value = verdict.value?.verdict
   return value === 'justo' ? 'fair' : value === 'bajo' || value === 'muy-bajo' ? 'low' : 'high'
 })
+/** Los motivos que declara el vendedor, sin repetir. */
+const declared = computed(() => [
+  ...new Set((car.value?.risks ?? []).map(risk => CAR_RISK_GUIDE[risk.category].label)),
+])
 /**
  * Lo que el aviso declara o lo que hay que revisar, arriba del botón: es lo primero que hay que
  * saber, como en la vista rápida. El detalle está en «Antes de señar».
@@ -672,11 +688,10 @@ const notices = computed(() => {
     href?: string
     link?: string
   }[] = []
-  const declared = [...new Set((value.risks ?? []).map(r => CAR_RISK_GUIDE[r.category].label))]
-  if (declared.length)
+  if (declared.value.length)
     out.push({
       type: 'warning',
-      text: `El vendedor declara: ${declared.join(', ').toLowerCase()}.`,
+      text: `El vendedor declara: ${declared.value.join(', ').toLowerCase()}.`,
       href: '#antes-de-senar',
       link: 'Qué revisar',
     })
@@ -718,24 +733,44 @@ const hasPriceSection = computed(() => {
   const value = car.value
   return Boolean(d?.insight || d?.cohort || d?.priceHistory || value?.reference || value?.saleSpeed)
 })
-/** El índice fijo: sólo las secciones que esta ficha tiene. */
+/** El costo por mes con la misma cuenta con la que abre «Costos» (components/cars/OwnershipCosts.vue). */
+const monthlyCost = computed(() => {
+  const costs = data.value?.insight?.costs
+  if (!costs) return null
+  const choice = carCostChoiceFor(costPreference.value, key.value)
+  const kmYear = choice?.km ?? costs.kmYear
+  const items = carCostItems(costs, {
+    kmYear,
+    cover: choice?.cover ?? CAR_COST_DEFAULT.cover,
+    ownInsuranceUyu: choice?.own?.annualUyu ?? 0,
+    zone: choice?.zone ?? costs.insurance?.zone ?? null,
+  })
+  return vehicleCostSummary(items, kmYear).cashAnnualUyu / 12
+})
+/** El índice fijo: sólo las secciones que esta ficha tiene, con las mismas condiciones. */
 const sections = computed(() => {
   const value = car.value
   const d = data.value
   if (!value || !d) return []
-  return [
-    hasPriceSection.value ? { href: '#precio', label: 'Precio' } : null,
-    { href: '#antes-de-senar', label: 'Antes de señar' },
-    d.insight?.costs ? { href: '#costos', label: 'Costos' } : null,
-    value.safety || hasConsumption.value || value.dimensions
-      ? { href: '#seguridad-y-medidas', label: 'Seguridad y medidas' }
+  return carSheetSections({
+    price: hasPriceSection.value
+      ? { verdict: verdict.value?.label ?? null, cheaper: rivals.value?.cheaper ?? 0 }
       : null,
-    value.specs && hasSpecSheet.value ? { href: '#ficha-tecnica', label: 'Ficha técnica' } : null,
-    { href: '#automotora', label: 'Automotora' },
-    hasPicks.value || similar.value.length
-      ? { href: '#alternativas', label: 'Alternativas' }
+    check: { declared: declared.value, recalls: recalls.value.length },
+    costs: d.insight?.costs ? { monthlyUyu: monthlyCost.value } : null,
+    figures: figures.value,
+    specs: value.specs && hasSpecSheet.value ? { equipment: !!equipmentGroups.value.length } : null,
+    dealer: value.dealerOffer ?? null,
+    opportunity: !!d.opportunity,
+    ownership: hasOwnership.value
+      ? { annualDrop: d.insight?.depreciation?.annualDrop ?? null }
       : null,
-  ].filter((item): item is { href: string; label: string } => !!item)
+    modelInfo: d.modelInfo ? { videos: d.modelInfo.videos.length } : null,
+    alternatives:
+      hasPicks.value || similar.value.length
+        ? { cars: newPicks.value.length + similar.value.length }
+        : null,
+  })
 })
 const breadcrumbs = computed(() => [
   { title: 'Autos usados', to: localePath(CARS_PATH) },
@@ -922,6 +957,10 @@ useHead(() => ({
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   /* Debajo de la barra del sitio y del índice fijo. */
   scroll-margin-top: calc(var(--cu-anchor-offset) + 56px);
+}
+/* El índice pone el foco acá para que el teclado siga desde la sección; no es un control. */
+.car-page__section:focus {
+  outline: none;
 }
 .car-page__nav + .car-page__sections > .car-page__section:first-child {
   margin-top: 0;

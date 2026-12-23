@@ -916,7 +916,7 @@ and one had already lost the rule that kept its source line at the foot.
 | Changing a fuel figure between km/L and L/100 km | `cars/EconomyUnitSwitch` beside the figure; text through `formatEconomy()` | `carConsumption.test.ts`      |
 | Label / value facts in two columns, one box      | `<FactsGrid>` (the Quick View facts; the WhatsApp popup of the lead desks)  | —                             |
 | A listing sheet's key facts under its title      | `listing/KeyFacts` (icon + word, wraps)                                     | `carDetailHead.test.ts`       |
-| «On this page» chips that stick under the bar    | `listing/SectionNav` (targets set `scroll-margin-top`)                      | —                             |
+| «On this page» index that sticks under the bar    | `listing/SectionNav` (row on desktop, bar + sheet on phones; items carry an answer) | `carSheetNav.test.ts`         |
 | Previous / next result from a listing sheet      | `listing/SequenceNav` + `useListingNeighbors` (`bar` top, `cards` at end)   | `listingSequence.test.ts`     |
 | A listing sheet's price + action bar on a phone  | `listing/MobileBar` (below 960 px; leaves its own spacer)                   | `fixedBarsBelowDrawer.test.ts` |
 | A car's alternatives (same model, same money)    | `cars/InsightPicks` (sheet: «Alternativas»; tasador: under its verdict)     | —                             |

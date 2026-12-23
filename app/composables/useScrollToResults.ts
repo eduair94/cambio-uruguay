@@ -1,9 +1,6 @@
 import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
+import { whenScrollUnblocked } from '~/utils/overlayScroll'
 import { scrollToPageTop } from '~/utils/paginationScroll'
-
-/** Vuetify pone esta clase en <html> mientras un popup fija el documento, y al cerrarlo devuelve
- *  el scroll que había: subir antes de eso no sirve. */
-const BLOCKED_CLASS = 'v-overlay-scroll-blocked'
 
 /**
  * Otra búsqueda empieza por su primer resultado: cuando cambia `searchKey` (los filtros y el orden,
@@ -31,15 +28,15 @@ export function useScrollToResults(
   let path = ''
   /** La dirección a la que llegó el último «Atrás» o «Adelante». */
   let poppedHref: string | null = null
-  let observer: MutationObserver | null = null
+  let stopWaiting: (() => void) | null = null
   let frame = 0
 
   const notePop = () => {
     poppedHref = window.location.href
   }
   function cancel() {
-    observer?.disconnect()
-    observer = null
+    stopWaiting?.()
+    stopWaiting = null
     if (frame) cancelAnimationFrame(frame)
     frame = 0
   }
@@ -51,17 +48,6 @@ export function useScrollToResults(
       if (top < 0) scrollToPageTop(anchorId)
     })
   }
-  function whenUnblocked(run: () => void) {
-    const root = document.documentElement
-    if (!root.classList.contains(BLOCKED_CLASS)) return run()
-    observer = new MutationObserver(() => {
-      if (root.classList.contains(BLOCKED_CLASS)) return
-      observer?.disconnect()
-      observer = null
-      run()
-    })
-    observer.observe(root, { attributes: true, attributeFilter: ['class'] })
-  }
 
   watch(searchKey, async () => {
     cancel()
@@ -71,7 +57,7 @@ export function useScrollToResults(
     poppedHref = null
     if (popped || !path || window.location.pathname !== path || !enabled()) return
     await nextTick()
-    whenUnblocked(rise)
+    stopWaiting = whenScrollUnblocked(rise)
   })
 
   onMounted(() => {
