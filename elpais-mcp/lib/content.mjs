@@ -1,4 +1,6 @@
 const EL_PAIS_HOSTS = new Set(['elpais.com.uy', 'www.elpais.com.uy'])
+const NON_ARTICLE_PATH = /^\/(?:search|juegos|clima|user|noticias\/premium)(?:\/|$)/i
+const pathSegments = url => url.pathname.split('/').filter(Boolean).length
 
 function decodeEntities(value) {
   const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
@@ -27,7 +29,7 @@ export function validateArticleUrl(raw) {
   if (!input) throw new Error('URL de nota inválida')
   let url
   try { url = new URL(input, 'https://www.elpais.com.uy') } catch { throw new Error('URL de nota inválida') }
-  if (url.protocol !== 'https:' || !EL_PAIS_HOSTS.has(url.hostname.toLowerCase()) || url.username || url.password || url.pathname === '/' || /^\/search(?:\/|$)/i.test(url.pathname))
+  if (url.protocol !== 'https:' || !EL_PAIS_HOSTS.has(url.hostname.toLowerCase()) || url.username || url.password || pathSegments(url) < 2 || NON_ARTICLE_PATH.test(url.pathname))
     throw new Error('URL inválida: tiene que ser una nota HTTPS de El País')
   url.hash = ''
   return url.toString()
@@ -68,7 +70,7 @@ export function parseSearchItems(items) {
     if (!title || typeof rawUrl !== 'string') continue
     try {
       const url = validateArticleUrl(rawUrl)
-      if (!found.has(url)) found.set(url, { title, url })
+      if (pathSegments(new URL(url)) >= 3 && !found.has(url)) found.set(url, { title, url })
     } catch { /* navigation, search and outbound links are ignored */ }
     if (found.size >= 20) break
   }
@@ -105,8 +107,6 @@ function authorName(author) {
 }
 
 export function parseArticle(html, url) {
-  if (isLoginPage(html, url)) throw new Error('El País pide iniciar sesión; avisar al dueño y no reintentar')
-  const canonicalUrl = validateArticleUrl(url)
   for (const match of String(html ?? '').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
     if (!/application\/ld\+json/i.test(match[0])) continue
     let data
@@ -119,7 +119,7 @@ export function parseArticle(html, url) {
       const premium = accessible === false || /^(?:false|0)$/i.test(cleanText(accessible)) || !!cleanText(object.paywallType)
       return {
         title: cleanText(object.headline ?? object.name),
-        url: canonicalUrl,
+        url: validateArticleUrl(url),
         body,
         premium,
         publishedAt: cleanText(object.datePublished),
@@ -127,5 +127,6 @@ export function parseArticle(html, url) {
       }
     }
   }
+  if (isLoginPage(html, url)) throw new Error('El País pide iniciar sesión; avisar al dueño y no reintentar')
   throw new Error('El País no devolvió el cuerpo de la nota')
 }
