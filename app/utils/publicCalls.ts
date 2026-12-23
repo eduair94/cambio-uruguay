@@ -224,7 +224,7 @@ function proofsOf(reading: CallReading | null): CallProof[] {
     ['Sorteo', reading.draw],
     ['Sueldo', reading.pay?.quote],
   ]
-  return facts.flatMap(([label, quote]) => (quote ? [{ label, quote }] : []))
+  return facts.flatMap(([label, quote]) => quote ? [{ label, quote: quote.trim().replace(/[,.:;]$/, '') }] : [])
 }
 
 export function callDetail(doc: CallDoc): CallDetail {
@@ -275,9 +275,9 @@ const byClosing = (a: CallRow, b: CallRow) =>
   a.closesOn.localeCompare(b.closesOn) || a.title.localeCompare(b.title, 'es')
 
 export const CALL_SORTS = [
-  { value: 'accesibles', title: 'Menos estudios primero', short: 'Menos estudios' },
-  { value: 'cierre', title: 'Cierran antes primero', short: 'Cierran antes' },
-  { value: 'nuevos', title: 'Más nuevos primero', short: 'Nuevos' },
+  { value: 'accesibles', title: 'Menos estudios' },
+  { value: 'cierre', title: 'Cierran antes' },
+  { value: 'nuevos', title: 'Más nuevos' },
 ] as const
 export type CallSort = (typeof CALL_SORTS)[number]['value']
 
