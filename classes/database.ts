@@ -17,6 +17,14 @@ export const withTimeout = <T>(p: Promise<T>, ms: number): Promise<T> =>
     new Promise<T>((_, rej) => setTimeout(() => rej(new Error(`timeout >${ms}ms`)), ms)),
   ]);
 
+/**
+ * Opciones de la conexión de la API. Una conexión TCP puede morir sin cerrarse y el driver no tiene
+ * tope propio: la consulta que cae en ella espera los ~15 minutos que tarda el kernel en rendirse (le
+ * pasó a la API con Redis el 23/12/2026). Al vencer, el driver descarta ESA conexión y repite la
+ * lectura en otra. Sólo para la API: un job puede tener una consulta legítimamente más larga.
+ */
+export const API_CONNECT_OPTIONS: mongoose.ConnectOptions = { socketTimeoutMS: 30_000 };
+
 export class MongooseServer {
   private static att = 0;
   private static instances: Record<string, MongooseServer> = {};
@@ -377,10 +385,10 @@ export class MongooseServer {
   private static connectRetries = 0;
   private static connectRetryTimer: NodeJS.Timeout | null = null;
 
-  public static connectWithRetry = (): any => {
+  public static connectWithRetry = (options: mongoose.ConnectOptions = {}): any => {
     mongoose.set("strictQuery", false);
     const uri = process.env.MONGODB_URI || `mongodb://localhost:27017/${mongoConfig.database}`;
-    mongoose.connect(uri, {}).catch((err) => {
+    mongoose.connect(uri, options).catch((err) => {
       // Mongoose only auto-reconnects AFTER a first successful connect; a failed initial connect
       // is final. Swallowing it left long-running apps (currency-sheet) DB-less until a manual
       // restart after the 2026-09-30 104 outage. unref(): the retry must never keep a finished
@@ -392,7 +400,7 @@ export class MongooseServer {
       console.error(`MongoDB initial connect failed (${err?.message}), retry in ${delay}ms`);
       s.connectRetryTimer = setTimeout(() => {
         s.connectRetryTimer = null;
-        s.connectWithRetry();
+        s.connectWithRetry(options);
       }, delay);
       s.connectRetryTimer.unref();
     });
@@ -439,10 +447,10 @@ export class MongooseServer {
     mongoose.connection.close();
   }
 
-  public static startConnectionPromise(): Promise<any> {
+  public static startConnectionPromise(options: mongoose.ConnectOptions = {}): Promise<any> {
     return new Promise((cb) => {
       const s = MongooseServer;
-      s.connectWithRetry();
+      s.connectWithRetry(options);
       s.db = mongoose.connection;
       MongooseServer.dealConnection();
       s.db.once("open", () => {

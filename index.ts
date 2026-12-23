@@ -13,7 +13,7 @@ import { cambio_info, NoHistoricalDataError } from "./classes/cambioInfo";
 import CambioFortex from "./classes/cambios/fortex";
 import CambioPando from "./classes/cambios/cambio_pando";
 import CambioPrex from "./classes/cambios/prex";
-import { MongooseServer, mongoose } from "./classes/database";
+import { API_CONNECT_OPTIONS, MongooseServer, mongoose } from "./classes/database";
 import server from "./classes/Express/ExpressSetup";
 import { emptyLiveCosts } from "./classes/costs/refresh";
 import { loadCosts } from "./classes/costs/store";
@@ -246,7 +246,7 @@ const formatUptime = (seconds: number): string => {
 
 const main = async () => {
   console.log("Start connection");
-  await MongooseServer.startConnectionPromise();
+  await MongooseServer.startConnectionPromise(API_CONNECT_OPTIONS);
   
   // Connect to Redis cache
   const redisConnected = await redisCache.connect();
