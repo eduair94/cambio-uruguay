@@ -101,10 +101,7 @@
     <!-- Error State -->
     <v-row v-else-if="error">
       <v-col cols="12">
-        <v-alert variant="flat" type="error" prominent class="ma-4">
-          <h3>{{ $t('errorCargarDatos') }}</h3>
-          <p>{{ error.message || error }}</p>
-        </v-alert>
+        <LoadError @retry="refresh()" />
       </v-col>
     </v-row>
 
@@ -275,6 +272,7 @@ const {
   data: exchangeInfo,
   pending,
   error,
+  refresh,
 } = await useLazyAsyncData(
   'sucursales-index',
   async () => {
