@@ -66,10 +66,9 @@
           </VCol>
         </template>
         <VCol v-if="regimen === 'mensual'" cols="12" sm="6">
-          <VTextField
-            v-model.number="sueldo"
-            type="number"
-            min="0"
+          <DecimalField
+            v-model="sueldo"
+            thousands
             label="Sueldo nominal mensual"
             prefix="$"
             hint="El de cuando salís de licencia, antes de descuentos"
@@ -78,10 +77,9 @@
         </VCol>
         <template v-else>
           <VCol cols="6" sm="3">
-            <VTextField
-              v-model.number="jornal"
-              type="number"
-              min="0"
+            <DecimalField
+              v-model="jornal"
+              thousands
               label="Jornal nominal"
               prefix="$"
               hide-details
@@ -344,8 +342,8 @@ const ingreso = ref('2024-03-01')
 const anio = ref(2026)
 const egreso = ref('2026-12-31')
 const pendientes = ref(0)
-const sueldo = ref(60000)
-const jornal = ref(2000)
+const sueldo = ref<number | null>(60000)
+const jornal = ref<number | null>(2000)
 const diasPorSemana = ref(5)
 const conHijos = ref(false)
 const conyugeACargo = ref(false)

@@ -24,7 +24,11 @@ import {
 import { carsFacet, searchCars } from '../../utils/carsSearch'
 import { connectDb } from '../../utils/db'
 import { withFacebookCovers } from '../../utils/facebookCovers'
+import { createLastGood } from '../../utils/lastGood'
 import { softFacetPanel } from '../../utils/softFacet'
+
+/** El total y la página de cada búsqueda, como salieron la última vez que la base contestó. */
+const lastGoodPage = createLastGood<Awaited<ReturnType<typeof searchCars>>>()
 
 export default defineEventHandler(async event => {
   const query = normalizeCarsQuery(getQuery(event) as Record<string, unknown>)
@@ -55,7 +59,7 @@ export default defineEventHandler(async event => {
         []
       )
     const [
-      { total, rows },
+      page,
       brands,
       models,
       departments,
@@ -67,7 +71,7 @@ export default defineEventHandler(async event => {
       partsCosts,
       advisor,
     ] = await Promise.all([
-      searchCars(query, now, freshDays),
+      lastGoodPage(JSON.stringify(query), () => searchCars(query, now, freshDays)),
       facet({ brand: '', model: '' }, 'brandSlug', 'brand', 150),
       query.brand ? facet({ model: '' }, 'marketSlug', 'model', 200) : Promise.resolve([]),
       facet({ department: '' }, 'department', 'department', 19),
@@ -80,10 +84,11 @@ export default defineEventHandler(async event => {
       // Opcional y con caché propia: sin él la lista sale igual.
       query.fuel.includes('hibrido') ? loadCarAdvisor().catch(() => null) : null,
     ])
+    const { total, rows } = page.value
     setResponseHeader(
       event,
       'cache-control',
-      panel.degraded() ? 'no-store' : 'public, max-age=60, s-maxage=120'
+      page.stale || panel.degraded() ? 'no-store' : 'public, max-age=60, s-maxage=120'
     )
     const response: CarsResponse = {
       generatedAt: meta.generatedAt,

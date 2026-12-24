@@ -9,10 +9,9 @@
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input">
         <VCol cols="12" sm="7">
-          <VTextField
-            v-model.number="salary"
-            type="number"
-            min="0"
+          <DecimalField
+            v-model="salary"
+            thousands
             label="Sueldo nominal mensual"
             prefix="$"
             variant="outlined"
@@ -21,10 +20,9 @@
           />
         </VCol>
         <VCol cols="12" sm="5">
-          <VTextField
-            v-model.number="bpc"
-            type="number"
-            min="1"
+          <DecimalField
+            v-model="bpc"
+            thousands
             label="Valor de la BPC"
             prefix="$"
             variant="outlined"
@@ -122,8 +120,8 @@ import { irpfBracketsUyu, progressiveTax, URUGUAY } from '~/utils/calculators'
 import { formatNumber, formatUYU } from '~/utils/format'
 
 const localePath = useLocalePath()
-const salary = ref(80000)
-const bpc = ref(URUGUAY.bpc)
+const salary = ref<number | null>(80000)
+const bpc = ref<number | null>(URUGUAY.bpc)
 
 const sources = [
   { label: 'DGI — IRPF (rentas del trabajo)', url: 'https://www.dgi.gub.uy' },

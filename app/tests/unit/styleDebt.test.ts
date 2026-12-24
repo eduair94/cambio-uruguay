@@ -58,9 +58,10 @@ const DETECTORS = {
     d.get('font-weight') === '800' &&
     d.get('letter-spacing') === '0.08em' &&
     d.get('text-transform') === 'uppercase',
-  /** The bot trap written out instead of `.cu-honeypot`. */
+  /** Something parked off the page with a physical side instead of `.cu-honeypot`: in a
+   *  right-to-left page that side scrolls, and a phone showed the page blank (2026-12-24). */
   copiedHoneypot: (_rule: Rule, d: Map<string, string>) =>
-    d.get('left') === '-9999px' && d.get('opacity') === '0',
+    ['left', 'right'].some(side => /^-\d{4,}px$/.test(d.get(side) ?? '')),
   /** A light rule that puts the neutral line back over the page's own accent: the accent never
    *  showed in light (≈20 guides until 2026-12-05). The accent colour already reads in both. */
   lightHidesAccent: (rule: Rule, d: Map<string, string>) =>

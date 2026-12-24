@@ -8,10 +8,9 @@
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input">
         <VCol cols="12" sm="6">
-          <VTextField
-            v-model.number="principal"
-            type="number"
-            min="0"
+          <DecimalField
+            v-model="principal"
+            thousands
             label="Monto del préstamo"
             prefix="$"
             variant="outlined"
@@ -20,11 +19,8 @@
           />
         </VCol>
         <VCol cols="6" sm="3">
-          <VTextField
-            v-model.number="ratePct"
-            type="number"
-            min="0"
-            step="0.1"
+          <DecimalField
+            v-model="ratePct"
             label="Tasa anual"
             suffix="%"
             variant="outlined"
@@ -239,8 +235,8 @@ const usuraPath = localePath('/ley-de-usura-uruguay')
 const mejoresPath = localePath('/mejores-prestamos-uruguay')
 const prestamosPath = localePath('/prestamos-uruguay')
 
-const principal = ref(200000)
-const ratePct = ref(30)
+const principal = ref<number | null>(200000)
+const ratePct = ref<number | null>(30)
 const months = ref(24)
 // TEA por defecto: es lo que publican los prestamistas uruguayos, y es la tasa de la tabla de abajo.
 const rateKind = ref<'tea' | 'nominal'>('tea')

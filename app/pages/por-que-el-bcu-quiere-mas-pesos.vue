@@ -303,10 +303,14 @@
         </NuxtLink>
       </VCol>
       <VCol cols="12" md="4">
-        <NuxtLink :to="localePath('/indicadores/inflacion')" class="cross-link pa-4 h-100">
-          <div class="font-weight-bold mb-1">Inflación en Uruguay</div>
+        <NuxtLink
+          :to="localePath('/herramientas/calculadora-inflacion')"
+          class="cross-link pa-4 h-100"
+        >
+          <div class="font-weight-bold mb-1">Calculadora de inflación</div>
           <div class="text-body-2 text-medium-emphasis">
-            El dato que decide si desdolarizar conviene o no.
+            Cuánto poder de compra pierden tus pesos con los años: el dato que decide si conviene o
+            no.
           </div>
         </NuxtLink>
       </VCol>

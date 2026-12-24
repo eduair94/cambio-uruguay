@@ -9,10 +9,9 @@
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input">
         <VCol cols="12" sm="6">
-          <VTextField
-            v-model.number="principal"
-            type="number"
-            min="0"
+          <DecimalField
+            v-model="principal"
+            thousands
             label="Capital inicial"
             :prefix="money.prefix"
             variant="outlined"
@@ -21,11 +20,8 @@
           />
         </VCol>
         <VCol cols="6" sm="3">
-          <VTextField
-            v-model.number="ratePct"
-            type="number"
-            min="0"
-            step="0.1"
+          <DecimalField
+            v-model="ratePct"
             label="Tasa anual"
             suffix="%"
             variant="outlined"
@@ -551,11 +547,11 @@ import {
 
 const localePath = useLocalePath()
 const currency = ref<DepositCurrency>('UYU')
-const principal = ref(100000)
+const principal = ref<number | null>(100000)
 const months = ref(12)
 // El default sale de la pizarra, no de un número elegido a ojo: a 12 meses (365 días) el tramo
 // del BROU es 181–366. El anterior era 8%, que en pesos no lo paga nada en plaza.
-const ratePct = ref(brouTrancheFor('UYU', 12)?.online ?? 0)
+const ratePct = ref<number | null>(brouTrancheFor('UYU', 12)?.online ?? 0)
 // Anual por defecto: las tasas publicadas son efectivas anuales y el plazo fijo típico paga los
 // intereses al vencimiento.
 const timesPerYear = ref(1)

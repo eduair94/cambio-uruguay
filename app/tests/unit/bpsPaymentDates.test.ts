@@ -10,6 +10,7 @@ import {
   BPS_NETWORKS_INTERIOR,
   BPS_NETWORKS_MONTEVIDEO,
   BPS_REQUIRED_DOCUMENTS,
+  bpsAsignacionCalendars,
   bpsCalendarFor,
   bpsNextCalendarFor,
   bpsPaymentRange,
@@ -174,5 +175,24 @@ describe('el calendario del mes', () => {
     expect(bpsPaymentRange({ from: '2026-12-03', to: '2026-12-21' })).toBe(
       'Del 3 al 21 de diciembre'
     )
+  })
+})
+
+describe('las fechas de la asignación familiar', () => {
+  it('son las del calendario de activos, de este mes y del que viene', () => {
+    const calendars = bpsAsignacionCalendars(new Date('2026-12-24T12:00:00Z'))
+    expect(calendars.map(calendar => calendar.month)).toEqual(['2026-12', '2027-01'])
+    for (const calendar of calendars)
+      expect(calendar.rows.map(row => row.id)).toEqual(['banco', 'red', 'sede'])
+    // PDF «Activos, enero 2027» del BPS (22/12/2026): banco el 5, en persona del 5 al 20.
+    expect(calendars[1]!.rows.map(row => [row.from, row.to])).toEqual([
+      ['2027-01-05', null],
+      ['2027-01-05', '2027-01-20'],
+      ['2027-01-05', '2027-01-20'],
+    ])
+  })
+
+  it('sin calendario cargado no inventa una fecha', () => {
+    expect(bpsAsignacionCalendars(new Date('2030-06-15T12:00:00Z'))).toEqual([])
   })
 })

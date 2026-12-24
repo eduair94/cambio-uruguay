@@ -81,6 +81,20 @@ describe('primitives.css', () => {
     expect([...defined].sort()).toEqual([...CATALOG].sort())
   })
 
+  // In a right-to-left page the scrollable side is the left one: a field parked at `left: -9999px`
+  // made phones lay the page out 1,560 px wide and show it blank in ar, fa, ur and he.
+  it('hides the bot trap on the start side, where neither direction scrolls', () => {
+    const trap = new Map<string, string>()
+    root.walkRules('.cu-honeypot', rule =>
+      rule.walkDecls(decl => {
+        trap.set(decl.prop, decl.value)
+      })
+    )
+    expect(trap.get('inset-inline-start')).toBe('-9999px')
+    expect(trap.has('left')).toBe(false)
+    expect(trap.get('overflow')).toBe('hidden')
+  })
+
   it('documents every primitive in the style guide', () => {
     const guide = readFileSync(resolve(appRoot, '../docs/app/ESTILOS.md'), 'utf8')
     for (const name of CATALOG) expect(guide).toContain(`\`.${name}\``)

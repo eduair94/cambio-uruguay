@@ -169,6 +169,8 @@
     >
       Probá con otra palabra o mirá todas las páginas del tema.
       <template #actions>
+        <!-- «Asado» acá no es una página: es un producto, y el directorio de precios lo tiene. -->
+        <SearchDirectoryLinks v-if="state.q" :q="state.q" variant="page" />
         <VBtn
           v-if="state.q"
           :to="localePath({ path: '/buscar', query: { q: state.q } })"

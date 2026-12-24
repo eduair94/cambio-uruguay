@@ -30,6 +30,42 @@
       </KeyNote>
     </header>
 
+    <!-- Cuándo se paga: sale del mismo calendario que /fecha-de-cobro-bps-uruguay -->
+    <section v-if="calendars.length" class="cu-gap-below" data-testid="asignacion-fechas">
+      <h2 class="cu-section-title mb-2">Cuándo se paga la asignación familiar</h2>
+      <p class="section-intro text-medium-emphasis mb-5">
+        Va con el calendario de activos del BPS. En banco o en la tarjeta de asignaciones se
+        acredita el primer día; en efectivo, dentro del período. La del Plan de Equidad se cobra
+        todos los meses; la contributiva, cada dos hasta enero de 2027 y todos los meses desde
+        febrero.
+      </p>
+
+      <VTable class="cu-mobile-cards" density="comfortable">
+        <thead>
+          <tr>
+            <th scope="col">Mes de cobro</th>
+            <th scope="col">Banco o tarjeta</th>
+            <th scope="col">Red de cobranza</th>
+            <th scope="col">Oficinas centrales del BPS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="month in calendars" :key="month.month">
+            <td data-label="" class="font-weight-medium">
+              {{ month.label }}
+            </td>
+            <td v-for="row in month.rows" :key="row.id" :data-label="FECHAS_LABELS[row.id]">
+              {{ bpsPaymentRange(row) }}
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
+      <p class="text-body-2 text-medium-emphasis mt-4 mb-0">
+        El resto del año y cómo saber tu fecha con la cédula están en
+        <NuxtLink :to="localePath('/fecha-de-cobro-bps-uruguay')">fecha de cobro del BPS</NuxtLink>.
+      </p>
+    </section>
+
     <!-- Comparación -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Las dos asignaciones, lado a lado</h2>
@@ -244,8 +280,18 @@ import {
   TOPE_INCREMENTO_POR_BENEFICIARIO,
   topeDeIngresos,
 } from '~/utils/asignacionFamiliar'
+import { bpsAsignacionCalendars, bpsPaymentRange } from '~/utils/bpsPaymentDates'
 
 const localePath = useLocalePath()
+
+// El instante viaja en el payload: servidor y navegador eligen el mismo mes al hidratar.
+const now = useState('asignacion-now', () => Date.now())
+const calendars = computed(() => bpsAsignacionCalendars(new Date(now.value)))
+const FECHAS_LABELS: Readonly<Record<string, string>> = {
+  banco: 'Banco o tarjeta',
+  red: 'Red de cobranza',
+  sede: 'Oficinas centrales del BPS',
+}
 
 /** Pesos uruguayos, sin centavos cuando el importe es redondo. */
 function pesos(value: number): string {

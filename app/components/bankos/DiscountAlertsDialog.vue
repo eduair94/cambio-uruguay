@@ -133,7 +133,7 @@
                 Avisarme por correo
               </VBtn>
               <!-- Campo trampa: fuera de pantalla y del orden de tabulación. -->
-              <label class="discount-alerts__trap" aria-hidden="true">
+              <label class="cu-honeypot" aria-hidden="true">
                 No completar
                 <input
                   v-model="guestWebsite"
@@ -642,13 +642,6 @@ watch(
 .discount-alerts__guest {
   display: grid;
   gap: 12px;
-}
-.discount-alerts__trap {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
 }
 .discount-alerts__channels {
   border: 0;

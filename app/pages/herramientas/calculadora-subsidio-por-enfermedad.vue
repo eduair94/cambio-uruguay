@@ -9,10 +9,9 @@
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input" align="start">
         <VCol cols="12" sm="7">
-          <VTextField
-            v-model.number="monthlyBase"
-            type="number"
-            min="0"
+          <DecimalField
+            v-model="monthlyBase"
+            thousands
             label="Sueldo nominal mensual"
             hint="El promedio de los últimos 180 días"
             persistent-hint
@@ -225,7 +224,7 @@ import {
 
 const localePath = useLocalePath()
 
-const monthlyBase = ref(60000)
+const monthlyBase = ref<number | null>(60000)
 const certifiedDays = ref(10)
 const hospitalized = ref(false)
 
