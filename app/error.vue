@@ -122,9 +122,11 @@ useHead(
 // Following a link from here, Nuxt keeps this page on screen until the next one is ready. <NuxtLayout>
 // hands the layout the router's live route, so the menu, the related pages and the width changed to
 // the next page's around the 404 for a second or two (2026-12-24). The layout is rendered directly,
-// with the route this page was opened with.
+// with the route this page was opened with. And without ads: Nuxt clears the error as soon as the URL
+// changes, so useAds() no longer saw one and drew the ad column beside the 404.
 const DefaultLayout = defineAsyncComponent(() => import('~/layouts/default.vue'))
-provide(PageRouteSymbol, { ...useRouter().currentRoute.value })
+const openedAt = useRouter().currentRoute.value
+provide(PageRouteSymbol, { ...openedAt, meta: { ...openedAt.meta, ads: false } })
 
 const reloading = ref(false)
 function reload() {
