@@ -65,20 +65,22 @@ const car = (id: number, over: Partial<PublicCarListing> = {}): PublicCarListing
   newPrice: null,
   ...over,
 })
-const against = (gap: number, over: Partial<PublicCarNewPrice> = {}): PublicCarNewPrice => ({
-  priceUsd: 19_490,
+const NEW_ONIX = 19_490
+/** La comparación como la guarda el job: la resta de los dos precios. */
+const against = (usedUsd: number, over: Partial<PublicCarNewPrice> = {}): PublicCarNewPrice => ({
+  priceUsd: NEW_ONIX,
   basis: 'model',
   year: 2026,
   adverts: 14,
   sellers: 6,
-  gap,
-  gapUsd: Math.round(19_490 * gap),
+  gap: Math.round((1 - usedUsd / NEW_ONIX) * 1000) / 1000,
+  gapUsd: NEW_ONIX - usedUsd,
   ...over,
 })
 const used = [
-  car(1, { newPrice: against(0.24) }),
-  car(2, { price: 19_300, priceUsd: 19_300, newPrice: against(0.01, { basis: 'version' }) }),
-  car(3, { price: 21_900, priceUsd: 21_900, newPrice: against(-0.12) }),
+  car(1, { newPrice: against(14_900) }),
+  car(2, { price: 19_300, priceUsd: 19_300, newPrice: against(19_300, { basis: 'version' }) }),
+  car(3, { price: 21_900, priceUsd: 21_900, newPrice: against(21_900) }),
   ...Array.from({ length: 6 }, (_, index) => car(index + 4)),
 ]
 const fresh = [
@@ -218,6 +220,14 @@ async function expectNoSideScroll(page: Page) {
   })
   expect(overflow.wide).toEqual([])
   expect(overflow.page).toBeLessThanOrEqual(1)
+  // El selector ocupa una sola fila: en el teléfono una segunda empujaría el primer precio.
+  const rows = await page
+    .getByTestId('cars-states')
+    .getByRole('button')
+    .evaluateAll(
+      buttons => new Set(buttons.map(b => Math.round(b.getBoundingClientRect().top))).size
+    )
+  expect(rows).toBe(1)
 }
 
 async function shot(page: Page, name: string, fullPage = false) {

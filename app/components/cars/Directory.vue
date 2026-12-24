@@ -504,6 +504,10 @@ const leadsContext = computed(() =>
 </script>
 
 <style scoped>
+/* Tres opciones cortas: entran en una fila también en el teléfono. */
+.cars-states {
+  --cu-btn-grid-min: 5.25rem;
+}
 /* «Comparar autos» y, cuando hay, «Guardados»: uno al lado del otro, con el aire del primero. */
 .cars-header-actions {
   display: flex;
