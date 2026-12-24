@@ -13,7 +13,7 @@ const ROOTS = ['assets', 'components', 'layouts', 'pages']
 /** Lo que queda dentro de una tarjeta en una pantalla de 320 px. */
 const PHONE_PX = 200
 
-const AUTO_COLUMN = /repeat\(\s*auto-(?:fit|fill)\s*,\s*minmax\(\s*([^,]+?)\s*,/g
+const AUTO_COLUMN = /repeat\(\s*auto-(?:fit|fill)\s*,\s*minmax\(([^,]+),/g
 
 function styleFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -31,7 +31,7 @@ function barePx(minimum: string): number | null {
 }
 
 function bareMinimums(css: string): string[] {
-  return Array.from(css.matchAll(AUTO_COLUMN), ([, minimum]) => minimum ?? '').filter(
+  return Array.from(css.matchAll(AUTO_COLUMN), ([, minimum]) => (minimum ?? '').trim()).filter(
     minimum => (barePx(minimum) ?? 0) >= PHONE_PX
   )
 }
