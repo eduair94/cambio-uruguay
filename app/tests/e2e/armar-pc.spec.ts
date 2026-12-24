@@ -268,7 +268,9 @@ test('parts brought from the US change the total, and Back undoes it', async ({ 
   await expect(steps).toContainText('Compra 2')
   await expect(steps).toContainText('No paga impuestos en Uruguay')
   await expect(steps).toContainText('entran las de hasta US$ 200. Cuentan')
-  await expect(steps).toContainText('te quedan 1 envío y US$ 351. El cupo')
+  await expect(steps).toContainText(
+    'te quedan 1 envío. En facturas todavía podés sumar US$ 351. El cupo'
+  )
   await expectNoSideScroll(page)
   await shotPanel(page, 'traer-360')
   await page.goBack()

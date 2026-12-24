@@ -15,6 +15,7 @@ import {
 import {
   pcFullTotals,
   pcImportPlan,
+  pcNearCapUsd,
   pcImportRows,
   pcPurchasePlan,
   pcShipment,
@@ -121,6 +122,15 @@ describe('en cuántas compras', () => {
   it('una pieza de más de US$ 800 no entra en ningún reparto', () => {
     expect(pcPurchasePlan([item('gpu', 900, 1500), cpu], rules)).toBeNull()
     expect(pcPurchasePlan([], rules)).toBeNull()
+  })
+})
+
+describe('lo que pasa el tope por poco', () => {
+  it('dice por cuántos dólares, contando el impuesto de venta', () => {
+    // US$ 189 más 7 % son 202,23.
+    expect(pcNearCapUsd(189)).toBe(3)
+    expect(pcNearCapUsd(186)).toBe(0)
+    expect(pcNearCapUsd(224)).toBe(0)
   })
 })
 

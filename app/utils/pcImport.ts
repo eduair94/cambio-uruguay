@@ -136,6 +136,15 @@ export function pcShipment(
   }
 }
 
+/** Una compra que paga el IVA por unos dólares: conviene buscar otra oferta del mismo modelo. */
+const NEAR_CAP = 0.1
+/** Por cuántos dólares pasa del tope sin impuestos una compra de ese valor, si son pocos. */
+export function pcNearCapUsd(goodsUsd: number, rules: RegimeRules = DEFAULT_REGIME_RULES): number {
+  const cap = rules.usaIvaExemptionUsd
+  const over = goodsUsd * (1 + PC_US_SALES_TAX.pct / 100) - cap
+  return over > 0 && over <= cap * NEAR_CAP ? Math.ceil(over) : 0
+}
+
 /** Las piezas del armado que se consiguen allá, en el orden del armado. */
 export const pcImportItems = (slots: PcSlots): PcImportItem[] =>
   (Object.entries(slots) as [PcRole, NonNullable<PcSlots[PcRole]>][]).flatMap(([role, slot]) =>
