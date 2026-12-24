@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest'
+import { searchSiteNav } from '../../server/utils/siteNavIndex'
+import { makeDoc, scoreDocs } from '../../utils/siteNav'
+
+// El buscador del sitio con lo que la gente escribe. Los ocho primeros abrían otra página el 24/12/2026.
+describe('el primer resultado es la página que contesta', () => {
+  it.each([
+    ['aumento jubilaciones 2027', '/guias/aumento-de-jubilaciones-uruguay'],
+    ['aumento de jubilaciones', '/guias/aumento-de-jubilaciones-uruguay'],
+    ['salario mínimo 2027', '/guias/salario-minimo-uruguay-cuanto-es'],
+    ['tarifas ute 2027', '/factura-de-ute-uruguay'],
+    ['tarifas antel 2027', '/planes-antel-uruguay'],
+    ['bpc 2027', '/indicadores/bpc'],
+    ['ur', '/glosario/unidad-reajustable'],
+    ['cuando cobro bps', '/fecha-de-cobro-bps-uruguay'],
+    ['usd', '/dolar-hoy'],
+    ['aumento jubilados', '/guias/aumento-de-jubilaciones-uruguay'],
+    ['aumento salarial 2027', '/guias/aumento-salarial-uruguay'],
+    ['feriados 2027', '/feriados-2027-uruguay'],
+    ['valor ur', '/indicadores/unidad-reajustable'],
+    ['fecha de cobro bps', '/fecha-de-cobro-bps-uruguay'],
+    ['multa por no votar', '/multa-por-no-votar-uruguay'],
+    ['unidad indexada', '/indicadores/unidad-indexada'],
+    ['bpc', '/indicadores/bpc'],
+    ['salario minimo', '/guias/salario-minimo-uruguay-cuanto-es'],
+    ['impuesto a la herencia', '/guias/hay-impuesto-a-la-herencia-uruguay'],
+    ['prestamo sin recibo', '/prestamo-sin-recibo-de-sueldo-uruguay'],
+    ['peso argentino', '/cotizacion/peso-argentino'],
+    ['real', '/cotizacion/real'],
+    ['euro', '/cotizacion/euro'],
+    ['oro', '/cotizacion/oro'],
+    ['prex', '/casa/prex'],
+    ['nafta', '/precio-de-la-nafta-uruguay'],
+    ['shein', '/guias/comprar-en-shein-desde-uruguay'],
+    ['clearing', '/alquilar-estando-en-clearing'],
+    ['cotizacion', '/cotizacion'],
+    ['dol', '/dolar-blue-hoy'],
+  ])('%s → %s', (query, path) => {
+    expect(searchSiteNav(query, 3)[0]?.path).toBe(path)
+  })
+
+  it('la publicidad del sitio no encabeza una búsqueda de tarifas de un servicio', () => {
+    for (const query of ['tarifas ute 2027', 'tarifas antel 2027'])
+      expect(searchSiteNav(query, 1)[0]?.path).not.toBe('/publicidad')
+  })
+})
+
+describe('las reglas del puntaje', () => {
+  const page = (to: string, title: string, keywords: string[] = [], description = '') =>
+    makeDoc({ id: to, type: 'page', section: 'market', title, description, icon: '', to, keywords })
+  const first = (query: string, docs: ReturnType<typeof page>[]) =>
+    scoreDocs(query, docs)[0]?.doc.to
+
+  it('una palabra clave suelta no le gana a la página que cubre todas las palabras', () => {
+    const loose = page('/a', 'Pedir un aumento', ['aumento'])
+    const whole = page('/b', 'Jubilaciones', [], 'Cuánto es el aumento.')
+    expect(first('aumento de jubilaciones', [loose, whole])).toBe('/b')
+  })
+
+  it('el año no excluye a una página que no lo escribe, y desempata a favor de la que sí', () => {
+    const plain = page('/a', 'Feriados')
+    const dated = page('/b', 'Feriados y puentes', [], 'Los de 2027.')
+    expect(scoreDocs('puentes feriados 2027', [plain, dated])[0]?.doc.to).toBe('/b')
+    expect(first('feriados 2027', [plain])).toBe('/a')
+    expect(scoreDocs('2027', [dated])).toHaveLength(1)
+  })
+
+  it('el plural encuentra el singular, pero la palabra exacta va primero', () => {
+    const one = page('/a', 'Factura de la luz: la tarifa')
+    const many = page('/b', 'Factura de la luz: tarifas')
+    expect(scoreDocs('tarifas luz', [one, many]).map(hit => hit.doc.to)).toEqual(['/b', '/a'])
+  })
+
+  it('una sigla completa no es el principio de otra palabra; dos letras a medio escribir sí', () => {
+    const country = page('/a', 'Uruguay de vacaciones')
+    const unit = page('/b', 'Unidad reajustable', ['ur'])
+    expect(first('ur', [country, unit])).toBe('/b')
+    expect(first('uru', [country, unit])).toBe('/a')
+  })
+})

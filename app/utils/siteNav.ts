@@ -6491,6 +6491,29 @@ function wordStarts(hay: string, token: string): boolean {
   return hay.split(/[\s-]+/).some(w => w.startsWith(token))
 }
 
+/** Words that say nothing about the topic: "aumento de jubilaciones" is about two words. */
+const FILLER = new Set(
+  'a al con cual cuando cuanto de del e el en es hay la las lo los me mi o para por que se si su un una y'.split(
+    ' '
+  )
+)
+const YEAR = /^20\d\d$/
+
+/**
+ * The words a page has to answer. Years and filler leave the test (few pages write the year, and
+ * "salario mínimo 2027" went to whatever page had one loose keyword), unless nothing else is left.
+ */
+function topicWords(tokens: readonly string[]): readonly string[] {
+  const words = tokens.filter(t => !FILLER.has(t) && !YEAR.test(t))
+  return words.length ? words : tokens
+}
+
+/** "tarifas" also finds "tarifa", "jubilaciones" also finds "jubilación". */
+function singular(token: string): string {
+  if (token.length >= 7 && token.endsWith('es')) return token.slice(0, -2)
+  return token.length >= 5 && token.endsWith('s') ? token.slice(0, -1) : token
+}
+
 /**
  * Levenshtein distance, bounded: returns `max + 1` as soon as every cell in a
  * row exceeds `max`, so a hopeless comparison costs O(max * len) not O(n * m).
@@ -6590,7 +6613,9 @@ function didYouMean(tokens: string[], docs: readonly SearchDoc[]): SearchResult[
  * Tiers are mutually exclusive and descend by specificity: an exact slug match
  * beats an exact title, which beats a title prefix, and so on. A keyword/alias
  * hit adds a flat bonus on top (this is what lets `usd` find the dollar page
- * and `tema` find the theme action). Docs with no textual and no alias signal
+ * and `tema` find the theme action). In a longer query the alias bonus is paid in proportion to the
+ * words the doc covers: one loose keyword out of three used to beat the page about all three
+ * ("tarifas ute 2027" opened the site's advertising rates). Docs with no textual and no alias signal
  * are dropped before the type boost is applied, so the boost re-ranks matches
  * rather than inventing them.
  *
@@ -6601,14 +6626,24 @@ export function scoreDocs(query: string, docs: readonly SearchDoc[]): SearchResu
   if (!raw) return []
   const tokens = tokenize(query)
   const dashed = raw.replace(/ /g, '-')
+  const words = topicWords(tokens)
+  const stems = words.map(singular)
+  const years = tokens.filter(t => YEAR.test(t))
+  // "ur" and "usd" are complete names: they are not the start of "Uruguay" or "USDT".
+  const isAlias = raw.length <= 3 && docs.some(doc => doc.keywords.includes(raw))
+  const opens = (title: string, word: string) =>
+    isAlias ? title.split(/[^a-z0-9$]+/).includes(word) : wordStarts(title, word)
+  // "bpc 2027" is still the BPC page.
+  const bare = years.length ? words.join('-') : dashed
   const hits: SearchResult[] = []
 
   for (const doc of docs) {
     let score = 0
     if (doc._slug === raw || doc._slug === dashed) score = 100
     else if (doc._title === raw) score = 92
-    else if (doc._title.startsWith(raw)) score = 74
-    else if (tokens.every(t => wordStarts(doc._title, t))) score = 56
+    else if (doc._slug === bare) score = 90
+    else if (doc._title.startsWith(raw) && (!isAlias || opens(doc._title, raw))) score = 74
+    else if (words.every(t => opens(doc._title, t))) score = 56
     // "dólar brou": the query names a casa (by its code) and every other word is about its page.
     // The casa's title ("BROU (Banco República)") rarely matches what people type, and without
     // this the pages that only mention it ranked above the one about it.
@@ -6618,11 +6653,16 @@ export function scoreDocs(query: string, docs: readonly SearchDoc[]): SearchResu
       tokens.every(t => doc._hay.includes(t))
     )
       score = 56
-    else if (doc._title.includes(raw)) score = 40
-    else if (tokens.every(t => doc._hay.includes(t))) score = 26
+    else if (!isAlias && doc._title.includes(raw)) score = 40
+    else if (stems.every(t => wordStarts(doc._title, t))) score = 38
+    else if (words.every(t => doc._hay.includes(t))) score = 26
+    else if (stems.every(t => doc._hay.includes(t))) score = 22
 
-    if (tokens.some(t => doc.keywords.includes(t))) score += 30
+    if (tokens.length > 1 && doc.keywords.includes(raw)) score += 12
+    if (words.some(t => doc.keywords.includes(t)))
+      score += Math.round((30 * stems.filter(t => doc._hay.includes(t)).length) / stems.length)
     if (score === 0) continue
+    if (years.some(y => doc._hay.includes(y))) score += 3
 
     hits.push({ doc, score: score + TYPE_BOOST[doc.type] })
   }
