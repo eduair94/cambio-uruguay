@@ -358,6 +358,8 @@ describe('phone links', () => {
   it('builds a +598 tel: href from a formatted number', () => {
     expect(telHref('2712 3456')).toBe('tel:+59827123456')
     expect(telHref('0474 2707')).toBe('tel:+5984742707')
+    expect(telHref('1896 5044')).toBe('tel:18965044')
+    expect(telHref('0800 1234')).toBe('tel:08001234')
   })
 
   it('returns null for a number too short to dial', () => {
