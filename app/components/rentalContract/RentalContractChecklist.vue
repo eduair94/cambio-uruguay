@@ -15,18 +15,15 @@
         />
         <p aria-live="polite">{{ progress }}</p>
       </div>
-      <div class="rent-check__actions">
-        <VBtn
-          color="primary"
-          variant="tonal"
-          :prepend-icon="copied ? 'mdi-check' : 'mdi-content-copy'"
-          :disabled="!pendingText"
-          @click="copy"
-        >
-          {{ copied ? 'Copiada' : 'Copiar lo que falta' }}
-        </VBtn>
-        <VBtn v-if="done" variant="text" @click="list.clear()">Desmarcar todo</VBtn>
-      </div>
+      <VBtn
+        color="primary"
+        variant="tonal"
+        :prepend-icon="copied ? 'mdi-check' : 'mdi-content-copy'"
+        :disabled="!pendingText"
+        @click="copy"
+      >
+        {{ copied ? 'Copiada' : 'Copiar lo que falta' }}
+      </VBtn>
     </div>
 
     <VExpansionPanels v-model="open" multiple>
@@ -62,6 +59,10 @@
       </VExpansionPanel>
     </VExpansionPanels>
 
+    <!-- Under the list: above it, the first tick would push down what the reader is ticking. -->
+    <div v-if="done">
+      <VBtn variant="text" @click="list.clear()">Desmarcar todo</VBtn>
+    </div>
     <p v-if="list.storageFailed.value" class="text-body-2 text-medium-emphasis">
       Este navegador no deja guardar datos (¿modo privado?): las marcas se pierden al cerrar.
     </p>
@@ -113,8 +114,7 @@ async function copy() {
   display: grid;
   gap: var(--cu-space-4);
 }
-.rent-check__bar,
-.rent-check__actions {
+.rent-check__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
