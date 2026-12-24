@@ -496,7 +496,7 @@ useHead(() => ({
 }
 @media (min-width: 600px) {
   .motos-grid {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
     gap: 16px;
   }
 }

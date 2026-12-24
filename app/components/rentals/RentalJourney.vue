@@ -246,7 +246,7 @@ const money = (value: number): string => `$\u00A0${Math.round(value).toLocaleStr
 }
 .link-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   gap: 10px;
   margin: 16px 0 0;
   padding: 0;

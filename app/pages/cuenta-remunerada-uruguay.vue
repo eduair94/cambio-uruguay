@@ -1181,7 +1181,7 @@ function fmtDate(iso: string): string {
 /* Is / is not */
 .split-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 0.9rem;
 }
 .split-box {

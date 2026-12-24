@@ -529,6 +529,11 @@ down stays capped. `app/tests/unit/wideDirectories.test.ts` reads the source.
 or a URL carries `min-width: 0`. Without it the item's min-content floor silently widens the whole
 row past the viewport — the single most common responsive defect in this codebase.
 
+**The Capped Minimum Rule.** The minimum of an `auto-fit`/`auto-fill` column is a floor the browser
+never lowers: `minmax(330px, 1fr)` in a 360px phone, where the container leaves 304, drew every card
+26px past the margin. Always write `minmax(min(100%, 330px), 1fr)`; it is identical wherever the column
+fits. `tests/unit/gridMinimum.test.ts` refuses the bare one.
+
 **The Stack Reads From The Left Rule.** Right alignment belongs to a value that shares its line
 with a label, and to nothing else. The moment the second piece of a row drops below the first — a
 note under a card title, a value under its label, a date under a headline — it starts where the

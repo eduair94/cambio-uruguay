@@ -869,7 +869,7 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
 /* Otras categorías */
 .sibling-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
   gap: 4px 20px;
   margin: 12px 0 0;
   padding: 0;

@@ -838,13 +838,6 @@ const faq = [
 .sueldo-bloque + .sueldo-bloque {
   margin-top: 2.25rem;
 }
-/* ToolShell arma la grilla con `minmax(280px, 1fr)`, y dentro de la tarjeta (pa-5, overflow
-   hidden) una pantalla de 320 px deja ~207 px: la columna de 280 se cortaba a la derecha sin
-   barra de scroll. `min(100%, 280px)` deja achicar la única columna al ancho disponible. El
-   selector repite la clase para ganarle a `.tool-article[data-v] .tool-article-grid`. */
-.tool-article-grid.sueldo-bloque.sueldo-bloque {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-}
 .tool-article-grid.sueldo-bloque > section {
   min-width: 0;
 }

@@ -894,7 +894,7 @@ useHead(() => ({
 }
 .opp-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 12px;
 }
 /* El acento va en el borde COMPLETO, no en un tab lateral: la tarjeta ya trae borde propio y

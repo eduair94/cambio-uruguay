@@ -183,7 +183,7 @@
         </VTable>
       </div>
 
-      <div class="tool-article-grid iva-article-grid">
+      <div class="tool-article-grid">
         <section>
           <h2 class="cu-block-title">Cómo sumarle el IVA a un precio</h2>
           <p>
@@ -387,13 +387,6 @@ const faq = [
 
 .iva-table {
   font-variant-numeric: tabular-nums;
-}
-
-/* ToolShell arma la grilla con `minmax(280px, 1fr)`: a 320 px la columna es más ancha que la
-   tarjeta y el texto queda cortado. `min(280px, 100%)` la deja en una columna del ancho disponible.
-   El !important gana a la regla de ToolShell, que tiene más especificidad. */
-.iva-article-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)) !important;
 }
 
 /* Desde 600 px vuelve a ser una tabla: las cifras no se parten y, si en una pantalla intermedia

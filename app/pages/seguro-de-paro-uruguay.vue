@@ -598,7 +598,7 @@ useHead(() => ({
 }
 .causal-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 1.25rem;
 }
 /* Marcador de lista, no tab de tarjeta: estos ítems no tienen fondo ni borde propio. Y como el

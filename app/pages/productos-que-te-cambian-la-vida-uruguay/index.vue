@@ -585,7 +585,7 @@ useSchemaOrg([
 }
 @media (min-width: 600px) {
   .vida-other {
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   }
 }
 </style>

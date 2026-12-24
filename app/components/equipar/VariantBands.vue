@@ -81,7 +81,7 @@ withDefaults(
 <style scoped>
 .variant-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   gap: 16px;
   margin-top: 18px;
 }

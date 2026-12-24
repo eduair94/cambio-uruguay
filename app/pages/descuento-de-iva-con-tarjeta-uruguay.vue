@@ -418,7 +418,7 @@ useHead(() => ({
 .regimes {
   display: grid;
   gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 .regime__head {
   display: flex;

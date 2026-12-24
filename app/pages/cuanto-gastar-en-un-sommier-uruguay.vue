@@ -739,7 +739,7 @@ useHead(() => ({
 /* Tres números */
 .verdict-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   gap: 16px;
   margin-top: 18px;
 }
@@ -834,7 +834,7 @@ useHead(() => ({
 /* Seguí por acá */
 .related-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 12px 24px;
   margin: 12px 0 0;
   padding: 0;

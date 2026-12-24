@@ -1018,7 +1018,7 @@ useHead(() => ({
 /* Verdict */
 .verdict-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 1.25rem;
 }
 .verdict-h {
@@ -1163,7 +1163,7 @@ useHead(() => ({
 /* Ask */
 .ask-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 1rem;
 }
 .ask-card {

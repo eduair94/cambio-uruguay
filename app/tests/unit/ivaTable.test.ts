@@ -197,8 +197,8 @@ describe('la página', () => {
     expect(PAGE).toMatch(/:deep\(\.v-table__wrapper\)\s*\{\s*overflow: visible/)
   })
 
-  it('la grilla del texto no corta a 320 px', () => {
-    expect(PAGE).toContain('class="tool-article-grid iva-article-grid"')
-    expect(PAGE).toMatch(/minmax\(min\(280px, 100%\), 1fr\)/)
+  // El ancho de esa grilla lo pone ToolShell; que no corte a 320 px lo mide gridMinimum.test.ts.
+  it('el texto usa la grilla común de las herramientas', () => {
+    expect(PAGE).toContain('class="tool-article-grid"')
   })
 })
