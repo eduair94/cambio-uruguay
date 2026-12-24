@@ -62,7 +62,7 @@
           <strong
             ><span>{{ PC_ROLE_LABEL[current] }}</span
             >:</strong
-          >
+          >{{ ' ' }}
           <template v-if="slots[current]">
             <span>{{ slots[current]!.offer.label }}</span> · <span>{{ price }}</span>
           </template>
@@ -180,7 +180,8 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   height: var(--pc-tower-height, 340px);
-  scroll-margin-top: calc(var(--cu-header-offset) + var(--cu-space-3));
+  /* Siempre el alto entero de la barra: aunque ahora esté escondida, vuelve al subir. */
+  scroll-margin-top: calc(var(--cu-header-height) + var(--cu-space-3));
 }
 .pc-tower__stage :deep(canvas) {
   position: absolute;

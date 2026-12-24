@@ -329,9 +329,11 @@ for (const [width, height, theme] of [
       .poll(async () => {
         const drawing = (await tower.boundingBox())!
         const free = width >= 960 ? height : (await panel.boundingBox())!.y
-        return drawing.y >= 0 && drawing.y + drawing.height <= free
+        return drawing.y >= 64 && drawing.y + drawing.height <= free
       })
       .toBe(true)
+    // The end of the smooth scroll, and one frame of the drawing at its new size.
+    await page.waitForTimeout(800)
     await shot(page, `asistente-respuesta-${width}-${theme}`)
     // Closing keeps the conversation, and gives the focus back to the button that opened it.
     await page.keyboard.press('Escape')

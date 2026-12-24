@@ -166,9 +166,8 @@ export function createPcTower(host: HTMLElement, options: PcTowerOptions): PcTow
   }
 
   function place() {
-    const wide = camera.aspect > 1.15
-    // En un lienzo angosto manda el ancho del gabinete.
-    const distance = (wide ? 10.2 : 11.6 / Math.min(1, camera.aspect * 0.98)) * (open ? 1.2 : 1)
+    // A 11,6 entra el alto del gabinete; en un lienzo angosto manda su ancho.
+    const distance = (11.6 / Math.min(1, camera.aspect * 0.98)) * (open ? 1.2 : 1)
     const target = new Vector3(open ? 0.15 : 0, -0.12, open ? 1 : 0.6)
     camera.position.set(
       target.x + distance * Math.sin(yaw) * Math.cos(pitch),
