@@ -34,7 +34,9 @@
 
     24/12/2026, lo mismo en escritorio: el popup medía lo que su contenido, y cuando un aviso de
     Facebook traía sus fotos crecía, se volvía a centrar y movía los botones. Ahora su alto y su
-    ancho son fijos y la tira de miniaturas tiene su lugar desde el principio.
+    ancho son fijos y la tira de miniaturas tiene su lugar desde el principio. El ancho va en `vw`,
+    que cuenta la barra de desplazamiento de la página: en % crecía 15 px cuando esa barra se va,
+    un instante después de abrir.
 
     `persistent` va con el `scrim` apagado: sin velo, para Vuetify todo toque fuera de su caja la
     cierra, también uno dentro de un popup abierto encima que no es hijo suyo. Tocar cualquier parte
@@ -43,7 +45,8 @@
   <VDialog
     :model-value="open"
     :fullscreen="compact || expanded"
-    :max-width="maxWidth"
+    :width="compact || expanded ? undefined : 'calc(100vw - 48px)'"
+    :max-width="compact || expanded ? undefined : deckMode ? 520 : 1280"
     :scrim="!compact"
     :persistent="compact"
     :no-click-animation="compact"
@@ -636,15 +639,6 @@ const emit = defineEmits<{
 
 const { smAndDown } = useDisplay()
 const compact = computed(() => smAndDown.value)
-/**
- * El ancho de escritorio. Con `100vw`, que cuenta la barra de desplazamiento de la página: el ancho
- * de Vuetify (100 % − 48 px) crecía 15 px cuando esa barra se va, un instante después de abrir. Los
- * 68 px son esos 48 más la barra.
- */
-const maxWidth = computed(() => {
-  if (compact.value || expanded.value) return undefined
-  return deckMode.value ? 520 : 'min(1280px, calc(100vw - 68px))'
-})
 const titleId = useId()
 /** La galería maneja sus propias flechas (de foto en foto): ver `onArrow`. */
 const galleryEl = ref<ComponentPublicInstance | null>(null)
