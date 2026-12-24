@@ -828,6 +828,10 @@
         {
           "to": "/licencia-por-maternidad-y-paternidad-uruguay",
           "label": "Licencia por maternidad y paternidad"
+        },
+        {
+          "to": "/uruguay-abraza-asignacion-unificada",
+          "label": "Uruguay Abraza (asignación unificada)"
         }
       ],
       "guides": [

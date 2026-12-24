@@ -30,6 +30,15 @@ import {
 const MAX_DESCRIPTION = 155
 const MAX_TITLE = 60
 
+describe('el plazo máximo', () => {
+  it('no paga más que el año y su prórroga, aunque se carguen más días', () => {
+    const huge = computeSickLeave({ monthlyBase: 60000, certifiedDays: 99999 })
+    expect(huge.paidDays).toBe(730)
+    expect(huge.subsidy).toBe(1400 * 730)
+    expect(computeSickLeave({ monthlyBase: 60000, certifiedDays: 10 }).paidDays).toBe(7)
+  })
+})
+
 describe('las cifras que publica el BPS', () => {
   it('copia el tope de enero de 2026 y su vigencia, sin calcularlo', () => {
     expect(SICK_LEAVE_MONTHLY_CAP).toBe(67754)

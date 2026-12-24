@@ -116,6 +116,9 @@ export const DAYS_PER_MONTH = 30
 export const SICK_LEAVE_MAX_YEARS = 1
 export const SICK_LEAVE_EXTENSION_YEARS = 1
 
+/** Días que se pagan como máximo, con la prórroga (art. 14). */
+export const SICK_LEAVE_MAX_PAID_DAYS = (SICK_LEAVE_MAX_YEARS + SICK_LEAVE_EXTENSION_YEARS) * 365
+
 /** Ventana del art. 15 dentro de la cual se acumulan los tramos de la misma dolencia, en años. */
 export const SICK_LEAVE_ACCUMULATION_WINDOW_YEARS = 4
 
@@ -175,7 +178,7 @@ export function computeSickLeave(input: SickLeaveInput): SickLeaveResult {
 
   const waiting = input.hospitalized ? 0 : SICK_LEAVE_WAITING_DAYS
   const unpaidDays = Math.min(certifiedDays, waiting)
-  const paidDays = Math.max(0, certifiedDays - waiting)
+  const paidDays = Math.min(SICK_LEAVE_MAX_PAID_DAYS, Math.max(0, certifiedDays - waiting))
 
   const daily = round2(monthly / DAYS_PER_MONTH)
   const subsidy = round2(daily * paidDays)

@@ -229,7 +229,8 @@ export const COMPARACION: readonly ComparacionFila[] = Object.freeze([
   {
     key: 'frecuencia',
     label: 'Cada cuánto se paga',
-    contributiva: 'Cada dos meses. El monto se publica por mes, pero el depósito viene bimestral.',
+    contributiva:
+      'Cada dos meses hasta enero de 2027; desde febrero, todos los meses. El monto se publica por mes.',
     equidad: 'Todos los meses.',
   },
   {
@@ -290,7 +291,7 @@ export const ASIGNACION_FAMILIAR_FAQ: readonly AsignacionFamiliarFaq[] = [
     question: '¿Cada cuánto se cobra la asignación familiar?',
     short: 'La contributiva es bimestral; la del Plan de Equidad, mensual',
     answer:
-      'Depende del régimen. BPS define la asignación familiar contributiva como «una prestación económica bimestral»: los montos se publican por mes pero el depósito llega cada dos meses, y por eso mucha gente cree que le pagaron el doble de lo que corresponde. La del Plan de Equidad es «una prestación mensual en dinero» y se cobra todos los meses.',
+      'Depende del régimen. BPS define la asignación familiar contributiva como «una prestación económica bimestral»: los montos se publican por mes pero el depósito llega cada dos meses, y por eso mucha gente cree que le pagaron el doble de lo que corresponde. La del Plan de Equidad es «una prestación mensual en dinero» y se cobra todos los meses. Desde febrero de 2027 el BPS paga todas las asignaciones por mes, también la contributiva.',
   },
   {
     question: '¿Hasta qué edad se cobra?',

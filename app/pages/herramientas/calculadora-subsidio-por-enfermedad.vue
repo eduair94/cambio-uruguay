@@ -26,6 +26,7 @@
             v-model.number="certifiedDays"
             type="number"
             min="1"
+            :max="maxPaidDays"
             label="Días certificados"
             variant="outlined"
             density="comfortable"
@@ -109,6 +110,18 @@
         Tu base pasa el tope: el BPS no te paga el {{ ratePct }} sino el tope de
         {{ formatUYU(cap) }} por mes. El {{ ratePct }} empieza a recortarse arriba de
         {{ formatUYU(capBitesAt) }} nominales.
+      </VAlert>
+
+      <VAlert
+        v-if="result.paidDays >= maxPaidDays"
+        type="info"
+        variant="tonal"
+        density="comfortable"
+        class="mt-4"
+        icon="mdi-calendar-end"
+      >
+        El BPS paga hasta un año, y uno más si el Directorio aprueba la prórroga: la cuenta se corta
+        en {{ maxPaidDays }} días.
       </VAlert>
 
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
@@ -199,6 +212,7 @@ import {
   SICK_LEAVE_CAP_SINCE,
   SICK_LEAVE_EXTENSION_YEARS,
   SICK_LEAVE_LEY_18725_MAX_BPC,
+  SICK_LEAVE_MAX_PAID_DAYS,
   SICK_LEAVE_MAX_YEARS,
   SICK_LEAVE_MONTHLY_CAP,
   SICK_LEAVE_RATE,
@@ -234,6 +248,7 @@ const capBpc = capInBpc(URUGUAY.bpc).toLocaleString('es-UY', { maximumFractionDi
 const waitingDays = SICK_LEAVE_WAITING_DAYS
 const daysPerMonth = DAYS_PER_MONTH
 const averageWindow = SICK_LEAVE_AVERAGE_WINDOW_DAYS
+const maxPaidDays = SICK_LEAVE_MAX_PAID_DAYS
 const maxYears = SICK_LEAVE_MAX_YEARS
 const extensionYears = SICK_LEAVE_EXTENSION_YEARS
 const accumulationWindow = SICK_LEAVE_ACCUMULATION_WINDOW_YEARS

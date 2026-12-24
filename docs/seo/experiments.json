@@ -5760,6 +5760,22 @@
         "contrato de alquiler sin garantia"
       ],
       "hypothesis": "Página nueva que reemplaza a la guía /guias/que-revisar-antes-de-firmar-alquiler, un texto genérico sin una sola fuente que queda consolidada acá (canónica, noindex y fuera del sitemap). Contesta lo que el resto no dice: el art. 1827 del Código Civil presume buen estado si el contrato no describe la casa, el 1797 da por aceptado lo que no exigiste antes de entrar, y las cláusulas que son nulas dependen de cuál de los tres regímenes te toca. Suma una lista para marcar durante la visita. Se espera ganar clics propios en 'contrato de alquiler' y 'contrato de arrendamiento', donde el sitio no tenía página."
+    },
+    {
+      "id": "uruguay-abraza-asignacion-unificada-pagina-nueva",
+      "shippedOn": "2026-12-24",
+      "routes": [
+        "/uruguay-abraza-asignacion-unificada"
+      ],
+      "queries": [
+        "uruguay abraza",
+        "asignacion familiar 2027",
+        "asignacion unificada",
+        "asignacion unica infancia uruguay",
+        "tarjeta uruguay abraza",
+        "bono crianza 2027"
+      ],
+      "hypothesis": "Pagina nueva. Desde el 1/1/2027 la Ley 20.531 (arts. 222 a 237) reemplaza por etapas la asignacion familiar, la Tarjeta Uruguay Social y el Bono Crianza por una sola prestacion, y el sitio no la nombraba en ninguna pagina. IMPO publica la tabla de montos como imagen, asi que ningun texto oficial del BPS dice cuanto paga cada tramo: la pagina la transcribe del Diario Oficial y separa quien pasa solo de quien tiene que anotarse. Es una cifra del anio nuevo que se busca entre diciembre y marzo. Se espera que aparezca en primera pagina para 'uruguay abraza' y 'asignacion familiar 2027' durante enero y febrero."
     }
   ]
 }

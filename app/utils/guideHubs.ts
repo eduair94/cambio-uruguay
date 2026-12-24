@@ -945,6 +945,11 @@ export const guideHubs: readonly GuideHub[] = [
         description: 'Cuántos días corresponden y quién los paga.',
         to: '/licencia-por-maternidad-y-paternidad-uruguay',
       },
+      {
+        label: 'Uruguay Abraza (asignación unificada)',
+        description: 'Quién la cobra desde 2027, cuánto paga y cuándo.',
+        to: '/uruguay-abraza-asignacion-unificada',
+      },
     ],
     relatedHubs: ['herencias-y-sucesiones-uruguay', 'finanzas-personales-y-jubilacion-uruguay'],
   },

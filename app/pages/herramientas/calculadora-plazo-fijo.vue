@@ -128,8 +128,8 @@
          dice cuándo se consultaron y nunca las presenta como una cotización que se mueve sola. -->
     <VCard variant="flat" class="ref-panel mt-6 pa-4 pa-sm-5">
       <h2 class="cu-block-title ref-title">
-        Qué paga cada banco por un plazo fijo en {{ money.name }} a {{ months || 0 }}
-        {{ (months || 0) === 1 ? 'mes' : 'meses' }}
+        Qué paga cada banco por un plazo fijo en {{ money.name }} a {{ nonNegative(months) }}
+        {{ nonNegative(months) === 1 ? 'mes' : 'meses' }}
       </h2>
       <p class="ref-intro">
         Para <strong>{{ amountText }}</strong> a unos {{ days }} días: la tasa que cada banco
@@ -520,7 +520,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { compoundInterest } from '~/utils/calculators'
+import { nonNegative, compoundInterest } from '~/utils/calculators'
 import { formatIsoDay, formatNumber, formatUSD, formatUYU } from '~/utils/format'
 import {
   BCU_DEPOSIT_RATES,
@@ -583,15 +583,15 @@ const MONEY: Record<
 }
 
 const money = computed(() => MONEY[currency.value])
-const days = computed(() => daysForMonths(months.value || 0))
+const days = computed(() => daysForMonths(nonNegative(months.value)))
 const marketSeries = computed(() => BCU_DEPOSIT_RATES.series[currency.value])
 const brouSeries = computed(() => BROU_DEPOSIT_BOARD.series[currency.value])
-const marketBucket = computed(() => marketBucketFor(currency.value, months.value || 0))
+const marketBucket = computed(() => marketBucketFor(currency.value, nonNegative(months.value)))
 // `null` tiene dos causas distintas y el template las separa: no hay tramo publicado para ese
 // plazo, o el tramo existe y el BCU informa "sin operaciones".
 const marketRate = computed(() => marketBucket.value?.personaFisica ?? null)
 const marketTotal = computed(() => marketBucket.value?.totalSistema ?? null)
-const brouTranche = computed(() => brouTrancheFor(currency.value, months.value || 0))
+const brouTranche = computed(() => brouTrancheFor(currency.value, nonNegative(months.value)))
 const plazoValido = computed(() => days.value > 0)
 /** El último tramo que el BCU abre en esta moneda, para no hardcodear "181 a 366 días". */
 const ultimoTramoBcu = computed(() => marketSeries.value.buckets.at(-1)?.label ?? '')
@@ -599,10 +599,14 @@ const ultimoTramoBcu = computed(() => marketSeries.value.buckets.at(-1)?.label ?
  * Lo que publica cada banco para el depósito de los campos: moneda, plazo y capital. La fila es
  * la del tramo de monto del visitante, nunca la mejor del banco (utils/plazoFijoBancos.ts).
  */
-const banks = computed(() => comparePlazoFijo(currency.value, days.value, principal.value || 0))
+const banks = computed(() =>
+  comparePlazoFijo(currency.value, days.value, nonNegative(principal.value))
+)
 const reviewedText = readOnText(PLAZO_FIJO_BANCOS_REVIEWED)
 /** El capital sin centavos: en la frase del panel, "$ 100.000,00" es ruido. */
-const amountText = computed(() => `${money.value.prefix} ${formatNumber(principal.value || 0, 0)}`)
+const amountText = computed(
+  () => `${money.value.prefix} ${formatNumber(nonNegative(principal.value), 0)}`
+)
 /** "Santander, BTG Pactual (ex HSBC), Bandes ni BHU", leído de la lista y no escrito a mano. */
 const excludedNames = (() => {
   const names = PLAZO_FIJO_BANCOS_FUERA.map(b => b.name)
@@ -695,14 +699,16 @@ const vigenciasText = vigencias.map(v => `${v.label} ${v.date}`).join(' · ')
 
 const r = computed(() =>
   compoundInterest(
-    principal.value || 0,
-    ratePct.value || 0,
-    (months.value || 0) / 12,
+    nonNegative(principal.value),
+    nonNegative(ratePct.value),
+    nonNegative(months.value) / 12,
     timesPerYear.value || 1
   )
 )
 
-const net = computed(() => netOfIrpf(ratePct.value || 0, currency.value, months.value || 0))
+const net = computed(() =>
+  netOfIrpf(nonNegative(ratePct.value), currency.value, nonNegative(months.value))
+)
 const netInterest = computed(() => r.value.interest * (1 - net.value.taxPct / 100))
 
 const freqLabel = computed(

@@ -114,7 +114,6 @@ const sinEnlaceDeContexto = medibles
  */
 const GUIAS_SIN_ENLACE = [
   'acoso-laboral-uruguay',
-  'asignacion-familiar-doble-uruguay',
   'billete-cable-transferencia',
   'cambiar-monedas-poco-comunes-uruguay',
   'casas-de-cambio-vs-bancos',
@@ -140,7 +139,7 @@ const GUIAS_SIN_ENLACE = [
 ]
 
 /** Igual a la lista, a propósito: la holgura de un trinquete absorbe en silencio la página nueva. */
-const GUIAS_DEUDA_MAXIMA = 25
+const GUIAS_DEUDA_MAXIMA = 23
 
 /**
  * Cuántas guías mide este pozo. Si el lector dejara de ver el catálogo —o alguien cambiara la forma

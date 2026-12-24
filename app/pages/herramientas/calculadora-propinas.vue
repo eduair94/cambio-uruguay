@@ -94,7 +94,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { round } from '~/utils/calculators'
+import { nonNegative, round } from '~/utils/calculators'
 import { formatUYU } from '~/utils/format'
 
 const localePath = useLocalePath()
@@ -102,8 +102,8 @@ const bill = ref(2000)
 const tipPct = ref(10)
 const people = ref(2)
 
-const tip = computed(() => round(((bill.value || 0) * (tipPct.value || 0)) / 100))
-const total = computed(() => round((bill.value || 0) + tip.value))
+const tip = computed(() => round((nonNegative(bill.value) * nonNegative(tipPct.value)) / 100))
+const total = computed(() => round(nonNegative(bill.value) + tip.value))
 const perPerson = computed(() => round(total.value / Math.max(people.value || 1, 1)))
 
 const faq = [

@@ -701,6 +701,8 @@ export const CONTENIDO_PATHS = new Set([
   "/hacer-curriculum-uruguay",
   // 2026-12-24: página nueva, clasificada en el mismo commit que la publica.
   "/contrato-de-alquiler-uruguay",
+  // 2026-12-24: página nueva, clasificada en el mismo commit que la publica.
+  "/uruguay-abraza-asignacion-unificada",
 ]);
 
 export function tierOf(bucket: string): Tier {
