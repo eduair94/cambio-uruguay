@@ -58,13 +58,18 @@ export const BCU_NOT_PUBLISHED =
 export const EQUIFAX_FAQ_URL = 'https://www.equifax.uy/personas/preguntas-frecuentes/'
 export const EQUIFAX_PERSONAS_URL = 'https://www.clearing.com.uy/personas/'
 
-/** Cómo pedir el informe gratis, con las palabras de la FAQ de Equifax. */
+/**
+ * Cómo pedir el informe gratis («Derecho de Acceso»). Hasta setiembre de 2026 la vía era un
+ * teléfono (2628 1515); el 24 de diciembre la ficha de clearing.com.uy ya decía «a través de
+ * nuestra web» y la de equifax.uy, por WhatsApp. El teléfono sólo quedó para corregir datos.
+ */
 export const EQUIFAX_FREE_ACCESS = Object.freeze({
-  phone: '2628 1515',
-  option: 'interno 1, opción 2',
-  hours: 'de lunes a viernes de 9:00 a 17:30',
-  delivery: 'llega por mail en 5 días hábiles',
+  url: 'https://www.clearing.com.uy/personas/ficha-producto/28/derecho-de-acceso',
+  whatsapp: '094 094 860',
+  identity: 'respondés unas preguntas para acreditar tu identidad',
   cadence: 'una vez cada 6 meses',
+  /** Día en que se leyeron las dos fichas; los precios de abajo llevan `CLEARING_REVIEWED`. */
+  reviewed: '2026-12-24',
 })
 
 export interface EquifaxProduct {
@@ -193,7 +198,7 @@ export function clearingFaq(): FaqItem[] {
       id: 'como-lo-veo',
       question: '¿Cómo sé si estoy en el clearing y cuánto cuesta el informe?',
       answer:
-        'Gratis: llamá al 2628 1515, interno 1, opción 2, de lunes a viernes de 9:00 a 17:30, y el informe llega por mail en 5 días hábiles, una vez cada 6 meses (Ley 18.331, art. 14). Online en clearing.com.uy cuesta $ 540 (MiClearing) o $ 740 y $ 990 (Huella Financiera por 3 o 6 meses); las Alertas MiClearing son gratuitas. Tu calificación en el Banco Central se consulta gratis en consultadeuda.bcu.gub.uy. Precios vistos el 22 de setiembre de 2026.',
+        'Gratis, una vez cada 6 meses (Ley 18.331, art. 14): entrá a clearing.com.uy, elegí «Derecho de Acceso» y respondé unas preguntas para acreditar tu identidad; Equifax también lo da por WhatsApp al 094 094 860. Si querés consultarlo más seguido, el informe pago cuesta $ 540 (MiClearing) o $ 740 y $ 990 (Huella Financiera por 3 o 6 meses); las Alertas MiClearing son gratuitas. Tu calificación en el Banco Central se consulta gratis en consultadeuda.bcu.gub.uy. Visto el 24 de diciembre de 2026.',
     },
     {
       id: 'clearing-vs-bcu',

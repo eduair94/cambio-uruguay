@@ -27,6 +27,8 @@
       publica Antel, con el documento al lado, y marcado lo que no publica.
     </p>
 
+    <OwnVideoHook page="/que-pasa-si-no-pago-antel" class="mb-6" />
+
     <RelatedInline class="mb-6" />
 
     <!-- La secuencia primero: es la pregunta. -->

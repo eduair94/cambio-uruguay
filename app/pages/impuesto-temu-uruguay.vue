@@ -21,6 +21,8 @@
       cupo anual.
     </p>
 
+    <OwnVideoHook page="/impuesto-temu-uruguay" class="mb-6" />
+
     <VAlert type="info" variant="tonal" class="mb-6 on-dark" density="comfortable">
       <p class="text-body-2 mb-0">
         El caso que más sorprende es el paquete barato: una compra de

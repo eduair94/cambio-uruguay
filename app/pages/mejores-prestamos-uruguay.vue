@@ -377,9 +377,16 @@
           <VCol cols="12" md="6">
             <p class="check-title">Clearing de Informes (Equifax)</p>
             <p class="text-body-2 mb-2">
-              Gratis una vez cada seis meses: es un derecho del artículo 14 de la Ley 18.331. El
-              único canal gratuito es el teléfono <strong>2628 1515</strong>, interno 1, opción 2,
-              de lunes a viernes. Lo mandan por mail dentro de los cinco días hábiles.
+              Gratis una vez cada seis meses: es un derecho del artículo 14 de la Ley 18.331. Se
+              pide en
+              <a
+                :href="EQUIFAX_FREE_ACCESS.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="loantier-link"
+                >clearing.com.uy, «Derecho de Acceso»</a
+              >, o por WhatsApp al <strong>{{ EQUIFAX_FREE_ACCESS.whatsapp }}</strong
+              >, respondiendo unas preguntas para acreditar tu identidad.
             </p>
             <p class="text-caption text-medium-emphasis mb-0">
               Si un dato está mal, el artículo 15 te da la rectificación sin cargo en cinco días
@@ -738,6 +745,7 @@ import {
   type LoanTierId,
   type LoanTierSnapshot,
 } from '~/utils/loanTierlist'
+import { EQUIFAX_FREE_ACCESS } from '~/utils/salirDelClearing'
 import { monoStyle, monogram, readableOn } from '~/utils/brandColors'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { BCU_CAPS, BCU_IN_FORCE_SINCE, type BcuCapRow } from '~/utils/cashAdvance'
@@ -1150,7 +1158,7 @@ const FAQ = computed<FaqItem[]>(() => [
     id: 'consultar-gratis',
     question: '¿Cómo consulto gratis si estoy en el clearing?',
     answer:
-      'Son dos consultas distintas y las dos son gratuitas. La Central de Riesgos del BCU se consulta en línea en consultadeuda.bcu.gub.uy, sin costo, sin límite de veces y con respuesta inmediata: solo hay que crear una cuenta con tu correo. El Clearing de Informes de Equifax es gratis una vez cada seis meses por el artículo 14 de la Ley 18.331, y el único canal gratuito es el teléfono 2628 1515, interno 1, opción 2, de lunes a viernes: te lo mandan por mail dentro de los cinco días hábiles. Si un dato está mal, el artículo 15 te da derecho a pedir la rectificación sin cargo, con cinco días hábiles de plazo para corregirlo — y mientras el reclamo está en curso, quien te consulte debe ver que ese dato está en revisión.',
+      'Son dos consultas distintas y las dos son gratuitas. La Central de Riesgos del BCU se consulta en línea en consultadeuda.bcu.gub.uy, sin costo, sin límite de veces y con respuesta inmediata: solo hay que crear una cuenta con tu correo. El Clearing de Informes de Equifax es gratis una vez cada seis meses por el artículo 14 de la Ley 18.331, y se pide en clearing.com.uy, en «Derecho de Acceso», o por WhatsApp al 094 094 860: respondés unas preguntas para acreditar tu identidad. Si un dato está mal, el artículo 15 te da derecho a pedir la rectificación sin cargo, con cinco días hábiles de plazo para corregirlo — y mientras el reclamo está en curso, quien te consulte debe ver que ese dato está en revisión.',
   },
   {
     id: 'categorias-bcu',

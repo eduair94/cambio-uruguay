@@ -5,6 +5,7 @@
       Marcá tus tarjetas y mirá en el mapa qué comercios te dan descuento. Podés sumar todas las que
       quieras: se combinan en un solo mapa.
     </p>
+    <div class="mb-2"><OwnVideoLink page="/descuentos-con-tarjeta-uruguay" /></div>
     <!-- La respuesta a "¿qué tarjeta tiene más descuentos?" antes del mapa, contada de la lectura
          del catálogo que esta página ya pide en el servidor (utils/bankosHub.ts), en una tira de
          cifras y no en un párrafo. Sólo un ancla interna: la barra de familia es la que enlaza a

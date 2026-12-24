@@ -70,6 +70,16 @@ describe('the registry of the channel’s own videos', () => {
     }
   })
 
+  it('shows a scheduled video only from a day after its publication', () => {
+    // El día de la publicación el video es privado hasta su hora: un cuadro roto en la página.
+    for (const v of OWN_VIDEOS) {
+      if (!v.from) continue
+      expect(v.from, v.videoId).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      expect(v.from > v.publishedAt, `${v.videoId}: se muestra antes de ser público`).toBe(true)
+      if (v.until) expect(v.from <= v.until, `${v.videoId}: nunca se muestra`).toBe(true)
+    }
+  })
+
   it('shows one video per page: a newer one replaces its row', () => {
     const pages = OWN_VIDEOS.map(v => v.page)
     expect(new Set(pages).size).toBe(pages.length)
@@ -111,6 +121,14 @@ describe('which video shows when', () => {
     expect(isCurrent(video, '2027-02-01')).toBe(false)
   })
 
+  it('waits for the first day of a scheduled video', () => {
+    const scheduled = { from: '2026-12-27', until: '2027-01-31' }
+    expect(isCurrent(scheduled, '2026-12-26')).toBe(false)
+    expect(isCurrent(scheduled, '2026-12-27')).toBe(true)
+    expect(isCurrent(scheduled, '2027-02-01')).toBe(false)
+    expect(isCurrent(scheduled, '')).toBe(true)
+  })
+
   it('never hides a video without `until`, nor on an unreadable day', () => {
     expect(isCurrent({}, '2031-01-01')).toBe(true)
     expect(isCurrent(video, '')).toBe(true)
@@ -134,7 +152,7 @@ describe('which video shows when', () => {
   it('lists the current ones newest first, with the site’s own presentation last', () => {
     const day = OWN_VIDEOS.map(v => v.publishedAt).sort()[0]!
     const listed = currentOwnVideos(day)
-    expect(listed).toHaveLength(OWN_VIDEOS.length)
+    expect(listed).toHaveLength(OWN_VIDEOS.filter(v => !v.from || v.from <= day).length)
     expect(listed.at(-1)?.page).toBe(ABOUT_PAGE)
     const dates = listed.filter(v => v.page !== ABOUT_PAGE).map(v => v.publishedAt)
     expect(dates).toEqual([...dates].sort().reverse())

@@ -20,6 +20,9 @@
 //   - `until` es el último día en que el video sigue siendo cierto. Un video es una foto: si
 //     resume una cifra provisoria (la proyección de un aumento) o una ventana (el descuento de
 //     enero), deja de mostrarse solo al día siguiente. Sin `until` vale hasta que alguien lo saque.
+//   - `from` es el primer día en que se muestra. Un video programado es privado hasta su hora, y un
+//     reproductor de un video privado es un cuadro roto: va el día SIGUIENTE al de publicación, así
+//     una tanda entera entra en un solo cambio y cada video aparece solo en su página.
 //   - Un video reemplazado por otro (misma página) se borra de acá: el viejo queda privado en
 //     YouTube y un reproductor de un video privado es un cuadro roto.
 //
@@ -48,6 +51,8 @@ export interface OwnVideo {
   summary: string
   /** Cómo se llama el enlace a su página desde un listado («Leer la guía completa»). */
   readLabel: string
+  /** Primer día (YYYY-MM-DD) en que se muestra: el siguiente a una publicación programada. */
+  from?: string
   /** Último día (YYYY-MM-DD) en que el video sigue siendo cierto. */
   until?: string
 }
@@ -163,6 +168,18 @@ export const OWN_VIDEOS: readonly OwnVideo[] = Object.freeze([
     readLabel: 'Ver la lista para la visita',
   },
   {
+    videoId: 'a6oyHfQSS_8',
+    title: 'Impuesto Temu en Uruguay: el IVA mínimo es de US$ 20 por envío',
+    publishedAt: '2026-12-24',
+    seconds: 33,
+    page: '/impuesto-temu-uruguay',
+    hook: 'Compraste algo de US$ 30. ¿Cuánto pagás de IVA?',
+    summary:
+      'Por qué un paquete barato paga lo mismo que uno más caro y qué cambia al juntar todo en un solo pedido.',
+    readLabel: 'Ver cuánto paga tu compra',
+    from: '2026-12-25',
+  },
+  {
     videoId: 'U6npyoHL35g',
     title: 'Cambio Uruguay: el dólar y tu plata, en claro',
     publishedAt: '2026-12-18',
@@ -178,9 +195,9 @@ export const OWN_VIDEOS: readonly OwnVideo[] = Object.freeze([
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 
 /** ¿Se muestra el día `today` (YYYY-MM-DD)? Un `today` ilegible no esconde nada. */
-export function isCurrent(video: Pick<OwnVideo, 'until'>, today: string): boolean {
-  if (!video.until || !ISO_DAY.test(today)) return true
-  return today <= video.until
+export function isCurrent(video: Pick<OwnVideo, 'from' | 'until'>, today: string): boolean {
+  if (!ISO_DAY.test(today)) return true
+  return (!video.from || today >= video.from) && (!video.until || today <= video.until)
 }
 
 /** El video vigente de una ruta (sin locale); el más nuevo si hubiera dos. */

@@ -22,6 +22,8 @@
       </div>
     </VCard>
 
+    <OwnVideoHook page="/salir-del-clearing" class="mb-5" />
+
     <!-- The core confusion -->
     <h2 class="cu-block-title mb-1">Primero: no es un solo registro</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
@@ -133,8 +135,8 @@
         <h2 class="cu-block-title mb-0">Paso 1: mirá tu situación real (gratis)</h2>
       </div>
       <p class="text-body-2 mb-4">
-        No pagues por “consultar tu clearing”. Podés verlo sin gastar un peso: el BCU online y
-        Equifax por teléfono.
+        No pagues por “consultar tu clearing”. Podés verlo sin gastar un peso: el BCU y Equifax, los
+        dos en línea.
       </p>
       <VRow>
         <VCol cols="12" sm="6">
@@ -173,10 +175,11 @@
       <VDivider class="my-4" />
       <h3 class="text-subtitle-1 font-weight-bold mb-1">El informe de Equifax: gratis o pago</h3>
       <p class="text-body-2 mb-3">
-        Gratis, por teléfono: llamá al <strong>{{ EQUIFAX_FREE_ACCESS.phone }}</strong
-        >, {{ EQUIFAX_FREE_ACCESS.option }}, {{ EQUIFAX_FREE_ACCESS.hours }}; el informe
-        {{ EQUIFAX_FREE_ACCESS.delivery }}, {{ EQUIFAX_FREE_ACCESS.cadence }} (es el derecho de
-        acceso de la Ley 18.331). Si lo querés al momento, se paga:
+        Gratis, {{ EQUIFAX_FREE_ACCESS.cadence }}, en la página «Derecho de Acceso» del sitio de
+        <a :href="EQUIFAX_FREE_ACCESS.url" target="_blank" rel="noopener noreferrer">Equifax</a>:
+        {{ EQUIFAX_FREE_ACCESS.identity }}. También por WhatsApp al
+        <strong>{{ EQUIFAX_FREE_ACCESS.whatsapp }}</strong> (es el derecho de acceso de la Ley
+        18.331). Para consultarlo más seguido hay productos pagos:
       </p>
       <VTable class="cu-mobile-cards" density="compact">
         <thead>
@@ -197,11 +200,12 @@
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Las Alertas MiClearing avisan por mail de {{ EQUIFAX_ALERT_EVENTS.join(', ') }}; las
         denuncias de cédula hechas en cualquier seccional llegan solas a Equifax por convenio con el
-        Ministerio del Interior. Precios y teléfono vistos en clearing.com.uy (la web de
+        Ministerio del Interior. Precios vistos en clearing.com.uy (la web de
         <a :href="EQUIFAX_PERSONAS_URL" target="_blank" rel="noopener noreferrer">Equifax</a>) y en
         su
         <a :href="EQUIFAX_FAQ_URL" target="_blank" rel="noopener noreferrer">FAQ de Equifax</a>
-        el {{ fmtDate(CLEARING_REVIEWED) }}.
+        el {{ fmtDate(CLEARING_REVIEWED) }}; la vía gratuita, el
+        {{ fmtDate(EQUIFAX_FREE_ACCESS.reviewed) }}.
       </p>
     </VCard>
 
