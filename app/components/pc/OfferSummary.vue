@@ -21,9 +21,10 @@
         <span data-notranslate>{{ seller }}</span>
       </p>
       <p v-if="facts.length" class="pc-offer__meta">
-        <template v-for="(fact, index) in facts" :key="fact"
-          >{{ index ? ' · ' : '' }}<span>{{ fact }}</span></template
-        >
+        <template v-for="(fact, index) in facts" :key="fact">
+          {{ index ? '·' : '' }}
+          <span>{{ fact }}</span>
+        </template>
       </p>
       <p v-if="offer.score" class="pc-offer__meta">Rendimiento {{ offer.score }} de 100</p>
       <p
