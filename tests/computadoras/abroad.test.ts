@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { ABROAD_KEEP_DAYS, abroadAlive, abroadDue, abroadQuery, abroadTargets, mergeAbroad, readAbroadResults } from "../../classes/computadoras/abroad";
+import { ABROAD_KEEP_DAYS, abroadAlive, abroadDue, abroadQuery, abroadTargets, credibleAbroad, mergeAbroad, readAbroadResults } from "../../classes/computadoras/abroad";
 import type { AbroadPrice, BuildGrid, PartOffer } from "../../classes/computadoras/types";
 
 const ROOT = path.join(__dirname, "..", "..");
@@ -55,6 +55,11 @@ describe("lo que se lee de Amazon y de eBay", () => {
   it("un lote, uno para repuestos y una memoria de notebook no son la pieza", () => {
     expect(readAbroadResults([ebay("Lot 2 Mix Intel Core I5-12400f 2.50ghz Srl4w Cpu Processor", 90), ebay("Intel Core i5-12400f for parts not working", 20), ebay("Lots of Intel i5-12400f", 30)], "google", DAY, labels)).toEqual([]);
     expect(readAbroadResults([amazon("A-Tech DDR4 RAM 16GB 3200MHz PC4-25600 SODIMM Laptop Memory", 114), amazon("Crucial 16GB DDR4 Laptop Memory", 90)], "amazon", DAY, labels)).toEqual([]);
+  });
+
+  it("el repuesto que se titula «With… RTX 3060» no es la placa", () => {
+    const fan = "With Gigabyte Geforce Rtx 3060/3050 Oc Low Profile 8g Graphics Card,";
+    expect(readAbroadResults([ebay(fan, 41), ebay(fan, 46), ebay(fan, 48)], "google", DAY, labels)).toEqual([]);
   });
 
   it("los ventiladores que trae una placa no la descartan, y lo reacondicionado es usado", () => {
@@ -115,6 +120,17 @@ describe("lo guardado", () => {
     expect(mergeAbroad([row({ usd: 90 })], [row({ n: 2 })], NOW)[0]!.usd).toBe(90);
     const old = new Date(NOW.getTime() - (ABROAD_KEEP_DAYS + 1) * 86_400_000).toISOString().slice(0, 10);
     expect(mergeAbroad([row({ day: old })], [], NOW)).toEqual([]);
+  });
+});
+
+describe("contra lo que cuesta acá", () => {
+  const price = (slug: string, usd: number): AbroadPrice => ({ slug, usd }) as AbroadPrice;
+  const local = (slug: string, priceUsd: number, extra = {}) => ({ slugs: [slug], priceUsd, credible: true, currencyInferred: false, ...extra });
+
+  it("una fracción de lo más barato de acá no es la pieza; lo barato de verdad y lo que acá no hay, quedan", () => {
+    const offers = [local("gpu:rtx-5060", 650), local("gpu:rtx-5060", 494), local("gpu:rtx-5060", 60, { credible: false }), local("cpu:i7-12700", 445)];
+    const prices = [price("gpu:rtx-5060", 41), price("gpu:rtx-5060", 540), price("cpu:i7-12700", 165), price("cpu:ryzen-5-1600", 94)];
+    expect(credibleAbroad(prices, offers).map((row) => row.usd)).toEqual([540, 165, 94]);
   });
 });
 

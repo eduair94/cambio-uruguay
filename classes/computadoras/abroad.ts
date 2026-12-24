@@ -30,9 +30,11 @@ const PENDING_HOURS = 48;
 /** Muy por debajo del resto de su grupo no es una oferta: es otra cosa con el mismo nombre. */
 const CREDIBLE_SHARE = 0.55;
 const MIN_OFFERS = 2;
+/** Menos que esta parte de lo más barato de acá no es el modelo: es su ventilador o su caja, y todo el grupo miente a la vez. */
+const LOCAL_FLOOR_SHARE = 0.3;
 
 /** Lo que un título en inglés dice cuando no es la pieza sola, entera y de escritorio. */
-const NOT_THE_PART = /\b(?:lots?(?: of)?|for parts|parts only|not working|as is|no core|broken|barebones?|combo|bundle|laptop|notebook|sodimm|so dimm|macbook|imac|mac mini|server|ecc|rdimm|lrdimm|gaming (?:pc|system|desktop)|prebuilt|fan|cooler only|heatsink|bracket|backplate|enclosure|adapter|docking|waterblock|water block|empty box|box only|cable)\b/;
+const NOT_THE_PART = /\b(?:lots?(?: of)?|for parts|parts only|not working|as is|no core|broken|barebones?|combo|bundle|laptop|notebook|sodimm|so dimm|macbook|imac|mac mini|server|ecc|rdimm|lrdimm|gaming (?:pc|system|desktop)|prebuilt|fan|cooler only|heatsink|bracket|backplate|enclosure|adapter|docking|waterblock|water block|empty box|box only|cable)\b|^(?:with|for|fits?|compatible)\b/;
 /** «with Wraith Stealth Cooler», «dual fan»: nombran lo que trae, no son otra cosa. */
 const COMES_WITH = /\b(?:with|w|incl\w*|dual|triple|twin|single|\d)[\s-]+(?:[\w-]+\s+){0,3}(?:fans?|cooler|heatsink)\b/g;
 const SECOND_HAND = /\b(?:used|renewed|refurbished|refurb|pre-?owned|open box|pulled?|tested)\b/;
@@ -173,6 +175,16 @@ export function readAbroadResults(items: readonly RawResult[], source: AbroadTas
     });
   }
   return out;
+}
+
+/** Saca lo que cuesta allá una fracción de lo más barato que se consigue acá del mismo modelo, en cualquier estado. */
+export function credibleAbroad(prices: readonly AbroadPrice[], offers: ReadonlyArray<Pick<PartOffer, "slugs" | "priceUsd" | "credible" | "currencyInferred">>): AbroadPrice[] {
+  const cheapest = new Map<string, number>();
+  for (const offer of offers) {
+    if (!offer.credible || offer.currencyInferred) continue;
+    for (const slug of offer.slugs) cheapest.set(slug, Math.min(cheapest.get(slug) ?? Infinity, offer.priceUsd));
+  }
+  return prices.filter((price) => price.usd >= (cheapest.get(price.slug) ?? 0) * LOCAL_FLOOR_SHARE);
 }
 
 /** Lo nuevo pisa lo guardado de la misma clave si es de un día posterior o tiene más muestra; lo vencido sale. */
