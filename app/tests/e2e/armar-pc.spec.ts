@@ -297,6 +297,7 @@ test('the reader decides on used parts, the shop and the allowance left', async 
   await page.getByRole('option', { name: '3', exact: true }).click()
   await expect(page).toHaveURL(/envios=3/)
   await expect(page.getByTestId('pc-import-steps')).toContainText('Sin franquicia, paga')
+  await expect(page.getByTestId('pc-import-steps')).toContainText('Ya no te quedan envíos')
   await shotPanel(page, 'traer-sin-cupo-1440-dark')
 })
 

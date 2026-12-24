@@ -74,10 +74,14 @@
         topes son los mismos.
       </template>
       <template v-else>
-        <span>Después de esto te quedan</span>{{ ' ' }}
-        <strong>{{ left.shipments === 1 ? '1 envío' : `${left.shipments} envíos` }}</strong
-        >{{ ' ' }} <span>y</span> <strong>{{ computerUsd(left.usd) }}</strong
-        >. <span>El cupo empieza de nuevo el 1 de enero.</span>{{ ' ' }}
+        <template v-if="left.shipments">
+          <span>Después de esto te quedan</span>{{ ' ' }}
+          <strong>{{ left.shipments === 1 ? '1 envío' : `${left.shipments} envíos` }}</strong
+          >{{ ' ' }} <span>y</span> <strong>{{ computerUsd(left.usd) }}</strong
+          >.
+        </template>
+        <span v-else>Ya no te quedan envíos con franquicia este año.</span>{{ ' ' }}
+        <span>El cupo empieza de nuevo el 1 de enero.</span>{{ ' ' }}
         <span>Cuenta el día en que la Aduana libera el paquete, no el de la compra.</span>{{ ' ' }}
         <span v-if="anyPenalty">
           Si podés esperar, hacé que la compra sin franquicia llegue en enero.
