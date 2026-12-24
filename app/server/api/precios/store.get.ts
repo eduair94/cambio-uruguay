@@ -3,6 +3,7 @@
 // (`classes/precios/storePage.ts`); acá se valida el id y se recorta con
 // `preciosStorePayload` para no mandar al HTML lo que la página no dibuja.
 import { preciosStorePayload } from '../../utils/preciosStoreProjection'
+import { fetchAcrossRestart } from '../../utils/fetchAcrossRestart'
 
 export default defineCachedEventHandler(
   async event => {
@@ -13,7 +14,9 @@ export default defineCachedEventHandler(
     const base = useRuntimeConfig().apiBaseServer
     // Un backend caído no es un local inexistente: se contesta 502, que no entra al caché, en vez
     // de un payload vacío que la página leería como 404 durante media hora.
-    const detail = await $fetch<any>(`${base}/precios/store/${id}`, { timeout: 9000 }).catch(() => {
+    const detail = await fetchAcrossRestart(() =>
+      $fetch<any>(`${base}/precios/store/${id}`, { timeout: 9000, retry: 0 })
+    ).catch(() => {
       throw createError({ statusCode: 502, statusMessage: 'Sin respuesta del backend' })
     })
     return preciosStorePayload(detail)

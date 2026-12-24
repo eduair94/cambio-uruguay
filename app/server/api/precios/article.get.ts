@@ -4,6 +4,8 @@
 //
 // El id se valida acá y no se confía del query: la ruta se cachea por id y un
 // id basura llenaría el caché de entradas inútiles.
+import { fetchAcrossRestart } from '../../utils/fetchAcrossRestart'
+
 export default defineCachedEventHandler(
   async event => {
     const query = getQuery(event)
@@ -13,9 +15,9 @@ export default defineCachedEventHandler(
     }
 
     const base = useRuntimeConfig().apiBaseServer
-    const detail = await $fetch<any>(`${base}/precios/article/${id}`, { timeout: 9000 }).catch(
-      () => null
-    )
+    const detail = await fetchAcrossRestart(() =>
+      $fetch<any>(`${base}/precios/article/${id}`, { timeout: 9000, retry: 0 })
+    ).catch(() => null)
 
     return detail ?? { day: null, article: null, stats: null, series: [], cheapest: null, rows: [] }
   },
