@@ -708,10 +708,14 @@ export function displayableHours(raw: string): string {
   return clean
 }
 
-/** A phone in `tel:` form: digits only, with Uruguay's +598 country code. */
+/**
+ * A phone in `tel:` form: digits only, with Uruguay's +598 country code. The short services (the
+ * BROU's `1896 5044`) and the 0800 lines exist only inside the country: behind +598 they reach nobody.
+ */
 export function telHref(phone: string): string | null {
   const digits = tidy(phone).replace(/\D/g, '')
   if (digits.length < 7) return null
+  if (/^(?:1|0800)/.test(digits)) return `tel:${digits}`
   return `tel:+598${digits.replace(/^0+/, '')}`
 }
 
