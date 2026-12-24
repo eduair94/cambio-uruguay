@@ -32,6 +32,12 @@
     (`--gallery-height`), y lo que llega después (los avisos sobre el aviso, el resto de las fotos)
     no corre lo que ya se estaba leyendo.
 
+    24/12/2026, lo mismo en escritorio: el popup medía lo que su contenido, y cuando un aviso de
+    Facebook traía sus fotos crecía, se volvía a centrar y movía los botones. Ahora su alto y su
+    ancho son fijos y la tira de miniaturas tiene su lugar desde el principio. El ancho va en `vw`,
+    que cuenta la barra de desplazamiento de la página: en % crecía 15 px cuando esa barra se va,
+    un instante después de abrir.
+
     `persistent` va con el `scrim` apagado: sin velo, para Vuetify todo toque fuera de su caja la
     cierra, también uno dentro de un popup abierto encima que no es hijo suyo. Tocar cualquier parte
     de «Avisarme si se vende» cerraba también la ficha (23/12/2026). Escape la sigue cerrando.
@@ -39,6 +45,7 @@
   <VDialog
     :model-value="open"
     :fullscreen="compact || expanded"
+    :width="compact || expanded ? undefined : 'calc(100vw - 48px)'"
     :max-width="compact || expanded ? undefined : deckMode ? 520 : 1280"
     :scrim="!compact"
     :persistent="compact"
@@ -285,6 +292,7 @@
             :download-name="downloadName || slugifyText(title)"
             :downloadable="downloadable"
             :thumbs="!compact"
+            reserve-strip
             :no-photo-icon="noPhotoIcon"
             :no-photo-label="noPhotoLabel"
           />
@@ -1044,9 +1052,10 @@ watch(listingId, () => {
     'media hint'
     'media body'
     'media actions';
-  /* Hasta 880 px de alto (antes 640): en una pantalla grande entra la ficha corta entera sin
-     deslizar. */
-  max-height: min(880px, calc(100dvh - 48px));
+  /* 880 px de alto, o lo que entre: en una pantalla grande se lee la ficha corta sin deslizar. Fijo,
+     no «hasta»: lo que llega después de abrir (fotos, texto del vendedor) no agranda el popup, y
+     Anterior y Siguiente quedan bajo el mouse de un aviso a otro. */
+  height: min(880px, calc(100dvh - 48px));
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
   border-radius: 12px;
@@ -1093,8 +1102,8 @@ watch(listingId, () => {
   min-height: 0;
 }
 .quick-view__gallery {
-  /* La foto crece con la pantalla: 320 px en una notebook chica, hasta 560 en una grande. */
-  --gallery-min: clamp(320px, 60dvh, 560px);
+  /* La foto toma el alto que deja la tira: el del popup es fijo. */
+  --gallery-min: 0px;
 }
 /* En una pantalla ancha la foto se lleva más que el texto: el texto ya entra en 520 px. */
 @media (min-width: 1280px) {
@@ -1341,12 +1350,8 @@ watch(listingId, () => {
 .quick-view.quick-view--expanded {
   grid-template-columns: minmax(0, 1.7fr) minmax(400px, 1fr);
   height: 100%;
-  max-height: none;
   border-radius: 0;
   box-shadow: none;
-}
-.quick-view--expanded .quick-view__gallery {
-  --gallery-min: 0px;
 }
 .quick-view--expanded .quick-view__bar {
   gap: 8px;
@@ -1362,7 +1367,6 @@ watch(listingId, () => {
     'scroll'
     'actions';
   height: 100%;
-  max-height: none;
   border-radius: 0;
   box-shadow: none;
 }
@@ -1387,7 +1391,6 @@ watch(listingId, () => {
   overflow: visible;
 }
 .quick-view--compact .quick-view__gallery {
-  --gallery-min: 0px;
   /* 4:3 a todo el ancho, salvo que no deje lugar para el título y el precio (184 px: el título en
      hasta tres renglones, su bajada y la cifra). En un teléfono bajo cede la foto, no el precio. */
   --gallery-height: clamp(160px, 100cqh - 184px, 75cqw);
