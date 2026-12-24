@@ -290,7 +290,7 @@ const relaxSuggestions = useRelaxCounts({
 /* La fila del escritorio; en el teléfono y la tablet están la barra y el cajón. */
 .ah-dir__filters {
   display: none;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
   gap: var(--cu-space-3);
   margin-bottom: var(--cu-space-3);
 }
