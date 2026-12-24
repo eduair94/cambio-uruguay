@@ -72,6 +72,8 @@ const NO_ADS = [
   '/contacto',
   // El registro de mejoras: una página de confianza, no una superficie para anuncios.
   '/novedades',
+  // Presents the three sites of the family as equals; ads would make it look like one.
+  '/proyectos',
   '/offline',
   '/estado',
   // The owner's Search Console dashboard. One reader, logged in, and an ad next to the keyword

@@ -81,6 +81,7 @@ const FUERA_DE_TEMA_POR_DISENO = [
   '/preguntas-frecuentes', // sobre el propio sitio
   '/privacidad',
   '/publicidad',
+  '/proyectos', // sobre el propio sitio: los tres sitios de la familia
   '/quienes-usan-cambio-uruguay', // sobre el propio sitio: quién usa sus datos
   '/ranking-usuarios-charruadevs', // nombra personas, noindex
   '/terminos',

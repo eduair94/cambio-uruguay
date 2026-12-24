@@ -6093,6 +6093,15 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Los tres sitios de la familia (utils/siteFamily.ts).
+        to: '/proyectos',
+        labelKey: 'legal.familyNav',
+        icon: 'mdi-weather-sunset-up',
+        priority: 0.5,
+        changefreq: 'monthly',
+        keywords: ['uruguay a la vista', 'proyectos', 'con la tuya', 'trama', 'salud mental'],
+      },
+      {
         to: '/mapa-del-sitio',
         labelKey: 'nav.sitemap',
         icon: 'mdi-sitemap-outline',
