@@ -2815,5 +2815,17 @@
       "title": "Save or share your search",
       "desc": "The page address keeps all your filters: copy it to come back to the same search or send it to someone."
     }
+  },
+  "pcParts": {
+    "cpu": "Processor",
+    "cooler": "CPU cooler",
+    "motherboard": "Motherboard",
+    "ram": "RAM memory",
+    "gpu": "Graphics card",
+    "storage": "Storage drive",
+    "psu": "Power supply",
+    "case": "PC case",
+    "change": "Replace",
+    "choose": "Choose: {part}"
   }
 }

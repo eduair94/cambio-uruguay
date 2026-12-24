@@ -2826,5 +2826,17 @@
       "title": "Salvesta või jaga oma otsingut",
       "desc": "Lehe aadress säilitab kõik teie filtrid: kopeerige see sama otsingu juurde naasmiseks või saatke see kellelegi."
     }
+  },
+  "pcParts": {
+    "cpu": "Protsessor",
+    "cooler": "Protsessori jahuti",
+    "motherboard": "Emaplaat",
+    "ram": "RAM-mälu",
+    "gpu": "Graafikakaart",
+    "storage": "Salvestusketas",
+    "psu": "Toiteallikas",
+    "case": "Arvuti korpus",
+    "change": "Asenda",
+    "choose": "Vali: {part}"
   }
 }

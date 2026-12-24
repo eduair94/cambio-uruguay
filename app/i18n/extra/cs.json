@@ -2826,5 +2826,17 @@
       "title": "Uložte nebo sdílejte své vyhledávání",
       "desc": "Adresa stránky uchovává všechny vaše filtry: zkopírujte ji pro návrat ke stejnému vyhledávání nebo ji někomu odešlete."
     }
+  },
+  "pcParts": {
+    "cpu": "Procesor",
+    "cooler": "Chladič procesoru",
+    "motherboard": "Základní deska",
+    "ram": "Paměť RAM",
+    "gpu": "Grafická karta",
+    "storage": "Úložná jednotka",
+    "psu": "Napájecí zdroj",
+    "case": "Počítačová skříň",
+    "change": "Vyměnit",
+    "choose": "Vyberte: {part}"
   }
 }

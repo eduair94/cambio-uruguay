@@ -130,7 +130,7 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
             >
               <p class="mb-2">{{ issue.text }}</p>
               <VBtn size="small" variant="outlined" @click="openPicker(issue.fix)">
-                Cambiar {{ PC_ROLE_LABEL[issue.fix].toLowerCase() }}
+                {{ t('pcParts.change') }}: {{ t(`pcParts.${issue.fix}`) }}
               </VBtn>
             </VAlert>
           </div>
@@ -324,7 +324,6 @@ import {
   PC_MODE_LABEL,
   PC_PARTS_PATH,
   PC_ROLES,
-  PC_ROLE_LABEL,
   PC_USES,
   PC_USE_LABEL,
   PC_USE_NOTE,
@@ -347,6 +346,7 @@ import {
 const route = useRoute()
 const router = useRouter()
 const localePath = useLocalePath()
+const { t } = useI18n()
 const track = useTrack()
 const uid = useId()
 
@@ -640,8 +640,14 @@ const shareUrl = computed(() => {
 }
 @media (min-width: 1280px) {
   .pcb--beside {
-    width: calc(100% - 432px);
-    margin-inline-end: 432px;
+    /* Los 432 del panel, menos lo que ya queda libre al costado de la columna. */
+    --pcb-aside: max(0px, 432px - (100vw - 1280px) / 2);
+    width: calc(100% - var(--pcb-aside));
+    margin-inline-end: var(--pcb-aside);
+  }
+  /* La columna de anuncios (300, su hueco y el margen) ya es casi todo ese lugar. */
+  .container_custom--rail > .pcb--beside {
+    --pcb-aside: max(0px, 80px - (100vw - 1280px) / 2);
   }
 }
 </style>
