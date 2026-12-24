@@ -142,11 +142,13 @@
 
     <p class="cu-measure pc-import__note">
       <template v-if="shown">
-        <span>El flete es el de</span> <strong data-notranslate>{{ courier }}</strong>
+        <span>El flete es el de</span> <strong data-notranslate>{{ courier }}</strong
+        >{{ ' ' }}
         <span>con pesos estimados.</span>
       </template>
-      <span>Los precios de allá son de esta semana: confirmalos antes de comprar.</span>
-      <span>La garantía queda en EE.UU.</span>
+      {{ ' ' }}
+      <span>Los precios de allá son de esta semana: confirmalos antes de comprar.</span>{{ ' ' }}
+      <span>La garantía queda en EE.UU.</span>{{ ' ' }}
       <NuxtLink class="cu-link" :to="localePath('/franquicia-aduana-uruguay')">
         Cómo funciona la franquicia
       </NuxtLink>
@@ -293,11 +295,12 @@ const bill = computed(() => {
 }
 .pc-import__quota {
   min-width: 0;
+  margin: 0;
   padding: 0;
   border: 0;
 }
 .pc-import__quota legend {
-  margin-bottom: var(--cu-space-2);
+  margin-bottom: var(--cu-space-3);
   padding: 0;
 }
 .pc-import__item {

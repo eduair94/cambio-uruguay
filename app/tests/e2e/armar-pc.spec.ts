@@ -251,6 +251,8 @@ test('parts brought from the US change the total, and Back undoes it', async ({ 
   const steps = page.getByTestId('pc-import-steps')
   await expect(steps).toContainText('Compra 2')
   await expect(steps).toContainText('No paga impuestos en Uruguay')
+  await expect(steps).toContainText('entran las de hasta US$ 200. Cuentan')
+  await expect(steps).toContainText('te quedan 1 envío y US$ 351. El cupo')
   await expectNoSideScroll(page)
   await shotPanel(page, 'traer-360')
   await page.goBack()
@@ -264,10 +266,10 @@ test('the reader decides on used parts, the shop and the allowance left', async 
   await expect(total(page)).toContainText('807')
   await shotPanel(page, 'traer-1440-dark')
 
-  await page.getByTestId('pc-import-used').getByRole('switch').click()
+  await page.getByLabel(/Contar usados y reacondicionados/).click()
   await expect(page).toHaveURL(/usadas=no/)
   await expect(page.getByTestId('pc-slot-gpu')).not.toContainText('ItsWorthMore')
-  await page.getByTestId('pc-import-used').getByRole('switch').click()
+  await page.getByLabel(/Contar usados y reacondicionados/).click()
   await expect(page).not.toHaveURL(/usadas=/)
 
   await page.getByTestId('pc-tienda-cpu').locator('.v-field').click()

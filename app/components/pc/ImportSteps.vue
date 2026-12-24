@@ -26,6 +26,7 @@
           <strong>{{ shipment.franchise ? 'Paga el IVA:' : 'Sin franquicia, paga:' }}</strong>
           {{ computerUsd(shipment.taxUsd) }}.
         </template>
+        {{ ' ' }}
         <template v-if="overBy(shipment) > 0">
           <span>Pasa el tope por</span> <strong>{{ computerUsd(overBy(shipment)) }}</strong
           >: <span>con una apenas más barata no pagarías nada.</span>
@@ -49,10 +50,10 @@
         </template>
       </template>
       <template v-else-if="tip === 'cap'">
-        <span>Sin impuestos entran las de hasta</span>
+        <span>Sin impuestos entran las de hasta</span>{{ ' ' }}
         <strong>{{ computerUsd(rules.usaIvaExemptionUsd) }}</strong
-        >. <span>Cuentan el precio, el impuesto de venta y el envío dentro de EE.UU.</span>
-        <span>Elegí un vendedor que despache desde EE.UU. y no cobre ese envío.</span>
+        >. <span>Cuentan el precio, el impuesto de venta y el envío dentro de EE.UU.</span>{{ ' ' }}
+        <span>Elegí un vendedor que despache desde EE.UU. y no cobre ese envío.</span>{{ ' ' }}
         <template v-if="registry">
           <span
             >Además, el vendedor tendrá que estar registrado en la Aduana uruguaya desde el</span
@@ -73,11 +74,11 @@
         topes son los mismos.
       </template>
       <template v-else>
-        <span>Después de esto te quedan</span>
-        <strong>{{ left.shipments === 1 ? '1 envío' : `${left.shipments} envíos` }}</strong>
-        <span>y</span> <strong>{{ computerUsd(left.usd) }}</strong
-        >. <span>El cupo empieza de nuevo el 1 de enero.</span>
-        <span>Cuenta el día en que la Aduana libera el paquete, no el de la compra.</span>
+        <span>Después de esto te quedan</span>{{ ' ' }}
+        <strong>{{ left.shipments === 1 ? '1 envío' : `${left.shipments} envíos` }}</strong
+        >{{ ' ' }} <span>y</span> <strong>{{ computerUsd(left.usd) }}</strong
+        >. <span>El cupo empieza de nuevo el 1 de enero.</span>{{ ' ' }}
+        <span>Cuenta el día en que la Aduana libera el paquete, no el de la compra.</span>{{ ' ' }}
         <span v-if="anyPenalty">
           Si podés esperar, hacé que la compra sin franquicia llegue en enero.
         </span>
