@@ -144,6 +144,9 @@
       <FaqPanels :items="RESIDENCY_FAQ" />
     </section>
 
+    <!-- Mención recíproca y sin pago: las condiciones están en el componente -->
+    <ResidencyHelpMention />
+
     <!-- Related -->
     <section class="cu-gap-below">
       <h2 class="cu-block-title mb-3">¿Y me alcanza para vivir acá?</h2>
