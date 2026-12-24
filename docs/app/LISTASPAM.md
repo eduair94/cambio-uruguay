@@ -5,54 +5,92 @@ listaspam.com: si lo denunciaron, como qué, cuántas veces, quién figura como 
 y qué escribieron los usuarios. Es la base para saber si el número de un anuncio o
 de una mesa de contactos ya está marcado como estafa.
 
+## Primero: ¿hay otra fuente? No.
+
+Buscado el 2026-12-24, y medido número por número contra el 620395918 (35 denuncias,
+9 de ellas «presunta estafa», 8 «suplantación de identidad»):
+
+| fuente                                                   | qué contesta                                                                                     |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **unknownphone.com** (misma red, otros países)           | su propia base, **separada y flaca**: `REPORTS 0`, 1 búsqueda, página en inglés. No es listaspam |
+| tellows.es                                               | página del número y operador, **sin una sola valoración**; además detrás del mismo Cloudflare    |
+| dialo.es                                                 | 200 sin challenge, pero **0 valoraciones** («nadie ha escrito todavía»)                          |
+| telefonospam.com                                         | 200 y **0 denuncias** para el mismo número                                                       |
+| quienes.es, nocall.io                                    | 404 para el número (y nocall caído)                                                              |
+| truecaller / sync.me                                     | requieren sesión o app                                                                           |
+| API propia (`api.unknownphone.com`, `api.listaspam.com`) | no existen (NXDOMAIN): el sitio no expone JSON, sólo `busca.php`                                 |
+
+listaspam es el único que tiene el contenido. Y sus hermanos por país
+(`ar./br./cz.unknownphone.com`…) son bases aparte, no una copia.
+
 ## El bloqueo, medido
 
-listaspam.com está detrás de un desafío de Cloudflare que **no es de IP: es de
-huella**, y la huella que acepta es la de un Chrome real con ventana desde una IP
-residencial. Todo lo demás se midió el 2026-12-24 y no pasa:
+El sitio está detrás de Cloudflare y el bloqueo es de **huella**, en dos escalones:
 
-| intento                                            | resultado                                                                      |
-| -------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `curl` con UA de Chrome, desde casa y desde el VPS | `403`, `Cf-Mitigated: challenge` (la hoja "¡Hola! Completa el captcha")        |
-| `curl` a través del proxy de `proxy.txt`           | `403` igual: el proxy sale por su propia IP de datacenter (`104.140.209.93`)   |
-| FlareSolverr (nodo de 147), con y sin ese proxy    | `Error solving the challenge. Timeout` a los 50-60 s                           |
-| crawl4ai (147, IP de datacenter)                   | se queda en el interstitial (`403`, "Just a moment…")                          |
-| Chrome headless nuevo, desde casa                  | se queda en "Un momento…" 40 s                                                 |
-| **Chrome con ventana, desde casa**                 | **pasa en 13 s**                                                               |
-| Chrome con ventana a través de `proxy.txt`         | dibuja el Turnstile, el clic lo deja en "Stuck looping", no pasa en 7 intentos |
-| `proxy_scrape.json` (2 500 proxies, puerto 1081)   | el TCP abre y la autenticación pasa, pero se cuelgan antes de responder        |
+- **Nuestros pools de proxies están prohibidos enteros**: `proxy.txt` y los 2 500 de
+  `proxy_scrape.json` (mismo proveedor, ASN de datacenter) contestan
+  `error code: 1005` — Cloudflare banea la IP/ASN, ni siquiera hay challenge.
+- Con otra salida de datacenter (la del propio servidor) el sitio sirve el
+  interstitial, pero el widget interactivo se queda en «Verifying…» para siempre:
+  medido en 104, 147 y 83, con Chrome 117, 146 y 158, con WebGL, sin QUIC, con y sin
+  aislamiento de sitios, y con `brunhild.challenges.cloudflare.com` mapeado a IPv4
+  (en un server resuelve sólo AAAA y no hay ruta v6).
+- Tampoco lo resuelven FlareSolverr, crawl4ai ni Chrome headless.
 
-Con el `cf_clearance` del navegador se puede seguir por HTTP simple desde la misma
-IP, y ahí hay otra trampa medida: **con las mismas cookies, `curl` recibe la ficha
-(200) y el `fetch` de Node y el módulo `https` reciben el captcha (403)**. Cloudflare
-mira también la huella TLS, así que el lector pide por `curl` (y sólo cae a `fetch`
-si el binario no existe).
+Lo que **sí** pasa: un Chrome real **con ventana** desde una IP **residencial**
+(13–17 s). Con el `cf_clearance` que deja, el mismo cliente sigue leyendo mientras
+el pase viva (20 minutos).
 
-## Cómo se usa
+Y una trampa aparte, medida: con las mismas cookies y la misma IP, un `curl` desde
+la casa que resolvió entra (200) y el `fetch` de Node o un `curl` **desde otro
+cliente** recibe el captcha (403). El pase está atado al cliente que lo ganó (IP,
+User-Agent y huella TLS), así que **la lectura también va por el navegador**
+(`browser.ts`): es una navegación de 3 s y elimina la variable.
+
+## Cómo se usa en un servidor
+
+El servidor pone todo menos la salida: el proceso, el Chrome, el pase y la lectura.
+La salida residencial se toma de la casa por **dos túneles inversos** desde la
+máquina que tiene el navegador y la conexión (la OMEN 15), uno para el proxy y otro
+para el CDP:
 
 ```bash
-npm run listaspam -- 620395918 59899660996
-npm run listaspam -- --jsonl --file numeros.txt > salida.jsonl
+# en la máquina de casa
+npm run listaspam_proxy -- 8899                          # proxy CONNECT local
+ssh -f -N -R 127.0.0.1:8899:127.0.0.1:8899  <servidor> # la salida de casa
+ssh -f -N -R 127.0.0.1:19222:127.0.0.1:19222 <servidor> # el Chrome de casa
 ```
 
-El primer número de cada proceso puede pagar el desafío (~15 s); después sale por
-HTTP con el jar guardado en `.scratch/data/listaspam/clearance.json`
-(`LISTASPAM_COOKIES_FILE` para moverlo). El jar vale 20 minutos (`CLEARANCE_TTL_MS`)
-y sólo para la misma IP pública y el mismo User-Agent: si cambia cualquiera de los
-dos, se vuelve a resolver.
+```bash
+# en el servidor — navegador en el servidor, salida por el túnel
+export LISTASPAM_CHROME=/opt/google/chrome/chrome
+export LISTASPAM_PROXY=http://127.0.0.1:8899
+export LISTASPAM_PROFILE=/root/.listaspam/profile
+npm run listaspam -- --clearance        # una vez cada 20 minutos
+npm run listaspam -- 620395918 59899660996
+```
 
-El navegador es un Chrome **con ventana** en una IP residencial. Por defecto el de
-la OMEN 15 por el túnel de CDP (`LISTASPAM_CDP_URL`, `http://127.0.0.1:19222`); con
-el túnel caído el comando falla con un mensaje que lo dice. **No sirve un Chrome
-lanzado en el VPS**: ahí el desafío no se resuelve ni por proxy.
+Con el perfil persistido, el segundo comando no vuelve a resolver: las cookies del
+perfil ya traen el pase. `LISTASPAM_CDP_URL` (por defecto
+`http://127.0.0.1:19222`) usa un Chrome que ya está corriendo en vez de lanzar uno:
+es el modo de esta máquina, sin túneles.
+
+El Chrome que lanza el módulo va con ventana dentro de `xvfb-run`, con WebGL por
+SwiftShader (Turnstile se cuelga sin WebGL) y con QUIC apagado (en un servidor el
+UDP suele estar cerrado y el widget espera ahí para siempre); el perfil, el proxy y
+la ventana quedan entre corridas para que el pase sobreviva.
+
+`LISTASPAM_TRANSPORT=curl` cambia el navegador por `curl` + `LISTASPAM_PROXY`: es más
+barato y sirve cuando el cliente que pide es el mismo que resolvió (la máquina de
+casa). Desde un servidor, con el pase emitido para la casa, `curl` recibe 403.
 
 ## Qué devuelve
 
 `ListaspamReport`: teléfono normalizado, formato que muestra el sitio, tipo de
 línea, operador, país y prefijo, valoración global 1–5 (Peligroso…Seguro), el aviso
-propio del sitio ("Número sospechoso."), búsquedas y última búsqueda, cantidad de
+propio del sitio («Número sospechoso.»), búsquedas y última búsqueda, cantidad de
 denuncias, palabras más usadas, los tipos de llamada denunciados con su conteo y
-los comentarios (fecha, valoración, tipo y "dueño" declarado, texto).
+los comentarios (fecha, valoración, tipo y «dueño» declarado, texto).
 
 El veredicto sale de la valoración; cuando el sitio sólo muestra su aviso sin
 valoración el veredicto es `suspicious`, y sin ninguna de las dos cosas es `unknown`
@@ -60,21 +98,15 @@ valoración el veredicto es `suspicious`, y sin ninguna de las dos cosas es `unk
 
 ## Reglas
 
-- Una hoja de desafío nunca se parsea como ficha: `parseNumberPage` devuelve `null` y
-  el que llama resuelve y reintenta una vez; a la segunda negativa hay
-  `ListaspamBlockedError` con el motivo.
+- Una hoja de desafío nunca se parsea como ficha: `readPage` devuelve `null`, el
+  lector resuelve y reintenta una vez; a la segunda hay `ListaspamBlockedError` con
+  el motivo.
 - Los números van con código de país si no son españoles (`598…`); el sitio busca el
   número tal cual.
-- Un pedido cada 1,5 s (`THROTTLE_MS`), secuencial.
+- Un número cada 1,5 s (`THROTTLE_MS`), secuencial; el navegador se desconecta solo
+  a los 60 s sin uso.
 - El parseo es puro y está probado contra tres hojas reales en
   `tests/listaspam/fixtures/` (una denunciada, una sólo con aviso y el captcha).
-
-## Lo que falta para un job
-
-El lector necesita el túnel a la OMEN 15, así que un `currency-listaspam` de pm2 en
-el VPS tendría que pedirle el HTML a la casa (como `currency-tiktok-demand` hace con
-su colector) y no salir él mismo. Mientras tanto el comando corre a mano desde esta
-máquina, que es donde el túnel existe.
 
 ## Nota de verificación
 
