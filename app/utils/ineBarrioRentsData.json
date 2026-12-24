@@ -1,0 +1,384 @@
+{
+  "period": "2026-10",
+  "previousPeriod": "2025-10",
+  "readAt": "2026-12-23",
+  "montevideo": {
+    "average": 24233,
+    "contracts": 32716,
+    "previousAverage": 23062
+  },
+  "barrios": [
+    {
+      "name": "Aguada",
+      "average": 23590,
+      "contracts": 861,
+      "previousAverage": 22480
+    },
+    {
+      "name": "Aires Puros",
+      "average": 23321,
+      "contracts": 352,
+      "previousAverage": 22356
+    },
+    {
+      "name": "Atahualpa",
+      "average": 22667,
+      "contracts": 204,
+      "previousAverage": 22781
+    },
+    {
+      "name": "Bañados de Carrasco",
+      "average": 20213,
+      "contracts": 37,
+      "previousAverage": 19527
+    },
+    {
+      "name": "Barrio Sur",
+      "average": 25085,
+      "contracts": 689,
+      "previousAverage": 24059
+    },
+    {
+      "name": "Belvedere",
+      "average": 20973,
+      "contracts": 456,
+      "previousAverage": 19189
+    },
+    {
+      "name": "Brazo Oriental",
+      "average": 24203,
+      "contracts": 491,
+      "previousAverage": 22440
+    },
+    {
+      "name": "Buceo",
+      "average": 26968,
+      "contracts": 1356,
+      "previousAverage": 25296
+    },
+    {
+      "name": "Capurro, Bella Vista",
+      "average": 23073,
+      "contracts": 523,
+      "previousAverage": 22241
+    },
+    {
+      "name": "Carrasco",
+      "average": 35292,
+      "contracts": 77,
+      "previousAverage": 31210
+    },
+    {
+      "name": "Carrasco Norte",
+      "average": 32438,
+      "contracts": 130,
+      "previousAverage": 28454
+    },
+    {
+      "name": "Casabó, Pajas Blancas",
+      "average": 18180,
+      "contracts": 29,
+      "previousAverage": 16605
+    },
+    {
+      "name": "Casavalle",
+      "average": 15976,
+      "contracts": 64,
+      "previousAverage": 15714
+    },
+    {
+      "name": "Castro, Castellanos",
+      "average": 20354,
+      "contracts": 322,
+      "previousAverage": 18960
+    },
+    {
+      "name": "Centro",
+      "average": 23208,
+      "contracts": 1547,
+      "previousAverage": 22545
+    },
+    {
+      "name": "Cerrito",
+      "average": 19282,
+      "contracts": 403,
+      "previousAverage": 18251
+    },
+    {
+      "name": "Cerro",
+      "average": 19017,
+      "contracts": 380,
+      "previousAverage": 18413
+    },
+    {
+      "name": "Ciudad Vieja",
+      "average": 22547,
+      "contracts": 851,
+      "previousAverage": 21306
+    },
+    {
+      "name": "Colón centro y noroeste",
+      "average": 18778,
+      "contracts": 214,
+      "previousAverage": 17868
+    },
+    {
+      "name": "Conciliación",
+      "average": 18432,
+      "contracts": 156,
+      "previousAverage": 17290
+    },
+    {
+      "name": "Cordón",
+      "average": 24808,
+      "contracts": 3247,
+      "previousAverage": 23964
+    },
+    {
+      "name": "Figurita",
+      "average": 23466,
+      "contracts": 390,
+      "previousAverage": 22080
+    },
+    {
+      "name": "Flor de Maroñas",
+      "average": 19173,
+      "contracts": 362,
+      "previousAverage": 17347
+    },
+    {
+      "name": "Ituzaingó",
+      "average": 19789,
+      "contracts": 264,
+      "previousAverage": 18331
+    },
+    {
+      "name": "Jacinto Vera",
+      "average": 24379,
+      "contracts": 258,
+      "previousAverage": 23149
+    },
+    {
+      "name": "Jardines del Hipódromo",
+      "average": 17311,
+      "contracts": 250,
+      "previousAverage": 17617
+    },
+    {
+      "name": "La Blanqueada",
+      "average": 26682,
+      "contracts": 545,
+      "previousAverage": 25352
+    },
+    {
+      "name": "La Comercial",
+      "average": 24439,
+      "contracts": 498,
+      "previousAverage": 22339
+    },
+    {
+      "name": "La Paloma, Tomkinson",
+      "average": 16931,
+      "contracts": 81,
+      "previousAverage": 16799
+    },
+    {
+      "name": "La Teja",
+      "average": 19828,
+      "contracts": 448,
+      "previousAverage": 18442
+    },
+    {
+      "name": "Larrañaga",
+      "average": 25016,
+      "contracts": 763,
+      "previousAverage": 23594
+    },
+    {
+      "name": "Las Acacias",
+      "average": 18406,
+      "contracts": 242,
+      "previousAverage": 16513
+    },
+    {
+      "name": "Las Canteras",
+      "average": 22933,
+      "contracts": 231,
+      "previousAverage": 21051
+    },
+    {
+      "name": "Lezica, Melilla",
+      "average": 21386,
+      "contracts": 146,
+      "previousAverage": 20523
+    },
+    {
+      "name": "Malvín",
+      "average": 29885,
+      "contracts": 900,
+      "previousAverage": 28870
+    },
+    {
+      "name": "Malvín Norte",
+      "average": 18869,
+      "contracts": 261,
+      "previousAverage": 18231
+    },
+    {
+      "name": "Manga",
+      "average": 17404,
+      "contracts": 220,
+      "previousAverage": 16426
+    },
+    {
+      "name": "Manga, Toledo Chico",
+      "average": 17013,
+      "contracts": 66,
+      "previousAverage": 18068
+    },
+    {
+      "name": "Maroñas, P.Guaraní",
+      "average": 19865,
+      "contracts": 332,
+      "previousAverage": 18738
+    },
+    {
+      "name": "Nuevo Paris",
+      "average": 18105,
+      "contracts": 217,
+      "previousAverage": 16969
+    },
+    {
+      "name": "Palermo",
+      "average": 26215,
+      "contracts": 646,
+      "previousAverage": 25762
+    },
+    {
+      "name": "Parque Rodó",
+      "average": 28034,
+      "contracts": 532,
+      "previousAverage": 26658
+    },
+    {
+      "name": "Paso de la Arena",
+      "average": 18401,
+      "contracts": 127,
+      "previousAverage": 17870
+    },
+    {
+      "name": "Paso de las Duranas",
+      "average": 24989,
+      "contracts": 227,
+      "previousAverage": 23052
+    },
+    {
+      "name": "Peñarol, Lavalleja",
+      "average": 19990,
+      "contracts": 369,
+      "previousAverage": 19239
+    },
+    {
+      "name": "Piedras Blancas",
+      "average": 18098,
+      "contracts": 237,
+      "previousAverage": 17095
+    },
+    {
+      "name": "Pocitos",
+      "average": 28731,
+      "contracts": 2544,
+      "previousAverage": 27396
+    },
+    {
+      "name": "Pque.Batlle, V.Dolores",
+      "average": 26301,
+      "contracts": 1035,
+      "previousAverage": 24993
+    },
+    {
+      "name": "Prado, Nueva Savona",
+      "average": 25470,
+      "contracts": 444,
+      "previousAverage": 24158
+    },
+    {
+      "name": "Punta Carretas",
+      "average": 30102,
+      "contracts": 825,
+      "previousAverage": 28815
+    },
+    {
+      "name": "Punta Gorda",
+      "average": 34141,
+      "contracts": 123,
+      "previousAverage": 32358
+    },
+    {
+      "name": "Reducto",
+      "average": 23219,
+      "contracts": 452,
+      "previousAverage": 21645
+    },
+    {
+      "name": "Sayago",
+      "average": 21674,
+      "contracts": 282,
+      "previousAverage": 21166
+    },
+    {
+      "name": "Tres Cruces",
+      "average": 25770,
+      "contracts": 1519,
+      "previousAverage": 24159
+    },
+    {
+      "name": "Tres Ombues, P.Victoria",
+      "average": 18311,
+      "contracts": 205,
+      "previousAverage": 16819
+    },
+    {
+      "name": "Unión",
+      "average": 23354,
+      "contracts": 1375,
+      "previousAverage": 21658
+    },
+    {
+      "name": "Villa García",
+      "average": 17769,
+      "contracts": 60,
+      "previousAverage": 15756
+    },
+    {
+      "name": "Villa Muñoz, Retiro",
+      "average": 23094,
+      "contracts": 524,
+      "previousAverage": 21631
+    },
+    {
+      "name": "Colón sureste, Abayubá",
+      "average": 20142,
+      "contracts": 126,
+      "previousAverage": 19006
+    },
+    {
+      "name": "Merc.Modelo, Bolívar",
+      "average": 24043,
+      "contracts": 558,
+      "previousAverage": 23041
+    },
+    {
+      "name": "Punta Rieles, Bell.Italia",
+      "average": 18033,
+      "contracts": 156,
+      "previousAverage": 16909
+    },
+    {
+      "name": "Villa Española",
+      "average": 19458,
+      "contracts": 448,
+      "previousAverage": 18622
+    }
+  ]
+}

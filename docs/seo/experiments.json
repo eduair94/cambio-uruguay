@@ -5708,6 +5708,28 @@
         "juegos hechos en uruguay"
       ],
       "hypothesis": "Página nueva que parte de cero: la lista de videojuegos hechos en Uruguay con género, plataforma, precio en pesos y reseñas. Lo que hoy contesta esas búsquedas son notas de prensa con cinco títulos y la web de cada estudio. Cinco clics o más en los 28 días archivados es que mejoró."
+    },
+    {
+      "id": "alquiler-contratos-firmados-ine-por-barrio",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/alquiler/"
+      ],
+      "queries": [],
+      "hypothesis": "Las páginas de barrio mostraban sólo lo que se pide. Ahora las de Montevideo suman el promedio de los contratos firmados en los últimos doce meses según el INE, contra el año anterior y contra la ciudad: un dato oficial por barrio que los portales no muestran. Se espera más porción de clics de la familia; ojo que el bloque de tendencia del barrio abrió el 7/12 y cae en la línea de base."
+    },
+    {
+      "id": "cooperativas-ultimo-sorteo-y-tasa-2027",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/cooperativas-de-vivienda-uruguay"
+      ],
+      "queries": [
+        "sorteo cooperativas de vivienda 2026",
+        "tasa de interes cooperativas de vivienda 2027",
+        "sorteo mvot cooperativas resultados"
+      ],
+      "hypothesis": "La página explicaba el sorteo sin resultados. Ahora publica quiénes entraron en el del 23/12 según las veces que participaron (7 de 37 primerizas, las 18 restantes) y la baja de tasa anunciada para 2027, dos búsquedas del momento que las notas del ministerio contestan sin la cuenta hecha."
     }
   ]
 }
