@@ -1,3 +1,4 @@
+import { drainOnShutdown } from "./graceful";
 import { apiReference } from "@scalar/express-api-reference";
 import cors from "cors";
 import express, { Request, RequestHandler, Response } from "express";
@@ -213,6 +214,7 @@ class Express {
     server.listen(this.port, () => {
       console.log("Express server listening on port " + this.port);
     });
+    drainOnShutdown(server);
     server.on("error", function (e) {
       console.log(`Not connected to express ${e.message}`);
     });

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { runWaterHarvest } from "../../classes/utilities/water/run";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { fetchOsePage, runWaterHarvest } from "../../classes/utilities/water/run";
 import type { WaterNotice } from "../../classes/utilities/water/parse";
 
 const page = readFileSync(join(__dirname, "fixtures", "ose_list.html"), "utf8");
@@ -34,5 +34,24 @@ describe("runWaterHarvest", () => {
     const seen: number[] = [];
     await runWaterHarvest({ store: db.store, pages: "all", delayMs: 0, fetchPage: async number => { seen.push(number); return small; } });
     expect(seen).toEqual([0, 1, 2]);
+  });
+});
+
+describe("fetchOsePage", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const answers = (...list: Array<() => Response>) => {
+    const fetchMock = vi.fn(async () => list[Math.min(fetchMock.mock.calls.length, list.length) - 1]!());
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  };
+  it("rides out a dropped connection and a 503 before giving the day up", async () => {
+    const fetchMock = answers(() => { throw new TypeError("fetch failed"); }, () => new Response("", { status: 503 }), () => new Response(page));
+    await expect(fetchOsePage(0, { pausesMs: [0, 0, 0] })).resolves.toBe(page);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+  it("does not insist on a 404", async () => {
+    const fetchMock = answers(() => new Response("", { status: 404 }));
+    await expect(fetchOsePage(0, { pausesMs: [0, 0, 0] })).rejects.toThrow("OSE HTTP 404");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

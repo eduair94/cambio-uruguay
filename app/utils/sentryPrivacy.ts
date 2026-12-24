@@ -16,6 +16,34 @@ const CHUNK_FAILURE =
 const DOM_PATCH_FAILURE =
   /Failed to execute '(?:insertBefore|removeChild|appendChild|replaceChild)' on 'Node'|The node (?:before which the new node is to be inserted|to be removed) is not a child of this node|Node\.(?:insertBefore|removeChild|appendChild|replaceChild): Child/i
 
+/** A recovery reported by plugins/00.dom-mutation-tolerance.client.ts, in its own fixed words. */
+const DOM_RECOVERY = /^DOM (?:insertBefore|removeChild) recovered: node moved outside its parent$/
+
+/**
+ * A SyntaxError the browser raises while parsing says what the server or the network delivered, in
+ * the engine's fixed phrases (V8, SpiderMonkey, JavaScriptCore). CAMBIO-URUGUAY-BACKEND-Y was months
+ * of startup SyntaxErrors reported only as "HTTP 500 error". Quoted fragments are never exported.
+ */
+const SYNTAX_FAILURES: ReadonlyArray<[RegExp, string]> = [
+  [/is not valid JSON|JSON\.parse|JSON Parse error|JSON input/i, 'Response is not valid JSON'],
+  [
+    /does not provide an export named|(?:import|binding name) .{0,120}(?:is )?not found|doesn't provide an export/i,
+    'Module lacks an expected export',
+  ],
+  [/Unexpected token '?<|expected expression, got '<'/i, 'Script answered with HTML'],
+  [/Unexpected end of (?:input|script)|unterminated/i, 'Script arrived truncated'],
+  [/Unexpected token|Invalid or unexpected token|expected expression/i, 'Script does not parse'],
+]
+
+/**
+ * Firebase's own answer when the visitor's network drops one of its requests (the gapi loader, the
+ * auth iframe). The SDK starts that by itself while restoring a session, so nobody awaits it and it
+ * surfaces as an unhandled rejection; the sign-in dialog handles its own. Our half of that request,
+ * the /__/auth proxy, is reported by the server when it fails.
+ */
+const isVisitorNetworkFailure = (error: unknown) =>
+  (error as { code?: unknown } | null | undefined)?.code === 'auth/network-request-failed'
+
 /**
  * Crawlers and automation run the page's JavaScript with budgets and blocked requests a visitor
  * never has. On 2026-10-05, 59 events of "JavaScript chunk failed to load" came almost entirely
@@ -173,6 +201,9 @@ export function sentryErrorCode(error: unknown): string | undefined {
  */
 export const EXPECTED_REFUSAL_CODES: ReadonlySet<string> = new Set(['RENTAL_ANALYSIS_UNAVAILABLE'])
 
+/** Refusals that are normal in a burst and an outage when they go on (server/utils/refusalGate.ts). */
+export const SHEDDING_CODES: ReadonlySet<string> = new Set(['RENTAL_MEMO_BUSY'])
+
 export function sentryErrorsEnabled(
   config: SentryErrorConfig,
   context: { dev?: boolean; prerender?: boolean; test?: boolean; preflight?: boolean } = {}
@@ -322,8 +353,13 @@ function errorClass(value: unknown): string {
     : 'Error'
 }
 
-function technicalMessage(value: unknown, status?: string): string {
+function technicalMessage(value: unknown, status?: string, type?: unknown): string {
   const message = typeof value === 'string' ? value : ''
+  if (DOM_RECOVERY.test(message)) return message
+  if (type === 'SyntaxError') {
+    const known = SYNTAX_FAILURES.find(([pattern]) => pattern.test(message))
+    if (known) return known[1]
+  }
   if (/Sort exceeded memory limit/i.test(message)) return 'MongoDB sort exceeded memory limit'
   if (/\[Nuxt OG Image\].*missing the #nuxt-og-image-options script tag/.test(message))
     return 'OG image metadata missing from page'
@@ -342,6 +378,10 @@ function technicalMessage(value: unknown, status?: string): string {
   // URLs or request bodies. Unknown free text is deliberately never exported.
   return 'Error message withheld; inspect the bundled stack'
 }
+
+/** `div.cu-card`, `#text in font`, `#comment detached`: tags and CSS classes, which are code. */
+const DOM_NODE_SHAPE =
+  /^#?[a-z][\w-]{0,30}(?:\.[\w-]{1,41}){0,3}(?: detached| in #?[a-z][\w-]{0,30}(?:\.[\w-]{1,41}){0,3})?$/i
 
 // Diagnostic tags, each a fixed technical vocabulary rather than free text:
 // the Mongo failure code, and the status the OG extractor's own page read saw
@@ -370,6 +410,8 @@ const diagnosticTags: Array<[string, RegExp]> = [
   ['document_status', /^[1-5]\d{2}$/],
   ['thrown_kind', /^(?:[A-Z][A-Za-z]{1,30}|object|string|unlisted|primitive)$/],
   ['stack_status', /^(?:present|absent)$/],
+  ['dom_parent', DOM_NODE_SHAPE],
+  ['dom_target', DOM_NODE_SHAPE],
 ]
 
 /** An allowlist, so future SDK integrations cannot silently add private data. */
@@ -393,7 +435,7 @@ export function sanitizeSentryEvent(
     event_id: event.event_id,
     timestamp: event.timestamp,
     platform: 'javascript',
-    level: event.level === 'fatal' ? 'fatal' : 'error',
+    level: event.level === 'fatal' || event.level === 'warning' ? event.level : 'error',
     environment,
     release,
     tags: {
@@ -413,7 +455,7 @@ export function sanitizeSentryEvent(
     exception: {
       values: event.exception.values.slice(-3).map(exception => ({
         type: errorClass(exception.type),
-        value: technicalMessage(exception.value, status),
+        value: technicalMessage(exception.value, status, exception.type),
         ...(exception.stacktrace?.frames
           ? { stacktrace: { frames: exception.stacktrace.frames.slice(-40).map(safeFrame) } }
           : {}),
@@ -608,7 +650,7 @@ export function sentryErrorOptions(
         }
       })()
       event = { ...event, tags: { ...extra, ...event.tags } }
-      if (page.incident) return null
+      if (page.incident || isVisitorNetworkFailure(original)) return null
       const asset = chunkFailureAsset(original, origin())
       if (asset !== undefined) {
         // Whatever the verdict, what follows on this page is a consequence of the missing module.

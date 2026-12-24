@@ -5,6 +5,7 @@
 // the same currency. We use the MEDIAN selling rate of the casas de cambio (the rate a tenant
 // actually pays to buy the dollars), never the BCU or the interbank rate.
 import { fetchJson } from "./net";
+import { liveOrRememberedUsdUyu } from "./usdMemory";
 
 // The API host, NOT the site: `cambio-uruguay.com/api/` is the Nuxt app's own route namespace and
 // answers 404 for the rate rows. The Express API lives on its own subdomain.
@@ -50,5 +51,5 @@ export async function fetchUsdUyuRate(): Promise<number> {
     retries: 1,
     unthrottled: true,
   });
-  return medianUsdSell(rows);
+  return liveOrRememberedUsdUyu(medianUsdSell(rows));
 }

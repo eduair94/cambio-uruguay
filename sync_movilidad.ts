@@ -25,6 +25,7 @@ import { fetchUsdUyuRate } from "./classes/chairs/catalog";
 import { buildEquiparCatalog, uncoveredCategories } from "./classes/equipar/catalog";
 import { buildEquiparListings } from "./classes/equipar/listings";
 import { specsFor } from "./classes/equipar/classify";
+import { lastGoodIsRecent } from "./classes/resilience";
 import { mergeStoreSnapshot } from "./classes/equipar/storeSnapshot";
 import { withStoredUsed } from "./classes/equipar/usedMarket";
 import { MOVILIDAD_CATEGORIES, MOVILIDAD_STORE_KEYS } from "./classes/movilidad/registry";
@@ -32,6 +33,7 @@ import {
   countStoredItems,
   loadMovilidadUsed,
   loadPreviousItems,
+  loadPublishedAt,
   loadStoreSnapshot,
   saveMovilidadCatalog,
   saveMovilidadListings,
@@ -86,6 +88,19 @@ const STORE_MAX_QUERIES = { fast: 6, daily: 16 } as const;
 
 /** A run that priced fewer than this fraction of what was stored is an outage, not a market. */
 const THIN_RUN_FLOOR = 0.4;
+
+/** The sources did not answer and the stored catalogue was kept: nothing was lost but this run. */
+export class MissedRunError extends Error {}
+
+/** Hourly runs missed in a row before it is an incident: until then the page shows what it had. */
+const HOURLY_LAST_GOOD_MS = 6 * 3_600_000;
+
+export function missedRunIsTolerable(
+  error: unknown,
+  { fast, lastGoodAt, now = new Date() }: { fast: boolean; lastGoodAt: string | null; now?: Date }
+): boolean {
+  return fast && error instanceof MissedRunError && lastGoodIsRecent(lastGoodAt, HOURLY_LAST_GOOD_MS, now);
+}
 
 export async function main(): Promise<void> {
   // The app's own env calls this MONGO_URI; the root bridge insists on APP_MONGO_URI so a job can
@@ -144,7 +159,7 @@ export async function main(): Promise<void> {
   }
 
   if (!usdUyu) {
-    throw new Error("[movilidad] no USD reference rate — refusing to publish prices that cannot be compared");
+    throw new MissedRunError("[movilidad] no USD reference rate — refusing to publish prices that cannot be compared");
   }
 
   // A Marketplace advert Facebook marks sold, reserved or paused (classes/fbphotos/unavailable.ts)
@@ -197,7 +212,7 @@ export async function main(): Promise<void> {
   // publishing it would blank a page that was correct yesterday. A first run has nothing stored yet,
   // so it can never trip this: `storedCount` is 0 and the guard requires it to be positive.
   if (storedCount > 0 && priced.length < storedCount * THIN_RUN_FLOOR) {
-    throw new Error(
+    throw new MissedRunError(
       `[movilidad] sólo ${priced.length} ítems con precio contra ${storedCount} guardados — se conserva el catálogo anterior`
     );
   }
@@ -323,6 +338,14 @@ if (require.main === module) {
       process.exit(0);
     })
     .catch(async (error) => {
+      const fast = process.argv.includes("--fast");
+      const lastGoodAt =
+        fast && !dryRun && error instanceof MissedRunError ? await loadPublishedAt().catch(() => null) : null;
+      if (missedRunIsTolerable(error, { fast, lastGoodAt })) {
+        console.warn(`[movilidad] corrida perdida, última publicación ${lastGoodAt}: ${error.message}`);
+        await appConnection().close().catch(() => undefined);
+        process.exit(0);
+      }
       console.error("[movilidad] fallo", error);
       if (!dryRun && appDbConfigured()) await appConnection().close().catch(() => undefined);
       process.exit(1);

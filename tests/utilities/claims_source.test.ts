@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SUR_DATASET, surResource } from "../../classes/utilities/claims/source";
+import { TransientSourceError } from "../../classes/resilience";
+import { keptClaimsAreCurrent, SUR_DATASET, surResource, type ClaimsSnapshot } from "../../classes/utilities/claims/source";
 
 // Around 2026-11 the catalog renamed the Intendencia's datasets (org prefix, long slugs truncated)
 // and the old SUR slug answered 404 every day without anyone noticing (CAMBIO-URUGUAY-BACKEND-1R).
@@ -58,6 +59,26 @@ describe("SUR archive lookup", () => {
     stub([[search, () => ok({ results: [] })]]);
     await expect(surResource()).rejects.toThrow("SUR dataset not found in CKAN");
     stub([[(url) => url.includes("/package_show?"), () => new Response("", { status: 503 })]]);
-    await expect(surResource()).rejects.toThrow("CKAN HTTP 503");
+    await expect(surResource([])).rejects.toThrow("CKAN HTTP 503");
+  });
+
+  it("waits out a 503 of the catalogue instead of losing the day", async () => {
+    let answers = 0;
+    const calls = stub([[show(SUR_DATASET), () => (++answers <= 2 ? new Response("", { status: 503 }) : ok(pkg()))]]);
+    await expect(surResource([0, 0])).resolves.toMatchObject({ url: ZIP });
+    expect(calls).toHaveLength(3);
+  });
+});
+
+describe("keptClaimsAreCurrent", () => {
+  const now = new Date("2026-12-18T07:00:00Z");
+  const kept = (fetchedAt: string) => ({ source: { fetchedAt } }) as unknown as ClaimsSnapshot;
+  it("a catalogue that did not answer leaves a monthly archive as current as it was", () => {
+    expect(keptClaimsAreCurrent(new TransientSourceError("CKAN HTTP 503"), kept("2026-11-20T07:00:00Z"), now)).toBe(true);
+  });
+  it("is still an error with nothing kept, with an old edition, or when the dataset is gone", () => {
+    expect(keptClaimsAreCurrent(new TransientSourceError("CKAN HTTP 503"), null, now)).toBe(false);
+    expect(keptClaimsAreCurrent(new TransientSourceError("CKAN HTTP 503"), kept("2026-10-20T07:00:00Z"), now)).toBe(false);
+    expect(keptClaimsAreCurrent(new Error("SUR dataset not found in CKAN"), kept("2026-12-17T07:00:00Z"), now)).toBe(false);
   });
 });

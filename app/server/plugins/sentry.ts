@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/nuxt'
 import {
   EXPECTED_REFUSAL_CODES,
+  SHEDDING_CODES,
   sentryErrorCode,
   sentryErrorOptions,
   sentryErrorsEnabled,
@@ -8,6 +9,7 @@ import {
   sentryMongoCode,
   sentryRouteCategory,
 } from '../../utils/sentryPrivacy'
+import { createRefusalGate } from '../utils/refusalGate'
 
 export default defineNitroPlugin(nitroApp => {
   const config = useRuntimeConfig().sentry
@@ -21,6 +23,7 @@ export default defineNitroPlugin(nitroApp => {
   )
     return
   if (!Sentry.getClient()) Sentry.init(sentryErrorOptions(config, 'nitro'))
+  const sheddingGoesOn = createRefusalGate()
   nitroApp.hooks.hook('error', (error, context) => {
     const status = sentryHttpStatus(error)
     if (status && status < 500) return
@@ -35,6 +38,7 @@ export default defineNitroPlugin(nitroApp => {
     // ERR_HTTP_HEADERS_SENT that the report could only call 'HTTP 500 error'.
     const errorCode = sentryErrorCode(error)
     if (errorCode && EXPECTED_REFUSAL_CODES.has(errorCode)) return
+    if (errorCode && SHEDDING_CODES.has(errorCode) && !sheddingGoesOn()) return
     Sentry.captureException(cause instanceof Error ? cause : error, {
       tags: {
         route: sentryRouteCategory(context.event?.path),

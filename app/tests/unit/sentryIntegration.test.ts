@@ -177,6 +177,40 @@ describe('Nitro error lifecycle', () => {
       expect(body).not.toContain(secret)
   })
 
+  it('stays quiet while the directory sheds one burst, and reports it when it does not stop', async () => {
+    const hooks = new Map<string, (...args: unknown[]) => unknown>()
+    vi.stubGlobal('defineNitroPlugin', (plugin: unknown) => plugin)
+    vi.stubGlobal('useRuntimeConfig', () => ({ sentry: config }))
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('CU_DEPLOY_PREFLIGHT', '')
+    const { default: plugin } = await import('../../server/plugins/sentry')
+    plugin({
+      hooks: { hook: (name: string, fn: (...args: unknown[]) => unknown) => hooks.set(name, fn) },
+    } as never)
+    const refuse = () => {
+      const cause = Object.assign(new Error('busy'), { code: 'RENTAL_MEMO_BUSY' })
+      hooks.get('error')!(createError({ statusCode: 503, cause }), {
+        event: { path: '/api/rentals?page=3', method: 'GET', context: {} },
+      })
+    }
+    const clock = vi.spyOn(Date, 'now')
+    const start = Date.parse('2026-12-21T11:00:36Z')
+    // The daily client: a dozen refusals in 27 seconds.
+    for (let second = 0; second <= 27; second += 2) {
+      clock.mockReturnValue(start + second * 1000)
+      refuse()
+    }
+    await hooks.get('close')!()
+    expect(envelopes).toHaveLength(0)
+    for (let minute = 2; minute <= 9; minute += 1) {
+      clock.mockReturnValue(start + minute * 60_000)
+      refuse()
+    }
+    clock.mockRestore()
+    await hooks.get('close')!()
+    expect(envelopes).toHaveLength(1)
+  })
+
   it('registers no handlers or transport in tests or deployment preflight', async () => {
     vi.stubGlobal('defineNitroPlugin', (plugin: unknown) => plugin)
     vi.stubGlobal('useRuntimeConfig', () => ({ sentry: config }))

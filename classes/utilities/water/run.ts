@@ -1,22 +1,29 @@
 import { OSE_LIST_URL, oseResultCount, parseOseList } from "./parse";
 import type { WaterStore } from "./store";
 import { BOT_USER_AGENT } from "../power/run";
+import { isTransientFailure, TransientSourceError, withRetries } from "../../resilience";
 
 export const DAILY_PAGES = 30;
 const PAGE_SIZE = 10;
 
-export async function fetchOsePage(page: number): Promise<string> {
+/**
+ * The job runs once a day, so a page that fails takes the day with it: on 2026-12-23 OSE dropped the
+ * connection twice within five seconds and the run was lost (CAMBIO-URUGUAY-BACKEND-3R). The third
+ * and fourth tries come after a pause long enough for a restart on their side.
+ */
+const OSE_PAUSES_MS = [5_000, 20_000, 60_000];
+
+export async function fetchOsePage(
+  page: number,
+  { pausesMs = OSE_PAUSES_MS }: { pausesMs?: readonly number[] } = {}
+): Promise<string> {
   const url = page ? `${OSE_LIST_URL}?page=${page}` : OSE_LIST_URL;
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const response = await fetch(url, { headers: { "user-agent": BOT_USER_AGENT }, signal: AbortSignal.timeout(30_000) });
-      if (response.ok) return await response.text();
-      if (response.status < 500 || attempt >= 1) throw new Error(`OSE HTTP ${response.status}`);
-    } catch (error) {
-      if (attempt >= 1) throw error;
-    }
-    await new Promise(resolve => setTimeout(resolve, 5000));
-  }
+  return withRetries(async () => {
+    const response = await fetch(url, { headers: { "user-agent": BOT_USER_AGENT }, signal: AbortSignal.timeout(30_000) });
+    if (response.ok) return await response.text();
+    const message = `OSE HTTP ${response.status}`;
+    throw response.status >= 500 ? new TransientSourceError(message) : new Error(message);
+  }, { pausesMs, retryable: isTransientFailure });
 }
 
 /**
@@ -24,7 +31,7 @@ export async function fetchOsePage(page: number): Promise<string> {
  * an empty first page means OSE changed the layout, and that must fail loudly instead of looking
  * like a month without cuts.
  */
-export async function runWaterHarvest({ fetchPage = fetchOsePage, store, pages = DAILY_PAGES, delayMs = 1000, now = new Date() }: {
+export async function runWaterHarvest({ fetchPage = page => fetchOsePage(page), store, pages = DAILY_PAGES, delayMs = 1000, now = new Date() }: {
   fetchPage?: (page: number) => Promise<string>;
   store: WaterStore;
   pages?: number | "all";

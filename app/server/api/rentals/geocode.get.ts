@@ -20,6 +20,8 @@ export default defineEventHandler(async (event): Promise<RentalGeocodeResponse> 
           : statusCode === 429
             ? 'Address search limit reached'
             : 'Address search temporarily unavailable',
+      // For the error report only: h3 never sends the cause to the client.
+      ...(error instanceof RentalGeocodeError ? { cause: error } : {}),
     })
   }
 })

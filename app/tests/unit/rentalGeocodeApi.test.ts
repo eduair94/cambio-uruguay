@@ -46,4 +46,11 @@ describe('rental address endpoint', () => {
       statusMessage: 'Address search temporarily unavailable',
     })
   })
+  it('keeps which way the lookup failed for the error report (issue 3C)', async () => {
+    lookup.mockRejectedValue(new RentalGeocodeError(503, 'timeout'))
+    await expect(handler({} as any)).rejects.toMatchObject({
+      statusCode: 503,
+      cause: { code: 'RENTAL_GEOCODE_TIMEOUT' },
+    })
+  })
 })

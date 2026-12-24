@@ -6,6 +6,7 @@
 // en 3 de 8 avisos medidos difería del que revela la UI, así que el JSON es respaldo, no fuente.
 //
 // 25 avisos seguidos, 2 s entre uno y otro, sin muro ni cupo: la restricción es el reloj, no la cuenta.
+import { sessionStateFromHeader, type IcSessionState } from "./sessionGuard";
 import fs from "node:fs";
 import path from "node:path";
 import { launchChrome, sleep, type Browser, type Page } from "../rentals/sources/social/chrome";
@@ -83,18 +84,19 @@ export function parseOwnerWhatsapp(html: string): { phone: string | null; hasWha
 /**
  * La cabecera dice "Ingresar" cuando no hay sesión; con sesión muestra el nombre y Notificaciones.
  * El HTML del servidor SIEMPRE trae "Ingresar" y la sesión aparece al hidratar (medido el 2026-12-08:
- * leído enseguida daba anónimo con una sesión válida), así que se espera a que cambie.
+ * leído enseguida daba anónimo con una sesión válida), así que se espera a que cambie. Una cabecera
+ * que nunca aparece es "unknown": la página no cargó (ver sessionGuard.ts).
  */
-export async function icSessionValid(page: Page, timeoutMs = 20000): Promise<boolean> {
+export async function icSessionState(page: Page, timeoutMs = 20000): Promise<IcSessionState> {
   const deadline = Date.now() + timeoutMs;
-  let header = "";
+  let state: IcSessionState = "unknown";
   do {
-    header = await page.evaluate(() => document.querySelector("header")?.innerText ?? "").catch(() => "");
-    if (/notificaciones/i.test(header)) return true;
-    if (header && !/ingresar/i.test(header)) return true;
+    const header = await page.evaluate(() => document.querySelector("header")?.innerText ?? "").catch(() => "");
+    state = sessionStateFromHeader(header);
+    if (state === "in") return state;
     if (Date.now() < deadline) await sleep(250);
   } while (Date.now() < deadline);
-  return false;
+  return state;
 }
 
 export type IcAnswer = "ui_whatsapp" | "ui_call" | "page_json" | "empty" | "no-button" | "session";

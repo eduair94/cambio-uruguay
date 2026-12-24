@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { decodeEcseBody, EcseTransientError, fetchEcseJson, isTransientEcseFailure, runPowerSample } from "../../classes/utilities/power/run";
+import { decodeEcseBody, fetchEcseJson, missedPollIsTolerable, runPowerSample } from "../../classes/utilities/power/run";
+import { isTransientFailure, TransientSourceError } from "../../classes/resilience";
 import { ECSE_DEPARTMENT_URL, ECSE_URBAN_URL } from "../../classes/utilities/power/ecse";
 import type { PowerDayIncrement, PowerState } from "../../classes/utilities/power/ledger";
 import type { PowerStore } from "../../classes/utilities/power/store";
@@ -77,25 +78,43 @@ describe("runPowerSample", () => {
 describe("fetchEcseJson retry", () => {
   const timeout = () => Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" });
 
-  it("retries once after a timeout and returns the second answer", async () => {
+  it("retries twice after a timeout and returns the first good answer", async () => {
     let calls = 0;
-    const once = async () => { calls += 1; if (calls === 1) throw timeout(); return [1]; };
-    await expect(fetchEcseJson("u", { once, pauseMs: 0 })).resolves.toEqual([1]);
-    expect(calls).toBe(2);
+    const once = async () => { calls += 1; if (calls <= 2) throw timeout(); return [1]; };
+    await expect(fetchEcseJson("u", { once, pausesMs: [0, 0] })).resolves.toEqual([1]);
+    expect(calls).toBe(3);
   });
 
-  it("retries a 5xx but fails when the retry fails too", async () => {
+  it("retries a 5xx but fails when every retry fails too", async () => {
     let calls = 0;
-    const once = async () => { calls += 1; throw new EcseTransientError("ECSE HTTP 503"); };
-    await expect(fetchEcseJson("u", { once, pauseMs: 0 })).rejects.toThrow("ECSE HTTP 503");
-    expect(calls).toBe(2);
+    const once = async () => { calls += 1; throw new TransientSourceError("ECSE HTTP 503"); };
+    await expect(fetchEcseJson("u", { once, pausesMs: [0, 0] })).rejects.toThrow("ECSE HTTP 503");
+    expect(calls).toBe(3);
   });
 
   it("does not retry a 4xx or a malformed body", async () => {
     let calls = 0;
     const once = async () => { calls += 1; throw new Error("ECSE HTTP 404"); };
-    await expect(fetchEcseJson("u", { once, pauseMs: 0 })).rejects.toThrow("ECSE HTTP 404");
+    await expect(fetchEcseJson("u", { once, pausesMs: [0, 0] })).rejects.toThrow("ECSE HTTP 404");
     expect(calls).toBe(1);
-    expect(isTransientEcseFailure(new SyntaxError("bad json"))).toBe(false);
+    expect(isTransientFailure(new SyntaxError("bad json"))).toBe(false);
+  });
+});
+
+describe("missedPollIsTolerable", () => {
+  const withSnapshot = async (fecha: string) => {
+    const db = memory();
+    await runPowerSample({ store: db.store, fetchJson: fetcher(payload(fecha)), now });
+    return missedPollIsTolerable(db.store, now);
+  };
+  it("warns while the last good snapshot is under an hour old, then fails the job", async () => {
+    // `now` is 12:00 in Montevideo.
+    await expect(withSnapshot("19/09/2026 11:30:00")).resolves.toBe(true);
+    await expect(withSnapshot("19/09/2026 10:50:00")).resolves.toBe(false);
+  });
+  it("fails when there was never a good snapshot, or the ledger cannot be read", async () => {
+    await expect(missedPollIsTolerable(memory().store, now)).resolves.toBe(false);
+    const store = { ...memory().store, readState: async () => { throw new Error("mongo down"); } };
+    await expect(missedPollIsTolerable(store, now)).rejects.toThrow("mongo down");
   });
 });

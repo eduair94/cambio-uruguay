@@ -3,6 +3,8 @@
 // The whole point of the page is that the SAME chair is comparable across platforms, so the merge
 // key never mentions the source. A Herman Miller Aeron listed by Bertoni, by four MercadoLibre
 // sellers and by somebody on Marketplace is one product with six offers — not six products.
+import { medianUsdSell, type RateRow } from "../rentals/rate";
+import { liveOrRememberedUsdUyu } from "../rentals/usdMemory";
 import { fetchJson } from "./net";
 import { groupListings, identityForListing, chairCategory } from "./normalize";
 import { combineChairRating, globalSignal, mercadoLibreSignal, redditSignal } from "./ratings";
@@ -48,13 +50,6 @@ const SPEC_LABELS: Record<string, string> = {
   WARRANTY_TIME: "Garantía",
 };
 
-interface RateRow {
-  code?: string;
-  origin?: string;
-  type?: string;
-  sell?: number;
-}
-
 /**
  * Reference USD rate, used ONLY to compare and sort prices published in different currencies.
  * Every offer keeps the currency it was published in; `priceUyu` is a derived, disclosed figure.
@@ -64,19 +59,7 @@ export async function fetchUsdUyuRate(): Promise<number> {
   if (Number.isFinite(configured) && configured > 0) return configured;
 
   const rows = await fetchJson<RateRow[]>(`${API_BASE}/`, { timeoutMs: 25_000, retries: 1, unthrottled: true });
-  const sells = (rows || [])
-    .filter(
-      (row) =>
-        row.code === "USD" &&
-        row.origin !== "bcu" &&
-        !["INTERBANCARIO", "PROMED.FONDO", "CABLE"].includes(row.type || "") &&
-        Number(row.sell) > 0
-    )
-    .map((row) => Number(row.sell))
-    .sort((a, b) => a - b);
-  if (!sells.length) return 0;
-  const middle = Math.floor(sells.length / 2);
-  return sells.length % 2 ? sells[middle]! : (sells[middle - 1]! + sells[middle]!) / 2;
+  return liveOrRememberedUsdUyu(medianUsdSell(rows));
 }
 
 const median = (values: number[]): number => {
