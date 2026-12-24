@@ -5723,6 +5723,28 @@
         "precios de autos 0km"
       ],
       "hypothesis": "Página nueva que parte de cero: los avisos 0 km con filtros y una tabla que dice, modelo por modelo, desde cuánto sale nuevo y cuánto se pide por el usado de pocos años. Las listas que hoy contestan esas búsquedas son de cada marca o no comparan con el usado. Diez clics o más en los 28 días archivados es que mejoró."
+    },
+    {
+      "id": "alquiler-contratos-firmados-ine-por-barrio",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/alquiler/"
+      ],
+      "queries": [],
+      "hypothesis": "Las páginas de barrio mostraban sólo lo que se pide. Ahora las de Montevideo suman el promedio de los contratos firmados en los últimos doce meses según el INE, contra el año anterior y contra la ciudad: un dato oficial por barrio que los portales no muestran. Se espera más porción de clics de la familia; ojo que el bloque de tendencia del barrio abrió el 7/12 y cae en la línea de base."
+    },
+    {
+      "id": "cooperativas-ultimo-sorteo-y-tasa-2027",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/cooperativas-de-vivienda-uruguay"
+      ],
+      "queries": [
+        "sorteo cooperativas de vivienda 2026",
+        "tasa de interes cooperativas de vivienda 2027",
+        "sorteo mvot cooperativas resultados"
+      ],
+      "hypothesis": "La página explicaba el sorteo sin resultados. Ahora publica quiénes entraron en el del 23/12 según las veces que participaron (7 de 37 primerizas, las 18 restantes) y la baja de tasa anunciada para 2027, dos búsquedas del momento que las notas del ministerio contestan sin la cuenta hecha."
     }
   ]
 }

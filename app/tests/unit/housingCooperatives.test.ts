@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import {
+  COOP_DRAW,
   COOP_FAQ,
   COOP_INCOME_CAPS,
   COOP_MAX_UR,
@@ -17,6 +18,7 @@ import {
   coopCapInPesos,
   coopDescription,
   coopDisputedCaps,
+  coopDrawByExperience,
 } from '../../utils/housingCooperatives'
 
 /**
@@ -129,9 +131,45 @@ describe('la página publica lo que el catálogo declara', () => {
   })
 })
 
+describe('el último sorteo cierra con los totales de las dos notas del MVOT', () => {
+  const total = (side: 'entered' | 'awarded', unit: 'coops' | 'homes') =>
+    COOP_DRAW.groups.reduce((sum, group) => sum + group[side][unit], 0)
+
+  it('suma los inscriptos y las viviendas adjudicadas que publica el ministerio', () => {
+    expect(total('entered', 'coops')).toBe(COOP_DRAW.coopsEntered)
+    expect(total('entered', 'homes')).toBe(COOP_DRAW.homesEntered)
+    expect(total('awarded', 'homes')).toBe(COOP_DRAW.homesAwarded)
+    // 1 + 6 + 12 sorteadas y 2 + 4 directas.
+    expect(total('awarded', 'coops')).toBe(25)
+  })
+
+  it('nadie entra sin haberse presentado y el cupo reparte el 100 %', () => {
+    for (const group of COOP_DRAW.groups) {
+      expect(group.awarded.coops).toBeLessThanOrEqual(group.entered.coops)
+      expect(group.awarded.homes).toBeLessThanOrEqual(group.entered.homes)
+    }
+    const { first, second, third } = COOP_DRAW.quota
+    expect(first + second + third).toBe(100)
+  })
+
+  it('la pregunta frecuente dice las mismas cifras que la tabla', () => {
+    const { first, repeat } = coopDrawByExperience()
+    expect(first).toEqual({ entered: 37, awarded: 7 })
+    expect(repeat).toEqual({ entered: 18, awarded: 18 })
+    const answer = COOP_FAQ.find(faq => /chance/.test(faq.question))!.answer
+    expect(answer).toContain(`${first.awarded} de las ${first.entered}`)
+    expect(answer).toContain(`las ${repeat.awarded} que ya habían participado`)
+  })
+
+  // La baja de la tasa es un anuncio hasta que salga la resolución: la página no la da por vigente.
+  it('presenta la tasa de 2027 como anuncio', () => {
+    expect(PAGE).toContain('Es un anuncio')
+  })
+})
+
 describe('cada afirmación tiene una fuente oficial detrás', () => {
-  it('las tres fichas son de gub.uy', () => {
-    expect(COOP_SOURCES).toHaveLength(3)
+  it('las fichas y las notas del sorteo son de gub.uy', () => {
+    expect(COOP_SOURCES).toHaveLength(5)
     for (const source of COOP_SOURCES) expect(source.url).toMatch(/^https:\/\/www\.gub\.uy\//)
   })
 

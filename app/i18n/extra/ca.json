@@ -2827,5 +2827,17 @@
       "title": "Desa o comparteix la teva cerca",
       "desc": "L'adreça de la pàgina conserva tots els filtres: podeu copiar-la per tornar a la mateixa cerca o enviar-la a algú altre."
     }
+  },
+  "pcParts": {
+    "cpu": "Processador",
+    "cooler": "Refrigerador de CPU",
+    "motherboard": "Placa base",
+    "ram": "Memòria RAM",
+    "gpu": "Targeta gràfica",
+    "storage": "Unitat d'emmagatzematge",
+    "psu": "Font d'alimentació",
+    "case": "Caixa d'ordinador",
+    "change": "Substitueix",
+    "choose": "Trieu: {part}"
   }
 }

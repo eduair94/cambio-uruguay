@@ -81,6 +81,17 @@
         </div>
       </section>
 
+      <section v-if="ineCopy" class="mb-8" data-testid="barrio-ine-rent">
+        <h2 class="cu-block-title mb-2">{{ ineCopy.heading }}</h2>
+        <p class="text-body-1 mb-2">{{ glueAmounts(ineCopy.lead) }}</p>
+        <p class="text-body-2 text-medium-emphasis">
+          {{ ineCopy.notes.join(' ') }}
+          <a :href="INE_RENT_SERIES_URL" target="_blank" rel="noopener noreferrer">
+            Series del INE</a
+          >
+        </p>
+      </section>
+
       <p v-if="rankSentence" class="text-body-1 mb-8">
         {{ rankSentence }}
         <NuxtLink :to="localePath('/barrios-alquileres-uruguay')">Comparar barrios</NuxtLink>
@@ -207,11 +218,13 @@ import {
 import {
   BEDROOM_LABEL,
   formatUyu,
+  INE_RENT_SERIES_URL,
   rentalBarrioCardCost,
   rentalBarrioChipCaption,
   rentalBarrioDate,
   rentalBarrioDescription,
   rentalBarrioFaq,
+  rentalBarrioIneCopy,
   rentalBarrioIntro,
   rentalBarrioPlace,
   rentalBarrioRankSentence,
@@ -296,6 +309,9 @@ const heading = computed(() =>
 const description = computed(() => (data.value ? rentalBarrioDescription(data.value) : ''))
 const intro = computed(() => (data.value ? rentalBarrioIntro(data.value) : ''))
 const rankSentence = computed(() => (data.value ? rentalBarrioRankSentence(data.value) : null))
+const ineCopy = computed(() =>
+  data.value?.ineRent ? rentalBarrioIneCopy(data.value.neighborhood, data.value.ineRent) : null
+)
 const faq = computed<FaqItem[]>(() =>
   (data.value ? rentalBarrioFaq(data.value) : []).map(item => ({
     ...item,

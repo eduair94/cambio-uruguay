@@ -2827,5 +2827,17 @@
       "title": "Suche speichern oder teilen",
       "desc": "Die Seitenadresse speichert alle Ihre Filter: Kopieren Sie sie, um zur selben Suche zurückzukehren, oder senden Sie sie an jemanden."
     }
+  },
+  "pcParts": {
+    "cpu": "Prozessor",
+    "cooler": "CPU-Kühler",
+    "motherboard": "Hauptplatine",
+    "ram": "RAM-Speicher",
+    "gpu": "Grafikkarte",
+    "storage": "Speicherlaufwerk",
+    "psu": "Stromversorgung",
+    "case": "PC-Gehäuse",
+    "change": "Ersetzen",
+    "choose": "Wählen Sie: {part}"
   }
 }

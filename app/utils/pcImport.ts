@@ -202,6 +202,12 @@ export interface PcImportRow {
 }
 
 /**
+ * Una placa que ya no se fabrica se sigue ofreciendo «nueva» acá a cinco o diez veces lo que se pide
+ * por la misma usada (GTX 1050 Ti, 23/12/2026). Nadie la paga, así que no es un ahorro traerla.
+ */
+const NEW_OVER_USED_MAX = 2.5
+
+/**
  * Nuevo contra nuevo y usado contra usado; de cada modelo, la opción que más ahorra. De la que más
  * conviene traer a la que menos.
  */
@@ -222,6 +228,8 @@ export function pcImportRows(
   const best = new Map<string, PcImportRow>()
   for (const us of abroad) {
     const localUsd = local.get(`${us.slug}|${us.condition}`)
+    const localUsed = local.get(`${us.slug}|used`) ?? Infinity
+    if (us.condition === 'new' && localUsd && localUsd > localUsed * NEW_OVER_USED_MAX) continue
     const shipment = localUsd && pcShipment([{ role: us.role, us, localUsd }], rules)
     if (!shipment) continue
     const row: PcImportRow = {

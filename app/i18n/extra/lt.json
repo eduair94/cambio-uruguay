@@ -2827,5 +2827,17 @@
       "title": "Išsaugoti arba bendrinti paiešką",
       "desc": "Puslapio adresas išsaugo visus jūsų filtrus: nukopijuokite jį, kad galėtumėte grįžti prie tos pačios paieškos, arba nusiųskite kam nors."
     }
+  },
+  "pcParts": {
+    "cpu": "Procesorius",
+    "cooler": "CPU aušintuvas",
+    "motherboard": "Pagrindinė plokštė",
+    "ram": "RAM atmintis",
+    "gpu": "Vaizdo plokštė",
+    "storage": "Atminties diskas",
+    "psu": "Maitinimo šaltinis",
+    "case": "Kompiuterio korpusas",
+    "change": "Pakeisti",
+    "choose": "Pasirinkite: {part}"
   }
 }

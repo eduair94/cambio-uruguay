@@ -9,7 +9,7 @@
       <template v-if="plan">
         <span>Conviene traer en un mismo paquete:</span>{{ ' ' }}
         <strong v-for="role in rolesOf(plan)" :key="role" class="pc-import__role">{{
-          PC_ROLE_LABEL[role]
+          t(`pcParts.${role}`)
         }}</strong>
         · <span>Ahorrás</span> <strong>{{ computerUsd(plan.savingUsd) }}</strong>
       </template>
@@ -106,7 +106,7 @@
 import { VCheckbox } from 'vuetify/components'
 import { computerUsd } from '~/utils/computadoras'
 import { FRANCHISE_MAX_SHIPMENTS, type RegimeRules } from '~/utils/importRules'
-import { PC_ROLE_LABEL, type PcRole, type PcSlots } from '~/utils/pcBuilder'
+import type { PcRole, PcSlots } from '~/utils/pcBuilder'
 import {
   PC_US_SALES_TAX,
   pcImportItems,
@@ -124,6 +124,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ bring: [roles: PcRole[]] }>()
 const localePath = useLocalePath()
+const { t } = useI18n()
 
 const items = computed(() => pcImportItems(props.slots))
 const marked = computed(() =>

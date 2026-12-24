@@ -2827,5 +2827,17 @@
       "title": "Mentse el vagy ossza meg keresését",
       "desc": "Az oldal címe megőrzi az összes szűrődet: másold ki, hogy visszatérhess ugyanahhoz a kereséshez, vagy küldd el valakinek."
     }
+  },
+  "pcParts": {
+    "cpu": "Processzor",
+    "cooler": "CPU hűtő",
+    "motherboard": "Alaplap",
+    "ram": "RAM memória",
+    "gpu": "Grafikus kártya",
+    "storage": "Tárolómeghajtó",
+    "psu": "Tápegység",
+    "case": "PC-ház",
+    "change": "Csere",
+    "choose": "Válasszon: {part}"
   }
 }

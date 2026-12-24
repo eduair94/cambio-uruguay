@@ -2381,5 +2381,15 @@
   "advancedGuide.table.title": "3a108ba8",
   "advancedGuide.table.desc": "ae75e41c",
   "advancedGuide.share.title": "48ace757",
-  "advancedGuide.share.desc": "a64bfe2f"
+  "advancedGuide.share.desc": "a64bfe2f",
+  "pcParts.cpu": "e045ef67",
+  "pcParts.cooler": "7ac3c471",
+  "pcParts.motherboard": "7beb561a",
+  "pcParts.ram": "1065c992",
+  "pcParts.gpu": "c51ad096",
+  "pcParts.storage": "5673a016",
+  "pcParts.psu": "aa991fe9",
+  "pcParts.case": "451cf140",
+  "pcParts.change": "e4d54f63",
+  "pcParts.choose": "5912c359"
 }

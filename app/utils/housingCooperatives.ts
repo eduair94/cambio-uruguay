@@ -54,6 +54,11 @@ const MVOT_ESQUEMA =
   'https://www.gub.uy/ministerio-vivienda-ordenamiento-territorial/politicas-y-gestion/esquema-ingresos-para-acceso-vivienda'
 const ANV_SUBSIDIOS = 'https://www.gub.uy/tramites/solicitud-subsidios-cooperativas'
 
+const MVOT_SORTEO_REGLAS =
+  'https://www.gub.uy/ministerio-vivienda-ordenamiento-territorial/comunicacion/noticias/segundo-sorteo-cooperativas-vivienda-2026-adjudicara-cupos-para-financiar-750'
+const MVOT_SORTEO_RESULTADO =
+  'https://www.gub.uy/ministerio-vivienda-ordenamiento-territorial/comunicacion/noticias/mvot-realizo-sorteo-800-cupos-para-construccion-viviendas-cooperativas'
+
 export const COOP_SOURCES: readonly CoopSource[] = Object.freeze([
   {
     id: 'mvot-programa',
@@ -73,7 +78,100 @@ export const COOP_SOURCES: readonly CoopSource[] = Object.freeze([
     url: ANV_SUBSIDIOS,
     shownAt: '2026-06-05',
   },
+  {
+    id: 'mvot-sorteo-reglas',
+    label: 'MVOT — Segundo sorteo de cooperativas de 2026: cupos y cooperativas que participan',
+    url: MVOT_SORTEO_REGLAS,
+    shownAt: '2026-12-11',
+  },
+  {
+    id: 'mvot-sorteo-resultado',
+    label: 'MVOT — Resultado del segundo sorteo de 2026 y anuncio de la tasa para 2027',
+    url: MVOT_SORTEO_RESULTADO,
+    shownAt: '2026-12-23',
+  },
 ])
+
+/** Un grupo del sorteo: cuántas cooperativas (y viviendas) se presentaron y cuántas entraron. */
+export interface CoopDrawGroup {
+  readonly id: string
+  readonly label: string
+  readonly entered: { readonly coops: number; readonly homes: number }
+  readonly awarded: { readonly coops: number; readonly homes: number }
+  /** Cómo entraron las adjudicadas. */
+  readonly how: string
+}
+
+/**
+ * El último sorteo de préstamos. Los inscriptos salen de la nota del 11/12 y los adjudicados de la
+ * del 23/12. El resultado no reparte las adjudicaciones directas por grupo, pero las dos notas
+ * cierran de una sola manera: las 2 directas «por cupo suficiente» (94 viviendas) son las que la
+ * nota previa ya anunciaba (50 + 44), y las 4 directas por el artículo 40 (154) más las 12
+ * sorteadas (394) son las 16 de ayuda mutua que iban por tercera vez (548). Lo vigila el test.
+ */
+export const COOP_DRAW = Object.freeze({
+  date: '2026-12-23',
+  coopsEntered: 55,
+  homesEntered: 1763,
+  homesAwarded: 881,
+  groups: Object.freeze([
+    {
+      id: 'ayuda-1',
+      label: 'Ayuda mutua, primera vez',
+      entered: { coops: 33, homes: 978 },
+      awarded: { coops: 6, homes: 190 },
+      how: 'Por sorteo',
+    },
+    {
+      id: 'ayuda-2',
+      label: 'Ayuda mutua, segunda vez',
+      entered: { coops: 1, homes: 50 },
+      awarded: { coops: 1, homes: 50 },
+      how: 'Directa: alcanzaba el cupo',
+    },
+    {
+      id: 'ayuda-3',
+      label: 'Ayuda mutua, tercera vez',
+      entered: { coops: 16, homes: 548 },
+      awarded: { coops: 16, homes: 548 },
+      how: '12 por sorteo y 4 directas por llevar tres sorteos sin salir',
+    },
+    {
+      id: 'ahorro-1',
+      label: 'Ahorro previo, primera vez',
+      entered: { coops: 4, homes: 143 },
+      awarded: { coops: 1, homes: 49 },
+      how: 'Por sorteo',
+    },
+    {
+      id: 'ahorro-3',
+      label: 'Ahorro previo, tercera vez',
+      entered: { coops: 1, homes: 44 },
+      awarded: { coops: 1, homes: 44 },
+      how: 'Directa: alcanzaba el cupo',
+    },
+  ] satisfies CoopDrawGroup[]),
+  /** Reparto del cupo por antigüedad en los sorteos (RD 12/2026), en porcentaje. */
+  quota: Object.freeze({ first: 20, second: 30, third: 50 }),
+  /** Tasa de interés anunciada en el acto; rige cuando salga la resolución ministerial. */
+  rate: Object.freeze({ current: '5,1 %', announced: '3,9 %', forLoansOf: 2027 }),
+})
+
+/** Presentadas y adjudicadas de las que iban por primera vez, y de las que ya habían participado. */
+export function coopDrawByExperience(): {
+  first: { entered: number; awarded: number }
+  repeat: { entered: number; awarded: number }
+} {
+  const sum = (groups: readonly CoopDrawGroup[]) => ({
+    entered: groups.reduce((total, group) => total + group.entered.coops, 0),
+    awarded: groups.reduce((total, group) => total + group.awarded.coops, 0),
+  })
+  const isFirst = (group: CoopDrawGroup) => group.id.endsWith('-1')
+  return {
+    first: sum(COOP_DRAW.groups.filter(isFirst)),
+    repeat: sum(COOP_DRAW.groups.filter(group => !isFirst(group))),
+  }
+}
 
 /**
  * El tope de ingresos del hogar, en UR, según cada una de las dos fichas del MVOT.
@@ -298,6 +396,11 @@ export const COOP_FAQ: readonly CoopFaq[] = Object.freeze([
     question: 'Aprobamos el anteproyecto, ¿ya tenemos el préstamo?',
     answer:
       'No. Aprobar el anteproyecto en la ANV es lo que habilita a participar del sorteo que hace el MVOT entre las cooperativas que además tengan certificado de regularidad vigente. La cooperativa que no sale sorteada debe presentar una Declaratoria en la ANV para volver a participar en el sorteo siguiente.',
+  }),
+  Object.freeze({
+    question: '¿Qué chance tiene una cooperativa de salir en el sorteo?',
+    answer:
+      'Depende de cuántas veces participó. En el sorteo del 23 de diciembre de 2026 entraron 7 de las 37 cooperativas que iban por primera vez y las 18 que ya habían participado, por sorteo o por adjudicación directa. El MVOT reserva la mitad del cupo para las que van por tercera vez, el 30 % para las de segunda y el 20 % para las de primera.',
   }),
   Object.freeze({
     question: '¿Qué es un Instituto de Asistencia Técnica (IAT)?',

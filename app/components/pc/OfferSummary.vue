@@ -17,10 +17,15 @@
         </slot>
       </p>
       <p v-if="!bare" class="pc-offer__meta">
-        {{ offer.condition === 'new' ? 'Nuevo' : 'Usado' }} · {{ pcOfferSeller(offer)
-        }}{{ offer.department ? ` · ${offer.department}` : '' }}
+        <span>{{ offer.condition === 'new' ? 'Nuevo' : 'Usado' }}</span> ·
+        <span data-notranslate>{{ seller }}</span>
       </p>
-      <p v-if="facts" class="pc-offer__meta">{{ facts }}</p>
+      <p v-if="facts.length" class="pc-offer__meta">
+        <template v-for="(fact, index) in facts" :key="fact">
+          {{ index ? ' · ' : '' }}
+          <span>{{ fact }}</span>
+        </template>
+      </p>
       <p v-if="offer.score" class="pc-offer__meta">Rendimiento {{ offer.score }} de 100</p>
       <p
         v-if="!bare && deal && offer.credible"
@@ -48,7 +53,11 @@ const props = defineProps<{
   bare?: boolean
 }>()
 const price = computed(() => pcOfferPrice(props.offer))
-const facts = computed(() => pcFactLine(props.offer))
+// Un elemento por dato: una frase con datos pegados no se puede traducir.
+const facts = computed(() => pcFactLine(props.offer).split(' · ').filter(Boolean))
+const seller = computed(() =>
+  [pcOfferSeller(props.offer), props.offer.department].filter(Boolean).join(' · ')
+)
 const deal = computed(() => pcOfferDeal(props.offer))
 </script>
 

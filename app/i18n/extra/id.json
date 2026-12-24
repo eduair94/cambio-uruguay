@@ -2827,5 +2827,17 @@
       "title": "Simpan atau bagikan pencarian Anda",
       "desc": "Alamat halaman menyimpan semua filter Anda: salin alamat tersebut untuk kembali ke pencarian yang sama atau kirimkan ke orang lain."
     }
+  },
+  "pcParts": {
+    "cpu": "Prosesor",
+    "cooler": "Pendingin CPU",
+    "motherboard": "Papan induk",
+    "ram": "Memori RAM",
+    "gpu": "Kartu grafis",
+    "storage": "Drive penyimpanan",
+    "psu": "Catu daya",
+    "case": "Casing PC",
+    "change": "Ganti",
+    "choose": "Pilih: {part}"
   }
 }

@@ -2827,5 +2827,17 @@
       "title": "Saglabāt vai kopīgot savu meklēšanu",
       "desc": "Lapas adrese saglabā visus jūsu filtrus: nokopējiet to, lai atgrieztos pie tā paša meklēšanas vaicājuma, vai nosūtiet to kādam citam."
     }
+  },
+  "pcParts": {
+    "cpu": "Procesors",
+    "cooler": "CPU dzesētājs",
+    "motherboard": "Mātesplate",
+    "ram": "RAM atmiņa",
+    "gpu": "Grafikas karte",
+    "storage": "Krātuves disks",
+    "psu": "Barošanas avots",
+    "case": "Datora korpuss",
+    "change": "Aizstāt",
+    "choose": "Izvēlieties: {part}"
   }
 }

@@ -2827,5 +2827,17 @@
       "title": "Spremi ili podijeli svoju pretragu",
       "desc": "Adresa stranice čuva sve vaše filtere: kopirajte je da biste se vratili na istu pretragu ili je pošaljite nekome."
     }
+  },
+  "pcParts": {
+    "cpu": "Procesor",
+    "cooler": "Hladnjak procesora",
+    "motherboard": "Matična ploča",
+    "ram": "RAM memorija",
+    "gpu": "Grafička kartica",
+    "storage": "Pogon za pohranu",
+    "psu": "Napajanje",
+    "case": "Kućište za računalo",
+    "change": "Zamijeni",
+    "choose": "Odaberite: {part}"
   }
 }

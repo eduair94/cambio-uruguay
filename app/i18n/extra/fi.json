@@ -2827,5 +2827,17 @@
       "title": "Tallenna tai jaa hakusi",
       "desc": "Sivun osoite säilyttää kaikki suodattimesi: kopioi se palataksesi samaan hakuun tai lähetä se jollekulle."
     }
+  },
+  "pcParts": {
+    "cpu": "Suoritin",
+    "cooler": "CPU-jäähdytin",
+    "motherboard": "Emolevy",
+    "ram": "RAM-muisti",
+    "gpu": "Näytönohjain",
+    "storage": "Tallennusasema",
+    "psu": "Virtalähde",
+    "case": "PC-kotelo",
+    "change": "Vaihda",
+    "choose": "Valitse: {part}"
   }
 }

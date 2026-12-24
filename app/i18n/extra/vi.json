@@ -2827,5 +2827,17 @@
       "title": "Lưu hoặc chia sẻ kết quả tìm kiếm của bạn",
       "desc": "Địa chỉ trang này lưu giữ tất cả các bộ lọc của bạn: hãy sao chép nó để quay lại tìm kiếm tương tự hoặc gửi cho người khác."
     }
+  },
+  "pcParts": {
+    "cpu": "Bộ xử lý",
+    "cooler": "Bộ làm mát CPU",
+    "motherboard": "Bo mạch chủ",
+    "ram": "Bộ nhớ RAM",
+    "gpu": "Card đồ họa",
+    "storage": "Ổ đĩa lưu trữ",
+    "psu": "Nguồn điện",
+    "case": "Vỏ máy tính",
+    "change": "Thay thế",
+    "choose": "Chọn: {part}"
   }
 }

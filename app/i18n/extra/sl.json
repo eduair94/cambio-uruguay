@@ -2827,5 +2827,17 @@
       "title": "Shrani ali deli svoje iskanje",
       "desc": "Naslov strani hrani vse vaše filtre: kopirajte ga, da se vrnete k istemu iskanju, ali pa ga pošljite nekomu."
     }
+  },
+  "pcParts": {
+    "cpu": "Procesor",
+    "cooler": "Hladilnik procesorja",
+    "motherboard": "Matična plošča",
+    "ram": "RAM pomnilnik",
+    "gpu": "Grafična kartica",
+    "storage": "Pogon za shranjevanje",
+    "psu": "Napajalnik",
+    "case": "Ohišje za računalnik",
+    "change": "Zamenjaj",
+    "choose": "Izberite: {part}"
   }
 }

@@ -2827,5 +2827,17 @@
       "title": "Salvați sau partajați căutarea dvs.",
       "desc": "Adresa paginii păstrează toate filtrele: copiați-o pentru a reveni la aceeași căutare sau trimiteți-o cuiva."
     }
+  },
+  "pcParts": {
+    "cpu": "Procesor",
+    "cooler": "Răcitor de procesor",
+    "motherboard": "Placă de bază",
+    "ram": "Memorie RAM",
+    "gpu": "Placă grafică",
+    "storage": "Unitate de stocare",
+    "psu": "Alimentare electrică",
+    "case": "Carcasă PC",
+    "change": "Înlocuiește",
+    "choose": "Alege: {part}"
   }
 }

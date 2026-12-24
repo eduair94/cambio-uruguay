@@ -14,7 +14,7 @@
         class="pc-tower__tag"
         :style="{ left: `${at.x}px`, top: `${at.y}px` }"
         aria-hidden="true"
-        >{{ PC_ROLE_LABEL[current] }}</span
+        >{{ t(`pcParts.${current}`) }}</span
       >
     </div>
     <div class="pc-tower__tools">
@@ -52,7 +52,7 @@
           :aria-pressed="current === role"
           @click="current = current === role ? null : role"
         >
-          {{ PC_ROLE_LABEL[role] }}
+          {{ t(`pcParts.${role}`) }}
         </VBtn>
       </li>
     </ul>
@@ -60,7 +60,7 @@
       <template v-if="current">
         <p>
           <strong
-            ><span>{{ PC_ROLE_LABEL[current] }}</span
+            ><span>{{ t(`pcParts.${current}`) }}</span
             >:</strong
           >{{ ' ' }}
           <template v-if="slots[current]">
@@ -69,7 +69,7 @@
           <span v-else>{{ empty }}</span>
         </p>
         <VBtn size="small" variant="tonal" @click="emit('change', current)">
-          {{ slots[current] ? 'Cambiar' : 'Elegir' }}
+          {{ slots[current] ? t('pcParts.change') : 'Elegir' }}
         </VBtn>
       </template>
       <p v-else class="cu-ink-soft">Tocá una pieza para ver cuál es y cambiarla.</p>
@@ -80,7 +80,7 @@
 <script setup lang="ts">
 import { useTheme } from 'vuetify'
 import { computerUsd } from '~/utils/computadoras'
-import { PC_ROLES, PC_ROLE_ICON, PC_ROLE_LABEL, type PcRole, type PcSlots } from '~/utils/pcBuilder'
+import { PC_ROLES, PC_ROLE_ICON, type PcRole, type PcSlots } from '~/utils/pcBuilder'
 import { scrollMotion } from '~/utils/motionPresets'
 import { pcTowerPieces } from '~/utils/pcTower'
 import type { PcTowerScene } from '~/utils/pcTower/scene'
@@ -97,6 +97,7 @@ const apart = ref(false)
 const at = ref<{ x: number; y: number } | null>(null)
 const tower = shallowRef<PcTowerScene>()
 const theme = useTheme()
+const { t } = useI18n()
 const look = () => ({
   accent: String(theme.current.value.colors.primary),
   dark: theme.current.value.dark,

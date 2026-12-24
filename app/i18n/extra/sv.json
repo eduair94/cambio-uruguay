@@ -2827,5 +2827,17 @@
       "title": "Spara eller dela din sökning",
       "desc": "Sidadressen behåller alla dina filter: kopiera den för att komma tillbaka till samma sökning eller skicka den till någon."
     }
+  },
+  "pcParts": {
+    "cpu": "Processor",
+    "cooler": "CPU-kylare",
+    "motherboard": "Moderkort",
+    "ram": "RAM-minne",
+    "gpu": "Grafikkort",
+    "storage": "Lagringsenhet",
+    "psu": "Strömförsörjning",
+    "case": "PC-hölje",
+    "change": "Ersätt",
+    "choose": "Välj: {part}"
   }
 }

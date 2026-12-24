@@ -2827,5 +2827,17 @@
       "title": "Bewaar of deel je zoekopdracht",
       "desc": "Het paginaadres bewaart al je filters: kopieer het om terug te keren naar dezelfde zoekopdracht of stuur het naar iemand anders."
     }
+  },
+  "pcParts": {
+    "cpu": "Processor",
+    "cooler": "CPU-koeler",
+    "motherboard": "Moederbord",
+    "ram": "RAM-geheugen",
+    "gpu": "Grafische kaart",
+    "storage": "Opslagstation",
+    "psu": "Voeding",
+    "case": "PC-behuizing",
+    "change": "Vervangen",
+    "choose": "Kies: {part}"
   }
 }

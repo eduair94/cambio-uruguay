@@ -124,7 +124,50 @@
             </VAlert>
           </section>
 
-          <!-- 4. Lo que no publicamos -->
+          <!-- 4. El último sorteo -->
+          <section class="mb-8" data-testid="coop-draw">
+            <h2 class="cu-section-title mb-3">El último sorteo: quiénes entraron</h2>
+            <p class="text-body-1 coop-prose mb-4">
+              El {{ drawDisplay }} el MVOT adjudicó préstamos para
+              <strong>{{ draw.homesAwarded }} viviendas</strong>. Se presentaron
+              {{ draw.coopsEntered }} cooperativas y entraron
+              <strong
+                >{{ drawByExperience.first.awarded }} de las
+                {{ drawByExperience.first.entered }}</strong
+              >
+              que iban por primera vez y
+              <strong>las {{ drawByExperience.repeat.awarded }}</strong> que ya habían participado:
+              el cupo se reparte {{ draw.quota.third }}&nbsp;% para las de tercera vez,
+              {{ draw.quota.second }}&nbsp;% para las de segunda y {{ draw.quota.first }}&nbsp;%
+              para las de primera.
+            </p>
+            <VTable class="coop-table cu-mobile-cards mb-4" density="comfortable">
+              <thead>
+                <tr>
+                  <th>Grupo</th>
+                  <th>Se presentaron</th>
+                  <th>Entraron</th>
+                  <th>Cómo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="group in draw.groups" :key="group.id">
+                  <td data-label="Grupo">{{ group.label }}</td>
+                  <td data-label="Se presentaron">{{ drawCount(group.entered) }}</td>
+                  <td data-label="Entraron">{{ drawCount(group.awarded) }}</td>
+                  <td data-label="Cómo">{{ group.how }}</td>
+                </tr>
+              </tbody>
+            </VTable>
+            <p class="text-body-1 coop-prose">
+              En el mismo acto el MVOT anunció que la tasa de interés de los préstamos que se
+              otorguen en {{ draw.rate.forLoansOf }} baja de {{ draw.rate.current }} a
+              <strong>{{ draw.rate.announced }}</strong
+              >. Es un anuncio: se formaliza con el calendario anual, por resolución ministerial.
+            </p>
+          </section>
+
+          <!-- 5. Lo que no publicamos -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Cuatro cifras que acá no vas a encontrar</h2>
             <p class="text-body-1 coop-prose mb-4">
@@ -141,13 +184,13 @@
           <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
                docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
           <AdSlot placement="in-article" class="mb-6" />
-          <!-- 5. FAQ -->
+          <!-- 6. FAQ -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
             <FaqPanels :items="faqs" />
           </section>
 
-          <!-- 6. Fuentes y vecinos -->
+          <!-- 7. Fuentes y vecinos -->
           <section class="mb-4">
             <h2 class="cu-section-title mb-3">Fuentes</h2>
             <ul class="coop-list mb-6">
@@ -156,7 +199,7 @@
                   source.label
                 }}</a>
                 <template v-if="source.shownAt">
-                  — la ficha muestra la fecha {{ displayDate(source.shownAt) }}
+                  — con fecha {{ displayDate(source.shownAt) }}
                 </template>
               </li>
             </ul>
@@ -184,6 +227,7 @@ import { computed } from 'vue'
 import type { ExchangeRate } from '~/types/api'
 import { indicatorFromSlug, liveIndicatorReading } from '~/utils/indicators'
 import {
+  COOP_DRAW,
   COOP_FAQ,
   COOP_INCOME_CAPS,
   COOP_MAX_UR,
@@ -197,6 +241,7 @@ import {
   coopCapAgrees,
   coopCapInPesos,
   coopDescription,
+  coopDrawByExperience,
 } from '~/utils/housingCooperatives'
 
 const localePath = useLocalePath()
@@ -208,6 +253,10 @@ const unpublished = COOP_UNPUBLISHED
 const faqs = COOP_FAQ
 const sources = COOP_SOURCES
 const maxUr = COOP_MAX_UR
+const draw = COOP_DRAW
+const drawByExperience = coopDrawByExperience()
+const drawCount = ({ coops, homes }: { coops: number; homes: number }): string =>
+  `${coops} (${homes} viviendas)`
 
 /**
  * La UR del día, leída igual que en `/indicadores`: `liveIndicatorReading` devuelve `null` cuando
@@ -275,6 +324,7 @@ const displayDate = (iso: string): string =>
   })
 
 const verifiedDisplay = displayDate(COOP_VERIFIED_AT)
+const drawDisplay = displayDate(COOP_DRAW.date)
 
 const canonicalUrl = `https://cambio-uruguay.com${COOP_PATH}`
 
@@ -352,7 +402,7 @@ useHead(() => ({
             headline: title,
             description: description.value,
             inLanguage: 'es-UY',
-            dateModified: COOP_VERIFIED_AT,
+            dateModified: COOP_DRAW.date,
             mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
             publisher: {
               '@type': 'Organization',

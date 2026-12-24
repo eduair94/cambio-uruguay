@@ -2827,5 +2827,17 @@
       "title": "Simpan atau kongsi carian anda",
       "desc": "Alamat halaman menyimpan semua penapis anda: salinnya untuk kembali ke carian yang sama atau hantarkannya kepada seseorang."
     }
+  },
+  "pcParts": {
+    "cpu": "Pemproses",
+    "cooler": "Penyejuk CPU",
+    "motherboard": "Papan induk",
+    "ram": "Memori RAM",
+    "gpu": "Kad grafik",
+    "storage": "Pemacu storan",
+    "psu": "Bekalan kuasa",
+    "case": "Kes PC",
+    "change": "Gantikan",
+    "choose": "Pilih: {part}"
   }
 }

@@ -2827,5 +2827,17 @@
       "title": "Zapisz lub udostępnij swoje wyszukiwanie",
       "desc": "Adres strony zachowuje wszystkie Twoje filtry: skopiuj go, aby powrócić do tego samego wyszukiwania lub wysłać go komuś."
     }
+  },
+  "pcParts": {
+    "cpu": "Procesor",
+    "cooler": "Chłodnica procesora",
+    "motherboard": "Płyta główna",
+    "ram": "Pamięć RAM",
+    "gpu": "Karta graficzna",
+    "storage": "Dysk pamięci masowej",
+    "psu": "Zasilacz",
+    "case": "Obudowa komputera",
+    "change": "Wymień",
+    "choose": "Wybierz: {part}"
   }
 }

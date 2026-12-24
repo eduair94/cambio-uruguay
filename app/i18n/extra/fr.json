@@ -2827,5 +2827,17 @@
       "title": "Enregistrez ou partagez votre recherche",
       "desc": "L'adresse de la page conserve tous vos filtres : copiez-la pour revenir à la même recherche ou envoyez-la à quelqu'un."
     }
+  },
+  "pcParts": {
+    "cpu": "Processeur",
+    "cooler": "Refroidisseur de processeur",
+    "motherboard": "Carte mère",
+    "ram": "Mémoire RAM",
+    "gpu": "Carte graphique",
+    "storage": "Disque de stockage",
+    "psu": "Alimentation électrique",
+    "case": "Boîtier PC",
+    "change": "Remplacer",
+    "choose": "Choisissez : {part}"
   }
 }

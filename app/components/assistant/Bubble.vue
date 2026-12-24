@@ -83,7 +83,7 @@ async function hide() {
   z-index: 1003;
 }
 .assistant-fab {
-  right: calc(16px + env(safe-area-inset-right, 0px));
+  inset-inline-end: calc(16px + env(safe-area-inset-right, 0px));
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 }
 /* El anuncio de anclaje de Google ocupa el borde de abajo y va por encima de todo. */
@@ -108,8 +108,8 @@ async function hide() {
 }
 @media (min-width: 960px) {
   .assistant-panel {
-    inset: calc(var(--cu-header-offset) + var(--cu-space-3)) var(--cu-space-4) var(--cu-space-4)
-      auto;
+    inset-block: calc(var(--cu-header-offset) + var(--cu-space-3)) var(--cu-space-4);
+    inset-inline: auto var(--cu-space-4);
     width: 400px;
     height: auto;
     border: 1px solid var(--cu-panel-stroke);
