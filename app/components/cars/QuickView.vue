@@ -66,6 +66,8 @@ import {
   formatCarKm,
   formatCarPrice,
   formatCarUsd,
+  carSourceLabel,
+  carYearText,
 } from '~/utils/cars'
 import type { CarCostPreference } from '~/utils/carOwnership'
 import { formatCarSize } from '~/utils/carSize'
@@ -137,6 +139,8 @@ function priceNote(car: PublicCarListing) {
   if (car.priceDrop)
     return `Bajó de ${formatCarPrice({ price: car.priceDrop.from, currency: car.priceDrop.currency })} el ${formatCarDate(car.priceDrop.since)}`
   if (car.priceConverted) return `≈ ${formatCarUsd(car.priceUsd)} a la cotización del día`
+  if (car.source === 'marca' || car.source === 'concesionaria')
+    return `Precio publicado en su web · visto por primera vez el ${formatCarDate(car.firstSeen)}`
   return `Precio pedido en el aviso · visto por primera vez el ${formatCarDate(car.firstSeen)}`
 }
 
@@ -177,7 +181,7 @@ function model(car: PublicCarListing): QuickViewModel {
     compare: compare(car),
     notices: notices(car),
     facts: quickFacts([
-      ['Año', car.year],
+      ['Año', carYearText(car)],
       ['Kilómetros', car.condition === 'new' ? '0 km' : formatCarKm(car.km)],
       ['Caja', car.transmission && CAR_TRANSMISSION_LABELS[car.transmission]],
       ['Combustible', car.fuel && CAR_FUEL_LABELS[car.fuel]],
@@ -193,8 +197,8 @@ function model(car: PublicCarListing): QuickViewModel {
     ]),
     detailTo: car.condition === 'new' ? null : localePath(carPath(car.key)),
     externalHref: car.permalink || null,
-    externalLabel: `Ver en ${car.sourceName}`,
-    downloadName: slugifyText(`${car.brand} ${car.model} ${car.year}`),
+    externalLabel: `Ver en ${carSourceLabel(car)}`,
+    downloadName: slugifyText([car.brand, car.model, carYearText(car)].filter(Boolean).join(' ')),
   }
 }
 </script>

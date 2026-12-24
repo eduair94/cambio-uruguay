@@ -8,6 +8,7 @@ import {
   type CarEconomyUnit,
 } from './carEconomyUnits'
 import type { CarInsight } from './carInsight'
+import { NEW_CAR_HOSTS, newCarPermalink, newCarPictureHost } from './carNewSites'
 import {
   CAR_COST_COVERS,
   CAR_DEPARTMENTS,
@@ -270,6 +271,19 @@ export const CAR_SOURCE_RULES: Record<
     name: 'Facebook Marketplace',
     permalink: /^https:\/\/www\.facebook\.com\/marketplace\/item\/\d{6,20}\/$/,
     pictureHost: /^scontent[\w.-]*\.fbcdn\.net$/,
+    contactPage: null,
+  },
+  // Sólo 0 km: cada aviso dice en `dealerName` de qué sitio salió.
+  marca: {
+    name: 'Sitio oficial de la marca',
+    permalink: newCarPermalink(NEW_CAR_HOSTS.marca),
+    pictureHost: newCarPictureHost(NEW_CAR_HOSTS.marca),
+    contactPage: null,
+  },
+  concesionaria: {
+    name: 'Web de la concesionaria',
+    permalink: newCarPermalink(NEW_CAR_HOSTS.concesionaria),
+    pictureHost: newCarPictureHost(NEW_CAR_HOSTS.concesionaria),
     contactPage: null,
   },
 }
@@ -787,10 +801,20 @@ export function carsSort(
 }
 
 export const carKeyValid = (key: string): boolean =>
-  /^(?:ml-MLU\d{6,14}|fb-\d{6,20}|(?:clasiautos|julio|sda|carper|fidocar|carone|motorlider|duenodirecto)-\d{1,12})$/.test(
+  /^(?:ml-MLU\d{6,14}|fb-\d{6,20}|(?:clasiautos|julio|sda|carper|fidocar|carone|motorlider|duenodirecto)-\d{1,12}|(?:oficial|conce)-[a-z0-9-]{3,90})$/.test(
     key
   )
 export const carMarketSlugValid = (value: string): boolean => value.length <= 80 && SLUG.test(value)
+/** Quién publica el aviso: de la web de una marca o concesionaria se dice cuál. */
+export const carSourceLabel = (
+  car: Pick<PublicCarListing, 'source' | 'sourceName' | 'dealerName'>
+): string =>
+  (car.source === 'marca' || car.source === 'concesionaria') && car.dealerName
+    ? car.dealerName
+    : car.sourceName
+/** El año, o nada si el sitio no lo dice (un 0 km de la web de una marca). */
+export const carYearText = (car: Pick<PublicCarListing, 'year' | 'yearInferred'>): string | null =>
+  car.yearInferred ? null : String(car.year)
 export const carPath = (key: string): string => `${CARS_PATH}/${key}`
 export const carMarketPath = (marketSlug: string): string => `${CARS_PATH}/precios/${marketSlug}`
 

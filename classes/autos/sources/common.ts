@@ -133,7 +133,7 @@ export const IS_A_PART = /^(butacas?|asientos?|techo|capot|paragolpes?|parachoqu
 
 // A model name of digits only is a real one ("155", "190", "147") unless it reads as a year: sites do
 // put the year in the model field, and "CAMIÓN KIA" once reached the directory as a "2004".
-const plausibleModel = (model: string, maxYear: number): boolean => {
+export const plausibleModel = (model: string, maxYear: number): boolean => {
   if (!model || model.length > 30 || /[,;:]/.test(model)) return false;
   if (/[a-z]/i.test(model)) return true;
   const number = Number(model);

@@ -6,6 +6,8 @@ import {
   formatCarFuelEconomy,
   normalizeCarOpportunityQuery,
   carKeyValid,
+  carSourceLabel,
+  carYearText,
   carMarketSlugValid,
   carsFiltered,
   carsMatch,
@@ -181,12 +183,38 @@ describe('keys and formatting', () => {
       'julio-49408',
       'carper-1',
       'fidocar-418633',
+      'oficial-volkswagen-polo-track-mt',
+      'conce-vipercar-byd-seagull-surf-2026',
     ])
       expect(carKeyValid(key)).toBe(true)
-    for (const key of ['fb-abc', 'x-1', 'ml-1', 'clasiautos-../x', 'sda-1-2'])
+    for (const key of [
+      'fb-abc',
+      'x-1',
+      'ml-1',
+      'clasiautos-../x',
+      'sda-1-2',
+      'conce-',
+      'oficial-Polo GT',
+    ])
       expect(carKeyValid(key)).toBe(false)
     expect(carMarketSlugValid('mercedes-benz-clase-c')).toBe(true)
     expect(carMarketSlugValid('Mercedes Benz')).toBe(false)
+  })
+  it('de la web de una marca o concesionaria se dice cuál es; de un portal, el portal', () => {
+    const web = { source: 'marca', sourceName: 'Sitio oficial de la marca' } as const
+    expect(carSourceLabel({ ...web, dealerName: 'Kia Uruguay' })).toBe('Kia Uruguay')
+    expect(carSourceLabel({ ...web, dealerName: null })).toBe('Sitio oficial de la marca')
+    expect(
+      carSourceLabel({
+        source: 'mercadolibre',
+        sourceName: 'Mercado Libre',
+        dealerName: 'Automotora X',
+      })
+    ).toBe('Mercado Libre')
+  })
+  it('un año que el sitio no dice no se muestra', () => {
+    expect(carYearText({ year: 2026, yearInferred: true })).toBeNull()
+    expect(carYearText({ year: 2026 })).toBe('2026')
   })
   it('formats money and km the Uruguayan way', () => {
     expect(formatCarUsd(10600)).toBe('US$\u00A010.600')

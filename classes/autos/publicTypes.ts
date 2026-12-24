@@ -140,7 +140,7 @@ export type PublicCarFlag = "damaged" | "financing" | "foreign_plate" | "paperwo
 export type PublicCarTier = "strict" | "exploratory";
 export type PublicCarSource =
   | "mercadolibre" | "facebook" | "clasiautos" | "julio" | "shoppingdeautos" | "carper" | "fidocar" | "carone"
-  | "motorlider" | "duenodirecto";
+  | "motorlider" | "duenodirecto" | "marca" | "concesionaria";
 
 export interface PublicCarReference {
   priceUsd: number;
@@ -405,6 +405,8 @@ export interface PublicCarListing {
   /** Sólo en un 0 km: lo publica la tienda oficial de la marca, o el precio es «desde». */
   official?: boolean;
   priceFrom?: boolean;
+  /** Sólo en un 0 km: el sitio no dice de qué año es, y `year` lleva el año en curso. */
+  yearInferred?: boolean;
   /** Cuánto sale 0 km y la diferencia; null si su modelo no se vende 0 km. */
   newPrice?: PublicCarNewPrice | null;
 }

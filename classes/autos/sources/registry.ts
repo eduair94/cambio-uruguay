@@ -1,5 +1,6 @@
 // One row per source: how its keys look and which of its URLs may ever be published. A permalink
 // or picture that does not match its own source's row never reaches a public collection.
+import { NEW_CAR_HOSTS, newCarPermalink, newCarPictureHost } from "../newWeb/hosts";
 import type { CarSource } from "../types";
 
 export interface CarSourceInfo {
@@ -74,9 +75,22 @@ export const CAR_SOURCES: Readonly<Record<CarSource, CarSourceInfo>> = {
     permalink: /^https:\/\/www\.facebook\.com\/marketplace\/item\/\d{6,20}\/$/, pictureHost: /^scontent[\w.-]*\.fbcdn\.net$/, priority: 2,
     dealerName: null, contactPage: null,
   },
+  // Sólo 0 km (classes/autos/newWeb/): cada fila lleva en `dealerName` de qué sitio salió.
+  marca: {
+    source: "marca", name: "Sitio oficial de la marca", prefix: "oficial",
+    permalink: newCarPermalink(NEW_CAR_HOSTS.marca), pictureHost: newCarPictureHost(NEW_CAR_HOSTS.marca), priority: 1,
+    dealerName: null, contactPage: null,
+  },
+  concesionaria: {
+    source: "concesionaria", name: "Web de la concesionaria", prefix: "conce",
+    permalink: newCarPermalink(NEW_CAR_HOSTS.concesionaria), pictureHost: newCarPictureHost(NEW_CAR_HOSTS.concesionaria), priority: 1,
+    dealerName: null, contactPage: null,
+  },
 };
 
 export const CAR_SOURCE_LIST = Object.keys(CAR_SOURCES) as CarSource[];
+/** Las que publican usados: su cobertura no nombra a las webs que sólo se leen por sus 0 km. */
+export const USED_CAR_SOURCES = CAR_SOURCE_LIST.filter(source => source !== "marca" && source !== "concesionaria");
 
 export const carKeyFor = (source: CarSource, id: string): string => `${CAR_SOURCES[source].prefix}-${id}`;
 
