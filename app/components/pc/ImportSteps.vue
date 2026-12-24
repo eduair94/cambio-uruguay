@@ -31,6 +31,12 @@
           <span>Pasa el tope por</span> <strong>{{ computerUsd(overBy(shipment)) }}</strong
           >: <span>con una apenas más barata no pagarías nada.</span>
         </template>
+        <template v-for="item in nearAlone(shipment)" :key="item.role">
+          <strong>{{ item.us.label }}</strong
+          >: <span>en una compra aparte pasa el tope por</span>{{ ' ' }}
+          <strong>{{ computerUsd(pcNearCapUsd(item.us.usd, rules)) }}</strong
+          >. <span>Con una oferta apenas más barata, esa pieza entra sin impuestos.</span>{{ ' ' }}
+        </template>
       </p>
     </StepListItem>
 
@@ -77,7 +83,8 @@
         <template v-if="left.shipments">
           <span>Después de esto te quedan</span>{{ ' ' }}
           <strong>{{ left.shipments === 1 ? '1 envío' : `${left.shipments} envíos` }}</strong
-          >{{ ' ' }} <span>y</span> <strong>{{ computerUsd(left.usd) }}</strong
+          >. <span>En facturas todavía podés sumar</span>{{ ' ' }}
+          <strong>{{ computerUsd(left.usd) }}</strong
           >.
         </template>
         <span v-else>Ya no te quedan envíos con franquicia este año.</span>{{ ' ' }}
@@ -98,7 +105,7 @@ import {
   isSellerRegistryEnforced,
   type RegimeRules,
 } from '~/utils/importRules'
-import type { PcFranchiseUsed, PcImportPlan } from '~/utils/pcImport'
+import { pcNearCapUsd, type PcFranchiseUsed, type PcImportPlan } from '~/utils/pcImport'
 
 const props = defineProps<{
   plan: PcImportPlan
@@ -108,18 +115,18 @@ const props = defineProps<{
 
 const some = (test: (shipment: PcImportPlan['shipments'][number]) => boolean) =>
   props.plan.shipments.some(test)
-/** Una compra que paga el IVA por unos dólares: conviene buscar otra marca del mismo modelo. */
-const NEAR_CAP = 0.1
-function overBy(shipment: PcImportPlan['shipments'][number]): number {
-  const over = shipment.invoiceUsd - props.rules.usaIvaExemptionUsd
-  // Con el registro de vendedores en vigencia, la más barata también lo pagaría.
-  return registry.value &&
-    shipment.franchise &&
-    over > 0 &&
-    over <= props.rules.usaIvaExemptionUsd * NEAR_CAP
-    ? Math.ceil(over)
-    : 0
-}
+// Con el registro de vendedores en vigencia, la más barata también pagaría el IVA.
+const overBy = (shipment: PcImportPlan['shipments'][number]) =>
+  registry.value && shipment.franchise ? pcNearCapUsd(shipment.goodsUsd, props.rules) : 0
+/** Las que, separadas de esa compra, no pagarían nada por unos dólares menos. */
+const nearAlone = (shipment: PcImportPlan['shipments'][number]) =>
+  registry.value &&
+  shipment.franchise &&
+  shipment.items.length > 1 &&
+  left.value.shipments &&
+  !overBy(shipment)
+    ? shipment.items.filter(item => pcNearCapUsd(item.us.usd, props.rules))
+    : []
 const anyFree = computed(() => some(shipment => shipment.taxFree))
 const anyPenalty = computed(() => some(shipment => !shipment.franchise))
 const anyUsed = computed(() => props.plan.items.some(item => item.us.condition === 'used'))

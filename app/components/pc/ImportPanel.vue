@@ -58,8 +58,10 @@
             <span class="pc-import__item">
               <strong>{{ item.us.label }}</strong>
               <span>
-                <span>Acá</span> {{ computerUsd(item.localUsd) }},
-                <span>{{ item.localCondition === 'used' ? 'usada' : 'nueva' }}</span>
+                <span>{{
+                  item.localCondition === 'used' ? 'Usada en Uruguay:' : 'Nueva en Uruguay:'
+                }}</span>
+                {{ computerUsd(item.localUsd) }}
               </span>
             </span>
           </template>
@@ -239,6 +241,7 @@ function saveSpent() {
 }
 
 const SHIPMENTS = Array.from({ length: FRANCHISE_MAX_SHIPMENTS + 1 }, (_, count) => count)
+const taxAmount = PC_US_SALES_TAX.pct
 const HEADERS = [
   { key: 'what', title: 'Concepto' },
   { key: 'usd', title: 'Importe', align: 'end' as const },
@@ -248,11 +251,11 @@ const bill = computed(() => {
   if (!it) return []
   return [
     { what: 'Las piezas en EE.UU.', usd: computerUsd(it.goodsUsd) },
-    { what: `Impuesto de venta (${PC_US_SALES_TAX.pct} %)`, usd: computerUsd(it.salesTaxUsd) },
+    { what: `Impuesto de venta de EE.UU. (${taxAmount} %)`, usd: computerUsd(it.salesTaxUsd) },
     { what: 'Impuestos en Uruguay', usd: it.taxUsd ? computerUsd(it.taxUsd) : 'No paga' },
     { what: 'Flete por courier', usd: computerUsd(it.freightUsd) },
-    { what: 'Puestas en Uruguay', usd: computerUsd(it.totalUsd) },
-    { what: 'Las mismas piezas acá', usd: computerUsd(it.localUsd) },
+    { what: 'Costo total de traerlas', usd: computerUsd(it.totalUsd) },
+    { what: 'Las mismas piezas en Uruguay', usd: computerUsd(it.localUsd) },
     {
       what: it.savingUsd >= 0 ? 'Ahorrás' : 'Gastás de más',
       usd: computerUsd(Math.abs(it.savingUsd)),
