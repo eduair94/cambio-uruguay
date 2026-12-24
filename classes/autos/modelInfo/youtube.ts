@@ -109,7 +109,8 @@ export async function findModelVideos(
   ];
   let ids: string[] = [];
   for (const prompt of prompts) {
-    const reply = await ask(prompt);
+    // Hasta 80 preguntas por corrida y antes que las tasas: se llevaría las búsquedas del día del plan.
+    const reply = await ask(prompt, { plan: false });
     ids = reply ? groundedVideoIds(reply) : [];
     if (ids.length) break;
   }

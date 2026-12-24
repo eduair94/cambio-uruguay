@@ -22,7 +22,7 @@ import * as carsRisk from '../../utils/carsRisk'
 import * as carsSpecs from '../../utils/carsSpecs'
 import * as vehicleCosts from '../../utils/vehicleCosts'
 import * as facebookItem from '../../utils/facebookItem'
-import * as publishedAgo from '../../utils/publishedAgo'
+import { publishedDay } from '../../utils/publishedAgo'
 import type { FacebookItemView } from '../../utils/facebookItem'
 import type { PublicCarListing } from '../../utils/carsPublic'
 
@@ -107,6 +107,7 @@ async function setupPage(scenario: Scenario) {
       market: { slug: 'peugeot-208', brand: 'Peugeot', model: '208', listings: 12 },
       similar: [],
       opportunity: null,
+      facebook: scenario.facebook ?? null,
     }
   })
   const context = {
@@ -134,7 +135,6 @@ async function setupPage(scenario: Scenario) {
         '~/utils/carsSpecs': carsSpecs,
         '~/utils/vehicleCosts': vehicleCosts,
         '~/utils/facebookItem': facebookItem,
-        '~/utils/publishedAgo': publishedAgo,
       }
       if (name in modules) return modules[name]
       throw new Error(`Unexpected module ${name}`)
@@ -147,13 +147,14 @@ async function setupPage(scenario: Scenario) {
     useCarEconomyUnit: () => ({ unit: vue.ref('distance'), set: () => {} }),
     useCarCostPreference: () => vue.ref(null),
     useListingNeighbors: () => ({ neighbors: vue.ref(null), trackStep: () => {} }),
-    // Lo que el job de fotos leyó de la ficha de Facebook; en el navegador llega después del SSR.
-    useFacebookItem: (href: () => string | null | undefined) =>
-      vue.computed(() =>
-        scenario.kind === 'live' && href() === scenario.car?.permalink
-          ? (scenario.facebook ?? null)
-          : null
-      ),
+    // En el servidor sólo hay lo que vino con el aviso: nada se pide desde el navegador.
+    useFacebookItem: (
+      _href: () => string | null | undefined,
+      _active: () => boolean,
+      served: () => FacebookItemView | null | undefined
+    ) => vue.computed(() => served() ?? null),
+    usePublishedText: (at: () => string | null | undefined) =>
+      vue.computed(() => publishedDay(at())),
     $fetch: fetchAdvert,
     // Lo mismo que hace `useAsyncData` de Nuxt con un handler que tira: el error queda en
     // `error.value`, nunca sale de setup (nuxt/dist/app/composables/asyncData.js).
@@ -277,7 +278,7 @@ describe('autos advert page status (SSR setup executed as written)', () => {
     // Y cuándo se publicó, que la tarjeta de los demás portales no dice.
     expect(bindings.specFacts.value.at(-1)).toMatchObject({
       label: 'Publicado',
-      value: expect.stringMatching(/^hace .+ · 5 oct\.? 2026$/),
+      value: expect.stringMatching(/^5 oct\.? 2026$/),
     })
     expect(bindings.gallery.value).toEqual(copied.map(photo => photo.url))
     expect(bindings.gallery.value[bindings.photo.value]).toBe(copied[0]!.url)

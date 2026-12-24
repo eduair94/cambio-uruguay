@@ -252,7 +252,7 @@ function monthlyCapUsd(keyLabel: string): number {
   return mine ?? fallback;
 }
 
-const usageDir = (): string => process.env.ANTHROPIC_USAGE_DIR || path.join(process.cwd(), ".anthropic-usage");
+export const usageDir = (): string => process.env.ANTHROPIC_USAGE_DIR || path.join(process.cwd(), ".anthropic-usage");
 const monthOf = (t: number): string => new Date(t).toISOString().slice(0, 7);
 
 /** Price per million tokens [input, output]. Unknown models priced like the most expensive tier. */
@@ -336,7 +336,7 @@ function overCap(key: string): boolean {
 }
 
 /** `AI_LLM_PROVIDER=gemini` turns Claude off without a deploy — to reproduce an answer, or in an emergency. */
-const pinnedToGemini = (): boolean => (process.env.AI_LLM_PROVIDER || "").trim().toLowerCase() === "gemini";
+export const pinnedToGemini = (): boolean => (process.env.AI_LLM_PROVIDER || "").trim().toLowerCase() === "gemini";
 
 function usableKeys(): string[] {
   const t = now();
@@ -737,10 +737,15 @@ export async function askClaudeGrounded(prompt: string, opts: ClaudeCallOptions 
   const model = requestedModel(opts);
   const params = { ...baseParams(prompt, opts), tools: [webSearchToolFor(model, opts.maxSearches)] };
   const res = await callClaude(params, opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
-  const stop = res?.message?.stop_reason;
-  if (!res || stop === "refusal" || stop === "pause_turn") return null;
+  return res ? groundedReplyOf(res.message) : null;
+}
 
-  const blocks: any[] = Array.isArray(res.message?.content) ? res.message.content : [];
+/** The mapping above, for any Messages API answer: classes/claude_gateway.ts reads its searches with it too. */
+export function groundedReplyOf(message: any): GroundedReply | null {
+  const stop = message?.stop_reason;
+  if (stop === "refusal" || stop === "pause_turn") return null;
+
+  const blocks: any[] = Array.isArray(message?.content) ? message.content : [];
   const urls: string[] = [];
   const indexOf = (url: string): number => {
     let i = urls.indexOf(url);

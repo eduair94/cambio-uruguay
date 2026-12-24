@@ -12,6 +12,7 @@ import {
   publicCarRow,
 } from '../../../utils/cars'
 import { connectDb } from '../../../utils/db'
+import { facebookItemForFicha } from '../../../utils/facebookItem'
 import { carHistory } from '../../../utils/priceHistory'
 
 export default defineEventHandler(async event => {
@@ -38,7 +39,7 @@ export default defineEventHandler(async event => {
   const car = publicCarRow(row)
   // Market, similar adverts and the opportunity are optional: a slow read never hides the advert.
   const marketRead = loadCarMarket(car.marketSlug).catch(() => null)
-  const [market, similar, opportunities, priceHistory, insight, modelInfo, care] =
+  const [market, similar, opportunities, priceHistory, insight, modelInfo, care, facebook] =
     await Promise.all([
       marketRead,
       CarCatalogModel.find({
@@ -61,6 +62,8 @@ export default defineEventHandler(async event => {
       marketRead.then(snapshot => loadCarInsight(car, snapshot, freshDays)).catch(() => null),
       loadCarModelInfo(car.marketSlug).catch(() => null),
       loadCarCare(car.marketSlug).catch(() => null),
+      // Las fotos copiadas del aviso, si es de Facebook: también opcionales.
+      facebookItemForFicha(car.permalink),
     ])
   const cohort =
     market?.rows.find(
@@ -85,6 +88,7 @@ export default defineEventHandler(async event => {
     insight,
     modelInfo,
     care,
+    facebook,
   }
   return response
 })

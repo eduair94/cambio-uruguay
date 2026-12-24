@@ -522,7 +522,6 @@ import {
 } from '~/utils/carsSpecs'
 import { carCostChoiceFor, carCostItems, vehicleCostSummary } from '~/utils/vehicleCosts'
 import { facebookGallery } from '~/utils/facebookItem'
-import { publishedText } from '~/utils/publishedAgo'
 
 // Una clave que no tiene forma de clave (`ml-MLU1; drop`) es un 404 ANTES de tocar la base y
 // antes de que nuxt-og-image vuelva a pedir la página para leer su payload: `validate` corre
@@ -587,11 +586,13 @@ const figures = computed(() =>
 const figuresTitle = computed(() => joinFigures(figures.value))
 // The advert's own gallery when its page was read; the search-card cover otherwise. A Facebook
 // Marketplace card carries ONE 261 px crop: the photos `currency-fb-photos` copied from the advert's
-// page (960 px, all of them) replace it once read, and asking for them queues the read
-// (docs/app/FB_FOTOS.md), the same as the directory's quick view.
+// page (960 px, all of them) replace it. They travel with the advert, so the gallery is whole from
+// the first paint; an advert not read yet is asked for from the browser, which queues the read
+// (docs/app/FB_FOTOS.md).
 const facebook = useFacebookItem(
   () => car.value?.permalink,
-  () => true
+  () => true,
+  () => data.value?.facebook
 )
 const gallery = computed(() => {
   const own = car.value?.pictures ?? []
@@ -617,6 +618,8 @@ const hasOwnership = computed(() => {
 })
 /** La tira bajo el título y la grilla de datos: lo mismo que la vista rápida, sin repetirse. */
 const keyFacts = computed(() => (car.value ? carKeyFacts(car.value) : []))
+// Sólo Facebook dice cuándo se publicó el aviso, y se sabe aunque su ficha todavía no se haya leído.
+const published = usePublishedText(() => (facebook.value ?? data.value?.facebook)?.publishedAt)
 const specFacts = computed(() => {
   if (!car.value) return []
   const facts = carSpecFacts(car.value, {
@@ -626,9 +629,7 @@ const specFacts = computed(() => {
         ? carElectricText(data.value.care.electric)
         : null,
   })
-  // Sólo Facebook dice cuándo se publicó el aviso; llega en el navegador, con la ficha de Marketplace.
-  const published = publishedText(facebook.value?.publishedAt)
-  return published ? [...facts, { label: 'Publicado', value: published }] : facts
+  return published.value ? [...facts, { label: 'Publicado', value: published.value }] : facts
 })
 const specEstimated = computed(() => carSpecFactsEstimated(specFacts.value))
 /** El veredicto en una línea junto al precio; el análisis entero sigue en «¿Vale lo que piden?». */

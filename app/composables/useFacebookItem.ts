@@ -28,22 +28,31 @@ function load(id: string): void {
 /**
  * La ficha del aviso al que lleva `href`, cuando es de Marketplace y la vista está abierta; null
  * mientras no llegó, o si el enlace es de otro portal.
+ *
+ * `served` es lo que la página ya recibió del servidor con el aviso (las fichas): si está leído, vale
+ * desde el primer dibujo y no se vuelve a pedir. Un aviso «pending», o uno que el servidor no pudo
+ * leer, se pide igual: ese pedido es el que lo pone en la cola.
  */
 export function useFacebookItem(
   href: () => string | null | undefined,
-  active: () => boolean
+  active: () => boolean,
+  served: () => FacebookItemView | null | undefined = () => null
 ): ComputedRef<FacebookItemView | null> {
   const id = computed(() => facebookItemIdFromUrl(href()))
+  const known = computed(() => {
+    const view = served()
+    return view && view.status !== 'pending' ? view : null
+  })
   if (import.meta.client) {
     watch(
-      [id, active],
-      ([current, on]) => {
-        if (current && on) load(current)
+      [id, active, known],
+      ([current, on, view]) => {
+        if (current && on && !view) load(current)
       },
       { immediate: true }
     )
   }
-  return computed(() => (id.value ? (items.get(id.value) ?? null) : null))
+  return computed(() => (id.value ? (known.value ?? items.get(id.value) ?? null) : null))
 }
 
 /**

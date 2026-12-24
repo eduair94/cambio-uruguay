@@ -1269,9 +1269,11 @@ the product; facts that wrap). A directory adds only what sets it apart under it
   green/yellow/orange ramp paints the size of a group with a colour nothing decodes.
 
 **The Quick View** (`app/components/directory/QuickView.vue`, shared by cars and rentals) shows
-one listing over its list: full screen with a fixed foot on a phone, a two-column dialog up to
-1280 × 880px from 960px up (photos on a permanently dark column, which therefore carries its own
-inks; from 1280px the photo column is the wider one). On a desktop its bar carries «Pantalla
+one listing over its list: full screen with a fixed foot on a phone, a two-column dialog of
+1280 × 880px, or what the window leaves, from 960px up (photos on a permanently dark column, which
+therefore carries its own inks; from 1280px the photo column is the wider one). That size is fixed,
+never the content's, and the thumbnail strip keeps its row from the first frame (`reserve-strip`):
+photos that arrive after opening move nothing. On a desktop its bar carries «Pantalla
 completa» (key F, remembered in `useReviewPreferences`): the whole screen, with worded Anterior /
 Siguiente in the bar. A tap anywhere on a card opens it (`directory/QuickLink` on the title,
 `directory/CardPhoto` on the photo), and the full page is reached from its foot; the card's href

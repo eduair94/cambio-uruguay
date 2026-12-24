@@ -336,7 +336,7 @@ pantalla, no se dibuja sin WebGL y nada depende de ella: las tarjetas dicen lo m
 
 **Precios de EE.UU.** (`currency-computadoras-eeuu`, `abroad.ts` → `computermetas`
 `uy-computadoras-eeuu`): Amazon y eBay por la API Merchant de DataForSEO, sólo procesador, memoria,
-disco y placa (`ABROAD_*` tiene los topes; US$ 3 por mes, en código). Los avisos de Amazon y eBay no se
+disco y placa (`ABROAD_*` tiene los topes; US$ 5 por mes, en código; 327 modelos cuestan ~3,9 al ritmo actual). Los avisos de Amazon y eBay no se
 leen de sus páginas: sus robots.txt lo prohíben. Cada pedido se guarda al pagarlo y se recoge en la
 corrida siguiente, así que un modelo nuevo tiene precio unas 4 horas después. Lo de eBay cuenta siempre
 como usado, porque la fuente no dice el estado. El sitio muestra un precio de 14 días como máximo.
