@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import {
   PC_ASSISTANT_STATUS,
   PC_ASSISTANT_TOOLS,
@@ -63,6 +63,10 @@ function builder(raw: Record<string, string> = {}, over: Partial<PcAssistantDeps
 const plain = (text: string) => text.replace(/\u00A0/g, ' ')
 
 describe('el asistente del armador', () => {
+  // Desde el 1/2/2027 la exención de IVA pide un vendedor registrado, y la cuenta es otra.
+  beforeAll(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-24T12:00:00Z') }))
+  afterAll(() => vi.useRealTimers())
+
   it('cada herramienta tiene su renglón de progreso y un esquema que los dos modelos aceptan', () => {
     expect(PC_ASSISTANT_TOOLS.map(tool => tool.name).sort()).toEqual(
       Object.keys(PC_ASSISTANT_STATUS).sort()

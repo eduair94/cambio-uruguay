@@ -133,6 +133,19 @@ const shopSearch = (shop: string, label: string): string => `https://www.google.
 const ebaySearch = (label: string): string => `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(label)}&LH_BIN=1&_sop=15`;
 
 /**
+ * De los precios creíbles de una tienda (de menor a mayor), los suyos y el que se publica. Un solo aviso
+ * se vende y deja un precio que no existe, así que hacen falta dos; entre las otras tiendas, los dos en
+ * la misma, y gana la más barata.
+ */
+function bestShop(offers: readonly PartOffer[], store: AbroadPrice["store"]): { own: PartOffer[]; pick: PartOffer | undefined } {
+  const shops = store === "other" ? [...new Set(offers.map((offer) => offer.sellerName))].map((name) => offers.filter((offer) => offer.sellerName === name)) : [[...offers]];
+  return shops
+    .filter((own) => own.length >= MIN_OFFERS)
+    .map((own) => ({ own, pick: own[store === "amazon" ? 0 : Math.floor((own.length - 1) / 4)] }))
+    .sort((a, b) => a.pick!.priceUsd - b.pick!.priceUsd)[0] ?? { own: [], pick: undefined };
+}
+
+/**
  * Los precios que salen de una respuesta: uno por modelo, tienda y estado. Una respuesta trae también
  * modelos vecinos (pedir un 5600X trae el 5700X), y también valen.
  *
@@ -149,7 +162,7 @@ export function readAbroadResults(items: readonly RawResult[], source: AbroadTas
     const seller = item.seller ?? "";
     const ebay = /^ebay\b/i.test(seller);
     if (!(price > 0) || (item.currency && item.currency !== "USD") || !title) return;
-    if (source === "amazon" ? !item.data_asin : !ebay && (AUCTIONS.test(seller) || !(SECOND_HAND.test(plain) || SECOND_HAND_SHOP.test(seller)))) return;
+    if (source === "amazon" ? !item.data_asin : !ebay && (!seller || AUCTIONS.test(seller) || !(SECOND_HAND.test(plain) || SECOND_HAND_SHOP.test(seller)))) return;
     if (NOT_THE_PART.test(plain.replace(COMES_WITH, " "))) return;
     inputs.push({
       id: `us:${index}`,
@@ -184,10 +197,8 @@ export function readAbroadResults(items: readonly RawResult[], source: AbroadTas
     if (credible.length < MIN_OFFERS) continue;
     const label = wanted.get(slug)!;
     for (const store of ["amazon", "ebay", "other"] as const) {
-      const own = credible.filter((offer) => offer.sellerId === store);
-      const pick = own[store === "amazon" ? 0 : Math.floor((own.length - 1) / 4)];
-      // Un solo aviso en otra tienda se vende y deja un precio que no existe.
-      if (!pick || (store === "other" && own.length < MIN_OFFERS)) continue;
+      const { own, pick } = bestShop(credible.filter((offer) => offer.sellerId === store), store);
+      if (!pick) continue;
       const seller = store === "other" ? pick.sellerName! : null;
       out.push({
         slug,

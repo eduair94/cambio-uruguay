@@ -65,8 +65,13 @@ describe("lo que se lee de Amazon y de eBay", () => {
       "google", DAY, labels
     );
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ slug: "gpu:rtx-3060", store: "other", seller: "ItsWorthMore", condition: "used", usd: 340, n: 3 });
+    expect(rows[0]).toMatchObject({ slug: "gpu:rtx-3060", store: "other", seller: "ItsWorthMore", condition: "used", usd: 340, n: 2 });
     expect(rows[0]!.url).toBe("https://www.google.com/search?q=ItsWorthMore%20NVIDIA%20RTX%203060");
+  });
+
+  it("un aviso suelto en cada tienda no es un precio, tampoco en eBay", () => {
+    const one = (seller: string, price: number) => ebay("Refurbished MSI GeForce RTX 3060 Graphics Card", price, seller);
+    expect(readAbroadResults([one("eBay - a", 400), one("ItsWorthMore", 390), one("Newegg.com", 380), one("", 385)], "google", DAY, labels)).toEqual([]);
   });
 
   it("un lote, uno para repuestos y una memoria de notebook no son la pieza", () => {

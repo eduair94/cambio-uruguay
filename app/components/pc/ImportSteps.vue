@@ -107,7 +107,11 @@ const some = (test: (shipment: PcImportPlan['shipments'][number]) => boolean) =>
 const NEAR_CAP = 0.1
 function overBy(shipment: PcImportPlan['shipments'][number]): number {
   const over = shipment.invoiceUsd - props.rules.usaIvaExemptionUsd
-  return shipment.franchise && over > 0 && over <= props.rules.usaIvaExemptionUsd * NEAR_CAP
+  // Con el registro de vendedores en vigencia, la más barata también lo pagaría.
+  return registry.value &&
+    shipment.franchise &&
+    over > 0 &&
+    over <= props.rules.usaIvaExemptionUsd * NEAR_CAP
     ? Math.ceil(over)
     : 0
 }

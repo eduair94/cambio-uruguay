@@ -216,7 +216,7 @@ const toggle = (role: PcRole, on: boolean) =>
     ...props.query,
     traer: items.value
       .map(item => item.role)
-      .filter(item => (item === role ? on : marked.value.includes(item))),
+      .filter(item => (item === role ? on : props.query.traer.includes(item))),
   })
 function pick(role: PcRole, id: string) {
   const row = optionsOf(role).find(option => pcUsId(option) === id)
@@ -228,7 +228,11 @@ watch(
   gastado => (spent.value = gastado || null)
 )
 function saveSpent() {
-  const gastado = Math.min(props.rules.franchiseAnnualUsd, Math.round(spent.value ?? 0))
+  const gastado = Math.min(
+    props.rules.franchiseAnnualUsd,
+    Math.max(0, Math.round(spent.value ?? 0))
+  )
+  spent.value = gastado || null
   if (gastado !== props.query.gastado) change('cupo', { ...props.query, gastado })
 }
 

@@ -187,7 +187,7 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
         id="traer"
         class="cu-gap-above"
         title="Traer piezas de EE.UU. para gastar menos"
-        :intro="`Con franquicia, una compra de hasta US$ ${regime.usaIvaExemptionUsd} entra sin impuestos. Por encima se paga el IVA, y a veces igual conviene. Los precios son de Amazon, eBay y otras tiendas de usados.`"
+        :intro="importIntro"
       >
         <PcImportPanel
           :query="query"
@@ -312,6 +312,7 @@ import {
   computerUsd,
 } from '~/utils/computadoras'
 import type { FaqItem } from '~/utils/faqAnswers'
+import { isSellerRegistryEnforced } from '~/utils/importRules'
 import { pcAssistantWorkspace } from '~/utils/pcAssistant'
 import { pcFullTotals, pcImportPlan } from '~/utils/pcImport'
 import type { PcOffersResponse } from '~/utils/pcOffers'
@@ -373,6 +374,13 @@ const notices = computed(() =>
 // Las cifras del régimen, al día con la norma sin volver a desplegar.
 const { data: aduana } = await useFetch('/api/aduana', { key: 'aduana-overlay' })
 const regime = computed(() => regimeRulesFromPayload(aduana.value).rules)
+/** Desde que rige el registro, la exención depende también de quién vende. */
+const importIntro = computed(() => {
+  const cap = regime.value.usaIvaExemptionUsd
+  return isSellerRegistryEnforced(new Date(), regime.value)
+    ? `Con franquicia, una compra de hasta US$ ${cap} a un vendedor registrado en la Aduana uruguaya entra sin impuestos. Las demás pagan el IVA, y a veces igual conviene. Los precios son de Amazon, eBay y otras tiendas de usados.`
+    : `Con franquicia, una compra de hasta US$ ${cap} entra sin impuestos. Por encima se paga el IVA, y a veces igual conviene. Los precios son de Amazon, eBay y otras tiendas de usados.`
+})
 const importRules = computed(() => ({ rules: regime.value, used: query.value }))
 const totals = computed(() => pcFullTotals(slots.value ?? {}, importRules.value))
 /** Aunque sólo haya usadas y estén apagadas: el panel es donde se prenden. */

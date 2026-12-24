@@ -38,6 +38,8 @@ async function open(page: Page, theme: 'light' | 'dark' = 'light') {
     { name: 'lang', value: 'es', domain, path: '/' },
     { name: 'cu_consent', value: 'denied', domain, path: '/' },
   ])
+  // From 2027-02-01 the VAT exemption needs a registered seller, and the sums change.
+  await page.clock.setFixedTime(new Date('2026-12-24T15:00:00Z'))
   await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
   await page.route('**/api/computadoras/armar*', route => {
     const query = Object.fromEntries(new URL(route.request().url()).searchParams)

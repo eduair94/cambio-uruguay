@@ -7,7 +7,7 @@
 import { computerUsd } from './computadoras'
 import { CHAT_MCP_URL, type McpTool } from './geminiChat'
 import type { AssistantWorkspace, WorkspaceResult } from './assistantWorkspace'
-import type { RegimeRules } from './importRules'
+import { isSellerRegistryEnforced, type RegimeRules } from './importRules'
 import {
   PC_BUDGETS,
   PC_MODES,
@@ -248,7 +248,7 @@ export function pcDescribeBuild(
   const totals = pcFullTotals(slots, importRules)
   const left = query.presupuesto - totals.usd
   const score = missing.length ? null : pcScore(parts)
-  const plan = query.traer.length ? null : pcImportPlan(slots, importRules)
+  const plan = totals.plan ? null : pcImportPlan(slots, importRules)
   const [any] = Object.values(slots)
   const lines = [
     head,
@@ -642,7 +642,9 @@ export const pcAssistantWorkspace = (deps: PcAssistantDeps): AssistantWorkspace 
     const rules = deps.rules()
     return [
       PC_ASSISTANT_INSTRUCTIONS,
-      rules ? `Tope por compra en EE.UU. sin IVA: ${computerUsd(rules.usaIvaExemptionUsd)}.` : '',
+      rules
+        ? `Tope por compra en EE.UU. sin IVA: ${computerUsd(rules.usaIvaExemptionUsd)}${isSellerRegistryEnforced(new Date(), rules) ? ', sólo si el vendedor está registrado en la Aduana uruguaya' : ''}.`
+        : '',
       `Lo que hay en pantalla ahora:\n${pcDescribeBuild(deps.query(), deps.answer(), rules)}`,
     ]
       .filter(Boolean)
