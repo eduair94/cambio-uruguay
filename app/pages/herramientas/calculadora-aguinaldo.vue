@@ -21,11 +21,10 @@
         </VBtn>
       </VBtnToggle>
 
-      <VTextField
+      <DecimalField
         v-if="mode === 'total'"
-        v-model.number="totalSemester"
-        type="number"
-        min="0"
+        v-model="totalSemester"
+        thousands
         label="Total nominal ganado en el semestre"
         prefix="$"
         variant="outlined"
@@ -34,10 +33,9 @@
       />
       <VRow v-else class="g-input" align="center">
         <VCol cols="12" sm="7">
-          <VTextField
-            v-model.number="monthly"
-            type="number"
-            min="0"
+          <DecimalField
+            v-model="monthly"
+            thousands
             label="Sueldo nominal mensual"
             prefix="$"
             variant="outlined"
@@ -192,8 +190,8 @@ import { computeAguinaldoLiquido } from '~/utils/payroll'
 const localePath = useLocalePath()
 
 const mode = ref<'total' | 'monthly'>('total')
-const totalSemester = ref(300000)
-const monthly = ref(50000)
+const totalSemester = ref<number | null>(300000)
+const monthly = ref<number | null>(50000)
 const months = ref(6)
 
 const aguinaldo = computed(() =>

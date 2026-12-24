@@ -31,10 +31,9 @@
 
       <VRow class="g-input" align="center">
         <VCol cols="12" sm="7">
-          <VTextField
-            v-model.number="amount"
-            type="number"
-            min="0"
+          <DecimalField
+            v-model="amount"
+            thousands
             :label="mode === 'add' ? 'Importe sin IVA' : 'Importe con IVA'"
             prefix="$"
             variant="outlined"
@@ -315,7 +314,7 @@ const exoneradosFaq = `Están exonerados, entre otros, estos casos del artículo
 const gastroLastDay = ivaVerifiedLabel(IVA_NINE_POINTS_LAST_DAY)
 
 const mode = ref<'add' | 'remove'>('add')
-const amount = ref(1000)
+const amount = ref<number | null>(1000)
 const rate = ref(22)
 const rateItems = [
   { title: 'Básica (22%)', value: 22 },

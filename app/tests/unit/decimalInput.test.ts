@@ -89,3 +89,33 @@ describe('ningún campo con decimales vuelve a ser type="number" con v-model.num
     expect(found).toEqual([])
   })
 })
+
+describe('los montos de las calculadoras de sueldo y ahorro leen «45.000» como cuarenta y cinco mil', () => {
+  // Un type="number" lee «45.000» como 45 y, según el navegador, pega la coma: «45000,50» daba
+  // 4.500.050 en el aguinaldo (prueba en producción, 22/12/2026).
+  const TOOLS = [
+    'aguinaldo',
+    'irpf',
+    'iva',
+    'licencia-y-salario-vacacional',
+    'plazo-fijo',
+    'prestamo',
+    'subsidio-por-enfermedad',
+    'sueldo-liquido',
+  ]
+  it.each(TOOLS)('calculadora-%s', tool => {
+    const page = readFileSync(
+      resolve(__dirname, `../../pages/herramientas/calculadora-${tool}.vue`),
+      'utf8'
+    )
+    const money = /\bprefix="\$"|:prefix="money\.prefix"/
+    const fields = page.match(/<(?:VTextField|DecimalField)\s[^>]*\/>/g) ?? []
+    const [amounts, plain] = [
+      fields.filter(f => money.test(f) && f.startsWith('<DecimalField')),
+      fields.filter(f => money.test(f) && f.includes('type="number"')),
+    ]
+    expect(plain).toEqual([])
+    expect(amounts.length).toBeGreaterThan(0)
+    for (const field of amounts) expect(field).toMatch(/\sthousands\b/)
+  })
+})

@@ -28,11 +28,10 @@
 
       <VRow class="g-input">
         <VCol cols="12" sm="6">
-          <VTextField
+          <DecimalField
             v-if="mode === 'nominal'"
-            v-model.number="nominalInput"
-            type="number"
-            min="0"
+            v-model="nominalInput"
+            thousands
             label="Sueldo nominal mensual"
             prefix="$"
             variant="outlined"
@@ -40,11 +39,10 @@
             hint="El de antes de descuentos (el que figura en el contrato)"
             persistent-hint
           />
-          <VTextField
+          <DecimalField
             v-else
-            v-model.number="liquidoInput"
-            type="number"
-            min="0"
+            v-model="liquidoInput"
+            thousands
             label="Sueldo líquido que querés"
             prefix="$"
             variant="outlined"
@@ -102,10 +100,9 @@
           <VExpansionPanelText>
             <VRow class="g-input">
               <VCol cols="12" sm="4">
-                <VTextField
-                  v-model.number="cuotaHipotecariaAnual"
-                  type="number"
-                  min="0"
+                <DecimalField
+                  v-model="cuotaHipotecariaAnual"
+                  thousands
                   label="Cuota hipotecaria (al año)"
                   prefix="$"
                   variant="outlined"
@@ -115,10 +112,9 @@
                 />
               </VCol>
               <VCol cols="12" sm="4">
-                <VTextField
-                  v-model.number="otrasDeduccionesAnuales"
-                  type="number"
-                  min="0"
+                <DecimalField
+                  v-model="otrasDeduccionesAnuales"
+                  thousands
                   label="Otras deducciones (al año)"
                   prefix="$"
                   variant="outlined"
@@ -128,10 +124,9 @@
                 />
               </VCol>
               <VCol cols="12" sm="4">
-                <VTextField
-                  v-model.number="bpc"
-                  type="number"
-                  min="1"
+                <DecimalField
+                  v-model="bpc"
+                  thousands
                   label="Valor de la BPC"
                   prefix="$"
                   variant="outlined"
@@ -275,10 +270,9 @@
         </p>
         <VRow>
           <VCol cols="12" sm="6">
-            <VTextField
-              v-model.number="recibido"
-              type="number"
-              min="0"
+            <DecimalField
+              v-model="recibido"
+              thousands
               label="Líquido que cobraste"
               prefix="$"
               variant="outlined"
@@ -601,14 +595,14 @@ const pasoEscala = paso.franjas
   .join(' y ')
 
 const mode = ref<'nominal' | 'liquido'>('nominal')
-const nominalInput = ref(80000)
-const liquidoInput = ref(60000)
+const nominalInput = ref<number | null>(80000)
+const liquidoInput = ref<number | null>(60000)
 const hijos = ref(0)
 const hijosDiscapacidad = ref(0)
 const conyugeACargo = ref(false)
-const cuotaHipotecariaAnual = ref(0)
-const otrasDeduccionesAnuales = ref(0)
-const bpc = ref(URUGUAY.bpc)
+const cuotaHipotecariaAnual = ref<number | null>(0)
+const otrasDeduccionesAnuales = ref<number | null>(0)
+const bpc = ref<number | null>(URUGUAY.bpc)
 const recibido = ref<number | null>(null)
 
 const opts = computed(() => ({
