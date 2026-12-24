@@ -9,7 +9,7 @@
         :car="car"
         heading-tag="h3"
       />
-      <CarsNewPrice v-if="car.newPrice" :car="car" :price="car.newPrice" />
+      <CarsNewPrice v-if="car.newPrice || car.usedPrice !== undefined" :car="car" />
       <CarsMonthlyCost
         v-if="car.condition !== 'new'"
         :key="car.key"
@@ -18,10 +18,19 @@
         adjustable
         @use="emit('use-costs', $event)"
       />
+      <CarsSafety :safety="car.safety" />
+      <CarsConsumption
+        v-if="knownConsumption(car)"
+        :fuel="car.fuel"
+        :economy="car.fuelEconomy"
+        :costs="fichaOf(car)?.insight?.costs"
+        :pending="car.condition !== 'new' && !fichas.has(car.key)"
+      />
+      <!-- De acá para abajo, lo que se pide aparte y llega un segundo después: si se insertara entre
+           los de arriba, movería lo que ya se está leyendo (24/12/2026). -->
+      <CarsParts :key="`parts-${car.key}`" :car="car" />
       <!-- Sólo la ficha trae la oferta y la revisión de fotos: la lista no las proyecta. -->
       <CarsDealerOfferSummary v-if="fichaOf(car)" :car="fichaOf(car)!.car" />
-      <CarsSafety :safety="car.safety" />
-      <CarsParts :key="`parts-${car.key}`" :car="car" />
       <CarsPartsForSale
         v-if="car.condition !== 'new'"
         :key="`parts-sale-${car.key}`"
@@ -30,6 +39,7 @@
         :year="car.year"
       />
       <CarsConsumption
+        v-if="!knownConsumption(car)"
         :fuel="car.fuel"
         :economy="car.fuelEconomy"
         :costs="fichaOf(car)?.insight?.costs"
@@ -130,6 +140,9 @@ watch(
 onBeforeUnmount(() => controller?.abort())
 
 const fichaOf = (car: PublicCarListing) => fichas.get(car.key) ?? null
+
+/** Si la lista ya trae el consumo; si no, lo estima la ficha, que llega después. */
+const knownConsumption = (car: PublicCarListing) => !!car.fuelEconomy || car.fuel === 'electrico'
 
 function priceNote(car: PublicCarListing) {
   if (car.priceFrom)

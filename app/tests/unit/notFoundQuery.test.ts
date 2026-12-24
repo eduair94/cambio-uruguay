@@ -66,8 +66,16 @@ describe('the 404 renders inside the site', () => {
   const view = readFileSync(resolve(__dirname, '../../components/NotFoundView.vue'), 'utf8')
 
   it('wraps only the 404 in the layout; other failures keep the bare page', () => {
-    expect(errorPage).toMatch(/<NuxtLayout v-else-if="notFound">[\s\S]*<NotFoundView/)
+    expect(errorPage).toMatch(/<DefaultLayout v-else-if="notFound">[\s\S]*<NotFoundView/)
     expect(errorPage).toMatch(/<main v-else class="error-page">/)
+  })
+
+  it('keeps the page around the 404 still while the next one loads', () => {
+    // <NuxtLayout> hands the layout the live route: its menu and related pages changed under a 404
+    // that was still on screen.
+    expect(errorPage).not.toMatch(/<NuxtLayout\s/)
+    expect(errorPage).toContain('provide(PageRouteSymbol, { ...useRouter().currentRoute.value })')
+    expect(errorPage).toMatch(/<NuxtLoadingIndicator \/>[\s\S]*<NotFoundView/)
   })
 
   it('searches and links without reloading', () => {

@@ -87,16 +87,6 @@
           (moneda estimada)
         </span>
       </p>
-      <!-- Contra el mismo modelo 0 km (utils/carNewPrice.ts): pegado al precio, que es donde se decide. -->
-      <p
-        v-if="car.newPrice"
-        class="car-card__new"
-        :class="`car-card__new--${carNewPriceTone(car.newPrice)}`"
-        data-testid="car-new-price"
-      >
-        <b>{{ carNewPriceLabel(car.newPrice) }}</b>
-        <span class="car-card__new-from">({{ carNewPriceAmount(car.newPrice) }})</span>
-      </p>
       <p v-if="listedNote" class="car-card__listed" data-testid="car-listed-price">
         {{ listedNote }}
       </p>
@@ -200,7 +190,6 @@ import {
 } from '~/utils/cars'
 import { CAR_COST_DEFAULT, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
-import { carNewPriceAmount, carNewPriceLabel, carNewPriceTone } from '~/utils/carNewPrice'
 import { safetyCardLabel, safetyCardLine } from '~/utils/carSafety'
 
 const props = withDefaults(
@@ -296,26 +285,6 @@ const place = computed(() =>
 .car-card__from {
   font-size: 0.8rem;
   font-weight: 400;
-}
-/* La diferencia con un 0 km: el porcentaje no se parte; contra qué precio puede bajar de renglón. */
-.car-card__new {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 4px;
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-}
-.car-card__new--less b {
-  color: var(--cu-success-ink);
-}
-.car-card__new--more b {
-  color: var(--cu-warning-ink);
-}
-.car-card__new-from {
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .car-card__kml {
   display: flex;

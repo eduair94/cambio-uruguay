@@ -13,11 +13,13 @@
   <!-- A 404 is the app working: the route just does not exist. It renders as a page of the site,
        inside its layout (header, menu, footer, theme), and every way out is a client-side
        navigation. Only the failures below keep the bare page that renders without the app. -->
-  <NuxtLayout v-else-if="notFound">
+  <DefaultLayout v-else-if="notFound">
+    <!-- app.vue has its own bar, but it is not on screen while this page is. -->
+    <NuxtLoadingIndicator />
     <VContainer>
       <NotFoundView :path="localPath" />
     </VContainer>
-  </NuxtLayout>
+  </DefaultLayout>
   <main v-else class="error-page">
     <!-- The same skip link as the layout (critical.css `.skip-link`): the brand link comes first. -->
     <a class="skip-link" href="#error-title">{{ text.skip }}</a>
@@ -38,6 +40,7 @@
 
 <script setup lang="ts">
 import type { NuxtError } from '#app'
+import { PageRouteSymbol } from '#app/components/injections'
 import {
   fallbackErrorHead,
   isChunkLoadError,
@@ -115,6 +118,13 @@ useHead(
         import.meta.server || ssrRecovery.wasServerError()
       )
 )
+
+// Following a link from here, Nuxt keeps this page on screen until the next one is ready. <NuxtLayout>
+// hands the layout the router's live route, so the menu, the related pages and the width changed to
+// the next page's around the 404 for a second or two (2026-12-24). The layout is rendered directly,
+// with the route this page was opened with.
+const DefaultLayout = defineAsyncComponent(() => import('~/layouts/default.vue'))
+provide(PageRouteSymbol, { ...useRouter().currentRoute.value })
 
 const reloading = ref(false)
 function reload() {

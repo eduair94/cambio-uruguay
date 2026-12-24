@@ -342,9 +342,10 @@ onScopeDispose(() => {
 // The «Más» panel (components/NavMoreMenu.vue).
 const moreOpen = ref(false)
 
-// Watch for route changes and ensure the drawer and the «Más» panel are closed
+// Watch for route changes and ensure the drawer and the «Más» panel are closed. The router's own
+// route, not `route`: on a 404 the layout keeps the one it was opened with (error.vue).
 watch(
-  () => route.path,
+  () => router.currentRoute.value.path,
   () => {
     if (drawer.value) {
       drawer.value = false

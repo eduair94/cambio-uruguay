@@ -1,6 +1,6 @@
 <!--
-THESIS: Quien piensa en un 0 km compara dos precios: el del auto nuevo y el del mismo auto con dos o
-tres años. Acá están los avisos 0 km y, modelo por modelo, cuánto menos piden por el usado.
+THESIS: Quien piensa en un 0 km compara dos precios: el del auto nuevo y el del mismo auto, del mismo
+año, ya usado. Acá están los avisos 0 km y, modelo por modelo, cuánto menos piden por el usado.
 OWN-WORLD: El mismo buscador de /autos-usados-uruguay (components/cars/Directory.vue), sin los filtros
 que sólo dicen algo de un usado; debajo, la tabla de modelos.
 FAMILY: Sólo español, como autos, motos y computadoras: el canonical es literal, sin prefijo de idioma.
@@ -43,10 +43,10 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
       </template>
 
       <section v-if="rows.length" id="modelos" class="cu-gap-above cars-new-anchor">
-        <h2 class="cu-section-title mb-2">¿0 km o usado de pocos años?</h2>
+        <h2 class="cu-section-title mb-2">¿0 km o usado del mismo año?</h2>
         <p class="text-medium-emphasis mb-4">
-          Lo menos que piden por cada modelo 0 km y lo que se pide por el mismo modelo con dos a
-          cuatro años de uso.
+          Lo menos que piden por cada modelo 0 km y lo que se pide por el mismo modelo usado del
+          mismo año.
           <template v-if="summary?.gap">
             En la mitad de los modelos el usado pide al menos
             {{ carPercent(summary.gap) }} menos.
@@ -85,9 +85,9 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
             muy por debajo del resto no cuenta, porque suele ser una seña o la primera cuota.
           </li>
           <li>
-            El usado es el precio del medio de los avisos del mismo modelo, de cualquier versión. En
-            <NuxtLink :to="localePath(CARS_PATH)">autos usados</NuxtLink> cada aviso dice cuánto
-            menos pide que uno 0 km, y con «Los dos» ves nuevos y usados en la misma lista.
+            El usado es el precio del medio de los avisos del mismo modelo y año, de cualquier
+            versión. Al abrir un auto ves la misma comparación, y con «Los dos» quedan nuevos y
+            <NuxtLink :to="localePath(CARS_PATH)">usados</NuxtLink> en una sola lista.
           </li>
           <li>
             Si todavía dudás, la
@@ -200,7 +200,7 @@ usePageSeo(() => ({
   path: CARS_NEW_PATH,
   title: 'Autos 0 km en Uruguay: precios por modelo',
   description:
-    'Precios de autos 0 km en Uruguay por marca y modelo, con los avisos de hoy, y cuánto menos se pide por el mismo modelo usado de dos a cuatro años.',
+    'Precios de autos 0 km en Uruguay por marca y modelo, con los avisos de hoy, y cuánto menos se pide por uno usado del mismo modelo y año.',
   crumb: 'Autos 0 km',
   parents: [{ label: DIRECTORIOS_HUB.label, path: DIRECTORIOS_HUB.path }],
   type: 'website',

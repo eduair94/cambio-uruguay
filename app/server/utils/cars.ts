@@ -15,7 +15,7 @@ import {
   carSafePermalink,
   carSafePicture,
 } from '../../utils/cars'
-import { carNewPriceRow } from '../../utils/carNewPrice'
+import { carNewPriceRow, carUsedPriceRow } from '../../utils/carNewPrice'
 import { carSaleSpeedRow } from '../../utils/carSaleSpeed'
 import { carPartsRow } from '../../utils/carParts'
 import { CAR_SIZES } from '../../utils/carSize'
@@ -99,6 +99,7 @@ const CAR_FIELDS = [
   'priceFrom',
   'yearInferred',
   'newPrice',
+  'usedPrice',
   // Las estrellas de Latin NCAP: pocas y chicas, y la tarjeta muestra la línea de seguridad.
   'safety',
   // Only the flag: the phone itself lives in `carcontacts` and is served by /api/cars/contact/[key].
@@ -423,9 +424,13 @@ export function publicCarRow(row: Record<string, any>): PublicCarListing {
           official: row.official === true,
           priceFrom: row.priceFrom === true,
           yearInferred: row.yearInferred === true,
+          // Sin el campo, la fila es anterior a la comparación: todavía no se sabe si hay usados.
+          ...(row.usedPrice === undefined
+            ? {}
+            : { usedPrice: carUsedPriceRow(row.usedPrice, row.year) }),
         }
       : {}),
-    newPrice: carNewPriceRow(row.newPrice),
+    newPrice: carNewPriceRow(row.newPrice, row.year),
     specs: specsOf(row.specs),
     dimensions: dimensionsOf(row.dimensions),
     size: sizeOf(row.size),

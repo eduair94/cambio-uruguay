@@ -39,6 +39,12 @@
         ],
         "createdAt": "2026-12-08T03:18:30.843Z",
         "reason": "Claude: saved third-party page used as a scraper test fixture, not site UI"
+      },
+      {
+        "rule": "overused-font",
+        "value": "open sans",
+        "createdAt": "2026-12-24T16:00:34.886Z",
+        "reason": "DESIGN.md: Open Sans is the documented site typeface (typography tokens)"
       }
     ]
   }

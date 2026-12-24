@@ -66,7 +66,24 @@ describe('en el teléfono el precio se ve al abrir y nada lo corre', () => {
 
   it('abre de una vez: sin velo gris ni fundido sobre la lista', () => {
     expect(shell).toContain(':scrim="!compact"')
-    expect(shell).toContain(':transition="compact ? false : \'quick-view-transition\'"')
+    // Tampoco en escritorio: en una PC lenta el cuadro quedaba 16 px abajo hasta terminar de dibujarse.
+    expect(shell).toContain(':transition="false"')
+    expect(shell).not.toContain('translateY')
+  })
+
+  it('en autos, lo que se pide aparte va debajo de lo que ya vino con la lista', () => {
+    const cars = read('components/cars/QuickView.vue')
+    const at = (tag: string) => cars.indexOf(`<${tag}`)
+    const ready = ['CarsNewPrice', 'CarsMonthlyCost', 'CarsSafety', 'CarsConsumption'].map(at)
+    const late = [
+      'CarsParts ',
+      'CarsDealerOfferSummary',
+      'CarsPartsForSale',
+      'CarsDimensions',
+      'CarsModelFacts',
+    ].map(at)
+    expect([...ready, ...late].every(place => place > 0)).toBe(true)
+    expect(Math.max(...ready)).toBeLessThan(Math.min(...late))
   })
 
   it('una foto que cambia por su copia mejor no se desmonta', () => {

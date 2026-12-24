@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildNewCarCatalog, foldNewCarCopies, newCarPrices, pricedNewCars, publicNewCar } from "../../classes/autos/newCars";
-import type { PublicCarMarketSnapshot } from "../../classes/autos/publicTypes";
+import { buildNewCarCatalog, foldNewCarCopies, newCarPrices, pricedNewCars, publicNewCar, usedCarPrices } from "../../classes/autos/newCars";
 import type { CarListing } from "../../classes/autos/types";
 
 const NOW = new Date("2026-12-23T12:00:00.000Z");
@@ -21,7 +20,7 @@ function car(overrides: Partial<CarListing> = {}): CarListing {
   } as CarListing;
 }
 const used = (overrides: Partial<CarListing> = {}) => ({
-  marketSlug: "chevrolet-onix", trim: null, fuel: "nafta" as const, priceUsd: 14_000, currencyInferred: false, flags: [], ...overrides,
+  marketSlug: "chevrolet-onix", year: 2026, trim: null, fuel: "nafta" as const, priceUsd: 14_000, currencyInferred: false, flags: [], ...overrides,
 });
 
 describe("foldNewCarCopies", () => {
@@ -60,6 +59,19 @@ describe("newCarPrices", () => {
     const prices = newCarPrices([car({ priceUsd: 15_000 }), car({ priceUsd: 20_000 }), car({ priceUsd: 21_000 })]);
     expect(prices.of(used())).toEqual({ priceUsd: 20_000, basis: "model", year: 2026, adverts: 3, sellers: 3, gapUsd: 6_000, gap: 0.3 });
   });
+  it("sólo compara autos del mismo año: un 2015 contra uno 2026 no dice nada", () => {
+    const prices = newCarPrices([
+      car({ priceUsd: 20_000 }), car({ priceUsd: 20_500 }), car({ year: 2025, priceUsd: 18_000 }), car({ year: 2025, priceUsd: 18_500 }),
+    ]);
+    expect(prices.of(used({ year: 2015 }))).toBeNull();
+    expect(prices.of(used({ year: 2025 }))).toMatchObject({ priceUsd: 18_000, year: 2025 });
+    expect(prices.of(used())).toMatchObject({ priceUsd: 20_000, year: 2026 });
+  });
+  it("una web que no dice el año da el «desde» del modelo, no una comparación por año", () => {
+    const prices = newCarPrices([car({ priceUsd: 20_000, official: true, yearInferred: true })]);
+    expect(prices.of(used())).toBeNull();
+    expect(prices.modelFrom("chevrolet-onix")).toMatchObject({ priceUsd: 20_000, yearInferred: true });
+  });
   it("a la tienda oficial no le hace falta respaldo", () => {
     const prices = newCarPrices([car({ priceUsd: 15_000, official: true }), car({ priceUsd: 20_000 })]);
     expect(prices.of(used())?.priceUsd).toBe(15_000);
@@ -95,24 +107,52 @@ describe("newCarPrices", () => {
   });
 });
 
+describe("usedCarPrices", () => {
+  const usedCars = (prices: number[], overrides: Partial<CarListing> = {}) => prices.map(priceUsd => car({ km: 9_000, kmQuality: "ok", priceUsd, ...overrides }));
+  it("dice cuánto sale usado el mismo modelo y año: la mediana de tres vendedores o más", () => {
+    const prices = usedCarPrices([...usedCars([16_000, 17_000, 18_000]), ...usedCars([9_000, 9_100, 9_200], { year: 2019 })], NOW);
+    expect(prices.of(car())).toEqual({ priceUsd: 17_000, basis: "model", year: 2026, adverts: 3, gapUsd: 3_000, gap: 0.15 });
+    expect(prices.of(car({ year: 2027 }))).toBeNull();
+    expect(prices.of(car({ yearInferred: true }))).toBeNull();
+    expect(prices.of(car({ fuel: "electrico" }))).toBeNull();
+  });
+  it("prefiere la misma versión, y con menos de tres vendedores no dice nada", () => {
+    const prices = usedCarPrices([...usedCars([16_000, 16_500, 17_000], { trim: "ls" }), ...usedCars([19_000, 19_500, 20_000], { trim: "rs" })], NOW);
+    expect(prices.of(car({ trim: "rs" }))).toMatchObject({ basis: "version", priceUsd: 19_500 });
+    expect(prices.of(car({ trim: "premier" }))).toMatchObject({ basis: "model", priceUsd: 18_000 });
+    expect(usedCarPrices(usedCars([16_000, 16_500, 17_000], { sellerId: "uno" }), NOW).of(car())).toBeNull();
+  });
+  it("no cuenta los avisos que el directorio ya no muestra", () => {
+    expect(usedCarPrices([...usedCars([16_000, 17_000]), ...usedCars([18_000], { lastSeen: "2026-12-10T00:00:00.000Z" })], NOW).of(car())).toBeNull();
+  });
+  it("no cuenta los que declaran choque o deuda, ni los de moneda deducida", () => {
+    const prices = usedCarPrices([
+      ...usedCars([16_000, 17_000]), ...usedCars([6_000], { title: "Chevrolet Onix chocado" }), ...usedCars([7_000], { currencyInferred: true }),
+    ], NOW);
+    expect(prices.of(car())).toBeNull();
+  });
+});
+
 describe("buildNewCarCatalog", () => {
   it("publica la fila marcada como nueva, sin lo que sólo significa algo en un usado", () => {
     const row = publicNewCar(car({ official: true, priceFrom: true }))!;
     expect(row).toMatchObject({ condition: "new", km: 0, official: true, priceFrom: true, newPrice: null, opportunity: null, reference: null, risks: [] });
     expect(JSON.stringify(row)).not.toContain("sellerId");
   });
-  it("arma el modelo con su «desde» y el usado de unos tres años, y deja fuera lo que ya no se ve", () => {
+  it("arma el modelo con su «desde» y el usado de ese mismo año, y deja fuera lo que ya no se ve", () => {
     const rows = [car({ priceUsd: 20_000 }), car({ priceUsd: 20_500 }), car({ key: "viejo", priceUsd: 19_900, lastSeen: "2026-12-01T00:00:00.000Z" })];
-    const years = [{ year: 2025, n: 9, median: 17_000 }, { year: 2023, n: 8, median: 14_000 }, { year: 2022, n: 30, median: 13_000 }, { year: 2015, n: 30, median: 8_000 }];
+    const usedCars = [[2026, 16_000], [2026, 17_000], [2026, 18_000], [2023, 14_000], [2023, 14_000], [2023, 14_000]]
+      .map(([year, priceUsd]) => car({ year, priceUsd, km: 9_000, kmQuality: "ok" }));
     const { listings, meta } = buildNewCarCatalog(rows, {
       now: NOW, generatedAt: NOW.toISOString(), usdUyu: 40, lastReadAt: NOW.toISOString(), reportedTotal: 3, prices: newCarPrices(rows.slice(0, 2)),
-      markets: [{ slug: "chevrolet-onix", years } as unknown as PublicCarMarketSnapshot],
+      used: usedCarPrices(usedCars, NOW),
     });
     expect(listings).toHaveLength(2);
+    expect(listings[0]!.usedPrice).toMatchObject({ priceUsd: 17_000, year: 2026 });
     expect(meta).toMatchObject({ key: "uy-cars-new", listings: 2 });
     expect(meta.models).toEqual([{
-      slug: "chevrolet-onix", brandSlug: "chevrolet", brand: "Chevrolet", model: "Onix", listings: 2, sellers: 2, fromUsd: 20_000,
-      used: { year: 2023, medianUsd: 14_000, n: 8, gap: 0.3 },
+      slug: "chevrolet-onix", brandSlug: "chevrolet", brand: "Chevrolet", model: "Onix", listings: 2, sellers: 2, fromUsd: 20_000, fromYear: 2026,
+      used: { year: 2026, medianUsd: 17_000, n: 3, gap: 0.15 },
     }]);
   });
 });

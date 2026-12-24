@@ -43,7 +43,7 @@
     :scrim="!compact"
     :persistent="compact"
     :no-click-animation="compact"
-    :transition="compact ? false : 'quick-view-transition'"
+    :transition="false"
     class="quick-view-dialog"
     :close-on-back="false"
     :aria-labelledby="titleId"
@@ -1463,26 +1463,6 @@ watch(listingId, () => {
 </style>
 
 <style>
-/*
- * Transición con nombre, no la de VDialog: el plugin registra Vuetify a mano y
- * VDialogTransition no está en la lista (mismo rodeo que components/directory/FilterPanel.vue).
- */
-.quick-view-dialog > .v-overlay__content.quick-view-transition-enter-active,
-.quick-view-dialog > .v-overlay__content.quick-view-transition-leave-active {
-  transition:
-    opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.quick-view-dialog > .v-overlay__content.quick-view-transition-enter-from,
-.quick-view-dialog > .v-overlay__content.quick-view-transition-leave-to {
-  opacity: 0;
-  transform: translateY(16px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .quick-view-dialog > .v-overlay__content {
-    transition: none !important;
-  }
-}
 /* El diálogo recibe el foco para atraparlo adentro; el anillo visible es el de cada control,
    no un rectángulo alrededor de la tarjeta redondeada. */
 .quick-view-dialog > .v-overlay__content:focus-visible {
