@@ -82,6 +82,8 @@ dolarahora_refresh_token
 # Credential of the paid results-page provider of the demand queue (written by deploy-backend.sh from CI)
 /dataforseo_auth
 /dataforseo_auth.*
+/claude_cli_api_key
+/claude_cli_api_key.*
 /igapi_key
 /igapi_key.*
 # Recipients of the monthly creator report (written by deploy-backend.sh from CI, docs/app/CREATOR_REPORT.md)

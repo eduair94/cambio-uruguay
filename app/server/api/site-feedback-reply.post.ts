@@ -1,4 +1,5 @@
 // Answers one message of the suggestion box from the site's own address (utils/feedbackReply.ts).
+// Who calls it: `currency-feedback-answer` (classes/feedbackanswer/) and the owner's daily task.
 // Not for people: `x-reply-token` must be the token derived from the admin token; anything else
 // is a 404, like the TikTok ingest route.
 //
@@ -11,27 +12,23 @@ import {
   REPLY_MAX_AGE_DAYS,
   REPLYABLE_KINDS,
   checkReply,
+  messageDate,
   replyCopies,
   replyEmail,
-  replyTokenMatches,
+  requireReplyToken,
 } from '../utils/feedbackReply'
 import { isMailerConfigured, sendMail } from '../utils/mailer'
 
 export default defineEventHandler(async event => {
+  requireReplyToken(event)
   const config = useRuntimeConfig()
-  if (
-    !replyTokenMatches(String(config.apiAdminToken || ''), getRequestHeader(event, 'x-reply-token'))
-  ) {
-    throw createError({ statusCode: 404 })
-  }
   setResponseHeader(event, 'cache-control', 'private, no-store')
   if (!isMailerConfigured()) throw createError({ statusCode: 503, statusMessage: 'mailer off' })
 
   const body = (await readBody<{ at?: unknown; text?: unknown }>(event)) ?? {}
   const checked = checkReply(body.text)
   if ('error' in checked) throw createError({ statusCode: 400, statusMessage: checked.error })
-  const at = typeof body.at === 'string' ? new Date(body.at) : null
-  if (!at || Number.isNaN(at.getTime())) throw createError({ statusCode: 400, statusMessage: 'at' })
+  const at = messageDate(body.at)
   if (Date.now() - at.getTime() > REPLY_MAX_AGE_DAYS * 86_400_000) {
     throw createError({ statusCode: 410, statusMessage: 'too old' })
   }

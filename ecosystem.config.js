@@ -1552,6 +1552,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Contesta las preguntas del buzón del sitio cuando la respuesta está en el sitio o en una página
+      // oficial uruguaya; lo demás queda para la tarea diaria. Sin mensajes pendientes no llama a ninguna
+      // IA. Necesita APP_MONGO_URI, API_ADMIN_TOKEN y `claude_cli_api_key`. Ver
+      // docs/app/BUZON_RESPUESTAS.md.
+      name: "currency-feedback-answer",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_feedback_answer.js",
+      cron_restart: "5-59/15 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Ideas de emprendimientos que se detuvieron, de /ideas-de-negocio-para-retomar-uruguay: lee las
       // listas y las fichas del CIE de la ORT y de ANII (~140 páginas, 0,7 s entre pedidos). No llama a
       // ninguna IA: lo que falta evaluar o investigar queda en el log («pendientes») y lo completa

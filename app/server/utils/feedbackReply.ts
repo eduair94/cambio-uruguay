@@ -10,6 +10,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { renderEmail, type EmailInline } from '../../utils/emailTemplate'
 import type { FeedbackKind } from '../../utils/siteFeedback'
+import type { H3Event } from 'h3'
 import { derivedTokenMatches } from './derivedToken'
 
 export const REPLY_TOKEN_LABEL = 'cambio-uruguay/feedback-reply/v1'
@@ -21,6 +22,21 @@ export const REPLYABLE_KINDS: readonly FeedbackKind[] = ['suggestion', 'bug', 'p
 
 export const replyTokenMatches = (adminToken: string, sent: unknown): boolean =>
   derivedTokenMatches(adminToken, REPLY_TOKEN_LABEL, sent)
+
+/** Anything but the derived token gets a 404: the route does not say it exists. */
+export function requireReplyToken(event: H3Event): void {
+  const adminToken = String(useRuntimeConfig(event).apiAdminToken || '')
+  if (!replyTokenMatches(adminToken, getRequestHeader(event, 'x-reply-token'))) {
+    throw createError({ statusCode: 404 })
+  }
+}
+
+/** The day a message was left: how both routes find it (the "Fecha" row of the owner's email). */
+export function messageDate(raw: unknown): Date {
+  const at = typeof raw === 'string' ? new Date(raw) : null
+  if (!at || Number.isNaN(at.getTime())) throw createError({ statusCode: 400, statusMessage: 'at' })
+  return at
+}
 
 /** Written by CI next to app/ (GitHub secret FEEDBACK_REPLY_COPY → scripts/deploy-backend.sh): who
  *  else gets a hidden copy of each answer, to follow the thread from another inbox. Not in the repo,

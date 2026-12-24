@@ -20,7 +20,7 @@ export const plainWords = (text: string): string =>
 const contains = (words: string, phrase: string): boolean => ` ${words} `.includes(` ${phrase} `);
 
 /** La cita entera o, si trae puntos suspensivos, cada tramo en su orden. */
-function containsQuote(words: string, quote: string): boolean {
+export function containsQuote(words: string, quote: string): boolean {
   let rest = ` ${words} `;
   for (const part of quote.split(/\[?(?:\.{3}|…)\]?/).map(plainWords).filter(Boolean)) {
     const at = rest.indexOf(` ${part} `);
@@ -67,7 +67,7 @@ export function isAboutProject(words: string, url: string, sheet: ProjectSheet, 
   );
 }
 
-const numbersIn = (text: string): string[] => (text.match(/\d+(?:[.,]\d+)*/g) ?? []).map(item => item.replace(/[.,]/g, ""));
+export const numbersIn = (text: string): string[] => (text.match(/\d+(?:[.,]\d+)*/g) ?? []).map(item => item.replace(/[.,]/g, ""));
 
 /** El motivo para no publicar un dato, o `null` si se sostiene. No mira la red. */
 export function claimProblem(claim: Sourced, sheet: Pick<ProjectSheet, "people" | "name">): string | null {

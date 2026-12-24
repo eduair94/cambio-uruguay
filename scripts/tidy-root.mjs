@@ -60,6 +60,7 @@ const KEEP = new Set([
   "feedback_reply_copy",
   "dataforseo_auth",
   "igapi_key",
+  "claude_cli_api_key",
   "creator_report.json",
   "ml-cookies.json",
   "infocasas-cookies.json",
