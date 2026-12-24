@@ -1,7 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { createIneRentReader } from '../../server/utils/ineRents'
 import data from '../../utils/ineBarrioRentsData.json'
-import { INE_COMPOSITE_ZONES, ineBarrioRent } from '../../utils/ineBarrioRents'
+import {
+  createIneRentLookup,
+  INE_COMPOSITE_ZONES,
+  INE_RENTS_BAKED,
+  newestIneRents,
+} from '../../utils/ineBarrioRents'
 import { rentalBarrioIneCopy } from '../../utils/rentalBarrioCopy'
+
+const ineBarrioRent = createIneRentLookup(INE_RENTS_BAKED)
 
 describe('el alquiler firmado por barrio (INE)', () => {
   it('trae los barrios, el mismo mes de un año antes y promedios en escala', () => {
@@ -42,6 +50,42 @@ describe('el alquiler firmado por barrio (INE)', () => {
     expect(ineBarrioRent('Canelones', 'Carrasco')).toBeNull()
     expect(ineBarrioRent('Montevideo', 'Colón')).toBeNull()
     expect(ineBarrioRent('Montevideo', 'Pocitos Nuevo')).toBeNull()
+  })
+})
+
+describe('la foto de la base y la horneada', () => {
+  const newer = { ...INE_RENTS_BAKED, period: '2099-01' }
+
+  it('gana la de la base si es igual o más nueva', () => {
+    expect(newestIneRents(newer)).toBe(newer)
+    expect(newestIneRents({ ...INE_RENTS_BAKED }).period).toBe(INE_RENTS_BAKED.period)
+  })
+
+  it('vuelve a la horneada si falta, es más vieja o está incompleta', () => {
+    const row = INE_RENTS_BAKED.barrios[0]!
+    for (const stored of [
+      null,
+      {},
+      { ...INE_RENTS_BAKED, period: '2020-01' },
+      { ...newer, barrios: [] },
+      { ...newer, montevideo: undefined },
+      { ...newer, barrios: [{ ...row, average: 0 }] },
+      { ...newer, period: 'octubre' },
+    ])
+      expect(newestIneRents(stored)).toBe(INE_RENTS_BAKED)
+  })
+
+  it('lee la base una vez por hora y reintenta al minuto si falló', async () => {
+    const find = vi.fn().mockRejectedValueOnce(new Error('sin base')).mockResolvedValue(newer)
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const read = createIneRentReader(find)
+    expect((await read(0))('Montevideo', 'Pocitos')?.period).toBe(INE_RENTS_BAKED.period)
+    await read(30_000)
+    expect(find).toHaveBeenCalledTimes(1)
+    expect((await read(61_000))('Montevideo', 'Pocitos')?.period).toBe('2099-01')
+    await read(61_000 + 59 * 60_000)
+    expect(find).toHaveBeenCalledTimes(2)
+    quiet.mockRestore()
   })
 })
 

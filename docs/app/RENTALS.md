@@ -8,10 +8,12 @@ Orden por defecto desde el 23/12/2026: «Mejor oportunidad», en [MEJOR_OPORTUNI
 contratos que empezaron en los últimos doce meses (INE, Indicadores de Actividad Inmobiliaria),
 contra el promedio de la ciudad y contra un año antes.
 
-- **Datos:** `app/utils/ineBarrioRentsData.json`, que escribe `npm run ine_rent_barrios` desde dos
-  planillas del INE (`BarriosAMPromedio.xlsx` y `BarriosAMCantidad.xlsx`). El script no escribe si
-  las filas no suman el total, si un promedio se sale de escala o si faltan barrios. Se corre a
-  mano cuando el INE agrega un mes; la página dice el período.
+- **Datos:** el job diario `currency-ine-rents` (`classes/inerents/`) lee dos planillas del INE
+  (`BarriosAMPromedio.xlsx` y `BarriosAMCantidad.xlsx`) y escribe APP DB `inerentsnapshots`. Un mes
+  nuevo aparece solo; la página dice el período. No guarda si las filas no suman el total, si un
+  promedio se sale de escala, si la planilla es más vieja o si el INE renombra una zona.
+- **Respaldo:** `app/utils/ineBarrioRentsData.json` (`npm run ine_rent_barrios`), que la página usa
+  si la base no contesta o si trae algo más viejo (`app/server/utils/ineRents.ts`).
 - **Barrio → zona del INE:** `app/utils/ineBarrioRents.ts`. El INE junta barrios («Parque Batlle y
   Villa Dolores») y la página lo aclara. Colón no lleva dato porque el INE lo parte en dos zonas.
 - **No se resta de la tabla de avisos.** Una es un promedio de contratos de todos los tamaños y la

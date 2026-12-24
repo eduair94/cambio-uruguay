@@ -64,6 +64,7 @@ import { CompetitorMonitorStateModel } from "../../classes/models/CompetitorMoni
 import { UsefulAppsSnapshotModel } from "../../classes/models/UsefulAppsSnapshot";
 import { ArmadorSnapshotModel } from "../../classes/models/ArmadorSnapshot";
 import { LrmSnapshotModel } from "../../classes/models/LrmSnapshot";
+import { IneRentSnapshotModel } from "../../classes/models/IneRentSnapshot";
 import { RedditOpportunityModel } from "../../classes/models/RedditOpportunity";
 import { RedditOpportunityMetaModel } from "../../classes/models/RedditOpportunityMeta";
 import { EmprendimientoListingModel } from "../../classes/models/EmprendimientoListing";
@@ -542,6 +543,11 @@ describe("app-Mongo schema parity", () => {
     // que nada falle.
     expect(Object.keys(LrmSnapshotModel.schema.obj).sort()).toEqual(appFields(appModel("LrmSnapshot")).sort());
     expect(LrmSnapshotModel.collection.name).toBe("lrmsnapshots");
+  });
+
+  it("IneRentSnapshot declares exactly the app's top-level fields", () => {
+    expect(Object.keys(IneRentSnapshotModel.schema.obj).sort()).toEqual(appFields(appModel("IneRentSnapshot")).sort());
+    expect(IneRentSnapshotModel.collection.name).toBe("inerentsnapshots");
   });
 
   it("RedditOpportunity declares exactly the app's top-level fields", () => {
