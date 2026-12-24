@@ -1,26 +1,36 @@
 /**
- * Plain-HTTP reader for listaspam.com with an automatic clearance refresh.
+ * Reader for listaspam.com with two transports and an automatic clearance refresh.
  *
- * The clearance is the expensive part (a real browser, once every ~20 minutes),
- * so the normal path is one cheap request carrying the jar from `clearance.ts`.
- * An expired or rejected jar is refreshed and the request retried once; a second
- * rejection means the challenge turned interactive and the caller gets
- * `ListaspamBlockedError` instead of a challenge sheet parsed as if it were data.
+ * `browser` (default): one navigation in the Chrome that solved the challenge. It
+ * is the only transport that survives a server, because the cookie is tied to the
+ * client that earned it (see `browser.ts`), and it is ~3 s per number.
+ * `curl`: cheap requests carrying the jar, valid when the client's TLS matches the
+ * solver's — true on the machine that solved it. `LISTASPAM_TRANSPORT=curl`, and
+ * `LISTASPAM_PROXY` for a hop (the traffic must leave from the jar's address).
+ *
+ * Either way the jar is refreshed once on a challenge sheet and the caller gets
+ * `ListaspamBlockedError` on a second one, never a challenge parsed as data.
  */
 import { execFile } from "node:child_process";
+import { readPage, solveInBrowser } from "./browser";
 import {
   ClearanceJar,
   clearanceFile,
   cookieHeader,
   jarIsFresh,
   loadJar,
-  solveClearance,
 } from "./clearance";
 import { looksLikeChallenge, normalizePhone, parseNumberPage } from "./parse";
 import { ListaspamBlockedError, ListaspamReport } from "./types";
 
-const REQUEST_TIMEOUT_MS = 25_000;
+const REQUEST_TIMEOUT_MS = 30_000;
 const THROTTLE_MS = 1_500;
+
+type Transport = "browser" | "curl";
+
+export function transport(): Transport {
+  return process.env.LISTASPAM_TRANSPORT === "curl" ? "curl" : "browser";
+}
 
 const HEADERS: Record<string, string> = {
   "Accept-Language": "es-UY,es;q=0.9,en;q=0.8",
@@ -45,20 +55,17 @@ export function reportUrl(raw: string): string {
   return `https://www.listaspam.com/busca.php?Telefono=${normalizePhone(raw)}`;
 }
 
-interface FetchOutcome {
-  status: number;
+interface Outcome {
   html: string;
   challenged: boolean;
 }
 
-/**
- * Cloudflare reads the TLS fingerprint too: measured 2026-12-24, with a valid
- * `cf_clearance` in hand, curl gets the page (200) while Node's `fetch` (undici)
- * and `https` both get the captcha sheet (403) on the very same cookies. So the
- * request goes out through curl, which already has the house's TLS shape.
- */
-function curlRequest(url: string, jar: ClearanceJar): Promise<FetchOutcome> {
-  const headers = {
+/** Plain request carrying the jar; `null` when there is no fresh jar to use. */
+async function viaCurl(url: string): Promise<Outcome | null> {
+  const jar = await loadJar();
+  if (!jar || !(await jarIsFresh(jar))) return null;
+
+  const headers: Record<string, string> = {
     ...HEADERS,
     ...hintsFor(jar.userAgent),
     Cookie: cookieHeader(jar),
@@ -75,6 +82,7 @@ function curlRequest(url: string, jar: ClearanceJar): Promise<FetchOutcome> {
     "-w",
     "%{http_code}",
   ];
+  if (process.env.LISTASPAM_PROXY) args.push("-x", process.env.LISTASPAM_PROXY);
   for (const [name, value] of Object.entries(headers))
     args.push("-H", `${name}: ${value}`);
   args.push(url);
@@ -89,7 +97,6 @@ function curlRequest(url: string, jar: ClearanceJar): Promise<FetchOutcome> {
         const status = Number(stdout.slice(-3));
         const html = stdout.slice(0, -3);
         resolve({
-          status,
           html,
           challenged: status === 403 || looksLikeChallenge(html),
         });
@@ -98,33 +105,15 @@ function curlRequest(url: string, jar: ClearanceJar): Promise<FetchOutcome> {
   });
 }
 
-async function request(url: string): Promise<FetchOutcome> {
-  const jar = await loadJar();
-  const fresh = await jarIsFresh(jar);
-  if (!jar || !fresh) return { status: 0, html: "", challenged: true };
-
-  try {
-    return await curlRequest(url, jar);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    // No curl on the box: the fallback is worse (it is what CF challenges) but it runs.
-    const res = await fetch(url, {
-      headers: {
-        ...HEADERS,
-        ...hintsFor(jar.userAgent),
-        "User-Agent": jar.userAgent,
-        Cookie: cookieHeader(jar),
-        Referer: "https://www.listaspam.com/",
-      },
-      redirect: "follow",
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-    const html = await res.text();
-    const challenged =
-      res.headers.get("cf-mitigated") === "challenge" ||
-      looksLikeChallenge(html);
-    return { status: res.status, html, challenged };
+async function request(url: string): Promise<Outcome> {
+  if (transport() === "curl") {
+    const outcome = await viaCurl(url);
+    if (outcome) return outcome;
   }
+  const html = await readPage(url);
+  return html === null
+    ? { html: "", challenged: true }
+    : { html, challenged: false };
 }
 
 /**
@@ -137,7 +126,7 @@ export async function fetchNumber(raw: string): Promise<ListaspamReport> {
   const url = reportUrl(phone);
 
   for (let attempt = 0; attempt < 2; attempt++) {
-    if (attempt > 0) await solveClearance();
+    if (attempt > 0) await solveInBrowser();
     const { html, challenged } = await request(url);
     if (challenged) continue;
     const parsed = parseNumberPage(html, phone);
@@ -169,3 +158,4 @@ export async function fetchNumbers(
 }
 
 export { clearanceFile };
+export type { ClearanceJar };

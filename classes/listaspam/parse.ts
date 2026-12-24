@@ -17,6 +17,9 @@ const VERDICT_BY_RATING: Record<number, ListaspamReport["verdict"]> = {
   5: "safe",
 };
 
+export const CHALLENGE_TITLE =
+  /just a moment|un momento|attention required|stuck looping|verifica que eres humano|listaspam security/i;
+
 const CHALLENGE_MARKUP =
   /just a moment|un momento\.\.\.|verify you are human|completa el captcha|listaspam security/i;
 
