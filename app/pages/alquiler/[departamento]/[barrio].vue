@@ -86,8 +86,8 @@
         <p class="text-body-1 mb-2">{{ glueAmounts(ineCopy.lead) }}</p>
         <p class="text-body-2 text-medium-emphasis">
           {{ ineCopy.notes.join(' ') }}
-          <a :href="INE_RENT_SERIES_URL" target="_blank" rel="noopener noreferrer"
-            >Series del INE</a
+          <a :href="INE_RENT_SERIES_URL" target="_blank" rel="noopener noreferrer">
+            Series del INE</a
           >
         </p>
       </section>
