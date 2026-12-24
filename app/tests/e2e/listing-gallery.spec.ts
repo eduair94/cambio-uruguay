@@ -311,7 +311,7 @@ test('a Facebook advert opens with every copied photo: nothing is asked and noth
   await page.route('https://fotos.cambio-uruguay.com/fb/**', route =>
     route.fulfill({
       contentType: 'image/svg+xml',
-      body: svg(Number(/\/(\d)\d{15}\.jpg/.exec(route.request().url())?.[1] ?? 1)),
+      body: svg(Number(route.request().url().split('/').at(-1)?.charAt(0))),
     })
   )
   await page.setViewportSize({ width: 390, height: 844 })
