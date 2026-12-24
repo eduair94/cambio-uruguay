@@ -25,6 +25,7 @@ import {
   askClaudeWithImages,
   claudeGroundedEnabled,
 } from "./anthropic";
+import { askGatewayGrounded, gatewaySearchEnabled } from "./claude_gateway";
 import * as gemini from "./gemini";
 import type { GroundedReply } from "./gemini";
 
@@ -57,7 +58,7 @@ export function llmConfigured(): boolean {
 
 /** Can a grounded question be answered? Gemini, unless Claude's search is switched on. */
 export function groundedConfigured(): boolean {
-  return claudeGroundedEnabled() || gemini.geminiConfigured();
+  return claudeGroundedEnabled() || gatewaySearchEnabled() || gemini.geminiConfigured();
 }
 
 /** The model a fresh call will try first — for metadata that names "the classifier". */
@@ -157,12 +158,15 @@ export async function askJSONWithImages<T>(
   return (await askJSONWithImagesDetailed<T>(prompt, images, schema, opts))?.value ?? null;
 }
 
-/** Grounded: Gemini, unless ANTHROPIC_GROUNDED=1 — then Claude with web search first. */
-export async function askGrounded(prompt: string): Promise<GroundedReply | null> {
-  if (claudeGroundedEnabled()) {
-    const reply = await askClaudeGrounded(prompt);
-    if (reply) return reply;
-    fellBack("búsqueda");
-  }
+/**
+ * Grounded: Gemini, unless ANTHROPIC_GROUNDED=1 — then Claude with web search first, on the prepaid
+ * credit and, when that does not answer, on the owner's plan (classes/claude_gateway.ts, capped per day).
+ * `plan: false` keeps a question off the plan: the day's searches are few and first come, first served.
+ */
+export async function askGrounded(prompt: string, opts: { plan?: boolean } = {}): Promise<GroundedReply | null> {
+  const [credit, plan] = [claudeGroundedEnabled(), opts.plan !== false && gatewaySearchEnabled()];
+  const reply = (credit ? await askClaudeGrounded(prompt) : null) ?? (plan ? await askGatewayGrounded(prompt) : null);
+  if (reply) return reply;
+  if (credit || plan) fellBack("búsqueda");
   return gemini.askGrounded(prompt);
 }

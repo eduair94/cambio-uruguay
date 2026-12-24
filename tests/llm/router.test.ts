@@ -19,7 +19,9 @@ const gemini = vi.hoisted(() => ({
   askGrounded: vi.fn(),
   groundedHeadlines: vi.fn(),
 }));
+const plan = vi.hoisted(() => ({ gatewaySearchEnabled: vi.fn(() => false), askGatewayGrounded: vi.fn() }));
 vi.mock("../../classes/anthropic", () => claude);
+vi.mock("../../classes/claude_gateway", () => plan);
 vi.mock("../../classes/gemini", () => gemini);
 
 import {
@@ -38,7 +40,7 @@ const IMAGE = { data: Buffer.from("x"), mimeType: "image/jpeg" };
 
 describe("classes/llm router", () => {
   beforeEach(() => {
-    for (const fn of [...Object.values(claude), ...Object.values(gemini)]) if (typeof fn === "function") (fn as any).mockReset?.();
+    for (const fn of [...Object.values(claude), ...Object.values(gemini), ...Object.values(plan)]) if (typeof fn === "function") (fn as any).mockReset?.();
     claude.anthropicConfigured.mockReturnValue(true);
     claude.anthropicModel.mockReturnValue("claude-haiku-5-5");
     claude.claudeGroundedEnabled.mockReturnValue(false);
@@ -110,6 +112,29 @@ describe("classes/llm router", () => {
     claude.claudeGroundedEnabled.mockReturnValue(true);
     claude.askClaudeGrounded.mockResolvedValue({ text: "c", sourceUris: ["https://x.uy"] });
     expect(await askGrounded("q")).toEqual({ text: "c", sourceUris: ["https://x.uy"] });
+  });
+
+  it("askGrounded goes credit, then the owner's plan, then Gemini", async () => {
+    claude.claudeGroundedEnabled.mockReturnValue(true);
+    plan.gatewaySearchEnabled.mockReturnValue(true);
+    gemini.askGrounded.mockResolvedValue({ text: "g", sourceUris: [] });
+    plan.askGatewayGrounded.mockResolvedValue({ text: "p", sourceUris: ["https://x.uy"] });
+
+    claude.askClaudeGrounded.mockResolvedValue({ text: "c", sourceUris: ["https://x.uy"] });
+    expect((await askGrounded("q"))?.text).toBe("c");
+    expect(plan.askGatewayGrounded).not.toHaveBeenCalled();
+
+    claude.askClaudeGrounded.mockResolvedValue(null);
+    expect((await askGrounded("q"))?.text).toBe("p");
+    // Every credit key is out for the month: the plan answers on its own.
+    claude.claudeGroundedEnabled.mockReturnValue(false);
+    expect((await askGrounded("q"))?.text).toBe("p");
+    expect(gemini.askGrounded).not.toHaveBeenCalled();
+
+    expect((await askGrounded("q", { plan: false }))?.text).toBe("g");
+
+    plan.askGatewayGrounded.mockResolvedValue(null);
+    expect((await askGrounded("q"))?.text).toBe("g");
   });
 
   it("llmConfigured is true with only Gemini, with only Claude, false with neither", () => {
