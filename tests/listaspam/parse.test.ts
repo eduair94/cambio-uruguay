@@ -33,6 +33,11 @@ describe("looksLikeChallenge", () => {
     expect(looksLikeChallenge(fixture("sin-denuncias.html"))).toBe(false);
   });
 
+  it("una hoja larga se detecta por el título aunque la palabra caiga lejos", () => {
+    const html = `<html><head><title>Un momento…</title></head><body>${"x".repeat(400_000)}</body></html>`;
+    expect(looksLikeChallenge(html)).toBe(true);
+  });
+
   it("una hoja con el esqueleto de datos nunca es desafío, aunque diga las palabras", () => {
     const html =
       '<html><body><h1 itemprop="headline">x</h1><div class="n_reports">Just a moment... ' +

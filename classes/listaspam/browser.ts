@@ -111,6 +111,11 @@ async function connect(): Promise<{ browser: Browser; page: Page }> {
   // A background tab is frozen by Chrome (no rAF, throttled timers): neither the
   // challenge nor the lazy parts of the page progress in it.
   await page.bringToFront().catch(() => undefined);
+  // Keep timers and rAF alive even if the window ends up behind another.
+  const keepAlive = await page.createCDPSession();
+  await keepAlive
+    .send("Page.setWebLifecycleState", { state: "active" })
+    .catch(() => undefined);
   await page.setViewport({ width: 1360, height: 920 }).catch(() => undefined);
   await page.evaluateOnNewDocument(() => {
     Object.defineProperty(navigator, "webdriver", { get: () => undefined });
@@ -118,6 +123,12 @@ async function connect(): Promise<{ browser: Browser; page: Page }> {
       get: () => ["es-UY", "es", "en"],
     });
   });
+  // Runs of a killed process leave tabs behind and a browser full of them is a
+  // frozen browser: ours are the only listaspam tabs, so they go.
+  for (const other of await browser.pages()) {
+    if (other !== page && /listaspam.com/.test(other.url()))
+      await other.close().catch(() => undefined);
+  }
   browser.on("disconnected", () => {
     connection = null;
   });
@@ -167,9 +178,12 @@ async function clickWidget(page: Page): Promise<boolean> {
     const box = frame
       ? await (await frame.frameElement())?.boundingBox()
       : null;
-    if (!box) return false;
-    const x = box.x + 22 + Math.random() * 4;
-    const y = box.y + box.height / 2 + (Math.random() - 0.5) * 6;
+    // The widget lives in a closed shadow root, so `frames()` often misses it;
+    // the sheet lays it out at a fixed, centred spot, so the fallback is that
+    // same geometry read off the viewport.
+    const width = await page.evaluate(() => window.innerWidth);
+    const x = box ? box.x + 22 : width / 2 - 128;
+    const y = box ? box.y + box.height / 2 : 285;
     await page.mouse.move(x - 60, y - 30, { steps: 8 });
     await page.mouse.move(x, y, { steps: 5 });
     await page.mouse.down();
@@ -192,6 +206,15 @@ export async function solveInBrowser(): Promise<string> {
   try {
     while (Date.now() < deadline) {
       attempt += 1;
+      // A clearance the edge already forgot keeps it looping: from the third
+      // attempt the site's cookies go, so the next pass is a clean one.
+      if (attempt >= 3) {
+        const stale = await page
+          .cookies("https://www.listaspam.com/")
+          .catch(() => []);
+        if (stale.length)
+          await page.deleteCookie(...stale).catch(() => undefined);
+      }
       await page
         .goto("https://www.listaspam.com/", {
           waitUntil: "domcontentloaded",
