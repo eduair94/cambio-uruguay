@@ -205,6 +205,8 @@ const NOINDEXED = [
   'apps-hechas-en-uruguay/index.vue',
   // El armador de PC: el armado de entrada se indexa; cada presupuesto o pieza cambiada, no.
   'armar-pc-uruguay.vue',
+  // Los 0 km: la URL limpia se indexa; cada combinación de filtros, y la espera de la primera lectura, no.
+  'autos-0km-uruguay.vue',
   // Se indexa la lista de autos con riesgo declarado; las combinaciones de filtros se salen.
   'autos-chocados-y-con-deuda-uruguay.vue',
   // Autos usados: the directory and the model pages index at their own URL; filter combinations,

@@ -29,6 +29,13 @@ describe("used-car job wiring", () => {
     expect(read("scripts/deploy-backend.sh")).toMatch(/OTHER_APPS=\([^)]*\bcurrency-autos-ncap\b[^)]*\)/);
     expect(read("sync_autos_ncap.ts").split("\n").find(line => line.startsWith("import"))).toBe('import "./sentry_job";');
   });
+  it("reads the 0 km adverts once a day away from the used sweep, started on deploy", () => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const job = require(path.join(ROOT, "ecosystem.config.js")).apps.find((app: { name: string }) => app.name === "currency-autos-0km");
+    expect(job).toMatchObject({ script: "dist/sync_autos_new.js", autorestart: false, exec_mode: "fork", cron_restart: "11 3 * * *" });
+    expect(read("scripts/deploy-backend.sh")).toMatch(/OTHER_APPS=\([^)]*\bcurrency-autos-0km\b[^)]*\)/);
+    expect(read("sync_autos_new.ts").split("\n").find(line => line.startsWith("import"))).toBe('import "./sentry_job";');
+  });
   it("starts both on deploy and redeploys when the wrapper changes", () => {
     const deploy = read("scripts/deploy-backend.sh");
     expect(deploy).toMatch(/OTHER_APPS=\([^)]*\bcurrency-autos\b[^)]*\)/);

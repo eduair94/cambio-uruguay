@@ -68,13 +68,21 @@
         />
       </template>
     </VSelect>
-    <DirectoryRangeFields v-model:min="draft.yearMin" v-model:max="draft.yearMax" label="Año" />
+    <!-- Un 0 km no tiene años ni kilómetros que elegir, ni velocidad de venta, repuestos o costo
+         medidos: `onlyNew` saca esos campos (utils/cars.ts#normalizeCarsQuery los ignora). -->
+    <DirectoryRangeFields
+      v-if="!onlyNew"
+      v-model:min="draft.yearMin"
+      v-model:max="draft.yearMax"
+      label="Año"
+    />
     <DirectoryRangeFields
       v-model:min="draft.priceMin"
       v-model:max="draft.priceMax"
       label="Precio en US$"
     />
     <VTextField
+      v-if="!onlyNew"
       v-model="draft.kmMax"
       label="Km máximo"
       inputmode="numeric"
@@ -83,6 +91,7 @@
       hide-details
     />
     <VSelect
+      v-if="!onlyNew"
       v-model="draft.sale"
       :items="saleItems"
       label="Velocidad de venta"
@@ -102,7 +111,11 @@
       </template>
     </VSelect>
     <!-- Repuestos del modelo y año: dos ejes, juntos bajo una leyenda con el peso de «Año» (RangeFields). -->
-    <fieldset class="car-filters__group-fields car-filters__parts" data-testid="car-filters-parts">
+    <fieldset
+      v-if="!onlyNew"
+      class="car-filters__group-fields car-filters__parts"
+      data-testid="car-filters-parts"
+    >
       <legend class="car-filters__legend">Repuestos</legend>
       <VSelect
         v-model="draft.rep"
@@ -139,6 +152,7 @@
     <!-- El costo de tenerlo: con qué kilómetros y seguro se mira, y los dos topes. Abierto en la
          columna de escritorio; en el cajón de mobile, cerrado salvo que ya haya uno puesto. -->
     <CollapsibleSection
+      v-if="!onlyNew"
       v-model:open="costOpen"
       class="car-filters__group"
       :eager="translatedBody || !mobile"
@@ -242,6 +256,7 @@
           data-testid="car-filter-fuel"
         />
         <VSelect
+          v-if="!onlyNew"
           v-model="draft.l100Max"
           :items="consumptionItems"
           label="Consumo"
@@ -262,6 +277,7 @@
           hide-details
         />
         <VSelect
+          v-if="!onlyNew"
           v-model="draft.doors"
           :items="doorItems"
           label="Puertas"
@@ -270,6 +286,7 @@
           hide-details
         />
         <VSelect
+          v-if="!onlyNew"
           v-model="draft.color"
           :items="colorItems"
           label="Color"
@@ -302,7 +319,7 @@
           hide-details
         />
         <VSelect
-          v-if="(facets.sources?.length ?? 0) > 1"
+          v-if="!onlyNew && (facets.sources?.length ?? 0) > 1"
           v-model="draft.source"
           :items="sourceItems"
           label="Fuente"
@@ -317,24 +334,27 @@
           hide-details
         />
         <VCheckbox
+          v-if="!onlyNew"
           v-model="draft.opportunity"
           label="Sólo oportunidades"
           density="compact"
           hide-details
         />
         <VCheckbox
+          v-if="!onlyNew"
           v-model="draft.noRisk"
           label="Sin deuda ni choque declarados"
           density="compact"
           hide-details
         />
         <VCheckbox
+          v-if="!onlyNew"
           v-model="draft.dealerBelow"
           :label="CAR_DEALER_BELOW_LABEL"
           density="compact"
           hide-details
         />
-        <p class="text-caption text-medium-emphasis mb-0">
+        <p v-if="!onlyNew" class="text-caption text-medium-emphasis mb-0">
           Puertas y color salen de la ficha del aviso; un aviso que no los declara no aparece cuando
           filtrás por ellos. «Sin deuda ni choque declarados» quiere decir que el vendedor no lo
           menciona, no que el auto esté libre. Lo que pagaría una automotora es una estimación (la
@@ -370,6 +390,7 @@ import {
   CAR_SWITCHES,
   CAR_TRANSMISSIONS,
   CAR_TRANSMISSION_LABELS,
+  carsQueryCleared,
   normalizeCarsQuery,
   type CarFacet,
   type CarsQuery,
@@ -408,6 +429,8 @@ const props = withDefaults(
   { mobile: false, open: false, total: null }
 )
 const emit = defineEmits<{ apply: [query: CarsQuery]; 'update:open': [value: boolean] }>()
+/** El buscador de los 0 km: sin los filtros que sólo dicen algo de un usado. */
+const onlyNew = computed(() => props.query.estado === '0km')
 
 const toDraft = (query: CarsQuery) => ({
   q: query.q as string | null,
@@ -618,12 +641,13 @@ function apply() {
       rep: draft.rep ?? [],
       repcosto: draft.repcosto ?? [],
       ...Object.fromEntries(CAR_SWITCHES.map(key => [key, draft[key] ? '1' : ''])),
+      estado: props.query.estado,
       sort: props.query.sort,
     })
   )
 }
 function clear() {
-  emit('apply', normalizeCarsQuery({ sort: props.query.sort }))
+  emit('apply', carsQueryCleared(props.query))
 }
 </script>
 

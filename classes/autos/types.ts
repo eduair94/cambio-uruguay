@@ -45,6 +45,10 @@ export interface RawCarListing {
   dealerName?: string | null;
   /** The advert never states its currency; it was deduced against the same car's reference. */
   currencyInferred?: boolean;
+  /** Only on 0 km cars: the advert is the brand's official store. */
+  official?: boolean;
+  /** Only on 0 km cars: the listed price is an entry price ("Desde US$ 18.990"). */
+  priceFrom?: boolean;
 }
 
 export interface CarModelVocabulary {

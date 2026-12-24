@@ -26,6 +26,8 @@ import { buildTrimIndex, mineTrims, type TrimCorpusRow } from "./classes/autos/c
 import { carKey, enrichCarListing } from "./classes/autos/enrich";
 import { runFacebook } from "./classes/autos/facebookRun";
 import { buildMarketSnapshots } from "./classes/autos/market";
+import { buildNewCarCatalog, foldNewCarCopies, newCarPrices, type NewCarPrices } from "./classes/autos/newCars";
+import { CAR_NEW_META_KEY, loadNewCatalogMeta, loadStoredNewCars, publishNewCarCatalog } from "./classes/autos/newStore";
 import { fold, slugify } from "./classes/autos/normalize";
 import { createOwnership, fetchCarFuelPrices } from "./classes/autos/ownership";
 import { attachSize } from "./classes/autos/size";
@@ -127,12 +129,13 @@ async function main(): Promise<void> {
   const withFacebook = process.argv.includes("--with-facebook");
   const reportFile = argument("report");
   const snapshotFile = argument("harvest-snapshot");
+  const newSnapshotFile = argument("new-snapshot");
   const saveHarvestFile = argument("save-harvest");
   const sourcesArgument = argument("sources");
   if (sourcesArgument) process.env.AUTOS_SOURCES = sourcesArgument;
   // Replaying an old harvest into production would move lastSeen back and un-retire adverts
   // the real world has since dropped; only a --dry-run may read one.
-  if (snapshotFile && !dryRun) throw new Error("--harvest-snapshot requires --dry-run");
+  if ((snapshotFile || newSnapshotFile) && !dryRun) throw new Error("--harvest-snapshot and --new-snapshot require --dry-run");
   if (!dryRun && !appDbConfigured()) throw new Error("APP_MONGO_URI is required; refusing to use a different database");
   const mlEnabled = sourceEnabled("mercadolibre");
   const now = new Date();
@@ -480,8 +483,36 @@ async function main(): Promise<void> {
       model.parts?.index != null ? [[model.marketSlug, model.parts.index] as const] : [])),
     riskCategories: riskAnalysis.categories,
   });
+  // Los 0 km (classes/autos/newCars.ts): se leen con el mismo diccionario de versiones y el mismo
+  // consenso de carrocería y tamaño, pero nunca entran en `listings`, así que no tocan cohortes,
+  // oportunidades ni informe. Es un agregado: si falla, los usados salen sin la comparación.
+  let newPrices: NewCarPrices | null = null;
+  let newCatalog: ReturnType<typeof buildNewCarCatalog> | null = null;
+  try {
+    const startedAt = Date.now();
+    const docs = newSnapshotFile ? storedFrom((JSON.parse(fs.readFileSync(newSnapshotFile, "utf8")) as CarHarvestResult).listings)
+      : dryRun ? [] : await loadStoredNewCars(now);
+    if (docs.length) {
+      const read = docs.map(doc => enrich(doc, null)).filter(listing => !IS_A_PART.test(fold(listing.title).trim()));
+      const keys = new Set(read.map(listing => listing.key));
+      const described = attachBodyType(attachFuelEconomy(attachModelFuel([...listings, ...read])));
+      const cars = attachSafety(attachSize(attachDimensions(attachModelFacts(described))), ncap).filter(listing => keys.has(listing.key));
+      const read0km = (newSnapshotFile || dryRun ? null : await loadHarvestMeta(CAR_NEW_META_KEY)) as { finishedAt?: string; reportedTotal?: number | null } | null;
+      newPrices = newCarPrices(foldNewCarCopies(cars));
+      newCatalog = buildNewCarCatalog(cars, {
+        now, generatedAt, usdUyu, prices: newPrices, markets, lastReadAt: read0km?.finishedAt ?? null, reportedTotal: read0km?.reportedTotal ?? null,
+      });
+      const compared = listings.filter(listing => newPrices!.of(listing)).length;
+      console.log(`[autos] 0 km: ${newCatalog.listings.length} de ${docs.length} avisos, ${newCatalog.meta.models.length} modelos, ${compared} usados comparados, ${Date.now() - startedAt} ms`);
+    }
+  } catch (error) {
+    console.error("[autos] 0 km falló; los usados salen sin la comparación y se conserva el catálogo 0 km anterior:", error);
+    newPrices = null;
+    newCatalog = null;
+  }
   const catalog = buildCarCatalog(listings, analysis, {
     now, generatedAt, usdUyu, contactKeys, ownershipOf, dealerOfferOf,
+    newPriceOf: newPrices?.of,
     saleSpeedOf: saleModel ? listing => saleSpeedOf(saleModel!, listing) : undefined,
     partsOf: partsByYear.size ? listing => partsByYear.get(`${listing.marketSlug}|${listing.year}`) ?? null : undefined,
     lastFullReadAt: (lastFull?.lastOkAt as string | undefined) ?? (harvest?.mode === "full" ? harvest.finishedAt : null),
@@ -507,7 +538,7 @@ async function main(): Promise<void> {
     const bySource = new Map<string, typeof catalog.listings>();
     for (const row of catalog.listings) bySource.set(row.source, [...(bySource.get(row.source) ?? []), row]);
     fs.writeFileSync(reportFile, JSON.stringify({
-      dryRun, catalogMeta: catalog.meta, duplicates, contacts: contactStats, markets: markets.slice(0, 30), snapshot, riskSnapshot, reportSnapshot, advisorSnapshot,
+      dryRun, catalogMeta: catalog.meta, duplicates, contacts: contactStats, markets: markets.slice(0, 30), newCatalog, snapshot, riskSnapshot, reportSnapshot, advisorSnapshot,
       samples: Object.fromEntries([...bySource].map(([source, rows]) => [source, rows.filter((_, index) => index % Math.max(1, Math.floor(rows.length / 20)) === 0).slice(0, 20)])),
     }, null, 2));
   }
@@ -523,6 +554,15 @@ async function main(): Promise<void> {
     console.log(`[autos] teléfonos publicados ${published.written}, borrados ${published.removed}`);
     if (markets.length) await publishCarMarkets(markets);
     else console.log("[autos] sin modelos con avisos frescos suficientes; se saltea la publicación de mercados");
+  }
+  if (newCatalog) {
+    try {
+      const refusal = collapseRefusal((await loadNewCatalogMeta())?.listings, newCatalog.listings.length, "catálogo 0 km");
+      if (refusal) console.warn(`[autos] ${refusal}`);
+      else await publishNewCarCatalog(newCatalog.listings, newCatalog.meta);
+    } catch (error) {
+      console.error("[autos] no se pudo publicar el catálogo 0 km; se conserva el anterior:", error);
+    }
   }
   const previousStats = await loadOpportunityStats();
   const snapshotRefusal = collapseRefusal(previousStats?.input, snapshot.stats.input, "oportunidades");

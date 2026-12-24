@@ -302,7 +302,7 @@ describe('wiring', () => {
     // `useDirectoryReview({ feed })` names the quick view, and ReviewQuickView hands that name to the
     // button: a directory that renames it would lose «Avisarme si se vende» without any error.
     const owners: Record<string, { file: string; pattern: RegExp }> = {
-      autos: { file: 'pages/autos-usados-uruguay/index.vue', pattern: /feed: 'autos'/ },
+      autos: { file: 'components/cars/Directory.vue', pattern: /const feedId = .* : 'autos'\n/ },
       motos: { file: 'pages/motos-usadas-uruguay/index.vue', pattern: /feed: 'motos'/ },
       computadoras: { file: 'composables/useComputerReview.ts', pattern: /feed: 'computadoras'/ },
       cortadoras: { file: 'pages/cortadoras-de-cesped-uruguay.vue', pattern: /feed: 'cortadoras'/ },

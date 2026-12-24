@@ -733,6 +733,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // The daily read of Mercado Libre's 0 km cars (about 5,700 adverts, sequential and spaced, 45
+      // minutes at most) for /autos-0km-uruguay and for the "0 km price" of every used car. It only
+      // stores what it read: currency-autos publishes it. 03:11 has no other daily reader of the bridge.
+      name: "currency-autos-0km",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_autos_new.js",
+      cron_restart: "11 3 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Mercado Libre's price guide for the model-years the directory holds: the version catalogue
       // and a second opinion where our own sample is thin (it is ML's median, not a valuation).
       name: "currency-autos-guide",

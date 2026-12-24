@@ -80,7 +80,7 @@ describe('los demás catálogos, con las piezas comunes', () => {
   // DirectoryReviewQuickView, una sola vez.
   const catalogs = {
     autos: {
-      page: 'pages/autos-usados-uruguay/index.vue',
+      page: 'components/cars/Directory.vue',
       card: 'components/cars/ListingCard.vue',
       quickView: 'components/cars/QuickView.vue',
     },

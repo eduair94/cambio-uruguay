@@ -192,6 +192,7 @@ export const DIRECTORIO_PATHS = new Set([
   "/oportunidades-inmobiliarias-uruguay",
   "/inmobiliarias-uruguay",
   "/autos-usados-uruguay",
+  "/autos-0km-uruguay",
   "/oportunidades-autos-usados-uruguay",
   "/mercado-de-autos-usados-uruguay",
   "/comparar-autos-usados-uruguay",

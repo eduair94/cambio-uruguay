@@ -198,6 +198,7 @@ export function strictRegionFromTimeZone(timeZone: unknown): boolean | null {
 export const CLARITY_RESTART_CAPPED_ROUTES: readonly string[] = Object.freeze([
   '/alquileres-uruguay',
   '/autos-usados-uruguay',
+  '/autos-0km-uruguay',
   '/motos-usadas-uruguay',
   '/computadoras-usadas-uruguay',
   '/oportunidades-computadoras-usadas-uruguay',

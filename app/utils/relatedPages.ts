@@ -375,7 +375,15 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/vender-mi-auto-uruguay',
     '/estafas-uruguay',
   ],
+  '/autos-0km-uruguay': [
+    '/autos-usados-uruguay',
+    '/que-auto-comprar-uruguay',
+    '/calculadora-de-patente-uruguay',
+    '/impuesto-autos-electricos-uruguay',
+    '/precio-de-la-nafta-uruguay',
+  ],
   '/autos-usados-uruguay': [
+    '/autos-0km-uruguay',
     '/oportunidades-autos-usados-uruguay',
     '/comprar-auto-con-deuda-uruguay',
     '/multas-de-transito-y-patente-uruguay',

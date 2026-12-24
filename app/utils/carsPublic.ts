@@ -399,6 +399,24 @@ export interface PublicCarSaleSpeed {
   adverts: number
 }
 
+/**
+ * Lo que sale 0 km un auto como éste, y cuánto menos (o más) pide el usado. `basis: 'version'`: hay 0 km
+ * de su misma versión y `priceUsd` es la mediana de lo que piden; `'model'`: no la hay, y es el 0 km más
+ * barato de su modelo que respaldan la tienda oficial o dos vendedores (classes/autos/newCars.ts).
+ */
+export interface PublicCarNewPrice {
+  priceUsd: number
+  basis: 'version' | 'model'
+  /** Año del modelo 0 km con el que se compara. */
+  year: number
+  adverts: number
+  sellers: number
+  /** 0 km menos usado, en dólares; negativo si el usado pide más. */
+  gapUsd: number
+  /** La misma diferencia sobre el precio 0 km: 0,31 = pide 31 % menos. */
+  gap: number
+}
+
 export interface PublicCarListing {
   key: string
   source: PublicCarSource
@@ -469,6 +487,13 @@ export interface PublicCarListing {
   parts?: PublicCarPartsGrade | null
   /** Los daños que se ven en las fotos del aviso, cada uno con su foto; sólo la sirve la ficha. */
   photoInspection?: PublicCarPhotoInspection | null
+  /** Ausente en un usado; 'new' en un 0 km (colección `carnewcatalog`). */
+  condition?: 'new'
+  /** Sólo en un 0 km: lo publica la tienda oficial de la marca, o el precio es «desde». */
+  official?: boolean
+  priceFrom?: boolean
+  /** Cuánto sale 0 km y la diferencia; null si su modelo no se vende 0 km. */
+  newPrice?: PublicCarNewPrice | null
 }
 
 /** Un teléfono del vendedor: `value` se marca ("+59899123456", "08002525"), `display` se lee. */
@@ -527,6 +552,32 @@ export interface PublicCarCatalogMeta {
   opportunities: number
   models: PublicCarModelSummary[]
   sources: PublicCarSourceCoverage[]
+}
+
+/** Un modelo que se vende 0 km, contra lo que piden por uno usado de pocos años. */
+export interface PublicCarNewModel {
+  slug: string
+  brandSlug: string
+  brand: string
+  model: string
+  /** Avisos 0 km vigentes y cuántos vendedores los publican. */
+  listings: number
+  sellers: number
+  /** Lo que sale 0 km; null si ningún precio tiene respaldo suficiente. */
+  fromUsd: number | null
+  /** El usado de pocos años con muestra (5 avisos o más). */
+  used: { year: number; medianUsd: number; n: number; gap: number } | null
+}
+
+export interface PublicCarNewCatalogMeta {
+  key: 'uy-cars-new'
+  generatedAt: string
+  freshDays: number
+  listings: number
+  usdUyu: number
+  lastReadAt: string | null
+  reportedTotal: number | null
+  models: PublicCarNewModel[]
 }
 
 export interface PublicCarMarketRow {

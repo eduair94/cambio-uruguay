@@ -1,10 +1,10 @@
 import mongoose, { Schema } from 'mongoose'
-import type { PublicCarCatalogMeta } from '../../utils/carsPublic'
+import type { PublicCarCatalogMeta, PublicCarNewCatalogMeta } from '../../utils/carsPublic'
 
 interface CarCatalogMetaDocument {
-  key: 'uy-cars'
+  key: 'uy-cars' | 'uy-cars-new'
   generatedAt: string
-  meta: PublicCarCatalogMeta
+  meta: PublicCarCatalogMeta | PublicCarNewCatalogMeta
 }
 
 const CarCatalogMetaSchema = new Schema<CarCatalogMetaDocument>(

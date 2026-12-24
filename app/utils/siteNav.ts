@@ -2549,6 +2549,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Los avisos 0 km de Mercado Libre (currency-autos-0km, 23/12/2026): el mismo buscador de los
+        // usados sobre su propio catálogo, y la comparación modelo por modelo contra el usado.
+        to: '/autos-0km-uruguay',
+        labelKey: 'nav.newCars',
+        icon: 'mdi-car-key',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'autos 0km uruguay',
+          'autos 0 km precios',
+          'autos nuevos uruguay',
+          'auto 0km mas barato uruguay',
+          'conviene auto 0km o usado',
+        ],
+      },
+      {
         // Piezas usadas y nuevas y autos por partes (currency-repuestos, 21/12/2026), identificados
         // con el diccionario del directorio de autos. Cada marca es una página (DYNAMIC_ROUTE_KEYS).
         to: '/repuestos-de-autos-uruguay',

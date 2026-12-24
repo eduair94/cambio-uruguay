@@ -7,6 +7,7 @@ import ts from 'typescript'
 import * as vue from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import * as carsUtils from '../../utils/cars'
+import * as carNewPrice from '../../utils/carNewPrice'
 import * as carOwnershipUtils from '../../utils/carOwnership'
 import * as carSafety from '../../utils/carSafety'
 import * as carParts from '../../utils/carParts'
@@ -39,6 +40,7 @@ function loadCard(): vue.Component {
     (name: string) => {
       if (name === 'vue') return vue
       if (name === '~/utils/cars') return carsUtils
+      if (name === '~/utils/carNewPrice') return carNewPrice
       if (name === '~/utils/carOwnership') return carOwnershipUtils
       if (name === '~/utils/carSafety') return carSafety
       if (name === '~/utils/carSaleSpeed') return carSaleSpeed
@@ -62,7 +64,7 @@ const nuxtLink = vue.defineComponent({
 })
 /** La foto común: un enlace con lo que la tarjeta le pasó, y su evento al tocarla. */
 const cardPhoto = vue.defineComponent({
-  props: { to: String, title: String, quickView: Boolean },
+  props: { to: String, href: String, title: String, quickView: Boolean },
   emits: ['quick-view'],
   setup:
     (props, { slots, emit }) =>
@@ -70,7 +72,7 @@ const cardPhoto = vue.defineComponent({
       vue.h(
         'a',
         {
-          href: props.to,
+          href: props.to ?? props.href,
           'data-title': props.title,
           'data-quick': String(props.quickView),
           onClick: () => emit('quick-view'),
@@ -80,7 +82,7 @@ const cardPhoto = vue.defineComponent({
 })
 /** El enlace del título (components/directory/QuickLink.vue): lo mismo, sin la etiqueta. */
 const quickLink = vue.defineComponent({
-  props: { to: String, quickView: Boolean },
+  props: { to: String, href: String, quickView: Boolean },
   emits: ['quick-view'],
   setup:
     (props, { slots, emit }) =>
@@ -88,7 +90,7 @@ const quickLink = vue.defineComponent({
       vue.h(
         'a',
         {
-          href: props.to,
+          href: props.to ?? props.href,
           'data-quick': String(props.quickView),
           onClick: () => emit('quick-view'),
         },
@@ -131,10 +133,10 @@ afterEach(() => {
   mounted = null
 })
 
-function mountCard(quickView: boolean) {
+function mountCard(quickView: boolean, car: PublicCarListing = CAR) {
   const opened: number[] = []
   const app = vue.createApp({
-    render: () => vue.h(loadCard(), { car: CAR, quickView, onQuickView: () => opened.push(1) }),
+    render: () => vue.h(loadCard(), { car, quickView, onQuickView: () => opened.push(1) }),
   })
   app.component('NuxtLink', nuxtLink)
   app.component('DirectoryCardPhoto', cardPhoto)
@@ -258,5 +260,36 @@ describe('repuestos en la tarjeta', () => {
 
   it('sin calificación no hay línea', async () => {
     expect(await render({ ...CAR, parts: null })).not.toContain('car-parts-line')
+  })
+})
+
+describe('0 km en la tarjeta', () => {
+  it('un usado dice cuánto menos pide que uno 0 km, pegado al precio', () => {
+    const newPrice = { priceUsd: 34_000, basis: 'model', year: 2026, adverts: 9, sellers: 4 }
+    const card = (gap: number) =>
+      mountCard(true, { ...CAR, newPrice: { ...newPrice, gap, gapUsd: 34_000 * gap } } as never)
+        .root
+    const less = card(0.21)
+    const line = less.querySelector('[data-testid="car-new-price"]')!
+    expect(line.textContent!.replace(/\s+/g, ' ')).toContain('21 % menos que 0 km')
+    expect(line.className).toContain('car-card__new--less')
+    expect(line.previousElementSibling!.className).toContain('cu-listing-card__price')
+    expect(card(-0.1).querySelector('.car-card__new--more')).toBeTruthy()
+    expect(mountCard(true).root.querySelector('[data-testid="car-new-price"]')).toBeNull()
+  })
+
+  it('un 0 km lo dice en su etiqueta y lleva al aviso, porque no tiene ficha', () => {
+    const permalink = 'https://auto.mercadolibre.com.uy/aviso'
+    const { root, photo } = mountCard(true, {
+      ...CAR,
+      condition: 'new',
+      km: 0,
+      official: true,
+      priceFrom: true,
+      permalink,
+    } as never)
+    expect(root.querySelector('[data-testid="car-new-badge"]')!.textContent).toContain('0 km')
+    expect(photo.getAttribute('href')).toBe(permalink)
+    expect(root.querySelector('.cu-listing-card__price')!.textContent).toContain('Desde')
   })
 })
