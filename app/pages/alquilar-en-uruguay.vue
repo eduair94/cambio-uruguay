@@ -572,7 +572,11 @@
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
         Todo defecto que no quede documentado puede terminar atribuido a vos. Sacá fotos y video con
-        fecha, pero hacé que el inventario escrito también lo refleje.
+        fecha, pero hacé que el inventario escrito también lo refleje. La
+        <NuxtLink :to="localePath('/contrato-de-alquiler-uruguay')">
+          lista para marcar en el celular</NuxtLink
+        >
+        sigue hasta la firma, con lo que dice la ley de cada cláusula.
       </p>
       <ul class="check-list cu-list-reset">
         <li v-for="item in visitChecklist" :key="item">
@@ -606,8 +610,9 @@
                 La humedad estructural corresponde al arrendador, según Defensa del Consumidor.
               </li>
               <li>
-                En SGA, el inventario puede objetarse desde los 5 días hábiles posteriores a la
-                firma.
+                Si el inventario lo hizo el SGA, podés pedir cambios por tu cuenta dentro de los 5
+                días hábiles de firmado el contrato; después hace falta que estén de acuerdo los
+                dos.
               </li>
               <li>
                 Los gastos comunes deben separar conceptos exclusivos del propietario de los del

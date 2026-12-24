@@ -13,6 +13,7 @@ const KIT_PAGES = [
   '/credito-fiscal-por-alquiler-uruguay',
   '/registro-alquiler-turistico-uruguay',
   '/planes-antel-uruguay',
+  '/contrato-de-alquiler-uruguay',
 ]
 const WITH_PIECES = ['/certificado-unico-dgi-uruguay', '/a-quien-le-reclamo-uruguay']
 
@@ -83,6 +84,31 @@ test('/credito-fiscal-por-alquiler-uruguay: its own calculator answers', async (
     await calculator.getByLabel('Alquiler por mes (en pesos)').fill('20.000')
     await expect(calculator.getByText('Hasta $ 19.200')).toBeVisible({ timeout: 2_000 })
   }).toPass()
+})
+
+test('the signing list keeps its ticks, and a tick moves nothing around it', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 900 })
+  await page.goto('/contrato-de-alquiler-uruguay')
+  const list = page.locator('.rent-check')
+  const rows = list.locator('.v-expansion-panel--active li')
+  const first = rows.first().getByRole('checkbox')
+  await expect(first).toBeEnabled()
+  // Where the row sits in the page, and its height: the first tick may not push the list down.
+  const box = () =>
+    rows.first().evaluate(row => {
+      const { top, height } = row.getBoundingClientRect()
+      return [Math.round(top + window.scrollY), Math.round(height)]
+    })
+  const before = await box()
+  await first.check()
+  await expect(list.getByText(/^1 de \d+ revisadas$/)).toBeVisible()
+  expect(await box()).toEqual(before)
+  if (SHOTS) await list.screenshot({ path: test.info().outputPath('lista-marcada-360.png') })
+
+  await page.reload()
+  await expect(first).toBeChecked()
+  await list.getByRole('button', { name: 'Desmarcar todo' }).click()
+  await expect(first).not.toBeChecked()
 })
 
 for (const path of [...KIT_PAGES, ...WITH_PIECES])

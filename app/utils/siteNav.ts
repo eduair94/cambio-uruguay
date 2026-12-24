@@ -2433,6 +2433,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'alquiler temporario ley uruguay',
         ],
       },
+      {
+        to: '/contrato-de-alquiler-uruguay',
+        labelKey: 'nav.rentalContract',
+        icon: 'mdi-file-sign',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'contrato de alquiler',
+          'contrato de arrendamiento uruguay',
+          'que revisar antes de alquilar',
+          'inventario de alquiler',
+          'clausulas contrato de alquiler',
+          'antes de firmar el alquiler',
+          'checklist alquiler',
+        ],
+      },
     ],
   },
   {

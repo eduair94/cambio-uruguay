@@ -724,6 +724,12 @@ export const guideHubs: readonly GuideHub[] = [
           'Si alquilás por Airbnb o Booking: qué servicio te obliga a registrarte, el trámite, el plazo y la multa.',
         to: '/registro-alquiler-turistico-uruguay',
       },
+      {
+        label: 'Antes de firmar un alquiler',
+        description:
+          'La lista para la visita, el inventario, las cláusulas que no valen y quién paga cada arreglo.',
+        to: '/contrato-de-alquiler-uruguay',
+      },
     ],
     terms: ['ipc', 'unidad-reajustable', 'ui', 'inflacion'],
     relatedHubs: ['comprar-vivienda-uruguay', 'deudas-y-credito-uruguay'],

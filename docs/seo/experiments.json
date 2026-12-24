@@ -5745,6 +5745,21 @@
         "sorteo mvot cooperativas resultados"
       ],
       "hypothesis": "La página explicaba el sorteo sin resultados. Ahora publica quiénes entraron en el del 23/12 según las veces que participaron (7 de 37 primerizas, las 18 restantes) y la baja de tasa anunciada para 2027, dos búsquedas del momento que las notas del ministerio contestan sin la cuenta hecha."
+    },
+    {
+      "id": "contrato-de-alquiler-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-24",
+      "routes": [
+        "/contrato-de-alquiler-uruguay"
+      ],
+      "queries": [
+        "contrato de alquiler uruguay",
+        "contrato de arrendamiento uruguay",
+        "que revisar antes de firmar un contrato de alquiler",
+        "inventario de alquiler",
+        "contrato de alquiler sin garantia"
+      ],
+      "hypothesis": "Página nueva que reemplaza a la guía /guias/que-revisar-antes-de-firmar-alquiler, un texto genérico sin una sola fuente que queda consolidada acá (canónica, noindex y fuera del sitemap). Contesta lo que el resto no dice: el art. 1827 del Código Civil presume buen estado si el contrato no describe la casa, el 1797 da por aceptado lo que no exigiste antes de entrar, y las cláusulas que son nulas dependen de cuál de los tres regímenes te toca. Suma una lista para marcar durante la visita. Se espera ganar clics propios en 'contrato de alquiler' y 'contrato de arrendamiento', donde el sitio no tenía página."
     }
   ]
 }

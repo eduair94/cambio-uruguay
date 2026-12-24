@@ -251,7 +251,7 @@ const GUIDES = [
   { to: '/garantia-de-alquiler-uruguay', label: 'Garantías de alquiler: cuál conviene' },
   { to: '/guias/deposito-de-alquiler-uruguay', label: 'Depósito de alquiler' },
   { to: '/primer-alquiler-uruguay', label: 'Tu primer alquiler' },
-  { to: '/guias/que-revisar-antes-de-firmar-alquiler', label: 'Qué revisar antes de firmar' },
+  { to: '/contrato-de-alquiler-uruguay', label: 'Qué revisar antes de firmar' },
   { to: '/evolucion-precio-alquileres-uruguay', label: 'Evolución del precio de los alquileres' },
   { to: '/barrios-alquileres-uruguay', label: 'Comparar barrios' },
 ] as const

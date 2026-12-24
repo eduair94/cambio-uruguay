@@ -699,6 +699,8 @@ export const CONTENIDO_PATHS = new Set([
   "/programas-de-empleo-uruguay",
   "/ayuda-si-te-quedas-sin-techo-uruguay",
   "/hacer-curriculum-uruguay",
+  // 2026-12-24: página nueva, clasificada en el mismo commit que la publica.
+  "/contrato-de-alquiler-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

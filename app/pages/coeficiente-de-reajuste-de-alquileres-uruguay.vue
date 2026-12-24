@@ -239,7 +239,7 @@
           <PageSources :sources="sources" class="mb-4">
             <template #after>
               Qué mirar en la cláusula de reajuste antes de firmar está en
-              <NuxtLink :to="localePath('/guias/que-revisar-antes-de-firmar-alquiler')"
+              <NuxtLink :to="localePath('/contrato-de-alquiler-uruguay')"
                 >qué revisar antes de firmar</NuxtLink
               >. Cuánto vale hoy la unidad que muchos contratos pactan, en
               <NuxtLink :to="localePath('/indicadores/unidad-reajustable')"
