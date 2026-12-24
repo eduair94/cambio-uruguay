@@ -1539,6 +1539,7 @@ export const guideHubs: readonly GuideHub[] = [
       'abogado-gratis-uruguay',
       'estudio-de-cobranza-uruguay',
       'devoluciones-y-cambios-en-tiendas-uruguay',
+      'pirotecnia-prohibida-uruguay',
     ],
     resources: [
       {
