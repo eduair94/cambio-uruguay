@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { applyBranchCorrections } from '../../utils/branchCorrections'
+import { applyBranchCorrections, PLACE_CORRECTIONS } from '../../utils/branchCorrections'
 import { projectBackendBranch } from '../../server/utils/locations'
 import {
   buildBranchPages,
   telHref,
   weeklyHoursTable,
+  insideUruguay,
   openingHoursSpecification,
 } from '../../utils/branches'
 
@@ -85,5 +86,38 @@ describe('dated branch corrections', () => {
         closes: '18:00',
       },
     ])
+  })
+})
+
+describe('verified place corrections', () => {
+  const rowOf = (c: (typeof PLACE_CORRECTIONS)[number]) => ({
+    ...principal,
+    origin: c.origin,
+    id: c.id,
+    address: c.address,
+    ...c.observed,
+    mapUrl: 'https://maps/old',
+  })
+
+  it.each(PLACE_CORRECTIONS.map(c => [c.id, c] as const))('fixes %s', (_id, c) => {
+    const map = projectBackendBranch(rowOf(c))!
+    expect(insideUruguay(map.lat, map.lng)).toBe(true)
+    expect(map.lat).toBe(c.lat ?? c.observed.lat)
+    expect(map.lng).toBe(c.lng ?? c.observed.lng)
+    expect(map.dept).toBe(c.dept ?? c.observed.dept)
+    expect(map.mapUrl).toBe(
+      c.lat
+        ? `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lng}`
+        : 'https://maps/old'
+    )
+    expect(c.source).toMatch(/^https:\/\//)
+  })
+
+  it('stops applying when the source moves the branch or its point', () => {
+    const row = rowOf(PLACE_CORRECTIONS[0]!)
+    for (const change of [{ lat: -34.9 }, { address: 'Otra 123' }, { dept: 'CANELONES' }]) {
+      const input = { ...row, ...change }
+      expect(applyBranchCorrections(input)).toBe(input)
+    }
   })
 })

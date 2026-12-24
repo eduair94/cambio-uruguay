@@ -27,6 +27,23 @@
       "checkedAt": "2026-12-11",
       "notes": "Google Maps (11/12/2026) la muestra abierta como «Redpagos y Cambio Central» en 25 de Mayo 559, Minas. La web sólo responde por http y su página de cotizaciones embebe un servicio externo que no contesta; en Facebook no se vio pizarra."
     },
+    "2369": {
+      "brand": "Cambio Young",
+      "website": "https://youngencambio.com/",
+      "ratesSource": "web",
+      "ratesUrl": "https://youngencambio.com/",
+      "status": "operating",
+      "checkedAt": "2026-12-24",
+      "notes": "Publica su pizarra en la web (origen `cambio_young`). Su único local figuraba en el mapa en la ciudad de Rivera, a 276 km: Google Maps (24/12/2026) lo muestra abierto en Gral. Artigas 3430, Young, la misma dirección que lista el BCU.",
+      "pins": {
+        "1": {
+          "lat": -32.7007868,
+          "lng": -57.6331095,
+          "source": "https://www.google.com/maps/place/Redpagos+Young+en+Cambio/@-32.7007868,-57.6331095,17z",
+          "checkedAt": "2026-12-24"
+        }
+      }
+    },
     "2370": {
       "brand": "Cambio Aguerrebere",
       "website": "https://cambioaguerrebere.com/",

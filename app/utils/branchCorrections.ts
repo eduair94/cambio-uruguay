@@ -15,11 +15,112 @@ interface CorrectableBranch {
   dept: string
   phone: string
   hours: string
+  lat?: number
+  lng?: number
+  mapUrl?: string
   fieldSources?: BranchFieldSources
 }
 
 const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase()
 const officialContact = 'https://cambioprincipal.com.uy/contacto/'
+
+interface PlaceCorrection {
+  origin: string
+  id: string
+  address: string
+  /** The wrong values we saw. If the source changes them, the correction stops applying. */
+  observed: { lat: number; lng: number; dept: string }
+  lat?: number
+  lng?: number
+  dept?: string
+  /** Where the right value was read, and when. */
+  source: string
+  verifiedAt: string
+}
+
+/**
+ * Branches whose stored point (or department) is plainly wrong and that no BCU pin can reach:
+ * the banks, OCA and Cambilex rows come from their own feeds, not from `research.json`.
+ */
+export const PLACE_CORRECTIONS: readonly PlaceCorrection[] = [
+  {
+    // Drawn in Buenos Aires. The row's own Maps link resolves to this corner.
+    origin: 'cambilex',
+    id: 'cambilex-82',
+    address: 'Piedras 249 esq. Pérez Castellanos',
+    observed: { lat: -34.6111207, lng: -58.37766399999998, dept: 'MONTEVIDEO' },
+    lat: -34.9059767,
+    lng: -56.2114157,
+    source: 'https://goo.gl/maps/8JfoBVubBesxSCmh8',
+    verifiedAt: '2026-12-24',
+  },
+  {
+    // The feed lost both minus signs.
+    origin: 'oca',
+    id: 'oca-local-autoservicio-metraje-portones',
+    address: 'Portones Shopping : Avda Italia 5775 Local 2 Primer nivel',
+    observed: { lat: 34.881561, lng: 56.081081, dept: 'MONTEVIDEO' },
+    lat: -34.881561,
+    lng: -56.081081,
+    source: 'https://www.google.com/maps/place/OCA/@-34.8816036,-56.0811737,17z',
+    verifiedAt: '2026-12-24',
+  },
+  {
+    // 44 km inland from the shopping.
+    origin: 'oca',
+    id: 'oca-shopping-costa-urbana',
+    address: 'Av. Giannattasio Km: 21 local 131-b',
+    observed: { lat: -34.525639, lng: -56.286488, dept: 'CANELONES' },
+    lat: -34.8402086,
+    lng: -55.9930474,
+    source: 'https://www.google.com/maps/place/OCA/@-34.8402086,-55.9930474,17z',
+    verifiedAt: '2026-12-24',
+  },
+  {
+    // Drawn 85 km away, near Nueva Palmira.
+    origin: 'scotiabank',
+    id: '1128-53',
+    address: 'Gral. Flores 429',
+    observed: { lat: -33.86001, lng: -58.404737, dept: 'COLONIA' },
+    lat: -34.470336,
+    lng: -57.8456375,
+    source: 'https://www.google.com/maps/place/Scotiabank+Uruguay/@-34.470336,-57.8456375,17z',
+    verifiedAt: '2026-12-24',
+  },
+  {
+    // Right point, wrong department: the BCU files this Carrasco branch under Rivera.
+    origin: 'cambio_sir',
+    id: '2557-14',
+    address: 'Avenida Arocena 1649 local 003',
+    observed: { lat: -34.88765941642393, lng: -56.058277912182945, dept: 'RIVERA' },
+    dept: 'MONTEVIDEO',
+    source: 'https://www.cambiosir.com.uy/',
+    verifiedAt: '2026-12-24',
+  },
+]
+
+const near = (a: number | undefined, b: number) => a !== undefined && Math.abs(a - b) < 1e-5
+
+function correctPlace<T extends CorrectableBranch>(branch: T): T {
+  const fix = PLACE_CORRECTIONS.find(c => c.origin === branch.origin && c.id === branch.id)
+  if (
+    !fix ||
+    normalize(branch.address) !== normalize(fix.address) ||
+    normalize(branch.dept) !== normalize(fix.observed.dept) ||
+    !near(branch.lat, fix.observed.lat) ||
+    !near(branch.lng, fix.observed.lng)
+  ) {
+    return branch
+  }
+  const corrected = { ...branch, dept: fix.dept ?? branch.dept }
+  if (fix.lat !== undefined && fix.lng !== undefined) {
+    corrected.lat = fix.lat
+    corrected.lng = fix.lng
+    // The stored link can carry the same wrong coordinates.
+    corrected.mapUrl = `https://www.google.com/maps/search/?api=1&query=${fix.lat},${fix.lng}`
+  }
+  return corrected
+}
 
 /**
  * Verified 2026-09-14: BCU institution 2456 and the casa's contact page agree on
@@ -29,8 +130,9 @@ const officialContact = 'https://cambioprincipal.com.uy/contacto/'
  * must surface for review, rather than be hidden behind this dated correction.
  */
 export function applyBranchCorrections<T extends CorrectableBranch>(
-  branch: T
+  input: T
 ): T & { fieldSources?: BranchFieldSources } {
+  const branch = correctPlace(input)
   if (
     branch.origin !== 'cambio_principal' ||
     branch.id !== '2456-1' ||
