@@ -87,7 +87,7 @@ export const NEW_CAR_HOSTS: Readonly<Record<'marca' | 'concesionaria', NewCarHos
 }
 
 const anyOf = (hosts: readonly string[]): string =>
-  `(?:${hosts.map(host => host.replace(/\./g, '\\.')).join('|')})`
+  `(?:${hosts.map(host => host.replace(/[\\.]/g, '\\$&')).join('|')})`
 export const newCarPermalink = ({ links }: NewCarHosts): RegExp =>
   new RegExp(`^https:\\/\\/${anyOf(links)}(?:\\/[^\\s"'<>\\\\]*)?$`)
 export const newCarPictureHost = ({ links, pictures }: NewCarHosts): RegExp =>

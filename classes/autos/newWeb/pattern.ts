@@ -25,8 +25,7 @@ function sizedPicture(tag: string): string | null {
 /** El HTML como tira de textos separados por «|», con los enlaces (→) y las fotos (▣) en su lugar. */
 export function strip(html: string): string {
   const marked = String(html || "")
-    .replace(/<(script|style|svg|noscript|template)\b[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<!--[\s\S]*?-->|<(script|style|svg|noscript|template)\b[\s\S]*?<\/\1\s*>/gi, (_, block?: string) => (block ? " " : ""))
     .replace(/[|→▣]/g, " ")
     .replace(/<a\b[^>]*>/gi, tag => {
       const href = attribute(tag, "href");
