@@ -12,6 +12,7 @@ export const PC_PARTS_PATH = '/componentes-pc-uruguay'
 export const PC_ANALYSIS_PATH = '/analisis-computadoras-uruguay'
 export const PC_BUILDS_ID = 'uy-computadoras-armados'
 export const PC_ANALYSIS_ID = 'uy-computadoras-analisis'
+export const PC_ABROAD_ID = 'uy-computadoras-eeuu'
 
 /** En el orden en que se decide una PC: cada pieza limita a la que sigue. */
 export const PC_ROLES = Object.freeze([
@@ -124,6 +125,26 @@ export interface PcOffer {
 export interface PcStoredOffer extends Omit<PcOffer, 'store'> {
   sellerId: string
   slugs: string[]
+}
+
+/**
+ * Lo que piden por ese modelo en EE.UU. (`sync_computadoras_eeuu.ts`), sin impuestos ni envío. En
+ * eBay siempre cuenta como usado: la fuente no dice el estado.
+ */
+export interface PcUsPrice {
+  slug: string
+  role: PcRole
+  label: string
+  store: 'amazon' | 'ebay'
+  condition: 'new' | 'used'
+  usd: number
+  medianUsd: number
+  n: number
+  title: string
+  /** Amazon: el producto. eBay: la búsqueda del modelo. */
+  url: string
+  image: string | null
+  day: string
 }
 
 export function pcPublicOffer(row: PcStoredOffer): PcOffer {
@@ -420,6 +441,8 @@ export interface PcBuilderQuery {
   piezas: string[]
   /** Lo que el lector ya tiene, por modelo (`gpu:rtx-3060`): sirve aunque su aviso se venda. */
   tengo: string[]
+  /** Las piezas que se compran en EE.UU. en vez de acá. */
+  traer: PcRole[]
 }
 
 const OFFER_ID = /^[a-z0-9][a-z0-9-]{2,90}$/
@@ -447,6 +470,7 @@ export function pcBuilderQuery(raw: Record<string, unknown>): PcBuilderQuery {
     ),
     piezas: listOf(raw.piezas, OFFER_ID),
     tengo: listOf(raw.tengo, PC_SLUG),
+    traer: listOf(raw.traer, /^[a-z]+$/).filter(pcIsRole),
   }
 }
 
@@ -457,6 +481,7 @@ export function pcBuilderParams(query: PcBuilderQuery): Record<string, string> {
     ...(query.modo !== 'mixto' ? { modo: query.modo } : {}),
     ...(query.piezas.length ? { piezas: query.piezas.join(',') } : {}),
     ...(query.tengo.length ? { tengo: query.tengo.join(',') } : {}),
+    ...(query.traer.length ? { traer: query.traer.join(',') } : {}),
   }
 }
 
@@ -464,14 +489,19 @@ export interface PcSlot {
   offer: PcOffer
   /** Ya la tiene: no suma al total. */
   owned: boolean
+  /** Lo que sale ese modelo en EE.UU., si se leyó. */
+  us?: PcUsPrice
+  /** Se compra allá: suma por el paquete (`utils/pcImport.ts`), no por la oferta de acá. */
+  brought?: boolean
 }
 export type PcSlots = Partial<Record<PcRole, PcSlot>>
 
 export const pcPartsOf = (slots: PcSlots): PcParts =>
   Object.fromEntries(Object.entries(slots).map(([role, slot]) => [role, slot.offer]))
 
+/** Lo que se compra acá. El armado entero, con lo que viene de EE.UU., es `pcFullTotals`. */
 export function pcTotals(slots: PcSlots): { usd: number; uyu: number; toBuy: number } {
-  const buy = Object.values(slots).filter(slot => !slot.owned)
+  const buy = Object.values(slots).filter(slot => !slot.owned && !slot.brought)
   return {
     usd: Math.round(buy.reduce((sum, slot) => sum + slot.offer.priceUsd, 0)),
     uyu: Math.round(buy.reduce((sum, slot) => sum + slot.offer.priceUyu, 0)),
@@ -531,6 +561,8 @@ const boughtIds = (slots: PcSlots, except: PcRole): string[] =>
     .map(([, slot]) => slot.offer.id)
 const withoutRole = (tengo: readonly string[], role: PcRole) =>
   tengo.filter(slug => !slug.startsWith(`${role}:`))
+const notBrought = (query: PcBuilderQuery, role: PcRole) =>
+  query.traer.filter(item => item !== role)
 
 /** Elige una oferta para esa pieza: las demás quedan como están. */
 export const pcChoose = (
@@ -541,12 +573,14 @@ export const pcChoose = (
   ...query,
   piezas: [...boughtIds(slots, offer.role), offer.id],
   tengo: withoutRole(query.tengo, offer.role),
+  traer: notBrought(query, offer.role),
 })
 /** La saca del armado (la placa, si el procesador da imagen; el cooler, si ya trae uno). */
 export const pcDrop = (query: PcBuilderQuery, slots: PcSlots, role: PcRole): PcBuilderQuery => ({
   ...query,
   piezas: boughtIds(slots, role),
   tengo: withoutRole(query.tengo, role),
+  traer: notBrought(query, role),
 })
 /** La marca como propia. Con el armado automático, el resto se vuelve a buscar con toda la plata. */
 export const pcOwn = (
@@ -558,6 +592,7 @@ export const pcOwn = (
   ...query,
   piezas: query.piezas.length ? boughtIds(slots, role) : [],
   tengo: [...withoutRole(query.tengo, role), slug],
+  traer: notBrought(query, role),
 })
 export function pcUnown(query: PcBuilderQuery, slots: PcSlots, role: PcRole): PcBuilderQuery {
   const slot = slots[role]
@@ -655,22 +690,47 @@ export function pcFactLine(offer: PcOffer): string {
 export function pcBuilderAnswer(
   offers: readonly PcStoredOffer[],
   grid: PcBuildGrid | null,
-  query: PcBuilderQuery
+  query: PcBuilderQuery,
+  abroad: readonly PcUsPrice[] = []
 ): PcBuilderResponse {
   if (!grid || !offers.length) return pcEmptyBuilder('preparing')
   const byId = new Map(offers.map(offer => [offer.id, offer]))
   const mode = PC_MODES.find(item => item !== query.modo)!
   const other = pcGridBuild(grid, query.uso, mode, query.presupuesto)
+  const { slots, gone } = pcSlotsFor(offers, byId, grid, query)
   const first = grid.grid[query.uso][query.modo].findIndex(index => index >= 0)
   return {
     status: 'ok',
     generatedAt: grid.generatedAt,
-    ...pcSlotsFor(offers, byId, grid, query),
+    slots: slots && withUsPrices(slots, abroad, query),
+    gone,
     minBudget: grid.budgets[first] ?? null,
     curve: pcCurve(grid, query.uso, query.modo),
     other: other && { mode, totalUsd: other.totalUsd, score: other.score },
     armed: [],
   }
+}
+
+/**
+ * El precio de EE.UU. de cada pieza que se compra: el del mismo modelo, el más barato. Con «Todo
+ * nuevo», sólo lo nuevo.
+ */
+function withUsPrices(
+  slots: PcSlots,
+  abroad: readonly PcUsPrice[],
+  query: PcBuilderQuery
+): PcSlots {
+  return Object.fromEntries(
+    Object.entries(slots).map(([role, slot]) => {
+      const us = abroad
+        .filter(
+          row => row.slug === slot.offer.slug && (query.modo !== 'nuevo' || row.condition === 'new')
+        )
+        .sort((a, b) => a.usd - b.usd)[0]
+      if (!us || slot.owned) return [role, slot]
+      return [role, { ...slot, us, brought: query.traer.includes(role as PcRole) }]
+    })
+  )
 }
 
 /** Lo elegido a mano viaja en la dirección; si no hay nada, sale de la grilla del job. */

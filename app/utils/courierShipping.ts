@@ -476,3 +476,22 @@ export function courierParcelQuote(courier: Courier, kg: number): CourierParcelQ
     complete: !pendingFees.some(fee => fee.kind === 'conditional'),
   }
 }
+
+/**
+ * The cheapest published freight for a parcel, with the courier's name. `completeOnly` leaves out the
+ * couriers whose note adds a fee this estimate cannot know: their total is a floor, not a price.
+ */
+export function cheapestCourierFreight(
+  weightKg: number,
+  { completeOnly = false } = {}
+): { totalUsd: number; name: string } | null {
+  let best: { totalUsd: number; name: string } | null = null
+  for (const courier of ESTIMATOR_COURIERS) {
+    const quote = courierParcelQuote(courier, weightKg)
+    if (!quote || (completeOnly && !quote.complete)) continue
+    if (!best || quote.totalUsd < best.totalUsd) {
+      best = { totalUsd: round(quote.totalUsd), name: courier.name }
+    }
+  }
+  return best
+}

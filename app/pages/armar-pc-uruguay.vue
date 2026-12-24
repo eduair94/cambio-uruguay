@@ -7,7 +7,7 @@ La dirección ES el armado (`utils/pcBuilder.ts`): se comparte, se guarda y «At
 Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTADORAS.md).
 -->
 <template>
-  <VContainer class="pcb">
+  <VContainer :class="['pcb', { 'pcb--beside': assistantOpen }]">
     <VBreadcrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
@@ -139,24 +139,38 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
             Las piezas entran entre sí y la fuente alcanza.
           </p>
 
+          <p v-if="plan && !query.traer.length" class="mt-4 mb-0" data-testid="pc-import-hint">
+            Trayendo parte de EE.UU. bajás {{ computerUsd(plan.savingUsd) }}.
+            <a class="cu-link" href="#traer">Ver qué piezas y la cuenta</a>
+          </p>
           <p class="cu-measure text-body-2 text-medium-emphasis mt-4 mb-4">
             ¿Ya tenés alguna pieza? Tocá «Cambiar», buscá tu modelo y marcá «Ya la tengo»: no suma
-            al total{{ custom ? '' : ' y rearmamos el resto con toda la plata' }}.
+            al total. <span v-if="!custom">El resto se rearma con toda la plata.</span>
           </p>
-          <div class="pcb-slots">
-            <PcSlotCard
-              v-for="role in PC_ROLES"
-              :key="role"
-              :role="role"
-              :piece="slots[role] ?? null"
-              :missing="missing.includes(role)"
-              :removable="removable(role)"
-              @change="openPicker(role)"
-              @own="act('tengo', role, pcOwn(query, slots!, role, slots![role]!.offer.slug))"
-              @unown="act('no_tengo', role, pcUnown(query, slots!, role))"
-              @drop="act('sacar', role, pcDrop(query, slots!, role))"
-              @visit="track('pc_builder_offer', { content_path: PC_BUILDER_PATH, piece: role })"
+          <div class="pcb-bench">
+            <PcTower
+              ref="tower"
+              v-model:current="marked"
+              class="pcb-tower"
+              :slots="slots"
+              :missing="missing"
+              @change="openPicker"
             />
+            <div class="pcb-slots">
+              <PcSlotCard
+                v-for="role in PC_ROLES"
+                :key="role"
+                :role="role"
+                :piece="slots[role] ?? null"
+                :missing="missing.includes(role)"
+                :removable="removable(role)"
+                @change="openPicker(role)"
+                @own="act('tengo', role, pcOwn(query, slots!, role, slots![role]!.offer.slug))"
+                @unown="act('no_tengo', role, pcUnown(query, slots!, role))"
+                @drop="act('sacar', role, pcDrop(query, slots!, role))"
+                @visit="track('pc_builder_offer', { content_path: PC_BUILDER_PATH, piece: role })"
+              />
+            </div>
           </div>
 
           <div class="cu-actions mt-4">
@@ -167,6 +181,22 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
           </div>
         </section>
       </DirectoryResultsLoading>
+
+      <PageSection
+        v-if="importable"
+        id="traer"
+        class="cu-gap-above"
+        title="Traer piezas de EE.UU. para gastar menos"
+        :intro="`Lo comprado en EE.UU. por hasta ${computerUsd(regime.usaIvaExemptionUsd)} entra sin IVA ni aranceles con tu franquicia anual. Los precios son de Amazon y eBay.`"
+      >
+        <PcImportPanel
+          :slots="slots"
+          :rules="regime"
+          :shipment="totals.shipment"
+          :too-big="totals.tooBig"
+          @bring="bring"
+        />
+      </PageSection>
 
       <PageSection
         v-if="payload.curve.length > 1"
@@ -254,6 +284,20 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
 
     <FaqSection :items="FAQ" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
     <PageNextSteps :links="NEXT" class="cu-gap-above" />
+
+    <AssistantBubble
+      v-if="payload.status === 'ok' || assistantOpen"
+      v-model:open="assistantOpen"
+      :workspace="workspace"
+      label="Armala con la IA"
+      title="Armar la PC con la IA"
+    >
+      <p v-if="slots" class="pcb-live" aria-live="polite" data-testid="pc-live">
+        <strong>{{ computerUsd(totals.usd) }}</strong>
+        <span>{{ score ? `Rendimiento ${score} de 100` : 'Falta una pieza' }}</span>
+        <span v-if="marked && slots[marked]">{{ slots[marked]!.offer.label }}</span>
+      </p>
+    </AssistantBubble>
   </VContainer>
 </template>
 
@@ -267,6 +311,10 @@ import {
   computerUsd,
 } from '~/utils/computadoras'
 import type { FaqItem } from '~/utils/faqAnswers'
+import { pcAssistantWorkspace } from '~/utils/pcAssistant'
+import { pcFullTotals, pcImportItems, pcImportPlan } from '~/utils/pcImport'
+import type { PcOffersResponse } from '~/utils/pcOffers'
+import { regimeRulesFromPayload } from '~/utils/regimeOverlay'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 import {
   PC_ANALYSIS_PATH,
@@ -290,7 +338,6 @@ import {
   pcOwn,
   pcPartsOf,
   pcScore,
-  pcTotals,
   pcUnown,
   type PcBuilderQuery,
   type PcBuilderResponse,
@@ -304,12 +351,11 @@ const track = useTrack()
 const uid = useId()
 
 const query = computed(() => pcBuilderQuery(route.query as Record<string, unknown>))
-const { data, pending, refresh } = await useAsyncData(
-  'armar-pc',
-  () =>
-    $fetch<PcBuilderResponse>('/api/computadoras/armar', { query: pcBuilderParams(query.value) }),
-  { watch: [query] }
-)
+const buildFor = (wanted: PcBuilderQuery) =>
+  $fetch<PcBuilderResponse>('/api/computadoras/armar', { query: pcBuilderParams(wanted) })
+const { data, pending, refresh } = await useAsyncData('armar-pc', () => buildFor(query.value), {
+  watch: [query],
+})
 const payload = computed(() => data.value ?? pcEmptyBuilder('unavailable'))
 const slots = computed(() => payload.value.slots)
 const custom = computed(() => query.value.piezas.length > 0)
@@ -322,7 +368,12 @@ const notices = computed(() =>
     (a, b) => Number(a.level === 'warning') - Number(b.level === 'warning')
   )
 )
-const totals = computed(() => pcTotals(slots.value ?? {}))
+// Las cifras del régimen, al día con la norma sin volver a desplegar.
+const { data: aduana } = await useFetch('/api/aduana', { key: 'aduana-overlay' })
+const regime = computed(() => regimeRulesFromPayload(aduana.value).rules)
+const totals = computed(() => pcFullTotals(slots.value ?? {}, { rules: regime.value }))
+const importable = computed(() => pcImportItems(slots.value ?? {}).length > 0)
+const plan = computed(() => pcImportPlan(slots.value ?? {}, { rules: regime.value }))
 const score = computed(() => (missing.value.length ? null : pcScore(parts.value)))
 
 const stats = computed(() => {
@@ -353,13 +404,40 @@ const go = (next: PcBuilderQuery) => router.push({ query: pcBuilderParams(next) 
 /** Otro uso, otra plata u otro modo: se vuelve a buscar todo, menos lo que el lector ya tiene. */
 function auto(change: Partial<PcBuilderQuery>) {
   track('pc_builder_change', { content_path: PC_BUILDER_PATH, action: Object.keys(change)[0] })
-  void go({ ...query.value, ...change, piezas: [] })
+  void go({ ...query.value, ...change, piezas: [], traer: [] })
 }
 function act(action: string, piece: PcRole, next: PcBuilderQuery) {
   track('pc_builder_change', { content_path: PC_BUILDER_PATH, action, piece })
   void go(next)
 }
-const reset = () => go({ ...query.value, piezas: [], tengo: [] })
+const reset = () => go({ ...query.value, piezas: [], tengo: [], traer: [] })
+function bring(traer: PcRole[]) {
+  track('pc_builder_change', { content_path: PC_BUILDER_PATH, action: 'traer' })
+  void go({ ...query.value, traer })
+}
+/** La pieza marcada en la torre. */
+const marked = ref<PcRole | null>(null)
+const tower = ref<{ reveal: () => void } | null>(null)
+
+// ── El asistente: elige piezas con los mismos pasos, escribiendo la dirección ──
+const assistantOpen = ref(false)
+const workspace = pcAssistantWorkspace({
+  query: () => query.value,
+  answer: () => payload.value,
+  rules: () => regime.value,
+  build: buildFor,
+  offers: params => $fetch<PcOffersResponse>('/api/computadoras/ofertas', { query: params }),
+  show: async (next, changed) => {
+    track('pc_builder_change', { content_path: PC_BUILDER_PATH, action: 'ia' })
+    await go(next)
+    marked.value = changed
+    await nextTick()
+    tower.value?.reveal()
+  },
+})
+watch(assistantOpen, open => {
+  if (open) track('pc_builder_change', { content_path: PC_BUILDER_PATH, action: 'ia_abrir' })
+})
 
 const stepOf = (budget: number) => Math.max(0, PC_BUDGETS.indexOf(budget))
 const step = ref(stepOf(query.value.presupuesto))
@@ -399,7 +477,7 @@ const CURVE_HEADERS = [
 ]
 const linkWith = (change: Partial<PcBuilderQuery>) => ({
   path: localePath(PC_BUILDER_PATH),
-  query: pcBuilderParams({ ...query.value, ...change, piezas: [] }),
+  query: pcBuilderParams({ ...query.value, ...change, piezas: [], traer: [] }),
 })
 const budgetLink = (presupuesto: number) => linkWith({ presupuesto })
 const modeLink = computed(() => linkWith({ modo: payload.value.other?.mode ?? query.value.modo }))
@@ -520,14 +598,50 @@ const shareUrl = computed(() => {
   align-items: center;
   margin: var(--cu-space-4) 0 0;
 }
+/* La torre al lado de sus tarjetas, y a la vista mientras se recorren. */
+.pcb-bench {
+  display: grid;
+  gap: var(--cu-space-4);
+}
 .pcb-slots {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: var(--cu-space-4);
+}
+.pcb-live {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--cu-space-3);
+  margin: 0;
+  font-size: var(--cu-font-list);
+  font-variant-numeric: tabular-nums;
 }
 @media (min-width: 960px) {
   .pcb-controls {
     padding: var(--cu-space-5);
+  }
+  .pcb-bench {
+    grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr);
+    align-items: start;
+  }
+  .pcb-tower {
+    position: sticky;
+    top: calc(var(--cu-header-offset) + var(--cu-space-3));
+    transition: top var(--cu-header-motion);
+  }
+}
+/* Con el asistente abierto, la página le deja su lugar: la torre y las piezas quedan a la vista. En
+   el teléfono la torre entra entera en la franja que deja libre el panel (36dvh), también con la
+   barra del sitio a la vista. */
+@media (max-width: 959.98px) {
+  .pcb--beside {
+    --pc-tower-height: calc(36dvh - 84px);
+  }
+}
+@media (min-width: 1280px) {
+  .pcb--beside {
+    width: calc(100% - 432px);
+    margin-inline-end: 432px;
   }
 }
 </style>

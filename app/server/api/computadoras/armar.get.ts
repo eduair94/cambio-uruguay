@@ -14,11 +14,11 @@ import {
   pcBuilderQuery,
   pcEmptyBuilder,
   pcPartsOf,
-  pcTotals,
   type PcArmed,
   type PcBuilderResponse,
   type PcSlots,
 } from '../../../utils/pcBuilder'
+import { pcFullTotals } from '../../../utils/pcImport'
 
 /** Contra cuántas PCs usadas se compara, y desde qué parte del total: una mucho más barata es otra compra. */
 const ARMED_LIMIT = 3
@@ -32,15 +32,15 @@ const ARMED_MIN_SHARE = 0.6
 export default defineEventHandler(async (event): Promise<PcBuilderResponse> => {
   const query = pcBuilderQuery(getQuery(event) as Record<string, unknown>)
   try {
-    const { offers, grid } = await pcData()
-    const answer = pcBuilderAnswer(offers, grid, query)
+    const { offers, grid, abroad } = await pcData()
+    const answer = pcBuilderAnswer(offers, grid, query, abroad)
     setResponseHeader(
       event,
       'cache-control',
       import.meta.dev || answer.status !== 'ok' ? 'no-store' : PC_CACHE_CONTROL
     )
     if (!answer.slots) return answer
-    const { usd } = pcTotals(answer.slots)
+    const { usd } = pcFullTotals(answer.slots)
     return {
       ...answer,
       slots: await withCovers(answer.slots),

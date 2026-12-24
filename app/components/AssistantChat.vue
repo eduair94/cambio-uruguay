@@ -6,25 +6,29 @@
   <div
     :id="homeId"
     v-bind="$attrs"
-    class="chat-home"
+    :class="['chat-home', { 'is-embedded': workspace }]"
     :style="fullscreen && homeHeight ? { minHeight: `${homeHeight}px` } : undefined"
   />
   <Teleport defer :to="`#${fullscreen ? stageId : homeId}`">
     <VCard
       ref="cardRef"
       variant="flat"
-      :class="['chat-card', fullscreen ? 'is-fullscreen' : 'pa-4', { 'is-dropping': dropping }]"
+      :class="[
+        'chat-card',
+        fullscreen || workspace ? 'is-fullscreen' : 'pa-4',
+        { 'is-dropping': dropping, 'is-narrow': xs || workspace },
+      ]"
       @dragover="onDrag"
       @dragleave="onDragLeave"
       @drop="onDrop"
     >
       <div class="chat">
         <div
-          v-if="provider || turns.length || chats.list.value.length"
+          v-if="provider || turns.length || (!workspace && chats.list.value.length)"
           :class="['chat-bar', { docked: turns.length || busy }]"
         >
           <div class="chat-heading">
-            <span v-if="fullscreen || turns.length" class="chat-title">
+            <span v-if="!workspace && (fullscreen || turns.length)" class="chat-title">
               <AssistantMark :size="20" />
               <span class="chat-title-text" data-notranslate data-testid="assistant-chat-title">{{
                 chat.title || 'Asistente'
@@ -38,8 +42,8 @@
           <VBtn
             v-for="item in barActions"
             :key="item.label"
-            :icon="smAndDown ? item.icon : undefined"
-            :prepend-icon="smAndDown ? undefined : item.icon"
+            :icon="compact ? item.icon : undefined"
+            :prepend-icon="compact ? undefined : item.icon"
             size="small"
             variant="text"
             :disabled="busy"
@@ -47,10 +51,10 @@
             :title="item.label"
             @click="item.run"
           >
-            <template v-if="!smAndDown" #default>{{ item.label }}</template>
+            <template v-if="!compact" #default>{{ item.label }}</template>
           </VBtn>
           <VBtn
-            v-if="provider || turns.length"
+            v-if="!workspace && (provider || turns.length)"
             ref="toggleRef"
             :icon="fullscreen ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'"
             size="small"
@@ -65,18 +69,22 @@
 
         <div ref="scrollerRef" class="chat-scroll">
           <!-- Primera vez: qué puede hacer, con una pregunta lista por cada parte del sitio -->
-          <div v-if="provider && !turns.length && !busy" class="welcome">
+          <div v-if="(provider || workspace) && !turns.length && !busy" class="welcome">
             <div class="welcome-mark">
               <AssistantMark :size="28" />
             </div>
-            <h2 class="cu-block-title welcome-title">¿Qué querés resolver?</h2>
+            <component :is="workspace ? 'h3' : 'h2'" class="cu-block-title welcome-title">
+              {{ workspace?.title ?? '¿Qué querés resolver?' }}
+            </component>
             <p class="welcome-lead">
-              Busca en los avisos, las cotizaciones y las guías del sitio, y te muestra lo que
-              encontró.
+              {{
+                workspace?.lead ??
+                'Busca en los avisos, las cotizaciones y las guías del sitio, y te muestra lo que encontró.'
+              }}
             </p>
             <ul class="ideas">
               <li v-for="idea in suggestions" :key="idea.text">
-                <button type="button" class="idea" @click="send(idea.text)">
+                <button type="button" class="idea" :disabled="starting" @click="ask(idea.text)">
                   <span class="idea-kicker">
                     <VIcon :icon="idea.icon" size="16" />
                     {{ idea.kicker }}
@@ -220,6 +228,7 @@
     </VCard>
   </Teleport>
   <VDialog
+    v-if="!workspace"
     v-model="fullscreen"
     fullscreen
     eager
@@ -230,6 +239,7 @@
     <div :id="stageId" class="chat-stage" />
   </VDialog>
   <AssistantChats
+    v-if="!workspace"
     v-model="listOpen"
     :items="chats.list.value"
     :current="turns.length ? chat.id : ''"
@@ -258,6 +268,7 @@ import {
 import { geminiTrace, modelHistory, staleNote, toGemini } from '~/utils/assistantHistory'
 import { askedText, imagesToResend, type ChatPicture } from '~/utils/assistantImages'
 import { trackStep } from '~/utils/assistantSteps'
+import type { AssistantWorkspace } from '~/utils/assistantWorkspace'
 import {
   FAMILY_ICON,
   buildChatBlocks,
@@ -302,8 +313,16 @@ import {
 } from '~/utils/turnGuard'
 
 const props = withDefaults(
-  defineProps<{ initialPrompt?: string; sourceTopic?: AssistantTopic }>(),
-  { initialPrompt: '' }
+  defineProps<{
+    initialPrompt?: string
+    sourceTopic?: AssistantTopic
+    /**
+     * Inside a page's panel (`AssistantBubble`): the chat fills it, works with the page's own tools
+     * and leaves out what belongs to /asistente-ia, the full screen and the list of conversations.
+     */
+    workspace?: AssistantWorkspace
+  }>(),
+  { initialPrompt: '', sourceTopic: undefined, workspace: undefined }
 )
 const { locale } = useI18n()
 
@@ -312,6 +331,8 @@ const { locale } = useI18n()
 defineOptions({ inheritAttrs: false })
 
 const { xs, smAndDown } = useDisplay()
+/** The buttons of the bar with their icon only. */
+const compact = computed(() => smAndDown.value || !!props.workspace)
 
 // ── Full screen ──
 const baseId = useId()
@@ -329,7 +350,7 @@ const scrollerRef = ref<HTMLElement | null>(null)
  * shares a narrow column with the page around it and the keyboard. Once the visitor leaves it, the
  * chat respects that and stays in the page.
  */
-let autoExpand = true
+let autoExpand = !props.workspace
 
 /**
  * Full screen is a place in the browser's history, the way a phone's modal views are: Back closes it
@@ -407,7 +428,7 @@ const writeStored = (value: string | null) => {
 
 // window.fetch must not be called with another object as `this`; wrap it once.
 const browserFetch: typeof fetch = (input, init) => fetch(input, init)
-const mcp = createMcpClient(browserFetch)
+const mcp = createMcpClient(browserFetch, props.workspace?.mcpUrl)
 const page = browserPageLife()
 /** The turn being answered; aborted by «Detener» or by leaving the page. */
 let turn: AbortController | null = null
@@ -459,7 +480,7 @@ const listOpen = ref(false)
 let listed = ''
 
 const barActions = computed(() => [
-  ...(chats.list.value.length || turns.value.length
+  ...(!props.workspace && (chats.list.value.length || turns.value.length)
     ? [{ label: 'Conversaciones', icon: 'mdi-history', run: () => (listOpen.value = true) }]
     : []),
   ...(turns.value.length
@@ -469,7 +490,7 @@ const barActions = computed(() => [
 ])
 
 /** Which conversation this tab had open, for a reload. '' is a new one, on purpose. */
-const OPEN_CHAT = 'cu_assistant_chat'
+const OPEN_CHAT = ['cu_assistant_chat', props.workspace?.id].filter(Boolean).join(':')
 function remembered(): string | null {
   try {
     return sessionStorage.getItem(OPEN_CHAT)
@@ -579,7 +600,8 @@ const RESUME_WITHIN_MS = 12 * 60 * 60_000
 const openedAt = Date.now()
 async function restore() {
   if (!restoring || turns.value.length) return
-  const id = remembered()
+  // In a page, only the conversation of this tab: the last one may be about anything else.
+  const id = remembered() ?? (props.workspace ? '' : null)
   if (id === '' || Date.now() - openedAt > RESTORE_WITHIN_MS || draft.value) {
     restoring = false
     return
@@ -642,6 +664,7 @@ const baseSuggestions = [
 
 // Arriving from a directory (`?topic=`), its own question goes first; the grid stays at six.
 const suggestions = computed(() => {
+  if (props.workspace) return props.workspace.suggestions
   const lang = locale.value === 'en' || locale.value === 'pt' ? locale.value : 'es'
   const contextQuestion = props.sourceTopic
     ? assistantCtaMessages[lang].q[props.sourceTopic]
@@ -685,8 +708,9 @@ async function loadTools() {
     }
   )
   instructions = `${CHAT_INSTRUCTIONS}\n\n${init.instructions}`
-  declarations = toFunctionDeclarations(tools as McpTool[])
-  openAiTools = toOpenAiTools(tools as McpTool[])
+  const all = [...(props.workspace?.tools ?? []), ...(tools as McpTool[])]
+  declarations = toFunctionDeclarations(all)
+  openAiTools = toOpenAiTools(all)
 }
 
 /**
@@ -798,6 +822,16 @@ function submit() {
   void send(draft.value, newChatId(), attached)
 }
 
+/** A ready question: before connecting, it waits for the sign-in that its own click opens. */
+function ask(text: string) {
+  if (provider.value) {
+    void send(text)
+    return
+  }
+  pendingPrompt.value = text
+  void startPuter()
+}
+
 /** Asks `text`; with the id of a turn, asks it again with the pictures it had. */
 async function send(text: string, id = newChatId(), attached: ChatPicture[] = []) {
   const question = text.trim()
@@ -837,14 +871,21 @@ async function send(text: string, id = newChatId(), attached: ChatPicture[] = []
       page,
     })
   const callTool = async (name: string, args: Record<string, unknown>) => {
-    const settle = trackStep(steps, name, TOOL_STATUS[name] ?? `Consultando ${name}`)
+    const own = props.workspace?.statuses[name]
+    const settle = trackStep(steps, name, own ?? TOOL_STATUS[name] ?? `Consultando ${name}`)
     try {
-      const result = await guardCall(callSignal => mcp.callTool(name, args, callSignal), {
-        timeoutMs: toolTimeout(name),
-        timeoutMessage: 'El buscador del sitio no respondió a tiempo.',
-        signal,
-        page,
-      })
+      const result = await guardCall(
+        callSignal =>
+          own
+            ? props.workspace!.call(name, args, callSignal)
+            : mcp.callTool(name, args, callSignal),
+        {
+          timeoutMs: toolTimeout(name),
+          timeoutMessage: 'El buscador del sitio no respondió a tiempo.',
+          signal,
+          page,
+        }
+      )
       calls.push({ name, args, data: result.data, isError: result.isError })
       settle(result.isError ? 'error' : 'done')
       return result
@@ -856,6 +897,7 @@ async function send(text: string, id = newChatId(), attached: ChatPicture[] = []
   const contextualInstructions = [
     instructions,
     assistantDirectoryContext(props.sourceTopic),
+    props.workspace?.instructions(),
     staleNote(before, askedAt),
   ]
     .filter(Boolean)
@@ -1269,6 +1311,14 @@ onMounted(async () => {
   outline: 2px dashed rgb(var(--v-theme-primary));
   outline-offset: -4px;
 }
+/* In a page's panel (`AssistantBubble`) the chat takes the panel's height, laid out as in full
+   screen. */
+.chat-home.is-embedded {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
 /* ── Full screen: a bar, a scrolling conversation and the composer, the way a messaging app is laid
    out. The column keeps the page's reading measure (880px) and the bars span the screen; the gutter
    grows instead of the text, so a wide monitor does not turn every answer into one long line. ── */
@@ -1328,48 +1378,47 @@ onMounted(async () => {
   padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom, 0px));
 }
 
-@media (max-width: 599.98px) {
-  /* The status keeps one line under the title, cut with an ellipsis; the whole of it is its tooltip. */
-  .chat-bar {
-    gap: 4px;
-  }
-  .chat-heading {
-    flex-direction: column;
-    align-items: flex-start;
-    flex-wrap: nowrap;
-    gap: 0;
-  }
-  .chat-status {
-    max-width: 100%;
-    gap: 6px;
-    font-size: 0.75rem;
-  }
-  .chat-status-text {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .is-fullscreen .chat-bar,
-  .is-fullscreen .chat-bar.docked {
-    padding-top: calc(4px + env(safe-area-inset-top, 0px));
-    padding-bottom: 4px;
-  }
-  .bubble,
-  .unanswered {
-    max-width: 92%;
-  }
-  /* On a phone the answer and its carousels take the whole width; the mark rides above them. */
-  .turn.assistant {
-    flex-direction: column;
-    gap: 8px;
-  }
-  .turn.assistant .avatar {
-    width: 28px;
-    height: 28px;
-  }
-  .turn-body {
-    padding-top: 0;
-  }
+/* A phone, or a panel as narrow as one. */
+/* The status keeps one line under the title, cut with an ellipsis; the whole of it is its tooltip. */
+.is-narrow .chat-bar {
+  gap: 4px;
+}
+.is-narrow .chat-heading {
+  flex-direction: column;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.is-narrow .chat-status {
+  max-width: 100%;
+  gap: 6px;
+  font-size: 0.75rem;
+}
+.is-narrow .chat-status-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.is-narrow.is-fullscreen .chat-bar,
+.is-narrow.is-fullscreen .chat-bar.docked {
+  padding-top: calc(4px + env(safe-area-inset-top, 0px));
+  padding-bottom: 4px;
+}
+.is-narrow .bubble,
+.is-narrow .unanswered {
+  max-width: 92%;
+}
+/* On a phone the answer and its carousels take the whole width; the mark rides above them. */
+.is-narrow .turn.assistant {
+  flex-direction: column;
+  gap: 8px;
+}
+.is-narrow .turn.assistant .avatar {
+  width: 28px;
+  height: 28px;
+}
+.is-narrow .turn-body {
+  padding-top: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .avatar.working {

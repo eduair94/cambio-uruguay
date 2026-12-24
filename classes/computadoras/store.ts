@@ -96,6 +96,11 @@ export async function loadPartOffers(): Promise<PartOffer[]> {
   return ComputerPartOfferModel.find({ listing: null }).select({ _id: 0, __v: 0 }).lean<PartOffer[]>().exec();
 }
 
+/** Todas las ofertas publicadas, también las del directorio de usadas: sólo lo que identifica al modelo. */
+export async function loadPublishedParts(): Promise<Array<Pick<PartOffer, "id" | "role" | "slug" | "label" | "facts">>> {
+  return ComputerPartOfferModel.find({}).select({ _id: 0, id: 1, role: 1, slug: 1, label: 1, facts: 1 }).lean<Array<Pick<PartOffer, "id" | "role" | "slug" | "label" | "facts">>>().exec();
+}
+
 /**
  * Reemplaza las ofertas publicadas por las de esta corrida. `beforePrune` guarda los armados nuevos
  * antes de borrar las ofertas viejas: al revés, por unos segundos los armados publicados señalan

@@ -1,11 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 import { pcBuilderAnswer, pcBuilderQuery } from '../../utils/pcBuilder'
+import { pcImportRows } from '../../utils/pcImport'
 import { pcOffersAnswer, pcOffersQuery } from '../../utils/pcOffers'
 import {
   PC_FIXTURE_ANALYSIS,
   PC_FIXTURE_DAY,
   PC_FIXTURE_GRID,
   PC_FIXTURE_OFFERS,
+  PC_FIXTURE_US,
 } from '../fixtures/pcParts'
 
 // The PC builder, the parts directory and the analysis. CI has no database, so the pages are reached
@@ -39,7 +41,12 @@ async function open(page: Page, theme: 'light' | 'dark' = 'light') {
   await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
   await page.route('**/api/computadoras/armar*', route => {
     const query = Object.fromEntries(new URL(route.request().url()).searchParams)
-    const answer = pcBuilderAnswer(PC_FIXTURE_OFFERS, PC_FIXTURE_GRID, pcBuilderQuery(query))
+    const answer = pcBuilderAnswer(
+      PC_FIXTURE_OFFERS,
+      PC_FIXTURE_GRID,
+      pcBuilderQuery(query),
+      PC_FIXTURE_US
+    )
     return route.fulfill({ json: { ...answer, armed: answer.slots ? ARMED : [] } })
   })
   await page.route('**/api/computadoras/ofertas*', route => {
@@ -54,7 +61,13 @@ async function open(page: Page, theme: 'light' | 'dark' = 'light') {
     })
   })
   await page.route('**/api/computadoras/analisis*', route =>
-    route.fulfill({ json: { status: 'ok', analysis: PC_FIXTURE_ANALYSIS } })
+    route.fulfill({
+      json: {
+        status: 'ok',
+        analysis: PC_FIXTURE_ANALYSIS,
+        abroad: pcImportRows(PC_FIXTURE_US, PC_FIXTURE_OFFERS),
+      },
+    })
   )
   await page.goto('/computadoras-usadas-uruguay', {
     waitUntil: 'domcontentloaded',
@@ -215,4 +228,140 @@ test('the parts directory filters by several values and takes them back', async 
   await expect(page).toHaveURL(/pieza=ram(,|%2C)gpu|pieza=gpu(,|%2C)ram/)
   await expect(page.getByTestId('pc-offers-count')).toContainText('7 avisos')
   await shot(page, 'componentes-filtros-1440')
+})
+
+test('parts brought from the US change the total, and Back undoes it', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await open(page)
+  await expect(page.getByTestId('pc-import-hint')).toContainText('EE.UU.')
+  await page.getByTestId('pc-import-plan').click()
+  await expect(page).toHaveURL(/traer=cpu(,|%2C)storage/)
+  await expect(total(page)).not.toContainText('970')
+  await expect(total(page)).toContainText('884')
+  await expect(page.getByTestId('pc-slot-cpu')).toContainText('Usado en eBay')
+  await expectNoSideScroll(page)
+  await page.locator('#traer').scrollIntoViewIfNeeded()
+  await shot(page, 'traer-360')
+  await page.goBack()
+  await expect(total(page)).toContainText('970')
+})
+
+// The assistant with a simulated provider: nobody's quota is spent, and the parts it picks go through
+// the same functions as the page.
+const asks = (name: string, args: object) => ({
+  message: {
+    role: 'assistant',
+    content: '',
+    tool_calls: [
+      {
+        id: `${name}-1`,
+        type: 'function',
+        function: { name, arguments: JSON.stringify(args) },
+      },
+    ],
+  },
+})
+const says = (content: string) => ({ message: { role: 'assistant', content } })
+
+for (const [width, height, theme] of [
+  [360, 740, 'light'],
+  [740, 900, 'dark'],
+  [1440, 900, 'light'],
+  [1440, 900, 'dark'],
+] as const) {
+  test(`the assistant picks the parts beside the build (${width} px, ${theme})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await page.addInitScript(
+      replies => {
+        const queue = [...replies]
+        ;(window as unknown as { puter: unknown }).puter = {
+          auth: {
+            isSignedIn: () => true,
+            signIn: async () => ({ username: 'prueba' }),
+            getUser: async () => ({ username: 'prueba' }),
+            signOut: () => {},
+          },
+          ai: { chat: async () => queue.shift() ?? new Promise(() => {}) },
+        }
+      },
+      [
+        asks('pc_build_suggest', { uso: 'juegos', presupuesto: 800, moneda: 'USD' }),
+        asks('pc_search_parts', { pieza: 'gpu', texto: 'rtx 3060' }),
+        asks('pc_pick_parts', { ofertas: ['fb-gpu-3060'] }),
+        says(
+          'Te armé una PC para juegos y cambié la placa por una **RTX 3060 de 12 GB** usada, que tiene más memoria y sigue recibiendo drivers. Entra en los US$ 800. Pedile al vendedor diez minutos de un juego antes de pagar.'
+        ),
+      ]
+    )
+    await page.route('https://mcp.cambio-uruguay.com/**', async route => {
+      const { id, method } = route.request().postDataJSON()
+      const result = method === 'initialize' ? { instructions: 'Buscá.' } : { tools: [] }
+      await route.fulfill({ json: { jsonrpc: '2.0', id, result } })
+    })
+    await open(page, theme)
+    await shot(page, `burbuja-${width}-${theme}`)
+    const bubble = page.getByTestId('assistant-bubble')
+    await bubble.click()
+    const panel = page.getByTestId('assistant-panel')
+    const box = panel.getByLabel('Contale qué buscás')
+    await expect(box).toBeVisible()
+    await expectNoSideScroll(page)
+    await shot(page, `asistente-${width}-${theme}`)
+    await box.fill('Una PC para juegos con US$ 800 y una placa con más memoria')
+    await box.press('Enter')
+    await expect(panel.locator('.answer')).toContainText('RTX 3060')
+    await expect(page).toHaveURL(/presupuesto=800/)
+    await expect(page).toHaveURL(/piezas=/)
+    await expect(page.getByTestId('pc-live')).toContainText('NVIDIA RTX 3060')
+    await expect(page.getByTestId('pc-live')).toContainText('800')
+    // The panel is inside the window and the page did not grow sideways.
+    const frame = (await panel.boundingBox())!
+    expect(frame.x).toBeGreaterThanOrEqual(0)
+    expect(frame.x + frame.width).toBeLessThanOrEqual(width)
+    expect(frame.y + frame.height).toBeLessThanOrEqual(height)
+    await expectNoSideScroll(page)
+    // What it changed is seen in the tower, which the page brings into view above the panel.
+    const tower = page.getByTestId('pc-tower')
+    await expect(tower).toHaveAttribute('data-ready', 'true', { timeout: 30_000 })
+    await expect
+      .poll(async () => {
+        const drawing = (await tower.boundingBox())!
+        const free = width >= 960 ? height : (await panel.boundingBox())!.y
+        return drawing.y >= 64 && drawing.y + drawing.height <= free
+      })
+      .toBe(true)
+    // The end of the smooth scroll, and one frame of the drawing at its new size.
+    await page.waitForTimeout(800)
+    await shot(page, `asistente-respuesta-${width}-${theme}`)
+    // Closing keeps the conversation, and gives the focus back to the button that opened it.
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(bubble).toBeFocused()
+    await expect(total(page)).toContainText('800')
+    await bubble.click()
+    await expect(panel.locator('.answer')).toContainText('RTX 3060')
+    // Back undoes the last thing it did, and the chat stays open.
+    await page.goBack()
+    await expect(page).not.toHaveURL(/piezas=/)
+    await expect(page.getByTestId('pc-live')).toContainText('670')
+    await expect(panel).toBeVisible()
+  })
+}
+
+test('the tower draws the parts and opens the one that is touched', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page)
+  const tower = page.getByTestId('pc-tower')
+  await tower.scrollIntoViewIfNeeded()
+  await expect(tower).toHaveAttribute('data-ready', 'true', { timeout: 30_000 })
+  await shot(page, 'torre-1440')
+  const list = page.getByRole('region', { name: 'Dónde va cada pieza' })
+  await list.getByRole('button', { name: 'Placa de video' }).click()
+  await expect(list).toContainText('RTX 4060')
+  await list.getByRole('button', { name: 'Separar piezas' }).click()
+  await shot(page, 'torre-separada-1440')
+  await list.getByRole('button', { name: 'Cambiar', exact: true }).click()
+  await expect(page.getByTestId('pc-picker')).toBeVisible()
 })

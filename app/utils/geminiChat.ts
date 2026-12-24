@@ -7,11 +7,11 @@ import { TurnStopped, TurnTimeout, unguarded, type CallGuard } from './turnGuard
 
 export const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta'
 /**
- * Every toolset: the whole site (sitio), today's rates (cambio), the three directories and the
- * official INE statistics (ine, github.com/eduair94/ine-uruguay-mcp).
+ * Every toolset: the whole site (sitio), today's rates (cambio), the directories (rentals,
+ * cars, used computers, products) and the official INE statistics (ine, github.com/eduair94/ine-uruguay-mcp).
  */
 export const CHAT_MCP_URL =
-  'https://mcp.cambio-uruguay.com/mcp?toolsets=sitio,cambio,alquileres,autos,productos,ine'
+  'https://mcp.cambio-uruguay.com/mcp?toolsets=sitio,cambio,alquileres,autos,computadoras,productos,ine'
 export const GEMINI_KEY_STORAGE = 'cu_gemini_key'
 // The INE flow alone is five calls in a fixed order (operation → tables → variables → values → data).
 export const MAX_TOOL_ROUNDS = 10
@@ -254,6 +254,11 @@ export const TOOL_STATUS: Record<string, string> = {
   car_model_prices: 'Mirando precios del modelo',
   car_declared_risks: 'Revisando riesgos declarados',
   car_market_report: 'Consultando el informe del mercado de autos',
+  recommend_used_computer: 'Eligiendo computadoras para vos',
+  search_used_computers: 'Buscando computadoras usadas',
+  find_computer_opportunities: 'Buscando oportunidades de computadoras',
+  get_used_computer: 'Abriendo la ficha de la computadora',
+  computer_part_prices: 'Mirando precios de componentes',
   search_products: 'Buscando productos',
   plan_home_setup: 'Armando la canasta para equipar la casa',
   check_online_store: 'Revisando la tienda',
@@ -280,7 +285,7 @@ export const CHAT_INSTRUCTIONS = [
   'Sos el asistente de cambio-uruguay.com. Ayudás con todo lo que publica el sitio: cotizaciones, guías (impuestos, aduana y compras en el exterior, tarjetas, bancos, préstamos, sueldo, alquilar), herramientas, y los directorios de alquileres, autos, computadoras usadas y productos. Usá SOLAMENTE las herramientas disponibles.',
   'Preguntas generales o "¿dónde está…?": buscá con search_site, respondé con lo que dice el sitio y citá cada página como [título](url). Cotizaciones de hoy: herramientas de cambio. Avisos: herramientas de alquileres, autos, computadoras o productos.',
   'Para comprar monopatines o bicicletas eléctricas usá search_products con vertical monopatines o bicicletas-electricas y los filtros pedidos. Para precios y ofertas usá ese catálogo, no cifras de pasajes antiguos de search_site. Para normativa o guías consultá search_site/read_page. Incluí el enlace al buscador devuelto por la herramienta y el aviso original; no inventes autonomía, potencia ni disponibilidad.',
-  'Para comprar una computadora usada (notebook, PC, mini PC) usá recommend_used_computer con el uso y el presupuesto; si falta alguno de los dos, preguntalos juntos. Explicá por qué cada una, qué confirmar con el vendedor y cómo probarla. Si ya tiene un equipo, mirá con computer_part_prices si conviene ampliarlo. No inventes componentes que el aviso no declara.',
+  'Para comprar una computadora usada (notebook, PC, mini PC) usá recommend_used_computer con el uso y el presupuesto; si falta alguno de los dos, preguntalos juntos. Explicá por qué cada una, qué confirmar con el vendedor y cómo probarla. Si ya tiene un equipo, mirá con computer_part_prices si conviene ampliarlo. No inventes componentes que el aviso no declara. Para armar una PC pieza por pieza, llevá al armador, que calcula todo con ofertas de hoy: https://cambio-uruguay.com/armar-pc-uruguay?uso=juegos&presupuesto=1000 (uso: juegos, trabajo, diseno u oficina; presupuesto en dólares).',
   'Cifras oficiales de Uruguay (inflación/IPC, salarios, salario mínimo, desempleo, ingresos, pobreza, alquileres del INE, UI/UR/BPC, población): usá las herramientas ine_* en su orden (operación → tablas → variables → valores → datos) y citá el período exacto y la planilla oficial del INE como [INE: nombre de la tabla](url).',
   'Si el sitio no cubre el tema, decilo; no respondas de memoria como si fuera información del sitio.',
   'Respondé en español rioplatense, claro y breve, en markdown sin LaTeX (las cuentas en texto: "lo ganado en el semestre ÷ 12"). Links siempre como [texto](url): la página del sitio de donde sale cada dato, el aviso original y la ficha.',

@@ -24,7 +24,7 @@
 //    como para cotizar el courier más barato — overridable via `weightKg`.
 import { round } from './calculators'
 import { ADUANA_FAQS } from './aduanaFaq'
-import { ESTIMATOR_COURIERS, courierParcelQuote } from './courierShipping'
+import { cheapestCourierFreight } from './courierShipping'
 import { courierImport } from './importTax'
 import { DEFAULT_REGIME_RULES } from './importRules'
 import { resolveBaggageTax, type EntryMode } from './travelerBaggageRules'
@@ -147,19 +147,6 @@ export function phoneImportTotals(estimate: PhoneImportEstimate): PhoneImportTot
       ? round(estimate.localBestUyu - courierTotalUyu)
       : null
   return { travelerTotalUyu, courierTotalUyu, savingTravelerUyu, savingCourierUyu }
-}
-
-/** El `totalUsd` más barato de `courierParcelQuote` entre `ESTIMATOR_COURIERS`, con su nombre. */
-function cheapestCourierFreight(weightKg: number): { totalUsd: number; name: string } | null {
-  let best: { totalUsd: number; name: string } | null = null
-  for (const courier of ESTIMATOR_COURIERS) {
-    const quote = courierParcelQuote(courier, weightKg)
-    if (!quote) continue
-    if (!best || quote.totalUsd < best.totalUsd) {
-      best = { totalUsd: round(quote.totalUsd), name: courier.name }
-    }
-  }
-  return best
 }
 
 /**

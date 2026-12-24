@@ -16,16 +16,20 @@
           <span v-if="price.usd" class="text-body-2 text-medium-emphasis">{{ price.usd }}</span>
         </slot>
       </p>
-      <p class="pc-offer__meta">
+      <p v-if="!bare" class="pc-offer__meta">
         {{ offer.condition === 'new' ? 'Nuevo' : 'Usado' }} · {{ pcOfferSeller(offer)
         }}{{ offer.department ? ` · ${offer.department}` : '' }}
       </p>
       <p v-if="facts" class="pc-offer__meta">{{ facts }}</p>
       <p v-if="offer.score" class="pc-offer__meta">Rendimiento {{ offer.score }} de 100</p>
-      <p v-if="deal && offer.credible" class="pc-offer__meta" :class="{ 'is-good': deal.good }">
+      <p
+        v-if="!bare && deal && offer.credible"
+        class="pc-offer__meta"
+        :class="{ 'is-good': deal.good }"
+      >
         {{ deal.text }}
       </p>
-      <p v-if="offer.currencyInferred" class="pc-offer__meta">
+      <p v-if="!bare && offer.currencyInferred" class="pc-offer__meta">
         El aviso no dice la moneda: la dedujimos por el monto.
       </p>
       <slot />
@@ -38,7 +42,11 @@
 import { PC_ROLE_ICON, pcFactLine, type PcOffer } from '~/utils/pcBuilder'
 import { pcOfferDeal, pcOfferPrice, pcOfferSeller } from '~/utils/pcOffers'
 
-const props = defineProps<{ offer: PcOffer }>()
+const props = defineProps<{
+  offer: PcOffer
+  /** Sólo el modelo: la pieza no se compra en este aviso (ya la tiene, o la trae de afuera). */
+  bare?: boolean
+}>()
 const price = computed(() => pcOfferPrice(props.offer))
 const facts = computed(() => pcFactLine(props.offer))
 const deal = computed(() => pcOfferDeal(props.offer))
