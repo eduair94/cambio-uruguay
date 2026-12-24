@@ -75,6 +75,12 @@ export async function countStoredItems(): Promise<number> {
   return MovilidadItemModel.countDocuments({});
 }
 
+/** When the catalogue the pages show was last written. */
+export async function loadPublishedAt(): Promise<string | null> {
+  const meta = await MovilidadMetaModel.findOne({ key: MOVILIDAD_META_KEY }).select({ generatedAt: 1 }).lean();
+  return (meta as { generatedAt?: string } | null)?.generatedAt ?? null;
+}
+
 /** Keeps at most a year of daily points; older ones stop telling us anything new. */
 const trimHistory = (history: StoredHistoryPoint[]): StoredHistoryPoint[] => history.slice(-365);
 

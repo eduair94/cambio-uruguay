@@ -6,7 +6,7 @@ import type { ZoneServiceContext } from "./context";
 import { buildPriceImpact, type ImpactAttribute, type PriceImpact } from "./impact";
 import type { RentalZoneMarketObservation } from "./market";
 import { areaLocator } from "./geo";
-import { loadClaims, type ClaimsSnapshot } from "../utilities/claims/source";
+import { keptClaimsAreCurrent, loadClaims, type ClaimsSnapshot } from "../utilities/claims/source";
 import { readPowerDays } from "../utilities/power/store";
 import { publicZoneForEcse, uteLocalities } from "../utilities/power/zones";
 import { ECSE_URBAN_URL, parseEcseRows } from "../utilities/power/ecse";
@@ -93,8 +93,8 @@ export async function buildUtilityContext({ previous, claimsCache, ine, now, for
   /** Registered crime of the same refresh, ranked per 1,000 UTE customers like the complaints. */
   crime?: PropertyZoneCrime | null;
   services?: ZoneServiceContext | null;
-}): Promise<{ utilities: ZoneUtilityContext; claims: ClaimsSnapshot | null; customers: Record<string, number>; errors: string[] }> {
-  const errors: string[] = [];
+}): Promise<{ utilities: ZoneUtilityContext; claims: ClaimsSnapshot | null; customers: Record<string, number>; errors: string[]; warnings: string[] }> {
+  const errors: string[] = [], warnings: string[] = [];
   let power = previous?.power ?? null, water = previous?.water ?? null, claimsLayer = previous?.claims ?? null;
   let customers: Record<string, number> = {};
   try {
@@ -116,7 +116,11 @@ export async function buildUtilityContext({ previous, claimsCache, ine, now, for
   try {
     const locate = areaLocator(ine.map(zone => ({ id: zone.officialCode, geometry: zone.geometry })));
     claims = await loadClaims({ previous: claimsCache, locate, force: forceSources, now });
-  } catch { errors.push("claims: SUR archive unavailable; previous aggregate retained"); }
+  } catch (error) {
+    if (keptClaimsAreCurrent(error, claimsCache, now))
+      warnings.push("claims: SUR catalogue did not answer; previous aggregate retained");
+    else errors.push("claims: SUR archive unavailable; previous aggregate retained");
+  }
   if (claims) claimsLayer = buildClaimsLayer(claims, Object.keys(customers).length ? customers : Object.fromEntries(
     Object.entries(previous?.claims?.zones || {}).filter(([, metric]) => metric.customers).map(([zone, metric]) => [zone, metric.customers!])));
   const rateCustomers = Object.keys(customers).length ? customers : Object.fromEntries(
@@ -125,7 +129,7 @@ export async function buildUtilityContext({ previous, claimsCache, ine, now, for
   const utilities: ZoneUtilityContext = { version: 1, generatedAt: now.toISOString(), ...zoneLabels(), power, water, claims: claimsLayer,
     levels: buildLevels(levelValues(power, water, claimsLayer, rates)), crimePeriodTo: crime?.periodTo ?? null,
     amenities: buildAmenityDensity(services, ine) ?? previous?.amenities ?? null };
-  return { utilities, claims, customers, errors };
+  return { utilities, claims, customers, errors, warnings };
 }
 
 /** The power layer alone over the stored utilities, for the hourly run (see refreshPowerLevels). */

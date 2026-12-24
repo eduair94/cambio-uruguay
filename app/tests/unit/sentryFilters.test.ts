@@ -284,6 +284,64 @@ describe('asset failures are reported only when the asset is really gone', () =>
   })
 })
 
+describe('what the engine or Firebase says in fixed words', () => {
+  const value = (type: string, message: string) =>
+    sanitizeSentryEvent(
+      {
+        tags: { http_status: '500' },
+        exception: { values: [{ type, value: message }] },
+      } as unknown as Event,
+      {},
+      config,
+      'browser'
+    )!.exception!.values![0]!.value
+
+  it('names a startup SyntaxError and never quotes what did not parse (issue Y)', () => {
+    expect(value('SyntaxError', "Unexpected token '<'")).toBe('Script answered with HTML')
+    expect(value('SyntaxError', "expected expression, got '<'")).toBe('Script answered with HTML')
+    expect(
+      value('SyntaxError', 'Unexpected token \'<\', "<!DOCTYPE private" is not valid JSON')
+    ).toBe('Response is not valid JSON')
+    expect(
+      value('SyntaxError', "The requested module './a.js' does not provide an export named 'x'")
+    ).toBe('Module lacks an expected export')
+    expect(value('SyntaxError', 'Unexpected end of input')).toBe('Script arrived truncated')
+    expect(value('SyntaxError', 'Invalid or unexpected token')).toBe('Script does not parse')
+    expect(value('SyntaxError', 'private words')).toBe('HTTP 500 error')
+    // The phrases only mean this in a SyntaxError.
+    expect(value('Error', "Unexpected token '<'")).toBe('HTTP 500 error')
+  })
+
+  it('keeps a DOM recovery as a warning that says where, and drops tags that could carry data', () => {
+    const message = 'DOM insertBefore recovered: node moved outside its parent'
+    const clean = (tags: Record<string, string>, text = message) =>
+      sanitizeSentryEvent(
+        { ...eventWith([own()], tags, text), level: 'warning' } as Event,
+        {},
+        config,
+        'browser'
+      )!
+    const kept = clean({ dom_parent: 'div.cu-card', dom_target: '#text in font' })
+    expect(kept.level).toBe('warning')
+    expect(kept.exception!.values![0]!.value).toBe(message)
+    expect(kept.tags).toMatchObject({ dom_parent: 'div.cu-card', dom_target: '#text in font' })
+    const hostile = clean(
+      { dom_parent: 'div.user@example.com', dom_target: 'a in https://x/?q=secret' },
+      'DOM insertBefore recovered: user@example.com'
+    )
+    expect(hostile.tags).not.toHaveProperty('dom_parent')
+    expect(hostile.tags).not.toHaveProperty('dom_target')
+    expect(JSON.stringify(hostile)).not.toContain('user@example.com')
+  })
+
+  it("drops Firebase's report of the visitor's own network, and only that (issue 35)", async () => {
+    const { send } = browserOptions()
+    const firebase = (code: string) => Object.assign(new Error('Firebase: Error'), { code })
+    expect(await send(eventWith([own()]), firebase('auth/network-request-failed'))).toBeNull()
+    expect(await send(eventWith([own()]), firebase('auth/internal-error'))).not.toBeNull()
+  })
+})
+
 describe('code the site does not ship', () => {
   it('drops errors thrown by injected, evaluated or foreign scripts, and frameless reports', async () => {
     expect(

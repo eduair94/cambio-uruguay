@@ -63,7 +63,8 @@ async function captureServices(geometry: PropertyZoneSources["geometry"]): Promi
 
 /**
  * Independent layers preserve their own timestamps when another source fails. `errors` fail the job;
- * `warnings` are reported without failing it (today only a dropped crime CSV download over a kept layer).
+ * `warnings` are reported without failing it (a dropped crime CSV download, or a complaints
+ * catalogue that did not answer, over a kept layer).
  */
 export async function refreshPropertyZones(options: { dryRun?: boolean; forceSources?: boolean; assignOnly?: boolean } = {}): Promise<{
   market: PropertyZoneMarketSnapshot | null; context: PropertyZoneContextSnapshot | null; errors: string[]; warnings: string[];
@@ -126,7 +127,7 @@ export async function refreshPropertyZones(options: { dryRun?: boolean; forceSou
   try {
     const built = await buildUtilityContext({ previous: utilities, claimsCache: await readZoneSnapshot<ClaimsSnapshot>("claims-cache"),
       ine: geometry.zones, now, forceSources: options.forceSources, crime, services });
-    utilities = built.utilities; customers = built.customers; errors.push(...built.errors);
+    utilities = built.utilities; customers = built.customers; errors.push(...built.errors); warnings.push(...built.warnings);
     if (!options.dryRun && built.claims) await publishClaimsCache(built.claims);
   } catch { errors.push("utilities: layers could not be built; previous layers retained"); }
   const context: PropertyZoneContextSnapshot = { version: 1, generatedAt: new Date().toISOString(), geometry, crime, services,

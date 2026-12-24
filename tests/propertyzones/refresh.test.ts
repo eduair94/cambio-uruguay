@@ -209,7 +209,7 @@ beforeEach(() => {
   fake.project.mockReset().mockImplementation(fake.realProject!);
   fake.assign.mockReset().mockResolvedValue({ zoneOf: new Map([["property-1", "mvd:8"]]), written: 3, assigned: 4, total: 5,
     byEvidence: { coordinate: 4 }, aliases: { "montevideo|parque batlle": { zone: "mvd:10", n: 12, share: 0.9 } } });
-  fake.utilities.mockReset().mockResolvedValue({ utilities: utilitiesNow, claims: { periodTo: "2026-08-31" }, customers: { "mvd:8": 47000 }, errors: [] });
+  fake.utilities.mockReset().mockResolvedValue({ utilities: utilitiesNow, claims: { periodTo: "2026-08-31" }, customers: { "mvd:8": 47000 }, errors: [], warnings: [] });
   fake.impact.mockReset().mockReturnValue({ version: 1, generatedAt: stamp, zones: [], attributes: [], joint: null });
   fake.publishImpact.mockReset().mockResolvedValue(undefined);
   fake.publishClaims.mockReset().mockResolvedValue(undefined);

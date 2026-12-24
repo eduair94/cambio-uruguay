@@ -125,7 +125,9 @@ autos.
   `property/PhoneReveal.vue` sólo ponen el texto de cada vertical). Sólo en español, como la mesa.
 
 La sesión caída se reconoce porque la cabecera vuelve a decir "Ingresar" (con sesión muestra el
-nombre y Notificaciones) y corta la corrida. Rotar cookies = reemplazar el archivo.
+nombre y Notificaciones) en tres avisos seguidos, y corta la corrida. Una página que no cargó no dice
+nada de la sesión: ocho seguidas cortan la corrida como "portal inalcanzable", que recién sale con
+error si dura más de 6 h (`classes/propertycontacts/sessionGuard.ts`). Rotar cookies = reemplazar el archivo.
 `PROPERTY_CONTACTS_ENABLED=0` lo apaga.
 
 

@@ -66,6 +66,7 @@ const KEEP = new Set([
   "last_sync.txt",
   "rate_rejections.json",
   "last_frozen_quotes.json",
+  "last_usd_uyu.json",
 ]);
 const keep = (name) =>
   KEEP.has(name) ||

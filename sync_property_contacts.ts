@@ -9,11 +9,12 @@ import "./sentry_job";
 import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import {
-  icSessionValid, loadIcCookies, openIcSession, revealIcPhone,
+  icSessionState, loadIcCookies, openIcSession, revealIcPhone,
 } from "./classes/propertycontacts/infocasas";
+import { createIcRunGuard, stopIsFailure, type IcStop } from "./classes/propertycontacts/sessionGuard";
 import { carContactHash } from "./classes/autos/contacts/optout";
 import { loadContactOptOuts } from "./classes/autos/store";
-import { contactTargets, ensureIndexes, pruneContacts, saveContact, saveHealth } from "./classes/propertycontacts/store";
+import { contactTargets, ensureIndexes, loadHealth, pruneContacts, saveContact, saveHealth } from "./classes/propertycontacts/store";
 
 const number = (name: string, fallback: number): number => {
   const raw = Number(process.env[name]);
@@ -63,23 +64,28 @@ async function main(): Promise<void> {
 
   const stats = { ui_whatsapp: 0, ui_call: 0, page_json: 0, empty: 0, "no-button": 0, session: 0, error: 0 };
   let note: string | null = null;
-  let sessionInvalid = false;
+  const guard = createIcRunGuard();
+  let stop: IcStop | null = null;
   let streak = 0;
   try {
     for (const [index, target] of targets.entries()) {
       if (index) await sleep(GAP_MS);
       try {
         await session.page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 45_000 });
-        if (!(await icSessionValid(session.page))) {
+        let state = await icSessionState(session.page);
+        if (state !== "in") {
           // La hidratación se cuelga a veces con la máquina cargada y el HTML del servidor SIEMPRE
-          // dice "Ingresar": una recarga con más plazo decide antes de matar la corrida.
+          // dice "Ingresar": una recarga con más plazo decide sobre esta ficha.
           await session.page.reload({ waitUntil: "domcontentloaded", timeout: 45_000 }).catch(() => undefined);
-          if (!(await icSessionValid(session.page, 12_000))) {
-            stats.session++;
-            note = "sesión caída";
-            sessionInvalid = true;
-            break;
-          }
+          state = await icSessionState(session.page, 12_000);
+        }
+        if (state === "unknown") throw new Error("la ficha no cargó");
+        stop = guard.loaded(state);
+        if (state === "out") {
+          stats.session++;
+          if (!stop) continue;
+          note = "sesión caída";
+          break;
         }
         // La tarjeta de contacto se monta al hidratar: sin esperarla, el clic temprano no encuentra
         // botones y todo cae al respaldo o a "sin número".
@@ -97,7 +103,7 @@ async function main(): Promise<void> {
           streak++;
           // Ocho fichas seguidas sin nada y con sesión válida son un muro, no ocho avisos sin teléfono.
           if (streak >= 8) {
-            note = "sin revelar cinco seguidas";
+            note = "sin revelar ocho seguidas";
             break;
           }
           continue;
@@ -121,29 +127,34 @@ async function main(): Promise<void> {
         }
       } catch (error) {
         stats.error++;
-        streak++;
         note = String((error as Error)?.message || error).slice(0, 160);
-        if (session.page.isClosed()) break;
+        stop = guard.failed();
+        if (stop) note = `ocho fichas seguidas sin cargar: ${note}`.slice(0, 160);
+        if (stop || session.page.isClosed()) break;
       }
     }
   } finally {
     await session.browser.close().catch(() => undefined);
   }
 
+  // Desde cuándo falla: el corte que sigue de la corrida anterior conserva su primera fecha.
+  const failingSince = stop
+    ? (await loadHealth().catch(() => null))?.failingSince ?? new Date().toISOString()
+    : null;
   if (!dryRun) {
     const removed = await pruneContacts(new Date());
     if (removed) console.log(`[contactos-propiedades] podados ${removed} (avisos de más de 30 días)`);
     await saveHealth({
       lastAttemptAt: new Date().toISOString(),
       note: note || null,
-      failingSince: sessionInvalid ? new Date().toISOString() : null,
-      ...(sessionInvalid ? { sessionInvalidAt: new Date().toISOString() } : {}),
+      failingSince,
+      ...(stop === "session" ? { sessionInvalidAt: new Date().toISOString() } : {}),
     });
     const total = await appConnection().collection("propertycontacts").estimatedDocumentCount();
     console.log(`[contactos-propiedades] en la base: ${total}`);
   }
   console.log(`[contactos-propiedades] ${JSON.stringify(stats)}${note ? ` — ${note}` : ""}`);
-  if (sessionInvalid) process.exitCode = 1;
+  if (stopIsFailure(stop, failingSince)) process.exitCode = 1;
 }
 
 main()

@@ -1287,6 +1287,11 @@ module.exports = {
       exec_mode: "cluster",
       instances: 2,
       script: "dist/index.js",
+      // `pm2 reload` waits for the new worker to listen before stopping the old one, and gives that
+      // one time to finish its requests (classes/Express/graceful.ts drains for 20 s at most). With
+      // pm2's defaults the old worker was killed 3 s after the fork, whether the new one listened or not.
+      listen_timeout: 60000,
+      kill_timeout: 25000,
     },
     {
       name: "currency-sheet",

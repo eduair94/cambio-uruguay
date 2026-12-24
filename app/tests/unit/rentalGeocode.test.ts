@@ -312,4 +312,25 @@ describe('bounds, cache and failures', () => {
       httpStatus: 502,
     })
   })
+  it('asks once more after a lost connection, and not after an answer', async () => {
+    const answer = () => new Response(JSON.stringify({ status: 'OK', results: [] }))
+    const fetch = vi.fn(async () => answer())
+    vi.stubGlobal('fetch', fetch)
+    fetch.mockRejectedValueOnce(new TypeError('fetch failed'))
+    await expect(fetchGoogle('/geocode', { address: 'x' })).resolves.toMatchObject({ status: 'OK' })
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    fetch.mockClear().mockRejectedValue(new TypeError('fetch failed'))
+    await expect(fetchGoogle('/geocode', { address: 'x' })).rejects.toMatchObject({
+      failure: 'network',
+      code: 'RENTAL_GEOCODE_NETWORK',
+    })
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    fetch.mockReset().mockResolvedValue(new Response('no', { status: 502 }))
+    await expect(fetchGoogle('/geocode', { address: 'x' })).rejects.toMatchObject({
+      failure: 'upstream_http',
+    })
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
 })

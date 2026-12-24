@@ -1,6 +1,7 @@
 // Firebase's auth helper pages (/__/auth/handler, /__/auth/iframe…) proxied from the project's
 // Firebase Hosting domain, so Google sign-in runs first-party: see utils/firebaseAuthDomain.ts.
 import { firebaseAuthUpstream } from '../../../../utils/firebaseAuthDomain'
+import { patientFetch } from '../../../utils/patientFetch'
 
 export default defineEventHandler(event => {
   if (event.method !== 'GET' && event.method !== 'HEAD') {
@@ -17,5 +18,6 @@ export default defineEventHandler(event => {
   // event.path keeps the /__/auth prefix and the query string the SDK put there.
   return sendProxy(event, `https://${upstream}${event.path}`, {
     fetchOptions: { method: event.method, headers },
+    fetch: patientFetch as typeof fetch,
   })
 })

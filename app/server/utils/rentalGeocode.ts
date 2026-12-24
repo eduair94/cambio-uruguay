@@ -20,7 +20,8 @@ import {
  * - Submitted text: Geocoding, then Places Text Search for names Geocoding does not resolve.
  */
 export const GEOCODER_URL = 'https://google-maps-proxy.checkleaked.cc'
-const TIMEOUT_MS = 6000
+/** Google answers in about 0.3 s, so the first attempt gives up early and a second one decides. */
+const ATTEMPT_TIMEOUTS_MS = [3000, 6000]
 const MAX_BODY = 256 * 1024
 /** Bias toward Montevideo (where most searches are) without excluding the rest of the country. */
 const BIAS = { location: '-34.9011,-56.1645', radius: '250000' }
@@ -56,15 +57,33 @@ export class RentalGeocodeError extends Error {
           : 'Address search temporarily unavailable'
     )
   }
+
+  /** Fixed enum for the error report: which way the lookup failed, never the address. */
+  get code(): string {
+    return `RENTAL_GEOCODE_${this.failure.toUpperCase()}`
+  }
 }
 
 export type GeocoderFetch = (path: string, params: Record<string, string>) => Promise<unknown>
 
-/** One bounded GET to the proxy. Never keeps the address, URL or raw error. */
+/** A bounded GET to the proxy, repeated once if the connection or the clock failed it. */
 export const fetchGoogle: GeocoderFetch = async (path, params) => {
   const url = new URL(path, GEOCODER_URL)
   url.search = new URLSearchParams(params).toString()
-  const signal = AbortSignal.timeout(TIMEOUT_MS)
+  for (const [attempt, timeoutMs] of ATTEMPT_TIMEOUTS_MS.entries()) {
+    try {
+      return await fetchGoogleOnce(url, timeoutMs)
+    } catch (error) {
+      const failure = error instanceof RentalGeocodeError ? error.failure : 'internal'
+      const last = attempt === ATTEMPT_TIMEOUTS_MS.length - 1
+      if (last || (failure !== 'timeout' && failure !== 'network')) throw error
+    }
+  }
+}
+
+/** Never keeps the address, URL or raw error. */
+async function fetchGoogleOnce(url: URL, timeoutMs: number): Promise<unknown> {
+  const signal = AbortSignal.timeout(timeoutMs)
   let response: Response
   try {
     response = await fetch(url, {
@@ -248,7 +267,7 @@ export function createRentalGeocoder(
           // Diagnostic failures must not change the public error or trigger another request.
         }
         // A timeout or malformed upstream response must not masquerade as "address not found".
-        throw new RentalGeocodeError(503)
+        throw new RentalGeocodeError(503, failure)
       }
     })().finally(() => pending.delete(key))
     pending.set(key, promise)
