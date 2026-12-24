@@ -500,7 +500,7 @@ async function main(): Promise<void> {
       const read0km = (newSnapshotFile || dryRun ? null : await loadHarvestMeta(CAR_NEW_META_KEY)) as { finishedAt?: string; reportedTotal?: number | null } | null;
       newPrices = newCarPrices(foldNewCarCopies(cars));
       newCatalog = buildNewCarCatalog(cars, {
-        now, generatedAt, usdUyu, prices: newPrices, used: usedCarPrices(listings), lastReadAt: read0km?.finishedAt ?? null, reportedTotal: read0km?.reportedTotal ?? null,
+        now, generatedAt, usdUyu, prices: newPrices, used: usedCarPrices(listings, now), lastReadAt: read0km?.finishedAt ?? null, reportedTotal: read0km?.reportedTotal ?? null,
       });
       const compared = listings.filter(listing => newPrices!.of(listing)).length;
       const withUsed = newCatalog.listings.filter(row => row.usedPrice).length;

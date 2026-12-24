@@ -20,9 +20,11 @@
       />
       <CarsSafety :safety="car.safety" />
       <CarsConsumption
+        v-if="knownConsumption(car)"
         :fuel="car.fuel"
         :economy="car.fuelEconomy"
         :costs="fichaOf(car)?.insight?.costs"
+        :pending="car.condition !== 'new' && !fichas.has(car.key)"
       />
       <!-- De acá para abajo, lo que se pide aparte y llega un segundo después: si se insertara entre
            los de arriba, movería lo que ya se está leyendo (24/12/2026). -->
@@ -35,6 +37,12 @@
         :brand-slug="car.brandSlug"
         :model-slug="car.marketSlug"
         :year="car.year"
+      />
+      <CarsConsumption
+        v-if="!knownConsumption(car)"
+        :fuel="car.fuel"
+        :economy="car.fuelEconomy"
+        :costs="fichaOf(car)?.insight?.costs"
       />
       <CarsDimensions
         :dimensions="fichaOf(car)?.car.dimensions"
@@ -132,6 +140,9 @@ watch(
 onBeforeUnmount(() => controller?.abort())
 
 const fichaOf = (car: PublicCarListing) => fichas.get(car.key) ?? null
+
+/** Si la lista ya trae el consumo; si no, lo estima la ficha, que llega después. */
+const knownConsumption = (car: PublicCarListing) => !!car.fuelEconomy || car.fuel === 'electrico'
 
 function priceNote(car: PublicCarListing) {
   if (car.priceFrom)

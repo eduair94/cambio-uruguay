@@ -28,7 +28,17 @@
         100 km ≈ $ {{ figure.cost100Uyu.toLocaleString('es-UY') }} en casa
       </VChip>
     </div>
-    <p class="car-consumption__note">{{ figure.note }}</p>
+    <p class="car-consumption__note">
+      {{
+        figure.note
+      }}<!-- El lugar de la oración que falta: al llegar no empuja lo de abajo. --><span
+        v-if="pending && figure.cost100Uyu === null"
+        class="car-consumption__pending"
+        aria-hidden="true"
+      >
+        Con nafta súper a $ 00,00 (ANCAP, 00/00), 100 km cuestan ≈ $ 000.</span
+      >
+    </p>
   </CarsFigureBlock>
 </template>
 
@@ -48,6 +58,8 @@ const props = defineProps<{
   economy: PublicCarFuelEconomy | null
   /** Los costos del análisis de la ficha: precios de la nafta y el gasoil del día. */
   costs?: CarInsightCosts | null
+  /** `costs` está en camino. */
+  pending?: boolean
 }>()
 
 const { unit, set } = useCarEconomyUnit()
@@ -83,6 +95,9 @@ const labels = computed(() =>
   font-size: 0.8rem;
   line-height: 1.45;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.car-consumption__pending {
+  visibility: hidden;
 }
 .car-consumption__units .v-btn {
   text-transform: none;

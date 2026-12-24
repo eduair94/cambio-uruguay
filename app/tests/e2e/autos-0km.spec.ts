@@ -301,9 +301,13 @@ for (const width of [360, 1440]) {
   test(`la vista rápida de un usado lo compara con uno 0 km (${width} px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await open(page, USED, 'light')
+    // La barra del sitio no se corre al abrir un popup.
+    const barButton = page.locator('.v-app-bar .v-btn:visible').last()
+    const before = await barButton.boundingBox()
     await page.locator('.cu-listing-card').first().locator('.cu-stretched-link').click()
     const block = page.getByRole('dialog').getByTestId('car-new-price-block')
     await expect(block).toContainText('Contra uno 0 km')
+    expect((await barButton.boundingBox())?.x).toBe(before?.x)
     await expect(block).toContainText('24 % menos que 0 km')
     await block.scrollIntoViewIfNeeded()
     await shot(page, `vista-rapida-usado-${width}`)
@@ -342,7 +346,9 @@ for (const width of [360, 1440]) {
     )
     // Sin usados de su año lo dice, y no ofrece una comparación vacía.
     const block = dialog.getByTestId('car-new-price-block')
-    await expect(block).toContainText('Todavía no hay suficientes Volkswagen Nivus 2026 usados')
+    await expect(block).toContainText(
+      'Todavía no tenemos un precio de referencia de Volkswagen Nivus 2026 usados'
+    )
     await expect(block.getByRole('link')).toHaveCount(0)
     await shot(page, `vista-rapida-nuevo-${width}`)
   })

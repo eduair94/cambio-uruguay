@@ -240,9 +240,10 @@ ins.adsbygoogle {
 }
 
 /* Un popup esconde la barra de desplazamiento y la página se compensa con un relleno; la barra del
-   sitio, que es fija, no lo recibía y su contenido saltaba 15 px a la derecha. */
+   sitio, que es fija, no lo recibía y su contenido saltaba 15 px a la derecha. Un borde transparente
+   se suma al relleno propio de la barra (px-2 / px-sm-4), que cambia con el ancho. */
 html.v-overlay-scroll-blocked .v-app-bar {
-  padding-inline-end: var(--v-scrollbar-offset, 0);
+  border-inline-end: var(--v-scrollbar-offset, 0px) solid transparent;
 }
 
 .logo_image {

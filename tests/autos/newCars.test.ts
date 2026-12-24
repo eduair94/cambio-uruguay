@@ -110,22 +110,25 @@ describe("newCarPrices", () => {
 describe("usedCarPrices", () => {
   const usedCars = (prices: number[], overrides: Partial<CarListing> = {}) => prices.map(priceUsd => car({ km: 9_000, kmQuality: "ok", priceUsd, ...overrides }));
   it("dice cuánto sale usado el mismo modelo y año: la mediana de tres vendedores o más", () => {
-    const prices = usedCarPrices([...usedCars([16_000, 17_000, 18_000]), ...usedCars([9_000, 9_100, 9_200], { year: 2019 })]);
+    const prices = usedCarPrices([...usedCars([16_000, 17_000, 18_000]), ...usedCars([9_000, 9_100, 9_200], { year: 2019 })], NOW);
     expect(prices.of(car())).toEqual({ priceUsd: 17_000, basis: "model", year: 2026, adverts: 3, gapUsd: 3_000, gap: 0.15 });
     expect(prices.of(car({ year: 2027 }))).toBeNull();
     expect(prices.of(car({ yearInferred: true }))).toBeNull();
     expect(prices.of(car({ fuel: "electrico" }))).toBeNull();
   });
   it("prefiere la misma versión, y con menos de tres vendedores no dice nada", () => {
-    const prices = usedCarPrices([...usedCars([16_000, 16_500, 17_000], { trim: "ls" }), ...usedCars([19_000, 19_500, 20_000], { trim: "rs" })]);
+    const prices = usedCarPrices([...usedCars([16_000, 16_500, 17_000], { trim: "ls" }), ...usedCars([19_000, 19_500, 20_000], { trim: "rs" })], NOW);
     expect(prices.of(car({ trim: "rs" }))).toMatchObject({ basis: "version", priceUsd: 19_500 });
     expect(prices.of(car({ trim: "premier" }))).toMatchObject({ basis: "model", priceUsd: 18_000 });
-    expect(usedCarPrices(usedCars([16_000, 16_500, 17_000], { sellerId: "uno" })).of(car())).toBeNull();
+    expect(usedCarPrices(usedCars([16_000, 16_500, 17_000], { sellerId: "uno" }), NOW).of(car())).toBeNull();
+  });
+  it("no cuenta los avisos que el directorio ya no muestra", () => {
+    expect(usedCarPrices([...usedCars([16_000, 17_000]), ...usedCars([18_000], { lastSeen: "2026-12-10T00:00:00.000Z" })], NOW).of(car())).toBeNull();
   });
   it("no cuenta los que declaran choque o deuda, ni los de moneda deducida", () => {
     const prices = usedCarPrices([
       ...usedCars([16_000, 17_000]), ...usedCars([6_000], { title: "Chevrolet Onix chocado" }), ...usedCars([7_000], { currencyInferred: true }),
-    ]);
+    ], NOW);
     expect(prices.of(car())).toBeNull();
   });
 });
@@ -142,7 +145,7 @@ describe("buildNewCarCatalog", () => {
       .map(([year, priceUsd]) => car({ year, priceUsd, km: 9_000, kmQuality: "ok" }));
     const { listings, meta } = buildNewCarCatalog(rows, {
       now: NOW, generatedAt: NOW.toISOString(), usdUyu: 40, lastReadAt: NOW.toISOString(), reportedTotal: 3, prices: newCarPrices(rows.slice(0, 2)),
-      used: usedCarPrices(usedCars),
+      used: usedCarPrices(usedCars, NOW),
     });
     expect(listings).toHaveLength(2);
     expect(listings[0]!.usedPrice).toMatchObject({ priceUsd: 17_000, year: 2026 });

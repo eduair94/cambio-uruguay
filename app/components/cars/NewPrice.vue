@@ -98,7 +98,7 @@ const basis = computed(() => {
 const missing = computed(() =>
   props.car.yearInferred
     ? 'La web que lo publica no dice de qué año es, así que no lo comparamos con usados.'
-    : `Todavía no hay suficientes ${props.car.brand} ${props.car.model} ${props.car.year} usados publicados para decir cuánto sale uno.`
+    : `Todavía no tenemos un precio de referencia de ${props.car.brand} ${props.car.model} ${props.car.year} usados.`
 )
 const bars = computed(() => {
   if (!price.value) return []

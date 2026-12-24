@@ -178,10 +178,13 @@ export interface UsedCarPrices {
 
 /**
  * Lo que sale comprarlo usado: la mediana de los vendedores (un precio por vendedor) de usados sin
- * daños, deudas ni papeles pendientes declarados. Con menos de tres no se dice ningún precio.
+ * daños, deudas ni papeles pendientes declarados. Con menos de tres no se dice ningún precio. Sólo los
+ * avisos que el directorio todavía muestra: el botón de al lado abre esa lista.
  */
-export function usedCarPrices(listings: readonly CarListing[]): UsedCarPrices {
+export function usedCarPrices(listings: readonly CarListing[], now: Date): UsedCarPrices {
+  const cutoff = now.getTime() - CAR_CATALOG_FRESH_DAYS * 86_400_000;
   const clean = listings.filter(listing =>
+    Date.parse(listing.lastSeen) >= cutoff &&
     pricedForSure(listing) && !listing.flags.some(flag => EXCLUDING_FLAGS.has(flag)) &&
     !declaredRisks(listing.title, listing.detail?.description ?? "").length);
   const reference = (group: readonly CarListing[], basis: UsedReference["basis"]): UsedReference | null => {
