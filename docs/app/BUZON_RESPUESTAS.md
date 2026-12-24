@@ -49,5 +49,9 @@ Usa el servicio del plan del dueño (`classes/claude_gateway.ts`), con la clave 
 secreto de GitHub `CLAUDE_CLI_API_KEY`, que el deploy escribe en `claude_cli_api_key`. Sin ese archivo el job
 no hace nada, y `gh secret set CLAUDE_CLI_API_KEY` con un valor nuevo rota la clave en el deploy siguiente.
 
+La misma clave contesta, con `ANTHROPIC_GROUNDED=1`, las búsquedas web de los jobs cuando el crédito de API no
+alcanza (`askGatewayGrounded`, hasta 40 por día entre todos: `CLAUDE_PLAN_SEARCHES_PER_DAY`). Ese tope no cuenta
+las respuestas del buzón.
+
 `npx ts-node sync_feedback_answer.ts --try="¿Qué horario tiene el BROU de Salto?"` muestra qué contestaría, sin
 base y sin enviar nada.
