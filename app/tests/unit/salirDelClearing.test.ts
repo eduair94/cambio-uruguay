@@ -49,8 +49,15 @@ describe('categorías de la Central de Riesgos del BCU', () => {
 })
 
 describe('el informe de Equifax', () => {
-  it('la vía gratuita es el teléfono, cada 6 meses, y los precios están fechados', () => {
-    expect(EQUIFAX_FREE_ACCESS.phone).toBe('2628 1515')
+  it('la vía gratuita es la web de Equifax, cada 6 meses, y los precios están fechados', () => {
+    expect(EQUIFAX_FREE_ACCESS.url).toMatch(
+      /^https:\/\/www\.clearing\.com\.uy\/personas\/.*derecho-de-acceso$/
+    )
+    expect(PAGE).toContain('EQUIFAX_FREE_ACCESS.url')
+    const comoLoVeo = clearingFaq().find(f => f.id === 'como-lo-veo')!
+    expect(comoLoVeo.answer).toContain(EQUIFAX_FREE_ACCESS.whatsapp)
+    // El teléfono dejó de ser la vía del informe gratis: mandaba a llamar por algo que es en línea.
+    expect(comoLoVeo.answer).not.toMatch(/2628 1515/)
     expect(EQUIFAX_FREE_ACCESS.cadence).toMatch(/6 meses/)
     expect(CLEARING_REVIEWED).toMatch(/^2026-09-\d\d$/)
     const byId = Object.fromEntries(EQUIFAX_PRODUCTS.map(p => [p.id, p.price]))
