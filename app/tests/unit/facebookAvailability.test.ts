@@ -444,7 +444,7 @@ describe('lo visto y el orden de la lista', () => {
 describe('cableado', () => {
   const directories = [
     'components/equipar/Directorio.vue',
-    'pages/autos-usados-uruguay/index.vue',
+    'components/cars/Directory.vue',
     'pages/computadoras-usadas-uruguay/index.vue',
     'pages/cortadoras-de-cesped-uruguay.vue',
     'pages/motos-usadas-uruguay/index.vue',
@@ -463,7 +463,7 @@ describe('cableado', () => {
     expect(read('components/directory/ReviewDialogs.vue')).toContain(
       ':states="review.availability?.states.value"'
     )
-    expect(read('pages/autos-usados-uruguay/index.vue')).toContain(
+    expect(read('components/cars/Directory.vue')).toContain(
       ':states="review.availability?.states.value"'
     )
   })

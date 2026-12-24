@@ -83,7 +83,7 @@ describe('los directorios leen la página igual', () => {
   it('ninguna página de directorio vuelve a recortar su cantidad de páginas a mano', () => {
     const appDir = fileURLToPath(new URL('../../', import.meta.url))
     for (const file of [
-      'pages/autos-usados-uruguay/index.vue',
+      'components/cars/Directory.vue',
       'pages/motos-usadas-uruguay/index.vue',
       'pages/alquileres-uruguay.vue',
       'pages/autos-chocados-y-con-deuda-uruguay.vue',

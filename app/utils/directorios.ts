@@ -141,7 +141,10 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     icon: 'mdi-car-outline',
     unidad: 'avisos',
     fuente: 'relevado',
-    tambien: Object.freeze([{ to: '/oportunidades-autos-usados-uruguay', label: 'Oportunidades' }]),
+    tambien: Object.freeze([
+      { to: '/autos-0km-uruguay', label: 'Autos 0 km' },
+      { to: '/oportunidades-autos-usados-uruguay', label: 'Oportunidades' },
+    ]),
     analisis: Object.freeze([
       '/mercado-de-autos-usados-uruguay',
       '/evolucion-precio-autos-usados-uruguay',

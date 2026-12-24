@@ -68,7 +68,7 @@ const privateRoutes = [
 ]
 const keys = (value: string) => new Set(value.split(' '))
 const carFilters = keys(
-  'q brand model yearMin yearMax kmMax l100Max priceMin priceMax fuel transmission body doors color department seller source priceDrop opportunity noRisk dealerBelow sinceDays sort page tier category measured'
+  'estado q brand model yearMin yearMax kmMax l100Max priceMin priceMax fuel transmission body doors color department seller source priceDrop opportunity noRisk dealerBelow sinceDays sort page tier category measured'
 )
 const rentalFilters = keys(
   'availability q department departamento neighborhood neighborhoods type types source bedrooms bedroomsExact bathrooms areaMin areaMax currency priceMin priceMax monthlyMax expensesMax multi pets parking furnished garantia guarantees comodidades amenities gc withExpenses dueno owner agency servicios sedes radio radioKm sort page perPage view'
@@ -86,6 +86,7 @@ const partsFilters = keys(
 const queryKeys: Record<string, Set<string>> = {
   '/': keys('from to amount dir house canal dep'),
   '/autos-usados-uruguay': carFilters,
+  '/autos-0km-uruguay': carFilters,
   '/oportunidades-autos-usados-uruguay': carFilters,
   '/autos-chocados-y-con-deuda-uruguay': carFilters,
   '/autos-usados-uruguay/comparar': keys('autos'),

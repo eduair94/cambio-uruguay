@@ -99,6 +99,7 @@ const TRANSLATED_ADVERTS_DISALLOW = [
 // perdería su tarjeta. Alquileres queda afuera porque su `?page=N` es indexable.
 const TRANSLATED_FILTERS_DISALLOW = [
   '/*/autos-usados-uruguay?',
+  '/*/autos-0km-uruguay?',
   '/*/venta-viviendas-uruguay?',
   '/*/descuentos-con-tarjeta-uruguay?',
   '/*/cuanto-vale-mi-auto-uruguay?',

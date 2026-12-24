@@ -12,7 +12,7 @@ const ROOT = join(__dirname, '..', '..')
 const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8')
 
 const PAGES = [
-  'pages/autos-usados-uruguay/index.vue',
+  'components/cars/Directory.vue',
   'pages/oportunidades-autos-usados-uruguay.vue',
   'pages/autos-chocados-y-con-deuda-uruguay.vue',
 ]

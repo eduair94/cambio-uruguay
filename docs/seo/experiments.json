@@ -5710,6 +5710,21 @@
       "hypothesis": "Página nueva que parte de cero: la lista de videojuegos hechos en Uruguay con género, plataforma, precio en pesos y reseñas. Lo que hoy contesta esas búsquedas son notas de prensa con cinco títulos y la web de cada estudio. Cinco clics o más en los 28 días archivados es que mejoró."
     },
     {
+      "id": "autos-0km-directorio-nuevo",
+      "shippedOn": "2026-12-23",
+      "routes": [
+        "/autos-0km-uruguay"
+      ],
+      "queries": [
+        "autos 0km uruguay",
+        "autos 0 km precios uruguay",
+        "autos nuevos uruguay precios",
+        "auto 0km mas barato uruguay",
+        "precios de autos 0km"
+      ],
+      "hypothesis": "Página nueva que parte de cero: los avisos 0 km con filtros y una tabla que dice, modelo por modelo, desde cuánto sale nuevo y cuánto se pide por el usado de pocos años. Las listas que hoy contestan esas búsquedas son de cada marca o no comparan con el usado. Diez clics o más en los 28 días archivados es que mejoró."
+    },
+    {
       "id": "alquiler-contratos-firmados-ine-por-barrio",
       "shippedOn": "2026-12-23",
       "routes": [

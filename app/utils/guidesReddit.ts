@@ -1752,6 +1752,7 @@ export const redditGuides: readonly Guide[] = [
       },
     ],
     related: [
+      { label: 'Autos 0 km: precio por modelo contra el usado', to: '/autos-0km-uruguay' },
       { label: 'Crédito prendario', to: '/guias/credito-prendario-auto-uruguay' },
       { label: 'Cuánto cuesta tener un auto', to: '/guias/costos-de-tener-auto-uruguay' },
       { label: 'Cómo transferir un auto', to: '/guias/transferir-un-auto-uruguay' },

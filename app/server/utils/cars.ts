@@ -15,6 +15,7 @@ import {
   carSafePermalink,
   carSafePicture,
 } from '../../utils/cars'
+import { carNewPriceRow } from '../../utils/carNewPrice'
 import { carSaleSpeedRow } from '../../utils/carSaleSpeed'
 import { carPartsRow } from '../../utils/carParts'
 import { CAR_SIZES } from '../../utils/carSize'
@@ -32,6 +33,7 @@ import type {
   PublicCarMarketSnapshot,
   PublicCarModelFact,
   PublicCarModelFacts,
+  PublicCarNewCatalogMeta,
   PublicCarOpportunitySnapshot,
   PublicCarReference,
   PublicCarReportSnapshot,
@@ -92,6 +94,10 @@ const CAR_FIELDS = [
   'risks',
   'opportunity',
   'reference',
+  'condition',
+  'official',
+  'priceFrom',
+  'newPrice',
   // Las estrellas de Latin NCAP: pocas y chicas, y la tarjeta muestra la línea de seguridad.
   'safety',
   // Only the flag: the phone itself lives in `carcontacts` and is served by /api/cars/contact/[key].
@@ -410,6 +416,14 @@ export function publicCarRow(row: Record<string, any>): PublicCarListing {
         }
       : null,
     reference: referenceOf(row.reference),
+    ...(row.condition === 'new'
+      ? {
+          condition: 'new' as const,
+          official: row.official === true,
+          priceFrom: row.priceFrom === true,
+        }
+      : {}),
+    newPrice: carNewPriceRow(row.newPrice),
     specs: specsOf(row.specs),
     dimensions: dimensionsOf(row.dimensions),
     size: sizeOf(row.size),
@@ -434,6 +448,26 @@ export async function loadCarCatalogMeta(): Promise<PublicCarCatalogMeta | null>
   const meta = doc?.meta
   if (!meta || meta.key !== 'uy-cars') return null
   metaCache = { meta, expires: Date.now() + 60_000 }
+  return meta
+}
+
+let newMetaCache: { expires: number; meta: PublicCarNewCatalogMeta | null } | null = null
+/** Los 0 km publicados (classes/autos/newStore.ts); null hasta la primera corrida de su lectura. */
+export async function loadCarNewCatalogMeta(): Promise<PublicCarNewCatalogMeta | null> {
+  if (newMetaCache && newMetaCache.expires > Date.now()) return newMetaCache.meta
+  await connectDb()
+  const doc = await CarCatalogMetaModel.findOne({ key: 'uy-cars-new' })
+    .select({ _id: 0, meta: 1 })
+    .maxTimeMS(5_000)
+    .lean()
+  const found = doc?.meta
+  // Un catálogo que nadie renovó en `freshDays` no tiene ningún aviso vigente: es como no tenerlo.
+  const meta =
+    found?.key === 'uy-cars-new' &&
+    Date.now() - Date.parse(found.generatedAt) < found.freshDays * 86_400_000
+      ? found
+      : null
+  newMetaCache = { meta, expires: Date.now() + 60_000 }
   return meta
 }
 

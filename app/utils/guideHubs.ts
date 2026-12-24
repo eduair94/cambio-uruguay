@@ -969,6 +969,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/autos-usados-uruguay',
       },
       {
+        label: 'Autos 0 km',
+        description: 'Precios de autos nuevos por modelo, y cuánto menos se pide por el usado.',
+        to: '/autos-0km-uruguay',
+      },
+      {
         label: 'Repuestos de autos',
         description:
           'Piezas usadas y nuevas y autos por partes, por marca, modelo y año, con lo que se pide.',

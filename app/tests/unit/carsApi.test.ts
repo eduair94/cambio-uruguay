@@ -3,6 +3,7 @@ import { installNitroGlobals } from './helpers/nitro'
 
 const connectDb = vi.fn()
 const loadCarCatalogMeta = vi.fn()
+const loadCarNewCatalogMeta = vi.fn().mockResolvedValue(null)
 const loadCarOpportunities = vi.fn()
 const loadCarMarket = vi.fn()
 const loadCarModelInfo = vi.fn().mockResolvedValue(null)
@@ -14,6 +15,9 @@ const findOneLean = vi.fn()
 const findLean = vi.fn()
 const countDocuments = vi.fn()
 const aggregate = vi.fn()
+const findNewLean = vi.fn()
+const countNew = vi.fn()
+const aggregateNew = vi.fn()
 const chain = (lean: () => unknown) => {
   const query: Record<string, unknown> = {}
   for (const name of ['select', 'sort', 'skip', 'limit', 'maxTimeMS']) query[name] = () => query
@@ -24,6 +28,7 @@ vi.mock('../../server/utils/db', () => ({ connectDb }))
 vi.mock('../../server/utils/cars', async importOriginal => ({
   ...(await importOriginal<typeof import('../../server/utils/cars')>()),
   loadCarCatalogMeta,
+  loadCarNewCatalogMeta,
   loadCarOpportunities,
   loadCarMarket,
   loadCarCare,
@@ -40,6 +45,13 @@ vi.mock('../../server/models/CarCatalog', () => ({
     find: () => chain(findLean),
     countDocuments: () => ({ maxTimeMS: countDocuments }),
     aggregate: (pipeline: unknown) => ({ option: () => aggregate(pipeline) }),
+  },
+  // El catálogo aparte de los 0 km: con sus propias funciones, para ver quién lo lee.
+  CarNewCatalogModel: {
+    collection: { name: 'carnewcatalog' },
+    find: () => chain(findNewLean),
+    countDocuments: () => ({ maxTimeMS: countNew }),
+    aggregate: (pipeline: unknown) => ({ option: () => aggregateNew(pipeline) }),
   },
 }))
 const { getRouterParam, getQuery } = installNitroGlobals()
@@ -257,6 +269,10 @@ describe('used-car APIs', () => {
     findLean.mockResolvedValue([row])
     countDocuments.mockResolvedValue(1)
     aggregate.mockResolvedValue([])
+    findNewLean.mockResolvedValue([{ ...row, key: 'ml-nuevo', condition: 'new', km: 0 }])
+    countNew.mockResolvedValue(3)
+    aggregateNew.mockResolvedValue([])
+    loadCarNewCatalogMeta.mockResolvedValue(null)
     getQuery.mockReturnValue({})
   })
 
@@ -274,9 +290,57 @@ describe('used-car APIs', () => {
       const stages = (pipeline as Array<Record<string, unknown>>).map(
         stage => Object.keys(stage)[0]
       )
-      expect(stages).toEqual(['$match', '$group', '$match', '$sort', '$limit'])
+      expect(stages).toEqual(['$match', '$group', '$match'])
       expect(pipeline[2]).toEqual({ $match: { _id: { $nin: [null, ''] } } })
     }
+  })
+  it('una faceta trae las opciones con más avisos, hasta su tope', async () => {
+    aggregate.mockResolvedValue(
+      Array.from({ length: 30 }, (_, index) => ({ _id: `o${index}`, name: 'x', count: index }))
+    )
+    const page = (await listHandler({} as never)) as {
+      facets: { departments: Array<{ slug: string; count: number }> }
+    }
+    expect(page.facets.departments).toHaveLength(19)
+    expect(page.facets.departments[0]).toMatchObject({ slug: 'o29', count: 29 })
+  })
+  it('sin pedir 0 km no lee su catálogo, y dice cuántos hay para sumar', async () => {
+    loadCarNewCatalogMeta.mockResolvedValue({ listings: 3, lastReadAt: 'ayer', models: ['x'] })
+    const page = await listHandler({} as never)
+    expect(page).toMatchObject({ total: 1, newCars: { listings: 3, lastReadAt: 'ayer' } })
+    expect(JSON.stringify(page)).not.toContain('models":["x"]')
+    for (const read of [findNewLean, countNew, aggregateNew]) expect(read).not.toHaveBeenCalled()
+  })
+  it('con los 0 km caídos los usados salen igual', async () => {
+    loadCarNewCatalogMeta.mockRejectedValue(new Error('db'))
+    expect(await listHandler({} as never)).toMatchObject({ total: 1, newCars: null })
+  })
+  it('estado=0km lee sólo el catálogo de los 0 km', async () => {
+    getQuery.mockReturnValue({ estado: '0km' })
+    const page = await listHandler({} as never)
+    expect(page).toMatchObject({ total: 3, items: [{ condition: 'new', km: 0 }] })
+    for (const read of [findLean, countDocuments, aggregate]) expect(read).not.toHaveBeenCalled()
+  })
+  it('estado=todos suma los dos y pagina sobre la mezcla ordenada', async () => {
+    getQuery.mockReturnValue({ estado: 'todos', page: '3', sort: 'price_asc' })
+    aggregate.mockImplementation(pipeline =>
+      Promise.resolve(JSON.stringify(pipeline).includes('$unionWith') ? [row] : [])
+    )
+    expect(await listHandler({} as never)).toMatchObject({ total: 4, page: 3 })
+    const pipeline = aggregate.mock.calls
+      .map(([stages]) => stages as Array<Record<string, any>>)
+      .find(stages => stages.some(stage => stage.$unionWith))!
+    const union = pipeline.find(stage => stage.$unionWith)!.$unionWith
+    // Cada lado trae hasta el final de esta página, no el catálogo entero.
+    expect(union.coll).toBe('carnewcatalog')
+    expect(union.pipeline).toContainEqual({ $limit: 72 })
+    expect(pipeline).toContainEqual({ $limit: 72 })
+    expect(pipeline.slice(-3).map(stage => Object.keys(stage)[0])).toEqual([
+      '$sort',
+      '$skip',
+      '$limit',
+    ])
+    expect(pipeline.at(-2)).toEqual({ $skip: 48 })
   })
   it('con los híbridos filtrados cuenta qué declaran de seguro, y sin ese dato la lista sale igual', async () => {
     const insuranceFuel = { hibrido: { factor: 1, adverts: 18, sellers: 8 } }

@@ -3,8 +3,15 @@
     <template #default="{ item: car }">
       <!-- El teléfono, con un clic, sin pasar por el portal. `:key`: al pasar de aviso no queda el
            número revelado del anterior. -->
-      <CarsSellerPhone :key="`phone-${car.key}`" :car="car" heading-tag="h3" />
+      <CarsSellerPhone
+        v-if="car.condition !== 'new'"
+        :key="`phone-${car.key}`"
+        :car="car"
+        heading-tag="h3"
+      />
+      <CarsNewPrice v-if="car.newPrice" :car="car" :price="car.newPrice" />
       <CarsMonthlyCost
+        v-if="car.condition !== 'new'"
         :key="car.key"
         :car="car"
         :preference="costs"
@@ -16,6 +23,7 @@
       <CarsSafety :safety="car.safety" />
       <CarsParts :key="`parts-${car.key}`" :car="car" />
       <CarsPartsForSale
+        v-if="car.condition !== 'new'"
         :key="`parts-sale-${car.key}`"
         :brand-slug="car.brandSlug"
         :model-slug="car.marketSlug"
@@ -89,7 +97,8 @@ let controller: AbortController | null = null
 async function loadFicha(listing: PublicCarListing) {
   // Pasar rápido de aviso cancela el pedido del anterior, que ya no se va a ver.
   controller?.abort()
-  if (fichas.has(listing.key)) {
+  // Un 0 km no tiene ficha: lo que hay ya vino con la lista.
+  if (listing.condition === 'new' || fichas.has(listing.key)) {
     loading.value = false
     return
   }
@@ -121,6 +130,8 @@ onBeforeUnmount(() => controller?.abort())
 const fichaOf = (car: PublicCarListing) => fichas.get(car.key) ?? null
 
 function priceNote(car: PublicCarListing) {
+  if (car.priceFrom)
+    return 'Precio «desde» de la marca: puede cambiar con la versión, el color y la forma de pago.'
   const listed = carListedPriceNote(car)
   if (listed) return listed
   if (car.priceDrop)
@@ -160,14 +171,14 @@ function model(car: PublicCarListing): QuickViewModel {
   return {
     title: car.title,
     pictures: gallery?.length ? gallery : car.picture ? [car.picture] : [],
-    price: formatCarPrice(car),
+    price: `${car.priceFrom ? 'Desde ' : ''}${formatCarPrice(car)}`,
     cardPrice: cardPriceOf(car),
     priceNote: priceNote(car),
     compare: compare(car),
     notices: notices(car),
     facts: quickFacts([
       ['Año', car.year],
-      ['Kilómetros', formatCarKm(car.km)],
+      ['Kilómetros', car.condition === 'new' ? '0 km' : formatCarKm(car.km)],
       ['Caja', car.transmission && CAR_TRANSMISSION_LABELS[car.transmission]],
       ['Combustible', car.fuel && CAR_FUEL_LABELS[car.fuel]],
       ['Carrocería', formatCarBody(car.body)],
@@ -180,7 +191,7 @@ function model(car: PublicCarListing): QuickViewModel {
           .join(' · '),
       ],
     ]),
-    detailTo: localePath(carPath(car.key)),
+    detailTo: car.condition === 'new' ? null : localePath(carPath(car.key)),
     externalHref: car.permalink || null,
     externalLabel: `Ver en ${car.sourceName}`,
     downloadName: slugifyText(`${car.brand} ${car.model} ${car.year}`),

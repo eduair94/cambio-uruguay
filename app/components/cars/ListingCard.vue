@@ -6,7 +6,8 @@
   >
     <!-- Con `quickView`, tocar la foto abre la vista rápida (comp aprobado el 2026-12-02). -->
     <DirectoryCardPhoto
-      :to="localePath(carPath(car.key))"
+      :to="cardTo"
+      :href="cardHref"
       :title="car.title"
       :quick-view="quickView"
       class="car-card__photo cu-listing-card__photo"
@@ -33,9 +34,16 @@
       <!-- `lead`: el dato que manda en esa lista; ocupa el lugar de la etiqueta «N % bajo la mediana». -->
       <slot name="lead" />
       <div
-        v-if="(car.opportunity && !$slots.lead) || car.priceDrop || car.flags.length"
+        v-if="isNew || (car.opportunity && !$slots.lead) || car.priceDrop || car.flags.length"
         class="cu-listing-card__badges"
       >
+        <span
+          v-if="isNew"
+          class="car-badge cu-listing-card__tag car-badge--new"
+          data-testid="car-new-badge"
+        >
+          {{ car.official ? '0 km · tienda oficial' : '0 km' }}
+        </span>
         <span
           v-if="car.opportunity && !$slots.lead"
           class="car-badge cu-listing-card__tag car-badge--deal"
@@ -61,7 +69,8 @@
            ahí (9/12/2026); Ctrl, Cmd o el botón del medio siguen yendo a la ficha. -->
       <h3 class="car-card__title cu-listing-card__title">
         <DirectoryQuickLink
-          :to="localePath(carPath(car.key))"
+          :to="cardTo"
+          :href="cardHref"
           :quick-view="quickView"
           class="cu-stretched-link"
           data-testid="car-card-title"
@@ -70,13 +79,23 @@
         >
       </h3>
       <p class="cu-listing-card__price">
-        {{ formatCarPrice(car) }}
+        <span v-if="car.priceFrom" class="car-card__from">Desde </span>{{ formatCarPrice(car) }}
         <span v-if="car.priceConverted" class="text-caption text-medium-emphasis">
           (≈ {{ formatCarUsd(car.priceUsd) }})
         </span>
         <span v-if="car.currencyInferred" class="text-caption text-medium-emphasis">
           (moneda estimada)
         </span>
+      </p>
+      <!-- Contra el mismo modelo 0 km (utils/carNewPrice.ts): pegado al precio, que es donde se decide. -->
+      <p
+        v-if="car.newPrice"
+        class="car-card__new"
+        :class="`car-card__new--${carNewPriceTone(car.newPrice)}`"
+        data-testid="car-new-price"
+      >
+        <b>{{ carNewPriceLabel(car.newPrice) }}</b>
+        <span class="car-card__new-from">({{ carNewPriceAmount(car.newPrice) }})</span>
       </p>
       <p v-if="listedNote" class="car-card__listed" data-testid="car-listed-price">
         {{ listedNote }}
@@ -142,10 +161,11 @@
       <p class="car-card__source cu-listing-card__meta cu-listing-card__source">
         {{ car.sourceName }}<template v-if="car.hasContact"> · con teléfono</template>
       </p>
-      <CarsCompareLink :car-key="car.key" />
+      <!-- El comparador, la ficha y el costo leen el catálogo de usados. -->
+      <CarsCompareLink v-if="!isNew" :car-key="car.key" />
     </div>
     <CarsMonthlyCost
-      v-if="car.ownership"
+      v-if="car.ownership && !isNew"
       :car="car"
       :preference="costs"
       :adjustable="adjustCosts"
@@ -178,6 +198,7 @@ import {
 } from '~/utils/cars'
 import { CAR_COST_DEFAULT, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
+import { carNewPriceAmount, carNewPriceLabel, carNewPriceTone } from '~/utils/carNewPrice'
 import { safetyCardLabel, safetyCardLine } from '~/utils/carSafety'
 
 const props = withDefaults(
@@ -207,10 +228,15 @@ const fuelEconomySource = computed(() =>
   carFuelEconomySource(props.car.fuelEconomy, economyUnit.value)
 )
 const localePath = useLocalePath()
+/** Un 0 km no tiene ficha propia: la tarjeta lleva al aviso original. */
+const isNew = computed(() => props.car.condition === 'new')
+const cardTo = computed(() => (isNew.value ? null : localePath(carPath(props.car.key))))
+const cardHref = computed(() => (isNew.value ? props.car.permalink : null))
 const facts = computed(() =>
   [
     String(props.car.year),
-    formatCarKm(props.car.km),
+    // «0 km» ya está en la etiqueta.
+    isNew.value ? null : formatCarKm(props.car.km),
     formatCarBody(props.car.body),
     props.car.transmission && CAR_TRANSMISSION_LABELS[props.car.transmission],
     props.car.fuel && CAR_FUEL_LABELS[props.car.fuel],
@@ -261,6 +287,33 @@ const place = computed(() =>
 }
 .car-badge--deal {
   color: var(--cu-success-ink);
+}
+.car-badge--new {
+  color: var(--cu-primary-ink);
+}
+.car-card__from {
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+/* La diferencia con un 0 km: el porcentaje no se parte; contra qué precio puede bajar de renglón. */
+.car-card__new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.car-card__new--less b {
+  color: var(--cu-success-ink);
+}
+.car-card__new--more b {
+  color: var(--cu-warning-ink);
+}
+.car-card__new-from {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .car-card__kml {
   display: flex;

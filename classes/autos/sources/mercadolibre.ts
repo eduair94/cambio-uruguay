@@ -12,6 +12,10 @@ import type { CarHarvestGap, CarHarvestResult, RawCarListing } from "../types";
 
 export const ML_CARS_CATEGORY = "MLU1744";
 export const ML_USED_CONDITION = "2230581";
+/** «Nuevo»: the 0 km adverts of the same category, with the same brand and model ids. */
+export const ML_NEW_CONDITION = "2230284";
+export type CarCondition = "used" | "new";
+const CONDITION_ID: Readonly<Record<CarCondition, string>> = { used: ML_USED_CONDITION, new: ML_NEW_CONDITION };
 export const ML_PAGE_SIZE = 20;
 export const ML_OFFSET_CEILING = 4_000;
 const PARTITION_KEYS = ["ITEM_CONDITION", "BRAND", "MODEL", "VEHICLE_YEAR"];
@@ -27,10 +31,12 @@ export interface MLCarPage {
 export interface MLCarCard {
   metadata?: { id?: string; category_id?: string; url_params?: string; is_pad?: string };
   pictures?: { quantity?: unknown };
+  /** "TIENDA OFICIAL 0 KM": the brand's own store, only on new cars. */
+  float_highlight_generic?: { highlight?: { text?: string } };
   components?: Array<{
     type?: string;
     title?: { text?: string };
-    price?: { current_price?: { value?: number; currency?: string } };
+    price?: { current_price?: { value?: number; currency?: string }; prefix?: { text?: string } };
     labels?: { labels?: Array<{ text?: string }> };
     location?: { text?: string };
   }>;
@@ -83,18 +89,40 @@ export interface CardContext {
   model: string;
   observedAt: string;
   maxYear: number;
+  /** Which adverts this sweep asked for; the other condition is rejected. Used when absent. */
+  condition?: CarCondition;
+}
+
+/** More than this and a "new" car has been driven: demo units and mislabelled used cars. */
+const NEW_CAR_MAX_KM = 200;
+/** A 0 km car is this year's, next year's or the leftover stock of the last one. */
+const NEW_CAR_MAX_AGE = 2;
+
+/**
+ * The advert's data travels in `url_params`. A brand's official store (only on new cars) wraps it in
+ * the address of its own page: `?url=https://…/vpp/MLU-…?title=…&condition=Nuevo`. The carousel above
+ * the results wraps it too but shows other models, and only the results say `is_pad: "false"`.
+ */
+function cardParams(card: MLCarCard): { params: URLSearchParams; store: boolean } {
+  const params = new URLSearchParams(String(card.metadata?.url_params || "").replace(/^\?/, ""));
+  const wrapped = params.get("url");
+  if (params.has("title") || !wrapped || card.metadata?.is_pad !== "false") return { params, store: false };
+  return { params: new URLSearchParams(wrapped.slice(wrapped.indexOf("?") + 1)), store: true };
 }
 
 export function toRawCar(card: MLCarCard, context: CardContext): RawCarListing | null {
   const id = String(card.metadata?.id || "");
   if (!/^MLU\d{6,14}$/.test(id) || card.metadata?.category_id !== ML_CARS_CATEGORY || card.metadata?.is_pad === "true") return null;
-  const query = String(card.metadata?.url_params || "");
-  if (!query) return null;
-  const params = new URLSearchParams(query.replace(/^\?/, ""));
+  const { params, store } = cardParams(card);
   const condition = params.get("condition");
-  if (condition && fold(condition) !== "usado") return null;
+  const wantsNew = context.condition === "new";
+  // A used sweep tolerates a card that does not say its condition; a new one does not: a used car
+  // shown as 0 km is the one mistake that list cannot make.
+  if (condition ? fold(condition) !== (wantsNew ? "nuevo" : "usado") : wantsNew) return null;
   const part = (type: string) => card.components?.find(component => component.type === type);
-  const title = String(params.get("title") || part("title")?.title?.text || "").replace(/\s+/g, " ").trim();
+  // A store's own title is only «Jetour X50»; the version is in the text of the card.
+  const shown = part("title")?.title?.text;
+  const title = String((store && shown) || params.get("title") || shown || "").replace(/\s+/g, " ").trim();
   const price = Number(part("price")?.price?.current_price?.value ?? params.get("price"));
   const currency = String(part("price")?.price?.current_price?.currency || params.get("currency_id") || "").toUpperCase();
   const permalink = String(params.get("permalink") || "");
@@ -106,6 +134,8 @@ export function toRawCar(card: MLCarCard, context: CardContext): RawCarListing |
     .filter(Boolean);
   const kmLabel = labels.find(label => /\bkm\b/i.test(label));
   const labelKm = kmLabel ? Number(kmLabel.replace(/[^\d]/g, "")) : NaN;
+  const km = primary.km ?? (Number.isFinite(labelKm) ? labelKm : null);
+  if (wantsNew && ((km ?? 0) > NEW_CAR_MAX_KM || primary.year < context.maxYear - NEW_CAR_MAX_AGE)) return null;
   const location = parseCarLocation(part("location")?.location?.text || params.get("location") || "");
   const sellerId = params.get("seller_id") || "";
   const picture = (params.get("picture") || params.get("thumbnail") || "").replace(/^http:\/\//, "https://");
@@ -124,7 +154,7 @@ export function toRawCar(card: MLCarCard, context: CardContext): RawCarListing |
     model: context.model,
     title: title.slice(0, 200),
     year: primary.year,
-    km: primary.km ?? (Number.isFinite(labelKm) ? labelKm : null),
+    km: wantsNew ? 0 : km,
     price,
     currency,
     transmission,
@@ -137,6 +167,12 @@ export function toRawCar(card: MLCarCard, context: CardContext): RawCarListing |
     pictureCount: count(card.pictures?.quantity),
     permalink,
     observedAt: context.observedAt,
+    ...(wantsNew
+      ? {
+        official: /tienda oficial/i.test(card.float_highlight_generic?.highlight?.text || ""),
+        priceFrom: /^desde$/i.test((part("price")?.price?.prefix?.text || "").trim()),
+      }
+      : {}),
   };
 }
 
@@ -187,6 +223,8 @@ export const CAR_HARVEST_RETRY = {
 } as const;
 
 export interface CarHarvestOptions {
+  /** Used adverts unless said otherwise. */
+  condition?: CarCondition;
   mode: "full" | "fast";
   maxRequests: number;
   maxDurationMs: number;
@@ -209,7 +247,9 @@ export async function harvestMercadoLibreCars(options: CarHarvestOptions): Promi
   const startedAt = clock().toISOString();
   const started = Date.now();
   const maxYear = new Date(startedAt).getUTCFullYear() + 1;
-  const base: Record<string, string> = options.mode === "fast" ? { since: "today" } : {};
+  const condition = options.condition ?? "used";
+  const conditionFilter = { ITEM_CONDITION: CONDITION_ID[condition] };
+  const base: Record<string, string> = { ...conditionFilter, ...(options.mode === "fast" ? { since: "today" } : {}) };
   const listings = new Map<string, RawCarListing>();
   const vocabularies = new Map<string, Set<string>>();
   const failedBrands = new Set<string>();
@@ -272,7 +312,7 @@ export async function harvestMercadoLibreCars(options: CarHarvestOptions): Promi
         if (streak >= CAR_HARVEST_RETRY.failureStreak) startCooldown();
         continue;
       }
-      if (!pageMatches(page, filters, offset)) {
+      if (!pageMatches(page, { ...conditionFilter, ...filters }, offset)) {
         // A reset offset or a dropped filter is this page's problem, not a bridge outage.
         reason = "página desfasada";
         continue;
@@ -290,7 +330,7 @@ export async function harvestMercadoLibreCars(options: CarHarvestOptions): Promi
     const observedAt = clock().toISOString();
     const cards = collectPolycards(page.components ?? page) as unknown as MLCarCard[];
     for (const card of cards) {
-      const raw = toRawCar(card, { brandId: brand.id, brand: brand.name, modelId: model.id, model: model.name, observedAt, maxYear });
+      const raw = toRawCar(card, { brandId: brand.id, brand: brand.name, modelId: model.id, model: model.name, observedAt, maxYear, condition });
       if (!raw) {
         rejectedCards++;
         continue;

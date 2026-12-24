@@ -14,7 +14,15 @@ const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8')
 /** Cada página `wide` y dónde vive lo que marca `cu-listing` (la página o un componente suyo). */
 const WIDE: Record<string, readonly string[]> = {
   'pages/alquileres-uruguay.vue': ['pages/alquileres-uruguay.vue'],
-  'pages/autos-usados-uruguay/index.vue': ['components/cars/SidebarLayout.vue'],
+  'pages/autos-usados-uruguay/index.vue': [
+    'components/cars/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
+  // Los 0 km (23/12/2026): el mismo buscador, en su página.
+  'pages/autos-0km-uruguay.vue': [
+    'components/cars/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
   'pages/oportunidades-autos-usados-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   'pages/autos-chocados-y-con-deuda-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   // Motos tomó la forma de autos el 23/11/2026: la misma columna de filtros + grilla.

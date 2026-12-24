@@ -47,6 +47,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-23',
     kind: 'nuevo',
+    title: 'Autos 0 km, y cuánto te ahorrás con uno usado',
+    body: 'Hay un listado de autos 0 km con sus precios, solo o junto con los usados. Y cada auto usado dice cuánto menos pide que el mismo modelo 0 km.',
+    to: '/autos-0km-uruguay',
+  },
+  {
+    date: '2026-12-23',
+    kind: 'nuevo',
     title: 'Juegos hechos por uruguayos',
     body: 'Los videojuegos de estudios y desarrolladores de Uruguay en una sola lista: la portada, dónde se juegan, cuánto salen en pesos y qué dicen quienes los jugaron. Los filtrás por género, plataforma y precio.',
     to: '/juegos-hechos-en-uruguay',

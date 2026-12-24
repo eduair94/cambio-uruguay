@@ -43,6 +43,7 @@ describe('normalizeCarsQuery', () => {
       page: '2',
     })
     expect(query).toEqual({
+      estado: '',
       q: 'onix lt',
       brand: 'chevrolet',
       model: 'chevrolet-onix',

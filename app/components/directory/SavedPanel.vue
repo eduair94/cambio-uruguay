@@ -49,7 +49,10 @@
               <template v-if="compare" #start>
                 <VCheckboxBtn
                   :model-value="selected.includes(item.key)"
-                  :disabled="!selected.includes(item.key) && selected.length >= compare.limit"
+                  :disabled="
+                    !comparable(item) ||
+                    (!selected.includes(item.key) && selected.length >= compare.limit)
+                  "
                   :aria-label="t('compareOne', { title: item.title })"
                   density="comfortable"
                   @update:model-value="toggle(item.key)"
@@ -125,6 +128,8 @@ const items = computed<readonly ListingMark[]>(() =>
   unavailableLast(props.marks.items.value, props.states)
 )
 const stateOf = (item: ListingMark) => facebookStateOfMark(item, props.states)
+/** En un catálogo con ficha, un guardado que lleva al aviso original (un auto 0 km) no se compara. */
+const comparable = (item: ListingMark) => !(props.itemTo && item.href)
 
 const { t } = useI18n({
   useScope: 'local',
@@ -187,11 +192,16 @@ watch(
     ] as const,
   ([open], previous) => {
     if (open && !previous?.[0]) handPicked.clear()
-    selected.value = compareSelection(items.value, props.states, selected.value, {
-      open,
-      limit: props.compare?.limit ?? 0,
-      handPicked,
-    })
+    selected.value = compareSelection(
+      items.value.filter(comparable),
+      props.states,
+      selected.value,
+      {
+        open,
+        limit: props.compare?.limit ?? 0,
+        handPicked,
+      }
+    )
   },
   { immediate: true }
 )

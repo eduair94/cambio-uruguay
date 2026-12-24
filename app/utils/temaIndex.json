@@ -851,6 +851,10 @@
           "label": "Autos usados"
         },
         {
+          "to": "/autos-0km-uruguay",
+          "label": "Autos 0 km"
+        },
+        {
           "to": "/repuestos-de-autos-uruguay",
           "label": "Repuestos de autos"
         },

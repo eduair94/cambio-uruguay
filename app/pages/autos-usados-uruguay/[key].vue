@@ -79,6 +79,10 @@
               {{ formatCarPrice({ price: car.priceDrop.from, currency: car.priceDrop.currency }) }}
               el {{ formatCarDate(car.priceDrop.since) }}.
             </p>
+            <p v-if="car.newPrice" class="car-page__price-note" data-testid="car-hero-new-price">
+              <strong>{{ carNewPriceLabel(car.newPrice) }}</strong>
+              ({{ carNewPriceAmount(car.newPrice) }})
+            </p>
             <div v-if="verdict" class="car-page__verdict" data-testid="car-hero-verdict">
               <CarsVerdictBadge :verdict="verdict.verdict" />
               <p class="car-page__verdict-text">
@@ -183,9 +187,10 @@
             <!-- Al lado del precio, lo que ayuda a decidir si esperar: los iguales más baratos, cuánto
                  tarda en venderse y el historial, éste con un solo título (2026-12-12). -->
             <div
-              v-if="rivals || car.saleSpeed || data.priceHistory"
+              v-if="car.newPrice || rivals || car.saleSpeed || data.priceHistory"
               :class="data.insight ? 'car-page__side' : 'car-page__pair car-page__group'"
             >
+              <CarsNewPrice v-if="car.newPrice" :car="car" :price="car.newPrice" />
               <CarsRivals v-if="rivals" id="iguales" :rivals="rivals" :car="car" />
               <CarsSaleSpeed v-if="car.saleSpeed" :speed="car.saleSpeed" />
               <PriceHistoryBlock
@@ -484,6 +489,7 @@ import { CAR_COST_DEFAULT } from '~/utils/carOwnership'
 import { carElectricText, carRecallsFor } from '~/utils/carCare'
 import { CAR_RISKS_PATH, CAR_RISK_GUIDE, CAR_RISK_ICONS } from '~/utils/carsRisk'
 import { carConsumptionFigure } from '~/utils/carConsumption'
+import { carNewPriceAmount, carNewPriceLabel } from '~/utils/carNewPrice'
 import {
   CAR_CONSUMPTION_FACT,
   carKeyFacts,
@@ -720,7 +726,14 @@ const notices = computed(() => {
 const hasPriceSection = computed(() => {
   const d = data.value
   const value = car.value
-  return Boolean(d?.insight || d?.cohort || d?.priceHistory || value?.reference || value?.saleSpeed)
+  return Boolean(
+    d?.insight ||
+    d?.cohort ||
+    d?.priceHistory ||
+    value?.reference ||
+    value?.saleSpeed ||
+    value?.newPrice
+  )
 })
 /** El costo por mes con la misma cuenta con la que abre «Costos» (components/cars/OwnershipCosts.vue). */
 const monthlyCost = computed(() => {

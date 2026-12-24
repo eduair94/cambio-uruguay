@@ -357,7 +357,7 @@ describe('dónde va a estar el auto', () => {
 
   it('los filtros del directorio no borran la zona', () => {
     const source = readFileSync(
-      join(__dirname, '..', '..', 'pages', 'autos-usados-uruguay', 'index.vue'),
+      join(__dirname, '..', '..', 'components', 'cars', 'Directory.vue'),
       'utf8'
     )
     expect(source).toMatch(/const zone = costPreference\.value\?\.zone/)

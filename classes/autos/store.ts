@@ -122,7 +122,7 @@ const listingsCollection = () => appConnection().collection(CarListingModel.coll
  * consulta nativa —como currency-autos-detail, que arranca leyendo los avisos guardados— se caía en
  * su primera corrida en el VPS. Esperar la conexión acá lo arregla para todos los que vengan.
  */
-async function nativeReady(): Promise<void> {
+export async function nativeReady(): Promise<void> {
   // Escrito contra la forma, no contra el tipo: los tests cambian `appConnection` por un doble que
   // sólo tiene `collection`, y esperar la conexión no puede ser motivo para que fallen.
   const connection = appConnection() as { readyState?: number; asPromise?: () => Promise<unknown> };
@@ -195,9 +195,12 @@ export async function loadSaleSpeedObservations(now: Date, usdUyu: number, days 
   return out;
 }
 
-async function upsertListings(listings: readonly RawCarListing[], details: ReadonlyMap<string, CarDetail> | null): Promise<number> {
+/** `collectionName`: la de usados, salvo que quien llama tenga la suya (los 0 km, ./newStore.ts). */
+export async function upsertListings(
+  listings: readonly RawCarListing[], details: ReadonlyMap<string, CarDetail> | null, collectionName: string = CarListingModel.collection.name,
+): Promise<number> {
   await nativeReady();
-  const collection = listingsCollection();
+  const collection = appConnection().collection(collectionName);
   await collection.createIndex({ key: 1 }, { unique: true });
   await collection.createIndex({ lastSeen: 1 });
   let upserted = 0;
@@ -459,6 +462,17 @@ export async function saveRefusal(reason: string | null, at: string): Promise<vo
   await CarHarvestMetaModel.updateOne({ key: "uy-cars-publish" }, { $set: { updatedAt: at, data: { reason, at } } }, { upsert: true });
 }
 
+/** La colección pasa a tener exactamente estas filas: reemplaza las que siguen y borra las que no. */
+export async function replaceCatalogRows(collectionName: string, rows: readonly PublicCarListing[]): Promise<void> {
+  const collection = appConnection().collection(collectionName);
+  for (let index = 0; index < rows.length; index += CHUNK) {
+    await collection.bulkWrite(rows.slice(index, index + CHUNK).map(row => ({
+      replaceOne: { filter: { key: row.key }, replacement: row, upsert: true },
+    })), { ordered: false });
+  }
+  await collection.deleteMany({ key: { $nin: rows.map(row => row.key) } });
+}
+
 export async function publishCarCatalog(rows: readonly PublicCarListing[], meta: PublicCarCatalogMeta): Promise<void> {
   if (!rows.length) throw new Error("refusing to publish an empty car catalog");
   const collection = appConnection().collection(CAR_CATALOG_COLLECTION);
@@ -477,12 +491,7 @@ export async function publishCarCatalog(rows: readonly PublicCarListing[], meta:
   // "Repuestos más fáciles de conseguir" y "Repuestos más baratos" (app/utils/cars.ts).
   await collection.createIndex({ "parts.easeRank": -1, "parts.costIndex": 1 });
   await collection.createIndex({ "parts.costIndex": 1 });
-  for (let index = 0; index < rows.length; index += CHUNK) {
-    await collection.bulkWrite(rows.slice(index, index + CHUNK).map(row => ({
-      replaceOne: { filter: { key: row.key }, replacement: row, upsert: true },
-    })), { ordered: false });
-  }
-  await collection.deleteMany({ key: { $nin: rows.map(row => row.key) } });
+  await replaceCatalogRows(CAR_CATALOG_COLLECTION, rows);
   await CarCatalogMetaModel.updateOne({ key: "uy-cars" }, { $set: { generatedAt: meta.generatedAt, meta } }, { upsert: true });
 }
 

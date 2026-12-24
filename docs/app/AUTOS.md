@@ -351,6 +351,50 @@ la entrega sin decir el contado).
 
 Los casos reales están en `tests/autos/cashPrice.test.ts`.
 
+## Autos 0 km (2026-12-23)
+
+`/autos-0km-uruguay` es el mismo buscador de los usados sobre los autos nuevos, y cada usado dice
+cuánto menos (o más) pide que el mismo modelo 0 km. El selector «Usados / 0 km / Los dos» del
+directorio suma los nuevos a la lista normal con `?estado=todos`.
+
+**De dónde salen.** `currency-autos-0km` (`sync_autos_new.ts`, 03:11 UTC) barre `MLU1744` con
+`ITEM_CONDITION` = Nuevo y guarda en la privada `carnewlistings`. Medido el 2026-12-23: 4.430 avisos,
+586 pedidos, 21 minutos. Las tarjetas de tiendas oficiales no traen año, kilómetros ni combustible en
+sus atributos y esconden el precio «desde»: se leen de los datos de la propia tarjeta (`cardParams` en
+`sources/mercadolibre.ts`).
+
+**Quién publica.** `sync_autos.ts` en cada corrida, porque ya tiene el diccionario de versiones:
+`newCars.ts` arma `carnewcatalog` (público) y la meta `uy-cars-new`, y `newPriceOf` pone `newPrice` en
+cada usado. Sobre los datos reales: 3.916 avisos publicados de 4.430, 382 modelos y 8.558 usados
+comparados, 2,7 s más por corrida.
+
+**Por qué una colección aparte.** Un 0 km en `carcatalog` entraría en las cohortes, las oportunidades,
+el informe, las series y la velocidad de venta. Sólo `app/server/utils/carsSearch.ts` lee los dos, con
+`$unionWith` y un tope por lado (cada catálogo aporta a lo sumo las filas hasta la página pedida).
+
+**Reglas del precio 0 km** (`NEW_CAR_POLICY`):
+
+- Un precio por vendedor: una concesionaria publica el mismo auto quince veces.
+- Una entrega publicada como precio no siempre lo dice. Se reconoce porque queda por debajo de la mitad
+  de la mediana de vendedores del modelo (con tres vendedores o más), o de US$ 7.000.
+- Primero la misma versión (mediana de vendedores, dos o más, o la tienda oficial). Si no hay, el «desde»
+  del modelo, y sólo si lo sostiene la tienda oficial u otro vendedor que pide hasta 15 % más.
+- Un eléctrico nunca se compara con uno a combustión del mismo nombre.
+- Sin comparación: moneda deducida, avisos marcados como financiación o precio que no coincide, y un
+  usado que pide más de 50 % arriba del 0 km (es otra versión o un precio mal cargado).
+
+**Lo que dice la interfaz.** `utils/carNewPrice.ts` tiene la única redacción: «N % menos que 0 km»,
+«Casi lo mismo» por debajo de 3 %, «N % más». Con el modelo, el precio lleva «desde». La tarjeta lo pone
+bajo el precio; la vista rápida y la ficha, en el bloque «Contra uno 0 km» (`cars/NewPrice.vue`).
+
+**Un 0 km no tiene ficha propia.** La tarjeta y los guardados llevan al aviso original, y la vista
+rápida no pide `/api/cars/ficha`. Tampoco entra al comparador, a las alertas ni al costo de tenerlo: esos
+leen el catálogo de usados. Los filtros que sólo cumple un usado (kilómetros, año, oportunidad, riesgo,
+repuestos, costo…) se ignoran con `estado=0km` (`NEW_CAR_QUERY` en `utils/cars.ts`).
+
+**La tabla de modelos** (`/api/cars/nuevos`) pone al lado del «desde» la mediana del usado de dos a
+cuatro años. Un modelo sin «desde» respaldado no aparece; sin usados suficientes, dice «Pocos avisos».
+
 ## Seguridad (Latin NCAP) (2026-12-03)
 
 El bloque «Seguridad» de la vista rápida y la ficha, y la línea de la tarjeta, muestran las estrellas

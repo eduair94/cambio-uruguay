@@ -42,6 +42,7 @@ import type {
   PublicCarListing,
   PublicCarMarketRow,
   PublicCarMarketSnapshot,
+  PublicCarNewCatalogMeta,
   PublicCarOpportunityItem,
   PublicCarOpportunitySnapshot,
   PublicCarPartsCost,
@@ -57,6 +58,8 @@ import { orderedRange } from './orderedRange'
 
 // Every export is car-prefixed: app/utils is ONE auto-import namespace (formatUsd already exists).
 export const CARS_PATH = '/autos-usados-uruguay'
+/** Los autos 0 km: el mismo buscador sobre el catálogo aparte `carnewcatalog` (docs/app/AUTOS.md). */
+export const CARS_NEW_PATH = '/autos-0km-uruguay'
 export const CAR_OPPORTUNITIES_PATH = '/oportunidades-autos-usados-uruguay'
 export const CARS_PER_PAGE = 24
 export const CAR_OPPORTUNITIES_PER_PAGE = 20
@@ -85,6 +88,17 @@ export type CarSort = (typeof CAR_SORTS)[number]
  * filtra nada. Es el único que no viaja en la URL, así que «más recientes» sí viaja.
  */
 export const CAR_DEFAULT_SORT: CarSort = 'opportunity'
+/**
+ * Qué autos trae la búsqueda. Vacío = usados, como siempre. `todos` suma los 0 km al directorio y es el
+ * único que se ve en su URL: `0km` es otra página, con su propia dirección, y sólo viaja a la API.
+ */
+export const CAR_STATES = ['0km', 'todos'] as const
+export type CarState = (typeof CAR_STATES)[number]
+/** Los órdenes que dicen algo de un 0 km: los demás salen de datos que sólo tiene un usado. */
+export const CAR_NEW_SORTS: readonly CarSort[] = ['recent', 'price_asc', 'price_desc']
+/** Las oportunidades son todas de usados: con ese orden, «los dos» no mostraría un 0 km en la primera página. */
+export const carsDefaultSort = (estado: CarState | ''): CarSort =>
+  estado ? 'recent' : CAR_DEFAULT_SORT
 /** Los filtros de sí o no: viajan como "1" en la URL. */
 export const CAR_SWITCHES = ['priceDrop', 'opportunity', 'noRisk', 'dealerBelow'] as const
 export const CAR_DEALER_BELOW_LABEL = 'Piden lo que pagaría una automotora, o menos'
@@ -266,6 +280,7 @@ export const CAR_SOURCES_PUBLIC = Object.keys(CAR_SOURCE_RULES) as PublicCarSour
  * places and text travel without a value. Keyed by URL parameter.
  */
 export const CAR_TRACKED_VALUES: Readonly<Record<string, readonly string[]>> = {
+  estado: CAR_STATES,
   fuel: CAR_FUELS,
   transmission: CAR_TRANSMISSIONS,
   body: CAR_BODY_TYPES,
@@ -312,6 +327,7 @@ export const CAR_FLAG_LABELS: Record<PublicCarFlag, string> = {
 }
 
 export interface CarsQuery {
+  estado: CarState | ''
   q: string
   brand: string
   model: string
@@ -384,6 +400,8 @@ export interface CarsResponse {
     partsEases?: CarFacet[]
     partsCosts?: CarFacet[]
   }
+  /** Los 0 km que hay para sumar; null si todavía no se publicó ninguno. */
+  newCars?: Pick<PublicCarNewCatalogMeta, 'listings' | 'lastReadAt'> | null
   /** El seguro de híbridos y eléctricos contra la nafta: sólo si se filtran los híbridos, que es donde se lee. */
   insuranceFuel?: PublicCarCostBase['insuranceFuel']
   coverage: Pick<
@@ -520,7 +538,43 @@ const slugParam = (value: unknown): string => {
   return SLUG.test(raw) ? raw : ''
 }
 
+/**
+ * Lo que una búsqueda de 0 km no conserva: son datos de un usado (kilómetros, deudas, velocidad de
+ * venta, repuestos, costo) o que sólo trae la ficha de un aviso. Un filtro que nadie puede cumplir
+ * dejaría la lista vacía sin decir por qué.
+ */
+const NEW_CAR_QUERY: Partial<CarsQuery> = {
+  yearMin: null,
+  yearMax: null,
+  kmMax: null,
+  l100Max: null,
+  sale: [],
+  rep: [],
+  repcosto: [],
+  doors: null,
+  color: '',
+  source: '',
+  opportunity: false,
+  noRisk: false,
+  dealerBelow: false,
+  costKm: CAR_COST_DEFAULT_KM,
+  cover: 'soa',
+  costMax: null,
+  patenteMax: null,
+}
+
 export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
+  const query = anyCarsQuery(input)
+  if (query.estado !== '0km') return query
+  return {
+    ...query,
+    ...NEW_CAR_QUERY,
+    sort: CAR_NEW_SORTS.includes(query.sort) ? query.sort : carsDefaultSort('0km'),
+  }
+}
+
+function anyCarsQuery(input: Record<string, unknown>): CarsQuery {
+  const estado = oneOf(input.estado, CAR_STATES)
   const [yearMin, yearMax] = orderedRange(
     integer(input.yearMin, 1950, 2100),
     integer(input.yearMax, 1950, 2100)
@@ -530,6 +584,7 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
     integer(input.priceMax, 1, 1_000_000)
   )
   return {
+    estado,
     q: text(input.q, 80),
     brand: slugParam(input.brand),
     model: slugParam(input.model),
@@ -560,7 +615,7 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
     cover: oneOf(input.cover, CAR_COST_COVERS) || 'soa',
     costMax: integer(input.costMax, 1_000, 1_000_000),
     patenteMax: integer(input.patenteMax, 1_000, 2_000_000),
-    sort: oneOf(input.sort, CAR_SORTS) || CAR_DEFAULT_SORT,
+    sort: oneOf(input.sort, CAR_SORTS) || carsDefaultSort(estado),
     page: directoryPage(input.page),
   }
 }
@@ -569,7 +624,7 @@ export function carsQueryParams(query: CarsQuery): Record<string, string> {
   const params: Record<string, string> = {}
   for (const [key, value] of Object.entries(query)) {
     if (value === null || value === false) continue
-    if (key === 'sort' && value === CAR_DEFAULT_SORT) continue
+    if (key === 'sort' && value === carsDefaultSort(query.estado)) continue
     if (key === 'costKm' && value === CAR_COST_DEFAULT_KM) continue
     if (key === 'cover' && value === 'soa') continue
     if (key === 'page' && value === 1) continue
@@ -580,9 +635,25 @@ export function carsQueryParams(query: CarsQuery): Record<string, string> {
   return params
 }
 
-export function carsFiltered(query: CarsQuery): boolean {
-  return Object.keys(carsQueryParams(query)).length > 0
+/** Los parámetros de la página: los de la API sin `estado=0km`, que ya lo dice la dirección. */
+export function carsPageParams(query: CarsQuery): Record<string, string> {
+  const { estado, ...params } = carsQueryParams(query)
+  return estado === 'todos' ? { estado, ...params } : params
 }
+
+/** Dónde vive una búsqueda: los 0 km tienen su página, los usados y «los dos», el directorio. */
+export const carsLocation = (query: CarsQuery) => ({
+  path: query.estado === '0km' ? CARS_NEW_PATH : CARS_PATH,
+  query: carsPageParams(query),
+})
+
+export function carsFiltered(query: CarsQuery): boolean {
+  return Object.keys(carsPageParams(query)).length > 0
+}
+
+/** La búsqueda sin sus filtros: conserva qué autos mira y el orden que la persona eligió. */
+export const carsQueryCleared = (query: CarsQuery): CarsQuery =>
+  normalizeCarsQuery({ estado: query.estado, sort: query.sort })
 
 const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const ACCENTS: Record<string, string> = {
