@@ -705,7 +705,9 @@ for (const [width, height] of [
 // 24/12/2026: la tarjeta de un aviso de Facebook trae una foto y las demás llegan después de abrir.
 // La tira de miniaturas aparecía ahí: el popup crecía, se volvía a centrar y movía los botones.
 for (const height of [720, 900]) {
-  test(`las miniaturas que llegan tarde no mueven el popup · 1280 × ${height}`, async ({ page }) => {
+  test(`las miniaturas que llegan tarde no mueven el popup · 1280 × ${height}`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height })
     await setup(page)
     let answer = () => {}
