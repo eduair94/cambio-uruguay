@@ -40,7 +40,7 @@ export default defineEventHandler(async (event): Promise<PcBuilderResponse> => {
       import.meta.dev || answer.status !== 'ok' ? 'no-store' : PC_CACHE_CONTROL
     )
     if (!answer.slots) return answer
-    const { usd } = pcFullTotals(answer.slots)
+    const { usd } = pcFullTotals(answer.slots, { used: query })
     return {
       ...answer,
       slots: await withCovers(answer.slots),

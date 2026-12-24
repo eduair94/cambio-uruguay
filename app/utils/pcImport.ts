@@ -1,14 +1,16 @@
-// «¿Conviene traerla de EE.UU.?»: las piezas de un armado que salen más baratas en Amazon o eBay,
-// puestas en Uruguay por courier con la franquicia anual.
+// «¿Conviene traerla de EE.UU.?»: las piezas de un armado que salen más baratas en Amazon, eBay y
+// otras tiendas, puestas en Uruguay por courier, y en cuántas compras conviene repartirlas para pagar
+// menos con la franquicia que queda.
 //
 // Los impuestos salen de `courierImport` y el flete de `cheapestCourierFreight`: acá no se repite
-// ninguna regla, sólo se arma el paquete. Las cifras del régimen se pueden pisar con las de
+// ninguna regla, sólo se arman los paquetes. Las cifras del régimen se pueden pisar con las de
 // `/api/aduana` (`regimeRulesFromPayload`).
 import { round } from './calculators'
 import { cheapestCourierFreight } from './courierShipping'
-import { DEFAULT_REGIME_RULES, type RegimeRules } from './importRules'
+import { DEFAULT_REGIME_RULES, FRANCHISE_MAX_SHIPMENTS, type RegimeRules } from './importRules'
 import { courierImport } from './importTax'
 import {
+  PC_USED_MIN_DISCOUNT,
   pcTotals,
   type PcOffer,
   type PcRole,
@@ -36,18 +38,14 @@ export const PC_IMPORT_NAME: Partial<Readonly<Record<PcRole, string>>> = Object.
 })
 /** Los casilleros están en Miami, y ese impuesto de venta va en la factura que mira la Aduana. */
 export const PC_US_SALES_TAX = PHONE_US_SALES_TAX[0]!
-/** Por menos de esto no vale el trámite ni la espera. */
+/** Por menos de esto no vale el trámite ni la espera, ni gastar otro envío del año en separar. */
 export const PC_IMPORT_MIN_SAVING_USD = 15
 
-export const PC_US_STORE: Readonly<Record<PcUsPrice['store'], string>> = Object.freeze({
-  amazon: 'Amazon',
-  ebay: 'eBay',
-})
-/** «nuevo en Amazon», «usado en eBay». */
 /** Escritos enteros para que el job de traducción los lea del código. */
 const US_WHERE: Readonly<Record<PcUsPrice['store'], { new: string; used: string }>> = {
   amazon: { new: 'Nuevo en Amazon', used: 'Usado en Amazon' },
   ebay: { new: 'Nuevo en eBay', used: 'Usado en eBay' },
+  other: { new: 'Nuevo en otra tienda', used: 'Usado o reacondicionado en otra tienda' },
 }
 export const pcUsWhere = (row: Pick<PcUsPrice, 'store' | 'condition'>): string =>
   US_WHERE[row.store][row.condition === 'new' ? 'new' : 'used']
@@ -55,8 +53,9 @@ export const pcUsWhere = (row: Pick<PcUsPrice, 'store' | 'condition'>): string =
 export interface PcImportItem {
   role: PcRole
   us: PcUsPrice
-  /** Lo que sale la oferta de acá. */
+  /** Lo que sale la oferta de acá, y en qué estado está. */
   localUsd: number
+  localCondition?: PcOffer['condition']
 }
 
 export interface PcShipment {
@@ -68,6 +67,8 @@ export interface PcShipment {
   taxUsd: number
   /** Entra sin IVA, por ser de EE.UU. y no pasar el tope. */
   taxFree: boolean
+  /** Usa uno de los envíos del año. Si no, paga la prestación única. */
+  franchise: boolean
   weightKg: number
   freightUsd: number
   courier: string
@@ -76,15 +77,25 @@ export interface PcShipment {
   savingUsd: number
 }
 
-interface PcImportRules {
+/** Lo que el lector ya usó de su franquicia este año. */
+export interface PcFranchiseUsed {
+  envios: number
+  gastado: number
+}
+export interface PcImportRules {
   rules?: RegimeRules
   today?: Date
+  used?: PcFranchiseUsed
 }
 
-/** Un paquete con esas piezas. Null: no hay nada para traer, o no entra en el régimen postal. */
+/**
+ * Un paquete con esas piezas, con franquicia o pagando la prestación única. Null: no hay nada para
+ * traer, o no entra en el régimen postal.
+ */
 export function pcShipment(
   items: readonly PcImportItem[],
-  { rules = DEFAULT_REGIME_RULES, today }: PcImportRules = {}
+  { rules = DEFAULT_REGIME_RULES, today }: PcImportRules = {},
+  franchise = true
 ): PcShipment | null {
   if (!items.length) return null
   const sum = (of: (item: PcImportItem) => number) =>
@@ -99,7 +110,7 @@ export function pcShipment(
       salesTax: salesTaxUsd,
       origin: 'usa',
       weightKg,
-      useFranchise: true,
+      useFranchise: franchise,
       today,
     },
     rules
@@ -115,6 +126,7 @@ export function pcShipment(
     invoiceUsd,
     taxUsd: tax.totalTax,
     taxFree: tax.ivaExempt,
+    franchise,
     weightKg,
     freightUsd: freight.totalUsd,
     courier: freight.name,
@@ -128,28 +140,122 @@ export function pcShipment(
 export const pcImportItems = (slots: PcSlots): PcImportItem[] =>
   (Object.entries(slots) as [PcRole, NonNullable<PcSlots[PcRole]>][]).flatMap(([role, slot]) =>
     slot.us && !slot.owned && PC_IMPORT_KG[role]
-      ? [{ role, us: slot.us, localUsd: slot.offer.priceUsd }]
+      ? [
+          {
+            role,
+            us: slot.us,
+            localUsd: slot.offer.priceUsd,
+            localCondition: slot.offer.condition,
+          },
+        ]
       : []
   )
 
-/** El paquete con lo que el lector marcó para traer. */
-export const pcBroughtShipment = (slots: PcSlots, rules?: PcImportRules): PcShipment | null =>
-  pcShipment(
-    pcImportItems(slots).filter(item => slots[item.role]?.brought),
-    rules
-  )
+// ── En cuántas compras ─────────────────────────────────────────────────────
 
-/** De todas las combinaciones que entran sin IVA, la que más baja el total. */
-export function pcImportPlan(slots: PcSlots, rules?: PcImportRules): PcShipment | null {
-  const items = pcImportItems(slots)
-  let best: PcShipment | null = null
+export interface PcImportPlan {
+  /** Una compra cada uno, con su guía: primero lo que entra sin impuestos. */
+  shipments: PcShipment[]
+  items: PcImportItem[]
+  goodsUsd: number
+  salesTaxUsd: number
+  taxUsd: number
+  freightUsd: number
+  totalUsd: number
+  localUsd: number
+  savingUsd: number
+  /** Lo que gasta de la franquicia del año. */
+  franchises: number
+  franchiseUsd: number
+  /** Las mismas piezas en un solo paquete. Null: ya es uno solo, o juntas no entran. */
+  togetherUsd: number | null
+}
+
+function planOf(shipments: readonly PcShipment[], togetherUsd: number | null): PcImportPlan {
+  const sum = (of: (shipment: PcShipment) => number) =>
+    round(shipments.reduce((total, shipment) => total + of(shipment), 0))
+  const franchised = (shipment: PcShipment) => Number(shipment.franchise)
+  return {
+    shipments: shipments.toSorted((a, b) => a.taxUsd - b.taxUsd || a.invoiceUsd - b.invoiceUsd),
+    items: shipments.flatMap(shipment => shipment.items),
+    goodsUsd: sum(shipment => shipment.goodsUsd),
+    salesTaxUsd: sum(shipment => shipment.salesTaxUsd),
+    taxUsd: sum(shipment => shipment.taxUsd),
+    freightUsd: sum(shipment => shipment.freightUsd),
+    totalUsd: sum(shipment => shipment.totalUsd),
+    localUsd: sum(shipment => shipment.localUsd),
+    savingUsd: sum(shipment => shipment.savingUsd),
+    franchises: sum(franchised),
+    franchiseUsd: sum(shipment => franchised(shipment) * shipment.invoiceUsd),
+    togetherUsd: shipments.length > 1 ? togetherUsd : null,
+  }
+}
+
+/** Todas las formas de repartir piezas en grupos. Con cuatro son quince. */
+function groupings(items: readonly PcImportItem[]): PcImportItem[][][] {
+  if (!items.length) return [[]]
+  const [first, ...rest] = items as [PcImportItem, ...PcImportItem[]]
+  return groupings(rest).flatMap(groups => [
+    [[first], ...groups],
+    ...groups.map((group, index) => groups.toSpliced(index, 1, [first, ...group])),
+  ])
+}
+
+/**
+ * La forma más barata de traer TODAS esas piezas: cómo se reparten y qué compras usan la franquicia
+ * que queda. Un paquete de más tiene que ahorrar lo suyo. Null: alguna no entra en el régimen postal.
+ */
+export function pcPurchasePlan(
+  items: readonly PcImportItem[],
+  options: PcImportRules = {}
+): PcImportPlan | null {
+  if (!items.length) return null
+  const { rules = DEFAULT_REGIME_RULES, used } = options
+  const left = {
+    shipments: FRANCHISE_MAX_SHIPMENTS - (used?.envios ?? 0),
+    usd: rules.franchiseAnnualUsd - (used?.gastado ?? 0),
+  }
+  const costOf = (plan: PcImportPlan) =>
+    plan.totalUsd + plan.shipments.length * PC_IMPORT_MIN_SAVING_USD
+  const cheapest = (groups: PcImportItem[][]): PcImportPlan | null => {
+    let best: PcImportPlan | null = null
+    for (let mask = 0; mask < 1 << groups.length; mask++) {
+      const shipments = groups.flatMap(
+        (group, index) => pcShipment(group, options, !!(mask & (1 << index))) ?? []
+      )
+      if (shipments.length < groups.length) return null
+      const plan = planOf(shipments, null)
+      if (plan.franchises > left.shipments || plan.franchiseUsd > left.usd) continue
+      if (!best || plan.totalUsd < best.totalUsd) best = plan
+    }
+    return best
+  }
+  let best: PcImportPlan | null = null
+  for (const groups of groupings(items)) {
+    const plan = cheapest(groups)
+    if (plan && (!best || costOf(plan) < costOf(best))) best = plan
+  }
+  return best && planOf(best.shipments, cheapest([[...items]])?.totalUsd ?? null)
+}
+
+/** Una usada de allá en lugar de una nueva de acá tiene que costar bastante menos para recomendarla. */
+const worthTheSwap = ({ us, localUsd, localCondition }: PcImportItem): boolean =>
+  us.condition === 'new' ||
+  localCondition !== 'new' ||
+  us.usd <= localUsd * (1 - PC_USED_MIN_DISCOUNT)
+
+/** Qué piezas conviene traer y en cuántas compras: lo que más baja el total. */
+export function pcImportPlan(slots: PcSlots, options?: PcImportRules): PcImportPlan | null {
+  const items = pcImportItems(slots).filter(worthTheSwap)
+  const gainOf = (plan: PcImportPlan) =>
+    plan.savingUsd - plan.shipments.length * PC_IMPORT_MIN_SAVING_USD
+  let best: PcImportPlan | null = null
   for (let mask = 1; mask < 1 << items.length; mask++) {
-    const shipment = pcShipment(
+    const plan = pcPurchasePlan(
       items.filter((_, index) => mask & (1 << index)),
-      rules
+      options
     )
-    if (!shipment?.taxFree || shipment.savingUsd < PC_IMPORT_MIN_SAVING_USD) continue
-    if (!best || shipment.savingUsd > best.savingUsd) best = shipment
+    if (plan && gainOf(plan) >= 0 && (!best || gainOf(plan) > gainOf(best))) best = plan
   }
   return best
 }
@@ -158,14 +264,16 @@ export interface PcFullTotals {
   usd: number
   uyu: number
   toBuy: number
-  shipment: PcShipment | null
-  /** Lo marcado para traer no entra en el régimen postal: se cuenta al precio de acá. */
+  /** Cómo se trae lo marcado. */
+  plan: PcImportPlan | null
+  /** Algo de lo marcado no entra en el régimen postal: se cuenta todo al precio de acá. */
   tooBig: boolean
 }
-/** El total del armado: lo que se compra acá y el paquete de EE.UU. ya puesto en Uruguay. */
-export function pcFullTotals(slots: PcSlots, rules?: PcImportRules): PcFullTotals {
-  const shipment = pcBroughtShipment(slots, rules)
-  const tooBig = !shipment && Object.values(slots).some(slot => slot.brought)
+/** El total del armado: lo que se compra acá y lo de EE.UU. ya puesto en Uruguay. */
+export function pcFullTotals(slots: PcSlots, options?: PcImportRules): PcFullTotals {
+  const brought = pcImportItems(slots).filter(item => slots[item.role]?.brought)
+  const plan = pcPurchasePlan(brought, options)
+  const tooBig = !plan && brought.length > 0
   const here = pcTotals(
     tooBig
       ? Object.fromEntries(
@@ -176,10 +284,10 @@ export function pcFullTotals(slots: PcSlots, rules?: PcImportRules): PcFullTotal
   const [any] = Object.values(slots)
   const rate = any ? any.offer.priceUyu / any.offer.priceUsd : 0
   return {
-    usd: Math.round(here.usd + (shipment?.totalUsd ?? 0)),
-    uyu: Math.round(here.uyu + (shipment?.totalUsd ?? 0) * rate),
-    toBuy: here.toBuy + (shipment?.items.length ?? 0),
-    shipment,
+    usd: Math.round(here.usd + (plan?.totalUsd ?? 0)),
+    uyu: Math.round(here.uyu + (plan?.totalUsd ?? 0) * rate),
+    toBuy: here.toBuy + (plan?.items.length ?? 0),
+    plan,
     tooBig,
   }
 }
@@ -192,6 +300,7 @@ export interface PcImportRow {
   role: PcRole
   label: string
   store: PcUsPrice['store']
+  seller?: string
   condition: PcUsPrice['condition']
   url: string
   usUsd: number
@@ -237,6 +346,7 @@ export function pcImportRows(
       role: us.role,
       label: us.label,
       store: us.store,
+      ...(us.seller ? { seller: us.seller } : {}),
       condition: us.condition,
       url: us.url,
       usUsd: us.usd,

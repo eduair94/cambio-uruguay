@@ -344,11 +344,31 @@ como usado, porque la fuente no dice el estado. El sitio muestra un precio de 14
 «With… RTX 5060» publicaba la placa a US$ 41), y el cuadro del análisis salta una pieza que acá se pide
 «nueva» a más de 2,5 veces su usado: placas discontinuadas que nadie paga a ese precio.
 
+**Usados y reacondicionados de otras tiendas** (24/12/2026): por los procesadores y placas de la grilla se
+hace una segunda pregunta a Google Shopping («refurbished …»), porque la que nombra a eBay casi no trae
+otras. Entra una tienda sólo si el título dice que es usado o reacondicionado, o si vende sólo usados
+(`SECOND_HAND_SHOP`: Mercari, ItsWorthMore, Swappa, Back Market, Jawa…); se guarda con `store: other` y
+su nombre en `seller`. Las subastas (Whatnot) quedan afuera, y un solo aviso en otra tienda no es un
+precio. El tope del mes no cambió.
+
 **La cuenta de traer** (`app/utils/pcImport.ts`): mercadería + impuesto de venta de Miami (entra en la
 factura que mira la Aduana) + flete del courier más barato que publica su tarifa completa + IVA si
 corresponde. Las reglas son las de `courierImport` y las cifras del régimen, las de `/api/aduana`: acá
-no se repite ninguna. `pcImportPlan` prueba todas las combinaciones que entran sin IVA y propone la que
-más ahorra, desde US$ 15. Lo marcado viaja en `traer=cpu,ram`.
+no se repite ninguna.
+
+- `pcPurchasePlan` recibe las piezas y prueba **todas las formas de repartirlas en compras** (cuatro
+  piezas son quince) y, en cada una, qué compras usan la franquicia que queda: 3 envíos y US$ 800 por
+  año menos lo que el lector dice que ya usó (`envios`, `gastado`). La que no usa franquicia paga la
+  prestación única. Una compra de más tiene que ahorrar US$ 15: gasta otro envío del año.
+- `pcImportPlan` busca qué piezas conviene traer, también cuando se paga el IVA. Una usada de allá en
+  lugar de una nueva de acá sólo se recomienda si cuesta 15 % menos (`PC_USED_MIN_DISCOUNT`), y la misma
+  regla decide si una usada le gana a la nueva de allá.
+- `ImportSteps.vue` lo cuenta en pasos: qué va en cada compra, qué paga, que cada una viaje con su guía,
+  el tope de la factura, la papelería y lo que queda de cupo. Las fechas y montos salen de `RegimeRules`.
+
+En la dirección: `traer=cpu,gpu`, `usadas=si|no` (sin ella, sí en «Nuevas y usadas» y no en «Todo nuevo»),
+`tiendas=gpu:ebay-used`, `envios=1`, `gastado=300`. El asistente recibe lo mismo en `pc_build_suggest` y
+`pc_import_from_us` (`usadas_de_afuera`, `envios_usados`, `usd_usados`).
 
 **El asistente** (`app/utils/pcAssistant.ts`, `components/assistant/Bubble.vue`): el chat de
 `/asistente-ia` en un panel al lado del armado, con herramientas propias (`pc_*`) que corren en el

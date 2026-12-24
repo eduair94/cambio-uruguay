@@ -105,10 +105,28 @@ describe('el asistente del armador', () => {
     const { call, last } = builder()
     const result = await call('pc_build_suggest', { presupuesto: 1000, traer_de_eeuu: true })
     expect(result.text).toContain('SE TRAE DE EE.UU.')
-    expect(result.text).toContain('sin IVA')
+    expect(result.text).toContain('sin impuestos')
+    // La placa paga el IVA en su propia compra; juntas saldría más.
+    expect(result.text).toMatch(/compra 2: placa de video \(factura [^)]*IVA/)
+    expect(result.text).toContain('En un solo paquete saldría')
     expect(result.text).not.toContain('SE PASA')
     expect(last()?.params.traer).toBeTruthy()
     expect(last()?.params.piezas).toBeTruthy()
+  })
+
+  it('las usadas de afuera y la franquicia gastada las dice la persona', async () => {
+    const { call, last } = builder()
+    const onlyNew = await call('pc_import_from_us', { piezas: ['gpu'], usadas_de_afuera: false })
+    expect(onlyNew.text).toContain('Nuevo en Amazon | SE TRAE')
+    expect(last()?.params).toMatchObject({ traer: 'gpu', usadas: 'no' })
+    const spent = await call('pc_import_from_us', {
+      piezas: ['gpu'],
+      usadas_de_afuera: true,
+      envios_usados: 3,
+    })
+    expect(spent.text).toContain('ItsWorthMore')
+    expect(spent.text).toContain('sin franquicia, 60 %')
+    expect(last()?.params).toEqual({ traer: 'gpu', envios: '3' })
   })
 
   it('busca lo que entra con el resto, y sólo se elige lo que salió de una búsqueda', async () => {

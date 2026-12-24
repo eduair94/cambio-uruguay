@@ -139,7 +139,7 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
             Las piezas entran entre sí y la fuente alcanza.
           </p>
 
-          <p v-if="plan && !query.traer.length" class="mt-4 mb-0" data-testid="pc-import-hint">
+          <p v-if="plan && !totals.plan" class="mt-4 mb-0" data-testid="pc-import-hint">
             Trayendo parte de EE.UU. bajás {{ computerUsd(plan.savingUsd) }}.
             <a class="cu-link" href="#traer">Ver qué piezas y la cuenta</a>
           </p>
@@ -187,14 +187,15 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
         id="traer"
         class="cu-gap-above"
         title="Traer piezas de EE.UU. para gastar menos"
-        :intro="`Lo comprado en EE.UU. por hasta ${computerUsd(regime.usaIvaExemptionUsd)} entra sin IVA ni aranceles con tu franquicia anual. Los precios son de Amazon y eBay.`"
+        :intro="`Con franquicia, una compra de hasta US$ ${regime.usaIvaExemptionUsd} entra sin impuestos. Por encima se paga el IVA, y a veces igual conviene. Los precios son de Amazon, eBay y otras tiendas de usados.`"
       >
         <PcImportPanel
+          :query="query"
           :slots="slots"
           :rules="regime"
-          :shipment="totals.shipment"
+          :brought="totals.plan"
           :too-big="totals.tooBig"
-          @bring="bring"
+          @change="importChange"
         />
       </PageSection>
 
@@ -312,7 +313,7 @@ import {
 } from '~/utils/computadoras'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { pcAssistantWorkspace } from '~/utils/pcAssistant'
-import { pcFullTotals, pcImportItems, pcImportPlan } from '~/utils/pcImport'
+import { pcFullTotals, pcImportPlan } from '~/utils/pcImport'
 import type { PcOffersResponse } from '~/utils/pcOffers'
 import { regimeRulesFromPayload } from '~/utils/regimeOverlay'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
@@ -336,6 +337,7 @@ import {
   pcMissing,
   pcOwn,
   pcPartsOf,
+  pcRestart,
   pcScore,
   pcUnown,
   type PcBuilderQuery,
@@ -371,9 +373,11 @@ const notices = computed(() =>
 // Las cifras del régimen, al día con la norma sin volver a desplegar.
 const { data: aduana } = await useFetch('/api/aduana', { key: 'aduana-overlay' })
 const regime = computed(() => regimeRulesFromPayload(aduana.value).rules)
-const totals = computed(() => pcFullTotals(slots.value ?? {}, { rules: regime.value }))
-const importable = computed(() => pcImportItems(slots.value ?? {}).length > 0)
-const plan = computed(() => pcImportPlan(slots.value ?? {}, { rules: regime.value }))
+const importRules = computed(() => ({ rules: regime.value, used: query.value }))
+const totals = computed(() => pcFullTotals(slots.value ?? {}, importRules.value))
+/** Aunque sólo haya usadas y estén apagadas: el panel es donde se prenden. */
+const importable = computed(() => Object.values(slots.value ?? {}).some(slot => slot.usOptions))
+const plan = computed(() => pcImportPlan(slots.value ?? {}, importRules.value))
 const score = computed(() => (missing.value.length ? null : pcScore(parts.value)))
 
 const stats = computed(() => {
@@ -404,16 +408,16 @@ const go = (next: PcBuilderQuery) => router.push({ query: pcBuilderParams(next) 
 /** Otro uso, otra plata u otro modo: se vuelve a buscar todo, menos lo que el lector ya tiene. */
 function auto(change: Partial<PcBuilderQuery>) {
   track('pc_builder_change', { content_path: PC_BUILDER_PATH, action: Object.keys(change)[0] })
-  void go({ ...query.value, ...change, piezas: [], traer: [] })
+  void go(pcRestart(query.value, change))
 }
 function act(action: string, piece: PcRole, next: PcBuilderQuery) {
   track('pc_builder_change', { content_path: PC_BUILDER_PATH, action, piece })
   void go(next)
 }
-const reset = () => go({ ...query.value, piezas: [], tengo: [], traer: [] })
-function bring(traer: PcRole[]) {
-  track('pc_builder_change', { content_path: PC_BUILDER_PATH, action: 'traer' })
-  void go({ ...query.value, traer })
+const reset = () => go(pcRestart(query.value, { tengo: [] }))
+function importChange(action: string, next: PcBuilderQuery) {
+  track('pc_builder_change', { content_path: PC_BUILDER_PATH, action })
+  void go(next)
 }
 /** La pieza marcada en la torre. */
 const marked = ref<PcRole | null>(null)
@@ -481,7 +485,7 @@ const CURVE_HEADERS = [
 ]
 const linkWith = (change: Partial<PcBuilderQuery>) => ({
   path: localePath(PC_BUILDER_PATH),
-  query: pcBuilderParams({ ...query.value, ...change, piezas: [], traer: [] }),
+  query: pcBuilderParams(pcRestart(query.value, change)),
 })
 const budgetLink = (presupuesto: number) => linkWith({ presupuesto })
 const modeLink = computed(() => linkWith({ modo: payload.value.other?.mode ?? query.value.modo }))

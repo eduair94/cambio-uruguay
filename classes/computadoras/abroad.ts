@@ -37,16 +37,31 @@ const LOCAL_FLOOR_SHARE = 0.3;
 const NOT_THE_PART = /\b(?:lots?(?: of)?|for parts|parts only|not working|as is|no core|broken|barebones?|combo|bundle|laptop|notebook|sodimm|so dimm|macbook|imac|mac mini|server|ecc|rdimm|lrdimm|gaming (?:pc|system|desktop)|prebuilt|fan|cooler only|heatsink|bracket|backplate|enclosure|adapter|docking|waterblock|water block|empty box|box only|cable)\b|^(?:with|for|fits?|compatible)\b/;
 /** «with Wraith Stealth Cooler», «dual fan»: nombran lo que trae, no son otra cosa. */
 const COMES_WITH = /\b(?:with|w|incl\w*|dual|triple|twin|single|\d)[\s-]+(?:[\w-]+\s+){0,3}(?:fans?|cooler|heatsink)\b/g;
-const SECOND_HAND = /\b(?:used|renewed|refurbished|refurb|pre-?owned|open box|pulled?|tested)\b/;
+const SECOND_HAND = /\b(?:used|renewed|refurbished|refurb|recertified|pre-?owned|open box|pulled?|tested)\b/;
 
 /** «Desktop Processor» es un procesador, no una PC de escritorio («Desktop Computer with…» sí lo es); el estado ya se leyó aparte. */
-const NOT_IN_TITLE = /\((?:renewed|refurbished)[^)]*\)|\bdesktop(?=\s+(?:cpu|processor|memory|ram)\b)/gi;
+const NOT_IN_TITLE = /^buy refurbished\b|\((?:renewed|refurbished)[^)]*\)|\bdesktop(?=\s+(?:cpu|processor|memory|ram)\b)/gi;
+
+/**
+ * Tiendas de EE.UU. que venden usado o reacondicionado, además de eBay. De cualquier otra vale lo que
+ * lo dice en el título. Whatnot no está: es de subastas, y su precio es la puja del momento.
+ */
+const SECOND_HAND_SHOP = /^(?:itsworthmore|mercari|swappa|back ?market|jawa|pawn america|tekrefurbs|techbuyer)\b/i;
+const AUCTIONS = /^whatnot\b/i;
+/** «Newegg.com - soft_9» y «mercari.com»: la tienda, sin quién vende adentro. */
+const shopName = (seller: string): string => {
+  const name = seller.split(" - ")[0]!.replace(/\.com$/i, "").trim();
+  return name.charAt(0).toUpperCase() + name.slice(1);
+};
 
 const daysBetween = (from: string, now: Date): number => (now.getTime() - Date.parse(from)) / 86_400_000;
 const roleOf = (slug: string): PartRole => slug.split(":")[0] as PartRole;
 
+/** En qué se busca: `refurbished` también es Google Shopping, y trae las tiendas de usados que no son eBay. */
+export type AbroadSearch = AbroadTask["source"] | "refurbished";
+
 /** Cómo se busca en inglés. eBay se nombra: es lo que hace que Google Shopping traiga sus avisos. */
-export function abroadQuery(slug: string, label: string, source: AbroadTask["source"]): string {
+export function abroadQuery(slug: string, label: string, search: AbroadSearch): string {
   const role = roleOf(slug);
   const [, kind = "", size = ""] = slug.split(":");
   const capacity = (gb: number): string => (gb >= 1000 ? `${gb / 1000}TB` : gb === 512 ? "500GB" : `${gb}GB`);
@@ -54,7 +69,7 @@ export function abroadQuery(slug: string, label: string, source: AbroadTask["sou
     role === "ram" ? `${kind.toUpperCase()} ${size}GB desktop memory UDIMM`
     : role === "storage" ? `${capacity(Number(size))} ${kind === "nvme" ? "NVMe M.2 SSD" : "2.5 SATA SSD"}`
     : `${label} ${role === "cpu" ? "processor" : "graphics card"}`;
-  return source === "google" ? `ebay ${what}` : what;
+  return search === "amazon" ? what : `${search === "google" ? "ebay" : "refurbished"} ${what}`;
 }
 
 export interface AbroadTarget {
@@ -107,14 +122,23 @@ interface RawResult {
   image_url?: string | null;
 }
 
+/** Las preguntas de una corrida. Las otras tiendas de usados, sólo por lo que arma la grilla: tienen poco más. */
+export const abroadSearches = (due: readonly AbroadTarget[]): { search: AbroadSearch; targets: AbroadTarget[] }[] => [
+  { search: "amazon", targets: [...due] },
+  { search: "google", targets: [...due] },
+  { search: "refurbished", targets: due.filter((target) => target.inGrid && ["cpu", "gpu"].includes(roleOf(target.slug))) },
+];
+
+const shopSearch = (shop: string, label: string): string => `https://www.google.com/search?q=${encodeURIComponent(`${shop} ${label}`)}`;
 const ebaySearch = (label: string): string => `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(label)}&LH_BIN=1&_sop=15`;
 
 /**
  * Los precios que salen de una respuesta: uno por modelo, tienda y estado. Una respuesta trae también
  * modelos vecinos (pedir un 5600X trae el 5700X), y también valen.
  *
- * Amazon enlaza el producto exacto, así que vale el más barato creíble. eBay enlaza la búsqueda (Google
- * no da la dirección del aviso), así que vale el primer cuarto de sus precios: uno que se consigue.
+ * Amazon enlaza el producto exacto, así que vale el más barato creíble. Las demás enlazan la búsqueda
+ * (Google no da la dirección del aviso), así que vale el primer cuarto de sus precios: uno que se
+ * consigue. Qué precio es creíble lo dicen todos los usados del modelo juntos, los de eBay y los demás.
  */
 export function readAbroadResults(items: readonly RawResult[], source: AbroadTask["source"], day: string, wanted: ReadonlyMap<string, string>): AbroadPrice[] {
   const inputs: OfferInput[] = [];
@@ -122,17 +146,18 @@ export function readAbroadResults(items: readonly RawResult[], source: AbroadTas
     const price = item.price ?? item.price_from ?? 0;
     const title = String(item.title ?? "");
     const plain = norm(title);
-    const ebay = /^ebay\b/i.test(item.seller ?? "");
+    const seller = item.seller ?? "";
+    const ebay = /^ebay\b/i.test(seller);
     if (!(price > 0) || (item.currency && item.currency !== "USD") || !title) return;
-    if (source === "google" ? !ebay : !item.data_asin) return;
+    if (source === "amazon" ? !item.data_asin : !ebay && (AUCTIONS.test(seller) || !(SECOND_HAND.test(plain) || SECOND_HAND_SHOP.test(seller)))) return;
     if (NOT_THE_PART.test(plain.replace(COMES_WITH, " "))) return;
     inputs.push({
       id: `us:${index}`,
       source: "store",
-      sellerId: source,
-      sellerName: null,
-      title: title.replace(NOT_IN_TITLE, " ").replace(/\s+/g, " "),
-      url: source === "amazon" ? `https://www.amazon.com/dp/${item.data_asin}` : "https://www.ebay.com/",
+      sellerId: source === "amazon" ? "amazon" : ebay ? "ebay" : "other",
+      sellerName: seller ? shopName(seller) : null,
+      title: title.replace(NOT_IN_TITLE, " ").replace(/\s+/g, " ").trim(),
+      url: source === "amazon" ? `https://www.amazon.com/dp/${item.data_asin}` : "https://www.google.com/",
       image: source === "amazon" ? (item.image_url ?? null) : null,
       price,
       currency: "USD",
@@ -157,22 +182,29 @@ export function readAbroadResults(items: readonly RawResult[], source: AbroadTas
     const typical = median(group.map((offer) => offer.priceUsd));
     const credible = group.filter((offer) => offer.priceUsd >= typical * CREDIBLE_SHARE).sort((a, b) => a.priceUsd - b.priceUsd);
     if (credible.length < MIN_OFFERS) continue;
-    const pick = credible[source === "google" ? Math.floor((credible.length - 1) / 4) : 0]!;
     const label = wanted.get(slug)!;
-    out.push({
-      slug,
-      role: roleOf(slug),
-      label,
-      store: source === "google" ? "ebay" : "amazon",
-      condition,
-      usd: round(pick.priceUsd),
-      medianUsd: round(typical),
-      n: credible.length,
-      title: pick.title,
-      url: source === "google" ? ebaySearch(label) : pick.url,
-      image: pick.image,
-      day,
-    });
+    for (const store of ["amazon", "ebay", "other"] as const) {
+      const own = credible.filter((offer) => offer.sellerId === store);
+      const pick = own[store === "amazon" ? 0 : Math.floor((own.length - 1) / 4)];
+      // Un solo aviso en otra tienda se vende y deja un precio que no existe.
+      if (!pick || (store === "other" && own.length < MIN_OFFERS)) continue;
+      const seller = store === "other" ? pick.sellerName! : null;
+      out.push({
+        slug,
+        role: roleOf(slug),
+        label,
+        store,
+        condition,
+        usd: round(pick.priceUsd),
+        medianUsd: round(median(own.map((offer) => offer.priceUsd))),
+        n: own.length,
+        title: pick.title,
+        url: store === "amazon" ? pick.url : seller ? shopSearch(seller, label) : ebaySearch(label),
+        image: pick.image,
+        day,
+        ...(seller ? { seller } : {}),
+      });
+    }
   }
   return out;
 }

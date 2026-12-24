@@ -11,12 +11,12 @@
         <span class="text-body-2 text-medium-emphasis">en EE.UU.</span>
       </template>
       <p v-if="brought" class="pc-slot__us">
-        <span>{{ pcUsWhere(brought) }}</span> ·
+        <PcUsWhere :row="brought" /> ·
         <span>El flete y los impuestos van en el total.</span>
       </p>
       <p v-else-if="cheaper" class="pc-slot__us">
         <span>En EE.UU., sin el envío:</span> {{ computerUsd(cheaper.usd) }} ·
-        <span>{{ pcUsWhere(cheaper) }}</span>
+        <PcUsWhere :row="cheaper" />
       </p>
       <template #actions>
         <VBtn
@@ -100,7 +100,6 @@
 <script setup lang="ts">
 import type { PcRole, PcSlot } from '~/utils/pcBuilder'
 import { computerUsd } from '~/utils/computadoras'
-import { pcUsWhere } from '~/utils/pcImport'
 import { pcOfferTarget } from '~/utils/pcOffers'
 
 const props = defineProps<{

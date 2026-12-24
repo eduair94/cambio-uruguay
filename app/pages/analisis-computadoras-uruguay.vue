@@ -137,7 +137,7 @@ Todo lo calcula sync_computadoras.ts (`classes/computadoras/analysis.ts`); acá 
         id="traer-de-eeuu"
         title="¿Conviene traer la pieza de EE.UU.?"
         :intro="`Cada pieza traída sola por courier, contra la más barata del mismo estado acá. Hoy sale menos traer ${worthBringing} de ${payload.abroad.length}.`"
-        :note="`«Puesta acá» suma el impuesto de venta de Florida, el flete y, si la factura pasa de US$ ${USA_IVA_EXEMPTION_USD}, el IVA. Cuenta con que te quede franquicia: son ${FRANCHISE_MAX_SHIPMENTS} envíos y US$ ${FRANCHISE_ANNUAL_USD} por año. Lo de eBay va como usado.`"
+        :note="`«Puesta acá» suma el impuesto de venta de Florida, el flete y, si la factura pasa de US$ ${USA_IVA_EXEMPTION_USD}, el IVA. Cuenta con que te quede franquicia: son ${FRANCHISE_MAX_SHIPMENTS} envíos y US$ ${FRANCHISE_ANNUAL_USD} por año. Lo de eBay y las otras tiendas de usados se compara con lo usado de acá. En el armador podés repartirlas en varias compras y restar lo que ya usaste.`"
       >
         <DataTableTools
           :headers="IMPORT_HEADERS"
