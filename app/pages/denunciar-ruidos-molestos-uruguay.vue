@@ -84,6 +84,14 @@
                 </tr>
               </tbody>
             </VTable>
+            <p class="text-body-2 noise-prose cu-links mt-3 mb-0">
+              Si el ruido es de petardos o fuegos artificiales, mirá
+              <NuxtLink
+                :to="localePath('/guias/pirotecnia-prohibida-uruguay')"
+                class="noise-link cu-link"
+                >qué pirotecnia está prohibida y dónde</NuxtLink
+              >.
+            </p>
           </section>
 
           <!-- 2. El límite -->

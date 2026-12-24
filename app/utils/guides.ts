@@ -42,6 +42,7 @@ import { bonosGlobalesGuide } from './guideBonosGlobales'
 import { periodoDePruebaGuide } from './guidePeriodoDePrueba'
 import { bajaVehiculoGuide } from './guideBajaVehiculo'
 import { constanciaDomicilioGuide } from './guideConstanciaDomicilio'
+import { pirotecniaGuide } from './guidePirotecnia'
 import { lactanciaEnElTrabajoGuide } from './guideLactanciaEnElTrabajo'
 
 /** An optional comparison table rendered below a section's prose. */
@@ -1900,6 +1901,8 @@ export const guides: readonly Guide[] = [
   bajaVehiculoGuide,
   // Constancia de domicilio (Decretos 172/024 y 286/990, Agesic, MI), 2026-12-22: datos en `utils/constanciaDomicilio.ts`.
   constanciaDomicilioGuide,
+  // Pirotecnia (Ley 20.246, Decreto 322/026 y normas de seis departamentos), 2026-12-24: datos en `utils/pirotecnia.ts`.
+  pirotecniaGuide,
 ]
 
 /**

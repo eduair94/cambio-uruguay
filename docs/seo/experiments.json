@@ -5776,6 +5776,20 @@
         "bono crianza 2027"
       ],
       "hypothesis": "Pagina nueva. Desde el 1/1/2027 la Ley 20.531 (arts. 222 a 237) reemplaza por etapas la asignacion familiar, la Tarjeta Uruguay Social y el Bono Crianza por una sola prestacion, y el sitio no la nombraba en ninguna pagina. IMPO publica la tabla de montos como imagen, asi que ningun texto oficial del BPS dice cuanto paga cada tramo: la pagina la transcribe del Diario Oficial y separa quien pasa solo de quien tiene que anotarse. Es una cifra del anio nuevo que se busca entre diciembre y marzo. Se espera que aparezca en primera pagina para 'uruguay abraza' y 'asignacion familiar 2027' durante enero y febrero."
+    },
+    {
+      "id": "pirotecnia-prohibida-guia-nueva",
+      "shippedOn": "2026-12-24",
+      "routes": ["/guias/pirotecnia-prohibida-uruguay"],
+      "queries": [
+        "pirotecnia uruguay",
+        "ley pirotecnia uruguay",
+        "prohibicion de pirotecnia uruguay",
+        "fuegos artificiales uruguay",
+        "cañitas voladoras prohibidas uruguay",
+        "globos de los deseos uruguay"
+      ],
+      "hypothesis": "Guia nueva. El Decreto 322/026, firmado el 16/12/2026, prohibe usar canitas voladoras y globos de los deseos en la franja costera arbolada, y lo publicado hasta hoy son notas sueltas que no lo separan de la Ley 20.246 (tope de 105 dB) ni de las normas departamentales. La guia junta las tres capas, con una tabla de seis departamentos leida en fuentes oficiales, la multa en UR y a quien avisar. El autocompletado uruguayo devuelve variantes de ley, prohibicion y venta, pero el volumen medido es chico y estacional. Recibe un enlace de contexto desde /denunciar-ruidos-molestos-uruguay. Exito a 28 dias: indexada y con impresiones en las consultas de ley y prohibicion, sobre todo la semana del 31 de diciembre."
     }
   ]
 }
