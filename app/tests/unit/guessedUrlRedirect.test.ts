@@ -45,6 +45,13 @@ describe('guessedUrlRedirect', () => {
     )
   })
 
+  it('«<moneda>-hoy» va a la cotización de esa moneda, como /dolar-hoy', () => {
+    expect(guessedUrlRedirect('/real-hoy')).toBe('/cotizacion/real')
+    expect(guessedUrlRedirect('/euro-hoy')).toBe('/cotizacion/euro')
+    expect(guessedUrlRedirect('/en/peso-argentino-hoy')).toBe('/en/cotizacion/peso-argentino')
+    expect(guessedUrlRedirect('/dolar-hoy')).toBeNull()
+  })
+
   it('saca el prefijo /es: el español no lo lleva y toda ruta /es/... era 404', () => {
     expect(guessedUrlRedirect('/es/equipar-casa-uruguay/productos/cocina')).toBe(
       '/equipar-casa-uruguay/productos/cocina'

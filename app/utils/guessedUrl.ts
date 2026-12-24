@@ -68,6 +68,13 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/alquileres-uruguay/zonas': '/barrios-alquileres-uruguay',
   '/guias/garantia-de-alquiler': '/guias/garantias-de-alquiler-uruguay',
   '/guias/como-leer-una-cotizacion': '/guias/como-leer-cotizacion-dolar',
+  // Agregados el 2026-12-24: `/real-hoy` llegó desde Uruguay (GA4, 14 días) por analogía con
+  // `/dolar-hoy`, que sí existe; sus hermanas daban el mismo 404.
+  '/real-hoy': '/cotizacion/real',
+  '/euro-hoy': '/cotizacion/euro',
+  '/peso-argentino-hoy': '/cotizacion/peso-argentino',
+  '/real': '/cotizacion/real',
+  '/peso-argentino': '/cotizacion/peso-argentino',
   // 2026-12-23: 404 desde Google.
   '/repuestos': '/repuestos-de-autos-uruguay',
 })
