@@ -18,7 +18,7 @@ const entry: Plugin = {
            const leaflet = mod.default ?? mod
            await import('leaflet.markercluster')
            return typeof leaflet.markerClusterGroup
-         })`
+         }).catch(error => 'failed: ' + error.message)`
       : undefined,
 }
 
