@@ -142,6 +142,10 @@ describe('los pasos del lector', () => {
         piezas: '<script>,A B,ok-pieza',
         tengo: 'gpu:rtx-3060,otra:cosa',
         traer: 'cpu,otra',
+        tiendas: 'gpu:ebay-used,case:amazon-new,gpu:temu',
+        usadas: 'quizas',
+        envios: '9',
+        gastado: '-20',
       })
     ).toEqual({
       uso: 'juegos',
@@ -150,6 +154,10 @@ describe('los pasos del lector', () => {
       piezas: ['ok-pieza'],
       tengo: ['gpu:rtx-3060'],
       traer: ['cpu'],
+      tiendas: ['gpu:ebay-used'],
+      usadas: null,
+      envios: 3,
+      gastado: 0,
     })
   })
 })

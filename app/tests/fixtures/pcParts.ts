@@ -253,8 +253,15 @@ export const PC_FIXTURE_US: PcUsPrice[] = [
     condition: 'used',
     url: 'https://www.ebay.com/sch/i.html?_nkw=AMD%20Ryzen%205%205600',
   }),
+  abroad('cpu:ryzen-5-5600', 'AMD Ryzen 5 5600', 100),
   abroad('storage:nvme:1000', 'SSD NVMe 1 TB', 80),
   abroad('gpu:rtx-4060', 'NVIDIA RTX 4060', 300),
+  abroad('gpu:rtx-4060', 'NVIDIA RTX 4060', 240, {
+    store: 'other',
+    seller: 'ItsWorthMore',
+    condition: 'used',
+    url: 'https://www.google.com/search?q=ItsWorthMore%20NVIDIA%20RTX%204060',
+  }),
 ]
 
 const byId = new Map(PC_FIXTURE_OFFERS.map(row => [row.id, row]))

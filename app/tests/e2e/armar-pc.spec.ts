@@ -38,6 +38,24 @@ async function open(page: Page, theme: 'light' | 'dark' = 'light') {
     { name: 'lang', value: 'es', domain, path: '/' },
     { name: 'cu_consent', value: 'denied', domain, path: '/' },
   ])
+  // From 2027-02-01 the VAT exemption needs a registered seller, and the sums change.
+  // The clock keeps running: with a frozen one Vue drops the clicks that bubble to a handler attached
+  // at that same instant.
+  await page.addInitScript(
+    shift => {
+      const RealDate = Date
+      globalThis.Date = class extends RealDate {
+        constructor(...args: [] | [number | string | Date]) {
+          super(...((args.length ? args : [RealDate.now() + shift]) as [number]))
+        }
+
+        static override now() {
+          return RealDate.now() + shift
+        }
+      } as DateConstructor
+    },
+    Date.parse('2026-12-24T15:00:00Z') - Date.now()
+  )
   await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
   await page.route('**/api/computadoras/armar*', route => {
     const query = Object.fromEntries(new URL(route.request().url()).searchParams)
@@ -104,6 +122,13 @@ async function expectNoSideScroll(page: Page) {
   expect(overflow.page).toBeLessThanOrEqual(1)
 }
 
+async function shotPanel(page: Page, name: string) {
+  if (!SHOTS) return
+  await page.waitForTimeout(400)
+  await page
+    .locator('#traer')
+    .screenshot({ path: `test-results/armar-pc/${name}.png`, animations: 'disabled' })
+}
 async function shot(page: Page, name: string, fullPage = false) {
   if (!SHOTS) return
   await page.waitForTimeout(400)
@@ -235,15 +260,54 @@ test('parts brought from the US change the total, and Back undoes it', async ({ 
   await open(page)
   await expect(page.getByTestId('pc-import-hint')).toContainText('EE.UU.')
   await page.getByTestId('pc-import-plan').click()
-  await expect(page).toHaveURL(/traer=cpu(,|%2C)storage/)
-  await expect(total(page)).not.toContainText('970')
-  await expect(total(page)).toContainText('884')
-  await expect(page.getByTestId('pc-slot-cpu')).toContainText('Usado en eBay')
+  await expect(page).toHaveURL(/traer=cpu(,|%2C)gpu(,|%2C)storage/)
+  // Two purchases: the small parts tax free, the card on its own paying VAT.
+  await expect(total(page)).toContainText('807')
+  await expect(page.getByTestId('pc-slot-gpu')).toContainText('ItsWorthMore')
+  const steps = page.getByTestId('pc-import-steps')
+  await expect(steps).toContainText('Compra 2')
+  await expect(steps).toContainText('No paga impuestos en Uruguay')
+  await expect(steps).toContainText('entran las de hasta US$ 200. Cuentan')
+  await expect(steps).toContainText('te quedan 1 envío y US$ 351. El cupo')
   await expectNoSideScroll(page)
-  await page.locator('#traer').scrollIntoViewIfNeeded()
-  await shot(page, 'traer-360')
+  await shotPanel(page, 'traer-360')
   await page.goBack()
   await expect(total(page)).toContainText('970')
+})
+
+test('the reader decides on used parts, the shop and the allowance left', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, 'dark')
+  await page.getByTestId('pc-import-plan').click()
+  await expect(total(page)).toContainText('807')
+  await shotPanel(page, 'traer-1440-dark')
+
+  await page.getByLabel(/Contar usados y reacondicionados/).click()
+  await expect(page).toHaveURL(/usadas=no/)
+  await expect(page.getByTestId('pc-slot-gpu')).not.toContainText('ItsWorthMore')
+  await page.getByLabel(/Contar usados y reacondicionados/).click()
+  await expect(page).not.toHaveURL(/usadas=/)
+
+  await page.getByTestId('pc-tienda-cpu').locator('.v-field').click()
+  await page.getByRole('option', { name: /Usado en eBay/ }).click()
+  await expect(page).toHaveURL(/tiendas=cpu(:|%3A)ebay-used/)
+  await expect(page.getByTestId('pc-slot-cpu')).toContainText('Usado en eBay')
+
+  await page.getByTestId('pc-import-envios').locator('.v-field').click()
+  await page.getByRole('option', { name: '3', exact: true }).click()
+  await expect(page).toHaveURL(/envios=3/)
+  await expect(page.getByTestId('pc-import-steps')).toContainText('Sin franquicia, paga')
+  await expect(page.getByTestId('pc-import-steps')).toContainText('Ya no te quedan envíos')
+  await shotPanel(page, 'traer-sin-cupo-1440-dark')
+})
+
+test('importing reads well on a tablet', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 900 })
+  await open(page)
+  await page.getByTestId('pc-import-plan').click()
+  await expect(total(page)).toContainText('807')
+  await expectNoSideScroll(page)
+  await shotPanel(page, 'traer-740')
 })
 
 // The assistant with a simulated provider: nobody's quota is spent, and the parts it picks go through

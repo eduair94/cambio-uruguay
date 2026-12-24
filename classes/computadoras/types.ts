@@ -636,15 +636,18 @@ export interface AbroadPrice {
   slug: string;
   role: PartRole;
   label: string;
-  store: "amazon" | "ebay";
+  /** `other`: una tienda de usados o reacondicionados que no es ninguna de las dos (`seller`). */
+  store: "amazon" | "ebay" | "other";
   condition: "new" | "used";
   usd: number;
   medianUsd: number;
   /** De cuántos avisos creíbles sale. */
   n: number;
   title: string;
-  /** Amazon: el producto. eBay: la búsqueda, porque la fuente no da la dirección del aviso. */
+  /** Amazon: el producto. Las demás: la búsqueda, porque la fuente no da la dirección del aviso. */
   url: string;
+  /** Qué tienda es, cuando `store` es `other`. */
+  seller?: string;
   image: string | null;
   day: string;
 }

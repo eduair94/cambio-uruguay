@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { ABROAD_KEEP_DAYS, abroadAlive, abroadDue, abroadQuery, abroadTargets, credibleAbroad, mergeAbroad, readAbroadResults } from "../../classes/computadoras/abroad";
+import { ABROAD_KEEP_DAYS, abroadAlive, abroadDue, abroadQuery, abroadSearches, abroadTargets, credibleAbroad, mergeAbroad, readAbroadResults } from "../../classes/computadoras/abroad";
 import type { AbroadPrice, BuildGrid, PartOffer } from "../../classes/computadoras/types";
 
 const ROOT = path.join(__dirname, "..", "..");
@@ -35,7 +35,7 @@ describe("lo que se lee de Amazon y de eBay", () => {
     expect(rows[0]!.url).toMatch(/^https:\/\/www\.amazon\.com\/dp\/B0\d+$/);
   });
 
-  it("de Google Shopping sólo cuentan los vendedores de eBay, y nunca como nuevos", () => {
+  it("lo de eBay nunca cuenta como nuevo, y un solo aviso en otra tienda no es un precio", () => {
     const rows = readAbroadResults(
       [
         ebay("Used Amd Ryzen 5 5600x R5 5600x 6-core 12-thread 3.7-4.6ghz Am4 Cpu", 139.99, "eBay"),
@@ -50,6 +50,28 @@ describe("lo que se lee de Amazon y de eBay", () => {
     expect(rows[0]).toMatchObject({ slug: "cpu:ryzen-5-5600x", store: "ebay", condition: "used", n: 3 });
     // La fuente no da la dirección del aviso: lleva a la búsqueda.
     expect(rows[0]!.url).toContain("ebay.com/sch/i.html?_nkw=AMD%20Ryzen%205%205600X");
+  });
+
+  it("de otra tienda vale lo usado y lo reacondicionado; lo nuevo y las subastas no", () => {
+    const rows = readAbroadResults(
+      [
+        ebay("Buy Refurbished NVIDIA GeForce RTX 3060 12GB RAM Excellent", 419.09, "ItsWorthMore"),
+        ebay("Buy Refurbished NVIDIA GeForce RTX 3060 12GB RAM Very Good", 339.99, "ItsWorthMore"),
+        ebay("Recertified - MSI GeForce RTX 3060 Graphics Card", 380, "Newegg.com - soft_9"),
+        ebay("Gigabyte GeForce RTX 3060 WINDFORCE OC Graphics Card", 399.99, "Newegg.com"),
+        ebay("Used GeForce RTX 3060 Graphics Card", 50, "Whatnot"),
+        ebay("Recertified - Custom - Ryzen 5 9000 Series - RTX 3060 Ti - 1TB SSD - 16GB DDR5 Memory", 1299.99, "Newegg.com - Computer Headquarters"),
+      ],
+      "google", DAY, labels
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ slug: "gpu:rtx-3060", store: "other", seller: "ItsWorthMore", condition: "used", usd: 340, n: 2 });
+    expect(rows[0]!.url).toBe("https://www.google.com/search?q=ItsWorthMore%20NVIDIA%20RTX%203060");
+  });
+
+  it("un aviso suelto en cada tienda no es un precio, tampoco en eBay", () => {
+    const one = (seller: string, price: number) => ebay("Refurbished MSI GeForce RTX 3060 Graphics Card", price, seller);
+    expect(readAbroadResults([one("eBay - a", 400), one("ItsWorthMore", 390), one("Newegg.com", 380), one("", 385)], "google", DAY, labels)).toEqual([]);
   });
 
   it("un lote, uno para repuestos y una memoria de notebook no son la pieza", () => {
@@ -109,6 +131,13 @@ describe("a qué modelo le toca", () => {
     expect(abroadQuery("ram:ddr4:16", "16 GB DDR4", "amazon")).toBe("DDR4 16GB desktop memory UDIMM");
     expect(abroadQuery("storage:nvme:1000", "SSD", "google")).toBe("ebay 1TB NVMe M.2 SSD");
     expect(abroadQuery("cpu:i5-12400f", "Intel Core i5-12400F", "google")).toBe("ebay Intel Core i5-12400F processor");
+  });
+
+  it("las otras tiendas de usados se preguntan sólo por los procesadores y placas de la grilla", () => {
+    const target = (slug: string, inGrid: boolean) => ({ slug, label: slug, inGrid });
+    const searches = abroadSearches([target("gpu:a", true), target("gpu:b", false), target("storage:nvme:1000", true)]);
+    expect(searches.map(({ search, targets }) => [search, targets.length])).toEqual([["amazon", 3], ["google", 3], ["refurbished", 1]]);
+    expect(abroadQuery("gpu:a", "NVIDIA RTX 3060", "refurbished")).toBe("refurbished NVIDIA RTX 3060 graphics card");
   });
 });
 

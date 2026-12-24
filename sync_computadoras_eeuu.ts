@@ -10,7 +10,7 @@
 import "./sentry_job";
 import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
-import { ABROAD_MODELS_PER_RUN, ABROAD_MONTHLY_USD, ABROAD_TASK_USD, abroadAlive, abroadDue, abroadQuery, abroadTargets, credibleAbroad, mergeAbroad, readAbroadResults } from "./classes/computadoras/abroad";
+import { ABROAD_MODELS_PER_RUN, ABROAD_MONTHLY_USD, ABROAD_TASK_USD, abroadAlive, abroadDue, abroadQuery, abroadSearches, abroadTargets, credibleAbroad, mergeAbroad, readAbroadResults } from "./classes/computadoras/abroad";
 import { fetchAbroadTask, postAbroadTasks } from "./classes/computadoras/sources/dataforseo";
 import { loadMeta, loadPublishedParts, saveMeta } from "./classes/computadoras/store";
 import { ABROAD_ID, ABROAD_TASKS_ID, BUILD_GRID_ID, type AbroadPrice, type AbroadTask, type AbroadTasks, type BuildGrid } from "./classes/computadoras/types";
@@ -75,19 +75,17 @@ async function main(): Promise<void> {
   // 2. Pedir lo que venció, hasta donde alcance el mes.
   const cap = Number(process.env.COMPUTADORAS_US_MONTHLY_USD) || ABROAD_MONTHLY_USD;
   const room = Math.max(0, cap - (tasks.spend[month] ?? 0));
-  const perModel = ABROAD_TASK_USD.google + ABROAD_TASK_USD.amazon;
+  const perModel = ABROAD_TASK_USD.google * 2 + ABROAD_TASK_USD.amazon;
   const due = abroadDue(targets, tasks, now, Math.min(ABROAD_MODELS_PER_RUN, Math.floor(room / perModel)));
   if (!due.length) {
     console.log(`[computadoras-eeuu] nada para pedir${room < perModel ? `: se llegó al tope de US$ ${cap} del mes` : ""}`);
     process.exit(0);
   }
-  let rejected = 0;
-  for (const source of ["amazon", "google"] as const) {
-    const posted = await postAbroadTasks(source, due.map(({ slug, label }) => ({ slug, query: abroadQuery(slug, label, source) })), auth!, at);
-    if (posted.error) {
-      rejected++;
-      console.error(`[computadoras-eeuu] ${source}: ${posted.error}`);
-    }
+  let accepted = 0;
+  for (const { search, targets: asked } of abroadSearches(due)) {
+    const posted = await postAbroadTasks(search === "amazon" ? "amazon" : "google", asked.map(({ slug, label }) => ({ slug, query: abroadQuery(slug, label, search) })), auth!, at);
+    if (posted.error) console.error(`[computadoras-eeuu] ${search}: ${posted.error}`);
+    accepted += posted.tasks.length;
     tasks.pending.push(...posted.tasks);
     for (const task of posted.tasks) tasks.asked[task.slug] = at;
     tasks.spend[month] = Number(((tasks.spend[month] ?? 0) + posted.costUsd).toFixed(4));
@@ -95,7 +93,7 @@ async function main(): Promise<void> {
     await saveMeta(ABROAD_TASKS_ID, tasks, at);
   }
   console.log(`[computadoras-eeuu] pedidos ${due.length} modelos · US$ ${tasks.spend[month]} de ${cap} en ${month}`);
-  process.exit(rejected === 2 ? 1 : 0);
+  process.exit(accepted ? 0 : 1);
 }
 
 main().catch((error) => {
