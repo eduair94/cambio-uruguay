@@ -26,7 +26,7 @@ import { buildTrimIndex, mineTrims, type TrimCorpusRow } from "./classes/autos/c
 import { carKey, enrichCarListing } from "./classes/autos/enrich";
 import { runFacebook } from "./classes/autos/facebookRun";
 import { buildMarketSnapshots } from "./classes/autos/market";
-import { buildNewCarCatalog, foldNewCarCopies, newCarPrices, type NewCarPrices } from "./classes/autos/newCars";
+import { buildNewCarCatalog, foldNewCarCopies, newCarPrices, usedCarPrices, type NewCarPrices } from "./classes/autos/newCars";
 import { CAR_NEW_META_KEY, loadNewCatalogMeta, loadStoredNewCars, publishNewCarCatalog } from "./classes/autos/newStore";
 import { fold, slugify } from "./classes/autos/normalize";
 import { createOwnership, fetchCarFuelPrices } from "./classes/autos/ownership";
@@ -500,10 +500,12 @@ async function main(): Promise<void> {
       const read0km = (newSnapshotFile || dryRun ? null : await loadHarvestMeta(CAR_NEW_META_KEY)) as { finishedAt?: string; reportedTotal?: number | null } | null;
       newPrices = newCarPrices(foldNewCarCopies(cars));
       newCatalog = buildNewCarCatalog(cars, {
-        now, generatedAt, usdUyu, prices: newPrices, markets, lastReadAt: read0km?.finishedAt ?? null, reportedTotal: read0km?.reportedTotal ?? null,
+        now, generatedAt, usdUyu, prices: newPrices, used: usedCarPrices(listings), lastReadAt: read0km?.finishedAt ?? null, reportedTotal: read0km?.reportedTotal ?? null,
       });
       const compared = listings.filter(listing => newPrices!.of(listing)).length;
-      console.log(`[autos] 0 km: ${newCatalog.listings.length} de ${docs.length} avisos, ${newCatalog.meta.models.length} modelos, ${compared} usados comparados, ${Date.now() - startedAt} ms`);
+      const withUsed = newCatalog.listings.filter(row => row.usedPrice).length;
+      console.log(`[autos] 0 km: ${newCatalog.listings.length} de ${docs.length} avisos, ${newCatalog.meta.models.length} modelos (${newCatalog.meta.models.filter(model => model.used).length} con usado del mismo año), ` +
+        `${compared} usados y ${withUsed} 0 km comparados, ${Date.now() - startedAt} ms`);
     }
   } catch (error) {
     console.error("[autos] 0 km falló; los usados salen sin la comparación y se conserva el catálogo 0 km anterior:", error);

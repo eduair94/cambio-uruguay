@@ -9,10 +9,13 @@ import {
 import {
   carNewCarsLocation,
   carNewGapLabel,
+  carNewPriceAmount,
   carNewPriceLabel,
-  carNewPriceLine,
   carNewPriceRow,
   carNewPriceSentence,
+  carSameYearLocation,
+  carUsedPriceRow,
+  carUsedPriceSentence,
 } from '../../utils/carNewPrice'
 import {
   CARS_NEW_PATH,
@@ -23,7 +26,11 @@ import {
   carsQueryParams,
   normalizeCarsQuery,
 } from '../../utils/cars'
-import type { PublicCarNewModel, PublicCarNewPrice } from '../../utils/carsPublic'
+import type {
+  PublicCarNewModel,
+  PublicCarNewPrice,
+  PublicCarUsedPrice,
+} from '../../utils/carsPublic'
 
 const price = (over: Partial<PublicCarNewPrice> = {}): PublicCarNewPrice => ({
   priceUsd: 20_000,
@@ -33,6 +40,15 @@ const price = (over: Partial<PublicCarNewPrice> = {}): PublicCarNewPrice => ({
   sellers: 5,
   gapUsd: 6_000,
   gap: 0.3,
+  ...over,
+})
+const usedPrice = (over: Partial<PublicCarUsedPrice> = {}): PublicCarUsedPrice => ({
+  priceUsd: 17_000,
+  basis: 'model',
+  year: 2026,
+  adverts: 7,
+  gapUsd: 3_000,
+  gap: 0.15,
   ...over,
 })
 /** Los montos llevan un espacio que no corta; acá se compara el texto. */
@@ -98,15 +114,13 @@ describe('la diferencia contra un 0 km', () => {
   })
 
   it('con el modelo compara contra «desde»; con la versión, contra su precio', () => {
-    expect(plain(carNewPriceLine(price()))).toBe('30 % menos que 0 km (desde US$ 20.000)')
-    expect(plain(carNewPriceLine(price({ basis: 'version' })))).toBe(
-      '30 % menos que 0 km (US$ 20.000)'
-    )
+    expect(plain(carNewPriceAmount(price()))).toBe('desde US$ 20.000')
+    expect(plain(carNewPriceAmount(price({ basis: 'version' })))).toBe('US$ 20.000')
     expect(plain(carNewPriceSentence({ ...car, newPrice: price() }))).toBe(
-      'El Chevrolet Onix 0 km más barato sale US$ 20.000: este usado pide US$ 6.000 menos.'
+      'El Chevrolet Onix 2026 0 km más barato sale US$ 20.000: este usado pide US$ 6.000 menos.'
     )
     expect(plain(carNewPriceSentence({ ...car, newPrice: price({ basis: 'version' }) }))).toBe(
-      'Un Chevrolet Onix LTZ 0 km sale unos US$ 20.000: este usado pide US$ 6.000 menos.'
+      'Un Chevrolet Onix 2026 LTZ 0 km sale unos US$ 20.000: este usado pide US$ 6.000 menos.'
     )
     expect(
       plain(carNewPriceSentence({ ...car, newPrice: price({ gap: -0.1, gapUsd: -2_000 }) }))
@@ -114,7 +128,7 @@ describe('la diferencia contra un 0 km', () => {
   })
 
   it('sólo pasa lo que el job pudo haber escrito', () => {
-    expect(carNewPriceRow(price())).toEqual(price())
+    expect(carNewPriceRow(price(), 2026)).toEqual(price())
     for (const broken of [
       null,
       'x',
@@ -125,7 +139,43 @@ describe('la diferencia contra un 0 km', () => {
       price({ adverts: 0 }),
       { ...price(), gapUsd: 'mucho' },
     ])
-      expect(carNewPriceRow(broken)).toBeNull()
+      expect(carNewPriceRow(broken, 2026)).toBeNull()
+  })
+
+  it('un usado de otro año no se compara, aunque la fila guardada traiga la cuenta vieja', () => {
+    expect(carNewPriceRow(price(), 2015)).toBeNull()
+    expect(carUsedPriceRow(usedPrice(), 2025)).toBeNull()
+    expect(carUsedPriceRow(usedPrice(), 2026)).toEqual(usedPrice())
+  })
+
+  it('desde un 0 km dice cuánto sale comprarlo usado', () => {
+    expect(plain(carUsedPriceSentence({ ...car, usedPrice: usedPrice() }))).toBe(
+      'Por un Chevrolet Onix 2026 usado piden unos US$ 17.000: US$ 3.000 menos que por este 0 km.'
+    )
+    expect(
+      plain(carUsedPriceSentence({ ...car, usedPrice: usedPrice({ basis: 'version', gap: 0.01 }) }))
+    ).toBe(
+      'Por un Chevrolet Onix 2026 LTZ usado piden unos US$ 17.000, casi lo mismo que por este 0 km.'
+    )
+  })
+
+  it('el botón abre los 0 km y los usados de ese modelo y año en una sola lista, por precio', () => {
+    const location = carSameYearLocation({
+      brandSlug: 'fiat',
+      marketSlug: 'fiat-strada',
+      year: 2026,
+    })
+    expect(location).toEqual({
+      path: CARS_PATH,
+      query: {
+        estado: 'todos',
+        brand: 'fiat',
+        model: 'fiat-strada',
+        yearMin: '2026',
+        yearMax: '2026',
+        sort: 'price_asc',
+      },
+    })
   })
 
   it('lleva a los 0 km de su modelo', () => {
@@ -165,10 +215,11 @@ describe('la tabla de modelos 0 km', () => {
     listings: 6,
     sellers: 4,
     fromUsd,
+    fromYear: 2026,
     used:
       gap === null || fromUsd === null
         ? null
-        : { year: 2023, medianUsd: Math.round(fromUsd * (1 - gap)), n: 9, gap },
+        : { year: 2026, medianUsd: Math.round(fromUsd * (1 - gap)), n: 9, gap },
   })
   const rows = (gaps: (number | null)[]): CarNewModelRow[] =>
     carNewModelRows(gaps.map((gap, index) => model(`m${index}`, 15_000 + index * 1_000, gap)))
@@ -177,6 +228,12 @@ describe('la tabla de modelos 0 km', () => {
     const [only, ...rest] = carNewModelRows([model('a', null, null), model('b', 18_000, null)])
     expect(rest).toEqual([])
     expect(only).toMatchObject({ name: 'Marca B', fromUsd: 18_000, usedUsd: null, gap: null })
+  })
+
+  it('un usado de otro año no entra en la comparación', () => {
+    const old = model('a', 20_000, 0.3)
+    old.used!.year = 2023
+    expect(carNewModelRows([old])[0]).toMatchObject({ fromUsd: 20_000, usedUsd: null, gap: null })
   })
 
   it('no resume el ahorro con pocos modelos comparados', () => {

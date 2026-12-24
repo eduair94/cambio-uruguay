@@ -353,8 +353,8 @@ Los casos reales están en `tests/autos/cashPrice.test.ts`.
 
 ## Autos 0 km (2026-12-23)
 
-`/autos-0km-uruguay` es el mismo buscador de los usados sobre los autos nuevos, y cada usado dice
-cuánto menos (o más) pide que el mismo modelo 0 km. El selector «Usados / 0 km / Los dos» del
+`/autos-0km-uruguay` es el mismo buscador de los usados sobre los autos nuevos, y al abrir un auto se ve
+cuánto menos (o más) pide que uno del otro estado, del mismo modelo y año. El selector «Usados / 0 km / Los dos» del
 directorio suma los nuevos a la lista normal con `?estado=todos`.
 
 **De dónde salen.** `currency-autos-0km` (`sync_autos_new.ts`, 03:11 UTC) barre `MLU1744` con
@@ -374,26 +374,35 @@ el informe, las series y la velocidad de venta. Sólo `app/server/utils/carsSear
 
 **Reglas del precio 0 km** (`NEW_CAR_POLICY`):
 
+- **Sólo contra el mismo modelo y el mismo año** (dueño, 2026-12-24): un 2015 contra uno 2026 es otra
+  generación y la diferencia no dice nada. Rige en los dos sentidos y en la tabla de modelos, y el
+  servidor lo vuelve a comprobar (`carNewPriceRow(fila, año)`). Una web que no dice el año
+  (`yearInferred`) sirve para el «desde» del modelo, no para comparar.
+- Al revés (`usedCarPrices` → `usedPrice` de cada 0 km): la mediana de los usados de su modelo y año, de
+  su versión si alcanza, con tres vendedores o más y sin choque, deuda ni papeles declarados.
 - Un precio por vendedor: una concesionaria publica el mismo auto quince veces.
 - Una entrega publicada como precio no siempre lo dice. Se reconoce porque queda por debajo de la mitad
   de la mediana de vendedores del modelo (con tres vendedores o más), o de US$ 7.000.
 - Primero la misma versión (mediana de vendedores, dos o más, o la tienda o el sitio oficial). Si no hay, el «desde»
   del modelo, y sólo si lo sostiene la tienda oficial u otro vendedor que pide hasta 15 % más.
 - Un eléctrico nunca se compara con uno a combustión del mismo nombre.
-- Sin comparación: moneda deducida, avisos marcados como financiación o precio que no coincide, y un
-  usado que pide más de 50 % arriba del 0 km (es otra versión o un precio mal cargado).
+- Sin comparación: moneda deducida, avisos marcados como financiación o precio que no coincide, y una
+  diferencia de más de 50 % para cualquier lado (del mismo año, es otra versión o un precio mal cargado).
 
 **Lo que dice la interfaz.** `utils/carNewPrice.ts` tiene la única redacción: «N % menos que 0 km»,
-«Casi lo mismo» por debajo de 3 %, «N % más». Con el modelo, el precio lleva «desde». La tarjeta lo pone
-bajo el precio; la vista rápida y la ficha, en el bloque «Contra uno 0 km» (`cars/NewPrice.vue`).
+«Casi lo mismo» por debajo de 3 %, «N % más». Con el modelo, el precio lleva «desde». La tarjeta
+no lo muestra (dueño, 2026-12-24: satura la lista): va en la vista rápida y en la ficha, en el bloque
+«Contra uno 0 km» o «Contra uno usado» (`cars/NewPrice.vue`), con el botón «Comparar 0 km y usados
+<año>», que abre los dos en una sola lista por precio (`carSameYearLocation`). Un 0 km sin usados de su
+año lo dice y no lleva botón.
 
 **Un 0 km no tiene ficha propia.** La tarjeta y los guardados llevan al aviso original, y la vista
 rápida no pide `/api/cars/ficha`. Tampoco entra al comparador, a las alertas ni al costo de tenerlo: esos
 leen el catálogo de usados. Los filtros que sólo cumple un usado (kilómetros, año, oportunidad, riesgo,
 repuestos, costo…) se ignoran con `estado=0km` (`NEW_CAR_QUERY` en `utils/cars.ts`).
 
-**La tabla de modelos** (`/api/cars/nuevos`) pone al lado del «desde» la mediana del usado de dos a
-cuatro años. Un modelo sin «desde» respaldado no aparece; sin usados suficientes, dice «Pocos avisos».
+**La tabla de modelos** (`/api/cars/nuevos`) pone al lado del «desde» la mediana del usado de ese mismo
+año. Un modelo sin «desde» respaldado no aparece; sin usados suficientes, dice «Pocos avisos».
 
 ### Las webs de marcas y concesionarias (2026-12-24)
 

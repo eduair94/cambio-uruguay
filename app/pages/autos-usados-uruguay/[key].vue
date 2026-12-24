@@ -190,7 +190,7 @@
               v-if="car.newPrice || rivals || car.saleSpeed || data.priceHistory"
               :class="data.insight ? 'car-page__side' : 'car-page__pair car-page__group'"
             >
-              <CarsNewPrice v-if="car.newPrice" :car="car" :price="car.newPrice" />
+              <CarsNewPrice v-if="car.newPrice" :car="car" />
               <CarsRivals v-if="rivals" id="iguales" :rivals="rivals" :car="car" />
               <CarsSaleSpeed v-if="car.saleSpeed" :speed="car.saleSpeed" />
               <PriceHistoryBlock

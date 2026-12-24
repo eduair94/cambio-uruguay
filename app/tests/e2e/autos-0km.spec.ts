@@ -1,7 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { CarNewModelsResponse } from '../../utils/carNewModels'
 import type { CarsResponse } from '../../utils/cars'
-import type { PublicCarListing, PublicCarNewPrice } from '../../utils/carsPublic'
+import type {
+  PublicCarListing,
+  PublicCarNewPrice,
+  PublicCarUsedPrice,
+} from '../../utils/carsPublic'
 
 // Used and new cars in one search (/autos-usados-uruguay and /autos-0km-uruguay) with a mocked API:
 // the CI has no database, so the page is reached with a client navigation. It checks the selector
@@ -26,7 +30,7 @@ const car = (id: number, over: Partial<PublicCarListing> = {}): PublicCarListing
   modelSlug: 'onix',
   marketSlug: 'chevrolet-onix',
   title: 'Chevrolet Onix 1.0 Turbo LTZ',
-  year: 2023,
+  year: 2026,
   km: 41_000,
   price: 14_900,
   listedPrice: null,
@@ -77,6 +81,16 @@ const against = (usedUsd: number, over: Partial<PublicCarNewPrice> = {}): Public
   gapUsd: NEW_ONIX - usedUsd,
   ...over,
 })
+/** Al revés: lo que piden por uno usado del mismo modelo y año. */
+const USED_ONIX = 16_800
+const usedPrice: PublicCarUsedPrice = {
+  priceUsd: USED_ONIX,
+  basis: 'model',
+  year: 2026,
+  adverts: 7,
+  gapUsd: NEW_ONIX - USED_ONIX,
+  gap: 0.138,
+}
 const used = [
   car(1, { newPrice: against(14_900) }),
   car(2, { price: 19_300, priceUsd: 19_300, newPrice: against(19_300, { basis: 'version' }) }),
@@ -89,8 +103,9 @@ const fresh = [
     year: 2026,
     km: 0,
     condition: 'new',
-    price: 19_490,
-    priceUsd: 19_490,
+    price: NEW_ONIX,
+    priceUsd: NEW_ONIX,
+    usedPrice,
   }),
   car(102, {
     title: 'Volkswagen Nivus Highline',
@@ -105,6 +120,7 @@ const fresh = [
     priceFrom: true,
     price: 31_990,
     priceUsd: 31_990,
+    usedPrice: null,
   }),
   ...Array.from({ length: 6 }, (_, index) =>
     car(index + 103, { year: 2026, km: 0, condition: 'new', price: 20_990, priceUsd: 20_990 })
@@ -146,8 +162,9 @@ const model = (slug: string, brand: string, name: string, fromUsd: number, gap: 
   listings: 20,
   sellers: 8,
   fromUsd,
+  fromYear: 2026,
   used:
-    gap === null ? null : { year: 2023, medianUsd: Math.round(fromUsd * (1 - gap)), n: 31, gap },
+    gap === null ? null : { year: 2026, medianUsd: Math.round(fromUsd * (1 - gap)), n: 31, gap },
 })
 const models: CarNewModelsResponse = {
   generatedAt: '2026-12-23T06:20:00.000Z',
@@ -245,21 +262,15 @@ for (const theme of ['light', 'dark'] as const) {
     test(`both pages fit at ${width} px (${theme})`, async ({ page }) => {
       await page.setViewportSize({ width, height: width < 960 ? 800 : 900 })
       await open(page, USED, theme)
-      const lines = page.getByTestId('car-new-price')
-      await expect(lines).toHaveCount(3)
-      await expect(lines.nth(0)).toContainText('24 % menos que 0 km')
-      await expect(lines.nth(1)).toContainText('Casi lo mismo que 0 km')
-      await expect(lines.nth(2)).toContainText('12 % más que 0 km')
+      // La comparación con un 0 km va en la ficha, nunca en la tarjeta.
+      await expect(page.locator('.cu-listing-card').first()).not.toContainText('que 0 km')
       await expectNoSideScroll(page)
       await shot(page, `usados-${width}-${theme}`)
-      await lines.nth(0).scrollIntoViewIfNeeded()
-      await shot(page, `usados-tarjeta-${width}-${theme}`)
 
       await page.getByTestId('cars-state-0km').click()
       await expect(page).toHaveURL(new RegExp(`${NEW}$`))
       await expect(page.locator('h1')).toHaveText('Autos 0 km en venta en Uruguay')
       await expect(page.getByTestId('car-new-badge').first()).toBeVisible()
-      await expect(page.getByTestId('car-new-price')).toHaveCount(0)
       await expect(page.locator('#modelos')).toContainText('Chevrolet Onix')
       await expectNoSideScroll(page)
       await shot(page, `nuevos-${width}-${theme}`, true)
@@ -280,7 +291,6 @@ test('«Los dos» suma los 0 km al listado y conserva los filtros', async ({ pag
   await asked
   await expect(page).toHaveURL(new RegExp(`${USED}\\?.*estado=todos`))
   await expect(page.getByTestId('car-new-badge').first()).toBeVisible()
-  await expect(page.getByTestId('car-new-price').first()).toBeVisible()
   await shot(page, 'los-dos-1440-light')
   // Volver a usados deja la dirección de siempre.
   await page.getByTestId('cars-states').getByRole('button', { name: 'Usados' }).click()
@@ -294,12 +304,29 @@ for (const width of [360, 1440]) {
     await page.locator('.cu-listing-card').first().locator('.cu-stretched-link').click()
     const block = page.getByRole('dialog').getByTestId('car-new-price-block')
     await expect(block).toContainText('Contra uno 0 km')
-    await expect(block.getByRole('link', { name: 'Ver Chevrolet Onix 0 km' })).toHaveAttribute(
-      'href',
-      /\/autos-0km-uruguay\?brand=chevrolet&model=chevrolet-onix$/
-    )
+    await expect(block).toContainText('24 % menos que 0 km')
     await block.scrollIntoViewIfNeeded()
     await shot(page, `vista-rapida-usado-${width}`)
+    // El botón deja en una sola lista los nuevos y los usados de ese año, y cierra el popup.
+    await block.getByRole('link', { name: 'Comparar 0 km y usados 2026' }).click()
+    await expect(page).toHaveURL(/estado=todos/)
+    await expect(page).toHaveURL(/model=chevrolet-onix.*yearMin=2026.*yearMax=2026.*sort=price_asc/)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByTestId('car-new-badge').first()).toBeVisible()
+  })
+
+  test(`la vista rápida de un 0 km dice cuánto sale usado (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await open(page, NEW, 'light')
+    await page.locator('.cu-listing-card').first().locator('.cu-stretched-link').click()
+    const block = page.getByRole('dialog').getByTestId('car-new-price-block')
+    await expect(block).toContainText('Contra uno usado')
+    await expect(block).toContainText('Usado: 14 % menos')
+    await block.scrollIntoViewIfNeeded()
+    await shot(page, `vista-rapida-nuevo-usado-${width}`)
+    await block.getByRole('link', { name: 'Comparar 0 km y usados 2026' }).click()
+    await expect(page).toHaveURL(new RegExp(`${USED}\\?.*estado=todos`))
+    await expect(page.locator('.cu-listing-card').first()).toBeVisible()
   })
 
   test(`la vista rápida de un 0 km lleva al aviso original (${width} px)`, async ({ page }) => {
@@ -313,7 +340,50 @@ for (const width of [360, 1440]) {
       'href',
       /auto\.mercadolibre\.com\.uy/
     )
-    await expect(dialog.getByTestId('car-new-price-block')).toHaveCount(0)
+    // Sin usados de su año lo dice, y no ofrece una comparación vacía.
+    const block = dialog.getByTestId('car-new-price-block')
+    await expect(block).toContainText('Todavía no hay suficientes Volkswagen Nivus 2026 usados')
+    await expect(block.getByRole('link')).toHaveCount(0)
     await shot(page, `vista-rapida-nuevo-${width}`)
   })
 }
+
+test('salir de un 404 no mueve nada hasta que la página nueva está lista', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  let answer = () => {}
+  const held = new Promise<void>(resolve => (answer = resolve))
+  await page.route(
+    url => url.pathname === '/api/cars',
+    async route => {
+      await held
+      await route.fulfill({ json: list(new URL(route.request().url()).searchParams) })
+    }
+  )
+  await page.route(
+    url => url.pathname === '/api/cars/nuevos',
+    route => route.fulfill({ json: models })
+  )
+  await page.goto('/autos-0km-uruguayy', { waitUntil: 'load', timeout: 90_000 })
+  const link = page.locator('[data-cta="not-found-suggestion"]').getByText('Autos 0 km').first()
+  await expect(link).toBeVisible({ timeout: 30_000 })
+  await expect(async () => {
+    const ready = await page.evaluate(() =>
+      Boolean(
+        (document.querySelector('#__nuxt') as unknown as { __vue_app__?: unknown })?.__vue_app__
+      )
+    )
+    expect(ready).toBe(true)
+  }).toPass({ timeout: 60_000 })
+  await page.waitForTimeout(1500)
+  // Los títulos de alrededor del 404: relacionados, menú de la familia, vecinos del tema.
+  const around = () => page.locator('#main').locator('h1, h2, h3, nav').allInnerTexts()
+  const before = await around()
+  await link.click()
+  await expect(page).toHaveURL(new RegExp(`${NEW}$`))
+  await page.waitForTimeout(1500)
+  await expect(page.locator('#nf-title')).toBeVisible()
+  expect(await around()).toEqual(before)
+  answer()
+  await expect(page.locator('h1')).toHaveText('Autos 0 km en venta en Uruguay')
+  await expect(page.locator('#nf-title')).toHaveCount(0)
+})

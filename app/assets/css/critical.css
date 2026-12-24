@@ -239,6 +239,12 @@ ins.adsbygoogle {
   border-bottom: 1px solid #e3e6ea;
 }
 
+/* Un popup esconde la barra de desplazamiento y la página se compensa con un relleno; la barra del
+   sitio, que es fija, no lo recibía y su contenido saltaba 15 px a la derecha. */
+html.v-overlay-scroll-blocked .v-app-bar {
+  padding-inline-end: var(--v-scrollbar-offset, 0);
+}
+
 .logo_image {
   cursor: pointer;
   max-height: 40px;

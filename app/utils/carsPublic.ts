@@ -409,13 +409,27 @@ export interface PublicCarSaleSpeed {
 export interface PublicCarNewPrice {
   priceUsd: number
   basis: 'version' | 'model'
-  /** Año del modelo 0 km con el que se compara. */
+  /** Año del 0 km con el que se compara: siempre el del usado. */
   year: number
   adverts: number
   sellers: number
   /** 0 km menos usado, en dólares; negativo si el usado pide más. */
   gapUsd: number
   /** La misma diferencia sobre el precio 0 km: 0,31 = pide 31 % menos. */
+  gap: number
+}
+
+/**
+ * Al revés, en un 0 km: lo que se pide por un usado del mismo modelo y año (mediana de tres vendedores
+ * o más; 'version', además de la misma versión). La diferencia es sobre el precio de este 0 km.
+ */
+export interface PublicCarUsedPrice {
+  priceUsd: number
+  basis: 'version' | 'model'
+  year: number
+  adverts: number
+  /** Este 0 km menos el usado, en dólares; negativo si el usado pide más. */
+  gapUsd: number
   gap: number
 }
 
@@ -496,8 +510,10 @@ export interface PublicCarListing {
   priceFrom?: boolean
   /** Sólo en un 0 km: el sitio no dice de qué año es, y `year` lleva el año en curso. */
   yearInferred?: boolean
-  /** Cuánto sale 0 km y la diferencia; null si su modelo no se vende 0 km. */
+  /** Cuánto sale 0 km y la diferencia; null si su modelo no se vende 0 km en ese año. */
   newPrice?: PublicCarNewPrice | null
+  /** Sólo en un 0 km: lo que se pide por uno usado de su mismo modelo y año. */
+  usedPrice?: PublicCarUsedPrice | null
 }
 
 /** Un teléfono del vendedor: `value` se marca ("+59899123456", "08002525"), `display` se lee. */
@@ -558,7 +574,7 @@ export interface PublicCarCatalogMeta {
   sources: PublicCarSourceCoverage[]
 }
 
-/** Un modelo que se vende 0 km, contra lo que piden por uno usado de pocos años. */
+/** Un modelo que se vende 0 km, contra lo que piden por uno usado del mismo año. */
 export interface PublicCarNewModel {
   slug: string
   brandSlug: string
@@ -569,7 +585,9 @@ export interface PublicCarNewModel {
   sellers: number
   /** Lo que sale 0 km; null si ningún precio tiene respaldo suficiente. */
   fromUsd: number | null
-  /** El usado de pocos años con muestra (5 avisos o más). */
+  /** El año de ese 0 km; null si su web no lo dice. */
+  fromYear?: number | null
+  /** El usado del mismo año que ese 0 km, con tres vendedores o más. */
   used: { year: number; medianUsd: number; n: number; gap: number } | null
 }
 

@@ -69,8 +69,8 @@
         <ul class="text-body-1 pl-5">
           <li>Son precios <strong>pedidos</strong> en avisos, no precios de venta cerrados.</li>
           <li>
-            «Menos que 0 km» compara el precio del aviso con el del mismo modelo nuevo: la misma
-            versión si hay avisos, o el más barato del modelo. Los nuevos están en
+            Al abrir un aviso, «Contra uno 0 km» lo compara con uno nuevo del mismo modelo y año, si
+            se vende: la misma versión si hay avisos, o el más barato. Los nuevos están en
             <NuxtLink :to="localePath(CARS_NEW_PATH)">autos 0 km</NuxtLink>, y con «Los dos» se ven
             en esta misma lista.
           </li>

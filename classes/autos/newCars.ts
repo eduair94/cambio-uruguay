@@ -6,14 +6,15 @@
 // - un precio por vendedor: una concesionaria publica el mismo auto quince veces;
 // - no cuentan los avisos cuyo precio puede ser una entrega ni los que quedan muy por debajo de la
 //   mediana de su modelo («Entrega US$ 5.990 y cuotas» se publica como precio);
+// - sólo se comparan autos del mismo modelo Y del mismo año (dueño, 24/12/2026): un 2015 contra uno
+//   2026 es otra generación u otro equipamiento, y la diferencia no dice nada;
 // - primero la misma versión; si no hay, el 0 km más barato de su modelo, y sólo si lo respaldan la
 //   tienda oficial u otro vendedor con un precio parecido: un solo aviso barato no fija un «desde»;
 // - un eléctrico nunca se compara con uno a combustión aunque el modelo se llame igual.
 import { EXCLUDING_FLAGS } from "./normalize";
 import { CAR_CATALOG_FRESH_DAYS, publicCarListing } from "./project";
-import type {
-  PublicCarListing, PublicCarMarketSnapshot, PublicCarNewCatalogMeta, PublicCarNewModel, PublicCarNewPrice,
-} from "./publicTypes";
+import type { PublicCarListing, PublicCarNewCatalogMeta, PublicCarNewModel, PublicCarNewPrice, PublicCarUsedPrice } from "./publicTypes";
+import { declaredRisks } from "./risk";
 import { quantile } from "./stats";
 import type { CarListing } from "./types";
 
@@ -25,14 +26,14 @@ export const NEW_CAR_POLICY = {
   /** Otro vendedor respalda un «desde» si pide a lo sumo este tanto más. */
   supportGap: 0.15,
   /**
-   * Un usado que pide bastante más que el 0 km más barato es otra versión o un precio mal cargado: la
-   * diferencia no describe a ninguno de los dos.
+   * Del mismo año, una diferencia mayor que ésta es otra versión o un precio mal cargado: no describe a
+   * ninguno de los dos.
    */
-  maximumOver: 0.5,
+  maximumGap: 0.5,
   /** Ningún 0 km se vende por menos; con pocos vendedores es la única vara. */
   minimumUsd: 7_000,
-  /** El «usado de pocos años» de la tabla de modelos: entre dos y cuatro años menos que el 0 km. */
-  usedAge: { from: 2, target: 3, to: 4 },
+  /** Cuántos vendedores de usados hacen falta para decir cuánto sale uno. */
+  usedSellers: 3,
 } as const;
 
 const round3 = (value: number): number => Math.round(value * 1000) / 1000;
@@ -106,48 +107,105 @@ function supportedFloor(sellers: readonly CarListing[]): CarListing | null {
 }
 
 type Reference = Omit<PublicCarNewPrice, "gapUsd" | "gap">;
+type ModelFrom = Reference & { yearInferred: boolean; electric: boolean };
+
+/** La diferencia entre el 0 km y el usado, sobre el precio 0 km; null si no puede ser del mismo auto. */
+function gapBetween(newUsd: number, usedUsd: number): { gapUsd: number; gap: number } | null {
+  const gapUsd = newUsd - usedUsd;
+  const gap = round3(gapUsd / newUsd);
+  return Math.abs(gap) > NEW_CAR_POLICY.maximumGap ? null : { gapUsd, gap };
+}
+
+/** Sin una moneda escrita, o con un número que no es el precio, la diferencia sería inventada. */
+const pricedForSure = (car: Pick<CarListing, "currencyInferred" | "flags">): boolean =>
+  !car.currencyInferred && !car.flags.includes("financing") && !car.flags.includes("price_mismatch");
+
+/** El grupo con el que se compara un auto: mismo modelo, mismo año y los dos eléctricos o ninguno. */
+const cohortOf = (car: Pick<CarListing, "marketSlug" | "year" | "fuel">): string => `${car.marketSlug}|${car.year}|${electric(car)}`;
 
 export interface NewCarPrices {
   /** Lo que sale 0 km un auto como éste, con la diferencia; null si no hay con qué compararlo. */
-  of(used: Pick<CarListing, "marketSlug" | "trim" | "fuel" | "priceUsd" | "currencyInferred" | "flags">): PublicCarNewPrice | null;
-  /** El «desde» de un modelo, sea cual sea su combustible. */
-  modelFrom(marketSlug: string): Reference | null;
+  of(used: Pick<CarListing, "marketSlug" | "year" | "trim" | "fuel" | "priceUsd" | "currencyInferred" | "flags">): PublicCarNewPrice | null;
+  /** El «desde» de un modelo, sea cual sea su año y su combustible. */
+  modelFrom(marketSlug: string): ModelFrom | null;
 }
 
 export function newCarPrices(listings: readonly CarListing[]): NewCarPrices {
   const priced = pricedNewCars(listings);
-  const reference = (group: readonly CarListing[], basis: Reference["basis"], pick: (sellers: CarListing[]) => { priceUsd: number; year: number } | null): Reference | null => {
+  // Una web que no dice el año sirve para el «desde» del modelo, no para comparar un año con otro.
+  const dated = priced.filter(listing => !listing.yearInferred);
+  const reference = (group: readonly CarListing[], basis: Reference["basis"], pick: (sellers: CarListing[]) => number | null): Reference | null => {
     const sellers = cheapestPerSeller(group);
-    const chosen = pick(sellers);
-    return chosen && { priceUsd: Math.round(chosen.priceUsd), basis, year: chosen.year, adverts: group.length, sellers: sellers.length };
+    const priceUsd = pick(sellers);
+    return priceUsd === null ? null : { priceUsd: Math.round(priceUsd), basis, year: group[0]!.year, adverts: group.length, sellers: sellers.length };
   };
-  const models = new Map([...groupBy(priced, listing => `${listing.marketSlug}|${electric(listing)}`)]
-    .map(([name, group]) => [name, reference(group, "model", supportedFloor)] as const));
-  const versions = new Map([...groupBy(priced.filter(listing => listing.trim), listing => `${listing.marketSlug}|${electric(listing)}|${listing.trim}`)]
+  const models = new Map([...groupBy(dated, listing => cohortOf(listing))]
+    .map(([name, group]) => [name, reference(group, "model", sellers => supportedFloor(sellers)?.priceUsd ?? null)] as const));
+  const versions = new Map([...groupBy(dated.filter(listing => listing.trim), listing => `${cohortOf(listing)}|${listing.trim}`)]
     .map(([name, group]) => [name, reference(group, "version", sellers =>
-      sellers.length >= 2 || sellers.some(listing => listing.official)
-        ? { priceUsd: quantile(sellers.map(listing => listing.priceUsd), 0.5), year: Math.max(...sellers.map(listing => listing.year)) }
-        : null)] as const));
+      sellers.length >= 2 || sellers.some(listing => listing.official) ? quantile(sellers.map(listing => listing.priceUsd), 0.5) : null)] as const));
+  const floors = new Map([...groupBy(priced, listing => listing.marketSlug)].map(([slug, group]) => {
+    const found = [...groupBy(group, listing => String(electric(listing))).values()].flatMap((own): ModelFrom[] => {
+      const sellers = cheapestPerSeller(own);
+      const floor = supportedFloor(sellers);
+      return floor ? [{
+        priceUsd: Math.round(floor.priceUsd), basis: "model", year: floor.year, adverts: own.length, sellers: sellers.length,
+        yearInferred: !!floor.yearInferred, electric: electric(floor),
+      }] : [];
+    });
+    return [slug, found.sort((a, b) => a.priceUsd - b.priceUsd)[0] ?? null] as const;
+  }));
   return {
     of(used) {
-      // Sin una moneda escrita, o con un número que no es el precio, la diferencia sería inventada.
-      if (used.currencyInferred || used.flags.includes("financing") || used.flags.includes("price_mismatch")) return null;
-      const model = `${used.marketSlug}|${electric(used)}`;
-      const found = (used.trim ? versions.get(`${model}|${used.trim}`) : null) ?? models.get(model) ?? null;
-      if (!found) return null;
-      const gapUsd = found.priceUsd - used.priceUsd;
-      const gap = round3(gapUsd / found.priceUsd);
-      return gap < -NEW_CAR_POLICY.maximumOver ? null : { ...found, gapUsd, gap };
+      if (!pricedForSure(used)) return null;
+      const cohort = cohortOf(used);
+      const found = (used.trim ? versions.get(`${cohort}|${used.trim}`) : null) ?? models.get(cohort) ?? null;
+      const difference = found && gapBetween(found.priceUsd, used.priceUsd);
+      return found && difference && { ...found, ...difference };
     },
-    modelFrom(marketSlug) {
-      const both = [models.get(`${marketSlug}|false`), models.get(`${marketSlug}|true`)].filter((item): item is Reference => !!item);
-      return both.sort((a, b) => a.priceUsd - b.priceUsd)[0] ?? null;
+    modelFrom: marketSlug => floors.get(marketSlug) ?? null,
+  };
+}
+
+type UsedReference = Omit<PublicCarUsedPrice, "gapUsd" | "gap">;
+
+export interface UsedCarPrices {
+  /** Lo que se pide por un usado del mismo modelo y año que este 0 km, con la diferencia. */
+  of(fresh: Pick<CarListing, "marketSlug" | "year" | "yearInferred" | "trim" | "fuel" | "priceUsd" | "currencyInferred" | "flags">): PublicCarUsedPrice | null;
+  /** Lo mismo para una fila de la tabla de modelos. */
+  model(marketSlug: string, year: number, isElectric: boolean): UsedReference | null;
+}
+
+/**
+ * Lo que sale comprarlo usado: la mediana de los vendedores (un precio por vendedor) de usados sin
+ * daños, deudas ni papeles pendientes declarados. Con menos de tres no se dice ningún precio.
+ */
+export function usedCarPrices(listings: readonly CarListing[]): UsedCarPrices {
+  const clean = listings.filter(listing =>
+    pricedForSure(listing) && !listing.flags.some(flag => EXCLUDING_FLAGS.has(flag)) &&
+    !declaredRisks(listing.title, listing.detail?.description ?? "").length);
+  const reference = (group: readonly CarListing[], basis: UsedReference["basis"]): UsedReference | null => {
+    const sellers = cheapestPerSeller(group);
+    if (sellers.length < NEW_CAR_POLICY.usedSellers) return null;
+    return { priceUsd: Math.round(quantile(sellers.map(listing => listing.priceUsd), 0.5)), basis, year: group[0]!.year, adverts: group.length };
+  };
+  const models = new Map([...groupBy(clean, listing => cohortOf(listing))].map(([name, group]) => [name, reference(group, "model")] as const));
+  const versions = new Map([...groupBy(clean.filter(listing => listing.trim), listing => `${cohortOf(listing)}|${listing.trim}`)]
+    .map(([name, group]) => [name, reference(group, "version")] as const));
+  return {
+    of(fresh) {
+      if (fresh.yearInferred || !pricedForSure(fresh)) return null;
+      const cohort = cohortOf(fresh);
+      const found = (fresh.trim ? versions.get(`${cohort}|${fresh.trim}`) : null) ?? models.get(cohort) ?? null;
+      const difference = found && gapBetween(fresh.priceUsd, found.priceUsd);
+      return found && difference && { ...found, ...difference };
     },
+    model: (marketSlug, year, isElectric) => models.get(`${marketSlug}|${year}|${isElectric}`) ?? null,
   };
 }
 
 /** Una fila pública de 0 km: la misma forma que un usado, sin lo que sólo significa algo en un usado. */
-export function publicNewCar(listing: CarListing): PublicCarListing | null {
+export function publicNewCar(listing: CarListing, usedPrice: PublicCarUsedPrice | null = null): PublicCarListing | null {
   const row = publicCarListing(listing, null);
   if (!row) return null;
   return {
@@ -161,33 +219,33 @@ export function publicNewCar(listing: CarListing): PublicCarListing | null {
     risks: [],
     reference: null,
     newPrice: null,
+    usedPrice,
   };
 }
 
-function usedOfFewYears(market: PublicCarMarketSnapshot | undefined, newYear: number, fromUsd: number | null): PublicCarNewModel["used"] {
-  const { from, target, to } = NEW_CAR_POLICY.usedAge;
-  const row = (market?.years ?? [])
-    .filter(year => newYear - year.year >= from && newYear - year.year <= to)
-    .sort((a, b) => Math.abs(newYear - a.year - target) - Math.abs(newYear - b.year - target) || b.n - a.n)[0];
-  if (!row || !fromUsd) return null;
-  return { year: row.year, medianUsd: row.median, n: row.n, gap: round3((fromUsd - row.median) / fromUsd) };
+/** El usado del mismo año que el 0 km más barato del modelo. */
+function usedOfSameYear(from: ModelFrom | null, used: UsedCarPrices, marketSlug: string): PublicCarNewModel["used"] {
+  if (!from || from.yearInferred) return null;
+  const found = used.model(marketSlug, from.year, from.electric);
+  const difference = found && gapBetween(from.priceUsd, found.priceUsd);
+  return found && difference && { year: found.year, medianUsd: found.priceUsd, n: found.adverts, gap: difference.gap };
 }
 
 export function buildNewCarCatalog(listings: readonly CarListing[], context: {
   now: Date; generatedAt: string; usdUyu: number; lastReadAt: string | null; reportedTotal: number | null;
-  prices: NewCarPrices; markets: readonly PublicCarMarketSnapshot[];
+  prices: NewCarPrices; used: UsedCarPrices;
 }): { listings: PublicCarListing[]; meta: PublicCarNewCatalogMeta } {
   const cutoff = context.now.getTime() - CAR_CATALOG_FRESH_DAYS * 86_400_000;
   const fresh = pricedNewCars(foldNewCarCopies(listings.filter(listing => Date.parse(listing.lastSeen) >= cutoff)));
-  const rows = fresh.map(publicNewCar).filter((row): row is PublicCarListing => !!row).sort((a, b) => a.key.localeCompare(b.key));
-  const markets = new Map(context.markets.map(market => [market.slug, market] as const));
+  const rows = fresh.map(listing => publicNewCar(listing, context.used.of(listing))).filter((row): row is PublicCarListing => !!row).sort((a, b) => a.key.localeCompare(b.key));
   const models = [...groupBy(fresh, listing => listing.marketSlug)].map(([slug, group]): PublicCarNewModel => {
     const from = context.prices.modelFrom(slug);
     return {
       slug, brandSlug: group[0]!.brandSlug, brand: group[0]!.brand, model: group[0]!.model,
       listings: group.length, sellers: new Set(group.map(sellerOf)).size,
       fromUsd: from?.priceUsd ?? null,
-      used: usedOfFewYears(markets.get(slug), from?.year ?? Math.max(...group.map(listing => listing.year)), from?.priceUsd ?? null),
+      fromYear: from && !from.yearInferred ? from.year : null,
+      used: usedOfSameYear(from, context.used, slug),
     };
   });
   return {
