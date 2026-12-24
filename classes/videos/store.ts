@@ -31,6 +31,15 @@ export async function storedVideoCount(): Promise<number> {
   return doc?.counts?.videos ?? 0;
 }
 
+/** When the stored snapshot was captured (ISO), or null when there is none. */
+export async function storedCapturedAt(): Promise<string | null> {
+  const doc = await VideosSnapshotModel.findOne({ key: VIDEOS_KEY })
+    .select({ capturedAt: 1 })
+    .lean<{ capturedAt?: Date }>()
+    .exec();
+  return doc?.capturedAt ? new Date(doc.capturedAt).toISOString() : null;
+}
+
 /**
  * What the stored snapshot carries for TikTok: the list (covers and related pages are reused from
  * it) and the related-page memory. Empty on a first run.

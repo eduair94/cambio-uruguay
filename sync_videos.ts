@@ -18,8 +18,9 @@ import "dotenv/config";
 
 import { appDbConfigured } from "./classes/appdb";
 import { VIDEO_CHANNELS } from "./classes/videos/channels";
-import { buildVideosSnapshot, snapshotIsEmpty, snapshotIsThin } from "./classes/videos/refresh";
-import { saveVideos, storedTiktok, storedVideoCount } from "./classes/videos/store";
+import { buildVideosSnapshot, REFUSED_RUN_GRACE_MS, snapshotIsEmpty, snapshotIsThin } from "./classes/videos/refresh";
+import { saveVideos, storedCapturedAt, storedTiktok, storedVideoCount } from "./classes/videos/store";
+import { lastGoodIsRecent } from "./classes/resilience";
 import { B2Bucket, fbPhotosB2Config } from "./classes/media/b2";
 import { readChannel } from "./classes/tiktok/creator";
 import { buildTiktokList, mirrorCoverTo } from "./classes/videos/tiktok";
@@ -62,6 +63,14 @@ async function addTiktok(snapshot: VideosSnapshot): Promise<void> {
   }
 }
 
+/** Never writes. A warning while the stored snapshot is recent, a failure once it is not. */
+async function refuse(reason: string): Promise<never> {
+  const recent = lastGoodIsRecent(await storedCapturedAt(), REFUSED_RUN_GRACE_MS);
+  if (recent) console.warn(`[videos] ${reason} El anterior tiene menos de 8 h.`);
+  else console.error(`[videos] ${reason}`);
+  process.exit(recent ? 0 : 1);
+}
+
 async function main(): Promise<void> {
   if (!appDbConfigured()) {
     console.error(
@@ -94,19 +103,17 @@ async function main(): Promise<void> {
     if (topics) console.log(`[videos] temas: ${topics}`);
 
     if (snapshotIsEmpty(snapshot) && !allowEmpty) {
-      console.error(
-        "[videos] ningún canal devolvió videos publicables; no se pisa el snapshot anterior. " +
+      await refuse(
+        "ningún canal devolvió videos publicables; no se pisa el snapshot anterior. " +
           "Usá --allow-empty sólo para sembrar una base nueva."
       );
-      process.exit(1);
     }
 
     if (!allowEmpty && snapshotIsThin(snapshot, previous)) {
-      console.error(
-        `[videos] corrida flaca (${videos} videos, ${channelsOk}/${channelsOk + channelsDown} ` +
+      await refuse(
+        `corrida flaca (${videos} videos, ${channelsOk}/${channelsOk + channelsDown} ` +
           `canales vivos, antes ${previous}); no se pisa el snapshot anterior.`
       );
-      process.exit(1);
     }
 
     await addTiktok(snapshot);

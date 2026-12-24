@@ -27,3 +27,19 @@ export async function softFacet<T>(work: PromiseLike<T>, empty: T): Promise<Soft
     return { value: empty, degraded: true }
   }
 }
+
+/**
+ * Las facetas de UNA respuesta: `soft` devuelve el valor directo y `degraded()` dice, al final, si
+ * alguna volvió vacía por una falla. Quien lo use no puede dejar esa respuesta en la caché.
+ */
+export function softFacetPanel() {
+  let anyDegraded = false
+  return {
+    async soft<T>(work: PromiseLike<T>, empty: T): Promise<T> {
+      const { value, degraded } = await softFacet(work, empty)
+      anyDegraded ||= degraded
+      return value
+    },
+    degraded: () => anyDegraded,
+  }
+}

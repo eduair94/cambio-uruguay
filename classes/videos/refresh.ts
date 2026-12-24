@@ -264,6 +264,13 @@ export async function buildVideosSnapshot(
 }
 
 /**
+ * YouTube answers 503 to most feeds for a stretch now and then (CAMBIO-URUGUAY-BACKEND-27). The job
+ * is hourly and the stored snapshot keeps serving, so a refused run only fails (exit 1) once that
+ * snapshot is older than this. Longer than the nightly pause of the schedule plus one lost run.
+ */
+export const REFUSED_RUN_GRACE_MS = 8 * 60 * 60_000;
+
+/**
  * True when a snapshot carries nothing worth publishing.
  *
  * Used to refuse the write: overwriting a usable snapshot with an empty one turns a transient

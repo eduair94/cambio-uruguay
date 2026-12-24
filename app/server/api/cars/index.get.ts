@@ -24,6 +24,7 @@ import {
 import { carsFacet, searchCars } from '../../utils/carsSearch'
 import { connectDb } from '../../utils/db'
 import { withFacebookCovers } from '../../utils/facebookCovers'
+import { softFacetPanel } from '../../utils/softFacet'
 
 export default defineEventHandler(async event => {
   const query = normalizeCarsQuery(getQuery(event) as Record<string, unknown>)
@@ -37,9 +38,22 @@ export default defineEventHandler(async event => {
     if (!meta) throw new Error('CAR_CATALOG_PREPARING')
     const now = new Date()
     const { freshDays } = meta
-    /** Una faceta cuenta los avisos que hay con los demás filtros puestos, sin el suyo. */
+    const panel = softFacetPanel()
+    /**
+     * Una faceta cuenta los avisos que hay con los demás filtros puestos, sin el suyo. Con la base
+     * trabada vuelve vacía: los avisos salen igual (Sentry CAMBIO-URUGUAY-BACKEND-C).
+     */
     const facet = (own: Partial<CarsQuery>, slugField: string, nameField: string, limit: number) =>
-      carsFacet(query, carsMatch({ ...query, ...own }, now, freshDays), slugField, nameField, limit)
+      panel.soft(
+        carsFacet(
+          query,
+          carsMatch({ ...query, ...own }, now, freshDays),
+          slugField,
+          nameField,
+          limit
+        ),
+        []
+      )
     const [
       { total, rows },
       brands,
@@ -66,7 +80,11 @@ export default defineEventHandler(async event => {
       // Opcional y con caché propia: sin él la lista sale igual.
       query.fuel.includes('hibrido') ? loadCarAdvisor().catch(() => null) : null,
     ])
-    setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=120')
+    setResponseHeader(
+      event,
+      'cache-control',
+      panel.degraded() ? 'no-store' : 'public, max-age=60, s-maxage=120'
+    )
     const response: CarsResponse = {
       generatedAt: meta.generatedAt,
       usdUyu: meta.usdUyu,
