@@ -629,6 +629,10 @@
         {
           "to": "/registro-alquiler-turistico-uruguay",
           "label": "Registro de alquiler turístico"
+        },
+        {
+          "to": "/contrato-de-alquiler-uruguay",
+          "label": "Antes de firmar un alquiler"
         }
       ],
       "guides": [

@@ -793,7 +793,7 @@ export const redditGuides: readonly Guide[] = [
     related: [
       { label: 'Guía para alquilar', to: '/alquilar-en-uruguay' },
       { label: 'Garantías de alquiler', to: '/guias/garantias-de-alquiler-uruguay' },
-      { label: 'Qué revisar antes de firmar', to: '/guias/que-revisar-antes-de-firmar-alquiler' },
+      { label: 'Qué revisar antes de firmar', to: '/contrato-de-alquiler-uruguay' },
     ],
     steps: [
       {
@@ -868,7 +868,7 @@ export const redditGuides: readonly Guide[] = [
     related: [
       { label: 'Guía para alquilar', to: '/alquilar-en-uruguay' },
       { label: 'Rescindir el contrato', to: '/guias/como-rescindir-contrato-alquiler-uruguay' },
-      { label: 'Qué revisar antes de firmar', to: '/guias/que-revisar-antes-de-firmar-alquiler' },
+      { label: 'Qué revisar antes de firmar', to: '/contrato-de-alquiler-uruguay' },
       {
         label: 'El coeficiente legal, mes por mes',
         to: '/coeficiente-de-reajuste-de-alquileres-uruguay',
@@ -877,6 +877,8 @@ export const redditGuides: readonly Guide[] = [
   },
   {
     slug: 'que-revisar-antes-de-firmar-alquiler',
+    // Consolidada en la página raíz el 2026-12-24: misma intención, y ésta no citaba ninguna norma.
+    consolidatedInto: '/contrato-de-alquiler-uruguay',
     title: 'Alquiler: el contrato manda, no lo hablado',
     description:
       'Checklist antes de firmar un alquiler en Uruguay: cláusulas clave, estado del inmueble, gastos comunes, reajuste, plazo, garantía y quién paga qué.',

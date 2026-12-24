@@ -2033,7 +2033,8 @@
     "shelterHelp": "Se você ficar sem moradia",
     "touristRentalRegistry": "Registro de aluguel turístico",
     "antelPlans": "Planos da Antel",
-    "studyGrants": "Bolsas de estudo"
+    "studyGrants": "Bolsas de estudo",
+    "rentalContract": "Antes de assinar o aluguel"
   },
   "sitemapPage": {
     "h1": "Mapa do site Cambio Uruguay",

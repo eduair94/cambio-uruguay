@@ -118,7 +118,6 @@ const GUIAS_SIN_ENLACE = [
   'billete-cable-transferencia',
   'cambiar-monedas-poco-comunes-uruguay',
   'casas-de-cambio-vs-bancos',
-  'comision-inmobiliaria-uruguay',
   'como-leer-cotizacion-dolar',
   'como-pedir-un-aumento-de-sueldo-uruguay',
   'comprar-criptomonedas-en-uruguay',
