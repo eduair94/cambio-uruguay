@@ -39,7 +39,23 @@ async function open(page: Page, theme: 'light' | 'dark' = 'light') {
     { name: 'cu_consent', value: 'denied', domain, path: '/' },
   ])
   // From 2027-02-01 the VAT exemption needs a registered seller, and the sums change.
-  await page.clock.setFixedTime(new Date('2026-12-24T15:00:00Z'))
+  // The clock keeps running: with a frozen one Vue drops the clicks that bubble to a handler attached
+  // at that same instant.
+  await page.addInitScript(
+    shift => {
+      const RealDate = Date
+      globalThis.Date = class extends RealDate {
+        constructor(...args: [] | [number | string | Date]) {
+          super(...((args.length ? args : [RealDate.now() + shift]) as [number]))
+        }
+
+        static override now() {
+          return RealDate.now() + shift
+        }
+      } as DateConstructor
+    },
+    Date.parse('2026-12-24T15:00:00Z') - Date.now()
+  )
   await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
   await page.route('**/api/computadoras/armar*', route => {
     const query = Object.fromEntries(new URL(route.request().url()).searchParams)
