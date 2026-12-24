@@ -7,7 +7,7 @@
       lista para marcar durante la visita y qué mirar en cada cláusula.
     </template>
     <template #after>
-      <OwnVideoHook :page="RENTAL_CONTRACT_PATH" />
+      <OwnVideoHook page="/contrato-de-alquiler-uruguay" />
     </template>
 
     <PageSection
@@ -171,7 +171,6 @@ import {
   REGIME_ROWS,
   REGIME_SOURCES,
   RENTAL_CONTRACT_PAGE,
-  RENTAL_CONTRACT_PATH,
   SCAM_SIGNS,
   SCAM_SOURCE,
   WHO_PAYS,
