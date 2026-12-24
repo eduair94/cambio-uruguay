@@ -141,15 +141,21 @@ async function start() {
     failed.value = true
   }
 }
-onMounted(() => {
-  near = new IntersectionObserver(
-    entries => entries.some(entry => entry.isIntersecting) && start(),
-    {
-      rootMargin: '300px',
-    }
-  )
-  near.observe(stage.value!)
-})
+// En `onMounted` el lienzo puede no existir: al activar la página que dibujó el servidor, Nuxt monta
+// un hueco y dibuja la plantilla después.
+watch(
+  stage,
+  element => {
+    near?.disconnect()
+    if (!element || tower.value) return
+    near = new IntersectionObserver(
+      entries => entries.some(entry => entry.isIntersecting) && start(),
+      { rootMargin: '300px' }
+    )
+    near.observe(element)
+  },
+  { flush: 'post' }
+)
 /** Lleva la torre a la vista, para mostrar un cambio que no hizo el lector con sus controles. */
 const reveal = () => stage.value?.scrollIntoView({ block: 'start', behavior: scrollMotion() })
 defineExpose({ reveal })
