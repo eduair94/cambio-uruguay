@@ -22,7 +22,8 @@ export const ABROAD_REFRESH_DAYS = { grid: 4, rest: 8 } as const;
 export const ABROAD_KEEP_DAYS = 12;
 /** Pedidos por corrida: con seis corridas por día alcanza para dar la vuelta sin ráfagas. */
 export const ABROAD_MODELS_PER_RUN = 30;
-export const ABROAD_MONTHLY_USD = 3;
+/** Con 327 modelos (24/12/2026) una vuelta completa a este ritmo cuesta ~US$ 3,9 por mes. */
+export const ABROAD_MONTHLY_USD = 5;
 /** Precio de lista de la cola estándar, para frenar antes de pasarse (el cobrado viene en la respuesta). */
 export const ABROAD_TASK_USD = { google: 0.001, amazon: 0.0015 } as const;
 /** Un pedido que no contestó en este tiempo se da por perdido. */
