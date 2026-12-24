@@ -69,7 +69,7 @@
       </div>
       <!-- Campo trampa: fuera de pantalla y fuera del orden de tabulación. Una persona no lo ve;
            el bot que completa todo lo llena y el servidor finge que salió. -->
-      <label class="guest-alert__trap" aria-hidden="true">
+      <label class="cu-honeypot" aria-hidden="true">
         {{ t('readerFollowUp.trapLabel') }}
         <input v-model="website" type="text" name="website" tabindex="-1" autocomplete="off" />
       </label>
@@ -206,13 +206,6 @@ async function submit() {
 /* Mismo alto que el campo (48 px, utils/vuetifyDefaults.ts), en la misma línea. */
 .guest-alert__send :deep(.v-btn) {
   min-height: 48px;
-}
-.guest-alert__trap {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
 }
 @media (max-width: 599px) {
   .guest-alert__send {

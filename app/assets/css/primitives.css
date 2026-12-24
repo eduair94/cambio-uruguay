@@ -124,11 +124,14 @@
   padding: 16px;
 }
 
-/* A form field only bots fill in. Never `display: none`: some bots skip hidden fields. */
+/* A form field only bots fill in. Never `display: none`: some bots skip hidden fields. Pushed off
+   the START side: in Arabic, Persian, Urdu and Hebrew the page scrolls to the left, so with
+   `left: -9999px` a phone laid the page out 1,560 px wide and showed it blank (2026-12-24). */
 .cu-honeypot {
   height: 1px;
-  left: -9999px;
+  inset-inline-start: -9999px;
   opacity: 0;
+  overflow: hidden;
   position: absolute;
   width: 1px;
 }

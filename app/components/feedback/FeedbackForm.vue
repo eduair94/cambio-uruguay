@@ -116,7 +116,7 @@
       </VCheckbox>
 
       <!-- Honeypot: off-screen, unlabeled for people, skipped by tab. -->
-      <div class="feedback-form__trap" aria-hidden="true">
+      <div class="cu-honeypot" aria-hidden="true">
         <label>
           Website
           <input v-model="website" type="text" name="website" tabindex="-1" autocomplete="off" />
@@ -324,13 +324,6 @@ function reset() {
   display: block;
   font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.feedback-form__trap {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
 }
 .feedback-form__error {
   font-size: var(--cu-font-list);
