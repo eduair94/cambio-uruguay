@@ -44,8 +44,13 @@ export const PC_US_STORE: Readonly<Record<PcUsPrice['store'], string>> = Object.
   ebay: 'eBay',
 })
 /** «nuevo en Amazon», «usado en eBay». */
+/** Escritos enteros para que el job de traducción los lea del código. */
+const US_WHERE: Readonly<Record<PcUsPrice['store'], { new: string; used: string }>> = {
+  amazon: { new: 'Nuevo en Amazon', used: 'Usado en Amazon' },
+  ebay: { new: 'Nuevo en eBay', used: 'Usado en eBay' },
+}
 export const pcUsWhere = (row: Pick<PcUsPrice, 'store' | 'condition'>): string =>
-  `${row.condition === 'new' ? 'nuevo' : 'usado'} en ${PC_US_STORE[row.store]}`
+  US_WHERE[row.store][row.condition === 'new' ? 'new' : 'used']
 
 export interface PcImportItem {
   role: PcRole

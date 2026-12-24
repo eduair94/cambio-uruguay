@@ -11,11 +11,12 @@
         <span class="text-body-2 text-medium-emphasis">en EE.UU.</span>
       </template>
       <p v-if="brought" class="pc-slot__us">
-        {{ brought.condition === 'new' ? 'Nuevo' : 'Usado' }} en {{ PC_US_STORE[brought.store] }}.
-        El flete y los impuestos están en el total.
+        <span>{{ pcUsWhere(brought) }}</span> ·
+        <span>El flete y los impuestos van en el total.</span>
       </p>
       <p v-else-if="cheaper" class="pc-slot__us">
-        En EE.UU.: {{ computerUsd(cheaper.usd) }}, {{ pcUsWhere(cheaper) }}, sin envío
+        <span>En EE.UU., sin el envío:</span> {{ computerUsd(cheaper.usd) }} ·
+        <span>{{ pcUsWhere(cheaper) }}</span>
       </p>
       <template #actions>
         <VBtn
@@ -29,7 +30,7 @@
           append-icon="mdi-open-in-new"
           @click="emit('visit')"
         >
-          Ver en {{ PC_US_STORE[brought.store] }}
+          Ver oferta en EE.UU.
         </VBtn>
         <VBtn
           v-else-if="target && !piece.owned"
@@ -99,7 +100,7 @@
 <script setup lang="ts">
 import { PC_ROLE_LABEL, type PcRole, type PcSlot } from '~/utils/pcBuilder'
 import { computerUsd } from '~/utils/computadoras'
-import { PC_US_STORE, pcUsWhere } from '~/utils/pcImport'
+import { pcUsWhere } from '~/utils/pcImport'
 import { pcOfferTarget } from '~/utils/pcOffers'
 
 const props = defineProps<{

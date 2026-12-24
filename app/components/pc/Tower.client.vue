@@ -59,7 +59,14 @@
     <div class="pc-tower__now" aria-live="polite">
       <template v-if="current">
         <p>
-          <strong>{{ PC_ROLE_LABEL[current] }}:</strong> {{ said }}
+          <strong
+            ><span>{{ PC_ROLE_LABEL[current] }}</span
+            >:</strong
+          >
+          <template v-if="slots[current]">
+            <span>{{ slots[current]!.offer.label }}</span> · <span>{{ price }}</span>
+          </template>
+          <span v-else>{{ empty }}</span>
         </p>
         <VBtn size="small" variant="tonal" @click="emit('change', current)">
           {{ slots[current] ? 'Cambiar' : 'Elegir' }}
@@ -96,15 +103,17 @@ const look = () => ({
 })
 const pieces = computed(() => pcTowerPieces(props.slots, props.missing))
 
-const said = computed(() => {
-  const role = current.value
-  const slot = role && props.slots[role]
-  if (slot) {
-    const price = slot.brought && slot.us ? slot.us.usd : slot.offer.priceUsd
-    return `${slot.offer.label}, ${slot.owned ? 'ya la tenés' : computerUsd(price)}`
-  }
-  if (role && props.missing.includes(role)) return 'falta elegirla.'
-  return role === 'cooler' ? 'viene con el procesador.' : 'usa los gráficos del procesador.'
+const price = computed(() => {
+  const slot = current.value && props.slots[current.value]
+  if (!slot) return ''
+  if (slot.owned) return 'Ya la tenés'
+  return computerUsd(slot.brought && slot.us ? slot.us.usd : slot.offer.priceUsd)
+})
+const empty = computed(() => {
+  if (current.value && props.missing.includes(current.value)) return 'Falta elegirla.'
+  return current.value === 'cooler'
+    ? 'Viene con el procesador.'
+    : 'Usa los gráficos del procesador.'
 })
 
 let near: IntersectionObserver | undefined

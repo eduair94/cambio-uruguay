@@ -145,7 +145,7 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
           </p>
           <p class="cu-measure text-body-2 text-medium-emphasis mt-4 mb-4">
             ¿Ya tenés alguna pieza? Tocá «Cambiar», buscá tu modelo y marcá «Ya la tengo»: no suma
-            al total{{ custom ? '' : ' y rearmamos el resto con toda la plata' }}.
+            al total. <span v-if="!custom">El resto se rearma con toda la plata.</span>
           </p>
           <div class="pcb-bench">
             <PcTower
@@ -382,7 +382,7 @@ const stats = computed(() => {
     {
       label: 'Total',
       value: computerUsd(totals.value.usd),
-      note: `≈ ${computerMoney(totals.value.uyu, 'UYU')}, ${totals.value.toBuy} piezas${totals.value.shipment ? ', con lo traído de EE.UU.' : ''}`,
+      note: `≈ ${computerMoney(totals.value.uyu, 'UYU')}, ${totals.value.toBuy} piezas`,
     },
     {
       label: 'Rendimiento',

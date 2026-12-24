@@ -7,9 +7,11 @@
   <div class="cu-panel pc-import" data-testid="pc-import">
     <p v-if="!marked.length" class="cu-measure pc-import__lead">
       <template v-if="plan">
-        Trayendo {{ names(plan) }} en un paquete, la PC baja
-        <strong>{{ computerUsd(plan.savingUsd) }}</strong
-        >.
+        <span>Conviene traer en un mismo paquete:</span>{{ ' ' }}
+        <strong v-for="role in rolesOf(plan)" :key="role" class="pc-import__role">{{
+          PC_ROLE_LABEL[role]
+        }}</strong>
+        · <span>Ahorrás</span> <strong>{{ computerUsd(plan.savingUsd) }}</strong>
       </template>
       <template v-else>
         Con los precios de hoy no conviene: el flete y el impuesto de venta se comen la diferencia.
@@ -40,8 +42,8 @@
             <span class="pc-import__item">
               <strong>{{ item.us.label }}</strong>
               <span>
-                {{ computerUsd(item.us.usd) }} {{ pcUsWhere(item.us) }} · acá
-                {{ computerUsd(item.localUsd) }}
+                {{ computerUsd(item.us.usd) }} <span>{{ pcUsWhere(item.us) }}</span> ·
+                <span>Acá</span> {{ computerUsd(item.localUsd) }}
               </span>
             </span>
           </template>
@@ -50,8 +52,9 @@
     </ul>
 
     <VAlert v-if="tooBig" type="warning" variant="tonal" density="comfortable">
-      Ese paquete pasa los {{ computerUsd(rules.franchiseAnnualUsd) }} del régimen de encomiendas,
-      así que contamos las piezas al precio de acá. Sacá alguna.
+      Ese paquete pasa el tope del régimen de encomiendas, así que contamos las piezas al precio de
+      acá. Sacá alguna. <span>Tope:</span>
+      <strong>{{ computerUsd(rules.franchiseAnnualUsd) }}</strong>
     </VAlert>
     <template v-else-if="shown">
       <h3 class="cu-block-title">
@@ -71,9 +74,10 @@
         data-testid="pc-import-iva"
       >
         <template v-if="shown.invoiceUsd > rules.usaIvaExemptionUsd">
-          La factura da {{ computerUsd(shown.invoiceUsd) }}. Sin IVA entra hasta
-          {{ computerUsd(rules.usaIvaExemptionUsd) }}, con el impuesto de venta incluido: pasado eso
-          se paga sobre todo el paquete.
+          La factura, con el impuesto de venta incluido, pasa el tope de compras sin IVA: el IVA se
+          paga sobre todo el paquete. <span>Factura:</span>
+          <strong>{{ computerUsd(shown.invoiceUsd) }}</strong> · <span>Tope:</span>
+          <strong>{{ computerUsd(rules.usaIvaExemptionUsd) }}</strong>
         </template>
         <template v-else>
           La exoneración de IVA exige que el vendedor esté registrado en la Aduana uruguaya.
@@ -84,8 +88,13 @@
 
     <p class="cu-measure pc-import__note">
       Cuenta como uno de los {{ FRANCHISE_MAX_SHIPMENTS }} envíos con franquicia del año y descuenta
-      de tus {{ computerUsd(rules.franchiseAnnualUsd) }} anuales. El peso es una estimación nuestra
-      y la garantía queda en EE.UU.
+      de tus {{ computerUsd(rules.franchiseAnnualUsd) }} anuales.
+      <template v-if="shown">
+        <span>El flete es el de</span> <strong data-notranslate>{{ shown.courier }}</strong>
+        <span>para un peso estimado de</span>
+        <strong>{{ shown.weightKg.toLocaleString('es-UY') }} kg.</strong>
+      </template>
+      <span>La garantía queda en EE.UU.</span>
       <NuxtLink class="cu-link" :to="localePath('/franquicia-aduana-uruguay')">
         Cómo funciona la franquicia
       </NuxtLink>
@@ -97,9 +106,8 @@
 import { VCheckbox } from 'vuetify/components'
 import { computerUsd } from '~/utils/computadoras'
 import { FRANCHISE_MAX_SHIPMENTS, type RegimeRules } from '~/utils/importRules'
-import type { PcRole, PcSlots } from '~/utils/pcBuilder'
+import { PC_ROLE_LABEL, type PcRole, type PcSlots } from '~/utils/pcBuilder'
 import {
-  PC_IMPORT_NAME,
   PC_US_SALES_TAX,
   pcImportItems,
   pcImportPlan,
@@ -133,10 +141,6 @@ const toggle = (role: PcRole, on: boolean) =>
       .filter(item => (item === role ? on : marked.value.includes(item)))
   )
 
-const LIST = new Intl.ListFormat('es-UY', { type: 'conjunction' })
-const names = (shipment: PcShipment) =>
-  LIST.format(rolesOf(shipment).map(role => PC_IMPORT_NAME[role]!))
-
 const HEADERS = [
   { key: 'what', title: 'Concepto' },
   { key: 'usd', title: 'Importe', align: 'end' as const },
@@ -144,12 +148,11 @@ const HEADERS = [
 const bill = computed(() => {
   const it = shown.value
   if (!it) return []
-  const kilos = it.weightKg.toLocaleString('es-UY')
   return [
     { what: 'Las piezas en EE.UU.', usd: computerUsd(it.goodsUsd) },
     { what: `Impuesto de venta (${PC_US_SALES_TAX.pct} %)`, usd: computerUsd(it.salesTaxUsd) },
     { what: 'Impuestos en Uruguay', usd: it.taxUsd ? computerUsd(it.taxUsd) : 'No paga' },
-    { what: `Flete con ${it.courier}, unos ${kilos} kg`, usd: computerUsd(it.freightUsd) },
+    { what: 'Flete por courier', usd: computerUsd(it.freightUsd) },
     { what: 'Puesto en Uruguay', usd: computerUsd(it.totalUsd) },
     { what: 'Las mismas piezas acá', usd: computerUsd(it.localUsd) },
     {
@@ -176,6 +179,9 @@ const bill = computed(() => {
 }
 .pc-import__use {
   justify-self: start;
+}
+.pc-import__role + .pc-import__role::before {
+  content: ' + ';
 }
 .pc-import__items {
   display: grid;
