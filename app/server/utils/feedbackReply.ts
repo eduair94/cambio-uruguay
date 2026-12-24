@@ -115,9 +115,27 @@ const WHAT: Record<string, string> = {
   praise: 'tu comentario',
 }
 
+/** The mail server refused it, or was never reached. Anything else may have been delivered. */
+export function wasNotSent(error: unknown): boolean {
+  const { responseCode, code, syscall, message } = error as {
+    responseCode?: number
+    code?: string
+    syscall?: string
+    message?: string
+  }
+  return (
+    (responseCode ?? 0) >= 400 ||
+    code === 'EAUTH' ||
+    code === 'EDNS' ||
+    syscall === 'connect' ||
+    /^(?:Connection timeout|Greeting never received)$/.test(message ?? '')
+  )
+}
+
 export function replyEmail(
   record: { kind: FeedbackKind; message: string; createdAt: Date },
-  reply: string
+  reply: string,
+  { quote = true }: { quote?: boolean } = {}
 ): { subject: string; text: string; html: string } {
   const what = WHAT[record.kind] ?? 'tu mensaje'
   const day = record.createdAt.toLocaleDateString('es-UY', {
@@ -133,8 +151,27 @@ export function replyEmail(
     blocks: [
       { type: 'paragraph', content: linkify(reply), preserveLines: true },
       { type: 'divider' },
-      { type: 'paragraph', tone: 'muted', content: `Lo que nos escribiste el ${day}:` },
-      { type: 'paragraph', tone: 'muted', content: record.message, preserveLines: true },
+      ...(quote
+        ? [
+            {
+              type: 'paragraph' as const,
+              tone: 'muted' as const,
+              content: `Lo que nos escribiste el ${day}:`,
+            },
+            {
+              type: 'paragraph' as const,
+              tone: 'muted' as const,
+              content: record.message,
+              preserveLines: true,
+            },
+          ]
+        : [
+            {
+              type: 'paragraph' as const,
+              tone: 'muted' as const,
+              content: `Es la respuesta a lo que nos escribiste el ${day}.`,
+            },
+          ]),
     ],
     footer: {
       reason:

@@ -12,10 +12,12 @@ idioma) queda como estaba: lo atiende la tarea diaria o el dueño.
    contesta sólo con ellas.
 3. **Si no está, la web oficial.** Búsqueda limitada a los dominios de `official.ts`: el Estado, las empresas
    públicas y los bancos.
-4. **El código comprueba** (`check.ts`): abre cada página citada y busca la frase textual; cada número,
-   teléfono y correo de la respuesta tiene que estar en una cita; un enlace sólo puede ser la página del
-   sitio que se cita.
-5. **Una segunda lectura**, que no ve el razonamiento de la primera, dice si contesta lo que se preguntó.
+4. **El código comprueba** (`check.ts`): abre cada página citada y busca la frase, entera y de corrido (con puntos
+   suspensivos se puede unir una sucursal con el teléfono de la siguiente); cada número, teléfono, correo y
+   dominio de la respuesta tiene que estar en lo que esa página dice, nunca en lo que escribió la persona; un
+   enlace sólo puede ser la página del sitio que se cita; una cotización no sale.
+5. **Una segunda lectura**, que no ve el razonamiento de la primera pero sí la fecha y lo que rodea a cada cita
+   en su página, dice si contesta lo que se preguntó.
    Con un problema, el borrador vuelve una sola vez para corregirse. Si sigue mal, queda para una persona.
 
 Cotizaciones, precios y tasas no se escriben: el índice es de la noche anterior. La respuesta manda a la página.
@@ -23,12 +25,13 @@ Cotizaciones, precios y tasas no se escriben: el índice es de la noche anterior
 ## Cómo sale
 
 Por `POST /api/site-feedback-reply`, la misma ruta de la tarea diaria: contesta una sola vez, a la dirección
-que dejó la persona, con copia oculta al dueño. El texto cierra diciendo que se armó en forma automática y que
+que dejó la persona, con copia oculta al dueño. Si el servidor de correo se cortó a mitad del envío, la ruta
+contesta 504 y no se vuelve a mandar: pudo haber llegado. El texto cierra diciendo que se armó en forma automática y que
 al contestar el correo lo lee una persona.
 
 **Topes:** 5 mensajes por corrida, 20 respuestas por día y una por dirección cada 24 horas; un mensaje con
-enlaces no se contesta solo. El correo cita lo que escribió la persona, así que sin esos topes el formulario
-serviría para mandarle texto a un tercero.
+enlaces o enviado como «error» no se contesta solo. Con `auto: true` el correo no cita lo que escribió la
+persona: si lo citara, el formulario serviría para mandarle texto de cualquiera a un tercero.
 
 ## Qué queda guardado
 

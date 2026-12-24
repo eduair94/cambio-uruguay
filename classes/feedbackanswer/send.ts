@@ -7,13 +7,18 @@ import { SITE } from "./check";
 /** Same label as app/server/utils/feedbackReply.ts (tests/feedbackanswer/run.test.ts). */
 export const REPLY_TOKEN_LABEL = "cambio-uruguay/feedback-reply/v1";
 
-export type SendResult = "sent" | "closed" | "refused" | "retry";
+/** `unconfirmed`: the mail may have gone out, so nobody sends it again. */
+export type SendResult = "sent" | "unconfirmed" | "closed" | "refused" | "retry";
 
-/** 409: somebody answered first. 404 and 410: there is nobody left to answer. 400: the text is not acceptable. */
+/**
+ * 409: somebody answered first. 404 and 410: there is nobody left to answer. 400: the text is not
+ * acceptable. 502 and 503: the route says it did not go out.
+ */
 export const resultOf = (status: number): SendResult => {
   if (status === 200) return "sent";
   if (status === 409 || status === 404 || status === 410) return "closed";
-  return status === 400 ? "refused" : "retry";
+  if (status === 400) return "refused";
+  return status === 502 || status === 503 ? "retry" : "unconfirmed";
 };
 
 export async function sendReply(at: Date, text: string): Promise<SendResult> {
@@ -23,12 +28,11 @@ export async function sendReply(at: Date, text: string): Promise<SendResult> {
   try {
     const { status } = await axios.post(
       `${SITE}/api/site-feedback-reply`,
-      { at: at.toISOString(), text },
+      { at: at.toISOString(), text, auto: true },
       { headers: { "x-reply-token": token }, timeout: 40_000, validateStatus: () => true }
     );
     return resultOf(status);
   } catch {
-    // The mail may have gone out: the route claims the message first, so asking again cannot double it.
-    return "retry";
+    return "unconfirmed";
   }
 }

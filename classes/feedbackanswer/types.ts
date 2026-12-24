@@ -15,9 +15,16 @@ export interface Quote {
   quote: string;
 }
 
+/** A quote found in its page: the page's own characters, and what is written around them. */
+export interface ProvenQuote extends Quote {
+  context: string;
+}
+
 /** A page of the site, as the nightly index read it. */
 export interface SitePage {
   url: string;
+  /** The day of that reading, YYYY-MM-DD. */
+  day: string | null;
   title: string;
   text: string;
 }

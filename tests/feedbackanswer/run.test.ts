@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { lastJson, newestModel } from "../../classes/claude_gateway";
-import { answerPending, MAX_PER_DAY, MAX_PER_RUN, type RunDeps } from "../../classes/feedbackanswer/run";
-import { REPLY_TOKEN_LABEL, resultOf } from "../../classes/feedbackanswer/send";
+import { answerPending, MAX_PER_DAY, MAX_PER_RUN, PER_MESSAGE_MS, START_WITHIN_MS, type RunDeps } from "../../classes/feedbackanswer/run";
+import { REPLY_TOKEN_LABEL, resultOf, type SendResult } from "../../classes/feedbackanswer/send";
 import type { AutoAnswerRecord, PendingMessage, Verdict } from "../../classes/feedbackanswer/types";
 import fs from "fs";
 import path from "path";
@@ -19,12 +19,14 @@ function run(over: Partial<RunDeps> = {}) {
     countSent: async () => 0,
     answer: async () => answer,
     send: async (_, text) => (sent.push(text), "sent"),
-    save: async (_, record) => void saved.push(record),
+    save: async (_, record) => void saved.push({ ...record }),
     log: () => {},
     ...over,
   };
   return { result: answerPending(deps), saved, sent, limits };
 }
+
+afterEach(() => vi.useRealTimers());
 
 describe("answerPending", () => {
   it("sends the answer and records where it came from", async () => {
@@ -44,13 +46,25 @@ describe("answerPending", () => {
     }
   });
 
-  it("does not claim an answer the route did not send", async () => {
-    const waits = run({ send: async () => "retry" });
-    await waits.result;
-    expect(waits.saved[0].status).toBe("retry");
-    const closed = run({ send: async () => "closed" });
-    await closed.result;
-    expect(closed.saved[0].status).toBe("person");
+  it("has the answer on record before it goes out, and corrects it when it did not", async () => {
+    const outcome = async (sent: SendResult) => {
+      const { result, saved } = run({ send: async () => (expect(saved).toHaveLength(1), sent) });
+      await result;
+      return saved.map(record => record.status);
+    };
+    expect(await outcome("sent")).toEqual(["sent", "sent"]);
+    expect(await outcome("unconfirmed")).toEqual(["sent", "sent"]);
+    expect(await outcome("retry")).toEqual(["sent", "retry"]);
+    expect(await outcome("closed")).toEqual(["sent", "person"]);
+    expect(await outcome("refused")).toEqual(["sent", "person"]);
+  });
+
+  it("ends before the next run starts", async () => {
+    vi.useFakeTimers();
+    const stuck = run({ loadPending: async () => [pending, pending], answer: () => new Promise(() => {}) });
+    await vi.advanceTimersByTimeAsync(PER_MESSAGE_MS);
+    expect(await stuck.result).toEqual({ sent: 0, person: 0, retry: 1 });
+    expect(START_WITHIN_MS + PER_MESSAGE_MS).toBeLessThan(14 * 60_000);
   });
 
   it("stops at the daily cap", async () => {
@@ -65,7 +79,9 @@ describe("answerPending", () => {
 
 describe("the way out", () => {
   it("reads the route's answers", () => {
-    expect([200, 409, 404, 410, 400, 502, 503].map(resultOf)).toEqual(["sent", "closed", "closed", "closed", "refused", "retry", "retry"]);
+    expect([200, 409, 404, 410, 400].map(resultOf)).toEqual(["sent", "closed", "closed", "closed", "refused"]);
+    expect([502, 503].map(resultOf)).toEqual(["retry", "retry"]);
+    expect([500, 504, 524].map(resultOf)).toEqual(["unconfirmed", "unconfirmed", "unconfirmed"]);
   });
 
   it("signs with the label the route expects", () => {

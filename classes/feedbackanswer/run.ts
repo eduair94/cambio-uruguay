@@ -5,6 +5,18 @@ import type { AutoAnswerRecord, PendingMessage, Verdict } from "./types";
 
 export const MAX_PER_RUN = 5;
 export const MAX_PER_DAY = 20;
+/** pm2 kills a run that is still going at the next tick, 15 minutes later: no message starts after the
+ *  first limit, and none takes longer than the second. */
+export const START_WITHIN_MS = 6 * 60_000;
+export const PER_MESSAGE_MS = 7 * 60_000;
+
+const withinTime = (verdict: Promise<Verdict>): Promise<Verdict> => {
+  let timer: NodeJS.Timeout;
+  const late = new Promise<Verdict>(resolve => {
+    timer = setTimeout(() => resolve({ kind: "retry", reason: "it took too long" }), PER_MESSAGE_MS);
+  });
+  return Promise.race([verdict, late]).finally(() => clearTimeout(timer));
+};
 
 export interface RunDeps {
   now: Date;
@@ -23,8 +35,10 @@ export async function answerPending(deps: RunDeps): Promise<{ sent: number; pers
     deps.log(`${MAX_PER_DAY} answers in a day: the rest waits`);
     return totals;
   }
+  const started = Date.now();
   for (const message of await deps.loadPending(deps.now, Math.min(MAX_PER_RUN, left))) {
-    const verdict = await deps.answer(message);
+    if (Date.now() - started > START_WITHIN_MS) break;
+    const verdict = await withinTime(deps.answer(message));
     const record: AutoAnswerRecord = {
       status: verdict.kind === "answer" ? "sent" : verdict.kind,
       reason: verdict.kind === "answer" ? null : verdict.reason,
@@ -37,11 +51,12 @@ export async function answerPending(deps: RunDeps): Promise<{ sent: number; pers
     if (verdict.kind === "answer") {
       const { basis, sources, model, text } = verdict.answer;
       Object.assign(record, { basis, sources, model });
+      // On record before it goes out: if this process dies in between, the caps still count it, nobody
+      // sends it twice, and the daily task sees whether the route answered.
+      await deps.save(message, record);
       const result = await deps.send(message.createdAt, text);
-      if (result !== "sent") {
-        record.status = result === "retry" ? "retry" : "person";
-        record.reason = `the route said ${result}`;
-      }
+      if (result !== "sent") record.reason = `the route said ${result}`;
+      if (result !== "sent" && result !== "unconfirmed") record.status = result === "retry" ? "retry" : "person";
     }
     await deps.save(message, record);
     totals[record.status] += 1;

@@ -5,7 +5,11 @@
 //
 // The message is found by its exact `createdAt` (the "Fecha" row of the email the owner got) and
 // answered at the address the person left, never one from the body. One answer per message: the
-// record is claimed before the send and released if the send fails, so a retry cannot double it.
+// record is claimed before the send and released only when the mail surely did not go out: a server
+// that went silent halfway may have delivered it, and a second try would double it.
+//
+// `auto: true` is an answer no person read: the mail does not quote the message back, or the form would
+// carry anybody's text to any address with the site's name on it.
 import { SiteFeedbackModel } from '../models/SiteFeedback'
 import { connectDb } from '../utils/db'
 import {
@@ -16,6 +20,7 @@ import {
   replyCopies,
   replyEmail,
   requireReplyToken,
+  wasNotSent,
 } from '../utils/feedbackReply'
 import { isMailerConfigured, sendMail } from '../utils/mailer'
 
@@ -25,7 +30,7 @@ export default defineEventHandler(async event => {
   setResponseHeader(event, 'cache-control', 'private, no-store')
   if (!isMailerConfigured()) throw createError({ statusCode: 503, statusMessage: 'mailer off' })
 
-  const body = (await readBody<{ at?: unknown; text?: unknown }>(event)) ?? {}
+  const body = (await readBody<{ at?: unknown; text?: unknown; auto?: unknown }>(event)) ?? {}
   const checked = checkReply(body.text)
   if ('error' in checked) throw createError({ statusCode: 400, statusMessage: checked.error })
   const at = messageDate(body.at)
@@ -57,16 +62,17 @@ export default defineEventHandler(async event => {
   try {
     await sendMail({
       to: record.email!,
-      ...replyEmail(record, checked.text),
+      ...replyEmail(record, checked.text, { quote: body.auto !== true }),
       ...(owner ? { replyTo: owner } : {}),
       ...(bcc ? { bcc } : {}),
     })
   } catch (error) {
+    console.error('[site-feedback-reply] send failed', error)
+    if (!wasNotSent(error)) throw createError({ statusCode: 504, statusMessage: 'unconfirmed' })
     await SiteFeedbackModel.updateOne(
       { _id: record._id },
       { $set: { repliedAt: null, replyText: null } }
     )
-    console.error('[site-feedback-reply] send failed', error)
     throw createError({ statusCode: 502, statusMessage: 'send failed' })
   }
   return { ok: true }

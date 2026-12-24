@@ -10,7 +10,7 @@ const WINDOW_DAYS = 14;
 const DAY = 86_400_000;
 /** An outage of an hour and a half, at a run every 15 minutes; after that the daily task has it. */
 export const MAX_ATTEMPTS = 6;
-/** A message with links is an offer far more often than a question, and the mail quotes it back. */
+/** A message with links is an offer far more often than a question. */
 const NO_LINKS = { $not: /https?:\/\/|www\./i };
 
 async function feedbacks(): Promise<Collection> {
@@ -26,7 +26,8 @@ export async function loadPending(now: Date, limit: number): Promise<PendingMess
   });
   const rows = await collection
     .find({
-      kind: { $in: ["suggestion", "bug"] },
+      // An error report goes to a person even when it reads as a question: the page may be what is wrong.
+      kind: "suggestion",
       email: { $ne: null, $nin: answered },
       repliedAt: null,
       createdAt: { $gte: new Date(Math.max(SINCE.getTime(), now.getTime() - WINDOW_DAYS * DAY)) },
