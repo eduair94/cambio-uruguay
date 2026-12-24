@@ -340,6 +340,9 @@ disco y placa (`ABROAD_*` tiene los topes; US$ 3 por mes, en código). Los aviso
 leen de sus páginas: sus robots.txt lo prohíben. Cada pedido se guarda al pagarlo y se recoge en la
 corrida siguiente, así que un modelo nuevo tiene precio unas 4 horas después. Lo de eBay cuenta siempre
 como usado, porque la fuente no dice el estado. El sitio muestra un precio de 14 días como máximo.
+`credibleAbroad` saca lo que cuesta allá menos del 30 % de lo más barato de acá (un ventilador titulado
+«With… RTX 5060» publicaba la placa a US$ 41), y el cuadro del análisis salta una pieza que acá se pide
+«nueva» a más de 2,5 veces su usado: placas discontinuadas que nadie paga a ese precio.
 
 **La cuenta de traer** (`app/utils/pcImport.ts`): mercadería + impuesto de venta de Miami (entra en la
 factura que mira la Aduana) + flete del courier más barato que publica su tarifa completa + IVA si
