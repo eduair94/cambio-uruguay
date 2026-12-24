@@ -489,7 +489,7 @@ function diffText(listing: PropertyInsightListing): string {
 }
 .property-insight__picks {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 16px;
 }
 /* Cada tarjeta ocupa dos filas compartidas con sus vecinas (subgrid): si una etiqueta envuelve a dos

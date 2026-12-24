@@ -3338,7 +3338,7 @@ html[data-cu-bankos-cards] .results-empty {
 /* Desde 600 px, la grilla. 15rem es lo que piden «Débito» + «Crédito» con el aire de la ficha. */
 @media (min-width: 600px) {
   .card-picker {
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
     gap: var(--cu-space-3);
   }
   .bank-tile {

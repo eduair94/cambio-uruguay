@@ -553,7 +553,7 @@ useHead(() => ({
 
 .almanaque-grilla {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
   gap: 1.75rem 2rem;
 }
 

@@ -844,7 +844,7 @@ useHead(() => {
 /* Bandas */
 .band-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 16px;
   margin-top: 16px;
 }
@@ -884,7 +884,7 @@ useHead(() => {
 /* Traer de EE.UU. */
 .import-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 16px;
   margin-top: 16px;
 }

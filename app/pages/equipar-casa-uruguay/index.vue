@@ -654,7 +654,7 @@ useHead(() => ({
 /* Canastas */
 .basket-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 16px;
   margin-top: 20px;
 }
@@ -755,7 +755,7 @@ useHead(() => ({
 /* Tarjeta por categoría */
 .cat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
   gap: 16px;
   margin-top: 16px;
 }
@@ -987,7 +987,7 @@ useHead(() => ({
 /* Notes */
 .notes-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 16px;
   margin-top: 18px;
 }
@@ -1029,7 +1029,7 @@ useHead(() => ({
 }
 .related-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 12px 20px;
   margin: 16px 0 0;
   padding: 0;

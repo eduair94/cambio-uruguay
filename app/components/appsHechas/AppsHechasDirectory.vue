@@ -312,7 +312,7 @@ const relaxSuggestions = useRelaxCounts({
 }
 @media (min-width: 600px) {
   .ah-dir__grid {
-    grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 264px), 1fr));
     gap: var(--cu-space-4);
   }
 }

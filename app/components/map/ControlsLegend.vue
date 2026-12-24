@@ -207,7 +207,7 @@ const items = computed(() => {
 }
 .map-legend__list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: 4px 16px;
   padding: 2px 8px 6px;
 }

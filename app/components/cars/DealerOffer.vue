@@ -264,7 +264,7 @@ const signed = (step: CarDealerOfferStep): string => {
 .car-dealer__damages {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
 }
 .car-dealer__damages > li {
   display: grid;

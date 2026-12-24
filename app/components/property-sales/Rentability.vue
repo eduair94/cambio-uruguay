@@ -514,7 +514,7 @@ const paybackText = (years: number | null) =>
 }
 .sale-yield__fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 12px;
 }
 .sale-yield__breakdown {

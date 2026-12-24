@@ -653,7 +653,7 @@ const ratingAria = (product: ChairCatalogCard): string =>
   display: grid;
   /* 212px lands on four columns at desktop and three on a tablet. At 240 the same widths gave
      three and two, and a directory that shows one row per screen is a list, not a directory. */
-  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 212px), 1fr));
   gap: 16px;
 }
 

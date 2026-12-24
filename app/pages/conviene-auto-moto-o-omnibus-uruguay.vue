@@ -1469,7 +1469,7 @@ useHead(() => ({
 
 .verdict-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(212px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 212px), 1fr));
   gap: 16px;
 }
 
@@ -1627,7 +1627,7 @@ useHead(() => ({
 
 .switch-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(232px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr));
   column-gap: 16px;
   margin-bottom: 12px;
 }
