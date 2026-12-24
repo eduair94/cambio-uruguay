@@ -152,6 +152,17 @@ export const OWN_VIDEOS: readonly OwnVideo[] = Object.freeze([
     until: '2027-02-28',
   },
   {
+    videoId: 'xkvNMCmLxqw',
+    title: 'Contrato de alquiler en Uruguay: qué mirar antes de firmar',
+    publishedAt: '2026-12-24',
+    seconds: 35,
+    page: '/contrato-de-alquiler-uruguay',
+    hook: 'El vidrio ya estaba roto. ¿Quién lo paga?',
+    summary:
+      'Qué probar en la visita, por qué conviene un inventario con fotos y cuánto depósito te pueden pedir.',
+    readLabel: 'Ver la lista para la visita',
+  },
+  {
     videoId: 'U6npyoHL35g',
     title: 'Cambio Uruguay: el dólar y tu plata, en claro',
     publishedAt: '2026-12-18',
