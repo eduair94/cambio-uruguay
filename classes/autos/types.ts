@@ -15,7 +15,9 @@ export type CarKmQuality = "ok" | "placeholder" | "unknown";
 export type CarTextFlag = "damaged" | "financing" | "foreign_plate" | "paperwork" | "price_mismatch" | "recovered";
 export type CarSource =
   | "mercadolibre" | "facebook" | "clasiautos" | "julio" | "shoppingdeautos" | "carper" | "fidocar" | "carone"
-  | "motorlider" | "duenodirecto";
+  | "motorlider" | "duenodirecto"
+  // Sólo 0 km (classes/autos/newWeb/): la web oficial de una marca y la de una concesionaria.
+  | "marca" | "concesionaria";
 
 export interface RawCarListing {
   id: string;
@@ -49,6 +51,8 @@ export interface RawCarListing {
   official?: boolean;
   /** Only on 0 km cars: the listed price is an entry price ("Desde US$ 18.990"). */
   priceFrom?: boolean;
+  /** Only on 0 km cars: the site never says which year it is, and `year` holds the current one. */
+  yearInferred?: boolean;
 }
 
 export interface CarModelVocabulary {

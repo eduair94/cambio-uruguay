@@ -42,7 +42,7 @@
           class="car-badge cu-listing-card__tag car-badge--new"
           data-testid="car-new-badge"
         >
-          {{ car.official ? '0 km · tienda oficial' : '0 km' }}
+          {{ car.official ? '0 km · sitio oficial' : '0 km' }}
         </span>
         <span
           v-if="car.opportunity && !$slots.lead"
@@ -159,7 +159,7 @@
       </p>
       <p v-if="place" class="cu-listing-card__meta">{{ place }}</p>
       <p class="car-card__source cu-listing-card__meta cu-listing-card__source">
-        {{ car.sourceName }}<template v-if="car.hasContact"> · con teléfono</template>
+        {{ carSourceLabel(car) }}<template v-if="car.hasContact"> · con teléfono</template>
       </p>
       <!-- El comparador, la ficha y el costo leen el catálogo de usados. -->
       <CarsCompareLink v-if="!isNew" :car-key="car.key" />
@@ -195,6 +195,8 @@ import {
   formatCarKm,
   formatCarPrice,
   formatCarUsd,
+  carSourceLabel,
+  carYearText,
 } from '~/utils/cars'
 import { CAR_COST_DEFAULT, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
@@ -234,7 +236,7 @@ const cardTo = computed(() => (isNew.value ? null : localePath(carPath(props.car
 const cardHref = computed(() => (isNew.value ? props.car.permalink : null))
 const facts = computed(() =>
   [
-    String(props.car.year),
+    carYearText(props.car),
     // «0 km» ya está en la etiqueta.
     isNew.value ? null : formatCarKm(props.car.km),
     formatCarBody(props.car.body),

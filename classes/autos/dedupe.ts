@@ -6,7 +6,7 @@
 import { EXCLUDING_FLAGS } from "./analyze";
 import { referenceFor, type CarGuideEntry } from "./catalog/guide";
 import type { PublicCarListing, PublicCarSourceCoverage } from "./publicTypes";
-import { CAR_SOURCES, CAR_SOURCE_LIST } from "./sources/registry";
+import { CAR_SOURCES, USED_CAR_SOURCES } from "./sources/registry";
 import { quantile } from "./stats";
 import type { CarListing, CarSource } from "./types";
 import { wordText } from "./normalize";
@@ -144,7 +144,7 @@ export function sourceCoverage(
   duplicates: Partial<Record<CarSource, number>>,
   metas: ReadonlyMap<CarSource, { lastOkAt: string | null; ok: boolean }>,
 ): PublicCarSourceCoverage[] {
-  return CAR_SOURCE_LIST.map(source => ({
+  return USED_CAR_SOURCES.map(source => ({
     source,
     name: CAR_SOURCES[source].name,
     listings: rows.filter(row => row.source === source).length,

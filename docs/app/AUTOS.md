@@ -361,7 +361,7 @@ directorio suma los nuevos a la lista normal con `?estado=todos`.
 `ITEM_CONDITION` = Nuevo y guarda en la privada `carnewlistings`. Medido el 2026-12-23: 4.430 avisos,
 586 pedidos, 21 minutos. Las tarjetas de tiendas oficiales no traen año, kilómetros ni combustible en
 sus atributos y esconden el precio «desde»: se leen de los datos de la propia tarjeta (`cardParams` en
-`sources/mercadolibre.ts`).
+`sources/mercadolibre.ts`). El mismo job lee además las webs de marcas y concesionarias (abajo).
 
 **Quién publica.** `sync_autos.ts` en cada corrida, porque ya tiene el diccionario de versiones:
 `newCars.ts` arma `carnewcatalog` (público) y la meta `uy-cars-new`, y `newPriceOf` pone `newPrice` en
@@ -377,7 +377,7 @@ el informe, las series y la velocidad de venta. Sólo `app/server/utils/carsSear
 - Un precio por vendedor: una concesionaria publica el mismo auto quince veces.
 - Una entrega publicada como precio no siempre lo dice. Se reconoce porque queda por debajo de la mitad
   de la mediana de vendedores del modelo (con tres vendedores o más), o de US$ 7.000.
-- Primero la misma versión (mediana de vendedores, dos o más, o la tienda oficial). Si no hay, el «desde»
+- Primero la misma versión (mediana de vendedores, dos o más, o la tienda o el sitio oficial). Si no hay, el «desde»
   del modelo, y sólo si lo sostiene la tienda oficial u otro vendedor que pide hasta 15 % más.
 - Un eléctrico nunca se compara con uno a combustión del mismo nombre.
 - Sin comparación: moneda deducida, avisos marcados como financiación o precio que no coincide, y un
@@ -394,6 +394,45 @@ repuestos, costo…) se ignoran con `estado=0km` (`NEW_CAR_QUERY` en `utils/cars
 
 **La tabla de modelos** (`/api/cars/nuevos`) pone al lado del «desde» la mediana del usado de dos a
 cuatro años. Un modelo sin «desde» respaldado no aparece; sin usados suficientes, dice «Pocos avisos».
+
+### Las webs de marcas y concesionarias (2026-12-24)
+
+`sync_autos_new.ts` lee también los 0 km que 50 sitios uruguayos publican con precio: 29 marcas o
+importadores (fuente `marca`, «Sitio oficial de la marca») y 21 concesionarias (`concesionaria`, «Web de
+la concesionaria»). Va en paralelo con el barrido de Mercado Libre y cada lectura guarda lo suyo: si una
+falla, la otra queda y la corrida sale con error. `--only=webs` lee sólo las webs, `--dry-run` no escribe,
+`AUTOS_MARCA_ENABLED=0` y `AUTOS_CONCESIONARIA_ENABLED=0` apagan cada fuente. El resultado de cada sitio
+queda en `carharvestmetas{key:"uy-cars-new-webs"}` y en el log.
+
+Medido el 2026-12-24: 299 páginas en 104 s, 846 autos publicables de 274 modelos, 92 de ellos de modelos
+que Mercado Libre no lista (Riddara RD6, Nevo Q05, Deepal, Zeekr, Avatr, Farizon…).
+
+- **Cómo se lee** (`classes/autos/newWeb/`). La página se convierte en una tira de textos
+  (`|→/modelos/polo|▣/polo.webp|Polo|Desde|USD 18.990|`) y cada sitio se describe en `sites.ts` con un
+  patrón corto sobre esa tira (`pattern.ts`): `cards` para la lista de modelos, `versions` para la ficha
+  de cada uno. Cuatro sitios publican datos y tienen lector propio (`readers.ts`). Agregar un sitio es un
+  bloque en `sites.ts` más sus servidores en `hosts.ts` y en su espejo `app/utils/carNewSites.ts`.
+- **Permiso.** `robots.txt` se lee en cada corrida, antes que nada: lo excluido no se pide y, si no se
+  puede leer (5xx o corte), no se entra. Una página a la vez por sitio, con nuestra identificación.
+- **Qué auto es** (`identify.ts`). Se busca el modelo en el diccionario de Mercado Libre, así cae en la
+  misma cohorte que los avisos y sus usados. Si no está, se publica con el nombre que le da la marca y un
+  id `x-…`. Los nombres que Mercado Libre archiva de otra forma se traducen: Haval → GWM, JMEV → JMC.
+- **Qué no es el precio.** Se descarta el leasing, el valor sin IVA, CIF o para empresas, cuando la
+  página lo aclara; y cuando no, el número que con 22 % da una cifra redonda (22.943 → 27.990) o que no
+  termina en cero (`notTheListPrice`). Como «desde» le ganaría a todos los demás.
+- **Tampoco entran** camiones, chasis y motos, que comparten catálogo con los autos.
+- **El año** muchas webs no lo dicen: queda `yearInferred`, se cuenta como el año en curso y la interfaz
+  no lo muestra.
+- Una marca vale como «tienda oficial»: su precio sostiene solo un «desde».
+
+**Sitios que no están, y por qué.** Precio de leasing, sin IVA o sólo para empresas: Farizon, JMC, KYC,
+Rely. No publican precio: Suzuki, Subaru, BMW, Deepal, JAC, DFSK, KGM, Arcfox, Avatr, Rox, Hongqi,
+Bestune, BAIC, Victory, Delgado, Solycar, Leasing Car, Peiren, Wave, Wohler, Oliva y RC. Rechazan a un
+lector identificado y no se insiste: Audi, Chevrolet, Citroën, Fiat, Peugeot, Opel, Volvo, Mercedes-Benz,
+Ssangyong, Zeekr, Jeep, DS, Porsche y Autoboulevard. Su catálogo es un widget de Multiaviso, cuyo
+`robots.txt` excluye las consultas: Bielcar, Oscar Pisano, Albano, Sere y Cía, Facilcar, Appoloni, Homero
+de León, Lagomar y Doura Motors. Precios vencidos o nuevos y usados mezclados: Barriola, Nogar. Las listas
+de precios que arman otros sitios (medios y comparadores) no se copian.
 
 ## Seguridad (Latin NCAP) (2026-12-03)
 

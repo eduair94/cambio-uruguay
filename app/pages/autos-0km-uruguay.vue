@@ -26,7 +26,8 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
       <template #header>
         <h1 class="cu-page-title mb-2">Autos 0 km en venta en Uruguay</h1>
         <DirectoryLead>
-          Los autos nuevos que se publican en Mercado Libre, con el precio de cada aviso.
+          Los autos nuevos que se publican en Mercado Libre y en las webs de marcas y
+          concesionarias, con el precio de cada uno.
           <template v-if="data?.newCars">
             Hoy hay {{ data.newCars.listings.toLocaleString('es-UY') }} avisos vigentes; última
             lectura el {{ formatCarDate(data.newCars.lastReadAt) }}.
@@ -72,8 +73,12 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
             y los gastos de gestoría: cada aviso incluye cosas distintas.
           </li>
           <li>
-            Los avisos con «Desde» son de la tienda oficial de la marca: es el precio de lista de la
-            versión más simple.
+            «Sitio oficial» es el precio que publica la propia marca o su importador. Con «Desde»,
+            es el de la versión más simple.
+          </li>
+          <li>
+            Un auto sin año es de una web que no lo aclara: preguntá si es modelo de este año o del
+            anterior, porque cambia el precio y la patente.
           </li>
           <li>
             El «desde» de la tabla es el precio más bajo que se repite entre vendedores. Uno solo

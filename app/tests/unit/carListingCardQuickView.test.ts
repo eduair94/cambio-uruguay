@@ -292,4 +292,23 @@ describe('0 km en la tarjeta', () => {
     expect(photo.getAttribute('href')).toBe(permalink)
     expect(root.querySelector('.cu-listing-card__price')!.textContent).toContain('Desde')
   })
+
+  it('un 0 km de la web de una marca dice de quién es y no inventa el año', () => {
+    const web = {
+      ...CAR,
+      condition: 'new',
+      km: 0,
+      official: true,
+      year: 2026,
+      source: 'marca',
+      sourceName: 'Sitio oficial de la marca',
+      dealerName: 'Kia Uruguay',
+    }
+    const text = (yearInferred: boolean) =>
+      mountCard(true, { ...web, yearInferred } as never).root.textContent!
+    expect(text(true)).toContain('Kia Uruguay')
+    expect(text(true)).toContain('sitio oficial')
+    expect(text(true)).not.toContain('2026')
+    expect(text(false)).toContain('2026')
+  })
 })

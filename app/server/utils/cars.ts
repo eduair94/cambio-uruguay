@@ -97,6 +97,7 @@ const CAR_FIELDS = [
   'condition',
   'official',
   'priceFrom',
+  'yearInferred',
   'newPrice',
   // Las estrellas de Latin NCAP: pocas y chicas, y la tarjeta muestra la línea de seguridad.
   'safety',
@@ -421,6 +422,7 @@ export function publicCarRow(row: Record<string, any>): PublicCarListing {
           condition: 'new' as const,
           official: row.official === true,
           priceFrom: row.priceFrom === true,
+          yearInferred: row.yearInferred === true,
         }
       : {}),
     newPrice: carNewPriceRow(row.newPrice),

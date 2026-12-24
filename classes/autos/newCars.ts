@@ -157,6 +157,7 @@ export function publicNewCar(listing: CarListing): PublicCarListing | null {
     km: 0,
     official: !!listing.official,
     priceFrom: !!listing.priceFrom,
+    yearInferred: !!listing.yearInferred,
     risks: [],
     reference: null,
     newPrice: null,

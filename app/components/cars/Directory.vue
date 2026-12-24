@@ -269,6 +269,7 @@ import {
   type CarSort,
   type CarsQuery,
   type CarsResponse,
+  carYearText,
 } from '~/utils/cars'
 import { carInsuranceFuelClaim, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
@@ -456,7 +457,7 @@ const review = useDirectoryReview<PublicCarListing>({
     title: car.title,
     price: formatCarPrice(car),
     picture: car.picture || null,
-    meta: [String(car.year), formatCarKm(car.km)].filter(Boolean).join(' · '),
+    meta: [carYearText(car), formatCarKm(car.km)].filter(Boolean).join(' · '),
     // Un 0 km no tiene ficha propia: el guardado lleva al aviso original.
     ...(car.condition === 'new' && { href: car.permalink }),
   }),
