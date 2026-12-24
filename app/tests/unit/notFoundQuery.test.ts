@@ -74,7 +74,12 @@ describe('the 404 renders inside the site', () => {
     // <NuxtLayout> hands the layout the live route: its menu and related pages changed under a 404
     // that was still on screen.
     expect(errorPage).not.toMatch(/<NuxtLayout\s/)
-    expect(errorPage).toContain('provide(PageRouteSymbol, { ...useRouter().currentRoute.value })')
+    expect(errorPage).toContain('const openedAt = useRouter().currentRoute.value')
+    // Nuxt clears the error before the next page is ready; without `ads: false` the ad column
+    // opened beside the 404 (measured live, 2026-12-24).
+    expect(errorPage).toContain(
+      'provide(PageRouteSymbol, { ...openedAt, meta: { ...openedAt.meta, ads: false } })'
+    )
     expect(errorPage).toMatch(/<NuxtLoadingIndicator \/>[\s\S]*<NotFoundView/)
   })
 
