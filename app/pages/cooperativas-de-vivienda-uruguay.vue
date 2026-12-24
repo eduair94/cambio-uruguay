@@ -129,17 +129,17 @@
             <h2 class="cu-section-title mb-3">El último sorteo: quiénes entraron</h2>
             <p class="text-body-1 coop-prose mb-4">
               El {{ drawDisplay }} el MVOT adjudicó préstamos para
-              <strong>{{ draw.homesAwarded }} viviendas</strong> entre
-              {{ draw.coopsEntered }} cooperativas. Entraron
+              <strong>{{ draw.homesAwarded }} viviendas</strong>. Se presentaron
+              {{ draw.coopsEntered }} cooperativas y entraron
               <strong
                 >{{ drawByExperience.first.awarded }} de las
                 {{ drawByExperience.first.entered }}</strong
               >
               que iban por primera vez y
               <strong>las {{ drawByExperience.repeat.awarded }}</strong> que ya habían participado:
-              el cupo se reparte {{ draw.quota.third }} % para las de tercera vez,
-              {{ draw.quota.second }} % para las de segunda y {{ draw.quota.first }} % para las de
-              primera.
+              el cupo se reparte {{ draw.quota.third }}&nbsp;% para las de tercera vez,
+              {{ draw.quota.second }}&nbsp;% para las de segunda y {{ draw.quota.first }}&nbsp;%
+              para las de primera.
             </p>
             <VTable class="coop-table cu-mobile-cards mb-4" density="comfortable">
               <thead>

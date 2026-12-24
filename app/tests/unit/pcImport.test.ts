@@ -117,4 +117,18 @@ describe('el cuadro del análisis', () => {
     expect(rows[0]).toMatchObject({ usUsd: 80, localUsd: 130, taxFree: true })
     expect(rows[1]!.taxFree).toBe(false)
   })
+
+  it('una pieza vieja que acá se pide «nueva» a varias veces su usado no es un ahorro', () => {
+    const us = { ...PC_FIXTURE_US[0]!, slug: 'gpu:gtx-1050-ti', role: 'gpu' as const, usd: 208 }
+    const local = (condition: 'new' | 'used', priceUsd: number) => ({
+      slug: us.slug,
+      condition,
+      priceUsd,
+      credible: true,
+      currencyInferred: false,
+    })
+    const row = { ...us, condition: 'new' as const }
+    expect(pcImportRows([row], [local('new', 774), local('used', 71)], rules)).toEqual([])
+    expect(pcImportRows([row], [local('new', 774), local('used', 400)], rules)).toHaveLength(1)
+  })
 })

@@ -10,7 +10,7 @@
 import "./sentry_job";
 import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
-import { ABROAD_MODELS_PER_RUN, ABROAD_MONTHLY_USD, ABROAD_TASK_USD, abroadAlive, abroadDue, abroadQuery, abroadTargets, mergeAbroad, readAbroadResults } from "./classes/computadoras/abroad";
+import { ABROAD_MODELS_PER_RUN, ABROAD_MONTHLY_USD, ABROAD_TASK_USD, abroadAlive, abroadDue, abroadQuery, abroadTargets, credibleAbroad, mergeAbroad, readAbroadResults } from "./classes/computadoras/abroad";
 import { fetchAbroadTask, postAbroadTasks } from "./classes/computadoras/sources/dataforseo";
 import { loadMeta, loadPublishedParts, saveMeta } from "./classes/computadoras/store";
 import { ABROAD_ID, ABROAD_TASKS_ID, BUILD_GRID_ID, type AbroadPrice, type AbroadTask, type AbroadTasks, type BuildGrid } from "./classes/computadoras/types";
@@ -66,7 +66,7 @@ async function main(): Promise<void> {
       })
     );
   }
-  const prices = mergeAbroad(storedPrices?.prices ?? [], read, now);
+  const prices = credibleAbroad(mergeAbroad(storedPrices?.prices ?? [], read, now), offers);
   if (done) await saveMeta(ABROAD_ID, { generatedAt: at, prices }, at);
   tasks.pending = waiting;
   await saveMeta(ABROAD_TASKS_ID, tasks, at);

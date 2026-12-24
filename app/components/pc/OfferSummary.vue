@@ -22,7 +22,7 @@
       </p>
       <p v-if="facts.length" class="pc-offer__meta">
         <template v-for="(fact, index) in facts" :key="fact">
-          {{ index ? '·' : '' }}
+          {{ index ? ' · ' : '' }}
           <span>{{ fact }}</span>
         </template>
       </p>
