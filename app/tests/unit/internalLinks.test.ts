@@ -15,6 +15,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { indicatorFromSlug } from '../../utils/indicators'
 
 const APP_DIR = join(__dirname, '..', '..')
 const PAGES_DIR = join(APP_DIR, 'pages')
@@ -156,6 +157,20 @@ describe('every hard-coded internal link resolves to a page', () => {
       .filter(file => !file.endsWith('.test.ts'))
       .reduce((sum, file) => sum + internalLinks(file).length, 0)
     expect(inUtils).toBeGreaterThan(100)
+  })
+
+  it('has no link to an indicator that is not in the catalog', () => {
+    // `/indicadores/[indicador]` matches ANY slug in the router and answers 404 for the ones it does
+    // not know: `/indicadores/inflacion` sent readers of the desdolarización page to a 404 (GA4, 14
+    // days to 2026-12-24: 7 views).
+    const broken: string[] = []
+    for (const file of scanned) {
+      for (const path of internalLinks(file)) {
+        const slug = path.match(/^\/indicadores\/([^/]+)$/)?.[1]
+        if (slug && !indicatorFromSlug(slug)) broken.push(`${relative(APP_DIR, file)} -> ${path}`)
+      }
+    }
+    expect(broken).toEqual([])
   })
 
   it('has no link pointing at a path the router cannot resolve', () => {
