@@ -33,6 +33,8 @@ export interface Branch {
   locality: string
   address: string
   phone: string
+  /** The branch's own mailbox, already through {@link branchEmail}. */
+  email?: string
   hours: string
   lat: number
   lng: number
@@ -112,6 +114,22 @@ export function deptKey(dept: string): string {
 export function deptLabel(dept: string): string {
   const key = deptKey(dept)
   return DEPT_LABELS[key] ?? tidy(dept)
+}
+
+/** Casas whose BCU rows carry one mailbox per branch, with the domain it has to belong to. */
+const BRANCH_MAILBOX_DOMAINS: Readonly<Record<string, string>> = { brou: 'brou.com.uy' }
+
+/**
+ * The e-mail of a branch as the BCU registry publishes it, or `''`.
+ *
+ * Only for the casas above. In other institutions the same column repeats one address on every row
+ * or holds a person's mailbox, which is not where a customer should write.
+ */
+export function branchEmail(origin: string, raw: unknown): string {
+  const domain = BRANCH_MAILBOX_DOMAINS[origin]
+  const email = tidy(raw as string | null | undefined)
+  if (!domain || !/^[\w.-]+@[\w.-]+$/.test(email)) return ''
+  return email.toLowerCase().endsWith(`@${domain}`) ? email : ''
 }
 
 /** URL slug for a department, matching what `/dolar/:departamento` expects. */

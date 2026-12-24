@@ -44,6 +44,15 @@
                   }}</a>
                   <span v-else class="branch-value">{{ branch.phoneLabel }}</span>
                 </div>
+                <div v-if="branch.email" class="branch-field">
+                  <span class="branch-label">Correo electrónico</span>
+                  <a
+                    :href="`mailto:${branch.email}`"
+                    class="branch-link cu-link text-break"
+                    translate="no"
+                    >{{ branch.email }}</a
+                  >
+                </div>
               </VCol>
               <VCol cols="12" sm="6">
                 <div v-if="hoursText" class="branch-field">
@@ -119,6 +128,12 @@
               </tbody>
             </VTable>
           </section>
+
+          <BrouContact
+            v-if="branch.origin === 'brou'"
+            :has-email="Boolean(branch.email)"
+            class="mb-8"
+          />
 
           <!-- Today's quotes for this casa -->
           <section class="mb-8">
@@ -529,6 +544,7 @@ useHead({
               parentOrganization: { '@type': 'Organization', name: item.casaName },
               url: canonicalUrl.value,
               ...(item.phoneLabel ? { telephone: item.phoneLabel } : {}),
+              ...(item.email ? { email: item.email } : {}),
               ...(casa.value?.website ? { sameAs: [casa.value.website] } : {}),
               address: {
                 '@type': 'PostalAddress',

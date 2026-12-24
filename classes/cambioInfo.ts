@@ -84,6 +84,7 @@ class CambioInfo extends Cambio {
         locality: s.Localidad || "",
         address: s.Direccion || "",
         phone: s.Telefono || "",
+        email: s.CorreoElectronico || "",
         hours: s.Horarios || "",
         lat: Number(s.latitude),
         lng: Number(s.longitude),

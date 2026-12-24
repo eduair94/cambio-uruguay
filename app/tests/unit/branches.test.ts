@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   addressForSlug,
   branchDescription,
+  branchEmail,
   branchSlug,
   branchTitle,
   buildBranchPages,
@@ -41,6 +42,30 @@ function branch(overrides: Partial<Branch> = {}): Branch {
     ...overrides,
   }
 }
+
+describe('branch e-mail', () => {
+  it("keeps the BROU's branch mailboxes as the BCU registry publishes them", () => {
+    expect(branchEmail('brou', 'BROU-Salto@brou.com.uy')).toBe('BROU-Salto@brou.com.uy')
+    expect(branchEmail('brou', ' BROU-Salto@brou.com.uy ')).toBe('BROU-Salto@brou.com.uy')
+  })
+
+  it('shows nothing for a missing, malformed or foreign address', () => {
+    for (const raw of [
+      '',
+      null,
+      undefined,
+      'BROU-Salto',
+      'a@b.com, BROU-Salto@brou.com.uy',
+      'x@brouny.com',
+    ])
+      expect(branchEmail('brou', raw)).toBe('')
+  })
+
+  it("never shows another casa's column, which holds people's mailboxes too", () => {
+    expect(branchEmail('gales', 'alguien@gales.com.uy')).toBe('')
+    expect(branchEmail('gales', 'BROU-Salto@brou.com.uy')).toBe('')
+  })
+})
 
 describe('department labels', () => {
   it('normalises the feed’s inconsistent spelling to one key', () => {
