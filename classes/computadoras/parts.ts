@@ -207,6 +207,26 @@ function stat(values: PartObservation[]): PriceStat | null {
   return { medianUsd: round(median(prices)), p25Usd: round(quantile(prices, 0.25)), minUsd: round(Math.min(...prices)), n: values.length };
 }
 
+/**
+ * Los avisos usados que forman la mediana de cada identidad, ya sin los que están fuera de banda y
+ * sólo donde alcanzan para publicarla. La tabla se calcula con esto y la lista que ve el lector sale
+ * de acá, así que las dos cuentan los mismos avisos.
+ */
+export function usedPartSamples(observations: readonly PartObservation[]): Map<string, PartObservation[]> {
+  const groups = new Map<string, PartObservation[]>();
+  for (const observation of observations) {
+    const group = groups.get(observation.slug);
+    if (group) group.push(observation);
+    else groups.set(observation.slug, [observation]);
+  }
+  const out = new Map<string, PartObservation[]>();
+  for (const [slug, group] of groups) {
+    const kept = band(group);
+    if (kept.length >= PART_MIN.usedOffers) out.set(slug, kept);
+  }
+  return out;
+}
+
 /** Mínimos para publicar una mediana: 3 ofertas nuevas de 2 vendedores; 3 avisos usados. */
 export const PART_MIN = { newOffers: 3, newSellers: 2, usedOffers: 3 } as const;
 
@@ -225,6 +245,7 @@ export interface PartTableInput {
 
 export function buildPartTable(input: PartTableInput): PartRow[] {
   const previous = new Map(input.previous.map((row) => [row.slug, row]));
+  const usedSamples = usedPartSamples(input.usedObservations);
   const groups = new Map<string, { identity: PartObservation; fresh: PartObservation[]; used: PartObservation[] }>();
   const groupOf = (observation: PartObservation) => {
     let group = groups.get(observation.slug);
@@ -257,9 +278,7 @@ export function buildPartTable(input: PartTableInput): PartRow[] {
         fresh = { ...summary, sellers, cheapest: { title: cheapest.title.slice(0, 140), url: cheapest.url, priceUsd: round(cheapest.priceUsd), image: cheapest.image } };
       }
     } else fresh = before?.new ?? null;
-    const usedKept = band(group.used);
-    const usedSummary = stat(usedKept);
-    const used = usedSummary && usedSummary.n >= PART_MIN.usedOffers ? usedSummary : null;
+    const used = stat(usedSamples.get(slug) ?? []);
     if (!fresh && !used && !input.usage?.get(slug)) continue;
     const history = (before?.history ?? []).filter((entry) => entry.day !== input.day);
     history.push({ day: input.day, newUsd: fresh?.medianUsd ?? null, usedUsd: used?.medianUsd ?? null });

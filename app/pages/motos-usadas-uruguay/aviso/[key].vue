@@ -128,6 +128,11 @@ ficha técnica, historia de precio, comparación, parecidas).
                 <th scope="row">Fuente</th>
                 <td>{{ moto.sourceName }}</td>
               </tr>
+              <!-- Sólo Facebook dice cuándo se publicó; llega con la ficha del aviso. -->
+              <tr v-if="facebook?.publishedAt" data-testid="moto-published">
+                <th scope="row">Publicado</th>
+                <td><PublishedText :at="facebook.publishedAt" /></td>
+              </tr>
               <tr>
                 <th scope="row">Visto por primera vez</th>
                 <td>{{ motoLongDate(moto.firstSeen) }}</td>

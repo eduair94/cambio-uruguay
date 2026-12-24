@@ -404,7 +404,30 @@ transcripto; ver «Especificaciones leídas de las fotos»),
 (pública, una fila por pieza), `computerpartoffers` (una fila por oferta de una pieza; la API nunca
 entrega `sellerId`), `computermetas` (`uy-computadoras` la corrida, `uy-computadoras-refs` las
 notebooks nuevas de referencia, `uy-computadoras-refusal` la última negativa,
-`uy-computadoras-armados` la grilla de armados y `uy-computadoras-analisis` el análisis).
+`uy-computadoras-armados` la grilla de armados y `uy-computadoras-analisis` el análisis),
+`computercomparables` (pública, un documento por mediana de usados; ver abajo).
+
+## Los avisos con los que se compara (24/12/2026)
+
+«Pide 55 % menos que la mediana de AMD Ryzen 5 5600X usada (6 avisos)» lleva debajo «Ver los 6
+avisos»: un popup con la muestra **exacta** de la que salió la mediana, del más barato al más caro.
+No es una búsqueda parecida en el catálogo: los precios usados de una pieza miran 30 días y el
+catálogo menos, así que varios de esos avisos ya no están publicados (la lista lo dice con «Lo vimos
+por última vez»).
+
+- `classes/computadoras/comparables.ts` arma los grupos en la misma corrida que calcula las
+  medianas: las computadoras iguales (`comparables.id` de la fila) y cada pieza usada
+  (`valuation.parts[].usedSlug`). Sólo se guardan los grupos que alguna fila nombra. `publish` los
+  escribe antes que las filas y borra los viejos después.
+- Contra la suma de piezas usadas hay un plegable por pieza, porque el precio no se comparó con
+  computadoras enteras.
+- `GET /api/computadoras/comparables?aviso=<slug>` los sirve con la foto copiada y la fecha de
+  publicación de Facebook. `GET /api/cars/comparables?aviso=<key>` hace lo mismo con las
+  oportunidades de autos, cuya muestra ya estaba guardada en la fila.
+- Piezas del app: `components/directory/ComparablesButton.vue` (en la vista rápida y en la ficha),
+  `ComparablesDialog.vue` y `ComparablesList.vue`.
+- Medido en producción el 24/12/2026: 209 grupos de iguales con 1.732 avisos (el mayor, 44) y 113
+  piezas con precio usado (la mayor, 64). Por eso la lista no lleva tope ni páginas.
 
 ## Vista rápida y modo repaso (5/12/2026)
 

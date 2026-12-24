@@ -12,6 +12,7 @@ import RentalPhotoFacts from '~/components/rentals/RentalPhotoFacts.vue'
 import RentalReactionVideos from '~/components/rentals/RentalReactionVideos.vue'
 import BudgetPlanner from '~/components/rentals/BudgetPlanner.vue'
 import PropertyGallery from '~/components/rentals/PropertyGallery.vue'
+import { facebookItemIdFromUrl } from '~/utils/facebookItem'
 import { listingSections } from '~/utils/listingSections'
 import { rentalPageMessages } from '~/utils/rentalPageMessages'
 import type { RentalPageResponse } from '~/utils/rentalPage'
@@ -140,6 +141,14 @@ const defaultOffer = computed(() => property.value?.matchingOffer ?? offers.valu
 const selectedOffer = computed(
   () => offers.value.find(offer => offerId(offer) === selectedId.value) ?? defaultOffer.value
 )
+// Cuánto lleva publicado cada aviso. La cosecha no guarda la fecha de Marketplace: llega con la ficha
+// de Facebook, el mismo pedido (y el mismo caché) que usa la galería para sus fotos.
+const facebook = useFacebookItems(
+  () => offers.value.map(offer => offer.url),
+  () => true
+)
+const publishedOf = (offer: RentalOffer): string | null =>
+  offer.publishedAt ?? facebook(facebookItemIdFromUrl(offer.url) ?? '')?.publishedAt ?? null
 const usdUyu = computed(() => data.value?.usdUyu ?? 0)
 const source = (offer: RentalOffer) => RENTAL_SOURCE_LABEL[offer.source]
 const sourceName = (key: RentalOffer['source']) => RENTAL_SOURCE_LABEL[key]
@@ -1181,6 +1190,9 @@ useHead(() => ({
                 </div>
               </dl>
               <PropertyAdvertiserContact :publisher="offer" />
+              <p v-if="publishedOf(offer)" class="rental-page__offer-seen">
+                {{ t('published') }} <PublishedText :at="publishedOf(offer)!" />
+              </p>
               <p class="rental-page__offer-seen">{{ t('seen', { date: date(offer.lastSeen) }) }}</p>
               <CollapsibleSection class="rental-page__offer-more" :title="t('advertData')">
                 <p>{{ t('originalTitle', { title: offer.title }) }}</p>

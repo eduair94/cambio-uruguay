@@ -134,6 +134,11 @@ export interface ComputerPublicValuedPart {
    * Opcional: las filas escritas antes del 23/11/2026 no lo traen.
    */
   usedFromNew?: boolean
+  /**
+   * El grupo de `computercomparables` con los avisos de los que sale `usedUsd`; null si no hay precio
+   * usado propio. Opcional: las filas escritas antes del 24/12/2026 no lo traen.
+   */
+  usedSlug?: string | null
 }
 
 export interface ComputerPublicValuation {
@@ -163,11 +168,37 @@ export interface ComputerPublicValuation {
 }
 
 export interface ComputerPublicComparables {
+  /** El grupo de `computercomparables`. Opcional: las filas anteriores al 24/12/2026 no lo traen. */
+  id?: string
   label: string
   medianUsd: number
   n: number
   /** `line`: misma línea de notebook (MacBook Air M1, MacBook Pro 2017, ThinkPad T490 con Core i5). */
   basis: 'cpu+gpu' | 'cpu' | 'model' | 'line' | 'part'
+}
+
+/** Un aviso de la muestra de una mediana (`classes/computadoras/types.ts`, ComparableListing). */
+export interface ComputerPublicComparableListing {
+  slug: string
+  source: ComputerPublicSource
+  title: string
+  url: string
+  image: string | null
+  price: number
+  currency: 'UYU' | 'USD'
+  priceUsd: number
+  department: string | null
+  city: string | null
+  lastSeen: string
+}
+
+/** Una mediana con los avisos que la forman, del más barato al más caro (`computercomparables`). */
+export interface ComputerPublicComparableGroup {
+  id: string
+  label: string
+  medianUsd: number
+  n: number
+  items: ComputerPublicComparableListing[]
 }
 
 /** Una oportunidad: cuánto menos pide que su referencia y con qué evidencia. No es una tasación. */

@@ -1,4 +1,5 @@
 import type {
+  ComputerPublicComparableGroup,
   ComputerPublicListing,
   ComputerPublicMeta,
   ComputerPublicNotebookReport,
@@ -18,6 +19,8 @@ export interface ComputerPreviewFile {
   partOffers: PcStoredOffer[]
   builds: PcBuildGrid | null
   analysis: PcAnalysis | null
+  /** Los avisos detrás de cada mediana, desde el 24/12/2026. */
+  comparables: ComputerPublicComparableGroup[]
   /** Los precios de EE.UU. (otro job: `sync_computadoras_eeuu.ts`). */
   abroad: PcUsPrice[]
 }
@@ -44,6 +47,7 @@ export async function readComputerPreview(): Promise<ComputerPreviewFile | null>
     partOffers: Array.isArray(file?.partOffers) ? file.partOffers : [],
     builds: file?.builds ?? null,
     analysis: file?.analysis ?? null,
+    comparables: Array.isArray(file?.comparables) ? file.comparables : [],
     abroad: Array.isArray(file?.abroad) ? file.abroad : [],
   }
 }

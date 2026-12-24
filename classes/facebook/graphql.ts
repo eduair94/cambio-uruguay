@@ -55,3 +55,9 @@ export const fbId = (value: unknown): string | null => (typeof value === "string
 export function facebookTitle(value: unknown): string {
   return typeof value === "string" ? value.replace(/\[hidden information\]/gi, " ").replace(/\s+/g, " ").trim() : "";
 }
+
+/** Facebook's `creation_time` (unix seconds) as an ISO instant; null for anything that is not one. */
+export function facebookCreatedAt(value: unknown): string | null {
+  const seconds = Number(value);
+  return Number.isFinite(seconds) && seconds > 1_400_000_000 && seconds < 4_000_000_000 ? new Date(seconds * 1000).toISOString() : null;
+}

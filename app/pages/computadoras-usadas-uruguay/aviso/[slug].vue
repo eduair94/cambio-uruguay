@@ -89,9 +89,13 @@ después el desglose, la comparación y las parecidas).
           <DirectoryAdvertPhone :href="computer.url" :title="computer.title" class="mb-6" />
 
           <dl class="pc-facts">
-            <div>
+            <div v-if="publishedAt" data-testid="pc-published">
               <dt>Publicado</dt>
-              <dd>{{ computerLongDate(computer.publishedAt) || '—' }}</dd>
+              <dd><PublishedText :at="publishedAt" /></dd>
+            </div>
+            <div v-else>
+              <dt>Visto por primera vez</dt>
+              <dd>{{ computerLongDate(computer.firstSeen) || '—' }}</dd>
             </div>
             <div>
               <dt>Última lectura</dt>
@@ -198,6 +202,9 @@ después el desglose, la comparación y las parecidas).
             <span class="text-medium-emphasis"> · {{ deal.tier }}</span>
           </p>
           <p v-if="dealDetail" class="text-body-2 mb-1">{{ dealDetail }}</p>
+          <div v-if="comparablesSource">
+            <DirectoryComparablesButton :source="comparablesSource" />
+          </div>
           <p class="text-body-2 mb-0">
             No es una tasación: probala antes de pagar.
             <NuxtLink :to="localePath(COMPUTER_OPPORTUNITIES_PATH)">
@@ -229,6 +236,9 @@ después el desglose, la comparación y las parecidas).
           con piezas de menos daría un número más bajo que el real), o no hay suficientes avisos
           iguales para una mediana.
         </p>
+        <div v-if="!deal && verdict && comparablesSource" class="mb-3">
+          <DirectoryComparablesButton :source="comparablesSource" />
+        </div>
         <p
           v-if="comparablesText && !comparablesIsReference"
           class="text-body-1"
@@ -301,6 +311,7 @@ import {
   computerVerdictLabel,
   type ComputerAvisoResponse,
 } from '~/utils/computadoras'
+import { computerComparablesSource } from '~/utils/computerComparables'
 import { facebookGallery } from '~/utils/facebookItem'
 
 // Un slug con forma imposible es un 404 ANTES de tocar la base. La macro sólo ve imports, nunca
@@ -340,6 +351,15 @@ const facebook = useFacebookItem(
   () => computer.value?.url,
   () => true
 )
+/**
+ * Sólo Facebook dice cuándo se publicó. Sin ese dato la fila repite en `publishedAt` el día en que la
+ * vimos primero (classes/computadoras/catalog.ts), que no es lo mismo: ahí se dice «visto».
+ */
+const publishedAt = computed(() => {
+  const row = computer.value
+  const own = row && row.publishedAt !== row.firstSeen ? row.publishedAt : null
+  return facebook.value?.publishedAt ?? own
+})
 const gallery = computed(() =>
   facebookGallery(computer.value?.image ? [computer.value.image] : [], facebook.value)
 )
@@ -358,6 +378,10 @@ const ratioText = computed(() => (computer.value ? computerRatioText(computer.va
 const faults = computed(() => computerFaultsLine(computer.value?.faults ?? []))
 // `?? null`: una fila escrita antes del 24/11/2026 no trae la oportunidad.
 const deal = computed(() => computerOpportunityLine(computer.value?.opportunity ?? null))
+/** Los avisos con los que se midió: los que nombra la oportunidad o el veredicto. */
+const comparablesSource = computed(() =>
+  computer.value ? computerComparablesSource(computer.value) : null
+)
 const dealDetail = computed(() =>
   computer.value ? computerOpportunityDetail(computer.value) : null
 )

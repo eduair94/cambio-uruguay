@@ -35,6 +35,14 @@ describe('la cáscara de la vista rápida', () => {
     }
   })
 
+  it('los avisos con los que se compara se abren desde la propia línea de comparación', () => {
+    const line = shell.indexOf('<DirectoryComparablesButton :source="comparables" />')
+    expect(line).toBeGreaterThan(shell.indexOf('v-if="compare"'))
+    // Sin muestra guardada no hay botón: ningún otro directorio cambia.
+    expect(shell).toContain('v-if="comparables"')
+    expect(shell).toContain('comparables: null')
+  })
+
   it('avisa a la lista antes de ir a la ficha y después de cerrarse', () => {
     expect(shell).toContain('@click="emit(\'detail\')"')
     expect(shell).toContain("emit('closed')")

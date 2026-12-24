@@ -141,7 +141,8 @@ La vista rápida pide `/api/facebook/aviso/<id>` cuando el aviso es de Facebook 
 
 - todas las fotos, con flechas y contador (en escritorio, también miniaturas);
 - «Lo que dice el vendedor»;
-- el estado y la marca.
+- el estado y la marca;
+- cuándo se publicó (ver abajo).
 
 Mientras el aviso no se leyó, la vista rápida muestra lo que trae la tarjeta, y el pedido pone el aviso primero en la cola de la corrida siguiente.
 
@@ -157,6 +158,15 @@ Desde el 7/12/2026 la vista rápida lee la descripción contra el precio de la t
 Precisión sobre recall, como el riesgo declarado de autos: lo negado o condicional no cuenta («no le falla nada», «no vendo partes», «si no funciona te devuelvo», «el más vendido»). Y el precio de otra cosa tampoco: en la primera medición, sobre 88 fichas, tres de cuatro «otro precio» eran precios de compra o de lista («$37.000 me valió», «vale 850 dólares», «su valor en el mercado es de 990USD. Pido 25 mil»). Con esas guardas quedaron dos hallazgos y los dos eran reales. Cualquier monto, con moneda o sin ella, que coincide con la tarjeta cuenta como acuerdo.
 
 Se calcula en el navegador sobre la descripción que ya se sirve: no hay campo nuevo en la base y vale para lo ya leído.
+
+## Cuándo se publicó (24/12/2026)
+
+Facebook dice en cada tarjeta de búsqueda y en cada ficha el instante en que el aviso se publicó (`creation_time`). Hasta el 24/12 sólo lo guardaban autos y computadoras, y ninguna pantalla lo mostraba. Un precio que nadie tomó en once semanas se negocia distinto que uno de hoy.
+
+- **Quién lo escribe:** todos los lectores de Marketplace. `searchMarketplace` (equipar, movilidad, cortadoras, alquileres), la cosecha de autos y motos (`classes/autos/facebookRun.ts`), la de computadoras y la lectura de fichas (`sync_fb_photos.ts`) llaman a `recordFacebookDates` (`classes/fbphotos/dates.ts`). Lee primero y escribe sólo lo nuevo o lo cambiado; una fecha futura se descarta; un error nunca corta la cosecha.
+- **Dónde:** APP DB `fbitemdates` (`id`, `publishedAt`, `seenAt`), aparte de `fbitemphotos` porque aquélla es además la cola de lectura: una fila por tarjeta vista la llenaría de avisos que nadie publica. Se borra sola a los 90 días de la última vez que un lector la confirmó.
+- **Dónde se ve:** `GET /api/facebook/aviso/<id>` trae `publishedAt` también si la ficha todavía no se leyó. La vista rápida de todos los directorios y las fichas de autos, motos, computadoras y alquileres muestran «Publicado: hace 11 semanas · 5 oct 2026» (`app/utils/publishedAgo.ts`, `PublishedText.vue`: el servidor imprime el día y el navegador agrega el tiempo, para que una página en caché no diga una antigüedad vieja).
+- **No es «Visto por primera vez»:** ese día es el de nuestra primera lectura. Si falta la fecha de Facebook no se reemplaza por aquél.
 
 ## Comandos
 

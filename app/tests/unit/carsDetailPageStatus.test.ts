@@ -22,6 +22,7 @@ import * as carsRisk from '../../utils/carsRisk'
 import * as carsSpecs from '../../utils/carsSpecs'
 import * as vehicleCosts from '../../utils/vehicleCosts'
 import * as facebookItem from '../../utils/facebookItem'
+import * as publishedAgo from '../../utils/publishedAgo'
 import type { FacebookItemView } from '../../utils/facebookItem'
 import type { PublicCarListing } from '../../utils/carsPublic'
 
@@ -133,6 +134,7 @@ async function setupPage(scenario: Scenario) {
         '~/utils/carsSpecs': carsSpecs,
         '~/utils/vehicleCosts': vehicleCosts,
         '~/utils/facebookItem': facebookItem,
+        '~/utils/publishedAgo': publishedAgo,
       }
       if (name in modules) return modules[name]
       throw new Error(`Unexpected module ${name}`)
@@ -268,8 +270,14 @@ describe('autos advert page status (SSR setup executed as written)', () => {
         description: null,
         condition: null,
         brand: null,
+        publishedAt: '2026-10-05T14:00:00.000Z',
         readAt: '2026-12-09T12:00:00.000Z',
       },
+    })
+    // Y cuándo se publicó, que la tarjeta de los demás portales no dice.
+    expect(bindings.specFacts.value.at(-1)).toMatchObject({
+      label: 'Publicado',
+      value: expect.stringMatching(/^hace .+ · 5 oct\.? 2026$/),
     })
     expect(bindings.gallery.value).toEqual(copied.map(photo => photo.url))
     expect(bindings.gallery.value[bindings.photo.value]).toBe(copied[0]!.url)

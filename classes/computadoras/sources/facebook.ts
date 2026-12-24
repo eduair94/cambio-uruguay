@@ -8,6 +8,7 @@
 // (docs de alquileres: «Una lista es un ranking que Facebook corta»).
 import type { MarketplaceCard } from "../../facebook/cards";
 import { UY_INTERIOR_ANCHORS, UY_INTERIOR_ANCHOR_RADIUS_KM } from "../../facebook/anchors";
+import { facebookCreatedAt } from "../../facebook/graphql";
 import { facebookItemNode } from "../../facebook/item";
 import type { MarketplaceSearch } from "../../facebook/search";
 import type { FacebookComputerDetail, RawComputerListing } from "../types";
@@ -112,7 +113,6 @@ export function facebookDetailFromTexts(id: string, texts: readonly string[], re
     const value = String(attribute?.value ?? "").trim();
     if (name && value && name.length <= 40 && value.length <= 80) attributes[name] = value;
   }
-  const created = Number(node.creation_time);
   const description = typeof node.redacted_description?.text === "string" ? node.redacted_description.text.trim().slice(0, 4_000) : null;
   const gone = node.is_sold === true || node.is_pending === true || node.is_live === false || node.is_hidden === true;
   return {
@@ -121,7 +121,7 @@ export function facebookDetailFromTexts(id: string, texts: readonly string[], re
     found: true,
     description: description || null,
     attributes,
-    createdAt: Number.isFinite(created) && created > 1_400_000_000 ? new Date(created * 1000).toISOString() : null,
+    createdAt: facebookCreatedAt(node.creation_time),
     gone,
   };
 }

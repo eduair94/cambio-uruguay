@@ -1,11 +1,11 @@
 // The listing cards of a Marketplace search, read from Facebook's own GraphQL payloads. Shared by
-// the rentals and retail readers (autos keeps its own parser: it also needs creation time and the
-// seller's opaque id, see classes/autos/sources/facebook.ts).
+// the rentals and retail readers (autos keeps its own parser: it also needs the seller's
+// opaque id, see classes/autos/sources/facebook.ts).
 //
 // A search node carries no condition (nuevo/usado): measured 2026-10-09 on "silla de escritorio",
 // 0 of 24 cards had one. It does carry the seller's real name, which this parser returns only for
 // the rentals reader's own private use; retail never copies it.
-import { facebookTitle, fbBlobs, fbId, fbWalk, type FbNode } from "./graphql";
+import { facebookCreatedAt, facebookTitle, fbBlobs, fbId, fbWalk, type FbNode } from "./graphql";
 
 export interface MarketplaceCard {
   id: string;
@@ -16,6 +16,8 @@ export interface MarketplaceCard {
   location: string | null;
   seller: string | null;
   categoryId: string | null;
+  /** When the item was published (`creation_time`), ISO; null when the card does not say. */
+  createdAt?: string | null;
 }
 
 /** "UYU20,000" / "USD 650" / "US$650": the card's own currency, UYU when it names none. */
@@ -50,6 +52,7 @@ export function marketplaceCardsFromText(text: string): MarketplaceCard[] {
       location: typeof city === "string" ? city : null,
       seller: typeof seller === "string" ? seller : null,
       categoryId: fbId(node.marketplace_listing_category_id),
+      createdAt: facebookCreatedAt(node.creation_time),
     });
   }
   return [...cards.values()];

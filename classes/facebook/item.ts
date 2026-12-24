@@ -14,7 +14,7 @@
 //   - `redacted_description.text`: the seller's own text.
 //
 // Pure: no network, no database. The seller node is never read.
-import { facebookTitle, fbNodes, type FbNode } from "./graphql";
+import { facebookCreatedAt, facebookTitle, fbNodes, type FbNode } from "./graphql";
 
 /** Fields that only a listing node carries: a node with the item's id and none of them is a stub. */
 const LISTING_FIELDS = ["listing_price", "redacted_description", "marketplace_listing_title", "listing_photos", "attribute_data", "is_sold"] as const;
@@ -111,7 +111,6 @@ export function facebookItemFromTexts(id: string, texts: readonly string[], read
   if (!node) return empty;
   const attributes = attributesOf(node);
   const condition = attributes.find(attribute => CONDITION_NAMES.test(attribute.name)) ?? null;
-  const created = Number(node.creation_time);
   return {
     ...empty,
     found: true,
@@ -121,7 +120,7 @@ export function facebookItemFromTexts(id: string, texts: readonly string[], read
     attributes,
     condition: condition?.value || null,
     conditionLabel: condition?.label || null,
-    createdAt: Number.isFinite(created) && created > 1_400_000_000 ? new Date(created * 1000).toISOString() : null,
+    createdAt: facebookCreatedAt(node.creation_time),
     isSold: node.is_sold === true,
     isPending: node.is_pending === true,
     isLive: node.is_live !== false,

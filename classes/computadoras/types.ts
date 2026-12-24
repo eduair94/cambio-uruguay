@@ -258,6 +258,8 @@ export interface PartObservation {
   title: string;
   url: string;
   image: string | null;
+  /** El aviso del directorio, en una observación usada. */
+  listing?: ComparableListing;
 }
 
 export interface ValuedPart {
@@ -271,6 +273,8 @@ export interface ValuedPart {
   usedN: number;
   /** Pieza supuesta sin precio usado: entra al total usado al nuevo más barato del cuartil. */
   usedFromNew: boolean;
+  /** La identidad de la que salió `usedUsd`: sus avisos, en `computercomparables`. Null si no es una mediana de usados. */
+  usedSlug: string | null;
 }
 
 export interface Valuation {
@@ -288,7 +292,33 @@ export interface Valuation {
   sameNew: { label: string; medianUsd: number; n: number } | null;
 }
 
+/** Un aviso de los que forman una mediana, como lo publica `computercomparables`. */
+export interface ComparableListing {
+  slug: string;
+  source: ComputerSource;
+  title: string;
+  url: string;
+  image: string | null;
+  price: number;
+  currency: "UYU" | "USD";
+  priceUsd: number;
+  department: string | null;
+  city: string | null;
+  lastSeen: string;
+}
+
+/** Una mediana con los avisos que la forman, del más barato al más caro. */
+export interface ComparableGroup {
+  id: string;
+  label: string;
+  medianUsd: number;
+  n: number;
+  items: ComparableListing[];
+}
+
 export interface Comparables {
+  /** El grupo en `computercomparables`: los avisos que forman la mediana. */
+  id: string;
   label: string;
   medianUsd: number;
   n: number;

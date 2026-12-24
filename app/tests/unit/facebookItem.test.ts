@@ -21,6 +21,7 @@ const okItem = (over: Partial<FacebookItemView> = {}): FacebookItemView => ({
   description: 'Anda perfecto.',
   condition: 'Usado - Como nuevo',
   brand: 'Gamma',
+  publishedAt: null,
   readAt: '2026-12-07T10:00:00.000Z',
   state: null,
   ...over,
@@ -91,6 +92,16 @@ describe('publicFacebookItem', () => {
     })
     expect(publicFacebookItem(null)).toMatchObject({ status: 'pending', state: null })
   })
+  it('la fecha de publicación viaja en los tres casos: sale de la tarjeta, no de la ficha', () => {
+    const at = '2026-10-05T14:00:00.000Z'
+    expect(publicFacebookItem(null, at)).toMatchObject({ status: 'pending', publishedAt: at })
+    expect(publicFacebookItem({ readAt: '2026-12-07', found: true }, at).publishedAt).toBe(at)
+    expect(publicFacebookItem({ gone: true, state: 'sold' }, at)).toMatchObject({
+      status: 'gone',
+      publishedAt: at,
+    })
+    expect(publicFacebookItem(null).publishedAt).toBeNull()
+  })
   it('un estado que no es de la lista no se publica', () => {
     expect(
       publicFacebookItem({ readAt: '2026-12-07', found: true, gone: true, state: 'banned' }).state
@@ -118,6 +129,7 @@ describe('publicFacebookItem', () => {
       description: 'Anda perfecto.',
       condition: 'Usado - Bueno',
       brand: 'Gamma',
+      publishedAt: null,
       readAt: '2026-12-07',
       state: null,
     })
@@ -139,7 +151,7 @@ describe('facebookGallery', () => {
 })
 
 describe('withFacebookFacts', () => {
-  const labels = { condition: 'Estado', brand: 'Marca' }
+  const labels = { condition: 'Estado', brand: 'Marca', published: 'Publicado' }
   it('el estado de la ficha reemplaza al de la tarjeta y la marca se suma', () => {
     const facts = [
       { label: 'Precio', value: '$ 100' },
@@ -154,6 +166,19 @@ describe('withFacebookFacts', () => {
   it('la marca de la tarjeta no se pisa', () => {
     const facts = [{ label: 'Marca', value: 'Xiaomi' }]
     expect(withFacebookFacts(facts, okItem({ condition: null }), labels)).toEqual(facts)
+  })
+  it('la antigüedad va última, y también en un aviso pendiente o que ya no está', () => {
+    const facts = [{ label: 'Precio', value: '$ 100' }]
+    const ago = 'hace 11 semanas · 5 oct 2026'
+    expect(withFacebookFacts(facts, okItem(), labels, ago).at(-1)).toEqual({
+      label: 'Publicado',
+      value: ago,
+    })
+    for (const status of ['pending', 'gone'] as const)
+      expect(withFacebookFacts(facts, okItem({ status }), labels, ago)).toEqual([
+        ...facts,
+        { label: 'Publicado', value: ago },
+      ])
   })
   it('sin ficha no cambia nada', () => {
     const facts = [{ label: 'Estado', value: 'Usado' }]

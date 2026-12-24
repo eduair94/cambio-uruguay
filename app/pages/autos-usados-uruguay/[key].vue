@@ -522,6 +522,7 @@ import {
 } from '~/utils/carsSpecs'
 import { carCostChoiceFor, carCostItems, vehicleCostSummary } from '~/utils/vehicleCosts'
 import { facebookGallery } from '~/utils/facebookItem'
+import { publishedText } from '~/utils/publishedAgo'
 
 // Una clave que no tiene forma de clave (`ml-MLU1; drop`) es un 404 ANTES de tocar la base y
 // antes de que nuxt-og-image vuelva a pedir la página para leer su payload: `validate` corre
@@ -616,17 +617,19 @@ const hasOwnership = computed(() => {
 })
 /** La tira bajo el título y la grilla de datos: lo mismo que la vista rápida, sin repetirse. */
 const keyFacts = computed(() => (car.value ? carKeyFacts(car.value) : []))
-const specFacts = computed(() =>
-  car.value
-    ? carSpecFacts(car.value, {
-        economyUnit: economyUnit.value,
-        electricRange:
-          car.value.fuel === 'electrico' && data.value?.care?.electric
-            ? carElectricText(data.value.care.electric)
-            : null,
-      })
-    : []
-)
+const specFacts = computed(() => {
+  if (!car.value) return []
+  const facts = carSpecFacts(car.value, {
+    economyUnit: economyUnit.value,
+    electricRange:
+      car.value.fuel === 'electrico' && data.value?.care?.electric
+        ? carElectricText(data.value.care.electric)
+        : null,
+  })
+  // Sólo Facebook dice cuándo se publicó el aviso; llega en el navegador, con la ficha de Marketplace.
+  const published = publishedText(facebook.value?.publishedAt)
+  return published ? [...facts, { label: 'Publicado', value: published }] : facts
+})
 const specEstimated = computed(() => carSpecFactsEstimated(specFacts.value))
 /** El veredicto en una línea junto al precio; el análisis entero sigue en «¿Vale lo que piden?». */
 // Las alternativas que arma el análisis, y los parecidos sin repetir los que ya están ahí.

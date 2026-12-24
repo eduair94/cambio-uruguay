@@ -66,6 +66,7 @@ function valued(table: ReadonlyMap<string, PartRow>, need: ReturnType<typeof par
     newN: newRow?.new?.n ?? 0,
     usedN: usedFromNew ? 0 : (usedRow?.used?.n ?? 0),
     usedFromNew,
+    usedSlug: usedFromNew ? null : (usedRow?.slug ?? null),
   };
 }
 
@@ -144,6 +145,7 @@ export function valuePart(input: { slug: string | null; altSlug?: string | null;
     newN: row.new?.n ?? 0,
     usedN: row.used?.n ?? 0,
     usedFromNew: false,
+    usedSlug: row.used ? row.slug : null,
   };
   const reference = row.used ? row.used.medianUsd : row.new ? row.new.medianUsd : null;
   const ratio = reference ? input.priceUsd / reference : null;
