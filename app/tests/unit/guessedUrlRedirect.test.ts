@@ -52,6 +52,14 @@ describe('guessedUrlRedirect', () => {
     expect(guessedUrlRedirect('/dolar-hoy')).toBeNull()
   })
 
+  it('el nombre corto o en plural va a la página que existe', () => {
+    expect(guessedUrlRedirect('/planes-antel')).toBe('/planes-antel-uruguay')
+    expect(guessedUrlRedirect('/becas-uruguay')).toBe('/becas-para-estudiar-uruguay')
+    expect(guessedUrlRedirect('/cotizacion/dolares')).toBe('/cotizacion/usd')
+    expect(guessedUrlRedirect('/cotizacion/reales')).toBe('/cotizacion/real')
+    expect(guessedUrlRedirect('/cotizacion/usd')).toBeNull()
+  })
+
   it('saca el prefijo /es: el español no lo lleva y toda ruta /es/... era 404', () => {
     expect(guessedUrlRedirect('/es/equipar-casa-uruguay/productos/cocina')).toBe(
       '/equipar-casa-uruguay/productos/cocina'
