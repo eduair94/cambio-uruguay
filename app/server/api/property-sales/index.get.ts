@@ -1,5 +1,6 @@
 import { PropertySaleCatalogModel } from '../../models/PropertySaleCatalog'
 import { connectDb } from '../../utils/db'
+import { softFacetPanel } from '../../utils/softFacet'
 import { loadPropertyDeals, propertyDealMark } from '../../utils/propertyDeals'
 import { loadPropertySalesCoverage, loadPropertySalesMeta } from '../../utils/propertySales'
 import {
@@ -27,13 +28,16 @@ export default defineEventHandler(async (event): Promise<PropertySalesResponse> 
     const usdUyu = meta?.usdUyu || 0
     const now = Date.now()
     const stages = propertySalesStages(query, usdUyu, now)
+    const panel = softFacetPanel()
+    // Con la base trabada una faceta vuelve vacía y los avisos salen igual (Sentry
+    // CAMBIO-URUGUAY-BACKEND-C); el total y las filas no: sin ellos no hay respuesta.
     // A location facet excludes itself and its more specific children so users can change area.
     const facet = (field: string, excluded: string[]) => {
       const input = { ...query }
       for (const name of excluded)
         (input as unknown as Record<string, unknown>)[name] =
           name === 'type' || name === 'source' ? 'all' : ''
-      return PropertySaleCatalogModel.aggregate([
+      const counts = PropertySaleCatalogModel.aggregate<{ _id: string; count: number }>([
         ...propertySalesStages(input, usdUyu, now),
         { $match: { [field]: { $type: 'string', $ne: '' } } },
         { $group: { _id: `$${field}`, count: { $sum: 1 } } },
@@ -42,6 +46,7 @@ export default defineEventHandler(async (event): Promise<PropertySalesResponse> 
       ])
         .collation(PROPERTY_SALES_COLLATION)
         .option({ maxTimeMS: 10000 })
+      return panel.soft(counts, [])
     }
     const [totals, departments, localities, neighborhoods, types, sellers, sources, coverage] =
       await Promise.all([
@@ -75,7 +80,11 @@ export default defineEventHandler(async (event): Promise<PropertySalesResponse> 
       .option({ maxTimeMS: 10000 })
     const toFacet = (values: Array<{ _id: string; count: number }>): PropertySaleFacet[] =>
       values.map(row => ({ value: row._id, count: row.count }))
-    setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=120')
+    setResponseHeader(
+      event,
+      'cache-control',
+      panel.degraded() ? 'no-store' : 'public, max-age=60, s-maxage=120'
+    )
     return {
       items: rows.map(row => {
         const summary = publicPropertySaleSummary(row)

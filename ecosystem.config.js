@@ -907,6 +907,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // El alquiler que se firma por barrio de Montevideo (INE, dos planillas chicas) → APP DB
+      // `inerentsnapshots`, para /alquiler/montevideo/<barrio>. Diario porque el INE suma un mes por
+      // vez y sin fecha fija. 21:52 UTC = 18:52 en Uruguay, después del horario de oficina del INE.
+      // Needs APP_MONGO_URI.
+      name: "currency-ine-rents",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_ine_rents.js",
+      cron_restart: "52 21 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Daily AI directional lean + external forecast comparison per live currency, for the
       // PricePredictionCard on /historico. Writes `pricepredictions` in the NUXT APP's database
       // (classes/appdb.ts, APP_MONGO_URI) — the SAME collection

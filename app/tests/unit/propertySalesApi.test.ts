@@ -1,12 +1,23 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const data = vi.hoisted(() => ({ meta: null as any, calls: [] as any[], headers: [] as any[] }))
+const data = vi.hoisted(() => ({
+  meta: null as any,
+  calls: [] as any[],
+  headers: [] as any[],
+  stall: '',
+}))
 vi.mock('../../server/models/PropertySaleCatalog', () => ({
   PropertySaleCatalogModel: {
     aggregate: (pipeline: any[]) => {
       const call = { pipeline, collation: null as any, options: null as any, disk: false }
       data.calls.push(call)
-      const result = Promise.resolve([]) as any
+      // `stall`: la faceta de ese campo se pasa de su maxTimeMS.
+      const stalled = data.stall && pipeline.some(stage => stage.$group?._id === data.stall)
+      const result = (
+        stalled
+          ? Promise.reject(Object.assign(new Error('x'), { name: 'MongoServerError', code: 50 }))
+          : Promise.resolve([])
+      ) as any
       result.collation = (value: any) => {
         call.collation = value
         return result
@@ -51,6 +62,7 @@ beforeEach(() => {
   data.meta = null
   data.calls = []
   data.headers = []
+  data.stall = ''
 })
 afterAll(() => {
   vi.unstubAllGlobals()
@@ -72,6 +84,13 @@ describe('sale API availability and bounded queries', () => {
       quiet.mockRestore()
     }
   )
+  it('serves the adverts without a facet that timed out, and does not cache that answer', async () => {
+    data.meta = { usdUyu: 40, total: 0, sources: [] }
+    data.stall = '$neighborhood'
+    const result = await list({ query: {} } as any)
+    expect(result.facets.neighborhoods).toEqual([])
+    expect(data.headers).toEqual([['cache-control', 'no-store']])
+  })
   it.each([
     ['list', list],
     ['map', map],

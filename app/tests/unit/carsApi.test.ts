@@ -315,6 +315,21 @@ describe('used-car APIs', () => {
     loadCarNewCatalogMeta.mockRejectedValue(new Error('db'))
     expect(await listHandler({} as never)).toMatchObject({ total: 1, newCars: null })
   })
+  it('con la base trabada una faceta vuelve vacía, los avisos salen y nada queda en caché', async () => {
+    const header = vi.mocked(setResponseHeader)
+    header.mockClear()
+    aggregate.mockRejectedValueOnce(
+      Object.assign(new Error('x'), { name: 'MongoServerError', code: 50 })
+    )
+    const page = (await listHandler({} as never)) as { total: number; items: unknown[] }
+    expect(page).toMatchObject({ total: 1, facets: { brands: [] } })
+    expect(page.items).toHaveLength(1)
+    expect(header.mock.calls.map(call => call[2])).toEqual(['no-store'])
+  })
+  it('una faceta con un error propio sigue siendo un 503', async () => {
+    aggregate.mockRejectedValueOnce(new TypeError('bug'))
+    await expect(listHandler({} as never)).rejects.toMatchObject({ statusCode: 503 })
+  })
   it('estado=0km lee sólo el catálogo de los 0 km', async () => {
     getQuery.mockReturnValue({ estado: '0km' })
     const page = await listHandler({} as never)
