@@ -2826,5 +2826,17 @@
       "title": "Salva o condividi la tua ricerca",
       "desc": "L'indirizzo della pagina conserva tutti i filtri: copialo per tornare alla stessa ricerca oppure invialo a qualcuno."
     }
+  },
+  "pcParts": {
+    "cpu": "Processore",
+    "cooler": "Dissipatore della CPU",
+    "motherboard": "Scheda madre",
+    "ram": "Memoria RAM",
+    "gpu": "Scheda grafica",
+    "storage": "Unità di archiviazione",
+    "psu": "Alimentazione elettrica",
+    "case": "Case per PC",
+    "change": "Sostituisci",
+    "choose": "Scegli: {part}"
   }
 }

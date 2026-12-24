@@ -2826,5 +2826,17 @@
       "title": "Lagre eller del søket ditt",
       "desc": "Sideadressen beholder alle filtrene dine: kopier den for å komme tilbake til samme søk eller send den til noen."
     }
+  },
+  "pcParts": {
+    "cpu": "Prosessor",
+    "cooler": "CPU-kjøler",
+    "motherboard": "Hovedkort",
+    "ram": "RAM-minne",
+    "gpu": "Grafikkort",
+    "storage": "Lagringsstasjon",
+    "psu": "Strømforsyning",
+    "case": "PC-kabinett",
+    "change": "Erstatt",
+    "choose": "Velg: {part}"
   }
 }

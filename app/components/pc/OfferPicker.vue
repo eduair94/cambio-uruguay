@@ -14,7 +14,7 @@
   >
     <VCard>
       <DialogHeader
-        :title="`Elegir ${PC_ROLE_LABEL[role].toLowerCase()}`"
+        :title="t('pcParts.choose', { part: t(`pcParts.${role}`) })"
         :title-id="titleId"
         close-label="Cerrar"
         @close="open = false"
@@ -112,7 +112,7 @@
 
 <script setup lang="ts">
 import { computerUsd } from '~/utils/computadoras'
-import { PC_ROLE_LABEL, type PcOffer, type PcRole } from '~/utils/pcBuilder'
+import type { PcOffer, PcRole } from '~/utils/pcBuilder'
 import {
   PC_OFFER_SORT_ITEMS,
   pcOffersParams,
@@ -134,6 +134,7 @@ const emit = defineEmits<{ choose: [offer: PcOffer]; own: [slug: string] }>()
 useOverlayHistory(open)
 const restoreFocus = useReturnFocus(open)
 const titleId = useId()
+const { t } = useI18n()
 
 const STATES = [
   { title: 'Nuevo y usado', value: '' },

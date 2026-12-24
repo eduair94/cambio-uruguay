@@ -3,7 +3,7 @@
   <article class="cu-surface pc-slot" :data-testid="`pc-slot-${role}`">
     <PcOfferSummary v-if="piece" :offer="piece.offer" :bare="piece.owned || !!brought">
       <template #lead>
-        <p class="cu-eyebrow pc-slot__role">{{ PC_ROLE_LABEL[role] }}</p>
+        <p class="cu-eyebrow pc-slot__role">{{ name }}</p>
       </template>
       <template v-if="piece.owned" #price>Ya la tenés</template>
       <template v-else-if="brought" #price>
@@ -49,15 +49,15 @@
         <VBtn
           size="small"
           variant="tonal"
-          :aria-label="`Cambiar: ${PC_ROLE_LABEL[role]}`"
+          :aria-label="`${t('pcParts.change')}: ${name}`"
           @click="emit('change')"
         >
-          Cambiar
+          {{ t('pcParts.change') }}
         </VBtn>
         <VBtn
           size="small"
           variant="text"
-          :aria-label="`${piece.owned ? 'No la tengo' : 'Ya la tengo'}: ${PC_ROLE_LABEL[role]}`"
+          :aria-label="`${piece.owned ? 'No la tengo' : 'Ya la tengo'}: ${name}`"
           @click="emit(piece.owned ? 'unown' : 'own')"
         >
           {{ piece.owned ? 'No la tengo' : 'Ya la tengo' }}
@@ -66,7 +66,7 @@
           v-if="removable"
           size="small"
           variant="text"
-          :aria-label="`Sacar: ${PC_ROLE_LABEL[role]}`"
+          :aria-label="`Sacar: ${name}`"
           @click="emit('drop')"
         >
           Sacar
@@ -74,7 +74,7 @@
       </template>
     </PcOfferSummary>
     <div v-else class="pc-slot__empty">
-      <p class="cu-eyebrow pc-slot__role">{{ PC_ROLE_LABEL[role] }}</p>
+      <p class="cu-eyebrow pc-slot__role">{{ name }}</p>
       <p class="pc-slot__text">
         <VIcon
           v-if="missing"
@@ -88,7 +88,7 @@
       <VBtn
         size="small"
         variant="tonal"
-        :aria-label="`Elegir: ${PC_ROLE_LABEL[role]}`"
+        :aria-label="t('pcParts.choose', { part: name })"
         @click="emit('change')"
       >
         {{ missing ? 'Elegir' : 'Agregar una' }}
@@ -98,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { PC_ROLE_LABEL, type PcRole, type PcSlot } from '~/utils/pcBuilder'
+import type { PcRole, PcSlot } from '~/utils/pcBuilder'
 import { computerUsd } from '~/utils/computadoras'
 import { pcUsWhere } from '~/utils/pcImport'
 import { pcOfferTarget } from '~/utils/pcOffers'
@@ -113,6 +113,8 @@ const props = defineProps<{
 const emit = defineEmits<{ change: []; own: []; unown: []; drop: []; visit: [] }>()
 
 const localePath = useLocalePath()
+const { t } = useI18n()
+const name = computed(() => t(`pcParts.${props.role}`))
 const target = computed(() => props.piece && pcOfferTarget(props.piece.offer))
 const brought = computed(() => (props.piece?.brought ? props.piece.us : undefined))
 /** Se nombra sólo si allá sale bastante menos: con el envío, una diferencia chica no es nada. */

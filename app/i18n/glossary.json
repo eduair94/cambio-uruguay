@@ -452,5 +452,50 @@
     "fa": "شما اینجا هستید",
     "ko": "현재 위치",
     "zh": "当前位置"
+  },
+  "pcParts.cpu": {
+    "pl": "Procesor"
+  },
+  "pcParts.motherboard": {
+    "zh": "主板"
+  },
+  "pcParts.ram": {
+    "hi": "रैम मेमोरी"
+  },
+  "pcParts.gpu": {
+    "hi": "ग्राफ़िक्स कार्ड"
+  },
+  "pcParts.storage": {
+    "ru": "Накопитель"
+  },
+  "pcParts.psu": {
+    "cs": "Napájecí zdroj",
+    "ru": "Блок питания"
+  },
+  "pcParts.case": {
+    "cs": "Počítačová skříň",
+    "el": "Κουτί υπολογιστή"
+  },
+  "pcParts.change": {
+    "pl": "Wymień",
+    "tr": "Değiştir",
+    "ko": "교체",
+    "ja": "交換",
+    "ar": "استبدال",
+    "fa": "تعویض",
+    "fi": "Vaihda",
+    "da": "Erstat",
+    "sv": "Ersätt",
+    "he": "החלפה",
+    "el": "Αντικατάσταση",
+    "hr": "Zamijeni",
+    "it": "Sostituisci",
+    "id": "Ganti",
+    "ro": "Înlocuiește",
+    "cs": "Vyměnit",
+    "ru": "Заменить",
+    "zh": "更换",
+    "hi": "बदलें",
+    "ur": "بدلیں"
   }
 }

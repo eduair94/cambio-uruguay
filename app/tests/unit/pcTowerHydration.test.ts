@@ -36,11 +36,12 @@ function tower(): vue.Component {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   })
   const module = { exports: {} as { default: vue.Component } }
-  const auto = ['ref', 'shallowRef', 'computed', 'watch', 'onMounted', 'onBeforeUnmount']
-  new Function('module', 'exports', 'require', ...auto, outputText)(
+  const auto = ['ref', 'shallowRef', 'computed', 'watch', 'onBeforeUnmount']
+  new Function('module', 'exports', 'require', 'useI18n', ...auto, outputText)(
     module,
     module.exports,
     (name: string) => MODULES[name],
+    () => ({ t: (key: string) => key }),
     ...auto.map(name => vue[name as keyof typeof vue])
   )
   return module.exports.default

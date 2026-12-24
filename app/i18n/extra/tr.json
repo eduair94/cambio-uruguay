@@ -2826,5 +2826,17 @@
       "title": "Aramanızı kaydedin veya paylaşın",
       "desc": "Sayfa adresi tüm filtrelerinizi korur: aynı aramaya geri dönmek için kopyalayabilir veya birine gönderebilirsiniz."
     }
+  },
+  "pcParts": {
+    "cpu": "İşlemci",
+    "cooler": "CPU soğutucusu",
+    "motherboard": "Anakart",
+    "ram": "RAM bellek",
+    "gpu": "Grafik kartı",
+    "storage": "Depolama sürücüsü",
+    "psu": "Güç kaynağı",
+    "case": "PC kasası",
+    "change": "Değiştir",
+    "choose": "Seçiniz: {part}"
   }
 }

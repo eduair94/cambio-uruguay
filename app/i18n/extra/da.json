@@ -2826,5 +2826,17 @@
       "title": "Gem eller del din søgning",
       "desc": "Sideadressen gemmer alle dine filtre: kopier den for at vende tilbage til den samme søgning, eller send den til en anden."
     }
+  },
+  "pcParts": {
+    "cpu": "Processor",
+    "cooler": "CPU-køler",
+    "motherboard": "Bundkort",
+    "ram": "RAM-hukommelse",
+    "gpu": "Grafikkort",
+    "storage": "Lagringsdrev",
+    "psu": "Strømforsyning",
+    "case": "PC-kabinet",
+    "change": "Erstat",
+    "choose": "Vælg: {part}"
   }
 }

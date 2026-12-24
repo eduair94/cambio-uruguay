@@ -2808,5 +2808,17 @@
       "title": "Salve ou compartilhe a sua busca",
       "desc": "O endereço da página guarda todos os seus filtros: copie para voltar à mesma busca ou enviar a alguém."
     }
+  },
+  "pcParts": {
+    "cpu": "Processador",
+    "cooler": "Cooler",
+    "motherboard": "Placa-mãe",
+    "ram": "Memória RAM",
+    "gpu": "Placa de vídeo",
+    "storage": "Armazenamento",
+    "psu": "Fonte",
+    "case": "Gabinete",
+    "change": "Trocar",
+    "choose": "Escolher: {part}"
   }
 }

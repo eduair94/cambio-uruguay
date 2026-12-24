@@ -2826,5 +2826,17 @@
       "title": "Guardá o compartí tu búsqueda",
       "desc": "La dirección de la página guarda todos tus filtros: copiala para volver a la misma búsqueda o mandársela a alguien."
     }
+  },
+  "pcParts": {
+    "cpu": "Procesador",
+    "cooler": "Cooler",
+    "motherboard": "Mother",
+    "ram": "Memoria RAM",
+    "gpu": "Placa de video",
+    "storage": "Disco",
+    "psu": "Fuente",
+    "case": "Gabinete",
+    "change": "Cambiar",
+    "choose": "Elegir: {part}"
   }
 }
