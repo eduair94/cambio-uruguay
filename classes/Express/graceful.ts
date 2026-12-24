@@ -20,6 +20,12 @@ export function drainOnShutdown(
   } = {}
 ): void {
   let draining = false;
+  // First in line, so the header is set before Express answers. While draining, no connection may
+  // go back to keep-alive: an idle one holds `close` until it times out.
+  server.prependListener("request", (_req, res) => {
+    if (draining) res.setHeader("connection", "close");
+    res.once("close", () => { if (draining) setImmediate(() => server.closeIdleConnections()); });
+  });
   const drain = () => {
     if (draining) return;
     draining = true;
@@ -28,10 +34,7 @@ export function drainOnShutdown(
       clearTimeout(cap);
       exit(0);
     });
-    // An idle keep-alive connection would hold `close` until it times out; a busy one is left alone
-    // and told not to be reused.
     server.closeIdleConnections();
-    server.prependListener("request", (_req, res) => { if (!res.headersSent) res.setHeader("connection", "close"); });
   };
   signals.once("SIGINT", drain);
   signals.once("SIGTERM", drain);
