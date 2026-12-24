@@ -586,11 +586,13 @@ const figures = computed(() =>
 const figuresTitle = computed(() => joinFigures(figures.value))
 // The advert's own gallery when its page was read; the search-card cover otherwise. A Facebook
 // Marketplace card carries ONE 261 px crop: the photos `currency-fb-photos` copied from the advert's
-// page (960 px, all of them) replace it once read, and asking for them queues the read
-// (docs/app/FB_FOTOS.md), the same as the directory's quick view.
+// page (960 px, all of them) replace it. They travel with the advert, so the gallery is whole from
+// the first paint; an advert not read yet is asked for from the browser, which queues the read
+// (docs/app/FB_FOTOS.md).
 const facebook = useFacebookItem(
   () => car.value?.permalink,
-  () => true
+  () => true,
+  () => data.value?.facebook
 )
 const gallery = computed(() => {
   const own = car.value?.pictures ?? []

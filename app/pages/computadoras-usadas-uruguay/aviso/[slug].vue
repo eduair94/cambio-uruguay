@@ -335,10 +335,12 @@ if (import.meta.server && (error.value || !data.value)) {
 // ansiosa adentro de setup convierte el 404 en un 500 (medido en autos el 22/9/2026).
 const computer = computed(() => data.value?.computer ?? null)
 // La tarjeta de Marketplace trae una foto recortada a 261 px: las copiadas de la ficha (960 px,
-// todas) la reemplazan apenas el job la leyó, y pedirlas lo pone en la cola (docs/app/FB_FOTOS.md).
+// todas) la reemplazan y viajan con el aviso, así la galería sale entera en el HTML. Uno sin leer se
+// pide desde el navegador, que es lo que lo pone en la cola (docs/app/FB_FOTOS.md).
 const facebook = useFacebookItem(
   () => computer.value?.url,
-  () => true
+  () => true,
+  () => data.value?.facebook
 )
 const gallery = computed(() =>
   facebookGallery(computer.value?.image ? [computer.value.image] : [], facebook.value)

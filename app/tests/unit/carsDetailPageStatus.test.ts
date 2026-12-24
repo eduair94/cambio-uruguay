@@ -106,6 +106,7 @@ async function setupPage(scenario: Scenario) {
       market: { slug: 'peugeot-208', brand: 'Peugeot', model: '208', listings: 12 },
       similar: [],
       opportunity: null,
+      facebook: scenario.facebook ?? null,
     }
   })
   const context = {
@@ -145,13 +146,12 @@ async function setupPage(scenario: Scenario) {
     useCarEconomyUnit: () => ({ unit: vue.ref('distance'), set: () => {} }),
     useCarCostPreference: () => vue.ref(null),
     useListingNeighbors: () => ({ neighbors: vue.ref(null), trackStep: () => {} }),
-    // Lo que el job de fotos leyó de la ficha de Facebook; en el navegador llega después del SSR.
-    useFacebookItem: (href: () => string | null | undefined) =>
-      vue.computed(() =>
-        scenario.kind === 'live' && href() === scenario.car?.permalink
-          ? (scenario.facebook ?? null)
-          : null
-      ),
+    // En el servidor sólo hay lo que vino con el aviso: nada se pide desde el navegador.
+    useFacebookItem: (
+      _href: () => string | null | undefined,
+      _active: () => boolean,
+      served: () => FacebookItemView | null | undefined
+    ) => vue.computed(() => served() ?? null),
     $fetch: fetchAdvert,
     // Lo mismo que hace `useAsyncData` de Nuxt con un handler que tira: el error queda en
     // `error.value`, nunca sale de setup (nuxt/dist/app/composables/asyncData.js).

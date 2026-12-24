@@ -6,8 +6,8 @@
 // Un aviso que todavía no se leyó queda pedido (`requestedAt`): el job lee primero lo que alguien
 // abrió en la última semana, pero sólo si un directorio lo publica, así que pedir un id cualquiera
 // no gasta lecturas de Facebook. Se anota a lo sumo una vez por hora por aviso.
-import mongoose from 'mongoose'
 import { connectDb } from '../../../utils/db'
+import { facebookItemCollection, readFacebookItem } from '../../../utils/facebookItem'
 import { FB_ITEM_ID, publicFacebookItem } from '../../../../utils/facebookItem'
 
 const HOUR = 3_600_000
@@ -17,34 +17,12 @@ export default defineEventHandler(async event => {
   if (!FB_ITEM_ID.test(id)) throw createError({ statusCode: 400, statusMessage: 'id inválido' })
   setResponseHeader(event, 'x-robots-tag', 'noindex')
   await connectDb()
-  const collection = mongoose.connection.db?.collection('fbitemphotos')
+  const collection = facebookItemCollection()
   if (!collection) {
     setResponseHeader(event, 'cache-control', 'no-store')
     return publicFacebookItem(null)
   }
-  const doc = await collection.findOne(
-    { id },
-    {
-      projection: {
-        _id: 0,
-        readAt: 1,
-        found: 1,
-        gone: 1,
-        // El motivo (vendido, reservado, pausado): la vista rápida lo nombra. Un documento anterior
-        // a los estados sólo trae `gone`.
-        state: 1,
-        'photos.name': 1,
-        'photos.width': 1,
-        'photos.height': 1,
-        description: 1,
-        conditionLabel: 1,
-        brand: 1,
-        requestedAt: 1,
-      },
-      maxTimeMS: 5_000,
-    }
-  )
-  const view = publicFacebookItem(doc)
+  const view = await readFacebookItem(id, 5_000)
   if (view.status === 'pending') {
     const hourAgo = new Date(Date.now() - HOUR).toISOString()
     // Upsert condicionado: si otro pedido lo anotó hace menos de una hora, el insert choca con el
