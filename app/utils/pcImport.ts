@@ -176,7 +176,7 @@ function planOf(shipments: readonly PcShipment[], togetherUsd: number | null): P
     round(shipments.reduce((total, shipment) => total + of(shipment), 0))
   const franchised = (shipment: PcShipment) => Number(shipment.franchise)
   return {
-    shipments: shipments.toSorted((a, b) => a.taxUsd - b.taxUsd || a.invoiceUsd - b.invoiceUsd),
+    shipments: [...shipments].sort((a, b) => a.taxUsd - b.taxUsd || a.invoiceUsd - b.invoiceUsd),
     items: shipments.flatMap(shipment => shipment.items),
     goodsUsd: sum(shipment => shipment.goodsUsd),
     salesTaxUsd: sum(shipment => shipment.salesTaxUsd),
@@ -197,7 +197,9 @@ function groupings(items: readonly PcImportItem[]): PcImportItem[][][] {
   const [first, ...rest] = items as [PcImportItem, ...PcImportItem[]]
   return groupings(rest).flatMap(groups => [
     [[first], ...groups],
-    ...groups.map((group, index) => groups.toSpliced(index, 1, [first, ...group])),
+    ...groups.map((group, index) =>
+      groups.map((other, at) => (at === index ? [first, ...group] : other))
+    ),
   ])
 }
 

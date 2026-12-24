@@ -782,7 +782,7 @@ function withUsPrices(
         row.condition === 'new' ? row.usd : row.usd / (1 - PC_USED_MIN_DISCOUNT)
       const us =
         allowed.find(row => query.tiendas.includes(pcUsId(row))) ??
-        allowed.toSorted((a, b) => asNew(a) - asNew(b))[0]
+        [...allowed].sort((a, b) => asNew(a) - asNew(b))[0]
       return [
         role,
         { ...slot, usOptions, us, brought: !!us && query.traer.includes(role as PcRole) },
