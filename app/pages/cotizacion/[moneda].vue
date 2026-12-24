@@ -46,7 +46,13 @@
     <!-- Best buy / best sell highlights -->
     <v-row v-if="bestBuy || bestSell" class="mt-4">
       <v-col v-if="bestSell" cols="12" md="6">
-        <v-card class="pa-4" color="success" variant="tonal" data-testid="cotizacion-best-sell">
+        <v-card
+          :to="localePath(`/casa/${bestSell.origin}`)"
+          class="pa-4"
+          color="success"
+          variant="tonal"
+          data-testid="cotizacion-best-sell"
+        >
           <div class="text-overline">{{ $t('cotizacion.bestToBuy') }}</div>
           <div class="d-flex align-center justify-space-between flex-wrap ga-2">
             <span class="text-h6 font-weight-bold">{{ bestSell.name }}</span>
@@ -55,7 +61,13 @@
         </v-card>
       </v-col>
       <v-col v-if="bestBuy" cols="12" md="6">
-        <v-card class="pa-4" color="primary" variant="tonal" data-testid="cotizacion-best-buy">
+        <v-card
+          :to="localePath(`/casa/${bestBuy.origin}`)"
+          class="pa-4"
+          color="primary"
+          variant="tonal"
+          data-testid="cotizacion-best-buy"
+        >
           <div class="text-overline">{{ $t('cotizacion.bestToSell') }}</div>
           <div class="d-flex align-center justify-space-between flex-wrap ga-2">
             <span class="text-h6 font-weight-bold">{{ bestBuy.name }}</span>
@@ -131,9 +143,13 @@
             >
               <template #item.name="{ item }">
                 <div class="d-flex flex-wrap align-center ga-2">
-                  <span class="font-weight-medium" data-testid="cotizacion-house-name">
+                  <NuxtLink
+                    :to="localePath(`/casa/${item.origin}`)"
+                    class="cu-link font-weight-medium"
+                    data-testid="cotizacion-house-name"
+                  >
                     {{ item.name }}
-                  </span>
+                  </NuxtLink>
                   <v-chip v-if="item.bestBuy" color="primary" size="x-small" variant="flat">
                     {{ $t('cotizacion.tagBestBuy') }}
                   </v-chip>
