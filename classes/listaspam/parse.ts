@@ -21,7 +21,7 @@ export const CHALLENGE_TITLE =
   /just a moment|un momento|attention required|stuck looping|verifica que eres humano|listaspam security/i;
 
 const CHALLENGE_MARKUP =
-  /just a moment|un momento\.\.\.|verify you are human|completa el captcha|listaspam security/i;
+  /just a moment|un momento|verify you are human|completa el captcha/i;
 
 /**
  * Three sheets rotate here: Cloudflare's English and Spanish interstitials and
@@ -32,6 +32,10 @@ export function looksLikeChallenge(html: string): boolean {
   if (html.length < 5_000) return true;
   if (/class="n_reports"/.test(html) && /itemprop="headline"/.test(html))
     return false;
+  // The title is the cheapest signal and lives early; the sheet is 400 KB, so the
+  // markup scan alone would miss a word that sits past the first block.
+  const title = html.match(/<title>([^<]*)/i)?.[1] || "";
+  if (CHALLENGE_TITLE.test(title)) return true;
   return CHALLENGE_MARKUP.test(html.slice(0, 8_000));
 }
 
