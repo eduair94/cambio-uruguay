@@ -431,6 +431,10 @@ const workspace = pcAssistantWorkspace({
     track('pc_builder_change', { content_path: PC_BUILDER_PATH, action: 'ia' })
     await go(next)
     marked.value = changed
+    // Con las piezas nuevas ya puestas: hasta entonces cambia el alto de lo que hay arriba de la
+    // torre, y el movimiento termina en otro lado.
+    await nextTick()
+    if (pending.value) await refresh({ dedupe: 'defer' })
     await nextTick()
     tower.value?.reveal()
   },
