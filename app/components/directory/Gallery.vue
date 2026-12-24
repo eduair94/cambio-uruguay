@@ -86,8 +86,13 @@
       </span>
     </div>
 
-    <div v-if="showThumbs" class="dir-gallery__strip">
+    <div
+      v-if="showThumbs || stripReserved"
+      class="dir-gallery__strip"
+      :class="{ 'dir-gallery__strip--reserved': stripReserved }"
+    >
       <div
+        v-if="showThumbs"
         ref="track"
         class="dir-gallery__thumbs cu-edge-fade"
         :style="edgeFade"
@@ -175,6 +180,11 @@ const props = withDefaults(
     /** Apagado cuando las fotos son de terceros. */
     downloadable?: boolean
     thumbs?: boolean
+    /**
+     * El renglón de las miniaturas ocupa su lugar desde el principio, haya una foto o veinte: en un
+     * aviso de Facebook las demás llegan después de abrir y la foto se achicaba de golpe.
+     */
+    reserveStrip?: boolean
     framed?: boolean
     /** La primera foto es lo más grande de la página: el navegador la pide antes que el resto. */
     priority?: boolean
@@ -187,6 +197,7 @@ const props = withDefaults(
     pictureTotal: null,
     downloadable: true,
     thumbs: true,
+    reserveStrip: false,
     framed: false,
     priority: false,
     noPhotoIcon: 'mdi-image-outline',
@@ -219,6 +230,7 @@ const pending = computed(() =>
   props.pictures.length ? Math.min(pictureCount.value - props.pictures.length, 12) : 0
 )
 const showThumbs = computed(() => props.thumbs && pictureCount.value > 1 && !!props.pictures.length)
+const stripReserved = computed(() => props.thumbs && props.reserveStrip)
 
 /** De foto en foto con las flechas del teclado, salvo en un campo que las usa. */
 function onArrow(event: KeyboardEvent, delta: -1 | 1) {
@@ -379,6 +391,10 @@ const { t } = useI18n({
 .dir-gallery__strip {
   position: relative;
   min-width: 0;
+}
+/* Lo que mide la tira con fotos: la miniatura (4:3) más su aire de 12 px arriba y abajo. */
+.dir-gallery__strip--reserved {
+  min-height: calc(var(--gallery-thumb, 72px) * 0.75 + 24px);
 }
 .dir-gallery__thumbs {
   display: flex;

@@ -94,6 +94,23 @@ describe('en el teléfono el precio se ve al abrir y nada lo corre', () => {
   })
 })
 
+// 24/12/2026: un aviso de Facebook abre con una foto y las demás llegan después. En escritorio el
+// popup crecía al aparecer la tira, se volvía a centrar y movía los botones.
+describe('en escritorio el popup no cambia de tamaño cuando llegan las miniaturas', () => {
+  const gallery = read('components/directory/Gallery.vue')
+
+  it('su alto es fijo, no el de su contenido', () => {
+    expect(shell).toMatch(/^ {2}height: min\(880px, calc\(100dvh - 48px\)\);$/m)
+    expect(shell).not.toContain('max-height: min(880px')
+  })
+
+  it('la tira tiene su lugar desde el principio, haya una foto o veinte', () => {
+    expect(shell).toMatch(/:thumbs="!compact"\s+reserve-strip/)
+    expect(gallery).toContain('v-if="showThumbs || stripReserved"')
+    expect(gallery).toContain('min-height: calc(var(--gallery-thumb, 72px) * 0.75 + 24px)')
+  })
+})
+
 describe('el cartel de un aviso de Facebook que ya no está a la venta', () => {
   // Lo lee de la ficha del aviso (utils/facebookItem.ts): vendido, reservado o pausado no son lo
   // mismo para quien lo estaba mirando, y el cartel es de aviso (amarillo), nunca de peligro.

@@ -6,7 +6,7 @@ por aviso, sacar de la lista lo que no interesa y guardar lo que sí, para volve
 Tocar cualquier parte de una tarjeta (la foto o el título, que la cubre) la abre, y la ficha es un
 paso que se da desde ahí, «Ver ficha completa» (desde el 9/12/2026; antes el título iba directo a la
 ficha). El enlace queda en el href: Ctrl/Cmd/Shift, el botón del medio y los buscadores siguen
-yendo a la ficha. En escritorio la vista rápida es de hasta 1280 × 880 px y tiene «Pantalla
+yendo a la ficha. En escritorio la vista rápida es de 1280 × 880 px (o lo que entre) y tiene «Pantalla
 completa» (tecla F), con Anterior y Siguiente con su palabra; la elección se recuerda
 (`cu_quick_view_expanded_v1`, `useReviewPreferences`).
 
@@ -75,6 +75,11 @@ Lo que salió de mirar a los que ya lo hacen:
   de N»), y todo lo que llega después de abrir va DEBAJO del precio. Se abre de una vez, sin velo ni
   fundido: la lista se ponía gris, después se veía a través del popup y recién ahí quedaba quieto.
   Lo vigilan `tests/unit/quickViewShell.test.ts` y `tests/e2e/rentals-quick-view.spec.ts`.
+- **En escritorio el popup no cambia de tamaño** (desde el 24/12/2026). La tarjeta de Facebook trae
+  una foto y las demás llegan después de abrir: al aparecer la tira de miniaturas el popup crecía
+  93 px, se volvía a centrar y movía los botones (o, si ya ocupaba todo el alto, se achicaba la
+  foto). Ahora el alto y el ancho son fijos y la tira tiene su lugar desde el principio
+  (`reserve-strip` de `components/directory/Gallery.vue`). Lo vigilan los mismos dos tests.
 
 ## Qué se guarda
 

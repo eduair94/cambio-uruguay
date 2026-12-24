@@ -43,11 +43,17 @@ function advert(id: string, overrides: Partial<RentalOffer> = {}): RentalOffer {
 /**
  * Seis avisos. El primero está en dos portales a distinto precio, en un barrio con datos y con
  * más fotos que las que manda la lista; el segundo, en un lugar sin datos de barrio; el tercero
- * trae todas sus fotos con la lista; el quinto tiene una galería que no contesta.
+ * trae todas sus fotos con la lista; el quinto tiene una galería que no contesta; el sexto es de
+ * Facebook, con una sola foto en su tarjeta.
  */
 function property(index: number): RentalListItem {
   const key = slug(index)
-  const first = advert(`${key}-ic`)
+  const first = advert(
+    `${key}-ic`,
+    index === 5
+      ? { source: 'facebook', url: 'https://www.facebook.com/marketplace/item/1234567890' }
+      : {}
+  )
   const offers =
     index === 0
       ? [
@@ -693,6 +699,52 @@ for (const [width, height] of [
     const stage = (await page.locator('.quick-view .dir-gallery__stage').boundingBox())!
     expect(stage.height).toBeGreaterThanOrEqual(160)
     expect(stage.height).toBeLessThanOrEqual(width * 0.75 + 1)
+  })
+}
+
+// 24/12/2026: la tarjeta de un aviso de Facebook trae una foto y las demás llegan después de abrir.
+// La tira de miniaturas aparecía ahí: el popup crecía, se volvía a centrar y movía los botones.
+for (const height of [720, 900]) {
+  test(`las miniaturas que llegan tarde no mueven el popup · 1280 × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height })
+    await setup(page)
+    let answer = () => {}
+    const asked = new Promise<void>(resolve => (answer = resolve))
+    await page.route('**/api/facebook/aviso/1234567890', async route => {
+      await asked
+      await route.fulfill({
+        json: {
+          status: 'ok',
+          state: null,
+          photos: ['uno', 'dos', 'tres', 'cuatro'].map(name => ({
+            url: photoUrl(`facebook-${name}`),
+            width: 960,
+            height: 720,
+          })),
+          description: 'Texto del vendedor que también llega tarde. '.repeat(12),
+          condition: null,
+          brand: null,
+          readAt: observedAt,
+        },
+      })
+    })
+    await openFromButton(page, 5)
+    await expect(quickView(page)).toBeVisible()
+    await expect(page.getByTestId('rental-quick-zone')).toBeVisible()
+    const boxes = () =>
+      Promise.all(
+        ['.quick-view', '.dir-gallery__stage', '.quick-view__actions'].map(selector =>
+          page.locator(selector).boundingBox()
+        )
+      )
+    await expect(page.locator('.dir-gallery__thumb')).toHaveCount(0)
+    const before = await boxes()
+    answer()
+    await expect(page.locator('.dir-gallery__thumb')).toHaveCount(4)
+    expect(await boxes()).toEqual(before)
+    // La tira entra entera en el lugar que tenía reservado.
+    const strip = (await page.locator('.dir-gallery__strip').boundingBox())!
+    expect(strip.y + strip.height).toBeLessThanOrEqual(before[0]!.y + before[0]!.height + 0.5)
   })
 }
 
