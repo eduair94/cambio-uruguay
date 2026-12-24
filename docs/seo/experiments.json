@@ -5790,6 +5790,18 @@
         "globos de los deseos uruguay"
       ],
       "hypothesis": "Guia nueva. El Decreto 322/026, firmado el 16/12/2026, prohibe usar canitas voladoras y globos de los deseos en la franja costera arbolada, y lo publicado hasta hoy son notas sueltas que no lo separan de la Ley 20.246 (tope de 105 dB) ni de las normas departamentales. La guia junta las tres capas, con una tabla de seis departamentos leida en fuentes oficiales, la multa en UR y a quien avisar. El autocompletado uruguayo devuelve variantes de ley, prohibicion y venta, pero el volumen medido es chico y estacional. Recibe un enlace de contexto desde /denunciar-ruidos-molestos-uruguay. Exito a 28 dias: indexada y con impresiones en las consultas de ley y prohibicion, sobre todo la semana del 31 de diciembre."
+    },
+    {
+      "id": "asignacion-familiar-cuando-se-paga",
+      "shippedOn": "2026-12-24",
+      "routes": ["/asignacion-familiar-uruguay"],
+      "queries": [
+        "asignación familiar pagos",
+        "asignacion familiar pagos",
+        "cuando se cobra la asignacion familiar",
+        "fecha de pago asignacion familiar"
+      ],
+      "hypothesis": "La pagina decia cuanto y a quien, pero no cuando: quien busca los pagos de la asignacion (1.300 busquedas por mes segun DataForSEO, sin que el sitio aparezca) no encontraba una fecha. Ahora publica arriba las del mes y del siguiente, del calendario de activos del BPS, y el paso a mensual de febrero de 2027. Se espera aparecer en las consultas de pago y fecha."
     }
   ]
 }

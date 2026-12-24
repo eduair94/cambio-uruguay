@@ -238,6 +238,16 @@ export function bpsNextCalendarFor(now: Date): BpsMonthCalendar | null {
   return BPS_MONTH_CALENDARS.find(calendar => calendar.month === next) ?? null
 }
 
+/** Las formas de cobro del calendario de activos, que es el de las asignaciones familiares. */
+const ACTIVOS_ROWS: ReadonlySet<string> = new Set(['banco', 'red', 'sede'])
+
+/** Este mes y el que viene, sólo con las fechas que le sirven a quien cobra una asignación. */
+export function bpsAsignacionCalendars(now: Date): BpsMonthCalendar[] {
+  return [bpsCalendarFor(now), bpsNextCalendarFor(now)].flatMap(calendar =>
+    calendar ? [{ ...calendar, rows: calendar.rows.filter(row => ACTIVOS_ROWS.has(row.id)) }] : []
+  )
+}
+
 /** Los meses cargados de `year` que todavía no terminaron en Uruguay, para la tabla del año. */
 export function bpsYearCalendars(now: Date, year: number): BpsMonthCalendar[] {
   const current = uruguayMonth(now)
