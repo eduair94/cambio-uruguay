@@ -6,6 +6,10 @@ vi.mock('../../server/utils/rentalZones', () => ({ loadRentalZoneSnapshots: vi.f
 vi.mock('../../server/utils/rentalIndexAllowlist', () => ({
   loadRentalIndexAllowlist: vi.fn(async () => null),
 }))
+vi.mock('../../server/utils/ineRents', async () => {
+  const { createIneRentLookup, INE_RENTS_BAKED } = await import('../../utils/ineBarrioRents')
+  return { loadIneRentLookup: async () => createIneRentLookup(INE_RENTS_BAKED) }
+})
 
 const {
   RENTAL_BARRIO_LISTINGS,
@@ -138,6 +142,7 @@ describe('loadRentalBarrio', () => {
     expect(listings).toHaveBeenCalledWith('Montevideo', ['Pocitos'])
     // The spellings steer the server query; the public JSON does not carry them.
     expect(page).not.toHaveProperty('spellings')
+    expect(page!.ineRent).toMatchObject({ zone: 'Pocitos', grouped: false })
     expect(page!.nameShared).toBe(false)
     expect(page!.directoryPath).toBe(
       '/alquileres-uruguay?department=Montevideo&neighborhood=Pocitos'

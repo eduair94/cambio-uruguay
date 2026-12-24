@@ -1,4 +1,4 @@
-import { ineBarrioRent, type IneBarrioRent } from '../../utils/ineBarrioRents'
+import type { IneBarrioRent, IneRentLookup } from '../../utils/ineBarrioRents'
 import {
   buildRentalBarrioPage,
   listRentalBarrios,
@@ -27,6 +27,7 @@ import {
 import { rentalZoneLabel } from '../../utils/rentalZones'
 import { RentalListingModel } from '../models/RentalListing'
 import { connectDb } from './db'
+import { loadIneRentLookup } from './ineRents'
 import { loadRentalIndexAllowlist } from './rentalIndexAllowlist'
 import { rentalPageQualityIssues } from './rentalPage'
 import { loadRentalZoneSnapshots } from './rentalZones'
@@ -339,6 +340,7 @@ export async function loadRentalBarrio(
   deps: {
     snapshots?: typeof loadRentalZoneSnapshots
     listings?: (department: string, spellings: readonly string[]) => Promise<RentalBarrioListing[]>
+    ineRents?: () => Promise<IneRentLookup>
     now?: () => number
   } = {}
 ): Promise<RentalBarrioResponse | null> {
@@ -351,19 +353,20 @@ export async function loadRentalBarrio(
   )
   if (!page) return null
   const { spellings, ...publicPage } = page
-  const listings = await (deps.listings ?? latestRentalBarrioListings)(
-    page.department,
-    spellings
-  ).catch(error => {
-    // The page still renders without cards, but a failing query must leave a trace.
-    console.warn('[rental-barrio] listings failed', error)
-    return [] as RentalBarrioListing[]
-  })
+  const [listings, ineRent] = await Promise.all([
+    (deps.listings ?? latestRentalBarrioListings)(page.department, spellings).catch(error => {
+      // The page still renders without cards, but a failing query must leave a trace.
+      console.warn('[rental-barrio] listings failed', error)
+      return [] as RentalBarrioListing[]
+    }),
+    // Never rejects: without the database it answers from the baked snapshot.
+    (deps.ineRents ?? loadIneRentLookup)(),
+  ])
   return {
     ...publicPage,
     listings,
     directoryPath: rentalBarrioDirectoryPath(page.department, page.neighborhood),
-    ineRent: ineBarrioRent(page.department, page.neighborhood),
+    ineRent: ineRent(page.department, page.neighborhood),
   }
 }
 
