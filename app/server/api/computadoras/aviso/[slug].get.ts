@@ -2,6 +2,7 @@ import { ComputerCatalogModel } from '../../../models/ComputerCatalog'
 import { ComputerMetaModel } from '../../../models/ComputerMeta'
 import { ComputerPartModel } from '../../../models/ComputerPart'
 import { connectDb } from '../../../utils/db'
+import { facebookItemForFicha } from '../../../utils/facebookItem'
 import { readComputerPreview, computerPreviewToday } from '../../../utils/computadorasPreview'
 import {
   COMPUTER_FRESH_DAYS_FALLBACK,
@@ -30,8 +31,8 @@ import type {
  * antes de tocar la base; un fallo de base es 503 con `no-store` (un 404 cacheado sacaría la ficha
  * de los navegadores); y sólo un slug bien formado que no está en el catálogo es un 404 de verdad.
  *
- * Las filas de las piezas y las parecidas son opcionales: una lectura lenta de cualquiera de las
- * dos nunca esconde el aviso. Sin las piezas, el desglose igual se dibuja con lo que trae la
+ * Las filas de las piezas, las parecidas y las fotos copiadas de Facebook son opcionales: una
+ * lectura lenta de cualquiera nunca esconde el aviso. Sin las piezas, el desglose igual se dibuja con lo que trae la
  * valuación del propio aviso (precio nuevo y usado de cada una); lo que se pierde es la oferta más
  * barata enlazada.
  */
@@ -104,7 +105,7 @@ export default defineEventHandler(async (event): Promise<ComputerAvisoResponse> 
   const subject = computer
   const floor = computerFreshFloor(new Date().toISOString().slice(0, 10), freshDays)
   const partSlugs = computerAvisoPartSlugs(subject)
-  const [partRows, similarRows] = await Promise.all([
+  const [partRows, similarRows, facebook] = await Promise.all([
     partSlugs.length
       ? ComputerPartModel.find({ slug: { $in: partSlugs } })
           .select(COMPUTER_PART_PROJECTION)
@@ -118,6 +119,7 @@ export default defineEventHandler(async (event): Promise<ComputerAvisoResponse> 
       .maxTimeMS(3_000)
       .lean()
       .catch(() => []),
+    facebookItemForFicha(subject.url),
   ])
 
   setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=120')
@@ -128,6 +130,7 @@ export default defineEventHandler(async (event): Promise<ComputerAvisoResponse> 
       subject,
       (similarRows ?? []) as unknown as ComputerPublicListing[]
     ),
+    facebook,
     generatedAt,
     usdUyu,
   }

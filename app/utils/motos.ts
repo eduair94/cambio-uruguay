@@ -19,6 +19,7 @@
 //     cotización de la corrida, y por eso el FILTRO y el ORDEN de precio van en dólares mientras
 //     que la CIFRA que se lee es la del aviso — el mismo reparto de `/autos-usados-uruguay`.
 
+import type { FacebookItemView } from './facebookItem'
 import { dateLocale } from './format'
 import type { PriceHistorySeries } from './priceHistory'
 import type {
@@ -994,6 +995,8 @@ export interface MotoAvisoResponse {
   similar: MotoPublicListing[]
   /** Cómo cambió el precio de ESTE aviso desde que lo medimos. */
   priceHistory: PriceHistorySeries | null
+  /** Lo leído de su ficha si es un aviso de Facebook (docs/app/FB_FOTOS.md); null en otro caso. */
+  facebook?: FacebookItemView | null
   generatedAt: string
 }
 

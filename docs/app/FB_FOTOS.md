@@ -145,6 +145,14 @@ La vista rápida pide `/api/facebook/aviso/<id>` cuando el aviso es de Facebook 
 
 Mientras el aviso no se leyó, la vista rápida muestra lo que trae la tarjeta, y el pedido pone el aviso primero en la cola de la corrida siguiente.
 
+### Las fichas de autos, motos y computadoras
+
+Desde el 24/12/2026 las fotos copiadas viajan con el aviso: `/api/cars/ficha/<key>`, `/api/motos/aviso/<key>` y `/api/computadoras/aviso/<slug>` traen `facebook` (`facebookItemForFicha`, `app/server/utils/facebookItem.ts`: una lectura más por el índice `id`, en paralelo con las otras opcionales, 1,5 s como mucho) y la página se lo pasa a `useFacebookItem`. La galería sale entera en el HTML. Antes las pedía el navegador después de hidratar, y la tira de miniaturas empujaba el resto de la ficha al llegar.
+
+- Un aviso **leído** no se vuelve a pedir desde el navegador.
+- Uno **sin leer** (`pending`), o una lectura que falló o tardó (`null`), se pide como siempre: ese pedido, y no la lectura del servidor, es el que lo pone primero en la cola, así un crawler que recorre fichas no la llena.
+- La ficha de alquiler NO cambió: ver «Alquileres».
+
 ### Lo que el texto dice y la tarjeta no
 
 Desde el 7/12/2026 la vista rápida lee la descripción contra el precio de la tarjeta (`cardPrice` del modelo, `app/utils/sellerText.ts`) y CITA al vendedor en un aviso debajo del precio (arriba hasta el 22/12/2026: llega después de abrir y en el teléfono empujaba el precio fuera de la pantalla):
@@ -168,6 +176,6 @@ Desde el 10/12/2026. Hasta ese día la vista rápida de `/alquileres-uruguay` no
 
 - **La fuente** (`classes/fbphotos/sources.ts`): `rentallistings` guarda propiedades y los avisos van en `offers[]`, así que la fuente lleva `offers: true`. Cada oferta de Facebook es un aviso, vigente por su propio `lastSeen` durante 10 días (`RENTAL_STALE_DAYS`, lo que el directorio sigue mostrando); una propiedad puede traer también un aviso de InfoCasas, o uno de Facebook que la cosecha dejó de ver hace semanas, y ésos no cuentan. La consulta filtra además por el `lastSeen` de la propiedad (nunca más viejo que el de su oferta más nueva) para usar el índice `lastSeen_-1_priceUyu_1`: medido el 10/12, 21.745 avisos en 0,85 s, contra un COLLSCAN de las 91.000 propiedades.
 - **Las vistas**: `withFacebookPhotos` (`app/utils/facebookItem.ts`) pone las copiadas de cada aviso de Facebook en el lugar de su recorte, con la regla de `facebookGallery` (sólo si hay al menos tantas), y las de un aviso cuya foto de tarjeta ya venció las agrega al final, porque las copiadas no vencen. La usan `components/rentals/PropertyGallery.vue` (la grilla y el visor de la ficha) y `components/rentals/QuickView.vue`, con `useFacebookItems`, que pide la ficha de cada aviso de Marketplace de la propiedad. Pedirlas es lo que pone el aviso en el carril 2.
-- **El HTML de la ficha no cambia**: las fotos las pide el navegador después de hidratar, igual que las de autos. La ficha está dentro de ventanas de medición (`docs/seo/experiments.json`), y un cambio del HTML las ensuciaría.
+- **El HTML de la ficha no cambia**: las fotos las pide el navegador después de hidratar (las de autos, motos y computadoras viajan con el aviso desde el 24/12/2026). La ficha está dentro de ventanas de medición (`docs/seo/experiments.json`), y un cambio del HTML las ensuciaría.
 - **No se escriben en `rentallistings`**: el registro de `fbitemphotos` es la única copia, así que la poda de fotos (14 días fuera de toda lista) no deja enlaces rotos en ninguna ficha.
 - El carrusel de la tarjeta de la lista sigue con el recorte: el lugar es de ~170 px de alto, y una foto copiada pesa 60–200 KB contra ~15 KB.

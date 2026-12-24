@@ -2,6 +2,7 @@ import { MotoCatalogModel } from '../../../models/MotoCatalog'
 import { MotoCatalogMetaModel } from '../../../models/MotoCatalogMeta'
 import { MotoMarketSnapshotModel } from '../../../models/MotoMarketSnapshot'
 import { connectDb } from '../../../utils/db'
+import { facebookItemForFicha } from '../../../utils/facebookItem'
 import { motoHistory } from '../../../utils/priceHistory'
 import {
   MOTO_FRESH_DAYS_FALLBACK,
@@ -30,8 +31,8 @@ const MOTO_SIMILAR = 8
  * cacheado sacaría la ficha del índice de los navegadores); y sólo una clave bien formada que no
  * está en el catálogo es un 404 de verdad.
  *
- * La ficha del modelo, las parecidas y la historia de precio son opcionales: una lectura lenta de
- * cualquiera de ellas nunca esconde el aviso.
+ * La ficha del modelo, las parecidas, la historia de precio y las fotos copiadas de Facebook son
+ * opcionales: una lectura lenta de cualquiera de ellas nunca esconde el aviso.
  */
 export default defineEventHandler(async (event): Promise<MotoAvisoResponse> => {
   const key = String(getRouterParam(event, 'key') || '')
@@ -71,7 +72,7 @@ export default defineEventHandler(async (event): Promise<MotoAvisoResponse> => {
   const today = new Date().toISOString().slice(0, 10)
   const floor = motoFreshFloor(today, freshDays)
   const subject = moto
-  const [modelDoc, similarRows, priceHistory] = await Promise.all([
+  const [modelDoc, similarRows, priceHistory, facebook] = await Promise.all([
     MotoMarketSnapshotModel.findOne({ key: motoFichaSlug(subject) })
       .select({ _id: 0, key: 1, generatedAt: 1, snapshot: 1 })
       .maxTimeMS(3_000)
@@ -90,6 +91,7 @@ export default defineEventHandler(async (event): Promise<MotoAvisoResponse> => {
       .lean()
       .catch(() => []),
     motoHistory(key).catch(() => null),
+    facebookItemForFicha(subject.permalink),
   ])
   const model = (modelDoc as unknown as MotoPublicModelDoc | null)?.snapshot ?? null
   const similar = ((similarRows ?? []) as unknown as MotoPublicListing[])
@@ -109,6 +111,7 @@ export default defineEventHandler(async (event): Promise<MotoAvisoResponse> => {
     yearBand: model?.years?.find(band => band.year === subject.year) ?? null,
     similar,
     priceHistory,
+    facebook,
     generatedAt,
   }
 })

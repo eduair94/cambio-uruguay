@@ -31,6 +31,7 @@ import {
   CAR_PARTS_EASE_LABELS,
 } from './carParts'
 import { CAR_SIZES, CAR_SIZE_LABELS } from './carSize'
+import type { FacebookItemView } from './facebookItem'
 import type {
   PublicCarBody,
   PublicCarBodyType,
@@ -446,6 +447,8 @@ export interface CarDetailResponse {
   modelInfo: PublicCarModelInfo | null
   /** Campañas de retiro y service del modelo (currency-autos-care). */
   care?: PublicCarCare | null
+  /** Lo leído de su ficha si es un aviso de Facebook (docs/app/FB_FOTOS.md); null en otro caso. */
+  facebook?: FacebookItemView | null
 }
 
 export interface CarMarketResponse {

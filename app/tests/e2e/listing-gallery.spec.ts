@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { PublicCarListing } from '../../utils/carsPublic'
+import type { FacebookItemView } from '../../utils/facebookItem'
 
 // The photo gallery of a listing page (components/directory/Gallery.vue), on the car page: one
 // photo at a time, whole (contain) on a dark stage, a strip of thumbnails that scrolls sideways
@@ -71,7 +72,11 @@ function svg(n: number): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="hsl(${hue} 32% 46%)"/><rect y="${height * 0.62}" width="${width}" height="${height * 0.38}" fill="hsl(${hue} 22% 30%)"/><text x="50%" y="46%" font-family="sans-serif" font-size="${height / 6}" fill="#fff" text-anchor="middle">${n}</text></svg>`
 }
 
-async function openCar(page: Page, theme: 'light' | 'dark') {
+async function openCar(
+  page: Page,
+  theme: 'light' | 'dark',
+  advert: { car?: Partial<PublicCarListing>; facebook?: FacebookItemView } = {}
+) {
   const domain = new URL(test.info().project.use.baseURL || 'http://localhost:3311').hostname
   await page.context().addCookies([
     { name: 'lang', value: 'es', domain, path: '/' },
@@ -87,7 +92,8 @@ async function openCar(page: Page, theme: 'light' | 'dark') {
     route =>
       route.fulfill({
         json: {
-          car,
+          car: { ...car, ...advert.car },
+          facebook: advert.facebook ?? null,
           cohort: null,
           market: null,
           similar: [],
@@ -288,3 +294,50 @@ for (const theme of ['light', 'dark'] as const) {
       })
   })
 }
+
+test('a Facebook advert opens with every copied photo: nothing is asked and nothing moves', async ({
+  page,
+}) => {
+  const id = '1883127002865431'
+  const copied = Array.from({ length: 6 }, (_, index) => ({
+    url: `https://fotos.cambio-uruguay.com/fb/${id}/${String(index + 1).repeat(16)}.jpg`,
+    width: 960,
+    height: 720,
+  }))
+  const asked: string[] = []
+  page.on('request', request => {
+    if (request.url().includes('/api/facebook/aviso/')) asked.push(request.url())
+  })
+  await page.route('https://fotos.cambio-uruguay.com/fb/**', route =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: svg(Number(route.request().url().split('/').at(-1)?.charAt(0))),
+    })
+  )
+  await page.setViewportSize({ width: 390, height: 844 })
+  const gallery = await openCar(page, 'light', {
+    car: {
+      permalink: `https://www.facebook.com/marketplace/item/${id}/`,
+      picture: photo(1),
+      pictureCount: 1,
+      pictures: undefined,
+    },
+    facebook: {
+      status: 'ok',
+      state: null,
+      photos: copied,
+      description: null,
+      condition: null,
+      brand: null,
+      readAt: '2026-12-20T12:00:00.000Z',
+    },
+  })
+  // Read at once, without waiting: the strip is part of the first paint, not something that arrives.
+  expect(await gallery.locator('.dir-gallery__thumb').count()).toBe(copied.length)
+  await expect(gallery.locator('.dir-gallery__counter')).toHaveText(`Foto 1 de ${copied.length}`)
+  const height = await gallery.evaluate(node => node.getBoundingClientRect().height)
+  await page.waitForTimeout(1500)
+  expect(await gallery.evaluate(node => node.getBoundingClientRect().height)).toBe(height)
+  expect(asked).toEqual([])
+  await shot(page, 'car-facebook-phone')
+})

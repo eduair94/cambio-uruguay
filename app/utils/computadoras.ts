@@ -23,7 +23,7 @@
 //     publicó, y al lado lo comparable (`priceUsd`, convertido por el job con la cotización de la
 //     corrida). El filtro y el orden de precio van en dólares por eso, igual que autos y motos.
 
-import { facebookPhotoUrl } from './facebookItem'
+import { facebookPhotoUrl, type FacebookItemView } from './facebookItem'
 import { dateLocale } from './format'
 import type {
   ComputerPublicBasis,
@@ -1533,6 +1533,8 @@ export interface ComputerAvisoResponse {
   parts: ComputerPublicPart[]
   /** Otras del mismo tipo y la misma familia de procesador, las de precio más parecido primero. */
   similar: ComputerPublicListing[]
+  /** Lo leído de su ficha si es un aviso de Facebook (docs/app/FB_FOTOS.md); null en otro caso. */
+  facebook?: FacebookItemView | null
   generatedAt: string
   usdUyu: number
 }

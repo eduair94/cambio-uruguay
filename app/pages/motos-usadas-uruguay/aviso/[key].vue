@@ -317,10 +317,12 @@ if (import.meta.server && (error.value || !data.value)) {
 // adentro de setup convierte el 404 en un 500 (medido en autos el 22/9/2026).
 const moto = computed(() => data.value?.moto ?? null)
 // Un aviso de Facebook trae en la tarjeta UNA foto de 261 px: las copiadas de su ficha (960 px,
-// todas) la reemplazan apenas el job las leyó, y pedirlas lo pone en la cola (docs/app/FB_FOTOS.md).
+// todas) la reemplazan y viajan con el aviso, así la galería sale entera en el HTML. Uno sin leer se
+// pide desde el navegador, que es lo que lo pone en la cola (docs/app/FB_FOTOS.md).
 const facebook = useFacebookItem(
   () => moto.value?.permalink,
-  () => true
+  () => true,
+  () => data.value?.facebook
 )
 const gallery = computed(() => {
   const own = moto.value?.pictures ?? []
