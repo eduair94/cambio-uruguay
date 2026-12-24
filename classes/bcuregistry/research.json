@@ -27,6 +27,23 @@
       "checkedAt": "2026-12-11",
       "notes": "Google Maps (11/12/2026) la muestra abierta como «Redpagos y Cambio Central» en 25 de Mayo 559, Minas. La web sólo responde por http y su página de cotizaciones embebe un servicio externo que no contesta; en Facebook no se vio pizarra."
     },
+    "2369": {
+      "brand": "Cambio Young",
+      "website": "https://youngencambio.com/",
+      "ratesSource": "web",
+      "ratesUrl": "https://youngencambio.com/",
+      "status": "operating",
+      "checkedAt": "2026-12-24",
+      "notes": "Publica su pizarra en la web (origen `cambio_young`). Su único local figuraba en el mapa en la ciudad de Rivera, a 276 km: Google Maps (24/12/2026) lo muestra abierto en Gral. Artigas 3430, Young, la misma dirección que lista el BCU.",
+      "pins": {
+        "1": {
+          "lat": -32.7007868,
+          "lng": -57.6331095,
+          "source": "https://www.google.com/maps/place/Redpagos+Young+en+Cambio/@-32.7007868,-57.6331095,17z",
+          "checkedAt": "2026-12-24"
+        }
+      }
+    },
     "2370": {
       "brand": "Cambio Aguerrebere",
       "website": "https://cambioaguerrebere.com/",
@@ -179,6 +196,23 @@
       "checkedAt": "2026-12-12",
       "notes": "Google Maps (12/12/2026) la muestra abierta en 25 de Mayo 560, San José de Mayo, con el teléfono que declara el BCU. La web lista servicios y dos locales, sin pizarra.",
       "googleMaps": "https://www.google.com/maps/place/Cambio+San+Jos%C3%A9/@-34.3391973,-56.7131739,17z"
+    },
+    "2496": {
+      "brand": "Tradelix",
+      "website": "https://www.tradelix.com.uy/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.tradelix.com.uy/",
+      "status": "operating",
+      "checkedAt": "2026-12-24",
+      "notes": "Publica su pizarra en la web (origen `tradelix`). Casa Central en Av. Giannattasio: el BCU y Google Maps dicen km 21,500 y su web km 21,700 esq. Becú, los tres con el teléfono 2682 4509. Google Maps (24/12/2026) la muestra abierta como «Redpagos Ciudad de la Costa Casa Cambiaria».",
+      "pins": {
+        "1": {
+          "lat": -34.835187,
+          "lng": -55.98182,
+          "source": "https://www.google.com/maps/place/Redpagos+Ciudad+de+la+Costa+Casa+Cambiaria/@-34.835187,-55.98182,17z",
+          "checkedAt": "2026-12-24"
+        }
+      }
     },
     "2501": {
       "brand": "Cambio del Litoral",
