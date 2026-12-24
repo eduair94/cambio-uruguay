@@ -177,6 +177,10 @@ const bill = computed(() => {
 .pc-import__use {
   justify-self: start;
 }
+.pc-import__items {
+  display: grid;
+  gap: var(--cu-space-3);
+}
 .pc-import__item {
   display: grid;
   overflow-wrap: anywhere;

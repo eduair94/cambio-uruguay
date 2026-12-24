@@ -94,7 +94,7 @@ async function hide() {
   inset: auto 0 0;
   display: flex;
   flex-direction: column;
-  height: 72dvh;
+  height: 64dvh;
   border-top: 1px solid var(--cu-panel-stroke);
   border-radius: 16px 16px 0 0;
   background: rgb(var(--v-theme-surface));

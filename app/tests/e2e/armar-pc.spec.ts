@@ -321,7 +321,16 @@ for (const [width, height, theme] of [
     expect(frame.x + frame.width).toBeLessThanOrEqual(width)
     expect(frame.y + frame.height).toBeLessThanOrEqual(height)
     await expectNoSideScroll(page)
-    if (width >= 960) await page.getByTestId('pc-tower').scrollIntoViewIfNeeded()
+    // What it changed is seen in the tower, which the page brings into view above the panel.
+    const tower = page.getByTestId('pc-tower')
+    await expect(tower).toHaveAttribute('data-ready', 'true', { timeout: 30_000 })
+    await expect
+      .poll(async () => {
+        const drawing = (await tower.boundingBox())!
+        const free = width >= 960 ? height : (await panel.boundingBox())!.y
+        return drawing.y >= 0 && drawing.y + drawing.height <= free
+      })
+      .toBe(true)
     await shot(page, `asistente-respuesta-${width}-${theme}`)
     // Closing keeps the conversation, and gives the focus back to the button that opened it.
     await page.keyboard.press('Escape')

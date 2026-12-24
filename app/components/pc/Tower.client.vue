@@ -74,6 +74,7 @@
 import { useTheme } from 'vuetify'
 import { computerUsd } from '~/utils/computadoras'
 import { PC_ROLES, PC_ROLE_ICON, PC_ROLE_LABEL, type PcRole, type PcSlots } from '~/utils/pcBuilder'
+import { scrollMotion } from '~/utils/motionPresets'
 import { pcTowerPieces } from '~/utils/pcTower'
 import type { PcTowerScene } from '~/utils/pcTower/scene'
 
@@ -140,6 +141,10 @@ onMounted(() => {
   )
   near.observe(stage.value!)
 })
+/** Lleva la torre a la vista, para mostrar un cambio que no hizo el lector con sus controles. */
+const reveal = () => stage.value?.scrollIntoView({ block: 'start', behavior: scrollMotion() })
+defineExpose({ reveal })
+
 watch(pieces, next => tower.value?.set(next))
 watch(current, role => tower.value?.select(role))
 watch(apart, on => tower.value?.spread(on))
@@ -165,7 +170,8 @@ onBeforeUnmount(() => {
   position: relative;
   display: grid;
   place-items: center;
-  height: 340px;
+  height: var(--pc-tower-height, 340px);
+  scroll-margin-top: calc(var(--cu-header-offset) + var(--cu-space-3));
 }
 .pc-tower__stage :deep(canvas) {
   position: absolute;

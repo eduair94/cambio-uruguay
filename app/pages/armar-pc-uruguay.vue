@@ -149,6 +149,7 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
           </p>
           <div class="pcb-bench">
             <PcTower
+              ref="tower"
               v-model:current="marked"
               class="pcb-tower"
               :slots="slots"
@@ -416,6 +417,7 @@ function bring(traer: PcRole[]) {
 }
 /** La pieza marcada en la torre. */
 const marked = ref<PcRole | null>(null)
+const tower = ref<{ reveal: () => void } | null>(null)
 
 // ── El asistente: elige piezas con los mismos pasos, escribiendo la dirección ──
 const assistantOpen = ref(false)
@@ -429,6 +431,8 @@ const workspace = pcAssistantWorkspace({
     track('pc_builder_change', { content_path: PC_BUILDER_PATH, action: 'ia' })
     await go(next)
     marked.value = changed
+    await nextTick()
+    tower.value?.reveal()
   },
 })
 watch(assistantOpen, open => {
@@ -626,7 +630,14 @@ const shareUrl = computed(() => {
     transition: top var(--cu-header-motion);
   }
 }
-/* Con el asistente abierto, la página le deja su lugar: la torre y las piezas quedan a la vista. */
+/* Con el asistente abierto, la página le deja su lugar: la torre y las piezas quedan a la vista. En
+   el teléfono la torre entra entera en la franja que deja libre el panel (36dvh), también con la
+   barra del sitio a la vista. */
+@media (max-width: 959.98px) {
+  .pcb--beside {
+    --pc-tower-height: calc(36dvh - 84px);
+  }
+}
 @media (min-width: 1280px) {
   .pcb--beside {
     width: calc(100% - 432px);
