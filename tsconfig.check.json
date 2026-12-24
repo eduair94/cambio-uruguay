@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.production.json",
+  "exclude": [
+    "**/node_modules",
+    "app",
+    "dist",
+    "mcp",
+    "bots",
+    "tiktok-mcp",
+    "scripts/oneoff",
+    ".claude",
+    ".wt-*",
+    ".scratch",
+    ".sdd-*"
+  ]
+}
