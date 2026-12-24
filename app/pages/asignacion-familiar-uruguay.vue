@@ -20,6 +20,14 @@
         califique en los dos la opción no es neutra. Quién califica lo resuelve BPS, pero la puerta
         a pedirlo está abierta todo el tiempo.
       </KeyNote>
+
+      <KeyNote class="mt-4" icon="mdi-calendar-star" label="Qué cambia en 2027">
+        Por los embarazos y los hijos nacidos desde 2025 empieza la
+        <NuxtLink :to="localePath('/uruguay-abraza-asignacion-unificada')"
+          >asignación unificada Uruguay Abraza</NuxtLink
+        >, que paga de $ 3.300 a $ 10.000 por mes. Los nacidos hasta 2024 siguen con las dos de esta
+        página, y desde febrero de 2027 la contributiva también se cobra todos los meses.
+      </KeyNote>
     </header>
 
     <!-- Comparación -->

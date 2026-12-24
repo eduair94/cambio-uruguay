@@ -124,6 +124,14 @@
       </div>
     </section>
 
+    <p class="text-body-1 mb-6" style="max-width: 68ch">
+      Desde febrero de 2027 todas las asignaciones familiares se pagan todos los meses, y empieza la
+      <NuxtLink :to="localePath('/uruguay-abraza-asignacion-unificada')"
+        >asignación unificada Uruguay Abraza</NuxtLink
+      >
+      para los embarazos y los nacidos desde 2025.
+    </p>
+
     <!-- El SMS, que es la vía más rápida -->
     <h2 class="cu-block-title mb-2">Averiguá tu fecha por SMS</h2>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">

@@ -83,6 +83,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { nonNegative } from '~/utils/calculators'
 import { formatUSD, formatUYU } from '~/utils/format'
 
 const localePath = useLocalePath()
@@ -93,7 +94,9 @@ const extras = ref(500)
 const { bestSell } = useExchangeRates()
 const rate = computed(() => bestSell('USD'))
 
-const totalUsd = computed(() => (days.value || 0) * (dailySpend.value || 0) + (extras.value || 0))
+const totalUsd = computed(
+  () => nonNegative(days.value) * nonNegative(dailySpend.value) + nonNegative(extras.value)
+)
 const totalUyu = computed(() => (rate.value ? totalUsd.value * rate.value : null))
 
 const faq = [

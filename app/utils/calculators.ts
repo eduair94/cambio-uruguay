@@ -17,6 +17,11 @@ export function round(value: number, decimals = 2): number {
   return Math.round((value + Number.EPSILON) * f) / f
 }
 
+/** Lo que se cargó en un campo: vacío, letras o negativo valen 0. */
+export function nonNegative(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(value, 0) : 0
+}
+
 /** Clamp `value` into the inclusive `[min, max]` range. */
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)

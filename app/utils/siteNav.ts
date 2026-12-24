@@ -3792,26 +3792,6 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
-        // Elección del 22/11/2026: «elecciones bps 2026 son obligatorias» y «multa por no votar»
-        // eran breakout en Trends (2026-09-15); el sitio tiene la UR viva y da la multa en pesos.
-        to: '/elecciones-bps-2026',
-        labelKey: 'nav.eleccionesBps',
-        icon: 'mdi-vote',
-        priority: 0.7,
-        changefreq: 'weekly',
-        fresh: true,
-        keywords: [
-          'elecciones bps',
-          'elecciones bps 2026',
-          'elecciones bps obligatorias',
-          'multa por no votar bps',
-          'elecciones bps circuitos',
-          'padron elecciones bps',
-          'quienes votan elecciones bps',
-          'justificar no voto bps',
-        ],
-      },
-      {
         // Trending Now 10/9/2026: 10.000+ búsquedas el día que la prensa publicó el valor 2026
         // ($ 17.591). Valor base, quién lo cobra y cómo se descuenta el 33 %.
         to: '/suplemento-solidario-bps',
@@ -3969,6 +3949,28 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'hasta cuando se paga el fondo de solidaridad',
           'fondo de solidaridad utec utu',
           'exoneracion fondo de solidaridad',
+        ],
+      },
+      {
+        to: '/uruguay-abraza-asignacion-unificada',
+        labelKey: 'nav.unifiedAllowance',
+        icon: 'mdi-hand-heart-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'uruguay abraza',
+          'asignacion unificada',
+          'asignacion familiar unificada',
+          'asignacion unica infancia',
+          'asignacion familiar 2027',
+          'nueva asignacion familiar bps',
+          'tarjeta uruguay abraza',
+          'tarjeta mides',
+          'tarjeta uruguay social',
+          'tus mides',
+          'saldo tarjeta mides',
+          'bono crianza',
+          'ley 20531',
         ],
       },
     ],
@@ -5203,6 +5205,26 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'ley 16017 voto obligatorio',
           'pagar multa corte electoral',
           'constancia de voto para tramites',
+        ],
+      },
+      {
+        // Elección del 22/11/2026: «elecciones bps 2026 son obligatorias» y «multa por no votar»
+        // eran breakout en Trends (2026-09-15); el sitio tiene la UR viva y da la multa en pesos.
+        to: '/elecciones-bps-2026',
+        labelKey: 'nav.eleccionesBps',
+        icon: 'mdi-vote',
+        priority: 0.7,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'elecciones bps',
+          'elecciones bps 2026',
+          'elecciones bps obligatorias',
+          'multa por no votar bps',
+          'elecciones bps circuitos',
+          'padron elecciones bps',
+          'quienes votan elecciones bps',
+          'justificar no voto bps',
         ],
       },
       {

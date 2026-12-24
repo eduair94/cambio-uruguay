@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   addIva,
@@ -7,6 +9,7 @@ import {
   computeSpread,
   irpfBracketsUyu,
   loanPayment,
+  nonNegative,
   progressiveTax,
   removeIva,
   round,
@@ -20,6 +23,29 @@ describe('round', () => {
     expect(round(Number.NaN)).toBe(0)
     expect(round(Infinity)).toBe(0)
   })
+})
+
+describe('nonNegative', () => {
+  it('un campo vacío, con letras o negativo vale 0', () => {
+    expect(nonNegative(-7)).toBe(0)
+    expect(nonNegative('')).toBe(0)
+    expect(nonNegative(Number.NaN)).toBe(0)
+    expect(nonNegative(Infinity)).toBe(0)
+    expect(nonNegative(2.5)).toBe(2.5)
+  })
+
+  it.each(['prestamo', 'plazo-fijo', 'propinas', 'presupuesto-viaje'])(
+    'la calculadora de %s no usa un campo sin limpiarlo',
+    name => {
+      const page = readFileSync(
+        join(__dirname, `../../pages/herramientas/calculadora-${name}.vue`),
+        'utf8'
+      )
+      expect(page).not.toMatch(
+        /\b(principal|ratePct|months|bill|tipPct|days|dailySpend|extras)(\.value)? \|\| 0/
+      )
+    }
+  )
 })
 
 describe('IVA', () => {

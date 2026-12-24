@@ -87,7 +87,7 @@
     <VCard variant="flat" class="lenders-panel tool-info-box mt-6 pa-4 pa-sm-5">
       <h2 class="cu-block-title lenders-title">Tu cuota con cada prestamista</h2>
       <p class="lenders-intro">
-        Para <strong>{{ pesos(principal || 0) }}</strong> en
+        Para <strong>{{ pesos(nonNegative(principal)) }}</strong> en
         <strong>{{ monthsCount }} {{ monthsCount === 1 ? 'cuota' : 'cuotas' }}</strong
         >, con la tasa efectiva anual que publica cada uno, de menor a mayor costo total. Si publica
         un rango, van las dos cuentas: la del piso y la del techo. Cuál te toca lo decide tu perfil,
@@ -133,7 +133,7 @@
         </tbody>
       </VTable>
       <p v-else class="lenders-note">
-        Ningún prestamista del tablero publica una tasa para {{ pesos(principal || 0) }} en
+        Ningún prestamista del tablero publica una tasa para {{ pesos(nonNegative(principal)) }} en
         {{ monthsCount }} cuotas. Abajo, por qué.
       </p>
 
@@ -215,6 +215,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { nonNegative } from '~/utils/calculators'
 import { formatNumber, siteTimeZone } from '~/utils/format'
 import {
   compareLenders,
@@ -252,12 +253,12 @@ const ivaPct = formatNumber(IVA_BASIC_RATE * 100, 0)
 
 const r = computed(() =>
   frenchInstallment(
-    principal.value || 0,
-    monthlyRate(ratePct.value || 0, rateKind.value, withIva.value),
-    months.value || 0
+    nonNegative(principal.value),
+    monthlyRate(nonNegative(ratePct.value), rateKind.value, withIva.value),
+    nonNegative(months.value)
   )
 )
-const monthsCount = computed(() => Math.max(Math.floor(months.value || 0), 0))
+const monthsCount = computed(() => Math.floor(nonNegative(months.value)))
 
 // Las tasas del tablero de /mejores-prestamos-uruguay, con el parche semanal encima. La ruta
 // devuelve null si falta la fila o Mongo no contesta, y entonces queda el catálogo semilla.
@@ -269,7 +270,7 @@ const lenders = computed<LenderEntity[]>(() =>
   mergeLenderFacts(LENDER_TIERLIST, snapshot.value?.patches)
 )
 const comparison = computed(() =>
-  compareLenders(lenders.value, principal.value || 0, months.value || 0)
+  compareLenders(lenders.value, nonNegative(principal.value), nonNegative(months.value))
 )
 
 function longDate(iso: string): string {
