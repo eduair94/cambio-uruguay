@@ -1,6 +1,7 @@
 import type { PipelineStage } from 'mongoose'
 import { RentalListingModel } from '../models/RentalListing'
 import { PropertySaleCatalogModel } from '../models/PropertySaleCatalog'
+import { AgencyDirectorySnapshotModel } from '../models/AgencyDirectorySnapshot'
 import { connectDb } from './db'
 import { RENTAL_STALE_DAYS, rentalPublicStages } from '../../utils/rentals'
 import { propertySalesVisibleFilter } from '../../utils/propertySalesQuery'
@@ -250,7 +251,39 @@ export async function loadAgencyProfileContact(agency: Agency): Promise<PublicCo
  */
 const AGENCY_DIRECTORY_FRESH_MS = 15 * 60_000
 const AGENCY_DIRECTORY_STALE_MS = 6 * 3_600_000
+/** Bump when `AgencySummary` changes shape: a new release must not serve the previous one's rows. */
+const AGENCY_SNAPSHOT_KEY = 'uy:v1'
+let restoring: Promise<void> | undefined
+/**
+ * Every deploy empties the memory above, and the first crawler on an agency page then waited for
+ * the full scan on a busy disk: Sentry CAMBIO-URUGUAY-BACKEND-C, 2026-12-24, a 503 at its 20 s cap
+ * within a minute of each deploy, dragging down the reads next to it. The last directory built is
+ * kept in Mongo and a new process starts from it, under the same age limits. Tried once per
+ * process: without a usable copy the caller builds the directory as before.
+ */
+function restoreAgencyDirectory(): Promise<void> {
+  restoring ??= (async () => {
+    await connectDb()
+    const saved = await AgencyDirectorySnapshotModel.findOne({ key: AGENCY_SNAPSHOT_KEY })
+      .maxTimeMS(3000)
+      .lean()
+    if (!cache && saved?.rows?.length) cache = { at: saved.builtAt.getTime(), rows: saved.rows }
+  })().catch(error => {
+    console.warn('[agencies] saved directory not read', error)
+  })
+  return restoring
+}
+async function saveAgencyDirectory(at: number, rows: AgencySummary[]): Promise<void> {
+  // The local .env points at the production database: only a deployed app writes there.
+  if (import.meta.dev || !rows.length) return
+  await AgencyDirectorySnapshotModel.updateOne(
+    { key: AGENCY_SNAPSHOT_KEY },
+    { $set: { builtAt: new Date(at), rows } },
+    { upsert: true, maxTimeMS: 10000 }
+  )
+}
 export async function loadAgencyDirectory(): Promise<AgencySummary[]> {
+  if (!cache) await restoreAgencyDirectory()
   const now = Date.now()
   if (cache && now - cache.at < AGENCY_DIRECTORY_FRESH_MS) return cache.rows
   const refresh = pending ?? refreshAgencyDirectory(now)
@@ -277,6 +310,10 @@ function refreshAgencyDirectory(now: number): Promise<AgencySummary[]> {
       throw new Error('Agency catalogue exceeds bounded projection')
     const rows = buildAgencyDirectory(parts.flat() as AgencyAggregateRow[], now)
     cache = { at: now, rows }
+    // Nobody waits for the copy, and failing to save it only costs the next process a rebuild.
+    saveAgencyDirectory(now, rows).catch(error => {
+      console.warn('[agencies] directory not saved', error)
+    })
     return rows
   })().finally(() => {
     pending = undefined
