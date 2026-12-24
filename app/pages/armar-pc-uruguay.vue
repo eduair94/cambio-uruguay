@@ -392,7 +392,7 @@ const stats = computed(() => {
         : 'Falta una pieza para calcularlo',
     },
     {
-      label: left >= 0 ? 'Te sobra' : 'Te pasás',
+      label: left >= 0 ? 'Te quedan' : 'Te faltan',
       value: computerUsd(Math.abs(left)),
       note: `de un presupuesto de ${computerUsd(query.value.presupuesto)}`,
     },
