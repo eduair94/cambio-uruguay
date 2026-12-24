@@ -18,6 +18,7 @@
     "prex": "ts-node scripts/oneoff/prex.ts",
     "backfill_offer_listing_ids": "ts-node scripts/oneoff/backfill_offer_listing_ids.ts",
     "movilidad_prune_listings": "ts-node scripts/oneoff/movilidad_prune_listings.ts",
+    "ine_rent_barrios": "ts-node scripts/oneoff/ine_rent_barrios.ts",
     "mp_promos": "ts-node scripts/oneoff/mp_promos.ts",
     "apps_uy_upsert": "ts-node scripts/oneoff/apps_uy_upsert.ts",
     "bbva": "ts-node scripts/oneoff/bbva.ts",

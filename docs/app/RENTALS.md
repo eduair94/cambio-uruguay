@@ -2,6 +2,21 @@
 
 Orden por defecto desde el 23/12/2026: «Mejor oportunidad», en [MEJOR_OPORTUNIDAD.md](MEJOR_OPORTUNIDAD.md).
 
+## Lo que se firma por barrio, según el INE — 23 de diciembre de 2026
+
+`/alquiler/montevideo/<barrio>` mostraba sólo lo que se pide. Ahora suma el promedio de los
+contratos que empezaron en los últimos doce meses (INE, Indicadores de Actividad Inmobiliaria),
+contra el promedio de la ciudad y contra un año antes.
+
+- **Datos:** `app/utils/ineBarrioRentsData.json`, que escribe `npm run ine_rent_barrios` desde dos
+  planillas del INE (`BarriosAMPromedio.xlsx` y `BarriosAMCantidad.xlsx`). El script no escribe si
+  las filas no suman el total, si un promedio se sale de escala o si faltan barrios. Se corre a
+  mano cuando el INE agrega un mes; la página dice el período.
+- **Barrio → zona del INE:** `app/utils/ineBarrioRents.ts`. El INE junta barrios («Parque Batlle y
+  Villa Dolores») y la página lo aclara. Colón no lleva dato porque el INE lo parte en dos zonas.
+- **No se resta de la tabla de avisos.** Una es un promedio de contratos de todos los tamaños y la
+  otra una mediana de avisos por dormitorios: «se pide X % más de lo que se firma» sería falso.
+
 ## El registro de los avisos que se van — 22 de diciembre de 2026
 
 Pedido del dueño: cuando una publicación desaparece, asumir que se alquiló y guardarlo para poder

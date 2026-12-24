@@ -3,6 +3,7 @@
 // Puro (sin Vue ni I/O) para que cada regla de copy se pruebe en vitest. Una pregunta frecuente
 // sólo existe si hay un dato que la conteste: nada de "consultá con una inmobiliaria".
 import type { FaqItem } from './faqAnswers'
+import type { IneBarrioRent } from './ineBarrioRents'
 import type { RentalBarrioCell, RentalBarrioPage as FullBarrioPage } from './rentalBarrio'
 import { rentalMoney } from './rentalPresentation'
 import type { RentalCurrency } from './rentals'
@@ -266,4 +267,54 @@ export function rentalBarrioFaq(page: RentalBarrioPage): FaqItem[] {
     link: { to: '/garantia-de-alquiler-uruguay', label: 'Garantías de alquiler' },
   })
   return items
+}
+
+/** La página del INE con las planillas de donde sale `IneBarrioRent`. */
+export const INE_RENT_SERIES_URL =
+  'https://www.gub.uy/instituto-nacional-estadistica/datos-y-estadisticas/estadisticas/series-historicas-indicadores-actividad-inmobiliaria-iai-alquileres'
+
+/** Con menos contratos que éstos en un año, unos pocos alquileres mueven el promedio. */
+const INE_FEW_CONTRACTS = 100
+
+const monthFormat = new Intl.DateTimeFormat('es-UY', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+/** "2026-10" → "octubre de 2026"; `shift` corre el mes. */
+function monthLabel(period: string, shift = 0): string {
+  const [year, month] = period.split('-').map(Number)
+  return monthFormat.format(new Date(Date.UTC(year!, month! - 1 + shift, 1)))
+}
+
+/** "18 % más que", "4 % menos que" o "lo mismo que", con la diferencia redondeada. */
+function versus(value: number, reference: number): string {
+  const percent = Math.round((value / reference - 1) * 100)
+  if (percent === 0) return 'casi lo mismo que'
+  return `${Math.abs(percent)} % ${percent > 0 ? 'más' : 'menos'} que`
+}
+
+/**
+ * Lo que se firma según el INE, al lado de lo que se pide. `lead` es el dato; `notes`, lo que hay
+ * que saber para no compararlo mal: es un promedio de todos los tamaños y la tabla de la página es
+ * una mediana de avisos por dormitorios.
+ */
+export function rentalBarrioIneCopy(
+  neighborhood: string,
+  rent: IneBarrioRent
+): { heading: string; lead: string; notes: string[] } {
+  const place = rent.grouped ? rent.zone : neighborhood
+  const notes: string[] = []
+  if (rent.grouped)
+    notes.push(`El INE publica juntos ${rent.zone}: el promedio es de toda la zona.`)
+  if (rent.contracts < INE_FEW_CONTRACTS)
+    notes.push('Son pocos contratos, así que unos pocos alquileres mueven el promedio.')
+  notes.push(
+    'No se compara directo con la tabla de avisos: el INE promedia contratos de todos los tamaños, con garantía de la Contaduría, ANDA y aseguradoras, y ubica cada uno en zonas aproximadas a los barrios.'
+  )
+  return {
+    heading: `Lo que se firma en ${neighborhood}, según el INE`,
+    lead: `Los contratos que empezaron entre ${monthLabel(rent.period, -11)} y ${monthLabel(rent.period)} en ${place} pagan ${formatUyu(rent.average)} por mes en promedio, sobre ${uyu.format(rent.contracts)} contratos. Es ${versus(rent.average, rent.montevideoAverage)} el promedio de Montevideo (${formatUyu(rent.montevideoAverage)}) y ${versus(rent.average, rent.previousAverage)} un año antes (${formatUyu(rent.previousAverage)}).`,
+    notes,
+  }
 }

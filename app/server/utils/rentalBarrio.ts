@@ -1,3 +1,4 @@
+import { ineBarrioRent, type IneBarrioRent } from '../../utils/ineBarrioRents'
 import {
   buildRentalBarrioPage,
   listRentalBarrios,
@@ -252,6 +253,8 @@ export function pickRentalBarrioListings(
 export interface RentalBarrioResponse extends Omit<RentalBarrioPage, 'spellings'> {
   listings: RentalBarrioListing[]
   directoryPath: string
+  /** Signed-contract average (INE), only for the Montevideo areas INE publishes. */
+  ineRent: IneBarrioRent | null
 }
 
 const unaccent = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '')
@@ -360,6 +363,7 @@ export async function loadRentalBarrio(
     ...publicPage,
     listings,
     directoryPath: rentalBarrioDirectoryPath(page.department, page.neighborhood),
+    ineRent: ineBarrioRent(page.department, page.neighborhood),
   }
 }
 
