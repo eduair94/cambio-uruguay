@@ -7,6 +7,7 @@ import {
   parseReplyCopies,
   replyEmail,
   replyTokenMatches,
+  wasNotSent,
 } from '../../server/utils/feedbackReply'
 import { ingestToken } from '../../server/utils/tiktokDemandIngest'
 
@@ -58,12 +59,31 @@ describe('replyEmail', () => {
     expect(mail.text).toContain('Sumen <b>Tally</b>, es uruguaya')
     expect(mail.text).toContain('14 de diciembre')
   })
+  it('does not carry the message in an answer no person read', () => {
+    const mail = replyEmail(record, OK, { quote: false })
+    expect(mail.html + mail.text).not.toContain('Sumen')
+    expect(mail.text).toContain('14 de diciembre')
+  })
   it('keeps trailing punctuation out of a link', () => {
     expect(linkify('Mirá https://cambio-uruguay.com/x.')).toEqual([
       'Mirá ',
       { text: 'https://cambio-uruguay.com/x', href: 'https://cambio-uruguay.com/x' },
       '.',
     ])
+  })
+})
+
+describe('wasNotSent', () => {
+  it.each([
+    [{ responseCode: 550, code: 'EENVELOPE' }, true],
+    [{ code: 'EAUTH' }, true],
+    [{ code: 'ESOCKET', syscall: 'connect' }, true],
+    [{ code: 'ETIMEDOUT', message: 'Connection timeout' }, true],
+    [{ code: 'ETIMEDOUT', message: 'Timeout' }, false],
+    [{ code: 'ECONNECTION', message: 'Connection closed unexpectedly' }, false],
+    [new Error('?'), false],
+  ])('%o → %s', (error, expected) => {
+    expect(wasNotSent(error)).toBe(expected)
   })
 })
 

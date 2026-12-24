@@ -14,6 +14,12 @@ export interface SiteFeedbackDoc extends FeedbackRecord {
   /** When the owner's answer went out (server/api/site-feedback-reply.post.ts), and its text. */
   repliedAt: Date | null
   replyText: string | null
+  /** What `currency-feedback-answer` did with the message (classes/feedbackanswer/types.ts). */
+  autoAnswer?: {
+    status: 'sent' | 'person' | 'retry'
+    basis: 'site' | 'web' | null
+    sources: string[]
+  } | null
   createdAt: Date
   updatedAt: Date
 }
@@ -32,6 +38,7 @@ const schema = new Schema<SiteFeedbackDoc>(
     emailed: { type: Boolean, default: false },
     repliedAt: { type: Date, default: null },
     replyText: { type: String, default: null },
+    autoAnswer: { type: Schema.Types.Mixed, default: undefined },
   },
   { timestamps: true, minimize: false, collection: 'sitefeedbacks' }
 )

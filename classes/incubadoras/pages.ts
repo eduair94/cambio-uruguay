@@ -44,20 +44,27 @@ function decode(data: Uint8Array, contentType: string): string {
   }
 }
 
-async function readText(url: string): Promise<string | null> {
+async function readText(url: string, accepts?: (finalUrl: string) => boolean): Promise<string | null> {
   try {
-    const { data, headers } = await axios.get<ArrayBuffer>(url, {
+    const { data, headers, request } = await axios.get<ArrayBuffer>(url, {
       timeout: TIMEOUT_MS,
       maxContentLength: MAX_BYTES,
       responseType: "arraybuffer",
       headers: HEADERS,
     });
+    if (accepts && !accepts(String(request?.res?.responseUrl ?? url))) return null;
     const bytes = new Uint8Array(data);
     if (String.fromCharCode(...bytes.subarray(0, 4)) === "%PDF") return await pdfText(bytes);
     return pageText(decode(bytes, String(headers["content-type"] ?? "")));
   } catch {
     return null;
   }
+}
+
+/** Una página de hoy, si después de las redirecciones sigue siendo de un sitio que se acepta. */
+export async function readPageOf(raw: string, accepts: (finalUrl: string) => boolean): Promise<string | null> {
+  const url = publicUrl(raw);
+  return url && readText(url, accepts);
 }
 
 export const readCitedPage: ReadPage = async (raw, copy) => {
