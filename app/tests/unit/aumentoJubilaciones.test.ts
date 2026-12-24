@@ -11,6 +11,7 @@ import {
   AJUSTE_2027_PROVISORIO_PCT,
   AJUSTE_2027_URL,
   AUMJUB_2027,
+  AUMJUB_ESTIMACION_BPS,
   AUMJUB_FAQ,
   AUMJUB_HISTORIA,
   AUMJUB_IMSN_REFERENCIA,
@@ -23,6 +24,7 @@ import {
   AUMJUB_SOURCES,
   AUMJUB_VERIFIED_AT,
   type AumJub2027,
+  aumJubConAumento,
   aumJubEstado,
   aumJubFaq,
   aumJubFecha,
@@ -31,6 +33,7 @@ import {
   aumJubMesesQueFaltan,
   aumJubMesSolo,
   aumJubSources,
+  aumJubSubaQueFalta,
   aumJubVentanaDoceMeses,
   formatAumJubPct,
   formatAumJubUyu,
@@ -177,7 +180,7 @@ describe('2027 todavía no existe, y eso está escrito así', () => {
   })
 
   it('al día de la verificación, 2027 está pendiente', () => {
-    expect(AUMJUB_VERIFIED_AT).toBe('2026-12-22')
+    expect(AUMJUB_VERIFIED_AT).toBe('2026-12-24')
     expect(aumJubEstado()).toBe(
       AJUSTE_2027_PCT !== null
         ? 'definitivo'
@@ -264,6 +267,33 @@ describe('la composición condicional: pendiente, provisorio, definitivo', () =>
     expect(pendiente.sections.some(s => s.heading.startsWith('Qué se sabe hoy'))).toBe(true)
   })
 
+  it('pendiente: la estimación del BPS va con nombre, fecha y fuente, y en pesos', () => {
+    const seccion = pendiente.sections[1]!
+    expect(seccion.heading).toContain('6 %')
+    expect(seccion.body).toContain('presidenta del BPS')
+    expect(seccion.body).toContain('22 de diciembre de 2026')
+    expect(seccion.body).toMatch(/No es el ajuste/)
+    expect(aumJubSubaQueFalta(5.47, 6)).toBe(0.5)
+    expect(aumJubSubaQueFalta(5.72, 5.97)).toBe(0.24)
+    expect(aumJubConAumento(30_000, 6)).toBe(31_800)
+    expect(seccion.table?.rows[1]).toEqual([
+      '$ 30.000',
+      '$ 31.641 (+$ 1.641)',
+      '$ 31.800 (+$ 1.800)',
+    ])
+    expect(aumJubSources(PENDIENTE).at(-1)?.url).toBe(AUMJUB_ESTIMACION_BPS.url)
+  })
+
+  it('con cifra oficial la estimación desaparece del texto y de las fuentes', () => {
+    for (const [state, guide] of [
+      [PROVISORIO, provisorio],
+      [DEFINITIVO, definitivo],
+    ] as const) {
+      expect(textoDe(guide)).not.toMatch(/estimó|en el entorno/)
+      expect(aumJubSources(state).map(s => s.url)).not.toContain(AUMJUB_ESTIMACION_BPS.url)
+    }
+  })
+
   it('provisorio: el título y la respuesta corta traen el provisorio, no la referencia', () => {
     expect(provisorio.title).toBe('Jubilaciones 2027: 10,25 % provisorio')
     expect(provisorio.sections[0]?.heading).toContain('10,25 %')
@@ -309,7 +339,7 @@ describe('la guía que se publica', () => {
   it('tiene el slug, la fecha y la etiqueta de la casa', () => {
     expect(guide.slug).toBe(AUMENTO_JUBILACIONES_SLUG)
     expect(guide.slug).toBe('aumento-de-jubilaciones-uruguay')
-    expect(guide.updatedAt).toBe('2026-12-22')
+    expect(guide.updatedAt).toBe('2026-12-24')
     expect(guide.tag).toMatch(/^[A-ZÁÉÍÓÚÑ ]{2,16}$/)
   })
 

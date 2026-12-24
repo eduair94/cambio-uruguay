@@ -170,6 +170,16 @@
               />
             </template>
 
+            <template #item.CorreoElectronico="{ item }">
+              <a
+                v-if="(item as any).CorreoElectronico"
+                :href="`mailto:${(item as any).CorreoElectronico}`"
+                class="cu-link text-break"
+                translate="no"
+                >{{ (item as any).CorreoElectronico }}</a
+              >
+            </template>
+
             <template #item.Horarios="{ item }">
               <div class="text-wrap text-caption">
                 {{ (item as any).Horarios }}
@@ -197,6 +207,8 @@
             </p>
           </v-card-text>
         </v-card>
+
+        <BrouContact v-if="origin === 'brou'" :has-email="hasEmails" class="mt-6" />
 
         <!-- El árbol que el sitemap ya declaraba y el HTML no tenía.
              Medido el 2026-09-03 sobre un rastreo de 1.229 páginas de producción: CERO enlaces a
@@ -237,6 +249,7 @@ import { VDataTable } from 'vuetify/components'
 import LocationsMap from '~/components/map/LocationsMap.vue'
 import {
   BANK_ORIGINS,
+  branchEmail,
   deptKey,
   deptLabel,
   dominantWeekdayHours,
@@ -555,6 +568,9 @@ const mapBranches = computed(() =>
     }))
 )
 
+/** The BCU lists a mailbox for some of these branches (today, only the BROU's: `branchEmail`). */
+const hasEmails = computed(() => (branchesData.value ?? []).some(row => row.CorreoElectronico))
+
 // Table headers
 const headers = computed(() => [
   { title: t('codigo'), key: 'NroSucursal', width: 100, sortable: true },
@@ -569,6 +585,7 @@ const headers = computed(() => [
   ...((branchesData.value ?? []).some(row => row.Telefono)
     ? [{ title: t('telefono'), key: 'Telefono', sortable: false }]
     : []),
+  ...(hasEmails.value ? [{ title: t('email'), key: 'CorreoElectronico', sortable: false }] : []),
   { title: t('horarios'), key: 'Horarios', sortable: false },
 ])
 
@@ -616,6 +633,7 @@ const {
           NroSucursal: row.NroSucursal,
           Direccion: row.Direccion,
           Telefono: corrected.fieldSources?.phone ? corrected.phone : row.Telefono,
+          CorreoElectronico: branchEmail(origin, row.CorreoElectronico) || undefined,
           Horarios: corrected.fieldSources?.hours ? corrected.hours : row.Horarios,
           Nombre: row.Nombre,
           Departamento: row.Departamento,

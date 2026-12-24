@@ -5802,6 +5802,19 @@
         "fecha de pago asignacion familiar"
       ],
       "hypothesis": "La pagina decia cuanto y a quien, pero no cuando: quien busca los pagos de la asignacion (1.300 busquedas por mes segun DataForSEO, sin que el sitio aparezca) no encontraba una fecha. Ahora publica arriba las del mes y del siguiente, del calendario de activos del BPS, y el paso a mensual de febrero de 2027. Se espera aparecer en las consultas de pago y fecha."
+    },
+    {
+      "id": "aumento-jubilaciones-2027-estimacion-bps",
+      "shippedOn": "2026-12-24",
+      "routes": [
+        "/guias/aumento-de-jubilaciones-uruguay"
+      ],
+      "queries": [
+        "aumento jubilaciones 2027",
+        "cuanto aumentan las jubilaciones en 2027",
+        "aumento jubilaciones enero 2027"
+      ],
+      "hypothesis": "El 22/12/2026 el BPS adelanto que el ajuste de enero rondaria el 6 % y la guia solo mostraba lo acumulado por el Indice Medio de Salarios hasta octubre (5,47 %). Ahora la segunda seccion pone las dos cifras juntas, dice de quien es cada una y muestra en pesos cuanto cambia una jubilacion con cada porcentaje; la respuesta corta y la primera pregunta frecuente nombran la estimacion. Titulo y descripcion no cambian. Es lo que se busca entre fin de diciembre y el primer cobro de enero: se espera que suba la porcion de clics del sitio que se lleva la guia."
     }
   ]
 }

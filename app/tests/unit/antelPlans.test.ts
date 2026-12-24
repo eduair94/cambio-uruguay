@@ -5,6 +5,8 @@ import {
   ANTEL_HOME_PROMO,
   ANTEL_MOBILE_PLANS,
   ANTEL_MOBILE_PROMO,
+  ANTEL_PLANS_FAQS,
+  ANTEL_PLANS_SOURCES,
   contractMonthlyAverage,
   estimateHomeUse,
   homeOptions,
@@ -17,6 +19,15 @@ const best = (use: number, tech: 'fibra' | 'inalambrico' = 'fibra') => {
 }
 
 describe('/planes-antel-uruguay: las tablas', () => {
+  it('el aumento cita el comunicado de Antel y no da por segura la velocidad de los planes con límite', () => {
+    expect(ANTEL_PLANS_SOURCES.map(source => source.url).join()).toContain(
+      'antel.com.uy/institucional/sala-de-prensa/comunicados'
+    )
+    expect(ANTEL_PLANS_FAQS.find(faq => faq.id === 'limite-1-velocidad')!.answer).toMatch(
+      /según el cuadro.*comunicado de Antel/
+    )
+  })
+
   it('ordena el celular de menos a más, en precio y en gigas', () => {
     const prices = ANTEL_MOBILE_PLANS.map(plan => plan.price)
     const gigas = ANTEL_MOBILE_PLANS.map(plan => plan.gb)

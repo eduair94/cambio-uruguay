@@ -1,3 +1,4 @@
+import { branchEmail } from '../../utils/branches'
 import { applyBranchCorrections, type BranchFieldSources } from '../../utils/branchCorrections'
 
 export interface MapBranch {
@@ -8,6 +9,8 @@ export interface MapBranch {
   locality: string
   address: string
   phone: string
+  /** Only when the BCU lists a mailbox of the branch itself (`branchEmail`). */
+  email?: string
   hours: string
   lat: number
   lng: number
@@ -22,6 +25,7 @@ export function projectBackendBranch(raw: any): MapBranch | null {
   const lat = Number(raw?.lat)
   const lng = Number(raw?.lng)
   if (!isFinite(lat) || !isFinite(lng) || lat === 0 || lng === 0) return null
+  const email = branchEmail(str(raw.origin), raw.email)
   return applyBranchCorrections({
     origin: str(raw.origin),
     id: str(raw.id),
@@ -30,6 +34,7 @@ export function projectBackendBranch(raw: any): MapBranch | null {
     locality: str(raw.locality),
     address: str(raw.address),
     phone: str(raw.phone),
+    ...(email ? { email } : {}),
     hours: str(raw.hours),
     lat,
     lng,

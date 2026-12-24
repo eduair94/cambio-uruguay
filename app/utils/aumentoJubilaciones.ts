@@ -42,7 +42,7 @@ import {
 import { BPC_2026 } from './irpfCasos'
 
 /** Día en que se leyeron todas las fuentes de este archivo. */
-export const AUMJUB_VERIFIED_AT = '2026-12-22'
+export const AUMJUB_VERIFIED_AT = '2026-12-24'
 
 // ---------------------------------------------------------------------------
 // 2027: todavía no existe
@@ -246,6 +246,34 @@ export const AUMJUB_IMSN_REFERENCIA: AumJubReferencia = Object.freeze({
   url: 'https://www5.ine.gub.uy/documents/Estad%C3%ADsticasecon%C3%B3micas/HTML/IMS/2026/IMS%20Octubre%202026.html',
 })
 
+/**
+ * Lo que estimó la presidenta del BPS para 2027. Subrayado, 22/12/2026: «estimó un aumento en el
+ * entorno del 6% para las jubilaciones y pensiones en enero de 2027»; Caras y Caretas y Diario
+ * Cambio publicaron lo mismo el 23/12. En bps.gub.uy no hay noticia, así que va como estimación con
+ * su nombre y sale sola de la guía cuando se carga el provisorio.
+ */
+export const AUMJUB_ESTIMACION_BPS = Object.freeze({
+  pct: 6,
+  quien: 'Jimena Pardo, presidenta del BPS',
+  fecha: '2026-12-22',
+  url: 'https://www.subrayado.com.uy/presidenta-del-bps-estimo-aumento-el-entorno-del-6-jubilaciones-y-pensiones-enero-2027-n1026690',
+})
+
+/** Cuánto tiene que subir un índice para pasar de un acumulado a otro, en porcentaje. */
+export function aumJubSubaQueFalta(desdePct: number, hastaPct: number): number {
+  return Math.round(((100 + hastaPct) / (100 + desdePct) - 1) * 10_000) / 100
+}
+
+/** Pasividades nominales de ejemplo para la tabla en pesos. */
+export const AUMJUB_MONTOS_EJEMPLO: readonly number[] = Object.freeze([
+  25_000, 30_000, 40_000, 50_000, 80_000,
+])
+
+/** La pasividad con el aumento, redondeada al peso. */
+export function aumJubConAumento(monto: number, aumentoPct: number): number {
+  return Math.round(monto * (1 + aumentoPct / 100))
+}
+
 /** Los próximos informes del IMS en el calendario del INE (releído el 2026-12-22). */
 export interface AumJubProximo {
   /** Mes de referencia, ISO `YYYY-MM`. */
@@ -427,7 +455,7 @@ export function aumJubFaq(state: AumJub2027 = AUMJUB_2027): readonly AumJubFaq[]
       ? `${pct(state.pct!)}. Es el aumento general de las jubilaciones y pensiones del BPS para 2027${state.norma ? `, fijado por ${state.norma}` : ''}, y sale de la variación del IMSN de enero a diciembre de 2026. En 2026 había sido ${pct(AJUSTE_PASIVIDADES_2026_PCT)}. La jubilación mínima se ajusta aparte, con la BPC.`
       : estado === 'provisorio'
         ? `Por ahora hay un aumento provisorio de ${pct(state.provisorioPct!)}, que es la variación del IMSN de enero a noviembre de 2026. El definitivo sale del dato de diciembre, que el INE publica a fin de enero. En 2026 el provisorio fue ${pct(AJUSTE_2026_PROVISORIO_PCT)} y el definitivo ${pct(AJUSTE_PASIVIDADES_2026_PCT)}.`
-        : `Todavía no hay porcentaje. Se fija con la variación del IMSN de enero a diciembre de 2026, que el INE publica a fin de enero de 2027. Como referencia y no como promesa: a ${aumJubMes(ref.mes)} el IMSN acumulaba ${pct(ref.imsnAcumuladoPct)} en el año. En 2026 el aumento fue ${pct(AJUSTE_PASIVIDADES_2026_PCT)}.`
+        : `Todavía no hay porcentaje. Se fija con la variación del IMSN de enero a diciembre de 2026, que el INE publica a fin de enero de 2027. Como referencia y no como promesa: a ${aumJubMes(ref.mes)} el IMSN acumulaba ${pct(ref.imsnAcumuladoPct)} en el año, y la presidenta del BPS estimó un aumento cercano al ${pct(AUMJUB_ESTIMACION_BPS.pct)}. En 2026 fue ${pct(AJUSTE_PASIVIDADES_2026_PCT)}.`
 
   const cuandoSeSabe =
     estado === 'definitivo'
@@ -474,7 +502,7 @@ export const AUMJUB_FAQ: readonly AumJubFaq[] = aumJubFaq()
 export interface AumJubSource {
   readonly label: string
   readonly url: string
-  readonly publisher: 'BPS' | 'IMPO' | 'INE'
+  readonly publisher: 'BPS' | 'IMPO' | 'INE' | 'Subrayado'
 }
 
 export const AUMJUB_SOURCES: readonly AumJubSource[] = Object.freeze([
@@ -575,8 +603,16 @@ export const AUMJUB_SOURCES: readonly AumJubSource[] = Object.freeze([
   },
 ])
 
-/** Las fuentes de la guía: las fijas más el anuncio de 2027 cuando exista. */
+/** La única fuente que no es oficial: sostiene la estimación y se va con ella. */
+const FUENTE_ESTIMACION: AumJubSource = {
+  label: `Presidenta del BPS estimó aumento en el entorno del ${pct(AUMJUB_ESTIMACION_BPS.pct)} para jubilaciones y pensiones en enero de 2027 (${aumJubFechaCorta(AUMJUB_ESTIMACION_BPS.fecha)})`,
+  url: AUMJUB_ESTIMACION_BPS.url,
+  publisher: 'Subrayado',
+}
+
+/** Las fuentes de la guía: las fijas más la estimación o, cuando exista, el anuncio de 2027. */
 export function aumJubSources(state: AumJub2027 = AUMJUB_2027): readonly AumJubSource[] {
+  if (aumJubEstado(state) === 'pendiente') return [...AUMJUB_SOURCES, FUENTE_ESTIMACION]
   if (state.url === null) return AUMJUB_SOURCES
   const anuncio: AumJubSource = {
     label: `Aumento de jubilaciones y pensiones de 2027${state.pct !== null ? ` — ${pct(state.pct)}` : ''}${state.fecha ? ` (${aumJubFechaCorta(state.fecha)})` : ''}`,

@@ -13,7 +13,7 @@ import type { FaqItem } from './faqAnswers'
 import type { PageSource } from './pageSeo'
 
 /** Day every figure below was read from its source. */
-export const ANTEL_PLANS_VERIFIED_AT = '2026-12-23'
+export const ANTEL_PLANS_VERIFIED_AT = '2026-12-24'
 
 /** Last day the prices of the tables are in force. */
 export const ANTEL_PRICES_UNTIL = '2026-12-31'
@@ -486,6 +486,11 @@ export const ANTEL_PLANS_SOURCES: readonly PageSource[] = [
     publisher: 'Antel',
   },
   {
+    label: 'Antel actualiza sus tarifas a partir del 1.º de enero de 2027',
+    url: 'https://antel.com.uy/institucional/sala-de-prensa/comunicados/antel-actualiza-sus-tarifas-a-partir-del-1-de-enero-de-2027',
+    publisher: 'Antel, comunicado',
+  },
+  {
     label: 'Antel ajustará sus tarifas un 4,2 % promedio el 1 de enero de 2027',
     url: 'https://www.elobservador.com.uy/economia-y-empresas/antel-ajustara-sus-tarifas-un-42-promedio-el-1-enero-2027-n6067919',
     publisher: 'El Observador',
@@ -519,7 +524,7 @@ export const ANTEL_PLANS_FAQS: readonly FaqItem[] = [
     id: 'limite-1-velocidad',
     question: '¿Fibra con límite 1 es más lenta que Fibra Básico?',
     answer:
-      'No en la bajada: las dos llegan hasta 400 Mbps. Cambian los gigas (250 contra 500) y lo que pasa cuando se terminan: en la de límite hay que recargar y en la Básico seguís conectado a unos 3 Mbps. Desde 2027 la Básico sube más rápido, a 100 Mbps, y la de límite queda en 30.',
+      'No en la bajada: las dos llegan hasta 400 Mbps. Cambian los gigas (250 contra 500) y lo que pasa cuando se terminan: en la de límite hay que recargar y en la Básico seguís conectado a unos 3 Mbps. Desde 2027 la Básico sube más rápido, a 100 Mbps. La de límite queda en 30 según el cuadro que publicó El Observador, aunque el comunicado de Antel habla de una mejora en todos los planes de fibra.',
   },
   {
     id: 'internet-gratis',

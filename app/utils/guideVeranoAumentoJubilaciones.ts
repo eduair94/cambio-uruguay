@@ -17,6 +17,7 @@ import {
   AJUSTE_2026_ANUNCIADO_EL,
   AJUSTE_2026_PROVISORIO_PCT,
   AUMJUB_2027,
+  AUMJUB_ESTIMACION_BPS,
   AUMJUB_HISTORIA,
   AUMJUB_IMSN_REFERENCIA,
   AUMJUB_INE_PROXIMOS,
@@ -30,9 +31,11 @@ import {
   AUMJUB_MINIMA_DIFERENCIAL_BPC,
   AUMJUB_MINIMA_TOPE_JULIO_2026,
   AUMJUB_MINIMA_TOPE_JULIO_2026_BPC,
+  AUMJUB_MONTOS_EJEMPLO,
   AUMJUB_PRORRATEO_2026,
   AUMJUB_VERIFIED_AT,
   type AumJub2027,
+  aumJubConAumento,
   aumJubEstado,
   aumJubFaq,
   aumJubFecha,
@@ -41,6 +44,7 @@ import {
   aumJubMesSolo,
   aumJubMesesQueFaltan,
   aumJubSources,
+  aumJubSubaQueFalta,
   aumJubVentanaDoceMeses,
   formatAumJubBpc,
   formatAumJubPct,
@@ -96,7 +100,7 @@ function respuestaCorta(state: AumJub2027): GuideSection {
     default:
       return {
         heading: '2027: el porcentaje todavía no existe',
-        body: `Al ${aumJubFecha(AUMJUB_VERIFIED_AT)}, el aumento de las jubilaciones y pensiones del BPS para 2027 no tiene número, y cualquier porcentaje «confirmado» que veas circular es una estimación. Lo que sí está definido es la cuenta: es la variación del Índice Medio de Salarios Nominales (IMSN) de enero a diciembre de 2026, y el INE publica el dato de diciembre a fin de enero. El último informe publicado es el de ${aumJubMes(ref.mes)}, y ahí el IMSN acumulaba ${pct(ref.imsnAcumuladoPct)} en el año. Si se repite el esquema de 2026, la pasividad de enero se cobra en febrero con un aumento provisorio y en marzo llega la diferencia, retroactiva a enero.`,
+        body: `Al ${aumJubFecha(AUMJUB_VERIFIED_AT)}, el aumento de las jubilaciones y pensiones del BPS para 2027 no tiene número oficial. La presidenta del BPS estimó el ${aumJubFecha(AUMJUB_ESTIMACION_BPS.fecha)} que va a estar cerca del ${pct(AUMJUB_ESTIMACION_BPS.pct)}: es una estimación, igual que cualquier porcentaje «confirmado» que veas circular. Lo que sí está definido es la cuenta: es la variación del Índice Medio de Salarios Nominales (IMSN) de enero a diciembre de 2026, y el INE publica el dato de diciembre a fin de enero. El último informe publicado es el de ${aumJubMes(ref.mes)}, y ahí el IMSN acumulaba ${pct(ref.imsnAcumuladoPct)} en el año. Si se repite el esquema de 2026, la pasividad de enero se cobra en febrero con un aumento provisorio y en marzo llega la diferencia, retroactiva a enero.`,
       }
   }
 }
@@ -139,6 +143,30 @@ function comoSeCalcula(state: AumJub2027): GuideSection {
         ]),
         fila2027,
       ],
+    },
+  }
+}
+
+/** El 6 % que circula: qué es, qué le falta y cuánto sería en pesos. Se va con el provisorio. */
+function estimacionDelBps(): GuideSection {
+  const ref = AUMJUB_IMSN_REFERENCIA
+  const est = AUMJUB_ESTIMACION_BPS
+  return {
+    heading: `¿Van a subir ${pct(est.pct)}? Lo que estimó el BPS y cuánto sería`,
+    body: `${est.quien}, estimó el ${aumJubFecha(est.fecha)} un aumento «en el entorno del ${pct(est.pct)}» para las jubilaciones y pensiones de enero de 2027. No es el ajuste: es una proyección hecha con dos meses de salarios sin publicar. Para llegar a ${pct(est.pct)}, el IMSN tiene que subir ${pct(aumJubSubaQueFalta(ref.imsnAcumuladoPct, est.pct))} entre noviembre y diciembre, porque a ${aumJubMesSolo(ref.mes)} acumulaba ${pct(ref.imsnAcumuladoPct)}. El año pasado, sólo diciembre sumó ${pct(aumJubSubaQueFalta(AJUSTE_2026_PROVISORIO_PCT, AJUSTE_PASIVIDADES_2026_PCT))}. La tabla muestra cuánto cobrarías por mes, antes de descuentos, con lo que ya está medido y con esa estimación. La nota de prensa cita ${pct(ref.imsAcumuladoPct)} a ${aumJubMesSolo(ref.mes)} porque toma el IMS, que no es el índice que ajusta las pasividades.`,
+    table: {
+      headers: [
+        'Si hoy cobrás',
+        `Con ${pct(ref.imsnAcumuladoPct)} (medido a ${aumJubMesSolo(ref.mes)})`,
+        `Con ${pct(est.pct)} (estimación)`,
+      ],
+      rows: AUMJUB_MONTOS_EJEMPLO.map(monto => [
+        uyu(monto),
+        ...[ref.imsnAcumuladoPct, est.pct].map(p => {
+          const nuevo = aumJubConAumento(monto, p)
+          return `${uyu(nuevo)} (+${uyu(nuevo - monto)})`
+        }),
+      ]),
     },
   }
 }
@@ -213,7 +241,7 @@ function recibo(): GuideSection {
 function loQueNoPublica(state: AumJub2027): GuideSection {
   return {
     heading: 'Lo que esta guía no publica',
-    body: `Ni la noticia del BPS sobre el ajuste de 2026 ni su página de montos citan un decreto o una resolución que fije el ${pct(AJUSTE_PASIVIDADES_2026_PCT)}, y en IMPO no encontramos uno; el Directorio del BPS dijo en 2022 que los reajustes de pasividades «corresponden al Poder Ejecutivo» y que los aplican sus servicios técnicos. Por eso no le atribuimos el aumento general a una norma que no pudimos leer: publicamos el porcentaje del BPS, que coincide con el IMSN del INE.${aumJubEstado(state) === 'definitivo' ? '' : ' Tampoco estimamos el número de 2027 antes de que exista.'} Esta guía es del BPS: si cobrás de otra caja (la Militar, la Policial, la Bancaria, la de Profesionales o la Notarial), mirá lo que publica la tuya. Las fuentes se leyeron el ${aumJubFecha(AUMJUB_VERIFIED_AT)} y están enlazadas abajo.`,
+    body: `Ni la noticia del BPS sobre el ajuste de 2026 ni su página de montos citan un decreto o una resolución que fije el ${pct(AJUSTE_PASIVIDADES_2026_PCT)}, y en IMPO no encontramos uno; el Directorio del BPS dijo en 2022 que los reajustes de pasividades «corresponden al Poder Ejecutivo» y que los aplican sus servicios técnicos. Por eso no le atribuimos el aumento general a una norma que no pudimos leer: publicamos el porcentaje del BPS, que coincide con el IMSN del INE.${aumJubEstado(state) === 'definitivo' ? '' : ' Tampoco calculamos un número propio para 2027: el que aparece arriba es del BPS y está atribuido.'} Esta guía es del BPS: si cobrás de otra caja (la Militar, la Policial, la Bancaria, la de Profesionales o la Notarial), mirá lo que publica la tuya. Las fuentes se leyeron el ${aumJubFecha(AUMJUB_VERIFIED_AT)} y están enlazadas abajo.`,
   }
 }
 
@@ -225,6 +253,7 @@ export function buildAumentoJubilacionesGuide(state: AumJub2027 = AUMJUB_2027): 
   const estado = aumJubEstado(state)
   const sections: GuideSection[] = [
     respuestaCorta(state),
+    ...(estado === 'pendiente' ? [estimacionDelBps()] : []),
     comoSeCalcula(state),
     ...(estado === 'pendiente' ? [queSeSabeHoy()] : []),
     cuandoSeCobra(state),
@@ -238,7 +267,7 @@ export function buildAumentoJubilacionesGuide(state: AumJub2027 = AUMJUB_2027): 
     title: aumentoJubilacionesTitle(state),
     description: aumentoJubilacionesDescription(state),
     tag: 'JUBILADOS',
-    updatedAt: '2026-12-22',
+    updatedAt: '2026-12-24',
     widget: 'aumento-jubilaciones',
     sections,
     steps: [

@@ -25,6 +25,15 @@ describe('projectBackendBranch', () => {
     expect(b!.source).toBe('bcu')
   })
 
+  it("carries the branch's own mailbox, and no e-mail key when there is none", () => {
+    expect(projectBackendBranch({ ...raw, email: 'BROU-Salto@brou.com.uy' })!.email).toBe(
+      'BROU-Salto@brou.com.uy'
+    )
+    expect(projectBackendBranch(raw)).not.toHaveProperty('email')
+    const other = projectBackendBranch({ ...raw, origin: 'gales', email: 'alguien@gales.com.uy' })
+    expect(other).not.toHaveProperty('email')
+  })
+
   it('returns null when coords are missing or zero', () => {
     expect(projectBackendBranch({ ...raw, lat: 0, lng: 0 })).toBeNull()
     expect(projectBackendBranch({ ...raw, lat: undefined })).toBeNull()
