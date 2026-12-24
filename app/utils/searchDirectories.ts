@@ -22,12 +22,15 @@
  * - `/equipar-casa-uruguay/productos?q=` — `normalizeEquiparProductosQuery`.
  * - `/motos-usadas-uruguay?marca=` — no free text; `marca` is the catalogue `brandSlug`.
  * - `/celulares-uruguay?marca=` — no free text; `marca` is the phone brand id.
+ * - `/precios-de-supermercado-uruguay?rubro=` — the category of the food typed: the official
+ *   catalogue lists cuts and brands ("aguja", "nalga"), so `?q=asado` would come back empty.
  * The brand slugs below are the ones the live catalogues published on 2026-11-20
  * (`/api/motos` facets, `/api/phones` brands); a brand with no listing is not linked.
  */
+import { preciosCategory, preciosCategoryLabel } from '~/utils/preciosTable'
 import { tokenize } from '~/utils/siteNav'
 
-export type DirectoryId = 'autos' | 'motos' | 'celulares' | 'alquileres' | 'equipar'
+export type DirectoryId = 'autos' | 'motos' | 'celulares' | 'alquileres' | 'equipar' | 'super'
 
 /** `query`: the typed text goes in `?q=`; `brand`: filtered by `?marca=`; `browse`: the bare hub. */
 export type DirectoryLinkKind = 'query' | 'brand' | 'browse'
@@ -192,6 +195,15 @@ const EQUIPAR_WORDS = words(`
   deshumidificadores acondicionado split horno
 `)
 
+/** Shelf words that usually mean something else in a search ("vacuna covid", "tinta impresora"). */
+const NOT_GROCERIES = words('vacuna vacunas tinta alcohol papa perfume colonia')
+
+/** The supermarket category of what was typed ("asado" → carnes), or null. */
+function groceryCategory(tokens: string[]): string | null {
+  const category = preciosCategory({ name: tokens.filter(t => !NOT_GROCERIES.has(t)).join(' ') })
+  return category === 'otros' ? null : category
+}
+
 /** Makes whose name is not the title-cased slug. */
 const MOTO_BRAND_LABEL: Readonly<Record<string, string>> = {
   bmw: 'BMW',
@@ -217,7 +229,14 @@ const PATH_FAMILY: ReadonlyArray<[RegExp, DirectoryId]> = [
 ]
 
 /** Tie-break order. */
-const ORDER: readonly DirectoryId[] = ['autos', 'motos', 'celulares', 'alquileres', 'equipar']
+const ORDER: readonly DirectoryId[] = [
+  'autos',
+  'motos',
+  'celulares',
+  'alquileres',
+  'equipar',
+  'super',
+]
 
 const PATHS: Readonly<Record<DirectoryId, string>> = {
   autos: '/autos-usados-uruguay',
@@ -225,12 +244,14 @@ const PATHS: Readonly<Record<DirectoryId, string>> = {
   celulares: '/celulares-uruguay',
   alquileres: '/alquileres-uruguay',
   equipar: '/equipar-casa-uruguay/productos',
+  super: '/precios-de-supermercado-uruguay',
 }
 
 interface Signals {
   score: Record<DirectoryId, number>
   motoBrand?: string
   phoneBrand?: string
+  groceries?: string
 }
 
 function readSignals(tokens: string[]): Signals {
@@ -240,6 +261,7 @@ function readSignals(tokens: string[]): Signals {
     celulares: 0,
     alquileres: 0,
     equipar: 0,
+    super: 0,
   }
   const out: Signals = { score }
   const motorolaLine = tokens.includes('moto') && tokens.some(t => MOTOROLA_LINE.test(t))
@@ -292,6 +314,13 @@ function readSignals(tokens: string[]): Signals {
   ) {
     score.celulares++
     out.phoneBrand ??= WEAK_PHONE[weakPhone]
+  }
+
+  // Food only when nothing else claims the words: "cafetera" and "horno" are for the house.
+  const groceries = Object.values(score).some(n => n > 0) ? null : groceryCategory(tokens)
+  if (groceries) {
+    score.super++
+    out.groceries = groceries
   }
   return out
 }
@@ -347,6 +376,12 @@ function linkFor(id: DirectoryId, q: string, signals: Signals): DirectoryLink {
     const brand = signals.phoneBrand
     return brand
       ? make('brand', `?marca=${encodeURIComponent(brand)}`, PHONE_BRAND_LABEL[brand])
+      : make('browse', '')
+  }
+  if (id === 'super') {
+    const rubro = signals.groceries
+    return rubro
+      ? make('brand', `?rubro=${rubro}`, preciosCategoryLabel(rubro))
       : make('browse', '')
   }
   return make('query', `?q=${encodeURIComponent(q)}`)

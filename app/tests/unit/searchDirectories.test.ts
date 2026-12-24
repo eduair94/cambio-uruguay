@@ -33,6 +33,27 @@ describe('directorySearchLinks', () => {
     ])
   })
 
+  it('sends food to the supermarket prices, by category', () => {
+    // Clarity 2026-12-23: from a supermarket page, a reader searched «Asado» among the site's pages
+    // and left. The official catalogue has no article called asado, so the link is the category.
+    expect(directorySearchLinks('Asado')[0]).toMatchObject({
+      id: 'super',
+      kind: 'brand',
+      to: '/precios-de-supermercado-uruguay?rubro=carnes',
+      brandLabel: 'Carnes y fiambres',
+    })
+    expect(tos('leche')).toEqual(['/precios-de-supermercado-uruguay?rubro=lacteos'])
+    // Shelf words that mean something else, and things for the house, stay out.
+    expect(tos('vacuna covid')).toEqual([])
+    expect(tos('cafetera')).toEqual(['/equipar-casa-uruguay/productos?q=cafetera'])
+  })
+
+  it('offers them where a page search finds nothing', () => {
+    expect(read('components/site-pages/Directory.vue')).toMatch(
+      /<SearchDirectoryLinks v-if="state\.q" :q="state\.q"/
+    )
+  })
+
   it('sends a phone model to /celulares-uruguay filtered by the brand it really has', () => {
     const links = directorySearchLinks('iphone 13')
     expect(links[0]).toMatchObject({

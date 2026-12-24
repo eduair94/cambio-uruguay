@@ -48,6 +48,7 @@ const { t } = useI18n({
       celulares: 'celulares',
       alquileres: 'alquileres',
       equipar: 'productos para la casa',
+      super: 'precios de supermercado',
     },
     en: {
       query: 'Search “{q}” in {where}',
@@ -58,6 +59,7 @@ const { t } = useI18n({
       celulares: 'phones',
       alquileres: 'rentals',
       equipar: 'home products',
+      super: 'supermarket prices',
     },
     pt: {
       query: 'Buscar “{q}” em {where}',
@@ -68,6 +70,7 @@ const { t } = useI18n({
       celulares: 'celulares',
       alquileres: 'aluguéis',
       equipar: 'produtos para a casa',
+      super: 'preços de supermercado',
     },
   },
 })
