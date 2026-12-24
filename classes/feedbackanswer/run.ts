@@ -48,6 +48,7 @@ export async function answerPending(deps: RunDeps): Promise<{ sent: number; pers
       attempts: message.attempts + 1,
       at: new Date(),
     };
+    let unconfirmed = false;
     if (verdict.kind === "answer") {
       const { basis, sources, model, text } = verdict.answer;
       Object.assign(record, { basis, sources, model });
@@ -55,13 +56,14 @@ export async function answerPending(deps: RunDeps): Promise<{ sent: number; pers
       // sends it twice, and the daily task sees whether the route answered.
       await deps.save(message, record);
       const result = await deps.send(message.createdAt, text);
+      unconfirmed = result === "unconfirmed";
       if (result !== "sent") record.reason = `the route said ${result}`;
-      if (result !== "sent" && result !== "unconfirmed") record.status = result === "retry" ? "retry" : "person";
+      if (result !== "sent" && !unconfirmed) record.status = result === "retry" ? "retry" : "person";
     }
     await deps.save(message, record);
     totals[record.status] += 1;
     // The message is a person's: the log says what happened, and the reason stays in the record.
-    deps.log(`${message.id}: ${record.status}${record.basis ? ` (${record.basis})` : ""}`);
+    deps.log(`${message.id}: ${record.status}${record.basis ? ` (${record.basis})` : ""}${unconfirmed ? ", unconfirmed: the mail server went silent" : ""}`);
   }
   return totals;
 }

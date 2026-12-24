@@ -15,12 +15,12 @@ const CONTEXT = 250;
 const URLS = /https?:\/\/[^\s<>()"']+/gi;
 const EMAILS = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 /** «premios.com/cobrar» is a link in most mail clients. */
-const DOMAINS = /\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi;
+const DOMAINS = /(?<![\p{L}\p{N}-])(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}/giu;
 const NUMBERS = /\d+(?:[.,]\d+)*/g;
 const CURRENCIES = /cotiza|d[oó]lar|\beuros?\b|\breales\b|pesos? argentinos?/i;
 const RATE = /\b\d{1,3}(?:,\d{1,3}|\.\d{1,2})(?!\d)/;
 
-const clean = (url: string): string => url.replace(/[.,;:!?]+$/, "").replace(/\/$/, "");
+const clean = (url: string): string => url.toLowerCase().replace(/[.,;:!?]+$/, "").replace(/\/$/, "");
 const hostOf = (url: string): string => new URL(url).hostname.replace(/^www\./, "");
 const matches = (text: string, pattern: RegExp): string[] => (text.match(pattern) ?? []).map(item => item.toLowerCase());
 
@@ -33,13 +33,14 @@ const fold = (text: string): string =>
 
 /**
  * Where the page says it, or `null`. The words have to be there in a row: a quote that skips part of the
- * page can join one branch to the phone number of the next one.
+ * page can join one branch to the phone number of the next one. Nor can it start or end inside a figure:
+ * «500 pesos» is not what a page with «1.500 pesos» says.
  */
 export function findQuote(page: string, quote: string): { start: number; end: number; text: string } | null {
   const text = tidy(page);
   const words = fold(tidy(quote)).match(/[a-z0-9]+/g) ?? [];
   if (words.join(" ").length < MIN_QUOTE) return null;
-  const found = new RegExp(`(?<![a-z0-9])${words.join("[^a-z0-9]{1,20}")}(?![a-z0-9])`).exec(fold(text));
+  const found = new RegExp(`(?<![a-z0-9]|\\d[.,])${words.join("[^a-z0-9]{1,20}")}(?![a-z0-9]|[.,]\\d)`).exec(fold(text));
   return found && { start: found.index, end: found.index + found[0].length, text };
 }
 
@@ -73,7 +74,7 @@ export async function checkDraft({ reply, quotes }: Draft, { basis, read }: { ba
 
   const proven: ProvenQuote[] = [];
   for (const { url, quote } of quotes) {
-    if (basis === "web" ? !isOfficial(url) : !url.startsWith(`${SITE}/`)) return no(`a source that does not count: ${url}`);
+    if (basis === "web" ? !isOfficial(url) : !`${url}/`.startsWith(`${SITE}/`)) return no(`a source that does not count: ${url}`);
     const text = await read(url);
     if (!text) return no(`the cited page could not be read: ${url}`);
     const at = findQuote(text, quote);

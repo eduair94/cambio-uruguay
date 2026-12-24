@@ -21,6 +21,13 @@ describe("checkDraft", () => {
     expect(await draftProblem({ reply: REPLY, quotes }, site)).toBeNull();
   });
 
+  it("takes a page with capitals in its address and the home page", async () => {
+    for (const url of [`${PAGE}/Centro`, "https://cambio-uruguay.com"]) {
+      const draft = { reply: `La sucursal de Uruguay 509 atiende en el 1896 5044. Está en ${url}`, quotes: [{ url, quote: QUOTE }] };
+      expect(await draftProblem(draft, { ...site, read: async () => TEXT })).toBeNull();
+    }
+  });
+
   it.each([
     ["a figure nobody wrote", { reply: REPLY.replace("5044", "5045"), quotes }, /figures.*5045/],
     ["an address nobody wrote", { reply: `${REPLY} o escribí a salto@brou.com.uy`, quotes }, /address.*salto@/],
@@ -31,6 +38,7 @@ describe("checkDraft", () => {
     ["no quote at all", { reply: REPLY, quotes: [] }, /no quote/],
     ["a domain nobody cited", { reply: `${REPLY} o entrá a brou-premios.com/cobrar`, quotes }, /domain.*brou-premios\.com/],
     ["a messaging link", { reply: `${REPLY}. Escribinos por t.me/premio`, quotes }, /domain.*t\.me/],
+    ["a domain in other letters", { reply: `${REPLY}. Entrá a бану.com/cobrar`, quotes }, /domain.*бану/],
     ["a domain with www", { reply: `${REPLY}. Entrá a www.brou.com.uy`, quotes }, /www/],
     ["an exchange rate", { reply: `El dólar está hoy a 38,20 en el BROU. ${REPLY}`, quotes }, /exchange rate/],
     ["markup", { reply: `${REPLY} <b>hola</b>`, quotes }, /HTML/],
@@ -73,6 +81,13 @@ describe("reading a page", () => {
     expect(findQuote("Atención:\n\n   de lunes\n a viernes", "atencion de lunes a viernes")).toMatchObject({ start: 0 });
     expect(findQuote("teléfono 1896 50441", "teléfono 1896 5044")).toBeNull();
     expect(findQuote("Salto", "Salto")).toBeNull();
+  });
+
+  it("does not start or end inside a figure", () => {
+    expect(findQuote("Son $ 1.500 pesos por mes.", "500 pesos por mes")).toBeNull();
+    expect(findQuote("El recargo es de 1,5 %.", "El recargo es de 1")).toBeNull();
+    expect(findQuote("Vale US$ 1.800 al año.", "Vale US$ 1")).toBeNull();
+    expect(findQuote("El recargo es de 15. 20 días después vence.", "El recargo es de 15")).toMatchObject({ start: 0 });
   });
 
   it("reads figures as they are written in Uruguay", () => {
