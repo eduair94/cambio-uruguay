@@ -495,13 +495,13 @@ export const PATENTE_DEUDA_QUE_NECESITAS =
 
 /**
  * Estado a una fecha, no un hecho permanente. El Congreso de Intendentes resolvió los valores 2027
- * el 15/11/2026 (comunicado «Patente 2027»); lo que al 10/12/2026 seguía sin publicarse es el texto
- * ordenado del ejercicio, y con él el dólar, el calendario y los eléctricos usados. Se actualiza
- * cuando salga (el de 2026 se aprobó el 14/11/2025 y se publicó el 23/12/2025). Las cifras de las
+ * el 15/11/2026 (comunicado «Patente 2027») y publicó el texto ordenado del ejercicio el 9/12/2026
+ * (Circular DAV 206/2026: arts. 2, 8, 21 y 31). Lo que al 25/12/2026 seguía sin publicarse es el
+ * calendario con el día de cada cuota: se actualiza cuando salga. Las cifras de las
  * franjas viven en `patenteCalculator.ts#PATENTE_2027`, que es quien las calcula.
  */
 export const PATENTE_2027_STATUS =
-  'El Congreso de Intendentes resolvió la patente 2027 el 15 de noviembre de 2026: los vehículos con motor a combustión mantienen el valor de la patente 2026 en todas las categorías, sin ajustes, y los eléctricos 0 km pasan a pagar según su valor (3 % si vale menos de US$ 19.000 sin IVA, 4 % hasta US$ 25.000 y 5 % por encima). El texto ordenado de 2027, el dólar del ejercicio y el calendario de vencimientos todavía no estaban publicados al 10 de diciembre de 2026, así que para lo demás la referencia sigue siendo la tabla de 2026 de más arriba.'
+  'El Congreso de Intendentes resolvió la patente 2027 el 15 de noviembre de 2026: los vehículos con motor a combustión mantienen el valor de la patente 2026 en todas las categorías, sin ajustes, y los eléctricos 0 km pasan a pagar según su valor (3 % si vale menos de US$ 19.000 sin IVA, 4 % hasta US$ 25.000 y 5 % por encima). El Texto Ordenado del SUCIVE 2027, publicado el 9 de diciembre, mantiene las seis cuotas en los meses impares y los descuentos: 20 % si pagás el año entero dentro del plazo de la primera cuota o 10 % por cada cuota en fecha. El día exacto de cada vencimiento todavía no estaba publicado al 25 de diciembre de 2026; en 2026 la primera cuota venció el 20 de enero.'
 export interface PatentePaymentChannel {
   label: string
   detail: string

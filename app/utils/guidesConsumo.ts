@@ -256,21 +256,24 @@ export const consumoGuides: readonly Guide[] = [
   },
   {
     slug: 'pagar-patente-sucive-uruguay',
-    title: 'Patente SUCIVE: vence el 20 del mes impar',
+    title: 'SUCIVE: deuda y vencimiento de la patente',
     description:
-      'La patente 2026 vence el 20 de cada mes impar (el 21 en setiembre) y pagar cada cuota en fecha bonifica 10 %. Dónde se paga y si sirve OCA.',
+      'La deuda del auto se consulta gratis con matrícula y padrón. La patente va en seis cuotas, los meses impares: 20 % menos si pagás el año junto.',
     tag: 'SUCIVE',
-    updatedAt: '2026-12-10',
+    updatedAt: '2026-12-25',
     sections: [
       {
-        heading: '¿Cuándo vence la patente en 2026?',
-        body: 'La patente se paga en seis cuotas bimestrales, y desde 2013 el cobro está centralizado para todo el país. El calendario 2026 es: 20 de enero, 20 de marzo, 20 de mayo, 20 de julio, 21 de setiembre y 20 de noviembre. La quinta cuota vence el 21 porque el 20 de setiembre de 2026 cae domingo. Y cuando una fecha cae sábado, domingo o feriado, la Intendencia de Montevideo aclara que no se aplican multas ni recargos hasta pasado el primer día hábil. A eso se suman las dos bonificaciones del artículo 31 del Texto Ordenado del SUCIVE 2026, que no se acumulan: un 20% si pagás el año entero de una vez dentro del plazo de la primera cuota que te vence, en un solo acto, y un 10% sobre lo que pagues en fecha si vas cuota por cuota. Con la sexta cuota, la del 20 de noviembre, se cerró el calendario 2026: lo que viene es la patente 2027, que se explica en la sección siguiente.',
-      },
-      {
-        heading: '¿Y la patente 2027? Lo que ya está resuelto y lo que falta',
-        body: 'El 15 de noviembre de 2026 el plenario del Congreso de Intendentes votó los valores de la patente 2027. Los vehículos con motor a combustión mantienen el valor de la patente 2026 en todas las categorías, sin ajustes: si tu auto a nafta o gasoil no cambió de categoría, el monto anual de 2027 es el mismo que pagaste en 2026. Los eléctricos 0 km dejan de pagar todos la misma alícuota: el 3% sigue para los que valen menos de US$ 19.000 sin IVA, y por encima empieza un régimen de transición hacia 2028, con 4% hasta US$ 25.000 sin IVA y 5% de ahí para arriba. El mismo comunicado anuncia una campaña de reempadronamiento gratuito de un mes en 2027 y otro en 2028, para empadronar el vehículo en el departamento donde vive su dueño. Lo que todavía no es oficial es el resto: al 10 de diciembre de 2026 el SUCIVE seguía mostrando el calendario de vencimientos 2026 y no había publicado el Texto Ordenado 2027, así que las fechas de las cuotas 2027 y las bonificaciones del año no están confirmadas. El antecedente es 2026: la primera cuota venció el 20 de enero, y el 20% por pagar el año entero había que pagarlo en un solo acto dentro del plazo de esa primera cuota. Si el esquema se repite, la decisión de pagar de contado se toma en enero, así que conviene mirar el SUCIVE apenas publique el calendario. Para estimar el monto de un auto usado, la calculadora de patente trabaja con los valores ya resueltos para 2027.',
+        heading: '¿Cada cuánto se paga la patente y cuándo vence en 2027?',
+        body: 'La patente se paga en seis cuotas, una cada dos meses, en los meses impares: enero, marzo, mayo, julio, setiembre y noviembre. Lo dice el artículo 21 del Texto Ordenado del SUCIVE 2027, que el Congreso de Intendentes publicó el 9 de diciembre de 2026, y vale para autos, motos y camionetas. Lo que falta es el día exacto de cada cuota: al 25 de diciembre de 2026 el SUCIVE seguía mostrando el calendario 2026, en el que la primera venció el 20 de enero. Los descuentos no cambian: 20% si pagás el año entero en un solo acto, dentro del plazo de la primera cuota, o 10% sobre cada cuota que pagues en fecha, y no se acumulan (artículo 31). Así que la decisión de pagar contado se toma en enero. El valor tampoco cambia para los vehículos a nafta o gasoil: el plenario del 15 de noviembre de 2026 mantuvo el de 2026 en todas las categorías. Los eléctricos 0 km sí cambian: 3% si valen menos de US$ 19.000 sin IVA, 4% hasta US$ 25.000 y 5% de ahí para arriba. También anunció un mes de reempadronamiento gratuito en 2027 y otro en 2028, para empadronar el vehículo en el departamento donde vive su dueño.',
         links: [
           { label: 'Calculadora de patente', to: '/calculadora-de-patente-uruguay' },
+          { label: 'Multas de tránsito y patente', to: '/multas-de-transito-y-patente-uruguay' },
+        ],
+      },
+      {
+        heading: 'SUCIVE: cómo consultar la deuda del auto o de la moto',
+        body: 'Se hace en sucive.gub.uy, en la opción de consulta de deuda: es gratis y no pide cédula. Pide el origen del vehículo, nacional o extranjero, la matrícula, el padrón y el gobierno departamental donde está empadronado. El padrón figura en la libreta o en una factura anterior del vehículo. Es la misma consulta para autos y para motos, y es la respuesta directa a cuánto debe tu moto: el valor depende de la categoría, el modelo y el año, así que no se estima desde afuera. Si lo que querés saber es cuánto vale la patente anual y cómo se calcula, eso lo explicamos en la página de multas y patente. Las infracciones de tránsito tienen una consulta aparte en el mismo sitio, con los mismos datos. Una regla del artículo 29 del Texto Ordenado explica por qué a veces el sistema no te deja pagar solo la cuota del mes: cuando hay conceptos vencidos en más de un vencimiento se pagan primero los más antiguos, y la patente no se puede pagar si hay deuda heredada, un convenio con más de una cuota de atraso o con la última cuota vencida, o una multa con más de 30 días de atraso. Las multas y las cuotas de convenio, en cambio, se pueden pagar siempre.',
+        links: [
           { label: 'Multas de tránsito y patente', to: '/multas-de-transito-y-patente-uruguay' },
         ],
       },
@@ -281,13 +284,6 @@ export const consumoGuides: readonly Guide[] = [
       {
         heading: '¿Puedo pagar SUCIVE con OCA?',
         body: 'Es una de las preguntas que más se buscan, y la respuesta depende de por dónde pagues. En el pago en línea del SUCIVE, la única marca de tarjeta que figuraba como opción al consultarlo en setiembre de 2026 era Visa, junto con Banred y la opción de otros bancos; OCA no aparece como medio propio. Eso no quiere decir que no haya forma: la Intendencia de Montevideo deriva las consultas de adhesión al débito automático a la tarjeta de crédito, porque no interviene en ese proceso, así que la pregunta concreta hay que hacérsela a OCA o al emisor de tu tarjeta: si te adhiere al débito de la patente y en qué condiciones. Si lo que te ofrecen es un plan de cuotas, acordate del artículo 32: el SUCIVE no financia, así que el costo de esas cuotas lo pone la tarjeta. Y si buscás la bonificación del 20% por pago contado, fijate que el pago llegue en un solo acto y dentro del plazo de tu primera cuota.',
-      },
-      {
-        heading: '¿Cuánto debo? Cómo consultar la deuda del auto o de la moto',
-        body: 'La consulta de deuda del SUCIVE es gratis y no pide cédula: pide el origen del vehículo, nacional o extranjero, la matrícula, el padrón y el gobierno departamental donde está empadronado. El padrón figura en la libreta o en una factura anterior del vehículo. Es la misma consulta para autos y para motos, y es la respuesta directa a cuánto debe tu moto: el valor depende de la categoría, el modelo y el año, así que no se estima desde afuera. Si lo que querés saber es cuánto vale la patente anual y cómo se calcula, eso lo explicamos en la página de multas y patente. Una regla del artículo 29 del Texto Ordenado explica por qué a veces el sistema no te deja pagar solo la cuota del mes: cuando hay conceptos vencidos en más de un vencimiento se pagan primero los más antiguos, y la patente no se puede pagar si hay deuda heredada, un convenio con más de una cuota de atraso o con la última cuota vencida, o una multa con más de 30 días de atraso. Las multas y las cuotas de convenio, en cambio, se pueden pagar siempre.',
-        links: [
-          { label: 'Multas de tránsito y patente', to: '/multas-de-transito-y-patente-uruguay' },
-        ],
       },
       {
         heading: 'Cómo hacer un convenio por la deuda de patente',
@@ -301,6 +297,10 @@ export const consumoGuides: readonly Guide[] = [
           { label: 'Comprar un auto con deuda', to: '/comprar-auto-con-deuda-uruguay' },
         ],
       },
+      {
+        heading: 'El calendario 2026, ya cerrado',
+        body: 'La patente se paga en seis cuotas bimestrales, y desde 2013 el cobro está centralizado para todo el país. El calendario 2026 es: 20 de enero, 20 de marzo, 20 de mayo, 20 de julio, 21 de setiembre y 20 de noviembre. La quinta cuota vence el 21 porque el 20 de setiembre de 2026 cae domingo. Y cuando una fecha cae sábado, domingo o feriado, la Intendencia de Montevideo aclara que no se aplican multas ni recargos hasta pasado el primer día hábil. A eso se suman las dos bonificaciones del artículo 31 del Texto Ordenado del SUCIVE, que no se acumulan: un 20% si pagás el año entero de una vez dentro del plazo de la primera cuota que te vence, en un solo acto, y un 10% sobre lo que pagues en fecha si vas cuota por cuota. Con la sexta cuota, la del 20 de noviembre, se cerró el calendario 2026: lo que viene es la patente 2027, que se explica al principio de esta página.',
+      },
     ],
     steps: [
       {
@@ -309,7 +309,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         name: 'Mirá qué vence y cuándo',
-        text: 'Las cuotas 2026 vencen el 20 de enero, marzo, mayo, julio y noviembre, y el 21 de setiembre.',
+        text: 'Son seis cuotas, en los meses impares. El SUCIVE publica el día exacto de cada una en su calendario del año.',
       },
       {
         name: 'Elegí cómo pagar',
@@ -330,8 +330,8 @@ export const consumoGuides: readonly Guide[] = [
         a: 'En el pago en línea del SUCIVE, la única marca de tarjeta que figuraba en setiembre de 2026 era Visa, además de Banred y otros bancos. Con OCA, lo que corresponde es preguntarle al emisor si te adhiere al débito automático de la patente, porque la Intendencia de Montevideo remite esas consultas a la tarjeta y no interviene en la adhesión.',
       },
       {
-        q: 'SUCIVE, ¿cuándo vence?',
-        a: 'En 2026 las cuotas vencen el 20 de enero, 20 de marzo, 20 de mayo, 20 de julio, 21 de setiembre y 20 de noviembre. Si el vencimiento cae sábado, domingo o feriado, no se aplican multas ni recargos hasta pasado el primer día hábil.',
+        q: '¿Cada cuánto se paga la patente?',
+        a: 'Cada dos meses: son seis cuotas al año, en enero, marzo, mayo, julio, setiembre y noviembre, para autos y para motos. Si el vencimiento cae sábado, domingo o feriado, no se aplican multas ni recargos hasta pasado el primer día hábil.',
       },
       {
         q: 'SUCIVE, ¿cuánto debo?',
@@ -343,7 +343,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         q: '¿Cuándo vence la patente 2027?',
-        a: 'Al 10 de diciembre de 2026 el SUCIVE todavía no había publicado el calendario de vencimientos 2027 ni el Texto Ordenado del año. Lo que sí está resuelto, desde el 15 de noviembre de 2026, es el valor: los vehículos a combustión pagan lo mismo que en 2026. Como antecedente, en 2026 la primera cuota venció el 20 de enero y las otras cinco cada dos meses.',
+        a: 'La primera cuota es en enero y las otras cinco en los demás meses impares, según el Texto Ordenado del SUCIVE 2027. El día exacto no estaba publicado al 25 de diciembre de 2026; en 2026 la primera venció el 20 de enero. Los vehículos a nafta o gasoil pagan lo mismo que en 2026.',
       },
       {
         q: '¿Qué pasa si el vencimiento cae un sábado?',
@@ -387,7 +387,13 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         label:
-          'Portada del SUCIVE — al 10/12/2026 sigue publicando el "Calendario de vencimientos 2026" y no hay Texto Ordenado ni calendario 2027',
+          'Circular DAV 206/2026, Texto Ordenado del SUCIVE 2027 (9/12/2026) — art. 21 ("en seis (6) cuotas los meses impares") y art. 31 (20% y 10%, "no serán acumulables")',
+        url: 'https://www.gub.uy/congreso-intendentes/institucional/informacion-gestion/informacion-publica/nota-circular-20626',
+        publisher: 'Congreso de Intendentes',
+      },
+      {
+        label:
+          'Portada del SUCIVE — al 25/12/2026 sigue publicando el "Calendario de vencimientos 2026"',
         url: 'https://www.sucive.gub.uy/',
         publisher: 'SUCIVE',
       },

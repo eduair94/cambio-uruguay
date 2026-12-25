@@ -124,7 +124,7 @@ export const comoSaberSiTengoDeudasGuide: Guide = {
       heading: 'Patente y multas: por matrícula, no por cédula',
       body: 'La deuda de un vehículo no se busca por la persona sino por el vehículo. La consulta de deuda del SUCIVE pide el origen, nacional o extranjero, la matrícula, el padrón y el gobierno departamental donde está empadronado, más una verificación, y todos los campos son obligatorios. El padrón figura en la libreta o en una factura del vehículo. Las infracciones de tránsito tienen una consulta aparte en el mismo sitio, con los mismos datos. Si tuviste un auto o una moto a tu nombre y querés saber si quedó algo pendiente, juntá primero esos datos, y para cualquier otra consulta el SUCIVE te manda a la intendencia donde está empadronado el vehículo. Un aviso del propio SUCIVE que vale repetir: no manda mensajes con enlaces, así que un SMS con un link por una supuesta multa no es suyo y no hay que abrirlo. Cuándo vence la patente, cómo se paga y qué pasa con las multas están en nuestras dos páginas del tema.',
       links: [
-        { label: 'Pagar la patente del SUCIVE', to: '/guias/pagar-patente-sucive-uruguay' },
+        { label: 'SUCIVE: consultar y pagar la deuda', to: '/guias/pagar-patente-sucive-uruguay' },
         { label: 'Multas de tránsito y patente', to: '/multas-de-transito-y-patente-uruguay' },
       ],
     },
