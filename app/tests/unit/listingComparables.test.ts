@@ -1,6 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { computerComparablesSource, computerComparedWith } from '../../utils/computerComparables'
-import { carComparablesGroup, carComparablesSource } from '../../utils/carComparables'
+import {
+  computerComparablesSource,
+  computerComparedWith,
+  computerGroupDirectory,
+} from '../../utils/computerComparables'
+import {
+  carComparablesGroup,
+  carComparablesSource,
+  carGroupDirectory,
+} from '../../utils/carComparables'
+import {
+  computerNormalizeQuery,
+  computerFilterChips,
+  computerQueryParams,
+  computerQueryWithout,
+} from '../../utils/computadoras'
+import { pcOffersParams, pcOffersQuery } from '../../utils/pcOffers'
 import type { ComputerPublicListing } from '../../utils/computadorasPublic'
 import type { PublicCarListing, PublicCarOpportunityItem } from '../../utils/carsPublic'
 import { installNitroGlobals } from './helpers/nitro'
@@ -92,6 +107,71 @@ describe('computerComparedWith', () => {
   })
 })
 
+describe('«Ver todos»: el directorio con los filtros del grupo', () => {
+  // Un id real de producción (25/12/2026) por cada forma de `cohortKeys`; que el filtro pida justo el
+  // grupo que armó el catálogo lo prueba tests/computadoras/app_mirror.test.ts en la raíz.
+  it.each([
+    ['desktop|cpu:i5-10400f|gpu:gtx-1650', 'PC de escritorio · I5 10400F · GTX 1650'],
+    [
+      'desktop|cpu:ryzen-5-5600g|sin-dedicada',
+      'PC de escritorio · RYZEN 5 5600G · Sin placa de video dedicada',
+    ],
+    ['notebook|cpu:i5-1145g7|16', 'Notebook · I5 1145G7 · 16 GB de RAM'],
+    ['notebook|macbook-air|cpu:apple-m1|8', 'Notebook · Macbook air · APPLE M1 · 8 GB de RAM'],
+    ['notebook|macbook-pro|2015', 'Notebook · Macbook pro · 2015'],
+    ['notebook|thinkpad|T490|core-i5', 'Notebook · Thinkpad T490 · Core i5'],
+    ['notebook|elitebook|820 G3|core-i5', 'Notebook · Elitebook 820 G3 · Core i5'],
+    ['notebook|core-i5-gen8|8', 'Notebook · Core i5 de 8.ª generación · 8 GB de RAM'],
+  ])('%s', (id, label) => {
+    const { path, query } = computerGroupDirectory(id)!
+    expect(path).toBe('/computadoras-usadas-uruguay')
+    expect(query).toEqual({ grupo: id, sinFallas: '1', orden: 'precio_asc' })
+    // Lo que sale tiene que entrar: un filtro que el directorio no acepta abriría la lista entera.
+    const read = computerNormalizeQuery(query)
+    expect(computerQueryParams(read)).toEqual(query)
+    const chip = computerFilterChips(read).find(({ keys }) => keys.includes('grupo'))!
+    expect(chip.label).toBe(label)
+    // Cada dato en su elemento: la frase entera no la conoce la memoria de traducción.
+    expect(chip.parts).toEqual(label.split(' · '))
+    expect(computerQueryWithout(read, chip.keys).grupo).toBe('')
+  })
+  it('un id que el directorio no sabe pedir no lleva a uno más ancho', () => {
+    for (const id of ['notebook|', 'notebook|?', 'heladera|cpu:i5-1145g7', 'notebook||x|core-i5'])
+      expect(computerGroupDirectory(id)).toBeNull()
+    expect(computerNormalizeQuery({ grupo: 'notebook|?' }).grupo).toBe('')
+  })
+
+  it.each([
+    'cpu:ryzen-5-5600x',
+    'gpu:rtx-3060-12gb',
+    'ram:ddr4:16',
+    'ram:ddr4-sodimm:8',
+    'storage:nvme:512',
+    'motherboard:socket-am4',
+    'psu:550',
+  ])('la pieza %s: su modelo exacto, usado y del más barato', id => {
+    const { path, query } = computerGroupDirectory(id)!
+    expect(path).toBe('/componentes-pc-uruguay')
+    expect(query).toEqual({ modelo: id, estado: 'usado', orden: 'precio_asc' })
+    expect(pcOffersParams(pcOffersQuery(query))).toEqual(query)
+  })
+
+  it('un auto: los del mismo modelo y año', () => {
+    expect(
+      carGroupDirectory({ brandSlug: 'suzuki', marketSlug: 'suzuki-celerio', year: 2015 })
+    ).toEqual({
+      path: '/autos-usados-uruguay',
+      query: {
+        brand: 'suzuki',
+        model: 'suzuki-celerio',
+        yearMin: '2015',
+        yearMax: '2015',
+        sort: 'price_asc',
+      },
+    })
+  })
+})
+
 const peer = (key: string, priceUsd: number) => ({
   key,
   source: 'mercadolibre' as const,
@@ -107,7 +187,15 @@ const peer = (key: string, priceUsd: number) => ({
   lastSeen: '2026-12-24T00:00:00.000Z',
 })
 const opportunity = {
-  subject: { key: 'ml-MLU1000000', brand: 'Toyota', model: 'Hilux', year: 2018, priceUsd: 20_000 },
+  subject: {
+    key: 'ml-MLU1000000',
+    brand: 'Toyota',
+    model: 'Hilux',
+    brandSlug: 'toyota',
+    marketSlug: 'toyota-hilux',
+    year: 2018,
+    priceUsd: 20_000,
+  },
   sample: { median: 29_000, n: 2 },
   comparables: [peer('ml-MLU2000000', 30_000), peer('ml-MLU3000000', 28_000)],
 } as unknown as PublicCarOpportunityItem
@@ -154,6 +242,13 @@ const listedRows = vi.fn()
 const storedGroups = vi.fn()
 const askedGroups: unknown[] = []
 const loadCarOpportunities = vi.fn()
+const countComputers = vi.fn()
+const countCars = vi.fn()
+const partOffers = vi.fn()
+/** Un `countDocuments().maxTimeMS()`, que se espera como una promesa. */
+const counting = (count: (filter: unknown) => number) => (filter: unknown) => ({
+  maxTimeMS: async () => count(filter),
+})
 const chain = (lean: () => unknown) => {
   const query: Record<string, unknown> = {}
   for (const link of ['select', 'maxTimeMS']) query[link] = () => query
@@ -162,8 +257,16 @@ const chain = (lean: () => unknown) => {
 }
 vi.mock('../../server/utils/db', () => ({ connectDb }))
 vi.mock('../../server/models/ComputerCatalog', () => ({
-  ComputerCatalogModel: { findOne: () => chain(computerRow), find: () => chain(listedRows) },
+  ComputerCatalogModel: {
+    findOne: () => chain(computerRow),
+    find: () => chain(listedRows),
+    countDocuments: counting(filter => countComputers(filter)),
+  },
 }))
+vi.mock('../../server/models/ComputerMeta', () => ({
+  ComputerMetaModel: { findOne: () => chain(() => ({ meta: { freshDays: 4 } })) },
+}))
+vi.mock('../../server/utils/pcData', () => ({ pcData: async () => ({ offers: partOffers() }) }))
 vi.mock('../../server/models/ComputerComparable', () => ({
   ComputerComparableModel: {
     find: (filter: unknown) => {
@@ -173,12 +276,16 @@ vi.mock('../../server/models/ComputerComparable', () => ({
   },
 }))
 vi.mock('../../server/models/CarCatalog', () => ({
-  CarCatalogModel: { find: () => chain(() => []) },
+  CarCatalogModel: {
+    find: () => chain(() => []),
+    countDocuments: counting(filter => countCars(filter)),
+  },
 }))
 vi.mock('../../server/utils/cars', () => ({
   carListingProjection: {},
   publicCarRow: (row: unknown) => row,
   loadCarOpportunities,
+  loadCarCatalogMeta: async () => ({ freshDays: 4 }),
 }))
 vi.mock('../../server/utils/facebookCovers', () => ({
   withFacebookCovers: async (rows: Array<{ href: string | null }>) =>
@@ -195,6 +302,7 @@ vi.stubGlobal('setResponseHeader', (_event: unknown, name: string, value: string
 )
 const computers = (await import('../../server/api/computadoras/comparables.get')).default
 const cars = (await import('../../server/api/cars/comparables.get')).default
+const { withDirectoryTotals } = await import('../../server/utils/listingComparables')
 
 const stored = (id: string, slugs: string[]) => ({
   id,
@@ -222,6 +330,8 @@ describe('/api/computadoras/comparables', () => {
     askedGroups.length = 0
     connectDb.mockReset().mockResolvedValue(undefined)
     getQuery.mockReturnValue({ aviso: 'fb-1415559167398416' })
+    countComputers.mockReset().mockReturnValue(0)
+    partOffers.mockReset().mockReturnValue([])
     computerRow.mockReset().mockReturnValue(computer())
     listedRows.mockReset().mockReturnValue([{ slug: 'fb-2000000' }])
     storedGroups
@@ -245,6 +355,67 @@ describe('/api/computadoras/comparables', () => {
       { id: 'fb-3000000', to: null, href: 'https://www.facebook.com/marketplace/item/3000000/' },
     ])
     expect(headers.get('cache-control')).toContain('public')
+  })
+  it('«Ver todos» de una pieza cuenta las usadas del directorio de componentes', async () => {
+    const offer = (slug: string, condition: string) => ({
+      role: 'cpu',
+      slugs: [slug],
+      condition,
+      facts: {},
+    })
+    partOffers.mockReturnValue([
+      offer('cpu:ryzen-5-5600x', 'used'),
+      offer('cpu:ryzen-5-5600x', 'used'),
+      offer('cpu:ryzen-5-5600x', 'new'),
+      offer('cpu:ryzen-5-3600', 'used'),
+    ])
+    expect((await computers({} as never)).groups[0]!.all).toEqual({
+      path: '/componentes-pc-uruguay',
+      query: { modelo: 'cpu:ryzen-5-5600x', estado: 'usado', orden: 'precio_asc' },
+      total: 2,
+    })
+  })
+  it('el de una máquina cuenta con el filtro del directorio, y sin otro aviso no hay enlace', async () => {
+    const id = 'notebook|cpu:i5-1145g7|16'
+    computerRow.mockReturnValue(
+      computer({
+        kind: 'notebook',
+        kindGroup: 'computer',
+        valuation: { parts: [], reference: 'comparables' },
+        comparables: { id, label: 'x', medianUsd: 400, n: 5, basis: 'cpu' },
+        opportunity: null,
+      })
+    )
+    storedGroups.mockReturnValue([stored(id, ['fb-2000000'])])
+    countComputers.mockReturnValue(9)
+    expect((await computers({} as never)).groups[0]!.all).toMatchObject({ total: 9 })
+    expect(countComputers).toHaveBeenCalledWith(
+      expect.objectContaining({
+        $and: [{ kind: 'notebook', 'cpu.slug': 'cpu:i5-1145g7', ramGb: 16 }],
+      })
+    )
+    countComputers.mockReturnValue(1)
+    expect((await computers({} as never)).groups[0]!.all).toBeNull()
+  })
+  it('si no se pudo contar, la muestra se contesta igual, sin el enlace', async () => {
+    partOffers.mockImplementation(() => {
+      throw new Error('down')
+    })
+    expect((await computers({} as never)).groups).toMatchObject([{ n: 2, all: null }])
+  })
+  it('un total que tarda no demora la muestra', async () => {
+    vi.useFakeTimers()
+    try {
+      const answer = withDirectoryTotals(
+        [{ id: 'x', label: 'x', medianUsd: 1, n: 2, items: [] }],
+        () => ({ path: '/x', query: {} }),
+        () => new Promise<number>(() => {})
+      )
+      await vi.advanceTimersByTimeAsync(2_000)
+      expect(await answer).toMatchObject([{ id: 'x', all: null }])
+    } finally {
+      vi.useRealTimers()
+    }
   })
   it('un slug imposible es 404 sin tocar la base, y uno que no está también', async () => {
     getQuery.mockReturnValue({ aviso: "fb-1'; drop" })
@@ -270,7 +441,12 @@ describe('/api/cars/comparables', () => {
     connectDb.mockReset().mockResolvedValue(undefined)
     loadCarOpportunities.mockResolvedValue({ items: [opportunity] })
     getQuery.mockReturnValue({ aviso: 'ml-MLU1000000' })
+    countCars.mockReturnValue(31)
     const answer = await cars({} as never)
+    expect(answer.groups[0]!.all).toMatchObject({ path: '/autos-usados-uruguay', total: 31 })
+    expect(countCars).toHaveBeenCalledWith(
+      expect.objectContaining({ marketSlug: 'toyota-hilux', year: { $gte: 2018, $lte: 2018 } })
+    )
     expect(answer).toMatchObject({ priceUsd: 20_000, groups: [{ medianUsd: 29_000 }] })
     expect(answer.groups[0]!.items).toHaveLength(2)
     getQuery.mockReturnValue({ aviso: 'ml-MLU9999999' })

@@ -1,15 +1,50 @@
 import { ComputerCatalogModel } from '../../models/ComputerCatalog'
 import { ComputerComparableModel } from '../../models/ComputerComparable'
+import { ComputerMetaModel } from '../../models/ComputerMeta'
 import { connectDb } from '../../utils/db'
 import { readComputerPreview } from '../../utils/computadorasPreview'
-import { withFacebookComparables } from '../../utils/listingComparables'
-import { COMPUTER_ROW_PROJECTION, computerAvisoSlugValid } from '../../../utils/computadoras'
+import { withDirectoryTotals, withFacebookComparables } from '../../utils/listingComparables'
+import { pcData } from '../../utils/pcData'
+import {
+  COMPUTER_FRESH_DAYS_FALLBACK,
+  COMPUTER_META_ID,
+  COMPUTER_ROW_PROJECTION,
+  computerAvisoSlugValid,
+  computerMatch,
+  computerNormalizeQuery,
+} from '../../../utils/computadoras'
 import type {
   ComputerPublicComparableGroup,
   ComputerPublicListing,
+  ComputerPublicMetaDoc,
 } from '../../../utils/computadorasPublic'
-import { computerComparableGroups, computerComparedWith } from '../../../utils/computerComparables'
-import type { ComparablesResponse } from '../../../utils/listingComparables'
+import {
+  computerComparableGroups,
+  computerComparedWith,
+  computerGroupDirectory,
+} from '../../../utils/computerComparables'
+import type { ComparablesDirectory, ComparablesResponse } from '../../../utils/listingComparables'
+import { PC_PARTS_PATH } from '../../../utils/pcBuilder'
+import { pcOfferMatches, pcOffersQuery } from '../../../utils/pcOffers'
+
+/** Cuántos avisos muestra hoy el directorio con esos filtros, contados con su propia regla. */
+async function directoryTotal({ path, query }: ComparablesDirectory): Promise<number> {
+  if (path === PC_PARTS_PATH) {
+    const wanted = pcOffersQuery(query)
+    return (await pcData()).offers.filter(offer => pcOfferMatches(offer, wanted)).length
+  }
+  const doc = (await ComputerMetaModel.findOne({ key: COMPUTER_META_ID })
+    .select({ _id: 0, 'meta.freshDays': 1 })
+    .maxTimeMS(5_000)
+    .lean()) as unknown as ComputerPublicMetaDoc | null
+  return ComputerCatalogModel.countDocuments(
+    computerMatch(
+      computerNormalizeQuery(query),
+      new Date().toISOString().slice(0, 10),
+      doc?.meta?.freshDays ?? COMPUTER_FRESH_DAYS_FALLBACK
+    )
+  ).maxTimeMS(5_000)
+}
 
 /**
  * Los avisos con los que se comparó el precio de UNA computadora o pieza (`?aviso=<slug>`): la
@@ -57,8 +92,12 @@ export default defineEventHandler(async (event): Promise<ComparablesResponse> =>
         .select({ _id: 0, slug: 1 })
         .maxTimeMS(5_000)
         .lean()
-      groups = await withFacebookComparables(
-        computerComparableGroups(slug, ids, stored, new Set(listed.map(row => String(row.slug))))
+      groups = await withDirectoryTotals(
+        await withFacebookComparables(
+          computerComparableGroups(slug, ids, stored, new Set(listed.map(row => String(row.slug))))
+        ),
+        group => computerGroupDirectory(group.id),
+        directoryTotal
       )
     }
   } catch (error) {

@@ -34,6 +34,12 @@ export interface ComparableAdvert {
   own: boolean
 }
 
+/** «Ver todos»: el directorio con los filtros de esa muestra. */
+export interface ComparablesDirectory {
+  path: string
+  query: Record<string, string>
+}
+
 export interface ComparablesGroup {
   id: string
   label: string
@@ -41,6 +47,11 @@ export interface ComparablesGroup {
   n: number
   /** Del más barato al más caro. */
   items: ComparableAdvert[]
+  /**
+   * Los que hay publicados hoy con esos filtros. No es la muestra: ella guarda avisos que ya se
+   * fueron y deja afuera precios fuera de rango. null si los filtros no encuentran al menos dos.
+   */
+  all?: (ComparablesDirectory & { total: number }) | null
 }
 
 export interface ComparablesResponse {

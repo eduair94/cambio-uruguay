@@ -1,5 +1,5 @@
-import type { ComparablesSource } from '~/utils/listingComparables'
-import type { CardPrice } from '~/utils/sellerText'
+import type { ComparablesSource } from './listingComparables'
+import type { CardPrice } from './sellerText'
 
 /** Lo que muestra la vista rápida de un aviso (components/directory/QuickView.vue). */
 export interface QuickViewFact {

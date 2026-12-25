@@ -488,6 +488,8 @@ function apply() {
           : '',
       // Igual la placa exacta de esa tabla: vale hasta que se elige un modelo en «Placa de video».
       placa: draft.gpu.length ? '' : props.query.placa,
+      // El grupo de avisos comparables sólo llega por enlace: el panel busca adentro y su chip lo saca.
+      grupo: props.query.grupo,
       dedicada: draft.dedicada ? '1' : '',
       ssd: draft.ssd ? '1' : '',
       sinFallas: draft.sinFallas ? '1' : '',

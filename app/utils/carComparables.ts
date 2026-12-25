@@ -1,6 +1,11 @@
-import { CAR_SOURCE_RULES, carPath, carSafePermalink, formatCarKm } from './cars'
+import { carSameYearQuery } from './carRivals'
+import { CARS_PATH, CAR_SOURCE_RULES, carPath, carSafePermalink, formatCarKm } from './cars'
 import type { PublicCarListing, PublicCarOpportunityItem } from './carsPublic'
-import type { ComparablesGroup, ComparablesSource } from './listingComparables'
+import type {
+  ComparablesDirectory,
+  ComparablesGroup,
+  ComparablesSource,
+} from './listingComparables'
 
 /** Los autos iguales contra los que se midió una oportunidad; null si el aviso no es una. */
 export function carComparablesSource(
@@ -13,6 +18,11 @@ export function carComparablesSource(
       }
     : null
 }
+
+/** «Ver todos»: los del mismo modelo y año, sin acotar versión ni kilómetros. */
+export const carGroupDirectory = (
+  car: Pick<PublicCarListing, 'brandSlug' | 'marketSlug' | 'year'>
+): ComparablesDirectory => ({ path: CARS_PATH, query: carSameYearQuery(car) })
 
 /**
  * La muestra de la oportunidad como la lee el popup. `listed` son las filas del catálogo de hoy: dan

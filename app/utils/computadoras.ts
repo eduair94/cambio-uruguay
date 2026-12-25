@@ -463,6 +463,9 @@ export interface ComputerQuery {
   /** Modelos de placa dedicada (`rtx-5050`, `rx-580`), de notebook o de escritorio: el filtro
    * «Placa de video» del panel. */
   gpu: string
+  /** Un grupo de avisos comparables (`notebook|core-i5-gen10|8`): los que el catálogo mide entre sí.
+   * Llega por enlace desde «Avisos con los que se compara». */
+  grupo: string
   /** Sólo con placa de video dedicada. */
   dedicada: boolean
   ramMin: number | null
@@ -572,6 +575,52 @@ const computerPieceSlug = (value: unknown, role: 'cpu' | 'gpu'): string => {
   return prefix === `${role}:` && COMPUTER_FACET_SLUG_RE.test(rest) ? raw : ''
 }
 
+/**
+ * Lo que pide el id de un grupo de máquinas comparables, con la regla que lo armó (`cohortKeys` en
+ * classes/computadoras/catalog.ts) y un nombre para cada dato. `null` si no tiene una de sus formas:
+ * una forma nueva allá necesita su caso acá. Los grupos sin procesador exacto (un Mac por año, una
+ * línea y su modelo, una familia y su generación) no llevan a los avisos que sí lo dicen: el catálogo
+ * mide a esos en otro grupo.
+ */
+export function computerGroupOf(
+  id: string
+): { match: Record<string, unknown>; labels: string[] } | null {
+  const [kind = '', ...segments] = id.split('|')
+  if (!(COMPUTER_MACHINE_KINDS as readonly string[]).includes(kind) || !segments.length) return null
+  const match: Record<string, unknown> = { kind }
+  const labels = [COMPUTER_KIND_LABEL[kind as ComputerPublicKind]]
+  const add = (fields: Record<string, unknown>, label: string) => {
+    Object.assign(match, fields)
+    labels.push(label)
+  }
+  const [line = '', model = '', family = ''] = segments
+  if (segments.length === 3 && !model.includes(':')) {
+    if (![line, family].every(slug => COMPUTER_FACET_SLUG_RE.test(slug)) || !model) return null
+    add({ line, model }, `${computerSlugTitle(line)} ${model}`)
+    add({ cpuFamily: family, 'cpu.slug': null }, computerCpuFamilyLabel(family))
+    return { match, labels }
+  }
+  for (const segment of segments) {
+    const generation = /^(.+)-gen(\d{1,2})$/.exec(segment)
+    if (computerPieceSlug(segment, 'cpu')) add({ 'cpu.slug': segment }, computerSlugText(segment))
+    else if (computerPieceSlug(segment, 'gpu'))
+      add({ gpuSlug: segment }, computerGpuModelText(segment.slice(4)))
+    else if (segment === 'sin-dedicada')
+      add({ gpuDedicated: { $ne: true } }, 'Sin placa de video dedicada')
+    else if (/^\d{4}$/.test(segment)) add({ modelYear: Number(segment), 'cpu.slug': null }, segment)
+    else if (/^\d{1,2}$/.test(segment)) add({ ramGb: Number(segment) }, `${segment} GB de RAM`)
+    else if (generation)
+      add(
+        { cpuFamily: generation[1], 'cpu.generation': Number(generation[2]), 'cpu.slug': null },
+        `${computerCpuFamilyLabel(generation[1])} de ${computerGenerationLabel(Number(generation[2]))}`
+      )
+    else if (COMPUTER_FACET_SLUG_RE.test(segment))
+      add({ line: segment }, computerSlugTitle(segment))
+    else return null
+  }
+  return { match, labels }
+}
+
 /** Normaliza la query de la URL. Un rango de precio dado vuelta se da vuelta: es un error de
  * tipeo que la página arregla sola, en vez de devolver cero resultados. */
 export function computerNormalizeQuery(raw: Record<string, unknown>): ComputerQuery {
@@ -583,8 +632,10 @@ export function computerNormalizeQuery(raw: Record<string, unknown>): ComputerQu
     computerAmount(raw.precioMinUsd, 1, 100_000),
     computerAmount(raw.precioMaxUsd, 1, 100_000)
   )
+  const grupo = computerStr(raw.grupo, 100)
   return {
     q: computerStr(raw.q, 80),
+    grupo: computerGroupOf(grupo) ? grupo : '',
     tipo: computerTipoOf(raw.tipo),
     marca: multiFilterOf(raw.marca, COMPUTER_CPU_BRANDS),
     familia: multiFilterLike(raw.familia, COMPUTER_FACET_SLUG_RE, true),
@@ -633,6 +684,7 @@ export function computerQueryParams(query: ComputerQuery): Record<string, string
   if (query.procesador) params.procesador = query.procesador
   if (query.placa) params.placa = query.placa
   if (query.gpu) params.gpu = query.gpu
+  if (query.grupo) params.grupo = query.grupo
   if (query.dedicada) params.dedicada = '1'
   if (query.ramMin != null) params.ramMin = String(query.ramMin)
   if (query.ssd) params.ssd = '1'
@@ -720,6 +772,7 @@ export function computerQueryWithout(
       name === 'q' ||
       name === 'procesador' ||
       name === 'placa' ||
+      name === 'grupo' ||
       name === 'gpu' ||
       name === 'departamento' ||
       name === 'linea'
@@ -763,6 +816,8 @@ export interface ComputerFilterChip {
   key: string
   keys: ComputerQueryKey[]
   label: string
+  /** Los datos que nombra `label`, uno por uno, si son varios. */
+  parts?: string[]
 }
 
 /** Los filtros activos, en el orden en que la gente los piensa: qué es, qué tiene adentro, cuánto
@@ -782,6 +837,8 @@ export function computerFilterChips(
     fallback: (item: string) => string
   ) => multiFilterLabel(value, item => named(list, item, fallback(item)))
   if (query.q) chips.push({ keys: ['q'], label: `"${query.q}"` })
+  const group = computerGroupOf(query.grupo)
+  if (group) chips.push({ keys: ['grupo'], label: group.labels.join(' · '), parts: group.labels })
   if (query.tipo) chips.push({ keys: ['tipo'], label: computerTipoLabel(query.tipo) })
   if (query.marcaEquipo)
     chips.push({
@@ -939,6 +996,9 @@ export function computerMatch(
   // pieza y una placa de notebook no la tiene.
   if (query.gpu) match.gpuModel = multiFilterMatch(query.gpu)
   if (query.dedicada) match.gpuDedicated = true
+  // Aparte, y no mezclado con los de arriba: elegir otra familia en el panel no puede pisar la del grupo.
+  const group = computerGroupOf(query.grupo)
+  if (group) match.$and = [group.match]
   // `$gte` ya excluye null: un aviso que no declara la RAM no cumple un mínimo de RAM.
   if (query.ramMin != null) match.ramGb = { $gte: query.ramMin }
   // `true` y nada más: un disco de tipo «no declarado» deja `hasSsd` en null, y no se lo muestra

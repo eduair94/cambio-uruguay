@@ -1,12 +1,19 @@
 import {
+  COMPUTADORAS_PATH,
   COMPUTER_SOURCE_LABEL,
   computerAvisoPath,
+  computerGroupOf,
   computerPlace,
   computerReferenceOf,
   computerSafePermalink,
 } from './computadoras'
 import type { ComputerPublicComparableGroup, ComputerPublicListing } from './computadorasPublic'
-import type { ComparablesGroup, ComparablesSource } from './listingComparables'
+import type {
+  ComparablesDirectory,
+  ComparablesGroup,
+  ComparablesSource,
+} from './listingComparables'
+import { PC_PARTS_PATH } from './pcBuilder'
 
 type Compared = Pick<
   ComputerPublicListing,
@@ -49,6 +56,20 @@ export function computerComparablesSource(computer: Compared): ComparablesSource
         from: `/api/computadoras/comparables?aviso=${encodeURIComponent(computer.slug)}`,
         count,
       }
+    : null
+}
+
+/**
+ * El directorio con los avisos de un grupo, para «Ver todos». Una pieza (`ram:ddr4:16`) es un modelo
+ * del directorio de componentes; una máquina es su grupo (`computerGroupOf`) sin fallas declaradas,
+ * que es como el catálogo arma la muestra. `null` si el directorio no lo sabe pedir: abrir uno más
+ * ancho mostraría avisos con los que no se comparó.
+ */
+export function computerGroupDirectory(id: string): ComparablesDirectory | null {
+  if (!id.includes('|'))
+    return { path: PC_PARTS_PATH, query: { modelo: id, estado: 'usado', orden: 'precio_asc' } }
+  return computerGroupOf(id)
+    ? { path: COMPUTADORAS_PATH, query: { grupo: id, sinFallas: '1', orden: 'precio_asc' } }
     : null
 }
 
