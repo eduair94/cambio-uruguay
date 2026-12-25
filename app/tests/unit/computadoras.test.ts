@@ -731,6 +731,22 @@ describe('la valuación: nunca un parcial como total', () => {
       ).not.toMatch(/ganga|oportunidad/)
   })
 
+  it('un combo se mide contra la suma de sus piezas, no contra el procesador solo', () => {
+    const combo = listing({ kind: 'combo', kindGroup: 'part', valuation: valuation() })
+    expect(computerVerdictLabel(combo)).toBe('Pide menos que sus piezas usadas')
+    expect(computerRatioText(combo)).toBe(
+      nb('Pide 80 % de lo que valen sus piezas usadas (US$ 240).')
+    )
+    const contraNuevas = listing({
+      kind: 'combo',
+      kindGroup: 'part',
+      valuation: valuation({ reference: 'new', usedTotalUsd: null, ratio: 0.62 }),
+    })
+    expect(computerRatioText(contraNuevas)).toBe(
+      nb('Pide 62 % de lo que cuestan sus piezas nuevas (US$ 330).')
+    )
+  })
+
   it('el cociente cita el monto de su referencia', () => {
     expect(computerRatioText(listing({ valuation: valuation() }))).toBe(
       nb('Pide 80 % de lo que valen sus piezas usadas (US$ 240).')
