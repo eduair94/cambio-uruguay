@@ -37,6 +37,23 @@ describe('mergeLenders', () => {
   })
 })
 
+describe('amounts and terms', () => {
+  const [seed] = LENDERS
+  const merged = (patch: { maxAmountUyu?: number; maxTermMonths?: number }) =>
+    mergeLenders({}, [{ id: seed!.id, ...patch }])[0]!
+
+  it('are the ones of the weekly reading', () => {
+    expect(merged({ maxAmountUyu: 777000, maxTermMonths: 84 })).toMatchObject({
+      maxAmount: 777000,
+      maxTermMonths: 84,
+    })
+  })
+
+  it('stay when the reading does not say them', () => {
+    expect(merged({}).maxTermMonths).toBe(seed!.maxTermMonths)
+  })
+})
+
 describe('withCheckedRates', () => {
   it('moves only the rate of the weekly patch and adds the lenders it lacks', () => {
     const weekly = [{ id: 'oca', teaPct: 31.2, teaMaxPct: null, maxTermMonths: 48 }]

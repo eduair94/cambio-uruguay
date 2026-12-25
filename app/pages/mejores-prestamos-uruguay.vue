@@ -50,8 +50,12 @@
       <strong>CFT</strong> y casi siempre es más alta, porque en Uruguay la TEA que se publicita
       suele no incluir el IVA sobre los intereses. Las que llevan el signo ≈ vienen de una revisión
       anterior: hoy no las encontramos escritas en el sitio de la entidad. Las tasas se vuelven a
-      leer cada semana en el sitio de cada entidad; montos, plazos y requisitos son de la última
-      revisión completa. La
+      leer cada semana en el sitio de cada entidad, y el
+      <NuxtLink :to="localePath('/historial-tasas-prestamos-uruguay')" class="cu-link">
+        historial de tasas
+      </NuxtLink>
+      muestra cuánto cambió cada una; montos, plazos y requisitos son de la última revisión
+      completa. La
       <NuxtLink :to="localePath('/prestamos-uruguay')" class="cu-link">
         comparativa de préstamos
       </NuxtLink>
@@ -1185,7 +1189,7 @@ const FAQ = computed<FaqItem[]>(() => [
   {
     id: 'tope-usura',
     question: '¿Cuál es el tope legal y qué pasa si un prestamista lo supera?',
-    answer: `La Ley 18.212 pone el techo en un porcentaje sobre la tasa MEDIA que el Banco Central publica cada mes por segmento. Para un préstamo personal en pesos, chico (menos de 10.000 UI, unos $ 66.351) y sin autorización de descuento del sueldo, el tope vigente desde el ${vigenteDesdeLabel.value} es ${topeChicoLabel.value} —80% en mora—, porque ese segmento tiene la tasa media más alta del sistema (${mediaChicaLabel.value}): el promedio de mercado no es un parámetro de razonabilidad, es solo un promedio. Con retención de haberes el tope baja mucho: 27,43% para "otra retención" y apenas 25,32% para crédito de nómina. Si un prestamista cobra por encima del tope, la ley hace caducar TODO el interés y los cargos —no solo el excedente— y lo ya cobrado se descuenta del capital; además es delito si hubo aprovechamiento de tu necesidad, con pena de seis meses a cuatro años. Se denuncia ante el BCU (si el prestamista está supervisado) o ante la Unidad Defensa del Consumidor del MEF si no lo está.`,
+    answer: `La Ley 18.212 pone el techo en un porcentaje sobre la tasa MEDIA que el Banco Central publica cada mes por segmento. Para un préstamo personal en pesos, chico (menos de 10.000 UI, unos $ 66.351) y sin autorización de descuento del sueldo, el tope vigente desde el ${vigenteDesdeLabel.value} es ${topeChicoLabel.value} —80% en mora—, porque ese segmento tiene la tasa media más alta del sistema (${mediaChicaLabel.value}): el promedio de mercado no es un parámetro de razonabilidad, es solo un promedio. Con retención de haberes el tope baja mucho: se calcula sobre la tasa media de los préstamos con descuento del sueldo, que es varias veces menor, y la ley permite sumarle un 30% en vez de un 55%, o apenas un 20% si es un Crédito de Nómina. Si un prestamista cobra por encima del tope, la ley hace caducar TODO el interés y los cargos —no solo el excedente— y lo ya cobrado se descuenta del capital; además es delito si hubo aprovechamiento de tu necesidad, con pena de seis meses a cuatro años. Se denuncia ante el BCU (si el prestamista está supervisado) o ante la Unidad Defensa del Consumidor del MEF si no lo está.`,
   },
   {
     id: 'iva-y-gastos',

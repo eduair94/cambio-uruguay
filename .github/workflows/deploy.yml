@@ -548,6 +548,8 @@ jobs:
               - 'classes/email/template.ts'
               - 'classes/equipar/registry.ts'
               - 'classes/usefulapps/catalog.ts'
+              # rateHistory.test.ts exige un nombre en app/utils/rateHistory.ts para cada condición que se sigue
+              - 'classes/loantiers/conditions.ts'
               # productosVidaParity.test.ts compara claves, orden, label y mlQueries[0] con app/utils/productosVidaCatalog.ts
               - 'classes/productosvida/registry.ts'
               # La taxonomía de piezas (carPartsTaxonomyParity.test.ts).

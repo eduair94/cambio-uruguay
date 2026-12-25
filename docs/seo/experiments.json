@@ -5815,6 +5815,19 @@
         "aumento jubilaciones enero 2027"
       ],
       "hypothesis": "El 22/12/2026 el BPS adelanto que el ajuste de enero rondaria el 6 % y la guia solo mostraba lo acumulado por el Indice Medio de Salarios hasta octubre (5,47 %). Ahora la segunda seccion pone las dos cifras juntas, dice de quien es cada una y muestra en pesos cuanto cambia una jubilacion con cada porcentaje; la respuesta corta y la primera pregunta frecuente nombran la estimacion. Titulo y descripcion no cambian. Es lo que se busca entre fin de diciembre y el primer cobro de enero: se espera que suba la porcion de clics del sitio que se lleva la guia."
+    },
+    {
+      "id": "historial-tasas-prestamos-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-25",
+      "routes": [
+        "/historial-tasas-prestamos-uruguay"
+      ],
+      "queries": [
+        "historial tasas de interes prestamos uruguay",
+        "tasas medias de interes bcu historico",
+        "tope de usura uruguay historico"
+      ],
+      "hypothesis": "Pagina nueva: cuanto cambio la tasa que publica cada entidad desde 2024 y los topes de usura mes a mes desde 2020. El BCU pisa su PDF todos los meses y nadie publica la serie, asi que se espera aparecer en las consultas de historico de tasas medias y de topes, y recibir lectores desde /prestamos-uruguay y /ley-de-usura-uruguay. Exito a 28 dias: indexada y con impresiones en esas consultas."
     }
   ]
 }

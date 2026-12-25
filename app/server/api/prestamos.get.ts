@@ -12,5 +12,5 @@ export default defineCachedEventHandler(
       updatedAt: checked?.updatedAt || null,
     }
   },
-  { maxAge: 60 * 30, name: 'prestamos-v3', getKey: () => 'all' }
+  { maxAge: 60 * 30, name: 'prestamos-v4', getKey: () => 'all' }
 )

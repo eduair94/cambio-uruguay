@@ -11,19 +11,30 @@ import {
 
 export interface LoanRatesResponse {
   rates: Record<string, PublishedRate>
+  /** The products for merging debts of the lenders that have one. */
+  refinancing?: Record<string, PublishedRate>
   updatedAt: string
 }
 
-/** A lender without a checked rate keeps the one the ranking has for it, unconfirmed on both pages. */
+/**
+ * Rate, amount and term are the ranking's, so both pages show one figure per lender. A lender without a
+ * checked rate keeps the ranking's, unconfirmed on both.
+ */
 export function mergeLenders(
   rates?: LoanRatesResponse['rates'],
   patches?: readonly LenderFactPatch[]
 ): RatedLender[] {
   const facts = new Map(mergeLenderFacts(LENDER_TIERLIST, patches).map(fact => [fact.id, fact]))
-  return LENDERS.map(lender => {
-    const rate = rates?.[lender.id]
+  return LENDERS.map(seed => {
+    const fact = facts.get(seed.id)
+    const lender = {
+      ...seed,
+      maxAmount: fact?.maxAmountUyu ?? seed.maxAmount,
+      maxTermMonths: fact?.maxTermMonths ?? seed.maxTermMonths,
+    }
+    const rate = rates?.[seed.id]
     if (rate) return { ...lender, teaPct: rate.teaPct, rate }
-    const { teaPct, teaMaxPct = null } = facts.get(lender.id) ?? lender
+    const { teaPct, teaMaxPct = null } = fact ?? seed
     return { ...lender, teaPct, teaMaxPct }
   })
 }

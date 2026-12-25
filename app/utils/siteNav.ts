@@ -1290,6 +1290,21 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'prestamo sin comprobante de ingresos',
         ],
       },
+      {
+        to: '/historial-tasas-prestamos-uruguay',
+        labelKey: 'nav.rateHistory',
+        icon: 'mdi-chart-timeline-variant',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'historial tasas prestamos',
+          'historico tasas de interes uruguay',
+          'cuanto subio la tasa de prestamos',
+          'evolucion tasas prestamos',
+          'topes de usura historico',
+          'tasas medias bcu historico',
+        ],
+      },
     ],
   },
   {

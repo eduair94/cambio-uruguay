@@ -1083,6 +1083,10 @@
         {
           "to": "/conviene-pagar-todo-con-credito-uruguay",
           "label": "¿Conviene pagar todo con crédito?"
+        },
+        {
+          "to": "/historial-tasas-prestamos-uruguay",
+          "label": "Historial de tasas de préstamos"
         }
       ],
       "guides": [

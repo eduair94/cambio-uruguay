@@ -2054,7 +2054,8 @@
     "antelPlans": "แผนของแอนเทล",
     "studyGrants": "ทุนการศึกษา",
     "rentalContract": "ก่อนเซ็นสัญญาเช่า",
-    "unifiedAllowance": "อุรุกวัย อับราซา (เงินสงเคราะห์บุตรแบบรวม)"
+    "unifiedAllowance": "อุรุกวัย อับราซา (เงินสงเคราะห์บุตรแบบรวม)",
+    "rateHistory": "ประวัติอัตราดอกเบี้ยเงินกู้"
   },
   "sitemapPage": {
     "h1": "แผนผังเว็บไซต์ Cambio Uruguay",
