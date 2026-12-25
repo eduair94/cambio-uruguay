@@ -18,6 +18,8 @@ describe('newsletter i18n compiles (no vue-i18n syntax errors)', () => {
         expect(typeof t(`newsletter.${k}`)).toBe('string')
       }
       expect(t('newsletter.emailPlaceholder')).toContain('@')
+      // Un «pepe@» se contestaba con «No pudimos procesar… Intentá de nuevo», sin decir qué corregir.
+      expect(t('newsletter.error')).toMatch(/correo|e-?mail/i)
     })
   }
 })

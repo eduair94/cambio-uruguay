@@ -136,7 +136,9 @@
             variant="outlined"
             :hint="rule.moto ? '' : 'Los modelos de 1991 o anteriores pagan un monto fijo.'"
             :persistent-hint="!rule.moto"
-            :hide-details="rule.moto"
+            :hide-details="rule.moto ? 'auto' : false"
+            :rules="[yearRule]"
+            validate-on="blur"
           />
           <VTextField
             v-if="rule.moto"
@@ -645,11 +647,17 @@ const valueUyu = computed(() => {
   const amount = parseMoneyText(amountText.value)
   return currency.value === 'USD' ? patenteValueFromUsd(amount) : amount
 })
-const modelYear = computed(() => {
-  if (estimated.value) return marketYear.value
-  const year = digits(yearText.value)
-  return year >= 1900 && year <= new Date().getFullYear() + 1 ? year : null
-})
+const LAST_MODEL_YEAR = new Date().getFullYear() + 1
+const parseModelYear = (value: string): number | null => {
+  const year = digits(value)
+  return year >= 1900 && year <= LAST_MODEL_YEAR ? year : null
+}
+// Un año que no se puede leer («18», «2050») se calculaba como si nadie lo hubiera escrito.
+const yearRule = (value: string | null) =>
+  !value || parseModelYear(value) !== null || `Poné las cuatro cifras, hasta ${LAST_MODEL_YEAR}.`
+const modelYear = computed(() =>
+  estimated.value ? marketYear.value : parseModelYear(yearText.value)
+)
 
 const outcome = computed(() =>
   calculatePatente({
