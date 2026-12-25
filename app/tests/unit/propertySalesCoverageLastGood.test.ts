@@ -17,12 +17,25 @@ vi.mock('../../server/models/PropertySaleCatalog', () => ({
       return result
     },
   },
-  PropertySaleCatalogMetaModel: {},
+  PropertySaleCatalogMetaModel: {
+    findOne: () => {
+      const query: any = { select: () => query, maxTimeMS: () => query }
+      query.lean = () =>
+        db.stalled
+          ? Promise.reject(Object.assign(new Error('x'), { name: 'MongoServerError', code: 50 }))
+          : Promise.resolve({ generatedAt: '2026-12-25T06:21:00Z', usdUyu: 40, total: 7 })
+      return query
+    },
+  },
 }))
 vi.mock('../../server/utils/db', () => ({ connectDb: vi.fn() }))
-const { loadPropertySalesCoverage } = await import('../../server/utils/propertySales')
+const { loadPropertySalesCoverage, loadPropertySalesMeta } =
+  await import('../../server/utils/propertySales')
 
-beforeEach(() => vi.useFakeTimers({ now: new Date('2026-12-25T07:00:00Z') }))
+beforeEach(() => {
+  db.stalled = false
+  vi.useFakeTimers({ now: new Date('2026-12-25T07:00:00Z') })
+})
 afterEach(() => vi.useRealTimers())
 
 it('serves the old count with its own time, marked stale, and asks the database again', async () => {
@@ -42,4 +55,12 @@ it('serves the old count with its own time, marked stale, and asks the database 
   vi.setSystemTime(new Date('2026-12-25T07:18:05Z'))
   expect(await loadPropertySalesCoverage()).toMatchObject({ stale: false, value: { listings: 9 } })
   expect(db.reads).toBe(3)
+})
+
+// Es la primera lectura del directorio: sin copia, tumbaba la página antes de llegar a las demás.
+it('serves the previous catalogue summary, with its own dates', async () => {
+  const fresh = await loadPropertySalesMeta()
+  db.stalled = true
+  expect(await loadPropertySalesMeta()).toEqual(fresh)
+  expect(fresh?.generatedAt).toBe('2026-12-25T06:21:00Z')
 })
