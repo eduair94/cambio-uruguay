@@ -152,7 +152,9 @@ async function openAdvert(page: Page, theme: 'light' | 'dark') {
   await page.route(
     url => url.pathname === '/api/computadoras',
     route =>
-      route.fulfill({ json: computerListInMemory([ROW], META, computerNormalizeQuery({}), TODAY) })
+      route.fulfill({
+        json: computerListInMemory([ROW], META, computerNormalizeQuery({ tipo: 'cpu' }), TODAY),
+      })
   )
   await page.route('**/api/facebook/aviso/**', route =>
     route.fulfill({
@@ -185,7 +187,7 @@ async function openAdvert(page: Page, theme: 'light' | 'dark') {
           __vue_app__: { config: { globalProperties: { $router: { push(to: string): unknown } } } }
         }
       ).__vue_app__.config.globalProperties.$router.push(path),
-    PATH
+    `${PATH}?tipo=cpu`
   )
   await page.locator('.pc-card__title').getByRole('link', { name: TITLE }).click()
   await expect(page.getByTestId('quick-view-price')).toBeVisible({ timeout: 30_000 })
