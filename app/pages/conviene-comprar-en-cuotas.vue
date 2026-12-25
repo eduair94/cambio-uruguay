@@ -91,11 +91,11 @@
             <div class="text-overline mb-3">La compra</div>
             <VRow density="comfortable">
               <VCol cols="12" sm="6">
-                <VTextField
-                  v-model.number="form.precioContado"
+                <DecimalField
+                  v-model="form.precioContado"
+                  thousands
                   label="Precio al contado"
                   prefix="$"
-                  type="number"
                   variant="outlined"
                   density="comfortable"
                   hide-details
@@ -103,11 +103,11 @@
                 />
               </VCol>
               <VCol cols="12" sm="6">
-                <VTextField
-                  v-model.number="form.cuota"
+                <DecimalField
+                  v-model="form.cuota"
+                  thousands
                   label="Valor de cada cuota"
                   prefix="$"
-                  type="number"
                   variant="outlined"
                   density="comfortable"
                   hide-details
@@ -125,12 +125,10 @@
                 />
               </VCol>
               <VCol cols="12" sm="6">
-                <VTextField
-                  v-model.number="form.rendimientoAnualNeto"
+                <DecimalField
+                  v-model="form.rendimientoAnualNeto"
                   label="Rendimiento neto anual"
                   suffix="%"
-                  type="number"
-                  step="0.1"
                   variant="outlined"
                   density="comfortable"
                   hint="Neto de comisión e IRPF"
@@ -173,12 +171,10 @@
                 <VExpansionPanelText>
                   <VRow density="comfortable">
                     <VCol cols="12" sm="6">
-                      <VTextField
-                        v-model.number="form.seguroSaldoPermil"
+                      <DecimalField
+                        v-model="form.seguroSaldoPermil"
                         label="Seguro sobre saldo deudor"
                         suffix="‰/mes"
-                        type="number"
-                        step="0.5"
                         variant="outlined"
                         density="compact"
                         hint="Santander e Itaú cobran 3‰. Poné 0 si tu tarjeta no lo cobra."
@@ -187,11 +183,11 @@
                       />
                     </VCol>
                     <VCol cols="12" sm="6">
-                      <VTextField
-                        v-model.number="form.costoAnualTarjeta"
+                      <DecimalField
+                        v-model="form.costoAnualTarjeta"
+                        thousands
                         label="Costo anual de la tarjeta"
                         prefix="$"
-                        type="number"
                         variant="outlined"
                         density="compact"
                         hint="0 si ya la tenías: ese costo es hundido."
@@ -199,12 +195,10 @@
                       />
                     </VCol>
                     <VCol cols="12" sm="6">
-                      <VTextField
-                        v-model.number="form.puntosCreditoPct"
+                      <DecimalField
+                        v-model="form.puntosCreditoPct"
                         label="Puntos con crédito"
                         suffix="%"
-                        type="number"
-                        step="0.01"
                         variant="outlined"
                         density="compact"
                         hint="BROU Recompensa crédito: 1,00%"
@@ -212,12 +206,10 @@
                       />
                     </VCol>
                     <VCol cols="12" sm="6">
-                      <VTextField
-                        v-model.number="form.puntosDebitoPct"
+                      <DecimalField
+                        v-model="form.puntosDebitoPct"
                         label="Puntos con débito"
                         suffix="%"
-                        type="number"
-                        step="0.01"
                         variant="outlined"
                         density="compact"
                         hint="BROU Recompensa débito: 0,33%"
@@ -253,13 +245,18 @@
                 <span class="tea-sub">anual</span>
               </div>
               <p class="text-caption text-medium-emphasis mt-3 mb-4">
-                <template v-if="result.tasaImplicitaTEA === 0">
-                  Sin recargo: {{ form.cuotas }} cuotas × {{ money(form.cuota) }} =
+                <template v-if="cuotasPorDebajo">
+                  {{ calc.cuotas }} cuotas de {{ money(calc.cuota) }} suman
+                  {{ money(result.totalCuotas) }}, menos que el precio contado de
+                  {{ money(calc.precioContado) }}. Revisá los datos: no es lo habitual.
+                </template>
+                <template v-else-if="result.tasaImplicitaTEA === 0">
+                  Sin recargo: {{ calc.cuotas }} cuotas × {{ money(calc.cuota) }} =
                   {{ money(result.totalCuotas) }}, el mismo precio contado.
                 </template>
                 <template v-else>
                   Pagás {{ money(result.totalCuotas) }} por algo que cuesta
-                  {{ money(form.precioContado) }}. Recargo: {{ money(result.recargoNominal) }}.
+                  {{ money(calc.precioContado) }}. Recargo: {{ money(result.recargoNominal) }}.
                 </template>
               </p>
 
@@ -729,7 +726,13 @@ const form = reactive<CompareInput>({
   financiacion: 'factura',
 })
 
-const result = computed(() => compare(sane(form)))
+/** Lo que de verdad se calcula: los textos del resultado citan estos números, no lo tecleado. */
+const calc = computed(() => sane(form))
+const result = computed(() => compare(calc.value))
+/** Las cuotas suman menos que el contado, más allá del redondeo: casi siempre es un dato mal puesto. */
+const cuotasPorDebajo = computed(
+  () => result.value.recargoNominal < -0.01 * calc.value.precioContado
+)
 
 const mcOpts = MC_DEFAULTS
 
@@ -818,7 +821,7 @@ const veredictoTexto = computed(() => {
   if (r.gana === 'contado')
     return `La tasa del plan (${r.tasaImplicitaTEA.toFixed(2).replace('.', ',')}%) es más alta que lo que podés ganar con la plata. Financiar te cuesta ${money(Math.abs(r.ventajaNeta))} de más.`
   if (r.gana === 'cuotas')
-    return `Financiar te deja ${money(r.ventajaNeta)} — siempre que pagues las 24 cuotas sin fallar ninguna.`
+    return `Financiar te deja ${money(r.ventajaNeta)} — siempre que pagues las ${calc.value.cuotas} cuotas sin fallar ninguna.`
   return `La diferencia (${money(r.ventajaNeta, true)}) es menor al 1% del precio: es ruido frente a los supuestos. No hay jugada acá, y financiar te agrega riesgo de mora.`
 })
 

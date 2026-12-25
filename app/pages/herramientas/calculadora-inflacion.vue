@@ -10,10 +10,9 @@
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input">
         <VCol cols="12" sm="5">
-          <VTextField
-            v-model.number="amount"
-            type="number"
-            min="0"
+          <DecimalField
+            v-model="amount"
+            thousands
             label="Monto actual"
             prefix="$"
             variant="outlined"
@@ -22,11 +21,8 @@
           />
         </VCol>
         <VCol cols="6" sm="4">
-          <VTextField
-            v-model.number="inflationPct"
-            type="number"
-            min="0"
-            step="0.1"
+          <DecimalField
+            v-model="inflationPct"
             label="Inflación anual"
             suffix="%"
             variant="outlined"
@@ -123,8 +119,8 @@ const { data: uiChange } = await useAsyncData('calculadora-inflacion-ui-12m', as
 const uiChangeDay = computed(() => (uiChange.value ? dayLabelEs(uiChange.value.date) : null))
 const snippet = computed(() => toolSnippetInflacion(uiChange.value ?? null))
 
-const amount = ref(100000)
-const inflationPct = ref(7)
+const amount = ref<number | null>(100000)
+const inflationPct = ref<number | null>(7)
 const years = ref(5)
 
 const r = computed(() =>

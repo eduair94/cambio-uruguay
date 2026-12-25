@@ -117,11 +117,9 @@
           />
         </VCol>
         <VCol cols="12" sm="6" md="3">
-          <VTextField
-            v-model.number="monto"
-            type="number"
-            min="0"
-            step="1000"
+          <DecimalField
+            v-model="monto"
+            thousands
             label="Cuánto sacás"
             prefix="$"
             density="comfortable"
@@ -505,17 +503,14 @@
           <h3 class="text-h6 font-weight-bold mb-0">Comparador: ruta directa vs. ruta cripto</h3>
         </div>
         <p class="text-caption text-medium-emphasis mb-4">
-          Las dos rutas te dejan los mismos <strong>$&nbsp;{{ fmtPesos(monto) }}</strong> en la
+          Las dos rutas te dejan los mismos <strong>$&nbsp;{{ fmtPesos(monto ?? 0) }}</strong> en la
           mano. Cambia cuánto te va a pedir el estado de cuenta.
         </p>
 
         <VRow density="comfortable" class="mb-2">
           <VCol cols="12" sm="6">
-            <VTextField
-              v-model.number="recargoExteriorPct"
-              type="number"
-              min="0"
-              step="0.5"
+            <DecimalField
+              v-model="recargoExteriorPct"
               label="Recargo compra exterior"
               suffix="%"
               density="comfortable"
@@ -524,11 +519,8 @@
             />
           </VCol>
           <VCol cols="12" sm="6">
-            <VTextField
-              v-model.number="adicionalFxPct"
-              type="number"
-              min="0"
-              step="0.5"
+            <DecimalField
+              v-model="adicionalFxPct"
               label="Adicional tipo de cambio"
               suffix="%"
               density="comfortable"
@@ -537,11 +529,8 @@
             />
           </VCol>
           <VCol cols="12" sm="6">
-            <VTextField
-              v-model.number="comisionCriptoPct"
-              type="number"
-              min="0"
-              step="0.1"
+            <DecimalField
+              v-model="comisionCriptoPct"
               label="Comisión de compra en la plataforma"
               suffix="%"
               density="comfortable"
@@ -550,11 +539,8 @@
             />
           </VCol>
           <VCol cols="12" sm="6">
-            <VTextField
-              v-model.number="spreadPct"
-              type="number"
-              min="0"
-              step="0.1"
+            <DecimalField
+              v-model="spreadPct"
               label="Spread compra → venta"
               suffix="%"
               density="comfortable"
@@ -906,7 +892,7 @@ const faqs = computed(() => buildFaqs(capLabels.value))
 
 // ── Calculator state ──
 const issuerId = ref('oca')
-const monto = ref(20_000)
+const monto = ref<number | null>(20_000)
 const dias = ref(30)
 
 const issuerSelectItems = ISSUERS.map(i => ({ title: i.name, value: i.id }))
@@ -958,10 +944,10 @@ function resetCalc() {
 }
 
 // ── Crypto comparator state ──
-const recargoExteriorPct = ref(CRYPTO_DEFAULTS.recargoExterior * 100)
-const adicionalFxPct = ref(CRYPTO_DEFAULTS.adicionalTipoCambio * 100)
-const comisionCriptoPct = ref(CRYPTO_DEFAULTS.comisionCompraCripto * 100)
-const spreadPct = ref(CRYPTO_DEFAULTS.spreadCompraVenta * 100)
+const recargoExteriorPct = ref<number | null>(CRYPTO_DEFAULTS.recargoExterior * 100)
+const adicionalFxPct = ref<number | null>(CRYPTO_DEFAULTS.adicionalTipoCambio * 100)
+const comisionCriptoPct = ref<number | null>(CRYPTO_DEFAULTS.comisionCompraCripto * 100)
+const spreadPct = ref<number | null>(CRYPTO_DEFAULTS.spreadCompraVenta * 100)
 const quasiCash = ref(false)
 
 const crypto = computed(() =>
