@@ -76,7 +76,7 @@ const ROW = {
     missingUsed: [],
     ratio: 0.48,
     reference: 'used',
-    verdict: 'below',
+    verdict: 'muy-por-debajo',
     newEquivalent: null,
   },
   comparables: null,
@@ -151,7 +151,8 @@ async function openAdvert(page: Page, theme: 'light' | 'dark') {
   await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
   await page.route(
     url => url.pathname === '/api/computadoras',
-    route => route.fulfill({ json: computerListInMemory([ROW], META, computerNormalizeQuery({}), TODAY) })
+    route =>
+      route.fulfill({ json: computerListInMemory([ROW], META, computerNormalizeQuery({}), TODAY) })
   )
   await page.route('**/api/facebook/aviso/**', route =>
     route.fulfill({

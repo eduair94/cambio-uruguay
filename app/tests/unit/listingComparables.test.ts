@@ -47,6 +47,17 @@ describe('computerComparedWith', () => {
     })
     expect(computerComparedWith(row)).toEqual({ ids: ['line:macbook-air:m2'], count: 8 })
   })
+  it('un combo se mide contra todas sus piezas, no contra la primera', () => {
+    const valuation = {
+      parts: [part('cpu', 'cpu:a'), part('ram', 'ram:b'), part('motherboard', 'motherboard:c')],
+      reference: 'used',
+    }
+    const everyPart = { ids: ['cpu:a', 'ram:b', 'motherboard:c'], count: null }
+    for (const opportunity of [{ reference: 'used', n: 0 }, null])
+      expect(computerComparedWith(computer({ kind: 'combo', valuation, opportunity }))).toEqual(
+        everyPart
+      )
+  })
   it('una PC contra sus piezas usadas: un grupo por pieza, sin repetir ni contar las que no tienen', () => {
     const row = computer({
       kind: 'desktop',

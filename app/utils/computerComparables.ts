@@ -30,7 +30,10 @@ export function computerComparedWith(computer: Compared): { ids: string[]; count
     const { id, n } = computer.comparables ?? {}
     return id ? { ids: [id], count: n ?? null } : none
   }
-  if (reference === 'part' || (reference === 'used' && computer.kindGroup === 'part')) {
+  // Un combo (mother + procesador + RAM) es del grupo de las piezas pero se mide contra la suma de las
+  // suyas, como una PC.
+  const single = computer.kindGroup === 'part' && computer.kind !== 'combo'
+  if (reference === 'part' || (reference === 'used' && single)) {
     const part = parts[0]
     return part?.usedSlug ? { ids: [part.usedSlug], count: part.usedN } : none
   }

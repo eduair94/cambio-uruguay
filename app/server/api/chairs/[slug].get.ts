@@ -1,8 +1,10 @@
 import { ChairCatalogMetaModel } from '../../models/ChairCatalogMeta'
 import { ChairCatalogProductModel } from '../../models/ChairCatalogProduct'
 import { connectDb } from '../../utils/db'
+import { facebookPublishedAt } from '../../utils/facebookDates'
 import { pricewatchHistory } from '../../utils/priceHistory'
 import type { ChairCatalogMeta, ChairCatalogProduct } from '../../../utils/chairCatalog'
+import { facebookItemIdFromUrl } from '../../../utils/facebookItem'
 
 export interface ChairDetailResponse {
   product: ChairCatalogProduct | null
@@ -95,15 +97,21 @@ export default defineEventHandler(async (event): Promise<ChairDetailResponse> =>
       : []
 
     // La variación por aviso, cruzada con `pricewatchoffers` por el id del aviso. Opcional: si falla,
-    // la ficha sale igual, con la serie del producto que ya publicaba.
-    const history = await pricewatchHistory((typed.offers ?? []).map(offer => offer.id)).catch(
-      () => new Map()
-    )
-    if (history.size) {
-      typed.offers = (typed.offers ?? []).map(offer =>
-        history.has(offer.id) ? { ...offer, priceHistory: history.get(offer.id)! } : offer
-      )
-    }
+    // la ficha sale igual, con la serie del producto que ya publicaba. Y cuándo se publicó cada aviso
+    // de Facebook (`facebookPublishedAt` no tira nunca).
+    const offers = typed.offers ?? []
+    const [history, dates] = await Promise.all([
+      pricewatchHistory(offers.map(offer => offer.id)).catch(() => new Map()),
+      facebookPublishedAt(offers.flatMap(offer => facebookItemIdFromUrl(offer.url) ?? [])),
+    ])
+    typed.offers = offers.map(offer => {
+      const publishedAt = dates.get(facebookItemIdFromUrl(offer.url) ?? '')
+      return {
+        ...offer,
+        ...(history.has(offer.id) && { priceHistory: history.get(offer.id)! }),
+        ...(publishedAt && { publishedAt }),
+      }
+    })
 
     return { product: typed, meta: (meta as any) ?? null, related }
   } catch {

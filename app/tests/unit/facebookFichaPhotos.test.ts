@@ -132,7 +132,8 @@ describe('useFacebookItem with what the page already received', () => {
     id.value = '7777777'
     served.value = view('pending')
     await vue.nextTick()
-    expect(item.value).toBeNull()
+    // Never the previous advert's: nothing yet, or its own «pending» view with the publication day.
+    expect(item.value?.status ?? 'pending').toBe('pending')
     expect(request).toHaveBeenCalledWith('/api/facebook/aviso/7777777', { retry: 0 })
   })
 })

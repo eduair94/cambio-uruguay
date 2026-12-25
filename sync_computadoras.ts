@@ -249,8 +249,12 @@ async function main(): Promise<void> {
   const readDetails = await readFacebookDetails(targets, fast, db && !dryRun);
   for (const detail of readDetails) details.set(detail.id, detail);
   if (db && !dryRun) await saveFacebookDetails(readDetails);
-  // La ficha dice cuándo se publicó el aviso: queda en el registro común (sólo se escribe lo que falta).
-  if (!dryRun) await recordFacebookDates([...details.values()]);
+  // La ficha dice cuándo se publicó el aviso: queda en el registro común. Las guardadas de corridas
+  // anteriores sólo completan lo que falta.
+  if (!dryRun) {
+    await recordFacebookDates(readDetails);
+    await recordFacebookDates([...details.values()], { stored: true });
+  }
 
   // Lo que `currency-computadoras-photos` leyó en las fotos de los avisos. Si la colección no
   // contesta, la corrida sigue con el texto solo: un dato de menos no es una corrida de menos.

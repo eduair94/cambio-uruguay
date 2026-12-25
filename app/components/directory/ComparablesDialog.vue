@@ -43,7 +43,8 @@
           <template v-else>
             <p>
               El precio se comparó con la suma de sus piezas usadas. En cada una están los avisos de
-              los que sale su precio.
+              los que sale su precio. Si falta una pieza, no hay avisos usados suficientes y se tomó
+              su precio nuevo más bajo. La memoria de un tamaño poco común se calcula por GB.
             </p>
             <CollapsibleSection v-for="group in data.groups" :key="group.id" :eager="false">
               <template #title>
@@ -111,8 +112,9 @@ watch(
   { immediate: true }
 )
 
+/** Una sola muestra; contra la suma de sus piezas (`count` null) nunca lo es, ni con un grupo. */
 const single = computed(() =>
-  data.value?.groups.length === 1 ? (data.value.groups[0] ?? null) : null
+  props.source.count === null ? null : (data.value?.groups[0] ?? null)
 )
 const figures = computed<QuickViewFact[]>(() =>
   single.value && data.value

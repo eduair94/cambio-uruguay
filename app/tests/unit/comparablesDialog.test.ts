@@ -74,8 +74,8 @@ const settle = async () => {
 let app: vue.App | null = null
 afterEach(() => app?.unmount())
 
-function mount(component: vue.Component, from: string) {
-  const state = vue.reactive({ open: true, source: { from, count: 2 as number | null } })
+function mount(component: vue.Component, from: string, count: number | null = 6) {
+  const state = vue.reactive({ open: true, source: { from, count } })
   const host = document.createElement('div')
   app = vue.createApp(() =>
     vue.h(component, {
@@ -109,14 +109,15 @@ describe('el popup de avisos comparables', () => {
   })
 
   it('una PC contra sus piezas: un plegable por pieza, sin una mediana que no es la suya', async () => {
-    const { component } = load(async () => ({
-      priceUsd: 700,
-      groups: [group('cpu', 6), group('gpu', 3)],
-    }))
-    const { is } = mount(component, '/a')
-    await settle()
-    expect(is('CollapsibleSection')).toHaveLength(2)
-    expect(is('FactsGrid')).toHaveLength(0)
+    for (const groups of [[group('cpu', 6), group('gpu', 3)], [group('cpu', 6)]]) {
+      const { component } = load(async () => ({ priceUsd: 700, groups }))
+      const { is } = mount(component, '/a', null)
+      await settle()
+      expect(is('CollapsibleSection')).toHaveLength(groups.length)
+      expect(is('FactsGrid')).toHaveLength(0)
+      app?.unmount()
+      app = null
+    }
   })
 
   it('un error se dice, y abrirlo otra vez lo reintenta', async () => {

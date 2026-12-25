@@ -9,13 +9,13 @@
         <DirectoryCardImage :src="item.image" alt="" icon="mdi-image-off-outline" />
       </div>
       <div class="comparables-list__body">
-        <p class="comparables-list__price">
+        <div class="comparables-list__price">
           <span class="cu-num">{{ priceOf(item) }}</span>
           <span v-if="item.currency === 'UYU'" class="comparables-list__usd cu-num">
             ≈ {{ formatUSD(item.priceUsd, 0) }}
           </span>
           <VChip v-if="item.own" size="small" variant="tonal" color="primary">Este aviso</VChip>
-        </p>
+        </div>
         <component
           :is="linkOf(item) ? 'a' : 'span'"
           class="comparables-list__title"

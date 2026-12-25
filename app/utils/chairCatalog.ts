@@ -34,6 +34,8 @@ export interface ChairCatalogOffer {
   location: string | null
   image: string | null
   observedAt: string
+  /** Cuándo se publicó; sólo Facebook lo dice, y lo agrega la API de la ficha. */
+  publishedAt?: string | null
 }
 
 export interface ChairCatalogPriceStats {

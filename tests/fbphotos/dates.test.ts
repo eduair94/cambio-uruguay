@@ -32,6 +32,11 @@ describe("datesToWrite", () => {
     expect(datesToWrite([{ id: "1", createdAt: published }], known({ seenAt: new Date("2026-12-01T12:00:00Z") }), now)).toHaveLength(1);
   });
 
+  it("a stored reading fills what is missing and never puts an older date back", () => {
+    const read = [{ id: "1", createdAt: "2026-09-01T00:00:00.000Z" }, { id: "2", createdAt: published }];
+    expect(datesToWrite(read, known(), now, true)).toEqual([{ id: "2", publishedAt: published, seenAt: now }]);
+  });
+
   it("never writes an item without a date, nor one from the future", () => {
     expect(datesToWrite([{ id: "1" }, { id: "2", createdAt: null }, { id: "3", createdAt: "2027-01-05T00:00:00.000Z" }], new Map(), now)).toEqual([]);
   });

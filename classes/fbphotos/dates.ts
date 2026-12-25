@@ -21,14 +21,19 @@ export interface KnownDate {
   seenAt: Date;
 }
 
-/** Which of the dates just read have to be written: the unknown, the changed and the ones about to age out. */
-export function datesToWrite(read: readonly DatedItem[], known: ReadonlyMap<string, KnownDate>, now: Date): KnownDate[] {
+/**
+ * Which of the dates just read have to be written: the unknown, the changed and the ones about to age
+ * out. With `stored` the dates come from an old reading, not from today's: they fill what is missing
+ * and never replace a newer one.
+ */
+export function datesToWrite(read: readonly DatedItem[], known: ReadonlyMap<string, KnownDate>, now: Date, stored = false): KnownDate[] {
   const out = new Map<string, KnownDate>();
   const renewBefore = now.getTime() - RENEW_AFTER_DAYS * DAY;
   for (const { id, createdAt } of read) {
     // A date in the future is a clock error somewhere, never a publication date.
     if (!id || !createdAt || !(Date.parse(createdAt) <= now.getTime() + DAY)) continue;
     const before = known.get(id);
+    if (stored && before) continue;
     if (before && before.publishedAt === createdAt && before.seenAt.getTime() > renewBefore) continue;
     out.set(id, { id, publishedAt: createdAt, seenAt: now });
   }
@@ -40,7 +45,8 @@ export function datesToWrite(read: readonly DatedItem[], known: ReadonlyMap<stri
  * throws (a directory must not break because of this) and does nothing in a `--dry-run` or without
  * the app's database.
  */
-export async function recordFacebookDates(read: readonly DatedItem[], now = new Date()): Promise<number> {
+export async function recordFacebookDates(read: readonly DatedItem[], { now = new Date(), stored = false } = {}): Promise<number> {
+  const startedAt = Date.now();
   const dated = read.filter(item => item.createdAt);
   if (!dated.length || !appDbConfigured() || process.argv.includes("--dry-run")) return 0;
   try {
@@ -50,7 +56,7 @@ export async function recordFacebookDates(read: readonly DatedItem[], now = new 
       const rows = (await FbItemDateModel.find({ id: { $in: slice.map(item => item.id) } }, { _id: 0, id: 1, publishedAt: 1, seenAt: 1 })
         .maxTimeMS(30_000)
         .lean()) as unknown as KnownDate[];
-      const writes = datesToWrite(slice, new Map(rows.map(row => [row.id, row])), now);
+      const writes = datesToWrite(slice, new Map(rows.map(row => [row.id, row])), now, stored);
       if (!writes.length) continue;
       await FbItemDateModel.bulkWrite(
         writes.map(({ id, publishedAt, seenAt }) => ({ updateOne: { filter: { id }, update: { $set: { publishedAt, seenAt } }, upsert: true } })),
@@ -58,7 +64,7 @@ export async function recordFacebookDates(read: readonly DatedItem[], now = new 
       );
       written += writes.length;
     }
-    if (written) console.log(`[fb-dates] ${written} fechas de publicación guardadas de ${dated.length} avisos vistos`);
+    if (written) console.log(`[fb-dates] ${written} fechas de publicación guardadas de ${dated.length} avisos vistos, ${Date.now() - startedAt} ms`);
     return written;
   } catch (error) {
     // Only the error class: a driver message can carry the connection string.
