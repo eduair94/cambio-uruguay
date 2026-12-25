@@ -89,7 +89,7 @@ const ANSWER = {
         piece('storage', 'storage:ssd:512', 'SSD 480–512 GB', 115, 71),
         piece('motherboard', 'motherboard:h610', 'Mother H610 (LGA1700)', 104, 235),
         piece('psu', 'psu:550', 'Fuente 550 W (supuesta por la placa de video)', 53, 51, true),
-        piece('case', 'case:basico', 'Gabinete (supuesto)', 89, 89, true),
+        { ...piece('case', 'case:basico', 'Gabinete (supuesto)', 89, 89, true), usedFromNew: true },
       ],
       newTotalUsd: 1414,
       usedTotalUsd: 1254,
@@ -219,6 +219,30 @@ for (const [width, theme] of [
     const position = (await page.getByTestId('pc-price-position').boundingBox())!
     if (width >= 960) expect(position.x).toBeGreaterThan(specs.x + specs.width)
     else expect(position.y).toBeGreaterThan(specs.y + specs.height)
+
+    // Cada total va bajo la columna que suma; en el teléfono, a todo el ancho de la tabla.
+    const table = page.locator('.pc-parts__table')
+    const right = async (selector: string) => {
+      const box = (await table.locator(selector).boundingBox())!
+      return box.x + box.width
+    }
+    const total = page.getByTestId('pc-parts-new-total')
+    await expect(total).toContainText('1.414')
+    if (width >= 600) {
+      expect(
+        Math.abs(
+          (await right('tfoot tr:first-child td.num')) - (await right('thead th:nth-child(2)'))
+        )
+      ).toBeLessThanOrEqual(1)
+      expect(
+        Math.abs(
+          (await right('tfoot tr:last-child td.num')) - (await right('thead th:nth-child(3)'))
+        )
+      ).toBeLessThanOrEqual(1)
+    } else {
+      const outer = (await table.boundingBox())!
+      expect((await total.boundingBox())!.width).toBeGreaterThanOrEqual(outer.width - 3)
+    }
 
     const root = await page.evaluate(() => ({
       scroll: document.documentElement.scrollWidth,
