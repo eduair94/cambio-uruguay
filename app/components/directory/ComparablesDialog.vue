@@ -43,8 +43,8 @@
           <template v-else>
             <p>
               El precio se comparó con la suma de sus piezas usadas. En cada una están los avisos de
-              los que sale su precio. Si falta una pieza, no hay avisos usados suficientes y se tomó
-              su precio nuevo más bajo. La memoria de un tamaño poco común se calcula por GB.
+              los que sale su precio. Si falta una pieza, no hay avisos usados suficientes para
+              mostrar. La memoria de un tamaño poco común se calcula por GB.
             </p>
             <CollapsibleSection v-for="group in data.groups" :key="group.id" :eager="false">
               <template #title>
