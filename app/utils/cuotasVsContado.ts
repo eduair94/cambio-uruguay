@@ -35,6 +35,30 @@ export type ContadoMedio = 'debito' | 'credito' | 'efectivo'
 /** Where the cuotas live: a credit card, or the merchant's own bill (Antel PTF). */
 export type MedioFinanciacion = 'tarjeta' | 'factura'
 
+/** Más cuotas que éstas no es un plan de consumo: es un dato mal puesto. */
+export const MAX_INSTALMENTS = 120
+/** Ni un rendimiento anual neto mayor que éste es plata segura en pesos. */
+export const MAX_YIELD_PCT = 50
+
+/**
+ * ¿Están los datos del plan? Un campo vacío no es un precio de $ 1: así salía una tasa de
+ * 1.677.721.500 % «por algo que cuesta $ 1» (25/12/2026).
+ */
+export const isCompletePlan = (
+  plan: Record<
+    'precioContado' | 'cuota' | 'cuotas' | 'rendimientoAnualNeto',
+    number | null | undefined
+  >
+): boolean =>
+  Number(plan.precioContado) > 0 &&
+  Number(plan.cuota) > 0 &&
+  Number(plan.cuotas) >= 1 &&
+  Number(plan.cuotas) <= MAX_INSTALMENTS &&
+  // El rendimiento puede ser 0 (la plata quieta), pero vacío no es 0.
+  typeof plan.rendimientoAnualNeto === 'number' &&
+  plan.rendimientoAnualNeto >= 0 &&
+  plan.rendimientoAnualNeto <= MAX_YIELD_PCT
+
 export interface CompareInput {
   /** Precio Contado Efectivo (PCE) — the cash price, as advertised. */
   precioContado: number

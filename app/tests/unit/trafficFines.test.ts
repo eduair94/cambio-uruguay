@@ -340,6 +340,14 @@ describe('patente: si no pagás', () => {
     expect(reemp.norm).toMatch(/46/)
   })
 
+  // Circular DAV 206/2026, art. 29: la patente la bloquean la deuda heredada y los convenios
+  // atrasados; las multas «siempre podrán pagarse» y no bloquean nada.
+  it('no le atribuye al art. 29 un bloqueo por multas atrasadas', () => {
+    const [bloqueo] = PATENTE_CONSEQUENCES
+    expect(bloqueo!.detail).toMatch(/deuda heredada/)
+    expect(bloqueo!.detail).not.toMatch(/30 días/)
+  })
+
   // El SUCIVE renumera su texto ordenado todos los años y en 2026 se movieron siete artículos.
   // Los números viejos no fallan ruidosamente: existen y son de otro tema.
   it('cita el texto ordenado 2026 y no los números corridos del 2022', () => {
@@ -533,8 +541,10 @@ describe('patente: consulta de deuda, medios de pago y motos (cola de demanda)',
   // «todavía no» está publicado es el texto ordenado del ejercicio (dólar, calendario).
   it('publica el estado de 2027 fechado, no como hecho definitivo', () => {
     expect(PATENTE_2027_STATUS).toMatch(/2027/)
-    expect(PATENTE_2027_STATUS).toMatch(/todavía no estaban publicados/i)
-    expect(PATENTE_2027_STATUS).toMatch(/10 de diciembre de 2026/)
+    expect(PATENTE_2027_STATUS).toMatch(
+      /día exacto de cada vencimiento todavía no estaba publicado/i
+    )
+    expect(PATENTE_2027_STATUS).toMatch(/25 de diciembre de 2026/)
     // Lo resuelto el 15/11/2026: combustión igual que 2026, eléctricos 0 km por franjas.
     expect(PATENTE_2027_STATUS).toMatch(/15 de noviembre de 2026/)
     expect(PATENTE_2027_STATUS).toMatch(/mantienen el valor de la patente 2026/)

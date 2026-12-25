@@ -714,7 +714,7 @@ export const MOTO_VALUATION_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'moto-valuation-patente',
     question: '¿Cuánto se paga de patente por una moto?',
     answer:
-      'Depende de la cilindrada. Desde 500 cc, una moto 0 km paga 5 % de su valor de mercado sin IVA y una usada empadronada en los dos últimos años, 4,5 %. Hasta 499 cc no hay una fórmula nacional: la de una 0 km la fija la intendencia donde se empadrona y la de una usada es el importe del año anterior ajustado por IPC, así que el monto se consulta con la matrícula.',
+      'Depende de la cilindrada. Desde 500 cc, una moto 0 km paga 5 % de su valor de mercado sin IVA y una usada empadronada en 2024 o 2025, 4,5 %. Hasta 499 cc no hay una fórmula nacional: la de una 0 km la fija la intendencia donde se empadrona y la de una usada arrastra el importe del año anterior, así que el monto se consulta con la matrícula.',
     link: { label: 'Calculadora de patente', to: '/calculadora-de-patente-uruguay' },
   },
   {

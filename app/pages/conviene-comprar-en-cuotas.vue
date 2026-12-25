@@ -91,11 +91,11 @@
             <div class="text-overline mb-3">La compra</div>
             <VRow density="comfortable">
               <VCol cols="12" sm="6">
-                <VTextField
-                  v-model.number="form.precioContado"
+                <DecimalField
+                  v-model="form.precioContado"
+                  thousands
                   label="Precio al contado"
                   prefix="$"
-                  type="number"
                   variant="outlined"
                   density="comfortable"
                   hide-details
@@ -103,11 +103,11 @@
                 />
               </VCol>
               <VCol cols="12" sm="6">
-                <VTextField
-                  v-model.number="form.cuota"
+                <DecimalField
+                  v-model="form.cuota"
+                  thousands
                   label="Valor de cada cuota"
                   prefix="$"
-                  type="number"
                   variant="outlined"
                   density="comfortable"
                   hide-details
@@ -125,12 +125,10 @@
                 />
               </VCol>
               <VCol cols="12" sm="6">
-                <VTextField
-                  v-model.number="form.rendimientoAnualNeto"
+                <DecimalField
+                  v-model="form.rendimientoAnualNeto"
                   label="Rendimiento neto anual"
                   suffix="%"
-                  type="number"
-                  step="0.1"
                   variant="outlined"
                   density="comfortable"
                   hint="Neto de comisión e IRPF"
@@ -173,12 +171,10 @@
                 <VExpansionPanelText>
                   <VRow density="comfortable">
                     <VCol cols="12" sm="6">
-                      <VTextField
-                        v-model.number="form.seguroSaldoPermil"
+                      <DecimalField
+                        v-model="form.seguroSaldoPermil"
                         label="Seguro sobre saldo deudor"
                         suffix="‰/mes"
-                        type="number"
-                        step="0.5"
                         variant="outlined"
                         density="compact"
                         hint="Santander e Itaú cobran 3‰. Poné 0 si tu tarjeta no lo cobra."
@@ -187,11 +183,11 @@
                       />
                     </VCol>
                     <VCol cols="12" sm="6">
-                      <VTextField
-                        v-model.number="form.costoAnualTarjeta"
+                      <DecimalField
+                        v-model="form.costoAnualTarjeta"
+                        thousands
                         label="Costo anual de la tarjeta"
                         prefix="$"
-                        type="number"
                         variant="outlined"
                         density="compact"
                         hint="0 si ya la tenías: ese costo es hundido."
@@ -199,12 +195,10 @@
                       />
                     </VCol>
                     <VCol cols="12" sm="6">
-                      <VTextField
-                        v-model.number="form.puntosCreditoPct"
+                      <DecimalField
+                        v-model="form.puntosCreditoPct"
                         label="Puntos con crédito"
                         suffix="%"
-                        type="number"
-                        step="0.01"
                         variant="outlined"
                         density="compact"
                         hint="BROU Recompensa crédito: 1,00%"
@@ -212,12 +206,10 @@
                       />
                     </VCol>
                     <VCol cols="12" sm="6">
-                      <VTextField
-                        v-model.number="form.puntosDebitoPct"
+                      <DecimalField
+                        v-model="form.puntosDebitoPct"
                         label="Puntos con débito"
                         suffix="%"
-                        type="number"
-                        step="0.01"
                         variant="outlined"
                         density="compact"
                         hint="BROU Recompensa débito: 0,33%"
@@ -247,61 +239,81 @@
 
           <VCol cols="12" md="5">
             <div class="result-panel pa-4 pa-sm-5">
-              <div class="text-overline mb-1">Tasa implícita del plan</div>
-              <div class="tea" :class="teaClass" data-testid="tea">
-                {{ result.tasaImplicitaTEA.toFixed(2).replace('.', ',') }}%
-                <span class="tea-sub">anual</span>
-              </div>
-              <p class="text-caption text-medium-emphasis mt-3 mb-4">
-                <template v-if="result.tasaImplicitaTEA === 0">
-                  Sin recargo: {{ form.cuotas }} cuotas × {{ money(form.cuota) }} =
-                  {{ money(result.totalCuotas) }}, el mismo precio contado.
-                </template>
-                <template v-else>
-                  Pagás {{ money(result.totalCuotas) }} por algo que cuesta
-                  {{ money(form.precioContado) }}. Recargo: {{ money(result.recargoNominal) }}.
-                </template>
+              <p v-if="!isCompletePlan(form)" class="text-body-1 mb-0" data-testid="falta-dato">
+                Completá el precio contado, la cuota, la cantidad de cuotas (hasta
+                {{ MAX_INSTALMENTS }}) y el rendimiento (hasta {{ MAX_YIELD_PCT }} %) para ver la
+                tasa del plan.
               </p>
-
-              <VDivider class="mb-4" />
-
-              <div class="breakdown">
-                <div class="bd-row">
-                  <span>Ganancia por financiar e invertir</span>
-                  <strong :class="signClass(result.ventajaBruta)">{{
-                    money(result.ventajaBruta, true)
-                  }}</strong>
+              <template v-else>
+                <div class="text-overline mb-1">Tasa implícita del plan</div>
+                <div class="tea" :class="teaClass" data-testid="tea">
+                  {{ result.tasaImplicitaTEA.toFixed(2).replace('.', ',') }}%
+                  <span class="tea-sub">anual</span>
                 </div>
-                <div v-for="e in result.extras" :key="e.concepto" class="bd-row is-extra">
-                  <span>
-                    {{ e.concepto }}
-                    <VTooltip :text="e.detalle" location="top" max-width="280">
-                      <template #activator="{ props: tp }">
-                        <VIcon v-bind="tp" icon="mdi-information-outline" size="14" class="ml-1" />
-                      </template>
-                    </VTooltip>
-                  </span>
-                  <strong :class="signClass(e.monto)">{{ money(e.monto, true) }}</strong>
-                </div>
-                <VDivider class="my-3" />
-                <div class="bd-row is-total">
-                  <span>Resultado</span>
-                  <strong :class="signClass(result.ventajaNeta)" data-testid="veredicto-monto">{{
-                    money(result.ventajaNeta, true)
-                  }}</strong>
-                </div>
-              </div>
+                <p class="text-caption text-medium-emphasis mt-3 mb-4">
+                  <template v-if="cuotasPorDebajo">
+                    {{ calc.cuotas }} cuotas de {{ money(calc.cuota) }} suman
+                    {{ money(result.totalCuotas) }}, menos que el precio contado de
+                    {{ money(calc.precioContado) }}.
+                    <template v-if="cuotasMuyPorDebajo"
+                      >Revisá los datos: no es lo habitual.</template
+                    >
+                  </template>
+                  <template v-else-if="result.tasaImplicitaTEA === 0">
+                    Sin recargo: {{ calc.cuotas }} cuotas × {{ money(calc.cuota) }} =
+                    {{ money(result.totalCuotas) }}, el mismo precio contado.
+                  </template>
+                  <template v-else>
+                    Pagás {{ money(result.totalCuotas) }} por algo que cuesta
+                    {{ money(calc.precioContado) }}. Recargo: {{ money(result.recargoNominal) }}.
+                  </template>
+                </p>
 
-              <VAlert
-                :type="alertType"
-                variant="tonal"
-                density="comfortable"
-                class="mt-4"
-                data-testid="veredicto"
-              >
-                <strong>{{ veredictoTitulo }}</strong>
-                <div class="text-body-2 mt-1">{{ veredictoTexto }}</div>
-              </VAlert>
+                <VDivider class="mb-4" />
+
+                <div class="breakdown">
+                  <div class="bd-row">
+                    <span>Ganancia por financiar e invertir</span>
+                    <strong :class="signClass(result.ventajaBruta)">{{
+                      money(result.ventajaBruta, true)
+                    }}</strong>
+                  </div>
+                  <div v-for="e in result.extras" :key="e.concepto" class="bd-row is-extra">
+                    <span>
+                      {{ e.concepto }}
+                      <VTooltip :text="e.detalle" location="top" max-width="280">
+                        <template #activator="{ props: tp }">
+                          <VIcon
+                            v-bind="tp"
+                            icon="mdi-information-outline"
+                            size="14"
+                            class="ml-1"
+                          />
+                        </template>
+                      </VTooltip>
+                    </span>
+                    <strong :class="signClass(e.monto)">{{ money(e.monto, true) }}</strong>
+                  </div>
+                  <VDivider class="my-3" />
+                  <div class="bd-row is-total">
+                    <span>Resultado</span>
+                    <strong :class="signClass(result.ventajaNeta)" data-testid="veredicto-monto">{{
+                      money(result.ventajaNeta, true)
+                    }}</strong>
+                  </div>
+                </div>
+
+                <VAlert
+                  :type="alertType"
+                  variant="tonal"
+                  density="comfortable"
+                  class="mt-4"
+                  data-testid="veredicto"
+                >
+                  <strong>{{ veredictoTitulo }}</strong>
+                  <div class="text-body-2 mt-1">{{ veredictoTexto }}</div>
+                </VAlert>
+              </template>
             </div>
           </VCol>
         </VRow>
@@ -319,7 +331,11 @@
       </p>
 
       <VCard variant="elevated" class="pa-4 pa-sm-6">
-        <VRow>
+        <p v-if="!isCompletePlan(settled)" class="text-body-1 mb-0">
+          La simulación necesita los mismos datos: precio contado, cuota, cantidad de cuotas y
+          rendimiento.
+        </p>
+        <VRow v-else>
           <VCol cols="12" md="5">
             <div class="mc-headline" data-testid="mc-prob">{{ fmtPct(mc.probGanaCuotas) }}</div>
             <p class="text-body-2 mb-5">
@@ -690,7 +706,10 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import BarChart from '~/components/charts/BarChart.vue'
 import {
   DEFAULTS,
+  MAX_INSTALMENTS,
+  MAX_YIELD_PCT,
   compare,
+  isCompletePlan,
   monteCarlo,
   tasaImplicita,
   MC_DEFAULTS,
@@ -729,7 +748,15 @@ const form = reactive<CompareInput>({
   financiacion: 'factura',
 })
 
-const result = computed(() => compare(sane(form)))
+/** Lo que de verdad se calcula: los textos del resultado citan estos números, no lo tecleado. */
+const calc = computed(() => sane(form))
+const result = computed(() => compare(calc.value))
+/** Las cuotas suman menos que el contado: no es «el mismo precio», aunque sea por redondeo. */
+const cuotasPorDebajo = computed(() => result.value.recargoNominal < 0)
+/** Más allá del redondeo casi siempre es un dato mal puesto. */
+const cuotasMuyPorDebajo = computed(
+  () => result.value.recargoNominal < -0.01 * calc.value.precioContado
+)
 
 const mcOpts = MC_DEFAULTS
 
@@ -761,9 +788,9 @@ function sane(f: CompareInput): CompareInput {
     ...f,
     precioContado: n(f.precioContado, 1),
     cuota: n(f.cuota, 1),
-    cuotas: Math.max(1, Math.min(120, Math.floor(n(f.cuotas, 1)))),
+    cuotas: Math.max(1, Math.min(MAX_INSTALMENTS, Math.floor(n(f.cuotas, 1)))),
     rendimientoAnualNeto: Number.isFinite(f.rendimientoAnualNeto)
-      ? Math.max(0, Math.min(50, f.rendimientoAnualNeto))
+      ? Math.max(0, Math.min(MAX_YIELD_PCT, f.rendimientoAnualNeto))
       : 0,
     seguroSaldoPermil: Number.isFinite(f.seguroSaldoPermil) ? Math.max(0, f.seguroSaldoPermil) : 0,
     costoAnualTarjeta: Number.isFinite(f.costoAnualTarjeta) ? Math.max(0, f.costoAnualTarjeta) : 0,
@@ -818,7 +845,7 @@ const veredictoTexto = computed(() => {
   if (r.gana === 'contado')
     return `La tasa del plan (${r.tasaImplicitaTEA.toFixed(2).replace('.', ',')}%) es más alta que lo que podés ganar con la plata. Financiar te cuesta ${money(Math.abs(r.ventajaNeta))} de más.`
   if (r.gana === 'cuotas')
-    return `Financiar te deja ${money(r.ventajaNeta)} — siempre que pagues las 24 cuotas sin fallar ninguna.`
+    return `Financiar te deja ${money(r.ventajaNeta)} — siempre que pagues las ${calc.value.cuotas} cuotas sin fallar ninguna.`
   return `La diferencia (${money(r.ventajaNeta, true)}) es menor al 1% del precio: es ruido frente a los supuestos. No hay jugada acá, y financiar te agrega riesgo de mora.`
 })
 

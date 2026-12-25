@@ -5,6 +5,8 @@ const data = vi.hoisted(() => ({
   calls: [] as any[],
   headers: [] as any[],
   stall: '',
+  staleCoverage: false,
+  staleMeta: false,
 }))
 vi.mock('../../server/models/PropertySaleCatalog', () => ({
   PropertySaleCatalogModel: {
@@ -12,7 +14,11 @@ vi.mock('../../server/models/PropertySaleCatalog', () => ({
       const call = { pipeline, collation: null as any, options: null as any, disk: false }
       data.calls.push(call)
       // `stall`: la faceta de ese campo se pasa de su maxTimeMS.
-      const stalled = data.stall && pipeline.some(stage => stage.$group?._id === data.stall)
+      const stalled =
+        data.stall &&
+        pipeline.some(
+          stage => stage.$group?._id === data.stall || (data.stall === 'page' && stage.$skip === 0)
+        )
       const result = (
         stalled
           ? Promise.reject(Object.assign(new Error('x'), { name: 'MongoServerError', code: 50 }))
@@ -43,9 +49,12 @@ vi.mock('../../server/utils/propertyDeals', async original => ({
 }))
 vi.mock('../../server/utils/db', () => ({ connectDb: vi.fn() }))
 vi.mock('../../server/utils/propertySales', () => ({
-  loadPropertySalesMeta: () => Promise.resolve(data.meta),
+  readPropertySalesMeta: () => Promise.resolve({ value: data.meta, stale: data.staleMeta }),
   loadPropertySalesCoverage: () =>
-    Promise.resolve({ listings: 0, sources: [], computedAt: '2026-09-06' }),
+    Promise.resolve({
+      value: { listings: 0, sources: [], computedAt: '2026-09-06' },
+      stale: data.staleCoverage,
+    }),
 }))
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal('getQuery', (event: any) => event.query || {})
@@ -63,6 +72,8 @@ beforeEach(() => {
   data.calls = []
   data.headers = []
   data.stall = ''
+  data.staleCoverage = false
+  data.staleMeta = false
 })
 afterAll(() => {
   vi.unstubAllGlobals()
@@ -90,6 +101,44 @@ describe('sale API availability and bounded queries', () => {
     const result = await list({ query: {} } as any)
     expect(result.facets.neighborhoods).toEqual([])
     expect(data.headers).toEqual([['cache-control', 'no-store']])
+  })
+  // Sentry CAMBIO-URUGUAY-BACKEND-C, 2026-12-25 07:18 UTC: el disco trabado 17 s, y /ventas en 503.
+  it('serves the last good page of a search whose rows timed out, and does not cache it', async () => {
+    data.meta = { usdUyu: 40, total: 0, sources: [] }
+    const query = { department: 'Rocha' }
+    await list({ query } as any)
+    data.stall = 'page'
+    data.headers = []
+    const result = await list({ query } as any)
+    expect(result).toMatchObject({ total: 0, page: 1, items: [] })
+    expect(data.headers).toEqual([['cache-control', 'no-store']])
+  })
+  it('says when the coverage was counted, and does not cache an answer with an old count', async () => {
+    data.meta = { usdUyu: 40, total: 0, sources: [] }
+    data.staleCoverage = true
+    const result = await list({ query: {} } as any)
+    expect(result.coverage).toEqual({ listings: 0, sources: [], computedAt: '2026-09-06' })
+    expect(data.headers).toEqual([['cache-control', 'no-store']])
+  })
+  it.each([
+    ['list', list],
+    ['map', map],
+  ] as const)('does not cache a %s built on an old catalogue summary', async (_name, handler) => {
+    data.meta = { usdUyu: 40, total: 0, sources: [] }
+    data.staleMeta = true
+    await handler({ query: {} } as any)
+    expect(data.headers).toEqual([['cache-control', 'no-store']])
+  })
+  it('asks once more for a search without a copy, then fails', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    data.meta = { usdUyu: 40, total: 0, sources: [] }
+    data.stall = 'page'
+    await expect(list({ query: { department: 'Salto' } } as any)).rejects.toMatchObject({
+      statusCode: 503,
+    })
+    const reads = data.calls.filter(call => call.pipeline.some((stage: any) => stage.$skip === 0))
+    expect(reads).toHaveLength(2)
+    quiet.mockRestore()
   })
   it.each([
     ['list', list],

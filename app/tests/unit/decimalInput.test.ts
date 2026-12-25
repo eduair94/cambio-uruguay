@@ -95,6 +95,7 @@ describe('los montos de las calculadoras de sueldo y ahorro leen «45.000» como
   // 4.500.050 en el aguinaldo (prueba en producción, 22/12/2026).
   const TOOLS = [
     'aguinaldo',
+    'inflacion',
     'irpf',
     'iva',
     'licencia-y-salario-vacacional',
@@ -103,11 +104,14 @@ describe('los montos de las calculadoras de sueldo y ahorro leen «45.000» como
     'subsidio-por-enfermedad',
     'sueldo-liquido',
   ]
-  it.each(TOOLS)('calculadora-%s', tool => {
-    const page = readFileSync(
-      resolve(__dirname, `../../pages/herramientas/calculadora-${tool}.vue`),
-      'utf8'
-    )
+  // 25/12/2026: en cuotas, «2.389,50» daba 238.950 y una tasa de 1.677.721.500 % anual.
+  const PAGES = [
+    ...TOOLS.map(tool => `herramientas/calculadora-${tool}`),
+    'conviene-comprar-en-cuotas',
+    'adelanto-de-efectivo-tarjeta-de-credito',
+  ]
+  it.each(PAGES)('%s', path => {
+    const page = readFileSync(resolve(__dirname, `../../pages/${path}.vue`), 'utf8')
     const money = /\bprefix="\$"|:prefix="money\.prefix"/
     const fields = page.match(/<(?:VTextField|DecimalField)\s[^>]*\/>/g) ?? []
     const [amounts, plain] = [

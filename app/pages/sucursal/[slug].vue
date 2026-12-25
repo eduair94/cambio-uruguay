@@ -61,9 +61,14 @@
                 </div>
                 <div class="branch-field">
                   <span class="branch-label">Casa de cambio</span>
-                  <NuxtLink :to="localePath(`/casa/${branch.origin}`)" class="branch-link cu-link">
+                  <NuxtLink
+                    v-if="casa"
+                    :to="localePath(`/casa/${branch.origin}`)"
+                    class="branch-link cu-link"
+                  >
                     {{ branch.casaName }}
                   </NuxtLink>
+                  <span v-else class="branch-value">{{ branch.casaName }}</span>
                 </div>
                 <div v-if="casa?.website" class="branch-field">
                   <span class="branch-label">Sitio oficial</span>
@@ -171,6 +176,7 @@
                 Comparar todas las casas
               </VChip>
               <VChip
+                v-if="casa"
                 :to="localePath(`/historico/${branch.origin}`)"
                 color="primary"
                 variant="tonal"
@@ -179,6 +185,17 @@
               >
                 <VIcon start size="small">mdi-chart-line</VIcon>
                 Histórico de {{ branch.casaName }}
+              </VChip>
+              <VChip
+                v-else
+                :to="localePath('/casas-de-cambio-habilitadas-bcu')"
+                color="primary"
+                variant="tonal"
+                size="small"
+                link
+              >
+                <VIcon start size="small">mdi-bank-check</VIcon>
+                Casas habilitadas por el BCU
               </VChip>
             </div>
           </section>
@@ -223,6 +240,7 @@
               </VListItem>
             </VList>
             <VBtn
+              v-if="casa"
               :to="localePath(`/sucursales/${branch.origin}`)"
               variant="text"
               size="small"
@@ -417,6 +435,9 @@ if (!branch.value) {
   throw createError({ statusCode: 404, statusMessage: 'Sucursal no encontrada' })
 }
 
+// `null` para una casa que sólo está en el registro del BCU (Aspen, Cambio Velso…): el sitio no le
+// lee la pizarra, así que `/casa`, `/historico` y `/sucursales` no existen para ella y enlazarlas
+// mandaba a tres 404 desde cada una de sus sucursales (GA4, 14 días al 2026-12-25).
 const casa = computed(() => directory.value?.casas[branch.value?.origin ?? ''] ?? null)
 
 const heading = computed(() => (branch.value ? branchTitle(branch.value) : ''))

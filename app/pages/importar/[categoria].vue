@@ -72,17 +72,11 @@
             <h2 id="que-entra" class="cu-block-title mb-3">
               Qué cuenta como {{ category.navLabel }}
             </h2>
-            <div class="d-flex flex-wrap ga-2 mb-3">
-              <VChip
-                v-for="example in category.examples"
-                :key="example"
-                size="small"
-                variant="tonal"
-                color="primary"
-              >
-                {{ example }}
-              </VChip>
-            </div>
+            <!-- Lista y no chips: los tocaban como si filtraran (Clarity, 24/12/2026). -->
+            <p class="text-body-2 font-weight-medium mb-1">Entra:</p>
+            <ul class="text-body-2 ps-5 mb-3">
+              <li v-for="example in category.examples" :key="example">{{ example }}</li>
+            </ul>
             <template v-if="category.notIncluded?.length">
               <p class="text-body-2 font-weight-medium mb-1">No entra:</p>
               <ul class="text-body-2 ps-5">
