@@ -77,15 +77,15 @@ export function siteTimeZone(value: unknown): string {
   return SITE_TIME_ZONE
 }
 
-/** `'2026-12-22'` → `'22 de diciembre de 2026'`, in the reader's language. Not a date: as it came. */
+/** `'2026-12-22'` → `'22 de diciembre de 2026'`, in the reader's language; an instant, by its day in Uruguay. Not a date: as it came. */
 export function formatIsoDay(iso: string, locale = 'es'): string {
-  const at = new Date(`${iso.slice(0, 10)}T12:00:00Z`)
+  const at = new Date(iso.includes('T') ? iso : `${iso.slice(0, 10)}T12:00:00Z`)
   if (Number.isNaN(at.getTime())) return iso
   return at.toLocaleDateString(dateLocale(locale), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-    timeZone: 'UTC',
+    timeZone: siteTimeZone(iso),
   })
 }
 

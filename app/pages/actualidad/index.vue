@@ -61,8 +61,7 @@ const { locale } = useI18n()
 const { data } = await useFetch<{ items: NotaSummary[]; unavailable: boolean }>('/api/actualidad')
 const notas = computed(() => data.value?.items ?? [])
 
-const montevideoDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montevideo' })
-const day = (iso: string) => formatIsoDay(montevideoDay.format(new Date(iso)), locale.value)
+const day = (iso: string) => formatIsoDay(iso, locale.value)
 
 const NEXT = [
   { to: '/noticias', label: 'Los titulares de economía de hoy' },
