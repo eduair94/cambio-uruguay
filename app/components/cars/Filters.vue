@@ -68,8 +68,8 @@
         />
       </template>
     </VSelect>
-    <!-- Un 0 km no tiene años ni kilómetros que elegir, ni velocidad de venta, repuestos o costo
-         medidos: `onlyNew` saca esos campos (utils/cars.ts#normalizeCarsQuery los ignora). -->
+    <!-- Un 0 km no tiene años ni kilómetros que elegir, ni velocidad de venta medida: `onlyNew` saca
+         esos campos (utils/cars.ts#normalizeCarsQuery los ignora). -->
     <DirectoryRangeFields
       v-if="!onlyNew"
       v-model:min="draft.yearMin"
@@ -111,11 +111,7 @@
       </template>
     </VSelect>
     <!-- Repuestos del modelo y año: dos ejes, juntos bajo una leyenda con el peso de «Año» (RangeFields). -->
-    <fieldset
-      v-if="!onlyNew"
-      class="car-filters__group-fields car-filters__parts"
-      data-testid="car-filters-parts"
-    >
+    <fieldset class="car-filters__group-fields car-filters__parts" data-testid="car-filters-parts">
       <legend class="car-filters__legend">Repuestos</legend>
       <VSelect
         v-model="draft.rep"
@@ -152,7 +148,6 @@
     <!-- El costo de tenerlo: con qué kilómetros y seguro se mira, y los dos topes. Abierto en la
          columna de escritorio; en el cajón de mobile, cerrado salvo que ya haya uno puesto. -->
     <CollapsibleSection
-      v-if="!onlyNew"
       v-model:open="costOpen"
       class="car-filters__group"
       :eager="translatedBody || !mobile"
@@ -207,8 +202,12 @@
           </template>
         </VSelect>
         <p class="text-caption text-medium-emphasis mb-0">
-          Incluye combustible, patente, SOA y mantenimiento. La patente sale de lo que declaran los
-          avisos del mismo modelo y año; con «≈», es una estimación.
+          Incluye combustible, patente, SOA y mantenimiento.
+          {{
+            onlyNew
+              ? 'La patente es una estimación con la regla de un 0 km, sobre el precio que se pide.'
+              : 'La patente sale de lo que declaran los avisos del mismo modelo y año; con «≈», es una estimación.'
+          }}
         </p>
       </div>
     </CollapsibleSection>
@@ -256,7 +255,6 @@
           data-testid="car-filter-fuel"
         />
         <VSelect
-          v-if="!onlyNew"
           v-model="draft.l100Max"
           :items="consumptionItems"
           label="Consumo"
@@ -277,7 +275,6 @@
           hide-details
         />
         <VSelect
-          v-if="!onlyNew"
           v-model="draft.doors"
           :items="doorItems"
           label="Puertas"
@@ -286,7 +283,6 @@
           hide-details
         />
         <VSelect
-          v-if="!onlyNew"
           v-model="draft.color"
           :items="colorItems"
           label="Color"
@@ -354,11 +350,14 @@
           density="compact"
           hide-details
         />
-        <p v-if="!onlyNew" class="text-caption text-medium-emphasis mb-0">
+        <p class="text-caption text-medium-emphasis mb-0">
           Puertas y color salen de la ficha del aviso; un aviso que no los declara no aparece cuando
-          filtrás por ellos. «Sin deuda ni choque declarados» quiere decir que el vendedor no lo
-          menciona, no que el auto esté libre. Lo que pagaría una automotora es una estimación (la
-          cuenta está en cada ficha), no una oferta.
+          filtrás por ellos.
+          <template v-if="!onlyNew">
+            «Sin deuda ni choque declarados» quiere decir que el vendedor no lo menciona, no que el
+            auto esté libre. Lo que pagaría una automotora es una estimación (la cuenta está en cada
+            ficha), no una oferta.
+          </template>
         </p>
       </div>
     </CollapsibleSection>

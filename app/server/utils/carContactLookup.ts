@@ -2,9 +2,9 @@
 // del vendedor» (/api/cars/contact/<key>) y el popup «Ver quién es» (/api/cars/contact/<key>/whatsapp),
 // así los dos muestran exactamente el mismo número con las mismas reglas (aviso vigente, 21 días,
 // bajas). Política: docs/app/AUTOS_CONTACTOS.md.
-import { CarCatalogModel } from '../models/CarCatalog'
 import { CarContactModel } from '../models/CarContact'
 import type { PublicCarContact } from '../../utils/carsPublic'
+import { findCarRow } from './carCatalogRow'
 import { publicCarContact } from './carContacts'
 import { loadCarCatalogMeta } from './cars'
 import { loadOptedOutPhones } from './contactOptOut'
@@ -22,11 +22,9 @@ export async function loadPublicCarContact(key: string): Promise<CarContactLooku
   const freshDays = (await loadCarCatalogMeta())?.freshDays ?? 4
   // Sólo un aviso vigente del catálogo tiene teléfono: uno vendido o viejo ya no.
   const [row, doc] = await Promise.all([
-    CarCatalogModel.findOne({
+    findCarRow(
       key,
-      lastSeen: { $gte: new Date(Date.now() - freshDays * 86_400_000).toISOString() },
-    })
-      .select({
+      {
         _id: 0,
         key: 1,
         source: 1,
@@ -36,9 +34,12 @@ export async function loadPublicCarContact(key: string): Promise<CarContactLooku
         dealerName: 1,
         department: 1,
         neighborhood: 1,
-      })
-      .maxTimeMS(3_000)
-      .lean(),
+      },
+      {
+        seenSince: new Date(Date.now() - freshDays * 86_400_000).toISOString(),
+        maxTimeMS: 3_000,
+      }
+    ),
     CarContactModel.findOne({ key }).select({ _id: 0 }).maxTimeMS(3_000).lean(),
   ])
   const values: string[] = Array.isArray(doc?.phones)

@@ -404,13 +404,15 @@ export async function saveCarPhotoChecks(checks: ReadonlyMap<string, CarPhotoVer
   );
 }
 
-export async function saveCarDetails(result: DetailFetchResult, now: string): Promise<void> {
+export async function saveCarDetails(
+  result: DetailFetchResult, now: string, collectionName: string = CarListingModel.collection.name,
+): Promise<void> {
   await nativeReady();
   const operations = [
     ...[...result.details].map(([key, detail]) => ({ updateOne: { filter: { key }, update: { $set: { detail } } } })),
     ...result.gone.map(key => ({ updateOne: { filter: { key }, update: { $set: { retiredAt: now } } } })),
   ];
-  if (operations.length) await listingsCollection().bulkWrite(operations, { ordered: false });
+  if (operations.length) await appConnection().collection(collectionName).bulkWrite(operations, { ordered: false });
 }
 
 const VOCABULARY_KEY = "uy-cars-vocabulary";

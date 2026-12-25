@@ -97,7 +97,16 @@ export const CAR_DEFAULT_SORT: CarSort = 'opportunity'
 export const CAR_STATES = ['0km', 'todos'] as const
 export type CarState = (typeof CAR_STATES)[number]
 /** Los órdenes que dicen algo de un 0 km: los demás salen de datos que sólo tiene un usado. */
-export const CAR_NEW_SORTS: readonly CarSort[] = ['recent', 'price_asc', 'price_desc']
+export const CAR_NEW_SORTS: readonly CarSort[] = [
+  'recent',
+  'price_asc',
+  'price_desc',
+  'consumption_asc',
+  'cost_asc',
+  'patente_asc',
+  'parts_easy',
+  'parts_cheap',
+]
 /** Las oportunidades son todas de usados: con ese orden, «los dos» no mostraría un 0 km en la primera página. */
 export const carsDefaultSort = (estado: CarState | ''): CarSort =>
   estado ? 'recent' : CAR_DEFAULT_SORT
@@ -557,27 +566,18 @@ const slugParam = (value: unknown): string => {
 
 /**
  * Lo que una búsqueda de 0 km no conserva: son datos de un usado (kilómetros, deudas, velocidad de
- * venta, repuestos, costo) o que sólo trae la ficha de un aviso. Un filtro que nadie puede cumplir
+ * venta, automotora) o que no separan a un 0 km de otro (el año). Un filtro que nadie puede cumplir
  * dejaría la lista vacía sin decir por qué.
  */
 const NEW_CAR_QUERY: Partial<CarsQuery> = {
   yearMin: null,
   yearMax: null,
   kmMax: null,
-  l100Max: null,
   sale: [],
-  rep: [],
-  repcosto: [],
-  doors: null,
-  color: '',
   source: '',
   opportunity: false,
   noRisk: false,
   dealerBelow: false,
-  costKm: CAR_COST_DEFAULT_KM,
-  cover: 'soa',
-  costMax: null,
-  patenteMax: null,
 }
 
 export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
@@ -985,6 +985,9 @@ export const carListedPriceNote = (
   car.listedPrice == null
     ? null
     : `Precio de contado que indica el aviso. En el portal figura ${formatCarPrice({ price: car.listedPrice, currency: car.currency })}.`
+/** Qué quiere decir el «Desde» de la web de una marca. */
+export const CAR_PRICE_FROM_NOTE =
+  'Precio «desde» de la marca: puede cambiar con la versión, el color y la forma de pago.'
 export const carPercent = (gap: number): string => `${Math.round(gap * 100)} %`
 
 /**

@@ -12,6 +12,7 @@ import {
   CAR_FUEL_LABELS,
   CAR_SELLER_LABELS,
   CAR_TRANSMISSION_LABELS,
+  carYearText,
   formatCarBody,
   formatCarFuelEconomy,
   formatCarKm,
@@ -29,8 +30,9 @@ export interface CarKeyFact {
 /** Las cinco cosas que se miran antes que nada: año, kilómetros, combustible, caja y dónde está. */
 export function carKeyFacts(car: PublicCarListing): CarKeyFact[] {
   const place = [car.neighborhood, car.department].filter(Boolean).join(', ')
+  const year = carYearText(car)
   const facts: (CarKeyFact | null)[] = [
-    { icon: 'mdi-calendar-blank-outline', text: String(car.year) },
+    year ? { icon: 'mdi-calendar-blank-outline', text: year } : null,
     car.km === null ? null : { icon: 'mdi-speedometer', text: formatCarKm(car.km) },
     car.fuel ? { icon: 'mdi-gas-station-outline', text: CAR_FUEL_LABELS[car.fuel] } : null,
     car.transmission
@@ -86,7 +88,7 @@ export interface CarVerdictSummary {
 /** El veredicto en una línea, para ponerlo junto al precio. Null si no hay comparables medidos. */
 export function carVerdictSummary(
   insight: Pick<CarInsight, 'position' | 'km'> | null | undefined,
-  car: Pick<PublicCarListing, 'model'>
+  car: Pick<PublicCarListing, 'model' | 'condition'>
 ): CarVerdictSummary | null {
   const position = insight?.position
   if (!position) return null
@@ -98,7 +100,9 @@ export function carVerdictSummary(
       : `${position.yearFrom}–${position.yearTo}`
   const against = byKm
     ? 'lo esperable para su año y sus kilómetros'
-    : `la mediana de ${position.n} ${car.model} ${years} comparables`
+    : car.condition === 'new'
+      ? `la mediana de ${position.n} ${car.model} 0 km de su misma versión`
+      : `la mediana de ${position.n} ${car.model} ${years} comparables`
   const pct = `${Math.round(Math.abs(gap) * 100)} %`
   const text =
     Math.abs(gap) < 0.01

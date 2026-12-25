@@ -20,13 +20,26 @@ export function writeListingSequence(feed: string, sequence: ListingSequence) {
   }
 }
 
-function readNeighbors(feed: string, key: string): ListingNeighbors | null {
-  try {
-    const raw = window.sessionStorage.getItem(LISTING_SEQUENCE_PREFIX + feed)
-    return listingNeighbors(parseListingSequence(raw), key, Date.now())
-  } catch {
-    return null
-  }
+interface FoundSequence {
+  feed: string
+  at: number
+  neighbors: ListingNeighbors
+}
+
+/** El aviso puede venir de más de una lista guardada: manda la que se vio última. */
+function readNeighbors(feeds: readonly string[], key: string): FoundSequence | null {
+  const found = feeds.flatMap((feed): FoundSequence[] => {
+    try {
+      const sequence = parseListingSequence(
+        window.sessionStorage.getItem(LISTING_SEQUENCE_PREFIX + feed)
+      )
+      const neighbors = listingNeighbors(sequence, key, Date.now())
+      return sequence && neighbors ? [{ feed, at: sequence.at, neighbors }] : []
+    } catch {
+      return []
+    }
+  })
+  return found.sort((a, b) => b.at - a.at)[0] ?? null
 }
 
 /** Donde las flechas ya significan otra cosa: escribir, la galería, pestañas, un diálogo. */
@@ -36,16 +49,18 @@ const ARROW_OWNERS =
   '.dir-gallery, .v-window, .v-slider'
 
 export function useListingNeighbors(options: {
-  feed: string
+  /** Las listas de las que pudo venir esta ficha. */
+  feeds: readonly string[]
   key: () => string
   /** La ruta de la ficha de un aviso. */
   to: (key: string) => string
 }) {
   const nuxtApp = useNuxtApp()
   const track = useTrack()
-  const neighbors = ref<ListingNeighbors | null>(null)
+  const found = ref<FoundSequence | null>(null)
+  const neighbors = computed(() => found.value?.neighbors ?? null)
   const read = () => {
-    neighbors.value = readNeighbors(options.feed, options.key())
+    found.value = readNeighbors(options.feeds, options.key())
   }
   // Al llegar desde la lista (navegación del cliente) se lee ya, sin que la ficha se mueva; en una
   // carga completa el servidor no la conoce, y se lee al montar para no romper la hidratación.
@@ -55,7 +70,11 @@ export function useListingNeighbors(options: {
 
   /** Un paso, de un botón, de una tarjeta o de una flecha del teclado: para medir cuál se usa. */
   function trackStep(direction: 'prev' | 'next', via: 'bar' | 'cards' | 'key') {
-    track('listing_sequence', { feed: options.feed, direction, via })
+    track('listing_sequence', {
+      feed: found.value?.feed ?? options.feeds[0],
+      direction,
+      via,
+    })
   }
 
   function onKeydown(event: KeyboardEvent) {

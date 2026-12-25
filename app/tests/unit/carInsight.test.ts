@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildCarInsight,
   carInsightVerdict,
+  carNewPatente,
   carValueForecast,
   carYearWindow,
   type CarInsightInput,
@@ -585,6 +586,51 @@ describe('buildCarInsight — owning it', () => {
     expect(insight.safety.abs).toEqual({ share: 1, n: 40 })
     expect(insight.negotiation).toMatchObject({ medianCut: 0.045, cutShare: 0.75 })
     expect(insight.sellerGap?.gap).toBe(0.06)
+  })
+})
+
+describe('un 0 km', () => {
+  const fresh = (over: Partial<PublicCarListing> = {}) =>
+    listing({ condition: 'new', km: 0, year: 2026, trim: 'Extreme', ...over })
+  const freshCohort = (prices: number[], over: Partial<PublicCarListing> = {}) =>
+    prices.map(priceUsd => fresh({ priceUsd, price: priceUsd, ...over }))
+  const car = fresh({ priceUsd: 25_000, price: 25_000 })
+
+  it('sólo tiene veredicto contra su misma versión, sin mirar el año', () => {
+    const same = freshCohort([26_000, 26_500, 27_000, 27_500, 28_000], { year: 2027 })
+    const position = buildCarInsight(input({ car, peers: same })).position
+    expect(position).toMatchObject({ basis: 'version', trim: 'Extreme', n: 5, median: 27_000 })
+    // Contra otras versiones el más simple saldría siempre «por debajo del mercado».
+    const others = freshCohort([30_000, 31_000, 32_000, 33_000, 34_000, 35_000], { trim: 'Tope' })
+    expect(buildCarInsight(input({ car, peers: others })).position).toBeNull()
+  })
+
+  it('no lleva nada de lo que mide un usado', () => {
+    const insight = buildCarInsight(
+      input({
+        car,
+        peers: freshCohort([24_000, 26_000, 27_000]),
+        alternatives: [listing({ marketSlug: 'fiat-strada', model: 'Strada', year: 2026 })],
+      })
+    )
+    expect(insight).toMatchObject({
+      km: null,
+      kmValue: null,
+      kmDoubtful: false,
+      negotiation: null,
+      sellerGap: null,
+      supply: { listings: 3, sameYear: null },
+      safety: { abs: null, airbags: null, esc: null },
+    })
+    expect(insight.picks.map(item => item.kind)).toEqual(['cheapest-same'])
+  })
+
+  it('la patente es la de un 0 km, y los repuestos y la depreciación son los del modelo', () => {
+    const insight = buildCarInsight(input({ car, peers: [] }))
+    expect(insight.costs?.patente).toEqual(carNewPatente(25_000, false))
+    expect(insight.costs?.patente.basis).toBe('new')
+    expect(insight.parts?.parts).toHaveLength(3)
+    expect(insight.depreciation?.annualDrop).toBe(0.08)
   })
 })
 

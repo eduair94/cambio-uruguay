@@ -1,5 +1,5 @@
 // Daily, budgeted: the Wikipedia summary and verified YouTube videos of the models the used-car
-// directory holds (classes/autos/modelInfo/). APP DB `carmodelinfos`, read as is by the advert page
+// directory and the 0 km catalogue hold (classes/autos/modelInfo/). APP DB `carmodelinfos`, read as is by the advert page
 // and the model's price page. `--dry-run` reads and prints, writes nothing; `--only=slug,slug`
 // reads just those models (with --dry-run, the way to try it on the VPS before a deploy).
 import "./sentry_job";
@@ -9,6 +9,8 @@ import { mergeModelInfo, planModelInfoTargets, type CarModelReading, type CarMod
 import type { CarModelInfoRecord } from "./classes/autos/modelInfo/types";
 import { findModelWiki } from "./classes/autos/modelInfo/wikipedia";
 import { findModelVideos } from "./classes/autos/modelInfo/youtube";
+import { withNewCarModels } from "./classes/autos/modelTargets";
+import { loadNewCatalogMeta } from "./classes/autos/newStore";
 import { CarHarvestMetaModel } from "./classes/models/CarHarvestMeta";
 import { CarMarketSnapshotModel } from "./classes/models/CarMarketSnapshot";
 import { CarModelInfoModel } from "./classes/models/CarModelInfo";
@@ -21,14 +23,14 @@ async function loadTargets(): Promise<CarModelTarget[]> {
   const docs = await CarMarketSnapshotModel.find({})
     .select({ _id: 0, key: 1, "snapshot.brand": 1, "snapshot.model": 1, "snapshot.listings": 1 })
     .lean();
-  return docs
-    .map((doc) => ({
-      marketSlug: String(doc.key),
-      brand: String(doc.snapshot?.brand ?? ""),
-      model: String(doc.snapshot?.model ?? ""),
-      listings: Number(doc.snapshot?.listings ?? 0),
-    }))
-    .filter((target) => target.brand && target.model);
+  const used = docs.map((doc) => ({
+    slug: String(doc.key),
+    brand: String(doc.snapshot?.brand ?? ""),
+    model: String(doc.snapshot?.model ?? ""),
+    listings: Number(doc.snapshot?.listings ?? 0),
+  }));
+  return withNewCarModels(used, (await loadNewCatalogMeta())?.models ?? [])
+    .map(({ slug, brand, model, listings }) => ({ marketSlug: slug, brand, model, listings }));
 }
 
 async function main(): Promise<void> {

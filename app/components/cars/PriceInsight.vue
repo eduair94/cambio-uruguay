@@ -23,7 +23,7 @@
       <!-- Dos escalas con el mismo eje: arriba, los comparables tal cual; abajo, lo que se espera por
            los kilómetros de éste. Así se ve cuál de las dos cosas explica el precio. -->
       <h3 class="car-insight__label">
-        Los {{ position.n }} comparables, sin deuda ni choque declarados
+        Los {{ position.n }} comparables{{ isNew ? '' : ', sin deuda ni choque declarados' }}
       </h3>
       <RangeScale
         :min="domain.min"
@@ -70,8 +70,13 @@
         density="compact"
         class="mb-2"
       >
-        Un precio tan por debajo del resto suele tener un motivo: chapa, papeles, deudas, mecánica o
-        que el número publicado sea una entrega. Preguntá antes de entusiasmarte.
+        Un precio tan por debajo del resto suele tener un motivo:
+        {{
+          isNew
+            ? 'que el número publicado sea una entrega, que no incluya el empadronamiento o que sea un modelo del año anterior.'
+            : 'chapa, papeles, deudas, mecánica o que el número publicado sea una entrega.'
+        }}
+        Preguntá antes de entusiasmarte.
       </VAlert>
       <p v-if="declares" class="text-body-2 text-medium-emphasis mb-2">
         Este aviso declara algo (ver arriba) y se compara contra autos que no declaran nada: es
@@ -90,7 +95,11 @@
         {{ formatCarUsd(cohort.p25) }} a {{ formatCarUsd(cohort.p75) }}. {{ asks }}
         {{ formatCarUsd(car.priceUsd) }}.
       </p>
-      <p class="text-body-2 text-medium-emphasis mb-2">
+      <p v-if="isNew" class="text-body-2 text-medium-emphasis mb-2">
+        Todavía no hay otros cinco avisos 0 km de la misma versión, así que no damos un veredicto:
+        entre versiones de un {{ car.model }} el precio cambia mucho.
+      </p>
+      <p v-else class="text-body-2 text-medium-emphasis mb-2">
         Todavía no hay cinco avisos de {{ car.model }} {{ car.year }} sin deuda ni choque
         declarados, así que no damos un veredicto: con tan pocos, cualquier promedio es ruido.
       </p>
@@ -135,6 +144,7 @@ const props = withDefaults(
 )
 
 const position = computed(() => props.insight.position)
+const isNew = computed(() => props.car.condition === 'new')
 const asks = computed(() => (props.offer ? 'Te piden' : 'Este aviso pide'))
 const declares = computed(() => props.car.risks.length > 0 || props.car.flags.length > 0)
 
@@ -149,6 +159,7 @@ const cohortLabel = computed(() => {
   if (!value) return ''
   // Con los km a la vista, el veredicto ya no es contra la mediana pelada: se dice.
   const km = value.verdictBasis === 'km' ? ', para sus kilómetros' : ''
+  if (isNew.value) return `contra otros 0 km de la versión ${value.trim}`
   if (value.basis === 'version') return `contra la versión ${value.trim} ${props.car.year}${km}`
   if (value.basis === 'year') return `contra los ${props.car.model} ${props.car.year}${km}`
   return `contra los ${props.car.model} ${value.yearFrom}–${value.yearTo}${km}`

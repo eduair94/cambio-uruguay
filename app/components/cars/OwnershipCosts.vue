@@ -25,8 +25,8 @@
         </span>
         <strong>{{ range(care.service) }}</strong>
         <span class="car-next__why">
-          <template v-if="nextService">Le faltan {{ km(nextService.inKm) }} km. </template>Precio
-          para este modelo en
+          <template v-if="nextService && !isNew">Le faltan {{ km(nextService.inKm) }} km. </template
+          >Precio para este modelo en
           <a :href="care.service.url" target="_blank" rel="noopener nofollow">{{
             care.service.shop
           }}</a
@@ -42,7 +42,7 @@
           <span v-if="officialPrice.uyu" class="car-next__uyu">({{ officialPrice.uyu }})</span>
         </strong>
         <span class="car-next__why">
-          <template v-if="official.atKm !== nextService?.atKm || !care.service"
+          <template v-if="!isNew && (official.atKm !== nextService?.atKm || !care.service)"
             >Le faltan {{ km(official.inKm) }} km. </template
           >Lista de
           <a :href="care.official.url" target="_blank" rel="noopener nofollow">{{
@@ -63,8 +63,11 @@
         <span class="car-next__what">Correa de distribución</span>
         <strong>{{ range(care.belt) }}</strong>
         <span class="car-next__why">
-          Pedí el comprobante del último cambio: si se corta, puede romper el motor. El intervalo
-          está en el manual. Precio en
+          <template v-if="isNew">Si se corta, puede romper el motor.</template>
+          <template v-else>
+            Pedí el comprobante del último cambio: si se corta, puede romper el motor.
+          </template>
+          El intervalo está en el manual. Precio en
           <a :href="care.belt.url" target="_blank" rel="noopener nofollow">{{ care.belt.shop }}</a
           >.
         </span>
@@ -76,7 +79,7 @@
         <span class="car-next__why">
           Cada una, pagando en fecha. El año entero al contado:
           {{ formatCarUyu(patente.yearUpfrontUyu) }}.
-          <template v-if="costs.fuel !== 'electrico'">
+          <template v-if="costs.fuel !== 'electrico' && !isNew">
             En los de combustión, 2027 mantiene los valores de 2026.
           </template>
           <NuxtLink :to="localePath(PATENTE_CALCULATOR_PATH)">Calculadora de patente</NuxtLink>.
@@ -90,8 +93,9 @@
         <strong>{{ formatCarUyu(CAR_INSPECTION.priceUyu) }}</strong>
         <span class="car-next__why">
           Si está empadronado en Montevideo: a los {{ CAR_INSPECTION.firstAge }} años y después
-          {{ inspection.every }}. Pedile al vendedor la última. Precio de Aut/ok de abril de 2026;
-          <a :href="CAR_INSPECTION.sourceUrl" target="_blank" rel="noopener">la norma</a>.
+          {{ inspection.every }}.
+          <template v-if="!isNew">Pedile al vendedor la última. </template>Precio de Aut/ok de abril
+          de 2026; <a :href="CAR_INSPECTION.sourceUrl" target="_blank" rel="noopener">la norma</a>.
         </span>
       </li>
     </ul>
@@ -131,7 +135,13 @@ const localePath = useLocalePath()
 const build = (options: VehicleCostOptions) => carCostItems(props.costs, options)
 const insurance = computed(() => carInsuranceChoices(props.costs))
 const patente = computed(() => patenteAmounts(props.costs.patenteUyu))
-const nextService = computed(() => carNextService(props.car.km))
+const isNew = computed(() => props.car.condition === 'new')
+/** Un 0 km empieza por el primero; en un usado, «0 km» es que el aviso no lo dice. */
+const nextService = computed(() =>
+  isNew.value
+    ? { atKm: CAR_SERVICE_EVERY_KM, inKm: CAR_SERVICE_EVERY_KM }
+    : carNextService(props.car.km)
+)
 /** El próximo de la lista del representante: eléctricas y de combustión, cada una con la suya. */
 const official = computed(() =>
   carOfficialNext(props.care?.official, {

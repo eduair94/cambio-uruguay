@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   carDifferences,
   buildCarRivals,
+  carRivalsLocation,
   carRivalsText,
   carSameYearQuery,
 } from '../../utils/carRivals'
@@ -98,6 +99,41 @@ describe('los iguales más baratos', () => {
       yearMax: '2021',
       sort: 'price_asc',
     })
+  })
+})
+
+describe('los iguales de un 0 km', () => {
+  const fresh = (key: string, over: Partial<PublicCarListing> = {}) =>
+    car(key, { condition: 'new', km: 0, year: 2026, priceUsd: 20_000, ...over })
+  const self = fresh('propio')
+
+  it('son los 0 km del modelo, de cualquier año, y no habla de deudas ni kilómetros', () => {
+    const others = [fresh('a', { priceUsd: 18_000, year: 2027 }), fresh('b', { priceUsd: 22_000 })]
+    const text = carRivalsText(rivalsOf(others, self), self)
+    expect(text).toEqual({
+      tone: 'cheaper',
+      title: 'Hay un Gol 0 km más barato',
+      note: 'Comparado con otros 2, de cualquier versión.',
+    })
+    expect(carRivalsText(rivalsOf([], self), self).title).toBe('Es el único Gol 0 km publicado')
+  })
+
+  it('el botón abre los 0 km del modelo, del más barato al más caro', () => {
+    expect(carRivalsLocation(self)).toEqual({
+      path: '/autos-0km-uruguay',
+      query: { brand: 'volkswagen', model: 'volkswagen-gol', sort: 'price_asc' },
+    })
+    expect(carRivalsLocation(own)).toEqual({
+      path: '/autos-usados-uruguay',
+      query: carSameYearQuery(own),
+    })
+  })
+
+  it('un año que la web no dice no es una diferencia', () => {
+    const other = fresh('a', { year: 2025, yearInferred: true, priceUsd: 21_000 })
+    expect(carDifferences(self, other)).toEqual([
+      { what: 'price', tone: 'worse', text: 'US$ 1.000 más' },
+    ])
   })
 })
 

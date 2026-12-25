@@ -21,7 +21,7 @@
       <VCardText class="cost-panel__body">
         <div aria-live="polite">
           <p class="text-body-2 text-medium-emphasis mb-1">
-            {{ car.brand }} {{ car.model }} {{ car.year }}
+            {{ car.brand }} {{ car.model }} {{ carYearText(car) ?? '0 km' }}
           </p>
           <p v-if="monthly !== null" class="cost-panel__total" data-testid="car-cost-panel-total">
             <strong>{{ formatCarUyu(monthly) }}</strong> por mes
@@ -106,7 +106,7 @@ import {
   type CarCostKm,
   type CarCostPreference,
 } from '~/utils/carOwnership'
-import { carPath } from '~/utils/cars'
+import { carPath, carYearText } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import {
   carCostItems,

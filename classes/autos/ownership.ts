@@ -9,7 +9,7 @@
 // La pérdida de valor queda afuera: no sale del bolsillo.
 import { RENTALS_RATE_API } from "../rentals/rate";
 import { fetchJson } from "../rentals/net";
-import { insuranceZoneOf, type PatenteIndex } from "./declaredCosts";
+import { insuranceZoneOf, newCarPatente, type PatenteIndex } from "./declaredCosts";
 import type {
   PublicCarAdvisorModel, PublicCarAdvisorSnapshotData, PublicCarCostBase, PublicCarFuel, PublicCarInsuranceBand, PublicCarMonthlyKey,
   PublicCarOwnership,
@@ -95,16 +95,17 @@ export interface OwnershipContext {
   advisor: PublicCarAdvisorSnapshotData | null;
 }
 
-export function createOwnership(context: OwnershipContext): (listing: CarListing) => PublicCarOwnership {
+/** `isNew`: un 0 km, que paga la patente con otra regla; todo lo demás es la misma cuenta. */
+export function createOwnership(context: OwnershipContext): (listing: CarListing, isNew?: boolean) => PublicCarOwnership {
   const models = new Map((context.advisor?.models ?? []).map(model => [model.marketSlug, model]));
   const fallback = fuelFallbackOf(context.advisor?.models ?? []);
   const figures = OWNERSHIP_FIGURES;
-  return listing => {
+  return (listing, isNew = false) => {
     const model = models.get(listing.marketSlug);
     const commonFuel = model?.variants.reduce<PublicCarAdvisorModel["variants"][number] | null>(
       (best, variant) => (!best || variant.adverts > best.adverts ? variant : best), null)?.fuel;
     const fuel: PublicCarFuel = listing.fuel ?? commonFuel ?? "nafta";
-    const patente = context.patente.lookup({
+    const patente = isNew ? newCarPatente(listing.priceUsd, fuel === "electrico") : context.patente.lookup({
       key: listing.key, marketSlug: listing.marketSlug, year: listing.year, electric: fuel === "electrico", priceUsd: listing.priceUsd,
     });
     if (!context.fuel) return { patente, monthly: null };

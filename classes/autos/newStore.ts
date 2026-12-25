@@ -47,11 +47,12 @@ export async function saveNewCarWebs(read: { listings: readonly RawCarListing[];
   return upserted;
 }
 
+/** Los vigentes: vistos en los últimos días y cuya ficha no contestó que el aviso ya no existe. */
 export async function loadStoredNewCars(now: Date): Promise<StoredCar[]> {
   await nativeReady();
   const cutoff = new Date(now.getTime() - CAR_CATALOG_FRESH_DAYS * 86_400_000).toISOString();
   const rows = await appConnection().collection(CAR_NEW_LISTINGS_COLLECTION)
-    .find({ lastSeen: { $gte: cutoff } }, { projection: { _id: 0 } })
+    .find({ lastSeen: { $gte: cutoff }, retiredAt: null }, { projection: { _id: 0 } })
     .toArray();
   return rows as unknown as StoredCar[];
 }

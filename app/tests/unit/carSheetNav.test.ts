@@ -62,6 +62,17 @@ describe('qué lleva el índice de la ficha', () => {
     expect(bare.map(item => item.note).join(' ')).not.toMatch(/\d|null|undefined|NaN/)
   })
 
+  it('un 0 km no manda a una automotora que toma usados ni a revisar papeles', () => {
+    const fresh = carSheetSections({ ...FULL, isNew: true, check: { declared: [], recalls: 0 } })
+    expect(fresh.map(item => item.href)).not.toContain('#automotora')
+    expect(fresh.find(item => item.href === '#antes-de-senar')?.note).toBe(
+      'Precio final, entrega y garantía'
+    )
+    expect(fresh.map(item => item.href)).toEqual(
+      expect.arrayContaining(['#precio', '#costos', '#valor', '#modelo', '#alternativas'])
+    )
+  })
+
   it('el nombre de la sección de medidas sale de los bloques que tiene', () => {
     const label = (figures: string[]) =>
       carSheetSections({ ...FULL, figures }).find(item => item.href === '#seguridad-y-medidas')

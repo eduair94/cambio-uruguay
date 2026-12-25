@@ -13,10 +13,12 @@
 // - un eléctrico nunca se compara con uno a combustión aunque el modelo se llame igual.
 import { EXCLUDING_FLAGS } from "./normalize";
 import { CAR_CATALOG_FRESH_DAYS, publicCarListing } from "./project";
-import type { PublicCarListing, PublicCarNewCatalogMeta, PublicCarNewModel, PublicCarNewPrice, PublicCarUsedPrice } from "./publicTypes";
+import type {
+  PublicCarListing, PublicCarNewCatalogMeta, PublicCarNewModel, PublicCarNewPrice, PublicCarOwnership, PublicCarPartsGrade, PublicCarUsedPrice,
+} from "./publicTypes";
 import { declaredRisks } from "./risk";
 import { quantile } from "./stats";
-import type { CarListing } from "./types";
+import type { CarDetail, CarListing } from "./types";
 
 export const NEW_CAR_POLICY = {
   /** Debajo de esta parte de la mediana de su modelo, el número no es el precio del auto. */
@@ -53,8 +55,9 @@ function groupBy<T>(items: readonly T[], keyOf: (item: T) => string): Map<string
 
 /**
  * Un aviso por auto ofrecido: la misma concesionaria repite el mismo modelo, versión y precio en
- * varios avisos (uno por color o por sucursal). Queda el visto más recientemente, con la primera
- * fecha en que se vio cualquiera de ellos.
+ * varios avisos (uno por color o por sucursal). Queda el visto más recientemente —o uno del mismo día
+ * del que ya leímos la ficha, que trae las fotos y el equipamiento—, con la primera fecha en que se
+ * vio cualquiera de ellos.
  */
 export function foldNewCarCopies(listings: readonly CarListing[]): CarListing[] {
   const offers = groupBy(listings, listing => [
@@ -62,7 +65,9 @@ export function foldNewCarCopies(listings: readonly CarListing[]): CarListing[] 
     listing.price, listing.currency,
   ].join("|"));
   return [...offers.values()].map(copies => {
-    const newest = [...copies].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen) || a.key.localeCompare(b.key))[0]!;
+    const byDate = [...copies].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen) || a.key.localeCompare(b.key));
+    const sameDay = Date.parse(byDate[0]!.lastSeen) - 86_400_000;
+    const newest = byDate.find(copy => copy.detail && Date.parse(copy.lastSeen) >= sameDay) ?? byDate[0]!;
     const firstSeen = copies.reduce((first, copy) => (copy.firstSeen < first ? copy.firstSeen : first), newest.firstSeen);
     return { ...newest, firstSeen };
   });
@@ -207,9 +212,24 @@ export function usedCarPrices(listings: readonly CarListing[], now: Date): UsedC
   };
 }
 
+/**
+ * Un 0 km con su ficha: de ahí salen carrocería, puertas, color, medidas, equipamiento, galería y teléfono.
+ * Las banderas y el precio siguen saliendo del aviso: las concesionarias escriben «financiamos», «permutamos»
+ * o el precio de otra versión en la descripción de casi todos, y leídas como en un usado sacarían el auto
+ * del catálogo o le cambiarían el precio.
+ */
+export const withNewCarDetail = (listing: CarListing, detail: CarDetail | null): CarListing => (detail ? { ...listing, detail } : listing);
+
+/** Lo que un 0 km comparte con un usado y calcula la corrida: teléfono, costo de tenerlo y repuestos. */
+export interface NewCarExtras {
+  hasContact?: boolean;
+  ownership?: PublicCarOwnership | null;
+  parts?: PublicCarPartsGrade | null;
+}
+
 /** Una fila pública de 0 km: la misma forma que un usado, sin lo que sólo significa algo en un usado. */
-export function publicNewCar(listing: CarListing, usedPrice: PublicCarUsedPrice | null = null): PublicCarListing | null {
-  const row = publicCarListing(listing, null);
+export function publicNewCar(listing: CarListing, usedPrice: PublicCarUsedPrice | null = null, extras: NewCarExtras = {}): PublicCarListing | null {
+  const row = publicCarListing(listing, null, !!extras.hasContact, extras.ownership ?? null, null, null, extras.parts ?? null);
   if (!row) return null;
   return {
     ...row,
@@ -237,10 +257,17 @@ function usedOfSameYear(from: ModelFrom | null, used: UsedCarPrices, marketSlug:
 export function buildNewCarCatalog(listings: readonly CarListing[], context: {
   now: Date; generatedAt: string; usdUyu: number; lastReadAt: string | null; reportedTotal: number | null;
   prices: NewCarPrices; used: UsedCarPrices;
+  ownershipOf?: (listing: CarListing) => PublicCarOwnership;
+  partsOf?: (listing: CarListing) => PublicCarPartsGrade | null;
+  contactKeys?: ReadonlySet<string>;
 }): { listings: PublicCarListing[]; meta: PublicCarNewCatalogMeta } {
   const cutoff = context.now.getTime() - CAR_CATALOG_FRESH_DAYS * 86_400_000;
   const fresh = pricedNewCars(foldNewCarCopies(listings.filter(listing => Date.parse(listing.lastSeen) >= cutoff)));
-  const rows = fresh.map(listing => publicNewCar(listing, context.used.of(listing))).filter((row): row is PublicCarListing => !!row).sort((a, b) => a.key.localeCompare(b.key));
+  const rows = fresh.map(listing => publicNewCar(listing, context.used.of(listing), {
+    hasContact: !!context.contactKeys?.has(listing.key),
+    ownership: context.ownershipOf?.(listing) ?? null,
+    parts: context.partsOf?.(listing) ?? null,
+  })).filter((row): row is PublicCarListing => !!row).sort((a, b) => a.key.localeCompare(b.key));
   const models = [...groupBy(fresh, listing => listing.marketSlug)].map(([slug, group]): PublicCarNewModel => {
     const from = context.prices.modelFrom(slug);
     return {
