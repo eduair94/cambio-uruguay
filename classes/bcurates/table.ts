@@ -108,7 +108,7 @@ export function inForce(table: BcuRateTable, today: string): BcuRateTable {
 const DISCOUNT_MARKUPS = [0.2, 0.3];
 
 /** Every maximum the table sets. A lender's page that lists only these is quoting the law, not its own rates. */
-export function legalCaps({ rows, discountRows = [] }: BcuRateTable): number[] {
+export function legalCaps({ rows, discountRows = [] }: Pick<BcuRateTable, "rows" | "discountRows">): number[] {
   return [
     ...[...rows, ...discountRows].flatMap(({ tope, topeMora }) => [tope, topeMora]),
     ...discountRows.flatMap(({ media }) => DISCOUNT_MARKUPS.map((markup) => media * (1 + markup))),

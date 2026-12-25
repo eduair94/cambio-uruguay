@@ -11,6 +11,8 @@ export interface LoanLender {
   source: string;
   /** Dónde sube sus cartillas, si no es en su dominio. */
   documents?: string;
+  /** El nombre del préstamo que se lee, si no es el personal. */
+  product?: string;
 }
 
 export const LOAN_LENDERS: LoanLender[] = [
@@ -41,6 +43,13 @@ export const LOAN_LENDERS: LoanLender[] = [
   { id: "cash", name: "Cash", website: "https://prestamocash.com.uy", source: "https://prestamocash.com.uy/prestamo" },
   { id: "pago-despues", name: "Pago Después (ex-UinUin)", website: "https://www.pagodespues.com.uy", source: "https://www.pagodespues.com.uy/legales" },
   { id: "payflex", name: "PayFlex (adelanto de sueldo)", website: "https://payflexapp.com", source: "https://www.forbesuruguay.com/innovacion/payflex-como-funciona-startup-permite-adelantar-sueldos-uruguay-esta-proxima-cerrar-ronda-us-15-millones-n86456" },
+];
+
+/** Los que cancelan otras deudas, para la tabla de /saldar-deudas-uruguay. */
+export const REFINANCING: LoanLender[] = [
+  { id: "bbva-refinanciacion", name: "BBVA Uruguay", website: "https://www.bbva.com.uy", source: "https://www.bbva.com.uy/personas/productos/prestamos/prestamo-personal/prestamo-personal-deuda.html", product: "Préstamo Personal para Unificación de Deuda" },
+  { id: "itau-refinanciacion", name: "Itaú Uruguay", website: "https://www.itau.com.uy", source: "https://www.itau.com.uy/inst/reorganizacionDeDeudas.html", product: "Reorganizá tus deudas" },
+  { id: "oca-refinanciacion", name: "OCA", website: "https://oca.uy", source: "https://oca.uy/prestamos/reorganizacion-de-prestamos.html", product: "Reorganización de préstamos" },
 ];
 
 export function lenderIds(): string[] {

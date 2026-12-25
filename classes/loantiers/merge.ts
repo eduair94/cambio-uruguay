@@ -21,6 +21,11 @@ import type { LoanLenderSeed } from "./catalog";
 export const MIN_VERIFIED_RATIO = 0.5;
 /** A run where more than this share of re-verified lenders "changed" is treated as a malfunction. */
 export const MAX_CHANGE_RATIO = 0.6;
+/**
+ * Past this age both guards stand down. Each refusal keeps the old snapshot, the distance to it grows and the
+ * next run is refused too: the board was frozen from 2026-11-08 to 2026-12-25 that way.
+ */
+export const STALE_DAYS = 21;
 
 export interface MergeDecision {
   accept: boolean;
@@ -109,7 +114,8 @@ export function diffPatches(
 export function evaluateRun(
   previous: LoanTierSnapshot | null,
   patches: readonly LenderFactPatch[],
-  lenders: readonly LoanLenderSeed[]
+  lenders: readonly LoanLenderSeed[],
+  now: Date = new Date()
 ): MergeDecision {
   const changes = diffPatches(previous?.patches ?? [], patches, lenders);
 
@@ -117,8 +123,9 @@ export function evaluateRun(
     return { accept: false, reason: "la corrida no verificó ningún prestamista", changes: [] };
   }
 
+  const recent = !!previous && now.getTime() - Date.parse(previous.asOf) < STALE_DAYS * 86_400_000;
   const ratio = patches.length / Math.max(1, lenders.length);
-  if (previous && ratio < MIN_VERIFIED_RATIO && patches.length < previous.verified) {
+  if (recent && ratio < MIN_VERIFIED_RATIO && patches.length < previous.verified) {
     return {
       accept: false,
       reason: `solo se verificaron ${patches.length}/${lenders.length} prestamistas y el snapshot anterior tenía ${previous.verified} — no se pisa`,
@@ -130,7 +137,7 @@ export function evaluateRun(
   // every run from 2026-11-22 to 2026-12-13 («cambiaron 20 de 21 fichas») and froze the board for weeks.
   const moved = changes.filter(({ noteOnly }) => !noteOnly).length;
   const changeRatio = moved / Math.max(1, patches.length);
-  if (previous && changeRatio > MAX_CHANGE_RATIO) {
+  if (recent && changeRatio > MAX_CHANGE_RATIO) {
     return {
       accept: false,
       reason: `cambiaron ${moved} de ${patches.length} fichas en una semana: eso no es novedad, es un error — se conserva lo anterior`,

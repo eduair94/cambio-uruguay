@@ -15,7 +15,7 @@ const MAX_AGE_MONTHS = 12;
 /** Lo que contesta Claude. */
 export interface RawReading {
   found: boolean;
-  product: "personal" | "otro";
+  product: "pedido" | "otro";
   minPct: number | null;
   maxPct: number | null;
   annualEffective: boolean;
@@ -47,7 +47,7 @@ export const READING_SCHEMA = {
   type: "object",
   properties: {
     found: { type: "boolean" },
-    product: { type: "string", enum: ["personal", "otro"] },
+    product: { type: "string", enum: ["pedido", "otro"] },
     minPct: { type: ["number", "null"] },
     maxPct: { type: ["number", "null"] },
     annualEffective: { type: "boolean" },
@@ -65,14 +65,17 @@ export const readingSystem = (today: string): string =>
   "Buscá y ABRÍ las páginas del prestamista (también sus tarifarios, términos y PDF) antes de contestar. Un `found: false` es una " +
   "respuesta correcta; un número que no está escrito en una página, no. Contestá sólo con el JSON pedido.";
 
-export function readingPrompt({ name, website, source }: Pick<LoanLender, "name" | "website" | "source">): string {
-  return `¿Qué tasa anual publica hoy ${name} (${website}) para un PRÉSTAMO PERSONAL en efectivo, en pesos uruguayos, a una persona cualquiera?
+export function readingPrompt({ name, website, source, product }: Pick<LoanLender, "name" | "website" | "source" | "product">): string {
+  const [loan, sibling] = product
+    ? [`«${product}», su préstamo para cancelar otras deudas`, "su préstamo personal común"]
+    : ["un PRÉSTAMO PERSONAL en efectivo", "refinanciación, pasivos"];
+  return `¿Qué tasa anual publica hoy ${name} (${website}) para ${loan}, en pesos uruguayos, a una persona cualquiera?
 Una página que quizás sirva: ${source}
 
 - minPct y maxPct: la más baja y la más alta de las tasas anuales que publica para ese préstamo (suelen cambiar con el monto y el plazo). Los números tal como están escritos, sin convertir ni sumar el IVA. Si publica una sola, maxPct es null.
-- No valen: hipotecarios o vivienda, autos, préstamos verdes, tarjetas, refinanciación, pasivos, campañas con fecha (vuelta a clases, fiestas), líneas sólo para jubilados o empleados de una empresa, préstamos en dólares o UI, la tasa de mora ni las tasas mensuales.
+- No valen: hipotecarios o vivienda, autos, préstamos verdes, tarjetas, ${sibling}, campañas con fecha (vuelta a clases, fiestas), líneas sólo para jubilados o empleados de una empresa, préstamos en dólares o UI, la tasa de mora ni las tasas mensuales.
 - Tampoco valen los topes del BCU: un cuadro de «tasas máximas permitidas» o «topes de usura» dice lo que la ley permite, no lo que cobra. Si es lo único que hay, found es false.
-- product: "personal" si la página habla de ese préstamo; "otro" si es de otro producto.
+- product: "pedido" si la página habla de ese préstamo; "otro" si es de otro producto.
 - annualEffective: true sólo si dice TEA o tasa efectiva anual.
 - plusVat: true si aclara que el IVA va aparte, false si aclara que está incluido, null si no lo dice.
 - url: la dirección exacta de la página o el PDF donde están escritos esos números. Tiene que ser del sitio del prestamista o de un organismo público (.gub.uy); nunca un comparador, un blog o un diario.
@@ -140,7 +143,7 @@ export type ReadPage = (url: string) => Promise<string | null>;
 export async function checkReading(raw: RawReading, lender: Site, readPage: ReadPage, today: string, caps: CapTables): Promise<LenderRate | { problem: string }> {
   const { minPct, url } = raw;
   if (!raw.found || !url || minPct === null) return { problem: "no publica su tasa" };
-  if (raw.product !== "personal" || OTHER_PRODUCT.test(url)) return { problem: `es de otro producto: ${url}` };
+  if (raw.product !== "pedido" || OTHER_PRODUCT.test(url)) return { problem: `es de otro producto: ${url}` };
   const maxPct = raw.maxPct !== null && raw.maxPct !== minPct ? raw.maxPct : null;
   if (!plausible(minPct) || (maxPct !== null && (!plausible(maxPct) || maxPct < minPct))) return { problem: `cifras imposibles: ${minPct}–${raw.maxPct}` };
   if (areLegalCaps({ teaPct: minPct, teaMaxPct: maxPct }, caps)) return { problem: `son los topes del BCU, no su tasa: ${url}` };

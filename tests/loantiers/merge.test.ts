@@ -53,39 +53,42 @@ describe("diffPatches", () => {
   });
 });
 
+/** Two days after the previous snapshot. */
+const NOW = new Date("2026-08-12T00:00:00.000Z");
+
 describe("evaluateRun", () => {
   it("accepts a first run with no previous snapshot", () => {
-    expect(evaluateRun(null, patchesFor(4), LENDERS).accept).toBe(true);
+    expect(evaluateRun(null, patchesFor(4), LENDERS, NOW).accept).toBe(true);
   });
 
   it("refuses an empty run", () => {
-    const decision = evaluateRun(snapshot(patchesFor(8)), [], LENDERS);
+    const decision = evaluateRun(snapshot(patchesFor(8)), [], LENDERS, NOW);
     expect(decision.accept).toBe(false);
     expect(decision.reason).toContain("ningún prestamista");
   });
 
   it("refuses a thin pull that would replace a fuller snapshot", () => {
     // The saturated-endpoint failure: three lenders verified, seven silently reverted.
-    const decision = evaluateRun(snapshot(patchesFor(8)), patchesFor(3), LENDERS);
+    const decision = evaluateRun(snapshot(patchesFor(8)), patchesFor(3), LENDERS, NOW);
     expect(decision.accept).toBe(false);
     expect(decision.reason).toContain("no se pisa");
   });
 
   it("accepts a full run even when the previous one was fuller still", () => {
-    const decision = evaluateRun(snapshot(patchesFor(10)), patchesFor(8), LENDERS);
+    const decision = evaluateRun(snapshot(patchesFor(10)), patchesFor(8), LENDERS, NOW);
     expect(decision.accept).toBe(true);
   });
 
   it("refuses a run where most fichas changed at once", () => {
     const previous = snapshot(patchesFor(10));
     const wild = patchesFor(10, { teaPct: 99, clearing: "si", clearingNote: "x" });
-    const decision = evaluateRun(previous, wild, LENDERS);
+    const decision = evaluateRun(previous, wild, LENDERS, NOW);
     expect(decision.accept).toBe(false);
     expect(decision.reason).toContain("no es novedad");
   });
 
   it("a note on every ficha is not a change of facts", () => {
-    const decision = evaluateRun(snapshot(patchesFor(10)), patchesFor(10, { changeNote: "Sin novedades." }), LENDERS);
+    const decision = evaluateRun(snapshot(patchesFor(10)), patchesFor(10, { changeNote: "Sin novedades." }), LENDERS, NOW);
     expect(decision.accept).toBe(true);
     expect(decision.changes).toHaveLength(10);
   });
@@ -94,9 +97,18 @@ describe("evaluateRun", () => {
     const previous = snapshot(patchesFor(10));
     const next = patchesFor(10);
     next[0] = { ...next[0]!, teaPct: 58 };
-    const decision = evaluateRun(previous, next, LENDERS);
+    const decision = evaluateRun(previous, next, LENDERS, NOW);
     expect(decision.accept).toBe(true);
     expect(decision.changes).toHaveLength(1);
+  });
+});
+
+describe("a snapshot nobody could replace for weeks", () => {
+  it("lets the next run in, however much moved or how few lenders answered", () => {
+    const later = new Date("2026-09-01T00:00:00.000Z");
+    expect(evaluateRun(snapshot(patchesFor(10)), patchesFor(10, { teaPct: 99 }), LENDERS, later).accept).toBe(true);
+    expect(evaluateRun(snapshot(patchesFor(8)), patchesFor(3), LENDERS, later).accept).toBe(true);
+    expect(evaluateRun(snapshot(patchesFor(8)), [], LENDERS, later).accept).toBe(false);
   });
 });
 

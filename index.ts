@@ -23,7 +23,7 @@ import { emptyTemasAnalysis } from "./classes/temas-analysis/refresh";
 import { loadTemasAnalysis } from "./classes/temas-analysis/store";
 import { debtReliefOf } from "./classes/debt/caps";
 import { baselineTable as baselineBcuRates } from "./classes/bcurates/table";
-import { loadBcuRates } from "./classes/bcurates/store";
+import { loadBcuRates, loadCapEditions } from "./classes/bcurates/store";
 import { BASELINE_FIGURES } from "./classes/figures/bands";
 import { loadFigures } from "./classes/figures/store";
 import { buildFuelResponse } from "./classes/combustibles/api";
@@ -3381,6 +3381,41 @@ const main = async () => {
 
   /**
    * @openapi
+   * /bcu-rates/history:
+   *   get:
+   *     tags:
+   *       - Indicators
+   *     summary: Topes de usura del BCU mes a mes
+   *     description: |
+   *       Las ediciones conocidas de la tabla de `/bcu-rates`, de la más vieja a la más nueva, con la
+   *       del mes que viene si el BCU ya la publicó. Desde febrero de 2026 están todos los meses; antes,
+   *       sólo las ediciones que guardó Internet Archive (desde setiembre de 2020), así que faltan meses.
+   *     responses:
+   *       200:
+   *         description: Ediciones de la tabla
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: array
+   *               items:
+   *                 type: object
+   *                 properties:
+   *                   vigenteDesde: { type: string, example: "2026-12-01" }
+   *                   periodo: { type: string, example: "agosto–octubre de 2026" }
+   *                   rows: { type: array, description: "Sin autorización de descuento, como en `/bcu-rates`.", items: { type: object } }
+   *                   discountRows: { type: array, description: Con autorización de descuento., items: { type: object } }
+   *                   source:
+   *                     type: object
+   *                     properties:
+   *                       label: { type: string }
+   *                       url: { type: string }
+   */
+  server.getJson("bcu-rates/history", async (req: Request): Promise<any> => {
+    return await redisCache.getOrSet("bcu-rates-history", loadCapEditions, 1800);
+  });
+
+  /**
+   * @openapi
    * /loan-rates:
    *   get:
    *     tags:
@@ -3392,9 +3427,10 @@ const main = async () => {
    *       en la página que se cita antes de guardarla; la que no está, no se publica. Cada prestamista se
    *       relee una vez por semana (pm2 `currency-loans`).
    *
-   *       `rates` trae la última lectura comprobada, con su fecha; `history`, una entrada por lectura.
-   *       La historia empieza el 24/12/2026: las lecturas anteriores no comprobaban la página y se
-   *       retiraron.
+   *       `rates` trae la última lectura comprobada, con su fecha; `refinancing`, lo mismo para los
+   *       préstamos que cancelan otras deudas; `history`, una entrada por lectura. Desde el 24/12/2026
+   *       son lecturas propias; lo anterior sale de las copias de esas mismas páginas en Internet
+   *       Archive, y `source` lleva a la copia.
    *     responses:
    *       200:
    *         description: TEAs vigentes por prestamista
@@ -3423,9 +3459,12 @@ const main = async () => {
    *                           pct: { type: number }
    *                           url: { type: string }
    *                       scrapedAt: { type: string }
+   *                 refinancing:
+   *                   type: object
+   *                   description: Préstamos para cancelar otras deudas; cada uno con la forma de `rates`.
    *                 history:
    *                   type: object
-   *                   description: Por id de prestamista, un array con una entrada por día.
+   *                   description: Por id de prestamista, un array con una entrada por día, de la más vieja a la más nueva.
    *                   additionalProperties:
    *                     type: array
    *                     items:
@@ -3438,7 +3477,7 @@ const main = async () => {
    *                 updatedAt: { type: string }
    */
   server.getJson("loan-rates", async (req: Request): Promise<any> => {
-    return await redisCache.getOrSet("loan-rates-v2", publicLoanRates, 1800);
+    return await redisCache.getOrSet("loan-rates-v3", publicLoanRates, 1800);
   });
 
   /**

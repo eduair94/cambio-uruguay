@@ -2,6 +2,7 @@
 // `LenderFacts` (app/utils/loanTierlist.ts): the backend may move facts and nothing else, so the
 // editorial fields (verdict, pros, cons, reputación) do not exist here and cannot be patched by
 // accident. tests/loantiers/catalog.test.ts reads the app file as text and asserts the ids match.
+import type { ConditionsBook } from "./conditions";
 
 export type ClearingStance = "si" | "parcial" | "no" | "desconocido";
 export type Audience = "dependiente" | "jubilado" | "independiente" | "extranjero" | "socio";
@@ -53,6 +54,8 @@ export interface LoanTierSnapshot {
   verified: number;
   /** How many lenders the catalogue has. */
   total: number;
+  /** The confirmed changes of condition. Absent in a snapshot stored before 2026-12-25. */
+  conditions?: ConditionsBook;
 }
 
 export const LOAN_TIER_SNAPSHOT_KEY = "uy-personal-loans";

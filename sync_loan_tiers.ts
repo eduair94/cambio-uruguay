@@ -21,6 +21,7 @@ import { appDbConfigured } from "./classes/appdb";
 import { claudeConfigured } from "./classes/claude";
 import { workEnabled } from "./classes/claude_work/queue";
 import { LOAN_TIER_LENDERS } from "./classes/loantiers/catalog";
+import { emptyBook, noteConditions } from "./classes/loantiers/conditions";
 import { carryForward, evaluateRun } from "./classes/loantiers/merge";
 import { researchAllLenders } from "./classes/loantiers/research";
 import { loadLoanTierSnapshot, saveLoanTierSnapshot } from "./classes/loantiers/store";
@@ -55,14 +56,17 @@ async function main(): Promise<void> {
   }
 
   const merged = carryForward(previous?.patches ?? [], patches);
+  const now = new Date().toISOString();
+  const book = previous?.conditions ?? noteConditions(emptyBook(), previous?.patches ?? [], LOAN_TIER_LENDERS, "");
   await saveLoanTierSnapshot({
     key: LOAN_TIER_SNAPSHOT_KEY,
-    asOf: new Date().toISOString(),
+    asOf: now,
     model: "claude",
     patches: merged,
     changes: decision.changes,
     verified: patches.length,
     total: LOAN_TIER_LENDERS.length,
+    conditions: noteConditions(book, patches, LOAN_TIER_LENDERS, now.slice(0, 10)),
   });
 
   console.log(

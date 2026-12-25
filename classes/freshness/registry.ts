@@ -1,0 +1,67 @@
+// What the site publishes from a stored document, and how old it may get before somebody has to know.
+//
+// Every job keeps its last good document when a run fails, which is right for the page and silent for us: the
+// loan ranking sat on its 2026-11-08 snapshot for 47 days with every run ending in 0. Each limit leaves room
+// for two or three missed runs of its job.
+
+export interface Watched {
+  what: string;
+  db: "app" | "api";
+  collection: string;
+  /** Without it, the newest document of the collection. */
+  key?: string;
+  maxDays: number;
+}
+
+const app = (maxDays: number, collection: string, key: string | undefined, what: string): Watched => ({ db: "app", collection, key, maxDays, what });
+const api = (maxDays: number, collection: string, key: string | undefined, what: string): Watched => ({ db: "api", collection, key, maxDays, what });
+
+export const WATCHED: readonly Watched[] = [
+  api(3, "bcu_rates_datas", "bcu_rates_data", "topes de usura del BCU"),
+  api(9, "loan_rates_datas", "loan_rates_data", "tasas de préstamos"),
+  app(10, "loantiersnapshots", "uy-personal-loans", "ranking de préstamos"),
+  api(3, "costs_datas", "costs_data", "costo de vida"),
+  api(3, "uy_figures_datas", "uy_figures_data", "cifras de Uruguay (SMN, BPC, boleto)"),
+  api(10, "financing_datas", "financing_data", "tasas de financiación"),
+  api(3, "banks_news_datas", "banks_news:es", "noticias de bancos"),
+  api(10, "aduana_datas", "aduana_data", "aduana"),
+  api(1, "regional_datas", "regional_snapshot", "cotizaciones de la región"),
+  api(3, "combustibles_metas", "combustibles", "combustibles"),
+  api(3, "salario_real_snapshots", "uy", "salario real"),
+  api(3, "bcu_registry_metas", "registry", "registro de casas del BCU"),
+  app(2, "bankossnapshots", "latest", "descuentos con tarjeta (Bankos)"),
+  app(2, "kinguisnapshots", "latest", "descuentos con tarjeta (Tengui)"),
+  app(3, "bankbenefitsnapshots", "latest", "topes de los descuentos"),
+  app(3, "rentalmetas", "uy-rentals-last-full", "alquileres"),
+  app(3, "propertysalecatalogmetas", "uy-sales", "viviendas en venta"),
+  app(3, "propertyopportunitysnapshots", "rent", "oportunidades de alquiler"),
+  app(3, "propertyopportunitysnapshots", "sale", "oportunidades de venta"),
+  app(2, "carcatalogmetas", "uy-cars", "autos usados"),
+  app(3, "carcatalogmetas", "uy-cars-new", "autos 0 km"),
+  app(2, "motocatalogmetas", "uy-motos", "motos usadas"),
+  app(2, "computermetas", "uy-computadoras", "computadoras usadas"),
+  app(3, "computermetas", "uy-computadoras-refs", "precios de componentes"),
+  app(3, "computermetas", "uy-computadoras-eeuu", "precios de componentes en EE.UU."),
+  app(2, "computermetas", "uy-computadoras-armados", "armados de PC"),
+  app(2, "phonemeta", "celulares-uruguay", "celulares"),
+  app(2, "equiparmeta", "equipar-casa-uruguay", "equipar la casa"),
+  app(2, "movilidadmeta", "movilidad-electrica-uruguay", "monopatines y bicicletas eléctricas"),
+  app(3, "cortacespedmetas", "cortadoras-de-cesped-uruguay", "cortadoras de césped"),
+  app(3, "solarmetas", "paneles-solares-equipos", "equipos solares"),
+  app(2, "productosvidameta", "productos-que-te-cambian-la-vida-uruguay", "productos que te cambian la vida"),
+  app(3, "marketseriesmetas", "run", "series de precios"),
+  app(3, "markettrendmetas", "summary", "termómetro del mercado"),
+  app(3, "transportsnapshots", undefined, "auto, moto u ómnibus"),
+  app(3, "lrmsnapshots", "uy", "letras de regulación monetaria"),
+  app(3, "inerentsnapshots", "montevideo", "alquileres por barrio del INE"),
+  app(3, "publiccallmetas", "uy", "llamados públicos"),
+  app(3, "scenariometas", undefined, "escenarios del dólar"),
+  app(3, "armadorsnapshots", "mvd", "armadores de muebles"),
+  app(20, "desarmaderossnapshots", "uy", "desarmaderos"),
+  app(10, "usefulappssnapshots", "uy", "apps útiles"),
+  app(10, "incubatedprojectmetas", "uy", "ideas para retomar"),
+  app(2, "emprendimientometas", "current", "emprendimientos de Instagram"),
+  app(2, "videossnapshots", "uy", "videos de economía"),
+  app(3, "siteanalyticssnapshots", "site", "estadísticas del sitio"),
+  app(3, "searchconsolesnapshots", "gsc_snapshot", "estadísticas de búsqueda"),
+];

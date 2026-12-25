@@ -15,6 +15,7 @@ const LoanTierSnapshotSchema = new Schema(
     changes: { type: [Schema.Types.Mixed], default: [] },
     verified: { type: Number, default: 0 },
     total: { type: Number, default: 0 },
+    conditions: { type: Schema.Types.Mixed },
   },
   { timestamps: true }
 );
