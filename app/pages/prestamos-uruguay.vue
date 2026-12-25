@@ -25,9 +25,8 @@
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 prestamos-intro">
               Comparativa de tasas anuales, montos máximos y requisitos de bancos, financieras,
-              cooperativas y fintech en Uruguay. Las tasas, los montos y los plazos se vuelven a
-              leer cada semana en el sitio de cada entidad; los requisitos se revisaron en junio de
-              2026.
+              cooperativas y fintech en Uruguay. Las tasas se vuelven a leer cada semana en el sitio
+              de cada entidad; los montos, plazos y requisitos son de la última revisión completa.
             </p>
           </div>
         </div>

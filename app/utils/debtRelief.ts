@@ -643,7 +643,7 @@ export const DEBT_RELIEF_BASELINE: DebtReliefBaseline = Object.freeze({
       rateId: 'oca-refinanciacion',
       teaPct: 39,
       teaMaxPct: 87,
-      nota: 'Solo saldo propio de OCA; exige tener >50% de las cuotas pagas.',
+      nota: 'A la tasa se le suma el IVA. Solo saldo propio de OCA; exige tener >50% de las cuotas pagas.',
     },
     {
       institucion: 'ANDA',
@@ -651,7 +651,7 @@ export const DEBT_RELIEF_BASELINE: DebtReliefBaseline = Object.freeze({
       rateId: 'anda',
       teaPct: 27.4,
       teaMaxPct: 32.2,
-      nota: 'Cooperativa: presta estando en el Clearing (puede pedir garantía).',
+      nota: 'A la tasa se le suma el IVA. Cooperativa: presta estando en el Clearing (puede pedir garantía).',
     },
     {
       institucion: 'BROU',
@@ -659,7 +659,7 @@ export const DEBT_RELIEF_BASELINE: DebtReliefBaseline = Object.freeze({
       rateId: 'brou',
       teaPct: 21,
       teaMaxPct: 31,
-      nota: 'La tasa más baja es con retención del sueldo. Campaña de reestructura: quita de intereses + bonificación de tasa para atrasos >360 días.',
+      nota: 'A la tasa se le suma el IVA; con retención del sueldo es menor. Campaña de reestructura: quita de intereses + bonificación de tasa para atrasos >360 días.',
     },
   ],
 })

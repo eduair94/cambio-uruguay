@@ -116,16 +116,16 @@ describe('/api/loan-history', () => {
   })
 
   it('orders the four caps whatever order the backend sends', () => {
-    const row = (bracket: 'menor10kUI' | 'mayor10kUI', cortoPlazo: boolean, tope: number) => ({
+    const row = (bracket: 'menor10kUI' | 'mayor10kUI', cortoPlazo: boolean, media: number) => ({
       bracket,
       cortoPlazo,
-      tope,
+      media,
     })
     const rows = [
-      row('mayor10kUI', false, 4),
-      row('menor10kUI', false, 3),
-      row('mayor10kUI', true, 2),
-      row('menor10kUI', true, 1),
+      row('mayor10kUI', false, 40),
+      row('menor10kUI', false, 30),
+      row('mayor10kUI', true, 20),
+      row('menor10kUI', true, 10),
     ]
     const edition: CapEdition = {
       vigenteDesde: '2026-12-01',
@@ -134,7 +134,12 @@ describe('/api/loan-history', () => {
       discountRows: rows,
       source: { url: 'https://www.bcu.gub.uy/x.pdf' },
     }
-    expect(capMonths([edition])[0]!.own).toEqual([1, 2, 3, 4])
+    const [caps] = capMonths([edition])
+    expect(caps!.own).toEqual([15.5, 31, 46.5, 62])
+    expect(caps!.withheld, 'withheld from the salary, the law allows less').toEqual([
+      13, 26, 39, 52,
+    ])
+    expect(caps!.payroll).toEqual([12, 24, 36, 48])
 
     const pdf = { ...edition, source: { url: RATE_HISTORY_SOURCES[0]!.url } }
     expect(

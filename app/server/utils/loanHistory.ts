@@ -25,7 +25,7 @@ export interface CapEdition {
 interface CapRow {
   bracket: 'menor10kUI' | 'mayor10kUI'
   cortoPlazo: boolean
-  tope: number
+  media: number
 }
 
 /** Only the lenders of the catalogue, in its order: the page needs their name. */
@@ -40,10 +40,15 @@ const COLUMNS = [true, false].flatMap(cortoPlazo =>
   (['menor10kUI', 'mayor10kUI'] as const).map(bracket => ({ bracket, cortoPlazo }))
 )
 
-const capsOf = (rows: readonly CapRow[]): number[] =>
+/** Ley 18.212, art. 11: what may be added to the average, in percent. */
+const MARKUPS = { own: 55, withheld: 30, payroll: 20 }
+
+const capsOf = (rows: readonly CapRow[], markup: number): number[] =>
   COLUMNS.map(
     ({ bracket, cortoPlazo }) =>
-      rows.find(row => row.bracket === bracket && row.cortoPlazo === cortoPlazo)!.tope
+      (rows.find(row => row.bracket === bracket && row.cortoPlazo === cortoPlazo)!.media *
+        (100 + markup)) /
+      100
   )
 
 /**
@@ -57,8 +62,9 @@ export const capMonths = (editions: readonly CapEdition[]): CapMonth[] =>
   editions.map(({ vigenteDesde, periodo, rows, discountRows, source: { url } }, i) => ({
     from: vigenteDesde,
     period: periodo,
-    own: capsOf(rows),
-    payroll: capsOf(discountRows),
+    own: capsOf(rows, MARKUPS.own),
+    withheld: capsOf(discountRows, MARKUPS.withheld),
+    payroll: capsOf(discountRows, MARKUPS.payroll),
     source: url === CURRENT_PDF && i < editions.length - 1 ? null : url,
   }))
 

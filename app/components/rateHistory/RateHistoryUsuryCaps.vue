@@ -1,13 +1,14 @@
 <!--
   The BCU's caps month by month: one line per amount and term, for the loans the borrower pays and, with
-  the switch, for those taken out of the salary. The legend is HTML and not Chart.js's, because what is
+  the switch, for those withheld from the salary. The legend is HTML and not Chart.js's, because what is
   painted on the canvas is never translated; the tooltip reads its names from it.
 -->
 <template>
   <div class="caps">
     <VBtnToggle v-model="kind" mandatory color="primary" class="cu-btn-grid" :aria-label="SWITCH">
       <VBtn value="own">Pagás la cuota vos</VBtn>
-      <VBtn value="payroll">Te la descuentan del sueldo</VBtn>
+      <VBtn value="withheld">Te la retienen del sueldo</VBtn>
+      <VBtn value="payroll">Crédito de Nómina</VBtn>
     </VBtnToggle>
 
     <SurfaceCard>
@@ -76,7 +77,7 @@ const SERIES = [
   'Grande, más de un año',
 ]
 
-const kind = ref<'own' | 'payroll'>('own')
+const kind = ref<'own' | 'withheld' | 'payroll'>('own')
 const newestFirst = computed(() => props.caps.toReversed())
 
 const HEADERS: DataTableToolsHeader<CapMonth>[] = [

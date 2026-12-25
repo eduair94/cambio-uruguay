@@ -40,7 +40,7 @@
         <KeyNote
           v-if="yearBefore && current"
           icon="mdi-scale-balance"
-          title="Van por caminos distintos"
+          title="Cuánto se movió en un año"
         >
           <template #block>
             <p>
@@ -51,8 +51,10 @@
               >.
             </p>
             <p>
-              Si te la descuentan del sueldo, era
-              <strong>{{ usuryPct(yearBefore.payroll[0]!) }}</strong> y hoy es
+              Si te la retienen del sueldo, era
+              <strong>{{ usuryPct(yearBefore.withheld[0]!) }}</strong> y hoy es
+              <strong>{{ usuryPct(current.withheld[0]!) }}</strong
+              >. En un Crédito de Nómina el máximo es menor: hoy,
               <strong>{{ usuryPct(current.payroll[0]!) }}</strong
               >.
             </p>
@@ -65,7 +67,8 @@
           <template v-if="next">
             La que rige desde el <b>{{ day(next.from) }}</b> ya está publicada.
           </template>
-          Si te cobran más que el tope,
+          Un Crédito de Nómina es el que se descuenta del sueldo o de la jubilación y cumple las
+          condiciones de la Ley 19.210. Si te cobran más que el tope,
           <NuxtLink :to="localePath('/ley-de-usura-uruguay')">podés reclamar</NuxtLink>.
         </template>
       </PageSection>
@@ -171,15 +174,15 @@ const stats = computed(() => {
   if (!data.value || !current.value) return []
   const total = compared.value.length
   const count = (trend: string) => compared.value.filter(row => row.trend === trend).length
-  const since = `desde el ${day(current.value.from)}`
+  const small = 'préstamo chico, hasta un año'
   return [
     { label: 'Bajaron su tasa', value: `${count('baja')} de ${total}`, note: 'entidades' },
     { label: 'La subieron', value: `${count('sube')} de ${total}`, note: 'entidades' },
-    { label: 'Tope, préstamo chico', value: usuryPct(current.value.own[0]!), note: since },
+    { label: 'Tope si pagás la cuota vos', value: usuryPct(current.value.own[0]!), note: small },
     {
-      label: 'Tope, descontado del sueldo',
-      value: usuryPct(current.value.payroll[0]!),
-      note: since,
+      label: 'Tope si la retienen del sueldo',
+      value: usuryPct(current.value.withheld[0]!),
+      note: small,
     },
   ]
 })

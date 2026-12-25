@@ -34,9 +34,11 @@ export interface CapMonth {
   from: string
   /** The months it averages, as the BCU names them. */
   period: string
-  /** The borrower pays the instalment. */
+  /** The borrower pays the instalment: the average plus 55 %. */
   own: number[]
-  /** The instalment comes out of the salary. */
+  /** It is withheld from the salary: plus 30 %. */
+  withheld: number[]
+  /** The same, in a payroll loan (Crédito de Nómina): plus 20 %. */
   payroll: number[]
   /** The BCU's document, while it is still published. */
   source: string | null
@@ -215,7 +217,7 @@ export const RATE_HISTORY_FAQS: readonly FaqItem[] = [
     id: 'tope',
     question: '¿El tope de usura es lo que me van a cobrar?',
     answer:
-      'No. Es el máximo que permite la ley: la tasa media que calcula el Banco Central más un 55 %. Lo que cobra cada entidad suele estar por debajo, aunque algunas financieras quedan muy cerca.',
+      'No. Es el máximo que permite la ley: la tasa media que calcula el Banco Central más un 55 %. Si la cuota se retiene del sueldo o de la jubilación, el máximo es menor: la media más un 30 %, o un 20 % en un Crédito de Nómina. Lo que cobra cada entidad suele estar por debajo, aunque algunas financieras quedan muy cerca.',
   },
   {
     id: 'por-que-cambia',
@@ -229,7 +231,7 @@ export const RATE_HISTORY_PAGE: ContentPageMeta = {
   path: '/historial-tasas-prestamos-uruguay',
   title: 'Historial de tasas de préstamos en Uruguay',
   description:
-    'Cuánto cambió la tasa de cada banco, financiera y cooperativa desde 2024, y los topes de usura del BCU mes a mes, con la página donde se leyó cada cifra.',
+    'Cuánto cambió la tasa de las entidades que publican la suya, y los topes de usura del BCU desde 2020, con la página donde se leyó cada cifra.',
   h1: 'Historial de tasas de préstamos en Uruguay: cuánto cambió cada una',
   eyebrow: 'PRÉSTAMOS',
   icon: 'mdi-chart-timeline-variant',
