@@ -65,7 +65,7 @@ describe("los avisos detrás de la mediana de las máquinas iguales", () => {
 
 describe("usedPartSamples", () => {
   it("una identidad con dos avisos no publica mediana ni lista", () => {
-    const observation = (priceUsd: number) => ({ slug: "cpu:x", role: "cpu" as const, label: "x", condition: "used" as const, priceUsd, sellerId: String(priceUsd), title: "x", url: "https://x", image: null });
+    const observation = (priceUsd: number) => ({ slug: "cpu:x", role: "cpu" as const, label: "x", facts: {}, condition: "used" as const, priceUsd, sellerId: String(priceUsd), title: "x", url: "https://x", image: null });
     expect(usedPartSamples([observation(100), observation(110)]).size).toBe(0);
     expect(usedPartSamples([observation(100), observation(110), observation(120)]).get("cpu:x")).toHaveLength(3);
   });

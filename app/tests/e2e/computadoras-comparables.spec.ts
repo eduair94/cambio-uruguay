@@ -230,6 +230,9 @@ for (const [width, theme] of [
     const popup = page.getByTestId('comparables-dialog')
     const items = popup.getByRole('listitem')
     await expect(items).toHaveCount(6)
+    // The two figures are drawn, not squashed to a line by the popup's height.
+    await expect(popup.locator('.facts-grid')).toContainText('US$ 197')
+    expect((await popup.locator('.facts-grid').boundingBox())!.height).toBeGreaterThan(40)
     await expect(items.nth(0).getByRole('link')).toHaveAttribute(
       'href',
       `${PATH}/aviso/fb-900000011`

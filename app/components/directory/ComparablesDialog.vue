@@ -129,6 +129,8 @@ const figures = computed<QuickViewFact[]>(() =>
 <style scoped>
 .comparables {
   display: grid;
+  /* El popup limita el alto: con filas `auto`, la grilla de datos (overflow hidden) se aplastaba a 0. */
+  grid-auto-rows: max-content;
   gap: 16px;
 }
 .comparables p {
