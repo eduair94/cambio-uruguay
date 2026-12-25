@@ -5,7 +5,7 @@ vi.mock("axios", () => ({ default: { get: (...args: unknown[]) => get(...args) }
 vi.mock("socks-proxy-agent", () => ({ SocksProxyAgent: class { constructor(public url: string) {} } }));
 vi.mock("https-proxy-agent", () => ({ HttpsProxyAgent: class { constructor(public url: string) {} } }));
 
-import { proxiedFetch, proxyList, proxyUrlOf, resetProxy, sourceUsesProxy } from "../../classes/autos/sources/proxy";
+import { proxiedFetch, proxyList, proxyUrlOf, rentedProxyUrl, resetProxy, sourceUsesProxy } from "../../classes/autos/sources/proxy";
 
 describe("which sources go through a proxy", () => {
   it("defaults to the two that block the VPS and can be changed or emptied", () => {
@@ -21,9 +21,17 @@ describe("which sources go through a proxy", () => {
   });
 });
 
+describe("rentedProxyUrl", () => {
+  it("el primero de la lista, si no el fijo, si no ninguno", () => {
+    expect(rentedProxyUrl({ AUTOS_PROXY_LIST: "1.2.3.4:8800,5.6.7.8:8800", AUTOS_PROXY_AUTH: "a:b", AUTOS_PROXY_URL: "http://9.9.9.9:1" })).toBe("http://a:b@1.2.3.4:8800");
+    expect(rentedProxyUrl({ AUTOS_PROXY_URL: "http://9.9.9.9:1" })).toBe("http://9.9.9.9:1");
+    expect(rentedProxyUrl({})).toBe("");
+  });
+});
+
 describe("proxyUrlOf", () => {
   it("escapes credentials, so an @ or a % in the password cannot break the URL", () => {
-    expect(proxyUrlOf("1.2.3.4:8800", "181046:v9NaPq4@vzh6d%")).toBe("http://181046:v9NaPq4%40vzh6d%25@1.2.3.4:8800");
+    expect(proxyUrlOf("1.2.3.4:8800", "user:p@ss%")).toBe("http://user:p%40ss%25@1.2.3.4:8800");
     expect(proxyUrlOf("1.2.3.4:8800", undefined)).toBe("http://1.2.3.4:8800");
     expect(proxyUrlOf("socks5://9.9.9.9:1081", "a:b")).toBe("socks5://9.9.9.9:1081");
   });

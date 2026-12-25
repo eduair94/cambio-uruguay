@@ -10,7 +10,7 @@ import { sessionStateFromHeader, type IcSessionState } from "./sessionGuard";
 import fs from "node:fs";
 import path from "node:path";
 import { launchChrome, sleep, type Browser, type Page } from "../rentals/sources/social/chrome";
-import { proxyList, proxyUrlOf } from "../autos/sources/proxy";
+import { rentedProxyUrl } from "../autos/sources/proxy";
 
 export const IC_COOKIES_FILE =
   process.env.PROPERTY_CONTACTS_COOKIES || path.join(process.cwd(), "infocasas-cookies.json");
@@ -172,8 +172,7 @@ export interface IcSession {
 }
 
 export async function openIcSession(cookies: readonly IcCookie[]): Promise<IcSession | null> {
-  const entry = proxyList()[0] || "";
-  const proxy = entry ? proxyUrlOf(entry, process.env.AUTOS_PROXY_AUTH) : process.env.AUTOS_PROXY_URL || "";
+  const proxy = rentedProxyUrl();
   // Chrome no acepta credenciales en `--proxy-server`: van por `page.authenticate`.
   const flag = proxy ? `${new URL(proxy).protocol}//${new URL(proxy).host}` : null;
   const started = await launchChrome(flag, "InfoCasas contactos");
@@ -189,7 +188,7 @@ export async function openIcSession(cookies: readonly IcCookie[]): Promise<IcSes
       }
     }
     await started.page.setCookie(...cookies);
-    return { browser: started.browser, page: started.page, proxy: entry || "proxy fijo" };
+    return { browser: started.browser, page: started.page, proxy: flag ?? "sin proxy" };
   } catch (error) {
     await started.browser.close().catch(() => undefined);
     throw error;

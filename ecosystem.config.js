@@ -1258,13 +1258,13 @@ module.exports = {
       // Lender TEA refresh (bancos/financieras/cooperativas/fintech) for /prestamos-uruguay.
       // Claude reads each lender's own page on the OMEN 15 (classes/claude_work) and the code finds
       // every figure written there before storing it (classes/loans/reading.ts). Each lender once a
-      // week, so most days it asks for three or four. Daily 08:52 UTC ≈ 05:52 America/Montevideo;
+      // week, so most days it asks for three or four. Daily 08:51 UTC ≈ 05:51 America/Montevideo;
       // not a multiple of 5, so it never races currency-sync.
       name: "currency-loans",
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_loans.js",
-      cron_restart: "52 8 * * *",
+      cron_restart: "51 8 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {

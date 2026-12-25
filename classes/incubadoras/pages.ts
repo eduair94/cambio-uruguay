@@ -1,6 +1,7 @@
 // Las páginas que cita una investigación, leídas como texto, y las copias de Internet Archive.
 import axios from "axios";
 import * as cheerio from "cheerio";
+import { agentFor } from "../autos/sources/proxy";
 import { publicUrl } from "./http";
 import type { SiteArchive } from "./types";
 import type { ReadPage } from "./verify";
@@ -44,13 +45,20 @@ function decode(data: Uint8Array, contentType: string): string {
   }
 }
 
-async function readText(url: string, accepts?: (finalUrl: string) => boolean): Promise<string | null> {
+/** El `timeout` de axios no cuenta mientras el proxy no contesta: sin su propio límite, uno colgado cuelga el job. */
+function through(proxy: string) {
+  const agent = agentFor(proxy);
+  return { httpAgent: agent, httpsAgent: agent, proxy: false as const, signal: AbortSignal.timeout(TIMEOUT_MS) };
+}
+
+async function readText(url: string, accepts?: (finalUrl: string) => boolean, proxy?: string): Promise<string | null> {
   try {
     const { data, headers, request } = await axios.get<ArrayBuffer>(url, {
       timeout: TIMEOUT_MS,
       maxContentLength: MAX_BYTES,
       responseType: "arraybuffer",
       headers: HEADERS,
+      ...(proxy && through(proxy)),
     });
     if (accepts && !accepts(String(request?.res?.responseUrl ?? url))) return null;
     const bytes = new Uint8Array(data);
@@ -62,9 +70,9 @@ async function readText(url: string, accepts?: (finalUrl: string) => boolean): P
 }
 
 /** Una página de hoy, si después de las redirecciones sigue siendo de un sitio que se acepta. */
-export async function readPageOf(raw: string, accepts: (finalUrl: string) => boolean): Promise<string | null> {
+export async function readPageOf(raw: string, accepts: (finalUrl: string) => boolean, proxy?: string): Promise<string | null> {
   const url = publicUrl(raw);
-  return url && readText(url, accepts);
+  return url && readText(url, accepts, proxy);
 }
 
 export const readCitedPage: ReadPage = async (raw, copy) => {

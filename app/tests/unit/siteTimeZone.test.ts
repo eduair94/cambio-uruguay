@@ -7,7 +7,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { SITE_TIME_ZONE, formatSiteDateTime, siteTimeZone } from '../../utils/format'
+import { SITE_TIME_ZONE, formatIsoDay, formatSiteDateTime, siteTimeZone } from '../../utils/format'
 
 describe('siteTimeZone', () => {
   it('un día de calendario se formatea en UTC, la zona en la que new Date lo leyó', () => {
@@ -21,6 +21,14 @@ describe('siteTimeZone', () => {
     expect(siteTimeZone('2026-09-19T14:05:00.000Z')).toBe(SITE_TIME_ZONE)
     expect(siteTimeZone(new Date('2026-09-19T14:05:00Z'))).toBe(SITE_TIME_ZONE)
     expect(siteTimeZone(1_789_000_000_000)).toBe(SITE_TIME_ZONE)
+  })
+
+  it('formatIsoDay dice el día de Uruguay de un instante, y deja como está un día suelto', () => {
+    expect(formatIsoDay('2026-12-25T01:43:00.000Z')).toBe('24 de diciembre de 2026')
+    expect(formatIsoDay('2026-12-25T08:51:00.000Z')).toBe('25 de diciembre de 2026')
+    expect(formatIsoDay('2026-12-25')).toBe('25 de diciembre de 2026')
+    expect(formatIsoDay('2026-12-25T00:00:00.000Z')).toBe('25 de diciembre de 2026')
+    expect(formatIsoDay('diciembre')).toBe('diciembre')
   })
 
   it('el día que dice el dato es el que se lee, en cualquier zona', () => {
