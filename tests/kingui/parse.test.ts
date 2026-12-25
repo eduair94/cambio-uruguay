@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parseKinguiCatalog } from "../../classes/kingui/parse";
 
 const workerBrand = {
@@ -131,5 +131,31 @@ describe("parseKinguiCatalog", () => {
     const value = input();
     (value.compact.c[0][3][0] as any)[0] = 99;
     expect(() => parseKinguiCatalog(value)).toThrow(/emisor|banco|issuer/i);
+  });
+
+  it("leaves out offers of an issuer Tengui just added instead of failing the whole run", () => {
+    const value = input();
+    value.compact.ids[1] = "nuevo-emisor";
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const catalog = parseKinguiCatalog(value);
+    const acesur = catalog.brands.find((item) => item.name === "Acesur");
+    expect(acesur?.offers.map((offer) => offer.bankId)).not.toContain(
+      "nuevo-emisor",
+    );
+    expect(
+      catalog.brands.find((item) => item.name === "Comercio Nuevo")?.offers,
+    ).toEqual([]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("nuevo-emisor"));
+    warn.mockRestore();
+  });
+
+  it("maps ANDA to its own issuer id", () => {
+    const value = input();
+    value.compact.ids[1] = "anda";
+    const catalog = parseKinguiCatalog(value);
+    expect(
+      catalog.brands.find((item) => item.name === "Comercio Nuevo")?.offers[0]
+        ?.bankId,
+    ).toBe("anda");
   });
 });
