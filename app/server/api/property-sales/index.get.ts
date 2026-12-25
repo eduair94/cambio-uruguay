@@ -92,7 +92,9 @@ export default defineEventHandler(async (event): Promise<PropertySalesResponse> 
     setResponseHeader(
       event,
       'cache-control',
-      result.stale || panel.degraded() ? 'no-store' : 'public, max-age=60, s-maxage=120'
+      result.stale || coverage.stale || panel.degraded()
+        ? 'no-store'
+        : 'public, max-age=60, s-maxage=120'
     )
     return {
       items: rows.map(row => {
@@ -110,7 +112,7 @@ export default defineEventHandler(async (event): Promise<PropertySalesResponse> 
       usdUyu,
       query: { ...query, page },
       meta,
-      coverage,
+      coverage: coverage.value,
       facets: {
         departments: toFacet(departments),
         localities: toFacet(localities),
