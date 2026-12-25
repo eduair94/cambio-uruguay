@@ -110,6 +110,9 @@ const chartData = computed(() => ({
 const legend = ref<HTMLElement>()
 const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 
+/** «2024» and the air around it. */
+const YEAR_LABEL_PX = 44
+
 const OPTIONS = {
   responsive: true,
   maintainAspectRatio: false,
@@ -130,11 +133,19 @@ const OPTIONS = {
       type: 'linear',
       grid: { display: false },
       ticks: { maxRotation: 0, callback: (ms: number) => new Date(ms).getUTCFullYear() },
-      // One tick per year, on its first day: a linear axis would choose round milliseconds.
-      afterBuildTicks: (axis: { min: number; max: number; ticks: { value: number }[] }) => {
-        const years = new Date(axis.max).getUTCFullYear() - new Date(axis.min).getUTCFullYear()
-        axis.ticks = Array.from({ length: years }, (_, i) => ({
-          value: Date.UTC(new Date(axis.min).getUTCFullYear() + i + 1, 0, 1),
+      // Ticks on the first day of a year: a linear axis would choose round milliseconds. On a phone,
+      // every other year; Chart.js only skips the ones that overlap on the first drawing.
+      afterBuildTicks: (axis: {
+        min: number
+        max: number
+        width: number
+        ticks: { value: number }[]
+      }) => {
+        const first = new Date(axis.min).getUTCFullYear() + 1
+        const years = new Date(axis.max).getUTCFullYear() - first + 1
+        const step = Math.ceil((years * YEAR_LABEL_PX) / axis.width)
+        axis.ticks = Array.from({ length: Math.ceil(years / step) }, (_, i) => ({
+          value: Date.UTC(first + i * step, 0, 1),
         }))
       },
     },
