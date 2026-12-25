@@ -20,6 +20,8 @@ const BANK_IDS: Record<string, string> = {
   elpais: "elpais",
   clubelpais: "elpais",
   mercadopago: "mercadopago",
+  anda: "anda",
+  ANDA: "anda",
   BBVA: "bbva",
   Itaú: "itau",
   Santander: "santander",
@@ -132,9 +134,16 @@ function emptyBrand(name: string, category: string): KinguiBrand {
   };
 }
 
-function canonicalBank(sourceBank: string): string {
+// Un emisor que Tengui agrega de un día para el otro (el 25/12/2026 fue "anda") no puede tumbar
+// la corrida entera: sus ofertas se dejan afuera, sin inventarle un banco, y la corrida avisa.
+let unknownIssuers: Set<string> = new Set();
+
+function canonicalBank(sourceBank: string): string | null {
   const bank = BANK_IDS[sourceBank];
-  if (!bank) throw new Error(`Emisor Kingui desconocido: ${sourceBank}`);
+  if (!bank) {
+    unknownIssuers.add(sourceBank);
+    return null;
+  }
   return bank;
 }
 
@@ -220,8 +229,10 @@ function parseCompact(
       const sourceBank = compact.ids[rawOffer[0]];
       if (typeof sourceBank !== "string")
         throw new Error(`Emisor compacto desconocido en ${row[0]}`);
+      const bankId = canonicalBank(sourceBank);
+      if (!bankId) continue;
       addOffer(brand, {
-        bankId: canonicalBank(sourceBank),
+        bankId,
         sourceBank,
         percentage: finite(rawOffer[1]),
         extra: null,
@@ -296,9 +307,11 @@ function parseWorker(
       const sourceBank = text(rawOffer?.t);
       if (!sourceBank)
         throw new Error(`Oferta detallada sin emisor en ${row.n}`);
+      const bankId = canonicalBank(sourceBank);
+      if (!bankId) continue;
       const base = text(rawOffer.i) ? bases[rawOffer.i] : null;
       addOffer(brand, {
-        bankId: canonicalBank(sourceBank),
+        bankId,
         sourceBank,
         percentage: finite(rawOffer.p),
         extra: text(rawOffer.e),
@@ -333,9 +346,11 @@ function parseNative(
     const sourceBank = text(raw?.banco);
     if (!sourceBank || !text(raw?.id))
       throw new Error("Producto Kingui inválido");
+    const bankId = canonicalBank(sourceBank);
+    if (!bankId) continue;
     products.push({
       id: raw.id,
-      bankId: canonicalBank(sourceBank),
+      bankId,
       name: text(raw.nombre) || raw.id,
       network: text(raw.red),
       level: text(raw.nivel),
@@ -439,11 +454,13 @@ function parseNative(
       const sourceBank = text(rawOffer?.banco);
       if (!sourceBank)
         throw new Error(`Oferta nativa sin emisor en ${row.nombre}`);
+      const bankId = canonicalBank(sourceBank);
+      if (!bankId) continue;
       const startsAt = text(rawOffer.desde);
       if (startsAt) startDates.push(startsAt);
       addOffer(brand, {
         sourceId: text(rawOffer.id),
-        bankId: canonicalBank(sourceBank),
+        bankId,
         sourceBank,
         percentage: finite(rawOffer.pct),
         extra: text(rawOffer.etiqueta),
@@ -492,10 +509,15 @@ export function parseKinguiCatalog(input: {
   native?: unknown;
 }): KinguiCatalog {
   const brands = new Map<string, KinguiBrand>();
+  unknownIssuers = new Set();
   parseCompact(input.compact, brands);
   const native =
     input.native === undefined ? null : parseNative(input.native, brands);
   if (!native) parseWorker(input.workerHtml, input.bases, brands);
+  if (unknownIssuers.size)
+    console.warn(
+      `[kingui] emisores desconocidos, sus ofertas quedan afuera: ${[...unknownIssuers].sort().join(", ")}`,
+    );
   return {
     generatedAt:
       native?.generatedAt ||
