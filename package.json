@@ -42,7 +42,6 @@
     "sync_water_interruptions": "ts-node sync_water_interruptions.ts",
     "sync_debt_relief": "ts-node sync_debt_relief.ts",
     "sync_loans": "ts-node sync_loans.ts",
-    "import_loan_history": "ts-node scripts/oneoff/import_loan_history.ts",
     "sync_predictions": "ts-node sync_predictions.ts",
     "sync_explain": "ts-node sync_explain.ts",
     "sync_gsc": "ts-node sync_gsc.ts",

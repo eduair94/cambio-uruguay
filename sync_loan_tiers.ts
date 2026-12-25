@@ -19,6 +19,7 @@ dotenv.config({ path: "app/.env", quiet: true });
 
 import { appDbConfigured } from "./classes/appdb";
 import { claudeConfigured } from "./classes/claude";
+import { workEnabled } from "./classes/claude_work/queue";
 import { LOAN_TIER_LENDERS } from "./classes/loantiers/catalog";
 import { carryForward, evaluateRun } from "./classes/loantiers/merge";
 import { researchAllLenders } from "./classes/loantiers/research";
@@ -39,7 +40,7 @@ async function main(): Promise<void> {
   // cosmetic: tests/claude_endpoint_ownership.test.ts greps the tree for that literal and fails if
   // any file other than classes/claude.ts mentions it, so that the quota rules keep having exactly
   // one owner.
-  if (!claudeConfigured()) {
+  if (!workEnabled() && !claudeConfigured()) {
     console.warn("[loan-tiers] el endpoint de Claude no está configurado — se conserva el snapshot anterior");
     process.exit(0);
   }
@@ -57,7 +58,7 @@ async function main(): Promise<void> {
   await saveLoanTierSnapshot({
     key: LOAN_TIER_SNAPSHOT_KEY,
     asOf: new Date().toISOString(),
-    model: "claude-agent-api",
+    model: "claude",
     patches: merged,
     changes: decision.changes,
     verified: patches.length,

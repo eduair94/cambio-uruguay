@@ -24,8 +24,9 @@
               Dónde pedir un préstamo en Uruguay: bancos, financieras y cooperativas
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 prestamos-intro">
-              Comparativa de tasas de referencia (TEA), montos máximos y requisitos de bancos,
-              financieras, cooperativas y fintech en Uruguay. Valores verificados en junio de 2026.
+              Comparativa de tasas anuales, montos máximos y requisitos de bancos, financieras,
+              cooperativas y fintech en Uruguay. Las tasas se leen en el sitio de cada entidad; los
+              montos, plazos y requisitos se revisaron en junio de 2026.
             </p>
           </div>
         </div>
@@ -66,8 +67,16 @@
     <!-- Updated label -->
     <p v-if="updatedLabel" class="text-caption text-grey-lighten-1 mb-3">
       <VIcon size="14" class="mr-1">mdi-refresh</VIcon>
-      Tarifas actualizadas automáticamente el {{ updatedLabel }}.
+      Última lectura de tasas: <b>{{ updatedLabel }}</b>
     </p>
+
+    <VAlert type="info" variant="tonal" density="comfortable" class="mb-5">
+      <strong>Por qué algunas tasas llevan una aclaración.</strong>
+      Publicamos una tasa sólo si la encontramos escrita en el sitio de la entidad, con la fecha en
+      que la leímos. Cuando el sitio muestra dos cifras distintas, no dice si es la tasa efectiva
+      anual (TEA) o no publica ninguna, lo decimos al lado del número. Las que llevan el signo ≈ son
+      de una revisión anterior y no pudimos confirmarlas.
+    </VAlert>
 
     <!-- Comparison groups -->
     <div v-for="group in groups" :key="group.type" class="mb-6">
@@ -83,7 +92,7 @@
           <thead>
             <tr>
               <th>Entidad</th>
-              <th>TEA (ref.)</th>
+              <th>Tasa anual</th>
               <th class="text-right">Monto máx.</th>
               <th>Plazo máx.</th>
               <th>Requisitos</th>
@@ -94,7 +103,7 @@
           <tbody>
             <tr v-for="l in group.items" :key="l.id">
               <td data-label="" class="font-weight-medium">{{ l.name }}</td>
-              <td data-label="TEA (ref.)" class="text-no-wrap">{{ teaLabel(l.teaPct) }}</td>
+              <td data-label="Tasa anual"><LenderRate :lender="l" /></td>
               <td data-label="Monto máx." class="text-right text-no-wrap">{{ amountLabel(l) }}</td>
               <td data-label="Plazo máx." class="text-no-wrap">{{ termLabel(l.maxTermMonths) }}</td>
               <td data-label="Requisitos" class="cu-cell-prose">
@@ -139,10 +148,8 @@
       <!-- Mobile: stacked cards -->
       <div class="d-md-none">
         <div v-for="l in group.items" :key="l.id" class="lender-card">
-          <div class="d-flex align-center justify-space-between ga-2 mb-1">
-            <span class="text-subtitle-1 font-weight-bold">{{ l.name }}</span>
-            <span class="lender-rate">{{ teaLabel(l.teaPct) }}</span>
-          </div>
+          <div class="text-subtitle-1 font-weight-bold mb-1">{{ l.name }}</div>
+          <LenderRate :lender="l" class="mb-2" />
           <dl class="lender-specs">
             <div>
               <dt>Monto máx.</dt>
@@ -366,18 +373,15 @@
 </template>
 
 <script setup lang="ts">
-import { LENDERS, teaLabel, LENDER_TYPES, type Lender } from '~/utils/loans'
+import { LENDERS, LENDER_TYPES, rateLabel, type RatedLender } from '~/utils/loans'
 
 const localePath = useLocalePath()
 
-type ApiLender = Lender & { scrapedAt?: string }
-const { data } = await useFetch<{ lenders: ApiLender[]; updatedAt: string | null }>(
+const { data } = await useFetch<{ lenders: RatedLender[]; updatedAt: string | null }>(
   '/api/prestamos',
-  {
-    default: () => ({ lenders: LENDERS as ApiLender[], updatedAt: null }),
-  }
+  { default: () => ({ lenders: LENDERS, updatedAt: null }) }
 )
-const lenders = computed<ApiLender[]>(() => data.value?.lenders ?? (LENDERS as ApiLender[]))
+const lenders = computed<RatedLender[]>(() => data.value?.lenders ?? LENDERS)
 const groups = computed(() =>
   (Object.keys(LENDER_TYPES) as Array<keyof typeof LENDER_TYPES>).map(type => ({
     type,
@@ -386,6 +390,15 @@ const groups = computed(() =>
   }))
 )
 const updatedAt = computed(() => data.value?.updatedAt ?? null)
+
+/** The three lowest published rates; empty while none is confirmed, never a figure from memory. */
+const lowestRates = computed(() => {
+  const confirmed = lenders.value.filter(l => l.rate?.isTea)
+  const lowest = confirmed.sort((a, b) => a.rate!.teaPct - b.rate!.teaPct).slice(0, 3)
+  if (!lowest.length) return ''
+  const list = lowest.map(l => `${l.name} (${rateLabel(l)}${l.rate!.plusVat ? ' más IVA' : ''})`)
+  return `Entre las que publican su TEA, las que parten de la tasa más baja son ${list.join(', ')}. `
+})
 
 /** Human date (es-UY) for the "actualizado" label. */
 const updatedLabel = computed(() =>
@@ -405,7 +418,7 @@ function fmt(n: number): string {
 }
 
 /** Monto máximo cell: currency prefix + formatted amount or '—'. */
-function amountLabel(l: ApiLender): string {
+function amountLabel(l: RatedLender): string {
   if (l.maxAmount == null) return '—'
   const prefix = l.currency === 'USD' ? 'US$ ' : l.currency === 'UI' ? 'UI ' : '$ '
   return `${prefix}${fmt(l.maxAmount)}`
@@ -672,7 +685,7 @@ useHead(() => ({
                 name: '¿Qué entidad tiene la tasa más baja?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'En Uruguay las tasas más bajas generalmente las ofrecen las cooperativas (Verde/FUCAC y ANDA con TEA desde ~28%, ACAC desde ~29%) y los bancos con acreditación de sueldo (Scotiabank y BBVA ~36%). Las financieras y fintech suelen tener tasas más altas, especialmente para préstamos pequeños sin garantías. Para comparar, siempre pedí el CFT (Costo Financiero Total), que incluye todos los cargos.',
+                  text: `${lowestRates.value}Las cooperativas y los bancos con acreditación de sueldo suelen ser los más baratos. Las financieras y fintech suelen tener tasas más altas, especialmente para préstamos pequeños sin garantías. Para comparar, siempre pedí el CFT (Costo Financiero Total), que incluye todos los cargos.`,
                 },
               },
               {
@@ -792,20 +805,6 @@ useHead(() => ({
 
 .lender-card + .lender-card {
   margin-top: 12px;
-}
-
-.lender-rate {
-  font-weight: 700;
-  color: #a78bfa;
-  white-space: nowrap;
-  background: rgba(124, 58, 237, 0.12);
-  padding: 2px 8px;
-  border-radius: 8px;
-  font-size: var(--cu-font-list);
-}
-
-.v-theme--light .lender-rate {
-  color: #6d28d9;
 }
 
 .lender-specs {

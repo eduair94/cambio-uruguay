@@ -311,10 +311,11 @@ const redisCache = new RedisCacheService();
 
 /**
  * Lo que NO es caché y vive en el mismo Redis: el medidor de uso de la API (`usage:<día>`, lo que
- * se mide y se factura) y los contadores de límite (`rl:*`). Vaciar la caché no los toca.
+ * se mide y se factura), los contadores de límite (`rl:*`) y las preguntas en curso para la OMEN 15
+ * (`claude-work:*`). Vaciar la caché no los toca.
  */
 export function survivesFlush(fullKey: string): boolean {
-  return fullKey.startsWith(`${KEY_PREFIX}usage:`) || fullKey.startsWith(`${KEY_PREFIX}rl:`);
+  return ["usage:", "rl:", "claude-work:"].some((own) => fullKey.startsWith(KEY_PREFIX + own));
 }
 
 export { redisCache, RedisCacheService, CacheOptions };

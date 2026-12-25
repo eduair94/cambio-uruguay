@@ -1,0 +1,11 @@
+{
+  "name": "cambio-claude-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Contesta en la OMEN 15 las preguntas de los jobs con el plan de Claude. Ver docs/analytics/CLAUDE_OMEN15.md.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.6.0",
+    "dotenv": "^18.0.4",
+    "tsx": "4.22.4"
+  }
+}

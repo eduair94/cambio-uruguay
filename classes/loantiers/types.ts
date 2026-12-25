@@ -39,6 +39,8 @@ export interface LoanTierChange {
   id: string;
   name: string;
   text: string;
+  /** The researcher's remark, with no watched fact behind it. */
+  noteOnly?: true;
 }
 
 export interface LoanTierSnapshot {

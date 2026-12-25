@@ -28,6 +28,31 @@ export interface Lender {
   reviewSources: ReviewSource[]
 }
 
+/** A rate the backend found written on the lender's own page (classes/loans/reading.ts). */
+export interface PublishedRate {
+  /** The lowest it publishes. */
+  teaPct: number
+  /** The highest, when it publishes more than one. */
+  teaMaxPct: number | null
+  /** `false`: a yearly rate that the page does not call the effective one. */
+  isTea: boolean
+  /** Whether VAT goes on top; `null` when the page does not say. */
+  plusVat: boolean | null
+  sourceUrl: string
+  /** YYYY-MM the page says it is in force from. */
+  period: string | null
+  /** Another figure for the same loan on another page of the same site. */
+  conflict: { pct: number; url: string } | null
+  scrapedAt: string
+}
+
+export interface RatedLender extends Lender {
+  /** The top of an unconfirmed range. */
+  teaMaxPct?: number | null
+  /** Absent: `teaPct` comes from an earlier review and was not found on the lender's page. */
+  rate?: PublishedRate
+}
+
 export const LENDER_TYPES: Readonly<Record<LenderType, string>> = Object.freeze({
   banco: 'Bancos',
   financiera: 'Financieras y créditos',
@@ -742,6 +767,24 @@ export function getLender(id: string): Lender | undefined {
 }
 
 /** A TEA cell: `X,X %` for published rates, `Consultar` when quote-only. */
+/** «25,6–31,4 %» for a checked range, «≈ 36 %» for an unconfirmed reference. */
+export function rateLabel(lender: Pick<RatedLender, 'teaPct' | 'teaMaxPct' | 'rate'>): string {
+  const { teaPct, teaMaxPct } = lender.rate ?? lender
+  if (teaPct == null) return teaLabel(null)
+  const figure = (n: number) => n.toLocaleString('es-UY', { maximumFractionDigits: 2 })
+  const range =
+    teaMaxPct && teaMaxPct > teaPct ? `${figure(teaPct)}–${figure(teaMaxPct)}` : figure(teaPct)
+  return `${lender.rate ? '' : '≈ '}${range}\u00A0%`
+}
+
+const RATE_STALE_DAYS = 45
+
+/** Lenders' price lists change every month: past this, the reader has to know the figure is old. */
+export const isStaleRate = (
+  { scrapedAt }: Pick<PublishedRate, 'scrapedAt'>,
+  now: number
+): boolean => now - Date.parse(scrapedAt) > RATE_STALE_DAYS * 86_400_000
+
 export function teaLabel(n: number | null): string {
   return n == null
     ? 'Consultar'

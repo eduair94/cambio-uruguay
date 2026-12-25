@@ -45,6 +45,14 @@ describe("una pregunta por el CLI", () => {
     expect(await (await ask(result(), { schema })).reply).toBeNull();
   });
 
+  it("dice qué páginas encontró y abrió de verdad", async () => {
+    const found = line({ type: "user", tool_use_result: { results: [{ content: [{ title: "BROU", url: "https://www.brou.com.uy/a" }] }, "texto"] } });
+    const opened = line({ type: "user", tool_use_result: { code: 200, url: "https://www.brou.com.uy/b" } });
+    const missing = line({ type: "user", tool_use_result: { code: 404, url: "https://www.brou.com.uy/c" } });
+    const { reply } = await ask(found + opened + missing + result(), { web: true });
+    expect((await reply)?.pages).toEqual(["https://www.brou.com.uy/a", "https://www.brou.com.uy/b"]);
+  });
+
   it("no tiene herramientas, salvo buscar y abrir páginas si se lo piden", async () => {
     expect(valueOf((await ask(result())).call.args, "--tools")).toBe("");
     expect(valueOf((await ask(result(), { web: true })).call.args, "--tools")).toBe("WebSearch,WebFetch");

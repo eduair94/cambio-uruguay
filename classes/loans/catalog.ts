@@ -9,6 +9,8 @@ export interface LoanLender {
   name: string;
   website: string;
   source: string;
+  /** Dónde sube sus cartillas, si no es en su dominio. */
+  documents?: string;
 }
 
 export const LOAN_LENDERS: LoanLender[] = [
@@ -16,7 +18,7 @@ export const LOAN_LENDERS: LoanLender[] = [
   { id: "brou", name: "BROU (Banco República)", website: "https://www.brou.com.uy", source: "https://www.brou.com.uy/personas/prestamos/prestamo-consumo/prestamos-sin-retencion-en-pesos-ui-y-dolares" },
   { id: "itau", name: "Itaú Uruguay", website: "https://www.itau.com.uy", source: "https://www.itau.com.uy/inst/preAprobados.html" },
   { id: "santander", name: "Santander Uruguay", website: "https://www.santander.com.uy", source: "https://www.santander.com.uy/todos-los-prestamos/prestamo-personal" },
-  { id: "scotiabank", name: "Scotiabank Uruguay", website: "https://www.scotiabank.com.uy", source: "https://www.scotiabank.com.uy/Personas/Prestamos/Prestamo-Personal/prestamo-personal" },
+  { id: "scotiabank", name: "Scotiabank Uruguay", website: "https://www.scotiabank.com.uy", source: "https://www.scotiabank.com.uy/Personas/Prestamos/Prestamo-Personal/prestamo-personal", documents: "https://cdn.aglty.io/scotiabank-uruguay/" },
   { id: "bbva", name: "BBVA Uruguay", website: "https://www.bbva.com.uy", source: "https://www.bbva.com.uy/personas/productos/prestamos/prestamo-personal/personal.html" },
   { id: "btg", name: "BTG Pactual Uruguay (ex HSBC)", website: "https://www.btgpactual.uy", source: "https://www.btgpactual.uy/" },
   // ── Financieras ─────────────────────────────────────────────────────────────

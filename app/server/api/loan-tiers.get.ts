@@ -1,11 +1,10 @@
-// The weekly lender-fact snapshot for /mejores-prestamos-uruguay.
+// The weekly lender-fact snapshot for /mejores-prestamos-uruguay, with the checked rates over it.
 //
-// Returns null rather than an error when the row is missing or Mongo is unreachable: the page
-// carries its own seed catalogue and renders the full board without this. The snapshot only
-// overlays fresher facts — so the worst outcome of this route failing is a board scored on the
-// values a human last checked, which is exactly what a tier list used to be.
-import { LoanTierSnapshotModel } from '../models/LoanTierSnapshot'
-import { connectDb } from '../utils/db'
+// Returns null rather than an error when both sources are missing: the page carries its own seed
+// catalogue and renders the full board without this. The snapshot only overlays fresher facts, so the
+// worst outcome of this route failing is a board scored on the values a human last checked.
+import { loadLoanSources } from '../utils/loanSources'
+import { tierSnapshot } from '../utils/loansMerge'
 
 export default defineEventHandler(async event => {
   setResponseHeader(
@@ -13,13 +12,6 @@ export default defineEventHandler(async event => {
     'cache-control',
     'public, max-age=1800, s-maxage=1800, stale-while-revalidate=604800'
   )
-
-  try {
-    await connectDb()
-    return await LoanTierSnapshotModel.findOne({ key: 'uy-personal-loans' })
-      .select({ _id: 0, __v: 0, createdAt: 0, updatedAt: 0 })
-      .lean()
-  } catch {
-    return null
-  }
+  const { snapshot, checked } = await loadLoanSources()
+  return tierSnapshot(snapshot, checked?.rates)
 })

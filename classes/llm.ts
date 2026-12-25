@@ -26,6 +26,8 @@ import {
   claudeGroundedEnabled,
 } from "./anthropic";
 import { askGatewayGrounded, gatewaySearchEnabled } from "./claude_gateway";
+import { askWorkGrounded } from "./claude_work/grounded";
+import { workEnabled } from "./claude_work/queue";
 import * as gemini from "./gemini";
 import type { GroundedReply } from "./gemini";
 
@@ -159,14 +161,19 @@ export async function askJSONWithImages<T>(
 }
 
 /**
- * Grounded: Gemini, unless ANTHROPIC_GROUNDED=1 — then Claude with web search first, on the prepaid
- * credit and, when that does not answer, on the owner's plan (classes/claude_gateway.ts, capped per day).
+ * Grounded: Gemini, unless ANTHROPIC_GROUNDED=1 — then Claude with web search first. The OMEN 15 goes
+ * before everything (owner, 2026-12-24: it all runs there, on whichever of his three plans has room;
+ * classes/claude_work); without it, the prepaid credit and then the plan's gateway (classes/claude_gateway.ts).
  * `plan: false` keeps a question off the plan: the day's searches are few and first come, first served.
  */
 export async function askGrounded(prompt: string, opts: { plan?: boolean } = {}): Promise<GroundedReply | null> {
-  const [credit, plan] = [claudeGroundedEnabled(), opts.plan !== false && gatewaySearchEnabled()];
-  const reply = (credit ? await askClaudeGrounded(prompt) : null) ?? (plan ? await askGatewayGrounded(prompt) : null);
+  const onPlan = opts.plan !== false;
+  const [work, credit, gateway] = [onPlan && workEnabled(), claudeGroundedEnabled(), onPlan && gatewaySearchEnabled()];
+  const reply =
+    (work ? await askWorkGrounded(prompt) : null) ??
+    (credit ? await askClaudeGrounded(prompt) : null) ??
+    (gateway ? await askGatewayGrounded(prompt) : null);
   if (reply) return reply;
-  if (credit || plan) fellBack("búsqueda");
+  if (work || credit || gateway) fellBack("búsqueda");
   return gemini.askGrounded(prompt);
 }

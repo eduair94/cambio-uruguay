@@ -1266,15 +1266,15 @@ module.exports = {
     },
     {
       // Lender TEA refresh (bancos/financieras/cooperativas/fintech) for /prestamos-uruguay.
-      // Fallback chain: regex parser first (oca/pronto/cash), Gemini-grounded lookup for the rest
-      // (host-gated to the lender's own resolved domain). Daily 08:47 UTC ≈ 05:47
-      // America/Montevideo. Minute 47: not a multiple of 5. The old nitro `loans:scrape` ran 08:45,
-      // which IS a multiple of 5 and therefore raced currency-sync every single day.
+      // Claude reads each lender's own page on the OMEN 15 (classes/claude_work) and the code finds
+      // every figure written there before storing it (classes/loans/reading.ts). Each lender once a
+      // week, so most days it asks for three or four. Daily 08:52 UTC ≈ 05:52 America/Montevideo;
+      // not a multiple of 5, so it never races currency-sync.
       name: "currency-loans",
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_loans.js",
-      cron_restart: "47 8 * * *",
+      cron_restart: "52 8 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {

@@ -638,6 +638,8 @@ export interface LoanTierSnapshot {
   patches: LenderFactPatch[]
   /** Human-readable list of what moved since the previous run. */
   changes: { id: string; name: string; text: string }[]
+  /** Lenders whose rate was found written on their own page; the rest are shown with «≈». */
+  confirmed?: string[]
 }
 
 /**
