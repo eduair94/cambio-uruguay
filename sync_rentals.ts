@@ -26,7 +26,8 @@ dotenv.config({ path: "app/.env", quiet: true });
 import { appDbConfigured } from "./classes/appdb";
 import { recordRentalPriceLogs } from "./classes/pricehistory/marketLog";
 import { refreshRentalPriceDrops } from "./classes/rentals/priceDrops";
-import { harvestedAdverts, markReturnedRentals, recordRentalDepartures } from "./classes/rentals/departures";
+import { dropUnavailableFacebook, loadFacebookUnavailable } from "./classes/fbphotos/unavailable";
+import { facebookOfferItemId, harvestedAdverts, markReturnedRentals, recordFacebookRentalDepartures, recordRentalDepartures } from "./classes/rentals/departures";
 import { applyDetailPins } from "./classes/rentals/detailPins";
 import { buildRentalProperties } from "./classes/rentals/dedupe";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
@@ -38,6 +39,8 @@ import {
   countRentals,
   refreshStoredRentalStayFlags,
   dropRejectedStoredRentals,
+  dropStoredRentalOffers,
+  loadRentalsWithOffers,
   retypeStoredRentalOffers,
   refreshStoredRentalTextFacts,
   loadRentPriceRows,
@@ -147,6 +150,13 @@ async function main(): Promise<void> {
   const stays = flagRentalStayPrices(harvest.listings, cohorts, usdUyu);
   if (stays.flagged) console.log(`[rentals] ${stays.flagged} avisos con un precio que parece por noche`);
   harvest.listings = stays.listings;
+
+  // What Facebook itself says is sold, reserved, paused or gone (classes/fbphotos/unavailable.ts): a
+  // search still delivers some of them, and the same verdict cleans the stored rows below.
+  const unavailable = await loadFacebookUnavailable();
+  const available = dropUnavailableFacebook(harvest.listings, unavailable, (listing) => facebookOfferItemId(listing));
+  if (available.dropped) console.log(`[rentals] facebook no disponibles fuera: ${available.dropped}`);
+  harvest.listings = available.kept;
 
   const properties = buildRentalProperties(harvest.listings, {
     usdUyu,
@@ -271,6 +281,19 @@ async function main(): Promise<void> {
     console.log(
         `[rentals] ${reassigned.removed} avisos sacados de ${reassigned.cleaned} filas que ya no eran su propiedad (${reassigned.deleted} filas quedaron vacías)`
     );
+  }
+  // The adverts Facebook stopped offering, out of the rows that already had them. On record first: a
+  // departure that cannot be written keeps its advert until the next run.
+  try {
+    const notOffered = (offer: { source: string; listingId: string; url?: string | null }) => unavailable.has(facebookOfferItemId(offer) ?? "");
+    const holding = unavailable.size ? await loadRentalsWithOffers(notOffered) : [];
+    if (holding.length) {
+      const departures = await recordFacebookRentalDepartures(holding, unavailable, today);
+      const dropped = await dropStoredRentalOffers(holding, notOffered);
+      console.log(`[rentals] facebook ya no los ofrece: ${dropped.offers} avisos guardados fuera (${dropped.deleted} filas borradas), bajas ${JSON.stringify(departures.outcomes)}`);
+    }
+  } catch (error) {
+    console.error("[rentals] no se pudieron sacar los avisos que Facebook ya no ofrece:", error instanceof Error ? error.message : error);
   }
   if (mode === "full" && departuresRecorded) pruned = await pruneStaleRentals(today, PRUNE_DAYS);
   {

@@ -5,6 +5,7 @@ import { facebookItemGone, facebookItemState } from "../facebook/item";
 import { FbItemPhotoModel } from "../models/FbItemPhoto";
 import { rentalDescription } from "../rentals/details";
 import { retryDelayDays, type QueueDoc } from "./queue";
+import type { SoldListState } from "./soldPlan";
 import { effectiveState } from "./state";
 import { FB_DIRECTORY_SOURCES, FB_OFFER_PROJECTION, FB_ROW_PROJECTION, facebookSourceFilter, facebookSourceRows, mergeListed } from "./sources";
 import type { FbItemPhotoDocument, ListedItem, StoredPhoto } from "./types";
@@ -78,6 +79,9 @@ export function readUpdate(
     const failures = previous.failures + 1;
     return { readAt: item.readAt, found: false, failures, nextTryAt: new Date(now.getTime() + retryDelayDays(failures) * 86_400_000).toISOString() };
   }
+  // The page of an advert that is no longer available carries nothing about it: what earlier reads
+  // stored (title, text, photos) stays, and only the state moves.
+  if (state === "removed") return { readAt: item.readAt, gone, state, failures: 0, nextTryAt: null };
   const brand = item.attributes.find(attribute => /^(?:marca|brand)$/i.test(attribute.name))?.label ?? null;
   return {
     readAt: item.readAt,
@@ -218,4 +222,14 @@ export async function readRunState(): Promise<Record<string, unknown> | null> {
 
 export async function saveRunState(state: Record<string, unknown>): Promise<void> {
   await appConnection().db!.collection(META).updateOne({ key: "state" }, { $set: { ...state, key: "state" } }, { upsert: true });
+}
+
+/** The sold sweep's memory (sync_fb_sold.ts): when each list was last read and what it found. */
+export async function readSoldSweep(): Promise<SoldListState[]> {
+  const doc = await appConnection().db!.collection(META).findOne({ key: "sold-sweep" });
+  return Array.isArray(doc?.lists) ? (doc!.lists as SoldListState[]) : [];
+}
+
+export async function saveSoldSweep(lists: SoldListState[], lastRun: Record<string, unknown>): Promise<void> {
+  await appConnection().db!.collection(META).updateOne({ key: "sold-sweep" }, { $set: { key: "sold-sweep", lists, lastRun } }, { upsert: true });
 }

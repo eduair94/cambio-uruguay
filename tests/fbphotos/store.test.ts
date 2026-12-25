@@ -27,6 +27,7 @@ const item: FacebookItem = {
   isPending: false,
   isLive: true,
   isHidden: false,
+  removed: false,
 };
 const photo = { name: "fb/1/a.jpg", fileId: "f", width: 960, height: 720, bytes: 100 };
 const fresh = { failures: 0 };
@@ -46,6 +47,10 @@ describe("readUpdate", () => {
   });
   it("counts a live listing whose photos could not be copied as a failure", () => {
     expect(readUpdate(item, null, fresh, now).found).toBe(false);
+  });
+  it("keeps everything stored about an advert Facebook says is no longer available", () => {
+    const update = readUpdate({ ...item, found: false, title: null, description: null, removed: true }, null, { ...fresh, failures: 3 }, now);
+    expect(update).toEqual({ readAt: item.readAt, gone: true, state: "removed", failures: 0, nextTryAt: null });
   });
   it("marks a sold listing gone without touching its photos", () => {
     const update = readUpdate({ ...item, isSold: true }, null, fresh, now);

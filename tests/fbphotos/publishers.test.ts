@@ -1,6 +1,6 @@
 // Static tripwire: every directory that publishes Facebook rows applies the one availability
 // verdict (classes/fbphotos/unavailable.ts), and every reader that already sees an item's state
-// records it. An eighth publisher, or a refactor that drops the filter from one of these seven, fails
+// records it. A ninth publisher, or a refactor that drops the filter from one of these eight, fails
 // here instead of showing a sold advert for weeks.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,10 +8,10 @@ import { describe, expect, it } from "vitest";
 
 const read = (file: string): string => readFileSync(join(__dirname, "..", "..", file), "utf8");
 
-const PUBLISHERS = ["sync_equipar.ts", "sync_movilidad.ts", "sync_cortacesped.ts", "sync_autos.ts", "sync_motos.ts", "sync_computadoras.ts", "sync_repuestos.ts"];
+const PUBLISHERS = ["sync_equipar.ts", "sync_movilidad.ts", "sync_cortacesped.ts", "sync_autos.ts", "sync_motos.ts", "sync_computadoras.ts", "sync_repuestos.ts", "sync_rentals.ts"];
 const READERS = ["classes/autos/facebookRun.ts", "sync_computadoras.ts"];
 
-describe("los siete directorios con filas de Facebook", () => {
+describe("los ocho directorios con filas de Facebook", () => {
   for (const file of PUBLISHERS) {
     it(`${file} carga el veredicto una vez y saca los no disponibles`, () => {
       const source = read(file);
@@ -56,6 +56,13 @@ describe("los siete directorios con filas de Facebook", () => {
     const source = read("sync_repuestos.ts");
     expect(source).toContain('if (!dryRun) await markDroppedFacebookRows("carpartlistings", available.droppedIds, unavailable)');
     expect(read("classes/repuestos/store.ts")).toContain('$unset: { unavailable: "" as const }');
+  });
+
+  it("alquileres filtra la cosecha y saca de lo guardado lo que Facebook ya no ofrece, con la baja anotada antes", () => {
+    const source = read("sync_rentals.ts");
+    expect(source.indexOf("dropUnavailableFacebook(")).toBeLessThan(source.indexOf("buildRentalProperties(harvest.listings"));
+    expect(source.indexOf("await recordFacebookRentalDepartures(")).toBeGreaterThan(source.indexOf("await dropReassignedOffers("));
+    expect(source.indexOf("await recordFacebookRentalDepartures(")).toBeLessThan(source.indexOf("await dropStoredRentalOffers("));
   });
 
   it("autos y motos filtran antes de deduplicar, así el veredicto vale para todo lo que sigue", () => {

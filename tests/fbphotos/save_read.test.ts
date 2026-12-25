@@ -79,6 +79,7 @@ const item: FacebookItem = {
   isPending: false,
   isLive: true,
   isHidden: false,
+  removed: false,
 };
 const photo = { name: "fb/123456/a.jpg", fileId: "f", width: 960, height: 720, bytes: 100 };
 const read = (flags: Partial<FacebookItem>, photos: typeof photo[] | null = null) => readUpdate({ ...item, ...flags }, photos, { failures: 0 }, runStart);

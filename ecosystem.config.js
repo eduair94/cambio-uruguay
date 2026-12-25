@@ -444,6 +444,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Los avisos que Facebook ya muestra como «Vendido»: lee las búsquedas de los directorios con el
+      // filtro de vendidos de Marketplace y los marca. A los :13 de las horas pares, lejos de los
+      // lectores de listas de las :35 (grupos, horas impares). FB_FOTOS.md, «Vendidos por lista».
+      name: "currency-fb-sold",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_fb_sold.js",
+      cron_restart: "13 */2 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Lee los grupos de Facebook de los que es miembro la sesión backup-1 (la única que se unió) y
       // guarda sus posts clasificados en la colección privada fbgroupposts. No publica nada. FB_GRUPOS.md.
       name: "currency-fb-groups",

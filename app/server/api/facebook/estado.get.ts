@@ -1,5 +1,5 @@
 // Cuáles de estos avisos de Facebook Marketplace ya no están a la venta (vendido, reservado,
-// pausado). Lo pregunta la lista de guardados de un directorio (composables/useFacebookAvailability.ts):
+// pausado, retirado). Lo pregunta la lista de guardados de un directorio (composables/useFacebookAvailability.ts):
 // los guardados viven sólo en el navegador, así que es el navegador el que manda los ids. Lee
 // `fbitemphotos`, que escribe el job `currency-fb-photos` (docs/app/FB_FOTOS.md).
 //
@@ -11,6 +11,7 @@ import { connectDb } from '../../utils/db'
 import {
   FB_ESTADO_MAX,
   FB_ITEM_ID,
+  UNAVAILABLE_STATES,
   facebookUnavailableState,
   type FacebookUnavailable,
 } from '../../../utils/facebookItem'
@@ -46,7 +47,7 @@ export default defineEventHandler(async event => {
         id: { $in: ids },
         // Un documento anterior a los estados sólo trae `gone`; `state: null` coincide con el
         // campo ausente. Lo mismo que lee la ficha del aviso (utils/facebookItem.ts).
-        $or: [{ state: { $in: ['sold', 'reserved', 'paused'] } }, { gone: true, state: null }],
+        $or: [{ state: { $in: [...UNAVAILABLE_STATES] } }, { gone: true, state: null }],
       },
       { projection: { _id: 0, id: 1, state: 1, stateSince: 1, gone: 1 }, maxTimeMS: MAX_TIME_MS }
     )

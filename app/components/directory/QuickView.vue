@@ -804,6 +804,7 @@ const { t, locale } = useI18n({
         sold: 'Facebook dice que este aviso ya se vendió.',
         reserved: 'Facebook dice que está reservado.',
         paused: 'El vendedor lo pausó o lo sacó de Marketplace.',
+        removed: 'Facebook dice que esta publicación ya no está disponible.',
       },
       seller: {
         otherPrice: 'En su texto, el vendedor escribe otro precio: «{quote}».',
@@ -865,6 +866,7 @@ const { t, locale } = useI18n({
         sold: 'Facebook says this listing has already been sold.',
         reserved: 'Facebook says this listing is reserved.',
         paused: 'The seller paused it or took it off Marketplace.',
+        removed: 'Facebook says this listing is no longer available.',
       },
       seller: {
         otherPrice: 'In their text, the seller gives another price: «{quote}».',
@@ -925,6 +927,7 @@ const { t, locale } = useI18n({
         sold: 'O Facebook diz que este anúncio já foi vendido.',
         reserved: 'O Facebook diz que este anúncio está reservado.',
         paused: 'O vendedor pausou o anúncio ou o tirou do Marketplace.',
+        removed: 'O Facebook diz que este anúncio não está mais disponível.',
       },
       seller: {
         otherPrice: 'No texto, o vendedor escreve outro preço: «{quote}».',

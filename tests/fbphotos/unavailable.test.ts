@@ -150,7 +150,7 @@ describe("loadFacebookUnavailable", () => {
   it("asks for the non-live documents and the legacy gone ones, with a time limit", async () => {
     await loadFacebookUnavailable();
     expect(finds).toHaveLength(1);
-    expect(finds[0].args[0]).toEqual({ $or: [{ state: { $in: ["sold", "reserved", "paused"] } }, { gone: true, state: null }] });
+    expect(finds[0].args[0]).toEqual({ $or: [{ state: { $in: ["sold", "reserved", "paused", "removed"] } }, { gone: true, state: null }] });
     expect(finds[0].args[1]).toEqual({ _id: 0, id: 1, state: 1, stateSince: 1, gone: 1 });
     expect(finds[0].maxTimeMS).toBe(30_000);
   });

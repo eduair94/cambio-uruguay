@@ -62,7 +62,8 @@ export interface FacebookItemPhotoView {
   height: number | null
 }
 
-const UNAVAILABLE_STATES = ['sold', 'reserved', 'paused'] as const
+/** `removed`: Facebook contesta que la publicación ya no está disponible (borrada o vencida). */
+export const UNAVAILABLE_STATES = ['sold', 'reserved', 'paused', 'removed'] as const
 
 /** Por qué un aviso ya no está a la venta (lo mismo que guarda el job en `fbitemphotos.state`). */
 export type FacebookItemState = (typeof UNAVAILABLE_STATES)[number]
@@ -79,16 +80,19 @@ export const FACEBOOK_STATE_LABELS: Record<
     sold: 'Se vendió en Facebook',
     reserved: 'Reservado en Facebook',
     paused: 'Pausado en Facebook',
+    removed: 'Ya no está en Facebook',
   },
   en: {
     sold: 'Sold on Facebook',
     reserved: 'Reserved on Facebook',
     paused: 'Paused on Facebook',
+    removed: 'No longer on Facebook',
   },
   pt: {
     sold: 'Vendido no Facebook',
     reserved: 'Reservado no Facebook',
     paused: 'Pausado no Facebook',
+    removed: 'Não está mais no Facebook',
   },
 }
 
@@ -100,9 +104,9 @@ export interface FacebookUnavailable {
 }
 
 export interface FacebookItemView {
-  /** ok: leído; pending: todavía no (o la última lectura falló); gone: vendido, reservado o pausado. */
+  /** ok: leído; pending: todavía no (o la última lectura falló); gone: vendido, reservado, pausado o retirado. */
   status: 'ok' | 'pending' | 'gone'
-  /** Sólo con `status: 'gone'`: cuál de los tres. */
+  /** Sólo con `status: 'gone'`: cuál de los cuatro. */
   state: FacebookItemState | null
   photos: FacebookItemPhotoView[]
   description: string | null

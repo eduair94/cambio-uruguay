@@ -22,8 +22,8 @@ export interface FbItemPhotoDocument {
   /** The page carried the listing (a half-loaded page does not count as a read). */
   found: boolean;
   /**
-   * Facebook says it is sold, reserved, paused or off Marketplace: always `state !== 'live'` on a
-   * successful read. Sold is never read again; reserved and paused are re-read for a while (queue.ts).
+   * Facebook says it is sold, reserved, paused or no longer available: always `state !== 'live'` on a
+   * successful read. Sold is never read again; the others are re-read for a while (queue.ts).
    */
   gone: boolean;
   /**

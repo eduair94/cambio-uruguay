@@ -142,7 +142,10 @@ describe('GET /api/facebook/estado', () => {
     expect(call?.collection).toBe('fbitemphotos')
     expect(call?.filter).toEqual({
       id: { $in: [SOLD, PAUSED, LIVE] },
-      $or: [{ state: { $in: ['sold', 'reserved', 'paused'] } }, { gone: true, state: null }],
+      $or: [
+        { state: { $in: ['sold', 'reserved', 'paused', 'removed'] } },
+        { gone: true, state: null },
+      ],
     })
   })
 
