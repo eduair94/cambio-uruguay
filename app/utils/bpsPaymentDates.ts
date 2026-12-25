@@ -241,10 +241,15 @@ export function bpsNextCalendarFor(now: Date): BpsMonthCalendar | null {
 /** Las formas de cobro del calendario de activos, que es el de las asignaciones familiares. */
 const ACTIVOS_ROWS: ReadonlySet<string> = new Set(['banco', 'red', 'sede'])
 
+/** Las filas de un mes que le sirven a quien cobra una asignación. */
+export function bpsAsignacionRows(calendar: BpsMonthCalendar): BpsPaymentRow[] {
+  return calendar.rows.filter(row => ACTIVOS_ROWS.has(row.id))
+}
+
 /** Este mes y el que viene, sólo con las fechas que le sirven a quien cobra una asignación. */
 export function bpsAsignacionCalendars(now: Date): BpsMonthCalendar[] {
   return [bpsCalendarFor(now), bpsNextCalendarFor(now)].flatMap(calendar =>
-    calendar ? [{ ...calendar, rows: calendar.rows.filter(row => ACTIVOS_ROWS.has(row.id)) }] : []
+    calendar ? [{ ...calendar, rows: bpsAsignacionRows(calendar) }] : []
   )
 }
 

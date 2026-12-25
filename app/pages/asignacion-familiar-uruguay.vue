@@ -26,7 +26,9 @@
         <NuxtLink :to="localePath('/uruguay-abraza-asignacion-unificada')"
           >asignación unificada Uruguay Abraza</NuxtLink
         >, que paga de $ 3.300 a $ 10.000 por mes. Los nacidos hasta 2024 siguen con las dos de esta
-        página, y desde febrero de 2027 la contributiva también se cobra todos los meses.
+        página, y desde febrero de 2027 la contributiva también se cobra todos los meses. En marzo,
+        si va a una escuela pública incluida, se suma el
+        <NuxtLink :to="localePath('/bono-escolar-uruguay')">bono escolar</NuxtLink>.
       </KeyNote>
     </header>
 

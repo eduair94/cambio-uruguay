@@ -832,6 +832,10 @@
         {
           "to": "/uruguay-abraza-asignacion-unificada",
           "label": "Uruguay Abraza (asignación unificada)"
+        },
+        {
+          "to": "/bono-escolar-uruguay",
+          "label": "Bono escolar"
         }
       ],
       "guides": [

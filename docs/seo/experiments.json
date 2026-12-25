@@ -5828,6 +5828,22 @@
         "tope de usura uruguay historico"
       ],
       "hypothesis": "Pagina nueva: cuanto cambio la tasa que publica cada entidad desde 2024 y los topes de usura mes a mes desde 2020. El BCU pisa su PDF todos los meses y nadie publica la serie, asi que se espera aparecer en las consultas de historico de tasas medias y de topes, y recibir lectores desde /prestamos-uruguay y /ley-de-usura-uruguay. Exito a 28 dias: indexada y con impresiones en esas consultas."
+    },
+    {
+      "id": "bono-escolar-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-25",
+      "routes": [
+        "/bono-escolar-uruguay"
+      ],
+      "queries": [
+        "bono escolar 2027",
+        "bono escolar 2027 uruguay",
+        "bono escolar uruguay",
+        "bono escolar cuando se paga",
+        "bono escolar anep uruguay",
+        "bono escolar como saber si soy beneficiario"
+      ],
+      "hypothesis": "Pagina nueva. El bono escolar de la ANEP, que paga el BPS en marzo, no aparecia en ninguna pagina del sitio, y el autocompletado uruguayo ya pregunta por la edicion 2027, por la fecha y por como saber si toca. La pagina separa lo confirmado (entra el quintil 4, no hay inscripcion, buscador con la cedula del nino) de lo que falta anunciar (monto y dia de 2027), y pone al lado las fechas de marzo de las asignaciones, que el BPS ya aprobo. Es estacional: se espera que aparezca en primera pagina en febrero y marzo para 'bono escolar 2027' y 'bono escolar cuando se paga'."
     }
   ]
 }

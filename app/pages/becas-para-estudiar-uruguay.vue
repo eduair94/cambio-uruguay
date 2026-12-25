@@ -111,6 +111,11 @@
         Si la cobraste en 2026, no te la cortaron en ningún momento y seguís cumpliendo los
         requisitos, no tenés que anotarte de nuevo: la postulación es automática.
       </p>
+      <p>
+        Si todavía va a la escuela, no es esta beca: es el
+        <NuxtLink :to="localePath('/bono-escolar-uruguay')">bono escolar</NuxtLink>, que se paga sin
+        anotarse.
+      </p>
       <SourceDiscrepancyAlert :discrepancy="BUTIA_AGE_DISCREPANCY" />
     </PageSection>
 
