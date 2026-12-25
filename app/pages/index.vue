@@ -790,7 +790,7 @@
 
     <!-- The homepage's single manual promotion follows the main rate lookup. -->
     <VContainer class="home-slot">
-      <!-- Labelled as advertising, so an ad-free account does not get it (utils/adFree.ts). -->
+      <!-- A promotion, even if of a sibling site: an ad-free account does not get it (utils/adFree.ts). -->
       <ConLaTuyaBanner v-if="viewerShowsAds(adFreeViewer)" class="cu-ads-only" />
       <!-- La fila patrocinada: un bloque APARTE del ranking de arriba, nunca dentro de
            topExchanges (el orden lo determina siempre el precio). Sin `sponsorships.homeRow` en

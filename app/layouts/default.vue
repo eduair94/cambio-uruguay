@@ -177,6 +177,8 @@
       tabindex="-1"
       :class="[formatNameRoute(), { 'cu-header-hidden': headerHidden }]"
     >
+      <!-- The three sites of the family, first: in flow, so it scrolls away with the page. -->
+      <SiteFamilyStrip place="top" />
       <CookieConsent />
       <!-- A quien lee español y cayó en otra versión: la misma página, en español (un enlace, nunca
            una redirección). Regla en utils/languageHint.ts. -->
@@ -252,6 +254,8 @@
       </div>
     </VMain>
 
+    <!-- On a phone it closes the page instead: the first screen is the page's. -->
+    <SiteFamilyStrip place="bottom" />
     <Footer />
     <ClientOnly><LazyAuthDialog v-if="authDialogActivated" /></ClientOnly>
     <ClientOnly><LazyFirstStepDialog v-if="firstStepActivated" /></ClientOnly>

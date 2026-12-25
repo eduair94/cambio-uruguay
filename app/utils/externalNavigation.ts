@@ -1,3 +1,5 @@
+import { FAMILY_HOSTS } from './siteFamily'
+
 /** Rules for the optional exit notice. No URL is rewritten or accepted from a query parameter. */
 export const EXTERNAL_EXIT_SECONDS = 10
 export const EXTERNAL_EXIT_PREFERENCE = 'cu_external_exit_skip_session'
@@ -72,7 +74,8 @@ export function externalDestination(
     if (!['https:', 'http:'].includes(destination.protocol)) return null
     if (destination.username || destination.password) return null
     if (destination.origin === current.origin) return null
-    if (isDomain(destination.hostname, 'cambio-uruguay.com')) return null
+    if (['cambio-uruguay.com', ...FAMILY_HOSTS].some(host => isDomain(destination.hostname, host)))
+      return null
     if (isDirectAction(destination)) return null
 
     // Preserve sponsorship/nofollow and the original referrer policy, while preventing opener access.

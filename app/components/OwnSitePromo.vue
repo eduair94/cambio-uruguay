@@ -12,9 +12,9 @@
 -->
 <template>
   <div ref="banner" class="own-site-promo on-dark">
-    <div class="own-site-promo__identity">
+    <div class="own-site-promo__identity" :translate="labelIsName ? 'no' : undefined">
       <span class="own-site-promo__label">{{ label }}</span>
-      <span class="own-site-promo__brand">{{ brand }}</span>
+      <span class="own-site-promo__brand" translate="no">{{ brand }}</span>
     </div>
 
     <div class="own-site-promo__copy">
@@ -26,7 +26,7 @@
       <a
         :href="href"
         target="_blank"
-        :rel="sponsored ? 'noopener noreferrer sponsored' : 'noopener'"
+        rel="noopener"
         class="own-site-promo__link"
         :data-cta="ctaId"
         :aria-label="ctaLabel"
@@ -44,8 +44,10 @@
 import { hostnameOf } from '~/utils/outboundUtm'
 
 const props = defineProps<{
-  /** Visible label above the brand ("Publicidad", "También de Cambio Uruguay"). */
+  /** Visible label above the brand ("Uruguay a la vista", "También de Cambio Uruguay"). */
   label: string
+  /** The label is a proper name ("Uruguay a la vista"): the page's translation leaves it alone. */
+  labelIsName?: boolean
   brand: string
   title: string
   description: string
@@ -62,8 +64,6 @@ const props = defineProps<{
   viewEvent: string
   /** `data-cta` of the link, for plugins/track-clicks.client.ts. */
   ctaId: string
-  /** `rel="sponsored"` for a site on another domain; a cambio-uruguay.com subdomain is ours. */
-  sponsored?: boolean
 }>()
 
 const destination = computed(() => hostnameOf(props.href))
