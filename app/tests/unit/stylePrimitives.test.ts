@@ -37,6 +37,7 @@ const CATALOG = [
   'cu-stretched-link',
   'cu-link',
   'cu-links',
+  'cu-icon-link',
   'cu-target',
   'cu-list-reset',
   'cu-surface',

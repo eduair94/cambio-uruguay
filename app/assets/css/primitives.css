@@ -157,6 +157,16 @@
   text-decoration: var(--cu-link-hover, underline);
 }
 
+/* A quiet link with its icon at the head of a page («Fuentes y cobertura», «Vendidos y retirados»). */
+.cu-icon-link {
+  align-items: center;
+  display: inline-flex;
+  font-size: var(--cu-font-meta);
+  gap: 6px;
+  margin-block: var(--cu-icon-link-air, 0);
+  min-height: var(--cu-icon-link-box, 36px);
+}
+
 /* A control that stands alone (a "see more" link, a header sort button): at least 24 px tall, the
    WCAG 2.5.8 floor. A link inside a sentence is exempt and does not take it. */
 .cu-target {

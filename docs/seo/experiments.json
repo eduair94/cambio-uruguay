@@ -5873,6 +5873,14 @@
         "sueldo minimo 2027 uruguay"
       ],
       "hypothesis": "La guia del salario minimo aparece en primera pagina y casi no recibe clics: titulo, descripcion y cuerpo publicaban solo el valor de 2026 a una semana de que cambie. El Decreto 333/026 (Diario Oficial del 23/12/2026) fijo el de 2027 en dos tramos. El titulo pasa a llevar el ano y el monto que rige desde enero, y la primera seccion suma una tabla con los cuatro tramos de 2026 y 2027, el jornal, la hora y lo que queda en mano, que los medios que rankean no dan juntos. Es estacional: se espera la suba entre fin de diciembre y enero. Las otras paginas que nombran el minimo (la calculadora de sueldo liquido, vivir con el salario minimo, vivir con 25.000, el aumento de enero) agregan el valor nuevo como correccion de un dato, no como experimento."
+    },
+    {
+      "id": "avisos-vendidos-y-retirados",
+      "shippedOn": "2026-12-25",
+      "routes": [
+        "/avisos-vendidos-uruguay"
+      ],
+      "hypothesis": "Pagina nueva pedida por el dueno: los avisos de todos los directorios que se vendieron, se reservaron o dejaron de publicarse en 60 dias, con lo que pedian. Es primero un servicio para quien viene de un directorio (se enlaza desde los ocho); se espera poca demanda de busqueda y alguna entrada por «avisos vendidos» y «a cuanto se vendio», donde en Uruguay no hay ninguna pagina que lo muestre."
     }
   ]
 }

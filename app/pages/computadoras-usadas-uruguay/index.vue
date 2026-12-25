@@ -41,6 +41,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
             Fuentes y cobertura
           </DirectoryCoverageLink>
+          <DirectoryClosedLink rubro="computadoras" />
         </template>
       </DirectoryLead>
     </header>

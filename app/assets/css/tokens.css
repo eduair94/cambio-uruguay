@@ -73,6 +73,14 @@
   --cu-band-fill: #0d47a1;
 }
 
+/* With a finger, .cu-icon-link takes the 44 px touch box, over the air around it instead of pushing. */
+@media (pointer: coarse) {
+  :root {
+    --cu-icon-link-air: -4px;
+    --cu-icon-link-box: 44px;
+  }
+}
+
 @media (min-width: 600px) {
   :root {
     --cu-card-gap: 16px;

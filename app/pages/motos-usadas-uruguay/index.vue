@@ -42,6 +42,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
             Fuentes y cobertura
           </DirectoryCoverageLink>
+          <DirectoryClosedLink rubro="motos" />
         </template>
       </DirectoryLead>
     </header>

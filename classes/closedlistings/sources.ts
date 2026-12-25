@@ -1,0 +1,163 @@
+// Reads the closed adverts of every directory from the APP DB. Nothing here opens a portal: each
+// harvest already left its rows, and `fbitemphotos` already says which Facebook items are not on offer.
+import { appConnection } from "../appdb";
+import { isRelisting } from "../autos/saleSpeed";
+import { facebookItemIdOfRow } from "../fbphotos/sources";
+import { UNAVAILABLE_FACEBOOK_STATES } from "../fbphotos/state";
+import { SALE_CATALOG_FRESH_DAYS } from "../propertysales/project";
+import { rentalClosed, saleClosed, saleTwinKey, facebookClosed, vehicleClosed, windowStart, type ClosedItem } from "./build";
+import { checkOf, checkQueue, confirmClosed, infocasasNumber, readChecks, type CheckResult } from "./confirm";
+import type { ClosedListing, ClosedRubro } from "./types";
+
+type Row = Record<string, any>;
+const PHOTOS_BASE = "https://fotos.cambio-uruguay.com/";
+const BATCH = 1_000;
+
+const chunks = <T>(rows: readonly T[]): T[][] => Array.from({ length: Math.ceil(rows.length / BATCH) }, (_, index) => rows.slice(index * BATCH, (index + 1) * BATCH));
+
+/** Where each directory keeps its Facebook rows, under which name, and what the card needs of them. */
+const VEHICLE = { _id: 0, key: 1, firstSeen: 1, lastSeen: 1, "listing.title": 1, "listing.price": 1, "listing.currency": 1, "listing.year": 1, "listing.km": 1, "listing.department": 1, "listing.neighborhood": 1 };
+const ROW = { _id: 0, url: 1, title: 1, price: 1, currency: 1, location: 1, department: 1, firstSeen: 1, lastSeen: 1 };
+export const RENTAL_FIELDS = { _id: 0, advertId: 1, source: 1, outcome: 1, title: 1, price: 1, currency: 1, neighborhood: 1, department: 1, bedrooms: 1, area: 1, propertyType: 1, firstSeen: 1, lastSeen: 1 };
+const FACEBOOK_SOURCES: ReadonlyArray<{ rubro: ClosedRubro; collection: string; field: string; names: (id: string) => string[]; projection: Row }> = [
+  { rubro: "autos", collection: "carlistings", field: "key", names: id => [`fb-${id}`], projection: VEHICLE },
+  { rubro: "motos", collection: "motolistings", field: "key", names: id => [`fb-${id}`], projection: VEHICLE },
+  { rubro: "computadoras", collection: "computerlistings", field: "slug", names: id => [`fb-${id}`], projection: { ...ROW, sourceId: 1 } },
+  { rubro: "cortadoras", collection: "cortacespedlistings", field: "listingId", names: id => [`fb:${id}`], projection: { ...ROW, listingId: 1 } },
+  { rubro: "movilidad", collection: "movilidadlistings", field: "listingId", names: id => [`fb:${id}`], projection: { ...ROW, listingId: 1 } },
+  { rubro: "repuestos", collection: "carpartlistings", field: "listingId", names: id => [`fb-${id}`], projection: { ...ROW, listingId: 1 } },
+  { rubro: "equipar", collection: "equiparlistings", field: "listingId", names: id => [`fb:${id}`], projection: { ...ROW, listingId: 1 } },
+];
+
+/**
+ * Facebook: the items with a verdict, each with the row of the directory that listed it. `ids` are all of
+ * them, also the ones whose directory already pruned the row: what was written of those stays.
+ */
+export async function readFacebookClosed(now: Date): Promise<{ rows: ClosedListing[]; ids: Set<string> }> {
+  const db = appConnection().db!;
+  const docs = await db.collection("fbitemphotos")
+    .find(
+      { state: { $in: [...UNAVAILABLE_FACEBOOK_STATES] }, stateSince: { $gte: windowStart(now) } },
+      { projection: { _id: 0, id: 1, state: 1, stateSince: 1, title: 1, photos: { $slice: 1 } }, maxTimeMS: 30_000 },
+    )
+    .toArray();
+  const items = docs.map((doc): ClosedItem => ({
+    id: String(doc.id), state: doc.state, since: String(doc.stateSince), title: typeof doc.title === "string" ? doc.title : null,
+    image: typeof doc.photos?.[0]?.name === "string" ? PHOTOS_BASE + doc.photos[0].name : null,
+  }));
+  const rows = new Map<ClosedRubro, Map<string, Row>>();
+  await Promise.all([
+    ...FACEBOOK_SOURCES.map(async ({ rubro, collection, field, names, projection }) => {
+      const found = new Map<string, Row>();
+      for (const batch of chunks(items)) {
+        const read = await db.collection(collection).find({ [field]: { $in: batch.flatMap(item => names(item.id)) } }, { projection, maxTimeMS: 30_000 }).toArray();
+        for (const row of read) {
+          const id = facebookItemIdOfRow(row);
+          if (id) found.set(id, row);
+        }
+      }
+      rows.set(rubro, found);
+    }),
+    (async () => {
+      const found = new Map<string, Row>();
+      for (const batch of chunks(items)) {
+        const read = await db.collection("rentaldepartures").find({ advertId: { $in: batch.map(item => `facebook:${item.id}`) } }, { projection: RENTAL_FIELDS, maxTimeMS: 30_000 }).toArray();
+        for (const row of read) found.set(String(row.advertId).slice("facebook:".length), row);
+      }
+      rows.set("alquileres", found);
+    })(),
+  ]);
+  return { rows: facebookClosed(items, rows), ids: new Set(items.map(item => `fb:${item.id}`)) };
+}
+
+async function readVehicles(rubro: "autos" | "motos", collection: string, now: Date): Promise<ClosedListing[]> {
+  const from = windowStart(now);
+  const rows = await appConnection().db!.collection(collection)
+    .find(
+      { lastSeen: { $gte: windowStart(now, 75) } },
+      { projection: { ...VEHICLE, retiredAt: 1, "listing.source": 1, "listing.sellerId": 1, "listing.brandId": 1, "listing.modelId": 1, "listing.picture": 1, "listing.permalink": 1 }, maxTimeMS: 60_000 },
+    )
+    .toArray();
+  const groupOf = (row: Row): string => [row.listing?.sellerId, row.listing?.brandId, row.listing?.modelId, row.listing?.year].join("|");
+  const seen = (row: Row) => ({ firstSeen: String(row.firstSeen), km: typeof row.listing?.km === "number" ? row.listing.km : null });
+  const groups = new Map<string, Row[]>();
+  for (const row of rows) if (row.listing?.sellerId) groups.set(groupOf(row), [...(groups.get(groupOf(row)) ?? []), row]);
+  return rows.flatMap(row => {
+    if (typeof row.retiredAt !== "string" || row.retiredAt < from) return [];
+    const again = row.listing?.sellerId && groups.get(groupOf(row))!.some(other => other !== row && isRelisting(seen(row), seen(other), Date.parse(row.retiredAt)));
+    const listing = again ? null : vehicleClosed(rubro, row);
+    return listing ? [listing] : [];
+  });
+}
+
+/**
+ * Rentals whose title says they are taken, and InfoCasas' that the portal itself confirmed down. The
+ * other portals' absences stay out: nothing proves them (classes/rentals/departures.ts calls them
+ * assumed), and Mercado Libre and El País did not answer about single adverts on 2026-12-25.
+ */
+const readRentals = (now: Date): Promise<Row[]> =>
+  appConnection().db!.collection("rentaldepartures")
+    .find(
+      { lastSeen: { $gte: windowStart(now).slice(0, 10) }, $or: [{ outcome: "marked_rented" }, { outcome: "assumed_rented", source: "infocasas" }] },
+      { projection: RENTAL_FIELDS, maxTimeMS: 30_000 },
+    )
+    .toArray();
+
+/**
+ * Homes for sale the directory dropped, less the ones their publisher put up again. `retiredAt` is one
+ * more to ask about, not a proof: the harvest also sets it when a live advert hides its price (14 of 16
+ * were still published on 2026-12-25).
+ */
+async function readUnseenSales(now: Date): Promise<Array<{ id: string; lastSeen: string }>> {
+  const gone = windowStart(now, SALE_CATALOG_FRESH_DAYS);
+  const rows = await appConnection().db!.collection("propertysalelistings")
+    .find(
+      { lastSeen: { $gte: windowStart(now) } },
+      { projection: { _id: 0, id: 1, lastSeen: 1, retiredAt: 1, "listing.source": 1, "listing.sellerName": 1, "listing.title": 1, "listing.bedrooms": 1, "listing.neighborhood": 1 }, maxTimeMS: 60_000 },
+    )
+    .toArray();
+  const latest = new Map<string, string>();
+  for (const row of rows) {
+    const key = saleTwinKey(row.listing ?? {});
+    if (!row.retiredAt && String(row.lastSeen) > (latest.get(key) ?? "")) latest.set(key, String(row.lastSeen));
+  }
+  return rows.flatMap(row => {
+    const lastSeen = String(row.lastSeen);
+    if (!row.retiredAt && lastSeen >= gone) return [];
+    return (latest.get(saleTwinKey(row.listing ?? {})) ?? "") > lastSeen ? [] : [{ id: String(row.id), lastSeen }];
+  });
+}
+
+async function readSaleRows(ids: readonly string[]): Promise<ClosedListing[]> {
+  const listings: ClosedListing[] = [];
+  for (const batch of chunks(ids)) {
+    const rows = await appConnection().db!.collection("propertysalelistings").find({ id: { $in: batch } }, { projection: { _id: 0, id: 1, firstSeen: 1, lastSeen: 1, listing: 1 }, maxTimeMS: 60_000 }).toArray();
+    listings.push(...rows.flatMap(row => saleClosed(row) ?? []));
+  }
+  return listings;
+}
+
+const checkId = (id: string): string => `infocasas:${infocasasNumber(id)}`;
+
+/**
+ * The portals' half. `confirm` puts up to that many unseen InfoCasas adverts to the portal first; only
+ * the ones it says are down are published.
+ */
+export async function readPortalClosed(now: Date, confirm: number): Promise<{ rows: ClosedListing[]; checked: CheckResult; pending: number }> {
+  const [autos, motos, rentals, sales, checks] = await Promise.all([
+    readVehicles("autos", "carlistings", now), readVehicles("motos", "motolistings", now), readRentals(now), readUnseenSales(now), readChecks(),
+  ]);
+  const candidates = [
+    ...rentals.filter(row => row.outcome === "assumed_rented").map(row => ({ id: String(row.advertId), lastSeen: String(row.lastSeen) })),
+    ...sales,
+  ].filter(row => infocasasNumber(row.id)).map(row => ({ id: checkId(row.id), lastSeen: row.lastSeen }));
+  const queue = checkQueue(candidates, checks, now, candidates.length);
+  const checked = await confirmClosed(queue.slice(0, confirm), checks);
+  const down = (id: string, lastSeen: string): boolean => checkOf(checks, checkId(id), lastSeen)?.answer === "down";
+  const rows = [
+    ...autos, ...motos,
+    ...rentals.flatMap(row => rentalClosed(row, down(String(row.advertId), String(row.lastSeen))) ?? []),
+    ...await readSaleRows(sales.filter(row => down(row.id, row.lastSeen)).map(row => row.id)),
+  ];
+  return { rows, checked, pending: queue.length - checked.asked + checked.refused };
+}

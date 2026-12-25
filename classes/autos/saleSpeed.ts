@@ -98,6 +98,18 @@ function medianOf(values: number[]): number {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
+/** Si `other`, del mismo vendedor, modelo y año, es el mismo auto vuelto a publicar mientras `row` se iba. */
+export function isRelisting(
+  row: { firstSeen: string; km: number | null },
+  other: { firstSeen: string; km: number | null },
+  retired: number,
+): boolean {
+  const seenAt = Date.parse(other.firstSeen);
+  if (seenAt < Date.parse(row.firstSeen) + DAY || seenAt > retired + SALE_SPEED_POLICY.relistDays * DAY) return false;
+  if (row.km === null || other.km === null) return true;
+  return Math.abs(other.km - row.km) <= Math.max(2000, row.km * 0.05);
+}
+
 /**
  * Los avisos que se pueden juzgar y si se fueron antes de vencer. Se juzgan sólo los que vimos
  * aparecer (no los que ya estaban cuando empezó la serie) y que llevan `observeDays` a la vista.
@@ -116,18 +128,8 @@ export function earlyExits(
     const key = `${row.sellerId}|${cohortKey(row)}`;
     bySeller.set(key, [...(bySeller.get(key) ?? []), row]);
   }
-  const relisted = (row: SaleSpeedObservation, retired: number): boolean => {
-    if (!row.sellerId) return false;
-    const from = Date.parse(row.firstSeen) + DAY;
-    const until = retired + SALE_SPEED_POLICY.relistDays * DAY;
-    return (bySeller.get(`${row.sellerId}|${cohortKey(row)}`) ?? []).some(other => {
-      if (other === row) return false;
-      const seenAt = Date.parse(other.firstSeen);
-      if (seenAt < from || seenAt > until) return false;
-      if (row.km === null || other.km === null) return true;
-      return Math.abs(other.km - row.km) <= Math.max(2000, row.km * 0.05);
-    });
-  };
+  const relisted = (row: SaleSpeedObservation, retired: number): boolean =>
+    !!row.sellerId && (bySeller.get(`${row.sellerId}|${cohortKey(row)}`) ?? []).some(other => other !== row && isRelisting(row, other, retired));
   const out: Array<{ observation: SaleSpeedObservation; early: boolean }> = [];
   for (const row of rows) {
     const first = Date.parse(row.firstSeen);

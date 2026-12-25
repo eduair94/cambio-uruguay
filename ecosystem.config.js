@@ -1775,6 +1775,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // /avisos-vendidos-uruguay: los avisos que dejaron de ofrecerse en todos los directorios. Lee lo
+      // que guardaron las cosechas y currency-fb-photos/-sold (4,9 s medidos) y le pregunta a InfoCasas
+      // si los que dejamos de ver están dados de baja: hasta 240 por corrida, unos 9 minutos.
+      // Necesita APP_MONGO_URI. docs/app/AVISOS_VENDIDOS.md.
+      name: "currency-closed-listings",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_closed_listings.js",
+      cron_restart: "55 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Hourly recompute, but ONLY inside a CyberLunes/Black Friday window: `--event-only` checks
       // `classes/priceevents/calendar.ts`'s `activeEvent()` and exits 0 immediately — no database
       // connection at all — every hour of the year nothing is happening, and runs the same snapshot

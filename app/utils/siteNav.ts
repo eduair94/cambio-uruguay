@@ -4229,6 +4229,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/avisos-vendidos-uruguay',
+        labelKey: 'nav.avisosVendidos',
+        icon: 'mdi-archive-clock-outline',
+        priority: 0.6,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'avisos vendidos uruguay',
+          'a cuanto se vendio uruguay',
+          'autos vendidos uruguay',
+          'alquileres ya alquilados uruguay',
+          'publicaciones pausadas',
+          'aviso no disponible marketplace',
+        ],
+      },
+      {
         to: '/cambios-de-precio-uruguay',
         labelKey: 'nav.cambiosDePrecio',
         icon: 'mdi-swap-vertical',
