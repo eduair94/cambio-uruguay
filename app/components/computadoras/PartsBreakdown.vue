@@ -70,7 +70,7 @@
             <td class="num">
               <strong>{{ computerUsd(valuation.newTotalUsd) }}</strong>
             </td>
-            <td colspan="2"></td>
+            <td colspan="2" />
           </template>
           <td v-else colspan="3">
             Sin total.
@@ -89,11 +89,11 @@
             </span>
           </th>
           <template v-if="valuation.usedTotalUsd != null">
-            <td></td>
+            <td />
             <td class="num">
               <strong>{{ computerUsd(valuation.usedTotalUsd) }}</strong>
             </td>
-            <td></td>
+            <td />
           </template>
           <td v-else colspan="3">
             Sin total.

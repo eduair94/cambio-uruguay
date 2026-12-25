@@ -31,7 +31,7 @@ const FLEX_PARENT = /\b(?:cu-keep-together|cu-actions|d-flex|d-grid|d-inline-fle
  * how the PC and motorcycle sheets showed it until 2026-12-25, inside `.cu-keep-together`. */
 function cornersInFlex(source: string): string[] {
   const parents = source.matchAll(
-    /<\w+([^<>]*)>\s*(?:<!--(?:(?!-->)[\s\S])*-->\s*)?<ShareButtons\s+corner\b/g
+    /<\w([^<>]*)>\s*(?:<!--(?:(?!-->)[\s\S])*-->\s*)?<ShareButtons\s+corner\b/g
   )
   return [...parents].map(match => match[1]!).filter(attrs => FLEX_PARENT.test(attrs))
 }
