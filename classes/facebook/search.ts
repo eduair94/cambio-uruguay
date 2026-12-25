@@ -10,6 +10,7 @@
 import type { Browser } from "puppeteer-core";
 import { FacebookSessionError, connectFacebookBrowser, scrollFacebookList, sleep } from "./browser";
 import { marketplaceCardsFromText, type MarketplaceCard } from "./cards";
+import { recordFacebookDates } from "../fbphotos/dates";
 import { FACEBOOK_SESSION_PAUSE_HOURS, acquireFacebookSeat, pauseFacebookInstance, type FacebookSeat } from "./instances";
 import type { ReleaseFacebookProfile } from "./lock";
 
@@ -262,6 +263,9 @@ export async function readMarketplaceSearches(options: {
     release();
   }
   result.cards = [...cards.values()];
+  // Whatever the caller keeps, how long each advert has been up is recorded for every directory. A
+  // test that injects its own lock has no database to write to.
+  if (!options.lock) await recordFacebookDates(result.cards);
   if (result.skipped) {
     const skipped = `Facebook dejó de cargar las listas de categoría; ${result.skipped} salteadas`;
     result.note = result.note ? `${skipped}; ${result.note}` : skipped;

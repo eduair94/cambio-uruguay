@@ -46,6 +46,7 @@ import { PriceChangeSnapshotModel } from "../../classes/models/PriceChangeSnapsh
 import { SeoIndexAllowlistModel } from "../../classes/models/SeoIndexAllowlist";
 import { TransportSnapshotModel } from "../../classes/models/TransportSnapshot";
 import { ComputerCatalogModel } from "../../classes/models/ComputerCatalog";
+import { ComputerComparableModel } from "../../classes/models/ComputerComparable";
 import { ComputerMetaModel } from "../../classes/models/ComputerMeta";
 import { ComputerPartModel } from "../../classes/models/ComputerPart";
 import { ComputerPartOfferModel } from "../../classes/models/ComputerPartOffer";
@@ -473,6 +474,9 @@ describe("app-Mongo schema parity", () => {
     // 553 ofertas y la lista de componentes contestaba con error).
     expect(ComputerPartOfferModel.schema.get("minimize")).toBe(false);
     expect(appModel("ComputerPartOffer")).toContain("'computerpartoffers'");
+    expect(Object.keys(ComputerComparableModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerComparable")).sort());
+    expect(ComputerComparableModel.collection.name).toBe("computercomparables");
+    expect(appModel("ComputerComparable")).toContain("'computercomparables'");
     expect(Object.keys(ComputerMetaModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerMeta")).sort());
     expect(ComputerMetaModel.collection.name).toBe("computermetas");
     expect(appModel("ComputerMeta")).toContain("'computermetas'");

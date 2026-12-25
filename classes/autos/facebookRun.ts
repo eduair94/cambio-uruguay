@@ -7,6 +7,7 @@ import { FB_INTERIOR_LISTS, FB_MODEL_LISTS, FB_MOTO_QUERIES, FB_VEHICLE_LISTS, r
 import { loadFbCards, loadFbWanted, saveFbItemMisses, saveFbItems, upsertFbCards } from "./store";
 import type { CarSourceResult } from "./types";
 import { facebookItemState } from "../facebook/item";
+import { recordFacebookDates } from "../fbphotos/dates";
 import { availabilityFromCard, recordFacebookAvailability } from "../fbphotos/unavailable";
 
 const DAY = 86_400_000;
@@ -117,6 +118,8 @@ export async function runFacebook(options: {
     }
   }
   const cards = options.dryRun ? mergeFbCards([], read.cards, read.items, startedAt) : await loadFbCards(since);
+  // Every vehicle card of the last four days, not only today's: only the missing dates are written.
+  if (!options.dryRun) await recordFacebookDates(cards);
   for (const card of cards) {
     const live = card.item && card.item.isLive && !card.item.isSold ? card.item.readAt : null;
     const car = fbCardToCar(card, card.item, {

@@ -9,8 +9,14 @@ import type { FacebookItemView } from '../../utils/facebookItem'
 // (docs/app/FB_FOTOS.md).
 
 const findOne = vi.fn()
+/** `fbitemdates`: cuándo se publicó cada aviso. */
+const dates = vi.fn(async (): Promise<unknown[]> => [])
 vi.mock('mongoose', () => ({
-  default: { connection: { db: { collection: () => ({ findOne }) } } },
+  default: {
+    connection: {
+      db: { collection: () => ({ findOne, find: () => ({ toArray: dates }) }) },
+    },
+  },
 }))
 const { facebookItemForFicha } = await import('../../server/utils/facebookItem')
 
@@ -42,6 +48,21 @@ describe('facebookItemForFicha', () => {
     expect((await facebookItemForFicha(url('1111111')))?.status).toBe('pending')
   })
 
+  it('carries the publication day, also before the advert page is read, and never fails for it', async () => {
+    dates.mockResolvedValueOnce([{ id: '1111111', publishedAt: '2026-10-05T14:00:00.000Z' }])
+    findOne.mockResolvedValue(null)
+    expect(await facebookItemForFicha(url('1111111'))).toMatchObject({
+      status: 'pending',
+      publishedAt: '2026-10-05T14:00:00.000Z',
+    })
+    dates.mockRejectedValueOnce(new Error('operation exceeded time limit'))
+    findOne.mockResolvedValue(doc('1111111'))
+    expect(await facebookItemForFicha(url('1111111'))).toMatchObject({
+      status: 'ok',
+      publishedAt: null,
+    })
+  })
+
   it('does not touch the database for an advert of another portal', async () => {
     expect(await facebookItemForFicha('https://auto.mercadolibre.com.uy/MLU-1')).toBeNull()
     expect(await facebookItemForFicha(null)).toBeNull()
@@ -65,6 +86,7 @@ describe('useFacebookItem with what the page already received', () => {
     description: null,
     condition: null,
     brand: null,
+    publishedAt: null,
     readAt: null,
   })
   const use = async (id: string, served?: () => FacebookItemView | null | undefined) => {
@@ -110,7 +132,8 @@ describe('useFacebookItem with what the page already received', () => {
     id.value = '7777777'
     served.value = view('pending')
     await vue.nextTick()
-    expect(item.value).toBeNull()
+    // Never the previous advert's: nothing yet, or its own «pending» view with the publication day.
+    expect(item.value?.status ?? 'pending').toBe('pending')
     expect(request).toHaveBeenCalledWith('/api/facebook/aviso/7777777', { retry: 0 })
   })
 })

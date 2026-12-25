@@ -129,11 +129,11 @@ describe("la valuación", () => {
 
   it("sin total de piezas, una PC se compara contra las iguales del directorio", () => {
     const sparse = desktop("Pc Gamer I5 9400f Gtx 1050ti");
-    const valuation = valueListing({ specs: sparse, priceUsd: 270, table: full, comparables: { label: "PCs con i5-9400F y GTX 1050 Ti", medianUsd: 300, n: 5, basis: "cpu+gpu" }, sameNew: null, currencyInferred: false })!;
+    const valuation = valueListing({ specs: sparse, priceUsd: 270, table: full, comparables: { id: "x", label: "PCs con i5-9400F y GTX 1050 Ti", medianUsd: 300, n: 5, basis: "cpu+gpu" }, sameNew: null, currencyInferred: false })!;
     expect(valuation.newTotalUsd).toBeNull();
     expect(valuation).toMatchObject({ reference: "comparables", ratio: 0.9, verdict: "parejo" });
     // Con menos de 4 iguales no hay contra qué comparar.
-    expect(valueListing({ specs: sparse, priceUsd: 270, table: full, comparables: { label: "x", medianUsd: 300, n: 3, basis: "cpu" }, sameNew: null, currencyInferred: false })!.verdict).toBeNull();
+    expect(valueListing({ specs: sparse, priceUsd: 270, table: full, comparables: { id: "x", label: "x", medianUsd: 300, n: 3, basis: "cpu" }, sameNew: null, currencyInferred: false })!.verdict).toBeNull();
   });
 
   it("tramos del veredicto: 60 %, 90 %, 110 %", () => {
@@ -142,7 +142,7 @@ describe("la valuación", () => {
 
   it("una notebook se compara contra sus iguales, no se arma", () => {
     const notebook = readComputerSpecs({ title: "Lenovo Thinkpad T490 - Core I5 / 16gb Ram / 256gb Ssd", mlCategory: "MLU1652" });
-    const valuation = valueListing({ specs: notebook, priceUsd: 320, table: full, comparables: { label: "x", medianUsd: 400, n: 6, basis: "model" }, sameNew: null, currencyInferred: false })!;
+    const valuation = valueListing({ specs: notebook, priceUsd: 320, table: full, comparables: { id: "x", label: "x", medianUsd: 400, n: 6, basis: "model" }, sameNew: null, currencyInferred: false })!;
     expect(valuation).toMatchObject({ parts: [], reference: "comparables", verdict: "por-debajo", ratio: 0.8 });
   });
 });

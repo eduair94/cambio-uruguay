@@ -108,6 +108,11 @@ export interface FacebookItemView {
   description: string | null
   condition: string | null
   brand: string | null
+  /**
+   * Cuándo se publicó en Marketplace. Sale de la tarjeta de búsqueda, no de la ficha, así que un aviso
+   * pendiente o que ya no está también puede tenerla.
+   */
+  publishedAt: string | null
   readAt: string | null
 }
 
@@ -135,7 +140,8 @@ export function facebookUnavailableState(doc: Record<string, unknown>): Facebook
  * job (ids de B2, fallas, pedidos) sale del servidor.
  */
 export function publicFacebookItem(
-  doc: Record<string, unknown> | null | undefined
+  doc: Record<string, unknown> | null | undefined,
+  publishedAt: string | null = null
 ): FacebookItemView {
   const empty: FacebookItemView = {
     status: 'pending',
@@ -144,6 +150,7 @@ export function publicFacebookItem(
     description: null,
     condition: null,
     brand: null,
+    publishedAt,
     readAt: null,
   }
   if (!doc) return empty
@@ -166,6 +173,7 @@ export function publicFacebookItem(
     description: text(doc.description, 2_000),
     condition: text(doc.conditionLabel, 80),
     brand: text(doc.brand, 80),
+    publishedAt,
     readAt: String(doc.readAt),
   }
 }
@@ -234,21 +242,28 @@ const sameLabel = (a: string, b: string) => a.localeCompare(b, 'es', { sensitivi
 /**
  * Los datos de la tarjeta con lo que dice la ficha: el estado de Facebook («Usado - Como nuevo»)
  * dice más que el «Usado» de la tarjeta, así que lo reemplaza; la marca sólo se suma si faltaba.
+ * `published` es la antigüedad ya escrita (utils/publishedAgo.ts): no depende de que la ficha esté
+ * leída, y va última para no correr los datos que ya se estaban leyendo.
  */
 export function withFacebookFacts(
   facts: readonly QuickViewFact[],
   item: FacebookItemView | null,
-  labels: { condition: string; brand: string }
+  labels: { condition: string; brand: string; published: string },
+  published: string | null = null
 ): readonly QuickViewFact[] {
-  if (!item || item.status !== 'ok' || (!item.condition && !item.brand)) return facts
+  const condition = item?.status === 'ok' ? item.condition : null
+  const brand = item?.status === 'ok' ? item.brand : null
+  if (!condition && !brand && !published) return facts
   const out = facts.map(fact =>
-    item.condition && sameLabel(fact.label, labels.condition)
-      ? { label: fact.label, value: item.condition }
+    condition && sameLabel(fact.label, labels.condition)
+      ? { label: fact.label, value: condition }
       : fact
   )
-  if (item.condition && !out.some(fact => sameLabel(fact.label, labels.condition)))
-    out.push({ label: labels.condition, value: item.condition })
-  if (item.brand && !out.some(fact => sameLabel(fact.label, labels.brand)))
-    out.push({ label: labels.brand, value: item.brand })
+  const add = (label: string, value: string | null) => {
+    if (value && !out.some(fact => sameLabel(fact.label, label))) out.push({ label, value })
+  }
+  add(labels.condition, condition)
+  add(labels.brand, brand)
+  add(labels.published, published)
   return out
 }

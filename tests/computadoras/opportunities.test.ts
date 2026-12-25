@@ -51,7 +51,7 @@ const base: OpportunityInput = {
   detailRead: false,
   ageDays: 0,
   valuation: null,
-  comparables: { label: "MacBook Air con Apple M2", medianUsd: 1000, n: 8, basis: "line", strict: true },
+  comparables: { id: "x", label: "MacBook Air con Apple M2", medianUsd: 1000, n: 8, basis: "line", strict: true },
 };
 
 describe("qué es una oportunidad", () => {
@@ -77,7 +77,7 @@ describe("qué es una oportunidad", () => {
   });
 
   it("una PC se compara contra sus piezas con precio usado REAL, sin las supuestas", () => {
-    const part = (role: Valuation["parts"][number]["role"], usedUsd: number, extra: Partial<Valuation["parts"][number]> = {}): Valuation["parts"][number] => ({ role, label: role, slug: `${role}:x`, estimated: false, newUsd: usedUsd * 2, usedUsd, newN: 5, usedN: 4, usedFromNew: false, ...extra });
+    const part = (role: Valuation["parts"][number]["role"], usedUsd: number, extra: Partial<Valuation["parts"][number]> = {}): Valuation["parts"][number] => ({ role, label: role, slug: `${role}:x`, estimated: false, newUsd: usedUsd * 2, usedUsd, newN: 5, usedN: 4, usedFromNew: false, usedSlug: null, ...extra });
     const valuation: Valuation = {
       parts: [part("cpu", 80), part("gpu", 100), part("ram", 50), part("storage", 30), part("motherboard", 70, { estimated: true, usedFromNew: true }), part("psu", 50, { estimated: true, usedFromNew: true }), part("case", 40, { estimated: true, usedFromNew: true })],
       newTotalUsd: 840,

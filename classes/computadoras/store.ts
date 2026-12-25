@@ -1,12 +1,13 @@
 // La APP DB del directorio de computadoras: lo crudo (privado), las fichas de Facebook (privadas), el
 // catálogo, la tabla de piezas y la corrida (públicos).
 import { ComputerCatalogModel } from "../models/ComputerCatalog";
+import { ComputerComparableModel } from "../models/ComputerComparable";
 import { ComputerFbDetailModel } from "../models/ComputerFbDetail";
 import { ComputerListingModel } from "../models/ComputerListing";
 import { ComputerMetaModel } from "../models/ComputerMeta";
 import { ComputerPartModel } from "../models/ComputerPart";
 import { ComputerPartOfferModel } from "../models/ComputerPartOffer";
-import { COMPUTER_META_ID, type ComputerCatalogRow, type ComputerMeta, type FacebookComputerDetail, type PartOffer, type PartRow, type RawComputerListing } from "./types";
+import { COMPUTER_META_ID, type ComparableGroup, type ComputerCatalogRow, type ComputerMeta, type FacebookComputerDetail, type PartOffer, type PartRow, type RawComputerListing } from "./types";
 
 const CHUNK = 500;
 
@@ -82,10 +83,16 @@ export async function countPublished(): Promise<number> {
   return ComputerCatalogModel.countDocuments({});
 }
 
-/** Publica catálogo, piezas y corrida; lo que ya no está en la corrida sale de las dos colecciones. */
-export async function publish(rows: readonly ComputerCatalogRow[], parts: readonly PartRow[], meta: ComputerMeta): Promise<void> {
+/**
+ * Publica catálogo, piezas, comparables y corrida; lo que ya no está en la corrida sale de cada
+ * colección. Los comparables nuevos entran antes que las filas que los nombran y los viejos salen
+ * después, para que ningún aviso publicado apunte a una lista que no está.
+ */
+export async function publish(rows: readonly ComputerCatalogRow[], parts: readonly PartRow[], comparables: readonly ComparableGroup[], meta: ComputerMeta): Promise<void> {
+  await chunked(comparables, (slice) => ComputerComparableModel.bulkWrite(slice.map((group) => ({ replaceOne: { filter: { id: group.id }, replacement: group, upsert: true } })), { ordered: false }));
   await chunked(rows, (slice) => ComputerCatalogModel.bulkWrite(slice.map((row) => ({ replaceOne: { filter: { slug: row.slug }, replacement: row, upsert: true } })), { ordered: false }));
   await ComputerCatalogModel.deleteMany({ slug: { $nin: rows.map((row) => row.slug) } });
+  await ComputerComparableModel.deleteMany({ id: { $nin: comparables.map((group) => group.id) } });
   await chunked(parts, (slice) => ComputerPartModel.bulkWrite(slice.map((row) => ({ replaceOne: { filter: { slug: row.slug }, replacement: row, upsert: true } })), { ordered: false }));
   await ComputerPartModel.deleteMany({ slug: { $nin: parts.map((row) => row.slug) } });
   await saveMeta(COMPUTER_META_ID, meta, meta.generatedAt);

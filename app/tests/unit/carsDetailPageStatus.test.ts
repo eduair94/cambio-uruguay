@@ -22,6 +22,7 @@ import * as carsRisk from '../../utils/carsRisk'
 import * as carsSpecs from '../../utils/carsSpecs'
 import * as vehicleCosts from '../../utils/vehicleCosts'
 import * as facebookItem from '../../utils/facebookItem'
+import { publishedDay } from '../../utils/publishedAgo'
 import type { FacebookItemView } from '../../utils/facebookItem'
 import type { PublicCarListing } from '../../utils/carsPublic'
 
@@ -152,6 +153,8 @@ async function setupPage(scenario: Scenario) {
       _active: () => boolean,
       served: () => FacebookItemView | null | undefined
     ) => vue.computed(() => served() ?? null),
+    usePublishedText: (at: () => string | null | undefined) =>
+      vue.computed(() => publishedDay(at())),
     $fetch: fetchAdvert,
     // Lo mismo que hace `useAsyncData` de Nuxt con un handler que tira: el error queda en
     // `error.value`, nunca sale de setup (nuxt/dist/app/composables/asyncData.js).
@@ -268,8 +271,14 @@ describe('autos advert page status (SSR setup executed as written)', () => {
         description: null,
         condition: null,
         brand: null,
+        publishedAt: '2026-10-05T14:00:00.000Z',
         readAt: '2026-12-09T12:00:00.000Z',
       },
+    })
+    // Y cuándo se publicó, que la tarjeta de los demás portales no dice.
+    expect(bindings.specFacts.value.at(-1)).toMatchObject({
+      label: 'Publicado',
+      value: expect.stringMatching(/^5 oct\.? 2026$/),
     })
     expect(bindings.gallery.value).toEqual(copied.map(photo => photo.url))
     expect(bindings.gallery.value[bindings.photo.value]).toBe(copied[0]!.url)

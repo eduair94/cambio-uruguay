@@ -17,6 +17,7 @@ import {
   computerValuationLines,
   computerVerdictLabel,
 } from '~/utils/computadoras'
+import { computerComparablesSource } from '~/utils/computerComparables'
 import type { ComputerPublicListing } from '~/utils/computadorasPublic'
 import {
   cardPriceOf,
@@ -49,6 +50,7 @@ export function computerQuickView(
         .filter(Boolean)
         .join(' · ') || null,
     compare: deal ? `${deal.text} (${deal.tier}).` : computerVerdictLabel(computer),
+    comparables: computerComparablesSource(computer),
     notices: computerNotices(computer),
     facts: quickFacts([
       ['Tipo', COMPUTER_KIND_LABEL[computer.kind] ?? computer.kind],

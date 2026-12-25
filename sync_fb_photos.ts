@@ -32,6 +32,7 @@ import { FACEBOOK_SESSION_PAUSE_HOURS, pauseFacebookInstance, usableFacebookInst
 import { contactOf, facebookAdvertUrl } from "./classes/advertcontacts/extract";
 import { dropPendingFacebookItem, loadPendingFacebookItems, saveAdvertContacts } from "./classes/advertcontacts/store";
 import { B2Bucket, fbPhotosB2Config } from "./classes/media/b2";
+import { recordFacebookDates } from "./classes/fbphotos/dates";
 import { mirrorPhotos } from "./classes/fbphotos/photos";
 import { FB_PHOTOS_PAUSE_HOURS, ReadBreaker, listedLooksWhole, pausedUntil, pruneTargets, selectTargets, spreadPending } from "./classes/fbphotos/queue";
 import {
@@ -140,6 +141,7 @@ async function main(): Promise<void> {
     // state existed reads as paused (effectiveState), so a re-read that confirms paused does not mark
     // again; an item never read before was live for the directories.
     const moved = await saveRead(id, update, now);
+    await recordFacebookDates([item]);
     if (update.state && moved && update.state !== moved.before) {
       const mark = update.state === "live" ? null : { state: update.state, since: moved.since };
       if (mark) summary.becameUnavailable[mark.state]++;

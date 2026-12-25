@@ -81,6 +81,7 @@ import {
 } from '~/utils/cars'
 import type { CarCostPreference } from '~/utils/carOwnership'
 import { formatCarSize } from '~/utils/carSize'
+import { carComparablesSource } from '~/utils/carComparables'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { CAR_RISK_GUIDE } from '~/utils/carsRisk'
 import { slugifyText } from '~/utils/longform'
@@ -192,6 +193,7 @@ function model(car: PublicCarListing): QuickViewModel {
     cardPrice: cardPriceOf(car),
     priceNote: priceNote(car),
     compare: compare(car),
+    comparables: carComparablesSource(car),
     notices: notices(car),
     facts: quickFacts([
       ['Año', carYearText(car)],

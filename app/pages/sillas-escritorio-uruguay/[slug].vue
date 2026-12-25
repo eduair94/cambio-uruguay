@@ -187,6 +187,9 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
                   <span v-if="offer.freeShipping" class="offer-meta">{{
                     t('chairDetail.freeShipping')
                   }}</span>
+                  <span v-if="offer.publishedAt" class="offer-meta">
+                    Publicado <PublishedText :at="offer.publishedAt" />
+                  </span>
                 </td>
                 <td :data-label="t('chairDetail.condition')">
                   {{ t(`chairDetail.conditionValue.${offer.condition}`) }}

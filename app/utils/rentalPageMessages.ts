@@ -157,6 +157,7 @@ export const rentalPageMessages = {
     shareNoTotal: '{rent} + {expenses} de gastos comunes por mes',
     provenanceTitle: 'Origen y vigencia de la información',
     firstIndexed: 'Primera vez en nuestro índice: {date}',
+    published: 'Publicado',
     publishedDate: 'Fecha publicada por el portal: {date}',
     freshnessHint:
       'La última lectura confirma que vimos el aviso, no que siga disponible. La agrupación de portales es automática; confirmá que describan la misma unidad.',
@@ -349,6 +350,7 @@ export const rentalPageMessages = {
     shareNoTotal: '{rent} + {expenses} common expenses a month',
     provenanceTitle: 'Sources and freshness',
     firstIndexed: 'First seen in our index: {date}',
+    published: 'Posted',
     publishedDate: 'Publication date reported by the portal: {date}',
     freshnessHint:
       'The last reading confirms we saw the advert, not that the property is still available. Portal adverts are grouped automatically; confirm they describe the same unit.',
@@ -541,6 +543,7 @@ export const rentalPageMessages = {
     shareNoTotal: '{rent} + {expenses} de condomínio por mês',
     provenanceTitle: 'Origem e atualização das informações',
     firstIndexed: 'Primeira vez no nosso índice: {date}',
+    published: 'Publicado',
     publishedDate: 'Data de publicação informada pelo portal: {date}',
     freshnessHint:
       'A última leitura confirma que vimos o anúncio, não que o imóvel continue disponível. O agrupamento dos portais é automático; confirme que descrevem a mesma unidade.',

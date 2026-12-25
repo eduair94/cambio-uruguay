@@ -338,6 +338,8 @@
             class="quick-view__compare"
           >
             {{ compare }}
+            <!-- Los avisos de los que sale esa mediana, sin salir de la vista. -->
+            <div v-if="comparables"><DirectoryComparablesButton :source="comparables" /></div>
           </VAlert>
           <!-- Bajo el precio, que es lo que se sigue, y no en el pie: el pie del celular es una barra
                de cuatro botones iguales y un quinto la rompía. Sólo en un aviso de Facebook que
@@ -512,6 +514,8 @@ import type { ComponentPublicInstance } from 'vue'
 import { useDisplay } from 'vuetify'
 import type { QuickViewFact, QuickViewNotice } from '~/utils/directoryQuickView'
 import { facebookGallery, facebookItemIdFromUrl, withFacebookFacts } from '~/utils/facebookItem'
+import { publishedText } from '~/utils/publishedAgo'
+import type { ComparablesSource } from '~/utils/listingComparables'
 import { sellerTextFindings, type CardPrice } from '~/utils/sellerText'
 import { slugifyText } from '~/utils/longform'
 
@@ -526,6 +530,8 @@ const props = withDefaults(
     priceNote?: string | null
     /** Una línea contra autos iguales; sólo cuando hay con qué comparar. */
     compare?: string | null
+    /** Los avisos con los que compara esa línea; sin valor, la línea va sola. */
+    comparables?: ComparablesSource | null
     notices?: readonly QuickViewNotice[]
     facts: readonly QuickViewFact[]
     /** La ficha propia; null en un catálogo que sólo enlaza al aviso original. */
@@ -599,6 +605,7 @@ const props = withDefaults(
     cardPrice: null,
     priceNote: null,
     compare: null,
+    comparables: null,
     notices: () => [],
     detailTo: null,
     externalHref: null,
@@ -662,7 +669,12 @@ const galleryCredits = computed(() =>
     : gallery.value.map(() => props.credits[0])
 )
 const shownFacts = computed(() =>
-  withFacebookFacts(props.facts, facebook.value, { condition: t('condition'), brand: t('brand') })
+  withFacebookFacts(
+    props.facts,
+    facebook.value,
+    { condition: t('condition'), brand: t('brand'), published: t('published') },
+    publishedText(facebook.value?.publishedAt, locale.value)
+  )
 )
 // Lo que el texto del vendedor dice y la tarjeta no (utils/sellerText.ts): se cita, nunca se
 // concluye. «VENDIDO» en el texto calla si Facebook ya lo marcó vendido: sería decirlo dos veces.
@@ -801,6 +813,7 @@ const { t, locale } = useI18n({
       },
       condition: 'Estado',
       brand: 'Marca',
+      published: 'Publicado',
     },
     en: {
       close: 'Close',
@@ -861,6 +874,7 @@ const { t, locale } = useI18n({
       },
       condition: 'Condition',
       brand: 'Brand',
+      published: 'Posted',
     },
     pt: {
       close: 'Fechar',
@@ -920,6 +934,7 @@ const { t, locale } = useI18n({
       },
       condition: 'Estado',
       brand: 'Marca',
+      published: 'Publicado',
     },
   },
 })

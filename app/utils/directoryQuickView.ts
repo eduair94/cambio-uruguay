@@ -1,3 +1,4 @@
+import type { ComparablesSource } from '~/utils/listingComparables'
 import type { CardPrice } from '~/utils/sellerText'
 
 /** Lo que muestra la vista rápida de un aviso (components/directory/QuickView.vue). */
@@ -30,6 +31,8 @@ export interface QuickViewModel {
   priceNote?: string | null
   compare?: string | null
   compareIcon?: string
+  /** Los avisos con los que compara la línea de arriba, para verlos desde ella. */
+  comparables?: ComparablesSource | null
   notices?: readonly QuickViewNotice[]
   facts: readonly QuickViewFact[]
   /** La ficha propia; sin ella (un catálogo que sólo enlaza al origen) manda el aviso original. */

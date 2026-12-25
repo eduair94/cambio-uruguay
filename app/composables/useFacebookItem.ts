@@ -5,17 +5,19 @@ import { facebookItemIdFromUrl, type FacebookItemView } from '~/utils/facebookIt
  * vendedor, estado, marca: docs/app/FB_FOTOS.md), leído una vez por aviso y por pestaña.
  *
  * Sólo el navegador escribe en este caché: el servidor pinta la lista con lo de la tarjeta, así que
- * nada de un visitante pasa a otro. Un aviso todavía no leído («pending») no se recuerda: al volver
- * a abrirlo más tarde se pregunta de nuevo, porque el pedido mismo lo puso primero en la cola.
+ * nada de un visitante pasa a otro. De un aviso todavía no leído («pending») queda su fecha de
+ * publicación, pero al volver a abrirlo se pregunta de nuevo: el pedido mismo lo puso primero en la
+ * cola.
  */
 const items = shallowReactive(new Map<string, FacebookItemView>())
 const inflight = new Map<string, Promise<void>>()
 
 function load(id: string): void {
-  if (items.has(id) || inflight.has(id)) return
+  const known = items.get(id)
+  if ((known && known.status !== 'pending') || inflight.has(id)) return
   const request = $fetch<FacebookItemView>(`/api/facebook/aviso/${id}`, { retry: 0 })
     .then(view => {
-      if (view?.status === 'ok' || view?.status === 'gone') items.set(id, view)
+      if (view?.status) items.set(id, view)
     })
     // Sin respuesta, la vista rápida sigue con lo de la tarjeta.
     .catch(() => undefined)

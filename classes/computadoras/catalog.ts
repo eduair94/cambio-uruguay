@@ -7,6 +7,7 @@
 import { canonicalDepartment } from "../rentals/normalize";
 import { INFER_MAX_AMOUNT, readCurrency } from "../facebook/currency";
 import { publicTitle } from "../publicText";
+import { comparableGroup } from "./comparables";
 import { gpuModelSlug } from "./gpu";
 import { capBySeller, opportunityOf } from "./opportunity";
 import { cpuLacksGraphics, partIdentityOf, partsOf } from "./parts";
@@ -14,7 +15,7 @@ import { performanceOf } from "./performance";
 import { photoSpecsOf } from "./photos/evidence";
 import { readComputerSpecs, specCount } from "./specs";
 import { median, norm, quantile, round } from "./text";
-import { isMachineKind, type Comparables, type ComputerCatalogRow, type ComputerPhotoRead, type ComputerSpecs, type FacebookComputerDetail, type PartObservation, type PartRow, type RawComputerListing, type Valuation } from "./types";
+import { isMachineKind, type ComparableGroup, type ComparableListing, type Comparables, type ComputerCatalogRow, type ComputerPhotoRead, type ComputerSpecs, type FacebookComputerDetail, type PartObservation, type PartRow, type RawComputerListing, type Valuation } from "./types";
 import { valueListing, valuePart } from "./valuation";
 
 export interface ReadListing {
@@ -83,7 +84,7 @@ export function usedPartObservations(read: readonly ReadListing[], usdUyu: numbe
     const priceUsd = cardUsd(raw, usdUyu);
     if (!(priceUsd >= 5)) continue;
     for (const identity of partIdentityOf(specs, raw.title)) {
-      out.push({ ...identity, condition: "used", priceUsd, sellerId: raw.sellerId ?? raw.slug, title: raw.title, url: raw.url, image: raw.image });
+      out.push({ ...identity, condition: "used", priceUsd, sellerId: raw.sellerId ?? raw.slug, title: raw.title, url: raw.url, image: raw.image, listing: comparableListing(raw, priceUsd) });
     }
   }
   return out;
@@ -108,6 +109,25 @@ export function locationOf(raw: RawComputerListing): { department: string | null
   const city = parts[0]!;
   const department = (parts.length >= 2 ? canonicalDepartment(parts[1]!) : "") || canonicalDepartment(city) || CITY_DEPARTMENT[norm(city)] || null;
   return { department, city };
+}
+
+/** El título que se publica: el de Marketplace, sin el teléfono que el vendedor haya escrito. */
+const publicTitleOf = (raw: RawComputerListing): string => (raw.source === "facebook" ? publicTitle(raw.title) : raw.title).slice(0, 200);
+
+/** Un aviso como lo muestra la lista de comparables. `raw.currency` ya es la que se leyó. */
+function comparableListing(raw: RawComputerListing, priceUsd: number): ComparableListing {
+  return {
+    slug: raw.slug,
+    source: raw.source,
+    title: publicTitleOf(raw),
+    url: raw.url,
+    image: raw.image,
+    price: raw.price,
+    currency: raw.currency,
+    priceUsd,
+    ...locationOf(raw),
+    lastSeen: raw.lastSeen,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -206,24 +226,25 @@ function cohortKeys(specs: ComputerSpecs): Cohort[] {
   return keys;
 }
 
-type FoundComparables = Comparables & { strict: boolean };
+type FoundComparables = Comparables & { strict: boolean; sample: readonly Priced[] };
 
-function comparablesFor(specs: ComputerSpecs, pool: ReadonlyMap<string, number[]>): FoundComparables | null {
+function comparablesFor(specs: ComputerSpecs, pool: ReadonlyMap<string, readonly Priced[]>): FoundComparables | null {
   for (const cohort of cohortKeys(specs)) {
-    const prices = pool.get(cohort.key) ?? [];
-    if (prices.length >= 4) return { label: cohort.label, medianUsd: round(median(prices)), n: prices.length, basis: cohort.basis, strict: cohort.strict };
+    const sample = pool.get(cohort.key) ?? [];
+    if (sample.length >= 4) return { id: cohort.key, label: cohort.label, medianUsd: round(median(sample.map(({ priceUsd }) => priceUsd))), n: sample.length, basis: cohort.basis, strict: cohort.strict, sample };
   }
   return null;
 }
 
-function poolOf(priced: readonly Priced[]): Map<string, number[]> {
-  const pool = new Map<string, number[]>();
-  for (const { item, priceUsd, inferred, ambiguous, impossible } of priced) {
+function poolOf(priced: readonly Priced[]): Map<string, Priced[]> {
+  const pool = new Map<string, Priced[]>();
+  for (const entry of priced) {
+    const { item, inferred, ambiguous, impossible } = entry;
     // Un precio que no se publica por no saberse qué es tampoco es un comparable de nadie.
     if (inferred || ambiguous || impossible || item.specs.faults.length || !isMachineKind(item.specs.kind)) continue;
     for (const cohort of cohortKeys(item.specs)) {
       const list = pool.get(cohort.key) ?? [];
-      list.push(priceUsd);
+      list.push(entry);
       pool.set(cohort.key, list);
     }
   }
@@ -299,6 +320,8 @@ export interface CatalogInput {
   day?: string;
   /** Lo que la corrida no publicó y por qué (lo llena `buildComputerCatalog`). */
   stats?: { heldForDetail: number; impossiblePrice?: number };
+  /** Los avisos detrás de cada mediana de iguales, por su id (los junta `buildComputerCatalog`). */
+  cohorts?: Map<string, ComparableGroup>;
 }
 
 /**
@@ -457,6 +480,9 @@ export function buildComputerCatalog(input: CatalogInput): ComputerCatalogRow[] 
       // Una pieza USADA al doble de la misma nueva («RTX 5080 — $ 186.497») tampoco es un precio.
       if (used?.newUsd && used.newN >= 3 && priceUsd > used.newUsd * 2) continue;
     }
+    if (comparables && input.cohorts && !input.cohorts.has(comparables.id)) {
+      input.cohorts.set(comparables.id, comparableGroup(comparables.id, comparables.label, comparables.sample.map((peer) => comparableListing(peer.item.raw, peer.priceUsd))));
+    }
     const { department, city } = locationOf(raw);
     const storageGb = specs.storage.length ? specs.storage.reduce((total, drive) => total + drive.gb, 0) : null;
     const known = specs.storage.filter((drive) => drive.type !== "unknown");
@@ -465,7 +491,7 @@ export function buildComputerCatalog(input: CatalogInput): ComputerCatalogRow[] 
       slug: raw.slug,
       source: raw.source,
       url: raw.url,
-      title: (raw.source === "facebook" ? publicTitle(raw.title) : raw.title).slice(0, 200),
+      title: publicTitleOf(raw),
       image: raw.image,
       kind,
       kindGroup: machine ? "computer" : "part",
@@ -499,8 +525,8 @@ export function buildComputerCatalog(input: CatalogInput): ComputerCatalogRow[] 
       detailRead: !!detail?.found,
       specCount: specCount(specs),
       valuation,
-      // `strict` es de este módulo: la fila pública lleva sólo lo que declara el contrato.
-      comparables: comparables ? { label: comparables.label, medianUsd: comparables.medianUsd, n: comparables.n, basis: comparables.basis } : null,
+      // `strict` y `sample` son de este módulo: la fila pública lleva sólo lo que declara el contrato.
+      comparables: comparables ? { id: comparables.id, label: comparables.label, medianUsd: comparables.medianUsd, n: comparables.n, basis: comparables.basis } : null,
       line: specs.line ?? null,
       lineLabel: specs.lineLabel ?? null,
       model: specs.model ?? null,

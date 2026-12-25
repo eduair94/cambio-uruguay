@@ -247,7 +247,7 @@ describe("del aviso a la fila pública", () => {
   });
 
   it("una oportunidad que depende de una foto nunca es sólida", () => {
-    const part = (label: string, usedUsd: number) => ({ role: "cpu", slug: label, label, newUsd: usedUsd * 2, newN: 5, usedUsd, usedN: 5, usedFromNew: false, estimated: false });
+    const part = (label: string, usedUsd: number) => ({ role: "cpu", slug: label, label, newUsd: usedUsd * 2, newN: 5, usedUsd, usedN: 5, usedFromNew: false, usedSlug: label, estimated: false });
     const input: OpportunityInput = {
       kind: "desktop", source: "facebook", priceUsd: 300, currencyInferred: false, faults: [], detailRead: true, ageDays: 0, comparables: null,
       valuation: { parts: [part("cpu:i5-10400", 200), part("gpu:gtx-1650", 250)], usedTotalUsd: 450 } as unknown as Valuation,

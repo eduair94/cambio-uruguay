@@ -618,17 +618,19 @@ const hasOwnership = computed(() => {
 })
 /** La tira bajo el título y la grilla de datos: lo mismo que la vista rápida, sin repetirse. */
 const keyFacts = computed(() => (car.value ? carKeyFacts(car.value) : []))
-const specFacts = computed(() =>
-  car.value
-    ? carSpecFacts(car.value, {
-        economyUnit: economyUnit.value,
-        electricRange:
-          car.value.fuel === 'electrico' && data.value?.care?.electric
-            ? carElectricText(data.value.care.electric)
-            : null,
-      })
-    : []
-)
+// Sólo Facebook dice cuándo se publicó el aviso, y se sabe aunque su ficha todavía no se haya leído.
+const published = usePublishedText(() => (facebook.value ?? data.value?.facebook)?.publishedAt)
+const specFacts = computed(() => {
+  if (!car.value) return []
+  const facts = carSpecFacts(car.value, {
+    economyUnit: economyUnit.value,
+    electricRange:
+      car.value.fuel === 'electrico' && data.value?.care?.electric
+        ? carElectricText(data.value.care.electric)
+        : null,
+  })
+  return published.value ? [...facts, { label: 'Publicado', value: published.value }] : facts
+})
 const specEstimated = computed(() => carSpecFactsEstimated(specFacts.value))
 /** El veredicto en una línea junto al precio; el análisis entero sigue en «¿Vale lo que piden?». */
 // Las alternativas que arma el análisis, y los parecidos sin repetir los que ya están ahí.

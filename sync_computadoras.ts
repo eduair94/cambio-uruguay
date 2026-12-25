@@ -22,6 +22,7 @@ import { previousUsdUyu } from "./classes/autos/rateFallback";
 import { buildPartsAnalysis } from "./classes/computadoras/analysis";
 import { buildGrid } from "./classes/computadoras/builds";
 import { HOLD_MAX_UYU, buildComputerCatalog, notebookRefKey, readListings, usageOf, usedPartObservations } from "./classes/computadoras/catalog";
+import { buildComparableGroups } from "./classes/computadoras/comparables";
 import { withPricing } from "./classes/computadoras/offerPricing";
 import { hasFreshNewOffers, mergeOffers, offerInputFromMl, offerInputFromStore, readOffers, usedOffersFrom } from "./classes/computadoras/offers";
 import { buildPartTable } from "./classes/computadoras/parts";
@@ -34,10 +35,11 @@ import { harvestPartStores } from "./classes/computadoras/sources/stores";
 import { readComputerSpecs } from "./classes/computadoras/specs";
 import { countPublished, loadFacebookDetails, loadMeta, loadOpportunityCandidates, loadPartOffers, loadParts, loadRawListings, pruneRawListings, publish, publishPartOffers, saveFacebookDetails, saveMeta, saveRawListings } from "./classes/computadoras/store";
 import { median, round } from "./classes/computadoras/text";
-import { BUILD_GRID_ID, COMPUTER_FRESH_DAYS, COMPUTER_META_ID, PARTS_ANALYSIS_ID, isMachineKind, type BuildGrid, type ComputerCatalogRow, type ComputerMeta, type ComputerPhotoRead, type FacebookComputerDetail, type PartObservation, type PartOffer, type PartRow, type PartsAnalysis, type Preset, type NotebookReport, type RawComputerListing, type SourceRun, NOTEBOOK_REPORT_ID } from "./classes/computadoras/types";
+import { BUILD_GRID_ID, COMPUTER_FRESH_DAYS, COMPUTER_META_ID, PARTS_ANALYSIS_ID, isMachineKind, type BuildGrid, type ComparableGroup, type ComputerCatalogRow, type ComputerMeta, type ComputerPhotoRead, type FacebookComputerDetail, type PartObservation, type PartOffer, type PartRow, type PartsAnalysis, type Preset, type NotebookReport, type RawComputerListing, type SourceRun, NOTEBOOK_REPORT_ID } from "./classes/computadoras/types";
 import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
 import { FACEBOOK_SESSION_PAUSE_HOURS, acquireFacebookSeat, facebookAnySessionOk, pauseFacebookInstance } from "./classes/facebook/instances";
 import { facebookItemFromTexts, facebookItemState } from "./classes/facebook/item";
+import { recordFacebookDates } from "./classes/fbphotos/dates";
 import { dropUnavailableFacebook, loadFacebookUnavailable, recordFacebookAvailability } from "./classes/fbphotos/unavailable";
 import { readMarketplaceSearches } from "./classes/facebook/search";
 
@@ -247,6 +249,12 @@ async function main(): Promise<void> {
   const readDetails = await readFacebookDetails(targets, fast, db && !dryRun);
   for (const detail of readDetails) details.set(detail.id, detail);
   if (db && !dryRun) await saveFacebookDetails(readDetails);
+  // La ficha dice cuándo se publicó el aviso: queda en el registro común. Las guardadas de corridas
+  // anteriores sólo completan lo que falta.
+  if (!dryRun) {
+    await recordFacebookDates(readDetails);
+    await recordFacebookDates([...details.values()], { stored: true });
+  }
 
   // Lo que `currency-computadoras-photos` leyó en las fotos de los avisos. Si la colección no
   // contesta, la corrida sigue con el texto solo: un dato de menos no es una corrida de menos.
@@ -331,13 +339,13 @@ async function main(): Promise<void> {
   // Sold, reserved or paused on Facebook (classes/fbphotos/unavailable.ts): read once, after the
   // fichas of this run were recorded, so what they just saw already counts.
   const unavailable = db ? await loadFacebookUnavailable() : new Map<string, unknown>();
-  const { rows, parts, meta, presets, report, partOffers, builds, analysis } = assemble({ now, fast, offers, usdUyu, raws, details, photoReads, newObservations, newOk, notebookRefs, previousParts, sources, previousMeta, unavailable });
+  const { rows, parts, comparables, meta, presets, report, partOffers, builds, analysis } = assemble({ now, fast, offers, usdUyu, raws, details, photoReads, newObservations, newOk, notebookRefs, previousParts, sources, previousMeta, unavailable });
   console.log(`[computadoras] ${JSON.stringify(meta.counts)} · piezas con precio ${meta.partsPriced} · dólar ${meta.usdUyu}`);
   for (const preset of presets) console.log(`[computadoras] ${preset.label}: ${preset.totalUsd ? `US$ ${preset.totalUsd}` : `falta ${preset.missing.join(", ")}`}`);
 
   if (jsonOut) {
     mkdirSync(dirname(jsonOut), { recursive: true });
-    writeFileSync(jsonOut, JSON.stringify({ meta, items: rows, parts, notebookReport: report, partOffers, builds, analysis }, null, 1));
+    writeFileSync(jsonOut, JSON.stringify({ meta, items: rows, parts, comparables, notebookReport: report, partOffers, builds, analysis }, null, 1));
     console.log(`[computadoras] vista previa en ${jsonOut}`);
   }
   if (dryRun) process.exit(0);
@@ -350,7 +358,7 @@ async function main(): Promise<void> {
     await saveMeta(REFUSAL_ID, { reason, at: now.toISOString() }, now.toISOString());
     process.exit(1);
   }
-  await publish(rows, parts, meta);
+  await publish(rows, parts, comparables, meta);
   // El informe de notebooks sale del mismo catálogo; sin muestra (primeras corridas) se conserva el anterior.
   if (report) await saveMeta(NOTEBOOK_REPORT_ID, report, now.toISOString());
   // Sin ofertas nuevas (ni Mercado Libre ni las tiendas contestaron) no hay con qué armar: se espera.
@@ -397,7 +405,7 @@ interface AssembleInput extends Omit<Dump, "at" | "details" | "photoReads"> {
 }
 
 /** La tabla, el catálogo, las PCs tipo y la corrida, de lo leído. Sin red ni base. */
-export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; parts: PartRow[]; meta: ComputerMeta; presets: Preset[]; report: NotebookReport | null; partOffers: PartOffer[]; builds: BuildGrid; analysis: PartsAnalysis } {
+export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; parts: PartRow[]; comparables: ComparableGroup[]; meta: ComputerMeta; presets: Preset[]; report: NotebookReport | null; partOffers: PartOffer[]; builds: BuildGrid; analysis: PartsAnalysis } {
   const { now, usdUyu, sources, previousMeta } = input;
   const freshCut = daysBefore(now, COMPUTER_FRESH_DAYS);
   const readWindow = readListings(input.raws, input.details, input.photoReads);
@@ -416,7 +424,10 @@ export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; pa
   const table = new Map(parts.map((row) => [row.slug, row]));
   const notebookRefs = new Map(Object.entries(input.notebookRefs));
   const stats = { heldForDetail: 0, impossiblePrice: 0 };
-  const rows = buildComputerCatalog({ read: readFresh, table, notebookRefs, usdUyu, day: dayOf(now), stats });
+  const cohorts = new Map<string, ComparableGroup>();
+  const rows = buildComputerCatalog({ read: readFresh, table, notebookRefs, usdUyu, day: dayOf(now), stats, cohorts });
+  const comparables = buildComparableGroups({ rows, cohorts, usedObservations, table });
+  console.log(`[computadoras] comparables: ${comparables.length} grupos, ${comparables.reduce((total, group) => total + group.n, 0)} avisos`);
   console.log(`[computadoras] moneda: ${rows.filter((row) => row.currencyInferred).length} avisos con dólares deducidos, ${stats.impossiblePrice} sin publicar porque su precio no cierra en pesos ni en dólares`);
   const report = buildNotebookReport(rows, notebookRefs, now.toISOString());
   const presets = buildPresets(table);
@@ -452,13 +463,13 @@ export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; pa
     partsPriced: parts.filter((row) => row.new || row.used).length,
     presets,
   };
-  return { rows, parts, meta, presets, report, partOffers, builds, analysis };
+  return { rows, parts, comparables, meta, presets, report, partOffers, builds, analysis };
 }
 
 /** `--replay=<archivo>`: rearma la vista previa desde un `--dump`, sin leer ninguna fuente ni la base. */
 function replay(file: string, jsonOut: string | undefined): void {
   const dump = JSON.parse(readFileSync(file, "utf8")) as Dump;
-  const { rows, parts, meta, presets, report, partOffers, builds, analysis } = assemble({
+  const { rows, parts, comparables, meta, presets, report, partOffers, builds, analysis } = assemble({
     ...dump,
     now: new Date(dump.at),
     fast: false,
@@ -472,7 +483,7 @@ function replay(file: string, jsonOut: string | undefined): void {
   for (const preset of presets) console.log(`[computadoras] ${preset.label}: ${preset.totalUsd ? `US$ ${preset.totalUsd}` : `falta ${preset.missing.join(", ")}`}`);
   if (jsonOut) {
     mkdirSync(dirname(jsonOut), { recursive: true });
-    writeFileSync(jsonOut, JSON.stringify({ meta, items: rows, parts, notebookReport: report, partOffers, builds, analysis }, null, 1));
+    writeFileSync(jsonOut, JSON.stringify({ meta, items: rows, parts, comparables, notebookReport: report, partOffers, builds, analysis }, null, 1));
     console.log(`[computadoras] vista previa en ${jsonOut}`);
   }
 }

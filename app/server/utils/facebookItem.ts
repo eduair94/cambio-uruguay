@@ -11,6 +11,7 @@ import {
   publicFacebookItem,
   type FacebookItemView,
 } from '../../utils/facebookItem'
+import { facebookPublishedAt } from './facebookDates'
 
 /** En una ficha la lectura acompaña al aviso: pasado este tiempo, la página sale sin ella. */
 const FICHA_MAX_TIME_MS = 1_500
@@ -33,10 +34,16 @@ const PROJECTION = {
 
 export const facebookItemCollection = () => mongoose.connection.db?.collection('fbitemphotos')
 
-/** La vista pública de un aviso por id; «pending» si no se leyó. Tira si la base no contesta. */
+/**
+ * La vista pública de un aviso por id, con su fecha de publicación; «pending» si no se leyó (la fecha
+ * se sabe igual, por la tarjeta de búsqueda). Tira si la base no contesta.
+ */
 export async function readFacebookItem(id: string, maxTimeMS: number): Promise<FacebookItemView> {
-  const doc = await facebookItemCollection()?.findOne({ id }, { projection: PROJECTION, maxTimeMS })
-  return publicFacebookItem(doc)
+  const [doc, dates] = await Promise.all([
+    facebookItemCollection()?.findOne({ id }, { projection: PROJECTION, maxTimeMS }),
+    facebookPublishedAt([id]),
+  ])
+  return publicFacebookItem(doc, dates.get(id) ?? null)
 }
 
 /**

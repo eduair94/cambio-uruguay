@@ -128,6 +128,10 @@ ficha técnica, historia de precio, comparación, parecidas).
                 <th scope="row">Fuente</th>
                 <td>{{ moto.sourceName }}</td>
               </tr>
+              <tr v-if="publishedAt" data-testid="moto-published">
+                <th scope="row">Publicado</th>
+                <td><PublishedText :at="publishedAt" /></td>
+              </tr>
               <tr>
                 <th scope="row">Visto por primera vez</th>
                 <td>{{ motoLongDate(moto.firstSeen) }}</td>
@@ -324,6 +328,8 @@ const facebook = useFacebookItem(
   () => true,
   () => data.value?.facebook
 )
+/** Sólo Facebook lo dice, y se sabe aunque la ficha del aviso todavía no se haya leído. */
+const publishedAt = computed(() => (facebook.value ?? data.value?.facebook)?.publishedAt ?? null)
 const gallery = computed(() => {
   const own = moto.value?.pictures ?? []
   return facebookGallery(
