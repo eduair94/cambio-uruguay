@@ -3,6 +3,8 @@
 import { describe, expect, it } from "vitest";
 import { usedPartSamples } from "../../classes/computadoras/parts";
 import type { RawComputerListing } from "../../classes/computadoras/types";
+import { computerFilterMatches, computerMatch, computerNormalizeQuery } from "../../app/utils/computadoras";
+import { computerGroupDirectory } from "../../app/utils/computerComparables";
 import { assemble } from "../../sync_computadoras";
 
 let serial = 300000001;
@@ -10,9 +12,9 @@ const facebook = (title: string, price: number, over: Partial<RawComputerListing
   const id = String(serial++);
   return { slug: `fb-${id}`, source: "facebook", sourceId: id, url: `https://www.facebook.com/marketplace/item/${id}/`, title, price, currency: "UYU", image: null, location: "Montevideo, Uruguay", category: null, condition: null, officialStore: false, sellerId: null, firstSeen: "2026-12-20", lastSeen: "2026-12-24", ...over };
 };
-const ml = (title: string, price: number): RawComputerListing => {
+const ml = (title: string, price: number, category = "MLU1652"): RawComputerListing => {
   const id = `MLU${serial++}`;
-  return { slug: `ml-${id}`, source: "mercadolibre", sourceId: id, url: `https://articulo.mercadolibre.com.uy/${id}`, title, price, currency: "USD", image: null, location: null, category: "MLU1652", condition: "Usado", officialStore: false, sellerId: "ml:unknown", firstSeen: "2026-12-20", lastSeen: "2026-12-24" };
+  return { slug: `ml-${id}`, source: "mercadolibre", sourceId: id, url: `https://articulo.mercadolibre.com.uy/${id}`, title, price, currency: "USD", image: null, location: null, category, condition: "Usado", officialStore: false, sellerId: "ml:unknown", firstSeen: "2026-12-20", lastSeen: "2026-12-24" };
 };
 const run = (raws: RawComputerListing[]) =>
   assemble({ now: new Date("2026-12-24T12:00:00Z"), fast: false, usdUyu: 40, raws, details: new Map(), newObservations: [], newOk: false, notebookRefs: {}, previousParts: [], sources: [], previousMeta: null, unavailable: new Map() });
@@ -60,6 +62,40 @@ describe("los avisos detrás de la mediana de las máquinas iguales", () => {
 
   it("un grupo se guarda una vez, no una por fila", () => {
     expect(new Set(comparables.map((entry) => entry.id)).size).toBe(comparables.length);
+  });
+});
+
+// «Ver todos» (app/utils/computerComparables.ts): el directorio tiene que abrir los avisos del grupo y
+// ninguno más. Junto a cada forma de `cohortKeys` van avisos parecidos que quedan en otro grupo.
+describe("el directorio que abre «Ver todos» muestra la misma muestra", () => {
+  const four = (title: string, price: number, category?: string) => [0, 10, 20, 30].map((more) => ml(title, price + more, category));
+  const { rows, comparables } = run([
+    ...four("PC Ryzen 5 5600G 16GB RAM 480GB SSD", 300, "MLU1649"),
+    ...four("PC Gamer Ryzen 5 5600G GTX 1650 4GB 16GB RAM 480GB SSD", 450, "MLU1649"),
+    ...four("Notebook Dell Latitude i5-1145G7 16GB 512GB SSD", 400),
+    ...four("Notebook Dell Latitude i5-1145G7 8GB 256GB SSD", 330),
+    ...four("Macbook Air M1 2020 8gb Ram 256gb Ssd", 600),
+    ...four("Macbook Air 2020 256gb Ssd", 450),
+    ...four("Macbook Pro 2020 256gb Ssd", 550),
+    ...four("Notebook Lenovo ThinkPad T490 Core i5 256GB SSD", 300),
+    ...four("Notebook Lenovo ThinkPad T14 Core i5 256GB SSD", 420),
+    ...four("Notebook Acer Nitro 5 Core i5 512GB SSD", 520),
+    ...four("Notebook Acer Nitro V15 Core i5 512GB SSD", 640),
+    ...four("Notebook HP Core i5 8va generación 8GB RAM 256GB SSD", 280),
+    ...four("Notebook HP Core i5 11va generación 8GB RAM 256GB SSD", 380),
+  ]);
+  const machines = comparables.filter((group) => group.id.includes("|"));
+
+  it("hay un grupo de cada forma", () => {
+    const shapes = [/^desktop\|cpu:[^|]+\|gpu:/, /\|sin-dedicada$/, /^notebook\|cpu:[^|]+\|\d+$/, /\|macbook-air\|cpu:[^|]+\|\d+$/, /\|macbook-air\|\d{4}$/, /\|thinkpad\|T490\|core-i5$/, /\|core-i5-gen8\|8$/];
+    for (const shape of shapes) expect(machines.some((group) => shape.test(group.id)), String(shape)).toBe(true);
+  });
+
+  it.each(machines.map((group) => [group.id, group] as const))("%s", (id, group) => {
+    const directory = computerGroupDirectory(id);
+    const match = computerMatch(computerNormalizeQuery(directory!.query), "2026-12-24", 4);
+    const shown = rows.filter((row) => computerFilterMatches(match, row)).map((row) => row.slug);
+    expect(shown.sort()).toEqual(group.items.map((item) => item.slug).sort());
   });
 });
 

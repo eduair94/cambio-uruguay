@@ -38,7 +38,9 @@
         :key="chip.key"
         class="filter-chips__name"
         :translate="chip.verbatim ? 'no' : undefined"
-        >{{ chip.label }}</span
+        ><span v-for="part in chip.parts ?? [chip.label]" :key="part" class="filter-chips__part">{{
+          part
+        }}</span></span
       >
     </VBtn>
     <div :id="listId" class="filter-chips__list">
@@ -51,8 +53,17 @@
         :close-label="removeLabel(chip.label)"
         :translate="chip.verbatim ? 'no' : undefined"
         @click:close="emit('remove', chip)"
-        >{{ chip.label }}</VChip
       >
+        <!-- Un solo elemento: el contenido de la ficha es flex y se come los espacios del « · ». -->
+        <span
+          ><span
+            v-for="part in chip.parts ?? [chip.label]"
+            :key="part"
+            class="filter-chips__part"
+            >{{ part }}</span
+          ></span
+        >
+      </VChip>
       <VBtn variant="text" size="small" data-testid="active-filters-clear" @click="emit('clear')">{{
         clearLabel
       }}</VBtn>
@@ -60,7 +71,14 @@
   </div>
 </template>
 
-<script setup lang="ts" generic="Chip extends { key: string; label: string; verbatim?: boolean }">
+<!-- `parts`: los datos de un filtro que nombra varios, cada uno en su elemento para que se traduzca. -->
+<script
+  setup
+  lang="ts"
+  generic="
+    Chip extends { key: string; label: string; verbatim?: boolean; parts?: readonly string[] }
+  "
+>
 const props = withDefaults(
   defineProps<{
     chips: ReadonlyArray<Chip>
@@ -109,7 +127,8 @@ const folds = computed(() => props.chips.length > 1)
 .filter-chips__summary {
   display: none;
 }
-.filter-chips__name + .filter-chips__name::before {
+.filter-chips__name + .filter-chips__name::before,
+.filter-chips__part + .filter-chips__part::before {
   content: ' · ';
 }
 @media (max-width: 959px) {

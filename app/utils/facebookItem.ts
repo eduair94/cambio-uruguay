@@ -2,8 +2,8 @@
 // fotos (copiadas a fotos.cambio-uruguay.com, porque las de Facebook vencen a los ~4 días), lo que
 // escribió el vendedor, el estado y la marca. Lo lee el job `currency-fb-photos` de la ficha del
 // aviso (docs/app/FB_FOTOS.md); acá sólo se proyecta y se mezcla con lo de la tarjeta.
-import type { QuickViewFact } from '~/utils/directoryQuickView'
-import type { ListingMark } from '~/utils/listingMarks'
+import type { QuickViewFact } from './directoryQuickView'
+import type { ListingMark } from './listingMarks'
 
 /** Donde Cloudflare sirve el bucket de las fotos copiadas. */
 export const FB_PHOTOS_BASE = 'https://fotos.cambio-uruguay.com/'

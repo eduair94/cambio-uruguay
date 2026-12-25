@@ -3,6 +3,18 @@
   miran varios seguidos, y volver atrás cerraría la vista rápida desde la que se los abrió.
 -->
 <template>
+  <VBtn
+    v-if="all"
+    :href="localePath({ path: all.path, query: all.query })"
+    target="_blank"
+    rel="noopener nofollow"
+    variant="outlined"
+    append-icon="mdi-open-in-new"
+    class="text-none"
+    data-testid="comparables-all"
+  >
+    Ver todos en el directorio ({{ all.total }})
+  </VBtn>
   <ul class="comparables-list cu-list-reset">
     <li v-for="item in items" :key="item.id" class="comparables-list__item">
       <div class="comparables-list__photo">
@@ -43,10 +55,14 @@
 
 <script setup lang="ts">
 import { formatUSD, formatUYU } from '~/utils/format'
-import type { ComparableAdvert } from '~/utils/listingComparables'
+import type { ComparableAdvert, ComparablesGroup } from '~/utils/listingComparables'
 import { publishedAgo } from '~/utils/publishedAgo'
 
-defineProps<{ items: readonly ComparableAdvert[] }>()
+defineProps<{
+  items: readonly ComparableAdvert[]
+  /** Los publicados hoy con los mismos filtros, en otra pestaña. */
+  all?: ComparablesGroup['all']
+}>()
 const { locale } = useI18n()
 const localePath = useLocalePath()
 

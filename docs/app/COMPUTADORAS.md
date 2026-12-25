@@ -447,6 +447,16 @@ por última vez»).
 - `GET /api/computadoras/comparables?aviso=<slug>` los sirve con la foto copiada y la fecha de
   publicación de Facebook. `GET /api/cars/comparables?aviso=<key>` hace lo mismo con las
   oportunidades de autos, cuya muestra ya estaba guardada en la fila.
+- **«Ver todos en el directorio (N)»** (25/12/2026) abre en otra pestaña el directorio con los avisos
+  de ese grupo, del más barato al más caro (`computerGroupDirectory`, `carGroupDirectory`). Una pieza
+  va a `/componentes-pc-uruguay` con su modelo exacto y usado; una máquina, a este directorio con
+  `grupo=<id>` (`computerGroupOf`, la misma regla que `cohortKeys`; sólo llega por enlace, su chip lo
+  nombra y lo saca); un auto, a los de su modelo y año, sin acotar versión ni kilómetros. N lo cuenta
+  la API con la regla de ese directorio y no es la muestra: hoy pueden ser más (la muestra descarta
+  precios fuera de rango) o menos (guarda avisos que ya se fueron). Con menos de dos, o si contar
+  tarda más de 2 s, no hay botón. Armarlo con los filtros del panel no servía: sin la generación ni
+  «sin placa dedicada», 4 avisos abrían 150. Una forma nueva en `cohortKeys` necesita su caso en
+  `computerGroupOf`; lo vigila `tests/computadoras/comparables.test.ts`.
 - Piezas del app: `components/directory/ComparablesButton.vue` (en la vista rápida y en la ficha),
   `ComparablesDialog.vue` y `ComparablesList.vue`.
 - Medido en producción el 24/12/2026: 209 grupos de iguales con 1.732 avisos (el mayor, 44) y 113

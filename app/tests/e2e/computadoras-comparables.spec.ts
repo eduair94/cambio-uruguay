@@ -129,6 +129,11 @@ const ANSWER: ComparablesResponse = {
       label: 'AMD Ryzen 5 5600X usada',
       medianUsd: 197,
       n: 6,
+      all: {
+        path: '/componentes-pc-uruguay',
+        query: { modelo: 'cpu:ryzen-5-5600x', estado: 'usado', orden: 'precio_asc' },
+        total: 8,
+      },
       items: [
         compared(1, {}),
         compared(2, {}),
@@ -233,6 +238,15 @@ for (const [width, theme] of [
     // The two figures are drawn, not squashed to a line by the popup's height.
     await expect(popup.locator('.facts-grid')).toContainText('US$ 197')
     expect((await popup.locator('.facts-grid').boundingBox())!.height).toBeGreaterThan(40)
+    const all = popup.getByTestId('comparables-all')
+    await expect(all).toHaveText('Ver todos en el directorio (8)')
+    await expect(all).toHaveAttribute('target', '_blank')
+    const { pathname, searchParams } = new URL((await all.getAttribute('href'))!, page.url())
+    expect([pathname, searchParams.get('modelo'), searchParams.get('estado')]).toEqual([
+      '/componentes-pc-uruguay',
+      'cpu:ryzen-5-5600x',
+      'usado',
+    ])
     await expect(items.nth(0).getByRole('link')).toHaveAttribute(
       'href',
       `${PATH}/aviso/fb-900000011`

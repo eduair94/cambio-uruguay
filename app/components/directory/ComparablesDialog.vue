@@ -38,7 +38,7 @@
           <template v-if="single">
             <h3 class="comparables__label">{{ single.label }}</h3>
             <FactsGrid :facts="figures" />
-            <DirectoryComparablesList :items="single.items" />
+            <DirectoryComparablesList :items="single.items" :all="single.all" />
           </template>
           <template v-else>
             <p>
@@ -53,7 +53,7 @@
                   <span class="cu-num">{{ formatUSD(group.medianUsd, 0) }}</span>
                 </span>
               </template>
-              <DirectoryComparablesList :items="group.items" />
+              <DirectoryComparablesList :items="group.items" :all="group.all" />
             </CollapsibleSection>
           </template>
           <p class="cu-note">

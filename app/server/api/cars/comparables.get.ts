@@ -1,9 +1,14 @@
 import { CarCatalogModel } from '../../models/CarCatalog'
-import { carListingProjection, loadCarOpportunities, publicCarRow } from '../../utils/cars'
+import {
+  carListingProjection,
+  loadCarCatalogMeta,
+  loadCarOpportunities,
+  publicCarRow,
+} from '../../utils/cars'
 import { connectDb } from '../../utils/db'
-import { withFacebookComparables } from '../../utils/listingComparables'
-import { carComparablesGroup } from '../../../utils/carComparables'
-import { carKeyValid } from '../../../utils/cars'
+import { withDirectoryTotals, withFacebookComparables } from '../../utils/listingComparables'
+import { carComparablesGroup, carGroupDirectory } from '../../../utils/carComparables'
+import { carKeyValid, carsMatch, normalizeCarsQuery } from '../../../utils/cars'
 import type { ComparablesResponse } from '../../../utils/listingComparables'
 
 /**
@@ -34,7 +39,18 @@ export default defineEventHandler(async (event): Promise<ComparablesResponse> =>
       )
       response = {
         priceUsd: item.subject.priceUsd,
-        groups: await withFacebookComparables([carComparablesGroup(item, listed)]),
+        groups: await withDirectoryTotals(
+          await withFacebookComparables([carComparablesGroup(item, listed)]),
+          () => carGroupDirectory(item.subject),
+          async ({ query }) =>
+            CarCatalogModel.countDocuments(
+              carsMatch(
+                normalizeCarsQuery(query),
+                new Date(),
+                (await loadCarCatalogMeta())?.freshDays ?? 4
+              )
+            ).maxTimeMS(5_000)
+        ),
       }
     }
   } catch (error) {
