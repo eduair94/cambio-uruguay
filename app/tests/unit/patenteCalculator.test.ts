@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { estimatePatenteUyu, PATENTE_2026 } from '../../utils/carAdvisorFigures'
 import {
@@ -138,6 +140,34 @@ describe('la patente 2027', () => {
       calculatePatente({ kind: 'electrico-0km', valueUyu: usd(40_000), modelYear: 2026 }).result!
         .rate
     ).toBe(PATENTE_2026.electricNewRate)
+  })
+
+  it('un eléctrico empadronado en 2026 paga 3 % y uno de hasta 2025, 2,25 % (art. 2.1 del texto 2027)', () => {
+    const rate = (id: string) => {
+      const choice = PATENTE_CHOICES.find(item => item.id === id)!
+      return calculatePatente({
+        kind: choice.kind,
+        exercise: choice.exercise,
+        valueUyu: usd(40_000),
+        modelYear: 2025,
+      }).result!.rate
+    }
+    expect(rate('electrico-0km-2026')).toBe(0.03)
+    expect(rate('electrico-usado')).toBe(0.0225)
+    // «Usado» no distinguía: quien compró 0 km en 2026 elegía ésa y veía un cuarto menos.
+    const label = (id: string) => PATENTE_CHOICES.find(item => item.id === id)!.label
+    expect(label('electrico-usado')).toContain('hasta 2025')
+    expect(label('electrico-0km-2026')).toContain('en 2026')
+  })
+
+  it('la página no da por no publicado lo que trae el Texto Ordenado 2027', () => {
+    const page = readFileSync(
+      join(__dirname, '..', '..', 'pages', 'calculadora-de-patente-uruguay.vue'),
+      'utf8'
+    )
+    expect(page).not.toMatch(/dólar de 2027 todavía|no dice nada de los eléctricos usados/)
+    expect(page).toContain('PATENTE_2027.orderedTextUrl')
+    expect(PATENTE_2027.orderedTextUrl).toMatch(/^https:\/\/www\.gub\.uy\/congreso-intendentes\//)
   })
 
   it('cita el comunicado y la fecha en que se resolvió', () => {

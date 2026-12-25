@@ -39,18 +39,24 @@ export const PATENTE_EXERCISE = 2026
  * el valor de mercado sin IVA es menor a US$ 19.000, 4 % hasta US$ 25.000 y 5 % por encima, como
  * transición hacia 2028.
  *
- * Lo que al 30/11/2026 NO está publicado, y por eso no se afirma: el Texto Ordenado 2027 (el de
- * 2026 se aprobó el 14/11/2025 y se publicó el 23/12/2025), el dólar del ejercicio, el calendario
- * de vencimientos y qué pasa con los eléctricos usados. Los bordes de las franjas (¿exactamente
- * US$ 19.000 es 3 % o 4 %?) tampoco están escritos: acá el 3 % es «menor a 19.000», que es lo que
- * dice el comunicado, y el 4 % llega hasta 25.000 inclusive.
+ * El Texto Ordenado 2027 (Circular DAV 206/2026, 9/12/2026) completó lo que faltaba:
+ *   art. 8: el dólar del ejercicio es el mismo de 2026, $ 41,826;
+ *   art. 2.1: un eléctrico empadronado en 2026 paga 3 % de lo que valía 0 km sin IVA al
+ *     comprarlo (lo mismo que en 2026), y uno empadronado hasta 2025, 2,25 % del valor vigente al
+ *     30/09/2025. Ahí no repite el «sin IVA»; la calculadora lo sigue descontando, como en 2026, y
+ *     la página lo dice al lado del número.
+ * Lo que al 25/12/2026 sigue sin publicarse es el día exacto de cada vencimiento. El borde de la
+ * franja: 3 % es «inferior a 19.000» y el 4 % llega hasta 25.000 inclusive.
  */
 export const PATENTE_2027 = Object.freeze({
   decidedOn: '2026-11-15',
-  checkedOn: '2026-11-30',
+  checkedOn: '2026-12-25',
   source: 'Congreso de Intendentes — comunicado «Patente 2027», sesión extraordinaria del plenario',
   sourceUrl:
     'https://www.gub.uy/congreso-intendentes/comunicacion/noticias/congreso-intendentes-resolvio-valor-patente-rodados-2027',
+  orderedText: 'Texto Ordenado del SUCIVE 2027 (Circular DAV 206/2026)',
+  orderedTextUrl:
+    'https://www.gub.uy/congreso-intendentes/institucional/informacion-gestion/informacion-publica/nota-circular-20626',
   /** Eléctricos 0 km: alícuota según el valor de mercado sin IVA, en dólares. */
   electricNew: Object.freeze({
     lowRate: 0.03,
@@ -331,16 +337,21 @@ export interface PatenteChoice {
 export const PATENTE_CHOICES: readonly PatenteChoice[] = Object.freeze([
   { id: 'auto-usado', label: 'Auto o camioneta usado', kind: 'auto-usado', exercise: 2027 },
   { id: 'auto-0km', label: 'Auto o camioneta 0 km', kind: 'auto-0km', exercise: 2027 },
-  { id: 'electrico-usado', label: 'Eléctrico usado', kind: 'electrico-usado', exercise: 2027 },
+  {
+    id: 'electrico-usado',
+    label: 'Eléctrico empadronado hasta 2025',
+    kind: 'electrico-usado',
+    exercise: 2027,
+  },
   {
     id: 'electrico-0km-2027',
-    label: 'Eléctrico 0 km (empadronado en 2027)',
+    label: 'Eléctrico 0 km a empadronar en 2027',
     kind: 'electrico-0km',
     exercise: 2027,
   },
   {
     id: 'electrico-0km-2026',
-    label: 'Eléctrico 0 km (empadronado en 2026)',
+    label: 'Eléctrico empadronado 0 km en 2026',
     kind: 'electrico-0km',
     exercise: 2026,
   },
@@ -357,13 +368,13 @@ export const PATENTE_CALCULATOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-2027',
     question: '¿Cuánto se paga de patente en 2027?',
     answer:
-      'Lo mismo que en 2026 si el vehículo es a nafta o gasoil: el Congreso de Intendentes resolvió el 15 de noviembre de 2026 mantener el valor de la patente 2026 para todas las categorías con motor a combustión, sin ajustes. Lo que cambia es la patente de los eléctricos 0 km, que pasa a depender del valor: 3 % si vale menos de US$ 19.000 sin IVA, 4 % hasta US$ 25.000 y 5 % por encima.',
+      'Lo mismo que en 2026 si el vehículo es a nafta o gasoil: el Congreso de Intendentes resolvió el 15 de noviembre de 2026 mantener el valor de la patente 2026 para todas las categorías con motor a combustión, sin ajustes. Lo que cambia es la patente de los eléctricos 0 km, que pasa a depender del valor: 3 % si vale menos de US$ 19.000 sin IVA, 4 % hasta US$ 25.000 y 5 % por encima. Un eléctrico empadronado en 2026 paga 3 % de lo que valía 0 km sin IVA cuando se compró, y uno empadronado hasta 2025, 2,25 %.',
   },
   {
     id: 'patente-formula',
     question: '¿Cómo se calcula la patente de un auto usado?',
     answer:
-      'Es el 4,5 % del valor de mercado que el SUCIVE le asigna al vehículo (el aforo), pasado a pesos con el dólar que fija el propio texto ordenado: $ 41,826 para 2026. Ningún modelo 1992 o posterior paga menos de $ 8.770,10 por año, y los modelos de 1991 o anteriores pagan un monto fijo según su año. Un 0 km paga 5 %, pero sobre el valor sin IVA.',
+      'Es el 4,5 % del valor de mercado que el SUCIVE le asigna al vehículo (el aforo), pasado a pesos con el dólar que fija el propio texto ordenado: $ 41,826, el mismo para 2026 y 2027. Ningún modelo 1992 o posterior paga menos de $ 8.770,10 por año, y los modelos de 1991 o anteriores pagan un monto fijo según su año. Un 0 km paga 5 %, pero sobre el valor sin IVA.',
   },
   {
     id: 'patente-contado',
@@ -375,7 +386,7 @@ export const PATENTE_CALCULATOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-vencimientos',
     question: '¿Cuándo vence cada cuota de la patente?',
     answer:
-      'Son seis cuotas bimestrales que vencen el día 20 de los meses impares: enero, marzo, mayo, julio, setiembre y noviembre. Si el 20 cae sábado, domingo o feriado, no hay multas ni recargos hasta pasado el primer día hábil. El calendario de 2027 todavía no estaba publicado al 30 de noviembre de 2026.',
+      'Son seis cuotas bimestrales que vencen el día 20 de los meses impares: enero, marzo, mayo, julio, setiembre y noviembre. Si el 20 cae sábado, domingo o feriado, no hay multas ni recargos hasta pasado el primer día hábil. El calendario de 2027, con el día de cada cuota, todavía no estaba publicado al 25 de diciembre de 2026; los meses son los mismos.',
   },
   {
     id: 'patente-diferencia',

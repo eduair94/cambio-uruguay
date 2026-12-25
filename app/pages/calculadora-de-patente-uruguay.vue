@@ -258,18 +258,29 @@
           {{ percent(PATENTE_2027.electricNew.highRate) }} por encima, como transición hacia 2028.
         </li>
         <li>
-          <strong>Lo que todavía no se publicó</strong> (al 30 de noviembre de 2026): el texto
-          ordenado de 2027, el dólar del ejercicio, el calendario de vencimientos y qué pasa con los
-          eléctricos usados. La calculadora usa lo que rige en 2026 para todo lo que el comunicado
-          no cambia.
+          <strong>Eléctricos que ya circulan:</strong> uno empadronado 0 km en 2026 paga
+          {{ percent(PATENTE_2026.electricNewRate) }} de lo que valía sin IVA cuando se compró; uno
+          empadronado hasta 2025, {{ percent(PATENTE_2026.electricUsedRate) }}.
+        </li>
+        <li>
+          <strong>El dólar del ejercicio</strong> es el mismo de 2026:
+          {{ uyuDecimals(PATENTE_2026.usdUyu) }}.
+        </li>
+        <li>
+          <strong>Lo que todavía no se publicó</strong> (al 25 de diciembre de 2026): el día exacto
+          en que vence cada cuota. Los meses siguen siendo los impares.
         </li>
       </ul>
       <p class="text-body-2 mb-0">
-        Fuente:
+        Fuentes:
         <a :href="PATENTE_2027.sourceUrl" target="_blank" rel="noopener noreferrer">{{
           PATENTE_2027.source
         }}</a
-        >, 15 de noviembre de 2026.
+        >, 15 de noviembre de 2026, y
+        <a :href="PATENTE_2027.orderedTextUrl" target="_blank" rel="noopener noreferrer">{{
+          PATENTE_2027.orderedText
+        }}</a
+        >, 9 de diciembre de 2026.
       </p>
     </section>
 
@@ -678,13 +689,8 @@ const usd = (value: number): string => `US$\u00A0${Math.round(value).toLocaleStr
 const percent = (value: number): string =>
   `${(Math.round(value * 10_000) / 100).toLocaleString('es-UY')}\u00A0%`
 
-const combustion = computed(() => !choice.value.kind.startsWith('electrico'))
 const resultLabel = computed(() =>
-  combustion.value
-    ? 'Patente 2027 (la misma que en 2026)'
-    : choice.value.kind === 'electrico-0km'
-      ? `Patente ${choice.value.exercise}`
-      : 'Patente con la alícuota de 2026'
+  choice.value.id === 'electrico-0km-2027' ? 'Patente 2027' : 'Patente 2027 (la misma que en 2026)'
 )
 const basisText = computed(() => {
   const value = result.value
@@ -697,9 +703,11 @@ const basisText = computed(() => {
 })
 const exerciseNote = computed(() => {
   if (choice.value.kind === 'electrico-usado')
-    return 'El comunicado de 2027 no dice nada de los eléctricos usados: se aplica el 2,25 % sin IVA de 2026 hasta que se publique el texto ordenado.'
+    return 'Es la cuenta de 2026, sobre el valor sin IVA. El texto de 2027 mantiene el 2,25 % pero no aclara si se descuenta el IVA: sin descontarlo, el importe sería un 22 % mayor.'
+  if (choice.value.id === 'electrico-0km-2026')
+    return 'Cuenta lo que valía 0 km cuando se compró, no lo que vale hoy.'
   if (choice.value.id === 'electrico-0km-2027')
-    return 'La franja se decide con el valor sin IVA en dólares. El dólar de 2027 todavía no está publicado: se usa el de 2026 ($ 41,826), así que el importe puede moverse.'
+    return 'La franja se decide con el valor sin IVA en dólares, al dólar que fija el texto ordenado de 2027 ($ 41,826).'
   return ''
 })
 
@@ -724,14 +732,14 @@ const rateRows = computed(() => [
     base: 'Valor de mercado sin IVA',
   },
   {
-    label: 'Eléctrico usado',
+    label: 'Eléctrico empadronado hasta 2025',
     rate: percent(PATENTE_2026.electricUsedRate),
     base: 'Valor de mercado sin IVA',
   },
   {
-    label: 'Eléctrico 0 km empadronado en 2026',
+    label: 'Eléctrico empadronado 0 km en 2026',
     rate: percent(PATENTE_2026.electricNewRate),
-    base: 'Valor de mercado sin IVA',
+    base: 'Lo que valía 0 km sin IVA al comprarlo',
   },
   {
     label: 'Eléctrico 0 km empadronado en 2027',

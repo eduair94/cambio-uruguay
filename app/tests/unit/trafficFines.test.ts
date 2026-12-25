@@ -340,6 +340,14 @@ describe('patente: si no pagás', () => {
     expect(reemp.norm).toMatch(/46/)
   })
 
+  // Circular DAV 206/2026, art. 29: la patente la bloquean la deuda heredada y los convenios
+  // atrasados; las multas «siempre podrán pagarse» y no bloquean nada.
+  it('no le atribuye al art. 29 un bloqueo por multas atrasadas', () => {
+    const [bloqueo] = PATENTE_CONSEQUENCES
+    expect(bloqueo!.detail).toMatch(/deuda heredada/)
+    expect(bloqueo!.detail).not.toMatch(/30 días/)
+  })
+
   // El SUCIVE renumera su texto ordenado todos los años y en 2026 se movieron siete artículos.
   // Los números viejos no fallan ruidosamente: existen y son de otro tema.
   it('cita el texto ordenado 2026 y no los números corridos del 2022', () => {

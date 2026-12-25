@@ -580,7 +580,7 @@ export const PATENTE_CONSEQUENCES: readonly PatenteConsequence[] = Object.freeze
   {
     label: 'No podés pagar la patente corriente',
     detail:
-      'Las deudas por patente sólo se pueden pagar si no hay deuda heredada, ni convenio con más de una cuota de atraso o con la última cuota vencida, ni multa con más de 30 días de atraso. Y los conceptos vencidos más antiguos se pagan primero. O sea: la deuda vieja te bloquea el pago de la cuota nueva, y esa cuota nueva también se atrasa. Las multas y las cuotas de convenio son la excepción, siempre se pueden pagar.',
+      'Las deudas por patente sólo se pueden pagar si no hay deuda heredada, ni convenio con más de una cuota de atraso o con la última cuota vencida. Y los conceptos vencidos más antiguos se pagan primero. O sea: la deuda vieja te bloquea el pago de la cuota nueva, y esa cuota nueva también se atrasa. Las multas y las cuotas de convenio son la excepción, siempre se pueden pagar.',
     norm: 'Texto Ordenado del SUCIVE 2026, art. 29',
   },
   {
