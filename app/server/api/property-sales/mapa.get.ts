@@ -1,7 +1,7 @@
 import { PropertySaleCatalogModel } from '../../models/PropertySaleCatalog'
 import { connectDb } from '../../utils/db'
 import { loadPropertyDeals } from '../../utils/propertyDeals'
-import { loadPropertySalesMeta } from '../../utils/propertySales'
+import { readPropertySalesMeta } from '../../utils/propertySales'
 import {
   propertySaleMapPointProjection,
   publicPropertySaleMapPoint,
@@ -40,7 +40,7 @@ export default defineEventHandler(async (event): Promise<PropertySalesMapRespons
   const query = normalizePropertySalesQuery(getQuery(event) as Record<string, unknown>)
   try {
     await connectDb()
-    const meta = await loadPropertySalesMeta()
+    const { value: meta, stale } = await readPropertySalesMeta()
     if (!meta) throw new Error('SALE_CATALOG_PREPARING')
     const stages = propertySalesStages(query, meta?.usdUyu || 0)
     const located = [...stages, { $match: propertySalesLocatedFilter() }]
@@ -102,7 +102,11 @@ export default defineEventHandler(async (event): Promise<PropertySalesMapRespons
       const point = publicPropertySaleMapPoint(row)
       return point ? [point] : []
     })
-    setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=120')
+    setResponseHeader(
+      event,
+      'cache-control',
+      stale ? 'no-store' : 'public, max-age=60, s-maxage=120'
+    )
     return {
       points,
       zones: zoneGroups.flatMap(row => {

@@ -3,7 +3,7 @@ import { connectDb } from '../../../utils/db'
 import { marketHistory } from '../../../utils/priceHistory'
 import { propertyHasContact } from '../../../utils/propertyContactStore'
 import { saleContactListing } from '../../../utils/propertyContacts'
-import { loadPropertySalesMeta } from '../../../utils/propertySales'
+import { readPropertySalesMeta } from '../../../utils/propertySales'
 import {
   propertySaleDetailProjection,
   propertySaleSummaryProjection,
@@ -23,6 +23,7 @@ export default defineEventHandler(async (event): Promise<PropertySaleDetailRespo
   if (!propertySaleValidKey(key))
     throw createError({ statusCode: 404, statusMessage: 'Property sale advert is not available' })
   let page: PropertySaleDetailResponse | null = null
+  let stale: boolean | undefined
   try {
     await connectDb()
     const [row, meta] = await Promise.all([
@@ -30,8 +31,9 @@ export default defineEventHandler(async (event): Promise<PropertySaleDetailRespo
         .select(propertySaleDetailProjection)
         .maxTimeMS(10000)
         .lean(),
-      loadPropertySalesMeta(),
+      readPropertySalesMeta(),
     ])
+    stale = meta.stale
     if (row) {
       const property = publicPropertySaleListing(row)
       // Similar adverts are independent records; these are not identity matches or a valuation.
@@ -67,7 +69,7 @@ export default defineEventHandler(async (event): Promise<PropertySaleDetailRespo
       })
       page = {
         property,
-        usdUyu: meta?.usdUyu || 0,
+        usdUyu: meta.value?.usdUyu || 0,
         indexable: propertySaleIndexable(property),
         similar: related.map(publicPropertySaleSummary),
         priceHistory: history.get(property.key) ?? null,
@@ -89,6 +91,6 @@ export default defineEventHandler(async (event): Promise<PropertySaleDetailRespo
     setResponseHeader(event, 'cache-control', 'no-store')
     throw createError({ statusCode: 404, statusMessage: 'Property sale advert is not available' })
   }
-  setResponseHeader(event, 'cache-control', 'public, max-age=30, s-maxage=60')
+  setResponseHeader(event, 'cache-control', stale ? 'no-store' : 'public, max-age=30, s-maxage=60')
   return page
 })

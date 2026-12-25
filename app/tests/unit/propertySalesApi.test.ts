@@ -6,6 +6,7 @@ const data = vi.hoisted(() => ({
   headers: [] as any[],
   stall: '',
   staleCoverage: false,
+  staleMeta: false,
 }))
 vi.mock('../../server/models/PropertySaleCatalog', () => ({
   PropertySaleCatalogModel: {
@@ -48,7 +49,7 @@ vi.mock('../../server/utils/propertyDeals', async original => ({
 }))
 vi.mock('../../server/utils/db', () => ({ connectDb: vi.fn() }))
 vi.mock('../../server/utils/propertySales', () => ({
-  loadPropertySalesMeta: () => Promise.resolve(data.meta),
+  readPropertySalesMeta: () => Promise.resolve({ value: data.meta, stale: data.staleMeta }),
   loadPropertySalesCoverage: () =>
     Promise.resolve({
       value: { listings: 0, sources: [], computedAt: '2026-09-06' },
@@ -72,6 +73,7 @@ beforeEach(() => {
   data.headers = []
   data.stall = ''
   data.staleCoverage = false
+  data.staleMeta = false
 })
 afterAll(() => {
   vi.unstubAllGlobals()
@@ -116,6 +118,15 @@ describe('sale API availability and bounded queries', () => {
     data.staleCoverage = true
     const result = await list({ query: {} } as any)
     expect(result.coverage).toEqual({ listings: 0, sources: [], computedAt: '2026-09-06' })
+    expect(data.headers).toEqual([['cache-control', 'no-store']])
+  })
+  it.each([
+    ['list', list],
+    ['map', map],
+  ] as const)('does not cache a %s built on an old catalogue summary', async (_name, handler) => {
+    data.meta = { usdUyu: 40, total: 0, sources: [] }
+    data.staleMeta = true
+    await handler({ query: {} } as any)
     expect(data.headers).toEqual([['cache-control', 'no-store']])
   })
   it('asks once more for a search without a copy, then fails', async () => {

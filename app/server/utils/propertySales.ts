@@ -20,9 +20,9 @@ import {
 
 let coverageCache: { expires: number; value: PropertySalesResponse['coverage'] } | null = null
 const lastGoodMeta = createLastGood<ReturnType<typeof publicPropertySalesMeta>>()
-/** Con la base trabada sirve la anterior, que lleva sus propias fechas. */
-export async function loadPropertySalesMeta() {
-  const { value } = await lastGoodMeta('uy-sales', async () =>
+/** Con la base trabada sirve la anterior, que lleva sus propias fechas, y lo dice en `stale`. */
+export const readPropertySalesMeta = () =>
+  lastGoodMeta('uy-sales', async () =>
     publicPropertySalesMeta(
       await PropertySaleCatalogMetaModel.findOne({ key: 'uy-sales' })
         .select({ _id: 0 })
@@ -30,8 +30,8 @@ export async function loadPropertySalesMeta() {
         .lean()
     )
   )
-  return value
-}
+/** La misma lectura para quien no arma una respuesta cacheable. */
+export const loadPropertySalesMeta = async () => (await readPropertySalesMeta()).value
 const lastGoodCoverage = createLastGood<PropertySalesResponse['coverage']>()
 /** Whole visible catalogue, never the last scrape batch and never the user's selected results. */
 export async function loadPropertySalesCoverage(): Promise<

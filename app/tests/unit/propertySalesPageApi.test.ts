@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { installNitroGlobals } from './helpers/nitro'
 
 const connectDb = vi.fn()
-const loadPropertySalesMeta = vi.fn()
+const readPropertySalesMeta = vi.fn()
 const advertLean = vi.fn()
 const similarLean = vi.fn()
 const similarMaxTime = vi.fn()
@@ -19,7 +19,7 @@ const similarQuery = {
   lean: similarLean,
 }
 vi.mock('../../server/utils/db', () => ({ connectDb }))
-vi.mock('../../server/utils/propertySales', () => ({ loadPropertySalesMeta }))
+vi.mock('../../server/utils/propertySales', () => ({ readPropertySalesMeta }))
 vi.mock('../../server/models/PropertySaleCatalog', () => ({
   PropertySaleCatalogModel: { findOne: () => advertQuery, find: () => similarQuery },
 }))
@@ -53,7 +53,7 @@ describe('property sale advert API', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     connectDb.mockReset().mockResolvedValue(undefined)
-    loadPropertySalesMeta.mockReset().mockResolvedValue({ usdUyu: 40 })
+    readPropertySalesMeta.mockReset().mockResolvedValue({ value: { usdUyu: 40 }, stale: false })
     advertLean.mockReset().mockResolvedValue(advert)
     similarLean.mockReset().mockResolvedValue([{ key: 'infocasas-1' }])
     getRouterParam.mockReturnValue(advert.key)

@@ -29,7 +29,7 @@ vi.mock('../../server/models/PropertySaleCatalog', () => ({
   },
 }))
 vi.mock('../../server/utils/db', () => ({ connectDb: vi.fn() }))
-const { loadPropertySalesCoverage, loadPropertySalesMeta } =
+const { loadPropertySalesCoverage, readPropertySalesMeta } =
   await import('../../server/utils/propertySales')
 
 beforeEach(() => {
@@ -59,8 +59,8 @@ it('serves the old count with its own time, marked stale, and asks the database 
 
 // Es la primera lectura del directorio: sin copia, tumbaba la página antes de llegar a las demás.
 it('serves the previous catalogue summary, with its own dates', async () => {
-  const fresh = await loadPropertySalesMeta()
+  const fresh = await readPropertySalesMeta()
   db.stalled = true
-  expect(await loadPropertySalesMeta()).toEqual(fresh)
-  expect(fresh?.generatedAt).toBe('2026-12-25T06:21:00Z')
+  expect(await readPropertySalesMeta()).toEqual({ value: fresh.value, stale: true })
+  expect(fresh.value?.generatedAt).toBe('2026-12-25T06:21:00Z')
 })

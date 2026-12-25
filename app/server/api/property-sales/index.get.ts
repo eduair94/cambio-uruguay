@@ -3,7 +3,7 @@ import { connectDb } from '../../utils/db'
 import { createLastGood } from '../../utils/lastGood'
 import { softFacetPanel } from '../../utils/softFacet'
 import { loadPropertyDeals, propertyDealMark } from '../../utils/propertyDeals'
-import { loadPropertySalesCoverage, loadPropertySalesMeta } from '../../utils/propertySales'
+import { loadPropertySalesCoverage, readPropertySalesMeta } from '../../utils/propertySales'
 import {
   propertySaleSummaryProjection,
   publicPropertySaleSummary,
@@ -27,7 +27,10 @@ export default defineEventHandler(async (event): Promise<PropertySalesResponse> 
   const query = normalizePropertySalesQuery(getQuery(event) as Record<string, unknown>)
   try {
     await connectDb()
-    const [meta, deals] = await Promise.all([loadPropertySalesMeta(), loadPropertyDeals('sale')])
+    const [{ value: meta, stale: staleMeta }, deals] = await Promise.all([
+      readPropertySalesMeta(),
+      loadPropertyDeals('sale'),
+    ])
     if (!meta) throw new Error('SALE_CATALOG_PREPARING')
     const usdUyu = meta?.usdUyu || 0
     const now = Date.now()
@@ -92,7 +95,7 @@ export default defineEventHandler(async (event): Promise<PropertySalesResponse> 
     setResponseHeader(
       event,
       'cache-control',
-      result.stale || coverage.stale || panel.degraded()
+      staleMeta || result.stale || coverage.stale || panel.degraded()
         ? 'no-store'
         : 'public, max-age=60, s-maxage=120'
     )
