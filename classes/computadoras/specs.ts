@@ -11,6 +11,7 @@
 // «ssd 240»).
 import { exactCpu, readCpu } from "./cpu";
 import { integratedFor, readGpu } from "./gpu";
+import { withoutForeignParts } from "./mentions";
 import { readNotebookLine } from "./notebook";
 import { norm, num, uniq } from "./text";
 import type { Basis, ComputerKind, ComputerSpecs, Condition, Drive, DriveType, Fault, PhotoSpecField, PhotoSpecs, RamType } from "./types";
@@ -604,11 +605,15 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
     }
   }
 
+  // El procesador y la placa se leen sin las piezas ajenas («rendimiento similar a RTX 5060 Ti»).
+  const ownTitle = withoutForeignParts(title);
+  const ownDescription = withoutForeignParts(description);
+
   // Procesador: el del título; la descripción completa un título que sólo dice la familia.
   const wantsCpu = machine || kind === "cpu" || kind === "combo";
   if (wantsCpu) {
-    const fromTitle = readCpu(title);
-    const fromDescription = description ? readCpu(description) : null;
+    const fromTitle = readCpu(ownTitle);
+    const fromDescription = description ? readCpu(ownDescription) : null;
     if (fromTitle && (fromTitle.slug || !fromDescription?.slug || fromDescription.family !== fromTitle.family)) specs.cpu = { ...fromTitle, basis: "title" };
     else if (fromDescription) specs.cpu = { ...fromDescription, basis: "description" };
     // La foto pone el procesador que el texto no nombra, o el modelo de uno que sólo dice la familia
@@ -622,9 +627,11 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
   // Placa de video.
   const wantsGpu = machine || kind === "gpu" || kind === "combo";
   if (wantsGpu) {
-    const fromTitle = readGpu(title, notebookish);
-    const fromDescription = description && kind !== "gpu" ? readGpu(description, notebookish) : null;
+    const fromTitle = readGpu(ownTitle, notebookish);
+    const fromDescription = description && kind !== "gpu" ? readGpu(ownDescription, notebookish) : null;
     const pick = fromTitle && !(fromTitle.integrated && fromDescription && !fromDescription.integrated) ? { ...fromTitle, basis: "title" as Basis } : fromDescription ? { ...fromDescription, basis: "description" as Basis } : null;
+    // El título nombra la placa y la descripción dice además su memoria: es la misma, con más datos.
+    if (pick && pick.basis === "title" && !pick.vramGb && fromDescription?.vramGb && fromDescription.model === pick.model) Object.assign(pick, fromDescription);
     const seen = photo?.gpu ?? null;
     // Una placa dedicada leída en una foto le gana a «no dice» y a una integrada del texto.
     if (seen && !seen.integrated && (!pick || pick.integrated)) {

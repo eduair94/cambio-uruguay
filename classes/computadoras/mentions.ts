@@ -1,0 +1,27 @@
+// Las piezas que un aviso NOMBRA sin venderlas. «Gráfica ASUS ROG STRIX 3070 TI / Rendimiento similar
+// a RTX 5060 TI» publicaba la 5060 Ti como la placa del equipo (24/12/2026): una comparación, lo que se
+// tomaría en permuta o lo que la máquina tenía antes llevan un modelo con la misma forma que el propio.
+// Se borran antes de que lean `readCpu` y `readGpu`. Todo sobre `norm()`.
+
+/** Lo que puede ir entre la frase y el modelo: artículos, el rótulo de la pieza y su marca. */
+const LEAD = "(?:(?:una?|las?|los?|el|lo|de|del|al|placas?|graficas?|tarjetas?|video|gpu|procesador|cpu|micro|nvidia|geforce|amd|radeon|intel|core|msi|asus|gigabyte|zotac)\\s+){0,6}";
+const GPU_MODEL =
+  "(?:(?:rtx|gtx|gt|rx|arc)\\s*-?\\s*[ab]?\\d{3,4}|(?<![0-9])(?:10[5-8]0|16[356]0|20[5-8]0|30[5-9]0|40[5-9]0|50[5-9]0))\\s*(?:ti|super|xtx|xt|gre)?(?![a-z0-9])(?:\\s*(?:laptop|mobile|\\d{1,2}\\s*gb(?!\\s*(?:de\\s*)?(?:ram|ddr|ssd|memoria))))?";
+const CPU_MODEL =
+  "(?:(?:ryzen|r)\\s*[3579](?![0-9])(?:\\s*(?:pro\\s*)?-?\\s*\\d{4}[a-z0-9]{0,3})?|ryzen(?:\\s*\\d{4}[a-z0-9]{0,3})?|i[3579](?![0-9])(?:\\s*-?\\s*\\d{3,5}[a-z]{0,2}(?![a-z0-9]))?|ultra\\s*[579]\\s*\\d{3}[a-z]{0,2})";
+/** «…a RTX 3070 / RTX 4060 Ti, 5060»: la lista sigue mientras sea la misma clase de pieza. */
+const chain = (model: string): string => `${LEAD}${model}(?:\\s*(?:,|/|-|\\by\\b|\\bo\\b|\\bu\\b|\\bni\\b)\\s*${LEAD}${model})*`;
+
+/** «similar a», «a la par de», «superior a», «mejor que», «mismo rendimiento que», «supera a»… */
+const COMPARED =
+  "(?:simil|(?:similar(?:es)?|equivalentes?|equivale|comparables?|superior(?:es)?|inferior(?:es)?|parecid[oa]s?|cercan[oa]s?|semejantes?|iguala|igual|mejor(?:es)?|peor|mas|identic[oa]s?|mism[oa]|par|rinde|potente)(?:\\s+(?:rendimiento|potencia|global|en|juegos|potente|rapid[oa]|rinde|o|igual|superior))*\\s+(?:a|al|que|de|del|con|como)|par|supera(?:ndo|da)?(?:\\s+(?:a|al|por))?|no\\s+confundir\\s+con)";
+/** Lo que se tomaría a cambio, lo que admite la mother, lo que le falta y lo que ya no está. */
+const NOT_INCLUDED =
+  "(?:(?:permut[oae]r?|cambi[oae]r?)(?:\\s+(?:solo|unicamente))?\\s+por|(?:upgrade|actualizar(?:l[ao])?|actualizable|mejorar(?:\\s+el\\s+procesador)?)\\s+a|soporta(?:\\s+hasta)?|(?:agregar|poner|sumar|colocar)(?:le)?|(?:use|usaba|usado|usada|probado|probada)\\s+con|tenia)";
+
+const FOREIGN = new RegExp(`(?<![a-z0-9])(${COMPARED}|${NOT_INCLUDED})(\\s+(?:${chain(GPU_MODEL)}|${chain(CPU_MODEL)}))`, "g");
+
+/** El texto sin las piezas ajenas: cada modelo comparado se cambia por `#`, que ningún `\s*` cruza. */
+export function withoutForeignParts(text: string): string {
+  return text.replace(FOREIGN, (_all, phrase: string, part: string) => phrase + "#".repeat(part.length));
+}

@@ -53,6 +53,29 @@ Precisión sobre recall, con todos los casos medidos en `tests/computadoras/`:
   bloqueada, sin disco, sin cargador): del texto del vendedor, con «sin fallas» y «no tiene fallas»
   como negación.
 
+### La pieza ajena y la placa sin su serie (25/12/2026)
+
+`fb-1566490073215778` decía «Gráfica ASUS ROG STRIX 3070 TI / Rendimiento similar a RTX 5060 TI» y se
+publicaba con la RTX 5060 Ti. Eran dos fallas juntas:
+
+- **Una pieza nombrada no siempre es la del aviso** (`mentions.ts`, `withoutForeignParts`). Antes de leer
+  procesador y placa se borran los modelos que siguen a una comparación («similar a», «a la par de», «mejor
+  que», «superior a»), a lo que se tomaría en permuta («permuto por»), a lo que se podría sumar («se puede
+  agregar una», «soporta hasta») y a lo que ya no está («tenía una»). La lista sigue («RTX 3070 / RTX 4060
+  Ti») mientras sea la misma clase de pieza. Sólo afecta a procesador y placa: RAM, discos y tipo de aviso
+  se leen del texto entero.
+- **La placa sin «RTX»/«GTX»/«RX»** se acepta con un rótulo o una marca delante («Gráfica MSI 1070ti», «RTX
+  ASUS 3050») y, en NVIDIA, con el sufijo «Ti»/«Super» como última lectura. No se acepta un «1080» suelto
+  (una resolución), una lista «5070 / 5070 Ti / 5080» (un catálogo) ni «RTX 570» (puede ser GTX o RX).
+
+También: la RX M («RX 5600M») es de notebook, «RTX 3050 M.2» no es una 3050M, y si el título nombra la placa
+sin su memoria la completa la descripción cuando es el mismo modelo.
+
+Medido sobre los 22.622 avisos guardados, lector viejo contra nuevo: 64 avisos pasan de «sin placa» a la suya,
+28 placas que no eran del equipo y se van, 11 procesadores corregidos y ningún cambio de RAM. Queda sin
+resolver el aviso que describe lo que BUSCA en una lista aparte («Características de la que busco: gráfica
+3050»).
+
 ## Precios por pieza (`classes/computadoras/parts.ts`)
 
 Identidades: `cpu:<modelo>`, `gpu:<modelo>[-<vram>gb]` + la base sin VRAM para los modelos que se

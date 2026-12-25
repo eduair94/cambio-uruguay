@@ -24,7 +24,7 @@ const MAX_VRAM_GB: Readonly<Record<string, number>> = {
   "rtx-5050": 8, "rtx-5060": 8, "rtx-5060-ti": 16, "rtx-5070": 12,
   "gtx-1050": 4, "gtx-1050-ti": 4, "gtx-1060": 6, "gtx-1070": 8, "gtx-1070-ti": 8, "gtx-1080": 8, "gtx-1080-ti": 11,
   "gtx-1630": 4, "gtx-1650": 4, "gtx-1650-super": 4, "gtx-1650-ti": 4, "gtx-1660": 6, "gtx-1660-super": 6, "gtx-1660-ti": 6,
-  "rx-5500": 8, "rx-5500-xt": 8, "rx-5600-xt": 6, "rx-5700": 8, "rx-5700-xt": 8, "rx-6400": 4, "rx-6500-xt": 8, "rx-6600": 8, "rx-6600-xt": 8, "rx-6650-xt": 8,
+  "rx-5500": 8, "rx-5500-xt": 8, "rx-5600": 6, "rx-5600-xt": 6, "rx-5700": 8, "rx-5700-xt": 8, "rx-6400": 4, "rx-6500-xt": 8, "rx-6600": 8, "rx-6600-xt": 8, "rx-6650-xt": 8,
 };
 
 function nvidiaYear(series: string, number: number): number | null {
@@ -62,6 +62,29 @@ const validGt = (n: number): boolean => [210, 610, 620, 630, 640, 710, 720, 730,
 const validRx = (n: number): boolean =>
   [460, 470, 480, 550, 560, 570, 580, 590, 5500, 5600, 5700, 6400, 6500, 6600, 6650, 6700, 6750, 6800, 6900, 6950, 7600, 7700, 7800, 7900, 9060, 9070].includes(n);
 
+/**
+ * El número sin su serie cuando algo dice que es una placa: el rótulo («Gráfica ASUS ROG STRIX 3070 Ti»,
+ * «GPU: MSI 1660 Super», «RTX MSI 3060») o, en NVIDIA, el sufijo «Ti»/«Super», que ninguna otra cosa
+ * lleva («pc gamer 3060ti»). Sin nada de eso un «1080» es una resolución.
+ */
+const labeled = (series: string, number: string, brands = ""): RegExp =>
+  new RegExp(
+    `(?<![a-z])(?:(?:placa|tarjeta|targeta)\\s*(?:de\\s*)?video|(?:(?:placa|tarjeta|targeta)\\s*)?gg?rafica|gpu|${series})\\s*[:\\-]?\\s*` +
+      `(?:(?:de|dedicada|nvidia|amd|${brands}asus|msi|gigabyte|zotac|evga|palit|pny|galax|inno3d|gainward|colorful|sapphire|powercolor|xfx|asrock|rog|tuf|strix|ventus|gaming|aorus|eagle|windforce|dual|phoenix|suprim|trio|nitro\\+?|pulse)\\s+){0,5}` +
+      `${number}(?![a-z0-9])`
+  );
+const NVIDIA_NUMBER = "(1050|1060|1070|1080|1630|1650|1660|2060|2070|2080|3050|3060|3070|3080|3090|4060|4070|4080|4090|5050|5060|5070|5080|5090)";
+const NVIDIA_LABELED = labeled("rtx|gtx|nvidia|geforce|gforce", `${NVIDIA_NUMBER}\\s*(ti|super)?`, "geforce|gforce|rtx|gtx|");
+/** Una lista («5070 / 5070 Ti / 5080») es un catálogo de tienda: no dice cuál es la del aviso. */
+const NVIDIA_SUFFIXED = new RegExp(`(?<![0-9a-z.,$])(?<!\\d{4}\\s*/\\s*)${NVIDIA_NUMBER}\\s*(ti|super)(?![a-z0-9])(?!\\s*/\\s*\\d{4}(?!\\d))`);
+// «Radeon 7700» a secas es la HD 7700 de 2012, y «RTX 570» puede ser una GTX o una RX: ésas no alcanzan.
+const AMD_SERIES = "(5500|5600|5700|6400|6500|6600|6650|6700|6750|6800|6900|6950|7600|7700|7800|7900|9060|9070)";
+const AMD_LABELED = [
+  labeled("rx|radeon|rtx|gtx", `${AMD_SERIES}\\s*(xtx|xt|gre)`, "radeon|rx|rtx|gtx|"),
+  labeled("rx(?:\\s*radeon)?", `${AMD_SERIES}()`, "rx|"),
+  labeled("rx|radeon", "(470|480|550|560|570|580|590)()", "radeon|rx|"),
+];
+
 function build(
   brand: GpuIdentity["brand"],
   base: string,
@@ -87,13 +110,15 @@ function build(
   };
 }
 
-function readNvidia(text: string): GpuIdentity | null {
-  const direct = /(?<![a-z])(rtx|gtx|gt)\s*-?\s*(\d{3,4})\s*(ti|super|s)?(m)?(?![a-z0-9])/.exec(text);
+/** `suffixed`: aceptar también un «3060ti» suelto, sin serie ni rótulo. Es la última lectura de `readGpu`. */
+function readNvidia(text: string, suffixed = false): GpuIdentity | null {
+  const direct = /(?<![a-z])(rtx|gtx|gt)\s*-?\s*(\d{3,4})\s*(ti|super|s)?(m(?!\.\s?2))?(?![a-z0-9])/.exec(text);
   // «2070rtx», «3060 rtx»: el número antes de la serie.
   const reversed = direct ? null : /(?<![0-9])(\d{4})\s*(ti|super)?\s*(rtx|gtx)(?![a-z])/.exec(text);
   // «Nvidia 4070ti 12gb», «geforce 1660 super», y el número pelado con su VRAM («1060 6gb»).
   const named = direct || reversed ? null : /\b(?:nvidia|geforce)\s*(?:geforce\s*)?(\d{4})\s*(ti|super)?(?![a-z0-9])/.exec(text)
-    ?? /(?<![0-9a-z.,])(1050|1060|1070|1080|1650|1660|2060|2070|2080|3050|3060|3070|3080|3090|4060|4070|4080|4090|5060|5070|5080|5090)\s*(ti|super)?\s*(?=\d{1,2}\s*gb\b)/.exec(text);
+    ?? /(?<![0-9a-z.,])(1050|1060|1070|1080|1650|1660|2060|2070|2080|3050|3060|3070|3080|3090|4060|4070|4080|4090|5060|5070|5080|5090)\s*(ti|super)?\s*(?=\d{1,2}\s*gb\b)/.exec(text)
+    ?? NVIDIA_LABELED.exec(text) ?? (suffixed ? NVIDIA_SUFFIXED.exec(text) : null);
   if (named) {
     const number = Number(named[1]);
     const series = number >= 2000 ? "rtx" : "gtx";
@@ -134,14 +159,15 @@ function readNvidia(text: string): GpuIdentity | null {
 }
 
 function readAmd(text: string): GpuIdentity | null {
-  const rx = /(?<![a-z])rx\s*-?\s*(\d{3,4})\s*(xtx|xt|gre)?(?![a-z0-9])/.exec(text);
+  const rx = /(?<![a-z])rx\s*(?:radeon\s*)?-?\s*(\d{3,4})(?:(m)|\s*(xtx|xt|gre))?(?![a-z0-9])/.exec(text);
   if (rx) {
     const number = Number(rx[1]);
     if (!validRx(number)) return null;
-    const variant = rx[2] ?? "";
+    const mobile = !!rx[2];
+    const variant = rx[3] ?? "";
     const base = `rx-${number}${variant ? `-${variant}` : ""}`;
-    const model = `RX ${number}${variant ? ` ${variant.toUpperCase()}` : ""}`;
-    return build("amd", base, model, vramNear(text, rx.index, rx.index + rx[0].length), amdYear(number), false);
+    const model = `RX ${number}${mobile ? "M" : ""}${variant ? ` ${variant.toUpperCase()}` : ""}`;
+    return build("amd", base, model, vramNear(text, rx.index, rx.index + rx[0].length), amdYear(number), mobile);
   }
   // «Amd 9070», «radeon 6600 xt»: sin «rx», con la marca delante y un número que sólo es de RX
   // (5600/7600/7700… también son Ryzen: «Amd 5600» es casi siempre el procesador).
@@ -157,6 +183,12 @@ function readAmd(text: string): GpuIdentity | null {
   if (radeon && !/\bradeon\s*r7\s*(?:graphics|\d\s|$)/.test(text)) {
     const raw = radeon[1]!.replace(/\s+/g, " ").toUpperCase();
     return build("amd", `radeon-${raw.toLowerCase().replace(/\s+/g, "-")}`, `Radeon ${raw}`, vramNear(text, radeon.index, radeon.index + radeon[0].length), null, false);
+  }
+  for (const pattern of AMD_LABELED) {
+    const match = pattern.exec(text);
+    if (!match) continue;
+    const variant = match[2] ?? "";
+    return build("amd", `rx-${match[1]}${variant ? `-${variant}` : ""}`, `RX ${match[1]}${variant ? ` ${variant.toUpperCase()}` : ""}`, vramNear(text, match.index, match.index + match[0].length), amdYear(Number(match[1])), false);
   }
   const firepro = /\bfirepro\s*([wv]\d{4})\b/.exec(text);
   if (firepro) return build("amd", `firepro-${firepro[1]}`, `FirePro ${firepro[1]!.toUpperCase()}`, null, null, false);
@@ -187,7 +219,7 @@ function readIntegrated(text: string): GpuIdentity | null {
  * notebook: una «RTX 4050» en una laptop no se vende suelta y no se valúa como la de escritorio.
  */
 export function readGpu(text: string, notebook = false): GpuIdentity | null {
-  const dedicated = readNvidia(text) ?? readAmd(text) ?? readIntelArc(text);
+  const dedicated = readNvidia(text) ?? readAmd(text) ?? readIntelArc(text) ?? readNvidia(text, true);
   if (dedicated) {
     if (!notebook || dedicated.mobile) return dedicated;
     return { ...dedicated, slug: null, baseSlug: null, mobile: true, label: dedicated.label.includes("(de notebook)") ? dedicated.label : `${dedicated.label} (de notebook)` };

@@ -313,3 +313,73 @@ describe("lo pedido a cambio no es lo que se vende (24/11/2026)", () => {
     expect(kindOf("Vendo o permuto Notebook gamer nueva gama alta")).toBe("notebook");
   });
 });
+
+describe("la pieza que el aviso nombra y no vende (25/12/2026)", () => {
+  // fb-1566490073215778: publicado con la RTX 5060 Ti de la línea que la compara.
+  const reported = [
+    "> Procesador RYZEN 9 5900X", "* 12 Núcleos, 24 Hilos @ 4.8 GHZ", "> Gráfica ASUS ROG STRIX 3070 TI", "* Rendimiento similar a RTX 5060 TI",
+    "> Placa ASUS TUF X570 WIFI PLUS", "> RAM 32 GB DDR4, 3200 MHZ", "> Disco Crucial NVMe, 500 GB",
+  ].join("\n");
+
+  it("la comparación no es la placa del equipo", () => {
+    const specs = fb("Pc gamer gama media", reported);
+    expect(specs.gpu).toMatchObject({ slug: "gpu:rtx-3070-ti", basis: "description" });
+    expect(specs.cpu?.slug).toBe("cpu:ryzen-9-5900x");
+    expect(specs.ramGb).toBe(32);
+  });
+
+  it.each([
+    ["Tarjeta de video:5500xt 8GB (similar a rtx2060) Memoria ram:16GB", "gpu:rx-5500-xt"],
+    ["Grafica: RX 6650XT 8 gb similar a la RTX 3060 12 gb. Memoria Ram: 16 gb", "gpu:rx-6650-xt"],
+    ["RADEON RX 6700XT 12GB GDDR6 RENDIMIENTO SIMILAR O MEJOR QUE RTX 3070TI", "gpu:rx-6700-xt"],
+    ["Rinde a la par de una RTX 3070 / RTX 4060 Ti. Placa: RX 6800", "gpu:rx-6800"],
+    ["Permuto por gráfica RTX 4080 o 5070ti. Gráfica: RX 6600 8GB", "gpu:rx-6600"],
+  ])("%s", (description, slug) => {
+    expect(fb("Pc gamer", description).gpu?.slug).toBe(slug);
+  });
+
+  it("si sólo se nombra la ajena, no hay placa", () => {
+    expect(fb("Pc de escritorio", "Ryzen 5 3600, opcional: se puede agregar una placa de video AMD RX580 8gb").gpu).toBeNull();
+    expect(fb("Pc de escritorio", "AMD A8 9600. Gráficos integrados Radeon R7 (Mejor que GT730)").gpu?.slug ?? null).toBeNull();
+  });
+
+  it("vale igual para el procesador", () => {
+    expect(fb("Torre gamer Ryzen 5", "Ryzen 5 4600g (Mejor que i7 7700k) 16 gb ram").cpu?.slug).toBe("cpu:ryzen-5-4600g");
+    expect(fb("PC para servidor", "CPU Xeon E3-1225 v5 3.3GHz (equivalente a i5 6700) Ram 8GB").cpu?.family).toBe("xeon");
+    expect(fb("Computadora", "I3 3ra gen, mother H61 soporta hasta un i7 3770").cpu?.family).toBe("core-i3");
+  });
+
+  it("lo propio que viene después de la comparación se sigue leyendo", () => {
+    const specs = fb("Pc gamer", "RX 6600 similar a RTX 3060, i5 12400F, 16gb ram, ssd 500gb");
+    expect(specs).toMatchObject({ gpu: { slug: "gpu:rx-6600" }, cpu: { slug: "cpu:i5-12400f" }, ramGb: 16 });
+  });
+});
+
+describe("la placa escrita sin su serie (25/12/2026)", () => {
+  it.each([
+    ["Procesador I7 9700. GRÁFICA MSI 1070TI DE 8GB", "gpu:gtx-1070-ti"],
+    ["RTX ASUS 3050 OC, Ryzen 5 5600x", "gpu:rtx-3050"],
+    ["Ryzen 5 3600 16gb ram 2400mhz 1050ti 240gb ssd", "gpu:gtx-1050-ti"],
+    ["tarjeta grafica) 9070 XT 16gb (con caja)", "gpu:rx-9070-xt"],
+    ["Tarjeta gráfica: Rx Radeon 6600 8gb", "gpu:rx-6600"],
+    ["Ryzen 5 4500 Geforce RTX 3050 M.2 Kingston 500 GB", "gpu:rtx-3050"],
+  ])("%s", (description, slug) => {
+    expect(fb("Pc gamer", description).gpu?.slug).toBe(slug);
+  });
+
+  it("una resolución, una lista de tienda y un número ambiguo no son una placa", () => {
+    expect(fb("Pc gamer", "Ryzen 5 3600, ideal para gaming 1080/1440p, monitor asus 1080 p").gpu).toBeNull();
+    expect(fb("Pc gamer", "Consultá por 5070 / 5070 Ti / 5080").gpu).toBeNull();
+    expect(fb("Pc gamer", "Ryzen 5 3600 con RTX570").gpu).toBeNull();
+    expect(fb("XFX Radeon 7700 Series").gpu?.slug).not.toBe("gpu:rx-7700");
+  });
+
+  it("la RX M es de notebook, y los 16 GB del título son la RAM", () => {
+    const specs = fb("Laptop Gamer Dell G5 Ryzen 7 RX5600M 16gb", "gráfica Amd RX5600M de 6gb de vRam (equivalente a una Rtx 2060)");
+    expect(specs.gpu).toMatchObject({ model: "RX 5600M", mobile: true, slug: null, vramGb: 6 });
+  });
+
+  it("el título nombra la placa y la descripción dice su memoria", () => {
+    expect(fb("PC GAMER RTX 3060", "i3 10th 32gb de ram GPU Rtx 3060 12gb").gpu?.slug).toBe("gpu:rtx-3060-12gb");
+  });
+});
