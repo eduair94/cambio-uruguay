@@ -1824,6 +1824,8 @@ function computerVerdictReference(
   if (reference === 'comparables') return computerSameKindPlural(listing)
   const used = reference === 'used'
   if (listing.kind === 'desktop') return used ? 'sus piezas usadas' : 'armarla nueva'
+  // Un combo es varias piezas: su cociente se mide contra la SUMA, no contra una de ellas.
+  if (listing.kind === 'combo') return used ? 'sus piezas usadas' : 'sus piezas nuevas'
   if (listing.kindGroup === 'part') return used ? 'la misma pieza usada' : 'la misma pieza nueva'
   return used ? 'las usadas iguales' : 'la misma nueva'
 }
@@ -1917,6 +1919,11 @@ export function computerRatioText(
         ? 'lo que piden por la misma pieza en otros avisos'
         : `lo que piden por ${computerSameKindPlural(listing)}`
     return `Pide ${pct} % de ${what}${detail}.`
+  }
+  if (listing.kind === 'combo') {
+    return reference === 'used'
+      ? `Pide ${pct} % de lo que valen sus piezas usadas${usd(valuation.usedTotalUsd)}.`
+      : `Pide ${pct} % de lo que cuestan sus piezas nuevas${usd(valuation.newTotalUsd)}.`
   }
   if (listing.kindGroup === 'part') {
     return reference === 'used'
