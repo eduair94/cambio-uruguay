@@ -122,7 +122,7 @@ async function main(): Promise<void> {
     console.error(`[reddit-opps] el juez no devolvió nada en ${summary.judgeFailures} lotes (¿clave, cuota o modelo?)`);
     await notifyAdmin(
       `*Reddit: el juez de la cola no contestó* (${summary.judgeFailures} lotes, modelo ${oppsJudgeModel()}). ` +
-        "Mirá la clave de Gemini (secreto GEMINI_API_KEY del CI, archivo `gemini_api_key` del servidor) y su cuota."
+        "Mirá la clave de Gemini (secreto `GEMINI_API_KEY` del CI, archivo `gemini_api_key` del servidor) y su cuota."
     );
     process.exit(1);
   }
