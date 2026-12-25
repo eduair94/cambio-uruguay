@@ -77,8 +77,8 @@ export const OWN_VIDEOS: readonly OwnVideo[] = Object.freeze([
     summary:
       'Cuánto es hoy, cuánto sube en enero y qué pasa en julio. La guía sigue con el resto de los sueldos.',
     readLabel: 'Leer la guía del aumento de enero',
-    // Dice «hoy es de 25.383» y «todavía falta la firma del decreto»: es un video de la previa.
-    until: '2027-01-31',
+    // Dice «todavía falta la firma del decreto»: el Decreto 333/026 se publicó el 23/12/2026.
+    until: '2026-12-22',
   },
   {
     videoId: '02SDvdhak8g',
