@@ -11,7 +11,7 @@
           v-model="choice[row.id]"
           thousands
           :label="`${row.label} (pesos por mes)`"
-          :hint="`Sube ${formatNumber(row.pct, 1)} %`"
+          :hint="`Sube ${percent(row.pct)} %`"
           persistent-hint
           prefix="$"
           variant="outlined"
@@ -55,6 +55,8 @@ const choice = reactive<Record<string, number | null>>(
 )
 const change = computed(() => costChange(props.rows, choice as CostChoice))
 
+// As many decimals as the article gave: 5,04 % is not «5,0 %».
+const percent = (value: number) => value.toLocaleString('es-UY', { maximumFractionDigits: 2 })
 const pesos = (value: number) => `$ ${formatNumber(value, 0)}`
 const signed = (value: number) => (value < 0 ? `− ${pesos(-value)}` : pesos(value))
 </script>

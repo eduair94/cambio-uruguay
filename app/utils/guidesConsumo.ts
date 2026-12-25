@@ -575,7 +575,7 @@ export const consumoGuides: readonly Guide[] = [
     description:
       'El kilo está en $93,56 desde el 1/7/2026 y el Ejecutivo lo mantuvo en noviembre: la garrafa de 13 kg sale $1.216,28. El MIDES descuenta el 50 % por tuapp.',
     tag: 'SUPERGÁS',
-    updatedAt: '2026-09-13',
+    updatedAt: '2026-12-25',
     sections: [
       {
         heading: '¿Cuánto sale hoy la garrafa de 13 kg?',
@@ -593,7 +593,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'El descuento del 50% para hogares con prestaciones',
-        body: 'Existe un subsidio del MIDES para la recarga de garrafas de 13 kg, y desde el 1 de febrero de 2025 la única forma de usarlo es a través de tuapp. El beneficio aplica un 50% de descuento en cada recarga, con un tope de una garrafa por mes de enero a marzo y de octubre a diciembre, dos por mes de abril a setiembre, y doce en el año. Según el comunicado del MIDES, pueden acceder los titulares de cobro de Asignaciones Familiares del Plan de Equidad, de Asignaciones Familiares contributivas del BPS en el primer escalón de ingresos, de Asistencia a la Vejez, de Canasta de Servicios y de la Tarjeta Uruguay Social en las categorías que el Ministerio enumera. Se canjea en los puntos de venta de DUCSA, RIOGAS, MEGAL y ACODIKE adheridos a tuapp, y se solicita en la web del MIDES o en sus oficinas. Al precio máximo de setiembre de 2026, la mitad de una garrafa son $ 608,14.',
+        body: 'Existe un subsidio del MIDES para la recarga de garrafas de 13 kg, y desde el 1 de febrero de 2025 la única forma de usarlo es a través de tuapp. Un decreto del 22 de diciembre de 2026 lo extendió hasta el 31 de diciembre de 2027. El beneficio aplica un 50% de descuento en cada recarga, con un tope de una garrafa por mes de enero a marzo y de octubre a diciembre, dos por mes de abril a setiembre, y doce en el año. Según el comunicado del MIDES, pueden acceder los titulares de cobro de Asignaciones Familiares del Plan de Equidad, de Asignaciones Familiares contributivas del BPS en el primer escalón de ingresos, de Asistencia a la Vejez, de Canasta de Servicios y de la Tarjeta Uruguay Social en las categorías que el Ministerio enumera. Se canjea en los puntos de venta de DUCSA, RIOGAS, MEGAL y ACODIKE adheridos a tuapp, y se solicita en la web del MIDES o en sus oficinas. Al precio máximo de setiembre de 2026, la mitad de una garrafa son $ 608,14.',
         links: [{ label: 'Asignación familiar', to: '/asignacion-familiar-uruguay' }],
       },
       {
@@ -639,7 +639,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         q: '¿Cómo accedo al descuento de la garrafa del MIDES?',
-        a: 'Si sos titular de cobro de Asignaciones Familiares del Plan de Equidad, de las contributivas del BPS del primer escalón, de Asistencia a la Vejez, de Canasta de Servicios o de ciertas categorías de la Tarjeta Uruguay Social, lo pedís en la web del MIDES o en sus oficinas y lo usás con tuapp: 50% de descuento en cada recarga de 13 kg, hasta 12 por año.',
+        a: 'Si sos titular de cobro de Asignaciones Familiares del Plan de Equidad, de las contributivas del BPS del primer escalón, de Asistencia a la Vejez, de Canasta de Servicios o de ciertas categorías de la Tarjeta Uruguay Social, lo pedís en la web del MIDES o en sus oficinas y lo usás con tuapp: 50% de descuento en cada recarga de 13 kg, hasta 12 por año. Rige hasta el 31 de diciembre de 2027.',
       },
       {
         q: '¿Me conviene la tarifa doble horario para cocinar eléctrico?',
@@ -676,6 +676,12 @@ export const consumoGuides: readonly Guide[] = [
           'Subsidio de recarga de garrafas de supergás para beneficiarios MIDES — quiénes acceden; 1 garrafa por mes en enero-marzo y octubre-diciembre, 2 de abril a setiembre, tope de 12 anuales; canje en DUCSA, RIOGAS, MEGAL y ACODIKE adheridos a tuapp, única vía desde el 1° de febrero de 2025 (08/01/2025)',
         url: 'https://www.gub.uy/ministerio-desarrollo-social/comunicacion/comunicados/subsidio-recarga-garrafas-supergas-para-beneficiarios-mides',
         publisher: 'MIDES',
+      },
+      {
+        label:
+          'Decreto del 22 de diciembre de 2026: el descuento del 50% en recargas de garrafas de 13 kg se extiende hasta el 31 de diciembre de 2027',
+        url: 'https://medios.presidencia.gub.uy/legal/2026/decretos/12/miem_264.pdf',
+        publisher: 'MIEM',
       },
       {
         label:
