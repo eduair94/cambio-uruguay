@@ -51,6 +51,10 @@ const FAMILY_LABEL: Record<string, string> = {
   celeron: "Intel Celeron",
   pentium: "Intel Pentium",
   athlon: "AMD Athlon",
+  atom: "Intel Atom",
+  "core-m": "Intel Core M",
+  "amd-e": "AMD serie E",
+  "apple-a": "Apple serie A",
 };
 
 export const familyLabel = (family: string): string => FAMILY_LABEL[family] ?? family;

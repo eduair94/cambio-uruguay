@@ -168,7 +168,8 @@ describe("lo que la primera corrida de producción mostró (24/11/2026, 4.991 ta
     expect(kindOf('Disco Duro Interno Toshiba 1TB 2.5" SATA (Notebook / PS4 / PC)').kind).toBe("storage");
     expect(kindOf("motherboard pc y notebook").kind).toBe("motherboard");
     expect(kindOf("Memorias RAM de laptops 8gb cada una Por todas se hace precio").kind).toBe("ram");
-    expect(kindOf("Combo pc Motherboard as rock h87m con procesador i5 4440").kind).toBe("desktop");
+    // Hasta el 25/12/2026 salía «desktop» y se comparaba con PC enteras; su descripción sólo ofrece la placa y el procesador.
+    expect(kindOf("Combo pc Motherboard as rock h87m con procesador i5 4440").kind).toBe("combo");
   });
 
   it("muebles, audio, la caja vacía y el «all in one» de otros rubros no son computadoras", () => {

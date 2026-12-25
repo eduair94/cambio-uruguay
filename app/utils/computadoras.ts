@@ -219,6 +219,10 @@ const COMPUTER_CPU_FAMILY_LABEL: Readonly<Record<string, string>> = Object.freez
   sempron: 'Sempron',
   phenom: 'Phenom',
   'apple-m': 'Apple M',
+  'apple-a': 'Apple A',
+  'core-m': 'Core M',
+  'amd-e': 'AMD serie E',
+  atom: 'Atom',
 })
 
 export function computerCpuFamilyLabel(family: string | null | undefined): string {

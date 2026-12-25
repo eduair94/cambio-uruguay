@@ -72,9 +72,7 @@ También: la RX M («RX 5600M») es de notebook, «RTX 3050 M.2» no es una 3050
 sin su memoria la completa la descripción cuando es el mismo modelo.
 
 Medido sobre los 22.622 avisos guardados, lector viejo contra nuevo: 64 avisos pasan de «sin placa» a la suya,
-28 placas que no eran del equipo y se van, 11 procesadores corregidos y ningún cambio de RAM. Queda sin
-resolver el aviso que describe lo que BUSCA en una lista aparte («Características de la que busco: gráfica
-3050»).
+28 placas que no eran del equipo y se van, 11 procesadores corregidos y ningún cambio de RAM.
 
 ## Precios por pieza (`classes/computadoras/parts.ts`)
 
@@ -600,6 +598,35 @@ especificaciones en una foto y 14 pasan a tener índice. Diseño:
 Fuera de v1: Mercado Libre (del aviso usado sólo se tiene la portada), las piezas sueltas, y un
 «¿Está mal?» por dato. La cobertura sigue a la cola de `currency-fb-photos` (docs/app/FB_FOTOS.md):
 un aviso sin fotos copiadas espera.
+
+### Tipo de aviso, memoria y lo que el vendedor busca (25/12/2026)
+
+Una auditoría de los avisos publicados encontró cuatro familias de lecturas malas. Cada regla tiene su caso
+real en `tests/computadoras/misread.test.ts`.
+
+- **El tipo se decide en `kind.ts`**, que antes era una lista corta de palabras del título dentro de
+  `specs.ts`. El orden importa: primero lo que no es una computadora (accesorio, servicio, compra, varios
+  equipos), después la máquina que el título nombra (la palabra, el modelo o el procesador de notebook o de
+  torre) y al final la pieza o el combo. Un «combo» con placa madre y procesador sin gabinete ni disco es
+  `combo`, no una PC: la descripción dice lo que falta. Dos máquinas en un aviso son `multi`.
+- **La memoria y los discos se leen en `memory.ts`**: primero lo rotulado («RAM instalada: 16,0 GB»),
+  después los juegos de módulos («2x16») y recién entonces una cifra suelta. Lo que el equipo SOPORTA, la
+  VRAM y el espacio libre no son su memoria ni su disco.
+- **Lo que el vendedor busca no es lo que vende** (`withoutSought`, en `mentions.ts`): «Características de la
+  que busco: 512 GB, gráfica 3050, 16 RAM» se borra antes de leer cualquier dato, no sólo las piezas.
+- **Placa dedicada sin modelo** («tarjeta gráfica NVIDIA GeForce», «RTX 6 GB»): se publica como «modelo sin
+  indicar», sin `slug`. No tiene precio, así que el aviso no lleva total de piezas ni entra a oportunidades
+  por ese total. Una foto nunca aporta una placa así.
+- **Familias nuevas de procesador**: Core M, Atom, AMD serie E y Apple serie A. Una familia nueva va en
+  `report.ts`, `app/utils/computadoras.ts` y `mcp/src/computers/recommend.ts`.
+
+Medido contra la auditoría (errores que quedan / errores corregidos): RAM 64 / 226, discos 193 / 237, placa
+34 / 299, procesador 54 / 226, tipo 48 / 394. Sobre 15.264 avisos cambia el tipo de 1.079: 217 que se
+rechazaban ahora entran y 457 que se publicaban salen. El lector tarda alrededor de 1 ms por aviso.
+
+**Lo que queda mal**: cuando el título y la descripción se contradicen («RTX 3060» arriba, «RTX 3070» abajo)
+gana el título; un equipo vendido junto con una impresora, un monitor o un televisor sigue siendo ambiguo; y quedan los
+discos que la auditoría vio y el lector todavía no (193).
 
 ## Lo que queda
 

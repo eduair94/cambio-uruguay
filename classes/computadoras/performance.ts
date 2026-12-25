@@ -216,6 +216,11 @@ function entryLevel(cpu: Cpu): Level | null {
       return exact(/^N30/.test(model) ? 10_000 : 5_500);
     case "core-2":
       return guess(1400);
+    case "core-m":
+      return guess(2300);
+    case "atom":
+    case "amd-e":
+      return guess(700);
     case "xeon":
       return xeon(cpu.model);
     case "threadripper":
@@ -243,7 +248,13 @@ function cpuLevel(cpu: Cpu, notebook: boolean, gaming: boolean): Level | null {
   if (/^core-i[3579]$/.test(cpu.family)) return intelCore(cpu, notebook, gaming);
   if (/^core-ultra-/.test(cpu.family)) return coreUltra(cpu);
   if (/^ryzen-/.test(cpu.family)) return ryzen(cpu, notebook, gaming);
-  if (cpu.family === "apple-m") return cpu.model ? exact(APPLE[cpu.model.toLowerCase()] ?? APPLE.m1!) : guess(APPLE.m1!);
+  if (cpu.family === "apple-m") {
+    const level = APPLE[(cpu.model ?? "").toLowerCase()];
+    if (level) return exact(level);
+    // Uno más nuevo que la tabla vale, por lo menos, lo que el último que está.
+    return guess(cpu.model ? APPLE.m5! : APPLE.m1!);
+  }
+  if (cpu.family === "apple-a") return guess(12_000);
   return entryLevel(cpu);
 }
 
@@ -288,9 +299,12 @@ const GPU_MOBILE: Record<string, number> = {
 function gpuFamilyGuess(slug: string): number {
   if (/^quadro/.test(slug)) return 1200;
   if (/^firepro/.test(slug)) return 900;
+  if (/^radeon-pro/.test(slug)) return 2500;
+  if (/^radeon-vii/.test(slug)) return 9000;
   if (/^radeon-r9/.test(slug)) return 2500;
   if (/^radeon-r7/.test(slug)) return 800;
   if (/^mx/.test(slug)) return 1000;
+  if (/^9[34]0mx?$/.test(slug)) return 700;
   if (/^rtx/.test(slug)) return 6000;
   if (/^gtx/.test(slug)) return 800;
   if (/^(rx|arc)/.test(slug)) return 3000;
@@ -316,7 +330,8 @@ function integratedLevel(cpu: Cpu | null, notebook: boolean): number | null {
   if (!cpu) return null;
   const suffix = suffixOf(cpu.model);
   const tier = tierOf(cpu.family);
-  if (cpu.family === "apple-m") return APPLE_GPU[(cpu.model ?? "m1").toLowerCase()] ?? APPLE_GPU.m1!;
+  if (cpu.family === "apple-m") return APPLE_GPU[(cpu.model ?? "m1").toLowerCase()] ?? APPLE_GPU.m5!;
+  if (cpu.family === "apple-a") return 2500;
   if (/^core-ultra-/.test(cpu.family)) {
     if (!cpu.model) return 2000;
     if (suffix === "hx") return 1100;
@@ -446,7 +461,7 @@ export function performanceOf(specs: Pick<ComputerSpecs, "kind" | "cpu" | "gpu" 
   }
   const notebook = kind === "notebook";
   // Una MX es la placa de una notebook de oficina: no convierte a su procesador en uno de alto rendimiento.
-  const gaming = !!dedicated && !/^mx/i.test(dedicated.model ?? "");
+  const gaming = !!dedicated?.model && !/^(?:mx|[4-9]\d\dm)/i.test(dedicated.model);
   const cpuLvl = specs.cpu ? cpuLevel(specs.cpu, notebook, gaming) : null;
   if (!cpuLvl && !dedicated) return null;
   const integrated = dedicated ? null : integratedLevel(specs.cpu, notebook);
