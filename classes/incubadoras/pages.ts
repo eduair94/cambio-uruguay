@@ -1,7 +1,7 @@
 // Las páginas que cita una investigación, leídas como texto, y las copias de Internet Archive.
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { agentFor } from "../autos/sources/proxy";
+import { agentFor, rentedProxyUrl } from "../autos/sources/proxy";
 import { publicUrl } from "./http";
 import type { SiteArchive } from "./types";
 import type { ReadPage } from "./verify";
@@ -69,10 +69,14 @@ async function readText(url: string, accepts?: (finalUrl: string) => boolean, pr
   }
 }
 
-/** Una página de hoy, si después de las redirecciones sigue siendo de un sitio que se acepta. */
-export async function readPageOf(raw: string, accepts: (finalUrl: string) => boolean, proxy?: string): Promise<string | null> {
+/**
+ * Una página de hoy, si después de las redirecciones sigue siendo de un sitio que se acepta. República
+ * Microfinanzas y ACAC no le contestan al servidor: lo que no se lee directo se pide otra vez por el proxy.
+ */
+export async function readPageOf(raw: string, accepts: (finalUrl: string) => boolean): Promise<string | null> {
   const url = publicUrl(raw);
-  return url && readText(url, accepts, proxy);
+  const proxy = rentedProxyUrl();
+  return url && ((await readText(url, accepts)) ?? (proxy ? readText(url, accepts, proxy) : null));
 }
 
 export const readCitedPage: ReadPage = async (raw, copy) => {

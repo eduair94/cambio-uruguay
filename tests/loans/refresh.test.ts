@@ -1,8 +1,9 @@
 import axios from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { baselineTable } from "../../classes/bcurates/table";
+import { mergeEditions } from "../../classes/bcurates/history";
+import { legalCaps } from "../../classes/bcurates/table";
 import type { LoanLender } from "../../classes/loans/catalog";
-import { LOAN_LENDERS } from "../../classes/loans/catalog";
+import { LOAN_LENDERS, REFINANCING } from "../../classes/loans/catalog";
 import type { RawReading } from "../../classes/loans/reading";
 import { dueLenders, readLenderPage, refreshLoanRates, type RefreshDeps } from "../../classes/loans/refresh";
 import { currentDoc, type LoanRatesDoc, type StoredRate } from "../../classes/loans/store";
@@ -25,12 +26,12 @@ describe("a quién le toca", () => {
 });
 
 describe("la lectura", () => {
-  const raw = (url: string): RawReading => ({ found: true, product: "personal", minPct: 40, maxPct: null, annualEffective: true, plusVat: true, url, period: null, otherPct: null, otherUrl: null });
+  const raw = (url: string): RawReading => ({ found: true, product: "pedido", minPct: 40, maxPct: null, annualEffective: true, plusVat: true, url, period: null, otherPct: null, otherUrl: null });
   const deps = (over: Partial<RefreshDeps> = {}): RefreshDeps => ({
     ask: async ({ website }) => raw(`${website}/prestamos`),
     readPage: async () => "TEA 40 %",
     save: vi.fn(async () => undefined),
-    capTables: [baselineTable()],
+    caps: mergeEditions([]).map(legalCaps),
     now: () => NOW,
     log: () => undefined,
     ...over,
@@ -39,9 +40,9 @@ describe("la lectura", () => {
   it("guarda después de cada prestamista", async () => {
     const stored = doc();
     const run = deps();
-    const total = LOAN_LENDERS.length;
+    const total = LOAN_LENDERS.length + REFINANCING.length;
     expect(await refreshLoanRates(stored, run)).toEqual({ due: total, answered: total, updated: total });
-    expect(run.save).toHaveBeenCalledTimes(total + 1);
+    expect(run.save).toHaveBeenCalledTimes(total);
     expect(stored.rates.brou).toMatchObject({ teaPct: 40, scrapedAt: NOW.toISOString() });
     expect(stored.history.brou).toHaveLength(1);
   });
@@ -57,8 +58,10 @@ describe("la lectura", () => {
   it("retira un tope guardado como tasa y lo vuelve a preguntar", async () => {
     const wrong = { ...rate("brou", daysAgo(1)), teaPct: 55.89, teaMaxPct: 154.55 };
     const entry = { date: "2026-12-23", teaPct: 55.89, teaMaxPct: 154.55, source: wrong.sourceUrl };
-    const earlier = { ...entry, date: "2026-12-16", teaPct: 70.63, teaMaxPct: 131.97 };
-    const stored = doc({ rates: { brou: wrong, itau: rate("itau", daysAgo(1)) }, history: { brou: [earlier, entry] }, tried: { brou: daysAgo(1), itau: daysAgo(1) } });
+    // El cuadro de julio de 2022, que un prestamista seguía mostrando en su página en diciembre de 2026.
+    const old = { ...entry, date: "2026-12-17", teaPct: 70.63, teaMaxPct: 131.97 };
+    const earlier = { ...entry, date: "2026-12-16", teaPct: 32, teaMaxPct: 39 };
+    const stored = doc({ rates: { brou: wrong, itau: rate("itau", daysAgo(1)) }, history: { brou: [earlier, old, entry] }, tried: { brou: daysAgo(1), itau: daysAgo(1) } });
     const ask = vi.fn(async () => null);
     await refreshLoanRates(stored, deps({ ask }));
     expect(Object.keys(stored.rates)).toEqual(["itau"]);
@@ -67,16 +70,20 @@ describe("la lectura", () => {
     expect(ask).not.toHaveBeenCalledWith(expect.objectContaining({ id: "itau" }), expect.anything());
   });
 
+  it("la que hace 45 días que no se puede leer deja de publicarse, y su historia queda", async () => {
+    const entry = { date: "2026-11-08", teaPct: 30, teaMaxPct: null, source: "https://itau.com.uy/p" };
+    const stored = doc({ rates: { itau: rate("itau", daysAgo(46)), oca: rate("oca", daysAgo(44)) }, history: { itau: [entry] } });
+    const run = deps({ ask: async () => null });
+    await refreshLoanRates(stored, run);
+    expect(Object.keys(stored.rates)).toEqual(["oca"]);
+    expect(stored.history.itau).toEqual([entry]);
+    expect(run.save).toHaveBeenCalledOnce();
+  });
+
   it("reconoce los topes de diciembre cuando el BCU ya publicó los de enero", async () => {
-    const stored = doc();
-    await refreshLoanRates(stored, deps({ ask: async () => null }));
-    const [december] = deps().capTables;
-    const january = { ...december, vigenteDesde: "2027-01-01", rows: december.rows.map(row => ({ ...row, media: row.media + 6, tope: row.tope + 9, topeMora: row.topeMora + 11 })), discountRows: [] };
     const ask: RefreshDeps["ask"] = async ({ website }) => ({ ...raw(`${website}/tasas.pdf`), minPct: 55.89, maxPct: 154.55 });
     const readPage = async () => "Tasas Máximas permitidas: 55,89 % y 154,55 %";
-    const later = { capTables: [january], now: () => new Date("2027-01-03T08:51:00Z"), ask, readPage };
-    expect(await refreshLoanRates(stored, deps(later))).toMatchObject({ updated: 0 });
-    expect(Object.keys(stored.caps)).toEqual(["2026-12-01", "2027-01-01"]);
+    expect(await refreshLoanRates(doc(), deps({ now: () => new Date("2027-01-03T08:51:00Z"), ask, readPage }))).toMatchObject({ updated: 0 });
   });
 
   it("si nadie contesta no se anota el intento: mañana se pregunta otra vez", async () => {
@@ -84,8 +91,7 @@ describe("la lectura", () => {
     const run = deps({ ask: async () => null });
     expect(await refreshLoanRates(stored, run)).toMatchObject({ answered: 0, updated: 0 });
     expect(stored.tried).toEqual({});
-    // Sólo se guardaron los topes del mes.
-    expect(run.save).toHaveBeenCalledTimes(1);
+    expect(run.save).not.toHaveBeenCalled();
   });
 });
 
@@ -119,7 +125,7 @@ describe("la página de un prestamista que no le contesta al servidor", () => {
 describe("lo guardado antes de comprobar cada cifra", () => {
   it("se aparta y no se publica", () => {
     const old = { rates: { bbva: { teaPct: 28 } } } as never;
-    expect(currentDoc(old)).toMatchObject({ version: 3, rates: {}, unchecked: old });
+    expect(currentDoc(old)).toMatchObject({ version: 4, rates: {}, unchecked: old });
     const checked = doc({ rates: { anda: rate("anda", daysAgo(1)) } });
     expect(currentDoc(checked)).toBe(checked);
   });
@@ -127,7 +133,7 @@ describe("lo guardado antes de comprobar cada cifra", () => {
   it("al cambiar los controles se conserva lo comprobado y se vuelve a preguntar por los que quedaron sin tasa", () => {
     const rates = { anda: rate("anda", daysAgo(1)) };
     const stored = doc({ version: 2, rates, tried: { anda: daysAgo(1), acac: daysAgo(1) } });
-    expect(currentDoc(stored)).toMatchObject({ version: 3, rates, tried: { anda: daysAgo(1) } });
+    expect(currentDoc(stored)).toMatchObject({ version: 4, rates, tried: { anda: daysAgo(1) } });
     expect(currentDoc(stored).tried).not.toHaveProperty("acac");
   });
 });

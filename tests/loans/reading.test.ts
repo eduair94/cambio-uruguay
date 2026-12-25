@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { baselineTable, legalCaps } from "../../classes/bcurates/table";
-import { checkReading, isOfficialFor, writesPercent, type RawReading } from "../../classes/loans/reading";
+import { LOAN_LENDERS, REFINANCING } from "../../classes/loans/catalog";
+import { checkReading, isOfficialFor, readingPrompt, writesPercent, type RawReading } from "../../classes/loans/reading";
 
 const ANDA = { website: "https://www.anda.com.uy" };
 const URL_OF = "https://www.anda.com.uy/prestamos/efectivo";
@@ -8,7 +9,7 @@ const TODAY = "2026-12-24";
 const CAPS = [legalCaps(baselineTable())];
 const raw = (over: Partial<RawReading> = {}): RawReading => ({
   found: true,
-  product: "personal",
+  product: "pedido",
   minPct: 25.6,
   maxPct: 31.4,
   annualEffective: true,
@@ -45,6 +46,17 @@ describe("la tasa que se publica", () => {
     expect(await check({ minPct: 2.4, maxPct: null })).toHaveProperty("problem");
     expect(await check({ minPct: 31.4, maxPct: 25.6 })).toHaveProperty("problem");
     expect(await check({ found: false })).toEqual({ problem: "no publica su tasa" });
+  });
+
+  it("el préstamo que cancela otras deudas se pide por su nombre y su página vale", async () => {
+    for (const lender of REFINANCING) {
+      const prompt = readingPrompt(lender);
+      expect(prompt).toContain(lender.product);
+      expect(prompt).not.toContain("refinanciación, pasivos");
+      const checked = await checkReading(raw({ url: lender.source, minPct: 24, maxPct: null }), lender, async () => "TEA 24 %", TODAY, CAPS);
+      expect(checked).toMatchObject({ teaPct: 24, sourceUrl: lender.source });
+    }
+    expect(readingPrompt(LOAN_LENDERS[0]!)).toContain("refinanciación, pasivos");
   });
 
   it("no publica los topes del BCU como si fueran su tasa", async () => {

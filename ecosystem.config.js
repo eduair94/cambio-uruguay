@@ -1276,16 +1276,27 @@ module.exports = {
       // lookup cannot reach. Uses the private Claude endpoint (WebSearch + WebFetch), verifies
       // every citation itself, and writes one snapshot row to the NUXT APP's MongoDB.
       //
-      // Sundays 07:23 UTC ≈ 04:23 America/Montevideo: weekly because these facts move on the scale
-      // of months and each run spends ~25 calls of a quota shared with a human; 07:23 to sit clear
-      // of currency-content-gaps (05:35) and well before the Reddit jobs wake at 11:00. Minute 23:
+      // Sundays 07:24 UTC ≈ 04:23 America/Montevideo: weekly because these facts move on the scale
+      // of months and each run spends ~25 calls of a quota shared with a human; 07:24 to sit clear
+      // of currency-content-gaps (05:35) and well before the Reddit jobs wake at 11:00. Minute 24:
       // not a multiple of 5, so it never races currency-sync. Refuses to run without APP_MONGO_URI
       // or without CLAUDE_AGENT_API_KEY.
       name: "currency-loan-tiers",
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_loan_tiers.js",
-      cron_restart: "23 7 * * 0",
+      cron_restart: "24 7 * * 0",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // ¿Se siguen actualizando los datos que publica el sitio? Mira la fecha de los documentos de
+      // classes/freshness/registry.ts, no escribe nada, y con uno pasado de su límite avisa por Telegram
+      // y sale con 1. 13:26 UTC: después de las diarias de la mañana.
+      name: "currency-data-freshness",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_data_freshness.js",
+      cron_restart: "26 13 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {

@@ -1,0 +1,60 @@
+{
+  "itau": [
+    { "date": "2025-05-13", "teaPct": 39, "teaMaxPct": null, "source": "https://web.archive.org/web/20250513/https://www.itau.com.uy/inst/preAprobados.html" },
+    { "date": "2025-10-11", "teaPct": 39, "teaMaxPct": null, "source": "https://web.archive.org/web/20251011/https://www.itau.com.uy/inst/preAprobados.html" },
+    { "date": "2025-12-22", "teaPct": 39, "teaMaxPct": null, "source": "https://web.archive.org/web/20251222/https://www.itau.com.uy/inst/preAprobados.html" },
+    { "date": "2026-02-08", "teaPct": 39, "teaMaxPct": null, "source": "https://web.archive.org/web/20260208/https://www.itau.com.uy/inst/preAprobados.html" },
+    { "date": "2026-03-10", "teaPct": 39, "teaMaxPct": null, "source": "https://web.archive.org/web/20260310/https://www.itau.com.uy/inst/preAprobados.html" },
+    { "date": "2026-06-18", "teaPct": 39, "teaMaxPct": null, "source": "https://web.archive.org/web/20260618/https://www.itau.com.uy/inst/preAprobados.html" }
+  ],
+  "pronto": [
+    { "date": "2025-04-27", "teaPct": 29, "teaMaxPct": 49, "source": "https://web.archive.org/web/20250427/https://www.pronto.com.uy/tasa-29/" },
+    { "date": "2025-07-14", "teaPct": 29, "teaMaxPct": 49, "source": "https://web.archive.org/web/20250714/https://www.pronto.com.uy/tasa-29/" },
+    { "date": "2025-10-07", "teaPct": 29, "teaMaxPct": 49, "source": "https://web.archive.org/web/20251007/https://www.pronto.com.uy/tasa-29/" },
+    { "date": "2026-01-19", "teaPct": 29, "teaMaxPct": 49, "source": "https://web.archive.org/web/20260119/https://www.pronto.com.uy/tasa-29/" },
+    { "date": "2026-05-17", "teaPct": 29, "teaMaxPct": 49, "source": "https://web.archive.org/web/20260517/https://www.pronto.com.uy/tasa-29/" }
+  ],
+  "oca": [
+    { "date": "2024-05-20", "teaPct": 39, "teaMaxPct": 87, "source": "https://web.archive.org/web/20240520/https://oca.uy/prestamos/" },
+    { "date": "2025-12-14", "teaPct": 39, "teaMaxPct": 87, "source": "https://web.archive.org/web/20251214/https://oca.uy/prestamos/" }
+  ],
+  "crediton": [
+    { "date": "2024-01-27", "teaPct": 75.356, "teaMaxPct": 130.065, "source": "https://web.archive.org/web/20240127/https://www.crediton.com.uy/solicitar-prestamo/" },
+    { "date": "2024-05-22", "teaPct": 75.356, "teaMaxPct": 130.065, "source": "https://web.archive.org/web/20240522/https://www.crediton.com.uy/solicitar-prestamo/" },
+    { "date": "2024-09-15", "teaPct": 75.356, "teaMaxPct": 130.065, "source": "https://web.archive.org/web/20240915/https://www.crediton.com.uy/solicitar-prestamo/" },
+    { "date": "2025-06-09", "teaPct": 75.356, "teaMaxPct": 130.065, "source": "https://web.archive.org/web/20250609/https://www.crediton.com.uy/solicitar-prestamo/" }
+  ],
+  "verde-fucac": [
+    { "date": "2024-04-23", "teaPct": 35, "teaMaxPct": 69, "source": "https://web.archive.org/web/20240423/https://verde.com.uy/conocenos_mas_transparentes.php" },
+    { "date": "2024-11-02", "teaPct": 29, "teaMaxPct": 69, "source": "https://web.archive.org/web/20241102/https://verde.com.uy/conocenos_mas_transparentes.php" },
+    { "date": "2025-02-14", "teaPct": 29, "teaMaxPct": 69, "source": "https://web.archive.org/web/20250214/https://verde.com.uy/conocenos_mas_transparentes.php" },
+    { "date": "2025-07-11", "teaPct": 31, "teaMaxPct": 69, "source": "https://web.archive.org/web/20250711/https://verde.com.uy/conocenos_mas_transparentes.php" },
+    { "date": "2025-10-07", "teaPct": 31, "teaMaxPct": 36.5, "source": "https://web.archive.org/web/20251007/https://verde.com.uy/conocenos_mas_transparentes.php" },
+    { "date": "2026-01-24", "teaPct": 29.5, "teaMaxPct": 34.5, "source": "https://web.archive.org/web/20260124/https://verde.com.uy/conocenos_mas_transparentes.php" },
+    { "date": "2026-04-16", "teaPct": 25, "teaMaxPct": 33.5, "source": "https://web.archive.org/web/20260416/https://verde.com.uy/conocenos_mas_transparentes.php" },
+    { "date": "2026-06-12", "teaPct": 28, "teaMaxPct": 32.5, "source": "https://web.archive.org/web/20260612/https://verde.com.uy/conocenos_mas_transparentes.php" },
+    { "date": "2026-08-20", "teaPct": 25, "teaMaxPct": 32, "source": "https://web.archive.org/web/20260820/https://verde.com.uy/conocenos_mas_transparentes.php" }
+  ],
+  "anda": [
+    { "date": "2024-02-23", "teaPct": 35.5, "teaMaxPct": 37.5, "source": "https://web.archive.org/web/20240223/https://anda.com.uy/prestamos/" },
+    { "date": "2025-08-05", "teaPct": 31, "teaMaxPct": 36.5, "source": "https://web.archive.org/web/20250805/https://anda.com.uy/prestamos/" },
+    { "date": "2025-11-13", "teaPct": 31, "teaMaxPct": 35.5, "source": "https://web.archive.org/web/20251113/https://anda.com.uy/prestamos/" },
+    { "date": "2026-02-18", "teaPct": 29.5, "teaMaxPct": 33.5, "source": "https://web.archive.org/web/20260218/https://anda.com.uy/prestamos/" },
+    { "date": "2026-04-21", "teaPct": 30.6, "teaMaxPct": 33.6, "source": "https://web.archive.org/web/20260421/https://anda.com.uy/prestamos/" },
+    { "date": "2026-07-22", "teaPct": 27.4, "teaMaxPct": 32.2, "source": "https://web.archive.org/web/20260722/https://anda.com.uy/prestamos/" }
+  ],
+  "fucerep": [
+    { "date": "2026-08-16", "teaPct": 30.4, "teaMaxPct": 31.88, "source": "https://web.archive.org/web/20260816/https://www.fucerep.com.uy/prestamos_online" },
+    { "date": "2026-11-04", "teaPct": 25.89, "teaMaxPct": 30.21, "source": "https://web.archive.org/web/20261104/https://www.fucerep.com.uy/prestamos_online" }
+  ],
+  "cash": [
+    { "date": "2024-04-17", "teaPct": 87.3, "teaMaxPct": 147.5, "source": "https://web.archive.org/web/20240417/https://prestamocash.com.uy/prestamo" },
+    { "date": "2024-10-07", "teaPct": 85.5, "teaMaxPct": 139.5, "source": "https://web.archive.org/web/20241007/https://prestamocash.com.uy/prestamo" },
+    { "date": "2025-02-12", "teaPct": 85.5, "teaMaxPct": 139.5, "source": "https://web.archive.org/web/20250212/https://prestamocash.com.uy/prestamo" },
+    { "date": "2025-05-18", "teaPct": 72.5, "teaMaxPct": 125.8, "source": "https://web.archive.org/web/20250518/https://prestamocash.com.uy/prestamo" },
+    { "date": "2025-10-05", "teaPct": 68.1, "teaMaxPct": 127.1, "source": "https://web.archive.org/web/20251005/https://prestamocash.com.uy/prestamo" },
+    { "date": "2026-01-16", "teaPct": 63.8, "teaMaxPct": 125.8, "source": "https://web.archive.org/web/20260116/https://prestamocash.com.uy/prestamo" },
+    { "date": "2026-04-13", "teaPct": 65.7, "teaMaxPct": 125.1, "source": "https://web.archive.org/web/20260413/https://prestamocash.com.uy/prestamo" },
+    { "date": "2026-07-22", "teaPct": 63.9, "teaMaxPct": 128.9, "source": "https://web.archive.org/web/20260722/https://prestamocash.com.uy/prestamo" }
+  ]
+}

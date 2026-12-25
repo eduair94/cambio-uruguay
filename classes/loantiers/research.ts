@@ -20,16 +20,14 @@
 //
 // Everything degrades to "no patch for this lender", which classes/loantiers/merge.ts reads as
 // "keep last week's facts". A bad week is a quiet week, never a wrong page.
-import axios from "axios";
 import { askClaudeJson, claudeHasBudget, claudeSaturated } from "../claude";
 import { askWork, workEnabled } from "../claude_work/queue";
+import { readPageOf } from "../incubadoras/pages";
 import type { LoanLenderSeed } from "./catalog";
 import type { LenderFactPatch } from "./types";
 
 /** Research is slow: a web search plus several page opens per lender. */
 const RESEARCH_TIMEOUT_MS = 420000;
-/** Per-source verification. A slow lender site must not hold up the whole run. */
-const VERIFY_TIMEOUT_MS = 15000;
 
 /**
  * Plausibility band for a Uruguayan consumer-loan TEA (%). Same band classes/loans/reading.ts
@@ -41,9 +39,6 @@ export const TEA_MAX = 250;
 
 /** Official sources allowed to back a fact besides the lender's own site. */
 const OFFICIAL_HOSTS = ["bcu.gub.uy", "gub.uy", "impo.com.uy"];
-
-const UA =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36";
 
 const PATCH_SCHEMA = {
   type: "object",
@@ -175,22 +170,6 @@ export function sourceHostAllowed(url: string, website: string): boolean {
   return OFFICIAL_HOSTS.some((official) => host === official || host.endsWith(`.${official}`));
 }
 
-/** Did WE open it and get a 200? A URL the model named but nobody fetched is not a source. */
-export async function urlResolves(url: string): Promise<boolean> {
-  try {
-    const res = await axios.get(url, {
-      timeout: VERIFY_TIMEOUT_MS,
-      signal: AbortSignal.timeout(VERIFY_TIMEOUT_MS + 2000),
-      headers: { "user-agent": UA },
-      maxRedirects: 5,
-      validateStatus: () => true,
-    });
-    return res.status === 200;
-  } catch {
-    return false;
-  }
-}
-
 function plausibleTea(n: unknown): n is number {
   return typeof n === "number" && Number.isFinite(n) && n >= TEA_MIN && n <= TEA_MAX;
 }
@@ -301,8 +280,9 @@ export async function researchLender(lender: LoanLenderSeed): Promise<LenderFact
   const patch = sanitizePatch(await askResearcher(researchPrompt(lender)), lender);
   if (!patch?.sourceUrl) return null;
 
-  if (!(await urlResolves(patch.sourceUrl))) {
-    console.warn(`[loan-tiers] ${lender.id}: la fuente citada no responde 200 (${patch.sourceUrl}) — se descarta`);
+  // Did WE open it? A URL the model named but nobody fetched is not a source.
+  if (!(await readPageOf(patch.sourceUrl, (url) => sourceHostAllowed(url, lender.website)))) {
+    console.warn(`[loan-tiers] ${lender.id}: la fuente citada no se pudo abrir (${patch.sourceUrl}) — se descarta`);
     return null;
   }
   return patch;
