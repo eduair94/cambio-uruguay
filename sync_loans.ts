@@ -6,7 +6,7 @@ import "./sentry_job";
 import "dotenv/config";
 
 import { loadBcuRates } from "./classes/bcurates/store";
-import { baselineTable, legalCaps } from "./classes/bcurates/table";
+import { baselineTable } from "./classes/bcurates/table";
 import { MongooseServer, withTimeout } from "./classes/database";
 import { askReading, readLenderPage, refreshLoanRates } from "./classes/loans/refresh";
 import { loadLoanRates, saveLoanRates } from "./classes/loans/store";
@@ -14,12 +14,12 @@ import { loadLoanRates, saveLoanRates } from "./classes/loans/store";
 async function main(): Promise<number> {
   // classes/loans/store.ts usa la conexión por defecto de mongoose, que nadie más abre en este proceso.
   await withTimeout(MongooseServer.startConnectionPromise(), 15000);
-  const table = (await loadBcuRates()) ?? baselineTable();
+  const table = await loadBcuRates();
   const { due, answered, updated } = await refreshLoanRates(await loadLoanRates(), {
     ask: askReading,
     readPage: readLenderPage,
     save: saveLoanRates,
-    caps: [table, table.upcoming ?? table].flatMap(legalCaps),
+    capTables: [baselineTable(), table, table?.upcoming].filter(known => !!known),
     now: () => new Date(),
     log: line => console.log(`[loans] ${line}`),
   });

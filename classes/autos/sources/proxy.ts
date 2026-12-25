@@ -32,7 +32,7 @@ interface Picked {
   label: string;
 }
 
-const agentFor = (url: string): Agent => (url.startsWith("socks") ? new SocksProxyAgent(url) : new HttpsProxyAgent(url));
+export const agentFor = (url: string): Agent => (url.startsWith("socks") ? new SocksProxyAgent(url) : new HttpsProxyAgent(url));
 
 /** `host:port` (+ `AUTOS_PROXY_AUTH`) or a whole URL → a URL whose credentials are escaped. */
 export function proxyUrlOf(entry: string, auth: string | undefined): string {

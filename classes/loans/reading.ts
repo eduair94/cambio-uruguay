@@ -124,14 +124,20 @@ function isOld(url: string, period: string | null, today: string): boolean {
   return !!uploaded && monthsSince(`${uploaded[1]}-${uploaded[2]}`, today) > MAX_AGE_MONTHS;
 }
 
-/** ¿Todas las cifras son topes del BCU? Varios sitios publican ese cuadro, redondeado o cortado a dos decimales. */
-export const areLegalCaps = ({ teaPct, teaMaxPct }: Pick<LenderRate, "teaPct" | "teaMaxPct">, caps: readonly number[]): boolean =>
-  [teaPct, teaMaxPct ?? teaPct].every(pct => caps.some(cap => Math.abs(cap - pct) < 0.0101));
+/** Los topes de cada tabla del BCU. */
+export type CapTables = readonly (readonly number[])[];
+
+/**
+ * ¿Las dos puntas son topes de una misma tabla del BCU? Varios sitios publican ese cuadro, redondeado o cortado
+ * a dos decimales. Una cifra sola no alcanza: FUCEREP cobra 30,21 % y ése también es un tope.
+ */
+export const areLegalCaps = ({ teaPct, teaMaxPct }: Pick<LenderRate, "teaPct" | "teaMaxPct">, tables: CapTables): boolean =>
+  teaMaxPct !== null && tables.some(caps => [teaPct, teaMaxPct].every(pct => caps.some(cap => Math.abs(cap - pct) < 0.0101)));
 
 export type ReadPage = (url: string) => Promise<string | null>;
 
 /** La tasa, si se sostiene; si no, el motivo para no publicarla. */
-export async function checkReading(raw: RawReading, lender: Site, readPage: ReadPage, today: string, caps: readonly number[]): Promise<LenderRate | { problem: string }> {
+export async function checkReading(raw: RawReading, lender: Site, readPage: ReadPage, today: string, caps: CapTables): Promise<LenderRate | { problem: string }> {
   const { minPct, url } = raw;
   if (!raw.found || !url || minPct === null) return { problem: "no publica su tasa" };
   if (raw.product !== "personal" || OTHER_PRODUCT.test(url)) return { problem: `es de otro producto: ${url}` };

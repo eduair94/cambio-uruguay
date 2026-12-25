@@ -5,7 +5,7 @@ import { checkReading, isOfficialFor, writesPercent, type RawReading } from "../
 const ANDA = { website: "https://www.anda.com.uy" };
 const URL_OF = "https://www.anda.com.uy/prestamos/efectivo";
 const TODAY = "2026-12-24";
-const CAPS = legalCaps(baselineTable());
+const CAPS = [legalCaps(baselineTable())];
 const raw = (over: Partial<RawReading> = {}): RawReading => ({
   found: true,
   product: "personal",
@@ -52,8 +52,8 @@ describe("la tasa que se publica", () => {
     // Crédito de la Casa y ACAC, el 24/12/2026: el cuadro de la ley, a dos decimales.
     expect(await caps(55.89, 154.55)).toEqual({ problem: `son los topes del BCU, no su tasa: ${URL_OF}` });
     expect(await caps(25.64, 31.48)).toHaveProperty("problem", expect.stringContaining("topes"));
-    expect(await caps(154.55, null)).toHaveProperty("problem", expect.stringContaining("topes"));
-    // Una punta en el tope no alcanza: puede ser lo que cobra.
+    // Una punta en el tope, o una cifra sola que coincide, puede ser lo que cobra.
+    expect(await caps(30.21, null)).not.toHaveProperty("problem", expect.stringContaining("topes"));
     expect(await caps(25.6, 154.55)).not.toHaveProperty("problem", expect.stringContaining("topes"));
   });
 

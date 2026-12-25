@@ -1,7 +1,7 @@
 // Las páginas que cita una investigación, leídas como texto, y las copias de Internet Archive.
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { HttpsProxyAgent } from "https-proxy-agent";
+import { agentFor } from "../autos/sources/proxy";
 import { publicUrl } from "./http";
 import type { SiteArchive } from "./types";
 import type { ReadPage } from "./verify";
@@ -45,6 +45,12 @@ function decode(data: Uint8Array, contentType: string): string {
   }
 }
 
+/** El `timeout` de axios no cuenta mientras el proxy no contesta: sin su propio límite, uno colgado cuelga el job. */
+function through(proxy: string) {
+  const agent = agentFor(proxy);
+  return { httpAgent: agent, httpsAgent: agent, proxy: false as const, signal: AbortSignal.timeout(TIMEOUT_MS) };
+}
+
 async function readText(url: string, accepts?: (finalUrl: string) => boolean, proxy?: string): Promise<string | null> {
   try {
     const { data, headers, request } = await axios.get<ArrayBuffer>(url, {
@@ -52,7 +58,7 @@ async function readText(url: string, accepts?: (finalUrl: string) => boolean, pr
       maxContentLength: MAX_BYTES,
       responseType: "arraybuffer",
       headers: HEADERS,
-      ...(proxy && { httpsAgent: new HttpsProxyAgent(proxy), proxy: false }),
+      ...(proxy && through(proxy)),
     });
     if (accepts && !accepts(String(request?.res?.responseUrl ?? url))) return null;
     const bytes = new Uint8Array(data);

@@ -1,5 +1,6 @@
 import axios from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { baselineTable } from "../../classes/bcurates/table";
 import type { LoanLender } from "../../classes/loans/catalog";
 import { LOAN_LENDERS } from "../../classes/loans/catalog";
 import type { RawReading } from "../../classes/loans/reading";
@@ -29,7 +30,7 @@ describe("la lectura", () => {
     ask: async ({ website }) => raw(`${website}/prestamos`),
     readPage: async () => "TEA 40 %",
     save: vi.fn(async () => undefined),
-    caps: [55.893, 154.5505],
+    capTables: [baselineTable()],
     now: () => NOW,
     log: () => undefined,
     ...over,
@@ -40,7 +41,7 @@ describe("la lectura", () => {
     const run = deps();
     const total = LOAN_LENDERS.length;
     expect(await refreshLoanRates(stored, run)).toEqual({ due: total, answered: total, updated: total });
-    expect(run.save).toHaveBeenCalledTimes(total);
+    expect(run.save).toHaveBeenCalledTimes(total + 1);
     expect(stored.rates.brou).toMatchObject({ teaPct: 40, scrapedAt: NOW.toISOString() });
     expect(stored.history.brou).toHaveLength(1);
   });
@@ -66,12 +67,25 @@ describe("la lectura", () => {
     expect(ask).not.toHaveBeenCalledWith(expect.objectContaining({ id: "itau" }), expect.anything());
   });
 
+  it("reconoce los topes de diciembre cuando el BCU ya publicó los de enero", async () => {
+    const stored = doc();
+    await refreshLoanRates(stored, deps({ ask: async () => null }));
+    const [december] = deps().capTables;
+    const january = { ...december, vigenteDesde: "2027-01-01", rows: december.rows.map(row => ({ ...row, media: row.media + 6, tope: row.tope + 9, topeMora: row.topeMora + 11 })), discountRows: [] };
+    const ask: RefreshDeps["ask"] = async ({ website }) => ({ ...raw(`${website}/tasas.pdf`), minPct: 55.89, maxPct: 154.55 });
+    const readPage = async () => "Tasas Máximas permitidas: 55,89 % y 154,55 %";
+    const later = { capTables: [january], now: () => new Date("2027-01-03T08:51:00Z"), ask, readPage };
+    expect(await refreshLoanRates(stored, deps(later))).toMatchObject({ updated: 0 });
+    expect(Object.keys(stored.caps)).toEqual(["2026-12-01", "2027-01-01"]);
+  });
+
   it("si nadie contesta no se anota el intento: mañana se pregunta otra vez", async () => {
     const stored = doc();
     const run = deps({ ask: async () => null });
     expect(await refreshLoanRates(stored, run)).toMatchObject({ answered: 0, updated: 0 });
     expect(stored.tried).toEqual({});
-    expect(run.save).not.toHaveBeenCalled();
+    // Sólo se guardaron los topes del mes.
+    expect(run.save).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -86,7 +100,9 @@ describe("la página de un prestamista que no le contesta al servidor", () => {
     vi.stubEnv("AUTOS_PROXY_LIST", "1.2.3.4:8800");
     const get = vi.spyOn(axios, "get").mockRejectedValueOnce(new Error("timeout")).mockResolvedValue(page);
     expect(await readLenderPage("https://acac.com.uy/tasas", lender("acac"))).toContain("TEA 44 %");
-    expect(get.mock.calls.map(([, config]) => !!config?.httpsAgent)).toEqual([false, true]);
+    expect(get.mock.calls.map(([, config]) => !!config?.httpsAgent && !!config.httpAgent)).toEqual([false, true]);
+    // El límite propio: axios no corta a un proxy que acepta la conexión y no contesta.
+    expect(get.mock.calls[1][1]?.signal).toBeInstanceOf(AbortSignal);
     await readLenderPage("https://acac.com.uy/tasas", lender("acac"));
     expect(get).toHaveBeenCalledTimes(3);
   });
