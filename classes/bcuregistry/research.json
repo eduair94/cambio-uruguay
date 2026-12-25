@@ -247,14 +247,20 @@
       "ratesSource": "web",
       "ratesUrl": "https://www.varlix.com.uy/",
       "status": "operating",
-      "checkedAt": "2026-12-21",
-      "notes": "Publica su pizarra en la web (origen `varlix`). La sucursal 23 (Melancia Rivera Mall, Sarandí 1700, Rivera) sigue en el BCU con el aviso de cierre preventivo de marzo de 2020; Google Maps la muestra «Cerrado permanentemente» y la web de Varlix ya no la lista (21/12/2026).",
+      "checkedAt": "2026-12-25",
+      "notes": "Publica su pizarra en la web (origen `varlix`). La sucursal 23 (Melancia Rivera Mall) sigue en el BCU, pero Google Maps la muestra «Cerrado permanentemente» y la web ya no la lista (21/12/2026). La 30, en Car One Center (Distrito 52), figura en su web (25/12/2026); el punto es el de otro local del mismo centro comercial.",
       "pins": {
         "8": {
           "lat": -34.9131831,
           "lng": -54.9613383,
           "source": "https://www.google.com/maps/place/Disco+Fresh+Market+Av.+Roosevelt/@-34.9131831,-54.9613383,17z",
           "checkedAt": "2026-12-22"
+        },
+        "30": {
+          "lat": -34.9127711,
+          "lng": -54.8758079,
+          "source": "https://www.google.com/maps/place/Naterial+Car+One+Center+Punta+del+Este/@-34.9127711,-54.8758079,17z",
+          "checkedAt": "2026-12-25"
         }
       }
     },
@@ -272,8 +278,22 @@
       "ratesSource": "web",
       "ratesUrl": "https://www.valsf.com.uy/Servicios-Online/Cotizaciones-del-dia-uc3865",
       "status": "operating",
-      "checkedAt": "2026-12-11",
-      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `val`)."
+      "checkedAt": "2026-12-25",
+      "notes": "Publica su pizarra en la web (origen `val`). Su página de sucursales (25/12/2026) lista Punta del Este (Roosevelt y parada 10) y Piriápolis (Av. Piria s/n), igual que el BCU. Google Maps no tiene ficha de ninguna de las dos: el punto es el del supermercado Devoto de cada esquina.",
+      "pins": {
+        "4": {
+          "lat": -34.9335212,
+          "lng": -54.9398049,
+          "source": "https://www.google.com/maps/place/Devoto/@-34.9335212,-54.9398049,17z",
+          "checkedAt": "2026-12-25"
+        },
+        "6": {
+          "lat": -34.8655821,
+          "lng": -55.2693814,
+          "source": "https://www.google.com/maps/place/Hipermercado+Devoto/@-34.8655821,-55.2693814,17z",
+          "checkedAt": "2026-12-25"
+        }
+      }
     },
     "2557": {
       "brand": "Cambio Sir",
@@ -351,9 +371,15 @@
       "ratesSource": "web",
       "ratesUrl": "https://www.delta.uy/",
       "status": "operating",
-      "checkedAt": "2026-12-23",
-      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `delta`). Su sucursal de Gorlero entre 27 y 28 (Punta del Este) queda en la misma cuadra que la de Aspen («Gorlero y 28»): sin confirmar si es la misma casa.",
+      "checkedAt": "2026-12-25",
+      "notes": "Publica su pizarra en la web (origen `delta`). Su página de sucursales (25/12/2026) lista Gorlero entre 27 y 28, Edificio Torre Gorlero local 9; Google Maps la muestra abierta. Aspen («Gorlero y 28») queda en la misma cuadra: sin confirmar si es la misma casa.",
       "pins": {
+        "2": {
+          "lat": -34.9613439,
+          "lng": -54.9425122,
+          "source": "https://www.google.com/maps/place/Delta+Servicios+Financieros/@-34.9613439,-54.9425122,17z",
+          "checkedAt": "2026-12-25"
+        },
         "5": {
           "lat": -34.9575281,
           "lng": -54.9411126,
@@ -397,8 +423,8 @@
       "ratesSource": "web",
       "ratesUrl": "https://www.bacacaysf.com/cotizaciones.php",
       "status": "operating",
-      "checkedAt": "2026-12-11",
-      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `bacacay`)."
+      "checkedAt": "2026-12-25",
+      "notes": "Publica su pizarra en la web (origen `bacacay`). El BCU lista siete sucursales; la página de sucursales de la casa (25/12/2026) dice tener cinco casas y no nombra las de Punta del Este, Roosevelt parada 11 (7) y Bulevar Artigas y Av. del Mar (8). Google Maps tampoco las encuentra."
     },
     "2576": {
       "brand": "Cambio 18",
@@ -443,6 +469,23 @@
       "status": "operating",
       "checkedAt": "2026-12-11",
       "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `nixus`)."
+    },
+    "2589": {
+      "brand": "Alter Cambio",
+      "website": "https://altercambio.com.uy/",
+      "ratesSource": "web",
+      "ratesUrl": "https://altercambio.com.uy/",
+      "status": "operating",
+      "checkedAt": "2026-12-25",
+      "notes": "Publica su pizarra en la web (origen `alter_cambio`). El BCU escribe sólo «av» como dirección de la sucursal Carrasco (5); la web de la casa y Google Maps dan Arocena 2005, con el mismo teléfono que el BCU (25/12/2026).",
+      "pins": {
+        "5": {
+          "lat": -34.8807712,
+          "lng": -56.0621293,
+          "source": "https://www.google.com/maps/place/Redpagos+Altercambio/@-34.8807712,-56.0621293,17z",
+          "checkedAt": "2026-12-25"
+        }
+      }
     },
     "2596": {
       "brand": "Global Exchange",

@@ -105,6 +105,7 @@ describe('verified place corrections', () => {
     expect(map.lat).toBe(c.lat ?? c.observed.lat)
     expect(map.lng).toBe(c.lng ?? c.observed.lng)
     expect(map.dept).toBe(c.dept ?? c.observed.dept)
+    expect(map.address).toBe(c.fullAddress ?? c.address)
     expect(map.mapUrl).toBe(
       c.lat
         ? `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lng}`
