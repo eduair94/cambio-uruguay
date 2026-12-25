@@ -326,7 +326,7 @@ const HYPOTHETICAL =
   /\b(?:(?:agrega[rn]|suma[rn]|incorpora[rn]|coloca[rn]|poner|poniendo|instala[rn]|actualiza[rn])\w*|agregale|ponele|instalale|soport\w*|admite\w*|acept\w*|permite\w*|necesi\w*|requier\w*|quier\w*|falta\w*|futur\w*|upgrade|posibilidad|opcion\w*|compatible\w*|(?:permut\w*|cambio)\s+(?:solo\s+)?por|sin|no|ni|busco|adaptador)\b[^.;/,()|]{0,45}$|\bpara\b[^.;/,()|]{0,20}$/;
 
 /** «Tarjeta gráfica dedicada: no tiene». «Gráfica nvidia no cuenta con batería» habla de otra cosa. */
-const DENIED = /^\s*(?::\s*(?:no(?!\s+(?:es\s+)?(?:integrad|compartid))|sin|ningun[ao]?)(?![a-z])|no(?:\s+(?:tiene|trae|posee|viene|incluye|incluid[ao]))?\s*(?:[.,;|]|$))/;
+const DENIED = /^\s*(?:[:-]\s*(?:no(?!\s+(?:es\s+)?(?:integrad|compartid))|sin|ningun[ao]?)(?![a-z])|no(?:\s+(?:tiene|trae|posee|viene|incluye|incluid[ao]))?\s*(?:[.,;|]|$))/;
 /** «La vendo porque voy a cambiar a una notebook gamer … con gráfica dedicada»: es la próxima. */
 const NEXT_MACHINE = /\b(?:cambi\w+|pas(?:ar(?:me)?|o|e))\s+a\s+(?:una?|otr[ao])\b[^.;|]*$/;
 

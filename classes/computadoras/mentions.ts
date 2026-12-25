@@ -44,11 +44,14 @@ const SOUGHT =
 const OWN_AGAIN = /\b(?:l[ao]\s+mi[ao]|mi\s+(?:pc|notebook|laptop|compu|computadora|equipo)|(?:la|lo|el)\s+que\s+(?:tengo|vendo|ofrezco|entrego)|ofrezco|entrego|doy|vendo|caracteristicas\s+de\s+(?:la\s+)?(?:mia|que\s+tengo))\b/;
 
 /**
- * «Vendo porque necesito una notebook. Ryzen 5 3600…», «Busco laptop o moto. Procesador: Ryzen 9…»: un
- * «busco una» al pasar termina con su frase, o donde empieza la ficha. La lista de «la que busco» no.
+ * «Busco laptop o moto / Procesador: Ryzen 9…»: un «busco una» al pasar termina donde empieza la ficha.
+ * La lista de «la que busco» no, y un punto tampoco alcanza: «Busco una placa. RTX 3060 o RX 6600».
  */
-const PASSING_END =
-  /[.;|](?!\d)(?!\s*(?:minimo|que\s+tenga|tiene\s+que|preferent|de\s+preferencia|con\s))|(?<!\b(?:con|de|del|y|o|buen|un|tenga|minimo)\s)(?<!,\s?)\b(?:procesador|microprocesador|caracteristicas|especificaciones|componentes|specs|motherboard|memoria\s+ram)\b/;
+const NOT_ITS_SPEC = "(?<!\\b(?:con|de|del|y|o|buen|un|una|tenga|minimo)\\s)(?<!,\\s?)\\b";
+const SHEET = new RegExp(`${NOT_ITS_SPEC}(?:procesador|microprocesador|caracteristicas|especificaciones|componentes|specs|motherboard|memoria\\s+ram)\\b`);
+/** «La vendo porque necesito una notebook. Ryzen 5 3600…»: es el motivo, y lo que sigue es lo que vende. */
+const REASON = /\b(?:porque|ya\s+que|pues)\s+$/;
+const AFTER_REASON = new RegExp(`[.;|](?!\\d)|${SHEET.source}|${NOT_ITS_SPEC}(?:ryzen|intel|i[3579])(?![a-z])`);
 
 /** El texto sin lo que el vendedor busca. */
 export function withoutSought(text: string): string {
@@ -58,7 +61,7 @@ export function withoutSought(text: string): string {
     if (match.index < from) continue;
     const after = match.index + match[0].length;
     const rest = text.slice(after);
-    const ends = [OWN_AGAIN.exec(rest)?.index, /\bque\s/.test(match[0]) ? undefined : PASSING_END.exec(rest)?.index];
+    const ends = [OWN_AGAIN.exec(rest)?.index, /\bque\s/.test(match[0]) ? undefined : (REASON.test(text.slice(0, match.index)) ? AFTER_REASON : SHEET).exec(rest)?.index];
     const end = after + Math.min(...ends.map((index) => index ?? rest.length));
     out += `${text.slice(from, match.index)}# `;
     from = end;

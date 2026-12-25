@@ -367,8 +367,9 @@ function readAmdOther(text: string): CpuIdentity | null {
   if (athlon) {
     // El Athlon 64 X2 (AM2, 2005) no es un Athlon II.
     const first = /^athlon\s*64/.test(athlon[0]);
-    const old = !!athlon[1] && !first;
     const model = athlon[2]?.toUpperCase() ?? null;
+    // «Athlon X4 640» es un II; el X4 860K (FM2) no.
+    const old = !first && (/^(?:ii|ll|11)$/.test(athlon[1] ?? "") || (!!athlon[1] && /^[2-6]\d{2}$/.test(athlon[2] ?? "")));
     const am4 = !!model && !old && /^(200|220|240|300|3000|320)/.test(model);
     return { brand: "amd", family: "athlon", model, slug: model ? `cpu:athlon-${old ? "ii-" : first ? "64-" : ""}${model.toLowerCase()}` : null, label: `AMD Athlon${old ? " II" : first ? ` 64${/^x/.test(athlon[1] ?? "") ? ` ${athlon[1]!.toUpperCase()}` : ""}` : ""}${model ? ` ${model}` : ""}`, generation: null, socket: am4 ? "AM4" : null, ramType: am4 ? "ddr4" : null, mobile: false, year: am4 ? 2018 : null };
   }

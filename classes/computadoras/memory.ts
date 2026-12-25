@@ -63,7 +63,7 @@ const OPTIONAL_LEAD =
 const SAME_PHRASE = "(?:(?! y )[^.,:;/#+0-9]|\\.(?=\\d)|(?<=m\\.?)2|\\d(?=\\s*(?:mas|slots?|modulos?|bancos?)\\b)){0,30}?";
 const OPTIONAL = new RegExp(`(?<![a-z0-9])${OPTIONAL_LEAD}${SAME_PHRASE}${AMOUNT}(?:\\s*(?:de\\s*|y\\s*|o\\s*|u\\s*|\\+\\s*)?(?:${RAM_LABEL}|${DRIVE_WORD}|en)?\\s*(?:y|o|u)\\s*(?:de\\s*)?${AMOUNT})*`, "g");
 /** Lo que puede ir entre «se le puede agregar» y el disco que se agrega. */
-const TO_THE_DRIVE = /^\s*(?:(?:un|otro|mas|el|al?|de|en|con|hasta|segundo)\s+)*$/;
+const TO_THE_DRIVE = /^\s*(?:(?:un|otro|mas|el|al?|de|en|con|por|hasta|segundo)\s+)*$/;
 /**
  * «4 GB RAM (se puede ampliar) / SSD 128 GB»: lo ampliable es la memoria y el disco es del equipo. Un
  * disco es opcional si es lo que se agrega («agregar un ssd de 1tb») o hasta dónde se lleva («a 1tb»).
@@ -73,7 +73,9 @@ function isOptional(found: string): boolean {
   const between = found.slice(lead.length).split(/\d+(?:[.,]\d)?\s*(?:gb|tb)/)[0]!;
   const drive = new RegExp(`(?<![a-z])${DRIVE_WORD}(?![a-z])`).exec(between);
   if (!drive || /\b(?:a|hasta)\s*$/.test(between)) return true;
-  return !/(?:ampli|aument|expand|extend|upgrade)\w*$/.test(lead) && TO_THE_DRIVE.test(between.slice(0, drive.index));
+  const toDrive = between.slice(0, drive.index);
+  if (/\b(?:a|hasta)\s+(?:un\s+)?$/.test(toDrive)) return true;
+  return !/(?:ampli|aument|expand|extend|upgrade)\w*$/.test(lead) && TO_THE_DRIVE.test(toDrive);
 }
 /** «La mayoría de las que se venden son de 512 GB»: las de otros. */
 const OF_OTHERS = new RegExp(`\\b(?:la\\s+mayoria\\s+de\\s+l[ao]s|l[ao]s\\s+(?:otr[ao]s|demas)\\s+que)\\b[^.;|]{0,80}?${AMOUNT}`, "g");
@@ -104,7 +106,8 @@ export function memoryText(text: string): string {
     .replace(USED_OF, hide)
     .replace(FREE_SPACE, (all, raw: string, at: number, whole: string) => {
       // «512 GB (446 GB disponibles)»: el disco ya se dijo. «446 GB disponibles» solo es uno de 480.
-      const said = /(\d{3,4})\s*gb[^;|]{0,40}$/.exec(whole.slice(0, at));
+      // Con otro disco nombrado en el medio son dos: «ssd 480gb y hdd 465 GB libres».
+      const said = /(\d{3,4})\s*gb((?:(?!ssd|hdd|nvme|disco)[^;|]){0,40})$/.exec(whole.slice(0, at));
       return formattedSize(num(raw)) && !(said && Number(said[1]) >= num(raw)) ? all : hide(all);
     });
 }

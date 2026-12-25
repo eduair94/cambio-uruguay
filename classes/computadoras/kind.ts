@@ -80,9 +80,9 @@ const COMPUTER_BRAND = anyOf(["hp", "lenovo", "dell", "acer", "asus", "apple", "
 const isAllInOne = (t: string, d = ""): boolean => {
   if (!AIO_WORD.test(t) || AIO_OTHER.test(t) || LIQUID_COOLER.test(t)) return false;
   // «Kit led all in one»; «HP All in One 21.5 LED i5» es su pantalla.
-  if (/\bled\b/.test(t) && !COMPUTER_BRAND.test(t) && !readCpu(t)) return false;
+  if (/\bled\b/.test(t) && !readCpu(t) && (!COMPUTER_BRAND.test(t) || /\b(?:tiras?|kit|lamparas?|focos?|luz|luces)\b/.test(t))) return false;
   const text = `${t} / ${d.slice(0, 200)}`;
-  return COMPUTER_BRAND.test(t) || /(?<![a-z0-9])(?:pcs?|computadora|compu|desktop|windows|intel|amd)(?![a-z0-9])/.test(text) || /\d\s*(?:gb|tb)\b/.test(text) || !!readCpu(text);
+  return COMPUTER_BRAND.test(t) || /(?<![a-z0-9])(?:pcs?|computadora|compu|desktop|windows|intel|amd|estudio|oficina)(?![a-z0-9])/.test(text) || /\d\s*(?:gb|tb)\b/.test(text) || !!readCpu(text);
 };
 
 const MINI = anyOf([
@@ -170,7 +170,7 @@ function piecesTogether(t: string, lead: ComputerKind | null): number {
 const NEVER = anyOf([
   "playmobil", "ciclismo", "ciclo\\s*-?\\s*computadora", "rockbros", "igpsport", "chevrolet", "citroen", "hyundai", "nissan", "renault", "volkswagen", "peugeot", "ecu", "autopartes",
   "equipo\\s*de\\s*(?:musica|sonido|audio)", "parrilla", "churrasquera", "guillotina", "piano", "bicicleta", "lentes", "alarma", "tarjetas?\\s*de\\s*memoria(?!\\s*ram)", "diskettes?",
-  "table?ta?s?\\s*(?:grafica|android|digitalizadora|10\\.1|lenovo)", "tablet\\s?1\\d(?:\\.\\d)?", "samsung\\s*galaxy(?!\\s*book)", "samsun?m?g\\s*a\\d{2}", "galaxy\\s*s\\d+", "steam\\s*deck", "rog\\s*ally", "bambu\\s*lab",
+  "table?ta?s?\\s*(?:grafica|android|digitalizadora|10\\.1|lenovo(?!\\s*yoga(?!\\s*tab)))", "tablet\\s?1\\d(?:\\.\\d)?", "samsung\\s*galaxy(?!\\s*book)", "samsun?m?g\\s*a\\d{2}", "galaxy\\s*s\\d+", "steam\\s*deck", "rog\\s*ally", "bambu\\s*lab",
   "monitor\\s*audio", "servidor\\s*nas", "crystal\\s*uhd", "tablet\\s*pc", "infantil", "didactic[ao]", "de\\s*nin[oa]s?(?:\\s*o\\s*nin[oa])?", "storage\\s*flashsystem", "porta\\s*(?:computadora|notebook|laptop|ipod)", "triplehead\\w*",
 ]);
 /** Lo mismo, salvo que el título abra con la máquina: «PC ideal photoshop», «Notebook … con lector micro SD». */
@@ -387,8 +387,8 @@ export function classifyKind(title: string, description: string, mlCategory?: st
 
   if (mlCategory) return classifyMercadoLibre(t, mlCategory);
 
-  if (NEVER.test(t) || (NEVER_ALONE.test(t) && !MACHINE_LEAD.test(t))) return no("otro-producto");
   const cpu = readCpu(t);
+  if (NEVER.test(t) || (NEVER_ALONE.test(t) && !MACHINE_LEAD.test(t) && !(cpu && cpu.brand !== "apple" && specific))) return no("otro-producto");
   const gpu = readGpu(t);
   if (DOCK.test(t) && !specific) return no("accesorio");
   if (LIQUID_COOLER.test(t) && !cpu && !gpu?.slug) return no("accesorio");
@@ -415,7 +415,9 @@ export function classifyKind(title: string, description: string, mlCategory?: st
   }
 
   if (/\bpara\s+(?:notebook|laptop|pc|computadora|macbook|mac)\b/.test(t) && !machineWordsBefore(t)) return no("accesorio");
-  if (NOT_COMPUTER.test(t) && !(NOTEBOOK.test(t) || /\b(pc|computadora|torre|cpu)\b/.test(t) || (/\bsetup\b/.test(t) && (cpu || gpu?.slug)))) return no("otro-producto");
+  // «Gateway Ryzen 7, permuto por drone, PS5, Xbox»: lo que ofrece está antes.
+  const offered = title.split(/\bpermut\w*\s*(?:x|por)\b/)[0]!.trim() || t;
+  if (NOT_COMPUTER.test(t) && NOT_COMPUTER.test(offered) && !(NOTEBOOK.test(t) || /\b(pc|computadora|torre|cpu)\b/.test(t) || (/\bsetup\b/.test(t) && (cpu || gpu?.slug)))) return no("otro-producto");
   const machineWords = NOTEBOOK.test(t) || isAllInOne(t, d) || MINI.test(t) || DESKTOP.test(t);
   if (/\b\d{2,3}\s*hz\b/.test(t) && !machineWords && !gpu?.slug && !cpu) return no("monitor");
 

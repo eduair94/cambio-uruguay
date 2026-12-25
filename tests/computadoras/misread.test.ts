@@ -212,6 +212,35 @@ describe("reglas que no se pasan de largo", () => {
     expect(read(title).kind).toBe(kind);
   });
 
+  it("un punto no convierte en propio lo que se busca", () => {
+    expect(read("Pc i5 8400 8gb", "Busco una placa de video. RTX 3060 o RX 6600").gpu?.integrated).toBe(true);
+    expect(read("Pc gamer i5 8400", "Permuto, busco una notebook. i7 1165g7, 16gb ram, ssd 512gb").storage).toEqual([]);
+    expect(read("PC gamer", "Vendo porque necesito una notebook\nRyzen 5 3600\n16GB RAM\nRTX 2060\nSSD 480GB")).toMatchObject({ ramGb: 16, cpu: { model: "3600" }, gpu: { model: "RTX 2060" } });
+  });
+
+  it("el disco opcional sigue afuera y el segundo sigue adentro", () => {
+    expect(disks("Notebook HP", "ssd 256gb, se puede cambiar por un nvme de 1tb")).toEqual([256]);
+    expect(disks("Notebook HP", "8gb ram, se puede ampliar a ssd 1tb")).toEqual([]);
+    expect(disks("PC gamer", "ssd 480gb y hdd 465 GB libres")).toEqual([480, 500]);
+  });
+
+  it.each([
+    ["Gateway Ryzen 7 16gb 512gb PERMUTOO POR DRONE o por PC ESCRITORIO, PS5, XBOX", "Notebook gateway impecable", "notebook"],
+    ["Cambio por celular", "MacBook Air 13 M4, poquitísimo uso", "notebook"],
+    ["All-in-one Lista Para Usar Para Estudio, Oficina Y Hogar", "", "all-in-one"],
+    ["Notebook 2 en 1 tablet Lenovo Yoga i5 8gb", "", "notebook"],
+    ["Gamer pc para photoshop i7 16gb", "", "desktop"],
+    ["Tira led todo en uno samsung", "", null],
+  ])("qué vende «%s»", (title, description, kind) => {
+    expect(kindOf(title, description)).toBe(kind);
+  });
+
+  it("«dedicada - no» y el Athlon X4 de FM2", () => {
+    expect(read("PC gamer", "Placa de video dedicada - no").gpu).toBeNull();
+    expect(read("Procesador AMD Athlon X4 860K").cpu?.label).toBe("AMD Athlon 860K");
+    expect(read("Procesador AMD Athlon II X4 640").cpu?.label).toBe("AMD Athlon II 640");
+  });
+
   it("un Athlon 64 X2 no es un Athlon II", () => {
     expect(read("Procesador AMD Athlon 64 X2 4800+").cpu?.label).toBe("AMD Athlon 64 X2 4800");
   });
