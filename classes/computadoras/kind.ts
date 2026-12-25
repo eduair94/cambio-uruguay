@@ -73,12 +73,14 @@ const NOTEBOOK = anyOf([NOTEBOOK_WORD, PORTABLE, "^portatil", ...NOTEBOOK_LINES]
 // «Pioneer DJ XDJ-RX All-in-One», «Philips all in one», «Kit led all in one»: la frase es de muchos rubros.
 // Una computadora además nombra su marca, su procesador o su memoria.
 const AIO_WORD = /(?<![a-z0-9])(?:all\s*-?\s*in\s*-?\s*one|todo\s*en\s*(?:uno|1)|aio|imac(?=[\d\s,.]|$)|m[89]\d0z)/;
-const AIO_OTHER = anyOf(["dj", "pioneer", "denon", "impresora", "multifuncion", "mixer", "controlador\\w*", "parlante", "amplificador", "consola", "philips", "afeitadora", "led", "revlon", "alfaparf", "tratamiento", "blend", "\\d+\\s*ml"]);
+const AIO_OTHER = anyOf(["dj", "pioneer", "denon", "impresora", "multifuncion", "mixer", "controlador\\w*", "parlante", "amplificador", "consola", "philips", "afeitadora", "revlon", "alfaparf", "tratamiento", "blend", "\\d+\\s*ml"]);
 /** «AIO de 240 mm»: la refrigeración líquida se llama igual. */
 const LIQUID_COOLER = /(?<![a-z0-9])(?:refrigeracion\s*liquida|water\s*-?\s*cool\w*|watercooling|water\s*-?\s*force|coreliquid|liquid\s*cool\w*|kraken|aio\s*(?:de\s*)?(?:argb\s*|rgb\s*|\w+\s+)?(?:120|140|240|280|360|420)|(?:120|140|240|280|360|420)\s*mm|aio\s*(?:evga|nzxt|corsair|thermaltake|deepcool|cooler\s*master|arctic|aorus|msi\s*mag))/;
 const COMPUTER_BRAND = anyOf(["hp", "lenovo", "dell", "acer", "asus", "apple", "imac", "mac", "msi", "samsung", "lg", "sony", "vaio", "toshiba", "compaq", "bangho", "exo", "olidata", "positivo", "gateway", "packard\\s*bell", "fujitsu", "ibm", "chuwi", "gigabyte", "huawei", "elitedesk", "pavilion", "inspiron", "thinkcentre", "ideacentre"]);
 const isAllInOne = (t: string, d = ""): boolean => {
   if (!AIO_WORD.test(t) || AIO_OTHER.test(t) || LIQUID_COOLER.test(t)) return false;
+  // «Kit led all in one»; «HP All in One 21.5 LED i5» es su pantalla.
+  if (/\bled\b/.test(t) && !COMPUTER_BRAND.test(t) && !readCpu(t)) return false;
   const text = `${t} / ${d.slice(0, 200)}`;
   return COMPUTER_BRAND.test(t) || /(?<![a-z0-9])(?:pcs?|computadora|compu|desktop|windows|intel|amd)(?![a-z0-9])/.test(text) || /\d\s*(?:gb|tb)\b/.test(text) || !!readCpu(text);
 };
@@ -167,10 +169,12 @@ function piecesTogether(t: string, lead: ComputerKind | null): number {
 /** Nunca una computadora, aunque el título diga «computadora», «pc» o «gráfica». */
 const NEVER = anyOf([
   "playmobil", "ciclismo", "ciclo\\s*-?\\s*computadora", "rockbros", "igpsport", "chevrolet", "citroen", "hyundai", "nissan", "renault", "volkswagen", "peugeot", "ecu", "autopartes",
-  "equipo\\s*de\\s*(?:musica|sonido|audio)", "parrilla", "churrasquera", "guillotina", "piano", "bicicleta", "lentes", "alarma", "micro\\s*-?\\s*sd", "tarjetas?\\s*de\\s*memoria(?!\\s*ram)", "diskettes?",
-  "table?ta?s?\\s*(?:grafica|android|digitalizadora|10\\.1|lenovo)", "tablet\\s?1\\d(?:\\.\\d)?", "samsung\\s*galaxy(?!\\s*book)", "samsun?m?g\\s*a\\d{2}", "galaxy\\s*s\\d+", "iphone\\s*\\d+", "steam\\s*deck", "rog\\s*ally", "bambu\\s*lab",
-  "celulares", "photoshop", "monitor\\s*audio", "servidor\\s*nas", "crystal\\s*uhd", "tablet\\s*pc", "infantil", "didactic[ao]", "de\\s*nin[oa]s?(?:\\s*o\\s*nin[oa])?", "storage\\s*flashsystem", "punto\\s*de\\s*venta", "porta\\s*(?:computadora|notebook|laptop|ipod)", "triplehead\\w*",
+  "equipo\\s*de\\s*(?:musica|sonido|audio)", "parrilla", "churrasquera", "guillotina", "piano", "bicicleta", "lentes", "alarma", "tarjetas?\\s*de\\s*memoria(?!\\s*ram)", "diskettes?",
+  "table?ta?s?\\s*(?:grafica|android|digitalizadora|10\\.1|lenovo)", "tablet\\s?1\\d(?:\\.\\d)?", "samsung\\s*galaxy(?!\\s*book)", "samsun?m?g\\s*a\\d{2}", "galaxy\\s*s\\d+", "steam\\s*deck", "rog\\s*ally", "bambu\\s*lab",
+  "monitor\\s*audio", "servidor\\s*nas", "crystal\\s*uhd", "tablet\\s*pc", "infantil", "didactic[ao]", "de\\s*nin[oa]s?(?:\\s*o\\s*nin[oa])?", "storage\\s*flashsystem", "porta\\s*(?:computadora|notebook|laptop|ipod)", "triplehead\\w*",
 ]);
+/** Lo mismo, salvo que el título abra con la máquina: «PC ideal photoshop», «Notebook … con lector micro SD». */
+const NEVER_ALONE = anyOf(["micro\\s*-?\\s*sd", "iphone\\s*\\d+", "celulares", "photoshop", "punto\\s*de\\s*venta"]);
 const NOT_COMPUTER = /\b(smart\s*tv|televisor(?:es)?|television|tv|tele|playstation|ps[2-5]|play\s*[2-5]|xbox|nintendo|switch|consolas?|celular(?:es)?|iphone|ipone|ipad|tablet|redmi\s*pad|galaxy\s*tab|impresora|proyector|parlantes?|silla|camara|drone|smartwatch|xiaomi|reloj|router|modem|heladera|lavarropas)\b/;
 /** Un trabajo que se ofrece, no una cosa que se vende. «PC para reparación» sí es una cosa. */
 const SERVICE = /\b(?:servicio\s*tecnico|servicio\s*de|service\s*(?:solidario|de)|asistencia\s*remota|restablecemos|optimiza\s*(?:tu|mos)|formateo|instalacion\s*de|cambio\s*de\s*(?:hdd|disco|pantalla)|(?:mantenimiento|actualizacion)\s*(?:de|basico|del?)|ventas?\s*y\s*rep?\w*cion(?:es)?|consult[ae][nr]?nos|(?<!para\s)(?<!a\s)(?<!en\s)(?<!o\s)reparacion(?:es)?\b(?!\s*o\s*repuesto)|pc\s*lenta|(?<!\bacepto\s)(?<!\baceptamos\s)(?<!\btomo\s)(?<!\bpor\s)tu\s*(?:pc|compu|notebook|laptop|macbook|mac|computadora)(?:\s*o\s*(?:pc|not\w*|laptop))?\b(?=.{0,20}(?:lenta|rapida|escrib)|\s*(?:o\s*\w+)?$))/;
@@ -354,7 +358,7 @@ function classifyMercadoLibre(t: string, category: string): KindReading {
     // ABRA con una máquina («Pc Gamer …» publicado en Procesadores).
     if (MACHINE_LEAD.test(t) && !cpuWithMobo(t)) return no("pc-en-categoria-de-pieza");
     if (mapped === "psu" && /\b(?:12|19|19\.5|24)\s*v\b/.test(t) && !/\b\d{3,4}\s*w/.test(t)) return no("accesorio");
-    if (mapped === "gpu" && NEVER.test(t)) return no("otro-producto");
+    if (mapped === "gpu" && (NEVER.test(t) || NEVER_ALONE.test(t))) return no("otro-producto");
     if ((mapped === "motherboard" || mapped === "cpu") && (cpuWithMobo(t) || (mapped === "motherboard" && (JOINED_RAM.test(t) || JOINED_STORAGE.test(t)) && !/\b(?:ranuras?|slots?|soporta|para)\b/.test(t)) || (mapped === "cpu" && /\bplaca\b/.test(t) && RAM_WORD.test(t)))) {
       return is("combo");
     }
@@ -372,7 +376,8 @@ export function classifyKind(title: string, description: string, mlCategory?: st
 
   if (MULTI.test(t)) return no("multi");
   if (BUYS.test(t) || (!specific && BUYS.test(d) && !readCpu(d))) return no("compra");
-  if (!mlCategory && ((SERVICE.test(t) && !specific && !oneOnSale) || /^(?:servicio|mantenimiento|formateo)\b/.test(t))) return no("servicio");
+  // «Fuente 600w para tu PC» vende la fuente.
+  if (!mlCategory && ((SERVICE.test(PART_LEAD.test(t) ? t.replace(/\bpara\s+tu\s+\w+/, "") : t) && !specific && !oneOnSale) || /^(?:servicio|mantenimiento|formateo)\b/.test(t))) return no("servicio");
   if (!mlCategory && !specific && ((PLURAL_LEAD.test(t) && !oneOnSale && !readCpu(t) && !NOTEBOOK_LINE.test(t)) || (TWO_MACHINES.test(t) && !PART_LEAD.test(t)) || (PLURAL_PIECES.test(t) && !readCpu(t)?.slug && !readGpu(t)?.slug) || MULTI_TEXT.test(d.slice(0, 200)))) return no("multi");
   // «Combo … + Funda Notebook 15.6», «Repuestos Notebook Olidata X300c»: el accesorio nombra la
   // máquina a la que va. También en las categorías de ML, donde se publican como notebooks. Un título
@@ -382,7 +387,7 @@ export function classifyKind(title: string, description: string, mlCategory?: st
 
   if (mlCategory) return classifyMercadoLibre(t, mlCategory);
 
-  if (NEVER.test(t)) return no("otro-producto");
+  if (NEVER.test(t) || (NEVER_ALONE.test(t) && !MACHINE_LEAD.test(t))) return no("otro-producto");
   const cpu = readCpu(t);
   const gpu = readGpu(t);
   if (DOCK.test(t) && !specific) return no("accesorio");
@@ -402,7 +407,7 @@ export function classifyKind(title: string, description: string, mlCategory?: st
   if (lead) {
     const piece = pieceOf(lead);
     if (cpuWithMobo(t)) return is("combo");
-    if (/\b(?:[+,/&]|y|mas|\+)\b|[+,]/.test(t) && !/\b(?:notebook|laptop|pc)\b/.test(t) && piecesTogether(t, piece) > 1) return is("combo");
+    if (/\b(?:[+,/&]|y|mas|\+)\b|[+,]/.test(t) && !/\b(?:notebook|laptop|pc)\b/.test(t) && piecesTogether(withoutOwnTraits(t, piece), piece) > 1) return is("combo");
     if (piece === "cpu" && boardComesToo(d)) return is("combo");
     if (piece === "ram") return /\d\s*(?:gb|g\b|de\s*ram)|ddr\s*[2345]/.test(t) ? is("ram") : no("sin-identidad");
     if (piece === "storage") return /\d\s*(?:gb|tb|tera)|ssd|hdd|nvme|sata/.test(t) ? is("storage") : no("sin-identidad");
@@ -410,7 +415,7 @@ export function classifyKind(title: string, description: string, mlCategory?: st
   }
 
   if (/\bpara\s+(?:notebook|laptop|pc|computadora|macbook|mac)\b/.test(t) && !machineWordsBefore(t)) return no("accesorio");
-  if (NOT_COMPUTER.test(t) && !(NOTEBOOK.test(t) || /\b(pc|computadora|torre|cpu)\b/.test(t))) return no("otro-producto");
+  if (NOT_COMPUTER.test(t) && !(NOTEBOOK.test(t) || /\b(pc|computadora|torre|cpu)\b/.test(t) || (/\bsetup\b/.test(t) && (cpu || gpu?.slug)))) return no("otro-producto");
   const machineWords = NOTEBOOK.test(t) || isAllInOne(t, d) || MINI.test(t) || DESKTOP.test(t);
   if (/\b\d{2,3}\s*hz\b/.test(t) && !machineWords && !gpu?.slug && !cpu) return no("monitor");
 
@@ -479,6 +484,13 @@ export function classifyKind(title: string, description: string, mlCategory?: st
     if (/\b(pc|computadora|torre|equipo)\b/.test(d.slice(0, START)) && (readCpu(d) || readGpu(d))) return is("desktop");
   }
   return no("no-computadora");
+}
+
+/** «GT 630, 2 GB RAM» es la memoria de la placa, e «i5-8400 con gráfica» la integrada: no son otra pieza. */
+function withoutOwnTraits(t: string, piece: ComputerKind): string {
+  if (piece === "gpu") return t.replace(/(?:[,/]|\bcon\b)\s*\d{1,2}\s*gb\s*(?:de\s*)?(?:memoria\s*)?(?:ram\b|ddr\d)/g, " ");
+  if (piece === "cpu") return t.replace(/\bcon\s+(?:graficos?|graficas?|video)\b(?!\s*(?:de\b|[rg]tx|rx|gt|nvidia|geforce|radeon\s*rx|\d))/g, " ");
+  return t;
 }
 
 function pieceOf(lead: string): ComputerKind {

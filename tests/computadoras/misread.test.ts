@@ -141,3 +141,84 @@ describe("memoria y discos", () => {
     ]);
   });
 });
+
+// Lo que la primera versión de estas reglas leía peor que antes, encontrado al revisarla.
+describe("reglas que no se pasan de largo", () => {
+  const disks = (title: string, description: string) => read(title, description).storage.map(({ gb }) => gb);
+
+  it("un «busco una» al pasar no borra la ficha que sigue", () => {
+    const own = read("PC gamer", "Vendo porque necesito una notebook. Ryzen 5 3600, 16GB RAM, RTX 2060, SSD 480GB");
+    expect(own).toMatchObject({ ramGb: 16, cpu: { model: "3600" }, gpu: { model: "RTX 2060" }, storage: [{ gb: 480 }] });
+    const swap = read("Pc gamer gama media", "Busco laptop gamer o moto 200cc\nProcesador RYZEN 9 5900X\nGráfica ASUS ROG STRIX 3070 TI\nRam 32 GB DDR4");
+    expect(swap).toMatchObject({ ramGb: 32, cpu: { model: "5900X" }, gpu: { model: "RTX 3070 Ti" } });
+  });
+
+  it.each([
+    ["Ryzen 5 5600G. Gráficos: Radeon integrados - Tarjeta gráfica dedicada: no tiene", true],
+    ["i7-1185G7, Intel Iris Xe. La vendo únicamente porque voy a cambiar a una notebook gamer de mayor tamaño y con gráfica dedicada", true],
+    ["i7, 8 de ram, gráfica nvidia no cuenta con batería", false],
+  ])("la dedicada que no está: %s", (description, integrated) => {
+    expect(read("Notebook", description).gpu?.integrated).toBe(integrated);
+  });
+
+  it("lo ampliable es la memoria, no el disco que sigue", () => {
+    expect(disks("Notebook Gateway", "Core i3-1005G1, 4 GB RAM (se puede ampliar la memoria)\nSSD 128 GB")).toEqual([128]);
+    expect(disks("PC gamer", "8 GB de ram (se le puede agregar otra más)\nDisco duro de 1 TB principal")).toEqual([1000]);
+    expect(disks("PC gamer", "ssd 240gb, se le puede agregar un ssd de 1tb")).toEqual([240]);
+  });
+
+  it("«2 ssd (120gb + 480gb)» son esos dos", () => {
+    expect(disks("PC gamer", "2 ssd Kingston (120gb + 480gb)")).toEqual([120, 480]);
+    expect(disks("PC gamer", "2 discos ssd 450 gb y 900 gb")).toEqual([450, 900]);
+    expect(disks("PC gamer", "2 discos: 240gb ssd y 1tb hdd")).toEqual([240, 1000]);
+    expect(disks("PC gamer", "2 ssd 240gb + 1tb hdd")).toEqual([240, 240, 1000]);
+  });
+
+  it("un disco dicho dos veces, o el de otros avisos, no es otro disco", () => {
+    expect(disks("Notebook Lenovo", "Almacenamiento: 512 GB (476 GB reales, 446 GB disponibles)")).toEqual([512]);
+    expect(disks("MacBook Pro 14 M4 Pro", "1TB de almacenamiento SSD. La mayoría de las que se venden acá son de 512GB, esta es de 1TB")).toEqual([1000]);
+    expect(disks("PC gamer", "contiene 3 ssd de 480gb los otros dos de 250gb kingston")).toContain(250);
+  });
+
+  it.each([
+    ["Memoria RAM DDR4 2x8GB, impecable", 16],
+    ["Kit ram DDR5 corsair vengeance 6400mhz 2x16g. Precio en dólares", 32],
+    ["Memorias Dimm 64 Mb varias velocidades", null],
+  ])("la memoria de «%s»", (title, gb) => {
+    expect(read(title).ramGb).toBe(gb);
+  });
+
+  it("la memoria de la placa no reemplaza a la del equipo", () => {
+    expect(read("PC gamer", "i5-9400f RTX 2060 super 16GB RAM DDR4 (8GB DDR6) ssd 500gb").ramGb).toBe(16);
+    expect(read("Notebook gamer", "rtx 5070ti 12gb vram, que la mayoría está limitada por calentamiento. Ram 32gb ddr5").ramGb).toBe(32);
+  });
+
+  it.each([
+    ["PC ideal photoshop i7 16gb", "desktop"],
+    ["Computadora para punto de venta i3 4gb", "desktop"],
+    ["Notebook HP i5 8gb con lector micro SD", "notebook"],
+    ["PC GAMER O PERMUTO, IPHONE 15", "desktop"],
+    ["Setup Gamer Completo RTX 3050 + Monitor Xiaomi", "desktop"],
+    ["HP All in One 21.5 LED i5", "all-in-one"],
+    ["Fuente 600w para tu PC", "psu"],
+    ["Tarjeta de video Nvidia GT 630, 2 GB RAM, HDMI/DVI/VGA", "gpu"],
+    ["Procesador Intel Core i5-8400 con gráfica, socket 1151", "cpu"],
+    ["Placa de video RX 580 8gb + 16gb ram", "combo"],
+    ["Memoria micro SD 64gb", null],
+    ["iPhone 15 permuto por pc gamer", null],
+    ["Service para tu PC", null],
+    ["Kit led all in one", null],
+  ])("qué vende «%s»", (title, kind) => {
+    expect(read(title).kind).toBe(kind);
+  });
+
+  it("un Athlon 64 X2 no es un Athlon II", () => {
+    expect(read("Procesador AMD Athlon 64 X2 4800+").cpu?.label).toBe("AMD Athlon 64 X2 4800");
+  });
+
+  it("un texto que repite la palabra del disco se lee en el acto", () => {
+    const start = performance.now();
+    read("PC gamer", "ssd ".repeat(1000));
+    expect(performance.now() - start).toBeLessThan(1500);
+  });
+});

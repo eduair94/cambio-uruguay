@@ -620,13 +620,13 @@ real en `tests/computadoras/misread.test.ts`.
 - **Familias nuevas de procesador**: Core M, Atom, AMD serie E y Apple serie A. Una familia nueva va en
   `report.ts`, `app/utils/computadoras.ts` y `mcp/src/computers/recommend.ts`.
 
-Medido contra la auditoría (errores que quedan / errores corregidos): RAM 64 / 226, discos 192 / 238, placa
+Medido contra la auditoría (errores que quedan / errores corregidos): RAM 64 / 226, discos 193 / 237, placa
 34 / 299, procesador 54 / 226, tipo 48 / 394. Sobre 15.264 avisos cambia el tipo de 1.079: 217 que se
 rechazaban ahora entran y 457 que se publicaban salen. El lector tarda alrededor de 1 ms por aviso.
 
 **Lo que queda mal**: cuando el título y la descripción se contradicen («RTX 3060» arriba, «RTX 3070» abajo)
 gana el título; un equipo vendido junto con una impresora, un monitor o un televisor sigue siendo ambiguo; y quedan los
-discos que la auditoría vio y el lector todavía no (192).
+discos que la auditoría vio y el lector todavía no (193).
 
 ## Lo que queda
 

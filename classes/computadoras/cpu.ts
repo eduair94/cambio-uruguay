@@ -365,10 +365,12 @@ function readAmdOther(text: string): CpuIdentity | null {
   }
   const athlon = /\bathlon\s*(?:64\s*)?(?:silver\s*|gold\s*|pro\s*|(ii|ll|11|x[234])\s*(?:x[234]\s*)?)?(\d{3,4}(?!\s*(?:gb|mb|mhz))[a-z]{0,2})?(?![a-z0-9])/.exec(text);
   if (athlon) {
-    const old = !!athlon[1];
+    // El Athlon 64 X2 (AM2, 2005) no es un Athlon II.
+    const first = /^athlon\s*64/.test(athlon[0]);
+    const old = !!athlon[1] && !first;
     const model = athlon[2]?.toUpperCase() ?? null;
     const am4 = !!model && !old && /^(200|220|240|300|3000|320)/.test(model);
-    return { brand: "amd", family: "athlon", model, slug: model ? `cpu:athlon-${old ? "ii-" : ""}${model.toLowerCase()}` : null, label: `AMD Athlon${old ? " II" : ""}${model ? ` ${model}` : ""}`, generation: null, socket: am4 ? "AM4" : null, ramType: am4 ? "ddr4" : null, mobile: false, year: am4 ? 2018 : null };
+    return { brand: "amd", family: "athlon", model, slug: model ? `cpu:athlon-${old ? "ii-" : first ? "64-" : ""}${model.toLowerCase()}` : null, label: `AMD Athlon${old ? " II" : first ? ` 64${/^x/.test(athlon[1] ?? "") ? ` ${athlon[1]!.toUpperCase()}` : ""}` : ""}${model ? ` ${model}` : ""}`, generation: null, socket: am4 ? "AM4" : null, ramType: am4 ? "ddr4" : null, mobile: false, year: am4 ? 2018 : null };
   }
   // «AMD 3020e», «3050U»: los Athlon de notebook que se venden sin la palabra.
   const small = /(?<![a-z0-9])(30[125][05]e|3050u|3150u)(?![a-z0-9])/.exec(text);

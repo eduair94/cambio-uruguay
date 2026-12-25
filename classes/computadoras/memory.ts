@@ -62,6 +62,21 @@ const OPTIONAL_LEAD =
 /** Entre la frase y la cantidad, hasta 30 letras de la misma frase. */
 const SAME_PHRASE = "(?:(?! y )[^.,:;/#+0-9]|\\.(?=\\d)|(?<=m\\.?)2|\\d(?=\\s*(?:mas|slots?|modulos?|bancos?)\\b)){0,30}?";
 const OPTIONAL = new RegExp(`(?<![a-z0-9])${OPTIONAL_LEAD}${SAME_PHRASE}${AMOUNT}(?:\\s*(?:de\\s*|y\\s*|o\\s*|u\\s*|\\+\\s*)?(?:${RAM_LABEL}|${DRIVE_WORD}|en)?\\s*(?:y|o|u)\\s*(?:de\\s*)?${AMOUNT})*`, "g");
+/** Lo que puede ir entre «se le puede agregar» y el disco que se agrega. */
+const TO_THE_DRIVE = /^\s*(?:(?:un|otro|mas|el|al?|de|en|con|hasta|segundo)\s+)*$/;
+/**
+ * «4 GB RAM (se puede ampliar) / SSD 128 GB»: lo ampliable es la memoria y el disco es del equipo. Un
+ * disco es opcional si es lo que se agrega («agregar un ssd de 1tb») o hasta dónde se lleva («a 1tb»).
+ */
+function isOptional(found: string): boolean {
+  const lead = new RegExp(`^${OPTIONAL_LEAD}`).exec(found)![0];
+  const between = found.slice(lead.length).split(/\d+(?:[.,]\d)?\s*(?:gb|tb)/)[0]!;
+  const drive = new RegExp(`(?<![a-z])${DRIVE_WORD}(?![a-z])`).exec(between);
+  if (!drive || /\b(?:a|hasta)\s*$/.test(between)) return true;
+  return !/(?:ampli|aument|expand|extend|upgrade)\w*$/.test(lead) && TO_THE_DRIVE.test(between.slice(0, drive.index));
+}
+/** «La mayoría de las que se venden son de 512 GB»: las de otros. */
+const OF_OTHERS = new RegExp(`\\b(?:la\\s+mayoria\\s+de\\s+l[ao]s|l[ao]s\\s+(?:otr[ao]s|demas)\\s+que)\\b[^.;|]{0,80}?${AMOUNT}`, "g");
 const OPTIONAL_AFTER = new RegExp(`${AMOUNT}\\s*(?:de\\s*)?(?:ram|ssd|hdd|nvme)?\\s*(?:max(?:im[oa])?(?=\\s*(?:[.,;/#-]|$))|opcional)`, "g");
 
 /** «141 GB de 477 GB»: lo ocupado contra lo que mide. */
@@ -83,10 +98,15 @@ export function memoryText(text: string): string {
     return gb >= 3.9 && Math.abs(gb - Math.round(gb)) < 0.16 ? `${Math.round(gb)}gb` : all;
   });
   return out
-    .replace(OPTIONAL, hide)
+    .replace(OPTIONAL, (found) => (isOptional(found) ? hide(found) : found))
+    .replace(OF_OTHERS, hide)
     .replace(OPTIONAL_AFTER, hide)
     .replace(USED_OF, hide)
-    .replace(FREE_SPACE, (all, raw: string) => (formattedSize(num(raw)) ? all : hide(all)));
+    .replace(FREE_SPACE, (all, raw: string, at: number, whole: string) => {
+      // «512 GB (446 GB disponibles)»: el disco ya se dijo. «446 GB disponibles» solo es uno de 480.
+      const said = /(\d{3,4})\s*gb[^;|]{0,40}$/.exec(whole.slice(0, at));
+      return formattedSize(num(raw)) && !(said && Number(said[1]) >= num(raw)) ? all : hide(all);
+    });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -109,12 +129,12 @@ const RAM_BEFORE = new RegExp(
   "g"
 );
 /** Lo que sigue a un número sin unidad y dice que no es una cantidad de memoria. */
-const NOT_A_SIZE = /^\s*(?:x|slots?|ranuras?|modulos?|memorias?|rams?|sticks?|zocalos?|canales|bancos?|nucleos|puertos|mhz|mt|tb|%|gen|er|ta|va|hs|meses|anos?|de\s*\d{1,2}\s*(?:gb|cada)|\+)/;
+const NOT_A_SIZE = /^\s*(?:x|slots?|ranuras?|modulos?|memorias?|rams?|sticks?|zocalos?|canales|bancos?|nucleos|puertos|mhz|mt|mb|kb|tb|%|gen|er|ta|va|hs|meses|anos?|de\s*\d{1,2}\s*(?:gb|cada)|\+)/;
 
 const RAM_TOTAL = /(?<![0-9.,x])(\d{1,3})\s*gb\s*(?:de\s*(?:memoria\s*)?ram\s*)?(?:en\s*)?total(?:es)?(?![a-z])|(?<![a-z])total\s*(?:de\s*|:\s*|=\s*)?(\d{1,3})\s*gb/g;
 
-const KIT = /(?<![a-z0-9.,])([1-8])\s*x\s*(\d{1,2})\s*(gb)?(?:\s*(?:\+|y)\s*([1-4])\s*x\s*(\d{1,2})\s*(?:gb)?)?(?![a-z0-9.,]|\s*(?:mm|cm|"|usb|fan|cooler|tb))/g;
-const KIT_REVERSED = /(?<![a-z0-9.,])(\d{1,2})\s*(gb)?\s*x\s*([1-4])(?![a-z0-9.,]|\s*(?:mm|cm|"|gb|tb))/g;
+const KIT = /(?<![a-z0-9.,])([1-8])\s*x\s*(\d{1,2})\s*(gb)?(?:\s*(?:\+|y)\s*([1-4])\s*x\s*(\d{1,2})\s*(?:gb)?)?(?![a-z0-9]|[.,]\d|\s*(?:mm|cm|"|usb|fan|cooler|tb))/g;
+const KIT_REVERSED = /(?<![a-z0-9.,])(\d{1,2})\s*(gb)?\s*x\s*([1-4])(?![a-z0-9]|[.,]\d|\s*(?:mm|cm|"|gb|tb))/g;
 /** El número de antes es de otra cosa: «Ryzen 3 RAM 16gb», «DLSS 3 memoria», «A520M-A 2». */
 const NOT_A_COUNT = "(?<!(?:ryzen|core|ultra|[ir]|gen|ddr|dlss|fsr|windows|win|intel|v|-\\s*[a-z]|[a-z]*\\d{3,4}[a-z]*)\\s*-?\\s*)";
 const COUNTED = new RegExp(
@@ -138,7 +158,7 @@ export interface RamReading {
 }
 
 /** El que sigue ya trae su propia cantidad: en «3060 12gb RAM: 8gb» los 12 son de la placa. */
-const OWN_AMOUNT = new RegExp(`^(?:[\\s:=,-]|${RAM_KIND}|${SPEED}|${RAM_WORDS}(?![a-z])){0,8}(?:[1-9]|[1-4]\\d)\\s*gb(?!\\s*(?:x|\\+|(?:de\\s*)?(?:video|vram|grafica|dedicad|integrad|nvidia|radeon|[rg]tx|${DRIVE_WORD})))|^\\s*[:=]`);
+const OWN_AMOUNT = new RegExp(`^(?:[\\s:=,-]|${RAM_KIND}|${SPEED}|${RAM_WORDS}(?![a-z])){0,8}(?:[1-9]|[1-4]\\d)\\s*gb(?!\\s*(?:x|\\+|(?:de\\s*)?(?:video|vram|grafica|dedicad|integrad|nvidia|radeon|[rg]tx|g?ddr\\s*[67]|${DRIVE_WORD})))|^\\s*[:=]`);
 
 const spanOf = (match: RegExpMatchArray): Span => [match.index!, match.index! + match[0].length];
 const around = (text: string, [start, end]: Span, width: number): string => `${text.slice(Math.max(0, start - width), start)} # ${text.slice(end, end + width)}`;
@@ -344,7 +364,7 @@ const NOT_A_DRIVE_WORD =
 // Un punto sólo dentro de la palabra («m.2», «2.5»): «ssd crucial. 1 tb de almacenamiento» es otra frase.
 const DRIVE_MODEL = `(?!${NOT_A_DRIVE_WORD})[a-z][a-z0-9+-]{0,14}(?:\\.[a-z0-9+-]{1,6})?`;
 const WORD_FIRST = new RegExp(
-  `(ssd|nvme|m\\.?2|hdd|emmc|discos?\\s*(?:duros?|solidos?|rigidos?|mecanicos?|ssd|hdd)?|almacenamiento)\\s*(?:de\\s*|:\\s*|-\\s*)?(?:${DRIVE_BUS}\\s*)*(?:de\\s*)?((?:${DRIVE_MODEL}\\s+){0,3})(?:${DRIVE_BUS}\\s*)*(?:de\\s*)?(\\d{1,4}(?:[.,]\\d{1,2})?)\\s*${STORAGE_UNIT}?(?![a-z0-9])`,
+  `(ssd|nvme|m\\.?2|hdd|emmc|discos?\\s*(?:duros?|solidos?|rigidos?|mecanicos?|ssd|hdd)?|almacenamiento)\\s*(?:de\\s*|:\\s*|-\\s*)?(?:${DRIVE_BUS}\\s*){0,6}(?:de\\s*)?((?:${DRIVE_MODEL}\\s+){0,3})(?:${DRIVE_BUS}\\s*){0,6}(?:de\\s*)?(\\d{1,4}(?:[.,]\\d{1,2})?)\\s*${STORAGE_UNIT}?(?![a-z0-9])`,
   "g"
 );
 /** «Samsung 750 evo», «Crucial MX 500 1TB»: el número es del modelo. */
@@ -352,13 +372,20 @@ const MODEL_TAIL = new RegExp(`^\\s*(?:(?:evo|pro|qvo|plus|w|watts?)(?![a-z])|(?
 
 /** El segundo de dos iguales: «2 x 1tb» se escribe «1tb ~ 1tb». */
 const TWIN = "~";
-const COPIES: ReadonlyArray<[RegExp, (count: string, size: string, word: string) => string]> = [
+/** «2 ssd (120gb + 480gb)», «2 discos: 240gb ssd y 1tb hdd»: son los dos que se nombran, no dos del primero. */
+const NEXT_SIZE = new RegExp(`^(\\s*${DRIVE_WORD})?\\s*(?:\\+|/|,|y|e)\\s*(?:otro\\s*(?:de\\s*)?|de\\s*)?\\d{1,4}(?:[.,]\\d)?\\s*(?:gb|tb)(?![a-z0-9])(\\s*(?:de\\s*)?${DRIVE_WORD}(?![a-z]))?`);
+function listsEach(word: string, rest: string): boolean {
+  const next = NEXT_SIZE.exec(rest);
+  // «2 ssd 240gb + 1tb hdd»: el rígido trae su palabra y es aparte.
+  return !!next && (!/ssd|hdd|nvme|m\.?2/.test(word) || !next[2]);
+}
+const COPIES: ReadonlyArray<[RegExp, (count: string, size: string, word: string, rest: string) => string | null]> = [
   // «2x1tb nvme», «2 x 240gb ssd».
   [new RegExp(`(?<![a-z0-9.,])([2-4])\\s*x\\s*(\\d{1,4}\\s*(?:gb|tb))(?![a-z0-9])(\\s*(?:de\\s*)?${DRIVE_WORD})?`, "g"), (count, size, word) => Array(Number(count)).fill(`${size}${word}`).join(` ${TWIN} `)],
   // «2 discos ssd de 240gb», «dos hdd 500gb», «2x ssd 1tb».
   [
     new RegExp(`(?<![a-z0-9.,])([2-4]|dos|tres|cuatro)\\s*x?\\s*((?:discos?|ssds?|hdds?|nvmes?|m\\.?2)(?:\\s*(?:duros?|solidos?|rigidos?|ssds?|hdds?|nvmes?|m\\.?2|sata|de|kingston|wd|seagate|samsung))*)\\s*(\\d{1,4}\\s*(?:gb|tb))(?![a-z0-9])`, "g"),
-    (count, word, size) => Array(COUNT_WORD[count] ?? Number(count)).fill(`${word} ${size}`).join(` ${TWIN} `),
+    (count, word, size, rest) => listsEach(word, rest) ? null : Array(COUNT_WORD[count] ?? Number(count)).fill(`${word} ${size}`).join(` ${TWIN} `),
   ],
   // «ssd 240gb x2».
   [new RegExp(`(?<![0-9.,x])(\\d{1,4}\\s*(?:gb|tb))(\\s*${DRIVE_WORD})?\\s*x\\s*([2-4])(?![a-z0-9.,]|\\s*(?:puertos?|usb|slots?|salidas?|entradas?|ventiladores|fans?|coolers?|hdmi))`, "g"), (size, word, count) => Array(Number(count)).fill(`${size}${word}`).join(` ${TWIN} `)],
@@ -371,9 +398,9 @@ function drivesText(text: string): string {
   // «MacBook Air M2 256GB»: el M2 es el chip.
   let out = /(?<![a-z])(?:mac|macbook|imac|apple|chip)(?![a-z])/.test(text) ? text.replace(/(?<![a-z0-9.-])m2(?![a-z0-9.])/g, hide) : text;
   for (const [pattern, write] of COPIES) {
-    out = out.replace(pattern, (all: string, a: string, b: string, c: string) => {
+    out = out.replace(pattern, (all: string, a: string, b: string, c: string, at: number, whole: string) => {
       const size = /\d{1,4}\s*(?:gb|tb)/.exec(all)![0];
-      return isDriveAmount(size.replace(/\s/g, "")) ? write(a, b ?? "", c ?? "") : all;
+      return isDriveAmount(size.replace(/\s/g, "")) ? write(a, b ?? "", c ?? "", whole.slice(at + all.length)) ?? all : all;
     });
   }
   const amounts = [...out.matchAll(/(?<![0-9.,x])\d{1,4}(?:[.,]\d{1,2})?\s*(?:gb|tb)(?![a-z0-9])/g)].filter(([raw]) => isDriveAmount(raw.replace(/\s/g, "")));

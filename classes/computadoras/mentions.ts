@@ -43,6 +43,13 @@ const SOUGHT =
   /(?<!\bno\s)(?<!\bsi\s)\b(?:caracteristicas\s+(?:de\s+)?)?(?:(?:la|lo|el)\s+que\s+(?:yo\s+)?(?:busco|necesito|quiero)|(?:busco|necesito)\s+(?:una?|algo|otr[ao]|pc|notebook|laptop|computadora|placa|grafica)\b(?!\s*(?:vend|comprador)))/g;
 const OWN_AGAIN = /\b(?:l[ao]\s+mi[ao]|mi\s+(?:pc|notebook|laptop|compu|computadora|equipo)|(?:la|lo|el)\s+que\s+(?:tengo|vendo|ofrezco|entrego)|ofrezco|entrego|doy|vendo|caracteristicas\s+de\s+(?:la\s+)?(?:mia|que\s+tengo))\b/;
 
+/**
+ * «Vendo porque necesito una notebook. Ryzen 5 3600…», «Busco laptop o moto. Procesador: Ryzen 9…»: un
+ * «busco una» al pasar termina con su frase, o donde empieza la ficha. La lista de «la que busco» no.
+ */
+const PASSING_END =
+  /[.;|](?!\d)(?!\s*(?:minimo|que\s+tenga|tiene\s+que|preferent|de\s+preferencia|con\s))|(?<!\b(?:con|de|del|y|o|buen|un|tenga|minimo)\s)(?<!,\s?)\b(?:procesador|microprocesador|caracteristicas|especificaciones|componentes|specs|motherboard|memoria\s+ram)\b/;
+
 /** El texto sin lo que el vendedor busca. */
 export function withoutSought(text: string): string {
   let out = "";
@@ -50,8 +57,9 @@ export function withoutSought(text: string): string {
   for (const match of text.matchAll(SOUGHT)) {
     if (match.index < from) continue;
     const after = match.index + match[0].length;
-    const own = OWN_AGAIN.exec(text.slice(after));
-    const end = own ? after + own.index : text.length;
+    const rest = text.slice(after);
+    const ends = [OWN_AGAIN.exec(rest)?.index, /\bque\s/.test(match[0]) ? undefined : PASSING_END.exec(rest)?.index];
+    const end = after + Math.min(...ends.map((index) => index ?? rest.length));
     out += `${text.slice(from, match.index)}# `;
     from = end;
   }

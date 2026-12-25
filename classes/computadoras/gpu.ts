@@ -325,12 +325,18 @@ const UNNAMED: readonly RegExp[] = [
 const HYPOTHETICAL =
   /\b(?:(?:agrega[rn]|suma[rn]|incorpora[rn]|coloca[rn]|poner|poniendo|instala[rn]|actualiza[rn])\w*|agregale|ponele|instalale|soport\w*|admite\w*|acept\w*|permite\w*|necesi\w*|requier\w*|quier\w*|falta\w*|futur\w*|upgrade|posibilidad|opcion\w*|compatible\w*|(?:permut\w*|cambio)\s+(?:solo\s+)?por|sin|no|ni|busco|adaptador)\b[^.;/,()|]{0,45}$|\bpara\b[^.;/,()|]{0,20}$/;
 
+/** «Tarjeta gráfica dedicada: no tiene». «Gráfica nvidia no cuenta con batería» habla de otra cosa. */
+const DENIED = /^\s*(?::\s*(?:no(?!\s+(?:es\s+)?(?:integrad|compartid))|sin|ningun[ao]?)(?![a-z])|no(?:\s+(?:tiene|trae|posee|viene|incluye|incluid[ao]))?\s*(?:[.,;|]|$))/;
+/** «La vendo porque voy a cambiar a una notebook gamer … con gráfica dedicada»: es la próxima. */
+const NEXT_MACHINE = /\b(?:cambi\w+|pas(?:ar(?:me)?|o|e))\s+a\s+(?:una?|otr[ao])\b[^.;|]*$/;
+
 function readUnnamed(text: string): GpuIdentity | null {
   const integrated = readIntegrated(text);
   for (const [clue, pattern] of UNNAMED.entries()) {
     for (const match of text.matchAll(pattern)) {
       if (HYPOTHETICAL.test(text.slice(Math.max(0, match.index - 60), match.index))) continue;
       const found = match[0];
+      if (DENIED.test(text.slice(match.index + found.length)) || NEXT_MACHINE.test(text.slice(Math.max(0, match.index - 110), match.index))) continue;
       // Una integrada nombrada pesa más que una placa sin marca, salvo que se la llame dedicada.
       if (clue === 2 && integrated && (!/dedicad/.test(found) || /vram/.test(found))) continue;
       const nvidia = clue === 0 || /nvidia|geforce/.test(found);
