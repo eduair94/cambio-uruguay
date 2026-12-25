@@ -82,11 +82,11 @@ describe('las fichas de aviso se pueden compartir', () => {
     'pages/autos-usados-uruguay/[key].vue',
     'pages/motos-usadas-uruguay/aviso/[key].vue',
     'pages/computadoras-usadas-uruguay/aviso/[slug].vue',
-  ])('%s: el botón va antes del título y el precio usa la clase común', path => {
+  ])('%s: el botón va arriba a la derecha y el precio usa la clase común', path => {
     const page = readFileSync(join(APP, path), 'utf8')
-    expect(page).toMatch(
-      /<ShareButtons\s+corner[^>]*>\s*<h1 class="cu-section-title cu-listing-title"/
-    )
+    expect(page).toMatch(/<ListingTopbar :breadcrumbs="breadcrumbs">\s*<ShareButtons\s[^>]*compact/)
+    expect(page.match(/<ShareButtons\b/g)).toHaveLength(1)
+    expect(page).toMatch(/<h1 class="cu-section-title cu-listing-title/)
     expect(page).toContain('cu-listing-price')
   })
 })

@@ -1814,6 +1814,20 @@ export function computerSpecChips(listing: ComputerPublicListing): string[] {
   return chips.filter((chip): chip is string => !!chip)
 }
 
+/** Lo que decide de una computadora, con su ícono, para la tira bajo el título de su ficha: procesador,
+ * placa, memoria y disco. Los mismos textos que la tarjeta, y cada uno sólo si se leyó. */
+export function computerKeyFacts(
+  listing: ComputerPublicListing
+): Array<{ icon: string; text: string }> {
+  const facts = [
+    { icon: COMPUTER_KIND_ICON.cpu, text: listing.cpu?.label ?? null },
+    { icon: COMPUTER_KIND_ICON.gpu, text: computerGpuLabel(listing) },
+    { icon: COMPUTER_KIND_ICON.ram, text: computerRamLabel(listing) },
+    { icon: COMPUTER_KIND_ICON.storage, text: computerStorageLabel(listing.storage) },
+  ]
+  return facts.filter((fact): fact is { icon: string; text: string } => !!fact.text)
+}
+
 /**
  * El índice de rendimiento como se muestra: «62 de 100», con «≈» cuando alguna pieza se estimó por
  * su gama. null si la fila no lo trae (sin procesador ni placa identificados, o escrita antes de

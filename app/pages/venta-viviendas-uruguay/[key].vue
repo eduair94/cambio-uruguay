@@ -1,22 +1,34 @@
 <template>
   <VContainer class="sale-detail">
-    <!-- Si la página anterior es la búsqueda, «Volver» es el «atrás» del navegador: la lista vuelve
+    <ListingTopbar>
+      <template #lead>
+        <!-- Si la página anterior es la búsqueda, «Volver» es el «atrás» del navegador: la lista vuelve
          con su ventana cargada y a la altura del aviso, como en la ficha de alquiler. Un enlace
          nuevo la arrancaba en el primer resultado. -->
-    <a
-      v-if="historyBack"
-      :href="backPath"
-      class="sale-detail__back"
-      :aria-label="t('back')"
-      @click.prevent="router.back()"
-    >
-      <VIcon icon="mdi-arrow-left" size="20" />
-      {{ t('back') }}
-    </a>
-    <NuxtLink v-else :to="backPath" class="sale-detail__back" :aria-label="t('back')">
-      <VIcon icon="mdi-arrow-left" size="20" />
-      {{ t('back') }}
-    </NuxtLink>
+        <a
+          v-if="historyBack"
+          :href="backPath"
+          class="sale-detail__back"
+          :aria-label="t('back')"
+          @click.prevent="router.back()"
+        >
+          <VIcon icon="mdi-arrow-left" size="20" />
+          {{ t('back') }}
+        </a>
+        <NuxtLink v-else :to="backPath" class="sale-detail__back" :aria-label="t('back')">
+          <VIcon icon="mdi-arrow-left" size="20" />
+          {{ t('back') }}
+        </NuxtLink>
+      </template>
+      <VBtn
+        v-if="data"
+        icon="mdi-share-variant-outline"
+        variant="text"
+        :aria-label="t('share')"
+        :title="t('share')"
+        @click="share"
+      />
+    </ListingTopbar>
     <section v-if="error || !data" class="sale-detail__failure" aria-live="polite">
       <h1 class="cu-section-title">
         {{ t(failureCode === 404 ? 'detailNotFoundTitle' : 'detailUnavailableTitle') }}
@@ -49,12 +61,6 @@
           >
             {{ t(favorites.has(property.key) ? 'unsave' : 'save') }}
           </VBtn>
-          <VBtn
-            icon="mdi-share-variant-outline"
-            variant="text"
-            :aria-label="t('share')"
-            @click="share"
-          />
         </div>
       </header>
       <ListingSectionNav :items="sections" :top-label="t('topShort')" class="sale-detail__nav" />

@@ -252,8 +252,8 @@
   text-wrap: balance;
 }
 
-/* The H1 of a listing sheet (car, motorcycle, computer), with `cu-section-title`. It wraps beside the
-   `<ShareButtons corner>` before it, so both live in a plain block: a flex or a grid ignores a float. */
+/* The H1 of a listing sheet (car, motorcycle, computer), with `cu-section-title`. The share button is
+   in the row above it (`<ListingTopbar>`), so the title has its column's whole width. */
 .cu-listing-title {
   margin: 0;
   overflow-wrap: anywhere;
