@@ -200,6 +200,9 @@ function familyWritten(cpu: CpuIdentity, read: string): boolean {
   if (family === "core-2") return /core\s*2|duo|quad/.test(text);
   if (family === "intel-n") return /(?<![a-z0-9])n\s?\d{2,3}(?![0-9])/.test(text);
   if (family === "a-series") return /(?<![a-z0-9])a(?:4|6|8|9|10|12)(?![0-9])/.test(text);
+  if (family === "core-m") return /core\s*m(?![a-z])/.test(text);
+  if (family === "amd-e") return /(?<![a-z0-9])e[12][\s-]*\d{0,4}(?![a-z])/.test(text);
+  if (family === "apple-a") return /(?<![a-z0-9])a18(?![0-9])/.test(text);
   return text.includes(family);
 }
 
@@ -236,7 +239,9 @@ function gpuOf(finding: PhotoFinding, notebook: boolean): GpuIdentity | null {
   const bare = finding.value.replace(VRAM, " ");
   const value = digitsHeld(finding.value, finding.read) ? finding.value : digitsHeld(bare, finding.read) ? bare : null;
   const gpu = value === null ? null : readGpu(norm(value), notebook);
-  return gpu && seriesWritten(gpu, finding.read) ? gpu : null;
+  // Una dedicada sin modelo («GeForce RTX») dice algo en el texto del vendedor; en una calcomanía, nada.
+  if (!gpu || (!gpu.model && !gpu.integrated)) return null;
+  return seriesWritten(gpu, finding.read) ? gpu : null;
 }
 
 /**

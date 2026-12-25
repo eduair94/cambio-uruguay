@@ -94,6 +94,7 @@ const FAMILY_TIER: Record<string, number> = {
   "ryzen-3": 1, "ryzen-5": 1.6, "ryzen-7": 2.1, "ryzen-9": 2.8,
   "apple-m": 2, xeon: 1.8, threadripper: 3.5,
   "intel-n": 0.5, celeron: 0.4, pentium: 0.5, athlon: 0.5, "a-series": 0.5, sempron: 0.3, fx: 0.9, phenom: 0.6, "core-2": 0.4,
+  "core-m": 0.7, atom: 0.2, "amd-e": 0.25, "apple-a": 1.8,
 };
 
 /**

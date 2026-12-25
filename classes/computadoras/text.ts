@@ -15,6 +15,8 @@ export function norm(text: string | null | undefined): string {
     .replace(/[“”″]/g, '"')
     .replace(/[‘’′]/g, "'")
     .replace(/[º°]/g, " ")
+    // «2×8GB»: el signo de multiplicar es la «x» de un kit.
+    .replace(/×/g, "x")
     // «I7 | 16gb Ram | Ssd» separa piezas: la barra queda como `/`, que ningún `\s*` cruza.
     .replace(/[|•·]/g, " / ")
     .replace(/[–—]/g, " - ")
