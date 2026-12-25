@@ -3,26 +3,25 @@
 // Two failure modes this exists to prevent, both seen elsewhere in this repo:
 //
 //  1. THE THIN PULL. A run where the endpoint saturated after three lenders, or where most sites
-//     were down, produces a snapshot that is technically valid and mostly empty. Writing it would
-//     silently replace a full set of verified facts with three of them. So a run that verified far
-//     fewer lenders than the last good one is refused outright — the same rule
-//     classes/bankos/store.ts applies to the discount map.
+//     were down. Its three lenders are news and the rest keep last week's facts (`carryForward`), but
+//     it does not make the whole board «reverificado hoy»: the date moves with half of it (`verifiedOn`).
 //
 //  2. THE SILENT REWRITE. A model having a bad day can flip a dozen booleans at once. A run where
 //     most of the catalogue "changed" is not a week of news, it is a malfunction, so it is refused
 //     too. The threshold is deliberately generous: real weeks change one or two lenders.
 //
-// Both refusals keep the previous snapshot, which the page keeps serving with its own "verificado
+// A refusal keeps the previous snapshot, which the page keeps serving with its own "verificado
 // el …" date visible. Stale and honest beats fresh and wrong.
+import { areLegalCaps, type CapTables } from "../loans/reading";
 import type { LenderFactPatch, LoanTierChange, LoanTierSnapshot } from "./types";
 import type { LoanLenderSeed } from "./catalog";
 
-/** A run that re-verified less than this share of the catalogue cannot replace a fuller one. */
-export const MIN_VERIFIED_RATIO = 0.5;
+/** The board is as recent as this share of the catalogue. */
+export const VERIFIED_SHARE = 0.5;
 /** A run where more than this share of re-verified lenders "changed" is treated as a malfunction. */
 export const MAX_CHANGE_RATIO = 0.6;
 /**
- * Past this age both guards stand down. Each refusal keeps the old snapshot, the distance to it grows and the
+ * Past this age that guard stands down. Each refusal keeps the old snapshot, the distance to it grows and the
  * next run is refused too: the board was frozen from 2026-11-08 to 2026-12-25 that way.
  */
 export const STALE_DAYS = 21;
@@ -124,14 +123,6 @@ export function evaluateRun(
   }
 
   const recent = !!previous && now.getTime() - Date.parse(previous.asOf) < STALE_DAYS * 86_400_000;
-  const ratio = patches.length / Math.max(1, lenders.length);
-  if (recent && ratio < MIN_VERIFIED_RATIO && patches.length < previous.verified) {
-    return {
-      accept: false,
-      reason: `solo se verificaron ${patches.length}/${lenders.length} prestamistas y el snapshot anterior tenía ${previous.verified} — no se pisa`,
-      changes,
-    };
-  }
 
   // A note is prose the researcher adds almost every week, not a fact that moved: counting it refused
   // every run from 2026-11-22 to 2026-12-13 («cambiaron 20 de 21 fichas») and froze the board for weeks.
@@ -161,4 +152,21 @@ export function carryForward(
 ): LenderFactPatch[] {
   const freshIds = new Set(fresh.map((p) => p.id));
   return [...fresh, ...previous.filter((p) => !freshIds.has(p.id))];
+}
+
+/**
+ * The day by which half of the catalogue had been verified: the date of the board. With the date of the
+ * run, one lender read today would present 27 cards of last month as checked today.
+ */
+export function verifiedOn(patches: readonly LenderFactPatch[], total: number): string | null {
+  const days = patches.flatMap((p) => p.verifiedAt ?? []).sort().reverse();
+  const day = days[Math.ceil(total * VERIFIED_SHARE) - 1] ?? days.at(-1);
+  return day ? `${day}T12:00:00.000Z` : null;
+}
+
+/** Without the rates that are the BCU's caps: a lender shows them on its page and the researcher took them for its own. */
+export function withoutLegalCaps(patches: readonly LenderFactPatch[], caps: CapTables): LenderFactPatch[] {
+  return patches.map((p) =>
+    p.teaPct && p.teaMaxPct && areLegalCaps({ teaPct: p.teaPct, teaMaxPct: p.teaMaxPct }, caps) ? { ...p, teaPct: null, teaMaxPct: null } : p
+  );
 }

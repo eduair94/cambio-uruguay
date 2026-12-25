@@ -14,6 +14,8 @@ const DAY_MS = 86_400_000;
 const FRESH_DAYS = 7;
 /** Una que no se pudo comprobar se intenta otra vez a los tres días. */
 const RETRY_DAYS = 3;
+/** Una que hace tanto que no se puede volver a leer deja de ser la tasa de hoy. Su historia queda. */
+const EXPIRED_DAYS = 45;
 
 const daysSince = (iso: string | undefined, now: Date): number => (iso ? (now.getTime() - Date.parse(iso)) / DAY_MS : Infinity);
 
@@ -65,16 +67,22 @@ function dropLegalCaps({ rates, history, tried }: LoanRatesDoc, caps: CapTables)
   return wrong;
 }
 
+function dropExpired({ rates }: LoanRatesDoc, now: Date): string[] {
+  const expired = Object.keys(rates).filter(id => daysSince(rates[id].scrapedAt, now) > EXPIRED_DAYS);
+  for (const id of expired) delete rates[id];
+  return expired;
+}
+
 /**
  * Lee a los que toca, de a uno, y guarda después de cada uno: una corrida cortada no pierde lo leído. Una
  * lectura que no se sostiene no borra la anterior, que queda con su fecha. Devuelve cuántas se guardaron.
  */
 export async function refreshLoanRates(doc: LoanRatesDoc, { ask, readPage, save, caps, now, log }: RefreshDeps): Promise<{ due: number; answered: number; updated: number }> {
   const wrong = dropLegalCaps(doc, caps);
-  if (wrong.length) {
-    log(`eran topes del BCU, se retiran: ${wrong.join(", ")}`);
-    await save(doc);
-  }
+  const expired = dropExpired(doc, now());
+  if (wrong.length) log(`eran topes del BCU, se retiran: ${wrong.join(", ")}`);
+  if (expired.length) log(`${EXPIRED_DAYS} días sin poder leerlas, se retiran: ${expired.join(", ")}`);
+  if (wrong.length || expired.length) await save(doc);
   const due = dueLenders(doc, now());
   let [answered, updated] = [0, 0];
   for (const lender of due) {

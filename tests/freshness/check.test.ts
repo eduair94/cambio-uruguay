@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { staleDocuments, staleInside, writtenAt } from "../../classes/freshness/check";
+import { stampProjection, staleDocuments, staleInside, writtenAt } from "../../classes/freshness/check";
 import { WATCHED, type Watched } from "../../classes/freshness/registry";
 
 const NOW = new Date("2026-12-25T13:26:00Z");
@@ -23,6 +23,13 @@ describe("los documentos que publica el sitio", () => {
     expect(writtenAt({ key: "x", doc: { asOf: daysAgo(1) } })).toBe(Date.parse(daysAgo(1)));
   });
 
+  it("si el documento se reescribe sin leer la fuente, mira la fecha de la lectura", async () => {
+    const sales = { generatedAt: daysAgo(0), snapshot: { sourceReadAt: daysAgo(47) } };
+    const watched = one({ stamp: "snapshot.sourceReadAt" });
+    expect(await staleDocuments([watched], async () => sales, NOW)).toHaveLength(1);
+    expect(stampProjection(watched)).toEqual({ "snapshot.sourceReadAt": 1 });
+  });
+
   it("cada uno se vigila una vez y el job está registrado", () => {
     const names = WATCHED.map(({ collection, key }) => `${collection}:${key}`);
     expect(new Set(names).size).toBe(names.length);
@@ -35,8 +42,8 @@ describe("lo que un documento fresco todavía esconde", () => {
   const rate = { teaPct: 30, teaMaxPct: null, isTea: true, plusVat: null, sourceUrl: "https://oca.uy", period: null, conflict: null };
 
   it("un prestamista que ya nadie puede leer y una tabla del BCU que ya venció", () => {
-    const rates = { oca: { ...rate, scrapedAt: daysAgo(30) }, anda: { ...rate, scrapedAt: daysAgo(8) } };
-    expect(staleInside({ rates }, { vigenteDesde: "2026-12-01" }, NOW)).toEqual(["tasa de oca: última lectura comprobada el 2026-11-25"]);
+    const rates = { oca: { ...rate, scrapedAt: daysAgo(31) }, anda: { ...rate, scrapedAt: daysAgo(8) }, cerrada: { ...rate, scrapedAt: daysAgo(90) } };
+    expect(staleInside({ rates }, { vigenteDesde: "2026-12-01" }, NOW)).toEqual(["tasa de oca: última lectura comprobada el 2026-11-24"]);
     expect(staleInside({ rates: {} }, { vigenteDesde: "2026-11-01" }, NOW)).toHaveLength(1);
   });
 });

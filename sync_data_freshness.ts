@@ -9,14 +9,15 @@ import mongoose from "mongoose";
 import { appConnection } from "./classes/appdb";
 import { loadBcuRates } from "./classes/bcurates/store";
 import { MongooseServer, withTimeout } from "./classes/database";
-import { STAMP_PROJECTION, staleDocuments, staleInside, type ReadDoc } from "./classes/freshness/check";
+import { stampProjection, staleDocuments, staleInside, type ReadDoc } from "./classes/freshness/check";
 import { WATCHED } from "./classes/freshness/registry";
 import { loadLoanRates } from "./classes/loans/store";
 import { notifyAdmin } from "./classes/notify";
 
-const read: ReadDoc = ({ db, collection, key }) => {
+const read: ReadDoc = watched => {
+  const { db, collection, key } = watched;
   const connection = db === "app" ? appConnection() : mongoose.connection;
-  return connection.collection(collection).findOne(key ? { key } : {}, { projection: STAMP_PROJECTION, sort: { updatedAt: -1 }, maxTimeMS: 20_000 });
+  return connection.collection(collection).findOne(key ? { key } : {}, { projection: stampProjection(watched), sort: { updatedAt: -1 }, maxTimeMS: 20_000 });
 };
 
 async function main(): Promise<number> {

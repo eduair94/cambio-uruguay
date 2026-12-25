@@ -11,15 +11,17 @@ export interface Watched {
   /** Without it, the newest document of the collection. */
   key?: string;
   maxDays: number;
+  /** Path of the field with the day the source was read, when the document is also rewritten without reading it. */
+  stamp?: string;
 }
 
-const app = (maxDays: number, collection: string, key: string | undefined, what: string): Watched => ({ db: "app", collection, key, maxDays, what });
+const app = (maxDays: number, collection: string, key: string | undefined, what: string, stamp?: string): Watched => ({ db: "app", collection, key, maxDays, what, stamp });
 const api = (maxDays: number, collection: string, key: string | undefined, what: string): Watched => ({ db: "api", collection, key, maxDays, what });
 
 export const WATCHED: readonly Watched[] = [
   api(3, "bcu_rates_datas", "bcu_rates_data", "topes de usura del BCU"),
   api(9, "loan_rates_datas", "loan_rates_data", "tasas de préstamos"),
-  app(10, "loantiersnapshots", "uy-personal-loans", "ranking de préstamos"),
+  app(10, "loantiersnapshots", "uy-personal-loans", "ranking de préstamos", "asOf"),
   api(3, "costs_datas", "costs_data", "costo de vida"),
   api(3, "uy_figures_datas", "uy_figures_data", "cifras de Uruguay (SMN, BPC, boleto)"),
   api(10, "financing_datas", "financing_data", "tasas de financiación"),
@@ -33,11 +35,11 @@ export const WATCHED: readonly Watched[] = [
   app(2, "kinguisnapshots", "latest", "descuentos con tarjeta (Tengui)"),
   app(3, "bankbenefitsnapshots", "latest", "topes de los descuentos"),
   app(3, "rentalmetas", "uy-rentals-last-full", "alquileres"),
-  app(3, "propertysalecatalogmetas", "uy-sales", "viviendas en venta"),
-  app(3, "propertyopportunitysnapshots", "rent", "oportunidades de alquiler"),
-  app(3, "propertyopportunitysnapshots", "sale", "oportunidades de venta"),
+  app(3, "propertysalecatalogmetas", "uy-sales", "viviendas en venta", "lastSourceReadAt"),
+  app(3, "propertyopportunitysnapshots", "rent", "oportunidades de alquiler", "snapshot.sourceReadAt"),
+  app(3, "propertyopportunitysnapshots", "sale", "oportunidades de venta", "snapshot.sourceReadAt"),
   app(2, "carcatalogmetas", "uy-cars", "autos usados"),
-  app(3, "carcatalogmetas", "uy-cars-new", "autos 0 km"),
+  app(3, "carcatalogmetas", "uy-cars-new", "autos 0 km", "meta.lastReadAt"),
   app(2, "motocatalogmetas", "uy-motos", "motos usadas"),
   app(2, "computermetas", "uy-computadoras", "computadoras usadas"),
   app(3, "computermetas", "uy-computadoras-refs", "precios de componentes"),

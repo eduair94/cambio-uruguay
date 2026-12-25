@@ -70,6 +70,16 @@ describe("la lectura", () => {
     expect(ask).not.toHaveBeenCalledWith(expect.objectContaining({ id: "itau" }), expect.anything());
   });
 
+  it("la que hace 45 días que no se puede leer deja de publicarse, y su historia queda", async () => {
+    const entry = { date: "2026-11-08", teaPct: 30, teaMaxPct: null, source: "https://itau.com.uy/p" };
+    const stored = doc({ rates: { itau: rate("itau", daysAgo(46)), oca: rate("oca", daysAgo(44)) }, history: { itau: [entry] } });
+    const run = deps({ ask: async () => null });
+    await refreshLoanRates(stored, run);
+    expect(Object.keys(stored.rates)).toEqual(["oca"]);
+    expect(stored.history.itau).toEqual([entry]);
+    expect(run.save).toHaveBeenCalledOnce();
+  });
+
   it("reconoce los topes de diciembre cuando el BCU ya publicó los de enero", async () => {
     const ask: RefreshDeps["ask"] = async ({ website }) => ({ ...raw(`${website}/tasas.pdf`), minPct: 55.89, maxPct: 154.55 });
     const readPage = async () => "Tasas Máximas permitidas: 55,89 % y 154,55 %";

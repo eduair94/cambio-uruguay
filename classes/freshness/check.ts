@@ -1,21 +1,26 @@
 import { isStale, type BcuRateTable } from "../bcurates/table";
+import { LOAN_LENDERS, REFINANCING } from "../loans/catalog";
 import type { LoanRatesDoc } from "../loans/store";
 import type { Watched } from "./registry";
 
 const DAY_MS = 86_400_000;
-const STAMPS = ["updatedAt", "generatedAt", "asOf"];
 /** Some jobs wrap what they store. */
-const WRAPPERS = ["doc", "data"];
+const STAMPS = ["", "doc.", "data."].flatMap(wrapper => ["updatedAt", "generatedAt", "asOf"].map(stamp => wrapper + stamp));
 
 type Doc = Record<string, unknown>;
 
+const stampsOf = ({ stamp }: Pick<Watched, "stamp">) => (stamp ? [stamp] : STAMPS);
+
 /** The fields worth reading: several of these documents weigh megabytes. */
-export const STAMP_PROJECTION = Object.fromEntries([...STAMPS, ...WRAPPERS.flatMap(wrapper => STAMPS.map(stamp => `${wrapper}.${stamp}`))].map(field => [field, 1]));
+export const stampProjection = (watched: Pick<Watched, "stamp">): Record<string, 1> =>
+  Object.fromEntries(stampsOf(watched).map(path => [path, 1]));
+
+const at = (doc: Doc | null, path: string): unknown => path.split(".").reduce<unknown>((part, field) => (part as Doc | null | undefined)?.[field], doc);
 
 /** When the job last wrote it, by its own account. */
-export function writtenAt(doc: Doc | null): number | null {
-  const times = [doc, ...WRAPPERS.map(wrapper => doc?.[wrapper] as Doc | undefined)]
-    .flatMap(part => STAMPS.map(stamp => part?.[stamp]))
+export function writtenAt(doc: Doc | null, watched: Pick<Watched, "stamp"> = {}): number | null {
+  const times = stampsOf(watched)
+    .map(path => at(doc, path))
     .filter(value => !!value)
     .map(value => new Date(value as string | Date).getTime())
     .filter(Number.isFinite);
@@ -29,9 +34,9 @@ export async function staleDocuments(watched: readonly Watched[], read: ReadDoc,
   const lines = await Promise.all(
     watched.map(async one => {
       try {
-        const at = writtenAt(await read(one));
-        if (at === null) return `${one.what}: no hay nada guardado`;
-        const days = (now.getTime() - at) / DAY_MS;
+        const written = writtenAt(await read(one), one);
+        if (written === null) return `${one.what}: no hay nada guardado`;
+        const days = (now.getTime() - written) / DAY_MS;
         return days > one.maxDays ? `${one.what}: ${Math.floor(days)} días sin actualizarse (límite ${one.maxDays})` : null;
       } catch (error) {
         return `${one.what}: no se pudo leer (${error instanceof Error ? error.message : error})`;
@@ -41,13 +46,14 @@ export async function staleDocuments(watched: readonly Watched[], read: ReadDoc,
   return lines.filter(line => line !== null);
 }
 
-/** Each lender is read once a week: three weeks without a confirmed reading means its page moved. */
-const RATE_DAYS = 21;
+/** Each lender is read once a week: a month without a confirmed reading means its page moved. It ends when classes/loans/refresh.ts withdraws the rate. */
+const RATE_DAYS = 30;
 
 /** What a fresh document can still hide: a lender nobody can read any more, or a BCU table already replaced. */
 export function staleInside({ rates }: Pick<LoanRatesDoc, "rates">, table: Pick<BcuRateTable, "vigenteDesde"> | null, now: Date): string[] {
-  const lenders = Object.entries(rates)
-    .filter(([, { scrapedAt }]) => now.getTime() - Date.parse(scrapedAt) > RATE_DAYS * DAY_MS)
-    .map(([id, { scrapedAt }]) => `tasa de ${id}: última lectura comprobada el ${scrapedAt.slice(0, 10)}`);
+  const lenders = [...LOAN_LENDERS, ...REFINANCING].flatMap(({ id }) => {
+    const { scrapedAt } = rates[id] ?? {};
+    return scrapedAt && now.getTime() - Date.parse(scrapedAt) > RATE_DAYS * DAY_MS ? [`tasa de ${id}: última lectura comprobada el ${scrapedAt.slice(0, 10)}`] : [];
+  });
   return table && isStale(table, now) ? [...lenders, `topes de usura: rigen desde el ${table.vigenteDesde}, el BCU ya tendría que haber publicado otros`] : lenders;
 }

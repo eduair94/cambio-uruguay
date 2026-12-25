@@ -3390,6 +3390,7 @@ const main = async () => {
    *       Las ediciones conocidas de la tabla de `/bcu-rates`, de la más vieja a la más nueva, con la
    *       del mes que viene si el BCU ya la publicó. Desde febrero de 2026 están todos los meses; antes,
    *       sólo las ediciones que guardó Internet Archive (desde setiembre de 2020), así que faltan meses.
+   *       Desde febrero de 2027 `source` es la dirección de la tabla del mes en curso, que el BCU reemplaza.
    *     responses:
    *       200:
    *         description: Ediciones de la tabla

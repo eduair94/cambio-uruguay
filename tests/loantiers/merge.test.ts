@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { carryForward, diffPatches, evaluateRun } from "../../classes/loantiers/merge";
+import { mergeEditions } from "../../classes/bcurates/history";
+import { legalCaps } from "../../classes/bcurates/table";
+import { carryForward, diffPatches, evaluateRun, verifiedOn, withoutLegalCaps } from "../../classes/loantiers/merge";
 import type { LoanLenderSeed } from "../../classes/loantiers/catalog";
 import type { LenderFactPatch, LoanTierSnapshot } from "../../classes/loantiers/types";
 
@@ -67,11 +69,13 @@ describe("evaluateRun", () => {
     expect(decision.reason).toContain("ningún prestamista");
   });
 
-  it("refuses a thin pull that would replace a fuller snapshot", () => {
-    // The saturated-endpoint failure: three lenders verified, seven silently reverted.
-    const decision = evaluateRun(snapshot(patchesFor(8)), patchesFor(3), LENDERS, NOW);
-    expect(decision.accept).toBe(false);
-    expect(decision.reason).toContain("no se pisa");
+  it("takes the few lenders of a saturated run without calling the board new", () => {
+    const old = patchesFor(10, { verifiedAt: "2026-08-10" });
+    const fresh = patchesFor(3, { verifiedAt: "2026-08-12" });
+    expect(evaluateRun(snapshot(old), fresh, LENDERS, NOW).accept).toBe(true);
+    const merged = carryForward(old, fresh);
+    expect(merged).toHaveLength(10);
+    expect(verifiedOn(merged, LENDERS.length)).toBe("2026-08-10T12:00:00.000Z");
   });
 
   it("accepts a full run even when the previous one was fuller still", () => {
@@ -104,11 +108,33 @@ describe("evaluateRun", () => {
 });
 
 describe("a snapshot nobody could replace for weeks", () => {
-  it("lets the next run in, however much moved or how few lenders answered", () => {
+  it("lets the next run in, however much moved", () => {
     const later = new Date("2026-09-01T00:00:00.000Z");
     expect(evaluateRun(snapshot(patchesFor(10)), patchesFor(10, { teaPct: 99 }), LENDERS, later).accept).toBe(true);
-    expect(evaluateRun(snapshot(patchesFor(8)), patchesFor(3), LENDERS, later).accept).toBe(true);
     expect(evaluateRun(snapshot(patchesFor(8)), [], LENDERS, later).accept).toBe(false);
+  });
+});
+
+describe("the date of the board", () => {
+  it("is the day half of the catalogue had been verified by", () => {
+    const half = [...patchesFor(5, { verifiedAt: "2026-12-27" }), ...patchesFor(5, { verifiedAt: "2026-11-08" })];
+    expect(verifiedOn(half, 10)).toBe("2026-12-27T12:00:00.000Z");
+    expect(verifiedOn(half.slice(1), 10)).toBe("2026-11-08T12:00:00.000Z");
+  });
+
+  it("without half of it ever verified, the oldest one; with none, no date", () => {
+    expect(verifiedOn([{ id: "l0", verifiedAt: "2026-12-27" }, { id: "l1", verifiedAt: "2026-12-20" }], 10)).toBe("2026-12-20T12:00:00.000Z");
+    expect(verifiedOn(patchesFor(3), 10)).toBeNull();
+  });
+});
+
+describe("a rate that is the BCU's cap", () => {
+  it("is not published as the lender's, and everything else it said stays", () => {
+    const caps = mergeEditions([]).map(legalCaps);
+    // What Crédito de la Casa shows on its page: the caps of July 2022.
+    const wrong = { id: "credito-de-la-casa", teaPct: 70.63, teaMaxPct: 131.97, maxTermMonths: 36 };
+    const right = { id: "oca", teaPct: 32, teaMaxPct: 78 };
+    expect(withoutLegalCaps([wrong, right], caps)).toEqual([{ ...wrong, teaPct: null, teaMaxPct: null }, right]);
   });
 });
 
