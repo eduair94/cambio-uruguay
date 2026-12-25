@@ -771,10 +771,15 @@ export function getLender(id: string): Lender | undefined {
 export function rateLabel(lender: Pick<RatedLender, 'teaPct' | 'teaMaxPct' | 'rate'>): string {
   const { teaPct, teaMaxPct } = lender.rate ?? lender
   if (teaPct == null) return teaLabel(null)
+  return `${lender.rate ? '' : '≈ '}${rateRange(teaPct, teaMaxPct)}`
+}
+
+/** «39 %», or «25,6–31,4 %» when the lender publishes more than one. */
+export function rateRange(teaPct: number, teaMaxPct?: number | null): string {
   const figure = (n: number) => n.toLocaleString('es-UY', { maximumFractionDigits: 2 })
   const range =
     teaMaxPct && teaMaxPct > teaPct ? `${figure(teaPct)}–${figure(teaMaxPct)}` : figure(teaPct)
-  return `${lender.rate ? '' : '≈ '}${range}\u00A0%`
+  return `${range}\u00A0%`
 }
 
 const RATE_STALE_DAYS = 45

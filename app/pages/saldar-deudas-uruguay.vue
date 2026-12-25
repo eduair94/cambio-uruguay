@@ -287,10 +287,13 @@
       ¿Necesitás consolidar? Compará opciones de refinanciación en
       <NuxtLink :to="localePath('/prestamos-uruguay')">préstamos en Uruguay</NuxtLink>.
     </p>
-    <VAlert type="info" variant="tonal" density="comfortable" class="mt-3">
-      Las tasas de esta tabla se leyeron en julio de 2026 y pueden haber cambiado. La comparativa de
-      préstamos tiene la última que publica cada entidad.
-    </VAlert>
+    <p>
+      Leemos cada tasa una vez por semana en el sitio de la entidad. Las que llevan el signo ≈ son
+      de julio de 2026 y hoy no las encontramos escritas. Lo que cambió cada una está en el
+      <NuxtLink :to="localePath('/historial-tasas-prestamos-uruguay')" class="cu-link">
+        historial de tasas de préstamos</NuxtLink
+      >.
+    </p>
     <VTable density="comfortable" class="mt-2 cu-mobile-cards cu-stack-md">
       <thead>
         <tr>
@@ -301,10 +304,10 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="r in DEBT_RELIEF_BASELINE.refiRates" :key="r.institucion + r.producto">
+        <tr v-for="r in refinancing" :key="r.rateId">
           <td class="font-weight-medium" data-label="">{{ r.institucion }}</td>
           <td data-label="Producto">{{ r.producto }}</td>
-          <td data-label="Tasa">{{ r.tasa }}</td>
+          <td data-label="Tasa"><LenderRate :lender="r" /></td>
           <td class="text-caption cu-cell-prose" data-label="Nota">{{ r.nota }}</td>
         </tr>
       </tbody>
@@ -435,6 +438,15 @@ const yearsMonths = (months: number) => {
 const ranked = rankedServices()
 const score = (n: number) => n.toLocaleString('es-UY', { maximumFractionDigits: 1 })
 const medal = (rank: number) => (rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '')
+
+// --- What each refinancing product charges (non-blocking, like the cap) ---
+const { data: refinancingRates } = useLazyFetch('/api/refinancing-rates')
+const refinancing = computed(() =>
+  DEBT_RELIEF_BASELINE.refiRates.map(option => ({
+    ...option,
+    rate: refinancingRates.value?.[option.rateId],
+  }))
+)
 
 // --- Usury cap (non-blocking) ---
 // Do NOT await: awaiting makes this an async component (Suspense) and triggers the

@@ -50,8 +50,12 @@
       <strong>CFT</strong> y casi siempre es más alta, porque en Uruguay la TEA que se publicita
       suele no incluir el IVA sobre los intereses. Las que llevan el signo ≈ vienen de una revisión
       anterior: hoy no las encontramos escritas en el sitio de la entidad. Las tasas se vuelven a
-      leer cada semana en el sitio de cada entidad; montos, plazos y requisitos son de la última
-      revisión completa. La
+      leer cada semana en el sitio de cada entidad, y el
+      <NuxtLink :to="localePath('/historial-tasas-prestamos-uruguay')" class="cu-link">
+        historial de tasas
+      </NuxtLink>
+      muestra cuánto cambió cada una; montos, plazos y requisitos son de la última revisión
+      completa. La
       <NuxtLink :to="localePath('/prestamos-uruguay')" class="cu-link">
         comparativa de préstamos
       </NuxtLink>

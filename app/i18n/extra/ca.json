@@ -2054,7 +2054,8 @@
     "antelPlans": "Plans d'Antel",
     "studyGrants": "Beques d'estudi",
     "rentalContract": "Abans de signar un contracte d'arrendament",
-    "unifiedAllowance": "Uruguai Abraza (subsidi unificat per fills)"
+    "unifiedAllowance": "Uruguai Abraza (subsidi unificat per fills)",
+    "rateHistory": "Historial de tipus d'interès dels préstecs"
   },
   "sitemapPage": {
     "h1": "Mapa del lloc de Cambio Uruguay",

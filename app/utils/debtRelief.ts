@@ -12,6 +12,8 @@
 //
 // Informativo, no asesoramiento financiero.
 
+import type { RatedLender } from './loans'
+
 export interface PrescriptionType {
   id: string
   label: string
@@ -582,16 +584,25 @@ export interface UsuryCap {
   topeMora: number
 }
 
+/** A product for merging debts. */
+export interface RefinancingOption extends Pick<RatedLender, 'teaPct' | 'teaMaxPct'> {
+  institucion: string
+  producto: string
+  /** Its key in /api/refinancing-rates. */
+  rateId: string
+  nota: string
+}
+
 export interface DebtReliefBaseline {
   asOf: string
   period: string
   usuryCaps: UsuryCap[]
-  refiRates: { institucion: string; producto: string; tasa: string; nota: string }[]
+  refiRates: RefinancingOption[]
 }
 
 /**
  * Dated verified snapshot. /api/debt-relief puts the BCU's table of the day over usuryCaps;
- * refiRates were read by hand in July 2026 and the page says so.
+ * the rates of refiRates were read by hand in July 2026 and stay only until /api/refinancing-rates answers.
  * Verified caps: BCU, Comunicación 2026/230 (bcu.gub.uy/Comunicados/seggco26230.pdf).
  */
 export const DEBT_RELIEF_BASELINE: DebtReliefBaseline = Object.freeze({
@@ -615,32 +626,40 @@ export const DEBT_RELIEF_BASELINE: DebtReliefBaseline = Object.freeze({
     {
       institucion: 'BBVA',
       producto: 'Préstamo Personal Unificación de Deuda',
-      tasa: '24% en $ / 9% en UI (hasta 60 cuotas)',
-      nota: 'Único que cancela deuda en OTRAS instituciones. Exige no tener antecedentes en Clearing ni BCU.',
+      rateId: 'bbva-refinanciacion',
+      teaPct: 24,
+      nota: 'Único que cancela deuda en OTRAS instituciones. En pesos o en UI, hasta 60 cuotas. Exige no tener antecedentes en Clearing ni BCU.',
     },
     {
       institucion: 'Itaú',
       producto: 'Reorganizá tus deudas',
-      tasa: '42% TEA',
+      rateId: 'itau-refinanciacion',
+      teaPct: 42,
       nota: 'Solo unifica deuda propia dentro de Itaú.',
     },
     {
       institucion: 'OCA',
       producto: 'Reorganización de préstamos',
-      tasa: '39–87% + IVA',
+      rateId: 'oca-refinanciacion',
+      teaPct: 39,
+      teaMaxPct: 87,
       nota: 'Solo saldo propio de OCA; exige tener >50% de las cuotas pagas.',
     },
     {
       institucion: 'ANDA',
       producto: 'Préstamo personal',
-      tasa: '27,40–32,20% + IVA',
+      rateId: 'anda',
+      teaPct: 27.4,
+      teaMaxPct: 32.2,
       nota: 'Cooperativa: presta estando en el Clearing (puede pedir garantía).',
     },
     {
       institucion: 'BROU',
       producto: 'Consumo / reestructura de morosos',
-      tasa: 'Con retención 21–28% + IVA; sin retención 26–31% + IVA',
-      nota: 'Campaña de reestructura: quita de intereses + bonificación de tasa para atrasos >360 días.',
+      rateId: 'brou',
+      teaPct: 21,
+      teaMaxPct: 31,
+      nota: 'La tasa más baja es con retención del sueldo. Campaña de reestructura: quita de intereses + bonificación de tasa para atrasos >360 días.',
     },
   ],
 })

@@ -1274,6 +1274,11 @@ export const guideHubs: readonly GuideHub[] = [
         description: 'Lo que rinde el flote contra los puntos de IVA que resignás.',
         to: '/conviene-pagar-todo-con-credito-uruguay',
       },
+      {
+        label: 'Historial de tasas de préstamos',
+        description: 'Cuánto cambió la tasa de cada entidad y el tope de usura, mes a mes.',
+        to: '/historial-tasas-prestamos-uruguay',
+      },
     ],
     terms: ['tasa-efectiva-anual', 'tasa-de-interes', 'interes-compuesto'],
     relatedHubs: [

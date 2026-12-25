@@ -63,7 +63,11 @@
       </div>
       <p class="text-body-2 mb-2">
         El BCU republica esta tabla todos los meses sobre un trimestre móvil. La que rige desde el
-        {{ capsVigenteDesde }} corresponde al período {{ capsPeriodo }}.
+        {{ capsVigenteDesde }} corresponde al período {{ capsPeriodo }}. Las anteriores, desde 2020,
+        están en el
+        <NuxtLink :to="localePath('/historial-tasas-prestamos-uruguay')" class="cu-link">
+          historial de topes de usura</NuxtLink
+        >.
       </p>
       <div class="table-wrap">
         <VTable density="compact" class="cu-mobile-cards bg-transparent">

@@ -2054,7 +2054,8 @@
     "antelPlans": "Antel-suunnitelmat",
     "studyGrants": "Opintoapurahat",
     "rentalContract": "Ennen vuokrasopimuksen allekirjoittamista",
-    "unifiedAllowance": "Uruguay Abraza (yhtenäinen lapsilisä)"
+    "unifiedAllowance": "Uruguay Abraza (yhtenäinen lapsilisä)",
+    "rateHistory": "Lainakorkojen historia"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay-sivustokartta",
