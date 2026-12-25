@@ -741,6 +741,8 @@ jobs:
           IGAPI_KEY: ${{ secrets.IGAPI_KEY }}
           # This project's key of the owner's Claude gateway (classes/claude_gateway.ts).
           CLAUDE_CLI_API_KEY: ${{ secrets.CLAUDE_CLI_API_KEY }}
+          # This project's own Gemini key (classes/gemini.ts). Empty = the backend keeps the one it has.
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           # base64 of the cookie JSON of each extra Mercado Libre account for the phone reveals
           # (classes/autos/contacts/mlAccounts.ts). Empty = that file is left as it is.
           ML_COOKIES_2: ${{ secrets.ML_COOKIES_2 }}
@@ -797,6 +799,9 @@ jobs:
             fi
             if [ -n "${CLAUDE_CLI_API_KEY:-}" ]; then
               printf 'CLAUDE_CLI_API_KEY=%s\n' "$(printf '%s' "$CLAUDE_CLI_API_KEY" | tr -d '\r\n ')"
+            fi
+            if [ -n "${GEMINI_API_KEY:-}" ]; then
+              printf 'GEMINI_API_KEY=%s\n' "$(printf '%s' "$GEMINI_API_KEY" | tr -d '\r\n ')"
             fi
             for ml_n in 2 3 4; do
               ml_var="ML_COOKIES_$ml_n"

@@ -93,8 +93,8 @@ describe("gemini — embedding key rotation", () => {
     const { embedContents } = await fresh();
     const used: string[] = [];
     vi.spyOn(axios, "post").mockImplementation(async (_url: any, _body: any, cfg: any) => {
-      used.push(cfg.params.key);
-      if (cfg.params.key === "gastada") throw quotaError();
+      used.push(cfg.headers["x-goog-api-key"]);
+      if (cfg.headers["x-goog-api-key"] === "gastada") throw quotaError();
       return ok(2, 4) as any;
     });
 
@@ -107,7 +107,7 @@ describe("gemini — embedding key rotation", () => {
     process.env.GEMINI_EMBED_KEYS = "gastada,fresca";
     const { embedContents, embedKeysAvailable } = await fresh();
     vi.spyOn(axios, "post").mockImplementation(async (_url: any, _body: any, cfg: any) => {
-      if (cfg.params.key === "gastada") throw quotaError();
+      if (cfg.headers["x-goog-api-key"] === "gastada") throw quotaError();
       return ok(1, 4) as any;
     });
 
@@ -118,7 +118,7 @@ describe("gemini — embedding key rotation", () => {
     post.mockClear();
     await embedContents(["b"], { model: "m", dims: 4, taskType: "RETRIEVAL_DOCUMENT" });
     // Only the surviving key is tried; the spent one is not asked again.
-    expect(post.mock.calls.every((c: any) => c[2].params.key === "fresca")).toBe(true);
+    expect(post.mock.calls.every((c: any) => c[2].headers["x-goog-api-key"] === "fresca")).toBe(true);
   });
 
   it("gives up with nulls once every key is spent", async () => {

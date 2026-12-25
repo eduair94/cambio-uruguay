@@ -69,7 +69,7 @@ async function askClaude(photos: PreparedPhoto[]): Promise<ModelAnswer | null> {
   return { raw: reply.value, model: reply.model, costUsd: reply.costUsd, usage: reply.usage };
 }
 
-/** La misma pregunta a Gemini. Su cupo no se cobra: costo 0, y por eso su tope es de avisos y no de plata. */
+/** La misma pregunta a Gemini. Acá su tope es de avisos: la plata la anota y la corta classes/gemini.ts. */
 async function askGemini(photos: PreparedPhoto[]): Promise<ModelAnswer | null> {
   const raw = await askJSONWithImages<unknown>(computerPhotosPrompt(photos.length), labelled(photos), COMPUTER_PHOTOS_JSON_SCHEMA, {
     system: COMPUTER_PHOTOS_SYSTEM,

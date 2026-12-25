@@ -18,6 +18,9 @@
 // caller reads as "no update this cycle".
 import axios from "axios";
 import "dotenv/config";
+import fs from "fs";
+import path from "path";
+import { monthSpend, recordSpend } from "./aiSpend";
 
 // Model is env-overridable so a billing upgrade can swap in a bigger model with no code change.
 // The default MUST be a model that is still served AND still supports the google_search grounding
@@ -29,7 +32,6 @@ import "dotenv/config";
 // capable model verified working on the free-tier key.
 export const GEMINI_MODEL = (process.env.GEMINI_MODEL || "gemini-2.5-flash-lite").trim();
 const MODELS_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
-const ENDPOINT = `${MODELS_BASE}/${GEMINI_MODEL}:generateContent`;
 const TIMEOUT_MS = 30000;
 /** Transient statuses worth retrying: 429 = free-tier per-minute quota, 503 = model overloaded. */
 const RETRY_STATUSES = new Set([429, 503]);
@@ -76,16 +78,15 @@ async function postGemini<T = GeminiResponse>(
   body: unknown,
   timeoutMs: number,
   apiKey: string,
-  endpoint: string = ENDPOINT
+  endpoint: string
 ): Promise<{ data: T }> {
   let lastErr: any;
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
       await pace();
       return await axios.post<T>(endpoint, body, {
-        params: { key: apiKey },
         timeout: timeoutMs,
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       });
     } catch (err: any) {
       lastErr = err;
@@ -113,6 +114,8 @@ interface GeminiResponse {
       groundingSupports?: GroundingSupport[];
     };
   }>;
+  modelVersion?: string;
+  usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
 }
 
 export interface GroundingChunk {
@@ -152,23 +155,92 @@ export interface GroundedReply {
   resolvedByChunk?: Array<string | null>;
 }
 
+const KEY_FILE_NAME = "gemini_api_key";
+
 /**
- * No key → the caller is a silent no-op, exactly like an unconfigured AIService.
+ * This project's own key: the gitignored `gemini_api_key` that scripts/deploy-backend.sh writes from
+ * the CI secret GEMINI_API_KEY. It wins over the `.env`, whose key other projects spend too. Read on
+ * every call, so the running API picks a new key up without a restart.
  *
- * Accepts either env var name. This repo's actual Gemini key lives in `app/.env` as
- * `NUXT_GEMINI_API_KEY` (the Nuxt runtime-config convention — the app side reads it through
- * `useRuntimeConfig()`) or in the root `.env` as the bare `GEMINI_API_KEY` — the only file
- * `dotenv/config` loads here. Reading only one name meant this gate was unconfigured in
- * production from the day it first shipped, and callers returned early with nothing logged, so a
- * scheduled job "ran" while never spending a single Gemini call and nobody could tell from the
- * logs. A skipped AI call must say so out loud.
+ * `NUXT_GEMINI_API_KEY` is the older name, still accepted.
+ */
+function geminiKey(): string {
+  try {
+    const own = fs.readFileSync(path.join(process.cwd(), KEY_FILE_NAME), "utf8").trim();
+    if (own) return own;
+  } catch {
+    /* not shipped yet */
+  }
+  return process.env.GEMINI_API_KEY || process.env.NUXT_GEMINI_API_KEY || "";
+}
+
+// ── Monthly cap and ledger (classes/aiSpend.ts) ────────────────────────────────────────────────
+
+const SPEND_LABEL = "gemini";
+const DEFAULT_MONTHLY_CAP_USD = 10;
+
+/** Dollars per million tokens [input, output with thinking], list prices of 2026-12-23. */
+const PRICES: Array<[RegExp, number, number]> = [
+  [/^gemini-2\.5-flash-lite/, 0.1, 0.4],
+  [/^gemini-3(\.\d)?-flash-lite/, 0.3, 2.5],
+  [/^gemini-3(\.\d)?-flash/, 1.5, 7.5],
+];
+/** Any other model is priced like the most expensive one these jobs could be pointed at. */
+const UNKNOWN_PRICE: [number, number] = [3, 15];
+
+/**
+ * Estimated dollars of one answer. Searches are not in it: these jobs make some fifty a day, and
+ * Google includes 1,500 a day (Gemini 2.5) or 5,000 a month (Gemini 3).
+ */
+export function estimateGeminiCostUsd(model: string, used: GeminiResponse["usageMetadata"]): number {
+  const known = PRICES.find(([pattern]) => pattern.test(model));
+  const [inPrice, outPrice] = known ? [known[1], known[2]] : UNKNOWN_PRICE;
+  const output = (Number(used?.candidatesTokenCount) || 0) + (Number(used?.thoughtsTokenCount) || 0);
+  return ((Number(used?.promptTokenCount) || 0) * inPrice + output * outPrice) / 1_000_000;
+}
+
+let cappedWarned = false;
+
+/** `GEMINI_MONTHLY_CAP_USD` (default 10; 0 = no cap, like the Claude keys). */
+function overCap(): boolean {
+  const raw = (process.env.GEMINI_MONTHLY_CAP_USD || "").trim();
+  const cap = raw && Number(raw) >= 0 ? Number(raw) : DEFAULT_MONTHLY_CAP_USD;
+  if (cap === 0) return false;
+  const spent = monthSpend(Date.now()).get(SPEND_LABEL) ?? 0;
+  if (spent < cap) return false;
+  if (!cappedWarned) console.warn(`[gemini] US$ ${spent.toFixed(2)} estimados este mes, tope US$ ${cap} — se saltea hasta el mes que viene`);
+  cappedWarned = true;
+  return true;
+}
+
+/** The key a text call may spend now, or null: no key, or the month's cap is reached. */
+const spendableKey = (): string | null => (overCap() ? null : geminiKey() || null);
+
+/** Test seam. */
+export function __resetGeminiForTests(): void {
+  cappedWarned = false;
+}
+
+/** One generateContent call, its cost noted in the month's ledger. */
+async function generate(apiKey: string, body: unknown, timeoutMs: number, pinned?: string): Promise<{ data: GeminiResponse }> {
+  const model = (pinned || GEMINI_MODEL).trim();
+  const res = await postGemini<GeminiResponse>(body, timeoutMs, apiKey, `${MODELS_BASE}/${model}:generateContent`);
+  const served = res.data?.modelVersion || model;
+  recordSpend(Date.now(), SPEND_LABEL, served, estimateGeminiCostUsd(served, res.data?.usageMetadata));
+  return res;
+}
+
+/**
+ * Can Gemini answer now? No key or no money left this month → every caller is a no-op, and a missing
+ * key says so out loud: this gate was once unconfigured in production from the day it shipped, and
+ * nobody could tell from the logs.
  */
 export function geminiConfigured(): boolean {
-  const configured = !!(process.env.GEMINI_API_KEY || process.env.NUXT_GEMINI_API_KEY);
-  if (!configured) {
-    console.warn("[gemini] no GEMINI_API_KEY or NUXT_GEMINI_API_KEY set — Gemini calls are a no-op");
+  if (!geminiKey()) {
+    console.warn(`[gemini] no ${KEY_FILE_NAME} file, GEMINI_API_KEY or NUXT_GEMINI_API_KEY — Gemini calls are a no-op`);
+    return false;
   }
-  return configured;
+  return !overCap();
 }
 
 /**
@@ -216,17 +288,17 @@ async function resolveUri(web: { uri?: string }): Promise<string | null> {
  * on anything at all going wrong (including "not configured").
  */
 export async function askGrounded(prompt: string): Promise<GroundedReply | null> {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.NUXT_GEMINI_API_KEY;
+  const apiKey = spendableKey();
   if (!apiKey) return null;
 
   try {
-    const res = await postGemini(
+    const res = await generate(
+      apiKey,
       {
         contents: [{ parts: [{ text: prompt }] }],
         tools: [{ google_search: {} }],
       },
-      TIMEOUT_MS,
-      apiKey
+      TIMEOUT_MS
     );
 
     const candidate = res.data?.candidates?.[0];
@@ -322,10 +394,11 @@ export async function askWithImage(
   image: { data: Buffer; mimeType: string },
   timeoutMs = TIMEOUT_MS
 ): Promise<string | null> {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.NUXT_GEMINI_API_KEY;
+  const apiKey = spendableKey();
   if (!apiKey) return null;
   try {
-    const res = await postGemini(
+    const res = await generate(
+      apiKey,
       {
         contents: [
           {
@@ -336,8 +409,7 @@ export async function askWithImage(
           },
         ],
       },
-      timeoutMs,
-      apiKey
+      timeoutMs
     );
     const text = (res.data?.candidates?.[0]?.content?.parts ?? [])
       .map((p) => p.text ?? "")
@@ -381,11 +453,11 @@ export async function askJSONWithImages<T>(
   schema: unknown,
   opts: { system?: string; model?: string; temperature?: number; maxOutputTokens?: number; timeoutMs?: number } = {}
 ): Promise<T | null> {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.NUXT_GEMINI_API_KEY;
+  const apiKey = spendableKey();
   if (!apiKey || !images.length) return null;
-  const model = (opts.model || GEMINI_MODEL).trim();
   try {
-    const res = await postGemini(
+    const res = await generate(
+      apiKey,
       {
         ...(opts.system ? { systemInstruction: { parts: [{ text: opts.system }] } } : {}),
         contents: [
@@ -408,8 +480,7 @@ export async function askJSONWithImages<T>(
         },
       },
       opts.timeoutMs ?? 90000,
-      apiKey,
-      `${MODELS_BASE}/${model}:generateContent`
+      opts.model
     );
     const text = (res.data?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
     if (!text) return null;
@@ -532,10 +603,10 @@ export async function embedContents(
 
 /** One NON-grounded question (no google_search). For synthesis passes over text we already have. */
 export async function askPlain(prompt: string, timeoutMs = TIMEOUT_MS): Promise<string | null> {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.NUXT_GEMINI_API_KEY;
+  const apiKey = spendableKey();
   if (!apiKey) return null;
   try {
-    const res = await postGemini({ contents: [{ parts: [{ text: prompt }] }] }, timeoutMs, apiKey);
+    const res = await generate(apiKey, { contents: [{ parts: [{ text: prompt }] }] }, timeoutMs);
     const text = (res.data?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
     return text || null;
   } catch (error: any) {
@@ -556,11 +627,11 @@ export async function askJSON<T>(
   schema: unknown,
   opts: { system?: string; model?: string; temperature?: number; maxOutputTokens?: number; timeoutMs?: number } = {}
 ): Promise<T | null> {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.NUXT_GEMINI_API_KEY;
+  const apiKey = spendableKey();
   if (!apiKey) return null;
-  const model = (opts.model || GEMINI_MODEL).trim();
   try {
-    const res = await postGemini(
+    const res = await generate(
+      apiKey,
       {
         ...(opts.system ? { systemInstruction: { parts: [{ text: opts.system }] } } : {}),
         contents: [{ role: "user", parts: [{ text: prompt }] }],
@@ -572,8 +643,7 @@ export async function askJSON<T>(
         },
       },
       opts.timeoutMs ?? 120000,
-      apiKey,
-      `${MODELS_BASE}/${model}:generateContent`
+      opts.model
     );
     const text = (res.data?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
     if (!text) return null;
