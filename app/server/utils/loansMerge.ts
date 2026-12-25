@@ -1,26 +1,65 @@
-// Apply the backend's refreshed TEAs to this app's lender catalogue. Exactly getMergedLenders()'s
-// body from the deleted loanRatesStore.ts, now reading the proxied rates (GET {apiBaseServer}/loan-rates)
-// instead of useStorage. Zero business logic beyond the overlay — the scrape/Gemini refresh chain
-// lives in the backend now (classes/loans/*).
-import type { Lender } from '../../utils/loans'
-import { LENDERS } from '../../utils/loans'
+// The checked rates of the backend (GET {apiBaseServer}/loan-rates, classes/loans/) over this app's
+// catalogues: the lender table of /prestamos-uruguay and the ranking of /mejores-prestamos-uruguay read
+// the same figure for the same lender.
+import { LENDERS, type PublishedRate, type RatedLender } from '../../utils/loans'
+import {
+  LENDER_TIERLIST,
+  mergeLenderFacts,
+  type LenderFactPatch,
+  type LoanTierSnapshot,
+} from '../../utils/loanTierlist'
 
 export interface LoanRatesResponse {
-  rates: Record<string, { teaPct: number; scrapedAt: string }>
-  history: Record<
-    string,
-    Array<{ date: string; teaPct: number; source?: string; method: 'regex' | 'gemini' }>
-  >
+  rates: Record<string, PublishedRate>
   updatedAt: string
 }
 
-export interface MergedLender extends Lender {
-  scrapedAt?: string
+/** A lender without a checked rate keeps the one the ranking has for it, unconfirmed on both pages. */
+export function mergeLenders(
+  rates?: LoanRatesResponse['rates'],
+  patches?: readonly LenderFactPatch[]
+): RatedLender[] {
+  const facts = new Map(mergeLenderFacts(LENDER_TIERLIST, patches).map(fact => [fact.id, fact]))
+  return LENDERS.map(lender => {
+    const rate = rates?.[lender.id]
+    if (rate) return { ...lender, teaPct: rate.teaPct, rate }
+    const { teaPct, teaMaxPct = null } = facts.get(lender.id) ?? lender
+    return { ...lender, teaPct, teaMaxPct }
+  })
 }
 
-export function mergeLenders(rates: LoanRatesResponse['rates'] | undefined): MergedLender[] {
-  return LENDERS.map(l => {
-    const stored = rates?.[l.id]
-    return stored ? { ...l, teaPct: stored.teaPct, scrapedAt: stored.scrapedAt } : { ...l }
-  })
+/** Only the rate moves: everything else in a weekly patch stays as it was read. */
+export function withCheckedRates(
+  patches: readonly LenderFactPatch[],
+  rates: LoanRatesResponse['rates'] | undefined
+): LenderFactPatch[] {
+  const byId = new Map(patches.map(patch => [patch.id, patch]))
+  for (const [id, { teaPct, teaMaxPct, plusVat, sourceUrl }] of Object.entries(rates ?? {})) {
+    byId.set(id, {
+      ...byId.get(id),
+      id,
+      teaPct,
+      teaMaxPct,
+      sourceUrl,
+      ...(plusVat !== null && { ivaOnInterest: plusVat }),
+    })
+  }
+  return [...byId.values()]
+}
+
+/** The ranking's data: the checked rates reach it even in a week without a snapshot. */
+export function tierSnapshot(
+  snapshot: LoanTierSnapshot | null,
+  rates: LoanRatesResponse['rates'] | undefined
+): LoanTierSnapshot | null {
+  if (!snapshot && !rates) return null
+  return {
+    key: 'uy-personal-loans',
+    asOf: '',
+    model: '',
+    changes: [],
+    ...snapshot,
+    patches: withCheckedRates(snapshot?.patches ?? [], rates),
+    confirmed: Object.keys(rates ?? {}),
+  }
 }

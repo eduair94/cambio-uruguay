@@ -1,37 +1,31 @@
-// Daily lender-TEA refresh (pm2 app `currency-loans`, 08:47 UTC ≈ 05:47 America/Montevideo).
+// Las tasas de préstamos personales (pm2 `currency-loans`, todos los días a las 08:52 UTC): relee a los
+// prestamistas que toca y guarda sólo lo que está escrito en su propia página. Ver classes/loans/.
 //
-// Fallback chain: cheap regex parser first (oca/pronto/cash), then Gemini for everyone else. Both
-// legs degrade to ok:false rather than throwing; applyLoanScrapeResults only overwrites a lender's
-// TEA on a fresh successful result, so a bad run just means yesterday's rate keeps serving.
+// Sale con 1 si había a quién preguntar y nadie contestó: ni la OMEN 15 ni el servicio del plan.
 import "./sentry_job";
 import "dotenv/config";
 
-import { refreshAllLenderRates } from "./classes/loans/refresh";
-import { applyLoanScrapeResults } from "./classes/loans/store";
 import { MongooseServer, withTimeout } from "./classes/database";
+import { askReading, readLenderPage, refreshLoanRates } from "./classes/loans/refresh";
+import { loadLoanRates, saveLoanRates } from "./classes/loans/store";
 
-async function main(): Promise<void> {
-  // classes/loans/store.ts reads/writes through the default mongoose connection
-  // (MongooseServer.getInstance), which nothing else in this process ever opens — without this,
-  // every Mongo call below buffers and times out after 10s, silently.
-  try {
-    await withTimeout(MongooseServer.startConnectionPromise(), 15000);
-  } catch (e: any) {
-    console.error("[loans] cannot reach MongoDB — refusing to run silently:", e?.message || e);
-    process.exit(1);
-  }
-
-  try {
-    const results = await refreshAllLenderRates();
-    const updated = await applyLoanScrapeResults(results);
-    console.log(`[loans] updated ${updated}/${results.length} lenders`);
-  } catch (e) {
-    console.error("[loans] sync failed, previous rates untouched", e);
-  }
-  process.exit(0);
+async function main(): Promise<number> {
+  // classes/loans/store.ts usa la conexión por defecto de mongoose, que nadie más abre en este proceso.
+  await withTimeout(MongooseServer.startConnectionPromise(), 15000);
+  const { due, answered, updated } = await refreshLoanRates(await loadLoanRates(), {
+    ask: askReading,
+    readPage: readLenderPage,
+    save: saveLoanRates,
+    now: () => new Date(),
+    log: line => console.log(`[loans] ${line}`),
+  });
+  console.log(`[loans] ${updated} tasas comprobadas, ${answered} respuestas de ${due} prestamistas`);
+  return due && !answered ? 1 : 0;
 }
 
-main().catch((e) => {
-  console.error("[loans] sync failed", e);
-  process.exit(1);
-});
+main()
+  .catch(error => {
+    console.error("[loans] la corrida falló, quedan las tasas anteriores:", error);
+    return 1;
+  })
+  .then(code => process.exit(code));

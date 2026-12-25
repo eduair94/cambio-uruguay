@@ -48,7 +48,14 @@
       <strong>publicadas</strong>
       por cada prestamista: la que te va a cobrar a vos figura en el contrato como
       <strong>CFT</strong> y casi siempre es más alta, porque en Uruguay la TEA que se publicita
-      suele no incluir el IVA sobre los intereses.
+      suele no incluir el IVA sobre los intereses. Las que llevan el signo ≈ vienen de una revisión
+      anterior: hoy no las encontramos escritas en el sitio de la entidad. Las tasas se vuelven a
+      leer cada semana en el sitio de cada entidad; montos, plazos y requisitos son de la última
+      revisión completa. La
+      <NuxtLink :to="localePath('/prestamos-uruguay')" class="cu-link">
+        comparativa de préstamos
+      </NuxtLink>
+      aclara cuando un sitio muestra dos tasas distintas o no dice cuál es.
     </VAlert>
 
     <!-- Controls -->
@@ -763,6 +770,8 @@ const { data: snapshot } = await useFetch<LoanTierSnapshot | null>('/api/loan-ti
 const lenders = computed<LenderEntity[]>(() =>
   mergeLenderFacts(LENDER_TIERLIST, snapshot.value?.patches)
 )
+/** Whose rate was found written on the lender's own page. */
+const confirmed = computed(() => new Set(snapshot.value?.confirmed))
 const changes = computed(() => snapshot.value?.changes ?? [])
 const asOfLabel = computed(() => {
   const iso = snapshot.value?.asOf
@@ -908,10 +917,11 @@ const pctFormat = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 2 })
 function teaLabel(l: LenderEntity): string {
   if (l.teaPct == null) return 'No la publica'
   const low = pctFormat.format(l.teaPct)
+  const sign = confirmed.value.has(l.id) ? '' : '≈ '
   const base =
     l.teaMaxPct && l.teaMaxPct > l.teaPct
-      ? `${low}–${pctFormat.format(l.teaMaxPct)}\u00A0%`
-      : `${low}\u00A0%`
+      ? `${sign}${low}–${pctFormat.format(l.teaMaxPct)}\u00A0%`
+      : `${sign}${low}\u00A0%`
   return l.ivaOnInterest ? `${base} + IVA` : base
 }
 
@@ -949,7 +959,7 @@ const relatedLinks = [
     to: '/prestamos-uruguay',
     icon: 'mdi-table-large',
     title: 'Comparativa de tasas',
-    text: 'La tabla completa de TEA, montos y requisitos, con las tasas que refrescamos a diario.',
+    text: 'La tabla completa de TEA, montos y requisitos, con las tasas leídas en el sitio de cada uno.',
   },
   {
     to: '/salir-del-clearing',

@@ -91,12 +91,14 @@ export function diffPatches(
       if (a === undefined) continue; // we had nothing to compare
       if (JSON.stringify(a) !== JSON.stringify(b)) bits.push(describe(field, a, b));
     }
-    if (patch.changeNote && !bits.length) bits.push(patch.changeNote);
+    const noteOnly = !bits.length;
+    if (patch.changeNote && noteOnly) bits.push(patch.changeNote);
     if (bits.length) {
       changes.push({
         id: patch.id,
         name: nameById.get(patch.id) ?? patch.id,
         text: bits.join(" · "),
+        ...(noteOnly && { noteOnly }),
       });
     }
   }
@@ -124,11 +126,14 @@ export function evaluateRun(
     };
   }
 
-  const changeRatio = changes.length / Math.max(1, patches.length);
+  // A note is prose the researcher adds almost every week, not a fact that moved: counting it refused
+  // every run from 2026-11-22 to 2026-12-13 («cambiaron 20 de 21 fichas») and froze the board for weeks.
+  const moved = changes.filter(({ noteOnly }) => !noteOnly).length;
+  const changeRatio = moved / Math.max(1, patches.length);
   if (previous && changeRatio > MAX_CHANGE_RATIO) {
     return {
       accept: false,
-      reason: `cambiaron ${changes.length} de ${patches.length} fichas en una semana: eso no es novedad, es un error — se conserva lo anterior`,
+      reason: `cambiaron ${moved} de ${patches.length} fichas en una semana: eso no es novedad, es un error — se conserva lo anterior`,
       changes,
     };
   }

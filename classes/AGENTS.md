@@ -45,7 +45,7 @@ Any entrypoint whose relative-import graph touches `MongooseServer.getInstance(`
 |---|---|
 | `aduana/` | import/customs figures; auto-publish behind denylist + 2-independent-source guardrail. `harvest`,`discover`,`classify`,`corpus`,`norms`,`window`,`baseline`,`store`(single `aduana_data` doc),`payload`,`alerts`(Telegram, one line per state change),`types`,`gemini` |
 | `banks/` | `entities`, `news`, `store` (bank-news briefing) |
-| `loans/` | `catalog` seed, `scraper`(regex TEA: oca/pronto/cash only), `gemini`(grounded rest; citation hostname must match lender domain), `refresh`(fallback chain), `store` |
+| `loans/` | `catalog` seed, `reading`(what Claude is asked and what the code checks on the cited page before a rate counts), `refresh`(who is due, one at a time, saved after each), `store`(version 2: anything older was never checked and is not served) |
 | `costs/`,`debt/`,`figures/` | uniform `bands`+`refresh`+`store` (validate every value vs bands, else keep baseline) |
 | `predictions/` | `prompt`,`refresh`(grounded AI lean + external forecasts, legs fail independently),`series` → app-Mongo ledger |
 | `explain/` | `moves`,`news`,`refresh` (Gemini news → falls back to classify()-attribution; idempotent) → app-Mongo |

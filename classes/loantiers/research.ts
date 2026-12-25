@@ -1,11 +1,10 @@
-// Weekly per-lender fact refresh for /mejores-prestamos-uruguay, via the private Claude endpoint.
+// Weekly per-lender fact refresh for /mejores-prestamos-uruguay, with Claude and its web search.
 //
-// WHY CLAUDE AND NOT GEMINI. The other rate job in this repo (classes/loans/gemini.ts) asks for one
-// number and gets grounding chunks back, which is the right tool for "what is the TEA". This job
-// asks a harder question — does this lender still lend to somebody with Clearing marks, is the
-// insurance compulsory, can you cancel early — and the answer lives in a terms-and-conditions PDF
-// or three paragraphs down a help page. That needs a researcher that can search AND open pages,
-// which is what the Claude endpoint has and grounded Gemini does not.
+// classes/loans/reading.ts asks for one number and checks it is written on the page. This job asks a
+// harder question — does this lender still lend to somebody with Clearing marks, is the insurance
+// compulsory, can you cancel early — whose answer lives in a terms-and-conditions PDF or three
+// paragraphs down a help page. The OMEN 15 answers it (classes/claude_work); the private endpoint is
+// the fallback.
 //
 // WHAT THAT COSTS US. Claude returns prose, and the URLs it names are claims rather than evidence
 // (classes/gaps/research.ts makes the same point at length). So every patch is verified here
@@ -23,6 +22,7 @@
 // "keep last week's facts". A bad week is a quiet week, never a wrong page.
 import axios from "axios";
 import { askClaudeJson, claudeHasBudget, claudeSaturated } from "../claude";
+import { askWork, workEnabled } from "../claude_work/queue";
 import type { LoanLenderSeed } from "./catalog";
 import type { LenderFactPatch } from "./types";
 
@@ -32,7 +32,7 @@ const RESEARCH_TIMEOUT_MS = 420000;
 const VERIFY_TIMEOUT_MS = 15000;
 
 /**
- * Plausibility band for a Uruguayan consumer-loan TEA (%). Same band classes/loans/scraper.ts
+ * Plausibility band for a Uruguayan consumer-loan TEA (%). Same band classes/loans/reading.ts
  * uses, and for the same reason: below 5 is somebody quoting a monthly rate, above 250 is either
  * a typo or a lender that has left the legal universe.
  */
@@ -279,6 +279,18 @@ export function sanitizePatch(raw: RawPatch | null, lender: LoanLenderSeed): Len
   return patch;
 }
 
+/** The OMEN 15 first, on whichever plan has room (classes/claude_work); then the endpoint, within its budget. */
+async function askResearcher(prompt: string): Promise<RawPatch | null> {
+  const work = await askWork({ system: "Investigás prestamistas uruguayos y contestás sólo con el JSON pedido.", prompt, schema: PATCH_SCHEMA, model: "sonnet" });
+  if (work) return work.value as RawPatch;
+  if (claudeSaturated() || !(await claudeHasBudget())) return null;
+  return askClaudeJson<RawPatch>(prompt, PATCH_SCHEMA, {
+    allowedTools: ["WebSearch", "WebFetch"],
+    effort: "high",
+    timeoutMs: RESEARCH_TIMEOUT_MS,
+  });
+}
+
 /**
  * One lender, one refreshed patch (or null).
  *
@@ -286,15 +298,7 @@ export function sanitizePatch(raw: RawPatch | null, lender: LoanLenderSeed): Len
  * is shared with a human, so a fan-out here would buy a few minutes and cost somebody their tool.
  */
 export async function researchLender(lender: LoanLenderSeed): Promise<LenderFactPatch | null> {
-  if (claudeSaturated()) return null;
-
-  const raw = await askClaudeJson<RawPatch>(researchPrompt(lender), PATCH_SCHEMA, {
-    allowedTools: ["WebSearch", "WebFetch"],
-    effort: "high",
-    timeoutMs: RESEARCH_TIMEOUT_MS,
-  });
-
-  const patch = sanitizePatch(raw, lender);
+  const patch = sanitizePatch(await askResearcher(researchPrompt(lender)), lender);
   if (!patch?.sourceUrl) return null;
 
   if (!(await urlResolves(patch.sourceUrl))) {
@@ -311,7 +315,7 @@ export interface ResearchRun {
 
 /** Refresh every lender in the catalogue, one at a time, stopping if the endpoint saturates. */
 export async function researchAllLenders(lenders: readonly LoanLenderSeed[]): Promise<ResearchRun> {
-  if (!(await claudeHasBudget())) {
+  if (!workEnabled() && !(await claudeHasBudget())) {
     console.warn("[loan-tiers] sin presupuesto en el endpoint de Claude — no se refresca nada");
     return { patches: [], attempted: 0 };
   }

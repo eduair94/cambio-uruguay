@@ -31,7 +31,7 @@ import { buildFuelResponse } from "./classes/combustibles/api";
 import { loadSalarioReal } from "./classes/salarioreal/store";
 import { BASELINE_FUEL_ROWS } from "./classes/combustibles/baseline";
 import { loadFuelMeta, loadFuelRows } from "./classes/combustibles/store";
-import { loadLoanRates } from "./classes/loans/store";
+import { publicLoanRates } from "./classes/loans/store";
 import {
   buildSantanderPreferentialRatesResponse,
   loadSantanderPreferentialRates,
@@ -84,6 +84,7 @@ import { checkCustomPrompt, PUBLIC_CUSTOM_PER_HOUR, takeCustomBudget } from "./c
 import { clientIp } from "./classes/apikeys/client";
 import { apiKeyStore, usageDaysRepo } from "./classes/apikeys/mongo";
 import { adminAuth, registerApiKeyRoutes } from "./classes/apikeys/routes";
+import { registerClaudeWorkRoutes } from "./classes/claude_work/routes";
 import { takeAiRead } from "./classes/utebill/budget";
 import { registerUteBillRoutes } from "./classes/utebill/routes";
 import { registerPushedPageRoute } from "./classes/pushedpages/route";
@@ -275,6 +276,8 @@ const main = async () => {
     redis: apiKeyRedis,
     notify: (text) => notifyAdmin(text),
   });
+  // Las preguntas para Claude que contesta la OMEN 15 (classes/claude_work/).
+  registerClaudeWorkRoutes(server.getApp(), () => redisCache.getClient());
   // La factura de UTE de la calculadora solar (classes/utebill/).
   registerUteBillRoutes(server.getApp(), {
     takeAiRead: () => takeAiRead(redisCache.getClient() as any),
@@ -3381,15 +3384,14 @@ const main = async () => {
    *       - Indicators
    *     summary: Tasas efectivas anuales (TEA) publicadas por prestamistas uruguayos
    *     description: |
-   *       Datos que alimentan \prestamos-uruguay: la TEA representativa publicada por cada
-   *       prestamista (bancos, financieras, cooperativas, fintech), obtenida por un parser regex
-   *       sobre la propia página del prestamista y, cuando no hay parser o falla, por una búsqueda
-   *       con grounding (Gemini + Google Search) que exige que la cita resuelva al dominio propio
-   *       del prestamista. Se sincroniza una vez por día (pm2 `currency-loans`).
+   *       Datos que alimentan /prestamos-uruguay: la tasa anual que cada prestamista (bancos, financieras,
+   *       cooperativas, fintech) publica para un préstamo personal en pesos. Cada cifra se busca escrita
+   *       en la página que se cita antes de guardarla; la que no está, no se publica. Cada prestamista se
+   *       relee una vez por semana (pm2 `currency-loans`).
    *
-   *       `rates` trae solo el último valor conocido por prestamista; `history` guarda una entrada
-   *       por prestamista y por día — una serie temporal que nunca se trunca ni se regenera. Un
-   *       scrape fallido o implausible nunca borra el último valor bueno.
+   *       `rates` trae la última lectura comprobada, con su fecha; `history`, una entrada por lectura.
+   *       La historia empieza el 24/12/2026: las lecturas anteriores no comprobaban la página y se
+   *       retiraron.
    *     responses:
    *       200:
    *         description: TEAs vigentes por prestamista
@@ -3404,7 +3406,19 @@ const main = async () => {
    *                   additionalProperties:
    *                     type: object
    *                     properties:
-   *                       teaPct: { type: number }
+   *                       teaPct: { type: number, description: La tasa anual más baja que publica. }
+   *                       teaMaxPct: { type: number, nullable: true, description: La más alta, si publica más de una. }
+   *                       isTea: { type: boolean, description: false si la página no aclara que sea la tasa efectiva anual. }
+   *                       plusVat: { type: boolean, nullable: true, description: Si el IVA va aparte; null si no lo dice. }
+   *                       sourceUrl: { type: string }
+   *                       period: { type: string, nullable: true, description: AAAA-MM de vigencia, si la página lo dice. }
+   *                       conflict:
+   *                         type: object
+   *                         nullable: true
+   *                         description: Otra cifra para el mismo préstamo en otra página del mismo sitio.
+   *                         properties:
+   *                           pct: { type: number }
+   *                           url: { type: string }
    *                       scrapedAt: { type: string }
    *                 history:
    *                   type: object
@@ -3416,12 +3430,12 @@ const main = async () => {
    *                       properties:
    *                         date: { type: string }
    *                         teaPct: { type: number }
+   *                         teaMaxPct: { type: number, nullable: true }
    *                         source: { type: string }
-   *                         method: { type: string, enum: [regex, gemini] }
    *                 updatedAt: { type: string }
    */
   server.getJson("loan-rates", async (req: Request): Promise<any> => {
-    return await redisCache.getOrSet("loan-rates", async () => await loadLoanRates(), 1800);
+    return await redisCache.getOrSet("loan-rates-v2", publicLoanRates, 1800);
   });
 
   /**

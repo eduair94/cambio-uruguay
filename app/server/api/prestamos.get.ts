@@ -1,19 +1,16 @@
-// Public loan-comparison data: catalogue + freshest TEAs, proxied from the backend (pm2
-// currency-loans refreshes daily) and cached at the edge. Zero business logic, zero Gemini: this
-// route only forwards, merges and falls back to the seed catalogue when the backend is unreachable
-// — the page must never render an empty comparison table.
-import { LENDERS } from '../../utils/loans'
-import { mergeLenders, type LoanRatesResponse } from '../utils/loansMerge'
+// Public loan-comparison data: catalogue + the rates checked on each lender's own page (pm2
+// currency-loans), cached at the edge. With every source down it still answers the catalogue: the page
+// must never render an empty comparison table.
+import { loadLoanSources } from '../utils/loanSources'
+import { mergeLenders } from '../utils/loansMerge'
 
 export default defineCachedEventHandler(
   async () => {
-    const base = useRuntimeConfig().apiBaseServer
-    try {
-      const res = await $fetch<LoanRatesResponse>(`${base}/loan-rates`, { timeout: 8000 })
-      return { lenders: mergeLenders(res?.rates), updatedAt: res?.updatedAt || null }
-    } catch {
-      return { lenders: LENDERS, updatedAt: null }
+    const { snapshot, checked } = await loadLoanSources()
+    return {
+      lenders: mergeLenders(checked?.rates, snapshot?.patches),
+      updatedAt: checked?.updatedAt || null,
     }
   },
-  { maxAge: 60 * 30, name: 'prestamos-v2', getKey: () => 'all' }
+  { maxAge: 60 * 30, name: 'prestamos-v3', getKey: () => 'all' }
 )

@@ -36,6 +36,8 @@ export interface CliReply<T> {
   text: string;
   value: T | undefined;
   model: string;
+  /** Las páginas que la búsqueda devolvió o que abrió: lo que cite y no esté acá, no lo vio. */
+  pages: string[];
   /** Lo que hubiera costado por la API: sirve para comparar tandas, no se cobra. */
   listPriceUsd: number;
 }
@@ -112,6 +114,14 @@ const eventsOf = (out: string): Record<string, any>[] =>
     }
   });
 
+function pagesOf(events: Record<string, any>[]): string[] {
+  const seen = events.flatMap(({ tool_use_result: used }) => [
+    ...(Array.isArray(used?.results) ? used.results : []).flatMap((found: any) => (Array.isArray(found?.content) ? found.content : [])),
+    ...(used?.code === 200 ? [used] : []),
+  ]);
+  return [...new Set(seen.map(page => page?.url).filter((url): url is string => typeof url === "string"))];
+}
+
 /**
  * Una pregunta. `null` si la respuesta no sirve (vacía o fuera del esquema): se puede volver a preguntar.
  * Tira `ClaudePlanLimit` si se terminó el cupo, y un error común si el CLI no anda o no tiene sesión.
@@ -135,5 +145,5 @@ export async function askClaudeCli<T>(prompt: string, opts: CliOptions, run: Run
   if (opts.schema ? value === undefined : !text) return null;
   // Del arranque y no del consumo: con búsqueda web, un modelo chico resume las páginas y puede escribir más.
   const model = String(events.find(event => event.subtype === "init")?.model ?? opts.model);
-  return { text, value, model, listPriceUsd: Number(result.total_cost_usd) || 0 };
+  return { text, value, model, pages: pagesOf(events), listPriceUsd: Number(result.total_cost_usd) || 0 };
 }

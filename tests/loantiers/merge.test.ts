@@ -84,6 +84,12 @@ describe("evaluateRun", () => {
     expect(decision.reason).toContain("no es novedad");
   });
 
+  it("a note on every ficha is not a change of facts", () => {
+    const decision = evaluateRun(snapshot(patchesFor(10)), patchesFor(10, { changeNote: "Sin novedades." }), LENDERS);
+    expect(decision.accept).toBe(true);
+    expect(decision.changes).toHaveLength(10);
+  });
+
   it("accepts an ordinary week where one or two lenders moved", () => {
     const previous = snapshot(patchesFor(10));
     const next = patchesFor(10);

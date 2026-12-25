@@ -20,7 +20,10 @@ const gemini = vi.hoisted(() => ({
   groundedHeadlines: vi.fn(),
 }));
 const plan = vi.hoisted(() => ({ gatewaySearchEnabled: vi.fn(() => false), askGatewayGrounded: vi.fn() }));
+const work = vi.hoisted(() => ({ workEnabled: vi.fn(() => false), askWorkGrounded: vi.fn() }));
 vi.mock("../../classes/anthropic", () => claude);
+vi.mock("../../classes/claude_work/queue", () => ({ workEnabled: work.workEnabled }));
+vi.mock("../../classes/claude_work/grounded", () => ({ askWorkGrounded: work.askWorkGrounded }));
 vi.mock("../../classes/claude_gateway", () => plan);
 vi.mock("../../classes/gemini", () => gemini);
 
@@ -40,7 +43,7 @@ const IMAGE = { data: Buffer.from("x"), mimeType: "image/jpeg" };
 
 describe("classes/llm router", () => {
   beforeEach(() => {
-    for (const fn of [...Object.values(claude), ...Object.values(gemini), ...Object.values(plan)]) if (typeof fn === "function") (fn as any).mockReset?.();
+    for (const fn of [...Object.values(claude), ...Object.values(gemini), ...Object.values(plan), ...Object.values(work)]) if (typeof fn === "function") (fn as any).mockReset?.();
     claude.anthropicConfigured.mockReturnValue(true);
     claude.anthropicModel.mockReturnValue("claude-haiku-5-5");
     claude.claudeGroundedEnabled.mockReturnValue(false);
@@ -112,6 +115,19 @@ describe("classes/llm router", () => {
     claude.claudeGroundedEnabled.mockReturnValue(true);
     claude.askClaudeGrounded.mockResolvedValue({ text: "c", sourceUris: ["https://x.uy"] });
     expect(await askGrounded("q")).toEqual({ text: "c", sourceUris: ["https://x.uy"] });
+  });
+
+  it("askGrounded asks the plan on the OMEN 15 before any other, and never with plan: false", async () => {
+    work.workEnabled.mockReturnValue(true);
+    claude.claudeGroundedEnabled.mockReturnValue(true);
+    claude.askClaudeGrounded.mockResolvedValue({ text: "c", sourceUris: ["https://x.uy"] });
+    work.askWorkGrounded.mockResolvedValue({ text: "o", sourceUris: ["https://x.uy"] });
+    expect((await askGrounded("q"))?.text).toBe("o");
+    expect(claude.askClaudeGrounded).not.toHaveBeenCalled();
+    expect((await askGrounded("q", { plan: false }))?.text).toBe("c");
+
+    work.askWorkGrounded.mockResolvedValue(null);
+    expect((await askGrounded("q"))?.text).toBe("c");
   });
 
   it("askGrounded goes credit, then the owner's plan, then Gemini", async () => {

@@ -23,7 +23,7 @@ Root **vitest** suite for the Node/Express backend (`index.ts` currency-server A
 ## Dominant pattern: AI guardrail + refresh-idempotency tests
 Most suites exist to prove a hallucinated/ungrounded AI value NEVER ships and a failed re-run never blanks good data:
 - **Band guards** (`figures/bands`, `costs/bands`, `debt/caps`): out-of-band / null / NaN / string values are rejected, baseline kept, shared baseline singleton not mutated.
-- **Grounding guards** (`aduana/norms`, `loans/gemini`): a proposal is refused unless cited on the fact's OWN official source host, within range, actually retrieved (grounding chunks present); homepage/other-host/off-range citations rejected even if the value happens to match.
+- **Grounding guards** (`aduana/norms`, `loans/reading`): a proposal is refused unless cited on the fact's OWN official source host, within range, actually retrieved (grounding chunks present); homepage/other-host/off-range citations rejected even if the value happens to match.
 - **Refresh idempotency** (`explain/refresh`, `predictions/refresh`): omit `ai`/`narrative` from `$set` when Gemini fails (never write null); never send an update that blanks a same-day row's good narrative on a failed re-run.
 - **Spend guards** (`banks/news`): zero Gemini calls when key missing; synthesis called exactly once and only when an entity produced an insight.
 - **Publication guards** (`redditbot/validate`, `redditbot/gate`, `redditbot/judge`): the Reddit bot posts under the site's name with no human in the loop, so the same discipline applies to a comment as to a page — every number in a generated reply must appear verbatim in the retrieved context, exactly one link, and a gate that cannot reach its model closes rather than opens.
