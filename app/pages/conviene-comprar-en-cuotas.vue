@@ -240,8 +240,8 @@
           <VCol cols="12" md="5">
             <div class="result-panel pa-4 pa-sm-5">
               <p v-if="!isCompletePlan(form)" class="text-body-1 mb-0" data-testid="falta-dato">
-                Completá el precio contado, la cuota y la cantidad de cuotas para ver la tasa del
-                plan.
+                Completá el precio contado, la cuota, la cantidad de cuotas (hasta
+                {{ MAX_INSTALMENTS }}) y el rendimiento para ver la tasa del plan.
               </p>
               <template v-else>
                 <div class="text-overline mb-1">Tasa implícita del plan</div>
@@ -253,7 +253,10 @@
                   <template v-if="cuotasPorDebajo">
                     {{ calc.cuotas }} cuotas de {{ money(calc.cuota) }} suman
                     {{ money(result.totalCuotas) }}, menos que el precio contado de
-                    {{ money(calc.precioContado) }}. Revisá los datos: no es lo habitual.
+                    {{ money(calc.precioContado) }}.
+                    <template v-if="cuotasMuyPorDebajo"
+                      >Revisá los datos: no es lo habitual.</template
+                    >
                   </template>
                   <template v-else-if="result.tasaImplicitaTEA === 0">
                     Sin recargo: {{ calc.cuotas }} cuotas × {{ money(calc.cuota) }} =
@@ -328,7 +331,8 @@
 
       <VCard variant="elevated" class="pa-4 pa-sm-6">
         <p v-if="!isCompletePlan(settled)" class="text-body-1 mb-0">
-          La simulación necesita el precio contado, la cuota y la cantidad de cuotas.
+          La simulación necesita los mismos datos: precio contado, cuota, cantidad de cuotas y
+          rendimiento.
         </p>
         <VRow v-else>
           <VCol cols="12" md="5">
@@ -701,6 +705,7 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import BarChart from '~/components/charts/BarChart.vue'
 import {
   DEFAULTS,
+  MAX_INSTALMENTS,
   compare,
   isCompletePlan,
   monteCarlo,
@@ -744,8 +749,10 @@ const form = reactive<CompareInput>({
 /** Lo que de verdad se calcula: los textos del resultado citan estos números, no lo tecleado. */
 const calc = computed(() => sane(form))
 const result = computed(() => compare(calc.value))
-/** Las cuotas suman menos que el contado, más allá del redondeo: casi siempre es un dato mal puesto. */
-const cuotasPorDebajo = computed(
+/** Las cuotas suman menos que el contado: no es «el mismo precio», aunque sea por redondeo. */
+const cuotasPorDebajo = computed(() => result.value.recargoNominal < 0)
+/** Más allá del redondeo casi siempre es un dato mal puesto. */
+const cuotasMuyPorDebajo = computed(
   () => result.value.recargoNominal < -0.01 * calc.value.precioContado
 )
 
@@ -779,7 +786,7 @@ function sane(f: CompareInput): CompareInput {
     ...f,
     precioContado: n(f.precioContado, 1),
     cuota: n(f.cuota, 1),
-    cuotas: Math.max(1, Math.min(120, Math.floor(n(f.cuotas, 1)))),
+    cuotas: Math.max(1, Math.min(MAX_INSTALMENTS, Math.floor(n(f.cuotas, 1)))),
     rendimientoAnualNeto: Number.isFinite(f.rendimientoAnualNeto)
       ? Math.max(0, Math.min(50, f.rendimientoAnualNeto))
       : 0,

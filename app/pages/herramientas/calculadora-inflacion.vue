@@ -45,7 +45,10 @@
 
       <VDivider class="my-6" />
 
-      <div class="result-grid">
+      <p v-if="!r" class="text-body-1 mb-0" data-testid="falta-dato">
+        Poné el monto, la inflación anual y los años para ver el resultado.
+      </p>
+      <div v-else class="result-grid">
         <div class="result-box">
           <div class="text-overline text-grey">
             Valor nominal en {{ years }} {{ years === 1 ? 'año' : 'años' }}
@@ -123,9 +126,14 @@ const amount = ref<number | null>(100000)
 const inflationPct = ref<number | null>(7)
 const years = ref(5)
 
-const r = computed(() =>
-  adjustByInflation(amount.value || 0, inflationPct.value || 0, years.value || 0)
-)
+/** `null` con un campo vacío o imposible: un monto borrado daba «$ 0», y −150 %, un valor negativo. */
+const r = computed(() => {
+  const plazo = Number(years.value)
+  if (!amount.value || amount.value <= 0) return null
+  if (inflationPct.value === null || inflationPct.value <= -100) return null
+  if (String(years.value).trim() === '' || !(plazo >= 0)) return null
+  return adjustByInflation(amount.value, inflationPct.value, plazo)
+})
 
 const faq = [
   {

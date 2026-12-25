@@ -161,7 +161,10 @@
 
       <VDivider class="my-4" />
 
-      <VRow dense>
+      <p v-if="!completo" class="text-body-1 mb-0" data-testid="falta-dato">
+        Poné cuánto sacás y en cuántos días lo pagás para ver lo que te cuesta.
+      </p>
+      <VRow v-else dense>
         <VCol cols="12" md="7">
           <VTable class="cu-mobile-cards breakdown-table" density="comfortable">
             <thead>
@@ -503,8 +506,11 @@
           <h3 class="text-h6 font-weight-bold mb-0">Comparador: ruta directa vs. ruta cripto</h3>
         </div>
         <p class="text-caption text-medium-emphasis mb-4">
-          Las dos rutas te dejan los mismos <strong>$&nbsp;{{ fmtPesos(monto ?? 0) }}</strong> en la
-          mano. Cambia cuánto te va a pedir el estado de cuenta.
+          Las dos rutas te dejan
+          <template v-if="completo"
+            >los mismos <strong>$&nbsp;{{ fmtPesos(monto ?? 0) }}</strong></template
+          ><template v-else>lo mismo</template> en la mano. Cambia cuánto te va a pedir el estado de
+          cuenta.
         </p>
 
         <VRow density="comfortable" class="mb-2">
@@ -560,68 +566,74 @@
 
         <VDivider class="my-4" />
 
-        <VRow dense>
-          <VCol cols="12" md="6">
-            <div class="route-box route-direct pa-4 h-100">
-              <p class="route-eyebrow">Ruta directa · cajero</p>
-              <p class="route-big">$&nbsp;{{ fmtPesos(advance.totalAPagar) }}</p>
-              <p class="route-sub">te va a pedir el estado de cuenta</p>
-              <p class="route-cost">
-                Costo: <strong>$&nbsp;{{ fmtPesos(advance.costoTotal) }}</strong> ({{
-                  pct(advance.costoPct)
-                }})
-              </p>
-            </div>
-          </VCol>
-          <VCol cols="12" md="6">
-            <div class="route-box route-crypto pa-4 h-100">
-              <p class="route-eyebrow">
-                Ruta cripto · tarjeta → USDT → P2P
-                <span v-if="quasiCash" class="route-flag">marcada quasi-cash</span>
-              </p>
-              <p class="route-big">$&nbsp;{{ fmtPesos(crypto.deudaTarjeta) }}</p>
-              <p class="route-sub">te va a pedir el estado de cuenta</p>
-              <p class="route-cost">
-                Costo: <strong>$&nbsp;{{ fmtPesos(crypto.costoTotal) }}</strong> ({{
-                  pct(crypto.costoPct)
-                }})
-              </p>
-            </div>
-          </VCol>
-        </VRow>
+        <p v-if="!cryptoCompleto" class="text-body-1 mb-0">
+          Para comparar hacen falta el monto, los días y los cuatro porcentajes (0 si no te lo
+          cobran).
+        </p>
+        <template v-else>
+          <VRow dense>
+            <VCol cols="12" md="6">
+              <div class="route-box route-direct pa-4 h-100">
+                <p class="route-eyebrow">Ruta directa · cajero</p>
+                <p class="route-big">$&nbsp;{{ fmtPesos(advance.totalAPagar) }}</p>
+                <p class="route-sub">te va a pedir el estado de cuenta</p>
+                <p class="route-cost">
+                  Costo: <strong>$&nbsp;{{ fmtPesos(advance.costoTotal) }}</strong> ({{
+                    pct(advance.costoPct)
+                  }})
+                </p>
+              </div>
+            </VCol>
+            <VCol cols="12" md="6">
+              <div class="route-box route-crypto pa-4 h-100">
+                <p class="route-eyebrow">
+                  Ruta cripto · tarjeta → USDT → P2P
+                  <span v-if="quasiCash" class="route-flag">marcada quasi-cash</span>
+                </p>
+                <p class="route-big">$&nbsp;{{ fmtPesos(crypto.deudaTarjeta) }}</p>
+                <p class="route-sub">te va a pedir el estado de cuenta</p>
+                <p class="route-cost">
+                  Costo: <strong>$&nbsp;{{ fmtPesos(crypto.costoTotal) }}</strong> ({{
+                    pct(crypto.costoPct)
+                  }})
+                </p>
+              </div>
+            </VCol>
+          </VRow>
 
-        <VAlert
-          :type="verdict.type"
-          variant="tonal"
-          density="comfortable"
-          class="mt-4 mb-0 text-body-2"
-        >
-          <span v-html="verdict.text" />
-        </VAlert>
+          <VAlert
+            :type="verdict.type"
+            variant="tonal"
+            density="comfortable"
+            class="mt-4 mb-0 text-body-2"
+          >
+            <span v-html="verdict.text" />
+          </VAlert>
 
-        <h4 class="text-subtitle-2 font-weight-bold mt-4 mb-2">
-          Las capas de costo de la ruta cripto
-        </h4>
-        <VTable class="cu-mobile-cards breakdown-table" density="compact">
-          <thead>
-            <tr>
-              <th>Capa</th>
-              <th class="text-right">Pesos</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="capa in crypto.capas" :key="capa.id">
-              <td data-label="Capa">{{ capa.label }}</td>
-              <td data-label="Pesos" class="text-right">$&nbsp;{{ fmtPesos(capa.pesos) }}</td>
-            </tr>
-            <tr class="total-row">
-              <td data-label="Capa"><strong>Total</strong></td>
-              <td data-label="Pesos" class="text-right">
-                <strong>$&nbsp;{{ fmtPesos(crypto.costoTotal) }}</strong>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+          <h4 class="text-subtitle-2 font-weight-bold mt-4 mb-2">
+            Las capas de costo de la ruta cripto
+          </h4>
+          <VTable class="cu-mobile-cards breakdown-table" density="compact">
+            <thead>
+              <tr>
+                <th>Capa</th>
+                <th class="text-right">Pesos</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="capa in crypto.capas" :key="capa.id">
+                <td data-label="Capa">{{ capa.label }}</td>
+                <td data-label="Pesos" class="text-right">$&nbsp;{{ fmtPesos(capa.pesos) }}</td>
+              </tr>
+              <tr class="total-row">
+                <td data-label="Capa"><strong>Total</strong></td>
+                <td data-label="Pesos" class="text-right">
+                  <strong>$&nbsp;{{ fmtPesos(crypto.costoTotal) }}</strong>
+                </td>
+              </tr>
+            </tbody>
+          </VTable>
+        </template>
         <p class="text-caption text-medium-emphasis mt-3 mb-0">
           Valores por defecto: recargo 3 % + IVA (el más común en Uruguay), hasta 2 % de comisión de
           compra con tarjeta según Binance, 0,25 % de comisión maker al vender en P2P y 1 % de
@@ -895,6 +907,9 @@ const issuerId = ref('oca')
 const monto = ref<number | null>(20_000)
 const dias = ref(30)
 
+/** Un monto o un plazo vacío no cuesta $ 0: no hay cuenta que mostrar. */
+const completo = computed(() => Number(monto.value) > 0 && Number(dias.value) > 0)
+
 const issuerSelectItems = ISSUERS.map(i => ({ title: i.name, value: i.id }))
 const selectedIssuer = computed(
   () => getIssuer(issuerId.value) ?? (ISSUERS[0] as (typeof ISSUERS)[number])
@@ -949,6 +964,13 @@ const adicionalFxPct = ref<number | null>(CRYPTO_DEFAULTS.adicionalTipoCambio * 
 const comisionCriptoPct = ref<number | null>(CRYPTO_DEFAULTS.comisionCompraCripto * 100)
 const spreadPct = ref<number | null>(CRYPTO_DEFAULTS.spreadCompraVenta * 100)
 const quasiCash = ref(false)
+const cryptoCompleto = computed(
+  () =>
+    completo.value &&
+    [recargoExteriorPct, adicionalFxPct, comisionCriptoPct, spreadPct].every(
+      pct => pct.value !== null
+    )
+)
 
 const crypto = computed(() =>
   simulateCrypto({

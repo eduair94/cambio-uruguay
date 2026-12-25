@@ -18,10 +18,15 @@ const summary = template.slice(
 )
 
 describe('un campo vacío no es un precio de $ 1', () => {
-  const plan = { precioContado: 46_190, cuota: 2_389, cuotas: 24 }
+  const plan = { precioContado: 46_190, cuota: 2_389, cuotas: 24, rendimientoAnualNeto: 4.5 }
 
-  it('sin los tres datos no hay plan que calcular', () => {
+  it('sin los datos, o con más cuotas de las que se calculan, no hay plan', () => {
     expect(isCompletePlan(plan)).toBe(true)
+    // 500 cuotas se calculaban, calladas, como 120.
+    expect(isCompletePlan({ ...plan, cuotas: 500 })).toBe(false)
+    // Rendimiento 0 es una respuesta; vacío, no.
+    expect(isCompletePlan({ ...plan, rendimientoAnualNeto: 0 })).toBe(true)
+    expect(isCompletePlan({ ...plan, rendimientoAnualNeto: null })).toBe(false)
     for (const campo of ['precioContado', 'cuota', 'cuotas'] as const)
       for (const valor of [null, undefined, Number.NaN, 0, -5])
         expect(isCompletePlan({ ...plan, [campo]: valor }), `${campo}=${valor}`).toBe(false)
