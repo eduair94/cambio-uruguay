@@ -8,7 +8,17 @@
       noun="auto"
       @step="direction => sequence.trackStep(direction, 'bar')"
     />
-    <VBreadcrumbs :items="breadcrumbs" class="px-0 mb-2" />
+    <ListingTopbar :breadcrumbs="breadcrumbs">
+      <ShareButtons
+        v-if="car"
+        compact
+        variant="tonal"
+        color="link"
+        :url="canonical"
+        :text="carTitleWithYear(car)"
+        :description="`${formatCarKm(car.km)} · ${formatCarPrice(car)}`"
+      />
+    </ListingTopbar>
 
     <template v-if="!data || !car">
       <h1 class="cu-section-title mb-3">
@@ -50,15 +60,7 @@
 
         <div class="car-page__summary">
           <header class="car-page__heading cu-keep-together">
-            <div>
-              <ShareButtons
-                corner
-                :url="canonical"
-                :text="carTitleWithYear(car)"
-                :description="`${formatCarKm(car.km)} · ${formatCarPrice(car)}`"
-              />
-              <h1 class="cu-section-title cu-listing-title">{{ car.title }}</h1>
-            </div>
+            <h1 class="cu-section-title cu-listing-title">{{ car.title }}</h1>
             <ListingKeyFacts :facts="keyFacts" label="Datos clave del auto" />
           </header>
 

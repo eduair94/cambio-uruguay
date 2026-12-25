@@ -24,6 +24,18 @@ function loneShareRows(source: string): string[] {
   return [...(source.match(alone) ?? []), ...(source.match(pushed) ?? [])]
 }
 
+/** Global classes that lay their children out in flex or grid: a float does nothing inside them. */
+const FLEX_PARENT = /\b(?:cu-keep-together|cu-actions|d-flex|d-grid|d-inline-flex)\b/
+
+/** `corner` floats, so as a direct child of a flex it takes a row of its own, at the left. That is
+ * how the PC and motorcycle sheets showed it until 2026-12-25, inside `.cu-keep-together`. */
+function cornersInFlex(source: string): string[] {
+  const parents = source.matchAll(
+    /<\w+([^<>]*)>\s*(?:<!--(?:(?!-->)[\s\S])*-->\s*)?<ShareButtons\s+corner\b/g
+  )
+  return [...parents].map(match => match[1]!).filter(attrs => FLEX_PARENT.test(attrs))
+}
+
 describe('the share button shares a line', () => {
   const files = [...vueFiles(join(APP, 'pages')), ...vueFiles(join(APP, 'components'))]
     .map(path => ({
@@ -40,11 +52,19 @@ describe('the share button shares a line', () => {
     expect(loneShareRows('<div><ShareButtons corner :text="a" /><h1>x</h1></div>')).toEqual([])
   })
 
+  it('detects a corner button whose parent ignores the float', () => {
+    expect(
+      cornersInFlex('<div class="cu-keep-together mb-2">\n  <ShareButtons\n    corner :text="a" />')
+    ).toHaveLength(1)
+    expect(cornersInFlex('<div>\n  <ShareButtons corner :text="a" />')).toEqual([])
+  })
+
   it('scans the real files', () => {
     expect(files.length).toBeGreaterThan(80)
   })
 
   it.each(files.map(file => [file.name, file.source] as const))('%s', (_name, source) => {
     expect(loneShareRows(source)).toEqual([])
+    expect(cornersInFlex(source)).toEqual([])
   })
 })

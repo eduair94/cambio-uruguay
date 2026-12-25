@@ -38,6 +38,7 @@ import {
   computerSafePermalink,
   computerSortRows,
   computerSortSpec,
+  computerKeyFacts,
   computerSpecChips,
   computerStorageLabel,
   computerUsesNewForUsed,
@@ -842,6 +843,23 @@ describe('formato', () => {
   it('los datos de la tarjeta son sólo los que se leyeron', () => {
     expect(computerSpecChips(listing())).toEqual([])
     expect(computerSpecChips(listing({ ramGb: 16, ramType: 'ddr4' }))).toEqual(['16 GB DDR4'])
+  })
+
+  it('la tira bajo el título lleva sólo lo que se leyó, cada dato con su ícono', () => {
+    expect(computerKeyFacts(listing())).toEqual([])
+    expect(
+      computerKeyFacts(
+        listing({
+          ramGb: 16,
+          ramType: 'ddr4',
+          storage: [{ gb: 512, type: 'ssd' }],
+          screenInches: 15.6,
+        })
+      )
+    ).toEqual([
+      { icon: 'mdi-memory', text: '16 GB DDR4' },
+      { icon: 'mdi-harddisk', text: computerStorageLabel([{ gb: 512, type: 'ssd' }]) },
+    ])
   })
 
   it('las fallas se citan como lo que dice el aviso', () => {

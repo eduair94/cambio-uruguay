@@ -880,7 +880,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A title that is content (a product, a business)  | `.cu-content-title`                                                         | `stylePrimitives.test.ts`     |
 | The title + subtitle that open a home section    | `<HomeSectionHeading>` (left edge, one size; no `centered`)                 | `homeSections.test.ts`        |
 | A block's H2 in a listing sheet or a tool        | `.cu-block-title`                                                           | `stylePrimitives.test.ts`     |
-| A listing sheet's title with its share button     | a plain `<div>`: `<ShareButtons corner>`, then the H1 with `.cu-listing-title` | `carEconomyUnitSwitch.test.ts` |
+| A listing sheet's top row: crumbs, share at the right | `listing/Topbar` with `<ShareButtons compact variant="tonal" color="link">`; under it, the H1 with `.cu-listing-title` | `carEconomyUnitSwitch.test.ts` |
 | What a listing asks, the sheet's one big figure    | `.cu-listing-price`                                                          | `carEconomyUnitSwitch.test.ts` |
 | A kicker over a title                            | `.cu-eyebrow`                                                               | `stylePrimitives.test.ts`     |
 | An opening paragraph                             | `.cu-lead` (with `.cu-ink-soft` in guides)                                  | `stylePrimitives.test.ts`     |
@@ -1345,8 +1345,11 @@ lead, about 60px of blank for one button. In a page's head it goes in the corner
 `<ShareButtons corner>` as the first child of the text block, before the title: it floats to the
 right edge, the title wraps beside it, and a phone shows only the icon. `PageHead` and
 `RentalsFamilyHeader` take it in their `share` slot. The block that holds it is not flex or grid (a
-float is ignored there). Anywhere else it joins a row that already exists (chips, actions). The end
-of every page already invites to share (`ReaderFollowUp`), so a page does not close with a second one.
+float is ignored there). A listing sheet's title is long and shares its column with the photos, so
+there the button goes in the row of the crumbs, at the right (`<ListingTopbar>`, owner, 2026-12-25):
+inside `.cu-keep-together`, a flex, it had been drawn alone above the title, at the left. Anywhere
+else it joins a row that already exists (chips, actions). The end of every page already invites to
+share (`ReaderFollowUp`), so a page does not close with a second one.
 Guarded by `shareCorner.test.ts`.
 
 ## Do's and Don'ts

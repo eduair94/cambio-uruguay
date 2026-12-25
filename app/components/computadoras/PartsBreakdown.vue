@@ -187,8 +187,9 @@ function cheapest(slug: string | null) {
     border: 0;
     border-radius: 0;
   }
+  /* La tabla trae su marco también en el teléfono: el rótulo va con el aire de sus filas. */
   .pc-parts__caption {
-    padding: 0 0 8px;
+    padding: 12px 16px 0;
   }
   .pc-parts__table .num {
     text-align: start;
