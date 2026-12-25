@@ -3,7 +3,7 @@
 // Dos endpoints del backend, cada uno con su propio job y su propia cadencia:
 //   * `/financing-rates` (pm2 currency-financing, SEMANAL, lunes 10:20 UTC) —
 //     plazo fijo, fondo en pesos, inflación
-//   * `/debt-relief` (pm2 currency-debt-relief, MENSUAL, día 1 a las 10:13 UTC)
+//   * `/debt-relief` (pm2 currency-bcu-rates, diaria)
 //     — las tasas medias de usura del BCU
 //
 // Ninguna es diaria, y está bien: la grilla del BCU rige por ventana trimestral

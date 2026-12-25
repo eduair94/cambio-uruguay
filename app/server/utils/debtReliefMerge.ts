@@ -1,13 +1,14 @@
 // Apply the backend's validated live usury caps to this app's verified debt-relief baseline.
 //
-// This is NOT Gemini logic: it is a plain merge. refiRates and period are static page content —
-// they never left app/utils/debtRelief.ts — so unlike costsMerge.ts there is no arithmetic here,
-// just "take the live caps if we have them, otherwise keep the baseline's".
+// A plain merge: "take the live caps, with their quarter, if we have them, otherwise keep the
+// baseline's". refiRates are static page content.
 import { DEBT_RELIEF_BASELINE } from '../../utils/debtRelief'
 import type { LiveDebtRelief, UsuryCap } from '../../utils/debtRelief'
 
 export interface LiveDebtReliefResponse {
   usuryCaps: UsuryCap[]
+  periodo?: string
+  vigenteDesde?: string
   asOf: string | null
   updated: string[]
   sources: Array<{ label: string; url: string }>
@@ -26,9 +27,12 @@ export function baselineDebtRelief(): LiveDebtRelief {
 
 export function applyDebtReliefOverrides(live: LiveDebtReliefResponse | null): LiveDebtRelief {
   const base = baselineDebtRelief()
-  if (!live?.updated?.length) return base
+  // Caps without their quarter come from the backend before 2026-12-24: nobody can tell which they are.
+  if (!live?.updated?.length || !live.periodo || !live.vigenteDesde) return base
+  const since = live.vigenteDesde.split('-').reverse().map(Number).join('/')
   return {
     ...base,
+    period: `${live.periodo} (topes vigentes desde el ${since})`,
     usuryCaps: live.usuryCaps?.length ? live.usuryCaps : base.usuryCaps,
     asOf: live.asOf,
     updated: live.updated,

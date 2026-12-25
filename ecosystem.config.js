@@ -870,16 +870,6 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
-      // BCU usury caps (topes de usura) for /saldar-deudas-uruguay. Monthly on the 1st, 10:13 UTC
-      // ≈ 07:13 America/Montevideo. Minute 13: not a multiple of 5.
-      name: "currency-debt-relief",
-      autorestart: false,
-      exec_mode: "fork",
-      script: "dist/sync_debt_relief.js",
-      cron_restart: "13 10 1 * *",
-      log_date_format: "YYYY-MM-DD HH:mm Z",
-    },
-    {
       // BCU "Tasas medias de interés" (Ley 18.212). DIARIO a propósito, aunque el BCU publique
       // una vez por mes: la tabla entra en vigencia el día 1 y el comunicado aparece en un día
       // impredecible del mes anterior, así que una corrida diaria (una sola llamada) la agarra
@@ -888,7 +878,7 @@ module.exports = {
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_bcu_rates.js",
-      cron_restart: "27 9 * * *",
+      cron_restart: "28 9 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {

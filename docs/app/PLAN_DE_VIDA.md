@@ -32,7 +32,7 @@ No hay job nuevo y no se ingiere nada. C sólo ordena lo que ya se mide.
 
 | dato | valor | fuente | job | cadencia |
 |---|---|---|---|---|
-| deuda de consumo **sin** autorización de descuento | **80,72 %** media | `GET /debt-relief` | `currency-debt-relief` | **mensual**, día 1 |
+| deuda de consumo **sin** autorización de descuento | **80,72 %** media | `GET /debt-relief` | `currency-bcu-rates` | **diaria** |
 | tope de usura de ese segmento | 122,23 % | ídem, Ley 18.212 | ídem | ídem |
 | deuda de consumo **con** descuento del sueldo | 21,16 % media | ídem | ídem | ídem |
 | plazo fijo en pesos | 5,50 % | `GET /financing-rates` | `currency-financing` | **semanal**, lunes |

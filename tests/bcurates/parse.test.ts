@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { parseBcuText, parsePeriodo, parseVigenteDesde } from "../../classes/bcurates/parse";
-import { BASELINE_TABLE, rowKey, validateTable } from "../../classes/bcurates/table";
+import { BASELINE_TABLE, rowKey, validateTable, type BcuRateRow } from "../../classes/bcurates/table";
 
 // The real text of the BCU PDF as published for August 2026, extracted with unpdf. Keeping a
 // fixture means the parser is exercised against the actual document, layout quirks included,
@@ -43,6 +43,11 @@ describe("parseBcuText against the real August 2026 document", () => {
     expect(new Set(table!.rows.map(rowKey)).size).toBe(4);
   });
 
+  it("recovers the payroll-deduction columns too", () => {
+    expect(table!.discountRows).toHaveLength(4);
+    expect(table!.discountRows!.map(({ media }) => media)).toEqual([21.1, 21.76, 24.82, 24.11]);
+  });
+
   it("serves no dollar row it did not read from the document", () => {
     // Until 2026-12-14 two USD rows were copied forward from an older period and served under
     // the new period's label.
@@ -54,25 +59,24 @@ describe("parseBcuText against the real August 2026 document", () => {
     expect(validateTable(table!)).toEqual({ ok: true, problems: [] });
   });
 
-  it("agrees with the hand-verified baseline, cell for cell", () => {
-    // The baseline was transcribed by hand from the PDF; the parser reads the same document.
-    // If they disagree, one of the two is wrong and this page should not ship either.
-    const byKey = new Map(table!.rows.map(r => [rowKey(r), r]));
-    for (const expected of BASELINE_TABLE.rows) {
-      const got = byKey.get(rowKey(expected));
-      expect(got, rowKey(expected)).toBeDefined();
-      expect(got!.media, `${rowKey(expected)}.media`).toBeCloseTo(expected.media, 4);
-      expect(got!.tope, `${rowKey(expected)}.tope`).toBeCloseTo(expected.tope, 3);
-      expect(got!.topeMora, `${rowKey(expected)}.topeMora`).toBeCloseTo(expected.topeMora, 3);
-    }
-  });
-
   it("puts the headline cap where the page expects it", () => {
     const row = table!.rows.find(
       r => r.currency === "UYU" && r.bracket === "menor10kUI" && r.cortoPlazo
     )!
     expect(row.media).toBeCloseTo(84.47, 4)
     expect(row.tope).toBeCloseTo(130.9285, 4)
+  });
+});
+
+describe("the comunicado the built-in table was transcribed from (2026/230)", () => {
+  const { table } = parseBcuText(readFileSync(join(__dirname, "fixtures", "tasas-medias-2026-12.txt"), "utf8"));
+
+  it("agrees with it, cell for cell", () => {
+    // If they disagree, one of the two is wrong and this page should not ship either.
+    const byKey = (rows: readonly BcuRateRow[]) => Object.fromEntries(rows.map((row) => [rowKey(row), row]));
+    expect(byKey(table!.rows)).toEqual(byKey(BASELINE_TABLE.rows));
+    expect(byKey(table!.discountRows!)).toEqual(byKey(BASELINE_TABLE.discountRows!));
+    expect([table!.periodo, table!.vigenteDesde]).toEqual([BASELINE_TABLE.periodo, BASELINE_TABLE.vigenteDesde]);
   });
 });
 

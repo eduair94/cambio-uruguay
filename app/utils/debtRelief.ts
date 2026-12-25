@@ -590,26 +590,25 @@ export interface DebtReliefBaseline {
 }
 
 /**
- * Dated verified snapshot. The monthly Gemini task overrides usuryCaps/refiRates
- * when it finds fresher, in-band values; otherwise this baseline is served as-is.
- * Verified figures: BCU "Tasas medias", período marzo–mayo 2026 (topes vigentes
- * desde el 1/7/2026). See spec §4.9 and research.
+ * Dated verified snapshot. /api/debt-relief puts the BCU's table of the day over usuryCaps;
+ * refiRates were read by hand in July 2026 and the page says so.
+ * Verified caps: BCU, Comunicación 2026/230 (bcu.gub.uy/Comunicados/seggco26230.pdf).
  */
 export const DEBT_RELIEF_BASELINE: DebtReliefBaseline = Object.freeze({
-  asOf: '2026-07-01',
-  period: 'marzo–mayo 2026 (topes vigentes desde el 1/7/2026)',
+  asOf: '2026-12-01',
+  period: 'agosto–octubre de 2026 (topes vigentes desde el 1/12/2026)',
   usuryCaps: [
     {
       segmento: 'Consumo con autorización de descuento, < 10.000 UI',
-      tasaMedia: 21.16,
-      topeTasa: 32.798,
-      topeMora: 38.088,
+      tasaMedia: 19.73,
+      topeTasa: 30.5815,
+      topeMora: 35.514,
     },
     {
       segmento: 'Consumo sin autorización de descuento, < 10.000 UI',
-      tasaMedia: 80.72,
-      topeTasa: 125.116,
-      topeMora: 145.296,
+      tasaMedia: 99.71,
+      topeTasa: 154.5505,
+      topeMora: 179.478,
     },
   ],
   refiRates: [

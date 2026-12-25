@@ -16,12 +16,14 @@ import axios from "axios";
 import * as https from "node:https";
 import * as tls from "node:tls";
 
+import { montevideoDay } from "../apikeys/window";
 import { BCU_CERT_CHAIN } from "./certs";
 import { parseBcuText } from "./parse";
 import {
   BASELINE_TABLE,
   BCU_TABLE_URL,
   baselineTable,
+  inForce,
   rowKey,
   validateTable,
   type BcuRateRow,
@@ -84,10 +86,8 @@ export interface RefreshOutcome {
 /** True when the candidate says the same thing the table we already hold does. */
 export function sameAs(a: BcuRateTable, b: BcuRateTable): boolean {
   if (a.vigenteDesde !== b.vigenteDesde) return false;
-  const key = (r: BcuRateRow) => `${rowKey(r)}:${r.media}:${r.tope}:${r.topeMora}`;
-  const A = a.rows.map(key).sort().join("|");
-  const B = b.rows.map(key).sort().join("|");
-  return A === B;
+  const print = (rows: readonly BcuRateRow[] = []) => rows.map((r) => `${rowKey(r)}:${r.media}:${r.tope}:${r.topeMora}`).sort().join("|");
+  return print(a.rows) === print(b.rows) && print(a.discountRows) === print(b.discountRows);
 }
 
 /**
@@ -96,12 +96,12 @@ export function sameAs(a: BcuRateTable, b: BcuRateTable): boolean {
  * `previous` is whatever is already stored; it is returned untouched whenever the refresh cannot
  * do better, so a failed run is a no-op rather than a regression.
  */
-export async function refreshBcuRates(previous: BcuRateTable | null, now: string): Promise<RefreshOutcome> {
+export async function refreshBcuRates(previous: BcuRateTable | null, now: string, readText: () => Promise<string> = fetchBcuText): Promise<RefreshOutcome> {
   const current = previous ?? baselineTable();
 
   let text: string;
   try {
-    text = await fetchBcuText();
+    text = await readText();
   } catch (e: any) {
     return { table: current, updated: false, problems: [`no se pudo bajar el PDF: ${e?.message || e}`] };
   }
@@ -115,24 +115,27 @@ export async function refreshBcuRates(previous: BcuRateTable | null, now: string
   const check = validateTable(candidate);
   if (!check.ok) return { table: current, updated: false, problems: check.problems };
 
-  const drift = movedTooFar(candidate, current);
+  // What the BCU published last: the table in force or, some days a month, the next one.
+  const newest = current.upcoming ?? current;
+  const drift = movedTooFar(candidate, newest);
   if (drift.length) return { table: current, updated: false, problems: drift };
 
-  // Confirmed unchanged — still worth persisting, so `asOf` records that it was checked today.
-  if (sameAs(candidate, current)) {
-    return { table: { ...current, asOf: now }, updated: false, problems: [] };
-  }
-
   // The BCU only supersedes forward; an earlier date means an archived document.
-  if (candidate.vigenteDesde < current.vigenteDesde) {
+  if (candidate.vigenteDesde < newest.vigenteDesde) {
     return {
       table: current,
       updated: false,
-      problems: [`la vigencia ${candidate.vigenteDesde} es anterior a la almacenada ${current.vigenteDesde}`],
+      problems: [`la vigencia ${candidate.vigenteDesde} es anterior a la almacenada ${newest.vigenteDesde}`],
     };
   }
 
-  return { table: candidate, updated: true, problems: [] };
+  const today = montevideoDay(new Date(now));
+  return {
+    table: candidate.vigenteDesde > today ? { ...inForce(current, today), asOf: now, upcoming: candidate } : candidate,
+    // Unchanged is still persisted, so `asOf` records that it was checked today.
+    updated: !sameAs(candidate, newest),
+    problems: [],
+  };
 }
 
 export { BASELINE_TABLE, baselineTable };

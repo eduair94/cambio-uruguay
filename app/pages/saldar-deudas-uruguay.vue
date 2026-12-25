@@ -287,6 +287,10 @@
       ¿Necesitás consolidar? Compará opciones de refinanciación en
       <NuxtLink :to="localePath('/prestamos-uruguay')">préstamos en Uruguay</NuxtLink>.
     </p>
+    <VAlert type="info" variant="tonal" density="comfortable" class="mt-3">
+      Las tasas de esta tabla se leyeron en julio de 2026 y pueden haber cambiado. La comparativa de
+      préstamos tiene la última que publica cada entidad.
+    </VAlert>
     <VTable density="comfortable" class="mt-2 cu-mobile-cards cu-stack-md">
       <thead>
         <tr>
