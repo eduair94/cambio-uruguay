@@ -12,6 +12,7 @@ import {
   PUERTAS,
   STATE_SUPPORT_SOURCES,
   STATE_SUPPORT_VERIFIED_AT,
+  SUPERGAS,
   TARIFA_SOCIAL_OSE,
   TUS,
   UR,
@@ -378,10 +379,10 @@ describe('el catálogo', () => {
     expect(APOYOS.find(a => a.id === 'afam-15084')?.requiereIcc).toBeUndefined()
   })
 
-  it('el supergás viaja con su advertencia de vigencia', () => {
+  it('el supergás dice hasta cuándo rige y que se usa con tuapp', () => {
     const supergas = APOYOS.find(a => a.id === 'supergas')
-    expect(supergas?.alerta).toBeTruthy()
-    expect(supergas?.alerta).toContain('2025')
+    expect(supergas?.alerta).toContain(`31 de diciembre de ${SUPERGAS.vigenteHasta.slice(0, 4)}`)
+    expect(supergas?.como).toContain('tuapp')
   })
 
   it('el orden sugerido arranca por el laudo y termina en lo que no es plata', () => {

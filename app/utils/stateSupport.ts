@@ -78,10 +78,11 @@
 //   - MIEM, «Programa Canasta de Servicios»: subsidio de acceso a luz, agua y gas más equipamiento
 //     y conectividad para hogares con ICC en barrios con intervención de vivienda.
 //     https://www.miem.gub.uy/energia/programa-canasta-de-servicios
-//   - Presidencia / MIEM: prórroga del 50 % en recargas de garrafas de 13 kg para beneficiarios
-//     MIDES. La última prórroga que pudimos verificar llega al 31/12/2025: por eso el programa va
-//     marcado como «confirmar vigencia» y no se suma a ningún total.
-//     https://www.gub.uy/presidencia/comunicacion/noticias/gobierno-extiende-descuento-50-garrafas-13-kilos-para-beneficiarios-del-mides
+//   - MIEM, decreto del 22/12/2026: el 50 % en recargas de garrafas de 13 kg sigue hasta el
+//     31/12/2027. Los topes por mes y el canje sólo por tuapp los publica el MIDES. No se suma a
+//     ningún total: depende de cuántas garrafas use el hogar.
+//     https://medios.presidencia.gub.uy/legal/2026/decretos/12/miem_264.pdf
+//     https://www.gub.uy/ministerio-desarrollo-social/comunicacion/comunicados/subsidio-recarga-garrafas-supergas-para-beneficiarios-mides
 //   - BPS, «Fonasa» y «Afiliación mutual trabajadores»: el amparo del trabajador alcanza a los
 //     hijos menores de 18 o con discapacidad y a los hijos del cónyuge no amparados.
 //     https://www.bps.gub.uy/10310/fondo-nacional-de-salud-fonasa.html
@@ -395,19 +396,19 @@ export const TARIFA_SOCIAL_OSE = Object.freeze({
 })
 
 /**
- * Supergás. Va marcado aparte y NO se suma a ningún total: el beneficio se instrumenta por decreto
- * con plazo, se prorrogó varias veces, y la última prórroga que pudimos verificar termina el
- * 31/12/2025. Publicar «50 % de descuento» sin ese asterisco sería mandar a alguien a un
- * mostrador con una expectativa que no podemos sostener.
+ * Supergás. NO se suma a ningún total: depende de cuántas garrafas use el hogar. Se instrumenta
+ * por decreto con plazo, así que `vigenteHasta` se revisa cada diciembre. Desde el 1/2/2025 se usa
+ * sólo con tuapp: mandar a alguien al mostrador con la cédula es mandarlo a pagar la garrafa entera.
  */
 export const SUPERGAS = Object.freeze({
   organismo: 'MIEM + ANCAP + MIDES',
   descuentoPct: 50,
   garrafaKg: 13,
-  garrafasPorMes: 2,
+  /** De abril a setiembre; el resto del año, una. */
+  garrafasPorMesInvierno: 2,
+  garrafasPorMes: 1,
   garrafasPorAnio: 12,
-  ultimaProrrogaVerificada: '2025-12-31',
-  vigenciaAConfirmar: true,
+  vigenteHasta: '2027-12-31',
 })
 
 export type ProgramaTarifa = 'tus-duplicada' | 'tus-simple' | 'afam-pe' | 'ninguno'
@@ -614,14 +615,14 @@ export const APOYOS: readonly Apoyo[] = Object.freeze([
     organismo: 'MIEM + ANCAP + MIDES',
     tipo: 'tarifa' as ApoyoTipo,
     puerta: 'mides' as ApoyoPuerta,
-    da: 'La mitad del precio de la recarga de la garrafa de 13 kg, hasta dos por mes y doce al año.',
+    da: 'La mitad del precio de la recarga de la garrafa de 13 kg: una por mes, dos de abril a setiembre, y hasta doce al año.',
     quien:
-      'Hogares con TUS, AFAM-PE, Asistencia a la Vejez y asignación familiar del BPS hasta la primera franja.',
-    como: 'Se pide en el punto de venta o al call center de la distribuidora (ACODIKE, DUCSA, MEGAL o RIOGAS) diciendo que corresponde el precio diferencial, con la cédula.',
-    url: 'https://www.gub.uy/presidencia/comunicacion/noticias/gobierno-extiende-descuento-50-garrafas-13-kilos-para-beneficiarios-del-mides',
+      'Titulares de cobro de TUS en las categorías que fija el MIDES, AFAM-PE, Asistencia a la Vejez, Canasta de Servicios y asignación familiar del BPS en la primera franja.',
+    como: 'Primero te anotás en la web del MIDES o en una de sus oficinas. Después pagás la recarga con tuapp en un punto de venta adherido de ACODIKE, DUCSA, MEGAL o RIOGAS. Consultas: 0800 7263.',
+    url: 'https://www.gub.uy/ministerio-desarrollo-social/comunicacion/comunicados/subsidio-recarga-garrafas-supergas-para-beneficiarios-mides',
     requiereIcc: true,
     alerta:
-      'El beneficio se instrumenta por decreto con plazo y se fue prorrogando. La última prórroga que pudimos verificar termina el 31 de diciembre de 2025: preguntá en la distribuidora antes de contar con él.',
+      'Rige hasta el 31 de diciembre de 2027. Desde febrero de 2025 se usa sólo con tuapp: si pagás de otra forma, la garrafa sale el precio entero.',
   }),
   Object.freeze({
     id: 'canasta-servicios',
@@ -1234,8 +1235,13 @@ export const STATE_SUPPORT_SOURCES: readonly StateSupportSource[] = Object.freez
   },
   {
     label:
-      'Presidencia — prórroga del 50 % en recargas de garrafas de 13 kg para beneficiarios del MIDES (última prórroga verificada: 31/12/2025)',
-    url: 'https://www.gub.uy/presidencia/comunicacion/noticias/gobierno-extiende-descuento-50-garrafas-13-kilos-para-beneficiarios-del-mides',
+      'MIEM — decreto del 22 de diciembre de 2026: el 50 % en recargas de garrafas de 13 kg sigue hasta el 31/12/2027',
+    url: 'https://medios.presidencia.gub.uy/legal/2026/decretos/12/miem_264.pdf',
+  },
+  {
+    label:
+      'MIDES — Subsidio de recarga de garrafas: quiénes acceden, topes por mes y uso con tuapp',
+    url: 'https://www.gub.uy/ministerio-desarrollo-social/comunicacion/comunicados/subsidio-recarga-garrafas-supergas-para-beneficiarios-mides',
   },
   {
     label: 'MIDES — Tarjeta Uruguay Social: montos de enero de 2026 y vías de acceso',
