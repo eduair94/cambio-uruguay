@@ -46,7 +46,7 @@
       <VDivider class="my-6" />
 
       <p v-if="!r" class="text-body-1 mb-0" data-testid="falta-dato">
-        Poné el monto, la inflación anual y los años para ver el resultado.
+        Poné el monto, la inflación anual y los años (hasta 100) para ver el resultado.
       </p>
       <div v-else class="result-grid">
         <div class="result-box">
@@ -131,7 +131,7 @@ const r = computed(() => {
   const plazo = Number(years.value)
   if (!amount.value || amount.value <= 0) return null
   if (inflationPct.value === null || inflationPct.value <= -100) return null
-  if (String(years.value).trim() === '' || !(plazo >= 0)) return null
+  if (String(years.value).trim() === '' || !(plazo >= 0 && plazo <= 100)) return null
   return adjustByInflation(amount.value, inflationPct.value, plazo)
 })
 

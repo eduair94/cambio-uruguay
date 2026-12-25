@@ -27,6 +27,7 @@ describe('un campo vacío no es un precio de $ 1', () => {
     // Rendimiento 0 es una respuesta; vacío, no.
     expect(isCompletePlan({ ...plan, rendimientoAnualNeto: 0 })).toBe(true)
     expect(isCompletePlan({ ...plan, rendimientoAnualNeto: null })).toBe(false)
+    expect(isCompletePlan({ ...plan, rendimientoAnualNeto: 80 })).toBe(false)
     for (const campo of ['precioContado', 'cuota', 'cuotas'] as const)
       for (const valor of [null, undefined, Number.NaN, 0, -5])
         expect(isCompletePlan({ ...plan, [campo]: valor }), `${campo}=${valor}`).toBe(false)

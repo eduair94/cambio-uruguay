@@ -162,6 +162,8 @@ export type PatenteMiss =
   | 'moto-arrastre'
   /** Moto sin cilindrada: no se puede saber de qué lado de los 500 cc cae. */
   | 'moto-sin-cilindrada'
+  /** Moto usada de 500 cc o más sin el año: de él depende si hay alícuota. */
+  | 'moto-sin-anio'
   | 'sin-valor'
 
 export interface PatenteAmounts {
@@ -220,8 +222,8 @@ export function patenteMotoMiss(
   if (!patenteKindRule(kind).moto) return null
   if (!displacement || displacement <= 0) return 'moto-sin-cilindrada'
   if (displacement < PATENTE_MOTO_RATE_FROM_CC) return 'moto-menor'
-  if (kind === 'moto-usada' && (modelYear === null || modelYear < PATENTE_MOTO_RATE_FROM_YEAR))
-    return 'moto-arrastre'
+  if (kind === 'moto-usada' && modelYear === null) return 'moto-sin-anio'
+  if (kind === 'moto-usada' && modelYear! < PATENTE_MOTO_RATE_FROM_YEAR) return 'moto-arrastre'
   return null
 }
 
@@ -291,9 +293,11 @@ export const PATENTE_MISS_TEXT: Record<PatenteMiss, string> = {
   'moto-menor':
     'Las motos de menos de 500 cc no tienen una alícuota nacional: la de una 0 km la fija la intendencia donde se empadrona, y la de una usada arrastra el importe del año anterior (en 2027, el mismo de 2026). No hay fórmula que aplicar: el monto se consulta con la matrícula.',
   'moto-arrastre':
-    'Una moto usada de 500 cc o más sólo paga por alícuota si se empadronó en los dos últimos años. Las anteriores arrastran el importe del año pasado, que en 2027 es el mismo de 2026: el monto se consulta con la matrícula.',
+    'Una moto usada de 500 cc o más sólo paga por alícuota si se empadronó desde 2024. Las anteriores arrastran el importe del año pasado, que en 2027 es el mismo de 2026: el monto se consulta con la matrícula.',
   'moto-sin-cilindrada':
     'Sin la cilindrada no se puede saber si la moto paga por alícuota (desde 500 cc) o arrastra su importe (hasta 499 cc).',
+  'moto-sin-anio':
+    'Falta el año: una moto de 500 cc o más paga por alícuota sólo si se empadronó desde 2024. Las anteriores arrastran su importe.',
   'sin-valor': 'Falta el valor del vehículo.',
 }
 
@@ -303,6 +307,7 @@ export const PATENTE_MISS_SHORT: Record<PatenteMiss, string> = {
   'moto-arrastre':
     'Empadronada hace más de dos años: arrastra el importe anterior, se consulta con la matrícula',
   'moto-sin-cilindrada': 'Sin la cilindrada no se sabe si tiene fórmula',
+  'moto-sin-anio': 'Sin el año no se sabe si tiene fórmula',
   'sin-valor': 'Falta el valor del vehículo',
 }
 

@@ -148,7 +148,7 @@
       </VRow>
 
       <VAlert
-        v-if="teaInfo.fuente === 'tope-bcu'"
+        v-if="completo && teaInfo.fuente === 'tope-bcu'"
         type="info"
         variant="tonal"
         density="compact"
@@ -567,8 +567,8 @@
         <VDivider class="my-4" />
 
         <p v-if="!cryptoCompleto" class="text-body-1 mb-0">
-          Para comparar hacen falta el monto, los días y los cuatro porcentajes (0 si no te lo
-          cobran).
+          Para comparar hacen falta el monto, los días y los cuatro porcentajes, de 0 a 100 (0 si no
+          te lo cobran).
         </p>
         <template v-else>
           <VRow dense>
@@ -968,7 +968,7 @@ const cryptoCompleto = computed(
   () =>
     completo.value &&
     [recargoExteriorPct, adicionalFxPct, comisionCriptoPct, spreadPct].every(
-      pct => pct.value !== null
+      porcentaje => porcentaje.value !== null && porcentaje.value >= 0 && porcentaje.value < 100
     )
 )
 

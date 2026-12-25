@@ -37,6 +37,8 @@ export type MedioFinanciacion = 'tarjeta' | 'factura'
 
 /** Más cuotas que éstas no es un plan de consumo: es un dato mal puesto. */
 export const MAX_INSTALMENTS = 120
+/** Ni un rendimiento anual neto mayor que éste es plata segura en pesos. */
+export const MAX_YIELD_PCT = 50
 
 /**
  * ¿Están los datos del plan? Un campo vacío no es un precio de $ 1: así salía una tasa de
@@ -54,7 +56,8 @@ export const isCompletePlan = (
   Number(plan.cuotas) <= MAX_INSTALMENTS &&
   // El rendimiento puede ser 0 (la plata quieta), pero vacío no es 0.
   typeof plan.rendimientoAnualNeto === 'number' &&
-  plan.rendimientoAnualNeto >= 0
+  plan.rendimientoAnualNeto >= 0 &&
+  plan.rendimientoAnualNeto <= MAX_YIELD_PCT
 
 export interface CompareInput {
   /** Precio Contado Efectivo (PCE) — the cash price, as advertised. */

@@ -201,7 +201,8 @@ describe('las motos', () => {
 
   it('una usada de 500 cc o más sólo tributa por alícuota si es de los dos últimos años', () => {
     expect(moto(650, 2023)).toEqual({ result: null, miss: 'moto-arrastre' })
-    expect(moto(650, null)).toEqual({ result: null, miss: 'moto-arrastre' })
+    // Sin el año no se sabe: se pide, no se la trata como vieja.
+    expect(moto(650, null)).toEqual({ result: null, miss: 'moto-sin-anio' })
     expect(moto(650, 2024).result).toMatchObject({ rate: 0.045, withoutIva: false })
     expect(moto(500, 2025).result).toMatchObject({ rate: 0.045 })
   })

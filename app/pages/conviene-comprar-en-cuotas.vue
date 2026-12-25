@@ -241,7 +241,8 @@
             <div class="result-panel pa-4 pa-sm-5">
               <p v-if="!isCompletePlan(form)" class="text-body-1 mb-0" data-testid="falta-dato">
                 Completá el precio contado, la cuota, la cantidad de cuotas (hasta
-                {{ MAX_INSTALMENTS }}) y el rendimiento para ver la tasa del plan.
+                {{ MAX_INSTALMENTS }}) y el rendimiento (hasta {{ MAX_YIELD_PCT }} %) para ver la
+                tasa del plan.
               </p>
               <template v-else>
                 <div class="text-overline mb-1">Tasa implícita del plan</div>
@@ -706,6 +707,7 @@ import BarChart from '~/components/charts/BarChart.vue'
 import {
   DEFAULTS,
   MAX_INSTALMENTS,
+  MAX_YIELD_PCT,
   compare,
   isCompletePlan,
   monteCarlo,
@@ -788,7 +790,7 @@ function sane(f: CompareInput): CompareInput {
     cuota: n(f.cuota, 1),
     cuotas: Math.max(1, Math.min(MAX_INSTALMENTS, Math.floor(n(f.cuotas, 1)))),
     rendimientoAnualNeto: Number.isFinite(f.rendimientoAnualNeto)
-      ? Math.max(0, Math.min(50, f.rendimientoAnualNeto))
+      ? Math.max(0, Math.min(MAX_YIELD_PCT, f.rendimientoAnualNeto))
       : 0,
     seguroSaldoPermil: Number.isFinite(f.seguroSaldoPermil) ? Math.max(0, f.seguroSaldoPermil) : 0,
     costoAnualTarjeta: Number.isFinite(f.costoAnualTarjeta) ? Math.max(0, f.costoAnualTarjeta) : 0,

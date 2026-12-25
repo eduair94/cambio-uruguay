@@ -211,7 +211,7 @@
               <NuxtLink :to="aforoTo">Ver los casos</NuxtLink>.
             </li>
             <li v-if="exerciseNote">{{ exerciseNote }}</li>
-            <li v-if="rule.zeroKm && !rule.moto">
+            <li v-if="rule.zeroKm && !rule.moto && choice.exercise === 2027">
               Un 0 km no puede pagar menos que los de su misma marca y modelo empadronados el año
               anterior: si tu resultado da menos, manda ese piso.
             </li>
@@ -706,7 +706,7 @@ const percent = (value: number): string =>
 const resultLabel = computed(() => {
   if (choice.value.id === 'electrico-0km-2027') return 'Patente 2027'
   if (choice.value.id === 'electrico-usado') return 'Patente con la cuenta de 2026'
-  if (choice.value.kind === 'auto-usado' && modelYear.value === PATENTE_EXERCISE)
+  if (choice.value.kind === 'auto-usado' && (modelYear.value ?? 0) >= PATENTE_EXERCISE)
     return 'Patente 2027'
   return 'Patente 2027 (la misma que en 2026)'
 })
@@ -722,7 +722,7 @@ const basisText = computed(() => {
 const exerciseNote = computed(() => {
   if (choice.value.kind === 'electrico-usado')
     return 'Es la cuenta de 2026, sobre el valor sin IVA. El texto de 2027 mantiene el 2,25 % pero no aclara si se descuenta el IVA: sin descontarlo, el importe sería hasta un 22 % mayor.'
-  if (choice.value.kind === 'auto-usado' && modelYear.value === PATENTE_EXERCISE)
+  if (choice.value.kind === 'auto-usado' && (modelYear.value ?? 0) >= PATENTE_EXERCISE)
     return 'Si lo empadronaste 0 km en 2026, ese año pagaste 5 % sin IVA, algo menos que esto. El comunicado dice que en 2027 no hay ajustes y el texto ordenado pone 4,5 % del valor de mercado: confirmalo en la consulta del SUCIVE.'
   if (choice.value.id === 'electrico-0km-2026')
     return 'Cuenta lo que valía 0 km cuando se compró, no lo que vale hoy.'
