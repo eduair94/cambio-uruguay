@@ -189,8 +189,9 @@ const PRICES: Array<[RegExp, number, number]> = [
 const UNKNOWN_PRICE: [number, number] = [3, 15];
 
 /**
- * Estimated dollars of one answer. Searches are not in it: these jobs make some fifty a day, and
- * Google includes 1,500 a day (Gemini 2.5) or 5,000 a month (Gemini 3).
+ * Estimated dollars of one answer. Web searches are NOT in it: the jobs can make several hundred on a
+ * busy day, still under the 1,500 a day Google includes with Gemini 2.5, which is what production
+ * runs. Gemini 3 includes only 5,000 a month: count them here before moving GEMINI_MODEL to it.
  */
 export function estimateGeminiCostUsd(model: string, used: GeminiResponse["usageMetadata"]): number {
   const known = PRICES.find(([pattern]) => pattern.test(model));
@@ -201,8 +202,11 @@ export function estimateGeminiCostUsd(model: string, used: GeminiResponse["usage
 
 let cappedWarned = false;
 
-/** `GEMINI_MONTHLY_CAP_USD` (default 10; 0 = no cap, like the Claude keys). */
-function overCap(): boolean {
+/**
+ * Is this month's money spent? `GEMINI_MONTHLY_CAP_USD` (default 10; 0 = no cap, like the Claude
+ * keys). A job that only has Gemini asks this to end quietly: the cap is a decision, not a failure.
+ */
+export function geminiCapped(): boolean {
   const raw = (process.env.GEMINI_MONTHLY_CAP_USD || "").trim();
   const cap = raw && Number(raw) >= 0 ? Number(raw) : DEFAULT_MONTHLY_CAP_USD;
   if (cap === 0) return false;
@@ -214,7 +218,7 @@ function overCap(): boolean {
 }
 
 /** The key a text call may spend now, or null: no key, or the month's cap is reached. */
-const spendableKey = (): string | null => (overCap() ? null : geminiKey() || null);
+const spendableKey = (): string | null => (geminiCapped() ? null : geminiKey() || null);
 
 /** Test seam. */
 export function __resetGeminiForTests(): void {
@@ -240,7 +244,7 @@ export function geminiConfigured(): boolean {
     console.warn(`[gemini] no ${KEY_FILE_NAME} file, GEMINI_API_KEY or NUXT_GEMINI_API_KEY — Gemini calls are a no-op`);
     return false;
   }
-  return !overCap();
+  return !geminiCapped();
 }
 
 /**

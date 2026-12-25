@@ -9,7 +9,7 @@ vi.mock("axios", () => ({ default: { post: (...args: unknown[]) => post(...args)
 
 import { __resetSpendForTests } from "../classes/aiSpend";
 import { __resetAnthropicForTests, __setAnthropicClientFactoryForTests } from "../classes/anthropic";
-import { __resetGeminiForTests, askPlain as askGemini, estimateGeminiCostUsd, geminiConfigured } from "../classes/gemini";
+import { __resetGeminiForTests, askPlain as askGemini, estimateGeminiCostUsd, geminiCapped, geminiConfigured } from "../classes/gemini";
 import { askPlain } from "../classes/llm";
 
 const answer = (usageMetadata = {}, extra = {}) => ({ data: { candidates: [{ content: { parts: [{ text: "de Gemini" }] } }], usageMetadata, ...extra } });
@@ -66,6 +66,7 @@ describe("Gemini as Claude's fallback: key, cap and ledger", () => {
     fs.writeFileSync(path.join(dir, `${month()}.jsonl`), `${JSON.stringify({ t: "x", k: "gemini", usd: 6 })}\n${JSON.stringify({ t: "x", k: "gemini", usd: 4 })}\n`);
     __resetSpendForTests();
     expect(geminiConfigured()).toBe(false);
+    expect(geminiCapped()).toBe(true); // what tells a job "wait for next month" from "no key"
     expect(await askGemini("hola")).toBeNull();
     expect(post).not.toHaveBeenCalled();
     process.env.GEMINI_MONTHLY_CAP_USD = "12";
