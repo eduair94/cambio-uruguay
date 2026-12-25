@@ -103,6 +103,7 @@ const queryKeys: Record<string, Set<string>> = {
   '/componentes-pc-uruguay': keys(
     'q pieza modelo estado vende zocalo ddr precioMinUsd precioMaxUsd buenas orden pagina'
   ),
+  '/avisos-vendidos-uruguay': keys('q rubro estado orden pagina'),
   '/armar-pc-uruguay': keys('uso presupuesto modo piezas tengo'),
   '/repuestos-de-autos-uruguay': partsFilters,
   '/desarmaderos-de-autos-uruguay': keys('q departamento tipo orden'),

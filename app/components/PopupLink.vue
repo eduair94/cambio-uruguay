@@ -8,7 +8,7 @@
     <PopupLink href="#fuentes" icon="mdi-database-search-outline" @open="open = true">…</PopupLink>
 -->
 <template>
-  <a :href="href" class="popup-link cu-link" aria-haspopup="dialog" @click.prevent="emit('open')">
+  <a :href="href" class="cu-link cu-icon-link" aria-haspopup="dialog" @click.prevent="emit('open')">
     <VIcon :icon="icon" :color="iconColor" size="16" aria-hidden="true" />
     <span><slot /></span>
   </a>
@@ -24,21 +24,3 @@ defineProps<{
 }>()
 const emit = defineEmits<{ open: [] }>()
 </script>
-
-<style scoped>
-.popup-link {
-  align-items: center;
-  display: inline-flex;
-  font-size: var(--cu-font-meta);
-  gap: 6px;
-  min-height: 36px;
-}
-/* Con el dedo, la caja táctil de 44 px; se monta sobre el aire de arriba y de abajo en vez de
-   empujar lo que sigue. */
-@media (pointer: coarse) {
-  .popup-link {
-    margin-block: -4px;
-    min-height: 44px;
-  }
-}
-</style>

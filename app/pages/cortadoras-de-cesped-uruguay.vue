@@ -35,6 +35,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
             Fuentes y cobertura
           </DirectoryCoverageLink>
+          <DirectoryClosedLink rubro="cortadoras" />
         </template>
       </DirectoryLead>
     </header>

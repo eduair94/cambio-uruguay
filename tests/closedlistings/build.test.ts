@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest";
+import { CLOSED_ESTADO, CLOSED_RUBROS as APP_RUBROS, CLOSED_STATES as APP_STATES, CLOSED_WINDOW_DAYS as APP_DAYS } from "../../app/utils/closedListings";
+import { CLOSED_WINDOW_DAYS, closedListing, countClosed, facebookClosed, rentalClosed, saleClosed, saleTwinKey, vehicleClosed, type ClosedInput, type ClosedItem } from "../../classes/closedlistings/build";
+import { checkOf, checkQueue, infocasasNumber, infocasasVerdict, type ClosedCheck } from "../../classes/closedlistings/confirm";
+import { closedChanges, looksThin } from "../../classes/closedlistings/store";
+import { CLOSED_RUBROS, CLOSED_STATES, type ClosedListing } from "../../classes/closedlistings/types";
+
+const input = (over: Partial<ClosedInput> = {}): ClosedInput => ({
+  id: "fb:1", part: "facebook", rubro: "computadoras", state: "sold", since: "2026-12-24T10:00:00.000Z",
+  title: "Pc gamer gama media", price: 55_000, currency: "UYU", image: "https://fotos.cambio-uruguay.com/fb/1/a.jpg",
+  url: "https://www.facebook.com/marketplace/item/1/", place: ["Maldonado, Uruguay"], source: "facebook", ...over,
+});
+const item = (over: Partial<ClosedItem> = {}): ClosedItem => ({ id: "1", state: "sold", since: "2026-12-24T10:00:00.000Z", title: null, image: null, ...over });
+
+describe("closedListing", () => {
+  it("publishes what the advert asked, its place and that its portal says it sold", () => {
+    expect(closedListing(input())).toMatchObject({ price: 55_000, currency: "UYU", place: "Maldonado", certain: 1, words: "pc gamer gama media maldonado" });
+  });
+  it("an advert Facebook took down keeps no photo and no link, and is not called sold", () => {
+    expect(closedListing(input({ state: "removed" }))).toMatchObject({ image: null, url: null, certain: 0 });
+  });
+  it("drops a price nobody asks in that currency instead of publishing it wrong", () => {
+    expect(closedListing(input({ price: 950 }))).toMatchObject({ price: null, currency: null });
+    expect(closedListing(input({ price: 950, currency: "USD" }))).toMatchObject({ price: 950, currency: "USD" });
+  });
+  it("never keeps a picture address that expires", () => {
+    expect(closedListing(input({ image: "https://scontent.fbcdn.net/a.jpg" }))!.image).toBeNull();
+  });
+  it("needs a title and a date", () => {
+    expect(closedListing(input({ title: " " }))).toBeNull();
+    expect(closedListing(input({ since: undefined }))).toBeNull();
+  });
+});
+
+describe("which adverts count", () => {
+  it("an item two directories publish is told once, by the more specific one", () => {
+    const row = { title: "Monopatín eléctrico", price: 12_000, currency: "UYU" };
+    const listings = facebookClosed([item()], new Map([["equipar", new Map([["1", row]])], ["movilidad", new Map([["1", row]])]]));
+    expect(listings.map(listing => [listing.id, listing.rubro])).toEqual([["fb:1", "movilidad"]]);
+  });
+  it("an item no directory ever published is not told", () => {
+    expect(facebookClosed([item()], new Map())).toEqual([]);
+  });
+  it("a car its portal took down was last published the day we last saw it; it was not sold", () => {
+    const row = { key: "MLU-1", retiredAt: "2026-12-21T08:00:00.000Z", firstSeen: "2026-11-01", lastSeen: "2026-12-19T08:00:00.000Z", listing: { source: "mercadolibre", title: "Gol 2015", price: 9_000, currency: "USD", year: 2015, km: null } };
+    expect(vehicleClosed("autos", row)).toMatchObject({ state: "unlisted", certain: 0, since: row.lastSeen, facts: { year: 2015 } });
+    expect(vehicleClosed("autos", { ...row, retiredAt: null })).toBeNull();
+    // Facebook has its own half, and Fidocar keeps a sold car's page up.
+    for (const source of ["facebook", "fidocar"]) expect(vehicleClosed("autos", { ...row, listing: { ...row.listing, source } })).toBeNull();
+  });
+  it("a rental is told by its own title, or when its portal says it is down; never on an assumption", () => {
+    const row = { advertId: "infocasas:1", title: "Apartamento en Pocitos", price: 25_000, currency: "UYU", lastSeen: "2026-12-10", source: "infocasas", outcome: "assumed_rented" };
+    expect(rentalClosed(row)).toBeNull();
+    expect(rentalClosed(row, true)).toMatchObject({ state: "unlisted", certain: 0 });
+    expect(rentalClosed({ ...row, title: "ALQUILADO Apartamento en Pocitos" })).toMatchObject({ state: "sold" });
+    expect(rentalClosed({ ...row, title: "Reservado - Apartamento en Pocitos" })).toMatchObject({ state: "reserved" });
+  });
+  it("a home for sale goes through the sales directory's own vetoes", () => {
+    const listing = {
+      id: "sale:infocasas:194343582", listingId: "infocasas:194343582", source: "infocasas", operation: "sale", url: "https://www.infocasas.com.uy/casa-en-salinas/194343582",
+      title: "Casa en Salinas", description: "Casa de tres dormitorios", price: { amount: 120_000, currency: "USD" }, propertyType: "casa", department: "Canelones", locality: "Salinas", neighborhood: "",
+      bedrooms: 3, bathrooms: 1, area: null, areas: null, image: null, images: [], sellerName: "Inmobiliaria Uno", riskFlags: [], amenities: [], lastSeen: "2026-12-01T06:00:00.000Z",
+    };
+    const row = { id: listing.id, firstSeen: "2026-10-01T06:00:00.000Z", lastSeen: listing.lastSeen, listing };
+    const closed = saleClosed(row);
+    expect(closed).toMatchObject({ state: "unlisted", price: 120_000, currency: "USD", place: "Salinas, Canelones" });
+    expect(JSON.stringify(closed)).not.toContain("Inmobiliaria Uno");
+    expect(saleClosed({ ...row, listing: { ...listing, price: { amount: 195_000, currency: "UYU" } } })).toBeNull();
+    expect(saleTwinKey(listing)).toBe(saleTwinKey({ ...listing, title: "CASA en  Salinas" }));
+  });
+});
+
+describe("asking InfoCasas whether an advert is down", () => {
+  it("only its own answer about that number counts", () => {
+    expect(infocasasVerdict("194189698", 301, "/alquiler/apartamentos?addeletedid=194189698")).toBe("down");
+    expect(infocasasVerdict("194343582", 301, "/casa-de-3-dormitorios/194343582")).toBe("up");
+    // Some deleted adverts redirect to a bare list; a 404 would be every advert's if the address went away.
+    for (const [status, location] of [[404, null], [410, null], [200, null], [301, "/"], [301, "/venta/apartamentos/montevideo/la-blanqueada"], [301, "/alquiler/apartamentos?addeletedid=1"], [301, "https://www.fincaraiz.com.co/x/194343582"]] as const) {
+      expect(infocasasVerdict("194343582", status, location)).toBe("unclear");
+    }
+  });
+  it("a refusal is not an answer: nothing is stored about the advert", () => {
+    for (const status of [401, 403, 429, 500, 503]) expect(infocasasVerdict("194343582", status, null)).toBeNull();
+  });
+  it("an unclear answer waits its week, so it cannot hold the queue", () => {
+    const now = new Date("2026-12-25T12:00:00.000Z");
+    const seen = [{ id: "infocasas:1", lastSeen: "2026-12-01" }, { id: "infocasas:2", lastSeen: "2026-11-01" }];
+    const unclear = (at: string) => new Map([["infocasas:1", { id: "infocasas:1", answer: "unclear" as const, at }]]);
+    expect(checkQueue(seen, unclear("2026-12-25T11:00:00.000Z"), now, 10)).toEqual(["infocasas:2"]);
+    expect(checkQueue(seen, unclear("2026-12-17T11:00:00.000Z"), now, 10)).toEqual(["infocasas:2", "infocasas:1"]);
+  });
+  it("asks the never asked first, and again only about the ones that were not down a week ago", () => {
+    const now = new Date("2026-12-25T12:00:00.000Z");
+    const at = (day: string) => `2026-12-${day}T12:00:00.000Z`;
+    const checks = new Map<string, ClosedCheck>([
+      ["infocasas:1", { id: "infocasas:1", answer: "down", at: at("10") }],
+      ["infocasas:2", { id: "infocasas:2", answer: "up", at: at("10") }],
+      ["infocasas:3", { id: "infocasas:3", answer: "up", at: at("24") }],
+      ["infocasas:4", { id: "infocasas:4", answer: "down", at: at("02") }],
+    ]);
+    // 4 was down on the 2nd and published again until the 5th: that answer is no longer about it.
+    const seen = ["1", "2", "3", "4", "5"].map(id => ({ id: `infocasas:${id}`, lastSeen: id === "5" ? "2026-11-20" : "2026-12-05" })).map(row => (row.id === "infocasas:1" ? { ...row, lastSeen: "2026-12-01" } : row));
+    expect(checkQueue(seen, checks, now, 10)).toEqual(["infocasas:4", "infocasas:5", "infocasas:2"]);
+    expect(checkQueue(seen, checks, now, 1)).toEqual(["infocasas:4"]);
+    expect(checkOf(checks, "infocasas:4", "2026-12-05")).toBeUndefined();
+  });
+  it("reads the number of a rental and of a sale", () => {
+    expect([infocasasNumber("infocasas:194375371"), infocasasNumber("sale:infocasas:194343582"), infocasasNumber("casasweb:148006")]).toEqual(["194375371", "194343582", null]);
+  });
+});
+
+describe("what gets written", () => {
+  const rows = [closedListing(input())!, closedListing(input({ id: "fb:2" }))!];
+  const stored = new Map(closedChanges(rows, new Map()).upserts.map(row => [row.id, row.hash]));
+  it("the same rows twice write nothing", () => {
+    expect(closedChanges(rows, stored)).toEqual({ upserts: [], deletes: [] });
+  });
+  it("a row that left is deleted, unless its source still vouches for it", () => {
+    expect(closedChanges([rows[0]], stored).deletes).toEqual(["fb:2"]);
+    expect(closedChanges([rows[0]], stored, new Set(["fb:2"])).deletes).toEqual([]);
+  });
+  it("half of what is published missing is a failed read, not a market back on sale", () => {
+    expect(looksThin(99, 200)).toBe(true);
+    expect(looksThin(100, 200)).toBe(false);
+    expect(looksThin(0, 199)).toBe(false);
+  });
+  it("counts by directory and state", () => {
+    expect(countClosed([...rows, { rubro: "autos", state: "unlisted" } as ClosedListing])).toMatchObject({ computadoras: { sold: 2 }, autos: { unlisted: 1 }, motos: {} });
+  });
+});
+
+describe("the site reads the same lists", () => {
+  it("directories, states and window match", () => {
+    expect([...APP_RUBROS]).toEqual([...CLOSED_RUBROS]);
+    expect([...APP_STATES]).toEqual([...CLOSED_STATES]);
+    expect(APP_DAYS).toBe(CLOSED_WINDOW_DAYS);
+  });
+  it("every stored state can be chosen on the page, once", () => {
+    expect(Object.values(CLOSED_ESTADO).flatMap(estado => estado.states).sort()).toEqual([...CLOSED_STATES].sort());
+  });
+});

@@ -45,6 +45,7 @@ export const WATCHED: readonly Watched[] = [
   app(3, "computermetas", "uy-computadoras-refs", "precios de componentes"),
   app(3, "computermetas", "uy-computadoras-eeuu", "precios de componentes en EE.UU."),
   app(2, "computermetas", "uy-computadoras-armados", "armados de PC"),
+  app(2, "closedlistingmetas", "uy", "avisos vendidos y retirados"),
   app(2, "phonemeta", "celulares-uruguay", "celulares"),
   app(2, "equiparmeta", "equipar-casa-uruguay", "equipar la casa"),
   app(2, "movilidadmeta", "movilidad-electrica-uruguay", "monopatines y bicicletas eléctricas"),

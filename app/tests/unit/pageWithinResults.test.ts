@@ -91,6 +91,7 @@ describe('los directorios leen la página igual', () => {
       'pages/computadoras-usadas-uruguay/index.vue',
       'pages/oportunidades-computadoras-usadas-uruguay.vue',
       'pages/componentes-pc-uruguay.vue',
+      'pages/avisos-vendidos-uruguay.vue',
       'pages/cortadoras-de-cesped-uruguay.vue',
       'pages/paneles-solares-uruguay/equipos.vue',
       'components/repuestos/Directory.vue',

@@ -45,6 +45,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-25',
+    kind: 'nuevo',
+    title: 'Qué se vendió y cuánto pedía',
+    body: 'Los avisos de computadoras, alquileres, viviendas, autos y motos que se vendieron, se reservaron o se retiraron en los últimos 60 días, con el último precio que pedían. Y los que Facebook marca como vendidos salen antes de los directorios.',
+    to: '/avisos-vendidos-uruguay',
+  },
+  {
     date: '2026-12-23',
     kind: 'nuevo',
     title: 'Autos 0 km, y cuánto te ahorrás con uno usado',

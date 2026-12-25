@@ -60,6 +60,7 @@
             <DirectoryCoverageLink :anchor="coverageAnchor" @open="coverageOpen = true">
               Fuentes y cobertura
             </DirectoryCoverageLink>
+            <DirectoryClosedLink :rubro="vertical === 'movilidad' ? 'movilidad' : 'equipar'" />
             <!-- Los que publican «$ 1» o un precio muy por debajo de los parecidos no se mezclan con
                  el resto: se miran aparte, cada uno con su etiqueta. -->
             <VBtn

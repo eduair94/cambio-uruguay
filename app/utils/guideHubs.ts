@@ -446,6 +446,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/cambios-de-precio-uruguay',
       },
       {
+        label: 'Avisos vendidos y retirados',
+        description: 'Lo que dejó de ofrecerse en los directorios y cuánto pedía.',
+        to: '/avisos-vendidos-uruguay',
+      },
+      {
         label: 'Histórico del dólar',
         description: 'La cotización de cada día, casa por casa, desde 2022.',
         to: '/historico',
