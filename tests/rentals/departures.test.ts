@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   changedVerdicts,
   departureDocument,
+  facebookDepartures,
   harvestedAdverts,
   judgeDepartures,
   type DepartureAdvert,
@@ -96,6 +97,18 @@ describe("what gets written", () => {
     expect(document.prices).toHaveLength(1);
     expect(JSON.stringify(document)).not.toMatch(/Ana|099/);
     expect(departureDocument(verdict("assumed_rented")[0]!, property({ sellerType: "inmobiliaria", sellerName: "Inmobiliaria Sur" }), [])!.agency).toBe("Inmobiliaria Sur");
+  });
+
+  it("records what Facebook itself said of an advert it stopped offering", () => {
+    const facebook = (id: string) => ({ ...property({ source: "facebook", listingId: `facebook:${id}` }), key: id }) as RentalProperty;
+    const unavailable = new Map([
+      ["1000001", { state: "sold" as const }], ["1000002", { state: "removed" as const }], ["1000003", { state: "paused" as const }],
+    ]);
+    const verdicts = facebookDepartures([facebook("1000001"), facebook("1000002"), facebook("1000003"), facebook("1000004"), property({})], unavailable);
+    expect(verdicts.map(({ advert, outcome }) => [advert.propertyKey, outcome])).toEqual([
+      ["1000001", "marked_rented"], ["1000002", "unverified"], ["1000003", "unverified"],
+    ]);
+    expect(departureDocument(verdicts[0]!, facebook("1000001"), [])).toMatchObject({ source: "facebook", outcome: "marked_rented", price: 30_000 });
   });
 
   it("counts the days from the portal's own publication date when it is older", () => {

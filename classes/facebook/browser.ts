@@ -44,6 +44,20 @@ export function facebookBlockReason(url: string, visibleText: string): string | 
   return hit ? `block-text:${hit.source.slice(0, 40)}` : null;
 }
 
+/**
+ * Whether Facebook answered an item page with «Esta publicación ya no está disponible»: it sends the
+ * reader to the Marketplace front page with this parameter. It is a statement about the advert, not a
+ * page that failed to load (measured 2026-12-25: of 135 adverts answered this way that a directory
+ * still published, no harvest ever saw one again on a later day).
+ */
+export function facebookItemRemovedUrl(url: string): boolean {
+  try {
+    return new URL(url).searchParams.get("unavailable_product") === "1";
+  } catch {
+    return false;
+  }
+}
+
 export const FB_ITEM_URL = (id: string): string => `https://www.facebook.com/marketplace/item/${id}/`;
 export const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -114,6 +128,11 @@ async function guardText(page: Page): Promise<void> {
  * `application/json` scripts plus each GraphQL response body. The tab is always closed.
  */
 export async function readFacebookPageTexts(browser: Browser, url: string, settleMs = 6_000): Promise<string[]> {
+  return (await readFacebookPage(browser, url, settleMs)).texts;
+}
+
+/** The same read plus where the page ended up, which is how Facebook says an advert is gone. */
+export async function readFacebookPage(browser: Browser, url: string, settleMs = 6_000): Promise<{ texts: string[]; url: string }> {
   const page: Page = await browser.newPage();
   const texts: string[] = [];
   const pending: Array<Promise<void>> = [];
@@ -132,7 +151,7 @@ export async function readFacebookPageTexts(browser: Browser, url: string, settl
       Array.from(document.querySelectorAll("script[type=\"application/json\"]")).map(node => node.textContent || ""),
     )) as string[];
     await Promise.all(pending);
-    return [...embedded, ...texts];
+    return { texts: [...embedded, ...texts], url: page.url() };
   } finally {
     page.off("response", onResponse);
     await page.close().catch(() => undefined);

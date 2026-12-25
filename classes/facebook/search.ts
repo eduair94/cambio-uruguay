@@ -130,6 +130,10 @@ export async function readMarketplaceSearches(options: {
    * which on 2026-10-11 ran out at list 35 of 60) is better spent on the next list.
    */
   runNovelty?: { rounds: number; minNew: number };
+  /** Which cards of a list to keep; default, the ones on offer. */
+  cardsFromText?: (text: string) => MarketplaceCard[];
+  /** Called after each list that loaded, with the ids it delivered (possibly none). */
+  onList?: (search: MarketplaceSearch, ids: readonly string[]) => void;
   connect?: () => Promise<Browser>;
   /** Attempts to reach the profile browser before falling back (one blip should not cost the run). */
   connectAttempts?: number;
@@ -199,7 +203,7 @@ export async function readMarketplaceSearches(options: {
         try {
           const run = await scrollFacebookList(browser, marketplaceListUrl(search, options.sort), {
             onText: text => {
-              for (const card of marketplaceCardsFromText(text)) {
+              for (const card of (options.cardsFromText ?? marketplaceCardsFromText)(text)) {
                 result.reads++;
                 seenHere.add(card.id);
                 if (!cards.has(card.id)) cards.set(card.id, card);
@@ -220,6 +224,7 @@ export async function readMarketplaceSearches(options: {
           result.lists++;
           result.perSearch[index] = [...seenHere];
           result.fresh[index] = cards.size - runBefore;
+          options.onList?.(search, result.perSearch[index]!);
           if (run.satisfied) result.spent++;
           if (run.exhausted) result.exhausted++;
           if (search.narrow) {

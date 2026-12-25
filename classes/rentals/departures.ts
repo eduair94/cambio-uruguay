@@ -12,6 +12,8 @@
 //
 // Private: no API reads this collection. Only an agency's name is kept, never a private person's.
 import { appConnection } from "../appdb";
+import { facebookItemIdOfRow } from "../fbphotos/sources";
+import type { UnavailableItem, UnavailableState } from "../fbphotos/unavailable";
 import { MARKET_LOG_COLLECTION } from "../marketseries/store";
 import { marketAdvertId } from "../pricehistory/marketLog";
 import { publicRentalTitle } from "./details";
@@ -29,7 +31,8 @@ const REPUBLISH_OVERLAP_DAYS = 3;
  * `assumed_rented`: gone from a portal that is being read normally, with no twin. An assumption.
  * `marked_rented`: its own title already said "alquilado" or "reservado". The strongest evidence.
  * `republished`: the same publisher put the same home up again. Not let.
- * `unverified`: its portal failed or came back short in this run, so absence proves nothing yet.
+ * `unverified`: its portal failed or came back short in this run, so absence proves nothing yet; or
+ *   Facebook answered that the advert is gone or hidden, without saying why.
  * `returned`: the same advert was seen again later.
  */
 export type RentalDepartureOutcome = "assumed_rented" | "marked_rented" | "republished" | "unverified" | "returned";
@@ -267,13 +270,65 @@ export async function recordRentalDepartures(input: {
   today: string;
   dryRun?: boolean;
 }): Promise<DepartureRunSummary> {
+  return writeDepartures(judgeDepartures({ ...input, stored: await loadStoredAdverts() }), input);
+}
+
+/** What Facebook says of an advert it no longer offers, as evidence of a departure. */
+const FACEBOOK_OUTCOME: Record<UnavailableState, DepartureVerdict["outcome"]> = {
+  // The advertiser pressed «marcar como vendido» or «pendiente»: as strong as «alquilado» in the title.
+  sold: "marked_rented",
+  reserved: "marked_rented",
+  // Deleted or expired, and nobody said why. Not `assumed_rented`: that needs the check for a twin, and
+  // this advert leaves the store now, before the twin its publisher may be putting up is read.
+  removed: "unverified",
+  // Hidden by its own publisher, who may put it back.
+  paused: "unverified",
+};
+
+/**
+ * The stored Facebook adverts that Facebook itself stopped offering (classes/fbphotos/unavailable.ts),
+ * put on record before `dropStoredRentalOffers` takes them out. Safe in the hourly slice: it rests on
+ * what Facebook said of each advert, not on its absence.
+ */
+export async function recordFacebookRentalDepartures(
+  properties: readonly RentalProperty[],
+  unavailable: ReadonlyMap<string, Pick<UnavailableItem, "state">>,
+  today: string,
+): Promise<DepartureRunSummary> {
+  return writeDepartures(facebookDepartures(properties, unavailable), { today });
+}
+
+/** PURE. One verdict per stored Facebook advert that is not on offer. */
+export function facebookDepartures(
+  properties: readonly RentalProperty[],
+  unavailable: ReadonlyMap<string, Pick<UnavailableItem, "state">>,
+): DepartureVerdict[] {
+  return properties.flatMap((property) => property.offers.flatMap((offer) => {
+    const item = offer.source === "facebook" ? unavailable.get(facebookOfferItemId(offer) ?? "") : undefined;
+    const advertId = item && marketAdvertId(offer.source, offer.listingId);
+    if (!item || !advertId || !offer.firstSeen || !offer.lastSeen) return [];
+    return [{
+      advert: {
+        advertId, propertyKey: property.key, source: offer.source, title: String(offer.title ?? ""), sellerName: String(offer.sellerName ?? ""),
+        bedrooms: property.bedrooms ?? null, neighborhood: String(property.neighborhood ?? ""), priceUyu: offer.priceUyu,
+        firstSeen: offer.firstSeen, lastSeen: offer.lastSeen,
+      },
+      outcome: FACEBOOK_OUTCOME[item.state],
+    }];
+  }));
+}
+
+/** The Marketplace item of a stored or harvested rental advert; null for any other portal's. */
+export const facebookOfferItemId = (offer: { source: string; listingId: string; url?: string | null }): string | null =>
+  offer.source === "facebook" ? facebookItemIdOfRow({ listingId: offer.listingId, url: offer.url }) : null;
+
+async function writeDepartures(verdicts: readonly DepartureVerdict[], input: { today: string; dryRun?: boolean }): Promise<DepartureRunSummary> {
   const db = appConnection();
   const collection = db.collection(RENTAL_DEPARTURES_COLLECTION);
   if (!input.dryRun) {
     await collection.createIndex({ advertId: 1 }, { unique: true });
     await collection.createIndex({ outcome: 1, lastSeen: 1 });
   }
-  const verdicts = judgeDepartures({ ...input, stored: await loadStoredAdverts() });
   const summary: DepartureRunSummary = { gone: verdicts.length, written: 0, outcomes: {} };
   for (const { outcome } of verdicts) summary.outcomes[outcome] = (summary.outcomes[outcome] ?? 0) + 1;
 

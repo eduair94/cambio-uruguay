@@ -2,6 +2,9 @@
 // need it without the database connection that `store.ts` opens.
 import type { FacebookItemState } from "../facebook/item";
 
+/** The states in which an item is not on offer. */
+export const UNAVAILABLE_FACEBOOK_STATES = ["sold", "reserved", "paused", "removed"] as const satisfies ReadonlyArray<Exclude<FacebookItemState, "live">>;
+
 /**
  * What a document says the item is. Documents read before the state existed only carry `gone`, and
  * that flag never told sold from reserved from paused, and a gone item is never read again, so the

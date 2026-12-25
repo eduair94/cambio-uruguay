@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ReadBreaker, listedLooksWhole, pausedUntil, pruneTargets, retryDelayDays, selectTargets, spreadPending, type QueueDoc } from "../../classes/fbphotos/queue";
+import { FB_PHOTOS_CONFIRM_MAX, FB_PHOTOS_RECHECK_MAX, ReadBreaker, SessionProof, controlItems, listedLooksWhole, pausedUntil, pruneTargets, retryDelayDays, selectTargets, spreadPending, type QueueDoc } from "../../classes/fbphotos/queue";
 import type { ListedItem } from "../../classes/fbphotos/types";
 
 const now = new Date("2026-12-07T12:00:00.000Z");
@@ -71,12 +71,13 @@ describe("selectTargets, the lanes of unavailable, watched and unseen items", ()
     expect(selectTargets(listed(), reserved(10), now, 10)).toEqual(["1"]);
     expect(selectTargets(listed(), reserved(31), now, 10)).toEqual([]);
   });
-  it("lane 4 takes at most 12 items the harvest stopped seeing, the best tier first", () => {
-    const rows = Array.from({ length: 20 }, (_, n) => row(String(n + 1), n < 10 ? 3 : 1, day(3)));
+  it("lane 4 takes at most FB_PHOTOS_RECHECK_MAX items the harvest stopped seeing, the best tier first", () => {
+    const rows = Array.from({ length: 30 }, (_, n) => row(String(n + 1), n < 20 ? 3 : 1, day(3)));
     const docs = new Map(rows.map(item => [item.id, read(item.id, 5)]));
     const targets = selectTargets(listed(...rows), docs, now, 40);
-    expect(targets).toHaveLength(12);
-    expect(targets.slice(0, 10)).toEqual(["11", "12", "13", "14", "15", "16", "17", "18", "19", "20"]);
+    expect(FB_PHOTOS_RECHECK_MAX).toBe(20);
+    expect(targets).toHaveLength(FB_PHOTOS_RECHECK_MAX);
+    expect(targets.slice(0, 10)).toEqual(["21", "22", "23", "24", "25", "26", "27", "28", "29", "30"]);
   });
   it("leaves out of lane 4 an item the harvest saw today", () => {
     expect(selectTargets(listed(row("1", 1, today)), new Map([["1", read("1", 5)]]), now, 10)).toEqual([]);
@@ -172,4 +173,61 @@ describe("spreadPending", () => {
     expect(spreadPending(["p3", "t1"], ["p1", "p2", "p3"], docs, now, 40)).toEqual(["p3", "t1"]);
   });
   it("changes nothing without pending contacts", () => expect(spreadPending(targets, [], new Map(), now, 40)).toEqual(targets));
+});
+
+describe("adverts Facebook says are no longer available", () => {
+  const item = (id: string, lastSeen = "2026-12-07"): ListedItem => ({ id, tier: 2, firstSeen: "2026-11-01", lastSeen });
+  const removed = (id: string, since: number, read: number) => doc(id, { found: true, gone: true, state: "removed", stateSince: ago(since), readAt: ago(read) });
+  it("reads one again a week later, and never after that says the same", () => {
+    expect(selectTargets(listed(), new Map([["1", removed("1", 3, 3)]]), now, 10)).toEqual([]);
+    expect(selectTargets(listed(), new Map([["1", removed("1", 8, 8)]]), now, 10)).toEqual(["1"]);
+    expect(selectTargets(listed(item("1")), new Map([["1", removed("1", 60, 50)]]), now, 10)).toEqual([]);
+  });
+  it("a page that did not load is not the confirmation: it is read again", () => {
+    const failed = { ...removed("1", 20, 8), failures: 1, nextTryAt: ago(7) };
+    expect(selectTargets(listed(), new Map([["1", failed]]), now, 10)).toEqual(["1"]);
+  });
+  it("hundreds due the same day take a few reads per run and leave the rest to the other lanes", () => {
+    const due = Array.from({ length: 300 }, (_, n) => removed(`9${n}`, 8, 8));
+    const fresh = Array.from({ length: 60 }, (_, n) => item(`1${n}`));
+    const targets = selectTargets(listed(...fresh), new Map(due.map(entry => [entry.id, entry])), now, 40);
+    expect(targets).toHaveLength(40);
+    expect(targets.filter(id => id.startsWith("9"))).toHaveLength(FB_PHOTOS_CONFIRM_MAX);
+  });
+  it("a control that loaded proves the session every time it is asked", async () => {
+    const proof = new SessionProof(["1", "2", "3"]);
+    const opened: string[] = [];
+    const loads = async (id: string) => (opened.push(id), id !== "1");
+    for (let round = 0; round < 8; round++) expect(await proof.check(loads)).toBe(true);
+    expect(opened).toEqual(["1", ...Array(8).fill("2")]);
+  });
+  it("three controls that do not load mean a block; none left to open means nothing", async () => {
+    const proof = new SessionProof(["1", "2", "3"]);
+    expect(await proof.check(async () => false)).toBe(false);
+    expect(await proof.check(async () => false)).toBeNull();
+    expect(await new SessionProof([]).check(async () => true)).toBeNull();
+  });
+  it("neither trips the breaker nor resets it", () => {
+    const breaker = new ReadBreaker();
+    const gone = { found: false, gone: true, removed: true };
+    const miss = { found: false, gone: false };
+    for (let round = 0; round < 10; round++) expect(breaker.record(gone)).toBe(false);
+    expect([breaker.record(miss), breaker.record(gone), breaker.record(miss), breaker.record(miss)]).toEqual([false, false, false, false]);
+    expect(breaker.record(miss)).toBe(true);
+  });
+  it("proves the session with the live items seen most recently", () => {
+    const docs = new Map([
+      ["1", doc("1", { found: true, state: "live", readAt: ago(9) })],
+      ["2", doc("2", { found: true, state: "live", readAt: ago(1) })],
+      ["3", doc("3", { found: true, state: "sold", gone: true, readAt: ago(1) })],
+      ["4", doc("4")],
+    ]);
+    expect(controlItems(listed(item("1"), item("2", "2026-12-05"), item("3"), item("4"), item("5")), docs, 2)).toEqual(["1", "2"]);
+  });
+  it("reads again what someone opened a day or more after the last read, once per visit", () => {
+    const read = (readAt: number, requestedAt: number) => new Map([["1", doc("1", { found: true, state: "live", readAt: ago(readAt), requestedAt: ago(requestedAt) })]]);
+    expect(selectTargets(listed(item("1")), read(4, 0.1), now, 10)).toEqual(["1"]);
+    expect(selectTargets(listed(item("1")), read(0.5, 0.1), now, 10)).toEqual([]);
+    expect(selectTargets(listed(item("1")), read(2, 3), now, 10)).toEqual([]);
+  });
 });

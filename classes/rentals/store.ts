@@ -543,6 +543,47 @@ export async function dropRejectedStoredRentals(): Promise<{ offers: number; pro
   return { offers, properties: operations.length, deleted };
 }
 
+/**
+ * The stored properties with a Facebook advert Facebook no longer offers (sold, reserved, paused or
+ * removed: classes/fbphotos/unavailable.ts). Whole rows, since the caller records their departure.
+ */
+export async function loadRentalsWithOffers(match: (offer: RentalOffer) => boolean): Promise<RentalProperty[]> {
+  const slim = await RentalListingModel.find({ "offers.source": "facebook" })
+    .select({ _id: 0, key: 1, "offers.source": 1, "offers.listingId": 1, "offers.url": 1 })
+    .lean() as unknown as RentalProperty[];
+  const keys = slim.filter((row) => (row.offers || []).some(match)).map((row) => row.key);
+  const out: RentalProperty[] = [];
+  for (let index = 0; index < keys.length; index += CHUNK) {
+    out.push(...await RentalListingModel.find({ key: { $in: keys.slice(index, index + CHUNK) } })
+      .select({ _id: 0, __v: 0, createdAt: 0, updatedAt: 0 })
+      .lean() as unknown as RentalProperty[]);
+  }
+  return out;
+}
+
+/** Takes those adverts out of their properties, and out goes the property that has no other. */
+export async function dropStoredRentalOffers(properties: readonly RentalProperty[], match: (offer: RentalOffer) => boolean): Promise<{ offers: number; properties: number; deleted: number }> {
+  let offers = 0;
+  let deleted = 0;
+  const operations = [];
+  for (const property of properties) {
+    const kept = property.offers.filter((offer) => !match(offer));
+    if (kept.length === property.offers.length) continue;
+    offers += property.offers.length - kept.length;
+    if (!kept.length) {
+      operations.push({ deleteOne: { filter: { key: property.key } } });
+      deleted++;
+      continue;
+    }
+    const row = recomputeFromOffers(property, kept);
+    operations.push({ updateOne: { filter: { key: property.key }, update: { $set: { ...structuredClone(row) } } } });
+  }
+  for (let index = 0; index < operations.length; index += CHUNK) {
+    await RentalListingModel.bulkWrite(operations.slice(index, index + CHUNK), { ordered: false });
+  }
+  return { offers, properties: operations.length, deleted };
+}
+
 export async function pruneStaleRentals(today: string, days: number): Promise<number> {
   const cutoff = new Date(Date.parse(`${today}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10);
   const result = await RentalListingModel.deleteMany({ lastSeen: { $lt: cutoff } });

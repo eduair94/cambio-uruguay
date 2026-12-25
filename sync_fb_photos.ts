@@ -12,7 +12,7 @@
 // or paused item (every 3 days for its first 30), a listed item the harvest stopped seeing, then the
 // small directories, then the rest; a re-read a month later. A sold item is never read again.
 //
-// Each read records the item's state (live, sold, reserved, paused). When it changes, the rows of
+// Each read records the item's state (live, sold, reserved, paused, removed). When it changes, the rows of
 // that item in the directories that keep their rows are marked (or unmarked) at once, so a sold item
 // leaves the directory within minutes instead of at the next harvest. A record that is not live is
 // kept for good, and a followed one while it is followed; 14 days after it leaves the lists only its
@@ -20,13 +20,15 @@
 //
 // The copy to the bucket runs while the next page loads (it never touches Facebook), and a run that
 // stops getting items stops reading and pauses the next ones (ReadBreaker): reading through a soft
-// block is what turns it into a checkpoint.
+// block is what turns it into a checkpoint. «Esta publicación ya no está disponible» is not that: it is
+// Facebook saying the advert is gone. It is stored once the same session has served a listing after it
+// (the next one read, or a control item), so a block that said it of everything would hide nothing.
 //
 // --dry-run reads a few pages and prints what it would store, without touching the bucket or Mongo.
 import "./sentry_job";
 import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
-import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
+import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, facebookItemRemovedUrl, readFacebookPage, sleep } from "./classes/facebook/browser";
 import { type FacebookItem, facebookItemFromTexts, facebookItemGone } from "./classes/facebook/item";
 import { FACEBOOK_SESSION_PAUSE_HOURS, pauseFacebookInstance, usableFacebookInstances } from "./classes/facebook/instances";
 import { contactOf, facebookAdvertUrl } from "./classes/advertcontacts/extract";
@@ -34,7 +36,7 @@ import { dropPendingFacebookItem, loadPendingFacebookItems, saveAdvertContacts }
 import { B2Bucket, fbPhotosB2Config } from "./classes/media/b2";
 import { recordFacebookDates } from "./classes/fbphotos/dates";
 import { mirrorPhotos } from "./classes/fbphotos/photos";
-import { FB_PHOTOS_PAUSE_HOURS, ReadBreaker, listedLooksWhole, pausedUntil, pruneTargets, selectTargets, spreadPending } from "./classes/fbphotos/queue";
+import { FB_PHOTOS_PAUSE_HOURS, FB_PHOTOS_REMOVED_PROOF_AFTER, ReadBreaker, SessionProof, controlItems, listedLooksWhole, pausedUntil, pruneTargets, selectTargets, spreadPending } from "./classes/fbphotos/queue";
 import {
   deleteDocs, dropPhotos, loadListedItems, loadQueueDocs, loadWatchedItemIds, markListingRows, readRunState, readUpdate, saveRead, saveRunState,
 } from "./classes/fbphotos/store";
@@ -61,8 +63,8 @@ async function main(): Promise<void> {
   const now = new Date();
   const summary = {
     listed: 0, failedSources: [] as string[], targets: 0, read: 0, found: 0, gone: 0, failed: 0,
-    photos: 0, photoFailures: 0, uploadedBytes: 0, replacedRemoved: 0, pruned: 0, photosDropped: 0, sessionLost: false,
-    watched: 0, becameUnavailable: { sold: 0, reserved: 0, paused: 0 } as Record<Exclude<FacebookItemState, "live">, number>,
+    removed: 0, removedUnproven: 0, controls: 0, photos: 0, photoFailures: 0, uploadedBytes: 0, replacedRemoved: 0, pruned: 0, photosDropped: 0, sessionLost: false,
+    watched: 0, becameUnavailable: { sold: 0, reserved: 0, paused: 0, removed: 0 } as Record<Exclude<FacebookItemState, "live">, number>,
     cameBack: 0, rowsMarked: 0, markFailures: 0, contacts: 0, contactFailures: 0, pendingContacts: 0,
     tripped: false, pausedUntil: null as string | null, note: "",
   };
@@ -173,6 +175,38 @@ async function main(): Promise<void> {
     const browser = await connectFacebookBrowser(instance.cdpUrl);
     let copying: Promise<void> = Promise.resolve();
     let storeFailed = false;
+    const read = async (id: string): Promise<FacebookItem> => {
+      const page = await readFacebookPage(browser, FB_ITEM_URL(id));
+      return facebookItemFromTexts(id, page.texts, new Date().toISOString(), facebookItemRemovedUrl(page.url));
+    };
+    // One copy at a time, overlapping the next page load. A failing bucket or database stops
+    // the reading: pages read and not stored are Facebook reads spent for nothing.
+    const keep = async (id: string, item: FacebookItem): Promise<void> => {
+      await copying;
+      copying = store(id, item, facebookItemGone(item)).catch(error => {
+        storeFailed = true;
+        summary.note = `falla al guardar: ${String((error as Error)?.name || "Error")}`;
+      });
+    };
+    /** Adverts Facebook said are gone, waiting for proof that this session still gets listings. */
+    let held: FacebookItem[] = [];
+    const flushHeld = async (): Promise<void> => {
+      summary.removed += held.length;
+      for (const item of held) await keep(item.id, item);
+      held = [];
+    };
+    const proof = new SessionProof(controlItems(listed, docs, 6));
+    /** Opens items that were live hours ago; one that loads proves the session. */
+    const sessionProven = async (): Promise<boolean | null> => {
+      const proven = await proof.check(async id => {
+        summary.controls++;
+        const { found } = await read(id);
+        if (!found) await sleep(gapMs);
+        return found;
+      });
+      if (proven) breaker.record({ found: true, gone: false });
+      return proven;
+    };
     try {
       for (const id of targets) {
         if (storeFailed) break;
@@ -180,20 +214,28 @@ async function main(): Promise<void> {
           summary.note = "presupuesto de tiempo agotado";
           break;
         }
-        const texts = await readFacebookPageTexts(browser, FB_ITEM_URL(id));
-        const item = facebookItemFromTexts(id, texts, new Date().toISOString());
+        const item = await read(id);
         summary.read++;
         const gone = facebookItemGone(item);
         if (item.found) summary.found++;
         if (gone) summary.gone++;
-        // One copy at a time, overlapping the next page load. A failing bucket or database stops
-        // the reading: pages read and not stored are Facebook reads spent for nothing.
-        await copying;
-        copying = store(id, item, gone).catch(error => {
-          storeFailed = true;
-          summary.note = `falla al guardar: ${String((error as Error)?.name || "Error")}`;
-        });
-        if (breaker.record({ found: item.found, gone })) {
+        if (item.found) await flushHeld();
+        if (item.removed) held.push(item);
+        else await keep(id, item);
+        if (held.length >= FB_PHOTOS_REMOVED_PROOF_AFTER) {
+          const proven = await sessionProven();
+          if (proven) await flushHeld();
+          else if (proven === null) {
+            summary.note = "sin avisos de control para comprobar la sesión: lo retenido se lee en la próxima corrida";
+            break;
+          } else {
+            summary.tripped = true;
+            summary.note = "Facebook no mostró tampoco los avisos de control: corrida cortada";
+            pauseHours = FB_PHOTOS_PAUSE_HOURS.tripped;
+            break;
+          }
+        }
+        if (breaker.record({ found: item.found, gone, removed: item.removed })) {
           summary.tripped = true;
           summary.note = "Facebook dejó de devolver avisos: corrida cortada";
           pauseHours = FB_PHOTOS_PAUSE_HOURS.tripped;
@@ -201,6 +243,7 @@ async function main(): Promise<void> {
         }
         await sleep(gapMs);
       }
+      if (held.length && !summary.tripped && !storeFailed && (await sessionProven())) await flushHeld();
     } catch (error) {
       if (error instanceof FacebookSessionError) {
         // Every reader of this session stops, not only this one.
@@ -213,6 +256,8 @@ async function main(): Promise<void> {
         summary.note = `falla del navegador: ${String((error as Error)?.name || "Error")}`;
       }
     } finally {
+      // Unproven ones are not stored: the next run reads them again.
+      summary.removedUnproven = held.length;
       await copying;
       browser.disconnect();
     }

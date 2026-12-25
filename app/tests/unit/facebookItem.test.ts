@@ -62,7 +62,7 @@ describe('publicFacebookItem', () => {
     expect(view).toMatchObject({ status: 'gone', photos: [], description: null })
   })
   it('un aviso que no está más a la venta dice por qué: vendido, reservado o pausado', () => {
-    for (const state of ['sold', 'reserved', 'paused'] as const)
+    for (const state of ['sold', 'reserved', 'paused', 'removed'] as const)
       expect(
         publicFacebookItem({ readAt: '2026-12-07', found: true, gone: true, state }).state
       ).toBe(state)

@@ -65,6 +65,8 @@ export interface FacebookItem {
   /** `is_live` unless Facebook says otherwise. */
   isLive: boolean;
   isHidden: boolean;
+  /** Facebook answered that the advert is no longer available (`facebookItemRemovedUrl`). */
+  removed: boolean;
 }
 
 const text = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value.trim() : null);
@@ -101,14 +103,17 @@ function attributesOf(node: FbNode): FacebookItemAttribute[] {
   return out;
 }
 
-/** The item page of one listing, from the texts it produced (`readFacebookPageTexts`). */
-export function facebookItemFromTexts(id: string, texts: readonly string[], readAt: string): FacebookItem {
+/**
+ * The item page of one listing, from the texts it produced (`readFacebookPage`). `removed` is what the
+ * page's final URL said; a page that carries the listing anyway is read as the listing.
+ */
+export function facebookItemFromTexts(id: string, texts: readonly string[], readAt: string, removed = false): FacebookItem {
   const node = facebookItemNode(id, texts);
   const empty: FacebookItem = {
     id, readAt, found: false, title: null, description: null, photos: [], attributes: [], condition: null, conditionLabel: null,
-    createdAt: null, isSold: false, isPending: false, isLive: true, isHidden: false,
+    createdAt: null, isSold: false, isPending: false, isLive: true, isHidden: false, removed: false,
   };
-  if (!node) return empty;
+  if (!node) return { ...empty, removed };
   const attributes = attributesOf(node);
   const condition = attributes.find(attribute => CONDITION_NAMES.test(attribute.name)) ?? null;
   return {
@@ -128,17 +133,19 @@ export function facebookItemFromTexts(id: string, texts: readonly string[], read
   };
 }
 
-export type FacebookItemState = "live" | "sold" | "reserved" | "paused";
+export type FacebookItemState = "live" | "sold" | "reserved" | "paused" | "removed";
 
-type FacebookItemFlags = Pick<FacebookItem, "found" | "isSold" | "isPending" | "isLive" | "isHidden">;
+type FacebookItemFlags = Pick<FacebookItem, "found" | "isSold" | "isPending" | "isLive" | "isHidden"> & Partial<Pick<FacebookItem, "removed">>;
 
 /**
- * Which of the four Facebook says the item is in; null when the page carried no listing (nothing to
- * say). Sold wins over reserved: a sold item still carries its old `is_pending`. Not live and
- * hidden are both "paused": the seller took it off Marketplace, which the page does not tell apart.
+ * Which state Facebook says the item is in; null when the page carried no listing (nothing to say),
+ * unless Facebook said outright that the advert is no longer available: "removed", which may be a
+ * sale, a deletion or an expiry, and Facebook does not tell which. Sold wins over reserved: a sold
+ * item still carries its old `is_pending`. Not live and hidden are both "paused": the seller took it
+ * off Marketplace, which the page does not tell apart.
  */
 export function facebookItemState(item: FacebookItemFlags): FacebookItemState | null {
-  if (!item.found) return null;
+  if (!item.found) return item.removed ? "removed" : null;
   if (item.isSold) return "sold";
   if (item.isPending) return "reserved";
   if (!item.isLive || item.isHidden) return "paused";

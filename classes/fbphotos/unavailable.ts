@@ -5,7 +5,7 @@
 import type { FacebookItemState } from "../facebook/item";
 import { FbItemPhotoModel } from "../models/FbItemPhoto";
 import { facebookItemIdOfRow } from "./sources";
-import { effectiveState } from "./state";
+import { UNAVAILABLE_FACEBOOK_STATES, effectiveState } from "./state";
 import { type ListingRowCollection, markListingRows, markListingRowsIn } from "./store";
 
 export type UnavailableState = Exclude<FacebookItemState, "live">;
@@ -26,7 +26,7 @@ export async function loadFacebookUnavailable(): Promise<Map<string, Unavailable
   try {
     const docs = (await FbItemPhotoModel.find(
       // Legacy documents only carry `gone`, and read as paused (effectiveState).
-      { $or: [{ state: { $in: ["sold", "reserved", "paused"] } }, { gone: true, state: null }] },
+      { $or: [{ state: { $in: [...UNAVAILABLE_FACEBOOK_STATES] } }, { gone: true, state: null }] },
       { _id: 0, id: 1, state: 1, stateSince: 1, gone: 1 },
     )
       .maxTimeMS(30_000)
@@ -106,7 +106,7 @@ export function availabilityFromCard(card: { isSold?: boolean; isPending?: boole
  * job's own read of the page says the same thing later.
  */
 export async function recordFacebookAvailability(id: string, state: FacebookItemState, source: "page" | "card", at: string): Promise<void> {
-  if (source === "card" && (state === "live" || state === "paused")) return;
+  if (source === "card" && state !== "sold" && state !== "reserved") return;
   try {
     const gone = state !== "live";
     // `stateSince` moves only with the state: the first update matches only a document in another state.

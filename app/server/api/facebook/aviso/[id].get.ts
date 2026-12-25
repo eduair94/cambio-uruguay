@@ -6,11 +6,16 @@
 // Un aviso que todavía no se leyó queda pedido (`requestedAt`): el job lee primero lo que alguien
 // abrió en la última semana, pero sólo si un directorio lo publica, así que pedir un id cualquiera
 // no gasta lecturas de Facebook. Se anota a lo sumo una vez por hora por aviso.
+//
+// Uno leído hace más de un día también se pide: lo que alguien está mirando es lo que más importa que
+// siga a la venta (el 25/12/2026 un aviso vendido llevaba cuatro días publicado con su ficha «leída»).
 import { connectDb } from '../../../utils/db'
 import { facebookItemCollection, readFacebookItem } from '../../../utils/facebookItem'
 import { FB_ITEM_ID, publicFacebookItem } from '../../../../utils/facebookItem'
 
 const HOUR = 3_600_000
+/** Lo mismo que FB_PHOTOS_VISIT_REREAD_DAYS del job: una lectura más vieja se vuelve a pedir. */
+const REREAD_AFTER = 24 * HOUR
 
 export default defineEventHandler(async event => {
   const id = String(getRouterParam(event, 'id') || '')
@@ -23,7 +28,8 @@ export default defineEventHandler(async event => {
     return publicFacebookItem(null)
   }
   const view = await readFacebookItem(id, 5_000)
-  if (view.status === 'pending') {
+  const old = view.status === 'ok' && Date.now() - Date.parse(view.readAt ?? '') > REREAD_AFTER
+  if (view.status === 'pending' || old) {
     const hourAgo = new Date(Date.now() - HOUR).toISOString()
     // Upsert condicionado: si otro pedido lo anotó hace menos de una hora, el insert choca con el
     // índice único y no hay nada que hacer.

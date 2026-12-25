@@ -37,7 +37,7 @@ Si el registro falla, esa corrida no poda: nada se borra sin haber quedado anota
 | `assumed_rented` | se fue de un portal que se está leyendo bien y nadie lo volvió a publicar. Supuesto |
 | `marked_rented` | su propio título ya decía «alquilado» o «reservado». La evidencia más fuerte |
 | `republished` | el mismo anunciante volvió a publicar la misma vivienda (título, dormitorios y barrio iguales; sin nombre de anunciante, también el precio). No se alquiló |
-| `unverified` | su portal falló o trajo menos de la mitad de lo suyo: la ausencia no prueba nada. Se revisa en la corrida siguiente |
+| `unverified` | su portal falló o trajo menos de la mitad de lo suyo: la ausencia no prueba nada. Se revisa en la corrida siguiente. También un aviso de Facebook que Facebook da por retirado o pausado: no dice por qué |
 | `returned` | el mismo aviso volvió a verse (`returnedAt`, `returns`). La horaria también lo detecta |
 
 Medido el 22/12/2026 sobre los avisos con 3 o más días sin verse: tienen un gemelo posterior el 31 %

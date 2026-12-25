@@ -27,8 +27,17 @@ function currencyOf(price: FbNode | undefined): "UYU" | "USD" {
   return /\bUSD|US\$|U\$S/i.test(text) ? "USD" : "UYU";
 }
 
-/** The listing cards in one GraphQL body or embedded script, in Facebook's order. */
-export function marketplaceCardsFromText(text: string): MarketplaceCard[] {
+/** Sold, reserved or withdrawn cards still show up in searches; they are not on offer. */
+const offered = (node: FbNode): boolean =>
+  !(node.is_sold === true || node.is_pending === true || node.is_live === false || node.is_hidden === true);
+
+/** The listing cards on offer in one GraphQL body or embedded script, in Facebook's order. */
+export const marketplaceCardsFromText = (text: string): MarketplaceCard[] => cardsFromText(text, offered);
+
+/** Only the cards Facebook marks as sold: what a list filtered by `availability=out of stock` holds. */
+export const marketplaceSoldCardsFromText = (text: string): MarketplaceCard[] => cardsFromText(text, node => node.is_sold === true);
+
+function cardsFromText(text: string, take: (node: FbNode) => boolean): MarketplaceCard[] {
   const nodes: FbNode[] = [];
   for (const blob of fbBlobs(text)) {
     fbWalk(blob, node => !!node.listing_price && !!(node.marketplace_listing_title || node.custom_title) && !!fbId(node.id), nodes);
@@ -37,8 +46,7 @@ export function marketplaceCardsFromText(text: string): MarketplaceCard[] {
   for (const node of nodes) {
     const id = fbId(node.id)!;
     if (cards.has(id)) continue;
-    // Sold, reserved or withdrawn cards still show up in searches; they are not on offer.
-    if (node.is_sold === true || node.is_pending === true || node.is_live === false || node.is_hidden === true) continue;
+    if (!take(node)) continue;
     const amount = Number(node.listing_price?.amount);
     const picture = node.primary_listing_photo?.image?.uri ?? node.primary_listing_photo?.listing_image?.uri;
     const city = node.location?.reverse_geocode?.city_page?.display_name;
