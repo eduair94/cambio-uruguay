@@ -1,0 +1,71 @@
+{
+  "slug": "tu-barrio-en-datos",
+  "status": "published",
+  "name": "Tu barrio en datos",
+  "url": "https://tu-barrio.cubito.fyi/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Pone en un mapa los datos públicos de los 62 barrios de Montevideo: denuncias de hurtos y rapiñas, reclamos a la Intendencia, levante de contenedores y alquileres.",
+  "tagline": "con los datos de cada barrio de Montevideo en un mapa",
+  "howItWorks": [
+    {
+      "title": "Elegí qué mirar",
+      "text": "Denuncias de delitos, reclamos a la Intendencia, contenedores de basura o alquileres. Cada tema pinta los barrios según su cifra."
+    },
+    {
+      "title": "Movete en el tiempo",
+      "text": "Cambiás el período o le das reproducir para ver mes a mes cómo cambia el mapa."
+    },
+    {
+      "title": "Abrí la ficha de un barrio",
+      "text": "Tocás un barrio y ves sus cifras al lado del promedio de Montevideo. Cada barrio tiene su propia página para compartir."
+    },
+    {
+      "title": "Compará en la tabla",
+      "text": "Los 62 barrios en una tabla que se ordena por la columna que te interesa."
+    }
+  ],
+  "features": [
+    "Delitos por cantidad de habitantes o en total, desde 2013",
+    "Hurtos y rapiñas separados por tipo",
+    "Reclamos desde 2017: cuántos hay, cuántos siguen abiertos y cuánto demoran, por tema",
+    "Cada cuántos días se levantan los contenedores, desde 2024",
+    "Alquiler pedido y precio por metro cuadrado, por barrio",
+    "Explica de dónde sale cada dato y qué no se puede concluir con él"
+  ],
+  "audience": "Para quien está por mudarse a un barrio de Montevideo o quiere saber cómo viene el suyo.",
+  "priceKind": null,
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web reúne datos públicos de Uruguay sobre los barrios de Montevideo, pero no dice quién la hace; llegó por un hilo de r/Burises.",
+  "originSource": "https://tu-barrio.cubito.fyi/",
+  "note": "Los alquileres salen de los datos abiertos de este sitio, Cambio Uruguay.",
+  "faq": [
+    {
+      "q": "¿De dónde saca los datos?",
+      "a": "Las denuncias son del Ministerio del Interior; los reclamos y los contenedores, de la Intendencia de Montevideo; la población y los límites de los barrios, del INE, y los alquileres, de Cambio Uruguay."
+    },
+    {
+      "q": "¿Los alquileres son lo que se paga de verdad?",
+      "a": "No. Son los precios que piden los avisos publicados, no los de los contratos firmados."
+    },
+    {
+      "q": "¿Un barrio con más denuncias es más peligroso?",
+      "a": "No siempre. La propia web avisa que las zonas de paso, como Tres Cruces o el Centro, dan más alto porque circula mucha gente que no vive ahí."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de Tu barrio en datos",
+      "url": "https://tu-barrio.cubito.fyi/",
+      "readAt": "2026-12-25"
+    },
+    {
+      "label": "Ficha de un barrio (Unión)",
+      "url": "https://tu-barrio.cubito.fyi/barrio/union",
+      "readAt": "2026-12-25"
+    }
+  ],
+  "verifiedAt": "2026-12-25"
+}
