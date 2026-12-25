@@ -10,6 +10,7 @@ import {
   PropertySaleCatalogModel,
   PropertySaleCatalogMetaModel,
 } from '../models/PropertySaleCatalog'
+import { createLastGood } from './lastGood'
 import { connectDb } from './db'
 import {
   propertySaleDetailProjection,
@@ -26,16 +27,20 @@ export async function loadPropertySalesMeta() {
       .lean()
   )
 }
+const lastGoodCoverage = createLastGood<any[]>()
 /** Whole visible catalogue, never the last scrape batch and never the user's selected results. */
 export async function loadPropertySalesCoverage(): Promise<PropertySalesResponse['coverage']> {
   if (coverageCache && coverageCache.expires > Date.now()) return coverageCache.value
   const now = Date.now()
-  const rows = await PropertySaleCatalogModel.aggregate([
-    { $match: propertySalesVisibleFilter(now) },
-    { $group: { _id: '$source', listings: { $sum: 1 }, lastSeen: { $max: '$lastSeen' } } },
-  ])
-    .collation(PROPERTY_SALES_COLLATION)
-    .option({ maxTimeMS: 10000 })
+  // Con la base trabada sirve el conteo anterior: tumbaba el directorio por un dato del pie.
+  const { value: rows } = await lastGoodCoverage('sale', async () =>
+    PropertySaleCatalogModel.aggregate([
+      { $match: propertySalesVisibleFilter(now) },
+      { $group: { _id: '$source', listings: { $sum: 1 }, lastSeen: { $max: '$lastSeen' } } },
+    ])
+      .collation(PROPERTY_SALES_COLLATION)
+      .option({ maxTimeMS: 10000 })
+  )
   const value: PropertySalesResponse['coverage'] = {
     computedAt: new Date(now).toISOString(),
     listings: rows.reduce((sum, row) => sum + row.listings, 0),

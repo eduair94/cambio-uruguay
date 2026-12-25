@@ -1,5 +1,6 @@
 import { PropertySaleCatalogModel } from '../../models/PropertySaleCatalog'
 import { connectDb } from '../../utils/db'
+import { createLastGood } from '../../utils/lastGood'
 import { softFacetPanel } from '../../utils/softFacet'
 import { loadPropertyDeals, propertyDealMark } from '../../utils/propertyDeals'
 import { loadPropertySalesCoverage, loadPropertySalesMeta } from '../../utils/propertySales'
@@ -19,6 +20,9 @@ import {
   propertySalesStages,
 } from '../../../utils/propertySalesQuery'
 
+/** El total y la página de cada búsqueda, como salieron la última vez que la base contestó. */
+const lastGoodPage = createLastGood<{ total: number; pages: number; page: number; rows: any[] }>()
+
 export default defineEventHandler(async (event): Promise<PropertySalesResponse> => {
   const query = normalizePropertySalesQuery(getQuery(event) as Record<string, unknown>)
   try {
@@ -30,7 +34,7 @@ export default defineEventHandler(async (event): Promise<PropertySalesResponse> 
     const stages = propertySalesStages(query, usdUyu, now)
     const panel = softFacetPanel()
     // Con la base trabada una faceta vuelve vacía y los avisos salen igual (Sentry
-    // CAMBIO-URUGUAY-BACKEND-C); el total y las filas no: sin ellos no hay respuesta.
+    // CAMBIO-URUGUAY-BACKEND-C); el total y las filas vuelven como estaban hace un rato.
     // A location facet excludes itself and its more specific children so users can change area.
     const facet = (field: string, excluded: string[]) => {
       const input = { ...query }
@@ -48,11 +52,32 @@ export default defineEventHandler(async (event): Promise<PropertySalesResponse> 
         .option({ maxTimeMS: 10000 })
       return panel.soft(counts, [])
     }
-    const [totals, departments, localities, neighborhoods, types, sellers, sources, coverage] =
+    const search = async () => {
+      const totals = await PropertySaleCatalogModel.aggregate([...stages, { $count: 'total' }])
+        .collation(PROPERTY_SALES_COLLATION)
+        .option({ maxTimeMS: 10000 })
+      const total = Number(totals[0]?.total) || 0
+      const pages = Math.ceil(total / query.perPage)
+      const page = Math.min(query.page, Math.max(1, pages))
+      const rows = await PropertySaleCatalogModel.aggregate([
+        ...stages,
+        ...propertySalesDealStages(query, deals.order),
+        { $sort: propertySalesSort(query) },
+        { $skip: (page - 1) * query.perPage },
+        { $limit: query.perPage },
+        { $project: propertySaleSummaryProjection },
+      ])
+        // The projection runs after the sort, so every matching advert crosses it
+        // whole. `/api/rentals` hit Mongo's 100 MiB sort limit with this same
+        // shape at its own inventory; allow bounded disk spill instead of a 503.
+        .allowDiskUse(true)
+        .collation(PROPERTY_SALES_COLLATION)
+        .option({ maxTimeMS: 10000 })
+      return { total, pages, page, rows }
+    }
+    const [result, departments, localities, neighborhoods, types, sellers, sources, coverage] =
       await Promise.all([
-        PropertySaleCatalogModel.aggregate([...stages, { $count: 'total' }])
-          .collation(PROPERTY_SALES_COLLATION)
-          .option({ maxTimeMS: 10000 }),
+        lastGoodPage(JSON.stringify(query), search),
         facet('department', ['department', 'locality', 'neighborhood']),
         facet('locality', ['locality', 'neighborhood']),
         facet('neighborhood', ['neighborhood']),
@@ -61,29 +86,13 @@ export default defineEventHandler(async (event): Promise<PropertySalesResponse> 
         facet('source', ['source']),
         loadPropertySalesCoverage(),
       ])
-    const total = Number(totals[0]?.total) || 0
-    const pages = Math.ceil(total / query.perPage)
-    const page = Math.min(query.page, Math.max(1, pages))
-    const rows = await PropertySaleCatalogModel.aggregate([
-      ...stages,
-      ...propertySalesDealStages(query, deals.order),
-      { $sort: propertySalesSort(query) },
-      { $skip: (page - 1) * query.perPage },
-      { $limit: query.perPage },
-      { $project: propertySaleSummaryProjection },
-    ])
-      // The projection runs after the sort, so every matching advert crosses it
-      // whole. `/api/rentals` hit Mongo's 100 MiB sort limit with this same
-      // shape at its own inventory; allow bounded disk spill instead of a 503.
-      .allowDiskUse(true)
-      .collation(PROPERTY_SALES_COLLATION)
-      .option({ maxTimeMS: 10000 })
+    const { total, pages, page, rows } = result.value
     const toFacet = (values: Array<{ _id: string; count: number }>): PropertySaleFacet[] =>
       values.map(row => ({ value: row._id, count: row.count }))
     setResponseHeader(
       event,
       'cache-control',
-      panel.degraded() ? 'no-store' : 'public, max-age=60, s-maxage=120'
+      result.stale || panel.degraded() ? 'no-store' : 'public, max-age=60, s-maxage=120'
     )
     return {
       items: rows.map(row => {

@@ -12,7 +12,11 @@ vi.mock('../../server/models/PropertySaleCatalog', () => ({
       const call = { pipeline, collation: null as any, options: null as any, disk: false }
       data.calls.push(call)
       // `stall`: la faceta de ese campo se pasa de su maxTimeMS.
-      const stalled = data.stall && pipeline.some(stage => stage.$group?._id === data.stall)
+      const stalled =
+        data.stall &&
+        pipeline.some(
+          stage => stage.$group?._id === data.stall || (data.stall === 'page' && stage.$skip === 0)
+        )
       const result = (
         stalled
           ? Promise.reject(Object.assign(new Error('x'), { name: 'MongoServerError', code: 50 }))
@@ -90,6 +94,28 @@ describe('sale API availability and bounded queries', () => {
     const result = await list({ query: {} } as any)
     expect(result.facets.neighborhoods).toEqual([])
     expect(data.headers).toEqual([['cache-control', 'no-store']])
+  })
+  // Sentry CAMBIO-URUGUAY-BACKEND-C, 2026-12-25 07:18 UTC: el disco trabado 17 s, y /ventas en 503.
+  it('serves the last good page of a search whose rows timed out, and does not cache it', async () => {
+    data.meta = { usdUyu: 40, total: 0, sources: [] }
+    const query = { department: 'Rocha' }
+    await list({ query } as any)
+    data.stall = 'page'
+    data.headers = []
+    const result = await list({ query } as any)
+    expect(result).toMatchObject({ total: 0, page: 1, items: [] })
+    expect(data.headers).toEqual([['cache-control', 'no-store']])
+  })
+  it('asks once more for a search without a copy, then fails', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    data.meta = { usdUyu: 40, total: 0, sources: [] }
+    data.stall = 'page'
+    await expect(list({ query: { department: 'Salto' } } as any)).rejects.toMatchObject({
+      statusCode: 503,
+    })
+    const reads = data.calls.filter(call => call.pipeline.some((stage: any) => stage.$skip === 0))
+    expect(reads).toHaveLength(2)
+    quiet.mockRestore()
   })
   it.each([
     ['list', list],
