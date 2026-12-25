@@ -33,6 +33,8 @@ interface PlaceCorrection {
   lat?: number
   lng?: number
   dept?: string
+  /** The full street address, when the source only has a fragment of it. */
+  fullAddress?: string
   /** Where the right value was read, and when. */
   source: string
   verifiedAt: string
@@ -97,6 +99,17 @@ export const PLACE_CORRECTIONS: readonly PlaceCorrection[] = [
     source: 'https://www.cambiosir.com.uy/',
     verifiedAt: '2026-12-24',
   },
+  {
+    // The BCU row says only "av". The casa's site and Google Maps give the street, with the same
+    // phone as the BCU. The point is the pin of `research.json` (2589-5).
+    origin: 'alter_cambio',
+    id: '2589-5',
+    address: 'av',
+    observed: { lat: -34.8807712, lng: -56.0621293, dept: 'MONTEVIDEO' },
+    fullAddress: 'Av. Alfredo Arocena 2005 esq. Mones Roses',
+    source: 'https://altercambio.com.uy/',
+    verifiedAt: '2026-12-25',
+  },
 ]
 
 const near = (a: number | undefined, b: number) => a !== undefined && Math.abs(a - b) < 1e-5
@@ -112,7 +125,11 @@ function correctPlace<T extends CorrectableBranch>(branch: T): T {
   ) {
     return branch
   }
-  const corrected = { ...branch, dept: fix.dept ?? branch.dept }
+  const corrected = {
+    ...branch,
+    dept: fix.dept ?? branch.dept,
+    address: fix.fullAddress ?? branch.address,
+  }
   if (fix.lat !== undefined && fix.lng !== undefined) {
     corrected.lat = fix.lat
     corrected.lng = fix.lng
