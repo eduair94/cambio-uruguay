@@ -105,6 +105,8 @@ fi
 #   takes logos from the brands' websites and from Tengui only.
 # - CLAUDE_CLI_API_KEY (this project's key of the owner's Claude gateway) → `claude_cli_api_key`,
 #   read by classes/claude_gateway.ts. Without the file currency-feedback-answer does nothing.
+# - GEMINI_API_KEY → `gemini_api_key`, this project's own Gemini key (classes/gemini.ts), read on
+#   every call and preferred over the one in `.env`.
 # Run by hand from a terminal, the `read` gives up after 10 s and nothing changes. A change to this
 # block takes effect on the deploy AFTER the one that ships it (bash already read the old copy).
 
@@ -156,6 +158,14 @@ if [ ! -t 0 ]; then
           write_ci_secret claude_cli_api_key "$secret_value"
         else
           log "CLAUDE_CLI_API_KEY from CI does not look like an API key; left unchanged"
+        fi
+        ;;
+      GEMINI_API_KEY=*)
+        secret_value="${secret_line#GEMINI_API_KEY=}"
+        if [[ "$secret_value" =~ ^[A-Za-z0-9_.-]{30,200}$ ]]; then
+          write_ci_secret gemini_api_key "$secret_value"
+        else
+          log "GEMINI_API_KEY from CI does not look like an API key; left unchanged"
         fi
         ;;
       CREATOR_REPORT_CONFIG=*)

@@ -61,6 +61,7 @@ const KEEP = new Set([
   "dataforseo_auth",
   "igapi_key",
   "claude_cli_api_key",
+  "gemini_api_key",
   "creator_report.json",
   "ml-cookies.json",
   "infocasas-cookies.json",

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { RedditPostRaw } from "../../classes/reddit";
 import type { JudgeItem, Verdict } from "../../classes/redditopps/judge";
 import { commentIdOf, refreshRedditOpportunities, type OppsDeps } from "../../classes/redditopps/refresh";
@@ -129,6 +129,17 @@ describe("redditopps/refresh", () => {
     expect(summary.judgeFailures).toBe(1);
     // Ningún veredicto en toda la corrida: el entrypoint sale con 1 y avisa.
     expect(summary.judgeDown).toBe(true);
+  });
+
+  it("con el tope de gasto alcanzado el juez está en pausa, no caído", async () => {
+    const { store, calls } = memoryStore();
+    const judge = vi.fn(async () => null);
+    const posts = Array.from({ length: 25 }, (_, i) => post(`c${i}`));
+    const summary = await refreshRedditOpportunities(deps({ store, fetchSub: async () => posts, judge, judgePaused: () => true }), { now: NOW });
+    expect(judge).toHaveBeenCalledTimes(1);
+    expect(summary).toMatchObject({ judgeFailures: 0, judgeDown: false, judged: 0 });
+    expect(summary.notes.join()).toContain("tope de gasto");
+    expect(calls.meta).toBe(1);
   });
 
   it("un lote caído entre lotes buenos no marca al juez como caído", async () => {

@@ -17,6 +17,7 @@ import "dotenv/config";
 import { appDbConfigured } from "./classes/appdb";
 import { notifyAdmin } from "./classes/notify";
 import { SiteRetriever } from "./classes/rag/retrieve";
+import { geminiCapped } from "./classes/gemini";
 import { loadIndex } from "./classes/rag/store";
 import { fetchComments, fetchInfoLive, fetchNewPostsSince, fetchPostsByIdsOrNull, redditConfigured } from "./classes/reddit";
 import type { LexicalRetriever } from "./classes/redditopps/candidates";
@@ -75,6 +76,7 @@ async function main(): Promise<void> {
         return live ? new Map([...live].map(([name, info]) => [name, !info.gone])) : null;
       },
       judge: (items) => judgeBatch(items),
+      judgePaused: geminiCapped,
       retriever: await loadRetriever(),
       store: appDbConfigured() ? mongoOppsStore : NULL_STORE,
       model: oppsJudgeModel(),
@@ -120,7 +122,7 @@ async function main(): Promise<void> {
     console.error(`[reddit-opps] el juez no devolvió nada en ${summary.judgeFailures} lotes (¿clave, cuota o modelo?)`);
     await notifyAdmin(
       `*Reddit: el juez de la cola no contestó* (${summary.judgeFailures} lotes, modelo ${oppsJudgeModel()}). ` +
-        "Mirá la clave y la cuota de Gemini del .env de la raíz."
+        "Mirá la clave de Gemini (secreto `GEMINI_API_KEY` del CI, archivo `gemini_api_key` del servidor) y su cuota."
     );
     process.exit(1);
   }

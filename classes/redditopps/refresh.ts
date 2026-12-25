@@ -33,6 +33,8 @@ export interface OppsDeps {
   /** fullname `t1_…` → visible; `null` cuando la API no contestó. */
   fetchCommentsVisible(fullnames: readonly string[]): Promise<Map<string, boolean> | null>;
   judge(items: readonly JudgeItem[]): Promise<Map<string, Verdict> | null>;
+  /** ¿El juez dejó de contestar porque se gastó el tope del mes? Eso es una pausa, no una caída. */
+  judgePaused?(): boolean;
   retriever: LexicalRetriever | null;
   store: OppsStore;
   model: string;
@@ -180,6 +182,10 @@ export async function refreshRedditOpportunities(deps: OppsDeps, opts: OppsRunOp
   for (const batch of chunk(toJudge, JUDGE_BATCH)) {
     const verdicts = await deps.judge(batch);
     if (!verdicts) {
+      if (deps.judgePaused?.()) {
+        summary.notes.push("el juez llegó a su tope de gasto del mes: los hilos nuevos quedan sin juzgar hasta que se renueve");
+        break;
+      }
       summary.judgeFailures++;
       continue;
     }

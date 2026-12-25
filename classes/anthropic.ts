@@ -46,8 +46,7 @@ import Anthropic, {
   RateLimitError,
 } from "@anthropic-ai/sdk";
 import "dotenv/config";
-import fs from "fs";
-import path from "path";
+import { __resetSpendForTests, monthSpend, recordSpend } from "./aiSpend";
 import { currentClaudeModel, testedClaudeModelBehind, withClaudeModel, type ClaudeModelsClient } from "./claudeModels";
 import type { GroundedReply, GroundingSupport } from "./gemini";
 
@@ -179,9 +178,8 @@ export function __resetAnthropicForTests(): void {
   roundRobin = 0;
   outageStreak = 0;
   outageUntil = 0;
-  ledger = null;
+  __resetSpendForTests();
   cappedWarned.clear();
-  ledgerWriteWarned = false;
 }
 
 export interface PoolKey {
@@ -222,7 +220,6 @@ function label(key: string): string {
 // ── Monthly cap (see 1b in the header) ─────────────────────────────────────────────────────────
 
 const DEFAULT_MONTHLY_CAP_USD = 25;
-const LEDGER_REFRESH_MS = 5 * 60_000;
 
 const asCap = (raw: string): number | null => {
   const value = Number(raw.trim());
@@ -252,9 +249,6 @@ function monthlyCapUsd(keyLabel: string): number {
   return mine ?? fallback;
 }
 
-export const usageDir = (): string => process.env.ANTHROPIC_USAGE_DIR || path.join(process.cwd(), ".anthropic-usage");
-const monthOf = (t: number): string => new Date(t).toISOString().slice(0, 7);
-
 /** Price per million tokens [input, output]. Unknown models priced like the most expensive tier. */
 const PRICES: Array<[RegExp, number, number]> = [
   [/^claude-haiku-5/, 0.1, 0.5],
@@ -282,51 +276,13 @@ export function estimateClaudeCostUsd(model: string, used: any): number {
   return tokens / 1_000_000 + (Number(used?.server_tool_use?.web_search_requests) || 0) * SEARCH_USD;
 }
 
-let ledger: { month: string; byLabel: Map<string, number>; loadedAt: number } | null = null;
 const cappedWarned = new Set<string>();
-let ledgerWriteWarned = false;
-
-/** This month's spend per label, from the file every process appends to; re-read every 5 minutes. */
-function monthSpend(): Map<string, number> {
-  const month = monthOf(now());
-  if (!ledger || ledger.month !== month || now() - ledger.loadedAt > LEDGER_REFRESH_MS) {
-    const byLabel = new Map<string, number>();
-    try {
-      for (const line of fs.readFileSync(path.join(usageDir(), `${month}.jsonl`), "utf8").split("\n")) {
-        if (!line.trim()) continue;
-        try {
-          const row = JSON.parse(line);
-          if (typeof row?.k === "string" && Number.isFinite(row?.usd)) byLabel.set(row.k, (byLabel.get(row.k) ?? 0) + row.usd);
-        } catch {
-          /* a torn line from a concurrent writer costs one entry, not the ledger */
-        }
-      }
-    } catch {
-      /* no file yet this month */
-    }
-    ledger = { month, byLabel, loadedAt: now() };
-  }
-  return ledger.byLabel;
-}
-
-function recordSpend(keyLabel: string, model: string, usd: number): void {
-  const spend = monthSpend();
-  spend.set(keyLabel, (spend.get(keyLabel) ?? 0) + usd);
-  try {
-    fs.mkdirSync(usageDir(), { recursive: true });
-    const line = JSON.stringify({ t: new Date(now()).toISOString(), k: keyLabel, m: model, usd: Math.round(usd * 1e6) / 1e6 });
-    fs.appendFileSync(path.join(usageDir(), `${monthOf(now())}.jsonl`), `${line}\n`);
-  } catch (e: any) {
-    if (!ledgerWriteWarned) console.warn(`[anthropic] no pude anotar el gasto en ${usageDir()}: ${e?.message || e}`);
-    ledgerWriteWarned = true;
-  }
-}
 
 function overCap(key: string): boolean {
   const name = label(key);
   const cap = monthlyCapUsd(name);
   if (cap <= 0) return false;
-  const spent = monthSpend().get(name) ?? 0;
+  const spent = monthSpend(now()).get(name) ?? 0;
   if (spent < cap) return false;
   if (!cappedWarned.has(name)) {
     cappedWarned.add(name);
@@ -392,7 +348,7 @@ function installExitSummary(): void {
       (row) =>
         `${row.key}: ${row.calls} llamadas, ${row.inputTokens} in / ${row.outputTokens} out` +
         `${row.searches ? `, ${row.searches} búsquedas` : ""}${row.failures ? `, ${row.failures} fallas` : ""}` +
-        `, ~US$ ${row.costUsd.toFixed(4)} (mes: ~US$ ${(monthSpend().get(row.key) ?? 0).toFixed(2)})`
+        `, ~US$ ${row.costUsd.toFixed(4)} (mes: ~US$ ${(monthSpend(now()).get(row.key) ?? 0).toFixed(2)})`
     );
     console.log(`[anthropic] uso de esta corrida (${anthropicModel()}) — ${parts.join(" · ")}`);
   });
@@ -455,7 +411,7 @@ async function callClaude(params: Anthropic.MessageStreamParams, timeoutMs: numb
       const model = String(message?.model || currentClaudeModel(params.model));
       const usd = estimateClaudeCostUsd(model, message?.usage);
       row.costUsd += usd;
-      recordSpend(row.key, model, usd);
+      recordSpend(now(), row.key, model, usd);
       return { message, key };
     } catch (error) {
       row.failures += 1;

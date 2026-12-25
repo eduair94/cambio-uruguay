@@ -86,6 +86,8 @@ dolarahora_refresh_token
 /claude_cli_api_key.*
 /igapi_key
 /igapi_key.*
+/gemini_api_key
+/gemini_api_key.*
 # Recipients of the monthly creator report (written by deploy-backend.sh from CI, docs/app/CREATOR_REPORT.md)
 /creator_report.json
 /creator_report.json.*

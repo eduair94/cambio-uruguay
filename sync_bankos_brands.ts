@@ -18,7 +18,7 @@ import "./sentry_job";
 import "dotenv/config";
 
 import { appDbConfigured } from "./classes/appdb";
-import { geminiConfigured } from "./classes/gemini";
+import { geminiCapped, geminiConfigured } from "./classes/gemini";
 import { BankosSnapshotModel } from "./classes/models/BankosSnapshot";
 import { BankosBrandInfoModel } from "./classes/models/BankosBrandInfo";
 import { KinguiSnapshotModel } from "./classes/models/KinguiSnapshot";
@@ -90,6 +90,10 @@ async function main(): Promise<void> {
   if (!appDbConfigured()) {
     console.error("[bankos-brands] APP_MONGO_URI is not set — refusing to run (the page reads the app's database).");
     process.exit(1);
+  }
+  if (geminiCapped()) {
+    console.log("[bankos-brands] Gemini's monthly cap is reached — nothing asked until next month.");
+    process.exit(0);
   }
   if (!geminiConfigured()) {
     console.error("[bankos-brands] no Gemini key — nothing to ask with.");

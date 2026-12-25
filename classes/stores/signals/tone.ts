@@ -165,7 +165,7 @@ export function freshMentionsToClassify(
  * up to STORE_TONE_MAX_PER_RUN, in batches of STORE_TONE_BATCH_SIZE. Returns a NEW cache object
  * (never mutates `cache`; returns the same reference when there is nothing pending) with every
  * classification that came back merged in. A batch whose `askJSON` call returns null (no
- * GEMINI_API_KEY, or an error `askJSON` already gave up retrying) leaves its ids out of the result —
+ * GEMINI_API_KEY, the month's cap reached, or an error `askJSON` already gave up retrying) leaves its ids out of the result —
  * an accepted residual gap (see the module header on why this can no longer be "retried next run") —
  * and the next batch is still asked. An id the model answers that was not asked in THAT batch, or an
  * unrecognised tone value, is dropped: the response schema only shapes the JSON, it does not stop the

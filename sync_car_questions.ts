@@ -15,6 +15,7 @@ import { appDbConfigured } from "./classes/appdb";
 import { classifyBatch } from "./classes/carquestions/classify";
 import { refreshCarQuestions } from "./classes/carquestions/refresh";
 import { loadQuestionCatalog, mongoQuestionStore, QUESTIONS_PATH } from "./classes/carquestions/store";
+import { geminiCapped } from "./classes/gemini";
 import { llmConfigured } from "./classes/llm";
 import { notifyAdmin } from "./classes/notify";
 import { fetchNewPostsSince, redditConfigured } from "./classes/reddit";
@@ -32,7 +33,10 @@ async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
   if (!appDbConfigured()) throw new Error("APP_MONGO_URI no está configurado: el catálogo de autos y las preguntas viven en la base del app");
   if (!redditConfigured()) throw new Error("faltan REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET");
-  if (!llmConfigured()) throw new Error("no hay ningún modelo configurado para clasificar los hilos");
+  if (!llmConfigured()) {
+    if (!geminiCapped()) throw new Error("no hay ningún modelo configurado para clasificar los hilos");
+    console.warn("[car-questions] sin modelo hasta el mes que viene (tope de gasto): se recalculan las respuestas y los hilos nuevos esperan");
+  }
 
   const summary = await refreshCarQuestions(
     {
@@ -54,7 +58,7 @@ async function main(): Promise<void> {
   if (dryRun) for (const row of summary.answers) console.log(`  ${row.indexable ? "sí" : "no"}\t${row.asks}\t${row.total ?? "-"}\t${row.slug}`);
   if (summary.aborted) throw new Error(`no se escribió nada: ${summary.aborted}`);
   if (!summary.fetched) throw new Error(`r/${SUB} no devolvió hilos (¿credenciales o Reddit caído?); las respuestas sí se recalcularon`);
-  if (summary.failedBatches && !summary.classified) throw new Error(`el modelo no contestó ningún lote (${summary.failedBatches})`);
+  if (summary.failedBatches && !summary.classified && !geminiCapped()) throw new Error(`el modelo no contestó ningún lote (${summary.failedBatches})`);
 
   if (!dryRun && summary.created.length) {
     const links = summary.created.slice(0, 5).map((slug) => `• ${SITE}${QUESTIONS_PATH}/${slug}`).join("\n");
