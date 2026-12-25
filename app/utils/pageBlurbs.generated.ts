@@ -9,6 +9,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'La Ley 16.074 te mantiene la indemnización aun con culpa grave tuya: sólo la perdés si lo provocaste a propósito. Plazos, licencia y si estabas en negro.',
   '/acerca':
     'De dónde salen los datos: el BCU y más de 40 casas de cambio cada ~10 minutos, y qué es cada cotización (billete, cable, transferencia e interbancario).',
+  '/actualidad':
+    'Aumentos, leyes y servicios que cambian en Uruguay, con la cuenta de cuánto te cuesta por mes y cada dato enlazado a su fuente.',
   '/adelanto-de-efectivo-tarjeta-de-credito':
     'La tasa del adelanto de efectivo corre desde el día 1 y no lleva IVA. Tarifarios de OCA, Itaú, BBVA, BROU, Scotiabank y Santander y el tope legal del BCU.',
   '/advertencias-bcu':
@@ -55,16 +57,22 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Contributiva: $ 1.347 o $ 674 al mes por hijo, según el ingreso del hogar. Plan de Equidad: $ 2.686,51 por el primero. Hasta los 18 si estudia. BPS 1/2026.',
   '/asistente-ia':
     'Chateá gratis con un asistente que conoce todo cambio-uruguay.com: cotizaciones, guías, alquileres, autos y precios, con el link a cada página.',
+  '/autos-0km-uruguay':
+    'Precios de autos 0 km en Uruguay por marca y modelo, con los avisos de hoy, y cuánto menos se pide por uno usado del mismo modelo y año.',
   '/autos-chocados-y-con-deuda-uruguay':
     'Lo que el vendedor declara —deuda, choque, recupero de seguro, papeles pendientes— con su frase textual y cuánto menos pide que los que no declaran nada.',
   '/autos-usados-uruguay':
     'Avisos de Mercado Libre, Facebook Marketplace, Clasiautos y automotoras en un buscador: precio en dólares, kilómetros, versión y comparación con iguales.',
   '/avanzado':
     'Filtrá las casas de cambio y las monedas, mirá el mapa de sucursales y encontrá la mejor cotización del dólar de Uruguay en tiempo real.',
+  '/ayuda-si-te-quedas-sin-techo-uruguay':
+    'Teléfonos gratis para conseguir dónde dormir esta noche en Uruguay, comida, trámites sin costo y con quién hablar. Leídos en las páginas oficiales.',
   '/banco-o-casa-de-cambio-uruguay':
     'Venta mediana del dólar: $42,60 en 31 casas de cambio y $42,88 en 4 bancos.',
   '/barrios-alquileres-uruguay':
     'Alquiler y gastos comunes medianos por barrio, más los cortes de luz que UTE no archiva y guardamos cada 10 minutos, con los avisos que miden cada cifra.',
+  '/becas-para-estudiar-uruguay':
+    'Fondo de Solidaridad: 2 BPC por mes si tu hogar no pasa de 3,25 BPC por persona, hasta el 28 de febrero. Bienestar Universitario y Butiá.',
   '/bicicletas-electricas-uruguay':
     'Bicicletas eléctricas en Uruguay, nuevas y usadas: cada modelo en todos sus vendedores, filtros por rodado y autonomía, y un asesor para elegir.',
   '/blog':
@@ -91,6 +99,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     '268 mostradores de casas de cambio y bancos abren los sábados en Uruguay y 70 también los domingos. Dirección, franja horaria y departamento de cada uno, según lo que declara cada casa ante el BCU.',
   '/casas-de-cambio-en-el-interior-uruguay':
     'De las 45 casas de cambio y bancos con mostrador, 31 tienen uno fuera de Montevideo y 14 no. Los 527 mostradores, departamento por departamento.',
+  '/casas-de-cambio-habilitadas-bcu':
+    'El BCU habilita 43 casas de cambio y 18 empresas de servicios financieros. 44 publican cotización acá; el resto, con dirección y teléfono.',
   '/celulares-uruguay':
     'Precio nuevo de iPhone, Samsung, Motorola y Xiaomi en tiendas uruguayas y Mercado Libre, con la cuenta de si conviene traerlo de Estados Unidos.',
   '/certificado-unico-dgi-uruguay':
@@ -139,10 +149,14 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Cada hijo suma un año de servicios para la jubilación, con tope de cinco, y dos más sin tope si tiene discapacidad severa. Ley 20.130, art. 43: qué cajas.',
   '/conectar':
     'Los 8 canales para consultar el dólar: web, API con OpenAPI, servidor MCP para Claude y Cursor, bot y canal de Telegram, Discord, newsletter y RSS.',
+  '/conseguir-trabajo-uruguay':
+    'Buscás trabajo y no te contestan: qué hacer hoy, esta semana y este mes según tu caso, con currículum, empresas que toman y llamados públicos.',
   '/contacto':
     'Ponete en contacto con el equipo de Cambio Uruguay por correo electrónico o redes sociales.',
   '/contractor-en-uruguay':
     'Un dependiente cobra trece sueldos al año con el aguinaldo: facturar el nominal ya te deja abajo. La cuenta real y la jubilación del contractor.',
+  '/contrato-de-alquiler-uruguay':
+    'Si el contrato no describe la casa, la ley supone que la recibiste en buen estado. Lista para la visita, cláusulas que no valen y quién paga cada arreglo.',
   '/contribucion-inmobiliaria-uruguay':
     'La fija cada intendencia, no el Estado: en Montevideo 2026 va de 0,25 % a 1,80 % del valor imponible por tramos, y hasta el 15/12 podés pasar a 12 cuotas.',
   '/convertir':
@@ -217,12 +231,16 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'El art. 33 de la Ley 17.250 te deja elegir cumplimiento, sustitución o devolución actualizada, y la venta a distancia tiene retracto de 5 días hábiles.',
   '/desalojo-de-alquiler-uruguay':
     'Son dos regímenes y lo decide el contrato: sin garantía, 6 días hábiles para desocupar y 5 para el lanzamiento; común, 20 días y se frena pagando +40 %.',
+  '/desarmaderos-de-autos-uruguay':
+    'Desarmaderos y casas de autopartes de todo el país, por departamento: dirección, reseñas y teléfono, y qué pedir antes de comprar una pieza usada.',
   '/desarrolladores':
     'API REST gratis y sin autenticación con las cotizaciones uruguayas: api.cambio-uruguay.com, OpenAPI 3.1, servidor MCP y el código en GitHub.',
   '/descuento-de-iva-con-tarjeta-uruguay':
     'Con débito te sacan 2 puntos de IVA (1,64 %) y 9 en gastronomía (7,38 %). El Decreto 235/026 mantiene los nueve puntos hasta el 30/4/2027.',
   '/descuentos-con-tarjeta-uruguay':
     'Mapa de descuentos por banco y tarjeta en Uruguay: Itaú, BROU, Santander, BBVA, Scotiabank, OCA, Prex, Mercado Pago y ANDA. Buscá beneficios cerca tuyo.',
+  '/descuentos-tarjetas-extranjeras-uruguay':
+    'Con una tarjeta emitida fuera de Uruguay no pagás IVA en restaurantes ni alquiler de autos en temporada, y Scotiabank suma descuentos. Fechas y comercios.',
   '/desvincularme-de-la-afap-uruguay':
     'Revocar la opción del artículo 8 no es desafiliarse: entre los 40 y los 49 años, con asesoramiento obligatorio del BPS y 90 días corridos para decidir.',
   '/deuda-de-gastos-comunes-uruguay':
@@ -239,6 +257,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Máximo y mínimo del dólar en los últimos 6 meses, con la fecha de cada uno, y el promedio del período, sobre el dólar billete que publica el BCU.',
   '/donde-conseguir-monedas-uruguay':
     'Cómo conseguir monedas o cambio "sencillo" en cantidad en Uruguay ($10.000, $20.000 o más), sin depender de kioscos ni supermercados. Qué hace el BCU, cómo funciona en el BROU y otros bancos, y por qué depende de cada sucursal.',
+  '/donde-dejar-el-curriculum-uruguay':
+    'Más de cien empresas de Uruguay con su página oficial para postularse: supermercados, tiendas, limpieza, reparto y más. Filtrá por zona y experiencia.',
   '/donde-te-entregan-el-paquete-uruguay':
     'El nombre y el domicilio del destinatario son requisitos de la franquicia: cambiarlos puede costarte el beneficio entero. Qué podés elegir y qué no.',
   '/donde-vivir-uruguay':
@@ -298,16 +318,22 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'El botón "Reportar" no alcanza: va el formulario de privacidad. La injuria prescribe a los 3 meses y el borrado de datos se contesta en 5 días hábiles.',
   '/guias':
     'Más de 150 guías sobre dólar, bancos, BPS, DGI, alquiler e importación en Uruguay: qué dice la norma, cuánto cuesta y qué trámite hay que hacer.',
+  '/hacer-curriculum-uruguay':
+    'Armá tu currículum gratis y bajalo en PDF, sin crear una cuenta. Te ayuda a poner en palabras changas, cuidados y todo lo que hiciste sin contrato.',
   '/hecho-a-pedido':
     'El endpoint /intraday salió del correo de un estudiante de UTEC; las guías, de preguntas sin contestar. Qué se pidió, qué se hizo y qué se aprendió.',
   '/herramientas':
     'Calculadoras gratis para Uruguay: impuestos de importación, IVA 22 %, IRPF, conversor en vivo, plazo fijo, préstamos, inflación y unidad indexada.',
+  '/historial-tasas-prestamos-uruguay':
+    'Cuánto cambió la tasa de las entidades que publican la suya, y los topes de usura del BCU desde 2020, con la página donde se leyó cada cifra.',
   '/historico':
     'Histórico de cotizaciones de 44 casas de cambio y bancos de Uruguay en 18 monedas: compra, venta y spread de cada pizarra, con su serie y su gráfico.',
   '/horas-extras-uruguay':
     'La hora extra se paga con 100 % de recargo en día hábil y 150 % en feriado o descanso semanal (Ley 15.996), con tope de 8 por semana y tu consentimiento.',
   '/iass-uruguay':
     'Por debajo de $ 61.776 por mes ($ 741.312 al año) la pasividad no paga IASS. Arriba, la escala es 6 %, 24 % y 30 % marginal, y se retiene mes a mes.',
+  '/ideas-de-negocio-para-retomar-uruguay':
+    'Más de 100 proyectos uruguayos que se detuvieron, evaluados uno por uno: cuáles puede probar hoy una persona con IA y cómo saber si alguien pagaría.',
   '/importar':
     'La franquicia son US$ 800 al año en 3 envíos, pero el IVA depende de qué compres: libros exentos, medicamentos con tasa mínima, electrónica y ropa.',
   '/importar-a-uruguay-siendo-extranjero':
@@ -354,6 +380,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Por fallecimiento de padre, madre, hijo, cónyuge, concubino o hermano son 3 días hábiles pagos (Ley 18.345, art. 7). Matrimonio 3, estudio 6, 9 o 12.',
   '/limite-de-efectivo-uruguay':
     'Podés pagar en efectivo hasta 200.000 UI, o el 5 % de la operación con tope de 450.000 UI (Ley 19.210 art. 35). El dólar billete cuenta; multa del 25 %.',
+  '/llamados-publicos-uruguay':
+    'Los llamados del Estado abiertos hoy, ordenados por lo que piden: primaria, ciclo básico, bachillerato o título. Con fecha de cierre y cómo anotarte.',
   '/llevar-dolares-o-reales-a-brasil':
     'Las dos puntas con precios de hoy: el real en una casa uruguaya contra el dólar en un câmbio brasileño, y el recargo del turismo medido contra el PTAX.',
   '/llevar-el-auto-a-brasil-o-argentina':
@@ -389,6 +417,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     '1.242 motos usadas a la venta: cuántas por cilindrada y marca, el precio mediano de cada una, la depreciación por modelo y qué compra cada presupuesto.',
   '/mudarme-a-uruguay-residencia':
     'La residencia no pide un monto mínimo de ingreso: se acreditan «medios de vida». Cuesta 557,30 UI, Brasil y Paraguay exentos, y legal no es fiscal.',
+  '/multa-por-alcohol-al-volante-uruguay':
+    'Límite 0,0 g/l para todos. Multa de 15 UR y de 6 a 12 meses sin libreta la primera vez, según lo que marque. La libreta no vuelve hasta pagar la multa.',
   '/multa-por-no-votar-uruguay':
     'Es 1 UR la primera vez y 3 UR cada siguiente (Ley 16.017, art. 8), el doble si sos público o profesional de la UdelaR. Sin plazo, y traba 8 trámites.',
   '/multas-de-transito-y-patente-uruguay':
@@ -415,8 +445,14 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Totalnet procesa UTE, OSE, Antel o la patente como una compra y no como Abitab, así que lo esperable es que sumen millas. El 3,75 % lo paga el cobrador.',
   '/pagar-el-alquiler-en-efectivo-uruguay':
     'La obligación de cobrarlo por banco la derogó la LUC en 2020 (Ley 19.889, art. 224): queda sólo el tope general de 200.000 UI en efectivo.',
+  '/paginas':
+    'Las páginas de Cambio Uruguay en 17 temas, de la más visitada a la menos: dólar, bancos, vivienda, autos, sueldo, trámites y más, con buscador y filtros.',
   '/paginas-mas-visitadas':
     'Las 100 páginas más visitadas desde Uruguay en 28 días, las que están creciendo, las que citan ChatGPT y otras IA, y cómo llega la gente.',
+  '/paneles-solares-uruguay':
+    '34 empresas que instalan o venden paneles solares: qué hacen, dónde trabajan y qué precios publican. De 3 a 6 kWp, US$ 1.264 a 2.440 por kWp.',
+  '/paneles-solares-uruguay/equipos':
+    'Paneles, inversores, baterías y kits solares publicados en Mercado Libre y tiendas de Uruguay, con el precio por watt, por kW y por kWh para comparar.',
   '/peajes-uruguay':
     'Un auto paga $ 181 con TAG, $ 212,84 en la barrera y $ 232 por SUCIVE: 28 % más por el mismo paso. Las motos no pagan. Los 15 puestos y las 7 categorías.',
   '/pension-a-la-vejez-uruguay':
@@ -433,6 +469,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Pizarra en vivo del dólar, euro, real y peso argentino en Uruguay: compra y venta de todas las casas de cambio, sin registro, sin cookies y sin esperas.',
   '/plan-de-vida-uruguay':
     'No es el 50/30/20: es un orden. Pagar la deuda de consumo rinde más que colocar la plata, y cada paso lleva su tasa pública y fechada del BCU.',
+  '/planes-antel-uruguay':
+    'Celular desde $ 635 por 40 GB y fibra desde $ 665 por 250 GB: todos los planes de Antel, qué trae cada uno y cuál alcanza según lo que usás.',
   '/por-que-el-bcu-quiere-mas-pesos':
     'Cerca de 7 de cada 10 depósitos y 1 de cada 2 créditos están en dólares (FMI): qué busca la desdolarización del BCU, sus riesgos y sus fuentes.',
   '/por-que-no-baja-el-alquiler-uruguay':
@@ -475,6 +513,10 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Paquete retenido, factura exigida, franquicia agotada o decomiso: los pasos exactos con la norma citada, y el piso de IVA de US$ 20 del régimen postal.',
   '/productos-que-te-cambian-la-vida-uruguay':
     'Calientacama, lavavajillas y secarropas encabezan lo que nombró r/uruguay el 19/11/2026; al lado, lo que piden por cada uno en Mercado Libre.',
+  '/programas-de-empleo-uruguay':
+    'Programas de empleo y cursos gratis de Uruguay: para quién es cada uno, cuánto paga y si está abierto hoy. Y el subsidio que recibe quien te contrata.',
+  '/proyectos':
+    'Tres sitios independientes con datos públicos: cuánto cuestan las cosas, en qué gasta el Estado y cómo está la salud mental en Uruguay.',
   '/publicidad':
     'Anunciá en Cambio Uruguay: fila patrocinada en la home, tarjeta en directorios y bloque en el newsletter. Todo etiquetado, sin tocar el ranking.',
   '/que-auto-comprar-uruguay':
@@ -495,8 +537,14 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Si trabajaste antes del 1/4/1996 y no figura en tu historia laboral, el plazo vence el 31/5/2027 para los nacidos hasta el 1/6/1968. Cuadro del BPS.',
   '/registrar-una-marca-uruguay':
     'La DNPI cobra por clase de Niza: $7.494 la marca denominativa y $10.492 la mixta. La búsqueda previa ya no se paga y renovar tarde cuesta el triple.',
+  '/registro-alquiler-turistico-uruguay':
+    'Si das sábanas, limpieza o recepción, tenés que registrarte en Turismo; si sólo entregás la llave, no. Hay plazo hasta el 21 de junio de 2027.',
+  '/renovar-cedula-de-identidad-uruguay':
+    'Se agenda por internet, Tuapp, el 0900 1080 o en Abitab. Llevás la cédula aunque esté vencida o rota: $ 443, urgente $ 886. Papeles por caso.',
   '/renunciar-al-trabajo-uruguay':
     'La empresa tiene 10 días corridos para pagarte licencia no gozada, salario vacacional y aguinaldo; después corre un recargo del 10 % (Ley 18.572).',
+  '/repuestos-de-autos-uruguay':
+    'Repuestos de autos en Uruguay: piezas usadas de desarmadoras, nuevas y autos por partes, con precio, por marca, modelo y año. Avisos de varias fuentes.',
   '/retirar-efectivo-uruguay':
     'Cómo y dónde retirar efectivo en Uruguay siendo turista: cajeros que dan dólares y pesos, comisiones, límites, el truco de la conversión de moneda (DCC) y los mejores lugares para sacar plata en el aeropuerto, Montevideo, Punta del Este y Colonia.',
   '/ropa-por-kilo-uruguay':
@@ -559,6 +607,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'El zafral cobra aguinaldo, licencia y vacacional proporcionales, pero el MTSS no le da indemnización por despido, y el seguro de paro pide 150 jornales.',
   '/ultimos-cambios':
     'Seguí los cambios reales de compra y venta de monedas en bancos y casas de cambio de Uruguay, actualizados automáticamente.',
+  '/uruguay-abraza-asignacion-unificada':
+    'De $ 3.300 a $ 10.000 por mes por cada embarazo o hijo nacido desde 2025. Primer pago en febrero de 2027: quién pasa solo y quién se tiene que anotar.',
   '/vender-mi-auto-uruguay':
     'Tu precio lo fijan los otros avisos del mismo modelo y año, no una tabla: los tres números del tasador, cuánto vas a bajar y cuánto cuesta esperar.',
   '/venta-viviendas-uruguay':
