@@ -136,7 +136,9 @@
             variant="outlined"
             :hint="rule.moto ? '' : 'Los modelos de 1991 o anteriores pagan un monto fijo.'"
             :persistent-hint="!rule.moto"
-            :hide-details="rule.moto"
+            :hide-details="rule.moto ? 'auto' : false"
+            :rules="[yearRule]"
+            validate-on="blur"
           />
           <VTextField
             v-if="rule.moto"
@@ -209,7 +211,7 @@
               <NuxtLink :to="aforoTo">Ver los casos</NuxtLink>.
             </li>
             <li v-if="exerciseNote">{{ exerciseNote }}</li>
-            <li v-if="rule.zeroKm && !rule.moto">
+            <li v-if="rule.zeroKm && !rule.moto && choice.exercise === 2027">
               Un 0 km no puede pagar menos que los de su misma marca y modelo empadronados el año
               anterior: si tu resultado da menos, manda ese piso.
             </li>
@@ -232,7 +234,9 @@
                 ? marketMissing
                   ? 'Ese modelo no tiene avisos suficientes: elegí otro o poné el valor del vehículo.'
                   : 'Elegí marca, modelo y año: usamos la mediana de los avisos de hoy como valor.'
-                : 'Poné el valor del vehículo para ver la patente.'
+                : yearUnreadable
+                  ? 'Revisá el año del modelo para ver la patente.'
+                  : 'Poné el valor del vehículo para ver la patente.'
             }}
           </p>
         </section>
@@ -245,7 +249,10 @@
         <li>
           <strong>Vehículos a nafta o gasoil:</strong> «se mantiene el valor de la patente 2026 para
           todas las categorías, sin ajustes». No se actualizó la tabla de aforos ni se aplicó
-          inflación: lo que pagaste en 2026 es lo que vas a pagar en 2027.
+          inflación: lo que pagaste en 2026 es lo que vas a pagar en 2027. Una duda: si empadronaste
+          un auto 0 km en 2026 pagaste 5 % sin IVA, y el texto ordenado de 2027 pone 4,5 % del valor
+          de mercado para todo lo empadronado hasta 2026, que da un poco más. El comunicado dice que
+          no hay ajustes; confirmá el tuyo en la consulta del SUCIVE.
         </li>
         <li>
           <strong>Eléctricos 0 km:</strong> dejan de tener una sola alícuota.
@@ -256,18 +263,29 @@
           {{ percent(PATENTE_2027.electricNew.highRate) }} por encima, como transición hacia 2028.
         </li>
         <li>
-          <strong>Lo que todavía no se publicó</strong> (al 30 de noviembre de 2026): el texto
-          ordenado de 2027, el dólar del ejercicio, el calendario de vencimientos y qué pasa con los
-          eléctricos usados. La calculadora usa lo que rige en 2026 para todo lo que el comunicado
-          no cambia.
+          <strong>Eléctricos que ya circulan:</strong> uno empadronado 0 km en 2026 paga
+          {{ percent(PATENTE_2026.electricNewRate) }} de lo que valía sin IVA cuando se compró; uno
+          empadronado hasta 2025, {{ percent(PATENTE_2026.electricUsedRate) }}.
+        </li>
+        <li>
+          <strong>El dólar del ejercicio</strong> es el mismo de 2026:
+          {{ uyuDecimals(PATENTE_2026.usdUyu) }}.
+        </li>
+        <li>
+          <strong>Lo que todavía no se publicó</strong> (al 25 de diciembre de 2026): el día exacto
+          en que vence cada cuota. Los meses siguen siendo los impares.
         </li>
       </ul>
       <p class="text-body-2 mb-0">
-        Fuente:
+        Fuentes:
         <a :href="PATENTE_2027.sourceUrl" target="_blank" rel="noopener noreferrer">{{
           PATENTE_2027.source
         }}</a
-        >, 15 de noviembre de 2026.
+        >, 15 de noviembre de 2026, y
+        <a :href="PATENTE_2027.orderedTextUrl" target="_blank" rel="noopener noreferrer">{{
+          PATENTE_2027.orderedText
+        }}</a
+        >, 9 de diciembre de 2026.
       </p>
     </section>
 
@@ -288,8 +306,8 @@
         <StepListItem :n="3">
           Se aplica la alícuota. A un usado a nafta o gasoil,
           {{ percent(PATENTE_2026.usedRate) }} sobre ese valor <strong>entero</strong>:
-          {{ uyu(example.result.annualUyu) }} por año. El «sin IVA» es sólo para los 0 km y los
-          eléctricos.
+          {{ uyu(example.result.annualUyu) }} por año. El «sin IVA» es sólo para los 0 km y, en la
+          cuenta de 2026, para los eléctricos.
         </StepListItem>
         <StepListItem :n="4">
           Se divide en seis cuotas bimestrales de {{ uyu(example.result.instalmentUyu) }}. Pagando
@@ -394,7 +412,7 @@
         {{ dueDates }}.
       </p>
       <p class="text-body-2 text-medium-emphasis mb-0">
-        El calendario de 2027 todavía no estaba publicado al 30 de noviembre de 2026. Qué pasa si no
+        El calendario de 2027 todavía no estaba publicado al 25 de diciembre de 2026. Qué pasa si no
         pagás, cómo consultar la deuda y por dónde se paga, en
         <NuxtLink :to="localePath('/multas-de-transito-y-patente-uruguay')"
           >multas de tránsito y patente</NuxtLink
@@ -474,6 +492,7 @@ import {
   PATENTE_CALCULATOR_FAQ,
   PATENTE_CALCULATOR_PATH,
   PATENTE_CHOICES,
+  PATENTE_EXERCISE,
   PATENTE_MISS_TEXT,
   PATENTE_MOTO_MONTEVIDEO,
   PATENTE_TABLE_VALUES_USD,
@@ -517,6 +536,11 @@ const SOURCES = [
     href: PATENTE_2027.sourceUrl,
     label: 'Comunicado del Congreso de Intendentes sobre la patente 2027',
     note: ', 15 de noviembre de 2026.',
+  },
+  {
+    href: PATENTE_2027.orderedTextUrl,
+    label: PATENTE_2027.orderedText,
+    note: ', 9 de diciembre de 2026: artículos 2.1, 2.3 y 8.',
   },
 ]
 
@@ -645,11 +669,20 @@ const valueUyu = computed(() => {
   const amount = parseMoneyText(amountText.value)
   return currency.value === 'USD' ? patenteValueFromUsd(amount) : amount
 })
-const modelYear = computed(() => {
-  if (estimated.value) return marketYear.value
-  const year = digits(yearText.value)
-  return year >= 1900 && year <= new Date().getFullYear() + 1 ? year : null
-})
+const LAST_MODEL_YEAR = new Date().getFullYear() + 1
+const parseModelYear = (value: string): number | null => {
+  const year = digits(value)
+  return year >= 1900 && year <= LAST_MODEL_YEAR ? year : null
+}
+// Un año que no se puede leer («18», «2050») se calculaba como si nadie lo hubiera escrito.
+const yearRule = (value: string | null) =>
+  !value || parseModelYear(value) !== null || `Poné las cuatro cifras, hasta ${LAST_MODEL_YEAR}.`
+const modelYear = computed(() =>
+  estimated.value ? marketYear.value : parseModelYear(yearText.value)
+)
+
+/** El año escrito no se entiende: se pide de nuevo, no se calcula como si faltara. */
+const yearUnreadable = computed(() => !estimated.value && yearRule(yearText.value) !== true)
 
 const outcome = computed(() =>
   calculatePatente({
@@ -660,8 +693,8 @@ const outcome = computed(() =>
     displacement: rule.value.moto ? digits(ccText.value) || null : null,
   })
 )
-const result = computed(() => outcome.value.result)
-const miss = computed(() => outcome.value.miss)
+const result = computed(() => (yearUnreadable.value ? null : outcome.value.result))
+const miss = computed(() => (yearUnreadable.value ? null : outcome.value.miss))
 
 const uyu = (value: number): string => `$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 const uyuDecimals = (value: number): string =>
@@ -670,14 +703,13 @@ const usd = (value: number): string => `US$\u00A0${Math.round(value).toLocaleStr
 const percent = (value: number): string =>
   `${(Math.round(value * 10_000) / 100).toLocaleString('es-UY')}\u00A0%`
 
-const combustion = computed(() => !choice.value.kind.startsWith('electrico'))
-const resultLabel = computed(() =>
-  combustion.value
-    ? 'Patente 2027 (la misma que en 2026)'
-    : choice.value.kind === 'electrico-0km'
-      ? `Patente ${choice.value.exercise}`
-      : 'Patente con la alícuota de 2026'
-)
+const resultLabel = computed(() => {
+  if (choice.value.id === 'electrico-0km-2027') return 'Patente 2027'
+  if (choice.value.id === 'electrico-usado') return 'Patente con la cuenta de 2026'
+  if (choice.value.kind === 'auto-usado' && (modelYear.value ?? 0) >= PATENTE_EXERCISE)
+    return 'Patente 2027'
+  return 'Patente 2027 (la misma que en 2026)'
+})
 const basisText = computed(() => {
   const value = result.value
   if (!value) return ''
@@ -689,9 +721,13 @@ const basisText = computed(() => {
 })
 const exerciseNote = computed(() => {
   if (choice.value.kind === 'electrico-usado')
-    return 'El comunicado de 2027 no dice nada de los eléctricos usados: se aplica el 2,25 % sin IVA de 2026 hasta que se publique el texto ordenado.'
+    return 'Es la cuenta de 2026, sobre el valor sin IVA. El texto de 2027 mantiene el 2,25 % pero no aclara si se descuenta el IVA: sin descontarlo, el importe sería hasta un 22 % mayor.'
+  if (choice.value.kind === 'auto-usado' && (modelYear.value ?? 0) >= PATENTE_EXERCISE)
+    return 'Si lo empadronaste 0 km en 2026, ese año pagaste 5 % sin IVA, algo menos que esto. El comunicado dice que en 2027 no hay ajustes y el texto ordenado pone 4,5 % del valor de mercado: confirmalo en la consulta del SUCIVE.'
+  if (choice.value.id === 'electrico-0km-2026')
+    return 'Cuenta lo que valía 0 km cuando se compró, no lo que vale hoy.'
   if (choice.value.id === 'electrico-0km-2027')
-    return 'La franja se decide con el valor sin IVA en dólares. El dólar de 2027 todavía no está publicado: se usa el de 2026 ($ 41,826), así que el importe puede moverse.'
+    return 'La franja se decide con el valor sin IVA en dólares, al dólar que fija el texto ordenado de 2027 ($ 41,826).'
   return ''
 })
 
@@ -716,14 +752,14 @@ const rateRows = computed(() => [
     base: 'Valor de mercado sin IVA',
   },
   {
-    label: 'Eléctrico usado',
+    label: 'Eléctrico empadronado hasta 2025',
     rate: percent(PATENTE_2026.electricUsedRate),
-    base: 'Valor de mercado sin IVA',
+    base: 'Valor de mercado (sin IVA en 2026; el texto de 2027 no lo aclara)',
   },
   {
-    label: 'Eléctrico 0 km empadronado en 2026',
+    label: 'Eléctrico empadronado 0 km en 2026',
     rate: percent(PATENTE_2026.electricNewRate),
-    base: 'Valor de mercado sin IVA',
+    base: 'Lo que valía 0 km sin IVA al comprarlo',
   },
   {
     label: 'Eléctrico 0 km empadronado en 2027',
@@ -731,12 +767,12 @@ const rateRows = computed(() => [
     base: `Valor sin IVA: menos de ${usd(PATENTE_2027.electricNew.lowBelowUsd)}, hasta ${usd(PATENTE_2027.electricNew.midUpToUsd)} o más`,
   },
   {
-    label: 'Moto usada desde 500 cc, empadronada en los dos últimos años',
+    label: 'Moto usada desde 500 cc, empadronada en 2024 o 2025',
     rate: percent(PATENTE_2026.usedRate),
     base: 'Valor de mercado',
   },
   {
-    label: 'Moto 0 km desde 500 cc',
+    label: 'Moto desde 500 cc, 0 km o empadronada 0 km en 2026',
     rate: percent(PATENTE_2026.newRate),
     base: 'Valor de mercado sin IVA',
   },

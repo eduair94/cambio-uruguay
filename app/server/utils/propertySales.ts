@@ -10,6 +10,7 @@ import {
   PropertySaleCatalogModel,
   PropertySaleCatalogMetaModel,
 } from '../models/PropertySaleCatalog'
+import { createLastGood, type LastGoodResult } from './lastGood'
 import { connectDb } from './db'
 import {
   propertySaleDetailProjection,
@@ -18,17 +19,35 @@ import {
 } from './propertySalesPublic'
 
 let coverageCache: { expires: number; value: PropertySalesResponse['coverage'] } | null = null
-export async function loadPropertySalesMeta() {
-  return publicPropertySalesMeta(
-    await PropertySaleCatalogMetaModel.findOne({ key: 'uy-sales' })
-      .select({ _id: 0 })
-      .maxTimeMS(10000)
-      .lean()
+const lastGoodMeta = createLastGood<ReturnType<typeof publicPropertySalesMeta>>()
+/** Con la base trabada sirve la anterior, que lleva sus propias fechas, y lo dice en `stale`. */
+export const readPropertySalesMeta = () =>
+  lastGoodMeta('uy-sales', async () =>
+    publicPropertySalesMeta(
+      await PropertySaleCatalogMetaModel.findOne({ key: 'uy-sales' })
+        .select({ _id: 0 })
+        .maxTimeMS(10000)
+        .lean()
+    )
   )
-}
+/** La misma lectura para quien no arma una respuesta cacheable. */
+export const loadPropertySalesMeta = async () => (await readPropertySalesMeta()).value
+const lastGoodCoverage = createLastGood<PropertySalesResponse['coverage']>()
 /** Whole visible catalogue, never the last scrape batch and never the user's selected results. */
-export async function loadPropertySalesCoverage(): Promise<PropertySalesResponse['coverage']> {
-  if (coverageCache && coverageCache.expires > Date.now()) return coverageCache.value
+export async function loadPropertySalesCoverage(): Promise<
+  LastGoodResult<PropertySalesResponse['coverage']>
+> {
+  if (coverageCache && coverageCache.expires > Date.now())
+    return { value: coverageCache.value, stale: false }
+  // Con la base trabada sirve el conteo anterior, con la hora en que se contó: tumbaba el
+  // directorio por un dato del pie.
+  const coverage = await lastGoodCoverage('sale', countVisibleSales)
+  // Una copia vieja no entra acá: la consulta siguiente vuelve a probar la base.
+  if (!coverage.stale) coverageCache = { value: coverage.value, expires: Date.now() + 60_000 }
+  return coverage
+}
+
+async function countVisibleSales(): Promise<PropertySalesResponse['coverage']> {
   const now = Date.now()
   const rows = await PropertySaleCatalogModel.aggregate([
     { $match: propertySalesVisibleFilter(now) },
@@ -36,15 +55,13 @@ export async function loadPropertySalesCoverage(): Promise<PropertySalesResponse
   ])
     .collation(PROPERTY_SALES_COLLATION)
     .option({ maxTimeMS: 10000 })
-  const value: PropertySalesResponse['coverage'] = {
+  return {
     computedAt: new Date(now).toISOString(),
     listings: rows.reduce((sum, row) => sum + row.listings, 0),
     sources: rows
       .filter(row => row._id === 'infocasas' || row._id === 'casasweb')
       .map(row => ({ key: row._id, listings: row.listings, lastSeen: row.lastSeen || null })),
   }
-  coverageCache = { value, expires: now + 60_000 }
-  return value
 }
 /** Same gate as each dossier. Re-reading an advert is not a content change: omit lastmod. */
 export async function loadPropertySaleSitemapUrls(): Promise<Array<{ loc: string }>> {

@@ -5844,6 +5844,21 @@
         "bono escolar como saber si soy beneficiario"
       ],
       "hypothesis": "Pagina nueva. El bono escolar de la ANEP, que paga el BPS en marzo, no aparecia en ninguna pagina del sitio, y el autocompletado uruguayo ya pregunta por la edicion 2027, por la fecha y por como saber si toca. La pagina separa lo confirmado (entra el quintil 4, no hay inscripcion, buscador con la cedula del nino) de lo que falta anunciar (monto y dia de 2027), y pone al lado las fechas de marzo de las asignaciones, que el BPS ya aprobo. Es estacional: se espera que aparezca en primera pagina en febrero y marzo para 'bono escolar 2027' y 'bono escolar cuando se paga'."
+    },
+    {
+      "id": "sucive-deuda-y-patente-2027",
+      "shippedOn": "2026-12-25",
+      "routes": [
+        "/guias/pagar-patente-sucive-uruguay"
+      ],
+      "queries": [
+        "sucive deuda",
+        "sucive consulta de deuda",
+        "cada cuanto se paga la patente",
+        "que meses se paga la patente",
+        "vencimiento patente 2027"
+      ],
+      "hypothesis": "La guia tenia 567 impresiones y 0 clics en Uruguay en 28 dias (posicion 11,3): el titulo hablaba solo del vencimiento de 2026, ya cerrado, y la pagina decia que el Texto Ordenado 2027 no existia cuando se publico el 9 de diciembre. Ahora abre con las seis cuotas y los descuentos de 2027, sigue con la consulta de deuda del SUCIVE («sucive deuda» se busca mucho y el sitio aparecia en el puesto 18 con otra guia) y deja el calendario 2026 al final. La primera cuota es en enero: se espera que suba su porcion de clics."
     }
   ]
 }

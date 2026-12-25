@@ -93,7 +93,7 @@
     "subscribe": "Subscribe",
     "consent": "We'll send a confirmation email. The summary sometimes includes how to support the site. You can unsubscribe anytime.",
     "sent": "Check your inbox! We sent you a link to confirm your subscription. If it does not arrive in a few minutes, look in Spam or Promotions.",
-    "error": "We couldn't process your subscription. Please try again.",
+    "error": "We couldn't sign you up. Check that the email is spelled correctly and try again.",
     "confirmedTitle": "Subscription confirmed!",
     "confirmedMsg": "Done. You'll receive the daily dollar summary.",
     "unsubscribedTitle": "Unsubscribed",

@@ -83,6 +83,10 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/cotizacion/reales': '/cotizacion/real',
   // 2026-12-23: 404 desde Google.
   '/repuestos': '/repuestos-de-autos-uruguay',
+  // 2026-12-25: 7 visitas en 14 días a un indicador que no existe; la inflación (IPC) se mira en
+  // la calculadora.
+  '/indicadores/inflacion': '/herramientas/calculadora-inflacion',
+  '/indicadores/ipc': '/herramientas/calculadora-inflacion',
 })
 
 const DEPARTMENT_BY_SLUG = new Map(RENTAL_DEPARTMENTS.map(name => [slugifyDepartment(name), name]))

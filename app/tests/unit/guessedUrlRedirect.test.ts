@@ -191,4 +191,10 @@ describe('guessedUrlRedirect: rubros y bancos de descuentos escritos a mano', ()
     expect(guessedUrlRedirect(`${D}/itau`)).toBeNull()
     expect(guessedUrlRedirect(`${D}/cerca-de-mi`)).toBeNull()
   })
+
+  it('el indicador de inflación, que no existe, va a la calculadora', () => {
+    expect(guessedUrlRedirect('/indicadores/inflacion')).toBe('/herramientas/calculadora-inflacion')
+    expect(guessedUrlRedirect('/pt/indicadores/ipc')).toBe('/pt/herramientas/calculadora-inflacion')
+    expect(guessedUrlRedirect('/indicadores/unidad-indexada')).toBeNull()
+  })
 })

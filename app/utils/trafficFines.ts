@@ -383,7 +383,7 @@ export const PATENTE_RATES: readonly PatenteRate[] = Object.freeze([
  * que tributan por alícuota de las que arrastran su importe histórico.
  */
 export const MOTO_CILINDRADA_RULE =
-  'No existe una escala nacional que diga cuánto paga una moto según sus centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc: desde 500 cc la moto tributa por alícuota sobre el valor de mercado (5% si es 0 km, 4,5% si es usada empadronada en 2024 o 2025), y hasta 499 cc el monto de la 0 km lo determina la intendencia del primer empadronamiento y después arrastra, ajustándose por IPC. O sea: para las motos de hasta 499 cc el importe no sale de ninguna fórmula publicada, sale de la consulta por matrícula. No publicamos qué proporción del parque son porque no encontramos esa estadística en fuente oficial.'
+  'No existe una escala nacional que diga cuánto paga una moto según sus centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc: desde 500 cc la moto tributa por alícuota sobre el valor de mercado (5% si es 0 km, 4,5% si es usada empadronada en 2024 o 2025), y hasta 499 cc el monto de la 0 km lo determina la intendencia del primer empadronamiento y después arrastra de un año a otro (en 2027 se paga lo mismo que en 2026). O sea: para las motos de hasta 499 cc el importe no sale de ninguna fórmula publicada, sale de la consulta por matrícula. No publicamos qué proporción del parque son porque no encontramos esa estadística en fuente oficial.'
 
 export interface PatenteBand {
   years: string
@@ -495,13 +495,13 @@ export const PATENTE_DEUDA_QUE_NECESITAS =
 
 /**
  * Estado a una fecha, no un hecho permanente. El Congreso de Intendentes resolvió los valores 2027
- * el 15/11/2026 (comunicado «Patente 2027»); lo que al 10/12/2026 seguía sin publicarse es el texto
- * ordenado del ejercicio, y con él el dólar, el calendario y los eléctricos usados. Se actualiza
- * cuando salga (el de 2026 se aprobó el 14/11/2025 y se publicó el 23/12/2025). Las cifras de las
+ * el 15/11/2026 (comunicado «Patente 2027») y publicó el texto ordenado del ejercicio el 9/12/2026
+ * (Circular DAV 206/2026: arts. 2, 8, 21 y 31). Lo que al 25/12/2026 seguía sin publicarse es el
+ * calendario con el día de cada cuota: se actualiza cuando salga. Las cifras de las
  * franjas viven en `patenteCalculator.ts#PATENTE_2027`, que es quien las calcula.
  */
 export const PATENTE_2027_STATUS =
-  'El Congreso de Intendentes resolvió la patente 2027 el 15 de noviembre de 2026: los vehículos con motor a combustión mantienen el valor de la patente 2026 en todas las categorías, sin ajustes, y los eléctricos 0 km pasan a pagar según su valor (3 % si vale menos de US$ 19.000 sin IVA, 4 % hasta US$ 25.000 y 5 % por encima). El texto ordenado de 2027, el dólar del ejercicio y el calendario de vencimientos todavía no estaban publicados al 10 de diciembre de 2026, así que para lo demás la referencia sigue siendo la tabla de 2026 de más arriba.'
+  'El Congreso de Intendentes resolvió la patente 2027 el 15 de noviembre de 2026: los vehículos con motor a combustión mantienen el valor de la patente 2026 en todas las categorías, sin ajustes, y los eléctricos 0 km pasan a pagar según su valor (3 % si vale menos de US$ 19.000 sin IVA, 4 % hasta US$ 25.000 y 5 % por encima). El Texto Ordenado del SUCIVE 2027, publicado el 9 de diciembre, mantiene las seis cuotas en los meses impares y los descuentos: 20 % si pagás el año entero dentro del plazo de la primera cuota o 10 % por cada cuota en fecha. El día exacto de cada vencimiento todavía no estaba publicado al 25 de diciembre de 2026; en 2026 la primera cuota venció el 20 de enero.'
 export interface PatentePaymentChannel {
   label: string
   detail: string
@@ -580,7 +580,7 @@ export const PATENTE_CONSEQUENCES: readonly PatenteConsequence[] = Object.freeze
   {
     label: 'No podés pagar la patente corriente',
     detail:
-      'Las deudas por patente sólo se pueden pagar si no hay deuda heredada, ni convenio con más de una cuota de atraso o con la última cuota vencida, ni multa con más de 30 días de atraso. Y los conceptos vencidos más antiguos se pagan primero. O sea: la deuda vieja te bloquea el pago de la cuota nueva, y esa cuota nueva también se atrasa. Las multas y las cuotas de convenio son la excepción, siempre se pueden pagar.',
+      'Las deudas por patente sólo se pueden pagar si no hay deuda heredada, ni convenio con más de una cuota de atraso o con la última cuota vencida. Y los conceptos vencidos más antiguos se pagan primero. O sea: la deuda vieja te bloquea el pago de la cuota nueva, y esa cuota nueva también se atrasa. Las multas y las cuotas de convenio son la excepción, siempre se pueden pagar.',
     norm: 'Texto Ordenado del SUCIVE 2026, art. 29',
   },
   {
@@ -798,7 +798,7 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
     question: '¿Cuánto paga de patente una moto según la cilindrada?',
     short: 'No hay escala nacional por cc: la única línea de corte es 500 cc.',
     answer:
-      'No existe una escala nacional que asigne un importe por centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc. Desde 500 cc la moto tributa por alícuota sobre el valor de mercado: 5% menos IVA si es 0 km y 4,5% si es usada empadronada en 2024 o 2025. Hasta 499 cc, el monto de la 0 km lo determina la intendencia del primer empadronamiento, y de ahí en más arrastra su importe ajustado por IPC, igual que las usadas de 500 cc o más empadronadas hasta 2023. O sea: si tu moto es de hasta 499 cc, el número no sale de ninguna fórmula publicada, sale de consultar la matrícula. No decimos qué proporción del parque son las de menos de 500 cc porque no encontramos esa estadística en fuente oficial.',
+      'No existe una escala nacional que asigne un importe por centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc. Desde 500 cc la moto tributa por alícuota sobre el valor de mercado: 5% menos IVA si es 0 km y 4,5% si es usada empadronada en 2024 o 2025. Hasta 499 cc, el monto de la 0 km lo determina la intendencia del primer empadronamiento, y de ahí en más arrastra su importe de un año a otro (en 2027, el mismo de 2026), igual que las usadas de 500 cc o más empadronadas hasta 2023. O sea: si tu moto es de hasta 499 cc, el número no sale de ninguna fórmula publicada, sale de consultar la matrícula. No decimos qué proporción del parque son las de menos de 500 cc porque no encontramos esa estadística en fuente oficial.',
   },
   {
     question: '¿Conviene pagar la patente de una o en cuotas?',
@@ -883,6 +883,6 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
     question: '¿Cuánto debe mi moto?',
     short: 'Depende de la cilindrada: 5% o 4,5% desde 500 cc; por debajo, lo fija la intendencia.',
     answer:
-      'Si tu moto es de 500 cc o más, paga alícuota sobre el valor de mercado: 5% menos IVA si es 0 km y 4,5% si es usada empadronada en 2024 o 2025. Si es de hasta 499 cc, no hay porcentaje nacional: el monto de la 0 km lo fija la intendencia del primer empadronamiento, y de ahí en más arrastra ese importe ajustado por IPC. En los dos casos, el número exacto de tu moto —y si tenés algo pendiente— sale de la consulta oficial por matrícula y padrón, no de una cuenta que puedas hacer vos.',
+      'Si tu moto es de 500 cc o más, paga alícuota sobre el valor de mercado: 5% menos IVA si es 0 km y 4,5% si es usada empadronada en 2024 o 2025. Si es de hasta 499 cc, no hay porcentaje nacional: el monto de la 0 km lo fija la intendencia del primer empadronamiento, y de ahí en más arrastra ese importe de un año a otro. En los dos casos, el número exacto de tu moto —y si tenés algo pendiente— sale de la consulta oficial por matrícula y padrón, no de una cuenta que puedas hacer vos.',
   },
 ])
