@@ -93,7 +93,24 @@
       </VTable>
     </div>
 
-    <h2 class="cu-block-title mb-2">Lo que vale para todas</h2>
+    <section class="mb-6" data-testid="horas-centro-educativo">
+      <h2 class="cu-block-title mb-2">Reunión o acto en la escuela o el liceo: 8 horas pagas</h2>
+      <p class="text-body-1 mb-3">
+        Desde el {{ horasDesde }} madres, padres y responsables tienen hasta
+        <strong>{{ HORAS_CENTRO_EDUCATIVO.horasPorAnio }} horas pagas por año</strong>, con un
+        máximo de {{ HORAS_CENTRO_EDUCATIVO.horasPorJornada }} en un mismo día, para ir a las
+        actividades del centro educativo de sus hijos. Lo da la Ley 20.557, aparte de las licencias
+        de la tabla.
+      </p>
+      <ul class="sources">
+        <li v-for="item in HORAS_CENTRO_EDUCATIVO_REGLAS" :key="item.regla">
+          {{ item.regla }}
+          <span class="text-medium-emphasis">({{ item.norma }})</span>
+        </li>
+      </ul>
+    </section>
+
+    <h2 class="cu-block-title mb-2">Lo que vale para las licencias de la Ley 18.345</h2>
     <VList density="comfortable" bg-color="transparent" class="mb-6 rules">
       <VListItem v-for="regla in REGLAS_COMUNES" :key="regla.regla" class="px-0">
         <template #prepend>
@@ -165,6 +182,8 @@
 <script setup lang="ts">
 import {
   DUELO_POR_PARENTESCO,
+  HORAS_CENTRO_EDUCATIVO,
+  HORAS_CENTRO_EDUCATIVO_REGLAS,
   LICENCIAS_ESPECIALES,
   LICENCIAS_FAQ,
   LICENCIAS_SOURCES,
@@ -175,12 +194,15 @@ import type { FaqItem } from '~/utils/faqAnswers'
 
 const localePath = useLocalePath()
 
-const verifiedAt = new Date(`${LICENCIAS_VERIFIED_AT}T12:00:00Z`).toLocaleDateString('es-UY', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
+const fechaLarga = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('es-UY', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+const verifiedAt = fechaLarga(LICENCIAS_VERIFIED_AT)
+const horasDesde = fechaLarga(HORAS_CENTRO_EDUCATIVO.desde)
 
 const faq = LICENCIAS_FAQ as unknown as FaqItem[]
 

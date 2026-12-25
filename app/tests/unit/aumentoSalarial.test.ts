@@ -218,7 +218,7 @@ describe('la guía que se publica', () => {
     expect(guide.slug).toBe('aumento-salarial-uruguay')
     expect(guide.tag).toBe('TRABAJO')
     expect(guide.updatedAt).toBe(AUMSAL_VERIFIED_AT)
-    expect(AUMSAL_VERIFIED_AT).toBe('2026-12-17')
+    expect(AUMSAL_VERIFIED_AT).toBe('2026-12-25')
     expect(guide).toEqual(buildAumentoSalarialGuide(AUMSAL_2027))
   })
 
@@ -244,14 +244,14 @@ describe('la guía que se publica', () => {
     expect((guide.related ?? []).length).toBeLessThanOrEqual(5)
   })
 
-  it('el salario mínimo de 2027 anunciado el 16/12/2026 está en la guía, con «falta el decreto»', () => {
-    // Clarity (14–17/12/2026): «Todavía no se publicó. En…» era la celda más tocada de la página,
-    // con el anuncio oficial ya hecho (Presidencia, 16/12/2026).
+  it('el salario mínimo de 2027 cita el Decreto 333/026 y ya no dice que falta', () => {
+    // Se publicó en el Diario Oficial del 23/12/2026; la guía siguió dos días con «falta el decreto».
     expect(texto).toContain('$ 26.300')
     expect(texto).toContain('$ 27.150')
     expect(texto).toContain('3,6 %')
     expect(texto).toContain('3,2 %')
-    expect(texto).toMatch(/falta que se firme el decreto/)
+    expect(texto).toContain('Decreto 333/026')
+    expect(texto).not.toMatch(/falta que se firme el decreto|falta el decreto/)
     expect(texto).not.toMatch(/salario mínimo nacional de 2027 todavía no se publicó/)
     expect(texto).not.toContain('Todavía no se publicó. Hoy es')
   })

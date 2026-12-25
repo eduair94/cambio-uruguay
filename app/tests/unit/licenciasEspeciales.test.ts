@@ -7,6 +7,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   DUELO_POR_PARENTESCO,
+  HORAS_CENTRO_EDUCATIVO,
+  HORAS_CENTRO_EDUCATIVO_REGLAS,
   LICENCIAS_ESPECIALES,
   LICENCIAS_FAQ,
   LICENCIAS_SOURCES,
@@ -106,6 +108,34 @@ describe('las reglas comunes', () => {
 
   it('cada regla cita su artículo', () => {
     for (const r of REGLAS_COMUNES) expect(r.articulo).toBeGreaterThan(0)
+  })
+})
+
+describe('las horas para el centro educativo (Ley 20.557 y Decreto 332/026)', () => {
+  const texto = HORAS_CENTRO_EDUCATIVO_REGLAS.map(r => r.regla).join(' ')
+
+  it('son 8 por año y 4 por día, y las preguntas dicen lo mismo', () => {
+    expect(HORAS_CENTRO_EDUCATIVO).toMatchObject({ horasPorAnio: 8, horasPorJornada: 4 })
+    const faq = LICENCIAS_FAQ.find(f => /escuela/.test(f.question))!
+    expect(faq.answer).toMatch(/hasta 8 horas pagas por año, con un máximo de 4/)
+    expect(faq.answer).toMatch(/2 días hábiles/)
+    expect(faq.answer).toMatch(/5 días hábiles/)
+  })
+
+  it('el aviso y la constancia llevan los plazos del decreto, en días hábiles', () => {
+    expect(texto).toContain(
+      `${HORAS_CENTRO_EDUCATIVO.avisoDiasHabiles} días hábiles de anticipación`
+    )
+    expect(texto).toContain(
+      `${HORAS_CENTRO_EDUCATIVO.constanciaDiasHabiles} días hábiles siguientes`
+    )
+  })
+
+  it('cada regla cita su norma y las dos están entre las fuentes', () => {
+    for (const r of HORAS_CENTRO_EDUCATIVO_REGLAS) expect(r.norma).toMatch(/arts?\. \d/)
+    const urls = LICENCIAS_SOURCES.map(s => s.url)
+    expect(urls).toContain('https://www.impo.com.uy/bases/leyes/20557-2026')
+    expect(urls).toContain('https://www.impo.com.uy/bases/decretos/332-2026')
   })
 })
 

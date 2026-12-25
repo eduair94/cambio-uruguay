@@ -37,6 +37,9 @@ export const SUELDO_TABLA_VERIFIED_AT = '2026-11-20'
 export const SUELDO_TABLA_SMN = 25383
 export const SUELDO_TABLA_SMN_DECRETO = 'Decreto 319/025'
 export const SUELDO_TABLA_SMN_DESDE = '1.º de julio de 2026'
+/** El mínimo de 2027: Decreto 333/026, art. 1. Un test lo ata a `SMN_2027` de `lowWage.ts`. */
+export const SUELDO_TABLA_SMN_2027 = 26300
+export const SUELDO_TABLA_SMN_2027_DECRETO = 'Decreto 333/026'
 
 /**
  * Los nominales de la tabla principal: del salario mínimo a $ 250.000, los montos que la gente
@@ -274,7 +277,10 @@ export function sueldoLiquidoFaqExtra(anio: number): Array<{ q: string; a: strin
       a:
         `El salario mínimo nacional es ${pesos(SUELDO_TABLA_SMN)} nominales por mes desde el ` +
         `${SUELDO_TABLA_SMN_DESDE} (${SUELDO_TABLA_SMN_DECRETO}). Descontados el aporte ` +
-        `jubilatorio, FONASA y el FRL quedan ${pesosRedondo(smn.liquido)} en mano; no paga IRPF.`,
+        `jubilatorio, FONASA y el FRL quedan ${pesosRedondo(smn.liquido)} en mano; no paga IRPF. ` +
+        `Desde el 1.º de enero de 2027 el mínimo pasa a ${pesos(SUELDO_TABLA_SMN_2027)} ` +
+        `(${SUELDO_TABLA_SMN_2027_DECRETO}): con las tasas de ${anio} son ` +
+        `${pesosRedondo(at(SUELDO_TABLA_SMN_2027).liquido)} en mano.`,
     },
     {
       q: `¿Cuánto son ${pesos(60000)} nominales en mano?`,

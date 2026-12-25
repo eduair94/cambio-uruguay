@@ -11,7 +11,7 @@
 //     ajuste y los mínimos del 1/1/2027. Grupo 19 subgrupo residual: acta del 15/7/2026.
 //   - Grupo 9 subgrupo 01 (construcción): acta del 14/8/2026, ajustes cada 1.º de abril.
 //   - Funcionarios: Ley 20.446 art. 4 y Decreto 10/026 (el 4,5 % de 2026).
-//   - Salario mínimo: Decreto 319/025 (2026). El de 2027 todavía no existe.
+//   - Salario mínimo: Decreto 319/025 (2026) y, leído el 25/12/2026, Decreto 333/026 (2027).
 //   - IPC de noviembre de 2026 (INE, 3/12/2026).
 // NO se leyeron las actas de comercio (Grupo 10) ni de los grupos rurales: la guía no da cifras
 // de esos grupos y manda a la página del MTSS.
@@ -28,10 +28,10 @@ import {
 } from './aumentoJubilaciones'
 import { AJUSTE_PASIVIDADES_2026_PCT } from './bpsFigures2026'
 import { DOMESTIC_WORK_CATEGORIES } from './domesticWork'
-import { SMN_2026 } from './lowWage'
+import { SMN_2026, SMN_2027 } from './lowWage'
 
-/** Día en que se leyeron todas las fuentes de este archivo. */
-export const AUMSAL_VERIFIED_AT = '2026-12-17'
+/** Última lectura de lo que faltaba publicar (decretos en IMPO); las actas son del 7/12/2026. */
+export const AUMSAL_VERIFIED_AT = '2026-12-25'
 
 /** El año del aumento que contesta la guía; el título lo toma de acá. */
 export const AUMSAL_ANIO = 2027
@@ -252,22 +252,19 @@ export const SMN_2026_ENERO_PCT = 4.1
 export const SMN_2026_JULIO_PCT = 3.3
 
 /**
- * El salario mínimo nacional desde el 1/1/2027, en pesos por mes. El Gobierno lo anunció el
- * 16/12/2026 (Presidencia: 3,6 % en enero, a $ 26.300, y 3,2 % en julio, a $ 27.150); el decreto
- * todavía no se firmó (el de 2026 se anunció el 9/12/2025 y se promulgó el 26/12/2025). Mientras
- * la URL no sea de IMPO la prosa dice «anunciado, falta el decreto» (`aumSalSmnDecretado`).
- * CUANDO SALGA EL DECRETO: norma = «Decreto N/026», fecha de promulgación y URL de IMPO.
+ * El salario mínimo nacional de 2027: Decreto 333/026, promulgado el 16/12/2026 y publicado el
+ * 23/12/2026. Mientras la URL no es de IMPO la prosa dice «falta el decreto»
+ * (`aumSalSmnDecretado`).
  */
-export const SMN_2027_ENERO: number | null = 26300
+export const SMN_2027_ENERO: number | null = SMN_2027.enero
 /** Aumento de enero de 2027 sobre el mínimo vigente, en porcentaje. */
-export const SMN_2027_ENERO_PCT: number | null = 3.6
-export const SMN_2027_NORMA: string | null = 'Anuncio del Gobierno del 16/12/2026'
-export const SMN_2027_FECHA: string | null = '2026-12-16'
-export const SMN_2027_URL: string | null =
-  'https://www.gub.uy/presidencia/comunicacion/noticias/gobierno-definio-aumento-7-para-salario-minimo-nacional-2027'
+export const SMN_2027_ENERO_PCT: number | null = SMN_2027.eneroPct
+export const SMN_2027_NORMA: string | null = SMN_2027.decreto
+export const SMN_2027_FECHA: string | null = SMN_2027.promulgado
+export const SMN_2027_URL: string | null = SMN_2027.url
 /** El segundo tramo de 2027, desde el 1/7/2027, con su porcentaje sobre el de enero. */
-export const SMN_2027_JULIO: number | null = 27150
-export const SMN_2027_JULIO_PCT: number | null = 3.2
+export const SMN_2027_JULIO: number | null = SMN_2027.julio
+export const SMN_2027_JULIO_PCT: number | null = SMN_2027.julioPct
 
 // ---------------------------------------------------------------------------
 // Inflación (INE)

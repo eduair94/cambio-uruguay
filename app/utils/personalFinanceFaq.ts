@@ -412,6 +412,12 @@ export const PERSONAL_FAQ_SOURCES: Readonly<Record<string, PersonalFaqSource>> =
     url: 'https://www.gub.uy/ministerio-trabajo-seguridad-social/comunicacion/noticias/salario-minimo-nacional-24572-desde-1o-enero-2026',
     kind: 'fuente-oficial',
   },
+  'impo-smn-2027': {
+    label: 'Decreto 333/026, Salario Mínimo Nacional 2027',
+    authority: 'IMPO',
+    url: 'https://www.impo.com.uy/bases/decretos/333-2026',
+    kind: 'fuente-oficial',
+  },
   'mtss-aguinaldo': {
     label: 'Sueldo anual complementario o aguinaldo',
     authority: 'Ministerio de Trabajo y Seguridad Social',
@@ -1627,13 +1633,13 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     id: 'salario-minimo-2026',
     question: '¿Cuál es el Salario Mínimo Nacional vigente?',
     shortAnswer:
-      'Desde el 1.º de julio de 2026 es $ 25.383 mensuales, con equivalentes diario y horario oficiales.',
+      '$ 25.383 por mes hasta el 31 de diciembre de 2026 y $ 26.300 desde el 1.º de enero de 2027.',
     answer:
-      'El MTSS fijó $ 24.572 desde enero y un segundo ajuste a $ 25.383 desde julio de 2026. Es un piso nacional: los laudos del grupo y subgrupo de actividad pueden establecer mínimos superiores.',
+      'El Decreto 319/025 lo fijó en $ 25.383 desde julio de 2026, y el Decreto 333/026 en $ 26.300 desde el 1.º de enero de 2027 y en $ 27.150 desde el 1.º de julio de 2027. Es un piso nacional: los laudos del grupo y subgrupo de actividad pueden establecer mínimos superiores.',
     category: 'sueldo-trabajo',
-    sourceIds: ['mtss-smn'],
+    sourceIds: ['mtss-smn', 'impo-smn-2027'],
     basis: 'dato-oficial',
-    tags: ['salario mínimo', 'SMN', '2026', 'laudo'],
+    tags: ['salario mínimo', 'SMN', '2026', '2027', 'laudo'],
   }),
   faq({
     id: 'aguinaldo-calculo-fechas',
