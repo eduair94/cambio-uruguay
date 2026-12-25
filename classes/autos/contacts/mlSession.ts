@@ -14,7 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { launchChrome, sleep, type Browser, type Page } from "../../rentals/sources/social/chrome";
-import { proxyList, proxyUrlOf } from "../sources/proxy";
+import { rentedProxyUrl } from "../sources/proxy";
 import type { CarPhone } from "./phones";
 
 export const ML_CONTACTS_COOKIES =
@@ -166,8 +166,7 @@ export interface MlSession {
 
 /** Un Chrome nuevo con la sesión cargada, saliendo por el mismo proxy que usa el resto de autos. */
 export async function openMlSession(cookies: readonly SessionCookie[]): Promise<MlSession | null> {
-  const entry = proxyList()[0] || "";
-  const proxy = entry ? proxyUrlOf(entry, process.env.AUTOS_PROXY_AUTH) : process.env.AUTOS_PROXY_URL || "";
+  const proxy = rentedProxyUrl();
   // Chrome rechaza las credenciales dentro de `--proxy-server` (`ERR_NO_SUPPORTED_PROXIES`): van por
   // `page.authenticate` y el flag lleva sólo esquema y host.
   const flag = proxy ? `${new URL(proxy).protocol}//${new URL(proxy).host}` : null;
@@ -184,7 +183,7 @@ export async function openMlSession(cookies: readonly SessionCookie[]): Promise<
       }
     }
     await started.page.setCookie(...cookies);
-    return { browser: started.browser, page: started.page, proxy: entry || "proxy fijo" };
+    return { browser: started.browser, page: started.page, proxy: flag ?? "sin proxy" };
   } catch (error) {
     await started.browser.close().catch(() => undefined);
     throw error;

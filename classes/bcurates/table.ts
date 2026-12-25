@@ -104,6 +104,17 @@ export function inForce(table: BcuRateTable, today: string): BcuRateTable {
   return table.vigenteDesde <= today ? table : baselineTable();
 }
 
+/** Over the average of loans paid out of the salary: 20 % by payroll, 30 % by withholding (Ley 18.212). */
+const DISCOUNT_MARKUPS = [0.2, 0.3];
+
+/** Every maximum the table sets. A lender's page that lists only these is quoting the law, not its own rates. */
+export function legalCaps({ rows, discountRows = [] }: BcuRateTable): number[] {
+  return [
+    ...[...rows, ...discountRows].flatMap(({ tope, topeMora }) => [tope, topeMora]),
+    ...discountRows.flatMap(({ media }) => DISCOUNT_MARKUPS.map((markup) => media * (1 + markup))),
+  ];
+}
+
 /**
  * Plausibility bands per row key, in percent. These catch a table that is internally consistent
  * but wildly wrong (a decimal slip multiplies media, tope and mora together, so the arithmetic

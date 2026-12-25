@@ -48,6 +48,12 @@ export function proxyUrlOf(entry: string, auth: string | undefined): string {
 export const proxyList = (env: NodeJS.ProcessEnv = process.env): string[] =>
   String(env.AUTOS_PROXY_LIST || "").split(",").map(item => item.trim()).filter(Boolean);
 
+/** The first rented proxy (or the fixed one) as a URL, for a reader that needs only one; "" if there is none. */
+export function rentedProxyUrl(env: NodeJS.ProcessEnv = process.env): string {
+  const [entry] = proxyList(env);
+  return entry ? proxyUrlOf(entry, env.AUTOS_PROXY_AUTH) : env.AUTOS_PROXY_URL || "";
+}
+
 // The working proxy stays for the rest of the run: re-rolling per page would spend most of a
 // source's time on dead hosts (the shared pool) or waste our own rented ones.
 let sticky: Picked | null = null;

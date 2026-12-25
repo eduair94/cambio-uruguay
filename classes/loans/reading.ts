@@ -70,7 +70,8 @@ export function readingPrompt({ name, website, source }: Pick<LoanLender, "name"
 Una página que quizás sirva: ${source}
 
 - minPct y maxPct: la más baja y la más alta de las tasas anuales que publica para ese préstamo (suelen cambiar con el monto y el plazo). Los números tal como están escritos, sin convertir ni sumar el IVA. Si publica una sola, maxPct es null.
-- No valen: hipotecarios o vivienda, autos, préstamos verdes, tarjetas, refinanciación, pasivos, campañas con fecha (vuelta a clases, fiestas), líneas sólo para jubilados o empleados de una empresa, préstamos en dólares o UI, la tasa de mora, los topes del BCU ni las tasas mensuales.
+- No valen: hipotecarios o vivienda, autos, préstamos verdes, tarjetas, refinanciación, pasivos, campañas con fecha (vuelta a clases, fiestas), líneas sólo para jubilados o empleados de una empresa, préstamos en dólares o UI, la tasa de mora ni las tasas mensuales.
+- Tampoco valen los topes del BCU: un cuadro de «tasas máximas permitidas» o «topes de usura» dice lo que la ley permite, no lo que cobra. Si es lo único que hay, found es false.
 - product: "personal" si la página habla de ese préstamo; "otro" si es de otro producto.
 - annualEffective: true sólo si dice TEA o tasa efectiva anual.
 - plusVat: true si aclara que el IVA va aparte, false si aclara que está incluido, null si no lo dice.
@@ -123,15 +124,20 @@ function isOld(url: string, period: string | null, today: string): boolean {
   return !!uploaded && monthsSince(`${uploaded[1]}-${uploaded[2]}`, today) > MAX_AGE_MONTHS;
 }
 
+/** ¿Todas las cifras son topes del BCU? Varios sitios publican ese cuadro, redondeado o cortado a dos decimales. */
+export const areLegalCaps = ({ teaPct, teaMaxPct }: Pick<LenderRate, "teaPct" | "teaMaxPct">, caps: readonly number[]): boolean =>
+  [teaPct, teaMaxPct ?? teaPct].every(pct => caps.some(cap => Math.abs(cap - pct) < 0.0101));
+
 export type ReadPage = (url: string) => Promise<string | null>;
 
 /** La tasa, si se sostiene; si no, el motivo para no publicarla. */
-export async function checkReading(raw: RawReading, lender: Site, readPage: ReadPage, today: string): Promise<LenderRate | { problem: string }> {
+export async function checkReading(raw: RawReading, lender: Site, readPage: ReadPage, today: string, caps: readonly number[]): Promise<LenderRate | { problem: string }> {
   const { minPct, url } = raw;
   if (!raw.found || !url || minPct === null) return { problem: "no publica su tasa" };
   if (raw.product !== "personal" || OTHER_PRODUCT.test(url)) return { problem: `es de otro producto: ${url}` };
   const maxPct = raw.maxPct !== null && raw.maxPct !== minPct ? raw.maxPct : null;
   if (!plausible(minPct) || (maxPct !== null && (!plausible(maxPct) || maxPct < minPct))) return { problem: `cifras imposibles: ${minPct}–${raw.maxPct}` };
+  if (areLegalCaps({ teaPct: minPct, teaMaxPct: maxPct }, caps)) return { problem: `son los topes del BCU, no su tasa: ${url}` };
   if (!isOfficialFor(url, lender)) return { problem: `no es su sitio: ${url}` };
   const period = /^20\d{2}-(0[1-9]|1[0-2])$/.test(raw.period ?? "") ? raw.period : null;
   if (isOld(url, period, today)) return { problem: `es un documento viejo: ${period ?? url}` };

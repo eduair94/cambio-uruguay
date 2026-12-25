@@ -16,7 +16,7 @@ que tenga cupo de las tres. Una clave de API de pago no interviene.
 
 | Job | Qué pregunta | Qué se comprueba después |
 |---|---|---|
-| `currency-loans` | la tasa de cada prestamista | el código abre la página citada y busca cada cifra (`classes/loans/reading.ts`) |
+| `currency-loans` | la tasa de cada prestamista | el código abre la página citada, busca cada cifra y descarta los topes del BCU (`classes/loans/reading.ts`) |
 | `currency-loan-tiers` | condiciones de cada prestamista | dominio propio, página que contesta y bandas (`classes/loantiers/research.ts`) |
 | todo lo que use `askGrounded` | una búsqueda con fuentes | sólo cuentan las fuentes que Claude abrió o encontró |
 

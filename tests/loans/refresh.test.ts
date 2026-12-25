@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import axios from "axios";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LoanLender } from "../../classes/loans/catalog";
 import { LOAN_LENDERS } from "../../classes/loans/catalog";
 import type { RawReading } from "../../classes/loans/reading";
-import { dueLenders, refreshLoanRates, type RefreshDeps } from "../../classes/loans/refresh";
+import { dueLenders, readLenderPage, refreshLoanRates, type RefreshDeps } from "../../classes/loans/refresh";
 import { currentDoc, type LoanRatesDoc, type StoredRate } from "../../classes/loans/store";
 
 const NOW = new Date("2026-12-24T09:00:00Z");
@@ -28,6 +29,7 @@ describe("la lectura", () => {
     ask: async ({ website }) => raw(`${website}/prestamos`),
     readPage: async () => "TEA 40 %",
     save: vi.fn(async () => undefined),
+    caps: [55.893, 154.5505],
     now: () => NOW,
     log: () => undefined,
     ...over,
@@ -51,6 +53,19 @@ describe("la lectura", () => {
     expect(stored.tried.brou).toBe(NOW.toISOString());
   });
 
+  it("retira un tope guardado como tasa y lo vuelve a preguntar", async () => {
+    const wrong = { ...rate("brou", daysAgo(1)), teaPct: 55.89, teaMaxPct: 154.55 };
+    const entry = { date: "2026-12-23", teaPct: 55.89, teaMaxPct: 154.55, source: wrong.sourceUrl };
+    const earlier = { ...entry, date: "2026-12-16", teaPct: 70.63, teaMaxPct: 131.97 };
+    const stored = doc({ rates: { brou: wrong, itau: rate("itau", daysAgo(1)) }, history: { brou: [earlier, entry] }, tried: { brou: daysAgo(1), itau: daysAgo(1) } });
+    const ask = vi.fn(async () => null);
+    await refreshLoanRates(stored, deps({ ask }));
+    expect(Object.keys(stored.rates)).toEqual(["itau"]);
+    expect(stored.history.brou).toEqual([earlier]);
+    expect(ask).toHaveBeenCalledWith(expect.objectContaining({ id: "brou" }), "2026-12-24");
+    expect(ask).not.toHaveBeenCalledWith(expect.objectContaining({ id: "itau" }), expect.anything());
+  });
+
   it("si nadie contesta no se anota el intento: mañana se pregunta otra vez", async () => {
     const stored = doc();
     const run = deps({ ask: async () => null });
@@ -60,11 +75,43 @@ describe("la lectura", () => {
   });
 });
 
+describe("la página de un prestamista que no le contesta al servidor", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+  const page = { data: new TextEncoder().encode("<body>TEA 44 %</body>"), headers: {}, request: {} };
+
+  it("se pide otra vez por el proxy, y sólo si la lectura directa falló", async () => {
+    vi.stubEnv("AUTOS_PROXY_LIST", "1.2.3.4:8800");
+    const get = vi.spyOn(axios, "get").mockRejectedValueOnce(new Error("timeout")).mockResolvedValue(page);
+    expect(await readLenderPage("https://acac.com.uy/tasas", lender("acac"))).toContain("TEA 44 %");
+    expect(get.mock.calls.map(([, config]) => !!config?.httpsAgent)).toEqual([false, true]);
+    await readLenderPage("https://acac.com.uy/tasas", lender("acac"));
+    expect(get).toHaveBeenCalledTimes(3);
+  });
+
+  it("sin proxy configurado no hay segundo pedido", async () => {
+    vi.stubEnv("AUTOS_PROXY_LIST", "");
+    vi.stubEnv("AUTOS_PROXY_URL", "");
+    const get = vi.spyOn(axios, "get").mockRejectedValue(new Error("timeout"));
+    expect(await readLenderPage("https://acac.com.uy/tasas", lender("acac"))).toBeNull();
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("lo guardado antes de comprobar cada cifra", () => {
   it("se aparta y no se publica", () => {
     const old = { rates: { bbva: { teaPct: 28 } } } as never;
-    expect(currentDoc(old)).toMatchObject({ version: 2, rates: {}, unchecked: old });
+    expect(currentDoc(old)).toMatchObject({ version: 3, rates: {}, unchecked: old });
     const checked = doc({ rates: { anda: rate("anda", daysAgo(1)) } });
     expect(currentDoc(checked)).toBe(checked);
+  });
+
+  it("al cambiar los controles se conserva lo comprobado y se vuelve a preguntar por los que quedaron sin tasa", () => {
+    const rates = { anda: rate("anda", daysAgo(1)) };
+    const stored = doc({ version: 2, rates, tried: { anda: daysAgo(1), acac: daysAgo(1) } });
+    expect(currentDoc(stored)).toMatchObject({ version: 3, rates, tried: { anda: daysAgo(1) } });
+    expect(currentDoc(stored).tried).not.toHaveProperty("acac");
   });
 });

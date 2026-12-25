@@ -2,11 +2,12 @@
 //
 // La pregunta va a la OMEN 15 (classes/claude_work) y, si no está, al mismo plan por su servicio. Ninguna
 // de las dos es la garantía: eso es classes/loans/reading.ts, que abre la página y busca las cifras.
+import { rentedProxyUrl } from "../autos/sources/proxy";
 import { askGateway, lastJson } from "../claude_gateway";
 import { askWork } from "../claude_work/queue";
 import { readPageOf } from "../incubadoras/pages";
 import { LOAN_LENDERS, type LoanLender } from "./catalog";
-import { checkReading, isOfficialFor, READING_SCHEMA, readingPrompt, readingSystem, type RawReading } from "./reading";
+import { areLegalCaps, checkReading, isOfficialFor, READING_SCHEMA, readingPrompt, readingSystem, type RawReading } from "./reading";
 import type { LoanRatesDoc } from "./store";
 
 const DAY_MS = 86_400_000;
@@ -45,18 +46,43 @@ export interface RefreshDeps {
   ask: Ask;
   readPage: (url: string, lender: LoanLender) => Promise<string | null>;
   save: (doc: LoanRatesDoc) => Promise<void>;
+  /** Los topes de usura vigentes y los que ya se anunciaron. */
+  caps: readonly number[];
   now: () => Date;
   log: (line: string) => void;
 }
 
-/** Una redirección que sale del sitio del prestamista deja de ser su página. */
-export const readLenderPage: RefreshDeps["readPage"] = (url, lender) => readPageOf(url, final => isOfficialFor(final, lender));
+/**
+ * Una redirección que sale del sitio del prestamista deja de ser su página. República Microfinanzas y ACAC no le
+ * contestan al servidor: lo que no se lee directo se pide otra vez por el proxy.
+ */
+export const readLenderPage: RefreshDeps["readPage"] = async (url, lender) => {
+  const read = (proxy?: string) => readPageOf(url, final => isOfficialFor(final, lender), proxy);
+  const proxy = rentedProxyUrl();
+  return (await read()) ?? (proxy ? read(proxy) : null);
+};
+
+/** Saca lo que se guardó como tasa y era un tope del BCU, para volver a preguntarlo. */
+function dropLegalCaps({ rates, history, tried }: LoanRatesDoc, caps: readonly number[]): string[] {
+  const wrong = Object.keys(rates).filter(id => areLegalCaps(rates[id], caps));
+  for (const id of wrong) {
+    delete rates[id];
+    delete tried[id];
+    history[id] = (history[id] ?? []).filter(entry => !areLegalCaps(entry, caps));
+  }
+  return wrong;
+}
 
 /**
  * Lee a los que toca, de a uno, y guarda después de cada uno: una corrida cortada no pierde lo leído. Una
  * lectura que no se sostiene no borra la anterior, que queda con su fecha. Devuelve cuántas se guardaron.
  */
-export async function refreshLoanRates(doc: LoanRatesDoc, { ask, readPage, save, now, log }: RefreshDeps): Promise<{ due: number; answered: number; updated: number }> {
+export async function refreshLoanRates(doc: LoanRatesDoc, { ask, readPage, save, caps, now, log }: RefreshDeps): Promise<{ due: number; answered: number; updated: number }> {
+  const wrong = dropLegalCaps(doc, caps);
+  if (wrong.length) {
+    log(`eran topes del BCU, se retiran: ${wrong.join(", ")}`);
+    await save(doc);
+  }
   const due = dueLenders(doc, now());
   let [answered, updated] = [0, 0];
   for (const lender of due) {
@@ -68,7 +94,7 @@ export async function refreshLoanRates(doc: LoanRatesDoc, { ask, readPage, save,
       continue;
     }
     answered++;
-    const checked = await checkReading(raw, lender, url => readPage(url, lender), at.slice(0, 10));
+    const checked = await checkReading(raw, lender, url => readPage(url, lender), at.slice(0, 10), caps);
     doc.tried[lender.id] = at;
     doc.updatedAt = at;
     if ("problem" in checked) {

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { baselineTable, legalCaps } from "../../classes/bcurates/table";
 import { checkReading, isOfficialFor, writesPercent, type RawReading } from "../../classes/loans/reading";
 
 const ANDA = { website: "https://www.anda.com.uy" };
 const URL_OF = "https://www.anda.com.uy/prestamos/efectivo";
 const TODAY = "2026-12-24";
+const CAPS = legalCaps(baselineTable());
 const raw = (over: Partial<RawReading> = {}): RawReading => ({
   found: true,
   product: "personal",
@@ -22,7 +24,7 @@ const pages: Record<string, string> = {
   "https://www.anda.com.uy/simulador": "Tasa: 33,6 %",
   "https://www.anda.com.uy/resumen": "Tasa promedio: 28,0 %",
 };
-const check = (over?: Partial<RawReading>) => checkReading(raw(over), ANDA, async url => pages[url] ?? null, TODAY);
+const check = (over?: Partial<RawReading>) => checkReading(raw(over), ANDA, async url => pages[url] ?? null, TODAY, CAPS);
 
 describe("la tasa que se publica", () => {
   it("guarda el rango entero con su página", async () => {
@@ -43,6 +45,16 @@ describe("la tasa que se publica", () => {
     expect(await check({ minPct: 2.4, maxPct: null })).toHaveProperty("problem");
     expect(await check({ minPct: 31.4, maxPct: 25.6 })).toHaveProperty("problem");
     expect(await check({ found: false })).toEqual({ problem: "no publica su tasa" });
+  });
+
+  it("no publica los topes del BCU como si fueran su tasa", async () => {
+    const caps = async (minPct: number, maxPct: number | null) => check({ minPct, maxPct });
+    // Crédito de la Casa y ACAC, el 24/12/2026: el cuadro de la ley, a dos decimales.
+    expect(await caps(55.89, 154.55)).toEqual({ problem: `son los topes del BCU, no su tasa: ${URL_OF}` });
+    expect(await caps(25.64, 31.48)).toHaveProperty("problem", expect.stringContaining("topes"));
+    expect(await caps(154.55, null)).toHaveProperty("problem", expect.stringContaining("topes"));
+    // Una punta en el tope no alcanza: puede ser lo que cobra.
+    expect(await caps(25.6, 154.55)).not.toHaveProperty("problem", expect.stringContaining("topes"));
   });
 
   it("aclara otra cifra del mismo sitio sólo si está escrita y queda fuera del rango", async () => {
