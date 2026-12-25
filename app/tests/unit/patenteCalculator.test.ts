@@ -160,12 +160,23 @@ describe('la patente 2027', () => {
     expect(label('electrico-0km-2026')).toContain('en 2026')
   })
 
+  it('un año que no se entiende no muestra un importe', () => {
+    const page = readFileSync(
+      join(__dirname, '..', '..', 'pages', 'calculadora-de-patente-uruguay.vue'),
+      'utf8'
+    )
+    // Con «85» el panel daba $ 28.233 de un auto que paga la banda fija de $ 4.385.
+    expect(page).toContain('yearUnreadable.value ? null : outcome.value.result')
+  })
+
   it('la página no da por no publicado lo que trae el Texto Ordenado 2027', () => {
     const page = readFileSync(
       join(__dirname, '..', '..', 'pages', 'calculadora-de-patente-uruguay.vue'),
       'utf8'
     )
-    expect(page).not.toMatch(/dólar de 2027 todavía|no dice nada de los eléctricos usados/)
+    expect(page).not.toMatch(
+      /dólar de 2027 todavía|no dice nada de los eléctricos usados|al 30 de noviembre de 2026/
+    )
     expect(page).toContain('PATENTE_2027.orderedTextUrl')
     expect(PATENTE_2027.orderedTextUrl).toMatch(/^https:\/\/www\.gub\.uy\/congreso-intendentes\//)
   })
@@ -193,6 +204,18 @@ describe('las motos', () => {
     expect(moto(650, null)).toEqual({ result: null, miss: 'moto-arrastre' })
     expect(moto(650, 2024).result).toMatchObject({ rate: 0.045, withoutIva: false })
     expect(moto(500, 2025).result).toMatchObject({ rate: 0.045 })
+  })
+
+  // Art. 2.3 b) del Texto Ordenado 2027: «tributarán lo mismo que le correspondió en 2026».
+  it('la empadronada 0 km en 2026 sigue pagando 5 % sin IVA, no el 4,5 % de una usada', () => {
+    const { result } = calculatePatente({
+      kind: 'moto-usada',
+      valueUyu: 1_000_000,
+      modelYear: 2026,
+      displacement: 650,
+    })
+    expect(result).toMatchObject({ rate: 0.05, withoutIva: true })
+    expect(Math.round(result!.annualUyu)).toBe(40_984)
   })
 
   it('una 0 km desde 500 cc paga 5 % sin IVA', () => {

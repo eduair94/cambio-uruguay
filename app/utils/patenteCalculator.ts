@@ -22,7 +22,7 @@
 //
 // LAS MOTOS: sólo tienen alícuota las de 500 cc o más, y sólo las 0 km o las usadas empadronadas
 // en los dos últimos años. Todas las demás —o sea, casi todas las motos usadas del país— arrastran
-// el importe del año anterior ajustado por IPC: no hay fórmula que aplicar y `calculatePatente`
+// el importe del año anterior (en 2027, sin ajuste): no hay fórmula que aplicar y `calculatePatente`
 // devuelve null con el motivo, en vez de inventar un porcentaje.
 import { PATENTE_2026 } from './carAdvisorFigures'
 import type { FaqItem } from './faqAnswers'
@@ -235,7 +235,13 @@ export function patenteElectricNewRate2027(valueWithoutIvaUsd: number): number {
 export function calculatePatente(
   input: PatenteInput
 ): { result: PatenteResult; miss: null } | { result: null; miss: PatenteMiss } {
-  const rule = patenteKindRule(input.kind)
+  const rule = patenteKindRule(
+    // Art. 2.3 b) del texto 2027: una moto de 500 cc o más empadronada en 2024–2026 paga lo mismo
+    // que en 2026, y la que se empadronó 0 km en 2026 pagó 5 % sin IVA, no el 4,5 % de una usada.
+    input.kind === 'moto-usada' && (input.modelYear ?? 0) >= PATENTE_EXERCISE
+      ? 'moto-0km'
+      : input.kind
+  )
   const motoMiss = patenteMotoMiss(input.kind, input.displacement, input.modelYear)
   if (motoMiss) return { result: null, miss: motoMiss }
 
@@ -283,9 +289,9 @@ export function calculatePatente(
 
 export const PATENTE_MISS_TEXT: Record<PatenteMiss, string> = {
   'moto-menor':
-    'Las motos de menos de 500 cc no tienen una alícuota nacional: la de una 0 km la fija la intendencia donde se empadrona, y la de una usada es el importe del año anterior ajustado por IPC. No hay fórmula que aplicar: el monto se consulta con la matrícula.',
+    'Las motos de menos de 500 cc no tienen una alícuota nacional: la de una 0 km la fija la intendencia donde se empadrona, y la de una usada arrastra el importe del año anterior (en 2027, el mismo de 2026). No hay fórmula que aplicar: el monto se consulta con la matrícula.',
   'moto-arrastre':
-    'Una moto usada de 500 cc o más sólo paga por alícuota si se empadronó en los dos últimos años. Las anteriores arrastran el importe del año pasado ajustado por IPC: el monto se consulta con la matrícula.',
+    'Una moto usada de 500 cc o más sólo paga por alícuota si se empadronó en los dos últimos años. Las anteriores arrastran el importe del año pasado, que en 2027 es el mismo de 2026: el monto se consulta con la matrícula.',
   'moto-sin-cilindrada':
     'Sin la cilindrada no se puede saber si la moto paga por alícuota (desde 500 cc) o arrastra su importe (hasta 499 cc).',
   'sin-valor': 'Falta el valor del vehículo.',
@@ -398,6 +404,6 @@ export const PATENTE_CALCULATOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-moto',
     question: '¿Cuánto paga de patente una moto?',
     answer:
-      'Desde 500 cc, una moto 0 km paga 5 % de su valor de mercado sin IVA y una usada empadronada en los dos últimos años, 4,5 %. Hasta 499 cc no hay una fórmula nacional: la de una 0 km la fija la intendencia donde se empadrona y la de una usada es el importe del año anterior ajustado por IPC. Para esas motos el monto se consulta con la matrícula.',
+      'Desde 500 cc, una moto 0 km paga 5 % de su valor de mercado sin IVA y una usada empadronada en 2024 o 2025, 4,5 %. Las que ya estaban empadronadas pagan en 2027 lo mismo que en 2026. Hasta 499 cc no hay una fórmula nacional: la de una 0 km la fija la intendencia donde se empadrona y la de una usada arrastra el importe del año anterior. Para esas motos el monto se consulta con la matrícula.',
   },
 ])

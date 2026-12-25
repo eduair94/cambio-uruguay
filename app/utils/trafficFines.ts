@@ -383,7 +383,7 @@ export const PATENTE_RATES: readonly PatenteRate[] = Object.freeze([
  * que tributan por alícuota de las que arrastran su importe histórico.
  */
 export const MOTO_CILINDRADA_RULE =
-  'No existe una escala nacional que diga cuánto paga una moto según sus centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc: desde 500 cc la moto tributa por alícuota sobre el valor de mercado (5% si es 0 km, 4,5% si es usada empadronada en 2024 o 2025), y hasta 499 cc el monto de la 0 km lo determina la intendencia del primer empadronamiento y después arrastra, ajustándose por IPC. O sea: para las motos de hasta 499 cc el importe no sale de ninguna fórmula publicada, sale de la consulta por matrícula. No publicamos qué proporción del parque son porque no encontramos esa estadística en fuente oficial.'
+  'No existe una escala nacional que diga cuánto paga una moto según sus centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc: desde 500 cc la moto tributa por alícuota sobre el valor de mercado (5% si es 0 km, 4,5% si es usada empadronada en 2024 o 2025), y hasta 499 cc el monto de la 0 km lo determina la intendencia del primer empadronamiento y después arrastra de un año a otro (en 2027 se paga lo mismo que en 2026). O sea: para las motos de hasta 499 cc el importe no sale de ninguna fórmula publicada, sale de la consulta por matrícula. No publicamos qué proporción del parque son porque no encontramos esa estadística en fuente oficial.'
 
 export interface PatenteBand {
   years: string
@@ -798,7 +798,7 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
     question: '¿Cuánto paga de patente una moto según la cilindrada?',
     short: 'No hay escala nacional por cc: la única línea de corte es 500 cc.',
     answer:
-      'No existe una escala nacional que asigne un importe por centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc. Desde 500 cc la moto tributa por alícuota sobre el valor de mercado: 5% menos IVA si es 0 km y 4,5% si es usada empadronada en 2024 o 2025. Hasta 499 cc, el monto de la 0 km lo determina la intendencia del primer empadronamiento, y de ahí en más arrastra su importe ajustado por IPC, igual que las usadas de 500 cc o más empadronadas hasta 2023. O sea: si tu moto es de hasta 499 cc, el número no sale de ninguna fórmula publicada, sale de consultar la matrícula. No decimos qué proporción del parque son las de menos de 500 cc porque no encontramos esa estadística en fuente oficial.',
+      'No existe una escala nacional que asigne un importe por centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc. Desde 500 cc la moto tributa por alícuota sobre el valor de mercado: 5% menos IVA si es 0 km y 4,5% si es usada empadronada en 2024 o 2025. Hasta 499 cc, el monto de la 0 km lo determina la intendencia del primer empadronamiento, y de ahí en más arrastra su importe de un año a otro (en 2027, el mismo de 2026), igual que las usadas de 500 cc o más empadronadas hasta 2023. O sea: si tu moto es de hasta 499 cc, el número no sale de ninguna fórmula publicada, sale de consultar la matrícula. No decimos qué proporción del parque son las de menos de 500 cc porque no encontramos esa estadística en fuente oficial.',
   },
   {
     question: '¿Conviene pagar la patente de una o en cuotas?',
@@ -883,6 +883,6 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
     question: '¿Cuánto debe mi moto?',
     short: 'Depende de la cilindrada: 5% o 4,5% desde 500 cc; por debajo, lo fija la intendencia.',
     answer:
-      'Si tu moto es de 500 cc o más, paga alícuota sobre el valor de mercado: 5% menos IVA si es 0 km y 4,5% si es usada empadronada en 2024 o 2025. Si es de hasta 499 cc, no hay porcentaje nacional: el monto de la 0 km lo fija la intendencia del primer empadronamiento, y de ahí en más arrastra ese importe ajustado por IPC. En los dos casos, el número exacto de tu moto —y si tenés algo pendiente— sale de la consulta oficial por matrícula y padrón, no de una cuenta que puedas hacer vos.',
+      'Si tu moto es de 500 cc o más, paga alícuota sobre el valor de mercado: 5% menos IVA si es 0 km y 4,5% si es usada empadronada en 2024 o 2025. Si es de hasta 499 cc, no hay porcentaje nacional: el monto de la 0 km lo fija la intendencia del primer empadronamiento, y de ahí en más arrastra ese importe de un año a otro. En los dos casos, el número exacto de tu moto —y si tenés algo pendiente— sale de la consulta oficial por matrícula y padrón, no de una cuenta que puedas hacer vos.',
   },
 ])
