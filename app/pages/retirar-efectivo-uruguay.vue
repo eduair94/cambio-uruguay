@@ -127,6 +127,13 @@
             <p class="text-caption text-grey-lighten-1 mb-0">{{ row.note }}</p>
           </div>
         </div>
+        <!-- La fila dice cuántos puntos hay y la gente la toca para verlos (Clarity, 23/12/2026). -->
+        <NuxtLink
+          :to="{ path: localePath('/mapa'), query: { cash: '1' } }"
+          class="cu-link d-inline-block text-body-2 mt-3"
+        >
+          {{ c.ui.mapButton }}
+        </NuxtLink>
       </VCard>
 
       <!-- Tourist-zone directory (after the DCC section, before casas de cambio) -->
