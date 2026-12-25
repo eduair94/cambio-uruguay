@@ -217,7 +217,7 @@ export const RATE_HISTORY_FAQS: readonly FaqItem[] = [
     id: 'tope',
     question: '¿El tope de usura es lo que me van a cobrar?',
     answer:
-      'No. Es el máximo que permite la ley: la tasa media que calcula el Banco Central más un 55 %. Si la cuota se retiene del sueldo o de la jubilación, el máximo es menor: la media más un 30 %, o un 20 % en un Crédito de Nómina. Lo que cobra cada entidad suele estar por debajo, aunque algunas financieras quedan muy cerca.',
+      'No. Es el máximo que permite la ley: la tasa media que calcula el Banco Central más un 55 %. Si la cuota se retiene del sueldo o de la jubilación, el máximo es menor: parte de la media de esos préstamos, que es mucho más baja, y le suma un 30 %, o un 20 % en un Crédito de Nómina. Lo que cobra cada entidad suele estar por debajo, aunque algunas financieras quedan muy cerca.',
   },
   {
     id: 'por-que-cambia',
