@@ -1,6 +1,6 @@
 // Daily self-updating source of truth for Uruguay's key national figures (salario mínimo, BPC,
 // boleto STM, inflación anual) used across /salud-financiera and /indicadores. Same guardrailed
-// Gemini-grounded pattern as classes/costs/refresh.ts and classes/debt/refresh.ts: one grounded
+// Gemini-grounded pattern as classes/costs/refresh.ts: one grounded
 // call, validate every value against applyFigureBands, keep the baseline on anything that fails.
 //
 // Moved out of the Nuxt app (server/utils/uyFiguresLive.ts). The DRIFT WATCHDOG did NOT move —

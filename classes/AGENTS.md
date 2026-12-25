@@ -4,7 +4,7 @@ Root Express backend: ~52 casa-de-cambio scrapers + self-updating data subsystem
 ## Run / build / test (from repo root, NOT here)
 - `npm run dev` → `ts-node index.ts` (Express API; wires cambioInfo, aduana, banks, costs, figures, debt, loans, temas).
 - `npm run build` → `tsc -p tsconfig.production.json`. `npm test` → `vitest run` (`tests/`).
-- Cron entrypoints are root-level `sync_*.ts` / `import_*.ts`, each its OWN pm2 process: `sync.ts` (casas), `sync_aduana(.ts|_daily.ts)`, `sync_banks_news`, `sync_costs`, `sync_debt_relief`, `sync_figures`, `sync_loans`, `sync_predictions`, `sync_explain`, `sync_temas_analysis`. See `package.json` scripts for the ts-node command per job; dev one-offs are in `scripts/oneoff/*`.
+- Cron entrypoints are root-level `sync_*.ts` / `import_*.ts`, each its OWN pm2 process: `sync.ts` (casas), `sync_aduana(.ts|_daily.ts)`, `sync_banks_news`, `sync_costs`, `sync_figures`, `sync_loans`, `sync_predictions`, `sync_explain`, `sync_temas_analysis`. See `package.json` scripts for the ts-node command per job; dev one-offs are in `scripts/oneoff/*`.
 - Validate scrapers: `scripts/oneoff/validate_cambios.ts` (its `main()` is the canonical connect+withTimeout idiom).
 
 ## Two Mongo connections — never confuse them

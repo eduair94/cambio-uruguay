@@ -21,8 +21,7 @@ import { emptyLiveFinancing } from "./classes/financing/refresh";
 import { loadFinancing } from "./classes/financing/store";
 import { emptyTemasAnalysis } from "./classes/temas-analysis/refresh";
 import { loadTemasAnalysis } from "./classes/temas-analysis/store";
-import { baselineDebtRelief } from "./classes/debt/refresh";
-import { loadDebtRelief } from "./classes/debt/store";
+import { debtReliefOf } from "./classes/debt/caps";
 import { baselineTable as baselineBcuRates } from "./classes/bcurates/table";
 import { loadBcuRates } from "./classes/bcurates/store";
 import { BASELINE_FIGURES } from "./classes/figures/bands";
@@ -3273,14 +3272,13 @@ const main = async () => {
    *     description: |
    *       Datos que alimentan /saldar-deudas-uruguay: los topes de usura que publica el Banco
    *       Central del Uruguay (Ley 18.212) para crédito al consumo, con y sin autorización de
-   *       descuento, tramo menor a 10.000 UI — vía una búsqueda con grounding (Gemini + Google
-   *       Search). Se sincroniza una vez por mes (pm2 `currency-debt-relief`, día 1).
+   *       descuento, tramo menor a 10.000 UI y hasta 366 días. Salen de la misma tabla oficial que
+   *       `/bcu-rates`, leída a diario del PDF del BCU (pm2 `currency-bcu-rates`).
    *
    *       Devuelve SOLO los topes (`usuryCaps`, índice 0 = con descuento, 1 = sin) — `refiRates` y
-   *       `period` son contenido estático de la página y no viven acá. Cada valor debe caer dentro
-   *       de una banda de plausibilidad para ser aceptado; si nada pasa la banda se sirve el
-   *       último baseline verificado. `asOf: null` significa que todavía no se generó ningún dato
-   *       en vivo.
+   *       `period` son contenido estático de la página y no viven acá. `periodo` es el trimestre de
+   *       las tasas medias y `vigenteDesde` el día desde el que rigen los topes. `nota` aclara qué
+   *       créditos tienen un tope más bajo que el de la fila con descuento.
    *     responses:
    *       200:
    *         description: Topes de usura vigentes
@@ -3298,6 +3296,9 @@ const main = async () => {
    *                       tasaMedia: { type: number }
    *                       topeTasa: { type: number }
    *                       topeMora: { type: number }
+   *                 nota: { type: string }
+   *                 periodo: { type: string, example: "agosto–octubre de 2026" }
+   *                 vigenteDesde: { type: string, example: "2026-12-01" }
    *                 asOf: { type: string, nullable: true }
    *                 updated:
    *                   type: array
@@ -3311,7 +3312,7 @@ const main = async () => {
    *                       url: { type: string }
    */
   server.getJson("debt-relief", async (req: Request): Promise<any> => {
-    return await redisCache.getOrSet("debt-relief", async () => (await loadDebtRelief()) ?? baselineDebtRelief(), 1800);
+    return await redisCache.getOrSet("debt-relief-v2", async () => debtReliefOf(await loadBcuRates()), 1800);
   });
 
   /**
@@ -3326,6 +3327,8 @@ const main = async () => {
    *       Familias > Consumo > SIN autorización de descuento, capital menor a 2:000.000 UI.
    *       Cuatro filas en pesos, por tramo de 10.000 UI y por plazo. Sin filas en dólares: la
    *       tabla del BCU no publica tasa de consumo en dólares con ese corte (desde 2026-12-14).
+   *       `discountRows` trae las mismas cuatro filas CON autorización de descuento, y `upcoming`,
+   *       la tabla siguiente cuando el BCU ya la publicó y todavía no rige.
    *
    *       Cada fila trae la tasa media publicada y los dos topes. Los topes se validan contra
    *       la aritmética de la Ley 18.212 (media x 1,55 y x 1,80) antes de almacenarse, así que

@@ -1,6 +1,6 @@
 // The BCU "Tasas medias de interés" table (Ley 18.212), for
 // /adelanto-de-efectivo-tarjeta-de-credito — which needs the full consumer grid, not just the
-// two rows classes/debt/bands.ts keeps for /saldar-deudas-uruguay.
+// two rows classes/debt/caps.ts takes for GET /debt-relief.
 //
 // WHY THIS EXISTS AT ALL: the BCU republishes this table EVERY MONTH on a rolling three-month
 // window (comunicado 2026/100 of 21/05 carried FEB–ABR effective 1 June; the table live on
@@ -53,7 +53,12 @@ export interface BcuRateTable {
   periodo: string;
   /** ISO date the table takes effect, e.g. "2026-08-01". */
   vigenteDesde: string;
+  /** Consumo SIN autorización de descuento. */
   rows: BcuRateRow[];
+  /** Consumo CON autorización de descuento (the instalment comes out of the salary). Absent in a table stored before 2026-12-24. */
+  discountRows?: BcuRateRow[];
+  /** The next table, already published by the BCU but not in force yet. */
+  upcoming?: BcuRateTable;
   /** ISO timestamp of the last successful refresh; null when serving the pure baseline. */
   asOf: string | null;
   sources: Array<{ label: string; url: string }>;
@@ -62,29 +67,41 @@ export interface BcuRateTable {
 export const BCU_TABLE_URL = "https://www.bcu.gub.uy/Servicios-Financieros-SSF/Tasas-Medias/tasas-medias-interes.pdf";
 
 /**
- * Verified snapshot: BCU "Tasas medias de interés", período ABRIL–JUNIO de 2026, "Tasas efectivas
- * anuales vigentes a partir del 1º de agosto de 2026". Transcribed from the PDF on 2026-08-18 and
- * re-checked against the live document on 2026-08-19. Column: Familias › Consumo › SIN
- * autorización de descuento (a credit card is not deducted from your salary).
- *
- * Cross-check: 84,47 × 1,55 = 130,9285 and 84,47 × 1,80 = 152,046 — both match the PDF exactly,
- * which is what proves the column mapping was read correctly.
+ * The last table a person read, for when the job has none in force: August–October 2026, "vigentes a
+ * partir del 1º de diciembre de 2026", from Comunicación 2026/230. The BCU overwrites the monthly PDF
+ * but keeps every comunicado (bcu.gub.uy/Comunicados/seggco26230.pdf), so an old table can be re-read.
  */
 export const BASELINE_TABLE: BcuRateTable = {
-  periodo: "abril–junio de 2026",
-  vigenteDesde: "2026-08-01",
+  periodo: "agosto–octubre de 2026",
+  vigenteDesde: "2026-12-01",
   asOf: null,
-  sources: [{ label: "BCU — Tasas medias de interés", url: BCU_TABLE_URL }],
+  sources: [{ label: "BCU — Comunicación 2026/230", url: "https://www.bcu.gub.uy/Comunicados/seggco26230.pdf" }],
   rows: [
-    { bracket: "menor10kUI", cortoPlazo: true, currency: "UYU", media: 84.47, tope: 130.9285, topeMora: 152.046 },
-    { bracket: "menor10kUI", cortoPlazo: false, currency: "UYU", media: 82.36, tope: 127.658, topeMora: 148.248 },
-    { bracket: "mayor10kUI", cortoPlazo: true, currency: "UYU", media: 41.02, tope: 63.581, topeMora: 73.836 },
-    { bracket: "mayor10kUI", cortoPlazo: false, currency: "UYU", media: 57.32, tope: 88.846, topeMora: 103.176 },
+    { bracket: "menor10kUI", cortoPlazo: true, currency: "UYU", media: 99.71, tope: 154.5505, topeMora: 179.478 },
+    { bracket: "menor10kUI", cortoPlazo: false, currency: "UYU", media: 93.69, tope: 145.2195, topeMora: 168.642 },
+    { bracket: "mayor10kUI", cortoPlazo: true, currency: "UYU", media: 36.06, tope: 55.893, topeMora: 64.908 },
+    { bracket: "mayor10kUI", cortoPlazo: false, currency: "UYU", media: 56.01, tope: 86.8155, topeMora: 100.818 },
+  ],
+  discountRows: [
+    { bracket: "menor10kUI", cortoPlazo: true, currency: "UYU", media: 19.73, tope: 30.5815, topeMora: 35.514 },
+    { bracket: "menor10kUI", cortoPlazo: false, currency: "UYU", media: 24.22, tope: 37.541, topeMora: 43.596 },
+    { bracket: "mayor10kUI", cortoPlazo: true, currency: "UYU", media: 20.43, tope: 31.6665, topeMora: 36.774 },
+    { bracket: "mayor10kUI", cortoPlazo: false, currency: "UYU", media: 23.24, tope: 36.022, topeMora: 41.832 },
   ],
 };
 
 export function baselineTable(): BcuRateTable {
-  return { ...BASELINE_TABLE, rows: BASELINE_TABLE.rows.map((r) => ({ ...r })) };
+  return structuredClone(BASELINE_TABLE);
+}
+
+/**
+ * The table in force on `today` (YYYY-MM-DD, Uruguay). The BCU publishes each one days before it takes
+ * effect, and showing it early tells people a cap that does not apply yet: a stored table whose day has not
+ * come (the only one kept until 2026-12-24) gives way to the built-in one.
+ */
+export function inForce(table: BcuRateTable, today: string): BcuRateTable {
+  if (table.upcoming && table.upcoming.vigenteDesde <= today) return table.upcoming;
+  return table.vigenteDesde <= today ? table : baselineTable();
 }
 
 /**
@@ -99,6 +116,8 @@ export const MEDIA_BANDS: Record<string, readonly [number, number]> = {
   "UYU|mayor10kUI|corto": [15, 90],
   "UYU|mayor10kUI|largo": [15, 90],
 };
+/** A loan paid out of the salary is a different market: a fifth of the rate without that guarantee. */
+const DISCOUNT_BAND: readonly [number, number] = [8, 60];
 
 export function rowKey(r: Pick<BcuRateRow, "currency" | "bracket" | "cortoPlazo">): string {
   return `${r.currency}|${r.bracket}|${r.cortoPlazo ? "corto" : "largo"}`;
@@ -132,10 +151,17 @@ export function validateTable(candidate: unknown): ValidationResult {
     problems.push("vigenteDesde is not an ISO date");
   }
 
+  problems.push(...rowProblems(t.rows, (key) => MEDIA_BANDS[key]!));
+  if (t.discountRows) problems.push(...rowProblems(t.discountRows, () => DISCOUNT_BAND).map((problem) => `con descuento: ${problem}`));
+  return { ok: problems.length === 0, problems };
+}
+
+function rowProblems(rows: readonly BcuRateRow[], bandOf: (key: string) => readonly [number, number]): string[] {
+  const problems: string[] = [];
   const expected = new Set(BASELINE_TABLE.rows.map(rowKey));
   const seen = new Set<string>();
 
-  for (const row of t.rows as BcuRateRow[]) {
+  for (const row of rows) {
     const key = rowKey(row);
     if (!expected.has(key)) {
       problems.push(`unexpected row ${key}`);
@@ -153,8 +179,8 @@ export function validateTable(candidate: unknown): ValidationResult {
       continue;
     }
 
-    const band = MEDIA_BANDS[key];
-    if (band && (row.media < band[0] || row.media > band[1])) {
+    const band = bandOf(key);
+    if (row.media < band[0] || row.media > band[1]) {
       problems.push(`${key}: media ${row.media} outside band ${band[0]}–${band[1]}`);
     }
     if (!close(row.tope, row.media * (1 + MARKUP_TASA))) {
@@ -167,7 +193,7 @@ export function validateTable(candidate: unknown): ValidationResult {
 
   for (const key of expected) if (!seen.has(key)) problems.push(`missing row ${key}`);
 
-  return { ok: problems.length === 0, problems };
+  return problems;
 }
 
 /**

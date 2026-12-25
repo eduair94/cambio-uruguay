@@ -10,11 +10,11 @@
 //
 // The layout is stable because the BCU regenerates it from the same template every month. Rather
 // than trusting fixed offsets, the parse anchors on the document's own headings and on the fact
-// that the two "sin autorización de descuento" consumer columns are the LAST two figures on the
+// that the four consumer columns (with and without payroll deduction) are the LAST four figures on the
 // moneda-nacional rows. Anything that does not line up returns null and the caller keeps the
 // table it already had.
 
-import { capsFromMedia, type BcuRateRow, type BcuRateTable, BCU_TABLE_URL } from "./table";
+import { type BcuRateRow, type BcuRateTable, BCU_TABLE_URL } from "./table";
 
 const MONTHS: Record<string, string> = {
   enero: "01",
@@ -68,20 +68,16 @@ function section(text: string, from: RegExp, to: RegExp | null): string {
 }
 
 /**
- * The two consumer figures on a moneda-nacional row.
+ * The four consumer figures on a moneda-nacional row.
  *
  * The row runs Grandes | Medianas | Pequeñas | micro <500k | micro ≥500k | consumo CON descuento
  * <10k | CON descuento ≥10k | SIN descuento <10k | SIN descuento ≥10k, and vivienda moves to the
- * reajustable row — so the two we want are the last two on the line. Requiring at least eight
+ * reajustable row — so the four we want are the last four on the line. Requiring at least eight
  * figures is what stops a truncated or re-flowed row from being read as a valid one.
  */
-function sinDescuentoPair(line: string): [number, number] | null {
+function consumerFigures(line: string): number[] | null {
   const nums = percentsOn(line);
-  if (nums.length < 8) return null;
-  const a = nums[nums.length - 2];
-  const b = nums[nums.length - 1];
-  if (typeof a !== "number" || typeof b !== "number") return null;
-  return [a, b];
+  return nums.length < 8 ? null : nums.slice(-4);
 }
 
 /** First line inside `block` that starts with the given row marker and carries figures. */
@@ -131,15 +127,15 @@ export function parseBcuText(text: string): ParseResult {
   }
 
   // Moneda nacional no reajustable: the "días" line is "hasta 366 días", "más" is "367 o más".
-  const pick = (block: string, marker: RegExp, label: string): [number, number] | null => {
+  const pick = (block: string, marker: RegExp, label: string): number[] | null => {
     const line = rowLine(block, marker);
     if (!line) {
       problems.push(`no se encontró la fila ${label}`);
       return null;
     }
-    const pair = sinDescuentoPair(line);
-    if (!pair) problems.push(`la fila ${label} no trae suficientes columnas`);
-    return pair;
+    const figures = consumerFigures(line);
+    if (!figures) problems.push(`la fila ${label} no trae suficientes columnas`);
+    return figures;
   };
 
   const tasaCorto = pick(topeTasa, /^días\b/i, "tope tasa · hasta 366 días");
@@ -155,40 +151,21 @@ export function parseBcuText(text: string): ParseResult {
   const mediaLargo = pick(medias, /^más\b/i, "tasas medias · 367 días o más");
   if (!mediaCorto || !mediaLargo) return { table: null, problems };
 
-  const rows: BcuRateRow[] = [
-    {
-      currency: "UYU",
-      bracket: "menor10kUI",
-      cortoPlazo: true,
-      media: mediaCorto[0],
-      tope: tasaCorto[0],
-      topeMora: moraCorto[0],
-    },
-    {
-      currency: "UYU",
-      bracket: "mayor10kUI",
-      cortoPlazo: true,
-      media: mediaCorto[1],
-      tope: tasaCorto[1],
-      topeMora: moraCorto[1],
-    },
-    {
-      currency: "UYU",
-      bracket: "menor10kUI",
-      cortoPlazo: false,
-      media: mediaLargo[0],
-      tope: tasaLargo[0],
-      topeMora: moraLargo[0],
-    },
-    {
-      currency: "UYU",
-      bracket: "mayor10kUI",
-      cortoPlazo: false,
-      media: mediaLargo[1],
-      tope: tasaLargo[1],
-      topeMora: moraLargo[1],
-    },
-  ];
+  /** Two consecutive columns (< 10.000 UI and the rest) of the short and the long row. */
+  const rowsFrom = (column: number): BcuRateRow[] =>
+    [
+      { cortoPlazo: true, media: mediaCorto, tope: tasaCorto, topeMora: moraCorto },
+      { cortoPlazo: false, media: mediaLargo, tope: tasaLargo, topeMora: moraLargo },
+    ].flatMap(({ cortoPlazo, media, tope, topeMora }) =>
+      (["menor10kUI", "mayor10kUI"] as const).map((bracket, i) => ({
+        currency: "UYU" as const,
+        bracket,
+        cortoPlazo,
+        media: media[column + i]!,
+        tope: tope[column + i]!,
+        topeMora: topeMora[column + i]!,
+      }))
+    );
 
   // No dollar rows. Identifying them from the document is not safely possible (different column
   // count, and the Ley 18.212 arithmetic proves a cell is valid, never WHICH cell it is), and the
@@ -200,7 +177,8 @@ export function parseBcuText(text: string): ParseResult {
     table: {
       periodo,
       vigenteDesde,
-      rows,
+      rows: rowsFrom(2),
+      discountRows: rowsFrom(0),
       asOf: null,
       sources: [{ label: "BCU — Tasas medias de interés", url: BCU_TABLE_URL }],
     },

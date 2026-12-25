@@ -23,6 +23,8 @@ describe('applyDebtReliefOverrides', () => {
     const liveCaps = DEBT_RELIEF_BASELINE.usuryCaps.map(c => ({ ...c, topeTasa: 33.5 }))
     const out = applyDebtReliefOverrides({
       usuryCaps: liveCaps,
+      periodo: 'abril–junio de 2026',
+      vigenteDesde: '2026-08-01',
       asOf: '2026-07-13T00:00:00.000Z',
       updated: ['topeConDescuento'],
       sources: [{ label: 'BCU', url: 'https://bcu.gub.uy' }],
@@ -33,15 +35,27 @@ describe('applyDebtReliefOverrides', () => {
     expect(out.sources).toEqual([{ label: 'BCU', url: 'https://bcu.gub.uy' }])
   })
 
-  it('keeps period and refiRates from the baseline even when live has caps (static page content)', () => {
+  it('labels the live caps with their own quarter, never the baseline one', () => {
     const out = applyDebtReliefOverrides({
       usuryCaps: DEBT_RELIEF_BASELINE.usuryCaps,
+      periodo: 'agosto–octubre de 2026',
+      vigenteDesde: '2026-12-01',
       asOf: '2026-07-13T00:00:00.000Z',
       updated: ['topeConDescuento'],
       sources: [],
     })
-    expect(out.period).toBe(DEBT_RELIEF_BASELINE.period)
+    expect(out.period).toBe('agosto–octubre de 2026 (topes vigentes desde el 1/12/2026)')
     expect(out.refiRates).toEqual(DEBT_RELIEF_BASELINE.refiRates)
+  })
+
+  it('keeps the baseline when the live caps do not say their quarter', () => {
+    const out = applyDebtReliefOverrides({
+      usuryCaps: DEBT_RELIEF_BASELINE.usuryCaps.map(c => ({ ...c, topeTasa: 1 })),
+      asOf: '2026-12-01T00:00:00.000Z',
+      updated: ['topeConDescuento'],
+      sources: [],
+    })
+    expect(out).toEqual(baselineDebtRelief())
   })
 
   it('never mutates the shared DEBT_RELIEF_BASELINE singleton', () => {

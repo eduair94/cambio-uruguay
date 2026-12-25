@@ -35,7 +35,9 @@ try {
   $hash = (Get-FileHash $package -Algorithm SHA256).Hash
   $modules = Join-Path $PSScriptRoot 'node_modules'
   if (-not (Test-Path $modules) -or -not (Test-Path $stamp) -or (Get-Content $stamp -TotalCount 1).Trim() -ne $hash) {
-    & npm install --prefix $PSScriptRoot --omit=dev --no-audit --no-fund --no-package-lock 2>&1 | Out-Null
+    # npm.cmd y no npm: npm.ps1 vuelve a evaluar la línea en su propio ámbito y pierde las variables de acá.
+    Push-Location $PSScriptRoot
+    try { & npm.cmd install --omit=dev --no-audit --no-fund --no-package-lock 2>&1 | Out-Null } finally { Pop-Location }
     if ($LASTEXITCODE -ne 0) { throw "npm install exit $LASTEXITCODE" }
     Set-Content $stamp $hash -Encoding ascii
     Write-Log 'dependencias instaladas'
