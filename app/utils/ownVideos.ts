@@ -180,6 +180,56 @@ export const OWN_VIDEOS: readonly OwnVideo[] = Object.freeze([
     from: '2026-12-25',
   },
   {
+    videoId: '6RsRifRYxqg',
+    title: 'Descuentos con tarjeta en Uruguay: el mapa con las tuyas',
+    publishedAt: '2026-12-26',
+    seconds: 33,
+    page: '/descuentos-con-tarjeta-uruguay',
+    hook: '¿Cuántos descuentos tenés sin saberlo?',
+    summary:
+      'Marcás las tarjetas que tenés y el mapa muestra los comercios que te descuentan, con el porcentaje y los que aplican hoy.',
+    readLabel: 'Ver el mapa de descuentos',
+    from: '2026-12-27',
+    // Dice «más de 3.800 marcas», contadas el 24 de diciembre: a los dos meses se vuelve a contar.
+    until: '2027-02-26',
+  },
+  {
+    videoId: 'ehabsZ9-rFA',
+    title: 'No pagar Antel en Uruguay: cuántas facturas podés deber',
+    publishedAt: '2026-12-27',
+    seconds: 37,
+    page: '/que-pasa-si-no-pago-antel',
+    hook: '¿Cuántas facturas podés deber antes del corte?',
+    summary:
+      'Cuántas facturas impagas bloquean el celular y el teléfono fijo, y cuánto se espera después de pagar.',
+    readLabel: 'Qué pasa si no pago Antel',
+    from: '2026-12-28',
+  },
+  {
+    videoId: '8e9U0fndwt4',
+    title: 'Título del auto en Uruguay: por qué la libreta no alcanza',
+    publishedAt: '2026-12-28',
+    seconds: 38,
+    page: '/guias/titulo-del-auto-uruguay',
+    hook: '¿Te pueden embargar el auto por una deuda de otro?',
+    summary:
+      'La libreta y el Registro son dos cosas distintas: qué cambia si inscribís la compra y qué pedir antes de pagar.',
+    readLabel: 'Cómo se hace el título del auto',
+    from: '2026-12-29',
+  },
+  {
+    videoId: 'imCHt5VS-l0',
+    title: 'Salir del clearing en Uruguay: ¿se borra la deuda al pagar?',
+    publishedAt: '2026-12-30',
+    seconds: 33,
+    page: '/salir-del-clearing',
+    hook: 'Pagaste la deuda. ¿Ya te borraron del clearing?',
+    summary:
+      'No: queda como cancelada, con un tope de cinco años desde el pago. Y ver tu informe es gratis cada seis meses.',
+    readLabel: 'Los pasos para salir del clearing',
+    from: '2026-12-31',
+  },
+  {
     videoId: 'U6npyoHL35g',
     title: 'Cambio Uruguay: el dólar y tu plata, en claro',
     publishedAt: '2026-12-18',
