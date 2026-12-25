@@ -2055,7 +2055,8 @@
     "studyGrants": "ทุนการศึกษา",
     "rentalContract": "ก่อนเซ็นสัญญาเช่า",
     "unifiedAllowance": "อุรุกวัย อับราซา (เงินสงเคราะห์บุตรแบบรวม)",
-    "rateHistory": "ประวัติอัตราดอกเบี้ยเงินกู้"
+    "rateHistory": "ประวัติอัตราดอกเบี้ยเงินกู้",
+    "schoolBonus": "โบนัสโรงเรียน"
   },
   "sitemapPage": {
     "h1": "แผนผังเว็บไซต์ Cambio Uruguay",

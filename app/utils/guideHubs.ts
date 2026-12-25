@@ -950,6 +950,11 @@ export const guideHubs: readonly GuideHub[] = [
         description: 'Quién la cobra desde 2027, cuánto paga y cuándo.',
         to: '/uruguay-abraza-asignacion-unificada',
       },
+      {
+        label: 'Bono escolar',
+        description: 'Quién lo cobra, cuánto fue en 2026 y cómo consultar con la cédula.',
+        to: '/bono-escolar-uruguay',
+      },
     ],
     relatedHubs: ['herencias-y-sucesiones-uruguay', 'finanzas-personales-y-jubilacion-uruguay'],
   },

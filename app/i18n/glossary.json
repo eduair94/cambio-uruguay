@@ -535,5 +535,19 @@
     "ur": "Uruguay a la vista",
     "vi": "Uruguay a la vista",
     "zh": "Uruguay a la vista"
+  },
+  "nav.schoolBonus": {
+    "ar": "منحة مدرسية",
+    "lt": "Mokyklos išmoka",
+    "pl": "Dodatek szkolny",
+    "ru": "Школьное пособие",
+    "uk": "Шкільна допомога",
+    "tr": "Okul yardımı",
+    "vi": "Trợ cấp đi học",
+    "zh": "学童补助",
+    "ja": "就学手当",
+    "ko": "취학 지원금",
+    "ur": "اسکول وظیفہ",
+    "fa": "کمک هزینه مدرسه"
   }
 }

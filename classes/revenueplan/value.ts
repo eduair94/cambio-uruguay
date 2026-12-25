@@ -705,6 +705,8 @@ export const CONTENIDO_PATHS = new Set([
   "/uruguay-abraza-asignacion-unificada",
   // 2026-12-25: página nueva, clasificada en el mismo commit que la publica.
   "/historial-tasas-prestamos-uruguay",
+  // 2026-12-25: página nueva, clasificada en el mismo commit que la publica.
+  "/bono-escolar-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {
