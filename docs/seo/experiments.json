@@ -5844,6 +5844,20 @@
         "bono escolar como saber si soy beneficiario"
       ],
       "hypothesis": "Pagina nueva. El bono escolar de la ANEP, que paga el BPS en marzo, no aparecia en ninguna pagina del sitio, y el autocompletado uruguayo ya pregunta por la edicion 2027, por la fecha y por como saber si toca. La pagina separa lo confirmado (entra el quintil 4, no hay inscripcion, buscador con la cedula del nino) de lo que falta anunciar (monto y dia de 2027), y pone al lado las fechas de marzo de las asignaciones, que el BPS ya aprobo. Es estacional: se espera que aparezca en primera pagina en febrero y marzo para 'bono escolar 2027' y 'bono escolar cuando se paga'."
+    },
+    {
+      "id": "salario-minimo-2027-con-el-decreto",
+      "shippedOn": "2026-12-25",
+      "routes": [
+        "/guias/salario-minimo-uruguay-cuanto-es"
+      ],
+      "queries": [
+        "salario minimo 2027 uruguay",
+        "salario minimo 2027",
+        "salario minimo nacional 2027",
+        "sueldo minimo 2027 uruguay"
+      ],
+      "hypothesis": "La guia del salario minimo aparece en primera pagina y casi no recibe clics: titulo, descripcion y cuerpo publicaban solo el valor de 2026 a una semana de que cambie. El Decreto 333/026 (Diario Oficial del 23/12/2026) fijo el de 2027 en dos tramos. El titulo pasa a llevar el ano y el monto que rige desde enero, y la primera seccion suma una tabla con los cuatro tramos de 2026 y 2027, el jornal, la hora y lo que queda en mano, que los medios que rankean no dan juntos. Es estacional: se espera la suba entre fin de diciembre y enero. Las otras paginas que nombran el minimo (la calculadora de sueldo liquido, vivir con el salario minimo, vivir con 25.000, el aumento de enero) agregan el valor nuevo como correccion de un dato, no como experimento."
     }
   ]
 }

@@ -17,8 +17,11 @@
         <NuxtLink :to="localePath('/guias/salario-minimo-uruguay-cuanto-es')"
           >salario mínimo</NuxtLink
         >
-        es de {{ pesos(SMN_VIGENTE) }} por mes y en la mano quedan {{ pesos(LIQUIDO_SMN) }}. Solo y
-        alquilando al promedio de Montevideo ({{ pesos(alquilerMontevideo) }}
+        de 2026 es de {{ pesos(SMN_VIGENTE) }} por mes y en la mano quedan {{ pesos(LIQUIDO_SMN) }};
+        desde el 1.º de enero de 2027 sube a {{ pesos(SMN_2027.enero) }}. Las cuentas de esta página
+        son con el de 2026. Solo y alquilando al promedio de Montevideo ({{
+          pesos(alquilerMontevideo)
+        }}
         un contrato nuevo) no alcanza: esa cuenta está en
         <NuxtLink :to="localePath('/vivir-con-25000-pesos-uruguay')"
           >¿se puede vivir con 25.000?</NuxtLink
@@ -373,7 +376,7 @@ import {
   PUERTAS_INFO,
   pesos,
 } from '~/utils/minimumWageCopy'
-import { SMN_VIGENTE, alquilerNuevoRegion } from '~/utils/lowWage'
+import { SMN_2027, SMN_VIGENTE, alquilerNuevoRegion } from '~/utils/lowWage'
 import { COST_MODEL, INE_PER_CAPITA_LINES } from '~/utils/costOfLiving'
 import { RENTAL_SOURCE_LABEL } from '~/utils/rentals'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'

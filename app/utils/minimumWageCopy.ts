@@ -6,7 +6,7 @@
 
 import type { FaqItem } from './faqAnswers'
 import { COST_MODEL } from './costOfLiving'
-import { SMN_2026, SMN_VIGENTE, TRANSPORTE_MES, alquilerNuevoRegion } from './lowWage'
+import { SMN_2026, SMN_2027, SMN_VIGENTE, TRANSPORTE_MES, alquilerNuevoRegion } from './lowWage'
 import {
   AGUINALDO_MENSUAL,
   LIQUIDO_SMN,
@@ -76,6 +76,10 @@ const LEY_SIN_GARANTIA: SmnFuente = {
 const DECRETO_SMN: SmnFuente = {
   label: 'Decreto 319/025 — salario mínimo nacional 2026 (IMPO)',
   url: 'https://www.impo.com.uy/bases/decretos/319-2025',
+}
+const DECRETO_SMN_2027: SmnFuente = {
+  label: 'Decreto 333/026 — salario mínimo nacional 2027 (IMPO)',
+  url: SMN_2027.url,
 }
 const INE_POBREZA: SmnFuente = {
   label: 'INE — Estimación de la pobreza por el método del ingreso (canastas básicas)',
@@ -179,7 +183,7 @@ export const MINIMUM_WAGE_FAQ: FaqItem[] = [
   {
     id: 'salario-minimo-liquido',
     question: '¿Cuánto cobra en la mano quien gana el salario mínimo?',
-    answer: `El salario mínimo nacional es ${pesos(SMN_VIGENTE)} por mes desde el 1.º de julio de 2026 (${SMN_2026.decreto}). Descontados el aporte jubilatorio, FONASA y el FRL quedan ${pesos(LIQUIDO_SMN)} líquidos. Con el aguinaldo y el salario vacacional repartidos en el año, el equivalente mensual es ${pesos(LIQUIDO_SMN + AGUINALDO_MENSUAL + VACACIONAL_MENSUAL)}.`,
+    answer: `El salario mínimo nacional es ${pesos(SMN_VIGENTE)} por mes desde el 1.º de julio de 2026 (${SMN_2026.decreto}), y pasa a ${pesos(SMN_2027.enero)} desde el 1.º de enero de 2027 (${SMN_2027.decreto}). Con el de 2026, descontados el aporte jubilatorio, FONASA y el FRL quedan ${pesos(LIQUIDO_SMN)} líquidos. Con el aguinaldo y el salario vacacional repartidos en el año, el equivalente mensual es ${pesos(LIQUIDO_SMN + AGUINALDO_MENSUAL + VACACIONAL_MENSUAL)}.`,
   },
   {
     id: 'salario-minimo-alquiler',
@@ -215,6 +219,7 @@ export const MINIMUM_WAGE_FAQ: FaqItem[] = [
 
 export const MINIMUM_WAGE_SOURCES: SmnFuente[] = [
   DECRETO_SMN,
+  DECRETO_SMN_2027,
   INE_ALQUILERES,
   INE_POBREZA,
   BOLETO,

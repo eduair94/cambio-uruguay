@@ -85,6 +85,54 @@ export const LICENCIAS_ESPECIALES: readonly LicenciaEspecial[] = Object.freeze([
   },
 ])
 
+/**
+ * Las horas para ir a la escuela o el liceo de los hijos: Ley 20.557 (10/12/2026) y su
+ * reglamento, el Decreto 332/026, vigente desde el 23/12/2026. No es una licencia de la
+ * Ley 18.345: se cuenta en horas, alcanza también al sector público y tiene reglas propias.
+ */
+export const HORAS_CENTRO_EDUCATIVO = Object.freeze({
+  horasPorAnio: 8,
+  horasPorJornada: 4,
+  avisoDiasHabiles: 2,
+  constanciaDiasHabiles: 5,
+  desde: '2026-12-23',
+})
+
+/** Cada regla con el artículo que la dice, para que la página la cite al lado. */
+export const HORAS_CENTRO_EDUCATIVO_REGLAS: ReadonlyArray<{ regla: string; norma: string }> =
+  Object.freeze([
+    {
+      regla:
+        'Le corresponden a cada madre, padre o responsable, por separado: si son dos, cada uno tiene sus 8 horas. Son 8 por año aunque tengas más de un hijo, y las que no uses no pasan al año siguiente.',
+      norma: 'Decreto 332/026, arts. 2 y 5',
+    },
+    {
+      regla:
+        'Valen en la actividad privada y en la pública, para educación inicial, primaria y media básica, en centros públicos o privados habilitados.',
+      norma: 'Ley 20.557, art. 1; Decreto 332/026, art. 3',
+    },
+    {
+      regla:
+        'Sirven para talleres, actos y muestras, y para reuniones o citaciones de la Dirección, incluida la entrega de calificaciones. El traslado entre el trabajo y el centro cuenta dentro de las horas.',
+      norma: 'Decreto 332/026, arts. 4 y 6',
+    },
+    {
+      regla:
+        'Avisá por escrito o por un medio electrónico que deje constancia, con 2 días hábiles de anticipación. Si la citación llegó con menos tiempo o es urgente, avisá apenas te enteres. Con el aviso dado, no te lo pueden negar ni postergar.',
+      norma: 'Decreto 332/026, art. 8',
+    },
+    {
+      regla:
+        'Presentá la constancia del centro dentro de los 5 días hábiles siguientes. Sin ella, te pueden descontar las horas como inasistencia, salvo que la demora sea del centro.',
+      norma: 'Decreto 332/026, arts. 9 y 10',
+    },
+    {
+      regla:
+        'Se cuentan como trabajadas: no se descuentan del sueldo ni de la licencia, y no te hacen perder el presentismo.',
+      norma: 'Decreto 332/026, art. 7',
+    },
+  ])
+
 /** Un parentesco y si la ley le da licencia por duelo. */
 export interface ParentescoDuelo {
   parentesco: string
@@ -179,13 +227,21 @@ export const LICENCIAS_SOURCES: readonly LicenciaFuente[] = Object.freeze([
     url: 'https://www.impo.com.uy/bases/leyes/18345-2008/7',
   },
   {
+    label: 'Ley N.º 20.557 — Horas para actividades del centro educativo (IMPO)',
+    url: 'https://www.impo.com.uy/bases/leyes/20557-2026',
+  },
+  {
+    label: 'Decreto 332/026 — Reglamento de la Ley 20.557 (IMPO)',
+    url: 'https://www.impo.com.uy/bases/decretos/332-2026',
+  },
+  {
     label: 'BPS — Ley 18.345, licencias especiales',
     url: 'https://www.bps.gub.uy/12395/ley18345-otorgamiento-de-licencias-especiales.html',
   },
 ])
 
 /** Cuándo se leyó la norma. Se actualiza a mano y sólo después de volver a leerla. */
-export const LICENCIAS_VERIFIED_AT = '2026-09-03'
+export const LICENCIAS_VERIFIED_AT = '2026-12-25'
 
 export interface FaqEntry {
   question: string
@@ -226,6 +282,11 @@ export const LICENCIAS_FAQ: readonly FaqEntry[] = Object.freeze([
     question: '¿Estas licencias generan salario vacacional?',
     answer:
       'No. La ley lo dice expresamente: ninguna de las licencias especiales genera derecho a salario vacacional. La licencia anual sí lo genera.',
+  },
+  {
+    question: '¿Puedo faltar al trabajo para ir a una reunión de la escuela de mi hijo?',
+    answer:
+      'Sí. Desde diciembre de 2026 la Ley 20.557 te da hasta 8 horas pagas por año, con un máximo de 4 en un mismo día, para talleres, eventos y citaciones de la Dirección en educación inicial, primaria y media básica. Avisá con 2 días hábiles de anticipación y presentá la constancia del centro dentro de los 5 días hábiles siguientes.',
   },
   {
     question: '¿Cuántos días de licencia por matrimonio hay?',

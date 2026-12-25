@@ -107,7 +107,27 @@ export const SMN_2026 = Object.freeze({
   aumentoAnualPct: 7.54,
 })
 
-/** El piso vigente hoy, en pesos por mes de jornada completa. */
+/**
+ * Salario Mínimo Nacional 2027 (Decreto 333/026, Diario Oficial del 23/12/2026; arts. 1 y 2).
+ * Mismos divisores que el de 2026.
+ */
+export const SMN_2027 = Object.freeze({
+  decreto: 'Decreto 333/026',
+  promulgado: '2026-12-16',
+  url: 'https://www.impo.com.uy/bases/decretos/333-2026',
+  /** Vigente del 1.º de enero al 30 de junio de 2027. */
+  enero: 26300,
+  eneroPct: 3.6,
+  /** Vigente desde el 1.º de julio de 2027. */
+  julio: 27150,
+  julioPct: 3.2,
+  aumentoAnualPct: 7,
+})
+
+/**
+ * El piso con el que se hacen las cuentas, en pesos por mes de jornada completa. Desde el
+ * 1.º de enero de 2027 es `SMN_2027.enero`: se cambia junto con la BPC de 2027 de `payroll.ts`.
+ */
 export const SMN_VIGENTE = SMN_2026.julio
 
 /** El piso vigente hoy, por hora: el decreto manda dividir el mensual entre 200. */
@@ -1124,7 +1144,7 @@ export const LOWWAGE_FAQ: readonly LowWageFaq[] = Object.freeze([
     question: '¿Es legal que me ofrezcan 25.000 pesos por jornada completa?',
     short: 'No, si es jornada completa: el mínimo es $ 25.383 desde el 1.º de julio de 2026.',
     answer:
-      'El Decreto 319/025 fijó el Salario Mínimo Nacional en $ 24.572 desde el 1.º de enero de 2026 y en $ 25.383 desde el 1.º de julio. Para una jornada completa, un nominal de 25.000 está por debajo de ese piso y no es legal. Tres aclaraciones. La primera desarma la cuenta que suelen hacer para justificarlo: el SMN es un monto MENSUAL para la jornada completa, no una tarifa por hora que se prorratea. Si trabajás de lunes a viernes ocho horas, tu mes da unas 173 horas y no 200, y eso no rebaja tu piso: te corresponde el mínimo entero igual. Los divisores del decreto —25 para el jornal, 200 para la hora, o sea $ 126,92 la hora— existen para quien cobra por día o por hora. La segunda: si el puesto es realmente de jornada reducida, el piso sí se calcula por esa vía horaria, así que 25.000 por 20 horas semanales no es un incumplimiento. La tercera, y es la más importante: el SMN es el piso del país entero y casi nunca es tu piso. Si tu actividad tiene Consejo de Salarios —y la mayor parte de la actividad privada lo tiene—, el mínimo real lo fija el laudo de tu grupo, subgrupo y categoría, y suele estar bastante por encima del mínimo nacional. Cobrar más que el SMN no prueba que te estén pagando bien.',
+      'El Decreto 319/025 fijó el Salario Mínimo Nacional en $ 24.572 desde el 1.º de enero de 2026 y en $ 25.383 desde el 1.º de julio; el Decreto 333/026 lo sube a $ 26.300 desde el 1.º de enero de 2027 y a $ 27.150 desde el 1.º de julio de 2027. Para una jornada completa, un nominal de 25.000 está por debajo de ese piso y no es legal. Tres aclaraciones. La primera desarma la cuenta que suelen hacer para justificarlo: el SMN es un monto MENSUAL para la jornada completa, no una tarifa por hora que se prorratea. Si trabajás de lunes a viernes ocho horas, tu mes da unas 173 horas y no 200, y eso no rebaja tu piso: te corresponde el mínimo entero igual. Los divisores del decreto —25 para el jornal, 200 para la hora, o sea $ 126,92 la hora— existen para quien cobra por día o por hora. La segunda: si el puesto es realmente de jornada reducida, el piso sí se calcula por esa vía horaria, así que 25.000 por 20 horas semanales no es un incumplimiento. La tercera, y es la más importante: el SMN es el piso del país entero y casi nunca es tu piso. Si tu actividad tiene Consejo de Salarios —y la mayor parte de la actividad privada lo tiene—, el mínimo real lo fija el laudo de tu grupo, subgrupo y categoría, y suele estar bastante por encima del mínimo nacional. Cobrar más que el SMN no prueba que te estén pagando bien.',
   },
   {
     question: '¿Y 9 horas de trabajo? ¿Se puede?',
@@ -1211,6 +1231,10 @@ export const LOWWAGE_SOURCES: readonly LowWageSource[] = Object.freeze([
   {
     label: 'IMPO — Decreto 319/025 (fija el Salario Mínimo Nacional 2026 y sus divisores)',
     url: 'https://www.impo.com.uy/bases/decretos/319-2025',
+  },
+  {
+    label: 'IMPO — Decreto 333/026 (fija el Salario Mínimo Nacional 2027)',
+    url: SMN_2027.url,
   },
   {
     label: 'MTSS — Salario Mínimo Nacional desde el 1.º de enero de 2026',

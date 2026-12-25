@@ -126,7 +126,9 @@ describe('personal-economy FAQ catalogue', () => {
   })
 
   it('pins the high-risk facts that replaced common outdated answers', () => {
-    expect(getFaq('salario-minimo-2026')?.shortAnswer).toMatch(/1\.º de julio de 2026.+25\.383/)
+    expect(getFaq('salario-minimo-2026')?.shortAnswer).toMatch(
+      /25\.383.+26\.300 desde el 1\.º de enero de 2027/
+    )
     expect(getFaq('clearing-despues-pagar')?.shortAnswer).toMatch(
       /cinco días hábiles.+tres días hábiles/
     )

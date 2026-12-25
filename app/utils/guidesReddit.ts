@@ -256,6 +256,13 @@
 //     cuando la resolución lo exceptúa. Corregido el 2026-08-10 en el cuerpo, en la FAQ y en la
 //     etiqueta de la fuente, que es donde el lector la ve presentada como cita.
 import type { Guide } from './guides'
+import { SMN_TABLA, SMN_TRAMOS, smnPesos } from './salarioMinimo'
+
+const [smnJulio27, smnEnero27, smnJulio26] = SMN_TRAMOS as [
+  (typeof SMN_TRAMOS)[number],
+  (typeof SMN_TRAMOS)[number],
+  (typeof SMN_TRAMOS)[number],
+]
 
 export const redditGuides: readonly Guide[] = [
   {
@@ -4566,16 +4573,21 @@ export const redditGuides: readonly Guide[] = [
   },
   {
     slug: 'salario-minimo-uruguay-cuanto-es',
-    title: 'Salario mínimo en Uruguay 2026: $ 25.383',
+    title: 'Salario mínimo 2027 en Uruguay: $ 26.300',
     description:
-      'El Salario Mínimo Nacional es $ 25.383 desde el 1.º de julio de 2026, o $ 1.015,32 por jornal. No es tu mínimo: ese lo fija el laudo de tu categoría.',
+      'Es $ 26.300 por mes desde el 1.º de enero de 2027 y $ 27.150 desde julio. En 2026 es $ 25.383. Tu mínimo lo fija el laudo de tu categoría.',
     tag: 'SALARIO',
-    updatedAt: '2026-08-10',
+    updatedAt: '2026-12-25',
     sections: [
       {
-        heading: 'Cuánto es el salario mínimo hoy',
-        body: 'El Salario Mínimo Nacional (SMN) es el piso legal por debajo del cual no se puede pagar un sueldo por la jornada completa en Uruguay. En 2026 quedó fijado en $ 24.572 desde el 1.º de enero y sube a $ 25.383 desde el 1.º de julio, tras un ajuste adicional de 3,3%. Llevado a otras formas, el valor de mitad de año equivale a un jornal de $ 1.015,32 y a $ 126,92 la hora. Estos montos surgen de un decreto del Poder Ejecutivo (Decreto 319/025) y los fija y actualiza el Ministerio de Trabajo y Seguridad Social (MTSS).',
+        heading: 'Cuánto es el salario mínimo en 2027',
+        body: `El Salario Mínimo Nacional (SMN) es ${smnPesos(smnEnero27.mensual)} por mes desde el 1.º de enero de 2027, 3,6 % más, y ${smnPesos(smnJulio27.mensual)} desde el 1.º de julio de 2027, 3,2 % más. Hasta el 31 de diciembre de 2026 rige el valor anterior, ${smnPesos(smnJulio26.mensual)}. Lo fija el Decreto 333/026, publicado en el Diario Oficial el 23 de diciembre de 2026. Es el piso legal de un sueldo por la jornada completa en Uruguay. Para quien cobra por día o por hora, el mismo decreto manda dividir el mensual entre 25 y entre 200: desde enero de 2027 son ${smnPesos(smnEnero27.jornal)} por jornal y ${smnPesos(smnEnero27.hora)} la hora. En la última columna está lo que queda en mano, sin hijos ni cónyuge a cargo, con las tasas de aportes de 2026.`,
+        table: { headers: [...SMN_TABLA.headers], rows: SMN_TABLA.rows.map(row => [...row]) },
         links: [
+          {
+            label: 'Quién más cobra aumento en enero de 2027',
+            to: '/guias/aumento-salarial-uruguay',
+          },
           {
             label: 'Línea de pobreza: cuánto hace falta según el hogar',
             to: '/guias/linea-de-pobreza-uruguay',
@@ -4588,7 +4600,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Cómo y cuándo se ajusta',
-        body: 'El valor lo fija el Poder Ejecutivo por decreto, normalmente una vez al año a partir de enero, y a veces con un ajuste intermedio a mitad de año, como pasó en 2026. La idea del ajuste es acompañar la inflación y recuperar poder de compra. Como es un número que cambia, cualquier monto que veas conviene chequearlo contra la última actualización del MTSS antes de usarlo para una cuenta concreta.',
+        body: 'El valor lo fija el Poder Ejecutivo por decreto, normalmente una vez al año a partir de enero, y a veces con un segundo ajuste a mitad de año, como en 2026 y en 2027. La idea del ajuste es acompañar la inflación y recuperar poder de compra. Como es un número que cambia, cualquier monto que veas conviene chequearlo contra la última actualización del MTSS antes de usarlo para una cuenta concreta.',
       },
       {
         heading: 'Qué te descuentan a nivel del mínimo',
@@ -4607,8 +4619,16 @@ export const redditGuides: readonly Guide[] = [
     ],
     faqs: [
       {
+        q: '¿Cuánto aumenta el salario mínimo en 2027?',
+        a: `Un 7 % en el año, en dos tramos: 3,6 % desde el 1.º de enero, a ${smnPesos(smnEnero27.mensual)}, y 3,2 % desde el 1.º de julio, a ${smnPesos(smnJulio27.mensual)}. Lo fija el Decreto 333/026. El sueldo de enero, el primero con el aumento, se cobra en los primeros días de febrero.`,
+      },
+      {
+        q: '¿Cuánto queda en la mano con el salario mínimo?',
+        a: `Desde enero de 2027, unos ${smnPesos(smnEnero27.liquido)}, y desde julio, unos ${smnPesos(smnJulio27.liquido)}, para una persona sin hijos ni cónyuge a cargo. Se descuentan el aporte jubilatorio (15 %), el FONASA (4,5 %) y el Fondo de Reconversión Laboral (0,1 %); a este sueldo no hay IRPF. Con hijos o cónyuge a cargo el FONASA puede ser más alto. La cuenta usa las tasas y la BPC de 2026.`,
+      },
+      {
         q: '¿Cuánto es el salario mínimo en Uruguay en 2026?',
-        a: 'El Salario Mínimo Nacional es de $ 24.572 desde enero de 2026 y de $ 25.383 desde julio de 2026 (equivalente a un jornal de $ 1.015,32 y a $ 126,92 la hora). Lo fija el MTSS por decreto y conviene confirmar el valor vigente, porque se actualiza.',
+        a: 'Fue de $ 24.572 desde enero de 2026 y es de $ 25.383 desde julio, hasta el 31 de diciembre (un jornal de $ 1.015,32 y $ 126,92 la hora). Lo fijó el Decreto 319/025.',
       },
       {
         q: '¿El mínimo de mi categoría es el SMN?',
@@ -4620,6 +4640,16 @@ export const redditGuides: readonly Guide[] = [
       },
     ],
     sources: [
+      {
+        label: 'Decreto 333/026 — Salario Mínimo Nacional desde el 1/1/2027 y desde el 1/7/2027',
+        url: 'https://www.impo.com.uy/bases/decretos/333-2026',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Decreto 319/025 — Salario Mínimo Nacional de 2026',
+        url: 'https://www.impo.com.uy/bases/decretos/319-2025',
+        publisher: 'IMPO',
+      },
       {
         label:
           'Ley 20.130 art. 22 — el reparto 10 + 5 rige para "las personas cuyo primer ingreso al mercado de trabajo ocurra a partir de la vigencia prevista en el numeral 4) del artículo 6º"',
