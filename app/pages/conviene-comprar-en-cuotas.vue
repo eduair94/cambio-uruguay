@@ -239,66 +239,77 @@
 
           <VCol cols="12" md="5">
             <div class="result-panel pa-4 pa-sm-5">
-              <div class="text-overline mb-1">Tasa implícita del plan</div>
-              <div class="tea" :class="teaClass" data-testid="tea">
-                {{ result.tasaImplicitaTEA.toFixed(2).replace('.', ',') }}%
-                <span class="tea-sub">anual</span>
-              </div>
-              <p class="text-caption text-medium-emphasis mt-3 mb-4">
-                <template v-if="cuotasPorDebajo">
-                  {{ calc.cuotas }} cuotas de {{ money(calc.cuota) }} suman
-                  {{ money(result.totalCuotas) }}, menos que el precio contado de
-                  {{ money(calc.precioContado) }}. Revisá los datos: no es lo habitual.
-                </template>
-                <template v-else-if="result.tasaImplicitaTEA === 0">
-                  Sin recargo: {{ calc.cuotas }} cuotas × {{ money(calc.cuota) }} =
-                  {{ money(result.totalCuotas) }}, el mismo precio contado.
-                </template>
-                <template v-else>
-                  Pagás {{ money(result.totalCuotas) }} por algo que cuesta
-                  {{ money(calc.precioContado) }}. Recargo: {{ money(result.recargoNominal) }}.
-                </template>
+              <p v-if="!isCompletePlan(form)" class="text-body-1 mb-0" data-testid="falta-dato">
+                Completá el precio contado, la cuota y la cantidad de cuotas para ver la tasa del
+                plan.
               </p>
-
-              <VDivider class="mb-4" />
-
-              <div class="breakdown">
-                <div class="bd-row">
-                  <span>Ganancia por financiar e invertir</span>
-                  <strong :class="signClass(result.ventajaBruta)">{{
-                    money(result.ventajaBruta, true)
-                  }}</strong>
+              <template v-else>
+                <div class="text-overline mb-1">Tasa implícita del plan</div>
+                <div class="tea" :class="teaClass" data-testid="tea">
+                  {{ result.tasaImplicitaTEA.toFixed(2).replace('.', ',') }}%
+                  <span class="tea-sub">anual</span>
                 </div>
-                <div v-for="e in result.extras" :key="e.concepto" class="bd-row is-extra">
-                  <span>
-                    {{ e.concepto }}
-                    <VTooltip :text="e.detalle" location="top" max-width="280">
-                      <template #activator="{ props: tp }">
-                        <VIcon v-bind="tp" icon="mdi-information-outline" size="14" class="ml-1" />
-                      </template>
-                    </VTooltip>
-                  </span>
-                  <strong :class="signClass(e.monto)">{{ money(e.monto, true) }}</strong>
-                </div>
-                <VDivider class="my-3" />
-                <div class="bd-row is-total">
-                  <span>Resultado</span>
-                  <strong :class="signClass(result.ventajaNeta)" data-testid="veredicto-monto">{{
-                    money(result.ventajaNeta, true)
-                  }}</strong>
-                </div>
-              </div>
+                <p class="text-caption text-medium-emphasis mt-3 mb-4">
+                  <template v-if="cuotasPorDebajo">
+                    {{ calc.cuotas }} cuotas de {{ money(calc.cuota) }} suman
+                    {{ money(result.totalCuotas) }}, menos que el precio contado de
+                    {{ money(calc.precioContado) }}. Revisá los datos: no es lo habitual.
+                  </template>
+                  <template v-else-if="result.tasaImplicitaTEA === 0">
+                    Sin recargo: {{ calc.cuotas }} cuotas × {{ money(calc.cuota) }} =
+                    {{ money(result.totalCuotas) }}, el mismo precio contado.
+                  </template>
+                  <template v-else>
+                    Pagás {{ money(result.totalCuotas) }} por algo que cuesta
+                    {{ money(calc.precioContado) }}. Recargo: {{ money(result.recargoNominal) }}.
+                  </template>
+                </p>
 
-              <VAlert
-                :type="alertType"
-                variant="tonal"
-                density="comfortable"
-                class="mt-4"
-                data-testid="veredicto"
-              >
-                <strong>{{ veredictoTitulo }}</strong>
-                <div class="text-body-2 mt-1">{{ veredictoTexto }}</div>
-              </VAlert>
+                <VDivider class="mb-4" />
+
+                <div class="breakdown">
+                  <div class="bd-row">
+                    <span>Ganancia por financiar e invertir</span>
+                    <strong :class="signClass(result.ventajaBruta)">{{
+                      money(result.ventajaBruta, true)
+                    }}</strong>
+                  </div>
+                  <div v-for="e in result.extras" :key="e.concepto" class="bd-row is-extra">
+                    <span>
+                      {{ e.concepto }}
+                      <VTooltip :text="e.detalle" location="top" max-width="280">
+                        <template #activator="{ props: tp }">
+                          <VIcon
+                            v-bind="tp"
+                            icon="mdi-information-outline"
+                            size="14"
+                            class="ml-1"
+                          />
+                        </template>
+                      </VTooltip>
+                    </span>
+                    <strong :class="signClass(e.monto)">{{ money(e.monto, true) }}</strong>
+                  </div>
+                  <VDivider class="my-3" />
+                  <div class="bd-row is-total">
+                    <span>Resultado</span>
+                    <strong :class="signClass(result.ventajaNeta)" data-testid="veredicto-monto">{{
+                      money(result.ventajaNeta, true)
+                    }}</strong>
+                  </div>
+                </div>
+
+                <VAlert
+                  :type="alertType"
+                  variant="tonal"
+                  density="comfortable"
+                  class="mt-4"
+                  data-testid="veredicto"
+                >
+                  <strong>{{ veredictoTitulo }}</strong>
+                  <div class="text-body-2 mt-1">{{ veredictoTexto }}</div>
+                </VAlert>
+              </template>
             </div>
           </VCol>
         </VRow>
@@ -316,7 +327,10 @@
       </p>
 
       <VCard variant="elevated" class="pa-4 pa-sm-6">
-        <VRow>
+        <p v-if="!isCompletePlan(settled)" class="text-body-1 mb-0">
+          La simulación necesita el precio contado, la cuota y la cantidad de cuotas.
+        </p>
+        <VRow v-else>
           <VCol cols="12" md="5">
             <div class="mc-headline" data-testid="mc-prob">{{ fmtPct(mc.probGanaCuotas) }}</div>
             <p class="text-body-2 mb-5">
@@ -688,6 +702,7 @@ import BarChart from '~/components/charts/BarChart.vue'
 import {
   DEFAULTS,
   compare,
+  isCompletePlan,
   monteCarlo,
   tasaImplicita,
   MC_DEFAULTS,

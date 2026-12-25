@@ -35,6 +35,14 @@ export type ContadoMedio = 'debito' | 'credito' | 'efectivo'
 /** Where the cuotas live: a credit card, or the merchant's own bill (Antel PTF). */
 export type MedioFinanciacion = 'tarjeta' | 'factura'
 
+/**
+ * ¿Están los tres datos del plan? Un campo vacío no es un precio de $ 1: así salía una tasa de
+ * 1.677.721.500 % «por algo que cuesta $ 1» (25/12/2026).
+ */
+export const isCompletePlan = (
+  plan: Record<'precioContado' | 'cuota' | 'cuotas', number | null | undefined>
+): boolean => Number(plan.precioContado) > 0 && Number(plan.cuota) > 0 && Number(plan.cuotas) >= 1
+
 export interface CompareInput {
   /** Precio Contado Efectivo (PCE) — the cash price, as advertised. */
   precioContado: number
