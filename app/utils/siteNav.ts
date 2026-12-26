@@ -2279,6 +2279,26 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Las listas del MSP y del MIDES unidas (currency-residenciales, 26/12/2026). Cada zona es una
+        // página (DYNAMIC_ROUTE_KEYS).
+        to: '/residenciales-para-adultos-mayores-uruguay',
+        labelKey: 'nav.residenciales',
+        icon: 'mdi-human-cane',
+        priority: 0.8,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'residenciales de ancianos',
+          'hogar de ancianos uruguay',
+          'geriatricos montevideo',
+          'casa de salud montevideo',
+          'residenciales habilitados msp',
+          'elepem',
+          'residencial para adultos mayores',
+          'cuanto cuesta un residencial de ancianos',
+        ],
+      },
+      {
         to: '/cortes-de-luz-por-barrio-uruguay',
         labelKey: 'nav.cortesDeLuz',
         icon: 'mdi-flash-off-outline',
@@ -3897,26 +3917,6 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'evaluacion de incapacidad bps',
           'cuanto se cobra por incapacidad uruguay',
           'ley 20130 incapacidad',
-        ],
-      },
-      {
-        // Las listas del MSP y del MIDES unidas (currency-residenciales, 26/12/2026). Va con el racimo
-        // del BPS porque lo busca la misma familia. Cada zona es una página (DYNAMIC_ROUTE_KEYS).
-        to: '/residenciales-para-adultos-mayores-uruguay',
-        labelKey: 'nav.residenciales',
-        icon: 'mdi-human-cane',
-        priority: 0.8,
-        changefreq: 'weekly',
-        fresh: true,
-        keywords: [
-          'residenciales de ancianos',
-          'hogar de ancianos uruguay',
-          'geriatricos montevideo',
-          'casa de salud montevideo',
-          'residenciales habilitados msp',
-          'elepem',
-          'residencial para adultos mayores',
-          'cuanto cuesta un residencial de ancianos',
         ],
       },
       {
@@ -6431,7 +6431,7 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'repuestos-de-autos-uruguay/[marca]': 'cars',
   'inmobiliarias-uruguay/[key]': 'housing',
   // Un departamento, una ciudad o un barrio con búsquedas propias (RESIDENCIAL_ZONES).
-  'residenciales-para-adultos-mayores-uruguay/[zona]': 'work',
+  'residenciales-para-adultos-mayores-uruguay/[zona]': 'housing',
   'blog/[slug]': 'news',
   // Una nota por noticia, guardada como dato y publicada por API (docs/app/ACTUALIDAD.md).
   'actualidad/[slug]': 'news',
