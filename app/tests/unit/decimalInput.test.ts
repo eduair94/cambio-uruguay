@@ -174,3 +174,13 @@ describe('montos y tasas de vivienda y tarjeta leen la coma', () => {
     }
   })
 })
+
+// Sin type="number" el navegador ya no marca un monto fuera de rango (`:invalid`), y la búsqueda de
+// alquiler ideal lleva al campo equivocado por esa marca. La prueba completa es rental-fit.spec.ts.
+it('alquiler ideal marca el monto imposible y la búsqueda lo encuentra', () => {
+  const page = readFileSync(resolve(__dirname, '../../pages/alquiler-ideal-uruguay.vue'), 'utf8')
+  const fields = page.match(/<DecimalField\s[^>]*\/>/g) ?? []
+  expect(fields.length).toBe(5)
+  for (const field of fields) expect(field).toMatch(/:error="outOfRange\(/)
+  expect(page).toContain("'input:invalid, .v-input--error input'")
+})

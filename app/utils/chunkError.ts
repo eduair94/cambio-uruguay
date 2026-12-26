@@ -39,6 +39,22 @@ export interface SsrRecoverySnapshot {
   robots: string | null
 }
 
+/** The router rewrites `?q=a%20b` as `?q=a+b` before the first page mounts: it is the same address. */
+function sameAddress(a: string, b: string): boolean {
+  if (a === b) return true
+  try {
+    const [one, two] = [new URL(a), new URL(b)]
+    return (
+      one.origin === two.origin &&
+      one.pathname === two.pathname &&
+      one.hash === two.hash &&
+      one.searchParams.toString() === two.searchParams.toString()
+    )
+  } catch {
+    return false
+  }
+}
+
 /** One browser boot, never a route cache or a value serialized into Nuxt's payload. */
 export function createSsrRecovery() {
   let snapshot: SsrRecoverySnapshot | null = null
@@ -71,7 +87,7 @@ export function createSsrRecovery() {
       if (!startupFailed && !error) snapshot = null
     },
     forUrl(url: string) {
-      return snapshot?.url === url ? snapshot : null
+      return snapshot && sameAddress(snapshot.url, url) ? snapshot : null
     },
     wasServerError() {
       return serverError

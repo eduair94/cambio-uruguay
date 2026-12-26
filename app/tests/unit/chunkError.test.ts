@@ -93,6 +93,13 @@ describe('initial SSR lifetime', () => {
     expect(recovery.forUrl('https://cambio-uruguay.com/guias')).toBeNull()
   })
 
+  it('knows the address after the router rewrites its spaces', () => {
+    const recovery = createSsrRecovery()
+    recovery.capture(document, `${URL}?q=papa%20rosada`, true, null)
+    expect(recovery.forUrl(`${URL}?q=papa+rosada`)).not.toBeNull()
+    expect(recovery.forUrl(`${URL}?q=papa`)).toBeNull()
+  })
+
   it('releases a healthy boot after hydration', () => {
     const recovery = createSsrRecovery()
     recovery.capture(document, URL, true, null)
