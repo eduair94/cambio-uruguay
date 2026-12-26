@@ -6031,6 +6031,38 @@
         "/celulares-uruguay/mas-vistos"
       ],
       "hypothesis": "Paginas nuevas pedidas por el dueno: que miran las personas en cada directorio, con marcas, barrios y precios comparados con lo que se ofrece. Nadie mas en Uruguay publica el interes por aviso, modelo o barrio; se espera poca busqueda directa («autos mas buscados uruguay», «barrios mas buscados») y visitas desde cada directorio y cada ficha. Exito a 28 dias: impresiones propias y que las seis esten indexadas (alquileres tambien tiene la suya, y no se declara: su ruta ya la mide paginas-de-busqueda-alquileres)."
+    },
+    {
+      "id": "autos-pagina-por-modelo-avisos-primero",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/autos-usados-uruguay/precios/*"
+      ],
+      "queries": [
+        "ford focus titanium",
+        "ford focus usado",
+        "suzuki swift usados uruguay",
+        "suzuki celerio usado",
+        "suzuki alto usado",
+        "volkswagen up usado",
+        "fiat mobi usado",
+        "renault duster usada"
+      ],
+      "hypothesis": "Las consultas de esta familia nombran un modelo y piden autos en venta, y la pagina contestaba con la mediana de un anio (el titulo con esa cifra midio 'empeoro' en la fila del 1/11). Ahora titulo, h1 y cuerpo dicen cuantos hay y desde cuanto, con el mas barato, los avisos, las versiones y los modelos parecidos; y se indexa desde 10 avisos en vez de 30 (de 137 a unos 260 modelos, entre ellos el Focus). Exito a 28 dias: la familia gana porcion de los clics del sitio y aparecen impresiones de modelos que antes eran noindex."
+    },
+    {
+      "id": "autos-portada-de-modelos-pagina-nueva",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/autos-usados-uruguay/precios"
+      ],
+      "queries": [
+        "autos usados por marca",
+        "byd usados",
+        "chevrolet usados",
+        "precio de autos usados por modelo"
+      ],
+      "hypothesis": "La direccion contestaba 404 y solo 40 modelos tenian un enlace desde el directorio. La portada junta todos los que se indexan, por marca, con cuantos hay y desde cuanto. Exito a 28 dias: la portada indexada y las paginas de modelo nuevas descubiertas."
     }
   ]
 }

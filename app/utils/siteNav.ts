@@ -2766,6 +2766,24 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // La puerta a la página de cada modelo (DYNAMIC_ROUTE_KEYS): cuántos hay y desde cuánto.
+        to: '/autos-usados-uruguay/precios',
+        labelKey: 'nav.usedCarModels',
+        icon: 'mdi-car-search-outline',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'autos usados por marca',
+          'autos usados por modelo',
+          'precio de autos usados por modelo',
+          'ford focus usado',
+          'gol usado',
+          'suzuki swift usado',
+          'fiat usados uruguay',
+        ],
+      },
+      {
         // Las preguntas de compra que se repiten, contestadas con los avisos del día. Cada una es
         // una página (DYNAMIC_ROUTE_KEYS). Ver docs/app/PREGUNTAS_AUTOS.md.
         to: '/autos-usados-uruguay/preguntas',

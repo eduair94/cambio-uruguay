@@ -899,6 +899,10 @@
           "label": "Comparar autos usados"
         },
         {
+          "to": "/autos-usados-uruguay/precios",
+          "label": "Autos usados por modelo"
+        },
+        {
           "to": "/autos-usados-uruguay/preguntas",
           "label": "Preguntas sobre autos usados"
         },
