@@ -140,7 +140,19 @@ async function open(page: Page, path: string, theme: 'light' | 'dark') {
   )
   await page.route(
     url => url.pathname.startsWith('/api/cars/ficha/'),
-    route => route.fulfill({ json: { car: cars[0], similar: [], insight: null, market: null } })
+    route =>
+      route.fulfill({
+        json: {
+          car: cars[0],
+          cohort: null,
+          market: null,
+          similar: [],
+          opportunity: null,
+          priceHistory: null,
+          insight: null,
+          modelInfo: null,
+        },
+      })
   )
   await page.goto('/acerca', { waitUntil: 'domcontentloaded', timeout: 90_000 })
   await expect(async () => {
