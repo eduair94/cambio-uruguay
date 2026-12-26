@@ -29,6 +29,7 @@ const props = withDefaults(
   }>(),
   { km: null, bare: false }
 )
+const NuxtLink = resolveComponent('NuxtLink')
 const localePath = useLocalePath()
 const licensed = computed(() => props.entry.status === 'habilitado')
 const path = computed(() => residencialPath(props.entry))
@@ -62,13 +63,21 @@ const rated = computed(() => residencialRated(props.entry))
           <strong v-if="km !== null" class="rs-card__km"> · {{ distanceLabel(km * 1000) }}</strong>
         </p>
       </div>
-      <span v-if="entry.photos[0]" class="rs-card__photo">
+      <!-- El nombre ya es el enlace para el teclado y el lector: la foto sólo suma el toque. -->
+      <component
+        :is="path ? NuxtLink : 'span'"
+        v-if="entry.photos[0]"
+        :to="path ? localePath(path) : undefined"
+        :tabindex="path ? -1 : undefined"
+        class="rs-card__photo"
+        data-testid="residencial-card-photo"
+      >
         <DirectoryCardImage
           :src="entry.photos[0]"
           :alt="`Foto de ${entry.name}, de su sitio web`"
           icon="mdi-home-heart"
         />
-      </span>
+      </component>
     </div>
     <p v-if="rated"><ResidencialesGoogleRating :google="rated" /></p>
     <p v-if="entry.address" translate="no">{{ entry.address }}</p>
@@ -141,6 +150,23 @@ const rated = computed(() => residencialRated(props.entry))
   overflow: hidden;
   border-radius: 8px;
   background: rgba(var(--v-theme-on-surface), 0.06);
+}
+/* En el teléfono la foto manda: arriba y a todo el ancho, como en los demás directorios. El panel del
+   mapa (`bare`) la deja chica, igual que el de alquileres: tapaba el mapa y empujaba los teléfonos. */
+@media (max-width: 599.98px) {
+  .rs-card--boxed {
+    overflow: hidden;
+  }
+  .rs-card--boxed .rs-card__head {
+    flex-direction: column-reverse;
+  }
+  .rs-card--boxed .rs-card__photo {
+    width: auto;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin: -16px -16px 0;
+    border-radius: 0;
+  }
 }
 .rs-card__status {
   align-self: flex-start;

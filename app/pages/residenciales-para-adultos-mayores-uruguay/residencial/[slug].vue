@@ -7,7 +7,7 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
 -->
 <template>
   <VContainer>
-    <ListingTopbar :breadcrumbs="breadcrumbs">
+    <ListingTopbar :breadcrumbs="breadcrumbs" class="rs-home__topbar">
       <ShareButtons v-if="entry" compact variant="tonal" color="link" :url="canonicalUrl" />
     </ListingTopbar>
 
@@ -351,6 +351,19 @@ const { canonicalUrl } = usePageSeo(() => {
 /* En el teléfono las fotos van primero; el mapa, después de quién es y cómo llamarlo. */
 .rs-home__media:not(.rs-home__media--photos) {
   order: 1;
+}
+/* Y de borde a borde: 28 px es el margen de toda página en el teléfono (layouts/default.vue). La miga
+   con el nombre se va, porque repite el título y con un nombre largo bajaba la foto tres renglones. */
+@media (max-width: 599.98px) {
+  .rs-home__media--photos :deep(.dir-gallery__stage) {
+    margin-inline: -28px;
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .rs-home__topbar :deep(.v-breadcrumbs-item:last-child),
+  .rs-home__topbar :deep(.v-breadcrumbs-divider:nth-last-child(2)) {
+    display: none;
+  }
 }
 .rs-home__facts {
   display: grid;
