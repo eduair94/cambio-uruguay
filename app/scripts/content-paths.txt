@@ -2,6 +2,7 @@ contenido/
 tests/
 utils/guideMeasurementSlugs.json
 utils/guidesCore.ts
+utils/temaIndex.json
 utils/guideAumentoSalarial.ts
 utils/guideBajaVehiculo.ts
 utils/guideBonosGlobales.ts

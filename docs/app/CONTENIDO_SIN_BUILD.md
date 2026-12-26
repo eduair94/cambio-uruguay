@@ -16,6 +16,7 @@ El texto lleva `**negrita**` y `[enlaces](/ruta)`, `https://…` o `tel:`; nunca
 2. Su línea en `app/contenido/guias/index.ts`: `import` y `guideFile(…)` en la lista.
 3. Su tema en `app/contenido/temas.json`: `{ "<slug del tema>": ["<slug de la guía>"] }`.
 4. Un enlace desde el texto de otra guía (`INTERCONEXIONES.md`).
+5. `npx vitest run guideMeasurementSlugs temaIndex -u`: regenera las dos listas que lleva el build.
 
 Cada sección lleva `heading`, `body` (la respuesta en texto plano: es lo que leen `llms-full.txt`, el
 buscador y los datos estructurados) y, si hace falta, `blocks`.
@@ -71,6 +72,7 @@ a `CONTENT_ICONS` (`utils/contentBlocks.ts`), y ese cambio compila.
 | El índice `/guias`, «más leídas», `/temas` y el mapa del sitio  | `guideMeasurementSlugs.json` (qué guías miden lectura) |
 | El buscador del encabezado, `/buscar` y el del asistente        | El aviso a IndexNow de una dirección nueva             |
 | El sitemap (el XML se cachea una hora), `llms.txt`, `llms-full` | La cantidad de guías de `/pediste-lo-hicimos`          |
+|                                                                 | «Más sobre este tema» al pie de una guía nueva         |
 
 El catálogo compilado también viaja al navegador, y ése es el del último build: por eso la guía, la
 página y las listas de guías preguntan a `/api/content/…` si hay algo más nuevo

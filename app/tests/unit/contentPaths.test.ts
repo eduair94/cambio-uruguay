@@ -27,6 +27,7 @@ const IMPORTERS: Record<string, string> = {
   'utils/guideHubs.ts': 'suma los temas de contenido/temas.json',
   'utils/contentCatalog.ts': 'el catálogo que se publica',
   'utils/engagementMeasurement.ts': 'la lista de guías que se miden: vale desde el próximo build',
+  'utils/temaVecinos.ts': 'el tema de cada guía en «Más sobre este tema»: vale desde el próximo build',
   'utils/requestedFeatures.ts': 'sólo cuenta cuántas guías salieron de Reddit',
 }
 

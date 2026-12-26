@@ -11,7 +11,7 @@ const PAGES = [
   '/ayuda-si-te-quedas-sin-techo-uruguay',
   '/guias/costos-de-tener-auto-uruguay',
   '/temas',
-  '/temas/comprar-y-mantener-auto-uruguay',
+  '/temas/autos-y-movilidad-uruguay',
   '/mapa-del-sitio',
   '/buscar?q=patente',
 ]
