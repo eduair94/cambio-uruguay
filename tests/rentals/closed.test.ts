@@ -34,6 +34,17 @@ describe("the copy of a rental that is no longer on offer", () => {
     expect(agency.offers[0].sellerName).toBe("Inmobiliaria Sur");
   });
 
+  it("cleans a phone out of texts stored before titles were cleaned", () => {
+    const old = offer({ title: "Alquilo apto Cordón 099 123 456", details: { ...offer({}).details!, description: "Luminoso. Llamar al 099 123 456" } });
+    expect(JSON.stringify(closedRentalRow(property([old]), () => true))).not.toMatch(/099 ?123 ?456/);
+  });
+
+  it("adds the advert that closes to the ones of the same home that closed before", () => {
+    const both = closedRentalRow(property([portal]), item => item.source === "infocasas", [offer({}), offer({ source: "infocasas", listingId: "infocasas:9", price: 1 })]) as any;
+    expect(both.advertIds.sort()).toEqual(["facebook:1", "infocasas:9"]);
+    expect(both.offers.find((item: any) => item.source === "infocasas").price).toBe(27_000);
+  });
+
   it("is nothing for a property that keeps all its adverts", () => {
     expect(closedRentalRow(property([portal]), item => item.source === "facebook")).toBeNull();
   });

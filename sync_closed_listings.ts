@@ -31,7 +31,11 @@ async function main(): Promise<void> {
   const portals = await readPortalClosed(now, !dryRun);
   const rest = portals.rows.filter(row => !told.has(row.id));
   results.push(await savePart("portales", rest, { dryRun }));
-  const copies = dryRun ? 0 : await keepConfirmedRentals(portals.rentals, now);
+  // What is published is already saved: a copy that fails is made in the next run, and says so.
+  const copies = dryRun ? 0 : await keepConfirmedRentals(portals.rentals, now).catch(error => {
+    console.error("[closed-listings] copias de alquileres sin guardar:", String((error as Error)?.name || "Error"));
+    return null;
+  });
   const silent = Object.keys(portals.checked).filter(portal => !answeredAsUsual(portals.checked[portal]!));
   if (!dryRun) {
     await pruneChecks(now);
