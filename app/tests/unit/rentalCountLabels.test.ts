@@ -20,7 +20,7 @@ describe('bedroom and bathroom counts on the rental directory', () => {
   })
 
   it('are never built by gluing a number to the plural label again', () => {
-    for (const file of ['pages/alquileres-uruguay.vue', 'components/rentals/ListingCard.vue']) {
+    for (const file of ['components/rentals/Directory.vue', 'components/rentals/ListingCard.vue']) {
       const source = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')
       expect(source, file).not.toMatch(/\}\s*\$\{t\('(?:bedrooms|bathrooms)'\)/)
     }

@@ -248,6 +248,10 @@
           "label": "Computadoras usadas"
         },
         {
+          "to": "/laptops-usadas-uruguay",
+          "label": "Laptops usadas"
+        },
+        {
           "to": "/armar-pc-uruguay",
           "label": "Armar una PC"
         },

@@ -103,12 +103,12 @@ describe('assistant call copy', () => {
 
 describe('where the call lives', () => {
   const pages: Array<[string, string]> = [
-    ['pages/alquileres-uruguay.vue', 'alquiler'],
+    ['components/rentals/Directory.vue', 'alquiler'],
     ['pages/alquiler-ideal-uruguay.vue', 'hogar'],
     ['pages/oportunidades-inmobiliarias-uruguay.vue', 'oportunidadesVenta'],
     ['components/cars/Directory.vue', 'autos'],
     ['pages/oportunidades-autos-usados-uruguay.vue', 'oportunidadesAutos'],
-    ['pages/computadoras-usadas-uruguay/index.vue', 'computadoras'],
+    ['components/computadoras/Directory.vue', 'computadoras'],
     ['pages/oportunidades-computadoras-usadas-uruguay.vue', 'oportunidadesComputadoras'],
     ['pages/precios-notebooks-usadas-uruguay.vue', 'computadoras'],
     ['pages/equipar-casa-uruguay/index.vue', 'equipar'],
@@ -136,7 +136,7 @@ describe('where the call lives', () => {
   it.each([
     'components/cars/Directory.vue',
     'pages/motos-usadas-uruguay/index.vue',
-    'pages/computadoras-usadas-uruguay/index.vue',
+    'components/computadoras/Directory.vue',
     'pages/oportunidades-autos-usados-uruguay.vue',
     'pages/oportunidades-computadoras-usadas-uruguay.vue',
     'components/equipar/Directorio.vue',
@@ -148,7 +148,7 @@ describe('where the call lives', () => {
   })
 
   it('the rental call carries the filter chips and never the reference address', () => {
-    const source = read('pages/alquileres-uruguay.vue')
+    const source = read('components/rentals/Directory.vue')
     const call = source.slice(
       source.indexOf('<AssistantCta'),
       source.indexOf('/>', source.indexOf('<AssistantCta'))
@@ -158,7 +158,7 @@ describe('where the call lives', () => {
   })
 
   it('the rental directory offers it in the phone bar and next to the first listing', () => {
-    const source = read('pages/alquileres-uruguay.vue')
+    const source = read('components/rentals/Directory.vue')
     const bar = source.slice(
       source.indexOf('class="rentals-mobile-bar"'),
       source.indexOf('<DirectoryFilterChips')

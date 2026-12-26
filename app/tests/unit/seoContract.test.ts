@@ -188,10 +188,6 @@ describe('the dynamic families the sitemap submits are routable', () => {
 const NOINDEXED = [
   // Páginas por barrio: se indexan sólo con muestra suficiente; el resto se sale.
   'alquiler/[departamento]/[barrio].vue',
-  // The rental directory is INDEXABLE at its own URL; only its filtered and paginated views
-  // opt out, for the same reason `buscar.vue` does — a facet combination is an infinite set of
-  // thin copies of one page.
-  'alquileres-uruguay.vue',
   // Public property dossiers: only the reviewed, currently valid pilot is indexable.
   'alquileres/[key].vue',
   // Index the market analysis itself; user-selected filter combinations opt out.
@@ -236,10 +232,8 @@ const NOINDEXED = [
   'comparar-autos-usados-uruguay.vue',
   // Componentes de PC: la URL limpia se indexa; filtros y páginas, no.
   'componentes-pc-uruguay.vue',
-  // Computadoras usadas: el directorio se indexa en su URL limpia y cada combinación de filtros
-  // se sale, como motos; la ficha de cada aviso es siempre noindex (vence en días).
+  // La ficha de cada computadora usada es siempre noindex: vence en días.
   'computadoras-usadas-uruguay/aviso/[slug].vue',
-  'computadoras-usadas-uruguay/index.vue',
   // Panel privado de contactos comerciales (requireAdmin).
   'contactos-comerciales.vue',
   // Cortadoras de césped y tractores: la URL limpia se indexa y cada combinación de filtros se
@@ -363,6 +357,8 @@ const SEO_SHELL_COMPONENTS = {
   CasasComparativa: 'CasasComparativa.vue',
   // The routing wrapper mounts either this directory or the independently checked dossier.
   PropertySalesDirectory: 'property-sales/Directory.vue',
+  RentalsDirectory: 'rentals/Directory.vue',
+  ComputadorasDirectory: 'computadoras/Directory.vue',
   // Una nota de /actualidad: el marco es `ContentPage`, con el objeto que arma `notaPage`.
   ActualidadNotaArticle: 'actualidad/NotaArticle.vue',
 }
@@ -654,11 +650,12 @@ describe('the legacy SEO debt only shrinks', () => {
     const source = readFileSync(shell, 'utf8')
     // Un marco armado con el kit no tiene nada para buscar acá: lo escribe `usePageSeo`, y lo que
     // escribe se verifica con valores en `pageSeo.test.ts`.
-    if (usesPageKit(source)) return
+    // Los directorios usan el kit con un filtro puesto y escriben el suyo en su dirección propia.
+    if (usesPageKit(source) && !/useSeoMeta\s*\(/.test(source)) return
     expect(source).toMatch(/useSeoMeta\s*\(/)
     expect(source).toMatch(/rel:\s*'canonical'/)
-    expect(source).toContain('application/ld+json')
-    expect(source).toContain('BreadcrumbList')
+    expect(source).toMatch(/application\/ld\+json|useSchemaOrg\s*\(/)
+    expect(source).toMatch(/BreadcrumbList|defineBreadcrumb\s*\(/)
     expect(source).toContain('https://cambio-uruguay.com')
   })
 

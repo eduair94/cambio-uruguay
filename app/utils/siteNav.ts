@@ -4298,6 +4298,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // El mismo directorio con el filtro de notebooks puesto (docs/app/PAGINAS_DE_BUSQUEDA.md).
+        to: '/laptops-usadas-uruguay',
+        labelKey: 'nav.laptopsUsadas',
+        icon: 'mdi-laptop',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'laptops usadas uruguay',
+          'laptop usada',
+          'notebook usada',
+          'macbook usada uruguay',
+          'notebook gamer usada',
+          'laptop barata',
+        ],
+      },
+      {
         // Tractores cortacésped, cortadoras de empuje y robots de Mercado Libre, Facebook
         // Marketplace y tiendas de jardín (currency-cortacesped, 4/12/2026). Al lado de
         // computadoras porque comparte la forma de directorio de avisos, no el tema.
@@ -6356,6 +6373,10 @@ export const UNLISTED_ROUTES: ReadonlyArray<{ to: string; priority: number; chan
     { to: '/reclamo-sodimac-compra-cancelada', priority: 0.7, changefreq: 'weekly' },
     // El índice de las guías «Cómo sacar la tarjeta X»: lo alcanzan las fichas de cada tarjeta.
     { to: '/como-sacar-tarjeta', priority: 0.6, changefreq: 'monthly' },
+    // Sólo en español, así que no van al menú: las enlaza /venta-viviendas-uruguay
+    // (docs/app/PAGINAS_DE_BUSQUEDA.md).
+    { to: '/casas-en-venta', priority: 0.8, changefreq: 'daily' },
+    { to: '/apartamentos-en-venta', priority: 0.8, changefreq: 'daily' },
   ])
 
 /**
@@ -6368,6 +6389,13 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   's/[id]': 'consumer',
   'alquileres/[key]': 'housing',
   'alquiler/[departamento]/[barrio]': 'housing',
+  // Los directorios con un filtro puesto (docs/app/PAGINAS_DE_BUSQUEDA.md).
+  'alquileres-uruguay/[busqueda]': 'housing',
+  'casas-en-venta/[zona]': 'housing',
+  'apartamentos-en-venta/[zona]': 'housing',
+  'computadoras-usadas-uruguay/[busqueda]': 'consumer',
+  'laptops-usadas-uruguay/[busqueda]': 'consumer',
+  'autos-usados-uruguay/en-[departamento]': 'cars',
   'autos-usados-uruguay/hasta-[monto]-dolares': 'cars',
   'precio/[slug]': 'consumer',
   'supermercado/[slug]': 'consumer',

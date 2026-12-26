@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { shareMatchingOffer } from '../../utils/rentalSharedOffer'
 
 const APP = join(__dirname, '..', '..')
-const pagina = readFileSync(join(APP, 'pages', 'alquileres-uruguay.vue'), 'utf8')
+const pagina = readFileSync(join(APP, 'components', 'rentals', 'Directory.vue'), 'utf8')
 
 interface Offer {
   source: string
@@ -148,7 +148,7 @@ describe('shareMatchingOffer', () => {
 
 describe('la página del directorio', () => {
   it('pasa la respuesta del SSR por shareMatchingOffer', () => {
-    const at = pagina.indexOf("'rental-directory',")
+    const at = pagina.indexOf('`rental-directory:')
     expect(at).toBeGreaterThan(-1)
     expect(pagina.slice(at, at + 300)).toContain('shareMatchingOffer')
   })

@@ -81,9 +81,9 @@ export default defineEventHandler(async (event): Promise<PropertySalesResponse> 
     const [result, departments, localities, neighborhoods, types, sellers, sources, coverage] =
       await Promise.all([
         lastGoodPage(JSON.stringify(query), search),
-        facet('department', ['department', 'locality', 'neighborhood']),
-        facet('locality', ['locality', 'neighborhood']),
-        facet('neighborhood', ['neighborhood']),
+        facet('department', ['department', 'zone', 'locality', 'neighborhood']),
+        facet('locality', ['zone', 'locality', 'neighborhood']),
+        facet('neighborhood', ['zone', 'neighborhood']),
         facet('propertyType', ['type']),
         facet('sellerName', ['seller']),
         facet('source', ['source']),

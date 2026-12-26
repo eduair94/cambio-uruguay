@@ -257,6 +257,7 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     unidad: 'avisos',
     fuente: 'relevado',
     tambien: Object.freeze([
+      { to: '/laptops-usadas-uruguay', label: 'Laptops usadas' },
       { to: '/oportunidades-computadoras-usadas-uruguay', label: 'Oportunidades' },
       { to: '/componentes-pc-uruguay', label: 'Componentes nuevos y usados' },
       { to: '/armar-pc-uruguay', label: 'Armar una PC' },

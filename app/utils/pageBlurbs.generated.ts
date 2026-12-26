@@ -370,6 +370,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Los 124 ensayos de Latin NCAP de 61 modelos que se venden en Uruguay, con enlace a cada resultado. Con el protocolo 2020, 13 dieron 0 de 5 y 10 dieron 5.',
   '/letras-de-regulacion-monetaria-uruguay':
     'Letras de Regulación Monetaria al 07/12/2026: 6,14 % a 30 días, 6,35 % a 90, 6,49 % a 180 y 6,75 % a un año. Cómo comprarlas, comisión e IRPF.',
+  '/laptops-usadas-uruguay':
+    'Laptops usadas de Facebook y Mercado Libre: procesador, RAM, disco y precio de cada una, comparado con lo que piden por máquinas iguales.',
   '/ley-de-usura-uruguay':
     'El tope de usura es un recargo sobre la tasa media del BCU: 55 % en un crédito común, 20 % en Crédito de Nómina, 30 % en otras retenciones y 80 % en mora.',
   '/libreta-de-conducir-uruguay':

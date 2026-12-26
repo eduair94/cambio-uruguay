@@ -251,6 +251,7 @@
 </template>
 <script setup lang="ts">
 import {
+  isPropertySalesSearch,
   propertySaleHasGeo,
   propertySalePath,
   propertySaleValidKey,
@@ -304,7 +305,6 @@ const backPath = ref(localePath('/venta-viviendas-uruguay'))
 const router = useRouter()
 /** La entrada anterior de esta pestaña es una búsqueda del directorio (`history.state.back`). */
 const historyBack = ref(false)
-const SALES_SEARCH = /^\/(?:en\/|pt\/)?venta-viviendas-uruguay(?:\?|$)/
 const preferredArea = computed<PropertySaleAreaBasis>(() =>
   property.value.areas.built
     ? 'built'
@@ -416,12 +416,12 @@ async function share() {
 onMounted(() => {
   try {
     const stored = sessionStorage.getItem('cu_property_sale_search')
-    if (stored && SALES_SEARCH.test(stored)) backPath.value = stored
+    if (stored && isPropertySalesSearch(stored)) backPath.value = stored
   } catch {
     /* A direct visit still has a working catalogue link. */
   }
   const back = (window.history.state as { back?: unknown } | null)?.back
-  historyBack.value = typeof back === 'string' && SALES_SEARCH.test(back)
+  historyBack.value = typeof back === 'string' && isPropertySalesSearch(back)
 })
 useSeoMeta({
   title: () =>

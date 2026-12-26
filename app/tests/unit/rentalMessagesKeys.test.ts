@@ -8,7 +8,7 @@ import { rentalMessages } from '../../utils/rentalMessages'
 // predated the tiles/list toggle, and for nine days the directory's view switch read "tiles" and
 // announced itself to screen readers as "viewMode" — in all three languages, with the suite green.
 const consumers = [
-  'pages/alquileres-uruguay.vue',
+  'components/rentals/Directory.vue',
   'components/rentals/ListingCard.vue',
   'components/rentals/MapBar.vue',
   'components/rentals/MapPropertyDetail.vue',

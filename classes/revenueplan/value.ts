@@ -212,6 +212,11 @@ export const DIRECTORIO_PATHS = new Set([
   "/llamados-publicos-uruguay",
   "/donde-dejar-el-curriculum-uruguay",
   "/computadoras-usadas-uruguay",
+  // Directorios con un filtro puesto (2026-12-25, docs/app/PAGINAS_DE_BUSQUEDA.md): los mismos
+  // avisos que su directorio. Sus páginas por zona y por marca van en DIRECTORIO_PREFIXES.
+  "/laptops-usadas-uruguay",
+  "/casas-en-venta",
+  "/apartamentos-en-venta",
   // La tabla contra la que el directorio de computadoras compara cada aviso: precios relevados por
   // pieza, la misma forma que /precios-de-supermercado-uruguay. Sin medición propia todavía (nació
   // el 2026-11-24); va con su directorio y no con contenido, porque lo que la página afirma son
@@ -280,12 +285,16 @@ export const DIRECTORIO_PREFIXES = [
   "/alquileres/",
   "/alquiler/",
   "/alquiler-",
+  "/alquileres-uruguay/",
+  "/apartamentos-en-venta/",
   "/autos-usados-uruguay/",
+  "/casas-en-venta/",
   "/celulares-uruguay/",
   "/computadoras-usadas-uruguay/",
   "/equipar-casa-uruguay/",
   "/ideas-de-negocio-para-retomar-uruguay/",
   "/inmobiliarias-uruguay/",
+  "/laptops-usadas-uruguay/",
   "/motos-usadas-uruguay/",
   "/precio/",
   "/sillas-escritorio-uruguay/",

@@ -13,7 +13,29 @@ const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8')
 
 /** Cada página `wide` y dónde vive lo que marca `cu-listing` (la página o un componente suyo). */
 const WIDE: Record<string, readonly string[]> = {
-  'pages/alquileres-uruguay.vue': ['pages/alquileres-uruguay.vue'],
+  'pages/alquileres-uruguay/index.vue': ['components/rentals/Directory.vue'],
+  // Los mismos directorios con un filtro puesto (25/12/2026, docs/app/PAGINAS_DE_BUSQUEDA.md).
+  'pages/alquileres-uruguay/[busqueda].vue': ['components/rentals/Directory.vue'],
+  'pages/casas-en-venta/index.vue': ['components/property-sales/Directory.vue'],
+  'pages/casas-en-venta/[zona].vue': ['components/property-sales/Directory.vue'],
+  'pages/apartamentos-en-venta/index.vue': ['components/property-sales/Directory.vue'],
+  'pages/apartamentos-en-venta/[zona].vue': ['components/property-sales/Directory.vue'],
+  'pages/laptops-usadas-uruguay/index.vue': [
+    'components/computadoras/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
+  'pages/laptops-usadas-uruguay/[busqueda].vue': [
+    'components/computadoras/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
+  'pages/computadoras-usadas-uruguay/[busqueda].vue': [
+    'components/computadoras/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
+  'pages/autos-usados-uruguay/en-[departamento].vue': [
+    'components/cars/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
   'pages/autos-usados-uruguay/index.vue': [
     'components/cars/Directory.vue',
     'components/cars/SidebarLayout.vue',
@@ -28,7 +50,10 @@ const WIDE: Record<string, readonly string[]> = {
   // Motos tomó la forma de autos el 23/11/2026: la misma columna de filtros + grilla.
   'pages/motos-usadas-uruguay/index.vue': ['components/cars/SidebarLayout.vue'],
   // Computadoras nació con la forma de motos (2026-11-24): la misma columna de filtros + grilla.
-  'pages/computadoras-usadas-uruguay/index.vue': ['components/cars/SidebarLayout.vue'],
+  'pages/computadoras-usadas-uruguay/index.vue': [
+    'components/computadoras/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
   // Y sus oportunidades, con la forma de las de autos (24/11/2026).
   'pages/oportunidades-computadoras-usadas-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   // Los avisos vendidos y retirados de todos los directorios (25/12/2026).

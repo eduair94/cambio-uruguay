@@ -21,11 +21,11 @@ const APP = join(__dirname, '..', '..')
 const read = (file: string) => readFileSync(join(APP, file), 'utf8').replace(/<!--[\s\S]*?-->/g, '')
 
 const DIRECTORIES = [
-  'pages/alquileres-uruguay.vue',
+  'components/rentals/Directory.vue',
   'components/property-sales/Directory.vue',
   'pages/autos-usados-uruguay/index.vue',
   'pages/motos-usadas-uruguay/index.vue',
-  'pages/computadoras-usadas-uruguay/index.vue',
+  'components/computadoras/Directory.vue',
   'pages/componentes-pc-uruguay.vue',
   'pages/cortadoras-de-cesped-uruguay.vue',
   'pages/paneles-solares-uruguay/equipos.vue',

@@ -676,7 +676,7 @@ describe('la valuación: nunca un parcial como total', () => {
   it('ningún texto de las páginas ni de los componentes imprime newPartialUsd', () => {
     const root = join(__dirname, '..', '..')
     for (const file of [
-      'pages/computadoras-usadas-uruguay/index.vue',
+      'components/computadoras/Directory.vue',
       'pages/computadoras-usadas-uruguay/aviso/[slug].vue',
       'components/computadoras/ListingCard.vue',
       'components/computadoras/PartsBreakdown.vue',

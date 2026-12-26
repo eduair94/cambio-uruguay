@@ -117,7 +117,7 @@
               variant="outlined"
               size="small"
               class="text-none"
-              @click="emit('apply', { department: facet.slug })"
+              v-bind="departmentTarget(facet.slug)"
             >
               {{ facet.name }} ({{ carsDirectoryCount(facet.count) }})
             </VBtn>
@@ -152,6 +152,7 @@
 // (/mercado-de-autos-usados-uruguay) y atajos a los filtros. Los atajos son botones y no enlaces a
 // propósito: las URLs con filtros van noindex, el directorio existe en muchos idiomas y cada una
 // cuesta varias agregaciones en Mongo, así que un enlace rastreable por atajo sólo traería bots.
+// Los departamentos con página propia (utils/searchLandings/cars.ts) sí son enlaces, en español.
 import { computed } from 'vue'
 import { formatCarDate, formatCarUsd, type CarsResponse } from '~/utils/cars'
 import { carBudgetPath } from '~/utils/carBudget'
@@ -166,6 +167,7 @@ import {
   type CarsDirectoryBudget,
   type CarsDirectorySummary,
 } from '~/utils/carsDirectorySummary'
+import { CAR_LANDINGS } from '~/utils/searchLandings/cars'
 
 const props = defineProps<{
   summary: CarsDirectorySummary | null
@@ -175,7 +177,14 @@ const props = defineProps<{
 const emit = defineEmits<{ apply: [params: Record<string, string>] }>()
 
 const localePath = useLocalePath()
+const { locale } = useI18n({ useScope: 'global' })
 const browse = computed(() => carsDirectoryBrowse(props.facets))
+/** Where a department button goes: its own page when it has one, or the filter of this list. */
+function departmentTarget(department: string): { to: string } | { onClick: () => void } {
+  const landing =
+    locale.value === 'es' && CAR_LANDINGS.find(entry => entry.filters.department === department)
+  return landing ? { to: landing.path } : { onClick: () => emit('apply', { department }) }
+}
 const budgetLabel = (tier: CarsDirectoryBudget): string => `Con ${formatCarUsd(tier.maxUsd)}`
 </script>
 

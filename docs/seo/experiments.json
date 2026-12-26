@@ -5875,6 +5875,80 @@
       "hypothesis": "La guia del salario minimo aparece en primera pagina y casi no recibe clics: titulo, descripcion y cuerpo publicaban solo el valor de 2026 a una semana de que cambie. El Decreto 333/026 (Diario Oficial del 23/12/2026) fijo el de 2027 en dos tramos. El titulo pasa a llevar el ano y el monto que rige desde enero, y la primera seccion suma una tabla con los cuatro tramos de 2026 y 2027, el jornal, la hora y lo que queda en mano, que los medios que rankean no dan juntos. Es estacional: se espera la suba entre fin de diciembre y enero. Las otras paginas que nombran el minimo (la calculadora de sueldo liquido, vivir con el salario minimo, vivir con 25.000, el aumento de enero) agregan el valor nuevo como correccion de un dato, no como experimento."
     },
     {
+      "id": "paginas-de-busqueda-viviendas-en-venta",
+      "shippedOn": "2026-12-25",
+      "routes": [
+        "/casas-en-venta/",
+        "/apartamentos-en-venta/"
+      ],
+      "queries": [
+        "casas en venta montevideo",
+        "casas en venta punta del este",
+        "casas en venta ciudad de la costa",
+        "casas en venta piriapolis",
+        "casas en venta maldonado",
+        "casas en venta atlantida",
+        "apartamentos en venta montevideo",
+        "apartamentos en venta punta del este",
+        "apartamentos en venta pocitos"
+      ],
+      "hypothesis": "El directorio de ventas tiene los avisos y aparece en la segunda pagina: toda URL con filtros es noindex, asi que nadie que busca por tipo y lugar puede llegar. Se publican las combinaciones de tipo y zona que se buscan en Uruguay (DataForSEO, 25/12/2026) y tienen 15 avisos o mas, cada una con su cantidad de avisos y lo que se pide por dormitorios o por barrio. Se esperan impresiones primero en las zonas de menos competencia; en Montevideo mandan los portales."
+    },
+    {
+      "id": "paginas-de-busqueda-alquileres",
+      "shippedOn": "2026-12-25",
+      "routes": [
+        "/alquileres-uruguay/*"
+      ],
+      "queries": [
+        "alquileres salto",
+        "alquileres maldonado",
+        "alquileres paysandu",
+        "alquileres tacuarembo",
+        "alquiler anual maldonado",
+        "alquiler anual punta del este",
+        "residencia estudiantil montevideo",
+        "monoambientes en alquiler montevideo",
+        "alquileres baratos montevideo"
+      ],
+      "hypothesis": "Alquileres por departamento, por tipo y por contrato con direccion propia. Los barrios de Montevideo ya tienen /alquiler/ y no se tocan. En el interior los portales tienen pocos avisos cada uno y el directorio los junta: ahi se espera entrar antes."
+    },
+    {
+      "id": "paginas-de-busqueda-laptops-y-pc",
+      "shippedOn": "2026-12-25",
+      "routes": [
+        "/laptops-usadas-uruguay/",
+        "/computadoras-usadas-uruguay/pc-gamer",
+        "/computadoras-usadas-uruguay/pc-de-escritorio",
+        "/computadoras-usadas-uruguay/placas-de-video"
+      ],
+      "queries": [
+        "laptop usada",
+        "laptops usadas",
+        "laptops usadas uruguay",
+        "macbook usada",
+        "notebooks usadas uruguay",
+        "pc gamer usada",
+        "graficas usadas"
+      ],
+      "hypothesis": "El directorio de computadoras aparece en primera pagina por computadoras usadas y no tiene una pagina que diga laptop ni una por marca. El volumen de cada busqueda es bajo; se espera la suma de marcas y tipos."
+    },
+    {
+      "id": "paginas-de-busqueda-autos-por-departamento",
+      "shippedOn": "2026-12-25",
+      "routes": [
+        "/autos-usados-uruguay/en-montevideo",
+        "/autos-usados-uruguay/en-maldonado",
+        "/autos-usados-uruguay/en-salto"
+      ],
+      "queries": [
+        "autos usados montevideo",
+        "autos usados maldonado",
+        "autos usados salto"
+      ],
+      "hypothesis": "Los tres departamentos con busquedas medidas de autos usados tienen pagina propia con sus avisos y las marcas que se ofrecen. Presupuesto, modelo y requisitos ya tenian la suya."
+    },
+    {
       "id": "avisos-vendidos-y-retirados",
       "shippedOn": "2026-12-25",
       "routes": [

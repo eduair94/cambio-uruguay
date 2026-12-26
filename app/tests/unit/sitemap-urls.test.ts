@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installNitroGlobals } from './helpers/nitro'
 import { EXTRA_LOCALE_CODES, LOCALE_PREFIX_RE, hasExtraLocales } from '../../utils/locales'
 import { splitLocalePath } from '../../utils/localizedRoutes'
+import { SEARCH_LANDINGS } from '../../utils/searchLandings/all'
 
 // This file needs more than the default 5s per test, and that is a property of
 // what it does rather than something to optimise away. Every scenario calls
@@ -94,6 +95,15 @@ describe('sitemap with a healthy API', () => {
     expect(locs.has('/en/casa/brou')).toBe(false)
     expect(locs.has('/dolar/montevideo')).toBe(true)
     expect(locs.has('/dolar/treinta-y-tres')).toBe(true)
+  })
+
+  it('lists every search page once', async () => {
+    const locs = (await runHandler(HEALTHY)).map(url => url.loc)
+    for (const { path } of SEARCH_LANDINGS)
+      expect(
+        locs.filter(loc => loc === path),
+        path
+      ).toHaveLength(1)
   })
 
   // The per-branch family is only worth submitting if the slugs come from the

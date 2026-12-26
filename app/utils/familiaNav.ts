@@ -34,6 +34,7 @@ import {
 import { DIRECTORIOS, type DirectorioEntry } from './directorios'
 import { normalizeRelatedPath } from './relatedPages'
 import { NAV_SECTIONS } from './siteNav'
+import { searchLandingDirectory } from './searchLandings/core'
 
 export interface FamiliaNavItem {
   readonly to: string
@@ -268,7 +269,11 @@ export function familiaDe(entry: DirectorioEntry): string[] {
 /** La barra que corresponde a `path`, o `null` si la página no es de exactamente una familia. */
 export function familiaNavParaRuta(path: string): FamiliaNav | null {
   const route = normalizeRelatedPath(path)
-  const owners = DIRECTORIOS.filter(entry => familiaDe(entry).includes(route))
+  // Una página de búsqueda (`/casas-en-venta/pocitos`) lleva la barra de su directorio.
+  const member = DIRECTORIOS.some(entry => familiaDe(entry).includes(route))
+    ? route
+    : searchLandingDirectory(route)
+  const owners = DIRECTORIOS.filter(entry => familiaDe(entry).includes(member))
   if (owners.length !== 1) return null
   const entry = owners[0]!
   const routes = familiaDe(entry)

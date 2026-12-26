@@ -134,7 +134,7 @@ describe('el cartel de un aviso de Facebook que ya no está a la venta', () => {
 })
 
 describe('la vista rápida de alquileres se carga aparte', () => {
-  const page = read('pages/alquileres-uruguay.vue')
+  const page = read('components/rentals/Directory.vue')
 
   it('la página la monta como componente Lazy, recién cuando alguien la abre', () => {
     expect(page).toContain('<LazyRentalsQuickView')
@@ -170,7 +170,7 @@ describe('la vista rápida de alquileres se carga aparte', () => {
         return only.test(entry.name) ? [path] : []
       })
     const candidates = [
-      'pages/alquileres-uruguay.vue',
+      'components/rentals/Directory.vue',
       ...files('components/rentals'),
       ...files('components/property'),
       ...files('composables'),

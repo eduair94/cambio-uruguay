@@ -7,7 +7,7 @@ import { rentalMessages } from '../../utils/rentalMessages'
 // way). On 2026-12-21 a visitor applied it from the filters panel, went from 2,673 one-bedroom
 // flats to 11 and left four seconds later (Clarity 1y2bher): the explanation lived only inside the
 // panel. The results summary now says it next to the count and offers the way back in one tap.
-const page = readFileSync(resolve(__dirname, '../../pages/alquileres-uruguay.vue'), 'utf8')
+const page = readFileSync(resolve(__dirname, '../../components/rentals/Directory.vue'), 'utf8')
 
 describe('furniture filter explains itself on the results', () => {
   it('shows the hint next to the count while either furniture filter is on', () => {

@@ -14,6 +14,7 @@ import {
 import { carsFilterChips, carsQueryParams, normalizeCarsQuery } from './cars'
 import { motoFilterChips, motoNormalizeQuery, motoQueryParams, type MotoFacets } from './motos'
 import { multiFilterList } from './multiFilter'
+import { propertyMacroZone } from './propertyMacroZones'
 import {
   PROPERTY_SALES_PATH,
   normalizePropertySalesQuery,
@@ -162,6 +163,7 @@ const SALE_LABELS: Record<string, string> = {
   department: 'department',
   locality: 'locality',
   neighborhood: 'neighborhood',
+  zone: 'zone',
   type: 'type',
   bedrooms: 'bedrooms',
   bathrooms: 'bathrooms',
@@ -233,7 +235,9 @@ export function listingAlertChips(
             ? propertySaleSourceName(value)
             : key === 'minPrice' || key === 'maxPrice'
               ? `${query.currency} ${money.format(Number(value))}`
-              : value
+              : key === 'zone'
+                ? (propertyMacroZone(value)?.name ?? value)
+                : value
       return `${label}: ${shown}`
     })
 }

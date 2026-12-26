@@ -58,7 +58,7 @@ describe('un gesto por zona', () => {
 })
 
 describe('alquileres, con su vista rápida propia', () => {
-  const page = read('pages/alquileres-uruguay.vue')
+  const page = read('components/rentals/Directory.vue')
   it('lista sin ocultos, deshacer y ocultos a la vista', () => {
     expect(page).toContain('useListingReview')
     // La lista sin ocultos, el total y el índice por clave son del composable, no de la página.
@@ -95,7 +95,7 @@ describe('los demás catálogos, con las piezas comunes', () => {
       quickView: 'components/directory/ReviewDialogs.vue',
     },
     computadoras: {
-      page: 'pages/computadoras-usadas-uruguay/index.vue',
+      page: 'components/computadoras/Directory.vue',
       card: 'components/computadoras/ListingCard.vue',
       quickView: 'components/directory/ReviewDialogs.vue',
     },

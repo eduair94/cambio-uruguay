@@ -96,6 +96,10 @@ export function isLocalizedRoute(path: string): boolean {
 export const SPANISH_ONLY_ROUTES: readonly RegExp[] = Object.freeze([
   /^\/alquiler\/[^/]+\/[^/]+$/,
   /^\/alquileres\/[^/]+$/,
+  /^\/alquileres-uruguay\/[^/]+$/,
+  /^\/(?:apartamentos|casas)-en-venta(?:\/[^/]+)?$/,
+  /^\/(?:computadoras|laptops)-usadas-uruguay\/[^/]+$/,
+  /^\/autos-usados-uruguay\/en-[^/]+$/,
   /^\/autos-usados-uruguay\/hasta-[^/]+-dolares$/,
   /^\/autos-usados-uruguay\/preguntas\/[^/]+$/,
   /^\/(?:bicicletas-electricas|monopatines-electricos)-uruguay\/[^/]+$/,

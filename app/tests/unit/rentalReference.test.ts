@@ -142,7 +142,7 @@ describe('what may become a URL', () => {
 // A tripwire: one `router.push({ query: requestParams })` in the page puts the point back into the
 // address bar, with no visible change and no other failing test.
 describe('the directory page keeps the point out of URLs and recordings', () => {
-  const page = readFileSync(resolve(__dirname, '../../pages/alquileres-uruguay.vue'), 'utf8')
+  const page = readFileSync(resolve(__dirname, '../../components/rentals/Directory.vue'), 'utf8')
   const script = page.slice(
     page.indexOf('<script setup'),
     page.indexOf('</script>', page.indexOf('<script setup'))
@@ -207,7 +207,7 @@ describe('the directory page keeps the point out of URLs and recordings', () => 
 
   it('reads the point from session state, merged into the one query the page uses', () => {
     expect(script).toMatch(
-      /normalizeRentalQuery\(\{\s*\.\.\.route\.query,\s*\.\.\.rentalReferenceQuery\(rentalReference\.reference\.value\)/
+      /normalizeRentalQuery\(\{\s*\.\.\.landingQuery\(props\.landing, route\.query\),\s*\.\.\.rentalReferenceQuery\(rentalReference\.reference\.value\)/
     )
     expect(script).not.toMatch(/normalizeRentalQuery\(route\.query\)/)
   })
@@ -219,7 +219,8 @@ describe('the directory page keeps the point out of URLs and recordings', () => 
 describe('every caller of rentalQueryToParams says what it does with the point', () => {
   const APP = resolve(__dirname, '../..')
   const REVIEWED_DEFAULT_CALLERS: Record<string, string> = {
-    'pages/alquileres-uruguay.vue': 'navigate() splits point and label off into the entry state',
+    'components/rentals/Directory.vue':
+      'navigate() splits point and label off into the entry state',
     'utils/rentalAlerts.ts': 'nulls the point before serialising the alert',
     'utils/rentalPresentation.ts':
       'rentalReturnPath re-reads a path taken from the address bar, which has no point',

@@ -47,6 +47,20 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-25',
     kind: 'nuevo',
+    title: 'Casas y apartamentos en venta, zona por zona',
+    body: 'Cada zona que más se busca tiene su página: los avisos de hoy y cuánto se pide por dormitorios o por barrio. También hay páginas de alquileres por departamento, monoambientes, dueño directo y residencias estudiantiles.',
+    to: '/venta-viviendas-uruguay',
+  },
+  {
+    date: '2026-12-25',
+    kind: 'nuevo',
+    title: 'Una página de laptops usadas',
+    body: 'Las laptops de Facebook y Mercado Libre sin mezclarlas con PC ni piezas, y páginas para MacBook, HP, Lenovo, Dell, Asus, gamer y de hasta US$ 200.',
+    to: '/laptops-usadas-uruguay',
+  },
+  {
+    date: '2026-12-25',
+    kind: 'nuevo',
     title: 'Qué se vendió y cuánto pedía',
     body: 'Los avisos de computadoras, alquileres, viviendas, autos y motos que se vendieron, se reservaron o se retiraron en los últimos 60 días, con el último precio que pedían. Y los que Facebook marca como vendidos salen antes de los directorios.',
     to: '/avisos-vendidos-uruguay',

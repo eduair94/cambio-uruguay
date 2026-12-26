@@ -31,6 +31,8 @@ const SHARED_ROOTS: Record<string, string> = {
   ContentPage: 'components/ContentPage.vue',
   CasasComparativa: 'components/CasasComparativa.vue',
   PropertySalesDirectory: 'components/property-sales/Directory.vue',
+  RentalsDirectory: 'components/rentals/Directory.vue',
+  ComputadorasDirectory: 'components/computadoras/Directory.vue',
   ActualidadNotaArticle: 'components/actualidad/NotaArticle.vue',
 }
 

@@ -24,7 +24,7 @@ const ADOPTION: readonly string[] = Object.freeze([
   'components/rentals/RentalAlertDialog.vue',
   'components/rentals/AvailabilityReport.vue',
   'components/media/PhotoViewer.vue',
-  'pages/alquileres-uruguay.vue',
+  'components/rentals/Directory.vue',
   // El mapa a pantalla completa de todas las páginas que lo usan (alquileres, ventas, descuentos…).
   'components/map/LocationsMap.vue',
   // Condiciones y avisos de /descuentos-con-tarjeta-uruguay: Atrás sacaba de la página (20/12/2026).
@@ -40,7 +40,7 @@ const ADOPTION: readonly string[] = Object.freeze([
 
 /** Lo usan sin ser un overlay de Vuetify: no hay `closeOnBack` que apagar. */
 const WITHOUT_VUETIFY_OVERLAY: Readonly<Record<string, string>> = Object.freeze({
-  'pages/alquileres-uruguay.vue':
+  'components/rentals/Directory.vue':
     'El detalle del mapa es un <aside> (MapPropertyDetail): en el celular se ve como una hoja.',
   'components/map/LocationsMap.vue':
     'La pantalla completa es el propio marco del mapa llevado a <body> con CSS, no un diálogo.',

@@ -7,14 +7,19 @@
       :items="[
         { title: t('home'), to: localePath('/') },
         { title: globalT('nav.directorios'), to: localePath(DIRECTORIOS_HUB.path) },
-        { title: t('sales'), disabled: true },
+        ...(landing
+          ? [
+              { title: t('sales'), to: localePath(PROPERTY_SALES_PATH) },
+              { title: landing.name, disabled: true },
+            ]
+          : [{ title: t('sales'), disabled: true }]),
       ]"
       density="compact"
       class="px-0 py-1"
     />
     <header class="sales-directory__header">
-      <h1 class="cu-page-title">{{ t('title') }}</h1>
-      <p>{{ t(smAndDown ? 'introShort' : 'intro') }}</p>
+      <h1 class="cu-page-title">{{ landing?.name ?? t('title') }}</h1>
+      <p>{{ landing?.lead ?? t(smAndDown ? 'introShort' : 'intro') }}</p>
       <!-- Alquileres, oportunidades, zonas y comprar o alquilar están en la barra "En esta sección". -->
       <!-- De dónde salen los avisos, en un popup: la sección queda debajo de una lista que crece
            al bajar, y el salto hasta ahí no llegaba. -->
@@ -103,7 +108,7 @@
           </VBtn>
           <ShareButtons
             :url="shareUrl"
-            :text="t('title')"
+            :text="landing?.name ?? t('title')"
             :description="chips.map(chip => chip.label).join(' · ')"
             :label="false"
             color="primary"
@@ -342,7 +347,13 @@
       </div>
     </div>
     <!-- Fuera del workspace: al lado de los filtros la columna mide ~400 px y la tabla no entra. -->
-    <PropertySalesYieldZones />
+    <PropertySalesYieldZones v-if="!landing" />
+    <SearchLandingsHousingPrices v-if="landing" :landing="landing" />
+    <SearchLandingsLinks
+      :landings="landingLinks"
+      :current="landing?.path"
+      :heading="landing ? 'Otras búsquedas de viviendas en venta' : undefined"
+    />
     <PropertySalesComparison v-model:open="compareOpen" :items="compareItems" />
     <DirectoryCoverageDialog
       v-model:open="coverageOpen"
@@ -372,6 +383,7 @@ import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vu
 import {
   normalizePropertySalesQuery,
   PROPERTY_SALE_RENT_SORTS,
+  PROPERTY_SALES_PATH,
   PROPERTY_SALES_TRACKED_SORTS,
   PROPERTY_SALES_TRACKED_VALUES,
   propertySalesQueryToParams,
@@ -383,11 +395,16 @@ import {
   type PropertySalesQuery,
   type PropertySalesResponse,
 } from '~/utils/propertySales'
+import { propertyMacroZone } from '~/utils/propertyMacroZones'
+import { landingLocation, landingQuery, type SearchLanding } from '~/utils/searchLandings/core'
+import { APARTMENT_LANDINGS, HOUSE_LANDINGS } from '~/utils/searchLandings/sales'
 import { propertyCardPlace } from '~/utils/propertyCard'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import type { CoverageSource } from '~/utils/directoryCoverage'
+/** `landing`: this directory as a search page, with a preset (utils/searchLandings/). */
+const props = defineProps<{ landing?: SearchLanding }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
 const { t: globalT } = useI18n({ useScope: 'global' })
 const route = useRoute()
@@ -412,7 +429,7 @@ const emptyFacets: PropertySalesResponse['facets'] = {
   sellers: [],
   sources: [],
 }
-const query = computed(() => normalizePropertySalesQuery(route.query))
+const query = computed(() => normalizePropertySalesQuery(landingQuery(props.landing, route.query)))
 const agencyName = useAgencySelection(() => query.value.agency)
 const savedEmpty = computed(
   () => savedOnly.value && (!favorites.ready.value || favorites.keys.value.length === 0)
@@ -424,7 +441,7 @@ const effectiveQuery = computed(() =>
 )
 const params = computed(() => propertySalesQueryToParams(effectiveQuery.value))
 const { data, pending, error, refresh } = await useAsyncData(
-  'property-sales-directory',
+  `property-sales-directory:${props.landing?.path ?? ''}`,
   () =>
     savedEmpty.value
       ? Promise.resolve(null)
@@ -529,6 +546,7 @@ const filterLabels: Record<string, string> = {
   department: 'department',
   locality: 'locality',
   neighborhood: 'neighborhood',
+  zone: 'zone',
   type: 'type',
   bedrooms: 'bedrooms',
   bathrooms: 'bathrooms',
@@ -556,6 +574,7 @@ const NUMBER_FILTERS = ['minPrice', 'maxPrice', 'minArea', 'maxArea']
 const PLACE_FILTERS = ['department', 'locality', 'neighborhood']
 function chipLabel(key: string, value: string): string {
   if (key === 'agency' && agencyName.value) return agencyName.value
+  if (key === 'zone') return propertyMacroZone(value)?.name ?? value
   if (key === 'rent') return t(value === 'season' ? 'rentChipSeason' : 'rentChipAnnual')
   // Cortas, como en alquileres: en el teléfono cada palabra de más es un renglón de fichas.
   if (PLACE_FILTERS.includes(key)) return value
@@ -599,6 +618,12 @@ function announce(message: string) {
   toastOpen.value = true
 }
 const track = useTrack()
+/** On a search page: the page itself while its preset stands, the directory once it changes. */
+function searchLocation(params: Record<string, string>) {
+  if (!props.landing) return { path: route.path, query: params }
+  const { path, query } = landingLocation(props.landing, PROPERTY_SALES_PATH, params)
+  return { path: localePath(path), query }
+}
 function navigate(next: PropertySalesQuery) {
   // Normalizada: un orden por rentabilidad elegido con ella apagada la enciende, y la URL lo dice.
   const normalized = normalizePropertySalesQuery(next as unknown as Record<string, unknown>)
@@ -617,7 +642,7 @@ function navigate(next: PropertySalesQuery) {
       normalized.sort,
       PROPERTY_SALES_TRACKED_SORTS
     )
-  return router.push({ path: route.path, query: params })
+  return router.push(searchLocation(params))
 }
 function openFilters(event: MouseEvent) {
   facetController?.abort()
@@ -666,6 +691,7 @@ function removeFilter(key: string) {
     page: 1,
   }
   if (key === 'department') {
+    next.zone = ''
     next.locality = ''
     next.neighborhood = ''
   }
@@ -707,6 +733,7 @@ function selectZone(zone: { department: string; neighborhood: string }) {
     department: zone.department,
     locality: '',
     neighborhood: zone.neighborhood,
+    zone: '',
     view: 'lista',
     page: 1,
   })
@@ -748,8 +775,10 @@ const coverageRows = computed<CoverageSource[]>(() =>
   }))
 )
 const shareUrl = computed(() => {
-  const url = new URL(route.path, 'https://cambio-uruguay.com')
-  const shareQuery = propertySalesQueryToParams(effectiveQuery.value)
+  const { path, query: shareQuery } = searchLocation(
+    propertySalesQueryToParams(effectiveQuery.value)
+  )
+  const url = new URL(path, 'https://cambio-uruguay.com')
   Object.entries(shareQuery).forEach(([key, value]) => url.searchParams.set(key, value))
   return url.href
 })
@@ -786,75 +815,96 @@ watch(mapFullscreen, value => {
   if (!value && !smAndDown.value) filtersOpen.value = false
 })
 onBeforeUnmount(() => facetController?.abort())
-useSeoMeta({
-  title: () => t('title'),
-  description: () => t('seoDescription'),
-  ogTitle: () => t('title'),
-  ogDescription: () => t('seoDescription'),
-  robots: () => (propertySalesFiltered(route.query) ? 'noindex,follow' : 'index,follow'),
-})
-useHead(() => ({
-  link: [
-    {
-      rel: 'canonical',
-      href: `https://cambio-uruguay.com${localePath('/venta-viviendas-uruguay')}`,
-    },
-  ],
-  script: [
-    {
-      key: 'property-sales-collection-schema',
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': 'CollectionPage',
-            '@id': `https://cambio-uruguay.com${localePath('/venta-viviendas-uruguay')}#collection`,
-            url: `https://cambio-uruguay.com${localePath('/venta-viviendas-uruguay')}`,
-            name: t('title'),
-            description: t('seoDescription'),
-            mainEntity:
-              data.value && !pending.value && !error.value
-                ? {
-                    '@type': 'ItemList',
-                    numberOfItems: data.value.items.length,
-                    itemListElement: data.value.items.map((item, index) => ({
-                      '@type': 'ListItem',
-                      position: index + 1,
-                      name: item.title,
-                      url: `https://cambio-uruguay.com${localePath(propertySalePath(item.key))}`,
-                    })),
-                  }
-                : undefined,
-          },
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: t('home'),
-                item: `https://cambio-uruguay.com${localePath('/')}`,
-              },
-              directoriosHubListItem(
-                2,
-                globalT('nav.directorios'),
-                `https://cambio-uruguay.com${localePath(DIRECTORIOS_HUB.path)}`
-              ),
-              {
-                '@type': 'ListItem',
-                position: 3,
-                name: t('sales'),
-                item: `https://cambio-uruguay.com${localePath('/venta-viviendas-uruguay')}`,
-              },
-            ],
-          },
-        ],
-      }).replace(/</g, '\\u003c'),
-    },
-  ],
-}))
-defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescription') })
+/** The other pages of the family: on one of them, first the ones of the same kind of home. */
+const landingLinks = computed(() =>
+  props.landing?.filters.type === 'apartamento'
+    ? [...APARTMENT_LANDINGS, ...HOUSE_LANDINGS]
+    : [...HOUSE_LANDINGS, ...APARTMENT_LANDINGS]
+)
+if (props.landing) {
+  useSearchLandingSeo({
+    landing: props.landing,
+    directory: { label: t('sales'), path: PROPERTY_SALES_PATH },
+    tag: 'VIVIENDAS EN VENTA',
+    total: () => data.value?.total ?? 0,
+    failed: () => !!error.value,
+    items: () =>
+      (data.value?.items ?? []).map(item => ({
+        name: item.title,
+        path: propertySalePath(item.key),
+      })),
+  })
+} else {
+  useSeoMeta({
+    title: () => t('title'),
+    description: () => t('seoDescription'),
+    ogTitle: () => t('title'),
+    ogDescription: () => t('seoDescription'),
+    robots: () => (propertySalesFiltered(route.query) ? 'noindex,follow' : 'index,follow'),
+  })
+  useHead(() => ({
+    link: [
+      {
+        rel: 'canonical',
+        href: `https://cambio-uruguay.com${localePath('/venta-viviendas-uruguay')}`,
+      },
+    ],
+    script: [
+      {
+        key: 'property-sales-collection-schema',
+        type: 'application/ld+json',
+        innerHTML: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'CollectionPage',
+              '@id': `https://cambio-uruguay.com${localePath('/venta-viviendas-uruguay')}#collection`,
+              url: `https://cambio-uruguay.com${localePath('/venta-viviendas-uruguay')}`,
+              name: t('title'),
+              description: t('seoDescription'),
+              mainEntity:
+                data.value && !pending.value && !error.value
+                  ? {
+                      '@type': 'ItemList',
+                      numberOfItems: data.value.items.length,
+                      itemListElement: data.value.items.map((item, index) => ({
+                        '@type': 'ListItem',
+                        position: index + 1,
+                        name: item.title,
+                        url: `https://cambio-uruguay.com${localePath(propertySalePath(item.key))}`,
+                      })),
+                    }
+                  : undefined,
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: t('home'),
+                  item: `https://cambio-uruguay.com${localePath('/')}`,
+                },
+                directoriosHubListItem(
+                  2,
+                  globalT('nav.directorios'),
+                  `https://cambio-uruguay.com${localePath(DIRECTORIOS_HUB.path)}`
+                ),
+                {
+                  '@type': 'ListItem',
+                  position: 3,
+                  name: t('sales'),
+                  item: `https://cambio-uruguay.com${localePath('/venta-viviendas-uruguay')}`,
+                },
+              ],
+            },
+          ],
+        }).replace(/</g, '\\u003c'),
+      },
+    ],
+  }))
+  defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescription') })
+}
 </script>
 <style scoped>
 .sales-directory {

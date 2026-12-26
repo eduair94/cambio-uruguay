@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
 import { buildRentalFilter, normalizeRentalQuery } from '../../utils/rentals'
 
 const APP = join(__dirname, '..', '..')
-const pagina = readFileSync(join(APP, 'pages', 'alquileres-uruguay.vue'), 'utf8')
+const pagina = readFileSync(join(APP, 'components', 'rentals', 'Directory.vue'), 'utf8')
 const mapa = readFileSync(join(APP, 'server', 'api', 'rentals', 'mapa.get.ts'), 'utf8')
 const lista = readFileSync(join(APP, 'server', 'api', 'rentals', 'index.get.ts'), 'utf8')
 // Since 2026-11-20 (P5) the list reaches `rentallistings` through its memo module: the filter, the
@@ -100,7 +100,7 @@ describe('buildRentalFilter', () => {
 
 describe('la página no manda los puntos en el SSR', () => {
   it('el mapa se pide sólo cuando alguien lo abre', () => {
-    const at = pagina.indexOf("'rental-directory-map'")
+    const at = pagina.indexOf('`rental-directory-map:')
     expect(at).toBeGreaterThan(-1)
     const bloque = pagina.slice(at, at + 400)
     expect(bloque).toContain('server: false')
@@ -108,7 +108,7 @@ describe('la página no manda los puntos en el SSR', () => {
   })
 
   it('sigue los filtros una vez abierto', () => {
-    const at = pagina.indexOf("'rental-directory-map'")
+    const at = pagina.indexOf('`rental-directory-map:')
     const block = pagina.slice(at, at + 400)
     expect(block).toContain('watch([view, mapKey]')
     expect(block).toContain("if (view.value === 'mapa') void loadMap()")
