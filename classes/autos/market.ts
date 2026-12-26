@@ -9,6 +9,7 @@ import { quantile } from "./stats";
 import { EXCLUDING_FLAGS } from "./analyze";
 import { guideYearsFor, type CarGuideEntry } from "./catalog/guide";
 import type { PatenteIndex } from "./declaredCosts";
+import { buildModelOffer } from "./modelOffer";
 import type { PublicCarMarketRow, PublicCarMarketSnapshot } from "./publicTypes";
 import type { CarListing } from "./types";
 
@@ -69,7 +70,7 @@ export function buildMarketSnapshots(
     const newest = [...group].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen))[0]!;
     snapshots.push({
       version: 1, slug, brand: newest.brand, model: newest.model, brandSlug: newest.brandSlug, modelSlug: newest.modelSlug,
-      generatedAt: options.generatedAt, listings: group.length, years, thinYears, rows,
+      generatedAt: options.generatedAt, listings: group.length, offer: buildModelOffer(group, options.now), years, thinYears, rows,
       patentes: options.patente?.yearsOf(slug) ?? [],
       ...guideYearsFor(newest.brandSlug, newest.modelSlug, options.guide ?? new Map()),
     });

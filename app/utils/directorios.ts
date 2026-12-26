@@ -158,6 +158,7 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
       { to: '/oportunidades-autos-usados-uruguay', label: 'Oportunidades' },
     ]),
     analisis: Object.freeze([
+      '/autos-usados-uruguay/precios',
       '/mercado-de-autos-usados-uruguay',
       '/evolucion-precio-autos-usados-uruguay',
       '/autos-chocados-y-con-deuda-uruguay',

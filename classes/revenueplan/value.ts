@@ -196,6 +196,7 @@ export const DIRECTORIO_PATHS = new Set([
   "/oportunidades-autos-usados-uruguay",
   "/mercado-de-autos-usados-uruguay",
   "/comparar-autos-usados-uruguay",
+  "/autos-usados-uruguay/precios",
   "/autos-chocados-y-con-deuda-uruguay",
   "/motos-usadas-uruguay",
   // 2026-11-30: el tasador de motos lee los avisos del directorio de arriba y es una herramienta

@@ -23,13 +23,7 @@
         es el que menos pide contra lo esperable para su año y sus km. Pueden ser otra versión,
         cabina o motor: mirá el título antes de comparar.
       </p>
-      <div class="car-picks__grid">
-        <div v-for="item in sameModelPicks" :key="item.car.key" class="car-picks__pick">
-          <p class="car-picks__label">{{ pickLabel(item) }}</p>
-          <p class="car-picks__diff">{{ diffText(item.car) }}</p>
-          <CarsListingCard :car="item.car" row />
-        </div>
-      </div>
+      <CarsLabeledCards :items="sameModelPicks" />
     </template>
 
     <template v-if="otherPicks.length || insight.alternatives.length">
@@ -41,13 +35,7 @@
           con carrocería {{ CAR_BODY_LABELS[insight.band.body].toLowerCase() }}</template
         >.
       </p>
-      <div v-if="otherPicks.length" class="car-picks__grid mb-4">
-        <div v-for="item in otherPicks" :key="item.car.key" class="car-picks__pick">
-          <p class="car-picks__label">{{ pickLabel(item) }}</p>
-          <p class="car-picks__diff">{{ diffText(item.car) }}</p>
-          <CarsListingCard :car="item.car" row />
-        </div>
-      </div>
+      <CarsLabeledCards v-if="otherPicks.length" :items="otherPicks" class="mb-4" />
       <template v-if="insight.alternatives.length">
         <p class="text-body-2 text-medium-emphasis mt-0 mb-2">
           {{
@@ -119,53 +107,30 @@ function pickLabel(item: CarInsightPick): string {
   return PICK_LABELS[item.kind]
 }
 
-const sameModelPicks = computed(() =>
-  props.insight.picks.filter(
-    item => !item.kind.startsWith('other-') && !props.shown?.includes(item.car.key)
-  )
-)
-const otherPicks = computed(() =>
-  props.insight.picks.filter(item => item.kind.startsWith('other-'))
-)
-
 /** Contra este aviso: plata, km y año, en una línea. */
 const diffText = (other: PublicCarListing): string =>
   `${carDifferences(props.car, other)
     .map(item => item.text)
     .join(' · ')} que ${props.offer ? 'el que te ofrecen' : 'este'}`
+
+const labeled = (items: readonly CarInsightPick[]) =>
+  items.map(item => ({ car: item.car, label: pickLabel(item), note: diffText(item.car) }))
+const sameModelPicks = computed(() =>
+  labeled(
+    props.insight.picks.filter(
+      item => !item.kind.startsWith('other-') && !props.shown?.includes(item.car.key)
+    )
+  )
+)
+const otherPicks = computed(() =>
+  labeled(props.insight.picks.filter(item => item.kind.startsWith('other-')))
+)
 </script>
 
 <style scoped>
 /* El segundo grupo lleva el aire entre grupos (24 px); el primero arranca al ras, exista o no el otro. */
 .car-picks > h3:not(:first-child) {
   margin-top: 24px;
-}
-/* Tarjetas en fila (foto a la izquierda) y columnas de 380 px o más: suelen ser una o dos, y en
-   columnas de tarjeta de 220 px una sola quedaba arrinconada a la izquierda con media página vacía
-   (2026-12-11). Una sola ocupa el ancho; dos van lado a lado desde ~800 px. En el teléfono la tarjeta
-   ya era la fila. */
-.car-picks__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-  gap: 16px;
-}
-/* Tres filas compartidas con las vecinas (subgrid): etiqueta, diferencia y tarjeta. Una etiqueta de
-   dos líneas baja la fila entera y las tarjetas arrancan a la misma altura. */
-.car-picks__pick {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
-  row-gap: 0;
-}
-.car-picks__label {
-  font-weight: 700;
-  font-size: 0.875rem;
-  margin: 0;
-}
-.car-picks__diff {
-  font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  margin: 0 0 8px;
 }
 .car-picks__typical {
   font-weight: 700;

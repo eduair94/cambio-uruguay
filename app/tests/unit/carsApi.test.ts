@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { CarMarketResponse } from '../../utils/cars'
 import { installNitroGlobals } from './helpers/nitro'
 
 const connectDb = vi.fn()
@@ -19,6 +20,20 @@ const findOneNewLean = vi.fn()
 const findNewLean = vi.fn()
 const countNew = vi.fn()
 const aggregateNew = vi.fn()
+// La lista de modelos se guarda por proceso: la misma para todas las pruebas del archivo.
+const modelsLean = vi.fn().mockResolvedValue([
+  {
+    generatedAt: '2026-12-26T12:00:00.000Z',
+    snapshot: {
+      slug: 'byd-dolphin',
+      brand: 'BYD',
+      brandSlug: 'byd',
+      model: 'Dolphin',
+      listings: 40,
+      offer: { fromUsd: 15_000, medianUsd: 18_000, body: 'hatchback' },
+    },
+  },
+])
 const closedCopyLean = vi.fn().mockResolvedValue(null)
 const chain = (lean: () => unknown) => {
   const query: Record<string, unknown> = {}
@@ -57,6 +72,9 @@ vi.mock('../../server/models/CarCatalog', () => ({
     aggregate: (pipeline: unknown) => ({ option: () => aggregateNew(pipeline) }),
   },
 }))
+vi.mock('../../server/models/CarMarketSnapshot', () => ({
+  CarMarketSnapshotModel: { find: () => chain(modelsLean) },
+}))
 vi.mock('../../server/models/ClosedCopies', () => ({
   closedCopyKey: () => 'key',
   closedCopyModel: () => ({ findOne: () => chain(closedCopyLean) }),
@@ -68,6 +86,7 @@ const listHandler = (await import('../../server/api/cars/index.get')).default
 const fichaHandler = (await import('../../server/api/cars/ficha/[key].get')).default
 const costsHandler = (await import('../../server/api/cars/costos/[key].get')).default
 const marketHandler = (await import('../../server/api/cars/market/[slug].get')).default
+const modelsHandler = (await import('../../server/api/cars/modelos.get')).default
 const opportunitiesHandler = (await import('../../server/api/car-opportunities.get')).default
 
 const row = {
@@ -505,12 +524,68 @@ describe('used-car APIs', () => {
     loadCarMarket.mockResolvedValue({
       version: 1,
       slug: 'byd-f3',
-      listings: 12,
+      brandSlug: 'byd',
+      listings: 9,
       years: [],
       rows: [],
     })
-    const market = (await marketHandler({} as never)) as { indexable: boolean }
-    expect(market.indexable).toBe(false)
+    findLean.mockResolvedValue([])
+    countDocuments.mockResolvedValue(0)
+    expect(await marketHandler({} as never)).toMatchObject({
+      indexable: false,
+      listings: [],
+      picks: [],
+    })
+  })
+  it('shows the first adverts of a model, the three it points at and its neighbours', async () => {
+    getRouterParam.mockReturnValue('byd-f3')
+    loadCarMarket.mockResolvedValue({
+      version: 1,
+      slug: 'byd-f3',
+      brand: 'BYD',
+      model: 'F3',
+      brandSlug: 'byd',
+      listings: 14,
+      offer: {
+        fromUsd: 9500,
+        medianUsd: 9900,
+        body: 'sedan',
+        cheapestKey: row.key,
+        lowestKmKey: 'ml-MLU000000001',
+        newestKey: row.key,
+        trims: [],
+      },
+      years: [],
+      rows: [],
+    })
+    countDocuments.mockResolvedValue(14)
+    findLean.mockResolvedValue([
+      row,
+      ...Array.from({ length: 13 }, (_, i) => ({ ...row, key: `ml-MLU70000000${i}` })),
+    ])
+    const response = (await marketHandler({} as never)) as CarMarketResponse
+    expect(response.indexable).toBe(true)
+    expect(response.listings).toHaveLength(12)
+    // El de menos km ya no está en el catálogo, y el más nuevo es el mismo que el más barato.
+    expect(response.picks.map(pick => [pick.kind, pick.car.key])).toEqual([['cheapest', row.key]])
+    expect(response.related.sameBrand.map(model => model.slug)).toEqual(['byd-dolphin'])
+    expect(response.related.similar).toEqual([])
+    expect(JSON.stringify(response)).not.toContain('SECRET')
+    expect(await modelsHandler({} as never)).toEqual({
+      generatedAt: '2026-12-26T12:00:00.000Z',
+      models: [
+        {
+          slug: 'byd-dolphin',
+          brand: 'BYD',
+          brandSlug: 'byd',
+          model: 'Dolphin',
+          listings: 40,
+          fromUsd: 15_000,
+          medianUsd: 18_000,
+          body: 'hatchback',
+        },
+      ],
+    })
   })
   it('answers 503 for opportunities without a snapshot', async () => {
     await expect(opportunitiesHandler({} as never)).rejects.toMatchObject({ statusCode: 503 })
