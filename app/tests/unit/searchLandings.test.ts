@@ -6,7 +6,11 @@ import { computerNormalizeQuery, computerQueryParams } from '../../utils/computa
 import { isMarketSeriesKey } from '../../utils/marketSeries'
 import { pageTitle } from '../../utils/pageSeo'
 import { PROPERTY_MACRO_ZONES } from '../../utils/propertyMacroZones'
-import { normalizePropertySalesQuery, propertySalesQueryToParams } from '../../utils/propertySales'
+import {
+  isPropertySalesSearch,
+  normalizePropertySalesQuery,
+  propertySalesQueryToParams,
+} from '../../utils/propertySales'
 import { propertySalesStages } from '../../utils/propertySalesQuery'
 import { rentalReturnPath } from '../../utils/rentalPresentation'
 import { normalizeRentalQuery, rentalQueryToParams } from '../../utils/rentals'
@@ -139,6 +143,8 @@ describe('moving from a search page', () => {
     expect(landingIndexable({}, 10)).toBe(true)
     expect(landingIndexable({}, 9)).toBe(false)
     expect(landingIndexable({ page: '2' }, 500)).toBe(false)
+    expect(landingIndexable({ utm_source: 'x', gclid: '1' }, 500)).toBe(true)
+    expect(landingIndexable({ utm_source: 'x', page: '2' }, 500)).toBe(false)
   })
 
   it('is the way back from a rental advert', () => {
@@ -147,6 +153,18 @@ describe('moving from a search page', () => {
     )
     expect(rentalReturnPath('/en/alquileres-uruguay/salto')).toBeNull()
     expect(rentalReturnPath('/alquileres-uruguay/salto/otra')).toBeNull()
+  })
+
+  it('is the way back from a sale advert', () => {
+    for (const url of [
+      '/venta-viviendas-uruguay?type=casa',
+      '/en/venta-viviendas-uruguay',
+      '/casas-en-venta/pocitos?bedrooms=3',
+      '/apartamentos-en-venta',
+    ])
+      expect(isPropertySalesSearch(url), url).toBe(true)
+    for (const url of ['/venta-viviendas-uruguay/infocasas-1', '/alquileres-uruguay/salto', '//x'])
+      expect(isPropertySalesSearch(url), url).toBe(false)
   })
 })
 

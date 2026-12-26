@@ -1,6 +1,7 @@
 import type { PriceHistorySeries } from './priceHistory'
 import { directoryPage } from './pageWithinResults'
 import { orderedRange } from './orderedRange'
+import { searchLandingDirectory } from './searchLandings/core'
 import { propertyMacroZone } from './propertyMacroZones'
 /** Public sale adverts. Separate from rentals and the private opportunity-analysis inputs. */
 import { PROPERTY_SALES_SEO_PILOT_KEYS } from './propertySalesSeo'
@@ -77,6 +78,12 @@ export interface PropertySaleFacet {
   count: number
 }
 export const PROPERTY_SALES_PATH = '/venta-viviendas-uruguay'
+
+/** A stored address the advert's «Volver» can go back to: the directory or one of its search pages. */
+export function isPropertySalesSearch(url: string): boolean {
+  const path = url.split(/[?#]/, 1)[0]!
+  return searchLandingDirectory(path.replace(/^\/(?:en|pt)(?=\/)/, '')) === PROPERTY_SALES_PATH
+}
 export const PROPERTY_SALES_FRESH_DAYS = 21
 export const PROPERTY_SALES_COLLATION = { locale: 'es', strength: 1 } as const
 export const PROPERTY_SALES_AMENITIES = [

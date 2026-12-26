@@ -29,7 +29,8 @@ export function isPropertySsrRequest(method: string | undefined, url: string | u
   path = path.replace(/^\/(en|pt)(?=\/|$)/, '')
   return (
     /^\/alquileres(?:\/|$)/.test(path) ||
-    /^\/alquileres-uruguay\/?$/.test(path) ||
+    /^\/alquileres-uruguay(?:\/|$)/.test(path) ||
+    /^\/(?:casas|apartamentos)-en-venta(?:\/|$)/.test(path) ||
     /^\/venta-viviendas-uruguay(?:\/|$)/.test(path)
   )
 }

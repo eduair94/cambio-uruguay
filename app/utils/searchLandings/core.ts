@@ -68,9 +68,12 @@ export function landingLocation(
   }
 }
 
+/** What an ad, a newsletter or a network adds to a link: it filters nothing. */
+const TRACKING = /^(?:utm_\w+|gclid|fbclid)$/
+
 /** Indexed only as it is linked: no extra filter, no page 2, and enough adverts to be an answer. */
 export function landingIndexable(query: Record<string, unknown>, total: number): boolean {
-  return total >= LANDING_MINIMUM && Object.keys(query).length === 0
+  return total >= LANDING_MINIMUM && Object.keys(query).every(key => TRACKING.test(key))
 }
 
 export function landingDescription(landing: SearchLanding, total: number): string {
