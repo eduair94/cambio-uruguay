@@ -315,10 +315,11 @@ export function closedDay(value: string, locale = 'es'): string {
 }
 /**
  * Lo que va delante de la fecha: el día que lo vimos así, o el último que estuvo publicado. Aparte de
- * ella, porque la frase entera es otra cada día y la traducción por máquina nunca la tendría.
+ * ella, porque la frase entera es otra cada día y la traducción por máquina nunca la tendría. Es una
+ * etiqueta completa y no media frase: «Desde el» suelto salía «De la part de» en francés.
  */
 export const closedSinceLabel = ({ state }: Pick<ClosedPublicListing, 'state'>): string =>
-  state === 'unlisted' ? 'Publicado hasta el' : 'Desde el'
+  state === 'unlisted' ? 'Publicado por última vez:' : 'Cambio detectado:'
 
 export const closedPriceLine = (
   listing: Pick<ClosedPublicListing, 'price' | 'currency'>

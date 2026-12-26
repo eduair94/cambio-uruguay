@@ -139,6 +139,15 @@ describe("classes/anthropic — labelled pool and monthly cap", () => {
     expect(calls.filter((k) => k === "sk-ant-usr-aaaa1111")).toHaveLength(27);
   });
 
+  it("a plan of the owner uses its committed cap, not an old one from the environment", async () => {
+    process.env.CLAUDE_CREDIT_KEYS = "aira=sk-ant-usr-aaaa1111";
+    process.env.ANTHROPIC_KEY_MONTHLY_CAP_USD = "aira=10";
+    // $2 per call: the old cap stops at the 5th call, the committed $100 at the 50th.
+    const calls = fakeClients({ "sk-ant-usr-aaaa1111": reply(4_000_000, 0) });
+    for (let i = 0; i < 60; i++) await askClaudePlain(String(i));
+    expect(calls).toHaveLength(50);
+  });
+
   it("ANTHROPIC_KEY_MONTHLY_CAP_USD=0 turns the cap off", async () => {
     process.env.CLAUDE_CREDIT_KEYS = "a=sk-ant-usr-aaaa1111";
     process.env.ANTHROPIC_KEY_MONTHLY_CAP_USD = "0";
