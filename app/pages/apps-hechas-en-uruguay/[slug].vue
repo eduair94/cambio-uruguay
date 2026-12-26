@@ -71,44 +71,74 @@ aviso + noindex.
     <section v-if="steamImages.length" class="af-block" aria-label="Imágenes del juego">
       <ul class="af-gallery cu-list-reset" :class="{ 'af-gallery--one': steamImages.length === 1 }">
         <li v-for="(image, index) in steamImages" :key="image.src">
-          <img
-            :src="image.src"
-            :alt="image.alt"
-            :width="image.w"
-            :height="image.h"
-            :loading="index < 2 ? 'eager' : 'lazy'"
-            :fetchpriority="index === 0 ? 'high' : undefined"
-            decoding="async"
-            referrerpolicy="no-referrer"
-          />
+          <button
+            type="button"
+            class="af-zoom"
+            :aria-label="openPhotoLabel(index)"
+            @click="openViewer(index)"
+          >
+            <img
+              :src="image.src"
+              :alt="image.alt"
+              :width="image.w"
+              :height="image.h"
+              :loading="index < 2 ? 'eager' : 'lazy'"
+              :fetchpriority="index === 0 ? 'high' : undefined"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            />
+          </button>
         </li>
       </ul>
       <p class="af-muted af-gallery__note">Imágenes de su ficha en Steam.</p>
     </section>
     <section v-else-if="desktopShot || mobileShot" class="af-shots" aria-label="Capturas">
       <figure v-if="desktopShot" class="af-shot af-shot--desktop">
-        <img
-          :src="desktopShot.src"
-          :alt="desktopShot.alt"
-          :width="desktopShot.w"
-          :height="desktopShot.h"
-          fetchpriority="high"
-          decoding="async"
-        />
+        <button
+          type="button"
+          class="af-zoom"
+          :aria-label="openPhotoLabel(0)"
+          @click="openViewer(0)"
+        >
+          <img
+            :src="desktopShot.src"
+            :alt="desktopShot.alt"
+            :width="desktopShot.w"
+            :height="desktopShot.h"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </button>
         <figcaption>En la computadora</figcaption>
       </figure>
       <figure v-if="mobileShot" class="af-shot af-shot--mobile">
-        <img
-          :src="mobileShot.src"
-          :alt="mobileShot.alt"
-          :width="mobileShot.w"
-          :height="mobileShot.h"
-          loading="lazy"
-          decoding="async"
-        />
+        <button
+          type="button"
+          class="af-zoom"
+          :aria-label="openPhotoLabel(desktopShot ? 1 : 0)"
+          @click="openViewer(desktopShot ? 1 : 0)"
+        >
+          <img
+            :src="mobileShot.src"
+            :alt="mobileShot.alt"
+            :width="mobileShot.w"
+            :height="mobileShot.h"
+            loading="lazy"
+            decoding="async"
+          />
+        </button>
         <figcaption>En el celular</figcaption>
       </figure>
     </section>
+    <!-- Una captura se toca para leerla: en el teléfono la de escritorio mide un tercio de su ancho. -->
+    <MediaPhotoViewer
+      v-if="viewerPhotos.length"
+      v-model="viewerOpen"
+      :photos="viewerPhotos"
+      :title="app.name"
+      :start-index="viewerStart"
+      referrer-policy="no-referrer"
+    />
 
     <section v-if="app.howItWorks.length" class="af-block" aria-labelledby="af-como">
       <h2 id="af-como" class="cu-section-title af-section-title">Cómo funciona</h2>
@@ -234,6 +264,7 @@ import {
   fichaAppNode,
   fichaDescription,
   fichaReleaseLine,
+  appsHechasViewerPhotos,
   fichaTagline,
   fichaTitle,
 } from '~/utils/appsHechasFicha'
@@ -303,6 +334,18 @@ const steamImages = computed(() => {
     ? [{ src: info.coverUrl, ...STEAM_COVER_SIZE, alt: `Portada de ${app.value!.name}` }]
     : []
 })
+
+// Las mismas imágenes, en el mismo orden en que están en la página, a pantalla completa.
+const { t } = useI18n()
+const viewerPhotos = computed(() => appsHechasViewerPhotos(app.value!, steamImages.value))
+const viewerOpen = ref(false)
+const viewerStart = ref(0)
+const openPhotoLabel = (index: number) =>
+  t('photoViewer.openPhoto', { n: index + 1, total: viewerPhotos.value.length })
+function openViewer(index: number) {
+  viewerStart.value = index
+  viewerOpen.value = true
+}
 const steamReadLabel = computed(() =>
   steam.value ? usefulAppsLongDate(steam.value.checkedAt.slice(0, 10)) : ''
 )
@@ -476,6 +519,19 @@ useHead(() => ({
 .af-gallery__note {
   margin-top: var(--cu-space-2);
   font-size: var(--cu-font-meta);
+}
+.af-zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: zoom-in;
+}
+.af-zoom:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
 }
 .af-shots {
   display: grid;

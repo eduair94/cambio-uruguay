@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { HechaEnUyPublic } from '../../utils/appsHechasEnUruguay'
 import {
+  appsHechasViewerPhotos,
   FICHA_DESCRIPTION_MAX,
   FICHA_TITLE_MAX,
   fichaDescription,
@@ -218,5 +219,41 @@ describe('un juego de Steam', () => {
     )
     expect(line({ state: 'proximamente', releaseDate: null })).toMatch(/no tiene fecha/)
     expect(line({ releaseDate: null })).toBe('')
+  })
+})
+
+// Grabación del 25/12/2026: seis toques seguidos sobre las capturas de una ficha y no pasaba nada.
+describe('las capturas se abren a pantalla completa', () => {
+  const shot = (kind: 'desktop' | 'mobile') => ({
+    kind,
+    src: `/api/apps-hechas/shot/firmauy/${kind}-0123456789ab.webp`,
+    w: 1280,
+    h: 800,
+    alt: `Captura ${kind}`,
+  })
+
+  it('en el orden de la página, aunque la base las traiga al revés', () => {
+    const photos = appsHechasViewerPhotos(app({ shots: [shot('mobile'), shot('desktop')] }), [])
+    expect(photos.map(photo => photo.alt)).toEqual(['Captura desktop', 'Captura mobile'])
+    expect(photos[0]).toMatchObject({
+      sourceName: 'FirmaUY',
+      sourceUrl: 'https://pypi.org/project/firmauy/',
+    })
+    expect(appsHechasViewerPhotos(app({ shots: [shot('mobile')] }), [])).toHaveLength(1)
+    expect(appsHechasViewerPhotos(app({ shots: [] }), [])).toEqual([])
+  })
+
+  it('con el archivo grande de Steam y no la miniatura', () => {
+    const photos = appsHechasViewerPhotos(app({ steam: { id: '2466990' } }), [
+      { src: 'https://shared.akamai.steamstatic.com/a/ss_1.600x338.jpg?t=17', alt: 'Captura 1' },
+    ])
+    expect(photos).toEqual([
+      {
+        url: 'https://shared.akamai.steamstatic.com/a/ss_1.jpg?t=17',
+        alt: 'Captura 1',
+        sourceName: 'Steam',
+        sourceUrl: 'https://store.steampowered.com/app/2466990/',
+      },
+    ])
   })
 })
