@@ -190,7 +190,8 @@ const stats = computed(() => {
   return [
     { label: 'Visitas', value: viewsNumber(current.visits), note: `en ${current.days} días` },
     { label: 'Se miraron', value: viewsNumber(current.items), note: `${page.many} distintos` },
-    ...(page.exit
+    // Se cuenta desde que contamos nosotros: un cero al principio no dice que nadie siguió.
+    ...(page.exit && current.exits
       ? [{ label: 'Siguieron', value: viewsNumber(current.exits), note: page.exit }]
       : []),
   ]

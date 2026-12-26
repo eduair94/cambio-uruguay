@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeCarRisk, risksOf } from "../../classes/autos/riskAnalyze";
+import { analyzeCarRisk, CAR_RISK_POLICY, risksOf } from "../../classes/autos/riskAnalyze";
 import type { CarDetail, CarListing } from "../../classes/autos/types";
 
 const NOW = new Date("2026-09-18T12:00:00.000Z");
@@ -40,6 +40,12 @@ describe("analyzeCarRisk", () => {
     expect(item!.gap).toBeGreaterThan(0.2);
     expect(item!.sample!.n).toBeGreaterThanOrEqual(5);
     expect(analysis.stats.measured).toBe(1);
+  });
+  it("names every advert that declares something, also past the published cap", () => {
+    const indebted = Array.from({ length: CAR_RISK_POLICY.maxItems + 5 }, () => car({ detail: detail("Tiene una deuda de 52000 pesos de patente.") }));
+    const analysis = analyzeCarRisk(indebted, { now: NOW });
+    expect(analysis.items).toHaveLength(CAR_RISK_POLICY.maxItems);
+    expect(analysis.declaredKeys.size).toBe(indebted.length);
   });
   it("never lets a risky advert into the reference: the cohort is the clean one", () => {
     const wrecked = Array.from({ length: 6 }, (_, index) =>

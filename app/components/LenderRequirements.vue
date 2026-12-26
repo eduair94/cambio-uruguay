@@ -15,7 +15,6 @@
       variant="text"
       color="link"
       size="small"
-      block
       class="lender-reqs__toggle"
       :append-icon="open ? 'mdi-chevron-up' : 'mdi-chevron-down'"
       :aria-expanded="open"
@@ -53,10 +52,13 @@ const hidden = computed(() => props.requirements.length - props.visible)
   line-height: 1.4;
 }
 /* La caja de un desplegable (DESIGN.md, Buttons → Box): a lo ancho, siempre a la vista y con la
-   flecha al final, así tocarla no le cambia ni el lugar ni el ancho. */
+   flecha al final, así tocarla no le cambia ni el lugar ni el ancho. Sin la prop
+   `block`, que pone `display: flex` y deja la flecha pegada al texto. */
 .lender-reqs > .lender-reqs__toggle {
+  display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   justify-content: stretch;
+  width: 100%;
   height: auto;
   min-height: 44px;
   margin-top: 8px;

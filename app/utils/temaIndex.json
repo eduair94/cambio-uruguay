@@ -1013,6 +1013,10 @@
         {
           "to": "/conviene-auto-moto-o-omnibus-uruguay",
           "label": "¿Auto, moto u ómnibus?"
+        },
+        {
+          "to": "/mejores-autos-para-revender-uruguay",
+          "label": "Autos para revender"
         }
       ],
       "guides": [
