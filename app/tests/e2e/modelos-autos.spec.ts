@@ -308,6 +308,20 @@ test('the model page opens the directory on this model and on a version', async 
   await expect(main.getByRole('link', { name: /Ford Focus SE Plus/ })).toHaveCount(0)
 })
 
+test('the share button never covers the title beside the photo', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 800 })
+  await open(page, `${HUB}/ford-focus`, 'light')
+  const gap = await page.locator('main .page-head').evaluate(head => {
+    const range = document.createRange()
+    range.selectNodeContents(head.querySelector('h1')!)
+    return (
+      head.querySelector('.share-trigger')!.getBoundingClientRect().left -
+      range.getBoundingClientRect().right
+    )
+  })
+  expect(gap).toBeGreaterThan(0)
+})
+
 test('the hub finds a model by name and opens its page', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await open(page, HUB, 'light')
