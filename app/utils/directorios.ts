@@ -132,6 +132,18 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     fuente: 'relevado',
   },
   {
+    id: 'residenciales',
+    to: '/residenciales-para-adultos-mayores-uruguay',
+    familia: 'vivienda',
+    titulo: 'Residenciales para adultos mayores',
+    queCompara:
+      'Residenciales y hogares de ancianos por departamento y barrio, con lo que dicen de cada uno las listas del MSP y del MIDES.',
+    icon: 'mdi-human-cane',
+    // La página abre con "{{ summary.total }} residenciales, hogares de ancianos y casas de salud".
+    unidad: 'residenciales',
+    fuente: 'relevado',
+  },
+  {
     id: 'autos',
     to: '/autos-usados-uruguay',
     familia: 'vehiculos',

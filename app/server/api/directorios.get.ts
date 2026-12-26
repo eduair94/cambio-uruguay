@@ -134,6 +134,13 @@ const RELEVADOS: Readonly<Record<string, Adapter>> = {
     const data = await get<{ entries?: unknown[]; readAt?: string } | null>('/api/desarmaderos')
     return cifra(data?.entries?.length, data?.readAt)
   },
+  async residenciales() {
+    // pages/residenciales-para-adultos-mayores-uruguay/index.vue: "{{ summary.total }} residenciales…".
+    const data = await get<{ summary?: { total?: number }; readAt?: string | null }>(
+      '/api/residenciales'
+    )
+    return cifra(data?.summary?.total, data?.readAt)
+  },
   async cortacesped() {
     // pages/cortadoras-de-cesped-uruguay.vue imprime "{{ payload.total }} avisos" de la vista sin
     // filtros: la misma ruta, el mismo campo.

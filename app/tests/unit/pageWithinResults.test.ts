@@ -96,6 +96,7 @@ describe('los directorios leen la página igual', () => {
       'pages/paneles-solares-uruguay/equipos.vue',
       'components/repuestos/Directory.vue',
       'components/equipar/Directorio.vue',
+      'components/residenciales/Directory.vue',
     ]) {
       const source = readFileSync(appDir + file, 'utf8')
       expect(source, file).toContain('directoryPageCount(')

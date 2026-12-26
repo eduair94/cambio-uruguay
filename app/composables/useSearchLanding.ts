@@ -35,13 +35,7 @@ export function useSearchLandingSeo(options: {
 }) {
   const { landing } = options
   const route = useRoute()
-  if (import.meta.server && options.failed()) {
-    const event = useRequestEvent()
-    if (event) {
-      setResponseStatus(event, 503)
-      useResponseHeader('cache-control').value = 'no-store, max-age=0'
-    }
-  }
+  usePageUnavailable(options.failed())
   usePageSeo(() => {
     const description = landingDescription(landing, options.total())
     return {

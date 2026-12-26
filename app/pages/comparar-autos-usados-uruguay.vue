@@ -360,13 +360,7 @@ const { data, error, status } = await useAsyncData(
 )
 const loadFailed = computed(() => !!error.value && !data.value)
 const refreshing = computed(() => status.value === 'pending' && !!data.value)
-if (import.meta.server && loadFailed.value) {
-  const event = useRequestEvent()
-  if (event) {
-    setResponseStatus(event, 503)
-    useResponseHeader('cache-control').value = 'no-store, max-age=0'
-  }
-}
+usePageUnavailable(loadFailed.value)
 
 const state = reactive<{
   mode: CarCompareMode

@@ -61,8 +61,8 @@ Lo que **no** se hizo, y por qué:
 
 - **Alquileres por barrio de Montevideo**: los contesta `/alquiler/<departamento>/<barrio>`.
 - **Autos por presupuesto, por modelo o por requisito**: `/hasta-…`, `/precios/…` y `/preguntas/…`.
-- **«Residencial» (2.900 por mes)**: en Uruguay quiere decir hogar de ancianos. El sitio no tiene esos
-  datos; sería un directorio aparte, con su fuente. Residencias estudiantiles y pensiones sí tienen página.
+- **«Residencial» (2.900 por mes)**: en Uruguay quiere decir hogar de ancianos y no sale de estos
+  avisos. Tiene su propio directorio desde el 26/12/2026 (`RESIDENCIALES.md`).
 
 ## Zonas
 

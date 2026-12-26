@@ -1631,6 +1631,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Residenciales para personas mayores (/residenciales-para-adultos-mayores-uruguay): las listas
+      // del MSP (PDF de habilitados y dos planillas de datos abiertos) y del MIDES (una tabla por
+      // departamento), unidas en un documento. Los lunes 08:19 UTC, ~1,5 min: las listas cambian un par
+      // de veces por año y la última lectura buena queda si algo falla. Needs APP_MONGO_URI.
+      name: "currency-residenciales",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_residenciales.js",
+      cron_restart: "19 8 * * 1",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Productos que te cambian la vida (/productos-que-te-cambian-la-vida-uruguay): lo que nombró
       // r/uruguay en el hilo del 19/11/2026 con su precio de hoy, SÓLO Mercado Libre por el puente
       // :9656 (classes/productosvida/registry.ts). El minuto :13 es el hueco libre del puente

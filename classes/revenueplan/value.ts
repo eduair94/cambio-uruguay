@@ -239,6 +239,8 @@ export const DIRECTORIO_PATHS = new Set([
   "/repuestos-de-autos-uruguay",
   // Desarmaderos (2026-12-22): directorio de negocios relevado por un job, como armadores.
   "/desarmaderos-de-autos-uruguay",
+  // Residenciales (2026-12-26): directorio relevado por un job. Sus zonas, en DIRECTORIO_PREFIXES.
+  "/residenciales-para-adultos-mayores-uruguay",
   // Paneles solares (2026-12-21): directorio de empresas relevado a mano, como armadores.
   "/paneles-solares-uruguay",
   "/paneles-solares-uruguay/equipos",
@@ -295,6 +297,7 @@ export const DIRECTORIO_PREFIXES = [
   "/ideas-de-negocio-para-retomar-uruguay/",
   "/inmobiliarias-uruguay/",
   "/laptops-usadas-uruguay/",
+  "/residenciales-para-adultos-mayores-uruguay/",
   "/motos-usadas-uruguay/",
   "/precio/",
   "/sillas-escritorio-uruguay/",

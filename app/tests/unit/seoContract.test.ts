@@ -332,6 +332,9 @@ const NOINDEXED = [
   // Repuestos (21/12/2026): el directorio y cada marca se indexan; una búsqueda con filtros, no.
   'repuestos-de-autos-uruguay/[marca].vue',
   'repuestos-de-autos-uruguay/index.vue',
+  // Residenciales (26/12/2026): el país y cada zona se indexan; una búsqueda con filtros, no.
+  'residenciales-para-adultos-mayores-uruguay/[zona].vue',
+  'residenciales-para-adultos-mayores-uruguay/index.vue',
   // Los enlaces guardados de Compartir: selecciones del lector, nunca contenido propio.
   's/[id].vue',
   // La página de un local del SIPC: indexable con 30 precios vigentes o más, como su entrada del

@@ -149,13 +149,7 @@ const departmentItems = computed(() => [
 const operationItems = computed(() =>
   (['all', 'rent', 'sale'] as const).map(value => ({ title: t(value), value }))
 )
-if (import.meta.server && error.value) {
-  const event = useRequestEvent()
-  if (event) {
-    setResponseStatus(event, 503)
-    useResponseHeader('cache-control').value = 'no-store'
-  }
-}
+usePageUnavailable(!!error.value)
 const filtered = computed(
   () =>
     !!(

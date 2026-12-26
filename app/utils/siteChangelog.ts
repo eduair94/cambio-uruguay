@@ -45,6 +45,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-26',
+    kind: 'nuevo',
+    title: 'Residenciales y hogares de ancianos de todo el país',
+    body: 'Buscá por nombre, barrio o departamento y mirá cuáles están en la lista de habilitados del Ministerio de Salud Pública, con dirección, teléfono y plazas. También qué mirar en la visita, qué tiene que decir el contrato y a quién denunciar.',
+    to: '/residenciales-para-adultos-mayores-uruguay',
+  },
+  {
     date: '2026-12-25',
     kind: 'nuevo',
     title: 'Casas y apartamentos en venta, zona por zona',
