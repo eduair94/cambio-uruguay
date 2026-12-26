@@ -224,7 +224,7 @@
 
 <script setup lang="ts">
 import { CAR_COMPARE_LINK_MIN, CAR_COMPARE_PATH } from '~/utils/carCompare'
-import { carBrandPath, carBrandSlug } from '~/utils/carBrandPage'
+import { carBrandPath } from '~/utils/carBrandPage'
 import { displayTrim } from '~/utils/carMarketTable'
 import {
   CAR_MODELS_PATH,
@@ -241,6 +241,7 @@ import {
 import { CAR_VALUATION_PATH } from '~/utils/carsValuation'
 import {
   CARS_PATH,
+  carBrandSlug,
   carMarketPath,
   carMarketSlugValid,
   formatCarDate,

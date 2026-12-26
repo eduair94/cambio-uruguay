@@ -26,15 +26,16 @@
         Facebook Marketplace y las webs de automotoras.
         <template v-if="cheapest">
           El más barato es un <b translate="no">{{ cheapest.model }}</b> que pide
-          <b>{{ formatCarUsd(cheapest.fromUsd!) }}</b>.
+          <b>{{ formatCarUsd(cheapest.fromUsd!) }}</b
+          >.
         </template>
         <template #after>
           <VBtn color="primary" class="cu-cta-btn" :to="directoryLink">
             Ver los {{ total }} avisos
           </VBtn>
           <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
-            Avisos leídos el <span>{{ formatCarDate(data.generatedAt) }}</span>. Son precios
-            pedidos, no una tasación.
+            Avisos leídos el <span>{{ formatCarDate(data.generatedAt) }}</span
+            >. Son precios pedidos, no una tasación.
             <template v-if="data.models.some(row => row.photo)"
               >Las fotos son de esos avisos.</template
             >

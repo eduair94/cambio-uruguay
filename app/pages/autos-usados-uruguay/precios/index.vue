@@ -25,7 +25,8 @@
         <p class="text-body-2 text-medium-emphasis mt-2 mb-0" aria-live="polite">
           <span v-if="matches.length === 1">1 modelo con diez avisos o más.</span>
           <span v-else>{{ matches.length }} modelos con diez avisos o más.</span>
-          Leídos el <span>{{ formatCarDate(data.generatedAt) }}</span>.
+          Leídos el <span>{{ formatCarDate(data.generatedAt) }}</span
+          >.
           <template v-if="hasPhotos">Las fotos son de avisos de hoy.</template>
         </p>
       </template>
