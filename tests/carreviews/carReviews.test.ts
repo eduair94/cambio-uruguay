@@ -184,14 +184,14 @@ describe("el puntaje", () => {
 
 describe("una corrida", () => {
   function setup(over: Partial<ReviewDeps> = {}, stored: Partial<ReviewStore> = {}) {
-    const kept: { harvests: string[]; pending: ReviewCandidate[]; batches: number[]; worked: boolean[] } = { harvests: [], pending: [], batches: [], worked: [] };
+    const kept: { harvests: string[]; due: string[]; pending: ReviewCandidate[]; batches: number[]; worked: boolean[] } = { harvests: [], due: [], pending: [], batches: [], worked: [] };
     const store: ReviewStore = {
       ensureIndexes: async () => undefined,
       listedModels: async () => listed,
-      harvestedAt: async () => new Map(),
+      dueAt: async () => new Map(),
       knownThreads: async () => new Map(),
       knownCandidates: async () => new Set(),
-      saveHarvest: async (one, _rank, rows, _threads, _at, complete) => { if (complete) kept.harvests.push(one.marketSlug); kept.pending.push(...rows); },
+      saveHarvest: async (one, _rank, rows, _threads, dueAt) => { kept.harvests.push(one.marketSlug); kept.due.push(dueAt.slice(0, 10)); kept.pending.push(...rows); },
       pending: async limit => kept.pending.slice(0, limit),
       saveBatch: async batch => { kept.batches.push(batch.length); kept.pending.splice(0, batch.length); },
       postpone: async batch => { kept.pending.push(...kept.pending.splice(0, batch.length)); },
@@ -247,14 +247,14 @@ describe("una corrida", () => {
 
   it("tres modelos sin un solo hilo no son Reddit caído: quedan leídos y la cola avanza", async () => {
     const { kept, run } = setup({ search: async () => [] });
-    expect(await run()).toMatchObject({ redditDown: false, models: 3, threads: 0 });
-    expect(kept.harvests).toEqual(["peugeot-208", "renault-kwid", "fiat-uno"]);
+    expect(await run()).toMatchObject({ redditDown: false, models: 3, threads: 0, silentSubs: [] });
+    expect(kept.due).toEqual(["2027-01-10", "2027-01-10", "2027-01-10"]);
   });
 
-  it("si una comunidad no contestó guarda lo leído, y el modelo vuelve en la próxima", async () => {
+  it("si una comunidad no contesta nunca, la cola avanza igual, el modelo vuelve antes y la corrida lo dice", async () => {
     const { kept, run } = setup({ search: async sub => (sub === "ArAutos" ? [post()] : sub === "carros" ? null : []) });
-    expect(await run()).toMatchObject({ models: 3, candidates: 60 });
-    expect(kept.harvests).toEqual([]);
+    expect(await run()).toMatchObject({ models: 3, candidates: 60, redditDown: false, silentSubs: ["carros"] });
+    expect(kept.due).toEqual(["2026-12-28", "2026-12-28", "2026-12-28"]);
   });
 
   it("borra lo que esperó más de un mes", async () => {
@@ -264,8 +264,8 @@ describe("una corrida", () => {
   });
 
   it("no vuelve sobre un modelo leído hace poco, y se detiene antes de pasarse de pedidos", async () => {
-    const recent = new Map(listed.map(row => [row.slug, "2026-12-20T00:00:00Z"]));
-    expect(await setup({}, { harvestedAt: async () => recent }).run()).toMatchObject({ models: 0, redditDown: false });
+    const recent = new Map(listed.map(row => [row.slug, "2027-01-04T00:00:00.000Z"]));
+    expect(await setup({}, { dueAt: async () => recent }).run()).toMatchObject({ models: 0, redditDown: false });
     expect(await setup().run({ redditCalls: 35 })).toMatchObject({ models: 2 });
   });
 });

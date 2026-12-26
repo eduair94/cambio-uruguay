@@ -13,6 +13,8 @@ export const REVIEW_LIMITS = {
   minListings: 10,
   /** Cada vuelta lee los hilos que siguen: los ya leídos no se repiten si no crecieron. */
   refreshDays: 15,
+  /** Si una comunidad no contestó, el modelo vuelve antes, pero deja pasar a los demás. */
+  retryDays: 2,
   /** 1,2 s cada uno (classes/reddit.ts): unos 20 minutos. */
   redditCalls: 900,
   /** Un modelo entero: una búsqueda por comunidad y un pedido por hilo. */
@@ -46,6 +48,8 @@ export interface ReviewSummary {
   scored: number;
   /** Reddit no contestó ni una búsqueda de tres modelos seguidos. */
   redditDown: boolean;
+  /** Comunidades que no contestaron ni una búsqueda en toda la corrida: cerradas, o con otro nombre. */
+  silentSubs: string[];
 }
 
 /** Los modelos del directorio que el diccionario sabe reconocer en un texto. */
@@ -63,17 +67,17 @@ export function reviewModels(listed: ReadonlyArray<{ slug: string; listings: num
     });
 }
 
-async function harvestModel(deps: ReviewDeps, model: ReviewModel, rank: number, secret: string): Promise<{ calls: number; answered: number; threads: number; candidates: number }> {
+async function harvestModel(deps: ReviewDeps, model: ReviewModel, rank: number, secret: string, limits: typeof REVIEW_LIMITS): Promise<{ calls: number; answered: string[]; threads: number; candidates: number }> {
   const found: ReviewCandidate[] = [];
   const threads: StoredThread[] = [];
   const at = deps.now().toISOString();
   let calls = 0;
-  let answered = 0;
+  const answered: string[] = [];
   for (const { sub, country } of REVIEW_SUBS) {
     const results = await deps.search(sub, searchQuery(model));
     calls++;
     if (!results) continue;
-    answered++;
+    answered.push(sub);
     for (const post of pickThreads(results, model, await deps.store.knownThreads(results.map(row => row.id)))) {
       const comments = await deps.comments(sub, post.id);
       calls++;
@@ -85,7 +89,10 @@ async function harvestModel(deps: ReviewDeps, model: ReviewModel, rank: number, 
     }
   }
   const kept = capCandidates(found, model);
-  if (answered) await deps.store.saveHarvest(model, rank, kept, threads, at, answered === REVIEW_SUBS.length);
+  if (answered.length) {
+    const days = answered.length === REVIEW_SUBS.length ? limits.refreshDays : limits.retryDays;
+    await deps.store.saveHarvest(model, rank, kept, threads, new Date(deps.now().getTime() + days * 86_400_000).toISOString());
+  }
   return { calls, answered, threads: threads.length, candidates: kept.length };
 }
 
@@ -97,30 +104,33 @@ export async function refreshCarReviews(
   await store.ensureIndexes();
   const listed = await store.listedModels();
   const models = reviewModels(listed, dictionary);
-  const summary: ReviewSummary = { models: 0, threads: 0, candidates: 0, questions: 0, classified: 0, opinions: 0, reports: 0, scored: 0, redditDown: false };
+  const summary: ReviewSummary = { models: 0, threads: 0, candidates: 0, questions: 0, classified: 0, opinions: 0, reports: 0, scored: 0, redditDown: false, silentSubs: [] };
 
-  const harvested = await store.harvestedAt();
-  const daysAgo = (days: number): string => new Date(deps.now().getTime() - days * 86_400_000).toISOString();
-  const due = daysAgo(limits.refreshDays);
+  const dueAt = await store.dueAt();
+  const now = deps.now().toISOString();
+  const heard = new Set<string>();
   let calls = 0;
   let silent = 0;
   for (const [rank, model] of models.entries()) {
     if (calls + limits.callsPerModel > limits.redditCalls) break;
-    if ((harvested.get(model.marketSlug) ?? "") > due) continue;
-    const read = await harvestModel(deps, model, rank, options.secret);
+    if ((dueAt.get(model.marketSlug) ?? "") > now) continue;
+    const read = await harvestModel(deps, model, rank, options.secret, limits);
     calls += read.calls;
-    silent = read.answered ? 0 : silent + 1;
+    silent = read.answered.length ? 0 : silent + 1;
     if (silent >= 3) {
       summary.redditDown = true;
       break;
     }
-    if (!read.answered) continue;
+    if (!read.answered.length) continue;
+    for (const sub of read.answered) heard.add(sub);
     summary.models++;
     summary.threads += read.threads;
     summary.candidates += read.candidates;
   }
 
-  const expired = await store.expirePending(daysAgo(limits.pendingDays));
+  if (summary.models >= 3) summary.silentSubs = REVIEW_SUBS.map(({ sub }) => sub).filter(sub => !heard.has(sub));
+
+  const expired = await store.expirePending(new Date(deps.now().getTime() - limits.pendingDays * 86_400_000).toISOString());
   if (expired) deps.log(`${expired} comentarios sin clasificar en ${limits.pendingDays} días: se borró lo que decían`);
 
   let failed = 0;
@@ -147,6 +157,6 @@ export async function refreshCarReviews(
   await store.publish(reports, at, worked);
   summary.reports = reports.length;
   summary.scored = reports.filter(report => report.score !== null).length;
-  deps.log(`${models.length} modelos con avisos suficientes, ${harvested.size + summary.models} leídos alguna vez`);
+  deps.log(`${models.length} modelos con avisos suficientes, ${summary.models} leídos en esta corrida`);
   return summary;
 }

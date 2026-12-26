@@ -63,9 +63,10 @@ export const reviewStore = {
     return withNewCarModels(meta?.meta?.models ?? [], (await loadNewCatalogMeta())?.models ?? []);
   },
 
-  async harvestedAt(): Promise<Map<string, string>> {
+  /** Cuándo le toca de nuevo a cada modelo ya leído. */
+  async dueAt(): Promise<Map<string, string>> {
     const rows = await (await db()).collection(METAS).find({ key: /^model:/ }).toArray();
-    return new Map(rows.map(row => [String(row.key).slice(6), String(row.harvestedAt)]));
+    return new Map(rows.map(row => [String(row.key).slice(6), String(row.dueAt)]));
   },
 
   /** Cuántos comentarios tenía cada hilo la última vez que se leyó. */
@@ -79,13 +80,13 @@ export const reviewStore = {
     return new Set(rows.map(row => String(row.id)));
   },
 
-  /** Los hilos se guardan al final: un corte antes vuelve a leerlos. Con una búsqueda sin respuesta, el modelo sigue en la cola. */
+  /** Los hilos se guardan al final: un corte antes vuelve a leerlos. */
   async saveHarvest(
-    model: ReviewModel, rank: number, candidates: readonly ReviewCandidate[], threads: readonly StoredThread[], at: string, complete: boolean,
+    model: ReviewModel, rank: number, candidates: readonly ReviewCandidate[], threads: readonly StoredThread[], dueAt: string,
   ): Promise<void> {
     await upsert(CANDIDATES, "id", candidates.map(row => ({ ...row, rank, tries: 0, done: false })), true);
     await upsert(THREADS, "postId", threads);
-    if (complete) await upsert(METAS, "key", [{ key: `model:${model.marketSlug}`, harvestedAt: at }]);
+    await upsert(METAS, "key", [{ key: `model:${model.marketSlug}`, dueAt }]);
   },
 
   /** Lo que nunca se preguntó primero: una tanda que falla no tapa a las demás. */

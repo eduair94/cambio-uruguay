@@ -45,6 +45,7 @@ async function main(): Promise<void> {
     { secret, limits: scoreOnly ? { ...REVIEW_LIMITS, redditCalls: 0, questionsPerRun: 0 } : REVIEW_LIMITS },
   );
   console.log(`[car-reviews] ${JSON.stringify(summary)}`);
+  if (summary.silentSubs.length) throw new Error(`no contestó ninguna búsqueda: r/${summary.silentSubs.join(", r/")} (¿cerrada, o cambió de nombre? classes/carreviews/themes.ts)`);
   if (summary.redditDown) throw new Error("Reddit no contestó las búsquedas de tres modelos seguidos; los puntajes sí se rehicieron");
 }
 
