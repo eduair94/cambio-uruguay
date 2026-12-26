@@ -48,9 +48,13 @@ describe("what a list changes", () => {
   });
   it("an empty list, or half of what is stored, is no evidence that the rest is gone", () => {
     const many = Array.from({ length: 40 }, (_, index) => reading({ id: `infocasas:${100 + index}` })), stored = run(new Map(), 20, many).docs;
-    expect(run(first.docs, 21, [])).toMatchObject({ whole: false, missed: [] });
+    expect(run(stored, 21, [])).toMatchObject({ whole: false, missed: [] });
     expect(run(stored, 21, many.slice(0, 15))).toMatchObject({ whole: false, missed: [] });
     expect(run(stored, 21, many.slice(0, 30)).missed).toHaveLength(10);
+    // A department with one advert is one sale away from none.
+    const last = run(new Map(), 20, [reading({ id: "infocasas:7" })]).docs, gone = run(last, 21, []);
+    expect(gone).toMatchObject({ whole: true, missed: ["infocasas:7"], retired: [] });
+    expect(run(gone.docs, 22, []).retired).toEqual(["infocasas:7"]);
     // Ten days later nobody has seen the others: the list is that short.
     expect(mergePart(stored, part(many.slice(0, 15), { readAt: "2027-01-02T09:00:00.000Z" })).whole).toBe(true);
   });
@@ -61,16 +65,22 @@ describe("which lists are read next", () => {
   const land = part([reading()], { source: "casasweb", stream: "chacras" });
   it("the ones never read first, then the oldest, and none read in the last hours", () => {
     expect(dueStreams(state, now, 20)).toEqual(LAND_STREAMS.casasweb);
-    const read = recordPart(state, land, true);
+    const read = recordPart(state, land, true, true);
     expect(dueStreams(read, now, 20)).toEqual(["terrenos", "campos"]);
     expect(dueStreams({ ...read, streams: { ...read.streams, terrenos: "2026-12-24T00:00:00.000Z" } }, now, 20)).toEqual(["campos", "terrenos"]);
   });
-  it("a cut list, or one with adverts waiting for their page, is due again", () => {
-    expect(recordPart(state, land, false)).toBe(state);
-    expect(recordPart(state, { ...land, pending: 3 }, true)).toBe(state);
+  it("a list with adverts waiting for their page is due again, and its newest adverts alone change nothing", () => {
+    expect(recordPart(state, { ...land, pending: 3 }, true, true)).toBe(state);
+    expect(recordPart(state, land, false, false)).toBe(state);
+  });
+  it("a list that did not come whole waits its turn, and then goes behind the others", () => {
+    const failed = recordPart(state, land, false, true), hours = (value: number) => Date.parse(land.readAt) + value * 3_600_000;
+    expect(failed.streams).toEqual({});
+    expect(dueStreams(failed, hours(4), 20)).toEqual(["terrenos", "campos"]);
+    expect(dueStreams(failed, hours(12), 20)).toEqual(["terrenos", "campos", "chacras"]);
   });
   it("a portal is as old as its oldest list, and one that never answered as its first attempt", () => {
-    const read = recordPart(state, land, true);
+    const read = recordPart(state, land, true, true);
     expect(sourceReadAt(read)).toBe(state.since);
     const all = { ...state, streams: Object.fromEntries(LAND_STREAMS.casasweb.map((stream, index) => [stream, `2026-12-2${index + 3}T00:00:00.000Z`])) };
     expect(sourceReadAt(all)).toBe("2026-12-23T00:00:00.000Z");

@@ -45,16 +45,23 @@ export interface LandSourceState {
   since: string;
   /** Last time each list was read to its end. */
   streams: Record<string, string>;
+  /** Last time each list was asked for whole and did not come whole. */
+  tried?: Record<string, string>;
 }
 
 /** The oldest whole read among the lists of a portal: how old its picture of the market can be. */
 export function sourceReadAt(state: LandSourceState): string {
   return LAND_STREAMS[state.key].map(stream => state.streams[stream] ?? state.since).sort()[0]!;
 }
-/** The lists nobody read whole in the last hours; the ones never read first, then the oldest. */
+/** Hours a list that did not come whole waits: one page that always fails must not cost the whole list five times a day. */
+const RETRY_HOURS = 10;
+/** The lists nobody read whole in the last hours; the ones never asked for first, then the ones asked for longest ago. */
 export function dueStreams(state: LandSourceState, now: number, hours: number): string[] {
-  const at = (stream: string) => state.streams[stream] ?? "";
-  return LAND_STREAMS[state.key].filter(stream => !(now - Date.parse(at(stream)) < hours * 3_600_000)).sort((a, b) => at(a).localeCompare(at(b)));
+  const read = (stream: string) => state.streams[stream] ?? "", tried = (stream: string) => state.tried?.[stream] ?? "";
+  const within = (at: string, limit: number) => now - Date.parse(at) < limit * 3_600_000;
+  const asked = (stream: string) => read(stream) > tried(stream) ? read(stream) : tried(stream);
+  return LAND_STREAMS[state.key].filter(stream => !within(read(stream), hours) && !within(tried(stream), RETRY_HOURS))
+    .sort((a, b) => asked(a).localeCompare(asked(b)));
 }
 
 const hashOf = (value: unknown): string => createHash("sha1").update(JSON.stringify(value)).digest("base64").slice(0, 16);
@@ -92,12 +99,14 @@ export interface LandMerge {
 /** Days after which an advert its list does not show is no evidence of how long that list is. */
 const EXPECTED_DAYS = 10;
 
-/** A list read "to its end" with nothing in it, or half of what is stored, says more about the portal than about the market. */
+/** Lists this short do run out: a department with a single advert is one sale away from none. */
+const SMALL_LIST = 5;
+/** A long list read "to its end" with nothing in it, or half of what is stored, says more about the portal than about the market. */
 function believable(stored: ReadonlyMap<string, LandDoc>, part: LandPart): boolean {
   const since = new Date(Date.parse(part.readAt) - EXPECTED_DAYS * DAY).toISOString();
   let expected = 0;
   for (const doc of stored.values()) if (doc.source === part.source && doc.listing.stream === part.stream && !doc.retiredAt && doc.lastSeen >= since) expected++;
-  return part.seen === 0 ? expected === 0 : expected < 10 || part.seen >= expected * 0.5;
+  return part.seen === 0 ? expected < SMALL_LIST : expected < 10 || part.seen >= expected * 0.5;
 }
 
 /** Applies what one list says to what is stored. Pure, so a dry run decides exactly what a real one would. */
@@ -131,9 +140,13 @@ export function mergePart(stored: ReadonlyMap<string, LandDoc>, part: LandPart):
   return { docs, changed, same, missed, retired, whole };
 }
 
-/** Counts a list as read only when it was whole and nothing in it waits to be read. */
-export function recordPart(state: LandSourceState, part: LandPart, whole: boolean): LandSourceState {
-  return whole && !part.pending ? { ...state, streams: { ...state.streams, [part.stream]: part.readAt } } : state;
+/**
+ * Counts a list as read only when it was whole and nothing in it waits to be read. `asked`: it was asked for
+ * whole and not only for its newest adverts.
+ */
+export function recordPart(state: LandSourceState, part: LandPart, whole: boolean, asked: boolean): LandSourceState {
+  if (whole && !part.pending) return { ...state, streams: { ...state.streams, [part.stream]: part.readAt } };
+  return asked && !whole ? { ...state, tried: { ...state.tried, [part.stream]: part.readAt } } : state;
 }
 
 const collection = (name: string) => appConnection().collection(name);

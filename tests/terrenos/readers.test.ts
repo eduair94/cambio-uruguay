@@ -78,9 +78,13 @@ describe("facts: only what the seller writes, and a denial is not a statement", 
   it.each([
     ["no es zona inundable", []], ["libre de área inundable", []], ["No se trata de zona inundable", []], ["terreno alto, nunca se inunda", []], ["zona no inundable", []],
     ["la zona más baja de la calle, no siendo un área inundable", []], ["no está en zona inundable", []],
-    ["una parte inundable al fondo", ["floodable"]], ["terreno inundable", ["floodable"]],
+    ["Campo de 20 hectáreas, sin zonas inundables", []], ["No tiene zonas inundables", []], ["No posee áreas inundables", []], ["Sin partes inundables", []],
+    ["No cuenta con sectores inundables", []], ["Lejos de zonas inundables", []], ["nada inundable", []], ["NO-INUNDABLE", []], ["no apto inundable", []], ["no resulta inundable", []],
+    ["jamás se inundó ni es inundable", []],
+    ["una parte inundable al fondo", ["floodable"]], ["terreno inundable", ["floodable"]], ["No tiene construcciones. Tiene zonas inundables", ["floodable"]], ["bajo, se inunda cada invierno", ["floodable"]], ["la zona baja del fondo puede inundarse", ["floodable"]],
     ["agua en pozo semisurgente", []], ["terreno en pozo de agua", []], ["lotes en pozo, entrega 2028", ["presale"]], ["Preventa de lotes", ["presale"]],
     ["Entrega inmediata de la posesión del terreno", []], ["posesión con la firma del boleto", []], ["vende la posesión", ["possession"]], ["posesión de más de 30 años", ["possession"]],
+    ["no es venta de derechos posesorios", []], ["Entrega de posesión con 10 años de garantía", []], ["sin títulos pendientes", []], ["terreno sin título", ["possession"]],
     ["no hay derechos hereditarios de por medio", []], ["se vende cuota indivisa", ["rights"]],
   ])("%s", (text, conditions) => expect(landConditions("Terreno", text)).toEqual(conditions));
   it("sold and reserved adverts leave", () => {

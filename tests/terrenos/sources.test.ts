@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { casaswebDetailQueue, casaswebSurface, keepCasaswebDetail, readCasaswebLandDetail, readCasaswebLandPage, readCasaswebLands } from "../../classes/terrenos/sources/casasweb";
 import { INFOCASAS_LAND_STREAMS, infoCasasLandUrl, readInfoCasasLand, readInfoCasasLands, type InfoCasasLandRow } from "../../classes/terrenos/sources/infocasas";
 import { readCategory, readFlood } from "../../classes/terrenos/soil";
-import type { LandPart } from "../../classes/terrenos/types";
+import type { LandPart, LandReading } from "../../classes/terrenos/types";
 import { NOW, reading } from "./factory";
 
 const all = async (parts: AsyncGenerator<LandPart>): Promise<LandPart[]> => {
@@ -115,6 +115,23 @@ describe("Casasweb", () => {
     ], Date.parse(NOW), 1);
     expect(queue.first.map(row => row.id)).toEqual(["casasweb:NEW", "casasweb:RETRY"]);
     expect(queue.again.map(row => row.id)).toEqual(["casasweb:OLDEST"]);
+  });
+  it("dead pages at the head of the queue rest too, so the next run goes past them", async () => {
+    // The fixture has four cards: with four others in a second list, five silent pages stop the run.
+    const lists: Record<string, string> = { terrenos: fixture("casasweb_terrenos.html"), chacras: fixture("casasweb_terrenos.html").replace(/CW2(\d{5})/g, "CW8$1") };
+    const known = new Map<string, LandReading>(), asked: string[][] = [];
+    for (let run = 0; run < 2; run++) {
+      const pages: string[] = [];
+      const parts = await all(readCasaswebLands({
+        whole: ["terrenos", "chacras"], newest: false, known: id => known.get(id), now: () => new Date(NOW),
+        fetchPage: async url => { const list = lists[url.split("/venta/")[1] ?? ""]; if (url.includes("VENTA_")) pages.push(url); return list ?? null; },
+      }));
+      parts.forEach(part => part.listings.forEach(row => known.set(row.id, row)));
+      asked.push(pages);
+    }
+    expect(asked[0]).toHaveLength(5);
+    expect(asked[1]).toHaveLength(3);
+    expect(asked[1]!.some(url => asked[0]!.includes(url))).toBe(false);
   });
   it("a pager that does not say which page it is cannot end a list", async () => {
     const html = fixture("casasweb_terrenos.html"), options = { whole: ["terrenos"], newest: false, known: () => undefined };

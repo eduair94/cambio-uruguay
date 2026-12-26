@@ -104,7 +104,7 @@ export function readCasaswebLandDetail(html: string, card: LandReading, readAt: 
 }
 
 /** Days until an advert's own page is asked again, and until one that said nothing is tried again. */
-export const CASASWEB_DETAIL_DAYS = 20;
+export const CASASWEB_DETAIL_DAYS = 10;
 export const CASASWEB_RETRY_DAYS = 3;
 /** Pages read again in one run, the oldest first: a month of adverts never expires on the same day. */
 const REFRESH = 80;
@@ -168,10 +168,10 @@ export async function* readCasaswebLands(options: CasaswebLandOptions): AsyncGen
       const html = await fetchPage(card.url).catch(() => null);
       asked++;
       if (card.detailReadAt) refresh--;
-      if (!html) { silent++; continue; }
-      silent = 0;
-      const detail = readCasaswebLandDetail(html, card, now().toISOString());
-      unread = detail ? 0 : unread + 1;
+      silent = html ? 0 : silent + 1;
+      const detail = html ? readCasaswebLandDetail(html, card, now().toISOString()) : null;
+      if (html) unread = detail ? 0 : unread + 1;
+      // Also when it did not answer: a few dead pages at the head of the queue would stop every run at the same place.
       rows.set(card.id, detail ?? { ...card, detailTriedAt: now().toISOString() });
     }
     if (pages) yield {

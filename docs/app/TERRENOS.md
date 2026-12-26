@@ -11,13 +11,14 @@ Todas las corridas vuelven a comparar.
 
 InfoCasas entero son ~530 páginas y desde el VPS cada una tarda unos 8 s: cerca de una hora y media, con tope de dos.
 Por eso **cada lista se guarda apenas termina** y lleva su propia fecha (`landmetas`, `key: "sources"`): una corrida
-cortada no pierde lo leído y la siguiente empieza por lo que falta, lo más viejo primero. `sourceReadAt` del documento
+cortada no pierde lo leído y la siguiente empieza por lo que falta, lo pedido hace más tiempo primero. Una lista que no
+vino entera espera 10 h, así una página que siempre falla no cuesta la lista cinco veces por día. `sourceReadAt` del documento
 público es la fecha de la lista más atrasada, y es lo que vigila `classes/freshness`.
 
 | Archivo | Qué hace |
 |---|---|
 | `sources/infocasas.ts` | `/venta/terrenos` y `/venta/chacras-o-campos` por departamento, más nuevos primero (~530 páginas). El listado nacional no se usa: un nombre que el portal no conoce contesta con todo el país, así que cada página tiene que probar que es de su departamento |
-| `sources/casasweb.ts` | las tres listas nacionales y la ficha de cada aviso; la tarjeta sola no se publica. Una ficha se relee a los 20 días (80 por corrida, la más vieja primero) y mientras tanto vale la anterior; una que no dice nada descansa 3 días |
+| `sources/casasweb.ts` | las tres listas nacionales y la ficha de cada aviso; la tarjeta sola no se publica. Una ficha se relee a los 10 días (80 por corrida, la más vieja primero) y mientras tanto vale la anterior; una que no contesta o no dice nada descansa 3 días |
 | `area.ts`, `price.ts` | superficie y precio juntos (`readLand`): el campo del portal no dice su unidad |
 | `facts.ts` | lo que el vendedor escribe: servicios, frente, esquina, FOS, distancia al mar, condiciones del título |
 | `project.ts` | la fila pública, campo por campo, o el motivo por el que el aviso no se publica |

@@ -54,7 +54,7 @@ async function main(): Promise<void> {
           docs = merge.docs;
           if (!dryRun) await saveLandMerge(merge, part.readAt);
           // Only now: a list that could not be stored is still due.
-          states.set(key, recordPart(states.get(key)!, part, merge.whole));
+          states.set(key, recordPart(states.get(key)!, part, merge.whole, whole.includes(part.stream)));
           if (!dryRun) await saveLandStates(states);
           sum.enteras += Number(merge.whole); sum.paginas += part.pages; sum.fallidas += part.failed; sum.avisos += part.listings.length;
           sum.cambiados += merge.changed.length; sum.faltan += merge.missed.length; sum.bajas += merge.retired.length; sum.porLeer += part.pending;

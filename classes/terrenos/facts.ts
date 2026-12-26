@@ -120,8 +120,10 @@ export function landFacts(title: string, description: string): LandFacts {
   };
 }
 
-const FLOODED = /\b(?:(?:zona|area|parte|sector|terreno|campo|lote) )?inundables?\b|\bse inunda\b/g;
-const POSSESSION = /\bderechos? (?:posesorios?|de posesion)\b|\bposesion (?:de|con|por) (?:mas de )?\d+ anos\b|\b(?:vend[eo]|venta de|solo|unicamente) (?:la )?posesion\b|\bsin titulos?\b|\b(?:prescripcion|usucapion)\b/g;
+const FLOODED = /\binundables?\b|\bse inunda\b|\bpuede inundarse\b/g;
+/** Any "no" earlier in the same clause: the ways of denying it are endless, and to say of a plot that it floods is worse than not to. */
+const NOT_FLOODED = /\b(?:no|sin|ni|nunca|jamas|tampoco|nada|ningun[oa]?s?|lejos|libre|fuera|exent[oa])\b[^.,;:()\n]*$/;
+const POSSESSION = /\bderechos? (?:posesorios?|de posesion)\b|(?<!\bentrega (?:de )?(?:la )?)\bposesion (?:de|con|por) (?:mas de )?\d+ anos\b|\b(?:vend[eo]|venta de|solo|unicamente) (?:la )?posesion\b|\bsin titulos?\b(?! (?:pendientes?|observad))|\b(?:prescripcion|usucapion)\b/g;
 const RIGHTS = /\b(?:derechos? (?:hereditarios?|sucesorios?)|cesion de derechos|nuda propiedad|usufructo|(?:cuota|parte|fraccion|porcentaje) indivis[ao]|padron en (?:condominio|copropiedad)|remate judicial|promesa de compraventa inscripta|cesion de promesa)\b/g;
 /** "En pozo" is a project sold before it exists, and also where the water comes from. */
 const PRESALE = /\bpre ?venta\b|\b(?:venta|lotes?|terrenos?|precios?|proyecto|inversion|oportunidad) (?:en|de) pozo\b(?! (?:de agua|semi|surg|perfor|artes))|\b(?:etapa de lanzamiento|proximo lanzamiento|en proceso de fraccionamiento|fraccionamiento en tramite|padron en tramite)\b/g;
@@ -136,7 +138,7 @@ export function landConditions(title: string, description: string): LandConditio
   if (states(text, RIGHTS)) found.push("rights");
   // An advert that denies it once is not marked for naming it again: "la zona inundable queda a 200 m".
   const flooded = [...text.matchAll(FLOODED)];
-  if (flooded.length && !flooded.some(match => denied(text, match.index ?? 0))) found.push("floodable");
+  if (flooded.length && !flooded.some(match => NOT_FLOODED.test(text.slice(Math.max(0, match.index - 80), match.index)))) found.push("floodable");
   if (states(text, PRESALE)) found.push("presale");
   return found;
 }
