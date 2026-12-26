@@ -238,7 +238,7 @@ const NOINDEXED = [
   'contactos-comerciales.vue',
   // Cortadoras de césped y tractores: la URL limpia se indexa y cada combinación de filtros se
   // sale, como computadoras (4/12/2026).
-  'cortadoras-de-cesped-uruguay.vue',
+  'cortadoras-de-cesped-uruguay/index.vue',
   // El tasador se indexa en su URL; cada combinación de marca, modelo y año se sale.
   'cuanto-vale-mi-auto-uruguay.vue',
   // Lo mismo el de motos: la URL limpia se indexa y cada moto tasada se sale.
@@ -362,6 +362,8 @@ const SEO_SHELL_COMPONENTS = {
   PropertySalesDirectory: 'property-sales/Directory.vue',
   RentalsDirectory: 'rentals/Directory.vue',
   ComputadorasDirectory: 'computadoras/Directory.vue',
+  // Lo que ya no se ofrece de cada directorio: el marco escribe el SEO de las diez páginas.
+  ClosedPage: 'closed/Page.vue',
   // Una nota de /actualidad: el marco es `ContentPage`, con el objeto que arma `notaPage`.
   ActualidadNotaArticle: 'actualidad/NotaArticle.vue',
 }

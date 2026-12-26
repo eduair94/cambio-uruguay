@@ -105,7 +105,7 @@ describe('los demás catálogos, con las piezas comunes', () => {
       quickView: 'components/directory/ReviewDialogs.vue',
     },
     cortadoras: {
-      page: 'pages/cortadoras-de-cesped-uruguay.vue',
+      page: 'components/cortacesped/Directory.vue',
       card: 'components/cortacesped/ListingCard.vue',
       quickView: 'components/directory/ReviewDialogs.vue',
     },

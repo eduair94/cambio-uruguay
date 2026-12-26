@@ -32,7 +32,7 @@
             <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
               Fuentes y cobertura
             </DirectoryCoverageLink>
-            <DirectoryClosedLink rubro="autos" />
+            <DirectoryClosedLink page="autos" />
             <OwnVideoLink page="/autos-usados-uruguay" short />
           </template>
         </DirectoryLead>

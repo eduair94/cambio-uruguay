@@ -197,7 +197,7 @@ export function facebookGallery(
   pictures: readonly string[],
   item: FacebookItemView | null
 ): readonly string[] {
-  if (!item?.photos.length) return pictures
+  if (!item || item.status === 'pending' || !item.photos.length) return pictures
   return item.photos.length >= pictures.length ? item.photos.map(photo => photo.url) : pictures
 }
 
@@ -262,8 +262,9 @@ export function withFacebookFacts(
   labels: { condition: string; brand: string; published: string },
   published: string | null = null
 ): readonly QuickViewFact[] {
-  const condition = item?.condition ?? null
-  const brand = item?.brand ?? null
+  const read = item?.status === 'pending' ? null : item
+  const condition = read?.condition ?? null
+  const brand = read?.brand ?? null
   if (!condition && !brand && !published) return facts
   const out = facts.map(fact =>
     condition && sameLabel(fact.label, labels.condition)

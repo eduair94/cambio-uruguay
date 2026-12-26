@@ -75,6 +75,16 @@ export function closedSort(scope: ClosedScope, key: string): Record<string, 1 | 
   return { 'closed.certain': -1, 'closed.since': -1, [key]: 1 }
 }
 
+/**
+ * El pedido sin el orden del directorio, salvo que se haya elegido uno: varios de sus órdenes sacan
+ * las filas que no declaran el dato («por potencia»). PURA.
+ */
+export function rawForDirectory(raw: Raw, scope: ClosedScope): Raw {
+  if (scope.ordenCierre === 'directorio') return raw
+  const { orden: _orden, sort: _sort, ...rest } = raw
+  return rest
+}
+
 /** La colección de copias, vista como la del directorio: toda lectura lleva las cláusulas de acá. */
 export function scopedModel(model: Model<any>, clauses: readonly Match[]): Model<any> {
   const scoped = (match: Match = {}): Match => ({ $and: [withoutOnSale(match), ...clauses] })
@@ -187,10 +197,11 @@ async function closedBlocks(
   return blocks
 }
 
-export interface ClosedDirectorySource {
-  model: Model<any>
-  /** Reemplaza el orden del directorio; null deja el suyo. */
-  sort: Record<string, 1 | -1> | null
+/** De qué colección contesta la API de un directorio; sin nada, la de lo publicado y su orden. */
+export interface DirectorySource {
+  model?: Model<any>
+  /** Reemplaza el orden pedido; null deja el del directorio. */
+  sort?: Record<string, 1 | -1> | null
 }
 
 /**
@@ -210,12 +221,13 @@ export async function closedDirectory<T extends { items: object[] }>(
   rubro: ClosedRubro,
   directory: {
     match: (raw: Raw) => Match | Promise<Match>
-    respond: (raw: Raw, source: ClosedDirectorySource) => Promise<T>
+    respond: (raw: Raw, source: Required<DirectorySource>) => Promise<T>
   },
   now: number = Date.now()
 ): Promise<T & { closed: ClosedFacets }> {
-  const raw = getQuery(event) as Raw
-  const scope = closedScopeOf(raw)
+  const query = getQuery(event) as Raw
+  const scope = closedScopeOf(query)
+  const raw = rawForDirectory(query, scope)
   const key = closedCopyKey(rubro)
   const model = closedCopyModel(rubro)
   const clauses = closedClauses(scope, now)

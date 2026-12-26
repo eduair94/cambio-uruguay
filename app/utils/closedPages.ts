@@ -54,6 +54,69 @@ export const CLOSED_PAGES = [
     description:
       'Heladeras, lavarropas, colchones y muebles vendidos en Uruguay en los últimos 60 días: cuánto pedían y cuántos días estuvieron publicados.',
   }),
+  page('cortadoras', '/cortadoras-de-cesped-uruguay', 'vendidas', {
+    icon: 'mdi-mower',
+    liveLabel: 'Cortadoras en venta',
+    crumb: 'Cortadoras de césped',
+    title: 'Cortadoras de césped vendidas en Uruguay',
+    lead: 'Las cortadoras, tractores y robots que dejaron de ofrecerse en los últimos 60 días: cuánto pedían y cuántos días estuvieron publicados.',
+    description:
+      'Cortadoras de césped, tractores y robots vendidos en Uruguay en los últimos 60 días: cuánto pedían y cuántos días estuvieron publicados.',
+  }),
+  page('computadoras', '/computadoras-usadas-uruguay', 'vendidas', {
+    icon: 'mdi-laptop',
+    liveLabel: 'Computadoras en venta',
+    crumb: 'Computadoras usadas',
+    title: 'Computadoras usadas vendidas en Uruguay',
+    lead: 'Las notebooks, las PC y las piezas que dejaron de ofrecerse en los últimos 60 días: cuánto pedían, qué traían y cuántos días estuvieron publicadas.',
+    description:
+      'Notebooks y PC usadas vendidas en Uruguay en los últimos 60 días: cuánto pedían, qué traían y cuántos días estuvieron publicadas.',
+  }),
+  page('autos', '/autos-usados-uruguay', 'vendidos', {
+    icon: 'mdi-car',
+    liveLabel: 'Autos en venta',
+    crumb: 'Autos usados',
+    title: 'Autos usados vendidos en Uruguay',
+    lead: 'Los autos que dejaron de ofrecerse en los últimos 60 días: cuánto pedían, sus kilómetros, su versión y cuántos días estuvieron publicados.',
+    description:
+      'Autos usados vendidos o retirados en Uruguay en los últimos 60 días: cuánto pedían, sus kilómetros y cuántos días estuvieron publicados.',
+  }),
+  page('motos', '/motos-usadas-uruguay', 'vendidas', {
+    icon: 'mdi-motorbike',
+    liveLabel: 'Motos en venta',
+    crumb: 'Motos usadas',
+    title: 'Motos usadas vendidas en Uruguay',
+    lead: 'Las motos que dejaron de ofrecerse en los últimos 60 días: cuánto pedían, su cilindrada y cuántos días estuvieron publicadas.',
+    description:
+      'Motos usadas vendidas o retiradas en Uruguay en los últimos 60 días: cuánto pedían, su cilindrada y cuántos días estuvieron publicadas.',
+  }),
+  page('alquileres', '/alquileres-uruguay', 'alquilados', {
+    icon: 'mdi-home-city-outline',
+    liveLabel: 'Alquileres disponibles',
+    crumb: 'Alquileres',
+    title: 'Alquileres que ya se alquilaron en Uruguay',
+    lead: 'Las casas y los apartamentos que dejaron de ofrecerse en los últimos 60 días: cuánto pedían, dónde quedan y cuántos días estuvieron publicados.',
+    description:
+      'Casas y apartamentos alquilados o retirados en Uruguay en los últimos 60 días: cuánto pedían y cuántos días estuvieron publicados.',
+  }),
+  page('viviendas', '/venta-viviendas-uruguay', 'vendidas', {
+    icon: 'mdi-home-outline',
+    liveLabel: 'Viviendas en venta',
+    crumb: 'Viviendas en venta',
+    title: 'Casas y apartamentos vendidos en Uruguay',
+    lead: 'Las viviendas que dejaron de ofrecerse en los últimos 60 días: cuánto pedían, dónde quedan y cuántos días estuvieron publicadas.',
+    description:
+      'Casas y apartamentos vendidos o retirados en Uruguay en los últimos 60 días: cuánto pedían y cuántos días estuvieron publicados.',
+  }),
+  page('repuestos', '/repuestos-de-autos-uruguay', 'vendidos', {
+    icon: 'mdi-car-cog',
+    liveLabel: 'Repuestos en venta',
+    crumb: 'Repuestos de autos',
+    title: 'Repuestos de autos vendidos en Uruguay',
+    lead: 'Los repuestos y los autos por partes que dejaron de ofrecerse en los últimos 60 días: cuánto pedían y cuántos días estuvieron publicados.',
+    description:
+      'Repuestos y autos por partes vendidos en Uruguay en los últimos 60 días: cuánto pedían y cuántos días estuvieron publicados.',
+  }),
 ] as const satisfies readonly ClosedPage[]
 
 export type ClosedPageKey = (typeof CLOSED_PAGES)[number]['key']

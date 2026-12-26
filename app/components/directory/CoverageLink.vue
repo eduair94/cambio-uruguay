@@ -15,6 +15,7 @@
 -->
 <template>
   <PopupLink
+    v-if="!closed"
     :href="`#${anchor}`"
     icon="mdi-database-search-outline"
     class="coverage-link"
@@ -26,9 +27,13 @@
 </template>
 
 <script setup lang="ts">
+import { useClosed } from '~/composables/useClosedMode'
+
 defineProps<{
   /** Id de la sección del pie que el popup resume. */
   anchor: string
 }>()
 const emit = defineEmits<{ open: [] }>()
+// Habla de la última lectura de lo publicado: la página de cerrados explica lo suyo en su pie.
+const closed = useClosed()
 </script>

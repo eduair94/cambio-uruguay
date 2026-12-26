@@ -15,10 +15,13 @@ import {
   computerSortRows,
   type ComputerFacetRow,
 } from './computadoras'
+import type { ClosedFacets, MaybeClosed } from './closedScope'
 import { orderedRange } from './orderedRange'
 import { directoryPage } from './pageWithinResults'
 
 export const CORTACESPED_PATH = '/cortadoras-de-cesped-uruguay'
+/** El título de la lista: adonde se vuelve al filtrar o cambiar de página. */
+export const CORTACESPED_ANCHOR = 'cc-resultados'
 export const CORTACESPED_META_ID = 'cortadoras-de-cesped-uruguay'
 export const CORTACESPED_PER_PAGE = 24
 /** Si la corrida no dice su ventana de frescura (documento viejo), la del job. */
@@ -31,7 +34,7 @@ export type CortacespedMotor = 'nafta' | 'electrica' | 'bateria' | 'manual'
 export type CortacespedSource = 'store' | 'mercadolibre' | 'facebook'
 
 /** Una fila del directorio tal como la sirve la API (`CORTACESPED_ROW_PROJECTION`). */
-export interface CortacespedPublicListing {
+export interface CortacespedPublicListing extends MaybeClosed {
   listingId: string
   kind: CortacespedKind
   variant: string
@@ -715,6 +718,8 @@ export interface CortacespedListResponse {
   items: CortacespedPublicListing[]
   facets: CortacespedFacets
   coverage: CortacespedCoverage | null
+  /** Sólo en la página de lo que ya no se ofrece (server/utils/closedDirectory.ts). */
+  closed?: ClosedFacets
 }
 
 export function cortacespedEmptyList(

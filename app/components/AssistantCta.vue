@@ -1,6 +1,6 @@
 <template>
   <section
-    v-if="!compact"
+    v-if="!closed && !compact"
     class="assistant-cta"
     :aria-label="t('aria')"
     data-testid="assistant-cta"
@@ -27,7 +27,7 @@
   </section>
   <!-- La misma llamada como botón de una barra: «IA», con el nombre entero para el lector. -->
   <VBtn
-    v-else
+    v-else-if="!closed"
     :to="target"
     color="primary"
     variant="flat"
@@ -42,6 +42,7 @@
 </template>
 
 <script setup lang="ts">
+import { useClosed } from '~/composables/useClosedMode'
 import {
   ASSISTANT_CTA_GROUP,
   ASSISTANT_FILTER_TOPICS,
@@ -63,6 +64,9 @@ const props = withDefaults(
   }>(),
   { filters: () => [], compact: false }
 )
+
+// El asistente busca entre lo que está a la venta: en una página de lo ya vendido no se ofrece.
+const closed = useClosed()
 
 const { t } = useI18n({ useScope: 'local', messages: assistantCtaMessages })
 const localePath = useLocalePath()

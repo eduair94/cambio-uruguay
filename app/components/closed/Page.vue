@@ -3,7 +3,7 @@
   se tarda en vender, el MISMO directorio en el slot (sus filtros, sus tarjetas, su vista rápida) y qué
   quiere decir cada estado. La página crea el modo con `useClosedMode` y pone su directorio adentro.
 
-    <ClosedPage :page="page" :state="data ? 'ok' : 'unavailable'"><EquiparDirectorio … /></ClosedPage>
+    <ClosedPage :page="page" :response="data"><EquiparDirectorio … /></ClosedPage>
 -->
 <template>
   <VContainer class="closed-page">
@@ -11,7 +11,7 @@
       :items="[
         { title: 'Inicio', to: localePath('/') },
         { title: page.crumb, to: localePath(page.live) },
-        { title: rented ? 'Alquilados y retirados' : 'Vendidos y retirados', disabled: true },
+        { title: crumb, disabled: true },
       ]"
       class="px-0 pb-2"
     />
@@ -41,8 +41,17 @@
       </template>
     </PageHead>
 
-    <VAlert v-if="empty" type="info" variant="tonal" class="my-6" data-testid="closed-preparing">
+    <VAlert
+      v-if="state === 'preparing'"
+      type="info"
+      variant="tonal"
+      class="my-6"
+      data-testid="closed-preparing"
+    >
       Estamos juntando los avisos que dejaron de ofrecerse. En unas horas vas a verlos acá.
+    </VAlert>
+    <VAlert v-else-if="state === 'unavailable'" type="warning" variant="tonal" class="my-6">
+      No pudimos leer la lista en este momento. Probá de nuevo en unos minutos.
     </VAlert>
     <slot v-else />
 
@@ -73,15 +82,50 @@
 <script setup lang="ts">
 import { CLOSED_PATH, closedNumber } from '~/utils/closedListings'
 import type { ClosedPage } from '~/utils/closedPages'
+import type { ClosedFacets } from '~/utils/closedScope'
+import { DIRECTORIOS_HUB } from '~/utils/directorios'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
+
+/** Lo que la respuesta de cualquier directorio dice de sí. */
+interface ClosedResponse {
+  total: number
+  status?: string
+  closed?: ClosedFacets
+}
 
 const props = defineProps<{
   page: ClosedPage
-  /** Todavía no hay ninguna copia: el directorio vacío no diría nada. */
-  empty?: boolean
+  /** Lo que contestó la API del directorio; null si no contestó. */
+  response: ClosedResponse | null | undefined
 }>()
 const localePath = useLocalePath()
 const closed = useClosed()
+const route = useRoute()
 const rented = computed(() => props.page.rubro === 'alquileres')
+const crumb = computed(() => (rented.value ? 'Alquilados y retirados' : 'Vendidos y retirados'))
+const filtered = computed(() => Object.keys(route.query).length > 0)
+
+/** Sin respuesta, o sin ninguna copia todavía, el directorio vacío no diría nada. */
+const state = computed(() => {
+  const { response } = props
+  if (!response || response.status === 'unavailable') return 'unavailable'
+  return response.total || response.closed?.cells.length || filtered.value ? 'ok' : 'preparing'
+})
+
+usePageSeo(() => ({
+  path: props.page.path,
+  title: props.page.title,
+  description: props.page.description,
+  crumb: crumb.value,
+  parents: [
+    { label: DIRECTORIOS_HUB.label, path: DIRECTORIOS_HUB.path },
+    { label: props.page.crumb, path: props.page.live },
+  ],
+  type: 'website',
+  card: { subtitle: 'Cuánto pedía y cuánto estuvo publicado', tag: 'DIRECTORIO' },
+  // Una búsqueda con filtros es una copia fina de esta página; vacía, no hay qué indexar.
+  robots: filtered.value || !props.response?.total ? 'noindex, follow' : ROBOTS_INDEXABLE,
+}))
 
 const pace = computed(() => closed?.facets.value?.pace ?? null)
 const paceLine = computed(() => {

@@ -25,6 +25,7 @@
       />
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
+      <ClosedMark :closed="listing.closed" />
       <p class="cc-card__kind">{{ kindLine }}</p>
       <!-- Con `quickView`, tocar la tarjeta (el título la cubre) abre la vista rápida; la ficha se
            abre desde ahí (9/12/2026). Ctrl, Cmd o el botón del medio siguen yendo al enlace. -->

@@ -1,5 +1,5 @@
 <template>
-  <ClosedPage :page="page" :empty="empty">
+  <ClosedPage :page="page" :response="data">
     <EquiparDirectorio
       :query="query"
       :data="data"
@@ -25,7 +25,6 @@
 import { closedPage } from '~/utils/closedPages'
 
 definePageMeta({ wide: true })
-const route = useRoute()
 const page = closedPage('monopatines')
 const closed = useClosedMode(page.rubro, () => data.value?.closed)
 const { query, data, error, pending, facets, chips, update, remove, clear } =
@@ -35,8 +34,4 @@ const { query, data, error, pending, facets, chips, update, remove, clear } =
     vertical: 'movilidad',
     closed,
   })
-const empty = computed(
-  () => !error.value && !data.value?.closed?.cells.length && !Object.keys(route.query).length
-)
-useClosedPageSeo(page, () => !data.value?.total)
 </script>

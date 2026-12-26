@@ -449,7 +449,7 @@ describe('cableado', () => {
     'components/equipar/Directorio.vue',
     'components/cars/Directory.vue',
     'components/computadoras/Directory.vue',
-    'pages/cortadoras-de-cesped-uruguay.vue',
+    'components/cortacesped/Directory.vue',
     'pages/motos-usadas-uruguay/index.vue',
     'pages/oportunidades-computadoras-usadas-uruguay.vue',
   ]

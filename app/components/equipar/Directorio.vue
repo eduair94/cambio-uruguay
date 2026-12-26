@@ -38,7 +38,7 @@
           :items="sort.items.value"
           :active-count="chips.length"
           :open="filtersOpen"
-          :assistant="closed ? undefined : assistant"
+          :assistant="assistant"
           :assistant-filters="assistantFilters"
           @open="filtersOpen = true"
           @update:sort="sort.pick"
@@ -55,11 +55,7 @@
             <h2 :id="anchorId" class="cu-block-title mb-0 eq-anchor">
               {{ data ? `${data.total.toLocaleString('es-UY')} avisos` : 'Avisos' }}
             </h2>
-            <DirectoryCoverageLink
-              v-if="!closed"
-              :anchor="coverageAnchor"
-              @open="coverageOpen = true"
-            >
+            <DirectoryCoverageLink :anchor="coverageAnchor" @open="coverageOpen = true">
               Fuentes y cobertura
             </DirectoryCoverageLink>
             <DirectoryClosedLink
@@ -136,13 +132,13 @@
           </template>
         </EmptyResults>
         <AssistantCta
-          v-if="data && !data.items.length && !closed"
+          v-if="data && !data.items.length"
           :topic="assistant"
           :filters="assistantFilters"
           class="mb-4"
         />
 
-        <DirectoryUnavailableNotice v-if="!closed" :review="review" />
+        <DirectoryUnavailableNotice :review="review" />
         <DirectoryHiddenNotice
           v-if="data?.items.length"
           :items="review.hidden.items.value"
@@ -155,12 +151,7 @@
           :label="vertical === 'movilidad' ? 'Buscando vehículos…' : 'Buscando productos…'"
         >
           <div ref="resultsList" class="cu-listing-grid">
-            <AssistantCta
-              v-if="!closed"
-              :topic="assistant"
-              :filters="assistantFilters"
-              class="cu-feed-aside"
-            />
+            <AssistantCta :topic="assistant" :filters="assistantFilters" class="cu-feed-aside" />
             <FeedEdge :feed="feed" edge="top" />
             <template v-for="(producto, index) in feed.items" :key="producto.listingId">
               <FeedAd :index="index" :feed="feed" />
@@ -211,7 +202,6 @@
       :icon="reviewIcon"
     />
     <DirectoryCoverageDialog
-      v-if="!closed"
       v-model:open="coverageOpen"
       :anchor="coverageAnchor"
       title="Fuentes y cobertura"

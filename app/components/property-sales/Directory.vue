@@ -27,7 +27,7 @@
         <DirectoryCoverageLink anchor="sales-coverage" @open="coverageOpen = true">{{
           t('coverage')
         }}</DirectoryCoverageLink>
-        <DirectoryClosedLink rubro="viviendas" />
+        <DirectoryClosedLink page="viviendas" />
       </div>
     </header>
     <div class="sales-directory__workspace cu-listing">

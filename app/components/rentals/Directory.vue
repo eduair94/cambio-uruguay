@@ -35,7 +35,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             aria-hidden="true"
             v-text="'·'"
           />
-          <DirectoryClosedLink rubro="alquileres" class="rentals-provenance__closed" />
+          <DirectoryClosedLink page="alquileres" class="rentals-provenance__closed" />
         </div>
         <VAlert v-if="downSources.length" type="warning" variant="tonal" class="mt-3">{{
           t(downSince ? 'sourceWarning' : 'sourceWarningUndated', {

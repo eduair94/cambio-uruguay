@@ -14,7 +14,7 @@
       <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
         Fuentes y cobertura
       </DirectoryCoverageLink>
-      <DirectoryClosedLink rubro="repuestos" />
+      <DirectoryClosedLink page="repuestos" />
     </div>
     <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
     <DirectorySavedButton
