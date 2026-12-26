@@ -85,10 +85,10 @@ describe('los directorios leen la página igual', () => {
     for (const file of [
       'components/cars/Directory.vue',
       'pages/motos-usadas-uruguay/index.vue',
-      'pages/alquileres-uruguay.vue',
+      'components/rentals/Directory.vue',
       'pages/autos-chocados-y-con-deuda-uruguay.vue',
       'pages/oportunidades-autos-usados-uruguay.vue',
-      'pages/computadoras-usadas-uruguay/index.vue',
+      'components/computadoras/Directory.vue',
       'pages/oportunidades-computadoras-usadas-uruguay.vue',
       'pages/componentes-pc-uruguay.vue',
       'pages/cortadoras-de-cesped-uruguay.vue',

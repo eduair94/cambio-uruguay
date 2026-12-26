@@ -97,6 +97,26 @@ export const LLMS_STABLE_PATTERNS: ReadonlyArray<{
     what: 'mediana del alquiler por dormitorios en el barrio',
   },
   {
+    directorio: 'alquileres',
+    pattern: '/alquileres-uruguay/<busqueda>',
+    what: 'los avisos de un departamento o de una búsqueda frecuente, con lo que se pide',
+  },
+  {
+    directorio: 'ventas',
+    pattern: '/casas-en-venta/<zona>',
+    what: 'casas en venta en la zona y precio pedido por dormitorios',
+  },
+  {
+    directorio: 'ventas',
+    pattern: '/apartamentos-en-venta/<zona>',
+    what: 'apartamentos en venta en la zona y precio pedido por dormitorios',
+  },
+  {
+    directorio: 'computadoras',
+    pattern: '/laptops-usadas-uruguay/<busqueda>',
+    what: 'laptops usadas de una marca o un tipo, y cuánto se pide',
+  },
+  {
     directorio: 'autos',
     pattern: '/autos-usados-uruguay/precios/<marca-modelo>',
     what: 'precio del modelo por año',

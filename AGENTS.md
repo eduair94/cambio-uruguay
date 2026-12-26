@@ -246,6 +246,7 @@ Root pm2 entrypoints live at repo root: `index.ts`, `sync.ts`, `sync_aduana*.ts`
 
 ## Página nueva en el sitio
 - `cd app && npm run new:page -- <brief.json>` la crea y la registra en todos lados; se arma con `<ContentPage>` y sus piezas. Receta: `docs/app/PAGINAS_DE_CONTENIDO.md`.
+- Un directorio con un filtro puesto y dirección propia (`/laptops-usadas-uruguay`, `/casas-en-venta/pocitos`, `/alquileres-uruguay/salto`) es una fila en `app/utils/searchLandings/`, sólo con demanda medida y avisos: `docs/app/PAGINAS_DE_BUSQUEDA.md`.
 
 ## Archivos de trabajo: nunca en la raíz
 - Capturas, logs, páginas bajadas, JSON de prueba, scripts de una vez y carpetas `.sdd-*` van a **`.scratch/<tipo>/`** (gitignored: `screenshots/`, `logs/`, `pages/`, `data/`, `sdd/`, `misc/`) o al scratchpad de la sesión, **nunca a la raíz del repo**. Al pedir una captura a Playwright/CDP pasá una ruta (`.scratch/screenshots/<nombre>.png`), no un nombre suelto: un nombre suelto cae en la raíz. El 7/12/2026 la raíz tenía 1.851 archivos de sesiones viejas (1.440 `.sdd-*`, 327 capturas) y cada sesión sumaba una línea a `.gitignore` para taparlos.

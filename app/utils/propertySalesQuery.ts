@@ -1,5 +1,6 @@
 import { advertiserExpression } from './propertyAdvertiser'
 import { propertyDealRank } from './propertyDealRank'
+import { propertyMacroZone } from './propertyMacroZones'
 import {
   PROPERTY_SALES_FRESH_DAYS,
   propertySaleRentSort,
@@ -57,6 +58,9 @@ export function propertySalesStages(
   const match: Record<string, unknown> = propertySalesVisibleFilter(now)
   for (const field of ['department', 'locality', 'neighborhood'] as const)
     if (query[field]) match[field] = query[field]
+  // The collation of the aggregate compares without accents or case, `$in` included.
+  const zone = propertyMacroZone(query.zone)
+  if (zone) match.neighborhood = { $in: [...zone.neighborhoods] }
   if (query.type !== 'all') match.propertyType = query.type
   if (query.source !== 'all') match.source = query.source
   if (query.bedrooms !== '') match.bedrooms = query.bedrooms === 8 ? { $gte: 8 } : query.bedrooms

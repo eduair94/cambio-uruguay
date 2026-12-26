@@ -329,8 +329,8 @@ watchEffect(() => {
 
 // Dónde busca la búsqueda: si cambia, el mapa vuelve a encuadrar y la zona pedida ya no vale.
 const whereKey = computed(() => {
-  const { department, locality, neighborhood, keys } = props.query
-  return JSON.stringify([department, locality, neighborhood, keys.length > 0])
+  const { department, locality, neighborhood, zone, keys } = props.query
+  return JSON.stringify([department, locality, neighborhood, zone, keys.length > 0])
 })
 const fitBox = computed(() => uruguayFitBox(props.query.department))
 watch(whereKey, () => {

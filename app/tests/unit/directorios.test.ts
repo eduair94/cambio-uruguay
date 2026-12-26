@@ -87,19 +87,15 @@ describe('el registro de directorios', () => {
     expect(DIRECTORIOS_CON_CIFRA).toHaveLength(DIRECTORIOS.length - sinCifra.length)
   })
 
-  // Las migas de cada directorio pasan por el hub: Inicio › Directorios › Celulares. Dos páginas
+  // Las migas de cada directorio pasan por el hub: Inicio › Directorios › Celulares. Cuatro páginas
   // delegan todo su contenido a un componente, y es el componente el que arma las migas.
   it('cada página de directorio lleva el eslabón del hub en sus migas', () => {
+    const component = (file: string) => join(__dirname, '..', '..', 'components', file)
     const delegated: Record<string, string> = {
-      '/venta-viviendas-uruguay': join(
-        __dirname,
-        '..',
-        '..',
-        'components',
-        'property-sales',
-        'Directory.vue'
-      ),
-      '/casas-de-cambio': join(__dirname, '..', '..', 'components', 'CasasComparativa.vue'),
+      '/venta-viviendas-uruguay': component('property-sales/Directory.vue'),
+      '/alquileres-uruguay': component('rentals/Directory.vue'),
+      '/computadoras-usadas-uruguay': component('computadoras/Directory.vue'),
+      '/casas-de-cambio': component('CasasComparativa.vue'),
     }
     const routes = [...DIRECTORIOS.map(entry => entry.to), '/bicicletas-electricas-uruguay']
     for (const route of routes) {

@@ -1,5 +1,6 @@
 /* eslint-disable no-control-regex -- Public URLs and metadata must reject invisible controls. */
 import { DYNAMIC_ROUTE_KEYS, EXCLUDED_ROUTES, navRoutes, UNLISTED_ROUTES } from './siteNav'
+import { searchLandingDirectory } from './searchLandings/core'
 import { toolSlugs } from './tools'
 
 export const SHARED_LINK_ORIGIN = 'https://cambio-uruguay.com'
@@ -74,7 +75,7 @@ const rentalFilters = keys(
   'availability q department departamento neighborhood neighborhoods type types source bedrooms bedroomsExact bathrooms areaMin areaMax currency priceMin priceMax monthlyMax expensesMax multi pets parking furnished garantia guarantees comodidades amenities gc withExpenses dueno owner agency servicios sedes radio radioKm sort page perPage view'
 )
 const propertyFilters = keys(
-  'q department locality neighborhood type source bedrooms bathrooms minPrice maxPrice currency minArea maxArea areaBasis parking furnished amenity seller agency dueno owner photos recent sort page perPage view keys'
+  'q department locality neighborhood zone type source bedrooms bathrooms minPrice maxPrice currency minArea maxArea areaBasis parking furnished amenity seller agency dueno owner photos recent sort page perPage view keys'
 )
 const retailFilters = keys(
   'categoria variante condicion fuente vendedor marca precioMin precioMax q orden page'
@@ -162,7 +163,7 @@ function allowedQueryKeys(path: string): Set<string> | undefined {
   if (path.startsWith('/casas-de-cambio/')) return keys('orden tipo dep')
   if (path.startsWith('/autos-usados-uruguay/precios/'))
     return keys('moneda zona tipo dormitorios modelo anio')
-  return queryKeys[path]
+  return queryKeys[searchLandingDirectory(path)]
 }
 
 /**

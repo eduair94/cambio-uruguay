@@ -294,6 +294,15 @@ export function relatedEnabledForPath(path: string): boolean {
 
 const OPPORTUNITIES_PATH = '/oportunidades-inmobiliarias-uruguay'
 
+const SALE_SEARCH_RELATED = [
+  '/venta-viviendas-uruguay',
+  OPPORTUNITIES_PATH,
+  '/evolucion-precio-viviendas-uruguay',
+  '/comprar-o-alquilar-uruguay',
+  '/impuesto-a-las-trasmisiones-patrimoniales-uruguay',
+  '/deuda-de-gastos-comunes-uruguay',
+]
+
 /** These are editorial choices, not a ranking of investment or rental quality. */
 export const OPPORTUNITY_RELATED = {
   rent: [
@@ -632,6 +641,9 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/limite-de-efectivo-uruguay',
     '/alquileres-uruguay',
   ],
+  // Las viviendas en venta con un filtro puesto (docs/app/PAGINAS_DE_BUSQUEDA.md).
+  '/casas-en-venta': SALE_SEARCH_RELATED,
+  '/apartamentos-en-venta': SALE_SEARCH_RELATED,
   '/inmobiliarias-uruguay': [
     '/alquileres-uruguay',
     '/venta-viviendas-uruguay',
@@ -771,6 +783,13 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/cambios-de-precio-uruguay',
     '/sillas-escritorio-uruguay',
     '/mercado-it-uruguay',
+  ],
+  '/laptops-usadas-uruguay': [
+    '/precios-notebooks-usadas-uruguay',
+    '/estafas-uruguay',
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/sillas-escritorio-uruguay',
   ],
   // Las dos páginas nuevas de la familia (24/11/2026): las mismas vecinas que el directorio. Las
   // hermanas de la familia y las del tema ya las muestran la barra y «Más sobre este tema».

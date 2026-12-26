@@ -79,7 +79,16 @@ export type ShareAudience = 'rent' | 'home' | 'vehicle' | 'rates' | 'product' | 
 
 const SHARE_AUDIENCES: ReadonlyArray<readonly [ShareAudience, readonly string[]]> = [
   ['rent', ['/alquileres', '/alquilar', '/alquiler-', '/coeficiente-de-reajuste-de-alquileres']],
-  ['home', ['/venta-viviendas', '/oportunidades-inmobiliarias', '/cooperativas-de-vivienda']],
+  [
+    'home',
+    [
+      '/venta-viviendas',
+      '/casas-en-venta',
+      '/apartamentos-en-venta',
+      '/oportunidades-inmobiliarias',
+      '/cooperativas-de-vivienda',
+    ],
+  ],
   [
     'vehicle',
     [
@@ -108,6 +117,7 @@ const SHARE_AUDIENCES: ReadonlyArray<readonly [ShareAudience, readonly string[]]
     'product',
     [
       '/computadoras-',
+      '/laptops-',
       '/oportunidades-computadoras',
       '/celulares-',
       '/equipar-casa',

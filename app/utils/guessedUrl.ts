@@ -33,6 +33,8 @@ import { CARS_PATH } from './cars'
 import { slugifyDepartment } from './departments'
 import { LOCALE_PREFIX_RE } from './locales'
 import { RENTAL_DEPARTMENTS } from './rentals'
+import { landingAt } from './searchLandings/core'
+import { RENTAL_LANDINGS } from './searchLandings/rentals'
 
 /** Puntuación que una oración o un enlace Markdown deja pegada al final de la URL. */
 const TRAILING_JUNK = [
@@ -83,6 +85,10 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/cotizacion/reales': '/cotizacion/real',
   // 2026-12-23: 404 desde Google.
   '/repuestos': '/repuestos-de-autos-uruguay',
+  // 2026-12-25: los otros nombres de páginas nuevas.
+  '/laptops-usadas': '/laptops-usadas-uruguay',
+  '/notebooks-usadas': '/laptops-usadas-uruguay',
+  '/notebooks-usadas-uruguay': '/laptops-usadas-uruguay',
   // 2026-12-25: 7 visitas en 14 días a un indicador que no existe; la inflación (IPC) se mira en
   // la calculadora.
   '/indicadores/inflacion': '/herramientas/calculadora-inflacion',
@@ -161,9 +167,16 @@ export function guessedUrlRedirect(path: string, query = ''): string | null {
   if (!target && department) {
     const name = DEPARTMENT_BY_SLUG.get(department[1])
     if (name) {
-      target = '/alquileres-uruguay'
-      const params = new URLSearchParams({ department: name }).toString()
-      targetQuery = query ? `?${params}&${query.slice(1)}` : `?${params}`
+      // The department's own page when it has one; a locale prefix has none (Spanish only).
+      const page = prefix
+        ? undefined
+        : landingAt(RENTAL_LANDINGS, `/alquileres-uruguay/${department[1]}`)
+      if (page) target = page.path
+      else {
+        target = '/alquileres-uruguay'
+        const params = new URLSearchParams({ department: name }).toString()
+        targetQuery = query ? `?${params}&${query.slice(1)}` : `?${params}`
+      }
     }
   }
 

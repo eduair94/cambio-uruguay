@@ -11,8 +11,8 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
     <VBreadcrumbs :items="breadcrumbs" density="compact" class="rentals-breadcrumbs px-0 py-1" />
     <div class="rentals-workspace cu-listing" :class="{ 'is-searching': filterChips.length }">
       <header class="rentals-head">
-        <h1 class="cu-section-title">{{ t('title') }}</h1>
-        <p class="rentals-lead">{{ t('subtitle') }}</p>
+        <h1 class="cu-section-title">{{ landing?.name ?? t('title') }}</h1>
+        <p class="rentals-lead">{{ landing?.lead ?? t('subtitle') }}</p>
         <!--
           Sin enlaces propios acá: las otras búsquedas de vivienda y las guías de antes de alquilar
           viven en la barra "En esta sección" del layout (utils/familiaNav.ts). Llegó a haber tres
@@ -637,6 +637,8 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
     <ClientOnly>
       <RentalReactionChannels />
     </ClientOnly>
+    <SearchLandingsHousingPrices v-if="landing" :landing="landing" />
+    <SearchLandingsLinks :landings="RENTAL_LANDINGS" :current="landing?.path" />
     <section id="rental-coverage" class="rentals-notes cu-prose">
       <h2 class="cu-block-title">{{ t('methodology') }}</h2>
       <p>{{ t('methodText') }}</p>
@@ -799,6 +801,7 @@ import {
 } from '~/utils/rentalQuickFilters'
 import { MUTUALISTA_SEDES } from '~/utils/mutualistaSedes'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
+import { PROPERTY_MACRO_ZONES } from '~/utils/propertyMacroZones'
 import { rentalReferenceQuery, splitRentalReference } from '~/utils/rentalReference'
 import {
   RENTAL_SAVED_STORAGE_ID,
@@ -822,6 +825,9 @@ import {
 import { shareMatchingOffer } from '~/utils/rentalSharedOffer'
 import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
+import { RENTALS_HUB_PATH } from '~/utils/rentalFamily'
+import { landingLocation, landingQuery, type SearchLanding } from '~/utils/searchLandings/core'
+import { RENTAL_LANDINGS } from '~/utils/searchLandings/rentals'
 
 const LocationsMap = defineAsyncComponent(() => import('~/components/map/LocationsMap.vue'))
 // Sólo se pinta mientras se elige un punto: la lista no precarga su JS ni espera su CSS. Puede ser
@@ -830,13 +836,13 @@ const LocationsMap = defineAsyncComponent(() => import('~/components/map/Locatio
 const ReferenceAddress = defineAsyncComponent(
   () => import('~/components/rentals/ReferenceAddress.vue')
 )
+/** `landing`: este directorio como página de búsqueda, con un filtro ya puesto (utils/searchLandings/). */
+const props = defineProps<{ landing?: SearchLanding }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalMessages })
 const { t: globalT } = useI18n({ useScope: 'global' })
 const availability = useRentalAvailability()
 const availabilityCopy = computed(() => rentalAvailabilityCopy(locale.value))
 const localePath = useLocalePath()
-// Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
-definePageMeta({ wide: true })
 const route = useRoute()
 const router = useRouter()
 const { smAndDown } = useDisplay()
@@ -875,7 +881,10 @@ watch(smAndDown, mobile => {
 // read the page URL, and the point can be the visitor's own address (utils/rentalReference.ts).
 const rentalReference = useRentalReference()
 const query = computed(() =>
-  normalizeRentalQuery({ ...route.query, ...rentalReferenceQuery(rentalReference.reference.value) })
+  normalizeRentalQuery({
+    ...landingQuery(props.landing, route.query),
+    ...rentalReferenceQuery(rentalReference.reference.value),
+  })
 )
 const agencyName = useAgencySelection(() => query.value.agency)
 // La invitación del final (experimento A/B `seguimiento`) ofrece la alerta de ESTA búsqueda.
@@ -899,7 +908,7 @@ const viewMode = computed(() => (view.value === 'mapa' ? 'mapa' : layout.value))
 // matchingOffer llega como copia de una de sus ofertas; compartir la referencia hace que el
 // payload la escriba una sola vez (utils/rentalSharedOffer.ts).
 const { data, pending, error, refresh } = await useAsyncData<RentalsResponse>(
-  'rental-directory',
+  `rental-directory:${props.landing?.path ?? ''}`,
   () => $fetch('/api/rentals', { query: availability.withRevision(requestParams.value) }),
   { watch: [requestKey], transform: (response: RentalsResponse) => shareMatchingOffer(response) }
 )
@@ -1057,10 +1066,16 @@ const failedImages = reactive(new Set<string>())
 // Confirmed URL filters alone fetch results. Back/Forward restores the complete draft form.
 // Params built from a full query carry the point; it is split off here into the new history
 // entry's state, so every navigation of the page leaves the address bar without it.
+/** En una página de búsqueda: ella misma mientras su filtro siga puesto; si cambia, el directorio. */
+function searchLocation(params: Record<string, string>) {
+  if (!props.landing) return { query: params }
+  const { path, query } = landingLocation(props.landing, RENTALS_HUB_PATH, params)
+  return { path: localePath(path), query }
+}
 function navigate(params: Record<string, string>, nextView: string = view.value) {
   const { params: addressBar, reference } = splitRentalReference(params)
   return rentalReference.navigate(
-    { query: { ...addressBar, ...(nextView === 'mapa' ? { view: 'mapa' } : {}) } },
+    searchLocation({ ...addressBar, ...(nextView === 'mapa' ? { view: 'mapa' } : {}) }),
     reference
   )
 }
@@ -1146,9 +1161,9 @@ function paginationLinkProps(props: Record<string, unknown>, page: number | null
     variant: 'text' as const,
     // A real link, so never with the point: crawlers, new tabs and session tools read it as is.
     href: enabled
-      ? router.resolve({
-          query: rentalQueryToParams({ ...query.value, page }, { includeReference: false }),
-        }).href
+      ? router.resolve(
+          searchLocation(rentalQueryToParams({ ...query.value, page }, { includeReference: false }))
+        ).href
       : undefined,
     // Keep native link behavior for new tabs and crawlers; ordinary clicks retain scroll context.
     onClick: (event: MouseEvent) => {
@@ -1206,6 +1221,9 @@ async function loadNeighborhoods(department: string) {
     if (request === neighborhoodRequest) notify(t('error'))
   }
 }
+/** «Punta del Este», no los veinte barrios que la forman (utils/propertyMacroZones.ts). */
+const zoneName = (neighborhoods: string[]) =>
+  PROPERTY_MACRO_ZONES.find(zone => zone.neighborhoods.join() === neighborhoods.join())?.name
 const filterChips = computed(() => {
   const q = query.value
   // `verbatim`: el texto es un nombre propio o lo que escribió el lector, y la traducción por
@@ -1221,7 +1239,12 @@ const filterChips = computed(() => {
       true
     )
   if (q.neighborhoods.length)
-    add('neighborhoods', q.neighborhoods.join(', '), ['neighborhood', 'neighborhoods'], true)
+    add(
+      'neighborhoods',
+      zoneName(q.neighborhoods) ?? q.neighborhoods.join(', '),
+      ['neighborhood', 'neighborhoods'],
+      true
+    )
   if (q.excludeNeighborhoods?.length)
     add('sinBarrios', t('without', { items: q.excludeNeighborhoods.join(', ') }))
   for (const type of q.types) add(`type:${type}`, typeLabel(type))
@@ -1327,7 +1350,7 @@ const {
   error: mapError,
   execute: loadMap,
 } = await useAsyncData<RentalMapResponse>(
-  'rental-directory-map',
+  `rental-directory-map:${props.landing?.path ?? ''}`,
   () => $fetch('/api/rentals/mapa', { query: availability.withRevision(mapParams.value) }),
   { server: false, immediate: false }
 )
@@ -1824,7 +1847,12 @@ onBeforeUnmount(() => {
 const breadcrumbs = computed(() => [
   { title: globalT('inicio'), to: localePath('/') },
   { title: globalT('nav.directorios'), to: localePath(DIRECTORIOS_HUB.path) },
-  { title: globalT('nav.alquileres'), disabled: true },
+  ...(props.landing
+    ? [
+        { title: globalT('nav.alquileres'), to: localePath(RENTALS_HUB_PATH) },
+        { title: props.landing.name, disabled: true },
+      ]
+    : [{ title: globalT('nav.alquileres'), disabled: true }]),
 ])
 const externalPortals = [
   { name: 'Gallito', url: 'https://www.gallito.com.uy/inmuebles/alquiler' },
@@ -1832,82 +1860,97 @@ const externalPortals = [
   { name: 'Casasweb', url: 'https://casasweb.com/' },
   { name: 'Inmuebles El País', url: 'https://inmuebles.elpais.com.uy/' },
 ]
-const catalogBaseUrl = computed(
-  () => `https://cambio-uruguay.com${localePath('/alquileres-uruguay')}`
-)
-const indexPage = computed(() => rentalCatalogIndexPage(route.query, pageCount.value))
-const canonicalUrl = computed(() => rentalCatalogCanonical(catalogBaseUrl.value, indexPage.value))
-const seoMetadata = computed(() => rentalCatalogMetadata(locale.value, indexPage.value ?? 1))
-const catalogIndexable = computed(
-  () => indexPage.value !== null && !error.value && items.value.length > 0
-)
-const catalogList = computed(() =>
-  catalogIndexable.value && !pending.value && view.value === 'lista'
-    ? rentalCatalogItemList(
-        items.value.map(property => ({
-          name: property.title,
-          url: `https://cambio-uruguay.com${rentalPropertyPath(property.key)}`,
-          image: failedImages.has(property.key) ? null : displayOffer(property)?.image,
-        })),
-        canonicalUrl.value,
-        query.value.page,
-        data.value?.perPage || query.value.perPage
-      )
-    : undefined
-)
-const catalogLocaleHead = useLocaleHead({ key: 'id' })
-defineOgImageComponent('Cambio', {
-  title: () => t('title'),
-  subtitle: () => t('subtitle'),
-  tag: 'ALQUILERES',
-})
-useSeoMeta({
-  title: () => seoMetadata.value.title,
-  description: () => seoMetadata.value.description,
-  ogTitle: () => seoMetadata.value.title,
-  ogDescription: () => seoMetadata.value.description,
-  ogType: 'website',
-  ogUrl: () => canonicalUrl.value,
-  twitterCard: 'summary_large_image',
-})
-useHead(() => ({
-  // The schema module otherwise derives its node IDs from route.path, dropping ?page=N.
-  templateParams: {
-    schemaOrg: { path: canonicalUrl.value.replace('https://cambio-uruguay.com', '') },
-  },
-  link: [
-    { id: 'i18n-can', rel: 'canonical', href: canonicalUrl.value },
-    ...rentalCatalogAlternateLinks(catalogLocaleHead.value.link ?? [], indexPage.value),
-  ],
-  meta: [
-    { id: 'i18n-og-url', property: 'og:url', content: canonicalUrl.value },
-    {
-      name: 'robots',
-      content: catalogIndexable.value ? ROBOTS_INDEXABLE : 'noindex, follow',
-    },
-  ],
-}))
-// Extend the module's existing WebPage node instead of publishing a second competing graph.
-useSchemaOrg([
-  defineWebPage({
-    '@type': () => (indexPage.value !== null ? 'CollectionPage' : 'SearchResultsPage'),
-    name: () => seoMetadata.value.title,
+if (props.landing) {
+  useSearchLandingSeo({
+    landing: props.landing,
+    directory: { label: globalT('nav.alquileres'), path: RENTALS_HUB_PATH },
+    tag: 'ALQUILERES',
+    total: () => total.value,
+    failed: () => !!error.value,
+    items: () =>
+      items.value.map(property => ({
+        name: property.title,
+        path: rentalPropertyPath(property.key),
+      })),
+  })
+} else {
+  const catalogBaseUrl = computed(
+    () => `https://cambio-uruguay.com${localePath('/alquileres-uruguay')}`
+  )
+  const indexPage = computed(() => rentalCatalogIndexPage(route.query, pageCount.value))
+  const canonicalUrl = computed(() => rentalCatalogCanonical(catalogBaseUrl.value, indexPage.value))
+  const seoMetadata = computed(() => rentalCatalogMetadata(locale.value, indexPage.value ?? 1))
+  const catalogIndexable = computed(
+    () => indexPage.value !== null && !error.value && items.value.length > 0
+  )
+  const catalogList = computed(() =>
+    catalogIndexable.value && !pending.value && view.value === 'lista'
+      ? rentalCatalogItemList(
+          items.value.map(property => ({
+            name: property.title,
+            url: `https://cambio-uruguay.com${rentalPropertyPath(property.key)}`,
+            image: failedImages.has(property.key) ? null : displayOffer(property)?.image,
+          })),
+          canonicalUrl.value,
+          query.value.page,
+          data.value?.perPage || query.value.perPage
+        )
+      : undefined
+  )
+  const catalogLocaleHead = useLocaleHead({ key: 'id' })
+  defineOgImageComponent('Cambio', {
+    title: () => t('title'),
+    subtitle: () => t('subtitle'),
+    tag: 'ALQUILERES',
+  })
+  useSeoMeta({
+    title: () => seoMetadata.value.title,
     description: () => seoMetadata.value.description,
-    url: () => canonicalUrl.value,
-    inLanguage: () => seoMetadata.value.language,
-    mainEntity: () => catalogList.value,
-  }),
-  defineBreadcrumb({
-    itemListElement: () => [
-      { name: globalT('inicio'), item: `https://cambio-uruguay.com${localePath('/')}` },
-      {
-        name: globalT('nav.directorios'),
-        item: `https://cambio-uruguay.com${localePath(DIRECTORIOS_HUB.path)}`,
-      },
-      { name: globalT('nav.alquileres'), item: canonicalUrl.value },
+    ogTitle: () => seoMetadata.value.title,
+    ogDescription: () => seoMetadata.value.description,
+    ogType: 'website',
+    ogUrl: () => canonicalUrl.value,
+    twitterCard: 'summary_large_image',
+  })
+  useHead(() => ({
+    // The schema module otherwise derives its node IDs from route.path, dropping ?page=N.
+    templateParams: {
+      schemaOrg: { path: canonicalUrl.value.replace('https://cambio-uruguay.com', '') },
+    },
+    link: [
+      { id: 'i18n-can', rel: 'canonical', href: canonicalUrl.value },
+      ...rentalCatalogAlternateLinks(catalogLocaleHead.value.link ?? [], indexPage.value),
     ],
-  }),
-])
+    meta: [
+      { id: 'i18n-og-url', property: 'og:url', content: canonicalUrl.value },
+      {
+        name: 'robots',
+        content: catalogIndexable.value ? ROBOTS_INDEXABLE : 'noindex, follow',
+      },
+    ],
+  }))
+  // Extend the module's existing WebPage node instead of publishing a second competing graph.
+  useSchemaOrg([
+    defineWebPage({
+      '@type': () => (indexPage.value !== null ? 'CollectionPage' : 'SearchResultsPage'),
+      name: () => seoMetadata.value.title,
+      description: () => seoMetadata.value.description,
+      url: () => canonicalUrl.value,
+      inLanguage: () => seoMetadata.value.language,
+      mainEntity: () => catalogList.value,
+    }),
+    defineBreadcrumb({
+      itemListElement: () => [
+        { name: globalT('inicio'), item: `https://cambio-uruguay.com${localePath('/')}` },
+        {
+          name: globalT('nav.directorios'),
+          item: `https://cambio-uruguay.com${localePath(DIRECTORIOS_HUB.path)}`,
+        },
+        { name: globalT('nav.alquileres'), item: canonicalUrl.value },
+      ],
+    }),
+  ])
+}
 
 /*
  * Búsquedas recientes (utils/recentSearches.ts): se recuerdan solas al llegar una respuesta con

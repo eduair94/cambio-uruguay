@@ -1,6 +1,7 @@
 import type { PriceHistorySeries } from './priceHistory'
 import { directoryPage } from './pageWithinResults'
 import { orderedRange } from './orderedRange'
+import { propertyMacroZone } from './propertyMacroZones'
 /** Public sale adverts. Separate from rentals and the private opportunity-analysis inputs. */
 import { PROPERTY_SALES_SEO_PILOT_KEYS } from './propertySalesSeo'
 import { agencyKey, type AdvertiserMetadata } from './propertyAdvertiser'
@@ -147,6 +148,8 @@ export interface PropertySalesQuery {
   department: string
   locality: string
   neighborhood: string
+  /** A set of neighbourhoods people search by one name (utils/propertyMacroZones.ts). */
+  zone: string
   type: 'all' | 'casa' | 'apartamento'
   source: 'all' | PropertySaleSource
   bedrooms: '' | number
@@ -289,11 +292,19 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
     number(input.minArea, 1_000_000),
     number(input.maxArea, 1_000_000)
   )
+  const locality = text(input.locality)
+  const neighborhood = text(input.neighborhood)
+  // A zone («Punta del Este») is a set of neighbourhoods of one department. Choosing a locality or a
+  // neighbourhood is narrower, and another department contradicts it: either one drops it.
+  const wanted = locality || neighborhood ? null : propertyMacroZone(input.zone)
+  const department = text(input.department) || wanted?.department || ''
+  const zone = wanted && wanted.department === department ? wanted : null
   return {
     q: text(input.q, 100),
-    department: text(input.department),
-    locality: text(input.locality),
-    neighborhood: text(input.neighborhood),
+    department,
+    locality,
+    neighborhood,
+    zone: zone?.id ?? '',
     type: input.type === 'casa' || input.type === 'apartamento' ? input.type : 'all',
     source: input.source === 'infocasas' || input.source === 'casasweb' ? input.source : 'all',
     bedrooms: beds !== null && Number.isInteger(beds) ? beds : '',

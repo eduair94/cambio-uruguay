@@ -328,7 +328,10 @@ const dialogProps = computed(() =>
     : {}
 )
 function changeLocation(key: 'department' | 'locality') {
-  if (key === 'department') draft.value.locality = ''
+  if (key === 'department') {
+    draft.value.locality = ''
+    draft.value.zone = ''
+  }
   draft.value.neighborhood = ''
   emit('location', normalizePropertySalesQuery(draft.value as unknown as Record<string, unknown>))
 }

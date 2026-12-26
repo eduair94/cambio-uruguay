@@ -12,6 +12,7 @@ import { CONSENT_STRICT_REGIONS, type ConsentDecision } from './consent'
 import { LOCALE_PREFIX_RE } from './locales'
 import { CLARITY_PRIVATE_QUERY_PARAMS } from './clarityValues'
 import { PRESELECTED_COMPARISONS, landedComparisonPath } from './landingComparison'
+import { searchLandingDirectory } from './searchLandings/core'
 
 export {
   CLARITY_COOKIES,
@@ -240,7 +241,8 @@ export function clarityQueryRestarts(
 
 /** False from the fourth query-only navigation on a capped directory, until the path changes. */
 export function clarityKeepRecording(input: { path: string; queryChanges: number }): boolean {
-  if (!matchesRoute(normalizeAdPath(input.path), CLARITY_RESTART_CAPPED_ROUTES)) return true
+  const path = searchLandingDirectory(normalizeAdPath(input.path))
+  if (!matchesRoute(path, CLARITY_RESTART_CAPPED_ROUTES)) return true
   return input.queryChanges <= CLARITY_MAX_QUERY_RESTARTS
 }
 
@@ -280,7 +282,7 @@ const FAMILY_RULES: ReadonlyArray<[ClarityFamily, RegExp]> = [
 
 /** The page's family, from its first path segment: a heatmap filter and the sampling unit. */
 export function clarityFamily(path: string): ClarityFamily {
-  const clean = normalizeAdPath(typeof path === 'string' ? path : '')
+  const clean = searchLandingDirectory(normalizeAdPath(typeof path === 'string' ? path : ''))
   if (clean === '/') return 'inicio'
   const first = clean.split('/')[1] ?? ''
   return FAMILY_RULES.find(([, rule]) => rule.test(first))?.[0] ?? 'otra'

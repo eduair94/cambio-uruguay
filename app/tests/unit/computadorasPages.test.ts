@@ -17,7 +17,7 @@ const boundFields = (source: string) =>
 
 const APP = join(__dirname, '..', '..')
 const read = (path: string) => readFileSync(join(APP, path), 'utf8')
-const indexSrc = read('pages/computadoras-usadas-uruguay/index.vue')
+const indexSrc = read('components/computadoras/Directory.vue')
 const avisoSrc = read('pages/computadoras-usadas-uruguay/aviso/[slug].vue')
 const componentsSrc = read('pages/precios-componentes-pc-uruguay.vue')
 const cardSrc = read('components/computadoras/ListingCard.vue')
@@ -118,7 +118,6 @@ describe('index.vue: el directorio', () => {
     expect(template).toContain('<FeedEdge')
     expect(template).toContain('<FeedAd')
     expect(template).toContain('<ComputadorasListingCard')
-    expect(indexSrc).toContain('definePageMeta({ wide: true })')
   })
 
   it('el cajón del celular vive FUERA de la grilla y nunca hay dos paneles', () => {

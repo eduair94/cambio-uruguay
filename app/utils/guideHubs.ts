@@ -325,6 +325,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/computadoras-usadas-uruguay',
       },
       {
+        label: 'Laptops usadas',
+        description: 'Las notebooks de Facebook y Mercado Libre, contra lo que piden por iguales.',
+        to: '/laptops-usadas-uruguay',
+      },
+      {
         label: 'Armar una PC',
         description: 'Con tu presupuesto y ofertas de hoy, con piezas que entran entre sí.',
         to: '/armar-pc-uruguay',

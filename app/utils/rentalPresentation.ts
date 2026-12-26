@@ -218,7 +218,7 @@ export function rentalReturnPath(input: unknown): string | null {
     const url = new URL(input, 'https://cambio-uruguay.com')
     if (
       url.origin !== 'https://cambio-uruguay.com' ||
-      !/^\/(?:en\/|pt\/)?alquileres-uruguay$/.test(url.pathname)
+      !/^\/(?:(?:en\/|pt\/)?alquileres-uruguay|alquileres-uruguay\/[a-z0-9-]+)$/.test(url.pathname)
     )
       return null
     const params = rentalQueryToParams(normalizeRentalQuery(Object.fromEntries(url.searchParams)))

@@ -66,7 +66,7 @@ export function useRentalReference() {
    * change), so Back undoes it, as it did when the point lived in the URL.
    */
   async function navigate(
-    location: { query: Record<string, string> },
+    location: { path?: string; query: Record<string, string> },
     next: RentalReference | null
   ) {
     const force = !sameRentalReference(next, reference.value)

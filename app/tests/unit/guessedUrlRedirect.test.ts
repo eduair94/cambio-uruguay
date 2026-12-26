@@ -102,11 +102,13 @@ describe('guessedUrlRedirect', () => {
   })
 
   it('/alquiler/<departamento> sin barrio va al directorio filtrado por ese departamento', () => {
-    expect(guessedUrlRedirect('/alquiler/montevideo')).toBe(
-      '/alquileres-uruguay?department=Montevideo'
+    // Con página propia del departamento, a ella; en otro idioma esa página no existe.
+    expect(guessedUrlRedirect('/alquiler/montevideo')).toBe('/alquileres-uruguay/montevideo')
+    expect(guessedUrlRedirect('/alquiler/maldonado', '?x=1')).toBe(
+      '/alquileres-uruguay/maldonado?x=1'
     )
-    expect(guessedUrlRedirect('/alquiler/maldonado')).toBe(
-      '/alquileres-uruguay?department=Maldonado'
+    expect(guessedUrlRedirect('/en/alquiler/maldonado')).toBe(
+      '/en/alquileres-uruguay?department=Maldonado'
     )
     expect(guessedUrlRedirect('/alquiler/rio-negro', '?x=1')).toBe(
       '/alquileres-uruguay?department=R%C3%ADo+Negro&x=1'

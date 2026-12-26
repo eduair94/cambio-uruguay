@@ -46,7 +46,7 @@ function directive(node: Node, name: string, arg?: string) {
 
 /** Los directorios con tarjetas en grilla y su ruta pública de ejemplo. */
 const DIRECTORIES: Record<string, string> = {
-  'pages/alquileres-uruguay.vue': '/alquileres-uruguay',
+  'components/rentals/Directory.vue': '/alquileres-uruguay',
   'components/cars/Directory.vue': '/autos-usados-uruguay',
   'pages/autos-chocados-y-con-deuda-uruguay.vue': '/autos-chocados-y-con-deuda-uruguay',
   'pages/oportunidades-autos-usados-uruguay.vue': '/oportunidades-autos-usados-uruguay',

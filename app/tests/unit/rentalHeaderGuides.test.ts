@@ -17,7 +17,7 @@ import { familiaNavParaRuta } from '../../utils/familiaNav'
 //
 // Así que este test cuida las dos mitades: que las guías sigan arriba (en la barra, que va antes
 // que todo el contenido) y que la página no vuelva a tener su propia lista, ni arriba ni al pie.
-const source = readFileSync(resolve(__dirname, '../../pages/alquileres-uruguay.vue'), 'utf8')
+const source = readFileSync(resolve(__dirname, '../../components/rentals/Directory.vue'), 'utf8')
 const messages = { es, en, pt } as const
 
 const GUIDES = [

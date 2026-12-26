@@ -1,0 +1,17 @@
+// Every search page, for what needs all of them: the sitemap and the tests. A page imports only its
+// own family (`./sales`, `./rentals`…).
+import { CAR_LANDINGS } from './cars'
+import { COMPUTER_LANDINGS, LAPTOPS_LANDING, LAPTOP_LANDINGS } from './computers'
+import type { SearchLanding } from './core'
+import { RENTAL_LANDINGS } from './rentals'
+import { APARTMENT_LANDINGS, HOUSE_LANDINGS } from './sales'
+
+export const SEARCH_LANDINGS: readonly SearchLanding[] = Object.freeze([
+  LAPTOPS_LANDING,
+  ...LAPTOP_LANDINGS,
+  ...COMPUTER_LANDINGS,
+  ...HOUSE_LANDINGS,
+  ...APARTMENT_LANDINGS,
+  ...RENTAL_LANDINGS,
+  ...CAR_LANDINGS,
+])

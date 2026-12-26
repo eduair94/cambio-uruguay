@@ -48,6 +48,7 @@ import {
   type CarPartMetaDoc,
 } from '../../../utils/carPartsDirectory'
 import { CAR_BUDGETS, carBudgetPath } from '../../../utils/carBudget'
+import { SEARCH_LANDINGS } from '../../../utils/searchLandings/all'
 import { carQuestionPath } from '../../../utils/carQuestions'
 import { loadCarQuestionIndex } from '../../utils/carQuestions'
 import { isStoreDirectoryKey } from '../../../utils/storeDirectory'
@@ -705,6 +706,12 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   // --- Used-car pages by budget: the five fixed tiers of the market report, no DB read --------
   CAR_BUDGETS.forEach(budget => {
     urls.push({ loc: carBudgetPath(budget), changefreq: 'daily', priority: 0.6 })
+  })
+
+  // --- Directories with a filter set, by address (docs/app/PAGINAS_DE_BUSQUEDA.md), no DB read --
+  // Spanish only. The three indexes (`/casas-en-venta`…) are already in the navigation lists.
+  SEARCH_LANDINGS.forEach(({ path }) => {
+    if (path.split('/').length > 2) urls.push({ loc: path, changefreq: 'daily', priority: 0.6 })
   })
 
   // --- Used-car questions: only the ones with enough adverts to answer ------------------------

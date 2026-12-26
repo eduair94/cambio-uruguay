@@ -11,7 +11,7 @@ import { LINK_AREAS, measurementLinkArea } from '../../utils/engagementMeasureme
 // llevar la clave ni la dirección de un aviso, que GA4 guardaría como texto.
 const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8')
 const ficha = read('pages/alquileres/[key].vue')
-const directory = read('pages/alquileres-uruguay.vue')
+const directory = read('components/rentals/Directory.vue')
 const card = read('components/rentals/ListingCard.vue')
 const planner = read('components/rentals/BudgetPlanner.vue')
 const plugin = read('plugins/track-clicks.client.ts')
