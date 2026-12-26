@@ -26,6 +26,14 @@ describe("buildModelAvailability", () => {
     expect(byYear.map(({ year, n, fromUsd }) => [year, n, fromUsd])).toEqual([[2020, 1, 14_000], [2015, 3, 8_500], [2009, 1, null]]);
   });
 
+  it("gives no price by year when the model has too few clean adverts for a «desde»", () => {
+    const { byYear } = buildModelAvailability([
+      car("deposit", { year: 2022, priceUsd: 1_500 }), car("x", { year: 2022, flags: ["financing"] }),
+      car("y", { year: 2020, priceUsd: 14_000 }),
+    ]);
+    expect(byYear.map(({ year, n, fromUsd }) => [year, n, fromUsd])).toEqual([[2022, 2, null], [2020, 1, null]]);
+  });
+
   it("prefers a dealer's gallery, then the oldest advert, whatever the order they arrive in", () => {
     const rows = [
       car("private", { firstSeen: "2026-11-01T00:00:00.000Z" }),

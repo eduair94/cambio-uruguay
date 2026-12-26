@@ -23,9 +23,10 @@
           <VCol cols="12"><CarsBodyChips v-model="bodies" :options="bodyOptions" /></VCol>
         </VRow>
         <p class="text-body-2 text-medium-emphasis mt-2 mb-0" aria-live="polite">
-          {{ matches.length }} modelos con diez avisos o más, leídos el
-          <span>{{ formatCarDate(data.generatedAt) }}</span
-          >. Las fotos son de avisos de hoy.
+          <span v-if="matches.length === 1">1 modelo con diez avisos o más.</span>
+          <span v-else>{{ matches.length }} modelos con diez avisos o más.</span>
+          Leídos el <span>{{ formatCarDate(data.generatedAt) }}</span>.
+          <template v-if="hasPhotos">Las fotos son de avisos de hoy.</template>
         </p>
       </template>
     </PageHead>
@@ -62,8 +63,11 @@
           append-icon="mdi-arrow-right"
           :to="localePath(carBrandPath(brand.slug))"
         >
-          <span
+          <span v-if="brand.total > 1"
             >Ver los {{ brand.total }} modelos de <span translate="no">{{ brand.name }}</span></span
+          >
+          <span v-else
+            >Ver los avisos de <span translate="no">{{ brand.name }}</span></span
           >
         </VBtn>
       </PageSection>
@@ -127,6 +131,7 @@ const clear = () => {
 }
 const filtering = computed(() => !!search.value?.trim() || bodies.value.length > 0)
 const models = computed(() => data.value?.models ?? [])
+const hasPhotos = computed(() => models.value.some(row => row.photo))
 const bodyOptions = computed(() => carModelBodies(models.value))
 const matches = computed(() =>
   filterCarModels(models.value, { search: search.value, bodies: bodies.value })
@@ -141,7 +146,10 @@ const brands = computed(() => {
       slug: brand.slug,
       name: brand.name,
       total: summaries.get(brand.slug)?.models ?? brand.models.length,
-      tiles: brand.models.slice(0, MODELS_PER_BRAND).map(row => carModelTile(row, localePath)),
+      // Quien filtra ve todo lo que coincide.
+      tiles: brand.models
+        .slice(0, filtering.value ? undefined : MODELS_PER_BRAND)
+        .map(row => carModelTile(row, localePath)),
     }))
 })
 

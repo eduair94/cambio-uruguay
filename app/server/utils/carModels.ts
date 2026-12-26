@@ -3,12 +3,8 @@
 // (`carmarketsnapshots`, una por modelo, que el job de autos reescribe cada hora), sin sus tablas.
 import type { PublicCarMarketSnapshot } from '../../utils/carsPublic'
 import type { CarModelIndexRow } from '../../utils/carModelPage'
-import {
-  carBrandSlug,
-  carModelBrands,
-  type CarBrandModels,
-  type CarSmallModel,
-} from '../../utils/carBrandPage'
+import { carBrandSlug } from '../../utils/cars'
+import { carModelBrands, type CarBrandModels, type CarSmallModel } from '../../utils/carBrandPage'
 import { CarMarketSnapshotModel } from '../models/CarMarketSnapshot'
 import { loadCarCatalogMeta } from './cars'
 import { connectDb } from './db'

@@ -4,7 +4,7 @@
 //
 // Módulo PURO: sin Vue ni Nuxt, para probarlo sin navegador.
 import type { FaqItem } from './faqAnswers'
-import { CAR_MARKET_INDEX_MIN, CARS_PATH, carMarketPath, formatCarUsd } from './cars'
+import { CAR_MARKET_INDEX_MIN, CARS_PATH, carBrandSlug, carMarketPath, formatCarUsd } from './cars'
 import { displayTrim } from './carMarketTable'
 import type {
   PublicCarBodyType,
@@ -91,9 +91,11 @@ export function relatedCarModels(
   current: Pick<CarModelIndexRow, 'slug' | 'brandSlug' | 'medianUsd' | 'body'>
 ): CarModelRelated {
   const { medianUsd, body } = current
+  const brand = carBrandSlug(current.brandSlug)
+  const sameBrand = (row: CarModelIndexRow): boolean => carBrandSlug(row.brandSlug) === brand
   return {
     sameBrand: rows
-      .filter(row => row.brandSlug === current.brandSlug && row.slug !== current.slug)
+      .filter(row => sameBrand(row) && row.slug !== current.slug)
       .slice(0, SAME_BRAND_MAX),
     similar:
       medianUsd === null || body === null
@@ -101,7 +103,7 @@ export function relatedCarModels(
         : rows
             .filter(
               row =>
-                row.brandSlug !== current.brandSlug &&
+                !sameBrand(row) &&
                 row.body === body &&
                 row.medianUsd !== null &&
                 Math.abs(row.medianUsd / medianUsd - 1) <= SIMILAR_SPREAD

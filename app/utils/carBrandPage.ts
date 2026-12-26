@@ -3,17 +3,13 @@
 //
 // Módulo PURO: sin Vue ni Nuxt, para probarlo sin navegador.
 import type { FaqItem } from './faqAnswers'
-import { CARS_PATH, formatCarUsd } from './cars'
+import { CARS_PATH, carBrandSlug, formatCarUsd } from './cars'
 import { carModelAdverts, type CarModelIndexRow } from './carModelPage'
 import type { PublicCarBodyType, PublicCarListing } from './carsPublic'
 import { SITE_URL } from './authorEntity'
 import { pickDescription, pickTitle } from './liveRateSeo'
 
 export const carBrandPath = (slug: string): string => `${CARS_PATH}/marcas/${slug}`
-
-/** Mercado Libre lista la misma marca con dos nombres: sus modelos van juntos. */
-const SAME_BRAND: Readonly<Record<string, string>> = { 'byd-auto': 'byd' }
-export const carBrandSlug = (slug: string): string => SAME_BRAND[slug] ?? slug
 
 /** Los que están en public/img/autos/marcas.svg; las demás marcas llevan el ícono de auto. */
 export const CAR_BRAND_MARKS: ReadonlySet<string> = new Set([
