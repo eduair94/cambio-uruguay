@@ -35,21 +35,19 @@
         <VCol cols="12" md="5">
           <VCard variant="flat" class="cu-panel pa-5">
             <div class="text-overline mb-3">La compra</div>
-            <VTextField
-              v-model.number="form.price"
-              type="number"
+            <DecimalField
+              v-model="form.price"
+              thousands
               label="Precio de la propiedad"
-              min="0"
               density="comfortable"
               variant="outlined"
               class="mb-3"
               hide-details
             />
-            <VTextField
-              v-model.number="form.downPayment"
-              type="number"
+            <DecimalField
+              v-model="form.downPayment"
+              thousands
               label="Anticipo que ponés vos"
-              min="0"
               density="comfortable"
               variant="outlined"
               class="mb-3"
@@ -57,13 +55,10 @@
             />
             <VRow dense class="mb-3">
               <VCol cols="6">
-                <VTextField
-                  v-model.number="form.annualRatePct"
-                  type="number"
+                <DecimalField
+                  v-model="form.annualRatePct"
                   label="Tasa anual"
                   suffix="%"
-                  min="0"
-                  step="0.1"
                   density="comfortable"
                   variant="outlined"
                   hide-details
@@ -82,11 +77,10 @@
                 />
               </VCol>
             </VRow>
-            <VTextField
-              v-model.number="form.closingCosts"
-              type="number"
+            <DecimalField
+              v-model="form.closingCosts"
+              thousands
               label="Gastos de escrituración"
-              min="0"
               density="comfortable"
               variant="outlined"
               class="mb-6"
@@ -96,33 +90,30 @@
             <div class="text-overline mb-3">Lo que se paga todos los meses</div>
             <VRow dense class="mb-3">
               <VCol cols="6">
-                <VTextField
-                  v-model.number="form.monthlyTaxes"
-                  type="number"
+                <DecimalField
+                  v-model="form.monthlyTaxes"
+                  thousands
                   label="Contribución"
-                  min="0"
                   density="comfortable"
                   variant="outlined"
                   hide-details
                 />
               </VCol>
               <VCol cols="6">
-                <VTextField
-                  v-model.number="form.monthlyCommonFees"
-                  type="number"
+                <DecimalField
+                  v-model="form.monthlyCommonFees"
+                  thousands
                   label="Gastos comunes"
-                  min="0"
                   density="comfortable"
                   variant="outlined"
                   hide-details
                 />
               </VCol>
             </VRow>
-            <VTextField
-              v-model.number="form.monthlyMaintenance"
-              type="number"
+            <DecimalField
+              v-model="form.monthlyMaintenance"
+              thousands
               label="Mantenimiento por mes"
-              min="0"
               density="comfortable"
               variant="outlined"
               class="mb-6"
@@ -130,23 +121,19 @@
             />
 
             <div class="text-overline mb-3">La alternativa</div>
-            <VTextField
-              v-model.number="form.monthlyRent"
-              type="number"
+            <DecimalField
+              v-model="form.monthlyRent"
+              thousands
               label="Alquiler del equivalente"
-              min="0"
               density="comfortable"
               variant="outlined"
               class="mb-3"
               hide-details
             />
-            <VTextField
-              v-model.number="form.altReturnPct"
-              type="number"
+            <DecimalField
+              v-model="form.altReturnPct"
               label="Rendimiento anual neto del anticipo"
               suffix="%"
-              min="0"
-              step="0.1"
               density="comfortable"
               variant="outlined"
               hide-details

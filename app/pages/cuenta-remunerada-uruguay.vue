@@ -349,11 +349,9 @@
 
       <VRow v-if="mode === 'quieto'" density="compact">
         <VCol cols="12" sm="6" md="3">
-          <VTextField
-            v-model.number="amount"
-            type="number"
-            min="0"
-            step="1000"
+          <DecimalField
+            v-model="amount"
+            thousands
             label="Saldo quieto"
             prefix="$"
             density="comfortable"
@@ -374,11 +372,8 @@
           />
         </VCol>
         <VCol cols="6" sm="6" md="3">
-          <VTextField
-            v-model.number="ratePct"
-            type="number"
-            min="0"
-            step="0.25"
+          <DecimalField
+            v-model="ratePct"
             label="Tasa bruta anual"
             suffix="%"
             density="comfortable"
@@ -387,11 +382,8 @@
           />
         </VCol>
         <VCol cols="12" sm="6" md="3">
-          <VTextField
-            v-model.number="feePct"
-            type="number"
-            min="0"
-            step="0.001"
+          <DecimalField
+            v-model="feePct"
             label="Comisión anual (con IVA)"
             suffix="%"
             density="comfortable"
@@ -404,11 +396,9 @@
       <template v-else>
         <VRow density="compact">
           <VCol cols="12" sm="6" md="4">
-            <VTextField
-              v-model.number="avgBalance"
-              type="number"
-              min="0"
-              step="1000"
+            <DecimalField
+              v-model="avgBalance"
+              thousands
               label="Saldo promedio mensual"
               prefix="$"
               density="comfortable"
@@ -417,11 +407,8 @@
             />
           </VCol>
           <VCol cols="12" sm="6" md="4">
-            <VTextField
-              v-model.number="ratePct"
-              type="number"
-              min="0"
-              step="0.25"
+            <DecimalField
+              v-model="ratePct"
               label="Tasa bruta anual"
               suffix="%"
               density="comfortable"
@@ -430,11 +417,8 @@
             />
           </VCol>
           <VCol cols="12" sm="6" md="4">
-            <VTextField
-              v-model.number="feePct"
-              type="number"
-              min="0"
-              step="0.001"
+            <DecimalField
+              v-model="feePct"
               label="Comisión anual (con IVA)"
               suffix="%"
               density="comfortable"
@@ -460,11 +444,9 @@
             <div v-show="showEstimator" class="estimator pa-3 pa-sm-4 mt-2">
               <VRow density="compact">
                 <VCol cols="6" md="3">
-                  <VTextField
-                    v-model.number="sueldo"
-                    type="number"
-                    min="0"
-                    step="1000"
+                  <DecimalField
+                    v-model="sueldo"
+                    thousands
                     label="Lo que cobrás"
                     prefix="$"
                     density="comfortable"
@@ -486,11 +468,9 @@
                   />
                 </VCol>
                 <VCol cols="6" md="3">
-                  <VTextField
-                    v-model.number="gastoMensual"
-                    type="number"
-                    min="0"
-                    step="1000"
+                  <DecimalField
+                    v-model="gastoMensual"
+                    thousands
                     label="Gasto del mes"
                     prefix="$"
                     density="comfortable"
@@ -499,11 +479,9 @@
                   />
                 </VCol>
                 <VCol cols="6" md="3">
-                  <VTextField
-                    v-model.number="startBalance"
-                    type="number"
-                    min="0"
-                    step="1000"
+                  <DecimalField
+                    v-model="startBalance"
+                    thousands
                     label="Saldo al arrancar el mes"
                     prefix="$"
                     density="comfortable"

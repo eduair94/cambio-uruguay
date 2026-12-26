@@ -5,7 +5,7 @@
         <!-- Breadcrumb navigation -->
         <v-breadcrumbs class="pa-0 mb-4">
           <v-breadcrumbs-item>
-            <NuxtLink to="/historico" class="text-decoration-none">
+            <NuxtLink :to="localePath('/historico')" class="text-decoration-none">
               <v-icon size="small" class="mr-1">mdi-chart-line</v-icon>
               Histórico
             </NuxtLink>
@@ -168,9 +168,11 @@
               { value: 100, title: '100' },
               { value: -1, title: '$vuetify.dataFooter.itemsPerPageAll' },
             ]"
-            class="elevation-1"
+            class="elevation-1 brand-quotes__table"
+            hover
             :sort-by="[{ key: 'code', order: 'asc' }]"
             :custom-key-sort="{ code: compareBrandTableCodes }"
+            @click:row="openQuote"
           >
             <!-- Celda de Moneda con enlace -->
             <template #item.code="{ item }">
@@ -494,13 +496,26 @@ const filteredItems = computed(() => {
 })
 
 // Methods
-const getLink = (item: any): string => {
+const getLink = (item: CambioItem): string => {
   // Ver la nota en historico/index.vue: la minúscula va al construir el href.
   let link = canonicalRoutePath(`/historico/${item.origin}/${item.code}`)
   if (item.type) {
     link = canonicalRoutePath(`/historico/${item.origin}/${item.code}/${item.type}`)
   }
-  return link
+  // Con el idioma de la página: sin esto /en/historico/<casa> mandaba al histórico en español.
+  return localePath(link)
+}
+
+/**
+ * Toda la fila abre el histórico de su moneda, no sólo el código. En el teléfono cada moneda es una
+ * tarjeta, y la gente toca la tarjeta o el precio (grabación del 25/12/2026): no pasaba nada. El
+ * enlace del código sigue siendo el camino del teclado y del lector de pantalla.
+ */
+const openQuote = (event: Event, { item }: { item: CambioItem }) => {
+  if (!item.origin || !item.code) return
+  if ((event.target as Element | null)?.closest('a, button')) return
+  if (window.getSelection()?.toString()) return
+  void navigateTo(getLink(item))
 }
 
 const calculateSpread = (buy: number, sell: number): number => {
@@ -896,6 +911,9 @@ useHead(() => ({
 }
 .brand-quotes__title {
   margin: 0;
+}
+.brand-quotes__table :deep(tbody tr:not(.v-data-table-rows-no-data)) {
+  cursor: pointer;
 }
 .casa-hub-link {
   min-height: 44px;

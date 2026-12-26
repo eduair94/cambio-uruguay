@@ -96,7 +96,17 @@
           <ul class="reg-list">
             <li>Es donde suele caer una deuda de telefonía.</li>
             <li>Caduca a los <strong>5 años</strong> desde que se incorpora el dato.</li>
-            <li>Podés ver tu historial <strong>gratis cada 6 meses</strong> (Ley 18.331).</li>
+            <li>
+              Podés ver tu historial
+              <a
+                :href="EQUIFAX_FREE_ACCESS.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cu-link"
+                >gratis cada 6 meses</a
+              >
+              (Ley 18.331).
+            </li>
           </ul>
         </VCard>
       </VCol>
@@ -561,6 +571,7 @@ import {
   type InsurerVerdict,
   type YesNoUnknown,
 } from '~/utils/rentClearing'
+import { EQUIFAX_FREE_ACCESS } from '~/utils/salirDelClearing'
 import { growthEntryMessages } from '~/utils/growthEntryMessages'
 
 const localePath = useLocalePath()

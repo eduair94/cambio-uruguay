@@ -4,8 +4,10 @@
 import {
   type HechaEnUyPublic,
   type HechaEnUySteamInfo,
+  hechasEnUySteamUrl,
   hechasEnUyStudio,
 } from './appsHechasEnUruguay'
+import type { PhotoViewerMedia } from './photoViewer'
 import { usefulAppsLongDate } from './usefulAppsStores'
 
 /** 60 de presupuesto − 17 de « | Cambio Uruguay». */
@@ -170,4 +172,28 @@ export function fichaReleaseLine(
       ? 'En acceso anticipado: salió'
       : 'Salió'
   return `${verb} ${when[info.releasePrecision ?? 'dia']} en Steam.`
+}
+
+/**
+ * Las imágenes de la ficha para el visor a pantalla completa, en el orden en que la página las
+ * dibuja: las de Steam si las hay (el archivo grande, no la miniatura de 600 px) y, si no, la captura
+ * de escritorio y la del celular.
+ */
+export function appsHechasViewerPhotos(
+  app: Pick<HechaEnUyPublic, 'name' | 'source' | 'steam' | 'shots'>,
+  steamImages: ReadonlyArray<{ src: string; alt: string }>
+): PhotoViewerMedia[] {
+  if (steamImages.length)
+    return steamImages.map(({ src, alt }) => ({
+      url: src.replace(/\.600x338(?=\.jpg)/, ''),
+      alt,
+      sourceName: 'Steam',
+      sourceUrl: app.steam ? hechasEnUySteamUrl(app.steam.id) : app.source,
+    }))
+  return (['desktop', 'mobile'] as const).flatMap(kind => {
+    const shot = app.shots.find(item => item.kind === kind)
+    return shot
+      ? [{ url: shot.src, alt: shot.alt, sourceName: app.name, sourceUrl: app.source }]
+      : []
+  })
 }

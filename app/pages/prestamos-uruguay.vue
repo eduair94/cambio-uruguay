@@ -113,15 +113,7 @@
               <td data-label="Monto máx." class="text-right text-no-wrap">{{ amountLabel(l) }}</td>
               <td data-label="Plazo máx." class="text-no-wrap">{{ termLabel(l.maxTermMonths) }}</td>
               <td data-label="Requisitos" class="cu-cell-prose">
-                <span
-                  v-for="(req, i) in l.requirements.slice(0, 3)"
-                  :key="i"
-                  class="prestamos-req-chip"
-                  >{{ req }}</span
-                >
-                <span v-if="l.requirements.length > 3" class="text-caption text-grey-lighten-1">
-                  +{{ l.requirements.length - 3 }}&nbsp;más
-                </span>
+                <LenderRequirements :requirements="l.requirements" :visible="3" />
               </td>
               <td data-label="Reputación">
                 <template v-if="l.rating != null">
@@ -168,15 +160,7 @@
           </dl>
           <div v-if="l.requirements.length" class="mb-2">
             <p class="text-caption text-grey-lighten-1 mb-1">Requisitos:</p>
-            <span
-              v-for="(req, i) in l.requirements.slice(0, 2)"
-              :key="i"
-              class="prestamos-req-chip"
-              >{{ req }}</span
-            >
-            <span v-if="l.requirements.length > 2" class="text-caption text-grey-lighten-1">
-              +{{ l.requirements.length - 2 }}&nbsp;más
-            </span>
+            <LenderRequirements :requirements="l.requirements" :visible="2" />
           </div>
           <div v-if="l.rating != null" class="mb-2">
             <span class="lender-stars" role="img" :aria-label="`${l.rating} de 5 según reseñas`">
@@ -781,24 +765,6 @@ useHead(() => ({
   background: rgba(124, 58, 237, 0.1);
   border: 1px solid rgba(124, 58, 237, 0.28);
   border-radius: 12px;
-}
-
-/* Requirement chips */
-.prestamos-req-chip {
-  display: inline-block;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-  font-size: 0.75rem;
-  padding: 1px 5px;
-  margin: 1px 2px;
-  color: rgba(255, 255, 255, 0.75);
-  line-height: 1.4;
-}
-.v-theme--light .prestamos-req-chip {
-  background: rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  color: rgba(0, 0, 0, 0.75);
 }
 
 /* Mobile card layout for the lender comparison (replaces the table < md). */

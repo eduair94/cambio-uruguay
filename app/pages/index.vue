@@ -3130,7 +3130,15 @@ useSeoMeta({
    - The chip rows wrap with an 8 px row gap (`ga-2`). A centred 44 px area would reach 9 px into
      that gap and cover the bottom pixel of the chip above, so the chips' area is asymmetric:
      8 px up (exactly the gap) and the rest down. Downward it only overlaps the lower row's chip,
-     which comes later in the DOM and so stays on top of it for hit-testing. */
+     which comes later in the DOM and so stays on top of it for hit-testing.
+   - Sideways it covers half of the gap to each neighbour (`--chip-gap`, the row's own `ga-*`): the
+     space between two chips took the tap and did nothing (recording of 2026-12-26, five in a row). */
+.preset-chips {
+  --chip-gap: 4px;
+}
+.shortcut-chips {
+  --chip-gap: 8px;
+}
 .preset-chip,
 .shortcut-chip,
 .copy-result-btn {
@@ -3152,7 +3160,7 @@ useSeoMeta({
   content: '';
   position: absolute;
   left: 50%;
-  width: max(100%, 44px);
+  width: max(100% + var(--chip-gap, 0px), 44px);
   height: max(100%, 44px);
   pointer-events: auto;
   background: transparent;

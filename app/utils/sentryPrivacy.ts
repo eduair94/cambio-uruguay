@@ -1,6 +1,7 @@
 import type { Event, EventHint, StackFrame } from '@sentry/nuxt'
 import { LOCALE_PREFIX_RE } from './locales'
 import { SERVER_CHUNK_HASH } from './deploySkew'
+import { MODULE_FILE, mismatchedModule, repairModule, type ModuleCopy } from './moduleRepair'
 
 export interface SentryErrorConfig {
   dsn?: string
@@ -177,6 +178,27 @@ export function sentryThrownShape(error: unknown): Record<string, string> {
     stack = 'absent'
   }
   return { thrown_kind: kind, stack_status: stack }
+}
+
+/**
+ * For a "Module lacks an expected export" SyntaxError (CAMBIO-URUGUAY-BACKEND-3Y, issue Y): the
+ * file name of the module that lacked it and the name it was asked for. Both are build output (a
+ * hashed `/_nuxt/` chunk name, a minified identifier), never page text, and say whether the file
+ * belongs to the build that is live, a retained one, or something that is not ours at all.
+ */
+export function sentryMissingExport(error: unknown): Record<string, string> {
+  for (const message of originalMessages(error)) {
+    const match = message.match(
+      /requested module '([^']{1,300})' does not provide an export named '([^']{1,80})'/
+    )
+    if (!match) continue
+    const file = match[1]!.split(/[?#]/)[0]!.split('/').pop() || ''
+    return {
+      ...(/^[\w.-]{1,80}\.m?js$/.test(file) ? { missing_export_file: file } : {}),
+      ...(/^[\w$]{1,40}$/.test(match[2]!) ? { missing_export_name: match[2]! } : {}),
+    }
+  }
+  return {}
 }
 
 export function sentryErrorCode(error: unknown): string | undefined {
@@ -412,11 +434,17 @@ const diagnosticTags: Array<[string, RegExp]> = [
     /^(?:(?:Chrome|Edge|Firefox|Safari|Samsung|Opera) \d{1,3}|Facebook app|Instagram app|Other)$/,
   ],
   ['asset_status', /^(?:[1-5]\d{2}|network)$/],
+  // Which of our own files lacked an export, and whether the browser's copy was the site's (3Y).
+  ['module_file', MODULE_FILE],
+  ['module_copy', /^(?:replaced|same|stuck|unavailable|unnamed)$/],
+  ['module_length', /^\d{1,8}$/],
   ['nuxt_hook', /^(?:app|vue)$/],
   ['nuxt_phase', /^(?:startup|navigation)$/],
   ['document_status', /^[1-5]\d{2}$/],
   ['thrown_kind', /^(?:[A-Z][A-Za-z]{1,30}|object|string|unlisted|primitive)$/],
   ['stack_status', /^(?:present|absent)$/],
+  ['missing_export_file', /^[\w.-]{1,80}\.m?js$/],
+  ['missing_export_name', /^[\w$]{1,40}$/],
   ['dom_parent', DOM_NODE_SHAPE],
   ['dom_target', DOM_NODE_SHAPE],
 ]
@@ -564,6 +592,8 @@ export interface BrowserReportContext {
   tags?: () => Record<string, string | undefined>
   /** Re-checks a failed asset; injectable for tests. */
   checkAsset?: (url: string) => Promise<number | 'network'>
+  /** Compares the browser's copy of a module with the site's; injectable for tests. */
+  checkModule?: (url: string) => Promise<ModuleCopy>
   /** Events one page load may send; the rest are almost always knock-on failures. */
   maxEventsPerPage?: number
 }
@@ -673,6 +703,27 @@ export function sentryErrorOptions(
                 hint
               )
             : null
+        )
+      }
+      const module = mismatchedModule(original, origin())
+      if (module !== undefined) {
+        // The graph never linked: whatever follows on this page is a consequence.
+        page.incident = true
+        if (!module)
+          return finishBrowser({ ...event, tags: { ...event.tags, module_copy: 'unnamed' } }, hint)
+        return (context.checkModule ?? repairModule)(module).then(({ copy, length }) =>
+          finishBrowser(
+            {
+              ...event,
+              tags: {
+                ...event.tags,
+                module_file: module.slice(module.lastIndexOf('/') + 1),
+                module_copy: copy,
+                module_length: String(length),
+              },
+            },
+            hint
+          )
         )
       }
       if (thrownOutsideSiteCode(event, origin())) return null

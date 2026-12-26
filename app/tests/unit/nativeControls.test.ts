@@ -204,6 +204,10 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       1,
       'Nombre de la zona en cada fila del gráfico de rangos: se lee como enlace y tiene que partirse en varias líneas en una columna de 130–170 px; VBtn no parte el texto.',
     ],
+    'pages/apps-hechas-en-uruguay/[slug].vue': [
+      3,
+      'Las capturas de la ficha: cada imagen abre el visor, como en PhotoGrid.',
+    ],
     'pages/clonacion-de-tarjetas-uruguay.vue': [
       1,
       'Nombre del emisor dentro de la tarjeta apilada: tiene que partirse en dos renglones; como VBtn ensanchaba la tarjeta a 557 px y la página 168 px a 390 px (medido).',

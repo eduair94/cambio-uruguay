@@ -8,7 +8,7 @@ test('muestra las condiciones actuales y aplica el tope BIND con IVA', async ({ 
   ).toContainText('$ 100')
 
   const calculator = page.locator('#calculadora')
-  const fee = calculator.getByRole('spinbutton', { name: 'Comisión anual (con IVA)' })
+  const fee = calculator.getByRole('textbox', { name: 'Comisión anual (con IVA)' })
   await expect(async () => {
     await calculator.getByRole('button', { name: /Tope BIND/ }).click()
     await expect(fee).toHaveValue('1.403', { timeout: 1000 })

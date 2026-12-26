@@ -90,11 +90,9 @@
 
       <VRow density="comfortable">
         <VCol cols="12" sm="6" md="3">
-          <VTextField
-            v-model.number="ingreso"
-            type="number"
-            min="0"
-            step="1000"
+          <DecimalField
+            v-model="ingreso"
+            thousands
             label="Tu ingreso mensual"
             prefix="$"
             density="comfortable"
@@ -103,12 +101,8 @@
           />
         </VCol>
         <VCol cols="12" sm="6" md="3">
-          <VTextField
-            v-model.number="cardPct"
-            type="number"
-            min="0"
-            max="100"
-            step="5"
+          <DecimalField
+            v-model="cardPct"
             label="Cuánto pasa por la tarjeta"
             suffix="%"
             density="comfortable"
@@ -117,12 +111,8 @@
           />
         </VCol>
         <VCol cols="12" sm="6" md="3">
-          <VTextField
-            v-model.number="gastroPct"
-            type="number"
-            min="0"
-            max="100"
-            step="5"
+          <DecimalField
+            v-model="gastroPct"
             label="De eso, gastronomía y turismo"
             suffix="%"
             density="comfortable"
@@ -131,12 +121,8 @@
           />
         </VCol>
         <VCol cols="12" sm="6" md="3">
-          <VTextField
-            v-model.number="lostDiscountPct"
-            type="number"
-            min="0"
-            max="100"
-            step="1"
+          <DecimalField
+            v-model="lostDiscountPct"
             label="Descuento que perdés"
             suffix="%"
             density="comfortable"
@@ -170,11 +156,8 @@
           />
         </VCol>
         <VCol cols="12" sm="6" md="3">
-          <VTextField
-            v-model.number="ratePct"
-            type="number"
-            min="0"
-            step="0.25"
+          <DecimalField
+            v-model="ratePct"
             label="Tasa bruta anual"
             suffix="%"
             density="comfortable"
@@ -183,11 +166,8 @@
           />
         </VCol>
         <VCol cols="12" sm="6" md="3">
-          <VTextField
-            v-model.number="feePct"
-            type="number"
-            min="0"
-            step="0.1"
+          <DecimalField
+            v-model="feePct"
             label="Comisión del fondo"
             suffix="%"
             density="comfortable"

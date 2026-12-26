@@ -37,15 +37,13 @@ The user delegated design choices. The composition study informs hierarchy, neve
           <div v-show="step === 0" class="fit-step">
             <section class="budget-section">
               <h2 class="cu-section-title">{{ t('budgetTitleShort') }}</h2>
-              <VTextField
-                v-model.number="draft.housingBudgetUyu"
+              <DecimalField
+                v-model="draft.housingBudgetUyu"
+                :error="outOfRange(draft.housingBudgetUyu, 1)"
                 density="default"
                 :label="t('budgetShort')"
-                type="number"
-                inputmode="decimal"
+                thousands
                 required
-                min="1"
-                max="10000000"
                 variant="outlined"
                 hide-details
                 data-testid="fit-budget"
@@ -105,13 +103,12 @@ The user delegated design choices. The composition study informs hierarchy, neve
                         hide-details
                         maxlength="60"
                         autocomplete="off"
-                      /><VTextField
-                        v-model.number="person.incomeUyu"
+                      /><DecimalField
+                        v-model="person.incomeUyu"
+                        :error="outOfRange(person.incomeUyu)"
                         density="default"
                         :label="t('income')"
-                        type="number"
-                        min="0"
-                        max="10000000"
+                        thousands
                         variant="outlined"
                         hide-details
                       />
@@ -141,33 +138,30 @@ The user delegated design choices. The composition study informs hierarchy, neve
                 </VExpansionPanelTitle>
                 <VExpansionPanelText>
                   <div class="field-grid">
-                    <VTextField
-                      v-model.number="draft.otherExpensesUyu"
+                    <DecimalField
+                      v-model="draft.otherExpensesUyu"
+                      :error="outOfRange(draft.otherExpensesUyu)"
                       density="default"
                       :label="t('otherExpenses')"
-                      type="number"
-                      min="0"
-                      max="10000000"
+                      thousands
                       variant="outlined"
                       hide-details
                     />
-                    <VTextField
-                      v-model.number="draft.savingsUyu"
+                    <DecimalField
+                      v-model="draft.savingsUyu"
+                      :error="outOfRange(draft.savingsUyu)"
                       density="default"
                       :label="t('savings')"
-                      type="number"
-                      min="0"
-                      max="10000000"
+                      thousands
                       variant="outlined"
                       hide-details
                     />
-                    <VTextField
-                      v-model.number="draft.transportUyu"
+                    <DecimalField
+                      v-model="draft.transportUyu"
+                      :error="outOfRange(draft.transportUyu)"
                       density="default"
                       :label="t('transport')"
-                      type="number"
-                      min="0"
-                      max="10000000"
+                      thousands
                       variant="outlined"
                       hide-details
                     />
@@ -767,7 +761,9 @@ async function search() {
     })
   } catch {
     error.value = 'invalid'
-    const invalid = editor.value?.querySelector<HTMLInputElement>('input:invalid')
+    const invalid = editor.value?.querySelector<HTMLInputElement>(
+      'input:invalid, .v-input--error input'
+    )
     if (invalid) {
       const section = invalid.closest('.fit-step')
       const sections = Array.from(editor.value?.querySelectorAll('.fit-step') || [])
@@ -839,6 +835,10 @@ function reset() {
   error.value = ''
   editing.value = true
   void goStep(0)
+}
+/** Lo que `normalizeRentalFitInput` rechaza; un campo vacío no: el presupuesto ya es `required`. */
+function outOfRange(value: unknown, min = 0) {
+  return typeof value === 'number' && (value < min || value > 10_000_000)
 }
 function optionalNumber(value: unknown) {
   return value === '' || value === null || value === undefined ? 0 : value
