@@ -142,7 +142,9 @@ Las filas las escribe sync_closed_listings.ts (docs/app/AVISOS_VENDIDOS.md).
           <strong>El precio es el último que pedía.</strong> Por cuánto se cerró no lo publica
           nadie.
         </li>
-        <li v-if="readAt">Última actualización: {{ readAt }}.</li>
+        <li v-if="readAt">
+          Última actualización: <b translate="no">{{ readAt }}</b>
+        </li>
       </ul>
     </PageSection>
   </VContainer>
@@ -183,6 +185,7 @@ definePageMeta({ wide: true })
 const route = useRoute()
 const router = useRouter()
 const localePath = useLocalePath()
+const { locale } = useI18n()
 const { smAndDown } = useDisplay()
 const filtersOpen = ref(false)
 watch(smAndDown, mobile => {
@@ -257,7 +260,7 @@ function changePage(page: number) {
   update({ ...query.value, pagina: page })
   scrollToPageTop('avisos')
 }
-const readAt = computed(() => closedDay(payload.value.generatedAt))
+const readAt = computed(() => closedDay(payload.value.generatedAt, locale.value))
 
 // ── SEO: sólo la dirección sin filtros se indexa, y sólo con avisos ─────────
 usePageSeo(() => ({

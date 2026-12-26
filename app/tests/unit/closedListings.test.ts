@@ -11,7 +11,7 @@ import {
   closedQueryParams,
   closedQueryWithout,
   closedRubroOptions,
-  closedSinceLine,
+  closedSinceLabel,
   closedStateLabel,
   closedTotal,
   type ClosedCounts,
@@ -80,12 +80,14 @@ describe('lo que dice la tarjeta', () => {
   })
   it('una fecha sin hora es ese día en Uruguay', () => {
     expect(closedDay('2026-12-20')).toBe('20 de diciembre')
-    expect(closedSinceLine({ state: 'unlisted', since: '2026-12-20' })).toBe(
-      'Publicado hasta el 20 de diciembre'
-    )
-    expect(closedSinceLine({ state: 'sold', since: '2026-12-25T01:00:00.000Z' })).toBe(
-      'Desde el 24 de diciembre'
-    )
+    expect(closedDay('2026-12-25T01:00:00.000Z')).toBe('24 de diciembre')
+    expect(closedDay('')).toBe('')
+  })
+  it('la fecha sale en el idioma del lector y va aparte de la frase que la presenta', () => {
+    expect(closedDay('2026-12-20', 'en')).toBe('December 20')
+    expect(closedDay('2026-12-20', 'fr')).toBe('20 décembre')
+    expect(closedSinceLabel({ state: 'unlisted' })).toBe('Publicado hasta el')
+    expect(closedSinceLabel({ state: 'sold' })).toBe('Desde el')
   })
   it('escribe precio y datos como los demás directorios', () => {
     expect(closedPriceLine({ price: 55_000, currency: 'UYU' })).toBe('$ 55.000')
