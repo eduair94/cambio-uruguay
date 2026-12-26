@@ -9,7 +9,7 @@ import { compileComponent, evaluateComponent } from './helpers/sfc'
 
 const ListingRow = evaluateComponent(
   compileComponent('components/directory/ListingRow.vue', 'lr'),
-  {}
+  { useImageFallback: () => vue.ref(false) }
 )
 
 const nuxtLink = vue.defineComponent({

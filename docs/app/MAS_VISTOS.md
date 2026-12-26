@@ -1,0 +1,77 @@
+# Lo más visto de cada directorio (`/lo-mas-visto-uruguay`)
+
+Qué mira la gente en cada directorio: un ranking por rubro y, en cada ficha, cuánto se mira ese aviso.
+Pedido del dueño (26/12/2026): «ver cuáles son los elementos de cada directorio más visitados (página por
+directorio). También mostrar datos en ficha», para quien busca, para quien publica y para quien sigue el
+mercado. Diseño: `docs/superpowers/specs/2026-12-26-directorios-mas-vistos-design.md`.
+
+- **Registro único:** `app/utils/mostViewed.ts` (`MOST_VIEWED_PAGES`, 17 directorios). Una página nueva es
+  una entrada ahí, su fuente en `classes/directoryviews/sources.ts`, su catálogo en
+  `app/server/utils/directoryVisits.ts` y un `pages/<directorio>/mas-vistos.vue` de una línea.
+- **Páginas:** `/<directorio>/mas-vistos` o `mas-vistas` y el índice. Sólo seis se indexan (autos,
+  alquileres, viviendas, motos, computadoras y celulares), y mientras tengan diez filas en 30 días
+  (`mostViewedSolid`): con menos la lista no dice nada. El resto se lee y se enlaza, sin sitemap.
+- **En cada ficha y vista rápida:** `components/directory/Interest.vue`, «Cuánto se mira»: visitas de 7 y
+  30 días, día por día, cuántos siguieron al aviso original y el puesto.
+- **Job:** `currency-directory-views` (`sync_directory_views.ts`, `14 * * * *`), `classes/directoryviews/`.
+
+## Qué es una visita
+
+Una persona que abrió la ficha **o la vista rápida** y se quedó tres segundos, **una vez por día y por
+elemento**. La mayoría de los avisos se miran en la vista rápida, que no es una página: por eso no
+alcanzaba con Google Analytics.
+
+- La manda el navegador (`composables/useListingVisit.ts` → `POST /api/directorios/visita`), no el
+  servidor al dibujar: las páginas se sirven desde la caché de Cloudflare.
+- **Sólo Uruguay** (`cf-ipcountry`), y se descartan los programas: el navegador automatizado o marcado
+  como interno no la manda, una pestaña con la firma del tráfico automatizado espera su primer gesto, y
+  el servidor mira el agente de usuario, el origen y un tope de 60 por minuto y por IP.
+- **No se guarda quién miró qué.** Para no contar dos veces, `directoryviewseen` tiene una huella (HMAC de
+  la IP, el navegador, el día y el elemento, con clave del servidor) que se borra sola a los dos días. La
+  huella lleva el elemento adentro, así que dos de la misma persona no se pueden juntar.
+- «Siguieron» cuenta a quien salió hacia el aviso original (`utils/outboundExit.ts`), también si primero
+  vio el cartel de salida.
+- Un id que no está en su catálogo no se cuenta. Los avisos vendidos o retirados, los autos 0 km y el modo
+  de cartas del repaso tampoco.
+
+## De dónde salen los días de antes
+
+La primera corrida sembró los 90 días anteriores con Google Analytics (`analytics.ts`: vistas de cada
+ficha desde Uruguay), que son menos porque ahí sólo está quien aceptó las cookies y porque no ve la vista
+rápida. `ownSince` es el primer día propio; `before` (la comparación con el período anterior) es `null`
+hasta que los dos períodos se contaron igual.
+
+## Datos (APP DB)
+
+| Colección | Qué es | Quién escribe |
+|---|---|---|
+| `directoryviewdays` | una fila por directorio, elemento y día (`_id` = `directorio\|día\|elemento`) | el app en cada visita; el job, la siembra |
+| `directoryviewseen` | huellas de quién ya contó, TTL de 2 días | el app |
+| `directoryviewsnapshots` | un documento por directorio con sus tres rankings, y `key: run` | el job |
+
+Las páginas leen sólo el documento ya hecho (`/api/directorios/mas-vistos[/<directorio>]`). El bloque de la
+ficha (`/api/directorios/interes/<directorio>/<id>`) lee como mucho 30 filas por índice.
+
+## Reglas del ranking
+
+- Sólo lo que sigue publicado hoy: cada corrida lee el catálogo público de cada directorio.
+- Un catálogo que vuelve con menos de la mitad es una lectura que falló y conserva el ranking anterior
+  (`looksThin`); un directorio que falla no frena a los demás, y la corrida sale con 1.
+- «Qué se mira más» compara la parte de las visitas con la parte de la oferta (marca, barrio, precio) y
+  exige 10 visitas y 3 avisos por valor (`SEGMENT_MIN`).
+- El puesto de una ficha se dice desde 3 visitas en 30 días (`RANK_MIN_VISITS`).
+- Muchas visitas no son una recomendación, y la página lo dice.
+
+## Enlaces
+
+La barra «En esta sección» de cada familia que ya la tenía (`utils/familiaNav.ts`), el bloque del pie para
+los directorios sin barra (`directorioAnalisisVisible`), el encabezado en escritorio y cada «Cuánto se
+mira». En el teléfono no se agrega nada arriba del primer precio.
+
+## Afuera por ahora
+
+Los autos 0 km (se miran por modelo, no por aviso) y los comercios de `/descuentos-con-tarjeta-uruguay`.
+
+## Probarlo
+
+`npx ts-node sync_directory_views.ts --dry-run` lee y no escribe. Ojo: el `.env` local es producción.

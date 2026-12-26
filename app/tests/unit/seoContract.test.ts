@@ -285,6 +285,8 @@ const NOINDEXED = [
   'inmobiliarias-uruguay/index.vue',
   // Los juegos de la misma colección que apps-hechas: se indexa la lista entera, no sus filtros.
   'juegos-hechos-en-uruguay.vue',
+  // Lo más visto: noindex sólo mientras el job no dejó su primer ranking.
+  'lo-mas-visto-uruguay.vue',
   // Monopatines por modelo (4/11/2026): se indexa con dos vendedores y ficha; un modelo flaco
   // se sale. El comparador es una combinación de modelos elegida por el lector: siempre noindex.
   'monopatines-electricos-uruguay/[modelo].vue',
@@ -365,6 +367,8 @@ const SEO_SHELL_COMPONENTS = {
   ComputadorasDirectory: 'computadoras/Directory.vue',
   // Lo que ya no se ofrece de cada directorio: el marco escribe el SEO de las diez páginas.
   ClosedPage: 'closed/Page.vue',
+  // Lo más visto de cada directorio: una línea por página (utils/mostViewed.ts).
+  MostViewedPage: 'mostViewed/Page.vue',
   // Una nota de /actualidad: el marco es `ContentPage`, con el objeto que arma `notaPage`.
   ActualidadNotaArticle: 'actualidad/NotaArticle.vue',
 }

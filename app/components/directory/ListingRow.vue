@@ -9,13 +9,15 @@
     <span v-if="$slots.start" class="listing-row__start"><slot name="start" /></span>
     <component :is="tag" v-bind="link" class="listing-row__main" @click="emit('open')">
       <img
-        v-if="picture"
+        v-if="picture && !failed"
+        ref="image"
         :src="picture"
         alt=""
         width="96"
         height="80"
         loading="lazy"
         referrerpolicy="no-referrer"
+        @error="failed = true"
       />
       <span v-else class="listing-row__photo">
         <VIcon :icon="icon" aria-hidden="true" />
@@ -54,6 +56,8 @@ const props = withDefaults(
   { price: '', meta: '', picture: null, icon: 'mdi-image-outline', to: undefined, href: null }
 )
 const emit = defineEmits<{ open: [] }>()
+const image = ref<HTMLImageElement | null>(null)
+const failed = useImageFallback(image, () => props.picture)
 
 const tag = computed(() => (props.href ? 'a' : props.to ? NuxtLink : 'div'))
 const link = computed(() =>

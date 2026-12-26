@@ -633,6 +633,14 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/venta-viviendas-uruguay',
     '/estafas-uruguay',
   ],
+  // Quien mira qué le interesa a los demás sigue al directorio o a cómo se mueve su precio.
+  '/lo-mas-visto-uruguay': [
+    '/autos-usados-uruguay',
+    '/alquileres-uruguay',
+    '/venta-viviendas-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/avisos-vendidos-uruguay',
+  ],
   // Search and preparation are two parts of the same housing journey. Keep
   // both directions explicit instead of letting generic price keywords choose.
   '/alquileres-uruguay': [

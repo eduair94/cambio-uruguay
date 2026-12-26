@@ -161,6 +161,14 @@ aviso + noindex.
       </dl>
     </section>
 
+    <DirectoryInterest
+      directory="apps"
+      :item="slug"
+      :links="[...links.site, ...links.stores].map(link => link.href)"
+      section
+      class="af-block"
+    />
+
     <FaqSection
       v-if="faqItems.length"
       :items="faqItems"

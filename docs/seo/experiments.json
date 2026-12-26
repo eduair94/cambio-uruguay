@@ -6018,6 +6018,20 @@
         "timbre profesional valor 2026"
       ],
       "hypothesis": "Pagina nueva. El autocompletado uruguayo abre el timbre profesional en precio, valor por anio, certificado medico, declaracion jurada, BPS y donde comprar (por barrio y ciudad), y el sitio solo lo nombraba de paso en los certificados. Los resultados son la Caja, la DGI y una nota de prensa: la Caja reparte valores y puntos de venta en PDF separados. Se publican los valores de 2027 (vigentes desde el 1/1/2027), que timbre lleva cada papel y la lista de puntos de venta con buscador. Exito a 28 dias: impresiones propias en 'timbre profesional' con su precio y con 'donde comprar'."
+    },
+    {
+      "id": "lo-mas-visto-por-directorio",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/lo-mas-visto-uruguay",
+        "/autos-usados-uruguay/mas-vistos",
+        "/alquileres-uruguay/mas-vistos",
+        "/venta-viviendas-uruguay/mas-vistas",
+        "/motos-usadas-uruguay/mas-vistas",
+        "/computadoras-usadas-uruguay/mas-vistas",
+        "/celulares-uruguay/mas-vistos"
+      ],
+      "hypothesis": "Paginas nuevas pedidas por el dueno: que miran las personas en cada directorio, con marcas, barrios y precios comparados con lo que se ofrece. Nadie mas en Uruguay publica el interes por aviso, modelo o barrio; se espera poca busqueda directa («autos mas buscados uruguay», «barrios mas buscados») y visitas desde cada directorio y cada ficha. Exito a 28 dias: impresiones propias y que las siete esten indexadas."
     }
   ]
 }

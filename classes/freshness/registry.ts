@@ -50,6 +50,7 @@ export const WATCHED: readonly Watched[] = [
   app(3, "closedlistingmetas", "uy", "bajas que contesta InfoCasas", "answeredAt.infocasas"),
   app(3, "closedlistingmetas", "uy", "bajas que contesta Casasweb", "answeredAt.casasweb"),
   app(3, "closedlistingmetas", "uy", "bajas que contesta Gallito", "answeredAt.elpais"),
+  app(2, "directoryviewsnapshots", "run", "lo más visto de cada directorio"),
   app(2, "phonemeta", "celulares-uruguay", "celulares"),
   app(2, "equiparmeta", "equipar-casa-uruguay", "equipar la casa"),
   app(2, "movilidadmeta", "movilidad-electrica-uruguay", "monopatines y bicicletas eléctricas"),

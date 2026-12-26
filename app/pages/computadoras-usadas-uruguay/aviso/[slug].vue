@@ -248,6 +248,14 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
         </SurfaceCard>
       </div>
 
+      <DirectoryInterest
+        v-if="!closed"
+        directory="computadoras"
+        :item="computer.slug"
+        :links="[computer.url]"
+        class="pc-page__section"
+      />
+
       <!-- ── Lo que sale cada pieza ───────────────────────────────────────── -->
       <section
         v-if="computer.kind === 'desktop' && computer.valuation?.parts?.length"

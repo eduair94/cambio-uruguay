@@ -17,6 +17,7 @@
 
 import { CLOSED_PAGES } from './closedPages'
 import { GENERATED_NAV } from './generatedPages'
+import { MOST_VIEWED_PAGES } from './mostViewed'
 
 /** What kind of thing a search result points at. Drives ranking and the type chip. */
 export type SearchType =
@@ -4266,6 +4267,24 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Qué mira la gente en cada directorio (docs/app/MAS_VISTOS.md).
+        to: '/lo-mas-visto-uruguay',
+        labelKey: 'nav.mostViewed',
+        icon: 'mdi-eye-outline',
+        priority: 0.6,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'lo mas visto uruguay',
+          'autos mas buscados uruguay',
+          'autos mas vistos',
+          'alquileres mas vistos',
+          'barrios mas buscados montevideo',
+          'celulares mas buscados uruguay',
+          'ranking de avisos',
+        ],
+      },
+      {
         to: '/cambios-de-precio-uruguay',
         labelKey: 'nav.cambiosDePrecio',
         icon: 'mdi-swap-vertical',
@@ -6399,6 +6418,8 @@ export const EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/autos-usados-uruguay/comparar',
   // El de avisos de motos, igual (23/11/2026).
   '/motos-usadas-uruguay/comparar',
+  // Lo más visto de los directorios con pocas visitas: se lee y se enlaza, pero no se indexa.
+  ...MOST_VIEWED_PAGES.filter(page => !page.indexed).map(page => page.path),
 ])
 
 /**
@@ -6418,6 +6439,12 @@ export const UNLISTED_ROUTES: ReadonlyArray<{ to: string; priority: number; chan
     { to: '/apartamentos-en-venta', priority: 0.8, changefreq: 'daily' },
     // Lo que ya no se ofrece de cada directorio: las enlazan su directorio y /avisos-vendidos-uruguay.
     ...CLOSED_PAGES.map(({ path }) => ({ to: path, priority: 0.6, changefreq: 'daily' })),
+    // Lo más visto de cada directorio: su directorio y /lo-mas-visto-uruguay.
+    ...MOST_VIEWED_PAGES.filter(page => page.indexed).map(({ path }) => ({
+      to: path,
+      priority: 0.6,
+      changefreq: 'daily',
+    })),
   ])
 
 /**

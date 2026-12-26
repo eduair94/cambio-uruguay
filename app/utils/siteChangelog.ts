@@ -46,6 +46,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-26',
+    kind: 'nuevo',
+    title: 'Lo más visto de cada directorio',
+    body: 'Autos, alquileres, viviendas, motos, celulares y los demás directorios tienen su ranking de lo que más se mira, con las marcas, los barrios y los precios que más interesan. Y cada ficha dice cuántas personas la vieron en la semana y en el mes.',
+    to: '/lo-mas-visto-uruguay',
+  },
+  {
+    date: '2026-12-26',
     kind: 'mejora',
     title: 'En cuántos días se vende o se alquila',
     body: 'Autos, motos, computadoras, alquileres, viviendas y los demás directorios tienen su propia página de lo que ya se vendió, con los mismos filtros y la misma ficha, cuánto pedía y cuántos días estuvo publicado.',

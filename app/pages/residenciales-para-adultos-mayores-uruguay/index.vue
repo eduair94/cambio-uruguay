@@ -34,6 +34,7 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
           No visitamos ninguno, nadie paga por estar y aparecer acá no es una recomendación.
           <a href="#estados">Qué quiere decir cada estado</a>.
         </p>
+        <DirectoryMostViewedLink page="residenciales" />
       </template>
     </PageHead>
 

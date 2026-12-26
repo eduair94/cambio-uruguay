@@ -1,5 +1,6 @@
 import { CLOSED_PAGES } from './closedPages'
 import { LOCALE_PREFIX_RE } from './locales'
+import { MOST_VIEWED_PAGES } from './mostViewed'
 import { NAV_SECTIONS } from './siteNav'
 
 /**
@@ -94,7 +95,9 @@ export function isLocalizedRoute(path: string): boolean {
  * answer 404 (measured 2026-11-09). `/alquiler/` and the scooter and e-bike pages sit in the same
  * translation queue. tests/unit/localizedRoutes.test.ts keeps this list in step with the pages.
  */
-const CLOSED_PATHS: ReadonlySet<string> = new Set(CLOSED_PAGES.map(page => page.path))
+const OWN_PATHS: ReadonlySet<string> = new Set(
+  [...CLOSED_PAGES, ...MOST_VIEWED_PAGES].map(page => page.path)
+)
 export const SPANISH_ONLY_ROUTES: readonly RegExp[] = Object.freeze([
   /^\/alquiler\/[^/]+\/[^/]+$/,
   /^\/alquileres\/[^/]+$/,
@@ -113,7 +116,8 @@ export const SPANISH_ONLY_ROUTES: readonly RegExp[] = Object.freeze([
 /** Whether `path` (Spanish, without locale prefix) has a page in Spanish only. */
 export function isSpanishOnlyRoute(path: string): boolean {
   const clean = cleanPath(path)
-  // «Vendidos» cuelga de un directorio, como sus páginas por modelo, pero sale en todos los idiomas.
-  if (CLOSED_PATHS.has(clean)) return false
+  // «Vendidos» y «lo más visto» cuelgan de un directorio, como sus páginas por modelo, pero salen en
+  // todos los idiomas.
+  if (OWN_PATHS.has(clean)) return false
   return SPANISH_ONLY_ROUTES.some(route => route.test(clean))
 }

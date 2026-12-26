@@ -19,6 +19,7 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
         Tiendas online de Uruguay: opiniones, reclamos y datos verificables
       </h1>
       <p class="lead">{{ introText }}</p>
+      <DirectoryMostViewedLink page="tiendas" />
       <VAlert
         type="info"
         variant="tonal"

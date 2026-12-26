@@ -3,6 +3,7 @@ import {
   measurementLinkArea,
   measurementPath,
 } from '~/utils/engagementMeasurement'
+import { announceExit } from '~/utils/outboundExit'
 
 // Actual link activations, not synthetic pageviews. Link areas distinguish a
 // next-step recommendation from the header; query/filter/hash changes do not
@@ -81,6 +82,7 @@ export default defineNuxtPlugin(nuxtApp => {
     const u = webUrl(anchor)
     if (u && u.origin !== location.origin) {
       send('outbound_click', { link_url: u.origin, link_domain: u.hostname })
+      announceExit(u.href)
     }
   }
 

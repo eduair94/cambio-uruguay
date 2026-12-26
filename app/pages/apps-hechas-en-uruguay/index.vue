@@ -38,6 +38,7 @@ juegos tienen su página, /juegos-hechos-en-uruguay.
         >
         tienen su propia lista.
       </p>
+      <DirectoryMostViewedLink page="apps" class="mb-3" />
       <ContentTaskLinks label="En esta página" :items="taskLinks" />
     </header>
 

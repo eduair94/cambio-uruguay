@@ -111,6 +111,13 @@
               labelled-by="sale-price-history-title"
             />
           </section>
+          <DirectoryInterest
+            v-if="!closed"
+            directory="viviendas"
+            :item="property.key"
+            :links="[property.url]"
+            class="sale-detail__section"
+          />
           <section class="sale-detail__section">
             <h2 id="sale-description-title" class="cu-block-title">{{ t('description') }}</h2>
             <PropertyDescription
