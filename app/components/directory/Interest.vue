@@ -23,8 +23,8 @@
     </p>
     <div v-else class="interest__body">
       <div class="interest__figures" :aria-busy="!data">
-        <StatTile label="Últimos 7 días" :value="figure(data?.week)" note="visitas" />
-        <StatTile label="Últimos 30 días" :value="figure(data?.month)" note="visitas" />
+        <StatTile label="En 7 días" :value="figure(data?.week)" note="visitas" />
+        <StatTile label="En 30 días" :value="figure(data?.month)" note="visitas" />
         <StatTile
           v-if="page.exit"
           label="Siguieron"
