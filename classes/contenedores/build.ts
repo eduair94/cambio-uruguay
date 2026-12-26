@@ -3,11 +3,12 @@ import { textSaysUsd } from "../facebook/currency";
 import { buildEquiparListings } from "../equipar/listings";
 import { percentile } from "../precios/plausibility";
 import { canonicalDepartment } from "../rentals/normalize";
+import { publicTitle } from "../publicText";
 import { CURRENCY_INFERRED } from "../retail/fbCurrency";
 import type { RetailListing } from "../retail/types";
 import { CONTENEDOR_CATEGORIES } from "./registry";
 import type { ContenedorCategoryKey } from "./registry";
-import { flat, isContainerAdvert, kindOf, operationOf, readFicha } from "./specs";
+import { flat, isContainerAdvert, isTaken, kindOf, namesItsPlace, operationOf, readFicha } from "./specs";
 import type { ContenedorFicha, ContenedorKind, ContenedorListingRow, ContenedorOp, ContenedorSummaryRow } from "./types";
 
 /** Attributes the readers of this directory put on a listing (classes/contenedores/mercadolibre.ts, companies.ts). */
@@ -31,19 +32,24 @@ export const ATTR = {
 export const PRICE_RANGE_USD: Readonly<Record<ContenedorKind, Readonly<Record<ContenedorOp, readonly [number, number]>>>> = {
   casa: { venta: [4_500, 400_000], alquiler: [150, 2_000] },
   maritimo: { venta: [700, 9_000], alquiler: [40, 700] },
-  refrigerado: { venta: [1_500, 25_000], alquiler: [60, 2_000] },
+  refrigerado: { venta: [1_200, 25_000], alquiler: [60, 2_000] },
   modulo: { venta: [2_000, 80_000], alquiler: [80, 2_500] },
 };
 /** An unfinished home is a real advert under the floor of a finished one. */
 const UNFINISHED_HOME_FLOOR_USD = 2_500;
+
+/** No container home on offer is this big: the surface of a card past it is the plot's. */
+const PLOT_FROM_M2 = 200;
 
 export interface ClassifiedContainer {
   listing: RetailListing;
   kind: ContenedorKind;
   op: ContenedorOp;
   ficha: ContenedorFicha;
+  /** A home for sale whose advert places it somewhere without saying whether the plot is in the price. */
+  sited: boolean;
 }
-export type ContainerDrop = "otra-cosa" | "temporada" | "precio";
+export type ContainerDrop = "otra-cosa" | "terminado" | "temporada" | "precio";
 
 const numberAttr = (listing: RetailListing, key: string): number | null => {
   const raw = listing.attributes[key];
@@ -67,6 +73,7 @@ export function classifyContainer(
   description = ""
 ): ClassifiedContainer | { drop: ContainerDrop } {
   if (!isContainerAdvert(listing.title)) return { drop: "otra-cosa" };
+  if (isTaken(listing.title)) return { drop: "terminado" };
   const read = readFicha(listing.title, description);
   const ficha: ContenedorFicha = {
     ...read,
@@ -74,8 +81,8 @@ export function classifyContainer(
     bathrooms: read.bathrooms ?? numberAttr(listing, ATTR.bathrooms),
   };
   const area = numberAttr(listing, ATTR.area);
-  // A property card's surface may be the plot's; past 200 m² it is, or there are ten containers.
-  if (ficha.m2 === null && area !== null && area >= 6 && area <= 200) ficha.m2 = area;
+  // A property card's surface may be the plot's; past `PLOT_FROM_M2` it is, or there are ten containers.
+  if (ficha.m2 === null && area !== null && area >= 6 && area <= PLOT_FROM_M2) ficha.m2 = area;
 
   const kind = kindOf(listing.title, ficha.bedrooms);
   const mlCategory = listing.attributes[ATTR.mlCategory] ?? null;
@@ -86,37 +93,57 @@ export function classifyContainer(
   // On Marketplace the number is dollars whatever the label says, so it is the amount that breaks the tie.
   const op = operationOf(listing.title, mlCategory, facebookPesos ? listing.price : declaredUsd);
   if (!op) return { drop: "temporada" };
+  const sited =
+    kind === "casa" && op === "venta" && ficha.land === null && listing.source !== "store" &&
+    ((area !== null && area > PLOT_FROM_M2) || namesItsPlace(listing.title));
   const [low, high] = PRICE_RANGE_USD[kind][op];
   const range = [kind === "casa" && op === "venta" && ficha.unfinished ? UNFINISHED_HOME_FLOOR_USD : low, high] as const;
 
   if (said) {
-    return inRange(listing.price, range) ? { listing: { ...listing, currency: "USD" }, kind, op, ficha } : { drop: "precio" };
+    return inRange(listing.price, range) ? { listing: { ...listing, currency: "USD" }, kind, op, ficha, sited } : { drop: "precio" };
   }
-  if (inRange(declaredUsd, range)) return { listing, kind, op, ficha };
+  if (inRange(declaredUsd, range)) return { listing, kind, op, ficha, sited };
   if (facebookPesos && inRange(listing.price, range)) {
     return {
       listing: { ...listing, currency: "USD", attributes: { ...listing.attributes, [CURRENCY_INFERRED]: "1" } },
       kind,
       op,
       ficha,
+      sited,
     };
   }
   return { drop: "precio" };
 }
 
 const categoryOf = (item: ClassifiedContainer): ContenedorCategoryKey =>
-  item.kind === "casa" && item.op === "venta" && item.ficha.land ? "casa-con-terreno" : `${item.kind}-${item.op}`;
+  item.kind === "casa" && item.op === "venta" && (item.ficha.land || item.sited) ? "casa-con-terreno" : `${item.kind}-${item.op}`;
 
-/** The same seller posts the same container several times: one title at one price is one offer. */
+/** A seller the source names. Marketplace never does, and a property card without its search result neither. */
+const knownSeller = ({ source, sellerKey }: RetailListing): string | null =>
+  source === "mercadolibre" && sellerKey !== "ml:unknown" ? sellerKey : null;
+
+/**
+ * The same seller posts the same container several times: one title at one price is one offer. Two
+ * sellers known to be different are two offers, even with the same words.
+ */
 function withoutCopies(items: readonly ClassifiedContainer[]): ClassifiedContainer[] {
-  const seen = new Set<string>();
+  const seen = new Map<string, Array<string | null>>();
   return items.filter(({ listing }) => {
     if (listing.source === "store") return true;
     const key = `${flat(listing.title)}|${listing.price}|${listing.currency}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
+    const seller = knownSeller(listing);
+    const sellers = seen.get(key) ?? [];
+    if (sellers.some((other) => other === null || seller === null || other === seller)) return false;
+    seen.set(key, [...sellers, seller]);
     return true;
   });
+}
+
+/** What of the seller is public: a company's name and an official shop's, never a person's. */
+function publicSeller(listing: RetailListing): Pick<ContenedorListingRow, "title" | "sellerKey" | "sellerName"> {
+  if (listing.source === "store" || listing.officialStore) return { title: listing.title, sellerKey: listing.sellerKey, sellerName: listing.sellerName };
+  const name = listing.source === "mercadolibre" ? "Mercado Libre" : listing.sellerName;
+  return { title: publicTitle(listing.title), sellerKey: listing.source, sellerName: name };
 }
 
 export interface ContenedoresBuilt {
@@ -129,7 +156,7 @@ export function buildContenedores(
   usdUyu: number,
   descriptions: ReadonlyMap<string, string> = new Map()
 ): ContenedoresBuilt {
-  const dropped: ContenedoresBuilt["dropped"] = { "otra-cosa": 0, temporada: 0, precio: 0, repetido: 0, banda: 0 };
+  const dropped: ContenedoresBuilt["dropped"] = { "otra-cosa": 0, terminado: 0, temporada: 0, precio: 0, repetido: 0, banda: 0 };
   const accepted: ClassifiedContainer[] = [];
   for (const listing of listings) {
     const result = classifyContainer(listing, usdUyu, descriptions.get(listing.listingId));
@@ -153,11 +180,13 @@ export function buildContenedores(
   dropped.banda = built.rejected;
 
   const rows = built.rows.map((row): ContenedorListingRow => {
-    const { listing, kind, op, ficha } = byId.get(row.listingId)!;
+    const { listing, kind, op, ficha, sited } = byId.get(row.listingId)!;
     const department = listing.attributes[ATTR.department] || (listing.location ? canonicalDepartment(listing.location) : "");
     return {
       ...row,
+      ...publicSeller(listing),
       ...ficha,
+      sited,
       kind,
       op,
       priceUsd: Math.round(row.priceUyu / usdUyu),
@@ -189,11 +218,11 @@ export function homeM2(row: Pick<ContenedorListingRow, "m2" | "feet" | "modules"
 
 /**
  * Typical asking prices, only from rows whose price is a fact of the advert: a deduced currency, a
- * doubted price, a home with its plot and an unfinished one stay out.
+ * doubted price, a home with its plot (or that may carry it) and an unfinished one stay out.
  */
 export function summaryOf(rows: readonly ContenedorListingRow[]): ContenedorSummaryRow[] {
   const out: ContenedorSummaryRow[] = [];
-  const usable = rows.filter((row) => !row.suspect && !row.currencyInferred && !row.land && !row.unfinished);
+  const usable = rows.filter((row) => !row.suspect && !row.currencyInferred && !row.land && !row.sited && !row.unfinished);
   const add = (
     base: Pick<ContenedorSummaryRow, "kind" | "op" | "dim" | "key" | "label">,
     slice: readonly ContenedorListingRow[]

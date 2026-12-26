@@ -96,7 +96,7 @@ const FIELD: Readonly<Record<ContenedorListName, Omit<Field, 'name'>>> = {
     placeholder: 'Nada en especial',
     help: 'Si elegís varias, el aviso tiene que decir todas. Que un aviso no lo diga no quiere decir que no lo tenga: preguntale al vendedor.',
   },
-  terreno: { label: 'Terreno', placeholder: 'Con o sin' },
+  terreno: { label: 'Terreno', placeholder: 'Cualquiera' },
   departamento: { label: 'Departamento', placeholder: 'Todos' },
   vende: { label: 'Dónde se publica', placeholder: 'Todos' },
 }

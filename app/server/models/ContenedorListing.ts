@@ -61,6 +61,7 @@ const ContenedorListingSchema = new Schema(
     delivery: { type: Boolean, default: false },
     unfinished: { type: Boolean, default: false },
     land: { type: Boolean, default: null },
+    sited: { type: Boolean, default: false },
     neighborhood: { type: String, default: null },
     fromPrice: { type: Boolean, default: false },
     plusVat: { type: Boolean, default: false },

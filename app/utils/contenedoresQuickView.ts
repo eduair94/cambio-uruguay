@@ -30,7 +30,12 @@ export function contenedorQuickView(listing: ContenedorListing): QuickViewModel 
         .join(' · ') || null,
     facts: quickFacts([
       ['Lo que dice el aviso', contenedorSpecs(listing).join(' · ')],
-      ['Terreno', listing.land === false && 'El aviso aclara que no lo incluye'],
+      [
+        'Terreno',
+        listing.land === false
+          ? 'El precio no lo incluye, según el aviso'
+          : listing.sited && 'El aviso ubica la casa en un lugar y no dice si lo incluye: preguntalo',
+      ],
       ['Dónde', contenedorPlace(listing)],
       ['Vende', seller],
     ]),

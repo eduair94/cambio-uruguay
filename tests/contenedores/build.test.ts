@@ -54,6 +54,41 @@ describe("buildContenedores", () => {
     expect(summaryOf(rows).find((row) => row.dim === "total")).toMatchObject({ kind: "casa", n: 8, minUsd: 9_500 });
   });
 
+  it("una casa ubicada en un lugar no cuenta para el precio típico, aunque no diga «terreno»", () => {
+    const homes = [9_500, 9_900, 11_900, 15_000, 17_350].map((price, n) => listing(`Casa contenedor modelo ${n}`, price));
+    const { rows } = buildContenedores(
+      [...homes, listing("En San Luis, casa contenedor", 60_000), listing("Casa contenedor 1 dormitorio", 45_000, { attributes: { [ATTR.area]: "450" } })],
+      USD
+    );
+    expect(rows.filter((row) => row.sited)).toHaveLength(2);
+    expect(rows.filter((row) => row.sited).every((row) => row.land === null && row.category === "casa-con-terreno" && !row.suspect)).toBe(true);
+    expect(summaryOf(rows).find((row) => row.dim === "total")).toMatchObject({ n: 5 });
+  });
+
+  it("ni el teléfono del título ni el nombre de un particular salen en la fila", () => {
+    const { rows } = buildContenedores(
+      [
+        listing("Contenedor 20 pies, llamar 099 123 456", 2_000, { sellerKey: "ml:n:juan-perez", sellerName: "Juan Pérez" }),
+        listing("Contenedor 40 pies", 2_900, { sellerKey: "ml:7", sellerName: "Tienda X", officialStore: true }),
+      ],
+      USD
+    );
+    const [person, shop] = [rows.find((row) => !row.officialStore)!, rows.find((row) => row.officialStore)!];
+    expect(JSON.stringify(person)).not.toMatch(/123|juan/i);
+    expect(person).toMatchObject({ title: "Contenedor 20 pies", sellerName: "Mercado Libre" });
+    expect(shop.sellerName).toBe("Tienda X");
+  });
+
+  it("dos vendedores distintos con el mismo título y precio son dos ofertas", () => {
+    const same = (sellerKey: string) => listing("Contenedor 40 pies", 2_900, { sellerKey });
+    expect(buildContenedores([same("ml:1"), same("ml:2")], USD).rows).toHaveLength(2);
+    expect(buildContenedores([same("ml:1"), same("ml:unknown")], USD).rows).toHaveLength(1);
+  });
+
+  it("lo que el título da por vendido o alquilado no se publica", () => {
+    expect(classifyContainer(listing("VENDIDO contenedor 20 pies", 2_000), USD)).toEqual({ drop: "terminado" });
+  });
+
   it("el mismo aviso repetido cuenta una vez", () => {
     const { rows, dropped } = buildContenedores([listing("Contenedor 40 pies", 2_900), listing("Contenedor 40 Pies", 2_900)], USD);
     expect(rows).toHaveLength(1);
