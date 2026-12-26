@@ -14,6 +14,8 @@
 // un trámite, y lo que pasa es que la DGI NO se lo emite (Res. 4127/015). Que no te lo emitan
 // no es una gestión pendiente: es que el régimen no te alcanza.
 
+import { stampAmount } from './professionalStamp'
+
 export const DGI_CERTIFICATE_VERIFIED_AT = '2026-09-27'
 
 export interface DgiSource {
@@ -53,21 +55,13 @@ export const DGI_CERTIFICATE_SOURCES: readonly DgiSource[] = Object.freeze([
 ])
 
 /**
- * El importe del timbre profesional que lleva la solicitud.
- *
- * Se publica porque la fuente que lo sostiene está VIGENTE: la tabla «Valor de los timbres»
- * de la DGI lo fija para el período 1/1/2026–31/12/2026 en la línea «Solicitudes de:
- * Inspecciones contables, avaluaciones o certificados referentes a tributos».
- *
- * Es el mismo importe que ya usa `companyTypes.ts` para la unipersonal, y la distinción
- * importa: la ficha del trámite en gub.uy publica $ 260 con validez «del 01 julio 2025 al 31
- * diciembre 2025», o sea un importe vencido. La tabla de timbres es la fuente que se
- * mantiene al día; la ficha, no. Cuando pase el 31/12/2026 este número queda sin respaldo y
- * hay que ir a la tabla, no reusarlo.
+ * El importe del timbre de la solicitud, por año: sale del catálogo de `professionalStamp.ts`.
+ * La ficha del trámite en gub.uy publica $ 260, un valor de 2025 ya vencido.
  */
-export const DGI_TIMBRE_UYU = 270
+export const DGI_TIMBRE_UYU = stampAmount('tax', 2026)
+export const DGI_TIMBRE_2027_UYU = stampAmount('tax', 2027)
 
-/** Último día del período de validez que publica la tabla de timbres para `DGI_TIMBRE_UYU`. */
+/** Último día en que rige `DGI_TIMBRE_UYU`. */
 export const DGI_TIMBRE_VALID_UNTIL = '2026-12-31'
 
 /**
@@ -248,7 +242,7 @@ export const DGI_CERTIFICATE_FAQ: readonly DgiFaqItem[] = Object.freeze([
   },
   {
     question: '¿Cuánto vale el certificado único?',
-    answer: `La solicitud lleva un timbre profesional de $ ${String(DGI_TIMBRE_UYU)}, según la tabla «Valor de los timbres» de la DGI para el período que termina el 31 de diciembre de 2026. La ficha del trámite en gub.uy publica un importe menor con una fecha de validez que ya venció, así que el que vale es el de la tabla.`,
+    answer: `La solicitud lleva un timbre profesional: $ ${String(DGI_TIMBRE_UYU)} hasta el 31 de diciembre de 2026 y $ ${String(DGI_TIMBRE_2027_UYU)} desde el 1.º de enero de 2027, según la Caja de Profesionales. La ficha del trámite en gub.uy publica un importe menor, que ya venció.`,
   },
   {
     question: '¿Tengo que ir a la DGI a buscar el certificado impreso?',

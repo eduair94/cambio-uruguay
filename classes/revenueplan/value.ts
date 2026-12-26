@@ -721,6 +721,8 @@ export const CONTENIDO_PATHS = new Set([
   "/historial-tasas-prestamos-uruguay",
   // 2026-12-25: página nueva, clasificada en el mismo commit que la publica.
   "/bono-escolar-uruguay",
+  // 2026-12-26: página nueva, clasificada en el mismo commit que la publica.
+  "/timbre-profesional-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

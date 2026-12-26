@@ -2049,6 +2049,10 @@
         {
           "to": "/becas-para-estudiar-uruguay",
           "label": "Becas para estudiar"
+        },
+        {
+          "to": "/timbre-profesional-uruguay",
+          "label": "Timbre profesional: precio"
         }
       ],
       "guides": [

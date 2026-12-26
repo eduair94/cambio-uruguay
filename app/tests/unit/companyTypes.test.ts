@@ -87,6 +87,7 @@ describe('FIGURES', () => {
       'impo.com.uy',
       'ine.gub.uy',
       'bcu.gub.uy',
+      'cjppu.org.uy',
     ]
     for (const [key, f] of Object.entries(FIGURES)) {
       expect(f.source, `FIGURES.${key} has no URL`).toMatch(/^https:\/\//)
