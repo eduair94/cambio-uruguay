@@ -103,6 +103,7 @@
 
 <script setup lang="ts">
 import { useDisplay } from 'vuetify'
+import { VRating } from 'vuetify/components'
 import {
   CAR_REVIEW_THEMES,
   CAR_REVIEW_THEME_LABELS,
