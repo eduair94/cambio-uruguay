@@ -6023,7 +6023,7 @@
       "id": "autos-pagina-por-modelo-avisos-primero",
       "shippedOn": "2026-12-26",
       "routes": [
-        "/autos-usados-uruguay/precios/"
+        "/autos-usados-uruguay/precios/*"
       ],
       "queries": [
         "ford focus titanium",

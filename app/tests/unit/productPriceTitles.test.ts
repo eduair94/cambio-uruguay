@@ -2,12 +2,14 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { carModelTitle } from '../../utils/carModelPage'
 import { formatCarUsd } from '../../utils/cars'
+import type { PublicCarModelOffer } from '../../utils/carsPublic'
 import { titleFits } from '../../utils/liveRateSeo'
 
 /**
  * Las fichas de producto con la cifra de su descripción también en el título: autos por modelo
- * (mediana del año con más avisos), celulares (nuevo desde) y súper (mediana). Cada página arma
+ * (cuántos avisos y desde cuánto), celulares (nuevo desde) y súper (mediana). Cada página arma
  * candidatos con `pickTitle` y vuelve al título sin cifra si ninguno entra; acá se fija que los
  * nombres reales más largos de cada familia entren con al menos un candidato.
  */
@@ -15,15 +17,21 @@ const page = (...parts: string[]) =>
   readFileSync(join(__dirname, '..', '..', 'pages', ...parts), 'utf8')
 
 describe('precio en el título de las fichas', () => {
-  it('autos: modelo, año y mediana', () => {
-    const usd = formatCarUsd(18_900)
-    expect(titleFits(`Volkswagen T-Cross 2020 usado: ${usd}`)).toBe(true)
-    expect(titleFits(`Chevrolet Onix 2024 usado: ${formatCarUsd(14_395)}`)).toBe(true)
-    // Un nombre largo cae al segundo candidato, sin "usado".
-    expect(titleFits(`Mercedes-Benz Clase C 2018: ${formatCarUsd(125_000)}`)).toBe(true)
+  it('autos: el modelo, cuántos hay y desde cuánto', () => {
+    const offer = (fromUsd: number) => ({ fromUsd }) as PublicCarModelOffer
+    const title = (name: string, total: number, from: number) =>
+      carModelTitle(name, total, offer(from))
+    expect(title('Ford Focus', 24, 5_490)).toBe(
+      `Ford Focus usados: 24 desde ${formatCarUsd(5_490)}`
+    )
+    // Un nombre largo pierde la cantidad antes que el precio.
+    const long = title('Mercedes-Benz Clase GLC Coupé', 1_214, 125_000)
+    expect(long).toBe(`Mercedes-Benz Clase GLC Coupé usados desde ${formatCarUsd(125_000)}`)
+    expect(titleFits(long)).toBe(true)
+    // Sin una oferta comprobada no se inventa un «desde».
+    expect(carModelTitle('Ford Focus', 24, null)).toBe('Ford Focus usados en venta')
     const source = page('autos-usados-uruguay', 'precios', '[slug].vue')
-    expect(source).toContain('if (!year || year.n < 5) return heading.value')
-    expect(source).toContain('title: () => `${seoTitle.value} | Cambio Uruguay`')
+    expect(source).toContain('title: carModelTitle(name.value, total.value, today)')
   })
 
   it('celulares: el nombre sin la marca entra cuando con la marca no', () => {
