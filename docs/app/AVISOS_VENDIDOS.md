@@ -30,6 +30,16 @@ publica nadie.
 La fecha de `sold`, `reserved`, `paused` y `removed` es el día que lo vimos así; la de `unlisted`, el
 último que estuvo publicado.
 
+## Lo que se vacía y lo que se dice
+
+- **Aviso retirado por su dueño** (`removed`): lista y ficha usan la misma constante de
+  `app/utils/closedRemoved.ts` (fotos, enlace y citas del vendedor); un alquiler, `withoutRentalAdvert`.
+  `closedDirectory` exige el campo `removed`.
+- **«Dueño directo» e inmobiliaria** en alquilados aceptan la evidencia de cuando el aviso estaba
+  publicado, no sólo la de los últimos 30 días: nadie vuelve a leer un aviso que se fue.
+- **MCP** (`get_car`, `get_used_computer`, `get_rental`): la respuesta empieza con «YA NO SE OFRECE» y
+  trae `closed` (`mcp/src/closed.ts`). Sólo dice vendido o alquilado si lo dijo el aviso.
+
 ## De dónde sale cada fila
 
 - **Facebook, en cada corrida**: `fbitemphotos` con `state` (lo escriben `currency-fb-sold` y

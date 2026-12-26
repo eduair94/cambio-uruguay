@@ -203,7 +203,7 @@ export async function buildRentalMap(
       rentalMapPointsPipeline(
         query,
         rentalPublicStages(located, staleDays, excluded),
-        rentalOfferStages(query, usdUyu),
+        rentalOfferStages(query, usdUyu, staleDays),
         deals?.order
       ),
       // The points branch is a top-k sort of slim rows; the disk stays allowed in case a larger

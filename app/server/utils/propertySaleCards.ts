@@ -2,7 +2,7 @@ import { PropertySaleCatalogModel } from '../models/PropertySaleCatalog'
 import type { H3Event } from 'h3'
 import type { Model } from 'mongoose'
 import { closedInfo } from '../../utils/closedScope'
-import { SALE_REMOVED } from './closedSales'
+import { REMOVED_LISTING } from '../../utils/closedRemoved'
 import { connectDb } from './db'
 import { propertySaleSummaryProjection, publicPropertySaleSummary } from './propertySalesPublic'
 import { propertySaleValidKey, type PropertySaleSummary } from '../../utils/propertySales'
@@ -50,7 +50,7 @@ export async function propertySaleCardsResponse(
           closed
             ? {
                 ...item,
-                ...(closed.state === 'removed' && SALE_REMOVED),
+                ...(closed.state === 'removed' && REMOVED_LISTING),
                 rentability: null,
                 closed,
               }

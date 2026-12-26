@@ -1,3 +1,4 @@
+import { REMOVED_LISTING } from '../../../../utils/closedRemoved'
 import { closedDirectory } from '../../../utils/closedDirectory'
 import { CLOSED_MATCH } from '../../../utils/closedMatch'
 import { equiparProductosMeta } from '../../../utils/retailMeta'
@@ -16,5 +17,6 @@ export default defineEventHandler(event =>
         vertical: 'equipar',
         loadMeta: equiparProductosMeta,
       }),
+    removed: REMOVED_LISTING,
   })
 )

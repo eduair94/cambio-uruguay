@@ -59,6 +59,7 @@
               Fuentes y cobertura
             </DirectoryCoverageLink>
             <DirectoryClosedLink
+              v-if="!closed"
               :page="closedPageKey"
               :query="
                 closedPageKey === 'equipar' && fixedCategoria ? { categoria: fixedCategoria } : {}

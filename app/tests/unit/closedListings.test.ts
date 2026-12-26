@@ -18,7 +18,18 @@ import {
   closedSinceLabel,
   closedStateLabel,
 } from '../../utils/closedListings'
-import { CLOSED_PAGES, closedLegacyTarget, closedPage } from '../../utils/closedPages'
+import {
+  CLOSED_PAGES,
+  closedLegacyTarget,
+  closedPage,
+  closedPageState,
+} from '../../utils/closedPages'
+import {
+  REMOVED_CAR,
+  REMOVED_COMPUTER,
+  REMOVED_MOTO,
+  REMOVED_SALE,
+} from '../../utils/closedRemoved'
 import {
   closedChoices,
   closedInfo,
@@ -218,7 +229,58 @@ describe('la consulta de un directorio sobre las copias', () => {
   })
 })
 
+describe('un aviso que su dueño retiró', () => {
+  const lists = [
+    'cars/vendidos',
+    'computadoras/vendidos',
+    'cortacesped/vendidos',
+    'equipar/productos/vendidos',
+    'motos/vendidos',
+    'movilidad/productos/vendidos',
+    'property-sales/vendidas/index',
+    'rentals/alquilados/index',
+    'repuestos/vendidos',
+  ]
+  it.each(lists)('la lista %s dice qué vacía', file => {
+    expect(read(`server/api/${file}.get.ts`)).toMatch(
+      /\n {4}removed: (REMOVED_\w+|withoutRentalAdvert),/
+    )
+  })
+  it('no queda ninguna foto, enlace ni cita del vendedor', () => {
+    expect(REMOVED_CAR).toEqual({
+      picture: null,
+      pictures: [],
+      permalink: '',
+      risks: [],
+      photoInspection: null,
+    })
+    expect(REMOVED_MOTO.risks).toEqual([])
+    expect(REMOVED_COMPUTER).toEqual({ image: null, url: '', photoRead: null })
+    expect(REMOVED_SALE).toEqual({ image: null, url: '', images: [], description: '' })
+  })
+  it('las fichas vacían lo mismo que las listas', () => {
+    expect(read('server/utils/carCatalogRow.ts')).toContain("'removed' && REMOVED_CAR")
+    expect(read('server/api/motos/aviso/[key].get.ts')).toContain("'removed' && REMOVED_MOTO")
+    expect(read('server/api/computadoras/aviso/[slug].get.ts')).toContain(
+      "'removed' && REMOVED_COMPUTER"
+    )
+    expect(read('server/api/property-sales/ficha/[key].get.ts')).toContain(
+      "'removed' && REMOVED_SALE"
+    )
+  })
+})
+
 describe('las páginas', () => {
+  it('el directorio no se va por una respuesta que falta después de la primera', () => {
+    const ok = { total: 3 }
+    const live = { keep: false, filtered: false }
+    expect(closedPageState(ok, live)).toBe('ok')
+    expect(closedPageState(null, live)).toBe('unavailable')
+    expect(closedPageState({ total: 0, status: 'unavailable' }, live)).toBe('unavailable')
+    expect(closedPageState(null, { ...live, keep: true })).toBe('ok')
+    expect(closedPageState({ total: 0 }, live)).toBe('preparing')
+    expect(closedPageState({ total: 0 }, { ...live, filtered: true })).toBe('ok')
+  })
   it('hay una por rubro, cuelga de su directorio y existe', () => {
     expect(new Set(CLOSED_PAGES.map(page => page.rubro))).toEqual(new Set(CLOSED_RUBROS))
     for (const page of CLOSED_PAGES) {

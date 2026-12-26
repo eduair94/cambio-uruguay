@@ -1,3 +1,4 @@
+import { REMOVED_LISTING } from '../../../../utils/closedRemoved'
 import { closedDirectory } from '../../../utils/closedDirectory'
 import { CLOSED_MATCH } from '../../../utils/closedMatch'
 import { movilidadProductosMeta } from '../../../utils/retailMeta'
@@ -19,5 +20,6 @@ export default defineEventHandler(event =>
         vertical: 'movilidad',
         loadMeta: movilidadProductosMeta,
       }),
+    removed: REMOVED_LISTING,
   })
 )

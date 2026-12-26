@@ -1,9 +1,11 @@
 // One used-car advert → the compact shape every car tool returns, and its line of
 // text. Prices are in US dollars; a currency the site had to infer is flagged.
 
+import type { RawClosed } from "../closed.js";
 import { compact, fmt, isoDay, money, PUBLIC_SITE, safeImage } from "../format.js";
 
 export interface RawCar {
+  closed?: RawClosed | null;
   key: string;
   source?: string;
   sourceName?: string;

@@ -25,6 +25,7 @@ import {
 import {
   agencyKey,
   advertiserMatches,
+  ADVERTISER_EVIDENCE_MAX_AGE_DAYS,
   advertiserExpression,
   type AdvertiserMetadata,
 } from './propertyAdvertiser'
@@ -1344,7 +1345,7 @@ export function buildRentalFilter(
     }
   }
   if (query.monthlyMax !== null || query.expensesMax !== null || query.owner || query.agency) {
-    nonLocation.$expr = rentalBudgetExpression(query, usdUyu)
+    nonLocation.$expr = rentalBudgetExpression(query, usdUyu, staleDays)
   }
   if (query.q) {
     // A plain, anchored-free regex over the two fields a person actually types into: the street
@@ -1493,8 +1494,16 @@ function rentalMonthlyUyuExpression(offer: string, usdUyu: number): Record<strin
   }
 }
 
-/** Mongo equivalent of rentalOfferMatchesQuery; arithmetic never coerces unknown to 0. */
-function rentalOfferExpression(query: RentalQuery, usdUyu: number): Record<string, unknown> {
+/**
+ * Mongo equivalent of rentalOfferMatchesQuery; arithmetic never coerces unknown to 0. A reader of
+ * older adverts (`staleDays`, the closed ones) also accepts advertiser evidence of that age: nobody
+ * reads again who published an advert that is gone.
+ */
+function rentalOfferExpression(
+  query: RentalQuery,
+  usdUyu: number,
+  staleDays: number
+): Record<string, unknown> {
   const expense = '$$offer.commonExpenses'
   const conditions: unknown[] = [
     { $isNumber: '$$offer.priceUyu' },
@@ -1515,7 +1524,15 @@ function rentalOfferExpression(query: RentalQuery, usdUyu: number): Record<strin
     conditions.push({ $not: [{ $in: ['$$offer.source', [...query.excludeSources]] }] })
   if (query.hideStayPrices) conditions.push({ $ne: ['$$offer.stayPriceSuspect', true] })
   if (query.currency) conditions.push({ $eq: ['$$offer.currency', query.currency] })
-  if (query.owner || query.agency) conditions.push(advertiserExpression(query, '$$offer.'))
+  if (query.owner || query.agency)
+    conditions.push(
+      advertiserExpression(
+        query,
+        '$$offer.',
+        Date.now(),
+        Math.max(ADVERTISER_EVIDENCE_MAX_AGE_DAYS, staleDays)
+      )
+    )
   if (query.pets) conditions.push({ $eq: ['$$offer.petsAllowed', true] })
   if (query.furnished) conditions.push({ $eq: ['$$offer.furnished', true] })
   if (query.unfurnished) conditions.push({ $eq: ['$$offer.furnished', false] })
@@ -1576,14 +1593,18 @@ function rentalOfferExpression(query: RentalQuery, usdUyu: number): Record<strin
   }
 }
 
-function rentalBudgetExpression(query: RentalQuery, usdUyu: number): Record<string, unknown> {
+function rentalBudgetExpression(
+  query: RentalQuery,
+  usdUyu: number,
+  staleDays: number
+): Record<string, unknown> {
   return {
     $anyElementTrue: [
       {
         $map: {
           input: { $cond: [{ $isArray: '$offers' }, '$offers', []] },
           as: 'offer',
-          in: rentalOfferExpression(query, usdUyu),
+          in: rentalOfferExpression(query, usdUyu, staleDays),
         },
       },
     ],
@@ -1776,7 +1797,11 @@ export function rentalPublicStages(
 }
 
 /** Select and price the matching advert inside Mongo, before ordering or paginating results. */
-export function rentalOfferStages(query: RentalQuery, usdUyu: number) {
+export function rentalOfferStages(
+  query: RentalQuery,
+  usdUyu: number,
+  staleDays = RENTAL_STALE_DAYS
+) {
   // The default property already stores its cheapest offer. Preserve indexed sorts in the common
   // case; derive a different headline price only when an offer-specific filter requires it.
   if (
@@ -1834,7 +1859,7 @@ export function rentalOfferStages(query: RentalQuery, usdUyu: number) {
               $filter: {
                 input: { $cond: [{ $isArray: '$offers' }, '$offers', []] },
                 as: 'offer',
-                cond: rentalOfferExpression(query, usdUyu),
+                cond: rentalOfferExpression(query, usdUyu, staleDays),
               },
             },
             initialValue: null,

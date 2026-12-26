@@ -98,6 +98,23 @@ describe("getCar", () => {
   });
 });
 
+describe("un aviso que ya no se ofrece", () => {
+  const ask = async (closed: Record<string, unknown>) =>
+    getCar(fakeSite({ "/api/cars/ficha/ml-MLU1": { car: car({ closed }), similar: [] } }).site, { key: "ml-MLU1" });
+
+  it("lo dice antes que nada y sólo llama vendido al que figura vendido", async () => {
+    const sold = await ask({ state: "sold", since: "2026-12-20T15:00:00Z", days: 12, exact: true });
+    expect(sold.text.split("\n")[0]).toBe(
+      "YA NO SE OFRECE: el aviso figura como vendido (2026-12-20). Estuvo publicado 12 días. Lo que sigue es lo último que decía; no lo recomiendes como disponible."
+    );
+    expect(sold.data.closed).toEqual({ state: "sold", sold: true, since: "2026-12-20", days: 12, daysExact: true });
+    const gone = await ask({ state: "unlisted", since: "2026-12-20", days: 1, exact: false });
+    expect(gone.text).toContain("no se sabe por qué (2026-12-20). Estuvo publicado 1 día o más.");
+    expect(gone.text).not.toMatch(/vendido/);
+    expect(gone.data.closed).toMatchObject({ sold: false });
+  });
+});
+
 describe("carModelPrices", () => {
   it("filters the model market by year", async () => {
     const { site, calls } = fakeSite({

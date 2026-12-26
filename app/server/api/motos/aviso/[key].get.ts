@@ -5,6 +5,7 @@ import { findClosedCopy } from '../../../utils/closedCopy'
 import { connectDb } from '../../../utils/db'
 import { facebookItemForFicha } from '../../../utils/facebookItem'
 import { motoHistory } from '../../../utils/priceHistory'
+import { REMOVED_MOTO } from '../../../../utils/closedRemoved'
 import {
   MOTO_FRESH_DAYS_FALLBACK,
   MOTO_META_ID,
@@ -28,7 +29,7 @@ async function findClosedMoto(key: string): Promise<MotoPublicListing | null> {
   const { row, closed } = copy
   return {
     ...(row as unknown as MotoPublicListing),
-    ...(closed.state === 'removed' && { picture: null, pictures: [], permalink: '' }),
+    ...(closed.state === 'removed' && REMOVED_MOTO),
     closed,
   }
 }

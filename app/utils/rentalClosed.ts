@@ -9,6 +9,9 @@ export const RENTAL_CLOSED_STALE_DAYS = 3650
 /** Los órdenes que hablan de lo que se ofrece hoy: el veredicto de precio y la baja reciente. */
 export const RENTAL_CLOSED_SORTS_OUT: readonly string[] = ['oportunidad', 'baja']
 
+/** Los filtros que miran la última semana de la oferta: acá el aviso ya se fue. */
+export const RENTAL_CLOSED_FIELDS_OUT: readonly string[] = ['priceDropped', 'sinceDays']
+
 /** El pedido sin lo que sólo tiene sentido en un aviso publicado hoy. PURA. */
 export function rentalClosedRaw(raw: Record<string, unknown>): Record<string, unknown> {
   const {

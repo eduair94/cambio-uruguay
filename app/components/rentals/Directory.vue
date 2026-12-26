@@ -855,7 +855,7 @@ import {
   writeRentalLayout,
   type RentalLayout,
 } from '~/utils/rentalLayout'
-import { RENTAL_CLOSED_SORTS_OUT } from '~/utils/rentalClosed'
+import { RENTAL_CLOSED_FIELDS_OUT, RENTAL_CLOSED_SORTS_OUT } from '~/utils/rentalClosed'
 import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 import { RENTALS_HUB_PATH } from '~/utils/rentalFamily'
@@ -1183,12 +1183,16 @@ function removeFilter(keys: string[]) {
   )
   void navigate(params)
 }
-const quickFilters = computed(() => rentalQuickFilters(query.value))
+const quickFilters = computed(() =>
+  rentalQuickFilters(query.value).filter(key => !closed || !RENTAL_CLOSED_FIELDS_OUT.includes(key))
+)
 function applyQuickFilter(key: RentalQuickFilter) {
   applySearch({ ...query.value, ...rentalQuickPatch(key) })
 }
 function changeSort(sort: RentalQuery['sort']) {
   if (sort === 'distancia' && !referencePoint.value) {
+    // Todavía no hay orden nuevo: lo pone `applyReference` cuando se elige el punto.
+    closed?.reset()
     void startPointSelection()
     return
   }
@@ -1562,6 +1566,7 @@ async function applyReference() {
     page: 1,
   }
   cancelPointSelection()
+  closed?.useOwnSort()
   // Back to the list, sorted from the point; the point itself goes to the entry's state.
   await navigate(rentalQueryToParams(next), 'lista')
   await nextTick()
@@ -2075,8 +2080,9 @@ watch(
 .rentals--mobile {
   padding-bottom: 32px;
 }
-/* Adentro de components/closed/Page.vue, que ya trae el marco. */
+/* Adentro de components/closed/Page.vue, que ya trae el marco y el ancho. */
 .rentals.is-closed {
+  max-width: none;
   padding: 0;
 }
 .rentals-content,

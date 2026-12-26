@@ -163,6 +163,16 @@ describe("getRental", () => {
     expect(out.text).toContain("2.146 delitos");
   });
 
+  it("de uno que ya se alquiló lo dice primero", async () => {
+    const { site } = fakeSite({
+      "/api/rentals/ficha/montevideo-pocitos-abc": { ...ficha, property: { ...ficha.property, closed: { state: "sold", since: "2026-12-20", days: 9, exact: false } } },
+      "/api/rentals/zone-profile": new SiteError(503, "caído"),
+    });
+    const out = await getRental(site, { key: "montevideo-pocitos-abc" });
+    expect(out.text).toMatch(/^YA NO SE OFRECE: el aviso figura como alquilado \(2026-12-20\)\. Estuvo publicado 9 días o más\./);
+    expect(out.data.closed).toMatchObject({ state: "sold", sold: true });
+  });
+
   it("survives a missing neighbourhood profile", async () => {
     const { site } = fakeSite({
       "/api/rentals/ficha/montevideo-pocitos-abc": ficha,

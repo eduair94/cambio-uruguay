@@ -4,10 +4,20 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { ClosedInfo } from '../../utils/closedScope'
-import { rentalClosedRaw, withoutRentalAdvert } from '../../utils/rentalClosed'
+import {
+  RENTAL_CLOSED_STALE_DAYS,
+  rentalClosedRaw,
+  withoutRentalAdvert,
+} from '../../utils/rentalClosed'
 import { rentalReturnPath } from '../../utils/rentalPresentation'
 import { rentalQuickView } from '../../utils/rentalQuickView'
-import type { RentalListItem } from '../../utils/rentals'
+import {
+  RENTAL_STALE_DAYS,
+  buildRentalFilter,
+  normalizeRentalQuery,
+  rentalOfferStages,
+  type RentalListItem,
+} from '../../utils/rentals'
 
 const APP = fileURLToPath(new URL('../../', import.meta.url))
 const read = (file: string) => readFileSync(APP + file, 'utf8')
@@ -60,6 +70,19 @@ describe('el pedido de los alquileres que ya no se ofrecen', () => {
     ).toEqual({ department: 'Montevideo', sort: 'recientes' })
     expect(rentalClosedRaw({ sort: 'oportunidad' }).sort).toBe('recientes')
     expect(rentalClosedRaw({ sort: 'precio' }).sort).toBe('precio')
+  })
+  it('«Dueño directo» acepta la evidencia de cuando el aviso estaba publicado', () => {
+    const query = normalizeRentalQuery({ owner: '1' })
+    const since = (staleDays: number) => {
+      const { filter } = buildRentalFilter(query, staleDays)
+      const dates = JSON.stringify(filter.$expr).match(/\d{4}-\d\d-\d\dT[\d:.]+Z/g) ?? []
+      return Math.round((Date.now() - Date.parse(dates.sort()[0]!)) / 86_400_000)
+    }
+    expect(since(RENTAL_STALE_DAYS)).toBe(30)
+    expect(since(RENTAL_CLOSED_STALE_DAYS)).toBe(RENTAL_CLOSED_STALE_DAYS)
+    expect(JSON.stringify(rentalOfferStages(query, 40, RENTAL_CLOSED_STALE_DAYS))).toContain(
+      '"2016-'
+    )
   })
   it('de un aviso retirado queda qué pedía, sin fotos, texto ni enlace', () => {
     const property = withoutRentalAdvert(home('removed'))

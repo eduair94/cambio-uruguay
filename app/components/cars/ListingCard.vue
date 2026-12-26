@@ -385,6 +385,13 @@ const place = computed(() =>
     overflow: visible;
   }
 }
+/* En la página de lo que ya no se ofrece la tarjeta tiene caja también en el teléfono. */
+@media (min-width: 360px) and (max-width: 599px) {
+  .closed-page .car-card__cost,
+  .closed-page .car-card__details {
+    margin: 0 12px 12px;
+  }
+}
 
 /* `row`: la fila de mobile en todos los anchos, con la misma foto 4:3. Va después de la media de
    600 px para ganarle. El alto es el suyo: abrir el detalle de una no estira a la vecina. */

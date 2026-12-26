@@ -98,7 +98,7 @@ const MOWER_ANSWER = {
 
 /** The published rows of a directory as if each one had stopped being offered. */
 async function dressed(path: string, search: string) {
-  const answer = await fetch(`${LIVE}${path.replace(/\/(?:vendidos|alquilados)$/, '')}${search}`)
+  const answer = await fetch(`${LIVE}${path.replace(/\/(?:vendid[ao]s|alquilados)$/, '')}${search}`)
   const body = (await answer.json()) as { items: Record<string, unknown>[] }
   return {
     ...body,
@@ -120,7 +120,7 @@ async function open(page: Page, path: string, theme: 'light' | 'dark', real = fa
     route => route.fulfill({ json: HUB_ANSWER })
   )
   await page.route(
-    url => /^\/api\/.+\/(?:vendidos|alquilados)$/.test(url.pathname),
+    url => /^\/api\/.+\/(?:vendid[ao]s|alquilados)$/.test(url.pathname),
     async route => {
       const url = new URL(route.request().url())
       asked.push(url.search)

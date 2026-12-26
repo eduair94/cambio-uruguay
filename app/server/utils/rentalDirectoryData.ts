@@ -346,9 +346,9 @@ export function createRentalDirectoryData(
       withoutNeighborhood,
       excluded,
       publicStages: rentalPublicStages(filter, staleDays, excluded),
-      offerStages: rentalOfferStages(query, usdUyu),
+      offerStages: rentalOfferStages(query, usdUyu, staleDays),
       // Sorting alone must not change the rental-price statistics for the same search.
-      priceStages: rentalOfferStages({ ...query, sort: 'precio' }, usdUyu),
+      priceStages: rentalOfferStages({ ...query, sort: 'precio' }, usdUyu, staleDays),
       // The departments and the barrios ride the facet pass whenever their filter is the search's
       // own (2026-11-13, CAMBIO-URUGUAY-BACKEND-12: every pass is a full scan of the inventory).
       foldDepartments: sameRentalFilter(nonLocation, filter),

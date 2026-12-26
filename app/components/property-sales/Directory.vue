@@ -941,8 +941,9 @@ if (closed) {
   /* Sin tope propio: el ancho lo decide el marco del layout (`wide`, layouts/default.vue). 16px at the sides: the same x=28 edge as every page under the section bar (FamiliaNav). */
   padding: 12px 16px;
 }
-/* Adentro de components/closed/Page.vue, que ya trae el marco. */
+/* Adentro de components/closed/Page.vue, que ya trae el marco y el ancho. */
 .sales-directory.is-closed {
+  max-width: none;
   padding: 0;
 }
 @layer vuetify-overrides.cu-reset {

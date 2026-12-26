@@ -39,6 +39,8 @@ export interface ClosedMode {
   forNext: (confirmed: boolean) => Record<string, string>
   /** Aplica lo elegido sin tocar los filtros del directorio; vuelve a la primera página. */
   apply: (change?: Partial<ClosedScope>) => void
+  /** El próximo pedido usa el orden del directorio y no uno de los de estas páginas. */
+  useOwnSort: () => void
   /** Vuelve lo elegido a lo aplicado (se cerró el cajón sin confirmar). */
   reset: () => void
   /** Saca los filtros propios; los aplica el directorio al limpiar los suyos. */
@@ -80,6 +82,9 @@ export function useClosedMode(
         Object.entries(route.query).filter(([key]) => !own.includes(key))
       )
       router.replace({ query: { ...rest, ...closedScopeParams(draft.value) } })
+    },
+    useOwnSort() {
+      draft.value = { ...draft.value, ordenCierre: 'directorio' }
     },
     reset,
     clear() {
@@ -135,7 +140,7 @@ export function useClosedSort<Item extends SortItem>(directory: {
   function pick(next: string) {
     if (closed && next.startsWith('cierre:'))
       return closed.apply({ ordenCierre: next.slice('cierre:'.length) as ClosedScopeSort })
-    if (closed) closed.draft.value = { ...closed.draft.value, ordenCierre: 'directorio' }
+    closed?.useOwnSort()
     directory.pick(next)
   }
   return { items, value, pick }

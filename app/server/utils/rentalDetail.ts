@@ -125,7 +125,7 @@ export function rentalDetailStages(
   const { filter } = buildRentalFilter(query, staleDays, usdUyu)
   return [
     ...rentalPublicStages({ ...filter, key }, staleDays, excludedAdvertIds),
-    ...rentalOfferStages(query, usdUyu),
+    ...rentalOfferStages(query, usdUyu, staleDays),
     { $limit: 1 },
     { $project: rentalExpandedPropertyProjection },
   ]

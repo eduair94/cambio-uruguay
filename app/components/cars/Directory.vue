@@ -50,7 +50,7 @@
     <template #default>
       <!-- Usados, 0 km o los dos juntos. Sólo si hay 0 km para sumar. -->
       <VBtnToggle
-        v-if="onlyNew || data?.newCars"
+        v-if="!closed && (onlyNew || data?.newCars)"
         :model-value="query.estado || USED"
         mandatory
         color="primary"

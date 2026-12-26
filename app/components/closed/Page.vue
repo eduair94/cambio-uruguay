@@ -63,22 +63,22 @@
 
 <script setup lang="ts">
 import { CLOSED_PATH, closedNumber } from '~/utils/closedListings'
-import type { ClosedPage } from '~/utils/closedPages'
-import { closedPaceLine, type ClosedFacets } from '~/utils/closedScope'
+import {
+  closedAnswered,
+  closedPageState,
+  type ClosedPage,
+  type ClosedResponse,
+} from '~/utils/closedPages'
+import { closedPaceLine } from '~/utils/closedScope'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
-
-/** Lo que la respuesta de cualquier directorio dice de sí. */
-interface ClosedResponse {
-  total: number
-  status?: string
-  closed?: ClosedFacets
-}
 
 const props = defineProps<{
   page: ClosedPage
   /** Lo que contestó la API del directorio; null si no contestó. */
   response: ClosedResponse | null | undefined
+  /** El directorio tiene algo que mostrar sin respuesta: «Guardadas» sin ninguna guardada. */
+  keep?: boolean
 }>()
 const localePath = useLocalePath()
 const closed = useClosed()
@@ -87,12 +87,21 @@ const rented = computed(() => props.page.rubro === 'alquileres')
 const crumb = computed(() => (rented.value ? 'Alquilados y retirados' : 'Vendidos y retirados'))
 const filtered = computed(() => Object.keys(route.query).length > 0)
 
-/** Sin respuesta, o sin ninguna copia todavía, el directorio vacío no diría nada. */
-const state = computed(() => {
-  const { response } = props
-  if (!response || response.status === 'unavailable') return 'unavailable'
-  return response.total || response.closed?.cells.length || filtered.value ? 'ok' : 'preparing'
-})
+/** Contestó alguna vez: desde ahí el directorio queda, con sus filtros y su propio aviso de error. */
+const answered = ref(false)
+watch(
+  () => props.response,
+  response => {
+    if (closedAnswered(response)) answered.value = true
+  },
+  { immediate: true }
+)
+const state = computed(() =>
+  closedPageState(props.response, {
+    keep: answered.value || props.keep,
+    filtered: filtered.value,
+  })
+)
 
 usePageSeo(() => ({
   path: props.page.path,

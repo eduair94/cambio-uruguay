@@ -66,7 +66,8 @@ function set(change: Partial<ClosedScope>) {
 .closed-scope {
   display: grid;
   gap: var(--cu-space-3);
-  padding-bottom: var(--cu-space-3);
+  /* Arriba, el lugar del rótulo del primer campo: sube sobre su borde y la columna lo recortaba. */
+  padding-block: var(--cu-space-1) var(--cu-space-3);
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 </style>

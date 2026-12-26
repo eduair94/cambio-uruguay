@@ -333,7 +333,10 @@ describe('wiring', () => {
     expect(shell).toMatch(
       /<DirectoryWatchSaleButton[\s\S]*?:saved="saved"\s+@save="emit\('save', false\)"/
     )
-    expect(read('components/directory/ReviewQuickView.vue')).toContain(':watch-feed="review.feed"')
+    // Nothing to wait for in an advert that is no longer on offer.
+    expect(read('components/directory/ReviewQuickView.vue')).toContain(
+      ':watch-feed="closed ? null : review.feed"'
+    )
   })
 
   it('the review dialogs mount the alert dialog once, and motos keeps its own', () => {

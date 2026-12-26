@@ -5,6 +5,7 @@ import { findClosedCopy } from '../../../utils/closedCopy'
 import { connectDb } from '../../../utils/db'
 import { facebookItemForFicha } from '../../../utils/facebookItem'
 import { readComputerPreview, computerPreviewToday } from '../../../utils/computadorasPreview'
+import { REMOVED_COMPUTER } from '../../../../utils/closedRemoved'
 import {
   COMPUTER_FRESH_DAYS_FALLBACK,
   COMPUTER_META_ID,
@@ -32,7 +33,7 @@ async function findClosedComputer(slug: string): Promise<ComputerPublicListing |
   const { row, closed } = copy
   return {
     ...(row as unknown as ComputerPublicListing),
-    ...(closed.state === 'removed' && { image: null, url: '' }),
+    ...(closed.state === 'removed' && REMOVED_COMPUTER),
     closed,
   }
 }

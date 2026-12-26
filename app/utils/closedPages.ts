@@ -1,7 +1,7 @@
 // Las páginas de lo que ya no se ofrece, una por directorio: la misma interfaz del directorio (sus
 // filtros, su tarjeta, su vista rápida) sobre las copias de lo cerrado. docs/app/AVISOS_VENDIDOS.md.
 import type { ClosedRubro } from './closedListings'
-import type { ClosedPace } from './closedScope'
+import type { ClosedFacets, ClosedPace } from './closedScope'
 import { multiFilterList, multiFilterOf } from './multiFilter'
 import { CLOSED_ESTADOS } from './closedListings'
 
@@ -142,6 +142,30 @@ export interface ClosedHubItem {
 export interface ClosedHubResponse {
   status: 'ok' | 'unavailable'
   items: ClosedHubItem[]
+}
+
+/** Lo que la respuesta de cualquier directorio dice de sí. */
+export interface ClosedResponse {
+  total: number
+  status?: string
+  closed?: ClosedFacets
+}
+
+export const closedAnswered = (
+  response: ClosedResponse | null | undefined
+): response is ClosedResponse => !!response && response.status !== 'unavailable'
+
+/**
+ * Qué se dibuja en el lugar del directorio. Sin una primera respuesta, o sin ninguna copia todavía, el
+ * directorio vacío no diría nada. Con `keep` (ya contestó alguna vez, o muestra «Guardadas» sin ninguna)
+ * se queda aunque no haya respuesta: sacarlo se llevaría los filtros con los que se sale de ahí. PURA.
+ */
+export function closedPageState(
+  response: ClosedResponse | null | undefined,
+  { keep, filtered }: { keep: boolean; filtered: boolean }
+): 'ok' | 'preparing' | 'unavailable' {
+  if (!closedAnswered(response)) return keep ? 'ok' : 'unavailable'
+  return response.total || response.closed?.cells.length || filtered ? 'ok' : 'preparing'
 }
 
 /**

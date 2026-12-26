@@ -211,6 +211,15 @@ describe("get_used_computer", () => {
     expect(out.text.match(/supuest/g)).toHaveLength(2);
     expect(out.text).toContain("falta el precio de Intel Core i7-8700");
     expect(out.data.similar).toHaveLength(1);
+    expect(out.data.closed).toBeNull();
+  });
+
+  it("de una que ya no se ofrece no manda a abrir el aviso ni a pedir fotos", async () => {
+    const raw = computer({ detailRead: false, closed: { state: "paused", since: "2026-12-20", days: null } });
+    const { site } = fakeSite({ "/api/computadoras/aviso/fb-1001": { computer: raw, similar: [] } });
+    const out = await getUsedComputer(site, { key: "fb-1001" });
+    expect(out.text).toMatch(/^YA NO SE OFRECE: el vendedor lo pausó \(2026-12-20\)\. Lo que sigue/);
+    expect(out.text).not.toMatch(/abrilo|pedí una foto/);
   });
 });
 

@@ -1,6 +1,6 @@
+import { REMOVED_SALE } from '../../../../utils/closedRemoved'
 import { PropertySaleCatalogModel } from '../../../models/PropertySaleCatalog'
 import { findClosedCopy } from '../../../utils/closedCopy'
-import { SALE_REMOVED } from '../../../utils/closedSales'
 import { connectDb } from '../../../utils/db'
 import { marketHistory } from '../../../utils/priceHistory'
 import { propertyHasContact } from '../../../utils/propertyContactStore'
@@ -30,7 +30,7 @@ async function findClosedSale(key: string): Promise<PropertySaleDetailResponse['
   )
   return {
     ...property,
-    ...(closed.state === 'removed' && { ...SALE_REMOVED, images: [], description: '' }),
+    ...(closed.state === 'removed' && REMOVED_SALE),
     rentability: null,
     closed,
   }

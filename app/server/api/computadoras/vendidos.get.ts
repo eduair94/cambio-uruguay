@@ -1,3 +1,4 @@
+import { REMOVED_COMPUTER } from '../../../utils/closedRemoved'
 import { closedDirectory } from '../../utils/closedDirectory'
 import { CLOSED_MATCH } from '../../utils/closedMatch'
 import { computerListResponse } from '../../utils/computerList'
@@ -7,6 +8,6 @@ export default defineEventHandler(event =>
   closedDirectory(event, 'computadoras', {
     match: CLOSED_MATCH.computadoras,
     respond: (raw, source) => computerListResponse(event, raw, source),
-    removed: { image: null, url: '' },
+    removed: REMOVED_COMPUTER,
   })
 )

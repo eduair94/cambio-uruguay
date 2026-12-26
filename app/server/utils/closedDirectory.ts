@@ -231,8 +231,8 @@ export async function closedDirectory<T extends { items: object[] }>(
     respond: (raw: Raw, source: Required<DirectorySource>) => Promise<T>
     /** La de las consultas del directorio, si compara sin acentos: los conteos son de lo mismo. */
     collation?: Collation
-    /** Lo que se vacía en un aviso que se retiró: su foto, su texto y su enlace. */
-    removed?: Partial<T['items'][number]> | ((item: T['items'][number]) => T['items'][number])
+    /** Lo que se vacía en un aviso que se retiró (utils/closedRemoved.ts): su foto, su texto y su enlace. */
+    removed: Partial<T['items'][number]> | ((item: T['items'][number]) => T['items'][number])
   },
   now: number = Date.now()
 ): Promise<T & { closed: ClosedFacets }> {
@@ -264,7 +264,7 @@ export async function closedDirectory<T extends { items: object[] }>(
       const closed = blocks.get(String((item as Raw)[key]))
       if (!closed) return item
       const { removed } = directory
-      if (closed.state !== 'removed' || !removed) return { ...item, closed }
+      if (closed.state !== 'removed') return { ...item, closed }
       return {
         ...(typeof removed === 'function' ? removed(item) : { ...item, ...removed }),
         closed,

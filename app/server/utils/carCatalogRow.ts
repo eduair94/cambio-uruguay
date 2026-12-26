@@ -3,6 +3,7 @@
 import type { Model } from 'mongoose'
 import type { CarListing } from '../../utils/cars'
 import type { PublicCarListing } from '../../utils/carsPublic'
+import { REMOVED_CAR } from '../../utils/closedRemoved'
 import { CarCatalogModel, CarNewCatalogModel } from '../models/CarCatalog'
 import { publicCarRow } from './cars'
 import { findClosedCopy } from './closedCopy'
@@ -44,7 +45,7 @@ export async function findClosedCar(
   const { closed } = copy
   return {
     ...publicCarRow(copy.row),
-    ...(closed.state === 'removed' && { picture: null, pictures: [], permalink: '' }),
+    ...(closed.state === 'removed' && REMOVED_CAR),
     hasContact: false,
     closed,
   }

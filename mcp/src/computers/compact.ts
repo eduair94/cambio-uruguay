@@ -2,6 +2,7 @@
 // returns, and its line of text. Dollars are the common scale; the advert's own price
 // travels next to it.
 
+import type { RawClosed } from "../closed.js";
 import { compact, fmt, isoDay, money, PUBLIC_SITE, safeImage, truncate } from "../format.js";
 
 export interface RawCpu {
@@ -28,6 +29,7 @@ export interface RawValuedPart {
 }
 
 export interface RawComputer {
+  closed?: RawClosed | null;
   slug: string;
   source?: string;
   url?: string;

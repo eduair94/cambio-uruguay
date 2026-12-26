@@ -1,3 +1,4 @@
+import { REMOVED_CAR } from '../../../utils/closedRemoved'
 import { closedDirectory } from '../../utils/closedDirectory'
 import { CLOSED_MATCH } from '../../utils/closedMatch'
 import { carsListResponse } from '../../utils/carsList'
@@ -7,6 +8,6 @@ export default defineEventHandler(event =>
   closedDirectory(event, 'autos', {
     match: CLOSED_MATCH.autos,
     respond: (raw, source) => carsListResponse(event, { ...raw, estado: '' }, source),
-    removed: { picture: null, pictures: [], permalink: '' },
+    removed: REMOVED_CAR,
   })
 )
