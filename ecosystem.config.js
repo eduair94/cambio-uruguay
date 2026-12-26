@@ -1633,13 +1633,15 @@ module.exports = {
     {
       // Residenciales para personas mayores (/residenciales-para-adultos-mayores-uruguay): las listas
       // del MSP (PDF de habilitados y dos planillas de datos abiertos) y del MIDES (una tabla por
-      // departamento), unidas en un documento. Los lunes 08:19 UTC, ~1,5 min: las listas cambian un par
-      // de veces por año y la última lectura buena queda si algo falla. Needs APP_MONGO_URI.
+      // departamento), unidas en un documento, más lo que ellas no dicen de cada casa: Google Maps (hasta 500
+      // fichas por corrida, se cobra; se releen a los 30 días), punto del mapa y sitio web. Los lunes 08:21
+      // UTC: las listas cambian un par de veces por año y la última lectura buena queda si algo falla.
+      // Needs APP_MONGO_URI.
       name: "currency-residenciales",
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_residenciales.js",
-      cron_restart: "19 8 * * 1",
+      cron_restart: "21 8 * * 1",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
