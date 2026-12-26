@@ -5,6 +5,7 @@ import { CarMarketSnapshotModel } from '../models/CarMarketSnapshot'
 import { CarModelInfoModel } from '../models/CarModelInfo'
 import { CarOpportunitySnapshotModel } from '../models/CarOpportunitySnapshot'
 import { CarReportSnapshotModel } from '../models/CarReportSnapshot'
+import { CarResaleSnapshotModel } from '../models/CarResaleSnapshot'
 import { CarRiskSnapshotModel } from '../models/CarRiskSnapshot'
 import {
   CAR_BODY_TYPES,
@@ -37,6 +38,7 @@ import type {
   PublicCarOpportunitySnapshot,
   PublicCarReference,
   PublicCarReportSnapshot,
+  PublicCarResaleSnapshot,
   PublicCarRisk,
   PublicCarRiskSnapshot,
   PublicCarSize,
@@ -44,6 +46,7 @@ import type {
   PublicCarSpecs,
 } from '../../utils/carsPublic'
 import { validCarAdvisorSnapshot } from '../../utils/carAdvisor'
+import { validCarResaleSnapshot } from '../../utils/carResale'
 import { carOwnershipRow } from '../../utils/carOwnership'
 import { carDealerOfferRow, carPhotoInspectionRow } from '../../utils/carDealerOffer'
 import { carReviewRow } from '../../utils/carReviews'
@@ -555,6 +558,21 @@ export async function loadCarReport(): Promise<PublicCarReportSnapshot | null> {
   // Son agregados: no hay fila de aviso que revalidar, sólo que el documento sea el que esperamos.
   if (!raw || raw.version !== 1 || !raw.data?.market) return null
   reportCache = { snapshot: raw, expires: Date.now() + 600_000 }
+  return raw
+}
+
+let resaleCache: { expires: number; snapshot: PublicCarResaleSnapshot } | null = null
+/** Qué auto conviene para revender: agregados que el job reescribe cada hora. */
+export async function loadCarResale(): Promise<PublicCarResaleSnapshot | null> {
+  if (resaleCache && resaleCache.expires > Date.now()) return resaleCache.snapshot
+  await connectDb()
+  const doc = await CarResaleSnapshotModel.findOne({ key: 'used' })
+    .select({ _id: 0, snapshot: 1 })
+    .maxTimeMS(10_000)
+    .lean()
+  const raw: unknown = doc?.snapshot
+  if (!validCarResaleSnapshot(raw)) return null
+  resaleCache = { snapshot: raw, expires: Date.now() + 600_000 }
   return raw
 }
 

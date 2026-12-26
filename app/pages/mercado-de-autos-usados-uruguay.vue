@@ -233,7 +233,11 @@
         <p class="text-body-2 text-medium-emphasis mt-2">
           Se calcula con una recta sobre el precio mediano de cada año de fabricación, y sólo se
           publica con seis años de datos y un tramo de cinco. Un modelo que aparece plano casi
-          siempre está mezclando versiones distintas, no aguantando el valor.
+          siempre está mezclando versiones distintas, no aguantando el valor. Si lo comprás para
+          venderlo después,
+          <NuxtLink :to="localePath('/mejores-autos-para-revender-uruguay')"
+            >mirá qué autos convienen para revender</NuxtLink
+          >.
         </p>
       </section>
 

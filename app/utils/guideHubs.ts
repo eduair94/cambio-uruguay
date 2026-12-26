@@ -1182,6 +1182,12 @@ export const guideHubs: readonly GuideHub[] = [
         description: 'Cuánto sale por mes cada modo y en cuántos meses se paga.',
         to: '/conviene-auto-moto-o-omnibus-uruguay',
       },
+      {
+        label: 'Autos para revender',
+        description:
+          'Qué modelos conservan el precio y salen rápido, y hasta cuánto pagar uno que traés del exterior.',
+        to: '/mejores-autos-para-revender-uruguay',
+      },
     ],
     terms: ['imesi', 'tasa-efectiva-anual', 'arancel-aduanero'],
     relatedHubs: ['deudas-y-credito-uruguay', 'finanzas-personales-y-jubilacion-uruguay'],

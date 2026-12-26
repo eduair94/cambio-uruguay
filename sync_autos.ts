@@ -42,6 +42,7 @@ import { partsIndex, type CarPartsRecord } from "./classes/autos/repuestos";
 import type { PublicCarPartsGrade, PublicCarPartsReport, PublicCarReviewGrade } from "./classes/autos/publicTypes";
 import { createDealerOffer } from "./classes/autos/dealerOffer";
 import { buildCarReport, CAR_REPORT_POLICY } from "./classes/autos/report";
+import { buildCarResale } from "./classes/autos/resale";
 import { fitSaleSpeed, saleSpeedOf, type SaleSpeedModel } from "./classes/autos/saleSpeed";
 import { quantile } from "./classes/autos/stats";
 import { analyzeCarRisk } from "./classes/autos/riskAnalyze";
@@ -52,7 +53,7 @@ import {
   CAR_CATALOG_COLLECTION, collapseRefusal, loadBranchSnapshots, loadCarsByKey, saveBranchSnapshots, sameMlCar, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
   loadRetiredCarSpans, loadSaleSpeedObservations, loadSourceMetas, loadStoredCars,
   loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, publishedCarKeys, saveCarDetails, saveCarHarvest,
-  loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarPartsReports, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveCostReader, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
+  loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarPartsReports, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarResaleSnapshot, saveCarRiskSnapshot, saveCostClaims, saveCostReader, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
   saveSourceHarvest, saveSourceMeta, saveVocabularies,
   sourceMetaRecord,
 } from "./classes/autos/store";
@@ -482,6 +483,22 @@ async function main(): Promise<void> {
   } catch (error) {
     console.error("[autos] asesor falló; se conserva el snapshot anterior:", error);
   }
+  // Qué auto conviene para revender (/mejores-autos-para-revender-uruguay). Otro agregado: si falla, se
+  // conserva el anterior y la corrida sigue.
+  let resale: ReturnType<typeof buildCarResale> | null = null;
+  try {
+    const startedAt = Date.now();
+    resale = buildCarResale(listings, {
+      maxYear,
+      sale: saleModel,
+      negotiationCut: report.negotiation.medianCut,
+      risky: new Set(riskAnalysis.items.map(item => item.subject.key)),
+    });
+    console.log(`[autos] reventa: ${resale.adverts} avisos, ${resale.models.length} modelos con curva, ` +
+      `${resale.models.filter(model => model.both).length} con las dos cosas, ${resale.families.filter(family => family.price).length} familias con precio, ${Date.now() - startedAt} ms`);
+  } catch (error) {
+    console.error("[autos] reventa falló; se conserva el snapshot anterior:", error);
+  }
   // Repuestos por modelo y año (classes/autos/repuestosGrade.ts): el detalle va a `carpartsreports` y un
   // resumen a cada aviso. Si falla, el catálogo sale sin el dato y se conservan los informes anteriores.
   let partsReports: Map<string, PublicCarPartsReport> | null = null;
@@ -576,6 +593,7 @@ async function main(): Promise<void> {
   const snapshot = buildOpportunitySnapshot(analysis, { generatedAt, usdUyu, ownershipOf });
   const riskSnapshot = buildRiskSnapshot(riskAnalysis, { generatedAt, usdUyu, ownershipOf });
   const advisorSnapshot = advisor ? { version: 1 as const, generatedAt, usdUyu, data: advisor } : null;
+  const resaleSnapshot = resale ? { version: 1 as const, generatedAt, usdUyu, data: resale } : null;
   console.log(`[autos] catalog ${catalog.listings.length}, models ${markets.length}, opportunities ${snapshot.items.length}, duplicates ${JSON.stringify(duplicates)}`, JSON.stringify(analysis.stats));
   console.log(`[autos] informe: ${report.models.length} modelos con ${CAR_REPORT_POLICY.minimumAdverts}+ avisos, ` +
     `mediana US$ ${report.market.price.median}, ${report.depreciation.length} curvas de depreciación, ` +
@@ -590,7 +608,7 @@ async function main(): Promise<void> {
     const bySource = new Map<string, typeof catalog.listings>();
     for (const row of catalog.listings) bySource.set(row.source, [...(bySource.get(row.source) ?? []), row]);
     fs.writeFileSync(reportFile, JSON.stringify({
-      dryRun, catalogMeta: catalog.meta, duplicates, contacts: contactStats, markets: markets.slice(0, 30), newCatalog, snapshot, riskSnapshot, reportSnapshot, advisorSnapshot,
+      dryRun, catalogMeta: catalog.meta, duplicates, contacts: contactStats, markets: markets.slice(0, 30), newCatalog, snapshot, riskSnapshot, reportSnapshot, advisorSnapshot, resaleSnapshot,
       samples: Object.fromEntries([...bySource].map(([source, rows]) => [source, rows.filter((_, index) => index % Math.max(1, Math.floor(rows.length / 20)) === 0).slice(0, 20)])),
     }, null, 2));
   }
@@ -642,6 +660,16 @@ async function main(): Promise<void> {
       await saveCarAdvisorSnapshot(advisorSnapshot);
     } catch (error) {
       console.error("[autos] no se pudo guardar el asesor; se conserva el anterior:", error);
+    }
+  }
+
+  if (!resaleSnapshot || !resaleSnapshot.data.models.length || catalogRefusal) {
+    console.warn("[autos] reventa sin publicar esta vez; se conserva el snapshot anterior");
+  } else {
+    try {
+      await saveCarResaleSnapshot(resaleSnapshot);
+    } catch (error) {
+      console.error("[autos] no se pudo guardar la reventa; se conserva la anterior:", error);
     }
   }
 

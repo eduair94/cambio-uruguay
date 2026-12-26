@@ -82,8 +82,11 @@ export const TEMA_VECINOS_MAX_GRUPOS = 2
  *
  * 34 → 35 el 2026-12-26: `autos-y-movilidad-uruguay` pasó a 36 recursos con
  * `/autos-usados-uruguay/precios`. Misma razón.
+ *
+ * 35 → 36 el 2026-12-26: el mismo tema pasó a 37 recursos con
+ * `/mejores-autos-para-revender-uruguay`. Misma razón.
  */
-export const TEMA_VECINOS_MAX_LINKS = 35
+export const TEMA_VECINOS_MAX_LINKS = 36
 /**
  * Los términos son un complemento, y en el orden del tema van primero los más usados. Con 12, una
  * página en dos temas llegaba a 53 enlaces (`/historico`: 29 páginas + 24 términos); las páginas no
