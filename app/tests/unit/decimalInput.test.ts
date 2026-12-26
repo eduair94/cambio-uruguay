@@ -109,6 +109,8 @@ describe('los montos de las calculadoras de sueldo y ahorro leen «45.000» como
     ...TOOLS.map(tool => `herramientas/calculadora-${tool}`),
     'conviene-comprar-en-cuotas',
     'adelanto-de-efectivo-tarjeta-de-credito',
+    'conviene-pagar-todo-con-credito-uruguay',
+    'cuenta-remunerada-uruguay',
   ]
   it.each(PAGES)('%s', path => {
     const page = readFileSync(resolve(__dirname, `../../pages/${path}.vue`), 'utf8')
@@ -121,5 +123,54 @@ describe('los montos de las calculadoras de sueldo y ahorro leen «45.000» como
     expect(plain).toEqual([])
     expect(amounts.length).toBeGreaterThan(0)
     for (const field of amounts) expect(field).toMatch(/\sthousands\b/)
+  })
+})
+
+// 26/12/2026, en producción a 390 px: «150000,50» quedaba en 15.000.050 y «800,5» en 8.005 (las
+// tasas, con su `step`, sí leían la coma). Estos montos no llevan «$» delante (o lo ponen en la etiqueta), así que se nombran.
+describe('montos y tasas de vivienda y tarjeta leen la coma', () => {
+  const FIELDS: Record<string, { money: string[]; rates: string[] }> = {
+    'comprar-o-alquilar-uruguay': {
+      money: [
+        'form.price',
+        'form.downPayment',
+        'form.closingCosts',
+        'form.monthlyTaxes',
+        'form.monthlyCommonFees',
+        'form.monthlyMaintenance',
+        'form.monthlyRent',
+      ],
+      rates: ['form.annualRatePct', 'form.altReturnPct'],
+    },
+    'conviene-pagar-todo-con-credito-uruguay': {
+      money: ['ingreso'],
+      rates: ['cardPct', 'gastroPct', 'lostDiscountPct', 'ratePct', 'feePct'],
+    },
+    'cuenta-remunerada-uruguay': {
+      money: ['amount', 'avgBalance', 'sueldo', 'gastoMensual', 'startBalance'],
+      rates: ['ratePct', 'feePct'],
+    },
+    'alquiler-ideal-uruguay': {
+      money: [
+        'draft.housingBudgetUyu',
+        'person.incomeUyu',
+        'draft.otherExpensesUyu',
+        'draft.savingsUyu',
+        'draft.transportUyu',
+      ],
+      rates: [],
+    },
+  }
+  it.each(Object.entries(FIELDS))('%s', (path, { money, rates }) => {
+    const page = readFileSync(resolve(__dirname, `../../pages/${path}.vue`), 'utf8')
+    const fields = page.match(/<(?:VTextField|DecimalField)\s[^>]*\/>/g) ?? []
+    for (const model of [...money, ...rates]) {
+      const own = fields.filter(f => new RegExp(`v-model(?:\\.number)?="${model}"`).test(f))
+      expect(own.length, model).toBeGreaterThan(0)
+      for (const field of own) {
+        expect(field, model).toMatch(/^<DecimalField/)
+        expect(/\sthousands\b/.test(field), model).toBe(money.includes(model))
+      }
+    }
   })
 })
