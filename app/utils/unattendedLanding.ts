@@ -11,20 +11,49 @@
 // and the slots below the fold are only requested when they scroll to them. Everybody else (a
 // phone, a browser in Spanish, a visit from a search or a link) loads exactly as before.
 //
+// Two ways around the first version, both measured on 25/12/2026 while Uruguayan phones still got
+// fewer ads than before. 14.033 of the 14.060 views of that day's swarm had OUR OWN address as the
+// referrer: Cloudflare's challenge reloads the page it held, and a translated listing redirects to
+// the Spanish one. And a second program runs in Chinese. So a referrer of this site does not count
+// as an arrival (this is only read on a full page load; the links of the site do not reload), and
+// the language is any but the two its readers use.
+//
 // PURE: the caller passes what it read from the browser.
 
 export interface LandingSignals {
-  /** `document.referrer`: empty on a typed address, a bookmark and every programmatic visit. */
+  /** `document.referrer`: empty on a typed address or a bookmark, this site's on a reload. */
   referrer: string
+  /** `location.host`, to tell this site's own referrer from an arrival. */
+  host: string
   /** `navigator.language`. */
   language: string
   /** `navigator.maxTouchPoints`: above zero on phones, tablets and touch laptops. */
   touchPoints: number
 }
 
+const withoutWww = (host: string) => host.toLowerCase().replace(/^www\./, '')
+
+/** Whether another site, a search engine or an app sent this visit. */
+function cameFromElsewhere({ referrer, host }: LandingSignals): boolean {
+  if (referrer === '') return false
+  try {
+    return withoutWww(new URL(referrer).host) !== withoutWww(host)
+  } catch {
+    // Not an address, so not one of ours either.
+    return true
+  }
+}
+
+/** The languages of the site's readers. A browser that does not say its language is left alone. */
+const READER_LANGUAGE = /^(?:es|pt)\b|^$/i
+
 /** Whether the ads of this landing wait for the visitor's first gesture. */
 export function adsWaitForGesture(signals: LandingSignals): boolean {
-  return signals.referrer === '' && /^en\b/i.test(signals.language) && signals.touchPoints === 0
+  return (
+    signals.touchPoints === 0 &&
+    !READER_LANGUAGE.test(signals.language) &&
+    !cameFromElsewhere(signals)
+  )
 }
 
 /**

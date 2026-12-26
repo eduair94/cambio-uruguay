@@ -437,6 +437,7 @@ describe('useAds: una pestaña con la firma del rastreador', () => {
     const listeners = new Map<string, (event: unknown) => void>()
     const browser = {
       document: { referrer },
+      location: { host: 'cambio-uruguay.com' },
       navigator: { language, maxTouchPoints: 0 },
       window: {
         addEventListener: (name: string, fn: (event: unknown) => void) => listeners.set(name, fn),
@@ -456,6 +457,13 @@ describe('useAds: una pestaña con la firma del rastreador', () => {
     expect(state.scriptAllowed.value).toBe(true)
   })
 
+  it('un referente del propio sitio no la deja pasar sin gesto (25/12/2026)', () => {
+    const { state, move } = land('https://cambio-uruguay.com/hi/venta-viviendas-uruguay/x', 'en-US')
+    expect(state.scriptAllowed.value).toBe(false)
+    move()
+    expect(state.scriptAllowed.value).toBe(true)
+  })
+
   it('para cualquier otra visita carga como siempre', () => {
     expect(land('', 'es-UY').state.scriptAllowed.value).toBe(true)
     expect(land('https://www.google.com/', 'en-US').state.scriptAllowed.value).toBe(true)
@@ -470,6 +478,7 @@ describe('useAds: un navegador nuestro', () => {
     const state = useAdsAt('/guias/aumento-de-jubilaciones-uruguay', {}, '', null, {
       storage: { getItem: (key: string) => stored[key] ?? null },
       document: { referrer: '' },
+      location: { host: 'cambio-uruguay.com' },
       navigator: { language: 'en-US', maxTouchPoints: 0, webdriver, userAgent: 'Chrome/158' },
       window: {
         addEventListener: (name: string, fn: (event: unknown) => void) => listeners.set(name, fn),
