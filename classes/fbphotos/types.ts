@@ -23,7 +23,7 @@ export interface FbItemPhotoDocument {
   found: boolean;
   /**
    * Facebook says it is sold, reserved, paused or no longer available: always `state !== 'live'` on a
-   * successful read. Sold is never read again; the others are re-read for a while (queue.ts).
+   * successful read. Sold is read at most once more, for its photos; the others for a while (queue.ts).
    */
   gone: boolean;
   /**
@@ -49,6 +49,8 @@ export interface FbItemPhotoDocument {
   nextTryAt: string | null;
   /** The last time a visitor opened this listing's quick view (written by the app). */
   requestedAt: string | null;
+  /** When its page was opened already sold: once is enough (lane 7 of queue.ts). */
+  soldReadAt?: string | null;
 }
 
 /** One Facebook item a directory publishes right now. */

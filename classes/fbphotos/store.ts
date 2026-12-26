@@ -30,7 +30,7 @@ export async function loadListedItems(now: Date): Promise<{ listed: Map<string, 
 }
 
 export async function loadQueueDocs(): Promise<Map<string, QueueDoc & { photos: StoredPhoto[]; failures: number }>> {
-  const docs = (await FbItemPhotoModel.find({}, { _id: 0, id: 1, readAt: 1, found: 1, gone: 1, state: 1, stateSince: 1, nextTryAt: 1, requestedAt: 1, photos: 1, failures: 1 })
+  const docs = (await FbItemPhotoModel.find({}, { _id: 0, id: 1, readAt: 1, found: 1, gone: 1, state: 1, stateSince: 1, nextTryAt: 1, requestedAt: 1, photos: 1, failures: 1, soldReadAt: 1 })
     .maxTimeMS(60_000)
     .lean()) as unknown as Array<QueueDoc & { photos: StoredPhoto[]; failures: number }>;
   return new Map(docs.map(doc => [doc.id, doc]));
@@ -59,6 +59,10 @@ export async function loadItemPhotos(ids: readonly string[]): Promise<Map<string
 /** What the document says before this read: the failed reads in a row. */
 export interface PreviousRead {
   failures: number;
+  /** It was already sold: an advert deleted since then was still sold. */
+  sold?: boolean;
+  /** The page showed photos and none could be copied (the network, the bucket). */
+  photosLost?: boolean;
 }
 
 /**
@@ -76,11 +80,11 @@ export function readUpdate(
   // A page without the listing, or a live listing whose photos could not be copied, is a failure:
   // it is read again later and what an earlier read stored stays, the state included.
   if (state === null || (!gone && photos === null)) {
-    const failures = previous.failures + 1;
-    return { readAt: item.readAt, found: false, failures, nextTryAt: new Date(now.getTime() + retryDelayDays(failures) * 86_400_000).toISOString() };
+    return { readAt: item.readAt, found: false, ...retry(previous.failures, now) };
   }
   // The page of an advert that is no longer available carries nothing about it: what earlier reads
   // stored (title, text, photos) stays, and only the state moves.
+  if (state === "removed" && previous.sold) return { readAt: item.readAt, soldReadAt: item.readAt, failures: 0, nextTryAt: null };
   if (state === "removed") return { readAt: item.readAt, gone, state, failures: 0, nextTryAt: null };
   const brand = item.attributes.find(attribute => /^(?:marca|brand)$/i.test(attribute.name))?.label ?? null;
   return {
@@ -95,9 +99,14 @@ export function readUpdate(
     condition: item.condition,
     conditionLabel: item.conditionLabel,
     brand,
-    failures: 0,
-    nextTryAt: null,
+    ...(state === "sold" && previous.photosLost ? retry(previous.failures, now) : { failures: 0, nextTryAt: null, ...(state === "sold" ? { soldReadAt: item.readAt } : {}) }),
   };
+}
+
+/** A sold advert is opened once for its photos: a copy that failed does not spend that turn. */
+function retry(before: number, now: Date): Pick<FbItemPhotoDocument, "failures" | "nextTryAt"> {
+  const failures = before + 1;
+  return { failures, nextTryAt: new Date(now.getTime() + retryDelayDays(failures) * 86_400_000).toISOString() };
 }
 
 /** A state a read moved the document out of, and the date the new one began. */

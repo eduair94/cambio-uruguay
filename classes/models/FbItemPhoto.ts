@@ -35,6 +35,7 @@ const FbItemPhotoSchema = new Schema(
     failures: { type: Number, default: 0 },
     nextTryAt: { type: String, default: null },
     requestedAt: { type: String, default: null },
+    soldReadAt: { type: String, default: null },
   },
   { timestamps: false }
 );

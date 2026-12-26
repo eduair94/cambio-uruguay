@@ -45,7 +45,7 @@ https://fotos.cambio-uruguay.com/fb/<id del aviso>/<sha1 de 16>.jpg
 
 Reglas que valen para toda la cola:
 
-- **Un aviso vendido no se vuelve a leer nunca.** Uno reservado o pausado se relee a los 3 días durante 30 (carril 3). Hasta el 7/12/2026 los tres quedaban `gone` y ninguno se releía.
+- **Un aviso vendido se abre a lo sumo una vez más** (desde el 26/12/2026, hasta 8 por corrida, los vendidos más nuevos primero): si no tiene fotos copiadas, su ficha todavía las muestra y las páginas de vendidos las usan. `soldReadAt` anota esa lectura; si para entonces el anunciante lo borró, sigue **vendido**, no pasa a retirado. Uno reservado o pausado se relee a los 3 días durante 30 (carril 3). Hasta el 7/12/2026 los tres quedaban `gone` y ninguno se releía.
 - Uno **retirado** se confirma una sola vez, a los 7 días (`FB_PHOTOS_REMOVED_CONFIRM_DAYS`), y no se relee más.
 - Una lectura fallida espera 1, 3 y 7 días, y después 30.
 - Una página sin el aviso cuenta como falla, y también un aviso vivo del que no se pudo copiar ninguna foto. Una falla nunca borra lo que guardó una lectura anterior.
@@ -66,7 +66,7 @@ Las fuentes de la lista están en `classes/fbphotos/sources.ts`:
 
 ## Poda
 
-**El registro de un aviso no vivo, o de uno que alguien sigue, no se borra nunca** (desde el 8/12/2026): es el «registro en la base» del pedido del dueño, y es lo que impide que un publicador vuelva a servirlo. De él se borran sólo las **fotos** del bucket, 14 días después de que salió de la lista (`photos` queda en `[]`); para un aviso no vivo esos 14 días se cuentan desde `stateSince`, porque desde la última lectura no se cumplirían nunca (se relee cada 3 días). Un aviso vivo que ningún directorio publica y nadie sigue se borra entero, fotos y documento, como siempre, cuando nadie lo pidió ni lo leyó en 14 días. La poda corre sólo si se cumplen las dos condiciones:
+**El registro de un aviso no vivo, o de uno que alguien sigue, no se borra nunca** (desde el 8/12/2026): es el «registro en la base» del pedido del dueño, y es lo que impide que un publicador vuelva a servirlo. De él se borran sólo las **fotos** del bucket (`photos` queda en `[]`): 14 días después de que salió de la lista, o **75 días para un aviso no vivo** (`FB_PHOTOS_KEEP_CLOSED_DAYS`, desde el 26/12/2026: las páginas de vendidos lo muestran 60), que se cuentan desde `stateSince`, porque desde la última lectura no se cumplirían nunca (se relee cada 3 días). Un aviso vivo que ningún directorio publica y nadie sigue se borra entero, fotos y documento, como siempre, cuando nadie lo pidió ni lo leyó en 14 días. La poda corre sólo si se cumplen las dos condiciones:
 
 - contestaron todas las colecciones;
 - la lista no cayó más del 40 % respecto de la corrida anterior (`fbitemphotometas`, `key: state`).

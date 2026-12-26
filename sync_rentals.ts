@@ -27,6 +27,7 @@ import { appDbConfigured } from "./classes/appdb";
 import { recordRentalPriceLogs } from "./classes/pricehistory/marketLog";
 import { refreshRentalPriceDrops } from "./classes/rentals/priceDrops";
 import { dropUnavailableFacebook, loadFacebookUnavailable } from "./classes/fbphotos/unavailable";
+import { keepClosedRentals } from "./classes/rentals/closed";
 import { facebookOfferItemId, harvestedAdverts, markReturnedRentals, recordFacebookRentalDepartures, recordRentalDepartures } from "./classes/rentals/departures";
 import { applyDetailPins } from "./classes/rentals/detailPins";
 import { buildRentalProperties } from "./classes/rentals/dedupe";
@@ -289,8 +290,10 @@ async function main(): Promise<void> {
     const holding = unavailable.size ? await loadRentalsWithOffers(notOffered) : [];
     if (holding.length) {
       const departures = await recordFacebookRentalDepartures(holding, unavailable, today);
+      // Whole, for the page of what was let: after the next line nothing is left to copy.
+      const kept = await keepClosedRentals(holding, notOffered, new Date());
       const dropped = await dropStoredRentalOffers(holding, notOffered);
-      console.log(`[rentals] facebook ya no los ofrece: ${dropped.offers} avisos guardados fuera (${dropped.deleted} filas borradas), bajas ${JSON.stringify(departures.outcomes)}`);
+      console.log(`[rentals] facebook ya no los ofrece: ${dropped.offers} avisos guardados fuera (${dropped.deleted} filas borradas), bajas ${JSON.stringify(departures.outcomes)}, ${kept} copias`);
     }
   } catch (error) {
     console.error("[rentals] no se pudieron sacar los avisos que Facebook ya no ofrece:", error instanceof Error ? error.message : error);

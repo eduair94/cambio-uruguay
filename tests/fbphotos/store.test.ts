@@ -58,6 +58,17 @@ describe("readUpdate", () => {
     expect(update).not.toHaveProperty("photos");
   });
 
+  it("stays sold when the advert is deleted afterwards, and says it was opened", () => {
+    const removed = { ...item, found: false, removed: true };
+    expect(readUpdate(removed, null, { failures: 0, sold: true }, now)).toEqual({ readAt: item.readAt, soldReadAt: item.readAt, failures: 0, nextTryAt: null });
+    expect(readUpdate({ ...item, isSold: true }, [photo], fresh, now)).toMatchObject({ state: "sold", photos: [photo], soldReadAt: item.readAt });
+  });
+  it("a sold advert whose photos could not be copied keeps its turn, later", () => {
+    const update = readUpdate({ ...item, isSold: true }, null, { ...fresh, photosLost: true }, now);
+    expect(update).toMatchObject({ state: "sold", failures: 1 });
+    expect(update).not.toHaveProperty("soldReadAt");
+    expect(Date.parse(update.nextTryAt!)).toBeGreaterThan(now.getTime());
+  });
   it("records the state with `gone` meaning anything but live", () => {
     expect(readUpdate(item, [photo], fresh, now)).toMatchObject({ state: "live", gone: false });
     expect(readUpdate({ ...item, isPending: true }, null, fresh, now)).toMatchObject({ state: "reserved", gone: true });

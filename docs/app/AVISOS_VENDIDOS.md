@@ -93,6 +93,17 @@ Un precio que en esa moneda no pide nadie se deja vacío (`PESO_FLOOR`): Faceboo
 y «950» por una PC son dólares. Tampoco se publica uno de relleno («$ 11.111», `isPlaceholderPrice`). Un aviso `removed` no lleva foto ni enlace: quien lo borró borró
 también eso. Sólo se guardan fotos que no vencen.
 
+## Copias enteras
+
+Para mostrar un vendido con la misma tarjeta, los mismos filtros y la misma ficha que tenía publicado hace
+falta la fila entera, y cada directorio la borra a su ritmo. Los alquileres son los más urgentes: una propiedad
+cuyo aviso de Facebook se alquiló se borra en la hora siguiente, con fotos y descripción. Desde el
+26/12/2026 `sync_rentals.ts` guarda antes una copia en la privada `rentalclosed`
+(`classes/rentals/closed.ts`), con sólo los avisos que se cerraron, sin la identidad del cruce, sin el
+contacto y sin el nombre de un particular; `sync_closed_listings.ts` hace lo mismo con los que un portal
+confirmó dados de baja, mientras el directorio todavía los tiene (los borra a los 21 días). Las copias se
+borran solas a los 90 días. Sus fotos de Facebook se conservan 75 (`FB_FOTOS.md`).
+
 ## Guardas
 
 - Escribe sólo lo que cambió (`hash` por fila).
