@@ -9,6 +9,7 @@ import { CarMarketSnapshotModel } from "../models/CarMarketSnapshot";
 import { CarOpportunitySnapshotModel } from "../models/CarOpportunitySnapshot";
 import { CarReportSnapshotModel } from "../models/CarReportSnapshot";
 import { CarAdvisorSnapshotModel } from "../models/CarAdvisorSnapshot";
+import { CarResaleSnapshotModel } from "../models/CarResaleSnapshot";
 import { CarPartsPriceModel } from "../models/CarPartsPrice";
 import { CarPartsReportModel } from "../models/CarPartsReport";
 import { CarRiskSnapshotModel } from "../models/CarRiskSnapshot";
@@ -27,7 +28,7 @@ import type { SaleSpeedObservation } from "./saleSpeed";
 import type { CarPartsRecord } from "./repuestos";
 import type { NcapTest } from "./ncap";
 import type {
-  PublicCarAdvisorSnapshot, PublicCarCatalogMeta, PublicCarListing, PublicCarMarketSnapshot, PublicCarOpportunitySnapshot, PublicCarPartsReport, PublicCarReportSnapshot, PublicCarRiskSnapshot,
+  PublicCarAdvisorSnapshot, PublicCarCatalogMeta, PublicCarListing, PublicCarMarketSnapshot, PublicCarOpportunitySnapshot, PublicCarPartsReport, PublicCarReportSnapshot, PublicCarResaleSnapshot, PublicCarRiskSnapshot,
 } from "./publicTypes";
 import type { FbCard, FbItem, FbStoredCard } from "./sources/facebook";
 import type { CarDetail, CarHarvestResult, CarModelVocabulary, CarPricePoint, CarSellerType, CarSource, CarSourceResult, RawCarListing, StoredCar } from "./types";
@@ -854,6 +855,15 @@ export async function loadPastCarsWithCosts(now: Date, days = 21): Promise<Store
 /** El asesor de compra (/que-auto-comprar-uruguay): una tabla por modelo, sin una sola fila de aviso. */
 export async function saveCarAdvisorSnapshot(snapshot: PublicCarAdvisorSnapshot): Promise<void> {
   await CarAdvisorSnapshotModel.updateOne(
+    { key: "used" },
+    { $set: { generatedAt: snapshot.generatedAt, snapshot } },
+    { upsert: true },
+  );
+}
+
+/** Qué auto conviene para revender (/mejores-autos-para-revender-uruguay): agregados, sin avisos. */
+export async function saveCarResaleSnapshot(snapshot: PublicCarResaleSnapshot): Promise<void> {
+  await CarResaleSnapshotModel.updateOne(
     { key: "used" },
     { $set: { generatedAt: snapshot.generatedAt, snapshot } },
     { upsert: true },
