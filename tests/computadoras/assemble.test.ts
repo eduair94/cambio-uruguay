@@ -3,7 +3,8 @@
 import { describe, expect, it } from "vitest";
 import type { RawComputerListing } from "../../classes/computadoras/types";
 // Imported, not run: `require.main !== module` here, so the job's own main() never starts.
-import { assemble } from "../../sync_computadoras";
+import { readListings } from "../../classes/computadoras/catalog";
+import { assemble, closedComputerRows } from "../../sync_computadoras";
 
 let serial = 200000001;
 const raw = (title: string, price: number, over: Partial<RawComputerListing> = {}): RawComputerListing => {
@@ -40,5 +41,16 @@ describe("assemble y los avisos de Facebook no disponibles", () => {
     expect(rows.map((row) => row.slug)).not.toContain(sold.slug);
     expect(rows).toHaveLength(2);
     expect(meta.counts.facebook).toBe(2);
+  });
+});
+
+describe("closedComputerRows", () => {
+  it("builds only the closed ones, the same row a live one has, without an opportunity", () => {
+    const live = [raw("Tarjeta Gráfica - RTX 3060 12GB", 16000), raw("Gráfica RTX 3060 12GB poco uso", 15500)];
+    const sold = raw("RTX 3060 12gb impecable", 9000);
+    const detail = { id: sold.sourceId, found: true, gone: true, description: "RTX 3060 de 12 GB", createdAt: "2026-11-01T10:00:00.000Z" } as never;
+    const rows = closedComputerRows({ closed: [sold], details: new Map([[sold.sourceId, detail]]), photoReads: new Map(), live: readListings(live, new Map()), parts: [], notebookRefs: {}, usdUyu: 40 });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ slug: sold.slug, price: 9000, opportunity: null, detailRead: true, publishedAt: "2026-11-01T10:00:00.000Z" });
   });
 });

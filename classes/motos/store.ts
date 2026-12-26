@@ -102,6 +102,13 @@ export async function loadStoredMotos(now: Date, days = 21): Promise<StoredMoto[
   return rows as unknown as StoredMoto[];
 }
 
+/** Los avisos guardados con esas claves, retirados incluidos: de ellos sale la fila de una vendida. */
+export async function loadMotosByKey(keys: readonly string[]): Promise<StoredMoto[]> {
+  await nativeReady();
+  const rows = await listingsCollection().find({ key: { $in: [...keys] } }, { projection: { _id: 0 }, maxTimeMS: 60_000 }).toArray();
+  return rows as unknown as StoredMoto[];
+}
+
 /**
  * Las tarjetas de Marketplace que el lector de AUTOS guardó en `carfbcards` (es la categoría
  * Vehículos entera, motos incluidas). Se filtran en la base por las marcas del diccionario: son

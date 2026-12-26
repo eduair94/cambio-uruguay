@@ -104,6 +104,30 @@ contacto y sin el nombre de un particular; `sync_closed_listings.ts` hace lo mis
 confirmó dados de baja, mientras el directorio todavía los tiene (los borra a los 21 días). Las copias se
 borran solas a los 90 días. Sus fotos de Facebook se conservan 75 (`FB_FOTOS.md`).
 
+Cada directorio tiene su colección (`CLOSED_SNAPSHOTS`, `classes/closedlistings/snapshots.ts`) y la hace
+quien sabe armar su fila. La lista de trabajo es la misma para todos: lo que `closedlistings` ya cuenta y
+todavía no tiene copia (`wantedCopies`), lo vendido primero.
+
+| Colección | Quién la escribe | De dónde |
+|---|---|---|
+| `rentalclosed` | `sync_rentals`, `sync_closed_listings` | la propiedad, antes de que se borre |
+| `equiparclosed`, `movilidadclosed`, `cortacespedclosed`, `carpartclosed` | `sync_closed_listings` | la fila pública, que sigue guardada con `unavailable` |
+| `propertysaleclosed` | `sync_closed_listings` | el aviso crudo, por `publicSaleListing` al día que se lo vio |
+| `computerclosed` | `sync_computadoras` | el aviso crudo, con los vigentes al lado (moneda e iguales); sin oportunidad |
+| `carclosed` | `sync_autos`, 3.000 por corrida | ídem, con el consenso de su modelo, su costo y sus repuestos |
+| `motoclosed` | `sync_motos` | ídem, con la cilindrada de su modelo |
+
+Lo que no se puede armar (un precio imposible, una fila ya borrada) deja una marca `unbuilt` que ninguna
+página lee, para no gastar el turno en lo mismo cada hora.
+
+**El bloque `closed`** hace publicable a una copia y lo pone sólo `sync_closed_listings`
+(`classes/closedlistings/stamp.ts`), con el veredicto de `closedlistings`: estado, `certain`, `since`,
+`listedSince`, `listedExact` y `days`. La fecha de publicación es la del portal (`fbitemdates` para
+Facebook); si no la da, el primer día que lo vimos y `listedExact: false`, o sea «N días o más». Una fecha
+del portal de más de dos años es de un aviso reusado y no cuenta. Un aviso que volvió pierde la copia; una vivienda que sigue ofrecida por otro aviso
+no se muestra. La meta guarda por rubro cuántos hay y la mediana de días de los **vendidos** con fecha
+del portal (`pages`, desde 10 ventas).
+
 ## Guardas
 
 - Escribe sólo lo que cambió (`hash` por fila).

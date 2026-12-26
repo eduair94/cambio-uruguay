@@ -149,11 +149,11 @@ async function readLive(now: Date): Promise<string[]> {
   return lists.flat();
 }
 
-async function readSaleRows(ids: readonly string[]): Promise<ClosedListing[]> {
+async function readSaleRows(ids: readonly string[], usdUyu: number): Promise<ClosedListing[]> {
   const listings: ClosedListing[] = [];
   for (const batch of chunks(ids)) {
     const rows = await appConnection().db!.collection("propertysalelistings").find({ id: { $in: batch } }, { projection: { _id: 0, id: 1, firstSeen: 1, lastSeen: 1, listing: 1 }, maxTimeMS: 60_000 }).toArray();
-    listings.push(...rows.flatMap(row => saleClosed(row) ?? []));
+    listings.push(...rows.flatMap(row => saleClosed(row, usdUyu) ?? []));
   }
   return listings;
 }
@@ -168,7 +168,7 @@ export interface ClosedRental {
  * The portals' half. With `confirm` the adverts we stopped seeing are put to their portals first; only
  * the ones a portal says are down are published.
  */
-export async function readPortalClosed(now: Date, confirm: boolean): Promise<{ rows: ClosedListing[]; rentals: ClosedRental[]; checked: Record<string, CheckResult>; pending: number }> {
+export async function readPortalClosed(now: Date, confirm: boolean, usdUyu: number): Promise<{ rows: ClosedListing[]; rentals: ClosedRental[]; checked: Record<string, CheckResult>; pending: number }> {
   const [autos, motos, rentals, sales, checks] = await Promise.all([
     readVehicles("autos", "carlistings", now), readVehicles("motos", "motolistings", now), readRentals(now), readUnseenSales(now), readChecks(),
   ]);
@@ -184,7 +184,7 @@ export async function readPortalClosed(now: Date, confirm: boolean): Promise<{ r
   const rows = [
     ...autos, ...motos,
     ...told.map(rental => rental.listing),
-    ...await readSaleRows(sales.filter(row => down(row.id, row.lastSeen)).map(row => row.id)),
+    ...await readSaleRows(sales.filter(row => down(row.id, row.lastSeen)).map(row => row.id), usdUyu),
   ];
   const answered = Object.values(checked).reduce((sum, result) => sum + result.asked - result.refused, 0);
   return { rows, rentals: told.map(({ advertId, propertyKey }) => ({ advertId, propertyKey })), checked, pending: queue.length - answered };

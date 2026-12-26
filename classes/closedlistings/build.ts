@@ -2,6 +2,7 @@
 // these come from are private and carry sellers, plates and coordinates.
 import { isPlaceholderPrice } from "../pricehistory/placeholder";
 import { publicSaleListing } from "../propertysales/project";
+import type { PublicSaleListing } from "../propertysales/types";
 import { publicTitle } from "../publicText";
 import { takenStatus } from "../rentals/sources/social/caption";
 import { CERTAIN_STATES, CLOSED_RUBROS, type ClosedFacts, type ClosedListing, type ClosedRubro, type ClosedState } from "./types";
@@ -175,13 +176,21 @@ export function rentalClosed(row: Row, down = false): ClosedListing | null {
 }
 
 /**
- * A home for sale that is down. It goes through the sales directory's own projection, as of the day it
- * was last seen: the same vetoes on token prices, partial prices, peso/dollar mix-ups and land.
+ * A home for sale that is down, as the sales directory published it the day it was last seen: the same
+ * vetoes on token prices, partial prices, peso/dollar mix-ups and land. A private person's name and
+ * contact went away with their advert.
  */
-export function saleClosed(row: Row): ClosedListing | null {
+export function closedSale(row: Row, usdUyu?: number): PublicSaleListing | null {
   const lastSeen = Date.parse(String(row.lastSeen));
   if (!row.id || !row.listing || !Number.isFinite(lastSeen)) return null;
-  const listing = publicSaleListing({ listing: row.listing, firstSeen: row.firstSeen }, new Date(lastSeen + DAY).toISOString());
+  const listing = publicSaleListing({ listing: row.listing, firstSeen: row.firstSeen }, new Date(lastSeen + DAY).toISOString(), usdUyu);
+  if (!listing) return null;
+  return { ...listing, sellerName: listing.sellerType === "inmobiliaria" ? listing.sellerName : "", ownerDirect: null };
+}
+
+/** `usdUyu`: without it a home priced in pesos cannot be checked and is not told. */
+export function saleClosed(row: Row, usdUyu?: number): ClosedListing | null {
+  const listing = closedSale(row, usdUyu);
   if (!listing) return null;
   const { built, total, reported } = listing.areas;
   return closedListing({

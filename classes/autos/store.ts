@@ -138,6 +138,13 @@ export async function loadStoredCars(now: Date, days = 21): Promise<StoredCar[]>
   return rows as unknown as StoredCar[];
 }
 
+/** Los avisos guardados con esas claves, retirados incluidos: de ellos sale la fila de un vendido. */
+export async function loadCarsByKey(keys: readonly string[]): Promise<StoredCar[]> {
+  await nativeReady();
+  const rows = await listingsCollection().find({ key: { $in: [...keys] } }, { projection: { _id: 0 }, maxTimeMS: 60_000 }).toArray();
+  return rows as unknown as StoredCar[];
+}
+
 /**
  * Cuánto duró publicado cada aviso que ya salió del mercado. Va aparte porque `loadStoredCars` filtra
  * `retiredAt: null` —y por eso el informe medía la rotación sobre CERO avisos retirados, o sea que la
