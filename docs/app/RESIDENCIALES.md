@@ -14,7 +14,7 @@ más (`classes/residenciales/sources.ts`):
 | Certificado social (MIDES) | Una página por departamento | 279, al 12/1/2026. El MIDES habla de 319 y sus páginas nombran 279 |
 | Certificado de registro (MSP) | Planilla de datos abiertos | 852 filas, de julio de 2024. No se actualizó |
 
-Unidas dan 756 fichas: 212 habilitados, 89 con certificado social, 35 que estuvieron habilitados y 420
+Unidas dan 757 fichas: 212 habilitados, 89 con certificado social, 35 que estuvieron habilitados y 421
 que sólo están en el registro. Todo entra en un documento (`residencialessnapshots`, APP DB, `key: "uy"`),
 que `GET /api/residenciales` filtra y pagina.
 
@@ -29,13 +29,13 @@ que `GET /api/residenciales` filtra y pagina.
 - **Lo que no se puede saber no se publica.** Una fila que estuvo habilitada y se parece a una de la lista
   vigente puede ser la misma casa, mudada o renombrada: sale, también del registro.
 - **En una misma puerta manda la lista más nueva.** Una fila vieja con otro nombre no se publica.
-- **Una lista corta o vieja no pisa lo publicado** (`listsAreThin`, sale con 1). La misma edición no puede
-  traer menos filas que lo publicado; una nueva puede bajar hasta 10 %; una más vieja no entra. En la del
-  MIDES se mira departamento por departamento.
+- **Una lista corta o vieja no pisa lo publicado** (`listsAreThin`, sale con 1). La misma edición puede
+  bajar dos filas y una nueva hasta 10 %; una más vieja no entra. En la del MIDES, además, ningún
+  departamento con varios certificados puede quedar vacío.
 - **El barrio** se busca sólo para Montevideo, por la dirección y una vez por dirección (`barrio.ts`).
   396 de 412 direcciones lo tienen. Si el servicio no contesta, la ficha sale sin barrio.
-- No se publican directores técnicos, correos ni nada de los residentes. Ocho filas del registro traen a
-  quien hizo el trámite en lugar del nombre: salen como «Residencial sin nombre comercial».
+- No se publican directores técnicos, correos ni nada de los residentes. Ocho filas del registro no traen
+  nombre o traen a quien hizo el trámite: salen con el nombre entre paréntesis, si lo hay, o como «Residencial sin nombre comercial».
 - No visitamos ninguno ni lo recomendamos. Tampoco van reseñas ni puntajes de Google.
 
 `--dry-run` lee sin escribir; `--json=<archivo>` guarda el documento. pm2 corre el job al registrarlo.

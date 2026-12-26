@@ -76,6 +76,13 @@ describe("dos casas distintas no quedan en una ficha", () => {
     expect(merged({ now: [home("Antares", "Bv. Artigas 1308", { phones })], social: [home("Los Pinos", "Bvar Artigas 3999", { phones })] })).toHaveLength(2);
   });
 
+  it("dos de una cadena, ni en la misma avenida ni en la misma cuadra", () => {
+    const pair = (a: string, b: string, first: string, second: string) => merged({ now: [home(a, first)], social: [home(b, second)] });
+    expect(pair("Amanda I", "Amanda II", "Millán 2500", "Millán 4100")).toHaveLength(2);
+    expect(pair("Las Gardenias 1", "Las Gardenias 2", "Millán 2500", "Millán 2508")).toHaveLength(2);
+    expect(pair("El Naranjo", "La Casa Naranja", "Av. Italia 2500", "Av. Italia 6700")).toHaveLength(2);
+  });
+
   it("con una puerta que no se contradice, el teléfono sí confirma", () => {
     const sanJose = { department: "San José", locality: "San José de Mayo", phones: ["43422730"] };
     expect(merged({
@@ -101,8 +108,8 @@ describe("decir que uno ya no está entre los habilitados", () => {
   });
 
   it("una fila del registro a nombre de quien hizo el trámite no publica a la persona", () => {
-    const registry = [home("Iris Ejemplo", "Calle Uno 100"), home("Sin nombre", "Calle Dos 200"), home("Hogar Iris", "Calle Tres 300")];
-    expect(status({ registry }).map(([name]) => name).sort()).toEqual(["Hogar Iris", "Residencial sin nombre comercial", "Residencial sin nombre comercial"]);
+    const registry = [home("Iris Ejemplo", "Calle Uno 100"), home("Sin nombre", "Calle Dos 200"), home("Hogar Iris", "Calle Tres 300"), home("Jorge Ejemplo (Los Pinos)", "Calle Cuatro 400")];
+    expect(status({ registry }).map(([name]) => name).sort()).toEqual(["Hogar Iris", "Los Pinos", "Residencial sin nombre comercial", "Residencial sin nombre comercial"]);
   });
 
   it("en una puerta con otro nombre queda el de la lista más nueva", () => {
@@ -206,9 +213,10 @@ describe("una lista cortada no pisa lo publicado", () => {
     else expect(thin).toBeNull();
   });
 
-  it("la misma edición con una fila menos es una lectura cortada; una más nueva puede bajar un poco", () => {
+  it("una corrección de dos filas pasa; más que eso en la misma edición es una lectura cortada", () => {
     expect(listsAreThin(complete, published)).toBeNull();
-    const shorter = lists({ ...full, now: many(211) });
+    expect(listsAreThin(lists({ ...full, now: many(210), social: full.social.slice(1) }), published)).toBeNull();
+    const shorter = lists({ ...full, now: many(205) });
     expect(listsAreThin(shorter, published)).toMatch(/hay 212 publicados/);
     shorter.licensed[0].month = "2026-12";
     expect(listsAreThin(shorter, published)).toBeNull();
@@ -220,7 +228,7 @@ describe("una lista cortada no pisa lo publicado", () => {
   });
 
   it("un departamento que el MIDES sirve vacío no borra sus certificados, ni con fecha nueva", () => {
-    expect(listsAreThin(lists({ ...full, ...onlyMontevideo }), published)).toMatch(/0 certificados sociales en Canelones/);
+    expect(listsAreThin(lists({ ...full, ...onlyMontevideo }), published)).toMatch(/ningún certificado social en Canelones \(hay 24\)/);
     expect(listsAreThin({ ...lists({ ...full, ...onlyMontevideo }), socialDate: "2026-09-01" }, published)).toMatch(/Canelones/);
   });
 });

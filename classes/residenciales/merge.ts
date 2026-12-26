@@ -35,6 +35,16 @@ function sameName(a: string, b: string): boolean {
 const sharesOwnWord = (a: string, b: string): boolean =>
   a.split(" ").some(word => word.length >= 5 && b.split(" ").some(other => nearlySame(word, other)));
 
+const ROMAN = ["i", "ii", "iii", "iv", "v", "vi"];
+/** «Amanda I» y «Amanda II» son dos casas de una cadena, aunque estén en la misma cuadra. */
+function chainClash(a: string, b: string): boolean {
+  const [x, y] = [a, b].map(key => {
+    const last = key.split(" ").at(-1)!;
+    return ROMAN.includes(last) ? ROMAN.indexOf(last) + 1 : /^\d$/.test(last) ? Number(last) : 0;
+  });
+  return x > 0 && y > 0 && x !== y;
+}
+
 /** 2516 y 2520 son la misma cuadra y vereda, 157 y 517 una errata: con el mismo nombre es la misma casa. En una ruta, el km 90 y el 91,500. */
 function numbersAlmost(a: AddressKey, b: AddressKey): boolean {
   const km = (value: string): number => (value.startsWith("km") ? Number(value.slice(2)) : NaN);
@@ -47,7 +57,7 @@ function numbersAlmost(a: AddressKey, b: AddressKey): boolean {
 export type Match = "same" | "same-place" | null;
 
 export function matchHomes(a: Draft, b: Draft): Match {
-  if (a.department !== b.department) return null;
+  if (a.department !== b.department || chainClash(a.key, b.key)) return null;
   const phone = a.phones.some(value => b.phones.includes(value));
   const street = sharesStreet(a.spot, b.spot);
   const number = overlaps(a.spot.numbers, b.spot.numbers);
@@ -63,13 +73,13 @@ export function matchHomes(a: Draft, b: Draft): Match {
   if (street && number) return named || sharesOwnWord(a.key, b.key) ? "same" : "same-place";
   if (!named) return null;
   if (street && doorFits) return "same";
-  if (!nearlySame(a.key, b.key)) return null;
-  // Talabi, «Bilbao N° 15» en una lista y «Bilbao 1570» en otra: el mismo nombre entero en la misma calle.
-  if (street || (phone && unnumbered)) return "same";
-  // El mismo nombre y la misma puerta con la calle escrita de otra manera, o la única de ese nombre en un pueblo.
+  if (number && nearlySame(a.key, b.key)) return "same";
+  // Sin una puerta que lo confirme el nombre tiene que ser igual: «El Naranjo» y «La Casa Naranja» son dos.
+  if (a.key !== b.key) return null;
+  // Talabi, «Bilbao N° 15» en una lista y «Bilbao 1570» en otra: el mismo nombre en la misma calle.
+  // O el único de ese nombre en un pueblo.
   const town = a.department !== "Montevideo" && !!a.locality && a.locality === b.locality;
-  // Sin puerta que lo confirme, el nombre tiene que ser igual: «El Naranjo» y «La Casa Naranja» son dos.
-  return number || (town && unnumbered && a.key === b.key) ? "same" : null;
+  return street || (unnumbered && (phone || town)) ? "same" : null;
 }
 
 const draftOf = (home: ListedHome): Draft => ({

@@ -17,14 +17,15 @@ const statusOf = (home: Draft): ResidencialStatus => {
 };
 
 /**
- * Filas del registro que en «Nombre» traen a la persona que hizo el trámite y no el del establecimiento.
+ * Filas del registro que en «Nombre» traen a la persona que hizo el trámite, a veces con el del establecimiento entre paréntesis.
  * La planilla es de 2024 y no se actualiza, así que alcanza con los nombres de pila que aparecen.
  */
 const FILED_BY = new Set(["gines", "graciela", "iris", "jorge", "shirley", "solange", "wenceslao"]);
 function shownName(home: Draft): string {
   const words = fold(home.name).split(" ");
+  const trade = /\((.+)\)/.exec(home.name)?.[1];
   const unnamed = words.join(" ") === "sin nombre" || (statusOf(home) === "registro" && words.length > 1 && FILED_BY.has(words[0]));
-  return unnamed ? "Residencial sin nombre comercial" : home.name;
+  return unnamed ? (trade ?? "Residencial sin nombre comercial") : home.name;
 }
 
 const idOf = (home: Draft): string =>
@@ -60,8 +61,8 @@ const socialByDepartment = (homes: ReadonlyArray<{ department: string }>): Map<s
 
 /**
  * Motivo para NO escribir. Una lista cortada diría de cada residencial que falta que perdió la
- * habilitación o el certificado. La misma edición no puede traer menos que lo publicado; una nueva puede,
- * pero ninguna edición real bajó un 10 %.
+ * habilitación o el certificado. Las bajas chicas pasan: el MSP puede corregir una edición y el MIDES
+ * cambia sus tablas sin cambiar la fecha, y un control que no las deja traba el directorio entero.
  */
 export function listsAreThin(lists: OfficialLists, published: Published | null): string | null {
   const [current, before] = lists.licensed;
@@ -75,17 +76,16 @@ export function listsAreThin(lists: OfficialLists, published: Published | null):
   const { editions, entries } = published;
   if (current.month < editions.licensed) return `el MSP enlaza la lista de ${current.month} y la publicada es la de ${editions.licensed}`;
   const wasLicensed = entries.filter(entry => entry.status === "habilitado").length;
-  if (licensed < wasLicensed * (current.month === editions.licensed ? 1 : 0.9)) {
+  if (licensed < (current.month === editions.licensed ? wasLicensed - 2 : wasLicensed * 0.9)) {
     return `la lista de ${current.month} trae ${licensed} habilitados y hay ${wasLicensed} publicados`;
   }
   if (lists.socialDate < editions.social) return `la página del MIDES es del ${lists.socialDate} y la publicada, del ${editions.social}`;
+  const wasSocial = entries.filter(entry => entry.socialCertificate);
+  if (lists.social.length < wasSocial.length * 0.8) return `el MIDES lista ${lists.social.length} certificados sociales y hay ${wasSocial.length} publicados`;
+  // Cada departamento es una página aparte: la que se queda sin ninguno es una tabla que no se leyó.
   const social = socialByDepartment(lists.social);
-  for (const [department, was] of socialByDepartment(entries.filter(entry => entry.socialCertificate))) {
-    const now = social.get(department) ?? 0;
-    // Con fecha nueva un departamento puede perder alguno; quedarse sin ninguno es una tabla que no se leyó.
-    if (now < was && (lists.socialDate === editions.social || (was > 2 && now < was / 2))) {
-      return `el MIDES lista ${now} certificados sociales en ${department} y hay ${was} publicados`;
-    }
-  }
-  return null;
+  const emptied = [...socialByDepartment(wasSocial)].filter(([department]) => !social.has(department));
+  return emptied.length > 1 || emptied.some(([, was]) => was > 2)
+    ? `el MIDES no lista ningún certificado social en ${emptied.map(([department, was]) => `${department} (hay ${was})`).join(", ")}`
+    : null;
 }
