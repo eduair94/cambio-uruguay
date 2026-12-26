@@ -5,6 +5,7 @@ import {
   carNewPatente,
   carValueForecast,
   carYearWindow,
+  cheaperThanText,
   type CarInsightInput,
 } from '../../utils/carInsight'
 import type {
@@ -241,10 +242,26 @@ describe('buildCarInsight — position', () => {
     expect(position.min).toBe(17_000)
     expect(position.max).toBe(19_500)
     expect(position.median).toBe(18_250)
-    // Only 17.000 asks less than 17.500; the tie does not count as cheaper.
+    // Only 17.000 asks less than 17.500; the tie does not count as cheaper, nor as dearer.
     expect(position.cheaperShare).toBeCloseTo(1 / 6)
+    expect(position.dearerShare).toBeCloseTo(4 / 6)
     expect(position.gap).toBeCloseTo(17_500 / 18_250 - 1)
     expect(position.verdict).toBe('justo')
+  })
+
+  it('un empate no cuenta como más caro: el mismo precio de lista no es «el más barato»', () => {
+    const text = (own: number, peers: number[]) =>
+      cheaperThanText(
+        buildCarInsight(
+          input({ car: listing({ priceUsd: own, price: own }), peers: cohort(peers) })
+        ).position!
+      )
+    expect(text(18_000, [18_000, 18_000, 18_000, 18_000, 18_000])).toBe(
+      'ninguno: todos piden lo mismo'
+    )
+    expect(text(17_000, [18_000, 18_000, 18_500, 19_000, 19_000])).toBe('todos los comparables')
+    expect(text(18_000, [18_000, 18_000, 18_000, 19_000, 19_000])).toBe('4 de cada 10')
+    expect(text(19_000, [18_000, 18_000, 18_000, 18_500, 19_000])).toBe('casi ninguno')
   })
 
   it('uses the version cohort when it has five clean peers', () => {

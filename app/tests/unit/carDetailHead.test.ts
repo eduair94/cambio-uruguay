@@ -51,6 +51,7 @@ const position = (over: Partial<CarInsightPosition> = {}): CarInsightPosition =>
   p75: 40875,
   max: 47500,
   cheaperShare: 0.8,
+  dearerShare: 0.2,
   gap: 0.19,
   verdict: 'alto',
   verdictBasis: 'median',

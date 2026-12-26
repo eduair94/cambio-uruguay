@@ -125,7 +125,7 @@
 </template>
 
 <script setup lang="ts">
-import type { CarInsight } from '~/utils/carInsight'
+import { cheaperThanText, type CarInsight } from '~/utils/carInsight'
 import { formatCarKm, formatCarUsd } from '~/utils/cars'
 import { quickFacts } from '~/utils/directoryQuickView'
 import type { PublicCarListing, PublicCarMarketRow } from '~/utils/carsPublic'
@@ -185,16 +185,6 @@ const gapText = (gap: number): string =>
     ? 'igual que la mediana'
     : `${Math.round(Math.abs(gap) * 100)} % ${gap < 0 ? 'por debajo' : 'por encima'}`
 
-/** «Más barato que…» en pocas palabras, para su casillero. */
-const cheaperShort = computed(() => {
-  const value = position.value
-  if (!value) return ''
-  if (value.cheaperShare === 0) return 'todos los comparables'
-  // Hacia abajo y nunca 10: si hay un solo comparable más barato, "10 de cada 10" sería falso.
-  const ofTen = Math.min(9, Math.floor((1 - value.cheaperShare) * 10))
-  return ofTen <= 0 ? 'casi ninguno' : `${ofTen} de cada 10`
-})
-
 /** Las cifras del veredicto, una por casillero; las que no hay, no se dibujan. */
 const evidence = computed(() => {
   const value = position.value
@@ -203,7 +193,7 @@ const evidence = computed(() => {
   return quickFacts([
     ['Mediana', value && formatCarUsd(value.median)],
     ['Contra la mediana', value && gapText(value.gap)],
-    ['Más barato que', cheaperShort.value],
+    ['Más barato que', value && cheaperThanText(value)],
     [
       'Cada 10.000 km de más',
       km?.perTenThousandUsd ? `${formatCarUsd(km.perTenThousandUsd)} menos` : null,

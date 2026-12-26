@@ -87,6 +87,8 @@ export interface CarInsightPosition {
   max: number
   /** Qué parte de los comparables pide MENOS que este aviso (0..1). */
   cheaperShare: number
+  /** Qué parte pide MÁS (0..1). No es el resto de la anterior: los que piden lo mismo no están en ninguna. */
+  dearerShare: number
   /** precio / mediana − 1. */
   gap: number
   verdict: CarInsightVerdict
@@ -360,11 +362,23 @@ function positionOf(car: PublicCarListing, peers: PublicCarListing[]): CarInsigh
     p75: Math.round(quantile(prices, 0.75)),
     max: prices[prices.length - 1]!,
     cheaperShare: prices.filter(price => price < car.priceUsd).length / prices.length,
+    dearerShare: prices.filter(price => price > car.priceUsd).length / prices.length,
     gap,
     verdict: carInsightVerdict(gap),
     verdictBasis: 'median',
     prices: prices.length <= PRICE_MARKS_MAX ? prices.map(Math.round) : [],
   }
+}
+
+/** «Más barato que…» en pocas palabras, para su casillero. */
+export function cheaperThanText(position: CarInsightPosition): string {
+  if (position.dearerShare === 1) return 'todos los comparables'
+  // Los 0 km de lista: el mismo precio en todas las automotoras.
+  if (position.dearerShare === 0 && position.cheaperShare === 0)
+    return 'ninguno: todos piden lo mismo'
+  // Hacia abajo y nunca 10: si hay un solo comparable que no pide más, "10 de cada 10" sería falso.
+  const ofTen = Math.min(9, Math.floor(position.dearerShare * 10))
+  return ofTen <= 0 ? 'casi ninguno' : `${ofTen} de cada 10`
 }
 
 /**
