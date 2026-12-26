@@ -103,12 +103,12 @@ function showPhoto() {
   const options = {
     bounds: COVERAGE,
     maxZoom: MAX_ZOOM,
-    referrerPolicy: MAP_TILE_REFERRER_POLICY,
     // Anónimo: el servidor manda cookies de sesión con cada casilla y así el navegador no las guarda.
     crossOrigin: 'anonymous',
   }
   const photo = props.leaflet.tileLayer(PHOTO_URL, {
     ...options,
+    referrerPolicy: MAP_TILE_REFERRER_POLICY,
     attribution: ATTRIBUTION,
     minZoom: PHOTO_MIN_ZOOM,
     zIndex: 2,
@@ -133,7 +133,13 @@ function showPhoto() {
     if (missed && !shown) giveUp()
   })
   const names = (layer: string, minZoom: number, maxZoom: number) =>
-    props.leaflet.tileLayer(namesUrl(layer), { ...options, minZoom, maxZoom, zIndex: 3 })
+    props.leaflet.tileLayer(namesUrl(layer), {
+      ...options,
+      referrerPolicy: MAP_TILE_REFERRER_POLICY,
+      minZoom,
+      maxZoom,
+      zIndex: 3,
+    })
   layers = [
     photo,
     names('ws_capa_base:localidades_no_oficiales', PHOTO_MIN_ZOOM, STREETS_MIN_ZOOM - 1),

@@ -35,8 +35,8 @@
       <VBtn variant="text" :loading="pending" @click="refresh()">Reintentar</VBtn>
     </VAlert>
     <template v-else>
-      <!-- The drawer is teleported to the body, so it lives OUT of the grid; there is never one of
-           each. Over the map in full screen the filters are the drawer at any width. -->
+      <!-- The drawer is teleported to the body, so it lives OUT of the grid. Over the map in
+           full screen the filters are the drawer at any width: the column stays, covered. -->
       <LandFilters
         v-if="drawer"
         v-model:open="filtersOpen"
@@ -50,7 +50,7 @@
       <CarsSidebarLayout>
         <template #filters>
           <LandFilters
-            v-if="!drawer"
+            v-if="!smAndDown"
             :query="query"
             :facets="facets"
             :deals="deals"
