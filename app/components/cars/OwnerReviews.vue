@@ -5,9 +5,9 @@
     data-testid="car-reviews"
   >
     <template v-if="report" #end>
-      <VChip size="small" color="primary" variant="tonal"
-        >{{ peopleCount }} {{ peopleCount === 1 ? 'persona' : 'personas' }}</VChip
-      >
+      <VChip size="small" color="primary" variant="tonal">
+        {{ peopleCount }} {{ peopleCount === 1 ? 'persona' : 'personas' }}
+      </VChip>
     </template>
 
     <div

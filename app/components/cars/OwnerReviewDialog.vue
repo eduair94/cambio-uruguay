@@ -82,9 +82,9 @@
         </form>
       </VCardText>
       <VCardActions class="cu-actions pa-4">
-        <VBtn v-if="state === 'sent'" color="primary" variant="flat" @click="open = false"
-          >Listo</VBtn
-        >
+        <VBtn v-if="state === 'sent'" color="primary" variant="flat" @click="open = false">
+          Listo
+        </VBtn>
         <VBtn
           v-else
           type="submit"

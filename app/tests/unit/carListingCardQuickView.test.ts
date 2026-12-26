@@ -10,6 +10,7 @@ import * as carsUtils from '../../utils/cars'
 import * as carOwnershipUtils from '../../utils/carOwnership'
 import * as carSafety from '../../utils/carSafety'
 import * as carParts from '../../utils/carParts'
+import * as carReviews from '../../utils/carReviews'
 import type { PublicCarListing } from '../../utils/carsPublic'
 
 // La foto de la tarjeta de autos abre la vista rápida (comp aprobado el 2026-12-02) con la foto
@@ -43,6 +44,7 @@ function loadCard(): vue.Component {
       if (name === '~/utils/carSafety') return carSafety
       if (name === '~/utils/carSaleSpeed') return carSaleSpeed
       if (name === '~/utils/carParts') return carParts
+      if (name === '~/utils/carReviews') return carReviews
       throw new Error(`Unexpected module ${name}`)
     },
     vue.ref,
@@ -219,17 +221,18 @@ describe('la foto de la tarjeta de autos', () => {
   })
 })
 
+async function render(car: PublicCarListing): Promise<string> {
+  const { renderToString } = await import('vue/server-renderer')
+  const app = vue.createSSRApp({ render: () => vue.h(loadCard(), { car }) })
+  app.component('NuxtLink', nuxtLink)
+  app.component('DirectoryCardPhoto', cardPhoto)
+  app.component('DirectoryQuickLink', quickLink)
+  for (const name of ['VIcon', 'CarsCompareLink', 'CarsStars']) app.component(name, stub)
+  app.config.warnHandler = () => {}
+  return renderToString(app)
+}
+
 describe('repuestos en la tarjeta', () => {
-  async function render(car: PublicCarListing): Promise<string> {
-    const { renderToString } = await import('vue/server-renderer')
-    const app = vue.createSSRApp({ render: () => vue.h(loadCard(), { car }) })
-    app.component('NuxtLink', nuxtLink)
-    app.component('DirectoryCardPhoto', cardPhoto)
-    app.component('DirectoryQuickLink', quickLink)
-    for (const name of ['VIcon', 'CarsCompareLink', 'CarsStars']) app.component(name, stub)
-    app.config.warnHandler = () => {}
-    return renderToString(app)
-  }
   const grade = (ease: string | null, cost: string | null) =>
     ({
       ease,
@@ -258,6 +261,17 @@ describe('repuestos en la tarjeta', () => {
 
   it('sin calificación no hay línea', async () => {
     expect(await render({ ...CAR, parts: null })).not.toContain('car-parts-line')
+  })
+})
+
+describe('el puntaje de dueños en la tarjeta', () => {
+  it('dice la nota con su decimal; sin puntaje no hay línea', async () => {
+    const root = document.createElement('div')
+    root.innerHTML = await render({ ...CAR, review: { score: 4, people: 14 } })
+    expect(
+      root.querySelector('[data-testid="car-review-line"] .car-card__kml-value')?.textContent
+    ).toBe('4,0 de 5')
+    expect(await render({ ...CAR, review: null })).not.toContain('car-review-line')
   })
 })
 
