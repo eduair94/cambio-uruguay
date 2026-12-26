@@ -148,11 +148,11 @@
       <h2 class="cu-section-title mb-3">Los límites de esta cuenta</h2>
       <ul class="limits">
         <li>
-          <strong>No modela el tope de cotización.</strong> El sitio tiene verificado el tope que se
-          aplica al aporte <em>personal</em> jubilatorio ({{ money(PAYROLL_UY.jubilatorioTope) }}, y
-          lo usa la calculadora de sueldo líquido), pero la página del BPS que publica los topes no
-          dice si alcanza también al aporte patronal. Por eso los tres ejemplos quedan muy por
-          debajo y no afirmamos nada arriba de ese monto: con un sueldo alto, confirmalo con el BPS.
+          <strong>Es la cuenta de un sueldo por debajo del tope.</strong> El 7,5 % jubilatorio se
+          calcula hasta un tope mensual (Ley 16.713, artículo 14, y Ley 20.130, artículo 28, para
+          quien está en el régimen mixto): {{ money(PAYROLL_UY.jubilatorioTope) }} en 2026. El 5 %
+          de FONASA no tiene tope (Decreto 2/008, artículo 4). Con un sueldo más alto el porcentaje
+          total baja: confirmá la liquidación con el BPS.
         </li>
         <li>
           <strong>Es el régimen de Industria y Comercio.</strong> La tasa patronal jubilatoria del
@@ -288,7 +288,7 @@ const faq: FaqItem[] = [
   },
   {
     question: '¿Hay un tope a partir del cual el empleador deja de aportar?',
-    answer: `El sitio tiene verificado el tope de cotización que se aplica al aporte personal jubilatorio, ${formatUYU(PAYROLL_UY.jubilatorioTope, 0)}, y lo usa la calculadora de sueldo líquido. La página del BPS que publica los topes no dice si ese tope alcanza también al aporte patronal, así que acá no lo afirmamos ni lo descartamos: los ejemplos quedan por debajo y, con un sueldo alto, el número hay que confirmarlo con el BPS.`,
+    answer: `Para la jubilación, sí: el 7,5 % patronal se calcula sobre lo que la persona gana hasta un tope mensual (Ley 16.713, artículo 14, y Ley 20.130, artículo 28, para quien está en el régimen mixto), que en 2026 es de ${formatUYU(PAYROLL_UY.jubilatorioTope, 0)}. Para FONASA, no: el Decreto 2/008, artículo 4, dice que no se consideran los topes, así que el 5 % va sobre todo el sueldo. Los ejemplos de esta página quedan por debajo.`,
   },
 ]
 

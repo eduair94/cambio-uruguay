@@ -53,8 +53,10 @@
         advertencia, amonestación y una multa de hasta
         <strong>{{ SEASONAL_MAX_FINE_TEXT }}</strong
         ><template v-if="finePesos">, unos $ {{ finePesos }} al valor de hoy</template>, que puede
-        llegar al doble si reincidís. Tienen que ser proporcionales y graduales, y la clausura o la
-        prohibición de operar sólo las decide un juez.
+        llegar al doble si reincidís. Tienen que ser proporcionales y graduales, y la clausura
+        definitiva o la prohibición de operar las decide un juez. El Ministerio sí puede ordenar una
+        clausura preventiva, que tiene que comunicarle al juez dentro de las 72 horas (Ley 19.253,
+        art. 37).
       </p>
       <p>
         El valor de la unidad cambia todos los días:

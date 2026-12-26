@@ -1,8 +1,10 @@
 import {
   CAR_MARKET_INDEX_MIN,
   carMarketSlugValid,
+  normalizeCarsQuery,
   type CarMarketResponse,
 } from '../../../../utils/cars'
+import { carModelPickKeys, relatedCarModels } from '../../../../utils/carModelPage'
 import type { PublicCarMarketSnapshot } from '../../../../utils/carsPublic'
 import { CarCatalogModel } from '../../../models/CarCatalog'
 import {
@@ -14,6 +16,15 @@ import {
   loadCarOpportunities,
   publicCarRow,
 } from '../../../utils/cars'
+import { carModelIndexRow, loadCarModelsIndex } from '../../../utils/carModels'
+import { searchCars } from '../../../utils/carsSearch'
+import { withFacebookCovers } from '../../../utils/facebookCovers'
+
+/** Los avisos que se ven en la página; los demás están en el directorio, en el mismo orden. */
+const LISTINGS_SHOWN = 12
+
+const listingsOf = (rows: Array<Record<string, unknown>>) =>
+  withFacebookCovers(rows.map(publicCarRow), { link: 'permalink', photo: 'picture' })
 
 export default defineEventHandler(async event => {
   const slug = String(getRouterParam(event, 'slug') || '')
@@ -33,18 +44,26 @@ export default defineEventHandler(async event => {
     })
   }
   if (!market) throw createError({ statusCode: 404, statusMessage: 'Model not found' })
-  const [listings, opportunities, modelInfo, care] = await Promise.all([
-    CarCatalogModel.find({
-      marketSlug: slug,
-      lastSeen: { $gte: new Date(Date.now() - freshDays * 86_400_000).toISOString() },
-    })
+  const now = new Date()
+  const wanted = carModelPickKeys(market.offer)
+  const [listings, picks, related, opportunities, modelInfo, care] = await Promise.all([
+    searchCars(normalizeCarsQuery({ brand: market.brandSlug, model: slug }), now, freshDays)
+      .then(({ rows }) => listingsOf(rows.slice(0, LISTINGS_SHOWN)))
+      .catch(() => []),
+    // Entre dos corridas del job un aviso destacado puede salir del catálogo: su lugar queda vacío.
+    CarCatalogModel.find({ key: { $in: wanted.map(pick => pick.key) } })
       .select(carListingProjection)
-      .sort({ year: -1, priceUsd: 1, key: 1 })
-      .limit(48)
       .maxTimeMS(5_000)
       .lean()
-      .then(rows => rows.map(row => publicCarRow(row as Record<string, unknown>)))
+      .then(rows => listingsOf(rows as Array<Record<string, unknown>>))
+      .then(cars =>
+        wanted.flatMap(({ kind, key }) => {
+          const car = cars.find(row => row.key === key)
+          return car ? [{ kind, car }] : []
+        })
+      )
       .catch(() => []),
+    loadCarModelsIndex().then(({ models }) => relatedCarModels(models, carModelIndexRow(market))),
     loadCarOpportunities()
       .then(
         snapshot =>
@@ -58,6 +77,8 @@ export default defineEventHandler(async event => {
   const response: CarMarketResponse = {
     market,
     listings,
+    picks,
+    related,
     opportunities,
     indexable: market.listings >= CAR_MARKET_INDEX_MIN,
     modelInfo,

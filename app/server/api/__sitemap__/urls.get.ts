@@ -6,6 +6,7 @@ import {
   hasExtraLocales,
 } from '../../../utils/locales'
 import { intentsFor, isCurrencyIntent } from '../../../utils/casaIntents'
+import { CAR_MARKET_INDEX_MIN } from '../../../utils/cars'
 import { casaTypePaths } from '../../../utils/casasDirectory'
 import { comparativaFamilySlugs, comparativaPaths } from '../../../utils/comparativas'
 import { cardGuideSlugs, entityPageSlugs } from '../../../utils/entityPageSlugs'
@@ -665,12 +666,12 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
     await disconnectDbAfterPrerender()
   }
 
-  // --- Used-car model pages: only models with enough live adverts to publish a range ---------
+  // --- Used-car model pages: the same floor the page uses for its own `robots` ---------------
   // Spanish only (the body is Uruguayan asking prices); single adverts are noindex and omitted.
   try {
     await connectDb()
     const doc = await CarCatalogMetaModel.findOne({ key: 'uy-cars' }).select({ meta: 1 }).lean()
-    const models = (doc?.meta?.models ?? []).filter(model => model.listings >= 30)
+    const models = (doc?.meta?.models ?? []).filter(model => model.listings >= CAR_MARKET_INDEX_MIN)
     models.forEach(model => {
       urls.push({
         loc: `/autos-usados-uruguay/precios/${model.slug}`,

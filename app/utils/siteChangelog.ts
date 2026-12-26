@@ -47,6 +47,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-26',
     kind: 'mejora',
+    title: 'Cada modelo de auto usado, con lo que hay en venta',
+    body: 'La página de cada modelo abre con cuántos avisos hay, el más barato, el de menos kilómetros y el más nuevo, sigue con los autos en venta y las versiones, y lleva al directorio ya filtrado. Y una portada nueva junta todos los modelos por marca, con buscador.',
+    to: '/autos-usados-uruguay/precios',
+  },
+  {
+    date: '2026-12-26',
+    kind: 'mejora',
     title: 'En cuántos días se vende o se alquila',
     body: 'Autos, motos, computadoras, alquileres, viviendas y los demás directorios tienen su propia página de lo que ya se vendió, con los mismos filtros y la misma ficha, cuánto pedía y cuántos días estuvo publicado.',
     to: '/avisos-vendidos-uruguay',

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   EMPLOYER_CESS,
@@ -116,11 +118,24 @@ describe('el costo de un año', () => {
   })
 })
 
+describe('el tope del aporte patronal', () => {
+  it('la página dice que el jubilatorio tiene tope y FONASA no, con sus normas', () => {
+    const page = readFileSync(
+      join(__dirname, '..', '..', 'pages', 'cuanto-cuesta-un-empleado-uruguay.vue'),
+      'utf8'
+    ).replace(/\s+/g, ' ')
+    expect(page).not.toContain('no lo afirmamos ni lo descartamos')
+    expect(page).toContain('de FONASA no tiene tope (Decreto 2/008, artículo 4)')
+    const urls = EMPLOYER_COST_SOURCES.map(source => source.url)
+    expect(urls).toContain('https://www.impo.com.uy/bases/leyes/16713-1995/14')
+    expect(urls).toContain('https://www.impo.com.uy/bases/leyes/20130-2023/28')
+  })
+})
+
 describe('lo que la página no afirma', () => {
   /**
-   * El módulo no modela el tope de cotización y la página lo dice. Los ejemplos tienen que quedar
-   * por debajo del tope que el sitio SÍ tiene verificado (para el aporte personal), porque arriba
-   * de él la cuenta pasaría a depender de algo que no verificamos.
+   * El módulo no modela el tope del jubilatorio patronal y la página lo dice: los ejemplos tienen
+   * que quedar por debajo.
    */
   it('los ejemplos quedan por debajo del tope de cotización verificado', () => {
     expect(EMPLOYER_COST_EXAMPLES.length).toBeGreaterThanOrEqual(3)
