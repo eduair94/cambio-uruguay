@@ -15,7 +15,8 @@
       variant="text"
       color="link"
       size="small"
-      class="cu-btn-flush"
+      block
+      class="lender-reqs__toggle"
       :append-icon="open ? 'mdi-chevron-up' : 'mdi-chevron-down'"
       :aria-expanded="open"
       :aria-controls="listId"
@@ -50,5 +51,21 @@ const hidden = computed(() => props.requirements.length - props.visible)
   color: rgba(var(--v-theme-on-surface), 0.78);
   font-size: var(--cu-font-meta);
   line-height: 1.4;
+}
+/* La caja de un desplegable (DESIGN.md, Buttons → Box): a lo ancho, siempre a la vista y con la
+   flecha al final, así tocarla no le cambia ni el lugar ni el ancho. */
+.lender-reqs > .lender-reqs__toggle {
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-content: stretch;
+  height: auto;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 1px solid var(--cu-panel-stroke);
+  background: var(--cu-panel-fill);
+}
+.lender-reqs__toggle :deep(.v-btn__content) {
+  justify-content: start;
+  text-align: start;
+  white-space: normal;
 }
 </style>
