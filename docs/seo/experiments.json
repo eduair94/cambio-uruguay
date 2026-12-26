@@ -6115,6 +6115,18 @@
         "auto uruguayos retornados"
       ],
       "hypothesis": "Pagina nueva. Contesta con los avisos propios que modelos conservan mas el precio a tres anios y cuales ademas se van rapido, cuanto se pide por deportivos, descapotables y 4x4, y hasta cuanto pagar afuera un auto traido con el regimen de retornados. DataForSEO mide 140 busquedas por mes de autos deportivos uruguay y 10 de cada consulta de reventa o retorno: los resultados son directorios y foros, ninguno con el dato medido. Exito a 28 dias: indexada, con impresiones propias en reventa y retornados y en la cola de deportivos."
+    },
+    {
+      "id": "guia-autos-que-no-pagan-patente",
+      "shippedOn": "2026-12-26",
+      "routes": ["/guias/autos-que-no-pagan-patente-uruguay"],
+      "queries": [
+        "autos que no pagan patente uruguay",
+        "desde que año no se paga patente en uruguay",
+        "autos antiguos patente uruguay",
+        "convertir auto a electrico uruguay"
+      ],
+      "hypothesis": "Guia nueva, nacida de una pregunta de r/AutosUy (que auto no cuesta tenerlo). El sitio explicaba como pagar la patente y cuanto paga un electrico, y en ningun lado que un modelo 1975 o anterior tiene patente cero, que el corte es fijo y no de cincuenta anios, ni que la tabla no mira el motor. Las respuestas que hoy circulan son foros. Exito a 28 dias: indexada y con impresiones propias en esas consultas, sin que /guias/pagar-patente-sucive-uruguay pierda porcion."
     }
   ]
 }
