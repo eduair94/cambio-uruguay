@@ -46,14 +46,7 @@
       <VBtn variant="text" @click="emit('list')">{{ t('list') }}</VBtn>
     </VAlert>
     <ClientOnly>
-      <div
-        v-if="drawn"
-        ref="frame"
-        class="sale-map__frame"
-        tabindex="-1"
-        :aria-label="t('map')"
-        @keydown.esc="closeDetail()"
-      >
+      <MapFrame v-if="drawn" ref="frame" :label="t('map')" @keydown.esc="closeDetail()">
         <LocationsMap
           ref="map"
           :branches="branches"
@@ -151,47 +144,36 @@
               @close="closeDetail()"
               @retry="retryDetail()"
             />
-            <div v-else class="sale-map__rail" data-testid="sale-map-rail">
-              <header class="sale-map__rail-head">
-                <h3 aria-live="polite">
-                  {{ t('mapRailCount', { n: number(visibleIds.length) }, visibleIds.length) }}
-                </h3>
-                <p>{{ t('mapRailHint') }}</p>
-              </header>
-              <div
-                ref="railBody"
-                class="sale-map__rail-body"
-                tabindex="0"
-                :aria-label="t('mapRailTitle')"
-              >
-                <p v-if="!visibleIds.length && !pending" class="sale-map__rail-empty">
-                  {{ t('mapRailEmpty') }}
-                </p>
-                <ul v-else class="sale-map__rail-grid cu-list-reset">
-                  <li
-                    v-for="item in railItems"
-                    :key="item.id"
-                    :class="{ 'sale-map__rail-item--pointed': pinPointed === item.id }"
-                    @mouseenter="cardPointed = item.id"
-                    @mouseleave="cardPointed = null"
-                    @focusin="cardPointed = item.id"
-                    @focusout="cardPointed = null"
-                  >
-                    <PropertySalesListingCard
-                      v-if="item.card"
-                      :property="item.card"
-                      :area-basis="query.areaBasis"
-                      :rent="query.rent"
-                      layout="tile"
-                    />
-                    <LoadingState
-                      v-else
-                      variant="skeleton"
-                      type="image, article"
-                      :label="t('detailsLoading')"
-                    />
-                  </li>
-                </ul>
+            <MapResultsRail
+              v-else
+              ref="railList"
+              :title="t('mapRailCount', { n: number(visibleIds.length) }, visibleIds.length)"
+              :hint="t('mapRailHint')"
+              :label="t('mapRailTitle')"
+              :items="railItems"
+              :pointed="pinPointed"
+              testid="sale-map-rail"
+              @point="cardPointed = $event"
+            >
+              <template v-if="!visibleIds.length && !pending" #empty>{{
+                t('mapRailEmpty')
+              }}</template>
+              <template #item="{ item }">
+                <PropertySalesListingCard
+                  v-if="item.card"
+                  :property="item.card"
+                  :area-basis="query.areaBasis"
+                  :rent="query.rent"
+                  layout="tile"
+                />
+                <LoadingState
+                  v-else
+                  variant="skeleton"
+                  type="image, article"
+                  :label="t('detailsLoading')"
+                />
+              </template>
+              <template #after>
                 <VAlert v-if="railError" type="error" variant="tonal">
                   {{ t('mapRailError') }}
                   <VBtn variant="text" @click="loadCards()">{{ t('retry') }}</VBtn>
@@ -205,11 +187,11 @@
                   @click="railLimit += SALE_MAP_CARDS_MAX"
                   >{{ t('mapRailMore') }}</VBtn
                 >
-              </div>
-            </div>
+              </template>
+            </MapResultsRail>
           </template>
         </LocationsMap>
-      </div>
+      </MapFrame>
       <LoadingState
         v-else-if="pending"
         variant="block"
@@ -414,23 +396,21 @@ function selectMapZone(id: string) {
 }
 
 // --- La cámara y «Buscar en esta zona» ----------------------------------------------------------
-const map = ref<{
-  focusMarker: (id: string) => boolean
-  revealMarker: (
-    id: string,
-    padding: { top: number; right: number; bottom: number; left: number }
-  ) => void
-  getView: () => MapView | null
-  exitFullscreen: () => void
-  frameElement: () => HTMLElement | null
-} | null>(null)
-const frame = ref<HTMLElement | null>(null)
+const {
+  map,
+  frame,
+  fullscreen,
+  selected,
+  select,
+  reveal: revealSelected,
+  close: closeDetail,
+} = useMapSelection({ onClose: forgetDetail })
 const view = shallowRef<MapView | null>(null)
 function onView(next: MapView) {
   view.value = next
   // Otra parte del mapa: la lista empieza de nuevo, desde arriba.
   railLimit.value = SALE_MAP_CARDS_MAX
-  railBody.value?.scrollTo({ top: 0 })
+  railList.value?.toTop()
 }
 const offersSearch = computed(() => saleMapOffersSearch(view.value, area.value, capped.value))
 function searchHere() {
@@ -442,7 +422,6 @@ function clearArea() {
 }
 
 // --- Pantalla completa: la barra ---------------------------------------------------------------
-const fullscreen = ref(false)
 function onFullscreen(value: boolean) {
   fullscreen.value = value
   emit('fullscreen', value)
@@ -470,7 +449,6 @@ function removeChip(key: string) {
 }
 
 // --- El aviso elegido --------------------------------------------------------------------------
-const selected = ref<string | null>(null)
 const selectedPoint = computed(
   () => result.value?.points.find(point => point.key === selected.value) ?? null
 )
@@ -481,17 +459,10 @@ let detailRequest: AbortController | null = null
 // Los puntos son livianos: el aviso entero se pide recién cuando alguien lo abre.
 async function selectPoint(key: string, force = false) {
   if (!force && selected.value === key && (detailPending.value || detail.value)) return
-  // Embebido, el mapa queda a la vista sobre la hoja (teléfono) o entero en la ventana. A pantalla
-  // completa ya es toda la ventana, y la página de abajo no se mueve.
-  if (!fullscreen.value)
-    frame.value?.scrollIntoView({
-      block: smAndDown.value ? 'start' : 'nearest',
-      behavior: 'instant',
-    })
   detailRequest?.abort()
   const request = new AbortController()
   detailRequest = request
-  selected.value = key
+  select(key)
   detail.value = null
   detailError.value = false
   detailPending.value = true
@@ -514,56 +485,13 @@ async function selectPoint(key: string, force = false) {
 function retryDetail() {
   if (selected.value) void selectPoint(selected.value, true)
 }
-/** El punto elegido queda a la vista en lo que el panel deja libre del mapa. */
-function revealSelected() {
-  const key = selected.value
-  const frameElement = map.value?.frameElement() ?? frame.value
-  const box = frameElement?.getBoundingClientRect()
-  if (!key || !box) return
-  // A pantalla completa la barra tapa lo de arriba: el punto también tiene que librarla.
-  const bar = frameElement?.querySelector('.map-bar')?.getBoundingClientRect()
-  const top = bar ? bar.bottom - box.top + 28 : 28
-  const panel = frameElement
-    ?.querySelector('.map-detail:not(.map-detail--docked)')
-    ?.getBoundingClientRect()
-  // Lugar para el punto entero y no sólo su centro: una píldora de precio mide unos 80 px.
-  if (!panel) map.value?.revealMarker(key, { top, right: 48, bottom: 28, left: 66 })
-  else if (smAndDown.value) {
-    if (panel.top - box.top < top + 52) return
-    map.value?.revealMarker(key, {
-      top,
-      right: 48,
-      bottom: Math.max(28, box.bottom - panel.top + 28),
-      left: 66,
-    })
-  } else {
-    map.value?.revealMarker(key, {
-      top,
-      right: Math.max(48, box.right - panel.left + 48),
-      bottom: 28,
-      left: 66,
-    })
-  }
-}
-async function closeDetail(restoreFocus = true) {
-  const key = selected.value
+function forgetDetail() {
   detailRequest?.abort()
   detailRequest = null
-  selected.value = null
   detail.value = null
   detailError.value = false
   detailPending.value = false
-  if (restoreFocus && key) {
-    await nextTick()
-    if (!map.value?.focusMarker(key)) frame.value?.focus({ preventScroll: true })
-  }
 }
-// En el teléfono el aviso es una hoja sobre el mapa: Atrás la cierra (y el foco vuelve al punto)
-// en vez de dejar la vista del mapa. En escritorio es un panel al costado: no se apila.
-useOverlayHistory(() => selected.value !== null, {
-  close: reason => void closeDetail(reason === 'back'),
-  enabled: smAndDown,
-})
 // Otra búsqueda: el aviso abierto era de la anterior. Y un punto que ya no está no queda elegido.
 watch(
   () => JSON.stringify(searchParams.value),
@@ -576,31 +504,10 @@ watch(result, current => {
 watch(error, failed => {
   if (failed) void closeDetail(false)
 })
-// La hoja del teléfono no sigue a quien baja a la cobertura o al pie. A pantalla completa el mapa
-// es toda la ventana, esté donde esté su marco en la página.
-let frameVisibility: IntersectionObserver | null = null
-watch(frame, element => {
-  frameVisibility?.disconnect()
-  frameVisibility = null
-  if (!element || typeof IntersectionObserver === 'undefined') return
-  frameVisibility = new IntersectionObserver(([entry]) => {
-    if (!entry?.isIntersecting && !fullscreen.value) void closeDetail(false)
-  })
-  frameVisibility.observe(element)
-})
-// Esc a pantalla completa: primero cierra el aviso, y recién el siguiente sale de la pantalla
-// completa. Ahí el mapa vive en <body>, así que la tecla no pasa por el marco de la página. Va en
-// captura: el mapa escucha la misma tecla en window y mira `defaultPrevented`.
-function onEscape(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || !fullscreen.value || !selected.value) return
-  if (document.querySelector('.v-dialog.v-overlay--active, .v-menu.v-overlay--active')) return
-  event.preventDefault()
-  void closeDetail()
-}
 
 // --- La lista al costado (pantalla completa, escritorio) ----------------------------------------
 const rail = computed(() => fullscreen.value && width.value >= RAIL_MIN_WIDTH)
-const railBody = ref<HTMLElement | null>(null)
+const railList = ref<{ toTop: () => void } | null>(null)
 const railLimit = ref(SALE_MAP_CARDS_MAX)
 const railError = ref(false)
 /** Lo que se señala desde la lista (resalta el punto) y desde el mapa (resalta la tarjeta). */
@@ -665,13 +572,10 @@ watch(railIds, () => {
   cardsTimer = setTimeout(() => void loadCards(), 200)
 })
 
-onMounted(() => window.addEventListener('keydown', onEscape, true))
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onEscape, true)
   clearTimeout(cardsTimer)
   cardsRequest?.abort()
   detailRequest?.abort()
-  frameVisibility?.disconnect()
   // La página pasó a la lista con el mapa a pantalla completa: sus filtros vuelven a la columna.
   if (fullscreen.value) emit('fullscreen', false)
 })
@@ -702,29 +606,6 @@ onBeforeUnmount(() => {
   font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), 0.73);
 }
-.sale-map__frame {
-  position: relative;
-  height: max(400px, 68vh);
-  height: max(400px, 68dvh);
-  overflow: hidden;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
-  /* Debajo de la barra fija de la página (64 del encabezado + la barra de vistas, que en el
-     teléfono mide 55): con 100 px el tope del marco, su zoom y el borde del panel quedaban debajo
-     de ella. En el teléfono, justo: cada píxel de mapa sobre la hoja del aviso cuenta. */
-  scroll-margin-top: 124px;
-  scroll-margin-bottom: 16px;
-}
-.sale-map__frame:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
-}
-@media (min-width: 960px) {
-  .sale-map__frame {
-    height: min(max(400px, 68dvh), calc(100dvh - 156px));
-    scroll-margin-top: 140px;
-  }
-}
 .sale-map__progress {
   position: absolute;
   inset: 0 0 auto;
@@ -746,62 +627,6 @@ onBeforeUnmount(() => {
 .sale-map__search-here--beside {
   left: calc((100% - 372px) / 2);
 }
-.sale-map__rail {
-  display: flex;
-  min-height: 0;
-  height: 100%;
-  flex-direction: column;
-}
-.sale-map__rail-head {
-  flex-shrink: 0;
-  padding: 16px 16px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.sale-map__rail-head h3 {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.35;
-}
-.sale-map__rail-head p {
-  margin: 4px 0 0;
-  font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.sale-map__rail-body {
-  display: grid;
-  flex: 1;
-  align-content: start;
-  gap: 16px;
-  min-height: 0;
-  padding: 16px;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-}
-.sale-map__rail-body:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: -2px;
-}
-.sale-map__rail-empty {
-  margin: 24px 0;
-  text-align: center;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.sale-map__rail-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: 12px;
-}
-.sale-map__rail-grid > li {
-  /* Una grilla de una celda: la tarjeta llena la fila, y dos vecinas terminan a la misma altura. */
-  display: grid;
-  min-width: 0;
-  border-radius: 12px;
-}
-/* El punto bajo el cursor en el mapa: su tarjeta se marca, para encontrarla en la lista. */
-.sale-map__rail-item--pointed {
-  box-shadow: 0 0 0 2px rgb(var(--v-theme-primary));
-}
-
 .sale-map__zones {
   margin-top: 24px;
 }

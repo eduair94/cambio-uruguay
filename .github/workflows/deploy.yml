@@ -552,6 +552,8 @@ jobs:
               - 'classes/loantiers/conditions.ts'
               # productosVidaParity.test.ts compara claves, orden, label y mlQueries[0] con app/utils/productosVidaCatalog.ts
               - 'classes/productosvida/registry.ts'
+              # residenciales.test.ts compara las claves de los servicios con app/utils/residenciales.ts
+              - 'classes/residenciales/services.ts'
               # La taxonomía de piezas (carPartsTaxonomyParity.test.ts).
               - 'classes/repuestos/pieces.ts'
               # emprendimientos.test.ts compara rubros, departamentos y la lectura de handles con app/utils/emprendimientos.ts

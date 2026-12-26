@@ -1,7 +1,9 @@
 # Residenciales para adultos mayores
 
-`/residenciales-para-adultos-mayores-uruguay` y doce páginas de zona. Publicado el 26/12/2026. Por qué se
-hizo así: `docs/superpowers/specs/2026-12-25-residenciales-design.md`.
+`/residenciales-para-adultos-mayores-uruguay` (lista y mapa), doce páginas de zona y una página por
+residencial (`…/residencial/<slug>`). Publicado el 26/12/2026. Por qué se hizo así:
+`docs/superpowers/specs/2026-12-25-residenciales-design.md` (las listas) y
+`2026-12-26-residenciales-fichas-design.md` (fichas, fotos, opiniones y mapa).
 
 ## De dónde sale
 
@@ -36,15 +38,62 @@ que `GET /api/residenciales` filtra y pagina.
   396 de 412 direcciones lo tienen. Si el servicio no contesta, la ficha sale sin barrio.
 - No se publican directores técnicos, correos ni nada de los residentes. Ocho filas del registro no traen
   nombre o traen a quien hizo el trámite: salen con el nombre entre paréntesis, si lo hay, o como «Residencial sin nombre comercial».
-- No visitamos ninguno ni lo recomendamos. Tampoco van reseñas ni puntajes de Google.
+- No visitamos ninguno ni lo recomendamos. El puntaje que se muestra es el de Google Maps, nombrado como suyo.
 
 `--dry-run` lee sin escribir; `--json=<archivo>` guarda el documento. pm2 corre el job al registrarlo.
 
+## Lo que se averigua de cada uno
+
+No sale de las listas y vive aparte, en la privada `residencialprofiles` (un documento por ficha,
+`classes/residenciales/profiles.ts`), que se guarda apenas contesta cada fuente: una corrida cortada no
+vuelve a pagar nada. Si algo de esto falla, o Google o el geocodificador no contestan, las listas se publican
+igual con lo que ya se sabía y el job sale con 1.
+
+| Qué | De dónde | Cada cuánto |
+| --- | --- | --- |
+| Ficha de Google Maps: punto, puntaje, cantidad de opiniones, sitio, si cerró | proxy de Google del sitio (`places.ts`). Entra si coinciden el teléfono, o el nombre y la puerta | 30 días; si no estaba, 180 |
+| Punto de los que no están en Google | geocodificador, con la regla de sucursales del BCU, y adentro del departamento | 180 días |
+| Sitio web: servicios, redes y fotos | HTTP directo, `robots.txt` respetado, hasta unas pocas páginas (`website.ts`) | 30 días |
+
+Leído el 26/12/2026: 367 en Google (314 con puntaje, 15 cerrados), 658 con punto, 151 con sitio web, 123
+con servicios y 64 con fotos.
+
+- **`reviewed.json` es lo que miró una persona o un agente, y manda.** `places`: el `placeId` correcto,
+  `null` si no estaba y `false` si Google devuelve otro lugar (Residencial Olimpo: las listas lo ponen en
+  Canelones y Google en la calle Canelones). `sites`: sitios propios que Google no conoce.
+- **`photos` es la lista completa de fotos que se pueden publicar.** Se miraron una por una: la mitad de
+  las de estos sitios son modelos de un banco de imágenes o la cara de un residente. Una foto nueva NO se
+  publica sola. Para sumarla: ver `site.photos` del perfil, mirar cada una, dejar sólo las de la casa sin
+  residentes reconocibles y agregar la URL (la mejor primero). Se enlazan con «Foto: <sitio>», nunca se
+  copian; si el sitio la borra, deja de salir. Tampoco van las de una red con varias casas.
+- **Un servicio se publica con la frase del sitio que lo dice**, entre comillas y con la fecha. No cuentan una
+  negación, una pregunta frecuente, una necesidad («requieren atención médica»), lo que dijo un familiar ni una
+  frase con el nombre de una persona. Las 645 frases del 26/12/2026 se leyeron una por una: las que ninguna regla
+  distingue están en `notServices` de `reviewed.json`, y en `notTheirs` los sitios de una red o de una mutualista,
+  que hablan de otra cosa. Las reglas por servicio están en `services.ts`.
+- **Las opiniones y las fotos de Google se piden en vivo** al tocar el botón de la ficha
+  (`/api/residenciales/google/<slug>`) y no se guardan: las condiciones de Places no lo permiten. De las
+  fotos, sólo las que subió el propio negocio. Cada pedido se cobra: hay tope por visitante, por minuto y
+  por día.
+- **La dirección de una ficha no cambia** aunque una lista nueva escriba distinto el nombre o la puerta: el id se
+  hereda si es la misma casa (`keepIds`, la regla que une las listas) y, con él, la página, lo revisado y lo pagado.
+  Entre la edición de enero y la de junio de 2026 les pasó a cuatro.
+
+## La ficha y el mapa
+
+- Se indexa la ficha que dice algo más que un renglón de la planilla (`residencialIndexable`): tiene
+  dirección, no figura cerrada y está en una lista más avanzada que el registro, o tiene sitio web. Son 365
+  de 757; las demás van `noindex, follow` y fuera del sitemap.
+- El JSON-LD no lleva el puntaje: es de Google, no nuestro.
+- El mapa (`?vista=mapa`) trae de una vez todos los de la búsqueda que tienen punto
+  (`/api/residenciales/mapa`). Comparte con el de ventas `useMapSelection`, `MapFrame` y `MapResultsRail`.
+- `RESIDENCIALES_PREVIEW_FILE=<json>` en `nuxt dev` dibuja las páginas sin base: `{ document, sites }`.
+
 ## Pedidos de baja
 
-Llegan por `/contacto`. El id de la ficha va a `RESIDENCIAL_OPT_OUT` (`classes/residenciales/build.ts`) y
-sale en la corrida siguiente al deploy. El id sale del nombre y la dirección: si la lista oficial los cambia,
-hay que anotar el nuevo.
+Llegan por `/contacto`. El nombre, el departamento, la dirección y los teléfonos de la ficha van a
+`RESIDENCIAL_OPT_OUT` (`classes/residenciales/build.ts`) y sale en la corrida siguiente al deploy. Se reconoce con
+la regla que une las listas, así que sigue afuera aunque una edición nueva lo escriba distinto. Para sacar sólo las fotos, se quitan de `photos` en `reviewed.json`.
 
 ## Las zonas
 

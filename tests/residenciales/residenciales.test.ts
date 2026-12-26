@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { lookUpBarrios } from "../../classes/residenciales/barrio";
-import { buildEntries, listsAreThin } from "../../classes/residenciales/build";
+import { buildEntries, keepIds, listsAreThin } from "../../classes/residenciales/build";
 import { mergeLists } from "../../classes/residenciales/merge";
 import { licensedRows, type PdfCell } from "../../classes/residenciales/pdf";
 import { editionMonth, licensedPdfs, midesRows, openDataRows, type OfficialLists } from "../../classes/residenciales/sources";
 import { addressKey, phonesOf, placeOf, tidyAddress, tidyName } from "../../classes/residenciales/text";
-import type { ListedHome } from "../../classes/residenciales/types";
+import type { ListedHome, ResidencialEntry } from "../../classes/residenciales/types";
 
 /** Las filas son de las listas publicadas el 26/12/2026. */
 const home = (name: string, address: string | null, over: Partial<ListedHome> = {}): ListedHome => ({
@@ -252,7 +252,36 @@ describe("el barrio de cada dirección", () => {
 
   it("con el geocodificador caído no anota nada, y la próxima corrida vuelve a preguntar", async () => {
     const addresses = Array.from({ length: 60 }, (_, index) => `Calle ${index}`);
-    const { barrios } = await lookUpBarrios(addresses, [], "2026-12-26", async () => null);
+    const { barrios, answered } = await lookUpBarrios(addresses, [], "2026-12-26", async () => null, async () => false);
     expect(barrios).toEqual([]);
+    expect(answered).toBe(false);
   });
+});
+
+describe("una edición nueva escribe distinto a la misma casa", () => {
+  const home = (id: string, name: string, address: string, phones: string[] = []): ResidencialEntry => ({
+    id, name, address, phones, status: "habilitado", department: "Lavalleja", locality: "Minas", area: null,
+    places: null, registeredIn: null, socialCertificate: false, lastLicensed: null,
+  });
+  const ids = (entries: ResidencialEntry[], before: ResidencialEntry[]) => keepIds(entries, before).map(entry => entry.id);
+
+  it("conserva el identificador, y con él su página", () => {
+    expect(ids([home("nuevo", "Residencial Cristal", "Ituzaingó 434")], [home("viejo", "Cristal", "Ituzaingó 436")])).toEqual(["viejo"]);
+  });
+  it("otra casa no hereda el de una que se fue, ni el de una que sigue", () => {
+    expect(ids([home("nuevo", "Los Pinos", "Rodó 12")], [home("viejo", "Cristal", "Ituzaingó 436")])).toEqual(["nuevo"]);
+    const stays = home("viejo", "Cristal", "Ituzaingó 436");
+    expect(ids([stays, home("nuevo", "Residencial Cristal", "Ituzaingó 434")], [stays])).toEqual(["viejo", "nuevo"]);
+  });
+  it("si dos podrían ser la misma, ninguna lo hereda", () => {
+    const two = [home("x", "Residencial Cristal", "Ituzaingó 434"), home("y", "Cristal Minas", "Ituzaingó 436")];
+    expect(ids(two, [home("viejo", "Cristal", "Ituzaingó 436")])).toEqual(["x", "y"]);
+  });
+});
+
+it("quien pidió la baja sigue afuera aunque la lista nueva lo escriba distinto", () => {
+  const now = [home("Residencial Talabi", "Bilbao 1570"), home("Residencial Los Aromos", "Copacabana 6813")];
+  const left = [{ name: "Los Aromos", department: now[1].department, locality: now[1].locality, area: null, address: "Copacabana 6815", phones: [] }];
+  expect(buildEntries(lists({ now }), []).map(entry => entry.name)).toEqual(["Residencial Los Aromos", "Residencial Talabi"]);
+  expect(buildEntries(lists({ now }), [], left).map(entry => entry.name)).toEqual(["Residencial Talabi"]);
 });

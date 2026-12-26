@@ -82,10 +82,16 @@ export function matchHomes(a: Draft, b: Draft): Match {
   return street || (unnumbered && (phone || town)) ? "same" : null;
 }
 
-const draftOf = (home: ListedHome): Draft => ({
+export const draftOf = (home: ListedHome): Draft => ({
   name: home.name, department: home.department, ...placeOf(home.locality, home.department), address: tidyAddress(home.address), phones: home.phones,
   places: home.places, registeredIn: null, socialCertificate: false, lastLicensed: null, licensed: false,
   key: nameKey(home.name), spot: addressKey(home.address),
+});
+
+export type Listed = Pick<ResidencialEntry, "name" | "department" | "locality" | "area" | "address" | "phones">;
+/** Una ficha ya armada, de vuelta como la fila que la originó, para cruzarla con `matchHomes`. */
+export const listedOf = ({ name, department, locality, area, address, phones }: Listed): ListedHome => ({
+  name, department, address, phones, locality: area && department !== "Montevideo" ? area : locality, places: null, year: null,
 });
 
 /** ¿Hay en la lista vigente algo que se le parezca aunque no alcance para decir que es el mismo? */

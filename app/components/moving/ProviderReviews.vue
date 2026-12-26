@@ -26,22 +26,7 @@
               checkedDate(results[reference.key]!.checkedAt!)
             }}</time>
           </p>
-          <div class="google-attribution" translate="no">
-            <img
-              class="google-mark-light"
-              src="/brand/google-maps-dark-gray.svg"
-              width="98"
-              height="18"
-              alt="Google Maps"
-            />
-            <img
-              class="google-mark-dark"
-              src="/brand/google-maps-white.svg"
-              width="98"
-              height="18"
-              alt="Google Maps"
-            />
-          </div>
+          <GoogleMapsMark class="google-attribution" />
           <div v-if="results[reference.key]!.attributions.length" class="review-note">
             <template
               v-for="(attribution, index) in results[reference.key]!.attributions"
@@ -246,18 +231,6 @@ function checkedDate(value: string) {
 }
 .google-attribution {
   margin: 10px 10px 5px;
-}
-.google-mark-light {
-  display: block;
-}
-.google-mark-dark {
-  display: none;
-}
-html[data-theme='dark'] .google-mark-light {
-  display: none;
-}
-html[data-theme='dark'] .google-mark-dark {
-  display: block;
 }
 .review-links {
   display: flex;

@@ -6450,6 +6450,7 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'inmobiliarias-uruguay/[key]': 'housing',
   // Un departamento, una ciudad o un barrio con búsquedas propias (RESIDENCIAL_ZONES).
   'residenciales-para-adultos-mayores-uruguay/[zona]': 'housing',
+  'residenciales-para-adultos-mayores-uruguay/residencial/[slug]': 'housing',
   'blog/[slug]': 'news',
   // Una nota por noticia, guardada como dato y publicada por API (docs/app/ACTUALIDAD.md).
   'actualidad/[slug]': 'news',
