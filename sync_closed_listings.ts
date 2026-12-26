@@ -13,6 +13,7 @@ import { appConnection, appDbConfigured } from "./classes/appdb";
 import { countClosed } from "./classes/closedlistings/build";
 import { answeredAsUsual, pruneChecks } from "./classes/closedlistings/confirm";
 import { readFacebookClosed, readPortalClosed } from "./classes/closedlistings/sources";
+import { keepConfirmedRentals } from "./classes/rentals/closed";
 import { dropToldElsewhere, saveClosedMeta, savePart } from "./classes/closedlistings/store";
 
 async function main(): Promise<void> {
@@ -30,13 +31,14 @@ async function main(): Promise<void> {
   const portals = await readPortalClosed(now, !dryRun);
   const rest = portals.rows.filter(row => !told.has(row.id));
   results.push(await savePart("portales", rest, { dryRun }));
+  const copies = dryRun ? 0 : await keepConfirmedRentals(portals.rentals, now);
   const silent = Object.keys(portals.checked).filter(portal => !answeredAsUsual(portals.checked[portal]!));
   if (!dryRun) {
     await pruneChecks(now);
     await saveClosedMeta(now, Object.keys(portals.checked).filter(portal => !silent.includes(portal)));
   }
   if (silent.length) console.warn(`[closed-listings] ${silent.join(", ")}: no contesta como siempre`);
-  console.log("[closed-listings]", JSON.stringify({ dryRun, results, checked: portals.checked, pending: portals.pending, counts: countClosed([...facebook.rows, ...rest]), ms: Date.now() - now.getTime() }));
+  console.log("[closed-listings]", JSON.stringify({ dryRun, results, checked: portals.checked, pending: portals.pending, copies, counts: countClosed([...facebook.rows, ...rest]), ms: Date.now() - now.getTime() }));
   const thin = results.filter(result => result.thin);
   if (thin.length) {
     console.error(`[closed-listings] ${thin.map(result => result.part).join(", ")}: menos de la mitad de lo publicado, no se tocó`);

@@ -13,7 +13,9 @@
 //      proves it. Capped, so it never stalls the photo coverage;
 //   5. never-read items, the small directories first (tier), newest first;
 //   6. a re-read, oldest first, once a month: the seller may have changed the photos.
-// A failed read waits 1, 3 and 7 days, then a month; a sold item is never read again, and one Facebook
+//   7. a sold item nobody read before it was sold, once, for the photos and the text its page still has:
+//      the sold pages show them. A few per run, in place of the last of the lanes above.
+// A failed read waits 1, 3 and 7 days, then a month; no other sold item is read again, and one Facebook
 // says is no longer available is read once more a week later, in case it was only under review.
 import { effectiveState } from "./state";
 import type { FbItemPhotoDocument, ListedItem } from "./types";
@@ -23,6 +25,10 @@ export const FB_PHOTOS_REREAD_DAYS = 30;
 export const FB_PHOTOS_REQUEST_DAYS = 7;
 /** Photos of an item no directory publishes any more are kept this long, then deleted. */
 export const FB_PHOTOS_KEEP_UNLISTED_DAYS = 14;
+/** Those of an item that is not on offer: the sold pages show it for 60 days (classes/closedlistings). */
+export const FB_PHOTOS_KEEP_CLOSED_DAYS = 75;
+/** Sold items without photos opened per run, once each: the page of a sold advert still shows them. */
+export const FB_PHOTOS_SOLD_MAX = 8;
 /** A watched item is read again after this many hours. */
 export const FB_PHOTOS_WATCH_HOURS = 24;
 /** A reserved or paused item is read again after this many days… */
@@ -54,7 +60,7 @@ export function retryDelayDays(failures: number): number {
 // `state`/`stateSince`/`photos` are optional: documents read before the state was recorded lack the
 // first two, and only the prune looks at the photos.
 export type QueueDoc = Pick<FbItemPhotoDocument, "id" | "readAt" | "found" | "gone" | "nextTryAt" | "requestedAt"> &
-  Partial<Pick<FbItemPhotoDocument, "state" | "stateSince" | "photos" | "failures">>;
+  Partial<Pick<FbItemPhotoDocument, "state" | "stateSince" | "photos" | "failures" | "soldReadAt">>;
 
 const days = (now: Date, iso: string | null | undefined): number => (iso ? (now.getTime() - Date.parse(iso)) / 86_400_000 : Infinity);
 
@@ -96,6 +102,10 @@ function dueOf(doc: QueueDoc | undefined, now: Date): Due {
   if (!doc.found) return "retry";
   return days(now, doc.readAt) >= FB_PHOTOS_REREAD_DAYS ? "reread" : null;
 }
+
+/** Sold, still in the window of the sold pages, without photos and not yet opened for them. */
+const wantsSoldPhotos = (doc: QueueDoc, now: Date): boolean =>
+  effectiveState(doc) === "sold" && !doc.photos?.length && !doc.soldReadAt && days(now, doc.stateSince) < FB_PHOTOS_KEEP_CLOSED_DAYS - FB_PHOTOS_KEEP_UNLISTED_DAYS && !(doc.nextTryAt && Date.parse(doc.nextTryAt) > now.getTime());
 
 /** Never read first, then the oldest read. */
 const byReadAt = (a: { readAt: string | null }, b: { readAt: string | null }): number => (a.readAt ?? "").localeCompare(b.readAt ?? "");
@@ -162,7 +172,12 @@ export function selectTargets(
   confirm.sort(byReadAt);
   fresh.sort((a, b) => a.tier - b.tier || b.firstSeen.localeCompare(a.firstSeen) || a.id.localeCompare(b.id));
   rereads.sort(byReadAt);
-  return [
+  const sold = [...docs.values()]
+    .filter(doc => wantsSoldPhotos(doc, now))
+    .sort((a, b) => b.stateSince!.localeCompare(a.stateSince!))
+    .slice(0, Math.min(FB_PHOTOS_SOLD_MAX, Math.floor(max / 2)))
+    .map(doc => doc.id);
+  const planned = [
     ...watchedDue.map(entry => entry.id),
     ...requested.map(entry => entry.id),
     ...unavailable.map(entry => entry.id),
@@ -170,7 +185,8 @@ export function selectTargets(
     ...unseen.slice(0, FB_PHOTOS_RECHECK_MAX).map(entry => entry.item.id),
     ...fresh.map(item => item.id),
     ...rereads.map(entry => entry.id),
-  ].slice(0, Math.max(0, max));
+  ].slice(0, Math.max(0, max - sold.length));
+  return [...planned, ...sold];
 }
 
 /** One pending contact every this many reads. */
@@ -210,7 +226,7 @@ export function spreadPending(
  * - `dropPhotos`: a sold, reserved, paused or removed item, or a watched one. Its record stays for good (it
  *   is what keeps a directory from publishing it again, and what a watcher's notice is built on);
  *   only its photos go, and only while it still has some.
- * For an unavailable item the 14 days count from the day it changed, which is when it left the
+ * For an unavailable item the days are {@link FB_PHOTOS_KEEP_CLOSED_DAYS}, counted from the day it changed, which is when it left the
  * lists: counting from the last read, its 3-day re-reads would keep the photos the whole window.
  */
 export function pruneTargets(
@@ -227,7 +243,7 @@ export function pruneTargets(
     if (listed.has(doc.id)) continue;
     if (days(now, doc.requestedAt) < FB_PHOTOS_KEEP_UNLISTED_DAYS) continue;
     const live = effectiveState(doc) === "live";
-    if (days(now, live ? doc.readAt : (doc.stateSince ?? doc.readAt)) < FB_PHOTOS_KEEP_UNLISTED_DAYS) continue;
+    if (live ? days(now, doc.readAt) < FB_PHOTOS_KEEP_UNLISTED_DAYS : days(now, doc.stateSince ?? doc.readAt) < FB_PHOTOS_KEEP_CLOSED_DAYS) continue;
     if (live && !watched.has(doc.id)) deleteDoc.push(doc.id);
     else if (doc.photos?.length) dropPhotos.push(doc.id);
   }

@@ -10,12 +10,13 @@
 // budget is small (FB_PHOTOS_MAX per run, every 15 minutes) and the queue goes by usefulness
 // (queue.ts): an item someone follows (daily), what a visitor opened in the last week, a reserved
 // or paused item (every 3 days for its first 30), a listed item the harvest stopped seeing, then the
-// small directories, then the rest; a re-read a month later. A sold item is never read again.
+// small directories, then the rest; a re-read a month later. A sold item is read at most once more, for
+// the photos the sold pages show.
 //
 // Each read records the item's state (live, sold, reserved, paused, removed). When it changes, the rows of
 // that item in the directories that keep their rows are marked (or unmarked) at once, so a sold item
 // leaves the directory within minutes instead of at the next harvest. A record that is not live is
-// kept for good, and a followed one while it is followed; 14 days after it leaves the lists only its
+// kept for good, and a followed one while it is followed; 75 days after it leaves the lists only its
 // photos are deleted. A live item no directory publishes any more is deleted whole 14 days after it leaves.
 //
 // The copy to the bucket runs while the next page loads (it never touches Facebook), and a run that
@@ -109,7 +110,8 @@ async function main(): Promise<void> {
   const store = async (id: string, item: FacebookItem, gone: boolean): Promise<void> => {
     const previous = docs.get(id);
     let stored = null;
-    if (item.found && !gone && item.photos.length) {
+    // The page of a sold advert still shows its photos: copied once, for the sold pages.
+    if (item.found && item.photos.length && (!gone || !previous?.photos.length)) {
       if (dryRun || !bucket) {
         sample.push({ id, photos: item.photos.length, condition: item.conditionLabel, description: (item.description ?? "").slice(0, 80) });
       } else {
@@ -134,7 +136,7 @@ async function main(): Promise<void> {
     const update = readUpdate(
       item,
       stored ?? (item.found && !gone && !item.photos.length ? [] : null),
-      { failures: previous?.failures ?? 0 },
+      { failures: previous?.failures ?? 0, sold: previous?.state === "sold" },
       now,
     );
     if (update.found === false) summary.failed++;

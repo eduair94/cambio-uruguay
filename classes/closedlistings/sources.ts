@@ -19,7 +19,7 @@ const chunks = <T>(rows: readonly T[]): T[][] => Array.from({ length: Math.ceil(
 /** Where each directory keeps its Facebook rows, under which name, and what the card needs of them. */
 const VEHICLE = { _id: 0, key: 1, firstSeen: 1, lastSeen: 1, "listing.title": 1, "listing.price": 1, "listing.currency": 1, "listing.year": 1, "listing.km": 1, "listing.department": 1, "listing.neighborhood": 1 };
 const ROW = { _id: 0, url: 1, title: 1, price: 1, currency: 1, location: 1, department: 1, firstSeen: 1, lastSeen: 1 };
-export const RENTAL_FIELDS = { _id: 0, advertId: 1, source: 1, outcome: 1, title: 1, price: 1, currency: 1, neighborhood: 1, department: 1, bedrooms: 1, area: 1, propertyType: 1, firstSeen: 1, lastSeen: 1 };
+export const RENTAL_FIELDS = { _id: 0, advertId: 1, propertyKey: 1, source: 1, outcome: 1, title: 1, price: 1, currency: 1, neighborhood: 1, department: 1, bedrooms: 1, area: 1, propertyType: 1, firstSeen: 1, lastSeen: 1 };
 const FACEBOOK_SOURCES: ReadonlyArray<{ rubro: ClosedRubro; collection: string; field: string; names: (id: string) => string[]; projection: Row }> = [
   { rubro: "autos", collection: "carlistings", field: "key", names: id => [`fb-${id}`], projection: VEHICLE },
   { rubro: "motos", collection: "motolistings", field: "key", names: id => [`fb-${id}`], projection: VEHICLE },
@@ -158,11 +158,17 @@ async function readSaleRows(ids: readonly string[]): Promise<ClosedListing[]> {
   return listings;
 }
 
+/** A rental told as closed, and the property of the directory that held it. */
+export interface ClosedRental {
+  advertId: string;
+  propertyKey: string;
+}
+
 /**
  * The portals' half. With `confirm` the adverts we stopped seeing are put to their portals first; only
  * the ones a portal says are down are published.
  */
-export async function readPortalClosed(now: Date, confirm: boolean): Promise<{ rows: ClosedListing[]; checked: Record<string, CheckResult>; pending: number }> {
+export async function readPortalClosed(now: Date, confirm: boolean): Promise<{ rows: ClosedListing[]; rentals: ClosedRental[]; checked: Record<string, CheckResult>; pending: number }> {
   const [autos, motos, rentals, sales, checks] = await Promise.all([
     readVehicles("autos", "carlistings", now), readVehicles("motos", "motolistings", now), readRentals(now), readUnseenSales(now), readChecks(),
   ]);
@@ -171,11 +177,15 @@ export async function readPortalClosed(now: Date, confirm: boolean): Promise<{ r
   const queue = takeTurns(due(sales), due(gone));
   const checked = confirm ? await confirmClosed(queue, checks, await readLive(now)) : {};
   const down = (id: string, lastSeen: string): boolean => checkOf(checks, checkId(id) ?? "", lastSeen)?.answer === "down";
+  const told = rentals.flatMap(row => {
+    const listing = rentalClosed(row, down(String(row.advertId), String(row.lastSeen)));
+    return listing ? [{ listing, advertId: String(row.advertId), propertyKey: String(row.propertyKey ?? "") }] : [];
+  });
   const rows = [
     ...autos, ...motos,
-    ...rentals.flatMap(row => rentalClosed(row, down(String(row.advertId), String(row.lastSeen))) ?? []),
+    ...told.map(rental => rental.listing),
     ...await readSaleRows(sales.filter(row => down(row.id, row.lastSeen)).map(row => row.id)),
   ];
   const answered = Object.values(checked).reduce((sum, result) => sum + result.asked - result.refused, 0);
-  return { rows, checked, pending: queue.length - answered };
+  return { rows, rentals: told.map(({ advertId, propertyKey }) => ({ advertId, propertyKey })), checked, pending: queue.length - answered };
 }

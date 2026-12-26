@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { closedRentalRow } from "../../classes/rentals/closed";
+import type { RentalOffer, RentalProperty } from "../../classes/rentals/types";
+
+const offer = (over: Partial<RentalOffer>): RentalOffer => ({
+  source: "facebook", listingId: "facebook:1", url: "https://www.facebook.com/marketplace/item/1/", title: "Apartamento en Cordón", price: 25_000, currency: "UYU", priceUyu: 25_000,
+  commonExpenses: null, commonExpensesCurrency: null, sellerName: "Ana Pérez", sellerType: "desconocido", image: "https://scontent.fbcdn.net/a.jpg", publishedAt: "2026-12-01", petsAllowed: null,
+  guarantees: ["anda"], parkingSpaces: null, furnished: null, firstSeen: "2026-12-02", lastSeen: "2026-12-20",
+  details: { description: "Luminoso, a estrenar", images: ["https://scontent.fbcdn.net/b.jpg"], builtArea: 45, totalArea: null, landArea: null, terraceArea: null, amenities: ["Balcón"], guaranteeText: "" },
+  identity: { version: 1, propertyType: "apartamento", department: "Montevideo", neighborhood: "Cordón", address: "", street: "", streetNumber: "", latitude: null, longitude: null, bedrooms: 1, bathrooms: 1, area: 45 },
+  publicContact: { version: 1, name: "Ana Pérez", channels: [{ kind: "phone", value: "099123456", sourceUrl: "https://x.uy/1", observedAt: "2026-12-20" }] },
+  ...over,
+});
+const property = (offers: RentalOffer[]) => ({
+  key: "montevideo-cordon-apartamento-1", title: "Apartamento en Cordón", propertyType: "apartamento", department: "Montevideo", neighborhood: "Cordón", address: "", addressKey: "secret-key",
+  latitude: -34.9, longitude: -56.18, bedrooms: 1, bathrooms: 1, area: 45, parkingSpaces: null, furnished: null, petsAllowed: null, guarantees: ["anda"], priceUyu: 25_000, price: 25_000, currency: "UYU",
+  offers, sources: ["facebook"], freshAt: "2026-12-01", firstSeen: "2026-12-02", lastSeen: "2026-12-20", officialZone: { zone: "cordon" },
+}) as unknown as RentalProperty;
+
+describe("the copy of a rental that is no longer on offer", () => {
+  const portal = offer({ source: "infocasas", listingId: "infocasas:9", sellerName: "Inmobiliaria Sur", sellerType: "inmobiliaria", price: 27_000, priceUyu: 27_000 });
+  const row = closedRentalRow(property([offer({}), portal]), item => item.source === "facebook") as any;
+
+  it("keeps the advert whole: photos, description, price, guarantees and place", () => {
+    expect(row).toMatchObject({ key: "montevideo-cordon-apartamento-1", price: 25_000, bedrooms: 1, neighborhood: "Cordón", latitude: -34.9, guarantees: ["anda"], officialZone: { zone: "cordon" }, advertIds: ["facebook:1"] });
+    expect(row.offers).toHaveLength(1);
+    expect(row.offers[0].details).toMatchObject({ description: "Luminoso, a estrenar", images: ["https://scontent.fbcdn.net/b.jpg"], amenities: ["Balcón"] });
+    expect(row.sources).toEqual(["facebook"]);
+  });
+
+  it("leaves out a private person's name and phone and what only the dedupe uses", () => {
+    expect(JSON.stringify(row)).not.toMatch(/Ana Pérez|099123456|secret-key|"identity"/);
+    const agency = closedRentalRow(property([portal]), () => true) as any;
+    expect(agency.offers[0].sellerName).toBe("Inmobiliaria Sur");
+  });
+
+  it("is nothing for a property that keeps all its adverts", () => {
+    expect(closedRentalRow(property([portal]), item => item.source === "facebook")).toBeNull();
+  });
+});

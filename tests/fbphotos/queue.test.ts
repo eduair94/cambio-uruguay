@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FB_PHOTOS_CONFIRM_MAX, FB_PHOTOS_RECHECK_MAX, ReadBreaker, SessionProof, controlItems, listedLooksWhole, pausedUntil, pruneTargets, retryDelayDays, selectTargets, spreadPending, type QueueDoc } from "../../classes/fbphotos/queue";
+import { FB_PHOTOS_CONFIRM_MAX, FB_PHOTOS_RECHECK_MAX, FB_PHOTOS_SOLD_MAX, ReadBreaker, SessionProof, controlItems, listedLooksWhole, pausedUntil, pruneTargets, retryDelayDays, selectTargets, spreadPending, type QueueDoc } from "../../classes/fbphotos/queue";
 import type { ListedItem } from "../../classes/fbphotos/types";
 
 const now = new Date("2026-12-07T12:00:00.000Z");
@@ -62,8 +62,22 @@ describe("selectTargets, the lanes of unavailable, watched and unseen items", ()
     ]);
     expect(selectTargets(listed(row("1"), row("2")), docs, now, 10, new Set(["2"]))).toEqual(["2", "1"]);
   });
-  it("never reads a sold item again, not even a watched one", () => {
-    const docs = new Map([["1", read("1", 40, { gone: true, state: "sold", stateSince: ago(40) })]]);
+  it("opens a sold item without photos once, newest sale first, after the rest of the run", () => {
+    const sold = (id: string, extra: Partial<QueueDoc> = {}) => doc(id, { gone: true, state: "sold", stateSince: ago(3), photos: [], ...extra });
+    const docs = new Map(
+      [
+        sold("old", { stateSince: ago(9) }), sold("new"), sold("done", { soldReadAt: ago(1) }), sold("expired", { stateSince: ago(65) }),
+        sold("waiting", { nextTryAt: ago(-1) }), sold("copied", { photos: [{ name: "fb/1/a.jpg", fileId: "f", width: 1, height: 1, bytes: 1 }] }),
+      ].map(row => [row.id, row]),
+    );
+    const items = listed({ id: "live", tier: 1, firstSeen: "2026-12-01", lastSeen: "" });
+    expect(selectTargets(items, docs, now, 10)).toEqual(["live", "new", "old"]);
+    expect(selectTargets(items, docs, now, 2)).toEqual(["live", "new"]);
+    const many = new Map(Array.from({ length: 30 }, (_, index) => sold(`s${index}`)).map(row => [row.id, row]));
+    expect(selectTargets(items, many, now, 40)).toHaveLength(1 + FB_PHOTOS_SOLD_MAX);
+  });
+  it("never reads again a sold item already opened, not even a watched one", () => {
+    const docs = new Map([["1", read("1", 40, { gone: true, state: "sold", stateSince: ago(40), soldReadAt: ago(40) })]]);
     expect(selectTargets(listed(row("1")), docs, now, 10, new Set(["1"]))).toEqual([]);
   });
   it("re-reads a reserved item every 3 days for 30 days since it changed, listed or not", () => {
@@ -102,8 +116,13 @@ describe("pruneTargets", () => {
   });
   const photos = [{ name: "fb/1/a.jpg", fileId: "f", width: 1, height: 1, bytes: 1 }];
   it("keeps the record of an unlisted sold item and drops only its photos", () => {
-    const result = pruneTargets([doc("1", { readAt: ago(20), found: true, gone: true, state: "sold", stateSince: ago(20), photos })], listed(), now, 10);
+    const result = pruneTargets([doc("1", { readAt: ago(20), found: true, gone: true, state: "sold", stateSince: ago(80), photos })], listed(), now, 10);
     expect(result).toEqual({ deleteDoc: [], dropPhotos: ["1"] });
+  });
+  it("keeps the photos of a closed item while the sold pages show it", () => {
+    for (const state of ["sold", "reserved", "paused"] as const) {
+      expect(pruneTargets([doc("1", { readAt: ago(70), found: true, gone: true, state, stateSince: ago(70), photos })], listed(), now, 10)).toEqual({ deleteDoc: [], dropPhotos: [] });
+    }
   });
   it("deletes an unlisted live item whole", () => {
     expect(pruneTargets([doc("1", { readAt: ago(20), found: true, state: "live", photos })], listed(), now, 10)).toEqual({ deleteDoc: ["1"], dropPhotos: [] });
