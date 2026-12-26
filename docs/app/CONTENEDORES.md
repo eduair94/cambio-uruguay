@@ -35,14 +35,21 @@ los tests y el e2e.
 - **Una venta y un alquiler mensual nunca se comparan**: ni en una banda, ni en una cifra, ni en el
   orden por precio (primero las ventas).
 - **La casa con terreno va aparte**: no entra en el precio típico ni en el orden por m². El filtro
-  «Terreno» la separa.
+  «Terreno» tiene tres respuestas: con, sin y «No lo dice», que es la mayoría. «Llave en mano», «flete»
+  o «entrega inmediata» no prueban que el terreno no esté incluido.
+- **Una casa que el aviso ubica en un lugar sin nombrar el terreno** («En San Luis», «a 3 cuadras de
+  playa», una ficha con más de 200 m²) queda `sited`: se muestra, la vista rápida avisa que hay que
+  preguntarlo, y no cuenta para el precio típico ni para el precio por m². En la muestra del 26/12/2026
+  eran 13 de 42 y subían la mediana de US$ 16.990 a 23.450.
+- Lo que el título da por vendido, alquilado o reservado no se publica.
+- Dos avisos con el mismo título y precio son una copia, salvo que se sepa que son de dos vendedores.
 - **La moneda de Marketplace no se cree**: Facebook dice pesos por defecto. Un monto imposible en pesos
   y normal en dólares se lee en dólares y queda marcado (`currencyInferred`), fuera de las cifras.
 - Una cifra sale con la muestra mínima de `MIN_SUMMARY_SAMPLE`. Sin muestra no hay cifra.
 - La superficie que el aviso no dice se estima por las cajas (20 pies ≈ 15 m²) y se imprime con «≈».
 - La lista de una empresa es «Desde», dice «+ IVA» cuando la empresa lo dice, y enlaza a su página.
-- Sin teléfonos ni nombres de particulares en las filas públicas: el número escrito en un título se
-  guarda en `advertcontacts` antes de limpiarlo (`docs/app/PRODUCT_LEADS.md`).
+- Sin teléfonos ni nombres de particulares en las filas públicas (`publicSeller`, también en Mercado
+  Libre): el número escrito en un título se guarda en `advertcontacts` antes de limpiarlo (`docs/app/PRODUCT_LEADS.md`).
 - Una corrida con menos del 40 % de lo vigente no escribe y sale con 1.
 - Los avisos de Facebook vendidos o reservados salen por `unavailable` (`docs/app/FB_FOTOS.md`).
 

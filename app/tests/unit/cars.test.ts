@@ -137,6 +137,13 @@ describe('carsMatch / carsSort', () => {
     })
     expect((match.title as { $regex: string }).$regex).toContain('[aáàä]')
   })
+  it('finds both names of a make that Mercado Libre lists twice', () => {
+    for (const brand of ['byd', 'byd-auto'])
+      expect(carsMatch(normalizeCarsQuery({ brand }), NOW, 4).brandSlug).toEqual({
+        $in: ['byd', 'byd-auto'],
+      })
+    expect(carsMatch(normalizeCarsQuery({ brand: 'fiat' }), NOW, 4).brandSlug).toBe('fiat')
+  })
   it('escapes regex metacharacters in the text search', () => {
     const match = carsMatch(normalizeCarsQuery({ q: 'a.*(' }), NOW, 4)
     expect((match.title as { $regex: string }).$regex).toBe('[aáàä]\\.\\*\\(')

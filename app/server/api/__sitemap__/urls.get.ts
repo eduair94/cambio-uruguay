@@ -6,7 +6,9 @@ import {
   hasExtraLocales,
 } from '../../../utils/locales'
 import { intentsFor, isCurrencyIntent } from '../../../utils/casaIntents'
-import { CAR_MARKET_INDEX_MIN } from '../../../utils/cars'
+import { carBrandIndexable, carBrandPath, carBrandSummary } from '../../../utils/carBrandPage'
+import { carModelsIndexed } from '../../../utils/carModelPage'
+import { carMarketPath } from '../../../utils/cars'
 import { casaTypePaths } from '../../../utils/casasDirectory'
 import { comparativaFamilySlugs, comparativaPaths } from '../../../utils/comparativas'
 import { cardGuideSlugs, entityPageSlugs } from '../../../utils/entityPageSlugs'
@@ -40,7 +42,6 @@ import {
 import { toolSlugs } from '../../../utils/tools'
 import { videoTopicSlugs } from '../../../utils/videoTopics'
 import { isEquiparCategorySlug } from '../../../utils/equiparCategoryPages'
-import { CarCatalogMetaModel } from '../../models/CarCatalogMeta'
 import { CarPartMetaModel } from '../../models/CarPartMeta'
 import {
   carPartsBrandPath,
@@ -57,6 +58,7 @@ import {
 } from '../../../utils/residenciales'
 import { SEARCH_LANDINGS } from '../../../utils/searchLandings/all'
 import { carQuestionPath } from '../../../utils/carQuestions'
+import { loadCarModelsIndex } from '../../utils/carModels'
 import { loadCarQuestionIndex } from '../../utils/carQuestions'
 import { readResidenciales } from '../../utils/residenciales'
 import { isStoreDirectoryKey } from '../../../utils/storeDirectory'
@@ -666,20 +668,28 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
     await disconnectDbAfterPrerender()
   }
 
-  // --- Used-car model pages: the same floor the page uses for its own `robots` ---------------
+  // --- Used-car model and make pages: the same floors the pages use for their own `robots` ----
   // Spanish only (the body is Uruguayan asking prices); single adverts are noindex and omitted.
   try {
-    await connectDb()
-    const doc = await CarCatalogMetaModel.findOne({ key: 'uy-cars' }).select({ meta: 1 }).lean()
-    const models = (doc?.meta?.models ?? []).filter(model => model.listings >= CAR_MARKET_INDEX_MIN)
+    const index = await loadCarModelsIndex()
+    // The loader never throws: an empty index is a failed read, not a market without cars.
+    if (!index.models.length) throw new Error('no used-car models')
+    const models = carModelsIndexed(index.models)
     models.forEach(model => {
       urls.push({
-        loc: `/autos-usados-uruguay/precios/${model.slug}`,
+        loc: carMarketPath(model.slug),
         changefreq: 'daily',
         priority: 0.6,
+        images: model.photo
+          ? [{ loc: model.photo, title: `${model.brand} ${model.model} usado` }]
+          : undefined,
       })
     })
-    if (models.length) console.log(`- Used-car model pages: ${models.length} routes`)
+    const brands = index.brands.map(carBrandSummary).filter(carBrandIndexable)
+    brands.forEach(brand => {
+      urls.push({ loc: carBrandPath(brand.slug), changefreq: 'daily', priority: 0.7 })
+    })
+    console.log(`- Used-car pages: ${models.length} models, ${brands.length} makes`)
   } catch (carError) {
     complete = false
     console.warn('Failed to add used-car model pages to sitemap:', carError)

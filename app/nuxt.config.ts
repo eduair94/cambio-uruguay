@@ -65,7 +65,7 @@ const sentryDefaults = {
 // noindex in every language and expires within weeks; since every page answers in every locale,
 // ClaudeBot alone asked for 3.729 of them on 2026-11-06 (none the day before), a full SSR each,
 // and the site workers stalled. The Spanish advert stays crawlable (noindex, follow). The longer
-// Allow rules win over the Disallow: the translated model and budget pages stay open, and so do
+// Allow rules win over the Disallow: the translated model, make and budget pages stay open, and so do
 // the share cards (`/__og-image__/image/en/autos-usados-uruguay/og.png`), which the `*` also
 // reaches and which social crawlers read through the wildcard group.
 // Both robots groups list these: an explicit group does not inherit the wildcard group's rules.
@@ -149,6 +149,7 @@ const API_DISALLOW = ['/api/']
 const API_OPEN = ['/api/datos']
 const TRANSLATED_ADVERTS_ALLOW = [
   '/*/autos-usados-uruguay/precios/',
+  '/*/autos-usados-uruguay/marcas/',
   '/*/autos-usados-uruguay/hasta-',
   '/__og-image__/image/*autos-usados-uruguay/',
 ]

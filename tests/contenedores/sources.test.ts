@@ -81,7 +81,7 @@ describe("Mercado Libre", () => {
     });
     expect(run.listings.map((listing) => listing.listingId).sort()).toEqual(["ml:MLU1", "ml:MLU2"]);
     const { rows } = buildContenedores(run.listings, 40);
-    expect(rows.find((row) => row.listingId === "ml:MLU1")).toMatchObject({ sellerName: "Constructora", price: 16_000, m2: 30, bedrooms: 1, department: "Canelones", neighborhood: "Atlántida", op: "venta" });
+    expect(rows.find((row) => row.listingId === "ml:MLU1")).toMatchObject({ sellerName: "Mercado Libre", price: 16_000, m2: 30, bedrooms: 1, department: "Canelones", neighborhood: "Atlántida", op: "venta" });
     expect(rows.find((row) => row.listingId === "ml:MLU2")).toMatchObject({ op: "alquiler", kind: "modulo", priceUsd: 250 });
     expect(run.note).toContain("rubros ignorados");
   });

@@ -75,10 +75,12 @@ const WIDE: Record<string, readonly string[]> = {
   ],
   // Casas contenedor y contenedores (26/12/2026): la misma grilla para dos ámbitos.
   'pages/casas-contenedor-uruguay.vue': [
+    'components/contenedores/Page.vue',
     'components/contenedores/Directory.vue',
     'components/cars/SidebarLayout.vue',
   ],
   'pages/contenedores-uruguay.vue': [
+    'components/contenedores/Page.vue',
     'components/contenedores/Directory.vue',
     'components/cars/SidebarLayout.vue',
   ],

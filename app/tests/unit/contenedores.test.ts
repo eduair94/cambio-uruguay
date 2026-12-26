@@ -57,6 +57,7 @@ const row = (over: Partial<ContenedorListing> = {}): ContenedorListing => ({
   delivery: false,
   unfinished: false,
   land: null,
+  sited: false,
   ...over,
 })
 const box = (over: Partial<ContenedorListing> = {}) =>
@@ -156,7 +157,8 @@ describe('las dos páginas', () => {
 describe('filtros', () => {
   it('acepta varias opciones y lo que el aviso no dice no cumple ninguna', () => {
     expect(ids({ dormitorios: '0,2' })).toEqual(['st:1', 'ml:2'])
-    expect(ids({ departamento: 'Rocha,Canelones', op: 'venta', terreno: 'sin' })).toEqual([
+    expect(ids({ terreno: 'sin' })).toEqual([])
+    expect(ids({ departamento: 'Rocha,Canelones', op: 'venta', terreno: 'nodice' })).toEqual([
       'ml:1',
       'ml:2',
     ])
@@ -174,7 +176,14 @@ describe('filtros', () => {
     expect(ids({ orden: 'precio_desc' }).at(-1)).toBe('fb:1')
   })
 
+  it('el orden por m² no deja vacía una lista que no tiene ese precio', () => {
+    expect(contenedorNormalize({ op: 'alquiler', orden: 'm2' }).orden).toBe('precio_asc')
+    expect(contenedorNormalize({ terreno: 'con', orden: 'm2' }).orden).toBe('precio_asc')
+    expect(ids({ op: 'alquiler', orden: 'm2' })).toEqual(['fb:1'])
+  })
+
   it('el precio por m² sale sólo de ventas sin terreno', () => {
+    expect(contenedorUsdPerM2(row({ sited: true }))).toBeNull()
     expect(contenedorUsdPerM2(ROWS[0]!)).toBe(500)
     expect(contenedorUsdPerM2(ROWS[3]!)).toBeNull()
     expect(contenedorUsdPerM2(ROWS[4]!)).toBeNull()
@@ -193,6 +202,11 @@ describe('filtros', () => {
       )
   })
 
+  it('con el orden por m², alquilar sigue siendo una opción y su conteo es el que queda', () => {
+    const rent = list({ orden: 'm2' }).facets.op.find(facet => facet.value === 'alquiler')
+    expect(rent?.title).toBe(`${rent?.label} (${list({ orden: 'm2', op: 'alquiler' }).total})`)
+  })
+
   it('pagina de a veinticuatro sin repetir', () => {
     const many = Array.from({ length: 30 }, (_, at) => row({ listingId: `ml:${100 + at}` }))
     const page = (pagina: string) =>
@@ -204,7 +218,7 @@ describe('filtros', () => {
 
 describe('la dirección', () => {
   it('ida y vuelta, y basura fuera', () => {
-    const raw = { op: 'alquiler', tipo: 'casa', precioMaxUsd: '500', orden: 'm2', pagina: '2' }
+    const raw = { op: 'venta', tipo: 'casa', precioMaxUsd: '500', orden: 'm2', pagina: '2' }
     expect(contenedorParams(contenedorNormalize(raw))).toEqual(raw)
     expect(contenedorPristine(contenedorNormalize({ op: 'x', orden: 'y', utm_source: 'a' }))).toBe(
       true

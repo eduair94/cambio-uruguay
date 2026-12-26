@@ -1276,7 +1276,26 @@ y dejaba 48 avisos al final.
 - **La portada** lee esas mismas fotos por `/api/cars/modelos` (`app/server/utils/carModels.ts`).
 - Textos, título y preguntas: `app/utils/carModelPage.ts`. El título dice cuántos hay y desde cuánto; la
   versión anterior, con la mediana de un año, midió «empeoró» en el libro de cambios.
-- No hay página por marca ni por versión: 10 a 140 búsquedas por mes y pocos avisos cada una.
+- No hay página por versión: 10 a 140 búsquedas por mes y pocos avisos cada una.
+
+### Marcas, fotos y años (2026-12-26, segundo despliegue)
+
+La portada muestra las marcas con su logo y, de las diez con más avisos, cuatro modelos con foto.
+`/autos-usados-uruguay/marcas/<marca>` junta todos los modelos de una marca (`GET /api/cars/marcas/<marca>`,
+textos en `app/utils/carBrandPage.ts`), y la página del modelo abre con una tarjeta por año.
+
+- **La foto y los años los calcula el job** (`classes/autos/modelAvailability.ts` → `photo` y `byYear` del
+  snapshot; ausentes en los anteriores, y la página se dibuja igual). Es la foto de un aviso vigente de
+  Mercado Libre con cinco fotos o más, sin marcas ni riesgo; primero automotoras y el aviso más viejo, para
+  que no cambie cada hora. Nunca Facebook (vencen a los ~4 días) ni una que la visión rechazó.
+- **`byYear` suma todos los avisos** del modelo, así cierra con lo que muestra el directorio filtrado por
+  ese año; el «desde» sale sólo de los precios creíbles, y si ninguno lo es la tarjeta no lleva precio.
+- **Una marca se indexa** con dos modelos con página y 20 avisos (`carBrandIndexable`). Mercado Libre tiene
+  «BYD» y «BYD auto»: van juntas (`SAME_BRAND`).
+- **Los logos** están en `app/public/img/autos/marcas.svg` (Simple Icons, CC0). Sumar una marca es un
+  `<symbol>` ahí y su slug en `CAR_BRAND_MARKS`; sin logo lleva el ícono de auto.
+- **No hay página por modelo y año**: «suzuki swift 2015» se busca (110 por mes), pero serían unas 2.000
+  páginas con pocos avisos cada una. Contesta la tarjeta del año en la página del modelo.
 
 ## El asesor de compra y los repuestos (2026-09-24)
 

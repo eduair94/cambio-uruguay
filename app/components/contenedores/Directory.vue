@@ -177,7 +177,7 @@ const sortBy = (orden: string) =>
 /** Con ventas y alquileres en la misma lista, el orden necesita una explicación. */
 const sortNote = computed(() => {
   if (props.query.orden === 'm2')
-    return 'Precio por m² de lo que se vende sin terreno. Con «≈», la superficie es la de la caja: el aviso no la dice.'
+    return 'Precio por m² de lo que se vende, sin los avisos que incluyen o parecen incluir un terreno. Con «≈», la superficie es la de la caja: el aviso no la dice.'
   return props.payload.facets.op.length > 1 && !props.query.op && props.query.orden !== 'recientes'
     ? 'Primero lo que se vende y después lo que se alquila, que lleva el precio por mes.'
     : ''

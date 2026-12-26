@@ -46,6 +46,8 @@ export interface ContenedorListingRow extends EquiparListingRow, ContenedorFicha
   fromPrice: boolean;
   /** The seller prints the price "+ IVA": the amount shown does not include it. */
   plusVat: boolean;
+  /** A home for sale the advert places in a town or beach, without saying if the price includes the plot. */
+  sited: boolean;
 }
 
 /** Typical asking price of one slice, in dollars, with how many adverts it rests on. */

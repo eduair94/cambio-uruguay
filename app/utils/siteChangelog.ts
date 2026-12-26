@@ -46,6 +46,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-26',
+    kind: 'mejora',
+    title: 'Autos usados por marca, modelo y año, con foto',
+    body: 'Cada marca tiene su página con la foto de todos sus modelos, cuántos hay en venta y desde cuánto. Y en cada modelo elegís el año: cuántos avisos hay de cada uno, el más barato y la foto de uno de ellos.',
+    to: '/autos-usados-uruguay/precios',
+  },
+  {
+    date: '2026-12-26',
     kind: 'nuevo',
     title: 'Casas contenedor y contenedores, en venta y alquiler',
     body: 'Dos directorios con los avisos de Mercado Libre y Facebook y las listas de precios de empresas uruguayas. Muestran cuánto se pide por dormitorios y por tamaño, con filtros de superficie, uso, estado y departamento, las medidas de cada caja y qué dicen cuatro intendencias sobre instalar una casa.',

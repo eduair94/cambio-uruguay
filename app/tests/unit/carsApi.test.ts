@@ -30,7 +30,25 @@ const modelsLean = vi.fn().mockResolvedValue([
       brandSlug: 'byd',
       model: 'Dolphin',
       listings: 40,
-      offer: { fromUsd: 15_000, medianUsd: 18_000, body: 'hatchback' },
+      photo: 'https://http2.mlstatic.com/D_NQ_NP_2X_1-F.webp',
+      offer: {
+        fromUsd: 15_000,
+        medianUsd: 18_000,
+        body: 'hatchback',
+        yearFrom: 2023,
+        yearTo: 2026,
+      },
+    },
+  },
+  {
+    generatedAt: '2026-12-26T12:00:00.000Z',
+    snapshot: {
+      slug: 'byd-e2',
+      brand: 'BYD',
+      brandSlug: 'byd',
+      model: 'E2',
+      listings: 7,
+      offer: null,
     },
   },
 ])
@@ -87,6 +105,7 @@ const fichaHandler = (await import('../../server/api/cars/ficha/[key].get')).def
 const costsHandler = (await import('../../server/api/cars/costos/[key].get')).default
 const marketHandler = (await import('../../server/api/cars/market/[slug].get')).default
 const modelsHandler = (await import('../../server/api/cars/modelos.get')).default
+const brandHandler = (await import('../../server/api/cars/marcas/[marca].get')).default
 const opportunitiesHandler = (await import('../../server/api/car-opportunities.get')).default
 
 const row = {
@@ -583,9 +602,27 @@ describe('used-car APIs', () => {
           fromUsd: 15_000,
           medianUsd: 18_000,
           body: 'hatchback',
+          photo: 'https://http2.mlstatic.com/D_NQ_NP_2X_1-F.webp',
+          yearFrom: 2023,
+          yearTo: 2026,
         },
       ],
+      brands: [{ slug: 'byd', name: 'BYD', listings: 47, models: 2 }],
     })
+  })
+  it('answers a brand with every model that has a page and its first adverts, without private fields', async () => {
+    getRouterParam.mockReturnValue('byd')
+    findLean.mockResolvedValue([row])
+    countDocuments.mockResolvedValue(47)
+    const response = await brandHandler({} as never)
+    expect(response.brand).toEqual({ slug: 'byd', name: 'BYD', listings: 47, models: 2 })
+    // La portada lista los que se indexan; la marca, también los de cinco a nueve avisos.
+    expect(response.models.map(model => model.slug)).toEqual(['byd-dolphin', 'byd-e2'])
+    expect(response.listings.map(car => car.key)).toEqual(['ml-MLU700355317'])
+    expect(response.indexable).toBe(true)
+    expect(JSON.stringify(response)).not.toContain('SECRET')
+    getRouterParam.mockReturnValue('nadie')
+    await expect(brandHandler({} as never)).rejects.toMatchObject({ statusCode: 404 })
   })
   it('answers 503 for opportunities without a snapshot', async () => {
     await expect(opportunitiesHandler({} as never)).rejects.toMatchObject({ statusCode: 503 })

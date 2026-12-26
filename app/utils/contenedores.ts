@@ -97,6 +97,8 @@ export interface ContenedorListing {
   unfinished: boolean
   /** El precio incluye el terreno (true), dice que no (false) o no lo dice (null). */
   land: boolean | null
+  /** Casa en venta que el aviso ubica en un lugar sin decir si el precio incluye el terreno. */
+  sited: boolean
 }
 
 /** Los campos que viajan al navegador: nada de lo que el job guarda sólo para sí. */
@@ -138,6 +140,7 @@ export const CONTENEDOR_PROJECTION: Readonly<Record<keyof ContenedorListing | '_
     delivery: 1,
     unfinished: 1,
     land: 1,
+    sited: 1,
   })
 
 /** El precio pedido típico de un corte (tipo × operación × tamaño, dormitorios o estado), en dólares. */
@@ -230,7 +233,7 @@ const BEDROOM_LABEL = {
   '2': '2 dormitorios',
   '3': '3 o más',
 } as const
-const LAND_LABEL = { sin: 'Sólo la casa', con: 'Con terreno' } as const
+const LAND_LABEL = { con: 'Con terreno', sin: 'Sin terreno', nodice: 'No lo dice' } as const
 const SOURCE_LABEL: Readonly<Record<string, string>> = Object.freeze({
   mercadolibre: 'Mercado Libre',
   facebook: 'Facebook Marketplace',
@@ -327,24 +330,28 @@ export function contenedorNormalize(raw: Record<string, unknown>): ContenedorQue
   const [m2Min, m2Max] = orderedRange(positive(raw.m2Min), positive(raw.m2Max))
   const closed = (name: keyof typeof CONTENEDOR_TRACKED_VALUES) =>
     multiFilterOf(raw[name], CONTENEDOR_TRACKED_VALUES[name]!)
-  const orden = text(raw.orden, 16) as ContenedorSort
+  const op = closed('op')
+  const terreno = closed('terreno')
+  const asked = text(raw.orden, 16) as ContenedorSort
+  // Un alquiler y una casa con terreno no tienen precio por m²: ese orden dejaría la lista vacía.
+  const orden = asked === 'm2' && (op === 'alquiler' || terreno === 'con') ? '' : asked
   return {
     q: text(raw.q, 80),
-    op: closed('op'),
+    op,
     tipo: closed('tipo'),
     dormitorios: closed('dormitorios'),
     tamano: closed('tamano'),
     uso: closed('uso'),
     estado: closed('estado'),
     incluye: closed('incluye'),
-    terreno: closed('terreno'),
+    terreno,
     departamento: multiFilterLike(raw.departamento, PLACE),
     vende: closed('vende'),
     precioMinUsd,
     precioMaxUsd,
     m2Min,
     m2Max,
-    orden: CONTENEDOR_TRACKED_SORTS.includes(orden) ? orden : CONTENEDOR_DEFAULT_SORT,
+    orden: orden && CONTENEDOR_TRACKED_SORTS.includes(orden) ? orden : CONTENEDOR_DEFAULT_SORT,
     pagina: directoryPage(raw.pagina),
   }
 }
@@ -386,10 +393,10 @@ export function contenedorM2(
   return { value: (row.feet === 40 ? 30 : 15) * (row.modules ?? 1), approx: true }
 }
 
-/** Dólares por m²: sólo una venta sin terreno, que es lo único que se compara así. */
+/** Dólares por m²: sólo una venta cuyo precio no incluye, ni parece incluir, un terreno. */
 export function contenedorUsdPerM2(row: ContenedorListing): number | null {
   const size = contenedorM2(row)
-  return row.op === 'venta' && !row.land && size ? row.priceUsd / size.value : null
+  return row.op === 'venta' && !row.land && !row.sited && size ? row.priceUsd / size.value : null
 }
 
 export interface ContenedorPriceLine {
@@ -488,7 +495,7 @@ const VALUES: Readonly<Record<ContenedorListName, (row: ContenedorListing) => st
     uso: row => row.uses,
     estado: row => (row.state ? [row.state] : []),
     incluye: row => EXTRA_KEYS.filter(extra => EXTRAS[extra].has(row)),
-    terreno: row => [row.land ? 'con' : 'sin'],
+    terreno: row => [row.land == null ? 'nodice' : row.land ? 'con' : 'sin'],
     departamento: row => (row.department ? [row.department] : []),
     vende: row => [sellerOf(row)],
   })
@@ -572,7 +579,9 @@ function facetOf(
   query: ContenedorQuery,
   name: ContenedorListName
 ): ContenedorFacet[] {
-  const relaxed = name === 'incluye' ? query : { ...query, [name]: '' }
+  const relaxed = name === 'incluye' ? { ...query } : { ...query, [name]: '' }
+  // Elegir un alquiler o «con terreno» apaga el orden por m²: sus conteos no lo aplican.
+  if (name === 'op' || name === 'terreno') relaxed.orden = CONTENEDOR_DEFAULT_SORT
   const found = new Map<string, number>()
   for (const row of rows) {
     if (!contenedorMatches(row, relaxed)) continue
@@ -791,7 +800,7 @@ export function contenedorHomeAnswer(coverage: ContenedorCoverage | null): strin
   const prices = cuts.length
     ? cuts.map(row => `${row.label.toLowerCase()}, ${priced(row)}`).join('; ')
     : `el precio del medio es ${priced(total!)}`
-  return `Según los avisos y las listas de precios vigentes${readOn(coverage)}: ${prices}. Es la casa sin terreno; el flete con grúa, la base, las conexiones y el permiso suelen ir aparte.`
+  return `Según los avisos y las listas de precios vigentes${readOn(coverage)}: ${prices}. No cuentan los avisos que incluyen un terreno o que ubican la casa en uno; el flete con grúa, la base, las conexiones y el permiso suelen ir aparte.`
 }
 
 /** «¿Cuánto sale un contenedor de 20 pies?» y el de 40. */
