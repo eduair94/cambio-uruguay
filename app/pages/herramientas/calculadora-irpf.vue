@@ -96,6 +96,37 @@
         considera además <strong>deducciones</strong> (hijos, aportes, etc.) que generan un crédito
         y reducen lo que pagás, por lo que el resultado es una referencia.
       </p>
+      <h2 id="franjas" class="cu-block-title">Franjas de IRPF 2025 y 2026</h2>
+      <p>
+        Es la escala <strong>mensual</strong> de las rentas del trabajo, la que usa el empleador
+        para retenerte. Las tasas no cambiaron entre 2025 y 2026; cambió la BPC, y con ella los
+        pesos de cada franja.
+      </p>
+      <VTable density="comfortable" class="cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Tasa</th>
+            <th>Franja en BPC</th>
+            <th>2025 (BPC de {{ formatUYU(BPC_2025, 0) }})</th>
+            <th>2026 (BPC de {{ formatUYU(BPC_2026, 0) }})</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(bracket, i) in IRPF_MONTHLY_BRACKETS_2026" :key="bracket.fromBpc">
+            <td data-label="" class="font-weight-bold">{{ bracket.rate }}&nbsp;%</td>
+            <td data-label="Franja en BPC">{{ bpcRange(bracket) }}</td>
+            <td data-label="2025">{{ pesosRange(IRPF_MONTHLY_BRACKETS_2025[i]!) }}</td>
+            <td data-label="2026">{{ pesosRange(bracket) }}</td>
+          </tr>
+        </tbody>
+      </VTable>
+      <p class="mt-3">
+        Para la declaración anual se usan los mismos límites por doce. En
+        <NuxtLink :to="localePath('/declaracion-de-irpf-uruguay')">
+          quién tiene que declarar IRPF
+        </NuxtLink>
+        están los casos con número y las fechas.
+      </p>
       <VAlert type="info" variant="tonal" density="comfortable" class="mt-3">
         ¿Querés saber cuánto cobrás <strong>en mano</strong>? La
         <NuxtLink :to="localePath('/herramientas/calculadora-sueldo-liquido')">
@@ -108,8 +139,8 @@
     <template #disclaimer>
       Estimación de referencia sobre el nominal, sin deducciones. El cálculo oficial considera
       deducciones y topes que pueden reducir el impuesto. Valores 2026 con BPC de $&nbsp;6.864
-      (mínimo no imponible de 7 BPC = $&nbsp;48.048/mes). Consultá la DGI o tu contador para tu caso
-      concreto.
+      (mínimo no imponible de 7 BPC = {{ exemptUpTo }}/mes). Consultá la DGI o tu contador para tu
+      caso concreto.
     </template>
   </ToolShell>
 </template>
@@ -118,6 +149,13 @@
 import { computed, ref } from 'vue'
 import { irpfBracketsUyu, progressiveTax, URUGUAY } from '~/utils/calculators'
 import { formatNumber, formatUYU } from '~/utils/format'
+import {
+  BPC_2025,
+  BPC_2026,
+  IRPF_MONTHLY_BRACKETS_2025,
+  IRPF_MONTHLY_BRACKETS_2026,
+  type IrpfBracket,
+} from '~/utils/irpfCasos'
 
 const localePath = useLocalePath()
 const salary = ref<number | null>(80000)
@@ -127,6 +165,12 @@ const sources = [
   { label: 'DGI — IRPF (rentas del trabajo)', url: 'https://www.dgi.gub.uy' },
   { label: 'BPS — Escalas y valores IRPF 2026', url: 'https://www.bps.gub.uy' },
 ]
+
+const range = (from: string, to: string | null) => (to ? `${from} – ${to}` : `> ${from}`)
+const bpcRange = ({ fromBpc, toBpc }: IrpfBracket) =>
+  range(String(fromBpc), toBpc === null ? null : String(toBpc))
+const pesosRange = ({ from, to }: IrpfBracket) =>
+  range(formatUYU(from, 0), to === null ? null : formatUYU(to, 0))
 
 // La respuesta que busca casi todo el que llega: hasta dónde no se paga. Sale de la misma tabla
 // que la calculadora (la franja al 0 %), así que cambia sola cuando cambia la BPC.
@@ -143,6 +187,10 @@ const faq = [
   {
     q: '¿Cómo se calcula el IRPF en Uruguay?',
     a: 'Se aplica un esquema progresivo por franjas: cada tramo del ingreso mensual paga su propia tasa (de 0% a 36%). Solo la porción del sueldo que cae dentro de cada franja paga la tasa de ese tramo. Las franjas se definen en múltiplos de BPC.',
+  },
+  {
+    q: '¿Cuáles son las franjas de IRPF de 2025 y 2026?',
+    a: `Son ocho, del 0 % al 36 %, y las tasas son las mismas los dos años. En 2026 no se paga hasta ${formatUYU(IRPF_MONTHLY_BRACKETS_2026[0]!.to!, 0)} nominales por mes (7 BPC); en 2025 el límite era ${formatUYU(IRPF_MONTHLY_BRACKETS_2025[0]!.to!, 0)}. La tasa del 36 % empieza en 115 BPC: ${formatUYU(IRPF_MONTHLY_BRACKETS_2026.at(-1)!.from, 0)} en 2026.`,
   },
   {
     q: '¿Qué es la BPC?',

@@ -6063,6 +6063,13 @@
         "precio de autos usados por modelo"
       ],
       "hypothesis": "La direccion contestaba 404 y solo 40 modelos tenian un enlace desde el directorio. La portada junta todos los que se indexan, por marca, con cuantos hay y desde cuanto. Exito a 28 dias: la portada indexada y las paginas de modelo nuevas descubiertas."
+    },
+    {
+      "id": "calculadora-irpf-franjas-de-dos-anios",
+      "shippedOn": "2026-12-26",
+      "routes": ["/herramientas/calculadora-irpf"],
+      "queries": ["franjas irpf 2025", "franjas irpf 2026", "escala irpf 2026", "tabla irpf 2026"],
+      "hypothesis": "La calculadora aplicaba la escala pero no la mostraba en pesos por anio, y el sitio no figura en los primeros resultados de 'franjas irpf 2025' ni 2026 (DataForSEO, 26/12/2026). Ahora trae la tabla mensual con las ocho franjas de los dos anios en BPC y en pesos, calculada desde las mismas constantes que verifica el test contra la planilla de la DGI, y su pregunta frecuente. Exito a 28 dias: impresiones propias en esas consultas y mas porcion de clics de la ruta."
     }
   ]
 }
