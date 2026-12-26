@@ -110,7 +110,7 @@ todavía no tiene copia (`wantedCopies`), lo vendido primero.
 
 | Colección | Quién la escribe | De dónde |
 |---|---|---|
-| `rentalclosed` | `sync_rentals`, `sync_closed_listings` | la propiedad, antes de que se borre |
+| `rentalclosed` | `sync_rentals`, `sync_closed_listings` | la propiedad, antes de que se borre; un alquiler de Facebook que ya se había borrado se rearma de `rentaldepartures` y `rentalfacebookdetails` (`keepDepartedRentals`) |
 | `equiparclosed`, `movilidadclosed`, `cortacespedclosed`, `carpartclosed` | `sync_closed_listings` | la fila pública, que sigue guardada con `unavailable` |
 | `propertysaleclosed` | `sync_closed_listings` | el aviso crudo, por `publicSaleListing` al día que se lo vio |
 | `computerclosed` | `sync_computadoras` | el aviso crudo, con los vigentes al lado (moneda e iguales); sin oportunidad |

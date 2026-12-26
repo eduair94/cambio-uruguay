@@ -153,8 +153,8 @@
             </p>
             <p class="mb-0">
               Lleva un timbre profesional de
-              <strong>$&nbsp;{{ DGI_TIMBRE_UYU }}</strong
-              >, el valor que la tabla de la DGI fija hasta el 31 de diciembre de 2026.
+              <strong>$&nbsp;{{ DGI_TIMBRE_2027_UYU }}</strong> desde el 1.º de enero de 2027. Hasta
+              el 31 de diciembre de 2026 son $&nbsp;{{ DGI_TIMBRE_UYU }}.
             </p>
           </VCard>
         </VCol>
@@ -175,8 +175,10 @@
       <p class="mt-5 mb-0 text-medium-emphasis">
         Una aclaración sobre el importe, porque acá es fácil equivocarse: la ficha del trámite en
         gub.uy publica un timbre de $&nbsp;260 con validez «del 01 julio 2025 al 31 diciembre 2025»,
-        o sea un valor vencido. El que vale es el de la tabla «Valor de los timbres», que se
-        actualiza por período.
+        o sea un valor vencido. El que vale es el que fija cada año la Caja de Profesionales:
+        <NuxtLink :to="localePath('/timbre-profesional-uruguay')"
+          >cuánto sale cada timbre y dónde se compra</NuxtLink
+        >.
       </p>
     </section>
 
@@ -226,6 +228,7 @@ import {
   DGI_NOT_ISSUED_TO,
   DGI_SPECIAL_OPERATIONS,
   DGI_SUSPENSION_GROUNDS,
+  DGI_TIMBRE_2027_UYU,
   DGI_TIMBRE_UYU,
 } from '~/utils/dgiCertificate'
 import { formatIsoDay } from '~/utils/format'
@@ -238,7 +241,7 @@ const title = 'Certificado Único de DGI: cuándo hace falta'
 // snippet con el dato corre a ~1,4 % de CTR y uno genérico a 0,03–0,2 % desde la misma posición.
 // Entra entera en los 155 caracteres que el SERP publica (`seoDescriptionBudget`).
 const description =
-  'La DGI no se lo emite a quien sólo cobra sueldo ni al monotributista. Los cinco actos que bloquea el art. 80 y el timbre de $ 270 de la solicitud.'
+  'La DGI no se lo emite a quien sólo cobra sueldo ni al monotributista. Los cinco actos que bloquea el art. 80 y el timbre de $ 290 de la solicitud.'
 
 defineOgImageComponent('Cambio', {
   title: 'Certificado Único de DGI',

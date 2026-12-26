@@ -10,6 +10,7 @@ import {
   DGI_NOT_ISSUED_TO,
   DGI_SPECIAL_OPERATIONS,
   DGI_SUSPENSION_GROUNDS,
+  DGI_TIMBRE_2027_UYU,
   DGI_TIMBRE_UYU,
   DGI_TIMBRE_VALID_UNTIL,
   dgiIssuesCertificate,
@@ -19,6 +20,7 @@ import {
 describe('el catálogo del certificado único de DGI', () => {
   it('publica las cifras que verificamos y ninguna otra', () => {
     expect(DGI_TIMBRE_UYU).toBe(270)
+    expect(DGI_TIMBRE_2027_UYU).toBe(290)
     expect(DGI_TIMBRE_VALID_UNTIL).toBe('2026-12-31')
     expect(DGI_BUYER_TAKEOVER_DAYS).toBe(15)
     expect(DGI_FINE_PERCENT).toBe(50)

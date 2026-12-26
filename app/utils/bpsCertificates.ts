@@ -4,8 +4,9 @@
 //
 // REGLA DE ESTE ARCHIVO: cada cifra que se publica viene de una página del BPS o del
 // portal nacional de trámites, y va con su cita textual. Lo que no se pudo sostener con
-// una fuente, no se publica — y se dice por qué, que es la convención que ya sigue
-// `companyTypes.ts` con el importe del timbre profesional.
+// una fuente, no se publica.
+
+import { stampPesos } from './professionalStamp'
 
 export const BPS_CERTIFICATES_VERIFIED_AT = '2026-09-25'
 
@@ -123,8 +124,7 @@ export const BPS_CERTIFICATE_FAQ: readonly BpsFaq[] = Object.freeze([
   },
   {
     question: '¿Cuánto cuesta pedirlo?',
-    answer:
-      'Un timbre profesional. El BPS aclara que «la solicitud genera el costo de un timbre profesional, cuyo valor se incluye en la siguiente factura de obligaciones», bajo el código de pago 113: no se paga aparte ni se adjunta nada. No publicamos el importe a propósito: el que figura hoy en el trámite viene con un período de vigencia acotado a un semestre y ese período ya venció. Preferimos decirte que se paga a decirte cuánto y equivocarnos.',
+    answer: `Un timbre profesional. El BPS aclara que «la solicitud genera el costo de un timbre profesional, cuyo valor se incluye en la siguiente factura de obligaciones», bajo el código de pago 113: no se paga aparte ni se adjunta nada. Son ${stampPesos('declaration', 2027)} desde el 1.º de enero de 2027 y ${stampPesos('declaration', 2026)} hasta el 31 de diciembre de 2026, según la tabla de la Caja de Profesionales.`,
   },
   {
     question: 'Me observaron el certificado especial, ¿cuánto tiempo tengo?',
