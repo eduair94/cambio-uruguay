@@ -60,7 +60,8 @@ buscador o datos en vivo, es una página con `<ContentPage>`.
 Son los mismos de `/actualidad`. `component` es una lista cerrada en `utils/contentBlocks.ts`; sumar uno
 es código: el nombre ahí y su rama en `components/ContentBlock.vue`.
 
-Un ícono tiene que estar usado ya en el código del sitio: la fuente se recorta en el build.
+Un ícono tiene que estar en el código del sitio, porque la fuente se recorta en el build. Si es nuevo, va
+a `CONTENT_ICONS` (`utils/contentBlocks.ts`), y ese cambio compila.
 
 ## Qué sale enseguida y qué espera
 
@@ -69,6 +70,7 @@ Un ícono tiene que estar usado ya en el código del sitio: la fuente se recorta
 | La página o la guía, con su título, canónica y datos            | El menú, el buscador del encabezado, el mapa del sitio |
 | El índice `/guias` y «más leídas»                               | La página de su tema (`/temas/…`)                     |
 | El sitemap (el XML se cachea una hora), `llms.txt`, `llms-full` | `guideMeasurementSlugs.json` (qué guías miden lectura) |
+|                                                                 | El aviso a IndexNow de una dirección nueva            |
 
 El catálogo compilado también viaja al navegador, y ése es el del último build: por eso la guía y la
 página preguntan a `/api/content/…` si hay algo más nuevo. Contesta `null` casi siempre.

@@ -71,6 +71,12 @@ export type ContentBlock =
   | { readonly type: 'component'; readonly name: BlockComponent }
 
 /**
+ * Icons that only a text of `contenido/` uses. The icon font is cut at build time, so naming one here
+ * is what makes the change that brings it a build (`tests/unit/contentCatalog.test.ts`).
+ */
+export const CONTENT_ICONS = ['mdi-phone-off-outline'] as const
+
+/**
  * The components a text may place between its paragraphs. A closed list: what is stored is a name,
  * never markup, and `components/ContentBlock.vue` says what each one draws. Adding one is code.
  */

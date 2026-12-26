@@ -40,7 +40,7 @@ function sources(dir = ''): string[] {
   })
 }
 
-const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*)['"]([^'"]+)['"]/g
+const SPECIFIER = /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?|\brequire\(\s*)['"]([^'"]+)['"]/g
 /** The files of the app a source imports, as they are on disk. */
 function importsOf(file: string, code: string): string[] {
   return [...code.matchAll(SPECIFIER)].flatMap(([, specifier]) => {
