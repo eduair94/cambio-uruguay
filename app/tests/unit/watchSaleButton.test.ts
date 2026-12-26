@@ -36,11 +36,13 @@ const ITEM = '123456789012345'
 const PHOTO = 'https://fotos.cambio-uruguay.com/fb/123456789012345/0123456789abcdef.jpg'
 
 describe('what the quick view hands to the alert dialog', () => {
-  it('knows the seven directories of Marketplace and nothing else', () => {
+  it('knows the nine directories of Marketplace and nothing else', () => {
     expect(Object.keys(LISTING_WATCH_FEEDS).sort()).toEqual([
       'autos',
       'bicicletas',
+      'casas-contenedor',
       'computadoras',
+      'contenedores',
       'cortadoras',
       'equipar',
       'monopatines',
@@ -306,6 +308,14 @@ describe('wiring', () => {
       motos: { file: 'components/motos/Directory.vue', pattern: /feed: 'motos'/ },
       computadoras: { file: 'composables/useComputerReview.ts', pattern: /feed: 'computadoras'/ },
       cortadoras: { file: 'components/cortacesped/Directory.vue', pattern: /feed: 'cortadoras'/ },
+      'casas-contenedor': {
+        file: 'components/contenedores/Directory.vue',
+        pattern: /casas: 'casas-contenedor'[\s\S]*feed: FEEDS\[/,
+      },
+      contenedores: {
+        file: 'components/contenedores/Directory.vue',
+        pattern: /contenedores: 'contenedores'[\s\S]*feed: FEEDS\[/,
+      },
       equipar: {
         file: 'components/equipar/Directorio.vue',
         pattern: /const reviewFeed =[\s\S]*'equipar'[\s\S]*const reviewIcon/,

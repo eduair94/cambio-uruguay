@@ -19,6 +19,8 @@ export const LISTING_WATCH_FEEDS: Record<string, string> = {
   motos: '/motos-usadas-uruguay',
   computadoras: '/computadoras-usadas-uruguay',
   cortadoras: '/cortadoras-de-cesped-uruguay',
+  'casas-contenedor': '/casas-contenedor-uruguay',
+  contenedores: '/contenedores-uruguay',
   equipar: '/equipar-casa-uruguay/productos',
   monopatines: '/monopatines-electricos-uruguay',
   bicicletas: '/bicicletas-electricas-uruguay',

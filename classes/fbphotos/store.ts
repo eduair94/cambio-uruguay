@@ -150,7 +150,7 @@ export async function dropPhotos(ids: readonly string[]): Promise<void> {
  * the next one. The catalogs that are rebuilt whole (autos, motos, computadoras) get the verdict
  * from their publisher instead.
  */
-export const LISTING_ROW_COLLECTIONS = ["equiparlistings", "movilidadlistings", "cortacespedlistings", "carpartlistings"] as const;
+export const LISTING_ROW_COLLECTIONS = ["equiparlistings", "movilidadlistings", "cortacespedlistings", "contenedorlistings", "carpartlistings"] as const;
 
 export type ListingRowCollection = (typeof LISTING_ROW_COLLECTIONS)[number];
 

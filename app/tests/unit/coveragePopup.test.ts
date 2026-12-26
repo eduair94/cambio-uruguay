@@ -30,6 +30,7 @@ const DIRECTORIES = [
   'pages/cortadoras-de-cesped-uruguay/index.vue',
   'pages/paneles-solares-uruguay/equipos.vue',
   'components/repuestos/Directory.vue',
+  'components/contenedores/Page.vue',
   'components/equipar/Directorio.vue',
   'pages/oportunidades-inmobiliarias-uruguay.vue',
 ] as const

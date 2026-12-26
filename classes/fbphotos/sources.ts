@@ -31,6 +31,7 @@ export interface FbDirectorySource {
 
 export const FB_DIRECTORY_SOURCES: readonly FbDirectorySource[] = [
   { collection: "cortacespedlistings", tier: 1, freshDays: 4 },
+  { collection: "contenedorlistings", tier: 1, freshDays: 4 },
   { collection: "movilidadlistings", tier: 1, freshDays: 5 },
   { collection: "motocatalog", tier: 1, freshDays: null },
   // Los autos por partes de /repuestos-de-autos-uruguay (~300): PART_FRESH_DAYS en classes/repuestos/store.ts.

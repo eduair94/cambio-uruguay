@@ -32,6 +32,9 @@ export type EquiparRegime = "modelo" | "commodity";
  *
  * `"solar"` is the fifth: paneles, inversores, baterías y kits (`classes/solar/registry.ts`), behind
  * /paneles-solares-uruguay/equipos. Same rule.
+ *
+ * `"contenedores"` is the sixth: casas contenedor, contenedores marítimos y módulos
+ * (`classes/contenedores/registry.ts`), behind /casas-contenedor-uruguay and /contenedores-uruguay. Same rule.
  */
 export type EquiparRoom =
   | "cocina"
@@ -42,7 +45,8 @@ export type EquiparRoom =
   | "movilidad"
   | "productos-vida"
   | "jardin"
-  | "solar";
+  | "solar"
+  | "contenedores";
 
 export interface EquiparVariant {
   key: string;
