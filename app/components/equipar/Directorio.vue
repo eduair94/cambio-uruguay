@@ -34,16 +34,14 @@
       <template #default>
         <DirectoryToolbar
           v-if="smAndDown"
-          :sort="query.orden"
-          :items="sortItems"
+          :sort="sort.value.value"
+          :items="sort.items.value"
           :active-count="chips.length"
           :open="filtersOpen"
-          :assistant="assistant"
+          :assistant="closed ? undefined : assistant"
           :assistant-filters="assistantFilters"
           @open="filtersOpen = true"
-          @update:sort="
-            value => emit('update', { ...query, orden: value as EquiparProductosSort, page: 1 })
-          "
+          @update:sort="sort.pick"
         />
         <DirectoryFilterChips
           :chips="chips"
@@ -57,10 +55,19 @@
             <h2 :id="anchorId" class="cu-block-title mb-0 eq-anchor">
               {{ data ? `${data.total.toLocaleString('es-UY')} avisos` : 'Avisos' }}
             </h2>
-            <DirectoryCoverageLink :anchor="coverageAnchor" @open="coverageOpen = true">
+            <DirectoryCoverageLink
+              v-if="!closed"
+              :anchor="coverageAnchor"
+              @open="coverageOpen = true"
+            >
               Fuentes y cobertura
             </DirectoryCoverageLink>
-            <DirectoryClosedLink :rubro="vertical === 'movilidad' ? 'movilidad' : 'equipar'" />
+            <DirectoryClosedLink
+              :page="closedPageKey"
+              :query="
+                closedPageKey === 'equipar' && fixedCategoria ? { categoria: fixedCategoria } : {}
+              "
+            />
             <!-- Los que publican «$ 1» o un precio muy por debajo de los parecidos no se mezclan con
                  el resto: se miran aparte, cada uno con su etiqueta. -->
             <VBtn
@@ -85,14 +92,14 @@
             />
             <VSelect
               v-if="!smAndDown"
-              :model-value="query.orden"
-              :items="sortItems"
+              :model-value="sort.value.value"
+              :items="[...sort.items.value]"
               label="Ordenar"
               density="compact"
               variant="outlined"
               hide-details
               class="eq-sort"
-              @update:model-value="value => emit('update', { ...query, orden: value, page: 1 })"
+              @update:model-value="sort.pick"
             />
           </div>
         </div>
@@ -115,10 +122,10 @@
           v-if="!error && data && !data.items.length"
           :art="vertical === 'movilidad' ? 'busqueda' : 'casa'"
           :title="
-            chips.length ? 'Ningún aviso con estos filtros' : 'No hay avisos publicados ahora'
+            filterCount ? 'Ningún aviso con estos filtros' : 'No hay avisos publicados ahora'
           "
           :suggestions="relaxSuggestions"
-          :clearable="chips.length > 1"
+          :clearable="filterCount > 1"
           noun="aviso"
           noun-plural="avisos"
           class="mb-4"
@@ -131,13 +138,13 @@
           </template>
         </EmptyResults>
         <AssistantCta
-          v-if="data && !data.items.length"
+          v-if="data && !data.items.length && !closed"
           :topic="assistant"
           :filters="assistantFilters"
           class="mb-4"
         />
 
-        <DirectoryUnavailableNotice :review="review" />
+        <DirectoryUnavailableNotice v-if="!closed" :review="review" />
         <DirectoryHiddenNotice
           v-if="data?.items.length"
           :items="review.hidden.items.value"
@@ -150,7 +157,12 @@
           :label="vertical === 'movilidad' ? 'Buscando vehículos…' : 'Buscando productos…'"
         >
           <div ref="resultsList" class="cu-listing-grid">
-            <AssistantCta :topic="assistant" :filters="assistantFilters" class="cu-feed-aside" />
+            <AssistantCta
+              v-if="!closed"
+              :topic="assistant"
+              :filters="assistantFilters"
+              class="cu-feed-aside"
+            />
             <FeedEdge :feed="feed" edge="top" />
             <template v-for="(producto, index) in feed.items" :key="producto.listingId">
               <FeedAd :index="index" :feed="feed" />
@@ -201,6 +213,7 @@
       :icon="reviewIcon"
     />
     <DirectoryCoverageDialog
+      v-if="!closed"
       v-model:open="coverageOpen"
       :anchor="coverageAnchor"
       title="Fuentes y cobertura"
@@ -220,6 +233,7 @@ import { directoryPageCount } from '~/utils/pageWithinResults'
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import type { AssistantTopic } from '~/utils/assistantPrompt'
+import type { ClosedPageKey } from '~/utils/closedPages'
 import type { CoverageSource } from '~/utils/directoryCoverage'
 import { equiparListingMark, equiparQuickView } from '~/utils/equiparQuickView'
 import { movilidadLongDate } from '~/utils/movilidad'
@@ -291,6 +305,24 @@ const sortItems = computed(() =>
     ? MOVILIDAD_PRODUCTOS_SORT_ITEMS
     : EQUIPAR_PRODUCTOS_SORT_ITEMS
 )
+/** La página de lo que ya no se ofrece usa este mismo directorio (composables/useClosedMode.ts). */
+const closed = useClosed()
+const sort = useClosedSort({
+  items: () => sortItems.value,
+  value: () => props.query.orden,
+  pick: value =>
+    emit('update', { ...props.query, orden: value as EquiparProductosSort, page: 1 }),
+})
+const filterCount = computed(() => props.chips.length + (closed?.chips.value.length ?? 0))
+const apiPath = `/api/${props.vertical}/productos${closed ? '/vendidos' : ''}`
+const load = (query: EquiparProductosQuery, signal?: AbortSignal) =>
+  $fetch<EquiparProductosResponse>(apiPath, {
+    query: { ...equiparProductosParams(query), ...closed?.applied() },
+    signal,
+  })
+const searchKey = () =>
+  JSON.stringify([equiparProductosParams({ ...props.query, page: 1 }), closed?.applied()])
+
 const UPDATING_NOTE = 'El directorio se está actualizando. Probá de nuevo en unos minutos.'
 
 /*
@@ -332,6 +364,7 @@ const coverageNotes = computed(() => {
 
 /** Pasar a los avisos apartados por su precio, y volver. Sin ninguno apartado no hay botón. */
 const doubtfulToggle = computed<{ precio?: 'dudoso'; label: string } | null>(() => {
+  if (closed) return null
   if (props.query.precio) return { label: 'Volver a la lista' }
   const suspect = props.data?.suspect ?? 0
   if (!suspect) return null
@@ -370,10 +403,7 @@ const relaxSuggestions = useRelaxCounts({
   active: () => !!props.data && !props.data.items.length && !props.error,
   chips: () => props.chips,
   count: (keys, signal) =>
-    $fetch<EquiparProductosResponse>(
-      props.vertical === 'movilidad' ? '/api/movilidad/productos' : '/api/equipar/productos',
-      { query: equiparProductosParams(equiparProductosWithout(props.query, keys)), signal }
-    ).then(response => response.total),
+    load(equiparProductosWithout(props.query, keys), signal).then(response => response.total),
 })
 function removeChip(key: string) {
   const chip = props.chips.find(item => item.key === key)
@@ -395,19 +425,16 @@ usePageWithinResults({
 // pide la primera página.
 const resultsList = ref<HTMLElement | null>(null)
 const feed = useInfiniteFeed<EquiparProductoPublic>({
-  id: props.vertical,
+  id: closed ? `${props.vertical}-cerrados` : props.vertical,
   itemKey: producto => producto.listingId,
   list: resultsList,
   items: () => props.data?.items ?? [],
   page: () => props.query.page,
   pageCount: () => pageCount.value,
   perPage: () => props.data?.perPage ?? 24,
-  resetKey: () => JSON.stringify(equiparProductosParams({ ...props.query, page: 1 })),
+  resetKey: searchKey,
   fetchPage: (page, signal) =>
-    $fetch<EquiparProductosResponse>(
-      props.vertical === 'movilidad' ? '/api/movilidad/productos' : '/api/equipar/productos',
-      { query: equiparProductosParams({ ...props.query, page }), signal }
-    ).then(response => response.items),
+    load({ ...props.query, page }, signal).then(response => response.items),
   enabled: () => !props.error,
   goToPage: changePage,
   anchorId: props.anchorId,
@@ -433,6 +460,8 @@ const reviewIcon =
     : reviewFeed === 'equipar'
       ? 'mdi-sofa-outline'
       : 'mdi-scooter-electric'
+const closedPageKey =
+  reviewFeed === 'movilidad' ? 'monopatines' : (reviewFeed satisfies ClosedPageKey)
 const localePath = useLocalePath()
 const review = useDirectoryReview<EquiparProductoPublic>({
   feed: reviewFeed,
@@ -441,7 +470,7 @@ const review = useDirectoryReview<EquiparProductoPublic>({
   keyOf: producto => producto.listingId,
   snapshot: equiparListingMark,
   cardAttribute: 'data-listing-id',
-  resetOn: () => JSON.stringify(equiparProductosParams({ ...props.query, page: 1 })),
+  resetOn: searchKey,
   saved: props.hideList
     ? undefined
     : {

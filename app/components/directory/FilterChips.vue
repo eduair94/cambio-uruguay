@@ -13,7 +13,7 @@
 -->
 <template>
   <div
-    v-if="chips.length"
+    v-if="shown.length"
     class="filter-chips"
     :class="{ 'is-folded': folds && !open }"
     role="group"
@@ -34,7 +34,7 @@
       <!-- Desplegadas, las fichas de abajo ya dicen cuáles son. -->
       <span :class="{ 'd-sr-only': !open }">{{ groupLabel }}</span>
       <span
-        v-for="chip in open ? [] : chips"
+        v-for="chip in open ? [] : shown"
         :key="chip.key"
         class="filter-chips__name"
         :translate="chip.verbatim ? 'no' : undefined"
@@ -45,14 +45,14 @@
     </VBtn>
     <div :id="listId" class="filter-chips__list">
       <VChip
-        v-for="chip in chips"
+        v-for="chip in shown"
         :key="chip.key"
         closable
         variant="tonal"
         color="primary"
         :close-label="removeLabel(chip.label)"
         :translate="chip.verbatim ? 'no' : undefined"
-        @click:close="emit('remove', chip)"
+        @click:close="remove(chip)"
       >
         <!-- Un solo elemento: el contenido de la ficha es flex y se come los espacios del « · ». -->
         <span
@@ -95,9 +95,18 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ remove: [chip: Chip]; clear: [] }>()
 
+// En una página de lo que ya no se ofrece, sus propios filtros van adelante de los del directorio.
+type Shown = Pick<Chip, 'key' | 'label' | 'verbatim' | 'parts'>
+const closed = useClosed()
+const shown = computed<Shown[]>(() => [...(closed?.chips.value ?? []), ...props.chips])
+function remove(chip: Shown) {
+  if (closed?.chips.value.some(own => own.key === chip.key)) closed.apply({ [chip.key]: '' })
+  else emit('remove', chip as Chip)
+}
+
 const listId = useId()
 const open = ref(false)
-const folds = computed(() => props.chips.length > 1)
+const folds = computed(() => shown.value.length > 1)
 </script>
 
 <style scoped>

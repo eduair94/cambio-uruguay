@@ -17,7 +17,7 @@
       @click="emit('open')"
     >
       {{ filtersLabel
-      }}<span v-if="activeCount" class="car-toolbar__count">({{ activeCount }})</span>
+      }}<span v-if="active" class="car-toolbar__count">({{ active }})</span>
     </VBtn>
     <!-- La IA a la vista en la barra pegajosa; la tarjeta va después del primer aviso. -->
     <AssistantCta
@@ -88,6 +88,9 @@ const props = withDefaults(
   }
 )
 const emit = defineEmits<{ open: []; 'update:sort': [value: string] }>()
+
+const closed = useClosed()
+const active = computed(() => props.activeCount + (closed?.chips.value.length ?? 0))
 
 // El menú dice qué orden rige. Un VSelect acá mostraba "Vistos más recientem…" cortado:
 // el texto largo es el valor, no la etiqueta, y en 390 px no entra. El botón usa la forma

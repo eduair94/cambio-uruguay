@@ -1,5 +1,5 @@
 import { EquiparListingModel } from '../../models/EquiparListing'
-import { EquiparMetaModel } from '../../models/EquiparMeta'
+import { equiparProductosMeta } from '../../utils/retailMeta'
 import { retailProductosResponse } from '../../utils/retailProductos'
 import type { EquiparProductosResponse } from '../../../utils/equiparProductos'
 
@@ -19,11 +19,6 @@ import type { EquiparProductosResponse } from '../../../utils/equiparProductos'
 export default defineEventHandler(async (event): Promise<EquiparProductosResponse> => {
   return retailProductosResponse(event, getQuery(event) as Record<string, unknown>, {
     model: EquiparListingModel,
-    loadMeta: async () => {
-      const meta = (await EquiparMetaModel.findOne({ key: 'equipar-casa-uruguay' })
-        .select({ _id: 0, generatedAt: 1, usdUyu: 1 })
-        .lean()) as { generatedAt?: string; usdUyu?: number } | null
-      return { generatedAt: meta?.generatedAt ?? null, usdUyu: meta?.usdUyu ?? null }
-    },
+    loadMeta: equiparProductosMeta,
   })
 })

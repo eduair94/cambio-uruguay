@@ -52,6 +52,8 @@ export interface RetailProductosSource {
    * monopatines servía también las bicicletas (medido en producción el 22/9/2026).
    */
   vertical?: RetailProductosVertical
+  /** Reemplaza el orden pedido (los avisos cerrados, server/utils/closedDirectory.ts). */
+  sort?: Record<string, 1 | -1> | null
 }
 
 const idsOf = (raw: unknown): string[] => {
@@ -116,7 +118,7 @@ export async function retailProductosResponse(
   raw: Record<string, unknown>,
   source: RetailProductosSource
 ): Promise<EquiparProductosResponse> {
-  const { model, loadMeta, maxAge = 300, vertical = 'equipar' } = source
+  const { model, loadMeta, maxAge = 300, vertical = 'equipar', sort } = source
   const query: EquiparProductosQuery = equiparProductosNormalize(raw, vertical)
   const ids = idsOf(raw.ids)
 
@@ -169,7 +171,7 @@ export async function retailProductosResponse(
       model
         .find(match)
         .select(EQUIPAR_PRODUCTOS_PROJECTION)
-        .sort(equiparProductosSort(query.orden))
+        .sort(sort ?? equiparProductosSort(query.orden))
         .skip((query.page - 1) * EQUIPAR_PRODUCTOS_PER_PAGE)
         .limit(EQUIPAR_PRODUCTOS_PER_PAGE)
         .maxTimeMS(FACET_MS)

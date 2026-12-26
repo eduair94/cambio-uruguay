@@ -16,7 +16,7 @@
     :open="review.index.value !== null"
     v-bind="view"
     :review="review.feed"
-    :watch-feed="review.feed"
+    :watch-feed="closed ? null : review.feed"
     :saved="review.isSaved(review.keyOf(item))"
     :saved-count="review.savedCount.value"
     :last-action="review.lastAction.value"
@@ -36,13 +36,15 @@
     <!-- Lo propio del catálogo; sin eso, el teléfono que el vendedor escribió en su aviso, si lo
          tenemos. Un catálogo con bloques propios pone el suyo (autos, ventas). -->
     <slot :item="item">
-      <DirectoryAdvertPhone :href="view.externalHref" :title="view.title" heading-tag="h3" />
+      <DirectoryAdvertPhone v-if="!closed" :href="view.externalHref" :title="view.title" heading-tag="h3" />
     </slot>
   </DirectoryQuickView>
 </template>
 
 <script setup lang="ts" generic="T">
 import type { DirectoryReview } from '~/composables/useDirectoryReview'
+import { closedQuickView } from '~/utils/closedQuickView'
+import type { MaybeClosed } from '~/utils/closedScope'
 import type { QuickViewModel } from '~/utils/directoryQuickView'
 
 const props = withDefaults(
@@ -70,5 +72,13 @@ watch(
   { immediate: true }
 )
 const item = computed(() => shown.value)
-const view = computed(() => (item.value === null ? null : props.model(item.value)))
+// En una página de lo que ya no se ofrece, qué pasó va adelante y nadie ofrece llamar ni seguirlo.
+const closed = useClosed()
+const { locale } = useI18n()
+const view = computed(() => {
+  if (item.value === null) return null
+  const model = props.model(item.value)
+  const info = (item.value as MaybeClosed).closed
+  return closed && info ? closedQuickView(model, info, closed.rubro, locale.value) : model
+})
 </script>

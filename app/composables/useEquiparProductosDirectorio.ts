@@ -1,3 +1,4 @@
+import type { ClosedMode } from '~/composables/useClosedMode'
 import {
   EQUIPAR_PRODUCTOS_EMPTY_FACETS,
   equiparProductosChips,
@@ -28,7 +29,13 @@ import {
  */
 export async function useEquiparProductosDirectorio(
   fixedCategoria = '',
-  options: { apiPath?: string; key?: string; vertical?: RetailProductosVertical } = {}
+  options: {
+    apiPath?: string
+    key?: string
+    vertical?: RetailProductosVertical
+    /** La página de lo que ya no se ofrece: suma sus filtros al pedido y a la dirección. */
+    closed?: ClosedMode
+  } = {}
 ) {
   const apiPath = options.apiPath ?? '/api/equipar/productos'
   // Contra qué vocabulario se valida la categoría: la de movilidad no existe en el de equipar, y
@@ -51,7 +58,7 @@ export async function useEquiparProductosDirectorio(
     options.key ?? `equipar-productos-${fixedCategoria || 'todo'}`,
     () =>
       $fetch<EquiparProductosResponse>(apiPath, {
-        query: equiparProductosParams(query.value),
+        query: { ...equiparProductosParams(query.value), ...options.closed?.applied() },
       }),
     { watch: [query] }
   )
@@ -68,16 +75,18 @@ export async function useEquiparProductosDirectorio(
     // Outside the fixed page a variant is only meaningful with its category, and `params` already
     // dropped it; inside, the category is implied by the route and the variant must survive alone.
     if (fixedCategoria && next.variante) params.variante = next.variante
-    router.replace({ query: params })
+    router.replace({ query: { ...params, ...options.closed?.next() } })
   }
 
   const remove = (keys: ReadonlyArray<EquiparQueryKey>) =>
     update(equiparProductosWithout(query.value, keys))
 
-  const clear = () =>
+  const clear = () => {
+    options.closed?.clear()
     update(
       equiparProductosNormalize({ categoria: fixedCategoria, orden: query.value.orden }, vertical)
     )
+  }
 
   return { query, data, error, pending, facets, chips, filtered, update, remove, clear }
 }
