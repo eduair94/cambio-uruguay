@@ -45,10 +45,7 @@ export function infocasasVerdict(number: string, reply: PortalReply): ClosedAnsw
   return target?.pathname.split("/").includes(number) ? "up" : "unclear";
 }
 
-/**
- * Its 404 and its redirect name no advert, so they would also be the answer to everything the day the
- * portal changes its addresses: a run believes them only after a live advert answered "up" (`control`).
- */
+/** Neither its 404 nor its redirect names the advert: see `needsControl`. */
 export function casaswebVerdict(reference: string, reply: PortalReply): ClosedAnswer {
   if (reply.status === 404 || reply.status === 410) return "down";
   if (reply.status === 200) return casaswebTitleNames(cheerio.load(reply.body)("title").first().text(), reference) ? "up" : "unclear";
@@ -76,6 +73,10 @@ export interface ClosedPortal {
   /** Questions in one run. The portals are asked at the same time, each one question after another. */
   max: number;
   gapMs: number;
+  /**
+   * Its "down" does not name the advert, so it would also be the answer to everything the day the portal
+   * changes its addresses: a run believes it only after an advert still published answered "up".
+   */
   needsControl?: boolean;
 }
 
@@ -84,7 +85,7 @@ export const CLOSED_PORTALS: readonly ClosedPortal[] = [
   { key: "infocasas", number: infocasasNumber, url: number => `https://www.infocasas.com.uy/aviso/${number}`, headers: BOT, verdict: infocasasVerdict, max: 240, gapMs: 1_000 },
   { key: "casasweb", number: id => casaswebReference(id.replace(/^sale:/, "")), url: number => `https://casasweb.com/${number}`, headers: BOT, verdict: casaswebVerdict, max: 120, gapMs: 2_000, needsControl: true },
   // It answered 429 after some fifty questions at one and a half a second.
-  { key: "elpais", number: id => /^elpais:([0-9a-f]{24})$/.exec(id)?.[1] ?? null, url: number => `https://www.gallito.com.uy/property/${number}`, headers: { ...PORTAL_HEADERS, accept: "text/html" }, verdict: gallitoVerdict, max: 120, gapMs: 3_000 },
+  { key: "elpais", number: id => /^elpais:([0-9a-f]{24})$/.exec(id)?.[1] ?? null, url: number => `https://www.gallito.com.uy/property/${number}`, headers: { ...PORTAL_HEADERS, accept: "text/html" }, verdict: gallitoVerdict, max: 120, gapMs: 3_000, needsControl: true },
 ];
 
 /** `infocasas:194375371`, `casasweb:CW257540`: how an answer is kept, the same for a rental and a sale. */

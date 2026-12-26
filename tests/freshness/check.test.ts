@@ -31,7 +31,7 @@ describe("los documentos que publica el sitio", () => {
   });
 
   it("cada uno se vigila una vez y el job está registrado", () => {
-    const names = WATCHED.map(({ collection, key }) => `${collection}:${key}`);
+    const names = WATCHED.map(({ collection, key, stamp }) => `${collection}:${key}:${stamp ?? ""}`);
     expect(new Set(names).size).toBe(names.length);
     expect(readFileSync("scripts/deploy-backend.sh", "utf8")).toContain("currency-data-freshness");
     expect(readFileSync("ecosystem.config.js", "utf8")).toContain("dist/sync_data_freshness.js");

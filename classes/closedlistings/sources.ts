@@ -112,9 +112,9 @@ interface Seen {
 /**
  * Homes for sale the directory dropped, less the ones their publisher put up again. `retiredAt` is one
  * more to ask about, not a proof: the harvest also sets it when a live advert hides its price (14 of 16
- * were still published on 2026-12-25). `live`: the Casasweb ones seen last, its control.
+ * were still published on 2026-12-25).
  */
-async function readUnseenSales(now: Date): Promise<{ unseen: Seen[]; live: string[] }> {
+async function readUnseenSales(now: Date): Promise<Seen[]> {
   const gone = windowStart(now, SALE_CATALOG_FRESH_DAYS);
   const rows = await appConnection().db!.collection("propertysalelistings")
     .find(
@@ -127,16 +127,26 @@ async function readUnseenSales(now: Date): Promise<{ unseen: Seen[]; live: strin
     const key = saleTwinKey(row.listing ?? {});
     if (!row.retiredAt && String(row.lastSeen) > (latest.get(key) ?? "")) latest.set(key, String(row.lastSeen));
   }
-  const live = rows
-    .filter(row => row.listing?.source === "casasweb" && !row.retiredAt)
-    .sort((a, b) => String(b.lastSeen).localeCompare(String(a.lastSeen)))
-    .slice(0, 3);
-  const unseen = rows.flatMap(row => {
+  return rows.flatMap(row => {
     const lastSeen = String(row.lastSeen);
     if (!row.retiredAt && lastSeen >= gone) return [];
     return (latest.get(saleTwinKey(row.listing ?? {})) ?? "") > lastSeen ? [] : [{ id: String(row.id), lastSeen }];
   });
-  return { unseen, live: live.map(row => checkId(String(row.id))!) };
+}
+
+/** A few rentals each portal that needs a control published in the last two days (`needsControl`). */
+async function readLive(now: Date): Promise<string[]> {
+  const from = windowStart(now, 2).slice(0, 10);
+  const lists = await Promise.all(CLOSED_PORTALS.filter(portal => portal.needsControl).map(async ({ key }) => {
+    const seen = { source: key, lastSeen: { $gte: from } };
+    const rows = await appConnection().db!.collection("rentallistings")
+      .find({ lastSeen: { $gte: from }, offers: { $elemMatch: seen } }, { projection: { _id: 0, offers: { $elemMatch: seen } }, maxTimeMS: 30_000 })
+      .sort({ lastSeen: -1 })
+      .limit(3)
+      .toArray();
+    return rows.flatMap(row => checkId(String(row.offers?.[0]?.listingId)) ?? []);
+  }));
+  return lists.flat();
 }
 
 async function readSaleRows(ids: readonly string[]): Promise<ClosedListing[]> {
@@ -158,13 +168,13 @@ export async function readPortalClosed(now: Date, confirm: boolean): Promise<{ r
   ]);
   const due = (rows: readonly Seen[]): string[] => checkQueue(rows.flatMap(({ id, lastSeen }) => (checkId(id) ? [{ id: checkId(id)!, lastSeen }] : [])), checks, now);
   const gone = rentals.filter(row => row.outcome === "assumed_rented").map(row => ({ id: String(row.advertId), lastSeen: String(row.lastSeen) }));
-  const queue = takeTurns(due(sales.unseen), due(gone));
-  const checked = confirm ? await confirmClosed(queue, checks, sales.live) : {};
+  const queue = takeTurns(due(sales), due(gone));
+  const checked = confirm ? await confirmClosed(queue, checks, await readLive(now)) : {};
   const down = (id: string, lastSeen: string): boolean => checkOf(checks, checkId(id) ?? "", lastSeen)?.answer === "down";
   const rows = [
     ...autos, ...motos,
     ...rentals.flatMap(row => rentalClosed(row, down(String(row.advertId), String(row.lastSeen))) ?? []),
-    ...await readSaleRows(sales.unseen.filter(row => down(row.id, row.lastSeen)).map(row => row.id)),
+    ...await readSaleRows(sales.filter(row => down(row.id, row.lastSeen)).map(row => row.id)),
   ];
   const answered = Object.values(checked).reduce((sum, result) => sum + result.asked - result.refused, 0);
   return { rows, checked, pending: queue.length - answered };

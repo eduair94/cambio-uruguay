@@ -68,12 +68,15 @@ Cómo dice cada uno que un aviso ya no está (`classes/closedlistings/portals.ts
 - **InfoCasas**: una redirección que lo nombra (`?addeletedid=<id>`). Algunos borrados (2 de 24) van a un
   listado sin nombrarlo: eso y un 404 quedan «sin aclarar» y no se publican.
 - **Casasweb** (`casasweb.com/<referencia>`): un 404 o una redirección al listado de su tipo y zona.
-  Ninguna de las dos nombra el aviso, así que cada corrida pregunta antes por uno visto hoy: si ninguno
-  de tres contesta con su ficha, Casasweb cambió sus direcciones y no se le cree nada.
+  Ninguna de las dos nombra el aviso.
 - **Gallito** (`gallito.com.uy/property/<id>`, a donde se mudó El País Inmuebles): un 410, o una página
   200 que dice «Este aviso ya no está disponible. Lo dieron de baja». Uno vivo redirige a su dirección;
   un id que nunca existió contesta 404. Algunos dan una página 200 vacía: sin aclarar. El 25/12 se había anotado «la misma respuesta para vivos y
   borrados»: era un error de esa medición.
+
+La baja de Casasweb y la de Gallito no nombran el aviso, así que serían también la respuesta a todo el día
+que cambien sus direcciones. Por eso cada corrida les pregunta antes por tres alquileres vistos en los
+últimos dos días (`needsControl`): si ninguno contesta «publicado», ese portal no se consulta en la corrida.
 
 `classes/closedlistings/confirm.ts` pregunta a los tres a la vez, hasta 240 a InfoCasas (una por segundo)
 y 120 a cada uno de los otros (una cada dos o tres segundos; Gallito contesta 429 si se lo apura): unos
@@ -95,7 +98,8 @@ también eso. Sólo se guardan fotos que no vencen.
 - Escribe sólo lo que cambió (`hash` por fila).
 - Una mitad que respalda menos del 50 % de lo guardado (con 200 filas o más) no toca nada y sale con 1:
   es una fuente que falló, no un mercado que volvió a la venta.
-- `classes/freshness/registry.ts` avisa si la corrida se atrasa.
+- `classes/freshness/registry.ts` avisa si la corrida se atrasa y si un portal lleva 3 días sin contestar
+  como siempre (`answeredAt.<portal>` de la meta).
 
 Medido contra producción el 25/12/2026: 4,9 s para 27.800 filas, sin contar las preguntas.
 

@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CLOSED_ESTADO, CLOSED_RUBROS as APP_RUBROS, CLOSED_STATES as APP_STATES, CLOSED_WINDOW_DAYS as APP_DAYS } from "../../app/utils/closedListings";
 import { CLOSED_WINDOW_DAYS, closedListing, countClosed, facebookClosed, rentalClosed, saleClosed, saleTwinKey, vehicleClosed, type ClosedInput, type ClosedItem } from "../../classes/closedlistings/build";
-import { checkOf, checkQueue, takeTurns, type ClosedCheck } from "../../classes/closedlistings/confirm";
+import { askPortal, checkOf, checkQueue, takeTurns, type ClosedCheck } from "../../classes/closedlistings/confirm";
 import { casaswebVerdict, checkId, CLOSED_PORTALS, gallitoVerdict, infocasasVerdict, portalAnswer } from "../../classes/closedlistings/portals";
 import { closedChanges, looksThin } from "../../classes/closedlistings/store";
 import { CLOSED_RUBROS, CLOSED_STATES, type ClosedListing } from "../../classes/closedlistings/types";
@@ -76,6 +76,7 @@ describe("which adverts count", () => {
 });
 
 describe("asking a portal whether an advert is down", () => {
+  afterEach(() => vi.unstubAllGlobals());
   const reply = (status: number, location: string | null = null, body = "") => ({ status, location, body });
   it("InfoCasas: only its own answer about that number counts", () => {
     expect(infocasasVerdict("194189698", reply(301, "/alquiler/apartamentos?addeletedid=194189698"))).toBe("down");
@@ -103,6 +104,20 @@ describe("asking a portal whether an advert is down", () => {
     expect(gallitoVerdict(id, reply(301, "https://www.gallito.com.uy/alquiler-apartamento-centro-montevideo-2-dormitorios-inmuebles-30126755"))).toBe("up");
     // It answers 404 to an id that never existed.
     for (const other of [reply(404), reply(200, null, "<title>Gallito Luis IA</title>"), reply(301, "/"), reply(301, `https://www.gallito.com.uy/property/${id}`)]) expect(gallitoVerdict(id, other)).toBe("unclear");
+  });
+  it("a portal that says «gone» of adverts still published is not believed about any other", async () => {
+    // Nothing reaches the database: the run stops before the first question that would be stored.
+    const asked = vi.fn(async (_url: string) => new Response(null, { status: 410 }));
+    vi.stubGlobal("fetch", asked);
+    for (const portal of CLOSED_PORTALS.filter(({ key }) => key !== "infocasas")) {
+      const ids = portal.key === "elpais" ? ["elpais:6ac77f61f125506fbb7b5169", "elpais:6b106969ad0e0f88cc34a3b5"] : ["casasweb:CW1", "casasweb:CW2"];
+      const checks = new Map<string, ClosedCheck>();
+      asked.mockClear();
+      expect(await askPortal({ ...portal, gapMs: 0 }, ids.slice(1), checks, ids.slice(0, 1))).toMatchObject({ asked: 0, down: 0, stopped: true });
+      expect(asked.mock.calls.map(([url]) => url)).toEqual([portal.url(portal.number(ids[0]!)!)]);
+      expect(await askPortal({ ...portal, gapMs: 0 }, ids.slice(1), checks, [])).toMatchObject({ asked: 0, stopped: true });
+      expect(checks.size).toBe(0);
+    }
   });
   it("a refusal is not an answer: nothing is stored about the advert", () => {
     for (const portal of CLOSED_PORTALS) for (const status of [401, 403, 429, 500, 503]) expect(portalAnswer(portal, "1", reply(status))).toBeNull();

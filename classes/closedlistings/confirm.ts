@@ -72,7 +72,7 @@ export interface CheckResult {
 
 const pause = (portal: ClosedPortal) => new Promise(resolve => setTimeout(resolve, portal.gapMs));
 
-/** Whether one of a few adverts seen today still answers "up": if none does, "down" means nothing. */
+/** Whether one of a few adverts seen these days still answers "up": if none does, "down" means nothing. */
 async function answersAsUsual(portal: ClosedPortal, live: readonly string[]): Promise<boolean> {
   for (const id of live) {
     const up = (await ask(portal, portal.number(id)!)) === "up";
@@ -82,7 +82,7 @@ async function answersAsUsual(portal: ClosedPortal, live: readonly string[]): Pr
   return false;
 }
 
-async function askPortal(portal: ClosedPortal, ids: readonly string[], checks: Map<string, ClosedCheck>, live: readonly string[]): Promise<CheckResult> {
+export async function askPortal(portal: ClosedPortal, ids: readonly string[], checks: Map<string, ClosedCheck>, live: readonly string[]): Promise<CheckResult> {
   const result: CheckResult = { asked: 0, down: 0, up: 0, unclear: 0, refused: 0, stopped: false };
   if (!ids.length) return result;
   if (portal.needsControl && !(await answersAsUsual(portal, live))) return { ...result, stopped: true };
@@ -108,7 +108,7 @@ async function askPortal(portal: ClosedPortal, ids: readonly string[], checks: M
 
 /**
  * Every portal at the same time, each up to its own `max`, one question after another; each answer is
- * stored as it arrives and added to `checks`. `queue` holds `checkId`s and `live` adverts seen today.
+ * stored as it arrives and added to `checks`. `queue` holds `checkId`s, and `live` the adverts seen these days.
  */
 export async function confirmClosed(queue: readonly string[], checks: Map<string, ClosedCheck>, live: readonly string[]): Promise<Record<string, CheckResult>> {
   if (queue.length) await collection().createIndex({ id: 1 }, { unique: true });
