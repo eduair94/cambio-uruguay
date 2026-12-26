@@ -12,6 +12,7 @@ import {
   computerSortRows,
   type ComputerFacetRow,
 } from './computadoras'
+import type { ClosedFacets, MaybeClosed } from './closedScope'
 import { CAR_PART_PIECES, CAR_PART_SYSTEMS, type CarPartSystem } from './carPartsTaxonomy'
 import {
   multiFilterLabel,
@@ -40,7 +41,7 @@ export type CarPartSide = 'izquierdo' | 'derecho'
 export type CarPartPosition = 'delantero' | 'trasero'
 
 /** Una fila tal como la sirve la API (`CAR_PARTS_ROW_PROJECTION`). */
-export interface CarPartPublicListing {
+export interface CarPartPublicListing extends MaybeClosed {
   listingId: string
   kind: CarPartKind
   source: CarPartSource
@@ -388,6 +389,15 @@ export function carPartsLocation(query: CarPartsQuery): {
 }
 export const carPartsBrandPath = (brandSlug: string): string => `${CAR_PARTS_PATH}/${brandSlug}`
 
+/**
+ * La consulta de `/repuestos-de-autos-uruguay/vendidos`: siempre autos por partes. Sólo Facebook dice
+ * qué se vendió (classes/closedlistings/sources.ts) y de ahí el directorio no toma piezas sueltas.
+ */
+export const carPartsClosedRaw = (raw: Record<string, unknown>): Record<string, unknown> => ({
+  ...raw,
+  tipo: 'vehiculos',
+})
+
 /** ¿Hay algún filtro además de la marca de la ruta? Esas URLs son copias finas: `noindex, follow`. */
 export function carPartsFiltered(query: CarPartsQuery): boolean {
   return Object.keys(carPartsLocation(query).query).some(name => name !== 'orden')
@@ -700,6 +710,8 @@ export interface CarPartsListResponse {
   items: CarPartPublicListing[]
   facets: CarPartsFacets
   coverage: CarPartsCoverage | null
+  /** Los filtros propios de lo que ya no se ofrece; sólo en `/api/repuestos/vendidos`. */
+  closed?: ClosedFacets
 }
 
 export function carPartsEmptyList(

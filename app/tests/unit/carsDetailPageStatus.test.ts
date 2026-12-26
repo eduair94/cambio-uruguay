@@ -21,10 +21,11 @@ import * as carRivals from '../../utils/carRivals'
 import * as carsRisk from '../../utils/carsRisk'
 import * as carsSpecs from '../../utils/carsSpecs'
 import * as vehicleCosts from '../../utils/vehicleCosts'
+import * as closedPages from '../../utils/closedPages'
+import * as closedScope from '../../utils/closedScope'
 import * as facebookItem from '../../utils/facebookItem'
 import { publishedDay } from '../../utils/publishedAgo'
 import type { FacebookItemView } from '../../utils/facebookItem'
-import type { PublicCarListing } from '../../utils/carsPublic'
 
 // La ficha de un aviso de auto, ejecutada tal cual está escrita, con un aviso que YA NO ESTÁ.
 // El 22/9/2026 la galería se leía ansiosamente en setup (`ref(gallery.value[0])`) sobre
@@ -49,7 +50,7 @@ const { outputText } = ts.transpileModule(
 // cualquier identificador con la palabra inglesa para "clave" seguido de un valor con dígitos.
 const ADVERT = 'ml-MLU1490460672'
 
-function listing(overrides: Partial<PublicCarListing> = {}): PublicCarListing {
+function listing(overrides: Partial<cars.CarListing> = {}): cars.CarListing {
   return {
     key: ADVERT,
     brand: 'Peugeot',
@@ -82,13 +83,13 @@ function listing(overrides: Partial<PublicCarListing> = {}): PublicCarListing {
     flags: [],
     opportunity: null,
     ...overrides,
-  } as PublicCarListing
+  } as cars.CarListing
 }
 
 type Scenario =
   | { kind: 'missing' }
   | { kind: 'unavailable' }
-  | { kind: 'live'; car?: Partial<PublicCarListing>; facebook?: FacebookItemView }
+  | { kind: 'live'; car?: Partial<cars.CarListing>; facebook?: FacebookItemView }
 
 async function setupPage(scenario: Scenario) {
   const head = createHead()
@@ -134,6 +135,8 @@ async function setupPage(scenario: Scenario) {
         '~/utils/carsRisk': carsRisk,
         '~/utils/carsSpecs': carsSpecs,
         '~/utils/vehicleCosts': vehicleCosts,
+        '~/utils/closedPages': closedPages,
+        '~/utils/closedScope': closedScope,
         '~/utils/facebookItem': facebookItem,
       }
       if (name in modules) return modules[name]
@@ -240,6 +243,25 @@ describe('autos advert page status (SSR setup executed as written)', () => {
     expect(headTags).toContain(`https://cambio-uruguay.com/autos-usados-uruguay/${ADVERT}`)
     expect(headTags).toContain('application/ld+json')
     expect(headTags).toContain('"@type":"Car"')
+  })
+
+  it('keeps the sheet of an advert that closed: what happened, and no offer for the search engine', async () => {
+    const { bindings, setResponseStatus, head } = await setupPage({
+      kind: 'live',
+      car: { closed: { state: 'sold', since: '2026-12-20', days: 12, exact: true } },
+    })
+    expect(setResponseStatus).not.toHaveBeenCalled()
+    expect(bindings.closed.value).toMatchObject({ state: 'sold' })
+    // Los pasos antes de señar son para quien compra; sin nada declarado, la sección no está.
+    expect(bindings.hasCheck.value).toBe(false)
+    expect(bindings.breadcrumbs.value).toContainEqual({
+      title: 'Vendidos y retirados',
+      to: '/autos-usados-uruguay/vendidos',
+    })
+    const { headTags } = await renderSSRHead(head)
+    expect(headTags).toContain('noindex, follow')
+    expect(headTags).toContain('ya no se ofrece')
+    expect(headTags).not.toContain('"@type":"Offer"')
   })
 
   it('falls back to the search-card cover when the advert page was never read', async () => {

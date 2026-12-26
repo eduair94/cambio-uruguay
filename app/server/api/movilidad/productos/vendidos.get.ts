@@ -1,6 +1,5 @@
-import { equiparProductosNormalize } from '../../../../utils/equiparProductos'
 import { closedDirectory } from '../../../utils/closedDirectory'
-import { equiparProductosMatch } from '../../../utils/equiparProductos'
+import { CLOSED_MATCH } from '../../../utils/closedMatch'
 import { movilidadProductosMeta } from '../../../utils/retailMeta'
 import { retailProductosResponse } from '../../../utils/retailProductos'
 
@@ -10,7 +9,10 @@ import { retailProductosResponse } from '../../../utils/retailProductos'
  */
 export default defineEventHandler(event =>
   closedDirectory(event, 'movilidad', {
-    match: raw => equiparProductosMatch(equiparProductosNormalize(raw, 'movilidad'), ''),
+    match: raw =>
+      (raw.categoria === 'bicicleta-electrica'
+        ? CLOSED_MATCH.bicicletas
+        : CLOSED_MATCH.monopatines)(raw),
     respond: (raw, source) =>
       retailProductosResponse(event, raw, {
         ...source,

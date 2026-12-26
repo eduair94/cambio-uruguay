@@ -20,6 +20,7 @@
       />
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
+      <ClosedMark :closed="moto.closed" />
       <div v-if="moto.priceDrop || risk || moto.specs?.uniqueOwner" class="cu-listing-card__badges">
         <span v-if="moto.priceDrop" class="cu-listing-card__tag cu-listing-card__tag--drop">
           Bajó {{ motoMoney(moto.priceDrop.from - moto.price, moto.currency) }}
@@ -65,7 +66,7 @@
       </p>
       <p v-if="place" class="cu-listing-card__meta">{{ place }}</p>
       <p class="cu-listing-card__meta cu-listing-card__source">{{ moto.sourceName }}</p>
-      <MotosCompareLink :moto-key="moto.key" />
+      <MotosCompareLink v-if="!moto.closed" :moto-key="moto.key" />
     </div>
   </article>
 </template>

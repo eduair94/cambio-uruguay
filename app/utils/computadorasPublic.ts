@@ -13,6 +13,8 @@
 // `app/utils` es un namespace PLANO de auto-imports: todo lo exportado lleva prefijo
 // `computer`/`COMPUTER_`.
 
+import type { MaybeClosed } from './closedScope'
+
 export type ComputerPublicSource = 'facebook' | 'mercadolibre'
 
 /** Una computadora entera… */
@@ -217,7 +219,7 @@ export interface ComputerPublicOpportunity {
   savingsPct: number
 }
 
-export interface ComputerPublicListing {
+export interface ComputerPublicListing extends MaybeClosed {
   /** `fb-<id>` o `ml-<MLU…>`: la ruta de la ficha. */
   slug: string
   source: ComputerPublicSource

@@ -1,6 +1,5 @@
-import { equiparProductosNormalize } from '../../../../utils/equiparProductos'
 import { closedDirectory } from '../../../utils/closedDirectory'
-import { equiparProductosMatch } from '../../../utils/equiparProductos'
+import { CLOSED_MATCH } from '../../../utils/closedMatch'
 import { equiparProductosMeta } from '../../../utils/retailMeta'
 import { retailProductosResponse } from '../../../utils/retailProductos'
 
@@ -10,7 +9,7 @@ import { retailProductosResponse } from '../../../utils/retailProductos'
  */
 export default defineEventHandler(event =>
   closedDirectory(event, 'equipar', {
-    match: raw => equiparProductosMatch(equiparProductosNormalize(raw, 'equipar'), ''),
+    match: CLOSED_MATCH.equipar,
     respond: (raw, source) =>
       retailProductosResponse(event, raw, {
         ...source,

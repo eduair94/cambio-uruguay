@@ -230,8 +230,18 @@ export const DIRECTORIO_PATHS = new Set([
   "/armar-pc-uruguay",
   "/componentes-pc-uruguay",
   "/analisis-computadoras-uruguay",
-  // Los avisos que dejaron de ofrecerse (2026-12-25): la misma grilla, de todos los directorios.
+  // Los avisos que dejaron de ofrecerse (2026-12-25): su índice y la página de cada directorio.
   "/avisos-vendidos-uruguay",
+  "/monopatines-electricos-uruguay/vendidos",
+  "/bicicletas-electricas-uruguay/vendidas",
+  "/equipar-casa-uruguay/productos/vendidos",
+  "/cortadoras-de-cesped-uruguay/vendidas",
+  "/computadoras-usadas-uruguay/vendidas",
+  "/autos-usados-uruguay/vendidos",
+  "/motos-usadas-uruguay/vendidas",
+  "/alquileres-uruguay/alquilados",
+  "/venta-viviendas-uruguay/vendidas",
+  "/repuestos-de-autos-uruguay/vendidos",
   // Cortadoras de césped y tractores (2026-12-04): directorio de avisos relevado por un job, como
   // computadoras.
   "/cortadoras-de-cesped-uruguay",

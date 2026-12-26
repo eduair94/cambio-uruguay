@@ -11,7 +11,13 @@
   <section class="car-insight" data-testid="car-price-insight">
     <EngravedHead art="ficha-precio" class="mb-4">
       <h2 class="cu-block-title mb-0">
-        {{ offer ? '¿Vale lo que te piden?' : '¿Vale lo que piden?' }}
+        {{
+          offer
+            ? '¿Vale lo que te piden?'
+            : car.closed
+              ? '¿Valía lo que pedían?'
+              : '¿Vale lo que piden?'
+        }}
       </h2>
       <div v-if="position" class="car-insight__verdict mt-2">
         <CarsVerdictBadge :verdict="position.verdict" />
@@ -50,7 +56,7 @@
           :median="insight.km.expected"
           :value="car.priceUsd"
           :band-text="`unos ${formatCarUsd(insight.km.expected)}, entre ${formatCarUsd(insight.km.low)} y ${formatCarUsd(insight.km.high)}`"
-          :label="`Por sus ${formatCarKm(car.km)} se espera entre ${formatCarUsd(insight.km.low)} y ${formatCarUsd(insight.km.high)}; ${offer ? 'te piden' : 'este aviso pide'} ${formatCarUsd(car.priceUsd)}`"
+          :label="`Por sus ${formatCarKm(car.km)} se espera entre ${formatCarUsd(insight.km.low)} y ${formatCarUsd(insight.km.high)}; ${offer ? 'te piden' : car.closed ? 'este aviso pedía' : 'este aviso pide'} ${formatCarUsd(car.priceUsd)}`"
           class="mb-4"
         />
       </template>
@@ -64,7 +70,7 @@
         >.
       </p>
       <VAlert
-        v-if="position.verdict === 'muy-bajo'"
+        v-if="position.verdict === 'muy-bajo' && !car.closed"
         type="warning"
         variant="outlined"
         density="compact"
@@ -79,10 +85,16 @@
         Preguntá antes de entusiasmarte.
       </VAlert>
       <p v-if="declares" class="text-body-2 text-medium-emphasis mb-2">
-        Este aviso declara algo (ver arriba) y se compara contra autos que no declaran nada: es
-        esperable que pida menos.
+        <template v-if="car.closed">
+          Este aviso declaraba algo y se compara contra autos que no declaran nada: es esperable que
+          pidiera menos.
+        </template>
+        <template v-else>
+          Este aviso declara algo (ver arriba) y se compara contra autos que no declaran nada: es
+          esperable que pida menos.
+        </template>
       </p>
-      <p v-if="car.currencyInferred" class="text-body-2 text-medium-emphasis mb-2">
+      <p v-if="car.currencyInferred && !car.closed" class="text-body-2 text-medium-emphasis mb-2">
         Ojo: el aviso no dice la moneda y la dedujimos. Si el vendedor pide pesos y no dólares (o al
         revés), esta comparación no vale: confirmalo antes de sacar conclusiones.
       </p>
@@ -116,8 +128,8 @@
 
     <p v-if="!insight.km && insight.kmDoubtful" class="text-body-2 text-medium-emphasis mb-2">
       Los {{ formatCarKm(car.km) }} que {{ offer ? 'pusiste' : 'dice el aviso' }} son pocos para un
-      auto de {{ car.year }} (o parecen un número de relleno), así que no los usamos para comparar:
-      preguntá el kilometraje real.
+      auto de {{ car.year }} (o parecen un número de relleno), así que no los usamos para
+      comparar<template v-if="!car.closed">: preguntá el kilometraje real</template>.
     </p>
 
     <CarsInsightPicks v-if="picks" :insight="insight" :car="car" :offer="offer" class="mt-6" />
@@ -126,14 +138,14 @@
 
 <script setup lang="ts">
 import { cheaperThanText, type CarInsight } from '~/utils/carInsight'
-import { formatCarKm, formatCarUsd } from '~/utils/cars'
+import { formatCarKm, formatCarUsd, type CarListing } from '~/utils/cars'
 import { quickFacts } from '~/utils/directoryQuickView'
-import type { PublicCarListing, PublicCarMarketRow } from '~/utils/carsPublic'
+import type { PublicCarMarketRow } from '~/utils/carsPublic'
 
 const props = withDefaults(
   defineProps<{
     insight: CarInsight
-    car: PublicCarListing
+    car: CarListing
     /** La cohorte del snapshot de mercado (todos los avisos), para cuando no hay veredicto. */
     cohort?: PublicCarMarketRow | null
     /** El auto no es un aviso del directorio: lo escribió la persona en el tasador. */
@@ -149,7 +161,9 @@ const props = withDefaults(
 
 const position = computed(() => props.insight.position)
 const isNew = computed(() => props.car.condition === 'new')
-const asks = computed(() => (props.offer ? 'Te piden' : 'Este aviso pide'))
+const asks = computed(() =>
+  props.offer ? 'Te piden' : props.car.closed ? 'Este aviso pedía' : 'Este aviso pide'
+)
 const declares = computed(() => props.car.risks.length > 0 || props.car.flags.length > 0)
 
 const KM_BASIS_LABELS: Record<NonNullable<CarInsight['km']>['basis'], string> = {

@@ -54,7 +54,7 @@ definePageMeta({ wide: true })
 defineI18nRoute({ locales: ['es'] })
 const localePath = useLocalePath()
 const landing = useSearchLanding(CAR_LANDINGS)
-const { query, data, failed, searching, update } = await useCarsDirectory('usados', landing)
+const { query, data, failed, searching, update } = await useCarsDirectory('usados', { landing })
 
 const brands = computed(() =>
   (data.value?.facets.brands ?? []).slice(0, 10).map(brand => ({

@@ -1,6 +1,9 @@
 // Las páginas de lo que ya no se ofrece, una por directorio: la misma interfaz del directorio (sus
 // filtros, su tarjeta, su vista rápida) sobre las copias de lo cerrado. docs/app/AVISOS_VENDIDOS.md.
 import type { ClosedRubro } from './closedListings'
+import type { ClosedPace } from './closedScope'
+import { multiFilterList, multiFilterOf } from './multiFilter'
+import { CLOSED_ESTADOS } from './closedListings'
 
 export interface ClosedPage {
   key: string
@@ -112,10 +115,10 @@ export const CLOSED_PAGES = [
     icon: 'mdi-car-cog',
     liveLabel: 'Repuestos en venta',
     crumb: 'Repuestos de autos',
-    title: 'Repuestos de autos vendidos en Uruguay',
-    lead: 'Los repuestos y los autos por partes que dejaron de ofrecerse en los últimos 60 días: cuánto pedían y cuántos días estuvieron publicados.',
+    title: 'Autos por partes vendidos en Uruguay',
+    lead: 'Los autos que se ofrecían para repuestos y dejaron de publicarse en los últimos 60 días: de qué marca y modelo eran, dónde estaban y cuántos días estuvieron publicados.',
     description:
-      'Repuestos y autos por partes vendidos en Uruguay en los últimos 60 días: cuánto pedían y cuántos días estuvieron publicados.',
+      'Autos por partes vendidos o retirados en Uruguay en los últimos 60 días: marca, modelo, dónde estaban y cuántos días estuvieron publicados.',
   }),
 ] as const satisfies readonly ClosedPage[]
 
@@ -125,4 +128,37 @@ export function closedPage(key: string): ClosedPage {
   const found = CLOSED_PAGES.find(item => item.key === key)
   if (!found) throw new Error(`closedPages: no hay página «${key}»`)
   return found
+}
+
+// ── El índice, /avisos-vendidos-uruguay ─────────────────────────────────────
+export interface ClosedHubItem {
+  key: ClosedPageKey
+  /** Los que muestra su página sin filtros. */
+  total: number
+  /** Los que quien publicó marcó como vendidos o alquilados. */
+  sold: number
+  pace: ClosedPace | null
+}
+export interface ClosedHubResponse {
+  status: 'ok' | 'unavailable'
+  items: ClosedHubItem[]
+}
+
+/**
+ * Hasta el 26/12/2026 el índice era una sola lista de todos los rubros: `?rubro=autos&estado=vendido`
+ * es hoy la página de autos con ese filtro. null si la dirección no elige un solo rubro. PURA.
+ */
+export function closedLegacyTarget(
+  query: Record<string, unknown>
+): { path: string; query: Record<string, string> } | null {
+  const rubros = multiFilterList(
+    multiFilterOf(
+      query.rubro,
+      CLOSED_PAGES.map(item => item.rubro)
+    )
+  )
+  const target = rubros.length === 1 && CLOSED_PAGES.find(item => item.rubro === rubros[0])
+  if (!target) return null
+  const cierre = multiFilterOf(query.estado, CLOSED_ESTADOS)
+  return { path: target.path, query: cierre ? { cierre } : {} }
 }

@@ -1,6 +1,18 @@
 import { closedDay, closedSinceLabel, closedStateLabel, type ClosedRubro } from './closedListings'
 import { closedLinkWorks, closedNumberOfDays, type ClosedInfo } from './closedScope'
-import { quickFacts, type QuickViewModel } from './directoryQuickView'
+import { quickFacts, type QuickViewFact, type QuickViewModel } from './directoryQuickView'
+
+/** Qué pasó, cuándo y cuánto estuvo publicado, como datos de una vista rápida. */
+export const closedFacts = (
+  closed: ClosedInfo,
+  rubro: ClosedRubro,
+  locale: string
+): QuickViewFact[] =>
+  quickFacts([
+    ['Qué pasó', closedStateLabel({ state: closed.state, rubro })],
+    [closedSinceLabel(closed).replace(/:$/, ''), closedDay(closed.since, locale)],
+    ['Tiempo publicado', closedNumberOfDays(closed)],
+  ])
 
 /**
  * La vista rápida de un aviso que ya no se ofrece: la misma del directorio, con qué pasó adelante de
@@ -17,13 +29,6 @@ export function closedQuickView(
     priceLabel: 'Pedía',
     comparables: null,
     externalHref: closedLinkWorks(closed) ? view.externalHref : null,
-    facts: [
-      ...quickFacts([
-        ['Qué pasó', closedStateLabel({ state: closed.state, rubro })],
-        [closedSinceLabel(closed).replace(/:$/, ''), closedDay(closed.since, locale)],
-        ['Tiempo publicado', closedNumberOfDays(closed)],
-      ]),
-      ...view.facts,
-    ],
+    facts: [...closedFacts(closed, rubro, locale), ...view.facts],
   }
 }

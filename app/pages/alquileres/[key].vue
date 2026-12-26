@@ -13,6 +13,7 @@ import RentalReactionVideos from '~/components/rentals/RentalReactionVideos.vue'
 import BudgetPlanner from '~/components/rentals/BudgetPlanner.vue'
 import PropertyGallery from '~/components/rentals/PropertyGallery.vue'
 import { facebookItemIdFromUrl } from '~/utils/facebookItem'
+import { closedLinkWorks } from '~/utils/closedScope'
 import { listingSections } from '~/utils/listingSections'
 import { rentalPageMessages } from '~/utils/rentalPageMessages'
 import type { RentalPageResponse } from '~/utils/rentalPage'
@@ -99,6 +100,10 @@ const { data, pending, error, refresh } = await useAsyncData<RentalPageResponse>
 )
 availability.watchChanges(() => refresh())
 const property = computed(() => data.value?.property ?? null)
+/** Qué pasó con una vivienda que ya no se ofrece: la ficha de siempre, sin contactos ni avisos. */
+const closed = computed(() => property.value?.closed ?? null)
+/** El aviso del portal se puede abrir. */
+const linkWorks = computed(() => !closed.value || closedLinkWorks(closed.value))
 const failureCode = computed(() => {
   const failure = error.value as { statusCode?: number; data?: { statusCode?: number } } | null
   return failure?.statusCode === 404 || failure?.data?.statusCode === 404 ? 404 : 503
@@ -135,7 +140,7 @@ const canonical = computed(
 const selectedId = ref('')
 const offerId = (offer: RentalOffer) => `${offer.source}:${offer.listingId}`
 const offers = computed(() =>
-  (property.value?.offers ?? []).filter(offer => rentalSavedSafeUrl(offer.url))
+  (property.value?.offers ?? []).filter(offer => closed.value || rentalSavedSafeUrl(offer.url))
 )
 const defaultOffer = computed(() => property.value?.matchingOffer ?? offers.value[0])
 const selectedOffer = computed(
@@ -155,18 +160,22 @@ const sourceName = (key: RentalOffer['source']) => RENTAL_SOURCE_LABEL[key]
 // La brecha se calcula sobre los avisos QUE SE MUESTRAN (`offers`, ya filtrados por enlace usable):
 // anunciar un precio más barato en un aviso que la ficha no enlaza sería una promesa sin puerta.
 const priceGap = computed(() =>
-  property.value ? portalPriceGap({ ...property.value, offers: offers.value }) : null
+  property.value && !closed.value
+    ? portalPriceGap({ ...property.value, offers: offers.value })
+    : null
 )
 // Mismo instante para servidor y cliente: ver el comentario en /alquileres-uruguay.
 const renderedAt = useState('rental-rendered-at', () => Date.now())
 const listedFor = computed(() =>
-  property.value
+  property.value && !closed.value
     ? rentalListedFor({ ...property.value, offers: offers.value }, new Date(renderedAt.value))
     : null
 )
 // La frescura del aviso elegido, debajo de su precio (utils/rentalSeenLabel.ts).
 const seen = computed(() =>
-  selectedOffer.value ? rentalSeenLabel(selectedOffer.value.lastSeen, renderedAt.value) : null
+  selectedOffer.value && !closed.value
+    ? rentalSeenLabel(selectedOffer.value.lastSeen, renderedAt.value)
+    : null
 )
 const money = (value: number, currency: RentalOffer['currency'] = 'UYU') =>
   rentalMoney(value, currency, locale.value)
@@ -413,7 +422,7 @@ const branches = computed(() =>
 )
 // La invitación del final (experimento A/B `seguimiento`): alquileres nuevos en el mismo barrio.
 declareFollowUpAlert(() =>
-  property.value?.department
+  property.value?.department && !closed.value
     ? {
         kind: 'rental-search',
         filters: {
@@ -445,6 +454,7 @@ const questions = computed(() => [
 // Redes sociales y dueño directo: las tres líneas contra la estafa de la seña.
 const scamWarning = computed(() => rentalScamWarning(selectedOffer.value))
 const market = computed(() => data.value?.market)
+const showMarket = computed(() => !closed.value && market.value?.status !== 'not_comparable')
 const difference = computed(() => {
   if (!selectedOffer.value || !market.value?.medianRentUyu) return null
   const rent = rentalAmountUyu(
@@ -491,7 +501,7 @@ const sections = computed(() =>
       icon: 'mdi-map-marker-outline',
       note: [street.value, zone.value].filter(Boolean).join(' · ') || null,
     },
-    market.value?.status !== 'not_comparable' && {
+    showMarket.value && {
       href: '#rental-market-title',
       label: t('marketShort'),
       icon: 'mdi-tag-outline',
@@ -503,7 +513,7 @@ const sections = computed(() =>
       icon: 'mdi-bullhorn-outline',
       note: [...new Set(offers.value.map(source))].join(', ') || null,
     },
-    {
+    !closed.value && {
       href: '#rental-visit-title',
       label: t('visitShort'),
       icon: 'mdi-clipboard-check-outline',
@@ -715,7 +725,8 @@ useHead(() => ({
   // éste REEMPLAZA la canónica localizada en vez de sumarse — la ficha salía con dos <link canonical>.
   link: [{ id: 'i18n-can', rel: 'canonical', href: canonical.value }],
   script:
-    property.value && !error.value
+    // Lo que ya no se ofrece no se anuncia como una oferta.
+    property.value && !error.value && !closed.value
       ? [
           {
             type: 'application/ld+json',
@@ -857,6 +868,13 @@ useHead(() => ({
     </section>
     <div v-else class="rental-page__layout">
       <article class="rental-page__main">
+        <ClosedNotice
+          v-if="closed"
+          :closed="closed"
+          rubro="alquileres"
+          page="alquileres"
+          class="mb-4"
+        />
         <header class="rental-page__heading">
           <div class="rental-page__heading-row">
             <!-- cu-keep-together: an Auto Ads unit placed between the kicker and the title goes after
@@ -870,6 +888,7 @@ useHead(() => ({
             </div>
             <div class="rental-page__tools">
               <VBtn
+                v-if="!closed"
                 :icon="favorite ? 'mdi-heart' : 'mdi-heart-outline'"
                 variant="text"
                 :aria-pressed="favorite"
@@ -899,6 +918,7 @@ useHead(() => ({
             t('uncertainData')
           }}</VAlert>
           <ListingPresentationButton
+            v-if="!closed"
             :source="{ kind: 'rental', property, offer: selectedOffer, market }"
             class="mt-4"
             data-cta="rental-presentation"
@@ -951,12 +971,16 @@ useHead(() => ({
           <p class="rental-page__note">{{ t('sourceFacts') }}</p>
           <!-- Lo que las FOTOS del aviso elegido muestran y el aviso no dice, rotulado como visto por
                una IA (utils/photoFactsPublic.ts). Lo pide el navegador: no cambia el HTML de la ficha. -->
-          <RentalPhotoFacts :property-key="propertyKey" :listing-id="selectedOffer.listingId" />
+          <RentalPhotoFacts
+            v-if="linkWorks"
+            :property-key="propertyKey"
+            :listing-id="selectedOffer.listingId"
+          />
         </section>
         <!-- Los videos de canales que comentan alquileres donde apareció este aviso, confirmado
              comparando cuadros del video con sus fotos (docs/app/RENTAL_REACTIONS.md). Lo pide el
              navegador: no cambia el HTML de la ficha. -->
-        <RentalReactionVideos :property-key="propertyKey" />
+        <RentalReactionVideos v-if="linkWorks" :property-key="propertyKey" />
         <!-- La variación del AVISO elegido, no de la vivienda: la misma vivienda publicada en tres
              portales tiene tres precios pedidos, y promediarlos sería un número que nadie publicó. -->
         <section
@@ -1072,7 +1096,7 @@ useHead(() => ({
           />
         </section>
         <section
-          v-if="market?.status !== 'not_comparable'"
+          v-if="showMarket"
           class="rental-page__section"
           aria-labelledby="rental-market-title"
         >
@@ -1136,6 +1160,7 @@ useHead(() => ({
             <p class="text-caption mb-0">{{ t('gapNote') }}</p>
           </VAlert>
           <RentalsAvailabilityReport
+            v-if="!closed"
             :offers="offers"
             :summary="property.availability"
             :preferred="selectedOffer || undefined"
@@ -1189,7 +1214,7 @@ useHead(() => ({
                   </dd>
                 </div>
               </dl>
-              <PropertyAdvertiserContact :publisher="offer" />
+              <PropertyAdvertiserContact v-if="!closed" :publisher="offer" />
               <p v-if="publishedOf(offer)" class="rental-page__offer-seen">
                 {{ t('published') }} <PublishedText :at="publishedOf(offer)!" />
               </p>
@@ -1209,6 +1234,7 @@ useHead(() => ({
                   @click="selectedId = offerId(offer)"
                   >{{ t('chooseOffer') }}</VBtn
                 ><VBtn
+                  v-if="linkWorks"
                   :href="rentalSavedSafeUrl(offer.url)!"
                   target="_blank"
                   rel="noopener noreferrer nofollow"
@@ -1221,8 +1247,13 @@ useHead(() => ({
             </li>
           </ul>
         </section>
-        <BudgetPlanner :key="property.key" :offer="selectedOffer" :usd-uyu="usdUyu" />
-        <section class="rental-page__section" aria-labelledby="rental-visit-title">
+        <BudgetPlanner
+          v-if="!closed"
+          :key="property.key"
+          :offer="selectedOffer"
+          :usd-uyu="usdUyu"
+        />
+        <section v-if="!closed" class="rental-page__section" aria-labelledby="rental-visit-title">
           <h2 id="rental-visit-title" class="cu-block-title">{{ t('visitTitle') }}</h2>
           <p>{{ t('visitIntro') }}</p>
           <div v-if="scamWarning" class="rental-page__safety" data-testid="rental-scam-lines">
@@ -1281,7 +1312,7 @@ useHead(() => ({
         <!-- Al final de la columna a propósito: llega tarde (se pide al acercarse) y mide ~1.200px; si
              quedara arriba de una sección del índice, saltar a esa sección la empujaría. -->
         <PropertyPriceInsight
-          v-if="data?.property"
+          v-if="data?.property && !closed"
           operation="alquiler"
           :property-key="data.property.key"
           class="rental-page__section"
@@ -1355,6 +1386,7 @@ useHead(() => ({
           </template>
         </p>
         <VBtn
+          v-if="linkWorks"
           :href="rentalSavedSafeUrl(selectedOffer.url)!"
           target="_blank"
           rel="noopener noreferrer nofollow"
@@ -1363,7 +1395,7 @@ useHead(() => ({
           class="rental-page__contact"
           data-testid="rental-page-contact"
           data-cta="rental-contact-aside"
-          >{{ t('contact') }}</VBtn
+          >{{ closed ? t('mapOpen', { source: source(selectedOffer) }) : t('contact') }}</VBtn
         >
         <div class="rental-page__publisher">
           <p>
@@ -1381,11 +1413,12 @@ useHead(() => ({
               <strong>{{ seller(selectedOffer) }}</strong>
             </span>
           </p>
-          <PropertyAdvertiserContact :publisher="selectedOffer" compact />
+          <PropertyAdvertiserContact v-if="!closed" :publisher="selectedOffer" compact />
         </div>
         <!-- El teléfono del anunciante con un clic, sin pasar por el portal, cuando lo tenemos y
              ningún aviso lo trae ya en su contacto público. -->
         <PropertyPhoneReveal
+          v-if="!closed"
           operation="rent"
           :property-key="property.key"
           :title="property.title"
@@ -1395,6 +1428,7 @@ useHead(() => ({
           class="rental-page__phone"
         />
         <VBtn
+          v-if="!closed"
           :prepend-icon="favorite ? 'mdi-heart' : 'mdi-heart-outline'"
           :aria-pressed="favorite"
           variant="tonal"
@@ -1403,7 +1437,7 @@ useHead(() => ({
           @click="save"
           >{{ t(favorite ? 'unfavorite' : 'favorite') }}</VBtn
         >
-        <p class="rental-page__note">{{ t('saveHint') }}</p>
+        <p v-if="!closed" class="rental-page__note">{{ t('saveHint') }}</p>
         <p v-if="offers.length > 1" class="rental-page__decision-link">
           <a href="#rental-page-offers">{{ t('advertsShort') }} ({{ offers.length }})</a>
         </p>
@@ -1418,7 +1452,7 @@ useHead(() => ({
         <p class="rental-page__note">{{ t('similarHint') }}</p>
         <RentalsSimilarCards :items="data.similar" />
       </section>
-      <ClientOnly>
+      <ClientOnly v-if="!closed">
         <RentalsFeedbackMicroSurvey
           surface="ficha"
           :property-key="property?.key ?? null"
@@ -1434,7 +1468,7 @@ useHead(() => ({
         }}</NuxtLink
         ><NuxtLink :to="localePath('/alquilar-estando-en-clearing')">{{ t('clearing') }}</NuxtLink>
       </nav>
-      <div class="rental-page__mobile-action cu-bottom-bar">
+      <div v-if="!closed" class="rental-page__mobile-action cu-bottom-bar">
         <VBtn
           :icon="favorite ? 'mdi-heart' : 'mdi-heart-outline'"
           :aria-label="t(favorite ? 'unfavorite' : 'favorite')"

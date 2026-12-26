@@ -1,11 +1,12 @@
 <!--
-  La lista del buscador de autos. La montan dos páginas, /autos-usados-uruguay y /autos-0km-uruguay; el
-  estado llega de `useCarsDirectory` y toda búsqueda sale por `update`.
+  La lista del buscador de autos. La montan /autos-usados-uruguay, /autos-0km-uruguay y la página de los
+  que ya no se ofrecen (composables/useClosedMode.ts); el estado llega de `useCarsDirectory` y toda
+  búsqueda sale por `update`.
 -->
 <template>
   <!-- Varias raíces a propósito: cada bloque queda como hijo directo del <VContainer> de la página,
        que es donde el layout decide el ancho (DESIGN.md, «The Directory Frame Rule»). -->
-  <header class="mb-6">
+  <header v-if="!closed" class="mb-6">
     <slot name="header" />
     <!-- Las oportunidades y "¿el auto tiene deudas?" están en la barra "En esta sección". -->
     <div class="cars-header-actions">
@@ -64,24 +65,24 @@
       </VBtnToggle>
       <DirectoryToolbar
         v-if="smAndDown"
-        :sort="query.sort"
-        :items="sortItems"
+        :sort="sort.value.value"
+        :items="sort.items.value"
         :active-count="filterChips.length"
         :open="filtersOpen"
         :assistant="onlyNew ? undefined : 'autos'"
         :assistant-filters="filterChips.map(chip => chip.label)"
         @open="filtersOpen = true"
-        @update:sort="value => update({ ...query, sort: value as CarSort, page: 1 })"
+        @update:sort="sort.pick"
       />
       <DirectoryFilterChips
         :chips="filterChips"
         @remove="chip => update(carsQueryWithout(query, chip.keys))"
-        @clear="update(carsQueryCleared(query))"
+        @clear="clear"
       />
       <!-- Sin filtros puestos: volver a una búsqueda reciente con un toque. Arriba del contador,
            como en el comp aprobado: es lo primero que alguien que vuelve quiere tocar. -->
       <DirectoryRecentSearches
-        v-if="!filterChips.length"
+        v-if="!closed && !filterChips.length"
         :searches="recent"
         noun="aviso"
         noun-plural="avisos"
@@ -98,9 +99,14 @@
           }}
         </h2>
         <div class="d-flex align-center ga-3">
+          <DirectorySavedButton
+            v-if="closed"
+            :count="review.savedCount.value"
+            @click="review.savedOpen.value = true"
+          />
           <!-- Las alertas leen el catálogo de usados: en los 0 km no hay qué avisar. -->
           <RentalAlertButton
-            v-if="!onlyNew"
+            v-if="!onlyNew && !closed"
             kind="car-search"
             :filters="alertFilters"
             :compact="smAndDown"
@@ -108,14 +114,14 @@
           />
           <VSelect
             v-if="!smAndDown"
-            :model-value="query.sort"
-            :items="sortItems"
+            :model-value="sort.value.value"
+            :items="[...sort.items.value]"
             label="Ordenar"
             density="compact"
             variant="outlined"
             hide-details
             class="cars-sort"
-            @update:model-value="value => update({ ...query, sort: value, page: 1 })"
+            @update:model-value="sort.pick"
           />
         </div>
       </div>
@@ -139,16 +145,14 @@
       <EmptyResults
         v-else-if="noResults"
         art="autos"
-        :title="
-          filterChips.length ? 'Ningún aviso con estos filtros' : 'No hay avisos publicados ahora'
-        "
+        :title="filterCount ? 'Ningún aviso con estos filtros' : 'No hay avisos publicados ahora'"
         :suggestions="relaxSuggestions"
-        :clearable="filterChips.length > 1"
+        :clearable="filterCount > 1"
         noun="aviso"
         noun-plural="avisos"
         class="mb-4"
         @remove="key => removeChip(key)"
-        @clear="update(carsQueryCleared(query))"
+        @clear="clear"
       >
         <template v-if="filterChips.length">
           Sacá un filtro y mirá cuántos aparecen{{
@@ -259,7 +263,6 @@ import {
   carPath,
   carsCostPreference,
   carsFilterChips,
-  carsListKey,
   carsQueryCleared,
   carsQueryParams,
   carsQueryWithout,
@@ -267,12 +270,12 @@ import {
   formatCarPrice,
   normalizeCarsQuery,
   type CarSort,
+  type CarListing,
   type CarsQuery,
   type CarsResponse,
   carYearText,
 } from '~/utils/cars'
 import { carInsuranceFuelClaim, type CarCostPreference } from '~/utils/carOwnership'
-import type { PublicCarListing } from '~/utils/carsPublic'
 
 const props = defineProps<{
   query: CarsQuery
@@ -285,6 +288,9 @@ const props = defineProps<{
 const emit = defineEmits<{ update: [query: CarsQuery] }>()
 
 const { smAndDown } = useDisplay()
+/** Los que ya no se ofrecen: el mismo buscador, sin lo que sirve para comprar (alertas, comparador). */
+const closed = useClosed()
+const load = carsLoader(closed)
 const filtersOpen = ref(false)
 // El cajón es sólo de mobile: si la ventana crece con él abierto, los filtros ya están
 // a la vista en la columna y un diálogo encima no tendría a qué volver.
@@ -344,6 +350,12 @@ const sortItems = computed(() =>
   onlyNew.value ? SORT_ITEMS.filter(item => CAR_NEW_SORTS.includes(item.value)) : SORT_ITEMS
 )
 
+const sort = useClosedSort({
+  items: () => sortItems.value,
+  value: () => props.query.sort,
+  pick: value => update({ ...props.query, sort: value as CarSort, page: 1 }),
+})
+
 const costs = computed(() => carsCostPreference(props.query))
 const costPreference = useCarCostPreference()
 onMounted(() => {
@@ -365,7 +377,9 @@ const alertFilters = computed(() => {
 })
 // La invitación del final (experimento A/B `seguimiento`) ofrece la alerta de ESTA búsqueda.
 declareFollowUpAlert(() =>
-  onlyNew.value ? null : { kind: 'car-search', filters: alertFilters.value, hasHost: true }
+  onlyNew.value || closed
+    ? null
+    : { kind: 'car-search', filters: alertFilters.value, hasHost: true }
 )
 
 /** Cada página recuerda lo suyo: por dónde iba la lista, las búsquedas recientes y lo guardado. */
@@ -381,20 +395,17 @@ usePageWithinResults({
 })
 // "Cargar más al bajar" (composables/useInfiniteFeed.ts): la grilla recorre `feed.items`.
 const resultsList = ref<HTMLElement | null>(null)
-const feed = useInfiniteFeed<PublicCarListing>({
-  id: feedId,
+const feed = useInfiniteFeed<CarListing>({
+  id: closed ? 'autos-cerrados' : feedId,
   itemKey: car => car.key,
   list: resultsList,
   items: () => props.data?.items ?? [],
   page: () => props.query.page,
   pageCount: () => pageCount.value,
   perPage: () => props.data?.perPage ?? 24,
-  resetKey: () => carsListKey(props.query),
+  resetKey: () => load.list(props.query),
   fetchPage: (page, signal) =>
-    $fetch<CarsResponse>('/api/cars', {
-      query: carsQueryParams({ ...props.query, page }),
-      signal,
-    }).then(response => response.items),
+    load({ ...props.query, page }, signal).then(response => response.items),
   enabled: () => !props.failed,
   goToPage: changePage,
   anchorId: 'cars-results',
@@ -405,6 +416,11 @@ const { unit: economyUnit } = useCarEconomyUnit()
 const filterChips = computed(() =>
   carsFilterChips(props.query, props.data?.facets, economyUnit.value)
 )
+const filterCount = computed(() => filterChips.value.length + (closed?.chips.value.length ?? 0))
+function clear() {
+  closed?.clear()
+  update(carsQueryCleared(props.query))
+}
 /** La búsqueda de ahora no trajo nada (ni es la anterior que se está reemplazando). */
 const noResults = computed(
   () => !!props.data && !props.data.items.length && !props.searching && !props.failed
@@ -414,10 +430,7 @@ const relaxSuggestions = useRelaxCounts({
   active: () => noResults.value,
   chips: () => filterChips.value,
   count: (keys, signal) =>
-    $fetch<CarsResponse>('/api/cars', {
-      query: carsQueryParams(carsQueryWithout(props.query, keys)),
-      signal,
-    }).then(response => response.total),
+    load(carsQueryWithout(props.query, keys), signal).then(response => response.total),
 })
 function removeChip(key: string) {
   const chip = filterChips.value.find(item => item.key === key)
@@ -432,7 +445,8 @@ const recent = useRecentSearches(feedId)
 watch(
   () => [props.data, props.searching, filterChips.value] as const,
   () => {
-    if (!props.data || props.searching || props.failed || !filterChips.value.length) return
+    if (closed || !props.data || props.searching || props.failed || !filterChips.value.length)
+      return
     recent.remember({
       params: carsQueryParams({ ...props.query, page: 1 }),
       label: filterChips.value.map(chip => chip.label).join(' · '),
@@ -447,7 +461,7 @@ watch(
  * (docs/app/MODO_REPASO.md) ocultar un aviso achica la lista, y la misma posición pasaría a ser
  * otro aviso sin avisar.
  */
-const review = useDirectoryReview<PublicCarListing>({
+const review = useDirectoryReview<CarListing>({
   feed: feedId,
   all: () => feed.items,
   total: () => props.data?.total,
@@ -461,11 +475,13 @@ const review = useDirectoryReview<PublicCarListing>({
   }),
   cardAttribute: 'data-car-key',
   // Otra búsqueda es otra lista.
-  resetOn: () => props.query,
+  resetOn: () => load.key(props.query),
   offset: () => feed.offset,
 })
 /** Los guardados se comparan en /autos-usados-uruguay/comparar, de a tres. */
-const carCompare = { limit: CAR_COMPARISON_LIMIT, location: carComparisonLocation }
+const carCompare = closed
+  ? undefined
+  : { limit: CAR_COMPARISON_LIMIT, location: carComparisonLocation }
 
 /** Cambiar de página además sube al comienzo de la lista; ver utils/paginationScroll.ts. */
 function changePage(page: number) {

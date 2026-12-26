@@ -148,6 +148,8 @@ describe('the directory page keeps the point out of URLs and recordings', () => 
     page.indexOf('</script>', page.indexOf('<script setup'))
   )
   const template = page.slice(page.indexOf('<template>'), page.indexOf('<script setup'))
+  /** La búsqueda de la dirección y el pedido a la API, que comparte con la página de lo alquilado. */
+  const state = readFileSync(resolve(__dirname, '../../composables/useRentalsDirectory.ts'), 'utf8')
 
   // Out of the URL, the label is still on screen. Session-recording tools (Microsoft Clarity,
   // behind consent) keep visible text, and recordings used to be skipped by the ?refLabel= query.
@@ -162,8 +164,10 @@ describe('the directory page keeps the point out of URLs and recordings', () => 
   })
 
   it('navigates only through navigate(), which splits the point off the query', () => {
-    expect(script).not.toMatch(/router\.(?:push|replace)\(/)
-    expect(script).not.toMatch(/navigateTo\(/)
+    for (const code of [script, state]) {
+      expect(code).not.toMatch(/router\.(?:push|replace)\(/)
+      expect(code).not.toMatch(/navigateTo\(/)
+    }
     expect(script).toMatch(/splitRentalReference\(params\)/)
     expect(script).toMatch(/rentalReference\.navigate\(/)
   })
@@ -175,8 +179,8 @@ describe('the directory page keeps the point out of URLs and recordings', () => 
   })
 
   it('reads its API with the coordinates only, and navigates from the whole query', () => {
-    expect(script).toMatch(
-      /const requestParams = computed\(\(\) =>\s*rentalQueryToParams\(query\.value, \{ includeReference: 'point' \}\)\s*\)/
+    expect(state).toMatch(
+      /const requestParams = computed\(\(\) => \(\{\s*\.\.\.rentalQueryToParams\(query\.value, \{ includeReference: 'point' \}\),/
     )
     expect(script).toMatch(
       /const navigationParams = computed\(\(\) => rentalQueryToParams\(query\.value\)\)/
@@ -206,10 +210,11 @@ describe('the directory page keeps the point out of URLs and recordings', () => 
   })
 
   it('reads the point from session state, merged into the one query the page uses', () => {
-    expect(script).toMatch(
-      /normalizeRentalQuery\(\{\s*\.\.\.landingQuery\(props\.landing, route\.query\),\s*\.\.\.rentalReferenceQuery\(rentalReference\.reference\.value\)/
+    expect(state).toMatch(
+      /normalizeRentalQuery\(\{\s*\.\.\.landingQuery\(landing, route\.query\),\s*\.\.\.rentalReferenceQuery\(rentalReference\.reference\.value\)/
     )
-    expect(script).not.toMatch(/normalizeRentalQuery\(route\.query\)/)
+    for (const code of [script, state])
+      expect(code).not.toMatch(/normalizeRentalQuery\(route\.query\)/)
   })
 })
 

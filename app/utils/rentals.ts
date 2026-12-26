@@ -1,3 +1,4 @@
+import type { ClosedFacets, MaybeClosed } from './closedScope'
 import type { PriceHistorySeries } from './priceHistory'
 // Shared vocabulary of the rental directory (/alquileres-uruguay).
 //
@@ -327,14 +328,15 @@ export interface RentalPriceDrop {
 }
 
 /** Fields returned publicly; addressKey only supports internal deduplication. */
-export type RentalPublicProperty = Omit<RentalProperty, 'addressKey'>
+/** Con `closed`, una vivienda que ya no se ofrece (docs/app/AVISOS_VENDIDOS.md). */
+export type RentalPublicProperty = MaybeClosed & Omit<RentalProperty, 'addressKey'>
 
 /**
  * A search result. On top of the public property it carries what its card carousel needs and
  * nothing more: the first photos (`rentalGalleryPreview`) and how many distinct photos exist. The
  * full gallery is fetched from `/api/rentals/propiedad/<key>` only when someone goes past them.
  */
-export interface RentalListItem extends RentalProperty {
+export interface RentalListItem extends RentalProperty, MaybeClosed {
   /** How far below comparable homes one of its adverts asks; absent without a current verdict. */
   deal?: PropertyDealMark
   galleryPreview?: RentalCardPhoto[]
@@ -431,6 +433,8 @@ export interface RentalsResponse {
     sources: RentalFacetValue[]
     priceMaxUyu: number
   }
+  /** Sólo en la página de lo que ya no se ofrece (server/utils/closedDirectory.ts). */
+  closed?: ClosedFacets
 }
 
 export const RENTAL_SOURCE_LABEL: Record<RentalSource, string> = {

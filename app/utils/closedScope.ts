@@ -221,3 +221,12 @@ export function closedNumberOfDays({ days, exact }: ClosedInfo): string {
 /** El enlace al original sirve mientras el portal lo conteste: retirado, no lleva a ningún lado. */
 export const closedLinkWorks = (closed: ClosedInfo): boolean =>
   closed.state !== 'removed' && closed.state !== 'unlisted'
+
+/** «La mitad se vendió en 12 días o menos.» */
+export function closedPaceLine({ median }: ClosedPace, rubro: ClosedRubro): string {
+  const verb = rubro === 'alquileres' ? 'se alquiló' : 'se vendió'
+  const days = closedNumber(median)
+  return median <= 1
+    ? `La mitad ${verb} en un día o menos.`
+    : `La mitad ${verb} en ${days} días o menos.`
+}

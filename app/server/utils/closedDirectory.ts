@@ -24,6 +24,7 @@ import {
 
 type Match = Record<string, unknown>
 type Raw = Record<string, unknown>
+type Collation = Readonly<{ locale: string; strength: 1 | 2 | 3 }>
 const DAY = 86_400_000
 const MAX_MS = 10_000
 /** Menos ventas que éstas no dicen cuánto se tarda. */
@@ -103,7 +104,12 @@ export function scopedModel(model: Model<any>, clauses: readonly Match[]): Model
 }
 
 /** Cada aviso en su casillero, para contar las opciones de los tres filtros de una sola pasada. */
-async function closedCells(model: Model<any>, match: Match, now: number): Promise<ClosedCell[]> {
+async function closedCells(
+  model: Model<any>,
+  match: Match,
+  now: number,
+  collation?: Collation
+): Promise<ClosedCell[]> {
   const rows = await model
     .aggregate<{ _id: Omit<ClosedCell, 'count'>; count: number }>([
       { $match: { $and: [match, ...closedClauses(closedScopeOf({}), now)] } },
@@ -141,15 +147,16 @@ async function closedCells(model: Model<any>, match: Match, now: number): Promis
         },
       },
     ])
-    .option({ maxTimeMS: MAX_MS })
+    .option({ maxTimeMS: MAX_MS, ...(collation && { collation }) })
   return rows.map(({ _id, count }) => ({ ..._id, count }))
 }
 
 /** La mitad de lo vendido que cumple los filtros, con fecha del portal, tardó esto o menos. */
-async function closedPace(
+export async function closedPace(
   model: Model<any>,
   match: Match,
-  now: number
+  now: number,
+  collation?: Collation
 ): Promise<ClosedPace | null> {
   const rows = (await model
     .find({
@@ -164,7 +171,7 @@ async function closedPace(
       ],
     })
     .select({ _id: 0, 'closed.days': 1 })
-    .maxTimeMS(MAX_MS)
+    .setOptions({ maxTimeMS: MAX_MS, ...(collation && { collation }) })
     .lean()) as Array<{ closed: { days: number } }>
   return paceOf(rows.map(row => row.closed.days))
 }
@@ -222,6 +229,10 @@ export async function closedDirectory<T extends { items: object[] }>(
   directory: {
     match: (raw: Raw) => Match | Promise<Match>
     respond: (raw: Raw, source: Required<DirectorySource>) => Promise<T>
+    /** La de las consultas del directorio, si compara sin acentos: los conteos son de lo mismo. */
+    collation?: Collation
+    /** Lo que se vacía en un aviso que se retiró: su foto, su texto y su enlace. */
+    removed?: Partial<T['items'][number]> | ((item: T['items'][number]) => T['items'][number])
   },
   now: number = Date.now()
 ): Promise<T & { closed: ClosedFacets }> {
@@ -240,8 +251,8 @@ export async function closedDirectory<T extends { items: object[] }>(
       model: scopedModel(model, clauses),
       sort: closedSort(scope, key),
     }),
-    softFacet(closedCells(model, match, now), []),
-    softFacet(closedPace(model, match, now), null),
+    softFacet(closedCells(model, match, now, directory.collation), []),
+    softFacet(closedPace(model, match, now, directory.collation), null),
   ])
   // Con un conteo caído la respuesta sale igual, pero no se guarda en ninguna caché.
   if (cells.degraded || pace.degraded) setResponseHeader(event, 'cache-control', 'no-store')
@@ -251,7 +262,13 @@ export async function closedDirectory<T extends { items: object[] }>(
     ...response,
     items: response.items.map(item => {
       const closed = blocks.get(String((item as Raw)[key]))
-      return closed ? { ...item, closed } : item
+      if (!closed) return item
+      const { removed } = directory
+      if (closed.state !== 'removed' || !removed) return { ...item, closed }
+      return {
+        ...(typeof removed === 'function' ? removed(item) : { ...item, ...removed }),
+        closed,
+      }
     }),
     closed: { cells: cells.value, pace: pace.value },
   }

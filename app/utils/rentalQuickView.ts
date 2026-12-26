@@ -11,6 +11,8 @@
  * quedaría dentro del chunk de la página y le sacaría su entrada del manifiesto
  * (modules/catalogue-prefetch/README.md, «A chunk without a facade»).
  */
+import { closedFacts } from './closedQuickView'
+import { closedLinkWorks } from './closedScope'
 import type { QuickViewFact, QuickViewNotice } from './directoryQuickView'
 import { rentalDisplayTitle, rentalDisplayZone } from './rentalDisplayPlace'
 import { portalPriceGap, rentalListedFor } from './rentalPortals'
@@ -87,6 +89,8 @@ export function rentalQuickView(
   { usdUyu, locale, now, t }: RentalQuickViewOptions
 ): RentalQuickViewModel {
   const offer = rentalQuickViewOffer(property)
+  /** Qué pasó, si ya no se ofrece: el precio es el que pedía y los otros portales no se comparan. */
+  const { closed } = property
   const money = (value: number, currency: RentalOffer['currency'] = 'UYU') =>
     rentalTight(rentalMoney(value, currency, locale))
 
@@ -124,7 +128,7 @@ export function rentalQuickView(
 
   let compare: RentalQuickViewModel['compare'] = null
   const drop = property.priceDrop
-  const gap = portalPriceGap(property)
+  const gap = closed ? null : portalPriceGap(property)
   if (drop)
     compare = {
       icon: null,
@@ -149,7 +153,7 @@ export function rentalQuickView(
 
   const { propertyType, bedrooms, bathrooms, area } = property
   const perM2 = rentalPricePerM2(property)
-  const listed = rentalListedFor(property, now)
+  const listed = closed ? null : rentalListedFor(property, now)
   const rows: Array<[label: string, value: string | false | null | undefined]> = [
     [t('type'), t(rentalTypeMessage(propertyType))],
     [t('bedrooms'), bedrooms === 0 ? t('studio') : bedrooms !== null && String(bedrooms)],
@@ -195,18 +199,25 @@ export function rentalQuickView(
     ],
   ]
 
-  const href = rentalSavedSafeUrl(offer?.url)
+  const href = !closed || closedLinkWorks(closed) ? rentalSavedSafeUrl(offer?.url) : null
   return {
     title: rentalDisplayTitle(property.title),
     place: rentalDisplayZone(property),
     price: total === null ? rent : money(total),
-    priceLabel: t(total === null ? 'rent' : 'rentAndExpenses'),
+    priceLabel: closed
+      ? total === null
+        ? 'Pedía de alquiler'
+        : 'Pedía, con gastos comunes'
+      : t(total === null ? 'rent' : 'rentAndExpenses'),
     priceNote: noteParts.join(SEPARATOR),
     notices,
     compare,
-    facts: rows
-      .filter((row): row is [string, string] => typeof row[1] === 'string' && row[1].length > 0)
-      .map(([label, value]) => ({ label, value })),
+    facts: [
+      ...(closed ? closedFacts(closed, 'alquileres', locale) : []),
+      ...rows
+        .filter((row): row is [string, string] => typeof row[1] === 'string' && row[1].length > 0)
+        .map(([label, value]) => ({ label, value })),
+    ],
     external:
       offer && href
         ? { href, label: t('mapOpen', { source: RENTAL_SOURCE_LABEL[offer.source] }) }

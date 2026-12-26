@@ -1,3 +1,5 @@
+import { closedPage } from './closedPages'
+import type { ClosedFacets, MaybeClosed } from './closedScope'
 import type { PriceHistorySeries } from './priceHistory'
 import { directoryPage } from './pageWithinResults'
 import { orderedRange } from './orderedRange'
@@ -56,7 +58,9 @@ export interface PropertySaleListing extends AdvertiserMetadata {
   /** How far below comparable adverts it asks; absent without a current verdict. */
   deal?: PropertyDealMark
 }
-export type PropertySaleSummary = Omit<PropertySaleListing, 'description' | 'images' | 'amenities'>
+/** Con `closed`, una vivienda que ya no se ofrece (docs/app/AVISOS_VENDIDOS.md). */
+export type PropertySaleSummary = MaybeClosed &
+  Omit<PropertySaleListing, 'description' | 'images' | 'amenities'>
 export interface PropertySaleSourceCoverage {
   key: PropertySaleSource
   listings: number
@@ -79,10 +83,12 @@ export interface PropertySaleFacet {
 }
 export const PROPERTY_SALES_PATH = '/venta-viviendas-uruguay'
 
-/** A stored address the advert's «Volver» can go back to: the directory or one of its search pages. */
+/** A stored address the advert's «Volver» can go back to: the directory, one of its search pages or what already sold. */
 export function isPropertySalesSearch(url: string): boolean {
-  const path = url.split(/[?#]/, 1)[0]!
-  return searchLandingDirectory(path.replace(/^\/(?:en|pt)(?=\/)/, '')) === PROPERTY_SALES_PATH
+  const path = url.split(/[?#]/, 1)[0]!.replace(/^\/(?:en|pt)(?=\/)/, '')
+  return (
+    path === closedPage('viviendas').path || searchLandingDirectory(path) === PROPERTY_SALES_PATH
+  )
 }
 export const PROPERTY_SALES_FRESH_DAYS = 21
 export const PROPERTY_SALES_COLLATION = { locale: 'es', strength: 1 } as const
@@ -202,6 +208,8 @@ export interface PropertySalesResponse {
   >
   coverage: { listings: number; sources: PropertySaleSourceCoverage[]; computedAt: string }
   meta: PropertySalesMeta | null
+  /** Sólo en la página de lo que ya no se ofrece (server/utils/closedDirectory.ts). */
+  closed?: ClosedFacets
 }
 /**
  * One pin of the sale map. Only what a pin draws and announces: the price, where it is and what it
@@ -239,7 +247,7 @@ export interface PropertySalesMapResponse {
   limit: number
 }
 export interface PropertySaleDetailResponse {
-  property: PropertySaleListing
+  property: PropertySaleListing & MaybeClosed
   usdUyu: number
   indexable: boolean
   similar: PropertySaleSummary[]

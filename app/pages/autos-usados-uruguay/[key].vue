@@ -44,6 +44,8 @@
            ~7.000 px. Arriba va lo que decide: fotos, datos clave, precio con su veredicto y el
            paso siguiente; abajo, cada análisis en el orden en que la gente lo usa, con un índice
            fijo para llegar a cualquiera sin deslizar. -->
+      <!-- El que ya no se ofrece conserva su ficha: qué le pasó, y sin nada que sea para comprarlo. -->
+      <ClosedNotice v-if="closed" :closed="closed" rubro="autos" page="autos" class="mb-6" />
       <div class="car-page__hero">
         <div class="car-page__media">
           <DirectoryGallery
@@ -55,7 +57,10 @@
             no-photo-icon="mdi-car-outline"
             data-testid="car-gallery"
           />
-          <ListingPresentationButton :source="{ kind: 'car', car, cohort: data.cohort }" />
+          <ListingPresentationButton
+            v-if="!closed"
+            :source="{ kind: 'car', car, cohort: data.cohort }"
+          />
         </div>
 
         <div class="car-page__summary">
@@ -65,6 +70,7 @@
           </header>
 
           <div ref="priceEl" class="car-page__price" data-testid="car-price-block">
+            <p v-if="closed" class="car-page__price-note">Último precio que pedía</p>
             <p class="cu-listing-price ma-0">{{ priceText }}</p>
             <p v-if="car.priceFrom" class="car-page__price-note">{{ CAR_PRICE_FROM_NOTE }}</p>
             <p
@@ -115,7 +121,7 @@
 
           <div ref="actionsEl" class="cu-actions car-page__actions">
             <VBtn
-              v-if="car.permalink"
+              v-if="car.permalink && (!closed || closedLinkWorks(closed))"
               color="primary"
               class="cu-cta-btn"
               :href="car.permalink"
@@ -125,7 +131,7 @@
             >
               Ver aviso en {{ carSourceLabel(car) }}
             </VBtn>
-            <CarsCompareLink :car-key="car.key" size="default" class="cu-cta-btn" />
+            <CarsCompareLink v-if="!closed" :car-key="car.key" size="default" class="cu-cta-btn" />
             <VBtn
               v-if="rivals && rivals.listed > 1"
               variant="outlined"
@@ -138,7 +144,7 @@
               Ver los {{ rivals.listed.toLocaleString('es-UY') }} {{ carRivalsName(car) }}
             </VBtn>
           </div>
-          <CarsSellerPhone :car="car" />
+          <CarsSellerPhone v-if="!closed" :car="car" />
 
           <section class="car-page__facts" aria-labelledby="car-facts-title">
             <h2 id="car-facts-title" class="d-sr-only">Datos del auto</h2>
@@ -153,6 +159,7 @@
             <p v-if="car.fuel === 'electrico' && data.care?.electric" class="car-page__fine">
               La autonomía es la de sus versiones 0 km en el registro de URSEA.
               <template v-if="isNew">En uso real, sobre todo en ruta, es menos.</template>
+              <template v-else-if="closed">En uso real, y con los años, es menos.</template>
               <template v-else>
                 En uso real, y con los años, es menos: pedí el estado de la batería.
               </template>
@@ -187,7 +194,8 @@
                   {{ car.year }} hay {{ data.cohort.n }} avisos comparables: la mitad pide menos de
                   <strong>{{ formatCarUsd(data.cohort.median) }}</strong> y el rango central va de
                   {{ formatCarUsd(data.cohort.p25) }} a {{ formatCarUsd(data.cohort.p75) }}, con
-                  {{ formatCarKm(data.cohort.kmMedian) }} de mediana. Este aviso pide
+                  {{ formatCarKm(data.cohort.kmMedian) }} de mediana.
+                  {{ closed ? 'Este aviso pedía' : 'Este aviso pide' }}
                   {{ formatCarUsd(car.priceUsd) }}.
                 </p>
               </template>
@@ -198,12 +206,12 @@
             <!-- Al lado del precio, lo que ayuda a decidir si esperar: los iguales más baratos, cuánto
                  tarda en venderse y el historial, éste con un solo título (2026-12-12). -->
             <div
-              v-if="againstOther || rivals || car.saleSpeed || data.priceHistory"
+              v-if="againstOther || rivals || saleSpeed || data.priceHistory"
               :class="data.insight ? 'car-page__side' : 'car-page__pair car-page__group'"
             >
               <CarsNewPrice v-if="againstOther" :car="car" />
               <CarsRivals v-if="rivals" id="iguales" :rivals="rivals" :car="car" />
-              <CarsSaleSpeed v-if="car.saleSpeed" :speed="car.saleSpeed" />
+              <CarsSaleSpeed v-if="saleSpeed" :speed="saleSpeed" />
               <PriceHistoryBlock
                 v-if="data.priceHistory"
                 id="car-price-history"
@@ -222,12 +230,15 @@
         <AdSlot placement="in-article" />
 
         <section
+          v-if="hasCheck"
           id="antes-de-senar"
           class="car-page__section car-page__check"
           aria-labelledby="car-check-title"
         >
           <EngravedHead art="ficha-senar">
-            <h2 id="car-check-title" class="cu-block-title mb-0">Antes de señar</h2>
+            <h2 id="car-check-title" class="cu-block-title mb-0">
+              {{ closed ? 'Lo que decía el aviso' : 'Antes de señar' }}
+            </h2>
           </EngravedHead>
           <VAlert
             v-for="flag in car.flags"
@@ -239,7 +250,7 @@
             {{ CAR_FLAG_LABELS[flag] }}.
           </VAlert>
           <div v-if="car.risks?.length" class="car-declared">
-            <h3 class="car-page__subtitle">Lo que declara este aviso</h3>
+            <h3 v-if="!closed" class="car-page__subtitle">Lo que declara este aviso</h3>
             <ul class="cu-panel cu-list-reset car-declared__list">
               <li v-for="risk in car.risks" :key="risk.category" class="car-declared__item">
                 <VIcon
@@ -257,7 +268,7 @@
                     </span>
                   </blockquote>
                   <p class="text-body-2 ma-0">{{ CAR_RISK_GUIDE[risk.category].meaning }}</p>
-                  <p class="car-declared__check">
+                  <p v-if="!closed" class="car-declared__check">
                     <VIcon icon="mdi-clipboard-check-outline" size="20" aria-hidden="true" />
                     <span>{{ CAR_RISK_GUIDE[risk.category].check }}</span>
                   </p>
@@ -293,7 +304,7 @@
               >.
             </StepListItem>
           </StepList>
-          <StepList v-else>
+          <StepList v-else-if="!closed">
             <StepListItem :n="1" title="Pedí la libreta y el número de chasis">
               Tienen que coincidir con el auto que estás mirando.
             </StepListItem>
@@ -416,7 +427,12 @@
         </section>
 
         <!-- Una automotora toma usados: por un 0 km no hay oferta que estimar. -->
-        <CarsDealerOffer v-if="!isNew" id="automotora" :car="car" class="car-page__section" />
+        <CarsDealerOffer
+          v-if="!isNew && !closed"
+          id="automotora"
+          :car="car"
+          class="car-page__section"
+        />
 
         <section
           v-if="data.opportunity"
@@ -481,7 +497,13 @@
           @step="direction => sequence.trackStep(direction, 'cards')"
         />
 
-        <p class="car-page__fine car-page__provenance">
+        <p v-if="closed" class="car-page__fine car-page__provenance">
+          Datos del aviso que estuvo publicado en {{ carSourceLabel(car) }}: lo vimos por primera
+          vez el {{ formatCarDate(car.firstSeen) }} y lo leímos por última vez el
+          {{ formatCarDate(car.lastSeen) }}. Es el precio que pedía; por cuánto se cerró no lo
+          publica nadie.
+        </p>
+        <p v-else class="car-page__fine car-page__provenance">
           Datos del aviso publicado en {{ carSourceLabel(car) }}: lo vimos por primera vez el
           {{ formatCarDate(car.firstSeen) }} y lo leímos por última vez el
           {{ formatCarDate(car.lastSeen) }}. Es un precio pedido, no una tasación;
@@ -494,7 +516,7 @@
       </div>
 
       <ListingMobileBar
-        v-if="car.permalink"
+        v-if="car.permalink && !closed"
         :price="priceText"
         :note="verdict?.label ?? null"
         :note-class="verdict ? `car-page__bar-note--${verdictTone}` : undefined"
@@ -557,6 +579,8 @@ import {
   carSpecTables,
 } from '~/utils/carsSpecs'
 import { carCostChoiceFor, carCostItems, vehicleCostSummary } from '~/utils/vehicleCosts'
+import { closedPage } from '~/utils/closedPages'
+import { closedLinkWorks } from '~/utils/closedScope'
 import { facebookGallery } from '~/utils/facebookItem'
 import type { PublicCarListing } from '~/utils/carsPublic'
 
@@ -603,6 +627,8 @@ if (import.meta.server && (error.value || !data.value)) {
 // endpoint /__og-image__ que vuelve a pedir la página. Todo lo que cuelga de `car` tiene que
 // seguir vivo con `car.value === null`; `tests/unit/carsDetailPageStatus.test.ts` lo vigila.
 const car = computed(() => data.value?.car ?? null)
+/** Qué le pasó, si ya no se ofrece: la misma ficha, sin lo que sirve para comprarlo. */
+const closed = computed(() => car.value?.closed ?? null)
 /** Un 0 km: la misma ficha, sin lo que sólo dice algo de un usado (docs/app/AUTOS.md, «Autos 0 km»). */
 const isNew = computed(() => car.value?.condition === 'new')
 const priceText = computed(() =>
@@ -660,7 +686,9 @@ const specTables = computed(() =>
 )
 const equipmentGroups = computed(() => carEquipmentGroups(car.value?.specs))
 const hasSpecSheet = computed(() => !!car.value && carHasSpecSheet(car.value))
-const recalls = computed(() => (car.value ? carRecallsFor(data.value?.care, car.value.year) : []))
+const recalls = computed(() =>
+  car.value && !closed.value ? carRecallsFor(data.value?.care, car.value.year) : []
+)
 const hasOwnership = computed(() => {
   const insight = data.value?.insight
   return !!insight && !!(insight.depreciation || insight.parts)
@@ -741,15 +769,17 @@ const notices = computed(() => {
       type: 'warning',
       text: `El vendedor declara: ${declared.value.join(', ').toLowerCase()}.`,
       href: '#antes-de-senar',
-      link: 'Qué revisar',
+      link: closed.value ? 'Ver qué dice' : 'Qué revisar',
     })
   else if (value.flags.length)
     out.push({
       type: 'warning',
       text: `${CAR_FLAG_LABELS[value.flags[0]!]}.`,
       href: '#antes-de-senar',
-      link: 'Qué revisar',
+      link: closed.value ? 'Ver más' : 'Qué revisar',
     })
+  // Lo que sigue es para quien está por comprarlo.
+  if (closed.value) return out
   if (recalls.value.length)
     out.push({
       type: 'warning',
@@ -776,6 +806,12 @@ const notices = computed(() => {
     })
   return out
 })
+/** Cuánto se estima que tarda en venderse: en uno que ya se fue, lo dice el aviso de arriba. */
+const saleSpeed = computed(() => (closed.value ? null : (car.value?.saleSpeed ?? null)))
+/** Los pasos antes de señar van siempre; en uno que ya no se ofrece, sólo lo que declaraba. */
+const hasCheck = computed(
+  () => !closed.value || !!(car.value?.risks?.length || car.value?.flags.length)
+)
 const hasPriceSection = computed(() => {
   const d = data.value
   const value = car.value
@@ -784,7 +820,7 @@ const hasPriceSection = computed(() => {
     d?.cohort ||
     d?.priceHistory ||
     value?.reference ||
-    value?.saleSpeed ||
+    saleSpeed.value ||
     againstOther.value
   )
 })
@@ -809,10 +845,11 @@ const sections = computed(() => {
   if (!value || !d) return []
   return carSheetSections({
     isNew: isNew.value,
+    closed: !!closed.value,
     price: hasPriceSection.value
       ? { verdict: verdict.value?.label ?? null, cheaper: rivals.value?.cheaper ?? 0 }
       : null,
-    check: { declared: declared.value, recalls: recalls.value.length },
+    check: hasCheck.value ? { declared: declared.value, recalls: recalls.value.length } : null,
     costs: d.insight?.costs ? { monthlyUyu: monthlyCost.value } : null,
     figures: figures.value,
     specs: value.specs && hasSpecSheet.value ? { equipment: !!equipmentGroups.value.length } : null,
@@ -832,6 +869,9 @@ const breadcrumbs = computed(() => [
   isNew.value
     ? { title: 'Autos 0 km', to: localePath(CARS_NEW_PATH) }
     : { title: 'Autos usados', to: localePath(CARS_PATH) },
+  ...(closed.value
+    ? [{ title: 'Vendidos y retirados', to: localePath(closedPage('autos').path) }]
+    : []),
   // Los precios del modelo son de usados.
   ...(data.value?.market && !isNew.value
     ? [
@@ -850,7 +890,9 @@ const nameOf = (value: PublicCarListing) =>
 const title = computed(() => (car.value ? nameOf(car.value) : 'Aviso de auto'))
 const description = computed(() =>
   car.value
-    ? `${nameOf(car.value)}, ${formatCarKm(car.value.km)}: ${priceText.value}. Comparado contra avisos iguales en Uruguay.`
+    ? closed.value
+      ? `${nameOf(car.value)}, ${formatCarKm(car.value.km)}: ya no se ofrece. Pedía ${priceText.value}.`
+      : `${nameOf(car.value)}, ${formatCarKm(car.value.km)}: ${priceText.value}. Comparado contra avisos iguales en Uruguay.`
     : 'Aviso de auto en Uruguay.'
 )
 
@@ -933,13 +975,18 @@ useHead(() => ({
                 }
               : {}),
             url: canonical.value,
-            offers: {
-              '@type': 'Offer',
-              price: car.value.price,
-              priceCurrency: car.value.currency,
-              url: car.value.permalink,
-              itemCondition: `https://schema.org/${isNew.value ? 'New' : 'Used'}Condition`,
-            },
+            // Ya no hay oferta que declarar.
+            ...(closed.value
+              ? {}
+              : {
+                  offers: {
+                    '@type': 'Offer',
+                    price: car.value.price,
+                    priceCurrency: car.value.currency,
+                    url: car.value.permalink,
+                    itemCondition: `https://schema.org/${isNew.value ? 'New' : 'Used'}Condition`,
+                  },
+                }),
           }),
         },
       ]

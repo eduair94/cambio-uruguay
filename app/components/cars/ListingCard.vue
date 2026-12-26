@@ -30,6 +30,7 @@
       </span>
     </DirectoryCardPhoto>
     <div class="car-card__body cu-listing-card__body">
+      <ClosedMark :closed="car.closed" />
       <!-- `lead`: el dato que manda en esa lista; ocupa el lugar de la etiqueta «N % bajo la mediana». -->
       <slot name="lead" />
       <div
@@ -149,7 +150,7 @@
       <p class="car-card__source cu-listing-card__meta cu-listing-card__source">
         {{ carSourceLabel(car) }}<template v-if="car.hasContact"> · con teléfono</template>
       </p>
-      <CarsCompareLink :car-key="car.key" />
+      <CarsCompareLink v-if="!car.closed" :car-key="car.key" />
     </div>
     <CarsMonthlyCost
       v-if="car.ownership"
@@ -184,14 +185,14 @@ import {
   formatCarUsd,
   carSourceLabel,
   carYearText,
+  type CarListing,
 } from '~/utils/cars'
 import { CAR_COST_DEFAULT, type CarCostPreference } from '~/utils/carOwnership'
-import type { PublicCarListing } from '~/utils/carsPublic'
 import { safetyCardLabel, safetyCardLine } from '~/utils/carSafety'
 
 const props = withDefaults(
   defineProps<{
-    car: PublicCarListing
+    car: CarListing
     /** La foto abre la vista rápida (`quick-view`) en vez de ir a la ficha. */
     quickView?: boolean
     /** Está en la primera pantalla: su foto no espera a que se baje. */

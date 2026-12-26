@@ -32,6 +32,11 @@ export interface ClosedMode {
   applied: () => Record<string, string>
   /** Los elegidos: se suman a la dirección cuando el directorio aplica sus filtros. */
   next: () => Record<string, string>
+  /**
+   * Los de un panel que se confirma con un botón: los elegidos al confirmar; en cualquier otro cambio
+   * (página, orden, sacar un filtro) los aplicados, con el orden nuevo.
+   */
+  forNext: (confirmed: boolean) => Record<string, string>
   /** Aplica lo elegido sin tocar los filtros del directorio; vuelve a la primera página. */
   apply: (change?: Partial<ClosedScope>) => void
   /** Vuelve lo elegido a lo aplicado (se cerró el cajón sin confirmar). */
@@ -64,6 +69,10 @@ export function useClosedMode(
     chips: computed(() => closedScopeChips(scope.value, rubro)),
     applied: () => closedScopeParams(scope.value),
     next: () => closedScopeParams(draft.value),
+    forNext: confirmed =>
+      closedScopeParams(
+        confirmed ? draft.value : { ...scope.value, ordenCierre: draft.value.ordenCierre }
+      ),
     apply(change = {}) {
       draft.value = { ...draft.value, ...change }
       const own = [...CLOSED_SCOPE_KEYS, ...PAGE_KEYS] as readonly string[]

@@ -300,14 +300,18 @@ const searchParams = computed(() => {
   delete params.view
   return params
 })
-const requestParams = computed(() =>
-  area.value ? { ...searchParams.value, bbox: saleMapBoxParam(area.value) } : searchParams.value
-)
+/** Los puntos y las tarjetas de lo que ya no se ofrece salen de sus copias, con sus filtros propios. */
+const closed = useClosed()
+const api = propertySalesApi(closed)
+const requestParams = computed(() => ({
+  ...searchParams.value,
+  ...closed?.applied(),
+  ...(area.value && { bbox: saleMapBoxParam(area.value) }),
+}))
 const requestKey = computed(() => JSON.stringify(requestParams.value))
 const { data, pending, error, refresh } = useAsyncData(
-  'property-sales-map',
-  () =>
-    $fetch<PropertySalesMapResponse>('/api/property-sales/mapa', { query: requestParams.value }),
+  closed ? 'property-sales-closed-map' : 'property-sales-map',
+  () => $fetch<PropertySalesMapResponse>(`${api}/mapa`, { query: requestParams.value }),
   { server: false, watch: [requestKey] }
 )
 // Mientras llega una búsqueda nueva (o si falla) se siguen viendo los puntos de la anterior.
@@ -566,7 +570,7 @@ useOverlayHistory(() => selected.value !== null, {
 })
 // Otra búsqueda: el aviso abierto era de la anterior. Y un punto que ya no está no queda elegido.
 watch(
-  () => JSON.stringify(searchParams.value),
+  () => JSON.stringify({ ...searchParams.value, ...closed?.applied() }),
   () => void closeDetail(false)
 )
 watch(result, current => {
@@ -638,13 +642,10 @@ async function loadCards() {
   try {
     const found = new Map<string, PropertySaleSummary>()
     for (let start = 0; start < missing.length; start += SALE_MAP_CARDS_MAX) {
-      const { items } = await $fetch<{ items: PropertySaleSummary[] }>(
-        '/api/property-sales/tarjetas',
-        {
-          query: { keys: missing.slice(start, start + SALE_MAP_CARDS_MAX).join(',') },
-          signal: request.signal,
-        }
-      )
+      const { items } = await $fetch<{ items: PropertySaleSummary[] }>(`${api}/tarjetas`, {
+        query: { keys: missing.slice(start, start + SALE_MAP_CARDS_MAX).join(',') },
+        signal: request.signal,
+      })
       for (const item of items) found.set(item.key, item)
     }
     if (request.signal.aborted) return

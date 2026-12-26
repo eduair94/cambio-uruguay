@@ -6,7 +6,7 @@
   -->
   <article class="cu-listing-card" :data-listing-id="listing.listingId">
     <DirectoryCardPhoto
-      :href="listing.url"
+      :href="listing.url || null"
       :title="listing.title"
       :quick-view="quickView"
       :tabindex="quickView ? undefined : -1"
@@ -22,10 +22,11 @@
       />
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
+      <ClosedMark :closed="listing.closed" />
       <p class="cu-listing-card__meta cr-card__kind">{{ carPartsKindLine(listing) }}</p>
       <h3 class="cu-listing-card__title">
         <DirectoryQuickLink
-          :href="listing.url"
+          :href="listing.url || null"
           :quick-view="quickView"
           class="cu-stretched-link"
           @quick-view="emit('quick-view')"

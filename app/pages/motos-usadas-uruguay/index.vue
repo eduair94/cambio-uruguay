@@ -47,221 +47,43 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
       </DirectoryLead>
     </header>
 
-    <div class="d-flex flex-wrap ga-2 mb-4">
-      <MotosCompareLink />
-      <!-- Las motos guardadas desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
-      <DirectorySavedButton
-        :count="review.savedCount.value"
-        @click="review.savedOpen.value = true"
-      />
-    </div>
-
-    <!-- El relevamiento arranca: la página existe antes que el primer dato y lo dice, en vez de
-         parecer un mercado vacío. -->
-    <VAlert
-      v-if="payload.status === 'preparing'"
-      type="info"
-      variant="tonal"
-      density="comfortable"
-      icon="mdi-progress-clock"
-      class="mb-6"
-    >
-      <strong>El relevamiento está arrancando.</strong> Todavía no publicamos ningún aviso de motos
-      usadas: el catálogo se arma con el primer barrido diario. Mientras tanto ya están publicados
-      el directorio de <NuxtLink :to="localePath(MOTOS_AUTOS_PATH)">autos usados</NuxtLink> y el
-      <NuxtLink :to="localePath(MOTOS_COMPARADOR_PATH)">comparador de transporte</NuxtLink>.
-    </VAlert>
-    <VAlert
-      v-else-if="payload.status === 'unavailable'"
-      type="warning"
-      variant="tonal"
-      density="comfortable"
-      icon="mdi-database-off-outline"
-      class="mb-6"
-    >
-      No pudimos leer el catálogo en este momento. No es que no haya motos: es que no las pudimos
-      leer. Probá de nuevo en unos minutos.
-    </VAlert>
-
-    <!--
-      En el celular los filtros son un cajón que se teletransporta al body, así que vive FUERA de la
-      grilla (la misma trampa que autos: adentro de la celda, Vue moría en `shouldUpdateComponent`).
-      Nunca hay dos: o está el cajón, o está la columna.
-    -->
-    <MotosFilters
-      v-if="payload.status === 'ok' && smAndDown"
-      v-model:open="filtersOpen"
+    <MotosDirectory
       :query="query"
-      :facets="payload.facets"
-      :total="payload.total"
-      mobile
-      @apply="update"
-    />
-
-    <CarsSidebarLayout v-if="payload.status === 'ok'">
-      <template #filters>
-        <MotosFilters
-          v-if="!smAndDown"
-          :query="query"
-          :facets="payload.facets"
-          :total="payload.total"
-          @apply="update"
-        />
-      </template>
-      <template #default>
-        <DirectoryToolbar
-          v-if="smAndDown"
-          :sort="query.sort"
-          :items="sortItems"
-          :active-count="chips.length"
-          :open="filtersOpen"
-          assistant="motos"
-          :assistant-filters="chips.map(chip => chip.label)"
-          @open="filtersOpen = true"
-          @update:sort="value => update({ ...query, sort: value as MotoSort, page: 1 })"
-        />
-        <DirectoryFilterChips
-          :chips="chips"
-          @remove="chip => update(motoQueryWithout(query, chip.keys))"
-          @clear="update(motoNormalizeQuery({ sort: query.sort }))"
-        />
-        <!-- Sin filtros puestos: volver a una búsqueda reciente. Arriba del contador (comp aprobado). -->
-        <DirectoryRecentSearches
-          v-if="!chips.length"
-          :searches="recent"
-          noun="aviso"
-          noun-plural="avisos"
-          @select="params => update(motoNormalizeQuery(params))"
-        />
-        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
-          <h2
-            id="motos-resultados"
-            class="cu-block-title results-title motos-anchor"
-            aria-live="polite"
-          >
-            <template v-if="searching">Buscando avisos…</template>
-            <template v-else>
-              {{ payload.total.toLocaleString('es-UY') }}
-              {{ payload.total === 1 ? 'aviso' : 'avisos' }}
-            </template>
-          </h2>
-          <div class="results-actions">
-            <RentalAlertButton
-              kind="moto-search"
-              :filters="motoQueryParams(query)"
-              :compact="smAndDown"
-              notify
-            />
-            <VSelect
-              v-if="!smAndDown"
-              :model-value="query.sort"
-              :items="sortItems"
-              label="Ordenar"
-              density="compact"
-              variant="outlined"
-              hide-details
-              class="sort-select"
-              @update:model-value="value => update({ ...query, sort: value, page: 1 })"
-            />
-          </div>
-        </div>
-        <DirectoryUsdFilterNote />
-
-        <!-- Lo de la búsqueda anterior se atenúa mientras llega la nueva (mismo arreglo que autos). -->
-        <div v-if="searching && !payload.items.length" class="cu-listing-grid mb-4">
-          <DirectoryListingSkeleton shape="listing" label="Buscando motos…" />
-        </div>
-        <EmptyResults
-          v-else-if="!payload.items.length"
-          art="motos"
-          :title="chips.length ? 'Ninguna moto con estos filtros' : 'No hay motos publicadas ahora'"
-          :suggestions="relaxSuggestions"
-          :clearable="chips.length > 1"
-          noun="aviso"
-          noun-plural="avisos"
-          class="mb-4"
-          @remove="removeChip"
-          @clear="update(motoNormalizeQuery({ sort: query.sort }))"
+      :payload="payload"
+      :loaded="Boolean(data)"
+      :searching="searching"
+      @update="update"
+    >
+      <template #status>
+        <!-- El relevamiento arranca: la página existe antes que el primer dato y lo dice, en vez de
+             parecer un mercado vacío. -->
+        <VAlert
+          v-if="payload.status === 'preparing'"
+          type="info"
+          variant="tonal"
+          density="comfortable"
+          icon="mdi-progress-clock"
+          class="mb-6"
         >
-          <template v-if="chips.length">
-            Sacá un filtro y mirá cuántas aparecen: el año, el precio y la cilindrada son los que
-            más recortan.
-          </template>
-        </EmptyResults>
-        <AssistantCta
-          v-if="!searching && !payload.items.length"
-          topic="motos"
-          :filters="chips.map(chip => chip.label)"
-          class="mb-4"
-        />
-
-        <DirectoryUnavailableNotice :review="review" />
-        <DirectoryHiddenNotice
-          v-if="payload.items.length"
-          :items="review.hidden.items.value"
-          @restore="review.hidden.remove"
-          @restore-all="review.hidden.clear"
-        />
-        <DirectoryResultsLoading
-          v-if="payload.items.length"
-          :busy="searching"
-          label="Buscando motos…"
+          <strong>El relevamiento está arrancando.</strong> Todavía no publicamos ningún aviso de
+          motos usadas: el catálogo se arma con el primer barrido diario. Mientras tanto ya están
+          publicados el directorio de
+          <NuxtLink :to="localePath(MOTOS_AUTOS_PATH)">autos usados</NuxtLink> y el
+          <NuxtLink :to="localePath(MOTOS_COMPARADOR_PATH)">comparador de transporte</NuxtLink>.
+        </VAlert>
+        <VAlert
+          v-else-if="payload.status === 'unavailable'"
+          type="warning"
+          variant="tonal"
+          density="comfortable"
+          icon="mdi-database-off-outline"
+          class="mb-6"
         >
-          <div ref="resultsList" class="cu-listing-grid">
-            <AssistantCta
-              topic="motos"
-              :filters="chips.map(chip => chip.label)"
-              class="cu-feed-aside"
-            />
-            <FeedEdge :feed="feed" edge="top" />
-            <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
-            <template v-for="(item, index) in feed.items" :key="item.key">
-              <FeedAd :index="index" :feed="feed" />
-              <div v-if="review.hidden.has(item.key)" class="d-none" aria-hidden="true" />
-              <MotosListingCard
-                v-else
-                :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
-                :moto="item"
-                :eager="index === 0 && feed.atStart"
-                quick-view
-                @quick-view="review.open(item.key)"
-              />
-            </template>
-            <FeedEdge :feed="feed" edge="bottom" />
-          </div>
-        </DirectoryResultsLoading>
-
-        <FeedControls :feed="feed">
-          <template #pagination>
-            <VPagination
-              v-if="payload.total > payload.perPage"
-              :model-value="query.page"
-              :length="pageCount"
-              :total-visible="smAndDown ? 1 : 3"
-              class="mt-6"
-              @update:model-value="changePage"
-            />
-          </template>
-        </FeedControls>
-        <!-- Para quien compra, repara o revende motos: la mesa de contactos. -->
-        <LeadsCta
-          vertical="productos"
-          :filters="{ category: 'moto', department: query.departamento }"
-          context="de motos"
-          placement="motos-usadas"
-          class="mt-6"
-        />
+          No pudimos leer el catálogo en este momento. No es que no haya motos: es que no las
+          pudimos leer. Probá de nuevo en unos minutos.
+        </VAlert>
       </template>
-    </CarsSidebarLayout>
-    <DirectoryReviewDialogs
-      :review="review"
-      :model="motoModel"
-      :offset="feed.offset"
-      :item-to="motoAvisoPath"
-      icon="mdi-motorbike"
-      :compare="motoCompare"
-      :alert-host="false"
-    />
+    </MotosDirectory>
 
     <!-- ── El mercado en números (del informe que publica el mismo job) ───── -->
     <section
@@ -470,82 +292,36 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
       :sources="coverageRows"
       :notes="[COVERAGE_LIMIT_NOTE]"
     />
-    <RentalAlertDialogHost />
   </VContainer>
 </template>
 
 <script setup lang="ts">
-import { VPagination } from 'vuetify/components'
-import { useDisplay } from 'vuetify'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
-import { directoryPageCount } from '~/utils/pageWithinResults'
-import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
-import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
-import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
   MOTOS_AUTOS_PATH,
   MOTOS_COMPARADOR_PATH,
   MOTOS_PATH,
-  MOTO_COMPARE_MAX,
-  MOTO_SORT_ITEMS,
-  motoAvisoPath,
   motoCilindradaAnswer,
-  motoCompareSelection,
-  motoEmptyList,
-  motoFilterChips,
   motoFiltered,
   motoLongDate,
   motoNormalizeQuery,
   motoPrecioTipicoAnswer,
-  motoQueryParams,
-  motoQueryWithout,
   motoTypeLabel,
   motoUsd,
-  type MotoListResponse,
   type MotoMarketSummary,
-  type MotoQuery,
-  type MotoSort,
-  MOTO_SORTS,
-  MOTO_TRACKED_VALUES,
 } from '~/utils/motos'
 import { MOTO_REPORT_PATH } from '~/utils/motosReport'
-import { motoListingMark, motoQuickView } from '~/utils/motoQuickView'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Directorio: filtros + grilla con el ancho del marco, como autos (`.container_custom--wide`).
 definePageMeta({ wide: true })
-const route = useRoute()
-const router = useRouter()
 const localePath = useLocalePath()
-const { smAndDown } = useDisplay()
-const filtersOpen = ref(false)
-// El cajón es sólo del celular: si la ventana crece con él abierto, la columna ya está a la vista.
-watch(smAndDown, mobile => {
-  if (!mobile) filtersOpen.value = false
-})
-
-const query = computed<MotoQuery>(() => motoNormalizeQuery(route.query as Record<string, unknown>))
-/** La consulta como texto: la misma búsqueda da la misma clave, la página incluida. */
-const motoQueryKey = (value: MotoQuery) => JSON.stringify(motoQueryParams(value))
-
-// Server-rendered: los precios tienen que estar en el HTML que lee el buscador, no llegar después
-// por un fetch client-only.
 // El mercado en números sale del informe que publica el mismo job, en paralelo y con un tope corto:
 // si tarda o falla, el bloque no se dibuja y la lista sí (la misma regla que autos).
-const [{ data }, { data: marketData }] = await Promise.all([
-  useAsyncData(
-    'motos-directorio',
-    () => {
-      // La clave se toma al PEDIR: es la de la búsqueda que trae esta respuesta.
-      const requested = motoQueryKey(query.value)
-      return $fetch<MotoListResponse>('/api/motos', { query: motoQueryParams(query.value) }).then(
-        response => ({ ...response, requested })
-      )
-    },
-    { watch: [query] }
-  ),
+const [{ query, data, payload, searching, update }, { data: marketData }] = await Promise.all([
+  useMotosDirectory(),
   useAsyncData('motos-directorio-mercado', () =>
     $fetch<MotoMarketSummary | null>('/api/motos/informe', { timeout: 2500, retry: 0 }).catch(
       () => null
@@ -554,99 +330,7 @@ const [{ data }, { data: marketData }] = await Promise.all([
 ])
 const market = computed(() => marketData.value ?? null)
 
-/**
- * La respuesta, con la forma vacía como piso. Sin esto un fallo de red deja `data.value` en `null`
- * y la plantilla revienta antes de hidratar — y esta página TIENE que renderizar aunque el job
- * nunca haya corrido.
- */
-const payload = computed<MotoListResponse>(
-  () => data.value ?? motoEmptyList(query.value, 'unavailable')
-)
-
-/** Lo que está en pantalla es de otra búsqueda: la de ahora todavía no llegó. */
-const searching = computed(() => !!data.value && data.value.requested !== motoQueryKey(query.value))
-
-const pageCount = computed(() => directoryPageCount(payload.value.total, payload.value.perPage))
-usePageWithinResults({
-  page: () => query.value.page,
-  // Sólo el total de la búsqueda de AHORA (ni el de la anterior mientras llega, ni el de un error).
-  total: () => (data.value?.requested === motoQueryKey(query.value) ? data.value.total : null),
-  perPage: () => payload.value.perPage,
-})
-// "Cargar más al bajar" (composables/useInfiniteFeed.ts): las filas recorren `feed.items`.
-const resultsList = ref<HTMLElement | null>(null)
-const feed = useInfiniteFeed<MotoListResponse['items'][number]>({
-  id: 'motos',
-  itemKey: item => item.key,
-  list: resultsList,
-  items: () => payload.value.items,
-  page: () => query.value.page,
-  pageCount: () => pageCount.value,
-  perPage: () => payload.value.perPage,
-  resetKey: () => JSON.stringify(motoQueryParams({ ...query.value, page: 1 })),
-  fetchPage: (page, signal) =>
-    $fetch<MotoListResponse>('/api/motos', {
-      query: motoQueryParams({ ...query.value, page }),
-      signal,
-    }).then(response => response.items),
-  enabled: () => payload.value.items.length > 0,
-  goToPage: changePage,
-  anchorId: 'motos-resultados',
-})
-
-/*
- * Vista rápida con modo repaso (docs/app/MODO_REPASO.md): la foto abre la moto sin salir de la
- * lista, con anterior y siguiente, Ocultar y Guardar.
- */
-const review = useDirectoryReview<MotoListResponse['items'][number]>({
-  feed: 'motos',
-  all: () => feed.items,
-  total: () => payload.value.total,
-  keyOf: moto => moto.key,
-  snapshot: motoListingMark,
-  cardAttribute: 'data-moto-key',
-  // Otra búsqueda es otra lista.
-  resetOn: query,
-})
-const motoModel = (moto: MotoListResponse['items'][number]) =>
-  motoQuickView(moto, localePath(motoAvisoPath(moto.key)))
-/** Las guardadas se comparan en /motos-usadas-uruguay/comparar, de a tres. */
-const motoCompare = { limit: MOTO_COMPARE_MAX, location: motoCompareSelection }
-
 const readAt = computed(() => motoLongDate(payload.value.coverage?.lastReadAt || null))
-
-const sortItems = [...MOTO_SORT_ITEMS]
-
-const chips = computed(() => motoFilterChips(query.value, payload.value.facets))
-/** Sin resultados: cuántos avisos vuelven sacando cada filtro (sólo se cuenta en ese caso). */
-const relaxSuggestions = useRelaxCounts({
-  active: () => !!data.value && !payload.value.items.length && !searching.value,
-  chips: () => chips.value,
-  count: (keys, signal) =>
-    $fetch<MotoListResponse>('/api/motos', {
-      query: motoQueryParams(motoQueryWithout(query.value, keys)),
-      signal,
-    }).then(response => response.total),
-})
-function removeChip(key: string) {
-  const chip = chips.value.find(item => item.key === key)
-  if (chip) update(motoQueryWithout(query.value, chip.keys))
-}
-
-/* Búsquedas recientes (utils/recentSearches.ts), como en autos. */
-const recent = useRecentSearches('motos')
-watch(
-  () => [data.value?.requested, chips.value] as const,
-  () => {
-    if (!data.value || searching.value || !chips.value.length) return
-    recent.remember({
-      params: motoQueryParams({ ...query.value, page: 1 }),
-      label: chips.value.map(chip => chip.label).join(' · '),
-      total: data.value.total,
-    })
-  },
-  { immediate: true }
-)
 
 /** Los modelos con más avisos de la corrida. Se enlazan por `slug`, que es el de la ficha. */
 const topModels = computed(() => (payload.value.coverage?.models ?? []).slice(0, 36))
@@ -670,25 +354,6 @@ const coverageRows = computed(() =>
     { number: value => value.toLocaleString('es-UY'), date: motoLongDate }
   )
 )
-
-const track = useTrack()
-function update(next: MotoQuery) {
-  filtersOpen.value = false
-  const params = motoQueryParams(next)
-  // Todo cambio de filtro pasa por acá: qué filtro, por nombre, y el valor sólo si es una opción de
-  // una lista fija; y el orden, si cambió (utils/directoryFilterTracking.ts). La carga de la página
-  // no pasa, así que no cuenta.
-  trackFilterChanges(track, 'motos', motoQueryParams(query.value), params, {
-    values: MOTO_TRACKED_VALUES,
-  })
-  trackSortChange(track, 'motos', query.value.sort, next.sort, MOTO_SORTS)
-  router.replace({ query: params })
-}
-
-function changePage(page: number) {
-  update({ ...query.value, page })
-  scrollToPageTop('motos-resultados')
-}
 
 /** Un atajo del mercado en números reemplaza los filtros, conserva el orden y sube a la lista. */
 function applyShortcut(params: Record<string, string>) {
@@ -862,18 +527,6 @@ useHead(() => ({
 .motos-title {
   margin: 0 0 8px;
 }
-.results-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-.results-title {
-  margin: 0;
-}
-.sort-select {
-  max-width: 240px;
-}
 .hub-section {
   margin-top: var(--cu-section-gap);
 }
@@ -892,11 +545,6 @@ useHead(() => ({
   margin: 12px 0 0;
   max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.motos-anchor {
-  /* La barra del sitio es fixed (65 px): sin este margen el encabezado de la lista queda tapado
-     justo después de paginar. */
-  scroll-margin-top: 84px;
 }
 .model-row {
   display: flex;

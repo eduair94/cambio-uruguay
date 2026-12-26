@@ -20,6 +20,7 @@ import {
 import type { CarEconomyUnit } from './carEconomyUnits'
 import { formatCarSize } from './carSize'
 import type { PublicCarListing } from './carsPublic'
+import type { MaybeClosed } from './closedScope'
 import { quickFacts, type QuickViewFact } from './directoryQuickView'
 
 export interface CarKeyFact {
@@ -88,7 +89,7 @@ export interface CarVerdictSummary {
 /** El veredicto en una línea, para ponerlo junto al precio. Null si no hay comparables medidos. */
 export function carVerdictSummary(
   insight: Pick<CarInsight, 'position' | 'km'> | null | undefined,
-  car: Pick<PublicCarListing, 'model' | 'condition'>
+  car: Pick<PublicCarListing, 'model' | 'condition'> & MaybeClosed
 ): CarVerdictSummary | null {
   const position = insight?.position
   if (!position) return null
@@ -104,9 +105,10 @@ export function carVerdictSummary(
       ? `la mediana de ${position.n} ${car.model} 0 km de su misma versión`
       : `la mediana de ${position.n} ${car.model} ${years} comparables`
   const pct = `${Math.round(Math.abs(gap) * 100)} %`
+  const asks = car.closed ? 'Pedía' : 'Pide'
   const text =
     Math.abs(gap) < 0.01
-      ? `Pide lo mismo que ${against}.`
-      : `Pide ${pct} ${gap > 0 ? 'más' : 'menos'} que ${against}.`
+      ? `${asks} lo mismo que ${against}.`
+      : `${asks} ${pct} ${gap > 0 ? 'más' : 'menos'} que ${against}.`
   return { verdict: position.verdict, label: CAR_VERDICT_LABELS[position.verdict], text }
 }

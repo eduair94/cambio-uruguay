@@ -136,6 +136,7 @@
         <div class="property-card__actions">
           <slot name="actions" />
           <VBtn
+            v-if="original"
             :href="original"
             target="_blank"
             :rel="originalRel"

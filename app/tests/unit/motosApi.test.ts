@@ -16,12 +16,15 @@ const metaFindOneLean = vi.fn()
 const snapshotFindOneLean = vi.fn()
 const snapshotFindLean = vi.fn()
 const aggregateResult = vi.fn()
+const closedCopyLean = vi.fn()
+const closedFindLean = vi.fn()
 const catalogFindFilters: unknown[] = []
 const snapshotFindOneFilters: unknown[] = []
 
 const chain = (lean: () => unknown) => {
   const query: Record<string, unknown> = {}
-  for (const link of ['select', 'sort', 'skip', 'limit', 'maxTimeMS']) query[link] = () => query
+  for (const link of ['select', 'sort', 'skip', 'limit', 'maxTimeMS', 'setOptions'])
+    query[link] = () => query
   query.lean = lean
   return query
 }
@@ -29,6 +32,7 @@ const chain = (lean: () => unknown) => {
 vi.mock('../../server/utils/db', () => ({ connectDb }))
 vi.mock('../../server/models/MotoCatalog', () => ({
   MotoCatalogModel: {
+    findOne: () => chain(async () => null),
     find: (filter: unknown) => {
       catalogFindFilters.push(filter)
       return chain(catalogFindLean)
@@ -50,6 +54,26 @@ vi.mock('../../server/models/MotoMarketSnapshot', () => ({
     },
     find: () => chain(snapshotFindLean),
   },
+}))
+
+// Las copias de lo que ya no se ofrece (docs/app/AVISOS_VENDIDOS.md).
+vi.mock('../../server/models/ClosedCopies', () => ({
+  closedCopyKey: () => 'key',
+  closedCopyModel: () => ({
+    findOne: () => chain(closedCopyLean),
+    find: () => chain(closedFindLean),
+    countDocuments: () => ({ maxTimeMS: () => Promise.resolve(1) }),
+    aggregate: () => ({ option: () => Promise.resolve([]) }),
+  }),
+}))
+vi.mock('../../server/utils/priceHistory', () => ({
+  motoHistory: () => Promise.resolve(null),
+}))
+vi.mock('../../server/utils/facebookItem', () => ({
+  facebookItemForFicha: () => Promise.resolve(null),
+}))
+vi.mock('../../server/utils/facebookCovers', () => ({
+  withFacebookCovers: (items: unknown) => Promise.resolve(items),
 }))
 
 const { getQuery, getRouterParam } = installNitroGlobals()
@@ -106,11 +130,13 @@ beforeEach(() => {
   catalogFindFilters.length = 0
   snapshotFindOneFilters.length = 0
   connectDb.mockReset().mockResolvedValue(undefined)
-  catalogFindLean.mockReset().mockReturnValue([])
+  closedCopyLean.mockReset().mockReturnValue(null)
+  closedFindLean.mockReset().mockReturnValue([])
+  catalogFindLean.mockReset().mockResolvedValue([])
   catalogCount.mockReset().mockReturnValue(0)
   metaFindOneLean.mockReset().mockReturnValue(null)
-  snapshotFindOneLean.mockReset().mockReturnValue(null)
-  snapshotFindLean.mockReset().mockReturnValue([])
+  snapshotFindOneLean.mockReset().mockResolvedValue(null)
+  snapshotFindLean.mockReset().mockResolvedValue([])
   aggregateResult.mockReset().mockReturnValue([])
   getQuery.mockReset().mockReturnValue({})
   getRouterParam.mockReset()
@@ -212,6 +238,52 @@ describe('GET /api/motos', () => {
       '126-250',
       'mas-250',
     ])
+  })
+})
+
+describe('la moto que ya no se ofrece', () => {
+  const copy = (state: string) => ({
+    key: 'ml-MLU700355317',
+    brand: 'Yumbo',
+    model: 'GS',
+    marketSlug: 'yumbo-gs',
+    year: 2020,
+    priceUsd: 1500,
+    picture: 'https://http2.mlstatic.com/D_1.jpg',
+    permalink: 'https://moto.mercadolibre.com.uy/MLU-700355317-x-_JM',
+    closed: { state, since: '2026-12-20', days: 12, listedExact: true },
+  })
+  const block = { state: 'sold', since: '2026-12-20', days: 12, exact: true }
+
+  it('conserva su ficha con qué le pasó; si el aviso se retiró, sin fotos ni enlace', async () => {
+    const aviso = (await import('../../server/api/motos/aviso/[key].get')).default
+    getRouterParam.mockReturnValue('ml-MLU700355317')
+    await expect(aviso({} as never)).rejects.toMatchObject({ statusCode: 404 })
+    closedCopyLean.mockReturnValue(copy('sold'))
+    expect((await aviso({} as never)).moto).toMatchObject({
+      permalink: copy('sold').permalink,
+      closed: block,
+    })
+    closedCopyLean.mockReturnValue(copy('removed'))
+    expect((await aviso({} as never)).moto).toMatchObject({
+      permalink: '',
+      picture: null,
+      pictures: [],
+      closed: { state: 'removed' },
+    })
+  })
+
+  it('su lista es la del directorio sobre las copias, con el mismo cuidado', async () => {
+    const closedList = (await import('../../server/api/motos/vendidos.get')).default
+    getQuery.mockReturnValue({})
+    metaFindOneLean.mockReturnValue(META_DOC)
+    closedFindLean.mockReturnValue([copy('sold')])
+    const sold = await closedList({} as never)
+    expect(sold).toMatchObject({ status: 'ok', total: 1, closed: { cells: [], pace: null } })
+    expect(sold.items[0]).toMatchObject({ permalink: copy('sold').permalink, closed: block })
+    expect(catalogFindFilters).toEqual([])
+    closedFindLean.mockReturnValue([copy('removed')])
+    expect((await closedList({} as never)).items[0]).toMatchObject({ permalink: '', picture: null })
   })
 })
 

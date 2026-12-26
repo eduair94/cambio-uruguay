@@ -15,6 +15,7 @@
 // the catalogue-backed long tail lives in `searchIndex.ts`, which is only
 // imported by the search surfaces.
 
+import { CLOSED_PAGES } from './closedPages'
 import { GENERATED_NAV } from './generatedPages'
 
 /** What kind of thing a search result points at. Drives ranking and the type chip. */
@@ -6397,6 +6398,8 @@ export const UNLISTED_ROUTES: ReadonlyArray<{ to: string; priority: number; chan
     // (docs/app/PAGINAS_DE_BUSQUEDA.md).
     { to: '/casas-en-venta', priority: 0.8, changefreq: 'daily' },
     { to: '/apartamentos-en-venta', priority: 0.8, changefreq: 'daily' },
+    // Lo que ya no se ofrece de cada directorio: las enlazan su directorio y /avisos-vendidos-uruguay.
+    ...CLOSED_PAGES.map(({ path }) => ({ to: path, priority: 0.6, changefreq: 'daily' })),
   ])
 
 /**

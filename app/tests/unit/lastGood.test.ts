@@ -49,7 +49,7 @@ describe('createLastGood', () => {
 
 describe('/api/cars', () => {
   it('guarda la página y no deja la copia en la caché', () => {
-    const route = readFileSync(join(__dirname, '../../server/api/cars/index.get.ts'), 'utf8')
+    const route = readFileSync(join(__dirname, '../../server/utils/carsList.ts'), 'utf8')
     expect(route).toMatch(/lastGoodPage\(JSON\.stringify\(query\), \(\) => searchCars\(/)
     expect(route).toMatch(/page\.stale \|\| panel\.degraded\(\) \? 'no-store'/)
   })

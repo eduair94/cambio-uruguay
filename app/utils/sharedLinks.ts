@@ -1,4 +1,6 @@
 /* eslint-disable no-control-regex -- Public URLs and metadata must reject invisible controls. */
+import { CLOSED_PAGES, closedPage } from './closedPages'
+import { CLOSED_SCOPE_KEYS } from './closedScope'
 import { DYNAMIC_ROUTE_KEYS, EXCLUDED_ROUTES, navRoutes, UNLISTED_ROUTES } from './siteNav'
 import { searchLandingDirectory } from './searchLandings/core'
 import { toolSlugs } from './tools'
@@ -104,9 +106,11 @@ const queryKeys: Record<string, Set<string>> = {
   '/componentes-pc-uruguay': keys(
     'q pieza modelo estado vende zocalo ddr precioMinUsd precioMaxUsd buenas orden pagina'
   ),
-  '/avisos-vendidos-uruguay': keys('q rubro estado orden pagina'),
   '/armar-pc-uruguay': keys('uso presupuesto modo piezas tengo'),
   '/repuestos-de-autos-uruguay': partsFilters,
+  '/cortadoras-de-cesped-uruguay': keys(
+    'q tipo motor estado marca precioMinUsd precioMaxUsd corte hpMin recolector autopropulsada mulching arranque giroCero motorMarca fuente vendedor departamento conFoto descuento envioGratis dias orden pagina'
+  ),
   '/desarmaderos-de-autos-uruguay': keys('q departamento tipo orden'),
   '/residenciales-para-adultos-mayores-uruguay': keys('q departamento lugar estado orden pagina'),
   '/alquileres-uruguay': rentalFilters,
@@ -152,7 +156,14 @@ const queryKeys: Record<string, Set<string>> = {
   '/conviene-auto-moto-o-omnibus-uruguay': keys('km d v h f n t p ph c dep rob llu'),
 }
 
+const rentalSearches = new Set(['/alquileres-uruguay', closedPage('alquileres').path])
+
 function allowedQueryKeys(path: string): Set<string> | undefined {
+  // Lo que ya no se ofrece: los filtros de su directorio más los propios (utils/closedScope.ts). En
+  // repuestos la marca, que en el directorio va en la ruta, acá viaja en la query.
+  const closed = CLOSED_PAGES.find(page => page.path === path)
+  if (closed)
+    return new Set([...(allowedQueryKeys(closed.live) ?? []), ...CLOSED_SCOPE_KEYS, 'marca'])
   if (
     path === '/equipar-casa-uruguay/productos' ||
     path.startsWith('/equipar-casa-uruguay/productos/')
@@ -211,7 +222,7 @@ export function normalizeSharePath(input: unknown): string | null {
     if (value) params.append(key, value)
   }
   // A distance sort without its intentionally private origin would describe a different search.
-  if (path === '/alquileres-uruguay' && params.get('sort') === 'distancia') params.delete('sort')
+  if (rentalSearches.has(path) && params.get('sort') === 'distancia') params.delete('sort')
   params.sort()
   const query = params.toString()
   const result = pathname + (query ? `?${query}` : '')

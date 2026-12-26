@@ -120,6 +120,7 @@ async function setup(name: 'sales' | 'opportunities' | 'budget', mobile = true) 
     useRouter: () => ({ push }),
     useLocalePath: () => (path: string) => path,
     useAgencySelection: () => vue.ref(''),
+    useClosed: () => null,
     // La forma del popup (composables/useFilterDrawer.ts) tiene su propia prueba; acá alcanza con
     // que el panel reciba algo con esa forma.
     useFilterDrawer: () => ({

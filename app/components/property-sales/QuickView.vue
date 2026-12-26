@@ -12,6 +12,7 @@
     <!-- El teléfono del anunciante con un clic, si lo tenemos (una pregunta a /exists por aviso). -->
     <template #default="{ item }">
       <PropertyPhoneReveal
+        v-if="!item.closed"
         probe
         operation="sale"
         :property-key="item.key"

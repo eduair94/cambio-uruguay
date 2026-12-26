@@ -1,4 +1,5 @@
 import type { H3Event } from 'h3'
+import { findClosedRental } from '../../../utils/closedRentals'
 import { publicRentalAdvertisers, rentalDetailStages } from '../../../utils/rentalDetail'
 import { RentalListingModel } from '../../../models/RentalListing'
 import { RentalMetaModel } from '../../../models/RentalMeta'
@@ -74,6 +75,17 @@ function goneResponse(event: H3Event, data: RentalGoneData | null): RentalGoneBo
     message: GONE_MESSAGE,
     ...(data ? { data } : {}),
   }
+}
+
+/** La ficha de una vivienda que ya no se ofrece: sin índice, sin teléfono y sin comparar su precio. */
+async function closedPage(key: string, usdUyu: number): Promise<RentalPageResponse | undefined> {
+  const property = await findClosedRental(key, normalizeRentalQuery({}), usdUyu).catch(error => {
+    console.error('[api/rentals/ficha] closed copy skipped', error)
+    return null
+  })
+  if (!property) return undefined
+  const page = buildRentalPage(property, [], usdUyu, true)
+  return { ...page, seo: { ...page.seo, indexable: false, reasons: ['closed'] }, hasContact: false }
 }
 
 /** A canonical SSR page deliberately ignores list/map query parameters. */
@@ -172,6 +184,9 @@ export default defineEventHandler(async (event): Promise<RentalPageResponse | Re
       cause: error,
     })
   }
+  // La copia de una que ya se alquiló o se retiró (docs/app/AVISOS_VENDIDOS.md): qué pedía y qué
+  // pasó. Sin copia, o si su lectura falla, el 404 de siempre con sus alternativas.
+  if (!page) page = await closedPage(key, rate ?? 0)
   if (!page) {
     // Sigue siendo un 404 honesto; las alternativas son un extra: si su lectura falla, el 404 sale
     // igual, sin ellas.

@@ -25,14 +25,17 @@ const WIDE: Record<string, readonly string[]> = {
   'pages/apartamentos-en-venta/[zona].vue': ['components/property-sales/Directory.vue'],
   'pages/laptops-usadas-uruguay/index.vue': [
     'components/computadoras/Directory.vue',
+    'components/computadoras/Results.vue',
     'components/cars/SidebarLayout.vue',
   ],
   'pages/laptops-usadas-uruguay/[busqueda].vue': [
     'components/computadoras/Directory.vue',
+    'components/computadoras/Results.vue',
     'components/cars/SidebarLayout.vue',
   ],
   'pages/computadoras-usadas-uruguay/[busqueda].vue': [
     'components/computadoras/Directory.vue',
+    'components/computadoras/Results.vue',
     'components/cars/SidebarLayout.vue',
   ],
   'pages/autos-usados-uruguay/en-[departamento].vue': [
@@ -51,16 +54,18 @@ const WIDE: Record<string, readonly string[]> = {
   'pages/oportunidades-autos-usados-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   'pages/autos-chocados-y-con-deuda-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   // Motos tomó la forma de autos el 23/11/2026: la misma columna de filtros + grilla.
-  'pages/motos-usadas-uruguay/index.vue': ['components/cars/SidebarLayout.vue'],
+  'pages/motos-usadas-uruguay/index.vue': [
+    'components/motos/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
   // Computadoras nació con la forma de motos (2026-11-24): la misma columna de filtros + grilla.
   'pages/computadoras-usadas-uruguay/index.vue': [
     'components/computadoras/Directory.vue',
+    'components/computadoras/Results.vue',
     'components/cars/SidebarLayout.vue',
   ],
   // Y sus oportunidades, con la forma de las de autos (24/11/2026).
   'pages/oportunidades-computadoras-usadas-uruguay.vue': ['components/cars/SidebarLayout.vue'],
-  // Los avisos vendidos y retirados de todos los directorios (25/12/2026).
-  'pages/avisos-vendidos-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   // Componentes de PC (23/12/2026), con la forma de equipos solares.
   'pages/componentes-pc-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   // Cortadoras de césped y tractores (4/12/2026), con la forma de computadoras.
@@ -96,10 +101,28 @@ const WIDE: Record<string, readonly string[]> = {
   'pages/monopatines-electricos-uruguay/vendidos.vue': CLOSED('components/equipar/Directorio.vue'),
   'pages/bicicletas-electricas-uruguay/vendidas.vue': CLOSED('components/equipar/Directorio.vue'),
   'pages/equipar-casa-uruguay/productos/vendidos.vue': CLOSED('components/equipar/Directorio.vue'),
+  'pages/computadoras-usadas-uruguay/vendidas.vue': CLOSED(
+    'components/computadoras/Results.vue',
+    'components/cars/SidebarLayout.vue'
+  ),
+  'pages/autos-usados-uruguay/vendidos.vue': CLOSED(
+    'components/cars/Directory.vue',
+    'components/cars/SidebarLayout.vue'
+  ),
+  'pages/motos-usadas-uruguay/vendidas.vue': CLOSED(
+    'components/motos/Directory.vue',
+    'components/cars/SidebarLayout.vue'
+  ),
+  'pages/repuestos-de-autos-uruguay/vendidos.vue': CLOSED(
+    'components/repuestos/Directory.vue',
+    'components/cars/SidebarLayout.vue'
+  ),
   'pages/cortadoras-de-cesped-uruguay/vendidas.vue': CLOSED(
     'components/cortacesped/Directory.vue',
     'components/cars/SidebarLayout.vue'
   ),
+  'pages/alquileres-uruguay/alquilados.vue': CLOSED('components/rentals/Directory.vue'),
+  'pages/venta-viviendas-uruguay/vendidas.vue': CLOSED('components/property-sales/Directory.vue'),
 }
 
 const DECLARES_WIDE = /definePageMeta\(\{[\s\S]*?\bwide:\s*true\b/

@@ -56,25 +56,7 @@
     <slot v-else />
 
     <PageSection id="como-leer" class="cu-gap-above" title="Cómo leer esta página">
-      <ul class="cu-list cu-measure closed-page__notes">
-        <li>
-          <strong>{{ rented ? 'Alquilado' : 'Vendido' }}, reservado o pausado.</strong> Lo marcó
-          quien publicó el aviso. La fecha es el día que lo vimos así.
-        </li>
-        <li>
-          <strong>Ya no está publicado.</strong> Su portal lo dio de baja y nadie dijo por qué: pudo
-          {{ rented ? 'alquilarse' : 'venderse' }}, vencer o que lo hayan borrado.
-        </li>
-        <li>
-          <strong>El tiempo publicado</strong> va desde la fecha que da el portal hasta el día que
-          lo vimos cerrado. Si el portal no da la fecha, contamos desde que lo vimos por primera vez
-          y decimos «o más».
-        </li>
-        <li>
-          <strong>El precio es el último que pedía.</strong> Por cuánto se cerró no lo publica
-          nadie.
-        </li>
-      </ul>
+      <ClosedReading :rubro="page.rubro" />
     </PageSection>
   </VContainer>
 </template>
@@ -82,7 +64,7 @@
 <script setup lang="ts">
 import { CLOSED_PATH, closedNumber } from '~/utils/closedListings'
 import type { ClosedPage } from '~/utils/closedPages'
-import type { ClosedFacets } from '~/utils/closedScope'
+import { closedPaceLine, type ClosedFacets } from '~/utils/closedScope'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
@@ -128,14 +110,7 @@ usePageSeo(() => ({
 }))
 
 const pace = computed(() => closed?.facets.value?.pace ?? null)
-const paceLine = computed(() => {
-  if (!pace.value) return ''
-  const days = pace.value.median
-  const verb = rented.value ? 'se alquiló' : 'se vendió'
-  return days <= 1
-    ? `La mitad ${verb} en un día o menos.`
-    : `La mitad ${verb} en ${closedNumber(days)} días o menos.`
-})
+const paceLine = computed(() => (pace.value ? closedPaceLine(pace.value, props.page.rubro) : ''))
 /** Sobre qué se midió: sigue a los filtros puestos. */
 const paceNote = computed(() =>
   pace.value
@@ -148,9 +123,5 @@ const paceNote = computed(() =>
 .closed-page__pace {
   display: grid;
   gap: var(--cu-space-1);
-}
-.closed-page__notes {
-  display: grid;
-  gap: var(--cu-space-2);
 }
 </style>

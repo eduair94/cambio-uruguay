@@ -40,6 +40,14 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
     </template>
 
     <template v-else>
+      <!-- Una que ya no se ofrece conserva su ficha, con lo que decía mientras estuvo publicada. -->
+      <ClosedNotice
+        v-if="closed"
+        :closed="closed"
+        rubro="computadoras"
+        page="computadoras"
+        class="mb-6"
+      />
       <div class="pc-page__hero">
         <div class="pc-page__media">
           <DirectoryGallery
@@ -63,6 +71,7 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
           </header>
 
           <div ref="priceEl" class="pc-page__price" data-testid="pc-price-block">
+            <p v-if="closed" class="pc-page__price-note">Último precio que pedía</p>
             <p class="cu-listing-price ma-0">{{ price.main }}</p>
             <p v-if="price.usd" class="pc-page__price-note">
               {{ price.usd }} a la cotización de la corrida
@@ -116,7 +125,7 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
               Volver al directorio
             </VBtn>
           </div>
-          <DirectoryAdvertPhone :href="computer.url" :title="computer.title" />
+          <DirectoryAdvertPhone v-if="!closed" :href="computer.url" :title="computer.title" />
         </div>
 
         <!-- En escritorio, bajo las fotos: la columna de al lado es la más larga. -->
@@ -160,8 +169,8 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
             </template>
           </p>
           <p v-if="!specRows.length" class="text-body-1">
-            El aviso no dice qué tiene adentro: ni procesador, ni memoria, ni disco. Preguntalo
-            antes de comparar el precio.
+            El aviso no dice qué tiene adentro: ni procesador, ni memoria, ni disco.
+            <template v-if="!closed">Preguntalo antes de comparar el precio.</template>
           </p>
         </section>
 
@@ -226,7 +235,13 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
           >
             {{ comparablesText }}.
             <span class="text-medium-emphasis">
-              Son precios pedidos en otros avisos vigentes, sin contar los de moneda deducida.
+              <template v-if="closed">
+                Son precios pedidos en otros avisos mientras éste estuvo publicado, sin contar los
+                de moneda deducida.
+              </template>
+              <template v-else>
+                Son precios pedidos en otros avisos vigentes, sin contar los de moneda deducida.
+              </template>
             </span>
           </p>
           <p v-if="sameNewText" class="text-body-1" data-testid="pc-same-new">{{ sameNewText }}.</p>
@@ -239,10 +254,18 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
         class="pc-page__section"
         data-testid="pc-valuation-section"
       >
-        <h2 class="cu-block-title mb-1">¿Cuánto saldría armarla hoy?</h2>
+        <h2 class="cu-block-title mb-1">
+          {{ closed ? '¿Cuánto salía armarla?' : '¿Cuánto saldría armarla hoy?' }}
+        </h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
-          Cada pieza que se leyó del aviso, con lo que sale hoy nueva y usada. Tocá una pieza para
-          verla en la tabla de componentes.
+          <template v-if="closed">
+            Cada pieza que se leyó del aviso, con lo que salía nueva y usada mientras estuvo
+            publicado.
+          </template>
+          <template v-else>
+            Cada pieza que se leyó del aviso, con lo que sale hoy nueva y usada.
+          </template>
+          Tocá una pieza para verla en la tabla de componentes.
         </p>
         <ComputadorasPartsBreakdown :valuation="computer.valuation" :parts="data.parts" />
       </section>
@@ -251,15 +274,22 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
         class="pc-page__section"
         data-testid="pc-valuation-section"
       >
-        <h2 class="cu-block-title mb-1">¿Cuánto sale esta pieza hoy?</h2>
+        <h2 class="cu-block-title mb-1">
+          {{ closed ? '¿Cuánto salía esta pieza?' : '¿Cuánto sale esta pieza hoy?' }}
+        </h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
-          La misma pieza, nueva y usada, en lo que se publicó hoy en Uruguay.
+          <template v-if="closed">
+            La misma pieza, nueva y usada, mientras el aviso estuvo publicado.
+          </template>
+          <template v-else>
+            La misma pieza, nueva y usada, en lo que se publicó hoy en Uruguay.
+          </template>
         </p>
         <ComputadorasPartsBreakdown
           :valuation="computer.valuation"
           :parts="data.parts"
           :totals="false"
-          caption="Lo que sale hoy la misma pieza"
+          :caption="closed ? 'Lo que salía la misma pieza' : 'Lo que sale hoy la misma pieza'"
         />
       </section>
 
@@ -274,7 +304,13 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
         </div>
       </section>
 
-      <p class="pc-page__method cu-prose" data-testid="pc-method-note">
+      <p v-if="closed" class="pc-page__method cu-prose" data-testid="pc-method-note">
+        Los precios de las piezas son medianas de mientras el aviso estuvo publicado: nuevas, de las
+        ofertas de Mercado Libre Uruguay y de tiendas de informática uruguayas; usadas, de los
+        avisos de piezas sueltas de Facebook Marketplace y Mercado Libre. Las especificaciones son
+        lo que decía el aviso, no las verificamos. Por cuánto se cerró no lo publica nadie.
+      </p>
+      <p v-else class="pc-page__method cu-prose" data-testid="pc-method-note">
         Los precios de las piezas son medianas: nuevas, de las ofertas de Mercado Libre Uruguay y de
         tiendas de informática uruguayas; usadas, de los avisos de piezas sueltas de Facebook
         Marketplace y Mercado Libre, leídos el
@@ -284,7 +320,7 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
       </p>
 
       <ListingMobileBar
-        v-if="safePermalink"
+        v-if="safePermalink && !closed"
         :price="price.main"
         :note="verdict"
         :note-class="verdictTone ? `pc-page__bar-note--${verdictTone}` : undefined"
@@ -344,6 +380,7 @@ import {
   type ComputerAvisoResponse,
 } from '~/utils/computadoras'
 import { computerComparablesSource } from '~/utils/computerComparables'
+import { closedLinkWorks } from '~/utils/closedScope'
 import { facebookGallery } from '~/utils/facebookItem'
 
 // Un slug con forma imposible es un 404 ANTES de tocar la base. La macro sólo ve imports, nunca
@@ -377,6 +414,8 @@ if (import.meta.server && (error.value || !data.value)) {
 // Todo lo que cuelga del aviso sigue vivo con `computer === null` (aviso vencido): una lectura
 // ansiosa adentro de setup convierte el 404 en un 500 (medido en autos el 22/9/2026).
 const computer = computed(() => data.value?.computer ?? null)
+/** Qué le pasó, si ya no se ofrece: entonces no hay a quién llamar ni oportunidad que mostrar. */
+const closed = computed(() => computer.value?.closed ?? null)
 // La tarjeta de Marketplace trae una foto recortada a 261 px: las copiadas de la ficha (960 px,
 // todas) la reemplazan y viajan con el aviso, así la galería sale entera en el HTML. Uno sin leer se
 // pide desde el navegador, que es lo que lo pone en la cola (docs/app/FB_FOTOS.md).
@@ -412,10 +451,12 @@ const verdictTone = computed(() => computerVerdictTone(computer.value?.valuation
 const ratioText = computed(() => (computer.value ? computerRatioText(computer.value) : null))
 const faults = computed(() => computerFaultsLine(computer.value?.faults ?? []))
 // `?? null`: una fila escrita antes del 24/11/2026 no trae la oportunidad.
-const deal = computed(() => computerOpportunityLine(computer.value?.opportunity ?? null))
+const deal = computed(() =>
+  closed.value ? null : computerOpportunityLine(computer.value?.opportunity ?? null)
+)
 /** Los avisos con los que se midió: los que nombra la oportunidad o el veredicto. */
 const comparablesSource = computed(() =>
-  computer.value ? computerComparablesSource(computer.value) : null
+  computer.value && !closed.value ? computerComparablesSource(computer.value) : null
 )
 const dealDetail = computed(() =>
   computer.value ? computerOpportunityDetail(computer.value) : null
@@ -443,7 +484,9 @@ const comparablesText = computed(() => computerComparablesText(computer.value?.c
 const sameNewText = computed(() => computerSameNewText(computer.value?.valuation))
 const readAt = computed(() => computerLongDate(data.value?.generatedAt || null))
 /** El enlace al aviso original, sólo si es de una fuente conocida (Marketplace o ML Uruguay). */
-const safePermalink = computed(() => computerSafePermalink(computer.value?.url))
+const safePermalink = computed(() =>
+  closed.value && !closedLinkWorks(closed.value) ? '' : computerSafePermalink(computer.value?.url)
+)
 
 const kindLine = computed(() => {
   const item = computer.value
@@ -460,6 +503,7 @@ const kindLine = computed(() => {
 /** Qué quiere decir el veredicto, sin decir que convenga: eso depende de lo que el aviso no dice. */
 const verdictNote = computed(() => {
   const item = computer.value
+  if (closed.value) return ''
   const tone = item?.valuation?.verdict
   if (tone === 'muy-por-debajo' || tone === 'por-debajo')
     return 'Un precio bajo puede ser una buena compra o una máquina con algo que el aviso no cuenta: pedí verla encendida.'

@@ -19,6 +19,7 @@ const findOneNewLean = vi.fn()
 const findNewLean = vi.fn()
 const countNew = vi.fn()
 const aggregateNew = vi.fn()
+const closedCopyLean = vi.fn().mockResolvedValue(null)
 const chain = (lean: () => unknown) => {
   const query: Record<string, unknown> = {}
   for (const name of ['select', 'sort', 'skip', 'limit', 'maxTimeMS']) query[name] = () => query
@@ -55,6 +56,10 @@ vi.mock('../../server/models/CarCatalog', () => ({
     countDocuments: () => ({ maxTimeMS: countNew }),
     aggregate: (pipeline: unknown) => ({ option: () => aggregateNew(pipeline) }),
   },
+}))
+vi.mock('../../server/models/ClosedCopies', () => ({
+  closedCopyKey: () => 'key',
+  closedCopyModel: () => ({ findOne: () => chain(closedCopyLean) }),
 }))
 const { getRouterParam, getQuery } = installNitroGlobals()
 vi.stubGlobal('setResponseHeader', vi.fn())
@@ -396,6 +401,31 @@ describe('used-car APIs', () => {
     await expect(fichaHandler({} as never)).rejects.toMatchObject({ statusCode: 404 })
     findOneLean.mockRejectedValue(new Error('down'))
     await expect(fichaHandler({} as never)).rejects.toMatchObject({ statusCode: 503 })
+  })
+  it('el que ya no se ofrece conserva su ficha: qué le pasó, sin teléfono ni oportunidad', async () => {
+    getRouterParam.mockReturnValue('ml-MLU700355317')
+    findOneLean.mockResolvedValue(null)
+    const copy = (state: string) => ({
+      ...row,
+      picture: 'https://http2.mlstatic.com/D_1.jpg',
+      hasContact: true,
+      closed: { state, since: '2026-12-20', days: 12, listedExact: true },
+    })
+    loadCarOpportunities.mockResolvedValue({ items: [{ subject: { key: row.key } }] })
+    closedCopyLean.mockResolvedValueOnce(copy('sold'))
+    expect(await fichaHandler({} as never)).toMatchObject({
+      car: {
+        permalink: row.permalink,
+        hasContact: false,
+        closed: { state: 'sold', since: '2026-12-20', days: 12, exact: true },
+      },
+      opportunity: null,
+    })
+    // Un aviso que su dueño borró se cuenta sin sus fotos ni su enlace.
+    closedCopyLean.mockResolvedValueOnce(copy('removed'))
+    expect(await fichaHandler({} as never)).toMatchObject({
+      car: { permalink: '', picture: null, pictures: [], closed: { state: 'removed' } },
+    })
   })
   it('un 0 km tiene ficha y costos, comparado con los demás 0 km y nunca con usados', async () => {
     getRouterParam.mockReturnValue('ml-MLU700900')

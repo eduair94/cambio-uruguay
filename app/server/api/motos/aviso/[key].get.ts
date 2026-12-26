@@ -1,6 +1,7 @@
 import { MotoCatalogModel } from '../../../models/MotoCatalog'
 import { MotoCatalogMetaModel } from '../../../models/MotoCatalogMeta'
 import { MotoMarketSnapshotModel } from '../../../models/MotoMarketSnapshot'
+import { findClosedCopy } from '../../../utils/closedCopy'
 import { connectDb } from '../../../utils/db'
 import { facebookItemForFicha } from '../../../utils/facebookItem'
 import { motoHistory } from '../../../utils/priceHistory'
@@ -19,6 +20,18 @@ import type {
   MotoPublicListing,
   MotoPublicModelDoc,
 } from '../../../../utils/motosPublic'
+
+/** La copia de una moto que ya no se ofrece; si el aviso se retiró, sin sus fotos ni su enlace. */
+async function findClosedMoto(key: string): Promise<MotoPublicListing | null> {
+  const copy = await findClosedCopy('motos', key, MOTO_ROW_PROJECTION)
+  if (!copy) return null
+  const { row, closed } = copy
+  return {
+    ...(row as unknown as MotoPublicListing),
+    ...(closed.state === 'removed' && { picture: null, pictures: [], permalink: '' }),
+    closed,
+  }
+}
 
 /** Cuántas parecidas viajan con la ficha. */
 const MOTO_SIMILAR = 8
@@ -50,7 +63,8 @@ export default defineEventHandler(async (event): Promise<MotoAvisoResponse> => {
         .maxTimeMS(5_000)
         .lean(),
     ])
-    moto = (row as unknown as MotoPublicListing | null) ?? null
+    // La que ya no se ofrece sigue teniendo su ficha, con qué le pasó, mientras haya copia.
+    moto = (row as unknown as MotoPublicListing | null) ?? (await findClosedMoto(key))
     const coverage = motoCoverageOf(
       (metaDoc as unknown as MotoPublicCatalogMetaDoc | null)?.meta ?? null
     )

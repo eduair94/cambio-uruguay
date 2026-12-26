@@ -1,4 +1,4 @@
-import type { PipelineStage } from 'mongoose'
+import type { Model, PipelineStage } from 'mongoose'
 import { loadRentalServiceZoneIds } from '../../utils/rentalZoneServices'
 import { RentalListingModel } from '../../models/RentalListing'
 import { RentalMetaModel } from '../../models/RentalMeta'
@@ -71,7 +71,7 @@ const STALE_DAYS = RENTAL_STALE_DAYS
  * document (16 MB cap): 3,000 rows with their sort keys measured 1.07 MB on production
  * (tests/unit/rentalsMapProjection.test.ts refuses a cap above 5,000).
  */
-const MAX_POINTS = 3000
+export const RENTAL_MAP_LIMIT = 3000
 
 /**
  * What a marker needs, and nothing else: its key, point, barrio and price, plus the offer Mongo
@@ -97,7 +97,7 @@ const MAP_POINT_FIELDS = Object.freeze({
  * The points pass. Pure, and exported so a production check runs this array itself.
  *
  * It ends in one `$facet`: `located` counts every located home of the search, `points` sorts them
- * and keeps the first `MAX_POINTS`. Until 2026-11-20 the located count was a third full pass of
+ * and keeps the first `RENTAL_MAP_LIMIT`. Until 2026-11-20 the located count was a third full pass of
  * its own; it is the same rows (measured on production: 51,268 = 51,268).
  *
  * EVERY key of the `$sort` has to survive the `$project` before it: Mongo sorts a missing field as
@@ -129,7 +129,7 @@ export function rentalMapPointsPipeline(
     {
       $facet: {
         located: [{ $count: 'n' }],
-        points: [{ $sort: rentalMongoSort(query.sort) }, { $limit: MAX_POINTS }],
+        points: [{ $sort: rentalMongoSort(query.sort) }, { $limit: RENTAL_MAP_LIMIT }],
       },
     },
   ] as PipelineStage[]
@@ -137,13 +137,22 @@ export function rentalMapPointsPipeline(
 
 type RentalMapRole = 'map' | 'mapCount'
 
+/** Where the points come from: what is published today, or the copies of what already closed. */
+export interface RentalMapSource {
+  model: Pick<Model<any>, 'aggregate'>
+  staleDays: number
+}
+const PUBLISHED: RentalMapSource = { model: RentalListingModel, staleDays: STALE_DAYS }
+
 /** The one call chain every rentals aggregation goes through (spec §1), here for the map's two. */
 function aggregateMap<T>(
+  { model }: RentalMapSource,
   role: RentalMapRole,
   pipeline: PipelineStage[],
   allowDiskUse = false
 ): Promise<T[]> {
-  return RentalListingModel.aggregate(pipeline)
+  return model
+    .aggregate(pipeline)
     .allowDiskUse(allowDiskUse)
     .option({ maxTimeMS: 20_000, comment: `rentals:${role}` })
     .collation(RENTAL_COLLATION) as unknown as Promise<T[]>
@@ -162,17 +171,19 @@ interface RentalMapMemoValue {
  * Both passes of one map, run together; the exchange rate is read here, never in a key.
  * One memo slot covers two aggregations until P7 reads total from the facet memo.
  */
-async function buildRentalMap(
+export async function buildRentalMap(
   query: RentalQuery,
   excluded: string[],
-  serviceZones: string[] | null | undefined
+  serviceZones: string[] | null | undefined,
+  source: RentalMapSource = PUBLISHED
 ): Promise<{ value: RentalMapMemoValue; weight: number }> {
   const [meta, deals] = await Promise.all([
     RentalMetaModel.findOne({ key: 'uy-rentals' }).select({ usdUyu: 1 }).lean(),
     query.sort === 'oportunidad' ? loadPropertyDeals('rent') : null,
   ])
   const usdUyu = Number(meta?.usdUyu) || 0
-  const { filter } = buildRentalFilter(query, STALE_DAYS, usdUyu, serviceZones)
+  const { staleDays } = source
+  const { filter } = buildRentalFilter(query, staleDays, usdUyu, serviceZones)
 
   // `$type: 'number'` y no `$ne: null`: los documentos viejos traen la coordenada ausente, no
   // nula, y un `$ne: null` los cuenta como si la tuvieran.
@@ -182,15 +193,16 @@ async function buildRentalMap(
     longitude: { $type: 'number', $gte: -58.6, $lte: -53 },
   }
   const [totals, [mapped]] = await Promise.all([
-    aggregateMap<{ total?: number }>('mapCount', [
-      ...rentalPublicStages(filter, STALE_DAYS, excluded),
+    aggregateMap<{ total?: number }>(source, 'mapCount', [
+      ...rentalPublicStages(filter, staleDays, excluded),
       { $count: 'total' },
     ] as PipelineStage[]),
     aggregateMap<{ located?: Array<{ n?: number }>; points?: Array<Record<string, any>> }>(
+      source,
       'map',
       rentalMapPointsPipeline(
         query,
-        rentalPublicStages(located, STALE_DAYS, excluded),
+        rentalPublicStages(located, staleDays, excluded),
         rentalOfferStages(query, usdUyu),
         deals?.order
       ),
@@ -296,7 +308,7 @@ export default defineEventHandler(async (event): Promise<RentalMapResponse> => {
     const points = withAvailability(value, availability.byAdvertId)
     const { total, located: locatedCount } = value
     setRentalMemoHeaders(event, records)
-    return { points, total, located: locatedCount, shown: points.length, limit: MAX_POINTS }
+    return { points, total, located: locatedCount, shown: points.length, limit: RENTAL_MAP_LIMIT }
   } catch (error) {
     console.error('[api/rentals/mapa] failed', error)
     setResponseHeader(event, 'cache-control', 'no-store')

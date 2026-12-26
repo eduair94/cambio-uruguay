@@ -50,10 +50,29 @@ export function propertySalesVisibleFilter(now = Date.now()): Record<string, unk
     'price.currency': { $in: ['USD', 'UYU'] },
   }
 }
+/** The asking price in the currency of the search; null without a rate to convert it. */
+const displayPrice = (query: PropertySalesQuery, usdUyu: number) =>
+  query.currency === 'USD'
+    ? {
+        $cond: [
+          { $eq: ['$price.currency', 'USD'] },
+          '$price.amount',
+          Number.isFinite(usdUyu) && usdUyu > 0 ? { $divide: ['$price.amount', usdUyu] } : null,
+        ],
+      }
+    : {
+        $cond: [
+          { $eq: ['$price.currency', 'UYU'] },
+          '$price.amount',
+          Number.isFinite(usdUyu) && usdUyu > 0 ? { $multiply: ['$price.amount', usdUyu] } : null,
+        ],
+      }
 export function propertySalesStages(
   query: PropertySalesQuery,
   usdUyu: number,
-  now = Date.now()
+  now = Date.now(),
+  /** false on the copies of closed adverts: their evidence was fresh when they were published. */
+  onSale = true
 ): SaleStage[] {
   const match: Record<string, unknown> = propertySalesVisibleFilter(now)
   for (const field of ['department', 'locality', 'neighborhood'] as const)
@@ -93,22 +112,7 @@ export function propertySalesStages(
       ),
     }))
   }
-  const amount =
-    query.currency === 'USD'
-      ? {
-          $cond: [
-            { $eq: ['$price.currency', 'USD'] },
-            '$price.amount',
-            Number.isFinite(usdUyu) && usdUyu > 0 ? { $divide: ['$price.amount', usdUyu] } : null,
-          ],
-        }
-      : {
-          $cond: [
-            { $eq: ['$price.currency', 'UYU'] },
-            '$price.amount',
-            Number.isFinite(usdUyu) && usdUyu > 0 ? { $multiply: ['$price.amount', usdUyu] } : null,
-          ],
-        }
+  const amount = displayPrice(query, usdUyu)
   const range: Record<string, unknown> = {}
   if (query.minPrice !== null || query.maxPrice !== null || query.sort.startsWith('price_'))
     range._displayPrice = {
@@ -124,7 +128,7 @@ export function propertySalesStages(
     }
   return [
     { $match: match },
-    ...(query.agency || query.owner
+    ...(onSale && (query.agency || query.owner)
       ? [{ $match: { $expr: advertiserExpression(query, '$', now) } }]
       : []),
     {
@@ -136,6 +140,40 @@ export function propertySalesStages(
     },
     ...(Object.keys(range).length ? [{ $match: range }] : []),
   ]
+}
+/**
+ * What a page of closed adverts does not offer: the rent lens (the estimate is of today's market) and
+ * «read in the last N days».
+ */
+export function propertySalesClosedRaw(raw: Record<string, unknown>): Record<string, unknown> {
+  const { rent: _rent, minYield: _minYield, recent: _recent, sort, ...rest } = raw
+  const kept = ['recent', 'price_asc', 'price_desc', 'area_desc'].includes(String(sort))
+  return { ...rest, ...(kept && { sort }) }
+}
+/** The whole search as ONE condition, to count the closed adverts it finds without its stages. */
+export function propertySalesClosedMatch(
+  query: PropertySalesQuery,
+  usdUyu: number,
+  now = Date.now()
+): Record<string, unknown> {
+  const { $match } = propertySalesStages(query, usdUyu, now, false)[0]!
+  const amount = displayPrice(query, usdUyu)
+  const price = [
+    ...(query.minPrice !== null ? [{ $gte: [amount, query.minPrice] }] : []),
+    ...(query.maxPrice !== null ? [{ $lte: [amount, query.maxPrice] }] : []),
+  ]
+  const area = {
+    ...(query.minArea !== null && { $gte: query.minArea }),
+    ...(query.maxArea !== null && { $lte: query.maxArea }),
+  }
+  return {
+    ...$match,
+    // Null sorts below every number: without a rate, «up to» would let every price in.
+    ...(price.length && { $expr: { $and: [{ $ne: [amount, null] }, ...price] } }),
+    ...(Object.keys(area).length && {
+      [`areas.${query.areaBasis}`]: { $type: 'number', ...area },
+    }),
+  }
 }
 /**
  * What the default order needs before its `$sort`: the place of each advert among the ones with an

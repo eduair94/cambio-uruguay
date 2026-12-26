@@ -1,3 +1,4 @@
+import { findClosedRental } from '../../../utils/closedRentals'
 import { publicRentalAdvertisers, rentalDetailStages } from '../../../utils/rentalDetail'
 import { RentalListingModel } from '../../../models/RentalListing'
 import { RentalMetaModel } from '../../../models/RentalMeta'
@@ -26,7 +27,10 @@ export default defineEventHandler(async (event): Promise<RentalPropertyDetailRes
     setResponseHeader(event, 'cache-control', 'no-store')
     throw createError({ statusCode: 404, statusMessage: 'Rental property is not available' })
   }
-  const query = normalizeRentalQuery(getQuery(event) as Record<string, unknown>)
+  const raw = getQuery(event) as Record<string, unknown>
+  const query = normalizeRentalQuery(raw)
+  // Con filtros, no encontrarla puede ser que no los cumple; sin ninguno, que ya no se ofrece.
+  const filtered = Object.keys(raw).some(name => name !== 'availabilityRevision')
   let property: RentalPublicProperty | undefined
   let usdUyu: number
   try {
@@ -43,9 +47,14 @@ export default defineEventHandler(async (event): Promise<RentalPropertyDetailRes
         availability.excludedAdvertIds(query.availability)
       )
     ).collation(RENTAL_COLLATION)
-    property = rows[0]
-      ? annotateRentalAvailability(publicRentalAdvertisers(rows[0]), availability)
-      : undefined
+    if (rows[0])
+      property = annotateRentalAvailability(publicRentalAdvertisers(rows[0]), availability)
+    else if (!filtered)
+      property =
+        (await findClosedRental(key, query, usdUyu).catch(error => {
+          console.error('[api/rentals/propiedad] closed copy skipped', error)
+          return null
+        })) ?? undefined
   } catch (error) {
     console.error('[api/rentals/propiedad] failed', error)
     setResponseHeader(event, 'cache-control', 'no-store')

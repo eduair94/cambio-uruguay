@@ -33,6 +33,8 @@ vi.mock('../../utils/propertySales', async importOriginal => ({
   ...(await importOriginal<typeof import('../../utils/propertySales')>()),
   propertySaleIndexable: () => true,
 }))
+const findClosedCopy = vi.fn(async (): Promise<unknown> => null)
+vi.mock('../../server/utils/closedCopy', () => ({ findClosedCopy }))
 const { getRouterParam } = installNitroGlobals()
 const setResponseHeader = vi.fn()
 vi.stubGlobal('setResponseHeader', setResponseHeader)
@@ -64,6 +66,31 @@ describe('property sale advert API', () => {
       property: { key: advert.key },
       usdUyu: 40,
       similar: [{ key: 'infocasas-1' }],
+    })
+  })
+  it('serves the copy of an advert that closed, without its contact or what a removed one showed', async () => {
+    advertLean.mockResolvedValue(null)
+    const row = {
+      ...advert,
+      price: 90000,
+      url: 'https://casasweb.com/x',
+      image: 'https://casasweb.com/x.jpg',
+      images: ['https://casasweb.com/x.jpg'],
+      description: 'Llamar al dueño',
+      publicContact: { phones: ['099'] },
+    }
+    findClosedCopy.mockResolvedValueOnce({ row, closed: { state: 'sold' } })
+    const sold = await handler({} as any)
+    expect(sold.property).toMatchObject({ price: 90000, url: row.url, closed: { state: 'sold' } })
+    expect(sold.property).not.toHaveProperty('publicContact')
+    expect(sold).toMatchObject({ indexable: false })
+    findClosedCopy.mockResolvedValueOnce({ row, closed: { state: 'removed' } })
+    expect((await handler({} as any)).property).toMatchObject({
+      price: 90000,
+      url: '',
+      image: null,
+      images: [],
+      description: '',
     })
   })
   it('still serves the advert when the optional similar adverts time out (Sentry 271fde96)', async () => {

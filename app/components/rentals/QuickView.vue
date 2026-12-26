@@ -90,6 +90,7 @@
     </template>
 
     <PropertyPhoneReveal
+      v-if="!property.closed"
       probe
       operation="rent"
       :property-key="property.key"
@@ -98,10 +99,15 @@
       heading-tag="h3"
     />
 
-    <section class="rental-quick__offers" :aria-labelledby="offersId">
+    <section
+      v-if="!property.closed || model.external"
+      class="rental-quick__offers"
+      :aria-labelledby="offersId"
+    >
       <h3 :id="offersId" class="rental-quick__heading">{{ t('quickOffers') }}</h3>
       <RentalsOfferList :offers="property.offers" :matching="offer" :usd-uyu="usdUyu" />
       <RentalsAvailabilityReport
+        v-if="!property.closed"
         :offers="property.offers"
         :summary="property.availability"
         :preferred="offer"

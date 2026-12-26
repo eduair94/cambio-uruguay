@@ -8,6 +8,7 @@ import {
   type RentalOffer,
   type RentalPublicProperty,
 } from './rentals'
+import { closedScopeOf, closedScopeParams } from './closedScope'
 import { dateLocale } from './format'
 import { rentalSavedSafeUrl } from './rentalSaved'
 import { photoUrlExpired } from './photoSizes'
@@ -221,7 +222,12 @@ export function rentalReturnPath(input: unknown): string | null {
       !/^\/(?:(?:en\/|pt\/)?alquileres-uruguay|alquileres-uruguay\/[a-z0-9-]+)$/.test(url.pathname)
     )
       return null
-    const params = rentalQueryToParams(normalizeRentalQuery(Object.fromEntries(url.searchParams)))
+    const raw = Object.fromEntries(url.searchParams)
+    const params = {
+      ...rentalQueryToParams(normalizeRentalQuery(raw)),
+      // Los filtros propios de /alquileres-uruguay/alquilados.
+      ...(url.pathname.endsWith('/alquilados') && closedScopeParams(closedScopeOf(raw))),
+    }
     // The directory keeps its reference point out of the URL (utils/rentalReference.ts), so this
     // path never has one, and without one normalizeRentalQuery reads `sort=distancia` as
     // the default order. The way back keeps the order; the point comes back from the tab's session.

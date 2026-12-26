@@ -61,6 +61,7 @@
         </div>
 
         <div class="rental-map-detail__cost">
+          <ClosedMark :closed="property.closed" />
           <p class="rental-map-detail__price">
             {{ money(offer.price, offer.currency) }} <span>{{ t('rent') }}</span>
           </p>
@@ -135,8 +136,11 @@
           </template>
         </section>
 
-        <h4 class="rental-map-detail__section-title">{{ t('mapPortals') }}</h4>
+        <h4 v-if="!property.closed || offers.length" class="rental-map-detail__section-title">
+          {{ t('mapPortals') }}
+        </h4>
         <RentalsAvailabilityReport
+          v-if="!property.closed"
           :offers="offers"
           :summary="property.availability"
           :preferred="offer"
@@ -169,8 +173,9 @@
           </li>
         </ul>
         <p class="rental-map-detail__publisher">{{ sellerLabel }}</p>
-        <PropertyAdvertiserContact :publisher="offer" />
+        <PropertyAdvertiserContact v-if="!property.closed" :publisher="offer" />
         <PropertyPhoneReveal
+          v-if="!property.closed"
           probe
           operation="rent"
           :property-key="property.key"
@@ -181,7 +186,7 @@
         <PropertyNearbyServices operation="rent" :property-key="property.key" />
         <p class="rental-map-detail__note">{{ t('seen', { date: seen }) }}</p>
         <p class="rental-map-detail__note">{{ t('mapLocationHint') }}</p>
-        <p class="rental-map-detail__note">{{ t('mapContactHint') }}</p>
+        <p v-if="!property.closed" class="rental-map-detail__note">{{ t('mapContactHint') }}</p>
       </template>
     </div>
     <footer v-if="property && offer && !pending && !error" class="rental-map-detail__footer">
@@ -218,6 +223,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { closedLinkWorks } from '~/utils/closedScope'
 import { rentalMessages } from '~/utils/rentalMessages'
 import {
   rentalMoney,
@@ -306,9 +312,13 @@ function openViewer(index: number) {
   viewerIndex.value = index
   viewerOpen.value = true
 }
-const offerUrl = computed(() => rentalSavedSafeUrl(offer.value?.url))
+/** De lo que ya no se ofrece, sólo se enlaza el aviso que todavía abre. */
+const linkWorks = computed(() => !props.property?.closed || closedLinkWorks(props.property.closed))
+const offerUrl = computed(() => (linkWorks.value ? rentalSavedSafeUrl(offer.value?.url) : null))
 const offers = computed(() =>
-  (props.property?.offers ?? []).filter(entry => rentalSavedSafeUrl(entry.url))
+  linkWorks.value
+    ? (props.property?.offers ?? []).filter(entry => rentalSavedSafeUrl(entry.url))
+    : []
 )
 const location = computed(() =>
   [props.property?.neighborhood, props.property?.department].filter(Boolean).join(', ')

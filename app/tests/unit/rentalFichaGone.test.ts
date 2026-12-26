@@ -46,6 +46,8 @@ const aggregate = vi.fn((stages: Array<Record<string, any>>) => ({
   },
 }))
 vi.mock('../../server/utils/db', () => ({ connectDb }))
+const findClosedRental = vi.fn(async (): Promise<unknown> => null)
+vi.mock('../../server/utils/closedRentals', () => ({ findClosedRental }))
 vi.mock('../../server/models/RentalMeta', () => ({
   RentalMetaModel: {
     findOne: () => ({ select: () => ({ lean: async () => ({ usdUyu: 40 }) }) }),

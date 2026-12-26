@@ -90,12 +90,12 @@ describe('los demás catálogos, con las piezas comunes', () => {
       quickView: 'components/property-sales/QuickView.vue',
     },
     motos: {
-      page: 'pages/motos-usadas-uruguay/index.vue',
+      page: 'components/motos/Directory.vue',
       card: 'components/motos/ListingCard.vue',
       quickView: 'components/directory/ReviewDialogs.vue',
     },
     computadoras: {
-      page: 'components/computadoras/Directory.vue',
+      page: 'components/computadoras/Results.vue',
       card: 'components/computadoras/ListingCard.vue',
       quickView: 'components/directory/ReviewDialogs.vue',
     },

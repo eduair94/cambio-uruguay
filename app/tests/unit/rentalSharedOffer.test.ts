@@ -148,9 +148,11 @@ describe('shareMatchingOffer', () => {
 
 describe('la página del directorio', () => {
   it('pasa la respuesta del SSR por shareMatchingOffer', () => {
-    const at = pagina.indexOf('`rental-directory:')
+    // El pedido lo comparte con la página de lo que ya no se ofrece.
+    const pedido = readFileSync(join(APP, 'composables', 'useRentalsDirectory.ts'), 'utf8')
+    const at = pedido.indexOf('`rental-directory:')
     expect(at).toBeGreaterThan(-1)
-    expect(pagina.slice(at, at + 300)).toContain('shareMatchingOffer')
+    expect(pedido.slice(at, at + 300)).toContain('shareMatchingOffer')
   })
 
   it('carga la dirección de referencia sólo cuando hace falta', () => {

@@ -32,7 +32,7 @@
         <VBtn
           :variant="liveColumn ? 'outlined' : 'text'"
           data-testid="car-filters-clear"
-          @click="emit('clear')"
+          @click="clear"
         >
           {{ liveColumn ? liveClearLabel : clearLabel }}
         </VBtn>
@@ -141,6 +141,12 @@ const dialogProps = computed(() =>
 function syncOpen(value: boolean) {
   if (value === props.open) return
   emit('update:open', value)
+}
+
+/** Limpiar saca también los filtros propios de lo que ya no se ofrece: los aplica el directorio. */
+function clear() {
+  closed?.clear()
+  emit('clear')
 }
 
 function focusHeading() {

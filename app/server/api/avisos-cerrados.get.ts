@@ -1,76 +1,45 @@
-import { ClosedListingMetaModel, ClosedListingModel } from '../models/ClosedListing'
+import { closedCopyModel } from '../models/ClosedCopies'
+import { closedClauses, closedPace, withoutOnSale } from '../utils/closedDirectory'
+import { CLOSED_MATCH } from '../utils/closedMatch'
 import { connectDb } from '../utils/db'
-import {
-  CLOSED_PER_PAGE,
-  CLOSED_ROW_PROJECTION,
-  closedEmptyList,
-  closedListMatch,
-  closedNormalizeQuery,
-  closedSortSpec,
-  closedTextMatch,
-  closedTotal,
-  type ClosedCounts,
-  type ClosedListResponse,
-  type ClosedPublicListing,
-  type ClosedRubro,
-  type ClosedState,
-} from '../../utils/closedListings'
+import { CLOSED_PAGES, type ClosedHubItem, type ClosedHubResponse } from '../../utils/closedPages'
+import { closedScopeOf } from '../../utils/closedScope'
 
 /**
- * El listado de `/avisos-vendidos-uruguay`: los avisos que dejaron de ofrecerse en los últimos 60
- * días. Los conteos por rubro y estado salen de la corrida; sólo una búsqueda por texto los recalcula.
- * Sin documento de corrida es `preparing`, y una base que no contesta es `unavailable` sin caché.
+ * El índice `/avisos-vendidos-uruguay`: cuántos avisos muestra cada página de lo que ya no se ofrece,
+ * cuántos se vendieron y en cuánto. Se cuenta con la misma consulta que usa la página.
  */
-export default defineEventHandler(async (event): Promise<ClosedListResponse> => {
-  const query = closedNormalizeQuery(getQuery(event) as Record<string, unknown>)
+export default defineEventHandler(async (event): Promise<ClosedHubResponse> => {
   try {
     await connectDb()
-    const meta = await ClosedListingMetaModel.findOne({ key: 'uy' }, { _id: 0 })
-      .maxTimeMS(5_000)
-      .lean()
-    if (!meta) {
-      setResponseHeader(event, 'cache-control', 'no-store')
-      return closedEmptyList(query, 'preparing')
-    }
-    let counts = meta.counts
-    if (query.q) {
-      const rows = await ClosedListingModel.aggregate<{
-        _id: { rubro: ClosedRubro; state: ClosedState }
-        n: number
-      }>([
-        { $match: closedTextMatch(query.q) },
-        { $group: { _id: { rubro: '$rubro', state: '$state' }, n: { $sum: 1 } } },
-      ]).option({ maxTimeMS: 10_000 })
-      counts = {}
-      for (const { _id, n } of rows)
-        (counts[_id.rubro] ??= {} as ClosedCounts[ClosedRubro])![_id.state] = n
-    }
-    const total = closedTotal(counts, query)
-    const items = total
-      ? ((await ClosedListingModel.find(closedListMatch(query))
-          .select(CLOSED_ROW_PROJECTION)
-          .sort(closedSortSpec(query.orden))
-          .skip((query.pagina - 1) * CLOSED_PER_PAGE)
-          .limit(CLOSED_PER_PAGE)
-          .maxTimeMS(10_000)
-          .lean()) as unknown as ClosedPublicListing[])
-      : []
+    const now = Date.now()
+    const items = await Promise.all(
+      CLOSED_PAGES.map(async ({ key, rubro }): Promise<ClosedHubItem> => {
+        const model = closedCopyModel(rubro)
+        const match = {
+          $and: [
+            withoutOnSale(await CLOSED_MATCH[key]({})),
+            ...closedClauses(closedScopeOf({}), now),
+          ],
+        }
+        const [total, sold, pace] = await Promise.all([
+          model.countDocuments(match).maxTimeMS(8_000),
+          model
+            .countDocuments({ $and: [...match.$and, { 'closed.state': 'sold' }] })
+            .maxTimeMS(8_000),
+          closedPace(model, match, now),
+        ])
+        return { key, total, sold, pace }
+      })
+    )
     setResponseHeader(
       event,
       'cache-control',
       'public, max-age=600, s-maxage=600, stale-while-revalidate=86400'
     )
-    return {
-      status: 'ok',
-      generatedAt: meta.generatedAt,
-      total,
-      page: query.pagina,
-      perPage: CLOSED_PER_PAGE,
-      items,
-      counts,
-    }
+    return { status: 'ok', items }
   } catch {
     setResponseHeader(event, 'cache-control', 'no-store')
-    return closedEmptyList(query, 'unavailable')
+    return { status: 'unavailable', items: [] }
   }
 })

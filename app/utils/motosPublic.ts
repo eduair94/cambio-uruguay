@@ -20,6 +20,8 @@
 // `app/utils` es un namespace PLANO de auto-imports, así que TODO lo exportado lleva prefijo
 // `moto`/`MOTO_` — la misma regla que `app/utils/movilidad.ts` escribe en su cabecera.
 
+import type { MaybeClosed } from './closedScope'
+
 /** Las dos únicas monedas que publica Mercado Libre Uruguay. */
 export type MotoPublicCurrency = 'USD' | 'UYU'
 
@@ -101,7 +103,7 @@ export interface MotoPublicRisk {
 }
 
 /** Una fila pública de `motocatalog`: UN AVISO, no un modelo. */
-export interface MotoPublicListing {
+export interface MotoPublicListing extends MaybeClosed {
   key: string
   source: MotoPublicSource
   sourceName: string

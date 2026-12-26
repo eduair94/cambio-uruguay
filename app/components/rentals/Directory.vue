@@ -7,10 +7,20 @@ FORM: Rental catalogue with a left filter sidebar and a personal comparison shor
 MOBILE: Results first; persistent filters open a right-side drawer with fixed actions.
 -->
 <template>
-  <VContainer class="rentals pt-1 pt-sm-4" :class="{ 'rentals--mobile': smAndDown }">
-    <VBreadcrumbs :items="breadcrumbs" density="compact" class="rentals-breadcrumbs px-0 py-1" />
+  <!-- En la página de lo que ya no se ofrece, el encabezado, las migas y el SEO son de ella
+       (components/closed/Page.vue): acá queda sólo el directorio. -->
+  <VContainer
+    class="rentals"
+    :class="[closed ? 'is-closed' : 'pt-1 pt-sm-4', { 'rentals--mobile': smAndDown }]"
+  >
+    <VBreadcrumbs
+      v-if="!closed"
+      :items="breadcrumbs"
+      density="compact"
+      class="rentals-breadcrumbs px-0 py-1"
+    />
     <div class="rentals-workspace cu-listing" :class="{ 'is-searching': filterChips.length }">
-      <header class="rentals-head">
+      <header v-if="!closed" class="rentals-head">
         <h1 class="cu-section-title">{{ landing?.name ?? t('title') }}</h1>
         <p class="rentals-lead">{{ landing?.lead ?? t('subtitle') }}</p>
         <!--
@@ -54,7 +64,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           :departments="data?.facets.departments ?? []"
           :neighborhoods="neighborhoodFacets"
           :pending="pending"
-          @search="search"
+          @search="next => applySearch(next, true)"
           @clear="clearFilters"
           @department="loadNeighborhoods"
           @closed="restoreFilterContext"
@@ -90,6 +100,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           <!-- La IA también en la barra pegajosa: la tarjeta va después del primer aviso, y quien no
                baja no sabía que existe (pedido del dueño, 22/12/2026). -->
           <AssistantCta
+            v-if="!closed"
             topic="alquiler"
             :filters="filterChips.map(chip => chip.label)"
             compact
@@ -102,7 +113,13 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :title="t(view === 'lista' ? 'map' : 'list')"
             @click="changeView(view === 'lista' ? 'mapa' : 'lista')"
           />
-          <RentalAlertButton kind="rental-search" :filters="{ ...query }" compact variant="text" />
+          <RentalAlertButton
+            v-if="!closed"
+            kind="rental-search"
+            :filters="{ ...query }"
+            compact
+            variant="text"
+          />
           <VMenu>
             <template #activator="{ props: menuProps }">
               <VBtn
@@ -115,6 +132,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             </template>
             <VList density="comfortable">
               <VListItem
+                v-if="!closed"
                 prepend-icon="mdi-bookmark-plus-outline"
                 :title="t('saveSearch')"
                 data-cta="rental-save-search"
@@ -144,8 +162,13 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           @clear="clearFilters"
         />
         <div v-if="!smAndDown" class="rentals-tools">
-          <RentalAlertButton v-if="!smAndDown" kind="rental-search" :filters="{ ...query }" />
+          <RentalAlertButton
+            v-if="!smAndDown && !closed"
+            kind="rental-search"
+            :filters="{ ...query }"
+          />
           <VBtn
+            v-if="!closed"
             variant="text"
             :prepend-icon="smAndDown ? undefined : 'mdi-bookmark-plus-outline'"
             :icon="smAndDown"
@@ -194,7 +217,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
         >
           <!-- Sin filtros puestos: volver a una búsqueda reciente. Arriba del contador (comp aprobado). -->
           <DirectoryRecentSearches
-            v-if="!filterChips.length"
+            v-if="!filterChips.length && !closed"
             class="rentals-recent"
             :searches="recent"
             @select="params => navigate(params)"
@@ -235,15 +258,15 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               </p>
             </div>
             <VSelect
-              :model-value="query.sort"
-              :items="sortItems"
+              :model-value="sort.value.value"
+              :items="sort.items.value"
               :label="t('sort')"
               variant="outlined"
               density="compact"
               hide-details
               class="rentals-sort"
               :menu-props="{ maxHeight: SORT_MENU_HEIGHT }"
-              @update:model-value="changeSort"
+              @update:model-value="sort.pick"
             />
             <VBtnToggle
               v-if="!smAndDown"
@@ -413,7 +436,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                   <template #overlay="{ fullscreen, exit }">
                     <RentalsMapBar
                       v-if="fullscreen"
-                      :chips="filterChips"
+                      :chips="chips"
                       :shown="mapData ? mapData.shown : null"
                       :located="mapData?.located ?? 0"
                       :summary="mapSummary"
@@ -459,7 +482,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                 t('editFilters')
               }}</VBtn>
               <VBtn
-                v-for="chip in filterChips.slice(0, 3)"
+                v-for="chip in chips.slice(0, 3)"
                 :key="chip.key"
                 variant="outlined"
                 @click="removeFilter(chip.keys)"
@@ -509,7 +532,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               <!-- Arriba de los avisos en escritorio, como en autos; en el teléfono, después del
                    primero. La pregunta lleva los filtros, nunca la dirección de referencia. -->
               <AssistantCta
-                v-if="items.length"
+                v-if="items.length && !closed"
                 topic="alquiler"
                 :filters="filterChips.map(chip => chip.label)"
                 class="cu-feed-aside"
@@ -605,7 +628,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           <!-- Sin avisos a la vista (mapa, error o búsqueda vacía) la tarjeta de la IA queda acá.
                Con un error sigue al aviso: 16 px, el aire entre bloques. -->
           <AssistantCta
-            v-if="view !== 'lista' || error || !items.length"
+            v-if="!closed && (view !== 'lista' || error || !items.length)"
             topic="alquiler"
             :filters="filterChips.map(chip => chip.label)"
             :class="error ? 'mt-4' : 'mt-6'"
@@ -615,7 +638,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             la respondió) y debajo de lo que se está mirando: no mueve nada ni pesa en la carga.
             Español: la encuesta a la que lleva es sólo en español.
           -->
-          <ClientOnly>
+          <ClientOnly v-if="!closed">
             <RentalsFeedbackMicroSurvey
               v-if="locale === 'es'"
               :surface="view === 'mapa' ? 'mapa' : 'directorio'"
@@ -628,7 +651,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             contactos, ya filtrada por la operación y el departamento que se está mirando.
           -->
           <LeadsCta
-            v-if="locale === 'es'"
+            v-if="locale === 'es' && !closed"
             vertical="viviendas"
             :filters="{ operation: 'rent', department: query.department }"
             :context="query.department ? `en alquiler en ${query.department}` : 'en alquiler'"
@@ -638,71 +661,73 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
         </section>
       </div>
     </div>
-    <!-- Canales que comentan alquileres de Montevideo y los avisos de sus videos que este
+    <template v-if="!closed">
+      <!-- Canales que comentan alquileres de Montevideo y los avisos de sus videos que este
          directorio tiene (docs/app/RENTAL_REACTIONS.md). Sólo en el cliente: no cambia el HTML. -->
-    <ClientOnly>
-      <RentalReactionChannels />
-    </ClientOnly>
-    <SearchLandingsHousingPrices v-if="landing" :landing="landing" />
-    <SearchLandingsLinks :landings="RENTAL_LANDINGS" :current="landing?.path" />
-    <section id="rental-coverage" class="rentals-notes cu-prose">
-      <h2 class="cu-block-title">{{ t('methodology') }}</h2>
-      <p>{{ t('methodText') }}</p>
-      <p>{{ t('scopeText') }} {{ t('freshnessText') }}</p>
-      <CollapsibleSection class="rentals-coverage" :title="t('coverage')">
-        <p>{{ t('coverageText') }}</p>
-        <template v-if="coverage">
-          <p data-testid="rental-coverage-summary">
-            <strong>{{
-              t('coverageTotal', { n: numberFormat(coverage.properties) }, coverage.properties)
-            }}</strong>
-          </p>
-          <p>{{ t('coverageScope') }}</p>
-          <dl class="rentals-coverage-sources">
-            <div
-              v-for="source in coverage.sources"
-              :key="source.key"
-              :data-testid="`rental-coverage-source-${source.key}`"
+      <ClientOnly>
+        <RentalReactionChannels />
+      </ClientOnly>
+      <SearchLandingsHousingPrices v-if="landing" :landing="landing" />
+      <SearchLandingsLinks :landings="RENTAL_LANDINGS" :current="landing?.path" />
+      <section id="rental-coverage" class="rentals-notes cu-prose">
+        <h2 class="cu-block-title">{{ t('methodology') }}</h2>
+        <p>{{ t('methodText') }}</p>
+        <p>{{ t('scopeText') }} {{ t('freshnessText') }}</p>
+        <CollapsibleSection class="rentals-coverage" :title="t('coverage')">
+          <p>{{ t('coverageText') }}</p>
+          <template v-if="coverage">
+            <p data-testid="rental-coverage-summary">
+              <strong>{{
+                t('coverageTotal', { n: numberFormat(coverage.properties) }, coverage.properties)
+              }}</strong>
+            </p>
+            <p>{{ t('coverageScope') }}</p>
+            <dl class="rentals-coverage-sources">
+              <div
+                v-for="source in coverage.sources"
+                :key="source.key"
+                :data-testid="`rental-coverage-source-${source.key}`"
+              >
+                <dt>{{ sourceLabel(source.key) }}</dt>
+                <dd>
+                  <template v-if="externalSourceKeys.has(source.key)">
+                    <VChip size="small" variant="tonal">{{ t('externalOnly') }}</VChip>
+                    <small>{{ t('externalOnlyHint') }}</small>
+                  </template>
+                  <template v-else>
+                    <span>{{
+                      t(
+                        'coverageProperties',
+                        { n: numberFormat(source.properties) },
+                        source.properties
+                      )
+                    }}</span>
+                    <small v-if="downSources.some(run => run.key === source.key)">{{
+                      t('coverageReadFailed')
+                    }}</small>
+                  </template>
+                </dd>
+              </div>
+            </dl>
+            <p>{{ t('coverageCounted', { date: dateLabel(coverage.computedAt) }) }}</p>
+          </template>
+          <p v-else>{{ t('coverageUnavailable') }}</p>
+          <p v-if="usdUyu">{{ t('rate', { rate: rateLabel }) }}</p>
+          <h3>{{ t('otherPortals') }}</h3>
+          <p>{{ t('externalHint') }}</p>
+          <div class="rentals-external">
+            <a
+              v-for="portal in externalPortals"
+              :key="portal.name"
+              :href="portal.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span translate="no">{{ portal.name }}</span> <span aria-hidden="true">↗</span></a
             >
-              <dt>{{ sourceLabel(source.key) }}</dt>
-              <dd>
-                <template v-if="externalSourceKeys.has(source.key)">
-                  <VChip size="small" variant="tonal">{{ t('externalOnly') }}</VChip>
-                  <small>{{ t('externalOnlyHint') }}</small>
-                </template>
-                <template v-else>
-                  <span>{{
-                    t(
-                      'coverageProperties',
-                      { n: numberFormat(source.properties) },
-                      source.properties
-                    )
-                  }}</span>
-                  <small v-if="downSources.some(run => run.key === source.key)">{{
-                    t('coverageReadFailed')
-                  }}</small>
-                </template>
-              </dd>
-            </div>
-          </dl>
-          <p>{{ t('coverageCounted', { date: dateLabel(coverage.computedAt) }) }}</p>
-        </template>
-        <p v-else>{{ t('coverageUnavailable') }}</p>
-        <p v-if="usdUyu">{{ t('rate', { rate: rateLabel }) }}</p>
-        <h3>{{ t('otherPortals') }}</h3>
-        <p>{{ t('externalHint') }}</p>
-        <div class="rentals-external">
-          <a
-            v-for="portal in externalPortals"
-            :key="portal.name"
-            :href="portal.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><span translate="no">{{ portal.name }}</span> <span aria-hidden="true">↗</span></a
-          >
-        </div>
-      </CollapsibleSection>
-    </section>
+          </div>
+        </CollapsibleSection>
+      </section>
+    </template>
     <SavedPanel
       v-model:open="showSaved"
       v-model:tab="savedTab"
@@ -714,6 +739,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
       @restore="restoreSaved"
     />
     <DirectoryCoverageDialog
+      v-if="!closed"
       v-model:open="coverageOpen"
       anchor="rental-coverage"
       :title="t('coverage')"
@@ -739,12 +765,13 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
       </div>
     </DirectoryCoverageDialog>
     <VSnackbar v-model="snackbar" :timeout="4500" role="status">{{ feedback }}</VSnackbar>
-    <RentalAlertDialogHost />
+    <RentalAlertDialogHost v-if="!closed" />
   </VContainer>
 </template>
 
 <script setup lang="ts">
 import { VPagination } from 'vuetify/components'
+import type { RentalsSearch } from '~/composables/useRentalsDirectory'
 import { rentalAvailabilityCopy } from '~/utils/rentalAvailabilityMessages'
 import { useDisplay } from 'vuetify'
 import SearchFilters from '~/components/rentals/SearchFilters.vue'
@@ -808,7 +835,7 @@ import {
 import { MUTUALISTA_SEDES } from '~/utils/mutualistaSedes'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import { PROPERTY_MACRO_ZONES } from '~/utils/propertyMacroZones'
-import { rentalReferenceQuery, splitRentalReference } from '~/utils/rentalReference'
+import { splitRentalReference } from '~/utils/rentalReference'
 import {
   RENTAL_SAVED_STORAGE_ID,
   RENTAL_SAVED_FAVORITE_LIMIT,
@@ -828,11 +855,11 @@ import {
   writeRentalLayout,
   type RentalLayout,
 } from '~/utils/rentalLayout'
-import { shareMatchingOffer } from '~/utils/rentalSharedOffer'
+import { RENTAL_CLOSED_SORTS_OUT } from '~/utils/rentalClosed'
 import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 import { RENTALS_HUB_PATH } from '~/utils/rentalFamily'
-import { landingLocation, landingQuery, type SearchLanding } from '~/utils/searchLandings/core'
+import { landingLocation, type SearchLanding } from '~/utils/searchLandings/core'
 import { RENTAL_LANDINGS } from '~/utils/searchLandings/rentals'
 
 const LocationsMap = defineAsyncComponent(() => import('~/components/map/LocationsMap.vue'))
@@ -842,11 +869,16 @@ const LocationsMap = defineAsyncComponent(() => import('~/components/map/Locatio
 const ReferenceAddress = defineAsyncComponent(
   () => import('~/components/rentals/ReferenceAddress.vue')
 )
-/** `landing`: este directorio como página de búsqueda, con un filtro ya puesto (utils/searchLandings/). */
-const props = defineProps<{ landing?: SearchLanding }>()
+const props = defineProps<{
+  /** Este directorio como página de búsqueda, con un filtro ya puesto (utils/searchLandings/). */
+  landing?: SearchLanding
+  /** La búsqueda que la página ya pidió; sin ella la hace el directorio. */
+  search?: RentalsSearch
+}>()
+/** La página de lo que ya no se ofrece, si este directorio está adentro (composables/useClosedMode.ts). */
+const closed = useClosed()
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalMessages })
 const { t: globalT } = useI18n({ useScope: 'global' })
-const availability = useRentalAvailability()
 const availabilityCopy = computed(() => rentalAvailabilityCopy(locale.value))
 const localePath = useLocalePath()
 const route = useRoute()
@@ -856,9 +888,7 @@ const mobileFiltersOpen = ref(false)
 // Un solo texto: el contenido de un VBtn es una caja flexible y el espacio con que empieza un hijo
 // suyo no se dibuja (decía «Filtros(1)»).
 const filtersLabel = computed(() =>
-  filterChips.value.length
-    ? `${t('mobileFilters')} (${filterChips.value.length})`
-    : t('mobileFilters')
+  chips.value.length ? `${t('mobileFilters')} (${chips.value.length})` : t('mobileFilters')
 )
 let filterActivator: HTMLElement | null = null
 let filterReturnScroll = 0
@@ -871,6 +901,7 @@ function openMobileFilters(event: MouseEvent) {
 }
 async function restoreFilterContext() {
   neighborhoodOverride.value = null
+  if (!filtersApplied) closed?.reset()
   await nextTick()
   if (filtersApplied) {
     focusSearchResults()
@@ -882,28 +913,26 @@ async function restoreFilterContext() {
 watch(smAndDown, mobile => {
   if (!mobile) mobileFiltersOpen.value = false
 })
-// The filters come from the address bar and the reference point from session state, read as ONE
-// query. The point never goes back into the URL: GA4, the Google tag and every AdSense ad request
-// read the page URL, and the point can be the visitor's own address (utils/rentalReference.ts).
-const rentalReference = useRentalReference()
-const query = computed(() =>
-  normalizeRentalQuery({
-    ...landingQuery(props.landing, route.query),
-    ...rentalReferenceQuery(rentalReference.reference.value),
-  })
-)
+const {
+  availability,
+  rentalReference,
+  query,
+  requestParams,
+  requestKey,
+  api,
+  data,
+  pending,
+  error,
+  refresh,
+} = props.search ?? (await useRentalsDirectory({ landing: props.landing }))
 const agencyName = useAgencySelection(() => query.value.agency)
 // La invitación del final (experimento A/B `seguimiento`) ofrece la alerta de ESTA búsqueda.
-declareFollowUpAlert(() => ({ kind: 'rental-search', filters: { ...query.value }, hasHost: true }))
-// The site's own API gets the point's coordinates, to measure and sort by distance, and never its
-// label: the server does not read it, and it can be the address the visitor typed.
-const requestParams = computed(() =>
-  rentalQueryToParams(query.value, { includeReference: 'point' })
+declareFollowUpAlert(() =>
+  closed ? null : { kind: 'rental-search', filters: { ...query.value }, hasHost: true }
 )
 // Navigations start from the whole query, label included: navigate() moves the point into the new
 // history entry's state and leaves the address bar without it.
 const navigationParams = computed(() => rentalQueryToParams(query.value))
-const requestKey = computed(() => JSON.stringify(requestParams.value))
 const view = computed(() => (route.query.view === 'mapa' ? 'mapa' : 'lista'))
 // El mosaico o las filas son gusto del visitante, no otra dirección: viven en
 // localStorage y no en la URL, así la misma búsqueda sigue siendo una sola
@@ -911,13 +940,6 @@ const view = computed(() => (route.query.view === 'mapa' ? 'mapa' : 'lista'))
 // montar; por eso no hay desajuste de hidratación.
 const layout = ref<RentalLayout>(DEFAULT_RENTAL_LAYOUT)
 const viewMode = computed(() => (view.value === 'mapa' ? 'mapa' : layout.value))
-// matchingOffer llega como copia de una de sus ofertas; compartir la referencia hace que el
-// payload la escriba una sola vez (utils/rentalSharedOffer.ts).
-const { data, pending, error, refresh } = await useAsyncData<RentalsResponse>(
-  `rental-directory:${props.landing?.path ?? ''}`,
-  () => $fetch('/api/rentals', { query: availability.withRevision(requestParams.value) }),
-  { watch: [requestKey], transform: (response: RentalsResponse) => shareMatchingOffer(response) }
-)
 const items = computed(() => data.value?.items ?? [])
 // La antigüedad se mide contra un instante FIJADO EN EL SERVIDOR y transferido en el payload. Con
 // `Date.now()` la página renderizada a las 23:59 diría un día y el cliente hidratando a las 00:00
@@ -948,7 +970,7 @@ const feedResetKey = computed(() => {
   return JSON.stringify(filters)
 })
 const feed = useInfiniteFeed<RentalListItem>({
-  id: 'alquileres',
+  id: closed ? 'alquileres-cerrados' : 'alquileres',
   itemKey: property => property.key,
   list: resultsList,
   items: () => items.value,
@@ -958,7 +980,7 @@ const feed = useInfiniteFeed<RentalListItem>({
   resetKey: () => feedResetKey.value,
   // Only the cards: the scroll already holds page 1's counts (utils/rentalDirectoryParts.ts).
   fetchPage: (page, signal) =>
-    $fetch<Pick<RentalsResponse, 'items'>>('/api/rentals', {
+    $fetch<Pick<RentalsResponse, 'items'>>(api, {
       query: availability.withRevision({
         ...requestParams.value,
         page: String(page),
@@ -976,7 +998,7 @@ const feed = useInfiniteFeed<RentalListItem>({
 const findCard = (key: string) =>
   resultsList.value?.querySelector<HTMLElement>(`[data-rental-key="${CSS.escape(key)}"]`) ?? null
 const returnAnchor = useListReturnAnchor({
-  id: 'alquileres',
+  id: closed ? 'alquileres-cerrados' : 'alquileres',
   path: () => (rentalReturnPath(route.fullPath) || route.fullPath).split('#')[0]!,
   find: findCard,
 })
@@ -1061,10 +1083,23 @@ const SORT_HINTS: Partial<Record<RentalQuery['sort'], string>> = {
 // hasta deslizar la lista (dibuja sólo las filas que entran). Cada fila mide 48 px.
 const SORT_MENU_HEIGHT = 460
 const sortItems = computed(() =>
-  RENTAL_SORTS.map(option => ({ title: t(option.value), value: option.value }))
+  RENTAL_SORTS.filter(option => !closed || !RENTAL_CLOSED_SORTS_OUT.includes(option.value)).map(
+    option => ({ title: t(option.value), value: option.value })
+  )
 )
+const ownSortValue = computed<RentalQuery['sort']>(() =>
+  closed && RENTAL_CLOSED_SORTS_OUT.includes(query.value.sort) ? 'recientes' : query.value.sort
+)
+const sort = useClosedSort({
+  items: () => sortItems.value,
+  // El de siempre por defecto habla de la oferta de hoy: acá vale el más reciente.
+  value: () => ownSortValue.value,
+  pick: value => changeSort(value as RentalQuery['sort']),
+})
+/** El orden puesto es uno de los de siempre, y no uno de los de lo que ya no se ofrece. */
+const ownSort = computed(() => !closed || closed.scope.value.ordenCierre === 'directorio')
 const sortHint = computed(() => {
-  const key = SORT_HINTS[query.value.sort]
+  const key = ownSort.value ? SORT_HINTS[ownSortValue.value] : undefined
   return key ? t(key) : ''
 })
 const failedImages = reactive(new Set<string>())
@@ -1078,10 +1113,19 @@ function searchLocation(params: Record<string, string>) {
   const { path, query } = landingLocation(props.landing, RENTALS_HUB_PATH, params)
   return { path: localePath(path), query }
 }
-function navigate(params: Record<string, string>, nextView: string = view.value) {
+/** `confirmed`: el panel se envió, y con él los filtros propios de lo que ya no se ofrece. */
+function navigate(
+  params: Record<string, string>,
+  nextView: string = view.value,
+  confirmed = false
+) {
   const { params: addressBar, reference } = splitRentalReference(params)
   return rentalReference.navigate(
-    searchLocation({ ...addressBar, ...(nextView === 'mapa' ? { view: 'mapa' } : {}) }),
+    searchLocation({
+      ...addressBar,
+      ...(nextView === 'mapa' ? { view: 'mapa' } : {}),
+      ...closed?.forNext(confirmed),
+    }),
     reference
   )
 }
@@ -1097,13 +1141,13 @@ function focusSearchResults() {
   results?.focus({ preventScroll: true })
   results?.scrollIntoView({ block: 'start', behavior: 'instant' })
 }
-async function search(next: RentalQuery) {
+async function applySearch(next: RentalQuery, confirmed = false) {
   const closingMobileFilters = mobileFiltersOpen.value
   if (closingMobileFilters) {
     filtersApplied = true
     mobileFiltersOpen.value = false
   }
-  await navigate(rentalQueryToParams({ ...next, page: 1 }))
+  await navigate(rentalQueryToParams({ ...next, page: 1 }), view.value, confirmed)
   // The dialog restores focus after its closing animation; the sidebar stays on screen.
   if (!closingMobileFilters) {
     await nextTick()
@@ -1111,11 +1155,17 @@ async function search(next: RentalQuery) {
   }
 }
 async function clearFilters() {
-  await navigate({})
+  closed?.clear()
+  await navigate({}, view.value, true)
   await nextTick()
   focusSearchResults()
 }
 function removeFilter(keys: string[]) {
+  const own = closed?.chips.value.find(chip => keys.includes(chip.key))
+  if (own) {
+    closed?.apply({ [own.key]: '' })
+    return
+  }
   const type = keys.find(key => key.startsWith('type:'))?.slice(5)
   if (type) {
     void navigate(
@@ -1135,14 +1185,14 @@ function removeFilter(keys: string[]) {
 }
 const quickFilters = computed(() => rentalQuickFilters(query.value))
 function applyQuickFilter(key: RentalQuickFilter) {
-  search({ ...query.value, ...rentalQuickPatch(key) })
+  applySearch({ ...query.value, ...rentalQuickPatch(key) })
 }
 function changeSort(sort: RentalQuery['sort']) {
   if (sort === 'distancia' && !referencePoint.value) {
     void startPointSelection()
     return
   }
-  search({ ...query.value, sort })
+  applySearch({ ...query.value, sort })
 }
 function changeView(next: string) {
   void navigate(navigationParams.value, next)
@@ -1168,7 +1218,10 @@ function paginationLinkProps(props: Record<string, unknown>, page: number | null
     // A real link, so never with the point: crawlers, new tabs and session tools read it as is.
     href: enabled
       ? router.resolve(
-          searchLocation(rentalQueryToParams({ ...query.value, page }, { includeReference: false }))
+          searchLocation({
+            ...rentalQueryToParams({ ...query.value, page }, { includeReference: false }),
+            ...closed?.applied(),
+          })
         ).href
       : undefined,
     // Keep native link behavior for new tabs and crawlers; ordinary clicks retain scroll context.
@@ -1219,7 +1272,7 @@ async function loadNeighborhoods(department: string) {
   neighborhoodOverride.value = []
   try {
     // Only the counts: this reads the barrio list and nothing else.
-    const result = await $fetch<Pick<RentalsResponse, 'facets'>>('/api/rentals', {
+    const result = await $fetch<Pick<RentalsResponse, 'facets'>>(api, {
       query: { department, parts: 'facets' },
     })
     if (request === neighborhoodRequest) neighborhoodOverride.value = result.facets.neighborhoods
@@ -1341,6 +1394,11 @@ const filterChips = computed(() => {
   }
   return chips
 })
+/** Los de la búsqueda, con los propios de lo que ya no se ofrece adelante. */
+const chips = computed(() => [
+  ...(closed?.chips.value ?? []).map(({ key, label }) => ({ key, label, keys: [key as string] })),
+  ...filterChips.value,
+])
 
 // The map never requests thousands of points while the user is browsing the list.
 const mapParams = computed(() => {
@@ -1356,8 +1414,9 @@ const {
   error: mapError,
   execute: loadMap,
 } = await useAsyncData<RentalMapResponse>(
-  `rental-directory-map:${props.landing?.path ?? ''}`,
-  () => $fetch('/api/rentals/mapa', { query: availability.withRevision(mapParams.value) }),
+  closed ? 'rental-directory-closed-map' : `rental-directory-map:${props.landing?.path ?? ''}`,
+  () =>
+    $fetch<RentalMapResponse>(`${api}/mapa`, { query: availability.withRevision(mapParams.value) }),
   { server: false, immediate: false }
 )
 watch([view, mapKey], () => {
@@ -1510,7 +1569,7 @@ async function applyReference() {
 }
 function removeReference() {
   cancelPointSelection()
-  void search({
+  void applySearch({
     ...query.value,
     refLat: null,
     refLng: null,
@@ -1559,7 +1618,7 @@ async function selectMapProperty(marker: { id: string }) {
   try {
     const detail = await $fetch<RentalPropertyDetailResponse>(
       `/api/rentals/propiedad/${encodeURIComponent(marker.id)}`,
-      { query: availability.withRevision(mapParams.value), signal: request.signal, retry: 0 }
+      { query: galleryParams.value, signal: request.signal, retry: 0 }
     )
     if (mapDetailRequest === request) mapDetail.value = detail
   } catch (error) {
@@ -1660,7 +1719,8 @@ const typeLabel = (type: string) => t(rentalTypeMessage(type))
 const displayOffer = (property: RentalProperty) => property.matchingOffer ?? property.offers[0]
 // Las fotos que la lista no mandó, con los filtros de la búsqueda. La misma lectura sirve al
 // carrusel que llega al final de sus fotos y a la vista rápida (caché compartido).
-const galleryParams = computed(() => availability.withRevision(mapParams.value))
+// La copia de una que ya no se ofrece se pide sola, por su clave.
+const galleryParams = computed(() => (closed ? {} : availability.withRevision(mapParams.value)))
 const gallerySource = (property: RentalListItem) => ({
   kind: 'rental' as const,
   key: property.key,
@@ -1802,6 +1862,11 @@ function showSavedFromQuickView() {
   showSaved.value = true
 }
 function openSavedSearch(params: Record<string, string>) {
+  // Una búsqueda guardada es de lo que se ofrece hoy: desde la página de lo cerrado, vuelve allá.
+  if (closed) {
+    void rentalReference.navigate({ path: localePath(RENTALS_HUB_PATH), query: params }, null)
+    return
+  }
   void navigate(rentalQueryToParams(normalizeRentalQuery(params)))
 }
 async function shareSearch() {
@@ -1866,7 +1931,9 @@ const externalPortals = [
   { name: 'Casasweb', url: 'https://casasweb.com/' },
   { name: 'Inmuebles El País', url: 'https://inmuebles.elpais.com.uy/' },
 ]
-if (props.landing) {
+if (closed) {
+  // El título, la canónica, las migas y los datos estructurados son de components/closed/Page.vue.
+} else if (props.landing) {
   useSearchLandingSeo({
     landing: props.landing,
     directory: { label: globalT('nav.alquileres'), path: RENTALS_HUB_PATH },
@@ -1972,7 +2039,7 @@ const recent = useRecentSearches('alquileres')
 watch(
   () => [pending.value, data.value, filterChips.value] as const,
   () => {
-    if (pending.value || error.value || !data.value || !filterChips.value.length) return
+    if (closed || pending.value || error.value || !data.value || !filterChips.value.length) return
     recent.remember({
       params: rentalQueryToParams(query.value, { includeReference: false }),
       label: filterChips.value.map(chip => chip.label).join(' · '),
@@ -2007,6 +2074,10 @@ watch(
 }
 .rentals--mobile {
   padding-bottom: 32px;
+}
+/* Adentro de components/closed/Page.vue, que ya trae el marco. */
+.rentals.is-closed {
+  padding: 0;
 }
 .rentals-content,
 .rentals-sidebar {
