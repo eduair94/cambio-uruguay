@@ -1,6 +1,7 @@
 import type { Event, EventHint, StackFrame } from '@sentry/nuxt'
 import { LOCALE_PREFIX_RE } from './locales'
 import { SERVER_CHUNK_HASH } from './deploySkew'
+import { MODULE_FILE, mismatchedModule, repairModule, type ModuleCopy } from './moduleRepair'
 
 export interface SentryErrorConfig {
   dsn?: string
@@ -412,6 +413,10 @@ const diagnosticTags: Array<[string, RegExp]> = [
     /^(?:(?:Chrome|Edge|Firefox|Safari|Samsung|Opera) \d{1,3}|Facebook app|Instagram app|Other)$/,
   ],
   ['asset_status', /^(?:[1-5]\d{2}|network)$/],
+  // Which of our own files lacked an export, and whether the browser's copy was the site's (3Y).
+  ['module_file', MODULE_FILE],
+  ['module_copy', /^(?:replaced|same|stuck|unavailable|unnamed)$/],
+  ['module_length', /^\d{1,8}$/],
   ['nuxt_hook', /^(?:app|vue)$/],
   ['nuxt_phase', /^(?:startup|navigation)$/],
   ['document_status', /^[1-5]\d{2}$/],
@@ -564,6 +569,8 @@ export interface BrowserReportContext {
   tags?: () => Record<string, string | undefined>
   /** Re-checks a failed asset; injectable for tests. */
   checkAsset?: (url: string) => Promise<number | 'network'>
+  /** Compares the browser's copy of a module with the site's; injectable for tests. */
+  checkModule?: (url: string) => Promise<ModuleCopy>
   /** Events one page load may send; the rest are almost always knock-on failures. */
   maxEventsPerPage?: number
 }
@@ -673,6 +680,27 @@ export function sentryErrorOptions(
                 hint
               )
             : null
+        )
+      }
+      const module = mismatchedModule(original, origin())
+      if (module !== undefined) {
+        // The graph never linked: whatever follows on this page is a consequence.
+        page.incident = true
+        if (!module)
+          return finishBrowser({ ...event, tags: { ...event.tags, module_copy: 'unnamed' } }, hint)
+        return (context.checkModule ?? repairModule)(module).then(({ copy, length }) =>
+          finishBrowser(
+            {
+              ...event,
+              tags: {
+                ...event.tags,
+                module_file: module.slice(module.lastIndexOf('/') + 1),
+                module_copy: copy,
+                module_length: String(length),
+              },
+            },
+            hint
+          )
         )
       }
       if (thrownOutsideSiteCode(event, origin())) return null

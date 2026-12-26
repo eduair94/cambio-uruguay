@@ -1,6 +1,15 @@
 const CHUNK_MESSAGE =
   /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Loading (?:CSS )?chunk\b[^\n]+\bfailed|Unable to preload CSS/i
 
+/**
+ * A script that arrived but is not the published one: another module's text, an HTML page or a cut
+ * file. The engines only say this in a SyntaxError, and JSON.parse uses some of the same words.
+ */
+const BROKEN_SCRIPT =
+  /provide an export|binding name .{0,120}(?:is )?not found|Unexpected token '?<|expected expression, got '<'|Unexpected end of (?:input|script)/i
+const isBrokenScript = (name: unknown, message: string) =>
+  name === 'SyntaxError' && BROKEN_SCRIPT.test(message) && !/JSON/i.test(message)
+
 /** Browser/Vite/webpack messages only; an arbitrary application error is not a failed asset. */
 export function isChunkLoadError(error: unknown): boolean {
   const seen = new Set<object>()
@@ -12,7 +21,8 @@ export function isChunkLoadError(error: unknown): boolean {
     const value = current as { name?: unknown; message?: unknown; cause?: unknown }
     if (
       value.name === 'ChunkLoadError' ||
-      (typeof value.message === 'string' && CHUNK_MESSAGE.test(value.message))
+      (typeof value.message === 'string' &&
+        (CHUNK_MESSAGE.test(value.message) || isBrokenScript(value.name, value.message)))
     )
       return true
     current = value.cause
