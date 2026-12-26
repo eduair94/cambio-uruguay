@@ -121,8 +121,8 @@
     <PageSection id="para-que-sirve" title="Para qué te sirve">
       <ul class="cu-list">
         <li>
-          <b>Si buscás:</b> lo que muchos miran suele tener más gente escribiendo. Si te interesa,
-          contactá antes; si no hay apuro, mirá lo que se ofrece mucho y se mira poco.
+          <b>Si buscás:</b> lo que mira mucha gente suele recibir más consultas. Si te interesa,
+          contactá pronto; si no hay apuro, mirá lo que se ofrece mucho y se mira poco.
         </li>
         <li>
           <b>Si publicás:</b> cada ficha muestra sus propias visitas de la semana y del mes en
@@ -189,10 +189,14 @@ const stats = computed(() => {
   if (!current) return []
   return [
     { label: 'Visitas', value: viewsNumber(current.visits), note: `en ${current.days} días` },
-    { label: 'Se miraron', value: viewsNumber(current.items), note: `${page.many} distintos` },
+    {
+      label: 'Con visitas',
+      value: viewsNumber(current.items),
+      note: `${page.many} con al menos una visita`,
+    },
     // Se cuenta desde que contamos nosotros: un cero al principio no dice que nadie siguió.
     ...(page.exit && current.exits
-      ? [{ label: 'Siguieron', value: viewsNumber(current.exits), note: page.exit }]
+      ? [{ label: 'Clics', value: viewsNumber(current.exits), note: page.exit }]
       : []),
   ]
 })

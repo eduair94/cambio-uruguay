@@ -13,8 +13,9 @@
       class="px-0 pb-2"
     />
     <PageHead title="Lo más visto en Uruguay: autos, alquileres, casas y más" align="start">
-      Qué mira la gente en los directorios del sitio en los últimos 30 días. Elegí un rubro para ver
-      el ranking entero, qué marcas, barrios y precios se miran más y cómo cambia día a día.
+      Qué mira la gente en los directorios del sitio en los últimos 30 días. Cada rubro tiene su
+      ranking entero, con las marcas, los barrios y los precios que más se miran y las visitas de
+      cada día.
       <template #share><ShareButtons corner text="Lo más visto en Uruguay" /></template>
     </PageHead>
 
