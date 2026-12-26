@@ -18,6 +18,16 @@ import { keepConfirmedRentals } from "./classes/rentals/closed";
 import { stampClosed } from "./classes/closedlistings/stamp";
 import { dropToldElsewhere, saveClosedMeta, savePart } from "./classes/closedlistings/store";
 
+async function guarded<T>(what: string, work: () => Promise<T>): Promise<T | null> {
+  try {
+    return await work();
+  } catch (error) {
+    // Only the class: a driver error can carry the connection string.
+    console.error(`[closed-listings] ${what} sin guardar:`, String((error as Error)?.name || "Error"));
+    return null;
+  }
+}
+
 async function main(): Promise<void> {
   if (!appDbConfigured()) throw new Error("APP_MONGO_URI is required; refusing to use a different database");
   const dryRun = process.argv.includes("--dry-run");
@@ -35,13 +45,14 @@ async function main(): Promise<void> {
   const portals = await readPortalClosed(now, !dryRun, usdUyu);
   const rest = portals.rows.filter(row => !told.has(row.id));
   results.push(await savePart("portales", rest, { dryRun }));
-  // The whole rows, then the block that publishes them (docs/app/AVISOS_VENDIDOS.md).
-  const copies = dryRun ? null : { alquileres: await keepConfirmedRentals(portals.rentals, now), ...await keepStoredRows(now, usdUyu) };
-  const pages = dryRun ? null : await stampClosed(now);
+  // The whole rows, then the block that publishes them (docs/app/AVISOS_VENDIDOS.md). The list is already
+  // saved: what fails here is made in the next run, and says so.
+  const copies = dryRun ? null : await guarded("copias", async () => ({ alquileres: await keepConfirmedRentals(portals.rentals, now), ...await keepStoredRows(now, usdUyu) }));
+  const pages = dryRun ? null : await guarded("páginas", () => stampClosed(now));
   const silent = Object.keys(portals.checked).filter(portal => !answeredAsUsual(portals.checked[portal]!));
   if (!dryRun) {
     await pruneChecks(now);
-    await saveClosedMeta(now, Object.keys(portals.checked).filter(portal => !silent.includes(portal)), pages!);
+    await saveClosedMeta(now, Object.keys(portals.checked).filter(portal => !silent.includes(portal)), pages);
   }
   if (silent.length) console.warn(`[closed-listings] ${silent.join(", ")}: no contesta como siempre`);
   console.log("[closed-listings]", JSON.stringify({ dryRun, results, checked: portals.checked, pending: portals.pending, copies, pages, counts: countClosed([...facebook.rows, ...rest]), ms: Date.now() - now.getTime() }));

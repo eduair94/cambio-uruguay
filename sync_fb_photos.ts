@@ -110,6 +110,7 @@ async function main(): Promise<void> {
   const store = async (id: string, item: FacebookItem, gone: boolean): Promise<void> => {
     const previous = docs.get(id);
     let stored = null;
+    let photosLost = false;
     // The page of a sold advert still shows its photos: copied once, for the sold pages.
     if (item.found && item.photos.length && (!gone || !previous?.photos.length)) {
       if (dryRun || !bucket) {
@@ -119,6 +120,7 @@ async function main(): Promise<void> {
         summary.photoFailures += mirrored.failed;
         // A partial copy is kept when it got at least one photo: the quick view is better with
         // three of five than with the card's crop. Nothing copied is a failed read.
+        photosLost = !mirrored.photos.length;
         if (mirrored.photos.length) {
           stored = mirrored.photos;
           summary.photos += stored.length;
@@ -136,7 +138,7 @@ async function main(): Promise<void> {
     const update = readUpdate(
       item,
       stored ?? (item.found && !gone && !item.photos.length ? [] : null),
-      { failures: previous?.failures ?? 0, sold: previous?.state === "sold" },
+      { failures: previous?.failures ?? 0, sold: previous?.state === "sold", photosLost },
       now,
     );
     if (update.found === false) summary.failed++;
