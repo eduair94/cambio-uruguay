@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parse } from '@vue/compiler-sfc'
 import { describe, expect, it } from 'vitest'
 import { shareInviteAllowed } from '../../utils/engagement'
 import { normalizeSharePath } from '../../utils/sharedLinks'
@@ -80,6 +81,26 @@ const BUTTON = /<ShareButtons\b|<PageCrumbs\b|<ContentPage\b|navigator\.share\b/
 /** Nobody passes these on: forms, legal text and the sign-in of an external app. */
 const NO_BUTTON = new Set(['/conectar', '/contacto', '/privacidad', '/publicidad', '/terminos'])
 
+interface TemplateNode {
+  tag?: string
+  props?: { name: string; exp?: { content: string } }[]
+  children?: TemplateNode[]
+}
+
+/** Every button of the page hangs from a branch drawn when the data did not arrive. */
+function onlyOnError(source: string): boolean {
+  if (!/<ShareButtons\b/.test(source)) return false
+  const places: boolean[] = []
+  const visit = (node: TemplateNode, failed: boolean) => {
+    const branch = node.props?.find(prop => /^(?:if|else-if)$/.test(prop.name))?.exp?.content
+    const here = failed || /(?:^|[^!\w])(?:error|failed)\b|!data\b/.test(branch ?? '')
+    if (/^(?:ShareButtons|PageCrumbs|ContentPage)$/.test(node.tag ?? '')) places.push(here)
+    node.children?.forEach(child => visit(child, here))
+  }
+  visit((parse(source).descriptor.template?.ast ?? {}) as TemplateNode, false)
+  return places.length > 0 && places.every(Boolean)
+}
+
 describe('the share button is on the page, not only in the footer', () => {
   const withButton = (source: string) =>
     BUTTON.test(source) || Object.keys(CARRIERS).some(tag => source.includes(`<${tag}`))
@@ -95,6 +116,21 @@ describe('the share button is on the page, not only in the footer', () => {
     expect(files.length).toBeGreaterThan(300)
     const missing = files.filter(page => !withButton(page.source)).map(page => page.url)
     expect(missing.sort()).toEqual([...NO_BUTTON].sort())
+  })
+
+  // /inmobiliarias-uruguay/<x> had it beside «No encontramos esta inmobiliaria» and nowhere on the
+  // page of a real agency.
+  it('no page keeps its only button for the error message', () => {
+    const only = routes(PAGES)
+      .filter(file => onlyOnError(readFileSync(file, 'utf8')))
+      .map(sampleUrl)
+    expect(only).toEqual([])
+    expect(
+      onlyOnError('<template><p v-if="error || !data"><ShareButtons /></p><h1 v-else /></template>')
+    ).toBe(true)
+    expect(
+      onlyOnError('<template><p v-if="error" /><div v-else><ShareButtons /></div></template>')
+    ).toBe(false)
   })
 
   // `ShareButtons` draws nothing on an address that may not be shared, and says nothing about it:

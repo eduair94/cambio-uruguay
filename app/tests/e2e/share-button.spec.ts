@@ -17,6 +17,7 @@ const OUT = join(here, '..', '..', 'test-results', 'share-button')
 
 /** Crumbs, `PageHead`, corner of a hero, title row, `ContentPage` and a directory. */
 const SAMPLE = [
+  '/alquileres-uruguay',
   '/autos-usados-uruguay',
   '/apps-utiles-uruguay',
   '/bono-escolar-uruguay',
@@ -29,9 +30,10 @@ const SAMPLE = [
 /** `/mi-lista` shares a list, and has none to share until something is saved. The home keeps the
  *  button among the actions of its hero, under the rates. */
 const ELSEWHERE = new Set(['/', '/mi-lista'])
-const routes = SHOTS
-  ? staticRoutes(/<(?:ShareButtons|PageCrumbs|ContentPage)\b/).filter(r => !ELSEWHERE.has(r))
-  : SAMPLE
+/** The button, or a component that brings it (`CARRIERS` in shareablePages.test.ts). */
+const BRINGS_IT =
+  /<(?:ShareButtons|PageCrumbs|ContentPage|ToolShell|CasasComparativa|ClosedPage|MostViewedPage|(?:Rentals|Computadoras|PropertySales)Directory)\b/
+const routes = SHOTS ? staticRoutes(BRINGS_IT).filter(r => !ELSEWHERE.has(r)) : SAMPLE
 
 /** How far down the first button may start: the first screen of a phone. */
 const FIRST_SCREEN = 640

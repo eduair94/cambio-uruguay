@@ -13,7 +13,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
     class="rentals"
     :class="[closed ? 'is-closed' : 'pt-1 pt-sm-4', { 'rentals--mobile': smAndDown }]"
   >
-    <PageCrumbs
+    <VBreadcrumbs
       v-if="!closed"
       :items="breadcrumbs"
       density="compact"
@@ -21,6 +21,9 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
     />
     <div class="rentals-workspace cu-listing" :class="{ 'is-searching': filterChips.length }">
       <header v-if="!closed" class="rentals-head">
+        <!-- Sólo en el teléfono y la tableta, donde las migas no se ven y «Compartir búsqueda»
+             queda dentro del menú de tres puntos. En escritorio ese botón está a la vista. -->
+        <ShareButtons corner variant="tonal" color="link" class="d-md-none" />
         <h1 class="cu-section-title">{{ landing?.name ?? t('title') }}</h1>
         <p class="rentals-lead">{{ landing?.lead ?? t('subtitle') }}</p>
         <!--
