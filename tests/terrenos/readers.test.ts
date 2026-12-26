@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HECTARE, landArea } from "../../classes/terrenos/area";
 import { landConditions, landFacts, landUnavailable, seaBand } from "../../classes/terrenos/facts";
 import { readLand } from "../../classes/terrenos/price";
-import { builtSurface, hasBuilding, landKind, landRow } from "../../classes/terrenos/project";
+import { builtSurface, hasBuilding, landAddress, landKind, landRow } from "../../classes/terrenos/project";
 import { NOW, reading, stored } from "./factory";
 
 // Real adverts of InfoCasas (2026-12-26), by id: the figures are the portal's field and the words, the seller's.
@@ -75,6 +75,14 @@ describe("facts: only what the seller writes, and a denial is not a statement", 
     expect(landConditions("Terreno", "Se vende mediante cesión de derechos posesorios, con más de 60 años de posesión.")).toContain("possession");
     expect(landConditions("Terreno en La Paloma", "Propiedad ESCRITURADA (no son derechos posesorios).")).toEqual([]);
   });
+  it.each([
+    ["no es zona inundable", []], ["libre de área inundable", []], ["No se trata de zona inundable", []], ["terreno alto, nunca se inunda", []], ["zona no inundable", []],
+    ["la zona más baja de la calle, no siendo un área inundable", []], ["no está en zona inundable", []],
+    ["una parte inundable al fondo", ["floodable"]], ["terreno inundable", ["floodable"]],
+    ["agua en pozo semisurgente", []], ["terreno en pozo de agua", []], ["lotes en pozo, entrega 2028", ["presale"]], ["Preventa de lotes", ["presale"]],
+    ["Entrega inmediata de la posesión del terreno", []], ["posesión con la firma del boleto", []], ["vende la posesión", ["possession"]], ["posesión de más de 30 años", ["possession"]],
+    ["no hay derechos hereditarios de por medio", []], ["se vende cuota indivisa", ["rights"]],
+  ])("%s", (text, conditions) => expect(landConditions("Terreno", text)).toEqual(conditions));
   it("sold and reserved adverts leave", () => {
     expect(landUnavailable("RESERVADO - Terreno en Solanas", "")).toBe(true);
     expect(landUnavailable("Terreno en zona reservada", "")).toBe(false);
@@ -97,6 +105,13 @@ describe("what stands on the land", () => {
 });
 
 describe("the public row", () => {
+  it("an address that says nothing is no address", () => {
+    const clean = (address: string) => landAddress(address, "Golf", "Punta del Este", "Maldonado");
+    for (const filler of ["Sin dirección", "Calle Desconocida S/N", "1234", "Ref: 41826 - Golf", "Golf, Punta del Este.", "camino vecinal", "Ref: 12 -", "Punta del Este Departamento de Maldonado, Uruguay"]) expect(clean(filler)).toBe("");
+    expect(clean("Ref: 41826 - Camino de los Ceibos")).toBe("Camino de los Ceibos");
+    expect(clean("Ruta 10")).toBe("Ruta 10");
+    expect(clean("Bvar. Artigas 1200")).toBe("Bvar. Artigas 1200");
+  });
   const row = (over: Parameters<typeof reading>[0], prices?: Parameters<typeof stored>[1]) => landRow(stored(reading(over), prices), NOW, 40);
   it("sorts lots, small farms and fields by title and surface, not by the portal's section", () => {
     expect(landKind(false, "Chacra en venta", 5 * HECTARE)).toBe("chacra");

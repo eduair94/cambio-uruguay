@@ -120,15 +120,25 @@ export function landFacts(title: string, description: string): LandFacts {
   };
 }
 
-/** What a buyer has to know before the price. Read from the advert's own words. */
+const FLOODED = /\b(?:(?:zona|area|parte|sector|terreno|campo|lote) )?inundables?\b|\bse inunda\b/g;
+const POSSESSION = /\bderechos? (?:posesorios?|de posesion)\b|\bposesion (?:de|con|por) (?:mas de )?\d+ anos\b|\b(?:vend[eo]|venta de|solo|unicamente) (?:la )?posesion\b|\bsin titulos?\b|\b(?:prescripcion|usucapion)\b/g;
+const RIGHTS = /\b(?:derechos? (?:hereditarios?|sucesorios?)|cesion de derechos|nuda propiedad|usufructo|(?:cuota|parte|fraccion|porcentaje) indivis[ao]|padron en (?:condominio|copropiedad)|remate judicial|promesa de compraventa inscripta|cesion de promesa)\b/g;
+/** "En pozo" is a project sold before it exists, and also where the water comes from. */
+const PRESALE = /\bpre ?venta\b|\b(?:venta|lotes?|terrenos?|precios?|proyecto|inversion|oportunidad) (?:en|de) pozo\b(?! (?:de agua|semi|surg|perfor|artes))|\b(?:etapa de lanzamiento|proximo lanzamiento|en proceso de fraccionamiento|fraccionamiento en tramite|padron en tramite)\b/g;
+
+/**
+ * What a buyer has to know before the price, in the advert's own words. "Entrega inmediata de la
+ * posesión" is a date, not a kind of right, and "no es zona inundable" is good news.
+ */
 export function landConditions(title: string, description: string): LandCondition[] {
-  const text = plain(`${title}\n${description}`);
-  const found = new Set<LandCondition>();
-  if (states(text, /\b(?:derechos? (?:posesorios?|de posesion)|posesion (?:de mas de|con|del terreno|del predio)|se vende (?:la )?posesion|solo posesion|sin titulos?|prescripcion|usucapion)\b/g)) found.add("possession");
-  if (/\b(?:derechos? (?:hereditarios?|sucesorios?)|cesion de derechos|nuda propiedad|usufructo|(?:cuota|parte|fraccion|porcentaje) indivis[ao]|padron en (?:condominio|copropiedad)|remate judicial|promesa de compraventa inscripta|cesion de promesa)\b/.test(text)) found.add("rights");
-  if (/\b(?:inundable|zona inundable|se inunda|area inundable)\b/.test(text) && !/\bno (?:es )?(?:inundable|se inunda)\b/.test(text)) found.add("floodable");
-  if (/\b(?:en )?(?:pre ?venta|en pozo|etapa de lanzamiento|proximo lanzamiento|en proceso de fraccionamiento|fraccionamiento en tramite|padron en tramite)\b/.test(text)) found.add("presale");
-  return [...found];
+  const text = plain(`${title}\n${description}`), found: LandCondition[] = [];
+  if (states(text, POSSESSION)) found.push("possession");
+  if (states(text, RIGHTS)) found.push("rights");
+  // An advert that denies it once is not marked for naming it again: "la zona inundable queda a 200 m".
+  const flooded = [...text.matchAll(FLOODED)];
+  if (flooded.length && !flooded.some(match => denied(text, match.index ?? 0))) found.push("floodable");
+  if (states(text, PRESALE)) found.push("presale");
+  return found;
 }
 
 /** The advert says the land is gone or spoken for. */

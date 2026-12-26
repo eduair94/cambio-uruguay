@@ -82,6 +82,8 @@ export interface LandReading {
   /** `infocasas:194549623`, `casasweb:CW258856`. */
   id: string;
   source: LandSource;
+  /** The list of the portal it was read in: `terrenos/maldonado`, `campos`. */
+  stream: string;
   url: string;
   title: string;
   description: string;
@@ -111,29 +113,42 @@ export interface LandReading {
   lastSeen: string;
   /** Casasweb's card gives no description: only its own page does. Absent = card alone, not published. */
   detailReadAt?: string;
+  /** Last time that page answered and did not say what this reader needs. */
+  detailTriedAt?: string;
 }
 
-export interface LandStream {
-  /** `terrenos/maldonado`. */
-  id: string;
-  total: number;
-  read: number;
-  complete: boolean;
-}
-
-export interface LandHarvest {
+/**
+ * One list of one portal, read once. It is stored as soon as it is read, so a run that is cut keeps
+ * everything before the cut and the next one starts with what is missing.
+ */
+export interface LandPart {
   source: LandSource;
-  mode: "full" | "light";
+  stream: string;
   readAt: string;
   listings: LandReading[];
   /** Adverts the portal itself shows as sold, paused or withdrawn. */
   withdrawn: string[];
-  streams: LandStream[];
-  /** Every stream was read to its end: only then an advert that did not appear counts as missing. */
-  complete: boolean;
-  pagesRequested: number;
-  failedPages: number;
+  /** Adverts the portal says this list has, and how many went by, publishable or not. */
+  total: number;
+  seen: number;
+  /** Read to its end: only then an advert that did not appear counts as missing. */
+  whole: boolean;
+  pages: number;
+  failed: number;
+  /** Adverts that wait for their own page to be read before they can be published. */
+  pending: number;
+  /** Why it was cut or what it could not read; "" when nothing went wrong. */
   note: string;
+}
+
+export interface LandReadOptions {
+  /** Lists to read to their end, in this order. Of the rest, only the newest adverts. */
+  whole: readonly string[];
+  /** Reads the newest adverts of the lists that are not in `whole`. */
+  newest: boolean;
+  maxDurationMs?: number;
+  now?: () => Date;
+  fetchPage?: (url: string) => Promise<string | null>;
 }
 
 export interface LandPricePoint {
@@ -251,7 +266,6 @@ export interface LandRow {
   sellerName: string;
   sellerType: RentalSellerType;
   agency?: RentalAdvertiserFields["agency"];
-  publicContact?: RentalAdvertiserFields["publicContact"];
   ownerDirect?: RentalAdvertiserFields["ownerDirect"];
   facts: LandFacts;
   conditions: LandCondition[];

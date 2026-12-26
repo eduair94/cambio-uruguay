@@ -58,6 +58,20 @@ export function landKind(rural: boolean, title: string, m2: number | null): Land
   return /\bchacras?\b/.test(text) && m2 !== null && m2 >= HECTARE ? "chacra" : "terreno";
 }
 
+/** Words an address can have without saying where the land is. */
+const NO_ADDRESS = new Set("sin direccion calle desconocida s n sn nro numero camino vecinal ruta km departamento de del la el y uruguay".split(" "));
+/**
+ * The address without what an agency types to get past the form ("Sin dirección", "Ref: 41826 - Golf"),
+ * and "" when what is left only repeats the place the advert already names.
+ */
+export function landAddress(address: string, ...places: string[]): string {
+  const text = address.replace(/^ref(?:erencia)?\.?\s*:?\s*\d+\s*-?\s*/i, "").replace(/^[\s,.-]+|[\s,.-]+$/g, "");
+  const words = (value: string) => plain(value).match(/[a-z0-9]+/g) ?? [];
+  if (/\b(?:ruta|calle|camino|km)\s+\d/.test(plain(text))) return text;
+  const known = new Set(places.flatMap(words));
+  return words(text).some(word => /[a-z]/.test(word) && !NO_ADDRESS.has(word) && !known.has(word)) ? text : "";
+}
+
 const NOT_LAND = /^(?:(?:venta|vendo|se vende|en venta|oportunidad|excelente|hermos[oa]|importante)\s+(?:de\s+)?)?(?:apartamento|apto|monoambiente|local comercial|oficina|edificio|cochera|garaje|hotel|llave)\b/;
 
 /** Prices of the same advert in dollars, one point per change. */
@@ -93,6 +107,8 @@ export function landRow(stored: LandStored, now: string, usdUyu: number): LandRo
   const before = currency === "USD" && stored.prices.every(point => point.currency === "USD") ? points.at(-2) : undefined;
   const last = points.at(-1);
   const firstDay = stored.firstSeen.slice(0, 10);
+  // The permission to publish an agency's phone (docs/app/PROPERTY_ADVERTISERS.md) is for homes: a land's row has none.
+  const { publicContact: _contact, ...advertiser } = publicAdvertiserFields(listing.advertiser, { source: listing.source, url: listing.url, sellerType: listing.advertiser.sellerType, now });
   const publishedAt = listing.publishedAt && listing.publishedAt <= listing.lastSeen.slice(0, 10) ? listing.publishedAt : null;
   return {
     key: landKey(listing.id), source: listing.source, url: listing.url, title, description,
@@ -100,10 +116,11 @@ export function landRow(stored: LandStored, now: string, usdUyu: number): LandRo
     kind: landKind(listing.rural, title, area?.m2 ?? null), price, area,
     usdM2: area ? Number((price.usd / area.m2).toPrecision(4)) : null,
     building: building || null, builtM2,
-    department: listing.department, place: listing.place, within: listing.area, zone: null, zones: [], titlePlace: null, address: listing.address,
+    department: listing.department, place: listing.place, within: listing.area, zone: null, zones: [], titlePlace: null,
+    address: landAddress(listing.address, listing.place, listing.area, listing.department),
     geo: listing.geo ? { ...listing.geo, precision: "approximate" } : null,
     sellerName: rentalDescription(listing.sellerName, 160).replace(/\s+/g, " "), sellerType: listing.advertiser.sellerType,
-    ...publicAdvertiserFields(listing.advertiser, { source: listing.source, url: listing.url, sellerType: listing.advertiser.sellerType, now }),
+    ...advertiser,
     facts: {
       ...facts,
       financing: facts.financing ?? portal.financing, swap: facts.swap ?? portal.swap, seaView: facts.seaView ?? portal.seaView,

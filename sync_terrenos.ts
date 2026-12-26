@@ -5,16 +5,18 @@ import { appConnection, appDbConfigured } from "./classes/appdb";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
 import { draftLandCatalog, finishLandCatalog, pointsToAsk } from "./classes/terrenos/catalog";
 import { askSoil, SOIL_FRESH_DAYS } from "./classes/terrenos/soil";
-import { harvestCasaswebLand } from "./classes/terrenos/sources/casasweb";
-import { harvestInfoCasasLand } from "./classes/terrenos/sources/infocasas";
+import { readCasaswebLands } from "./classes/terrenos/sources/casasweb";
+import { readInfoCasasLands } from "./classes/terrenos/sources/infocasas";
 import {
-  harvestRefusal, loadHomeMarket, loadLandDocs, loadLandSoils, loadLandStates, mergeHarvest, publicMeta, publishLandCatalog, saveLandMerge, saveLandSoil, saveLandStates, sourceState,
+  dueStreams, LAND_STREAMS, loadHomeMarket, loadLandDocs, loadLandSoils, loadLandStates, mergePart, prepareLandStore, publicMeta, publishLandCatalog, recordPart, saveLandMerge, saveLandSoil,
+  saveLandStates,
 } from "./classes/terrenos/store";
-import type { LandHarvest, LandSource } from "./classes/terrenos/types";
+import type { LandPart, LandReadOptions, LandSource } from "./classes/terrenos/types";
 
 // Lands for sale: /terrenos-en-venta-uruguay and /oportunidades-terrenos-uruguay. See docs/app/TERRENOS.md.
-// One run a day reads both portals whole; the others, only the newest adverts. Every run analyses again.
-const FULL_EVERY_HOURS = 20;
+// Every list of both portals is read whole once a day; the other runs look only at the newest adverts. Each
+// list is stored as soon as it is read. Every run analyses again.
+const WHOLE_EVERY_HOURS = 20;
 const SOIL_POINTS = 250;
 
 async function main(): Promise<void> {
@@ -30,31 +32,41 @@ async function main(): Promise<void> {
   let docs = await loadLandDocs();
   lap("stored adverts", docs.size);
 
-  const readers: Record<LandSource, (mode: "full" | "light") => Promise<LandHarvest>> = {
-    infocasas: mode => harvestInfoCasasLand({ mode }),
-    casasweb: mode => harvestCasaswebLand({ mode, known: new Map([...docs.values()].filter(doc => doc.source === "casasweb").map(doc => [doc.id, doc.listing])) }),
+  const readers: Record<LandSource, (options: LandReadOptions) => AsyncGenerator<LandPart>> = {
+    infocasas: readInfoCasasLands,
+    casasweb: options => readCasaswebLands({ ...options, known: id => docs.get(id)?.listing }),
   };
-  if (!flag("analyze-only")) {
+  const portals = (Object.keys(readers) as LandSource[]).filter(key => process.env[`TERRENOS_${key.toUpperCase()}_ENABLED`] !== "0");
+  // A portal that is switched off is not late.
+  for (const key of states.keys()) if (!portals.includes(key)) states.delete(key);
+  for (const key of portals) if (!states.has(key)) states.set(key, { key, since: new Date().toISOString(), streams: {} });
+  let silent = 0;
+  if (!flag("analyze-only") && portals.length) {
+    if (!dryRun) { await prepareLandStore(new Date().toISOString()); await saveLandStates(states); }
     // The two portals are different servers: neither waits for the other, and neither stops the other.
-    const harvests = await Promise.all((Object.keys(readers) as LandSource[]).filter(key => process.env[`TERRENOS_${key.toUpperCase()}_ENABLED`] !== "0").map(async key => {
-      const fullAt = Date.parse(states.get(key)?.fullAt ?? "");
-      const mode = flag("full") || (!flag("light") && !(Date.now() - fullAt < FULL_EVERY_HOURS * 3_600_000)) ? "full" : "light";
-      try { return await readers[key](mode); } catch (error) {
-        problems.push(`${key}: ${error instanceof Error ? error.message : "falló la lectura"}`);
-        return null;
-      }
+    await Promise.all(portals.map(async key => {
+      const whole = flag("full") ? LAND_STREAMS[key] : flag("light") ? [] : dueStreams(states.get(key)!, Date.now(), WHOLE_EVERY_HOURS);
+      const sum = { listas: whole.length, enteras: 0, paginas: 0, fallidas: 0, avisos: 0, cambiados: 0, faltan: 0, bajas: 0, porLeer: 0 }, notes = new Set<string>();
+      try {
+        for await (const part of readers[key]({ whole, newest: true })) {
+          // No `await` between reading `docs` and replacing it: the other portal does the same.
+          const merge = mergePart(docs, part);
+          docs = merge.docs;
+          if (!dryRun) await saveLandMerge(merge, part.readAt);
+          // Only now: a list that could not be stored is still due.
+          states.set(key, recordPart(states.get(key)!, part, merge.whole));
+          if (!dryRun) await saveLandStates(states);
+          sum.enteras += Number(merge.whole); sum.paginas += part.pages; sum.fallidas += part.failed; sum.avisos += part.listings.length;
+          sum.cambiados += merge.changed.length; sum.faltan += merge.missed.length; sum.bajas += merge.retired.length; sum.porLeer += part.pending;
+          if (part.note) notes.add(part.note);
+          if (part.whole && !merge.whole) notes.add(`${part.stream}: ${part.seen} avisos, muchos menos que los guardados`);
+        }
+      } catch (error) { notes.add(error instanceof Error ? error.message : "falló la lectura"); }
+      if (!sum.avisos) silent++;
+      if (notes.size) problems.push(`${key}: ${[...notes].join(", ")}`);
+      lap(key, sum);
     }));
-    for (const harvest of harvests) {
-      if (!harvest) continue;
-      const refusal = harvestRefusal(harvest, states.get(harvest.source) ?? null);
-      lap(`${harvest.source} ${harvest.mode}`, { avisos: harvest.listings.length, paginas: harvest.pagesRequested, fallidas: harvest.failedPages, completa: harvest.complete, nota: harvest.note });
-      if (refusal) { problems.push(refusal); continue; }
-      const merge = mergeHarvest(docs, harvest);
-      if (!dryRun) await saveLandMerge(merge, harvest.readAt);
-      docs = merge.docs;
-      states.set(harvest.source, sourceState(harvest, states.get(harvest.source) ?? null, harvest.listings.length));
-      lap(`${harvest.source} merged`, { cambiados: merge.changed.length, iguales: merge.same.length, faltan: merge.missed.length, bajas: merge.retired.length });
-    }
+    // The two portals write the same document, and the last write to arrive may not be the last one sent.
     if (!dryRun) await saveLandStates(states);
   }
 
@@ -83,8 +95,9 @@ async function main(): Promise<void> {
   if (report) fs.writeFileSync(report, JSON.stringify({ meta: publicMeta(catalog.meta, states), rows: catalog.rows }));
   if (!dryRun) lap("published", await publishLandCatalog(catalog, states));
   lap("done", { dryRun, avisos: catalog.meta.total, oportunidades: catalog.meta.opportunities, zonas: catalog.meta.zones.length, problemas: problems });
-  // A portal that did not answer keeps its previous adverts; the run says so and Sentry hears it only if both failed.
-  if (problems.length >= 2) throw new Error(problems.join("; "));
+  // What was not read today keeps its previous adverts and is the next run's; classes/freshness says when that lasts
+  // for days. A run fails only when no portal gave a single advert.
+  if (silent && silent === portals.length) throw new Error(problems.join("; ") || "Ningún portal contestó");
 }
 
 main().then(async () => { await appConnection().close(); process.exit(0); }).catch(async error => {

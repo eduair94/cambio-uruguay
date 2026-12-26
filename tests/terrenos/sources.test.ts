@@ -1,10 +1,22 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { casaswebSurface, keepCasaswebDetail, readCasaswebLandDetail, readCasaswebLandPage } from "../../classes/terrenos/sources/casasweb";
-import { harvestInfoCasasLand, infoCasasLandUrl, readInfoCasasLand, type InfoCasasLandRow } from "../../classes/terrenos/sources/infocasas";
+import { casaswebDetailQueue, casaswebSurface, keepCasaswebDetail, readCasaswebLandDetail, readCasaswebLandPage, readCasaswebLands } from "../../classes/terrenos/sources/casasweb";
+import { INFOCASAS_LAND_STREAMS, infoCasasLandUrl, readInfoCasasLand, readInfoCasasLands, type InfoCasasLandRow } from "../../classes/terrenos/sources/infocasas";
 import { readCategory, readFlood } from "../../classes/terrenos/soil";
+import type { LandPart } from "../../classes/terrenos/types";
 import { NOW, reading } from "./factory";
+
+const all = async (parts: AsyncGenerator<LandPart>): Promise<LandPart[]> => {
+  const list: LandPart[] = [];
+  for await (const part of parts) list.push(part);
+  return list;
+};
+/** A clock that moves on only when a page is asked. */
+const clock = (secondsPerPage: number) => {
+  let at = Date.parse(NOW);
+  return { now: () => new Date(at), tick: () => { at += secondsPerPage * 1_000; } };
+};
 
 const fixture = (name: string) => fs.readFileSync(path.join(__dirname, "fixtures", name), "utf8");
 const raw = (over: Record<string, unknown> = {}) => ({
@@ -33,34 +45,83 @@ describe("InfoCasas", () => {
     expect(infoCasasLandUrl("chacras-o-campos", "Cerro Largo", 3)).toBe("https://www.infocasas.com.uy/venta/chacras-o-campos/cerro-largo/pagina3?order=3");
     expect(() => infoCasasLandUrl("terrenos", "Springfield", 1)).toThrow();
   });
-  it("a portal that stops answering cuts the run short and never looks complete", async () => {
+  const list = (department: string, page: number, total: number) => {
+    const rows = Array.from({ length: Math.max(0, Math.min(21, total - (page - 1) * 21)) }, (_, index) => {
+      const id = Number(`${department.length}${page}${String(index).padStart(2, "0")}`);
+      return raw({ id, link: `/terreno/${id}`, locations: { country: [{ name: "Uruguay" }], state: [{ name: department }], neighbourhood: [] } });
+    });
+    const searchFast = { data: rows, paginatorInfo: { currentPage: page, lastPage: Math.max(1, Math.ceil(total / 21)), total, hasMorePages: page < Math.ceil(total / 21) } };
+    return `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { fetchResult: { searchFast } } } })}</script>`;
+  };
+  const answer = (total: number) => async (url: string) => {
+    const [, department, page] = /\/(maldonado|rocha|salto)(?:\/pagina(\d+))?\?/.exec(url)!;
+    return list(department![0]!.toUpperCase() + department!.slice(1), Number(page ?? 1), total);
+  };
+  it("a portal that stops answering cuts the run short and no list looks whole", async () => {
     let asked = 0;
-    const harvest = await harvestInfoCasasLand({ mode: "full", fetchPage: async () => { asked++; return null; } });
-    expect(harvest).toMatchObject({ complete: false, listings: [] });
+    const parts = await all(readInfoCasasLands({ whole: INFOCASAS_LAND_STREAMS, newest: true, fetchPage: async () => { asked++; return null; } }));
+    expect(parts.length).toBeGreaterThan(0);
+    for (const part of parts) expect(part).toMatchObject({ whole: false, listings: [] });
     expect(asked).toBeLessThan(20);
+  });
+  it("gives each list as it ends, and what does not fit in the time stays for the next run", async () => {
+    const { now, tick } = clock(8), pages = answer(63);
+    const parts = await all(readInfoCasasLands({
+      whole: ["terrenos/maldonado", "terrenos/rocha", "terrenos/salto"], newest: false, maxDurationMs: 33_000, now, fetchPage: async url => { tick(); return pages(url); },
+    }));
+    expect(parts.map(({ stream, whole, seen, note }) => ({ stream, whole, seen, note }))).toEqual([
+      { stream: "terrenos/maldonado", whole: true, seen: 63, note: "" }, { stream: "terrenos/rocha", whole: false, seen: 42, note: "sin tiempo" },
+    ]);
+  });
+  it("one page that fails leaves only its own list unfinished", async () => {
+    const pages = answer(63);
+    const parts = await all(readInfoCasasLands({
+      whole: ["terrenos/maldonado", "terrenos/rocha"], newest: false, fetchPage: async url => (url.includes("maldonado/pagina2") ? null : pages(url)),
+    }));
+    expect(parts.map(({ whole, failed }) => ({ whole, failed }))).toEqual([{ whole: false, failed: 1 }, { whole: true, failed: 0 }]);
+  });
+  it("reads the newest adverts of the lists that are not read whole", async () => {
+    const parts = await all(readInfoCasasLands({ whole: ["terrenos/maldonado"], newest: true, fetchPage: async () => null }));
+    expect(parts[0]!.stream).not.toBe("terrenos/maldonado");
   });
 });
 
 describe("Casasweb", () => {
   it("reads the cards of the list", () => {
-    const page = readCasaswebLandPage(fixture("casasweb_terrenos.html"), NOW);
+    const page = readCasaswebLandPage(fixture("casasweb_terrenos.html"), NOW, "terrenos");
     expect(page?.total).toBe(585);
     expect(page!.listings.length).toBeGreaterThanOrEqual(3);
     for (const land of page!.listings) expect(land).toMatchObject({ source: "casasweb", rural: false, department: expect.any(String), description: "" });
   });
   it("another page is a failed page, not an empty list", () => {
-    expect(readCasaswebLandPage("<html><body>Mantenimiento</body></html>", NOW)).toBeNull();
+    expect(readCasaswebLandPage("<html><body>Mantenimiento</body></html>", NOW, "terrenos")).toBeNull();
   });
   it("the advert's own page brings surface with its unit, point and text", () => {
     const card = reading({ id: "casasweb:CW258856", source: "casasweb", url: "https://casasweb.com/VENTA_Terreno_CW258856", amount: 64_000 });
     expect(readCasaswebLandDetail(fixture("casasweb_ficha.html"), card, NOW)).toMatchObject({ declared: 720, amount: 64_000, currency: "USD", detailReadAt: NOW, geo: { lat: expect.any(Number) } });
     expect(readCasaswebLandDetail(fixture("casasweb_ficha.html"), { ...card, id: "casasweb:CW999999" }, NOW)).toBeNull();
   });
-  it("keeps a detail while the card says the same", () => {
+  it("keeps what the page said until it is read again, with the card's own price", () => {
     const card = reading({ id: "casasweb:CW1", source: "casasweb", lastSeen: NOW }), read = { ...card, description: "propia", detailReadAt: "2026-12-20T00:00:00.000Z" };
-    expect(keepCasaswebDetail(read, card).description).toBe("propia");
-    expect(keepCasaswebDetail(read, { ...card, amount: 1 }).detailReadAt).toBeUndefined();
-    expect(keepCasaswebDetail({ ...read, detailReadAt: "2026-11-01T00:00:00.000Z" }, card).detailReadAt).toBeUndefined();
+    expect(keepCasaswebDetail(read, card)).toMatchObject({ description: "propia", detailReadAt: read.detailReadAt });
+    expect(keepCasaswebDetail(read, { ...card, amount: 1 })).toMatchObject({ description: "propia", amount: 1, detailReadAt: "1970-01-01T00:00:00.000Z" });
+    expect(keepCasaswebDetail({ ...read, detailReadAt: "2026-11-01T00:00:00.000Z" }, card).description).toBe("propia");
+  });
+  it("asks first for the pages nobody read, then for the oldest, and lets one that said nothing rest", () => {
+    const at = (id: string, over: object) => reading({ id: `casasweb:${id}`, source: "casasweb", ...over });
+    const queue = casaswebDetailQueue([
+      at("FRESH", { detailReadAt: "2026-12-20T00:00:00.000Z" }), at("OLD", { detailReadAt: "2026-11-20T00:00:00.000Z" }), at("OLDEST", { detailReadAt: "2026-10-20T00:00:00.000Z" }),
+      at("NEW", {}), at("TRIED", { detailTriedAt: "2026-12-25T00:00:00.000Z" }), at("RETRY", { detailTriedAt: "2026-12-20T00:00:00.000Z" }),
+    ], Date.parse(NOW), 1);
+    expect(queue.first.map(row => row.id)).toEqual(["casasweb:NEW", "casasweb:RETRY"]);
+    expect(queue.again.map(row => row.id)).toEqual(["casasweb:OLDEST"]);
+  });
+  it("a pager that does not say which page it is cannot end a list", async () => {
+    const html = fixture("casasweb_terrenos.html"), options = { whole: ["terrenos"], newest: false, known: () => undefined };
+    const read = async (page: string) => (await all(readCasaswebLands({ ...options, fetchPage: async url => (url.endsWith("/venta/terrenos") ? page : null) })))[0]!;
+    expect(await read(html.replace(/aria-current="?page"?/g, ""))).toMatchObject({ whole: false, failed: 1 });
+    // The fixture has a few cards of 585: reaching the last page with them is not the whole list either.
+    expect((await read(html)).whole).toBe(false);
   });
   it("reads the unit next to the figure", () => {
     expect([casaswebSurface("720 m²"), casaswebSurface("100 ha"), casaswebSurface("consultar")]).toEqual([720, 1_000_000, null]);

@@ -60,6 +60,12 @@ describe("what is never an opportunity", () => {
     const { rows } = build([...around(), ...elsewhere, cheap({ title: "Terreno de 640 m2 en Balneario Lejano" })]);
     expect(find(rows, "infocasas:1")).toMatchObject({ titlePlace: "Balneario Lejano", opportunity: null });
   });
+  it.each([["Solana del Mar (Norte", "Lote"], ["Gerona (Km 110)", "Lote en Gerona Km 110"], ["Dr. Francisco Soca", "Lote en Dr, Francisco Soca"], ["C++ *", "Lote"]])(
+    "a portal's place name is a name, not a pattern: %s", (place, title) => {
+      const { rows } = build([...around(), reading({ place, area: "" }), cheap({ title, place, area: "" })]);
+      expect(find(rows, "infocasas:1")).toMatchObject({ place, titlePlace: null });
+      expect(find(rows, "infocasas:1").zone).toMatch(/^maldonado\/[a-z0-9-]+$/);
+    });
   it("a place that grows, on its own", () => {
     expect(find(build([...around(), cheap({ amount: 63_000 })]).rows, "infocasas:1").opportunity).toBeNull();
   });
@@ -109,9 +115,16 @@ describe("the directory", () => {
     expect(pointsToAsk(shared, new Map(), 10)).toEqual([]);
     expect(pointsToAsk(build([cheap({ geo: { lat: -34.9, lng: -55 } })]).rows, new Map(), 10)).toHaveLength(1);
   });
-  it("publishes no private field", () => {
-    const text = JSON.stringify(build([cheap()]).rows);
-    for (const field of ["sellerKey", "portal", "declared", "detailReadAt"]) expect(text).not.toContain(`"${field}"`);
+  it("publishes no private field, and no phone or mail of who sells", () => {
+    const channel = { value: "+59899123456", sourceUrl: "https://casasweb.com/VENTA_Terreno_CW1", observedAt: NOW, label: "Teléfono" };
+    const land = cheap({
+      id: "casasweb:CW1", source: "casasweb", url: channel.sourceUrl, detailReadAt: NOW, stream: "terrenos",
+      advertiser: { sellerType: "inmobiliaria", publicContact: { version: 1, channels: [{ ...channel, kind: "phone" }, { ...channel, kind: "email", value: "ventas@ejemplo.uy" }] } } as never,
+    });
+    const text = JSON.stringify(build([land]).rows);
+    expect(text).toContain("casasweb-cw1");
+    for (const field of ["sellerKey", "portal", "declared", "detailReadAt", "detailTriedAt", "stream", "publicContact"]) expect(text).not.toContain(`"${field}"`);
+    expect(text).not.toMatch(/99123456|ejemplo\.uy/);
   });
   it("keeps the limits the documentation explains", () => {
     expect(LAND_POLICY).toMatchObject({ gap: { terreno: 20, chacra: 30 }, rentGap: 10, gapMax: 55, spread: 0.6, tight: 0.45, roomUsdM2: 1_500, growthPct: 25 });

@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { catalogRefusal, harvestRefusal, mergeHarvest, sourceState, type LandDoc } from "../../classes/terrenos/store";
-import type { LandHarvest, LandReading } from "../../classes/terrenos/types";
+import { catalogRefusal, dueStreams, LAND_STREAMS, mergePart, publicMeta, recordPart, sourceReadAt, type LandDoc, type LandSourceState } from "../../classes/terrenos/store";
+import type { LandPart, LandReading } from "../../classes/terrenos/types";
 import { reading } from "./factory";
 
-const harvest = (listings: LandReading[], over: Partial<LandHarvest> = {}): LandHarvest => ({
-  source: "infocasas", mode: "full", readAt: "2026-12-26T09:00:00.000Z", listings, withdrawn: [], streams: [], complete: true, pagesRequested: 100, failedPages: 0, note: "", ...over,
+const part = (listings: LandReading[], over: Partial<LandPart> = {}): LandPart => ({
+  source: "infocasas", stream: "terrenos/maldonado", readAt: "2026-12-26T09:00:00.000Z", listings, withdrawn: [], total: listings.length, seen: listings.length, whole: true,
+  pages: 10, failed: 0, pending: 0, note: "", ...over,
 });
-const run = (stored: ReadonlyMap<string, LandDoc>, day: number, listings: LandReading[], over: Partial<LandHarvest> = {}) =>
-  mergeHarvest(stored, harvest(listings, { readAt: `2026-12-${day}T09:00:00.000Z`, ...over }));
+const run = (stored: ReadonlyMap<string, LandDoc>, day: number, listings: LandReading[], over: Partial<LandPart> = {}) =>
+  mergePart(stored, part(listings, { readAt: `2026-12-${day}T09:00:00.000Z`, ...over }));
 
-describe("what a read changes", () => {
+describe("what a list changes", () => {
   const a = reading({ id: "infocasas:1", amount: 60_000 }), b = reading({ id: "infocasas:2" });
   const first = run(new Map(), 20, [a, b]);
   it("writes a new advert once and then only moves its date", () => {
@@ -22,8 +23,13 @@ describe("what a read changes", () => {
     const second = run(first.docs, 21, [{ ...a, amount: 54_000 }, b]);
     expect(second.docs.get("infocasas:1")!.prices).toEqual([{ day: "2026-12-20", amount: 60_000, currency: "USD" }, { day: "2026-12-21", amount: 54_000, currency: "USD" }]);
   });
-  it("an advert is gone after missing from two complete reads, never from a partial one", () => {
-    const partial = run(first.docs, 21, [b], { complete: false });
+  it("writes the day an advert's own page was read, or it would be read again on every run", () => {
+    const land = reading({ id: "casasweb:CW1", source: "casasweb", stream: "campos", detailReadAt: "2026-12-01T00:00:00.000Z" }), own = { source: "casasweb", stream: "campos" } as const;
+    const before = run(new Map(), 20, [land], own);
+    expect(run(before.docs, 21, [{ ...land, detailReadAt: "2026-12-21T00:00:00.000Z" }], own).changed).toHaveLength(1);
+  });
+  it("an advert is gone after missing from two whole reads of its list, never from a partial one", () => {
+    const partial = run(first.docs, 21, [b], { whole: false });
     expect(partial).toMatchObject({ missed: [], retired: [] });
     const once = run(first.docs, 21, [b]);
     expect(once.missed).toEqual(["infocasas:1"]);
@@ -32,28 +38,49 @@ describe("what a read changes", () => {
     expect(run(once.docs, 22, [a, b]).docs.get("infocasas:1")).toMatchObject({ missed: 0, retiredAt: null });
   });
   it("what the portal shows as sold leaves at once, and comes back with its history", () => {
-    const sold = run(first.docs, 21, [b], { withdrawn: ["infocasas:1"], complete: false });
+    const sold = run(first.docs, 21, [b], { withdrawn: ["infocasas:1"], whole: false });
     expect(sold.retired).toEqual(["infocasas:1"]);
     expect(run(sold.docs, 22, [a, b]).docs.get("infocasas:1")).toMatchObject({ firstSeen: "2026-12-20T09:00:00.000Z", retiredAt: null });
   });
-  it("one portal's read never touches the other's adverts", () => {
+  it("a list never touches the adverts of another list or another portal", () => {
+    expect(run(first.docs, 21, [reading({ id: "infocasas:9" })], { stream: "terrenos/rocha" })).toMatchObject({ missed: [], retired: [] });
     expect(run(first.docs, 21, [reading({ id: "casasweb:CW1", source: "casasweb" })], { source: "casasweb" })).toMatchObject({ missed: [], retired: [] });
+  });
+  it("an empty list, or half of what is stored, is no evidence that the rest is gone", () => {
+    const many = Array.from({ length: 40 }, (_, index) => reading({ id: `infocasas:${100 + index}` })), stored = run(new Map(), 20, many).docs;
+    expect(run(first.docs, 21, [])).toMatchObject({ whole: false, missed: [] });
+    expect(run(stored, 21, many.slice(0, 15))).toMatchObject({ whole: false, missed: [] });
+    expect(run(stored, 21, many.slice(0, 30)).missed).toHaveLength(10);
+    // Ten days later nobody has seen the others: the list is that short.
+    expect(mergePart(stored, part(many.slice(0, 15), { readAt: "2027-01-02T09:00:00.000Z" })).whole).toBe(true);
   });
 });
 
-describe("what is not stored or published", () => {
-  const state = sourceState(harvest(Array.from({ length: 200 }, () => reading())), null, 200);
-  it("a read far thinner than the last one", () => {
-    expect(harvestRefusal(harvest([]), null)).toMatch(/ningún aviso/);
-    expect(harvestRefusal(harvest([reading()]), state)).toMatch(/contra 200/);
-    expect(harvestRefusal(harvest([reading()], { mode: "light" }), state)).toBeNull();
-    expect(harvestRefusal(harvest([reading()], { failedPages: 40 }), null)).toMatch(/sin respuesta/);
+describe("which lists are read next", () => {
+  const state: LandSourceState = { key: "casasweb", since: "2026-12-20T00:00:00.000Z", streams: {} }, now = Date.parse("2026-12-26T09:00:00.000Z");
+  const land = part([reading()], { source: "casasweb", stream: "chacras" });
+  it("the ones never read first, then the oldest, and none read in the last hours", () => {
+    expect(dueStreams(state, now, 20)).toEqual(LAND_STREAMS.casasweb);
+    const read = recordPart(state, land, true);
+    expect(dueStreams(read, now, 20)).toEqual(["terrenos", "campos"]);
+    expect(dueStreams({ ...read, streams: { ...read.streams, terrenos: "2026-12-24T00:00:00.000Z" } }, now, 20)).toEqual(["campos", "terrenos"]);
   });
-  it("a cut read asks for a whole one again at the next run", () => {
-    expect(state.fullAt).toBe("2026-12-26T09:00:00.000Z");
-    expect(sourceState(harvest([reading()], { note: "sin tiempo" }), null, 1).fullAt).toBeNull();
-    expect(sourceState(harvest([reading()], { mode: "light" }), state, 1)).toMatchObject({ fullAt: state.fullAt, observed: 200 });
+  it("a cut list, or one with adverts waiting for their page, is due again", () => {
+    expect(recordPart(state, land, false)).toBe(state);
+    expect(recordPart(state, { ...land, pending: 3 }, true)).toBe(state);
   });
+  it("a portal is as old as its oldest list, and one that never answered as its first attempt", () => {
+    const read = recordPart(state, land, true);
+    expect(sourceReadAt(read)).toBe(state.since);
+    const all = { ...state, streams: Object.fromEntries(LAND_STREAMS.casasweb.map((stream, index) => [stream, `2026-12-2${index + 3}T00:00:00.000Z`])) };
+    expect(sourceReadAt(all)).toBe("2026-12-23T00:00:00.000Z");
+    expect(publicMeta({ generatedAt: "2026-12-26T09:00:00.000Z" } as never, new Map([["casasweb", all]]))).toMatchObject({
+      sourceReadAt: "2026-12-23T00:00:00.000Z", sources: [{ source: "casasweb", readAt: "2026-12-23T00:00:00.000Z" }],
+    });
+  });
+});
+
+describe("what is not published", () => {
   it("a directory that lost half its adverts", () => {
     const meta = { total: 1_000, generatedAt: "2026-12-26T09:00:00.000Z" };
     expect(catalogRefusal({ ...meta, total: 400 } as never, meta)).toMatch(/cayó/);

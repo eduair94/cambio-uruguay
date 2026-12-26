@@ -8,7 +8,7 @@ let next = 1;
 export function reading(over: Partial<LandReading> = {}): LandReading {
   const id = over.id ?? `infocasas:${1_000 + next++}`;
   return {
-    id, source: "infocasas", url: `https://www.infocasas.com.uy/terreno/${id.split(":")[1]}`, title: "Terreno en venta", description: "",
+    id, source: "infocasas", stream: "terrenos/maldonado", url: `https://www.infocasas.com.uy/terreno/${id.split(":")[1]}`, title: "Terreno en venta", description: "",
     rural: false, amount: 60_000, currency: "USD", declared: 600, builtM2: null,
     portal: { financing: null, swap: null, seaView: null, sea: null, frontM: null, heightM: null },
     department: "Maldonado", place: "Ocean Park", area: "Punta Ballena", address: "", geo: null, images: [], sellerName: `Agencia ${id}`, sellerKey: id,

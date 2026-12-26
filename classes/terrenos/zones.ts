@@ -1,8 +1,10 @@
 import { flatten } from "../rentals/normalize";
 import type { LandGeo, LandRow } from "./types";
 
-const slug = (value: string): string => flatten(value).replace(/\s+/g, "-");
-export const zoneKey = (department: string, place: string): string | null => (place ? `${slug(department)}/${slug(place)}` : null);
+/** Letters and figures only: the portals write "Dr. Francisco Soca" and "Gerona (Km 110)", and a title writes them otherwise. */
+const words = (value: string): string => flatten(value).replace(/[^a-z0-9]+/g, " ").trim();
+const slug = (value: string): string => words(value).replace(/ /g, "-");
+export const zoneKey = (department: string, place: string): string | null => (words(place) ? `${slug(department)}/${slug(place)}` : null);
 
 /** Adverts on one exact point from which it marks a neighbourhood or a development, not a plot. */
 export const SHARED_POINT = 4;
@@ -57,11 +59,11 @@ export function markTitlePlaces(rows: LandRow[]): void {
   const names = new Map<string, Map<string, { label: string; parents: Set<string> }>>();
   for (const row of rows) {
     if (!row.place) continue;
-    const department = names.get(row.department) ?? new Map<string, { label: string; parents: Set<string> }>(), name = flatten(row.place);
+    const department = names.get(row.department) ?? new Map<string, { label: string; parents: Set<string> }>(), name = words(row.place);
     names.set(row.department, department);
-    if (name.length < 6 || GENERIC.has(name) || name === flatten(row.department)) continue;
+    if (name.length < 6 || GENERIC.has(name) || name === words(row.department)) continue;
     const known = department.get(name) ?? { label: row.place, parents: new Set<string>() };
-    if (row.within) known.parents.add(flatten(row.within));
+    if (row.within) known.parents.add(words(row.within));
     department.set(name, known);
   }
   const patterns = new Map([...names].filter(([, places]) => places.size).map(([department, places]) =>
@@ -69,7 +71,7 @@ export function markTitlePlaces(rows: LandRow[]): void {
   for (const row of rows) {
     const pattern = patterns.get(row.department);
     if (!pattern || !row.place) continue;
-    const place = flatten(row.place), within = flatten(row.within), title = flatten(row.title);
+    const place = words(row.place), within = words(row.within), title = words(row.title);
     const named = [...title.matchAll(pattern)];
     const near = (name: string) => {
       const { parents } = names.get(row.department)!.get(name)!;

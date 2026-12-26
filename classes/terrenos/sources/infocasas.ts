@@ -3,12 +3,16 @@ import { rentalDescription, rentalImages } from "../../rentals/details";
 import { fetchText } from "../../rentals/net";
 import { canonicalDepartment, DEPARTMENTS, flatten, parseCurrency } from "../../rentals/normalize";
 import { readInfoCasasSalePage, type InfoCasasSalePage, type InfoCasasSaleRow } from "../../propertyopportunities/sales";
-import type { LandHarvest, LandPortalFacts, LandReading, LandSeaBand, LandStream } from "../types";
+import type { LandPart, LandPortalFacts, LandReading, LandReadOptions, LandSeaBand } from "../types";
 
 const ORIGIN = "https://www.infocasas.com.uy";
 const USER_AGENT = "CambioUruguayBot/1.0 (+https://cambio-uruguay.com; land price index; contact via site)";
 export const INFOCASAS_LAND_SECTIONS = ["terrenos", "chacras-o-campos"] as const;
 type Section = (typeof INFOCASAS_LAND_SECTIONS)[number];
+
+const infoCasasStream = (section: Section, department: string): string => `${section}/${flatten(department).replace(/\s+/g, "-")}`;
+const STREAMS = new Map(INFOCASAS_LAND_SECTIONS.flatMap(section => DEPARTMENTS.map(department => [infoCasasStream(section, department), { section, department }] as const)));
+export const INFOCASAS_LAND_STREAMS: readonly string[] = [...STREAMS.keys()];
 
 /** The land form's own fields, on top of the ones a home shares. */
 export interface InfoCasasLandRow extends InfoCasasSaleRow {
@@ -78,7 +82,7 @@ export function readInfoCasasLand(row: InfoCasasLandRow, section: Section, readA
     heightM: within(number(row.allowedHeight), 6, 120),
   };
   return {
-    id: `infocasas:${id}`, source: "infocasas", url: url.href, title, description,
+    id: `infocasas:${id}`, source: "infocasas", stream: infoCasasStream(section, department), url: url.href, title, description,
     rural: type !== "terreno" || section === "chacras-o-campos", amount, currency,
     // `m2` repeats the land, except when something else is built: then it can be the house.
     declared: positive(row.m2Terrain) ?? (built !== null && built !== positive(row.m2) ? null : positive(row.m2)),
@@ -102,53 +106,50 @@ export function infoCasasLandUrl(section: Section, department: string, page: num
   return `${ORIGIN}/venta/${section}/${flatten(department).replace(/\s+/g, "-")}${page > 1 ? `/pagina${page}` : ""}?order=3`;
 }
 
-export interface LandHarvestOptions {
-  mode: "full" | "light";
-  maxDurationMs?: number;
-  now?: () => Date;
-  fetchPage?: (url: string) => Promise<string | null>;
-  onProgress?: (pages: number, listings: number) => void;
-}
-
-/** Departments whose first pages a light read looks at: 96 % of the land adverts on 2026-12-26. */
-const LIGHT_PAGES: ReadonlyArray<[Section, string, number]> = [
-  ["terrenos", "Maldonado", 4], ["terrenos", "Montevideo", 2], ["terrenos", "Canelones", 2], ["terrenos", "Rocha", 1], ["terrenos", "Colonia", 1],
-  ["chacras-o-campos", "Maldonado", 2], ["chacras-o-campos", "Canelones", 1],
-];
+/** First pages where the new adverts appear: these lists have 96 % of the land adverts (2026-12-26). */
+const NEWEST: Readonly<Record<string, number>> = {
+  "terrenos/maldonado": 4, "terrenos/montevideo": 2, "terrenos/canelones": 2, "terrenos/rocha": 1, "terrenos/colonia": 1,
+  "chacras-o-campos/maldonado": 2, "chacras-o-campos/canelones": 1,
+};
+/** Pages in a row that nobody answers: it is the portal that is down, not the pages. */
+const DOWN = 6;
 
 /**
- * Every land advert of the portal, department by department and newest first. The national list is not
+ * The land adverts of the portal, department by department and newest first. The national list is not
  * used: a name the portal does not know answers with the whole country, so each page has to prove
  * it is the department's. A page is asked twice before it counts as failed.
+ *
+ * All of them are ~530 pages, and a page takes about 8 seconds from the server (propertyyield/
+ * seasonalSource.ts): an hour and a half, so what does not fit in the time is the next run's.
  */
-export async function harvestInfoCasasLand(options: LandHarvestOptions): Promise<LandHarvest> {
+export async function* readInfoCasasLands(options: LandReadOptions): AsyncGenerator<LandPart> {
   const now = options.now || (() => new Date()), started = now().getTime();
-  const limit = options.maxDurationMs ?? 40 * 60_000;
+  const limit = options.maxDurationMs ?? 120 * 60_000;
   const fetchPage = options.fetchPage || ((url: string) => fetchText(url, { timeoutMs: 40_000, retries: 0, headers: { "user-agent": USER_AGENT } }));
-  const listings = new Map<string, LandReading>(), withdrawn = new Set<string>(), streams: LandStream[] = [];
-  let pagesRequested = 0, failedPages = 0, outOfTime = false, inARow = 0;
-  const read = async (section: Section, department: string, page: number): Promise<InfoCasasSalePage | null> => {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      if (now().getTime() - started >= limit) { outOfTime = true; return null; }
-      pagesRequested++;
-      const html = await fetchPage(infoCasasLandUrl(section, department, page)).catch(() => null);
-      const parsed = html ? readInfoCasasSalePage(html) : null;
-      const own = parsed?.rows.every(row => canonicalDepartment(String(row.locations?.state?.[0]?.name || "")) === department);
-      if (parsed && own && (parsed.currentPage === page || parsed.total === 0)) { inARow = 0; return parsed; }
-    }
-    failedPages++; inARow++;
-    return null;
-  };
-  const plan: Array<[Section, string, number]> = options.mode === "light" ? [...LIGHT_PAGES]
-    : INFOCASAS_LAND_SECTIONS.flatMap(section => DEPARTMENTS.map(department => [section, department, Infinity] as [Section, string, number]));
-  for (const [section, department, pages] of plan) {
-    const ids = new Set<string>();
-    let total = 0, last = 1, failed = false;
-    for (let page = 1; page <= Math.min(last, pages); page++) {
-      // Six pages in a row that nobody answers is the portal down, not six bad pages.
-      if (outOfTime || inARow >= 6) { failed = true; break; }
-      const parsed = await read(section, department, page);
-      if (!parsed) { failed = true; continue; }
+  const plan: Array<[string, number]> = [
+    ...(options.newest ? Object.entries(NEWEST).filter(([stream]) => !options.whole.includes(stream)) : []),
+    ...options.whole.map((stream): [string, number] => [stream, Infinity]),
+  ];
+  let inARow = 0;
+  for (const [stream, upTo] of plan) {
+    const { section, department } = STREAMS.get(stream)!, listings = new Map<string, LandReading>(), withdrawn = new Set<string>(), ids = new Set<string>();
+    let total = 0, last = 1, pages = 0, failed = 0, cut = "";
+    const read = async (page: number): Promise<InfoCasasSalePage | null> => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        pages++;
+        const html = await fetchPage(infoCasasLandUrl(section, department, page)).catch(() => null);
+        const parsed = html ? readInfoCasasSalePage(html) : null;
+        const own = parsed?.rows.every(row => canonicalDepartment(String(row.locations?.state?.[0]?.name || "")) === department);
+        if (parsed && own && (parsed.currentPage === page || parsed.total === 0)) return parsed;
+      }
+      return null;
+    };
+    for (let page = 1; page <= Math.min(last, upTo); page++) {
+      cut = now().getTime() - started >= limit ? "sin tiempo" : inARow >= DOWN ? "el portal dejó de contestar" : "";
+      if (cut) break;
+      const parsed = await read(page);
+      if (!parsed) { failed++; inARow++; continue; }
+      inARow = 0;
       total = Math.max(total, parsed.total); last = Math.max(last, parsed.lastPage);
       const readAt = now().toISOString();
       for (const row of parsed.rows) {
@@ -157,15 +158,14 @@ export async function harvestInfoCasasLand(options: LandHarvestOptions): Promise
         if (listing === "withdrawn") withdrawn.add(`infocasas:${String(row.id)}`);
         else if (listing) listings.set(listing.id, listing);
       }
-      options.onProgress?.(pagesRequested, listings.size);
     }
-    // The list moves while it is read: adverts enter and leave between the first page and the last.
-    streams.push({ id: `${section}/${flatten(department).replace(/\s+/g, "-")}`, total, read: ids.size, complete: !failed && pages === Infinity && ids.size >= total * 0.97 - 2 });
+    withdrawn.forEach(id => listings.delete(id));
+    if (pages) yield {
+      source: "infocasas", stream, readAt: now().toISOString(), listings: [...listings.values()], withdrawn: [...withdrawn], total, seen: ids.size,
+      // The list moves while it is read: adverts enter and leave between the first page and the last.
+      whole: upTo === Infinity && !cut && !failed && ids.size >= total * 0.97 - 2, pages, failed, pending: 0,
+      note: cut || (failed ? `${failed} páginas sin respuesta` : ""),
+    };
+    if (cut) return;
   }
-  withdrawn.forEach(id => listings.delete(id));
-  return {
-    source: "infocasas", mode: options.mode, readAt: now().toISOString(), listings: [...listings.values()], withdrawn: [...withdrawn], streams,
-    complete: options.mode === "full" && streams.every(stream => stream.complete), pagesRequested, failedPages,
-    note: outOfTime ? "sin tiempo" : inARow >= 6 ? "el portal dejó de contestar" : failedPages ? `${failedPages} páginas sin respuesta` : "",
-  };
 }

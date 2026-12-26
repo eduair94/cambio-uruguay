@@ -8,7 +8,9 @@ import { buildYieldModel, type YieldModel } from "../propertyyield/estimate";
 import { loadSeasonalListings } from "../propertyyield/store";
 import type { LandCatalog, LandCatalogMeta } from "./catalog";
 import type { LandStored } from "./project";
-import type { LandHarvest, LandReading, LandSoil, LandSource } from "./types";
+import { CASASWEB_LAND_STREAMS } from "./sources/casasweb";
+import { INFOCASAS_LAND_STREAMS } from "./sources/infocasas";
+import type { LandPart, LandReading, LandSoil, LandSource } from "./types";
 
 /** PRIVATE: every advert as its portal published it, with its prices. No API reads it. */
 export const LAND_LISTINGS = "landlistings";
@@ -18,7 +20,10 @@ export const LAND_SOILS = "landsoils";
 export const LAND_CATALOG = "landcatalog";
 export const LAND_METAS = "landmetas";
 
-/** Complete reads in a row an advert has to be missing from before it counts as gone. */
+/** Every list of each portal. Together, all its land for sale. */
+export const LAND_STREAMS: Readonly<Record<LandSource, readonly string[]>> = { infocasas: INFOCASAS_LAND_STREAMS, casasweb: CASASWEB_LAND_STREAMS };
+
+/** Whole reads of its list in a row an advert has to be missing from before it counts as gone. */
 const MISSES = 2;
 const KEEP_DAYS = 400;
 /** A withdrawn advert that comes back within these days keeps its first day and its prices. */
@@ -36,19 +41,30 @@ export interface LandDoc extends LandStored {
 
 export interface LandSourceState {
   key: LandSource;
-  readAt: string;
-  /** Last read of the whole list. */
-  fullAt: string | null;
-  observed: number;
-  complete: boolean;
-  note: string;
+  /** First time the portal was asked: one that never gives a whole list ages from here. */
+  since: string;
+  /** Last time each list was read to its end. */
+  streams: Record<string, string>;
+}
+
+/** The oldest whole read among the lists of a portal: how old its picture of the market can be. */
+export function sourceReadAt(state: LandSourceState): string {
+  return LAND_STREAMS[state.key].map(stream => state.streams[stream] ?? state.since).sort()[0]!;
+}
+/** The lists nobody read whole in the last hours; the ones never read first, then the oldest. */
+export function dueStreams(state: LandSourceState, now: number, hours: number): string[] {
+  const at = (stream: string) => state.streams[stream] ?? "";
+  return LAND_STREAMS[state.key].filter(stream => !(now - Date.parse(at(stream)) < hours * 3_600_000)).sort((a, b) => at(a).localeCompare(at(b)));
 }
 
 const hashOf = (value: unknown): string => createHash("sha1").update(JSON.stringify(value)).digest("base64").slice(0, 16);
 
-/** What the advert says, without the clock: an advert read again and unchanged is not written again. */
-function readingHash({ lastSeen, detailReadAt, advertiser, ...rest }: LandReading): string {
-  return hashOf([rest, Boolean(detailReadAt), advertiser.sellerType, advertiser.agency?.key ?? null, advertiser.ownerDirect?.declared ?? null,
+/**
+ * What the advert says, without the day it was seen: unchanged, it is not written again. The day its own
+ * page was read does count, or it would be asked again on every run.
+ */
+function readingHash({ lastSeen, advertiser, ...rest }: LandReading): string {
+  return hashOf([rest, advertiser.sellerType, advertiser.agency?.key ?? null, advertiser.ownerDirect?.declared ?? null,
     advertiser.publicContact?.channels.map(channel => channel.value) ?? null]);
 }
 
@@ -69,54 +85,55 @@ export interface LandMerge {
   same: string[];
   missed: string[];
   retired: string[];
+  /** The list was read to its end and brought about as many adverts as it has. */
+  whole: boolean;
 }
 
-/** Applies one harvest to what is stored. Pure, so a dry run decides exactly what a real one would. */
-export function mergeHarvest(stored: ReadonlyMap<string, LandDoc>, harvest: LandHarvest): LandMerge {
+/** Days after which an advert its list does not show is no evidence of how long that list is. */
+const EXPECTED_DAYS = 10;
+
+/** A list read "to its end" with nothing in it, or half of what is stored, says more about the portal than about the market. */
+function believable(stored: ReadonlyMap<string, LandDoc>, part: LandPart): boolean {
+  const since = new Date(Date.parse(part.readAt) - EXPECTED_DAYS * DAY).toISOString();
+  let expected = 0;
+  for (const doc of stored.values()) if (doc.source === part.source && doc.listing.stream === part.stream && !doc.retiredAt && doc.lastSeen >= since) expected++;
+  return part.seen === 0 ? expected === 0 : expected < 10 || part.seen >= expected * 0.5;
+}
+
+/** Applies what one list says to what is stored. Pure, so a dry run decides exactly what a real one would. */
+export function mergePart(stored: ReadonlyMap<string, LandDoc>, part: LandPart): LandMerge {
   const docs = new Map(stored), changed: LandDoc[] = [], same: string[] = [], missed: string[] = [], retired: string[] = [];
-  const day = harvest.readAt.slice(0, 10), seen = new Set<string>();
-  for (const listing of harvest.listings) {
+  const day = part.readAt.slice(0, 10), seen = new Set(part.withdrawn), whole = part.whole && believable(stored, part);
+  for (const listing of part.listings) {
     seen.add(listing.id);
     const before = stored.get(listing.id), hash = readingHash(listing), last = before?.prices.at(-1);
     const prices = last && last.amount === listing.amount && last.currency === listing.currency ? before!.prices
       : [...(before?.prices ?? []), { day, amount: listing.amount, currency: listing.currency }].slice(-40);
     const doc: LandDoc = {
-      id: listing.id, source: listing.source, listing: { ...listing, lastSeen: harvest.readAt }, firstSeen: before?.firstSeen ?? harvest.readAt,
-      lastSeen: harvest.readAt, prices, missed: 0, retiredAt: null, hash,
+      id: listing.id, source: listing.source, listing: { ...listing, lastSeen: part.readAt }, firstSeen: before?.firstSeen ?? part.readAt,
+      lastSeen: part.readAt, prices, missed: 0, retiredAt: null, hash,
     };
     docs.set(doc.id, doc);
     if (before && before.hash === hash && !before.missed && !before.retiredAt) same.push(doc.id); else changed.push(doc);
   }
-  for (const id of harvest.withdrawn) {
+  for (const id of part.withdrawn) {
     const doc = stored.get(id);
-    if (doc && !doc.retiredAt) { docs.set(id, { ...doc, retiredAt: harvest.readAt }); retired.push(id); }
+    if (doc && !doc.retiredAt) { docs.set(id, { ...doc, retiredAt: part.readAt }); retired.push(id); }
   }
-  if (harvest.complete) {
+  if (whole) {
     for (const doc of stored.values()) {
-      if (doc.source !== harvest.source || doc.retiredAt || seen.has(doc.id) || harvest.withdrawn.includes(doc.id)) continue;
+      if (doc.source !== part.source || doc.listing.stream !== part.stream || doc.retiredAt || seen.has(doc.id)) continue;
       const count = doc.missed + 1;
-      docs.set(doc.id, { ...doc, missed: count, retiredAt: count >= MISSES ? harvest.readAt : null });
+      docs.set(doc.id, { ...doc, missed: count, retiredAt: count >= MISSES ? part.readAt : null });
       (count >= MISSES ? retired : missed).push(doc.id);
     }
   }
-  return { docs, changed, same, missed, retired };
+  return { docs, changed, same, missed, retired, whole };
 }
 
-/** A read that brought far less than the last one says nothing about the market: it is not stored. */
-export function harvestRefusal(harvest: LandHarvest, previous: LandSourceState | null): string | null {
-  if (!harvest.listings.length) return `${harvest.source}: no se leyó ningún aviso`;
-  if (harvest.mode === "full" && previous && previous.observed > 100 && harvest.listings.length < previous.observed * 0.5) return `${harvest.source}: ${harvest.listings.length} avisos contra ${previous.observed} de la lectura anterior`;
-  if (harvest.failedPages >= 3 && harvest.failedPages > harvest.pagesRequested * 0.3) return `${harvest.source}: ${harvest.failedPages} de ${harvest.pagesRequested} páginas sin respuesta`;
-  return null;
-}
-
-export function sourceState(harvest: LandHarvest, previous: LandSourceState | null, observed: number): LandSourceState {
-  const whole = harvest.mode === "full" && harvest.failedPages <= harvest.pagesRequested * 0.05 && harvest.note !== "sin tiempo";
-  return {
-    key: harvest.source, readAt: harvest.readAt, fullAt: whole ? harvest.readAt : previous?.fullAt ?? null,
-    observed: harvest.mode === "full" ? harvest.listings.length : previous?.observed ?? observed,
-    complete: harvest.mode === "full" ? harvest.complete : previous?.complete ?? false, note: harvest.note,
-  };
+/** Counts a list as read only when it was whole and nothing in it waits to be read. */
+export function recordPart(state: LandSourceState, part: LandPart, whole: boolean): LandSourceState {
+  return whole && !part.pending ? { ...state, streams: { ...state.streams, [part.stream]: part.readAt } } : state;
 }
 
 const collection = (name: string) => appConnection().collection(name);
@@ -128,17 +145,23 @@ export async function loadLandDocs(): Promise<Map<string, LandDoc>> {
   return new Map(rows.map(doc => [doc.id, { ...doc, listing: seenAgain(doc.listing, doc.lastSeen) }]));
 }
 
-export async function saveLandMerge(merge: LandMerge, readAt: string): Promise<void> {
+/** Once per run, before the first list is stored. */
+export async function prepareLandStore(now: string): Promise<void> {
   const listings = collection(LAND_LISTINGS);
   await listings.createIndex({ id: 1 }, { unique: true });
   await listings.createIndex({ lastSeen: 1 });
+  await collection(LAND_METAS).createIndex({ key: 1 }, { unique: true });
+  await listings.deleteMany({ lastSeen: { $lt: new Date(Date.parse(now) - KEEP_DAYS * DAY).toISOString() } });
+}
+
+export async function saveLandMerge(merge: LandMerge, readAt: string): Promise<void> {
+  const listings = collection(LAND_LISTINGS);
   for (const part of chunks(merge.changed, 300)) {
     await listings.bulkWrite(part.map(doc => ({ replaceOne: { filter: { id: doc.id }, replacement: doc, upsert: true } })), { ordered: false });
   }
   for (const part of chunks(merge.same, 2_000)) await listings.updateMany({ id: { $in: part } }, { $set: { lastSeen: readAt } });
   if (merge.missed.length) await listings.updateMany({ id: { $in: merge.missed } }, { $inc: { missed: 1 } });
   if (merge.retired.length) await listings.updateMany({ id: { $in: merge.retired } }, { $set: { retiredAt: readAt } });
-  await listings.deleteMany({ lastSeen: { $lt: new Date(Date.parse(readAt) - KEEP_DAYS * DAY).toISOString() } });
 }
 
 export async function loadLandStates(): Promise<Map<LandSource, LandSourceState>> {
@@ -146,7 +169,6 @@ export async function loadLandStates(): Promise<Map<LandSource, LandSourceState>
   return new Map((doc?.sources ?? []).map(state => [state.key, state]));
 }
 export async function saveLandStates(states: ReadonlyMap<LandSource, LandSourceState>): Promise<void> {
-  await collection(LAND_METAS).createIndex({ key: 1 }, { unique: true });
   await collection(LAND_METAS).replaceOne({ key: "sources" }, { key: "sources", sources: [...states.values()] }, { upsert: true });
 }
 
@@ -170,11 +192,11 @@ export async function loadHomeMarket(now: string, usdUyu: number): Promise<Yield
   return buildYieldModel({ rentals: rentalOpportunityListings(rentals.rows), seasonal, sales, now, usdUyu });
 }
 
-/** `sourceReadAt`: the older of the two portals' last reads, which is what the freshness watch looks at. */
-export type PublicLandMeta = LandCatalogMeta & { sources: LandSourceState[]; sourceReadAt: string };
+/** `sourceReadAt`: the older of the portals' last whole reads, which is what the freshness watch looks at. */
+export type PublicLandMeta = LandCatalogMeta & { sources: Array<{ source: LandSource; readAt: string }>; sourceReadAt: string };
 export const publicMeta = (meta: LandCatalogMeta, states: ReadonlyMap<LandSource, LandSourceState>): PublicLandMeta => {
-  const sources = [...states.values()];
-  return { ...meta, sources, sourceReadAt: sources.map(state => state.readAt).sort()[0] ?? meta.generatedAt };
+  const sources = [...states.values()].map(state => ({ source: state.key, readAt: sourceReadAt(state) }));
+  return { ...meta, sources, sourceReadAt: sources.map(({ readAt }) => readAt).sort()[0] ?? meta.generatedAt };
 };
 
 export function catalogRefusal(next: LandCatalogMeta, previous: Pick<LandCatalogMeta, "total" | "generatedAt"> | null): string | null {
@@ -182,6 +204,10 @@ export function catalogRefusal(next: LandCatalogMeta, previous: Pick<LandCatalog
   if (previous && previous.total > 200 && next.total < previous.total * 0.5) return `El directorio cayó de ${previous.total} a ${next.total} avisos`;
   return previous && previous.generatedAt > next.generatedAt ? "Ya hay un directorio más nuevo" : null;
 }
+
+/** The site drops an agency or an owner's declaration nobody confirmed in 30 days: an unchanged row renews it before. */
+const EVIDENCE_DAYS = 10;
+const evidenceStamp = (observedAt: string | undefined): number | null => (observedAt ? Math.floor(Date.parse(observedAt) / (EVIDENCE_DAYS * DAY)) : null);
 
 /** Writes only what changed since the last publication; returns how much that was. */
 export async function publishLandCatalog(catalog: LandCatalog, states: ReadonlyMap<LandSource, LandSourceState>): Promise<{ written: number; moved: number; removed: number }> {
@@ -197,8 +223,8 @@ export async function publishLandCatalog(catalog: LandCatalog, states: ReadonlyM
   const stored = new Map((await rows.find({}, { projection: { _id: 0, key: 1, hash: 1 }, maxTimeMS: 30_000 }).toArray()).map(row => [row.key as string, row.hash as string]));
   const changed: Array<Record<string, unknown> & { key: string }> = [], moved = new Map<string, string[]>();
   for (const row of catalog.rows) {
-    const { lastSeen, ownerDirect, agency, publicContact, ...content } = row;
-    const hash = hashOf([content, ownerDirect?.declared ?? null, agency?.key ?? null, publicContact?.channels.map(channel => channel.value) ?? null]);
+    const { lastSeen, ownerDirect, agency, ...content } = row;
+    const hash = hashOf([content, ownerDirect?.declared ?? null, evidenceStamp(ownerDirect?.observedAt), agency?.key ?? null, evidenceStamp(agency?.observedAt)]);
     if (stored.get(row.key) === hash) moved.set(lastSeen, [...(moved.get(lastSeen) ?? []), row.key]);
     else changed.push({ ...row, hash });
     stored.delete(row.key);
