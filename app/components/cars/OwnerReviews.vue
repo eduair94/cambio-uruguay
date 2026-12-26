@@ -46,7 +46,7 @@
         </div>
       </dl>
       <CollapsibleSection v-if="report.threads.length" title="De dónde salen">
-        <p v-if="countries" class="car-reviews__text mb-2">
+        <p v-if="countries" class="car-reviews__text">
           <span>Foros de</span>&nbsp;<span>{{ countries }}</span>
         </p>
         <ul class="car-reviews__threads cu-list-reset">
@@ -171,6 +171,7 @@ const sides = computed(() =>
 }
 .car-reviews__threads {
   display: grid;
+  margin-block-start: 8px;
   gap: 8px;
 }
 .car-reviews__sub {
