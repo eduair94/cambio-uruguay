@@ -129,6 +129,7 @@ export function useAds() {
     if (ownBrowser.value) return
     awaitingGesture.value = adsWaitForGesture({
       referrer: document.referrer,
+      host: location.host,
       language: navigator.language,
       touchPoints: navigator.maxTouchPoints,
     })
