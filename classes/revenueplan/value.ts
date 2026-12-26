@@ -230,6 +230,8 @@ export const DIRECTORIO_PATHS = new Set([
   "/armar-pc-uruguay",
   "/componentes-pc-uruguay",
   "/analisis-computadoras-uruguay",
+  // Los avisos que dejaron de ofrecerse (2026-12-25): la misma grilla, de todos los directorios.
+  "/avisos-vendidos-uruguay",
   // Cortadoras de césped y tractores (2026-12-04): directorio de avisos relevado por un job, como
   // computadoras.
   "/cortadoras-de-cesped-uruguay",

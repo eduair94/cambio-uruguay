@@ -213,6 +213,7 @@ export const CLARITY_RESTART_CAPPED_ROUTES: readonly string[] = Object.freeze([
   '/equipar-casa-uruguay/productos',
   '/celulares-uruguay',
   '/venta-viviendas-uruguay',
+  '/avisos-vendidos-uruguay',
 ])
 /** Query-only navigations recorded on a capped directory before the recording stops. */
 export const CLARITY_MAX_QUERY_RESTARTS = 3

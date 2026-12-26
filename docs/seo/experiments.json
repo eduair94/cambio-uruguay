@@ -5947,6 +5947,14 @@
         "autos usados salto"
       ],
       "hypothesis": "Los tres departamentos con busquedas medidas de autos usados tienen pagina propia con sus avisos y las marcas que se ofrecen. Presupuesto, modelo y requisitos ya tenian la suya."
+    },
+    {
+      "id": "avisos-vendidos-y-retirados",
+      "shippedOn": "2026-12-25",
+      "routes": [
+        "/avisos-vendidos-uruguay"
+      ],
+      "hypothesis": "Pagina nueva pedida por el dueno: los avisos de todos los directorios que se vendieron, se reservaron o dejaron de publicarse en 60 dias, con lo que pedian. Es primero un servicio para quien viene de un directorio (se enlaza desde los ocho); se espera poca demanda de busqueda y alguna entrada por «avisos vendidos» y «a cuanto se vendio», donde en Uruguay no hay ninguna pagina que lo muestre."
     }
   ]
 }

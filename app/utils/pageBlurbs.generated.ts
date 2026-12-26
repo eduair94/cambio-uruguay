@@ -65,6 +65,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Avisos de Mercado Libre, Facebook Marketplace, Clasiautos y automotoras en un buscador: precio en dólares, kilómetros, versión y comparación con iguales.',
   '/avanzado':
     'Filtrá las casas de cambio y las monedas, mirá el mapa de sucursales y encontrá la mejor cotización del dólar de Uruguay en tiempo real.',
+  '/avisos-vendidos-uruguay':
+    'Qué se vendió, se alquiló o se retiró en Uruguay en los últimos 60 días y cuánto pedía: autos, computadoras, alquileres, viviendas y motos.',
   '/ayuda-si-te-quedas-sin-techo-uruguay':
     'Teléfonos gratis para conseguir dónde dormir esta noche en Uruguay, comida, trámites sin costo y con quién hablar. Leídos en las páginas oficiales.',
   '/banco-o-casa-de-cambio-uruguay':

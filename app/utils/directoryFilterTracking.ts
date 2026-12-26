@@ -19,6 +19,7 @@ export type FilterDirectory =
   | 'componentes'
   | 'apps'
   | 'juegos'
+  | 'cerrados'
 
 /**
  * Lo que no es un filtro: paginación, orden y vista. Además el punto de referencia de alquileres

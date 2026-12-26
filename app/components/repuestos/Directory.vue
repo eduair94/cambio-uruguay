@@ -10,9 +10,12 @@
     <slot name="header" />
     <!-- De dónde salen los avisos y cuántos trajo cada fuente, en un popup: «Cómo leer estos datos»
          queda debajo de una lista que crece al bajar. -->
-    <DirectoryCoverageLink anchor="como-leer" class="mt-2" @open="coverageOpen = true">
-      Fuentes y cobertura
-    </DirectoryCoverageLink>
+    <div class="d-flex flex-wrap gc-4 mt-2">
+      <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
+        Fuentes y cobertura
+      </DirectoryCoverageLink>
+      <DirectoryClosedLink rubro="repuestos" />
+    </div>
     <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
     <DirectorySavedButton
       :count="review.savedCount.value"

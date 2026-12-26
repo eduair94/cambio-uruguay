@@ -218,6 +218,8 @@ const NOINDEXED = [
   // Las preguntas de compra: se indexan con avisos suficientes; la portada, cuando ya hay alguna.
   'autos-usados-uruguay/preguntas/[slug].vue',
   'autos-usados-uruguay/preguntas/index.vue',
+  // Los avisos vendidos y retirados: la URL limpia se indexa; filtros y páginas, no.
+  'avisos-vendidos-uruguay.vue',
   // Las dos páginas de movilidad eléctrica llevan su directorio de avisos ADENTRO (2026-09-22):
   // la URL limpia se indexa y cada combinación de filtros se sale, igual que equipar y autos. Desde
   // el 4/11/2026 bicicletas tiene, como monopatines, una página por modelo (se indexa con dos

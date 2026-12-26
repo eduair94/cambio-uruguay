@@ -23,12 +23,12 @@
       <!-- Alquileres, oportunidades, zonas y comprar o alquilar están en la barra "En esta sección". -->
       <!-- De dónde salen los avisos, en un popup: la sección queda debajo de una lista que crece
            al bajar, y el salto hasta ahí no llegaba. -->
-      <DirectoryCoverageLink
-        class="sales-directory__coverage-link"
-        anchor="sales-coverage"
-        @open="coverageOpen = true"
-        >{{ t('coverage') }}</DirectoryCoverageLink
-      >
+      <div class="sales-directory__head-links">
+        <DirectoryCoverageLink anchor="sales-coverage" @open="coverageOpen = true">{{
+          t('coverage')
+        }}</DirectoryCoverageLink>
+        <DirectoryClosedLink rubro="viviendas" />
+      </div>
     </header>
     <div class="sales-directory__workspace cu-listing">
       <aside class="sales-directory__sidebar" :aria-label="t('filters')">
@@ -925,7 +925,10 @@ if (props.landing) {
   line-height: 1.65;
   color: rgba(var(--v-theme-on-surface), 0.75);
 }
-.sales-directory__coverage-link {
+.sales-directory__head-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
   margin-top: 8px;
 }
 .sales-directory a {
@@ -1082,7 +1085,7 @@ if (props.landing) {
     margin-top: 6px;
     line-height: 1.45;
   }
-  .sales-directory__coverage-link {
+  .sales-directory__head-links {
     margin-top: 4px;
   }
   .sales-directory__workspace {

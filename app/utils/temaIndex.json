@@ -368,6 +368,10 @@
           "label": "Qué bajó y qué subió de precio"
         },
         {
+          "to": "/avisos-vendidos-uruguay",
+          "label": "Avisos vendidos y retirados"
+        },
+        {
           "to": "/historico",
           "label": "Histórico del dólar"
         },
