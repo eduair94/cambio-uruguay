@@ -17,6 +17,8 @@
       </KeyNote>
     </template>
 
+    <OwnVideoHook page="/carne-de-salud-uruguay" class="mb-6" />
+
     <RelatedInline class="cu-gap-below" />
 
     <PageSection

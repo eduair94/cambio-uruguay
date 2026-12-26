@@ -26,6 +26,8 @@
             </p>
           </header>
 
+          <OwnVideoHook page="/trabajo-para-menores-de-edad-uruguay" class="mb-6" />
+
           <RelatedInline class="mb-6" />
 
           <VDivider class="mb-6" />

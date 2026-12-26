@@ -6,6 +6,7 @@
     :seo-title="seoTitle"
     :seo-description="seoDescription"
   >
+    <div class="mb-2"><OwnVideoLink page="/herramientas/conversor-unidad-indexada" /></div>
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <div class="ui-today cu-keep-together mb-5" data-testid="ui-today">
         <div class="text-overline text-grey">Valor de la UI hoy</div>
