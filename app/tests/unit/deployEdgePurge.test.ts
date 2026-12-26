@@ -60,6 +60,15 @@ describe('purga de la caché de borde en deploy.sh', () => {
     expect(calls.map(call => call.trim())).toEqual(Array(2).fill('purge_edge_cache || true'))
   })
 
+  // `scripts/publish-content.mjs` la deja; sacarla sin un 200 dejaría el borde viejo hasta un día.
+  it('saca la marca de purga pendiente sólo cuando Cloudflare contestó 200', () => {
+    const marks = source.match(/^.*rm .*purga-pendiente.*$/gm) ?? []
+    expect(marks).toHaveLength(1)
+    expect(source).toMatch(
+      /if \[ "\$code" = "200" \]; then\n(?:\s*#.*\n)*\s*rm -f .*purga-pendiente"/
+    )
+  })
+
   it('no imprime el token', () => {
     expect(source).not.toMatch(/^\s*set -x/m)
     const tokenLines = source.split('\n').filter(l => /\$\{?token\b/.test(l))

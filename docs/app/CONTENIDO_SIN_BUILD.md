@@ -33,10 +33,10 @@ Cuando la página es texto de punta a punta y necesita su propia URL: `app/conte
 </template>
 
 <script setup lang="ts">
-import source from '~/contenido/paginas/<slug>.json'
-import { jsonPageFile } from '~/utils/jsonPage'
+import source from "~/contenido/paginas/<slug>.json";
+import { jsonPageFile } from "~/utils/jsonPage";
 
-const page = jsonPageFile(source)
+const page = jsonPageFile(source);
 </script>
 ```
 
@@ -46,17 +46,17 @@ buscador o datos en vivo, es una página con `<ContentPage>`.
 
 ### Los bloques
 
-| `type`       | Dibuja                      | Campos                                                    |
-| ------------ | --------------------------- | --------------------------------------------------------- |
-| `text`       | Uno o más párrafos          | `text` (párrafos separados por una línea en blanco)       |
-| `list`       | Lista                       | `items`                                                   |
-| `steps`      | `StepList`                  | `steps: [{ title?, text }]`, `headings: false`            |
-| `table`      | `FactTable`                 | `headers: [{ title, align?, prose? }]`, `rows`, `caption` |
-| `note`       | `KeyNote`                   | `tone`, `text`, `label?`, `title?`, `icon?`               |
-| `stats`      | `StatRow`                   | `stats: [{ label, value, note? }]`                        |
-| `norm`       | `NormCard`                  | `headline`, `quote`, `article`, `url`, `detail?`          |
-| `calculator` | Calculadora de un aumento   | `rows`                                                    |
-| `component`  | Un componente del sitio     | `name`, de `BLOCK_COMPONENTS`                             |
+| `type`       | Dibuja                    | Campos                                                    |
+| ------------ | ------------------------- | --------------------------------------------------------- |
+| `text`       | Uno o más párrafos        | `text` (párrafos separados por una línea en blanco)       |
+| `list`       | Lista                     | `items`                                                   |
+| `steps`      | `StepList`                | `steps: [{ title?, text }]`, `headings: false`            |
+| `table`      | `FactTable`               | `headers: [{ title, align?, prose? }]`, `rows`, `caption` |
+| `note`       | `KeyNote`                 | `tone`, `text`, `label?`, `title?`, `icon?`               |
+| `stats`      | `StatRow`                 | `stats: [{ label, value, note? }]`                        |
+| `norm`       | `NormCard`                | `headline`, `quote`, `article`, `url`, `detail?`          |
+| `calculator` | Calculadora de un aumento | `rows`                                                    |
+| `component`  | Un componente del sitio   | `name`, de `BLOCK_COMPONENTS`                             |
 
 Son los mismos de `/actualidad`. `component` es una lista cerrada en `utils/contentBlocks.ts`; sumar uno
 es código: el nombre ahí y su rama en `components/ContentBlock.vue`.
@@ -92,13 +92,14 @@ página y las listas de guías preguntan a `/api/content/…` si hay algo más n
 4. `server/utils/liveContent.ts` mira el archivo cada 5 s. El archivo dice sobre qué build se publicó
    (`base`): el build siguiente ya trae ese texto y lo ignora.
 
-| Falla                                        | Resultado                                                       |
-| -------------------------------------------- | --------------------------------------------------------------- |
-| No hay archivo                               | Lo compilado: es el estado normal                               |
-| El archivo está roto o incompleto            | Se sigue sirviendo lo anterior, con un aviso en el log          |
-| El contenido no pasa la validación           | No se escribe, el deploy queda en rojo, el sitio sigue igual    |
-| El texto de un componente o una página común | No está en la lista: compila                                    |
-| Un archivo de la lista lo importa otra cosa  | `contentPaths.test.ts` falla: ese texto quedaría viejo sin aviso |
+| Falla                                        | Resultado                                                          |
+| -------------------------------------------- | ------------------------------------------------------------------ |
+| No hay archivo                               | Lo compilado: es el estado normal                                  |
+| El archivo está roto o incompleto            | Se sigue sirviendo lo anterior, con un aviso en el log             |
+| El contenido no pasa la validación           | No se escribe, el deploy queda en rojo, el sitio sigue igual       |
+| La publicación se corta antes de purgar      | Queda `.data/contenido/purga-pendiente`; el deploy siguiente purga |
+| El texto de un componente o una página común | No está en la lista: compila                                       |
+| Un archivo de la lista lo importa otra cosa  | `contentPaths.test.ts` falla: ese texto quedaría viejo sin aviso   |
 
 **Volver atrás** es revertir el commit: sale por el mismo camino, en minutos.
 
@@ -109,9 +110,9 @@ curl -s https://cambio-uruguay.com/api/content/version          # hash servido y
 
 ## Los tests
 
-| Test                                              | Qué cuida                                                               |
-| ------------------------------------------------- | ----------------------------------------------------------------------- |
-| `contentCatalog.test.ts`                          | El catálogo sin errores, enlaces, íconos, temas, un archivo por ruta    |
-| `contentPaths.test.ts`                            | Que lo de la lista sólo lo use el catálogo, y la huella                 |
-| `liveContent.test.ts`, `publishContent.test.ts`   | Que nunca se sirva menos que lo compilado; la publicación entera        |
-| `deployBuildFingerprint.test.ts`                  | Que se publique sólo cuando no hay que compilar, y se purgue si cambió  |
+| Test                                            | Qué cuida                                                              |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| `contentCatalog.test.ts`                        | El catálogo sin errores, enlaces, íconos, temas, un archivo por ruta   |
+| `contentPaths.test.ts`                          | Que lo de la lista sólo lo use el catálogo, y la huella                |
+| `liveContent.test.ts`, `publishContent.test.ts` | Que nunca se sirva menos que lo compilado; la publicación entera       |
+| `deployBuildFingerprint.test.ts`                | Que se publique sólo cuando no hay que compilar, y se purgue si cambió |

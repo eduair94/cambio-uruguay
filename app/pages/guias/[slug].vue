@@ -294,9 +294,11 @@ definePageMeta({
     const catalogue = await import('~/utils/guides')
     if (catalogue.guideSlugs().includes(slug)) return true
     if (!/^[a-z0-9-]{1,120}$/.test(slug)) return false
-    return $fetch(`/api/content/guide/${slug}`).then(
+    // Only the server's own "not found" is one: this also runs while hydrating, and a dropped
+    // request must not put the 404 over a guide the visitor is already reading.
+    return $fetch(`/api/content/guide/${slug}`, { timeout: 3000 }).then(
       () => true,
-      () => false
+      error => error?.statusCode !== 404
     )
   },
 })
@@ -309,7 +311,7 @@ const route = useRoute()
 const slug = computed(() => String(route.params.slug ?? ''))
 // The site's most-read guides, without this one (empty without a read order: the block hides), and
 // the published version of this guide when it is newer than the build.
-const [{ data: mostRead }, { live, withdrawn }] = await Promise.all([
+const [{ data: mostRead }, { live, withdrawn, unreachable }] = await Promise.all([
   useFetch<GuideMostRead>('/api/guides-most-read', {
     query: { exclude: slug },
     default: () => NO_MOST_READ,
@@ -367,8 +369,11 @@ function trackSectionJump(sectionKind: string, sectionIndex: number) {
 
 // Belt-and-suspenders: `validate` already 404s unknown slugs, but guard the
 // setup too so the template's `v-if` never renders an undefined guide.
+// A server that could not be asked is not a missing guide: a 503 is never kept nor deindexed.
 if (!guide.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Guía no encontrada' })
+  throw unreachable
+    ? createError({ statusCode: 503, statusMessage: 'Guía no disponible por ahora' })
+    : createError({ statusCode: 404, statusMessage: 'Guía no encontrada' })
 }
 
 // Enlaces de afiliado: sólo los que la guía declara Y tienen una URL configurada en runtimeConfig.

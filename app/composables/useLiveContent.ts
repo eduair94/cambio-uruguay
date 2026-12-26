@@ -24,6 +24,8 @@ export async function useLiveGuide(slug: string) {
   return {
     live: computed(() => data.value?.live ?? null),
     withdrawn: error.value?.statusCode === 404,
+    /** The server could not be asked: nothing is known about a guide this build does not carry. */
+    unreachable: !!error.value && error.value.statusCode !== 404,
   }
 }
 

@@ -11,6 +11,7 @@ import { contentHash } from '../../server/utils/contentHash'
 // serving, as `/api/content/version` does, and picks up the file the script leaves.
 const APP = join(__dirname, '..', '..')
 const FILE = join(APP, '.data', 'contenido', 'catalogo.json')
+const PENDING_PURGE = join(APP, '.data', 'contenido', 'purga-pendiente')
 const hash = contentHash(compiledCatalog)
 const OLD = 'a'.repeat(64)
 
@@ -19,6 +20,7 @@ afterEach(() => {
   server?.close()
   server = undefined
   rmSync(FILE, { force: true })
+  rmSync(PENDING_PURGE, { force: true })
 })
 
 /** The app of a build whose compiled content has the hash `compiled`. */
@@ -59,15 +61,29 @@ describe('publish-content.mjs', () => {
     expect(first.output).toMatch(/^CONTENT=published$/m)
     expect(first.status).toBe(0)
     expect(JSON.parse(readFileSync(FILE, 'utf8')).base).toBe(OLD)
+    // Lo que hace deploy.sh después de purgar.
+    expect(existsSync(PENDING_PURGE)).toBe(true)
+    rmSync(PENDING_PURGE)
 
     const second = await publish(port)
     expect(second.output).toMatch(/^CONTENT=unchanged$/m)
     expect(second.status).toBe(0)
   }, 90_000)
 
+  it('una publicación cortada antes de purgar sigue pendiente en la corrida siguiente', async () => {
+    const port = await app(OLD)
+    await publish(port)
+    // Nadie purgó: el contenido ya es el mismo y aun así hay que purgar.
+    const { status, output } = await publish(port)
+    expect(output).toMatch(/^CONTENT=published$/m)
+    expect(status).toBe(0)
+    expect(existsSync(PENDING_PURGE)).toBe(true)
+  }, 90_000)
+
   it('cuando el build ya trae este contenido saca el archivo de antes', async () => {
     await publish(await app(OLD))
     server!.close()
+    rmSync(PENDING_PURGE)
     expect(existsSync(FILE)).toBe(true)
     const { status, output } = await publish(await app(hash))
     expect(output).toMatch(/^CONTENT=unchanged$/m)
@@ -80,5 +96,6 @@ describe('publish-content.mjs', () => {
     expect(status).toBe(1)
     expect(output).not.toMatch(/^CONTENT=/m)
     expect(existsSync(FILE)).toBe(false)
+    expect(existsSync(PENDING_PURGE)).toBe(false)
   }, 60_000)
 })

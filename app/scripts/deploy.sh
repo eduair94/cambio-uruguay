@@ -174,6 +174,8 @@ purge_edge_cache() {
     -H 'Content-Type: application/json' \
     --data '{"purge_everything":true}' || true)"
   if [ "$code" = "200" ]; then
+    # Lo deja publish-content.mjs antes de cambiar lo que se sirve: mientras exista, se purga.
+    rm -f "$APP_DIR/.data/contenido/purga-pendiente"
     log "Caché de borde purgada (purge_everything)."
   else
     log "La purga de borde devolvió HTTP ${code:-sin respuesta}; el deploy sigue igual."
@@ -409,10 +411,11 @@ elif [ -n "$FINGERPRINT" ] && [ "$FINGERPRINT" = "$LIVE_FINGERPRINT" ] &&
   log "app/ sin cambios respecto del build que está sirviendo (huella ${FINGERPRINT:0:12}); si contesta 200, no hay nada que compilar."
   if wait_healthy; then
     # Lo único que puede haber cambiado es el contenido, y ese sale acá. Si no se puede publicar, el
-    # deploy termina en rojo con el sitio como estaba. Sin cambios no hay purga de borde ni IndexNow.
+    # deploy termina en rojo. Sin cambios no hay purga de borde ni IndexNow; una corrida cortada antes
+    # de purgar deja la marca `purga-pendiente` y la siguiente contesta `published`, así que purga.
     # (Y no se escribe "Deploy complete": los tests de orden ubican la purga respecto de esa línea.)
     if ! publish_content; then
-      echo "[deploy] the content of this commit was not published; the site keeps serving the previous one." >&2
+      echo "[deploy] the content of this commit was not confirmed on every worker; the next run publishes and purges it." >&2
       exit 1
     fi
     if [ "$CONTENT_RESULT" = "published" ]; then

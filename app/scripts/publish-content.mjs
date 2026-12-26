@@ -5,8 +5,10 @@
 //   node scripts/publish-content.mjs            publishes when what is live is something else
 //   node scripts/publish-content.mjs --check    only validates and prints the hash
 //
-// The last line says what happened: `CONTENT=unchanged` or `CONTENT=published`. Any failure exits
-// with 1 and leaves the site serving what it was. docs/app/CONTENIDO_SIN_BUILD.md.
+// The last line says what happened: `CONTENT=unchanged` or `CONTENT=published`. A failure exits with 1:
+// before the file is written, the site serves what it did; after, the workers may already serve the
+// new content, and PENDING_PURGE stays so that the next run still has the edge purged.
+// docs/app/CONTENIDO_SIN_BUILD.md.
 import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { get } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -17,6 +19,9 @@ import { build } from 'esbuild'
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 /** The path `server/utils/liveContent.ts` reads. */
 const FILE = join(APP, '.data', 'contenido', 'catalogo.json')
+/** Left before the served content changes and removed by deploy.sh once the edge is purged. Without
+ *  it, a run cut in between looks finished to the next one, and the edge keeps the old text a day. */
+const PENDING_PURGE = join(dirname(FILE), 'purga-pendiente')
 const VERSION_URL = `http://127.0.0.1:${process.env.APP_PORT || '3311'}/api/content/version`
 /** pm2 hands each request to the next worker: every one of them has to answer the new hash. */
 const SAME_ANSWERS = 12
@@ -101,6 +106,11 @@ async function main() {
   }
 
   const live = await liveVersion()
+  if (live.hash !== hash) {
+    mkdirSync(dirname(FILE), { recursive: true })
+    writeFileSync(PENDING_PURGE, hash)
+  }
+  const pending = existsSync(PENDING_PURGE)
   if (live.compiled === hash) {
     // The build already carries it: a file published before would only bring back an older text.
     rmSync(FILE, { force: true })
@@ -111,10 +121,10 @@ async function main() {
     // A worker never reads half a file.
     renameSync(next, FILE)
   }
-  if (live.hash !== hash) await sleep(SETTLE_MS)
+  if (pending) await sleep(SETTLE_MS)
   await waitFor(hash)
   console.log(`[content] serving ${summary}`)
-  console.log(live.hash === hash ? 'CONTENT=unchanged' : 'CONTENT=published')
+  console.log(pending ? 'CONTENT=published' : 'CONTENT=unchanged')
 }
 
 main().catch(error => {
