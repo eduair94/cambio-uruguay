@@ -27,6 +27,7 @@
         <StatTile label="En 30 días" :value="figure(data?.month)" note="visitas" />
         <StatTile
           v-if="page.exit"
+          :class="{ interest__none: !data?.exits }"
           label="Siguieron"
           :value="figure(data?.exits)"
           :note="page.exit"
@@ -159,6 +160,10 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 92px), 1fr));
   gap: var(--cu-space-3);
+}
+/* Se cuenta desde el 26/12/2026: hasta que alguien siga, su lugar queda vacío y no dice cero. */
+.interest__none {
+  visibility: hidden;
 }
 .interest__bars {
   --mv-bars-height: 48px;
