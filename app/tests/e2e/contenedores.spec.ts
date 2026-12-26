@@ -68,6 +68,7 @@ const ROWS: ContenedorListing[] = Array.from({ length: 60 }, (_, at) => {
     delivery: false,
     unfinished: false,
     land: null,
+    sited: false,
   }
 })
 const cut = (over: Partial<ContenedorMetaDoc['summary'][number]>) => ({
