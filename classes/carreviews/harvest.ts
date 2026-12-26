@@ -25,7 +25,10 @@ export interface ReviewCandidate {
   text: string;
   /** El modelo por el que se leyó el hilo: ordena la cola, no decide de qué auto habla. */
   marketSlug: string;
+  /** Cuándo se escribió. */
   at: string;
+  /** Cuándo se leyó: sin clasificar, no espera para siempre. */
+  foundAt: string;
 }
 
 export const HARVEST_POLICY = {
@@ -96,7 +99,7 @@ export function ownerCandidates(
   post: RedditPostRaw,
   comments: readonly RedditCommentRaw[],
   model: ReviewModel,
-  context: { country: PublicCarReviewCountry; secret: string; known: ReadonlySet<string> },
+  context: { country: PublicCarReviewCountry; secret: string; known: ReadonlySet<string>; foundAt: string },
 ): ReviewCandidate[] {
   const written = [
     { id: `t3_${post.id}`, author: post.author, body: post.selftext, createdUtc: post.createdUtc },
@@ -108,7 +111,8 @@ export function ownerCandidates(
     if (text.length < HARVEST_POLICY.minText || !OWNER_VOICE.test(spoken(text))) return [];
     return [{
       id, postId: post.id, sub: post.sub, country: context.country, person: personKey(author, context.secret),
-      title: plain(post.title).slice(0, 200), text, marketSlug: model.marketSlug, at: new Date(createdUtc * 1000).toISOString(),
+      title: plain(post.title).slice(0, 200), text, marketSlug: model.marketSlug,
+      at: new Date(createdUtc * 1000).toISOString(), foundAt: context.foundAt,
     }];
   });
 }

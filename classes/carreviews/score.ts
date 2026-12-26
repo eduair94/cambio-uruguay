@@ -1,4 +1,5 @@
 // De las opiniones sueltas al puntaje de cada modelo. Módulo puro.
+import { montevideoDay } from "../apikeys/window";
 import type {
   PublicCarReviewCountry, PublicCarReviewGrade, PublicCarReviewReport, PublicCarReviewTheme, PublicCarReviewThemeCount,
 } from "../autos/publicTypes";
@@ -7,6 +8,8 @@ import { REVIEW_THEME_KEYS } from "./themes";
 export const REVIEW_SCORE_POLICY = {
   /** Con menos personas el modelo queda sin puntaje. */
   minPeople: 8,
+  /** De esas, las que tienen que venir de un foro: los votos solos no hacen una nota. */
+  minForumPeople: 4,
   /** Opiniones imaginarias con la nota media: diez conformes no son un 5. */
   priorPeople: 8,
   /** Votos del sitio que cuentan por modelo y por día. */
@@ -42,7 +45,7 @@ export function countedVotes(votes: readonly CountedOpinion[]): CountedOpinion[]
   return [...votes]
     .sort((a, b) => a.at.localeCompare(b.at))
     .filter(vote => {
-      const key = `${vote.marketSlug}|${vote.at.slice(0, 10)}`;
+      const key = `${vote.marketSlug}|${montevideoDay(new Date(vote.at))}`;
       const count = (perDay.get(key) ?? 0) + 1;
       perDay.set(key, count);
       return count <= REVIEW_SCORE_POLICY.siteVotesPerDay;
@@ -69,6 +72,20 @@ function themeCounts(opinions: readonly CountedOpinion[], side: "likes" | "disli
     .sort((a, b) => b.people - a.people);
 }
 
+/**
+ * La nota de un modelo, o `null` si no alcanza. Los votos del sitio se cuentan todos y pesan, juntos, a lo
+ * sumo lo mismo que los foros: quien junte cien votos de a cinco por día mueve la mitad, no la nota.
+ */
+function scoreOf(opinions: readonly CountedOpinion[], mean: number): number | null {
+  const { minPeople, minForumPeople, priorPeople } = REVIEW_SCORE_POLICY;
+  const forum = opinions.filter(opinion => opinion.country).map(opinion => opinion.rating);
+  const site = opinions.filter(opinion => !opinion.country).map(opinion => opinion.rating);
+  if (opinions.length < minPeople || forum.length < minForumPeople) return null;
+  const weight = site.length ? Math.min(1, forum.length / site.length) : 0;
+  const score = (sum(forum) + weight * sum(site) + mean * priorPeople) / (forum.length + weight * site.length + priorPeople);
+  return Math.round(score * 10) / 10;
+}
+
 export function buildReviewReports(
   forum: readonly CountedOpinion[],
   votes: readonly CountedOpinion[],
@@ -79,12 +96,10 @@ export function buildReviewReports(
   const all = onePerPerson([...forum, ...countedVotes(votes)]).filter(opinion => names.has(opinion.marketSlug));
   if (!all.length) return [];
   const mean = sum(all.map(opinion => opinion.rating)) / all.length;
-  const { minPeople, priorPeople } = REVIEW_SCORE_POLICY;
   const byModel = new Map<string, CountedOpinion[]>();
   for (const opinion of all) byModel.set(opinion.marketSlug, [...(byModel.get(opinion.marketSlug) ?? []), opinion]);
   return [...byModel].map(([marketSlug, opinions]) => {
     const people = opinions.length;
-    const score = (sum(opinions.map(opinion => opinion.rating)) + mean * priorPeople) / (people + priorPeople);
     const countries: PublicCarReviewReport["countries"] = {};
     const perThread = new Map<string, number>();
     for (const { country, postId } of opinions) {
@@ -93,7 +108,7 @@ export function buildReviewReports(
     }
     return {
       marketSlug, ...names.get(marketSlug)!,
-      score: people >= minPeople ? Math.round(score * 10) / 10 : null,
+      score: scoreOf(opinions, mean),
       people,
       histogram: [1, 2, 3, 4, 5].map(rating => opinions.filter(opinion => opinion.rating === rating).length),
       likes: themeCounts(opinions, "likes"),

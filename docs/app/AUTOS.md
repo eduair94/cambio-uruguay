@@ -1713,7 +1713,7 @@ ordenar por dicha información». Diseño: `docs/superpowers/specs/2026-12-26-au
 1. Comentarios públicos de r/AutosUy, r/uruguay, r/ArAutos, r/carros y r/chile_autos. `currency-car-reviews`
    los busca por modelo (API oficial de Reddit) y Claude Haiku, en la OMEN 15 con el plan, dice cuáles son
    de un dueño, de qué modelo, qué nota le pone y qué elogia o critica (lista cerrada de 14 temas,
-   `classes/carreviews/themes.ts`). El texto se borra al clasificarlo y del autor queda una huella con clave.
+   `classes/carreviews/themes.ts`). El texto se borra al clasificarlo, o a los 30 días si nadie lo clasificó, y del autor queda una huella con clave.
    **Nunca se publica en Reddit ni se cita a nadie**: salen cuentas, y el título y el enlace del hilo.
 2. «¿Lo tenés? Calificalo», en la ficha y en la página de precios del modelo: estrellas y temas de la misma
    lista, sin texto libre. Una conexión (IPv4, o el /64 de una IPv6), un voto por modelo; volver a votar lo
@@ -1724,8 +1724,9 @@ prohíben extraerlas y usarlas comercialmente. Sin un permiso escrito no se lee;
 lado de ésta y nunca mezclada.
 
 **La nota** (`classes/carreviews/score.ts`): una persona cuenta una vez por modelo; de los votos del sitio
-cuentan los cinco primeros de cada día; se le suman ocho opiniones imaginarias con la media de todos los
-modelos, para que ocho conformes no sean un 5; **con menos de 8 personas no hay puntaje**, y ese aviso no
+cuentan los cinco primeros de cada día (de Montevideo) y pesan, juntos, a lo sumo lo mismo que los foros;
+se le suman ocho opiniones imaginarias con la media de todos los
+modelos, para que ocho conformes no sean un 5; **con menos de 8 personas, o menos de 4 de un foro, no hay puntaje**, y ese aviso no
 aparece al filtrar ni al ordenar. Es del modelo entero, de todos sus años, y la página lo dice; también que
 quien tuvo un problema escribe más.
 
@@ -1739,4 +1740,6 @@ misma nota en 45 y a un punto en las otras 10.
 (varios tramos), orden `rating` («Mejor puntuados por sus dueños»), renglón de la tarjeta. El detalle lo pide
 el bloque (`components/cars/OwnerReviews.vue`) a `/api/cars/opiniones/<modelo>`. En el comparador es un grupo
 propio que sólo aparece si algún modelo tiene puntaje, y gana por más de 0,25. La primera vuelta por todos los
-modelos tarda unos días: el tope son 900 pedidos a Reddit y 40 preguntas por corrida, dos corridas por día.
+modelos tarda unos días: el tope son 900 pedidos a Reddit y 30 preguntas por corrida, dos corridas por día (la mitad
+de las 120 preguntas diarias del plan). Se leen los modelos con 10 avisos o más, sumando los 0 km. El vigía de datos
+viejos mira `workedAt`, que sólo avanza si Reddit y la OMEN 15 contestaron.

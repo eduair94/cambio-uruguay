@@ -58,10 +58,10 @@ async function main(): Promise<void> {
     next: async () => (await post<{ question: any }>("next", {})).question,
     deliver,
     pickAccount,
-    ask: ({ prompt, system, schema, model }, { dir }) => {
+    ask: ({ prompt, system, schema, model, web }, { dir }) => {
       if (dir) process.env.CLAUDE_CONFIG_DIR = dir;
       else delete process.env.CLAUDE_CONFIG_DIR;
-      return askClaudeCli(prompt, { system, schema, model, web: true, timeoutMs: ANSWER_MS });
+      return askClaudeCli(prompt, { system, schema, model, web: web !== false, timeoutMs: ANSWER_MS });
     },
     wait,
     now: Date.now,

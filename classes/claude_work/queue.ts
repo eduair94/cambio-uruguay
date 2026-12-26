@@ -17,6 +17,8 @@ export interface WorkQuestion {
   schema: unknown;
   /** Un nivel del CLI: el modelo más nuevo de ese nivel. */
   model: "haiku" | "sonnet" | "opus";
+  /** `false` si alcanza con lo que lleva la pregunta. Sin decirlo, puede buscar en la web. */
+  web?: boolean;
 }
 
 export interface WorkAnswer {
@@ -65,7 +67,9 @@ const MAX_FAILURES = 2;
 const ID = /^[0-9a-f]{32}$/;
 
 export const questionId = (question: WorkQuestion): string =>
-  createHash("sha256").update(JSON.stringify([question.system, question.prompt, question.schema, question.model])).digest("hex").slice(0, 32);
+  createHash("sha256")
+    .update(JSON.stringify([question.system, question.prompt, question.schema, question.model, ...(question.web === false ? [false] : [])]))
+    .digest("hex").slice(0, 32);
 
 // ── El lado de la OMEN 15 (classes/claude_work/routes.ts) ─────────────────────────────────────────
 

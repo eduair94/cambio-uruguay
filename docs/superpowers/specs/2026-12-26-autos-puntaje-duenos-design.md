@@ -23,13 +23,14 @@ directorio. Eligió las dos vías: pedirle permiso a Opinautos y armar uno propi
 ## El puntaje
 
 Media de las notas acercada a la media general cuando hay pocas (`K = 8` opiniones imaginarias con la nota media).
-Se publica con 8 personas o más; con menos, «todavía sin puntaje», el auto no cumple el filtro y no entra al orden.
+Se publica con 8 personas o más, al menos 4 de un foro; con menos, «todavía sin puntaje», el auto no cumple el filtro y no entra al orden.
 De los votos del sitio cuentan hasta 5 por modelo y por día: una automotora no puede fabricar una nota en una tarde.
+Juntos pesan a lo sumo lo mismo que los foros, y sin foros no hay nota.
 
 ## Piezas
 
 - `classes/carreviews/`: `harvest` (qué buscar y qué comentario puede ser de un dueño), `classify`, `score`, `store`,
-  `refresh`. Job `currency-car-reviews`, dos veces por día: 900 pedidos a Reddit y 40 preguntas de 50 comentarios.
+  `refresh`. Job `currency-car-reviews`, dos veces por día: 900 pedidos a Reddit y 30 preguntas de 50 comentarios.
 - Las preguntas van a la OMEN 15 con el plan del dueño (`askWork`). Sin ella, los comentarios esperan: no hay respaldo
   pago. Cada tanda se guarda antes de pedir la siguiente.
 - APP DB: `carreviewthreads`, `carreviewcandidates`, `carreviewopinions`, `carreviewvotes`, `carreviewmetas` (privadas)

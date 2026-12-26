@@ -42,6 +42,19 @@ describe("una pregunta para la OMEN 15", () => {
     expect(await askThrough(redis, question, clock(work))).toEqual(answer);
   });
 
+  it("decir que no hace falta buscar en la web llega a la OMEN 15 y es otra pregunta; no decir nada no cambia el número", async () => {
+    expect(questionId({ ...question, web: true })).toBe(questionId(question));
+    expect(questionId({ ...question, web: false })).not.toBe(questionId(question));
+    const redis = fakeRedis();
+    let taken: WorkQuestion | null = null;
+    const work = async () => {
+      const next = await takeQuestion(redis);
+      if (next) await keepOutcome(redis, (taken = next).id, { answer });
+    };
+    await askThrough(redis, { ...question, web: false }, clock(work));
+    expect(taken).toMatchObject({ web: false });
+  });
+
   it("sin señales de la OMEN 15 no espera", async () => {
     await expect(askThrough(fakeRedis(), question, clock())).rejects.toThrow("no da señales");
   });

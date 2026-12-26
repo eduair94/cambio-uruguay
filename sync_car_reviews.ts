@@ -13,12 +13,12 @@ import "dotenv/config";
 
 import { appDbConfigured } from "./classes/appdb";
 import { buildCarDictionary } from "./classes/autos/catalog/dictionary";
+import { loadKnownCars } from "./classes/autos/newStore";
 import { loadVocabularies } from "./classes/autos/store";
 import { REVIEW_LIMITS, refreshCarReviews } from "./classes/carreviews/refresh";
 import { reviewStore } from "./classes/carreviews/store";
 import { askWork } from "./classes/claude_work/queue";
-import { fetchComments, redditConfigured, searchPosts } from "./classes/reddit";
-import { loadDictionaryRows } from "./classes/repuestos/store";
+import { fetchComments, redditConfigured, searchPostsOrNull } from "./classes/reddit";
 
 /** Un diccionario más chico que esto es una lectura rota: ningún comentario encontraría su auto. */
 const MIN_DICTIONARY_MODELS = 200;
@@ -28,15 +28,15 @@ async function main(): Promise<void> {
   if (!redditConfigured()) throw new Error("faltan REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET");
   const secret = process.env.API_ADMIN_TOKEN;
   if (!secret) throw new Error("falta API_ADMIN_TOKEN: sin él no se puede guardar una huella en lugar del nombre");
-  const dictionary = buildCarDictionary(await loadDictionaryRows(new Date()), await loadVocabularies());
+  const dictionary = buildCarDictionary(await loadKnownCars(), await loadVocabularies());
   if (dictionary.models.length < MIN_DICTIONARY_MODELS) throw new Error(`el diccionario de autos tiene ${dictionary.models.length} modelos`);
 
   const scoreOnly = process.argv.includes("--score-only");
   const summary = await refreshCarReviews(
     {
-      search: (sub, query) => searchPosts(sub, query, { t: "all", sort: "relevance", maxPages: 1 }),
-      comments: (sub, postId) => fetchComments(sub, postId),
-      ask: async question => (await askWork({ ...question, model: "haiku" }))?.value ?? null,
+      search: (sub, query) => searchPostsOrNull(sub, query, { t: "all", sort: "relevance", maxPages: 1 }),
+      comments: (sub, postId) => fetchComments(sub, postId, undefined, 0),
+      ask: async question => (await askWork({ ...question, model: "haiku", web: false }))?.value ?? null,
       store: reviewStore,
       now: () => new Date(),
       log: line => console.log(`[car-reviews] ${line}`),
@@ -45,7 +45,7 @@ async function main(): Promise<void> {
     { secret, limits: scoreOnly ? { ...REVIEW_LIMITS, redditCalls: 0, questionsPerRun: 0 } : REVIEW_LIMITS },
   );
   console.log(`[car-reviews] ${JSON.stringify(summary)}`);
-  if (summary.redditDown) throw new Error("Reddit no devolvió hilos de tres modelos seguidos; los puntajes sí se rehicieron");
+  if (summary.redditDown) throw new Error("Reddit no contestó las búsquedas de tres modelos seguidos; los puntajes sí se rehicieron");
 }
 
 main()

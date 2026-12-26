@@ -1,6 +1,8 @@
 // Las opiniones de dueños en la base del app. Privadas `carreviewthreads`, `carreviewcandidates`,
 // `carreviewopinions`, `carreviewvotes` (la escribe el sitio) y `carreviewmetas`; pública `carreviewreports`.
 import { appConnection } from "../appdb";
+import { withNewCarModels, type CatalogModel } from "../autos/modelTargets";
+import { loadNewCatalogMeta } from "../autos/newStore";
 import type { PublicCarReviewReport } from "../autos/publicTypes";
 import type { ReviewOpinion } from "./classify";
 import type { ReviewCandidate, ReviewModel } from "./harvest";
@@ -13,6 +15,8 @@ const VOTES = "carreviewvotes";
 const METAS = "carreviewmetas";
 const REPORTS = "carreviewreports";
 const CHUNK = 500;
+/** Un comentario ya leído deja sólo su número, para no volver a leerlo. */
+const FORGET = { $set: { done: true }, $unset: { text: "", title: "", person: "" } };
 
 export interface StoredThread extends ReviewThread {
   comments: number;
@@ -44,7 +48,7 @@ export const reviewStore = {
     await Promise.all([
       connection.collection(THREADS).createIndex({ postId: 1 }, { unique: true }),
       connection.collection(CANDIDATES).createIndex({ id: 1 }, { unique: true }),
-      connection.collection(CANDIDATES).createIndex({ done: 1, rank: 1 }),
+      connection.collection(CANDIDATES).createIndex({ done: 1, tries: 1, rank: 1 }),
       connection.collection(CANDIDATES).createIndex({ postId: 1 }),
       connection.collection(OPINIONS).createIndex({ id: 1 }, { unique: true }),
       connection.collection(VOTES).createIndex({ marketSlug: 1, person: 1 }, { unique: true }),
@@ -53,10 +57,10 @@ export const reviewStore = {
     ]);
   },
 
-  /** Los modelos con avisos, de más a menos, para saber por dónde empezar. */
-  async listedModels(): Promise<Array<{ slug: string; brand: string; model: string; listings: number }>> {
+  /** Los modelos con avisos, usados o 0 km: a los dos se los puede calificar. */
+  async listedModels(): Promise<CatalogModel[]> {
     const meta = await (await db()).collection("carcatalogmetas").findOne({ key: "uy-cars" }, { projection: { "meta.models": 1 } });
-    return meta?.meta?.models ?? [];
+    return withNewCarModels(meta?.meta?.models ?? [], (await loadNewCatalogMeta())?.models ?? []);
   },
 
   async harvestedAt(): Promise<Map<string, string>> {
@@ -75,25 +79,35 @@ export const reviewStore = {
     return new Set(rows.map(row => String(row.id)));
   },
 
-  /** Los hilos se guardan al final: un corte antes vuelve a leerlos. */
-  async saveHarvest(model: ReviewModel, rank: number, candidates: readonly ReviewCandidate[], threads: readonly StoredThread[], at: string): Promise<void> {
-    await upsert(CANDIDATES, "id", candidates.map(row => ({ ...row, rank, done: false })), true);
+  /** Los hilos se guardan al final: un corte antes vuelve a leerlos. Con una búsqueda sin respuesta, el modelo sigue en la cola. */
+  async saveHarvest(
+    model: ReviewModel, rank: number, candidates: readonly ReviewCandidate[], threads: readonly StoredThread[], at: string, complete: boolean,
+  ): Promise<void> {
+    await upsert(CANDIDATES, "id", candidates.map(row => ({ ...row, rank, tries: 0, done: false })), true);
     await upsert(THREADS, "postId", threads);
-    await upsert(METAS, "key", [{ key: `model:${model.marketSlug}`, harvestedAt: at }]);
+    if (complete) await upsert(METAS, "key", [{ key: `model:${model.marketSlug}`, harvestedAt: at }]);
   },
 
+  /** Lo que nunca se preguntó primero: una tanda que falla no tapa a las demás. */
   async pending(limit: number): Promise<ReviewCandidate[]> {
-    const rows = await (await db()).collection(CANDIDATES).find({ done: false }, { projection: { _id: 0, rank: 0, done: 0 } }).sort({ rank: 1 }).limit(limit).toArray();
+    const rows = await (await db()).collection(CANDIDATES).find({ done: false }, { projection: { _id: 0, rank: 0, tries: 0, done: 0 } }).sort({ tries: 1, rank: 1, id: 1 }).limit(limit).toArray();
     return rows as unknown as ReviewCandidate[];
+  },
+
+  async postpone(batch: readonly ReviewCandidate[]): Promise<void> {
+    await (await db()).collection(CANDIDATES).updateMany({ id: { $in: batch.map(row => row.id) } }, { $inc: { tries: 1 } });
+  },
+
+  /** Lo que alguien escribió no queda guardado esperando una respuesta que no llega. */
+  async expirePending(before: string): Promise<number> {
+    const expired = await (await db()).collection(CANDIDATES).updateMany({ done: false, foundAt: { $lt: before } }, FORGET);
+    return expired.modifiedCount;
   },
 
   /** Primero las opiniones, después los comentarios como leídos, y ahí se borra lo que decían. */
   async saveBatch(batch: readonly ReviewCandidate[], opinions: readonly ReviewOpinion[]): Promise<void> {
     await upsert(OPINIONS, "id", opinions);
-    await (await db()).collection(CANDIDATES).updateMany(
-      { id: { $in: batch.map(row => row.id) } },
-      { $set: { done: true }, $unset: { text: "", title: "", person: "" } },
-    );
+    await (await db()).collection(CANDIDATES).updateMany({ id: { $in: batch.map(row => row.id) } }, FORGET);
   },
 
   /** Reserva una pregunta del día antes de hacerla; `false` si ya no quedan. */
@@ -115,7 +129,9 @@ export const reviewStore = {
     };
   },
 
-  async publish(reports: readonly PublicCarReviewReport[], at: string): Promise<{ written: number; removed: number }> {
+  /** `workedAt` es lo que mira el vigía de datos viejos: rehacer la cuenta con lo guardado no lo mueve. */
+  async publish(reports: readonly PublicCarReviewReport[], at: string, worked: boolean): Promise<{ written: number; removed: number }> {
+    if (worked) await upsert(METAS, "key", [{ key: "run", workedAt: at }]);
     if (!reports.length) return { written: 0, removed: 0 };
     await upsert(REPORTS, "marketSlug", reports);
     const gone = await (await db()).collection(REPORTS).deleteMany({ marketSlug: { $nin: reports.map(report => report.marketSlug) } });

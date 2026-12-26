@@ -15,7 +15,8 @@ test.setTimeout(150_000)
 test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
 
 const car = (id: number, over: Partial<PublicCarListing> = {}): PublicCarListing => ({
-  key: `ml-MLU${id}`,
+  // Una clave corta es un 404 antes de pedir nada (carKeyValid).
+  key: `ml-MLU${600_000_000 + id}`,
   source: 'mercadolibre',
   sourceName: 'Mercado Libre',
   brand: 'Peugeot',
@@ -246,7 +247,7 @@ for (const [width, theme] of [
     await shot(page, `vista-rapida-${width}`)
     await page.getByRole('dialog').getByTestId('quick-view-detail').click()
 
-    await expect(page).toHaveURL(new RegExp(`${LIST}/ml-MLU1$`))
+    await expect(page).toHaveURL(new RegExp(`${LIST}/ml-MLU600000001$`))
     const block = page.locator('#seguridad-y-medidas').getByTestId('car-reviews')
     await expect(block).toContainText('32 de 41 están conformes con el modelo')
     await block.getByRole('button', { name: 'De dónde salen' }).click()
@@ -287,7 +288,7 @@ test('filtra por tramos y ordena por puntaje, y las dos cosas quedan en la direc
 test('un modelo sin puntaje lo dice y deja votar', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await mockReviews(page, { report: { ...report, score: null, people: 3, threads: [] } })
-  await open(page, `${LIST}/ml-MLU1`, 'light')
+  await open(page, `${LIST}/ml-MLU600000001`, 'light')
   const block = page.locator('#seguridad-y-medidas').getByTestId('car-reviews')
   await expect(block).toBeVisible({ timeout: 30_000 })
   await expect(block.getByTestId('car-reviews-none')).toBeVisible()
