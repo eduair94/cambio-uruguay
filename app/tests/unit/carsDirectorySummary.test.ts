@@ -11,6 +11,7 @@ import * as carBudgetUtils from '../../utils/carBudget'
 import { CAR_BUDGETS, CAR_BUDGET_MIN_MODELS } from '../../utils/carBudget'
 import * as carsReportUtils from '../../utils/carsReport'
 import type { CarReportResponse } from '../../utils/carsReport'
+import * as carLandings from '../../utils/searchLandings/cars'
 import * as summaryUtils from '../../utils/carsDirectorySummary'
 import {
   CARS_DIRECTORY_MIN_ADVERTS,
@@ -479,15 +480,17 @@ async function renderMarket(props: Record<string, unknown>): Promise<string> {
     '~/utils/carBudget': carBudgetUtils,
     '~/utils/carsReport': carsReportUtils,
     '~/utils/carsDirectorySummary': summaryUtils,
+    '~/utils/searchLandings/cars': carLandings,
   }
   const exports = {} as { default: vue.Component }
-  new Function('exports', 'require', 'useLocalePath', outputText)(
+  new Function('exports', 'require', 'useLocalePath', 'useI18n', outputText)(
     exports,
     (name: string) => {
       if (name in modules) return modules[name]
       throw new Error(`Unexpected module ${name}`)
     },
-    () => (path: string) => path
+    () => (path: string) => path,
+    () => ({ locale: vue.ref('es') })
   )
   const app = vue.createSSRApp({ render: () => vue.h(exports.default, props) })
   // Vuetify y NuxtLink no se registran acá: un stub que dibuja su contenido alcanza para leer el texto.

@@ -116,8 +116,6 @@
           </li>
         </ul>
       </section>
-
-      <SearchLandingsLinks :landings="CAR_LANDINGS" heading="Autos usados por departamento" />
     </CarsDirectory>
     <!-- :ad="false": el directorio ya lleva su unidad en la grilla (tests/unit/feedAd.test.ts). -->
     <FaqSection
@@ -169,7 +167,6 @@ import {
   normalizeCarsQuery,
 } from '~/utils/cars'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
-import { CAR_LANDINGS } from '~/utils/searchLandings/cars'
 
 // Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
 definePageMeta({ wide: true })

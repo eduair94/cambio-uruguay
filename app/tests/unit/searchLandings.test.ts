@@ -155,6 +155,13 @@ describe('moving from a search page', () => {
     expect(rentalReturnPath('/alquileres-uruguay/salto/otra')).toBeNull()
   })
 
+  it('keeps the brand as written in the description', () => {
+    const noun = (path: string) => landingAt(SEARCH_LANDINGS, path)?.noun
+    expect(noun('/laptops-usadas-uruguay/macbook')).toBe('MacBook usadas')
+    expect(noun('/laptops-usadas-uruguay/hp')).toBe('laptops HP usadas')
+    expect(noun('/computadoras-usadas-uruguay/pc-gamer')).toBe('PC gamer usadas')
+  })
+
   it('is the way back from a sale advert', () => {
     for (const url of [
       '/venta-viviendas-uruguay?type=casa',

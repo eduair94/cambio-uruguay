@@ -19,6 +19,10 @@ export const LAPTOPS_LANDING: SearchLanding = Object.freeze({
   noun: 'laptops usadas en Uruguay',
 })
 
+/** A name inside a sentence: «889 MacBook usadas», «420 laptops HP usadas». */
+const inSentence = (name: string) =>
+  name.replace(/^(?:Laptops|Placas)\b/, word => word.toLowerCase())
+
 const laptop = (
   slug: string,
   name: string,
@@ -31,7 +35,7 @@ const laptop = (
   title: `${name} en Uruguay`,
   lead,
   pitch: PITCH,
-  noun: name.charAt(0).toLowerCase() + name.slice(1),
+  noun: inSentence(name),
 })
 
 export const LAPTOP_LANDINGS: readonly SearchLanding[] = Object.freeze([
@@ -102,7 +106,7 @@ const computer = (
   title: `${name} en Uruguay`,
   lead,
   pitch,
-  noun: name.startsWith('PC') ? name : name.charAt(0).toLowerCase() + name.slice(1),
+  noun: inSentence(name),
 })
 
 export const COMPUTER_LANDINGS: readonly SearchLanding[] = Object.freeze([
