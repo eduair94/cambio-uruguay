@@ -312,6 +312,23 @@ describe('what the engine or Firebase says in fixed words', () => {
     expect(value('Error', "Unexpected token '<'")).toBe('HTTP 500 error')
   })
 
+  it('names the SyntaxError Nuxt wrapped in a startup HTTP 500 (issue Y)', () => {
+    const wrapped = (message: string, thrownKind: string) =>
+      sanitizeSentryEvent(
+        {
+          tags: { http_status: '500', thrown_kind: thrownKind },
+          exception: { values: [{ type: 'Error', value: message }] },
+        } as unknown as Event,
+        {},
+        config,
+        'browser'
+      )!.exception!.values![0]!.value
+    expect(wrapped("Unexpected token '<'", 'SyntaxError')).toBe('Script answered with HTML')
+    expect(wrapped('Unexpected end of input', 'SyntaxError')).toBe('Script arrived truncated')
+    expect(wrapped('private words', 'SyntaxError')).toBe('HTTP 500 error')
+    expect(wrapped("Unexpected token '<'", 'TypeError')).toBe('HTTP 500 error')
+  })
+
   it('keeps a DOM recovery as a warning that says where, and drops tags that could carry data', () => {
     const message = 'DOM insertBefore recovered: node moved outside its parent'
     const clean = (tags: Record<string, string>, text = message) =>
