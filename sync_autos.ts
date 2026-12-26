@@ -489,6 +489,7 @@ async function main(): Promise<void> {
   try {
     const startedAt = Date.now();
     resale = buildCarResale(listings, {
+      now,
       maxYear,
       sale: saleModel,
       negotiationCut: report.negotiation.medianCut,
