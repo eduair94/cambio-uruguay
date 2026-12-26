@@ -96,9 +96,12 @@ describe("the directory", () => {
     expect(meta.opportunities.solid).toBe(1);
   });
   it("counts what it leaves out and draws each zone where its adverts are", () => {
-    const { meta } = build([...around({ geo: { lat: -34.88, lng: -55.05 } }), reading({ amount: 1 })]);
+    const { rows, meta } = build([...around({ geo: { lat: -34.88, lng: -55.05 } }), reading({ amount: 1 })]);
     expect(meta.refused).toEqual({ placeholder: 1 });
     expect(meta.zones[0]).toMatchObject({ key: "maldonado/ocean-park", within: "Punta Ballena", lat: -34.88, lng: -55.05, adverts: 12, lots: { n: 12 } });
+    // The place that contains it has the same adverts, though none names it as its own.
+    expect(meta.zones[1]).toMatchObject({ key: "maldonado/punta-ballena", place: "Punta Ballena", within: "", adverts: 12 });
+    expect(rows[0]!.zones).toEqual(["maldonado/ocean-park", "maldonado/punta-ballena"]);
   });
   it("a point many plots share marks a zone: nobody asks the maps for it", () => {
     const shared = build(around({ geo: { lat: -34.88, lng: -55.05 } })).rows;

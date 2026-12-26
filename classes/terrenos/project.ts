@@ -100,7 +100,7 @@ export function landRow(stored: LandStored, now: string, usdUyu: number): LandRo
     kind: landKind(listing.rural, title, area?.m2 ?? null), price, area,
     usdM2: area ? Number((price.usd / area.m2).toPrecision(4)) : null,
     building: building || null, builtM2,
-    department: listing.department, place: listing.place, within: listing.area, zone: null, titlePlace: null, address: listing.address,
+    department: listing.department, place: listing.place, within: listing.area, zone: null, zones: [], titlePlace: null, address: listing.address,
     geo: listing.geo ? { ...listing.geo, precision: "approximate" } : null,
     sellerName: rentalDescription(listing.sellerName, 160).replace(/\s+/g, " "), sellerType: listing.advertiser.sellerType,
     ...publicAdvertiserFields(listing.advertiser, { source: listing.source, url: listing.url, sellerType: listing.advertiser.sellerType, now }),

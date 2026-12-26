@@ -241,6 +241,8 @@ export interface LandRow {
   within: string;
   /** `maldonado/la-barra`; null when the advert names no place. */
   zone: string | null;
+  /** Its own zone and the one that contains it: looking for "Punta del Este" finds "Golf" too. */
+  zones: string[];
   /** Another place of the department the title names, when it is neither this one nor next to it. */
   titlePlace: string | null;
   address: string;

@@ -8,7 +8,7 @@ import { askSoil, SOIL_FRESH_DAYS } from "./classes/terrenos/soil";
 import { harvestCasaswebLand } from "./classes/terrenos/sources/casasweb";
 import { harvestInfoCasasLand } from "./classes/terrenos/sources/infocasas";
 import {
-  harvestRefusal, loadHomeMarket, loadLandDocs, loadLandSoils, loadLandStates, mergeHarvest, publishLandCatalog, saveLandMerge, saveLandSoil, saveLandStates, sourceState,
+  harvestRefusal, loadHomeMarket, loadLandDocs, loadLandSoils, loadLandStates, mergeHarvest, publicMeta, publishLandCatalog, saveLandMerge, saveLandSoil, saveLandStates, sourceState,
 } from "./classes/terrenos/store";
 import type { LandHarvest, LandSource } from "./classes/terrenos/types";
 
@@ -80,7 +80,7 @@ async function main(): Promise<void> {
     lap("soil", { consultados: asked });
   }
   const report = value("report");
-  if (report) fs.writeFileSync(report, JSON.stringify({ meta: { ...catalog.meta, sources: [...states.values()] }, rows: catalog.rows }));
+  if (report) fs.writeFileSync(report, JSON.stringify({ meta: publicMeta(catalog.meta, states), rows: catalog.rows }));
   if (!dryRun) lap("published", await publishLandCatalog(catalog, states));
   lap("done", { dryRun, avisos: catalog.meta.total, oportunidades: catalog.meta.opportunities, zonas: catalog.meta.zones.length, problemas: problems });
   // A portal that did not answer keeps its previous adverts; the run says so and Sentry hears it only if both failed.

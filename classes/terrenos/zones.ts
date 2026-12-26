@@ -37,6 +37,7 @@ export function placeRows(rows: LandRow[]): void {
     row.zone = zoneKey(row.department, row.place);
     if (row.zone && !row.within) row.within = [...(parents.get(row.zone) ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
     if (flatten(row.within) === flatten(row.place)) row.within = "";
+    row.zones = [...new Set([row.zone, zoneKey(row.department, row.within)].filter(key => key !== null))];
     if (row.geo && points.get(pointKey(row.geo))!.size >= SHARED_POINT) row.geo.precision = "shared";
   }
 }

@@ -170,7 +170,12 @@ export async function loadHomeMarket(now: string, usdUyu: number): Promise<Yield
   return buildYieldModel({ rentals: rentalOpportunityListings(rentals.rows), seasonal, sales, now, usdUyu });
 }
 
-export type PublicLandMeta = LandCatalogMeta & { sources: LandSourceState[] };
+/** `sourceReadAt`: the older of the two portals' last reads, which is what the freshness watch looks at. */
+export type PublicLandMeta = LandCatalogMeta & { sources: LandSourceState[]; sourceReadAt: string };
+export const publicMeta = (meta: LandCatalogMeta, states: ReadonlyMap<LandSource, LandSourceState>): PublicLandMeta => {
+  const sources = [...states.values()];
+  return { ...meta, sources, sourceReadAt: sources.map(state => state.readAt).sort()[0] ?? meta.generatedAt };
+};
 
 export function catalogRefusal(next: LandCatalogMeta, previous: Pick<LandCatalogMeta, "total" | "generatedAt"> | null): string | null {
   if (!next.total) return "El directorio quedó vacío";
@@ -186,7 +191,7 @@ export async function publishLandCatalog(catalog: LandCatalog, states: ReadonlyM
   if (refusal) throw new Error(`${refusal}: se conserva el anterior`);
   await rows.createIndex({ key: 1 }, { unique: true });
   await rows.createIndex({ rank: -1, key: 1 });
-  await rows.createIndex({ zone: 1, rank: -1 });
+  await rows.createIndex({ zones: 1, rank: -1 });
   await rows.createIndex({ department: 1, kind: 1, rank: -1 });
   await rows.createIndex({ lastSeen: 1 });
   const stored = new Map((await rows.find({}, { projection: { _id: 0, key: 1, hash: 1 }, maxTimeMS: 30_000 }).toArray()).map(row => [row.key as string, row.hash as string]));
@@ -204,6 +209,6 @@ export async function publishLandCatalog(catalog: LandCatalog, states: ReadonlyM
   const gone = [...stored.keys()];
   for (const part of chunks(gone, 2_000)) await rows.deleteMany({ key: { $in: part } });
   await metas.createIndex({ key: 1 }, { unique: true });
-  await metas.replaceOne({ key: "uy-land" }, { ...catalog.meta, sources: [...states.values()] }, { upsert: true });
+  await metas.replaceOne({ key: "uy-land" }, publicMeta(catalog.meta, states), { upsert: true });
   return { written: changed.length, moved: catalog.rows.length - changed.length, removed: gone.length };
 }

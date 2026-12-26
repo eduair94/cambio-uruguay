@@ -9,7 +9,7 @@ import { landOpportunity, landRank } from "./verdict";
 import { markTitlePlaces, placeRows, zoneAnchors } from "./zones";
 import type { LandKind, LandRow, LandSoil } from "./types";
 
-/** One place of the directory: what its bare lots ask, and where the map draws it. */
+/** One place of the directory with the ones inside it: what its bare lots ask, and where the map draws it. */
 export interface LandZone {
   key: string;
   department: string;
@@ -84,14 +84,16 @@ const significant = (value: number): number => Number(value.toPrecision(3));
 
 function zoneTable(rows: readonly LandRow[], sellers: ReadonlyMap<string, string>): LandZone[] {
   const anchors = zoneAnchors(rows), groups = new Map<string, LandRow[]>();
-  for (const row of rows) if (row.zone) { const list = groups.get(row.zone); if (list) list.push(row); else groups.set(row.zone, [row]); }
+  for (const row of rows) for (const key of row.zones) { const list = groups.get(key); if (list) list.push(row); else groups.set(key, [row]); }
   return [...groups].map(([key, list]): LandZone => {
     const lots = list.filter(row => row.kind === "terreno" && comparable(row) && !row.repeated && row.area!.m2 <= 5_000);
     const publishers = new Set(lots.map(row => sellers.get(row.key) ?? row.key));
     const at = (values: number[], p: number) => quantile([...values].sort((a, b) => a - b), p);
     const unit = lots.map(row => row.usdM2!), anchor = anchors.get(key);
+    // Without an advert of its own, the place is only known as the one that contains these.
+    const own = list.find(row => row.zone === key);
     return {
-      key, department: list[0]!.department, place: list[0]!.place, within: list.find(row => row.within)?.within ?? "",
+      key, department: list[0]!.department, place: own ? own.place : list[0]!.within, within: own ? list.find(row => row.zone === key && row.within)?.within ?? "" : "",
       lat: anchor?.lat ?? null, lng: anchor?.lng ?? null, adverts: list.length, opportunities: list.filter(row => row.opportunity && !row.repeated).length,
       lots: lots.length >= 8 && publishers.size >= 3 ? {
         n: lots.length, sellers: publishers.size, p25UsdM2: significant(at(unit, 0.25)), medianUsdM2: significant(at(unit, 0.5)), p75UsdM2: significant(at(unit, 0.75)),
