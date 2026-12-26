@@ -28,6 +28,7 @@ const CATALOGS: Readonly<Record<MostViewedKey, readonly Lookup[]>> = {
   motos: [['motocatalog', id => ({ key: id })]],
   alquileres: [['rentallistings', id => ({ key: id })]],
   viviendas: [['propertysalecatalog', id => ({ key: id })]],
+  terrenos: [['landcatalog', id => ({ key: id })]],
   computadoras: [['computercatalog', id => ({ slug: id })]],
   equipar: [['equiparlistings', id => ({ listingId: id })]],
   // Un modelo sin categoría es de monopatín (docs/app/MOVILIDAD.md).

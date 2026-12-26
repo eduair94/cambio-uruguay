@@ -218,6 +218,11 @@ export const DIRECTORIO_PATHS = new Set([
   "/laptops-usadas-uruguay",
   "/casas-en-venta",
   "/apartamentos-en-venta",
+  // Terrenos, chacras y campos (2026-12-26): directorio de avisos relevado por un job, como viviendas.
+  "/terrenos-en-venta-uruguay",
+  "/oportunidades-terrenos-uruguay",
+  "/chacras-en-venta",
+  "/campos-en-venta",
   // La tabla contra la que el directorio de computadoras compara cada aviso: precios relevados por
   // pieza, la misma forma que /precios-de-supermercado-uruguay. Sin medición propia todavía (nació
   // el 2026-11-24); va con su directorio y no con contenido, porque lo que la página afirma son
@@ -331,6 +336,8 @@ export const DIRECTORIO_PREFIXES = [
   "/motos-usadas-uruguay/",
   "/precio/",
   "/sillas-escritorio-uruguay/",
+  "/terrenos-en-venta-uruguay/",
+  "/terrenos-en-venta/",
   // Los informes mensuales congelados del termómetro (`/termometro-del-mercado-uruguay/<AAAA-MM>`),
   // con su portada en DIRECTORIO_PATHS.
   "/termometro-del-mercado-uruguay/",

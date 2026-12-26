@@ -1,0 +1,293 @@
+import { expect, test, type Page, type Route } from '@playwright/test'
+import {
+  LAND_DEALS_PATH,
+  LAND_PATH,
+  LAND_PER_PAGE,
+  landKeys,
+  landNormalizeQuery,
+  landPath,
+  type LandCard,
+} from '../../utils/land'
+import { landMap, landPageOf, landSearch } from '../../utils/landSearch'
+import {
+  landCard,
+  landCoverage,
+  landListing,
+  landZone,
+  type StoredLandMeta,
+} from '../../server/utils/landPublic'
+import { landRow } from '../unit/helpers/landRows'
+import fixture from './fixtures/land.json' with { type: 'json' }
+
+// The land directory (/terrenos-en-venta-uruguay), its opportunities, its map and the page of an advert,
+// over 64 adverts with the shape of the real ones (fixtures/land.json: invented sellers and addresses).
+// CI has no database, so the pages are reached by client navigation and the API is answered here with the
+// SAME functions the server uses: a filter really filters. With `TABLE_AUDIT_SHOTS=1` (the `shots` input
+// of the e2e workflow) every width is captured.
+const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
+
+test.setTimeout(150_000)
+test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
+
+const PHOTO = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="1200" height="800" fill="#9cc3e6"/><path d="M0 470q300-90 600-30t600-20v380H0z" fill="#7fa35a"/><path d="M0 600q400-70 1200 10v190H0z" fill="#5d8142"/></svg>`
+const NOW = new Date().toISOString()
+// Every `key` is an `id` in the file: the secret scan reads a field called «key» as a credential.
+const { rows, meta: META } = JSON.parse(JSON.stringify(fixture).replaceAll('"id":', '"key":')) as {
+  rows: NonNullable<Parameters<typeof landRow>[0]>[]
+  meta: StoredLandMeta
+}
+const ROWS = rows.map(row => landRow({ ...row, lastSeen: NOW }))
+const CARDS: LandCard[] = [...ROWS].sort((a, b) => b.rank - a.rank).map(landCard)
+const CATALOG = {
+  rows: CARDS,
+  zones: new Map(META.zones.map(zone => [zone.key, landZone(zone)])),
+}
+const BY_KEY = new Map(CARDS.map(card => [card.key, card]))
+const FIRST = CARDS.find(card => card.opportunity?.reasons.length === 3)!
+
+const search = (raw: Record<string, string>) => {
+  const query = landNormalizeQuery(raw)
+  const words = query.q
+    ? new Set(
+        CARDS.filter(card => card.title.toLowerCase().includes(query.q.toLowerCase())).map(
+          ({ key }) => key
+        )
+      )
+    : null
+  return { query, ...landSearch(CATALOG, query, { now: Date.now(), words }) }
+}
+function answer(route: Route) {
+  const url = new URL(route.request().url())
+  const raw = Object.fromEntries(url.searchParams)
+  const path = url.pathname.replace('/api/land', '')
+  if (path === '') {
+    const { query, rows, facets } = search(raw)
+    const pages = Math.max(1, Math.ceil(rows.length / LAND_PER_PAGE))
+    const page = Math.min(query.pagina, pages)
+    return route.fulfill({
+      json: {
+        status: 'ok',
+        items: landPageOf(rows, page),
+        total: rows.length,
+        page,
+        pages,
+        perPage: LAND_PER_PAGE,
+        facets,
+        zone: CATALOG.zones.get(query.zona) ?? null,
+        coverage: landCoverage(META, CARDS),
+      },
+    })
+  }
+  if (path === '/mapa') return route.fulfill({ json: landMap(CATALOG, search(raw).rows) })
+  if (path === '/tarjetas')
+    return route.fulfill({
+      json: { items: landKeys(raw.claves, 24).flatMap(key => BY_KEY.get(key) ?? []) },
+    })
+  if (path === '/zonas') {
+    const zones = [...CATALOG.zones.values()].filter(zone => zone.lots)
+    return route.fulfill({
+      json: { zones, without: CATALOG.zones.size - zones.length, generatedAt: META.generatedAt },
+    })
+  }
+  const row = ROWS.find(({ key }) => path === `/ficha/${key}`)
+  if (!row) return route.fulfill({ status: 404, json: { statusCode: 404, data: { zone: null } } })
+  const cards = (keys: readonly string[]) => keys.flatMap(key => BY_KEY.get(key) ?? [])
+  return route.fulfill({
+    json: {
+      land: landListing(row),
+      zone: (row.zone && CATALOG.zones.get(row.zone)) || null,
+      comparables: cards(row.compare?.keys ?? []).slice(0, 8),
+      twins: cards(row.twins),
+      nearby: row.compare
+        ? []
+        : CARDS.filter(card => card.zone === row.zone && card.key !== row.key).slice(0, 6),
+    },
+  })
+}
+
+async function open(
+  page: Page,
+  path: string,
+  heading: string | RegExp,
+  theme: 'light' | 'dark' = 'light'
+) {
+  const domain = new URL(test.info().project.use.baseURL || 'http://localhost:3311').hostname
+  await page.context().addCookies([
+    { name: 'lang', value: 'es', domain, path: '/' },
+    { name: 'cu_consent', value: 'denied', domain, path: '/' },
+  ])
+  await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
+  await page.route(url => /^\/api\/land(?:\/|$)/.test(url.pathname), answer)
+  await page.route('https://example.com/foto/**', route =>
+    route.fulfill({ contentType: 'image/svg+xml', body: PHOTO })
+  )
+  await page.route('**/api/directorios/**', route =>
+    route.fulfill({ json: { week: 3, month: 9, exits: 1, days: [], rank: null, ranked: null } })
+  )
+  await page.goto('/acerca', { waitUntil: 'domcontentloaded', timeout: 90_000 })
+  await expect(async () => {
+    const ready = await page.evaluate(() =>
+      Boolean(
+        (document.querySelector('#__nuxt') as unknown as { __vue_app__?: unknown })?.__vue_app__
+      )
+    )
+    expect(ready).toBe(true)
+  }).toPass({ timeout: 60_000 })
+  await page.evaluate(
+    to =>
+      (
+        document.querySelector('#__nuxt') as unknown as {
+          __vue_app__: { config: { globalProperties: { $router: { push(to: string): unknown } } } }
+        }
+      ).__vue_app__.config.globalProperties.$router.push(to),
+    path
+  )
+  await expect(page.locator('h1')).toContainText(heading, { timeout: 30_000 })
+}
+
+/** Nothing sticks out of the page; a map clips its own tiles and pins. */
+async function expectNoSideScroll(page: Page) {
+  const overflow = await page.evaluate(() => {
+    const width = document.documentElement.clientWidth
+    const wide = [...document.querySelectorAll('main h1, main h2, main p, main .v-btn, main td')]
+      .filter(node => !node.closest('.leaflet-container, .cu-sr-only, [class*="gallery"]'))
+      .filter(node => {
+        const box = node.getBoundingClientRect()
+        return box.width > 0 && (box.right > width + 1 || box.left < -1)
+      })
+      .map(node => `${node.tagName} ${node.className} ${node.textContent?.trim().slice(0, 40)}`)
+    return { page: document.documentElement.scrollWidth - width, wide }
+  })
+  expect(overflow.wide).toEqual([])
+  expect(overflow.page).toBeLessThanOrEqual(1)
+}
+
+async function shot(page: Page, name: string, fullPage = false) {
+  if (!SHOTS) return
+  await page.waitForTimeout(600)
+  await page.screenshot({
+    path: `test-results/terrenos/${name}.png`,
+    animations: 'disabled',
+    fullPage,
+  })
+}
+const size = (width: number) => ({ width, height: width < 960 ? 800 : 900 })
+const card = (page: Page) => page.locator('[data-land-key]')
+
+for (const theme of ['light', 'dark'] as const) {
+  for (const width of [360, 740, 1024, 1440]) {
+    test(`the directory fits at ${width} px (${theme})`, async ({ page }) => {
+      await page.setViewportSize(size(width))
+      await open(page, LAND_PATH, 'Terrenos, chacras y campos en venta', theme)
+      await expect(page.getByTestId('land-count')).toContainText(String(CARDS.length))
+      await expect(card(page).first()).toBeVisible()
+      await expectNoSideScroll(page)
+      await shot(page, `directorio-${width}-${theme}`)
+      await shot(page, `directorio-completo-${width}-${theme}`, true)
+    })
+  }
+}
+
+for (const width of [360, 1440]) {
+  test(`the opportunities show their reason and their method at ${width} px`, async ({ page }) => {
+    await page.setViewportSize(size(width))
+    await open(page, LAND_DEALS_PATH, 'Oportunidades de terrenos')
+    const deals = CARDS.filter(({ opportunity }) => opportunity)
+    await expect(page.getByTestId('land-count')).toContainText(String(deals.length))
+    await expect(card(page).first()).toBeVisible()
+    await expectNoSideScroll(page)
+    await shot(page, `oportunidades-${width}-light`)
+    await shot(page, `oportunidades-completo-${width}-light`, true)
+    const growing = deals.filter(({ opportunity }) => opportunity!.reasons.includes('growth'))
+    await page.getByTestId('land-quick-crece').click()
+    await expect(page).toHaveURL(/motivo=crece/)
+    await expect(page.getByTestId('land-count')).toContainText(String(growing.length))
+  })
+}
+
+test('the filters take several values, live in the address and one chip takes them back', async ({
+  page,
+}) => {
+  await page.setViewportSize(size(1440))
+  await open(page, LAND_PATH, 'Terrenos, chacras y campos en venta')
+  const of = (...departments: string[]) =>
+    CARDS.filter(({ department }) => departments.includes(department)).length
+  await page.getByTestId('land-department').locator('.v-field').click()
+  await page.getByRole('option', { name: /^Rocha/ }).click()
+  await page.getByRole('option', { name: /^Montevideo/ }).click()
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/departamento=/)
+  await expect(page.getByTestId('land-count')).toContainText(String(of('Rocha', 'Montevideo')))
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  await shot(page, 'filtros-1440-light')
+})
+
+test('on the phone the filters are a drawer, and an empty search says so', async ({ page }) => {
+  await page.setViewportSize(size(360))
+  await open(page, LAND_PATH, 'Terrenos, chacras y campos en venta')
+  await page.getByTestId('car-filters-trigger').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByTestId('land-q')).toBeVisible()
+  await shot(page, 'cajon-360-light')
+  await dialog.getByTestId('land-q').getByRole('textbox').fill('nadaquever')
+  await dialog.getByTestId('car-filters-apply').click()
+  await expect(page.getByText('Ningún aviso con estos filtros')).toBeVisible()
+  await expectNoSideScroll(page)
+  await shot(page, 'vacio-360-light')
+})
+
+for (const width of [360, 1440]) {
+  test(`the map draws every advert and opens one inside at ${width} px`, async ({ page }) => {
+    await page.setViewportSize(size(width))
+    await open(page, `${LAND_PATH}?vista=mapa`, 'Terrenos, chacras y campos en venta')
+    const located = CARDS.filter(({ geo }) => geo).length
+    expect(located).toBeGreaterThan(5)
+    await expect(page.getByTestId('land-map-summary')).toBeVisible()
+    await expect(page.locator('.leaflet-marker-icon').first()).toBeVisible()
+    await page.locator('.leaflet-container').scrollIntoViewIfNeeded()
+    await shot(page, `mapa-${width}-light`)
+    await page.getByTestId('map-aerial').getByText('Foto aérea').click()
+    await shot(page, `mapa-foto-${width}-light`)
+    await expectNoSideScroll(page)
+  })
+}
+
+for (const width of [360, 1440]) {
+  test(`the quick view of an advert at ${width} px`, async ({ page }) => {
+    await page.setViewportSize(size(width))
+    await open(page, LAND_PATH, 'Terrenos, chacras y campos en venta')
+    await card(page)
+      .first()
+      .getByRole('link', { name: /vista rápida/i })
+      .first()
+      .click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('Cuánto se mira')
+    await shot(page, `vista-rapida-${width}-light`)
+  })
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  for (const width of [360, 740, 1440]) {
+    test(`the page of an advert fits at ${width} px (${theme})`, async ({ page }) => {
+      await page.setViewportSize(size(width))
+      await open(page, landPath(FIRST.key), /m²|ha/, theme)
+      await expect(page.getByTestId('land-price')).toContainText('US$')
+      await expect(page.getByTestId('land-reasons')).toBeVisible()
+      await expect(page.locator('#precio')).toBeVisible()
+      await expect(page.locator('#construir')).toBeVisible()
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+      await expectNoSideScroll(page)
+      await shot(page, `ficha-${width}-${theme}`)
+      await shot(page, `ficha-completa-${width}-${theme}`, true)
+    })
+  }
+}
+
+test('an advert that left says so and leads back', async ({ page }) => {
+  await page.setViewportSize(size(360))
+  await open(page, landPath('infocasas-1'), 'ya no está en el directorio')
+  await expect(page.getByRole('link', { name: 'Ver todos los terrenos' })).toBeVisible()
+  await expectNoSideScroll(page)
+  await shot(page, 'ficha-baja-360-light')
+})

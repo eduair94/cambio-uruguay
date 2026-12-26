@@ -29,6 +29,12 @@
         <div v-if="hint" class="locations-map-hint" aria-hidden="true">
           <span>{{ hint === 'touch' ? text.touchHint : text.wheelHint }}</span>
         </div>
+        <MapAerialSwitch
+          v-if="aerial && drawn"
+          :leaflet="drawn.leaflet"
+          :map="drawn.map"
+          :position="zoomPosition"
+        />
         <v-btn
           class="locations-map-fs"
           :icon="fullscreen ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'"
@@ -76,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { BranchFieldSources } from '~/utils/branchCorrections'
 import { MAP_TILE_REFERRER_POLICY, MAP_TILE_URL_FALLBACK } from '~/utils/mapTiles'
 import { mapContainerAvailable } from '~/utils/mapContainer'
@@ -227,6 +233,11 @@ interface Props {
    * fits one card per row; a list that shows two per row asks for more.
    */
   asideWidth?: string
+  /**
+   * Offer the official aerial photo as the other base of the map («Mapa / Foto aérea», see
+   * map/AerialSwitch.vue). For pages where the ground itself is what the visitor is looking at.
+   */
+  aerial?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -257,6 +268,7 @@ const props = withDefaults(defineProps<Props>(), {
   clusterRadius: 50,
   zoomPosition: 'topleft',
   asideWidth: '',
+  aerial: false,
 })
 
 const emit = defineEmits<{
@@ -289,6 +301,8 @@ const frame = ref<HTMLElement | null>(null)
 const fullscreenBar = ref<HTMLElement | null>(null)
 let L: any = null
 let map: any = null
+/** The finished map, for the pieces of the template that draw on it. */
+const drawn = shallowRef<{ leaflet: any; map: any } | null>(null)
 let cluster: any = null
 let cashCluster: any = null
 let zoneLayer: any = null
@@ -632,6 +646,7 @@ async function init() {
     resizeObserver = new ResizeObserver(() => map?.invalidateSize())
     resizeObserver.observe(container)
   }
+  drawn.value = { leaflet: L, map }
   emit('ready')
 }
 

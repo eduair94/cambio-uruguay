@@ -1,0 +1,5324 @@
+{
+  "meta": {
+    "id": "uy-land",
+    "version": 1,
+    "generatedAt": "2026-12-26T14:00:00.000Z",
+    "usdUyu": 40,
+    "total": 10379,
+    "kinds": {
+      "terreno": 7135,
+      "chacra": 2489,
+      "campo": 755
+    },
+    "opportunities": {
+      "solid": 113,
+      "exploratory": 232,
+      "price": 249,
+      "rent": 223,
+      "growth": 168
+    },
+    "compared": 6778,
+    "located": 3479,
+    "zones": [
+      {
+        "id": "canelones/atlantida-sur",
+        "department": "Canelones",
+        "place": "Atlántida Sur",
+        "within": "",
+        "lat": -34.77278,
+        "lng": -55.761,
+        "adverts": 21,
+        "opportunities": 0,
+        "lots": null
+      },
+      {
+        "id": "colonia/colonia-del-sacramento",
+        "department": "Colonia",
+        "place": "Colonia del Sacramento",
+        "within": "",
+        "lat": -34.43795,
+        "lng": -57.84171,
+        "adverts": 235,
+        "opportunities": 1,
+        "lots": {
+          "n": 98,
+          "sellers": 14,
+          "p25UsdM2": 51.9,
+          "medianUsdM2": 79.1,
+          "p75UsdM2": 191,
+          "medianUsd": 72000,
+          "medianM2": 854
+        }
+      },
+      {
+        "id": "colonia/paso-antolin",
+        "department": "Colonia",
+        "place": "Paso Antolín",
+        "within": "",
+        "lat": -34.17288,
+        "lng": -57.77358,
+        "adverts": 3,
+        "opportunities": 0,
+        "lots": null
+      },
+      {
+        "id": "flores/trinidad",
+        "department": "Flores",
+        "place": "Trinidad",
+        "within": "",
+        "lat": -33.50696,
+        "lng": -56.89816,
+        "adverts": 7,
+        "opportunities": 0,
+        "lots": null
+      },
+      {
+        "id": "lavalleja/piraraja",
+        "department": "Lavalleja",
+        "place": "Piraraja",
+        "within": "",
+        "lat": -33.7962,
+        "lng": -54.77989,
+        "adverts": 2,
+        "opportunities": 0,
+        "lots": null
+      },
+      {
+        "id": "maldonado/balneario-buenos-aires",
+        "department": "Maldonado",
+        "place": "Balneario Buenos Aires",
+        "within": "La Barra",
+        "lat": -34.88939,
+        "lng": -54.79797,
+        "adverts": 223,
+        "opportunities": 6,
+        "lots": {
+          "n": 83,
+          "sellers": 27,
+          "p25UsdM2": 153,
+          "medianUsdM2": 197,
+          "p75UsdM2": 371,
+          "medianUsd": 215000,
+          "medianM2": 724
+        }
+      },
+      {
+        "id": "maldonado/el-caracol-costa-bonita",
+        "department": "Maldonado",
+        "place": "El Caracol Costa Bonita",
+        "within": "José Ignacio",
+        "lat": -34.78537,
+        "lng": -54.54133,
+        "adverts": 44,
+        "opportunities": 0,
+        "lots": {
+          "n": 28,
+          "sellers": 15,
+          "p25UsdM2": 55.2,
+          "medianUsdM2": 86.1,
+          "p75UsdM2": 117,
+          "medianUsd": 90000,
+          "medianM2": 1280
+        }
+      },
+      {
+        "id": "maldonado/golf",
+        "department": "Maldonado",
+        "place": "Golf",
+        "within": "Punta del Este",
+        "lat": -34.92811,
+        "lng": -54.9148,
+        "adverts": 216,
+        "opportunities": 12,
+        "lots": {
+          "n": 98,
+          "sellers": 27,
+          "p25UsdM2": 173,
+          "medianUsdM2": 232,
+          "p75UsdM2": 449,
+          "medianUsd": 377796,
+          "medianM2": 1312
+        }
+      },
+      {
+        "id": "maldonado/jose-ignacio",
+        "department": "Maldonado",
+        "place": "José Ignacio",
+        "within": "",
+        "lat": -34.82293,
+        "lng": -54.64622,
+        "adverts": 1039,
+        "opportunities": 49,
+        "lots": {
+          "n": 483,
+          "sellers": 63,
+          "p25UsdM2": 162,
+          "medianUsdM2": 257,
+          "p75UsdM2": 453,
+          "medianUsd": 275000,
+          "medianM2": 1154
+        }
+      },
+      {
+        "id": "maldonado/la-barra",
+        "department": "Maldonado",
+        "place": "La Barra",
+        "within": "",
+        "lat": -34.8991,
+        "lng": -54.84333,
+        "adverts": 1325,
+        "opportunities": 67,
+        "lots": {
+          "n": 511,
+          "sellers": 71,
+          "p25UsdM2": 158,
+          "medianUsdM2": 272,
+          "p75UsdM2": 429,
+          "medianUsd": 320000,
+          "medianM2": 1047
+        }
+      },
+      {
+        "id": "maldonado/laguna-del-sauce",
+        "department": "Maldonado",
+        "place": "Laguna del Sauce",
+        "within": "Punta Ballena",
+        "lat": -34.80694,
+        "lng": -55.04925,
+        "adverts": 163,
+        "opportunities": 6,
+        "lots": {
+          "n": 35,
+          "sellers": 12,
+          "p25UsdM2": 78.1,
+          "medianUsdM2": 109,
+          "p75UsdM2": 126,
+          "medianUsd": 150000,
+          "medianM2": 1410
+        }
+      },
+      {
+        "id": "maldonado/maldonado",
+        "department": "Maldonado",
+        "place": "Maldonado",
+        "within": "",
+        "lat": -34.86335,
+        "lng": -54.96086,
+        "adverts": 519,
+        "opportunities": 2,
+        "lots": {
+          "n": 112,
+          "sellers": 53,
+          "p25UsdM2": 130,
+          "medianUsdM2": 218,
+          "p75UsdM2": 474,
+          "medianUsd": 160000,
+          "medianM2": 946
+        }
+      },
+      {
+        "id": "maldonado/manantiales",
+        "department": "Maldonado",
+        "place": "Manantiales",
+        "within": "La Barra",
+        "lat": -34.89314,
+        "lng": -54.82348,
+        "adverts": 449,
+        "opportunities": 21,
+        "lots": {
+          "n": 107,
+          "sellers": 31,
+          "p25UsdM2": 86,
+          "medianUsdM2": 156,
+          "p75UsdM2": 411,
+          "medianUsd": 380000,
+          "medianM2": 3457
+        }
+      },
+      {
+        "id": "maldonado/montoya",
+        "department": "Maldonado",
+        "place": "Montoya",
+        "within": "La Barra",
+        "lat": -34.90721,
+        "lng": -54.8453,
+        "adverts": 217,
+        "opportunities": 18,
+        "lots": {
+          "n": 109,
+          "sellers": 34,
+          "p25UsdM2": 311,
+          "medianUsdM2": 380,
+          "p75UsdM2": 589,
+          "medianUsd": 365000,
+          "medianM2": 1002
+        }
+      },
+      {
+        "id": "maldonado/pinares",
+        "department": "Maldonado",
+        "place": "Pinares",
+        "within": "Punta del Este",
+        "lat": -34.90862,
+        "lng": -54.98915,
+        "adverts": 161,
+        "opportunities": 15,
+        "lots": {
+          "n": 79,
+          "sellers": 30,
+          "p25UsdM2": 194,
+          "medianUsdM2": 231,
+          "p75UsdM2": 307,
+          "medianUsd": 260000,
+          "medianM2": 1177
+        }
+      },
+      {
+        "id": "maldonado/piriapolis",
+        "department": "Maldonado",
+        "place": "Piriápolis",
+        "within": "",
+        "lat": -34.81947,
+        "lng": -55.27406,
+        "adverts": 944,
+        "opportunities": 44,
+        "lots": {
+          "n": 418,
+          "sellers": 47,
+          "p25UsdM2": 79.4,
+          "medianUsdM2": 111,
+          "p75UsdM2": 188,
+          "medianUsd": 92500,
+          "medianM2": 783
+        }
+      },
+      {
+        "id": "maldonado/portezuelo",
+        "department": "Maldonado",
+        "place": "Portezuelo",
+        "within": "Punta Ballena",
+        "lat": -34.87413,
+        "lng": -55.14071,
+        "adverts": 153,
+        "opportunities": 16,
+        "lots": {
+          "n": 54,
+          "sellers": 24,
+          "p25UsdM2": 56.2,
+          "medianUsdM2": 71.9,
+          "p75UsdM2": 97.5,
+          "medianUsd": 92500,
+          "medianM2": 1038
+        }
+      },
+      {
+        "id": "maldonado/pueblo-garzon",
+        "department": "Maldonado",
+        "place": "Pueblo Garzón",
+        "within": "José Ignacio",
+        "lat": -34.70983,
+        "lng": -54.62138,
+        "adverts": 100,
+        "opportunities": 3,
+        "lots": {
+          "n": 13,
+          "sellers": 7,
+          "p25UsdM2": 104,
+          "medianUsdM2": 128,
+          "p75UsdM2": 218,
+          "medianUsd": 150000,
+          "medianM2": 1350
+        }
+      },
+      {
+        "id": "maldonado/punta-ballena",
+        "department": "Maldonado",
+        "place": "Punta Ballena",
+        "within": "",
+        "lat": -34.87349,
+        "lng": -55.06034,
+        "adverts": 1254,
+        "opportunities": 73,
+        "lots": {
+          "n": 519,
+          "sellers": 83,
+          "p25UsdM2": 81.6,
+          "medianUsdM2": 115,
+          "p75UsdM2": 196,
+          "medianUsd": 145200,
+          "medianM2": 1113
+        }
+      },
+      {
+        "id": "maldonado/punta-del-este",
+        "department": "Maldonado",
+        "place": "Punta del Este",
+        "within": "",
+        "lat": -34.92054,
+        "lng": -54.92976,
+        "adverts": 1000,
+        "opportunities": 51,
+        "lots": {
+          "n": 494,
+          "sellers": 94,
+          "p25UsdM2": 199,
+          "medianUsdM2": 286,
+          "p75UsdM2": 500,
+          "medianUsd": 329000,
+          "medianM2": 1120
+        }
+      },
+      {
+        "id": "maldonado/rincon-del-indio",
+        "department": "Maldonado",
+        "place": "Rincón del Indio",
+        "within": "Punta del Este",
+        "lat": -34.92016,
+        "lng": -54.88573,
+        "adverts": 81,
+        "opportunities": 11,
+        "lots": {
+          "n": 34,
+          "sellers": 24,
+          "p25UsdM2": 156,
+          "medianUsdM2": 185,
+          "p75UsdM2": 254,
+          "medianUsd": 284000,
+          "medianM2": 1452
+        }
+      },
+      {
+        "id": "maldonado/san-carlos",
+        "department": "Maldonado",
+        "place": "San Carlos",
+        "within": "",
+        "lat": -34.77029,
+        "lng": -54.91618,
+        "adverts": 251,
+        "opportunities": 3,
+        "lots": {
+          "n": 9,
+          "sellers": 8,
+          "p25UsdM2": 58.5,
+          "medianUsdM2": 79.8,
+          "p75UsdM2": 109,
+          "medianUsd": 150000,
+          "medianM2": 2565
+        }
+      },
+      {
+        "id": "maldonado/santa-monica",
+        "department": "Maldonado",
+        "place": "Santa Monica",
+        "within": "José Ignacio",
+        "lat": -34.85204,
+        "lng": -54.70638,
+        "adverts": 81,
+        "opportunities": 3,
+        "lots": {
+          "n": 51,
+          "sellers": 18,
+          "p25UsdM2": 221,
+          "medianUsdM2": 279,
+          "p75UsdM2": 459,
+          "medianUsd": 210000,
+          "medianM2": 583
+        }
+      },
+      {
+        "id": "maldonado/solanas",
+        "department": "Maldonado",
+        "place": "Solanas",
+        "within": "Punta Ballena",
+        "lat": -34.87465,
+        "lng": -55.04615,
+        "adverts": 76,
+        "opportunities": 0,
+        "lots": {
+          "n": 42,
+          "sellers": 17,
+          "p25UsdM2": 116,
+          "medianUsdM2": 251,
+          "p75UsdM2": 360,
+          "medianUsd": 315000,
+          "medianM2": 1613
+        }
+      },
+      {
+        "id": "maldonado/solis",
+        "department": "Maldonado",
+        "place": "Solís",
+        "within": "Piriápolis",
+        "lat": -34.78427,
+        "lng": -55.38224,
+        "adverts": 60,
+        "opportunities": 12,
+        "lots": {
+          "n": 28,
+          "sellers": 8,
+          "p25UsdM2": 44.6,
+          "medianUsdM2": 55.4,
+          "p75UsdM2": 75.6,
+          "medianUsd": 72500,
+          "medianM2": 1110
+        }
+      },
+      {
+        "id": "montevideo/belvedere",
+        "department": "Montevideo",
+        "place": "Belvedere",
+        "within": "",
+        "lat": -34.85533,
+        "lng": -56.21152,
+        "adverts": 8,
+        "opportunities": 0,
+        "lots": null
+      },
+      {
+        "id": "montevideo/buceo",
+        "department": "Montevideo",
+        "place": "Buceo",
+        "within": "",
+        "lat": -34.89462,
+        "lng": -56.13106,
+        "adverts": 57,
+        "opportunities": 3,
+        "lots": {
+          "n": 31,
+          "sellers": 22,
+          "p25UsdM2": 921,
+          "medianUsdM2": 1320,
+          "p75UsdM2": 1500,
+          "medianUsd": 700000,
+          "medianM2": 546
+        }
+      },
+      {
+        "id": "montevideo/carrasco",
+        "department": "Montevideo",
+        "place": "Carrasco",
+        "within": "",
+        "lat": -34.79906,
+        "lng": -56.05566,
+        "adverts": 26,
+        "opportunities": 0,
+        "lots": {
+          "n": 11,
+          "sellers": 9,
+          "p25UsdM2": 224,
+          "medianUsdM2": 790,
+          "p75UsdM2": 985,
+          "medianUsd": 523000,
+          "medianM2": 1159
+        }
+      },
+      {
+        "id": "montevideo/la-blanqueada",
+        "department": "Montevideo",
+        "place": "La Blanqueada",
+        "within": "",
+        "lat": -34.88577,
+        "lng": -56.15605,
+        "adverts": 35,
+        "opportunities": 2,
+        "lots": {
+          "n": 20,
+          "sellers": 13,
+          "p25UsdM2": 971,
+          "medianUsdM2": 1120,
+          "p75UsdM2": 1310,
+          "medianUsd": 525000,
+          "medianM2": 470
+        }
+      },
+      {
+        "id": "montevideo/pocitos",
+        "department": "Montevideo",
+        "place": "Pocitos",
+        "within": "",
+        "lat": -34.90655,
+        "lng": -56.14575,
+        "adverts": 37,
+        "opportunities": 1,
+        "lots": {
+          "n": 23,
+          "sellers": 18,
+          "p25UsdM2": 1600,
+          "medianUsdM2": 1930,
+          "p75UsdM2": 2630,
+          "medianUsd": 580000,
+          "medianM2": 280
+        }
+      },
+      {
+        "id": "montevideo/tres-cruces",
+        "department": "Montevideo",
+        "place": "Tres Cruces",
+        "within": "",
+        "lat": -34.89432,
+        "lng": -56.16803,
+        "adverts": 19,
+        "opportunities": 0,
+        "lots": {
+          "n": 15,
+          "sellers": 13,
+          "p25UsdM2": 1050,
+          "medianUsdM2": 1260,
+          "p75UsdM2": 1500,
+          "medianUsd": 500000,
+          "medianM2": 473
+        }
+      },
+      {
+        "id": "rocha/barrio-parque",
+        "department": "Rocha",
+        "place": "Barrio Parque",
+        "within": "La Paloma",
+        "lat": -34.63955,
+        "lng": -54.16969,
+        "adverts": 4,
+        "opportunities": 0,
+        "lots": null
+      },
+      {
+        "id": "rocha/la-paloma",
+        "department": "Rocha",
+        "place": "La Paloma",
+        "within": "",
+        "lat": -34.64711,
+        "lng": -54.17911,
+        "adverts": 54,
+        "opportunities": 1,
+        "lots": {
+          "n": 28,
+          "sellers": 19,
+          "p25UsdM2": 53.6,
+          "medianUsdM2": 72.9,
+          "p75UsdM2": 114,
+          "medianUsd": 42500,
+          "medianM2": 557
+        }
+      },
+      {
+        "id": "rocha/la-pedrera",
+        "department": "Rocha",
+        "place": "La Pedrera",
+        "within": "",
+        "lat": -34.56347,
+        "lng": -54.10218,
+        "adverts": 67,
+        "opportunities": 0,
+        "lots": {
+          "n": 40,
+          "sellers": 25,
+          "p25UsdM2": 40.8,
+          "medianUsdM2": 48.9,
+          "p75UsdM2": 86.8,
+          "medianUsd": 45450,
+          "medianM2": 900
+        }
+      },
+      {
+        "id": "rocha/pueblo-nuevo",
+        "department": "Rocha",
+        "place": "Pueblo Nuevo",
+        "within": "La Pedrera",
+        "lat": -34.50706,
+        "lng": -54.02519,
+        "adverts": 6,
+        "opportunities": 0,
+        "lots": null
+      },
+      {
+        "id": "rocha/punta-rubia",
+        "department": "Rocha",
+        "place": "Punta Rubia",
+        "within": "La Pedrera",
+        "lat": -34.57766,
+        "lng": -54.12249,
+        "adverts": 13,
+        "opportunities": 0,
+        "lots": {
+          "n": 11,
+          "sellers": 7,
+          "p25UsdM2": 37,
+          "medianUsdM2": 46.9,
+          "p75UsdM2": 60,
+          "medianUsd": 24000,
+          "medianM2": 512
+        }
+      },
+      {
+        "id": "rocha/rincon-del-rosario",
+        "department": "Rocha",
+        "place": "Rincón del Rosario",
+        "within": "La Paloma",
+        "lat": -34.65225,
+        "lng": -54.17609,
+        "adverts": 1,
+        "opportunities": 0,
+        "lots": null
+      },
+      {
+        "id": "rocha/rocha",
+        "department": "Rocha",
+        "place": "Rocha",
+        "within": "",
+        "lat": -34.46965,
+        "lng": -54.12219,
+        "adverts": 169,
+        "opportunities": 0,
+        "lots": {
+          "n": 32,
+          "sellers": 16,
+          "p25UsdM2": 28.3,
+          "medianUsdM2": 36.2,
+          "p75UsdM2": 54.8,
+          "medianUsd": 29000,
+          "medianM2": 908
+        }
+      },
+      {
+        "id": "san-jose/playa-pascual",
+        "department": "San José",
+        "place": "Playa Pascual",
+        "within": "",
+        "lat": null,
+        "lng": null,
+        "adverts": 4,
+        "opportunities": 0,
+        "lots": null
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "infocasas-194741808",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/0",
+      "title": "Terreno en Balneario Buenos Aires",
+      "description": "Descubra este amplio terreno de 300 m² ubicado en el atractivo Balneario Buenos Aires, en la zona de Manantiales. Este espacio ofrece una excelente oportunidad para construir la ca",
+      "image": "https://example.com/foto/0-0.jpg",
+      "images": ["https://example.com/foto/0-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 28000,
+        "amount": 28000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 300,
+        "check": "confirmed"
+      },
+      "usdM2": 93.33,
+      "department": "Maldonado",
+      "place": "Balneario Buenos Aires",
+      "within": "La Barra",
+      "zone": "maldonado/balneario-buenos-aires",
+      "zones": ["maldonado/balneario-buenos-aires", "maldonado/la-barra"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.9133672,
+        "lng": -54.9426425,
+        "precision": "shared"
+      },
+      "sellerName": "Inmobiliaria de prueba 1",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-1",
+        "name": "Inmobiliaria de prueba 1"
+      },
+      "facts": {},
+      "publishedAt": "2026-12-14",
+      "freshAt": "2026-12-14",
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 168.2,
+        "median": 196.7,
+        "p75": 212.7,
+        "expectedUsd": 59000,
+        "gapPct": 53,
+        "spread": 0.26,
+        "minM2": 300,
+        "maxM2": 450,
+        "places": ["Balneario Buenos Aires"],
+        "keys": [
+          "infocasas-191643590",
+          "infocasas-192309250",
+          "infocasas-193387229",
+          "infocasas-193670795",
+          "infocasas-194283862",
+          "infocasas-189773338",
+          "infocasas-192160260",
+          "infocasas-191067822"
+        ]
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 174995,
+        "houseM2": 92,
+        "houses": 36,
+        "roomUsdM2": 1598,
+        "annual": {
+          "rentUsd": 693,
+          "q25Usd": 611,
+          "q75Usd": 917,
+          "n": 14,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 8750,
+          "q25Usd": 6000,
+          "q75Usd": 10500,
+          "n": 28
+        },
+        "place": "Balneario Buenos Aires"
+      },
+      "growth": {
+        "place": "Balneario Buenos Aires",
+        "own": true,
+        "dwellings2011": 1233,
+        "dwellings2023": 3343,
+        "dwellingsPct": 171,
+        "builtSince2015Pct": 31,
+        "emptyPct": 87,
+        "emptyMedianM2": 300
+      },
+      "opportunity": {
+        "level": "solid",
+        "reasons": ["price", "rent", "growth"]
+      },
+      "rank": 2353
+    },
+    {
+      "id": "infocasas-191643590",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/1",
+      "title": "terreno en balneario buenos aires",
+      "description": "Se vende terreno de 300mts, a tres cuadras de la playa, esquinero.\nTotalmente al día, con títulos\n\nTambién hay otro a U$S 56000 dólares, de 450mts a una cuadras y media de la playa",
+      "image": "https://example.com/foto/1-0.jpg",
+      "images": ["https://example.com/foto/1-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 59000,
+        "amount": 59000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 300,
+        "check": "declared"
+      },
+      "usdM2": 196.7,
+      "department": "Maldonado",
+      "place": "Balneario Buenos Aires",
+      "within": "La Barra",
+      "zone": "maldonado/balneario-buenos-aires",
+      "zones": ["maldonado/balneario-buenos-aires", "maldonado/la-barra"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 2",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-2",
+        "name": "Inmobiliaria de prueba 2"
+      },
+      "facts": {
+        "sea": "500"
+      },
+      "publishedAt": "2024-11-03",
+      "freshAt": "2024-11-03",
+      "repeated": true,
+      "compare": {
+        "n": 14,
+        "sellers": 10,
+        "p25": 160.1,
+        "median": 185.4,
+        "p75": 215.3,
+        "expectedUsd": 55600,
+        "gapPct": -6,
+        "spread": 0.34,
+        "minM2": 300,
+        "maxM2": 450,
+        "places": ["Balneario Buenos Aires"],
+        "keys": [
+          "infocasas-193387229",
+          "infocasas-193670795",
+          "infocasas-194283862",
+          "infocasas-194741808",
+          "infocasas-189773338",
+          "infocasas-192160260",
+          "infocasas-191067822"
+        ]
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 174995,
+        "houseM2": 92,
+        "houses": 36,
+        "roomUsdM2": 1261,
+        "annual": {
+          "rentUsd": 693,
+          "q25Usd": 611,
+          "q75Usd": 917,
+          "n": 14,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 8750,
+          "q25Usd": 6000,
+          "q75Usd": 10500,
+          "n": 28
+        },
+        "place": "Balneario Buenos Aires"
+      },
+      "growth": {
+        "place": "Balneario Buenos Aires",
+        "own": true,
+        "dwellings2011": 1233,
+        "dwellings2023": 3343,
+        "dwellingsPct": 171,
+        "builtSince2015Pct": 31,
+        "emptyPct": 87,
+        "emptyMedianM2": 300
+      },
+      "rank": -6
+    },
+    {
+      "id": "infocasas-192309250",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/2",
+      "title": "Terreno en balneario buenos aires",
+      "description": "Se vende terreno de 300mts2 (10mts frenteX30mts largo)\nA 3 cuadras de la playa, pronto para construir (se agrimenso, se limpio, se relleno y nivelo. Y se cerco prolijamente con pos",
+      "image": "https://example.com/foto/2-0.jpg",
+      "images": ["https://example.com/foto/2-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 230000,
+        "amount": 230000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 300,
+        "check": "confirmed"
+      },
+      "usdM2": 766.7,
+      "department": "Maldonado",
+      "place": "Balneario Buenos Aires",
+      "within": "La Barra",
+      "zone": "maldonado/balneario-buenos-aires",
+      "zones": ["maldonado/balneario-buenos-aires", "maldonado/la-barra"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 2",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-2",
+        "name": "Inmobiliaria de prueba 2"
+      },
+      "facts": {
+        "sea": "500"
+      },
+      "publishedAt": "2025-04-25",
+      "freshAt": "2025-04-25",
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 160.1,
+        "median": 185.4,
+        "p75": 212.7,
+        "expectedUsd": 55600,
+        "gapPct": -313,
+        "spread": 0.33,
+        "minM2": 300,
+        "maxM2": 450,
+        "places": ["Balneario Buenos Aires"],
+        "keys": [
+          "infocasas-193387229",
+          "infocasas-193670795",
+          "infocasas-194283862",
+          "infocasas-194741808",
+          "infocasas-189773338",
+          "infocasas-192160260"
+        ]
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 174995,
+        "houseM2": 92,
+        "houses": 36,
+        "roomUsdM2": -598,
+        "annual": {
+          "rentUsd": 693,
+          "q25Usd": 611,
+          "q75Usd": 917,
+          "n": 14,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 8750,
+          "q25Usd": 6000,
+          "q75Usd": 10500,
+          "n": 28
+        },
+        "place": "Balneario Buenos Aires"
+      },
+      "growth": {
+        "place": "Balneario Buenos Aires",
+        "own": true,
+        "dwellings2011": 1233,
+        "dwellings2023": 3343,
+        "dwellingsPct": 171,
+        "builtSince2015Pct": 31,
+        "emptyPct": 87,
+        "emptyMedianM2": 300
+      },
+      "rank": -60
+    },
+    {
+      "id": "infocasas-193387229",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/3",
+      "title": "(BPV-BPV-10977) Terreno en venta en Balneario Buenos Aires",
+      "description": "Terreno en venta en Balneario Buenos Aires, Maldonado\nExcelente fracción lista para comenzar a construir, a tan solo 1 minuto de la playa, con todos los servicios para una vida com",
+      "image": "https://example.com/foto/3-0.jpg",
+      "images": ["https://example.com/foto/3-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 45000,
+        "amount": 45000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 300,
+        "check": "declared"
+      },
+      "usdM2": 150,
+      "department": "Maldonado",
+      "place": "Balneario Buenos Aires",
+      "within": "La Barra",
+      "zone": "maldonado/balneario-buenos-aires",
+      "zones": ["maldonado/balneario-buenos-aires", "maldonado/la-barra"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 3",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-3",
+        "name": "Inmobiliaria de prueba 3"
+      },
+      "facts": {},
+      "publishedAt": "2026-02-12",
+      "freshAt": "2026-02-12",
+      "repeated": true,
+      "compare": {
+        "n": 14,
+        "sellers": 10,
+        "p25": 168.2,
+        "median": 190.5,
+        "p75": 212.7,
+        "expectedUsd": 57200,
+        "gapPct": 21,
+        "spread": 0.26,
+        "minM2": 300,
+        "maxM2": 450,
+        "places": ["Balneario Buenos Aires"],
+        "keys": [
+          "infocasas-191643590",
+          "infocasas-192309250",
+          "infocasas-193670795",
+          "infocasas-194283862",
+          "infocasas-194741808",
+          "infocasas-189773338",
+          "infocasas-191067822"
+        ]
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 174995,
+        "houseM2": 92,
+        "houses": 36,
+        "roomUsdM2": 1413,
+        "annual": {
+          "rentUsd": 693,
+          "q25Usd": 611,
+          "q75Usd": 917,
+          "n": 14,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 8750,
+          "q25Usd": 6000,
+          "q75Usd": 10500,
+          "n": 28
+        },
+        "place": "Balneario Buenos Aires"
+      },
+      "growth": {
+        "place": "Balneario Buenos Aires",
+        "own": true,
+        "dwellings2011": 1233,
+        "dwellings2023": 3343,
+        "dwellingsPct": 171,
+        "builtSince2015Pct": 31,
+        "emptyPct": 87,
+        "emptyMedianM2": 300
+      },
+      "opportunity": {
+        "level": "exploratory",
+        "reasons": ["price", "growth"]
+      },
+      "rank": 1221
+    },
+    {
+      "id": "infocasas-193670795",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/4",
+      "title": "Fracionamiento San Juan del Este",
+      "description": "Terrenos a partir de 300 m2\n\nFinanciación con entrega minima inicial usd$6.000 el saldo hasta en 120 cuotas\n\nConsulte con nuestros asesores.\n\nReferencia Interna : Tera-6988",
+      "image": "https://example.com/foto/4-0.jpg",
+      "images": ["https://example.com/foto/4-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 50000,
+        "amount": 50000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 300,
+        "check": "confirmed"
+      },
+      "usdM2": 166.7,
+      "department": "Maldonado",
+      "place": "Balneario Buenos Aires",
+      "within": "La Barra",
+      "zone": "maldonado/balneario-buenos-aires",
+      "zones": ["maldonado/balneario-buenos-aires", "maldonado/la-barra"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 4",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-4",
+        "name": "Inmobiliaria de prueba 4"
+      },
+      "facts": {
+        "financing": true
+      },
+      "publishedAt": "2026-04-24",
+      "freshAt": "2026-04-24",
+      "repeated": true,
+      "compare": {
+        "n": 14,
+        "sellers": 10,
+        "p25": 161.5,
+        "median": 191.1,
+        "p75": 212.7,
+        "expectedUsd": 57300,
+        "gapPct": 13,
+        "spread": 0.32,
+        "minM2": 300,
+        "maxM2": 450,
+        "places": ["Balneario Buenos Aires"],
+        "keys": [
+          "infocasas-191643590",
+          "infocasas-192309250",
+          "infocasas-193387229",
+          "infocasas-194283862",
+          "infocasas-194741808",
+          "infocasas-189773338",
+          "infocasas-192160260"
+        ]
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 174995,
+        "houseM2": 92,
+        "houses": 36,
+        "roomUsdM2": 1359,
+        "annual": {
+          "rentUsd": 693,
+          "q25Usd": 611,
+          "q75Usd": 917,
+          "n": 14,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 8750,
+          "q25Usd": 6000,
+          "q75Usd": 10500,
+          "n": 28
+        },
+        "place": "Balneario Buenos Aires"
+      },
+      "growth": {
+        "place": "Balneario Buenos Aires",
+        "own": true,
+        "dwellings2011": 1233,
+        "dwellings2023": 3343,
+        "dwellingsPct": 171,
+        "builtSince2015Pct": 31,
+        "emptyPct": 87,
+        "emptyMedianM2": 300
+      },
+      "rank": 13
+    },
+    {
+      "id": "infocasas-194283862",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/5",
+      "title": "Terreno en venta en Balneario Buenos Aires, Manantiales - Ref : PBI16189",
+      "description": "Lote de 300 m² en excelente ubicacion dentro de Balneario Buenos Aires.\n\nMuy cerca tanto de servicios como de la playa.\n\nA minutos de Manantiales y Punta del Este como de Santa Mon",
+      "image": "https://example.com/foto/5-0.jpg",
+      "images": ["https://example.com/foto/5-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 60500,
+        "amount": 60500,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 300,
+        "check": "confirmed"
+      },
+      "usdM2": 201.7,
+      "department": "Maldonado",
+      "place": "Balneario Buenos Aires",
+      "within": "La Barra",
+      "zone": "maldonado/balneario-buenos-aires",
+      "zones": ["maldonado/balneario-buenos-aires", "maldonado/la-barra"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 5",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-5",
+        "name": "Inmobiliaria de prueba 5"
+      },
+      "facts": {},
+      "publishedAt": "2026-09-20",
+      "freshAt": "2026-09-20",
+      "compare": {
+        "n": 14,
+        "sellers": 10,
+        "p25": 160.1,
+        "median": 172.7,
+        "p75": 212.7,
+        "expectedUsd": 51800,
+        "gapPct": -17,
+        "spread": 0.33,
+        "minM2": 300,
+        "maxM2": 450,
+        "places": ["Balneario Buenos Aires"],
+        "keys": [
+          "infocasas-191643590",
+          "infocasas-192309250",
+          "infocasas-193387229",
+          "infocasas-193670795",
+          "infocasas-194741808",
+          "infocasas-189773338",
+          "infocasas-192160260"
+        ]
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 174995,
+        "houseM2": 92,
+        "houses": 36,
+        "roomUsdM2": 1245,
+        "annual": {
+          "rentUsd": 693,
+          "q25Usd": 611,
+          "q75Usd": 917,
+          "n": 14,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 8750,
+          "q25Usd": 6000,
+          "q75Usd": 10500,
+          "n": 28
+        },
+        "place": "Balneario Buenos Aires"
+      },
+      "growth": {
+        "place": "Balneario Buenos Aires",
+        "own": true,
+        "dwellings2011": 1233,
+        "dwellings2023": 3343,
+        "dwellingsPct": 171,
+        "builtSince2015Pct": 31,
+        "emptyPct": 87,
+        "emptyMedianM2": 300
+      },
+      "rank": -17
+    },
+    {
+      "id": "infocasas-189773338",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/6",
+      "title": "Terreno en Balneario Buenos Aires",
+      "description": "Terreno 448 m2 , en Balneario Buenos Aires - Manantiales\n\nInmobiliaria Colmena\n\nConsulte con nuestros asesores.\n\nReferencia Interna : Tera-428",
+      "image": "https://example.com/foto/6-0.jpg",
+      "images": ["https://example.com/foto/6-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 62000,
+        "amount": 62000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 448,
+        "check": "confirmed"
+      },
+      "usdM2": 138.4,
+      "department": "Maldonado",
+      "place": "Balneario Buenos Aires",
+      "within": "La Barra",
+      "zone": "maldonado/balneario-buenos-aires",
+      "zones": ["maldonado/balneario-buenos-aires", "maldonado/la-barra"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 6",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-6",
+        "name": "Inmobiliaria de prueba 6"
+      },
+      "facts": {},
+      "publishedAt": "2022-10-29",
+      "freshAt": "2022-10-29",
+      "repeated": true,
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 152.4,
+        "median": 164.7,
+        "p75": 188.6,
+        "expectedUsd": 73800,
+        "gapPct": 16,
+        "spread": 0.24,
+        "minM2": 448,
+        "maxM2": 450,
+        "places": ["Balneario Buenos Aires"],
+        "keys": ["infocasas-192160260", "infocasas-191067822"]
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 174995,
+        "houseM2": 92,
+        "houses": 36,
+        "roomUsdM2": 1228,
+        "annual": {
+          "rentUsd": 693,
+          "q25Usd": 611,
+          "q75Usd": 917,
+          "n": 14,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 8750,
+          "q25Usd": 6000,
+          "q75Usd": 10500,
+          "n": 28
+        },
+        "place": "Balneario Buenos Aires"
+      },
+      "growth": {
+        "place": "Balneario Buenos Aires",
+        "own": true,
+        "dwellings2011": 1233,
+        "dwellings2023": 3343,
+        "dwellingsPct": 171,
+        "builtSince2015Pct": 31,
+        "emptyPct": 87,
+        "emptyMedianM2": 300
+      },
+      "rank": 16
+    },
+    {
+      "id": "infocasas-192160260",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/7",
+      "title": "(BPV-BPV-1270) Terreno en Venta en BALNEARIO BUENOS AIRES",
+      "description": "Venta de Lote en BALNEARIO BUENOS AIRES.\nEspectacular terreno con una superficie de 450 m² listo para construir. Ubicado en un entorno tranquilo y natural, zona con gran desarrollo",
+      "image": "https://example.com/foto/7-0.jpg",
+      "images": ["https://example.com/foto/7-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 75000,
+        "amount": 75000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 448,
+        "check": "confirmed"
+      },
+      "usdM2": 167.4,
+      "department": "Maldonado",
+      "place": "Balneario Buenos Aires",
+      "within": "La Barra",
+      "zone": "maldonado/balneario-buenos-aires",
+      "zones": ["maldonado/balneario-buenos-aires", "maldonado/la-barra"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 3",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-3",
+        "name": "Inmobiliaria de prueba 3"
+      },
+      "facts": {},
+      "publishedAt": "2025-03-18",
+      "freshAt": "2025-03-18",
+      "repeated": true,
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 146.3,
+        "median": 162.5,
+        "p75": 188.6,
+        "expectedUsd": 72800,
+        "gapPct": -3,
+        "spread": 0.29,
+        "minM2": 448,
+        "maxM2": 450,
+        "places": ["Balneario Buenos Aires"],
+        "keys": ["infocasas-189773338", "infocasas-191067822"]
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 174995,
+        "houseM2": 92,
+        "houses": 36,
+        "roomUsdM2": 1087,
+        "annual": {
+          "rentUsd": 693,
+          "q25Usd": 611,
+          "q75Usd": 917,
+          "n": 14,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 8750,
+          "q25Usd": 6000,
+          "q75Usd": 10500,
+          "n": 28
+        },
+        "place": "Balneario Buenos Aires"
+      },
+      "growth": {
+        "place": "Balneario Buenos Aires",
+        "own": true,
+        "dwellings2011": 1233,
+        "dwellings2023": 3343,
+        "dwellingsPct": 171,
+        "builtSince2015Pct": 31,
+        "emptyPct": 87,
+        "emptyMedianM2": 300
+      },
+      "rank": -3
+    },
+    {
+      "id": "infocasas-191067822",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/8",
+      "title": "Casa - Balneario Buenos Aires",
+      "description": "Terreno de 450 metros en balneario Bs As.\nConsulte por el! vista al mar a los lejos, buen acceso.\n15mts de frente x 30 mts de fondo.",
+      "image": "https://example.com/foto/8-0.jpg",
+      "images": ["https://example.com/foto/8-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 87000,
+        "amount": 87000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 450,
+        "check": "declared"
+      },
+      "usdM2": 193.3,
+      "department": "Maldonado",
+      "place": "Balneario Buenos Aires",
+      "within": "La Barra",
+      "zone": "maldonado/balneario-buenos-aires",
+      "zones": ["maldonado/balneario-buenos-aires", "maldonado/la-barra"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 7",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-7",
+        "name": "Inmobiliaria de prueba 7"
+      },
+      "facts": {
+        "frontM": 15,
+        "depthM": 30,
+        "seaView": true
+      },
+      "publishedAt": "2024-06-25",
+      "freshAt": "2024-06-25",
+      "repeated": true,
+      "compare": {
+        "n": 14,
+        "sellers": 10,
+        "p25": 152.2,
+        "median": 164.4,
+        "p75": 188.3,
+        "expectedUsd": 74000,
+        "gapPct": -18,
+        "spread": 0.24,
+        "minM2": 450,
+        "maxM2": 450,
+        "places": ["Balneario Buenos Aires"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 174995,
+        "houseM2": 92,
+        "houses": 36,
+        "roomUsdM2": 956,
+        "annual": {
+          "rentUsd": 693,
+          "q25Usd": 611,
+          "q75Usd": 917,
+          "n": 14,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 8750,
+          "q25Usd": 6000,
+          "q75Usd": 10500,
+          "n": 28
+        },
+        "place": "Balneario Buenos Aires"
+      },
+      "growth": {
+        "place": "Balneario Buenos Aires",
+        "own": true,
+        "dwellings2011": 1233,
+        "dwellings2023": 3343,
+        "dwellingsPct": 171,
+        "builtSince2015Pct": 31,
+        "emptyPct": 87,
+        "emptyMedianM2": 300
+      },
+      "rank": -18
+    },
+    {
+      "id": "infocasas-193985976",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/9",
+      "title": "LOTE EN BARRIO PROVADO LA CHACRA-PUNTA DEL ESTE",
+      "description": "Lote esquinero de 1.040 m² ubicado en el exclusivo barrio privado La Chacra, en el tradicional barrio Golf de Punta del Este.\n\nSu excelente ubicación permite disfrutar de la tranqu",
+      "image": "https://example.com/foto/9-0.jpg",
+      "images": ["https://example.com/foto/9-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 202800,
+        "amount": 202800,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1040,
+        "check": "confirmed"
+      },
+      "usdM2": 195,
+      "department": "Maldonado",
+      "place": "Golf",
+      "within": "Punta del Este",
+      "zone": "maldonado/golf",
+      "zones": ["maldonado/golf", "maldonado/punta-del-este"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 8",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-8",
+        "name": "Inmobiliaria de prueba 8"
+      },
+      "facts": {
+        "water": true,
+        "power": true,
+        "sewer": true,
+        "gated": true
+      },
+      "publishedAt": "2026-07-14",
+      "freshAt": "2026-07-14",
+      "compare": {
+        "n": 14,
+        "sellers": 9,
+        "p25": 361.4,
+        "median": 430.6,
+        "p75": 517.6,
+        "expectedUsd": 447800,
+        "gapPct": 55,
+        "spread": 0.43,
+        "minM2": 1000,
+        "maxM2": 1066,
+        "places": ["Golf"],
+        "keys": ["infocasas-193148793"]
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 389000,
+        "houseM2": 166,
+        "houses": 37,
+        "roomUsdM2": 1122,
+        "annual": {
+          "rentUsd": 3500,
+          "q25Usd": 2400,
+          "q75Usd": 3950,
+          "n": 59,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 18000,
+          "q25Usd": 15000,
+          "q75Usd": 26500,
+          "n": 37
+        },
+        "place": "Punta del Este"
+      },
+      "growth": {
+        "place": "Punta del Este",
+        "own": false,
+        "dwellings2011": 26256,
+        "dwellings2023": 34071,
+        "dwellingsPct": 30,
+        "builtSince2015Pct": 33,
+        "emptyPct": 25,
+        "emptyMedianM2": 1048
+      },
+      "opportunity": {
+        "level": "solid",
+        "reasons": ["price"]
+      },
+      "rank": 2155
+    },
+    {
+      "id": "infocasas-193148793",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/10",
+      "title": "Terreno en Serenity Golf",
+      "description": "SERENITY GOLF\nExclusivo Lote en Barrio Privado - Corazón del Golf\n\nConstruí la casa que siempre imaginaste en el corazón del Golf.\n\nExclusivo lote de 1066 m² en un barrio privado d",
+      "image": "https://example.com/foto/10-0.jpg",
+      "images": ["https://example.com/foto/10-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 215000,
+        "amount": 215000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1066,
+        "check": "confirmed"
+      },
+      "usdM2": 201.7,
+      "department": "Maldonado",
+      "place": "Golf",
+      "within": "Punta del Este",
+      "zone": "maldonado/golf",
+      "zones": ["maldonado/golf", "maldonado/punta-del-este"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 9",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-9",
+        "name": "Inmobiliaria de prueba 9"
+      },
+      "facts": {
+        "gated": true
+      },
+      "publishedAt": "2025-11-28",
+      "freshAt": "2025-11-28",
+      "compare": {
+        "n": 14,
+        "sellers": 9,
+        "p25": 358.5,
+        "median": 439,
+        "p75": 513.4,
+        "expectedUsd": 467900,
+        "gapPct": 54,
+        "spread": 0.43,
+        "minM2": 1000,
+        "maxM2": 1043,
+        "places": ["Golf"],
+        "keys": ["infocasas-193985976"]
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 389000,
+        "houseM2": 166,
+        "houses": 37,
+        "roomUsdM2": 1048,
+        "annual": {
+          "rentUsd": 3500,
+          "q25Usd": 2400,
+          "q75Usd": 3950,
+          "n": 59,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 18000,
+          "q25Usd": 15000,
+          "q75Usd": 26500,
+          "n": 37
+        },
+        "place": "Punta del Este"
+      },
+      "growth": {
+        "place": "Punta del Este",
+        "own": false,
+        "dwellings2011": 26256,
+        "dwellings2023": 34071,
+        "dwellingsPct": 30,
+        "builtSince2015Pct": 33,
+        "emptyPct": 25,
+        "emptyMedianM2": 1048
+      },
+      "opportunity": {
+        "level": "solid",
+        "reasons": ["price"]
+      },
+      "rank": 2154
+    },
+    {
+      "id": "infocasas-193172409",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/11",
+      "title": "Urbanización - Zona Club de Golf",
+      "description": "Urbanización con gran vista al campo de Golf.\n\nUbicado a 1 minuto del Centro de Convenciones, a 3 minutos de los colegios, a 5 minutos de Punta Shopping y a 1 minuto del Aeropuerto",
+      "image": "https://example.com/foto/11-0.jpg",
+      "images": ["https://example.com/foto/11-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 220000,
+        "amount": 220000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1000,
+        "check": "confirmed"
+      },
+      "usdM2": 220,
+      "department": "Maldonado",
+      "place": "Golf",
+      "within": "Punta del Este",
+      "zone": "maldonado/golf",
+      "zones": ["maldonado/golf", "maldonado/punta-del-este"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 10",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-10",
+        "name": "Inmobiliaria de prueba 10"
+      },
+      "facts": {
+        "power": true,
+        "gated": true
+      },
+      "publishedAt": "2025-12-05",
+      "freshAt": "2025-12-05",
+      "compare": {
+        "n": 14,
+        "sellers": 10,
+        "p25": 404.7,
+        "median": 448.3,
+        "p75": 537,
+        "expectedUsd": 448300,
+        "gapPct": 51,
+        "spread": 0.33,
+        "minM2": 1000,
+        "maxM2": 1185,
+        "places": ["Golf"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 389000,
+        "houseM2": 166,
+        "houses": 37,
+        "roomUsdM2": 1018,
+        "annual": {
+          "rentUsd": 3500,
+          "q25Usd": 2400,
+          "q75Usd": 3950,
+          "n": 59,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 18000,
+          "q25Usd": 15000,
+          "q75Usd": 26500,
+          "n": 37
+        },
+        "place": "Punta del Este"
+      },
+      "growth": {
+        "place": "Punta del Este",
+        "own": false,
+        "dwellings2011": 26256,
+        "dwellings2023": 34071,
+        "dwellingsPct": 30,
+        "builtSince2015Pct": 33,
+        "emptyPct": 25,
+        "emptyMedianM2": 1048
+      },
+      "opportunity": {
+        "level": "solid",
+        "reasons": ["price"]
+      },
+      "rank": 2151
+    },
+    {
+      "id": "infocasas-193034327",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/12",
+      "title": "Ideal para inversión",
+      "description": "Espectacular terreno ubicado en Barra de Portezuelo, a tan solo 15 minutos del centro de Piriápolis y 30 minutos de Punta del Este. Lote de 1011m² de superficie total rodeado por u",
+      "image": "https://example.com/foto/12-0.jpg",
+      "images": ["https://example.com/foto/12-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 67000,
+        "amount": 67000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1011,
+        "check": "confirmed"
+      },
+      "usdM2": 66.27,
+      "department": "Maldonado",
+      "place": "Portezuelo",
+      "within": "Punta Ballena",
+      "zone": "maldonado/portezuelo",
+      "zones": ["maldonado/portezuelo", "maldonado/punta-ballena"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 11",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-11",
+        "name": "Inmobiliaria de prueba 11"
+      },
+      "facts": {},
+      "publishedAt": "2025-10-28",
+      "freshAt": "2025-10-28",
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 63.5,
+        "median": 94.7,
+        "p75": 98.1,
+        "expectedUsd": 95700,
+        "gapPct": 30,
+        "spread": 0.55,
+        "minM2": 1000,
+        "maxM2": 1201,
+        "places": ["Portezuelo"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 375000,
+        "houseM2": 186,
+        "houses": 21,
+        "roomUsdM2": 1656,
+        "annual": null,
+        "january": {
+          "usd": 12000,
+          "q25Usd": 8700,
+          "q75Usd": 14500,
+          "n": 11
+        },
+        "place": "Portezuelo"
+      },
+      "growth": {
+        "place": "Punta Ballena",
+        "own": false,
+        "dwellings2011": 2391,
+        "dwellings2023": 4088,
+        "dwellingsPct": 71,
+        "builtSince2015Pct": 23,
+        "emptyPct": 59,
+        "emptyMedianM2": 1100
+      },
+      "opportunity": {
+        "level": "exploratory",
+        "reasons": ["rent"]
+      },
+      "rank": 1130
+    },
+    {
+      "id": "infocasas-194301715",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/13",
+      "title": "Terreno en Venta",
+      "description": "En venta terreno en Rincon del Indio de 920m2, excelente ubicación.\n\nEspectacular terreno ubicado a pocas cuadras del mar, en Rincón del Indio, Parada 23 de la Playa Brava, una de ",
+      "image": "https://example.com/foto/13-0.jpg",
+      "images": ["https://example.com/foto/13-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 168000,
+        "amount": 168000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 920,
+        "check": "confirmed"
+      },
+      "usdM2": 182.6,
+      "department": "Maldonado",
+      "place": "Rincón del Indio",
+      "within": "Punta del Este",
+      "zone": "maldonado/rincon-del-indio",
+      "zones": ["maldonado/rincon-del-indio", "maldonado/punta-del-este"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.9219063,
+        "lng": -54.8937531,
+        "precision": "shared"
+      },
+      "sellerName": "Inmobiliaria de prueba 12",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-12",
+        "name": "Inmobiliaria de prueba 12"
+      },
+      "facts": {
+        "frontM": 23
+      },
+      "publishedAt": "2026-09-23",
+      "freshAt": "2026-09-23",
+      "compare": {
+        "n": 14,
+        "sellers": 12,
+        "p25": 181.2,
+        "median": 243,
+        "p75": 265.8,
+        "expectedUsd": 223500,
+        "gapPct": 25,
+        "spread": 0.47,
+        "minM2": 1000,
+        "maxM2": 1490,
+        "places": ["Rincón del Indio"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 590000,
+        "houseM2": 223,
+        "houses": 26,
+        "roomUsdM2": 1892,
+        "annual": {
+          "rentUsd": 2200,
+          "q25Usd": 2200,
+          "q75Usd": 2750,
+          "n": 7,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 19250,
+          "q25Usd": 13875,
+          "q75Usd": 26750,
+          "n": 20
+        },
+        "place": "Rincón del Indio"
+      },
+      "growth": {
+        "place": "Punta del Este",
+        "own": false,
+        "dwellings2011": 26256,
+        "dwellings2023": 34071,
+        "dwellingsPct": 30,
+        "builtSince2015Pct": 33,
+        "emptyPct": 25,
+        "emptyMedianM2": 1048
+      },
+      "opportunity": {
+        "level": "exploratory",
+        "reasons": ["rent"]
+      },
+      "rank": 1125
+    },
+    {
+      "id": "infocasas-191840092",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/14",
+      "title": "Terreno en La Serena, Punta Ballena - Ref : PBI14321",
+      "description": "Terreno de 1007m² en La Serena, un barrio jardín único en Punta Ballena.\n\nUn proyecto pensado y diseñado que ofrece una amplia variedad de tipologías de lotes desde 1000m² y casas.",
+      "image": "https://example.com/foto/14-0.jpg",
+      "images": ["https://example.com/foto/14-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 90000,
+        "amount": 90000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1007,
+        "check": "confirmed"
+      },
+      "usdM2": 89.37,
+      "department": "Maldonado",
+      "place": "Laguna del Sauce",
+      "within": "Punta Ballena",
+      "zone": "maldonado/laguna-del-sauce",
+      "zones": ["maldonado/laguna-del-sauce", "maldonado/punta-ballena"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 5",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-5",
+        "name": "Inmobiliaria de prueba 5"
+      },
+      "facts": {
+        "sewer": true,
+        "financing": true
+      },
+      "publishedAt": "2025-01-03",
+      "freshAt": "2025-01-03",
+      "compare": {
+        "n": 14,
+        "sellers": 12,
+        "p25": 81.5,
+        "median": 118.9,
+        "p75": 124.2,
+        "expectedUsd": 119800,
+        "gapPct": 25,
+        "spread": 0.52,
+        "minM2": 594,
+        "maxM2": 1410,
+        "places": ["Laguna del Sauce", "Portezuelo", "Ocean Park", "Sauce de Portezuelo"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 374250,
+        "houseM2": 130,
+        "houses": 42,
+        "roomUsdM2": 2187,
+        "annual": {
+          "rentUsd": 2200,
+          "q25Usd": 1514,
+          "q75Usd": 2450,
+          "n": 15,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 16000,
+          "q25Usd": 10750,
+          "q75Usd": 23750,
+          "n": 15
+        },
+        "place": "Punta Ballena"
+      },
+      "growth": {
+        "place": "Punta Ballena",
+        "own": false,
+        "dwellings2011": 2391,
+        "dwellings2023": 4088,
+        "dwellingsPct": 71,
+        "builtSince2015Pct": 23,
+        "emptyPct": 59,
+        "emptyMedianM2": 1100
+      },
+      "opportunity": {
+        "level": "exploratory",
+        "reasons": ["rent"]
+      },
+      "rank": 1125
+    },
+    {
+      "id": "infocasas-192458977",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/15",
+      "title": "WABI, Terrenos en venta!",
+      "description": "Terrenos en venta dentro de WABI, barrio cerrado!\n\nLotes 1, 2, 4 y 5 todos con 1000 m2 y una vista espectacular.\n\nUbicación: El Chorro, Manantiales\n\nA 700 m del mar, 5 de Bikini Be",
+      "image": "https://example.com/foto/15-0.jpg",
+      "images": ["https://example.com/foto/15-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 160000,
+        "amount": 160000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1000,
+        "check": "confirmed"
+      },
+      "usdM2": 160,
+      "department": "Maldonado",
+      "place": "Montoya",
+      "within": "La Barra",
+      "zone": "maldonado/montoya",
+      "zones": ["maldonado/montoya", "maldonado/la-barra"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 13",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-13",
+        "name": "Inmobiliaria de prueba 13"
+      },
+      "facts": {
+        "power": true,
+        "sewer": true,
+        "gated": true,
+        "sea": "1000"
+      },
+      "publishedAt": "2025-05-28",
+      "freshAt": "2025-05-28",
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 316.5,
+        "median": 350,
+        "p75": 413,
+        "expectedUsd": 350000,
+        "gapPct": 54,
+        "spread": 0.31,
+        "minM2": 1000,
+        "maxM2": 1066,
+        "places": ["Montoya"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 690000,
+        "houseM2": 180,
+        "houses": 22,
+        "roomUsdM2": 2944,
+        "annual": null,
+        "january": {
+          "usd": 25000,
+          "q25Usd": 19800,
+          "q75Usd": 30500,
+          "n": 37
+        },
+        "place": "Montoya"
+      },
+      "growth": {
+        "place": "La Barra",
+        "own": false,
+        "dwellings2011": 1210,
+        "dwellings2023": 1450,
+        "dwellingsPct": 20,
+        "builtSince2015Pct": 30,
+        "emptyPct": 41,
+        "emptyMedianM2": 600
+      },
+      "opportunity": {
+        "level": "solid",
+        "reasons": ["price", "rent"]
+      },
+      "rank": 2254
+    },
+    {
+      "id": "infocasas-193806378",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/16",
+      "title": "VENTA TERRENO EN PUEBLO GARZÓN 591 M² A METROS DE LA PLAZA PRINCIPAL",
+      "description": "Terreno de 591 m² en una de las mejores ubicaciones de Pueblo Garzón, a solo 100 metros de la plaza principal.\n\nUbicado dentro del corazón del pueblo, el lote se encuentra a pasos ",
+      "image": "https://example.com/foto/16-0.jpg",
+      "images": ["https://example.com/foto/16-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 75000,
+        "amount": 75000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 591,
+        "check": "confirmed"
+      },
+      "usdM2": 126.9,
+      "department": "Maldonado",
+      "place": "Pueblo Garzón",
+      "within": "José Ignacio",
+      "zone": "maldonado/pueblo-garzon",
+      "zones": ["maldonado/pueblo-garzon", "maldonado/jose-ignacio"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.5939367,
+        "lng": -54.5469432,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 14",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-14",
+        "name": "Inmobiliaria de prueba 14"
+      },
+      "facts": {
+        "financing": true,
+        "swap": true
+      },
+      "publishedAt": "2026-05-27",
+      "freshAt": "2026-05-27",
+      "compare": {
+        "n": 14,
+        "sellers": 10,
+        "p25": 213.6,
+        "median": 254.1,
+        "p75": 298.5,
+        "expectedUsd": 150200,
+        "gapPct": 50,
+        "spread": 0.4,
+        "minM2": 570,
+        "maxM2": 863,
+        "places": ["José Ignacio", "Pueblo Garzón", "Santa Monica", "Edén Rock"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 1100000,
+        "houseM2": 210,
+        "houses": 25,
+        "roomUsdM2": 4881,
+        "annual": null,
+        "january": {
+          "usd": 36000,
+          "q25Usd": 28000,
+          "q75Usd": 51000,
+          "n": 41
+        },
+        "place": "José Ignacio"
+      },
+      "growth": {
+        "place": "Garzón",
+        "own": true,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 16,
+        "emptyPct": 68,
+        "emptyMedianM2": 590
+      },
+      "opportunity": {
+        "level": "solid",
+        "reasons": ["price", "rent"]
+      },
+      "rank": 2250
+    },
+    {
+      "id": "infocasas-193761311",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/17",
+      "title": "Venta terrenos Piedras del chileno, Punta del este",
+      "description": "Terrenos en venta en Piedras del Chileno, Playa Mansa, Punta del Este\n\n2 terrenos linderos en venta\n\na 500 mts de mar\n\nOrientación _______\n\nMetraje: 1238 m2\n\nTotal 2476m2\n\nSe puede",
+      "image": "https://example.com/foto/17-0.jpg",
+      "images": ["https://example.com/foto/17-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 145000,
+        "amount": 145000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1238,
+        "check": "confirmed"
+      },
+      "usdM2": 117.1,
+      "department": "Maldonado",
+      "place": "Pinares",
+      "within": "Punta del Este",
+      "zone": "maldonado/pinares",
+      "zones": ["maldonado/pinares", "maldonado/punta-del-este"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 13",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-13",
+        "name": "Inmobiliaria de prueba 13"
+      },
+      "facts": {
+        "floors": 3,
+        "sea": "500"
+      },
+      "publishedAt": "2026-05-18",
+      "freshAt": "2026-05-18",
+      "compare": {
+        "n": 14,
+        "sellers": 10,
+        "p25": 191.2,
+        "median": 223.8,
+        "p75": 232.4,
+        "expectedUsd": 277100,
+        "gapPct": 48,
+        "spread": 0.22,
+        "minM2": 1000,
+        "maxM2": 1542,
+        "places": ["Pinares"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 365000,
+        "houseM2": 134,
+        "houses": 85,
+        "roomUsdM2": 1642,
+        "annual": {
+          "rentUsd": 2000,
+          "q25Usd": 2000,
+          "q75Usd": 2350,
+          "n": 25,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 11200,
+          "q25Usd": 9150,
+          "q75Usd": 15125,
+          "n": 48
+        },
+        "place": "Pinares"
+      },
+      "growth": {
+        "place": "Punta del Este",
+        "own": false,
+        "dwellings2011": 26256,
+        "dwellings2023": 34071,
+        "dwellingsPct": 30,
+        "builtSince2015Pct": 33,
+        "emptyPct": 25,
+        "emptyMedianM2": 1048
+      },
+      "opportunity": {
+        "level": "solid",
+        "reasons": ["price", "rent"]
+      },
+      "rank": 2248
+    },
+    {
+      "id": "infocasas-192233652",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/18",
+      "title": "TERRENO LIMPIO Y NIVELADO, LISTO PARA CONSTRUIR. PLAYA HERMOSA.",
+      "description": "*T101533* El terreno se encuentra listo para construir o colocar container, ya que está limpio, amojonado y con dados estructurales.\nCuenta con pozo negro ya terminado.\nServicio de",
+      "image": "https://example.com/foto/18-0.jpg",
+      "images": ["https://example.com/foto/18-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 38000,
+        "amount": 38000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 453,
+        "check": "declared"
+      },
+      "usdM2": 83.89,
+      "department": "Maldonado",
+      "place": "Piriápolis",
+      "within": "",
+      "zone": "maldonado/piriapolis",
+      "zones": ["maldonado/piriapolis"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.826007843018,
+        "lng": -55.29634475708,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 15",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-15",
+        "name": "Inmobiliaria de prueba 15"
+      },
+      "facts": {
+        "well": true,
+        "power": true,
+        "fenced": true
+      },
+      "publishedAt": "2025-04-04",
+      "freshAt": "2025-04-04",
+      "compare": {
+        "n": 14,
+        "sellers": 10,
+        "p25": 83.4,
+        "median": 115.3,
+        "p75": 133,
+        "expectedUsd": 52200,
+        "gapPct": 27,
+        "spread": 0.59,
+        "minM2": 300,
+        "maxM2": 752,
+        "places": ["Piriápolis", "Playa Hermosa", "Solís", "Punta Fría"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 155000,
+        "houseM2": 60,
+        "houses": 47,
+        "roomUsdM2": 1950,
+        "annual": {
+          "rentUsd": 729,
+          "q25Usd": 658,
+          "q75Usd": 787,
+          "n": 7,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 4300,
+          "q25Usd": 2700,
+          "q75Usd": 4900,
+          "n": 13
+        },
+        "place": "Piriápolis"
+      },
+      "growth": {
+        "place": "Piriápolis",
+        "own": true,
+        "dwellings2011": 8489,
+        "dwellings2023": 10750,
+        "dwellingsPct": 27,
+        "builtSince2015Pct": 15,
+        "emptyPct": 35,
+        "emptyMedianM2": 612
+      },
+      "opportunity": {
+        "level": "exploratory",
+        "reasons": ["rent", "growth"]
+      },
+      "rank": 1227
+    },
+    {
+      "id": "infocasas-191068384",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/19",
+      "title": "LAGUNA ESCONDIDA - M 1",
+      "description": "Exclusivo barrio privado de José Ignacio, con 227 lotes.Camineria en perfecto estado con terrenos de muy buen tamaño !\n\nAmenities del lugar:\ninfinit pool\nspa\ngimnasio\nCanchas de te",
+      "image": "https://example.com/foto/19-0.jpg",
+      "images": ["https://example.com/foto/19-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 420000,
+        "amount": 420000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 2401,
+        "check": "declared"
+      },
+      "usdM2": 174.9,
+      "department": "Maldonado",
+      "place": "José Ignacio",
+      "within": "",
+      "zone": "maldonado/jose-ignacio",
+      "zones": ["maldonado/jose-ignacio"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 7",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-7",
+        "name": "Inmobiliaria de prueba 7"
+      },
+      "facts": {
+        "gated": true
+      },
+      "publishedAt": "2024-06-25",
+      "freshAt": "2024-06-25",
+      "compare": {
+        "n": 14,
+        "sellers": 9,
+        "p25": 174.5,
+        "median": 225.2,
+        "p75": 239.7,
+        "expectedUsd": 540700,
+        "gapPct": 22,
+        "spread": 0.37,
+        "minM2": 1681,
+        "maxM2": 2816,
+        "places": ["José Ignacio"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 1100000,
+        "houseM2": 210,
+        "houses": 25,
+        "roomUsdM2": 3238,
+        "annual": null,
+        "january": {
+          "usd": 36000,
+          "q25Usd": 28000,
+          "q75Usd": 51000,
+          "n": 41
+        },
+        "place": "José Ignacio"
+      },
+      "growth": {
+        "place": "José Ignacio",
+        "own": true,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 50,
+        "emptyPct": 62,
+        "emptyMedianM2": 1162
+      },
+      "opportunity": {
+        "level": "exploratory",
+        "reasons": ["rent", "growth"]
+      },
+      "rank": 1222
+    },
+    {
+      "id": "infocasas-194765060",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/20",
+      "title": "Venta Lote en Arenas de Jose Ignacio - LLA2637421",
+      "description": "1748 metros cuadrados, ubicados en Arenas de Jose Ignacio con orientación este, y lindero al desarrollo Laguna Escondida.\nZona con interés y enclave de Posadas y Gastronomia.\nLLA26",
+      "image": "https://example.com/foto/20-0.jpg",
+      "images": ["https://example.com/foto/20-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 370000,
+        "amount": 370000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1748,
+        "check": "confirmed"
+      },
+      "usdM2": 211.7,
+      "department": "Maldonado",
+      "place": "José Ignacio",
+      "within": "",
+      "zone": "maldonado/jose-ignacio",
+      "zones": ["maldonado/jose-ignacio"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 16",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-16",
+        "name": "Inmobiliaria de prueba 16"
+      },
+      "facts": {},
+      "publishedAt": "2026-12-19",
+      "freshAt": "2026-12-19",
+      "compare": {
+        "n": 14,
+        "sellers": 10,
+        "p25": 211,
+        "median": 263.2,
+        "p75": 329.2,
+        "expectedUsd": 460000,
+        "gapPct": 20,
+        "spread": 0.56,
+        "minM2": 1463,
+        "maxM2": 1996,
+        "places": ["José Ignacio"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 1100000,
+        "houseM2": 210,
+        "houses": 25,
+        "roomUsdM2": 3476,
+        "annual": null,
+        "january": {
+          "usd": 36000,
+          "q25Usd": 28000,
+          "q75Usd": 51000,
+          "n": 41
+        },
+        "place": "José Ignacio"
+      },
+      "growth": {
+        "place": "José Ignacio",
+        "own": true,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 50,
+        "emptyPct": 62,
+        "emptyMedianM2": 1162
+      },
+      "opportunity": {
+        "level": "exploratory",
+        "reasons": ["rent", "growth"]
+      },
+      "rank": 1220
+    },
+    {
+      "id": "infocasas-193693120",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/21",
+      "title": "Chacra de 15 has en excelente ubicación",
+      "description": "Chacra de 15 has.\n\nFrente a El Quijote barrio privado\n\nIdeal para construir tu hogar o desarrollar tu proyecto !\n\nNo dejes pasar esta oportunidad de inversión en un entorno privile",
+      "image": "https://example.com/foto/21-0.jpg",
+      "images": ["https://example.com/foto/21-0.jpg"],
+      "kind": "chacra",
+      "price": {
+        "usd": 600000,
+        "amount": 600000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 150000,
+        "check": "confirmed"
+      },
+      "usdM2": 4,
+      "department": "Maldonado",
+      "place": "Manantiales",
+      "within": "La Barra",
+      "zone": "maldonado/manantiales",
+      "zones": ["maldonado/manantiales", "maldonado/la-barra"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 17",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-17",
+        "name": "Inmobiliaria de prueba 17"
+      },
+      "facts": {
+        "gated": true
+      },
+      "publishedAt": "2026-04-30",
+      "freshAt": "2026-04-30",
+      "compare": {
+        "n": 14,
+        "sellers": 12,
+        "p25": 8.32,
+        "median": 8.81,
+        "p75": 11.3,
+        "expectedUsd": 1322000,
+        "gapPct": 55,
+        "spread": 0.35,
+        "minM2": 100000,
+        "maxM2": 220000,
+        "places": ["Manantiales", "La Barra"],
+        "keys": []
+      },
+      "growth": {
+        "place": "Manantiales",
+        "own": true,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 59,
+        "emptyPct": 40,
+        "emptyMedianM2": 425
+      },
+      "opportunity": {
+        "level": "exploratory",
+        "reasons": ["price", "growth"]
+      },
+      "rank": 1255
+    },
+    {
+      "id": "infocasas-193463102",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/22",
+      "title": "Chacra - Manantiales. Sobre Ruta 104. KM 13",
+      "description": "A la venta 50 hectaréas sobre KM 13 de la Ruta 104\n\nCCH3763388",
+      "image": "https://example.com/foto/22-0.jpg",
+      "images": ["https://example.com/foto/22-0.jpg"],
+      "kind": "chacra",
+      "price": {
+        "usd": 2500000,
+        "amount": 2500000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 500000,
+        "check": "text"
+      },
+      "usdM2": 5,
+      "department": "Maldonado",
+      "place": "Manantiales",
+      "within": "La Barra",
+      "zone": "maldonado/manantiales",
+      "zones": ["maldonado/manantiales", "maldonado/la-barra"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 2",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-2",
+        "name": "Inmobiliaria de prueba 2"
+      },
+      "facts": {},
+      "publishedAt": "2026-03-04",
+      "freshAt": "2026-03-04",
+      "compare": {
+        "n": 14,
+        "sellers": 12,
+        "p25": 6.64,
+        "median": 10.1,
+        "p75": 10.2,
+        "expectedUsd": 5057600,
+        "gapPct": 51,
+        "spread": 0.53,
+        "minM2": 200000,
+        "maxM2": 530000,
+        "places": ["Manantiales"],
+        "keys": []
+      },
+      "growth": {
+        "place": "Manantiales",
+        "own": true,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 59,
+        "emptyPct": 40,
+        "emptyMedianM2": 425
+      },
+      "opportunity": {
+        "level": "exploratory",
+        "reasons": ["price", "growth"]
+      },
+      "rank": 1251
+    },
+    {
+      "id": "infocasas-193226834",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/23",
+      "title": "Estancia Agrícola Ganadera en Flores",
+      "description": "Estancia completa en excelentes condiciones y pleno funcionamiento.\nUbicación inmejorable.\n\n60 % del campo en rotación agrícola, 40 % en campo natural.\nSistematizada con caminería ",
+      "image": "https://example.com/foto/23-0.jpg",
+      "images": ["https://example.com/foto/23-0.jpg"],
+      "kind": "campo",
+      "price": {
+        "usd": 13600000,
+        "amount": 8500,
+        "currency": "USD",
+        "basis": "per_hectare",
+        "from": false
+      },
+      "area": {
+        "m2": 16000000,
+        "check": "confirmed"
+      },
+      "usdM2": 0.85,
+      "department": "Flores",
+      "place": "Trinidad",
+      "within": "",
+      "zone": "flores/trinidad",
+      "zones": ["flores/trinidad"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 18",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-18",
+        "name": "Inmobiliaria de prueba 18"
+      },
+      "facts": {
+        "coneat": 115
+      },
+      "publishedAt": "2025-12-22",
+      "freshAt": "2025-12-22",
+      "growth": {
+        "place": "Trinidad",
+        "own": true,
+        "dwellings2011": 8452,
+        "dwellings2023": 9858,
+        "dwellingsPct": 17,
+        "builtSince2015Pct": 8,
+        "emptyPct": 18,
+        "emptyMedianM2": 367
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194394056",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/24",
+      "title": "Establecimiento Ganadero-Agrícola 259 ha – Excelente Conectividad sobre Ruta 8 (Lavalleja)",
+      "description": "EN EXCLUSIVA | CAMPO 259 HA | LAVALLEJA | 97 KM DE MINAS | RUTA 8\nExcelente establecimiento de 259 hectáreas en el departamento de Lavalleja, con frente directo sobre Ruta 8, ubica",
+      "image": "https://example.com/foto/24-0.jpg",
+      "images": ["https://example.com/foto/24-0.jpg"],
+      "kind": "campo",
+      "price": {
+        "usd": 1087800,
+        "amount": 4200,
+        "currency": "USD",
+        "basis": "per_hectare",
+        "from": false
+      },
+      "area": {
+        "m2": 2590000,
+        "check": "text"
+      },
+      "usdM2": 0.42,
+      "department": "Lavalleja",
+      "place": "Piraraja",
+      "within": "",
+      "zone": "lavalleja/piraraja",
+      "zones": ["lavalleja/piraraja"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -33.796202282155,
+        "lng": -54.779886771932,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 19",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-19",
+        "name": "Inmobiliaria de prueba 19"
+      },
+      "facts": {
+        "power": true,
+        "coneat": 103
+      },
+      "publishedAt": "2026-10-13",
+      "freshAt": "2026-10-13",
+      "growth": {
+        "place": "Pirarajá",
+        "own": true,
+        "dwellings2011": 386,
+        "dwellings2023": 486,
+        "dwellingsPct": 26,
+        "builtSince2015Pct": 3,
+        "emptyPct": 45,
+        "emptyMedianM2": 1000
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194350767",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/25",
+      "title": "CAMPO EN MALDONADO",
+      "description": "Campo ganadero forestal en Maldonado.\nBuena casa principal y de personal.\nInstalaciones de trabajo.\nTajamar.\nAguadas naturales (cañada del Rincón).\nBuenos accesos (sobre Ruta 39).\n",
+      "image": "https://example.com/foto/25-0.jpg",
+      "images": ["https://example.com/foto/25-0.jpg"],
+      "kind": "campo",
+      "price": {
+        "usd": 3000000,
+        "amount": 3000000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 2940000,
+        "check": "declared"
+      },
+      "usdM2": 1.02,
+      "building": true,
+      "department": "Maldonado",
+      "place": "Maldonado",
+      "within": "",
+      "zone": "maldonado/maldonado",
+      "zones": ["maldonado/maldonado"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 20",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-20",
+        "name": "Inmobiliaria de prueba 20"
+      },
+      "facts": {},
+      "publishedAt": "2026-10-02",
+      "freshAt": "2026-10-02",
+      "growth": {
+        "place": "Maldonado",
+        "own": true,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 21,
+        "emptyPct": 42,
+        "emptyMedianM2": 317
+      },
+      "rank": -80
+    },
+    {
+      "id": "infocasas-194350694",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/26",
+      "title": "POTRERO \"ANGOSTURA\"",
+      "description": "Campo de recreo en Colonia. Más de 2 km de Costa sobre Río de la Plata. Excelentes accesos todo el año por camino departamental. A solo 3 km de Ruta 1.",
+      "image": "https://example.com/foto/26-0.jpg",
+      "images": ["https://example.com/foto/26-0.jpg"],
+      "kind": "campo",
+      "price": {
+        "usd": 4840000,
+        "amount": 4840000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1100000,
+        "check": "declared"
+      },
+      "usdM2": 4.4,
+      "department": "Colonia",
+      "place": "Colonia del Sacramento",
+      "within": "",
+      "zone": "colonia/colonia-del-sacramento",
+      "zones": ["colonia/colonia-del-sacramento"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 20",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-20",
+        "name": "Inmobiliaria de prueba 20"
+      },
+      "facts": {},
+      "publishedAt": "2026-10-02",
+      "freshAt": "2026-10-02",
+      "growth": {
+        "place": "Colonia del Sacramento",
+        "own": true,
+        "dwellings2011": 12335,
+        "dwellings2023": 15798,
+        "dwellingsPct": 28,
+        "builtSince2015Pct": 13,
+        "emptyPct": 43,
+        "emptyMedianM2": 500
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-190841749",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/27",
+      "title": "CHACRA DE 9 HA UBICADA EN PASO ANTOLIN, COLONIA.",
+      "description": "Bonita chacra de 9 HA ubicada en Paso Antolín, en inmejorable estado. A tan solo 30 min del centro de la ciudad de Colonia.\n\nComodidades:\n- Gran living comedor con hogar a leña\n- C",
+      "image": "https://example.com/foto/27-0.jpg",
+      "images": ["https://example.com/foto/27-0.jpg"],
+      "kind": "chacra",
+      "price": {
+        "usd": 370000,
+        "amount": 370000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 90000,
+        "check": "text"
+      },
+      "usdM2": 4.111,
+      "building": true,
+      "builtM2": 200,
+      "department": "Colonia",
+      "place": "Paso Antolín",
+      "within": "",
+      "zone": "colonia/paso-antolin",
+      "zones": ["colonia/paso-antolin"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.172879,
+        "lng": -57.773581,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 21",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-21",
+        "name": "Inmobiliaria de prueba 21"
+      },
+      "facts": {},
+      "publishedAt": "2024-01-11",
+      "freshAt": "2024-01-11",
+      "rank": -80
+    },
+    {
+      "id": "infocasas-194495655",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/28",
+      "title": "Venta Chacra 8 Hás San Carlos R39",
+      "description": "Chacra en San Carlos - San Carlos\n\nCon todas las comodidades, a pasos de San Carlos y del empalme con ruta 9, A menos de 20 kmts de Punta del Este.\n\nUbicada sobre la ruta.\n\nObtenga",
+      "image": "https://example.com/foto/28-0.jpg",
+      "images": ["https://example.com/foto/28-0.jpg"],
+      "kind": "chacra",
+      "price": {
+        "usd": 365000,
+        "amount": 365000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 80000,
+        "check": "confirmed"
+      },
+      "usdM2": 4.563,
+      "department": "Maldonado",
+      "place": "San Carlos",
+      "within": "",
+      "zone": "maldonado/san-carlos",
+      "zones": ["maldonado/san-carlos"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.7898703,
+        "lng": -54.9202492,
+        "precision": "shared"
+      },
+      "sellerName": "Inmobiliaria de prueba 22",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-22",
+        "name": "Inmobiliaria de prueba 22"
+      },
+      "facts": {
+        "well": true
+      },
+      "publishedAt": "2026-11-03",
+      "freshAt": "2026-11-03",
+      "compare": {
+        "n": 14,
+        "sellers": 12,
+        "p25": 1.62,
+        "median": 2.6,
+        "p75": 3.34,
+        "expectedUsd": 208000,
+        "gapPct": -75,
+        "spread": 1.06,
+        "minM2": 60000,
+        "maxM2": 100000,
+        "places": ["San Carlos"],
+        "keys": []
+      },
+      "growth": {
+        "place": "San Carlos",
+        "own": true,
+        "dwellings2011": 11236,
+        "dwellings2023": 13393,
+        "dwellingsPct": 19,
+        "builtSince2015Pct": 14,
+        "emptyPct": 44,
+        "emptyMedianM2": 327
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194539080",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/29",
+      "title": "ATENCION!!! Chacra 5 hás. con Olivos",
+      "description": "Hermosa chacra cerca Laguna del Sauce, de 5 hás. con olivos! Enclavada entre colinas con vistas 360° y la puesta del sol en todas las estaciones del año!\n\nHay 750 Olivos en plena p",
+      "image": "https://example.com/foto/29-0.jpg",
+      "images": ["https://example.com/foto/29-0.jpg"],
+      "kind": "chacra",
+      "price": {
+        "usd": 1100000,
+        "amount": 1100000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 50000,
+        "check": "confirmed"
+      },
+      "usdM2": 22,
+      "department": "Maldonado",
+      "place": "Laguna del Sauce",
+      "within": "Punta Ballena",
+      "zone": "maldonado/laguna-del-sauce",
+      "zones": ["maldonado/laguna-del-sauce", "maldonado/punta-ballena"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.768814846966,
+        "lng": -55.015083601074,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 23",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-23",
+        "name": "Inmobiliaria de prueba 23"
+      },
+      "facts": {},
+      "publishedAt": "2026-11-11",
+      "freshAt": "2026-11-11",
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 3.98,
+        "median": 6.4,
+        "p75": 9.93,
+        "expectedUsd": 320000,
+        "gapPct": -244,
+        "spread": 1.49,
+        "minM2": 50000,
+        "maxM2": 60000,
+        "places": ["Laguna del Sauce"],
+        "keys": []
+      },
+      "growth": {
+        "place": "Punta Ballena",
+        "own": false,
+        "dwellings2011": 2391,
+        "dwellings2023": 4088,
+        "dwellingsPct": 71,
+        "builtSince2015Pct": 23,
+        "emptyPct": 59,
+        "emptyMedianM2": 1100
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194484507",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/30",
+      "title": "Chacra de 6has proxima a pueblo Eden",
+      "description": "Escapa a la Tranquilidad: Chacra en Zona Rural\n\nDescubre el refugio perfecto en esta encantadora chacra ubicada en una serena zona rural. Ideal para quienes buscan un estilo de vid",
+      "image": "https://example.com/foto/30-0.jpg",
+      "images": ["https://example.com/foto/30-0.jpg"],
+      "kind": "chacra",
+      "price": {
+        "usd": 340000,
+        "amount": 340000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 60000,
+        "check": "text"
+      },
+      "usdM2": 5.667,
+      "department": "Maldonado",
+      "place": "",
+      "within": "",
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.955,
+        "lng": -54.971,
+        "precision": "shared"
+      },
+      "sellerName": "Inmobiliaria de prueba 12",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-12",
+        "name": "Inmobiliaria de prueba 12"
+      },
+      "facts": {},
+      "publishedAt": "2026-10-30",
+      "freshAt": "2026-10-30",
+      "rank": -70
+    },
+    {
+      "id": "infocasas-193593038",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/31",
+      "title": "VENTA/Terreno 600 m2/Ciudad del Plata/ Playa Pascual/Financiación.",
+      "description": "¡Excelente Oportunidad Para Construir tus Sueños, Ubicacion Inmejorable.\n-Hermoso terreno de 600 metros cuadrados APROXIMADOS ESQUINA !. !. !.\n-Precio se charla, entrega y cuotas.F",
+      "image": "https://example.com/foto/31-0.jpg",
+      "images": ["https://example.com/foto/31-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 25000,
+        "amount": 25000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 600,
+        "check": "conflict"
+      },
+      "usdM2": 41.67,
+      "department": "San José",
+      "place": "Playa Pascual",
+      "within": "",
+      "zone": "san-jose/playa-pascual",
+      "zones": ["san-jose/playa-pascual"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 24",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-24",
+        "name": "Inmobiliaria de prueba 24"
+      },
+      "facts": {
+        "corner": true,
+        "sea": "1000",
+        "financing": true
+      },
+      "conditions": ["possession"],
+      "publishedAt": "2026-04-05",
+      "freshAt": "2026-04-05",
+      "rank": -80
+    },
+    {
+      "id": "infocasas-193891954",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/32",
+      "title": "Venta terreno La Blanqueada desarrollo inmobiliario inversores",
+      "description": "ALPHA REALTORS: Bienes Raíces, Desarrollos & inversiones, OFRECE:\n\nATENCIÓN DESARROLLISTAS, EXCELENTE OPORTUNIDAD DE INVERSIÓN:\n\nA saber:\nVenta de terreno para desarrollo inmobilia",
+      "image": "https://example.com/foto/32-0.jpg",
+      "images": ["https://example.com/foto/32-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 397000,
+        "amount": 397000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 326,
+        "check": "confirmed"
+      },
+      "usdM2": 1218,
+      "department": "Montevideo",
+      "place": "La Blanqueada",
+      "within": "",
+      "zone": "montevideo/la-blanqueada",
+      "zones": ["montevideo/la-blanqueada"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 25",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-25",
+        "name": "Inmobiliaria de prueba 25"
+      },
+      "facts": {
+        "frontM": 12,
+        "water": true,
+        "power": true,
+        "fos": 80,
+        "heightM": 16.5,
+        "floors": 10
+      },
+      "conditions": ["presale"],
+      "publishedAt": "2026-06-19",
+      "freshAt": "2026-06-19",
+      "repeated": true,
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 907.9,
+        "median": 1111,
+        "p75": 1222,
+        "expectedUsd": 362100,
+        "gapPct": -10,
+        "spread": 0.35,
+        "minM2": 302,
+        "maxM2": 593,
+        "places": ["La Blanqueada"],
+        "keys": []
+      },
+      "rank": -20
+    },
+    {
+      "id": "infocasas-194749935",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/33",
+      "title": "Venta Chacra Atlantida",
+      "description": "Hermosa chacra de 3 hectáreas en Terrazas de la Laguna – AtlántidaUbicada en el exclusivo barrio privado Terrazas de la Laguna, a minutos de Atlántida. Un entorno familiar, seguro ",
+      "image": "https://example.com/foto/33-0.jpg",
+      "images": ["https://example.com/foto/33-0.jpg"],
+      "kind": "chacra",
+      "price": {
+        "usd": 5000,
+        "amount": 200000,
+        "currency": "UYU",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 30000,
+        "check": "text"
+      },
+      "usdM2": 0.1667,
+      "building": true,
+      "department": "Canelones",
+      "place": "Atlántida Sur",
+      "within": "",
+      "zone": "canelones/atlantida-sur",
+      "zones": ["canelones/atlantida-sur"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 2",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-2",
+        "name": "Inmobiliaria de prueba 2"
+      },
+      "facts": {
+        "gated": true,
+        "financing": true,
+        "swap": true
+      },
+      "publishedAt": "2026-12-16",
+      "freshAt": "2026-12-16",
+      "growth": {
+        "place": "Atlántida",
+        "own": true,
+        "dwellings2011": 4464,
+        "dwellings2023": 5298,
+        "dwellingsPct": 19,
+        "builtSince2015Pct": 8,
+        "emptyPct": 20,
+        "emptyMedianM2": 607
+      },
+      "rank": -80
+    },
+    {
+      "id": "infocasas-192668527",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/34",
+      "title": "Vendo Chacra en Las Cañas",
+      "description": "Vivir en lo alto: una joya en Las Cañas\nA solo 45 km de Punta del Este y 20 km de San Carlos, sobre Ruta 39, se encuentra esta chacra única de 5 hectáreas, en lo más alto de las si",
+      "kind": "chacra",
+      "price": {
+        "usd": 330000,
+        "amount": 330000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 50000,
+        "check": "text"
+      },
+      "usdM2": 6.6,
+      "building": true,
+      "builtM2": 210,
+      "department": "Maldonado",
+      "place": "",
+      "within": "",
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.7343616,
+        "lng": -54.9922242,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 26",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-26",
+        "name": "Inmobiliaria de prueba 26"
+      },
+      "facts": {
+        "financing": true,
+        "swap": true
+      },
+      "publishedAt": "2025-07-22",
+      "freshAt": "2025-07-22",
+      "rank": -100
+    },
+    {
+      "id": "infocasas-194381924",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/35",
+      "title": "Venta Terreno Barrio Privado Balneario Buenos Aires",
+      "description": "Una oportunidad única para construir tu propia casa en El Nido, un barrio privado sustentable frente al océano, en una de las zonas más exclusivas de Punta del Este.\n\nEl proyecto c",
+      "image": "https://example.com/foto/35-0.jpg",
+      "images": ["https://example.com/foto/35-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 385866,
+        "amount": 385866,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1025,
+        "check": "declared"
+      },
+      "usdM2": 376.5,
+      "department": "Maldonado",
+      "place": "Balneario Buenos Aires",
+      "within": "La Barra",
+      "zone": "maldonado/balneario-buenos-aires",
+      "zones": ["maldonado/balneario-buenos-aires", "maldonado/la-barra"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.8848481,
+        "lng": -54.7754995,
+        "precision": "shared"
+      },
+      "sellerName": "Inmobiliaria de prueba 27",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-27",
+        "name": "Inmobiliaria de prueba 27"
+      },
+      "facts": {
+        "gated": true,
+        "sea": "front"
+      },
+      "publishedAt": "2026-10-09",
+      "freshAt": "2026-10-09",
+      "repeated": true,
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 358.7,
+        "median": 364.3,
+        "p75": 380.6,
+        "expectedUsd": 373400,
+        "gapPct": -3,
+        "spread": 0.06,
+        "minM2": 834,
+        "maxM2": 1200,
+        "places": ["Balneario Buenos Aires", "Manantiales"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 174995,
+        "houseM2": 92,
+        "houses": 36,
+        "roomUsdM2": -2292,
+        "annual": {
+          "rentUsd": 693,
+          "q25Usd": 611,
+          "q75Usd": 917,
+          "n": 14,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 8750,
+          "q25Usd": 6000,
+          "q75Usd": 10500,
+          "n": 28
+        },
+        "place": "Balneario Buenos Aires"
+      },
+      "growth": {
+        "place": "Balneario Buenos Aires",
+        "own": true,
+        "dwellings2011": 1233,
+        "dwellings2023": 3343,
+        "dwellingsPct": 171,
+        "builtSince2015Pct": 31,
+        "emptyPct": 87,
+        "emptyMedianM2": 300
+      },
+      "rank": -3
+    },
+    {
+      "id": "infocasas-192385581",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/36",
+      "title": "Venta Lotes juntos El Caracol Rocha",
+      "description": "Lote de 900 metros cada uno, en el Balneario El Caracol en Rocha, cuenta con cercania a conexion electrica y vistas a la laguna.\nLLA6947922",
+      "image": "https://example.com/foto/36-0.jpg",
+      "images": ["https://example.com/foto/36-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 77000,
+        "amount": 77000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 900,
+        "check": "declared"
+      },
+      "usdM2": 85.56,
+      "department": "Maldonado",
+      "place": "El Caracol Costa Bonita",
+      "within": "José Ignacio",
+      "zone": "maldonado/el-caracol-costa-bonita",
+      "zones": ["maldonado/el-caracol-costa-bonita", "maldonado/jose-ignacio"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 16",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-16",
+        "name": "Inmobiliaria de prueba 16"
+      },
+      "facts": {},
+      "publishedAt": "2025-05-13",
+      "freshAt": "2025-05-13",
+      "repeated": true,
+      "compare": {
+        "n": 14,
+        "sellers": 10,
+        "p25": 64.4,
+        "median": 104.7,
+        "p75": 316.7,
+        "expectedUsd": 94300,
+        "gapPct": 18,
+        "spread": 3.92,
+        "minM2": 840,
+        "maxM2": 1520,
+        "places": ["El Caracol Costa Bonita", "La Juanita", "Santa Monica"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 1100000,
+        "houseM2": 210,
+        "houses": 25,
+        "roomUsdM2": 4871,
+        "annual": null,
+        "january": {
+          "usd": 36000,
+          "q25Usd": 28000,
+          "q75Usd": 51000,
+          "n": 41
+        },
+        "place": "José Ignacio"
+      },
+      "growth": {
+        "place": "José Ignacio",
+        "own": false,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 50,
+        "emptyPct": 62,
+        "emptyMedianM2": 1162
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194489019",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/37",
+      "title": "Terreno Venta Punta Rubia Rocha iMas.uy L",
+      "description": "Venta de Terreno en La Paloma, Rocha\n\nDesde 514 m² hasta 635 m² en Barrio Parque (La Paloma, Rocha).\nZona tranquila, entre el centro y La Aguada.\nA minutos de la playa y del faro.\n",
+      "image": "https://example.com/foto/37-0.jpg",
+      "images": ["https://example.com/foto/37-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 19000,
+        "amount": 19000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "building": true,
+      "builtM2": 635,
+      "department": "Rocha",
+      "place": "Rocha",
+      "within": "",
+      "zone": "rocha/rocha",
+      "zones": ["rocha/rocha"],
+      "titlePlace": "Punta Rubia",
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 28",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-28",
+        "name": "Inmobiliaria de prueba 28"
+      },
+      "facts": {
+        "power": true,
+        "financing": true
+      },
+      "publishedAt": "2026-10-31",
+      "freshAt": "2026-10-31",
+      "growth": {
+        "place": "Rocha",
+        "own": true,
+        "dwellings2011": 11672,
+        "dwellings2023": 13201,
+        "dwellingsPct": 13,
+        "builtSince2015Pct": 2,
+        "emptyPct": 29,
+        "emptyMedianM2": 525
+      },
+      "rank": -80
+    },
+    {
+      "id": "infocasas-194302344",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/38",
+      "title": "Terreno en Venta",
+      "description": "En venta terreno de 8430m2 en Manantiales, Laguna del Estates\n\nUbicado en el exclusivo entorno de Laguna Estates, este excepcional terreno de 8.430 m² representa una oportunidad ún",
+      "image": "https://example.com/foto/38-0.jpg",
+      "images": ["https://example.com/foto/38-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 650000,
+        "amount": 650000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 8430,
+        "check": "confirmed"
+      },
+      "usdM2": 77.11,
+      "department": "Maldonado",
+      "place": "Manantiales",
+      "within": "La Barra",
+      "zone": "maldonado/manantiales",
+      "zones": ["maldonado/manantiales", "maldonado/la-barra"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.8936696,
+        "lng": -54.8265204,
+        "precision": "shared"
+      },
+      "sellerName": "Inmobiliaria de prueba 12",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-12",
+        "name": "Inmobiliaria de prueba 12"
+      },
+      "facts": {},
+      "publishedAt": "2026-09-23",
+      "freshAt": "2026-09-23",
+      "repeated": true,
+      "compare": {
+        "n": 14,
+        "sellers": 10,
+        "p25": 75.2,
+        "median": 94.9,
+        "p75": 317.1,
+        "expectedUsd": 800000,
+        "gapPct": 19,
+        "spread": 3.22,
+        "minM2": 5163,
+        "maxM2": 13890,
+        "places": ["Manantiales"],
+        "keys": []
+      },
+      "growth": {
+        "place": "Manantiales",
+        "own": true,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 59,
+        "emptyPct": 40,
+        "emptyMedianM2": 425
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194758471",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/39",
+      "title": "TERRENO EN VENTA 2450m CALLE 22 EN BALNEARIO BS AS",
+      "description": "¡Atención inversores y soñadores de casas! Presentamos una oportunidad única para adquirir un terreno de 2450 m2 en el codiciado Balneario Buenos Aires - Manantiales.\n\nImagínate co",
+      "image": "https://example.com/foto/39-0.jpg",
+      "images": ["https://example.com/foto/39-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 250000,
+        "amount": 250000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 2450,
+        "check": "confirmed"
+      },
+      "usdM2": 102,
+      "department": "Maldonado",
+      "place": "Balneario Buenos Aires",
+      "within": "La Barra",
+      "zone": "maldonado/balneario-buenos-aires",
+      "zones": ["maldonado/balneario-buenos-aires", "maldonado/la-barra"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.8914048,
+        "lng": -54.7966997,
+        "precision": "shared"
+      },
+      "sellerName": "Inmobiliaria de prueba 22",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-22",
+        "name": "Inmobiliaria de prueba 22"
+      },
+      "facts": {},
+      "publishedAt": "2026-12-17",
+      "freshAt": "2026-12-17",
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 262.4,
+        "median": 400.7,
+        "p75": 763.7,
+        "expectedUsd": 981700,
+        "gapPct": 75,
+        "spread": 1.91,
+        "minM2": 1479,
+        "maxM2": 2948,
+        "places": ["Balneario Buenos Aires", "La Barra", "Montoya", "Manantiales"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 174995,
+        "houseM2": 92,
+        "houses": 36,
+        "roomUsdM2": -815,
+        "annual": {
+          "rentUsd": 693,
+          "q25Usd": 611,
+          "q75Usd": 917,
+          "n": 14,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 8750,
+          "q25Usd": 6000,
+          "q75Usd": 10500,
+          "n": 28
+        },
+        "place": "Balneario Buenos Aires"
+      },
+      "growth": {
+        "place": "Balneario Buenos Aires",
+        "own": true,
+        "dwellings2011": 1233,
+        "dwellings2023": 3343,
+        "dwellingsPct": 171,
+        "builtSince2015Pct": 31,
+        "emptyPct": 87,
+        "emptyMedianM2": 300
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194298868",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/40",
+      "title": "Terreno en Venta",
+      "description": "Vende terreno en Golf de 1000 m2 , Punta del Este\n\nVendemos terreno limpio en Golf\n\nPunta del Este\n\nLa zona de mayor crecimiento\n\nOfrecemos 1113m2\n\nIdeal para su casa !\n\nNo dude en",
+      "image": "https://example.com/foto/40-0.jpg",
+      "images": ["https://example.com/foto/40-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 165000,
+        "amount": 165000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1113,
+        "check": "confirmed"
+      },
+      "usdM2": 148.2,
+      "department": "Maldonado",
+      "place": "Golf",
+      "within": "Punta del Este",
+      "zone": "maldonado/golf",
+      "zones": ["maldonado/golf", "maldonado/punta-del-este"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.9267692,
+        "lng": -54.9107898,
+        "precision": "shared"
+      },
+      "sellerName": "Inmobiliaria de prueba 12",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-12",
+        "name": "Inmobiliaria de prueba 12"
+      },
+      "facts": {},
+      "publishedAt": "2026-09-22",
+      "freshAt": "2026-09-22",
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 160.2,
+        "median": 230.9,
+        "p75": 338.7,
+        "expectedUsd": 257000,
+        "gapPct": 36,
+        "spread": 1.11,
+        "minM2": 1016,
+        "maxM2": 1165,
+        "places": ["Golf"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 389000,
+        "houseM2": 166,
+        "houses": 37,
+        "roomUsdM2": 1349,
+        "annual": {
+          "rentUsd": 3500,
+          "q25Usd": 2400,
+          "q75Usd": 3950,
+          "n": 59,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 18000,
+          "q25Usd": 15000,
+          "q75Usd": 26500,
+          "n": 37
+        },
+        "place": "Punta del Este"
+      },
+      "growth": {
+        "place": "Punta del Este",
+        "own": false,
+        "dwellings2011": 26256,
+        "dwellings2023": 34071,
+        "dwellingsPct": 30,
+        "builtSince2015Pct": 33,
+        "emptyPct": 25,
+        "emptyMedianM2": 1048
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194298313",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/41",
+      "title": "En venta terreno en Pinares, Punta del Este",
+      "description": "Terreno en Pinares – Punta del Este | Barrio Privado\n\nOportunidad única de inversión en un exclusivo barrio privado de Pinares, con venta de derechos de sobre-elevar, ideal para de",
+      "image": "https://example.com/foto/41-0.jpg",
+      "images": ["https://example.com/foto/41-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 130000,
+        "amount": 130000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "department": "Maldonado",
+      "place": "Pinares",
+      "within": "Punta del Este",
+      "zone": "maldonado/pinares",
+      "zones": ["maldonado/pinares", "maldonado/punta-del-este"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.9106463,
+        "lng": -54.9776963,
+        "precision": "shared"
+      },
+      "sellerName": "Inmobiliaria de prueba 12",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-12",
+        "name": "Inmobiliaria de prueba 12"
+      },
+      "facts": {
+        "gated": true
+      },
+      "publishedAt": "2026-09-22",
+      "freshAt": "2026-09-22",
+      "growth": {
+        "place": "Punta del Este",
+        "own": false,
+        "dwellings2011": 26256,
+        "dwellings2023": 34071,
+        "dwellingsPct": 30,
+        "builtSince2015Pct": 33,
+        "emptyPct": 25,
+        "emptyMedianM2": 1048
+      },
+      "rank": -80
+    },
+    {
+      "id": "infocasas-191255056",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/42",
+      "title": "Campo de 19 ha al norte de José Ignacio con arroyo",
+      "description": "Campo de 19 hectáreas con costa sobre el Arroyo José Ignacio - Oportunidad única en entorno natural privilegiado\n\nA tan solo 50 km del encantador pueblo de José Ignacio, 65 km de P",
+      "image": "https://example.com/foto/42-0.jpg",
+      "images": ["https://example.com/foto/42-0.jpg"],
+      "kind": "campo",
+      "price": {
+        "usd": 190000,
+        "amount": 190000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 190000,
+        "check": "confirmed"
+      },
+      "usdM2": 1,
+      "department": "Maldonado",
+      "place": "Maldonado",
+      "within": "",
+      "zone": "maldonado/maldonado",
+      "zones": ["maldonado/maldonado"],
+      "address": "",
+      "geo": {
+        "lat": -34.9087162,
+        "lng": -54.9582718,
+        "precision": "shared"
+      },
+      "sellerName": "Inmobiliaria de prueba 29",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-29",
+        "name": "Inmobiliaria de prueba 29"
+      },
+      "facts": {
+        "power": true,
+        "financing": true
+      },
+      "publishedAt": "2024-08-24",
+      "freshAt": "2024-08-24",
+      "growth": {
+        "place": "Maldonado",
+        "own": true,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 21,
+        "emptyPct": 42,
+        "emptyMedianM2": 317
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-193750950",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/43",
+      "title": "La Martina Barrio Privado Punta Ballena",
+      "description": "Venta. Lotes en Barrio Privado\n\nLa Martina es un barrio privado que representa una oportunidad de inversión en la ciudad más exclusiva de\nSudamérica - Punta del Este. Ubicado a min",
+      "image": "https://example.com/foto/43-0.jpg",
+      "images": ["https://example.com/foto/43-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 90000,
+        "amount": 90000,
+        "currency": "USD",
+        "basis": "total",
+        "from": true
+      },
+      "area": {
+        "m2": 1000,
+        "check": "confirmed"
+      },
+      "usdM2": 90,
+      "department": "Maldonado",
+      "place": "Punta Ballena",
+      "within": "",
+      "zone": "maldonado/punta-ballena",
+      "zones": ["maldonado/punta-ballena"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.8959733,
+        "lng": -55.024969,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 30",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-30",
+        "name": "Inmobiliaria de prueba 30"
+      },
+      "facts": {
+        "power": true,
+        "gated": true,
+        "financing": true
+      },
+      "publishedAt": "2026-05-14",
+      "freshAt": "2026-05-14",
+      "growth": {
+        "place": "Punta Ballena",
+        "own": true,
+        "dwellings2011": 2391,
+        "dwellings2023": 4088,
+        "dwellingsPct": 71,
+        "builtSince2015Pct": 23,
+        "emptyPct": 59,
+        "emptyMedianM2": 1100
+      },
+      "rank": -80
+    },
+    {
+      "id": "infocasas-193391366",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/44",
+      "title": "TERRENO a media cuadra playa Barra de Portezuelo (Punta Negra)",
+      "description": "*T101584* Terreno en Barra de Portezuelo, zona Moonlight, a menos de 1 cuadra playa con vistas.\nNivelado y pronto para edificar.\nElectricidad pasando por la puerta.\nNo tiene servic",
+      "image": "https://example.com/foto/44-0.jpg",
+      "images": ["https://example.com/foto/44-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 65000,
+        "amount": 65000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1005,
+        "check": "declared"
+      },
+      "usdM2": 64.68,
+      "department": "Maldonado",
+      "place": "Piriápolis",
+      "within": "",
+      "zone": "maldonado/piriapolis",
+      "zones": ["maldonado/piriapolis"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.886840820312,
+        "lng": -55.201808929443,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 15",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-15",
+        "name": "Inmobiliaria de prueba 15"
+      },
+      "facts": {
+        "water": false,
+        "well": true,
+        "power": true,
+        "sea": "200"
+      },
+      "publishedAt": "2026-02-13",
+      "freshAt": "2026-02-13",
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 67.2,
+        "median": 84.9,
+        "p75": 105.2,
+        "expectedUsd": 85300,
+        "gapPct": 24,
+        "spread": 0.57,
+        "minM2": 600,
+        "maxM2": 1300,
+        "places": ["Piriápolis", "Punta Colorada", "Las Flores", "Solís"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 155000,
+        "houseM2": 60,
+        "houses": 47,
+        "roomUsdM2": 1500,
+        "annual": {
+          "rentUsd": 729,
+          "q25Usd": 658,
+          "q75Usd": 787,
+          "n": 7,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 4300,
+          "q25Usd": 2700,
+          "q75Usd": 4900,
+          "n": 13
+        },
+        "place": "Piriápolis"
+      },
+      "growth": {
+        "place": "Piriápolis",
+        "own": true,
+        "dwellings2011": 8489,
+        "dwellings2023": 10750,
+        "dwellingsPct": 27,
+        "builtSince2015Pct": 15,
+        "emptyPct": 35,
+        "emptyMedianM2": 612
+      },
+      "opportunity": {
+        "level": "exploratory",
+        "reasons": ["price", "rent", "growth"]
+      },
+      "rank": 1324
+    },
+    {
+      "id": "infocasas-190939256",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/45",
+      "title": "VENTA 4 LOTES TOTAL 2008 M2 PTA PIEDRAS A PASOS DE LA PLAYA",
+      "description": "Venta de Lote a pasos de la playa en Punta Piedras. Son 4 padrones que suman 2008 M2 con frente a ruta 10 por el Noroeste y frente a calle Los Caracoles por el Sureste. Desde nivel",
+      "image": "https://example.com/foto/45-0.jpg",
+      "images": ["https://example.com/foto/45-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 1082000,
+        "amount": 1082000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 2008,
+        "check": "confirmed"
+      },
+      "usdM2": 538.8,
+      "department": "Maldonado",
+      "place": "La Barra",
+      "within": "",
+      "zone": "maldonado/la-barra",
+      "zones": ["maldonado/la-barra"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.90121457757151,
+        "lng": -54.80383480889408,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 29",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-29",
+        "name": "Inmobiliaria de prueba 29"
+      },
+      "facts": {
+        "corner": true,
+        "seaView": true
+      },
+      "publishedAt": "2024-04-05",
+      "freshAt": "2024-04-05",
+      "compare": {
+        "n": 14,
+        "sellers": 9,
+        "p25": 115.9,
+        "median": 163.4,
+        "p75": 323.8,
+        "expectedUsd": 328000,
+        "gapPct": -230,
+        "spread": 1.79,
+        "minM2": 1500,
+        "maxM2": 2723,
+        "places": ["La Barra"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 640000,
+        "houseM2": 168,
+        "houses": 79,
+        "roomUsdM2": -2631,
+        "annual": {
+          "rentUsd": 3220,
+          "q25Usd": 2788,
+          "q75Usd": 5000,
+          "n": 16,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 23000,
+          "q25Usd": 17275,
+          "q75Usd": 28375,
+          "n": 138
+        },
+        "place": "La Barra"
+      },
+      "growth": {
+        "place": "La Barra",
+        "own": true,
+        "dwellings2011": 1210,
+        "dwellings2023": 1450,
+        "dwellingsPct": 20,
+        "builtSince2015Pct": 30,
+        "emptyPct": 41,
+        "emptyMedianM2": 600
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-191698155",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/46",
+      "title": "Lote en venta 3500m2 Apto Ideal emprendimiento, El Caracol",
+      "description": "Venta de Lote manzana completa de 3500m2 ideal para emprendimiento. Ubicado en el barrio EL CARACOL en el departamento de Rocha con 62m de frente al mar y a 10' del exclusivo puebl",
+      "image": "https://example.com/foto/46-0.jpg",
+      "images": ["https://example.com/foto/46-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 850000,
+        "amount": 850000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 3500,
+        "check": "confirmed"
+      },
+      "usdM2": 242.9,
+      "department": "Maldonado",
+      "place": "Pueblo Garzón",
+      "within": "José Ignacio",
+      "zone": "maldonado/pueblo-garzon",
+      "zones": ["maldonado/pueblo-garzon", "maldonado/jose-ignacio"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.8008228,
+        "lng": -54.5669416,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 29",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-29",
+        "name": "Inmobiliaria de prueba 29"
+      },
+      "facts": {
+        "sea": "front"
+      },
+      "publishedAt": "2024-11-19",
+      "freshAt": "2024-11-19",
+      "compare": {
+        "n": 14,
+        "sellers": 9,
+        "p25": 128,
+        "median": 238.1,
+        "p75": 308.8,
+        "expectedUsd": 833400,
+        "gapPct": -2,
+        "spread": 1.41,
+        "minM2": 2000,
+        "maxM2": 4000,
+        "places": ["José Ignacio", "Santa Monica", "Pueblo Garzón", "El Caracol Costa Bonita"],
+        "keys": []
+      },
+      "growth": {
+        "place": "Garzón",
+        "own": true,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 16,
+        "emptyPct": 68,
+        "emptyMedianM2": 590
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194650202",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/47",
+      "title": "Venta Terreno Arenas De Jose Ignacio",
+      "description": "Excelente oportunidad de inversión en Arenas de José Ignacio. Se trata de dos terrenos linderos, que se venden únicamente en conjunto, ubicados en el sector comercial de Arenas, co",
+      "image": "https://example.com/foto/47-0.jpg",
+      "images": ["https://example.com/foto/47-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 980000,
+        "amount": 980000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 3069,
+        "check": "confirmed"
+      },
+      "usdM2": 319.3,
+      "department": "Maldonado",
+      "place": "José Ignacio",
+      "within": "",
+      "zone": "maldonado/jose-ignacio",
+      "zones": ["maldonado/jose-ignacio"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.822928,
+        "lng": -54.625697,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 31",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-31",
+        "name": "Inmobiliaria de prueba 31"
+      },
+      "facts": {},
+      "publishedAt": "2026-11-24",
+      "freshAt": "2026-11-24",
+      "compare": {
+        "n": 14,
+        "sellers": 9,
+        "p25": 80.2,
+        "median": 144,
+        "p75": 227.3,
+        "expectedUsd": 441900,
+        "gapPct": -122,
+        "spread": 1.83,
+        "minM2": 2401,
+        "maxM2": 4040,
+        "places": ["José Ignacio"],
+        "keys": []
+      },
+      "growth": {
+        "place": "José Ignacio",
+        "own": true,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 50,
+        "emptyPct": 62,
+        "emptyMedianM2": 1162
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194650216",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/48",
+      "title": "Venta Terreno Arenas De Jose Ignacio",
+      "description": "Dos terrenos contiguos en Arenas de José Ignacio\n\nExcelente oportunidad en Arenas de José Ignacio. Se trata de dos terrenos linderos, que se venden únicamente en conjunto, ubicados",
+      "image": "https://example.com/foto/48-0.jpg",
+      "images": ["https://example.com/foto/48-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 1100000,
+        "amount": 1100000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 3292,
+        "check": "confirmed"
+      },
+      "usdM2": 334.1,
+      "department": "Maldonado",
+      "place": "José Ignacio",
+      "within": "",
+      "zone": "maldonado/jose-ignacio",
+      "zones": ["maldonado/jose-ignacio"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.823351,
+        "lng": -54.625869,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 31",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-31",
+        "name": "Inmobiliaria de prueba 31"
+      },
+      "facts": {
+        "seaView": true
+      },
+      "publishedAt": "2026-11-24",
+      "freshAt": "2026-11-24",
+      "compare": {
+        "n": 14,
+        "sellers": 8,
+        "p25": 61.8,
+        "median": 126.3,
+        "p75": 202.5,
+        "expectedUsd": 415600,
+        "gapPct": -165,
+        "spread": 2.28,
+        "minM2": 2596,
+        "maxM2": 4209,
+        "places": ["José Ignacio"],
+        "keys": []
+      },
+      "growth": {
+        "place": "José Ignacio",
+        "own": true,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 50,
+        "emptyPct": 62,
+        "emptyMedianM2": 1162
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194329176",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/49",
+      "title": "Venta Terreno 750m2 en Santa Monica, Jose Ignacio.",
+      "description": "Título: Terreno en Santa Mónica - José Ignacio\n\nDescripción:\n\nUbicado en el exclusivo barrio de Santa Mónica, este terreno de 750 m² ofrece una excelente oportunidad para desarroll",
+      "image": "https://example.com/foto/49-0.jpg",
+      "images": ["https://example.com/foto/49-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 150000,
+        "amount": 150000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 750,
+        "check": "confirmed"
+      },
+      "usdM2": 200,
+      "department": "Maldonado",
+      "place": "Santa Monica",
+      "within": "José Ignacio",
+      "zone": "maldonado/santa-monica",
+      "zones": ["maldonado/santa-monica", "maldonado/jose-ignacio"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.848287508727,
+        "lng": -54.695836454117,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 32",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-32",
+        "name": "Inmobiliaria de prueba 32"
+      },
+      "facts": {
+        "frontM": 15,
+        "depthM": 64
+      },
+      "publishedAt": "2026-09-29",
+      "freshAt": "2026-09-29",
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 226.7,
+        "median": 252.6,
+        "p75": 320.7,
+        "expectedUsd": 189400,
+        "gapPct": 21,
+        "spread": 0.41,
+        "minM2": 570,
+        "maxM2": 1129,
+        "places": ["Santa Monica"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 180000,
+        "houseM2": 83,
+        "houses": 11,
+        "roomUsdM2": 361,
+        "annual": null,
+        "january": {
+          "usd": 9900,
+          "q25Usd": 9450,
+          "q75Usd": 19800,
+          "n": 7
+        },
+        "place": "Santa Monica"
+      },
+      "growth": {
+        "place": "Santa Mónica",
+        "own": true,
+        "dwellings2011": 197,
+        "dwellings2023": 351,
+        "dwellingsPct": 78,
+        "builtSince2015Pct": 27,
+        "emptyPct": 89,
+        "emptyMedianM2": 420
+      },
+      "opportunity": {
+        "level": "solid",
+        "reasons": ["price", "growth"]
+      },
+      "rank": 2221
+    },
+    {
+      "id": "infocasas-194664623",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/50",
+      "title": "Terreno en venta en Solís-último disponible en esa cuadra-vista a la sierra",
+      "description": "Oportunidad única para adquirir un terreno, con un precio de U$D 60.000, se encuentra en una ubicación privilegiada sobre calles nuevas abiertas, siendo el último disponible en dic",
+      "image": "https://example.com/foto/50-0.jpg",
+      "images": ["https://example.com/foto/50-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 60000,
+        "amount": 60000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1001,
+        "check": "declared"
+      },
+      "usdM2": 59.94,
+      "department": "Maldonado",
+      "place": "Solís",
+      "within": "Piriápolis",
+      "zone": "maldonado/solis",
+      "zones": ["maldonado/solis", "maldonado/piriapolis"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.7846015,
+        "lng": -55.3850747,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 33",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-33",
+        "name": "Inmobiliaria de prueba 33"
+      },
+      "facts": {
+        "sea": "500"
+      },
+      "publishedAt": "2026-11-26",
+      "freshAt": "2026-11-26",
+      "compare": {
+        "n": 14,
+        "sellers": 8,
+        "p25": 85.3,
+        "median": 103.2,
+        "p75": 123.4,
+        "expectedUsd": 103300,
+        "gapPct": 42,
+        "spread": 0.45,
+        "minM2": 800,
+        "maxM2": 1066,
+        "places": ["Punta Colorada", "Solís", "Playa Verde", "Las Flores"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 155000,
+        "houseM2": 60,
+        "houses": 47,
+        "roomUsdM2": 1583,
+        "annual": {
+          "rentUsd": 729,
+          "q25Usd": 658,
+          "q75Usd": 787,
+          "n": 7,
+          "summerMarket": true
+        },
+        "january": {
+          "usd": 4300,
+          "q25Usd": 2700,
+          "q75Usd": 4900,
+          "n": 13
+        },
+        "place": "Piriápolis"
+      },
+      "growth": {
+        "place": "Balneario Solís",
+        "own": true,
+        "dwellings2011": 632,
+        "dwellings2023": 887,
+        "dwellingsPct": 40,
+        "builtSince2015Pct": 14,
+        "emptyPct": 57,
+        "emptyMedianM2": 963
+      },
+      "opportunity": {
+        "level": "exploratory",
+        "reasons": ["price", "rent", "growth"]
+      },
+      "rank": 1342
+    },
+    {
+      "id": "infocasas-190939471",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/51",
+      "title": "Terreno en Venta en Pinar del Faro",
+      "description": "Venta de Lote en Pinar del Faro, José Ignacio\n\nXINTEL (ATM-AT3-7460)",
+      "image": "https://example.com/foto/51-0.jpg",
+      "images": ["https://example.com/foto/51-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 500000,
+        "amount": 500000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1000,
+        "check": "declared"
+      },
+      "usdM2": 500,
+      "department": "Maldonado",
+      "place": "José Ignacio",
+      "within": "",
+      "zone": "maldonado/jose-ignacio",
+      "zones": ["maldonado/jose-ignacio"],
+      "address": "",
+      "geo": {
+        "lat": -34.82535320341553,
+        "lng": -54.624172300100334,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 29",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-29",
+        "name": "Inmobiliaria de prueba 29"
+      },
+      "facts": {},
+      "publishedAt": "2024-04-05",
+      "freshAt": "2024-04-05",
+      "compare": {
+        "n": 14,
+        "sellers": 9,
+        "p25": 365.7,
+        "median": 570,
+        "p75": 721.3,
+        "expectedUsd": 570000,
+        "gapPct": 12,
+        "spread": 0.97,
+        "minM2": 926,
+        "maxM2": 1053,
+        "places": ["José Ignacio"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 1100000,
+        "houseM2": 210,
+        "houses": 25,
+        "roomUsdM2": 2857,
+        "annual": null,
+        "january": {
+          "usd": 36000,
+          "q25Usd": 28000,
+          "q75Usd": 51000,
+          "n": 41
+        },
+        "place": "José Ignacio"
+      },
+      "growth": {
+        "place": "José Ignacio",
+        "own": true,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 50,
+        "emptyPct": 62,
+        "emptyMedianM2": 1162
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194487119",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/52",
+      "title": "Venta Terreno de 1.530 m² en Acres de Solanas | Barrio privado con acceso al golf",
+      "description": "Un entorno natural privilegiado para proyectar y construir.\nUbicado en Acres de Solanas, sobre Ruta 12, en la zona de Laguna del Sauce, este terreno se encuentra dentro de un barri",
+      "image": "https://example.com/foto/52-0.jpg",
+      "images": ["https://example.com/foto/52-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 100000,
+        "amount": 100000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1500,
+        "check": "confirmed"
+      },
+      "usdM2": 66.67,
+      "department": "Maldonado",
+      "place": "Solanas",
+      "within": "Punta Ballena",
+      "zone": "maldonado/solanas",
+      "zones": ["maldonado/solanas", "maldonado/punta-ballena"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.6885719,
+        "lng": -55.0358023,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 34",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-34",
+        "name": "Inmobiliaria de prueba 34"
+      },
+      "facts": {
+        "water": true,
+        "power": true,
+        "sewer": true,
+        "gated": true
+      },
+      "publishedAt": "2026-10-31",
+      "freshAt": "2026-10-31",
+      "compare": {
+        "n": 14,
+        "sellers": 9,
+        "p25": 78.8,
+        "median": 83.8,
+        "p75": 259.7,
+        "expectedUsd": 125600,
+        "gapPct": 20,
+        "spread": 2.3,
+        "minM2": 1000,
+        "maxM2": 2191,
+        "places": ["Solanas", "Laguna del Sauce"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 460000,
+        "houseM2": 194,
+        "houses": 27,
+        "roomUsdM2": 1856,
+        "annual": null,
+        "january": {
+          "usd": 15500,
+          "q25Usd": 10750,
+          "q75Usd": 25000,
+          "n": 27
+        },
+        "place": "Solanas"
+      },
+      "growth": {
+        "place": "Punta Ballena",
+        "own": false,
+        "dwellings2011": 2391,
+        "dwellings2023": 4088,
+        "dwellingsPct": 71,
+        "builtSince2015Pct": 23,
+        "emptyPct": 59,
+        "emptyMedianM2": 1100
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194758672",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/53",
+      "title": "Terrenos con vista al mar en Pueblo Nuevo - Oportunidad",
+      "description": "Oportunidad en Pueblo Nuevo: dos terrenos con vista al mar.\n\nLa superficie total es de 2.080 m2, compuesta por dos padrones de 1.040 m2 cada uno, ubicados en la zona alta de Pueblo",
+      "image": "https://example.com/foto/53-0.jpg",
+      "images": ["https://example.com/foto/53-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 35000,
+        "amount": 35000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 2080,
+        "check": "confirmed"
+      },
+      "usdM2": 16.83,
+      "department": "Rocha",
+      "place": "Pueblo Nuevo",
+      "within": "La Pedrera",
+      "zone": "rocha/pueblo-nuevo",
+      "zones": ["rocha/pueblo-nuevo", "rocha/la-pedrera"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.5070584,
+        "lng": -54.025186,
+        "precision": "shared"
+      },
+      "sellerName": "Inmobiliaria de prueba 35",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-35",
+        "name": "Inmobiliaria de prueba 35"
+      },
+      "facts": {
+        "power": true,
+        "seaView": true
+      },
+      "publishedAt": "2026-12-17",
+      "freshAt": "2026-12-17",
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 38.2,
+        "median": 41.8,
+        "p75": 90.5,
+        "expectedUsd": 87000,
+        "gapPct": 60,
+        "spread": 1.37,
+        "minM2": 886,
+        "maxM2": 4680,
+        "places": ["San Antonio", "La Pedrera", "Punta Rubia", "Pueblo Nuevo"],
+        "keys": []
+      },
+      "growth": {
+        "place": "La Pedrera",
+        "own": false,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 8,
+        "emptyPct": 27,
+        "emptyMedianM2": 485
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-193802615",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/54",
+      "title": "VENTA TERRENO CON VISTA AL MAR EN PUNTA RUBIA 4.700 M²",
+      "description": "Fracción de 4.680 m² en Punta Rubia, La Pedrera, ubicada del lado del mar y a pasos de la playa, en una de las zonas más buscadas de la costa de Rocha.\n\nUna tierra con superficie p",
+      "image": "https://example.com/foto/54-0.jpg",
+      "images": ["https://example.com/foto/54-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 100000,
+        "amount": 100000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 4680,
+        "check": "confirmed"
+      },
+      "usdM2": 21.37,
+      "department": "Rocha",
+      "place": "Punta Rubia",
+      "within": "La Pedrera",
+      "zone": "rocha/punta-rubia",
+      "zones": ["rocha/punta-rubia", "rocha/la-pedrera"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.5774606,
+        "lng": -54.1199912,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 14",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-14",
+        "name": "Inmobiliaria de prueba 14"
+      },
+      "facts": {
+        "seaView": true,
+        "financing": true,
+        "swap": true
+      },
+      "publishedAt": "2026-05-26",
+      "freshAt": "2026-05-26",
+      "compare": {
+        "n": 12,
+        "sellers": 10,
+        "p25": 8.63,
+        "median": 8.64,
+        "p75": 50.5,
+        "expectedUsd": 40500,
+        "gapPct": -147,
+        "spread": 4.86,
+        "minM2": 1977,
+        "maxM2": 5486,
+        "places": ["La Pedrera", "San Antonio", "Pueblo Nuevo", "Tajamares de la Pedrera"],
+        "keys": ["infocasas-194758672"]
+      },
+      "growth": {
+        "place": "Punta Rubia",
+        "own": true,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 32,
+        "emptyPct": 87,
+        "emptyMedianM2": 352
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194715106",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/55",
+      "title": "Venta De Terreno Atlántica, Rocha",
+      "description": "Terrenos espectaculares, a metros del océano!\n\nSe venden 3 terrenos juntos que suman 960 m², ubicados en una manzana frente al Océano Atlántico, en el Balneario Atlántica, a la alt",
+      "image": "https://example.com/foto/55-0.jpg",
+      "images": ["https://example.com/foto/55-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 40000,
+        "amount": 40000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 960,
+        "check": "confirmed"
+      },
+      "usdM2": 41.67,
+      "department": "Rocha",
+      "place": "",
+      "within": "",
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.4760047,
+        "lng": -53.9552375,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 36",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-36",
+        "name": "Inmobiliaria de prueba 36"
+      },
+      "facts": {
+        "sea": "front"
+      },
+      "publishedAt": "2026-12-06",
+      "freshAt": "2026-12-06",
+      "rank": -70
+    },
+    {
+      "id": "infocasas-192924951",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/56",
+      "title": "VENTA DE TERRENO EN LAS GARZAS, BUEN METRAJE",
+      "description": "TERRENO ESQUINADO EN CUARTA LÍNEA DEL MAR, MUY BUENA ORIENTACIÓN\nReferencia Interna : Tera-211289",
+      "image": "https://example.com/foto/56-0.jpg",
+      "images": ["https://example.com/foto/56-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 35000,
+        "amount": 35000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1008,
+        "check": "declared"
+      },
+      "usdM2": 34.72,
+      "department": "Rocha",
+      "place": "",
+      "within": "",
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 37",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-37",
+        "name": "Inmobiliaria de prueba 37"
+      },
+      "facts": {},
+      "publishedAt": "2025-09-27",
+      "freshAt": "2025-09-27",
+      "rank": -70
+    },
+    {
+      "id": "infocasas-193180070",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/57",
+      "title": "Oportunidad 7.440 M2. Una Cuadra Entera En La Paloma",
+      "description": "ULTIMO TERRENO EN BARRIO PARQUE DE ESTA SUPERFICIE\nSuperficie total: 7.440 m² en un solo padrón.\nForma de abanico con frente a tres calles: Calle 2, Caballito y Del Quico\nAcceso es",
+      "image": "https://example.com/foto/57-0.jpg",
+      "images": ["https://example.com/foto/57-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 130000,
+        "amount": 130000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 7440,
+        "check": "text"
+      },
+      "usdM2": 17.47,
+      "department": "Rocha",
+      "place": "Barrio Parque",
+      "within": "La Paloma",
+      "zone": "rocha/barrio-parque",
+      "zones": ["rocha/barrio-parque", "rocha/la-paloma"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.63954600279924,
+        "lng": -54.169871807098396,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 38",
+      "sellerType": "particular",
+      "ownerDirect": {
+        "declared": true,
+        "evidence": "advert_text",
+        "sourceUrl": "https://www.infocasas.com.uy/oportunidad-7440-m2-una-cuadra-entera-en-la-paloma/193180070",
+        "observedAt": "2026-12-26T14:00:00.000Z"
+      },
+      "facts": {
+        "gated": true,
+        "sea": "1000",
+        "swap": true
+      },
+      "publishedAt": "2025-12-08",
+      "freshAt": "2025-12-08",
+      "growth": {
+        "place": "La Paloma",
+        "own": false,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 15,
+        "emptyPct": 56,
+        "emptyMedianM2": 547
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194489023",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/58",
+      "title": "Venta Terreno 600 m² - Anaconda, La Paloma",
+      "description": "Se vende terreno de 600 m² ubicado en la zona de Anaconda, dentro del balneario La Paloma, departamento de Rocha.\n\nCuenta con 15 metros de frente y 40 metros de fondo.\nSe encuentra",
+      "image": "https://example.com/foto/58-0.jpg",
+      "images": ["https://example.com/foto/58-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 32500,
+        "amount": 32500,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 600,
+        "check": "confirmed"
+      },
+      "usdM2": 54.17,
+      "department": "Rocha",
+      "place": "Rincón del Rosario",
+      "within": "La Paloma",
+      "zone": "rocha/rincon-del-rosario",
+      "zones": ["rocha/rincon-del-rosario", "rocha/la-paloma"],
+      "address": "Calle 12 esquina 5",
+      "geo": {
+        "lat": -34.65225079521522,
+        "lng": -54.17609453201295,
+        "precision": "approximate"
+      },
+      "sellerName": "Inmobiliaria de prueba 26",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-26",
+        "name": "Inmobiliaria de prueba 26"
+      },
+      "facts": {
+        "frontM": 15,
+        "depthM": 40
+      },
+      "publishedAt": "2026-10-31",
+      "freshAt": "2026-10-31",
+      "compare": {
+        "n": 14,
+        "sellers": 12,
+        "p25": 54.6,
+        "median": 60.7,
+        "p75": 89.5,
+        "expectedUsd": 36400,
+        "gapPct": 11,
+        "spread": 0.64,
+        "minM2": 315,
+        "maxM2": 853,
+        "places": ["La Paloma", "Barrio Parque", "Playa Serena y Solari", "Casco Viejo"],
+        "keys": []
+      },
+      "growth": {
+        "place": "La Paloma",
+        "own": false,
+        "dwellings2011": null,
+        "dwellings2023": null,
+        "dwellingsPct": null,
+        "builtSince2015Pct": 15,
+        "emptyPct": 56,
+        "emptyMedianM2": 547
+      },
+      "rank": 11
+    },
+    {
+      "id": "infocasas-194552389",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/59",
+      "title": "Terreno 1 Hectarea Venta Belvedere Montevideo iMas.uy L",
+      "description": "Venta de Lote en Nuevo París, Montevideo\n\nTerreno con 100m de Frente sobre Calle Maria Orticochea casi Accesos ruta 1 y 5.\nCuenta con un área de 11.896m² y un FOS del 60%\nLa altura",
+      "image": "https://example.com/foto/59-0.jpg",
+      "images": ["https://example.com/foto/59-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 190000,
+        "amount": 190000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 11896,
+        "check": "confirmed"
+      },
+      "usdM2": 15.97,
+      "department": "Montevideo",
+      "place": "Belvedere",
+      "within": "",
+      "zone": "montevideo/belvedere",
+      "zones": ["montevideo/belvedere"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 28",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-28",
+        "name": "Inmobiliaria de prueba 28"
+      },
+      "facts": {
+        "frontM": 100,
+        "fos": 60,
+        "heightM": 9
+      },
+      "publishedAt": "2026-11-12",
+      "freshAt": "2026-11-12",
+      "rank": -70
+    },
+    {
+      "id": "infocasas-194126950",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/60",
+      "title": "2313/1 Venta Local Pocitos Baño kitchenette c/renta",
+      "description": "ver video en la publicacion\n\nREF 2313\n\nVENTA LOCAL PADRON UNICO\n\nSOBRE AV. RIVERA ENTRE SOCA Y PONCE\n\nPOCITOS\n\nALQUILADO HASTA PRINCIPIOS DEL 2028\n\nSobre Av. Gral. Rivera, entre Av",
+      "image": "https://example.com/foto/60-0.jpg",
+      "images": ["https://example.com/foto/60-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 209000,
+        "amount": 209000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "department": "Montevideo",
+      "place": "Pocitos",
+      "within": "",
+      "zone": "montevideo/pocitos",
+      "zones": ["montevideo/pocitos"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 39",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-39",
+        "name": "Inmobiliaria de prueba 39"
+      },
+      "facts": {
+        "frontM": 5.5,
+        "fos": 80,
+        "heightM": 27
+      },
+      "publishedAt": "2026-08-18",
+      "freshAt": "2026-08-18",
+      "rank": -80
+    },
+    {
+      "id": "infocasas-193145643",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/61",
+      "title": "Terreno Vis Sobre Av. Italia",
+      "description": "KOSAK INVERSIONES - TERRENOS Terreno sobre Av. Italia en zona VIS Área: 559m2 (499m2 después de ensanche de Av. Italia)\nFrente: 15m\nAltura: 31m (Decr. 37.912)\nRetiro Frontal: 0m\nFO",
+      "image": "https://example.com/foto/61-0.jpg",
+      "images": ["https://example.com/foto/61-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 840000,
+        "amount": 840000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 559,
+        "check": "confirmed"
+      },
+      "usdM2": 1503,
+      "department": "Montevideo",
+      "place": "Buceo",
+      "within": "",
+      "zone": "montevideo/buceo",
+      "zones": ["montevideo/buceo"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 40",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-40",
+        "name": "Inmobiliaria de prueba 40"
+      },
+      "facts": {
+        "frontM": 15,
+        "fos": 60,
+        "heightM": 31
+      },
+      "publishedAt": "2025-11-27",
+      "freshAt": "2025-11-27",
+      "compare": {
+        "n": 14,
+        "sellers": 11,
+        "p25": 849.7,
+        "median": 1071,
+        "p75": 1465,
+        "expectedUsd": 598800,
+        "gapPct": -40,
+        "spread": 0.72,
+        "minM2": 387,
+        "maxM2": 978,
+        "places": ["Buceo"],
+        "keys": []
+      },
+      "rent": {
+        "bedrooms": 2,
+        "houseUsd": 190000,
+        "houseM2": 65,
+        "houses": 14,
+        "roomUsdM2": -10000,
+        "annual": {
+          "rentUsd": 859,
+          "q25Usd": 737,
+          "q75Usd": 940,
+          "n": 116,
+          "summerMarket": false
+        },
+        "january": null,
+        "place": "Buceo"
+      },
+      "rank": -40
+    },
+    {
+      "id": "infocasas-194090328",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/62",
+      "title": "VENTA DE 3 PADRONES LINDEROS Terreno total de 1.605 m2 ubicado en Tres Cruces",
+      "description": "Oportunidad única de inversión en Tres Cruces con la venta de tres padrones linderos que suman un total de 1.605m².\nEl Padrón 1 ofrece un área total de 761 m², con una superficie e",
+      "image": "https://example.com/foto/62-0.jpg",
+      "images": ["https://example.com/foto/62-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 1890000,
+        "amount": 1890000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 1605,
+        "check": "confirmed"
+      },
+      "usdM2": 1178,
+      "department": "Montevideo",
+      "place": "Tres Cruces",
+      "within": "",
+      "zone": "montevideo/tres-cruces",
+      "zones": ["montevideo/tres-cruces"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 41",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-41",
+        "name": "Inmobiliaria de prueba 41"
+      },
+      "facts": {
+        "fos": 100
+      },
+      "publishedAt": "2026-08-08",
+      "freshAt": "2026-08-08",
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 194500,
+        "houseM2": 126,
+        "houses": 10,
+        "roomUsdM2": -13456,
+        "annual": {
+          "rentUsd": 940,
+          "q25Usd": 846,
+          "q75Usd": 1169,
+          "n": 19,
+          "summerMarket": false
+        },
+        "january": null,
+        "place": "Tres Cruces"
+      },
+      "rank": -70
+    },
+    {
+      "id": "infocasas-190423201",
+      "source": "infocasas",
+      "url": "https://example.com/aviso/63",
+      "title": "Venta Terreno Sobre Av Italia Carrasco Sur Dos Padrones",
+      "description": "Terreno de 500m2 sobre Av Italia del lado sur\nIdeal empresa o vivienda\nSon dos padrones que se venden juntos\n\nPor cualquier consulta estamos a las órdenes\nGuzzini Propiedades",
+      "image": "https://example.com/foto/63-0.jpg",
+      "images": ["https://example.com/foto/63-0.jpg"],
+      "kind": "terreno",
+      "price": {
+        "usd": 470000,
+        "amount": 470000,
+        "currency": "USD",
+        "basis": "total",
+        "from": false
+      },
+      "area": {
+        "m2": 500,
+        "check": "confirmed"
+      },
+      "usdM2": 940,
+      "department": "Montevideo",
+      "place": "Carrasco",
+      "within": "",
+      "zone": "montevideo/carrasco",
+      "zones": ["montevideo/carrasco"],
+      "address": "",
+      "sellerName": "Inmobiliaria de prueba 42",
+      "sellerType": "inmobiliaria",
+      "agency": {
+        "id": "inmobiliaria-de-prueba-42",
+        "name": "Inmobiliaria de prueba 42"
+      },
+      "facts": {
+        "frontM": 22
+      },
+      "publishedAt": "2023-07-19",
+      "freshAt": "2023-07-19",
+      "rent": {
+        "bedrooms": 3,
+        "houseUsd": 655000,
+        "houseM2": 195,
+        "houses": 38,
+        "roomUsdM2": 949,
+        "annual": {
+          "rentUsd": 2900,
+          "q25Usd": 2009,
+          "q75Usd": 4215,
+          "n": 171,
+          "summerMarket": false
+        },
+        "january": null,
+        "place": "Carrasco"
+      },
+      "rank": -70
+    }
+  ]
+}

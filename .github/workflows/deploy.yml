@@ -554,6 +554,17 @@ jobs:
               - 'classes/productosvida/registry.ts'
               # residenciales.test.ts compara las claves de los servicios con app/utils/residenciales.ts
               - 'classes/residenciales/services.ts'
+              # landParity.test.ts compara tipos, listas y límites de los terrenos con app/utils/land.ts y landText.ts
+              # (`zones.ts` usa `flatten` de classes/rentals/normalize.ts, que ya está en la lista);
+              # landFaq.test.ts, los límites que las páginas explican.
+              - 'classes/terrenos/types.ts'
+              - 'classes/terrenos/catalog.ts'
+              - 'classes/terrenos/project.ts'
+              - 'classes/terrenos/verdict.ts'
+              - 'classes/terrenos/zones.ts'
+              - 'classes/terrenos/compare.ts'
+              - 'classes/terrenos/rent.ts'
+              - 'classes/terrenos/localities.json'
               # La taxonomía de piezas (carPartsTaxonomyParity.test.ts).
               - 'classes/repuestos/pieces.ts'
               # emprendimientos.test.ts compara rubros, departamentos y la lectura de handles con app/utils/emprendimientos.ts

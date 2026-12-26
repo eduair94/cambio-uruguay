@@ -303,6 +303,15 @@ const SALE_SEARCH_RELATED = [
   '/deuda-de-gastos-comunes-uruguay',
 ]
 
+const LAND_SEARCH_RELATED = [
+  '/terrenos-en-venta-uruguay',
+  '/oportunidades-terrenos-uruguay',
+  '/impuesto-a-las-trasmisiones-patrimoniales-uruguay',
+  '/valor-catastral-uruguay',
+  '/venta-viviendas-uruguay',
+  '/inmobiliarias-uruguay',
+]
+
 /** These are editorial choices, not a ranking of investment or rental quality. */
 export const OPPORTUNITY_RELATED = {
   rent: [
@@ -679,6 +688,14 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
   // Las viviendas en venta con un filtro puesto (docs/app/PAGINAS_DE_BUSQUEDA.md).
   '/casas-en-venta': SALE_SEARCH_RELATED,
   '/apartamentos-en-venta': SALE_SEARCH_RELATED,
+  '/terrenos-en-venta-uruguay': LAND_SEARCH_RELATED.slice(1),
+  '/oportunidades-terrenos-uruguay': LAND_SEARCH_RELATED.filter(
+    to => to !== '/oportunidades-terrenos-uruguay'
+  ),
+  '/terrenos-en-venta': LAND_SEARCH_RELATED,
+  '/chacras-en-venta': LAND_SEARCH_RELATED,
+  '/campos-en-venta': LAND_SEARCH_RELATED,
+  '/guias/comprar-un-terreno-uruguay': LAND_SEARCH_RELATED,
   '/inmobiliarias-uruguay': [
     '/alquileres-uruguay',
     '/venta-viviendas-uruguay',

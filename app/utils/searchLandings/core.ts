@@ -87,6 +87,7 @@ export function landingDescription(landing: SearchLanding, total: number): strin
 /** Which directory answers at the address of a search page. Order does not matter. */
 const LANDING_DIRECTORIES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^\/(?:casas|apartamentos)-en-venta(?:\/[^/]+)?$/, '/venta-viviendas-uruguay'],
+  [/^\/(?:terrenos-en-venta\/[^/]+|(?:chacras|campos)-en-venta)$/, '/terrenos-en-venta-uruguay'],
   [/^\/alquileres-uruguay\/[^/]+$/, '/alquileres-uruguay'],
   [/^\/laptops-usadas-uruguay(?:\/[^/]+)?$/, '/computadoras-usadas-uruguay'],
   [/^\/computadoras-usadas-uruguay\/[^/]+$/, '/computadoras-usadas-uruguay'],
