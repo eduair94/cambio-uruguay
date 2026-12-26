@@ -48,7 +48,7 @@ async function main(): Promise<void> {
   // The whole rows, then the block that publishes them (docs/app/AVISOS_VENDIDOS.md). The list is already
   // saved: what fails here is made in the next run, and says so.
   const copies = dryRun ? null : await guarded("copias", async () => ({ alquileres: await keepConfirmedRentals(portals.rentals, now), ...await keepStoredRows(now, usdUyu) }));
-  const pages = dryRun ? null : await guarded("páginas", () => stampClosed(now));
+  const { pages, failed } = dryRun ? { pages: null, failed: [] } : await stampClosed(now);
   const silent = Object.keys(portals.checked).filter(portal => !answeredAsUsual(portals.checked[portal]!));
   if (!dryRun) {
     await pruneChecks(now);
@@ -56,6 +56,7 @@ async function main(): Promise<void> {
   }
   if (silent.length) console.warn(`[closed-listings] ${silent.join(", ")}: no contesta como siempre`);
   console.log("[closed-listings]", JSON.stringify({ dryRun, results, checked: portals.checked, pending: portals.pending, copies, pages, counts: countClosed([...facebook.rows, ...rest]), ms: Date.now() - now.getTime() }));
+  if (failed.length) process.exitCode = 1;
   const thin = results.filter(result => result.thin);
   if (thin.length) {
     console.error(`[closed-listings] ${thin.map(result => result.part).join(", ")}: menos de la mitad de lo publicado, no se tocó`);
@@ -64,7 +65,8 @@ async function main(): Promise<void> {
 }
 
 main()
-  .then(() => process.exit(0))
+  // A directory left unstamped still shows adverts that are back on offer: the run says it failed.
+  .then(() => process.exit(process.exitCode ?? 0))
   .catch((error) => {
     // Only the class: a driver error can carry the connection string.
     console.error("[closed-listings] error", String((error as Error)?.name || "Error"));

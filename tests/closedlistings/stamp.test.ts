@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { closedSale } from "../../classes/closedlistings/build";
 import { CLOSED_SNAPSHOTS, copyIdOf } from "../../classes/closedlistings/snapshots";
-import { closedBlock, rentalTold, type Told } from "../../classes/closedlistings/stamp";
+import { closedBlock, copyFate, rentalTold, type Told } from "../../classes/closedlistings/stamp";
 import { CLOSED_RUBROS } from "../../classes/closedlistings/types";
 
 const told = (over: Partial<Told> = {}): Told => ({ id: "fb:1", state: "sold", certain: 2, since: "2026-12-24T10:00:00.000Z", firstSeen: "2026-12-10", ...over });
@@ -37,6 +37,21 @@ describe("which copy each closed advert is", () => {
     const rows = new Map([["facebook:1", told()], ["infocasas:2", told({ id: "alquiler:infocasas:2", state: "unlisted", certain: 0 })]]);
     expect(rentalTold(["infocasas:2", "facebook:1", "mercadolibre:3"], rows)?.state).toBe("sold");
     expect(rentalTold(["mercadolibre:3"], rows)).toBeNull();
+  });
+});
+
+describe("copyFate", () => {
+  it("an advert that is no longer told loses its copy, stamped or not, and the mark of one not built", () => {
+    for (const row of [{}, { closed: {} }, { unbuilt: true }]) expect(copyFate("autos", row, null, false)).toBe("drop");
+  });
+  it("a rental still waiting for its portal keeps the copy, and one offered elsewhere is not shown", () => {
+    expect(copyFate("alquileres", {}, null, false)).toBe("leave");
+    expect(copyFate("alquileres", { closed: {} }, null, false)).toBe("drop");
+    expect(copyFate("alquileres", { closed: {} }, told(), true)).toBe("unstamp");
+  });
+  it("only what could be built is stamped", () => {
+    expect(copyFate("motos", {}, told(), false)).toBe("stamp");
+    expect(copyFate("motos", { unbuilt: true }, told(), false)).toBe("leave");
   });
 });
 

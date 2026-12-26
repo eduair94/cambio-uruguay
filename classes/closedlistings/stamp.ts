@@ -55,6 +55,18 @@ export function rentalTold(advertIds: readonly string[], told: ReadonlyMap<strin
   return own.sort((a, b) => b.certain - a.certain || b.since.localeCompare(a.since))[0] ?? null;
 }
 
+/**
+ * PURE. What becomes of a copy. An advert no longer told is on offer again (or its 60 days are over), and
+ * whatever it closes at next time is another price: its copy goes, and so does the mark of one that could
+ * not be built. Only a rental is copied before its portal answers, so only there a copy without a block
+ * may still be waiting; the TTL ends that.
+ */
+export function copyFate(rubro: ClosedRubro, row: { closed?: unknown; unbuilt?: unknown }, own: Told | null, live: boolean): "stamp" | "unstamp" | "drop" | "leave" {
+  if (live) return row.closed ? "unstamp" : "leave";
+  if (!own) return row.closed || rubro !== "alquileres" ? "drop" : "leave";
+  return row.unbuilt ? "leave" : "stamp";
+}
+
 /** `fb:1` and `alquiler:infocasas:2`, as the rentals directory names those adverts. */
 const rentalAdvertId = (closedId: string): string => closedId.replace(/^fb:/, "facebook:").replace(/^alquiler:/, "");
 
@@ -121,7 +133,7 @@ async function stampRubro(rubro: ClosedRubro, now: Date): Promise<StampResult> {
   ]);
   const [toldRows, copies] = await Promise.all([
     db.collection(CLOSED_COLLECTION).find({ rubro }, { projection: { _id: 0, id: 1, state: 1, certain: 1, since: 1, firstSeen: 1 }, maxTimeMS: 30_000 }).toArray() as unknown as Promise<Told[]>,
-    collection.find({ unbuilt: { $ne: true } }, { projection: { _id: 0, [field]: 1, closed: 1, firstSeen: 1, publishedAt: 1, advertIds: 1, "offers.publishedAt": 1 }, maxTimeMS: 60_000 }).toArray() as Promise<Row[]>,
+    collection.find({}, { projection: { _id: 0, [field]: 1, closed: 1, unbuilt: 1, firstSeen: 1, publishedAt: 1, advertIds: 1, "offers.publishedAt": 1 }, maxTimeMS: 60_000 }).toArray() as Promise<Row[]>,
   ]);
   const told = new Map(toldRows.map(row => [rubro === "alquileres" ? rentalAdvertId(row.id) : copyIdOf(rubro, row.id)!, row]));
   const [dates, live] = await Promise.all([
@@ -134,16 +146,11 @@ async function stampRubro(rubro: ClosedRubro, now: Date): Promise<StampResult> {
   const soldIn: number[] = [];
   for (const row of copies) {
     const filter = { [field]: row[field] };
-    if (live.has(String(row[field]))) {
-      if (row.closed) operations.push({ updateOne: { filter, update: { $unset: { closed: "" } } } });
-      continue;
-    }
     const own = rubro === "alquileres" ? rentalTold(row.advertIds ?? [], told) : told.get(String(row[field])) ?? null;
-    if (!own) {
-      // Without a block it may still be waiting for its portal's answer: the TTL takes care of it.
-      if (row.closed) operations.push({ deleteOne: { filter } });
-      continue;
-    }
+    const fate = copyFate(rubro, row, own, live.has(String(row[field])));
+    if (fate === "unstamp") operations.push({ updateOne: { filter, update: { $unset: { closed: "" } } } });
+    if (fate === "drop") operations.push({ deleteOne: { filter } });
+    if (fate !== "stamp" || !own) continue;
     const block = closedBlock(own, dates.get(itemOf(own.id) ?? "") ?? publishedOf(rubro, row), row.firstSeen);
     result.shown++;
     if (block.state === "sold" && block.listedExact && block.days !== null) soldIn.push(block.days);
@@ -157,8 +164,18 @@ async function stampRubro(rubro: ClosedRubro, now: Date): Promise<StampResult> {
   return result;
 }
 
-export async function stampClosed(now: Date): Promise<Record<ClosedRubro, StampResult>> {
-  const results = {} as Record<ClosedRubro, StampResult>;
-  for (const rubro of CLOSED_RUBROS) results[rubro] = await stampRubro(rubro, now);
-  return results;
+/** One directory that fails does not leave the others with yesterday's verdicts; `failed` names it. */
+export async function stampClosed(now: Date): Promise<{ pages: Partial<Record<ClosedRubro, StampResult>>; failed: ClosedRubro[] }> {
+  const pages: Partial<Record<ClosedRubro, StampResult>> = {};
+  const failed: ClosedRubro[] = [];
+  for (const rubro of CLOSED_RUBROS) {
+    try {
+      pages[rubro] = await stampRubro(rubro, now);
+    } catch (error) {
+      // Only the class: a driver error can carry the connection string.
+      console.error(`[closed-listings] ${rubro} sin sellar:`, String((error as Error)?.name || "Error"));
+      failed.push(rubro);
+    }
+  }
+  return { pages, failed };
 }

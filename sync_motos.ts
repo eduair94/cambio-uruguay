@@ -369,7 +369,7 @@ export async function main(): Promise<void> {
   try {
     const wanted = await wantedCopies("motos", CLOSED_COPIES_MAX);
     if (wanted.length) {
-      const docs = filterMotos((await loadMotosByKey(wanted)).map(doc => ({ ...doc, id: doc.listing.id, title: doc.listing.title })), excludedIds).kept;
+      const docs = filterMotos((await loadMotosByKey(wanted)).filter(doc => !motoFichaExcluded(doc.detail)).map(doc => ({ ...doc, id: doc.listing.id, title: doc.listing.title })), excludedIds).kept;
       const keys = new Set(docs.map(doc => doc.key));
       const all = dropImplausibleMotoPrices(attachMotoDisplacements([...single.filter(listing => !keys.has(listing.key)), ...docs.map(enrich)])).kept;
       const rows = all.filter(listing => keys.has(listing.key)).flatMap(listing => publicMotoListing(listing) ?? []);

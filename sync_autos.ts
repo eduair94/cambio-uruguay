@@ -653,7 +653,8 @@ async function main(): Promise<void> {
     if (wanted.length) {
       const read = (await loadCarsByKey(wanted)).map(doc => enrich(doc, doc.detail)).filter(listing => !IS_A_PART.test(fold(listing.title).trim()));
       const keys = new Set(read.map(listing => listing.key));
-      const all = describe(attachReferences(attachModelFuel([...listings.filter(listing => !keys.has(listing.key)), ...read]), guide));
+      const dated = dropImpossibleYears([...listings.filter(listing => !keys.has(listing.key)), ...read]).kept;
+      const all = describe(attachReferences(attachModelFuel(dated), guide));
       const rows = dropImplausiblePrices(all).kept.filter(listing => keys.has(listing.key))
         .flatMap(listing => publicCarListing(listing, null, false, ownershipOf(listing), null, null, partsOf?.(listing) ?? null) ?? []);
       console.log(`[autos] copias de cerrados ${JSON.stringify(await keepWanted("autos", wanted, rows, now))}, ${Date.now() - startedAt} ms`);
