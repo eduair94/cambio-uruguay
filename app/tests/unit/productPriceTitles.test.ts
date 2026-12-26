@@ -24,10 +24,13 @@ describe('precio en el título de las fichas', () => {
     expect(title('Ford Focus', 24, 5_490)).toBe(
       `Ford Focus usados: 24 desde ${formatCarUsd(5_490)}`
     )
-    // Un nombre largo pierde la cantidad antes que el precio.
-    const long = title('Mercedes-Benz Clase GLC Coupé', 1_214, 125_000)
-    expect(long).toBe(`Mercedes-Benz Clase GLC Coupé usados desde ${formatCarUsd(125_000)}`)
+    // Un nombre más largo pierde la cantidad antes que el precio, y uno muy largo pierde los dos.
+    const long = title('Volkswagen T-Cross', 214, 18_900)
+    expect(long).toBe(`Volkswagen T-Cross usados desde ${formatCarUsd(18_900)}`)
     expect(titleFits(long)).toBe(true)
+    expect(title('Mercedes-Benz Clase GLC Coupé', 1_214, 125_000)).toBe(
+      'Mercedes-Benz Clase GLC Coupé usados'
+    )
     // Sin una oferta comprobada no se inventa un «desde».
     expect(carModelTitle('Ford Focus', 24, null)).toBe('Ford Focus usados en venta')
     const source = page('autos-usados-uruguay', 'precios', '[slug].vue')
