@@ -350,6 +350,9 @@ function bracketsFor(
 /** Escala mensual 2026 en pesos: la que aplica el empleador cada mes. */
 export const IRPF_MONTHLY_BRACKETS_2026 = bracketsFor(MONTHLY_EDGES_BPC, BPC_2026)
 
+/** La mensual de 2025, para comparar y para revisar recibos de ese año. */
+export const IRPF_MONTHLY_BRACKETS_2025 = bracketsFor(MONTHLY_EDGES_BPC, BPC_2025)
+
 /** Escala anual 2025: la del ejercicio que se declara en la campaña 2026. */
 export const IRPF_ANNUAL_BRACKETS_2025 = bracketsFor(ANNUAL_EDGES_BPC, BPC_2025)
 

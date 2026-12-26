@@ -284,6 +284,50 @@ describe('asset failures are reported only when the asset is really gone', () =>
   })
 })
 
+describe('a module that lacks an export (CAMBIO-URUGUAY-BACKEND-3Y)', () => {
+  const send = (error: unknown, copy: 'same' | 'replaced' = 'same') => {
+    const checkModule = vi.fn(async () => ({ copy, length: 1234 }))
+    const options = sentryErrorOptions(config, 'browser', () => '/', {
+      origin: () => origin,
+      checkModule,
+    })
+    const event = (status: string) =>
+      Promise.resolve(
+        options.beforeSend(eventWith(undefined, { http_status: status }, 'x'), {
+          originalException: error,
+        } as EventHint)
+      )
+    return { event, checkModule, options }
+  }
+
+  it('says which of our files it was and whether the browser had the published copy', async () => {
+    const { event, checkModule, options } = send(
+      new SyntaxError("The requested module './BJlzX8-i.js' does not provide an export named 'a'"),
+      'replaced'
+    )
+    expect((await event('500'))?.tags).toMatchObject({
+      module_file: 'BJlzX8-i.js',
+      module_copy: 'replaced',
+      module_length: '1234',
+    })
+    expect(checkModule).toHaveBeenCalledWith(`${origin}/_nuxt/BJlzX8-i.js`)
+    // Nothing that follows on this page load is news.
+    expect(
+      await options.beforeSend(eventWith([own()]), {
+        originalException: new TypeError('later'),
+      } as EventHint)
+    ).toBeNull()
+  })
+
+  it('reports it without a name when the browser gives none', async () => {
+    const { event, checkModule } = send(new SyntaxError("Importing binding name 'a' is not found."))
+    const tags = (await event('500'))?.tags
+    expect(tags).toMatchObject({ module_copy: 'unnamed' })
+    expect(tags).not.toHaveProperty('module_file')
+    expect(checkModule).not.toHaveBeenCalled()
+  })
+})
+
 describe('what the engine or Firebase says in fixed words', () => {
   const value = (type: string, message: string) =>
     sanitizeSentryEvent(

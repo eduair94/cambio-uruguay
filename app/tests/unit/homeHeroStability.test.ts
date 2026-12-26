@@ -345,7 +345,8 @@ function expectHitArea(css: string, selector: string, { library, placement }: Hi
   expect(declaration(area, 'pointer-events')).toBe('auto')
   for (const side of ['width', 'height']) {
     const value = declaration(area, side) ?? ''
-    const px = value.match(/^max\(100%,\s*(\d+)px\)$/)?.[1]
+    // Sideways the area also takes half of the gap to each neighbour (`--chip-gap`).
+    const px = value.match(/^max\(100%(?: \+ var\(--chip-gap, 0px\))?,\s*(\d+)px\)$/)?.[1]
     expect(Number(px), `${selector}${pseudo} ${side} = ${value}`).toBeGreaterThanOrEqual(44)
   }
   expect(declaration(area, 'left')).toBe('50%')
@@ -421,6 +422,19 @@ describe('the hit-area check sees what the library ships', () => {
 })
 
 describe('the most tapped targets of the hero are 44 px for the finger', () => {
+  // Clarity, 2026-12-26: five presses in a row landed between two chips and did nothing.
+  it('leaves no dead strip between two chips of the same row', () => {
+    for (const row of ['preset-chips', 'shortcut-chips']) {
+      const el = [...elements(hero)].find(item => classes(item).includes(row))
+      const gap = classes(el!)
+        .map(name => name.match(/^ga-(\d+)$/)?.[1])
+        .find(Boolean)
+      expect(declaration(bodiesFor(home.css, `.${row}`), '--chip-gap')).toBe(`${Number(gap) * 4}px`)
+    }
+    const area = bodiesFor(home.css, '.preset-chip::before')
+    expect(declaration(area, 'width')).toContain('100% + var(--chip-gap')
+  })
+
   it('the preset amount chips and the pair shortcuts', () => {
     // Both rows wrap with `ga-2` (8 px).
     expectHitArea(home.css, '.preset-chip', { library: CHIP, placement: { rowGap: 8 } })

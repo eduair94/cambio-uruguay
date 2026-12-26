@@ -56,7 +56,17 @@
               Equifax declara que conserva una "operación cancelada con atraso"
               <strong>{{ EQUIFAX_CANCELLED_YEARS }} años</strong>, no los 5 que la ley permite.
             </li>
-            <li>Podés pedir tus datos <strong>gratis cada 6 meses</strong> (Ley 18.331).</li>
+            <li>
+              Podés pedir tus datos
+              <a
+                :href="EQUIFAX_FREE_ACCESS.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cu-link"
+                >gratis cada 6 meses</a
+              >
+              (Ley 18.331).
+            </li>
             <li>Te tienen que responder en <strong>5 días hábiles</strong>.</li>
           </ul>
         </VCard>
