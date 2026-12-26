@@ -9,6 +9,7 @@
 //    dos o tres avisos, así que se juntan por familia con una lista escrita a mano.
 //
 // Se mide la oferta, no la venta: son precios pedidos.
+import { CAR_CATALOG_FRESH_DAYS } from "./project";
 import { depreciationOf, rawAnnualDropOf, reportable, CAR_REPORT_POLICY } from "./report";
 import { SALE_SPEED_POLICY, type SaleSpeedModel } from "./saleSpeed";
 import { quantile } from "./stats";
@@ -107,6 +108,7 @@ export function keepAfter(points: readonly PublicCarReportDepreciationPoint[], y
 export function buildCarResale(
   listings: readonly CarListing[],
   options: {
+    now: Date;
     maxYear: number;
     sale: SaleSpeedModel | null;
     negotiationCut: number | null;
@@ -114,8 +116,10 @@ export function buildCarResale(
     risky: ReadonlySet<string>;
   },
 ): PublicCarResaleSnapshotData {
+  // La corrida trae también avisos que ya nadie ve: el directorio no los muestra y «hoy» no los cuenta.
+  const cutoff = options.now.getTime() - CAR_CATALOG_FRESH_DAYS * 86_400_000;
   const rows = listings.filter(car =>
-    reportable(car) && !options.risky.has(car.key) && !WANTED.test(fold(car.title)));
+    Date.parse(car.lastSeen) >= cutoff && reportable(car) && !options.risky.has(car.key) && !WANTED.test(fold(car.title)));
   const byModel = new Map<string, CarListing[]>();
   for (const row of rows) {
     const group = byModel.get(row.marketSlug);
