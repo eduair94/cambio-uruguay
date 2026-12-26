@@ -7,9 +7,7 @@
       pide acá.
       <template v-if="data">
         Los que más conservan hoy:
-        <template v-for="(model, index) in data.data.models.slice(0, 3)" :key="model.marketSlug"
-          >{{ index ? ', ' : ''
-          }}<b class="notranslate" translate="no">{{ resaleModelName(model) }}</b></template
+        <b class="notranslate" translate="no">{{ leaders }}</b
         >. Lo medimos sobre <b>{{ data.data.adverts.toLocaleString('es-UY') }}</b> avisos, y se
         actualiza solo cada hora.
       </template>
@@ -130,6 +128,8 @@ const localePath = useLocalePath()
 const { data, refresh } = await useFetch('/api/cars/resale')
 
 const both = computed(() => data.value?.data.models.filter(model => model.both) ?? [])
+
+const leaders = computed(() => data.value?.data.models.slice(0, 3).map(resaleModelName).join(', '))
 
 const GROUPS = [
   { id: 'deportivo', title: 'Deportivos' },
