@@ -1788,8 +1788,8 @@ module.exports = {
     },
     {
       // /avisos-vendidos-uruguay: los avisos que dejaron de ofrecerse en todos los directorios. Lee lo
-      // que guardaron las cosechas y currency-fb-photos/-sold (4,9 s medidos) y le pregunta a InfoCasas
-      // si los que dejamos de ver están dados de baja: hasta 240 por corrida, unos 9 minutos.
+      // que guardaron las cosechas y currency-fb-photos/-sold (4,9 s medidos) y les pregunta a InfoCasas,
+      // Casasweb y Gallito si los que dejamos de ver están dados de baja: hasta 480 por corrida, unos 9 min.
       // Necesita APP_MONGO_URI. docs/app/AVISOS_VENDIDOS.md.
       name: "currency-closed-listings",
       autorestart: false,

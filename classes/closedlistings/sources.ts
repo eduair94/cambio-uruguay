@@ -6,7 +6,8 @@ import { facebookItemIdOfRow } from "../fbphotos/sources";
 import { UNAVAILABLE_FACEBOOK_STATES } from "../fbphotos/state";
 import { SALE_CATALOG_FRESH_DAYS } from "../propertysales/project";
 import { rentalClosed, saleClosed, saleTwinKey, facebookClosed, vehicleClosed, windowStart, type ClosedItem } from "./build";
-import { checkOf, checkQueue, confirmClosed, infocasasNumber, readChecks, takeTurns, type CheckResult } from "./confirm";
+import { checkOf, checkQueue, confirmClosed, readChecks, takeTurns, type CheckResult } from "./confirm";
+import { CLOSED_PORTALS, checkId } from "./portals";
 import type { ClosedListing, ClosedRubro } from "./types";
 
 type Row = Record<string, any>;
@@ -91,24 +92,29 @@ async function readVehicles(rubro: "autos" | "motos", collection: string, now: D
 }
 
 /**
- * Rentals whose title says they are taken, and InfoCasas' that the portal itself confirmed down. The
- * other portals' absences stay out: nothing proves them (classes/rentals/departures.ts calls them
- * assumed), and Mercado Libre and El País did not answer about single adverts on 2026-12-25.
+ * Rentals whose title says they are taken, and the ones gone from a portal that answers about a single
+ * advert (./portals.ts), told once it does. The others' absences stay out: classes/rentals/departures.ts
+ * calls them assumed, and nothing proves them.
  */
 const readRentals = (now: Date): Promise<Row[]> =>
   appConnection().db!.collection("rentaldepartures")
     .find(
-      { lastSeen: { $gte: windowStart(now).slice(0, 10) }, $or: [{ outcome: "marked_rented" }, { outcome: "assumed_rented", source: "infocasas" }] },
+      { lastSeen: { $gte: windowStart(now).slice(0, 10) }, $or: [{ outcome: "marked_rented" }, { outcome: "assumed_rented", source: { $in: CLOSED_PORTALS.map(portal => portal.key) } }] },
       { projection: RENTAL_FIELDS, maxTimeMS: 30_000 },
     )
     .toArray();
+
+interface Seen {
+  id: string;
+  lastSeen: string;
+}
 
 /**
  * Homes for sale the directory dropped, less the ones their publisher put up again. `retiredAt` is one
  * more to ask about, not a proof: the harvest also sets it when a live advert hides its price (14 of 16
  * were still published on 2026-12-25).
  */
-async function readUnseenSales(now: Date): Promise<Array<{ id: string; lastSeen: string }>> {
+async function readUnseenSales(now: Date): Promise<Seen[]> {
   const gone = windowStart(now, SALE_CATALOG_FRESH_DAYS);
   const rows = await appConnection().db!.collection("propertysalelistings")
     .find(
@@ -128,6 +134,21 @@ async function readUnseenSales(now: Date): Promise<Array<{ id: string; lastSeen:
   });
 }
 
+/** A few rentals each portal that needs a control published in the last two days (`needsControl`). */
+async function readLive(now: Date): Promise<string[]> {
+  const from = windowStart(now, 2).slice(0, 10);
+  const lists = await Promise.all(CLOSED_PORTALS.filter(portal => portal.needsControl).map(async ({ key }) => {
+    const seen = { source: key, lastSeen: { $gte: from } };
+    const rows = await appConnection().db!.collection("rentallistings")
+      .find({ lastSeen: { $gte: from }, offers: { $elemMatch: seen } }, { projection: { _id: 0, offers: { $elemMatch: seen } }, maxTimeMS: 30_000 })
+      .sort({ lastSeen: -1 })
+      .limit(3)
+      .toArray();
+    return rows.flatMap(row => checkId(String(row.offers?.[0]?.listingId)) ?? []);
+  }));
+  return lists.flat();
+}
+
 async function readSaleRows(ids: readonly string[]): Promise<ClosedListing[]> {
   const listings: ClosedListing[] = [];
   for (const batch of chunks(ids)) {
@@ -137,25 +158,24 @@ async function readSaleRows(ids: readonly string[]): Promise<ClosedListing[]> {
   return listings;
 }
 
-const checkId = (id: string): string => `infocasas:${infocasasNumber(id)}`;
-
 /**
- * The portals' half. `confirm` puts up to that many unseen InfoCasas adverts to the portal first; only
- * the ones it says are down are published.
+ * The portals' half. With `confirm` the adverts we stopped seeing are put to their portals first; only
+ * the ones a portal says are down are published.
  */
-export async function readPortalClosed(now: Date, confirm: number): Promise<{ rows: ClosedListing[]; checked: CheckResult; pending: number }> {
+export async function readPortalClosed(now: Date, confirm: boolean): Promise<{ rows: ClosedListing[]; checked: Record<string, CheckResult>; pending: number }> {
   const [autos, motos, rentals, sales, checks] = await Promise.all([
     readVehicles("autos", "carlistings", now), readVehicles("motos", "motolistings", now), readRentals(now), readUnseenSales(now), readChecks(),
   ]);
-  const due = (rows: ReadonlyArray<{ id: string; lastSeen: string }>): string[] =>
-    checkQueue(rows.filter(row => infocasasNumber(row.id)).map(row => ({ id: checkId(row.id), lastSeen: row.lastSeen })), checks, now);
-  const queue = takeTurns(due(sales), due(rentals.filter(row => row.outcome === "assumed_rented").map(row => ({ id: String(row.advertId), lastSeen: String(row.lastSeen) }))));
-  const checked = await confirmClosed(queue.slice(0, confirm), checks);
-  const down = (id: string, lastSeen: string): boolean => checkOf(checks, checkId(id), lastSeen)?.answer === "down";
+  const due = (rows: readonly Seen[]): string[] => checkQueue(rows.flatMap(({ id, lastSeen }) => (checkId(id) ? [{ id: checkId(id)!, lastSeen }] : [])), checks, now);
+  const gone = rentals.filter(row => row.outcome === "assumed_rented").map(row => ({ id: String(row.advertId), lastSeen: String(row.lastSeen) }));
+  const queue = takeTurns(due(sales), due(gone));
+  const checked = confirm ? await confirmClosed(queue, checks, await readLive(now)) : {};
+  const down = (id: string, lastSeen: string): boolean => checkOf(checks, checkId(id) ?? "", lastSeen)?.answer === "down";
   const rows = [
     ...autos, ...motos,
     ...rentals.flatMap(row => rentalClosed(row, down(String(row.advertId), String(row.lastSeen))) ?? []),
     ...await readSaleRows(sales.filter(row => down(row.id, row.lastSeen)).map(row => row.id)),
   ];
-  return { rows, checked, pending: queue.length - checked.asked + checked.refused };
+  const answered = Object.values(checked).reduce((sum, result) => sum + result.asked - result.refused, 0);
+  return { rows, checked, pending: queue.length - answered };
 }
