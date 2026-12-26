@@ -65,10 +65,11 @@ export async function dropToldElsewhere(ids: ReadonlySet<string>): Promise<void>
 }
 
 /** The counts the page and the directories' links show, taken from what is stored. */
-export async function saveClosedMeta(now: Date): Promise<Record<string, unknown>> {
+/** `answered`: the portals that answered as usual in this run; classes/freshness reports one that stops. */
+export async function saveClosedMeta(now: Date, answered: readonly string[]): Promise<Record<string, unknown>> {
   const db = appConnection().db!;
   const rows = (await db.collection(CLOSED_COLLECTION).find({}, { projection: { _id: 0, rubro: 1, state: 1 } }).toArray()) as unknown as ClosedListing[];
   const meta = { key: META_KEY, generatedAt: now.toISOString(), total: rows.length, counts: countClosed(rows) };
-  await db.collection(CLOSED_META_COLLECTION).updateOne({ key: META_KEY }, { $set: meta }, { upsert: true });
+  await db.collection(CLOSED_META_COLLECTION).updateOne({ key: META_KEY }, { $set: { ...meta, ...Object.fromEntries(answered.map(portal => [`answeredAt.${portal}`, meta.generatedAt])) } }, { upsert: true });
   return meta;
 }
