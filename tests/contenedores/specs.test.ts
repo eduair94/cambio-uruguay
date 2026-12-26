@@ -13,6 +13,9 @@ describe("isContainerAdvert", () => {
     "Casa hecha con dos contenedores de 40",
     "Vendo o permuto contenedor 40 pies",
     "Contenedores Marítimos !!! Refrigerados 40 Pies High Cube Estandar 20 Pies",
+    "Casa contenedor sobre trailer",
+    "Chacra con casa contenedor 5 has",
+    "Contenedor 40 pies para campo",
   ])("acepta %s", (title) => expect(isContainerAdvert(title)).toBe(true));
 
   it.each([
@@ -30,13 +33,17 @@ describe("isContainerAdvert", () => {
     "Heladera usada",
     "Vendo Terreno Ph 600 M2 Con Casa De Isopanel De 2 Dorm + 1 Baños Y 1 Contenedor De 20",
     "Permuto auto por contenedor",
+    "Campo De Invernada 72 Has Con Mejoras. Contenedor, Pozo Agua Y Bebederos",
+    "Semirremolque porta contenedor 40 pies",
+    "Chasis para contenedor 20 pies",
+    "Escalera para contenedor",
   ])("descarta %s", (title) => expect(isContainerAdvert(title)).toBe(false));
 });
 
 describe("isTaken", () => {
   it("lo que el título da por terminado", () => {
     for (const title of ["VENDIDA Casa contenedor", "Contenedor 20 pies ALQUILADO", "Reservado: contenedor 40 pies"]) expect(isTaken(title), title).toBe(true);
-    for (const title of ["Vendo contenedor 20 pies", "Alquiler de contenedores"]) expect(isTaken(title), title).toBe(false);
+    for (const title of ["Vendo contenedor 20 pies", "Alquiler de contenedores", "Casas contenedor, más de 100 vendidas", "Vendo casa contenedor alquilada, renta asegurada"]) expect(isTaken(title), title).toBe(false);
   });
 });
 
@@ -84,6 +91,8 @@ describe("operationOf", () => {
   it("pagar en cuotas mensuales o comprar para renta es una venta", () => {
     expect(operationOf("Casa contenedor financiada en cuotas mensuales", null, 18_000)).toBe("venta");
     expect(operationOf("Casa contenedor ideal para renta", null, 18_000)).toBe("venta");
+    expect(operationOf("No pagues más alquiler, casa contenedor", null, 26_500)).toBe("venta");
+    expect(operationOf("Dejá de pagar alquiler! Casa contenedor", null, 15_000)).toBe("venta");
   });
 });
 
@@ -93,6 +102,7 @@ describe("la ficha", () => {
     ["Contenedor 6x2,44", 20], ["Oficinas En Contendores 20 Y 40 Pies", null], ["Casa contenedor 45 m2", null],
     ["Casa contenedor 12 m2", null], ["2 contenedores de 40 pies", 40], ["Contenedor", null],
     ["Casa contenedor 40 + 20 Pies", null], ["Contenedores 20/40 Pies", null], ["Contenedor 40 Pies X 2", 40],
+    ["Casa contenedor 12 mts 2 dormitorios", 40], ["Contenedor 12 m 2", null],
   ])("largo de %s: %s", (title, feet) => expect(feetOf(title)).toBe(feet));
 
   it("superficie, dormitorios y cantidad de contenedores", () => {
@@ -108,7 +118,13 @@ describe("la ficha", () => {
     expect(modulesOf("Contenedor doble 40 pies")).toBe(2);
     expect(modulesOf("Contenedor 40 Pies X 2")).toBe(2);
     expect(modulesOf("Contenedor 20 pies x 2,44")).toBeNull();
+    expect(modulesOf("Casa contenedor 40 pies x 8 pies")).toBeNull();
     expect(bedroomsOf("Contenedor 2 Dormito 40 Pies Hc")).toBe(2);
+    expect(m2Of("Casa contenedor 12 mts 2 dormitorios")).toBeNull();
+    expect(m2Of("Casa contenedor 14 m 2 baños")).toBeNull();
+    expect(m2Of("Casa contenedor 36 m 2")).toBe(36);
+    for (const title of ["Casa contenedor 1 O 2 Dormitorios", "Casa contenedor Uno O Dos Dormitorios", "Casa contenedor Hasta 3 Dorm.", "Casa contenedor 1/2 dormitorios"]) expect(bedroomsOf(title), title).toBeNull();
+    expect(bedroomsOf("Casa de un contenedor y 2 dormitorios")).toBe(2);
   });
 
   it("con terreno, sin terreno o sin decir", () => {
@@ -117,10 +133,14 @@ describe("la ficha", () => {
     expect(landOf("Casa contenedor para tu terreno")).toBe(false);
     expect(landOf("Casa contenedor a retirar")).toBe(false);
     expect(landOf("Casa contenedor 2 dormitorios")).toBeNull();
-    expect(landOf("Casa contenedor con terreno, llave en mano")).toBe(true);
+    for (const title of ["Casa contenedor con terreno, llave en mano", "Casa contenedor ideal para descanso, con terreno propio", "Casa contenedor excelente para vivir, terreno 300 m2"]) expect(landOf(title), title).toBe(true);
+    for (const title of [
+      "Casa contenedor, precio sin incluir terreno", "Casa contenedor sin lote", "Casa contenedor, la llevamos a tu terreno", "Casa contenedor, si tenés terreno te la financiamos",
+    ]) expect(landOf(title), title).toBe(false);
     for (const title of [
       "Casa contenedor llave en mano", "Casa contenedor entrega inmediata", "Casa contenedor flete gratis",
       "Casa contenedor ideal campo o playa", "Casa contenedor con panel solar",
+      "Contenedor 40 pies para campo", "Casa contenedor con sistema solar", "Casa contenedor con kit solar",
     ]) expect(landOf(title), title).toBeNull();
   });
 
@@ -131,7 +151,7 @@ describe("la ficha", () => {
     ]) expect(namesItsPlace(title), title).toBe(true);
     for (const title of [
       "Casa contenedor en Canelones", "Casa contenedor 2 dormitorios en venta", "Casa contenedor en cuotas",
-      "Casa contenedor ideal para playa", "Casa contenedor 40 pies en obra gris",
+      "Casa contenedor ideal para playa", "Casa contenedor 40 pies en obra gris", "Casa contenedor, fábrica en Pando",
     ]) expect(namesItsPlace(title), title).toBe(false);
   });
 
@@ -148,6 +168,7 @@ describe("la ficha", () => {
     expect(readFicha("Contenedor 20 pies usado").state).toBe("usado");
     expect(readFicha("Contenedores nuevos y usados").state).toBeNull();
     expect(readFicha("Contenedor 20 pies").state).toBeNull();
+    expect(readFicha("Contenedores 40hc Semi Nuevos Año 2020 Usd 3300 + Iva").state).toBe("usado");
   });
 
   it("lo que el aviso dice además", () => {

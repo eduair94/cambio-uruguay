@@ -8,7 +8,7 @@ import { CURRENCY_INFERRED } from "../retail/fbCurrency";
 import type { RetailListing } from "../retail/types";
 import { CONTENEDOR_CATEGORIES } from "./registry";
 import type { ContenedorCategoryKey } from "./registry";
-import { flat, isContainerAdvert, isTaken, kindOf, namesItsPlace, operationOf, readFicha } from "./specs";
+import { flat, isContainerAdvert, isTaken, kindOf, ML_HOME_RENTALS, namesItsPlace, operationOf, readFicha, severalBedrooms } from "./specs";
 import type { ContenedorFicha, ContenedorKind, ContenedorListingRow, ContenedorOp, ContenedorSummaryRow } from "./types";
 
 /** Attributes the readers of this directory put on a listing (classes/contenedores/mercadolibre.ts, companies.ts). */
@@ -77,15 +77,16 @@ export function classifyContainer(
   const read = readFicha(listing.title, description);
   const ficha: ContenedorFicha = {
     ...read,
-    bedrooms: read.bedrooms ?? numberAttr(listing, ATTR.bedrooms),
+    bedrooms: read.bedrooms ?? (severalBedrooms(listing.title) ? null : numberAttr(listing, ATTR.bedrooms)),
     bathrooms: read.bathrooms ?? numberAttr(listing, ATTR.bathrooms),
   };
   const area = numberAttr(listing, ATTR.area);
   // A property card's surface may be the plot's; past `PLOT_FROM_M2` it is, or there are ten containers.
   if (ficha.m2 === null && area !== null && area >= 6 && area <= PLOT_FROM_M2) ficha.m2 = area;
 
-  const kind = kindOf(listing.title, ficha.bedrooms);
   const mlCategory = listing.attributes[ATTR.mlCategory] ?? null;
+  const named = kindOf(listing.title, ficha.bedrooms);
+  const kind = named === "maritimo" && ML_HOME_RENTALS.has(mlCategory ?? "") ? "casa" : named;
   const declaredUsd = listing.currency === "USD" ? listing.price : listing.price / usdUyu;
   const facebookPesos = listing.source === "facebook" && listing.currency === "UYU";
   const said = facebookPesos && textSaysUsd(`${listing.title} ${description}`, listing.price);
@@ -193,7 +194,7 @@ export function buildContenedores(
       department: department || null,
       neighborhood: listing.attributes[ATTR.neighborhood] || null,
       fromPrice: listing.attributes[ATTR.fromPrice] === "1",
-      plusVat: listing.attributes[ATTR.plusVat] === "1",
+      plusVat: listing.attributes[ATTR.plusVat] === "1" || /(?:\+|\bmas) ?iva\b/.test(flat(listing.title)),
     };
   });
   return { rows, dropped };

@@ -104,6 +104,25 @@ describe("buildContenedores", () => {
   });
 });
 
+describe("lo que aclara el rubro o el título", () => {
+  it("un «contenedor» en alquiler de apartamentos es una casa", () => {
+    const read = classifyContainer(listing("Alquiler De Contenedor A Pasos De Giannattasio", 19_500, { currency: "UYU", attributes: { [ATTR.mlCategory]: "MLU1473" } }), USD);
+    expect(read).toMatchObject({ kind: "casa", op: "alquiler" });
+  });
+  it("«1 o 2 dormitorios» no toma el número de la ficha", () => {
+    const read = classifyContainer(listing("Casa Contenedor 1 O 2 Dormitorios", 14_700, { attributes: { [ATTR.bedrooms]: "2" } }), USD);
+    expect(read).toMatchObject({ kind: "casa", ficha: { bedrooms: null } });
+  });
+  it("el IVA que el título deja afuera", () => {
+    const { rows } = buildContenedores([listing("Contenedores 40hc Semi Nuevos Usd 3300 + Iva", 3_300), listing("Contenedor 20 pies", 2_000)], USD);
+    expect(rows.map((row) => row.plusVat).sort()).toEqual([false, true]);
+  });
+  it("un terreno nombrado después de «ideal» deja la casa fuera del precio típico", () => {
+    const { rows } = buildContenedores([listing("Casa contenedor ideal para descanso, con terreno propio", 45_000)], USD);
+    expect(rows[0]).toMatchObject({ land: true, category: "casa-con-terreno" });
+  });
+});
+
 describe("summaryOf", () => {
   it("deja afuera las monedas deducidas y no publica con menos de cinco avisos", () => {
     const { rows } = buildContenedores(

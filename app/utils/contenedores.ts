@@ -579,7 +579,9 @@ function facetOf(
   query: ContenedorQuery,
   name: ContenedorListName
 ): ContenedorFacet[] {
-  const relaxed = name === 'incluye' ? query : { ...query, [name]: '' }
+  const relaxed = name === 'incluye' ? { ...query } : { ...query, [name]: '' }
+  // Elegir un alquiler o «con terreno» apaga el orden por m²: sus conteos no lo aplican.
+  if (name === 'op' || name === 'terreno') relaxed.orden = CONTENEDOR_DEFAULT_SORT
   const found = new Map<string, number>()
   for (const row of rows) {
     if (!contenedorMatches(row, relaxed)) continue

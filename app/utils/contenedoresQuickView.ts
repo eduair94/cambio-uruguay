@@ -34,7 +34,8 @@ export function contenedorQuickView(listing: ContenedorListing): QuickViewModel 
         'Terreno',
         listing.land === false
           ? 'El precio no lo incluye, según el aviso'
-          : listing.sited && 'El aviso ubica la casa en un lugar y no dice si lo incluye: preguntalo',
+          : listing.sited &&
+            'El aviso ubica la casa en un lugar y no dice si lo incluye: preguntalo',
       ],
       ['Dónde', contenedorPlace(listing)],
       ['Vende', seller],

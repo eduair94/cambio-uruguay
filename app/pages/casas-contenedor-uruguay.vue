@@ -21,9 +21,9 @@
       departamento y lo que incluye.
     </template>
     <template #tiles-note>
-      Precio del medio de los avisos, y entre paréntesis la mitad del medio. No cuentan las casas que
-      se venden con terreno ni las que el aviso ubica en un lugar sin aclararlo. Tocá uno para ver
-      los avisos de ese tamaño.
+      Precio del medio de los avisos, y entre paréntesis la mitad del medio. No cuentan las casas
+      que se venden con terreno ni las que el aviso ubica en un lugar sin aclararlo. Tocá uno para
+      ver los avisos de ese tamaño.
     </template>
     <template #guide>
       <section class="cu-gap-above" aria-labelledby="casas-incluye">

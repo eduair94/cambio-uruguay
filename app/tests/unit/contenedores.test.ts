@@ -202,6 +202,11 @@ describe('filtros', () => {
       )
   })
 
+  it('con el orden por m², alquilar sigue siendo una opción y su conteo es el que queda', () => {
+    const rent = list({ orden: 'm2' }).facets.op.find(facet => facet.value === 'alquiler')
+    expect(rent?.title).toBe(`${rent?.label} (${list({ orden: 'm2', op: 'alquiler' }).total})`)
+  })
+
   it('pagina de a veinticuatro sin repetir', () => {
     const many = Array.from({ length: 30 }, (_, at) => row({ listingId: `ml:${100 + at}` }))
     const page = (pagina: string) =>
