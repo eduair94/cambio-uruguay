@@ -124,6 +124,14 @@ withDefaults(
     padding-inline-start: 52px;
   }
 }
+/* From 600px the button carries its label (113px). In a wide column the title never reaches it; beside
+   a photo or the ad rail it did (Suzuki Swift at 1280px, 26/12/2026). */
+@media (min-width: 600px) {
+  .page-head--share-title.page-head--start .page-head__title {
+    max-width: min(28ch, calc(100% - 128px));
+    padding-inline-end: 0;
+  }
+}
 @media (min-width: 960px) {
   .page-head {
     padding-top: var(--cu-space-4);

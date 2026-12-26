@@ -168,11 +168,9 @@ describe('the figures', () => {
     expect(rankOf(20, [])).toEqual({ rank: null, ranked: null })
   })
   it('says how much more something is looked at than offered', () => {
-    expect(interestRatio({ visitsPct: 18, listedPct: 6 })).toBe(
-      'Se mira 3 veces lo que pesa en la oferta'
-    )
+    expect(interestRatio({ visitsPct: 18, listedPct: 6 })).toBe('3 veces más interés que oferta')
     expect(interestRatio({ visitsPct: 10, listedPct: 10 })).toBe('')
-    expect(interestRatio({ visitsPct: 3, listedPct: 10 })).toBe('Se mira menos de lo que se ofrece')
+    expect(interestRatio({ visitsPct: 3, listedPct: 10 })).toBe('Menos interés que oferta')
     expect(interestRatio({ visitsPct: 3, listedPct: 0 })).toBe('')
   })
   it('compares only what it can', () => {

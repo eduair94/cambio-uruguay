@@ -1,0 +1,293 @@
+{
+  "slug": "autos-que-no-pagan-patente-uruguay",
+  "title": "Autos que no pagan patente: hasta 1975",
+  "description": "Un auto modelo 1975 o anterior tiene patente $ 0 y uno de 1976 a 1991, un monto fijo. La tabla mira el año, no el motor: qué pasa si lo hacés eléctrico.",
+  "tag": "AUTOS",
+  "updatedAt": "2026-12-26",
+  "sections": [
+    {
+      "heading": "La respuesta corta: manda el año del modelo",
+      "body": "Un auto o una camioneta modelo 1975 o anterior tiene patente cero en los 19 departamentos. De 1976 a 1991 se paga un monto fijo por año, y recién desde 1992 la patente sale de lo que vale el auto. El corte está fijo en 1975: no es «50 años de antigüedad» y no se corre cada enero.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Patente 2027 de autos y camionetas según el año del modelo",
+          "headers": [{ "title": "Año del modelo" }, { "title": "Patente 2027", "prose": true }],
+          "rows": [
+            ["Hasta 1975", "$ 0"],
+            ["1976 a 1980", "$ 2.923,37 por año"],
+            ["1981 a 1985", "$ 4.385,05 por año"],
+            ["1986 a 1991", "$ 8.770,10 por año"],
+            [
+              "1992 en adelante",
+              "Un porcentaje del valor: 4,5 % si es a nafta o gasoil. Nunca menos de $ 8.770,10"
+            ]
+          ]
+        },
+        {
+          "type": "norm",
+          "headline": "Es una tabla de montos fijos, y la primera fila dice cero",
+          "detail": "El texto rige en todo el país y no pide ningún trámite para el $ 0. La tabla es la de la categoría A (autos, camionetas y similares). Camiones, motos y taxis tienen otra.",
+          "quote": "Categoría A - TRIBUTOS CON VALORES FIJOS. Modelo/Año: Hasta 1975. Monto $ anual 2027: 0",
+          "article": "Texto Ordenado del SUCIVE 2027, art. 2.1",
+          "url": "https://www.gub.uy/congreso-intendentes/comunicacion/publicaciones/texto-ordenado-del-sucive-2027"
+        }
+      ],
+      "links": [
+        {
+          "label": "Calcular la patente de un auto desde 1992",
+          "to": "/calculadora-de-patente-uruguay"
+        }
+      ]
+    },
+    {
+      "heading": "¿Pasarlo a eléctrico hace que pague patente?",
+      "body": "Si es modelo 1975 o anterior, por lo que dice la norma, no. La tabla de montos fijos separa por año del modelo y no nombra el motor ni el combustible. Las alícuotas para eléctricos son para autos desde 1992. Ésa es nuestra lectura del texto: ni el de 2026 ni el de 2027 hablan de un auto convertido, así que pedile a tu intendencia que te lo confirme por escrito.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Qué pasa con la patente al convertir el auto, según el año del modelo",
+          "headers": [
+            { "title": "Modelo" },
+            { "title": "Si lo convertís", "prose": true },
+            { "title": "Qué tan claro está", "prose": true }
+          ],
+          "rows": [
+            ["Hasta 1975", "Sigue en $ 0", "La tabla no distingue por motor"],
+            ["1976 a 1991", "El mismo monto fijo de siempre", "La tabla no distingue por motor"],
+            [
+              "1992 en adelante",
+              "No está escrito si pasa a pagar como eléctrico",
+              "Ninguna norma que leímos lo resuelve"
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Un auto eléctrico de fábrica sí paga",
+          "text": "En 2027 un 0 km eléctrico paga 3 %, 4 % o 5 % de su valor sin IVA, según el precio. Uno empadronado hasta 2025 paga 2,25 %. Está explicado en [impuestos de los autos eléctricos](/impuesto-autos-electricos-uruguay)."
+        }
+      ]
+    },
+    {
+      "heading": "Qué puede hacer que un auto antiguo pague",
+      "body": "Lo que decide es el año del modelo y la categoría con la que está empadronado. Estas son las situaciones en las que un auto viejo termina pagando algo.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "**Es modelo 1976 o posterior.** Vale el año del modelo que figura en la libreta, no cuándo lo compraste. Por un año pasás de $ 0 a $ 2.923,37.",
+            "**Está en otra categoría.** Un camión, una moto, un taxi o un remise no usan esta tabla.",
+            "**Arrastra deuda vieja.** El $ 0 vale para el año que corre: no borra multas ni patentes de antes. Con deuda no se transfiere, y con cinco años o más acumulados pueden retirarte las chapas en la calle.",
+            "**Hacés un trámite.** La libreta nueva sale $ 1.862,80 en 2027 y el juego de chapas, $ 3.459,49, aunque la patente sea cero."
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Lo contrario también importa. No encontramos ningún artículo que diga que el $ 0 se pierde por venderlo, mudarlo de departamento, cambiarle el motor o restaurarlo. Para las casas rodantes el texto va en el mismo sentido: pagan según el modelo y el año del vehículo base, aunque se las haya acondicionado."
+        }
+      ],
+      "links": [
+        { "label": "Comprar un auto con deuda", "to": "/comprar-auto-con-deuda-uruguay" },
+        { "label": "Pagar la patente en SUCIVE", "to": "/guias/pagar-patente-sucive-uruguay" }
+      ]
+    },
+    {
+      "heading": "Convertirlo es legal, pero hay que declararlo",
+      "body": "Un estudio de 2022 hecho para el Ministerio de Industria no encontró ninguna ley que prohíba convertir un auto a eléctrico y registrarlo. Tampoco encontró un procedimiento propio: recomendaba crear uno. Lo más parecido que existe es el cambio de motor de cada intendencia. El formulario de Montevideo trae además la opción «cambio de combustible». Ninguna de las fichas que leímos menciona un motor eléctrico.",
+      "blocks": [
+        {
+          "type": "norm",
+          "headline": "No está prohibido",
+          "quote": "no existe ninguna Ley Nacional que prohíba expresamente la fabricación, comercialización y registro de un vehículo convertido",
+          "article": "Proyecto MOVÉS (MIEM, PNUD), análisis sobre conversión de vehículos, 2022, pág. 35",
+          "url": "https://web.archive.org/web/20240623110435/https://moves.gub.uy/wp-content/uploads/2022/09/Analisis-sobre-las-oportunidades-desafios-y-el-marco-regulatorio-necesario-para-la-conversion-retrofit-de-v.pdf"
+        },
+        {
+          "type": "table",
+          "caption": "Qué publica cada intendencia para el cambio de motor",
+          "headers": [
+            { "title": "Intendencia" },
+            { "title": "Qué pide", "prose": true },
+            { "title": "Costo publicado", "prose": true }
+          ],
+          "rows": [
+            [
+              "[Montevideo](https://tramites.montevideo.gub.uy/tramites-y-tributos/solicitud/cambio-de-datos-tecnicos-cambio-de-motor-o-de-block)",
+              "Formulario, libreta, SOA vigente, boleta de compra del motor, sin deudas y presentar el auto",
+              "$ 1.862,80, la libreta nueva"
+            ],
+            [
+              "[Canelones](https://www.gub.uy/tramites/cambio-motor-canelones)",
+              "Factura o compraventa del motor, SOA, patente al día e inspección técnica",
+              "$ 1.707"
+            ],
+            [
+              "[Maldonado](https://www.gub.uy/tramites/cambio-motor-maldonado)",
+              "Carta de venta o baja del motor, SOA, sin deudas e inspección. El papel del motor tiene que decir el combustible",
+              "$ 1.271 más $ 1.780"
+            ],
+            [
+              "[Rivera](https://www.gub.uy/tramites/cambio-motor-vehiculos-rivera)",
+              "Factura si el motor es nuevo; si es usado, su baja y una compra ante escribano",
+              "$ 1.780"
+            ]
+          ]
+        },
+        {
+          "type": "steps",
+          "headings": false,
+          "steps": [
+            {
+              "title": "Preguntá antes de comprar el kit",
+              "text": "Por escrito, a la oficina de tránsito donde está empadronado: si registran la conversión, con qué trámite y qué certificado técnico piden."
+            },
+            {
+              "title": "Pedí que te contesten también por la patente",
+              "text": "Que diga que el auto conserva el año de modelo y el monto de la tabla. Guardá esa respuesta."
+            },
+            {
+              "title": "Poné las deudas al día",
+              "text": "Patente, multas y convenios: con algo pendiente no te hacen el cambio."
+            },
+            {
+              "title": "Guardá la factura del motor y de las baterías",
+              "text": "Montevideo y Canelones piden el comprobante de dónde salió el motor."
+            },
+            {
+              "title": "Avisale al seguro",
+              "text": "Un motor distinto del que figura en la póliza es una discusión asegurada el día del choque."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Patente cero no es costo cero",
+      "body": "Aun sin patente, un auto que circula tiene gastos fijos. El único que ningún auto se saltea es el seguro obligatorio.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Lo que cuesta tener un auto con patente cero",
+          "headers": [
+            { "title": "Gasto" },
+            { "title": "Cuánto", "prose": true },
+            { "title": "Cuándo", "prose": true }
+          ],
+          "rows": [
+            [
+              "Seguro obligatorio (SOA)",
+              "$ 7.238 por año en promedio, unos $ 603 por mes",
+              "Siempre que circule"
+            ],
+            [
+              "Inspección técnica en Montevideo",
+              "La cobra cada taller autorizado",
+              "Todos los años si tiene más de 25; cada dos entre 15 y 25"
+            ],
+            [
+              "Electricidad, si es eléctrico",
+              "Cada 100 km, unos $ 60 cargando de madrugada con la tarifa triple y unos $ 206 con la simple",
+              "Según lo que andes"
+            ],
+            ["La conversión", "Entre US$ 10.000 y US$ 15.000 en el estudio de 2022", "Una vez"]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "La electricidad está calculada con 20 kWh cada 100 km, un supuesto nuestro para un auto viejo convertido, y las tarifas de UTE de 2026 con IVA. Cargar con paneles solares baja esa cuenta, pero los paneles también se pagan."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Sin inspección te pueden sacar la libreta",
+          "text": "En Montevideo la inspección alcanza a los autos que circulan en el departamento. Si no la tenés, el inspector retira la libreta y te da 72 horas para ir a hacerla."
+        }
+      ],
+      "links": [
+        { "label": "El seguro obligatorio", "to": "/seguro-obligatorio-de-auto-uruguay" },
+        { "label": "¿Me convienen los paneles solares?", "to": "/paneles-solares-uruguay" }
+      ]
+    },
+    {
+      "heading": "Lo que no pudimos comprobar",
+      "body": "Preferimos decirlo antes que adivinar.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Cómo inscribe cada intendencia un auto ya convertido, y si acepta el motor eléctrico como un cambio de motor común.",
+            "Qué patente le toca a un modelo 1992 o posterior después de convertirlo.",
+            "Qué piden las intendencias que no publican una ficha del cambio de motor.",
+            "Cuántos kilómetros hace un auto viejo convertido: depende de las baterías y del peso, y no hay una cifra oficial."
+          ]
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "q": "¿Desde qué año un auto no paga patente en Uruguay?",
+      "a": "Los modelos 1975 y anteriores tienen patente $ 0. El corte es fijo: un modelo 1976 paga $ 2.923,37 en 2027 aunque ya haya cumplido 50 años."
+    },
+    {
+      "q": "¿Hay que hacer algún trámite para que quede en cero?",
+      "a": "La norma no pide ninguno: el monto sale del año del modelo con el que está empadronado. Si en SUCIVE te aparece un importe, revisá qué año y qué categoría figuran en la libreta y consultá en la intendencia."
+    },
+    {
+      "q": "¿Si convierto mi auto de 1970 a eléctrico empieza a pagar patente?",
+      "a": "Por lo que dice el Texto Ordenado del SUCIVE, no: la tabla de montos fijos mira el año del modelo y no el motor. Ningún artículo habla de autos convertidos, así que conviene pedir la confirmación por escrito a la intendencia."
+    },
+    {
+      "q": "¿Un auto antiguo sin patente puede circular sin seguro?",
+      "a": "No. El seguro obligatorio (SOA) rige para todo vehículo que circula, pague o no patente."
+    },
+    {
+      "q": "¿El auto clásico importado tiene el mismo beneficio?",
+      "a": "Es otro régimen. Los clásicos importados por la Ley 19.996 tienen una matrícula que sólo sirve para llevarlos a eventos. El Texto Ordenado del SUCIVE dice que ese permiso «no constituye un empadronamiento»."
+    }
+  ],
+  "related": [
+    { "label": "Impuestos de los autos eléctricos", "to": "/impuesto-autos-electricos-uruguay" },
+    { "label": "Costos de tener un auto", "to": "/guias/costos-de-tener-auto-uruguay" },
+    { "label": "Dar de baja un vehículo", "to": "/guias/dar-de-baja-un-vehiculo-uruguay" }
+  ],
+  "sources": [
+    {
+      "label": "Texto Ordenado del SUCIVE 2027: montos fijos por año de modelo, alícuotas y valores de los trámites",
+      "url": "https://www.gub.uy/congreso-intendentes/comunicacion/publicaciones/texto-ordenado-del-sucive-2027",
+      "publisher": "Congreso de Intendentes"
+    },
+    {
+      "label": "Análisis sobre la conversión de vehículos a eléctricos y su marco regulatorio (2022, copia archivada)",
+      "url": "https://web.archive.org/web/20240623110435/https://moves.gub.uy/wp-content/uploads/2022/09/Analisis-sobre-las-oportunidades-desafios-y-el-marco-regulatorio-necesario-para-la-conversion-retrofit-de-v.pdf",
+      "publisher": "Proyecto MOVÉS, MIEM y PNUD"
+    },
+    {
+      "label": "Formulario F4, cambio de datos técnicos: motor, block o combustible",
+      "url": "https://tramites.montevideo.gub.uy/sites/tramites.montevideo.gub.uy/files/tramites/documentos/F4%20-%20Cambio%20de%20Datos%20Tecnicos%20-%20Motor-Block-Combustible-V5_1.pdf",
+      "publisher": "Intendencia de Montevideo"
+    },
+    {
+      "label": "Inspección técnica vehicular: plazos por antigüedad y retiro de la libreta (R.424.156.1 a .5)",
+      "url": "https://normativa.montevideo.gub.uy/articulos/65183",
+      "publisher": "Digesto de Montevideo"
+    },
+    {
+      "label": "Prima promedio del SOA 2026-2027",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/Seguros/SOA/SOA_Prima_Promedio_2026_2027.pdf",
+      "publisher": "Banco Central del Uruguay"
+    },
+    {
+      "label": "Ley 18.412: seguro obligatorio de automotores",
+      "url": "https://www.impo.com.uy/bases/leyes/18412-2008",
+      "publisher": "IMPO"
+    },
+    {
+      "label": "Decreto 339/025: tarifas de UTE vigentes en 2026",
+      "url": "https://www.impo.com.uy/bases/decretos/339-2025",
+      "publisher": "IMPO"
+    }
+  ]
+}

@@ -6147,6 +6147,18 @@
         "casa prefabricada en terreno uruguay permiso"
       ],
       "hypothesis": "La guia no tenia una cifra, una fuente ni una pregunta frecuente, y su titulo hablaba solo del titulo de propiedad. Ahora contesta en el orden del comprador (categoria de suelo, metros que exige la ley, inundacion, costa, servicios, titulo, promesa, impuestos, permiso) con la norma enlazada y lleva al directorio de terrenos. Exito a 28 dias: sube la porcion de clics del sitio de esta guia."
+    },
+    {
+      "id": "guia-autos-que-no-pagan-patente",
+      "shippedOn": "2026-12-26",
+      "routes": ["/guias/autos-que-no-pagan-patente-uruguay"],
+      "queries": [
+        "autos que no pagan patente uruguay",
+        "desde que año no se paga patente en uruguay",
+        "autos antiguos patente uruguay",
+        "convertir auto a electrico uruguay"
+      ],
+      "hypothesis": "Guia nueva, nacida de una pregunta de r/AutosUy (que auto no cuesta tenerlo). El sitio explicaba como pagar la patente y cuanto paga un electrico, y en ningun lado que un modelo 1975 o anterior tiene patente cero, que el corte es fijo y no de cincuenta anios, ni que la tabla no mira el motor. Las respuestas que hoy circulan son foros. Exito a 28 dias: indexada y con impresiones propias en esas consultas, sin que /guias/pagar-patente-sucive-uruguay pierda porcion."
     }
   ]
 }

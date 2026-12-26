@@ -1,11 +1,12 @@
 /**
  * A page whose SEO the kit writes. `usePageSeo()` puts the title, the description, the canonical, the
  * social card and the breadcrumb of the page that calls it, and `<ContentPage>` calls it for the pages
- * it frames. There is nothing left to grep in the page, so what they write is asserted with values in
- * `pageSeo.test.ts`. `useSearchLandingSeo()` calls it for a directory opened with a filter set.
+ * it frames; `<JsonPage>` is a `<ContentPage>` whose body is data too. There is nothing left to grep
+ * in the page, so what they write is asserted with values in `pageSeo.test.ts`.
+ * `useSearchLandingSeo()` calls it for a directory opened with a filter set.
  */
 export const usesPageKit = (source: string): boolean =>
-  /\b(?:usePageSeo|useSearchLandingSeo)\s*\(|<ContentPage[\s/>]/.test(source)
+  /\b(?:usePageSeo|useSearchLandingSeo)\s*\(|<(?:ContentPage|JsonPage)[\s/>]/.test(source)
 
 interface FramedPage {
   /** The page, without comments. */

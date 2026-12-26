@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { guides } from '../../utils/guides'
+import { enlacesInternos } from './helpers/contextLinks'
 
 /**
  * El decimosexto pozo: las GUÍAS que ninguna otra página enlaza desde su contenido.
@@ -54,21 +55,19 @@ function archivos(dir: string, extensiones: string[]): string[] {
   })
 }
 
-/** El mismo lector de destinos internos de `enlacesDeContexto.test.ts`, y por los mismos motivos. */
-const ENLACE = /(?::?to|href)\s*[=:]\s*["']?(?:localePath\()?['"](\/[a-z0-9][a-z0-9\-/]*)['"]/g
-
 const fuentes = [
   ...archivos(join(APP, 'pages'), ['.vue']),
   ...archivos(join(APP, 'components'), ['.vue']),
   ...archivos(join(APP, 'utils'), ['.ts']),
+  ...archivos(join(APP, 'contenido'), ['.ts', '.json']),
 ]
 
 const entrantes = new Map<string, Set<string>>()
 for (const archivo of fuentes) {
   const texto = readFileSync(archivo, 'utf8')
   const origen = relative(APP, archivo).split(sep).join('/')
-  for (const coincidencia of texto.matchAll(ENLACE)) {
-    const ruta = coincidencia[1]!.replace(/\/$/, '')
+  for (const enlace of enlacesInternos(texto)) {
+    const ruta = enlace.replace(/\/$/, '')
     if (!entrantes.has(ruta)) entrantes.set(ruta, new Set())
     entrantes.get(ruta)!.add(origen)
   }

@@ -35,12 +35,13 @@ export function familyOf(path) {
  * The source files whose text the interface prints, and the priority of that text: what a page
  * shows after a click (components, layouts, pages) after the editorial pages and before the
  * directories, since a page without its text is not served in the language at all; the long copy
- * of utils/ after every page, since most of it is already read from them. `null` = not Spanish copy.
+ * of utils/ and contenido/ after every page, since most of it is already read from them. `null` = not Spanish copy.
  */
 export function interfaceTier(file) {
   if (/(?:^|\/)(?:[^/]*(?:En|Pt)|linkedinPosts|tweet[^/]*|social[^/]*)\.ts$/.test(file)) return null
   if (/^(?:components|layouts|pages)\/.*\.vue$/.test(file)) return 3.5
   if (/^(?:composables|utils)\/.*\.ts$/.test(file)) return 8
+  if (/^contenido\/.*\.(?:ts|json)$/.test(file)) return 8
   return null
 }
 

@@ -29,6 +29,7 @@ const FULL_BLEED: Record<string, string> = {
 const SHARED_ROOTS: Record<string, string> = {
   ToolShell: 'components/ToolShell.vue',
   ContentPage: 'components/ContentPage.vue',
+  JsonPage: 'components/JsonPage.vue',
   ClosedPage: 'components/closed/Page.vue',
   MostViewedPage: 'components/mostViewed/Page.vue',
   CasasComparativa: 'components/CasasComparativa.vue',

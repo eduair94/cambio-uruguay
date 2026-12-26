@@ -2182,6 +2182,12 @@ export const redditGuides: readonly Guide[] = [
       {
         heading: 'Patente y SOA: lo que sí o sí pagás',
         body: 'La patente de rodados es un tributo anual que depende del valor de aforo del vehículo, es decir de su modelo y año. Sigue siendo un tributo departamental, pero desde la Ley 18.860 el número dejó de decidirse departamento por departamento: una comisión con delegados de los intendentes, de la OPP y del Ministerio de Economía eleva antes del 31 de octubre de cada año la propuesta de valores de aforo y de alícuotas, y el Congreso de Intendentes la resuelve antes del 15 de noviembre (art. 4). Por eso, para un mismo vehículo, la patente es la misma en cualquier departamento, y la deuda te sigue aunque cambies de intendencia. Las bonificaciones tampoco las inventa cada intendencia: el Texto Ordenado del SUCIVE las fija de una sola forma para todo el país y dice que "serán únicas" —20% si pagás de una vez el monto anualizado dentro del plazo de la primera cuota que te vence, 10% si pagás cada cuota en fecha, y no son acumulables (art. 31 del Texto Ordenado del SUCIVE 2026, que el Congreso de Intendentes aprobó en su 6.ª Sesión Plenaria del 14 de noviembre de 2025; la regla en sí no es nueva: el propio artículo la remite a la sesión del Congreso del 30 de noviembre de 2012)—, y el contrato de fideicomiso les prohíbe a los gobiernos departamentales dar por su cuenta facilidades de pago o amnistías, o cualquier cosa que atente contra "la homogeneidad del monto del tributo de patente de rodados a nivel nacional", salvo que lo acuerde el Congreso de Intendentes. Lo que sí puede ser departamental es una exoneración nueva, y con condiciones: tiene que ser por el 100% del tributo, estar orientada a un público cautivo del departamento y presentarse igual al SUCIVE (art. 16). Aparte, todo auto debe tener el Seguro Obligatorio de Automóviles, el SOA, que cubre lesiones a personas en un accidente pero no los daños materiales. Son dos costos ineludibles: sin patente al día y sin SOA vigente no podés circular en regla ni transferir el vehículo.',
+        links: [
+          {
+            label: 'Autos que no pagan patente: hasta qué año del modelo',
+            to: '/guias/autos-que-no-pagan-patente-uruguay',
+          },
+        ],
       },
       {
         heading: 'Seguro voluntario: no es obligatorio pero conviene',

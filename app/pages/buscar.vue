@@ -143,7 +143,10 @@ watch(query, q => {
 
 // The same pure functions the palette runs, executed during SSR: results land
 // in the HTML as crawlable anchors, and the two surfaces can never disagree.
-const docs = computed(() => buildSearchIndex({ locale: locale.value, t }))
+const liveGuides = await useLiveGuideList()
+const docs = computed(() =>
+  buildSearchIndex({ locale: locale.value, t, guides: liveGuides.value?.guides })
+)
 const results = computed(() => (query.value ? scoreDocs(query.value, docs.value) : []))
 const isSuggestion = computed(() => results.value.some(r => r.suggestion))
 const amountHit = computed(() => (query.value ? parseAmountQuery(query.value) : null))
