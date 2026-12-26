@@ -582,7 +582,7 @@ un popup con un mapa: se marca la salida y la llegada (tocando, buscando o arras
 «Usar estos datos» completa los dos controles, que se siguen corrigiendo a mano.
 
 - `components/movilidad/MovilidadTrayecto.vue` (botón, popup y resumen), `MovilidadTrayectoLugar.vue`
-  (buscador) y `MovilidadTrayectoMap.client.vue` (Leaflet). La cuenta, en `utils/trayecto.ts`.
+  (buscador, sobre `components/map/PlaceField.vue`, que también usa el mapa de residenciales) y `MovilidadTrayectoMap.client.vue` (Leaflet). La cuenta, en `utils/trayecto.ts`.
 - **Servicios abiertos y gratuitos sobre OpenStreetMap**, pedido del dueño, salvo las esquinas. Ruta y altura, [BRouter](https://brouter.de) (perfil
   `trekking`); si no contesta, OSRM de FOSSGIS (`server/utils/osrmRoute.ts`, compartido con
   `/api/transporte/ruta`), que no conoce la altura: las subidas quedan como estaban, no se estiman. Un corte de

@@ -18,9 +18,10 @@ import { appConnection, appDbConfigured } from "./classes/appdb";
 import { uyDay } from "./classes/armadores/build";
 import { ResidencialProfileModel } from "./classes/models/ResidencialProfile";
 import { geocodeBranch } from "./classes/bcuregistry/geocode";
+import { askGeocoder } from "./classes/rentals/facebookGeocode";
 import { ResidencialesSnapshotModel } from "./classes/models/ResidencialesSnapshot";
-import { barrioOf, geocoderWorks, lookUpBarrios } from "./classes/residenciales/barrio";
-import { STATUS_ORDER, buildEntries, keepIds, listsAreThin } from "./classes/residenciales/build";
+import { barrioOf, lookUpBarrios } from "./classes/residenciales/barrio";
+import { RESIDENCIAL_OPT_OUT, STATUS_ORDER, buildEntries, keepIds, listsAreThin } from "./classes/residenciales/build";
 import { placesGateway } from "./classes/residenciales/places";
 import { GEOCODER, publishEntries, refreshProfiles, republishEntries } from "./classes/residenciales/profiles";
 import { OPEN_DATA_MONTH, readOfficialLists } from "./classes/residenciales/sources";
@@ -44,10 +45,9 @@ async function profilesOf(entries: ResidencialEntry[], day: string, dryRun: bool
     {
       google: placesGateway(GOOGLE_BASE),
       locate: async ({ address, area, locality, department }) => {
-        const { point } = await geocodeBranch(address!, department === "Montevideo" ? department : (area ?? locality ?? department), department);
+        const { point } = await geocodeBranch(address!, department === "Montevideo" ? department : (area ?? locality ?? department), department, askGeocoder);
         return point && { lat: point.latitude, lng: point.longitude };
       },
-      locateWorks: geocoderWorks,
       survey: website => surveySite(website, day),
       save: async profile => {
         if (!dryRun) await ResidencialProfileModel.updateOne({ homeId: profile.homeId }, { $set: profile }, { upsert: true });
@@ -83,6 +83,9 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
+  const optedOut = buildEntries(lists, [], []).length - buildEntries(lists, []).length;
+  if (optedOut < RESIDENCIAL_OPT_OUT.length) console.warn(`[residenciales] ${RESIDENCIAL_OPT_OUT.length} bajas anotadas y ${optedOut} fichas afuera: revisar RESIDENCIAL_OPT_OUT.`);
+
   const inMontevideo = buildEntries(lists, []).filter(entry => entry.department === "Montevideo" && entry.address);
   const { barrios, asked, answered } = await lookUpBarrios(inMontevideo.map(entry => entry.address!), previous?.barrios ?? [], day, barrioOf());
   const listed = keepIds(buildEntries(lists, barrios), previous?.entries ?? []);
@@ -96,7 +99,10 @@ async function main(): Promise<void> {
     console.error(`[residenciales] ${service} no contesta: queda lo anterior, con su fecha.`);
     failed = true;
   }
-  const entries = looked ? publishEntries(listed, looked.profiles, previous?.entries ?? []) : republishEntries(listed, previous?.entries ?? []);
+  const before = previous?.entries ?? [];
+  const retired = previous?.retired ?? [];
+  const entries = looked ? publishEntries(listed, looked.profiles, [...before, ...retired]) : republishEntries(listed, before, retired);
+  const current = new Set(entries.map(entry => entry.id));
   const count = (status: string): number => entries.filter(entry => entry.status === status).length;
   console.log(`[residenciales] ${entries.length} fichas: ${STATUS_ORDER.map(status => `${status} ${count(status)}`).join(", ")}`);
   console.log(`[residenciales] barrio en ${barrios.filter(lookup => lookup.barrio).length} de ${barrios.length} direcciones de Montevideo (${asked} preguntadas hoy)`);
@@ -114,6 +120,7 @@ async function main(): Promise<void> {
     editions: { licensed: lists.licensed[0].month, licensedUrl: lists.licensedUrl, social: lists.socialDate, registry: OPEN_DATA_MONTH },
     entries,
     barrios,
+    retired: [...before.map(({ id, slug }) => ({ id, slug })), ...retired].filter(({ id, slug }) => slug && !current.has(id)),
   };
   if (dryRun) {
     const jsonOut = process.argv.find(arg => arg.startsWith("--json="))?.slice("--json=".length);

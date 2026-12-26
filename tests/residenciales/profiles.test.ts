@@ -1,3 +1,5 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { describe, expect, it, vi } from "vitest";
 import reviewed from "../../classes/residenciales/reviewed.json";
 import { askEach } from "../../classes/residenciales/askEach";
@@ -5,7 +7,7 @@ import type { Listed } from "../../classes/residenciales/merge";
 import { findPlace, googleFacts, isSameHome, placesGateway, type PlacesGateway } from "../../classes/residenciales/places";
 import { ownSite, publishEntries, refreshProfiles, republishEntries, type ProfileSources } from "../../classes/residenciales/profiles";
 import type { GoogleFacts, ResidencialEntry, ResidencialProfile, SiteSurvey } from "../../classes/residenciales/types";
-import { looksLikePhoto, readPage, servicesIn, socialProfile, surveySite, type SiteFetch } from "../../classes/residenciales/website";
+import { looksLikePhoto, readPage, servicesIn, siteFetch, socialProfile, surveySite, type SiteFetch } from "../../classes/residenciales/website";
 
 const DAY = "2027-03-01";
 const entry = (id: string, over: Partial<ResidencialEntry> = {}): ResidencialEntry => ({
@@ -54,6 +56,10 @@ describe("la ficha de Google es de este residencial", () => {
   it("sin cuota no es «no está»: falla", async () => {
     vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ status: "OVER_QUERY_LIMIT" })));
     await expect(placesGateway("http://x").details("1")).rejects.toThrow("OVER_QUERY_LIMIT");
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ status: "OK" })));
+    await expect(placesGateway("http://x").details("1")).rejects.toThrow("OK sin la ficha");
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ status: "NOT_FOUND" })));
+    expect(await placesGateway("http://x").details("1")).toBeNull();
     vi.unstubAllGlobals();
   });
 });
@@ -141,7 +147,17 @@ describe("lo que dice el sitio web", () => {
   });
   it("de una red o una mutualista no saca servicios: hablan de todas sus casas", async () => {
     const url = `https://${reviewed.notTheirs[0]}/`;
-    expect((await surveySite(url, DAY, site({ [url]: { body: "<div><p>Médico.</p></div>" } }), 0))?.services).toEqual([]);
+    const body = '<div><p>Médico.</p><a href="https://facebook.com/mutualista">f</a></div>';
+    expect(await surveySite(url, DAY, site({ [url]: { body } }), 0)).toMatchObject({ services: [], facebook: null });
+  });
+  it("una página o una foto que no contesta deja la lectura a medias; un 404, no", async () => {
+    const home = { "https://dossoles.uy/": { body: '<div><p>Médico.</p><img src="/patio.jpg"><a href="/servicios">s</a></div>' } };
+    expect((await surveySite("https://dossoles.uy/", DAY, site(home), 0))?.partial).toBeUndefined();
+    for (const status of [403, 503]) {
+      expect((await surveySite("https://dossoles.uy/", DAY, site({ ...home, "https://dossoles.uy/servicios": { status, body: "" } }), 0))?.partial).toBe(true);
+    }
+    const noPhotos: SiteFetch = { ...site(home), image: async () => { throw new Error("sin respuesta"); } };
+    expect(await surveySite("https://dossoles.uy/", DAY, noPhotos, 0)).toMatchObject({ partial: true, photos: [], services: [{ key: "medico" }] });
   });
   it("null si no se puede leer, si robots.txt no deja o si el dominio hoy es de otro", async () => {
     const home = { body: "<div>hola</div>" };
@@ -162,7 +178,7 @@ describe("poner al día", () => {
     const saved: ResidencialProfile[] = [];
     const sources = {
       google: { search: vi.fn(async () => []), details: vi.fn(async (id: string) => facts(id)) },
-      locate: vi.fn(async () => null), locateWorks: async () => true, survey: vi.fn(async () => null), save: async (one: ResidencialProfile) => void saved.push(one), ...over,
+      locate: vi.fn(async () => null), survey: vi.fn(async () => null), save: async (one: ResidencialProfile) => void saved.push(one), ...over,
     };
     return refreshProfiles(entries, stored, DAY, sources, { google, sitesUntil: Date.now() + 5_000 }).then(result => ({ ...result, sources, saved }));
   };
@@ -219,26 +235,67 @@ describe("poner al día", () => {
   });
 
   const sixty = Array.from({ length: 60 }, (_, index) => index);
+  const down = async (): Promise<null> => { throw new Error("caído"); };
   it("con el servicio caído no anota nada y deja de preguntar", async () => {
-    const ask = vi.fn(async () => null);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const ask = vi.fn(down);
     const done = vi.fn();
-    expect(await askEach(sixty, ask, done, async () => false)).toBe(false);
+    expect(await askEach(sixty, ask, done)).toBe(false);
+    expect(ask.mock.calls.length).toBeLessThan(20);
+    expect(await askEach([1, 2], ask, done)).toBe(false);
     expect(done).not.toHaveBeenCalled();
-    expect(ask.mock.calls.length).toBeLessThan(45);
-    expect(await askEach([1, 2], ask, done, async () => false)).toBe(false);
-    expect(done).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
   it("sesenta direcciones que no existen se anotan todas: no se vuelve a preguntar cada semana", async () => {
     const noted: number[] = [];
-    expect(await askEach(sixty, async () => null, item => void noted.push(item), async () => true)).toBe(true);
+    expect(await askEach(sixty, async () => null, item => void noted.push(item))).toBe(true);
     expect(noted.sort((a, b) => a - b)).toEqual(sixty);
   });
-  it("una respuesta buena alcanza para creer las que no encontraron nada", async () => {
+  it("un pedido que falla entre otros buenos queda sin anotar, y sólo ése", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     const noted: number[] = [];
-    const works = vi.fn(async () => true);
-    await askEach([1, 2, 3], async item => (item === 3 ? "sí" : null), item => void noted.push(item), works);
-    expect(noted.sort()).toEqual([1, 2, 3]);
-    expect(works).not.toHaveBeenCalled();
+    expect(await askEach([1, 2, 3], async item => (item === 2 ? down() : null), item => void noted.push(item))).toBe(true);
+    expect(noted.sort()).toEqual([1, 3]);
+    vi.restoreAllMocks();
+  });
+
+  it("Google caído se avisa aunque hubiera una sola ficha por preguntar", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { down: silent } = await run([entry("a")], [], { google: { search: down as never, details: down as never } });
+    vi.restoreAllMocks();
+    expect(silent).toEqual(["Google Maps"]);
+  });
+
+  it("una foto cortada a mitad de la descarga no es «no hay foto»; una que no está, sí", async () => {
+    const server = createServer((request, response) => {
+      if (request.url === "/cortada.jpg") return void (response.writeHead(200, { "content-length": "9999" }), response.write("x"), setTimeout(() => response.destroy(), 20));
+      response.writeHead(404).end();
+    });
+    await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    await expect(siteFetch.image(`${base}/cortada.jpg`)).rejects.toThrow();
+    expect(await siteFetch.image(`${base}/no-esta.jpg`)).toBeNull();
+    server.close();
+  });
+  it("el mismo sitio con https o sin www conserva lo leído", async () => {
+    const before = survey("http://www.dossoles.uy/", { readAt: "2027-01-01", instagram: "https://www.instagram.com/dossoles" });
+    const stored = profile("a", { google: facts("g", { website: "https://dossoles.uy/" }), site: before, siteDay: "2027-02-28" });
+    expect((await run([entry("a")], [stored])).profiles.get("a")?.site).toEqual({ ...before, url: "https://dossoles.uy/" });
+    // Y una página en mantenimiento no borra la red social que era lo único que decía.
+    expect((await run([entry("a")], [stored], { survey: async url => survey(url) })).profiles.get("a")?.site?.instagram).toBe(before.instagram);
+  });
+
+  it.each([
+    ["a medias", { photos: [], partial: true }, "2027-01-20", "2027-01-20"],
+    ["vacía", {}, "2027-01-20", "2027-01-20"],
+    ["vacía, y la buena tiene más de 120 días", {}, "2026-10-01", DAY],
+    ["a medias que dice más que la que había", { photos: ["https://x.uy/1.jpg", "https://x.uy/2.jpg"], partial: true }, "2027-01-20", DAY],
+    ["completa y con algo", { photos: ["https://x.uy/1.jpg"] }, "2027-01-20", DAY],
+  ])("una lectura del sitio %s: queda la que corresponde", async (_, over, goodDay, kept) => {
+    const web = "https://dossoles.uy/";
+    const before = survey(web, { readAt: goodDay, services: [{ key: "medico", quote: "Médico." }] });
+    const { profiles } = await run([entry("a")], [profile("a", { google: facts("g", { website: web }), site: before, siteDay: "2027-01-20" })], { survey: async () => survey(web, over) });
+    expect(profiles.get("a")?.site?.readAt).toBe(kept);
   });
 });
 
@@ -259,6 +316,14 @@ describe("lo que se publica", () => {
   it("una ficha de Google es de una sola casa", () => {
     const out = publish([entry("a"), entry("b")], [profile("a", { google: facts("g") }), profile("b", { google: facts("g") })]);
     expect(out.map(one => one.google?.placeId ?? null)).toEqual(["g", null]);
+  });
+  it("sin la ficha de Google, tampoco lleva su sitio", () => {
+    const shared = facts("g", { website: "https://dossoles.uy/" });
+    expect(publish([entry("a"), entry("b")], [profile("a", { google: shared }), profile("b", { google: shared })]).map(one => one.website)).toEqual(["https://dossoles.uy/", null]);
+  });
+  it("la dirección de una casa que ya no está no se le da a otra", () => {
+    expect(publish([entry("nueva", { name: "Dos Soles" })], [], [{ id: "vieja", slug: "dos-soles-union" }])[0].slug).toBe("dos-soles-union-asilo-3456");
+    expect(republishEntries([entry("nueva", { name: "Dos Soles" })], [], [{ id: "vieja", slug: "dos-soles-union" }])[0].slug).toBe("dos-soles-union-asilo-3456");
   });
   it("de las fotos del sitio salen sólo las revisadas", () => {
     const good = reviewed.photos[3];

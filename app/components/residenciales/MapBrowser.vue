@@ -3,8 +3,9 @@
   falta «Buscar en esta zona»). El punto dice si está habilitado; el elegido se abre dentro del marco, y a
   pantalla completa la barra trae los filtros y, en escritorio, la lista de lo que se ve va al costado.
 
-  Con «Cerca de mí» la lista del costado y la de abajo del mapa salen por distancia; el punto se puede
-  arrastrar, porque lo que se busca suele ser cerca de la casa de otro.
+  Lo que se busca suele ser cerca de la casa de otro: el punto de partida es una dirección escrita, la
+  ubicación propia («Cerca de mí») o donde se arrastre. Desde ahí, la lista del costado y la de abajo del
+  mapa salen por distancia.
 -->
 <template>
   <section class="rs-map" aria-label="Mapa de residenciales" :aria-busy="pending">
@@ -16,6 +17,16 @@
       Ninguno de estos residenciales tiene una dirección que se pueda ubicar.
       <VBtn variant="text" @click="emit('list')">Ver la lista</VBtn>
     </VAlert>
+    <MapPlaceField
+      v-if="drawn"
+      v-model="place"
+      class="rs-map__place"
+      label="Cerca de una dirección"
+      fallback="Acercá el mapa a la zona."
+      data-testid="residenciales-map-place"
+    >
+      <template #icon><VIcon aria-hidden="true">mdi-map-marker-outline</VIcon></template>
+    </MapPlaceField>
     <p v-if="located.length" class="rs-map__legend">
       <span v-for="kind in RESIDENCIAL_PINS" :key="kind.label">
         <span class="rs-map__dot" :style="{ background: kind.color }" aria-hidden="true">
@@ -47,7 +58,7 @@
           @marker-hover="pinPointed = $event"
           @map-click="close(false)"
           @view-change="onView"
-          @user-location-move="here = $event"
+          @user-location-move="moveHere"
           @fullscreen-change="onFullscreen"
         >
           <template #overlay="{ fullscreen: full, exit }">
@@ -80,14 +91,17 @@
             <VBtn
               v-if="!(selected && smAndDown)"
               class="rs-map__near"
-              :class="{ 'rs-map__near--beside': selected && !rail }"
+              :class="{
+                'rs-map__near--corner': !full,
+                'rs-map__near--beside': full && selected && !rail,
+              }"
               :color="here ? 'surface' : 'primary'"
               variant="elevated"
               rounded="pill"
               :prepend-icon="here ? 'mdi-close' : 'mdi-crosshairs-gps'"
               :loading="locating"
               data-testid="residenciales-map-near"
-              @click="here ? (here = null) : locate()"
+              @click="here ? moveHere(null) : locate()"
               >{{ here ? 'Quitar mi punto' : 'Cerca de mí' }}</VBtn
             >
             <ResidencialesMapDetail
@@ -167,7 +181,7 @@
     <section v-if="nearest.length" class="rs-map__nearest" aria-labelledby="rs-nearest">
       <h3 id="rs-nearest" class="cu-block-title">Los más cercanos a tu punto</h3>
       <p class="rs-map__note">
-        En línea recta. Para mirar cerca de otra casa, arrastrá tu punto en el mapa.
+        En línea recta. Para mirar cerca de otra casa, escribí su dirección arriba del mapa.
       </p>
       <ul class="rs-map__grid cu-list-reset">
         <li v-for="{ entry, km } in nearest" :key="entry.id">
@@ -195,6 +209,7 @@ import {
   residencialesNear,
   residencialesQueryParams,
 } from '~/utils/residenciales'
+import type { TrayectoLugar } from '~/utils/trayecto'
 import { uruguayFitBox } from '~/utils/uruguayBounds'
 
 const props = defineProps<{
@@ -302,6 +317,20 @@ const pinPointed = ref<string | null>(null)
 
 // --- Cerca de mí ---------------------------------------------------------------------------------
 const { here, locating, error: locationError, locate } = useHere()
+/** La dirección escrita. Se borra apenas el punto sale de otro lado: diría una casa que ya no es. */
+const place = shallowRef<TrayectoLugar | null>(null)
+watch(place, (value, before) => {
+  if (value) here.value = { lat: value.lat, lng: value.lng }
+  else if (here.value && before?.lat === here.value.lat && before.lng === here.value.lng)
+    here.value = null
+})
+watch(here, value => {
+  if (place.value && (value?.lat !== place.value.lat || value.lng !== place.value.lng))
+    place.value = null
+})
+function moveHere(point: { lat: number; lng: number } | null) {
+  here.value = point
+}
 const kmOf = (entry: ResidencialEntry): number | null =>
   here.value && entry.lat !== null
     ? distanceKm(here.value.lat, here.value.lng, entry.lat, entry.lng!)
@@ -327,6 +356,10 @@ const visible = computed<LocatedResidencial[]>(() => {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--cu-space-3);
+}
+.rs-map__place {
+  width: 100%;
+  max-width: 460px;
 }
 .rs-map__legend {
   display: flex;
@@ -370,6 +403,12 @@ const visible = computed<LocatedResidencial[]>(() => {
   z-index: 2;
   min-height: 44px;
   transform: translateX(-50%);
+}
+/* Dentro de la página el mapa es bajo y al centro caía sobre Montevideo, que tiene la mitad de los
+   residenciales; en la esquina, al encuadrar el país, no hay ninguno. */
+.rs-map__near--corner {
+  left: 12px;
+  transform: none;
 }
 /* Con el panel abierto al costado, al centro de lo que queda libre del mapa. */
 .rs-map__near--beside {

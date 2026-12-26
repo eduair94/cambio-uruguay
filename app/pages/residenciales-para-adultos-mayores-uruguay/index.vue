@@ -88,14 +88,27 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
       </PageSection>
 
       <PageSection id="precio" title="Cuánto cuesta un residencial">
+        <template #intro>
+          No hay una lista oficial, y en los 124 sitios web de residenciales que revisamos no
+          encontramos ninguna tarifa. Estas son las dos referencias que hay.
+        </template>
+        <ResidencialesPriceReference />
         <div class="cu-prose cu-links rs-text">
           <p>
-            No hay una lista oficial de precios. La
+            Están lejos una de la otra, y la guía no dice de dónde saca sus cifras.
+            <a :href="RESIDENCIALES_AVISOS" target="_blank" rel="noopener">Los avisos</a> de Mercado
+            Libre y Facebook Marketplace van de {{ formatUYU(RESIDENCIALES_PRICE_ADS.min, 0) }} a
+            {{ formatUYU(RESIDENCIALES_PRICE_ADS.max, 0) }}, casi todos en Montevideo, y muchos no
+            dicen el nombre de la casa ni si está habilitada. Pedilo y
+            <a href="#lista">buscala en este directorio</a> antes de visitarla.
+          </p>
+          <p>
+            La
             <a :href="RESIDENCIALES_PRECIOS" target="_blank" rel="noopener">Red de Residenciales</a
-            >, un sitio comercial del rubro, publicó en agosto de 2026 que en Montevideo una
-            habitación compartida arranca en $&nbsp;60.000 por mes y que lo más común va de
-            $&nbsp;65.000 a $&nbsp;150.000. Avisa que por debajo de $&nbsp;50.000 conviene
-            desconfiar.
+            >, un sitio comercial del rubro, dice que una habitación compartida arranca en
+            {{ formatUYU(RESIDENCIALES_PRICE_GUIDE.from, 0) }} y que por debajo de
+            {{ formatUYU(RESIDENCIALES_PRICE_GUIDE.doubt, 0) }} conviene desconfiar. Una habitación
+            individual, un baño propio o más dependencia lo suben.
           </p>
           <p>
             Pedí el precio por escrito y preguntá qué queda afuera: pañales, medicamentos,
@@ -157,7 +170,7 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
 
 <script setup lang="ts">
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
-import { formatIsoDay } from '~/utils/format'
+import { formatIsoDay, formatUYU } from '~/utils/format'
 import {
   RESIDENCIAL_ZONES,
   RESIDENCIALES_PATH,
@@ -171,7 +184,10 @@ import {
   RESIDENCIALES_CUPO_CAMA,
   RESIDENCIALES_FAQ,
   RESIDENCIALES_NEXT,
+  RESIDENCIALES_AVISOS,
   RESIDENCIALES_PRECIOS,
+  RESIDENCIALES_PRICE_ADS,
+  RESIDENCIALES_PRICE_GUIDE,
   RESIDENCIALES_SOURCES,
   RESIDENCIALES_VERIFIED,
 } from '~/utils/residencialesContent'

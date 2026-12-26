@@ -164,7 +164,9 @@ export function readPage(html: string, pageUrl: string): PageRead {
 }
 
 export interface SiteFetch {
+  /** null si no contestó. */
   page: (url: string) => Promise<{ status: number; body: string; finalUrl: string } | null>;
+  /** null si esa foto no se puede mostrar; un error si el servidor no contestó. */
   image: (url: string) => Promise<Buffer | null>;
 }
 const headers = { "User-Agent": RESIDENCIALES_UA, "Accept-Language": "es-UY,es;q=0.9" };
@@ -182,8 +184,12 @@ export const siteFetch: SiteFetch = {
     try {
       const answer = await axios.get<ArrayBuffer>(url, { headers: { ...headers, Referer: SITE }, timeout: 12_000, maxContentLength: MAX_PHOTO_BYTES, responseType: "arraybuffer" });
       return /same-(origin|site)/.test(String(answer.headers["cross-origin-resource-policy"] ?? "")) ? null : Buffer.from(answer.data);
-    } catch {
-      return null;
+    } catch (error) {
+      const { response, message } = error as { response?: { status: number }; message?: string };
+      // Un 404 o una foto más pesada que el tope son una respuesta; una descarga cortada, que llega con estado 200, no.
+      const refused = !!response && response.status >= 400 && response.status !== 429 && response.status < 500;
+      if (refused || /maxContentLength/.test(message ?? "")) return null;
+      throw error;
     }
   },
 };
@@ -204,6 +210,9 @@ export function looksLikePhoto(bytes: Buffer): boolean {
   return ratio >= 0.45 && ratio <= 2.7;
 }
 
+/** El sitio de una red o de una mutualista: sus servicios y sus redes sociales no son los de esta casa. */
+export const isTheirs = (website: string): boolean => reviewed.notTheirs.includes(new URL(website).hostname.replace(/^www\./, ""));
+
 const pause = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
 
 /** El sitio entero de un residencial, o null si no se pudo leer (se conserva la lectura anterior). */
@@ -218,6 +227,7 @@ export async function surveySite(website: string, day: string, fetcher: SiteFetc
   const queue = [start.toString()];
   const asked = new Set<string>();
   let host = "";
+  let partial = false;
   while (queue.length && asked.size < MAX_PAGES) {
     const url = queue.shift()!;
     if (asked.has(url) || !allowed(url)) continue;
@@ -226,7 +236,11 @@ export async function surveySite(website: string, day: string, fetcher: SiteFetc
     const answer = await fetcher.page(url);
     const readable = answer && answer.status === 200 && /<(html|body|div)/i.test(answer.body);
     if (!pages.length && !readable) return null;
-    if (!readable) continue;
+    if (!readable) {
+      // Sólo un 404 dice que esa página no está: un 403 suele ser el cortafuegos después de varios pedidos.
+      partial ||= !answer || ![200, 404, 410].includes(answer.status);
+      continue;
+    }
     // El dominio vencido que hoy es de otro negocio redirige afuera: no es el sitio del residencial.
     const finalHost = new URL(answer.finalUrl).hostname.replace(/^www\./, "");
     host ||= start.hostname.replace(/^www\./, "");
@@ -246,17 +260,22 @@ export async function surveySite(website: string, day: string, fetcher: SiteFetc
   const candidates = [...new Set(pages.flatMap(page => page.photos))].slice(0, MAX_PHOTO_TRIES);
   for (const url of candidates) {
     if (photos.length >= MAX_PHOTOS) break;
-    const bytes = await fetcher.image(url);
+    const bytes = await fetcher.image(url).catch(() => {
+      partial = true;
+      return null;
+    });
     if (!bytes || !looksLikePhoto(bytes) || shas.has(imageSha(bytes))) continue;
     shas.add(imageSha(bytes));
     photos.push(url);
   }
+  const theirs = isTheirs(website);
   return {
     url: website,
     readAt: day,
     photos,
-    services: reviewed.notTheirs.includes(host) ? [] : servicesIn(pages.flatMap(page => page.blocks)),
-    instagram: pages.map(page => page.instagram).find(Boolean) ?? null,
-    facebook: pages.map(page => page.facebook).find(Boolean) ?? null,
+    services: theirs ? [] : servicesIn(pages.flatMap(page => page.blocks)),
+    instagram: theirs ? null : (pages.map(page => page.instagram).find(Boolean) ?? null),
+    facebook: theirs ? null : (pages.map(page => page.facebook).find(Boolean) ?? null),
+    ...(partial && { partial }),
   };
 }

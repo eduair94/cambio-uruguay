@@ -3,7 +3,7 @@
 // Las listas no comparten ningún identificador, y un cruce mal hecho dice algo falso de un negocio real:
 // que ya no está habilitado, o que lo está. Por eso «es el mismo» pide la dirección Y el nombre, o el
 // nombre con algo más que lo confirme, y ante la duda la ficha no afirma nada.
-import { addressKey, fold, nameKey, nearlySame, placeOf, tidyAddress, type AddressKey } from "./text";
+import { addressKey, fold, lookAlike, nameKey, nearlySame, placeOf, tidyAddress, type AddressKey } from "./text";
 import type { LicensedEdition, ListedHome, ResidencialEntry } from "./types";
 import type { OfficialLists } from "./sources";
 
@@ -70,7 +70,9 @@ export function matchHomes(a: Draft, b: Draft): Match {
   const milestone = street && [...a.spot.numbers].some(value => value.startsWith("km") && b.spot.numbers.has(value));
   if (localitiesClash(a, b) && !milestone) return null;
   const named = sameName(a.key, b.key);
-  if (street && number) return named || sharesOwnWord(a.key, b.key) ? "same" : "same-place";
+  // Un kilómetro o una manzana son un tramo y no una puerta: «Alma» y «Alba» de la ruta 8 km 30 pueden ser dos.
+  const door = ![a, b].some(home => /\b(km|kil[oó]metro|ruta|manzana|mz|solar)\b/i.test(home.address ?? ""));
+  if (street && number) return named || sharesOwnWord(a.key, b.key) || (door && lookAlike(a.key, b.key)) ? "same" : "same-place";
   if (!named) return null;
   if (street && doorFits) return "same";
   if (number && nearlySame(a.key, b.key)) return "same";
