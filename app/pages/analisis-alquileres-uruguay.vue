@@ -9,8 +9,8 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
 <template>
   <VContainer class="cu-prose rental-analysis">
     <RentalsFamilyHeader :trail="crumbTrail" :title="t('title')">
-      
-      <template #share><ShareButtons corner /></template><p>{{ t('intro') }}</p>
+      <template #share><ShareButtons corner /></template>
+      <p>{{ t('intro') }}</p>
       <div class="rental-analysis__actions">
         <VBtn
           href="#mapa-alquileres"

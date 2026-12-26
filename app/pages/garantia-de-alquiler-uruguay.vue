@@ -4,8 +4,8 @@
       :trail="crumbTrail"
       title="Garantía de alquiler en Uruguay: cuánto cuesta cada opción"
     >
-      
-      <template #share><ShareButtons corner /></template><p>
+      <template #share><ShareButtons corner /></template>
+      <p>
         Hay tres garantías del Estado, las privadas y un régimen para alquilar sin ninguna. Las del
         Estado son las únicas con precio publicado: una comisión mensual del 3 % del alquiler
         <strong>a cada parte</strong>. Sus topes están en unidades reajustables, así que acá van

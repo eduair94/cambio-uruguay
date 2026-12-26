@@ -11,8 +11,8 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
       :trail="crumbTrail"
       title="Cuánto se mueve el precio de los alquileres en Uruguay"
     >
-      
-      <template #share><ShareButtons corner /></template><p>
+      <template #share><ShareButtons corner /></template>
+      <p>
         Todos los días leemos los alquileres publicados en Mercado Libre, InfoCasas, El País,
         Casasweb y Facebook Marketplace y guardamos, por barrio, tipo de vivienda y dormitorios,
         cuánto se pide y cuánto cambió cada aviso contra su propio precio de hace una semana, un mes

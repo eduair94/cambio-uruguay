@@ -9,8 +9,8 @@ The user delegated design choices. The composition study informs hierarchy, neve
 <template>
   <VContainer class="rental-fit-page">
     <RentalsFamilyHeader :trail="crumbTrail" :title="t('title')">
-      
-      <template #share><ShareButtons corner /></template><p class="fit-lead">
+      <template #share><ShareButtons corner /></template>
+      <p class="fit-lead">
         {{ t('introShort') }}
         <NuxtLink :to="localePath('/alquileres-uruguay')">{{ t('exploreShort') }}</NuxtLink>
         ·

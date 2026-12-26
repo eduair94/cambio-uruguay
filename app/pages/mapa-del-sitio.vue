@@ -6,7 +6,6 @@
         icon="mdi-sitemap-outline"
         :title="$t('sitemapPage.h1')"
       >
-        
         <template #share><ShareButtons corner /></template>{{ $t('sitemapPage.intro') }}
       </PageHead>
 
