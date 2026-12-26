@@ -258,7 +258,11 @@
           una vez. Cada efecto se mide comparando autos del mismo modelo y año y se publica con la
           cantidad de comparaciones que lo sostienen. Datos del {{ formatCarDate(generatedAt) }}. El
           detalle está en el
-          <NuxtLink :to="localePath(CAR_REPORT_PATH)">informe del mercado</NuxtLink>.
+          <NuxtLink :to="localePath(CAR_REPORT_PATH)">informe del mercado</NuxtLink>. Si todavía no
+          compraste el próximo, mirá
+          <NuxtLink :to="localePath('/mejores-autos-para-revender-uruguay')"
+            >qué modelos conservan mejor el precio</NuxtLink
+          >.
         </p>
       </section>
     </template>

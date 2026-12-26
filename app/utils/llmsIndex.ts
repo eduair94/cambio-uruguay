@@ -278,6 +278,11 @@ function renderDirectorios(site: string, directorios: readonly DirectorioEntry[]
       'composición, oferta por marca y modelo, depreciación y qué se compra con cada presupuesto; mide oferta, no ventas. Se recalcula con la lectura diaria del directorio.'
     ),
     item(
+      'Mejores autos para revender',
+      `${site}/mejores-autos-para-revender-uruguay`,
+      'qué modelos conservan más el precio pedido a tres años y cuáles además se van rápido, cuánto se pide por deportivos, descapotables y 4x4, y las reglas para traer un auto como uruguayo retornado. Se recalcula cada hora.'
+    ),
+    item(
       'Evolución del precio de los alquileres',
       `${site}/evolucion-precio-alquileres-uruguay`,
       'serie diaria por barrio, tipo y dormitorios, con el nivel y la variación de la misma oferta por separado. Se recalcula una vez por día.'

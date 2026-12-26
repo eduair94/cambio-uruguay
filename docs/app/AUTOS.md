@@ -1219,6 +1219,32 @@ Desde el 2026-09-21 la ficha muestra, con un clic, el teléfono que el vendedor 
 público de su aviso o el número comercial de la automotora. Política, fuentes medidas, vencimiento y
 bajas en [AUTOS_CONTACTOS.md](AUTOS_CONTACTOS.md).
 
+## Qué auto conviene para revender (2026-12-26)
+
+`/mejores-autos-para-revender-uruguay` nació de un hilo de r/AutosUy: qué auto traer con el régimen de
+retornados para ganar plata a tres años. No se cita ni se enlaza el hilo. `classes/autos/resale.ts` corre
+dentro de `sync_autos.ts` (también en la horaria) y escribe un documento, `carresalesnapshots`
+(`key: "used"`) → `/api/cars/resale`. Medido sobre 19.685 avisos reales el 26/12/2026: 15.888 usables,
+67 modelos con curva, 0,3 s, 15 KB. Una corrida con el catálogo rechazado no lo reescribe.
+
+- **Lo que conserva a 3 años** (`keep3`): la recta del informe (`rawAnnualDropOf`, la de `annualDropOf` sin
+  el recorte) elevada a tres años. Se publica sólo con 30 avisos y si coincide, a 8 puntos, con la mediana
+  de cada año contra el de tres antes: si no, manda un cambio de generación (L200: 76 % contra 93 %). Con
+  eso cayeron 6 de 73 modelos.
+- **No es un pronóstico**: compara autos de distinta edad con precios de hoy y no ve una baja general del
+  mercado. Los baratos conservan más, en parte, porque un auto de pocos miles ya tiene un piso.
+- **«Las dos cosas»** (`both`): conserva más que el modelo del medio y se va antes de vencer más que el
+  promedio, con 30 avisos observados (`saleSpeed.ts`). Irse no es venderse, y la página lo dice.
+- **Familias** (`CAR_RESALE_FAMILIES`): deportivos, descapotables y 4x4 se juntan con una lista a mano porque
+  de cada modelo hay dos o tres avisos. Precio sólo con 5; nunca un porcentaje de caída. Las trampas que
+  salieron en los avisos están en el test: «Serie M» de un X2 o un M135i, «Kit AMG», «Lancer Evolucion»,
+  «Compro Ford Mustang».
+- **La calculadora va al revés** (`resaleBudget`): de lo que se pide acá al máximo para pagar afuera. No
+  medimos precios de otros países; el flete lo escribe el lector.
+- **El régimen**: la ley (dos años desde el empadronamiento, texto de 2021), el manual de Cancillería (desde
+  la importación) y el decreto de 2008 (cuatro años) no coinciden: `SourceDiscrepancyAlert`, y se sigue la
+  ley. Si cambia una de las tres, se corrige en `app/utils/carResale.ts`.
+
 ## La página de un modelo y la portada de modelos (2026-12-26)
 
 `/autos-usados-uruguay/precios/<marca>-<modelo>` contesta «ford focus usado»: cuántos avisos hay, el más
