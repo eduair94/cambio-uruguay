@@ -3132,7 +3132,8 @@ useSeoMeta({
      8 px up (exactly the gap) and the rest down. Downward it only overlaps the lower row's chip,
      which comes later in the DOM and so stays on top of it for hit-testing.
    - Sideways it covers half of the gap to each neighbour (`--chip-gap`, the row's own `ga-*`): the
-     space between two chips took the tap and did nothing (recording of 2026-12-26, five in a row). */
+     space between two chips took the tap and did nothing (recording of 2026-12-26, five in a row).
+     The 2px are the chip's own border: `100%` here measures the box inside it. */
 .preset-chips {
   --chip-gap: 4px;
 }
@@ -3160,7 +3161,7 @@ useSeoMeta({
   content: '';
   position: absolute;
   left: 50%;
-  width: max(100% + var(--chip-gap, 0px), 44px);
+  width: max(100% + 2px + var(--chip-gap, 0px), 44px);
   height: max(100%, 44px);
   pointer-events: auto;
   background: transparent;

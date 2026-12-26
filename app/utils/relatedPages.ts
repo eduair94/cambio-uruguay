@@ -378,6 +378,13 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/comprar-auto-con-deuda-uruguay',
     '/mercado-de-autos-usados-uruguay',
   ],
+  // Quien compra para revender mira después cuánto pide, cuánto cuesta tenerlo y si hay repuestos.
+  '/mejores-autos-para-revender-uruguay': [
+    '/cuanto-vale-mi-auto-uruguay',
+    '/que-auto-comprar-uruguay',
+    '/repuestos-de-autos-uruguay',
+    '/autos-chocados-y-con-deuda-uruguay',
+  ],
   // Quien busca una pieza ya tiene el auto, o está por comprar uno roto.
   '/repuestos-de-autos-uruguay': [
     '/autos-chocados-y-con-deuda-uruguay',
