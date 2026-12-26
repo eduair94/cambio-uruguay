@@ -55,6 +55,7 @@ import type {
   PublicCarSource,
   PublicCarTransmission,
 } from './carsPublic'
+import type { CarModelPick, CarModelRelated } from './carModelPage'
 import type { ClosedFacets, MaybeClosed } from './closedScope'
 import { directoryPage } from './pageWithinResults'
 import { orderedRange } from './orderedRange'
@@ -66,7 +67,12 @@ export const CARS_NEW_PATH = '/autos-0km-uruguay'
 export const CAR_OPPORTUNITIES_PATH = '/oportunidades-autos-usados-uruguay'
 export const CARS_PER_PAGE = 24
 export const CAR_OPPORTUNITIES_PER_PAGE = 20
-export const CAR_MARKET_INDEX_MIN = 30
+/**
+ * Avisos vigentes desde los que la página de un modelo se indexa y la enlazan las demás. Era 30 cuando
+ * la página era sólo una tabla de precios por año; desde el 26/12/2026 muestra los avisos, el más
+ * barato y las versiones, y con diez ya contesta «ford focus usado» (docs/app/AUTOS.md).
+ */
+export const CAR_MARKET_INDEX_MIN = 10
 export const CAR_OPPORTUNITY_FRESH_DAYS = 2
 
 export const CAR_SORTS = [
@@ -468,7 +474,11 @@ export interface CarDetailResponse {
 
 export interface CarMarketResponse {
   market: PublicCarMarketSnapshot
+  /** Los primeros avisos, en el orden del directorio. */
   listings: PublicCarListing[]
+  /** El más barato, el de menos kilómetros y el más nuevo. */
+  picks: CarModelPick[]
+  related: CarModelRelated
   opportunities: PublicCarOpportunityItem[]
   indexable: boolean
   modelInfo: PublicCarModelInfo | null

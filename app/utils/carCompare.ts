@@ -56,6 +56,11 @@ import type {
 export const CAR_COMPARE_PATH = '/comparar-autos-usados-uruguay'
 /** Las referencias del mercado dejan 3 o 4; en 390 px entran tres columnas que se leen. */
 export const CAR_COMPARE_MAX = 3
+/**
+ * Avisos desde los que la página de un modelo enlaza al comparador, que sale del asesor de compra y
+ * conoce menos modelos: uno más chico terminaría en «no encontramos».
+ */
+export const CAR_COMPARE_LINK_MIN = 30
 /** Un porcentaje de equipamiento se afirma con al menos estas fichas, como en el asesor. */
 const SHARE_MIN_SHEETS = 5
 /** Lo mismo que PART_INDEX_MIN_PARTS de classes/autos/repuestos.ts: debajo no hay índice. */

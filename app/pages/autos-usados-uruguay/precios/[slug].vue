@@ -1,12 +1,6 @@
 <template>
   <VContainer class="py-6 py-md-10">
-    <VBreadcrumbs
-      :items="[
-        { title: 'Autos usados', to: localePath(CARS_PATH) },
-        { title: data ? `${data.market.brand} ${data.market.model}` : 'Modelo' },
-      ]"
-      class="px-0 mb-2"
-    />
+    <VBreadcrumbs :items="breadcrumbs" class="px-0 mb-2" />
 
     <template v-if="!data">
       <h1 class="cu-section-title mb-3">
@@ -20,50 +14,86 @@
     </template>
 
     <template v-else>
-      <header class="mb-6">
-        <h1 class="cu-page-title mb-2">{{ heading }}</h1>
-        <p class="text-body-1">
-          {{ data.market.listings }} avisos vigentes de {{ data.market.brand }}
-          {{ data.market.model }} usado en Mercado Libre, Facebook Marketplace y webs de
-          automotoras, leídos el {{ formatCarDate(data.market.generatedAt) }}. Son precios pedidos,
-          agrupados por año y por versión; no es una tasación.
-        </p>
-        <p class="text-body-1 mb-0">
-          ¿Tenés uno y querés saber cuánto pedir?
-          <NuxtLink
-            :to="
-              localePath({
-                path: CAR_VALUATION_PATH,
-                query: { marca: data.market.brandSlug, modelo: data.market.slug },
-              })
-            "
-          >
-            Calculalo con tus kilómetros
-          </NuxtLink>
-          ·
-          <NuxtLink :to="localePath(CAR_SELL_PATH)">guía para vender</NuxtLink>
-          <template v-if="data.indexable">
-            ·
-            <NuxtLink
-              :to="localePath({ path: CAR_COMPARE_PATH, query: { modelos: data.market.slug } })"
-            >
-              compararlo con otros modelos
-            </NuxtLink>
-          </template>
-        </p>
-        <VAlert
-          v-if="!data.indexable"
-          type="info"
-          variant="outlined"
-          density="compact"
-          class="mt-3"
-        >
-          Con menos de {{ CAR_MARKET_INDEX_MIN }} avisos los rangos cambian mucho de un día a otro:
-          tomalos como referencia gruesa.
-        </VAlert>
-      </header>
+      <PageHead :title="`${name} usados en venta en Uruguay`" align="start" class="mb-6">
+        <template #share><ShareButtons corner :url="canonicalUrl" /></template>
+        Hoy hay {{ total }} {{ total === 1 ? 'aviso' : 'avisos' }} de <b>{{ name }}</b> usado en
+        Mercado Libre, Facebook Marketplace y las webs de automotoras.
+        <template v-if="offer">
+          El más barato pide <b>{{ formatCarUsd(offer.fromUsd) }}</b> y la mitad pide menos de
+          <b>{{ formatCarUsd(offer.medianUsd) }}</b
+          >.
+        </template>
+        <template #after>
+          <VBtn color="primary" class="cu-cta-btn" :to="directoryLink">
+            {{ total === 1 ? 'Ver el aviso' : `Ver los ${total} avisos` }}
+          </VBtn>
+          <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
+            Avisos leídos el <span>{{ formatCarDate(data.market.generatedAt) }}</span
+            >. Son precios pedidos, no una tasación.
+          </p>
+        </template>
+      </PageHead>
+
+      <StatRow v-if="stats.length" :stats="stats" class="cu-gap-below" />
+      <VAlert
+        v-if="!data.indexable"
+        type="info"
+        variant="outlined"
+        density="compact"
+        class="cu-gap-below"
+      >
+        Hay pocos avisos de este modelo, y los precios cambian mucho de un día a otro: tomalos como
+        referencia gruesa.
+      </VAlert>
 
       <ListingSectionNav :items="sections" top-label="Resumen" class="mb-8" />
+
+      <PageSection
+        v-if="picks.length"
+        id="destacados"
+        title="Por dónde empezar"
+        intro="Elegidos entre los avisos de hoy, sin los que declaran deuda, choque o papeles pendientes ni los que no dicen en qué moneda está el precio."
+        free
+      >
+        <CarsLabeledCards :items="picks" />
+      </PageSection>
+
+      <PageSection v-if="data.listings.length" id="avisos" title="Avisos de hoy">
+        <div class="cu-listing-grid">
+          <CarsListingCard v-for="car in data.listings" :key="car.key" :car="car" />
+        </div>
+        <VBtn color="primary" class="cu-cta-btn" :to="directoryLink">
+          {{
+            total > data.listings.length ? `Ver los ${total} avisos` : 'Filtrar en el directorio'
+          }}
+        </VBtn>
+      </PageSection>
+
+      <PageSection
+        v-if="trims.length"
+        id="versiones"
+        title="Versiones que se venden"
+        intro="Las que nombran dos avisos o más. Muchos vendedores no escriben la versión."
+      >
+        <RowList>
+          <RowItem v-for="trim in trims" :key="trim.name" :to="trim.to">
+            <span translate="no">{{ name }} {{ trim.name }}</span>
+            <template #subtitle>
+              {{ trim.count }} avisos · <span>{{ trim.years }}</span>
+            </template>
+            <template v-if="trim.from" #append>
+              <span>desde {{ trim.from }}</span>
+              <VIcon
+                v-if="trim.to"
+                icon="mdi-chevron-right"
+                size="20"
+                class="cu-row__go"
+                aria-hidden="true"
+              />
+            </template>
+          </RowItem>
+        </RowList>
+      </PageSection>
 
       <section v-if="data.market.years.length" class="mb-8">
         <h2 id="por-anio" class="cu-block-title mb-4">Precio por año</h2>
@@ -135,26 +165,50 @@
         </div>
       </section>
 
-      <section v-if="data.listings.length" class="mb-8">
-        <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
-          <h2 id="avisos" class="cu-block-title mb-0">Avisos vigentes</h2>
-          <VBtn variant="text" class="cu-btn-flush" :to="directoryLink">
-            Filtrar en el directorio
-          </VBtn>
-        </div>
-        <div class="cu-listing-grid">
-          <CarsListingCard v-for="car in data.listings" :key="car.key" :car="car" />
-        </div>
-      </section>
+      <FaqSection
+        v-if="faq.length"
+        :items="faq"
+        heading="Preguntas frecuentes"
+        heading-id="preguntas"
+        expanded
+        class="cu-gap-below"
+      />
+
+      <PageSection v-if="sameBrand.length" id="otros-modelos">
+        <template #title>
+          Otros modelos de <span translate="no">{{ data.market.brand }}</span>
+        </template>
+        <LinkRows :items="sameBrand" />
+      </PageSection>
+      <PageSection
+        v-if="similar.length"
+        title="Parecidos por la misma plata"
+        intro="De otras marcas, con la misma carrocería y un precio del medio parecido."
+      >
+        <LinkRows :items="similar" />
+      </PageSection>
+      <PageNextSteps :links="nextSteps" class="cu-gap-below" />
     </template>
   </VContainer>
 </template>
 
 <script setup lang="ts">
-import { CAR_COMPARE_PATH } from '~/utils/carCompare'
-import { CAR_SELL_PATH, CAR_VALUATION_PATH } from '~/utils/carsValuation'
+import { CAR_COMPARE_LINK_MIN, CAR_COMPARE_PATH } from '~/utils/carCompare'
+import { displayTrim } from '~/utils/carMarketTable'
 import {
-  CAR_MARKET_INDEX_MIN,
+  CAR_MODELS_PATH,
+  CAR_MODEL_PICK_LABELS,
+  carModelAdverts,
+  carModelDescription,
+  carModelFaq,
+  carModelLinkRow,
+  carModelTitle,
+  carModelTrimQuery,
+  carModelYears,
+  type CarModelIndexRow,
+} from '~/utils/carModelPage'
+import { CAR_VALUATION_PATH } from '~/utils/carsValuation'
+import {
   CARS_PATH,
   carMarketPath,
   carMarketSlugValid,
@@ -164,7 +218,7 @@ import {
 } from '~/utils/cars'
 import { carModelInfoNote } from '~/utils/carSheetSections'
 import { listingSections } from '~/utils/listingSections'
-import { pickTitle } from '~/utils/liveRateSeo'
+import { modelProductLd } from '~/utils/productLd'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const route = useRoute()
@@ -216,9 +270,83 @@ const yearDirectoryLink = (year: number) =>
 const name = computed(() =>
   data.value ? `${data.value.market.brand} ${data.value.market.model}` : 'Auto'
 )
-const heading = computed(() => `${name.value} usado: precios en Uruguay`)
-const canonical = computed(() => `https://cambio-uruguay.com${carMarketPath(slug.value)}`)
-// The description quotes the best-sampled year, not the newest one (which often has a handful).
+const total = computed(() => data.value?.market.listings ?? 0)
+/** Las cifras de hoy del modelo; sin ellas (pocos avisos limpios) la página no promete un «desde». */
+const offer = computed(() => data.value?.market.offer ?? null)
+const stats = computed(() => {
+  const today = offer.value
+  if (!today) return []
+  return [
+    { label: 'En venta', value: carModelAdverts(total.value) },
+    { label: 'El más barato', value: formatCarUsd(today.fromUsd) },
+    {
+      label: 'Precio del medio',
+      value: formatCarUsd(today.medianUsd),
+      note: 'La mitad pide menos',
+    },
+    { label: 'Años', value: carModelYears(today.yearFrom, today.yearTo) },
+  ]
+})
+const picks = computed(() =>
+  (data.value?.picks ?? []).map(({ kind, car }) => ({ car, label: CAR_MODEL_PICK_LABELS[kind] }))
+)
+const trims = computed(() => {
+  const market = data.value?.market
+  if (!market) return []
+  return (offer.value?.trims ?? []).map(trim => {
+    const query = carModelTrimQuery(market, trim)
+    return {
+      name: displayTrim(trim.name),
+      count: trim.n,
+      years: carModelYears(trim.yearFrom, trim.yearTo),
+      from: trim.fromUsd === null ? null : formatCarUsd(trim.fromUsd),
+      to: query ? localePath({ path: CARS_PATH, query }) : undefined,
+    }
+  })
+})
+const linkRows = (rows: readonly CarModelIndexRow[] = []) =>
+  rows.map(row => carModelLinkRow(row, localePath))
+const sameBrand = computed(() => linkRows(data.value?.related.sameBrand))
+const similar = computed(() => linkRows(data.value?.related.similar))
+const faq = computed(() =>
+  carModelFaq(
+    name.value,
+    offer.value,
+    data.value?.market.years ?? [],
+    data.value?.picks.find(pick => pick.kind === 'cheapest')?.car ?? null
+  )
+)
+const nextSteps = computed(() => {
+  const market = data.value?.market
+  if (!market) return []
+  return [
+    {
+      to: `${CAR_VALUATION_PATH}?marca=${market.brandSlug}&modelo=${market.slug}`,
+      label: '¿Cuánto vale el tuyo?',
+      note: 'El precio de mercado con tu año y tus kilómetros',
+    },
+    ...(market.listings >= CAR_COMPARE_LINK_MIN
+      ? [
+          {
+            to: `${CAR_COMPARE_PATH}?modelos=${market.slug}`,
+            label: 'Compararlo con otros modelos',
+            note: 'Precio, consumo, patente y repuestos lado a lado',
+          },
+        ]
+      : []),
+    {
+      to: CAR_MODELS_PATH,
+      label: 'Todos los modelos usados',
+      note: 'Cuántos hay de cada uno y desde cuánto',
+    },
+  ]
+})
+const breadcrumbs = computed(() => [
+  { title: 'Autos usados', to: localePath(CARS_PATH) },
+  { title: 'Modelos', to: localePath(CAR_MODELS_PATH) },
+  { title: data.value ? name.value : 'Modelo' },
+])
+// El año con más avisos, no el más nuevo (que suele tener un puñado).
 const latest = computed(
   () =>
     [...(data.value?.market.years ?? [])].sort((a, b) => b.n - a.n || b.year - a.year)[0] ?? null
@@ -229,6 +357,24 @@ const sections = computed(() => {
   if (!view) return []
   const { market } = view
   return listingSections([
+    picks.value.length && {
+      href: '#destacados',
+      label: 'Destacados',
+      icon: 'mdi-star-outline',
+      note: 'El más barato, el de menos kilómetros y el más nuevo',
+    },
+    view.listings.length && {
+      href: '#avisos',
+      label: 'Avisos',
+      icon: 'mdi-car-multiple',
+      note: `${market.listings} a la venta`,
+    },
+    trims.value.length && {
+      href: '#versiones',
+      label: 'Versiones',
+      icon: 'mdi-car-cog',
+      note: `${trims.value.length} con dos avisos o más`,
+    },
     market.years.length && {
       href: '#por-anio',
       label: 'Por año',
@@ -251,8 +397,8 @@ const sections = computed(() => {
     },
     market.rows.length && {
       href: '#por-version',
-      label: 'Por versión',
-      icon: 'mdi-car-cog',
+      label: 'Año y versión',
+      icon: 'mdi-table',
       note: 'Separado por versión, motor y caja',
     },
     {
@@ -276,90 +422,45 @@ const sections = computed(() => {
     view.opportunities.length && {
       href: '#oportunidades',
       label: 'Oportunidades',
-      icon: 'mdi-star-outline',
+      icon: 'mdi-tag-outline',
       note: `${view.opportunities.length} por debajo de sus iguales`,
     },
-    view.listings.length && {
-      href: '#avisos',
-      label: 'Avisos',
-      icon: 'mdi-car-multiple',
-      note: `${market.listings} a la venta`,
+    faq.value.length && {
+      href: '#preguntas',
+      label: 'Preguntas',
+      icon: 'mdi-help-circle-outline',
+      note: 'Cuánto sale, qué versiones y de qué año hay más',
     },
   ])
 })
-const description = computed(() =>
-  latest.value
-    ? `Cuánto se pide por un ${name.value} usado en Uruguay: un ${latest.value.year} tiene mediana de ${formatCarUsd(latest.value.median)} sobre ${latest.value.n} avisos. Precios por año y versión, actualizados todos los días.`
-    : `Precios pedidos por ${name.value} usado en Uruguay, por año y versión.`
-)
 
-// La misma cifra de la descripción, en el título: las consultas de esta familia piden el precio
-// ("suzuki alto 800 usado precio uruguay") y el SERP mostraba "precios en Uruguay" sin ninguno.
-// Un año con menos de cinco avisos no da una mediana para ponerle al modelo en el título.
-const seoTitle = computed(() => {
-  const year = latest.value
-  if (!year || year.n < 5) return heading.value
-  const usd = formatCarUsd(year.median)
-  return pickTitle(
-    [`${name.value} ${year.year} usado: ${usd}`, `${name.value} ${year.year}: ${usd}`],
-    heading.value
-  )
-})
-
-useSeoMeta({
-  title: () => `${seoTitle.value} | Cambio Uruguay`,
-  description,
-  ogTitle: heading,
-  ogDescription: description,
-  ogUrl: canonical,
-  // A model with few adverts exists as a page but must not promise a range the sample can't hold.
-  robots: () => (data.value?.indexable ? ROBOTS_INDEXABLE : 'noindex, follow'),
-})
-
-const productLd = computed(() => {
+const { canonicalUrl } = usePageSeo(() => {
   const market = data.value?.market
-  if (!market) return null
-  return modelProductLd({
-    name: `${name.value} usado`,
-    brand: market.brand,
-    url: canonical.value,
-    currency: 'USD',
-    range: market.years.length
-      ? {
-          low: Math.min(...market.years.map(row => row.p25)),
-          high: Math.max(...market.years.map(row => row.p75)),
-          count: market.listings,
-        }
-      : null,
-  })
+  const today = offer.value
+  const path = carMarketPath(slug.value)
+  const product =
+    market && today
+      ? modelProductLd({
+          name: `${name.value} usado`,
+          brand: market.brand,
+          url: `https://cambio-uruguay.com${path}`,
+          currency: 'USD',
+          range: { low: today.fromUsd, high: today.toUsd, count: today.n },
+        })
+      : null
+  return {
+    path,
+    title: carModelTitle(name.value, total.value, today),
+    description: carModelDescription(name.value, total.value, today),
+    crumb: name.value,
+    parents: [
+      { label: 'Autos usados', path: CARS_PATH },
+      { label: 'Modelos', path: CAR_MODELS_PATH },
+    ],
+    type: 'website' as const,
+    graph: product ? [product] : [],
+    // Un modelo con pocos avisos tiene página, pero no promete en Google una oferta que mañana no está.
+    robots: data.value?.indexable ? ROBOTS_INDEXABLE : 'noindex, follow',
+  }
 })
-
-useHead(() => ({
-  link: [{ rel: 'canonical', href: canonical.value }],
-  script: data.value
-    ? [
-        {
-          type: 'application/ld+json',
-          innerHTML: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@graph': [
-              ...(productLd.value ? [productLd.value] : []),
-              {
-                '@type': 'BreadcrumbList',
-                itemListElement: [
-                  {
-                    '@type': 'ListItem',
-                    position: 1,
-                    name: 'Autos usados',
-                    item: `https://cambio-uruguay.com${CARS_PATH}`,
-                  },
-                  { '@type': 'ListItem', position: 2, name: name.value, item: canonical.value },
-                ],
-              },
-            ],
-          }),
-        },
-      ]
-    : [],
-}))
 </script>

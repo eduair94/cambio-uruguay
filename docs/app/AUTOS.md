@@ -1,8 +1,9 @@
 # Autos usados: directorio y oportunidades
 
 Páginas: `/autos-usados-uruguay` (directorio), `/autos-usados-uruguay/<fuente>-<id>` (ficha,
-`noindex`), `/autos-usados-uruguay/precios/<marca>-<modelo>` (mercado del modelo, indexable con ≥ 30
-avisos) y `/oportunidades-autos-usados-uruguay`. Diseño y mediciones:
+`noindex`), `/autos-usados-uruguay/precios/<marca>-<modelo>` (los avisos y
+precios del modelo, indexable con ≥ 10 avisos), `/autos-usados-uruguay/precios` (todos los modelos, por
+marca) y `/oportunidades-autos-usados-uruguay`. Diseño y mediciones:
 `docs/superpowers/specs/2026-09-16-autos-usados-directorio-y-oportunidades-design.md` (v1, sólo ML) y
 `docs/superpowers/specs/2026-09-17-autos-fuentes-adicionales-design.md` (fuentes, catálogo, guía).
 
@@ -1217,6 +1218,31 @@ tarjetas y el directorio no cambian: la ficha técnica no filtra ni ordena nada 
 Desde el 2026-09-21 la ficha muestra, con un clic, el teléfono que el vendedor escribió en el texto
 público de su aviso o el número comercial de la automotora. Política, fuentes medidas, vencimiento y
 bajas en [AUTOS_CONTACTOS.md](AUTOS_CONTACTOS.md).
+
+## La página de un modelo y la portada de modelos (2026-12-26)
+
+`/autos-usados-uruguay/precios/<marca>-<modelo>` contesta «ford focus usado»: cuántos avisos hay, el más
+barato, el precio del medio, los años, tres avisos elegidos (el más barato, el de menos kilómetros y el
+más nuevo), los doce primeros en el orden del directorio y las versiones, cada una con su enlace al
+directorio filtrado. Debajo sigue lo que ya tenía (precio por año y por versión, patente, retiros,
+evolución, guía) y cierran las preguntas y los otros modelos. Hasta ese día abría con la tabla de medianas
+y dejaba 48 avisos al final.
+
+- **Las cifras son `offer`** de cada foto de `carmarketsnapshots`, y las calcula `currency-autos` cada hora
+  (`classes/autos/modelOffer.ts`); la página no recalcula nada. Null con menos de tres avisos limpios.
+- **«El más barato» es un titular**, así que no sale de un aviso con moneda deducida, marcas, riesgo
+  declarado o confesado en el título, ni de un precio por debajo del 60 % de la mediana de los de su edad
+  (un año más o menos, con cuatro o más): medido con avisos reales, un Kwid 2022 a US$ 5.000 y una Hilux
+  2012 a US$ 5.300 eran entregas o errores.
+- **Una versión se enlaza sólo si buscarla en el directorio devuelve esos mismos avisos** (`searchable`):
+  «Gl» también trae los Gli.
+- **Se indexa desde 10 avisos** (`CAR_MARKET_INDEX_MIN`, antes 30), la misma constante en la página, el
+  sitemap, la portada y los enlaces de las páginas por presupuesto y de preguntas. El enlace al comparador
+  sigue pidiendo 30 (`CAR_COMPARE_LINK_MIN`).
+- **La portada** lee esas mismas fotos por `/api/cars/modelos` (`app/server/utils/carModels.ts`).
+- Textos, título y preguntas: `app/utils/carModelPage.ts`. El título dice cuántos hay y desde cuánto; la
+  versión anterior, con la mediana de un año, midió «empeoró» en el libro de cambios.
+- No hay página por marca ni por versión: 10 a 140 búsquedas por mes y pocos avisos cada una.
 
 ## El asesor de compra y los repuestos (2026-09-24)
 
