@@ -1,0 +1,82 @@
+// What an advert says of a warehouse, read from its title and description. Calibrated on the 750 adverts
+// InfoCasas had on 26/12/2026: 41 % speak of lorries, 40 % of height, 10 % of three-phase power.
+import { measure, plain, service } from "../terrenos/text";
+import type { DepositoFacts, DepositoKind } from "./types";
+
+const PATTERNS: Readonly<Record<Exclude<keyof DepositoFacts, "heightM">, RegExp>> = {
+  trucks: /\b(?:camion(?:es)?|semi ?remolques?|(?:entradas?|accesos?|ingresos?|descargas?|maniobras?|transito)\b[^.\n]{0,40}\bcontenedor(?:es)?|entra contenedor)\b/g,
+  office: /\boficinas?\b/g,
+  bathroom: /\b(?:banos?|ss\.?hh|gabinetes? higienicos?|servicios? higienicos?|bateria de banos|toilettes?)\b/g,
+  changingRoom: /\b(?:vestuarios?|duchas?)\b/g,
+  guard: /\b(?:vigilancia(?! remota)|seguridad (?:las )?24|guardia(?: de seguridad)?|serenos?|porteria 24|seguridad privada|control de acceso)\b/g,
+  alarm: /\b(?:alarmas?(?! de incendio)|cctv|video ?vigilancia|camaras? de (?:seguridad|vigilancia|video)|camaras?(?= (?:en todo|internas|las 24|perimetrales))|alarma y camaras)\b/g,
+  threePhase: /\b(?:trifasic[ao]s?|fuerza motriz|380 ?v(?:olts?)?|media tension)\b/g,
+  dock: /\b(?:muelles? de (?:carga|descarga)|muelles?(?= (?:hidraulic|nivelador|para))|docks?(?: de carga)?|andenes? de (?:carga|descarga)|rampas? (?:de (?:carga|descarga)|hidraulicas?|niveladoras?))\b/g,
+  yard: /\b(?:playas? de (?:maniobras?|carga|descarga|estacionamiento|camiones)|explanadas?|esplanadas?|patio de (?:maniobras?|carga|camiones))\b/g,
+  mezzanine: /\b(?:entre ?pisos?|mezz?anin[ea]?)\b/g,
+  hoist: /\b(?:monta ?cargas?|auto ?elevador(?:es)?|puentes? gruas?|ascensor de carga)\b/g,
+  coldRoom: /\b(?:camaras? (?:de frio|frigorificas?|frias?|de congelado)|frigorific[ao]s?)\b/g,
+  fire: /\b(?:bomberos|sprinklers?|rociadores|(?:red|sistema|instalacion) (?:central )?(?:de|contra|anti) ?incendios?)\b/g,
+  parking: /\b(?:estacionamientos?|cocheras?|parking|garajes?|lugares? para (?:autos|vehiculos))\b/g,
+  park: /\b(?:parques? (?:industrial|logistico|empresarial)|polos? (?:logistico|industrial)|centros? logisticos?|complejos? (?:industrial|logistico|de depositos)|zona franca|zonamerica)\b/g,
+  freeZone: /\b(?:zona franca|zonamerica|parque de las ciencias|usuario directo de zona)\b/g,
+  divisible: /\b(?:fraccionables?|divisibles?|se (?:fracciona|divide|alquila por partes)|posibilidad de (?:fraccionar|dividir)|posible fraccion|se puede (?:fraccionar|dividir))\b/g,
+  brandNew: /\b(?:a estrenar(?! mejor)|estrenar?|estrena|recien construid[ao]s?|obra nueva|construccion nueva)\b/g,
+  toRefurbish: /\b(?:(?:a|para) (?:reciclar|refaccionar|reformar|remodelar))\b/g,
+  tenant: /\b(?:con (?:excelente |muy buena |buena )?renta|con inquilinos?|rent(?:a|abilidad) (?:actual|anual) (?:del?|de)|actualmente (?:alquilad[ao]|arrendad[ao]))\b/g,
+};
+
+/**
+ * Names of places that contain a feature's word. "Frente al Parque de las Ciencias" is an address and
+ * "como para estrenar" describes a used building.
+ */
+const NOISE = /\b(?:frente al?|cerca del?|proxim[oa] al?|a (?:minutos|metros|pasos) de|linder[oa] (?:a|con)) (?:la |el |l )?(?:zona franca|zonamerica|parque (?:de las ciencias|industrial|logistico)|polo (?:logistico|industrial))\b|\b(?:como|mejor que)(?: para)?(?: a)? estrenar\b|\bruta\s+frigorific[oa]\b|\bex frigorifico\b|\bcomision[^.\n]{0,60}/g;
+
+const N = "(\\d{1,2}(?:[.,]\\d{1,2})?)";
+const METRE = "(?:m|mts?|mtrs?|metros)\\b\\.?(?!\\s*(?:2|cuadrados|de (?:frente|fondo|largo|ancho|la |ruta)))";
+
+/** Free height. An advert with two ("4 m en el frente, 9 m al fondo") counts by the higher. */
+function height(text: string): number | null {
+  const one = measure(text, [
+    new RegExp(`\\baltura\\s*(?:(?:libre|util|interior|maxima|minima|promedio|aprox\\.?|aproximada|total|de|:|es de|es|entre|hasta|unos)\\s*){0,4}${N}\\s*${METRE}`, "g"),
+    new RegExp(`${N}\\s*${METRE}\\s*de\\s+(?:altura|alto)\\b`, "g"),
+  ], 2.2, 25);
+  if (one !== null) return one;
+  const all = [...text.matchAll(new RegExp(`\\baltura[^.\\n]{0,25}?${N}\\s*${METRE}|${N}\\s*${METRE}\\s*de\\s+(?:altura|alto)\\b`, "g"))]
+    .map((match) => Number((match[1] ?? match[2]!).replace(",", ".")))
+    .filter((value) => value >= 2.2 && value <= 25);
+  return all.length ? Math.max(...all) : null;
+}
+
+export function depositoFacts(title: string, description: string, bathrooms: number | null = null): DepositoFacts {
+  const text = plain(`${title}\n${description}`).replace(NOISE, " ");
+  const read = Object.fromEntries(Object.entries(PATTERNS).map(([name, pattern]) => [name, service(text, pattern)])) as Omit<DepositoFacts, "heightM">;
+  if (bathrooms !== null && bathrooms > 0) read.bathroom = true;
+  return { ...read, heightM: height(text) };
+}
+
+/** A storage room or a parking box in a building of flats: another market, with another price. */
+const STORAGE_ROOM = /^\W*(?:(?:venta|alquiler|vendo|alquilo|se (?:vende|alquila))(?: de)?\W+)?(?:bauleras?|box(?:es)?)\b|\b(?:baulera|box) en (?:venta|alquiler)\b/;
+
+export function depositoKind(title: string): DepositoKind {
+  const text = plain(title);
+  if (STORAGE_ROOM.test(text) && !/\b(?:galpon|industrial)/.test(text)) return "baulera";
+  if (/\bgalpon(?:es)?\b|\btinglado\b/.test(text)) return "galpon";
+  if (/\bdeposi?tos?\b|\bbodegas?\b|\blogistic[oa]\b/.test(text)) return "deposito";
+  return "industrial";
+}
+
+/** "+ IVA" on the price. The agency's fee also says it, in almost every advert. */
+export function pricePlusVat(title: string, description: string): boolean {
+  const text = plain(`${title}\n${description}`).replace(/\b(?:comision|honorarios)[^\n]{0,90}/g, " ").replace(/\bgastos comunes[^\n]{0,50}/g, " ");
+  return /\b(?:precio|alquiler|valor|renta)\b[^\n]{0,30}(?:\+|mas)\s*iva\b|(?:u\$s|usd|us\$|\$)\s*[\d.,]+\s*(?:(?:por|el|x)\s*(?:mes|m2|metro)\s*)?(?:\+|mas)\s*iva\b/.test(text) &&
+    !/\b(?:un )?mes (?:de alquiler )?(?:\+|mas) iva\b/.test(text);
+}
+
+/** Withdrawn, or not a place to keep things: a home, a plot, a shop by the day. */
+export function depositoRejected(title: string): boolean {
+  const text = plain(title).replace(/[^a-z0-9 ]+/g, " ").trim();
+  if (/^(?:vendid|alquilad|reservad|no disponible)/.test(text) || /\b(?:vendid[oa]|alquilad[oa]|reservad[oa])$/.test(text)) return true;
+  if (/\b(?:galpon|deposito|industrial|nave|logistic|baulera|box|taller|local|bodega)/.test(text)) return false;
+  return /^(?:(?:venta|alquiler|vendo|alquilo)(?: de)? )?(?:casa|apartamento|apto|terreno|chacra|campo|lote)\b/.test(text);
+}

@@ -31,3 +31,31 @@ export function denied(text: string, index: number): boolean {
   const before = text.slice(Math.max(0, index - 40), index);
   return /\b(?:sin|ni|nunca|jamas|tampoco|(?:libre|fuera|lejos) de|no(?: (?:es|son|siendo|esta|se trata de|se encuentra|tiene|hay|cuenta con|posee|llega|dispone de|incluye|acepta|se aceptan?))?|falta(?:n|ria)?|carece de|a falta de)(?: (?:el|la|los|las|un|una|tod[oa]s?|cualquier|de|en|venta de|servicios? de|red de|conexion (?:a|de)))*\s*$/.test(before);
 }
+
+/** True only when the text states it at least once without denying it. Silence stays `null`. */
+export function states(text: string, pattern: RegExp): true | null {
+  for (const match of text.matchAll(pattern)) if (!denied(text, match.index ?? 0)) return true;
+  return null;
+}
+
+/** true = stated, false = the advert says it does not have it, null = it does not say. */
+export function service(text: string, pattern: RegExp): boolean | null {
+  let refused = false;
+  for (const match of text.matchAll(pattern)) {
+    if (!denied(text, match.index ?? 0)) return true;
+    refused = true;
+  }
+  return refused ? false : null;
+}
+
+/** A single measure the text gives for one thing; two different ones say nothing. */
+export function measure(text: string, patterns: readonly RegExp[], min: number, max: number): number | null {
+  const values = new Set<number>();
+  for (const pattern of patterns) for (const match of text.matchAll(pattern)) {
+    const value = readNumber(match[1]!);
+    if (value !== null && value >= min && value <= max) values.add(value);
+  }
+  const all = [...values];
+  if (!all.length) return null;
+  return all.every(value => Math.abs(value - all[0]!) <= 1) ? all[0]! : null;
+}
