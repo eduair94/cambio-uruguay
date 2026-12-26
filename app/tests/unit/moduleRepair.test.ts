@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   createModuleRepair,
+  holdNuxtReload,
   mayReloadFor,
   mismatchedModule,
   refreshModule,
@@ -126,10 +127,25 @@ describe('reloading by itself', () => {
     expect(mayReloadFor(url, storage)).toBe(true)
     expect(mayReloadFor(url, storage)).toBe(false)
     expect(mayReloadFor(`${origin}/_nuxt/other.js`, storage)).toBe(true)
+    // Two files taking turns do not loop either.
+    expect(mayReloadFor(url, storage)).toBe(false)
     expect(
       mayReloadFor(url, () => {
         throw new Error('storage unavailable')
       })
     ).toBe(false)
+  })
+  it('leaves the mark that makes Nuxt skip its own reload of that path', () => {
+    const setItem = vi.fn()
+    holdNuxtReload('/historico/brou?a=1', () => ({ setItem }) as unknown as Storage, 1000)
+    expect(setItem).toHaveBeenCalledWith(
+      'nuxt:reload',
+      JSON.stringify({ path: '/historico/brou?a=1', expires: 21_000 })
+    )
+    expect(() =>
+      holdNuxtReload('/', () => {
+        throw new Error('storage unavailable')
+      })
+    ).not.toThrow()
   })
 })

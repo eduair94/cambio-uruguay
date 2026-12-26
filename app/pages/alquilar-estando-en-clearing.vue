@@ -99,7 +99,7 @@
             <li>
               Podés ver tu historial
               <a
-                href="https://www.equifax.uy/personas/preguntas-frecuentes/"
+                :href="EQUIFAX_FREE_ACCESS.url"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="cu-link"
@@ -571,6 +571,7 @@ import {
   type InsurerVerdict,
   type YesNoUnknown,
 } from '~/utils/rentClearing'
+import { EQUIFAX_FREE_ACCESS } from '~/utils/salirDelClearing'
 import { growthEntryMessages } from '~/utils/growthEntryMessages'
 
 const localePath = useLocalePath()

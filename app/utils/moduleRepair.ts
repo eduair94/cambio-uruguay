@@ -87,11 +87,26 @@ const RELOADED_KEY = 'cu-module-reload'
 /** One reload per file and tab: a copy that keeps coming back wrong must not loop the page. */
 export function mayReloadFor(url: string, storage: () => Storage): boolean {
   try {
-    if (storage().getItem(RELOADED_KEY) === url) return false
-    storage().setItem(RELOADED_KEY, url)
+    const done: unknown = JSON.parse(storage().getItem(RELOADED_KEY) || '[]')
+    if (!Array.isArray(done) || done.includes(url)) return false
+    storage().setItem(RELOADED_KEY, JSON.stringify([...done, url]))
     return true
   } catch {
     return false
+  }
+}
+
+/**
+ * Nuxt reloads by itself after a failed route import, without waiting for the repair: that reload
+ * reads the same wrong copy, and the one that follows the repair would be the second. This writes
+ * the mark `reloadNuxtApp` leaves for a path it has just reloaded, so it skips it. It outlives the
+ * two reads of `refreshModule` (8 s together) and the start of the reloaded page.
+ */
+export function holdNuxtReload(path: string, storage: () => Storage, now = Date.now()) {
+  try {
+    storage().setItem('nuxt:reload', JSON.stringify({ path, expires: now + 20_000 }))
+  } catch {
+    // Without storage there is no reload of ours either (`mayReloadFor`).
   }
 }
 

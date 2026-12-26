@@ -59,7 +59,7 @@
             <li>
               Podés pedir tus datos
               <a
-                href="https://www.equifax.uy/personas/preguntas-frecuentes/"
+                :href="EQUIFAX_FREE_ACCESS.url"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="cu-link"
