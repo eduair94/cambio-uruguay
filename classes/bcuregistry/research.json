@@ -116,6 +116,14 @@
         }
       }
     },
+    "2454": {
+      "brand": "Cambio Velso",
+      "website": "https://cambiovelso.com.uy/",
+      "ratesSource": "none",
+      "status": "operating",
+      "checkedAt": "2026-12-26",
+      "notes": "Google Maps (26/12/2026) muestra abierta su casa de Misiones 1418, Montevideo, y otros locales con su nombre. En la sección «Cotizaciones» de la web sale un error en lugar de la tabla. A la sucursal del Casino Nogaro, que lista el BCU, Google Maps no la encuentra."
+    },
     "2460": {
       "brand": "Brimar",
       "website": "https://www.brimar.com.uy/",
@@ -171,6 +179,23 @@
         }
       }
     },
+    "2473": {
+      "brand": "Cambio Salto Grande",
+      "website": "https://www.cambiosaltogrande.com.uy/",
+      "googleMaps": "https://www.google.com/maps/place/Cambio+Salto+Grande/@-31.3873363,-57.9681104,17z",
+      "ratesSource": "none",
+      "status": "operating",
+      "checkedAt": "2026-12-26",
+      "notes": "Google Maps (26/12/2026) la muestra abierta en Uruguay 601, Salto, la misma dirección que da su web. La tabla de cotizaciones que quedó en el código de la web es del 18/11/2020 y la página no la muestra.",
+      "pins": {
+        "1": {
+          "lat": -31.3873363,
+          "lng": -57.9681104,
+          "source": "https://www.google.com/maps/place/Cambio+Salto+Grande/@-31.3873363,-57.9681104,17z",
+          "checkedAt": "2026-12-26"
+        }
+      }
+    },
     "2477": {
       "brand": "Cambio 3",
       "website": "https://www.cambio3.com.uy/",
@@ -187,6 +212,14 @@
           "checkedAt": "2026-12-22"
         }
       }
+    },
+    "2489": {
+      "brand": "Más Cambio",
+      "googleMaps": "https://www.google.com/maps/place/Redpagos+M%C3%A1s+Cambio/@-31.7139673,-55.9810348,17z",
+      "ratesSource": "none",
+      "status": "operating",
+      "checkedAt": "2026-12-26",
+      "notes": "Google Maps (26/12/2026) la muestra abierta como «Redpagos Más Cambio» en 18 de Julio 252, Tacuarembó. El recuadro de cotizaciones de su web embebe un servicio externo que no contesta."
     },
     "2492": {
       "brand": "Cambio San José",
@@ -321,11 +354,29 @@
       "checkedAt": "2026-12-23",
       "notes": "La sucursal de Colonia pasó del Colonia Shopping a la Terminal de Ómnibus (locales S3 y S4): lo dicen el BCU (21/12/2026), su web y Google Maps (22/12/2026). Su web (23/12/2026) lista también los dos locales de Punta Shopping (227 y 235) y el del tercer nivel de Nuevocentro (322), igual que el BCU.",
       "pins": {
+        "7": {
+          "lat": -34.9408583,
+          "lng": -54.9340677,
+          "source": "https://www.google.com/maps/place/Cambio+Indumex/@-34.9408583,-54.9340677,17z",
+          "checkedAt": "2026-12-23"
+        },
+        "9": {
+          "lat": -34.9408583,
+          "lng": -54.9340677,
+          "source": "https://www.google.com/maps/place/Cambio+Indumex/@-34.9408583,-54.9340677,17z",
+          "checkedAt": "2026-12-23"
+        },
         "10": {
           "lat": -34.472522,
           "lng": -57.8427105,
           "source": "https://www.google.com/maps/place/Cambio+Indumex+Colonia/@-34.472522,-57.8427105,17z",
           "checkedAt": "2026-12-22"
+        },
+        "15": {
+          "lat": -34.869071,
+          "lng": -56.169798,
+          "source": "https://www.indumex.com/datos-abiertos/sucursales-y-puntos-de-atencion.csv",
+          "checkedAt": "2026-12-23"
         },
         "17": {
           "lat": -34.8922443,
@@ -344,24 +395,6 @@
           "lng": -55.767884,
           "source": "https://www.indumex.com/sucursales",
           "checkedAt": "2026-12-22"
-        },
-        "7": {
-          "lat": -34.9408583,
-          "lng": -54.9340677,
-          "source": "https://www.google.com/maps/place/Cambio+Indumex/@-34.9408583,-54.9340677,17z",
-          "checkedAt": "2026-12-23"
-        },
-        "9": {
-          "lat": -34.9408583,
-          "lng": -54.9340677,
-          "source": "https://www.google.com/maps/place/Cambio+Indumex/@-34.9408583,-54.9340677,17z",
-          "checkedAt": "2026-12-23"
-        },
-        "15": {
-          "lat": -34.869071,
-          "lng": -56.169798,
-          "source": "https://www.indumex.com/datos-abiertos/sucursales-y-puntos-de-atencion.csv",
-          "checkedAt": "2026-12-23"
         }
       }
     },
@@ -517,6 +550,22 @@
       "status": "unknown",
       "checkedAt": "2026-12-11",
       "notes": "La web (11/12/2026) ofrece cambio online por formulario y WhatsApp y una red de corresponsales; no publica pizarra."
+    },
+    "2640": {
+      "brand": "Cambio Sicurezza",
+      "googleMaps": "https://www.google.com/maps/place/Cambio+Sicurezza/@-34.8544932,-56.2215945,17z",
+      "ratesSource": "none",
+      "status": "operating",
+      "checkedAt": "2026-12-26",
+      "notes": "Google Maps (26/12/2026) la muestra abierta en San Quintín 4296, Montevideo, la dirección que lista el BCU; el punto del mapa estaba a unos 870 metros. Su web, sicurezza.uy, no responde.",
+      "pins": {
+        "1": {
+          "lat": -34.8544932,
+          "lng": -56.2215945,
+          "source": "https://www.google.com/maps/place/Cambio+Sicurezza/@-34.8544932,-56.2215945,17z",
+          "checkedAt": "2026-12-26"
+        }
+      }
     },
     "2692": {
       "brand": "Cambio Centro",

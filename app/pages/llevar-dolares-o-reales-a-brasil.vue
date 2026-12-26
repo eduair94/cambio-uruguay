@@ -44,6 +44,8 @@
       Volvé en un rato: el tablero se refresca cada 20 minutos.
     </VAlert>
 
+    <OwnVideoHook page="/llevar-dolares-o-reales-a-brasil" class="mb-6" />
+
     <!-- 1. La cuenta -->
     <section id="cuenta" class="cu-gap-below" aria-labelledby="cuenta-h">
       <h2 id="cuenta-h" class="cu-section-title section-heading mb-1">

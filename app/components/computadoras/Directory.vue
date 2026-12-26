@@ -50,6 +50,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
             Fuentes y cobertura
           </DirectoryCoverageLink>
           <DirectoryClosedLink page="computadoras" />
+          <slot name="links" />
         </template>
       </DirectoryLead>
     </header>
