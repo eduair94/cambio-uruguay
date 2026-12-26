@@ -379,6 +379,12 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/estafas-uruguay',
     '/comprar-auto-con-deuda-uruguay',
   ],
+  // Quien busca un residencial está resolviendo también con qué pagarlo.
+  '/residenciales-para-adultos-mayores-uruguay': [
+    '/pension-a-la-vejez-uruguay',
+    '/jubilacion-por-incapacidad-uruguay',
+    '/pension-por-sobrevivencia-uruguay',
+  ],
   // Quien llega a un desarmadero trae una pieza que no consigue o un auto que quiere entregar.
   '/desarmaderos-de-autos-uruguay': [
     '/repuestos-de-autos-uruguay',

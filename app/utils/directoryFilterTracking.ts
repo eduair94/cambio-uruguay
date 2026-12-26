@@ -19,6 +19,7 @@ export type FilterDirectory =
   | 'componentes'
   | 'apps'
   | 'juegos'
+  | 'residenciales'
   | 'cerrados'
 
 /**

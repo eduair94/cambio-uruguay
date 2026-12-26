@@ -5955,6 +5955,36 @@
         "/avisos-vendidos-uruguay"
       ],
       "hypothesis": "Pagina nueva pedida por el dueno: los avisos de todos los directorios que se vendieron, se reservaron o dejaron de publicarse en 60 dias, con lo que pedian. Es primero un servicio para quien viene de un directorio (se enlaza desde los ocho); se espera poca demanda de busqueda y alguna entrada por «avisos vendidos» y «a cuanto se vendio», donde en Uruguay no hay ninguna pagina que lo muestre."
+    },
+    {
+      "id": "residenciales-directorio-nuevo",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/residenciales-para-adultos-mayores-uruguay",
+        "/residenciales-para-adultos-mayores-uruguay/montevideo",
+        "/residenciales-para-adultos-mayores-uruguay/canelones",
+        "/residenciales-para-adultos-mayores-uruguay/maldonado",
+        "/residenciales-para-adultos-mayores-uruguay/colonia",
+        "/residenciales-para-adultos-mayores-uruguay/paysandu",
+        "/residenciales-para-adultos-mayores-uruguay/salto",
+        "/residenciales-para-adultos-mayores-uruguay/ciudad-de-la-costa",
+        "/residenciales-para-adultos-mayores-uruguay/las-piedras",
+        "/residenciales-para-adultos-mayores-uruguay/pocitos",
+        "/residenciales-para-adultos-mayores-uruguay/carrasco",
+        "/residenciales-para-adultos-mayores-uruguay/prado",
+        "/residenciales-para-adultos-mayores-uruguay/malvin"
+      ],
+      "queries": [
+        "residenciales montevideo",
+        "residencial de ancianos",
+        "hogar de ancianos",
+        "geriatricos montevideo",
+        "casa de salud montevideo",
+        "elepem",
+        "residenciales ciudad de la costa",
+        "residenciales las piedras"
+      ],
+      "hypothesis": "DataForSEO (Uruguay) mide 2.900 busquedas por mes de residenciales, 1.300 de residenciales montevideo, 590 de geriatricos y 480 de hogar de ancianos, y el sitio no tenia ninguna pagina que las conteste. Se publican las tres listas oficiales unidas, con el estado de cada residencial y su fecha, y una pagina para cada una de las doce zonas con busquedas medidas. Hay un sitio que muestra los mismos datos en un mapa; el angulo propio es que etapa del tramite paso cada uno y que exige el decreto. Exito a 28 dias: impresiones propias en esas consultas y las trece paginas indexadas."
     }
   ]
 }

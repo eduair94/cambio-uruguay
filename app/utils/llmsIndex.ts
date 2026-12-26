@@ -39,6 +39,8 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
   ventas: 'una lectura de los portales por día',
   // server/utils/agencies.ts: se agrupa al pedirla sobre los avisos vigentes de alquiler y venta.
   inmobiliarias: 'se arma con los avisos vigentes de alquileres y ventas',
+  // currency-residenciales: los lunes; las listas del MSP y del MIDES se publican un par de veces por año.
+  residenciales: 'listas oficiales releídas cada semana; cada estado dice de qué lista es',
   // currency-autos (diaria, todas las fuentes) + currency-autos-hourly (no relee las webs).
   autos: 'novedades cada hora y lectura completa de todas las fuentes una vez por día',
   // currency-motos (diaria) + currency-motos-hourly.
@@ -100,6 +102,11 @@ export const LLMS_STABLE_PATTERNS: ReadonlyArray<{
     directorio: 'alquileres',
     pattern: '/alquileres-uruguay/<busqueda>',
     what: 'los avisos de un departamento o de una búsqueda frecuente, con lo que se pide',
+  },
+  {
+    directorio: 'residenciales',
+    pattern: '/residenciales-para-adultos-mayores-uruguay/<zona>',
+    what: 'residenciales de un departamento, una ciudad o un barrio, con los habilitados primero',
   },
   {
     directorio: 'ventas',

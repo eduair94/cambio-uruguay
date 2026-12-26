@@ -64,6 +64,7 @@ export const WATCHED: readonly Watched[] = [
   app(3, "scenariometas", undefined, "escenarios del dólar"),
   app(3, "armadorsnapshots", "mvd", "armadores de muebles"),
   app(20, "desarmaderossnapshots", "uy", "desarmaderos"),
+  app(10, "residencialessnapshots", "uy", "residenciales"),
   app(10, "usefulappssnapshots", "uy", "apps útiles"),
   app(10, "incubatedprojectmetas", "uy", "ideas para retomar"),
   app(2, "emprendimientometas", "current", "emprendimientos de Instagram"),

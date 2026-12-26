@@ -48,6 +48,7 @@ import {
   type CarPartMetaDoc,
 } from '../../../utils/carPartsDirectory'
 import { CAR_BUDGETS, carBudgetPath } from '../../../utils/carBudget'
+import { RESIDENCIAL_ZONES, residencialZonePath } from '../../../utils/residenciales'
 import { SEARCH_LANDINGS } from '../../../utils/searchLandings/all'
 import { carQuestionPath } from '../../../utils/carQuestions'
 import { loadCarQuestionIndex } from '../../utils/carQuestions'
@@ -712,6 +713,9 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   // Spanish only. The three indexes (`/casas-en-venta`…) are already in the navigation lists.
   SEARCH_LANDINGS.forEach(({ path }) => {
     if (path.split('/').length > 2) urls.push({ loc: path, changefreq: 'daily', priority: 0.6 })
+  })
+  RESIDENCIAL_ZONES.forEach(zone => {
+    urls.push({ loc: residencialZonePath(zone), changefreq: 'weekly', priority: 0.6 })
   })
 
   // --- Used-car questions: only the ones with enough adverts to answer ------------------------

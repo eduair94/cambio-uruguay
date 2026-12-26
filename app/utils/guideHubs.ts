@@ -1872,6 +1872,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/jubilacion-por-incapacidad-uruguay',
       },
       {
+        label: 'Residenciales para adultos mayores',
+        description:
+          'Cuáles están habilitados, por departamento y barrio, y qué mirar en la visita.',
+        to: '/residenciales-para-adultos-mayores-uruguay',
+      },
+      {
         label: 'Elecciones del BPS 2026',
         description: 'Quién está obligado a votar y cuánto es la multa.',
         to: '/elecciones-bps-2026',

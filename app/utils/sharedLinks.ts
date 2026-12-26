@@ -108,6 +108,7 @@ const queryKeys: Record<string, Set<string>> = {
   '/armar-pc-uruguay': keys('uso presupuesto modo piezas tengo'),
   '/repuestos-de-autos-uruguay': partsFilters,
   '/desarmaderos-de-autos-uruguay': keys('q departamento tipo orden'),
+  '/residenciales-para-adultos-mayores-uruguay': keys('q departamento lugar estado orden pagina'),
   '/alquileres-uruguay': rentalFilters,
   '/venta-viviendas-uruguay': propertyFilters,
   '/oportunidades-inmobiliarias-uruguay': keys(
