@@ -2,7 +2,12 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 // @ts-expect-error plain ESM module of the translation scripts
-import { componentText, isProse, scriptText } from '../../scripts/i18n/lib/interface-text.mjs'
+import {
+  componentText,
+  isProse,
+  scriptText,
+  sourceText,
+} from '../../scripts/i18n/lib/interface-text.mjs'
 // @ts-expect-error plain ESM module of the translation scripts
 import {
   crawlOrder,
@@ -57,6 +62,26 @@ describe('el texto de la interfaz sale del código, no de una página dibujada',
     const source =
       "export const M = { es: { a: 'Cerrar' }, en: { a: 'Close' }, pt: { a: 'Fechar' } } as const"
     expect(texts(scriptText(source))).toEqual(['Cerrar'])
+  })
+
+  // Las respuestas de una guía están cerradas en la página: sólo se leen de acá.
+  it('lee las guías y páginas escritas como JSON', () => {
+    const guide = JSON.stringify({
+      slug: 'una-guia',
+      icon: 'mdi-car',
+      faqs: [{ q: '¿Paga patente?', a: 'No, desde 1975 para atrás.' }],
+      blocks: [{ type: 'text', text: 'Con **negrita** se parte en la página.' }],
+    })
+    expect(texts(sourceText('contenido/guias/una-guia.json', guide))).toEqual([
+      '¿Paga patente?',
+      'No, desde 1975 para atrás.',
+    ])
+    expect(interfaceTier('contenido/guias/una-guia.json')).toBe(
+      interfaceTier('utils/guidesPagos.ts')
+    )
+    expect(interfaceTier('contenido/paginas/bonoEscolar.ts')).toBe(8)
+    const job = readFileSync(join(APP, 'scripts/i18n/autotranslate-job.mjs'), 'utf8')
+    expect(job).toMatch(/'ls-files'[^\]]*'contenido'/)
   })
 
   it('respeta lo que pide no traducirse', () => {

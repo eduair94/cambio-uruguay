@@ -33,6 +33,6 @@ describe('enlace de contexto: la guía de propinas', () => {
   })
 
   it('el vínculo queda recíproco: la guía ya enlaza la calculadora', () => {
-    expect(read('utils/guides.ts')).toContain("to: '/herramientas/calculadora-propinas'")
+    expect(read('utils/guidesCore.ts')).toContain("to: '/herramientas/calculadora-propinas'")
   })
 })

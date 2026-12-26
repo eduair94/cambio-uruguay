@@ -6136,6 +6136,18 @@
         "alquiler de contenedores"
       ],
       "hypothesis": "DataForSEO (Uruguay, 26/12/2026) mide 3.600 busquedas por mes de casas contenedor, 720 con uruguay, unas 300 de precio, y 1.600 de contenedores con 600 de medidas de 20 y 40 pies; el sitio no tenia ninguna pagina que las conteste. Los resultados son empresas sueltas y portales de avisos: ninguno junta los avisos con las listas de precios de las empresas ni dice que permite cada intendencia. Exito a 28 dias: las dos paginas indexadas y con impresiones propias en casas contenedor precio, por dormitorios y en las medidas."
+    },
+    {
+      "id": "guia-autos-que-no-pagan-patente",
+      "shippedOn": "2026-12-26",
+      "routes": ["/guias/autos-que-no-pagan-patente-uruguay"],
+      "queries": [
+        "autos que no pagan patente uruguay",
+        "desde que año no se paga patente en uruguay",
+        "autos antiguos patente uruguay",
+        "convertir auto a electrico uruguay"
+      ],
+      "hypothesis": "Guia nueva, nacida de una pregunta de r/AutosUy (que auto no cuesta tenerlo). El sitio explicaba como pagar la patente y cuanto paga un electrico, y en ningun lado que un modelo 1975 o anterior tiene patente cero, que el corte es fijo y no de cincuenta anios, ni que la tabla no mira el motor. Las respuestas que hoy circulan son foros. Exito a 28 dias: indexada y con impresiones propias en esas consultas, sin que /guias/pagar-patente-sucive-uruguay pierda porcion."
     }
   ]
 }

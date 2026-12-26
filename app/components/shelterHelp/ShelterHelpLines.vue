@@ -1,6 +1,6 @@
 <!-- The phones of /ayuda-si-te-quedas-sin-techo-uruguay: what you need, the number, and a tap to call. -->
 <template>
-  <ul class="help-lines cu-list-reset">
+  <ul class="help-lines cu-list-reset mt-6">
     <li v-for="line in SHELTER_LINES" :key="line.id">
       <SurfaceCard stretch>
         <h2 class="cu-block-title help-lines__need">

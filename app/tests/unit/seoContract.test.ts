@@ -585,6 +585,7 @@ const H1_COMPONENTS: Record<string, string> = {
   RentalsFamilyHeader: 'rentals/FamilyHeader.vue',
   PageHead: 'PageHead.vue',
   ContentPage: 'ContentPage.vue',
+  JsonPage: 'JsonPage.vue',
 }
 
 /** Count headings that can coexist, including templates placed after script setup. */

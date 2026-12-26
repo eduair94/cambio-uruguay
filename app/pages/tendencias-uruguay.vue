@@ -335,7 +335,10 @@ function moneyColor(verdict: MoneyVerdict): string {
 // Reuse the site's OWN search scorer to answer "who here answers this?". Building a second matcher
 // would drift from the real search results; this way a page that ranks for the term in /buscar is
 // the same page offered here.
-const docs = computed(() => buildSearchIndex({ locale: locale.value, t }))
+const liveGuides = await useLiveGuideList()
+const docs = computed(() =>
+  buildSearchIndex({ locale: locale.value, t, guides: liveGuides.value?.guides })
+)
 
 /** The site's best answers for one trending term, or nothing when the match is weak. */
 function answersFor(term: string): Array<{ to: string; title: string }> {

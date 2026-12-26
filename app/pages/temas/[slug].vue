@@ -146,7 +146,16 @@ if (!hub.value) {
   throw createError({ statusCode: 404, statusMessage: 'Tema no encontrado' })
 }
 
-const guides = computed(() => (hub.value ? hubGuides(hub.value) : []))
+const liveGuides = await useLiveGuideList()
+const guides = computed(() => {
+  if (!hub.value) return []
+  const live = liveGuides.value
+  if (!live) return hubGuides(hub.value)
+  // `themes` keeps the order of each theme.
+  return Object.keys(live.themes)
+    .filter(guide => live.themes[guide] === hub.value!.slug)
+    .flatMap(guide => live.guides.filter(({ slug }) => slug === guide))
+})
 const terms = computed(() =>
   (hub.value?.terms ?? [])
     .map(slug => getTerm(slug))

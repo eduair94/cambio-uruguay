@@ -191,7 +191,10 @@ const shownPath = computed(() => {
 
 const query = slugToQuery(props.path)
 const input = ref(query)
-const docs = buildSearchIndex({ locale: locale.value, t: tGlobal })
+// A guide withdrawn without a build is still in the compiled list: never offer the page that is missing.
+const docs = buildSearchIndex({ locale: locale.value, t: tGlobal }).filter(
+  doc => doc.to !== props.path
+)
 const suggestions = notFoundSuggestions(query, docs, 5)
 
 function search() {

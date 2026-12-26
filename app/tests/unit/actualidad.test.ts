@@ -7,8 +7,8 @@ import {
   notaPage,
   parseNota,
   type Nota,
-  type NotaCostRow,
 } from '../../utils/actualidad'
+import type { CostRow } from '../../utils/contentBlocks'
 import { notaFeedItems } from '../../utils/publicFeedItems'
 import { pageJsonLd } from '../../utils/pageSeo'
 import { TWEET_LIMIT, notaXItem, tweetLength } from '../../utils/xPosts'
@@ -202,7 +202,7 @@ describe('notaXItem', () => {
 })
 
 describe('costChange', () => {
-  const rows: NotaCostRow[] = [
+  const rows: CostRow[] = [
     { id: 'fibra', label: 'Fibra', before: 1650, after: 1729 },
     { id: 'movil', label: 'Móvil', before: 635, after: 667 },
     { id: 'luz', label: 'Luz', pct: 4.6, example: 3000 },
