@@ -40,12 +40,7 @@
 
 <script setup lang="ts">
 import { CLOSED_ESTADOS, CLOSED_WINDOW_DAYS } from '~/utils/closedListings'
-import {
-  CLOSED_TOOKS,
-  closedChoices,
-  type ClosedAgo,
-  type ClosedScope,
-} from '~/utils/closedScope'
+import { CLOSED_TOOKS, closedChoices, type ClosedAgo, type ClosedScope } from '~/utils/closedScope'
 import { multiFilterList, multiFilterOf } from '~/utils/multiFilter'
 
 const props = defineProps<{

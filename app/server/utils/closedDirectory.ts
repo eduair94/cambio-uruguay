@@ -136,7 +136,11 @@ async function closedCells(model: Model<any>, match: Match, now: number): Promis
 }
 
 /** La mitad de lo vendido que cumple los filtros, con fecha del portal, tardó esto o menos. */
-async function closedPace(model: Model<any>, match: Match, now: number): Promise<ClosedPace | null> {
+async function closedPace(
+  model: Model<any>,
+  match: Match,
+  now: number
+): Promise<ClosedPace | null> {
   const rows = (await model
     .find({
       $and: [

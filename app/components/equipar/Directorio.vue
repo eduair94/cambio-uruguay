@@ -121,9 +121,7 @@
         <EmptyResults
           v-if="!error && data && !data.items.length"
           :art="vertical === 'movilidad' ? 'busqueda' : 'casa'"
-          :title="
-            filterCount ? 'Ningún aviso con estos filtros' : 'No hay avisos publicados ahora'
-          "
+          :title="filterCount ? 'Ningún aviso con estos filtros' : 'No hay avisos publicados ahora'"
           :suggestions="relaxSuggestions"
           :clearable="filterCount > 1"
           noun="aviso"
@@ -310,8 +308,7 @@ const closed = useClosed()
 const sort = useClosedSort({
   items: () => sortItems.value,
   value: () => props.query.orden,
-  pick: value =>
-    emit('update', { ...props.query, orden: value as EquiparProductosSort, page: 1 }),
+  pick: value => emit('update', { ...props.query, orden: value as EquiparProductosSort, page: 1 }),
 })
 const filterCount = computed(() => props.chips.length + (closed?.chips.value.length ?? 0))
 const apiPath = `/api/${props.vertical}/productos${closed ? '/vendidos' : ''}`

@@ -27,9 +27,7 @@ const props = defineProps<{ closed?: ClosedInfo | null }>()
 const mode = useClosed()
 const { locale } = useI18n()
 const day = computed(() => (props.closed ? closedDay(props.closed.since, locale.value) : ''))
-const took = computed(() =>
-  props.closed && mode ? closedTookLabel(props.closed, mode.rubro) : ''
-)
+const took = computed(() => (props.closed && mode ? closedTookLabel(props.closed, mode.rubro) : ''))
 </script>
 
 <style scoped>

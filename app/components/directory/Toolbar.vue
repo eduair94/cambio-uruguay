@@ -16,8 +16,7 @@
       data-testid="car-filters-trigger"
       @click="emit('open')"
     >
-      {{ filtersLabel
-      }}<span v-if="active" class="car-toolbar__count">({{ active }})</span>
+      {{ filtersLabel }}<span v-if="active" class="car-toolbar__count">({{ active }})</span>
     </VBtn>
     <!-- La IA a la vista en la barra pegajosa; la tarjeta va después del primer aviso. -->
     <AssistantCta
