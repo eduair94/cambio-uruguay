@@ -239,15 +239,18 @@ for (const theme of ['light', 'dark'] as const) {
     const head = page.locator('.car-page__heading')
     const share = page.locator('.listing-topbar').getByRole('button', { name: 'Compartir' })
     await expect(share).toBeVisible()
-    // It shares the breadcrumbs' line (components/listing/Topbar.vue), at the right edge and right
-    // above the title.
+    // It shares the breadcrumbs' line (components/listing/Topbar.vue), at the right edge
+    // and above the photos and the title.
     const [button, title] = await Promise.all([
       share.boundingBox(),
       head.locator('h1').boundingBox(),
     ])
     expect(button!.x + button!.width).toBeGreaterThanOrEqual(title!.x + title!.width - 1)
     expect(button!.y + button!.height).toBeLessThanOrEqual(title!.y)
-    expect(title!.y - button!.y).toBeLessThan(120)
+    const crumbs = (await page.locator('.listing-topbar__lead').boundingBox())!
+    expect(button!.x).toBeGreaterThanOrEqual(crumbs.x + crumbs.width)
+    const middle = button!.y + button!.height / 2
+    expect(Math.abs(middle - (crumbs.y + crumbs.height / 2))).toBeLessThanOrEqual(2)
     await head.scrollIntoViewIfNeeded()
     if (SHOTS)
       await page.screenshot({
