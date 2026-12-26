@@ -9,15 +9,15 @@ import { askEach } from "./askEach";
 import { findPlace, type PlacesGateway } from "./places";
 import { fold } from "./text";
 import type { GoogleFacts, PublishedEntry, ResidencialEntry, ResidencialProfile, SiteSurvey } from "./types";
-import { socialProfile } from "./website";
+import { isTheirs, socialProfile } from "./website";
 
 export const GEOCODER = "el geocodificador";
 const GOOGLE_DAYS = 30;
 /** Quien no estaba en Google rara vez aparece: volver a buscarlo todas las semanas es pagar por lo mismo. */
 const SEARCH_DAYS = 180;
 const SITE_DAYS = 30;
-/** Pedidos seguidos sin respuesta con los que se deja de insistir en esta corrida. */
-const GOOGLE_OUTAGE = 8;
+/** Lo que una lectura a medias o vacía tarda en reemplazar a la buena que había. */
+const BELIEVE_DAYS = 120;
 
 /**
  * Las 757 fichas de la primera corrida se buscaron en Google el 26/12/2026 y los cruces dudosos se miraron a
@@ -50,13 +50,24 @@ export function ownSite(website: string | null | undefined): string | null {
     return null;
   }
 }
+/** La lectura que queda. «Sitio en mantenimiento» también contesta bien, y no dice que la casa dejó de tener médico. */
+function bestSurvey(read: SiteSurvey | null, before: SiteSurvey | null, today: string): SiteSurvey | null {
+  if (!read || !before) return read ?? before;
+  const says = (site: SiteSurvey): number => site.photos.length + site.services.length + (site.instagram ? 1 : 0) + (site.facebook ? 1 : 0);
+  const doubtful = (read.partial || !says(read)) && !isTheirs(read.url);
+  return doubtful && says(before) > says(read) && daysSince(before.readAt, today) < BELIEVE_DAYS ? before : read;
+}
+/** La lectura de ese mismo sitio, aunque Google ahora lo escriba con https o sin www. */
+function surveyOf(website: string, site: SiteSurvey | null): SiteSurvey | null {
+  const bare = (url: string): string => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  return site && bare(site.url) === bare(website) ? { ...site, url: website } : null;
+}
 const websiteOf = (profile: ResidencialProfile): string | null => ownSite(REVIEWED.sites[profile.homeId] ?? profile.google?.website);
 
 export interface ProfileSources {
   google: PlacesGateway;
+  /** null si la dirección no se encuentra; un error si el servicio no contestó. */
   locate: (entry: ResidencialEntry) => Promise<{ lat: number; lng: number } | null>;
-  /** ¿Anda el servicio que ubica direcciones? `locate` devuelve null tanto si no encuentra como si está caído. */
-  locateWorks: () => Promise<boolean>;
   survey: (website: string) => Promise<SiteSurvey | null>;
   save: (profile: ResidencialProfile) => Promise<void>;
 }
@@ -86,24 +97,14 @@ export async function refreshProfiles(
     if (known(entry)) return daysSince(googleDay, today) >= GOOGLE_DAYS;
     return daysSince(googleDay ?? (entry.id in REVIEWED.places ? REVIEWED.day : null), today) >= SEARCH_DAYS;
   });
-  let failures = 0;
-  const queue = dueInGoogle.slice(0, limits.google);
-  const lane = async (): Promise<void> => {
-    while (queue.length && failures < GOOGLE_OUTAGE) {
-      const entry = queue.shift()!;
-      const placeId = known(entry);
-      try {
-        const google: GoogleFacts | null = (placeId && (await sources.google.details(placeId))) || (await findPlace(entry, sources.google));
-        failures = 0;
-        done.google++;
-        await keep({ ...of(entry), google, googleDay: today });
-      } catch (error) {
-        failures++;
-        console.warn(`[residenciales] Google no contestó por ${entry.id}: ${error instanceof Error ? error.message : error}`);
-      }
-    }
+  const askGoogle = async (entry: ResidencialEntry): Promise<GoogleFacts | null> => {
+    const placeId = known(entry);
+    return (placeId && (await sources.google.details(placeId))) || (await findPlace(entry, sources.google));
   };
-  await Promise.all(Array.from({ length: 5 }, lane));
+  const googleWorks = await askEach(dueInGoogle.slice(0, limits.google), askGoogle, async (entry, google) => {
+    done.google++;
+    await keep({ ...of(entry), google, googleDay: today });
+  });
 
   const unplaced = entries.filter(entry => {
     const { google, point, pointDay } = of(entry);
@@ -114,7 +115,7 @@ export async function refreshProfiles(
     const point = found && insideDepartment(found.lat, found.lng, entry.department) ? found : null;
     if (point) done.points++;
     await keep({ ...of(entry), point, pointDay: today });
-  }, sources.locateWorks);
+  });
 
   // Las casas de una cadena comparten sitio: se lee una vez.
   const byWebsite = new Map<string, ResidencialEntry[]>();
@@ -130,13 +131,12 @@ export async function refreshProfiles(
       const site = await sources.survey(website).catch(() => null);
       if (site) done.sites++;
       for (const home of homes) {
-        const before = of(home).site;
-        await keep({ ...of(home), site: site ?? (before?.url === website ? before : null), siteDay: today });
+        await keep({ ...of(home), site: bestSurvey(site, surveyOf(website, of(home).site), today), siteDay: today });
       }
     }
   };
   await Promise.all(Array.from({ length: 5 }, reader));
-  const down = [...(failures >= GOOGLE_OUTAGE ? ["Google Maps"] : []), ...(located ? [] : [GEOCODER])];
+  const down = [...(googleWorks ? [] : ["Google Maps"]), ...(located ? [] : [GEOCODER])];
   return { profiles, done, down };
 }
 
@@ -151,12 +151,14 @@ function newSlug(entry: ResidencialEntry, taken: ReadonlySet<string>): string {
   return [base, street].find(slug => !taken.has(slug)) ?? `${base}-${entry.id.slice(0, 6)}`;
 }
 
-/** Las entradas de las listas con lo averiguado de cada una. `published` conserva las direcciones ya dadas. */
+/**
+ * Las entradas de las listas con lo averiguado de cada una. `published` conserva las direcciones ya dadas; la de
+ * una ficha que ya no está no se le da a otra, que recibiría a quien buscaba a la primera.
+ */
 export function publishEntries(
   entries: readonly ResidencialEntry[], profiles: ReadonlyMap<string, ResidencialProfile>, published: ReadonlyArray<{ id: string; slug?: string }>
 ): PublishedEntry[] {
-  const current = new Set(entries.map(entry => entry.id));
-  const slugs = new Map(published.filter(entry => entry.slug && current.has(entry.id)).map(entry => [entry.id, entry.slug!]));
+  const slugs = new Map(published.filter(entry => entry.slug).map(entry => [entry.id, entry.slug!]));
   const taken = new Set(slugs.values());
   const places = new Set<string>();
 
@@ -167,7 +169,8 @@ export function publishEntries(
     // Una ficha de Google es de un solo residencial: si dos filas la reclaman, queda en la primera.
     const google = profile.google && !places.has(profile.google.placeId) ? profile.google : null;
     if (google) places.add(google.placeId);
-    const website = websiteOf(profile);
+    const website = websiteOf({ ...profile, google });
+    const own = website && !isTheirs(website);
     const site = profile.site?.url === website ? profile.site : null;
     const point = google ?? profile.point;
     return {
@@ -177,17 +180,19 @@ export function publishEntries(
       lng: point?.lng ?? null,
       google: google && { placeId: google.placeId, rating: google.rating, count: google.count, closed: google.closed, day: profile.googleDay! },
       website,
-      instagram: socialProfile("instagram", google?.website) ?? site?.instagram ?? null,
-      facebook: socialProfile("facebook", google?.website) ?? site?.facebook ?? null,
+      instagram: socialProfile("instagram", google?.website) ?? (own ? site?.instagram : null) ?? null,
+      facebook: socialProfile("facebook", google?.website) ?? (own ? site?.facebook : null) ?? null,
       photos: site ? REVIEWED.photos.filter(photo => site.photos.includes(photo)) : [],
-      services: site?.services.map(service => service.key) ?? [],
+      services: own ? (site?.services.map(service => service.key) ?? []) : [],
     };
   });
 }
 
 /** Sin poder leer los perfiles, lo ya publicado de cada una con lo que hoy dicen las listas. */
-export function republishEntries(entries: readonly ResidencialEntry[], published: readonly PublishedEntry[]): PublishedEntry[] {
+export function republishEntries(
+  entries: readonly ResidencialEntry[], published: readonly PublishedEntry[], retired: ReadonlyArray<{ id: string; slug: string }> = []
+): PublishedEntry[] {
   const before = new Map(published.map(entry => [entry.id, entry]));
   const listed = new Map(entries.map(entry => [entry.id, entry]));
-  return publishEntries(entries, new Map(), published).map(entry => ({ ...entry, ...before.get(entry.id), ...listed.get(entry.id)!, slug: entry.slug }));
+  return publishEntries(entries, new Map(), [...published, ...retired]).map(entry => ({ ...entry, ...before.get(entry.id), ...listed.get(entry.id)!, slug: entry.slug }));
 }

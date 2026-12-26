@@ -1,5 +1,5 @@
-// El buscador del mapa del trayecto (asesor de bicicletas y monopatines), sobre Photon /
-// OpenStreetMap y, para las esquinas, Google. `?q=ejido 1234` busca; `?punto=lat,lng` nombra el punto que alguien tocó.
+// El buscador de direcciones de los mapas (el trayecto del asesor de bicicletas y monopatines, y el
+// directorio de residenciales), sobre Photon / OpenStreetMap y, para las esquinas, Google. `?q=ejido 1234` busca; `?punto=lat,lng` nombra el punto que alguien tocó.
 import { createIpRateLimit } from '../../utils/ipRateLimit'
 import { TrayectoError, trayectoService } from '../../utils/trayecto'
 import {

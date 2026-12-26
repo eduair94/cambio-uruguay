@@ -577,6 +577,17 @@ export interface ResidencialServiceQuote {
   key: string
   quote: string
 }
+/** Para mostrarlos: una frase que nombra dos servicios sale una vez, con los dos. */
+export function residencialServiceQuotes(
+  services: readonly ResidencialServiceQuote[]
+): { quote: string; labels: string[] }[] {
+  const byQuote = new Map<string, string[]>()
+  for (const { key, quote } of services) {
+    const label = RESIDENCIAL_SERVICES[key]
+    if (label) byQuote.set(quote, [...(byQuote.get(quote) ?? []), label])
+  }
+  return [...byQuote].map(([quote, labels]) => ({ quote, labels }))
+}
 export interface ResidencialFicha {
   entry: ResidencialEntry
   /** Lo leído de su sitio web; null si no tiene o no se pudo leer. */

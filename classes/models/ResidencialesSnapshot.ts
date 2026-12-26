@@ -12,6 +12,7 @@ const ResidencialesSnapshotSchema = new Schema(
     editions: { type: Schema.Types.Mixed, required: true },
     entries: { type: [Schema.Types.Mixed], default: [] },
     barrios: { type: [Schema.Types.Mixed], default: [] },
+    retired: { type: [Schema.Types.Mixed], default: [] },
   },
   { timestamps: true }
 );

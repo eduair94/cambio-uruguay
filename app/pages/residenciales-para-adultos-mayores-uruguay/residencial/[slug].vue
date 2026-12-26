@@ -104,6 +104,10 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
                   <a href="#opiniones"><ResidencialesGoogleRating :google="rated" /></a>
                 </td>
               </tr>
+              <tr>
+                <th scope="row">Precio</th>
+                <td><a href="#precio">Hay que pedirlo: ver cuánto suele costar</a></td>
+              </tr>
             </tbody>
           </VTable>
 
@@ -181,14 +185,29 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
             </ul>
           </div>
           <dl class="rs-home__services">
-            <div v-for="service in services" :key="service.key">
-              <dt>
+            <div v-for="service in services" :key="service.quote">
+              <dt v-for="label in service.labels" :key="label">
                 <VIcon size="18" color="primary" aria-hidden="true">mdi-check</VIcon>
-                {{ service.label }}
+                {{ label }}
               </dt>
               <dd class="text-medium-emphasis">«{{ service.quote }}»</dd>
             </div>
           </dl>
+        </PageSection>
+
+        <PageSection
+          id="precio"
+          title="Cuánto puede costar"
+          intro="No sabemos cuánto cobra este residencial. Lo que sigue es lo que suele pedirse, para tener una idea antes de llamar."
+        >
+          <ResidencialesPriceReference />
+          <p>
+            Preguntá cuánto sale la habitación compartida y la individual, qué queda afuera y cada
+            cuánto ajusta.
+            <NuxtLink :to="localePath(`${RESIDENCIALES_PATH}#precio`)"
+              >De dónde salen estos precios</NuxtLink
+            >.
+          </p>
         </PageSection>
 
         <PageSection v-if="entry.google" id="opiniones" title="Opiniones en Google Maps">
@@ -235,7 +254,6 @@ import { telHref } from '~/utils/branches'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import { formatIsoDay } from '~/utils/format'
 import {
-  RESIDENCIAL_SERVICES,
   RESIDENCIALES_PATH,
   type ResidencialFicha,
   residencialBusinessNode,
@@ -249,6 +267,7 @@ import {
   residencialPhone,
   residencialPlace,
   residencialRated,
+  residencialServiceQuotes,
   residencialStatusLabel,
   residencialTitle,
 } from '~/utils/residenciales'
@@ -283,12 +302,7 @@ const networks = computed(() =>
     { name: 'Facebook', url: entry.value?.facebook },
   ].flatMap(({ name, url }) => (url ? [{ name, url }] : []))
 )
-const services = computed(() =>
-  (data.value?.site?.services ?? []).flatMap(({ key, quote }) => {
-    const label = RESIDENCIAL_SERVICES[key]
-    return label ? [{ key, label, quote }] : []
-  })
-)
+const services = computed(() => residencialServiceQuotes(data.value?.site?.services ?? []))
 const breadcrumbs = computed(() => [
   { title: 'Inicio', to: localePath('/') },
   { title: DIRECTORIOS_HUB.label, to: localePath(DIRECTORIOS_HUB.path) },

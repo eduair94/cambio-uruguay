@@ -34,10 +34,12 @@ import {
   residencialesNormalizeQuery,
   residencialesQueryParams,
   residencialesQueryWithout,
+  residencialServiceQuotes,
 } from '../../utils/residenciales'
 import {
   RESIDENCIALES_CHECKS,
   RESIDENCIALES_FAQ,
+  RESIDENCIALES_PRICE_ADS,
   RESIDENCIALES_SOURCES,
 } from '../../utils/residencialesContent'
 import { normalizeSharePath } from '../../utils/sharedLinks'
@@ -229,6 +231,17 @@ describe('cómo se escribe cada dato', () => {
 
   it('cada exigencia nombra su artículo y cada fuente es un enlace seguro', () => {
     for (const check of RESIDENCIALES_CHECKS) expect(check.article).toMatch(/^arts?\. \d/)
+    // Los avisos de docs/app/RESIDENCIALES.md, «Los precios», en miles de pesos.
+    const ads = [
+      19, 24.5, 25, 25, 25, 28, 28, 30, 30, 32, 32, 35, 35, 35, 35, 38, 38, 39, 40, 45, 65,
+    ].map(price => price * 1000)
+    expect(RESIDENCIALES_PRICE_ADS).toMatchObject({
+      count: ads.length,
+      min: ads[0],
+      low: ads[5],
+      high: ads[15],
+      max: ads[20],
+    })
     for (const source of RESIDENCIALES_SOURCES) expect(source.url).toMatch(/^https:\/\//)
     expect(new Set(RESIDENCIALES_FAQ.map(item => item.id)).size).toBe(RESIDENCIALES_FAQ.length)
   })
@@ -371,6 +384,21 @@ describe('lo averiguado de cada casa', () => {
     expect(said.map(item => item.says)).toEqual([
       'No figura con este nombre y dirección. La última que lo nombró es la de enero de 2026',
       'Está',
+    ])
+  })
+
+  it('una frase que nombra dos servicios sale una sola vez, con los dos', () => {
+    const quote = 'Enfermeros las 24 horas'
+    expect(
+      residencialServiceQuotes([
+        { key: 'enfermeria', quote },
+        { key: 'jardin', quote: 'Espacios verdes' },
+        { key: 'cuidado-24-horas', quote },
+        { key: 'uno-que-ya-no-existe', quote },
+      ])
+    ).toEqual([
+      { quote, labels: ['Enfermería', 'Atención las 24 horas'] },
+      { quote: 'Espacios verdes', labels: ['Jardín o espacio al aire libre'] },
     ])
   })
 

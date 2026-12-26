@@ -68,6 +68,8 @@ export interface SiteSurvey {
   services: SiteService[];
   instagram: string | null;
   facebook: string | null;
+  /** Alguna página o alguna foto no contestó: lo que falta no quiere decir que ya no esté. */
+  partial?: boolean;
 }
 
 /** Lo que se guarda de la ficha de Google Maps. Las opiniones y las fotos no: se piden en vivo. */
@@ -137,4 +139,6 @@ export interface ResidencialesSnapshot {
   entries: PublishedEntry[];
   /** Direcciones de Montevideo ya preguntadas al geocodificador y el barrio que dieron. No sale en la API. */
   barrios: BarrioLookup[];
+  /** Las direcciones de página de las fichas que ya no están: no se le dan a otra. No sale en la API. */
+  retired?: Array<{ id: string; slug: string }>;
 }

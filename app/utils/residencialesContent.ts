@@ -10,6 +10,23 @@ export const RESIDENCIALES_DECRETO = 'https://www.impo.com.uy/bases/decretos/356
 export const RESIDENCIALES_CUPO_CAMA = 'https://www.bps.gub.uy/10668/cupo-cama.html'
 export const RESIDENCIALES_PRECIOS =
   'https://www.redresidenciales.uy/1045/cual-es-el-precio-mensual-de-residenciales-en-montevideo/'
+export const RESIDENCIALES_AVISOS =
+  'https://listado.mercadolibre.com.uy/residencial-de-adultos-mayores'
+
+/**
+ * Lo que piden por mes los avisos de Mercado Libre y Facebook Marketplace que ofrecen un lugar y ponen un
+ * precio creíble, leídos a mano: el más bajo, entre cuáles queda la mitad del medio y el más alto.
+ */
+export const RESIDENCIALES_PRICE_ADS = {
+  day: '2026-12-26',
+  count: 21,
+  min: 19_000,
+  low: 28_000,
+  high: 38_000,
+  max: 65_000,
+}
+/** Lo más común en Montevideo según la Red de Residenciales, y desde dónde arranca una compartida. */
+export const RESIDENCIALES_PRICE_GUIDE = { from: 60_000, low: 65_000, high: 150_000, doubt: 50_000 }
 
 /** Las tres etapas del trámite (art. 7). */
 export const RESIDENCIALES_STAGES = [
@@ -195,5 +212,10 @@ export const RESIDENCIALES_SOURCES: PageSource[] = [
     label: 'Precio mensual de los residenciales en Montevideo, agosto de 2026',
     url: RESIDENCIALES_PRECIOS,
     publisher: 'Red de Residenciales',
+  },
+  {
+    label: 'Avisos de residenciales, con el precio que puso cada uno',
+    url: RESIDENCIALES_AVISOS,
+    publisher: 'Mercado Libre',
   },
 ]

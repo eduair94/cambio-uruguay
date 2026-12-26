@@ -217,6 +217,7 @@ for (const theme of ['light', 'dark'] as const) {
         'href',
         'tel:+59826047480'
       )
+      await expect(page.locator('#precio .stat-tile')).toHaveCount(2)
       await expectNoSideScroll(page)
       await shot(page, `arriba-${width}-${theme}`)
       await shot(page, `completa-${width}-${theme}`, true)
@@ -279,6 +280,8 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.locator('#servicios')).toContainText('«Amplio jardín con parrillero.»')
       await expect(page.locator('#servicios')).toContainText('red con más de una casa')
       await expect(page.locator('#cerca').getByTestId('residencial-card').first()).toBeVisible()
+      await expect(page.locator('#precio')).toContainText('No sabemos cuánto cobra')
+      await expect(page.locator('#precio .stat-tile')).toHaveCount(2)
       await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute('content', /noindex/)
       await page.getByTestId('residencial-google-load').click()
       await expect(page.getByTestId('residencial-google-live')).toContainText('Persona de Prueba')
@@ -325,6 +328,23 @@ for (const theme of ['light', 'dark'] as const) {
       )
       await expect(page.locator('.map-frame .leaflet-marker-icon').first()).toBeVisible()
       await expectNoSideScroll(page)
+      // With the whole country in the frame, the button hides no home (it used to sit on Montevideo).
+      const hidden = () =>
+        page.evaluate(() => {
+          const button = document
+            .querySelector('[data-testid="residenciales-map-near"]')!
+            .getBoundingClientRect()
+          return [...document.querySelectorAll('.map-frame .leaflet-marker-icon')].filter(pin => {
+            const box = pin.getBoundingClientRect()
+            return (
+              box.left < button.right &&
+              box.right > button.left &&
+              box.top < button.bottom &&
+              box.bottom > button.top
+            )
+          }).length
+        })
+      await expect.poll(hidden).toBe(0)
       await shot(page, `mapa-${width}-${theme}`)
       // The groups split as the camera gets closer.
       const pin = page.locator('.map-frame .leaflet-marker-icon:not(.marker-cluster)').first()
@@ -385,4 +405,29 @@ test('«Cerca de mí» sorts by distance', async ({ page, context }) => {
   await expect(nearest.getByTestId('residencial-card').first()).toContainText('Solymar')
   await expectNoSideScroll(page)
   await shot(page, 'mapa-cerca-360-light', true)
+})
+
+test('an address sorts by distance, and leaves with its point', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.route(
+    url => url.pathname === '/api/movilidad/lugares',
+    route =>
+      route.fulfill({
+        json: {
+          items: [{ id: 'N1', label: 'Avenida de Prueba 123, Solymar', lat: -34.82, lng: -55.95 }],
+        },
+      })
+  )
+  await open(page, `${RESIDENCIALES_PATH}?vista=mapa`)
+  const field = page.getByTestId('residenciales-map-place').getByRole('combobox')
+  await field.fill('avenida de prueba')
+  await page.getByRole('option', { name: /Avenida de Prueba 123/ }).click()
+  const nearest = page.locator('.rs-map__nearest')
+  await expect(nearest.getByTestId('residencial-card')).toHaveCount(6)
+  await expect(nearest.getByTestId('residencial-card').first()).toContainText('Solymar')
+  await expectNoSideScroll(page)
+  await shot(page, 'mapa-direccion-360-light', true)
+  await page.getByTestId('residenciales-map-near').click()
+  await expect(nearest).toHaveCount(0)
+  await expect(field).toHaveValue('')
 })
