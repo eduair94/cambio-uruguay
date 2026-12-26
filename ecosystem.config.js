@@ -591,6 +591,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Terrenos, chacras y campos en venta de InfoCasas y Casasweb (docs/app/TERRENOS.md): una lectura entera
+      // por día (la primera corrida con más de 20 h desde la anterior) y cuatro sólo de lo más nuevo, y
+      // en todas se vuelve a comparar cada aviso con los de su zona. A los :32, después de la diaria de
+      // viviendas (06:21) que lee el mismo portal y lejos de la horaria de alquileres (:47).
+      name: "currency-terrenos",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_terrenos.js",
+      cron_restart: "32 0,8,12,16,20 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Summer prices of InfoCasas temporary rentals (Enero, quincenas, Réveillon, Febrero) for the
       // yield estimate of /venta-viviendas-uruguay (docs/app/PROPERTY_YIELD.md). Weekly: a summer's
       // prices are set once. Tuesday 00:37 UTC, ~150 min at ~8 s a page, so it ends long before the
