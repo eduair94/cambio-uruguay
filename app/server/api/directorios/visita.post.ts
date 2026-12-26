@@ -10,6 +10,7 @@ import {
   isProgram,
   VISIT_KINDS,
   visitItem,
+  visitorNetwork,
   type VisitKind,
 } from '../../utils/directoryVisits'
 import { createIpRateLimit } from '../../utils/ipRateLimit'
@@ -35,13 +36,16 @@ export default defineEventHandler(async event => {
   const userAgent = getRequestHeader(event, 'user-agent') || ''
   // Sólo Uruguay, que es de quien habla el ranking: afuera, casi todo es tráfico automatizado.
   if (getRequestHeader(event, 'cf-ipcountry') !== 'UY' || isProgram(userAgent)) return null
-  const ip = getRequestHeader(event, 'cf-connecting-ip')?.trim()
-  if (!ip || !withinLimit(ip, Date.now())) return null
+  const network = visitorNetwork(
+    getRequestHeader(event, 'x-real-ip'),
+    getRequestHeader(event, 'cf-connecting-ip')
+  )
+  if (!network || !withinLimit(network, Date.now())) return null
   try {
     await connectDb()
     await countVisit(
       String(useRuntimeConfig().apiAdminToken || ''),
-      { directory, item, kind, ip, userAgent },
+      { directory, item, kind, network, userAgent },
       new Date()
     )
   } catch (error) {

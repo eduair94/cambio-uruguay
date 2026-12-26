@@ -155,6 +155,7 @@ FIRST VIEWPORT: migas, foto, H1, "nuevo desde" con vendedores, la franja de fich
     <DirectoryInterest
       directory="monopatines"
       :item="`modelo:${model.slug}`"
+      :links="model.offers.map(offer => offer.url)"
       section
       class="modelo-section"
     />

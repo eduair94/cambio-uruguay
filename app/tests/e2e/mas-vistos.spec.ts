@@ -81,6 +81,7 @@ const RANKING: MostViewedResponse = {
 const HUB: MostViewedHubResponse = {
   status: 'ok',
   generatedAt: RANKING.generatedAt,
+  ownSince: RANKING.ownSince,
   items: MOST_VIEWED_PAGES.slice(0, 15).map((page, index) => ({
     key: page.key,
     visits: 4_200 - index * 270,

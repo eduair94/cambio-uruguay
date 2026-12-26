@@ -23,6 +23,11 @@ export async function readDays(from: string): Promise<ViewDay[]> {
     .toArray()) as unknown as ViewDay[];
 }
 
+/** The oldest ranking compares two windows of 90 days: nothing reads a day before that. */
+export async function pruneDays(before: string): Promise<void> {
+  await appConnection().db!.collection(DAYS_COLLECTION).deleteMany({ day: { $lt: before } });
+}
+
 /** Sets and never adds: reading the same report again cannot count anyone twice. */
 export async function writeSeed(days: readonly ViewDay[]): Promise<void> {
   const collection = appConnection().db!.collection(DAYS_COLLECTION);

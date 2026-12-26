@@ -25,7 +25,11 @@ alcanzaba con Google Analytics.
   servidor al dibujar: las páginas se sirven desde la caché de Cloudflare.
 - **Sólo Uruguay** (`cf-ipcountry`), y se descartan los programas: el navegador automatizado o marcado
   como interno no la manda, una pestaña con la firma del tráfico automatizado espera su primer gesto, y
-  el servidor mira el agente de usuario, el origen y un tope de 60 por minuto y por IP.
+  el servidor mira el agente de usuario, el origen y un tope de 60 por minuto y por conexión (la IPv4, o el /64 de una IPv6).
+- **La dirección tiene que ser la verdadera.** nginx pone en `X-Real-IP` la de `CF-Connecting-IP` sólo si el
+  pedido se lo entrega Cloudflare; si no coinciden (alguien le pega directo al servidor con una inventada),
+  no se cuenta. Lo que queda abierto es el país: quien entra directo puede decir que es de Uruguay, pero con
+  su dirección real, o sea hasta tres visitas por aviso y por día.
 - **No se guarda quién miró qué.** Para no contar dos veces, `directoryviewseen` tiene una huella (HMAC de
   la IP, el navegador, el día y el elemento, con clave del servidor) que se borra sola a los dos días. La
   huella lleva el elemento adentro, así que dos de la misma persona no se pueden juntar.

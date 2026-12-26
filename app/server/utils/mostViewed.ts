@@ -2,6 +2,7 @@
 // el bloque «Interés» de cada ficha. docs/app/MAS_VISTOS.md.
 import { DirectoryViewDayModel, DirectoryViewSnapshotModel } from '../models/DirectoryViews'
 import { daysBack, visitDay, visitDocId } from './directoryVisits'
+import { loadOptOuts } from './emprendimientos'
 import { segmentsOf } from './mostViewedSegments'
 import {
   DEFAULT_VIEW_PERIOD,
@@ -34,49 +35,63 @@ const rowOf = (key: MostViewedKey, row: StoredRow): MostViewedRow => ({
   path: mostViewedPage(key).itemPath(row.id),
 })
 
+/** Un emprendimiento que pidió la baja sale en el momento, sin esperar al job. */
+const removed = async (key: MostViewedKey): Promise<ReadonlySet<string>> =>
+  key === 'emprendimientos' ? loadOptOuts() : new Set()
+
 export async function readMostViewed(key: MostViewedKey): Promise<MostViewedResponse | null> {
   const stored = (await DirectoryViewSnapshotModel.findOne({ key }, { _id: 0, scale: 0 })
     .maxTimeMS(MAX_MS)
     .lean()) as StoredSnapshot | null
   if (!stored) return null
   const { generatedAt, since, ownSince, daily, periods, rows } = stored
+  const out = await removed(key)
   return {
     status: 'ok',
     generatedAt,
     since,
     ownSince,
     daily,
-    periods: periods.map(period => ({ ...period, segments: segmentsOf(key, period.segments) })),
-    rows: rows.map(row => rowOf(key, row)),
+    periods: periods.map(period => ({
+      ...period,
+      top: period.top.filter(top => !out.has(top.id)),
+      segments: segmentsOf(key, period.segments),
+    })),
+    rows: rows.filter(row => !out.has(row.id)).map(row => rowOf(key, row)),
   }
 }
 
 /** El índice: las visitas de 30 días de cada directorio y lo primero de cada uno. */
 export async function readMostViewedHub(
   each: number
-): Promise<{ generatedAt: string; items: MostViewedHubItem[] } | null> {
+): Promise<{ generatedAt: string; ownSince: string | null; items: MostViewedHubItem[] } | null> {
   const stored = (await DirectoryViewSnapshotModel.find(
     { key: { $in: MOST_VIEWED_PAGES.map(page => page.key) } },
-    { _id: 0, directory: 1, generatedAt: 1, periods: 1, rows: 1 }
+    { _id: 0, directory: 1, generatedAt: 1, ownSince: 1, periods: 1, rows: 1 }
   )
     .maxTimeMS(MAX_MS)
     .lean()) as unknown as StoredSnapshot[]
   if (!stored.length) return null
+  const out = await removed('emprendimientos')
   const items = stored.map((snapshot): MostViewedHubItem => {
+    const hidden = snapshot.directory === 'emprendimientos' ? out : null
     const month = snapshot.periods.find(period => period.days === DEFAULT_VIEW_PERIOD)
     const rows = new Map(snapshot.rows.map(row => [row.id, row]))
     return {
       key: snapshot.directory,
       visits: month?.visits ?? 0,
       items: month?.items ?? 0,
-      top: (month?.top ?? []).slice(0, each).flatMap((top: MostViewedTop) => {
-        const row = rows.get(top.id)
-        return row ? [{ ...rowOf(snapshot.directory, row), visits: top.visits }] : []
-      }),
+      top: (month?.top ?? [])
+        .filter(top => !hidden?.has(top.id))
+        .slice(0, each)
+        .flatMap((top: MostViewedTop) => {
+          const row = rows.get(top.id)
+          return row ? [{ ...rowOf(snapshot.directory, row), visits: top.visits }] : []
+        }),
     }
   })
   const generatedAt = stored.map(snapshot => snapshot.generatedAt ?? '').sort()[0]!
-  return { generatedAt, items }
+  return { generatedAt, ownSince: stored[0]!.ownSince, items }
 }
 
 type Scale = Array<[number, number]>

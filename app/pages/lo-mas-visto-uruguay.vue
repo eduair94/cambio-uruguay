@@ -56,7 +56,7 @@
     </div>
 
     <PageSection id="como-se-cuenta" class="cu-gap-above" title="Cómo se cuenta">
-      <MostViewedMethod :own-since="null" />
+      <MostViewedMethod :own-since="data?.ownSince ?? null" />
     </PageSection>
   </VContainer>
 </template>

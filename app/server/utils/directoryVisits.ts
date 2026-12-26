@@ -3,30 +3,36 @@
 import { createHmac, randomBytes } from 'node:crypto'
 import mongoose from 'mongoose'
 import { DirectoryViewDayModel, DirectoryViewSeenModel } from '../models/DirectoryViews'
-import type { MostViewedKey } from '../../utils/mostViewed'
+import { MODEL_PREFIX, type MostViewedKey } from '../../utils/mostViewed'
+import { clientNetwork } from './clientNetwork'
 import { derivedToken } from './derivedToken'
 
 export const VISIT_KINDS = ['visita', 'salida'] as const
 export type VisitKind = (typeof VISIT_KINDS)[number]
 
+type Lookup = readonly [collection: string, filter: (id: string) => Record<string, unknown>]
+/** Los avisos y los modelos de monopatines o de bicicletas: comparten colecciones. */
+const mobility = (category: string, stored: unknown): readonly Lookup[] => [
+  ['movilidadlistings', id => ({ listingId: id, category })],
+  [
+    'movilidadmodels',
+    id => ({
+      slug: id.startsWith(MODEL_PREFIX) ? id.slice(MODEL_PREFIX.length) : { $in: [] },
+      category: stored,
+    }),
+  ],
+]
 /** Dónde vive cada elemento, para no contar uno que no existe. */
-const CATALOGS: Readonly<
-  Record<MostViewedKey, ReadonlyArray<readonly [string, (id: string) => Record<string, unknown>]>>
-> = {
+const CATALOGS: Readonly<Record<MostViewedKey, readonly Lookup[]>> = {
   autos: [['carcatalog', id => ({ key: id })]],
   motos: [['motocatalog', id => ({ key: id })]],
   alquileres: [['rentallistings', id => ({ key: id })]],
   viviendas: [['propertysalecatalog', id => ({ key: id })]],
   computadoras: [['computercatalog', id => ({ slug: id })]],
   equipar: [['equiparlistings', id => ({ listingId: id })]],
-  monopatines: [
-    ['movilidadlistings', id => ({ listingId: id })],
-    ['movilidadmodels', id => ({ slug: id.replace(/^modelo:/, '') })],
-  ],
-  bicicletas: [
-    ['movilidadlistings', id => ({ listingId: id })],
-    ['movilidadmodels', id => ({ slug: id.replace(/^modelo:/, '') })],
-  ],
+  // Un modelo sin categoría es de monopatín (docs/app/MOVILIDAD.md).
+  monopatines: mobility('monopatin-electrico', { $in: ['monopatin-electrico', null] }),
+  bicicletas: mobility('bicicleta-electrica', 'bicicleta-electrica'),
   cortadoras: [['cortacespedlistings', id => ({ listingId: id })]],
   repuestos: [['carpartlistings', id => ({ listingId: id })]],
   celulares: [['phonemodels', id => ({ slug: id })]],
@@ -62,9 +68,20 @@ export const visitItem = (value: unknown): string | null =>
 export const isProgram = (userAgent: string): boolean =>
   !userAgent || /bot|crawl|spider|slurp|headless|python|curl|wget|audit|lighthouse/i.test(userAgent)
 
+/**
+ * La red de quien mira, o null si el pedido no pasó por Cloudflare con la dirección que dice. nginx deja
+ * en `X-Real-IP` la de `CF-Connecting-IP` sólo cuando se lo entrega Cloudflare; a quien le pega directo
+ * al servidor le pone la suya, y una inventada no coincide. PURA.
+ */
+export function visitorNetwork(realIp: string | undefined, cloudflareIp: string | undefined) {
+  if (!realIp || !cloudflareIp) return null
+  const network = clientNetwork(cloudflareIp.trim())
+  return network && network === clientNetwork(realIp.trim()) ? network : null
+}
+
 /** Sin la clave del servidor (desarrollo) vale una al azar: las huellas no salen del proceso. */
 const fallbackKey = randomBytes(32).toString('hex')
-/** Detrás de una misma IP puede haber una familia o una oficina: hasta tres navegadores distintos. */
+/** Detrás de una misma conexión puede haber una familia o una oficina: hasta tres navegadores distintos. */
 const PEOPLE_PER_ADDRESS = 3
 
 /**
@@ -75,7 +92,7 @@ export function visitPrints(
   key: string,
   parts: {
     day: string
-    ip: string
+    network: string
     userAgent: string
     directory: string
     item: string
@@ -84,23 +101,29 @@ export function visitPrints(
 ): { address: string; browser: string } {
   const print = (...values: string[]) =>
     createHmac('sha256', key).update(values.join('\n')).digest('base64url')
-  const { day, ip, userAgent, directory, item, kind } = parts
+  const { day, network, userAgent, directory, item, kind } = parts
   return {
-    address: print(day, ip, directory, item, kind),
+    address: print(day, network, directory, item, kind),
     // También con el elemento adentro: dos huellas de la misma persona no se pueden juntar.
-    browser: print(day, ip, userAgent, directory, item, kind).slice(0, 12),
+    browser: print(day, network, userAgent, directory, item, kind).slice(0, 12),
   }
 }
 
 const isDuplicate = (error: unknown): boolean => (error as { code?: number })?.code === 11000
-/** Una fila por elemento y por día, también con dos visitas a la vez. El mismo de classes/directoryviews/store.ts. */
+/** Una fila por elemento y por día, también con dos visitas a la vez. El mismo de classes/directoryviews/types.ts. */
 export const visitDocId = (directory: string, day: string, item: string): string =>
   `${directory}|${day}|${item}`
 
 /** Cuenta la visita (o la salida). false si ya estaba contada o el elemento no existe. */
 export async function countVisit(
   adminToken: string,
-  visit: { directory: MostViewedKey; item: string; kind: VisitKind; ip: string; userAgent: string },
+  visit: {
+    directory: MostViewedKey
+    item: string
+    kind: VisitKind
+    network: string
+    userAgent: string
+  },
   now: Date
 ): Promise<boolean> {
   const { directory, item, kind } = visit

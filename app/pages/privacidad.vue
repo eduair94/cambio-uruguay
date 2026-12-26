@@ -71,8 +71,8 @@
                 <NuxtLink :to="localePath('/lo-mas-visto-uruguay')">lo más visto</NuxtLink> y las
                 cifras de cada ficha. Guardamos sólo el total de cada día, no quién miró qué. Para
                 no contarte dos veces en el día usamos un código que sale de tu IP y tu navegador,
-                distinto para cada aviso y cada día, del que no se puede volver a tu IP; se borra a
-                los dos días. No usa cookies.
+                distinto para cada aviso y cada día, hecho con una clave que sólo tiene nuestro
+                servidor; se borra a los dos días. No usa cookies.
               </li>
               <li><strong>Cookies y tecnologías similares:</strong> ver la sección 4.</li>
               <li>

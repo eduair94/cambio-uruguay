@@ -1,5 +1,7 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { compileScript, parse } from '@vue/compiler-sfc'
 import { describe, expect, it } from 'vitest'
 import {
   MODEL_PREFIX,
@@ -12,6 +14,7 @@ import {
   visitDay,
   visitDocId,
   visitItem,
+  visitorNetwork,
   visitPrints,
 } from '../../server/utils/directoryVisits'
 import { MOST_VIEWED_SEGMENTS, segmentsOf } from '../../server/utils/mostViewedSegments'
@@ -225,6 +228,33 @@ describe('the figures', () => {
   })
 })
 
+// The block is also what counts the visit: a condition on a name that does not exist is always false,
+// and nothing else would notice (rentals' quick view, 2026-12-26).
+describe('the block of each item', () => {
+  const app = fileURLToPath(new URL('../..', import.meta.url))
+  const files = ['components', 'pages'].flatMap(dir =>
+    readdirSync(join(app, dir), { recursive: true, encoding: 'utf8' })
+      .filter(file => file.endsWith('.vue') && !file.endsWith('Interest.vue'))
+      .map(file => join(app, dir, file))
+      .filter(file => readFileSync(file, 'utf8').includes('<DirectoryInterest'))
+  )
+  it('is in every page of an item and in the three quick views', () => {
+    expect(files.length).toBe(17)
+  })
+  it.each(files.map(file => [file.slice(app.length).replace(/\\/g, '/'), file]))(
+    '%s shows it under a condition that exists',
+    (_, file) => {
+      const source = readFileSync(file, 'utf8')
+      const tag = /<DirectoryInterest[\s\S]*?\/>/.exec(source)![0]
+      const condition = /v-if="([^"]+)"/.exec(tag)?.[1] ?? ''
+      const { descriptor } = parse(source, { filename: file })
+      const known = compileScript(descriptor, { id: 'x' }).bindings ?? {}
+      for (const name of condition.match(/(?<![.\w'])[a-zA-Z_$][\w$]*/g) ?? [])
+        if (name !== 'null') expect(Object.keys(known), condition).toContain(name)
+    }
+  )
+})
+
 describe('what counts as a visit', () => {
   it('knows the list of each quick view', () => {
     expect(mostViewedFeed('ventas', {})).toBe('viviendas')
@@ -246,7 +276,7 @@ describe('what counts as a visit', () => {
   it('one person leaves prints that cannot be joined across items, days or kinds', () => {
     const visit = {
       day: '2026-12-26',
-      ip: '192.0.2.1',
+      network: '192.0.2.1',
       userAgent: 'A',
       directory: 'autos',
       item: '1',
@@ -259,7 +289,7 @@ describe('what counts as a visit', () => {
       { item: '2' },
       { directory: 'motos' },
       { kind: 'salida' },
-      { ip: '192.0.2.2' },
+      { network: '192.0.2.2' },
     ]) {
       const other = visitPrints('secret', { ...visit, ...change })
       expect(other.address).not.toBe(base.address)
@@ -269,6 +299,17 @@ describe('what counts as a visit', () => {
     expect(neighbour.address).toBe(base.address)
     expect(neighbour.browser).not.toBe(base.browser)
     expect(JSON.stringify(base)).not.toContain('192.0.2.1')
+  })
+  it('believes an address only when Cloudflare delivered it', () => {
+    expect(visitorNetwork('192.0.2.1', '192.0.2.1')).toBe('192.0.2.1')
+    // Straight to the server with an invented address: nginx wrote the real one.
+    expect(visitorNetwork('198.51.100.9', '192.0.2.1')).toBeNull()
+    expect(visitorNetwork(undefined, '192.0.2.1')).toBeNull()
+    expect(visitorNetwork('192.0.2.1', undefined)).toBeNull()
+    // A home has a whole /64: another address of it is the same home.
+    const home = visitorNetwork('2001:db8:1:2::1', '2001:db8:1:2::1')
+    expect(home).toBeTruthy()
+    expect(visitorNetwork('2001:db8:1:2:aa::9', '2001:db8:1:2:aa::9')).toBe(home)
   })
   it('follows a link to the advert whatever its query', () => {
     expect(sameDestination('https://www.x.uy/a/1/?utm=2#b', 'https://x.uy/a/1')).toBe(true)

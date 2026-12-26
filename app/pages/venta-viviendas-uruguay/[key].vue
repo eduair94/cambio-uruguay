@@ -112,7 +112,7 @@
             />
           </section>
           <DirectoryInterest
-            v-if="!closed"
+            v-if="!property.closed"
             directory="viviendas"
             :item="property.key"
             :links="[property.url]"

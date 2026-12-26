@@ -9,7 +9,7 @@ export type ViewPeriod = (typeof VIEW_PERIODS)[number]
 export const DEFAULT_VIEW_PERIOD: ViewPeriod = 30
 
 /** Un modelo comparte directorio con avisos: su id dice cuál es (classes/directoryviews/sources.ts). */
-const MODEL_PREFIX = 'modelo:'
+export const MODEL_PREFIX = 'modelo:'
 
 export interface MostViewedPage {
   key: string
@@ -353,6 +353,7 @@ export interface MostViewedHubItem {
 export interface MostViewedHubResponse {
   status: 'ok' | 'preparing' | 'unavailable'
   generatedAt: string | null
+  ownSince: string | null
   items: MostViewedHubItem[]
 }
 /** El interés en un elemento: el bloque de su ficha y de su vista rápida. */

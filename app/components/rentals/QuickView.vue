@@ -115,7 +115,7 @@
       />
     </section>
     <DirectoryInterest
-      v-if="open && !property.closed"
+      v-if="index !== null && !property.closed"
       directory="alquileres"
       :item="property.key"
       :links="property.offers.map(item => item.url)"

@@ -1,7 +1,7 @@
 import { readAnalytics, seedDays } from "./analytics";
 import { buildSnapshot, dayBefore, firstDay, viewDay } from "./build";
 import { readCatalog, withCopiedPhotos } from "./sources";
-import { ensureIndexes, readDays, readMeta, saveMeta, saveSnapshot, storedSnapshot, writeSeed } from "./store";
+import { ensureIndexes, pruneDays, readDays, readMeta, saveMeta, saveSnapshot, storedSnapshot, writeSeed } from "./store";
 import { VIEW_DIRECTORIES, type CatalogItem, type ViewDay, type ViewDirectory } from "./types";
 
 /** Google Analytics takes a couple of days to close a day: the first days it is read again. */
@@ -10,6 +10,7 @@ const SEED_EVERY_MS = 20 * 3_600_000;
 const SEED_DAYS = 90;
 /** Two windows of 90 days. */
 const HISTORY_DAYS = 180;
+const KEEP_SPARE_DAYS = 20;
 
 export function seedDue(meta: { ownSince?: string; seededAt?: string }, now: Date): boolean {
   if (!meta.seededAt) return true;
@@ -92,6 +93,9 @@ export async function runDirectoryViews(now: Date, options: { dryRun: boolean })
     if (dryRun || thin) continue;
     await saveSnapshot({ ...snapshot, rows: await withCopiedPhotos(snapshot.rows) });
   }
-  if (!dryRun && results.some(result => result.written)) await saveMeta({ ownSince, generatedAt: now.toISOString() });
+  if (!dryRun && results.some(result => result.written)) {
+    await saveMeta({ ownSince, generatedAt: now.toISOString() });
+    await pruneDays(dayBefore(today, HISTORY_DAYS + KEEP_SPARE_DAYS));
+  }
   return { results, seeded: seed?.length ?? null };
 }

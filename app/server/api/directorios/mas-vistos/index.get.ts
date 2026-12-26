@@ -12,9 +12,11 @@ export default defineEventHandler(async (event): Promise<MostViewedHubResponse> 
       'cache-control',
       hub ? 'public, max-age=300, s-maxage=600, stale-while-revalidate=86400' : 'no-store'
     )
-    return hub ? { status: 'ok', ...hub } : { status: 'preparing', generatedAt: null, items: [] }
+    return hub
+      ? { status: 'ok', ...hub }
+      : { status: 'preparing', generatedAt: null, ownSince: null, items: [] }
   } catch {
     setResponseHeader(event, 'cache-control', 'no-store')
-    return { status: 'unavailable', generatedAt: null, items: [] }
+    return { status: 'unavailable', generatedAt: null, ownSince: null, items: [] }
   }
 })
