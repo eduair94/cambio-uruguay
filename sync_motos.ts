@@ -22,12 +22,14 @@ dotenv.config({ path: "app/.env", quiet: true });
 
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
+import { keepWanted, wantedCopies } from "./classes/closedlistings/snapshots";
 import { dropUnavailableFacebook, loadFacebookUnavailable } from "./classes/fbphotos/unavailable";
 import {
   buildMotoCatalog,
   buildMotoModels,
   motoSourceCoverage,
   MOTO_CATALOG_FRESH_DAYS,
+  publicMotoListing,
 } from "./classes/motos/catalog";
 import {
   attachMotoDisplacements,
@@ -55,6 +57,7 @@ import {
   loadHarvestMeta,
   loadFbMotoCards,
   loadMotoDictionaryListings,
+  loadMotosByKey,
   loadStoredMotos,
   motoHarvestMetaRecord,
   publishMotoCatalog,
@@ -96,6 +99,9 @@ const ML_BUDGET = {
    */
   dry: { maxRequests: 40, maxDurationMs: 3 * 60_000, maxBrands: 3 },
 } as const;
+
+/** Cuántas filas de avisos cerrados arma cada corrida: la primera vez hay 1.500 esperando. */
+const CLOSED_COPIES_MAX = 2_000;
 
 const storedFrom = (listings: MotoHarvestResult["listings"]): StoredMoto[] =>
   listings.map(listing => ({
@@ -240,7 +246,7 @@ export async function main(): Promise<void> {
   const declaredBands = new Map<string, MotoDisplacementBandId>(
     (harvest?.displacements ?? []).map(entry => [entry.id, entry.band])
   );
-  const single: MotoListing[] = filtered.kept.map(doc =>
+  const enrich = (doc: StoredMoto): MotoListing =>
     enrichMotoListing(doc.listing, {
       usdUyu,
       firstSeen: doc.firstSeen,
@@ -251,8 +257,8 @@ export async function main(): Promise<void> {
       declaredType: declaredTypes.get(doc.listing.id) ?? doc.facets?.type ?? null,
       declaredBand: declaredBands.get(doc.listing.id) ?? doc.facets?.displacementBand ?? null,
       detail: doc.detail ?? null,
-    })
-  );
+    });
+  const single: MotoListing[] = filtered.kept.map(enrich);
   // La cilindrada con el consenso del modelo, que necesita ver a todos los avisos juntos
   // (classes/motos/displacement.ts). Antes de la guarda de precios, que no la usa, y antes de las
   // bandas, que sólo cuentan la cilindrada que dice el aviso.
@@ -355,6 +361,22 @@ export async function main(): Promise<void> {
     console.log(`[motos] fichas publicadas: ${models.length} modelos + el informe`);
   } catch (error) {
     console.error("[motos] no se pudieron publicar las fichas de modelo ni el informe", error);
+  }
+
+  // La fila entera de las que se vendieron o dejaron de publicarse, para `/motos-usadas-uruguay/vendidas`
+  // (docs/app/AVISOS_VENDIDOS.md). Se arma como la de una vigente, con las vigentes al lado, que son las
+  // que votan la cilindrada de su modelo.
+  try {
+    const wanted = await wantedCopies("motos", CLOSED_COPIES_MAX);
+    if (wanted.length) {
+      const docs = filterMotos((await loadMotosByKey(wanted)).map(doc => ({ ...doc, id: doc.listing.id, title: doc.listing.title })), excludedIds).kept;
+      const keys = new Set(docs.map(doc => doc.key));
+      const all = dropImplausibleMotoPrices(attachMotoDisplacements([...single.filter(listing => !keys.has(listing.key)), ...docs.map(enrich)])).kept;
+      const rows = all.filter(listing => keys.has(listing.key)).flatMap(listing => publicMotoListing(listing) ?? []);
+      console.log(`[motos] copias de cerradas ${JSON.stringify(await keepWanted("motos", wanted, rows, now))}`);
+    }
+  } catch (error) {
+    console.error("[motos] no se pudieron copiar las cerradas; se reintenta en la próxima corrida", error);
   }
 }
 

@@ -21,7 +21,7 @@ import { fetchUsdUyuRate } from "./classes/chairs/catalog";
 import { previousUsdUyu } from "./classes/autos/rateFallback";
 import { buildPartsAnalysis } from "./classes/computadoras/analysis";
 import { buildGrid } from "./classes/computadoras/builds";
-import { HOLD_MAX_UYU, buildComputerCatalog, notebookRefKey, readListings, usageOf, usedPartObservations } from "./classes/computadoras/catalog";
+import { HOLD_MAX_UYU, buildComputerCatalog, notebookRefKey, readListings, usageOf, usedPartObservations, type ReadListing } from "./classes/computadoras/catalog";
 import { buildComparableGroups } from "./classes/computadoras/comparables";
 import { withPricing } from "./classes/computadoras/offerPricing";
 import { hasFreshNewOffers, mergeOffers, offerInputFromMl, offerInputFromStore, readOffers, usedOffersFrom } from "./classes/computadoras/offers";
@@ -33,7 +33,8 @@ import { facebookDetailFromTexts, facebookDetailTargets, facebookRaw, facebookSe
 import { ML_NEW_SCANS, ML_USED_SCANS, modelScans, runMlScans } from "./classes/computadoras/sources/mercadolibre";
 import { harvestPartStores } from "./classes/computadoras/sources/stores";
 import { readComputerSpecs } from "./classes/computadoras/specs";
-import { countPublished, loadFacebookDetails, loadMeta, loadOpportunityCandidates, loadPartOffers, loadParts, loadRawListings, pruneRawListings, publish, publishPartOffers, saveFacebookDetails, saveMeta, saveRawListings } from "./classes/computadoras/store";
+import { keepWanted, wantedCopies } from "./classes/closedlistings/snapshots";
+import { countPublished, loadFacebookDetails, loadMeta, loadOpportunityCandidates, loadPartOffers, loadParts, loadRawBySlug, loadRawListings, pruneRawListings, publish, publishPartOffers, saveFacebookDetails, saveMeta, saveRawListings } from "./classes/computadoras/store";
 import { median, round } from "./classes/computadoras/text";
 import { BUILD_GRID_ID, COMPUTER_FRESH_DAYS, COMPUTER_META_ID, PARTS_ANALYSIS_ID, isMachineKind, type BuildGrid, type ComparableGroup, type ComputerCatalogRow, type ComputerMeta, type ComputerPhotoRead, type FacebookComputerDetail, type PartObservation, type PartOffer, type PartRow, type PartsAnalysis, type Preset, type NotebookReport, type RawComputerListing, type SourceRun, NOTEBOOK_REPORT_ID } from "./classes/computadoras/types";
 import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
@@ -84,6 +85,8 @@ interface Refs {
 
 /** Una referencia nueva vale dos semanas: después se vuelve a buscar. */
 const REF_MAX_AGE_DAYS = 14;
+/** Cuántas filas de avisos cerrados arma cada corrida: la primera vez hay unas 800 esperando. */
+const CLOSED_COPIES_MAX = 1_000;
 
 async function readFacebook(fast: boolean, day: string, sources: SourceRun[]): Promise<RawComputerListing[] | null> {
   if (process.env.COMPUTADORAS_FB_ENABLED === "0") return null;
@@ -369,6 +372,17 @@ async function main(): Promise<void> {
     });
   }
   if (readsNewParts) await saveMeta(REFS_ID, { notebooks: notebookRefs } satisfies Refs, now.toISOString());
+  try {
+    const wanted = await wantedCopies("computadoras", CLOSED_COPIES_MAX);
+    if (wanted.length) {
+      const closed = await loadRawBySlug(wanted);
+      const own = await loadFacebookDetails(closed.filter((raw) => raw.source === "facebook").map((raw) => raw.sourceId));
+      const closedRows = closedComputerRows({ closed, details: own, photoReads, live: readFresh, parts, notebookRefs, usdUyu });
+      console.log(`[computadoras] copias de cerradas ${JSON.stringify(await keepWanted("computadoras", wanted, closedRows, now))}`);
+    }
+  } catch (error) {
+    console.error("[computadoras] no se pudieron copiar las cerradas; se reintenta en la próxima corrida:", error);
+  }
   if (!fast) {
     const pruned = await pruneRawListings(daysBefore(now, 60));
     if (pruned) console.log(`[computadoras] ${pruned} avisos de hace más de 60 días borrados de lo crudo`);
@@ -464,6 +478,29 @@ export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; pa
     presets,
   };
   return { rows, parts, comparables, meta, presets, report, partOffers, builds, analysis };
+}
+
+/**
+ * La fila entera de las que se vendieron o dejaron de publicarse, para `/computadoras-usadas-uruguay/vendidas`
+ * (docs/app/AVISOS_VENDIDOS.md). Se arma con las vigentes al lado, que son las que dicen la moneda de un
+ * precio dudoso y cuánto piden por sus iguales. Sin oportunidad: ya no se puede comprar.
+ */
+export function closedComputerRows(input: {
+  closed: readonly RawComputerListing[];
+  details: ReadonlyMap<string, FacebookComputerDetail>;
+  photoReads: ReadonlyMap<string, ComputerPhotoRead>;
+  live: readonly ReadListing[];
+  parts: readonly PartRow[];
+  notebookRefs: Refs["notebooks"];
+  usdUyu: number;
+}): ComputerCatalogRow[] {
+  const slugs = new Set(input.closed.map((raw) => raw.slug));
+  // Un aviso que Facebook ya no muestra conserva la ficha que se le leyó cuando estaba.
+  const details = new Map([...input.details].map(([id, detail]) => [id, { ...detail, gone: false }]));
+  const read = [...input.live.filter(({ raw }) => !slugs.has(raw.slug)), ...readListings(input.closed, details, input.photoReads)];
+  return buildComputerCatalog({ read, table: new Map(input.parts.map((row) => [row.slug, row])), notebookRefs: new Map(Object.entries(input.notebookRefs)), usdUyu: input.usdUyu })
+    .filter((row) => slugs.has(row.slug))
+    .map((row) => ({ ...row, opportunity: null }));
 }
 
 /** `--replay=<archivo>`: rearma la vista previa desde un `--dump`, sin leer ninguna fuente ni la base. */

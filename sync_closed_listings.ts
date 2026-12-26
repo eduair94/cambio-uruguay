@@ -12,8 +12,10 @@ import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { countClosed } from "./classes/closedlistings/build";
 import { answeredAsUsual, pruneChecks } from "./classes/closedlistings/confirm";
+import { keepStoredRows, salesUsdUyu } from "./classes/closedlistings/copies";
 import { readFacebookClosed, readPortalClosed } from "./classes/closedlistings/sources";
 import { keepConfirmedRentals } from "./classes/rentals/closed";
+import { stampClosed } from "./classes/closedlistings/stamp";
 import { dropToldElsewhere, saveClosedMeta, savePart } from "./classes/closedlistings/store";
 
 async function main(): Promise<void> {
@@ -22,23 +24,27 @@ async function main(): Promise<void> {
   await appConnection().asPromise();
   const now = new Date();
 
+  const usdUyu = await salesUsdUyu();
+
   const facebook = await readFacebookClosed(now);
   const results = [await savePart("facebook", facebook.rows, { dryRun, keep: facebook.ids })];
   // An advert Facebook gave a verdict on is told once, by the half that knows more.
   const told = new Set(facebook.rows.map(row => row.id.replace(/^fb:/, "alquiler:facebook:")));
   if (!dryRun) await dropToldElsewhere(told);
 
-  const portals = await readPortalClosed(now, !dryRun);
+  const portals = await readPortalClosed(now, !dryRun, usdUyu);
   const rest = portals.rows.filter(row => !told.has(row.id));
   results.push(await savePart("portales", rest, { dryRun }));
-  const copies = dryRun ? 0 : await keepConfirmedRentals(portals.rentals, now);
+  // The whole rows, then the block that publishes them (docs/app/AVISOS_VENDIDOS.md).
+  const copies = dryRun ? null : { alquileres: await keepConfirmedRentals(portals.rentals, now), ...await keepStoredRows(now, usdUyu) };
+  const pages = dryRun ? null : await stampClosed(now);
   const silent = Object.keys(portals.checked).filter(portal => !answeredAsUsual(portals.checked[portal]!));
   if (!dryRun) {
     await pruneChecks(now);
-    await saveClosedMeta(now, Object.keys(portals.checked).filter(portal => !silent.includes(portal)));
+    await saveClosedMeta(now, Object.keys(portals.checked).filter(portal => !silent.includes(portal)), pages!);
   }
   if (silent.length) console.warn(`[closed-listings] ${silent.join(", ")}: no contesta como siempre`);
-  console.log("[closed-listings]", JSON.stringify({ dryRun, results, checked: portals.checked, pending: portals.pending, copies, counts: countClosed([...facebook.rows, ...rest]), ms: Date.now() - now.getTime() }));
+  console.log("[closed-listings]", JSON.stringify({ dryRun, results, checked: portals.checked, pending: portals.pending, copies, pages, counts: countClosed([...facebook.rows, ...rest]), ms: Date.now() - now.getTime() }));
   const thin = results.filter(result => result.thin);
   if (thin.length) {
     console.error(`[closed-listings] ${thin.map(result => result.part).join(", ")}: menos de la mitad de lo publicado, no se tocó`);

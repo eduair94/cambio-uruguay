@@ -8,6 +8,7 @@ import { guideKey, type CarGuideEntry } from "./classes/autos/catalog/guide";
 import { attachReferences, dedupeAcrossSources, referenceMedians, sourceCoverage } from "./classes/autos/dedupe";
 import { attachBodyType } from "./classes/autos/bodyType";
 import { attachDimensions } from "./classes/autos/dimensions";
+import { keepWanted, wantedCopies } from "./classes/closedlistings/snapshots";
 import { attachModelFacts } from "./classes/autos/modelFacts";
 import { attachSafety } from "./classes/autos/ncap";
 import { attachModelFuel, insuranceFuelOf, mostlyElectricModels } from "./classes/autos/modelFuel";
@@ -32,7 +33,7 @@ import { fold, slugify } from "./classes/autos/normalize";
 import { createOwnership, fetchCarFuelPrices } from "./classes/autos/ownership";
 import { attachSize } from "./classes/autos/size";
 import { IS_A_PART } from "./classes/autos/sources/common";
-import { buildCarCatalog, buildOpportunitySnapshot, buildRiskSnapshot, CAR_CATALOG_FRESH_DAYS } from "./classes/autos/project";
+import { buildCarCatalog, buildOpportunitySnapshot, buildRiskSnapshot, CAR_CATALOG_FRESH_DAYS, publicCarListing } from "./classes/autos/project";
 import { buildCarAdvisor } from "./classes/autos/advisor";
 import { electricModels, gradeModelYears } from "./classes/autos/repuestosGrade";
 import { partsIndex, type CarPartsRecord } from "./classes/autos/repuestos";
@@ -46,7 +47,7 @@ import { harvestWebSource, sourceEnabled, WEB_SOURCES } from "./classes/autos/so
 import type { WebCarContext } from "./classes/autos/sources/common";
 import { harvestMercadoLibreCars } from "./classes/autos/sources/mercadolibre";
 import {
-  CAR_CATALOG_COLLECTION, collapseRefusal, loadBranchSnapshots, saveBranchSnapshots, sameMlCar, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
+  CAR_CATALOG_COLLECTION, collapseRefusal, loadBranchSnapshots, loadCarsByKey, saveBranchSnapshots, sameMlCar, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
   loadRetiredCarSpans, loadSaleSpeedObservations, loadSourceMetas, loadStoredCars,
   loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, publishedCarKeys, saveCarDetails, saveCarHarvest,
   loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarPartsReports, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveCostReader, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
@@ -121,6 +122,9 @@ async function costClaims(
   }
   return [...new Map([...saved, ...past, ...current].map(claim => [claim.key, claim])).values()];
 }
+
+/** Cuántas filas de avisos cerrados arma cada corrida: la primera vez hay 24.000 esperando. */
+const CLOSED_COPIES_MAX = 3_000;
 
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
@@ -276,6 +280,8 @@ async function main(): Promise<void> {
   let fbUnavailable = 0;
   // Fuel economy and body type last: an advert that states neither takes what the OTHER adverts of
   // its model state, so both need the whole catalogue (classes/autos/fuelEconomy.ts, ./bodyType.ts).
+  const describe = (cars: CarListing[]): CarListing[] =>
+    attachSafety(attachSize(attachDimensions(attachModelFacts(attachBodyType(attachFuelEconomy(cars))))), ncap);
   // Y el ultimo paso saca los avisos cuyo precio no puede ser el de ese auto, ANTES del analisis,
   // para que el mismo veredicto valga para el catalogo, las oportunidades, el riesgo y el informe
   // (classes/autos/priceSanity.ts). Un precio que no es un precio tampoco es una cohorte ni un
@@ -288,8 +294,7 @@ async function main(): Promise<void> {
     if (years.dropped.length)
       console.log(`[autos] años imposibles para el modelo: ${years.dropped.length} retirados (${years.dropped.slice(0, 10).map(c => `${c.key} ${c.year}`).join(" | ")})`);
     // The model's fuel goes first: it can put an electric car in its EV cohort (./classes/autos/modelFuel.ts).
-    const described = attachBodyType(attachFuelEconomy(attachReferences(attachModelFuel(years.kept), guide)));
-    const enriched = attachSafety(attachSize(attachDimensions(attachModelFacts(described))), ncap);
+    const enriched = describe(attachReferences(attachModelFuel(years.kept), guide));
     // Un repuesto publicado en la categoría de autos tiene precio de repuesto, así que ninguna banda
     // de precios lo va a agarrar: se va por lo que dice ser (classes/autos/sources/common.ts).
     const parts = enriched.filter(listing => IS_A_PART.test(fold(listing.title).trim()));
@@ -353,8 +358,7 @@ async function main(): Promise<void> {
       return withNewCarDetail(enrich(doc, null, versions), doc.detail, versions.trims, versions.index);
     }).filter(listing => !IS_A_PART.test(fold(listing.title).trim()));
     const keys = new Set(read.map(listing => listing.key));
-    const described = attachBodyType(attachFuelEconomy(attachModelFuel([...listings, ...read])));
-    newCars = attachSafety(attachSize(attachDimensions(attachModelFacts(described))), ncap).filter(listing => keys.has(listing.key));
+    newCars = describe(attachModelFuel([...listings, ...read])).filter(listing => keys.has(listing.key));
     if (docs.length) console.log(`[autos] 0 km leídos: ${newCars.length} de ${docs.length}, ${newCars.filter(car => car.detail).length} con ficha, ${Date.now() - startedAt} ms`);
   } catch (error) {
     console.error("[autos] no se pudieron leer los 0 km; los usados salen sin la comparación:", error);
@@ -638,6 +642,24 @@ async function main(): Promise<void> {
     } catch (error) {
       console.error("[autos] no se pudieron guardar los informes de repuestos; se conservan los anteriores:", error);
     }
+  }
+
+  // La fila entera de los que se vendieron o dejaron de publicarse, para `/autos-usados-uruguay/vendidos`
+  // (docs/app/AVISOS_VENDIDOS.md). Se arma como la de un aviso vigente, con los vigentes al lado: el
+  // consenso de su modelo, su costo y sus repuestos. Sin lo que sólo dice algo de un auto en venta.
+  try {
+    const startedAt = Date.now();
+    const wanted = await wantedCopies("autos", CLOSED_COPIES_MAX);
+    if (wanted.length) {
+      const read = (await loadCarsByKey(wanted)).map(doc => enrich(doc, doc.detail)).filter(listing => !IS_A_PART.test(fold(listing.title).trim()));
+      const keys = new Set(read.map(listing => listing.key));
+      const all = describe(attachReferences(attachModelFuel([...listings.filter(listing => !keys.has(listing.key)), ...read]), guide));
+      const rows = dropImplausiblePrices(all).kept.filter(listing => keys.has(listing.key))
+        .flatMap(listing => publicCarListing(listing, null, false, ownershipOf(listing), null, null, partsOf?.(listing) ?? null) ?? []);
+      console.log(`[autos] copias de cerrados ${JSON.stringify(await keepWanted("autos", wanted, rows, now))}, ${Date.now() - startedAt} ms`);
+    }
+  } catch (error) {
+    console.error("[autos] no se pudieron copiar los avisos cerrados; se reintenta en la próxima corrida:", error);
   }
 
   const refusalText = [catalogRefusal, snapshotRefusal].filter((reason): reason is string => !!reason).join(" · ") || null;

@@ -33,6 +33,11 @@ export async function loadRawListings(sinceDay: string): Promise<RawComputerList
   return ComputerListingModel.find({ lastSeen: { $gte: sinceDay } }).select({ _id: 0, __v: 0, createdAt: 0, updatedAt: 0 }).lean<RawComputerListing[]>().exec();
 }
 
+/** Los avisos guardados con esos slugs: de ellos sale la fila de una vendida. */
+export async function loadRawBySlug(slugs: readonly string[]): Promise<RawComputerListing[]> {
+  return ComputerListingModel.find({ slug: { $in: [...slugs] } }).select({ _id: 0, __v: 0, createdAt: 0, updatedAt: 0 }).lean<RawComputerListing[]>().exec();
+}
+
 /** Lo que tenga más de 60 días sin verse no vuelve a servir para nada (ni como precio usado). */
 export async function pruneRawListings(beforeDay: string): Promise<number> {
   const result = await ComputerListingModel.deleteMany({ lastSeen: { $lt: beforeDay } });
