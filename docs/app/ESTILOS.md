@@ -138,8 +138,10 @@ La tarjeta de los directorios de avisos (autos, motos, computadoras, cortadoras,
 monopatines y bicicletas). La LISTA de un directorio va siempre en `cu-listing-grid`, la única grilla
 (la de autos: columnas de 210 px y 16 de aire desde 600 px); `--homes` las pide de 280 px y `--rows`
 de 520 px. Adentro de ella, entre 360 y 599 px, **la foto va primero**: a todo el ancho, 4:3, sin
-caja y con 32 px entre avisos (pedido del dueño, 22/12/2026; alquileres desde el 4/12). Fuera de ella
-(los «parecidos» de una ficha) y abajo de 360 px, el teléfono sigue con la FILA compacta. La imagen
+caja y con 32 px entre avisos (pedido del dueño, 22/12/2026; alquileres desde el 4/12). Es la
+regla para toda lista de avisos («siempre», 26/12/2026): también los «parecidos» del pie de una ficha van
+en la grilla, y los rankings de lo más visto, con `photo` de `directory/ListingRow`. Fuera de ella y
+abajo de 360 px, el teléfono sigue con la FILA compacta. La imagen
 es `directory/CardImage` (foto, ícono si falta o falla, `whole` para la foto de tienda, `eager` en
 el primer aviso). Hasta el 5/12/2026
 cada directorio tenía una copia idéntica y las copias derivaban (la de motos había perdido el

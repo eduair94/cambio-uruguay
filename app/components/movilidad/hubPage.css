@@ -49,17 +49,6 @@
 .catalog-section .cheap-title {
   margin-bottom: 12px;
 }
-.offer-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-@media (min-width: 600px) {
-  .offer-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
-    gap: 16px;
-  }
-}
 .movilidad-directorio {
   margin-top: 24px;
 }

@@ -64,6 +64,16 @@ describe("rankings", () => {
   });
 });
 
+describe("the picture of an app", () => {
+  const read = (row: Record<string, unknown>) => VIEW_SOURCES.apps[0]!.read({ slug: "recolecta", name: "Recolecta", ...row })!.image;
+  it("is the cover of a game, or our own capture of its site", () => {
+    const shots = [{ kind: "mobile", hash: "aa" }, { kind: "desktop", hash: "bb" }];
+    expect(read({ shots })).toBe("https://cambio-uruguay.com/api/apps-hechas/shot/recolecta/desktop-bb.webp");
+    expect(read({ shots, steamInfo: { coverUrl: "https://cdn.steam/header.jpg" } })).toBe("https://cdn.steam/header.jpg");
+    expect(read({ shots: [], steamInfo: null })).toBeNull();
+  });
+});
+
 describe("the days before the counter", () => {
   it("knows the page of an item in any language, and not the other pages of its directory", () => {
     expect(itemOfPath("/autos-usados-uruguay/ml-MLU123456?x=1")).toEqual({ directory: "autos", item: "ml-MLU123456" });

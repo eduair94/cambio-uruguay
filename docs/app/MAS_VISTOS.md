@@ -11,6 +11,11 @@ mercado. Diseño: `docs/superpowers/specs/2026-12-26-directorios-mas-vistos-desi
 - **Páginas:** `/<directorio>/mas-vistos` o `mas-vistas` y el índice. Sólo seis se indexan (autos,
   alquileres, viviendas, motos, computadoras y celulares), y mientras tengan diez filas en 30 días
   (`mostViewedSolid`): con menos la lista no dice nada. El resto se lee y se enlaza, sin sitemap.
+- **En el teléfono, foto arriba** (dueño, 26/12/2026: «siempre diseño cards con imagen arriba que le dé
+  protagonismo y diseño ficha al darle click»): `ListingRow` con `photo` es una tarjeta con la foto a lo
+  ancho de 360 a 599 px; sin foto queda la fila. `photo` del registro dice si se llena, si va entera sobre
+  blanco (productos) o en su tamaño (el avatar de una cuenta). Un puesto abre su ficha; el que no tiene
+  página propia abre la emergente (`components/mostViewed/QuickView.vue`), nunca otro sitio de un toque.
 - **En cada ficha y vista rápida:** `components/directory/Interest.vue`, «Cuánto se mira»: visitas de 7 y
   30 días, día por día, cuántos clics tuvo hacia el aviso original y el puesto.
 - **Job:** `currency-directory-views` (`sync_directory_views.ts`, `14 * * * *`), `classes/directoryviews/`.

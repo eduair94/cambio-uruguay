@@ -256,6 +256,7 @@
             v-for="item in data.similar.slice(0, 4)"
             :key="item.key"
             :property="item"
+            photo-first
           />
         </div>
       </section>
@@ -776,6 +777,8 @@ defineOgImageComponent('Cambio', {
 @media (max-width: 599px) {
   .sale-detail__similar > div {
     grid-template-columns: 1fr;
+    /* La foto manda y la tarjeta no lleva caja: el aire separa un aviso del otro. */
+    gap: 32px;
   }
   .sale-detail__facts :deep(.sale-facts__grid) {
     grid-template-columns: repeat(3, minmax(0, 1fr));

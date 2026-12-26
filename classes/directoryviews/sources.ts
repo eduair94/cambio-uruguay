@@ -54,6 +54,12 @@ const bedrooms = (value: unknown): string => (value === 0 ? "Monoambiente" : val
 const rooms = (value: unknown): readonly [string] | null => (typeof value === "number" && value >= 0 ? [String(Math.min(value, 4))] : null);
 const km = (value: unknown): string => (typeof value === "number" ? `${thousands(value)} km` : "");
 
+/** The picture of its card in the directory (app/utils/appsHechasDirectory.ts): the cover of a game, or our own capture. */
+const appImage = (row: Row): string | null => {
+  const shot = row.shots?.find((item: Row) => item?.kind === "desktop");
+  return web(row.steamInfo?.coverUrl) ?? (text(shot?.hash) ? `https://cambio-uruguay.com/api/apps-hechas/shot/${text(row.slug)}/desktop-${text(shot.hash)}.webp` : null);
+};
+
 const retail = (row: Row, dims: Dims): ReturnType<Source["read"]> => ({
   id: text(row.listingId), title: text(row.title), image: web(row.image), price: amount(row.price), currency: currency(row.currency), url: web(row.url),
   facts: [row.condition === "new" ? "Nuevo" : row.condition === "used" ? "Usado" : "", text(row.brand)],
@@ -179,13 +185,13 @@ export const VIEW_SOURCES: Readonly<Record<ViewDirectory, readonly Source[]>> = 
     }),
   }],
   apps: [{
-    collection: "hechasenuyapps", filter: () => ({ status: "published" }), fields: ["slug", "name", "tagline", "category"],
-    read: row => ({ id: text(row.slug), title: text(row.name), image: null, price: null, currency: null, url: null, facts: [text(row.tagline)], dims: { categoria: plain(row.category) } }),
+    collection: "hechasenuyapps", filter: () => ({ status: "published" }), fields: ["slug", "name", "tagline", "category", "shots.kind", "shots.hash", "steamInfo.coverUrl"],
+    read: row => ({ id: text(row.slug), title: text(row.name), image: appImage(row), price: null, currency: null, url: null, facts: [text(row.tagline)], dims: { categoria: plain(row.category) } }),
   }],
   residenciales: [{
     collection: "residencialessnapshots", filter: () => ({ key: "uy" }), list: "entries",
-    fields: ["entries.slug", "entries.name", "entries.department", "entries.area", "entries.locality"],
-    read: row => ({ id: text(row.slug), title: text(row.name), image: null, price: null, currency: null, url: null, facts: [[text(row.area) || text(row.locality), text(row.department)].filter(Boolean).join(", ")], dims: { departamento: plain(row.department) } }),
+    fields: ["entries.slug", "entries.name", "entries.department", "entries.area", "entries.locality", "entries.photos"],
+    read: row => ({ id: text(row.slug), title: text(row.name), image: web(row.photos?.[0]), price: null, currency: null, url: null, facts: [[text(row.area) || text(row.locality), text(row.department)].filter(Boolean).join(", ")], dims: { departamento: plain(row.department) } }),
   }],
 };
 

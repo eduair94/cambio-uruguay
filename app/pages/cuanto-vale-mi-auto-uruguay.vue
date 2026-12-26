@@ -299,7 +299,7 @@
               Los más cercanos en año y kilómetros, sin deuda ni choque declarados. Cada uno abre su
               ficha con su propio análisis de precio.
             </p>
-            <div class="valuation-similar">
+            <div class="cu-listing-grid">
               <CarsListingCard v-for="item in appraisal.comparables" :key="item.key" :car="item" />
             </div>
             <p class="text-body-2 mt-3 mb-0">
@@ -717,11 +717,6 @@ useHead({
   border: 1px solid rgba(var(--v-border-color), 0.2);
   border-radius: 12px;
   padding: 20px;
-}
-.valuation-similar {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-  gap: 16px;
 }
 .valuation-prices {
   display: grid;

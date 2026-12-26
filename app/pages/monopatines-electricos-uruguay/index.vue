@@ -157,7 +157,7 @@
       <div class="cheap-grid">
         <div v-if="cheapestNew.length">
           <h3 class="cheap-title">Nuevos</h3>
-          <div class="offer-grid">
+          <div class="cu-listing-grid">
             <MovilidadOfferCard
               v-for="row in cheapestNew"
               :key="row.key"
@@ -169,7 +169,7 @@
         </div>
         <div v-if="cheapestUsed.length">
           <h3 class="cheap-title">Usados</h3>
-          <div class="offer-grid">
+          <div class="cu-listing-grid">
             <MovilidadOfferCard
               v-for="row in cheapestUsed"
               :key="row.key"

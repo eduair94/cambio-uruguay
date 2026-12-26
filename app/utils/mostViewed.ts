@@ -29,6 +29,8 @@ export interface MostViewedPage {
   itemPath: (id: string) => string | null
   /** A dónde sigue quien le interesó: «al aviso original»; vacío si no se mide. */
   exit: string
+  /** Cómo se encuadra la foto cuando manda (components/directory/ListingRow.vue). */
+  photo: 'cover' | 'wide' | 'whole' | 'mark'
   /** Se ofrece a buscadores: hay visitas de sobra para que la lista diga algo. */
   indexed: boolean
   /** Su nombre en la barra «En esta sección» y al pie (i18n). */
@@ -51,9 +53,9 @@ const page = (
   slug: 'mas-vistos' | 'mas-vistas',
   rest: Omit<
     MostViewedPage,
-    'key' | 'path' | 'live' | 'one' | 'many' | 'exit' | 'indexed' | 'navKey'
+    'key' | 'path' | 'live' | 'one' | 'many' | 'exit' | 'photo' | 'indexed' | 'navKey'
   > &
-    Partial<Pick<MostViewedPage, 'one' | 'many' | 'exit' | 'indexed' | 'navKey'>>
+    Partial<Pick<MostViewedPage, 'one' | 'many' | 'exit' | 'photo' | 'indexed' | 'navKey'>>
 ): MostViewedPage => ({
   key,
   live,
@@ -61,6 +63,7 @@ const page = (
   one: 'aviso',
   many: 'avisos',
   exit: 'al aviso original',
+  photo: 'cover',
   indexed: false,
   navKey: 'nav.mostViewed',
   ...rest,
@@ -124,6 +127,7 @@ export const MOST_VIEWED_PAGES = [
   }),
   page('celulares', '/celulares-uruguay', 'mas-vistos', {
     icon: 'mdi-cellphone',
+    photo: 'whole',
     liveLabel: 'Todos los celulares',
     crumb: 'Celulares',
     title: 'Los celulares más vistos en Uruguay',
@@ -138,6 +142,7 @@ export const MOST_VIEWED_PAGES = [
   }),
   page('monopatines', '/monopatines-electricos-uruguay', 'mas-vistos', {
     icon: 'mdi-scooter-electric',
+    photo: 'whole',
     liveLabel: 'Todos los monopatines',
     crumb: 'Monopatines eléctricos',
     title: 'Los monopatines eléctricos más vistos en Uruguay',
@@ -150,6 +155,7 @@ export const MOST_VIEWED_PAGES = [
   }),
   page('bicicletas', '/bicicletas-electricas-uruguay', 'mas-vistas', {
     icon: 'mdi-bicycle-electric',
+    photo: 'whole',
     liveLabel: 'Todas las bicicletas',
     crumb: 'Bicicletas eléctricas',
     title: 'Las bicicletas eléctricas más vistas en Uruguay',
@@ -171,6 +177,7 @@ export const MOST_VIEWED_PAGES = [
   }),
   page('cortadoras', '/cortadoras-de-cesped-uruguay', 'mas-vistas', {
     icon: 'mdi-mower',
+    photo: 'whole',
     liveLabel: 'Todas las cortadoras',
     crumb: 'Cortadoras de césped',
     title: 'Las cortadoras de césped más vistas en Uruguay',
@@ -181,6 +188,7 @@ export const MOST_VIEWED_PAGES = [
   }),
   page('repuestos', '/repuestos-de-autos-uruguay', 'mas-vistos', {
     icon: 'mdi-car-cog',
+    photo: 'whole',
     liveLabel: 'Todos los repuestos',
     crumb: 'Repuestos de autos',
     title: 'Los repuestos de autos más vistos en Uruguay',
@@ -191,6 +199,7 @@ export const MOST_VIEWED_PAGES = [
   }),
   page('sillas', '/sillas-escritorio-uruguay', 'mas-vistas', {
     icon: 'mdi-seat-outline',
+    photo: 'whole',
     liveLabel: 'Todas las sillas',
     crumb: 'Sillas de escritorio',
     title: 'Las sillas de escritorio más vistas en Uruguay',
@@ -230,6 +239,7 @@ export const MOST_VIEWED_PAGES = [
   }),
   page('emprendimientos', '/emprendimientos-de-instagram-uruguay', 'mas-vistos', {
     icon: 'mdi-instagram',
+    photo: 'mark',
     liveLabel: 'Todos los emprendimientos',
     crumb: 'Emprendimientos',
     title: 'Los emprendimientos de Instagram más vistos en Uruguay',
@@ -243,6 +253,7 @@ export const MOST_VIEWED_PAGES = [
   }),
   page('apps', '/apps-hechas-en-uruguay', 'mas-vistas', {
     icon: 'mdi-apps',
+    photo: 'wide',
     liveLabel: 'Todas las apps',
     crumb: 'Apps hechas en Uruguay',
     title: 'Las apps y los juegos uruguayos más vistos',
