@@ -32,6 +32,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           <!-- Abre el popup de más abajo; sin JavaScript sigue llevando a la sección del pie. -->
           <DirectoryCoverageLink
             anchor="rental-coverage"
+            :short="t('coverageShort')"
             :title="activeSourceLabels"
             @open="coverageOpen = true"
             >{{ t('coverage') }}</DirectoryCoverageLink
@@ -2604,12 +2605,6 @@ watch(
     column-gap: 24px;
   }
 }
-/* Tres textos no entran en un renglón de menos de 390 px, y nada nuevo empuja el primer precio. */
-@media (max-width: 389px) {
-  .rentals-provenance > .rentals-provenance__closed {
-    display: none;
-  }
-}
 /* Desde 360 px el enlace y la fecha entran en un renglón; abajo de eso van en columna, como antes
    del 20/11/2026 (cuando la columna regía hasta 599). */
 @media (max-width: 359px) {
@@ -2617,6 +2612,10 @@ watch(
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
+  }
+  /* En columna sería un renglón más, y nada nuevo empuja el primer precio. */
+  .rentals-provenance > .rentals-provenance__closed {
+    display: none;
   }
   /* En columna el punto separaría dos renglones, no dos textos. */
   .rentals-provenance__sep {

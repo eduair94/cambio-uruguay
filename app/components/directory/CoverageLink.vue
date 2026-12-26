@@ -10,6 +10,9 @@
     </DirectoryCoverageLink>
     <DirectoryCoverageDialog v-model:open="coverageOpen" anchor="sales-coverage" … />
 
+  `short` es el texto del teléfono: donde la línea lleva además «Vendidos» y el video, el texto
+  entero mandaba el último enlace a otro renglón y empujaba el primer aviso.
+
   Una sola raíz a propósito: así el estilo con alcance de la página que lo usa llega al enlace
   (alquileres le da su caja táctil de 44 px dentro de la línea de procedencia).
 -->
@@ -22,7 +25,11 @@
     data-testid="coverage-open"
     @open="emit('open')"
   >
-    <slot />
+    <template v-if="short">
+      <span class="d-sm-none">{{ short }}</span>
+      <span class="d-none d-sm-inline"><slot /></span>
+    </template>
+    <slot v-else />
   </PopupLink>
 </template>
 
@@ -32,6 +39,8 @@ import { useClosed } from '~/composables/useClosedMode'
 defineProps<{
   /** Id de la sección del pie que el popup resume. */
   anchor: string
+  /** El texto en el teléfono, cuando la línea lleva más enlaces. */
+  short?: string
 }>()
 const emit = defineEmits<{ open: [] }>()
 // Habla de la última lectura de lo publicado: la página de cerrados explica lo suyo en su pie.
