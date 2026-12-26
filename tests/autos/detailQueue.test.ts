@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detailTargets, looseMedians, queueSummary } from "../../classes/autos/detailQueue";
+import { detailTargets, looseMedians, newCarDetailTargets, queueSummary } from "../../classes/autos/detailQueue";
 import type { CarDetail, StoredCar } from "../../classes/autos/types";
 
 const NOW = new Date("2026-09-18T12:00:00.000Z");
@@ -88,5 +88,24 @@ describe("detailTargets", () => {
   it("only queues pages the reader can actually read", () => {
     const web = car("205", 12_000, { source: "carone", permalink: "https://carone.com.uy/chevrolet-onix-717444" });
     expect(detailTargets([web], { now: NOW, usdUyu: 40 })).toEqual([]);
+  });
+});
+
+describe("newCarDetailTargets", () => {
+  const options = { now: NOW, refreshDays: 14 };
+  const keys = (docs: StoredCar[]) => newCarDetailTargets(docs, options).map(target => target.key);
+  const other = { modelId: "m2", model: "Tracker" };
+  it("lee un aviso de cada modelo antes de repetir, empezando por el modelo con más avisos", () => {
+    expect(keys([car("1", 20_000), car("2", 20_000), car("3", 20_000), car("4", 25_000, other)])).toEqual(["ml-1", "ml-4", "ml-2", "ml-3"]);
+  });
+  it("un modelo que ya tiene una ficha cede el turno, y lo leído hace menos de 14 días no se repite", () => {
+    expect(keys([car("1", 20_000, {}, detail("LT")), car("2", 20_000), car("3", 20_000), car("4", 25_000, other)])).toEqual(["ml-4", "ml-2", "ml-3"]);
+  });
+  it("las relecturas van al final", () => {
+    const old = { ...detail("LT"), readAt: "2026-08-01T00:00:00.000Z" };
+    expect(keys([car("1", 20_000, {}, old), car("2", 20_000)])).toEqual(["ml-2", "ml-1"]);
+  });
+  it("sólo Mercado Libre: la web de una marca no tiene esa ficha", () => {
+    expect(keys([car("1", 20_000, { permalink: "https://www.toyota.com.uy/corolla" })])).toEqual([]);
   });
 });

@@ -134,22 +134,32 @@ function scoreGroup(
   return { grade: { ease: easeLabel(easeScore, noOffer, policy), easeScore, cost: costLabel(costIndex, policy), costIndex } };
 }
 
+/**
+ * `newYears`: los años que sólo tienen avisos 0 km. Se califican con la misma vara, pero no la mueven: la base
+ * de precio de cada pieza es la de los usados, y sumarle los 2026 y 2027 cambiaría la nota de autos que no
+ * cambiaron.
+ */
 export function gradeModelYears(
   records: readonly CarPartsRecord[],
   years: ReadonlyMap<string, readonly number[]>,
   legacyIndex: ReadonlyMap<string, number | null>,
   policy: PartsGradePolicy = PARTS_GRADE_POLICY,
   electric: ReadonlySet<string> = new Set(),
+  newYears: ReadonlyMap<string, readonly number[]> = new Map(),
 ): Map<string, PublicCarPartsReport> {
   const keys = (group: PublicCarPartGroup): readonly PublicCarPartKey[] => CAR_PART_GROUPS[group];
   const allKeys = [...keys("choque"), ...keys("mecanica"), ...keys("mantenimiento")];
   const current = records.filter(record => record.version === 2);
 
   // Primera pasada: las piezas de cada modelo-año. La base de precio necesita verlas todas antes.
-  const perModel = current.map(record => ({
+  const perModel = current.map(record => {
+    const usedYears = new Set(years.get(record.marketSlug) ?? []);
+    return { record, usedYears, allYears: [...new Set([...usedYears, ...(newYears.get(record.marketSlug) ?? [])])].sort((a, b) => a - b) };
+  }).map(({ record, usedYears, allYears }) => ({
     record,
-    years: [...(years.get(record.marketSlug) ?? [])].sort((a, b) => a - b).map(year => ({
+    years: allYears.map(year => ({
       year,
+      baseline: usedYears.has(year),
       parts: allKeys
         .filter(key => !(electric.has(record.marketSlug) && NOT_IN_AN_ELECTRIC.has(key)))
         .map(key => yearPart(record, key, year)),
@@ -160,6 +170,7 @@ export function gradeModelYears(
   const medians = new Map<PublicCarPartKey, number[]>();
   for (const model of perModel) {
     for (const entry of model.years) {
+      if (!entry.baseline) continue;
       for (const part of entry.parts) {
         if (part.median === null) continue;
         const list = medians.get(part.key);

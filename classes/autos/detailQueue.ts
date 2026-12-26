@@ -121,6 +121,34 @@ export function detailTargets(docs: readonly StoredCar[], options: DetailQueueOp
     .map(({ key, permalink, reason }) => ({ key, permalink, reason }));
 }
 
+/**
+ * La cola de los 0 km (sync_autos_new.ts), que usa lo que sobra del presupuesto de los usados. Primero un aviso
+ * de cada modelo y después el resto: la ficha técnica de uno le da medidas, tamaño y consumo a todo su modelo
+ * (./modelFacts.ts, ./size.ts), y los modelos recién llegados no tienen ningún usado que se los preste.
+ */
+export function newCarDetailTargets(docs: readonly StoredCar[], options: { now: Date; refreshDays: number }): DetailTarget[] {
+  const cutoff = options.now.getTime() - options.refreshDays * 86_400_000;
+  const modelOf = (doc: StoredCar): string => `${doc.listing.brandId}|${doc.listing.modelId}`;
+  const sizes = new Map<string, number>();
+  const turns = new Map<string, number>();
+  for (const doc of docs) {
+    sizes.set(modelOf(doc), (sizes.get(modelOf(doc)) ?? 0) + 1);
+    // Los turnos ya leídos cuentan: un modelo con cinco fichas no vuelve a ser «el primero» de la cola.
+    if (doc.detail) turns.set(modelOf(doc), (turns.get(modelOf(doc)) ?? 0) + 1);
+  }
+  const readable = docs.filter(doc => ML_PAGE.test(doc.listing.permalink) && !(doc.detail && Date.parse(doc.detail.readAt) >= cutoff));
+  const newestFirst = [...readable].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen) || a.key.localeCompare(b.key));
+  return newestFirst
+    .map(doc => {
+      const model = modelOf(doc);
+      const turn = turns.get(model) ?? 0;
+      if (!doc.detail) turns.set(model, turn + 1);
+      return { key: doc.key, permalink: doc.listing.permalink, reason: "new" as const, rank: doc.detail ? Infinity : turn, size: sizes.get(model)! };
+    })
+    .sort((a, b) => (a.rank === b.rank ? b.size - a.size : a.rank - b.rank))
+    .map(({ key, permalink, reason }) => ({ key, permalink, reason }));
+}
+
 export const queueSummary = (targets: readonly DetailTarget[]): Record<DetailTarget["reason"], number> => {
   const summary: Record<DetailTarget["reason"], number> = { cheap: 0, blocking: 0, new: 0, specs: 0 };
   for (const target of targets) summary[target.reason]++;

@@ -7,7 +7,6 @@
     <!-- Con `quickView`, tocar la foto abre la vista rápida (comp aprobado el 2026-12-02). -->
     <DirectoryCardPhoto
       :to="cardTo"
-      :href="cardHref"
       :title="car.title"
       :quick-view="quickView"
       class="car-card__photo cu-listing-card__photo"
@@ -70,7 +69,6 @@
       <h3 class="car-card__title cu-listing-card__title">
         <DirectoryQuickLink
           :to="cardTo"
-          :href="cardHref"
           :quick-view="quickView"
           class="cu-stretched-link"
           data-testid="car-card-title"
@@ -151,11 +149,10 @@
       <p class="car-card__source cu-listing-card__meta cu-listing-card__source">
         {{ carSourceLabel(car) }}<template v-if="car.hasContact"> · con teléfono</template>
       </p>
-      <!-- El comparador, la ficha y el costo leen el catálogo de usados. -->
-      <CarsCompareLink v-if="!isNew" :car-key="car.key" />
+      <CarsCompareLink :car-key="car.key" />
     </div>
     <CarsMonthlyCost
-      v-if="car.ownership && !isNew"
+      v-if="car.ownership"
       :car="car"
       :preference="costs"
       :adjustable="adjustCosts"
@@ -219,10 +216,8 @@ const fuelEconomySource = computed(() =>
   carFuelEconomySource(props.car.fuelEconomy, economyUnit.value)
 )
 const localePath = useLocalePath()
-/** Un 0 km no tiene ficha propia: la tarjeta lleva al aviso original. */
 const isNew = computed(() => props.car.condition === 'new')
-const cardTo = computed(() => (isNew.value ? null : localePath(carPath(props.car.key))))
-const cardHref = computed(() => (isNew.value ? props.car.permalink : null))
+const cardTo = computed(() => localePath(carPath(props.car.key)))
 const facts = computed(() =>
   [
     carYearText(props.car),

@@ -396,10 +396,34 @@ no lo muestra (dueño, 2026-12-24: satura la lista): va en la vista rápida y en
 <año>», que abre los dos en una sola lista por precio (`carSameYearLocation`). Un 0 km sin usados de su
 año lo dice y no lleva botón.
 
-**Un 0 km no tiene ficha propia.** La tarjeta y los guardados llevan al aviso original, y la vista
-rápida no pide `/api/cars/ficha`. Tampoco entra al comparador, a las alertas ni al costo de tenerlo: esos
-leen el catálogo de usados. Los filtros que sólo cumple un usado (kilómetros, año, oportunidad, riesgo,
-repuestos, costo…) se ignoran con `estado=0km` (`NEW_CAR_QUERY` en `utils/cars.ts`).
+**La misma información que un usado** (pedido del dueño, 2026-12-25). Hasta ese día un 0 km no tenía
+ficha y le faltaban repuestos, medidas, costo de tenerlo y la ficha técnica. Ahora:
+
+- **Ficha propia** en `/autos-usados-uruguay/<key>`, la misma página (`noindex`). `findCarRow`
+  (`server/utils/carCatalogRow.ts`) busca la clave en los dos catálogos para la ficha, el desglose del
+  costo, el teléfono y el comparador; `priceHistory` lee `carnewlistings`.
+- **La página del aviso de Mercado Libre.** `currency-autos-detail` lee las de los 0 km con lo que le
+  sobra a la cola de usados (`newCarDetailTargets`: un aviso de cada modelo primero). De ahí salen
+  versión, color, puertas, galería, equipamiento y medidas. El precio y las banderas siguen saliendo de
+  la tarjeta: casi todas las concesionarias escriben «financiamos» o el precio de otra versión.
+- **Costo de tenerlo.** La patente de un 0 km es otra regla (`newCarPatente`: 5 % del precio sin IVA y,
+  si es eléctrico, 3 a 5 % según el valor, ejercicio 2027), con base `new` y siempre con «≈». Seguro,
+  combustible y service son la misma cuenta. La ficha usa `carNewPatente`, vigilada por
+  `carOwnershipParity.test.ts`.
+- **Repuestos, el modelo explicado, retiros y service** son por modelo: los tres trabajos suman los
+  modelos del catálogo 0 km (`modelTargets.ts`). Los años que sólo tienen 0 km se califican con la base
+  de precios de los usados, que no cambia.
+- **El precio, contra otros 0 km del modelo, de cualquier año**, y con veredicto sólo si hay cinco de la
+  misma versión: contra el modelo entero, la versión más simple saldría siempre «por debajo del mercado».
+- **Filtros y órdenes**: repuestos, costo, patente, consumo, puertas, color y tamaño valen para los dos.
+
+**Lo que no lleva**, porque sólo dice algo de un usado: kilómetros, deudas y choques declarados,
+velocidad de venta, oportunidad, margen de negociación, automotora contra dueño, lo que pagaría una
+automotora y la guía de precios de Mercado Libre. Con `estado=0km` se ignoran los filtros de año,
+kilómetros, fuente, venta, oportunidad, riesgo y automotora (`NEW_CAR_QUERY` en `utils/cars.ts`). Las
+alertas y la mesa de contactos siguen leyendo sólo usados. Un 0 km de la web de una marca o
+concesionaria no tiene página de aviso que leer: lleva lo de su modelo (repuestos, costo, medidas del
+consenso) y no galería ni equipamiento propios.
 
 **La tabla de modelos** (`/api/cars/nuevos`) pone al lado del «desde» la mediana del usado de ese mismo
 año. Un modelo sin «desde» respaldado no aparece; sin usados suficientes, dice «Pocos avisos».

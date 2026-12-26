@@ -38,7 +38,9 @@
           <p class="car-rivals__kind">{{ KIND_LABELS[pick.kind] }}</p>
           <p class="car-rivals__price">
             {{ formatCarUsd(pick.car.priceUsd) }}
-            <span class="car-rivals__km">{{ formatCarKm(pick.car.km) }}</span>
+            <span v-if="car.condition !== 'new'" class="car-rivals__km">{{
+              formatCarKm(pick.car.km)
+            }}</span>
           </p>
           <NuxtLink
             :to="localePath(carPath(pick.car.key))"
@@ -71,10 +73,10 @@
         class="cu-cta-btn"
         rel="nofollow"
         prepend-icon="mdi-sort-ascending"
-        :to="localePath({ path: CARS_PATH, query: carSameYearQuery(car) })"
+        :to="localePath(carRivalsLocation(car))"
         data-cta="car-same-year"
       >
-        Ver los {{ rivals.listed.toLocaleString('es-UY') }} {{ car.model }} {{ car.year }}
+        Ver los {{ rivals.listed.toLocaleString('es-UY') }} {{ carRivalsName(car) }}
       </VBtn>
     </div>
     <p v-if="rivals.picks.length" class="car-rivals__note">
@@ -86,12 +88,13 @@
 <script setup lang="ts">
 import {
   carDifferences,
+  carRivalsLocation,
+  carRivalsName,
   carRivalsText,
-  carSameYearQuery,
   type CarRivalPick,
   type CarRivals,
 } from '~/utils/carRivals'
-import { CARS_PATH, carPath, formatCarKm, formatCarUsd } from '~/utils/cars'
+import { carPath, formatCarKm, formatCarUsd } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
 
 const props = defineProps<{ rivals: CarRivals; car: PublicCarListing }>()

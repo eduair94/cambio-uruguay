@@ -11,6 +11,8 @@ import {
   PARTS_MAX_AGE_DAYS, activeHolds, bridgeWindowOpen, harvestParts, planPartsTargets, shouldReplacePartsRecord,
   type CarPartsTarget, type PartsHolds,
 } from "./classes/autos/repuestosHarvest";
+import { withNewCarModels } from "./classes/autos/modelTargets";
+import { loadNewCatalogMeta } from "./classes/autos/newStore";
 import { loadCarPartsRecords, loadCatalogMeta, loadHarvestMeta, saveCarPartsRecords } from "./classes/autos/store";
 import { CarHarvestMetaModel } from "./classes/models/CarHarvestMeta";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
@@ -20,6 +22,8 @@ const argument = (name: string): string | undefined =>
 
 /** The same floor as the advisor snapshot (classes/autos/advisor.ts): below it no model gets advice. */
 const MIN_LISTINGS = 12;
+/** Un modelo que se vende 0 km entra antes: recién llegado, tarda en juntar doce avisos. */
+const MIN_NEW_LISTINGS = 5;
 const META_KEY = "uy-cars-parts";
 
 async function main(): Promise<void> {
@@ -34,14 +38,15 @@ async function main(): Promise<void> {
   }
   const usdUyu = await fetchUsdUyuRate();
   if (!(usdUyu > 0)) throw new Error("No current USD/UYU reference; parts in dollars cannot be converted");
-  const meta = await loadCatalogMeta();
-  const models: CarPartsTarget[] = (meta?.models ?? [])
-    .filter(model => model.listings >= MIN_LISTINGS)
+  const [meta, newMeta] = await Promise.all([loadCatalogMeta(), loadNewCatalogMeta()]);
+  const catalog = withNewCarModels(meta?.models ?? [], newMeta?.models ?? []);
+  const models: CarPartsTarget[] = catalog
+    .filter(model => model.listings >= MIN_LISTINGS || model.newListings >= MIN_NEW_LISTINGS)
     .map(model => ({ marketSlug: model.slug, brand: model.brand, model: model.model, adverts: model.listings }));
-  // Los hermanos salen de TODO el catálogo, no sólo de los modelos con 12+ avisos: un "C4 Cactus"
+  // Los hermanos salen de TODO el catálogo, no sólo de los modelos que se leen: un "C4 Cactus"
   // con pocos avisos igual tiene que impedir que sus repuestos se cuenten como del C4.
   const byBrand = new Map<string, string[]>();
-  for (const model of meta?.models ?? []) byBrand.set(model.brand, [...(byBrand.get(model.brand) ?? []), model.model]);
+  for (const model of catalog) byBrand.set(model.brand, [...(byBrand.get(model.brand) ?? []), model.model]);
   for (const model of models) model.siblings = (byBrand.get(model.brand) ?? []).filter(name => name !== model.model);
   const previous = new Map((await loadCarPartsRecords()).map(record => [record.marketSlug, record] as const));
   const holds = activeHolds(((await loadHarvestMeta(META_KEY))?.held ?? {}) as PartsHolds, now);
@@ -50,7 +55,7 @@ async function main(): Promise<void> {
     : planPartsTargets(models, previous, now, PARTS_MAX_AGE_DAYS, holds);
   // Diez minutos: el hueco del puente entre :11 y :21. El ritmo lo dan las seis corridas por día.
   const minutes = Number(process.env.AUTOS_PARTS_MINUTES || 10);
-  console.log(`[autos-parts] ${models.length} models with ${MIN_LISTINGS}+ adverts, ${previous.size} read before, ${due.length} due, ${Object.keys(holds).length} en espera, ${minutes} min`);
+  console.log(`[autos-parts] ${models.length} models with ${MIN_LISTINGS}+ adverts (or ${MIN_NEW_LISTINGS}+ 0 km), ${previous.size} read before, ${due.length} due, ${Object.keys(holds).length} en espera, ${minutes} min`);
   const result = await harvestParts(due, {
     usdUyu,
     now,

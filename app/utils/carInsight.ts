@@ -20,6 +20,11 @@
 //    debajo del mercado» pidiendo lo que el mercado pide por esos km. Medido ese día sobre 10.983
 //    avisos, tasando cada uno con los demás: en los 1.836 que se apartan más de 50.000 km del
 //    kilometraje típico de su año, la mediana cruda erra 13 % y la corregida por km 10 %.
+//
+// UN 0 KM (`condition: 'new'`) usa el mismo análisis contra los demás 0 km de su modelo, sin nada de
+// lo que mide un usado (kilómetros, negociación, automotora o particular, equipamiento de los avisos
+// usados). Y hay veredicto sólo contra SU versión: entre un Hilux base y un tope de gama nuevos la
+// diferencia es la versión, y contra el modelo entero el base saldría siempre «por debajo del mercado».
 import {
   carAdvisorFuelFallback,
   carOwnershipCosts,
@@ -31,6 +36,7 @@ import type { LatinNcapEntry } from './carAdvisorFigures'
 import { buildCarRivals, type CarRivals } from './carRivals'
 import { carInsuranceBand, carInsuranceZoneOf, carPatenteFromMarket } from './carOwnership'
 import { latinNcapResults } from './latinNcap'
+import { calculatePatente, patenteValueFromUsd } from './patenteCalculator'
 import {
   CAR_VALUATION_MAX_KM_ADJUSTMENT,
   CAR_VALUATION_MIN_SAMPLE,
@@ -124,6 +130,7 @@ export interface CarInsightPick {
 
 export interface CarInsightModelOption {
   marketSlug: string
+  brandSlug: string
   brand: string
   model: string
   adverts: number
@@ -202,6 +209,7 @@ export type CarInsightBandRow = Pick<
   PublicCarListing,
   | 'key'
   | 'marketSlug'
+  | 'brandSlug'
   | 'brand'
   | 'model'
   | 'year'
@@ -215,7 +223,10 @@ export type CarInsightBandRow = Pick<
 
 export interface CarInsightInput {
   car: PublicCarListing
-  /** Avisos vigentes del mismo modelo (el endpoint lee año ±2). Puede incluir al propio aviso. */
+  /**
+   * Avisos vigentes del mismo modelo (el endpoint lee año ±2; de un 0 km, los demás 0 km). Puede
+   * incluir al propio aviso.
+   */
   peers: PublicCarListing[]
   /**
    * Candidatos de otros modelos para las tarjetas (el endpoint trae los más nuevos y los de menos km
@@ -233,6 +244,24 @@ export interface CarInsightInput {
   fuel: (CarAdvisorFuelPrices & { asOf: string | null }) | null
   /** Para la antigüedad que vuelve creíbles a los km; por defecto, hoy. */
   now?: Date
+}
+
+const isNewCar = (car: Pick<PublicCarListing, 'condition'>): boolean => car.condition === 'new'
+
+/**
+ * La patente de un 0 km sobre el precio que se pide, cuando la fila no la trae. Espejo de
+ * `newCarPatente` (classes/autos/declaredCosts.ts).
+ */
+export function carNewPatente(priceUsd: number, electric: boolean): PublicCarPatente | null {
+  const { result } = calculatePatente({
+    kind: electric ? 'electrico-0km' : 'auto-0km',
+    exercise: 2027,
+    valueUyu: patenteValueFromUsd(priceUsd),
+    modelYear: null,
+  })
+  return result
+    ? { annualUyu: Math.round(result.annualUyu), basis: 'new', adverts: null, sellers: null }
+    : null
 }
 
 export function carInsightVerdict(gap: number): CarInsightVerdict {
@@ -297,13 +326,17 @@ const median = (values: readonly number[]): number =>
   )
 
 function positionOf(car: PublicCarListing, peers: PublicCarListing[]): CarInsightPosition | null {
-  const sameYear = peers.filter(peer => peer.year === car.year)
+  const fresh = isNewCar(car)
+  // El año de un 0 km es el del modelo que se vende, y hay webs que no lo dicen: no los separa.
+  const sameYear = fresh ? peers : peers.filter(peer => peer.year === car.year)
   const sameVersion = car.trim ? sameYear.filter(peer => peer.trim === car.trim) : []
   let basis: CarInsightPosition['basis']
   let group: PublicCarListing[]
   if (sameVersion.length >= CAR_INSIGHT_MIN_PEERS) {
     basis = 'version'
     group = sameVersion
+  } else if (fresh) {
+    return null
   } else if (sameYear.length >= CAR_INSIGHT_MIN_PEERS) {
     basis = 'year'
     group = sameYear
@@ -431,6 +464,7 @@ function alternativesOf(
       const kms = list.map(item => item.km).filter((km): km is number => km !== null)
       return {
         marketSlug: slug,
+        brandSlug: list[0]!.brandSlug,
         brand: list[0]!.brand,
         model: list[0]!.model,
         adverts: list.length,
@@ -524,10 +558,13 @@ export function buildCarCosts(input: CarCostsInput): CarInsightCosts | null {
     model?.variants.find(variant => variant.fuel === carFuel && variant.litersPer100Km !== null)
       ?.litersPer100Km ?? null
   const prices = { super95: fuel.super95, gasoil50s: fuel.gasoil50s }
+  const electric = carFuel === 'electrico'
+  // Lo que declaran los usados de ese año pagó la regla de un usado.
   const patente =
     car.ownership?.patente ??
-    carPatenteFromMarket(market, car.year, carFuel === 'electrico') ??
-    null
+    (isNewCar(car)
+      ? carNewPatente(car.priceUsd, electric)
+      : carPatenteFromMarket(market, car.year, electric))
   const result = carOwnershipCosts(
     {
       fuel: carFuel,
@@ -573,7 +610,9 @@ export function buildCarCosts(input: CarCostsInput): CarInsightCosts | null {
 export function buildCarInsight(input: CarInsightInput): CarInsight {
   const { car, market, report, advisor, fuel } = input
   const nowYear = (input.now ?? new Date()).getUTCFullYear()
-  const trusted = (item: PublicCarListing) => carInsightTrustedKm(item, nowYear)
+  const fresh = isNewCar(car)
+  // Entre 0 km no hay kilómetros que comparar: sin ellos se apaga todo lo que se elige o corrige por km.
+  const trusted = (item: PublicCarListing) => (fresh ? null : carInsightTrustedKm(item, nowYear))
   const peers = input.peers.filter(peer => peer.key !== car.key && carInsightClean(peer))
   // Los km del propio aviso pasan por la misma guarda: con "12345 km" en un 1988, el precio
   // "corregido por km" saldría inflado al tope y el aviso, primero en el orden.
@@ -601,11 +640,10 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
   const sameCohort = position
     ? peers.filter(
         peer =>
-          peer.year >= position.yearFrom &&
-          peer.year <= position.yearTo &&
+          (fresh || (peer.year >= position.yearFrom && peer.year <= position.yearTo)) &&
           (position.trim === null || peer.trim === position.trim)
       )
-    : peers.filter(peer => peer.year === car.year)
+    : peers.filter(peer => fresh || peer.year === car.year)
   pick('cheapest-same', [...sameCohort].sort(byCheapest))
 
   let kmValue: CarInsight['kmValue'] = null
@@ -632,11 +670,14 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
     affordable.filter(peer => trusted(peer) !== null).sort(byLowestKm),
     peer => ownKm === null || peer.km! < ownKm
   )
-  pick('newest-for-price', [...affordable].sort(byNewest), peer => peer.year > car.year)
+  if (!fresh) pick('newest-for-price', [...affordable].sort(byNewest), peer => peer.year > car.year)
 
   const others = input.alternatives.filter(
     other =>
-      other.marketSlug !== car.marketSlug && carInsightClean(other) && other.priceUsd <= ceiling
+      !fresh &&
+      other.marketSlug !== car.marketSlug &&
+      carInsightClean(other) &&
+      other.priceUsd <= ceiling
   )
   pick('other-newest', [...others].sort(byNewest), other => other.year >= car.year)
   pick(
@@ -668,8 +709,12 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
         }
       : null
 
-  const negotiation = report?.data?.negotiation
-  const gap = report?.data?.sellerGaps?.models.find(item => item.marketSlug === car.marketSlug)
+  // El recorte típico, la distancia entre automotora y particular y el equipamiento son de usados.
+  const negotiation = fresh ? null : report?.data?.negotiation
+  const gap = fresh
+    ? undefined
+    : report?.data?.sellerGaps?.models.find(item => item.marketSlug === car.marketSlug)
+  const equipped = fresh ? null : model
   const sameYearRow = market?.years.find(row => row.year === car.year)
 
   return {
@@ -685,7 +730,7 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
     }),
     picks,
     alternatives: alternativesOf(car, (input.band ?? input.alternatives).filter(carInsightClean)),
-    kmDoubtful: car.km !== null && ownKm === null,
+    kmDoubtful: !fresh && car.km !== null && ownKm === null,
     band: (input.band ?? input.alternatives).length
       ? {
           from: Math.round(car.priceUsd * CAR_INSIGHT_BAND_FLOOR),
@@ -698,9 +743,9 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
     parts,
     safety: {
       ncap: latinNcapResults(car.marketSlug, 3, car.year),
-      abs: enoughShare(model?.abs ?? null),
-      airbags: enoughShare(model?.airbags ?? null),
-      esc: enoughShare(model?.esc ?? null),
+      abs: enoughShare(equipped?.abs ?? null),
+      airbags: enoughShare(equipped?.airbags ?? null),
+      esc: enoughShare(equipped?.esc ?? null),
     },
     negotiation:
       negotiation && negotiation.medianCut !== null && negotiation.changed >= 50
@@ -713,6 +758,8 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
     sellerGap: gap
       ? { gap: gap.gap, dealerMedian: gap.dealerMedian, privateMedian: gap.privateMedian }
       : null,
-    supply: { listings: market?.listings ?? 0, sameYear: sameYearRow?.n ?? null },
+    supply: fresh
+      ? { listings: input.peers.length, sameYear: null }
+      : { listings: market?.listings ?? 0, sameYear: sameYearRow?.n ?? null },
   }
 }

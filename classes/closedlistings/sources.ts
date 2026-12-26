@@ -6,7 +6,7 @@ import { facebookItemIdOfRow } from "../fbphotos/sources";
 import { UNAVAILABLE_FACEBOOK_STATES } from "../fbphotos/state";
 import { SALE_CATALOG_FRESH_DAYS } from "../propertysales/project";
 import { rentalClosed, saleClosed, saleTwinKey, facebookClosed, vehicleClosed, windowStart, type ClosedItem } from "./build";
-import { checkOf, checkQueue, confirmClosed, infocasasNumber, readChecks, type CheckResult } from "./confirm";
+import { checkOf, checkQueue, confirmClosed, infocasasNumber, readChecks, takeTurns, type CheckResult } from "./confirm";
 import type { ClosedListing, ClosedRubro } from "./types";
 
 type Row = Record<string, any>;
@@ -147,11 +147,9 @@ export async function readPortalClosed(now: Date, confirm: number): Promise<{ ro
   const [autos, motos, rentals, sales, checks] = await Promise.all([
     readVehicles("autos", "carlistings", now), readVehicles("motos", "motolistings", now), readRentals(now), readUnseenSales(now), readChecks(),
   ]);
-  const candidates = [
-    ...rentals.filter(row => row.outcome === "assumed_rented").map(row => ({ id: String(row.advertId), lastSeen: String(row.lastSeen) })),
-    ...sales,
-  ].filter(row => infocasasNumber(row.id)).map(row => ({ id: checkId(row.id), lastSeen: row.lastSeen }));
-  const queue = checkQueue(candidates, checks, now, candidates.length);
+  const due = (rows: ReadonlyArray<{ id: string; lastSeen: string }>): string[] =>
+    checkQueue(rows.filter(row => infocasasNumber(row.id)).map(row => ({ id: checkId(row.id), lastSeen: row.lastSeen })), checks, now);
+  const queue = takeTurns(due(sales), due(rentals.filter(row => row.outcome === "assumed_rented").map(row => ({ id: String(row.advertId), lastSeen: String(row.lastSeen) }))));
   const checked = await confirmClosed(queue.slice(0, confirm), checks);
   const down = (id: string, lastSeen: string): boolean => checkOf(checks, checkId(id), lastSeen)?.answer === "down";
   const rows = [

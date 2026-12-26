@@ -1,5 +1,5 @@
 import { carKeyValid, type CarDetailResponse } from '../../../../utils/cars'
-import { CarCatalogModel } from '../../../models/CarCatalog'
+import { carCatalogOf, findCarRow } from '../../../utils/carCatalogRow'
 import { loadCarInsight } from '../../../utils/carInsight'
 import {
   carFichaProjection,
@@ -23,10 +23,7 @@ export default defineEventHandler(async event => {
   try {
     await connectDb()
     freshDays = (await loadCarCatalogMeta())?.freshDays ?? 4
-    row = (await CarCatalogModel.findOne({ key })
-      .select(carFichaProjection)
-      .maxTimeMS(5_000)
-      .lean()) as Record<string, unknown> | null
+    row = await findCarRow(key, carFichaProjection)
   } catch (error) {
     setResponseHeader(event, 'cache-control', 'no-store')
     throw createError({
@@ -42,12 +39,13 @@ export default defineEventHandler(async event => {
   const [market, similar, opportunities, priceHistory, insight, modelInfo, care, facebook] =
     await Promise.all([
       marketRead,
-      CarCatalogModel.find({
-        marketSlug: car.marketSlug,
-        key: { $ne: car.key },
-        year: { $gte: car.year - 1, $lte: car.year + 1 },
-        lastSeen: { $gte: new Date(Date.now() - freshDays * 86_400_000).toISOString() },
-      })
+      carCatalogOf(car)
+        .find({
+          marketSlug: car.marketSlug,
+          key: { $ne: car.key },
+          ...(car.condition === 'new' ? {} : { year: { $gte: car.year - 1, $lte: car.year + 1 } }),
+          lastSeen: { $gte: new Date(Date.now() - freshDays * 86_400_000).toISOString() },
+        })
         .select(carListingProjection)
         .sort({ priceUsd: 1, key: 1 })
         .limit(8)
@@ -57,7 +55,7 @@ export default defineEventHandler(async event => {
         .catch(() => []),
       loadCarOpportunities().catch(() => null),
       // El historial por aviso es opcional igual que el resto: una lectura lenta nunca esconde la ficha.
-      carHistory(key).catch(() => null),
+      carHistory(key, car.condition).catch(() => null),
       // La comparativa y el modelo explicado tampoco: sin ellos la ficha sigue siendo la ficha.
       marketRead.then(snapshot => loadCarInsight(car, snapshot, freshDays)).catch(() => null),
       loadCarModelInfo(car.marketSlug).catch(() => null),
@@ -65,15 +63,17 @@ export default defineEventHandler(async event => {
       // Las fotos copiadas del aviso, si es de Facebook: también opcionales.
       facebookItemForFicha(car.permalink),
     ])
+  // El mercado es de usados: a un 0 km no le sirve de cohorte.
+  const used = car.condition === 'new' ? null : market
   const cohort =
-    market?.rows.find(
+    used?.rows.find(
       entry =>
         entry.year === car.year &&
         entry.trim === car.trim &&
         entry.engine === car.engine &&
         entry.transmission === car.transmission
     ) ??
-    market?.years.find(entry => entry.year === car.year) ??
+    used?.years.find(entry => entry.year === car.year) ??
     null
   setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=120')
   const response: CarDetailResponse = {

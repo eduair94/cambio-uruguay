@@ -9,7 +9,7 @@
     <slot name="header" />
     <!-- Las oportunidades y "¿el auto tiene deudas?" están en la barra "En esta sección". -->
     <div class="cars-header-actions">
-      <CarsCompareLink v-if="!onlyNew" />
+      <CarsCompareLink />
       <!-- Los autos guardados desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
       <DirectorySavedButton
         :count="review.savedCount.value"
@@ -458,8 +458,6 @@ const review = useDirectoryReview<PublicCarListing>({
     price: formatCarPrice(car),
     picture: car.picture || null,
     meta: [carYearText(car), formatCarKm(car.km)].filter(Boolean).join(' · '),
-    // Un 0 km no tiene ficha propia: el guardado lleva al aviso original.
-    ...(car.condition === 'new' && { href: car.permalink }),
   }),
   cardAttribute: 'data-car-key',
   // Otra búsqueda es otra lista.

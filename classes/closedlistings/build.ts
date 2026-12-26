@@ -1,5 +1,6 @@
 // PURE. From each directory's stored row to the public closed listing. Built field by field: the rows
 // these come from are private and carry sellers, plates and coordinates.
+import { isPlaceholderPrice } from "../pricehistory/placeholder";
 import { publicSaleListing } from "../propertysales/project";
 import { publicTitle } from "../publicText";
 import { takenStatus } from "../rentals/sources/social/caption";
@@ -59,7 +60,7 @@ export function closedListing(input: ClosedInput): ClosedListing | null {
   if (!title || !day(since)) return null;
   const currency = input.currency === "USD" || input.currency === "UYU" ? input.currency : null;
   const amount = positive(input.price);
-  const priced = amount !== undefined && currency !== null && !(currency === "UYU" && amount < (PESO_FLOOR[input.rubro] ?? 50)) && !(currency === "USD" && amount < 5);
+  const priced = amount !== undefined && currency !== null && !isPlaceholderPrice(amount) && !(currency === "UYU" && amount < (PESO_FLOOR[input.rubro] ?? 50)) && !(currency === "USD" && amount < 5);
   const place = placeOf(...(input.place ?? []));
   const facts = Object.fromEntries(Object.entries(input.facts ?? {}).filter(([, value]) => (typeof value === "number" ? positive(value) !== undefined : !!value))) as ClosedFacts;
   return {
@@ -67,7 +68,7 @@ export function closedListing(input: ClosedInput): ClosedListing | null {
     part: input.part,
     rubro: input.rubro,
     state: input.state,
-    certain: CERTAIN_STATES.includes(input.state) ? 1 : 0,
+    certain: input.state === "sold" ? 2 : CERTAIN_STATES.includes(input.state) ? 1 : 0,
     since,
     title,
     price: priced ? Math.round(amount!) : null,

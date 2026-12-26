@@ -66,6 +66,13 @@ export const SITE_CHANGES: SiteChange[] = [
     to: '/avisos-vendidos-uruguay',
   },
   {
+    date: '2026-12-25',
+    kind: 'mejora',
+    title: 'Los autos 0 km, con la misma información que los usados',
+    body: 'Cada 0 km tiene su ficha: cuánto cuesta mantenerlo, qué tan fáciles y caros son los repuestos, las medidas, el equipamiento y las fotos del aviso. También podés filtrarlos por eso y ponerlos en el comparador al lado de un usado.',
+    to: '/autos-0km-uruguay',
+  },
+  {
     date: '2026-12-23',
     kind: 'nuevo',
     title: 'Autos 0 km, y cuánto te ahorrás con uno usado',

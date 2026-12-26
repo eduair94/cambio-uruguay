@@ -15,8 +15,8 @@
         variant="tonal"
         color="link"
         :url="canonical"
-        :text="carTitleWithYear(car)"
-        :description="`${formatCarKm(car.km)} · ${formatCarPrice(car)}`"
+        :text="title"
+        :description="`${formatCarKm(car.km)} · ${priceText}`"
       />
     </ListingTopbar>
 
@@ -65,7 +65,8 @@
           </header>
 
           <div ref="priceEl" class="car-page__price" data-testid="car-price-block">
-            <p class="cu-listing-price ma-0">{{ formatCarPrice(car) }}</p>
+            <p class="cu-listing-price ma-0">{{ priceText }}</p>
+            <p v-if="car.priceFrom" class="car-page__price-note">{{ CAR_PRICE_FROM_NOTE }}</p>
             <p
               v-if="carListedPriceNote(car)"
               class="car-page__price-note"
@@ -84,6 +85,11 @@
             <p v-if="car.newPrice" class="car-page__price-note" data-testid="car-hero-new-price">
               <strong>{{ carNewPriceLabel(car.newPrice) }}</strong>
               ({{ carNewPriceAmount(car.newPrice) }})
+            </p>
+            <p v-if="car.usedPrice" class="car-page__price-note" data-testid="car-hero-used-price">
+              Usado, del mismo año:
+              <strong>{{ carNewGapLabel(car.usedPrice.gap).toLowerCase() }}</strong>
+              ({{ formatCarUsd(car.usedPrice.priceUsd) }})
             </p>
             <div v-if="verdict" class="car-page__verdict" data-testid="car-hero-verdict">
               <CarsVerdictBadge :verdict="verdict.verdict" />
@@ -117,7 +123,7 @@
               rel="nofollow noopener"
               append-icon="mdi-open-in-new"
             >
-              Ver aviso en {{ car.sourceName }}
+              Ver aviso en {{ carSourceLabel(car) }}
             </VBtn>
             <CarsCompareLink :car-key="car.key" size="default" class="cu-cta-btn" />
             <VBtn
@@ -126,10 +132,10 @@
               class="cu-cta-btn"
               rel="nofollow"
               prepend-icon="mdi-car-multiple"
-              :to="localePath({ path: CARS_PATH, query: carSameYearQuery(car) })"
+              :to="localePath(carRivalsLocation(car))"
               data-cta="car-same-year-hero"
             >
-              Ver los {{ rivals.listed.toLocaleString('es-UY') }} {{ car.model }} {{ car.year }}
+              Ver los {{ rivals.listed.toLocaleString('es-UY') }} {{ carRivalsName(car) }}
             </VBtn>
           </div>
           <CarsSellerPhone :car="car" />
@@ -145,8 +151,11 @@
               ≈ estimado: lo declaran otros avisos del mismo modelo, no este.
             </p>
             <p v-if="car.fuel === 'electrico' && data.care?.electric" class="car-page__fine">
-              La autonomía es la de sus versiones 0 km en el registro de URSEA. En uso real, y con
-              los años, es menos: pedí el estado de la batería.
+              La autonomía es la de sus versiones 0 km en el registro de URSEA.
+              <template v-if="isNew">En uso real, sobre todo en ruta, es menos.</template>
+              <template v-else>
+                En uso real, y con los años, es menos: pedí el estado de la batería.
+              </template>
             </p>
           </section>
         </div>
@@ -189,10 +198,10 @@
             <!-- Al lado del precio, lo que ayuda a decidir si esperar: los iguales más baratos, cuánto
                  tarda en venderse y el historial, éste con un solo título (2026-12-12). -->
             <div
-              v-if="car.newPrice || rivals || car.saleSpeed || data.priceHistory"
+              v-if="againstOther || rivals || car.saleSpeed || data.priceHistory"
               :class="data.insight ? 'car-page__side' : 'car-page__pair car-page__group'"
             >
-              <CarsNewPrice v-if="car.newPrice" :car="car" />
+              <CarsNewPrice v-if="againstOther" :car="car" />
               <CarsRivals v-if="rivals" id="iguales" :rivals="rivals" :car="car" />
               <CarsSaleSpeed v-if="car.saleSpeed" :speed="car.saleSpeed" />
               <PriceHistoryBlock
@@ -267,7 +276,24 @@
             :name="`${car.brand} ${car.model}`"
             advert
           />
-          <StepList>
+          <StepList v-if="isNew">
+            <StepListItem :n="1" title="Pedí el precio final por escrito">
+              Con el IVA, el empadronamiento, la gestoría y la patente: cada vendedor incluye cosas
+              distintas.
+            </StepListItem>
+            <StepListItem :n="2" title="Dejá anotados la versión, el año y la entrega">
+              La versión exacta, si es modelo de este año o del anterior, la fecha en que te lo dan
+              y qué pasa con la seña si no llega.
+            </StepListItem>
+            <StepListItem :n="3" title="Leé la garantía">
+              Cuántos años o kilómetros cubre y qué services tenés que hacer en la red oficial para
+              no perderla. Más, en la
+              <NuxtLink :to="localePath('/guias/comprar-auto-0km-o-usado-uruguay')"
+                >guía para elegir entre 0 km y usado</NuxtLink
+              >.
+            </StepListItem>
+          </StepList>
+          <StepList v-else>
             <StepListItem :n="1" title="Pedí la libreta y el número de chasis">
               Tienen que coincidir con el auto que estás mirando.
             </StepListItem>
@@ -342,7 +368,7 @@
         >
           <h2 id="car-specs-title" class="cu-block-title mb-2">Ficha técnica</h2>
           <p class="text-body-2 text-medium-emphasis mt-0 mb-4">
-            Según la ficha del aviso en {{ car.sourceName }}, leída el
+            Según la ficha del aviso en {{ carSourceLabel(car) }}, leída el
             {{ formatCarDate(car.specs.readAt) }}. La cargó el vendedor; no la verificamos.
           </p>
           <div class="car-specs">
@@ -389,7 +415,8 @@
           </div>
         </section>
 
-        <CarsDealerOffer id="automotora" :car="car" class="car-page__section" />
+        <!-- Una automotora toma usados: por un 0 km no hay oferta que estimar. -->
+        <CarsDealerOffer v-if="!isNew" id="automotora" :car="car" class="car-page__section" />
 
         <section
           v-if="data.opportunity"
@@ -437,7 +464,7 @@
               class="text-subtitle-1 font-weight-bold mb-2"
               :class="{ 'car-page__group': hasPicks }"
             >
-              Más {{ car.brand }} {{ car.model }} parecidos
+              Más {{ car.brand }} {{ car.model }} {{ isNew ? '0 km' : 'parecidos' }}
             </h3>
             <div class="cars-grid">
               <CarsListingCard v-for="other in similar" :key="other.key" :car="other" />
@@ -455,16 +482,20 @@
         />
 
         <p class="car-page__fine car-page__provenance">
-          Datos del aviso publicado en {{ car.sourceName }}: lo vimos por primera vez el
+          Datos del aviso publicado en {{ carSourceLabel(car) }}: lo vimos por primera vez el
           {{ formatCarDate(car.firstSeen) }} y lo leímos por última vez el
-          {{ formatCarDate(car.lastSeen) }}. Es un precio pedido, no una tasación; confirmá estado,
-          papeles y deudas del vehículo antes de pagar.
+          {{ formatCarDate(car.lastSeen) }}. Es un precio pedido, no una tasación;
+          {{
+            isNew
+              ? 'confirmá la versión, los gastos y la entrega antes de pagar.'
+              : 'confirmá estado, papeles y deudas del vehículo antes de pagar.'
+          }}
         </p>
       </div>
 
       <ListingMobileBar
         v-if="car.permalink"
-        :price="formatCarPrice(car)"
+        :price="priceText"
         :note="verdict?.label ?? null"
         :note-class="verdict ? `car-page__bar-note--${verdictTone}` : undefined"
         :hide-while="[priceEl, actionsEl]"
@@ -485,13 +516,13 @@
 </template>
 
 <script setup lang="ts">
-import { carRivalsText, carSameYearQuery } from '~/utils/carRivals'
+import { carRivalsLocation, carRivalsName, carRivalsText } from '~/utils/carRivals'
 import { carSheetSections, joinFigures } from '~/utils/carSheetSections'
 import { CAR_COST_DEFAULT } from '~/utils/carOwnership'
 import { carElectricText, carRecallsFor } from '~/utils/carCare'
 import { CAR_RISKS_PATH, CAR_RISK_GUIDE, CAR_RISK_ICONS } from '~/utils/carsRisk'
 import { carConsumptionFigure } from '~/utils/carConsumption'
-import { carNewPriceAmount, carNewPriceLabel } from '~/utils/carNewPrice'
+import { carNewGapLabel, carNewPriceAmount, carNewPriceLabel } from '~/utils/carNewPrice'
 import {
   CAR_CONSUMPTION_FACT,
   carKeyFacts,
@@ -504,8 +535,11 @@ import {
   CAR_COLOR_LABELS,
   CAR_FLAG_LABELS,
   CAR_FUEL_LABELS,
+  CAR_PRICE_FROM_NOTE,
   CAR_TRANSMISSION_LABELS,
+  CARS_NEW_PATH,
   CARS_PATH,
+  carSourceLabel,
   carTitleWithYear,
   carMarketPath,
   carPath,
@@ -524,6 +558,7 @@ import {
 } from '~/utils/carsSpecs'
 import { carCostChoiceFor, carCostItems, vehicleCostSummary } from '~/utils/vehicleCosts'
 import { facebookGallery } from '~/utils/facebookItem'
+import type { PublicCarListing } from '~/utils/carsPublic'
 
 // Una clave que no tiene forma de clave (`ml-MLU1; drop`) es un 404 ANTES de tocar la base y
 // antes de que nuxt-og-image vuelva a pedir la página para leer su payload: `validate` corre
@@ -541,7 +576,12 @@ const costPreference = useCarCostPreference()
 const key = computed(() => String(route.params.key || ''))
 /** La búsqueda de la que vino (utils/listingSequence.ts): anterior, siguiente y volver. */
 const sequenceTo = (other: string) => localePath(carPath(other))
-const sequence = useListingNeighbors({ feed: 'autos', key: () => key.value, to: sequenceTo })
+const sequence = useListingNeighbors({
+  // «Los dos» y los usados son una lista; los 0 km, la suya.
+  feeds: ['autos', 'autos-0km'],
+  key: () => key.value,
+  to: sequenceTo,
+})
 const { data, error } = await useAsyncData<CarDetailResponse>(
   () => `car-${key.value}`,
   () => $fetch<CarDetailResponse>(`/api/cars/ficha/${encodeURIComponent(key.value)}`)
@@ -563,6 +603,13 @@ if (import.meta.server && (error.value || !data.value)) {
 // endpoint /__og-image__ que vuelve a pedir la página. Todo lo que cuelga de `car` tiene que
 // seguir vivo con `car.value === null`; `tests/unit/carsDetailPageStatus.test.ts` lo vigila.
 const car = computed(() => data.value?.car ?? null)
+/** Un 0 km: la misma ficha, sin lo que sólo dice algo de un usado (docs/app/AUTOS.md, «Autos 0 km»). */
+const isNew = computed(() => car.value?.condition === 'new')
+const priceText = computed(() =>
+  car.value ? `${car.value.priceFrom ? 'Desde ' : ''}${formatCarPrice(car.value)}` : ''
+)
+/** Contra el mismo auto del otro estado; en un 0 km el bloque también dice por qué no hay con qué. */
+const againstOther = computed(() => !!car.value?.newPrice || car.value?.usedPrice !== undefined)
 const { unit: economyUnit } = useCarEconomyUnit()
 /** El bloque de consumo tiene algo que decir (la unidad no cambia eso). */
 const hasConsumption = computed(
@@ -738,7 +785,7 @@ const hasPriceSection = computed(() => {
     d?.priceHistory ||
     value?.reference ||
     value?.saleSpeed ||
-    value?.newPrice
+    againstOther.value
   )
 })
 /** El costo por mes con la misma cuenta con la que abre «Costos» (components/cars/OwnershipCosts.vue). */
@@ -761,6 +808,7 @@ const sections = computed(() => {
   const d = data.value
   if (!value || !d) return []
   return carSheetSections({
+    isNew: isNew.value,
     price: hasPriceSection.value
       ? { verdict: verdict.value?.label ?? null, cheaper: rivals.value?.cheaper ?? 0 }
       : null,
@@ -781,8 +829,11 @@ const sections = computed(() => {
   })
 })
 const breadcrumbs = computed(() => [
-  { title: 'Autos usados', to: localePath(CARS_PATH) },
-  ...(data.value?.market
+  isNew.value
+    ? { title: 'Autos 0 km', to: localePath(CARS_NEW_PATH) }
+    : { title: 'Autos usados', to: localePath(CARS_PATH) },
+  // Los precios del modelo son de usados.
+  ...(data.value?.market && !isNew.value
     ? [
         {
           title: `${data.value.market.brand} ${data.value.market.model}`,
@@ -793,11 +844,14 @@ const breadcrumbs = computed(() => [
   { title: data.value?.car.title ?? 'Aviso' },
 ])
 const canonical = computed(() => `https://cambio-uruguay.com${carPath(key.value)}`)
-const title = computed(() => (car.value ? carTitleWithYear(car.value) : 'Aviso de auto usado'))
+/** Con su año, salvo un 0 km cuya web no lo dice. */
+const nameOf = (value: PublicCarListing) =>
+  value.yearInferred ? value.title : carTitleWithYear(value)
+const title = computed(() => (car.value ? nameOf(car.value) : 'Aviso de auto'))
 const description = computed(() =>
   car.value
-    ? `${carTitleWithYear(car.value)}, ${formatCarKm(car.value.km)}: ${formatCarPrice(car.value)}. Comparado contra avisos iguales en Uruguay.`
-    : 'Aviso de auto usado en Uruguay.'
+    ? `${nameOf(car.value)}, ${formatCarKm(car.value.km)}: ${priceText.value}. Comparado contra avisos iguales en Uruguay.`
+    : 'Aviso de auto en Uruguay.'
 )
 
 useSeoMeta({
@@ -829,7 +883,7 @@ useHead(() => ({
             name: car.value.title,
             brand: { '@type': 'Brand', name: car.value.brand },
             model: car.value.model,
-            vehicleModelDate: String(car.value.year),
+            ...(car.value.yearInferred ? {} : { vehicleModelDate: String(car.value.year) }),
             ...(car.value.km !== null
               ? {
                   mileageFromOdometer: {
@@ -884,7 +938,7 @@ useHead(() => ({
               price: car.value.price,
               priceCurrency: car.value.currency,
               url: car.value.permalink,
-              itemCondition: 'https://schema.org/UsedCondition',
+              itemCondition: `https://schema.org/${isNew.value ? 'New' : 'Used'}Condition`,
             },
           }),
         },

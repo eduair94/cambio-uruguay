@@ -173,3 +173,20 @@ describe("autos eléctricos (BYD Dolphin, muestra del 21/12/2026)", () => {
     expect([...set]).toEqual(["byd-dolphin"]);
   });
 });
+
+describe("años que sólo se venden 0 km", () => {
+  const years = new Map([["onix", [2018]], ["cruze", [2018]]]);
+  const records = [full("onix", 1_000), full("cruze", 2_000), full("recien-llegado", 9_000)];
+  const run = (fresh: Map<string, number[]>) => gradeModelYears(records, years, new Map(), undefined, undefined, fresh);
+
+  it("se califican con la misma vara, también en un modelo sin ningún usado", () => {
+    const report = run(new Map([["onix", [2019, 2018]], ["recien-llegado", [2019]]]));
+    expect(report.get("onix")!.years.map(entry => entry.year)).toEqual([2018, 2019]);
+    expect(yearOf(report, "recien-llegado", 2019).grade.ease).toBe("facil");
+  });
+  it("no mueven la nota de los usados", () => {
+    const before = run(new Map());
+    const after = run(new Map([["onix", [2019, 2020]], ["recien-llegado", [2019, 2020]]]));
+    for (const slug of ["onix", "cruze"]) expect(yearOf(after, slug, 2018)).toEqual(yearOf(before, slug, 2018));
+  });
+});

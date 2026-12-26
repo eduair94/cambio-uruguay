@@ -50,13 +50,20 @@ export function checkOf(checks: ReadonlyMap<string, ClosedCheck>, id: string, la
 }
 
 /** PURE. Who to ask: never asked first, then the ones not down a week ago; latest seen first. */
-export function checkQueue(candidates: ReadonlyArray<{ id: string; lastSeen: string }>, checks: ReadonlyMap<string, ClosedCheck>, now: Date, max: number): string[] {
+export function checkQueue(candidates: ReadonlyArray<{ id: string; lastSeen: string }>, checks: ReadonlyMap<string, ClosedCheck>, now: Date): string[] {
   const again = new Date(now.getTime() - RECHECK_DAYS * DAY).toISOString();
   const due = candidates
     .map(({ id, lastSeen }) => ({ id, lastSeen, check: checkOf(checks, id, lastSeen) }))
     .filter(({ check }) => !check || (check.answer !== "down" && check.at < again));
   due.sort((a, b) => Number(!!a.check) - Number(!!b.check) || b.lastSeen.localeCompare(a.lastSeen));
-  return [...new Set(due.map(row => row.id))].slice(0, max);
+  return [...new Set(due.map(row => row.id))];
+}
+
+/** PURE. One of each queue in turn, so a long one does not keep the other waiting for days. */
+export function takeTurns(first: readonly string[], second: readonly string[]): string[] {
+  const turns: string[] = [];
+  for (let i = 0; i < Math.max(first.length, second.length); i++) turns.push(...first.slice(i, i + 1), ...second.slice(i, i + 1));
+  return turns;
 }
 
 const collection = () => appConnection().db!.collection<ClosedCheck>(CLOSED_CHECKS_COLLECTION);

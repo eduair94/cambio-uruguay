@@ -15,6 +15,7 @@ const findOneLean = vi.fn()
 const findLean = vi.fn()
 const countDocuments = vi.fn()
 const aggregate = vi.fn()
+const findOneNewLean = vi.fn()
 const findNewLean = vi.fn()
 const countNew = vi.fn()
 const aggregateNew = vi.fn()
@@ -49,6 +50,7 @@ vi.mock('../../server/models/CarCatalog', () => ({
   // El catálogo aparte de los 0 km: con sus propias funciones, para ver quién lo lee.
   CarNewCatalogModel: {
     collection: { name: 'carnewcatalog' },
+    findOne: () => chain(findOneNewLean),
     find: () => chain(findNewLean),
     countDocuments: () => ({ maxTimeMS: countNew }),
     aggregate: (pipeline: unknown) => ({ option: () => aggregateNew(pipeline) }),
@@ -394,6 +396,52 @@ describe('used-car APIs', () => {
     await expect(fichaHandler({} as never)).rejects.toMatchObject({ statusCode: 404 })
     findOneLean.mockRejectedValue(new Error('down'))
     await expect(fichaHandler({} as never)).rejects.toMatchObject({ statusCode: 503 })
+  })
+  it('un 0 km tiene ficha y costos, comparado con los demás 0 km y nunca con usados', async () => {
+    getRouterParam.mockReturnValue('ml-MLU700900')
+    const fresh = {
+      ...row,
+      source: 'mercadolibre',
+      key: 'ml-MLU700900',
+      condition: 'new',
+      km: 0,
+      year: 2026,
+      trim: 'GLX',
+      price: 20_000,
+      priceUsd: 20_000,
+    }
+    findOneLean.mockResolvedValue(null)
+    findOneNewLean.mockResolvedValue(fresh)
+    findNewLean.mockResolvedValue(
+      [19_000, 19_500, 20_500, 21_000, 21_500].map((priceUsd, index) => ({
+        ...fresh,
+        key: `ml-MLU70090${index + 1}`,
+        price: priceUsd,
+        priceUsd,
+      }))
+    )
+    findLean.mockClear()
+    const detail = (await fichaHandler({} as never)) as {
+      car: { key: string; condition?: string }
+      cohort: unknown
+      insight: { position: { n: number; basis: string } | null } | null
+    }
+    expect(detail.car).toMatchObject({ key: 'ml-MLU700900', condition: 'new' })
+    expect(detail.cohort).toBeNull()
+    expect(detail.insight?.position).toMatchObject({ n: 5, basis: 'version' })
+    expect(findLean).not.toHaveBeenCalled()
+
+    loadCarFuelPrices.mockResolvedValueOnce({
+      asOf: 'hoy',
+      latest: { super95: 87, gasoil50s: 62 },
+    })
+    loadCarAdvisor.mockResolvedValueOnce({ usdUyu: 40, data: { models: [], typicalDrop: 0.06 } })
+    const { costs } = (await costsHandler({} as never)) as {
+      costs: { patente: { basis: string } } | null
+    }
+    expect(costs?.patente.basis).toBe('new')
+    findOneNewLean.mockReset()
+    findNewLean.mockReset()
   })
   it('serves an advert even when optional market data fails', async () => {
     getRouterParam.mockReturnValue('ml-MLU700355317')

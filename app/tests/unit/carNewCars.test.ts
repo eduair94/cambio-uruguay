@@ -89,12 +89,29 @@ describe('la búsqueda de autos y sus 0 km', () => {
       opportunity: '1',
       noRisk: '1',
       source: 'facebook',
-      costMax: '9000',
+      sale: 'rapida',
       sort: 'km_asc',
       fuel: 'electrico',
       priceMax: '30000',
     })
     expect(carsQueryParams(query)).toEqual({ estado: '0km', fuel: 'electrico', priceMax: '30000' })
+  })
+
+  it('repuestos, costo, consumo, puertas y color filtran y ordenan también los 0 km', () => {
+    const asked = {
+      estado: '0km',
+      rep: 'facil',
+      repcosto: 'economico',
+      costMax: '9000',
+      l100Max: '7',
+      doors: '5',
+      color: 'gris',
+      size: 'chico',
+      sort: 'cost_asc',
+    }
+    expect(carsQueryParams(normalizeCarsQuery(asked))).toEqual(asked)
+    for (const sort of ['parts_easy', 'parts_cheap', 'patente_asc', 'consumption_asc'])
+      expect(normalizeCarsQuery({ estado: '0km', sort }).sort).toBe(sort)
   })
 
   it('limpiar los filtros conserva qué autos se miran', () => {

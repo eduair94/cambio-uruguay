@@ -29,8 +29,8 @@ export interface ClosedListing {
   part: "facebook" | "portales";
   rubro: ClosedRubro;
   state: ClosedState;
-  /** 1 when the advert's own portal says why (sold, reserved, paused); 0 when we only know it left. */
-  certain: 0 | 1;
+  /** The default order: 2 sold, 1 reserved or paused, 0 when we only know it left. */
+  certain: 0 | 1 | 2;
   /** ISO instant, or day, we first saw it that way. For `unlisted`, the last day it was published. */
   since: string;
   title: string;

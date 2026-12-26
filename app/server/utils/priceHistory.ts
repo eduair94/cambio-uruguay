@@ -94,12 +94,10 @@ export async function pricewatchHistory(
   return found
 }
 
-/** autos: `carlistings.priceHistory`, la serie que se actualiza cada hora. */
-export async function carHistory(key: string): Promise<PriceHistorySeries | null> {
+/** La serie de un aviso en una colección con la forma de autos: un punto cada vez que cambia el precio. */
+async function listingHistory(name: string, key: string): Promise<PriceHistorySeries | null> {
   if (!ID.test(key)) return null
-  const cars = collection('carlistings')
-  if (!cars) return null
-  const row = await cars.findOne(
+  const row = await collection(name)?.findOne(
     { key },
     {
       projection: {
@@ -117,28 +115,16 @@ export async function carHistory(key: string): Promise<PriceHistorySeries | null
   return series ? publicSeries(series) : null
 }
 
-/** motos: `motolistings.priceHistory`, la misma forma que autos (un punto al cambiar el precio). */
-export async function motoHistory(key: string): Promise<PriceHistorySeries | null> {
-  if (!ID.test(key)) return null
-  const motos = collection('motolistings')
-  if (!motos) return null
-  const row = await motos.findOne(
-    { key },
-    {
-      projection: {
-        _id: 0,
-        key: 1,
-        firstSeen: 1,
-        lastSeen: 1,
-        priceHistory: 1,
-        'listing.currency': 1,
-      },
-      maxTimeMS: 4000,
-    }
-  )
-  const series = row ? seriesFromCarListing(row) : null
-  return series ? publicSeries(series) : null
-}
+/** autos: `carlistings.priceHistory`, que se actualiza cada hora; los 0 km, en `carnewlistings`. */
+export const carHistory = async (
+  key: string,
+  condition?: 'new'
+): Promise<PriceHistorySeries | null> =>
+  listingHistory(condition === 'new' ? 'carnewlistings' : 'carlistings', key)
+
+/** motos: `motolistings.priceHistory`. */
+export const motoHistory = async (key: string): Promise<PriceHistorySeries | null> =>
+  listingHistory('motolistings', key)
 
 /** alquiler y venta: `marketpricelogs`, un punto sólo cuando el precio cambia. */
 export async function marketHistory(

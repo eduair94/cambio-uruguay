@@ -30,6 +30,9 @@
         />
         <p class="text-caption text-medium-emphasis mb-0">
           En dólares, sobre lo que pide hoy. Es una cuenta con el ritmo actual, no un pronóstico.
+          <template v-if="isNew">
+            El ritmo está medido en usados: el primer año de un 0 km puede ser distinto.
+          </template>
         </p>
       </CarsFigureBlock>
       <CarsFigureBlock
@@ -124,15 +127,16 @@
           <dd>
             <strong class="car-owning__figure">
               {{ insight.supply.listings.toLocaleString('es-UY') }}
-              <small>{{ car.model }} publicados</small>
+              <small>{{ car.model }} {{ isNew ? '0 km publicados' : 'publicados' }}</small>
             </strong>
             <span class="car-owning__note">
               <template v-if="insight.supply.sameYear">
                 {{ insight.supply.sameYear }} son del {{ car.year }}.
               </template>
-              <NuxtLink :to="localePath(carMarketPath(car.marketSlug))"
-                >Precios del {{ car.model }} por año y versión</NuxtLink
-              >
+              <NuxtLink :to="modelListTo">
+                <template v-if="isNew">Ver todos los {{ car.model }} 0 km</template>
+                <template v-else>Precios del {{ car.model }} por año y versión</template>
+              </NuxtLink>
             </span>
           </dd>
         </div>
@@ -168,11 +172,16 @@
 <script setup lang="ts">
 import { carPartsIndexPhrase } from '~/utils/carParts'
 import { carValueForecast, carYearWindow, type CarInsight } from '~/utils/carInsight'
+import { carNewCarsLocation } from '~/utils/carNewPrice'
 import { carMarketPath, formatCarUsd } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
 
 const props = defineProps<{ insight: CarInsight; car: PublicCarListing }>()
 const localePath = useLocalePath()
+const isNew = computed(() => props.car.condition === 'new')
+const modelListTo = computed(() =>
+  localePath(isNew.value ? carNewCarsLocation(props.car) : carMarketPath(props.car.marketSlug))
+)
 
 const depreciation = computed(() => props.insight.depreciation)
 const percent = (value: number): string =>

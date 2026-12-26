@@ -85,6 +85,10 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
             muy por debajo del resto no cuenta, porque suele ser una seña o la primera cuota.
           </li>
           <li>
+            La patente es una estimación con la regla de un 0 km sobre el precio publicado. Los
+            repuestos son los del modelo: precio y cuántos vendedores los tienen.
+          </li>
+          <li>
             El usado es el precio del medio de los avisos del mismo modelo y año, de cualquier
             versión. Al abrir un auto ves la misma comparación, y con «Los dos» quedan nuevos y
             <NuxtLink :to="localePath(CARS_PATH)">usados</NuxtLink> en una sola lista.
