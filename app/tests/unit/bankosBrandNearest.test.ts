@@ -35,18 +35,20 @@ describe('pointsByDistance', () => {
 })
 
 describe('BrandDetailLocations', () => {
-  const src = readFileSync(
-    fileURLToPath(new URL('../../components/bankos/BrandDetailLocations.vue', import.meta.url)),
-    'utf8'
-  )
+  const read = (path: string) =>
+    readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), 'utf8')
+  const src = read('components/bankos/BrandDetailLocations.vue')
+  const useHere = read('composables/useHere.ts')
 
   it('offers the nearest location to a brand with more than one', () => {
     expect(src).toMatch(/v-if="points\.length > 1"/)
     expect(src).toMatch(/pointsByDistance\(/)
-    expect(src).toMatch(/getCurrentPosition/)
+    expect(src).toMatch(/= useHere\(\)/)
+    expect(useHere).toMatch(/getCurrentPosition/)
   })
 
   it('never puts the position in the URL or storage', () => {
-    expect(src).not.toMatch(/localStorage|sessionStorage|router\.(push|replace)|navigateTo/)
+    for (const code of [src, useHere])
+      expect(code).not.toMatch(/localStorage|sessionStorage|router\.(push|replace)|navigateTo/)
   })
 })

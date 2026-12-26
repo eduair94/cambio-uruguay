@@ -1,12 +1,15 @@
 // De las listas unidas a las fichas que se publican.
 import { createHash } from "crypto";
-import { mergeLists, type Draft } from "./merge";
+import { draftOf, listedOf, matchHomes, mergeLists, type Draft, type Listed } from "./merge";
 import type { OfficialLists } from "./sources";
 import { fold } from "./text";
 import type { BarrioLookup, ResidencialEntry, ResidencialStatus, ResidencialesSnapshot } from "./types";
 
-/** Establecimientos que pidieron no aparecer (id de la ficha). La baja llega por /contacto y se anota acá. */
-export const RESIDENCIAL_OPT_OUT: ReadonlySet<string> = new Set();
+/**
+ * Establecimientos que pidieron no aparecer; la baja llega por /contacto. Con su nombre y su dirección y no con
+ * el id: así siguen afuera cuando una lista nueva los escribe distinto.
+ */
+export const RESIDENCIAL_OPT_OUT: readonly Listed[] = [];
 
 export const STATUS_ORDER: readonly ResidencialStatus[] = ["habilitado", "certificado-social", "estuvo-habilitado", "registro"];
 
@@ -31,9 +34,11 @@ function shownName(home: Draft): string {
 const idOf = (home: Draft): string =>
   createHash("sha256").update([home.department, fold(home.name), fold(home.address ?? "")].join("|")).digest("hex").slice(0, 12);
 
-export function buildEntries(lists: OfficialLists, barrios: readonly BarrioLookup[]): ResidencialEntry[] {
+export function buildEntries(lists: OfficialLists, barrios: readonly BarrioLookup[], optOut = RESIDENCIAL_OPT_OUT): ResidencialEntry[] {
+  const left = optOut.map(home => draftOf(listedOf(home)));
   const known = new Map(barrios.map(lookup => [lookup.address, lookup.barrio]));
   return mergeLists(lists)
+    .filter(home => !left.some(gone => matchHomes(gone, home) === "same"))
     .map(home => ({
       id: idOf(home),
       name: shownName(home),
@@ -48,8 +53,25 @@ export function buildEntries(lists: OfficialLists, barrios: readonly BarrioLooku
       socialCertificate: home.socialCertificate,
       lastLicensed: home.lastLicensed,
     }))
-    .filter(entry => !RESIDENCIAL_OPT_OUT.has(entry.id))
     .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) || a.name.localeCompare(b.name, "es"));
+}
+
+/**
+ * El `id` sale del nombre y la dirección, y una edición nueva los escribe distinto: «Cristal» pasa a
+ * «Residencial Cristal». Si la casa es la misma con la regla que une las listas, conserva el que tenía, y con
+ * él la dirección de su página y lo averiguado. Si hay dos que podrían ser, ninguna lo hereda.
+ */
+export function keepIds(entries: readonly ResidencialEntry[], published: readonly ResidencialEntry[]): ResidencialEntry[] {
+  const before = new Set(published.map(entry => entry.id));
+  const now = new Set(entries.map(entry => entry.id));
+  const draft = (entry: ResidencialEntry): Draft => draftOf(listedOf(entry));
+  const gone = published.filter(entry => !now.has(entry.id)).map(entry => ({ id: entry.id, draft: draft(entry) }));
+  const fresh = entries.filter(entry => !before.has(entry.id)).map(entry => {
+    const own = draft(entry);
+    return { id: entry.id, was: gone.filter(old => matchHomes(old.draft, own) === "same").map(old => old.id) };
+  });
+  const heirs = new Map(fresh.filter(({ was }) => was.length === 1 && fresh.filter(other => other.was.includes(was[0])).length === 1).map(({ id, was }) => [id, was[0]]));
+  return entries.map(entry => ({ ...entry, id: heirs.get(entry.id) ?? entry.id }));
 }
 
 type Published = Pick<ResidencialesSnapshot, "editions" | "entries">;

@@ -66,19 +66,46 @@ filtrado) y lo lee `useResidencialesDirectory`.
 
     <DirectoryFilterChips :chips="chips" @remove="chip => without(chip.keys)" @clear="clear" />
 
-    <h2
-      :id="`${RESULTS_ID}-title`"
-      class="cu-block-title rs-dir__count"
-      aria-live="polite"
-      data-testid="residenciales-count"
-    >
-      {{ payload.matched.toLocaleString('es-UY') }}
-      {{ payload.matched === 1 ? 'residencial' : 'residenciales' }}
-    </h2>
+    <div class="rs-dir__head">
+      <h2
+        :id="`${RESULTS_ID}-title`"
+        class="cu-block-title"
+        aria-live="polite"
+        data-testid="residenciales-count"
+      >
+        {{ payload.matched.toLocaleString('es-UY') }}
+        {{ payload.matched === 1 ? 'residencial' : 'residenciales' }}
+      </h2>
+      <VBtnToggle
+        :model-value="query.vista"
+        mandatory
+        divided
+        density="comfortable"
+        variant="outlined"
+        aria-label="Cómo ver los residenciales"
+        data-testid="residenciales-vista"
+        @update:model-value="setView"
+      >
+        <VBtn value="lista" prepend-icon="mdi-view-list-outline">Lista</VBtn>
+        <VBtn value="mapa" prepend-icon="mdi-map-outline">Mapa</VBtn>
+      </VBtnToggle>
+    </div>
 
     <VAlert v-if="payload.unavailable" type="warning" variant="tonal">
       No pudimos cargar la lista en este momento. Probá de nuevo en unos minutos.
     </VAlert>
+    <!-- Antes que «ningún residencial»: el mapa dibujado se queda, y el filtro se saca desde su barra. -->
+    <ResidencialesMapBrowser
+      v-else-if="query.vista === 'mapa'"
+      :zone="zone"
+      :query="query"
+      :editions="payload.editions!"
+      :chips="chips"
+      :filters-open="filtersOpen"
+      @list="setView('lista')"
+      @filters="openFilters"
+      @remove="removeChip"
+    />
     <EmptyResults
       v-else-if="!payload.items.length"
       title="Ningún residencial con estos filtros"
@@ -99,7 +126,7 @@ filtrado) y lo lee `useResidencialesDirectory`.
       </ul>
     </DirectoryResultsLoading>
     <VPagination
-      v-if="payload.matched > payload.perPage"
+      v-if="query.vista === 'lista' && payload.matched > payload.perPage"
       :model-value="payload.page"
       :length="directoryPageCount(payload.matched, payload.perPage)"
       :total-visible="3"
@@ -117,7 +144,9 @@ import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTrac
 import { directoryPageCount } from '~/utils/pageWithinResults'
 import {
   RESIDENCIALES_SORTS,
+  RESIDENCIAL_FEATURE_KEYS,
   RESIDENCIAL_STATUSES,
+  type ResidencialesChipKey,
   type ResidencialesQuery,
   residencialesChips,
   residencialesFilterKeys,
@@ -139,10 +168,18 @@ const filterKeys = residencialesFilterKeys(zone)
 const chips = computed(() => residencialesChips(query.value, payload.value.facets))
 
 const track = useTrack()
-const TRACKED = { estado: RESIDENCIAL_STATUSES.map(status => status.id) }
+const TRACKED = {
+  estado: RESIDENCIAL_STATUSES.map(status => status.id),
+  tiene: RESIDENCIAL_FEATURE_KEYS,
+}
 function update(patch: Partial<ResidencialesQuery>) {
   const next = { ...query.value, pagina: 1, ...patch }
-  const filtersOf = ({ pagina: _page, orden: _sort, ...filters }: ResidencialesQuery) => filters
+  const filtersOf = ({
+    pagina: _page,
+    orden: _sort,
+    vista: _view,
+    ...filters
+  }: ResidencialesQuery) => filters
   trackFilterChanges(track, 'residenciales', filtersOf(query.value), filtersOf(next), {
     values: TRACKED,
   })
@@ -155,9 +192,13 @@ function update(patch: Partial<ResidencialesQuery>) {
   )
   router.replace({ query: residencialesQueryParams(next) })
 }
-const without = (keys: readonly (keyof ResidencialesQuery)[]) =>
+const without = (keys: readonly ResidencialesChipKey[]) =>
   update(residencialesQueryWithout(query.value, keys))
-const clear = () => update({ ...residencialesNormalizeQuery(zone, {}), orden: query.value.orden })
+const clear = () => {
+  const { orden, vista } = query.value
+  update({ ...residencialesNormalizeQuery(zone, {}), orden, vista })
+}
+const setView = (vista: ResidencialesQuery['vista']) => update({ vista })
 function removeChip(key: string) {
   const chip = chips.value.find(item => item.key === key)
   if (chip) without(chip.keys)
@@ -188,12 +229,12 @@ function search(value: string) {
 onBeforeUnmount(() => clearTimeout(timer))
 
 // El cajón del celular junta los cambios y navega una sola vez.
-const NO_FILTERS = { departamento: '', lugar: '', estado: '' }
+const NO_FILTERS = { departamento: '', lugar: '', estado: '', tiene: '' }
 const draft = reactive({ ...NO_FILTERS })
 const filtersOpen = ref(false)
 function openFilters() {
-  const { departamento, lugar, estado } = query.value
-  Object.assign(draft, { departamento, lugar, estado })
+  const { departamento, lugar, estado, tiene } = query.value
+  Object.assign(draft, { departamento, lugar, estado, tiene })
   filtersOpen.value = true
 }
 function applyDraft() {
@@ -240,7 +281,12 @@ const relaxSuggestions = useRelaxCounts({
     display: grid;
   }
 }
-.rs-dir__count {
+.rs-dir__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cu-space-2) var(--cu-space-4);
+  align-items: center;
+  justify-content: space-between;
   margin: var(--cu-space-4) 0 var(--cu-space-3);
 }
 .rs-dir__grid {

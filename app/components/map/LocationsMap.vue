@@ -110,6 +110,8 @@ interface Branch {
   icon?: string
   /** What the icon means, in words, for screen readers («Restaurantes»). */
   iconLabel?: string
+  /** `#rrggbb` of the marker, when the colour means something. Without it, one per `origin`. */
+  color?: string
 }
 
 interface CashPoint {
@@ -494,8 +496,7 @@ function labelIcon(b: Branch, highlighted: boolean) {
 
 function pinIcon(b: Branch, highlighted: boolean) {
   if (b.label) return labelIcon(b, highlighted)
-  const origin = b.origin
-  const c = colorFor(origin)
+  const c = b.color && /^#[\da-f]{6}$/i.test(b.color) ? b.color : colorFor(b.origin)
   const icon = markerIcon(b)
   if (icon) {
     // A dot with the place's kind inside, in the issuer's colour: 12px could not hold an icon.

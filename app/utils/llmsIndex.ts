@@ -109,6 +109,11 @@ export const LLMS_STABLE_PATTERNS: ReadonlyArray<{
     what: 'residenciales de un departamento, una ciudad o un barrio, con los habilitados primero',
   },
   {
+    directorio: 'residenciales',
+    pattern: '/residenciales-para-adultos-mayores-uruguay/residencial/<nombre>',
+    what: 'un residencial: qué lista oficial lo nombra, dirección, teléfono y lo que ofrece según su sitio',
+  },
+  {
     directorio: 'ventas',
     pattern: '/casas-en-venta/<zona>',
     what: 'casas en venta en la zona y precio pedido por dormitorios',

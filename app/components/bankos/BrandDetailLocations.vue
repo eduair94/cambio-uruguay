@@ -92,7 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import {
   bankosLocationPath,
   directionsUrl,
@@ -120,40 +120,17 @@ const props = defineProps<Props>()
 
 const localePath = useLocalePath()
 
-const here = ref<{ lat: number; lng: number } | null>(null)
-const locating = ref(false)
-const geoError = ref('')
+const { here, locating, error: geoError, locate } = useHere()
 const listOpen = ref(false)
+watch(here, () => {
+  listOpen.value = true
+})
 
 /** Con la posición, del más cercano al más lejano (con la distancia); sin ella, como vienen. */
 const listed = computed<Array<Props['points'][number] & { distanceM?: number }>>(() =>
   here.value ? pointsByDistance(props.points, here.value) : props.points
 )
 const nearest = computed(() => (here.value ? (listed.value[0] ?? null) : null))
-
-function locate() {
-  geoError.value = ''
-  if (!import.meta.client || !('geolocation' in navigator)) {
-    geoError.value = 'Este navegador no permite compartir la ubicación. Acercá el mapa a tu zona.'
-    return
-  }
-  locating.value = true
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      locating.value = false
-      here.value = { lat: pos.coords.latitude, lng: pos.coords.longitude }
-      listOpen.value = true
-    },
-    err => {
-      locating.value = false
-      geoError.value =
-        err.code === err.PERMISSION_DENIED
-          ? 'No diste permiso para usar tu ubicación. Acercá el mapa a tu zona para verlos.'
-          : 'No se pudo leer tu ubicación (probá con el GPS encendido). Acercá el mapa a tu zona.'
-    },
-    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
-  )
-}
 
 const branches = computed(() =>
   props.points.map(p => ({
