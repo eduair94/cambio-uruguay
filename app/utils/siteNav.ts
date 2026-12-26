@@ -2731,7 +2731,7 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
-        // La puerta a la página de cada modelo (DYNAMIC_ROUTE_KEYS): cuántos hay y desde cuánto.
+        // La puerta a la página de cada marca y de cada modelo (DYNAMIC_ROUTE_KEYS): cuántos hay y desde cuánto.
         to: '/autos-usados-uruguay/precios',
         labelKey: 'nav.usedCarModels',
         icon: 'mdi-car-search-outline',
@@ -2746,6 +2746,9 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'gol usado',
           'suzuki swift usado',
           'fiat usados uruguay',
+          'byd usados',
+          'chevrolet usados',
+          'toyota usados uruguay',
         ],
       },
       {
@@ -6547,6 +6550,7 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   // La ficha de cada aviso de computadora o pieza usada (noindex, vence en días). Misma sección que
   // su directorio.
   'computadoras-usadas-uruguay/aviso/[slug]': 'consumer',
+  'autos-usados-uruguay/marcas/[marca]': 'cars',
   'autos-usados-uruguay/precios/[slug]': 'cars',
   'autos-usados-uruguay/preguntas/[slug]': 'cars',
   'repuestos-de-autos-uruguay/[marca]': 'cars',

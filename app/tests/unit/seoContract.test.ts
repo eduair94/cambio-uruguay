@@ -214,6 +214,8 @@ const NOINDEXED = [
   // Por presupuesto: se indexa con modelos suficientes en el tramo; si no, noindex.
   'autos-usados-uruguay/hasta-[monto]-dolares.vue',
   'autos-usados-uruguay/index.vue',
+  // Una marca con un solo modelo o un puñado de avisos no se indexa.
+  'autos-usados-uruguay/marcas/[marca].vue',
   'autos-usados-uruguay/precios/[slug].vue',
   // La portada de modelos: noindex sólo si la lista no se pudo leer.
   'autos-usados-uruguay/precios/index.vue',

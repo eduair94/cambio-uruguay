@@ -587,6 +587,14 @@ function flag(value: unknown): boolean {
   return text(value, 4) === '1'
 }
 
+/** Mercado Libre lista la misma marca con dos nombres: quien busca BYD busca las dos. */
+const SAME_BRAND: Readonly<Record<string, string>> = { 'byd-auto': 'byd' }
+export const carBrandSlug = (slug: string): string => SAME_BRAND[slug] ?? slug
+const carBrandSlugs = (slug: string): string[] => [
+  slug,
+  ...Object.keys(SAME_BRAND).filter(other => SAME_BRAND[other] === slug),
+]
+
 const slugParam = (value: unknown): string => {
   const raw = text(value, 80)
   return SLUG.test(raw) ? raw : ''
@@ -631,7 +639,7 @@ function anyCarsQuery(input: Record<string, unknown>): CarsQuery {
   return {
     estado,
     q: text(input.q, 80),
-    brand: slugParam(input.brand),
+    brand: carBrandSlug(slugParam(input.brand)),
     model: slugParam(input.model),
     yearMin,
     yearMax,
@@ -723,7 +731,10 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
   const match: Record<string, unknown> = {
     lastSeen: { $gte: new Date(now.getTime() - freshDays * 86_400_000).toISOString() },
   }
-  if (query.brand) match.brandSlug = query.brand
+  if (query.brand) {
+    const slugs = carBrandSlugs(query.brand)
+    match.brandSlug = slugs.length > 1 ? { $in: slugs } : query.brand
+  }
   if (query.model) match.marketSlug = query.model
   if (query.yearMin !== null || query.yearMax !== null) {
     match.year = {

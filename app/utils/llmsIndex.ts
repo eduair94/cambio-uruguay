@@ -133,8 +133,13 @@ export const LLMS_STABLE_PATTERNS: ReadonlyArray<{
   },
   {
     directorio: 'autos',
+    pattern: '/autos-usados-uruguay/marcas/<marca>',
+    what: 'todos los modelos usados de la marca, cuántos hay de cada uno y desde cuánto',
+  },
+  {
+    directorio: 'autos',
     pattern: '/autos-usados-uruguay/precios/<marca-modelo>',
-    what: 'avisos del modelo, el más barato, y precio por año y por versión',
+    what: 'avisos del modelo por año, el más barato, y precio por año y por versión',
   },
   {
     directorio: 'autos',

@@ -17,6 +17,7 @@ import {
 } from '../../utils/carParts'
 import { CAR_REVIEW_BANDS, CAR_REVIEW_BAND_LABELS, carReviewBand } from '../../utils/carReviews'
 import { CAR_SIZES, CAR_SIZE_LABELS } from '../../utils/carSize'
+import { mergeCarBrandFacets } from '../../utils/carFacets'
 import { loadCarAdvisor, loadCarCatalogMeta, loadCarNewCatalogMeta, publicCarRow } from './cars'
 import { carsFacet, searchCars } from './carsSearch'
 import type { DirectorySource } from './closedDirectory'
@@ -115,7 +116,7 @@ export async function carsListResponse(
         { link: 'permalink', photo: 'picture' }
       ),
       facets: {
-        brands,
+        brands: mergeCarBrandFacets(brands),
         models,
         departments,
         sources: sources
