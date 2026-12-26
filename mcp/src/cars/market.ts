@@ -1,6 +1,7 @@
 // Car tools beyond the directory: opportunities against a fixed cohort, one advert
 // in detail, a model by year and version, declared risks, and the market report.
 
+import { closedNotice } from "../closed.js";
 import { compact, fmt, fold, money, pct, siteUrl, slugify, type QueryValue } from "../format.js";
 import { UserInputError, type ToolOutput } from "../output.js";
 import { TTL, type SiteApi } from "../site.js";
@@ -116,7 +117,8 @@ export async function getCar(site: SiteApi, input: { key: string }): Promise<Too
   const car = compactCar(res.car);
   const cohort = res.cohort;
   const similar = (res.similar ?? []).slice(0, 5).map(compactCar);
-  const lines = [carLine(car)];
+  const closed = closedNotice(res.car.closed);
+  const lines = [...(closed ? [closed.line] : []), carLine(car)];
   if (cohort?.median && car.priceUsd) {
     const diff = (car.priceUsd - cohort.median) / cohort.median;
     lines.push(
@@ -129,7 +131,7 @@ export async function getCar(site: SiteApi, input: { key: string }): Promise<Too
     lines.push(...car.declaredRisks.map((r) => `El vendedor declara ${r.what}: "${r.quote ?? ""}"`));
   if (similar.length) lines.push("Parecidos:", ...similar.map((c, n) => `${n + 1}. ${carLine(c)}`));
   if (res.market?.slug) lines.push(`Precios del modelo por año y versión: ${siteUrl(`/autos-usados-uruguay/precios/${res.market.slug}`)}`);
-  return { text: lines.join("\n"), data: { car, cohort: cohort ?? null, similar, modelSlug: res.market?.slug ?? null } };
+  return { text: lines.join("\n"), data: { car, closed: closed?.data ?? null, cohort: cohort ?? null, similar, modelSlug: res.market?.slug ?? null } };
 }
 
 interface MarketResponse {

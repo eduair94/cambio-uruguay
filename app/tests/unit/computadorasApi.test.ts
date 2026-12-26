@@ -15,6 +15,7 @@ const catalogCount = vi.fn()
 const metaFindOneLean = vi.fn()
 const partFindLean = vi.fn()
 const aggregateResult = vi.fn()
+const closedCopyLean = vi.fn()
 const catalogFindFilters: unknown[] = []
 const partFindFilters: unknown[] = []
 const countFilters: unknown[] = []
@@ -65,6 +66,11 @@ vi.mock('../../server/models/ComputerPart', () => ({
       return chain(partFindLean)
     },
   },
+}))
+
+vi.mock('../../server/models/ClosedCopies', () => ({
+  closedCopyKey: () => 'slug',
+  closedCopyModel: () => ({ findOne: () => chain(closedCopyLean) }),
 }))
 
 const { getQuery, getRouterParam } = installNitroGlobals()
@@ -141,6 +147,7 @@ beforeEach(() => {
   catalogFindOneLean.mockReset().mockReturnValue(null)
   catalogCount.mockReset().mockReturnValue(0)
   metaFindOneLean.mockReset().mockReturnValue(null)
+  closedCopyLean.mockReset().mockReturnValue(null)
   partFindLean.mockReset().mockReturnValue([])
   aggregateResult.mockReset().mockReturnValue([])
   getQuery.mockReset().mockReturnValue({})
@@ -319,6 +326,26 @@ describe('GET /api/computadoras/aviso/<slug>', () => {
     getRouterParam.mockReturnValue('fb-1234567890')
     await expect((await avisoHandler())({} as never)).rejects.toMatchObject({ statusCode: 404 })
     expect(headers).toContainEqual(['cache-control', 'no-store'])
+  })
+
+  it('la que ya no se ofrece contesta con su copia y qué le pasó', async () => {
+    getRouterParam.mockReturnValue('fb-1234567890')
+    const url = 'https://www.facebook.com/marketplace/item/1234567890/'
+    const copy = (state: string) => ({
+      ...LISTING,
+      url: state === 'removed' ? url : '',
+      image: 'https://example.com/1.jpg',
+      closed: { state, since: '2026-12-20', days: 5, listedExact: true },
+    })
+    closedCopyLean.mockReturnValue(copy('sold'))
+    const sold = (await (await avisoHandler())({} as never)).computer
+    expect(sold.closed).toEqual({ state: 'sold', since: '2026-12-20', days: 5, exact: true })
+    expect(sold.image).toBe('https://example.com/1.jpg')
+
+    // Un aviso que su dueño borró se cuenta sin su foto ni su enlace.
+    closedCopyLean.mockReturnValue(copy('removed'))
+    const removed = (await (await avisoHandler())({} as never)).computer
+    expect(removed).toMatchObject({ image: null, url: '', closed: { state: 'removed' } })
   })
 
   it('un fallo de base es 503, nunca un 404: un negativo falso saca la ficha', async () => {

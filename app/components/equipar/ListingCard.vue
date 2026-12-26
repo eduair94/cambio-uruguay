@@ -17,6 +17,7 @@
       />
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
+      <ClosedMark :closed="producto.closed" />
       <div class="cu-listing-card__badges">
         <span
           class="cu-listing-card__pill"

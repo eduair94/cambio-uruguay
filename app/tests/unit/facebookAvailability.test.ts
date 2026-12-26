@@ -448,9 +448,9 @@ describe('cableado', () => {
   const directories = [
     'components/equipar/Directorio.vue',
     'components/cars/Directory.vue',
-    'components/computadoras/Directory.vue',
-    'pages/cortadoras-de-cesped-uruguay.vue',
-    'pages/motos-usadas-uruguay/index.vue',
+    'components/computadoras/Results.vue',
+    'components/cortacesped/Directory.vue',
+    'components/motos/Directory.vue',
     'pages/oportunidades-computadoras-usadas-uruguay.vue',
   ]
 

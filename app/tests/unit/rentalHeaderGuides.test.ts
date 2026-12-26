@@ -56,7 +56,7 @@ describe('guías de antes de alquilar, en la barra de la sección', () => {
 
   it('la página no vuelve a tener su propia lista de enlaces arriba', () => {
     const header = source.slice(
-      source.indexOf('<header class="rentals-head">'),
+      source.indexOf('<header v-if="!closed" class="rentals-head">'),
       source.indexOf('</header>')
     )
     expect(header.length).toBeGreaterThan(0)

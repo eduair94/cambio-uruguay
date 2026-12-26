@@ -1,12 +1,12 @@
 <!--
   «Vendidos y retirados» en el encabezado de un directorio: los avisos de ese rubro que dejaron de
-  ofrecerse (/avisos-vendidos-uruguay, docs/app/AVISOS_VENDIDOS.md).
+  ofrecerse, en su propia página (utils/closedPages.ts, docs/app/AVISOS_VENDIDOS.md).
 
-    <DirectoryClosedLink rubro="autos" />
+    <DirectoryClosedLink page="autos" />
 -->
 <template>
   <NuxtLink
-    :to="{ path: localePath(CLOSED_PATH), query: { rubro } }"
+    :to="{ path: localePath(target.path), query }"
     class="cu-link cu-icon-link"
     data-testid="closed-link"
   >
@@ -17,16 +17,25 @@
       aria-hidden="true"
     />
     <!-- En el teléfono, una palabra: con las dos bajaba de renglón y empujaba el primer precio. -->
-    <span class="d-md-none">{{ rubro === 'alquileres' ? 'Alquilados' : 'Vendidos' }}</span>
+    <span class="d-md-none">{{ rented ? 'Alquilados' : 'Vendidos' }}</span>
     <span class="d-none d-md-inline">{{
-      rubro === 'alquileres' ? 'Alquilados y retirados' : 'Vendidos y retirados'
+      rented ? 'Alquilados y retirados' : 'Vendidos y retirados'
     }}</span>
   </NuxtLink>
 </template>
 
 <script setup lang="ts">
-import { CLOSED_PATH, type ClosedRubro } from '~/utils/closedListings'
+import { closedPage, type ClosedPageKey } from '~/utils/closedPages'
 
-defineProps<{ rubro: ClosedRubro }>()
+const props = withDefaults(
+  defineProps<{
+    page: ClosedPageKey
+    /** Los filtros que la página de cerrados entiende igual (la categoría de equipar). */
+    query?: Record<string, string>
+  }>(),
+  { query: () => ({}) }
+)
 const localePath = useLocalePath()
+const target = computed(() => closedPage(props.page))
+const rented = computed(() => target.value.rubro === 'alquileres')
 </script>

@@ -55,6 +55,7 @@ import type {
   PublicCarSource,
   PublicCarTransmission,
 } from './carsPublic'
+import type { ClosedFacets, MaybeClosed } from './closedScope'
 import { directoryPage } from './pageWithinResults'
 import { orderedRange } from './orderedRange'
 
@@ -406,13 +407,16 @@ export interface CarFacet {
   count: number
 }
 
+/** Un auto de la lista o de su ficha; con `closed` si ya no se ofrece (docs/app/AVISOS_VENDIDOS.md). */
+export type CarListing = PublicCarListing & MaybeClosed
+
 export interface CarsResponse {
   generatedAt: string
   usdUyu: number
   total: number
   page: number
   perPage: number
-  items: PublicCarListing[]
+  items: CarListing[]
   facets: {
     brands: CarFacet[]
     models: CarFacet[]
@@ -438,10 +442,12 @@ export interface CarsResponse {
     | 'models'
     | 'sources'
   >
+  /** Sólo en `/api/cars/vendidos`. */
+  closed?: ClosedFacets
 }
 
 export interface CarDetailResponse {
-  car: PublicCarListing
+  car: CarListing
   cohort: PublicCarMarketRow | null
   market: { slug: string; brand: string; model: string; listings: number } | null
   similar: PublicCarListing[]

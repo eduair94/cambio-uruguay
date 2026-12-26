@@ -132,7 +132,7 @@ describe('public sale catalogue boundaries', () => {
     expect(model).toContain("'propertysalecatalogmetas'")
     expect(model).not.toContain("'propertysalelistings'")
     const api = readFileSync(
-      new URL('../../server/api/property-sales/index.get.ts', import.meta.url),
+      new URL('../../server/utils/propertySalesList.ts', import.meta.url),
       'utf8'
     )
     expect(api).toContain('propertySaleSummaryProjection')

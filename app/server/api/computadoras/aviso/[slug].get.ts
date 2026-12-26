@@ -1,9 +1,11 @@
 import { ComputerCatalogModel } from '../../../models/ComputerCatalog'
 import { ComputerMetaModel } from '../../../models/ComputerMeta'
 import { ComputerPartModel } from '../../../models/ComputerPart'
+import { findClosedCopy } from '../../../utils/closedCopy'
 import { connectDb } from '../../../utils/db'
 import { facebookItemForFicha } from '../../../utils/facebookItem'
 import { readComputerPreview, computerPreviewToday } from '../../../utils/computadorasPreview'
+import { REMOVED_COMPUTER } from '../../../../utils/closedRemoved'
 import {
   COMPUTER_FRESH_DAYS_FALLBACK,
   COMPUTER_META_ID,
@@ -23,6 +25,18 @@ import type {
   ComputerPublicMetaDoc,
   ComputerPublicPart,
 } from '../../../../utils/computadorasPublic'
+
+/** La copia de una que ya no se ofrece; si el aviso se retiró, sin su foto ni su enlace. */
+async function findClosedComputer(slug: string): Promise<ComputerPublicListing | null> {
+  const copy = await findClosedCopy('computadoras', slug, COMPUTER_ROW_PROJECTION)
+  if (!copy) return null
+  const { row, closed } = copy
+  return {
+    ...(row as unknown as ComputerPublicListing),
+    ...(closed.state === 'removed' && REMOVED_COMPUTER),
+    closed,
+  }
+}
 
 /**
  * La ficha de UN aviso para `/computadoras-usadas-uruguay/aviso/<slug>`.
@@ -82,7 +96,8 @@ export default defineEventHandler(async (event): Promise<ComputerAvisoResponse> 
         .maxTimeMS(5_000)
         .lean(),
     ])
-    computer = (row as unknown as ComputerPublicListing | null) ?? null
+    // La que ya no se ofrece sigue teniendo su ficha, con qué le pasó, mientras haya copia.
+    computer = (row as unknown as ComputerPublicListing | null) ?? (await findClosedComputer(slug))
     const coverage = computerCoverageOf(
       (metaDoc as unknown as ComputerPublicMetaDoc | null)?.meta ?? null
     )

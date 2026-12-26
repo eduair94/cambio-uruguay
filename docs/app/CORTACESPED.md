@@ -13,9 +13,9 @@ típico de cada tipo y motor. Publicado el 4/12/2026.
 | fila publicada, piso de precio, resumen | `classes/cortacesped/build.ts` |
 | modelos (APP DB) | `classes/models/CortacespedListing.ts`, `CortacespedMeta.ts` y sus espejos en `app/server/models/` |
 | adaptador de Sodimac (HTTP → FlareSolverr) | `classes/retail/sources/sodimac.ts` |
-| API | `app/server/api/cortacesped/index.get.ts` |
+| API | `app/server/api/cortacesped/index.get.ts` (cuerpo en `server/utils/cortacespedList.ts`) |
 | filtros, orden, facetas, textos | `app/utils/cortacesped.ts` |
-| página | `app/pages/cortadoras-de-cesped-uruguay.vue`, `app/components/cortacesped/` |
+| página | `app/pages/cortadoras-de-cesped-uruguay/index.vue`, `app/components/cortacesped/` (la lista en `Directory.vue`) |
 
 Es el **cuarto consumidor del registro inyectable de equipar** (después de equipar, movilidad y
 productos que te cambian la vida): `harvestRetail`, `buildEquiparListings`, `applyUnitGuard` y

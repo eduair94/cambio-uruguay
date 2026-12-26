@@ -18,7 +18,7 @@
     :seen="t('seenShort', { date: propertyCardDay(property.lastSeen, locale) })"
     :seen-at="property.lastSeen"
     :seen-note="`${t('read')}: ${readDate}`"
-    :original="property.url"
+    :original="property.closed && !closedLinkWorks(property.closed) ? '' : property.url"
     :original-label="t('original')"
     :detail-label="t(quickView ? 'quickDetail' : 'detail')"
     :image="property.image"
@@ -30,6 +30,7 @@
     @quick-view="emit('quick-view')"
   >
     <template #price>
+      <ClosedMark :closed="property.closed" />
       <p class="sale-card__cost">
         <span class="property-card__price">{{ money(property.price) }}</span>
         <span class="property-card__soft">{{ t('price') }}</span>
@@ -106,6 +107,7 @@ import {
   type PropertySaleAreaBasis,
   type PropertySaleSummary,
 } from '~/utils/propertySales'
+import { closedLinkWorks } from '~/utils/closedScope'
 import { propertyCardDay, propertyCardPlace, type PropertyCardMark } from '~/utils/propertyCard'
 import { propertyDealCardMark } from '~/utils/propertyDealText'
 import { rentFigures, type RentBasis } from '~/utils/propertyRentability'

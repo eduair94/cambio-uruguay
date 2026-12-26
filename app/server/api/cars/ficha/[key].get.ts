@@ -1,5 +1,5 @@
-import { carKeyValid, type CarDetailResponse } from '../../../../utils/cars'
-import { carCatalogOf, findCarRow } from '../../../utils/carCatalogRow'
+import { carKeyValid, type CarDetailResponse, type CarListing } from '../../../../utils/cars'
+import { carCatalogOf, findClosedCar, findCarRow } from '../../../utils/carCatalogRow'
 import { loadCarInsight } from '../../../utils/carInsight'
 import {
   carFichaProjection,
@@ -18,12 +18,14 @@ import { carHistory } from '../../../utils/priceHistory'
 export default defineEventHandler(async event => {
   const key = String(getRouterParam(event, 'key') || '')
   if (!carKeyValid(key)) throw createError({ statusCode: 404, statusMessage: 'Advert not found' })
-  let row: Record<string, unknown> | null
+  let car: CarListing | null
   let freshDays: number
   try {
     await connectDb()
     freshDays = (await loadCarCatalogMeta())?.freshDays ?? 4
-    row = await findCarRow(key, carFichaProjection)
+    const row = await findCarRow(key, carFichaProjection)
+    // El que ya no se ofrece sigue teniendo su ficha, con qué le pasó, mientras haya copia.
+    car = row ? publicCarRow(row) : await findClosedCar(key, carFichaProjection)
   } catch (error) {
     setResponseHeader(event, 'cache-control', 'no-store')
     throw createError({
@@ -32,8 +34,7 @@ export default defineEventHandler(async event => {
       cause: error,
     })
   }
-  if (!row) throw createError({ statusCode: 404, statusMessage: 'Advert not found' })
-  const car = publicCarRow(row)
+  if (!car) throw createError({ statusCode: 404, statusMessage: 'Advert not found' })
   // Market, similar adverts and the opportunity are optional: a slow read never hides the advert.
   const marketRead = loadCarMarket(car.marketSlug).catch(() => null)
   const [market, similar, opportunities, priceHistory, insight, modelInfo, care, facebook] =
@@ -83,7 +84,8 @@ export default defineEventHandler(async event => {
       ? { slug: market.slug, brand: market.brand, model: market.model, listings: market.listings }
       : null,
     similar,
-    opportunity: opportunities?.items.find(entry => entry.subject.key === key) ?? null,
+    opportunity:
+      (!car.closed && opportunities?.items.find(entry => entry.subject.key === key)) || null,
     priceHistory,
     insight,
     modelInfo,

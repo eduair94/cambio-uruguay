@@ -5,7 +5,12 @@
   See docs/app/PROPERTY_LEADS.md, «Enlaces desde el sitio».
 -->
 <template>
-  <section class="leads-cta cu-callout" :aria-label="copy.title" data-testid="leads-cta">
+  <section
+    v-if="!closed"
+    class="leads-cta cu-callout"
+    :aria-label="copy.title"
+    data-testid="leads-cta"
+  >
     <VIcon :icon="copy.icon" size="28" class="leads-cta__icon" aria-hidden="true" />
     <div class="leads-cta__body">
       <p class="leads-cta__title">{{ copy.title }}</p>
@@ -26,6 +31,7 @@
 </template>
 
 <script setup lang="ts">
+import { useClosed } from '~/composables/useClosedMode'
 import { leadDeskLink, type LeadSummary, type LeadVertical } from '~/utils/propertyLeads'
 
 const props = withDefaults(
@@ -40,6 +46,8 @@ const props = withDefaults(
   }>(),
   { filters: () => ({}), context: '' }
 )
+// El contacto de un aviso que ya se vendió no le sirve a nadie.
+const closed = useClosed()
 
 const COPY = {
   viviendas: {

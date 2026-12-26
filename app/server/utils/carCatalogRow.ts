@@ -1,8 +1,12 @@
 // Un aviso de autos por su clave, esté en el catálogo de usados o en el de 0 km. La ficha, el desglose
 // del costo, el comparador y el teléfono reciben una clave y no saben de cuál de los dos es.
 import type { Model } from 'mongoose'
+import type { CarListing } from '../../utils/cars'
 import type { PublicCarListing } from '../../utils/carsPublic'
+import { REMOVED_CAR } from '../../utils/closedRemoved'
 import { CarCatalogModel, CarNewCatalogModel } from '../models/CarCatalog'
+import { publicCarRow } from './cars'
+import { findClosedCopy } from './closedCopy'
 
 type Row = Record<string, unknown>
 type Projection = Record<string, 0 | 1>
@@ -26,6 +30,25 @@ export async function findCarRow(
     if (row) return row
   }
   return null
+}
+
+/**
+ * El usado que ya no se ofrece, de su copia y con qué le pasó. Sin teléfono, y si el aviso se retiró,
+ * tampoco con sus fotos ni su enlace.
+ */
+export async function findClosedCar(
+  key: string,
+  projection: Projection
+): Promise<CarListing | null> {
+  const copy = await findClosedCopy('autos', key, projection)
+  if (!copy) return null
+  const { closed } = copy
+  return {
+    ...publicCarRow(copy.row),
+    ...(closed.state === 'removed' && REMOVED_CAR),
+    hasContact: false,
+    closed,
+  }
 }
 
 /** Varios a la vez, de los dos catálogos. */

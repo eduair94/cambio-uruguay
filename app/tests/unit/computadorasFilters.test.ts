@@ -64,7 +64,7 @@ const collapsible = vue.defineComponent({
 const loadFilters = () =>
   evaluateComponent(
     source,
-    { useLiveFilters },
+    { useLiveFilters, useClosed: () => null },
     {
       '~/utils/computadoras': computerUtils,
       '~/utils/cars': carsUtils,

@@ -51,15 +51,32 @@ describe('publicFacebookItem', () => {
     expect(publicFacebookItem({ requestedAt: '2026-12-07' }).status).toBe('pending')
     expect(publicFacebookItem({ readAt: '2026-12-07', found: false }).status).toBe('pending')
   })
-  it('un aviso vendido o pausado no muestra nada de lo leído', () => {
-    const view = publicFacebookItem({
+  // La página de lo vendido muestra lo mismo que cuando estaba publicado (dueño, 26/12/2026).
+  it('un aviso vendido, reservado o pausado conserva lo que se leyó de su ficha', () => {
+    const doc = {
       readAt: '2026-12-07',
       found: true,
       gone: true,
       description: 'texto',
       photos: [{ name: `fb/${ID}/0123456789abcdef.jpg` }],
-    })
-    expect(view).toMatchObject({ status: 'gone', photos: [], description: null })
+    }
+    for (const state of ['sold', 'reserved', 'paused'] as const) {
+      const view = publicFacebookItem({ ...doc, state })
+      expect(view).toMatchObject({ status: 'gone', state, description: 'texto' })
+      expect(view.photos).toHaveLength(1)
+    }
+  })
+  it('lo que el vendedor borró no se muestra', () => {
+    expect(
+      publicFacebookItem({
+        readAt: '2026-12-07',
+        found: true,
+        gone: true,
+        state: 'removed',
+        description: 'texto',
+        photos: [{ name: `fb/${ID}/0123456789abcdef.jpg` }],
+      })
+    ).toMatchObject({ status: 'gone', state: 'removed', photos: [], description: null })
   })
   it('un aviso que no está más a la venta dice por qué: vendido, reservado o pausado', () => {
     for (const state of ['sold', 'reserved', 'paused', 'removed'] as const)
@@ -167,15 +184,16 @@ describe('withFacebookFacts', () => {
     const facts = [{ label: 'Marca', value: 'Xiaomi' }]
     expect(withFacebookFacts(facts, okItem({ condition: null }), labels)).toEqual(facts)
   })
-  it('la antigüedad va última, y también en un aviso pendiente o que ya no está', () => {
+  it('la antigüedad va última, y también en un aviso pendiente o borrado', () => {
     const facts = [{ label: 'Precio', value: '$ 100' }]
     const ago = 'hace 11 semanas · 5 oct 2026'
     expect(withFacebookFacts(facts, okItem(), labels, ago).at(-1)).toEqual({
       label: 'Publicado',
       value: ago,
     })
-    for (const status of ['pending', 'gone'] as const)
-      expect(withFacebookFacts(facts, okItem({ status }), labels, ago)).toEqual([
+    const removed = okItem({ status: 'gone', state: 'removed', condition: null, brand: null })
+    for (const item of [okItem({ status: 'pending' }), removed])
+      expect(withFacebookFacts(facts, item, labels, ago)).toEqual([
         ...facts,
         { label: 'Publicado', value: ago },
       ])

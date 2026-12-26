@@ -109,6 +109,8 @@ export interface RentalDirectoryKeysWindow {
   count?: boolean
   /** The homes with an opportunity verdict, best first; only 'oportunidad' reads them. */
   dealKeys?: readonly string[]
+  /** An order of stored fields instead of the search's: what already closed, latest first. */
+  sort?: Readonly<Record<string, 1 | -1>>
 }
 
 /**
@@ -124,10 +126,10 @@ export function rentalDirectoryKeysPipeline(
   query: RentalQuery,
   publicStages: object[],
   offerStages: object[],
-  { skip, limit, count = false, dealKeys }: RentalDirectoryKeysWindow
+  { skip, limit, count = false, dealKeys, sort }: RentalDirectoryKeysWindow
 ): PipelineStage[] {
   const page = [
-    { $sort: rentalMongoSort(query.sort) },
+    { $sort: sort ?? rentalMongoSort(query.sort) },
     { $skip: skip },
     { $limit: limit },
     { $project: { _id: 0, key: 1 } },
@@ -137,7 +139,11 @@ export function rentalDirectoryKeysPipeline(
     ...offerStages,
     ...(query.sort === 'distancia' ? rentalDistanceStages(query) : []),
     ...(query.sort === 'precio-m2' ? rentalPricePerM2Stages() : []),
-    { $project: rentalSortKeyProjection(query, dealKeys) },
+    {
+      $project: sort
+        ? { _id: 0, key: 1, ...Object.fromEntries(Object.keys(sort).map(field => [field, 1])) }
+        : rentalSortKeyProjection(query, dealKeys),
+    },
     ...(count ? [{ $facet: { n: [{ $count: 'n' }], keys: page } }] : page),
   ] as PipelineStage[]
 }

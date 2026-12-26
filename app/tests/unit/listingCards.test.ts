@@ -38,11 +38,12 @@ describe('listing-cards.css', () => {
       '@media (min-width: 600px)',
     ])
 
+    // `.closed-page`: the same cards on the pages of what is no longer on offer.
     const strays: string[] = []
     root.walkRules(rule => {
       for (const selector of rule.selectors)
         if (
-          !/^(?:\.cu-listing-grid(?:--[a-z]+)?|(?:\.cu-listing-grid )?\.cu-listing-card(?:--[a-z]+|__[a-z]+(?:--[a-z]+)?)?(?: a)?(?::hover)?)$/.test(
+          !/^(?:\.closed-page (?=\.cu-listing-grid))?(?:\.cu-listing-grid(?:--[a-z]+)?|(?:\.cu-listing-grid )?\.cu-listing-card(?:--[a-z]+|__[a-z]+(?:--[a-z]+)?)?(?: a)?(?::hover|:has\(\.cu-listing-card__nophoto\))?)$/.test(
             selector
           )
         )

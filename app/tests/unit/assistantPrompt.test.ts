@@ -108,7 +108,7 @@ describe('where the call lives', () => {
     ['pages/oportunidades-inmobiliarias-uruguay.vue', 'oportunidadesVenta'],
     ['components/cars/Directory.vue', 'autos'],
     ['pages/oportunidades-autos-usados-uruguay.vue', 'oportunidadesAutos'],
-    ['components/computadoras/Directory.vue', 'computadoras'],
+    ['components/computadoras/Results.vue', 'computadoras'],
     ['pages/oportunidades-computadoras-usadas-uruguay.vue', 'oportunidadesComputadoras'],
     ['pages/precios-notebooks-usadas-uruguay.vue', 'computadoras'],
     ['pages/equipar-casa-uruguay/index.vue', 'equipar'],
@@ -135,8 +135,8 @@ describe('where the call lives', () => {
 
   it.each([
     'components/cars/Directory.vue',
-    'pages/motos-usadas-uruguay/index.vue',
-    'components/computadoras/Directory.vue',
+    'components/motos/Directory.vue',
+    'components/computadoras/Results.vue',
     'pages/oportunidades-autos-usados-uruguay.vue',
     'pages/oportunidades-computadoras-usadas-uruguay.vue',
     'components/equipar/Directorio.vue',

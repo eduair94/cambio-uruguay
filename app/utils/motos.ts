@@ -19,6 +19,7 @@
 //     cotización de la corrida, y por eso el FILTRO y el ORDEN de precio van en dólares mientras
 //     que la CIFRA que se lee es la del aviso — el mismo reparto de `/autos-usados-uruguay`.
 
+import type { ClosedFacets } from './closedScope'
 import type { FacebookItemView } from './facebookItem'
 import { dateLocale } from './format'
 import type { PriceHistorySeries } from './priceHistory'
@@ -726,7 +727,14 @@ export function motoSortSpec(sort: MotoSort): Record<string, 1 | -1> {
 }
 
 /** Los campos de mongoose que nadie lee y que pesan en cada fila de un listado de 30. */
-export const MOTO_ROW_PROJECTION = Object.freeze({ _id: 0, __v: 0, createdAt: 0, updatedAt: 0 })
+export const MOTO_ROW_PROJECTION = Object.freeze({
+  _id: 0,
+  __v: 0,
+  createdAt: 0,
+  updatedAt: 0,
+  // Cuándo se guardó la copia de una que ya no se ofrece (server/models/ClosedCopies.ts).
+  leftAt: 0,
+})
 
 // ── Formato ─────────────────────────────────────────────────────────────────
 
@@ -934,6 +942,8 @@ export interface MotoListResponse {
   items: MotoPublicListing[]
   facets: MotoFacets
   coverage: MotoCoverage | null
+  /** Sólo en `/api/motos/vendidos`. */
+  closed?: ClosedFacets
 }
 
 export interface MotoDetailResponse {

@@ -18,6 +18,10 @@ const boundFields = (source: string) =>
 const APP = join(__dirname, '..', '..')
 const read = (path: string) => readFileSync(join(APP, path), 'utf8')
 const indexSrc = read('components/computadoras/Directory.vue')
+/** La lista del directorio, que también dibuja la página de vendidas. */
+const resultsSrc = read('components/computadoras/Results.vue')
+/** De dónde sale la lista: la dirección, el pedido y la respuesta. */
+const directorySrc = read('composables/useComputerDirectory.ts')
 const avisoSrc = read('pages/computadoras-usadas-uruguay/aviso/[slug].vue')
 const componentsSrc = read('pages/precios-componentes-pc-uruguay.vue')
 const cardSrc = read('components/computadoras/ListingCard.vue')
@@ -69,8 +73,11 @@ describe.each(pages)('%s: contrato compartido', (_file, src) => {
   })
 
   it('renderiza en el servidor: el precio tiene que estar en el HTML que lee el buscador', () => {
-    expect(src).toMatch(/await useAsyncData/)
-    expect(src).not.toContain('server: false')
+    // El directorio pide lo suyo por su composable, que comparte con la página de vendidas.
+    if (src === indexSrc) expect(src).toContain('await useComputerDirectory(')
+    const loader = src === indexSrc ? directorySrc : src
+    expect(loader).toMatch(/await useAsyncData/)
+    expect(loader).not.toContain('server: false')
   })
 
   it('no mete un VChip dentro de un <p>: rompería la hidratación', () => {
@@ -88,14 +95,14 @@ describe.each(pages)('%s: contrato compartido', (_file, src) => {
 
 describe('index.vue: el directorio', () => {
   it('tiene un estado para «el job todavía no corrió» y otro para «no pudimos leer»', () => {
-    expect(indexSrc).toContain("payload.status === 'preparing'")
-    expect(indexSrc).toContain('El relevamiento está arrancando')
-    expect(indexSrc).toContain("payload.status === 'unavailable'")
-    expect(indexSrc).toContain('No es que no haya computadoras')
+    expect(resultsSrc).toContain("payload.status === 'preparing'")
+    expect(resultsSrc).toContain('El relevamiento está arrancando')
+    expect(resultsSrc).toContain("payload.status === 'unavailable'")
+    expect(resultsSrc).toContain('No es que no haya computadoras')
   })
 
   it('nunca deja `data` en null: la plantilla se dibuja igual', () => {
-    expect(indexSrc).toContain('computerEmptyList(query.value')
+    expect(directorySrc).toContain('computerEmptyList(query.value')
   })
 
   it('no indexa las combinaciones de filtros', () => {
@@ -105,12 +112,12 @@ describe('index.vue: el directorio', () => {
 
   it('dice que los precios son pedidos y que el filtro de precio va en dólares', () => {
     expect(indexSrc).toContain('no precios de venta cerrados')
-    expect(indexSrc).toContain('<DirectoryUsdFilterNote')
+    expect(resultsSrc).toContain('<DirectoryUsdFilterNote')
     expect(filtersSrc).toContain('label="Precio en US$"')
   })
 
   it('tiene la forma del directorio de motos: columna, cajón, barra, chips, grilla', () => {
-    const template = templateOf(indexSrc)
+    const template = templateOf(resultsSrc)
     expect(template).toContain('<CarsSidebarLayout')
     expect(template).toContain('<ComputadorasFilters')
     expect(template).toContain('<DirectoryToolbar')
@@ -121,7 +128,7 @@ describe('index.vue: el directorio', () => {
   })
 
   it('el cajón del celular vive FUERA de la grilla y nunca hay dos paneles', () => {
-    const template = templateOf(indexSrc)
+    const template = templateOf(resultsSrc)
     expect(template.indexOf('<ComputadorasFilters')).toBeLessThan(
       template.indexOf('<CarsSidebarLayout')
     )
@@ -221,9 +228,9 @@ describe('components/computadoras: la tarjeta, los filtros y el desglose', () =>
 
   it('el orden por rendimiento muestra el índice en la tarjeta y explica de dónde sale', () => {
     expect(cardSrc).toContain('showPerformance && performance')
-    expect(indexSrc).toContain(`:show-performance="query.orden === 'rendimiento'"`)
-    expect(indexSrc).toContain(`v-else-if="query.orden === 'rendimiento'"`)
-    expect(indexSrc).toContain('No es un benchmark')
+    expect(resultsSrc).toContain(`:show-performance="sort.value.value === 'rendimiento'"`)
+    expect(resultsSrc).toContain(`v-else-if="sort.value.value === 'rendimiento'"`)
+    expect(resultsSrc).toContain('No es un benchmark')
   })
 
   it('el desglose sólo escribe un total si el job lo publicó entero', () => {
@@ -306,6 +313,28 @@ describe('aviso/[slug].vue: la ficha del aviso', () => {
   it('explica de dónde salen los precios de las piezas y cuándo se leyeron', () => {
     expect(avisoSrc).toContain('data-testid="pc-method-note"')
     expect(avisoSrc).toContain('Mercado Libre Uruguay')
+  })
+})
+
+describe('lo que ya no se ofrece', () => {
+  it('la ficha dice qué pasó arriba de todo, sin teléfono, comparables ni oportunidad', () => {
+    const template = templateOf(avisoSrc)
+    expect(template.indexOf('<ClosedNotice')).toBeGreaterThan(0)
+    expect(template.indexOf('<ClosedNotice')).toBeLessThan(template.indexOf('pc-page__hero'))
+    expect(template).toMatch(/<DirectoryAdvertPhone v-if="!closed"/)
+    expect(avisoSrc).toMatch(/closed\.value \? null : computerOpportunityLine\(/)
+    expect(avisoSrc).toMatch(/!closed\.value \? computerComparablesSource\(/)
+    expect(avisoSrc).toMatch(/closed\.value && !closedLinkWorks\(closed\.value\) \? '' :/)
+  })
+
+  it('la página de vendidas dibuja la lista del directorio, sin repetir su encabezado', () => {
+    const page = read('pages/computadoras-usadas-uruguay/vendidas.vue')
+    expect(page).toContain('<ClosedPage')
+    expect(page).toContain('<ComputadorasResults')
+    expect(page).not.toMatch(/<h1|useSeoMeta/)
+    expect(templateOf(resultsSrc)).not.toMatch(/<h1/)
+    expect(resultsSrc).not.toContain('useSeoMeta')
+    expect(cardSrc).toContain('<ClosedMark :closed="computer.closed" />')
   })
 })
 

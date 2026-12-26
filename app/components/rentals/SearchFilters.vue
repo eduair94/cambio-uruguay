@@ -27,6 +27,7 @@
         />
       </header>
       <div class="rental-search__scroll cu-scroll-stable">
+        <ClosedScopeFilters :live="false" />
         <fieldset class="rental-search__primary">
           <legend>{{ t('whereSearch') }}</legend>
           <div class="rental-search__fields">
@@ -139,6 +140,7 @@
               data-testid="rental-filter-bedrooms"
             />
             <VSelect
+              v-if="!closed"
               v-model="draft.sinceDays"
               :items="sinceDaysItems"
               :label="t('sinceDays')"
@@ -189,6 +191,7 @@
             color="primary"
           />
           <VCheckbox
+            v-if="!closed"
             v-model="draft.priceDropped"
             :label="t('priceDropped')"
             hide-details
@@ -532,6 +535,7 @@
                   class="rental-search__wide"
                 />
                 <VSelect
+                  v-if="!closed"
                   v-model="draft.availability"
                   :items="availabilityItems"
                   :label="availabilityCopy.filter"
@@ -542,7 +546,7 @@
               <p v-if="!draft.source && draft.excludeSources.length" class="rental-search__hint">
                 {{ t('excludeSourcesHint') }}
               </p>
-              <p class="rental-search__hint">{{ availabilityCopy.filterHint }}</p>
+              <p v-if="!closed" class="rental-search__hint">{{ availabilityCopy.filterHint }}</p>
               <VCheckbox
                 v-model="draft.multi"
                 :label="t('multi')"
@@ -661,6 +665,8 @@ const emit = defineEmits<{
   closed: []
 }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalMessages })
+/** Los filtros propios de lo que ya no se ofrece, si la página es ésa (composables/useClosedMode.ts). */
+const closed = useClosed()
 const availabilityCopy = computed(() => rentalAvailabilityCopy(locale.value))
 const availabilityItems = computed(() =>
   ['all', 'hide_multiple', 'hide_any'].map(value => ({
@@ -1250,6 +1256,7 @@ async function submit() {
   emit('search', copy(draft.value))
 }
 function reset() {
+  closed?.clear()
   draft.value = copy(normalizeRentalQuery())
   excludeWordsText.value = ''
   institution.value = ''

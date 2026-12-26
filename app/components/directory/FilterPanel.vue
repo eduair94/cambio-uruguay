@@ -24,13 +24,15 @@
         />
       </header>
       <div class="car-panel__scroll cu-scroll-stable">
+        <!-- Sólo en una página de lo que ya no se ofrece (composables/useClosedMode.ts). -->
+        <ClosedScopeFilters v-if="closed" :live="!mobile" />
         <slot />
       </div>
       <footer class="car-panel__footer">
         <VBtn
           :variant="liveColumn ? 'outlined' : 'text'"
           data-testid="car-filters-clear"
-          @click="emit('clear')"
+          @click="clear"
         >
           {{ liveColumn ? liveClearLabel : clearLabel }}
         </VBtn>
@@ -92,6 +94,7 @@ const emit = defineEmits<{
   'update:open': [value: boolean]
 }>()
 
+const closed = useClosed()
 const heading = ref<HTMLElement | null>(null)
 const liveColumn = computed(() => props.live && !props.mobile)
 /** «Limpiar» solo, sin «Aplicar» al lado, no dice qué limpia. */
@@ -140,6 +143,12 @@ function syncOpen(value: boolean) {
   emit('update:open', value)
 }
 
+/** Limpiar saca también los filtros propios de lo que ya no se ofrece: los aplica el directorio. */
+function clear() {
+  closed?.clear()
+  emit('clear')
+}
+
 function focusHeading() {
   if (heading.value?.closest('form')?.contains(document.activeElement)) return
   heading.value?.focus({ preventScroll: true })
@@ -152,6 +161,8 @@ function focusHeading() {
 watch(
   () => props.open,
   async open => {
+    // Lo elegido sin confirmar se descarta, como el borrador del directorio al reabrir.
+    if (open) closed?.reset()
     if (!open || !props.mobile) return
     await nextTick()
     focusHeading()

@@ -136,6 +136,7 @@
         <div class="property-card__actions">
           <slot name="actions" />
           <VBtn
+            v-if="original"
             :href="original"
             target="_blank"
             :rel="originalRel"
@@ -605,6 +606,24 @@ const imageAttrs = computed(() => ({
     margin-inline: 0;
     padding: 0;
     border-top: 0;
+  }
+  /* En las páginas de lo que ya no se ofrece (components/closed/Page.vue) la caja se queda: a muchos
+     avisos ya no les queda foto, y un texto suelto no se lee como tarjeta. */
+  .closed-page .property-card--photo-first {
+    overflow: hidden;
+    padding: 0 12px 12px;
+    border: 1px solid var(--property-card-line);
+    border-radius: 12px;
+    background: rgb(var(--v-theme-surface));
+  }
+  .closed-page .property-card--photo-first .property-card__photo {
+    width: auto;
+    margin-inline: -12px;
+    border-radius: 0;
+  }
+  .closed-page .property-card--photo-first .property-card__photo:has(.property-card__nophoto) {
+    height: 96px;
+    aspect-ratio: auto;
   }
 }
 @media (min-width: 960px) {

@@ -24,7 +24,7 @@ describe('el filtro es uno solo', () => {
   it('las dos rutas lo piden a la misma función', () => {
     for (const route of [mapa, datos])
       expect(route).toMatch(
-        /buildRentalFilter\(\s*query,\s*STALE_DAYS,\s*usdUyu,\s*serviceZones\s*\)/
+        /buildRentalFilter\(\s*query,\s*staleDays,\s*usdUyu,\s*serviceZones\s*\)/
       )
     // The neighbourhood-service filter is resolved the same way in both, or map and list diverge.
     for (const route of [mapa, datos])
@@ -38,7 +38,8 @@ describe('el filtro es uno solo', () => {
     expect(lista).not.toMatch(/\.aggregate\(/)
     expect(lista).toContain("from '../../utils/rentalDirectoryData'")
     for (const route of [mapa, datos]) {
-      const queries = route.match(/RentalListingModel\.aggregate\(/g) || []
+      const queries =
+        route.match(/RentalListingModel\.aggregate\(|return model\s*\.aggregate\(/g) || []
       const collations = route.match(/\.collation\(\s*RENTAL_COLLATION\s*\)/g) || []
       expect(queries.length).toBeGreaterThan(0)
       expect(collations).toHaveLength(queries.length)
@@ -53,8 +54,8 @@ describe('el filtro es uno solo', () => {
       expect(route).not.toContain('.countDocuments(')
     }
     expect(lista).not.toContain('.countDocuments(')
-    expect(datos).toContain('rentalPublicStages(nonLocation, STALE_DAYS, excluded)')
-    expect(datos).toContain('rentalPublicStages(withoutNeighborhood, STALE_DAYS, excluded)')
+    expect(datos).toContain('rentalPublicStages(nonLocation, staleDays, excluded)')
+    expect(datos).toContain('rentalPublicStages(withoutNeighborhood, staleDays, excluded)')
   })
 
   it('la lista ya no arma el suyo a mano', () => {
@@ -63,9 +64,10 @@ describe('el filtro es uno solo', () => {
   })
 
   it('los dos usan la misma ventana de frescura', () => {
-    const ventana = (src: string) => /const STALE_DAYS = (\w+)/.exec(src)?.[1]
-    expect(ventana(mapa)).toBeTruthy()
-    expect(ventana(mapa)).toBe(ventana(datos))
+    // La de lo publicado; sólo la página de lo que ya no se ofrece pasa otra.
+    expect(mapa).toMatch(/const STALE_DAYS = RENTAL_STALE_DAYS\n/)
+    expect(mapa).toContain('model: RentalListingModel, staleDays: STALE_DAYS')
+    expect(datos).toContain('const staleDays = options.staleDays ?? RENTAL_STALE_DAYS')
   })
 })
 

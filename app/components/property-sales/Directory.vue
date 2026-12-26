@@ -2,8 +2,11 @@
      The hierarchy starts with search, asking price and own advert evidence. Desktop uses
      a sidebar; mobile keeps filter access visible and applies drafts from a side drawer. -->
 <template>
-  <VContainer class="sales-directory">
+  <!-- En la página de lo que ya no se ofrece, el encabezado, las migas y el SEO son de ella
+       (components/closed/Page.vue): acá queda sólo el directorio. -->
+  <VContainer class="sales-directory" :class="{ 'is-closed': closed }">
     <VBreadcrumbs
+      v-if="!closed"
       :items="[
         { title: t('home'), to: localePath('/') },
         { title: globalT('nav.directorios'), to: localePath(DIRECTORIOS_HUB.path) },
@@ -17,7 +20,7 @@
       density="compact"
       class="px-0 py-1"
     />
-    <header class="sales-directory__header">
+    <header v-if="!closed" class="sales-directory__header">
       <h1 class="cu-page-title">{{ landing?.name ?? t('title') }}</h1>
       <p>{{ landing?.lead ?? t(smAndDown ? 'introShort' : 'intro') }}</p>
       <!-- Alquileres, oportunidades, zonas y comprar o alquilar están en la barra "En esta sección". -->
@@ -27,7 +30,7 @@
         <DirectoryCoverageLink anchor="sales-coverage" @open="coverageOpen = true">{{
           t('coverage')
         }}</DirectoryCoverageLink>
-        <DirectoryClosedLink rubro="viviendas" />
+        <DirectoryClosedLink page="viviendas" />
       </div>
     </header>
     <div class="sales-directory__workspace cu-listing">
@@ -57,7 +60,7 @@
             @click="openFilters"
           >
             {{ t('filters') }}
-            <span v-if="chips.length">({{ chips.length }})</span>
+            <span v-if="filterCount">({{ filterCount }})</span>
           </VBtn>
           <VBtnToggle
             v-if="!smAndDown"
@@ -118,7 +121,7 @@
           <!-- Built from the URL query, never from the saved-only view: favourites are not a search.
                On mobile it sits next to the sort instead: at 320 px a fifth control wraps this bar. -->
           <RentalAlertButton
-            v-if="!smAndDown"
+            v-if="!smAndDown && !closed"
             kind="sale-search"
             :filters="propertySalesQueryToParams(query)"
             notify
@@ -134,6 +137,7 @@
           @clear="clearFilters"
         />
         <PropertySalesRentLens
+          v-if="!closed"
           :rent="query.rent"
           :min-yield="query.minYield"
           @update:rent="setRent"
@@ -159,25 +163,27 @@
           </h2>
           <div class="sales-directory__result-actions">
             <RentalAlertButton
-              v-if="smAndDown"
+              v-if="smAndDown && !closed"
               kind="sale-search"
               :filters="propertySalesQueryToParams(query)"
               compact
               notify
             />
             <VSelect
-              :model-value="query.sort"
-              :items="sortItems"
+              :model-value="sort.value.value"
+              :items="sort.items.value"
               :label="t('sort')"
               variant="outlined"
               density="compact"
               hide-details
               class="sales-directory__sort"
-              @update:model-value="setSort"
+              @update:model-value="sort.pick"
             />
           </div>
         </div>
-        <p v-if="savedOnly" class="sales-directory__notice">{{ t('savedUnavailable') }}</p>
+        <p v-if="savedOnly && !closed" class="sales-directory__notice">
+          {{ t('savedUnavailable') }}
+        </p>
         <div v-if="savedOnly && !savedEmpty" class="sales-directory__compare">
           <p>{{ t('compareHint') }}</p>
           <VBtn
@@ -207,7 +213,7 @@
           <PropertySalesMapBrowser
             v-else-if="query.view === 'mapa'"
             :query="effectiveQuery"
-            :chips="chips"
+            :chips="[...(closed?.chips.value ?? []), ...chips]"
             :filters-open="filtersOpen"
             @list="setView('lista')"
             @zone="selectZone"
@@ -313,14 +319,14 @@
         </FeedControls>
         <!-- Para quien compra, tasa o financia: la mesa de contactos de viviendas en venta. -->
         <LeadsCta
-          v-if="locale === 'es'"
+          v-if="locale === 'es' && !closed"
           vertical="viviendas"
           :filters="{ operation: 'sale', department: query.department }"
           :context="query.department ? `en venta en ${query.department}` : 'en venta'"
           placement="venta-viviendas"
           class="my-6"
         />
-        <section id="sales-coverage" class="sales-directory__coverage">
+        <section v-if="!closed" id="sales-coverage" class="sales-directory__coverage">
           <h2 class="cu-block-title">{{ t('coverage') }}</h2>
           <p>{{ t('coverageText') }}</p>
           <p v-if="data?.coverage">
@@ -347,15 +353,17 @@
       </div>
     </div>
     <!-- Fuera del workspace: al lado de los filtros la columna mide ~400 px y la tabla no entra. -->
-    <PropertySalesYieldZones v-if="!landing" />
+    <PropertySalesYieldZones v-if="!landing && !closed" />
     <SearchLandingsHousingPrices v-if="landing" :landing="landing" />
     <SearchLandingsLinks
+      v-if="!closed"
       :landings="landingLinks"
       :current="landing?.path"
       :heading="landing ? 'Otras búsquedas de viviendas en venta' : undefined"
     />
     <PropertySalesComparison v-model:open="compareOpen" :items="compareItems" />
     <DirectoryCoverageDialog
+      v-if="!closed"
       v-model:open="coverageOpen"
       anchor="sales-coverage"
       :title="t('coverage')"
@@ -373,7 +381,7 @@
       :close-label="t('close')"
     />
     <VSnackbar v-model="toastOpen" timeout="4000">{{ toast }}</VSnackbar>
-    <RentalAlertDialogHost />
+    <RentalAlertDialogHost v-if="!closed" />
   </VContainer>
 </template>
 <script setup lang="ts">
@@ -396,23 +404,30 @@ import {
   type PropertySalesResponse,
 } from '~/utils/propertySales'
 import { propertyMacroZone } from '~/utils/propertyMacroZones'
-import { landingLocation, landingQuery, type SearchLanding } from '~/utils/searchLandings/core'
+import type { PropertySalesSearch } from '~/composables/usePropertySalesDirectory'
+import { landingLocation, type SearchLanding } from '~/utils/searchLandings/core'
 import { APARTMENT_LANDINGS, HOUSE_LANDINGS } from '~/utils/searchLandings/sales'
 import { propertyCardPlace } from '~/utils/propertyCard'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import type { CoverageSource } from '~/utils/directoryCoverage'
-/** `landing`: this directory as a search page, with a preset (utils/searchLandings/). */
-const props = defineProps<{ landing?: SearchLanding }>()
+/**
+ * `landing`: this directory as a search page, with a preset (utils/searchLandings/).
+ * `search`: on the page of what is no longer on offer, the search that page already read.
+ */
+const props = defineProps<{
+  landing?: SearchLanding
+  search?: PropertySalesSearch
+}>()
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
 const { t: globalT } = useI18n({ useScope: 'global' })
 const route = useRoute()
 const router = useRouter()
 const localePath = useLocalePath()
 const { smAndDown } = useDisplay()
-const favorites = usePropertySaleFavorites()
-const savedOnly = useState('property-sales-saved-view', () => false)
+/** En la página de lo que ya no se ofrece (composables/useClosedMode.ts); null en lo publicado. */
+const closed = useClosed()
 const compared = ref<string[]>([])
 const compareOpen = ref(false)
 const filtersOpen = ref(false)
@@ -429,25 +444,21 @@ const emptyFacets: PropertySalesResponse['facets'] = {
   sellers: [],
   sources: [],
 }
-const query = computed(() => normalizePropertySalesQuery(landingQuery(props.landing, route.query)))
+const {
+  favorites,
+  savedOnly,
+  query,
+  savedEmpty,
+  effectiveQuery,
+  params,
+  paramsOf,
+  load,
+  data,
+  pending,
+  error,
+  refresh,
+} = props.search ?? (await usePropertySalesDirectory({ landing: props.landing }))
 const agencyName = useAgencySelection(() => query.value.agency)
-const savedEmpty = computed(
-  () => savedOnly.value && (!favorites.ready.value || favorites.keys.value.length === 0)
-)
-const effectiveQuery = computed(() =>
-  savedOnly.value
-    ? { ...query.value, keys: favorites.keys.value, perPage: 48, page: 1 }
-    : query.value
-)
-const params = computed(() => propertySalesQueryToParams(effectiveQuery.value))
-const { data, pending, error, refresh } = await useAsyncData(
-  `property-sales-directory:${props.landing?.path ?? ''}`,
-  () =>
-    savedEmpty.value
-      ? Promise.resolve(null)
-      : $fetch<PropertySalesResponse>('/api/property-sales', { query: params.value }),
-  { watch: [params, savedEmpty] }
-)
 // "Cargar más al bajar" (composables/useInfiniteFeed.ts). No en "Guardadas": esa vista trae
 // todas las guardadas en una sola página.
 const resultsList = ref<HTMLElement | null>(null)
@@ -458,7 +469,7 @@ usePageWithinResults({
   perPage: () => data.value?.perPage ?? 24,
 })
 const feed = useInfiniteFeed<PropertySalesResponse['items'][number]>({
-  id: 'venta-viviendas',
+  id: closed ? 'venta-viviendas-cerradas' : 'venta-viviendas',
   itemKey: item => item.key,
   list: resultsList,
   items: () => data.value?.items ?? [],
@@ -471,10 +482,7 @@ const feed = useInfiniteFeed<PropertySalesResponse['items'][number]>({
     return JSON.stringify(filters)
   },
   fetchPage: (page, signal) =>
-    $fetch<PropertySalesResponse>('/api/property-sales', {
-      query: { ...params.value, page: String(page) },
-      signal,
-    }).then(response => response.items),
+    load({ ...params.value, page: String(page) }, signal).then(response => response.items),
   enabled: () => !savedOnly.value && query.value.view === 'lista' && !error.value,
   goToPage: page => void goPage(page),
   anchorId: 'sales-results',
@@ -521,12 +529,17 @@ const compareItems = computed(() =>
 const sortItems = computed(() => {
   const { rent } = query.value
   const item = (value: PropertySalesQuery['sort'], label: string) => ({ title: t(label), value })
-  return [
-    item('opportunity', 'dealSort'),
+  const own = [
     item('recent', 'recentSort'),
     item('price_asc', 'priceAsc'),
     item('price_desc', 'priceDesc'),
     item('area_desc', 'areaDesc'),
+  ]
+  // Oportunidades y rentabilidad se miden contra lo que se ofrece hoy.
+  if (closed) return own
+  return [
+    item('opportunity', 'dealSort'),
+    ...own,
     ...(rent
       ? [
           item(
@@ -540,6 +553,11 @@ const sortItems = computed(() => {
           item(PROPERTY_SALE_RENT_SORTS.season.pct, 'seasonDesc'),
         ]),
   ]
+})
+const sort = useClosedSort({
+  items: () => sortItems.value,
+  value: () => query.value.sort,
+  pick: value => void setSort(value as PropertySalesQuery['sort']),
 })
 const filterLabels: Record<string, string> = {
   q: 'keywords',
@@ -570,6 +588,8 @@ const filterLabels: Record<string, string> = {
 const FLAG_FILTERS = ['agency', 'owner', 'parking', 'furnished', 'photos']
 /** Los que son una cifra: se escribe como en el resto de la página («400.000», no «400000»). */
 const NUMBER_FILTERS = ['minPrice', 'maxPrice', 'minArea', 'maxArea']
+/** Los que hablan del aviso publicado hoy: en lo que ya no se ofrece no filtran nada. */
+const TODAY_FILTERS = ['rent', 'minYield', 'recent']
 /** Los que se explican solos: va el valor («Maldonado», no «Departamento: Maldonado»). */
 const PLACE_FILTERS = ['department', 'locality', 'neighborhood']
 function chipLabel(key: string, value: string): string {
@@ -604,9 +624,10 @@ function chipLabel(key: string, value: string): string {
 }
 const chips = computed(() =>
   Object.entries(propertySalesQueryToParams(query.value))
-    .filter(([key]) => key in filterLabels)
+    .filter(([key]) => key in filterLabels && !(closed && TODAY_FILTERS.includes(key)))
     .map(([key, value]) => ({ key, label: chipLabel(key, value) }))
 )
+const filterCount = computed(() => chips.value.length + (closed?.chips.value.length ?? 0))
 const toast = ref('')
 const toastOpen = ref(false)
 let filterTrigger: HTMLElement | null = null
@@ -624,7 +645,11 @@ function searchLocation(params: Record<string, string>) {
   const { path, query } = landingLocation(props.landing, PROPERTY_SALES_PATH, params)
   return { path: localePath(path), query }
 }
-function navigate(next: PropertySalesQuery) {
+/**
+ * `confirmed`: con los filtros propios de lo cerrado que se acaban de elegir en el panel. Paginar u
+ * ordenar no los confirma.
+ */
+function navigate(next: PropertySalesQuery, confirmed = false) {
   // Normalizada: un orden por rentabilidad elegido con ella apagada la enciende, y la URL lo dice.
   const normalized = normalizePropertySalesQuery(next as unknown as Record<string, unknown>)
   const params = propertySalesQueryToParams(normalized)
@@ -642,7 +667,8 @@ function navigate(next: PropertySalesQuery) {
       normalized.sort,
       PROPERTY_SALES_TRACKED_SORTS
     )
-  return router.push(searchLocation(params))
+  const { path, query: search } = searchLocation(params)
+  return router.push({ path, query: { ...search, ...closed?.forNext(confirmed) } })
 }
 function openFilters(event: MouseEvent) {
   facetController?.abort()
@@ -655,6 +681,7 @@ function openFilters(event: MouseEvent) {
 function restoreFilterContext() {
   facetController?.abort()
   facetOverride.value = null
+  if (!applied) closed?.reset()
   // A pantalla completa los resultados SON el mapa: el foco vuelve a su barra y nada se mueve.
   if (mapFullscreen.value) {
     filterTrigger?.focus({ preventScroll: true })
@@ -672,7 +699,7 @@ async function applyFilters(next: PropertySalesQuery) {
   facetController?.abort()
   applied = true
   facetOverride.value = null
-  await navigate(next)
+  await navigate(next, true)
   filtersOpen.value = false
   if (!smAndDown.value && !mapFullscreen.value)
     resultsHeading.value?.scrollIntoView({ block: 'start' })
@@ -680,11 +707,13 @@ async function applyFilters(next: PropertySalesQuery) {
 function clearFilters() {
   facetController?.abort()
   facetOverride.value = null
-  return navigate(normalizePropertySalesQuery({ view: query.value.view }))
+  closed?.clear()
+  return navigate(normalizePropertySalesQuery({ view: query.value.view }), true)
 }
 function removeFilter(key: string) {
   // Apagar la rentabilidad se lleva su orden y su piso: solos la volverían a encender.
   if (key === 'rent') return setRent('')
+  if (closed?.chips.value.some(chip => chip.key === key)) return closed.apply({ [key]: '' })
   const next = {
     ...query.value,
     [key]: normalizePropertySalesQuery({})[key as keyof PropertySalesQuery],
@@ -748,10 +777,7 @@ async function loadFacets(next: PropertySalesQuery) {
     neighborhoods: [],
   }
   try {
-    const result = await $fetch<PropertySalesResponse>('/api/property-sales', {
-      query: propertySalesQueryToParams({ ...next, page: 1 }),
-      signal: current.signal,
-    })
+    const result = await load(paramsOf({ ...next, page: 1 }), current.signal)
     if (!current.signal.aborted) facetOverride.value = result.facets
   } catch {
     /* Applying still fetches the selected filters; stale dependant options stay hidden. */
@@ -779,7 +805,9 @@ const shareUrl = computed(() => {
     propertySalesQueryToParams(effectiveQuery.value)
   )
   const url = new URL(path, 'https://cambio-uruguay.com')
-  Object.entries(shareQuery).forEach(([key, value]) => url.searchParams.set(key, value))
+  Object.entries({ ...shareQuery, ...closed?.applied() }).forEach(([key, value]) =>
+    url.searchParams.set(key, value)
+  )
   return url.href
 })
 watch(
@@ -821,7 +849,9 @@ const landingLinks = computed(() =>
     ? [...APARTMENT_LANDINGS, ...HOUSE_LANDINGS]
     : [...HOUSE_LANDINGS, ...APARTMENT_LANDINGS]
 )
-if (props.landing) {
+if (closed) {
+  // El título, la canónica, las migas y los datos estructurados son de components/closed/Page.vue.
+} else if (props.landing) {
   useSearchLandingSeo({
     landing: props.landing,
     directory: { label: t('sales'), path: PROPERTY_SALES_PATH },
@@ -910,6 +940,11 @@ if (props.landing) {
 .sales-directory {
   /* Sin tope propio: el ancho lo decide el marco del layout (`wide`, layouts/default.vue). 16px at the sides: the same x=28 edge as every page under the section bar (FamiliaNav). */
   padding: 12px 16px;
+}
+/* Adentro de components/closed/Page.vue, que ya trae el marco y el ancho. */
+.sales-directory.is-closed {
+  max-width: none;
+  padding: 0;
 }
 @layer vuetify-overrides.cu-reset {
   :where(.sales-directory) :where(h1, h2, h3, p) {

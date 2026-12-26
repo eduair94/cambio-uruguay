@@ -6,6 +6,7 @@ import {
   CAR_PARTS_MULTI_KEYS,
   CAR_PARTS_SEARCH_ALIASES,
   carPartsCarLine,
+  carPartsClosedRaw,
   carPartsCoverageOf,
   carPartsFilterChips,
   carPartsFiltered,
@@ -85,6 +86,14 @@ describe('la consulta y su dirección', () => {
       query: { modelo: 'fiat-uno', anio: '2015' },
     })
     expect(carPartsLocation(carPartsNormalizeQuery({})).path).toBe('/repuestos-de-autos-uruguay')
+  })
+
+  it('de lo cerrado sólo hay autos por partes, pida lo que pida la dirección', () => {
+    for (const tipo of [undefined, 'repuestos', 'x'])
+      expect(carPartsNormalizeQuery(carPartsClosedRaw({ marca: 'fiat', tipo }))).toMatchObject({
+        tipo: 'vehiculos',
+        marca: 'fiat',
+      })
   })
 
   it('ida y vuelta por la URL', () => {

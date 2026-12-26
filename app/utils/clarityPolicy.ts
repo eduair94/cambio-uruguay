@@ -11,6 +11,7 @@ import { normalizeAdPath } from './ads'
 import { CONSENT_STRICT_REGIONS, type ConsentDecision } from './consent'
 import { LOCALE_PREFIX_RE } from './locales'
 import { CLARITY_PRIVATE_QUERY_PARAMS } from './clarityValues'
+import { CLOSED_PAGES } from './closedPages'
 import { PRESELECTED_COMPARISONS, landedComparisonPath } from './landingComparison'
 import { searchLandingDirectory } from './searchLandings/core'
 
@@ -214,7 +215,7 @@ export const CLARITY_RESTART_CAPPED_ROUTES: readonly string[] = Object.freeze([
   '/equipar-casa-uruguay/productos',
   '/celulares-uruguay',
   '/venta-viviendas-uruguay',
-  '/avisos-vendidos-uruguay',
+  ...CLOSED_PAGES.map(page => page.path),
 ])
 /** Query-only navigations recorded on a capped directory before the recording stops. */
 export const CLARITY_MAX_QUERY_RESTARTS = 3

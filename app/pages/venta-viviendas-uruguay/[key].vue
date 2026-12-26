@@ -39,6 +39,13 @@
       </VBtn>
     </section>
     <template v-else>
+      <ClosedNotice
+        v-if="property.closed"
+        :closed="property.closed"
+        rubro="viviendas"
+        page="viviendas"
+        class="mb-4"
+      />
       <header class="sale-detail__header">
         <p>
           {{
@@ -54,6 +61,7 @@
             <template v-if="property.sellerName">· {{ property.sellerName }}</template>
           </span>
           <VBtn
+            v-if="!property.closed"
             :prepend-icon="favorites.has(property.key) ? 'mdi-heart' : 'mdi-heart-outline'"
             variant="tonal"
             :aria-pressed="favorites.has(property.key)"
@@ -73,6 +81,7 @@
             :source-url="property.url"
           />
           <ListingPresentationButton
+            v-if="!property.closed"
             :source="{ kind: 'sale', property, priceHistory: data.priceHistory }"
             class="sale-detail__presentation"
           />
@@ -165,6 +174,7 @@
             <PropertySalesFacts :property="property" :area-basis="preferredArea" />
             <p class="sale-detail__monthly">{{ t('monthlyHint') }}</p>
             <VBtn
+              v-if="!property.closed || closedLinkWorks(property.closed)"
               :href="property.url"
               target="_blank"
               rel="noopener noreferrer"
@@ -175,9 +185,10 @@
               {{ t('original') }}
             </VBtn>
             <p class="sale-detail__source-hint">{{ t('sourceHint') }}</p>
-            <PropertyAdvertiserContact :publisher="property" />
+            <PropertyAdvertiserContact v-if="!property.closed" :publisher="property" />
             <!-- El teléfono del anunciante con un clic, cuando lo tenemos y el aviso no lo publica. -->
             <PropertyPhoneReveal
+              v-if="!property.closed"
               operation="sale"
               :property-key="property.key"
               :title="property.title"
@@ -225,11 +236,12 @@
         </aside>
       </div>
       <PropertyPriceInsight
+        v-if="!property.closed"
         operation="venta"
         :property-key="data.property.key"
         @ready="insightReady = true"
       />
-      <PropertySalesRentability :property="data.property" />
+      <PropertySalesRentability v-if="!property.closed" :property="data.property" />
       <section v-if="data.similar.length" class="sale-detail__similar">
         <h2 id="sale-similar-title" class="cu-block-title">{{ t('similar') }}</h2>
         <div>
@@ -258,6 +270,7 @@ import {
   type PropertySaleDetailResponse,
   type PropertySaleAreaBasis,
 } from '~/utils/propertySales'
+import { closedLinkWorks } from '~/utils/closedScope'
 import { listingSections } from '~/utils/listingSections'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
 // La ficha es lectura: el marco de siempre, no el ancho del directorio.
@@ -441,7 +454,8 @@ useHead(() => ({
     },
   ],
   script:
-    data.value && !error.value
+    // Lo que ya no se ofrece no se anuncia como una oferta.
+    data.value && !error.value && !data.value.property.closed
       ? [
           {
             key: 'property-sale-schema',

@@ -73,6 +73,21 @@ describe('qué lleva el índice de la ficha', () => {
     )
   })
 
+  it('en uno que ya no se ofrece no hay automotora ni pasos para señarlo', () => {
+    const closed = carSheetSections({
+      ...FULL,
+      closed: true,
+      check: { declared: ['Deuda'], recalls: 0 },
+    })
+    expect(closed.map(item => item.href)).not.toContain('#automotora')
+    expect(closed.find(item => item.href === '#antes-de-senar')?.label).toBe(
+      'Lo que decía el aviso'
+    )
+    expect(
+      carSheetSections({ ...FULL, closed: true, check: null }).map(item => item.href)
+    ).not.toContain('#antes-de-senar')
+  })
+
   it('el nombre de la sección de medidas sale de los bloques que tiene', () => {
     const label = (figures: string[]) =>
       carSheetSections({ ...FULL, figures }).find(item => item.href === '#seguridad-y-medidas')

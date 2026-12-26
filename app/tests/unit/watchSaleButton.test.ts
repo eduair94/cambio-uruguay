@@ -303,9 +303,9 @@ describe('wiring', () => {
     // button: a directory that renames it would lose «Avisarme si se vende» without any error.
     const owners: Record<string, { file: string; pattern: RegExp }> = {
       autos: { file: 'components/cars/Directory.vue', pattern: /const feedId = .* : 'autos'\n/ },
-      motos: { file: 'pages/motos-usadas-uruguay/index.vue', pattern: /feed: 'motos'/ },
+      motos: { file: 'components/motos/Directory.vue', pattern: /feed: 'motos'/ },
       computadoras: { file: 'composables/useComputerReview.ts', pattern: /feed: 'computadoras'/ },
-      cortadoras: { file: 'pages/cortadoras-de-cesped-uruguay.vue', pattern: /feed: 'cortadoras'/ },
+      cortadoras: { file: 'components/cortacesped/Directory.vue', pattern: /feed: 'cortadoras'/ },
       equipar: {
         file: 'components/equipar/Directorio.vue',
         pattern: /const reviewFeed =[\s\S]*'equipar'[\s\S]*const reviewIcon/,
@@ -333,14 +333,17 @@ describe('wiring', () => {
     expect(shell).toMatch(
       /<DirectoryWatchSaleButton[\s\S]*?:saved="saved"\s+@save="emit\('save', false\)"/
     )
-    expect(read('components/directory/ReviewQuickView.vue')).toContain(':watch-feed="review.feed"')
+    // Nothing to wait for in an advert that is no longer on offer.
+    expect(read('components/directory/ReviewQuickView.vue')).toContain(
+      ':watch-feed="closed ? null : review.feed"'
+    )
   })
 
   it('the review dialogs mount the alert dialog once, and motos keeps its own', () => {
     expect(read('components/directory/ReviewDialogs.vue')).toContain(
       '<RentalAlertDialogHost v-if="alertHost" />'
     )
-    const motos = read('pages/motos-usadas-uruguay/index.vue')
+    const motos = read('components/motos/Directory.vue')
     expect(motos).toContain(':alert-host="false"')
     expect(motos.match(/<RentalAlertDialogHost\s*\/>/g)).toHaveLength(1)
   })

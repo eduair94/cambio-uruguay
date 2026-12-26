@@ -15,6 +15,8 @@ const rentalPageMarket = vi.fn(() => ({ status: 'insufficient' }))
 const rentalPageSimilarKeys = vi.fn(() => ['peer'])
 const rentalPageSimilarStages = vi.fn(() => [{ $match: { similar: true } }])
 vi.mock('../../server/utils/db', () => ({ connectDb }))
+const findClosedRental = vi.fn(async (): Promise<unknown> => null)
+vi.mock('../../server/utils/closedRentals', () => ({ findClosedRental }))
 vi.mock('../../server/models/RentalMeta', () => ({
   RentalMetaModel: { findOne: () => ({ select: () => ({ lean }) }) },
 }))
@@ -120,6 +122,32 @@ describe('canonical rental page API', () => {
     )
     expect(buildRentalPage).not.toHaveBeenCalled()
     expect(aggregate).toHaveBeenCalledTimes(1)
+  })
+  it('una que ya no se ofrece es una página, sin indexar y sin teléfono', async () => {
+    collation.mockReset().mockResolvedValue([])
+    const property = { key: 'canonical-key', offers: [], closed: { state: 'sold' } }
+    findClosedRental.mockResolvedValueOnce(property)
+    buildRentalPage.mockReturnValue({
+      property,
+      similar: [],
+      seo: { indexable: true, reasons: [] },
+    })
+    expect(await handler({} as any)).toMatchObject({
+      property: { closed: { state: 'sold' } },
+      seo: { indexable: false, reasons: ['closed'] },
+      hasContact: false,
+    })
+    expect(setResponseStatus).not.toHaveBeenCalled()
+  })
+  it('si no se pueden leer las copias, el 404 es el de siempre', async () => {
+    collation.mockReset().mockResolvedValue([])
+    findClosedRental.mockRejectedValueOnce(new Error('DB unavailable'))
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      expect(await handler({} as any)).toMatchObject({ error: true, statusCode: 404 })
+    } finally {
+      log.mockRestore()
+    }
   })
   it('returns 503 on dependency failure, including peer data, instead of false absence or zero benchmark', async () => {
     collation

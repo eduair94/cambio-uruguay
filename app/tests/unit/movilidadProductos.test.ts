@@ -36,8 +36,11 @@ describe('GET /api/movilidad/productos', () => {
   })
 
   it('la fecha de la corrida sale del meta de movilidad', () => {
-    expect(movilidadRoute).toContain('MovilidadMetaModel')
-    expect(movilidadRoute).toContain('MOVILIDAD_META_KEY')
+    expect(movilidadRoute).toContain('movilidadProductosMeta')
+    const meta = read('server', 'utils', 'retailMeta.ts')
+    expect(meta.split('export const movilidadProductosMeta')[1]).toContain(
+      'MovilidadMetaModel.findOne({ key: MOVILIDAD_META_KEY })'
+    )
   })
 })
 

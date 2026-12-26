@@ -1,6 +1,7 @@
 // get_rental: one property with every advert that publishes it, its market
 // comparison and the public-data profile of its neighbourhood.
 
+import { closedNotice } from "../closed.js";
 import { compact, fmt, isoDay, money, pct, truncate } from "../format.js";
 import type { ToolOutput } from "../output.js";
 import { TTL, type SiteApi } from "../site.js";
@@ -83,7 +84,8 @@ export async function getRental(site: SiteApi, input: { key: string }): Promise<
     : undefined;
   const similar = (ficha.similar ?? []).slice(0, 5).map((s) => compactRental(s, usdUyu));
 
-  const lines = [rentalLine(main)];
+  const closed = closedNotice(p.closed, "alquilado");
+  const lines = [...(closed ? [closed.line] : []), rentalLine(main)];
   if (offers.length > 1)
     lines.push(
       `Publicada en ${offers.length} avisos: ` +
@@ -116,6 +118,7 @@ export async function getRental(site: SiteApi, input: { key: string }): Promise<
     text: lines.join("\n"),
     data: {
       property: main,
+      closed: closed?.data ?? null,
       offers,
       description: details?.description ? truncate(details.description, 1200) : null,
       amenities: details?.amenities ?? [],

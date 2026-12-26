@@ -115,7 +115,9 @@
       label="Precio en US$"
       testid="filtro-precio"
     />
+    <!-- Lo que ya no se ofrece no es una oportunidad (composables/useClosedMode.ts). -->
     <VCheckbox
+      v-if="!closed"
       v-model="draft.oportunidad"
       label="Sólo oportunidades"
       density="compact"
@@ -144,6 +146,7 @@
       </template>
       <div class="pc-filters__group-fields">
         <VSelect
+          v-if="!closed"
           v-model="draft.evidencia"
           :items="tierItems"
           label="Evidencia de la oportunidad"
@@ -285,6 +288,8 @@ const props = withDefaults(
   { mobile: false, open: false, total: null }
 )
 const emit = defineEmits<{ apply: [query: ComputerQuery]; 'update:open': [value: boolean] }>()
+
+const closed = useClosed()
 
 const text = (value: number | null) => (value == null ? '' : String(value))
 // Los filtros de selección múltiple (`COMPUTER_MULTI_KEYS`) son listas en el borrador y vuelven a

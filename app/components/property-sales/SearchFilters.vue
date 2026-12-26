@@ -27,6 +27,8 @@
         />
       </header>
       <div class="sale-search__body">
+        <!-- Con «Aplicar», como los demás campos de este panel. -->
+        <ClosedScopeFilters :live="false" />
         <PropertyAgencyFilter v-model="draft.agency" />
         <VTextField
           v-model="draft.q"
@@ -219,6 +221,7 @@
                   clearable
                 />
                 <VSelect
+                  v-if="!closed"
                   v-model="draft.recent"
                   :items="[
                     { title: t('all'), value: 'all' },
@@ -276,6 +279,7 @@ const emit = defineEmits<{
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
 const field = { variant: 'outlined', density: 'comfortable', hideDetails: true } as const
 const checks = ['parking', 'furnished', 'photos'] as const
+const closed = useClosed()
 const draft = ref(normalizePropertySalesQuery(props.query as unknown as Record<string, unknown>))
 const heading = ref<HTMLElement | null>(null)
 function focusHeading() {
@@ -336,6 +340,7 @@ function changeLocation(key: 'department' | 'locality') {
   emit('location', normalizePropertySalesQuery(draft.value as unknown as Record<string, unknown>))
 }
 function reset() {
+  closed?.clear()
   draft.value = normalizePropertySalesQuery({ view: props.query.view, keys: props.query.keys })
   invalid.value = null
   invalidFields.value = []

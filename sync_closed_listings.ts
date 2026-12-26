@@ -14,7 +14,7 @@ import { countClosed } from "./classes/closedlistings/build";
 import { answeredAsUsual, pruneChecks } from "./classes/closedlistings/confirm";
 import { keepStoredRows, salesUsdUyu } from "./classes/closedlistings/copies";
 import { readFacebookClosed, readPortalClosed } from "./classes/closedlistings/sources";
-import { keepConfirmedRentals } from "./classes/rentals/closed";
+import { keepConfirmedRentals, keepDepartedRentals } from "./classes/rentals/closed";
 import { stampClosed } from "./classes/closedlistings/stamp";
 import { dropToldElsewhere, saveClosedMeta, savePart } from "./classes/closedlistings/store";
 
@@ -47,7 +47,11 @@ async function main(): Promise<void> {
   results.push(await savePart("portales", rest, { dryRun }));
   // The whole rows, then the block that publishes them (docs/app/AVISOS_VENDIDOS.md). The list is already
   // saved: what fails here is made in the next run, and says so.
-  const copies = dryRun ? null : await guarded("copias", async () => ({ alquileres: await keepConfirmedRentals(portals.rentals, now), ...await keepStoredRows(now, usdUyu) }));
+  const copies = dryRun ? null : await guarded("copias", async () => ({
+    alquileres: await keepConfirmedRentals(portals.rentals, now),
+    alquileresDeFacebook: await keepDepartedRentals(facebook.rows.filter(row => row.rubro === "alquileres"), now),
+    ...await keepStoredRows(now, usdUyu),
+  }));
   const { pages, failed } = dryRun ? { pages: null, failed: [] } : await stampClosed(now);
   const silent = Object.keys(portals.checked).filter(portal => !answeredAsUsual(portals.checked[portal]!));
   if (!dryRun) {

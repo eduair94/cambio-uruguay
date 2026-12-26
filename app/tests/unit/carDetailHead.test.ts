@@ -145,6 +145,13 @@ describe('carVerdictSummary', () => {
     ).toBe('Pide lo mismo que la mediana de 14 Hilux 2018 comparables.')
   })
 
+  it('habla en pasado de uno que ya no se ofrece', () => {
+    const closed = { state: 'sold', since: '2026-12-20', days: 12, exact: true } as const
+    expect(carVerdictSummary(insight(), { ...car(), closed })?.text).toBe(
+      'Pedía 19 % más que la mediana de 14 Hilux 2018 comparables.'
+    )
+  })
+
   it('un 0 km se mide contra su versión, y sin año si la web no lo dice', () => {
     const fresh = car({ condition: 'new', km: 0, year: 2026, yearInferred: true, trim: 'SRV' })
     const summary = carVerdictSummary(

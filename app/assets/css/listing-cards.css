@@ -231,6 +231,26 @@
   .cu-listing-grid .cu-listing-card__title {
     font-size: 1rem;
   }
+  /* On the pages of what is no longer on offer (components/closed/Page.vue) many adverts lost their
+     photo, and text on the bare page does not read as a card: there the box stays. */
+  .closed-page .cu-listing-grid {
+    gap: 16px;
+  }
+  .closed-page .cu-listing-grid .cu-listing-card {
+    gap: 0;
+    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+    border-radius: 12px;
+    background: rgb(var(--v-theme-surface));
+  }
+  .closed-page .cu-listing-grid .cu-listing-card__photo {
+    border-radius: 0;
+  }
+  .closed-page .cu-listing-grid .cu-listing-card__photo:has(.cu-listing-card__nophoto) {
+    display: none;
+  }
+  .closed-page .cu-listing-grid .cu-listing-card__body {
+    padding: 12px;
+  }
 }
 
 @media (min-width: 600px) {

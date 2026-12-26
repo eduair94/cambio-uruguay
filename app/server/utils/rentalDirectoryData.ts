@@ -64,8 +64,6 @@ import {
   type RentalsResponse,
 } from '../../utils/rentals'
 
-const STALE_DAYS = RENTAL_STALE_DAYS
-
 /** Pages per window: a window holds `perPage × 20` keys (480 at the default 24). */
 export const RENTAL_DIRECTORY_WINDOW_PAGES = 20
 /**
@@ -298,6 +296,10 @@ export interface RentalDirectoryDataOptions {
   /** The memo's clock, to tell a fresh entry from a stale one when it is only peeked. */
   now?: () => number
   io?: RentalDirectoryIo
+  /** How long ago an advert may have been seen: longer for the copies of what already closed. */
+  staleDays?: number
+  /** Replaces the order asked for in the query. */
+  sort?: Readonly<Record<string, 1 | -1>> | null
 }
 
 /** One search: the filters and stages every pass of it shares, built once per request. */
@@ -322,7 +324,8 @@ export function createRentalDirectoryData(
 ): RentalDirectoryData {
   const { aggregate, memo } = options
   const now = options.now ?? Date.now
-  const io = options.io ?? DEFAULT_IO
+  const io = options.io ?? RENTAL_DIRECTORY_IO
+  const staleDays = options.staleDays ?? RENTAL_STALE_DAYS
   let lastCoverage: RentalCoverage | null = null
   let coverageWarmAt = -Infinity
 
@@ -332,7 +335,7 @@ export function createRentalDirectoryData(
     // properties the list does not list is the contradiction this keeps out.
     const { filter, nonLocation, withoutNeighborhood } = buildRentalFilter(
       query,
-      STALE_DAYS,
+      staleDays,
       usdUyu,
       serviceZones
     )
@@ -342,10 +345,10 @@ export function createRentalDirectoryData(
       nonLocation,
       withoutNeighborhood,
       excluded,
-      publicStages: rentalPublicStages(filter, STALE_DAYS, excluded),
-      offerStages: rentalOfferStages(query, usdUyu),
+      publicStages: rentalPublicStages(filter, staleDays, excluded),
+      offerStages: rentalOfferStages(query, usdUyu, staleDays),
       // Sorting alone must not change the rental-price statistics for the same search.
-      priceStages: rentalOfferStages({ ...query, sort: 'precio' }, usdUyu),
+      priceStages: rentalOfferStages({ ...query, sort: 'precio' }, usdUyu, staleDays),
       // The departments and the barrios ride the facet pass whenever their filter is the search's
       // own (2026-11-13, CAMBIO-URUGUAY-BACKEND-12: every pass is a full scan of the inventory).
       foldDepartments: sameRentalFilter(nonLocation, filter),
@@ -409,6 +412,7 @@ export function createRentalDirectoryData(
           limit: size,
           count: count === true,
           dealKeys: s.inputs.dealKeys,
+          ...(options.sort && { sort: options.sort }),
         }),
         // A deep window retains every preceding public row in Mongo's top-k sort; even the keys
         // alone may spill on a wide search.
@@ -478,7 +482,7 @@ export function createRentalDirectoryData(
     async () => {
       const { nonLocation, excluded } = s
       const rows = await aggregate<{ _id: string; count: number }>('dept', [
-        ...rentalPublicStages(nonLocation, STALE_DAYS, excluded),
+        ...rentalPublicStages(nonLocation, staleDays, excluded),
         ...DEPARTMENT_FACET_STAGES,
       ] as PipelineStage[])
       const value = Object.freeze(toFacet(rows))
@@ -491,7 +495,7 @@ export function createRentalDirectoryData(
     async () => {
       const { withoutNeighborhood, excluded } = s
       const rows = await aggregate<{ _id: string; count: number }>('barrio', [
-        ...rentalPublicStages(withoutNeighborhood, STALE_DAYS, excluded),
+        ...rentalPublicStages(withoutNeighborhood, staleDays, excluded),
         ...NEIGHBORHOOD_FACET_STAGES,
       ] as PipelineStage[])
       const value = Object.freeze(toBarrioFacet(rows))
@@ -584,7 +588,8 @@ export function createRentalDirectoryData(
       return { items: orderByKeys(cards, keys), total: n }
     } catch (error) {
       // A saturated database (or a full build queue) answers 503: a second pass would add to it.
-      if (isSaturated(error)) throw error
+      // Nor is there a single pass for an order of the caller's: it would answer in another one.
+      if (isSaturated(error) || options.sort) throw error
       console.warn('[api/rentals] fallback', error)
       const items = await aggregate<RentalProperty>(
         'legacy',
@@ -697,7 +702,7 @@ export function createRentalDirectoryData(
 
 // ── The default instance ────────────────────────────────────────────────────────────────────────
 
-const DEFAULT_IO: RentalDirectoryIo = {
+export const RENTAL_DIRECTORY_IO: RentalDirectoryIo = {
   connect: connectDb,
   loadAvailability: loadRentalAvailabilityIndex,
   loadMeta: async () =>

@@ -692,9 +692,7 @@ const shownNotices = computed<QuickViewNotice[]>(() => {
   }))
   return [...props.notices, ...said]
 })
-const sellerText = computed(() =>
-  facebook.value?.status === 'ok' ? facebook.value.description : null
-)
+const sellerText = computed(() => facebook.value?.description ?? null)
 /** Un texto largo abre en unas líneas y se lee entero con un toque. */
 const sellerLong = computed(() => (sellerText.value?.length ?? 0) > 360)
 const sellerOpen = ref(false)

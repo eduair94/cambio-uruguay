@@ -14,40 +14,53 @@ import { mergeCarFacets } from '../../utils/carFacets'
 import type { PublicCarListing } from '../../utils/carsPublic'
 import { CarCatalogModel, CarNewCatalogModel } from '../models/CarCatalog'
 import { carListingProjection } from './cars'
+import type { DirectorySource } from './closedDirectory'
 
 const MAX_TIME_MS = 10_000
 type Row = Record<string, unknown>
 type Match = Record<string, unknown>
 type Catalog = Model<PublicCarListing>
 
-/** Los catálogos de una búsqueda, el de usados primero. */
-function catalogsOf(query: Pick<CarsQuery, 'estado'>): Catalog[] {
+/** Los catálogos de una búsqueda, el de usados primero; `model` los reemplaza (lo que ya no se ofrece). */
+function catalogsOf(query: Pick<CarsQuery, 'estado'>, model?: DirectorySource['model']): Catalog[] {
+  if (model) return [model]
   if (query.estado === '0km') return [CarNewCatalogModel]
   return query.estado === 'todos' ? [CarCatalogModel, CarNewCatalogModel] : [CarCatalogModel]
 }
 
-/** El total y la página de avisos, con el orden de la consulta. */
-export async function searchCars(
-  query: CarsQuery,
-  now: Date,
-  freshDays: number
-): Promise<{ total: number; rows: Row[] }> {
+/** Los avisos que entran en la lista: los filtros, y el dato por el que se ordena. */
+export function carsListMatch(query: CarsQuery, now: Date, freshDays: number): Match {
   const match = carsMatch(query, now, freshDays)
   // "Menos kilómetros" must not lead with adverts whose km we refused to publish, nor any other
   // ascending order with the cars that lack its figure: a missing one would sort first.
   const sortField = carsSortField(query)
   if (sortField) match[sortField] = { ...((match[sortField] as object) || {}), $ne: null }
-  const catalogs = catalogsOf(query)
+  return match
+}
+
+/** El total y la página de avisos, con el orden de la consulta o el de `source`. */
+export async function searchCars(
+  query: CarsQuery,
+  now: Date,
+  freshDays: number,
+  { model, sort }: DirectorySource = {}
+): Promise<{ total: number; rows: Row[] }> {
+  const match = carsListMatch(query, now, freshDays)
+  const catalogs = catalogsOf(query, model)
   const [counts, rows] = await Promise.all([
     Promise.all(catalogs.map(catalog => catalog.countDocuments(match).maxTimeMS(MAX_TIME_MS))),
-    pageRows(catalogs, match, query),
+    pageRows(catalogs, match, query.page, sort ?? carsSort(query)),
   ])
   return { total: counts.reduce((sum, count) => sum + count, 0), rows }
 }
 
-async function pageRows(catalogs: Catalog[], match: Match, query: CarsQuery): Promise<Row[]> {
-  const sort = carsSort(query)
-  const skip = (query.page - 1) * CARS_PER_PAGE
+async function pageRows(
+  catalogs: Catalog[],
+  match: Match,
+  page: number,
+  sort: Record<string, 1 | -1>
+): Promise<Row[]> {
+  const skip = (page - 1) * CARS_PER_PAGE
   const [first, second] = catalogs
   if (!second)
     return (await first!
@@ -83,10 +96,11 @@ export async function carsFacet(
   match: Match,
   slugField: string,
   nameField: string,
-  limit: number
+  limit: number,
+  model?: DirectorySource['model']
 ): Promise<CarFacet[]> {
   const sides = await Promise.all(
-    catalogsOf(query).map(catalog =>
+    catalogsOf(query, model).map(catalog =>
       catalog
         .aggregate<{ _id: string; name: string; count: number }>([
           { $match: match },

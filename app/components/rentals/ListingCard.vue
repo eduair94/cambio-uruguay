@@ -23,7 +23,7 @@
     :seen="t('seenShort', { date: propertyCardDay(seenAt, locale) })"
     :seen-at="seenAt"
     :seen-note="t('seen', { date: rentalReadingDate(seenAt, locale) || t('unknown') })"
-    :original="offer?.url || ''"
+    :original="originalUrl"
     :original-label="
       t('originalAdvert', { source: offer ? RENTAL_SOURCE_LABEL[offer.source] : '' })
     "
@@ -55,6 +55,7 @@
       />
     </template>
     <template #price>
+      <ClosedMark :closed="property.closed" />
       <p
         v-if="distance"
         class="rental-card__distance"
@@ -95,7 +96,7 @@
         {{ t('stayPriceChip') }}<span class="d-sr-only">: {{ t('stayPriceNote') }}</span>
       </p>
     </template>
-    <template #notes>
+    <template v-if="!property.closed" #notes>
       <RentalsAvailabilityNotice
         :summary="availability.shownSummary(property.offers, property.availability)"
       />
@@ -125,7 +126,7 @@
         >{{ t('quickView') }}</VBtn
       >
     </template>
-    <template #menu>
+    <template v-if="!property.closed" #menu>
       <RentalsAvailabilityReport
         menu
         :offers="property.offers"
@@ -138,6 +139,7 @@
 </template>
 
 <script setup lang="ts">
+import { closedLinkWorks } from '~/utils/closedScope'
 import { rentalMessages } from '~/utils/rentalMessages'
 import { rentalDisplayTitle, rentalDisplayZone } from '~/utils/rentalDisplayPlace'
 import type { RentalLayout } from '~/utils/rentalLayout'
@@ -212,6 +214,11 @@ function onPhotoPointer(event: MouseEvent) {
 }
 
 const offer = computed(() => props.property.matchingOffer ?? props.property.offers[0])
+/** El aviso del portal; vacío si ya no se ofrece y su enlace no abre. */
+const originalUrl = computed(() => {
+  const { closed } = props.property
+  return !closed || closedLinkWorks(closed) ? offer.value?.url || '' : ''
+})
 // «APARTAMENTO EN POCITOS» se lee como un grito entre tarjetas escritas normal: el título visible y
 // el texto alternativo de la foto van con mayúsculas de nombre si el portal lo escribió todo en una
 // caja. El título y la descripción de la ficha siguen con el del portal.
@@ -273,7 +280,8 @@ const featureNotes = computed<PropertyCardMark[]>(() => {
   const { property } = props
   const list: PropertyCardMark[] = []
   const portals = rentalPortalsSummary(property)
-  const listed = rentalListedFor(property, props.now)
+  // Lo que ya no se ofrece dice cuánto estuvo publicado arriba del precio (closed/Mark.vue).
+  const listed = property.closed ? null : rentalListedFor(property, props.now)
   if (portals) {
     const several = portals.portals > 1
     list.push({
@@ -305,7 +313,7 @@ const featureNotes = computed<PropertyCardMark[]>(() => {
 const marks = computed<PropertyCardMark[]>(() => {
   const { property } = props
   const list = propertyDealCardMark(property.deal, t, locale.value)
-  const gap = portalPriceGap(property)
+  const gap = property.closed ? null : portalPriceGap(property)
   const drop = property.priceDrop
   if (drop)
     list.push({

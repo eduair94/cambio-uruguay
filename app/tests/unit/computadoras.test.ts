@@ -677,6 +677,7 @@ describe('la valuación: nunca un parcial como total', () => {
     const root = join(__dirname, '..', '..')
     for (const file of [
       'components/computadoras/Directory.vue',
+      'components/computadoras/Results.vue',
       'pages/computadoras-usadas-uruguay/aviso/[slug].vue',
       'components/computadoras/ListingCard.vue',
       'components/computadoras/PartsBreakdown.vue',

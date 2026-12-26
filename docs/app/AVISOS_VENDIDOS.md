@@ -7,9 +7,9 @@ vendió / publicaciones pausadas», para todos los directorios.
 - Job: `currency-closed-listings` (`sync_closed_listings.ts`, `55 * * * *`), código en
   `classes/closedlistings/`. Lee lo que ya guardaron las cosechas; lo único que le pregunta a un portal
   es si un aviso de InfoCasas, Casasweb o Gallito que dejamos de ver está dado de baja.
-- App: `pages/avisos-vendidos-uruguay.vue`, `components/closed/`, `utils/closedListings.ts`,
-  `GET /api/avisos-cerrados`. `<DirectoryClosedLink rubro="autos" />` la enlaza ya filtrada desde el
-  encabezado de cada directorio.
+- App: una página por directorio, con **su misma interfaz** (dueño, 26/12/2026: «los vendidos deberían
+  usar la misma interfaz que su respectivo producto y tener cada uno su propia página»). La lista está en
+  `utils/closedPages.ts`; `/avisos-vendidos-uruguay` es el índice. Ver «Las páginas».
 - APP DB: `closedlistings` (una fila pública por aviso, armada campo por campo) y
   `closedlistingmetas` (`key: uy`: conteos por rubro y estado, `generatedAt`).
 
@@ -29,6 +29,16 @@ publica nadie.
 
 La fecha de `sold`, `reserved`, `paused` y `removed` es el día que lo vimos así; la de `unlisted`, el
 último que estuvo publicado.
+
+## Lo que se vacía y lo que se dice
+
+- **Aviso retirado por su dueño** (`removed`): lista y ficha usan la misma constante de
+  `app/utils/closedRemoved.ts` (fotos, enlace y citas del vendedor); un alquiler, `withoutRentalAdvert`.
+  `closedDirectory` exige el campo `removed`.
+- **«Dueño directo» e inmobiliaria** en alquilados aceptan la evidencia de cuando el aviso estaba
+  publicado, no sólo la de los últimos 30 días: nadie vuelve a leer un aviso que se fue.
+- **MCP** (`get_car`, `get_used_computer`, `get_rental`): la respuesta empieza con «YA NO SE OFRECE» y
+  trae `closed` (`mcp/src/closed.ts`). Sólo dice vendido o alquilado si lo dijo el aviso.
 
 ## De dónde sale cada fila
 
@@ -110,7 +120,7 @@ todavía no tiene copia (`wantedCopies`), lo vendido primero.
 
 | Colección | Quién la escribe | De dónde |
 |---|---|---|
-| `rentalclosed` | `sync_rentals`, `sync_closed_listings` | la propiedad, antes de que se borre |
+| `rentalclosed` | `sync_rentals`, `sync_closed_listings` | la propiedad, antes de que se borre; un alquiler de Facebook que ya se había borrado se rearma de `rentaldepartures` y `rentalfacebookdetails` (`keepDepartedRentals`) |
 | `equiparclosed`, `movilidadclosed`, `cortacespedclosed`, `carpartclosed` | `sync_closed_listings` | la fila pública, que sigue guardada con `unavailable` |
 | `propertysaleclosed` | `sync_closed_listings` | el aviso crudo, por `publicSaleListing` al día que se lo vio |
 | `computerclosed` | `sync_computadoras` | el aviso crudo, con los vigentes al lado (moneda e iguales); sin oportunidad |
@@ -128,6 +138,48 @@ del portal de más de dos años es de un aviso reusado y no cuenta. Un aviso que
 no se muestra. La meta guarda por rubro cuántos hay y la mediana de días de los **vendidos** con fecha
 del portal (`pages`, desde 10 ventas).
 
+## Las páginas
+
+| Directorio | Lo que ya no se ofrece |
+|---|---|
+| `/autos-usados-uruguay` | `/vendidos` |
+| `/motos-usadas-uruguay` | `/vendidas` |
+| `/computadoras-usadas-uruguay` | `/vendidas` |
+| `/alquileres-uruguay` | `/alquilados` |
+| `/venta-viviendas-uruguay` | `/vendidas` |
+| `/equipar-casa-uruguay/productos` | `/vendidos` |
+| `/monopatines-electricos-uruguay` | `/vendidos` |
+| `/bicicletas-electricas-uruguay` | `/vendidas` |
+| `/cortadoras-de-cesped-uruguay` | `/vendidas` |
+| `/repuestos-de-autos-uruguay` | `/vendidos` |
+
+No hay un directorio copiado: es el MISMO componente en «modo cerrado».
+
+- **En el navegador** la página llama a `useClosedMode(rubro, facetas)` y monta su directorio dentro de
+  `<ClosedPage>` (migas, título, en cuánto se vende, SEO y cómo leerla). Las piezas compartidas se
+  adaptan solas con `useClosed()`: el panel de filtros suma los propios (`ClosedScopeFilters`), las
+  etiquetas y el contador los incluyen, la vista rápida dice qué pasó y esconde el teléfono, y el
+  asistente, los contactos, «Fuentes y cobertura» y el aviso de guardados no se dibujan. En el
+  directorio queda pedir a `…/vendidos`, sumar `closed.applied()` y `closed.next()`, armar el orden con
+  `useClosedSort` y poner `<ClosedMark>` en la tarjeta.
+- **En el servidor** `closedDirectory(event, rubro, { match, respond })` corre el cuerpo de la API del
+  directorio sobre la colección de copias: le saca a la consulta lo que exige seguir publicado
+  (`lastSeen`, `unavailable`, `freshUntil`), suma los filtros propios y le pega a cada fila su bloque
+  `closed`. La consulta de cada directorio está en `server/utils/closedMatch.ts`, que también usa el
+  índice: los dos cuentan lo mismo.
+- **Filtros propios** (`utils/closedScope.ts`): qué pasó (`cierre`), días publicado (`demora`), cuándo
+  dejó de ofrecerse (`cerrado`) y el orden (`ordenCierre`: vendidos primero, los que se fueron más
+  rápido, los que tardaron más, o el del directorio).
+- **Qué se dice del tiempo**: «Se vendió en 12 días» sólo con `sold`; en los demás «Estuvo publicado 12
+  días». Sin la fecha del portal, «12 días o más». La mitad del encabezado sale de los vendidos con
+  fecha del portal, con los filtros puestos, y desde 10.
+- **La ficha** de un auto, una moto, una computadora, un alquiler o una vivienda cerrados es la misma,
+  con el aviso arriba (`ClosedNotice`), sin teléfono y `noindex`. Los demás directorios no tienen ficha:
+  la tarjeta va al aviso original, salvo que su portal lo haya borrado.
+
+Un directorio nuevo: su fila en `CLOSED_PAGES`, su consulta en `CLOSED_MATCH`, su `vendidos.get.ts`, su
+página de veinte líneas y su colección en `ClosedCopies.ts` y en `snapshots.ts`.
+
 ## Guardas
 
 - Escribe sólo lo que cambió (`hash` por fila).
@@ -140,5 +192,7 @@ Medido contra producción el 25/12/2026: 4,9 s para 27.800 filas, sin contar las
 
 ## SEO
 
-Se indexa sólo la dirección sin filtros. Los avisos no tienen ficha propia: la tarjeta enlaza al
-aviso original y, si Facebook lo retiró, no enlaza a nada.
+Cada página se indexa sin filtros y con avisos; con cualquier filtro, `noindex, follow`. Van al sitemap por
+`UNLISTED_ROUTES` y no al menú: las enlazan su directorio y el índice, que sí está en el menú. Las fichas
+cerradas son `noindex`. Las direcciones viejas del índice (`?rubro=autos&estado=vendido`) redirigen a la
+página del rubro (`closedLegacyTarget`).

@@ -2,6 +2,8 @@
 // truth) plus the enum values its query normalizer accepts. Only the fields the
 // tools read are typed; everything is optional because the site omits unknowns.
 
+import type { RawClosed } from "../closed.js";
+
 export const RENTAL_TYPES = [
   "vivienda",
   "apartamento",
@@ -112,6 +114,7 @@ export interface RawOffer {
 }
 
 export interface RawRental {
+  closed?: RawClosed | null;
   key: string;
   title?: string;
   propertyType?: string;

@@ -11,6 +11,8 @@ const aggregate = vi.fn<(stages: unknown[]) => { collation: typeof collation }>(
   collation,
 }))
 vi.mock('../../server/utils/db', () => ({ connectDb }))
+const findClosedRental = vi.fn(async (): Promise<unknown> => null)
+vi.mock('../../server/utils/closedRentals', () => ({ findClosedRental }))
 vi.mock('../../server/models/RentalMeta', () => ({ RentalMetaModel: { findOne } }))
 vi.mock('../../server/models/RentalListing', () => ({ RentalListingModel: { aggregate } }))
 vi.mock('../../server/utils/rentalAvailability', () => ({
@@ -79,6 +81,18 @@ describe('a requested rental property detail', () => {
       'cache-control',
       'no-store'
     )
+  })
+
+  it('sin filtros, la que ya no se ofrece llega con su copia; con filtros sigue siendo 404', async () => {
+    collation.mockResolvedValue([])
+    const copy = { key: 'requested', offers: [], closed: { state: 'sold' } }
+    findClosedRental.mockResolvedValueOnce(copy)
+    getQuery.mockReturnValue({ availabilityRevision: '3' })
+    expect(await handler({} as any)).toEqual({ property: copy, usdUyu: 40 })
+    findClosedRental.mockClear()
+    getQuery.mockReturnValue({ monthlyMax: '20000' })
+    await expect(handler({} as any)).rejects.toMatchObject({ statusCode: 404 })
+    expect(findClosedRental).not.toHaveBeenCalled()
   })
 
   it.each([undefined, '', '   ', 'x'.repeat(513)])(

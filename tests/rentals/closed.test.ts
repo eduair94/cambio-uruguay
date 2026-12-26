@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closedRentalRow } from "../../classes/rentals/closed";
+import { closedRentalRow, departedRental } from "../../classes/rentals/closed";
 import type { RentalOffer, RentalProperty } from "../../classes/rentals/types";
 
 const offer = (over: Partial<RentalOffer>): RentalOffer => ({
@@ -47,5 +47,30 @@ describe("the copy of a rental that is no longer on offer", () => {
 
   it("is nothing for a property that keeps all its adverts", () => {
     expect(closedRentalRow(property([portal]), item => item.source === "facebook")).toBeNull();
+  });
+});
+
+describe("the copy of a Facebook rental the directory had already deleted", () => {
+  // As classes/rentals/departures.ts keeps one.
+  const departure = {
+    advertId: "facebook:7", source: "facebook", propertyKey: "montevideo-casa-7", outcome: "assumed_rented", title: "Casa en Villa Española", propertyType: "casa", department: "Montevideo",
+    neighborhood: "Villa Española", officialZone: { zone: "mvd:24" }, latitude: null, longitude: null, bedrooms: 1, bathrooms: 1, area: null, parkingSpaces: null, furnished: null, petsAllowed: null,
+    guarantees: ["anda"], terms: [], sellerType: "desconocido", agency: null, price: 18_000, currency: "UYU", currencyInferred: false, stayPriceSuspect: false, priceUyu: 18_000, commonExpenses: null,
+    commonExpensesCurrency: null, prices: [{ d: "2026-09-13", p: 18_000, c: "UYU" }], publishedAt: null, firstSeen: "2026-08-22", lastSeen: "2026-12-07", daysListed: 107, recordedAt: "2026-12-23", returns: 0,
+  };
+  const row = closedRentalRow(departedRental(departure, "Con fondo. Llamar al 099 123 456", "https://fotos.cambio-uruguay.com/fb/7/a.jpg"), () => true) as any;
+
+  it("is the row the directory drew, with its description and its copied photo", () => {
+    expect(row).toMatchObject({
+      key: "montevideo-casa-7", title: "Casa en Villa Española", propertyType: "casa", department: "Montevideo", neighborhood: "Villa Española", bedrooms: 1, bathrooms: 1, price: 18_000, priceUyu: 18_000, currency: "UYU",
+      guarantees: ["anda"], sources: ["facebook"], firstSeen: "2026-08-22", lastSeen: "2026-12-07", advertIds: ["facebook:7"], officialZone: { zone: "mvd:24" },
+    });
+    expect(row.offers).toHaveLength(1);
+    expect(row.offers[0]).toMatchObject({ listingId: "facebook:7", url: "https://www.facebook.com/marketplace/item/7/", image: "https://fotos.cambio-uruguay.com/fb/7/a.jpg", price: 18_000 });
+    expect(row.offers[0].details.description).toContain("Con fondo");
+  });
+
+  it("carries no phone and none of the private record", () => {
+    expect(JSON.stringify(row)).not.toMatch(/099 ?123 ?456|outcome|daysListed|recordedAt|"prices"|currencyInferred/);
   });
 });

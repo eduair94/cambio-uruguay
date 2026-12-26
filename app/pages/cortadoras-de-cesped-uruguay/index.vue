@@ -35,7 +35,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
             Fuentes y cobertura
           </DirectoryCoverageLink>
-          <DirectoryClosedLink rubro="cortadoras" />
+          <DirectoryClosedLink page="cortadoras" />
         </template>
       </DirectoryLead>
     </header>
@@ -122,138 +122,13 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
       pudimos leer. Probá de nuevo en unos minutos.
     </VAlert>
 
-    <!-- En el celular los filtros son un cajón que se teletransporta al body, así que vive FUERA de
-         la grilla (la misma trampa que autos). Nunca hay dos: o el cajón, o la columna. -->
-    <CortacespedFilters
-      v-if="payload.status === 'ok' && smAndDown"
-      v-model:open="filtersOpen"
+    <CortacespedDirectory
+      v-if="payload.status === 'ok'"
       :query="query"
-      :facets="payload.facets"
-      :total="payload.total"
-      mobile
-      @apply="update"
-    />
-
-    <CarsSidebarLayout v-if="payload.status === 'ok'">
-      <template #filters>
-        <CortacespedFilters
-          v-if="!smAndDown"
-          :query="query"
-          :facets="payload.facets"
-          :total="payload.total"
-          @apply="update"
-        />
-      </template>
-      <template #default>
-        <DirectoryToolbar
-          v-if="smAndDown"
-          :sort="query.orden"
-          :items="sortItems"
-          :active-count="chips.length"
-          :open="filtersOpen"
-          @open="filtersOpen = true"
-          @update:sort="value => update({ ...query, orden: value as CortacespedSort, pagina: 1 })"
-        />
-        <DirectoryFilterChips
-          :chips="chips"
-          @remove="chip => update(cortacespedQueryWithout(query, chip.keys))"
-          @clear="update(cortacespedNormalizeQuery({ orden: query.orden }))"
-        />
-        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
-          <h2 id="cc-resultados" class="cu-block-title results-title cc-anchor">
-            {{ payload.total.toLocaleString('es-UY') }}
-            {{ payload.total === 1 ? 'aviso' : 'avisos' }}
-            <span class="results-kind">· {{ cortacespedListLabel(query) }}</span>
-          </h2>
-          <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
-          <DirectorySavedButton
-            :count="review.savedCount.value"
-            class="cu-trail"
-            @click="review.savedOpen.value = true"
-          />
-          <VSelect
-            v-if="!smAndDown"
-            :model-value="query.orden"
-            :items="sortItems"
-            label="Ordenar"
-            density="compact"
-            variant="outlined"
-            hide-details
-            class="sort-select"
-            @update:model-value="value => update({ ...query, orden: value, pagina: 1 })"
-          />
-        </div>
-        <DirectoryUsdFilterNote
-          ><template v-if="sortNote">{{ sortNote }}</template></DirectoryUsdFilterNote
-        >
-
-        <DirectoryUnavailableNotice :review="review" />
-        <DirectoryHiddenNotice
-          v-if="payload.items.length"
-          :items="review.hidden.items.value"
-          @restore="review.hidden.remove"
-          @restore-all="review.hidden.clear"
-        />
-        <EmptyResults
-          v-if="!payload.items.length"
-          art="casa"
-          :title="
-            chips.length
-              ? 'Ninguna máquina con estos filtros'
-              : 'No hay cortadoras publicadas ahora'
-          "
-          :suggestions="relaxSuggestions"
-          :clearable="chips.length > 1"
-          noun="aviso"
-          noun-plural="avisos"
-          class="mb-4"
-          @remove="removeChip"
-          @clear="update(cortacespedNormalizeQuery({ orden: query.orden }))"
-        >
-          <template v-if="chips.length">
-            Sacá un filtro y mirá cuántas aparecen: el ancho de corte y la potencia sólo los cumplen
-            los avisos que los declaran.
-          </template>
-        </EmptyResults>
-
-        <DirectoryResultsLoading v-else :busy="pending" label="Buscando cortadoras…">
-          <div ref="resultsList" class="cu-listing-grid">
-            <FeedEdge :feed="feed" edge="top" />
-            <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
-            <template v-for="(item, index) in feed.items" :key="item.listingId">
-              <FeedAd :index="index" :feed="feed" />
-              <div v-if="review.hidden.has(item.listingId)" class="d-none" aria-hidden="true" />
-              <CortacespedListingCard
-                v-else
-                :listing="item"
-                :eager="index === 0 && feed.atStart"
-                quick-view
-                @quick-view="review.open(item.listingId)"
-              />
-            </template>
-            <FeedEdge :feed="feed" edge="bottom" />
-          </div>
-        </DirectoryResultsLoading>
-
-        <FeedControls :feed="feed">
-          <template #pagination>
-            <VPagination
-              v-if="payload.total > payload.perPage"
-              :model-value="query.pagina"
-              :length="pageCount"
-              :total-visible="smAndDown ? 1 : 3"
-              class="mt-6"
-              @update:model-value="changePage"
-            />
-          </template>
-        </FeedControls>
-      </template>
-    </CarsSidebarLayout>
-    <DirectoryReviewDialogs
-      :review="review"
-      :model="cortacespedQuickView"
-      :offset="feed.offset"
-      icon="mdi-mower"
+      :payload="payload"
+      :loaded="Boolean(data)"
+      :pending="pending"
+      @update="update"
     />
 
     <!-- ── Cómo elegir ────────────────────────────────────────────────────── -->
@@ -377,130 +252,34 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 </template>
 
 <script setup lang="ts">
-import { directoryPageCount } from '~/utils/pageWithinResults'
-import { VPagination } from 'vuetify/components'
-import { useDisplay } from 'vuetify'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
-import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
+  CORTACESPED_ANCHOR,
   CORTACESPED_KIND_ICON,
   CORTACESPED_KIND_PLURAL,
   CORTACESPED_KIND_SHORT,
   CORTACESPED_KINDS,
   CORTACESPED_PATH,
   CORTACESPED_RUN_NAMES,
-  CORTACESPED_SORT_ITEMS,
-  cortacespedEmptyList,
-  cortacespedFilterChips,
   cortacespedFiltered,
-  cortacespedListLabel,
   cortacespedLongDate,
   cortacespedMoney,
   cortacespedNormalizeQuery,
   cortacespedPrecioTipicoAnswer,
-  cortacespedQueryParams,
-  cortacespedQueryWithout,
   cortacespedSourcesLine,
-  type CortacespedListResponse,
-  type CortacespedQuery,
-  type CortacespedSort,
-  CORTACESPED_TRACKED_SORTS,
-  CORTACESPED_TRACKED_VALUES,
 } from '~/utils/cortacesped'
-import { cortacespedListingMark, cortacespedQuickView } from '~/utils/cortacespedQuickView'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Directorio: filtros + grilla con el ancho del marco, como autos (`.container_custom--wide`).
 definePageMeta({ wide: true })
-const route = useRoute()
-const router = useRouter()
 const localePath = useLocalePath()
-const { smAndDown } = useDisplay()
-const filtersOpen = ref(false)
-watch(smAndDown, mobile => {
-  if (!mobile) filtersOpen.value = false
-})
-
-const query = computed<CortacespedQuery>(() =>
-  cortacespedNormalizeQuery(route.query as Record<string, unknown>)
-)
 
 // Server-rendered: los precios tienen que estar en el HTML que lee el buscador.
-const { data, pending } = await useAsyncData(
-  'cortacesped-directorio',
-  () =>
-    $fetch<CortacespedListResponse>('/api/cortacesped', {
-      query: cortacespedQueryParams(query.value),
-    }),
-  { watch: [query] }
-)
-
-/** La respuesta con la forma vacía como piso: la página TIENE que renderizar aunque el job nunca haya corrido. */
-const payload = computed<CortacespedListResponse>(
-  () => data.value ?? cortacespedEmptyList(query.value, 'unavailable')
-)
-
-const pageCount = computed(() => directoryPageCount(payload.value.total, payload.value.perPage))
-// Pasado el final (un enlace viejo, ?pagina=99999) va a la última página que existe.
-usePageWithinResults({
-  page: () => query.value.pagina,
-  total: () => (data.value && !pending.value ? data.value.total : null),
-  perPage: () => payload.value.perPage,
-  param: 'pagina',
-})
-const resultsList = ref<HTMLElement | null>(null)
-const feed = useInfiniteFeed<CortacespedListResponse['items'][number]>({
-  id: 'cortacesped',
-  itemKey: item => item.listingId,
-  list: resultsList,
-  items: () => payload.value.items,
-  page: () => query.value.pagina,
-  pageCount: () => pageCount.value,
-  perPage: () => payload.value.perPage,
-  resetKey: () => JSON.stringify(cortacespedQueryParams({ ...query.value, pagina: 1 })),
-  fetchPage: (page, signal) =>
-    $fetch<CortacespedListResponse>('/api/cortacesped', {
-      query: cortacespedQueryParams({ ...query.value, pagina: page }),
-      signal,
-    }).then(response => response.items),
-  enabled: () => payload.value.items.length > 0,
-  goToPage: changePage,
-  anchorId: 'cc-resultados',
-})
-
-/*
- * Vista rápida con modo repaso (docs/app/MODO_REPASO.md): la foto abre la máquina sin salir de la
- * lista, con anterior y siguiente, Ocultar y Guardar. No hay ficha propia: los guardados llevan al
- * aviso original.
- */
-const review = useDirectoryReview<CortacespedListResponse['items'][number]>({
-  feed: 'cortadoras',
-  all: () => feed.items,
-  total: () => payload.value.total,
-  keyOf: listing => listing.listingId,
-  snapshot: cortacespedListingMark,
-  cardAttribute: 'data-listing-id',
-  resetOn: query,
-})
+const { query, data, pending, payload, chips, update } = await useCortacespedDirectory()
 
 const readAt = computed(() => cortacespedLongDate(payload.value.coverage?.generatedAt || null))
-const sortItems = [...CORTACESPED_SORT_ITEMS]
-const chips = computed(() => cortacespedFilterChips(query.value, payload.value.facets))
-const relaxSuggestions = useRelaxCounts({
-  active: () => !!data.value && !payload.value.items.length,
-  chips: () => chips.value,
-  count: (keys, signal) =>
-    $fetch<CortacespedListResponse>('/api/cortacesped', {
-      query: cortacespedQueryParams(cortacespedQueryWithout(query.value, keys)),
-      signal,
-    }).then(response => response.total),
-})
-function removeChip(key: string) {
-  const chip = chips.value.find(item => item.key === key)
-  if (chip) update(cortacespedQueryWithout(query.value, chip.keys))
-}
 
 /** «Hoy hay N avisos», y «con estos filtros» sólo cuando hay alguno puesto. */
 const leadCount = computed(() => {
@@ -530,13 +309,6 @@ const coverageRows = computed(() =>
     { number: value => value.toLocaleString('es-UY'), date: cortacespedLongDate }
   )
 )
-
-const SORT_NOTES: Partial<Record<CortacespedSort, string>> = {
-  corte: 'Ordenado por ancho de corte: sólo entran los avisos que lo declaran.',
-  potencia: 'Ordenado por potencia: sólo entran los avisos que la declaran.',
-  descuento: 'Ordenado por descuento: sólo entran los avisos con un precio anterior tachado.',
-}
-const sortNote = computed(() => SORT_NOTES[query.value.orden] ?? '')
 
 /**
  * Una tarjeta por tipo y motor con precio de máquinas nuevas (sin el grupo «motor sin declarar», que
@@ -576,33 +348,10 @@ const summaryTiles = computed(() =>
 /** En el celular los siete precios ocupaban 440 px antes de la lista: se ven dos y el resto a un toque. */
 const tilesOpen = ref(false)
 
-const track = useTrack()
-/** La página no es un filtro: sin esto, paginar contaría como «cambió un filtro». */
-const trackedParams = (next: CortacespedQuery) => {
-  const { pagina: _pagina, ...rest } = cortacespedQueryParams(next)
-  return rest
-}
-function update(next: CortacespedQuery) {
-  filtersOpen.value = false
-  // Todo cambio de filtro pasa por acá: qué filtro, por nombre, y el valor sólo si es una opción de
-  // una lista fija; y el orden, si cambió (utils/directoryFilterTracking.ts). La carga de la página
-  // no pasa, así que no cuenta.
-  trackFilterChanges(track, 'cortacesped', trackedParams(query.value), trackedParams(next), {
-    values: CORTACESPED_TRACKED_VALUES,
-  })
-  trackSortChange(track, 'cortacesped', query.value.orden, next.orden, CORTACESPED_TRACKED_SORTS)
-  router.replace({ query: cortacespedQueryParams(next) })
-}
-
-function changePage(page: number) {
-  update({ ...query.value, pagina: page })
-  scrollToPageTop('cc-resultados')
-}
-
 /** Un atajo reemplaza los filtros, conserva el orden y sube a la lista. */
 function applyShortcut(params: Record<string, string>) {
   update(cortacespedNormalizeQuery({ ...params, orden: query.value.orden }))
-  scrollToPageTop('cc-resultados')
+  scrollToPageTop(CORTACESPED_ANCHOR)
 }
 
 // Las respuestas se calculan de los MISMOS datos que la página imprime, así el texto visible y el
@@ -722,9 +471,7 @@ useHead(() => ({
 }
 @media (max-width: 599px) {
   .cc-tiles.is-folded > :nth-child(n + 3),
-  .price-note--tiles.is-folded,
-  /* El H1, los botones y los filtros puestos ya lo dicen. */
-  .results-kind {
+  .price-note--tiles.is-folded {
     display: none;
   }
   /* Sin ícono, los tres tipos entran en un renglón. */
@@ -789,16 +536,6 @@ useHead(() => ({
 .price-note--tiles {
   margin: 8px 0 0;
 }
-.results-title {
-  margin: 0;
-}
-.results-kind {
-  font-size: 1rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.sort-select {
-  max-width: 260px;
-}
 .hub-section {
   margin-top: var(--cu-section-gap);
 }
@@ -812,10 +549,6 @@ useHead(() => ({
 }
 .guide-list li {
   margin-top: 8px;
-}
-.cc-anchor {
-  /* La barra del sitio es fixed (65 px): sin este margen el encabezado de la lista queda tapado. */
-  scroll-margin-top: 84px;
 }
 .card-title {
   margin: 0;

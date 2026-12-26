@@ -38,6 +38,8 @@ ficha técnica, historia de precio, comparación, parecidas).
     </template>
 
     <template v-else>
+      <!-- La que ya no se ofrece conserva su ficha: qué le pasó, y sin nada que sea para comprarla. -->
+      <ClosedNotice v-if="closed" :closed="closed" rubro="motos" page="motos" class="mb-6" />
       <VRow>
         <VCol cols="12" md="6">
           <DirectoryGallery
@@ -57,9 +59,12 @@ ficha técnica, historia de precio, comparación, parecidas).
           <p v-if="sellerTitle" class="text-body-2 text-medium-emphasis mb-2">
             Título del aviso: «{{ sellerTitle }}»
           </p>
-          <MotosCompareLink :moto-key="moto.key" />
+          <MotosCompareLink v-if="!closed" :moto-key="moto.key" />
           <!-- Mismo aire arriba y abajo del precio que la ficha de autos (2026-12-03). -->
           <div class="d-flex flex-column ga-1 my-3" data-testid="moto-price-block">
+            <p v-if="closed" class="text-body-2 text-medium-emphasis ma-0">
+              Último precio que pedía
+            </p>
             <p class="cu-listing-price ma-0">{{ motoMoney(moto.price, moto.currency) }}</p>
             <p v-if="moto.priceConverted" class="text-body-2 text-medium-emphasis ma-0">
               ≈ {{ motoUsd(moto.priceUsd) }} a la cotización del día
@@ -157,7 +162,9 @@ ficha técnica, historia de precio, comparación, parecidas).
             El aviso no dice la moneda: la dedujimos comparando con la misma moto en Mercado Libre.
           </VAlert>
           <section v-if="risks.length" class="moto-declared mb-4" data-testid="moto-risks">
-            <h2 class="cu-block-title mb-2">Lo que declara este aviso</h2>
+            <h2 class="cu-block-title mb-2">
+              {{ closed ? 'Lo que decía el aviso' : 'Lo que declara este aviso' }}
+            </h2>
             <div v-for="risk in risks" :key="risk.category" class="mb-3">
               <p class="text-body-2 font-weight-bold mb-1">
                 {{ MOTO_RISK_GUIDE[risk.category]?.label ?? risk.category }}
@@ -170,7 +177,7 @@ ficha técnica, historia de precio, comparación, parecidas).
               </blockquote>
               <p v-if="MOTO_RISK_GUIDE[risk.category]" class="text-body-2 mb-0">
                 {{ MOTO_RISK_GUIDE[risk.category].meaning }}
-                <strong>{{ MOTO_RISK_GUIDE[risk.category].check }}</strong>
+                <strong v-if="!closed">{{ MOTO_RISK_GUIDE[risk.category].check }}</strong>
               </p>
             </div>
             <p class="text-body-2 mb-0">Lo dice el vendedor, no nosotros.</p>
@@ -195,7 +202,7 @@ ficha técnica, historia de precio, comparación, parecidas).
               Precios de la {{ motoName(moto) }}
             </VBtn>
           </div>
-          <DirectoryAdvertPhone :href="moto.permalink" :title="moto.title" />
+          <DirectoryAdvertPhone v-if="!closed" :href="moto.permalink" :title="moto.title" />
         </VCol>
       </VRow>
 
@@ -233,14 +240,16 @@ ficha técnica, historia de precio, comparación, parecidas).
         <p v-if="yearPosition && data.yearBand" class="text-body-1">
           Para la {{ motoName(moto) }} {{ moto.year }} hay {{ data.yearBand.n }} avisos comparables:
           la mitad pide menos de <strong>{{ motoUsd(data.yearBand.median) }}</strong> y el rango
-          central va de {{ motoUsd(data.yearBand.p25) }} a {{ motoUsd(data.yearBand.p75) }}. Este
-          aviso pide {{ motoUsd(moto.priceUsd) }}: {{ positionText(yearPosition) }}.
+          central va de {{ motoUsd(data.yearBand.p25) }} a {{ motoUsd(data.yearBand.p75) }}.
+          {{ closed ? 'Este aviso pedía' : 'Este aviso pide' }} {{ motoUsd(moto.priceUsd) }}:
+          {{ positionText(yearPosition) }}.
         </p>
         <p v-else-if="modelPosition && data.model?.band" class="text-body-1">
           No hay avisos suficientes de la {{ motoName(moto) }} {{ moto.year }} para comparar el
           mismo año. Contra todos los años del modelo ({{ data.model.band.n }} avisos), la mediana
           es <strong>{{ motoUsd(data.model.band.median) }}</strong> y el rango central va de
-          {{ motoUsd(data.model.band.p25) }} a {{ motoUsd(data.model.band.p75) }}; este aviso pide
+          {{ motoUsd(data.model.band.p25) }} a {{ motoUsd(data.model.band.p75) }};
+          {{ closed ? 'este aviso pedía' : 'este aviso pide' }}
           {{ motoUsd(moto.priceUsd) }} ({{ positionText(modelPosition) }}). Ojo: mezcla años
           distintos.
         </p>
@@ -261,7 +270,11 @@ ficha técnica, historia de precio, comparación, parecidas).
         </div>
       </section>
 
-      <p class="text-body-2 text-medium-emphasis mt-8">
+      <p v-if="closed" class="text-body-2 text-medium-emphasis mt-8">
+        Datos del aviso que estuvo publicado en {{ moto.sourceName }}. Es el precio que pedía; por
+        cuánto se cerró no lo publica nadie.
+      </p>
+      <p v-else class="text-body-2 text-medium-emphasis mt-8">
         Datos del aviso publicado en {{ moto.sourceName }}. Es un precio pedido, no una tasación;
         confirmá estado, papeles y deudas de la moto antes de pagar.
       </p>
@@ -291,6 +304,8 @@ import {
   motoUsd,
   type MotoAvisoResponse,
 } from '~/utils/motos'
+import { closedPage } from '~/utils/closedPages'
+import { closedLinkWorks } from '~/utils/closedScope'
 import { facebookGallery } from '~/utils/facebookItem'
 
 // Una clave con forma imposible es un 404 ANTES de tocar la base. La macro sólo ve imports, nunca
@@ -324,6 +339,8 @@ if (import.meta.server && (error.value || !data.value)) {
 // Todo lo que cuelga del aviso sigue vivo con `moto === null` (aviso vencido): una lectura ansiosa
 // adentro de setup convierte el 404 en un 500 (medido en autos el 22/9/2026).
 const moto = computed(() => data.value?.moto ?? null)
+/** Qué le pasó, si ya no se ofrece. */
+const closed = computed(() => moto.value?.closed ?? null)
 // Un aviso de Facebook trae en la tarjeta UNA foto de 261 px: las copiadas de su ficha (960 px,
 // todas) la reemplazan y viajan con el aviso, así la galería sale entera en el HTML. Uno sin leer se
 // pide desde el navegador, que es lo que lo pone en la cola (docs/app/FB_FOTOS.md).
@@ -350,7 +367,9 @@ const displacement = computed(() => (moto.value ? motoDisplacementText(moto.valu
 const sellerTitle = computed(() => (moto.value ? motoSellerTitle(moto.value) : null))
 const risks = computed(() => moto.value?.risks ?? [])
 /** El enlace al aviso original, sólo si es de una fuente conocida (ML Uruguay o Marketplace). */
-const safePermalink = computed(() => motoSafePermalink(moto.value?.permalink))
+const safePermalink = computed(() =>
+  closed.value && !closedLinkWorks(closed.value) ? '' : motoSafePermalink(moto.value?.permalink)
+)
 
 const yesNo = (value: boolean | null | undefined) => (value == null ? null : value ? 'Sí' : 'No')
 const specRows = computed(() => {
@@ -385,6 +404,9 @@ function positionText(position: { tier: 'bajo' | 'centro' | 'alto'; vsMedian: nu
 const breadcrumbs = computed(() => [
   { title: 'Inicio', to: localePath('/') },
   { title: 'Motos usadas', to: localePath(MOTOS_PATH) },
+  ...(closed.value
+    ? [{ title: 'Vendidas y retiradas', to: localePath(closedPage('motos').path) }]
+    : []),
   ...(data.value?.model
     ? [
         {
@@ -402,7 +424,9 @@ const title = computed(() =>
 )
 const description = computed(() =>
   moto.value
-    ? `${moto.value.brand} ${moto.value.model} ${moto.value.year}, ${motoKmLabel(moto.value.km)}: ${motoMoney(moto.value.price, moto.value.currency)}. Comparada contra la misma moto en Uruguay.`
+    ? closed.value
+      ? `${motoName(moto.value)} ${moto.value.year}, ${motoKmLabel(moto.value.km)}: ya no se ofrece. Pedía ${motoMoney(moto.value.price, moto.value.currency)}.`
+      : `${moto.value.brand} ${moto.value.model} ${moto.value.year}, ${motoKmLabel(moto.value.km)}: ${motoMoney(moto.value.price, moto.value.currency)}. Comparada contra la misma moto en Uruguay.`
     : 'Aviso de moto usada en Uruguay.'
 )
 useSeoMeta({
@@ -475,13 +499,18 @@ useHead(() => ({
                     }
                   : {}),
                 ...(gallery.value[0] ? { image: gallery.value[0] } : {}),
-                offers: {
-                  '@type': 'Offer',
-                  price: moto.value.price,
-                  priceCurrency: moto.value.currency,
-                  itemCondition: 'https://schema.org/UsedCondition',
-                  url: canonical.value,
-                },
+                // Ya no hay oferta que declarar.
+                ...(closed.value
+                  ? {}
+                  : {
+                      offers: {
+                        '@type': 'Offer',
+                        price: moto.value.price,
+                        priceCurrency: moto.value.currency,
+                        itemCondition: 'https://schema.org/UsedCondition',
+                        url: canonical.value,
+                      },
+                    }),
               },
             ],
           }),

@@ -1,12 +1,12 @@
 <!--
-  La lista del directorio de repuestos. La montan dos páginas, /repuestos-de-autos-uruguay y la de
-  cada marca; el estado llega de `useCarPartsDirectory` y toda búsqueda sale por `update`.
+  La lista del directorio de repuestos. La montan /repuestos-de-autos-uruguay, la página de cada marca
+  y la de lo que ya no se ofrece (composables/useClosedMode.ts); el estado llega de `useCarPartsDirectory` y toda búsqueda sale por `update`.
 -->
 <template>
   <!-- Varias raíces a propósito: cada bloque queda como hijo directo del <VContainer> de la página,
        que es donde el layout decide el ancho (DESIGN.md, «The Directory Frame Rule»). Con un <div>
        que los envolviera, la grilla se cortaba a los 1224 px de la lectura. -->
-  <header class="mb-6">
+  <header v-if="!closed" class="mb-6">
     <slot name="header" />
     <!-- De dónde salen los avisos y cuántos trajo cada fuente, en un popup: «Cómo leer estos datos»
          queda debajo de una lista que crece al bajar. -->
@@ -14,7 +14,7 @@
       <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
         Fuentes y cobertura
       </DirectoryCoverageLink>
-      <DirectoryClosedLink rubro="repuestos" />
+      <DirectoryClosedLink page="repuestos" />
     </div>
     <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
     <DirectorySavedButton
@@ -74,7 +74,7 @@
     <template #default>
       <!-- Las dos cosas que se buscan acá no se comparan entre sí: una pieza, o el auto entero que
            alguien vende por partes. -->
-      <div class="d-flex flex-wrap ga-2 mb-4 cu-actions" data-testid="cr-kinds">
+      <div v-if="!closed" class="d-flex flex-wrap ga-2 mb-4 cu-actions" data-testid="cr-kinds">
         <VBtn
           v-for="kind in kinds"
           :key="kind.tipo"
@@ -94,21 +94,21 @@
       </div>
       <DirectoryToolbar
         v-if="smAndDown"
-        :sort="query.orden"
-        :items="sortItems"
+        :sort="sort.value.value"
+        :items="sort.items.value"
         :active-count="chips.length"
         :open="filtersOpen"
         @open="filtersOpen = true"
-        @update:sort="value => update({ ...query, orden: value as CarPartsSort, pagina: 1 })"
+        @update:sort="sort.pick"
       />
       <DirectoryFilterChips
         :chips="chips"
         @remove="chip => update(carPartsQueryWithout(query, chip.keys as CarPartsQueryKey[]))"
-        @clear="update(carPartsNormalizeQuery({ tipo: query.tipo, orden: query.orden }))"
+        @clear="clear"
       />
       <!-- Sin filtros puestos: volver a una búsqueda reciente con un toque, como en autos. -->
       <DirectoryRecentSearches
-        v-if="!chips.length"
+        v-if="!closed && !chips.length"
         :searches="recent"
         noun="aviso"
         noun-plural="avisos"
@@ -123,25 +123,31 @@
         <div class="d-flex align-center ga-3">
           <!-- La pieza que hoy no está: avisar cuando aparece, como en autos y motos. -->
           <RentalAlertButton
+            v-if="!closed"
             kind="part-search"
             :filters="carPartsQueryParams(query)"
             :compact="smAndDown"
             notify
           />
+          <DirectorySavedButton
+            v-else
+            :count="review.savedCount.value"
+            @click="review.savedOpen.value = true"
+          />
           <VSelect
-            v-if="!smAndDown && !query.tipo"
-            :model-value="query.orden"
-            :items="sortItems"
+            v-if="!smAndDown && (closed || !query.tipo)"
+            :model-value="sort.value.value"
+            :items="[...sort.items.value]"
             label="Ordenar"
             density="compact"
             variant="outlined"
             hide-details
             class="sort-select"
-            @update:model-value="value => update({ ...query, orden: value, pagina: 1 })"
+            @update:model-value="sort.pick"
           />
         </div>
       </div>
-      <p class="results-note">
+      <p v-if="!closed" class="results-note">
         {{ CAR_PARTS_FIT_NOTE }}
         <template v-if="query.orden !== 'recientes'">
           Ordenado por precio: sólo entran los avisos que lo publican.
@@ -159,17 +165,20 @@
         v-if="!payload.items.length"
         art="autos"
         :title="
-          chips.length ? 'Ningún aviso con estos filtros' : 'No hay repuestos publicados ahora'
+          filterCount ? 'Ningún aviso con estos filtros' : 'No hay repuestos publicados ahora'
         "
         :suggestions="relaxSuggestions"
-        :clearable="chips.length > 1"
+        :clearable="filterCount > 1"
         noun="aviso"
         noun-plural="avisos"
         class="mb-4"
         @remove="removeChip"
-        @clear="update(carPartsNormalizeQuery({ tipo: query.tipo, orden: query.orden }))"
+        @clear="clear"
       >
-        <template v-if="chips.length">
+        <template v-if="closed">
+          <template v-if="chips.length">Sacá un filtro y mirá cuántos aparecen.</template>
+        </template>
+        <template v-else-if="chips.length">
           Con «Avisarme» te escribimos cuando aparezca. También podés sacar un filtro y mirar
           cuántos hay. Que no haya un aviso no quiere decir que la pieza no se consiga: muchas casas
           venden sólo por teléfono.
@@ -217,11 +226,11 @@
     icon="mdi-car-wrench"
   />
 
-  <RentalAlertDialogHost />
+  <RentalAlertDialogHost v-if="!closed" />
 
   <slot />
 
-  <section id="como-leer" class="cu-gap-above">
+  <section v-if="!closed" id="como-leer" class="cu-gap-above">
     <h2 class="cu-section-title mb-3">Cómo leer estos datos</h2>
     <ul class="cr-list">
       <li>
@@ -249,6 +258,7 @@
   </section>
 
   <DirectoryCoverageDialog
+    v-if="!closed"
     v-model:open="coverageOpen"
     anchor="como-leer"
     title="Fuentes y cobertura"
@@ -303,6 +313,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ update: [query: CarPartsQuery] }>()
 
+const closed = useClosed()
+const load = carPartsLoader(closed)
 const localePath = useLocalePath()
 const { smAndDown } = useDisplay()
 const filtersOpen = ref(false)
@@ -315,11 +327,12 @@ function update(next: CarPartsQuery) {
 }
 
 // La invitación del final (experimento A/B `seguimiento`) ofrece la alerta de ESTA búsqueda.
-declareFollowUpAlert(() => ({
-  kind: 'part-search',
-  filters: carPartsQueryParams(props.query),
-  hasHost: true,
-}))
+if (!closed)
+  declareFollowUpAlert(() => ({
+    kind: 'part-search',
+    filters: carPartsQueryParams(props.query),
+    hasHost: true,
+  }))
 
 const pageCount = computed(() => directoryPageCount(props.payload.total, props.payload.perPage))
 // Pasado el final (un enlace viejo, ?pagina=99999) va a la última página que existe.
@@ -330,21 +343,18 @@ usePageWithinResults({
   param: 'pagina',
 })
 
-const fetchList = (query: CarPartsQuery, signal?: AbortSignal) =>
-  $fetch<CarPartsListResponse>('/api/repuestos', { query: carPartsQueryParams(query), signal })
-
 const resultsList = ref<HTMLElement | null>(null)
 const feed = useInfiniteFeed<CarPartPublicListing>({
-  id: 'repuestos',
+  id: closed ? 'repuestos-cerrados' : 'repuestos',
   itemKey: item => item.listingId,
   list: resultsList,
   items: () => props.payload.items,
   page: () => props.query.pagina,
   pageCount: () => pageCount.value,
   perPage: () => props.payload.perPage,
-  resetKey: () => JSON.stringify(carPartsQueryParams({ ...props.query, pagina: 1 })),
+  resetKey: () => load.key(props.query),
   fetchPage: (page, signal) =>
-    fetchList({ ...props.query, pagina: page }, signal).then(response => response.items),
+    load({ ...props.query, pagina: page }, signal).then(response => response.items),
   enabled: () => props.payload.items.length > 0,
   goToPage: changePage,
   anchorId: 'cr-resultados',
@@ -382,15 +392,26 @@ const kinds = computed(() => {
     },
   ]
 })
-const sortItems = [...CAR_PARTS_SORT_ITEMS]
+/** Un auto por partes no publica precio: de los órdenes del directorio le queda la fecha. */
+const sortItems = CAR_PARTS_SORT_ITEMS.filter(item => !closed || item.value === 'recientes')
+const sort = useClosedSort({
+  items: () => sortItems,
+  value: () => props.query.orden,
+  pick: value => update({ ...props.query, orden: value as CarPartsSort, pagina: 1 }),
+})
 const listLabel = computed(() => carPartsListLabel(props.query, props.payload.facets))
 const chips = computed(() => carPartsFilterChips(props.query, props.payload.facets))
+const filterCount = computed(() => chips.value.length + (closed?.chips.value.length ?? 0))
+function clear() {
+  closed?.clear()
+  update(carPartsNormalizeQuery({ tipo: props.query.tipo, orden: props.query.orden }))
+}
 /* Búsquedas recientes (utils/recentSearches.ts), como en autos: sólo las que tienen filtros. */
 const recent = useRecentSearches('repuestos')
 watch(
   () => [props.payload, props.pending] as const,
   () => {
-    if (props.payload.status !== 'ok' || props.pending || !chips.value.length) return
+    if (closed || props.payload.status !== 'ok' || props.pending || !chips.value.length) return
     recent.remember({
       params: carPartsQueryParams({ ...props.query, pagina: 1 }),
       label: chips.value.map(chip => chip.label).join(' · '),
@@ -403,7 +424,7 @@ const relaxSuggestions = useRelaxCounts({
   active: () => props.payload.status === 'ok' && !props.payload.items.length,
   chips: () => chips.value,
   count: (keys, signal) =>
-    fetchList(carPartsQueryWithout(props.query, keys as CarPartsQueryKey[]), signal).then(
+    load(carPartsQueryWithout(props.query, keys as CarPartsQueryKey[]), signal).then(
       response => response.total
     ),
 })

@@ -23,6 +23,7 @@
 //     publicó, y al lado lo comparable (`priceUsd`, convertido por el job con la cotización de la
 //     corrida). El filtro y el orden de precio van en dólares por eso, igual que autos y motos.
 
+import type { ClosedFacets } from './closedScope'
 import { facebookPhotoUrl, type FacebookItemView } from './facebookItem'
 import { dateLocale } from './format'
 import type {
@@ -1499,6 +1500,8 @@ export interface ComputerListResponse {
   items: ComputerPublicListing[]
   facets: ComputerFacets
   coverage: ComputerCoverage | null
+  /** Los filtros propios de lo que ya no se ofrece; sólo en `/api/computadoras/vendidos`. */
+  closed?: ClosedFacets
 }
 
 const COMPUTER_EMPTY_COUNTS: ComputerPublicMeta['counts'] = Object.freeze({

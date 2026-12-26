@@ -1,4 +1,5 @@
 import type { PriceHistorySeries } from './priceHistory'
+import type { ClosedFacets, MaybeClosed } from './closedScope'
 import { directoryPage } from './pageWithinResults'
 // Shapes, query handling and the reader's list for /equipar-casa-uruguay/productos.
 //
@@ -147,7 +148,7 @@ export interface EquiparListingDoc {
 }
 
 /** What the API publishes per listing: the card's fields, nothing internal. */
-export interface EquiparProductoPublic {
+export interface EquiparProductoPublic extends MaybeClosed {
   listingId: string
   /** Cómo cambió el precio de ESTE aviso desde que lo medimos (`pricewatchoffers`, un punto por día).
    * Ausente mientras no tengamos dos lecturas suyas. */
@@ -267,6 +268,8 @@ export interface EquiparProductosResponse {
   facets: EquiparProductosFacets
   /** Rows kept out of the directory because the band doubted their price. */
   suspect: number
+  /** Only on the pages of what is no longer offered (server/utils/closedDirectory.ts). */
+  closed?: ClosedFacets
 }
 
 // ---------------------------------------------------------------------------------------------

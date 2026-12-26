@@ -30,12 +30,15 @@
 </template>
 
 <script setup lang="ts">
+import { useClosed } from '~/composables/useClosedMode'
 import type { DirectoryReview } from '~/composables/useDirectoryReview'
 
 const props = defineProps<{
   review: Pick<DirectoryReview<unknown>, 'availability' | 'setSavedOpen'>
 }>()
-const unseen = computed(() => props.review.availability?.unseen.value ?? 0)
+// En la página de lo que ya no se ofrece, todo está vendido: no hay nada que avisar.
+const closed = useClosed()
+const unseen = computed(() => (closed ? 0 : (props.review.availability?.unseen.value ?? 0)))
 
 const { t } = useI18n({
   useScope: 'local',

@@ -322,7 +322,8 @@ export function advertiserMatches(
 export function advertiserExpression(
   query: { agency?: string; owner?: boolean },
   prefix = '$',
-  now = Date.now()
+  now = Date.now(),
+  maxAgeDays = ADVERTISER_EVIDENCE_MAX_AGE_DAYS
 ): Record<string, unknown> {
   const field = (path: string) => `${prefix}${path}`
   const string = (path: string) => ({
@@ -332,7 +333,7 @@ export function advertiserExpression(
     const date = { $convert: { input: field(path), to: 'date', onError: null, onNull: null } }
     return {
       $and: [
-        { $gte: [date, new Date(now - ADVERTISER_EVIDENCE_MAX_AGE_DAYS * 86400000)] },
+        { $gte: [date, new Date(now - maxAgeDays * 86400000)] },
         { $lte: [date, new Date(now + 300000)] },
       ],
     }

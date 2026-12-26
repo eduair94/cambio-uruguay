@@ -56,6 +56,8 @@ interface HarnessOptions {
   fail?: { role: string; error: unknown }
   memo?: RentalMemo
   random?: () => number
+  /** Lo que cambia la página de lo que ya no se ofrece. */
+  closed?: { staleDays: number; sort: Record<string, 1 | -1> }
   /** Run every pass for real instead of the stubs. */
   execute?: (pipeline: Stage[], pass: Pass) => Promise<unknown[]>
 }
@@ -154,6 +156,7 @@ function harness(options: HarnessOptions = {}) {
     memo,
     now: () => Date.now(),
     io,
+    ...options.closed,
   })
   const inputs = (
     input: Record<string, unknown> = {},
@@ -201,6 +204,24 @@ describe('the windows of the order', () => {
     expect(rentalDirectoryWindowOf(20, 24)).toEqual({ w: 0, offset: 456, size: 480 })
     expect(rentalDirectoryWindowOf(21, 24)).toEqual({ w: 1, offset: 0, size: 480 })
     expect(rentalDirectoryWindowOf(101, 6)).toEqual({ w: 5, offset: 0, size: 120 })
+  })
+
+  it('reads the copies of what closed in their own order, however long ago they were seen', async () => {
+    const sort = { 'closed.since': -1, key: 1 } as const
+    const h = harness({ closed: { staleDays: 3650, sort } })
+    await h.data.page(h.inputs(), [])
+    const [win] = h.passes
+    const tail: Stage[] = win!.pipeline.at(-1)!.$facet?.keys ?? win!.pipeline
+    expect(tail.find(stage => stage.$sort)!.$sort).toEqual(sort)
+    const since = new Date(Date.now() - 3650 * 86_400_000).toISOString().slice(0, 7)
+    expect(JSON.stringify(win!.pipeline[0])).toContain(since)
+    // El orden no puede caer en la pasada única, que ordena como el directorio.
+    const failing = harness({
+      closed: { staleDays: 3650, sort },
+      fail: { role: 'win', error: new Error('boom') },
+    })
+    await expect(failing.data.page(failing.inputs(), [])).rejects.toThrow('boom')
+    expect(failing.roles()).not.toContain('legacy')
   })
 
   it('serves a page of an empty memo with exactly a window pass and a cards pass', async () => {

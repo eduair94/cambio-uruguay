@@ -5957,6 +5957,22 @@
       "hypothesis": "Pagina nueva pedida por el dueno: los avisos de todos los directorios que se vendieron, se reservaron o dejaron de publicarse en 60 dias, con lo que pedian. Es primero un servicio para quien viene de un directorio (se enlaza desde los ocho); se espera poca demanda de busqueda y alguna entrada por «avisos vendidos» y «a cuanto se vendio», donde en Uruguay no hay ninguna pagina que lo muestre."
     },
     {
+      "id": "vendidos-por-directorio",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/monopatines-electricos-uruguay/vendidos",
+        "/bicicletas-electricas-uruguay/vendidas",
+        "/equipar-casa-uruguay/productos/vendidos",
+        "/cortadoras-de-cesped-uruguay/vendidas",
+        "/computadoras-usadas-uruguay/vendidas",
+        "/autos-usados-uruguay/vendidos",
+        "/motos-usadas-uruguay/vendidas",
+        "/venta-viviendas-uruguay/vendidas",
+        "/repuestos-de-autos-uruguay/vendidos"
+      ],
+      "hypothesis": "Cada directorio tiene su pagina de avisos vendidos o alquilados, con sus mismos filtros y cuantos dias estuvo publicado cada uno. Nadie mas en Uruguay muestra en cuanto se vende un auto, una computadora o un alquiler; se espera poca busqueda directa y visitas desde el enlace de cada directorio."
+    },
+    {
       "id": "residenciales-directorio-nuevo",
       "shippedOn": "2026-12-26",
       "routes": [

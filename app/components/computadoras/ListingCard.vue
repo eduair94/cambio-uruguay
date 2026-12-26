@@ -18,6 +18,7 @@
       <DirectoryCardImage :src="computer.image" :alt="computer.title" :icon="icon" :eager="eager" />
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
+      <ClosedMark :closed="computer.closed" />
       <!-- Con oportunidad, el veredicto se calla: la línea de la oportunidad dice lo mismo con números. -->
       <div v-if="(verdict && !deal) || faults" class="cu-listing-card__badges">
         <ComputadorasVerdictBadge v-if="verdict && !deal" :listing="computer" />

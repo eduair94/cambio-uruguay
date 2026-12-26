@@ -3,7 +3,7 @@
     <template #default="{ item: car }">
       <!-- El teléfono, con un clic, sin pasar por el portal. `:key`: al pasar de aviso no queda el
            número revelado del anterior. -->
-      <CarsSellerPhone :key="`phone-${car.key}`" :car="car" heading-tag="h3" />
+      <CarsSellerPhone v-if="!car.closed" :key="`phone-${car.key}`" :car="car" heading-tag="h3" />
       <CarsNewPrice v-if="car.newPrice || car.usedPrice !== undefined" :car="car" />
       <CarsMonthlyCost
         :key="car.key"
@@ -26,7 +26,7 @@
       <!-- Sólo la ficha trae la oferta y la revisión de fotos: la lista no las proyecta. Una
            automotora toma usados: en un 0 km no va. -->
       <CarsDealerOfferSummary
-        v-if="car.condition !== 'new' && fichaOf(car)"
+        v-if="!car.closed && car.condition !== 'new' && fichaOf(car)"
         :car="fichaOf(car)!.car"
       />
       <CarsPartsForSale
@@ -66,6 +66,7 @@ import {
   CAR_SELLER_LABELS,
   CAR_TRANSMISSION_LABELS,
   type CarDetailResponse,
+  type CarListing,
   carListedPriceNote,
   carPath,
   carPercent,
@@ -80,7 +81,6 @@ import {
 import type { CarCostPreference } from '~/utils/carOwnership'
 import { formatCarSize } from '~/utils/carSize'
 import { carComparablesSource } from '~/utils/carComparables'
-import type { PublicCarListing } from '~/utils/carsPublic'
 import { CAR_RISK_GUIDE } from '~/utils/carsRisk'
 import { slugifyText } from '~/utils/longform'
 
@@ -92,7 +92,7 @@ import { slugifyText } from '~/utils/longform'
  * cuestan 100 km y lo que pagaría una automotora.
  */
 const props = defineProps<{
-  review: DirectoryReview<PublicCarListing>
+  review: DirectoryReview<CarListing>
   /** Cuántos avisos hay antes del primero cargado (páginas anteriores). */
   offset: number
   costs?: CarCostPreference
@@ -105,7 +105,7 @@ const fichas = reactive(new Map<string, CarDetailResponse | null>())
 const loading = ref(false)
 let controller: AbortController | null = null
 
-async function loadFicha(listing: PublicCarListing) {
+async function loadFicha(listing: CarListing) {
   // Pasar rápido de aviso cancela el pedido del anterior, que ya no se va a ver.
   controller?.abort()
   if (fichas.has(listing.key)) {
@@ -137,12 +137,12 @@ watch(
 )
 onBeforeUnmount(() => controller?.abort())
 
-const fichaOf = (car: PublicCarListing) => fichas.get(car.key) ?? null
+const fichaOf = (car: CarListing) => fichas.get(car.key) ?? null
 
 /** Si la lista ya trae el consumo; si no, lo estima la ficha, que llega después. */
-const knownConsumption = (car: PublicCarListing) => !!car.fuelEconomy || car.fuel === 'electrico'
+const knownConsumption = (car: CarListing) => !!car.fuelEconomy || car.fuel === 'electrico'
 
-function priceNote(car: PublicCarListing) {
+function priceNote(car: CarListing) {
   if (car.priceFrom) return CAR_PRICE_FROM_NOTE
   const listed = carListedPriceNote(car)
   if (listed) return listed
@@ -155,14 +155,14 @@ function priceNote(car: PublicCarListing) {
 }
 
 /** Sólo con una cohorte medida: es la misma cuenta que pone la marca «bajo la mediana». */
-function compare(car: PublicCarListing) {
+function compare(car: CarListing) {
   if (!car.opportunity) return null
   const { gap, n } = car.opportunity
   return `${carPercent(gap)} debajo de la mediana de ${n} ${car.brand} ${car.model} ${car.year} iguales.`
 }
 
 /** Lo que el propio aviso declara va pegado al precio: es lo primero que hay que saber. */
-function notices(car: PublicCarListing): QuickViewNotice[] {
+function notices(car: CarListing): QuickViewNotice[] {
   const out: QuickViewNotice[] = []
   const declared = [...new Set(car.risks.map(risk => CAR_RISK_GUIDE[risk.category].label))]
   if (declared.length)
@@ -180,7 +180,7 @@ function notices(car: PublicCarListing): QuickViewNotice[] {
   return out
 }
 
-function model(car: PublicCarListing): QuickViewModel {
+function model(car: CarListing): QuickViewModel {
   const gallery = fichaOf(car)?.car.pictures
   return {
     title: car.title,

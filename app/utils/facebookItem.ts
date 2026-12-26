@@ -106,7 +106,7 @@ export interface FacebookUnavailable {
 export interface FacebookItemView {
   /** ok: leído; pending: todavía no (o la última lectura falló); gone: vendido, reservado, pausado o retirado. */
   status: 'ok' | 'pending' | 'gone'
-  /** Sólo con `status: 'gone'`: cuál de los cuatro. */
+  /** Sólo con `status: 'gone'`: cuál de los cuatro. `removed` no lleva fotos ni texto. */
   state: FacebookItemState | null
   photos: FacebookItemPhotoView[]
   description: string | null
@@ -161,8 +161,15 @@ export function publicFacebookItem(
   // Un aviso que una tarjeta de búsqueda ya mostró vendido o reservado tiene su estado aunque la
   // ficha todavía no se haya leído: no está pendiente, ya se sabe que no está.
   const state = facebookUnavailableState(doc)
-  if (state)
-    return { ...empty, status: 'gone', state, readAt: doc.readAt ? String(doc.readAt) : null }
+  // Lo vendido, reservado o pausado conserva lo que se leyó de su ficha: la página de lo vendido
+  // muestra lo mismo que cuando estaba publicado. Lo que el vendedor borró, no.
+  const gone = state && {
+    ...empty,
+    status: 'gone' as const,
+    state,
+    readAt: doc.readAt ? String(doc.readAt) : null,
+  }
+  if (gone && (state === 'removed' || doc.found !== true)) return gone
   if (!doc.readAt || doc.found !== true) return empty
   const photos = (Array.isArray(doc.photos) ? doc.photos : []).flatMap(photo => {
     const name = typeof photo?.name === 'string' ? photo.name : ''
@@ -171,8 +178,8 @@ export function publicFacebookItem(
       : []
   })
   return {
-    status: 'ok',
-    state: null,
+    status: state ? 'gone' : 'ok',
+    state,
     photos,
     description: text(doc.description, 2_000),
     condition: text(doc.conditionLabel, 80),
@@ -190,7 +197,7 @@ export function facebookGallery(
   pictures: readonly string[],
   item: FacebookItemView | null
 ): readonly string[] {
-  if (!item || item.status !== 'ok' || !item.photos.length) return pictures
+  if (!item || item.status === 'pending' || !item.photos.length) return pictures
   return item.photos.length >= pictures.length ? item.photos.map(photo => photo.url) : pictures
 }
 
@@ -255,8 +262,9 @@ export function withFacebookFacts(
   labels: { condition: string; brand: string; published: string },
   published: string | null = null
 ): readonly QuickViewFact[] {
-  const condition = item?.status === 'ok' ? item.condition : null
-  const brand = item?.status === 'ok' ? item.brand : null
+  const read = item?.status === 'pending' ? null : item
+  const condition = read?.condition ?? null
+  const brand = read?.brand ?? null
   if (!condition && !brand && !published) return facts
   const out = facts.map(fact =>
     condition && sameLabel(fact.label, labels.condition)

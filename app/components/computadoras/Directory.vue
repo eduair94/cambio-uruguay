@@ -49,263 +49,62 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
             Fuentes y cobertura
           </DirectoryCoverageLink>
-          <DirectoryClosedLink rubro="computadoras" />
+          <DirectoryClosedLink page="computadoras" />
         </template>
       </DirectoryLead>
     </header>
 
-    <!-- Las páginas que salen de este catálogo, a la vista: la barra de la familia también las nombra,
-         pero en el celular es un desplegable cerrado y estas son las preguntas que más trae la gente
-         («¿hay alguna barata?», «¿cuánto sale una notebook?», «¿y si la armo?»). -->
-    <div class="d-flex flex-wrap ga-2 mb-6 cu-actions" data-testid="pc-ctas">
-      <VBtn
-        color="primary"
-        variant="flat"
-        size="small"
-        prepend-icon="mdi-tag-arrow-down-outline"
-        :to="localePath(COMPUTER_OPPORTUNITIES_PATH)"
-      >
-        Oportunidades
-      </VBtn>
-      <VBtn
-        variant="outlined"
-        size="small"
-        prepend-icon="mdi-chart-box-outline"
-        :to="localePath(COMPUTER_NOTEBOOKS_PATH)"
-      >
-        Precios de notebooks
-      </VBtn>
-      <VBtn
-        variant="outlined"
-        size="small"
-        prepend-icon="mdi-desktop-tower"
-        :to="localePath(PC_BUILDER_PATH)"
-      >
-        Armar una PC
-      </VBtn>
-      <VBtn
-        v-if="!query.tipo"
-        variant="outlined"
-        size="small"
-        prepend-icon="mdi-expansion-card"
-        @click="applyShortcut({ tipo: 'piezas' })"
-      >
-        Ver piezas sueltas usadas
-      </VBtn>
-      <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
-      <DirectorySavedButton
-        :count="review.savedCount.value"
-        @click="review.savedOpen.value = true"
-      />
-    </div>
-
-    <!-- El relevamiento arranca: la página existe antes que el primer dato y lo dice, en vez de
-         parecer un mercado vacío. -->
-    <VAlert
-      v-if="payload.status === 'preparing'"
-      type="info"
-      variant="tonal"
-      density="comfortable"
-      icon="mdi-progress-clock"
-      class="mb-6"
-    >
-      <strong>El relevamiento está arrancando.</strong> Todavía no publicamos ningún aviso de
-      computadoras usadas: el catálogo se arma con el primer barrido diario. Mientras tanto ya está
-      publicado el directorio de
-      <NuxtLink :to="localePath('/celulares-uruguay')">celulares</NuxtLink>.
-    </VAlert>
-    <VAlert
-      v-else-if="payload.status === 'unavailable'"
-      type="warning"
-      variant="tonal"
-      density="comfortable"
-      icon="mdi-database-off-outline"
-      class="mb-6"
-    >
-      No pudimos leer el catálogo en este momento. No es que no haya computadoras: es que no las
-      pudimos leer. Probá de nuevo en unos minutos.
-    </VAlert>
-
-    <!--
-      En el celular los filtros son un cajón que se teletransporta al body, así que vive FUERA de la
-      grilla (la misma trampa que autos: adentro de la celda, Vue moría en `shouldUpdateComponent`).
-      Nunca hay dos: o está el cajón, o está la columna.
-    -->
-    <ComputadorasFilters
-      v-if="payload.status === 'ok' && smAndDown"
-      v-model:open="filtersOpen"
+    <ComputadorasResults
       :query="query"
-      :facets="payload.facets"
-      :total="payload.total"
-      mobile
-      @apply="update"
-    />
-
-    <CarsSidebarLayout v-if="payload.status === 'ok'">
-      <template #filters>
-        <ComputadorasFilters
-          v-if="!smAndDown"
-          :query="query"
-          :facets="payload.facets"
-          :total="payload.total"
-          @apply="update"
-        />
-      </template>
-      <template #default>
-        <DirectoryToolbar
-          v-if="smAndDown"
-          :sort="query.orden"
-          :items="sortItems"
-          :active-count="chips.length"
-          :open="filtersOpen"
-          assistant="computadoras"
-          :assistant-filters="chips.map(chip => chip.label)"
-          @open="filtersOpen = true"
-          @update:sort="value => update({ ...query, orden: value as ComputerSort, pagina: 1 })"
-        />
-        <DirectoryFilterChips
-          :chips="chips"
-          @remove="chip => update(computerQueryWithout(query, chip.keys))"
-          @clear="update(computerNormalizeQuery({ orden: query.orden }))"
-        />
-        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
-          <h2 id="pc-resultados" class="cu-block-title results-title pc-anchor">
-            {{ payload.total.toLocaleString('es-UY') }}
-            {{ payload.total === 1 ? 'aviso' : 'avisos' }}
-            <span class="results-kind">· {{ computerTipoLabel(query.tipo) }}</span>
-          </h2>
-          <VSelect
-            v-if="!smAndDown"
-            :model-value="query.orden"
-            :items="sortItems"
-            label="Ordenar"
-            density="compact"
+      :payload="payload"
+      :loaded="Boolean(data)"
+      :pending="pending"
+      @update="update"
+    >
+      <template #actions="{ savedCount, openSaved }">
+        <!-- Las páginas que salen de este catálogo, a la vista: la barra de la familia también las nombra,
+             pero en el celular es un desplegable cerrado y estas son las preguntas que más trae la gente
+             («¿hay alguna barata?», «¿cuánto sale una notebook?», «¿y si la armo?»). -->
+        <div class="d-flex flex-wrap ga-2 mb-6 cu-actions" data-testid="pc-ctas">
+          <VBtn
+            color="primary"
+            variant="flat"
+            size="small"
+            prepend-icon="mdi-tag-arrow-down-outline"
+            :to="localePath(COMPUTER_OPPORTUNITIES_PATH)"
+          >
+            Oportunidades
+          </VBtn>
+          <VBtn
             variant="outlined"
-            hide-details
-            class="sort-select"
-            @update:model-value="value => update({ ...query, orden: value, pagina: 1 })"
-          />
+            size="small"
+            prepend-icon="mdi-chart-box-outline"
+            :to="localePath(COMPUTER_NOTEBOOKS_PATH)"
+          >
+            Precios de notebooks
+          </VBtn>
+          <VBtn
+            variant="outlined"
+            size="small"
+            prepend-icon="mdi-desktop-tower"
+            :to="localePath(PC_BUILDER_PATH)"
+          >
+            Armar una PC
+          </VBtn>
+          <VBtn
+            v-if="!query.tipo"
+            variant="outlined"
+            size="small"
+            prepend-icon="mdi-expansion-card"
+            @click="applyShortcut({ tipo: 'piezas' })"
+          >
+            Ver piezas sueltas usadas
+          </VBtn>
+          <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
+          <DirectorySavedButton :count="savedCount" @click="openSaved" />
         </div>
-        <DirectoryUsdFilterNote>
-          <template v-if="query.orden === 'relacion'">
-            Ordenado por lo que pide contra lo que vale: sólo entran los avisos que se pudieron
-            comparar (contra sus piezas o contra máquinas iguales, sin fallas declaradas y con la
-            moneda escrita).
-          </template>
-          <template v-else-if="query.orden === 'ahorro'">
-            Ordenado por ahorro: sólo entran las oportunidades, los avisos que piden bastante menos
-            que su referencia (ver
-            <NuxtLink :to="localePath(COMPUTER_OPPORTUNITIES_PATH)">cómo se eligen</NuxtLink>).
-          </template>
-          <template v-else-if="query.orden === 'cpu_nuevo'">
-            Ordenado por el año del procesador: sólo entran los avisos que dicen el modelo exacto,
-            que es lo que deja saber de qué año es la serie.
-          </template>
-          <template v-else-if="query.orden === 'rendimiento'">
-            Ordenado por rendimiento estimado, de mejor a peor: un índice propio de 0 a 100 según
-            las piezas que declara el aviso (el procesador y los gráficos pesan casi todo; la
-            memoria y el disco, poco). No es un benchmark. «≈» es un procesador del que el aviso
-            sólo dice la familia, y los avisos sin procesador ni placa identificados van al final.
-          </template>
-        </DirectoryUsdFilterNote>
-
-        <DirectoryUnavailableNotice :review="review" />
-        <DirectoryHiddenNotice
-          v-if="payload.items.length"
-          :items="review.hidden.items.value"
-          @restore="review.hidden.remove"
-          @restore-all="review.hidden.clear"
-        />
-        <EmptyResults
-          v-if="!payload.items.length"
-          art="computadoras"
-          :title="
-            chips.length
-              ? 'Ninguna computadora con estos filtros'
-              : 'No hay computadoras publicadas ahora'
-          "
-          :suggestions="relaxSuggestions"
-          :clearable="chips.length > 1"
-          noun="aviso"
-          noun-plural="avisos"
-          class="mb-4"
-          @remove="removeChip"
-          @clear="update(computerNormalizeQuery({ orden: query.orden }))"
-        >
-          <template v-if="chips.length">
-            Sacá un filtro y mirá cuántas aparecen: el precio, la RAM y el tipo son los que más
-            recortan.
-          </template>
-        </EmptyResults>
-        <AssistantCta
-          v-if="!payload.items.length"
-          topic="computadoras"
-          :filters="chips.map(chip => chip.label)"
-          class="mb-4"
-        />
-
-        <DirectoryResultsLoading
-          v-if="payload.items.length"
-          :busy="pending"
-          label="Buscando computadoras…"
-        >
-          <div ref="resultsList" class="cu-listing-grid">
-            <AssistantCta
-              topic="computadoras"
-              :filters="chips.map(chip => chip.label)"
-              class="cu-feed-aside"
-            />
-            <FeedEdge :feed="feed" edge="top" />
-            <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
-            <template v-for="(item, index) in feed.items" :key="item.slug">
-              <FeedAd :index="index" :feed="feed" />
-              <div v-if="review.hidden.has(item.slug)" class="d-none" aria-hidden="true" />
-              <ComputadorasListingCard
-                v-else
-                :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
-                :computer="item"
-                :show-performance="query.orden === 'rendimiento'"
-                :eager="index === 0 && feed.atStart"
-                quick-view
-                @quick-view="review.open(item.slug)"
-              />
-            </template>
-            <FeedEdge :feed="feed" edge="bottom" />
-          </div>
-        </DirectoryResultsLoading>
-
-        <FeedControls :feed="feed">
-          <template #pagination>
-            <VPagination
-              v-if="payload.total > payload.perPage"
-              :model-value="query.pagina"
-              :length="pageCount"
-              :total-visible="smAndDown ? 1 : 3"
-              class="mt-6"
-              @update:model-value="changePage"
-            />
-          </template>
-        </FeedControls>
-        <!-- Para quien compra, repara o revende equipos: la mesa de contactos. -->
-        <LeadsCta
-          vertical="productos"
-          :filters="{
-            category: 'computadora,componente-pc',
-            department: query.departamento,
-          }"
-          context="de computación"
-          placement="computadoras-usadas"
-          class="mt-6"
-        />
       </template>
-    </CarsSidebarLayout>
-    <DirectoryReviewDialogs
-      :review="review"
-      :model="model"
-      :offset="feed.offset"
-      :item-to="computerAvisoPath"
-      icon="mdi-laptop"
-    />
+    </ComputadorasResults>
 
     <SearchLandingsLaptopPrices v-if="landing?.filters.tipo === 'notebook'" />
     <SearchLandingsLinks
@@ -449,34 +248,19 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
 </template>
 
 <script setup lang="ts">
-import { directoryPageCount } from '~/utils/pageWithinResults'
-import { VPagination } from 'vuetify/components'
-import { useDisplay } from 'vuetify'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
-import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
   COMPUTADORAS_PATH,
   COMPUTER_COMPONENTS_PATH,
   COMPUTER_NOTEBOOKS_PATH,
   COMPUTER_OPPORTUNITIES_PATH,
-  COMPUTER_SORT_ITEMS,
   computerAvisoPath,
-  computerEmptyList,
-  computerFilterChips,
   computerFiltered,
   computerLongDate,
   computerNormalizeQuery,
   computerPrecioTipicoAnswer,
-  computerQueryParams,
-  computerQueryWithout,
-  computerTipoLabel,
-  type ComputerListResponse,
-  type ComputerQuery,
-  type ComputerSort,
-  COMPUTER_SORTS,
-  COMPUTER_TRACKED_VALUES,
 } from '~/utils/computadoras'
 import { PC_ANALYSIS_PATH, PC_BUILDER_PATH } from '~/utils/pcBuilder'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
@@ -485,99 +269,16 @@ import {
   LAPTOPS_LANDING,
   LAPTOP_LANDINGS,
 } from '~/utils/searchLandings/computers'
-import { landingLocation, landingQuery, type SearchLanding } from '~/utils/searchLandings/core'
+import type { SearchLanding } from '~/utils/searchLandings/core'
 
 /** `landing`: este directorio como página de búsqueda, con un filtro ya puesto (utils/searchLandings/). */
 const props = defineProps<{ landing?: SearchLanding }>()
-const route = useRoute()
-const router = useRouter()
 const localePath = useLocalePath()
-const { smAndDown } = useDisplay()
-const filtersOpen = ref(false)
-// El cajón es sólo del celular: si la ventana crece con él abierto, la columna ya está a la vista.
-watch(smAndDown, mobile => {
-  if (!mobile) filtersOpen.value = false
-})
-
-const query = computed<ComputerQuery>(() =>
-  computerNormalizeQuery(landingQuery(props.landing, route.query as Record<string, unknown>))
-)
-
-// Server-rendered: los precios tienen que estar en el HTML que lee el buscador, no llegar después
-// por un fetch client-only.
-const { data, pending } = await useAsyncData(
-  `computadoras-directorio:${props.landing?.path ?? ''}`,
-  () =>
-    $fetch<ComputerListResponse>('/api/computadoras', { query: computerQueryParams(query.value) }),
-  { watch: [query] }
-)
-
-/**
- * La respuesta, con la forma vacía como piso. Sin esto un fallo de red deja `data.value` en `null`
- * y la plantilla revienta antes de hidratar — y esta página TIENE que renderizar aunque el job
- * nunca haya corrido.
- */
-const payload = computed<ComputerListResponse>(
-  () => data.value ?? computerEmptyList(query.value, 'unavailable')
-)
-
-const pageCount = computed(() => directoryPageCount(payload.value.total, payload.value.perPage))
-// Pasado el final (un enlace viejo, ?pagina=99999) va a la última página que existe.
-usePageWithinResults({
-  page: () => query.value.pagina,
-  total: () => (data.value && !pending.value ? data.value.total : null),
-  perPage: () => payload.value.perPage,
-  param: 'pagina',
-})
-// "Cargar más al bajar" (composables/useInfiniteFeed.ts): las filas recorren `feed.items`.
-const resultsList = ref<HTMLElement | null>(null)
-const feed = useInfiniteFeed<ComputerListResponse['items'][number]>({
-  id: 'computadoras',
-  itemKey: item => item.slug,
-  list: resultsList,
-  items: () => payload.value.items,
-  page: () => query.value.pagina,
-  pageCount: () => pageCount.value,
-  perPage: () => payload.value.perPage,
-  resetKey: () => JSON.stringify(computerQueryParams({ ...query.value, pagina: 1 })),
-  fetchPage: (page, signal) =>
-    $fetch<ComputerListResponse>('/api/computadoras', {
-      query: computerQueryParams({ ...query.value, pagina: page }),
-      signal,
-    }).then(response => response.items),
-  enabled: () => payload.value.items.length > 0,
-  goToPage: changePage,
-  anchorId: 'pc-resultados',
-})
-
-/*
- * Vista rápida con modo repaso (docs/app/MODO_REPASO.md): la foto abre el aviso sin salir de la
- * lista, con anterior y siguiente, Ocultar y Guardar.
- */
-const { review, model } = useComputerReview({
-  all: () => feed.items,
-  total: () => payload.value.total,
-  resetOn: query,
+const { query, data, payload, pending, update } = await useComputerDirectory({
+  landing: props.landing,
 })
 
 const readAt = computed(() => computerLongDate(payload.value.coverage?.generatedAt || null))
-const sortItems = [...COMPUTER_SORT_ITEMS]
-const chips = computed(() => computerFilterChips(query.value, payload.value.facets))
-/** Sin resultados: cuántos avisos vuelven sacando cada filtro (sólo se cuenta en ese caso). */
-const relaxSuggestions = useRelaxCounts({
-  active: () => !!data.value && !payload.value.items.length,
-  chips: () => chips.value,
-  count: (keys, signal) =>
-    $fetch<ComputerListResponse>('/api/computadoras', {
-      query: computerQueryParams(computerQueryWithout(query.value, keys)),
-      signal,
-    }).then(response => response.total),
-})
-function removeChip(key: string) {
-  const chip = chips.value.find(item => item.key === key)
-  if (chip) update(computerQueryWithout(query.value, chip.keys))
-}
-
 const sourceLine = computed(() => {
   const counts = payload.value.coverage?.counts
   if (!counts) return ''
@@ -636,36 +337,6 @@ const coverageNotes = computed(() =>
       : '',
   ].filter(Boolean)
 )
-
-const track = useTrack()
-/** La página no es un filtro: sin esto, paginar contaría como «cambió un filtro». */
-const trackedParams = (next: ComputerQuery) => {
-  const { pagina: _pagina, ...rest } = computerQueryParams(next)
-  return rest
-}
-function update(next: ComputerQuery) {
-  filtersOpen.value = false
-  // Todo cambio de filtro pasa por acá: qué filtro, por nombre, y el valor sólo si es una opción de
-  // una lista fija; y el orden, si cambió (utils/directoryFilterTracking.ts). La carga de la página
-  // no pasa, así que no cuenta.
-  trackFilterChanges(track, 'computadoras', trackedParams(query.value), trackedParams(next), {
-    values: COMPUTER_TRACKED_VALUES,
-  })
-  trackSortChange(track, 'computadoras', query.value.orden, next.orden, COMPUTER_SORTS)
-  const params = computerQueryParams(next)
-  if (!props.landing) return router.replace({ query: params })
-  // Mientras el filtro de la página sigue puesto la búsqueda se queda en ella; si cambia, es del
-  // directorio, y «atrás» vuelve a esta página.
-  const { path, query: rest } = landingLocation(props.landing, COMPUTADORAS_PATH, params)
-  return path === props.landing.path
-    ? router.replace({ query: rest })
-    : router.push({ path: localePath(path), query: rest })
-}
-
-function changePage(page: number) {
-  update({ ...query.value, pagina: page })
-  scrollToPageTop('pc-resultados')
-}
 
 /** Un atajo reemplaza los filtros, conserva el orden y sube a la lista. */
 function applyShortcut(params: Record<string, string>) {
@@ -787,16 +458,6 @@ if (props.landing) {
 .pc-title {
   margin: 0 0 8px;
 }
-.results-title {
-  margin: 0;
-}
-.results-kind {
-  font-size: 1rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.sort-select {
-  max-width: 260px;
-}
 .hub-section {
   margin-top: var(--cu-section-gap);
 }
@@ -810,11 +471,6 @@ if (props.landing) {
 }
 .guide-list li {
   margin-top: 8px;
-}
-.pc-anchor {
-  /* La barra del sitio es fixed (65 px): sin este margen el encabezado de la lista queda tapado
-     justo después de paginar. */
-  scroll-margin-top: 84px;
 }
 .card-title {
   margin: 0;

@@ -23,6 +23,11 @@ const avisoSrc = readFileSync(join(PAGES_DIR, 'aviso', '[key].vue'), 'utf8')
 const compareSrc = readFileSync(join(PAGES_DIR, 'comparar.vue'), 'utf8')
 const COMPONENTS_DIR = join(__dirname, '..', '..', 'components', 'motos')
 const cardSrc = readFileSync(join(COMPONENTS_DIR, 'ListingCard.vue'), 'utf8')
+const directorySrc = readFileSync(join(COMPONENTS_DIR, 'Directory.vue'), 'utf8')
+const stateSrc = readFileSync(
+  join(__dirname, '..', '..', 'composables', 'useMotosDirectory.ts'),
+  'utf8'
+)
 const filtersSrc = readFileSync(join(COMPONENTS_DIR, 'Filters.vue'), 'utf8')
 const pages: Array<[string, string]> = [
   ['index.vue', indexSrc],
@@ -75,8 +80,10 @@ describe.each(pages)('%s: contrato compartido', (_file, src) => {
   })
 
   it('renderiza en el servidor: el precio tiene que estar en el HTML que lee el buscador', () => {
-    // `await useAsyncData` o, como autos, `await Promise.all([useAsyncData(…), …])`.
-    expect(src).toMatch(/await (?:useAsyncData|Promise\.all\(\[\s*useAsyncData)/)
+    // La ficha del modelo pide lo suyo; el directorio, por composables/useMotosDirectory.ts.
+    expect(src).toMatch(/await (?:useAsyncData|Promise\.all\(\[\s*useMotosDirectory)/)
+    expect(stateSrc).toContain('await useAsyncData(')
+    expect(stateSrc).not.toContain('server: false')
     expect(src).not.toContain('server: false')
   })
 
@@ -102,7 +109,8 @@ describe.each(pages)('%s: contrato compartido', (_file, src) => {
   })
 
   it('los avisos van en tarjetas con foto, como autos', () => {
-    expect(templateOf(src)).toContain('<MotosListingCard')
+    const list = src === indexSrc ? directorySrc : src
+    expect(templateOf(list)).toContain('<MotosListingCard')
   })
 
   it('enlaza el comparador de transporte', () => {
@@ -124,7 +132,7 @@ describe('index.vue: el directorio', () => {
 
   it('nunca deja `data` en null: la plantilla se dibuja igual', () => {
     // Sin el piso vacío, un fallo de red revienta el template antes de hidratar.
-    expect(indexSrc).toContain('motoEmptyList(query.value')
+    expect(stateSrc).toContain('motoEmptyList(query.value')
   })
 
   it('no indexa las combinaciones de filtros', () => {
@@ -134,7 +142,7 @@ describe('index.vue: el directorio', () => {
 
   it('el tope de precio dice que es en dólares y por qué', () => {
     expect(filtersSrc).toContain('label="Precio en US$"')
-    expect(indexSrc).toContain('<DirectoryUsdFilterNote')
+    expect(directorySrc).toContain('<DirectoryUsdFilterNote')
   })
 
   it('cada aviso se imprime en SU moneda, no convertido', () => {
@@ -142,7 +150,8 @@ describe('index.vue: el directorio', () => {
   })
 
   it('tiene la forma del directorio de autos: columna, cajón, barra, chips, grilla', () => {
-    const template = templateOf(indexSrc)
+    expect(templateOf(indexSrc)).toContain('<MotosDirectory')
+    const template = templateOf(directorySrc)
     expect(template).toContain('<CarsSidebarLayout')
     expect(template).toContain('<MotosFilters')
     expect(template).toContain('mobile')
@@ -154,7 +163,7 @@ describe('index.vue: el directorio', () => {
 
   it('el cajón del celular vive FUERA de la grilla y nunca hay dos paneles', () => {
     // Adentro de la celda, Vue moría en `shouldUpdateComponent` (medido en autos).
-    const template = templateOf(indexSrc)
+    const template = templateOf(directorySrc)
     expect(template.indexOf('<MotosFilters')).toBeLessThan(template.indexOf('<CarsSidebarLayout'))
     expect(template).toMatch(/v-if="payload\.status === 'ok' && smAndDown"/)
     expect(template).toMatch(/v-if="!smAndDown"/)

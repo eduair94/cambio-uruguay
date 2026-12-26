@@ -46,6 +46,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-26',
+    kind: 'mejora',
+    title: 'En cuántos días se vende o se alquila',
+    body: 'Autos, motos, computadoras, alquileres, viviendas y los demás directorios tienen su propia página de lo que ya se vendió, con los mismos filtros y la misma ficha, cuánto pedía y cuántos días estuvo publicado.',
+    to: '/avisos-vendidos-uruguay',
+  },
+  {
+    date: '2026-12-26',
     kind: 'nuevo',
     title: 'Residenciales y hogares de ancianos de todo el país',
     body: 'Buscá por nombre, barrio o departamento y mirá cuáles están en la lista de habilitados del Ministerio de Salud Pública, con dirección, teléfono y plazas. También qué mirar en la visita, qué tiene que decir el contrato y a quién denunciar.',

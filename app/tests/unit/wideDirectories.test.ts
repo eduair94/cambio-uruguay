@@ -11,6 +11,9 @@ import { describe, expect, it } from 'vitest'
 const ROOT = join(__dirname, '..', '..')
 const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8')
 
+/** Una página de lo que ya no se ofrece: su contenedor es `ClosedPage` y su directorio va en el slot. */
+const CLOSED = (...directory: string[]) => ['components/closed/Page.vue', ...directory]
+
 /** Cada página `wide` y dónde vive lo que marca `cu-listing` (la página o un componente suyo). */
 const WIDE: Record<string, readonly string[]> = {
   'pages/alquileres-uruguay/index.vue': ['components/rentals/Directory.vue'],
@@ -22,14 +25,17 @@ const WIDE: Record<string, readonly string[]> = {
   'pages/apartamentos-en-venta/[zona].vue': ['components/property-sales/Directory.vue'],
   'pages/laptops-usadas-uruguay/index.vue': [
     'components/computadoras/Directory.vue',
+    'components/computadoras/Results.vue',
     'components/cars/SidebarLayout.vue',
   ],
   'pages/laptops-usadas-uruguay/[busqueda].vue': [
     'components/computadoras/Directory.vue',
+    'components/computadoras/Results.vue',
     'components/cars/SidebarLayout.vue',
   ],
   'pages/computadoras-usadas-uruguay/[busqueda].vue': [
     'components/computadoras/Directory.vue',
+    'components/computadoras/Results.vue',
     'components/cars/SidebarLayout.vue',
   ],
   'pages/autos-usados-uruguay/en-[departamento].vue': [
@@ -48,20 +54,25 @@ const WIDE: Record<string, readonly string[]> = {
   'pages/oportunidades-autos-usados-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   'pages/autos-chocados-y-con-deuda-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   // Motos tomó la forma de autos el 23/11/2026: la misma columna de filtros + grilla.
-  'pages/motos-usadas-uruguay/index.vue': ['components/cars/SidebarLayout.vue'],
+  'pages/motos-usadas-uruguay/index.vue': [
+    'components/motos/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
   // Computadoras nació con la forma de motos (2026-11-24): la misma columna de filtros + grilla.
   'pages/computadoras-usadas-uruguay/index.vue': [
     'components/computadoras/Directory.vue',
+    'components/computadoras/Results.vue',
     'components/cars/SidebarLayout.vue',
   ],
   // Y sus oportunidades, con la forma de las de autos (24/11/2026).
   'pages/oportunidades-computadoras-usadas-uruguay.vue': ['components/cars/SidebarLayout.vue'],
-  // Los avisos vendidos y retirados de todos los directorios (25/12/2026).
-  'pages/avisos-vendidos-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   // Componentes de PC (23/12/2026), con la forma de equipos solares.
   'pages/componentes-pc-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   // Cortadoras de césped y tractores (4/12/2026), con la forma de computadoras.
-  'pages/cortadoras-de-cesped-uruguay.vue': ['components/cars/SidebarLayout.vue'],
+  'pages/cortadoras-de-cesped-uruguay/index.vue': [
+    'components/cortacesped/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
   // Equipos solares (21/12/2026), con la forma de cortadoras.
   'pages/paneles-solares-uruguay/equipos.vue': ['components/cars/SidebarLayout.vue'],
   // Repuestos (21/12/2026): una grilla para el directorio y para la página de cada marca.
@@ -86,6 +97,32 @@ const WIDE: Record<string, readonly string[]> = {
     'pages/oportunidades-inmobiliarias-uruguay.vue',
   ],
   'pages/celulares-uruguay/index.vue': ['pages/celulares-uruguay/index.vue'],
+  // Lo que ya no se ofrece de cada directorio (26/12/2026), con el mismo directorio adentro.
+  'pages/monopatines-electricos-uruguay/vendidos.vue': CLOSED('components/equipar/Directorio.vue'),
+  'pages/bicicletas-electricas-uruguay/vendidas.vue': CLOSED('components/equipar/Directorio.vue'),
+  'pages/equipar-casa-uruguay/productos/vendidos.vue': CLOSED('components/equipar/Directorio.vue'),
+  'pages/computadoras-usadas-uruguay/vendidas.vue': CLOSED(
+    'components/computadoras/Results.vue',
+    'components/cars/SidebarLayout.vue'
+  ),
+  'pages/autos-usados-uruguay/vendidos.vue': CLOSED(
+    'components/cars/Directory.vue',
+    'components/cars/SidebarLayout.vue'
+  ),
+  'pages/motos-usadas-uruguay/vendidas.vue': CLOSED(
+    'components/motos/Directory.vue',
+    'components/cars/SidebarLayout.vue'
+  ),
+  'pages/repuestos-de-autos-uruguay/vendidos.vue': CLOSED(
+    'components/repuestos/Directory.vue',
+    'components/cars/SidebarLayout.vue'
+  ),
+  'pages/cortadoras-de-cesped-uruguay/vendidas.vue': CLOSED(
+    'components/cortacesped/Directory.vue',
+    'components/cars/SidebarLayout.vue'
+  ),
+  'pages/alquileres-uruguay/alquilados.vue': CLOSED('components/rentals/Directory.vue'),
+  'pages/venta-viviendas-uruguay/vendidas.vue': CLOSED('components/property-sales/Directory.vue'),
 }
 
 const DECLARES_WIDE = /definePageMeta\(\{[\s\S]*?\bwide:\s*true\b/
@@ -129,13 +166,18 @@ const componentName = (path: string): string =>
  * ¿Alguno de estos nodos, tal como queda de hijo directo del <VContainer>, lleva `cu-listing`? Un
  * componente se mira por sus raíces; un <div> sin la clase corta todo lo que tiene adentro.
  */
-function reachesFrame(nodes: readonly TemplateNode[], files: readonly string[]): boolean {
+function reachesFrame(
+  nodes: readonly TemplateNode[],
+  files: readonly string[],
+  slotted: readonly TemplateNode[] = []
+): boolean {
   return nodes.some(node => {
     if (node.type !== ELEMENT) return false
     const classes = node.props?.find(prop => prop.type === ATTRIBUTE && prop.name === 'class')
     if (classes?.value?.content.split(/\s+/).includes('cu-listing')) return true
     if (node.tag === 'template' || node.tag === 'ClientOnly' || node.tag === 'Suspense')
-      return reachesFrame(node.children ?? [], files)
+      return reachesFrame(node.children ?? [], files, slotted)
+    if (node.tag === 'slot') return reachesFrame(slotted, files)
     const file = files.find(path => componentName(path) === node.tag)
     return file ? reachesFrame(templateRoots(file), files) : false
   })
@@ -181,7 +223,9 @@ describe('directorios con marco ancho', () => {
     const container = [page, ...components]
       .map(file => containerOf(templateRoots(file)))
       .find(Boolean)
-    expect(reachesFrame(container?.children ?? [], components)).toBe(true)
+    // Lo que la página le pone adentro a su componente llega al contenedor por el slot.
+    const slotted = templateRoots(page).flatMap(node => node.children ?? [])
+    expect(reachesFrame(container?.children ?? [], components, slotted)).toBe(true)
   })
 
   it('la ficha de una venta es lectura: apaga el marco que hereda del directorio padre', () => {

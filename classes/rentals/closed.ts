@@ -2,6 +2,7 @@
 // whose Facebook advert was let goes within the hour, photos and description included.
 import { appConnection } from "../appdb";
 import { CLOSED_SNAPSHOTS, keepClosedRows } from "../closedlistings/snapshots";
+import type { ClosedListing } from "../closedlistings/types";
 import { marketAdvertId } from "../pricehistory/marketLog";
 import { publicRentalTitle, rentalDescription } from "./details";
 import { recomputeFromOffers } from "./store";
@@ -73,4 +74,60 @@ export async function keepConfirmedRentals(adverts: ReadonlyArray<{ advertId: st
     .find({ key: { $in: wanted.map(advert => advert.propertyKey) } }, { projection: { _id: 0, __v: 0, createdAt: 0, updatedAt: 0 }, maxTimeMS: 60_000 })
     .toArray()) as unknown as RentalProperty[];
   return keepClosedRentals(properties, offer => ids.has(marketAdvertId(offer.source, offer.listingId) ?? ""), now);
+}
+
+/** What `closedlistings` says of a Facebook rental, as far as its copy needs it. */
+type ToldRental = Pick<ClosedListing, "id" | "image">;
+const advertIdOf = (told: ToldRental): string => told.id.replace(/^fb:/, "facebook:");
+
+/**
+ * PURE. The property of a Facebook advert the directory had already deleted when Facebook said it was
+ * let, from the record of its departure (./departures.ts) and the description its own page gave. Facebook
+ * gives no publication date or address, so neither is here.
+ */
+export function departedRental(departure: Record<string, any>, description: string, image: string | null): RentalProperty {
+  const { propertyKey, advertId, agency, prices: _prices, outcome: _outcome, returns: _returns, recordedAt: _recorded, daysListed: _days, ...facts } = departure;
+  const { propertyType, department, neighborhood, officialZone, latitude, longitude, bedrooms, bathrooms, area, currencyInferred, stayPriceSuspect, ...advert } = facts;
+  const item = String(advertId).slice("facebook:".length);
+  const offer = {
+    ...advert,
+    ...(currencyInferred ? { currencyInferred } : {}),
+    ...(stayPriceSuspect ? { stayPriceSuspect } : {}),
+    listingId: `facebook:${item}`,
+    url: `https://www.facebook.com/marketplace/item/${item}/`,
+    sellerName: agency ?? "",
+    image,
+    details: { description, images: image ? [image] : [], builtArea: null, totalArea: null, landArea: null, terraceArea: null, amenities: [], guaranteeText: "" },
+  } as unknown as RentalOffer;
+  return {
+    ...advert, key: propertyKey, propertyType, department, neighborhood, officialZone, latitude, longitude, bedrooms, bathrooms, area,
+    address: "", addressKey: "", offers: [offer], sources: ["facebook"], freshAt: departure.firstSeen,
+  } as unknown as RentalProperty;
+}
+
+/** The Facebook rentals told as closed that nobody copied in time, rebuilt from what was kept of each. */
+export async function keepDepartedRentals(told: readonly ToldRental[], now: Date): Promise<number> {
+  const db = appConnection().db!;
+  const read = (collection: string, filter: Record<string, unknown>, projection: Record<string, number>) =>
+    db.collection(collection).find(filter, { projection: { _id: 0, ...projection }, maxTimeMS: 30_000 }).toArray();
+  const stored = await read(CLOSED_SNAPSHOTS.alquileres.collection, { advertIds: { $in: told.map(advertIdOf) } }, { advertIds: 1 });
+  const kept = new Set(stored.flatMap(row => row.advertIds as string[]));
+  const wanted = new Map(told.filter(row => !kept.has(advertIdOf(row))).map(row => [advertIdOf(row), row]));
+  if (!wanted.size) return 0;
+  const [departures, pages] = await Promise.all([
+    read("rentaldepartures", { advertId: { $in: [...wanted.keys()] } }, {}),
+    read("rentalfacebookdetails", { listingId: { $in: [...wanted.keys()] } }, { listingId: 1, description: 1 }),
+  ]);
+  const descriptions = new Map(pages.map(row => [String(row.listingId), String(row.description ?? "")]));
+  // Two adverts of one home are one property, like in the directory.
+  const homes = new Map<string, RentalProperty>();
+  for (const departure of departures) {
+    if (!departure.propertyKey) continue;
+    const id = String(departure.advertId);
+    const property = departedRental(departure, descriptions.get(id) ?? "", wanted.get(id)!.image);
+    const known = homes.get(property.key);
+    if (known) known.offers.push(...property.offers);
+    else homes.set(property.key, property);
+  }
+  return keepClosedRentals([...homes.values()], () => true, now);
 }

@@ -41,8 +41,9 @@
       <ul v-if="property.amenities.length" class="sale-map-detail__amenities cu-list-reset">
         <li v-for="amenity in property.amenities.slice(0, 10)" :key="amenity">{{ amenity }}</li>
       </ul>
-      <PropertyAdvertiserContact :publisher="property" />
+      <PropertyAdvertiserContact v-if="!property.closed" :publisher="property" />
       <PropertyPhoneReveal
+        v-if="!property.closed"
         operation="sale"
         :property-key="property.key"
         :title="property.title"
