@@ -2,6 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="cu-eyebrow">Transporte de valores · Ley 20.469, marzo de 2026</p>
       <h1 class="cu-page-title mb-2">
         ¿Cuánta plata podés entrar o sacar de Uruguay sin declarar?

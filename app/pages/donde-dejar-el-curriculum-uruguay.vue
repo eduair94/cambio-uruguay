@@ -1,5 +1,5 @@
 <template>
-  <ContentPage :page="EMPLOYERS_PAGE" share>
+  <ContentPage :page="EMPLOYERS_PAGE">
     <template #after><StatRow :stats="stats" /></template>
 
     <PageSection

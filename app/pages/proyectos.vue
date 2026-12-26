@@ -1,6 +1,7 @@
 <template>
   <VContainer class="family-page py-6 py-md-10 cu-prose">
     <header class="mb-8">
+      <ShareButtons corner />
       <h1 class="cu-page-title mb-3" translate="no">{{ FAMILY_NAME }}</h1>
       <p class="family-page__lead">
         Tres sitios independientes sobre Uruguay, con datos públicos y código abierto.

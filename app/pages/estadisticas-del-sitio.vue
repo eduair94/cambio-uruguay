@@ -19,6 +19,7 @@
               <span class="site-stats__pulse" aria-hidden="true" />
               {{ t('siteStats.eyebrow') }}
             </div>
+            <ShareButtons corner />
             <h1 class="cu-page-title text-white mb-2">
               {{ t('siteStats.title') }}
             </h1>

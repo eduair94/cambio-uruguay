@@ -10,7 +10,7 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
 -->
 <template>
   <VContainer class="py-6 py-md-10">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
         { title: 'Computadoras usadas', to: localePath(COMPUTADORAS_PATH) },

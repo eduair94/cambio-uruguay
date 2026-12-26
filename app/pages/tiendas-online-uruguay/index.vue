@@ -6,7 +6,7 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
 -->
 <template>
   <VContainer class="tiendas-index py-6 py-md-10">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
         { title: DIRECTORIOS_HUB.label, to: localePath(DIRECTORIOS_HUB.path) },

@@ -12,7 +12,7 @@ directorios está vacío de verdad y un cero diría algo falso sobre él.
 -->
 <template>
   <VContainer class="directorios-hub py-6 py-md-10">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[{ title: 'Inicio', to: localePath('/') }, { title: 'Directorios' }]"
       class="px-0 mb-2"
     />

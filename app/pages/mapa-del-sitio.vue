@@ -6,7 +6,8 @@
         icon="mdi-sitemap-outline"
         :title="$t('sitemapPage.h1')"
       >
-        {{ $t('sitemapPage.intro') }}
+        
+        <template #share><ShareButtons corner /></template>{{ $t('sitemapPage.intro') }}
       </PageHead>
 
       <!-- `seccion-<id>`: until 2026-12-09 the "see all" links of the menus and the footer

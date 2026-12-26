@@ -6,7 +6,7 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
 -->
 <template>
   <VContainer class="tienda-ficha py-6 py-md-10">
-    <VBreadcrumbs class="px-0 pb-2" :items="crumbs" />
+    <PageCrumbs class="px-0 pb-2" :items="crumbs" />
 
     <header class="tienda-header">
       <h1 class="cu-page-title">{{ headingText }}</h1>

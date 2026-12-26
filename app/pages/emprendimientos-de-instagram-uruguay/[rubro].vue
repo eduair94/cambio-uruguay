@@ -7,7 +7,7 @@ más (EMPRENDIMIENTOS_RUBRO_MIN_INDEX) y sin filtros; el sitemap aplica la misma
 -->
 <template>
   <VContainer class="emp-page py-6 py-md-10">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
         { title: 'Emprendimientos de Instagram', to: localePath(EMPRENDIMIENTOS_PATH) },

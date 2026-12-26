@@ -13,7 +13,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
     class="rentals"
     :class="[closed ? 'is-closed' : 'pt-1 pt-sm-4', { 'rentals--mobile': smAndDown }]"
   >
-    <VBreadcrumbs
+    <PageCrumbs
       v-if="!closed"
       :items="breadcrumbs"
       density="compact"

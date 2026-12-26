@@ -41,7 +41,7 @@ export function frameIssues({ source, components, faqs, related }: FramedPage): 
     /\b(?:useSeoMeta|useHead|usePageSeo|defineOgImageComponent)\s*\(/.test(source),
     'SEO a mano: va en el objeto de la página'
   )
-  report(/<(?:VContainer|VBreadcrumbs)[\s>]/.test(source), 'otro contenedor u otras migas')
+  report(/<(?:VContainer|VBreadcrumbs|PageCrumbs)[\s>]/.test(source), 'otro contenedor u otras migas')
   report(
     />\s*(?:Fuentes|Seguí por acá)\s*<\/h2>/.test(source),
     'otra lista de fuentes o de enlaces'

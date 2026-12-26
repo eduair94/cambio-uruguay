@@ -1,6 +1,7 @@
 <template>
   <VContainer class="garnish-page py-8 py-md-12">
     <header class="mb-6 mb-md-8">
+      <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">DEUDAS Y SUELDO</VChip>
       <h1 class="cu-page-title mb-4">Embargo de sueldo en Uruguay: cuánto te pueden descontar</h1>
       <p class="cu-lead mt-0 mb-6">

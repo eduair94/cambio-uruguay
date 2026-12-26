@@ -6,6 +6,7 @@
         <span class="pz-date" data-testid="pizarra-date">{{ boardDate }}</span>
       </header>
 
+      <ShareButtons corner />
       <h1 class="pz-title cu-section-title">{{ t('pizarra.h1') }}</h1>
 
       <!-- The board. One screen, four currencies, nothing to click through. -->

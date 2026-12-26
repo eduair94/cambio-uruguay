@@ -1,6 +1,7 @@
 <template>
   <VContainer class="bps-cert-page py-8 py-md-12">
     <header class="mb-6 mb-md-8">
+      <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">BPS</VChip>
       <h1 class="cu-page-title mb-4">Certificados del BPS: el común, el especial y cuánto duran</h1>
       <p class="lead mb-6">

@@ -7,7 +7,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
 -->
 <template>
   <VContainer class="catalog-page py-6 py-md-10">
-    <VBreadcrumbs class="px-0 pb-2" :items="crumbs" />
+    <PageCrumbs class="px-0 pb-2" :items="crumbs" />
 
     <header class="catalog-header">
       <h1 class="cu-page-title">{{ page.h1 }}</h1>

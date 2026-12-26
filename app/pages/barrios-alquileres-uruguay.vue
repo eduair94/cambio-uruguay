@@ -1,7 +1,9 @@
 <!-- Existing rental comparison surface: public neighbourhood evidence, optional explicit selection. -->
 <template>
   <VContainer class="rental-zones-page">
-    <RentalsFamilyHeader :trail="crumbTrail" :title="t('title')" />
+    <RentalsFamilyHeader :trail="crumbTrail" :title="t('title')">
+      <template #share><ShareButtons corner /></template>
+    </RentalsFamilyHeader>
     <ZoneExplorer
       :initial="initial"
       directory

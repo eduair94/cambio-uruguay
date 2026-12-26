@@ -1,6 +1,7 @@
 <template>
   <VContainer class="fonasa-page py-8 py-md-12">
     <header class="mb-6 mb-md-8">
+      <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">SALUD Y APORTES</VChip>
       <h1 class="cu-page-title mb-4">Devolución de FONASA: quién cobra, cuánto y cuándo</h1>
       <p class="cu-lead mt-0 mb-6">

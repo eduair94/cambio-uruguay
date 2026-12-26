@@ -3,6 +3,7 @@
     <VRow justify="center">
       <VCol cols="12" md="10">
         <header class="mb-6">
+          <ShareButtons corner />
           <VChip class="mb-3" color="primary" size="small" variant="tonal">
             <VIcon start size="small">mdi-car-side</VIcon>
             Auto y frontera

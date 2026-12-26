@@ -6,6 +6,7 @@
         icon="mdi-newspaper-variant-multiple"
         title="Blog del dólar: análisis diario de noticias"
       >
+        <template #share><ShareButtons corner /></template>
         Cada día resumimos las noticias del mundo que pueden mover el dólar y las novedades locales
         que afectan al peso uruguayo y la cotización en Uruguay. Análisis generado con IA, revisado
         y aterrizado en datos de mercado reales.

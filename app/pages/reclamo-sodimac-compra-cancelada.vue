@@ -14,6 +14,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
   <VContainer class="case-page py-6 py-md-10">
     <header class="case-hero on-dark mb-6 mb-md-8">
       <div class="hero-copy">
+        <ShareButtons corner />
         <p class="eyebrow">Caso Sodimac · Uruguay · 28 de julio de 2026</p>
         <h1 class="cu-page-title">
           Sodimac canceló tu compra por un error de precio: qué podés reclamar

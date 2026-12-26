@@ -6,6 +6,7 @@ URL (`?motos=a,b,c`), así se comparte tal cual.
 <template>
   <VContainer class="moto-comparison py-6 py-md-10">
     <header class="mb-6">
+      <ShareButtons corner />
       <VBtn
         :to="localePath(MOTOS_PATH)"
         variant="text"

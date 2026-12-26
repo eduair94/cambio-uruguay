@@ -31,7 +31,7 @@ function fuente(route: string): string | null {
 
 function cabecera(source: string): string {
   const template = source.slice(0, source.search(/<script\b/))
-  const sinMigas = template.replace(/<(VBreadcrumbs|v-breadcrumbs)\b[\s\S]*?\/>/g, '')
+  const sinMigas = template.replace(/<(VBreadcrumbs|v-breadcrumbs|PageCrumbs)\b[\s\S]*?\/>/g, '')
   const header = sinMigas.indexOf('</header>')
   if (header !== -1) return sinMigas.slice(0, header)
   // The rental family's head is a component (components/rentals/FamilyHeader.vue) whose `<header>`

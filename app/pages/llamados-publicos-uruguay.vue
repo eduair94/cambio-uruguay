@@ -1,5 +1,5 @@
 <template>
-  <ContentPage :page="PUBLIC_CALLS_PAGE" share>
+  <ContentPage :page="PUBLIC_CALLS_PAGE">
     <template v-if="stats.length" #after><StatRow :stats="stats" /></template>
 
     <LoadError v-if="!data.calls.length" class="cu-gap-below" @retry="refresh()" />

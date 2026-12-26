@@ -14,7 +14,7 @@
 -->
 <template>
   <VContainer fluid class="cu-compare-keys">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[{ title: 'Autos usados', to: localePath(CARS_PATH) }, { title: 'Comparar modelos' }]"
       class="px-0"
     />

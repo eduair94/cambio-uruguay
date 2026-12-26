@@ -1,6 +1,7 @@
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero on-dark mb-8 pa-5 pa-md-8 rounded-lg">
+      <ShareButtons corner />
       <p class="hero-eyebrow">Meal prep · precios del SIPC {{ priceDayLabel }}</p>
       <h1 class="cu-page-title hero-title">
         Viandas para toda la semana: cociná un día, comé siete

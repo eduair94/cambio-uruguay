@@ -1,7 +1,8 @@
 <template>
   <VContainer class="cu-prose py-6 py-md-10">
     <RentalsFamilyHeader :trail="crumbTrail" :title="data ? heading : failureTitle">
-      <template v-if="data" #default>
+      
+      <template #share><ShareButtons corner /></template><template v-if="data" #default>
         <p>{{ glueAmounts(intro) }}</p>
         <p v-if="dataDate" class="text-body-2 text-medium-emphasis">
           Precios pedidos en avisos vigentes, actualizados el {{ dataDate }}. No son precios de

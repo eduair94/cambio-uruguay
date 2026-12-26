@@ -2,6 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="eyebrow">Compras en el exterior · Ruta</p>
       <h1 class="cu-page-title mb-2">¿Envío directo a Uruguay o casillero en Miami o España?</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">

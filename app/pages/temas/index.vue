@@ -7,6 +7,7 @@
         icon="mdi-shape-outline"
         title="Educación financiera para Uruguay, por tema"
       >
+        <template #share><ShareButtons corner /></template>
         Reunimos nuestras guías en temas para que encuentres rápido lo que necesitás: alquiler y
         vivienda, herencias, deudas y crédito, sueldo e impuestos, ahorro e inversión, y más. Elegí
         un tema y accedé a todas las respuestas, con información práctica y fuentes oficiales.

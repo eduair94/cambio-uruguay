@@ -1,6 +1,7 @@
 <template>
   <main class="faq-page">
     <VContainer class="py-8">
+      <ShareButtons corner />
       <h1 class="cu-page-title mb-3">{{ t('faq.title') }}</h1>
       <p class="text-body-1 text-medium-emphasis cu-prose">
         {{ t('faq.intro') }}

@@ -3,6 +3,7 @@
     <!-- SEO Optimized Header Structure -->
     <div class="px-3">
       <header>
+        <ShareButtons corner />
         <h1 class="cu-page-title mb-3">
           {{ t('welcome') }}
         </h1>

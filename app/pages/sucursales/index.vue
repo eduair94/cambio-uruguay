@@ -7,6 +7,7 @@
           <div class="bg-gradient-to-r from-blue-600 to-purple-600 pa-6 on-dark">
             <v-row align="center" no-gutters>
               <v-col cols="12" md="8">
+                <ShareButtons corner />
                 <div class="d-flex align-center mb-3">
                   <v-avatar size="56" class="me-4 bg-white d-none d-md-flex">
                     <v-icon size="32" color="primary">mdi-bank-outline</v-icon>

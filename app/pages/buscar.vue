@@ -5,7 +5,8 @@
         align="start"
         :title="query ? $t('search.resultsFor', { q: query }) : $t('search.pageTitle')"
       >
-        <template v-if="!query" #default>{{ $t('search.pageIntro') }}</template>
+        
+        <template #share><ShareButtons corner /></template><template v-if="!query" #default>{{ $t('search.pageIntro') }}</template>
         <template #after>
           <!-- A real GET form: without JavaScript (and before hydration) it still lands here with
                ?q=, and it is the target of the WebSite SearchAction. Once the app runs, Enter is
