@@ -13,6 +13,7 @@ import type {
   PublicCarReviewThread,
 } from './carsPublic'
 
+/** Se traducen sueltos: «Manejo» salía «gestión» y «Terminación», el fin de algo. */
 export const CAR_REVIEW_THEME_LABELS: Record<PublicCarReviewTheme, string> = {
   consumo: 'Consumo',
   confiabilidad: 'Confiabilidad',
@@ -20,11 +21,11 @@ export const CAR_REVIEW_THEME_LABELS: Record<PublicCarReviewTheme, string> = {
   repuestos: 'Repuestos',
   motor: 'Motor',
   caja: 'Caja de cambios',
-  manejo: 'Manejo',
+  manejo: 'Al volante',
   confort: 'Comodidad',
-  espacio: 'Espacio',
+  espacio: 'Espacio interior',
   seguridad: 'Seguridad',
-  terminacion: 'Terminación',
+  terminacion: 'Calidad de los materiales',
   tecnologia: 'Equipamiento',
   precio: 'Precio y reventa',
   autonomia: 'Autonomía',
