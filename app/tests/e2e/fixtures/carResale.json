@@ -1,0 +1,653 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-26T12:29:00.000Z",
+  "usdUyu": 39,
+  "data": {
+    "adverts": 15888,
+    "typicalKeep3": 0.85,
+    "early": {
+      "share": 0.28,
+      "days": 27
+    },
+    "negotiationCut": 0.057,
+    "models": [
+      {
+        "marketSlug": "chevrolet-onix-plus",
+        "brand": "Chevrolet",
+        "model": "Onix plus",
+        "adverts": 85,
+        "medianYear": 2023,
+        "medianUsd": 14500,
+        "keep3": 0.96,
+        "early": {
+          "share": 0.26,
+          "adverts": 147
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "renault-logan",
+        "brand": "Renault",
+        "model": "Logan",
+        "adverts": 54,
+        "medianYear": 2018,
+        "medianUsd": 8970,
+        "keep3": 0.96,
+        "early": {
+          "share": 0.2,
+          "adverts": 117
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "renault-sandero",
+        "brand": "Renault",
+        "model": "Sandero",
+        "adverts": 104,
+        "medianYear": 2018,
+        "medianUsd": 8990,
+        "keep3": 0.95,
+        "early": {
+          "share": 0.2,
+          "adverts": 150
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "chevrolet-prisma",
+        "brand": "Chevrolet",
+        "model": "Prisma",
+        "adverts": 118,
+        "medianYear": 2018,
+        "medianUsd": 10745,
+        "keep3": 0.94,
+        "early": {
+          "share": 0.22,
+          "adverts": 218
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "ford-fiesta",
+        "brand": "Ford",
+        "model": "Fiesta",
+        "adverts": 76,
+        "medianYear": 2016,
+        "medianUsd": 9500,
+        "keep3": 0.94,
+        "early": {
+          "share": 0.23,
+          "adverts": 165
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "citroen-berlingo",
+        "brand": "Citroën",
+        "model": "Berlingo",
+        "adverts": 71,
+        "medianYear": 2019,
+        "medianUsd": 10990,
+        "keep3": 0.93,
+        "early": {
+          "share": 0.18,
+          "adverts": 148
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "mercedes-benz-clase-gla",
+        "brand": "Mercedes-Benz",
+        "model": "Clase GLA",
+        "adverts": 58,
+        "medianYear": 2018,
+        "medianUsd": 25700,
+        "keep3": 0.93,
+        "early": {
+          "share": 0.19,
+          "adverts": 111
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "peugeot-301",
+        "brand": "Peugeot",
+        "model": "301",
+        "adverts": 68,
+        "medianYear": 2016,
+        "medianUsd": 8600,
+        "keep3": 0.92,
+        "early": {
+          "share": 0.18,
+          "adverts": 124
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "suzuki-dzire",
+        "brand": "Suzuki",
+        "model": "Dzire",
+        "adverts": 54,
+        "medianYear": 2022,
+        "medianUsd": 11995,
+        "keep3": 0.92,
+        "early": {
+          "share": 0.6,
+          "adverts": 115
+        },
+        "both": true
+      },
+      {
+        "marketSlug": "citroen-c-elysee",
+        "brand": "Citroën",
+        "model": "C-Elysée",
+        "adverts": 34,
+        "medianYear": 2019,
+        "medianUsd": 9400,
+        "keep3": 0.92,
+        "early": {
+          "share": 0.21,
+          "adverts": 87
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "ford-ecosport",
+        "brand": "Ford",
+        "model": "Ecosport",
+        "adverts": 167,
+        "medianYear": 2015,
+        "medianUsd": 10700,
+        "keep3": 0.9,
+        "early": {
+          "share": 0.19,
+          "adverts": 299
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "kia-picanto",
+        "brand": "Kia",
+        "model": "Picanto",
+        "adverts": 77,
+        "medianYear": 2016,
+        "medianUsd": 8990,
+        "keep3": 0.9,
+        "early": {
+          "share": 0.37,
+          "adverts": 168
+        },
+        "both": true
+      },
+      {
+        "marketSlug": "volkswagen-saveiro",
+        "brand": "Volkswagen",
+        "model": "Saveiro",
+        "adverts": 353,
+        "medianYear": 2020,
+        "medianUsd": 13900,
+        "keep3": 0.89,
+        "early": {
+          "share": 0.24,
+          "adverts": 698
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "renault-kwid",
+        "brand": "Renault",
+        "model": "Kwid",
+        "adverts": 273,
+        "medianYear": 2021,
+        "medianUsd": 9500,
+        "keep3": 0.89,
+        "early": {
+          "share": 0.37,
+          "adverts": 535
+        },
+        "both": true
+      },
+      {
+        "marketSlug": "chevrolet-joy",
+        "brand": "Chevrolet",
+        "model": "Joy",
+        "adverts": 82,
+        "medianYear": 2021,
+        "medianUsd": 11300,
+        "keep3": 0.89,
+        "early": {
+          "share": 0.32,
+          "adverts": 142
+        },
+        "both": true
+      },
+      {
+        "marketSlug": "nissan-march",
+        "brand": "Nissan",
+        "model": "March",
+        "adverts": 89,
+        "medianYear": 2015,
+        "medianUsd": 8990,
+        "keep3": 0.88,
+        "early": {
+          "share": 0.29,
+          "adverts": 216
+        },
+        "both": true
+      },
+      {
+        "marketSlug": "volkswagen-gol-sedan",
+        "brand": "Volkswagen",
+        "model": "Gol Sedan",
+        "adverts": 74,
+        "medianYear": 2014,
+        "medianUsd": 10100,
+        "keep3": 0.88,
+        "early": {
+          "share": 0.29,
+          "adverts": 125
+        },
+        "both": true
+      },
+      {
+        "marketSlug": "fiat-fiorino",
+        "brand": "Fiat",
+        "model": "Fiorino",
+        "adverts": 62,
+        "medianYear": 2016,
+        "medianUsd": 7500,
+        "keep3": 0.88,
+        "early": {
+          "share": 0.4,
+          "adverts": 158
+        },
+        "both": true
+      },
+      {
+        "marketSlug": "nissan-frontier",
+        "brand": "Nissan",
+        "model": "Frontier",
+        "adverts": 109,
+        "medianYear": 2021,
+        "medianUsd": 23800,
+        "keep3": 0.72,
+        "early": {
+          "share": 0.18,
+          "adverts": 250
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "volkswagen-tiguan",
+        "brand": "Volkswagen",
+        "model": "Tiguan",
+        "adverts": 127,
+        "medianYear": 2020,
+        "medianUsd": 24500,
+        "keep3": 0.7,
+        "early": {
+          "share": 0.19,
+          "adverts": 264
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "bmw-x3",
+        "brand": "BMW",
+        "model": "X3",
+        "adverts": 74,
+        "medianYear": 2021,
+        "medianUsd": 44945,
+        "keep3": 0.7,
+        "early": {
+          "share": 0.21,
+          "adverts": 130
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "audi-q5",
+        "brand": "Audi",
+        "model": "Q5",
+        "adverts": 60,
+        "medianYear": 2018,
+        "medianUsd": 28450,
+        "keep3": 0.69,
+        "early": {
+          "share": 0.31,
+          "adverts": 107
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "volkswagen-amarok",
+        "brand": "Volkswagen",
+        "model": "Amarok",
+        "adverts": 131,
+        "medianYear": 2018,
+        "medianUsd": 25500,
+        "keep3": 0.68,
+        "early": {
+          "share": 0.23,
+          "adverts": 238
+        },
+        "both": false
+      },
+      {
+        "marketSlug": "mercedes-benz-clase-glc",
+        "brand": "Mercedes-Benz",
+        "model": "Clase GLC",
+        "adverts": 44,
+        "medianYear": 2020,
+        "medianUsd": 49445,
+        "keep3": 0.67,
+        "early": {
+          "share": 0.26,
+          "adverts": 90
+        },
+        "both": false
+      }
+    ],
+    "families": [
+      {
+        "id": "bmw-m",
+        "label": "BMW M (M2, M3, M4…)",
+        "group": "deportivo",
+        "adverts": 7,
+        "years": {
+          "from": 2011,
+          "to": 2025
+        },
+        "price": {
+          "low": 82400,
+          "median": 89900,
+          "high": 127490
+        },
+        "search": {
+          "q": "bmw serie m"
+        }
+      },
+      {
+        "id": "porsche-deportivos",
+        "label": "Porsche 911, Boxster y Cayman",
+        "group": "deportivo",
+        "adverts": 2,
+        "years": {
+          "from": 1998,
+          "to": 2022
+        },
+        "price": null,
+        "search": {
+          "q": "porsche"
+        }
+      },
+      {
+        "id": "golf-gti",
+        "label": "Volkswagen Golf GTI y R",
+        "group": "deportivo",
+        "adverts": 20,
+        "years": {
+          "from": 2014,
+          "to": 2021
+        },
+        "price": {
+          "low": 32900,
+          "median": 34945,
+          "high": 37623
+        },
+        "search": {
+          "q": "golf gti"
+        }
+      },
+      {
+        "id": "mini-cooper",
+        "label": "Mini Cooper S y John Cooper Works",
+        "group": "deportivo",
+        "adverts": 24,
+        "years": {
+          "from": 2010,
+          "to": 2026
+        },
+        "price": {
+          "low": 23625,
+          "median": 29900,
+          "high": 44923
+        },
+        "search": {
+          "q": "cooper s"
+        }
+      },
+      {
+        "id": "mercedes-amg",
+        "label": "Mercedes-AMG (A45, C43, GLE 53…)",
+        "group": "deportivo",
+        "adverts": 21,
+        "years": {
+          "from": 2009,
+          "to": 2026
+        },
+        "price": {
+          "low": 57990,
+          "median": 74990,
+          "high": 119990
+        },
+        "search": {
+          "q": "amg"
+        }
+      },
+      {
+        "id": "audi-s",
+        "label": "Audi TT, S y RS",
+        "group": "deportivo",
+        "adverts": 6,
+        "years": {
+          "from": 2015,
+          "to": 2022
+        },
+        "price": {
+          "low": 47550,
+          "median": 50700,
+          "high": 61725
+        },
+        "search": {
+          "q": "audi s3"
+        }
+      },
+      {
+        "id": "camaro",
+        "label": "Chevrolet Camaro",
+        "group": "deportivo",
+        "adverts": 7,
+        "years": {
+          "from": 2011,
+          "to": 2025
+        },
+        "price": {
+          "low": 66495,
+          "median": 84900,
+          "high": 89200
+        },
+        "search": {
+          "q": "camaro"
+        }
+      },
+      {
+        "id": "mustang",
+        "label": "Ford Mustang",
+        "group": "deportivo",
+        "adverts": 2,
+        "years": {
+          "from": 2010,
+          "to": 2014
+        },
+        "price": null,
+        "search": {
+          "q": "mustang"
+        }
+      },
+      {
+        "id": "civic-si",
+        "label": "Honda Civic Si y Type R",
+        "group": "deportivo",
+        "adverts": 5,
+        "years": {
+          "from": 1992,
+          "to": 2021
+        },
+        "price": {
+          "low": 12000,
+          "median": 54990,
+          "high": 58500
+        },
+        "search": {
+          "q": "civic type r"
+        }
+      },
+      {
+        "id": "wrx",
+        "label": "Subaru WRX",
+        "group": "deportivo",
+        "adverts": 3,
+        "years": {
+          "from": 2015,
+          "to": 2025
+        },
+        "price": null,
+        "search": {
+          "q": "wrx"
+        }
+      },
+      {
+        "id": "lancer-evo",
+        "label": "Mitsubishi Lancer Evolution",
+        "group": "deportivo",
+        "adverts": 0,
+        "years": null,
+        "price": null,
+        "search": {
+          "q": "lancer"
+        }
+      },
+      {
+        "id": "japoneses",
+        "label": "Nissan Z, Mazda MX-5 y RX, Honda S2000, Toyota Supra",
+        "group": "deportivo",
+        "adverts": 3,
+        "years": {
+          "from": 1993,
+          "to": 2024
+        },
+        "price": null,
+        "search": {
+          "q": "mazda mx-5"
+        }
+      },
+      {
+        "id": "descapotables",
+        "label": "Descapotables de cualquier marca",
+        "group": "descapotable",
+        "adverts": 24,
+        "years": {
+          "from": 1983,
+          "to": 2026
+        },
+        "price": {
+          "low": 32925,
+          "median": 50450,
+          "high": 81248
+        },
+        "search": {
+          "q": "cabrio"
+        }
+      },
+      {
+        "id": "defender",
+        "label": "Land Rover Defender clásico (hasta 2016)",
+        "group": "4x4",
+        "adverts": 6,
+        "years": {
+          "from": 1997,
+          "to": 2013
+        },
+        "price": {
+          "low": 37175,
+          "median": 38750,
+          "high": 42050
+        },
+        "search": {
+          "q": "defender",
+          "yearMax": 2016
+        }
+      },
+      {
+        "id": "wrangler",
+        "label": "Jeep Wrangler",
+        "group": "4x4",
+        "adverts": 6,
+        "years": {
+          "from": 2010,
+          "to": 2024
+        },
+        "price": {
+          "low": 44150,
+          "median": 45900,
+          "high": 64150
+        },
+        "search": {
+          "q": "wrangler"
+        }
+      },
+      {
+        "id": "land-cruiser",
+        "label": "Toyota Land Cruiser y Prado",
+        "group": "4x4",
+        "adverts": 5,
+        "years": {
+          "from": 2006,
+          "to": 2022
+        },
+        "price": {
+          "low": 29500,
+          "median": 29900,
+          "high": 69500
+        },
+        "search": {
+          "q": "land cruiser"
+        }
+      },
+      {
+        "id": "montero",
+        "label": "Mitsubishi Montero y Pajero",
+        "group": "4x4",
+        "adverts": 7,
+        "years": {
+          "from": 1992,
+          "to": 2013
+        },
+        "price": {
+          "low": 14200,
+          "median": 16500,
+          "high": 17900
+        },
+        "search": {
+          "q": "montero"
+        }
+      },
+      {
+        "id": "rav4-vieja",
+        "label": "Toyota RAV4 vieja (hasta 2005)",
+        "group": "4x4",
+        "adverts": 2,
+        "years": {
+          "from": 2001,
+          "to": 2005
+        },
+        "price": null,
+        "search": {
+          "q": "rav4",
+          "yearMax": 2005
+        }
+      }
+    ]
+  }
+}

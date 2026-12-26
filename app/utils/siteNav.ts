@@ -3162,6 +3162,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'costo libreta de conducir intendencia',
         ],
       },
+      {
+        to: '/mejores-autos-para-revender-uruguay',
+        labelKey: 'nav.carResale',
+        icon: 'mdi-car-arrow-right',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'mejores autos para revender',
+          'autos con mejor reventa',
+          'autos que menos se deprecian',
+          'auto para revender uruguay',
+          'autos deportivos uruguay',
+          'traer auto uruguayo retornado',
+          'régimen de retornados auto',
+        ],
+      },
     ],
   },
   {

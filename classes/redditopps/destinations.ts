@@ -161,6 +161,19 @@ export const DESTINATIONS: readonly Destination[] = Object.freeze([
     ],
   },
   {
+    path: "/mejores-autos-para-revender-uruguay",
+    title: "Mejores autos para revender",
+    family: "autos",
+    describe:
+      "Qué modelos usados conservan más el precio y se van rápido en Uruguay, cuánto se pide por deportivos y 4x4, y las reglas para traer un auto como uruguayo retornado, con calculadora de hasta cuánto pagar.",
+    patterns: [
+      /\b(auto|autos|coche|camioneta|modelo|modelos)\b.{0,60}\b(revender|reventa|deprecia|deprecian|depreciacion)\b/,
+      /\b(revender|reventa)\b.{0,40}\b(auto|autos|coche|camioneta)\b/,
+      /\b(retornado|retornados|repatriado|repatriados)\b.{0,80}\b(auto|coche|vehiculo|camioneta)\b/,
+      /\b(auto|coche|vehiculo|camioneta)\b.{0,80}\b(retornado|retornados|repatriado|repatriados)\b/,
+    ],
+  },
+  {
     path: "/cuanto-vale-mi-auto-uruguay",
     title: "Cuánto vale mi auto",
     family: "autos",

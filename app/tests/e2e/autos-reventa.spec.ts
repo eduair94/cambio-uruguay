@@ -1,0 +1,65 @@
+import { expect, test, type Page } from '@playwright/test'
+import SNAPSHOT from './fixtures/carResale.json' with { type: 'json' }
+
+// /mejores-autos-para-revender-uruguay with the figures the job writes (the suite has no database):
+// the first render has none and still answers the rules, and asking again brings them. With
+// `TABLE_AUDIT_SHOTS=1` (the `shots` input of the e2e workflow) each width is captured.
+const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
+const PATH = '/mejores-autos-para-revender-uruguay'
+
+test.setTimeout(150_000)
+test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
+
+async function open(page: Page) {
+  await page.route('**/api/cars/resale', route => route.fulfill({ json: SNAPSHOT }))
+  await page.goto(PATH)
+  await expect(async () => {
+    const retry = page.getByTestId('load-error').getByRole('button')
+    if (await retry.isVisible()) await retry.click()
+    await expect(page.locator('#conservan-el-precio')).toBeVisible({ timeout: 2_000 })
+  }).toPass()
+}
+
+test('the rules are there before the figures arrive', async ({ page }) => {
+  const response = await page.goto(PATH)
+  expect(response?.status()).toBe(200)
+  await expect(page.locator('h1')).toHaveCount(1)
+  await expect(page.locator('#regimen-de-retornados')).toContainText('Esperá dos años')
+})
+
+test('the calculator goes from the sale back to the most to pay', async ({ page }) => {
+  await open(page)
+  const calculator = page.locator('#hasta-cuanto-pagar')
+  await calculator.getByLabel('Auto (si está en la lista)').fill('Golf')
+  await page.getByRole('option', { name: /Golf GTI/ }).click()
+  await expect(calculator.getByLabel('Cuánto se pide hoy acá')).toHaveValue('34.945')
+  await expect(calculator.getByText('Lo máximo para pagar afuera')).toHaveCount(0)
+  await calculator.getByLabel('Flete, seguro y depósito').fill('3.000')
+  await expect(calculator.getByText('Lo máximo para pagar afuera')).toBeVisible()
+  await expect(calculator).toContainText('como el modelo del medio')
+  await calculator.getByLabel('Flete, seguro y depósito').fill('90.000')
+  await expect(calculator).toContainText('no cierra a ningún precio')
+})
+
+for (const [width, theme] of [
+  [360, 'light'],
+  [360, 'dark'],
+  [885, 'light'],
+  [1280, 'light'],
+  [1280, 'dark'],
+] as const)
+  test(`fits at ${width} px ${theme}`, async ({ page }) => {
+    await page.addInitScript(mode => localStorage.setItem('cu_theme', mode), theme)
+    await page.setViewportSize({ width, height: 900 })
+    await open(page)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
+    ).toBe(false)
+    if (SHOTS) {
+      await page.waitForTimeout(600)
+      await page.screenshot({
+        path: test.info().outputPath(`reventa-${width}-${theme}.png`),
+        fullPage: true,
+      })
+    }
+  })

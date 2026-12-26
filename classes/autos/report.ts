@@ -90,6 +90,15 @@ const countBy = <T extends string>(rows: readonly CarListing[], pick: (listing: 
  * (US$ 11.995) hay un 35 % en seis años. La recta usa TODO el tramo, que es donde está la caída.
  */
 export function annualDropOf(points: readonly CarReportDepreciationPoint[]): number | null {
+  const drop = rawAnnualDropOf(points);
+  return drop !== null && drop > 0.005 && drop < 0.5 ? round3(drop) : null;
+}
+
+/**
+ * La misma recta, sin el recorte de `annualDropOf`: para quien necesita distinguir «no baja» (un cero
+ * medido) de «no se puede medir» (null). Lo usa ./resale.ts.
+ */
+export function rawAnnualDropOf(points: readonly CarReportDepreciationPoint[]): number | null {
   const usable = points.filter(point => point.medianUsd > 0);
   if (usable.length < CAR_REPORT_POLICY.minimumCurvePoints) return null;
   const years = usable.map(point => point.year);
@@ -110,8 +119,7 @@ export function annualDropOf(points: readonly CarReportDepreciationPoint[]): num
   if (!denominator) return null;
   const slope = (sumW * sumXY - sumX * sumY) / denominator;
   // La recta sube con el año de fabricación; un año MÁS viejo multiplica el precio por exp(-slope).
-  const drop = 1 - Math.exp(-slope);
-  return drop > 0.005 && drop < 0.5 ? round3(drop) : null;
+  return 1 - Math.exp(-slope);
 }
 
 /**

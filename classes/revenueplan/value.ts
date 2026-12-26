@@ -734,6 +734,8 @@ export const CONTENIDO_PATHS = new Set([
   "/bono-escolar-uruguay",
   // 2026-12-26: página nueva, clasificada en el mismo commit que la publica.
   "/timbre-profesional-uruguay",
+  // 2026-12-26: página nueva, clasificada en el mismo commit que la publica.
+  "/mejores-autos-para-revender-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

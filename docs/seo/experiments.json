@@ -6063,6 +6063,20 @@
         "precio de autos usados por modelo"
       ],
       "hypothesis": "La direccion contestaba 404 y solo 40 modelos tenian un enlace desde el directorio. La portada junta todos los que se indexan, por marca, con cuantos hay y desde cuanto. Exito a 28 dias: la portada indexada y las paginas de modelo nuevas descubiertas."
+    },
+    {
+      "id": "mejores-autos-para-revender-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/mejores-autos-para-revender-uruguay"
+      ],
+      "queries": [
+        "mejores autos para revender uruguay",
+        "autos con mejor reventa uruguay",
+        "autos deportivos uruguay",
+        "auto uruguayos retornados"
+      ],
+      "hypothesis": "Pagina nueva. Contesta con los avisos propios que modelos conservan mas el precio a tres anios y cuales ademas se van rapido, cuanto se pide por deportivos, descapotables y 4x4, y hasta cuanto pagar afuera un auto traido con el regimen de retornados. DataForSEO mide 140 busquedas por mes de autos deportivos uruguay y 10 de cada consulta de reventa o retorno: los resultados son directorios y foros, ninguno con el dato medido. Exito a 28 dias: indexada, con impresiones propias en reventa y retornados y en la cola de deportivos."
     }
   ]
 }

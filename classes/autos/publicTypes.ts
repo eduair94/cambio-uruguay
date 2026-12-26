@@ -1068,3 +1068,54 @@ export interface PublicCarReviewReport {
   threads: PublicCarReviewThread[];
   updatedAt: string;
 }
+
+/** Cuánto conserva un modelo a tres años y qué tan rápido se va (classes/autos/resale.ts). */
+export interface PublicCarResaleModel {
+  marketSlug: string;
+  brand: string;
+  model: string;
+  adverts: number;
+  medianYear: number;
+  medianUsd: number;
+  /** Lo que pide hoy el mismo modelo tres años más viejo, como parte de lo que pide éste (0 a 1). */
+  keep3: number;
+  /** Los avisos del modelo que se van antes de vencer; null sin muestra propia. */
+  early: { share: number; adverts: number } | null;
+  /** Cumple las dos cosas: conserva más que el modelo del medio y se va más rápido que el promedio. */
+  both: boolean;
+}
+
+export type PublicCarResaleGroup = "deportivo" | "4x4" | "descapotable";
+
+/** Autos de nicho que se juntan por familia, porque de a un modelo hay dos o tres avisos. */
+export interface PublicCarResaleFamily {
+  id: string;
+  label: string;
+  group: PublicCarResaleGroup;
+  adverts: number;
+  years: { from: number; to: number } | null;
+  /** Null con menos de cinco avisos: dos o tres precios no son una referencia. */
+  price: { low: number; median: number; high: number } | null;
+  /** Texto y tope de año con que el directorio muestra esos avisos. */
+  search: { q: string; yearMax?: number };
+}
+
+export interface PublicCarResaleSnapshotData {
+  /** Avisos leídos: con precio en dólares propio y sin deuda ni choque declarado. */
+  adverts: number;
+  /** El `keep3` del modelo del medio: el supuesto para un auto sin curva propia. */
+  typicalKeep3: number | null;
+  /** Qué parte de todos los avisos se va antes de vencer. */
+  early: { share: number; days: number } | null;
+  /** Rebaja mediana de los avisos que bajaron el precio en la última semana. */
+  negotiationCut: number | null;
+  models: PublicCarResaleModel[];
+  families: PublicCarResaleFamily[];
+}
+
+export interface PublicCarResaleSnapshot {
+  version: 1;
+  generatedAt: string;
+  usdUyu: number;
+  data: PublicCarResaleSnapshotData;
+}
