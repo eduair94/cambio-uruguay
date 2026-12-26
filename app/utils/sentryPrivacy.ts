@@ -353,10 +353,17 @@ function errorClass(value: unknown): string {
     : 'Error'
 }
 
-function technicalMessage(value: unknown, status?: string, type?: unknown): string {
+function technicalMessage(
+  value: unknown,
+  status?: string,
+  type?: unknown,
+  thrownKind?: unknown
+): string {
   const message = typeof value === 'string' ? value : ''
   if (DOM_RECOVERY.test(message)) return message
-  if (type === 'SyntaxError') {
+  // Nuxt's createError wraps a startup SyntaxError in an Error with statusCode 500 and copies its
+  // message: the wrapper's type is Error, so the kind is read from `thrown_kind` (issue Y).
+  if (type === 'SyntaxError' || thrownKind === 'SyntaxError') {
     const known = SYNTAX_FAILURES.find(([pattern]) => pattern.test(message))
     if (known) return known[1]
   }
@@ -455,7 +462,7 @@ export function sanitizeSentryEvent(
     exception: {
       values: event.exception.values.slice(-3).map(exception => ({
         type: errorClass(exception.type),
-        value: technicalMessage(exception.value, status, exception.type),
+        value: technicalMessage(exception.value, status, exception.type, event.tags?.thrown_kind),
         ...(exception.stacktrace?.frames
           ? { stacktrace: { frames: exception.stacktrace.frames.slice(-40).map(safeFrame) } }
           : {}),
