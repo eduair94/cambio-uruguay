@@ -85,12 +85,15 @@ describe('robots.txt rules', () => {
   // sitemap URLs, so one more rule is noise next to the 22.442 bot requests it stops.
   // 34 adds the phone a seller wrote in an advert, `/api/advert-contact/` (2026-12-23): the search
   // engines keep the API, so without its own rule Googlebot could ask for a number.
+  // 35 opens the translated make pages, `/*/autos-usados-uruguay/marcas/` (2026-12-26): they hang from
+  // the prefix the translated adverts close, and the Portuguese ones are canonical. Same cost per rule
+  // as above, ~0,06 s per 10.000 URLs.
   // A prefix shared by two private pages (`/estadisticas-de-`) would fit under 24, but it would also
   // block any future public `/estadisticas-de-…` page in silence, so each one keeps its own line.
   it('keep the wildcard group small enough to test every sitemap URL against', () => {
     const [wildcard] = groups()
-    expect(wildcard._rules.length).toBeLessThanOrEqual(34)
-    for (const group of groups()) expect(group._rules.length).toBeLessThanOrEqual(34)
+    expect(wildcard._rules.length).toBeLessThanOrEqual(35)
+    for (const group of groups()) expect(group._rules.length).toBeLessThanOrEqual(35)
   })
 
   // Clarity's bot activity, 2026-11-21: 4.390 bot requests to /api/ in one day, mostly AhrefsBot,

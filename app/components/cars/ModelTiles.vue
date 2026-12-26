@@ -35,9 +35,9 @@
                   desde <strong>{{ item.from }}</strong>
                 </span>
                 <span class="model-tile__meta">
-                  <span>{{ item.adverts }}</span>
+                  <span class="text-no-wrap">{{ item.adverts }}</span>
                   <template v-if="item.years">
-                    · <span>{{ item.years }}</span></template
+                    · <span class="text-no-wrap">{{ item.years }}</span></template
                   >
                 </span>
               </div>

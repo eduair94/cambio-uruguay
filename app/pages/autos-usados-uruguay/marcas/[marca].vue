@@ -56,23 +56,7 @@
         <CarsModelTiles :items="tiles" :eager="2" />
         <template v-if="data.small.length">
           <h3 class="cu-block-title mt-6 mb-3">Con menos de cinco avisos</h3>
-          <div class="d-flex flex-wrap ga-2">
-            <VBtn
-              v-for="model in data.small"
-              :key="model.slug"
-              size="small"
-              variant="outlined"
-              :to="
-                localePath({
-                  path: CARS_PATH,
-                  query: { brand: data.brand.slug, model: model.slug },
-                })
-              "
-            >
-              <span translate="no">{{ model.name }}</span
-              >&nbsp;({{ model.listings }})
-            </VBtn>
-          </div>
+          <LinkRows :items="small" :visible="6" more-label="Ver más modelos" />
         </template>
       </PageSection>
 
@@ -121,7 +105,7 @@ import {
   type CarBrandResponse,
   type CarModelSort,
 } from '~/utils/carBrandPage'
-import { CAR_MODELS_PATH, carModelTile } from '~/utils/carModelPage'
+import { CAR_MODELS_PATH, carModelAdverts, carModelTile } from '~/utils/carModelPage'
 import { CAR_VALUATION_PATH } from '~/utils/carsValuation'
 import { CARS_PATH, carMarketPath, formatCarDate, formatCarUsd } from '~/utils/cars'
 import type { PublicCarBodyType } from '~/utils/carsPublic'
@@ -177,6 +161,13 @@ const tiles = computed(() =>
     filterCarModels(data.value?.models ?? [], { bodies: bodies.value }),
     sort.value
   ).map(row => carModelTile(row, localePath))
+)
+const small = computed(() =>
+  (data.value?.small ?? []).map(model => {
+    const to = { path: CARS_PATH, query: { brand: data.value!.brand.slug, model: model.slug } }
+    const href = localePath(to)
+    return { to: CARS_PATH, href, label: model.name, meta: carModelAdverts(model.listings) }
+  })
 )
 const faq = computed(() => (data.value ? carBrandFaq(data.value.brand, data.value.models) : []))
 

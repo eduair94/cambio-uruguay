@@ -44,7 +44,6 @@
         </figure>
       </div>
 
-      <StatRow v-if="stats.length" :stats="stats" class="cu-gap-below" />
       <VAlert
         v-if="!data.indexable"
         type="info"
@@ -230,7 +229,6 @@ import { displayTrim } from '~/utils/carMarketTable'
 import {
   CAR_MODELS_PATH,
   CAR_MODEL_PICK_LABELS,
-  carModelAdverts,
   carModelDescription,
   carModelFaq,
   carModelTile,
@@ -306,20 +304,6 @@ const name = computed(() =>
 const total = computed(() => data.value?.market.listings ?? 0)
 /** Las cifras de hoy del modelo; sin ellas (pocos avisos limpios) la página no promete un «desde». */
 const offer = computed(() => data.value?.market.offer ?? null)
-const stats = computed(() => {
-  const today = offer.value
-  if (!today) return []
-  return [
-    { label: 'En venta', value: carModelAdverts(total.value) },
-    { label: 'El más barato', value: formatCarUsd(today.fromUsd) },
-    {
-      label: 'Precio del medio',
-      value: formatCarUsd(today.medianUsd),
-      note: 'La mitad pide menos',
-    },
-    { label: 'Años', value: carModelYears(today.yearFrom, today.yearTo) },
-  ]
-})
 const picks = computed(() =>
   (data.value?.picks ?? []).map(({ kind, car }) => ({ car, label: CAR_MODEL_PICK_LABELS[kind] }))
 )
@@ -534,7 +518,7 @@ const { canonicalUrl } = usePageSeo(() => {
   margin: 0;
 }
 .model-head__photo {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: var(--cu-radius-lg);
   background: rgba(var(--v-theme-on-surface), 0.06);
@@ -544,6 +528,9 @@ const { canonicalUrl } = usePageSeo(() => {
     grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
     align-items: center;
     gap: var(--cu-space-6);
+  }
+  .model-head__photo {
+    aspect-ratio: 4 / 3;
   }
 }
 </style>

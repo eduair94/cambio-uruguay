@@ -133,7 +133,9 @@ const matches = computed(() =>
 )
 const brands = computed(() => {
   const summaries = new Map((data.value?.brands ?? []).map(brand => [brand.slug, brand]))
-  return carModelBrands(matches.value)
+  // Los avisos de toda la marca: el mismo orden que la grilla.
+  const totals = new Map([...summaries.values()].map(brand => [brand.name, brand.listings]))
+  return carModelBrands(matches.value, totals)
     .slice(0, filtering.value ? undefined : BRANDS_WITH_MODELS)
     .map(brand => ({
       slug: brand.slug,
