@@ -6,7 +6,7 @@ STORY: Arrive with a chair or a budget in mind, narrow it, open the cheapest sel
 -->
 <template>
   <VContainer class="chair-prices pt-1 pt-sm-4 pb-12">
-    <VBreadcrumbs :items="breadcrumbs" density="compact" class="px-0 py-1" />
+    <PageCrumbs :items="breadcrumbs" density="compact" class="px-0 py-1" />
 
     <ChairsChairMarketDirectory
       heading-tag="h1"

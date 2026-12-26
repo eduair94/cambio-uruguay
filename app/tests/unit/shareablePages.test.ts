@@ -65,8 +65,7 @@ const APP = fileURLToPath(new URL('../../', import.meta.url))
 /** Components that bring the button to the page that uses them. */
 const CARRIERS: Record<string, string> = {
   ActualidadNotaArticle: 'components/actualidad/NotaArticle.vue',
-  BankosCategoryBoard: 'components/bankos/CategoryBoard.vue',
-  BankosIssuerBoard: 'components/bankos/IssuerBoard.vue',
+  CasasComparativa: 'components/CasasComparativa.vue',
   ClosedPage: 'components/closed/Page.vue',
   ContentPage: 'components/ContentPage.vue',
   ComputadorasDirectory: 'components/computadoras/Directory.vue',

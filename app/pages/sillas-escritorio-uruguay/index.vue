@@ -7,7 +7,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
 -->
 <template>
   <VContainer tag="main" class="chair-page pb-10">
-    <VBreadcrumbs :items="crumbs" class="px-0 pt-4 pb-2" />
+    <PageCrumbs :items="crumbs" class="px-0 pt-4 pb-2" />
     <section class="chair-hero on-dark" aria-labelledby="chair-title">
       <div class="hero-copy">
         <div class="source-mark">

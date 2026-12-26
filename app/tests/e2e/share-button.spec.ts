@@ -24,7 +24,7 @@ const SAMPLE = [
   '/guias',
   '/historico',
   '/pizarra',
-  '/vivienda-uruguay',
+  '/que-auto-comprar-uruguay',
 ]
 const routes = SHOTS ? staticRoutes(/<(?:ShareButtons|PageCrumbs|ContentPage)\b/) : SAMPLE
 
