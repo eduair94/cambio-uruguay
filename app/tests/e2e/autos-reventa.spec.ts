@@ -30,7 +30,7 @@ test('the rules are there before the figures arrive', async ({ page }) => {
 test('the calculator goes from the sale back to the most to pay', async ({ page }) => {
   await open(page)
   const calculator = page.locator('#hasta-cuanto-pagar')
-  await calculator.getByLabel('Auto (si está en la lista)').fill('Golf')
+  await calculator.locator('.v-autocomplete input').fill('Golf')
   await page.getByRole('option', { name: /Golf GTI/ }).click()
   await expect(calculator.getByLabel('Cuánto se pide hoy acá')).toHaveValue('34.945')
   await expect(calculator.getByText('Lo máximo para pagar afuera')).toHaveCount(0)

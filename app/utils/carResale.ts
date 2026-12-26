@@ -168,14 +168,15 @@ export function validCarResaleSnapshot(raw: unknown): raw is PublicCarResaleSnap
   )
 }
 
-const toHundreds = (value: number): number => Math.round(value / 100) * 100
+/** An asking price to the hundred: «37.623» says more than a handful of adverts can. */
+export const resaleHundreds = (value: number): number => Math.round(value / 100) * 100
 
 export const resaleModelName = (model: Pick<PublicCarResaleModel, 'brand' | 'model'>): string =>
   `${model.brand} ${model.model}`
 
 /** What the median advert of the model stops asking for in three years, in dollars. */
 export const resaleLossUsd = (model: Pick<PublicCarResaleModel, 'medianUsd' | 'keep3'>): number =>
-  toHundreds(model.medianUsd * (1 - model.keep3))
+  resaleHundreds(model.medianUsd * (1 - model.keep3))
 
 export interface ResaleBudgetInput {
   /** What the same car asks for in Uruguay today. */
@@ -213,8 +214,8 @@ export function resaleBudget(input: ResaleBudgetInput): ResaleBudget {
   // One year abroad, two registered here.
   const patente = patenteUsd(valueAfter(1)) + patenteUsd(valueAfter(2))
   return {
-    saleUsd: toHundreds(sale),
-    patenteUsd: toHundreds(patente),
-    maxPurchaseUsd: toHundreds(sale - patente - input.bringingUsd - input.profitUsd),
+    saleUsd: resaleHundreds(sale),
+    patenteUsd: resaleHundreds(patente),
+    maxPurchaseUsd: resaleHundreds(sale - patente - input.bringingUsd - input.profitUsd),
   }
 }
