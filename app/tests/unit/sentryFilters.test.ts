@@ -9,6 +9,7 @@ import {
   sanitizeSentryEvent,
   sentryBrowserTag,
   sentryErrorCode,
+  sentryMissingExport,
   sentryErrorOptions,
   sentryPageName,
   sentryVueTags,
@@ -410,5 +411,41 @@ describe('code the site does not ship', () => {
         originalException: new Error('x'),
       })
     ).not.toBeNull()
+  })
+})
+
+describe('a module that lacks an expected export (issue 3Y)', () => {
+  it('tags the chunk file name and the export name, never the path or other text', () => {
+    const error = new Error('wrapped', {
+      cause: new SyntaxError(
+        "The requested module 'https://cambio-uruguay.com/_nuxt/BxY12_ab.js?v=1' does not provide an export named 'a'"
+      ),
+    })
+    expect(sentryMissingExport(error)).toEqual({
+      missing_export_file: 'BxY12_ab.js',
+      missing_export_name: 'a',
+    })
+    expect(
+      sentryMissingExport(
+        new SyntaxError("The requested module './x y' does not provide an export named 'b c'")
+      )
+    ).toEqual({})
+    expect(sentryMissingExport(new Error('private words'))).toEqual({})
+  })
+
+  it('keeps those tags through the sanitizer', () => {
+    const event = sanitizeSentryEvent(
+      {
+        tags: { missing_export_file: 'BxY12_ab.js', missing_export_name: 'a' },
+        exception: { values: [{ type: 'SyntaxError', value: 'x' }] },
+      } as unknown as Event,
+      {},
+      {},
+      'browser'
+    )!
+    expect(event.tags).toMatchObject({
+      missing_export_file: 'BxY12_ab.js',
+      missing_export_name: 'a',
+    })
   })
 })
