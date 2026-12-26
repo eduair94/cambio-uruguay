@@ -74,9 +74,7 @@ export const loadCarModelsIndex = ttlCached<CarModelsIndex>(
       .map(doc => carModelIndexRow(doc.snapshot as PublicCarMarketSnapshot))
       .sort((a, b) => b.listings - a.listings || a.slug.localeCompare(b.slug))
     // El directorio cuenta por nombre de marca y no trae su slug: sale de los modelos con página.
-    const slugs = new Map(
-      models.map(row => [plainCarName(row.brand), carBrandSlug(row.brandSlug)])
-    )
+    const slugs = new Map(models.map(row => [plainCarName(row.brand), carBrandSlug(row.brandSlug)]))
     const paged = new Set(models.map(row => row.slug))
     const totals = new Map<string, number>()
     const small = new Map<string, CarSmallModel[]>()
