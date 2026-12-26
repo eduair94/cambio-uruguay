@@ -1,14 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
-import type { CarModelIndexRow, CarModelsIndexResponse } from '../../utils/carModelPage'
+import type { CarBrandResponse, CarModelsIndexResponse } from '../../utils/carBrandPage'
+import type { CarModelIndexRow } from '../../utils/carModelPage'
 import type { CarMarketResponse } from '../../utils/cars'
 import type { PublicCarListing } from '../../utils/carsPublic'
 
-// The page of a used-car model and the hub with all of them, with a mocked API: the CI has no database,
-// so each page is reached with a client navigation. It checks that nothing scrolls sideways, that the
+// The hub of used cars by make and model, the page of a make and the page of a model, with a mocked API:
+// the CI has no database, so each page is reached with a client navigation. It checks that nothing scrolls sideways, that the
 // search box narrows the hub and that every button opens the directory on this model. With
 // `TABLE_AUDIT_SHOTS=1` (the `shots` input of the e2e workflow) every width is captured in both themes.
 const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
 const HUB = '/autos-usados-uruguay/precios'
+const BRANDS = '/autos-usados-uruguay/marcas'
 const WIDTHS = [360, 740, 1280]
 
 test.setTimeout(150_000)
@@ -69,7 +71,11 @@ const model = (brand: string, name: string, listings: number, fromUsd: number | 
     listings,
     fromUsd,
     medianUsd: fromUsd && fromUsd * 2,
-    body: 'sedan',
+    body: listings > 200 ? 'hatchback' : 'sedan',
+    // One without a photo: its tile keeps the shape.
+    photo: listings === 18 ? null : `https://http2.mlstatic.com/e2e-model-${listings}.jpg`,
+    yearFrom: 2009,
+    yearTo: 2024,
   }) satisfies CarModelIndexRow
 
 const index: CarModelsIndexResponse = {
@@ -83,6 +89,40 @@ const index: CarModelsIndexResponse = {
     model('Ford', 'Focus', 24, 5490),
     model('Ford', 'Ka', 18, null),
   ],
+  brands: [
+    ['Volkswagen', 21, 2799],
+    ['Chevrolet', 29, 2597],
+    ['Renault', 18, 1723],
+    ['Peugeot', 16, 1353],
+    ['Suzuki', 11, 1326],
+    ['Fiat', 14, 1266],
+    ['Nissan', 11, 1059],
+    ['Hyundai', 14, 998],
+    ['Ford', 11, 667],
+    ['Toyota', 11, 595],
+    ['Citroën', 11, 587],
+    ['BMW', 13, 434],
+    ['Mercedes-Benz', 9, 307],
+    ['BYD', 5, 226],
+    ['GWM', 3, 56],
+  ].map(([name, models, listings]) => ({
+    slug: String(name).toLowerCase().replace('ë', 'e'),
+    name: String(name),
+    models: Number(models),
+    listings: Number(listings),
+  })),
+}
+const brand: CarBrandResponse = {
+  generatedAt: index.generatedAt,
+  brand: index.brands[1]!,
+  models: index.models.filter(row => row.brandSlug === 'chevrolet'),
+  small: [
+    { slug: 'chevrolet-agile', name: 'Agile', listings: 4 },
+    { slug: 'chevrolet-blazer', name: 'Blazer', listings: 2 },
+  ],
+  listings: Array.from({ length: 8 }, (_, id) => car(id, { title: 'Chevrolet Onix 1.0 Turbo' })),
+  others: index.brands.filter(row => row.slug !== 'chevrolet'),
+  indexable: true,
 }
 
 const year = (value: number, n: number, median: number) => ({
@@ -124,6 +164,13 @@ const market: CarMarketResponse = {
         { name: 'se plus', n: 2, fromUsd: 12_800, yearFrom: 2017, yearTo: 2017, searchable: false },
       ],
     },
+    photo: 'https://http2.mlstatic.com/e2e-model-24.jpg',
+    byYear: [2020, 2019, 2018, 2017, 2016, 2014, 2013, 2011, 2009, 2001].map((value, i) => ({
+      year: value,
+      n: i === 3 ? 11 : 1 + (i % 3),
+      fromUsd: i === 5 ? null : 19_000 - i * 1500,
+      photo: i === 5 ? null : `https://http2.mlstatic.com/e2e-model-y${value}.jpg`,
+    })),
     years: [year(2018, 5, 13_900), year(2017, 11, 12_800)],
     rows: [],
     guide: [],
@@ -167,6 +214,7 @@ async function open(page: Page, path: string, theme: 'light' | 'dark') {
     })
   )
   await page.route('**/api/cars/modelos', route => route.fulfill({ json: index }))
+  await page.route('**/api/cars/marcas/chevrolet', route => route.fulfill({ json: brand }))
   await page.route('**/api/cars/market/ford-focus', route => route.fulfill({ json: market }))
   await page.goto('/acerca', { waitUntil: 'domcontentloaded', timeout: 90_000 })
   await expect(async () => {
@@ -194,7 +242,7 @@ async function expectNoSideScroll(page: Page) {
     const width = document.documentElement.clientWidth
     const wide = [
       ...document.querySelectorAll(
-        'main table, main h1, main h2, main .cu-listing-card, main .cu-row, main .stat-row > *'
+        'main table, main h1, main h2, main .cu-listing-card, main .cu-row, main .cu-surface, main .stat-row > *'
       ),
     ]
       .filter(node => node.getBoundingClientRect().right > width + 1)
@@ -207,6 +255,11 @@ async function expectNoSideScroll(page: Page) {
 
 const PAGES = [
   { name: 'portada', path: HUB, heading: 'Autos usados por marca y modelo' },
+  {
+    name: 'marca',
+    path: `${BRANDS}/chevrolet`,
+    heading: 'Chevrolet usados en venta en Uruguay',
+  },
   { name: 'modelo', path: `${HUB}/ford-focus`, heading: 'Ford Focus usados en venta en Uruguay' },
 ] as const
 
@@ -218,6 +271,15 @@ for (const target of PAGES)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(target.heading)
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 })
+        // Photos wait until they are near the screen: walk the page before looking at it whole.
+        if (SHOTS)
+          await page.evaluate(async () => {
+            for (let y = 0; y < document.body.scrollHeight; y += 700) {
+              window.scrollTo(0, y)
+              await new Promise(resolve => setTimeout(resolve, 60))
+            }
+            window.scrollTo(0, 0)
+          })
         await page.waitForTimeout(300)
         await expectNoSideScroll(page)
         if (SHOTS)
@@ -250,9 +312,55 @@ test('the hub finds a model by name and opens its page', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await open(page, HUB, 'light')
   const main = page.locator('main')
-  await main.getByTestId('car-models-search').locator('input').fill('focus')
+  const search = main.getByTestId('car-models-search').locator('input')
+  // Without a search each make shows four; a search shows every match.
+  await expect(main.getByRole('link', { name: /Chevrolet Aveo/ })).toHaveCount(0)
+  await search.fill('aveo')
+  await expect(main.getByRole('link', { name: /Chevrolet Aveo/ })).toBeVisible()
+  await search.fill('chevrolet')
+  await expect(main.getByRole('link', { name: /Chevrolet .* avisos/ })).toHaveCount(8)
+  await search.fill('focus')
   await expect(main.getByRole('heading', { name: 'Volkswagen' })).toHaveCount(0)
+  await expect(main.getByRole('heading', { name: 'Elegí la marca' })).toHaveCount(0)
   await main.getByRole('link', { name: /Ford Focus.*24 avisos/ }).click()
   await expect(page).toHaveURL(new RegExp(`${HUB}/ford-focus$`))
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Ford Focus')
+})
+
+test('the hub filters by body and leads to a make, and the make to a model', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await open(page, HUB, 'light')
+  const main = page.locator('main')
+  await main.getByTestId('car-bodies').getByText('Sedán').click()
+  await expect(main.getByRole('heading', { name: 'Volkswagen' })).toHaveCount(0)
+  await main.getByTestId('car-bodies').getByText('Hatchback').click()
+  await expect(main.getByRole('heading', { name: 'Volkswagen', exact: true })).toBeVisible()
+  await main.getByRole('link', { name: 'Ver los 29 modelos de Chevrolet' }).click()
+  await expect(page).toHaveURL(new RegExp(`${BRANDS}/chevrolet$`))
+  await expect(main.getByRole('link', { name: /Agile/ })).toHaveAttribute(
+    'href',
+    /brand=chevrolet&model=chevrolet-agile$/
+  )
+  await main.getByTestId('car-brand-sort').click()
+  await page.getByRole('option', { name: 'Más baratos' }).click()
+  await expect(main.locator('#modelos a').first()).toContainText('Chevrolet Onix')
+  await expect(main.locator('#modelos a').first()).toHaveAttribute(
+    'href',
+    /\/precios\/chevrolet-onix$/
+  )
+})
+
+test('each year opens the directory on that year, and the old ones wait folded', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await open(page, `${HUB}/ford-focus`, 'light')
+  const years = page.locator('#anios')
+  await expect(years.getByRole('link', { name: /Focus 2017.*11 avisos/ })).toHaveAttribute(
+    'href',
+    /model=ford-focus&yearMin=2017&yearMax=2017$/
+  )
+  await expect(years.getByRole('link', { name: /Focus 2001/ })).toBeHidden()
+  await years.getByRole('button', { name: 'Ver los años anteriores' }).click()
+  await expect(years.getByRole('link', { name: /Focus 2001/ })).toBeVisible()
 })

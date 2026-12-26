@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mergeCarFacets } from '../../utils/carFacets'
+import { mergeCarBrandFacets, mergeCarFacets } from '../../utils/carFacets'
 import {
   carNewFaq,
   carNewModelRows,
@@ -221,6 +221,14 @@ describe('las opciones de un filtro con los dos catálogos', () => {
     ])
     // Las listas que entraron quedan como estaban.
     expect(used[1]!.count).toBe(4)
+  })
+
+  it('ofrece una sola vez la marca que Mercado Libre lista con dos nombres', () => {
+    const facets = [
+      { slug: 'byd-auto', name: 'BYD auto', count: 19 },
+      { slug: 'byd', name: 'BYD', count: 256 },
+    ]
+    expect(mergeCarBrandFacets(facets)).toEqual([{ slug: 'byd', name: 'BYD', count: 275 }])
   })
 })
 

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   CAR_MODELS_INDEX,
-  carModelBrands,
   carModelDescription,
   carModelFaq,
-  carModelLinkRow,
   carModelPickKeys,
+  carModelTile,
   carModelTitle,
   carModelTrimQuery,
+  carYearTile,
   relatedCarModels,
   type CarModelIndexRow,
 } from '../../utils/carModelPage'
@@ -42,6 +42,9 @@ const model = (over: Partial<CarModelIndexRow> = {}): CarModelIndexRow => ({
   fromUsd: 5490,
   medianUsd: 12_500,
   body: 'sedan',
+  photo: null,
+  yearFrom: null,
+  yearTo: null,
   ...over,
 })
 
@@ -153,32 +156,33 @@ describe('other models', () => {
     expect(relatedCarModels(rows, model({ medianUsd: null })).similar).toEqual([])
   })
 
-  it('groups the hub by brand, most adverts first, and finds by brand and model', () => {
-    const brands = carModelBrands([
-      ...rows,
-      model({
-        slug: 'citroen-c3',
-        brand: 'Citroën',
-        brandSlug: 'citroen',
-        model: 'C3',
-        listings: 90,
-      }),
-    ])
-    expect(brands.slice(0, 2).map(brand => [brand.name, brand.listings])).toEqual([
-      ['Citroën', 90],
-      ['Ford', 48],
-    ])
-    expect(carModelBrands(rows, ' FORD foc ').flatMap(brand => brand.models)).toEqual([model()])
-    expect(carModelBrands(rows, 'citroen')).toEqual([])
-    expect(carModelBrands(rows, 'zzz')).toEqual([])
+  it('says on the tile how many, from how much and of which years', () => {
+    const tile = carModelTile(model({ yearFrom: 2009, yearTo: 2020 }), path => `/en${path}`)
+    expect(tile).toMatchObject({
+      href: '/en/autos-usados-uruguay/precios/ford-focus',
+      title: 'Ford Focus',
+      adverts: '24 avisos',
+      years: '2009 a 2020',
+    })
+    expect(plain(tile.from!)).toBe('US$ 5.490')
+    // Una foto del modelo escrita antes de que el job sumara estos datos.
+    expect(carModelTile(model({ fromUsd: null }), path => path)).toMatchObject({
+      from: null,
+      photo: null,
+      years: null,
+    })
   })
 
-  it('says on the row how many and from how much', () => {
-    const row = carModelLinkRow(model(), path => `/en${path}`)
-    expect(row.href).toBe('/en/autos-usados-uruguay/precios/ford-focus')
-    expect(plain(row.meta!)).toBe('24 avisos · desde US$ 5.490')
-    expect(carModelLinkRow(model({ fromUsd: null, listings: 10 }), path => path).meta).toBe(
-      '10 avisos'
-    )
+  it('names the year the way people search it', () => {
+    const row = { year: 2015, n: 1, fromUsd: null, photo: null }
+    expect(carYearTile('Swift', row, year => `/x?yearMin=${year}`)).toEqual({
+      key: '2015',
+      href: '/x?yearMin=2015',
+      title: 'Swift 2015',
+      photo: null,
+      from: null,
+      adverts: '1 aviso',
+      years: null,
+    })
   })
 })

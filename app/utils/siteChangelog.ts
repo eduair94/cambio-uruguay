@@ -46,6 +46,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-26',
+    kind: 'mejora',
+    title: 'Autos usados por marca, modelo y año, con foto',
+    body: 'Cada marca tiene su página con la foto de todos sus modelos, cuántos hay en venta y desde cuánto. Y en cada modelo elegís el año: cuántos avisos hay de cada uno, el más barato y la foto de uno de ellos.',
+    to: '/autos-usados-uruguay/precios',
+  },
+  {
+    date: '2026-12-26',
     kind: 'nuevo',
     title: 'Lo más visto de cada directorio',
     body: 'Autos, alquileres, viviendas, motos, celulares y los demás directorios tienen su ranking de lo que más se mira, con las marcas, los barrios y los precios que más interesan. Y cada ficha dice cuántas personas la vieron en la semana y en el mes.',
