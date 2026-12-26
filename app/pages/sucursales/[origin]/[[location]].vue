@@ -25,6 +25,7 @@
               <v-icon start size="small">mdi-map-marker</v-icon>
               {{ locationLabel || $t('todasLasUbicaciones') }}
             </v-chip>
+            <ShareButtons compact variant="tonal" color="link" />
           </v-card-title>
 
           <!-- Enlace a la página de MARCA de la casa (utils/casaBrandPage.ts), con el nombre de

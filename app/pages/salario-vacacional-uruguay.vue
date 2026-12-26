@@ -1,6 +1,7 @@
 <template>
   <VContainer class="vacacional-page py-8 py-md-12">
     <header class="mb-6 mb-md-8">
+      <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">SUELDO Y APORTES</VChip>
       <h1 class="cu-page-title mb-4">Salario vacacional en Uruguay: cuándo se cobra y cuánto es</h1>
       <p class="cu-lead mt-0 mb-6">

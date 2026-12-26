@@ -2,6 +2,7 @@
   <VContainer class="cuotas-page py-8 py-md-12">
     <!-- Verdict -->
     <header class="mb-6 mb-md-8">
+      <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">ANÁLISIS</VChip>
       <h1 class="cu-page-title mb-4">¿Conviene comprar en 24 cuotas e invertir el efectivo?</h1>
       <p class="cu-lead cu-ink-soft mb-6">

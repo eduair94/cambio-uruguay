@@ -2,6 +2,7 @@
   <div>
     <!-- Dev-hub header: open-source + integration entry points, site-chromed. -->
     <VContainer class="py-8">
+      <ShareButtons corner />
       <div class="d-flex align-center ga-2 mb-1">
         <VIcon color="primary" size="32">mdi-code-tags</VIcon>
         <h1 class="cu-page-title">{{ t('dev.title') }}</h1>

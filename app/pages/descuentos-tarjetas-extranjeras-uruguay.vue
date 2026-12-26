@@ -7,6 +7,7 @@
         icon="mdi-earth"
         title="Descuentos con tarjetas extranjeras en Uruguay"
       >
+        <template #share><ShareButtons corner /></template>
         Si venís de otro país, tu tarjeta te baja la cuenta acá por dos caminos distintos: el
         <strong>IVA cero de temporada</strong>, que el Estado le da a quien no reside en Uruguay, y
         los <strong>descuentos que algunos bancos</strong> les dan a sus clientes de otros países.

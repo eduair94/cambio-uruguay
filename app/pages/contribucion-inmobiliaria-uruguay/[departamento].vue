@@ -10,7 +10,7 @@ completa.
 -->
 <template>
   <VContainer v-if="dept" class="ci-dept py-6 cu-prose">
-    <VBreadcrumbs
+    <PageCrumbs
       class="px-0 pb-2"
       :items="[
         { title: 'Inicio', to: localePath('/') },

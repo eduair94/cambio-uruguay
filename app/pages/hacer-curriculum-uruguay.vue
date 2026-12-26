@@ -1,5 +1,5 @@
 <template>
-  <ContentPage :page="CV_PAGE" share>
+  <ContentPage :page="CV_PAGE">
     <PageSection id="armar" title="Armalo acá" free><CvBuilder /></PageSection>
 
     <PageSection

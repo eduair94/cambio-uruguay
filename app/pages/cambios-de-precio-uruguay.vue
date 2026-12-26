@@ -14,6 +14,7 @@ FORM: página de lectura; sin filtros ni estado que el visitante edite.
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="eyebrow">Precios · Uruguay</p>
       <h1 class="cu-page-title mb-2">Qué bajó y qué subió de precio en Uruguay</h1>
       <p class="text-body-1 text-medium-emphasis mb-2">

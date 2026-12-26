@@ -7,7 +7,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 -->
 <template>
   <VContainer class="py-6 py-md-10">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
         { title: DIRECTORIOS_HUB.label, to: localePath(DIRECTORIOS_HUB.path) },

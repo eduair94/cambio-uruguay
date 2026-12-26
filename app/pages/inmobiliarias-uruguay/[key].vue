@@ -5,6 +5,7 @@
       <span>{{ t('back') }}</span>
     </NuxtLink>
     <section v-if="error || !data" aria-live="polite">
+      <ShareButtons corner />
       <h1 class="cu-page-title">{{ t(failureCode === 404 ? 'notFound' : 'unavailable') }}</h1>
       <p>{{ t('notFoundHint') }}</p>
       <VBtn v-if="failureCode !== 404" :loading="pending" variant="outlined" @click="refresh()">{{

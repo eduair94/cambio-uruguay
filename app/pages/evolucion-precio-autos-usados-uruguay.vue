@@ -8,6 +8,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="cu-eyebrow">Autos usados · Uruguay</p>
       <h1 class="cu-page-title mb-2">Cuánto se mueve el precio de los autos usados en Uruguay</h1>
       <p class="text-body-1 text-medium-emphasis mb-2">

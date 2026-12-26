@@ -1,5 +1,5 @@
 <template>
-  <ContentPage :page="PROGRAMMES_PAGE" share>
+  <ContentPage :page="PROGRAMMES_PAGE">
     <PageSection
       id="programas"
       title="Cuál es para vos"

@@ -1,5 +1,5 @@
 <template>
-  <ContentPage :page="JOB_SEARCH_PAGE" share>
+  <ContentPage :page="JOB_SEARCH_PAGE">
     <template #after>
       <PageJumps :items="JUMPS" />
       <p class="job-hub__help">

@@ -1,6 +1,7 @@
 <template>
   <div>
     <VContainer class="py-8 empresas-page">
+      <ShareButtons corner />
       <div class="d-flex align-center ga-2 mb-2">
         <VIcon color="indigo" size="32">mdi-domain</VIcon>
         <h1 class="cu-page-title">Datos de cotizaciones para empresas</h1>

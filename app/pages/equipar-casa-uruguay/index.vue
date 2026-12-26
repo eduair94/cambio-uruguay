@@ -8,7 +8,7 @@ planner is client state only and never persists.
 -->
 <template>
   <VContainer class="equipar py-6 py-md-10">
-    <VBreadcrumbs :items="crumbs" class="px-0 pb-2" />
+    <PageCrumbs :items="crumbs" class="px-0 pb-2" />
     <header class="equipar-header">
       <p class="eyebrow">{{ c.eyebrow }}</p>
       <h1 class="cu-page-title">{{ c.title }}</h1>

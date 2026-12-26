@@ -7,7 +7,7 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
 -->
 <template>
   <VContainer class="sol-eq">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
         { title: DIRECTORIOS_HUB.label, to: localePath(DIRECTORIOS_HUB.path) },

@@ -11,6 +11,7 @@
 <template>
   <VContainer class="top-pages py-6 py-md-10">
     <header class="mb-6">
+      <ShareButtons corner />
       <p class="top-pages__eyebrow mb-2">Lo más visto · últimos 28 días</p>
       <h1 class="top-pages__title cu-page-title mb-3">
         Las páginas más visitadas de Cambio Uruguay

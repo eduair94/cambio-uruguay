@@ -14,6 +14,7 @@
 
     <header class="faq-hero mb-8">
       <div>
+        <ShareButtons corner />
         <p class="faq-kicker mb-2">Economía cotidiana · Uruguay</p>
         <h1 class="cu-page-title mb-4">Preguntas frecuentes sobre dinero en Uruguay</h1>
         <p class="faq-lede text-medium-emphasis mb-5">
@@ -67,7 +68,6 @@
           >; para contratos, garantías y rescisión, la
           <NuxtLink :to="localePath('/alquilar-en-uruguay')">guía de alquileres</NuxtLink>.
         </div>
-        <ShareButtons text="Preguntas frecuentes sobre dinero en Uruguay" />
       </div>
     </VAlert>
 

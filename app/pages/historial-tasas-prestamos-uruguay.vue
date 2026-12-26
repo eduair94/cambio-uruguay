@@ -1,5 +1,5 @@
 <template>
-  <ContentPage :page="RATE_HISTORY_PAGE" share>
+  <ContentPage :page="RATE_HISTORY_PAGE">
     <template v-if="stats.length" #after><StatRow :stats="stats" /></template>
 
     <LoadError v-if="!data" class="cu-gap-below" @retry="refresh()" />

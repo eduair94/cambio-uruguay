@@ -2,6 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero on-dark mb-8">
+      <ShareButtons corner />
       <p class="eyebrow">Ruta a Brasil · {{ freshness }}</p>
       <h1 class="cu-page-title mb-3">¿Llevo dólares a Brasil o compro reales acá?</h1>
       <p class="hero-lead text-body-1 mb-4">

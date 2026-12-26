@@ -14,6 +14,7 @@
 
     <header class="faq-hero mb-8">
       <div class="faq-hero__copy">
+        <ShareButtons corner />
         <p class="faq-kicker mb-2">Aduana · importaciones · Uruguay</p>
         <h1 class="cu-page-title mb-4">Preguntas frecuentes de aduana e importaciones</h1>
         <p class="faq-lede text-medium-emphasis mb-4">

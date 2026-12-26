@@ -1,6 +1,7 @@
 <template>
   <VContainer class="cu-prose py-6 py-md-10">
     <RentalsFamilyHeader :trail="crumbTrail" :title="data ? heading : failureTitle">
+      <template #share><ShareButtons corner /></template>
       <template v-if="data" #default>
         <p>{{ glueAmounts(intro) }}</p>
         <p v-if="dataDate" class="text-body-2 text-medium-emphasis">

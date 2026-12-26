@@ -2,7 +2,7 @@
      página, y no un filtro, porque «repuestos fiat» es lo que se escribe en el buscador. -->
 <template>
   <VContainer class="py-6 py-md-10">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
         { title: 'Repuestos de autos', to: localePath(CAR_PARTS_PATH) },

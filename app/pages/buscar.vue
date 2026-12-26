@@ -5,6 +5,7 @@
         align="start"
         :title="query ? $t('search.resultsFor', { q: query }) : $t('search.pageTitle')"
       >
+        <template #share><ShareButtons corner /></template>
         <template v-if="!query" #default>{{ $t('search.pageIntro') }}</template>
         <template #after>
           <!-- A real GET form: without JavaScript (and before hydration) it still lands here with

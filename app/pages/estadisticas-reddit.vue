@@ -24,6 +24,7 @@
               <span class="reddit-stats__pulse" aria-hidden="true" />
               {{ t('redditStats.eyebrow') }}
             </div>
+            <ShareButtons corner />
             <h1 class="cu-page-title text-white mb-2">
               {{ t('redditStats.title') }}
             </h1>

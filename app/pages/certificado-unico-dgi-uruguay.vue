@@ -1,6 +1,7 @@
 <template>
   <VContainer class="dgi-cert-page py-8 py-md-12">
     <header class="mb-6 mb-md-8">
+      <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">DGI</VChip>
       <h1 class="cu-page-title mb-4">
         Certificado Único de DGI: qué actos bloquea y a quién no se le emite

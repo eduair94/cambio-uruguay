@@ -5,7 +5,7 @@
 -->
 <template>
   <VContainer class="py-6 py-md-10 comparison">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: 'Autos usados', to: localePath(CARS_PATH) },
         { title: '¿Cuánto vale mi auto?', to: localePath(CAR_VALUATION_PATH) },

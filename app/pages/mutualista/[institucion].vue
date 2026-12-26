@@ -10,6 +10,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
 <template>
   <VContainer v-if="page" class="mutualista-page py-6 py-md-10" data-clarity-mask="True">
     <header class="page-intro mb-8">
+      <ShareButtons corner />
       <p class="kicker mb-2">Tarifario IAMC del MSP · vigente desde el {{ effectiveLabel }}</p>
       <h1 class="cu-page-title mb-3">{{ page.heading }}</h1>
       <p class="lead mb-4">

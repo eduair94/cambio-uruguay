@@ -1,6 +1,7 @@
 <template>
   <VContainer class="solidarity-page py-8 py-md-12">
     <header class="mb-6 mb-md-8">
+      <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">EGRESADOS</VChip>
       <h1 class="cu-page-title mb-4">
         Fondo de Solidaridad: cuánto se paga en 2026 y desde cuándo

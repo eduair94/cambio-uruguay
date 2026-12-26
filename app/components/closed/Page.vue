@@ -16,6 +16,7 @@
       class="px-0 pb-2"
     />
     <PageHead :title="page.title" align="start">
+      <template #share><ShareButtons corner /></template>
       {{ page.lead }}
       <template #after>
         <p v-if="pace" class="closed-page__pace mb-3" data-testid="closed-pace">

@@ -6,6 +6,7 @@
         icon="mdi-book-alphabet"
         title="Glosario financiero y cambiario de Uruguay"
       >
+        <template #share><ShareButtons corner /></template>
         Definiciones claras de los términos del dólar, el cambio de divisas, los impuestos y la
         economía uruguaya. Desde spread y cotización hasta IVA, IRPF, UI y BCU, en lenguaje simple y
         con ejemplos locales.

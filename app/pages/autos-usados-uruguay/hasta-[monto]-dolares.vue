@@ -1,6 +1,6 @@
 <template>
   <VContainer class="py-6 py-md-10">
-    <VBreadcrumbs :items="breadcrumbs" class="px-0 mb-2" />
+    <PageCrumbs :items="breadcrumbs" class="px-0 mb-2" />
 
     <template v-if="!data">
       <h1 class="cu-section-title mb-3">

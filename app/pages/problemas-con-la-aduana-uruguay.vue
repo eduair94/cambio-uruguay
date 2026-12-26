@@ -2,6 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="eyebrow">Compras en el exterior · Envíos y aduana</p>
       <h1 class="cu-page-title mb-2">Problemas con la aduana en Uruguay: qué hacer en cada caso</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">

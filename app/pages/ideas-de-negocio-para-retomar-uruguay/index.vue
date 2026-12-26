@@ -1,5 +1,5 @@
 <template>
-  <ContentPage :page="INCUBATED_IDEAS_PAGE" share>
+  <ContentPage :page="INCUBATED_IDEAS_PAGE">
     <template #lead>
       Leímos los proyectos que el centro de emprendimientos de la ORT tiene como suspendidos y los
       que renunciaron al apoyo que les había dado ANII. A cada idea le hicimos la misma pregunta:

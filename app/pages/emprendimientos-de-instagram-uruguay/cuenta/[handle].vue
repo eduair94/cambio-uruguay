@@ -9,7 +9,7 @@ fichas finas no suman. Se comparte y se navega; el directorio y los rubros son l
 -->
 <template>
   <VContainer class="emp-page py-6 py-md-10">
-    <VBreadcrumbs :items="crumbs" class="emp-crumbs px-0 pb-2" />
+    <PageCrumbs :items="crumbs" class="emp-crumbs px-0 pb-2" />
 
     <header class="emp-profile">
       <img

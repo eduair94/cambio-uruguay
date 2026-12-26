@@ -1,6 +1,7 @@
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="cu-eyebrow">Advertencias del Banco Central · Uruguay</p>
       <h1 class="cu-page-title mb-2">¿El BCU advirtió sobre esta empresa?</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">

@@ -1,7 +1,7 @@
 <template>
   <VContainer class="archive-page">
     <PageHead eyebrow="ARCHIVO" icon="mdi-archive-outline" :title="$t('newsletterArchive.title')">
-      {{ $t('newsletterArchive.subtitle') }}
+      <template #share><ShareButtons corner /></template>{{ $t('newsletterArchive.subtitle') }}
       <template #after><RssFeedLink id="newsletter" /></template>
     </PageHead>
 

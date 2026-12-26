@@ -15,6 +15,7 @@
     </div>
 
     <header class="mb-5">
+      <ShareButtons corner />
       <p class="eyebrow mb-1">
         <span class="bank-dot" :style="{ background: bank?.color }" />
         {{ bank?.name }} · descuentos vigentes

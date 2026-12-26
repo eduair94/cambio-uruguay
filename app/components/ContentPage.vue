@@ -14,8 +14,9 @@
     </script>
 
   It writes the head (title, description, canonical, social card, JSON-LD), the breadcrumb when the
-  page has a parent, the h1, and at the foot the questions, «Seguí por acá» and the sources. The page
-  writes its sections. `utils/contentPage.ts` says what goes in the object and checks it.
+  page has a parent, the h1 with the share button in its corner, and at the foot the questions,
+  «Seguí por acá» and the sources. The page writes its sections. `utils/contentPage.ts` says what goes
+  in the object and checks it.
 
   Any component goes in the body. Three slots replace a part of the frame when the page needs its
   own, and the head tags and the structured data stay written either way:
@@ -36,9 +37,7 @@
     <slot name="head">
       <PageHead align="start" :eyebrow="page.eyebrow" :icon="page.icon" :title="page.h1">
         <slot name="lead">{{ page.lead }}</slot>
-        <template v-if="share" #share>
-          <ShareButtons corner :url="canonicalUrl" />
-        </template>
+        <template #share><ShareButtons corner :url="canonicalUrl" /></template>
         <template v-if="$slots.after" #after><slot name="after" /></template>
       </PageHead>
     </slot>
@@ -68,14 +67,7 @@
 import type { ContentPageMeta } from '~/utils/contentPage'
 import { pageTrail } from '~/utils/pageSeo'
 
-const props = withDefaults(
-  defineProps<{
-    page: ContentPageMeta
-    /** The share button in the head's corner. */
-    share?: boolean
-  }>(),
-  { share: false }
-)
+const props = defineProps<{ page: ContentPageMeta }>()
 
 const localePath = useLocalePath()
 const { canonicalUrl } = usePageSeo(() => props.page)

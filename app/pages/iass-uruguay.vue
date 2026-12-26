@@ -1,6 +1,7 @@
 <template>
   <VContainer class="iass-page py-8 py-md-12">
     <header class="mb-6 mb-md-8">
+      <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">JUBILACIONES</VChip>
       <h1 class="cu-page-title mb-4">IASS: cuánto te descuentan de la jubilación</h1>
       <p class="lead mb-6">
