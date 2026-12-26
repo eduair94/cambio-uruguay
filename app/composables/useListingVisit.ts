@@ -43,7 +43,8 @@ function whenAttended(): Promise<void> {
       language: navigator.language,
       touchPoints: navigator.maxTouchPoints,
     })
-    if (waits) onFirstGesture(window, resolve)
+    // El toque que abrió la vista rápida ya fue un gesto, y pasó antes de que esto existiera.
+    if (waits && !navigator.userActivation?.hasBeenActive) onFirstGesture(window, resolve)
     else resolve()
   })
   return attended

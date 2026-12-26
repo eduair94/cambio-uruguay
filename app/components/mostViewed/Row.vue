@@ -1,9 +1,10 @@
 <!-- Un puesto de lo más visto: el número, el aviso y cuántas personas lo miraron, con una barra contra el primero. -->
 <template>
   <DirectoryListingRow
-    :title="price ? row.title : facts"
-    :price="price || row.title"
-    :meta="price ? facts : ''"
+    named
+    :title="row.title"
+    :price="rowPrice(row)"
+    :meta="row.facts.join(' · ')"
     :picture="row.image"
     :icon="icon"
     :to="row.path ? localePath(row.path) : undefined"
@@ -42,8 +43,6 @@ const props = withDefaults(
   { before: null }
 )
 const localePath = useLocalePath()
-const price = computed(() => rowPrice(props.row))
-const facts = computed(() => props.row.facts.join(' · '))
 const change = computed(() => changeLabel(props.visits, props.before))
 </script>
 
@@ -68,6 +67,7 @@ const change = computed(() => changeLabel(props.visits, props.before))
 }
 .mv-row__track {
   display: block;
+  max-width: 420px;
   height: 6px;
   margin-top: 4px;
   border-radius: 3px;

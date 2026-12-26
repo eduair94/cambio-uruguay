@@ -47,7 +47,7 @@
             :to="localePath(card.page.path)"
             variant="outlined"
             size="small"
-            append-icon="mdi-chevron-right"
+            append-icon="mdi-arrow-right"
           >
             Ver el ranking
           </VBtn>
@@ -110,5 +110,11 @@ usePageSeo(() => ({
 .mv-hub__name,
 .mv-hub__count {
   margin-bottom: var(--cu-space-2);
+}
+/* Son diecisiete rubros: en el teléfono, el primero de cada uno. */
+@media (max-width: 599.98px) {
+  .mv-hub__top > :not(:first-child) {
+    display: none;
+  }
 }
 </style>

@@ -41,6 +41,13 @@ function mountRow(props: Record<string, unknown>) {
 }
 
 describe('DirectoryListingRow', () => {
+  it('en un ranking va primero qué es', () => {
+    const main = mountRow({ price: 'US$ 9.000', meta: '2015', named: true })
+    expect(main.querySelector('.listing-row__text')!.textContent).toBe(
+      'Cortadora GammaUS$ 9.0002015'
+    )
+  })
+
   it('con ficha, enlaza a la ficha por el router', () => {
     const main = mountRow({ to: '/motos-usadas-uruguay/aviso/ml-1' })
     expect(main.hasAttribute('data-nuxt-link')).toBe(true)
