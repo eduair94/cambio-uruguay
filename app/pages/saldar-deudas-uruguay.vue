@@ -37,7 +37,11 @@
           target="_blank"
           rel="noopener"
           >consultadeuda.bcu.gub.uy</a
-        >) y pedí tu informe de Clearing, que te toca gratis cada 6 meses. Recién ahí decidí.
+        >) y pedí tu informe de Clearing, que te toca gratis cada 6 meses. Lo que no figura en
+        ninguno de los dos (patente, tributos, UTE, OSE, Antel) se mira acreedor por acreedor:
+        <NuxtLink :to="localePath('/guias/como-saber-si-tengo-deudas-uruguay')"
+          >cómo saber si tenés deudas</NuxtLink
+        >. Recién ahí decidí.
       </p>
     </VCard>
 

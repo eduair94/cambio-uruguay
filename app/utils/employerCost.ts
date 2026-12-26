@@ -38,13 +38,13 @@
 //     único.
 //   - El salario vacacional en el total: depende del líquido de esa persona y no de su nominal
 //     (`utils/salarioVacacional.ts`), así que se nombra como faltante y se enlaza su simulador.
-//   - Cualquier afirmación sobre el tope de cotización del lado PATRONAL. El tope que el sitio ya
-//     aplica ($ 288.836, `PAYROLL_UY.jubilatorioTope`) está verificado para el aporte PERSONAL; la
-//     página del BPS que lo publica no dice si alcanza al patronal, así que los ejemplos se quedan
-//     muy por debajo y la página lo advierte en vez de suponerlo.
+//   - La cuenta por encima del tope de cotización. El 26/12/2026 se leyó la norma: el jubilatorio
+//     patronal tiene tope (Ley 16.713 art. 14 lit. A y Ley 20.130 art. 28 lit. A; el valor lo da el
+//     BPS, `PAYROLL_UY.jubilatorioTope`) y el FONASA no (Decreto 2/008 art. 4). Del FRL y del fondo
+//     de garantía no se leyó nada, así que los ejemplos siguen por debajo.
 
 /** Fecha en que cada tasa de este módulo se contrastó con su fuente. */
-export const EMPLOYER_COST_VERIFIED_AT = '2026-11-22'
+export const EMPLOYER_COST_VERIFIED_AT = '2026-12-26'
 
 export interface EmployerCostSource {
   label: string
@@ -78,8 +78,21 @@ export const EMPLOYER_COST_SOURCES: readonly EmployerCostSource[] = Object.freez
     url: 'https://www.bps.gub.uy/15661/2019---comunicado-07---fondo-de-garantia-de-creditos-laborales.html',
   },
   {
-    label: 'Decreto 2/008, art. 4 — el aguinaldo queda fuera del aporte patronal a FONASA',
+    label:
+      'Decreto 2/008, art. 4 — el aguinaldo queda fuera del aporte patronal a FONASA, que no tiene tope',
     url: 'https://www.impo.com.uy/bases/decretos/2-2008/4',
+  },
+  {
+    label: 'Ley 16.713, art. 14 — el aporte jubilatorio patronal, con tope',
+    url: 'https://www.impo.com.uy/bases/leyes/16713-1995/14',
+  },
+  {
+    label: 'Ley 20.130, art. 28 — el mismo tope en el régimen mixto nuevo',
+    url: 'https://www.impo.com.uy/bases/leyes/20130-2023/28',
+  },
+  {
+    label: 'BPS — Valores vigentes: los topes y niveles de este año',
+    url: 'https://www.bps.gub.uy/5478/valores-actuales.html',
   },
   {
     label: 'Ley 16.074, art. 1 — el seguro de accidentes de trabajo es obligatorio',

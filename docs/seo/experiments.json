@@ -6033,6 +6033,19 @@
       "hypothesis": "Paginas nuevas pedidas por el dueno: que miran las personas en cada directorio, con marcas, barrios y precios comparados con lo que se ofrece. Nadie mas en Uruguay publica el interes por aviso, modelo o barrio; se espera poca busqueda directa («autos mas buscados uruguay», «barrios mas buscados») y visitas desde cada directorio y cada ficha. Exito a 28 dias: impresiones propias y que las seis esten indexadas (alquileres tambien tiene la suya, y no se declara: su ruta ya la mide paginas-de-busqueda-alquileres)."
     },
     {
+      "id": "como-saber-si-tengo-deudas-vuelve-a-la-pregunta",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/guias/como-saber-si-tengo-deudas-uruguay"
+      ],
+      "queries": [
+        "como saber si tengo deudas en uruguay",
+        "como saber si tengo deudas con mi cedula",
+        "consulta de deudas uruguay"
+      ],
+      "hypothesis": "Revierte la parte de titulos-de-guia-que-nombraban-el-tema-2 (25/11) que toca esta guia: el libro dictamino empeoro y es la unica de las tres que aparece ademas perdiendo clics y posicion. Aquel cambio saco del titulo y del H1 la pregunta que la gente escribe ('Como saber si tengo deudas en Uruguay') y puso los nombres de dos registros ('Deudas: Central de Riesgos y Clearing'), que son la respuesta y no la busqueda. Vuelve la pregunta, dentro de los 43 caracteres que deja la marca. La descripcion y el cuerpo no se tocan. La guia recibe ademas dos enlaces de contexto donde el lector los necesita: /saldar-deudas-uruguay, que manda a consultar los dos registros y no decia donde mirar lo que no figura en ellos, y /guias/me-compraron-la-deuda-uruguay, en la seccion de la deuda que desaparece del BCU. Las otras dos guias de la fila no se tocan: no hay medicion propia que diga que cayeron. Mismo patron que renunciar-vuelve-a-la-pregunta. Se mide por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
       "id": "autos-pagina-por-modelo-avisos-primero",
       "shippedOn": "2026-12-26",
       "routes": [

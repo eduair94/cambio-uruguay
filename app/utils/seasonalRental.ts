@@ -353,6 +353,6 @@ export const SEASONAL_FAQ: readonly SeasonalFaq[] = Object.freeze([
   }),
   Object.freeze({
     question: '¿Cuál es la multa por alquilar sin registro?',
-    answer: `El art. 11 del decreto remite a las sanciones de la Ley 19.253, cuyo art. 37 prevé advertencia, amonestación y una multa de hasta ${SEASONAL_MAX_FINE_TEXT}, que puede llegar al doble si hay reincidencia; la clausura y la prohibición de operar sólo las puede dictar un juez. El decreto pide aplicarlas con proporcionalidad, razonabilidad y gradualidad, y durante los ${SEASONAL_TRANSITION_DAYS} días de adecuación no se sanciona la falta de registro.`,
+    answer: `El art. 11 del decreto remite a las sanciones de la Ley 19.253, cuyo art. 37 prevé advertencia, amonestación y una multa de hasta ${SEASONAL_MAX_FINE_TEXT}, que puede llegar al doble si hay reincidencia; la clausura y la prohibición de operar las dicta un juez, salvo la clausura preventiva, que el Ministerio puede ordenar con cuenta al juez dentro de las 72 horas. El decreto pide aplicarlas con proporcionalidad, razonabilidad y gradualidad, y durante los ${SEASONAL_TRANSITION_DAYS} días de adecuación no se sanciona la falta de registro.`,
   }),
 ])

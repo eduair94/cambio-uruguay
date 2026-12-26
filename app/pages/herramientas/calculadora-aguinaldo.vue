@@ -183,7 +183,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { URUGUAY, computeAguinaldo } from '~/utils/calculators'
+import { URUGUAY, computeAguinaldo, nonNegative } from '~/utils/calculators'
 import { formatUYU } from '~/utils/format'
 import { computeAguinaldoLiquido } from '~/utils/payroll'
 
@@ -206,7 +206,7 @@ const conyugeACargo = ref(false)
 // El sueldo del mes decide la tasa de FONASA y la del IRPF del aguinaldo. Con el total del
 // semestre no lo sabemos: usamos el promedio, y la página lo dice.
 const sueldoMensual = computed(() =>
-  mode.value === 'total' ? (totalSemester.value || 0) / 6 : monthly.value || 0
+  nonNegative(mode.value === 'total' ? (totalSemester.value || 0) / 6 : monthly.value)
 )
 
 const liquido = computed(() =>

@@ -52,7 +52,8 @@ const textoDe = (slug: string) => {
  * Por guía: el título que se publica hoy, el que nombraba el tema y no contestaba, y las marcas
  * que la respuesta del título tiene que seguir teniendo en el cuerpo.
  *
- * SÓLO PUEDE CRECER. Sacar una fila de acá es devolverle a una guía el título que anunciaba en vez
+ * SÓLO PUEDE CRECER, salvo que el libro de cambios mida que el título nuevo empeoró. Sacar una
+ * fila de acá es devolverle a una guía el título que anunciaba en vez
  * de contestar, y además apaga el control que ata su respuesta al cuerpo.
  */
 const TITULOS = [
@@ -119,22 +120,8 @@ const TITULOS = [
   // se tocan: es la misma decisión que `titulos-de-las-guias-respuesta-primero-5` (9/10). Y
   // ninguna afirmación es nueva: las tres salen del cuerpo de su propia guía, que es la regla que
   // la nota de arriba dejó escrita.
-  {
-    slug: 'como-saber-si-tengo-deudas-uruguay',
-    // El título devolvía la consulta entera y la página contesta que la respuesta es una lista y
-    // no un lugar. Los dos registros que reúnen a muchos acreedores van al título —nombre propio
-    // adelante, que es la regla medida del sitio— y el «no hay un registro único» se queda en la
-    // descripción, donde ya estaba: repetirlo en los dos renglones gastaría el del título en algo
-    // que el SERP ya publica dos líneas más abajo.
-    titulo: 'Deudas: Central de Riesgos y Clearing',
-    nombrabaElTema: 'Cómo saber si tengo deudas en Uruguay',
-    respaldo: [
-      /Ningún organismo junta todas las deudas de una persona/i,
-      /Central de Riesgos del Banco Central/i,
-      /Clearing de Informes/i,
-    ],
-    fuente: 'https://subsitio.bcu.gub.uy/central-de-riesgos/',
-  },
+  // `como-saber-si-tengo-deudas-uruguay` salió el 2026-12-26: el libro midió «empeoró» y volvió a la
+  // pregunta (fila `como-saber-si-tengo-deudas-vuelve-a-la-pregunta`).
   {
     slug: 'como-pedir-un-aumento-de-sueldo-uruguay',
     // «Aumento de sueldo» se queda al frente: es la consulta de la guía. Lo que cambia es el
