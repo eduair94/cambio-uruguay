@@ -6020,6 +6020,19 @@
       "hypothesis": "Pagina nueva. El autocompletado uruguayo abre el timbre profesional en precio, valor por anio, certificado medico, declaracion jurada, BPS y donde comprar (por barrio y ciudad), y el sitio solo lo nombraba de paso en los certificados. Los resultados son la Caja, la DGI y una nota de prensa: la Caja reparte valores y puntos de venta en PDF separados. Se publican los valores de 2027 (vigentes desde el 1/1/2027), que timbre lleva cada papel y la lista de puntos de venta con buscador. Exito a 28 dias: impresiones propias en 'timbre profesional' con su precio y con 'donde comprar'."
     },
     {
+      "id": "como-saber-si-tengo-deudas-vuelve-a-la-pregunta",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/guias/como-saber-si-tengo-deudas-uruguay"
+      ],
+      "queries": [
+        "como saber si tengo deudas en uruguay",
+        "como saber si tengo deudas con mi cedula",
+        "consulta de deudas uruguay"
+      ],
+      "hypothesis": "Revierte la parte de titulos-de-guia-que-nombraban-el-tema-2 (25/11) que toca esta guia: el libro dictamino empeoro y es la unica de las tres que aparece ademas perdiendo clics y posicion. Aquel cambio saco del titulo y del H1 la pregunta que la gente escribe ('Como saber si tengo deudas en Uruguay') y puso los nombres de dos registros ('Deudas: Central de Riesgos y Clearing'), que son la respuesta y no la busqueda. Vuelve la pregunta, dentro de los 43 caracteres que deja la marca. La descripcion y el cuerpo no se tocan. La guia recibe ademas dos enlaces de contexto donde el lector los necesita: /saldar-deudas-uruguay, que manda a consultar los dos registros y no decia donde mirar lo que no figura en ellos, y /guias/me-compraron-la-deuda-uruguay, en la seccion de la deuda que desaparece del BCU. Las otras dos guias de la fila no se tocan: no hay medicion propia que diga que cayeron. Mismo patron que renunciar-vuelve-a-la-pregunta. Se mide por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
       "id": "autos-pagina-por-modelo-avisos-primero",
       "shippedOn": "2026-12-26",
       "routes": [

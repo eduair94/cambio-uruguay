@@ -401,7 +401,13 @@ export const deudasGuides: readonly Guide[] = [
       {
         heading: 'Por qué la deuda puede desaparecer del BCU y seguir en el Clearing',
         body: 'Es una de las sorpresas más comunes: consultás la Central de Riesgos del Banco Central y la deuda ya no está, o figura por un monto mínimo, pero el reclamo sigue. La explicación está en quién informa a cada base. A la Central de Riesgos le envían información mensualmente las instituciones de intermediación financiera, las empresas administradoras de crédito y las empresas de servicios financieros; un comprador de carteras que no sea una de ellas no reporta ahí. El Clearing, en cambio, es una base privada regulada por la Ley 18.331, que registra lo que le informa el acreedor. Para saber qué dice de vos tenés derecho de acceso: la ley lo hace gratuito a intervalos de seis meses y obliga a entregar la información dentro de los cinco días hábiles. Y cuando pagues, el acreedor tiene cinco días hábiles para comunicar la cancelación y la base, tres días hábiles para actualizarla; el registro queda, con la mención de que se pagó, hasta cinco años.',
-        links: [{ label: 'Cómo salir del Clearing', to: '/salir-del-clearing' }],
+        links: [
+          { label: 'Cómo salir del Clearing', to: '/salir-del-clearing' },
+          {
+            label: 'Cómo saber si tenés deudas y con quién',
+            to: '/guias/como-saber-si-tengo-deudas-uruguay',
+          },
+        ],
       },
     ],
     steps: [
