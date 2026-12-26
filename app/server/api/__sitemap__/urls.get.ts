@@ -14,6 +14,7 @@ import { bankPageSlugs, categoryPageSlugs } from '../../../utils/bankosPages'
 import { buildBrandPageIndex } from '../../../utils/bankosBrandPage'
 import { reduceBrands, type BrandsRawData } from '../../../utils/bankosBrands'
 import { getRawCatalog } from '../../utils/bankos'
+import { contentCatalog } from '../../utils/liveContent'
 import { loadIndexableBankosLocationIds } from '../../utils/bankosLocationIndex'
 import { BANKOS_HUB_PATH } from '../../../utils/bankosBrandDetail'
 import { convertSlugs } from '../../../utils/convert'
@@ -22,7 +23,6 @@ import { listFronteraSlugs } from '../../../utils/frontera'
 import { glossarySlugs } from '../../../utils/glossary'
 import { importCategoryIndexSlugs } from '../../../utils/importCategoryIndex'
 import { hubSlugs } from '../../../utils/guideHubs'
-import { guides } from '../../../utils/guides'
 import { listIndicatorSlugs } from '../../../utils/indicators'
 import { mutualistaPageSlugs } from '../../../utils/mutualistaPages'
 import { ciDepartamentoSlugs } from '../../../utils/propertyTaxDepartments'
@@ -228,8 +228,9 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   // Una guía consolidada (`Guide.consolidatedInto`) NO se publica: su canónica es otra URL, así que
   // mandarla al sitemap sería pedirle a Google que indexe una página que ella misma declara que no
   // es la buena. Sus enlaces entrantes se conservan, que es lo que mueve la señal a la que se queda.
-  guides
-    .filter(guide => !guide.consolidatedInto)
+  // Las publicadas, que pueden ser más nuevas que este build (`server/utils/liveContent.ts`).
+  contentCatalog()
+    .guides.filter(guide => !guide.consolidatedInto)
     .forEach(guide => addUrlsForAllLocales(`/guias/${guide.slug}`, 0.7, 'weekly', guide.updatedAt))
   importCategoryIndexSlugs().forEach(slug =>
     addUrlsForAllLocales(`/importar/${slug}`, 0.7, 'monthly')

@@ -49,8 +49,15 @@ describe('purga de la caché de borde en deploy.sh', () => {
     expect(line).toMatch(/\|\| true$/)
     expect(line).not.toMatch(/&\s*$/)
     // La función sola también devuelve 0 en sus salidas tempranas (sin .env, sin token).
-    const fn = source.slice(source.indexOf('purge_edge_cache() {'))
+    const start = source.indexOf('purge_edge_cache() {')
+    const fn = source.slice(start, source.indexOf('\n}\n', start))
     expect(fn).toMatch(/return 0/)
+  })
+
+  // La publicación de contenido sin build también purga, dentro de su rama (deployBuildFingerprint).
+  it('toda llamada va guardada', () => {
+    const calls = source.match(/^\s*purge_edge_cache(?! ?\().*$/gm) ?? []
+    expect(calls.map(call => call.trim())).toEqual(Array(2).fill('purge_edge_cache || true'))
   })
 
   it('no imprime el token', () => {

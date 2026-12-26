@@ -9,6 +9,10 @@ Una página de contenido son dos archivos:
   lo que rodea al texto (título, descripción, fuentes, preguntas, enlaces).
 - **La página**, `app/pages/<ruta>.vue`: `<ContentPage :page="TEMA_PAGE">` con sus secciones adentro.
 
+**¿Es sólo texto, tablas y pasos?** Entonces puede ser un dato y publicarse sin compilar: una guía en
+JSON (`/guias/<slug>`, sale entera sin build) o el cuerpo de la página en JSON (`<JsonPage>`). Ver
+`CONTENIDO_SIN_BUILD.md`. Lo que sigue es para la página con algo propio adentro.
+
 ## 1. Crearla
 
 ```bash

@@ -23,7 +23,8 @@
 #   bash scripts/deploy.sh --check <fingerprint>
 #       Sync the tree, then only decide. Prints `DEPLOY_DECISION=skip` when the live build already
 #       has that fingerprint and answers 200, `DEPLOY_DECISION=build` otherwise. Builds nothing,
-#       installs nothing.
+#       installs nothing. On `skip` it publishes the editorial content of the commit, which needs no
+#       build (docs/app/CONTENIDO_SIN_BUILD.md).
 #   bash scripts/deploy.sh --artifact <file.tgz> --fingerprint <fingerprint> --sha256 <sum>
 #       Publish an `.output` built elsewhere: the same validation, swap, reload and health checks as
 #       a build made here, with the unpacked tarball in place of `nuxt build`.
@@ -128,6 +129,68 @@ timed() {
     log "$label failed after $((SECONDS - started))s (exit $status)."
     return "$status"
   fi
+}
+
+# Purga la caché de borde: después del swap y después de publicar contenido.
+#
+# POR QUÉ HAY QUE PURGAR: desde que `routeRules` declara `s-maxage` por familia (guías, glosario,
+# comparativas e importar 24 h; casa/sucursales 1 h; histórico/cotización 10 min; páginas de
+# pregunta 6 h), Cloudflare guarda HTML hasta un día, y ese HTML nombra `_nuxt/<hash>.js` que
+# este deploy acaba de renombrar. Sin la purga, el borde reproduce solo el daño de
+# docs/app/LOADING_INCIDENT_2026-09-06.md: 45 scripts que 404 y una pestaña que gira.
+# `purge_everything` y no por prefijo porque la purga por prefijo es Enterprise; el costo es un
+# pico de origen para assets que estaban bien, y es barato.
+#
+# NO ABORTA EL DEPLOY: a esta altura el sitio ya está arriba; una purga fallida es caché viejo, no
+# un sitio caído. Por eso la llamada va con `|| true` (el script corre con `set -e`) y la función
+# devuelve 0 en todas sus salidas. El token sale del `.env` de la raíz (el mismo archivo que lee
+# scripts/oneoff/cf_traffic_report.ts con dotenv) y NUNCA se imprime: sólo se loguea el código HTTP.
+# `tests/unit/deployEdgePurge.test.ts` vigila las tres cosas.
+purge_edge_cache() {
+  local env_file="$REPO_DIR/.env" token zone code
+  if [ ! -r "$env_file" ]; then
+    log "Sin $env_file legible; se saltea la purga de borde."
+    return 0
+  fi
+  # Sólo estas dos claves y sólo dentro de esta función: no se exporta nada al resto del deploy.
+  # Se corta después del `=` (la primera aparición, como hace dotenv), se tolera un CR de Windows y
+  # se sacan comillas envolventes por si alguien las puso.
+  token="$(sed -n 's/^[[:space:]]*CLOUDFLARE_TOKEN[[:space:]]*=[[:space:]]*//p' "$env_file" | head -n1 | tr -d '\r')"
+  token="${token%\"}"; token="${token#\"}"; token="${token%\'}"; token="${token#\'}"
+  zone="$(sed -n 's/^[[:space:]]*CLOUDFLARE_ZONE_ID[[:space:]]*=[[:space:]]*//p' "$env_file" | head -n1 | tr -d '\r')"
+  zone="${zone%\"}"; zone="${zone#\"}"
+  # La zona de cambio-uruguay.com. NO es un secreto (identifica, no autoriza): es la misma que
+  # scripts/oneoff/cf_traffic_report.ts trae de respaldo, y el .env de producción no la declara.
+  zone="${zone:-fcd8289e0c93d7f889d8cd583929a4e5}"
+  if [ -z "$token" ]; then
+    log "Sin CLOUDFLARE_TOKEN en el .env; se saltea la purga de borde."
+    return 0
+  fi
+  # `-s -o /dev/null -w '%{http_code}'`: la respuesta no se imprime y el token viaja sólo en la
+  # cabecera. Una conexión que no llega devuelve "000", no vacío.
+  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST \
+    "https://api.cloudflare.com/client/v4/zones/$zone/purge_cache" \
+    -H "Authorization: Bearer $token" \
+    -H 'Content-Type: application/json' \
+    --data '{"purge_everything":true}' || true)"
+  if [ "$code" = "200" ]; then
+    log "Caché de borde purgada (purge_everything)."
+  else
+    log "La purga de borde devolvió HTTP ${code:-sin respuesta}; el deploy sigue igual."
+  fi
+  return 0
+}
+
+# El contenido editorial (guías y páginas de `contenido/`) se publica sin compilar: el script lo
+# valida, lo compara con lo que contesta la app y, si es otro, deja el catálogo en `.data/` y
+# espera a que todos los workers lo sirvan. docs/app/CONTENIDO_SIN_BUILD.md.
+CONTENT_RESULT=""
+publish_content() {
+  local output status=0
+  output="$(APP_PORT="$APP_PORT" node "$APP_DIR/scripts/publish-content.mjs" 2>&1 9>&-)" || status=$?
+  printf '%s\n' "$output"
+  CONTENT_RESULT="$(printf '%s\n' "$output" | sed -n 's/^CONTENT=//p' | tail -n1)"
+  return "$status"
 }
 
 # Espera a que la app conteste. Se exige mas de un 200 SEGUIDO porque el socket lo escucha el God
@@ -280,8 +343,9 @@ fi
 # 2026-11-23, 14 no tocaban `app/` y los 40 pagaron el build entero.
 #
 # Entra a la huella todo lo que el build lee: el árbol de `app/` en el commit (incluye este script,
-# nuxt.config, i18n y el lockfile), el estado de las deps, la versión de Node y `app/.env` (Nuxt lo
-# hornea al compilar y vive fuera de git; sólo su hash, nunca el contenido). Se guarda DENTRO de
+# nuxt.config, i18n y el lockfile) menos el contenido editorial, que se publica sin compilar
+# (scripts/build-tree.sh, scripts/content-paths.txt), el estado de las deps, la versión de Node y
+# `app/.env` (Nuxt lo hornea al compilar y vive fuera de git; sólo su hash, nunca el contenido). Se guarda DENTRO de
 # `.output` al publicar, así que viaja con el build que describe: un build fallido no la toca y un
 # `.output` borrado o reemplazado a mano no tiene huella y se recompila.
 #
@@ -297,7 +361,7 @@ build_fingerprint() {
   local tree node_version env_sum=none
   command -v sha256sum >/dev/null 2>&1 || return 0
   [ -n "$DEPS_HASH" ] || return 0
-  tree="$(git -C "$REPO_DIR" rev-parse --verify -q 'HEAD:app' 2>/dev/null)" || return 0
+  tree="$(bash "$REPO_DIR/app/scripts/build-tree.sh" "$REPO_DIR" 2>/dev/null)" || return 0
   [ -n "$tree" ] || return 0
   node_version="$(node --version 2>/dev/null)" || return 0
   if [ -f "$APP_DIR/.env" ]; then
@@ -327,8 +391,16 @@ elif [ -n "$FINGERPRINT" ] && [ "$FINGERPRINT" = "$LIVE_FINGERPRINT" ] &&
   [ -f "$APP_DIR/.output/server/index.mjs" ]; then
   log "app/ sin cambios respecto del build que está sirviendo (huella ${FINGERPRINT:0:12}); si contesta 200, no hay nada que compilar."
   if wait_healthy; then
-    # Ni purga de borde ni IndexNow: no cambió nada que servir. (Y no se escribe "Deploy complete":
-    # los tests de orden ubican la purga respecto de esa línea, la del final.)
+    # Lo único que puede haber cambiado es el contenido, y ese sale acá. Si no se puede publicar, el
+    # deploy termina en rojo con el sitio como estaba. Sin cambios no hay purga de borde ni IndexNow.
+    # (Y no se escribe "Deploy complete": los tests de orden ubican la purga respecto de esa línea.)
+    if ! publish_content; then
+      echo "[deploy] the content of this commit was not published; the site keeps serving the previous one." >&2
+      exit 1
+    fi
+    if [ "$CONTENT_RESULT" = "published" ]; then
+      purge_edge_cache || true
+    fi
     # El job de CI lee esta línea para no compilar.
     log "DEPLOY_DECISION=skip"
     log "Listo sin compilar: el build vivo ya corresponde a $(git -C "$REPO_DIR" rev-parse --short HEAD)."
@@ -524,59 +596,14 @@ if ! wait_healthy; then
 fi
 log "Still answering 200 with only pm2's own workers."
 
-# Purga la caché de borde después del swap.
-#
-# POR QUÉ ACÁ Y NO ANTES: recién en esta línea el sitio está confirmado sirviendo el build nuevo
-# con los workers de pm2 y sin huérfanos. Purgar antes repoblaría el borde desde un build que
-# todavía podía no quedar.
-#
-# POR QUÉ HAY QUE PURGAR: desde que `routeRules` declara `s-maxage` por familia (guías, glosario,
-# comparativas e importar 24 h; casa/sucursales 1 h; histórico/cotización 10 min; páginas de
-# pregunta 6 h), Cloudflare guarda HTML hasta un día, y ese HTML nombra `_nuxt/<hash>.js` que
-# este deploy acaba de renombrar. Sin la purga, el borde reproduce solo el daño de
-# docs/app/LOADING_INCIDENT_2026-09-06.md: 45 scripts que 404 y una pestaña que gira.
-# `purge_everything` y no por prefijo porque la purga por prefijo es Enterprise; el costo es un
-# pico de origen para assets que estaban bien, y es barato.
-#
-# NO ABORTA EL DEPLOY: a esta altura el sitio ya está arriba; una purga fallida es caché viejo, no
-# un sitio caído. Por eso la llamada va con `|| true` (el script corre con `set -e`) y la función
-# devuelve 0 en todas sus salidas. El token sale del `.env` de la raíz (el mismo archivo que lee
-# scripts/oneoff/cf_traffic_report.ts con dotenv) y NUNCA se imprime: sólo se loguea el código HTTP.
-# `tests/unit/deployEdgePurge.test.ts` vigila las tres cosas.
-purge_edge_cache() {
-  local env_file="$REPO_DIR/.env" token zone code
-  if [ ! -r "$env_file" ]; then
-    log "Sin $env_file legible; se saltea la purga de borde."
-    return 0
-  fi
-  # Sólo estas dos claves y sólo dentro de esta función: no se exporta nada al resto del deploy.
-  # Se corta después del `=` (la primera aparición, como hace dotenv), se tolera un CR de Windows y
-  # se sacan comillas envolventes por si alguien las puso.
-  token="$(sed -n 's/^[[:space:]]*CLOUDFLARE_TOKEN[[:space:]]*=[[:space:]]*//p' "$env_file" | head -n1 | tr -d '\r')"
-  token="${token%\"}"; token="${token#\"}"; token="${token%\'}"; token="${token#\'}"
-  zone="$(sed -n 's/^[[:space:]]*CLOUDFLARE_ZONE_ID[[:space:]]*=[[:space:]]*//p' "$env_file" | head -n1 | tr -d '\r')"
-  zone="${zone%\"}"; zone="${zone#\"}"
-  # La zona de cambio-uruguay.com. NO es un secreto (identifica, no autoriza): es la misma que
-  # scripts/oneoff/cf_traffic_report.ts trae de respaldo, y el .env de producción no la declara.
-  zone="${zone:-fcd8289e0c93d7f889d8cd583929a4e5}"
-  if [ -z "$token" ]; then
-    log "Sin CLOUDFLARE_TOKEN en el .env; se saltea la purga de borde."
-    return 0
-  fi
-  # `-s -o /dev/null -w '%{http_code}'`: la respuesta no se imprime y el token viaja sólo en la
-  # cabecera. Una conexión que no llega devuelve "000", no vacío.
-  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST \
-    "https://api.cloudflare.com/client/v4/zones/$zone/purge_cache" \
-    -H "Authorization: Bearer $token" \
-    -H 'Content-Type: application/json' \
-    --data '{"purge_everything":true}' || true)"
-  if [ "$code" = "200" ]; then
-    log "Caché de borde purgada (purge_everything)."
-  else
-    log "La purga de borde devolvió HTTP ${code:-sin respuesta}; el deploy sigue igual."
-  fi
-  return 0
-}
+# El build que se acaba de publicar ya trae el contenido de este commit. Si quedó un catálogo de
+# una publicación anterior, esto lo saca; no aborta el deploy, porque uno escrito sobre otro build
+# se ignora solo (server/utils/liveContent.ts).
+publish_content || log "El contenido no se pudo confirmar; el sitio sirve el del build."
+
+# Acá y no antes: recién en esta línea el sitio está confirmado sirviendo el build nuevo con los
+# workers de pm2 y sin huérfanos. Purgar antes repoblaría el borde desde un build que todavía
+# podía no quedar.
 purge_edge_cache || true
 
 # IndexNow (Bing/Yandex y los motores que comparten el protocolo; Google NO lo lee): avisa que las

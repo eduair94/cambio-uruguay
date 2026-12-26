@@ -42,6 +42,9 @@ function fixture() {
       'APP_PORT=3311',
       'log() { printf "%s\\n" "$*"; }',
       'wait_healthy() { [ "${HEALTHY:-1}" = 1 ]; }',
+      'CONTENT_RESULT=""',
+      'publish_content() { echo PUBLISH; CONTENT_RESULT="${CONTENT:-unchanged}"; [ "$CONTENT_RESULT" != failed ]; }',
+      'purge_edge_cache() { echo PURGE; }',
       'FORCE_BUILD="${FORCE_BUILD:-0}"',
       'DEPS_HASH="${DEPS_HASH-deadbeef}"',
       decisionBlock(),
@@ -51,14 +54,14 @@ function fixture() {
   return { appDir, runner }
 }
 
-function decide(runner: string, env: Record<string, string> = {}) {
+function decide(runner: string, env: Record<string, string> = {}, status = 0) {
   const result = spawnSync(bash, [shellPath(runner)], {
     cwd: repoRoot,
     env: { ...process.env, ...env },
     encoding: 'utf8',
     timeout: 20_000,
   })
-  expect(result.status, result.stderr).toBe(0)
+  expect(result.status, result.stderr).toBe(status)
   const built = /^BUILD fp=(.*)$/m.exec(result.stdout)
   return { skipped: !built, fingerprint: built?.[1] ?? '', stdout: result.stdout }
 }
@@ -131,6 +134,32 @@ describe('deploy.sh: no recompila lo que ya está sirviendo', () => {
 
     const sick = decide(runner, { DEPLOY_MODE: 'check', GIVEN_FINGERPRINT: live, HEALTHY: '0' })
     expect(sick.stdout).toContain('DEPLOY_DECISION=build')
+  }, 30_000)
+
+  // docs/app/CONTENIDO_SIN_BUILD.md: con el mismo build, un texto nuevo sale sin compilar.
+  it('sin nada que compilar publica el contenido, y purga el borde sólo si cambió', () => {
+    const { appDir, runner } = fixture()
+    const live = 'e'.repeat(64)
+    writeFileSync(join(appDir, '.output', '.build-fingerprint'), `${live}\n`)
+    writeFileSync(join(appDir, '.output', 'server', 'index.mjs'), '')
+    const check = { DEPLOY_MODE: 'check', GIVEN_FINGERPRINT: live }
+
+    const same = decide(runner, check)
+    expect(same.stdout).toContain('PUBLISH')
+    expect(same.stdout).not.toContain('PURGE')
+
+    const changed = decide(runner, { ...check, CONTENT: 'published' })
+    expect(changed.stdout).toMatch(/PUBLISH\nPURGE\n/)
+    expect(changed.stdout).toContain('DEPLOY_DECISION=skip')
+
+    // Un contenido que no se pudo publicar es un deploy en rojo, no uno que «no tenía nada».
+    const failed = decide(runner, { ...check, CONTENT: 'failed' }, 1)
+    expect(failed.stdout).not.toContain('PURGE')
+    expect(failed.stdout).not.toContain('DEPLOY_DECISION')
+
+    // Con otro código manda el build: el contenido viaja adentro.
+    const other = decide(runner, { ...check, GIVEN_FINGERPRINT: 'f'.repeat(64) })
+    expect(other.stdout).not.toContain('PUBLISH')
   }, 30_000)
 
   it('--artifact publica siempre lo que mandó CI, con la huella de CI', () => {

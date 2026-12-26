@@ -229,7 +229,7 @@ jobs:
         working-directory: ${{ env.APP_DIR }}
         run: |
           set -euo pipefail
-          tree="$(git rev-parse --verify -q 'HEAD:app')"
+          tree="$(bash scripts/build-tree.sh "$(git rev-parse --show-toplevel)")"
           deps="$(cat package.json package-lock.json | sha256sum | cut -d' ' -f1)"
           env_sum="$(sha256sum .env | cut -d' ' -f1)"
           fp="$(printf 'app-tree=%s deps=%s node=%s env=%s\n' "$tree" "$deps" "$(node --version)" "$env_sum" |

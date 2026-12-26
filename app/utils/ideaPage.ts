@@ -6,7 +6,7 @@
 // found the quote in it. When nobody published why a project stopped, the page says that and does not
 // guess: `stopReading` is where that rule lives.
 
-import { sourceHost } from './actualidad'
+import { sourceHost } from './contentBlocks'
 import { MAX_PAGE_DESCRIPTION, MAX_PAGE_TITLE, type ContentPageMeta } from './contentPage'
 import { formatIsoDay } from './format'
 import type { IdeaDossier, IdeaFact, IdeaRecordEntry } from './ideaDossier'

@@ -84,6 +84,13 @@
                     </tr>
                   </tbody>
                 </VTable>
+                <div v-if="section.blocks?.length" class="guide-blocks mt-4">
+                  <ContentBlock
+                    v-for="(block, bi) in section.blocks"
+                    :key="`block-${bi}`"
+                    :block="block"
+                  />
+                </div>
                 <!-- Contextual links: the tool/page this very section talks about, clickable where
                    the reader is reading about it (the body itself is plain text). -->
                 <div
@@ -269,7 +276,7 @@
 import { adDensityForPath } from '~/utils/ads'
 import { authorReference } from '~/utils/authorEntity'
 import { measurementContext, measurementPath } from '~/utils/engagementMeasurement'
-import { hubOfGuide } from '~/utils/guideHubs'
+import { getHub, hubOfGuide } from '~/utils/guideHubs'
 import { NO_MOST_READ, type GuideMostRead } from '~/utils/guideIndex'
 import { getGuide, guideCanonicalPath, isGuideConsolidated } from '~/utils/guides'
 import { guideInlineNext, guideNextSteps, guideSectionIds } from '~/utils/guideReading'
@@ -280,10 +287,17 @@ import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 // Reject unknown slugs at the route guard so they 404 (on SSR and client nav)
 // without partially rendering this component. Nuxt extracts this guard into
 // shared route metadata; load the catalogue only when this route is validated.
+// A guide newer than this build is in the server's catalogue (composables/useLiveContent.ts).
 definePageMeta({
   validate: async route => {
+    const slug = String(route.params.slug ?? '')
     const catalogue = await import('~/utils/guides')
-    return catalogue.guideSlugs().includes(String(route.params.slug ?? ''))
+    if (catalogue.guideSlugs().includes(slug)) return true
+    if (!/^[a-z0-9-]{1,120}$/.test(slug)) return false
+    return $fetch(`/api/content/guide/${slug}`).then(
+      () => true,
+      () => false
+    )
   },
 })
 
@@ -293,9 +307,21 @@ const localePath = useLocalePath()
 const route = useRoute()
 
 const slug = computed(() => String(route.params.slug ?? ''))
-const guide = computed(() => getGuide(slug.value))
+// The site's most-read guides, without this one (empty without a read order: the block hides), and
+// the published version of this guide when it is newer than the build.
+const [{ data: mostRead }, { live, withdrawn }] = await Promise.all([
+  useFetch<GuideMostRead>('/api/guides-most-read', {
+    query: { exclude: slug },
+    default: () => NO_MOST_READ,
+  }),
+  useLiveGuide(slug.value),
+])
+const current = computed(() => (live.value?.guide.slug === slug.value ? live.value : null))
+const guide = computed(() =>
+  withdrawn ? undefined : (current.value?.guide ?? getGuide(slug.value))
+)
 // The topic hub this guide belongs to, if any — the spoke → hub backlink.
-const hub = computed(() => hubOfGuide(slug.value))
+const hub = computed(() => (current.value ? getHub(current.value.theme) : hubOfGuide(slug.value)))
 /** The guide's plain text as drawn: "$ 270" and "33 %" never split between two lines. */
 const glue = (text: string) => glueAmounts(text).replace(/(\d) %/g, '$1\u00A0%')
 const adsOn = computed(() => adDensityForPath(route.path) !== 'none')
@@ -311,24 +337,19 @@ const nextSteps = computed(() =>
 const inlineNext = computed(() =>
   guide.value ? guideInlineNext(guide.value, nextSteps.value) : null
 )
-// The site's most-read guides, without this one. Empty without a read order: the block hides.
-const { data: mostRead } = await useFetch<GuideMostRead>('/api/guides-most-read', {
-  query: { exclude: slug },
-  default: () => NO_MOST_READ,
-})
 const contents = computed(() => {
-  const current = guide.value
-  if (!current) return []
-  const items = current.sections.map((section, index) => ({
+  const shown = guide.value
+  if (!shown) return []
+  const items = shown.sections.map((section, index) => ({
     id: sectionIds.value[index]!,
     label: section.heading,
     kind: 'section',
   }))
-  if (current.steps?.length)
+  if (shown.steps?.length)
     items.push({ id: 'paso-a-paso', label: readingT('guideReading.steps'), kind: 'steps' })
-  if (current.faqs?.length)
+  if (shown.faqs?.length)
     items.push({ id: 'preguntas-frecuentes', label: readingT('guideReading.faqs'), kind: 'faqs' })
-  if (current.sources?.length)
+  if (shown.sources?.length)
     items.push({ id: 'fuentes', label: readingT('guideReading.sources'), kind: 'sources' })
   items.push({ id: 'seguir-leyendo', label: readingT('guideReading.next'), kind: 'next_steps' })
   return items
@@ -359,8 +380,10 @@ const affiliateIds = computed(() => (guide.value?.affiliateIds ?? []).filter(id 
 // misma: `Guide.consolidatedInto` explica por qué el par no se arregla borrando una de las dos.
 // Todo lo que declara "dónde vive esto" —canonical, `og:url`, el `@id` del JSON-LD y el botón de
 // compartir— sale de acá, así que las señales no pueden decir dos cosas distintas.
-const canonicalUrl = computed(() => `https://cambio-uruguay.com${guideCanonicalPath(slug.value)}`)
-const consolidated = computed(() => isGuideConsolidated(slug.value))
+const canonicalUrl = computed(
+  () => `https://cambio-uruguay.com${guideCanonicalPath(slug.value, guide.value)}`
+)
+const consolidated = computed(() => isGuideConsolidated(slug.value, guide.value))
 
 const updatedDisplay = computed(() =>
   guide.value
@@ -498,6 +521,23 @@ useHead({
 
 .guide-prose {
   line-height: 1.8;
+}
+
+/* Lists, rules and notes after the prose of a section: the grid sets the air between them. */
+.guide-blocks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cu-space-4);
+}
+.guide-blocks > :deep(*) {
+  margin-block: 0;
+}
+.guide-blocks > :deep(:is(p, ul)) {
+  max-width: var(--cu-measure);
+  line-height: 1.7;
+}
+.guide-blocks > :deep(ul) {
+  padding-inline-start: 1.1rem;
 }
 
 /* FAQ question: multi-line titles were cramped (Vuetify's default title

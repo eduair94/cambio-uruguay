@@ -11,6 +11,9 @@
       :to="localePath(token.href)"
       >{{ token.text }}</NuxtLink
     >
+    <a v-else-if="token.type === 'link' && token.href.startsWith('tel:')" :href="token.href">{{
+      token.text
+    }}</a>
     <a
       v-else-if="token.type === 'link'"
       :href="token.href"

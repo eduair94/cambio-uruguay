@@ -1,0 +1,10 @@
+// The guides written as JSON, one file each. A new one is its file, its line here and its theme in
+// `contenido/temas.json`. docs/app/CONTENIDO_SIN_BUILD.md.
+//
+// A JSON file has no types: `tests/unit/contentCatalog.test.ts` reads every field of each one.
+import type { Guide } from '../../utils/guides'
+
+/** A JSON file as the guide it is written to be. */
+export const guideFile = (file: unknown): Guide => file as Guide
+
+export const jsonGuides: readonly Guide[] = []
