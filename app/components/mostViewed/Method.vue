@@ -13,6 +13,7 @@
       Contamos nuestras propias visitas desde el <b>{{ viewsDay(ownSince) }}</b
       >. Las de antes son de Google Analytics y son menos, porque ahí sólo está quien aceptó las
       cookies. Por eso un período se compara con el anterior sólo cuando contamos los dos nosotros.
+      Cuántos siguieron al sitio original también se cuenta desde ese día.
     </li>
     <li>
       No guardamos quién miró qué: sólo el total de cada día.
