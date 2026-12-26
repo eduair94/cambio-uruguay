@@ -6,7 +6,7 @@ import { safeSourcePermalink, safeSourcePicture } from "./sources/registry";
 import { risksOf, type CarRiskItem } from "./riskAnalyze";
 import { carSpecsOf } from "./specs";
 import type {
-  PublicCarCatalogMeta, PublicCarComparable, PublicCarDealerOffer, PublicCarListing, PublicCarNewPrice, PublicCarOpportunityItem, PublicCarPartsGrade, PublicCarSaleSpeed, PublicCarOpportunitySnapshot,
+  PublicCarCatalogMeta, PublicCarComparable, PublicCarDealerOffer, PublicCarListing, PublicCarNewPrice, PublicCarOpportunityItem, PublicCarPartsGrade, PublicCarReviewGrade, PublicCarSaleSpeed, PublicCarOpportunitySnapshot,
   PublicCarOwnership, PublicCarPhotoInspection, PublicCarRiskCategoryStat, PublicCarRiskItem, PublicCarRiskSnapshot, PublicCarRiskStats, PublicCarSourceCoverage,
 } from "./publicTypes";
 import type { CarListing } from "./types";
@@ -55,7 +55,7 @@ function photoInspectionOf(listing: CarListing): PublicCarPhotoInspection | null
 export function publicCarListing(
   listing: CarListing, opportunity: PublicCarListing["opportunity"], hasContact = false, ownership: PublicCarOwnership | null = null,
   dealerOffer: PublicCarDealerOffer | null = null, saleSpeed: PublicCarSaleSpeed | null = null,
-  parts: PublicCarPartsGrade | null = null, newPrice: PublicCarNewPrice | null = null,
+  parts: PublicCarPartsGrade | null = null, newPrice: PublicCarNewPrice | null = null, review: PublicCarReviewGrade | null = null,
 ): PublicCarListing | null {
   if (!safeSourcePermalink(listing.source, listing.permalink)) return null;
   return {
@@ -117,6 +117,7 @@ export function publicCarListing(
     parts,
     photoInspection: photoInspectionOf(listing),
     newPrice,
+    review,
   };
 }
 
@@ -136,6 +137,8 @@ export interface CatalogContext {
   saleSpeedOf?: (listing: CarListing) => PublicCarSaleSpeed | null;
   /** Repuestos de su modelo y año (./repuestosGrade.ts); sin ella el catálogo sale sin el dato. */
   partsOf?: (listing: CarListing) => PublicCarPartsGrade | null;
+  /** El puntaje de los dueños de su modelo (classes/carreviews); sin ella el catálogo sale sin el dato. */
+  reviewOf?: (listing: CarListing) => PublicCarReviewGrade | null;
   /** Cuánto sale 0 km un auto como éste (./newCars.ts); sin ella el catálogo sale sin la comparación. */
   newPriceOf?: (listing: CarListing) => PublicCarNewPrice | null;
   now: Date;
@@ -157,7 +160,7 @@ export function buildCarCatalog(listings: readonly CarListing[], analysis: CarAn
     .map(listing => publicCarListing(
       listing, badges.get(listing.key) ?? null, !!context.contactKeys?.has(listing.key), context.ownershipOf?.(listing) ?? null,
       context.dealerOfferOf?.(listing) ?? null, context.saleSpeedOf?.(listing) ?? null, context.partsOf?.(listing) ?? null,
-      context.newPriceOf?.(listing) ?? null,
+      context.newPriceOf?.(listing) ?? null, context.reviewOf?.(listing) ?? null,
     ))
     .filter((row): row is PublicCarListing => !!row)
     .sort((a, b) => a.key.localeCompare(b.key));

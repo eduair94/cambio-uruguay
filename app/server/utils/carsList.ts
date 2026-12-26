@@ -15,6 +15,7 @@ import {
   CAR_PARTS_EASES,
   CAR_PARTS_EASE_LABELS,
 } from '../../utils/carParts'
+import { CAR_REVIEW_BANDS, CAR_REVIEW_BAND_LABELS, carReviewBand } from '../../utils/carReviews'
 import { CAR_SIZES, CAR_SIZE_LABELS } from '../../utils/carSize'
 import { loadCarAdvisor, loadCarCatalogMeta, loadCarNewCatalogMeta, publicCarRow } from './cars'
 import { carsFacet, searchCars } from './carsSearch'
@@ -77,6 +78,7 @@ export async function carsListResponse(
       saleSpeeds,
       partsEases,
       partsCosts,
+      ratings,
       advisor,
     ] = await Promise.all([
       closed
@@ -91,6 +93,8 @@ export async function carsListResponse(
       facet({ sale: [] }, 'saleSpeed.tier', 'saleSpeed.tier', 3),
       facet({ rep: [] }, 'parts.ease', 'parts.ease', 3),
       facet({ repcosto: [] }, 'parts.cost', 'parts.cost', 3),
+      // Uno por puntaje (41 posibles); abajo se suman por tramo.
+      facet({ puntaje: [] }, 'review.score', 'review.score', 41),
       // Opcional y con caché propia: sin él la lista sale igual.
       !closed && query.fuel.includes('hibrido') ? loadCarAdvisor().catch(() => null) : null,
     ])
@@ -144,6 +148,12 @@ export async function carsListResponse(
         partsCosts: CAR_PARTS_COSTS.flatMap(cost => {
           const found = partsCosts.find(item => item.slug === cost)
           return found ? [{ ...found, name: CAR_PARTS_COST_LABELS[cost] }] : []
+        }),
+        ratings: CAR_REVIEW_BANDS.flatMap(band => {
+          const count = ratings
+            .filter(item => carReviewBand(Number(item.slug)) === band)
+            .reduce((total, item) => total + item.count, 0)
+          return count ? [{ slug: band, name: CAR_REVIEW_BAND_LABELS[band], count }] : []
         }),
       },
       newCars: newMeta && { listings: newMeta.listings, lastReadAt: newMeta.lastReadAt },
