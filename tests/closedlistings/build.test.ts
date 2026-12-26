@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CLOSED_ESTADO, CLOSED_RUBROS as APP_RUBROS, CLOSED_STATES as APP_STATES, CLOSED_WINDOW_DAYS as APP_DAYS } from "../../app/utils/closedListings";
 import { CLOSED_WINDOW_DAYS, closedListing, countClosed, facebookClosed, rentalClosed, saleClosed, saleTwinKey, vehicleClosed, type ClosedInput, type ClosedItem } from "../../classes/closedlistings/build";
-import { checkOf, checkQueue, infocasasNumber, infocasasVerdict, type ClosedCheck } from "../../classes/closedlistings/confirm";
+import { checkOf, checkQueue, infocasasNumber, infocasasVerdict, takeTurns, type ClosedCheck } from "../../classes/closedlistings/confirm";
 import { closedChanges, looksThin } from "../../classes/closedlistings/store";
 import { CLOSED_RUBROS, CLOSED_STATES, type ClosedListing } from "../../classes/closedlistings/types";
 
@@ -14,14 +14,18 @@ const item = (over: Partial<ClosedItem> = {}): ClosedItem => ({ id: "1", state: 
 
 describe("closedListing", () => {
   it("publishes what the advert asked, its place and that its portal says it sold", () => {
-    expect(closedListing(input())).toMatchObject({ price: 55_000, currency: "UYU", place: "Maldonado", certain: 1, words: "pc gamer gama media maldonado" });
+    expect(closedListing(input())).toMatchObject({ price: 55_000, currency: "UYU", place: "Maldonado", certain: 2, words: "pc gamer gama media maldonado" });
   });
   it("an advert Facebook took down keeps no photo and no link, and is not called sold", () => {
     expect(closedListing(input({ state: "removed" }))).toMatchObject({ image: null, url: null, certain: 0 });
   });
   it("drops a price nobody asks in that currency instead of publishing it wrong", () => {
     expect(closedListing(input({ price: 950 }))).toMatchObject({ price: null, currency: null });
+    expect(closedListing(input({ price: 11_111 }))).toMatchObject({ price: null, currency: null });
     expect(closedListing(input({ price: 950, currency: "USD" }))).toMatchObject({ price: 950, currency: "USD" });
+  });
+  it("sold comes before reserved, and both before what just left", () => {
+    expect((["sold", "reserved", "paused", "removed", "unlisted"] as const).map(state => closedListing(input({ state }))!.certain)).toEqual([2, 1, 1, 0, 0]);
   });
   it("never keeps a picture address that expires", () => {
     expect(closedListing(input({ image: "https://scontent.fbcdn.net/a.jpg" }))!.image).toBeNull();
@@ -86,8 +90,8 @@ describe("asking InfoCasas whether an advert is down", () => {
     const now = new Date("2026-12-25T12:00:00.000Z");
     const seen = [{ id: "infocasas:1", lastSeen: "2026-12-01" }, { id: "infocasas:2", lastSeen: "2026-11-01" }];
     const unclear = (at: string) => new Map([["infocasas:1", { id: "infocasas:1", answer: "unclear" as const, at }]]);
-    expect(checkQueue(seen, unclear("2026-12-25T11:00:00.000Z"), now, 10)).toEqual(["infocasas:2"]);
-    expect(checkQueue(seen, unclear("2026-12-17T11:00:00.000Z"), now, 10)).toEqual(["infocasas:2", "infocasas:1"]);
+    expect(checkQueue(seen, unclear("2026-12-25T11:00:00.000Z"), now)).toEqual(["infocasas:2"]);
+    expect(checkQueue(seen, unclear("2026-12-17T11:00:00.000Z"), now)).toEqual(["infocasas:2", "infocasas:1"]);
   });
   it("asks the never asked first, and again only about the ones that were not down a week ago", () => {
     const now = new Date("2026-12-25T12:00:00.000Z");
@@ -100,9 +104,12 @@ describe("asking InfoCasas whether an advert is down", () => {
     ]);
     // 4 was down on the 2nd and published again until the 5th: that answer is no longer about it.
     const seen = ["1", "2", "3", "4", "5"].map(id => ({ id: `infocasas:${id}`, lastSeen: id === "5" ? "2026-11-20" : "2026-12-05" })).map(row => (row.id === "infocasas:1" ? { ...row, lastSeen: "2026-12-01" } : row));
-    expect(checkQueue(seen, checks, now, 10)).toEqual(["infocasas:4", "infocasas:5", "infocasas:2"]);
-    expect(checkQueue(seen, checks, now, 1)).toEqual(["infocasas:4"]);
+    expect(checkQueue(seen, checks, now)).toEqual(["infocasas:4", "infocasas:5", "infocasas:2"]);
     expect(checkOf(checks, "infocasas:4", "2026-12-05")).toBeUndefined();
+  });
+  it("homes and rentals take turns, and the longer queue keeps its order", () => {
+    expect(takeTurns(["a", "b", "c"], ["1"])).toEqual(["a", "1", "b", "c"]);
+    expect(takeTurns([], ["1", "2"])).toEqual(["1", "2"]);
   });
   it("reads the number of a rental and of a sale", () => {
     expect([infocasasNumber("infocasas:194375371"), infocasasNumber("sale:infocasas:194343582"), infocasasNumber("casasweb:148006")]).toEqual(["194375371", "194343582", null]);

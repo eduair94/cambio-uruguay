@@ -23,8 +23,8 @@ vendió / publicaciones pausadas», para todos los directorios.
 | `unlisted` | Su portal lo dio de baja (ver abajo cómo se sabe) | «Ya no está publicado» |
 
 **Un aviso que se fue no es una venta.** Mercado Libre vence los avisos a los 30 días y cualquiera
-puede borrar el suyo, así que `removed` y `unlisted` nunca dicen «vendido» y van después de los otros
-en el orden por defecto (`certain`). El precio va siempre con «Pedía»: por cuánto se cerró no lo
+puede borrar el suyo, así que `removed` y `unlisted` nunca dicen «vendido». En el orden por defecto (`certain`) van
+primero los vendidos, después los reservados y pausados, y al final ésos. El precio va siempre con «Pedía»: por cuánto se cerró no lo
 publica nadie.
 
 La fecha de `sold`, `reserved`, `paused` y `removed` es el día que lo vimos así; la de `unlisted`, el
@@ -66,7 +66,8 @@ con la suya. Sólo la primera prueba una baja: algunos borrados (2 de 24) rediri
 nombrarlo, y eso y un 404 quedan «sin aclarar» y no se publican. `classes/closedlistings/confirm.ts`
 pregunta por hasta 240 por corrida, con un segundo entre uno y otro (unos 9 minutos), guarda cada
 respuesta en la privada `closedlistingchecks` al recibirla y vuelve a preguntar a la semana por los que
-no estaban dados de baja. Cinco negativas seguidas (403, 429, 5xx o sin conexión) cortan la corrida. La cola inicial (13.800
+no estaban dados de baja. Viviendas y alquileres se turnan en la
+cola. Cinco negativas seguidas (403, 429, 5xx o sin conexión) cortan la corrida. La cola inicial (13.800
 avisos) se vacía en unos dos días y medio; mientras tanto las viviendas y los alquileres aparecen de a
 poco.
 
@@ -74,7 +75,7 @@ Para sumar un portal hay que medirlo primero: una muestra de los que dejamos de 
 vivos como control.
 
 Un precio que en esa moneda no pide nadie se deja vacío (`PESO_FLOOR`): Facebook rotula todo en pesos
-y «950» por una PC son dólares. Un aviso `removed` no lleva foto ni enlace: quien lo borró borró
+y «950» por una PC son dólares. Tampoco se publica uno de relleno («$ 11.111», `isPlaceholderPrice`). Un aviso `removed` no lleva foto ni enlace: quien lo borró borró
 también eso. Sólo se guardan fotos que no vencen.
 
 ## Guardas
