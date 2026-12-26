@@ -1,46 +1,22 @@
-// Asks InfoCasas whether an advert our readings stopped seeing is really down.
+// Asks each portal whether an advert our readings stopped seeing is really down.
 //
-// Its harvest is a bounded sample: "unseen for 21 days" is not "withdrawn". Measured on 2026-12-25, 12
-// of 24 homes for sale we had not seen since then were still published. The portal does answer about
-// one advert, and cheaply: a deleted one redirects to its search page with `?addeletedid=<id>`, and that
-// is the only answer taken as proof.
+// A harvest is a bounded sample: "unseen for 21 days" is not "withdrawn". Measured on 2026-12-25, 12
+// of 24 InfoCasas homes for sale we had not seen since then were still published. What counts as an
+// answer is each portal's own (./portals.ts).
 import { appConnection } from "../appdb";
+import { CLOSED_PORTALS, portalAnswer, type ClosedAnswer, type ClosedPortal } from "./portals";
 
 export const CLOSED_CHECKS_COLLECTION = "closedlistingchecks";
 /** An advert that was not down is asked about again after this many days. */
 export const RECHECK_DAYS = 7;
 const KEEP_DAYS = 90;
 const DAY = 86_400_000;
-const USER_AGENT = "CambioUruguayBot/1.0 (+https://cambio-uruguay.com; closed adverts; contact via site)";
-
-/** `unclear`: it answered, but not about the advert. Some deleted ones redirect to a bare list. */
-export type ClosedAnswer = "down" | "up" | "unclear";
 
 export interface ClosedCheck {
-  /** `infocasas:<number>`: the portal numbers rentals and sales in one series. */
+  /** `checkId` of the advert: the portal and its number there. */
   id: string;
   answer: ClosedAnswer;
   at: string;
-}
-
-export const infocasasNumber = (id: string): string | null => /(?:^|:)infocasas:(\d{4,12})$/.exec(id)?.[1] ?? null;
-
-/**
- * PURE. What the portal says of advert `number`; `null` when it refused to answer (blocked or failing).
- * A 404 is unclear: it is also what every advert would say the day the portal drops this address.
- */
-export function infocasasVerdict(number: string, status: number, location: string | null): ClosedAnswer | null {
-  if (status === 401 || status === 403 || status === 429 || status >= 500) return null;
-  if (status < 300 || status >= 400 || !location) return "unclear";
-  let target: URL;
-  try {
-    target = new URL(location, "https://www.infocasas.com.uy");
-  } catch {
-    return "unclear";
-  }
-  if (!/(^|\.)infocasas\.com\.uy$/.test(target.hostname)) return "unclear";
-  if (target.searchParams.get("addeletedid") === number) return "down";
-  return target.pathname.split("/").includes(number) ? "up" : "unclear";
 }
 
 /** PURE. The answer that counts for an advert: one from before we last saw it published says nothing. */
@@ -73,14 +49,12 @@ export async function readChecks(): Promise<Map<string, ClosedCheck>> {
   return new Map(rows.map(row => [row.id, row as ClosedCheck]));
 }
 
-async function ask(id: string): Promise<ClosedAnswer | null> {
-  const number = infocasasNumber(id);
-  if (!number) return "unclear";
+async function ask(portal: ClosedPortal, number: string): Promise<ClosedAnswer | null> {
   try {
-    // Any slug works: the number decides, and a live advert redirects to its own address.
-    const response = await fetch(`https://www.infocasas.com.uy/aviso/${number}`, { redirect: "manual", headers: { "user-agent": USER_AGENT }, signal: AbortSignal.timeout(20_000) });
-    await response.body?.cancel();
-    return infocasasVerdict(number, response.status, response.headers.get("location"));
+    const response = await fetch(portal.url(number), { redirect: "manual", headers: portal.headers, signal: AbortSignal.timeout(20_000) });
+    const body = response.status === 200 ? await response.text() : "";
+    if (response.status !== 200) await response.body?.cancel();
+    return portalAnswer(portal, number, { status: response.status, location: response.headers.get("location"), body });
   } catch {
     return null;
   }
@@ -92,25 +66,34 @@ export interface CheckResult {
   up: number;
   unclear: number;
   refused: number;
-  /** Five refusals in a row: the portal is blocking us or down. */
+  /** Five refusals in a row (the portal is blocking us or down), or no live advert answered "up". */
   stopped: boolean;
 }
 
-/** One question a second, each answer stored as it arrives and added to `checks`. */
-export async function confirmClosed(ids: readonly string[], checks: Map<string, ClosedCheck>): Promise<CheckResult> {
+const pause = (portal: ClosedPortal) => new Promise(resolve => setTimeout(resolve, portal.gapMs));
+
+/** Whether one of a few adverts seen today still answers "up": if none does, "down" means nothing. */
+async function answersAsUsual(portal: ClosedPortal, live: readonly string[]): Promise<boolean> {
+  for (const id of live) {
+    const up = (await ask(portal, portal.number(id)!)) === "up";
+    await pause(portal);
+    if (up) return true;
+  }
+  return false;
+}
+
+async function askPortal(portal: ClosedPortal, ids: readonly string[], checks: Map<string, ClosedCheck>, live: readonly string[]): Promise<CheckResult> {
   const result: CheckResult = { asked: 0, down: 0, up: 0, unclear: 0, refused: 0, stopped: false };
-  if (ids.length) await collection().createIndex({ id: 1 }, { unique: true });
+  if (!ids.length) return result;
+  if (portal.needsControl && !(await answersAsUsual(portal, live))) return { ...result, stopped: true };
   let refusals = 0;
   for (const id of ids) {
-    const answer = await ask(id);
+    const answer = await ask(portal, portal.number(id)!);
     result.asked += 1;
     if (answer === null) {
       result.refused += 1;
       refusals += 1;
-      if (refusals >= 5) {
-        result.stopped = true;
-        break;
-      }
+      if (refusals >= 5) return { ...result, stopped: true };
     } else {
       refusals = 0;
       result[answer] += 1;
@@ -118,9 +101,20 @@ export async function confirmClosed(ids: readonly string[], checks: Map<string, 
       await collection().updateOne({ id }, { $set: check }, { upsert: true });
       checks.set(id, check);
     }
-    await new Promise(resolve => setTimeout(resolve, 1_000));
+    await pause(portal);
   }
   return result;
+}
+
+/**
+ * Every portal at the same time, each up to its own `max`, one question after another; each answer is
+ * stored as it arrives and added to `checks`. `queue` holds `checkId`s and `live` adverts seen today.
+ */
+export async function confirmClosed(queue: readonly string[], checks: Map<string, ClosedCheck>, live: readonly string[]): Promise<Record<string, CheckResult>> {
+  if (queue.length) await collection().createIndex({ id: 1 }, { unique: true });
+  const of = (portal: ClosedPortal, ids: readonly string[]) => ids.filter(id => portal.number(id));
+  const results = await Promise.all(CLOSED_PORTALS.map(portal => askPortal(portal, of(portal, queue).slice(0, portal.max), checks, of(portal, live).slice(0, 3))));
+  return Object.fromEntries(CLOSED_PORTALS.map((portal, index) => [portal.key, results[index]!]));
 }
 
 export const pruneChecks = (now: Date) => collection().deleteMany({ at: { $lt: new Date(now.getTime() - KEEP_DAYS * DAY).toISOString() } });

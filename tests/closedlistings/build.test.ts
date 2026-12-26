@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CLOSED_ESTADO, CLOSED_RUBROS as APP_RUBROS, CLOSED_STATES as APP_STATES, CLOSED_WINDOW_DAYS as APP_DAYS } from "../../app/utils/closedListings";
 import { CLOSED_WINDOW_DAYS, closedListing, countClosed, facebookClosed, rentalClosed, saleClosed, saleTwinKey, vehicleClosed, type ClosedInput, type ClosedItem } from "../../classes/closedlistings/build";
-import { checkOf, checkQueue, infocasasNumber, infocasasVerdict, takeTurns, type ClosedCheck } from "../../classes/closedlistings/confirm";
+import { checkOf, checkQueue, takeTurns, type ClosedCheck } from "../../classes/closedlistings/confirm";
+import { casaswebVerdict, checkId, CLOSED_PORTALS, gallitoVerdict, infocasasVerdict, portalAnswer } from "../../classes/closedlistings/portals";
 import { closedChanges, looksThin } from "../../classes/closedlistings/store";
 import { CLOSED_RUBROS, CLOSED_STATES, type ClosedListing } from "../../classes/closedlistings/types";
 
@@ -74,17 +75,37 @@ describe("which adverts count", () => {
   });
 });
 
-describe("asking InfoCasas whether an advert is down", () => {
-  it("only its own answer about that number counts", () => {
-    expect(infocasasVerdict("194189698", 301, "/alquiler/apartamentos?addeletedid=194189698")).toBe("down");
-    expect(infocasasVerdict("194343582", 301, "/casa-de-3-dormitorios/194343582")).toBe("up");
+describe("asking a portal whether an advert is down", () => {
+  const reply = (status: number, location: string | null = null, body = "") => ({ status, location, body });
+  it("InfoCasas: only its own answer about that number counts", () => {
+    expect(infocasasVerdict("194189698", reply(301, "/alquiler/apartamentos?addeletedid=194189698"))).toBe("down");
+    expect(infocasasVerdict("194343582", reply(301, "/casa-de-3-dormitorios/194343582"))).toBe("up");
     // Some deleted adverts redirect to a bare list; a 404 would be every advert's if the address went away.
     for (const [status, location] of [[404, null], [410, null], [200, null], [301, "/"], [301, "/venta/apartamentos/montevideo/la-blanqueada"], [301, "/alquiler/apartamentos?addeletedid=1"], [301, "https://www.fincaraiz.com.co/x/194343582"]] as const) {
-      expect(infocasasVerdict("194343582", status, location)).toBe("unclear");
+      expect(infocasasVerdict("194343582", reply(status, location))).toBe("unclear");
     }
   });
+  it("Casasweb: a deleted advert answers 404 or the listing of its zone, a live one its own page", () => {
+    const page = (title: string) => reply(200, null, `<html><head><title>${title}</title></head></html>`);
+    expect(casaswebVerdict("CW260295", reply(404))).toBe("down");
+    expect(casaswebVerdict("CW258084", reply(301, "https://casasweb.com/alquiler/casas/montevideo/carrasco"))).toBe("down");
+    expect(casaswebVerdict("CW257540", page("Solaris Parque - CW257540 | Casasweb"))).toBe("up");
+    expect(casaswebVerdict("CW257540", reply(301, "/VENTA_X_CW257540"))).toBe("up");
+    for (const other of [page("Casas en alquiler en Canelones | Casasweb"), page("Just a moment..."), reply(301, "/"), reply(302, "/login"), reply(301, "https://otro.com/alquiler/casas")]) {
+      expect(casaswebVerdict("CW257540", other)).toBe("unclear");
+    }
+  });
+  it("Gallito: it says the advert was taken down, and a live one redirects to its own address", () => {
+    const id = "6ac77f61f125506fbb7b5169";
+    const gone = '<h1 class="text-2xl">Este aviso ya no está disponible</h1><p class="mt-1">Lo dieron de baja. Mira estos avisos parecidos en Centro.</p>';
+    expect(gallitoVerdict(id, reply(410))).toBe("down");
+    expect(gallitoVerdict(id, reply(200, null, gone))).toBe("down");
+    expect(gallitoVerdict(id, reply(301, "https://www.gallito.com.uy/alquiler-apartamento-centro-montevideo-2-dormitorios-inmuebles-30126755"))).toBe("up");
+    // It answers 404 to an id that never existed.
+    for (const other of [reply(404), reply(200, null, "<title>Gallito Luis IA</title>"), reply(301, "/"), reply(301, `https://www.gallito.com.uy/property/${id}`)]) expect(gallitoVerdict(id, other)).toBe("unclear");
+  });
   it("a refusal is not an answer: nothing is stored about the advert", () => {
-    for (const status of [401, 403, 429, 500, 503]) expect(infocasasVerdict("194343582", status, null)).toBeNull();
+    for (const portal of CLOSED_PORTALS) for (const status of [401, 403, 429, 500, 503]) expect(portalAnswer(portal, "1", reply(status))).toBeNull();
   });
   it("an unclear answer waits its week, so it cannot hold the queue", () => {
     const now = new Date("2026-12-25T12:00:00.000Z");
@@ -111,8 +132,11 @@ describe("asking InfoCasas whether an advert is down", () => {
     expect(takeTurns(["a", "b", "c"], ["1"])).toEqual(["a", "1", "b", "c"]);
     expect(takeTurns([], ["1", "2"])).toEqual(["1", "2"]);
   });
-  it("reads the number of a rental and of a sale", () => {
-    expect([infocasasNumber("infocasas:194375371"), infocasasNumber("sale:infocasas:194343582"), infocasasNumber("casasweb:148006")]).toEqual(["194375371", "194343582", null]);
+  it("a rental and a sale of one portal share the number, and the other portals are never asked", () => {
+    expect(["infocasas:194375371", "sale:infocasas:194343582", "sale:casasweb:257540", "casasweb:CW257540", "casasweb:TKA13164754", "elpais:6ac77f61f125506fbb7b5169"].map(checkId)).toEqual([
+      "infocasas:194375371", "infocasas:194343582", "casasweb:CW257540", "casasweb:CW257540", "casasweb:TKA13164754", "elpais:6ac77f61f125506fbb7b5169",
+    ]);
+    expect(["mercadolibre:MLU700106741", "tiktok:7300000000000000000", "facebook:1", "elpais:x"].map(checkId)).toEqual([null, null, null, null]);
   });
 });
 
