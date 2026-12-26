@@ -27,6 +27,26 @@ export async function useLiveGuide(slug: string) {
   }
 }
 
+/** The list of guides and their themes as published now, or `null` when it is the compiled one. */
+export interface LiveGuideList {
+  readonly guides: ReadonlyArray<Pick<Guide, 'slug' | 'title' | 'description' | 'tag'>>
+  /** Guide slug → slug of its theme. */
+  readonly themes: Readonly<Record<string, string>>
+}
+
+/**
+ * For the pages that list the guides from the compiled catalogue: without it, a guide published
+ * without a build is missing from them, and one that was withdrawn leaves a link to a 404.
+ */
+export async function useLiveGuideList() {
+  const { data } = await useFetch<{ live: LiveGuideList | null }>('/api/content/guides', {
+    key: 'live-guide-list',
+    timeout: TIMEOUT_MS,
+    default: () => NOTHING,
+  })
+  return computed(() => data.value?.live ?? null)
+}
+
 export async function useLivePage(compiled: JsonPage) {
   const { data } = await useFetch<{ live: JsonPage | null }>('/api/content/page', {
     key: `live-page-${compiled.path}`,

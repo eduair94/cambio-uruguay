@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import { compiledCatalog, type ContentCatalog } from '../../utils/contentCatalog'
+import { guideHubs } from '../../utils/guideHubs'
 import { contentHash } from '../../server/utils/contentHash'
 import {
   CONTENT_REFRESH_MS,
   changedGuide,
   changedPage,
   createLiveContent,
+  guideListChange,
 } from '../../server/utils/liveContent'
 
 // The catalogue the site serves: the compiled one, or the newer one the publisher left on disk. What
@@ -128,5 +130,33 @@ describe('lo que contesta la API', () => {
       themes: { ...compiledCatalog.themes, [first.slug]: 'otro' },
     }
     expect(changedGuide(first.slug, moved)).toMatchObject({ theme: 'otro' })
+  })
+
+  // El mapa del sitio, los temas y el buscador listan guías: una retirada no puede seguir enlazada.
+  it('la lista de guías es null mientras diga lo mismo, y cambia con una guía, un título o un tema', () => {
+    const list = (catalog: ContentCatalog) => guideListChange(catalog, compiledCatalog)
+    expect(list(compiledCatalog)).toBeNull()
+    const body = { ...first, updatedAt: '2030-01-01' }
+    expect(
+      list({ ...compiledCatalog, guides: [body, ...compiledCatalog.guides.slice(1)] })
+    ).toBeNull()
+
+    expect(list(newer)!.guides[0]).toEqual({
+      slug: first.slug,
+      title: 'Otro título',
+      description: first.description,
+      tag: first.tag,
+    })
+    const withdrawn = list({ ...compiledCatalog, guides: compiledCatalog.guides.slice(1) })
+    expect(withdrawn!.guides.map(guide => guide.slug)).not.toContain(first.slug)
+    expect(
+      list({ ...compiledCatalog, themes: { ...compiledCatalog.themes, [first.slug]: 'otro' } })
+    ).not.toBeNull()
+  })
+
+  it('los temas publicados listan sus guías en el mismo orden que los compilados', () => {
+    const { themes } = compiledCatalog
+    for (const hub of guideHubs)
+      expect(Object.keys(themes).filter(slug => themes[slug] === hub.slug)).toEqual(hub.guideSlugs)
   })
 })

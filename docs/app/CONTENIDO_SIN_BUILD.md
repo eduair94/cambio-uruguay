@@ -65,15 +65,17 @@ a `CONTENT_ICONS` (`utils/contentBlocks.ts`), y ese cambio compila.
 
 ## Qué sale enseguida y qué espera
 
-| Enseguida                                                       | Con el próximo build                                  |
-| --------------------------------------------------------------- | ----------------------------------------------------- |
-| La página o la guía, con su título, canónica y datos            | El menú, el buscador del encabezado, el mapa del sitio |
-| El índice `/guias` y «más leídas»                               | La página de su tema (`/temas/…`)                     |
-| El sitemap (el XML se cachea una hora), `llms.txt`, `llms-full` | `guideMeasurementSlugs.json` (qué guías miden lectura) |
-|                                                                 | El aviso a IndexNow de una dirección nueva            |
+| Enseguida                                                       | Con el próximo build                                   |
+| --------------------------------------------------------------- | ------------------------------------------------------ |
+| La página o la guía, con su título, canónica y datos            | El menú y la página principal de un tema nuevo         |
+| El índice `/guias`, «más leídas», `/temas` y el mapa del sitio  | `guideMeasurementSlugs.json` (qué guías miden lectura) |
+| El buscador del encabezado, `/buscar` y el del asistente        | El aviso a IndexNow de una dirección nueva             |
+| El sitemap (el XML se cachea una hora), `llms.txt`, `llms-full` | La cantidad de guías de `/pediste-lo-hicimos`          |
 
-El catálogo compilado también viaja al navegador, y ése es el del último build: por eso la guía y la
-página preguntan a `/api/content/…` si hay algo más nuevo. Contesta `null` casi siempre.
+El catálogo compilado también viaja al navegador, y ése es el del último build: por eso la guía, la
+página y las listas de guías preguntan a `/api/content/…` si hay algo más nuevo
+(`composables/useLiveContent.ts`). Contesta `null` casi siempre. Una página nueva que liste guías desde
+`utils/guides.ts` usa `useLiveGuideList()`: si no, una guía retirada le queda enlazada.
 
 ## Cómo funciona
 
@@ -83,7 +85,9 @@ página preguntan a `/api/content/…` si hay algo más nuevo. Contesta `null` c
    catálogo (`utils/contentCatalog.ts`), lo valida, lo compara con `/api/content/version` y, si cambió,
    escribe `app/.data/contenido/catalogo.json` de una vez y espera a que todos los workers lo sirvan.
    Recién ahí se purga el borde. No hay recarga de pm2.
-3. `server/utils/liveContent.ts` mira el archivo cada 5 s. El archivo dice sobre qué build se publicó
+3. El build lleva anotado el árbol del que salió (`.output/.build-tree`). Si `main` ya tiene código más
+   nuevo, no se publica encima del build viejo: ese contenido sale con el deploy de ese código.
+4. `server/utils/liveContent.ts` mira el archivo cada 5 s. El archivo dice sobre qué build se publicó
    (`base`): el build siguiente ya trae ese texto y lo ignora.
 
 | Falla                                        | Resultado                                                       |

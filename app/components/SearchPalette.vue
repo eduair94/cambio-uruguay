@@ -167,6 +167,7 @@
 import { useDisplay } from 'vuetify'
 
 import type { AmountHit } from '~/utils/searchIndex'
+import type { LiveGuideList } from '~/composables/useLiveContent'
 import { amountLabel } from '~/utils/convert'
 import type { CurrencyCode } from '~/utils/currencyPages'
 import { POPULAR, flattenResults, scoreDocs, type SearchDoc } from '~/utils/siteNav'
@@ -206,6 +207,8 @@ const amountHit = ref<AmountHit | null>(null)
 let triggerEl: HTMLElement | null = null
 /** The catalogue chunk, imported lazily on first open and kept for rebuilds. */
 let indexModule: typeof import('~/utils/searchIndex') | null = null
+/** The guides published after this build, if any (`composables/useLiveContent.ts`). */
+let liveGuides: LiveGuideList['guides'] | undefined
 /** True when the lazy chunk import failed (stale hash after a deploy) — shows the SSR escape hatch. */
 const indexLoadFailed = ref(false)
 /** Dead-end queries already sent to GA4 during this opening (normalized). Declared before the
@@ -265,7 +268,12 @@ const amountPreview = computed(() => {
 
 function rebuildIndex() {
   if (!indexModule) return
-  docs.value = indexModule.buildSearchIndex({ locale: locale.value, t, themeMode: mode.value })
+  docs.value = indexModule.buildSearchIndex({
+    locale: locale.value,
+    t,
+    themeMode: mode.value,
+    guides: liveGuides,
+  })
 }
 
 /**
@@ -287,6 +295,14 @@ async function loadIndex() {
   }
   indexLoadFailed.value = false
   rebuildIndex()
+  // Nobody waits for it: the compiled list answers until this one arrives.
+  void $fetch<{ live: LiveGuideList | null }>('/api/content/guides')
+    .then(({ live }) => {
+      if (!live) return
+      liveGuides = live.guides
+      rebuildIndex()
+    })
+    .catch(() => null)
   if (query.value) {
     // Someone typed while the chunk was still in flight, so the query watcher
     // ran without a parser. Re-derive the parse and the selection now, or a

@@ -7,7 +7,7 @@
 //
 // The last line says what happened: `CONTENT=unchanged` or `CONTENT=published`. Any failure exits
 // with 1 and leaves the site serving what it was. docs/app/CONTENIDO_SIN_BUILD.md.
-import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { get } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -20,6 +20,9 @@ const FILE = join(APP, '.data', 'contenido', 'catalogo.json')
 const VERSION_URL = `http://127.0.0.1:${process.env.APP_PORT || '3311'}/api/content/version`
 /** pm2 hands each request to the next worker: every one of them has to answer the new hash. */
 const SAME_ANSWERS = 12
+/** Longer than `CONTENT_REFRESH_MS` of `server/utils/liveContent.ts`: past it, whichever worker is
+ *  asked looks at the file again. Before it, one could still put the old text back in the edge. */
+const SETTLE_MS = 6_000
 const DEADLINE_MS = 60_000
 
 const sleep = ms => new Promise(done => setTimeout(done, ms))
@@ -101,13 +104,14 @@ async function main() {
   if (live.compiled === hash) {
     // The build already carries it: a file published before would only bring back an older text.
     rmSync(FILE, { force: true })
-  } else if (live.hash !== hash) {
+  } else if (live.hash !== hash || !existsSync(FILE)) {
     mkdirSync(dirname(FILE), { recursive: true })
     const next = `${FILE}.${process.pid}.tmp`
     writeFileSync(next, JSON.stringify({ base: live.compiled, catalog }))
     // A worker never reads half a file.
     renameSync(next, FILE)
   }
+  if (live.hash !== hash) await sleep(SETTLE_MS)
   await waitFor(hash)
   console.log(`[content] serving ${summary}`)
   console.log(live.hash === hash ? 'CONTENT=unchanged' : 'CONTENT=published')

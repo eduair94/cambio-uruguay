@@ -91,6 +91,22 @@ export function scriptText(source) {
   return out
 }
 
+/**
+ * The prose of `contenido/` (docs/app/CONTENIDO_SIN_BUILD.md), JSON or TypeScript. A text with
+ * `**bold**` or a link is split by its tags on the page, so whole it is no segment of any page.
+ */
+export function contentText(source, json) {
+  const texts = scriptText(json ? `(${source})` : source)
+  return new Set([...texts].filter(text => !/\*\*|\]\(/.test(text)))
+}
+
+/** The prose of any file `interfaceTier` accepts (autotranslate-plan.mjs). */
+export function sourceText(file, source) {
+  if (file.endsWith('.vue')) return componentText(source)
+  if (file.startsWith('contenido/')) return contentText(source, file.endsWith('.json'))
+  return scriptText(source)
+}
+
 /** The prose of a single-file component: its template, closed branches included, and its script. */
 export function componentText(source) {
   const { descriptor } = parse(source, { sourceMap: false })

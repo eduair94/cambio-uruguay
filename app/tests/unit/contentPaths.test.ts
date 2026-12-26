@@ -77,6 +77,26 @@ describe('lo que se publica sin compilar', () => {
     )
   })
 
+  // `utils/` se importa solo en Nuxt: un componente puede usar una constante sin ninguna línea `import`.
+  it('nadie usa por auto-import algo que exporta un archivo de la lista', () => {
+    const names = entries
+      .filter(entry => /^utils\/.*\.ts$/.test(entry))
+      .flatMap(entry =>
+        [...read(entry).matchAll(/^export (?:const|function|async function) (\w+)/gm)].map(
+          ([, name]) => name!
+        )
+      )
+    expect(names.length).toBeGreaterThan(30)
+    const used = new RegExp(`\\b(?:${names.join('|')})\\b`)
+    const strangers = sources()
+      .filter(file => !isContent(file) && !IMPORTERS[file])
+      .flatMap(file => {
+        const name = used.exec(read(file))?.[0]
+        return name ? [`${file} usa ${name}`] : []
+      })
+    expect(strangers).toEqual([])
+  })
+
   it('cada excepción sigue haciendo falta', () => {
     const found = new Set(importers.map(({ file }) => file))
     expect(Object.keys(IMPORTERS).filter(file => !found.has(file))).toEqual([])

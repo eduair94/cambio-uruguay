@@ -6,6 +6,7 @@
  */
 import es from '../../i18n/locales/json/es.json'
 import { buildSearchIndex } from '../../utils/searchIndex'
+import { fromContent } from './liveContent'
 import { NAV_SECTIONS, fold, scoreDocs, type SearchDoc, type SearchType } from '../../utils/siteNav'
 
 export const SITE_ORIGIN = 'https://cambio-uruguay.com'
@@ -44,12 +45,10 @@ export function siteNavT(key: string, params: Record<string, unknown> = {}): str
     .trim()
 }
 
-let docs: SearchDoc[] | null = null
-/** Built once per process: it is static, derived from code. */
-export function siteNavDocs(): SearchDoc[] {
-  docs ??= buildSearchIndex({ locale: 'es', t: siteNavT, themeMode: 'dark' })
-  return docs
-}
+/** Built once per published catalogue: everything else in it is static, derived from code. */
+export const siteNavDocs: () => SearchDoc[] = fromContent(({ guides }) =>
+  buildSearchIndex({ locale: 'es', t: siteNavT, themeMode: 'dark', guides })
+)
 
 const sectionTitles = new Map(NAV_SECTIONS.map(section => [section.id, section.titleKey]))
 /** Index pages: a place to send someone only when that is what they asked for ("guías"). */

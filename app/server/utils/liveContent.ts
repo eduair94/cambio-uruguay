@@ -149,6 +149,25 @@ export function changedGuide(
   return same(guide, old) && theme === (compiled.themes[slug] ?? '') ? null : { guide, theme }
 }
 
+/** What a list of guides needs, without the text of each one. */
+export interface GuideList {
+  readonly guides: ReadonlyArray<Pick<Guide, 'slug' | 'title' | 'description' | 'tag'>>
+  readonly themes: ContentCatalog['themes']
+}
+
+const guideList = ({ guides, themes }: ContentCatalog): GuideList => ({
+  guides: guides.map(({ slug, title, description, tag }) => ({ slug, title, description, tag })),
+  themes,
+})
+
+/** `null`: the list is the one this build carries, even if the text of a guide is not. */
+export function guideListChange(catalog: ContentCatalog, compiled: ContentCatalog) {
+  if (catalog === compiled) return null
+  const list = guideList(catalog)
+  return same(list, guideList(compiled)) ? null : list
+}
+export const changedGuideList = fromContent(catalog => guideListChange(catalog, compiledCatalog))
+
 export function changedPage(
   path: string,
   catalog = contentCatalog(),

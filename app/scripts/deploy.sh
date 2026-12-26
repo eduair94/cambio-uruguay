@@ -184,9 +184,26 @@ purge_edge_cache() {
 # El contenido editorial (guías y páginas de `contenido/`) se publica sin compilar: el script lo
 # valida, lo compara con lo que contesta la app y, si es otro, deja el catálogo en `.data/` y
 # espera a que todos los workers lo sirvan. docs/app/CONTENIDO_SIN_BUILD.md.
+#
+# El checkout puede ir ADELANTE del build vivo: este script lo trae hasta la punta de `main`, y ahí
+# puede haber ya otro PR con código y contenido que todavía no se compiló. Ese contenido puede enlazar
+# una página o usar un bloque que el build vivo no tiene, así que espera a su propio deploy. Por eso
+# el build lleva anotado el árbol del que salió (`.build-tree`) y acá se compara con el de HEAD.
+TREE_STAMP=".build-tree"
 CONTENT_RESULT=""
 publish_content() {
-  local output status=0
+  local output live_tree head_tree status=0
+  live_tree="$(cat "$APP_DIR/.output/$TREE_STAMP" 2>/dev/null || true)"
+  head_tree="$(bash "$APP_DIR/scripts/build-tree.sh" "$REPO_DIR" 2>/dev/null || true)"
+  if [ -z "$live_tree" ] || [ -z "$head_tree" ]; then
+    echo "[deploy] cannot tell which tree the live build came from; its content was not touched." >&2
+    return 1
+  fi
+  if [ "$live_tree" != "$head_tree" ]; then
+    CONTENT_RESULT="waiting"
+    log "main ya tiene código más nuevo que el build vivo: su contenido sale con ese deploy."
+    return 0
+  fi
   output="$(APP_PORT="$APP_PORT" node "$APP_DIR/scripts/publish-content.mjs" 2>&1 9>&-)" || status=$?
   printf '%s\n' "$output"
   CONTENT_RESULT="$(printf '%s\n' "$output" | sed -n 's/^CONTENT=//p' | tail -n1)"
@@ -481,6 +498,11 @@ timed "Check candidate SSR before the swap" node "$APP_DIR/scripts/check-staging
 if [ -n "$FINGERPRINT" ]; then
   printf '%s\n' "$FINGERPRINT" >"$STAGING/$BUILD_STAMP"
 fi
+# El árbol del que salió el build. Uno hecho en CI ya lo trae (deploy.yml, "Package the build"): su
+# commit puede no ser el HEAD de acá.
+if [ ! -s "$STAGING/$TREE_STAMP" ]; then
+  bash "$APP_DIR/scripts/build-tree.sh" "$REPO_DIR" >"$STAGING/$TREE_STAMP" || rm -f "$STAGING/$TREE_STAMP"
+fi
 
 # The old workers still serve requests until each replacement has rendered SSR
 # and signalled ready. Their lazy server imports resolve through .output, too:
@@ -596,9 +618,10 @@ if ! wait_healthy; then
 fi
 log "Still answering 200 with only pm2's own workers."
 
-# El build que se acaba de publicar ya trae el contenido de este commit. Si quedó un catálogo de
-# una publicación anterior, esto lo saca; no aborta el deploy, porque uno escrito sobre otro build
-# se ignora solo (server/utils/liveContent.ts).
+# El build que se acaba de publicar ya trae el contenido de su commit, así que el catálogo de una
+# publicación anterior sobra: se saca siempre, y lo que el build no trae se vuelve a publicar. Un
+# error acá no aborta el deploy: sin ese archivo el sitio sirve el contenido del build.
+rm -f "$APP_DIR/.data/contenido/catalogo.json"
 publish_content || log "El contenido no se pudo confirmar; el sitio sirve el del build."
 
 # Acá y no antes: recién en esta línea el sitio está confirmado sirviendo el build nuevo con los
