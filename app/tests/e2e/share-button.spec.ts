@@ -30,6 +30,16 @@ const SAMPLE = [
 /** `/mi-lista` shares a list, and has none to share until something is saved. The home keeps the
  *  button among the actions of its hero, under the rates. */
 const ELSEWHERE = new Set(['/', '/mi-lista'])
+/** Pages with the button in the toolbar of the results, next to «Filtros»: it ends where that row
+ *  does, not at the edge of the screen. */
+const IN_TOOLBAR = new Set([
+  '/venta-viviendas-uruguay',
+  '/casas-en-venta',
+  '/apartamentos-en-venta',
+])
+/** On a wide screen `/alquileres-uruguay` shares from its toolbar, with a labelled button that copies
+ *  the search. */
+const TRIGGER = 'main .share-trigger, main [data-cta="rental-share-search"]'
 /** The button, or a component that brings it (`CARRIERS` in shareablePages.test.ts). */
 const BRINGS_IT =
   /<(?:ShareButtons|PageCrumbs|ContentPage|ToolShell|CasasComparativa|ClosedPage|MostViewedPage|(?:Rentals|Computadoras|PropertySales)Directory)\b/
@@ -39,12 +49,12 @@ const routes = SHOTS ? staticRoutes(BRINGS_IT).filter(r => !ELSEWHERE.has(r)) : 
 const FIRST_SCREEN = 640
 
 async function readButton(page: Page) {
-  return page.evaluate(() => {
+  return page.evaluate(selector => {
     const visible = (el: Element) => {
       const box = el.getBoundingClientRect()
       return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== 'hidden'
     }
-    const trigger = Array.from(document.querySelectorAll('main .share-trigger')).find(visible)
+    const trigger = Array.from(document.querySelectorAll(selector)).find(visible)
     if (!trigger) return null
     const box = trigger.getBoundingClientRect()
 
@@ -71,7 +81,7 @@ async function readButton(page: Page) {
       covered: [...new Set(covered)],
       pageSlide: root.scrollWidth - root.clientWidth,
     }
-  })
+  }, TRIGGER)
 }
 
 test.describe.configure({ mode: 'parallel' })
@@ -95,7 +105,7 @@ for (const route of routes) {
       expect.soft(button.top, `${at}: fuera de la primera pantalla`).toBeLessThan(FIRST_SCREEN)
       expect.soft(button.right, `${at}: se sale por la derecha`).toBeGreaterThanOrEqual(0)
       expect.soft(button.pageSlide, `${at}: la página se desliza`).toBeLessThan(2)
-      if (width === 360)
+      if (width === 360 && !IN_TOOLBAR.has(route))
         expect.soft(button.right, `${at}: no está al final de la fila`).toBeLessThan(60)
     }
   })
