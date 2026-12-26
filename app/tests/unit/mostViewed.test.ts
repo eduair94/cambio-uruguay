@@ -249,7 +249,7 @@ describe('the block of each item', () => {
       const condition = /v-if="([^"]+)"/.exec(tag)?.[1] ?? ''
       const { descriptor } = parse(source, { filename: file })
       const known = compileScript(descriptor, { id: 'x' }).bindings ?? {}
-      for (const name of condition.match(/(?<![.\w'])[a-zA-Z_$][\w$]*/g) ?? [])
+      for (const name of condition.match(/(?<![.\w'])[a-z_$][\w$]*/gi) ?? [])
         if (name !== 'null') expect(Object.keys(known), condition).toContain(name)
     }
   )
