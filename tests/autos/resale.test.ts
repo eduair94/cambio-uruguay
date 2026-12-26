@@ -3,11 +3,12 @@ import { buildCarResale, CAR_RESALE_FAMILIES, keepAfter, resaleFamiliesOf } from
 import type { SaleSpeedModel } from "../../classes/autos/saleSpeed";
 import type { CarListing } from "../../classes/autos/types";
 
+const NOW = new Date("2026-12-26T12:00:00.000Z");
 let serial = 0;
 /** Lo que mira el módulo; el resto de la fila no participa. */
 const car = (overrides: Partial<CarListing> = {}): CarListing => ({
   key: `ml-${++serial}`, brand: "Chevrolet", model: "Onix", marketSlug: "chevrolet-onix", title: "Chevrolet Onix 1.4 Lt",
-  year: 2020, priceUsd: 12_000, priceConverted: false, currencyInferred: false, ...overrides,
+  year: 2020, priceUsd: 12_000, priceConverted: false, currencyInferred: false, lastSeen: NOW.toISOString(), ...overrides,
 } as CarListing);
 
 /** Seis avisos por año, de 2016 a 2025, que pierden `drop` por año. */
@@ -17,7 +18,7 @@ const fleet = (drop: number, overrides: Partial<CarListing> = {}): CarListing[] 
 
 const saleOf = (models: Record<string, { adverts: number; early: number }>): SaleSpeedModel =>
   ({ base: 0.27, models: new Map(Object.entries(models)) } as unknown as SaleSpeedModel);
-const options = { maxYear: 2026, sale: null, negotiationCut: 0.05, risky: new Set<string>() };
+const options = { now: NOW, maxYear: 2026, sale: null, negotiationCut: 0.05, risky: new Set<string>() };
 
 const curve = (prices: Record<number, number>) =>
   Object.entries(prices).map(([year, medianUsd]) => ({ year: Number(year), adverts: 8, medianUsd }));
@@ -67,6 +68,11 @@ describe("buildCarResale", () => {
     ], { ...options, risky: new Set([bad.key]) });
     expect(data.adverts).toBe(60);
     expect(data.families.find(family => family.id === "mustang")!.adverts).toBe(0);
+  });
+
+  it("counts only adverts the directory still shows", () => {
+    const gone = fleet(0.2, { lastSeen: "2026-12-20T12:00:00.000Z" });
+    expect(buildCarResale([...fleet(0.05), ...gone], options)).toEqual(buildCarResale(fleet(0.05), options));
   });
 
   it("gives a family a price only with five adverts, and always says how many there are", () => {
