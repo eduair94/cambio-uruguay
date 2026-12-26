@@ -37,11 +37,13 @@ describe('/mejores-autos-para-revender-uruguay', () => {
       expect(budget.saleUsd).toBe(30_400)
       // 4,5 % de lo que vale en el año 1 (37.133) y en el 2 (34.471): 1.671 + 1.551
       expect(budget.patenteUsd).toBe(3_200)
-      expect(budget.maxPurchaseUsd).toBe(24_200)
+      // 2,4 % de la venta, por la regla general de DGI
+      expect(budget.irpfUsd).toBe(700)
+      expect(budget.maxPurchaseUsd).toBe(23_400)
     })
 
     it('cada dólar que querés ganar es uno menos para pagar', () => {
-      expect(resaleBudget({ ...input, profitUsd: 5_000 }).maxPurchaseUsd).toBe(19_200)
+      expect(resaleBudget({ ...input, profitUsd: 5_000 }).maxPurchaseUsd).toBe(18_400)
     })
 
     it('cobra al menos el piso de la patente en un auto barato', () => {

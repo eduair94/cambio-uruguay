@@ -19,7 +19,12 @@
           persistent-hint
           :hint="hint"
           no-data-text="No está: escribí el precio al lado"
-        />
+        >
+          <template v-if="model" #message>
+            El precio es la mediana de sus avisos, de alrededor de <b>{{ model.medianYear }}</b
+            >.
+          </template>
+        </VAutocomplete>
       </VCol>
       <VCol cols="12" sm="6">
         <DecimalField
@@ -70,10 +75,13 @@
           <li>
             En tres años se vendería a unos <b>{{ formatCarUsd(budget.saleUsd) }}</b
             >: conserva el <b>{{ carReportPercent(keep3) }}</b
-            >{{ model ? '' : ', como el modelo del medio, porque de éste no hay medición' }}.
+            >.
+          </li>
+          <li v-if="!model">
+            De este auto no hay medición: usamos lo que conserva el modelo del medio.
           </li>
           <li v-if="data.negotiationCut">
-            Ya descuenta la rebaja usual de un aviso:
+            Ya descuenta lo que bajaron los avisos que rebajaron el precio en la última semana:
             <b>{{ carReportPercent(data.negotiationCut, 1) }}</b
             >.
           </li>
@@ -81,7 +89,12 @@
             Dos años de patente: <b>{{ formatCarUsd(budget.patenteUsd) }}</b
             >.
           </li>
-          <li>Falta restar el IRPF, el seguro y el mantenimiento.</li>
+          <li>
+            IRPF por la regla general, <b>{{ carReportPercent(CAR_RESALE_IRPF, 1) }}</b> de la
+            venta: <b>{{ formatCarUsd(budget.irpfUsd) }}</b
+            >.
+          </li>
+          <li>Falta restar el seguro y el mantenimiento.</li>
         </ul>
       </template>
       <p v-else class="text-body-2 text-medium-emphasis">
@@ -93,7 +106,7 @@
 
 <script setup lang="ts">
 import { VAutocomplete } from 'vuetify/components'
-import { resaleBudget, resaleModelName } from '~/utils/carResale'
+import { CAR_RESALE_IRPF, resaleBudget, resaleModelName } from '~/utils/carResale'
 import { carReportPercent } from '~/utils/carsReport'
 import { formatCarUsd } from '~/utils/cars'
 import type { PublicCarResaleSnapshotData } from '~/utils/carsPublic'
@@ -118,11 +131,9 @@ const model = computed(() => props.data.models.find(item => item.marketSlug === 
 const family = computed(() => props.data.families.find(item => item.id === picked.value))
 const keep3 = computed(() => model.value?.keep3 ?? props.data.typicalKeep3)
 
-const hint = computed(() => {
-  if (model.value)
-    return `El precio es la mediana de sus avisos, de alrededor de ${model.value.medianYear}`
-  return family.value ? 'El precio es la mediana de sus avisos' : ''
-})
+const hint = computed(() =>
+  model.value || family.value ? 'El precio es la mediana de sus avisos' : ''
+)
 
 watch(picked, () => {
   const median = model.value?.medianUsd ?? family.value?.price?.median

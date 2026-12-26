@@ -3,7 +3,7 @@
   <FactTable :headers="HEADERS" :items="families">
     <template #item.label="{ item }">
       <NuxtLink
-        v-if="item.adverts"
+        v-if="item.adverts && item.search"
         :to="localePath({ path: CARS_PATH, query: item.search })"
         class="cu-link"
         >{{ item.label }}</NuxtLink

@@ -1240,7 +1240,13 @@ dentro de `sync_autos.ts` (también en la horaria) y escribe un documento, `carr
   salieron en los avisos están en el test: «Serie M» de un X2 o un M135i, «Kit AMG», «Lancer Evolucion»,
   «Compro Ford Mustang».
 - **La calculadora va al revés** (`resaleBudget`): de lo que se pide acá al máximo para pagar afuera. No
-  medimos precios de otros países; el flete lo escribe el lector.
+  medimos precios de otros países; el flete lo escribe el lector. Resta el IRPF por la regla general de DGI
+  (12 % del 20 % del precio, 2,4 % de la venta, haya ganancia o no); el criterio real pide la compra inscripta
+  o la factura de un importador o una automotora.
+- **Los avisos con riesgo declarado** salen con `declaredKeys` de `analyzeCarRisk`, no con `items`, que está
+  cortado a 400 para publicar (el 26/12/2026 eran 548).
+- **El enlace de una familia** usa los filtros del directorio que más se le parecen (`search`): su `q` es un
+  texto corrido sobre el título, y «golf gti» perdía la mitad de «Golf 2.0 Gti».
 - **El régimen**: la ley (dos años desde el empadronamiento, texto de 2021), el manual de Cancillería (desde
   la importación) y el decreto de 2008 (cuatro años) no coinciden: `SourceDiscrepancyAlert`, y se sigue la
   ley. Si cambia una de las tres, se corrige en `app/utils/carResale.ts`.

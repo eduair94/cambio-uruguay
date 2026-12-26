@@ -91,6 +91,8 @@ describe("resaleFamiliesOf", () => {
     ["Porsche", "Boxster", "Porsche Boxster 718 Gts 4.0", 2022, ["porsche-deportivos"]],
     ["Honda", "Civic", "Honda Civic Type R", 2020, ["civic-si"]],
     ["Volkswagen", "Golf", "Volkswagen Golf R 2.0", 2019, ["golf-gti"]],
+    ["Volkswagen", "Golf", "Volkswagen Golf 1.4 Tsi R-line", 2019, []],
+    ["Mini", "Cooper S", "Mini Cooper S E Electrico", 2023, []],
     ["Mini", "Cooper", "Mini Cooper S Cabrio Jcw Manual", 2011, ["mini-cooper", "descapotables"]],
     ["Land Rover", "Defender", "Doble Cabina 300 Tdi", 2001, ["defender"]],
   ])("%s %s «%s»", (brand, model, title, year, expected) => {

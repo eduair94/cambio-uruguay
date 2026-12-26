@@ -492,7 +492,7 @@ async function main(): Promise<void> {
       maxYear,
       sale: saleModel,
       negotiationCut: report.negotiation.medianCut,
-      risky: new Set(riskAnalysis.items.map(item => item.subject.key)),
+      risky: riskAnalysis.declaredKeys,
     });
     console.log(`[autos] reventa: ${resale.adverts} avisos, ${resale.models.length} modelos con curva, ` +
       `${resale.models.filter(model => model.both).length} con las dos cosas, ${resale.families.filter(family => family.price).length} familias con precio, ${Date.now() - startedAt} ms`);

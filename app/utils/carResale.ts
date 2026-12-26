@@ -82,7 +82,7 @@ export const CAR_RESALE_FAQS: readonly FaqItem[] = [
     id: 'irpf',
     question: '¿Se paga IRPF al revender un auto?',
     answer:
-      'Sí, 12 % sobre la ganancia. La venta queda exenta si no pasa de 30.000 unidades indexadas y las del año suman menos de 90.000.',
+      'Sí. La regla general es 12 % sobre el 20 % del precio de venta: 2,4 % de lo que cobrás, hayas ganado o no. Podés pagar 12 % sobre la ganancia real si tu compra se inscribió en el registro o si tenés la factura de un importador o una automotora. No se paga si la venta es de hasta 30.000 unidades indexadas y las del año suman menos de 90.000.',
   },
 ]
 
@@ -157,6 +157,9 @@ export const RETURNEE_BAN_DISCREPANCY: SourceDiscrepancy = {
 
 export const CAR_RESALE_YEARS = 3
 
+/** IRPF on the sale price by the general rule: 12 % of a notional income of 20 % of the price. */
+export const CAR_RESALE_IRPF = 0.12 * 0.2
+
 export function validCarResaleSnapshot(raw: unknown): raw is PublicCarResaleSnapshot {
   const snapshot = raw as PublicCarResaleSnapshot | null
   return (
@@ -194,6 +197,7 @@ export interface ResaleBudgetInput {
 export interface ResaleBudget {
   saleUsd: number
   patenteUsd: number
+  irpfUsd: number
   /** The most to pay abroad. Zero or less: the numbers do not close. */
   maxPurchaseUsd: number
 }
@@ -213,9 +217,11 @@ export function resaleBudget(input: ResaleBudgetInput): ResaleBudget {
   const sale = valueAfter(CAR_RESALE_YEARS) * (1 - input.negotiationCut)
   // One year abroad, two registered here.
   const patente = patenteUsd(valueAfter(1)) + patenteUsd(valueAfter(2))
+  const irpf = sale * CAR_RESALE_IRPF
   return {
     saleUsd: resaleHundreds(sale),
     patenteUsd: resaleHundreds(patente),
-    maxPurchaseUsd: resaleHundreds(sale - patente - input.bringingUsd - input.profitUsd),
+    irpfUsd: resaleHundreds(irpf),
+    maxPurchaseUsd: resaleHundreds(sale - patente - irpf - input.bringingUsd - input.profitUsd),
   }
 }

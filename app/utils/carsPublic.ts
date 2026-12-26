@@ -1228,8 +1228,8 @@ export interface PublicCarResaleFamily {
   years: { from: number; to: number } | null
   /** Null con menos de cinco avisos: dos o tres precios no son una referencia. */
   price: { low: number; median: number; high: number } | null
-  /** Texto y tope de año con que el directorio muestra esos avisos. */
-  search: { q: string; yearMax?: number }
+  /** Los filtros del directorio que más se le parecen: pueden traer autos de más o de menos. */
+  search: { brand?: string; model?: string; q?: string; yearMax?: number } | null
 }
 
 export interface PublicCarResaleSnapshotData {

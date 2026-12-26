@@ -364,7 +364,8 @@
           "high": 127490
         },
         "search": {
-          "q": "bmw serie m"
+          "brand": "bmw",
+          "model": "bmw-serie-m"
         }
       },
       {
@@ -378,7 +379,7 @@
         },
         "price": null,
         "search": {
-          "q": "porsche"
+          "brand": "porsche"
         }
       },
       {
@@ -396,7 +397,8 @@
           "high": 37623
         },
         "search": {
-          "q": "golf gti"
+          "brand": "volkswagen",
+          "q": "gti"
         }
       },
       {
@@ -414,6 +416,7 @@
           "high": 44923
         },
         "search": {
+          "brand": "mini",
           "q": "cooper s"
         }
       },
@@ -432,6 +435,7 @@
           "high": 119990
         },
         "search": {
+          "brand": "mercedes-benz",
           "q": "amg"
         }
       },
@@ -450,7 +454,8 @@
           "high": 61725
         },
         "search": {
-          "q": "audi s3"
+          "brand": "audi",
+          "model": "audi-s3"
         }
       },
       {
@@ -468,7 +473,8 @@
           "high": 89200
         },
         "search": {
-          "q": "camaro"
+          "brand": "chevrolet",
+          "model": "chevrolet-camaro"
         }
       },
       {
@@ -482,7 +488,8 @@
         },
         "price": null,
         "search": {
-          "q": "mustang"
+          "brand": "ford",
+          "model": "ford-mustang"
         }
       },
       {
@@ -500,7 +507,8 @@
           "high": 58500
         },
         "search": {
-          "q": "civic type r"
+          "brand": "honda",
+          "model": "honda-civic"
         }
       },
       {
@@ -514,7 +522,8 @@
         },
         "price": null,
         "search": {
-          "q": "wrx"
+          "brand": "subaru",
+          "model": "subaru-wrx"
         }
       },
       {
@@ -525,7 +534,8 @@
         "years": null,
         "price": null,
         "search": {
-          "q": "lancer"
+          "brand": "mitsubishi",
+          "q": "evo"
         }
       },
       {
@@ -538,9 +548,7 @@
           "to": 2024
         },
         "price": null,
-        "search": {
-          "q": "mazda mx-5"
-        }
+        "search": null
       },
       {
         "id": "descapotables",
@@ -575,6 +583,7 @@
           "high": 42050
         },
         "search": {
+          "brand": "land-rover",
           "q": "defender",
           "yearMax": 2016
         }
@@ -594,7 +603,8 @@
           "high": 64150
         },
         "search": {
-          "q": "wrangler"
+          "brand": "jeep",
+          "model": "jeep-wrangler"
         }
       },
       {
@@ -612,7 +622,8 @@
           "high": 69500
         },
         "search": {
-          "q": "land cruiser"
+          "brand": "toyota",
+          "model": "toyota-land-cruiser"
         }
       },
       {
@@ -630,7 +641,8 @@
           "high": 17900
         },
         "search": {
-          "q": "montero"
+          "brand": "mitsubishi",
+          "model": "mitsubishi-montero"
         }
       },
       {
@@ -644,7 +656,8 @@
         },
         "price": null,
         "search": {
-          "q": "rav4",
+          "brand": "toyota",
+          "model": "toyota-rav4",
           "yearMax": 2005
         }
       }

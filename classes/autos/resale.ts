@@ -48,29 +48,30 @@ interface ResaleFamilyRule {
   match: RegExp;
   not?: RegExp;
   yearMax?: number;
-  search: string;
+  /** Los filtros del directorio que más se le parecen; null si ninguno la junta. */
+  search: { brand?: string; model?: string; q?: string } | null;
 }
 
 /** Los autos que se nombran cuando se habla de revender, más los que de verdad aparecen en los avisos. */
 export const CAR_RESALE_FAMILIES: readonly ResaleFamilyRule[] = [
-  { id: "bmw-m", label: "BMW M (M2, M3, M4…)", group: "deportivo", brand: "bmw", match: /\bm[2-8]\b/, search: "bmw serie m" },
-  { id: "porsche-deportivos", label: "Porsche 911, Boxster y Cayman", group: "deportivo", brand: "porsche", match: /\b(911|carrera|boxster|cayman|718)\b/, search: "porsche" },
-  { id: "golf-gti", label: "Volkswagen Golf GTI y R", group: "deportivo", brand: "volkswagen", match: /\bgolf\b.*\b(gti|r)\b/, search: "golf gti" },
-  { id: "mini-cooper", label: "Mini Cooper S y John Cooper Works", group: "deportivo", brand: "mini", match: /\bcooper s\b|\bjcw\b|john cooper/, not: /countryman/, search: "cooper s" },
-  { id: "mercedes-amg", label: "Mercedes-AMG (A45, C43, GLE 53…)", group: "deportivo", brand: "mercedes-benz", match: /\b(?:a|c|e|s|g|cla|clk|cls|gla|glb|glc|gle|gls|ml|sl|slk|slc) ?(?:35|43|45|53|55|63|65)\b|\bamg gt\b/, search: "amg" },
-  { id: "audi-s", label: "Audi TT, S y RS", group: "deportivo", brand: "audi", match: /\b(tt|tts|r8|rs ?[3-7q]\d?|s[3-8])\b/, search: "audi s3" },
-  { id: "camaro", label: "Chevrolet Camaro", group: "deportivo", brand: "chevrolet", match: /\bcamaro\b/, search: "camaro" },
-  { id: "mustang", label: "Ford Mustang", group: "deportivo", brand: "ford", match: /\bmustang\b/, not: /mach[- ]?e/, search: "mustang" },
-  { id: "civic-si", label: "Honda Civic Si y Type R", group: "deportivo", brand: "honda", match: /\bcivic\b.*\b(si|type ?r)\b/, search: "civic type r" },
-  { id: "wrx", label: "Subaru WRX", group: "deportivo", brand: "subaru", match: /\b(wrx|sti)\b/, search: "wrx" },
-  { id: "lancer-evo", label: "Mitsubishi Lancer Evolution", group: "deportivo", brand: "mitsubishi", match: /\blancer\b.*\bevo(lution)?\b/, search: "lancer" },
-  { id: "japoneses", label: "Nissan Z, Mazda MX-5 y RX, Honda S2000, Toyota Supra", group: "deportivo", match: /\b(350z|370z|300zx|mx-?5|miata|rx-?[78]|s2000|supra|gt86|gr86)\b/, search: "mazda mx-5" },
-  { id: "descapotables", label: "Descapotables de cualquier marca", group: "descapotable", match: /\b(cabrio|cabriolet|convertible|descapotable|roadster|spider)\b/, search: "cabrio" },
-  { id: "defender", label: "Land Rover Defender clásico (hasta 2016)", group: "4x4", brand: "land rover", match: /\bdefender\b/, yearMax: 2016, search: "defender" },
-  { id: "wrangler", label: "Jeep Wrangler", group: "4x4", brand: "jeep", match: /\bwrangler\b/, search: "wrangler" },
-  { id: "land-cruiser", label: "Toyota Land Cruiser y Prado", group: "4x4", brand: "toyota", match: /\b(land cruiser|prado)\b/, search: "land cruiser" },
-  { id: "montero", label: "Mitsubishi Montero y Pajero", group: "4x4", brand: "mitsubishi", match: /\b(montero|pajero)\b/, search: "montero" },
-  { id: "rav4-vieja", label: "Toyota RAV4 vieja (hasta 2005)", group: "4x4", brand: "toyota", match: /\brav ?-?4\b/, yearMax: 2005, search: "rav4" },
+  { id: "bmw-m", label: "BMW M (M2, M3, M4…)", group: "deportivo", brand: "bmw", match: /\bm[2-8]\b/, search: { brand: "bmw", model: "bmw-serie-m" } },
+  { id: "porsche-deportivos", label: "Porsche 911, Boxster y Cayman", group: "deportivo", brand: "porsche", match: /\b(911|carrera|boxster|cayman|718)\b/, search: { brand: "porsche" } },
+  { id: "golf-gti", label: "Volkswagen Golf GTI y R", group: "deportivo", brand: "volkswagen", match: /\bgolf\b.*\b(gti|r(?![- ]?line))\b/, search: { brand: "volkswagen", q: "gti" } },
+  { id: "mini-cooper", label: "Mini Cooper S y John Cooper Works", group: "deportivo", brand: "mini", match: /\bcooper s\b|\bjcw\b|john cooper/, not: /countryman|\bcooper s[- ]?e\b/, search: { brand: "mini", q: "cooper s" } },
+  { id: "mercedes-amg", label: "Mercedes-AMG (A45, C43, GLE 53…)", group: "deportivo", brand: "mercedes-benz", match: /\b(?:a|c|e|s|g|cla|clk|cls|gla|glb|glc|gle|gls|ml|sl|slk|slc) ?(?:35|43|45|53|55|63|65)\b|\bamg gt\b/, search: { brand: "mercedes-benz", q: "amg" } },
+  { id: "audi-s", label: "Audi TT, S y RS", group: "deportivo", brand: "audi", match: /\b(tt|tts|r8|rs ?[3-7q]\d?|s[3-8])\b/, search: { brand: "audi", model: "audi-s3" } },
+  { id: "camaro", label: "Chevrolet Camaro", group: "deportivo", brand: "chevrolet", match: /\bcamaro\b/, search: { brand: "chevrolet", model: "chevrolet-camaro" } },
+  { id: "mustang", label: "Ford Mustang", group: "deportivo", brand: "ford", match: /\bmustang\b/, not: /mach[- ]?e/, search: { brand: "ford", model: "ford-mustang" } },
+  { id: "civic-si", label: "Honda Civic Si y Type R", group: "deportivo", brand: "honda", match: /\bcivic\b.*\b(si|type ?r)\b/, search: { brand: "honda", model: "honda-civic" } },
+  { id: "wrx", label: "Subaru WRX", group: "deportivo", brand: "subaru", match: /\b(wrx|sti)\b/, search: { brand: "subaru", model: "subaru-wrx" } },
+  { id: "lancer-evo", label: "Mitsubishi Lancer Evolution", group: "deportivo", brand: "mitsubishi", match: /\blancer\b.*\bevo(lution)?\b/, search: { brand: "mitsubishi", q: "evo" } },
+  { id: "japoneses", label: "Nissan Z, Mazda MX-5 y RX, Honda S2000, Toyota Supra", group: "deportivo", match: /\b(350z|370z|300zx|mx-?5|miata|rx-?[78]|s2000|supra|gt86|gr86)\b/, search: null },
+  { id: "descapotables", label: "Descapotables de cualquier marca", group: "descapotable", match: /\b(cabrio|cabriolet|convertible|descapotable|roadster|spider)\b/, search: { q: "cabrio" } },
+  { id: "defender", label: "Land Rover Defender clásico (hasta 2016)", group: "4x4", brand: "land rover", match: /\bdefender\b/, yearMax: 2016, search: { brand: "land-rover", q: "defender" } },
+  { id: "wrangler", label: "Jeep Wrangler", group: "4x4", brand: "jeep", match: /\bwrangler\b/, search: { brand: "jeep", model: "jeep-wrangler" } },
+  { id: "land-cruiser", label: "Toyota Land Cruiser y Prado", group: "4x4", brand: "toyota", match: /\b(land cruiser|prado)\b/, search: { brand: "toyota", model: "toyota-land-cruiser" } },
+  { id: "montero", label: "Mitsubishi Montero y Pajero", group: "4x4", brand: "mitsubishi", match: /\b(montero|pajero)\b/, search: { brand: "mitsubishi", model: "mitsubishi-montero" } },
+  { id: "rav4-vieja", label: "Toyota RAV4 vieja (hasta 2005)", group: "4x4", brand: "toyota", match: /\brav ?-?4\b/, yearMax: 2005, search: { brand: "toyota", model: "toyota-rav4" } },
 ];
 
 /** Las familias de un aviso. Un auto puede estar en dos: un Mini Cooper S descapotable. */
@@ -165,7 +166,7 @@ export function buildCarResale(
       price: own.length >= CAR_RESALE_POLICY.minimumFamilyAdverts
         ? { low: Math.round(quantile(prices, 0.25)), median: Math.round(quantile(prices, 0.5)), high: Math.round(quantile(prices, 0.75)) }
         : null,
-      search: { q: rule.search, ...(rule.yearMax ? { yearMax: rule.yearMax } : {}) },
+      search: rule.search && { ...rule.search, ...(rule.yearMax ? { yearMax: rule.yearMax } : {}) },
     };
   });
 

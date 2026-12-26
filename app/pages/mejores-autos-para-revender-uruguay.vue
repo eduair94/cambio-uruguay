@@ -1,11 +1,16 @@
 <template>
   <ContentPage :page="CAR_RESALE_PAGE" share>
     <template #lead>
-      Depende de qué busques. Para no perder plata y vender sin esperar, los chicos y baratos: son
-      los que mejor conservan el precio en los avisos. Para ganar plata con un auto traído de
-      afuera, lo que decide es <strong>cuánto pagás allá</strong> contra lo que se pide acá.
+      Depende de qué busques. Para perder menos, uno que conserve el precio. Para venderlo rápido,
+      uno que se vaya pronto de los avisos: muchas veces no es el mismo. Para ganar plata con un
+      auto traído de afuera, lo que decide es <strong>cuánto pagás allá</strong> contra lo que se
+      pide acá.
       <template v-if="data">
-        Lo medimos sobre <b>{{ data.data.adverts.toLocaleString('es-UY') }}</b> avisos, y se
+        Los que más conservan hoy:
+        <template v-for="(model, index) in data.data.models.slice(0, 3)" :key="model.marketSlug"
+          >{{ index ? ', ' : ''
+          }}<b class="notranslate" translate="no">{{ resaleModelName(model) }}</b></template
+        >. Lo medimos sobre <b>{{ data.data.adverts.toLocaleString('es-UY') }}</b> avisos, y se
         actualiza solo cada hora.
       </template>
     </template>
@@ -56,8 +61,8 @@
         </template>
         <template #note>
           «La mayoría pide» es la mitad central de los avisos, sin el cuarto más barato ni el más
-          caro. Con menos de cinco avisos no damos un precio. El enlace busca por el título, así que
-          puede mostrar alguno de más.
+          caro. Con menos de cinco avisos no damos un precio. El enlace abre la búsqueda más
+          parecida: puede traer autos de más o de menos.
         </template>
       </PageSection>
 
@@ -79,8 +84,9 @@
       <StepList :steps="RETURNEE_STEPS" />
       <SourceDiscrepancyAlert :discrepancy="RETURNEE_BAN_DISCREPANCY" />
       <KeyNote icon="mdi-alert-outline" tone="warning" title="Es para quien vuelve a vivir acá">
-        El decreto pide presentarte cada año con tu registro migratorio. Si no cumplís, perdés el
-        beneficio y pasan el caso a la Aduana y a la DGI.
+        El decreto pide presentarte cada año, durante cuatro años, con tu registro migratorio. Si no
+        cumplís, perdés el beneficio y pasan el caso a la Aduana y a la DGI. No aclara qué pasa si
+        ya vendiste el auto: preguntalo en retorno@mrree.gub.uy.
       </KeyNote>
     </PageSection>
 
@@ -102,8 +108,8 @@
           mucho, y eso explica parte de su lugar en la lista.
         </li>
         <li>
-          <strong>Falta tu auto.</strong> Kilómetros, estado, papeles y si hay repuestos acá cambian
-          el precio más que el modelo.
+          <strong>Falta tu auto.</strong> Los kilómetros, el estado, los papeles y si hay repuestos
+          acá también cambian el precio.
         </li>
       </ul>
     </PageSection>
@@ -146,9 +152,9 @@ const stats = computed(() => {
   const worst = resale.models.at(-1)!
   return [
     {
-      label: 'El que más conserva',
+      label: 'El que más conserva a 3 años',
       value: carReportPercent(best.keep3),
-      note: `${resaleModelName(best)}, a 3 años`,
+      note: resaleModelName(best),
     },
     {
       label: 'El modelo del medio',
@@ -156,9 +162,9 @@ const stats = computed(() => {
       note: `de ${resale.models.length} medidos`,
     },
     {
-      label: 'El que más pierde',
+      label: 'El que más pierde a 3 años',
       value: carReportPercent(worst.keep3),
-      note: `${resaleModelName(worst)}, a 3 años`,
+      note: resaleModelName(worst),
     },
   ]
 })

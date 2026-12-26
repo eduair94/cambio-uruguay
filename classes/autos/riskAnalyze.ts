@@ -51,7 +51,10 @@ export interface CarRiskCategoryStat {
 }
 
 export interface CarRiskAnalysis {
+  /** Lo que se publica: hasta `maxItems`. */
   items: CarRiskItem[];
+  /** `key` de TODOS los avisos que declaran algo, sin ese tope. */
+  declaredKeys: ReadonlySet<string>;
   categories: CarRiskCategoryStat[];
   stats: { input: number; declared: number; measured: number; withoutDescription: number };
 }
@@ -143,6 +146,7 @@ export function analyzeCarRisk(listings: readonly CarListing[], options: { now: 
     (b.gap ?? -1) - (a.gap ?? -1) || a.subject.key.localeCompare(b.subject.key)).slice(0, CAR_RISK_POLICY.maxItems);
   return {
     items: ordered,
+    declaredKeys: new Set(withRisks.keys()),
     categories,
     stats: {
       input: fresh.length,
