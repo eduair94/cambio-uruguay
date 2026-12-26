@@ -3,7 +3,7 @@
   the idea is worth taking up. Data of /api/incubadoras/ideas/<slug>; the rules, in utils/ideaPage.ts.
 -->
 <template>
-  <ContentPage v-if="idea" :page="meta" share>
+  <ContentPage v-if="idea" :page="meta">
     <PageSection id="por-que-se-detuvo" :title="stopTitle">
       <KeyNote
         :icon="reading.icon"

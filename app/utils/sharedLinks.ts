@@ -39,6 +39,10 @@ export function normalizeShareText(value: unknown, maxLength: number): string {
 const SHAREABLE_EXCLUDED: ReadonlySet<string> = new Set([
   '/autos-usados-uruguay/comparar',
   '/motos-usadas-uruguay/comparar',
+  '/monopatines-electricos-uruguay/comparar',
+  '/bicicletas-electricas-uruguay/comparar',
+  // Public and read by link; out of the index because it is mostly quoted text from Reddit.
+  '/oportunidades-reddit',
   // Con pocas visitas para un buscador, pero con su botón de compartir.
   ...MOST_VIEWED_PAGES.filter(page => !page.indexed).map(page => page.path),
 ])
@@ -133,6 +137,7 @@ const queryKeys: Record<string, Set<string>> = {
     'currency currency_with amount wantTo location date notInterBank notConditional exchangeHouses'
   ),
   '/buscar': keys('q'),
+  '/oportunidades-reddit': keys('q sub family state sort fresh'),
   '/sucursales': keys('location search'),
   '/mapa': keys('cash'),
   '/pizarra': keys('c'),
@@ -146,6 +151,8 @@ const queryKeys: Record<string, Set<string>> = {
   '/descuentos-con-tarjeta-uruguay': keys('banco categoria tipo q hoy nota orden tarjetas zona'),
   '/monopatines-electricos-uruguay': retailFilters,
   '/bicicletas-electricas-uruguay': retailFilters,
+  '/monopatines-electricos-uruguay/comparar': keys('m'),
+  '/bicicletas-electricas-uruguay/comparar': keys('m'),
   '/herramientas/calculadora-impuestos-importacion': keys('tipo'),
   '/celulares-uruguay': keys('marca precioMax'),
   '/sillas-escritorio-uruguay/precios': keys('q marca categoria condicion precioMax rating orden'),

@@ -123,7 +123,7 @@ describe('las dos páginas', () => {
     '%s: sin encabezado ni SEO propios, con los filtros de lo cerrado en su panel',
     (file, panel) => {
       const source = read(file)
-      expect(source).toMatch(/<VBreadcrumbs\s+v-if="!closed"/)
+      expect(source).toMatch(/<(?:VBreadcrumbs|PageCrumbs)\s+v-if="!closed"/)
       expect(source).toMatch(/if \(closed\) \{|if \(!closed\)/)
       expect(source).toContain('useClosedSort(')
       expect(read(panel)).toContain('<ClosedScopeFilters :live="false" />')

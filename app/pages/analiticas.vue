@@ -8,6 +8,7 @@
               <span class="analytics-hero__pulse" aria-hidden="true" />
               {{ t('rateAnalytics.marketDesk') }}
             </div>
+            <ShareButtons corner />
             <h1 class="cu-page-title text-white mb-2">
               {{ t('rateAnalytics.title') }}
             </h1>

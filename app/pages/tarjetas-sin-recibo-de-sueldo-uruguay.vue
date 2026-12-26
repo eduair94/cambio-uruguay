@@ -10,6 +10,7 @@
     <!-- Hero -->
     <VCard class="overflow-hidden mb-5" elevation="4">
       <div class="np-cards__hero on-dark pa-6 pa-md-8">
+        <ShareButtons corner />
         <p class="np-cards__eyebrow mb-3">Tarjetas · Sin recibo de sueldo</p>
         <h1 class="cu-page-title text-white mb-3">
           Tarjetas con beneficios sin recibo de sueldo en Uruguay

@@ -10,6 +10,7 @@
 <template>
   <VContainer class="traffic py-6 py-md-10">
     <header class="mb-6">
+      <ShareButtons corner />
       <p class="traffic__eyebrow mb-2">Transparencia · últimos 90 días</p>
       <h1 class="traffic__title cu-page-title mb-3">
         De dónde viene la gente que visita Cambio Uruguay

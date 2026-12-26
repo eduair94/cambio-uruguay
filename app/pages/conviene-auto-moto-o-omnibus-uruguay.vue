@@ -12,6 +12,7 @@
 <template>
   <VContainer class="transporte-page py-6 py-md-10">
     <header class="tp-header">
+      <ShareButtons corner />
       <h1 class="cu-page-title">¿Conviene comprar un auto, una moto o seguir en ómnibus?</h1>
       <p class="cu-lead lead mt-0">
         La cuenta completa de moverte todos los días en Montevideo: ómnibus, a pie, monopatín

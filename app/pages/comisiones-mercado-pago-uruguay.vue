@@ -1,6 +1,6 @@
 <template>
   <VContainer class="mp-fees-page py-8 py-md-12">
-    <VBreadcrumbs
+    <PageCrumbs
       class="px-0 pb-2"
       :items="[
         { title: 'Inicio', to: localePath('/') },

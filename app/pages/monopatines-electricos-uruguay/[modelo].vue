@@ -8,7 +8,7 @@ FIRST VIEWPORT: migas, foto, H1, "nuevo desde" con vendedores, la franja de fich
 -->
 <template>
   <VContainer class="modelo-page py-6 py-md-10">
-    <VBreadcrumbs :items="crumbs" class="px-0 mb-2" />
+    <PageCrumbs :items="crumbs" class="px-0 mb-2" />
 
     <header class="modelo-hero">
       <div class="modelo-hero__media">

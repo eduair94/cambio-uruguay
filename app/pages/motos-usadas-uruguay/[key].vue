@@ -9,7 +9,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 -->
 <template>
   <VContainer class="moto-ficha py-6 py-md-10 cu-prose">
-    <VBreadcrumbs :items="breadcrumbs" class="px-0 pb-2" />
+    <PageCrumbs :items="breadcrumbs" class="px-0 pb-2" />
 
     <!-- Un solo h1 en la plantilla, con el texto adaptado: dos <h1> en ramas excluyentes pasan
          cualquier grep y son una invitación a que el día de mañana se rendericen los dos. -->

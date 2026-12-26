@@ -1,6 +1,7 @@
 <template>
   <VContainer class="blue-page py-8 py-md-12">
     <header class="mb-8">
+      <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">DÓLAR BLUE</VChip>
       <h1 class="cu-page-title mb-3">
         Dólar blue hoy: cuánto está y qué cambia si cruzás a Argentina

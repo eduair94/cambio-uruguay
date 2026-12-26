@@ -13,6 +13,7 @@ sin animaciones que retrasen la consulta. Se hereda el sistema visual existente.
 <template>
   <VContainer class="mutualista-cost-page py-6 py-md-10" data-clarity-mask="True">
     <header class="page-intro mb-7">
+      <ShareButtons corner />
       <p class="source-kicker mb-2">{{ t('mutualistaCosts.kicker') }}</p>
       <h1 class="cu-page-title mb-3">{{ t('mutualistaCosts.title') }}</h1>
       <p class="lead mb-3">{{ t('mutualistaCosts.lead') }}</p>

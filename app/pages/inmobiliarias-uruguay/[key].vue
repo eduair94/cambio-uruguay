@@ -13,6 +13,7 @@
     </section>
     <template v-else>
       <header>
+        <ShareButtons corner />
         <p>{{ t('source') }}: {{ source }}</p>
         <h1 class="cu-page-title">{{ data.agency.name }}</h1>
         <p>{{ data.departments.join(' · ') }}</p>

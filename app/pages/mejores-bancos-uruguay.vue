@@ -11,6 +11,7 @@
     <!-- Hero -->
     <VCard variant="elevated" class="overflow-hidden mb-5 hero-card" elevation="8">
       <div class="hero on-dark pa-4 pa-md-6">
+        <ShareButtons corner text="Tier list de los mejores bancos de Uruguay 2026" />
         <p class="hero-eyebrow">Tier list · Actualizada en agosto de 2026</p>
         <h1 class="cu-page-title hero-title">
           Los mejores bancos de Uruguay
@@ -49,7 +50,6 @@
         >
           Ver el hilo original en r/Burises
         </a>
-        <ShareButtons text="Tier list de los mejores bancos de Uruguay 2026" />
       </div>
     </section>
 

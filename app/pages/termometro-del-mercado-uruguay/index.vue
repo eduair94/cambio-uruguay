@@ -14,6 +14,7 @@ lectura falla) dibuja el método y el FAQ.
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero">
+      <ShareButtons corner />
       <h1 class="hero__title cu-page-title">¿Suben o bajan los precios en Uruguay?</h1>
       <p class="hero__lead">
         Todos los días miramos las series de precios que guardamos —alquileres por barrio, viviendas

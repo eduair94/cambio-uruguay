@@ -1,6 +1,7 @@
 <template>
   <VContainer class="showcase py-6 py-md-10">
     <header class="mb-8">
+      <ShareButtons corner />
       <p class="showcase__eyebrow">Casos reales · verificados</p>
       <h1 class="cu-page-title mb-3">Quién usa las cotizaciones de Cambio Uruguay</h1>
       <p class="text-body-1 showcase__lead mb-4">

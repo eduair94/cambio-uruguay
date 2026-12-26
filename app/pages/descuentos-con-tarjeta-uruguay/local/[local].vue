@@ -1,7 +1,7 @@
 <template>
   <div class="location-page">
     <VContainer class="py-6">
-      <VBreadcrumbs class="px-0 pb-2" :items="breadcrumbs" />
+      <PageCrumbs class="px-0 pb-2" :items="breadcrumbs" />
 
       <header class="mb-6">
         <h1 class="cu-page-title mb-2">

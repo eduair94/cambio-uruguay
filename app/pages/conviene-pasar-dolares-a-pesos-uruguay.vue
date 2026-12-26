@@ -13,6 +13,7 @@
     </div>
 
     <header class="carry-head">
+      <ShareButtons corner />
       <h1 class="carry-title cu-page-title">
         ¿Te conviene pasar tus dólares a pesos para que rindan?
       </h1>

@@ -2,6 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero on-dark mb-8">
+      <ShareButtons corner />
       <p class="eyebrow">
         {{ REQUESTED_FEATURES.length }} cosas que existen porque alguien las pidió
       </p>

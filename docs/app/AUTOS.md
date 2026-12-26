@@ -1226,6 +1226,8 @@ retornados para ganar plata a tres años. No se cita ni se enlaza el hilo. `clas
 dentro de `sync_autos.ts` (también en la horaria) y escribe un documento, `carresalesnapshots`
 (`key: "used"`) → `/api/cars/resale`. Medido sobre 19.685 avisos reales el 26/12/2026: 15.888 usables,
 67 modelos con curva, 0,3 s, 15 KB. Una corrida con el catálogo rechazado no lo reescribe.
+Cuenta sólo los avisos vistos en los últimos 4 días, los mismos del directorio: `listings` trae además los que
+ya nadie ve, y la primera corrida en producción publicó con ellos 16.964 avisos y 56 modelos.
 
 - **Lo que conserva a 3 años** (`keep3`): la recta del informe (`rawAnnualDropOf`, la de `annualDropOf` sin
   el recorte) elevada a tres años. Se publica sólo con 30 avisos y si coincide, a 8 puntos, con la mediana

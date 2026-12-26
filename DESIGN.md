@@ -1347,10 +1347,12 @@ right edge, the title wraps beside it, and a phone shows only the icon. `PageHea
 `RentalsFamilyHeader` take it in their `share` slot. The block that holds it is not flex or grid (a
 float is ignored there). A listing sheet's title is long and shares its column with the photos, so
 there the button goes in the row of the crumbs, at the right (`<ListingTopbar>`, owner, 2026-12-25):
-inside `.cu-keep-together`, a flex, it had been drawn alone above the title, at the left. Anywhere
+inside `.cu-keep-together`, a flex, it had been drawn alone above the title, at the left. Any other
+page that opens with crumbs (every directory) writes them with `<PageCrumbs>`, which puts the button
+at the right end of that row (owner, 2026-12-26: 270 pages had it only in the footer). Anywhere
 else it joins a row that already exists (chips, actions). The end of every page already invites to
 share (`ReaderFollowUp`), so a page does not close with a second one.
-Guarded by `shareCorner.test.ts`.
+Guarded by `shareCorner.test.ts`, and `shareablePages.test.ts` fails a public page without it.
 
 ## Do's and Don'ts
 

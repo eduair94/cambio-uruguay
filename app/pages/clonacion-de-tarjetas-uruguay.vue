@@ -1,6 +1,7 @@
 <template>
   <VContainer class="cs-page py-6 py-md-10">
     <header class="hero pa-5 pa-md-8 rounded-lg mb-8">
+      <ShareButtons corner />
       <p class="eyebrow mb-2">Tarjetas · Seguridad · {{ reviewedLabel }}</p>
       <h1 class="cu-page-title mb-3">Cómo clonan una tarjeta en Uruguay</h1>
       <p class="hero-lead text-body-1 mb-4">

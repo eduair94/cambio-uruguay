@@ -6,7 +6,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
 -->
 <template>
   <VContainer class="chair-detail pt-1 pt-sm-4 pb-12">
-    <VBreadcrumbs :items="breadcrumbs" density="compact" class="px-0 py-1" />
+    <PageCrumbs :items="breadcrumbs" density="compact" class="px-0 py-1" />
 
     <template v-if="pending">
       <VSkeletonLoader type="heading, image, paragraph, table" color="transparent" />

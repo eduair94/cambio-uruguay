@@ -98,7 +98,7 @@ const cohortKey = (zone: string, type: HousingType, bedrooms: number) => `${zone
 
 interface RentPoint { monthlyUsd: number; perM2: number | null; seller: string }
 interface SeasonPoint { january: number; february: number | null; reveillon: number | null; seller: string }
-interface SalePoint { priceUsd: number; clean: boolean }
+interface SalePoint { priceUsd: number; clean: boolean; builtM2: number | null }
 
 function push<T>(map: Map<string, T[]>, key: string, value: T): void {
   const list = map.get(key);
@@ -146,8 +146,17 @@ export interface YieldModelInput {
   usdUyu: number;
 }
 
+/** What the finished homes of one neighbourhood sell and rent for, with no advert in the middle. */
+export interface HomeMarket {
+  sale: { medianUsd: number; medianBuiltM2: number; n: number };
+  annual: Pick<AnnualRentEstimate, "rentUsd" | "q25Usd" | "q75Usd" | "n" | "summerMarket"> | null;
+  season: Pick<SeasonRentEstimate, "januaryUsd" | "q25Usd" | "q75Usd" | "n"> | null;
+}
+
 export interface YieldModel {
   rentabilityOf(sale: PublicSaleListing): SaleRentability | null;
+  /** Homes of that exact neighbourhood, type and bedrooms; `null` without enough homes on sale. */
+  homesIn(department: string, neighborhood: string, propertyType: HousingType, bedrooms: number): HomeMarket | null;
   snapshot(seasonalReadAt: string | null): PropertyYieldSnapshot;
 }
 
@@ -206,7 +215,8 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
     if (bedrooms === null || priceUsd === null) continue;
     const zones = zoneKeys(row.department, row.locality, row.neighborhood);
     const clean = !row.conditions?.some(condition => condition === "project" || condition === "occupied" || condition === "needs_renovation");
-    for (const zone of Object.values(zones)) push(sale, cohortKey(zone!, row.propertyType, bedrooms), { priceUsd, clean });
+    const builtM2 = saleArea(row);
+    for (const zone of Object.values(zones)) push(sale, cohortKey(zone!, row.propertyType, bedrooms), { priceUsd, clean, builtM2 });
     if (zones.barrio && !zoneLabel.has(zones.barrio)) {
       zoneLabel.set(zones.barrio, { department: row.department, locality: row.locality, neighborhood: row.neighborhood });
     }
@@ -248,6 +258,9 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
     return result;
   };
 
+  const isSummerMarket = (zones: Partial<Record<YieldScope, string>>): boolean =>
+    Object.values(zones).some(zone => (summerZones.get(zone!) || 0) >= YIELD_POLICY.seasonalZoneAdverts);
+
   const annualOf = (row: PublicSaleListing, priceUsd: number, bedrooms: number): AnnualRentEstimate | null => {
     const zones = zoneKeys(row.department, row.locality, row.neighborhood);
     for (const scope of ["barrio", "localidad", "departamento"] as const) {
@@ -265,8 +278,7 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
       }
       const grossPct = 1200 * rentUsd / priceUsd;
       if (grossPct < YIELD_POLICY.grossBand[0] || grossPct > YIELD_POLICY.grossBand[1]) return null;
-      const summerMarket = Object.values(zones).some(zone => (summerZones.get(zone!) || 0) >= YIELD_POLICY.seasonalZoneAdverts);
-      return { rentUsd: round(rentUsd), q25Usd: round(q25), q75Usd: round(q75), n: cohort.n, scope, sizeAdjusted, summerMarket, grossPct: round(grossPct, 2) };
+      return { rentUsd: round(rentUsd), q25Usd: round(q25), q75Usd: round(q75), n: cohort.n, scope, sizeAdjusted, summerMarket: isSummerMarket(zones), grossPct: round(grossPct, 2) };
     }
     return null;
   };
@@ -306,6 +318,24 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
       else if (priceUsd < quantile(peers, 0.1)) pricePosition = "below";
     }
     return { version: 1, priceUsd: round(priceUsd), usdUyu: input.usdUyu, annual, season: seasonEstimate, pricePosition };
+  };
+
+  const homesIn: YieldModel["homesIn"] = (department, neighborhood, propertyType, bedrooms) => {
+    const zones = zoneKeys(department, "", neighborhood);
+    if (!zones.barrio) return null;
+    const key = cohortKey(zones.barrio, propertyType, bedrooms), prices = saleCohort(key);
+    if (!prices) return null;
+    const built = (sale.get(key) || []).filter(point => point.clean && point.builtM2 !== null && point.priceUsd >= prices[0]! && point.priceUsd <= prices.at(-1)!)
+      .map(point => point.builtM2!).sort((a, b) => a - b);
+    if (built.length < YIELD_POLICY.minimumSaleCohort) return null;
+    const annual = annualCohort(key, "barrio"), summer = seasonCohort(key, "barrio");
+    const at = (values: number[], p: number) => round(quantile(values, p));
+    return {
+      sale: { medianUsd: at(prices, 0.5), medianBuiltM2: at(built, 0.5), n: prices.length },
+      annual: annual && { rentUsd: at(annual.values, 0.5), q25Usd: at(annual.values, 0.25), q75Usd: at(annual.values, 0.75), n: annual.n,
+        summerMarket: isSummerMarket({ barrio: zones.barrio }) },
+      season: summer && { januaryUsd: at(summer.january, 0.5), q25Usd: at(summer.january, 0.25), q75Usd: at(summer.january, 0.75), n: summer.january.length },
+    };
   };
 
   const snapshot = (seasonalReadAt: string | null): PropertyYieldSnapshot => {
@@ -354,7 +384,7 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
     };
   };
 
-  return { rentabilityOf, snapshot };
+  return { rentabilityOf, homesIn, snapshot };
 }
 
 // ── The InfoCasas report, as El Observador published it ─────────────────────────────────────────

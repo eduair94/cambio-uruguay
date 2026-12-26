@@ -26,6 +26,7 @@
       <VBtn value="comprar">Tengo pesos</VBtn>
     </VBtnToggle>
 
+    <ShareButtons corner />
     <h1 class="cu-page-title ip-title">
       <template v-if="direction === 'comprar'">
         <template v-if="state.kind === 'gain'">

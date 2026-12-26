@@ -1,6 +1,7 @@
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="cu-eyebrow">Derechos del consumidor · Compras online · Uruguay</p>
       <h1 class="cu-page-title mb-2">
         Problemas con una compra online: qué podés exigir en cada caso

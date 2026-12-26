@@ -9,6 +9,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
 <template>
   <VContainer class="cu-prose first-rental py-6 py-md-10">
     <RentalsFamilyHeader :trail="crumbTrail" :eyebrow="c.eyebrow" :title="c.title">
+      <template #share><ShareButtons corner /></template>
       <p>{{ c.intro }}</p>
     </RentalsFamilyHeader>
 

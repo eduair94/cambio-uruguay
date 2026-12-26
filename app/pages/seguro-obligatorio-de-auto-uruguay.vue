@@ -14,6 +14,7 @@
     </nav>
 
     <header class="mb-8">
+      <ShareButtons corner />
       <VChip class="mb-4" color="primary" size="small" variant="tonal">
         <VIcon start size="small">mdi-car-emergency</VIcon>
         SEGURO OBLIGATORIO

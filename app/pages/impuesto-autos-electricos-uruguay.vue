@@ -2,6 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="cu-eyebrow">IMESI a autos eléctricos e híbridos · Decreto 147/026</p>
       <h1 class="cu-page-title mb-2">
         Desde el 1° de enero de 2027, el IMESI de los autos eléctricos e híbridos deja de ser plano

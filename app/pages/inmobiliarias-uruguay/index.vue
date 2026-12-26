@@ -1,6 +1,6 @@
 <template>
   <VContainer class="agencies-page">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: t('home'), to: localePath('/') },
         { title: globalT('nav.directorios'), to: localePath(DIRECTORIOS_HUB.path) },

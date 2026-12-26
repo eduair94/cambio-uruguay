@@ -5,6 +5,7 @@
       icon="mdi-credit-card-plus-outline"
       title="Cómo sacar cada tarjeta"
     >
+      <template #share><ShareButtons corner /></template>
       Quién la puede pedir, dónde se pide, qué cuesta y lo que el emisor no publica, para las
       {{ debit.length }} tarjetas de débito y los {{ credit.length }} programas de crédito del
       ranking. Cada dato enlaza a la página oficial de donde salió.

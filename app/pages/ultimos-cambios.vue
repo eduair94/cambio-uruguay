@@ -4,6 +4,7 @@
       <VCol cols="12" lg="10">
         <VCard variant="elevated" class="overflow-hidden mb-5 changes-hero-card" elevation="4">
           <div class="changes-hero on-dark pa-6 pa-md-8">
+            <ShareButtons corner />
             <div class="changes-hero__layout">
               <div class="d-flex align-center ga-4">
                 <VAvatar class="changes-hero__icon" size="52">

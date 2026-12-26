@@ -13,6 +13,7 @@
     </div>
 
     <header class="mb-5">
+      <ShareButtons corner />
       <p class="eyebrow mb-1">
         <VIcon size="small">{{ page.icon }}</VIcon>
         {{ page.label }} · descuentos vigentes

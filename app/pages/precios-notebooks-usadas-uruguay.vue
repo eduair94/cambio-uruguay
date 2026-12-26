@@ -9,7 +9,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
 -->
 <template>
   <VContainer class="py-6 py-md-10">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
         { title: 'Computadoras usadas', to: localePath(COMPUTADORAS_PATH) },

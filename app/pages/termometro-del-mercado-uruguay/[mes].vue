@@ -9,6 +9,7 @@ FORM: página de lectura; un mes sin informe (o una URL que no es un mes) es 404
 <template>
   <VContainer v-if="report" class="page py-6 py-md-10">
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="cu-eyebrow">Termómetro del mercado · Informe mensual</p>
       <h1 class="cu-page-title mb-2">Qué subió y qué bajó en {{ monthLabel }}</h1>
       <p class="text-body-1 text-medium-emphasis mb-2">

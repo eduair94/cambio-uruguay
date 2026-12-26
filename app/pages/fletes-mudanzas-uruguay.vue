@@ -9,6 +9,7 @@ FORM: Extension of the rental journey: searchable directory with progressively d
   <VContainer class="moving-page py-4">
     <NuxtLink :to="localePath('/alquilar-en-uruguay')" class="back-link">{{ c.back }}</NuxtLink>
     <header>
+      <ShareButtons corner />
       <h1 class="cu-page-title">{{ c.title }}</h1>
       <p class="moving-lead">{{ c.intro }}</p>
       <p class="moving-meta">

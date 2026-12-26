@@ -2,6 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero on-dark mb-8">
+      <ShareButtons corner />
       <p class="eyebrow">Actualización de la API pública · {{ RELEASE_LABEL }}</p>
       <h1 class="cu-page-title mb-3">API de cotización y variación intradía</h1>
       <p class="hero-lead text-body-1 mb-4">

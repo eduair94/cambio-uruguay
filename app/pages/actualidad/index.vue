@@ -7,6 +7,7 @@
       icon="mdi-bullhorn-outline"
       title="Lo que cambia en Uruguay y cómo te toca el bolsillo"
     >
+      <template #share><ShareButtons corner /></template>
       Un aumento, una ley, un servicio que se cae: qué pasó, a quién le afecta y cuánta plata es,
       con cada dato enlazado a su fuente.
       <template #after><RssFeedLink id="actualidad" class="ms-n3" /></template>

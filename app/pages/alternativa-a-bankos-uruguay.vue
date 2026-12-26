@@ -1,5 +1,6 @@
 <template>
   <v-container class="py-4">
+    <ShareButtons corner />
     <h1 class="cu-page-title mb-2">
       Alternativa web a Bankos: descuentos con tarjeta sin instalar nada
     </h1>

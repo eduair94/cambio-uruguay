@@ -1,6 +1,6 @@
 <template>
   <VContainer class="py-6 py-md-10">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: 'Motos usadas', to: localePath(MOTOS_PATH) },
         { title: '¿Cuánto vale mi moto?' },

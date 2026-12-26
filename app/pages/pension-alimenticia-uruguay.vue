@@ -1,6 +1,7 @@
 <template>
   <VContainer class="support-page py-8 py-md-12">
     <header class="mb-6 mb-md-8">
+      <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">FAMILIA Y DINERO</VChip>
       <h1 class="cu-page-title mb-4">Pensión alimenticia en Uruguay: cuánto es y cómo se fija</h1>
       <p class="cu-lead mt-0 mb-6">
