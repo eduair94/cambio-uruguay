@@ -95,7 +95,11 @@
         {{ formatCarUsd(cohort.p25) }} a {{ formatCarUsd(cohort.p75) }}. {{ asks }}
         {{ formatCarUsd(car.priceUsd) }}.
       </p>
-      <p v-if="isNew" class="text-body-2 text-medium-emphasis mb-2">
+      <p v-if="isNew && !car.trim" class="text-body-2 text-medium-emphasis mb-2">
+        El aviso no deja claro qué versión es, así que no damos un veredicto: entre versiones de un
+        {{ car.model }} el precio cambia mucho.
+      </p>
+      <p v-else-if="isNew" class="text-body-2 text-medium-emphasis mb-2">
         Todavía no hay otros cinco avisos 0 km de la misma versión, así que no damos un veredicto:
         entre versiones de un {{ car.model }} el precio cambia mucho.
       </p>

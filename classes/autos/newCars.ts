@@ -18,7 +18,8 @@ import type {
 } from "./publicTypes";
 import { declaredRisks } from "./risk";
 import { quantile } from "./stats";
-import type { CarDetail, CarListing } from "./types";
+import { buildTrimIndex, matchTrim, mineTrims, trimLabelFor, type TrimCorpusRow, type TrimIndex } from "./catalog/trims";
+import type { CarDetail, CarListing, CarModelVocabulary } from "./types";
 
 export const NEW_CAR_POLICY = {
   /** Debajo de esta parte de la mediana de su modelo, el número no es el precio del auto. */
@@ -213,12 +214,28 @@ export function usedCarPrices(listings: readonly CarListing[], now: Date): UsedC
 }
 
 /**
+ * Las versiones de los modelos que los usados no nombran: un modelo recién llegado no tiene ninguno, y sin
+ * versión un 0 km no se puede comparar con otro. Se minan de los propios 0 km, títulos y fichas, y sólo para
+ * esos modelos: en los demás manda el vocabulario de los usados, que es el que cruza los dos precios.
+ */
+export function newCarVersions(rows: readonly TrimCorpusRow[], known: readonly CarModelVocabulary[]): CarModelVocabulary[] {
+  const keyOf = (vocabulary: CarModelVocabulary): string => `${vocabulary.brandId}|${vocabulary.modelId}`;
+  const named = new Set(known.filter(vocabulary => vocabulary.trims.length).map(keyOf));
+  return mineTrims(rows).filter(vocabulary => vocabulary.trims.length && !named.has(keyOf(vocabulary)));
+}
+
+/**
  * Un 0 km con su ficha: de ahí salen carrocería, puertas, color, medidas, equipamiento, galería y teléfono.
  * Las banderas y el precio siguen saliendo del aviso: las concesionarias escriben «financiamos», «permutamos»
  * o el precio de otra versión en la descripción de casi todos, y leídas como en un usado sacarían el auto
- * del catálogo o le cambiarían el precio.
+ * del catálogo o le cambiarían el precio. La versión, sólo si el título no la dice.
  */
-export const withNewCarDetail = (listing: CarListing, detail: CarDetail | null): CarListing => (detail ? { ...listing, detail } : listing);
+export function withNewCarDetail(listing: CarListing, detail: CarDetail | null, trims: readonly string[] = [], index: TrimIndex = buildTrimIndex(trims)): CarListing {
+  if (!detail) return listing;
+  if (listing.trim || !detail.version) return { ...listing, detail };
+  const trim = matchTrim(detail.version, index);
+  return { ...listing, detail, trim, trimLabel: trimLabelFor(trim, trims) };
+}
 
 /** Lo que un 0 km comparte con un usado y calcula la corrida: teléfono, costo de tenerlo y repuestos. */
 export interface NewCarExtras {

@@ -256,6 +256,13 @@ describe("publishCarContacts", () => {
     expect(collection.deleteMany).toHaveBeenCalledWith({ key: { $nin: ["ml-MLU1"] } });
   });
 
+  it("los avisos de un catálogo que no se reescribió conservan su número", async () => {
+    const collection = { ...fakeCollection(), deleteMany: vi.fn(async () => ({ deletedCount: 0 })) };
+    collections.set("carcontacts", collection);
+    await publishCarContacts([{ ...record, phones: [...record.phones] }], "2026-09-21T00:00:00.000Z", ["ml-MLU2"]);
+    expect(collection.deleteMany).toHaveBeenCalledWith({ key: { $nin: ["ml-MLU1", "ml-MLU2"] } });
+  });
+
   it("with no adverts left it empties the base instead of keeping stale numbers", async () => {
     const collection = { ...fakeCollection(), deleteMany: vi.fn(async () => ({ deletedCount: 7 })) };
     collections.set("carcontacts", collection);

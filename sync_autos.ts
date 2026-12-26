@@ -22,12 +22,12 @@ import { carContactHash } from "./classes/autos/contacts/optout";
 import { DEALER_CONTACT_SOURCES, readDealerContacts, type DealerContactRecord } from "./classes/autos/contacts/dealers";
 import { buildCarCostBase, buildPatenteIndex, costClaimOf, INSURANCE_READER_VERSION, type CarCostClaim } from "./classes/autos/declaredCosts";
 import { fetchCarDetails } from "./classes/autos/detail";
-import { buildTrimIndex, mineTrims, type TrimCorpusRow } from "./classes/autos/catalog/trims";
+import { buildTrimIndex, mineTrims, type TrimCorpusRow, type TrimIndex } from "./classes/autos/catalog/trims";
 import { carKey, enrichCarListing } from "./classes/autos/enrich";
 import { runFacebook } from "./classes/autos/facebookRun";
 import { buildMarketSnapshots } from "./classes/autos/market";
-import { buildNewCarCatalog, foldNewCarCopies, newCarPrices, usedCarPrices, withNewCarDetail, type NewCarPrices } from "./classes/autos/newCars";
-import { CAR_NEW_META_KEY, loadNewCatalogMeta, loadStoredNewCars, publishNewCarCatalog } from "./classes/autos/newStore";
+import { buildNewCarCatalog, foldNewCarCopies, newCarPrices, newCarVersions, usedCarPrices, withNewCarDetail, type NewCarPrices } from "./classes/autos/newCars";
+import { CAR_NEW_CATALOG_COLLECTION, CAR_NEW_META_KEY, loadNewCatalogMeta, loadStoredNewCars, publishNewCarCatalog } from "./classes/autos/newStore";
 import { fold, slugify } from "./classes/autos/normalize";
 import { createOwnership, fetchCarFuelPrices } from "./classes/autos/ownership";
 import { attachSize } from "./classes/autos/size";
@@ -46,9 +46,9 @@ import { harvestWebSource, sourceEnabled, WEB_SOURCES } from "./classes/autos/so
 import type { WebCarContext } from "./classes/autos/sources/common";
 import { harvestMercadoLibreCars } from "./classes/autos/sources/mercadolibre";
 import {
-  collapseRefusal, loadBranchSnapshots, saveBranchSnapshots, sameMlCar, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
+  CAR_CATALOG_COLLECTION, collapseRefusal, loadBranchSnapshots, saveBranchSnapshots, sameMlCar, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
   loadRetiredCarSpans, loadSaleSpeedObservations, loadSourceMetas, loadStoredCars,
-  loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, saveCarDetails, saveCarHarvest,
+  loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, publishedCarKeys, saveCarDetails, saveCarHarvest,
   loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarPartsReports, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveCostReader, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
   saveSourceHarvest, saveSourceMeta, saveVocabularies,
   sourceMetaRecord,
@@ -194,10 +194,12 @@ async function main(): Promise<void> {
   const trimIndexes = new Map(
     [...trimsByModel].map(([key, trims]) => [key, buildTrimIndex(trims, officialTrims.get(key) ?? [])] as const),
   );
-  const enrich = (doc: StoredCar, detail: CarDetail | null): CarListing => {
-    const key = `${doc.listing.brandId}|${doc.listing.modelId}`;
+  interface ModelVersions { trims: readonly string[]; index?: TrimIndex }
+  const modelKeyOf = (doc: StoredCar): string => `${doc.listing.brandId}|${doc.listing.modelId}`;
+  const versionsOf = (doc: StoredCar): ModelVersions => ({ trims: trimsByModel.get(modelKeyOf(doc)) ?? [], index: trimIndexes.get(modelKeyOf(doc)) });
+  const enrich = (doc: StoredCar, detail: CarDetail | null, versions: ModelVersions = versionsOf(doc)): CarListing => {
     return enrichCarListing(doc.listing, {
-      usdUyu, trims: trimsByModel.get(key) ?? [], trimIndex: trimIndexes.get(key),
+      usdUyu, trims: versions.trims, trimIndex: versions.index,
       firstSeen: doc.firstSeen, lastSeen: doc.lastSeen, priceHistory: doc.priceHistory ?? [], detail,
       photoCheck: doc.photoCheck ?? null,
     });
@@ -344,7 +346,12 @@ async function main(): Promise<void> {
     const docs = newSnapshotFile ? storedFrom((JSON.parse(fs.readFileSync(newSnapshotFile, "utf8")) as CarHarvestResult).listings)
       : dryRun ? [] : await loadStoredNewCars(now);
     newDocs = docs.length;
-    const read = docs.map(doc => withNewCarDetail(enrich(doc, null), doc.detail)).filter(listing => !IS_A_PART.test(fold(listing.title).trim()));
+    const own = new Map<string, ModelVersions>(newCarVersions(docs.map(doc => trimRowOf(doc)), vocabularies)
+      .map(({ brandId, modelId, trims }) => [`${brandId}|${modelId}`, { trims, index: buildTrimIndex(trims) }]));
+    const read = docs.map(doc => {
+      const versions = own.get(modelKeyOf(doc)) ?? versionsOf(doc);
+      return withNewCarDetail(enrich(doc, null, versions), doc.detail, versions.trims, versions.index);
+    }).filter(listing => !IS_A_PART.test(fold(listing.title).trim()));
     const keys = new Set(read.map(listing => listing.key));
     const described = attachBodyType(attachFuelEconomy(attachModelFuel([...listings, ...read])));
     newCars = attachSafety(attachSize(attachDimensions(attachModelFacts(described))), ncap).filter(listing => keys.has(listing.key));
@@ -401,7 +408,13 @@ async function main(): Promise<void> {
     const { snapshots, changed } = analyzeOnly ? { snapshots: previous, changed: false }
       : await refreshBranchSites(previous, sites, at);
     if (changed && !dryRun) await saveBranchSnapshots(snapshots, at.toISOString());
-    const extra = branchContacts([...listings, ...newCars], snapshots, new Set(contacts.map(c => c.key)), optOuts, at);
+    // Un usado se respalda sólo con usados, como siempre; a un 0 km lo respaldan los dos.
+    const covered = new Set(contacts.map(c => c.key));
+    const newKeys = new Set(newCars.map(car => car.key));
+    const extra = [
+      ...branchContacts(listings, snapshots, covered, optOuts, at),
+      ...branchContacts([...listings, ...newCars], snapshots, covered, optOuts, at).filter(contact => newKeys.has(contact.key)),
+    ];
     contacts.push(...extra);
     console.log(`[autos] sucursales ML: ${snapshots.reduce((n, s) => n + s.branches.length, 0)} locales, ${extra.length} avisos cubiertos`);
   }
@@ -574,22 +587,31 @@ async function main(): Promise<void> {
   if (catalogRefusal) console.warn(`[autos] ${catalogRefusal}`);
   else {
     await publishCarCatalog(catalog.listings, catalog.meta);
-    // Un 0 km que no llega a su catálogo tampoco deja un teléfono.
-    const catalogKeys = new Set([...catalog.listings, ...(newCatalog?.listings ?? [])].map(row => row.key));
-    const published = await publishCarContacts(contacts.filter(contact => catalogKeys.has(contact.key)), generatedAt);
-    console.log(`[autos] teléfonos publicados ${published.written}, borrados ${published.removed}`);
     if (markets.length) await publishCarMarkets(markets);
     else console.log("[autos] sin modelos con avisos frescos suficientes; se saltea la publicación de mercados");
   }
+  let newPublished = false;
   if (newCatalog) {
     try {
       const refusal = collapseRefusal((await loadNewCatalogMeta())?.listings, newCatalog.listings.length, "catálogo 0 km");
       if (refusal) console.warn(`[autos] ${refusal}`);
-      else await publishNewCarCatalog(newCatalog.listings, newCatalog.meta);
+      else {
+        await publishNewCarCatalog(newCatalog.listings, newCatalog.meta);
+        newPublished = true;
+      }
     } catch (error) {
       console.error("[autos] no se pudo publicar el catálogo 0 km; se conserva el anterior:", error);
     }
   }
+  // Los teléfonos, después de los dos catálogos: de cada uno que se reescribió, los de sus avisos; del que
+  // se conservó, los que ya tenía. Si no, sus botones quedarían sin número.
+  const rewritten = new Set([...(catalogRefusal ? [] : catalog.listings), ...(newPublished ? newCatalog!.listings : [])].map(row => row.key));
+  const keptKeys = [
+    ...(catalogRefusal ? await publishedCarKeys(CAR_CATALOG_COLLECTION) : []),
+    ...(newPublished ? [] : await publishedCarKeys(CAR_NEW_CATALOG_COLLECTION)),
+  ];
+  const published = await publishCarContacts(contacts.filter(contact => rewritten.has(contact.key)), generatedAt, keptKeys);
+  console.log(`[autos] teléfonos publicados ${published.written}, borrados ${published.removed}`);
   const previousStats = await loadOpportunityStats();
   const snapshotRefusal = collapseRefusal(previousStats?.input, snapshot.stats.input, "oportunidades");
   if (snapshotRefusal) console.warn(`[autos] ${snapshotRefusal}`);

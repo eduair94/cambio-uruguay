@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { attachBodyType } from "../../classes/autos/bodyType";
-import { buildNewCarCatalog, foldNewCarCopies, newCarPrices, pricedNewCars, publicNewCar, usedCarPrices, withNewCarDetail } from "../../classes/autos/newCars";
+import { buildNewCarCatalog, foldNewCarCopies, newCarPrices, newCarVersions, pricedNewCars, publicNewCar, usedCarPrices, withNewCarDetail } from "../../classes/autos/newCars";
 import type { PublicCarOwnership, PublicCarPartsGrade } from "../../classes/autos/publicTypes";
 import type { CarDetail, CarListing } from "../../classes/autos/types";
 
@@ -48,6 +48,20 @@ describe("foldNewCarCopies", () => {
     ]).map(listing => listing.key);
     expect(copies("2026-12-23T03:00:00.000Z")).toEqual(["ml-1"]);
     expect(copies("2026-12-16T03:00:00.000Z")).toEqual(["ml-2"]);
+  });
+});
+
+describe("la versión de un 0 km", () => {
+  const rows = [["Shark", "Premium"], ["Shark", "Advanced"], ["Onix", "Midnight"], ["Onix", "Redline"]].flatMap(([model, version]) =>
+    Array.from({ length: 3 }, () => ({ brandId: "1", modelId: model!, brand: "Byd", model: model!, title: `Byd ${model} ${version}` })));
+  it("sale de los propios 0 km sólo en los modelos que los usados no nombran", () => {
+    const versions = newCarVersions(rows, [{ brandId: "1", modelId: "Onix", trims: ["LTZ"] }, { brandId: "1", modelId: "Shark", trims: [] }]);
+    expect(versions.map(item => item.modelId)).toEqual(["Shark"]);
+    expect([...versions[0]!.trims].sort()).toEqual(["advanced", "premium"]);
+  });
+  it("la dice la ficha cuando el título calla, y el título manda si la dice", () => {
+    expect(withNewCarDetail(car(), detail(), ["Premier", "LTZ"])).toMatchObject({ trim: "premier", trimLabel: "Premier" });
+    expect(withNewCarDetail(car({ trim: "ltz", trimLabel: "LTZ" }), detail(), ["Premier", "LTZ"])).toMatchObject({ trim: "ltz", trimLabel: "LTZ" });
   });
 });
 
