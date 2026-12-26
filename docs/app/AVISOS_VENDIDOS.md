@@ -66,7 +66,8 @@ con la suya. Sólo la primera prueba una baja: algunos borrados (2 de 24) rediri
 nombrarlo, y eso y un 404 quedan «sin aclarar» y no se publican. `classes/closedlistings/confirm.ts`
 pregunta por hasta 240 por corrida, con un segundo entre uno y otro (unos 9 minutos), guarda cada
 respuesta en la privada `closedlistingchecks` al recibirla y vuelve a preguntar a la semana por los que
-no estaban dados de baja. Cinco negativas seguidas (403, 429, 5xx o sin conexión) cortan la corrida. La cola inicial (13.800
+no estaban dados de baja. Viviendas y alquileres se turnan en la
+cola. Cinco negativas seguidas (403, 429, 5xx o sin conexión) cortan la corrida. La cola inicial (13.800
 avisos) se vacía en unos dos días y medio; mientras tanto las viviendas y los alquileres aparecen de a
 poco.
 
