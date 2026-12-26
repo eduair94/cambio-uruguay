@@ -14,14 +14,18 @@ const item = (over: Partial<ClosedItem> = {}): ClosedItem => ({ id: "1", state: 
 
 describe("closedListing", () => {
   it("publishes what the advert asked, its place and that its portal says it sold", () => {
-    expect(closedListing(input())).toMatchObject({ price: 55_000, currency: "UYU", place: "Maldonado", certain: 1, words: "pc gamer gama media maldonado" });
+    expect(closedListing(input())).toMatchObject({ price: 55_000, currency: "UYU", place: "Maldonado", certain: 2, words: "pc gamer gama media maldonado" });
   });
   it("an advert Facebook took down keeps no photo and no link, and is not called sold", () => {
     expect(closedListing(input({ state: "removed" }))).toMatchObject({ image: null, url: null, certain: 0 });
   });
   it("drops a price nobody asks in that currency instead of publishing it wrong", () => {
     expect(closedListing(input({ price: 950 }))).toMatchObject({ price: null, currency: null });
+    expect(closedListing(input({ price: 11_111 }))).toMatchObject({ price: null, currency: null });
     expect(closedListing(input({ price: 950, currency: "USD" }))).toMatchObject({ price: 950, currency: "USD" });
+  });
+  it("sold comes before reserved, and both before what just left", () => {
+    expect((["sold", "reserved", "paused", "removed", "unlisted"] as const).map(state => closedListing(input({ state }))!.certain)).toEqual([2, 1, 1, 0, 0]);
   });
   it("never keeps a picture address that expires", () => {
     expect(closedListing(input({ image: "https://scontent.fbcdn.net/a.jpg" }))!.image).toBeNull();

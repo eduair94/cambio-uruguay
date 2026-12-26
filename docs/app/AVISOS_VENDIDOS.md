@@ -23,8 +23,8 @@ vendió / publicaciones pausadas», para todos los directorios.
 | `unlisted` | Su portal lo dio de baja (ver abajo cómo se sabe) | «Ya no está publicado» |
 
 **Un aviso que se fue no es una venta.** Mercado Libre vence los avisos a los 30 días y cualquiera
-puede borrar el suyo, así que `removed` y `unlisted` nunca dicen «vendido» y van después de los otros
-en el orden por defecto (`certain`). El precio va siempre con «Pedía»: por cuánto se cerró no lo
+puede borrar el suyo, así que `removed` y `unlisted` nunca dicen «vendido». En el orden por defecto (`certain`) van
+primero los vendidos, después los reservados y pausados, y al final ésos. El precio va siempre con «Pedía»: por cuánto se cerró no lo
 publica nadie.
 
 La fecha de `sold`, `reserved`, `paused` y `removed` es el día que lo vimos así; la de `unlisted`, el
@@ -74,7 +74,7 @@ Para sumar un portal hay que medirlo primero: una muestra de los que dejamos de 
 vivos como control.
 
 Un precio que en esa moneda no pide nadie se deja vacío (`PESO_FLOOR`): Facebook rotula todo en pesos
-y «950» por una PC son dólares. Un aviso `removed` no lleva foto ni enlace: quien lo borró borró
+y «950» por una PC son dólares. Tampoco se publica uno de relleno («$ 11.111», `isPlaceholderPrice`). Un aviso `removed` no lleva foto ni enlace: quien lo borró borró
 también eso. Sólo se guardan fotos que no vencen.
 
 ## Guardas
