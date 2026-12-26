@@ -75,7 +75,11 @@ export function placesGateway(base: string): PlacesGateway {
   };
   return {
     search: async query => ((await ask("textSearch", { query })).results ?? []).map(googleFacts).filter((facts): facts is GoogleFacts => !!facts),
-    details: async placeId => googleFacts((await ask("placeDetails", { place_id: placeId, fields: DETAIL_FIELDS })).result),
+    details: async placeId => {
+      const { status, result } = await ask("placeDetails", { place_id: placeId, fields: DETAIL_FIELDS });
+      if (status === "OK" && !(result as { geometry?: unknown } | undefined)?.geometry) throw new GoogleUnavailable("placeDetails: OK sin la ficha");
+      return googleFacts(result);
+    },
   };
 }
 

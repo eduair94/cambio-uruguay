@@ -14,21 +14,22 @@ const MAX_BODY = 256 * 1024;
 
 export type GeocodeFetch = (query: string) => Promise<unknown>;
 
-/** First Google result for the query, or null. Never throws: a geocoder outage is "no point". */
-export const fetchGeocode: GeocodeFetch = async (query) => {
+/** First Google result for the query, or null if Google knows none. Throws when the geocoder did not answer. */
+export const askGeocoder: GeocodeFetch = async (query) => {
   const url = new URL("/geocode", RENTALS_GEOCODER_URL);
   url.search = new URLSearchParams({ address: query, components: "country:UY", language: "es", region: "uy" }).toString();
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), redirect: "error" });
-    if (!response.ok) return null;
-    const text = await response.text();
-    if (text.length > MAX_BODY) return null;
-    const body = JSON.parse(text) as { results?: unknown[] };
-    return Array.isArray(body.results) ? body.results[0] ?? null : null;
-  } catch {
-    return null;
-  }
+  const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), redirect: "error" });
+  if (!response.ok) throw new Error(`geocoder: HTTP ${response.status}`);
+  const text = await response.text();
+  if (text.length > MAX_BODY) throw new Error("geocoder: answer too long");
+  const body = JSON.parse(text) as { status?: string; results?: unknown[] };
+  if (Array.isArray(body.results) && body.results.length) return body.results[0];
+  if (body.status !== "ZERO_RESULTS" && body.status !== "OK") throw new Error(`geocoder: ${body.status ?? "no status"}`);
+  return null;
 };
+
+/** The same, never throwing: a geocoder outage is "no point". */
+export const fetchGeocode: GeocodeFetch = (query) => askGeocoder(query).catch(() => null);
 
 export interface GeocodeBudget {
   remaining: number;

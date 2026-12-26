@@ -55,6 +55,9 @@ igual con lo que ya se sabía y el job sale con 1.
 | Punto de los que no están en Google | geocodificador, con la regla de sucursales del BCU, y adentro del departamento | 180 días |
 | Sitio web: servicios, redes y fotos | HTTP directo, `robots.txt` respetado, hasta unas pocas páginas (`website.ts`) | 30 días |
 
+Una lectura del sitio a medias (una página o una foto que no contestó) o vacía no reemplaza a la buena durante
+120 días. Un servicio caído nunca se anota como «no está»: se vuelve a preguntar en la corrida siguiente.
+
 Leído el 26/12/2026: 367 en Google (314 con puntaje, 15 cerrados), 658 con punto, 151 con sitio web, 123
 con servicios y 64 con fotos.
 
@@ -70,13 +73,16 @@ con servicios y 64 con fotos.
   negación, una pregunta frecuente, una necesidad («requieren atención médica»), lo que dijo un familiar ni una
   frase con el nombre de una persona. Las 645 frases del 26/12/2026 se leyeron una por una: las que ninguna regla
   distingue están en `notServices` de `reviewed.json`, y en `notTheirs` los sitios de una red o de una mutualista,
-  que hablan de otra cosa. Las reglas por servicio están en `services.ts`.
+  que hablan de otra cosa. Las reglas por servicio están en `services.ts`. El sitio de una cadena chica (12 sitios,
+  de dos a cinco casas cada uno, el 26/12/2026) sí cuenta para todas sus casas, a propósito: la ficha avisa que es de
+  una red, que no siempre dice cuál ofrece cada cosa, y nombra las otras.
 - **Las opiniones y las fotos de Google se piden en vivo** al tocar el botón de la ficha
   (`/api/residenciales/google/<slug>`) y no se guardan: las condiciones de Places no lo permiten. De las
   fotos, sólo las que subió el propio negocio. Cada pedido se cobra: hay tope por visitante, por minuto y
   por día.
 - **La dirección de una ficha no cambia** aunque una lista nueva escriba distinto el nombre o la puerta: el id se
   hereda si es la misma casa (`keepIds`, la regla que une las listas) y, con él, la página, lo revisado y lo pagado.
+  La de una que ya no está queda en `retired` del documento y no se le da a otra.
   Entre la edición de enero y la de junio de 2026 les pasó a cuatro.
 
 ## La ficha y el mapa
@@ -87,13 +93,32 @@ con servicios y 64 con fotos.
 - El JSON-LD no lleva el puntaje: es de Google, no nuestro.
 - El mapa (`?vista=mapa`) trae de una vez todos los de la búsqueda que tienen punto
   (`/api/residenciales/mapa`). Comparte con el de ventas `useMapSelection`, `MapFrame` y `MapResultsRail`.
+  El punto de partida es una dirección escrita (`MapPlaceField`, el buscador del asesor de bicicletas: gratis
+  salvo las esquinas, que resuelve Google), la ubicación propia o donde se arrastre; no se guarda ni va en el enlace.
 - `RESIDENCIALES_PREVIEW_FILE=<json>` en `nuxt dev` dibuja las páginas sin base: `{ document, sites }`.
+
+## Los precios
+
+Ninguna ficha dice cuánto cobra esa casa, porque no lo sabemos: el 26/12/2026 se abrieron 124 de los 140 sitios
+web del directorio (la portada y las páginas que hablan de precios o planes) y ninguno publica su tarifa. Se
+muestran dos referencias (`PriceReference.vue`, cifras en `app/utils/residencialesContent.ts`):
+
+- **Avisos**: los de «Residencias para Adultos» de Mercado Libre (`MLU9057`) y Facebook Marketplace, leídos a
+  mano por título y precio. Entraron 21 (7 y 14): quedan afuera los precios simbólicos («1.111»), los repetidos,
+  los de cuidadores, los que no se sabe qué ofrecen y uno para pacientes psiquiátricos. En miles de pesos: 19,
+  24,5, 25 ×3, 28 ×2, 30 ×2, 32 ×2, 35 ×4, 38 ×2, 39, 40, 45, 65. No se leyó la descripción, así que no se sabe
+  qué incluye cada uno.
+- **Guía**: la Red de Residenciales, un sitio comercial que no dice de dónde saca sus cifras.
+
+No se atribuye un aviso a una ficha ni se promedian las dos. Para actualizarlos se repiten las búsquedas
+(«residencial adulto mayor», «casa de salud», «hogar de ancianos») y se cambian las constantes con su fecha.
 
 ## Pedidos de baja
 
-Llegan por `/contacto`. El nombre, el departamento, la dirección y los teléfonos de la ficha van a
-`RESIDENCIAL_OPT_OUT` (`classes/residenciales/build.ts`) y sale en la corrida siguiente al deploy. Se reconoce con
-la regla que une las listas, así que sigue afuera aunque una edición nueva lo escriba distinto. Para sacar sólo las fotos, se quitan de `photos` en `reviewed.json`.
+Llegan por `/contacto`. El `id`, el nombre, el departamento, la localidad, el barrio, la dirección y los teléfonos de
+la ficha publicada van tal cual a `RESIDENCIAL_OPT_OUT` (`classes/residenciales/build.ts`) y sale en la corrida
+siguiente al deploy. Se reconoce por el id o con la regla que une las listas, así que sigue afuera aunque una edición
+nueva lo escriba distinto. Antes de publicar, `--dry-run`: avisa si una baja anotada no sacó ninguna ficha. Para sacar sólo las fotos, se quitan de `photos` en `reviewed.json`.
 
 ## Las zonas
 

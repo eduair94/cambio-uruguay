@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { lookUpBarrios } from "../../classes/residenciales/barrio";
 import { buildEntries, keepIds, listsAreThin } from "../../classes/residenciales/build";
 import { mergeLists } from "../../classes/residenciales/merge";
@@ -252,9 +252,11 @@ describe("el barrio de cada dirección", () => {
 
   it("con el geocodificador caído no anota nada, y la próxima corrida vuelve a preguntar", async () => {
     const addresses = Array.from({ length: 60 }, (_, index) => `Calle ${index}`);
-    const { barrios, answered } = await lookUpBarrios(addresses, [], "2026-12-26", async () => null, async () => false);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { barrios, answered } = await lookUpBarrios(addresses, [], "2026-12-26", async () => { throw new Error("caído"); });
     expect(barrios).toEqual([]);
     expect(answered).toBe(false);
+    vi.restoreAllMocks();
   });
 });
 
@@ -267,6 +269,22 @@ describe("una edición nueva escribe distinto a la misma casa", () => {
 
   it("conserva el identificador, y con él su página", () => {
     expect(ids([home("nuevo", "Residencial Cristal", "Ituzaingó 434")], [home("viejo", "Cristal", "Ituzaingó 436")])).toEqual(["viejo"]);
+  });
+  it("dos letras distintas en la misma puerta son un error de tipeo; en otra, otra casa", () => {
+    expect(ids([home("nuevo", "Residencial Kala", "Rodó 12")], [home("viejo", "Residencial Kalas", "Rodó 12")])).toEqual(["viejo"]);
+    expect(ids([home("nuevo", "Residencial Kala", "Rodó 90")], [home("viejo", "Residencial Kalas", "Rodó 12")])).toEqual(["nuevo"]);
+  });
+  it("en un kilómetro o una manzana dos letras distintas son dos casas", () => {
+    for (const place of ["Ruta 8 km 30", "Manzana 12 solar 5"]) {
+      expect(ids([home("nuevo", "Residencial Alma", place)], [home("viejo", "Residencial Alba", place)])).toEqual(["nuevo"]);
+    }
+  });
+  it("mientras no se ubique su dirección nueva conserva el barrio que tenía", () => {
+    const at = (entry: ResidencialEntry, area: string | null): ResidencialEntry => ({ ...entry, department: "Montevideo", locality: "Montevideo", area });
+    const before = at(home("viejo", "Cristal", "Ituzaingó 436"), "Ciudad Vieja");
+    expect(keepIds([at(home("nuevo", "Residencial Cristal", "Ituzaingó 434"), null)], [before])).toMatchObject([{ id: "viejo", area: "Ciudad Vieja" }]);
+    // «Rio Negro» y «Río Negro» dan el mismo id y son dos direcciones para el geocodificador.
+    expect(keepIds([at(home("viejo", "Cristal", "Ituzaingo 436"), null)], [before])[0].area).toBe("Ciudad Vieja");
   });
   it("otra casa no hereda el de una que se fue, ni el de una que sigue", () => {
     expect(ids([home("nuevo", "Los Pinos", "Rodó 12")], [home("viejo", "Cristal", "Ituzaingó 436")])).toEqual(["nuevo"]);
@@ -281,7 +299,12 @@ describe("una edición nueva escribe distinto a la misma casa", () => {
 
 it("quien pidió la baja sigue afuera aunque la lista nueva lo escriba distinto", () => {
   const now = [home("Residencial Talabi", "Bilbao 1570"), home("Residencial Los Aromos", "Copacabana 6813")];
-  const left = [{ name: "Los Aromos", department: now[1].department, locality: now[1].locality, area: null, address: "Copacabana 6815", phones: [] }];
+  const left = [{ id: "otro", name: "Los Aromos", department: now[1].department, locality: now[1].locality, area: null, address: "Copacabana 6815", phones: [] }];
   expect(buildEntries(lists({ now }), []).map(entry => entry.name)).toEqual(["Residencial Los Aromos", "Residencial Talabi"]);
   expect(buildEntries(lists({ now }), [], left).map(entry => entry.name)).toEqual(["Residencial Talabi"]);
+  const nameless = [home("Sin nombre", "Copacabana 6813")];
+  const [published] = buildEntries(lists({ now: nameless }), []);
+  expect(buildEntries(lists({ now: nameless }), [], [{ ...published, address: "Copacabana 1" }])).toEqual([]);
+  expect(published.name).toBe("Residencial sin nombre comercial");
+  expect(buildEntries(lists({ now: [home("Los Aromos", "Copacabana 6813")] }), [], [published])).toEqual([]);
 });
