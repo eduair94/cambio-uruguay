@@ -70,6 +70,9 @@ export interface CheckResult {
   stopped: boolean;
 }
 
+/** Whether a portal answered about the adverts, or had none to answer about: all unclear is a changed address. */
+export const answeredAsUsual = ({ asked, down, up, stopped }: CheckResult): boolean => !stopped && (asked === 0 || down + up > 0);
+
 const pause = (portal: ClosedPortal) => new Promise(resolve => setTimeout(resolve, portal.gapMs));
 
 /** Whether one of a few adverts seen these days still answers "up": if none does, "down" means nothing. */

@@ -11,7 +11,7 @@ import "./sentry_job";
 import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { countClosed } from "./classes/closedlistings/build";
-import { pruneChecks } from "./classes/closedlistings/confirm";
+import { answeredAsUsual, pruneChecks } from "./classes/closedlistings/confirm";
 import { readFacebookClosed, readPortalClosed } from "./classes/closedlistings/sources";
 import { dropToldElsewhere, saveClosedMeta, savePart } from "./classes/closedlistings/store";
 
@@ -30,12 +30,12 @@ async function main(): Promise<void> {
   const portals = await readPortalClosed(now, !dryRun);
   const rest = portals.rows.filter(row => !told.has(row.id));
   results.push(await savePart("portales", rest, { dryRun }));
-  const stopped = Object.keys(portals.checked).filter(portal => portals.checked[portal]!.stopped);
+  const silent = Object.keys(portals.checked).filter(portal => !answeredAsUsual(portals.checked[portal]!));
   if (!dryRun) {
     await pruneChecks(now);
-    await saveClosedMeta(now, Object.keys(portals.checked).filter(portal => !stopped.includes(portal)));
+    await saveClosedMeta(now, Object.keys(portals.checked).filter(portal => !silent.includes(portal)));
   }
-  if (stopped.length) console.warn(`[closed-listings] ${stopped.join(", ")}: no contesta como siempre, se dejó de preguntarle en esta corrida`);
+  if (silent.length) console.warn(`[closed-listings] ${silent.join(", ")}: no contesta como siempre`);
   console.log("[closed-listings]", JSON.stringify({ dryRun, results, checked: portals.checked, pending: portals.pending, counts: countClosed([...facebook.rows, ...rest]), ms: Date.now() - now.getTime() }));
   const thin = results.filter(result => result.thin);
   if (thin.length) {

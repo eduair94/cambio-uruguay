@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CLOSED_ESTADO, CLOSED_RUBROS as APP_RUBROS, CLOSED_STATES as APP_STATES, CLOSED_WINDOW_DAYS as APP_DAYS } from "../../app/utils/closedListings";
 import { CLOSED_WINDOW_DAYS, closedListing, countClosed, facebookClosed, rentalClosed, saleClosed, saleTwinKey, vehicleClosed, type ClosedInput, type ClosedItem } from "../../classes/closedlistings/build";
-import { askPortal, checkOf, checkQueue, takeTurns, type ClosedCheck } from "../../classes/closedlistings/confirm";
+import { answeredAsUsual, askPortal, checkOf, checkQueue, takeTurns, type ClosedCheck } from "../../classes/closedlistings/confirm";
 import { casaswebVerdict, checkId, CLOSED_PORTALS, gallitoVerdict, infocasasVerdict, portalAnswer } from "../../classes/closedlistings/portals";
 import { closedChanges, looksThin } from "../../classes/closedlistings/store";
 import { CLOSED_RUBROS, CLOSED_STATES, type ClosedListing } from "../../classes/closedlistings/types";
@@ -118,6 +118,13 @@ describe("asking a portal whether an advert is down", () => {
       expect(await askPortal({ ...portal, gapMs: 0 }, ids.slice(1), checks, [])).toMatchObject({ asked: 0, stopped: true });
       expect(checks.size).toBe(0);
     }
+  });
+  it("a portal that answers about no advert is not answering as usual; one with nothing due is", () => {
+    const run = { asked: 50, down: 0, up: 0, unclear: 50, refused: 0, stopped: false };
+    expect(answeredAsUsual(run)).toBe(false);
+    expect(answeredAsUsual({ ...run, up: 1, unclear: 49 })).toBe(true);
+    expect(answeredAsUsual({ ...run, down: 40, unclear: 5, refused: 5, stopped: true })).toBe(false);
+    expect(answeredAsUsual({ ...run, asked: 0, unclear: 0 })).toBe(true);
   });
   it("a refusal is not an answer: nothing is stored about the advert", () => {
     for (const portal of CLOSED_PORTALS) for (const status of [401, 403, 429, 500, 503]) expect(portalAnswer(portal, "1", reply(status))).toBeNull();
