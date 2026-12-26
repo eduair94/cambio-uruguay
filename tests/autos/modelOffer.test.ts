@@ -79,7 +79,7 @@ describe("buildModelOffer", () => {
   });
 
   it("names a body only when most adverts share it", () => {
-    const body = (type: "hatchback" | "sedan") => ({ type, basis: "ml" }) as CarListing["body"];
+    const body = (type: "hatchback" | "sedan") => ({ type, basis: "advert" as const });
     expect(offerOf([car({ body: body("sedan") }), car({ body: body("sedan") }), car({ body: body("hatchback") })])!.body).toBe("sedan");
     expect(offerOf([car({ body: body("sedan") }), car({ body: body("hatchback") }), car()])!.body).toBeNull();
   });
