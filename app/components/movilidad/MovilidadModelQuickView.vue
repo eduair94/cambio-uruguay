@@ -56,6 +56,13 @@
         </RowList>
       </section>
     </template>
+    <DirectoryInterest
+      v-if="index !== null"
+      :directory="categoria === 'bicicleta-electrica' ? 'bicicletas' : 'monopatines'"
+      :item="`modelo:${model.slug}`"
+      :links="doc?.offers.map(offer => offer.url)"
+      heading-tag="h3"
+    />
     <template #actions>
       <VCheckbox
         :model-value="compared"

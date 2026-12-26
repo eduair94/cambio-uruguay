@@ -37,12 +37,5 @@ const props = withDefaults(
   { src: null, whole: false, eager: false }
 )
 const image = ref<HTMLImageElement | null>(null)
-const failed = ref(false)
-onMounted(() => {
-  if (image.value?.complete && !image.value.naturalWidth) failed.value = true
-})
-watch(
-  () => props.src,
-  () => (failed.value = false)
-)
+const failed = useImageFallback(image, () => props.src)
 </script>

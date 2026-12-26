@@ -46,6 +46,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-26',
+    kind: 'nuevo',
+    title: 'Lo más visto de cada directorio',
+    body: 'Autos, alquileres, viviendas, motos, celulares y los demás directorios tienen su ranking de lo que más se mira, con las marcas, los barrios y los precios que más interesan. Y cada ficha dice cuántas personas la vieron en la semana y en el mes.',
+    to: '/lo-mas-visto-uruguay',
+  },
+  {
+    date: '2026-12-26',
     kind: 'mejora',
     title: 'Cada modelo de auto usado, con lo que hay en venta',
     body: 'La página de cada modelo abre con cuántos avisos hay, el más barato, el de menos kilómetros y el más nuevo, sigue con los autos en venta y las versiones, y lleva al directorio ya filtrado. Y una portada nueva junta todos los modelos por marca, con buscador.',

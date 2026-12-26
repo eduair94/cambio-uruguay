@@ -223,6 +223,15 @@
           </div>
         </section>
 
+        <DirectoryInterest
+          v-if="!isNew && !closed"
+          id="interes"
+          directory="autos"
+          :item="car.key"
+          :links="[car.permalink]"
+          class="car-page__section"
+        />
+
         <!-- La unidad intermedia de la ficha, en el primer corte después de lo que la persona vino
              a ver (fotos, precio, contacto y si el precio está bien). La ficha es densidad normal:
              con el cierre del layout son dos, el tope de maxAdSlots. Ver

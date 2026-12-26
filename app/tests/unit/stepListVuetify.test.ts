@@ -25,11 +25,13 @@ const KEEP: Record<string, number> = {
   'components/ine/McpDemo.vue': 2, // demo con estado en vivo por paso + registro
   'components/ine/StepsStrip.vue': 1, // tira ilustrada horizontal
   'components/listing/PresentationPlayer.vue': 1, // transcripción del video
+  'components/mostViewed/Page.vue': 1, // ranking
   'components/movilidad/MovilidadBicicletaAsesor.vue': 1, // ranking
   'components/movilidad/MovilidadMonopatinAsesor.vue': 1, // ranking
   'components/property-opportunities/OpportunityCard.vue': 1, // comparables
   'components/rentals/PriceEstimator.vue': 1, // etapas de filtro con su conteo
   'pages/acerca.vue': 1, // archivo histórico
+  'pages/lo-mas-visto-uruguay.vue': 1, // ranking
   'pages/adelanto-de-efectivo-tarjeta-de-credito.vue': 1, // fuentes
   'pages/apps-utiles-uruguay.vue': 1, // consejos sin orden
   'pages/clonacion-de-tarjetas-uruguay.vue': 1, // resumen de hallazgos

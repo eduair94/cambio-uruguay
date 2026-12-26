@@ -235,6 +235,14 @@ ficha técnica, historia de precio, comparación, parecidas).
         />
       </section>
 
+      <DirectoryInterest
+        v-if="!closed"
+        directory="motos"
+        :item="moto.key"
+        :links="[moto.permalink]"
+        class="mt-8"
+      />
+
       <section class="mt-8" data-testid="moto-price-position">
         <h2 class="cu-block-title mb-2">¿Cómo está el precio?</h2>
         <p v-if="yearPosition && data.yearBand" class="text-body-1">

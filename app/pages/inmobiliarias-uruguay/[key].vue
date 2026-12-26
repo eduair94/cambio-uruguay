@@ -68,6 +68,12 @@
           </li>
         </ul>
       </section>
+      <DirectoryInterest
+        directory="inmobiliarias"
+        :item="data.agency.key"
+        :links="[data.agency.profileUrl]"
+        class="agency-zones"
+      />
       <section class="agency-about">
         <h2 class="cu-block-title">{{ t('coverage') }}</h2>
         <p>{{ t('coverageHint') }}</p>
