@@ -49,8 +49,7 @@
       <section v-if="data?.coverage.models.length" class="cu-gap-above">
         <h2 class="cu-section-title mb-3">Precios por modelo</h2>
         <p class="text-body-2 mb-3">
-          Cuánto se pide por cada modelo según el año y la versión, con el rango central de los
-          avisos.
+          Cuántos hay de cada modelo, el más barato y cuánto se pide según el año y la versión.
         </p>
         <div class="d-flex flex-wrap ga-2">
           <VBtn
@@ -63,6 +62,14 @@
             {{ model.brand }} {{ model.model }} ({{ model.listings }})
           </VBtn>
         </div>
+        <VBtn
+          variant="text"
+          class="cu-btn-flush mt-3"
+          append-icon="mdi-arrow-right"
+          :to="localePath(CAR_MODELS_PATH)"
+        >
+          Todos los modelos
+        </VBtn>
       </section>
 
       <section id="como-leer" class="cu-gap-above">
@@ -149,6 +156,7 @@ import { CAR_RISKS_PATH } from '~/utils/carsRisk'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
 import { CAR_ADVISOR_PATH } from '~/utils/carAdvisorFigures'
+import { CAR_MODELS_PATH } from '~/utils/carModelPage'
 import { CAR_QUESTIONS_PATH } from '~/utils/carQuestions'
 import { CAR_REPORT_PATH, type CarReportResponse } from '~/utils/carsReport'
 import {

@@ -120,11 +120,13 @@ describe("carModelPrices", () => {
     const { site, calls } = fakeSite({
       "/api/cars/market/peugeot-208": {
         market: { brand: "Peugeot", model: "208", listings: 478, years: [{ year: 2017, n: 11, p25: 9900, median: 10700, p75: 11245 }, { year: 2018, n: 5, median: 11500 }], rows: [], guide: [] },
-        listings: [car(), car({ key: "b", priceUsd: 6000, year: 2017 }), car({ key: "c", year: 2018 })],
+        listings: [car()],
       },
+      "/api/cars": { total: 11, items: [car({ key: "b", priceUsd: 6000, year: 2017 }), car({ year: 2017 })] },
     });
     const out = await carModelPrices(site, { brand: "Peugeot", model: "peugeot-208", year: 2017 });
     expect(calls[0]!.path).toBe("/api/cars/market/peugeot-208");
+    expect(calls[1]).toMatchObject({ path: "/api/cars", query: { model: "peugeot-208", yearMin: 2017, yearMax: 2017, sort: "price_asc" } });
     expect(out.text).toContain("2017 US$ 10.700");
     expect(out.text).not.toContain("2018 US$");
     expect((out.data.cheapest as Array<{ key: string }>)[0]!.key).toBe("b");

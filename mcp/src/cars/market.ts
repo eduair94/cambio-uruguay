@@ -144,23 +144,22 @@ interface MarketResponse {
     rows?: Array<Sample & { year?: number; trim?: string | null; engine?: string | null; transmission?: string | null }>;
     guide?: Array<{ year?: number; averageUsd?: number; versions?: Array<{ name?: string; priceUsd?: number }> }>;
   };
-  listings?: RawCar[];
   opportunities?: OpportunityItem[];
 }
 
 export async function carModelPrices(site: SiteApi, input: { brand: string; model: string; year?: number }): Promise<ToolOutput> {
   const { model } = await resolveCarModel(site, input.brand, input.model);
   if (!model) throw new UserInputError("Indicá marca y modelo, por ejemplo brand=Chevrolet model=Onix.");
-  const res = await site.get<MarketResponse>(`/api/cars/market/${encodeURIComponent(model)}`, undefined, { ttlMs: TTL.catalog });
+  const [res, onSale] = await Promise.all([
+    site.get<MarketResponse>(`/api/cars/market/${encodeURIComponent(model)}`, undefined, { ttlMs: TTL.catalog }),
+    // The market only carries the first adverts of the directory, in its order: the cheapest come from the search.
+    site.get<{ items?: RawCar[] }>("/api/cars", { model, yearMin: input.year, yearMax: input.year, sort: "price_asc" }, { ttlMs: TTL.search }),
+  ]);
   const m = res.market ?? {};
   const years = (m.years ?? []).filter((y) => !input.year || y.year === input.year);
   const rows = (m.rows ?? []).filter((r) => !input.year || r.year === input.year).slice(0, 15);
   const guide = (m.guide ?? []).filter((g) => !input.year || g.year === input.year).slice(0, 6);
-  const cheapest = (res.listings ?? [])
-    .filter((l) => !input.year || l.year === input.year)
-    .sort((a, b) => (a.priceUsd ?? 0) - (b.priceUsd ?? 0))
-    .slice(0, 6)
-    .map(compactCar);
+  const cheapest = (onSale.items ?? []).slice(0, 6).map(compactCar);
   const opportunities = (res.opportunities ?? []).slice(0, 5).map((o) => ({ car: compactCar(o.subject), gapPct: Math.round((o.gap ?? 0) * 100) }));
   const lines = [`${m.brand ?? input.brand} ${m.model ?? input.model}: ${fmt(m.listings ?? 0)} avisos vigentes.`];
   if (years.length)

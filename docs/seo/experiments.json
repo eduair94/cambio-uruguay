@@ -6031,6 +6031,38 @@
         "consulta de deudas uruguay"
       ],
       "hypothesis": "Revierte la parte de titulos-de-guia-que-nombraban-el-tema-2 (25/11) que toca esta guia: el libro dictamino empeoro y es la unica de las tres que aparece ademas perdiendo clics y posicion. Aquel cambio saco del titulo y del H1 la pregunta que la gente escribe ('Como saber si tengo deudas en Uruguay') y puso los nombres de dos registros ('Deudas: Central de Riesgos y Clearing'), que son la respuesta y no la busqueda. Vuelve la pregunta, dentro de los 43 caracteres que deja la marca. La descripcion y el cuerpo no se tocan. La guia recibe ademas dos enlaces de contexto donde el lector los necesita: /saldar-deudas-uruguay, que manda a consultar los dos registros y no decia donde mirar lo que no figura en ellos, y /guias/me-compraron-la-deuda-uruguay, en la seccion de la deuda que desaparece del BCU. Las otras dos guias de la fila no se tocan: no hay medicion propia que diga que cayeron. Mismo patron que renunciar-vuelve-a-la-pregunta. Se mide por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "autos-pagina-por-modelo-avisos-primero",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/autos-usados-uruguay/precios/*"
+      ],
+      "queries": [
+        "ford focus titanium",
+        "ford focus usado",
+        "suzuki swift usados uruguay",
+        "suzuki celerio usado",
+        "suzuki alto usado",
+        "volkswagen up usado",
+        "fiat mobi usado",
+        "renault duster usada"
+      ],
+      "hypothesis": "Las consultas de esta familia nombran un modelo y piden autos en venta, y la pagina contestaba con la mediana de un anio (el titulo con esa cifra midio 'empeoro' en la fila del 1/11). Ahora titulo, h1 y cuerpo dicen cuantos hay y desde cuanto, con el mas barato, los avisos, las versiones y los modelos parecidos; y se indexa desde 10 avisos en vez de 30 (de 137 a unos 260 modelos, entre ellos el Focus). Exito a 28 dias: la familia gana porcion de los clics del sitio y aparecen impresiones de modelos que antes eran noindex."
+    },
+    {
+      "id": "autos-portada-de-modelos-pagina-nueva",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/autos-usados-uruguay/precios"
+      ],
+      "queries": [
+        "autos usados por marca",
+        "byd usados",
+        "chevrolet usados",
+        "precio de autos usados por modelo"
+      ],
+      "hypothesis": "La direccion contestaba 404 y solo 40 modelos tenian un enlace desde el directorio. La portada junta todos los que se indexan, por marca, con cuantos hay y desde cuanto. Exito a 28 dias: la portada indexada y las paginas de modelo nuevas descubiertas."
     }
   ]
 }

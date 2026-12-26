@@ -366,6 +366,12 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/salud-financiera',
   ],
   // Used cars: the buyer's next questions are debts, fines, running costs and the licence.
+  '/autos-usados-uruguay/precios': [
+    '/autos-usados-uruguay/preguntas',
+    '/cuanto-vale-mi-auto-uruguay',
+    '/calculadora-de-patente-uruguay',
+    '/mercado-de-autos-usados-uruguay',
+  ],
   '/autos-usados-uruguay/preguntas': [
     '/que-auto-comprar-uruguay',
     '/comparar-autos-usados-uruguay',
