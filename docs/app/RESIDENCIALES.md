@@ -7,7 +7,7 @@ residencial (`…/residencial/<slug>`). Publicado el 26/12/2026. Por qué se hiz
 
 ## De dónde sale
 
-El job `currency-residenciales` (`sync_residenciales.ts`, lunes 08:19 UTC) lee tres listas oficiales y nada
+El job `currency-residenciales` (`sync_residenciales.ts`, lunes 08:21 UTC) lee tres listas oficiales y nada
 más (`classes/residenciales/sources.ts`):
 
 | Lista | Dónde | Leído el 26/12/2026 |
