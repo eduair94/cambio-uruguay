@@ -14,27 +14,36 @@
     </template>
 
     <template v-else>
-      <PageHead :title="`${name} usados en venta en Uruguay`" align="start" class="mb-6">
-        <template #share><ShareButtons corner :url="canonicalUrl" /></template>
-        Hoy hay {{ total }} {{ total === 1 ? 'aviso' : 'avisos' }} de <b>{{ name }}</b> usado en
-        Mercado Libre, Facebook Marketplace y las webs de automotoras.
-        <template v-if="offer">
-          El más barato pide <b>{{ formatCarUsd(offer.fromUsd) }}</b> y la mitad pide menos de
-          <b>{{ formatCarUsd(offer.medianUsd) }}</b
-          >.
-        </template>
-        <template #after>
-          <VBtn color="primary" class="cu-cta-btn" :to="directoryLink">
-            {{ total === 1 ? 'Ver el aviso' : `Ver los ${total} avisos` }}
-          </VBtn>
-          <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
-            Avisos leídos el <span>{{ formatCarDate(data.market.generatedAt) }}</span
-            >. Son precios pedidos, no una tasación.
-          </p>
-        </template>
-      </PageHead>
+      <div class="model-head" :class="{ 'model-head--photo': photo }">
+        <PageHead :title="`${name} usados en venta en Uruguay`" align="start" class="mb-0">
+          <template #share><ShareButtons corner :url="canonicalUrl" /></template>
+          Hoy hay {{ total }} {{ total === 1 ? 'aviso' : 'avisos' }} de <b>{{ name }}</b> usado en
+          Mercado Libre, Facebook Marketplace y las webs de automotoras.
+          <template v-if="offer">
+            El más barato pide <b>{{ formatCarUsd(offer.fromUsd) }}</b> y la mitad pide menos de
+            <b>{{ formatCarUsd(offer.medianUsd) }}</b
+            >.
+          </template>
+          <template #after>
+            <VBtn color="primary" class="cu-cta-btn" :to="directoryLink">
+              {{ total === 1 ? 'Ver el aviso' : `Ver los ${total} avisos` }}
+            </VBtn>
+            <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
+              Avisos leídos el <span>{{ formatCarDate(data.market.generatedAt) }}</span
+              >. Son precios pedidos, no una tasación.
+            </p>
+          </template>
+        </PageHead>
+        <figure v-if="photo" class="model-head__figure">
+          <div class="model-head__photo">
+            <DirectoryCardImage :src="photo" :alt="`${name} usado`" icon="mdi-car-outline" eager />
+          </div>
+          <figcaption class="text-caption text-medium-emphasis mt-1">
+            La foto es de un aviso de hoy.
+          </figcaption>
+        </figure>
+      </div>
 
-      <StatRow v-if="stats.length" :stats="stats" class="cu-gap-below" />
       <VAlert
         v-if="!data.indexable"
         type="info"
@@ -47,6 +56,20 @@
       </VAlert>
 
       <ListingSectionNav :items="sections" top-label="Resumen" class="mb-8" />
+
+      <PageSection
+        v-if="years.length > 1"
+        id="anios"
+        title="Elegí el año"
+        intro="Cuántos hay en venta de cada año y desde cuánto se piden."
+        free
+      >
+        <CarsModelTiles
+          :items="years"
+          :visible="YEARS_IN_SIGHT"
+          more-label="Ver los años anteriores"
+        />
+      </PageSection>
 
       <PageSection
         v-if="picks.length"
@@ -89,7 +112,7 @@
       </PageSection>
 
       <section v-if="data.market.years.length" class="mb-8">
-        <h2 id="por-anio" class="cu-section-title mb-4">Precio por año</h2>
+        <h2 id="por-anio" class="cu-section-title mb-4">Precio y kilómetros por año</h2>
         <CarsMarketTable
           :rows="data.market.years"
           :year-to="yearDirectoryLink"
@@ -171,16 +194,28 @@
 
       <PageSection v-if="sameBrand.length" id="otros-modelos">
         <template #title>
-          Otros modelos de <span translate="no">{{ data.market.brand }}</span>
+          <CarsBrandTitle :slug="brandSlug"
+            >Otros modelos de <span translate="no">{{ data.market.brand }}</span></CarsBrandTitle
+          >
         </template>
-        <LinkRows :items="sameBrand" />
+        <CarsModelTiles :items="sameBrand" />
+        <VBtn
+          variant="tonal"
+          color="primary"
+          append-icon="mdi-arrow-right"
+          :to="localePath(carBrandPath(brandSlug))"
+        >
+          <span
+            >Ver todos los <span translate="no">{{ data.market.brand }}</span></span
+          >
+        </VBtn>
       </PageSection>
       <PageSection
         v-if="similar.length"
         title="Parecidos por la misma plata"
         intro="De otras marcas, con la misma carrocería y un precio del medio parecido."
       >
-        <LinkRows :items="similar" />
+        <CarsModelTiles :items="similar" />
       </PageSection>
       <PageNextSteps :links="nextSteps" class="cu-gap-below" />
     </template>
@@ -189,22 +224,24 @@
 
 <script setup lang="ts">
 import { CAR_COMPARE_LINK_MIN, CAR_COMPARE_PATH } from '~/utils/carCompare'
+import { carBrandPath } from '~/utils/carBrandPage'
 import { displayTrim } from '~/utils/carMarketTable'
 import {
   CAR_MODELS_PATH,
   CAR_MODEL_PICK_LABELS,
-  carModelAdverts,
   carModelDescription,
   carModelFaq,
-  carModelLinkRow,
+  carModelTile,
   carModelTitle,
   carModelTrimQuery,
   carModelYears,
+  carYearTile,
   type CarModelIndexRow,
 } from '~/utils/carModelPage'
 import { CAR_VALUATION_PATH } from '~/utils/carsValuation'
 import {
   CARS_PATH,
+  carBrandSlug,
   carMarketPath,
   carMarketSlugValid,
   formatCarDate,
@@ -268,20 +305,6 @@ const name = computed(() =>
 const total = computed(() => data.value?.market.listings ?? 0)
 /** Las cifras de hoy del modelo; sin ellas (pocos avisos limpios) la página no promete un «desde». */
 const offer = computed(() => data.value?.market.offer ?? null)
-const stats = computed(() => {
-  const today = offer.value
-  if (!today) return []
-  return [
-    { label: 'En venta', value: carModelAdverts(total.value) },
-    { label: 'El más barato', value: formatCarUsd(today.fromUsd) },
-    {
-      label: 'Precio del medio',
-      value: formatCarUsd(today.medianUsd),
-      note: 'La mitad pide menos',
-    },
-    { label: 'Años', value: carModelYears(today.yearFrom, today.yearTo) },
-  ]
-})
 const picks = computed(() =>
   (data.value?.picks ?? []).map(({ kind, car }) => ({ car, label: CAR_MODEL_PICK_LABELS[kind] }))
 )
@@ -299,10 +322,19 @@ const trims = computed(() => {
     }
   })
 })
-const linkRows = (rows: readonly CarModelIndexRow[] = []) =>
-  rows.map(row => carModelLinkRow(row, localePath))
-const sameBrand = computed(() => linkRows(data.value?.related.sameBrand))
-const similar = computed(() => linkRows(data.value?.related.similar))
+const tiles = (rows: readonly CarModelIndexRow[] = []) =>
+  rows.map(row => carModelTile(row, localePath))
+const sameBrand = computed(() => tiles(data.value?.related.sameBrand))
+const similar = computed(() => tiles(data.value?.related.similar))
+const brandSlug = computed(() => carBrandSlug(data.value?.market.brandSlug ?? ''))
+const photo = computed(() => data.value?.market.photo ?? null)
+/** Dos filas en el escritorio, cuatro en el teléfono. */
+const YEARS_IN_SIGHT = 8
+const years = computed(() =>
+  (data.value?.market.byYear ?? []).map(row =>
+    carYearTile(data.value!.market.model, row, yearDirectoryLink)
+  )
+)
 const faq = computed(() =>
   carModelFaq(
     name.value,
@@ -339,6 +371,9 @@ const nextSteps = computed(() => {
 const breadcrumbs = computed(() => [
   { title: 'Autos usados', to: localePath(CARS_PATH) },
   { title: 'Modelos', to: localePath(CAR_MODELS_PATH) },
+  ...(data.value
+    ? [{ title: data.value.market.brand, to: localePath(carBrandPath(brandSlug.value)) }]
+    : []),
   { title: data.value ? name.value : 'Modelo' },
 ])
 // El año con más avisos, no el más nuevo (que suele tener un puñado).
@@ -352,6 +387,12 @@ const sections = computed(() => {
   if (!view) return []
   const { market } = view
   return listingSections([
+    years.value.length > 1 && {
+      href: '#anios',
+      label: 'Años',
+      icon: 'mdi-calendar-search',
+      note: 'Cuántos hay de cada uno y desde cuánto',
+    },
     picks.value.length && {
       href: '#destacados',
       label: 'Destacados',
@@ -372,7 +413,7 @@ const sections = computed(() => {
     },
     market.years.length && {
       href: '#por-anio',
-      label: 'Por año',
+      label: 'Precio por año',
       icon: 'mdi-calendar-outline',
       note: latest.value
         ? `Un ${latest.value.year}, unos ${formatCarUsd(latest.value.median)}`
@@ -446,6 +487,7 @@ const { canonicalUrl } = usePageSeo(() => {
           brand: market.brand,
           url: `https://cambio-uruguay.com${path}`,
           currency: 'USD',
+          image: photo.value,
           range: { low: today.fromUsd, high: today.toUsd, count: today.n },
         })
       : null
@@ -457,6 +499,7 @@ const { canonicalUrl } = usePageSeo(() => {
     parents: [
       { label: 'Autos usados', path: CARS_PATH },
       { label: 'Modelos', path: CAR_MODELS_PATH },
+      ...(market ? [{ label: market.brand, path: carBrandPath(brandSlug.value) }] : []),
     ],
     type: 'website' as const,
     graph: product ? [product] : [],
@@ -465,3 +508,30 @@ const { canonicalUrl } = usePageSeo(() => {
   }
 })
 </script>
+
+<style scoped>
+.model-head {
+  display: grid;
+  gap: var(--cu-space-4);
+  margin-bottom: var(--cu-space-5);
+}
+.model-head__figure {
+  margin: 0;
+}
+.model-head__photo {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--cu-radius-lg);
+  background: rgba(var(--v-theme-on-surface), 0.06);
+}
+@media (min-width: 960px) {
+  .model-head--photo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    align-items: center;
+    gap: var(--cu-space-6);
+  }
+  .model-head__photo {
+    aspect-ratio: 4 / 3;
+  }
+}
+</style>

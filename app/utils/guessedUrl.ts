@@ -85,6 +85,8 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/cotizacion/reales': '/cotizacion/real',
   // 2026-12-23: 404 desde Google.
   '/repuestos': '/repuestos-de-autos-uruguay',
+  // Las marcas se eligen en la portada de modelos; cada una tiene su página en `/marcas/<marca>`.
+  '/autos-usados-uruguay/marcas': '/autos-usados-uruguay/precios',
   // 2026-12-25: los otros nombres de páginas nuevas.
   '/laptops-usadas': '/laptops-usadas-uruguay',
   '/notebooks-usadas': '/laptops-usadas-uruguay',

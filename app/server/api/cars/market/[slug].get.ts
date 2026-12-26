@@ -4,7 +4,11 @@ import {
   normalizeCarsQuery,
   type CarMarketResponse,
 } from '../../../../utils/cars'
-import { carModelPickKeys, relatedCarModels } from '../../../../utils/carModelPage'
+import {
+  carModelPickKeys,
+  carModelsIndexed,
+  relatedCarModels,
+} from '../../../../utils/carModelPage'
 import type { PublicCarMarketSnapshot } from '../../../../utils/carsPublic'
 import { CarCatalogModel } from '../../../models/CarCatalog'
 import {
@@ -63,7 +67,9 @@ export default defineEventHandler(async event => {
         })
       )
       .catch(() => []),
-    loadCarModelsIndex().then(({ models }) => relatedCarModels(models, carModelIndexRow(market))),
+    loadCarModelsIndex().then(({ models }) =>
+      relatedCarModels(carModelsIndexed(models), carModelIndexRow(market))
+    ),
     loadCarOpportunities()
       .then(
         snapshot =>

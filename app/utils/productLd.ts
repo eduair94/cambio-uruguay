@@ -21,6 +21,7 @@ export function modelProductLd(input: {
   currency: 'USD' | 'UYU'
   range: ProductLdRange | null
   category?: string
+  image?: string | null
 }): Record<string, unknown> | null {
   const { range } = input
   if (!range || !(range.low > 0) || !(range.high >= range.low) || !(range.count > 0)) return null
@@ -28,6 +29,7 @@ export function modelProductLd(input: {
     '@type': 'Product',
     name: input.name,
     ...(input.category ? { category: input.category } : {}),
+    ...(input.image ? { image: input.image } : {}),
     url: input.url,
     brand: { '@type': 'Brand', name: input.brand },
     // `AggregateOffer` y no `Offer`: es una banda sobre avisos de terceros, no una venta nuestra.

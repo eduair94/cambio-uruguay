@@ -641,6 +641,16 @@ export interface PublicCarModelTrim {
   searchable: boolean
 }
 
+/** Un año de un modelo: todos sus avisos vigentes (classes/autos/modelAvailability.ts). */
+export interface PublicCarModelYear {
+  year: number
+  n: number
+  /** El más barato entre los que cuentan para el precio; null si ninguno de ellos cuenta. */
+  fromUsd: number | null
+  /** La de uno de esos avisos; null si ninguno trae una que sirva. */
+  photo: string | null
+}
+
 /** Lo que hoy se ofrece de un modelo (classes/autos/modelOffer.ts). */
 export interface PublicCarModelOffer {
   /** Avisos que cuentan para el precio: sin moneda deducida, riesgo declarado ni precio increíble. */
@@ -670,6 +680,10 @@ export interface PublicCarMarketSnapshot {
   listings: number
   /** La oferta de hoy; ausente en los snapshots anteriores al 2026-12-26, null con menos de tres avisos limpios. */
   offer?: PublicCarModelOffer | null
+  /** La foto del modelo, de un aviso vigente; ausentes las dos en los snapshots anteriores al 2026-12-27. */
+  photo?: string | null
+  /** Los años con avisos, del más nuevo al más viejo; suman `listings`. */
+  byYear?: PublicCarModelYear[]
   years: PublicCarMarketRow[]
   /**
    * Los años del modelo que NO juntan cinco avisos limpios (de 1 a 4). Van aparte de `years`, que
