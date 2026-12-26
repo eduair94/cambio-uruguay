@@ -2,6 +2,7 @@
 import { CLOSED_PAGES, closedPage } from './closedPages'
 import { CLOSED_SCOPE_KEYS } from './closedScope'
 import { DYNAMIC_ROUTE_KEYS, EXCLUDED_ROUTES, navRoutes, UNLISTED_ROUTES } from './siteNav'
+import { MOST_VIEWED_PAGES } from './mostViewed'
 import { searchLandingDirectory } from './searchLandings/core'
 import { toolSlugs } from './tools'
 
@@ -38,6 +39,8 @@ export function normalizeShareText(value: unknown, maxLength: number): string {
 const SHAREABLE_EXCLUDED: ReadonlySet<string> = new Set([
   '/autos-usados-uruguay/comparar',
   '/motos-usadas-uruguay/comparar',
+  // Con pocas visitas para un buscador, pero con su botón de compartir.
+  ...MOST_VIEWED_PAGES.filter(page => !page.indexed).map(page => page.path),
 ])
 const staticRoutes = new Set([
   '/',

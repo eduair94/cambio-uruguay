@@ -22,6 +22,7 @@ paginada. Al final: sumar una cuenta, cómo cuidarse antes de pagar y cómo se a
       <h1 class="emp-title cu-page-title">Emprendimientos uruguayos que venden por Instagram</h1>
       <p class="emp-lead cu-lead">{{ lead }}</p>
       <p v-if="asof" class="emp-asof">{{ asof }}</p>
+      <DirectoryMostViewedLink page="emprendimientos" />
     </header>
 
     <EmprendimientosDirectory :response="response" :state="state" :rubro="null" :now="now" />

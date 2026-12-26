@@ -999,6 +999,13 @@ useHead(() => ({
             labelled-by="rental-price-history-title"
           />
         </section>
+        <DirectoryInterest
+          v-if="!closed"
+          directory="alquileres"
+          :item="property.key"
+          :links="property.offers.map(item => item.url)"
+          class="rental-page__section"
+        />
         <section class="rental-page__section" aria-labelledby="rental-description-title">
           <h2 id="rental-description-title" class="cu-block-title">{{ t('descriptionShort') }}</h2>
           <PropertyDescription

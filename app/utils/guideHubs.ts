@@ -456,6 +456,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/avisos-vendidos-uruguay',
       },
       {
+        label: 'Lo más visto en cada directorio',
+        description: 'Qué autos, alquileres y productos mira más la gente esta semana.',
+        to: '/lo-mas-visto-uruguay',
+      },
+      {
         label: 'Histórico del dólar',
         description: 'La cotización de cada día, casa por casa, desde 2022.',
         to: '/historico',

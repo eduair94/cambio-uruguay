@@ -390,6 +390,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Las dos puntas con precios de hoy: el real en una casa uruguaya contra el dólar en un câmbio brasileño, y el recargo del turismo medido contra el PTAX.',
   '/llevar-el-auto-a-brasil-o-argentina':
     'Afuera no te piden el SOA sino la carta verde del Mercosur, y vale sólo si tu aseguradora tiene representante en ese país. Los 6 papeles que lleva el auto.',
+  '/lo-mas-visto-uruguay':
+    'Los autos, alquileres, viviendas, motos, computadoras y celulares que más se miran en Uruguay esta semana y este mes, con el ranking de cada rubro.',
   '/mapa':
     'Mapa interactivo de casas de cambio en Uruguay. Encontrá la sucursal más cercana y la mejor cotización del dólar a tu alrededor.',
   '/mapa-de-temas':

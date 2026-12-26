@@ -9,21 +9,30 @@
     <span v-if="$slots.start" class="listing-row__start"><slot name="start" /></span>
     <component :is="tag" v-bind="link" class="listing-row__main" @click="emit('open')">
       <img
-        v-if="picture"
+        v-if="picture && !failed"
+        ref="image"
         :src="picture"
         alt=""
         width="96"
         height="80"
         loading="lazy"
         referrerpolicy="no-referrer"
+        @error="failed = true"
       />
       <span v-else class="listing-row__photo">
         <VIcon :icon="icon" aria-hidden="true" />
       </span>
       <span class="listing-row__text">
-        <strong v-if="price">{{ price }}</strong>
-        <span v-if="meta">{{ meta }}</span>
-        <span class="listing-row__title">{{ title }}</span>
+        <template v-if="named">
+          <strong class="listing-row__name">{{ title }}</strong>
+          <b v-if="price">{{ price }}</b>
+          <span v-if="meta" class="cu-ink-soft">{{ meta }}</span>
+        </template>
+        <template v-else>
+          <strong v-if="price">{{ price }}</strong>
+          <span v-if="meta">{{ meta }}</span>
+          <span class="listing-row__title">{{ title }}</span>
+        </template>
         <slot name="extra" />
       </span>
     </component>
@@ -50,10 +59,22 @@ const props = withDefaults(
     to?: RouteLocationRaw
     /** El aviso original, en otro sitio (un catálogo sin ficha propia): abre en otra pestaña. */
     href?: string | null
+    /** Un ranking: primero qué es, después cuánto sale. */
+    named?: boolean
   }>(),
-  { price: '', meta: '', picture: null, icon: 'mdi-image-outline', to: undefined, href: null }
+  {
+    price: '',
+    meta: '',
+    picture: null,
+    icon: 'mdi-image-outline',
+    to: undefined,
+    href: null,
+    named: false,
+  }
 )
 const emit = defineEmits<{ open: [] }>()
+const image = ref<HTMLImageElement | null>(null)
+const failed = useImageFallback(image, () => props.picture)
 
 const tag = computed(() => (props.href ? 'a' : props.to ? NuxtLink : 'div'))
 const link = computed(() =>
@@ -111,6 +132,15 @@ const link = computed(() =>
 .listing-row__text strong {
   font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
+}
+.listing-row__text .listing-row__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--cu-font-body);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .listing-row__title {
   overflow: hidden;

@@ -1813,6 +1813,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // /lo-mas-visto-uruguay y /<directorio>/mas-vistos: el ranking de lo que se mira en cada directorio,
+      // con las visitas que cuenta el app (`directoryviewdays`). La primera corrida, y las de los primeros
+      // cuatro días, leen además Google Analytics. 12 s medidos. A los :14, después de los catálogos de la
+      // hora anterior. Necesita APP_MONGO_URI y GA4_PROPERTY_ID. docs/app/MAS_VISTOS.md.
+      name: "currency-directory-views",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_directory_views.js",
+      cron_restart: "14 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Hourly recompute, but ONLY inside a CyberLunes/Black Friday window: `--event-only` checks
       // `classes/priceevents/calendar.ts`'s `activeEvent()` and exits 0 immediately — no database
       // connection at all — every hour of the year nothing is happening, and runs the same snapshot
