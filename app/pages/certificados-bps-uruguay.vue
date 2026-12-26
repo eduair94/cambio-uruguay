@@ -96,9 +96,12 @@
           factura de obligaciones», bajo el código de pago 113.
         </p>
         <p class="mb-0 text-medium-emphasis">
-          <strong>No publicamos el importe a propósito.</strong> El que figura hoy en el trámite
-          viene con un período de vigencia acotado a un semestre y ese período ya venció. Preferimos
-          decirte que se paga a decirte cuánto y equivocarnos.
+          El de una solicitud sale {{ stampPesos('declaration', 2027) }} desde el 1.º de enero de
+          2027 y {{ stampPesos('declaration', 2026) }} hasta el 31 de diciembre de 2026, según la
+          tabla de la Caja de Profesionales. El trámite del BPS todavía muestra un importe vencido.
+          <NuxtLink :to="localePath('/timbre-profesional-uruguay')"
+            >Qué timbre lleva cada papel</NuxtLink
+          >.
         </p>
       </VCard>
     </section>
@@ -147,6 +150,7 @@ import {
   BPS_RENEWAL_WINDOW_DAYS,
   BPS_SPECIAL_OPERATIONS,
 } from '~/utils/bpsCertificates'
+import { stampPesos } from '~/utils/professionalStamp'
 
 const localePath = useLocalePath()
 

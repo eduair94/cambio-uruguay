@@ -46,16 +46,13 @@ describe('el catálogo de certificados del BPS', () => {
     }
   })
 
-  // El importe del timbre NO se publica: el que figura en el trámite tiene vigencia
-  // acotada a un semestre y ya venció. Si alguien lo agrega sin verificarlo, este test
-  // lo frena — es la misma decisión que ya tomó `companyTypes.ts`.
-  it('no publica el importe del timbre profesional', () => {
+  // El único importe es el del catálogo de la Caja: el del trámite del BPS está vencido.
+  it('publica el importe del timbre de la Caja y ninguno más', () => {
     const text = [
       ...BPS_CERTIFICATE_FAQ.map(f => `${f.question} ${f.answer}`),
       ...BPS_CERTIFICATES.map(c => `${c.quote} ${c.useFor}`),
     ].join(' ')
-    const amounts = text.match(/\$\s?\d+/g) ?? []
-    expect(amounts).toEqual([])
+    expect(text.match(/\$\s?\d+/g)).toEqual(['$\u00A0290', '$\u00A0270'])
   })
 
   it('responde la vigencia en el FAQ', () => {

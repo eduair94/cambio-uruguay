@@ -21,6 +21,8 @@
 // Módulo PURO (sin imports de Vue/Nuxt, rutas relativas) para que vitest-node lo
 // cargue: ver `app/AGENTS.md`.
 
+import { stampAmount, stampPesos } from './professionalStamp'
+
 /** Fecha en que se cotejó cada dato contra las fichas oficiales de gub.uy. */
 export const CADASTRAL_VERIFIED_AT = '2026-10-12'
 
@@ -305,6 +307,10 @@ export const CADASTRAL_FAQ: readonly CadastralFaq[] = Object.freeze([
     answer:
       'En la factura de la contribución inmobiliaria figura como «valor imponible». Es el mismo valor de Catastro con el que se calculan la contribución y el impuesto de primaria, y por eso las dos cuentas cambian cuando ese valor se actualiza.',
   }),
+  Object.freeze({
+    question: '¿Cuánto sale un timbre profesional?',
+    answer: `En 2027, ${stampPesos('declaration', 2027)} el de una declaración jurada, así que los 2 de la DJCU son $\u00A0${2 * stampAmount('declaration', 2027)}. Hasta el 31 de diciembre de 2026 salen ${stampPesos('declaration', 2026)} cada uno. Los fija la Caja de Profesionales, no la DNC.`,
+  }),
 ])
 
 /**
@@ -325,11 +331,6 @@ export const CADASTRAL_UNPUBLISHED: readonly CadastralFaq[] = Object.freeze([
     question: '¿Cuánto tarda en salir una revisión de valor?',
     answer:
       'La ficha oficial no publica un plazo de entrega. Sí publica qué hace falta para iniciarla, que es lo que se puede verificar.',
-  }),
-  Object.freeze({
-    question: '¿Cuánto sale un timbre profesional?',
-    answer:
-      'La DNC no lo cobra ni lo publica: es un timbre de la caja profesional y su importe no sale de la ficha del trámite. Por eso la revisión de valor va con «2 timbres profesionales» y sin equivalente en pesos.',
   }),
 ])
 

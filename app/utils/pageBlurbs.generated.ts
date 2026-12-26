@@ -106,7 +106,7 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
   '/celulares-uruguay':
     'Precio nuevo de iPhone, Samsung, Motorola y Xiaomi en tiendas uruguayas y Mercado Libre, con la cuenta de si conviene traerlo de Estados Unidos.',
   '/certificado-unico-dgi-uruguay':
-    'La DGI no se lo emite a quien sólo cobra sueldo ni al monotributista. Los cinco actos que bloquea el art. 80 y el timbre de $ 270 de la solicitud.',
+    'La DGI no se lo emite a quien sólo cobra sueldo ni al monotributista. Los cinco actos que bloquea el art. 80 y el timbre de $ 290 de la solicitud.',
   '/certificados-bps-uruguay':
     'Valen 180 días corridos desde el día siguiente a la expedición. Qué actos exigen el especial y los 60 días para salvar una observación.',
   '/cheques-uruguay':

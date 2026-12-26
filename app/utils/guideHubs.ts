@@ -2369,6 +2369,12 @@ export const guideHubs: readonly GuideHub[] = [
           'Fondo de Solidaridad, Bienestar Universitario y Butiá: monto, plazo y cuáles no se juntan.',
         to: '/becas-para-estudiar-uruguay',
       },
+      {
+        label: 'Timbre profesional: precio',
+        description:
+          'Los valores de 2027, qué timbre lleva cada papel y los puntos de venta por barrio y localidad.',
+        to: '/timbre-profesional-uruguay',
+      },
     ],
     terms: ['residencia-fiscal', 'dgi'],
     relatedHubs: ['derechos-y-reclamos-uruguay', 'pareja-familia-y-dinero-uruguay'],

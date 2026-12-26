@@ -470,13 +470,13 @@ export const viviendaGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánto cuesta y cuánto dura, según la intendencia',
-        body: 'Cada intendencia fija su tasa, y no todas la publican. En Montevideo, según la ficha actualizada el 26 de febrero de 2026, el CUD cuesta 0,10 unidades reajustables y la declaración jurada lleva un timbre profesional de 270 pesos; el certificado dura un año desde que se expide y la constancia negativa de expedición, seis meses. Llega por correo unas 24 horas hábiles después de pagar en línea, o 72 horas hábiles si pagaste en Abitab o Redpagos, y si necesitás el original en papel tenés 60 días para retirarlo. En Canelones, la ficha actualizada el 21 de mayo de 2026 marca una unidad reajustable más el timbre profesional. En Maldonado, la ficha del portal nacional de trámites menciona una tasa de servicio y el timbre, sin publicar el monto. Como la unidad reajustable se actualiza todos los meses, el valor en pesos cambia: fijate el vigente el día que pagues.',
+        body: 'Cada intendencia fija su tasa, y no todas la publican. En Montevideo, según la ficha actualizada el 26 de febrero de 2026, el CUD cuesta 0,10 unidades reajustables y la declaración jurada lleva un timbre profesional, que desde el 1.º de enero de 2027 sale 290 pesos (la ficha dice 270, el valor de 2026); el certificado dura un año desde que se expide y la constancia negativa de expedición, seis meses. Llega por correo unas 24 horas hábiles después de pagar en línea, o 72 horas hábiles si pagaste en Abitab o Redpagos, y si necesitás el original en papel tenés 60 días para retirarlo. En Canelones, la ficha actualizada el 21 de mayo de 2026 marca una unidad reajustable más el timbre profesional. En Maldonado, la ficha del portal nacional de trámites menciona una tasa de servicio y el timbre, sin publicar el monto. Como la unidad reajustable se actualiza todos los meses, el valor en pesos cambia: fijate el vigente el día que pagues.',
         table: {
           headers: ['Intendencia', 'Costo publicado', 'Vigencia', 'Cómo se pide'],
           rows: [
             [
               'Montevideo (ficha del 26/02/2026)',
-              '0,10 UR más timbre profesional de $ 270',
+              '0,10 UR más timbre profesional ($ 290 en 2027)',
               'Un año; la constancia negativa, seis meses',
               'En línea con usuario gub.uy o presencial con agenda',
             ],
@@ -494,7 +494,13 @@ export const viviendaGuides: readonly Guide[] = [
             ],
           ],
         },
-        links: [{ label: 'UI, UR y BPC: diferencias', to: '/guias/ui-ur-bpc-diferencias' }],
+        links: [
+          {
+            label: 'Timbre profesional: precio y dónde comprarlo',
+            to: '/timbre-profesional-uruguay',
+          },
+          { label: 'UI, UR y BPC: diferencias', to: '/guias/ui-ur-bpc-diferencias' },
+        ],
       },
       {
         heading: '¿Lo puede tramitar cualquiera o hace falta un escribano?',
@@ -542,7 +548,7 @@ export const viviendaGuides: readonly Guide[] = [
       },
       {
         q: '¿Cuánto cuesta el CUD en Montevideo?',
-        a: 'Según la ficha de la Intendencia actualizada el 26 de febrero de 2026, 0,10 unidades reajustables más un timbre profesional de 270 pesos en la declaración jurada.',
+        a: 'Según la ficha de la Intendencia actualizada el 26 de febrero de 2026, 0,10 unidades reajustables más el timbre profesional de la declaración jurada: 270 pesos hasta el 31 de diciembre de 2026 y 290 desde el 1.º de enero de 2027.',
       },
       {
         q: '¿Cuánto dura el certificado único departamental?',

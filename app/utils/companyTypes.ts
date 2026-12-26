@@ -23,6 +23,8 @@
 // Refresh them, and the BPS/DGI tables below, every January (the Telegram drift
 // watchdog in server/utils/uyFiguresLive.ts will nag).
 
+import { STAMP_VALUES_URL, stampAmount } from './professionalStamp'
+
 /** A number that is safe to publish: it has a primary source and a verification date. */
 export interface Figure {
   value: number
@@ -693,9 +695,17 @@ export const FIGURES = {
   icosaAnual: fig(27_866, 'ICOSA anual (solo SA)', DGI_ICOSA),
 
   // --- Costos de constitución ---
-  setupUnipersonal: fig(270, 'Timbre profesional (unipersonal)', UNIP_TRAMITE),
+  setupUnipersonal: fig(
+    stampAmount('declaration', 2027),
+    'Timbre profesional de 2027 (unipersonal)',
+    STAMP_VALUES_URL
+  ),
   setupSas: fig(2530, 'Costo estatal SAS digital (DGR + DGI + BPS)', SAS_TRAMITE),
-  setupSrl: fig(540, 'Timbres SRL (sin publicaciones ni escribano)', UNIP_TRAMITE),
+  setupSrl: fig(
+    2 * stampAmount('declaration', 2027),
+    'Timbres SRL de 2027 (sin publicaciones ni escribano)',
+    STAMP_VALUES_URL
+  ),
 
   // --- IRPF Cat. II ---
   irpfFictoGastos: fig(0.3, 'Ficto de gastos deducible (IRPF Cat. II)', IRPF_ESCALA),
@@ -2217,7 +2227,7 @@ export const CICLO_DE_VIDA: Explainer = {
         // "factura de obligaciones" existen en ninguna de las dos fuentes. En un archivo cuya
         // disciplina es citar verbatim, entrecomillar una paráfrasis es la deriva que el resto del
         // módulo evita. Las dos frases reales, cada una de su fuente, dicen lo mismo y son cortas.
-        'Cerrar también cuesta: lleva timbre profesional. Hecho por internet con usuario de BPS no lo adjuntás — gub.uy avisa que "no debe adjuntar timbre profesional ya que su costo será incluido en la próxima factura de obligaciones de BPS", y BPS lo dice del otro lado: "Este trámite genera el costo de un timbre profesional que será incluido en la cuenta de la empresa". No publicamos el importe: el que figura en el trámite viene con período de vigencia acotado y ya venció.',
+        'Cerrar también cuesta: lleva timbre profesional. Hecho por internet con usuario de BPS no lo adjuntás — gub.uy avisa que "no debe adjuntar timbre profesional ya que su costo será incluido en la próxima factura de obligaciones de BPS", y BPS lo dice del otro lado: "Este trámite genera el costo de un timbre profesional que será incluido en la cuenta de la empresa".',
       ],
       sources: [
         src(L.tramiteClausura),
@@ -2241,7 +2251,6 @@ export const CICLO_DE_VIDA: Explainer = {
       body: [
         `Hasta qué mes se devengan el aporte del titular y la cuota de IVA mínimo cuando el trámite se hace tarde. BPS y DGI publican el plazo (${String(FIGURES.plazoClausuraDias.value)} días), que fuera de plazo hay sanción, y la prueba que exigen para aceptar una fecha anterior. Ninguno de los dos publica si los aportes y las cuotas generados entre el cese real y el trámite se anulan, se reliquidan o quedan firmes. Es la pregunta más cara de este bloque y no la vamos a contestar de memoria.`,
         'Lo único publicado en esa dirección es la regla del contribuyente que SIGUE inscripto: el IVA mínimo se paga "hasta el último mes del ejercicio" aunque dejes de tener ingresos. No es la regla del que clausura, y no la extendemos a él.',
-        'Tampoco publicamos el importe del timbre profesional de la clausura: el trámite lo publica con vigencia acotada a un semestre, y el que está en línea ya venció. Preferimos decir que se paga a decirte cuánto y equivocarnos.',
       ],
       sources: [src(L.dgiIvaMinimoSinVentas), src(L.tramiteClausura)],
     },
