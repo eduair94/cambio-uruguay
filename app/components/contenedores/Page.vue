@@ -9,7 +9,7 @@ su guía (docs/app/CONTENEDORES.md).
 -->
 <template>
   <VContainer class="contenedores">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
         { title: DIRECTORIOS_HUB.label, to: localePath(DIRECTORIOS_HUB.path) },
