@@ -5,12 +5,17 @@ const mocks = vi.hoisted(() => ({
   connectDb: vi.fn(),
   find: vi.fn(),
   lean: vi.fn(),
+  findNew: vi.fn(),
+  newLean: vi.fn(),
   select: vi.fn(),
   limit: vi.fn(),
   loadCarCatalogMeta: vi.fn(),
 }))
 vi.mock('../../server/utils/db', () => ({ connectDb: mocks.connectDb }))
-vi.mock('../../server/models/CarCatalog', () => ({ CarCatalogModel: { find: mocks.find } }))
+vi.mock('../../server/models/CarCatalog', () => ({
+  CarCatalogModel: { find: mocks.find },
+  CarNewCatalogModel: { find: mocks.findNew },
+}))
 vi.mock('../../server/utils/cars', async importOriginal => ({
   ...(await importOriginal<typeof import('../../server/utils/cars')>()),
   loadCarCatalogMeta: mocks.loadCarCatalogMeta,
@@ -29,6 +34,14 @@ beforeEach(() => {
     lean: mocks.lean,
   }
   mocks.find.mockReturnValue(chain)
+  const newChain = {
+    select: () => newChain,
+    limit: () => newChain,
+    maxTimeMS: () => newChain,
+    lean: mocks.newLean,
+  }
+  mocks.findNew.mockReturnValue(newChain)
+  mocks.newLean.mockResolvedValue([])
   mocks.select.mockReturnValue(chain)
   mocks.limit.mockReturnValue(chain)
   mocks.connectDb.mockResolvedValue(undefined)
@@ -69,6 +82,28 @@ describe('bounded public car comparison API', () => {
     expect(response.missing).toEqual(['carone-9'])
     expect(JSON.stringify(response)).not.toContain('PRIVATE')
     expect(JSON.stringify(response)).not.toContain('secret')
+  })
+
+  it('compara un 0 km con un usado: busca la clave en los dos catálogos', async () => {
+    getQuery.mockReturnValue({ autos: 'carone-1,ml-MLU700900' })
+    const lastSeen = new Date().toISOString()
+    mocks.lean.mockResolvedValue([{ key: 'carone-1', source: 'carone', title: 'Usado', lastSeen }])
+    mocks.newLean.mockResolvedValue([
+      {
+        key: 'ml-MLU700900',
+        source: 'mercadolibre',
+        title: 'Nuevo',
+        condition: 'new',
+        km: 0,
+        lastSeen,
+      },
+    ])
+    const response = await handler({} as never)
+    expect(response.items.map(entry => [entry.car.key, entry.car.condition])).toEqual([
+      ['carone-1', undefined],
+      ['ml-MLU700900', 'new'],
+    ])
+    expect(response.missing).toEqual([])
   })
 
   it('distinguishes an outage from an empty selection and prevents error caching', async () => {

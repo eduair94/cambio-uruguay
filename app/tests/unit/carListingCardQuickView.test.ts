@@ -277,18 +277,16 @@ describe('0 km en la tarjeta', () => {
     expect(root.textContent).not.toContain('que 0 km')
   })
 
-  it('un 0 km lo dice en su etiqueta y lleva al aviso, porque no tiene ficha', () => {
-    const permalink = 'https://auto.mercadolibre.com.uy/aviso'
+  it('un 0 km lo dice en su etiqueta y lleva a su ficha, como un usado', () => {
     const { root, photo } = mountCard(true, {
       ...CAR,
       condition: 'new',
       km: 0,
       official: true,
       priceFrom: true,
-      permalink,
     } as never)
     expect(root.querySelector('[data-testid="car-new-badge"]')!.textContent).toContain('0 km')
-    expect(photo.getAttribute('href')).toBe(permalink)
+    expect(photo.getAttribute('href')).toBe(`/autos-usados-uruguay/${CAR.key}`)
     expect(root.querySelector('.cu-listing-card__price')!.textContent).toContain('Desde')
   })
 

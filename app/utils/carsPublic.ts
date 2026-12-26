@@ -209,9 +209,10 @@ export interface PublicCarReference {
  * el contado y la cuota, y las dos cifras cierran); 'model_year' = mediana de lo que declaran otros
  * avisos del mismo modelo y año; 'model' = la fórmula del SUCIVE sobre el precio pedido, corregida por
  * lo que declaran avisos del mismo modelo a tres años; 'price' = la misma fórmula con la corrección
- * general; 'band' = los montos fijos de los modelos 1991 o anteriores.
+ * general; 'band' = los montos fijos de los modelos 1991 o anteriores; 'new' = la regla de un 0 km
+ * (5 % del precio sin IVA; un eléctrico, 3 a 5 % según su valor), sobre el precio pedido.
  */
-export type PublicCarPatenteBasis = 'advert' | 'model_year' | 'model' | 'price' | 'band'
+export type PublicCarPatenteBasis = 'advert' | 'model_year' | 'model' | 'price' | 'band' | 'new'
 export interface PublicCarPatente {
   annualUyu: number
   basis: PublicCarPatenteBasis

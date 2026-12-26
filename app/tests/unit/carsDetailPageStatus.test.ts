@@ -208,7 +208,7 @@ describe('autos advert page status (SSR setup executed as written)', () => {
     expect(bindings.hasSpecSheet.value).toBe(false)
     expect(bindings.breadcrumbs.value.at(-1)).toEqual({ title: 'Aviso' })
     const { headTags } = await renderSSRHead(head)
-    expect(headTags).toContain('<title>Aviso de auto usado | Cambio Uruguay</title>')
+    expect(headTags).toContain('<title>Aviso de auto | Cambio Uruguay</title>')
     expect(headTags).toContain('noindex, follow')
     expect(headTags).not.toContain('application/ld+json')
   })

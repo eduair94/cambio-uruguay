@@ -85,7 +85,9 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
             <h3 class="text-body-1 font-weight-bold mb-1">
               <NuxtLink :to="localePath(carPath(entry.car.key))">{{ entry.car.title }}</NuxtLink>
             </h3>
-            <p class="text-body-2 mb-1">{{ entry.car.year }} · {{ formatCarPrice(entry.car) }}</p>
+            <p class="text-body-2 mb-1">
+              {{ carYearText(entry.car) ?? '0 km' }} · {{ formatCarPrice(entry.car) }}
+            </p>
             <p v-if="entry.stale" class="text-body-2 mb-1">{{ t('stale') }}</p>
             <VBtn
               variant="text"
@@ -295,6 +297,7 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
 import {
   CARS_PATH,
   carPath,
+  carYearText,
   carsFilterChips,
   carsQueryParams,
   carsQueryWithout,
@@ -419,7 +422,7 @@ const columns = computed(() =>
     key: car.key,
     name: car.title,
     // «US$» y su número no se separan al cortar el renglón.
-    detail: `${car.year} · ${formatCarPrice(car).replaceAll(' ', '\u00A0')}${stale ? ` · ${t('stale')}` : ''}`,
+    detail: `${carYearText(car) ?? '0 km'} · ${formatCarPrice(car).replaceAll(' ', '\u00A0')}${stale ? ` · ${t('stale')}` : ''}`,
     image: car.picture,
     to: localePath(carPath(car.key)),
   }))

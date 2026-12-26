@@ -36,6 +36,16 @@ export const PATENTE_RULES = {
   ],
 } as const;
 
+/**
+ * Un 0 km no paga como un usado: 5 % del precio SIN IVA y, si es eléctrico, la alícuota 2027 según ese mismo
+ * valor en dólares. Espejo de `calculatePatente` con el ejercicio 2027 (app/utils/patenteCalculator.ts).
+ */
+export const PATENTE_NEW_RULES = {
+  exercise: 2027,
+  rate: 0.05,
+  electric: { lowRate: 0.03, lowBelowUsd: 19_000, midRate: 0.04, midUpToUsd: 25_000, highRate: 0.05 },
+} as const;
+
 /** Cuánto más declaran los avisos que la fórmula sobre el precio pedido, hasta que una corrida lo mida. */
 export const PATENTE_DEFAULT_FACTOR = 1.14;
 /** Un aviso deja de contar a los 400 días de leído: pasó un ejercicio entero. */
@@ -241,6 +251,20 @@ export function patenteFormulaUyu(priceUsd: number, electric: boolean, year: num
   const value = Math.max(0, priceUsd) * PATENTE_RULES.usdUyu;
   const tax = electric ? (value / (1 + PATENTE_RULES.ivaRate)) * PATENTE_RULES.electricUsedRate : value * PATENTE_RULES.usedRate;
   return Math.max(PATENTE_RULES.floorUyu, tax * factor);
+}
+
+/**
+ * La patente de un 0 km, sobre el precio que se pide. Sin el factor de los avisos: ese mide cuánto se separan
+ * los usados de la fórmula de los usados, y lo que declara un usado del mismo año pagó otra regla.
+ */
+export function newCarPatente(priceUsd: number, electric: boolean): PublicCarPatente {
+  const value = Math.max(0, priceUsd) / (1 + PATENTE_RULES.ivaRate);
+  const bands = PATENTE_NEW_RULES.electric;
+  const rate = !electric ? PATENTE_NEW_RULES.rate
+    : value < bands.lowBelowUsd ? bands.lowRate
+      : value <= bands.midUpToUsd ? bands.midRate : bands.highRate;
+  const annualUyu = Math.round(Math.max(PATENTE_RULES.floorUyu, value * PATENTE_RULES.usdUyu * rate));
+  return { annualUyu, basis: "new", adverts: null, sellers: null };
 }
 
 interface UsableClaim extends CarCostClaim {

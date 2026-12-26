@@ -144,6 +144,16 @@ describe('carVerdictSummary', () => {
     ).toBe('Pide lo mismo que la mediana de 14 Hilux 2018 comparables.')
   })
 
+  it('un 0 km se mide contra su versión, y sin año si la web no lo dice', () => {
+    const fresh = car({ condition: 'new', km: 0, year: 2026, yearInferred: true, trim: 'SRV' })
+    const summary = carVerdictSummary(
+      insight({ position: position({ basis: 'version', trim: 'SRV' }) }),
+      fresh
+    )
+    expect(summary?.text).toBe('Pide 19 % más que la mediana de 14 Hilux 0 km de su misma versión.')
+    expect(carKeyFacts(fresh).map(fact => fact.value)).not.toContain('2026')
+  })
+
   it('names the year range when the cohort spans years', () => {
     const summary = carVerdictSummary(
       insight({ position: position({ basis: 'years', yearFrom: 2017, yearTo: 2019 }) }),

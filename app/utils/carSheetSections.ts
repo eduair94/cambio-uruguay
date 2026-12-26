@@ -8,6 +8,8 @@ import { listingSections, type ListingSection } from './listingSections'
 
 export interface CarSheetSectionsInput {
   price: { verdict: string | null; cheaper: number } | null
+  /** Un 0 km: ni papeles que revisar ni automotora que lo tome. */
+  isNew?: boolean
   check: { declared: readonly string[]; recalls: number }
   /** `monthlyUyu` null: hay desglose pero no una cifra para adelantar. */
   costs: { monthlyUyu: number | null } | null
@@ -39,7 +41,8 @@ export const carModelInfoNote = (videos: number): string =>
       : 'Qué es, según la enciclopedia'
 
 export function carSheetSections(input: CarSheetSectionsInput): ListingSection[] {
-  const { price, check, costs, figures, specs, dealer, ownership, modelInfo, alternatives } = input
+  const { price, isNew, check, costs, figures, specs, dealer, ownership, modelInfo, alternatives } =
+    input
   const cheaper = price?.cheaper
     ? `${price.cheaper} ${price.cheaper === 1 ? 'igual más barato' : 'iguales más baratos'}`
     : null
@@ -60,7 +63,9 @@ export function carSheetSections(input: CarSheetSectionsInput): ListingSection[]
       href: '#antes-de-senar',
       label: 'Antes de señar',
       icon: 'mdi-clipboard-check-outline',
-      note: warnings.join(' · ') || 'Papeles, deudas y mecánico',
+      note:
+        warnings.join(' · ') ||
+        (isNew ? 'Precio final, entrega y garantía' : 'Papeles, deudas y mecánico'),
     },
     costs && {
       href: '#costos',
@@ -88,7 +93,7 @@ export function carSheetSections(input: CarSheetSectionsInput): ListingSection[]
       icon: 'mdi-format-list-checks',
       note: specs.equipment ? 'Motor, medidas y equipamiento' : 'Motor y medidas',
     },
-    {
+    !isNew && {
       href: '#automotora',
       label: 'Automotora',
       icon: 'mdi-storefront-outline',

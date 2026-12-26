@@ -3,6 +3,7 @@ import {
   buildPatenteIndex,
   INSURANCE_ZONES,
   insuranceZoneOf,
+  newCarPatente,
   PATENTE_DEFAULT_FACTOR,
   PATENTE_RULES,
   patenteFormulaUyu,
@@ -16,6 +17,7 @@ import {
 } from '../../../classes/autos/ownership'
 import type { CarListing } from '../../../classes/autos/types'
 import { carAdvisorFuelFallback, carOwnershipCosts } from '../../utils/carAdvisor'
+import { carNewPatente } from '../../utils/carInsight'
 import {
   CAR_ADVISOR_FIGURES,
   estimatePatenteUyu,
@@ -112,6 +114,22 @@ describe('el costo de tenerlo, backend y app', () => {
           estimatePatenteUyu(price, fuel, year, 1.146),
           1
         )
+  })
+
+  it('la patente de un 0 km es la misma en la tarjeta, la ficha y la calculadora', () => {
+    // Los eléctricos cambian de alícuota según el valor sin IVA: un precio de cada tramo y los bordes.
+    for (const price of [8_000, 15_000, 23_100, 23_200, 27_000, 30_499, 30_501, 45_000, 120_000])
+      for (const electric of [false, true])
+        expect(newCarPatente(price, electric)).toEqual(carNewPatente(price, electric))
+    const ownership = createOwnership({
+      patente: buildPatenteIndex([]),
+      costs,
+      fuel: prices,
+      advisor,
+    })
+    const fresh = ownership(listing({ year: 2026 }), true)
+    expect(fresh.patente).toEqual(carNewPatente(17_100, false))
+    expect(fresh.monthly?.soa12).toBeGreaterThan(0)
   })
 
   it.each([

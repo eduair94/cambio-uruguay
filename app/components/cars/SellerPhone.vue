@@ -44,7 +44,10 @@
         {{ contact.accountTwins }} de los mismos autos que la web de {{ contact.dealerName }}: por
         eso sabemos que es la misma automotora.
       </p>
-      <p class="text-body-2 mb-2">
+      <p v-if="car.condition === 'new'" class="text-body-2 mb-2">
+        No señes sin tener por escrito el precio final, la versión y la fecha de entrega.
+      </p>
+      <p v-else class="text-body-2 mb-2">
         No señes ni transfieras plata sin ver el auto, la libreta y las deudas de la matrícula.
         <NuxtLink :to="localePath('/comprar-auto-con-deuda-uruguay')">Qué revisar antes</NuxtLink>.
       </p>

@@ -3,15 +3,9 @@
     <template #default="{ item: car }">
       <!-- El teléfono, con un clic, sin pasar por el portal. `:key`: al pasar de aviso no queda el
            número revelado del anterior. -->
-      <CarsSellerPhone
-        v-if="car.condition !== 'new'"
-        :key="`phone-${car.key}`"
-        :car="car"
-        heading-tag="h3"
-      />
+      <CarsSellerPhone :key="`phone-${car.key}`" :car="car" heading-tag="h3" />
       <CarsNewPrice v-if="car.newPrice || car.usedPrice !== undefined" :car="car" />
       <CarsMonthlyCost
-        v-if="car.condition !== 'new'"
         :key="car.key"
         :car="car"
         :preference="costs"
@@ -24,15 +18,18 @@
         :fuel="car.fuel"
         :economy="car.fuelEconomy"
         :costs="fichaOf(car)?.insight?.costs"
-        :pending="car.condition !== 'new' && !fichas.has(car.key)"
+        :pending="!fichas.has(car.key)"
       />
       <!-- De acá para abajo, lo que se pide aparte y llega un segundo después: si se insertara entre
            los de arriba, movería lo que ya se está leyendo (24/12/2026). -->
       <CarsParts :key="`parts-${car.key}`" :car="car" />
-      <!-- Sólo la ficha trae la oferta y la revisión de fotos: la lista no las proyecta. -->
-      <CarsDealerOfferSummary v-if="fichaOf(car)" :car="fichaOf(car)!.car" />
+      <!-- Sólo la ficha trae la oferta y la revisión de fotos: la lista no las proyecta. Una
+           automotora toma usados: en un 0 km no va. -->
+      <CarsDealerOfferSummary
+        v-if="car.condition !== 'new' && fichaOf(car)"
+        :car="fichaOf(car)!.car"
+      />
       <CarsPartsForSale
-        v-if="car.condition !== 'new'"
         :key="`parts-sale-${car.key}`"
         :brand-slug="car.brandSlug"
         :model-slug="car.marketSlug"
@@ -65,6 +62,7 @@ import {
 import {
   CAR_FLAG_LABELS,
   CAR_FUEL_LABELS,
+  CAR_PRICE_FROM_NOTE,
   CAR_SELLER_LABELS,
   CAR_TRANSMISSION_LABELS,
   type CarDetailResponse,
@@ -110,8 +108,7 @@ let controller: AbortController | null = null
 async function loadFicha(listing: PublicCarListing) {
   // Pasar rápido de aviso cancela el pedido del anterior, que ya no se va a ver.
   controller?.abort()
-  // Un 0 km no tiene ficha: lo que hay ya vino con la lista.
-  if (listing.condition === 'new' || fichas.has(listing.key)) {
+  if (fichas.has(listing.key)) {
     loading.value = false
     return
   }
@@ -146,8 +143,7 @@ const fichaOf = (car: PublicCarListing) => fichas.get(car.key) ?? null
 const knownConsumption = (car: PublicCarListing) => !!car.fuelEconomy || car.fuel === 'electrico'
 
 function priceNote(car: PublicCarListing) {
-  if (car.priceFrom)
-    return 'Precio «desde» de la marca: puede cambiar con la versión, el color y la forma de pago.'
+  if (car.priceFrom) return CAR_PRICE_FROM_NOTE
   const listed = carListedPriceNote(car)
   if (listed) return listed
   if (car.priceDrop)
@@ -210,7 +206,7 @@ function model(car: PublicCarListing): QuickViewModel {
           .join(' · '),
       ],
     ]),
-    detailTo: car.condition === 'new' ? null : localePath(carPath(car.key)),
+    detailTo: localePath(carPath(car.key)),
     externalHref: car.permalink || null,
     externalLabel: `Ver en ${carSourceLabel(car)}`,
     downloadName: slugifyText([car.brand, car.model, carYearText(car)].filter(Boolean).join(' ')),

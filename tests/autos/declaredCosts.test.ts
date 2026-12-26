@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildPatenteIndex, costClaimOf, INSURANCE_READER_VERSION, insuranceBands, insuranceZoneOf, PATENTE_DEFAULT_FACTOR, patenteFormulaUyu, readDeclaredInsurance, readDeclaredPatente,
+  buildPatenteIndex, costClaimOf, INSURANCE_READER_VERSION, insuranceBands, insuranceZoneOf, newCarPatente, PATENTE_DEFAULT_FACTOR, patenteFormulaUyu, readDeclaredInsurance, readDeclaredPatente,
   type CarCostClaim,
 } from "../../classes/autos/declaredCosts";
 
@@ -272,5 +272,18 @@ describe("costClaimOf", () => {
   });
   it("un combustible dudoso queda en null, no vuelve a la etiqueta del aviso", () => {
     expect(costClaimOf({ ...listing, fuel: "electrico" }, "Seguro: 30.000", "2026-12-01", null)).toMatchObject({ electric: true, fuel: null });
+  });
+});
+
+describe("newCarPatente", () => {
+  // $ 41,826 por dólar, sobre el precio sin IVA (22 %).
+  it.each([
+    ["a nafta, 5 %", 24_400, false, 41_826],
+    ["eléctrico de menos de US$ 19.000 sin IVA, 3 %", 18_300, true, 18_822],
+    ["eléctrico entre 19.000 y 25.000, 4 %", 24_400, true, 33_461],
+    ["eléctrico de más de 25.000, 5 %", 36_600, true, 62_739],
+    ["nunca menos que el mínimo", 1_000, false, 8_770],
+  ])("%s", (_, priceUsd, electric, expected) => {
+    expect(newCarPatente(priceUsd, electric)).toEqual({ annualUyu: expected, basis: "new", adverts: null, sellers: null });
   });
 });

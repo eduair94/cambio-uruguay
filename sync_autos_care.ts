@@ -1,5 +1,5 @@
 // Daily: the recall campaigns the Ministry of Economy publishes and what a service costs per model, for
-// the models the used-car directory holds (classes/autos/care/). APP DB `carcares`, read as is by the
+// the models the used-car directory and the 0 km catalogue hold (classes/autos/care/). APP DB `carcares`, read as is by the
 // advert page and the model's price page. `--dry-run` reads and prints, writes nothing.
 //
 // On Sundays (and the first time) it also reads the battery and range of every electric car in URSEA's
@@ -15,6 +15,8 @@ import {
 } from "./classes/autos/care/official";
 import { parseRecallList, parseRecallNotice, RECALLS_BASE, RECALLS_LIST, type CareModel, type RecallNotice } from "./classes/autos/care/recalls";
 import { SERVICE_SHOP, servicesByModel, type CareService, type ShopProduct } from "./classes/autos/care/services";
+import { withNewCarModels } from "./classes/autos/modelTargets";
+import { loadNewCatalogMeta } from "./classes/autos/newStore";
 import { CarCareModel, CarRecallNoticeModel } from "./classes/models/CarCare";
 import { CarMarketSnapshotModel } from "./classes/models/CarMarketSnapshot";
 
@@ -42,9 +44,9 @@ async function read(url: string): Promise<Response> {
 
 async function loadModels(): Promise<CareModel[]> {
   const docs = await CarMarketSnapshotModel.find({}).select({ _id: 0, key: 1, "snapshot.brand": 1, "snapshot.model": 1 }).lean();
-  return docs
-    .map(doc => ({ marketSlug: String(doc.key), brand: String(doc.snapshot?.brand ?? ""), model: String(doc.snapshot?.model ?? "") }))
-    .filter(model => model.brand && model.model);
+  const used = docs.map(doc => ({ slug: String(doc.key), brand: String(doc.snapshot?.brand ?? ""), model: String(doc.snapshot?.model ?? ""), listings: 0 }));
+  return withNewCarModels(used, (await loadNewCatalogMeta())?.models ?? [])
+    .map(({ slug, brand, model }) => ({ marketSlug: slug, brand, model }));
 }
 
 /** The notices not stored yet. Throws when the list does not answer; a single bad notice is only logged. */

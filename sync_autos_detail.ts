@@ -3,13 +3,16 @@
 // en `carlistings.detail` y de ahí la toman sync_autos.ts (versión, banderas) y la página de riesgo
 // (la descripción, que es donde el vendedor dice lo que tiene el auto).
 //
+// Lo que sobra del presupuesto va a los avisos 0 km de Mercado Libre (`carnewlistings`): la misma ficha
+// les da versión, color, puertas, medidas, equipamiento y galería. Los usados van siempre primero.
+//
 // Medido el 2026-09-18: 122 fichas de 16.865 avisos de ML. A 400 lecturas por corrida horaria el
 // atraso entero se cubre en dos días y después esto es mantenimiento de lo que entra cada día.
 import "./sentry_job";
 import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { fetchUsdUyuRate } from "./classes/chairs/catalog";
-import { detailTargets, queueSummary } from "./classes/autos/detailQueue";
+import { detailTargets, newCarDetailTargets, queueSummary } from "./classes/autos/detailQueue";
 import { fetchCarDetails } from "./classes/autos/detail";
 import { declaredRisks } from "./classes/autos/risk";
 import {
@@ -21,6 +24,7 @@ import {
   type CarPhotoVerdict,
 } from "./classes/autos/llm/vision";
 import { looseMedians } from "./classes/autos/detailQueue";
+import { CAR_NEW_LISTINGS_COLLECTION, loadStoredNewCars } from "./classes/autos/newStore";
 import { loadStoredCars, saveCarDetails, saveCarPhotoChecks } from "./classes/autos/store";
 import { CarHarvestMetaModel } from "./classes/models/CarHarvestMeta";
 import type { CarDetail, StoredCar } from "./classes/autos/types";
@@ -108,6 +112,34 @@ interface VisionSummary {
   skipped: string;
 }
 
+interface NewCarsSummary {
+  listings: number;
+  withDetail: number;
+  queued: number;
+  read: number;
+  gone: number;
+  failed: number;
+}
+
+/** Las fichas de los 0 km, con lo que dejaron libre los usados. Una falla acá no toca lo ya guardado. */
+async function readNewCars(now: Date, budget: number, deadline: number): Promise<NewCarsSummary | null> {
+  try {
+    const docs = await loadStoredNewCars(now);
+    const targets = newCarDetailTargets(docs, { now, refreshDays: number("AUTOS_DETAIL_REFRESH_DAYS", 14) });
+    const result = await fetchCarDetails(targets, { max: Math.max(0, budget), maxDurationMs: Math.max(0, deadline - Date.now()) });
+    await saveCarDetails(result, new Date().toISOString(), CAR_NEW_LISTINGS_COLLECTION);
+    const summary = {
+      listings: docs.length, withDetail: docs.filter(doc => doc.detail).length, queued: targets.length,
+      read: result.details.size, gone: result.gone.length, failed: result.failed,
+    };
+    console.log(`[autos-detail] 0 km ${JSON.stringify(summary)}`);
+    return summary;
+  } catch (error) {
+    console.error("[autos-detail] no se pudieron leer las fichas de los 0 km:", error);
+    return null;
+  }
+}
+
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
   if (!dryRun && !appDbConfigured()) throw new Error("APP_MONGO_URI is required; refusing to use a different database");
@@ -127,10 +159,8 @@ async function main(): Promise<void> {
     return;
   }
   const max = number("AUTOS_DETAIL_MAX", 400);
-  const result = await fetchCarDetails(targets, {
-    max,
-    maxDurationMs: number("AUTOS_DETAIL_MINUTES", 25) * 60_000,
-  });
+  const deadline = Date.now() + number("AUTOS_DETAIL_MINUTES", 25) * 60_000;
+  const result = await fetchCarDetails(targets, { max, maxDurationMs: deadline - Date.now() });
   await saveCarDetails(result, now.toISOString());
   // Lo que esta corrida le agregó al sitio: fichas nuevas, y cuántas traen un riesgo declarado.
   let withRisk = 0;
@@ -140,6 +170,7 @@ async function main(): Promise<void> {
     if (declaredRisks("", detail.description).length) withRisk++;
   }
   console.log(`[autos-detail] ${result.details.size} fichas leídas (${withVersion} con versión, ${withRisk} declaran algo), ${result.gone.length} caídas, ${result.failed} fallidas`);
+  const newCars = await readNewCars(now, max - result.details.size - result.gone.length - result.failed, deadline);
   // 2. Mirar las fotos de los dudosos: los que están baratos contra su marca+modelo+año y los que
   // declaran algo. La IA acá no publica, filtra (classes/autos/llm/vision.ts).
   const vision = await runVision(stored, result.details, usdUyu);
@@ -153,7 +184,7 @@ async function main(): Promise<void> {
         data: {
           finishedAt, listings: stored.length, withDetail, queued: targets.length, queue: summary,
           read: result.details.size, withVersion, withRisk, gone: result.gone.length, failed: result.failed,
-          vision,
+          vision, newCars,
           ok: result.details.size > 0 || targets.length === 0,
         },
       },

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildNewCarCatalog, foldNewCarCopies, newCarPrices, pricedNewCars, publicNewCar, usedCarPrices } from "../../classes/autos/newCars";
-import type { CarListing } from "../../classes/autos/types";
+import { attachBodyType } from "../../classes/autos/bodyType";
+import { buildNewCarCatalog, foldNewCarCopies, newCarPrices, newCarVersions, pricedNewCars, publicNewCar, usedCarPrices, withNewCarDetail } from "../../classes/autos/newCars";
+import type { PublicCarOwnership, PublicCarPartsGrade } from "../../classes/autos/publicTypes";
+import type { CarDetail, CarListing } from "../../classes/autos/types";
 
 const NOW = new Date("2026-12-23T12:00:00.000Z");
 let serial = 0;
@@ -19,6 +21,12 @@ function car(overrides: Partial<CarListing> = {}): CarListing {
     ...overrides, priceUsd,
   } as CarListing;
 }
+const detail = (overrides: Partial<CarDetail> = {}): CarDetail => ({
+  readAt: NOW.toISOString(), price: 19_000, currency: "USD", active: true, brand: "Chevrolet", model: "Onix", year: 2026, km: 0,
+  version: "1.0 Turbo Premier", engineText: "1.0", sellerName: null, bodyType: "Hatchback", color: "Blanco", doors: 5,
+  pictures: ["https://http2.mlstatic.com/D_1.webp", "https://http2.mlstatic.com/D_2.webp"], specs: { Potencia: "116 hp" },
+  flags: ["financing"], description: "Financiamos hasta 60 cuotas", ...overrides,
+});
 const used = (overrides: Partial<CarListing> = {}) => ({
   marketSlug: "chevrolet-onix", year: 2026, trim: null, fuel: "nafta" as const, priceUsd: 14_000, currencyInferred: false, flags: [], ...overrides,
 });
@@ -33,6 +41,38 @@ describe("foldNewCarCopies", () => {
     ]);
     expect(folded.map(listing => listing.key).sort()).toEqual(["ml-2", "ml-3", "ml-4"]);
     expect(folded.find(listing => listing.key === "ml-2")!.firstSeen).toBe("2026-12-01T00:00:00.000Z");
+  });
+  it("entre copias del mismo día queda la que tiene la ficha leída, pero no una de hace una semana", () => {
+    const copies = (lastSeen: string) => foldNewCarCopies([
+      car({ sellerId: "a", key: "ml-1", detail: detail(), lastSeen }), car({ sellerId: "a", key: "ml-2" }),
+    ]).map(listing => listing.key);
+    expect(copies("2026-12-23T03:00:00.000Z")).toEqual(["ml-1"]);
+    expect(copies("2026-12-16T03:00:00.000Z")).toEqual(["ml-2"]);
+  });
+  it("una copia sin versión es la misma oferta que la única versión nombrada; entre dos versiones no se adivina", () => {
+    const keysOf = (...trims: (string | null)[]) => foldNewCarCopies(trims.map((trim, index) => car({ sellerId: "a", key: `ml-${index}`, trim }))).length;
+    expect(keysOf("premier", null, null)).toBe(1);
+    expect(keysOf("premier", "ltz", null)).toBe(3);
+    expect(keysOf(null, null)).toBe(1);
+    const [offer, ...rest] = foldNewCarCopies([
+      car({ sellerId: "a", key: "ml-1", trim: "premier", trimLabel: "Premier", lastSeen: "2026-12-20T00:00:00.000Z" }), car({ sellerId: "a", key: "ml-2" }),
+    ]);
+    expect(rest).toEqual([]);
+    expect(offer).toMatchObject({ key: "ml-2", trim: "premier", trimLabel: "Premier" });
+  });
+});
+
+describe("la versión de un 0 km", () => {
+  const rows = [["Shark", "Premium"], ["Shark", "Advanced"], ["Onix", "Midnight"], ["Onix", "Redline"]].flatMap(([model, version]) =>
+    Array.from({ length: 3 }, () => ({ brandId: "1", modelId: model!, brand: "Byd", model: model!, title: `Byd ${model} ${version}` })));
+  it("sale de los propios 0 km sólo en los modelos que los usados no nombran", () => {
+    const versions = newCarVersions(rows, [{ brandId: "1", modelId: "Onix", trims: ["LTZ"] }, { brandId: "1", modelId: "Shark", trims: [] }]);
+    expect(versions.map(item => item.modelId)).toEqual(["Shark"]);
+    expect([...versions[0]!.trims].sort()).toEqual(["advanced", "premium"]);
+  });
+  it("la dice la ficha cuando el título calla, y el título manda si la dice", () => {
+    expect(withNewCarDetail(car(), detail(), ["Premier", "LTZ"])).toMatchObject({ trim: "premier", trimLabel: "Premier" });
+    expect(withNewCarDetail(car({ trim: "ltz", trimLabel: "LTZ" }), detail(), ["Premier", "LTZ"])).toMatchObject({ trim: "ltz", trimLabel: "LTZ" });
   });
 });
 
@@ -138,6 +178,24 @@ describe("buildNewCarCatalog", () => {
     const row = publicNewCar(car({ official: true, priceFrom: true }))!;
     expect(row).toMatchObject({ condition: "new", km: 0, official: true, priceFrom: true, newPrice: null, opportunity: null, reference: null, risks: [] });
     expect(JSON.stringify(row)).not.toContain("sellerId");
+  });
+  it("la ficha suma puertas, color, fotos y datos técnicos sin tocar el precio ni las marcas del aviso", () => {
+    const row = publicNewCar(attachBodyType([withNewCarDetail(car({ price: 20_000 }), detail())])[0]!)!;
+    expect(row).toMatchObject({ price: 20_000, priceUsd: 20_000, flags: [], risks: [], doors: 5, color: "blanco" });
+    expect(row.pictures).toHaveLength(2);
+    expect(row.specs?.powerHp).toBe(116);
+    expect(JSON.stringify(row)).not.toContain("60 cuotas");
+  });
+  it("lleva costos, repuestos y teléfono, como un usado, y nada si la corrida no los tiene", () => {
+    const listing = car();
+    const ownership: PublicCarOwnership = { patente: { annualUyu: 34_284, basis: "new", adverts: null, sellers: null }, monthly: { soa12: 11_000 } };
+    const parts = { ease: "facil", cost: "promedio" } as unknown as PublicCarPartsGrade;
+    const context = {
+      now: NOW, generatedAt: NOW.toISOString(), usdUyu: 40, lastReadAt: null, reportedTotal: null, prices: newCarPrices([]), used: usedCarPrices([], NOW),
+    };
+    const full = buildNewCarCatalog([listing], { ...context, ownershipOf: () => ownership, partsOf: () => parts, contactKeys: new Set([listing.key]) }).listings[0]!;
+    expect(full).toMatchObject({ hasContact: true, ownership, parts });
+    expect(buildNewCarCatalog([listing], context).listings[0]).toMatchObject({ hasContact: false, ownership: null, parts: null });
   });
   it("arma el modelo con su «desde» y el usado de ese mismo año, y deja fuera lo que ya no se ve", () => {
     const rows = [car({ priceUsd: 20_000 }), car({ priceUsd: 20_500 }), car({ key: "viejo", priceUsd: 19_900, lastSeen: "2026-12-01T00:00:00.000Z" })];

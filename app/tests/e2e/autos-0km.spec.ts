@@ -106,6 +106,20 @@ const fresh = [
     price: NEW_ONIX,
     priceUsd: NEW_ONIX,
     usedPrice,
+    // Lo mismo que lleva un usado: medidas, costo de tenerlo y repuestos (docs/app/AUTOS.md).
+    size: { type: 'mediano', basis: 'model' },
+    ownership: {
+      patente: { annualUyu: 31_950, basis: 'new', adverts: null, sellers: null },
+      monthly: { soa12: 11_900, terceros12: 13_300, total12: 14_800 },
+    },
+    parts: {
+      ease: 'facil',
+      cost: 'economico',
+      easeRank: 90,
+      costIndex: 0.8,
+      hitUyu: 21_400,
+      readAt: '2026-12-22T12:00:00.000Z',
+    },
   }),
   car(102, {
     title: 'Volkswagen Nivus Highline',
@@ -351,6 +365,29 @@ for (const width of [360, 1440]) {
     )
     await expect(block.getByRole('link')).toHaveCount(0)
     await shot(page, `vista-rapida-nuevo-${width}`)
+  })
+}
+
+for (const width of [360, 1440]) {
+  test(`un 0 km lleva lo mismo que un usado: costo, repuestos, medidas y ficha (${width} px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await open(page, NEW, 'light')
+    const card = page.locator('.cu-listing-card').first()
+    await expect(card.getByTestId('car-monthly-cost')).toContainText('por mes')
+    await expect(card.getByTestId('car-parts-line')).toBeVisible()
+    await expectNoSideScroll(page)
+    await shot(page, `tarjeta-nuevo-completa-${width}`)
+    await card.locator('.cu-stretched-link').click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByTestId('car-monthly-cost')).toBeVisible()
+    await expect(dialog).toContainText('Tamaño')
+    await expect(dialog.getByTestId('quick-view-detail')).toHaveAttribute(
+      'href',
+      '/autos-usados-uruguay/ml-MLU101'
+    )
+    await shot(page, `vista-rapida-nuevo-completa-${width}`)
   })
 }
 

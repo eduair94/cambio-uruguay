@@ -1,6 +1,6 @@
 import type { CarInsightCosts } from '../../../../utils/carInsight'
 import { carKeyValid } from '../../../../utils/cars'
-import { CarCatalogModel } from '../../../models/CarCatalog'
+import { findCarRow } from '../../../utils/carCatalogRow'
 import { loadCarCosts } from '../../../utils/carInsight'
 import { carListingProjection, publicCarRow } from '../../../utils/cars'
 import { connectDb } from '../../../utils/db'
@@ -13,10 +13,7 @@ export default defineEventHandler(async (event): Promise<{ costs: CarInsightCost
   let costs: CarInsightCosts | null = null
   try {
     await connectDb()
-    row = (await CarCatalogModel.findOne({ key })
-      .select(carListingProjection)
-      .maxTimeMS(5_000)
-      .lean()) as Record<string, unknown> | null
+    row = await findCarRow(key, carListingProjection)
     if (row) costs = await loadCarCosts(publicCarRow(row))
   } catch (error) {
     setResponseHeader(event, 'cache-control', 'no-store')

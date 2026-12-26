@@ -62,9 +62,11 @@ const grouped = (value: number): string =>
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 export const formatCarUyu = (value: number): string => `$ ${grouped(value)}`
 
+/** Las patentes que salen de una fórmula y no de lo que declaran los avisos. */
+const ESTIMATED_BASES: ReadonlySet<PublicCarPatenteBasis> = new Set(['model', 'price', 'new'])
 /** «≈» en todo lo que no declaran los avisos de ese modelo y año: el signo del consumo estimado. */
 export const formatCarPatente = (patente: PublicCarPatente): string =>
-  `${patente.basis === 'model' || patente.basis === 'price' ? '≈ ' : ''}${formatCarUyu(patente.annualUyu)}`
+  `${ESTIMATED_BASES.has(patente.basis) ? '≈ ' : ''}${formatCarUyu(patente.annualUyu)}`
 
 /** De dónde sale la patente, en pocas palabras, para la tarjeta. */
 export function carPatenteShortSource(patente: PublicCarPatente): string {
@@ -72,6 +74,7 @@ export function carPatenteShortSource(patente: PublicCarPatente): string {
   if (patente.basis === 'model_year') return `según ${patente.adverts} avisos`
   if (patente.basis === 'model') return 'estimada por el modelo'
   if (patente.basis === 'band') return 'monto fijo por año'
+  if (patente.basis === 'new') return 'estimada, regla de un 0 km'
   return 'estimada por su precio'
 }
 
@@ -84,6 +87,8 @@ export function carPatenteSource(patente: PublicCarPatente): string {
     return `Estimada: la fórmula del SUCIVE sobre el precio pedido, corregida con ${patente.adverts} avisos del modelo de años cercanos`
   if (patente.basis === 'band')
     return 'Monto fijo del SUCIVE 2026 para los modelos 1991 o anteriores'
+  if (patente.basis === 'new')
+    return 'Estimada con la regla del SUCIVE 2027 para un 0 km: 5 % del precio sin IVA; en un eléctrico, de 3 a 5 % según su valor'
   return 'Estimada: la fórmula del SUCIVE sobre el precio pedido, corregida con lo que declaran los avisos'
 }
 
@@ -232,7 +237,14 @@ export function carInsuranceFuelNote(
     : null
 }
 
-const BASES: readonly PublicCarPatenteBasis[] = ['advert', 'model_year', 'model', 'price', 'band']
+const BASES: readonly PublicCarPatenteBasis[] = [
+  'advert',
+  'model_year',
+  'model',
+  'price',
+  'band',
+  'new',
+]
 const amount = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null
 

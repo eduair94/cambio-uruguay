@@ -16,7 +16,7 @@ import {
   type CarInsightCosts,
 } from '../../utils/carInsight'
 import type { PublicCarListing, PublicCarMarketSnapshot } from '../../utils/carsPublic'
-import { CarCatalogModel } from '../models/CarCatalog'
+import { carCatalogOf } from './carCatalogRow'
 import { loadCarFuelPrices } from './carFuelPrices'
 import { carListingProjection, loadCarAdvisor, loadCarReport, publicCarRow } from './cars'
 
@@ -32,6 +32,7 @@ const BAND_PROJECTION = {
   _id: 0,
   key: 1,
   marketSlug: 1,
+  brandSlug: 1,
   brand: 1,
   model: 1,
   year: 1,
@@ -50,6 +51,7 @@ function bandRow(doc: Record<string, unknown>): CarInsightBandRow {
   return {
     key: String(doc.key ?? ''),
     marketSlug: String(doc.marketSlug ?? ''),
+    brandSlug: String(doc.brandSlug ?? ''),
     brand: String(doc.brand ?? ''),
     model: String(doc.model ?? ''),
     year: Number(doc.year) || 0,
@@ -73,6 +75,8 @@ async function readCarInsight(
   freshDays: number
 ): Promise<CarInsight | null> {
   const fresh = new Date(Date.now() - freshDays * 86_400_000).toISOString()
+  const isNew = car.condition === 'new'
+  const catalog = carCatalogOf(car)
   const bandFilter = {
     priceUsd: {
       $gte: Math.round(car.priceUsd * CAR_INSIGHT_BAND_FLOOR),
@@ -83,7 +87,8 @@ async function readCarInsight(
     ...(car.body ? { 'body.type': car.body.type } : {}),
   }
   const candidates = (sort: Record<string, 1 | -1>, extra: Record<string, unknown> = {}) =>
-    CarCatalogModel.find({ ...bandFilter, ...extra })
+    catalog
+      .find({ ...bandFilter, ...extra })
       .select(carListingProjection)
       .sort(sort)
       .limit(PICK_CANDIDATES)
@@ -92,20 +97,23 @@ async function readCarInsight(
       .then(rows)
       .catch(() => [] as PublicCarListing[])
   const [peers, newest, lowestKm, band, report, advisor, fuel] = await Promise.all([
-    CarCatalogModel.find({
-      marketSlug: car.marketSlug,
-      year: { $gte: car.year - 2, $lte: car.year + 2 },
-      lastSeen: { $gte: fresh },
-    })
+    catalog
+      .find({
+        marketSlug: car.marketSlug,
+        ...(isNew ? {} : { year: { $gte: car.year - 2, $lte: car.year + 2 } }),
+        lastSeen: { $gte: fresh },
+      })
       .select(carListingProjection)
       .limit(MAX_PEERS)
       .maxTimeMS(3_000)
       .lean()
       .then(rows)
       .catch(() => null),
-    candidates({ year: -1, km: 1, key: 1 }),
-    candidates({ km: 1, year: -1, key: 1 }, { km: { $gte: 1_000 } }),
-    CarCatalogModel.find(bandFilter)
+    // Las tarjetas de otros modelos se eligen por año y kilómetros: entre 0 km queda la tabla.
+    isNew ? [] : candidates({ year: -1, km: 1, key: 1 }),
+    isNew ? [] : candidates({ km: 1, year: -1, key: 1 }, { km: { $gte: 1_000 } }),
+    catalog
+      .find(bandFilter)
       .select(BAND_PROJECTION)
       .limit(MAX_BAND)
       .maxTimeMS(3_000)

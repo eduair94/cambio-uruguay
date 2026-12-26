@@ -22,12 +22,12 @@ import { carContactHash } from "./classes/autos/contacts/optout";
 import { DEALER_CONTACT_SOURCES, readDealerContacts, type DealerContactRecord } from "./classes/autos/contacts/dealers";
 import { buildCarCostBase, buildPatenteIndex, costClaimOf, INSURANCE_READER_VERSION, type CarCostClaim } from "./classes/autos/declaredCosts";
 import { fetchCarDetails } from "./classes/autos/detail";
-import { buildTrimIndex, mineTrims, type TrimCorpusRow } from "./classes/autos/catalog/trims";
+import { buildTrimIndex, mineTrims, type TrimCorpusRow, type TrimIndex } from "./classes/autos/catalog/trims";
 import { carKey, enrichCarListing } from "./classes/autos/enrich";
 import { runFacebook } from "./classes/autos/facebookRun";
 import { buildMarketSnapshots } from "./classes/autos/market";
-import { buildNewCarCatalog, foldNewCarCopies, newCarPrices, usedCarPrices, type NewCarPrices } from "./classes/autos/newCars";
-import { CAR_NEW_META_KEY, loadNewCatalogMeta, loadStoredNewCars, publishNewCarCatalog } from "./classes/autos/newStore";
+import { buildNewCarCatalog, foldNewCarCopies, newCarPrices, newCarVersions, usedCarPrices, withNewCarDetail, type NewCarPrices } from "./classes/autos/newCars";
+import { CAR_NEW_CATALOG_COLLECTION, CAR_NEW_META_KEY, loadNewCatalogMeta, loadStoredNewCars, publishNewCarCatalog } from "./classes/autos/newStore";
 import { fold, slugify } from "./classes/autos/normalize";
 import { createOwnership, fetchCarFuelPrices } from "./classes/autos/ownership";
 import { attachSize } from "./classes/autos/size";
@@ -35,7 +35,7 @@ import { IS_A_PART } from "./classes/autos/sources/common";
 import { buildCarCatalog, buildOpportunitySnapshot, buildRiskSnapshot, CAR_CATALOG_FRESH_DAYS } from "./classes/autos/project";
 import { buildCarAdvisor } from "./classes/autos/advisor";
 import { electricModels, gradeModelYears } from "./classes/autos/repuestosGrade";
-import type { CarPartsRecord } from "./classes/autos/repuestos";
+import { partsIndex, type CarPartsRecord } from "./classes/autos/repuestos";
 import type { PublicCarPartsGrade, PublicCarPartsReport } from "./classes/autos/publicTypes";
 import { createDealerOffer } from "./classes/autos/dealerOffer";
 import { buildCarReport, CAR_REPORT_POLICY } from "./classes/autos/report";
@@ -46,9 +46,9 @@ import { harvestWebSource, sourceEnabled, WEB_SOURCES } from "./classes/autos/so
 import type { WebCarContext } from "./classes/autos/sources/common";
 import { harvestMercadoLibreCars } from "./classes/autos/sources/mercadolibre";
 import {
-  collapseRefusal, loadBranchSnapshots, saveBranchSnapshots, sameMlCar, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
+  CAR_CATALOG_COLLECTION, collapseRefusal, loadBranchSnapshots, saveBranchSnapshots, sameMlCar, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
   loadRetiredCarSpans, loadSaleSpeedObservations, loadSourceMetas, loadStoredCars,
-  loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, saveCarDetails, saveCarHarvest,
+  loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, publishedCarKeys, saveCarDetails, saveCarHarvest,
   loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarPartsReports, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveCostReader, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
   saveSourceHarvest, saveSourceMeta, saveVocabularies,
   sourceMetaRecord,
@@ -194,10 +194,12 @@ async function main(): Promise<void> {
   const trimIndexes = new Map(
     [...trimsByModel].map(([key, trims]) => [key, buildTrimIndex(trims, officialTrims.get(key) ?? [])] as const),
   );
-  const enrich = (doc: StoredCar, detail: CarDetail | null): CarListing => {
-    const key = `${doc.listing.brandId}|${doc.listing.modelId}`;
+  interface ModelVersions { trims: readonly string[]; index?: TrimIndex }
+  const modelKeyOf = (doc: StoredCar): string => `${doc.listing.brandId}|${doc.listing.modelId}`;
+  const versionsOf = (doc: StoredCar): ModelVersions => ({ trims: trimsByModel.get(modelKeyOf(doc)) ?? [], index: trimIndexes.get(modelKeyOf(doc)) });
+  const enrich = (doc: StoredCar, detail: CarDetail | null, versions: ModelVersions = versionsOf(doc)): CarListing => {
     return enrichCarListing(doc.listing, {
-      usdUyu, trims: trimsByModel.get(key) ?? [], trimIndex: trimIndexes.get(key),
+      usdUyu, trims: versions.trims, trimIndex: versions.index,
       firstSeen: doc.firstSeen, lastSeen: doc.lastSeen, priceHistory: doc.priceHistory ?? [], detail,
       photoCheck: doc.photoCheck ?? null,
     });
@@ -333,6 +335,32 @@ async function main(): Promise<void> {
 
   if (fbUnavailable) console.log(`[autos] facebook no disponibles fuera: ${fbUnavailable}`);
 
+  // Los 0 km (classes/autos/newCars.ts): se leen con el mismo diccionario de versiones y el mismo
+  // consenso de carrocería y tamaño, pero nunca entran en `listings`, así que no tocan cohortes,
+  // oportunidades ni informe. Se leen acá porque teléfonos, repuestos y costos también los cubren.
+  // Es un agregado: si falla, los usados salen igual y se conserva el catálogo 0 km anterior.
+  let newCars: CarListing[] = [];
+  let newDocs = 0;
+  try {
+    const startedAt = Date.now();
+    const docs = newSnapshotFile ? storedFrom((JSON.parse(fs.readFileSync(newSnapshotFile, "utf8")) as CarHarvestResult).listings)
+      : dryRun ? [] : await loadStoredNewCars(now);
+    newDocs = docs.length;
+    const own = new Map<string, ModelVersions>(newCarVersions(docs.map(doc => trimRowOf(doc)), vocabularies)
+      .map(({ brandId, modelId, trims }) => [`${brandId}|${modelId}`, { trims, index: buildTrimIndex(trims) }]));
+    const read = docs.map(doc => {
+      const versions = own.get(modelKeyOf(doc)) ?? versionsOf(doc);
+      return withNewCarDetail(enrich(doc, null, versions), doc.detail, versions.trims, versions.index);
+    }).filter(listing => !IS_A_PART.test(fold(listing.title).trim()));
+    const keys = new Set(read.map(listing => listing.key));
+    const described = attachBodyType(attachFuelEconomy(attachModelFuel([...listings, ...read])));
+    newCars = attachSafety(attachSize(attachDimensions(attachModelFacts(described))), ncap).filter(listing => keys.has(listing.key));
+    if (docs.length) console.log(`[autos] 0 km leídos: ${newCars.length} de ${docs.length}, ${newCars.filter(car => car.detail).length} con ficha, ${Date.now() - startedAt} ms`);
+  } catch (error) {
+    console.error("[autos] no se pudieron leer los 0 km; los usados salen sin la comparación:", error);
+    newCars = [];
+  }
+
   // 5. Publication.
   const generatedAt = new Date().toISOString();
   const lastFull = dryRun ? null : await loadHarvestMeta("uy-cars-last-full");
@@ -350,7 +378,8 @@ async function main(): Promise<void> {
   const dealers = dryRun ? new Map(dealerRecords.map(record => [record.source, record] as const)) : await loadDealerContacts();
   const optOuts = dryRun ? new Set<string>() : await loadContactOptOuts();
   const freshCutoff = now.getTime() - CAR_CATALOG_FRESH_DAYS * 86_400_000;
-  const contacts = buildCarContacts(listings.filter(listing => Date.parse(listing.lastSeen) >= freshCutoff), { now, dealers, optOuts, accounts: dealerAccounts });
+  const contacts = buildCarContacts(
+    [...listings, ...newCars].filter(listing => Date.parse(listing.lastSeen) >= freshCutoff), { now, dealers, optOuts, accounts: dealerAccounts });
   // Si ya se obtuvo el número del aviso con la sesión, se conserva antes de usar la sucursal.
   if (!dryRun) {
     const coveredContacts = new Set(contacts.map(contact => contact.key));
@@ -379,7 +408,13 @@ async function main(): Promise<void> {
     const { snapshots, changed } = analyzeOnly ? { snapshots: previous, changed: false }
       : await refreshBranchSites(previous, sites, at);
     if (changed && !dryRun) await saveBranchSnapshots(snapshots, at.toISOString());
-    const extra = branchContacts(listings, snapshots, new Set(contacts.map(c => c.key)), optOuts, at);
+    // Un usado se respalda sólo con usados, como siempre; a un 0 km lo respaldan los dos.
+    const covered = new Set(contacts.map(c => c.key));
+    const newKeys = new Set(newCars.map(car => car.key));
+    const extra = [
+      ...branchContacts(listings, snapshots, covered, optOuts, at),
+      ...branchContacts([...listings, ...newCars], snapshots, covered, optOuts, at).filter(contact => newKeys.has(contact.key)),
+    ];
     contacts.push(...extra);
     console.log(`[autos] sucursales ML: ${snapshots.reduce((n, s) => n + s.branches.length, 0)} locales, ${extra.length} avisos cubiertos`);
   }
@@ -447,21 +482,28 @@ async function main(): Promise<void> {
   const partsByYear = new Map<string, PublicCarPartsGrade>();
   try {
     const startedAt = Date.now();
-    const yearsByModel = new Map<string, Set<number>>();
-    for (const listing of listings) {
-      if (!listing.marketSlug || !listing.year) continue;
-      yearsByModel.set(listing.marketSlug, (yearsByModel.get(listing.marketSlug) ?? new Set()).add(listing.year));
-    }
+    const yearsOf = (cars: readonly CarListing[]): Map<string, number[]> => {
+      const years = new Map<string, Set<number>>();
+      for (const car of cars) if (car.marketSlug && car.year) years.set(car.marketSlug, (years.get(car.marketSlug) ?? new Set()).add(car.year));
+      return new Map([...years].map(([slug, own]) => [slug, [...own]] as const));
+    };
+    const usedYears = yearsOf(listings);
+    // El asesor sólo tiene modelos con usados: el índice de mantenimiento de los demás sale de su relevamiento.
+    const onlyNew = partsIndex(partsRecords).byModel;
     partsReports = gradeModelYears(
       partsRecords,
-      new Map([...yearsByModel].map(([slug, years]) => [slug, [...years]] as const)),
-      new Map((advisor?.models ?? []).map(model => [model.marketSlug, model.parts?.index ?? null] as const)),
+      usedYears,
+      new Map([
+        ...[...onlyNew].filter(([slug]) => !usedYears.has(slug)).map(([slug, parts]) => [slug, parts.index] as const),
+        ...(advisor?.models ?? []).map(model => [model.marketSlug, model.parts?.index ?? null] as const),
+      ]),
       undefined,
-      electricModels(listings),
+      new Set([...electricModels(listings), ...[...electricModels(newCars)].filter(slug => !usedYears.has(slug))]),
+      yearsOf(newCars),
     );
     for (const report of partsReports.values()) for (const year of report.years) partsByYear.set(`${report.marketSlug}|${year.year}`, year.grade);
-    const graded = listings.filter(listing => partsByYear.has(`${listing.marketSlug}|${listing.year}`)).length;
-    console.log(`[autos] repuestos: ${partsReports.size} modelos calificados, ${graded} avisos con calificación, ${Date.now() - startedAt} ms`);
+    const graded = (cars: readonly CarListing[]): number => cars.filter(car => partsByYear.has(`${car.marketSlug}|${car.year}`)).length;
+    console.log(`[autos] repuestos: ${partsReports.size} modelos calificados, ${graded(listings)} usados y ${graded(newCars)} 0 km con calificación, ${Date.now() - startedAt} ms`);
   } catch (error) {
     console.error("[autos] calificación de repuestos falló; se conservan los informes anteriores:", error);
     partsReports = null;
@@ -483,28 +525,22 @@ async function main(): Promise<void> {
       model.parts?.index != null ? [[model.marketSlug, model.parts.index] as const] : [])),
     riskCategories: riskAnalysis.categories,
   });
-  // Los 0 km (classes/autos/newCars.ts): se leen con el mismo diccionario de versiones y el mismo
-  // consenso de carrocería y tamaño, pero nunca entran en `listings`, así que no tocan cohortes,
-  // oportunidades ni informe. Es un agregado: si falla, los usados salen sin la comparación.
+  // Repuestos de su modelo y año, para un usado y para un 0 km.
+  const partsOf = partsByYear.size ? (listing: CarListing): PublicCarPartsGrade | null => partsByYear.get(`${listing.marketSlug}|${listing.year}`) ?? null : undefined;
   let newPrices: NewCarPrices | null = null;
   let newCatalog: ReturnType<typeof buildNewCarCatalog> | null = null;
   try {
     const startedAt = Date.now();
-    const docs = newSnapshotFile ? storedFrom((JSON.parse(fs.readFileSync(newSnapshotFile, "utf8")) as CarHarvestResult).listings)
-      : dryRun ? [] : await loadStoredNewCars(now);
-    if (docs.length) {
-      const read = docs.map(doc => enrich(doc, null)).filter(listing => !IS_A_PART.test(fold(listing.title).trim()));
-      const keys = new Set(read.map(listing => listing.key));
-      const described = attachBodyType(attachFuelEconomy(attachModelFuel([...listings, ...read])));
-      const cars = attachSafety(attachSize(attachDimensions(attachModelFacts(described))), ncap).filter(listing => keys.has(listing.key));
+    if (newCars.length) {
       const read0km = (newSnapshotFile || dryRun ? null : await loadHarvestMeta(CAR_NEW_META_KEY)) as { finishedAt?: string; reportedTotal?: number | null } | null;
-      newPrices = newCarPrices(foldNewCarCopies(cars));
-      newCatalog = buildNewCarCatalog(cars, {
+      newPrices = newCarPrices(foldNewCarCopies(newCars));
+      newCatalog = buildNewCarCatalog(newCars, {
+        contactKeys, partsOf, ownershipOf: listing => ownershipOf(listing, true),
         now, generatedAt, usdUyu, prices: newPrices, used: usedCarPrices(listings, now), lastReadAt: read0km?.finishedAt ?? null, reportedTotal: read0km?.reportedTotal ?? null,
       });
       const compared = listings.filter(listing => newPrices!.of(listing)).length;
       const withUsed = newCatalog.listings.filter(row => row.usedPrice).length;
-      console.log(`[autos] 0 km: ${newCatalog.listings.length} de ${docs.length} avisos, ${newCatalog.meta.models.length} modelos (${newCatalog.meta.models.filter(model => model.used).length} con usado del mismo año), ` +
+      console.log(`[autos] 0 km: ${newCatalog.listings.length} de ${newDocs} avisos, ${newCatalog.meta.models.length} modelos (${newCatalog.meta.models.filter(model => model.used).length} con usado del mismo año), ` +
         `${compared} usados y ${withUsed} 0 km comparados, ${Date.now() - startedAt} ms`);
     }
   } catch (error) {
@@ -516,7 +552,7 @@ async function main(): Promise<void> {
     now, generatedAt, usdUyu, contactKeys, ownershipOf, dealerOfferOf,
     newPriceOf: newPrices?.of,
     saleSpeedOf: saleModel ? listing => saleSpeedOf(saleModel!, listing) : undefined,
-    partsOf: partsByYear.size ? listing => partsByYear.get(`${listing.marketSlug}|${listing.year}`) ?? null : undefined,
+    partsOf,
     lastFullReadAt: (lastFull?.lastOkAt as string | undefined) ?? (harvest?.mode === "full" ? harvest.finishedAt : null),
     lastReadAt: (lastRun?.finishedAt as string | undefined) ?? harvest?.finishedAt ?? null,
     reportedTotal: (lastFull?.reportedTotal as number | undefined) ?? harvest?.reportedTotal ?? null,
@@ -551,21 +587,32 @@ async function main(): Promise<void> {
   if (catalogRefusal) console.warn(`[autos] ${catalogRefusal}`);
   else {
     await publishCarCatalog(catalog.listings, catalog.meta);
-    const catalogKeys = new Set(catalog.listings.map(row => row.key));
-    const published = await publishCarContacts(contacts.filter(contact => catalogKeys.has(contact.key)), generatedAt);
-    console.log(`[autos] teléfonos publicados ${published.written}, borrados ${published.removed}`);
     if (markets.length) await publishCarMarkets(markets);
     else console.log("[autos] sin modelos con avisos frescos suficientes; se saltea la publicación de mercados");
   }
+  let newPublished = false;
   if (newCatalog) {
     try {
       const refusal = collapseRefusal((await loadNewCatalogMeta())?.listings, newCatalog.listings.length, "catálogo 0 km");
       if (refusal) console.warn(`[autos] ${refusal}`);
-      else await publishNewCarCatalog(newCatalog.listings, newCatalog.meta);
+      else {
+        await publishNewCarCatalog(newCatalog.listings, newCatalog.meta);
+        newPublished = true;
+      }
     } catch (error) {
       console.error("[autos] no se pudo publicar el catálogo 0 km; se conserva el anterior:", error);
     }
   }
+  // Los teléfonos, después de los dos catálogos: de cada uno que se reescribió, los de sus avisos; del que
+  // se conservó, los que ya tenía. Si no, sus botones quedarían sin número.
+  const rewritten = new Set([...(catalogRefusal ? [] : catalog.listings), ...(newPublished ? newCatalog!.listings : [])].map(row => row.key));
+  const untouched = [...(catalogRefusal ? [CAR_CATALOG_COLLECTION] : []), ...(newPublished ? [] : [CAR_NEW_CATALOG_COLLECTION])];
+  const keptKeys = await Promise.all(untouched.map(publishedCarKeys)).then(keys => keys.flat()).catch(error => {
+    console.error("[autos] no se pudo leer un catálogo conservado; esta vez no se borra ningún teléfono:", error);
+    return null;
+  });
+  const published = await publishCarContacts(contacts.filter(contact => rewritten.has(contact.key)), generatedAt, keptKeys);
+  console.log(`[autos] teléfonos publicados ${published.written}, borrados ${published.removed}`);
   const previousStats = await loadOpportunityStats();
   const snapshotRefusal = collapseRefusal(previousStats?.input, snapshot.stats.input, "oportunidades");
   if (snapshotRefusal) console.warn(`[autos] ${snapshotRefusal}`);
