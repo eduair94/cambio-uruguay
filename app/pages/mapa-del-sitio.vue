@@ -69,6 +69,7 @@ import { VIDEO_TOPIC_PAGES } from '~/utils/videoTopics'
 
 const localePath = useLocalePath()
 const { t, locale } = useI18n()
+const liveGuides = await useLiveGuideList()
 
 interface TailLink {
   to: string
@@ -113,7 +114,10 @@ const longTail = computed<Record<string, TailGroup[]>>(() => {
     learn: [
       {
         title: t('guias.nav'),
-        links: guides.map(g => ({ to: `/guias/${g.slug}`, label: g.title })),
+        links: (liveGuides.value?.guides ?? guides).map(g => ({
+          to: `/guias/${g.slug}`,
+          label: g.title,
+        })),
       },
       {
         title: t('nav.glosario'),

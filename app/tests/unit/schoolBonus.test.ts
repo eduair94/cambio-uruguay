@@ -7,7 +7,7 @@ import {
   MARCH_ROWS,
   SCHOOL_BONUS_FAQS,
   SCHOOL_BONUS_PAGE,
-} from '../../utils/schoolBonus'
+} from '../../contenido/paginas/bonoEscolar'
 
 const faq = (id: string) => SCHOOL_BONUS_FAQS.find(f => f.id === id)!.answer
 

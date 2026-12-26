@@ -60,8 +60,8 @@ describe('las guías consolidadas ceden su señal entera', () => {
 
   it('la página de la guía saca su canónica y su robots del campo, no de la ruta', () => {
     const source = readFileSync(join(ROOT, 'pages', 'guias', '[slug].vue'), 'utf8')
-    expect(source).toMatch(/guideCanonicalPath\(slug\.value\)/)
-    expect(source).toMatch(/isGuideConsolidated\(slug\.value\)/)
+    expect(source).toMatch(/guideCanonicalPath\(slug\.value, guide\.value\)/)
+    expect(source).toMatch(/isGuideConsolidated\(slug\.value, guide\.value\)/)
     expect(source).toMatch(/robots:.*'noindex, follow'/)
     // La canónica no puede quedar escrita a mano en paralelo al helper: dos cuentas de lo mismo es
     // cómo se separan en silencio.
