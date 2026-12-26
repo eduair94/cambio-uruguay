@@ -21,6 +21,7 @@
 //     (default 25; 0 = no cap; one number or `label=usd` per key) is skipped until the month
 //     turns. Other projects spend the same keys, so this cap is this project's share, not the
 //     organisation's total — set it per label to "included credit − the other projects' caps".
+//     The owner's three plans have theirs in PLAN_CAPS_USD, which wins over the variable.
 //
 //  2. A DEAD KEY IS LEARNED ONCE PER PROCESS. No credit left (402, or the 400 that says "credit
 //     balance is too low"), a spend cap reached, a revoked key (401) or a disabled organisation
@@ -221,6 +222,14 @@ function label(key: string): string {
 
 const DEFAULT_MONTHLY_CAP_USD = 25;
 
+/**
+ * This project's share of each plan's included credit (USD 200 a month on each of the three since
+ * 2026-12-02), by label. It wins over the environment: the value in the server's `.env` dates from
+ * when `aira` and `edu` included USD 100, and it stopped both keys on 6 December,
+ * so the rest of the month went to Gemini. The API itself stops a key whose credit runs out. A plan changes: change it here, so CI ships it.
+ */
+const PLAN_CAPS_USD: Readonly<Record<string, number>> = { shellix: 110, aira: 100, edu: 100 };
+
 const asCap = (raw: string): number | null => {
   const value = Number(raw.trim());
   return raw.trim() && Number.isFinite(value) && value >= 0 ? value : null;
@@ -233,8 +242,11 @@ const asCap = (raw: string): number | null => {
  * of a Max one) and so does what the owner's other projects already reserve on each key: the only
  * cap that guarantees an organisation never spends past its included credit is "plan − the other
  * projects' caps", and that number is different for every key. Unparseable entries are ignored.
+ * The owner's own plans are in PLAN_CAPS_USD; the variable covers any other label.
  */
 function monthlyCapUsd(keyLabel: string): number {
+  const planCap = PLAN_CAPS_USD[keyLabel];
+  if (planCap !== undefined) return planCap;
   let fallback = DEFAULT_MONTHLY_CAP_USD;
   let mine: number | null = null;
   for (const item of (process.env.ANTHROPIC_KEY_MONTHLY_CAP_USD ?? "").split(/[\s,;]+/)) {
