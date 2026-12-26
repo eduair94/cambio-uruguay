@@ -1232,7 +1232,7 @@ y dejaba 48 avisos al final.
   (`classes/autos/modelOffer.ts`); la página no recalcula nada. Null con menos de tres avisos limpios.
 - **«El más barato» es un titular**, así que no sale de un aviso con moneda deducida, marcas, riesgo
   declarado o confesado en el título, ni de un precio por debajo del 60 % de la mediana de los de su edad
-  (un año más o menos, con cuatro o más): medido con avisos reales, un Kwid 2022 a US$ 5.000 y una Hilux
+  (un año más o menos; tres si no juntan cinco; y si tampoco, los más viejos), ni con fotos que lo contradicen: medido con avisos reales, un Kwid 2022 a US$ 5.000 y una Hilux
   2012 a US$ 5.300 eran entregas o errores.
 - **Una versión se enlaza sólo si buscarla en el directorio devuelve esos mismos avisos** (`searchable`):
   «Gl» también trae los Gli.

@@ -133,10 +133,15 @@ const market: CarMarketResponse = {
   picks: [
     {
       kind: 'cheapest',
-      car: car(1, { title: 'Ford Focus 1.6 One Ambiente Mp3', year: 2009, price: 5490 }),
+      car: car(1, {
+        title: 'Ford Focus 1.6 One Ambiente Mp3',
+        year: 2009,
+        price: 5490,
+        priceUsd: 5490,
+      }),
     },
-    { kind: 'lowest-km', car: car(2, { km: 30_000, price: 19_000 }) },
-    { kind: 'newest', car: car(3, { year: 2020, price: 12_500 }) },
+    { kind: 'lowest-km', car: car(2, { km: 30_000, price: 19_000, priceUsd: 19_000 }) },
+    { kind: 'newest', car: car(3, { year: 2020, price: 12_500, priceUsd: 12_500 }) },
   ],
   related: {
     sameBrand: [model('Ford', 'Fiesta', 120, 3900), model('Ford', 'Ka', 18, null)],

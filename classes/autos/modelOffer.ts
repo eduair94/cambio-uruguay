@@ -6,6 +6,7 @@
 // sin marcas ni riesgos declarados) y además su precio tiene que ser creíble al lado de los de su edad.
 // Una Hilux 2012 a US$ 5.300 entre otras a 20.000 pasa los controles de precio del catálogo y acá no: por
 // debajo del 60 % de sus pares suele ser una entrega o un dígito de menos (Kwid 2022 a US$ 5.000, 26/12/2026).
+import { photoRejection } from "./llm/vision";
 import { risksOf } from "./riskAnalyze";
 import { quantile } from "./stats";
 import type { PublicCarModelOffer, PublicCarModelTrim } from "./publicTypes";
@@ -13,8 +14,10 @@ import type { CarListing } from "./types";
 
 /** Menos avisos limpios que esto no sostienen un «desde». */
 const MIN_CLEAN = 3;
-/** Otros avisos de la misma edad (un año más o menos) que hacen falta para dudar de un precio. */
+/** Otros avisos con los que comparar que hacen falta para dudar de un precio. */
 const MIN_PEERS = 4;
+/** Cuántos años para cada lado son «la misma edad»: el primero que junta pares suficientes manda. */
+const AGE_WINDOWS = [1, 3] as const;
 const CREDIBLE: readonly [number, number] = [0.6, 2.5];
 const MIN_USD = 1_000;
 const MIN_TRIM = 2;
@@ -28,21 +31,30 @@ const TITLE_RISK_DENIED = /\b(?:sin|no tiene|libre de|cero|nunca)\s+(?:deudas?|c
 
 const isClean = (listing: CarListing): boolean =>
   !listing.currencyInferred && !listing.flags.length && listing.priceUsd >= MIN_USD &&
-  !TITLE_RISK.test(listing.title.replace(TITLE_RISK_DENIED, " ")) && !risksOf(listing).length;
+  !TITLE_RISK.test(listing.title.replace(TITLE_RISK_DENIED, " ")) && !risksOf(listing).length &&
+  !photoRejection(listing.photoCheck, listing.km);
 
-/** Los avisos cuyo precio no desmienten los de su misma edad. */
+/**
+ * Los avisos cuyo precio no desmienten los de su misma edad. Donde hay pocos (un modelo con doce avisos en
+ * doce años) se comparan con los más viejos: el que pide menos del 60 % de lo que piden ésos suele publicar
+ * la entrega. Uno viejo y barato, sin otros más viejos al lado, queda: ser barato es lo esperable.
+ */
 function credible(clean: readonly CarListing[]): CarListing[] {
-  const medians = new Map<number, number | null>();
-  const medianAround = (year: number): number | null => {
-    if (!medians.has(year)) {
-      const prices = clean.filter(listing => Math.abs(listing.year - year) <= 1).map(listing => listing.priceUsd);
-      medians.set(year, prices.length > MIN_PEERS ? quantile(prices, 0.5) : null);
-    }
-    return medians.get(year)!;
+  const medianOf = (keep: (year: number) => boolean): number | null => {
+    const prices = clean.filter(listing => keep(listing.year)).map(listing => listing.priceUsd);
+    return prices.length > MIN_PEERS ? quantile(prices, 0.5) : null;
   };
+  const rangeOf = (year: number): readonly [number, number] => {
+    for (const span of AGE_WINDOWS) {
+      const median = medianOf(other => Math.abs(other - year) <= span);
+      if (median !== null) return [CREDIBLE[0] * median, CREDIBLE[1] * median];
+    }
+    return [CREDIBLE[0] * (medianOf(other => other <= year) ?? 0), Infinity];
+  };
+  const ranges = new Map([...new Set(clean.map(listing => listing.year))].map(year => [year, rangeOf(year)]));
   return clean.filter(({ year, priceUsd }) => {
-    const median = medianAround(year);
-    return median === null || (priceUsd >= CREDIBLE[0] * median && priceUsd <= CREDIBLE[1] * median);
+    const [low, high] = ranges.get(year)!;
+    return priceUsd >= low && priceUsd <= high;
   });
 }
 
@@ -58,8 +70,9 @@ const words = (value: string): string => ` ${plain(value).replace(/[^a-z0-9]+/g,
 
 /**
  * Las versiones con dos avisos o más. Un aviso cuenta si el lector le asignó esa versión o si su título
- * la dice entera. `searchable`: buscar esa palabra en el directorio devuelve exactamente estos avisos
- * («Gl» también trae los Gli), así que la página sólo enlaza las que cierran.
+ * la dice entera. `searchable`: buscar ese nombre, tal como se escribe, devuelve en el directorio
+ * exactamente estos avisos («Gl» también trae los Gli y «S-Line» no trae los «S Line»), así que la página
+ * sólo enlaza las que cierran.
  */
 function trimsOf(group: readonly CarListing[], priced: ReadonlySet<CarListing>): PublicCarModelTrim[] {
   const labels = new Map<string, string>();
@@ -73,11 +86,11 @@ function trimsOf(group: readonly CarListing[], priced: ReadonlySet<CarListing>):
     if (rows.length < MIN_TRIM) continue;
     const prices = rows.filter(listing => priced.has(listing)).map(listing => listing.priceUsd);
     const years = rows.map(listing => listing.year);
+    const found = (listing: CarListing): boolean => plain(listing.title).includes(plain(name));
     trims.push({
       name, n: rows.length, fromUsd: prices.length ? Math.round(Math.min(...prices)) : null,
       yearFrom: Math.min(...years), yearTo: Math.max(...years),
-      searchable: rows.every(listing => plain(listing.title).includes(key)) &&
-        group.filter(listing => plain(listing.title).includes(key)).length === rows.length,
+      searchable: rows.every(found) && group.filter(found).length === rows.length,
     });
   }
   return trims.sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, MAX_TRIMS);

@@ -92,8 +92,12 @@ const localePath = useLocalePath()
 const { data } = await useAsyncData('car-models', () =>
   $fetch<CarModelsIndexResponse>('/api/cars/modelos')
 )
-if (import.meta.server && !data.value)
+if (import.meta.server && !data.value) {
+  // Una falla pasajera es un 503: con 200 y `noindex` Google sacaría la página del índice.
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, 503)
   useResponseHeader('cache-control').value = 'no-store, max-age=0'
+}
 
 const search = ref<string | null>('')
 const searching = computed(() => !!search.value?.trim())

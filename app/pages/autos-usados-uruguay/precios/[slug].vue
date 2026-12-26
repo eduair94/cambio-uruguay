@@ -80,23 +80,16 @@
             <span translate="no">{{ name }} {{ trim.name }}</span>
             <template #subtitle>
               {{ trim.count }} avisos · <span>{{ trim.years }}</span>
-            </template>
-            <template v-if="trim.from" #append>
-              <span>desde {{ trim.from }}</span>
-              <VIcon
-                v-if="trim.to"
-                icon="mdi-chevron-right"
-                size="20"
-                class="cu-row__go"
-                aria-hidden="true"
-              />
+              <template v-if="trim.from">
+                · <span>desde {{ trim.from }}</span></template
+              >
             </template>
           </RowItem>
         </RowList>
       </PageSection>
 
       <section v-if="data.market.years.length" class="mb-8">
-        <h2 id="por-anio" class="cu-block-title mb-4">Precio por año</h2>
+        <h2 id="por-anio" class="cu-section-title mb-4">Precio por año</h2>
         <CarsMarketTable
           :rows="data.market.years"
           :year-to="yearDirectoryLink"
@@ -105,7 +98,7 @@
       </section>
 
       <section v-if="data.market.patentes?.length" class="mb-8">
-        <h2 id="patente" class="cu-block-title mb-4">Patente del {{ name }} por año</h2>
+        <h2 id="patente" class="cu-section-title mb-4">Patente del {{ name }} por año</h2>
         <CarsPatenteTable :years="data.market.patentes" />
       </section>
 
@@ -126,7 +119,7 @@
       />
 
       <section v-if="data.market.rows.length" class="mb-8">
-        <h2 id="por-version" class="cu-block-title mb-4">Precio por año y versión</h2>
+        <h2 id="por-version" class="cu-section-title mb-4">Precio por año y versión</h2>
         <CarsMarketTable
           :rows="data.market.rows"
           :year-to="yearDirectoryLink"
@@ -137,7 +130,7 @@
       </section>
 
       <section class="mb-8">
-        <h2 id="evolucion" class="cu-block-title mb-1">Cómo se mueve el precio</h2>
+        <h2 id="evolucion" class="cu-section-title mb-1">Cómo se mueve el precio</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           La mediana de cada día y cuánto cambió el mismo aviso contra su propio precio. Todos los
           modelos en
@@ -150,14 +143,14 @@
       </section>
 
       <section v-if="data.market.guide.length" class="mb-8">
-        <h2 id="guia-ml" class="cu-block-title mb-4">Guía de precios de Mercado Libre</h2>
+        <h2 id="guia-ml" class="cu-section-title mb-4">Guía de precios de Mercado Libre</h2>
         <CarsGuideTable :rows="data.market.guide" :updated-at="data.market.guideUpdatedAt" />
       </section>
 
       <CarsModelInfo v-if="data.modelInfo" id="modelo" :info="data.modelInfo" class="mb-8" />
 
       <section v-if="data.opportunities.length" class="mb-8">
-        <h2 id="oportunidades" class="cu-block-title mb-3">Oportunidades de este modelo</h2>
+        <h2 id="oportunidades" class="cu-section-title mb-3">Oportunidades de este modelo</h2>
         <div class="cu-listing-grid cu-listing-grid--rows">
           <CarsOpportunityCard
             v-for="item in data.opportunities"

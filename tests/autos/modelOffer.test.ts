@@ -53,6 +53,20 @@ describe("buildModelOffer", () => {
     expect(offer).toMatchObject({ n: 5, fromUsd: 7_000, toUsd: 23_000, cheapestKey: "1990" });
   });
 
+  it("drops a down payment on a model with one advert per year", () => {
+    const sparse = Array.from({ length: 12 }, (_, i) => car({ year: 2010 + i, priceUsd: 7_000 + i * 1_200 }));
+    const offer = offerOf([...sparse, car({ key: "entrega", year: 2022, priceUsd: 3_000 })])!;
+    expect(offer).toMatchObject({ n: 12, fromUsd: 7_000 });
+    expect(offer.newestKey).toBe(sparse.at(-1)!.key);
+  });
+
+  it("never recommends an advert its own photos contradict", () => {
+    const photoCheck = { damage: "grave", catalogPhotos: false } as CarListing["photoCheck"];
+    const offer = offerOf([car({ key: "wreck", priceUsd: 9_000, km: 20_000, photoCheck }), car(), car(), car()])!;
+    expect(offer).toMatchObject({ n: 3, fromUsd: 12_000 });
+    expect(offer.lowestKmKey).not.toBe("wreck");
+  });
+
   it("does not believe a mileage no car of that age has", () => {
     const rows = [car({ key: "typo", year: 2009, km: 9_000 }), car({ key: "real", km: 60_000 }), car({ km: null })];
     expect(offerOf(rows)!.lowestKmKey).toBe("real");
@@ -76,6 +90,11 @@ describe("buildModelOffer", () => {
       { name: "Gl", n: 2, fromUsd: 12_000, yearFrom: 2017, yearTo: 2017, searchable: false },
       { name: "Titanium", n: 2, fromUsd: 9_900, yearFrom: 2017, yearTo: 2020, searchable: true },
     ]);
+  });
+
+  it("does not link a version whose name the titles write another way", () => {
+    const rows = ["Audi A3 S Line", "Audi A3 S line 2.0", "Audi A3"].map((title, i) => car({ title, trimLabel: i ? null : "S-Line" }));
+    expect(offerOf(rows)!.trims).toMatchObject([{ name: "S-Line", n: 2, searchable: false }]);
   });
 
   it("names a body only when most adverts share it", () => {
