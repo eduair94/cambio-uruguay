@@ -1,4 +1,4 @@
-<!-- One block of an article of /actualidad, drawn with the site's own piece for it. -->
+<!-- One block of a page written as data (`PageBlocks`), drawn with the site's own piece for it. -->
 <template>
   <template v-if="block.type === 'text'">
     <p v-for="(paragraph, index) in block.text.split(/\n{2,}/)" :key="index">
@@ -51,15 +51,18 @@
 
   <StatRow v-else-if="block.type === 'stats'" :stats="block.stats" />
 
+  <PhotoTiles v-else-if="block.type === 'cards'" :items="cards" />
+
   <ActualidadCostCalculator v-else :rows="block.rows" />
 </template>
 
 <script setup lang="ts">
-import type { NotaBlock, NotaTone } from '~/utils/actualidad'
+import type { NoteTone, PageBlock } from '~/utils/pageBlocks'
 
-const props = defineProps<{ block: NotaBlock }>()
+const props = defineProps<{ block: PageBlock }>()
+const localePath = useLocalePath()
 
-const NOTE_ICONS: Record<NotaTone, string> = {
+const NOTE_ICONS: Record<NoteTone, string> = {
   primary: 'mdi-lightbulb-on-outline',
   info: 'mdi-information-outline',
   warning: 'mdi-alert-outline',
@@ -67,6 +70,16 @@ const NOTE_ICONS: Record<NotaTone, string> = {
   error: 'mdi-alert-octagon-outline',
 }
 
+const cards = computed(() =>
+  props.block.type === 'cards'
+    ? props.block.cards.map(({ to, image, ...card }) => ({
+        ...card,
+        key: card.title,
+        href: to ? localePath(to) : null,
+        photo: image,
+      }))
+    : []
+)
 const headers = computed(() =>
   props.block.type === 'table'
     ? props.block.headers.map((header, index) => ({ ...header, key: `c${index}` }))

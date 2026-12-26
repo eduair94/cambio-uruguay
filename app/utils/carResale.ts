@@ -5,10 +5,21 @@
 // Uruguayan may bring. The figures come from `classes/autos/resale.ts`; the rules, from the sources.
 
 import { PATENTE_2026 } from './carAdvisorFigures'
-import type { PublicCarResaleModel, PublicCarResaleSnapshot } from './carsPublic'
+import { carModelAdverts, carModelYears } from './carModelPage'
+import { formatCarUsdSpan } from './carOpportunitySummary'
+import { formatCarUsd } from './cars'
+import { carReportPercent } from './carsReport'
+import type {
+  PublicCarResaleFamily,
+  PublicCarResaleModel,
+  PublicCarResaleSnapshot,
+  PublicCarResaleSnapshotData,
+  PublicCarSaleSpeedTier,
+} from './carsPublic'
 import type { ContentPageMeta } from './contentPage'
 import type { FaqItem } from './faqAnswers'
 import type { PageSource } from './pageSeo'
+import type { PhotoTile } from './photoTile'
 import { calculatePatente, patenteValueFromUsd } from './patenteCalculator'
 import type { SourceDiscrepancy } from './sourceDiscrepancy'
 
@@ -180,6 +191,78 @@ export const resaleModelName = (model: Pick<PublicCarResaleModel, 'brand' | 'mod
 /** What the median advert of the model stops asking for in three years, in dollars. */
 export const resaleLossUsd = (model: Pick<PublicCarResaleModel, 'medianUsd' | 'keep3'>): number =>
   resaleHundreds(model.medianUsd * (1 - model.keep3))
+
+/** What someone who buys to sell later is after. */
+export const RESALE_GOALS = [
+  { value: 'keep', label: 'Que no pierda valor' },
+  { value: 'fast', label: 'Que se venda rápido' },
+  { value: 'both', label: 'Las dos cosas' },
+] as const
+export type ResaleGoal = (typeof RESALE_GOALS)[number]['value']
+
+/** The most to spend; zero, any price. */
+export const RESALE_BUDGETS = [
+  { value: 0, title: 'Cualquier precio' },
+  { value: 8_000, title: 'Hasta US$ 8.000' },
+  { value: 12_000, title: 'Hasta US$ 12.000' },
+  { value: 16_000, title: 'Hasta US$ 16.000' },
+  { value: 25_000, title: 'Hasta US$ 25.000' },
+  { value: 40_000, title: 'Hasta US$ 40.000' },
+] as const
+
+/** The models that meet a goal, the best first. The job already sends them by what they keep. */
+export function resalePicks(
+  data: Pick<PublicCarResaleSnapshotData, 'models'>,
+  goal: ResaleGoal,
+  budget: number
+): PublicCarResaleModel[] {
+  const affordable = data.models.filter(model => !budget || model.medianUsd <= budget)
+  if (goal === 'keep') return affordable
+  if (goal === 'both') return affordable.filter(model => model.both)
+  return affordable
+    .filter(model => model.early?.tier === 'fast')
+    .sort((a, b) => b.early!.share - a.early!.share)
+}
+
+export interface ResaleTile extends PhotoTile {
+  readonly keep: string
+  readonly tier: PublicCarSaleSpeedTier | null
+  readonly asked: string
+}
+
+/** A model as a card. The badge says what the chosen goal does not: that it also has the other one. */
+export function resaleTile(model: PublicCarResaleModel, goal: ResaleGoal): ResaleTile {
+  const badge = { keep: 'Se vende rápido', fast: 'Conserva el precio', both: '' }[goal]
+  return {
+    key: model.marketSlug,
+    title: resaleModelName(model),
+    photo: model.photo,
+    alt: `${resaleModelName(model)} usado`,
+    ...(model.both && badge ? { badge } : {}),
+    keep: carReportPercent(model.keep3),
+    tier: model.early?.tier ?? null,
+    asked: formatCarUsd(model.medianUsd),
+  }
+}
+
+export interface ResaleFamilyTile extends PhotoTile {
+  /** What the middle half asks for; null with too few adverts to say it. */
+  readonly price: string | null
+  readonly adverts: string
+  readonly years: string
+}
+
+export function resaleFamilyTile(family: PublicCarResaleFamily): ResaleFamilyTile {
+  const { price, years } = family
+  return {
+    key: family.id,
+    title: family.label,
+    photo: family.photo,
+    price: price && formatCarUsdSpan(resaleHundreds(price.low), resaleHundreds(price.high)),
+    adverts: carModelAdverts(family.adverts),
+    years: years ? carModelYears(years.from, years.to) : '',
+  }
+}
 
 export interface ResaleBudgetInput {
   /** What the same car asks for in Uruguay today. */

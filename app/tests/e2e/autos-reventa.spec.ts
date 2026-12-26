@@ -27,6 +27,24 @@ test('the rules are there before the figures arrive', async ({ page }) => {
   await expect(page.locator('#regimen-de-retornados')).toContainText('Esperá dos años')
 })
 
+test('the reader picks what matters and how much to spend', async ({ page }) => {
+  await open(page)
+  const picker = page.locator('#conservan-el-precio')
+  const names = picker.getByTestId('resale-models').locator('h3')
+  await expect(names.first()).toHaveText('Chevrolet Onix plus')
+  // The whole card is the link to the model.
+  await expect(picker.locator('a[href$="/precios/chevrolet-onix-plus"]').first()).toBeVisible()
+
+  await picker.getByRole('button', { name: 'Las dos cosas' }).click()
+  await expect(picker).toContainText('además son de venta rápida')
+  const both = SNAPSHOT.data.models.filter(model => model.both)
+  await expect(names).toHaveCount(both.length)
+
+  await picker.getByTestId('resale-budget').click()
+  await page.getByRole('option', { name: 'Hasta US$ 8.000' }).click()
+  await expect(names).toHaveCount(both.filter(model => model.medianUsd <= 8_000).length)
+})
+
 test('the calculator goes from the sale back to the most to pay', async ({ page }) => {
   await open(page)
   const calculator = page.locator('#hasta-cuanto-pagar')
@@ -56,6 +74,12 @@ for (const [width, theme] of [
       await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
     ).toBe(false)
     if (SHOTS) {
+      // The photos are lazy: walk the page so the capture has them.
+      for (let y = 0; y < 9_000; y += 700) {
+        await page.evaluate(top => window.scrollTo(0, top), y)
+        await page.waitForTimeout(120)
+      }
+      await page.evaluate(() => window.scrollTo(0, 0))
       await page.waitForTimeout(600)
       await page.screenshot({
         path: test.info().outputPath(`reventa-${width}-${theme}.png`),

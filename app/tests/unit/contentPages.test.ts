@@ -7,7 +7,9 @@ import {
   linkPath,
   type ContentPageMeta,
 } from '../../utils/contentPage'
-import { frameIssues } from './helpers/pageKit'
+import { cardPaths, sectionIssues, type PageSectionData } from '../../utils/pageBlocks'
+import { frameIssues, showsPicture } from './helpers/pageKit'
+import WITHOUT_PICTURES from './contentPages.withoutPictures.json'
 import { routeExists } from './helpers/socialCopy'
 
 // Every page built with `<ContentPage>`, checked with its real values. Nothing to register: the test
@@ -79,18 +81,31 @@ const FAMILIES = vueFiles(PAGES)
 const exists = (path: string) =>
   routeExists(path) || (!path.startsWith('/guias/') && FAMILIES.some(family => family.test(path)))
 
+/** What a page imports from its catalogue, by name. */
+async function catalogueExport(file: string, name: string): Promise<unknown> {
+  const from = [
+    ...read(join(PAGES, file)).matchAll(/import\s*\{([^}]*)\}\s*from\s*'~\/(utils\/[^']+)'/g),
+  ].find(([, names]) => names!.split(',').some(item => item.trim() === name))?.[2]
+  if (!from) throw new Error(`${file}: importá ${name} desde su catálogo en ~/utils`)
+  return ((await import(join(APP, `${from}.ts`))) as Record<string, unknown>)[name]
+}
+
+/** The body of a page written as data: what it passes to `<PageBlocks :sections="X">`. */
+async function pageSections(file: string): Promise<readonly PageSectionData[]> {
+  const names = [
+    ...read(join(PAGES, file)).matchAll(/<PageBlocks\s[^>]*?:sections="([A-Z][A-Z0-9_]*)"/g),
+  ]
+  const bodies = await Promise.all(names.map(([, name]) => catalogueExport(file, name!)))
+  return bodies.flat() as PageSectionData[]
+}
+
 /** The object a page passes to `<ContentPage :page="X">`, loaded from the catalogue it imports. */
 async function pageObject(file: string): Promise<ContentPageMeta> {
   const source = read(join(PAGES, file))
   const name = /<ContentPage\s[^>]*?:page="([A-Z][A-Z0-9_]*)"/.exec(source)?.[1]
   if (!name)
     throw new Error(`${file}: <ContentPage> recibe :page="NOMBRE_PAGE", una constante del catálogo`)
-  const from = [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'~\/(utils\/[^']+)'/g)].find(
-    ([, names]) => names!.split(',').some(item => item.trim() === name)
-  )?.[2]
-  if (!from) throw new Error(`${file}: importá ${name} desde su catálogo en ~/utils`)
-  const catalogue = (await import(join(APP, `${from}.ts`))) as Record<string, ContentPageMeta>
-  return catalogue[name]!
+  return (await catalogueExport(file, name)) as ContentPageMeta
 }
 
 describe('las páginas de contenido', () => {
@@ -112,8 +127,29 @@ describe('las páginas de contenido', () => {
       ...(page.related ?? []).map(link => link.to),
       ...(page.parents ?? []).map(parent => parent.path),
       ...(page.faqs ?? []).flatMap(faq => (faq.link ? [faq.link.to] : [])),
+      ...cardPaths(await pageSections(file)),
     ]
     expect(links.map(linkPath).filter(path => !exists(path))).toEqual([])
+  })
+
+  it('un cuerpo escrito como datos cumple el esquema', async () => {
+    for (const file of cataloguePages) {
+      const sections = await pageSections(file)
+      if (sections.length) expect(sectionIssues(sections), file).toEqual([])
+    }
+  })
+
+  // The owner's floor for a new page (26/12/2026): the reader sees what the page is about, in cards
+  // with a photo (`<PhotoTiles>`, or a `cards` block) or an image of its own. The list holds the
+  // pages from before and only shrinks: a page leaves it when it gets its picture. A new one goes in
+  // only when nothing about its subject can be shown, and the PR says why.
+  it('muestran de qué hablan: una foto o una imagen', async () => {
+    const without: string[] = []
+    for (const file of cataloguePages) {
+      const source = withoutComments(read(join(PAGES, file)))
+      if (!showsPicture(source, componentsOf(source), await pageSections(file))) without.push(file)
+    }
+    expect(without.sort()).toEqual(WITHOUT_PICTURES)
   })
 
   it.each(kitPages)('%s usa el marco sin repetirlo ni dejarlo a medias', async file => {

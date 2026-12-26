@@ -95,7 +95,7 @@
 </template>
 
 <script setup lang="ts">
-import { sourceHost } from '~/utils/actualidad'
+import { sourceHost } from '~/utils/pageBlocks'
 import { formatIsoDay } from '~/utils/format'
 import { IDEA_PATH, IDEA_SOURCE } from '~/utils/ideaEvaluation'
 import { factDate, ideaPageMeta, ideaPath, stopReading, type IdeaPage } from '~/utils/ideaPage'

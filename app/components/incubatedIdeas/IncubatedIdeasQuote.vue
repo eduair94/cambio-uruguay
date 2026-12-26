@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import { sourceHost } from '~/utils/actualidad'
+import { sourceHost } from '~/utils/pageBlocks'
 import type { IdeaFact } from '~/utils/ideaDossier'
 import { factDate } from '~/utils/ideaPage'
 

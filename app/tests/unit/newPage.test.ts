@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 import { contentPageIssues } from '../../utils/contentPage'
+import { sectionIssues } from '../../utils/pageBlocks'
 import { PLACEHOLDER, briefIssues, planPage } from '../../scripts/lib/new-page.mjs'
 
 // `npm run new:page` against the registries as they are today: if one changes shape, this fails and
@@ -68,6 +69,39 @@ describe('npm run new:page', () => {
       /* @vite-ignore */ `data:text/javascript,${encodeURIComponent(outputText)}`
     )
     expect(contentPageIssues(PAGE_THAT_DOES_NOT_EXIST_PAGE)).toEqual([])
+  })
+
+  it('con el cuerpo en el brief, la página sale entera y sin nada que escribir', async () => {
+    const sections = [
+      {
+        id: 'cual-te-toca',
+        title: 'Cuál te toca',
+        blocks: [
+          {
+            type: 'cards',
+            cards: [
+              { title: 'Costa', image: '/img/grabados/rambla.webp', value: '$ 502' },
+              { title: "Mar d'altura", to: '/carne-de-salud-uruguay' },
+            ],
+          },
+          { type: 'text', text: 'Texto con **negrita**.' },
+        ],
+      },
+    ]
+    const [page, catalogue] = planPage({ ...brief, sections }, read, '2026-12-22') as PlannedFile[]
+    expect(page!.content).not.toContain(PLACEHOLDER)
+    expect(page!.content).toContain('<PageBlocks :sections="PAGE_THAT_DOES_NOT_EXIST_SECTIONS" />')
+    expect(page!.content).toContain(
+      'PAGE_THAT_DOES_NOT_EXIST_PAGE, PAGE_THAT_DOES_NOT_EXIST_SECTIONS'
+    )
+    const { outputText } = ts.transpileModule(catalogue!.content, {
+      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+    })
+    const written = await import(
+      /* @vite-ignore */ `data:text/javascript,${encodeURIComponent(outputText)}`
+    )
+    expect(written.PAGE_THAT_DOES_NOT_EXIST_SECTIONS).toEqual(sections)
+    expect(sectionIssues(sections)).toEqual([])
   })
 
   it('todo lo que escribe se puede leer', () => {

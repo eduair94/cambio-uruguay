@@ -1,3 +1,5 @@
+import type { PageSectionData } from '../../../utils/pageBlocks'
+
 /**
  * A page whose SEO the kit writes. `usePageSeo()` puts the title, the description, the canonical, the
  * social card and the breadcrumb of the page that calls it, and `<ContentPage>` calls it for the pages
@@ -67,3 +69,21 @@ export function frameIssues({ source, components, faqs, related }: FramedPage): 
     )
   return issues
 }
+
+/** What draws a picture of the thing the page is about: the kit's pieces, a component's own image. */
+const PICTURE =
+  /<(?:PhotoTiles|CarsModelTiles|DirectoryCardImage|DirectoryGallery|EngravedHead|OwnVideoLink|NuxtImg|VImg|img|picture)[\s/>]/
+
+/**
+ * Whether a page shows the reader a picture, in its own body, in one of its components or in a card
+ * of its data. `PageBlocks` does not count by itself: it can draw cards, and the page may have none.
+ */
+export const showsPicture = (
+  source: string,
+  components: ReadonlyMap<string, string>,
+  sections: readonly PageSectionData[] = []
+): boolean =>
+  [source, ...components.values()].some(code => PICTURE.test(code)) ||
+  sections.some(section =>
+    section.blocks.some(block => block.type === 'cards' && block.cards.some(card => card.image))
+  )

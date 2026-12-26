@@ -42,10 +42,10 @@
 </template>
 
 <script setup lang="ts">
-import { costChange, type CostChoice, type NotaCostRow } from '~/utils/actualidad'
+import { costChange, type CostChoice, type CostRow } from '~/utils/pageBlocks'
 import { formatNumber } from '~/utils/format'
 
-const props = defineProps<{ rows: readonly NotaCostRow[] }>()
+const props = defineProps<{ rows: readonly CostRow[] }>()
 
 // It opens with an example worked out, not with two zeros: the first price marked, or the sample bill.
 const choice = reactive<Record<string, number | null>>(

@@ -21,9 +21,11 @@
         "keep3": 0.96,
         "early": {
           "share": 0.26,
-          "adverts": 147
+          "adverts": 147,
+          "tier": "normal"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_815481-MLU118927319743_102026-V.webp"
       },
       {
         "marketSlug": "renault-logan",
@@ -35,9 +37,11 @@
         "keep3": 0.96,
         "early": {
           "share": 0.2,
-          "adverts": 117
+          "adverts": 117,
+          "tier": "slow"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_671240-MLU117472091633_092026-V.webp"
       },
       {
         "marketSlug": "renault-sandero",
@@ -49,9 +53,11 @@
         "keep3": 0.95,
         "early": {
           "share": 0.2,
-          "adverts": 150
+          "adverts": 150,
+          "tier": "slow"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_832962-MLU117031936300_102026-V.webp"
       },
       {
         "marketSlug": "chevrolet-prisma",
@@ -63,9 +69,11 @@
         "keep3": 0.94,
         "early": {
           "share": 0.22,
-          "adverts": 218
+          "adverts": 218,
+          "tier": "normal"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_651982-MLU111568966056_062026-V.webp"
       },
       {
         "marketSlug": "ford-fiesta",
@@ -77,9 +85,11 @@
         "keep3": 0.94,
         "early": {
           "share": 0.23,
-          "adverts": 165
+          "adverts": 165,
+          "tier": "normal"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_913672-MLU120788244198_112026-V.webp"
       },
       {
         "marketSlug": "citroen-berlingo",
@@ -91,9 +101,11 @@
         "keep3": 0.93,
         "early": {
           "share": 0.18,
-          "adverts": 148
+          "adverts": 148,
+          "tier": "slow"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_667467-MLU110261366550_052026-V.webp"
       },
       {
         "marketSlug": "mercedes-benz-clase-gla",
@@ -105,9 +117,11 @@
         "keep3": 0.93,
         "early": {
           "share": 0.19,
-          "adverts": 111
+          "adverts": 111,
+          "tier": "slow"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_844724-MLU113552979391_062026-V.webp"
       },
       {
         "marketSlug": "peugeot-301",
@@ -119,9 +133,11 @@
         "keep3": 0.92,
         "early": {
           "share": 0.18,
-          "adverts": 124
+          "adverts": 124,
+          "tier": "slow"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_688994-MLU117585151863_092026-V.webp"
       },
       {
         "marketSlug": "suzuki-dzire",
@@ -133,9 +149,11 @@
         "keep3": 0.92,
         "early": {
           "share": 0.6,
-          "adverts": 115
+          "adverts": 115,
+          "tier": "fast"
         },
-        "both": true
+        "both": true,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_615582-MLU121691968291_112026-V.webp"
       },
       {
         "marketSlug": "citroen-c-elysee",
@@ -147,9 +165,11 @@
         "keep3": 0.92,
         "early": {
           "share": 0.21,
-          "adverts": 87
+          "adverts": 87,
+          "tier": "slow"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_692379-MLU123856009563_122026-V.webp"
       },
       {
         "marketSlug": "ford-ecosport",
@@ -161,9 +181,11 @@
         "keep3": 0.9,
         "early": {
           "share": 0.19,
-          "adverts": 299
+          "adverts": 299,
+          "tier": "slow"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_930952-MLU115996794892_092026-V.webp"
       },
       {
         "marketSlug": "kia-picanto",
@@ -175,9 +197,11 @@
         "keep3": 0.9,
         "early": {
           "share": 0.37,
-          "adverts": 168
+          "adverts": 168,
+          "tier": "fast"
         },
-        "both": true
+        "both": true,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_988719-MLU122889440389_122026-V.webp"
       },
       {
         "marketSlug": "volkswagen-saveiro",
@@ -189,9 +213,11 @@
         "keep3": 0.89,
         "early": {
           "share": 0.24,
-          "adverts": 698
+          "adverts": 698,
+          "tier": "normal"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_696864-MLU120675844745_112026-V.webp"
       },
       {
         "marketSlug": "renault-kwid",
@@ -203,9 +229,11 @@
         "keep3": 0.89,
         "early": {
           "share": 0.37,
-          "adverts": 535
+          "adverts": 535,
+          "tier": "fast"
         },
-        "both": true
+        "both": true,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_767461-MLU118403707727_092026-V.webp"
       },
       {
         "marketSlug": "chevrolet-joy",
@@ -217,9 +245,11 @@
         "keep3": 0.89,
         "early": {
           "share": 0.32,
-          "adverts": 142
+          "adverts": 142,
+          "tier": "normal"
         },
-        "both": true
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_899672-MLU119648102714_112026-V.webp"
       },
       {
         "marketSlug": "nissan-march",
@@ -231,9 +261,11 @@
         "keep3": 0.88,
         "early": {
           "share": 0.29,
-          "adverts": 216
+          "adverts": 216,
+          "tier": "normal"
         },
-        "both": true
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_812662-MLU117816706977_092026-V.webp"
       },
       {
         "marketSlug": "volkswagen-gol-sedan",
@@ -245,9 +277,11 @@
         "keep3": 0.88,
         "early": {
           "share": 0.29,
-          "adverts": 125
+          "adverts": 125,
+          "tier": "normal"
         },
-        "both": true
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_681192-MLU117072134378_102026-V.webp"
       },
       {
         "marketSlug": "fiat-fiorino",
@@ -259,9 +293,11 @@
         "keep3": 0.88,
         "early": {
           "share": 0.4,
-          "adverts": 158
+          "adverts": 158,
+          "tier": "fast"
         },
-        "both": true
+        "both": true,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_622285-MLU120058925620_112026-V.webp"
       },
       {
         "marketSlug": "nissan-frontier",
@@ -273,9 +309,11 @@
         "keep3": 0.72,
         "early": {
           "share": 0.18,
-          "adverts": 250
+          "adverts": 250,
+          "tier": "slow"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_837511-MLU117571497021_092026-V.webp"
       },
       {
         "marketSlug": "volkswagen-tiguan",
@@ -287,9 +325,11 @@
         "keep3": 0.7,
         "early": {
           "share": 0.19,
-          "adverts": 264
+          "adverts": 264,
+          "tier": "slow"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_643481-MLU118795169892_102026-V.webp"
       },
       {
         "marketSlug": "bmw-x3",
@@ -301,9 +341,11 @@
         "keep3": 0.7,
         "early": {
           "share": 0.21,
-          "adverts": 130
+          "adverts": 130,
+          "tier": "slow"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_925228-MLU117324221561_092026-V.webp"
       },
       {
         "marketSlug": "audi-q5",
@@ -315,9 +357,11 @@
         "keep3": 0.69,
         "early": {
           "share": 0.31,
-          "adverts": 107
+          "adverts": 107,
+          "tier": "normal"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_851259-MLU117432158817_092026-V.webp"
       },
       {
         "marketSlug": "volkswagen-amarok",
@@ -329,9 +373,11 @@
         "keep3": 0.68,
         "early": {
           "share": 0.23,
-          "adverts": 238
+          "adverts": 238,
+          "tier": "normal"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_764238-MLU111825925486_062026-V.webp"
       },
       {
         "marketSlug": "mercedes-benz-clase-glc",
@@ -343,9 +389,11 @@
         "keep3": 0.67,
         "early": {
           "share": 0.26,
-          "adverts": 90
+          "adverts": 90,
+          "tier": "normal"
         },
-        "both": false
+        "both": false,
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_801154-MLU119217739731_102026-V.webp"
       }
     ],
     "families": [
@@ -366,7 +414,8 @@
         "search": {
           "brand": "bmw",
           "model": "bmw-serie-m"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_948674-MLU124443475423_122026-V.webp"
       },
       {
         "id": "porsche-deportivos",
@@ -380,7 +429,8 @@
         "price": null,
         "search": {
           "brand": "porsche"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_682281-MLU124416881005_122026-V.webp"
       },
       {
         "id": "golf-gti",
@@ -399,7 +449,8 @@
         "search": {
           "brand": "volkswagen",
           "q": "gti"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_654486-MLU123966046479_122026-V.webp"
       },
       {
         "id": "mini-cooper",
@@ -418,7 +469,8 @@
         "search": {
           "brand": "mini",
           "q": "cooper s"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_894796-MLU120447227670_112026-V.webp"
       },
       {
         "id": "mercedes-amg",
@@ -437,7 +489,8 @@
         "search": {
           "brand": "mercedes-benz",
           "q": "amg"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_882306-MLU124443198207_122026-V.webp"
       },
       {
         "id": "audi-s",
@@ -456,7 +509,8 @@
         "search": {
           "brand": "audi",
           "model": "audi-s3"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_756580-MLU117657066975_092026-V.webp"
       },
       {
         "id": "camaro",
@@ -475,7 +529,8 @@
         "search": {
           "brand": "chevrolet",
           "model": "chevrolet-camaro"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_606162-MLU117491420833_092026-V.webp"
       },
       {
         "id": "mustang",
@@ -490,7 +545,8 @@
         "search": {
           "brand": "ford",
           "model": "ford-mustang"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_683280-MLU81783988122_012025-V.webp"
       },
       {
         "id": "civic-si",
@@ -509,7 +565,8 @@
         "search": {
           "brand": "honda",
           "model": "honda-civic"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_984989-MLU115444353780_082026-V.webp"
       },
       {
         "id": "wrx",
@@ -524,7 +581,8 @@
         "search": {
           "brand": "subaru",
           "model": "subaru-wrx"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_634096-MLU115393267600_082026-V.webp"
       },
       {
         "id": "lancer-evo",
@@ -536,7 +594,8 @@
         "search": {
           "brand": "mitsubishi",
           "q": "evo"
-        }
+        },
+        "photo": null
       },
       {
         "id": "japoneses",
@@ -548,7 +607,8 @@
           "to": 2024
         },
         "price": null,
-        "search": null
+        "search": null,
+        "photo": null
       },
       {
         "id": "descapotables",
@@ -566,7 +626,8 @@
         },
         "search": {
           "q": "cabrio"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_660565-MLU116364120064_092026-V.webp"
       },
       {
         "id": "defender",
@@ -586,7 +647,8 @@
           "brand": "land-rover",
           "q": "defender",
           "yearMax": 2016
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_801851-MLU122326318040_122026-V.webp"
       },
       {
         "id": "wrangler",
@@ -605,7 +667,8 @@
         "search": {
           "brand": "jeep",
           "model": "jeep-wrangler"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_928438-MLU122716053868_122026-V.webp"
       },
       {
         "id": "land-cruiser",
@@ -624,7 +687,8 @@
         "search": {
           "brand": "toyota",
           "model": "toyota-land-cruiser"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_763318-MLU124206306851_122026-V.webp"
       },
       {
         "id": "montero",
@@ -643,7 +707,8 @@
         "search": {
           "brand": "mitsubishi",
           "model": "mitsubishi-montero"
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_903604-MLU124486159083_122026-V.webp"
       },
       {
         "id": "rav4-vieja",
@@ -659,7 +724,8 @@
           "brand": "toyota",
           "model": "toyota-rav4",
           "yearMax": 2005
-        }
+        },
+        "photo": "https://http2.mlstatic.com/D_NQ_NP_2X_606015-MLU123841400117_122026-V.webp"
       }
     ]
   }
