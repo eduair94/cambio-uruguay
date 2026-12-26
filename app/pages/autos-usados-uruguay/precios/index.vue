@@ -1,13 +1,13 @@
-<!-- Every used-car model with adverts today, by brand: the way into the page of each one. -->
+<!-- The way into used cars by make and model: the makes, and the models of the biggest ones with a photo. -->
 <template>
   <VContainer class="py-6 py-md-10">
     <VBreadcrumbs :items="breadcrumbs" class="px-0 mb-2" />
     <PageHead :title="CAR_MODELS_INDEX.h1" align="start" class="mb-6">
       <template #share><ShareButtons corner :url="canonicalUrl" /></template>
-      Elegí el modelo y mirá cuántos hay en venta en Uruguay, cuál es el más barato y cuánto se pide
-      según el año y la versión.
+      Elegí el modelo y mirá cuántos hay en venta en Uruguay, desde cuánto se piden y de qué años se
+      consiguen.
       <template v-if="data" #after>
-        <VRow>
+        <VRow dense>
           <VCol cols="12" sm="8" md="6">
             <VTextField
               v-model="search"
@@ -20,11 +20,12 @@
               data-testid="car-models-search"
             />
           </VCol>
+          <VCol cols="12"><CarsBodyChips v-model="bodies" :options="bodyOptions" /></VCol>
         </VRow>
-        <p class="text-body-2 text-medium-emphasis mt-3 mb-0" aria-live="polite">
-          {{ shown }} modelos con diez avisos o más, leídos el
+        <p class="text-body-2 text-medium-emphasis mt-2 mb-0" aria-live="polite">
+          {{ matches.length }} modelos con diez avisos o más, leídos el
           <span>{{ formatCarDate(data.generatedAt) }}</span
-          >.
+          >. Las fotos son de avisos de hoy.
         </p>
       </template>
     </PageHead>
@@ -34,46 +35,65 @@
       <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>.
     </VAlert>
     <EmptyResults
-      v-else-if="!brands.length"
+      v-else-if="!matches.length"
       art="autos"
       title="Ningún modelo con ese nombre"
       class="cu-gap-below"
       clearable
-      @clear="search = ''"
+      @clear="clear"
     >
       Puede tener menos de diez avisos: buscalo en el
       <NuxtLink :to="localePath({ path: CARS_PATH, query: { q: search } })">directorio</NuxtLink>.
     </EmptyResults>
-    <PageSection v-for="brand in brands" :id="brand.slug" :key="brand.slug">
-      <template #title>
-        <span translate="no">{{ brand.name }}</span>
-      </template>
-      <LinkRows
-        :items="brand.rows"
-        :visible="searching ? undefined : MODELS_IN_SIGHT"
-        more-label="Ver más modelos"
-      />
-    </PageSection>
+    <template v-else>
+      <PageSection v-if="!filtering" id="marcas" title="Elegí la marca" free>
+        <CarsBrandGrid :brands="data.brands" />
+      </PageSection>
+      <PageSection v-for="brand in brands" :id="brand.slug" :key="brand.slug">
+        <template #title>
+          <CarsBrandTitle :slug="brand.slug"
+            ><span translate="no">{{ brand.name }}</span></CarsBrandTitle
+          >
+        </template>
+        <CarsModelTiles :items="brand.tiles" />
+        <VBtn
+          variant="tonal"
+          color="primary"
+          append-icon="mdi-arrow-right"
+          :to="localePath(carBrandPath(brand.slug))"
+        >
+          <span
+            >Ver los {{ brand.total }} modelos de <span translate="no">{{ brand.name }}</span></span
+          >
+        </VBtn>
+      </PageSection>
+    </template>
 
     <PageNextSteps :links="NEXT_STEPS" class="cu-gap-below" />
   </VContainer>
 </template>
 
 <script setup lang="ts">
+import { CAR_MODELS_INDEX, CAR_MODELS_PATH, carModelTile } from '~/utils/carModelPage'
 import {
-  CAR_MODELS_INDEX,
-  CAR_MODELS_PATH,
+  carBrandIndexable,
+  carBrandPath,
+  carModelBodies,
   carModelBrands,
-  carModelLinkRow,
+  carPagesLd,
+  filterCarModels,
   type CarModelsIndexResponse,
-} from '~/utils/carModelPage'
+} from '~/utils/carBrandPage'
 import { CAR_ADVISOR_PATH } from '~/utils/carAdvisorFigures'
 import { CAR_COMPARE_PATH } from '~/utils/carCompare'
 import { CARS_PATH, formatCarDate } from '~/utils/cars'
+import type { PublicCarBodyType } from '~/utils/carsPublic'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
-/** Por marca; los demás quedan plegados, igual en el HTML. */
-const MODELS_IN_SIGHT = 6
+/** Una fila en el escritorio, dos en el teléfono; los demás, en la página de la marca. */
+const MODELS_PER_BRAND = 4
+/** Sin filtros: las que más avisos tienen. Las otras están en la grilla de marcas. */
+const BRANDS_WITH_MODELS = 10
 const NEXT_STEPS = [
   {
     to: CARS_PATH,
@@ -100,14 +120,28 @@ if (import.meta.server && !data.value) {
 }
 
 const search = ref<string | null>('')
-const searching = computed(() => !!search.value?.trim())
-const brands = computed(() =>
-  carModelBrands(data.value?.models ?? [], search.value ?? '').map(brand => ({
-    ...brand,
-    rows: brand.models.map(model => carModelLinkRow(model, localePath)),
-  }))
+const bodies = ref<PublicCarBodyType[]>([])
+const clear = () => {
+  search.value = ''
+  bodies.value = []
+}
+const filtering = computed(() => !!search.value?.trim() || bodies.value.length > 0)
+const models = computed(() => data.value?.models ?? [])
+const bodyOptions = computed(() => carModelBodies(models.value))
+const matches = computed(() =>
+  filterCarModels(models.value, { search: search.value, bodies: bodies.value })
 )
-const shown = computed(() => brands.value.reduce((sum, brand) => sum + brand.models.length, 0))
+const brands = computed(() => {
+  const summaries = new Map((data.value?.brands ?? []).map(brand => [brand.slug, brand]))
+  return carModelBrands(matches.value)
+    .slice(0, filtering.value ? undefined : BRANDS_WITH_MODELS)
+    .map(brand => ({
+      slug: brand.slug,
+      name: brand.name,
+      total: summaries.get(brand.slug)?.models ?? brand.models.length,
+      tiles: brand.models.slice(0, MODELS_PER_BRAND).map(row => carModelTile(row, localePath)),
+    }))
+})
 
 const breadcrumbs = computed(() => [
   { title: 'Autos usados', to: localePath(CARS_PATH) },
@@ -120,6 +154,17 @@ const { canonicalUrl } = usePageSeo(() => ({
   crumb: 'Modelos',
   parents: [{ label: 'Autos usados', path: CARS_PATH }],
   type: 'website' as const,
+  graph: data.value
+    ? [
+        carPagesLd({
+          name: CAR_MODELS_INDEX.h1,
+          path: CAR_MODELS_PATH,
+          items: data.value.brands
+            .filter(carBrandIndexable)
+            .map(brand => ({ name: `${brand.name} usados`, path: carBrandPath(brand.slug) })),
+        }),
+      ]
+    : [],
   // Sin la lista no hay nada que ofrecerle a Google.
   robots: data.value ? ROBOTS_INDEXABLE : 'noindex, follow',
 }))

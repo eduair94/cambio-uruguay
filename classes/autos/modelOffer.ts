@@ -103,9 +103,12 @@ function bodyOf(group: readonly CarListing[]): PublicCarModelOffer["body"] {
   return top && top[1] >= BODY_SHARE * [...counts.values()].reduce((sum, n) => sum + n, 0) ? top[0] : null;
 }
 
+/** Los avisos de un modelo cuyo precio puede ser un titular: limpios y creíbles al lado de los de su edad. */
+export const pricedListings = (group: readonly CarListing[]): CarListing[] => credible(group.filter(isClean));
+
 /** `group`: los avisos vigentes de UN modelo. Null si no hay con qué decir un «desde». */
 export function buildModelOffer(group: readonly CarListing[], now: Date): PublicCarModelOffer | null {
-  const priced = credible(group.filter(isClean));
+  const priced = pricedListings(group);
   if (priced.length < MIN_CLEAN) return null;
   const nowYear = now.getUTCFullYear();
   const byPrice = [...priced].sort((a, b) => a.priceUsd - b.priceUsd || b.year - a.year || a.key.localeCompare(b.key));

@@ -50,6 +50,7 @@ const PUBLIC_PATHS = [
   '/',
   '/autos-usados-uruguay',
   '/autos-usados-uruguay/precios/chevrolet-onix',
+  '/autos-usados-uruguay/marcas/chevrolet',
   '/autos-usados-uruguay/hasta-10000-dolares',
   '/alquileres-uruguay',
   '/guias/como-comprar-dolares',

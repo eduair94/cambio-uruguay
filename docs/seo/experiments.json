@@ -6061,7 +6061,7 @@
         "fiat mobi usado",
         "renault duster usada"
       ],
-      "hypothesis": "Las consultas de esta familia nombran un modelo y piden autos en venta, y la pagina contestaba con la mediana de un anio (el titulo con esa cifra midio 'empeoro' en la fila del 1/11). Ahora titulo, h1 y cuerpo dicen cuantos hay y desde cuanto, con el mas barato, los avisos, las versiones y los modelos parecidos; y se indexa desde 10 avisos en vez de 30 (de 137 a unos 260 modelos, entre ellos el Focus). Exito a 28 dias: la familia gana porcion de los clics del sitio y aparecen impresiones de modelos que antes eran noindex."
+      "hypothesis": "Las consultas de esta familia nombran un modelo y piden autos en venta, y la pagina contestaba con la mediana de un anio (el titulo con esa cifra midio 'empeoro' en la fila del 1/11). Ahora titulo, h1 y cuerpo dicen cuantos hay y desde cuanto, con el mas barato, los avisos, las versiones y los modelos parecidos; y se indexa desde 10 avisos en vez de 30 (de 137 a unos 260 modelos, entre ellos el Focus). El mismo dia, en un segundo despliegue, cada modelo sumo su foto y una tarjeta por anio (Swift 2015: cuantos hay y desde cuanto), por la demanda medida de modelo y anio. Exito a 28 dias: la familia gana porcion de los clics del sitio y aparecen impresiones de modelos que antes eran noindex."
     },
     {
       "id": "autos-portada-de-modelos-pagina-nueva",
@@ -6075,7 +6075,25 @@
         "chevrolet usados",
         "precio de autos usados por modelo"
       ],
-      "hypothesis": "La direccion contestaba 404 y solo 40 modelos tenian un enlace desde el directorio. La portada junta todos los que se indexan, por marca, con cuantos hay y desde cuanto. Exito a 28 dias: la portada indexada y las paginas de modelo nuevas descubiertas."
+      "hypothesis": "La direccion contestaba 404 y solo 40 modelos tenian un enlace desde el directorio. La portada junta todos los que se indexan, por marca, con cuantos hay y desde cuanto. El mismo dia, en un segundo despliegue, paso a mostrar las marcas con logo y los modelos con foto, y enlaza la pagina de cada marca. Exito a 28 dias: la portada indexada y las paginas de modelo nuevas descubiertas."
+    },
+    {
+      "id": "autos-paginas-por-marca",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/autos-usados-uruguay/marcas/*"
+      ],
+      "queries": [
+        "autos byd usados",
+        "byd usados uruguay",
+        "chevrolet usados uruguay",
+        "toyota usados uruguay",
+        "autos fiat usados",
+        "bmw usados",
+        "suzuki modelos",
+        "volkswagen modelos"
+      ],
+      "hypothesis": "Ninguna direccion del sitio contestaba por una marca: el directorio filtrado es noindex. DataForSEO (Uruguay, 26/12/2026) mide 70 a 110 busquedas por mes por marca usada y 140 a 210 por '<marca> modelos'. Cada marca con dos modelos y 20 avisos o mas tiene su pagina, con la foto de cada modelo, cuantos hay y desde cuanto. Exito a 28 dias: paginas de marca indexadas y con impresiones propias en esas consultas, sin que la familia /precios/* pierda porcion."
     },
     {
       "id": "calculadora-irpf-franjas-de-dos-anios",

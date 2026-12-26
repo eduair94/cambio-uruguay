@@ -68,7 +68,7 @@
           append-icon="mdi-arrow-right"
           :to="localePath(CAR_MODELS_PATH)"
         >
-          Todos los modelos
+          Todas las marcas y modelos, con foto
         </VBtn>
       </section>
 

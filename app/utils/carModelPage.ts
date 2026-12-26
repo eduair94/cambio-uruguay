@@ -4,7 +4,7 @@
 //
 // Módulo PURO: sin Vue ni Nuxt, para probarlo sin navegador.
 import type { FaqItem } from './faqAnswers'
-import { CARS_PATH, carMarketPath, formatCarUsd } from './cars'
+import { CAR_MARKET_INDEX_MIN, CARS_PATH, carMarketPath, formatCarUsd } from './cars'
 import { displayTrim } from './carMarketTable'
 import type {
   PublicCarBodyType,
@@ -12,8 +12,8 @@ import type {
   PublicCarMarketRow,
   PublicCarModelOffer,
   PublicCarModelTrim,
+  PublicCarModelYear,
 } from './carsPublic'
-import type { LinkRow } from './linkRows'
 import { pickDescription, pickTitle } from './liveRateSeo'
 
 export const CAR_MODELS_PATH = `${CARS_PATH}/precios`
@@ -29,12 +29,15 @@ export interface CarModelIndexRow {
   fromUsd: number | null
   medianUsd: number | null
   body: PublicCarBodyType | null
+  /** De un aviso vigente (classes/autos/modelAvailability.ts); null hasta que el job vuelva a pasar. */
+  photo: string | null
+  yearFrom: number | null
+  yearTo: number | null
 }
 
-export interface CarModelsIndexResponse {
-  generatedAt: string | null
-  models: CarModelIndexRow[]
-}
+/** Los que tienen página en Google; con menos avisos la página existe y no se indexa. */
+export const carModelsIndexed = (rows: readonly CarModelIndexRow[]): CarModelIndexRow[] =>
+  rows.filter(row => row.listings >= CAR_MARKET_INDEX_MIN)
 
 export interface CarModelRelated {
   /** Los demás modelos de la marca, los de más avisos primero. */
@@ -107,55 +110,42 @@ export function relatedCarModels(
   }
 }
 
-export interface CarModelBrand {
-  slug: string
-  name: string
-  listings: number
-  models: CarModelIndexRow[]
+/** Lo que dibuja una tarjeta con foto (components/cars/ModelTiles.vue): un modelo o un año. */
+export interface CarTile {
+  key: string
+  href: string
+  title: string
+  photo: string | null
+  /** «US$ 8.900», sin el «desde»; null si ningún precio lo sostiene. */
+  from: string | null
+  adverts: string
+  /** «2013 a 2024»; el año suelto no lo repite. */
+  years: string | null
 }
 
-const plain = (value: string): string =>
-  value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036F]/g, '')
-    .toLowerCase()
-    .trim()
-
-/** Los modelos por marca, la de más avisos primero; `search` deja los que nombran esas palabras. */
-export function carModelBrands(rows: readonly CarModelIndexRow[], search = ''): CarModelBrand[] {
-  const words = plain(search).split(/\s+/).filter(Boolean)
-  const brands = new Map<string, CarModelBrand>()
-  for (const row of rows) {
-    const name = plain(`${row.brand} ${row.model}`)
-    if (!words.every(word => name.includes(word))) continue
-    const brand = brands.get(row.brandSlug) ?? {
-      slug: row.brandSlug,
-      name: row.brand,
-      listings: 0,
-      models: [],
-    }
-    brand.listings += row.listings
-    brand.models.push(row)
-    brands.set(row.brandSlug, brand)
-  }
-  return [...brands.values()].sort(
-    (a, b) => b.listings - a.listings || a.name.localeCompare(b.name, 'es')
-  )
-}
-
-export const carModelLinkRow = (
-  row: CarModelIndexRow,
-  href: (path: string) => string
-): LinkRow => ({
-  to: carMarketPath(row.slug),
+export const carModelTile = (row: CarModelIndexRow, href: (path: string) => string): CarTile => ({
+  key: row.slug,
   href: href(carMarketPath(row.slug)),
-  label: `${row.brand} ${row.model}`,
-  meta: [
-    carModelAdverts(row.listings),
-    row.fromUsd !== null && `desde ${formatCarUsd(row.fromUsd)}`,
-  ]
-    .filter(Boolean)
-    .join(' · '),
+  title: `${row.brand} ${row.model}`,
+  photo: row.photo,
+  from: row.fromUsd === null ? null : formatCarUsd(row.fromUsd),
+  adverts: carModelAdverts(row.listings),
+  years: row.yearFrom && row.yearTo ? carModelYears(row.yearFrom, row.yearTo) : null,
+})
+
+/** «Swift 2015»: el nombre que se busca, con sus avisos y su «desde». */
+export const carYearTile = (
+  model: string,
+  row: PublicCarModelYear,
+  href: (year: number) => string
+): CarTile => ({
+  key: String(row.year),
+  href: href(row.year),
+  title: `${model} ${row.year}`,
+  photo: row.photo,
+  from: row.fromUsd === null ? null : formatCarUsd(row.fromUsd),
+  adverts: carModelAdverts(row.n),
+  years: null,
 })
 
 /**
@@ -247,5 +237,5 @@ export const CAR_MODELS_INDEX = {
   title: 'Autos usados por modelo: precios y avisos',
   h1: 'Autos usados por marca y modelo',
   description:
-    'Elegí la marca y el modelo: cuántos hay en venta en Uruguay, desde cuánto se piden, el precio por año y versión, y todos los avisos juntos.',
+    'Elegí la marca y el modelo con foto: cuántos hay en venta en Uruguay, desde cuánto se piden, qué años se consiguen y todos los avisos juntos.',
 } as const
