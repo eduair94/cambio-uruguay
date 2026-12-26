@@ -19,8 +19,6 @@ const PATTERNS: Readonly<Record<Exclude<keyof DepositoFacts, "heightM">, RegExp>
   fire: /\b(?:bomberos|sprinklers?|rociadores|(?:red|sistema|instalacion) (?:central )?(?:de|contra|anti) ?incendios?)\b/g,
   parking: /\b(?:estacionamientos?|cocheras?|parking|garajes?|lugares? para (?:autos|vehiculos))\b/g,
   park: /\b(?:parques? (?:industrial|logistico|empresarial)|polos? (?:logistico|industrial)|centros? logisticos?|complejos? (?:industrial|logistico|de depositos)|zona franca|zonamerica)\b/g,
-  freeZone: /\b(?:zona franca|zonamerica|parque de las ciencias|usuario directo de zona)\b/g,
-  divisible: /\b(?:fraccionables?|divisibles?|se (?:fracciona|divide|alquila por partes)|posibilidad de (?:fraccionar|dividir)|posible fraccion|se puede (?:fraccionar|dividir))\b/g,
   brandNew: /\b(?:a estrenar(?! mejor)|estrenar?|estrena|recien construid[ao]s?|obra nueva|construccion nueva)\b/g,
   toRefurbish: /\b(?:(?:a|para) (?:reciclar|refaccionar|reformar|remodelar))\b/g,
   tenant: /\b(?:con (?:excelente |muy buena |buena )?renta|con inquilinos?|rent(?:a|abilidad) (?:actual|anual) (?:del?|de)|actualmente (?:alquilad[ao]|arrendad[ao]))\b/g,
@@ -35,8 +33,16 @@ const NOISE = /\b(?:frente al?|cerca del?|proxim[oa] al?|a (?:minutos|metros|pas
 const N = "(\\d{1,2}(?:[.,]\\d{1,2})?)";
 const METRE = "(?:m|mts?|mtrs?|metros)\\b\\.?(?!\\s*(?:2|cuadrados|de (?:frente|fondo|largo|ancho|la |ruta)))";
 
+/**
+ * "Altura máxima permitida: 16,5 m", "FOS 100 %, altura 12 m, retiro frontal 4 m": how high one may build
+ * on the plot. A third of the heights over 12 m of the sample were this and not the building's.
+ */
+const ZONING = /\b(?:permit\w*|edificable\w*|normativa|admite|reglamentari[ao]|fos|fot|galibos?|retiros?)\b/;
+const NOT_ZONING = 45;
+
 /** Free height. An advert with two ("4 m en el frente, 9 m al fondo") counts by the higher. */
-function height(text: string): number | null {
+function height(whole: string): number | null {
+  const text = whole.replace(/\balturas?\b/g, (word, at: number) => (ZONING.test(whole.slice(Math.max(0, at - NOT_ZONING), at + NOT_ZONING)) ? "norma" : word));
   const one = measure(text, [
     new RegExp(`\\baltura\\s*(?:(?:libre|util|interior|maxima|minima|promedio|aprox\\.?|aproximada|total|de|:|es de|es|entre|hasta|unos)\\s*){0,4}${N}\\s*${METRE}`, "g"),
     new RegExp(`${N}\\s*${METRE}\\s*de\\s+(?:altura|alto)\\b`, "g"),

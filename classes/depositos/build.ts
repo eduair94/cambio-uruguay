@@ -35,7 +35,7 @@ function titleSurface(title: string, portal: number | null, land: number | null)
     if (value === null || value < 8 || value > 200_000) continue;
     const before = text.slice(Math.max(0, at - 22), at), after = text.slice(at + match[0].length, at + match[0].length + 22);
     if (/^\s*(?:de )?(?:constru|edific|cubiert|techad)/.test(after)) return value;
-    if (new RegExp(`\\b${LAND}\\s*(?:de|:)?\\s*$`).test(before) || new RegExp(`^\\s*(?:de |en )?${LAND}`).test(after)) continue;
+    if (new RegExp(`\\b${LAND}\\s*(?:de|:)?\\s*$`).test(before) || new RegExp(`^\\s*(?:de )?${LAND}`).test(after)) continue;
     // "10 m de altura", "20 mts de frente", "a 500 metros de la ruta", "2 de 400 m2 cada uno".
     if (/^\s*(?:de (?:altura|frente|fondo|alto|largo|ancho|la|ruta)\b|alto|lineales|del\b|cada un|c\/u)/.test(after) || /\b(?:a|altura|frente)\s*$/.test(before)) continue;
     if (!all.includes(value)) all.push(value);
@@ -95,9 +95,17 @@ const round = (value: number): number => (value < 100 ? Math.round(value * 10) /
 
 const DESCRIPTION_MAX = 900;
 /** Lines that say who to call and what the agency charges, not what the place is like. */
+const SIGNATURE = /^\W*(?:(?:inmobiliaria|xintel)\b.*|lo \d+|.*\b(?:propiedades|negocios inmobiliarios|bienes raices|inmobiliaria)\b\W*(?:ofrece|vende|alquila|presenta)?)\W*$/;
 const NOT_THE_PLACE = /\b(?:corredor|contacto|contact[ae]|whats ?app|tel(?:efono)?s?|cel(?:ular)?|asesor[ae]?|agente|comision|honorarios|colegas|consult[ae]s?|coordin[ae]|visit[ae]s?|eximiend|exime a|codigo|cod|ref)\b/;
-export function publicDescription(text: string): string {
-  const kept = text.split("\n").map((line) => line.trim()).filter((line) => line && !NOT_THE_PLACE.test(plain(line))).join("\n");
+export function publicDescription(text: string, sellerName = ""): string {
+  const seller = plain(sellerName).trim();
+  const says = (line: string): boolean => {
+    const flat = plain(line);
+    if (!/[a-z0-9]/.test(flat) || line.includes("***") || NOT_THE_PLACE.test(flat)) return false;
+    // A short line with nothing but who sells it.
+    return line.length > 60 || !(SIGNATURE.test(flat) || (seller.length > 3 && flat.replace(/[^a-z0-9 ]+/g, "").trim() === seller));
+  };
+  const kept = text.split("\n").map((line) => line.trim()).filter(says).join("\n");
   if (kept.length <= DESCRIPTION_MAX) return kept;
   const cut = kept.slice(0, DESCRIPTION_MAX);
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), DESCRIPTION_MAX - 60)).trim()}…`;
@@ -161,15 +169,14 @@ export function buildDepositos(readings: readonly DepositoReading[], usdUyu: num
       sellerKey: reading.sellerKey,
       row: {
         listingId: reading.id, op: reading.op, kind, source: reading.source, url: reading.url, title: reading.title,
-        description: publicDescription(reading.description), image: reading.images[0] ?? null, images: reading.images,
+        description: publicDescription(reading.description, reading.sellerName), image: reading.images[0] ?? null, images: reading.images,
         ...figures, currency: reading.currency, plusVat: pricePlusVat(reading.title, reading.description),
         // A figure above the rent is the rent typed again, or a year of it.
         expensesUsd: reading.op === "alquiler" && expenses && expenses >= 5 && figures.priceUsd !== null && expenses < figures.priceUsd ? Math.round(expenses) : null,
         landM2: reading.landM2 !== null && reading.landM2 >= 20 && reading.landM2 !== figures.m2 ? Math.round(reading.landM2) : null,
         department: reading.department, place: reading.place || null, within: reading.within || null,
         sellerName: reading.sellerType === "inmobiliaria" ? reading.sellerName || null : null, ownerDirect: reading.ownerDirect,
-        others: [], publishedAt: reading.publishedAt, lastSeen: reading.observedAt.slice(0, 10),
-        ...(reading.detailReadAt ? { detailReadAt: reading.detailReadAt } : {}),
+        others: [], publishedAt: reading.publishedAt, firstSeen: reading.observedAt.slice(0, 10), lastSeen: reading.observedAt.slice(0, 10),
         ...depositoFacts(reading.title, reading.description, reading.bathrooms),
       },
     }];

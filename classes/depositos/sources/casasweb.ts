@@ -13,8 +13,6 @@ import type { DepositoHarvest, HarvestOptions } from "./shared";
 const ORIGIN = "https://casasweb.com";
 export const CASASWEB_WAREHOUSE_LISTS = ["depositos", "locales-industriales"] as const;
 const MAX_PAGES = 15;
-/** Days an advert's own page is good for: it only adds the description, the photos and the surfaces. */
-export const CASASWEB_DETAIL_DAYS = 10;
 const clean = (value: string) => rentalDescription(value, 2_000).replace(/\s+/g, " ").trim();
 
 export interface CasaswebWarehousePage {
@@ -67,7 +65,7 @@ export function readCasaswebWarehousePage(html: string, op: DepositoOp, observed
 }
 
 /** What the advert's own page adds to its card. `null` = it is not this advert's page. */
-export function readCasaswebWarehouseDetail(html: string, card: DepositoReading, readAt: string): DepositoReading | null {
+export function readCasaswebWarehouseDetail(html: string, card: DepositoReading): DepositoReading | null {
   const reference = casaswebReference(card.id.split(":").slice(0, 2).join(":"));
   const $ = cheerio.load(html);
   if (!reference || !casaswebTitleNames($("title").text(), reference)) return null;
@@ -85,19 +83,12 @@ export function readCasaswebWarehouseDetail(html: string, card: DepositoReading,
     landM2: casaswebSurface(field(/^Area total\s*:\s*(.+)$/i)) ?? card.landM2,
     bathrooms: Number(/^\d+/.exec(field(/^Baños\s*:\s*(.+)$/i))?.[0]) || null,
     commonExpenses: amount && currency ? { amount, currency } : null,
-    images: images.length ? images.slice(0, 12) : card.images, detailReadAt: readAt,
+    images: images.length ? images.slice(0, 12) : card.images,
   };
 }
 
-/** What a stored advert already knows from its own page. */
-export type CasaswebKnown = Pick<DepositoReading, "description" | "images" | "builtM2" | "landM2" | "bathrooms" | "commonExpenses" | "title"> & { detailReadAt: string };
-
-export interface CasaswebHarvestOptions extends HarvestOptions {
-  known?: ReadonlyMap<string, CasaswebKnown>;
-}
-
-/** The four lists, and the own page of the adverts nobody read in ten days. Without it, the card alone. */
-export async function harvestCasaswebWarehouses(options: CasaswebHarvestOptions = {}): Promise<DepositoHarvest> {
+/** The four lists (235 adverts on 26/12/2026) and each advert's own page. Without it, the card alone. */
+export async function harvestCasaswebWarehouses(options: HarvestOptions = {}): Promise<DepositoHarvest> {
   const now = options.now ?? (() => new Date()), started = now().getTime(), limit = options.maxDurationMs ?? 25 * 60_000;
   const fetchPage = options.fetchPage ?? ((url: string) => fetchText(url, { timeoutMs: 25_000, retries: 1 }));
   const late = () => now().getTime() - started >= limit;
@@ -115,22 +106,14 @@ export async function harvestCasaswebWarehouses(options: CasaswebHarvestOptions 
     }
     if (cards < total * 0.97 - 2) complete = false;
   }
-  const oldest = new Date(now().getTime() - CASASWEB_DETAIL_DAYS * 86_400_000).toISOString();
-  let asked = 0, silent = 0, kept = 0;
+  let detailed = 0, silent = 0;
   for (const card of [...found.values()]) {
-    const before = options.known?.get(card.id);
-    if (before) {
-      const { title: _title, ...detail } = before;
-      found.set(card.id, { ...card, ...detail });
-      if (before.detailReadAt >= oldest && flatten(before.title) === flatten(card.title)) { kept++; continue; }
-    }
-    if (late() || silent >= 5) continue;
+    if (late() || silent >= 5) break;
     const html = await fetchPage(card.url).catch(() => null);
-    asked++;
-    const detail = html ? readCasaswebWarehouseDetail(html, card, now().toISOString()) : null;
+    const detail = html ? readCasaswebWarehouseDetail(html, card) : null;
     silent = detail ? 0 : silent + 1;
-    if (detail) found.set(card.id, detail);
+    if (detail) { detailed++; found.set(card.id, detail); }
   }
   if (silent >= 5) notes.push("las fichas no contestan");
-  return { readings: [...found.values()], ok: found.size > 0, complete, note: [`${pages} páginas`, `${asked} fichas leídas y ${kept} guardadas`, ...notes].join(", ") };
+  return { readings: [...found.values()], ok: found.size > 0, complete, note: [`${pages} páginas`, `${detailed} de ${found.size} fichas`, ...notes].join(", ") };
 }

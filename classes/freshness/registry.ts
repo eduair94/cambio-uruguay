@@ -37,6 +37,7 @@ export const WATCHED: readonly Watched[] = [
   app(3, "rentalmetas", "uy-rentals-last-full", "alquileres"),
   app(3, "propertysalecatalogmetas", "uy-sales", "viviendas en venta", "lastSourceReadAt"),
   app(3, "landmetas", "uy-land", "terrenos en venta", "sourceReadAt"),
+  app(3, "depositometas", "uy", "depósitos y galpones"),
   app(3, "propertyopportunitysnapshots", "rent", "oportunidades de alquiler", "snapshot.sourceReadAt"),
   app(3, "propertyopportunitysnapshots", "sale", "oportunidades de venta", "snapshot.sourceReadAt"),
   app(2, "carcatalogmetas", "uy-cars", "autos usados"),

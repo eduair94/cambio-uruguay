@@ -30,14 +30,11 @@ export interface DepositoFacts {
   parking: boolean | null;
   /** Inside an industrial or logistics park, or a free zone. */
   park: boolean | null;
-  freeZone: boolean | null;
-  /** The owner lets a part of it. */
-  divisible: boolean | null;
   brandNew: boolean | null;
   toRefurbish: boolean | null;
   /** On sale with a tenant inside. */
   tenant: boolean | null;
-  /** Free height in metres, the largest one the text gives. */
+  /** Free height in metres, the largest one the text gives. Never the one the zoning allows to build. */
   heightM: number | null;
 }
 
@@ -72,8 +69,6 @@ export interface DepositoReading {
   /** YYYY-MM-DD, only when the portal says it. */
   publishedAt: string | null;
   observedAt: string;
-  /** Casasweb: when the advert's own page, the one with the description, was read. */
-  detailReadAt?: string;
 }
 
 /** PUBLIC: one property of the directory. */
@@ -109,8 +104,9 @@ export interface DepositoRow extends DepositoFacts {
   /** The same property in other adverts. */
   others: Array<{ source: DepositoSource; url: string }>;
   publishedAt: string | null;
+  /** YYYY-MM-DD: the first run that published it, and the last one that saw it. */
+  firstSeen: string;
   lastSeen: string;
-  detailReadAt?: string;
 }
 
 /** Typical asking price of one slice. A rent and a sale are never in the same one. */
