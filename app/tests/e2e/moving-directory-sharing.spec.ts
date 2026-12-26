@@ -132,7 +132,7 @@ test('shared filters, history, grouped prices and live review states', async ({
   await expect(reviews.locator('.review-score')).toHaveCount(2)
   expect(reviewRequests).toBe(2)
   await expect(reviews.locator('.review-score').first()).toContainText('12 opiniones')
-  await expect(reviews.locator('.google-mark-light').first()).toBeVisible()
+  await expect(reviews.locator('.google-mark__light').first()).toBeVisible()
   await expect(
     reviews.getByRole('link', { name: 'Abrir perfil: Furniture Home — Canelones', exact: true })
   ).toHaveAttribute('href', /query_place_id=ChIJ/)
@@ -158,7 +158,7 @@ test('shared filters, history, grouped prices and live review states', async ({
   await page.getByTestId('theme-toggle').last().click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(reviews.locator('.google-mark-dark').first()).toBeVisible()
+  await expect(reviews.locator('.google-mark__dark').first()).toBeVisible()
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     .toBe(true)

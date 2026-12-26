@@ -363,6 +363,7 @@ export const rentalMessages = {
     individual: 'Publicado por particular',
     date: 'Actualizado {date}',
     coverage: 'Fuentes y cobertura',
+    coverageShort: 'Fuentes',
     opportunities: 'Ver oportunidades por precio comparable',
     sales: 'Buscar viviendas en venta',
     sourceWarning:
@@ -770,6 +771,7 @@ export const rentalMessages = {
     individual: 'Private advertiser',
     date: 'Updated {date}',
     coverage: 'Sources and coverage',
+    coverageShort: 'Sources',
     opportunities: 'Find opportunities against comparable prices',
     sales: 'Find homes for sale',
     sourceWarning:
@@ -1182,6 +1184,7 @@ export const rentalMessages = {
     individual: 'Anunciante particular',
     date: 'Atualizado {date}',
     coverage: 'Fontes e cobertura',
+    coverageShort: 'Fontes',
     opportunities: 'Ver oportunidades por preços comparáveis',
     sales: 'Buscar imóveis à venda',
     sourceWarning:

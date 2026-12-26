@@ -231,20 +231,23 @@ for (const theme of ['light', 'dark'] as const) {
     await shot(page, `car-phone-${theme}`)
     await context.close()
   })
-  test(`car page head on a phone (${theme}): share beside the title, consumption in either unit`, async ({
+  test(`car page head on a phone (${theme}): share at the top right corner, consumption in either unit`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 800 })
     await openCar(page, theme)
     const head = page.locator('.car-page__heading')
-    const share = head.getByRole('button', { name: 'Compartir' })
+    const share = page.locator('.listing-topbar').getByRole('button', { name: 'Compartir' })
     await expect(share).toBeVisible()
-    // It takes no line of its own: it starts at the title's first line, at the right edge.
+    // It shares the breadcrumbs' line (components/listing/Topbar.vue), at the right edge and right
+    // above the title.
     const [button, title] = await Promise.all([
       share.boundingBox(),
       head.locator('h1').boundingBox(),
     ])
-    expect(Math.abs(button!.y - title!.y)).toBeLessThan(16)
+    expect(button!.x + button!.width).toBeGreaterThanOrEqual(title!.x + title!.width - 1)
+    expect(button!.y + button!.height).toBeLessThanOrEqual(title!.y)
+    expect(title!.y - button!.y).toBeLessThan(120)
     await head.scrollIntoViewIfNeeded()
     if (SHOTS)
       await page.screenshot({

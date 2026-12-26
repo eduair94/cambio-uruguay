@@ -29,7 +29,7 @@
           <template #links>
             <!-- De dónde salen los avisos y cuántos aporta cada fuente, en un popup: la sección «Cómo
              leer estos datos» queda debajo de una lista que crece al bajar. -->
-            <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
+            <DirectoryCoverageLink anchor="como-leer" short="Fuentes" @open="coverageOpen = true">
               Fuentes y cobertura
             </DirectoryCoverageLink>
             <DirectoryClosedLink page="autos" />

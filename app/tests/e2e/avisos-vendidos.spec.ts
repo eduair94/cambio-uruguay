@@ -210,6 +210,31 @@ test('the filters of closed adverts search with the others', async ({ page }) =>
   await expect.poll(() => asked.some(search => search.includes('cierre=vendido'))).toBe(true)
 })
 
+// The link to the closed adverts shares the line of «Fuentes y cobertura»: on a line of its own it
+// pushed the first price of cars (412 px) and rentals (400 px) down (2026-12-25).
+for (const path of [
+  '/autos-usados-uruguay',
+  '/motos-usadas-uruguay',
+  '/computadoras-usadas-uruguay',
+  '/cortadoras-de-cesped-uruguay',
+  '/alquileres-uruguay',
+  '/venta-viviendas-uruguay',
+  '/repuestos-de-autos-uruguay',
+])
+  test(`${path}: the link to the closed adverts takes no line on a phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 })
+    await page.goto(path, { waitUntil: 'domcontentloaded' })
+    const link = page.getByTestId('closed-link').first()
+    const coverage = page.getByTestId('coverage-open').first()
+    for (const width of [360, 412]) {
+      await page.setViewportSize({ width, height: 780 })
+      await expect(link).toBeVisible()
+      const [closed, sources] = [await link.boundingBox(), await coverage.boundingBox()]
+      expect(Math.abs(closed!.y - sources!.y), `${width} px`).toBeLessThanOrEqual(1)
+      await noSideScroll(page)
+    }
+  })
+
 test.describe('every page with real rows', () => {
   test.skip(!SHOTS, 'reads the published directories: only for captures')
   for (const item of CLOSED_PAGES)
