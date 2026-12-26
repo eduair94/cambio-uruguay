@@ -6,7 +6,7 @@
 <template>
   <p v-if="!compare || !scale">{{ landNoComparison(land) }}</p>
   <div v-else class="land-compare">
-    <p class="land-compare__answer">{{ landCompareLine(land) }}.</p>
+    <p class="land-compare__answer">{{ landGapText(compare) }}.</p>
     <p>
       Lo comparamos con {{ formatNumber(compare.n) }} avisos de
       {{ formatNumber(compare.sellers) }} anunciantes distintos, de esta zona o de al lado y de
@@ -61,7 +61,7 @@ import {
 } from '~/utils/landDetail'
 import {
   LAND_GAP_ODD,
-  landCompareLine,
+  landGapText,
   landNumber as formatNumber,
   landUnitPrice,
   landUsd,

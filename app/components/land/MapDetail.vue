@@ -32,7 +32,7 @@
     <p v-else-if="land === null">Este aviso ya no está publicado.</p>
     <div v-else class="land-map-detail__state">
       <!-- The price and the place are already in the pin: they are read while the rest arrives. -->
-      <p class="land-map-detail__price cu-num">{{ landUsd(point.usd) }}</p>
+      <p class="land-map-detail__price cu-num">{{ landPointPrice(point) }}</p>
       <p translate="no">{{ point.place }}</p>
       <LoadingState variant="skeleton" type="image, paragraph" label="Cargando el aviso" />
     </div>
@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { useDisplay } from 'vuetify'
 import type { LandCard, LandPoint } from '~/utils/land'
-import { landCompareLine, landSoilText, landUsd } from '~/utils/landText'
+import { landCompareLine, landPointPrice, landSoilText } from '~/utils/landText'
 
 const props = withDefaults(
   defineProps<{

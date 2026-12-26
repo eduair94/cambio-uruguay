@@ -424,7 +424,7 @@ import {
 } from '~/utils/landDetail'
 import { landListingMark, landPhotoRefs } from '~/utils/landQuickView'
 import {
-  landCompareLine,
+  landGapText,
   landFullPlace,
   landNumber as formatNumber,
   landPriceNotes,
@@ -564,13 +564,14 @@ watch(key, () => {
 const sections = computed(() => {
   const card = land.value
   if (!card || !data.value) return []
+  const compare = landComparison(card)
   return listingSections([
     { href: '#descripcion', label: 'Descripción', icon: 'mdi-text-box-outline' },
     {
       href: '#precio',
       label: 'Precio',
       icon: 'mdi-scale-balance',
-      note: landComparison(card) ? landCompareLine(card) : 'Sin con qué compararlo',
+      note: compare ? landGapText(compare) : 'Sin con qué compararlo',
     },
     card.rent && {
       href: '#construir',

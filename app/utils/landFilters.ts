@@ -103,6 +103,9 @@ export const landZoneIn = (zone: string, departments: readonly string[]): boolea
 /** Its unit is the one of what is being looked for: a lot in m², a farm or a field in hectares. */
 export const landInHectares = (kinds: readonly string[]): boolean =>
   kinds.length > 0 && !kinds.includes('terreno')
+/** What was typed, in whole m²: 0,57 × 10.000 is 5.699,99… and would leave out the land of 5.700. */
+export const landMetres = (shown: number | null, hectares: boolean): number | null =>
+  shown !== null && hectares ? Math.round(shown * LAND_HECTARE) : shown
 
 const isNumber = (value: number | null): value is number => value !== null
 

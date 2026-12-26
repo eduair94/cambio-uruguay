@@ -10,6 +10,7 @@ import {
   landValidKey,
   landWithout,
 } from '../../utils/land'
+import { landInHectares, landMetres } from '../../utils/landFilters'
 
 const canonical = (input: Record<string, unknown>) => landQueryParams(landNormalizeQuery(input))
 
@@ -213,5 +214,21 @@ describe('the keys of the adverts', () => {
     const many = Array.from({ length: 200 }, (_, index) => `infocasas-${index}`).join(',')
     expect(landKeys(many, LAND_CARDS_MAX)).toHaveLength(LAND_CARDS_MAX)
     for (const value of [undefined, null, {}, 5]) expect(landKeys(value, 9)).toEqual([])
+  })
+})
+
+describe('a surface typed in hectares', () => {
+  it('is searched in whole m²', () => {
+    // 0.57 * 10_000 is 5699.999…: the land of 5.700 m² would be left out.
+    expect(landMetres(0.57, true)).toBe(5_700)
+    expect(landMetres(3.5, true)).toBe(35_000)
+    expect(landMetres(300, false)).toBe(300)
+    expect(landMetres(null, true)).toBeNull()
+  })
+
+  it('only when no lot is being looked for', () => {
+    expect(landInHectares([])).toBe(false)
+    expect(landInHectares(['chacra', 'campo'])).toBe(true)
+    expect(landInHectares(['chacra', 'terreno'])).toBe(false)
   })
 })

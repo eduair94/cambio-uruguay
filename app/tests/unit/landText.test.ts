@@ -11,9 +11,12 @@ import {
   landFactsLine,
   landFeatureLabels,
   landFullPlace,
+  landGapText,
+  landMapSummary,
   landPin,
   landPinLabel,
   landPlace,
+  landPointPrice,
   landPriceNotes,
   landPriceText,
   landSeaText,
@@ -148,12 +151,41 @@ describe('where it is', () => {
       name: 'US$ 45.400 · Terreno · La Barra',
     })
     expect(landPin(point)).not.toHaveProperty('icon')
+    // The cheapest of several: the pin has room for a «+», its name says it.
+    const several = { ...point, from: true }
+    expect(landPin(several)).toMatchObject({
+      label: '+US$ 45k',
+      name: 'Desde US$ 45.400 · Terreno · La Barra',
+    })
+    expect(landPointPrice(several)).toBe('Desde US$ 45.400')
+    expect(landPointPrice(point)).toBe('US$ 45.400')
     expect(landPin({ ...point, level: 'solid' }).iconLabel).toBe('Oportunidad')
     const zone = { key: 'z', place: 'La Barra', department: '', lat: 0, lng: 0, opportunities: 0 }
     expect(landZonePin({ ...zone, count: 1_043, medianUsdM2: 45 }).label).toBe(
       'La Barra: 1.043 · US$ 45 por m²'
     )
     expect(landZonePin({ ...zone, count: 2, medianUsdM2: null }).label).toBe('La Barra: 2')
+  })
+
+  it.each([
+    [1, 1, 0, 'El único aviso está en el mapa.'],
+    [1_200, 1_200, 0, 'Los 1.200 avisos están en el mapa.'],
+    [64, 20, 0, '20 de 64 avisos publican su punto; los demás van agrupados por lugar.'],
+    [
+      64,
+      20,
+      1,
+      '20 de 64 avisos publican su punto; los demás van agrupados por lugar, menos uno que no pudimos ubicar.',
+    ],
+    [
+      64,
+      20,
+      3,
+      '20 de 64 avisos publican su punto; los demás van agrupados por lugar, menos 3 que no pudimos ubicar.',
+    ],
+    [5, 2, 3, '2 de 5 avisos publican su punto; a los demás no pudimos ubicarlos.'],
+  ])('of %d adverts, %d with a point and %d without a place', (total, located, unplaced, text) => {
+    expect(landMapSummary(total, located, unplaced)).toBe(text)
   })
 })
 
@@ -166,6 +198,15 @@ describe('against similar land', () => {
     [5, 'Pide 5 % menos que 14 parecidos'],
   ])('a gap of %d reads «%s»', (gapPct, text) => {
     expect(landCompareLine({ compare: landComparison({ gapPct }) })).toBe(text)
+  })
+
+  it.each([
+    [60, 'Pide 60 % menos que 14 parecidos'],
+    [-150, 'Pide 150 % más que 14 parecidos'],
+  ])('a gap of %d is left out of a list, and its page still says it', (gapPct, text) => {
+    const compare = landComparison({ gapPct })
+    expect(landCompareLine({ compare })).toBe('')
+    expect(landGapText(compare)).toBe(text)
   })
 
   it('says nothing when they disagree among themselves or there are none', () => {
@@ -244,6 +285,10 @@ describe('the translation of these sentences', () => {
       compare(32),
       compare(-32),
       compare(0),
+      landMapSummary(64, 20, 0),
+      landMapSummary(64, 20, 1),
+      landMapSummary(64, 20, 3),
+      landMapSummary(64, 20, 44),
       landPriceText(price({ currency: 'UYU' })).note,
       landPriceText(price({ basis: 'per_hectare' })).note,
       landPriceText(pesos).note,

@@ -192,7 +192,8 @@ for (const width of [360, 1440]) {
   test(`the opportunities show their reason and their method at ${width} px`, async ({ page }) => {
     await page.setViewportSize(size(width))
     await open(page, LAND_DEALS_PATH, 'Oportunidades de terrenos')
-    const deals = CARDS.filter(({ opportunity }) => opportunity)
+    // The same land offered twice is one opportunity.
+    const deals = CARDS.filter(({ opportunity, repeated }) => opportunity && !repeated)
     await expect(page.getByTestId('land-count')).toContainText(String(deals.length))
     await expect(card(page).first()).toBeVisible()
     await expectNoSideScroll(page)
@@ -256,11 +257,7 @@ for (const width of [360, 1440]) {
   test(`the quick view of an advert at ${width} px`, async ({ page }) => {
     await page.setViewportSize(size(width))
     await open(page, LAND_PATH, 'Terrenos, chacras y campos en venta')
-    await card(page)
-      .first()
-      .getByRole('link', { name: /vista rápida/i })
-      .first()
-      .click()
+    await card(page).first().getByRole('heading').getByRole('link').click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toContainText('Cuánto se mira')
     await shot(page, `vista-rapida-${width}-light`)
@@ -271,7 +268,7 @@ for (const theme of ['light', 'dark'] as const) {
   for (const width of [360, 740, 1440]) {
     test(`the page of an advert fits at ${width} px (${theme})`, async ({ page }) => {
       await page.setViewportSize(size(width))
-      await open(page, landPath(FIRST.key), /m²|ha/, theme)
+      await open(page, landPath(FIRST.key), FIRST.place, theme)
       await expect(page.getByTestId('land-price')).toContainText('US$')
       await expect(page.getByTestId('land-reasons')).toBeVisible()
       await expect(page.locator('#precio')).toBeVisible()

@@ -24,6 +24,10 @@
         <span class="land-map__pill" aria-hidden="true">US$ 45k</span>
         Un aviso, con lo que pide
       </li>
+      <li v-if="hasFrom">
+        <span class="land-map__pill" aria-hidden="true">+US$ 45k</span>
+        Varios terrenos, desde ese precio
+      </li>
       <li v-if="hasDeals">
         <span class="land-map__pill" aria-hidden="true">
           <VIcon size="14" :icon="LAND_DEAL_ICON" />
@@ -218,6 +222,7 @@ import {
 import type { LandChip } from '~/utils/landFilters'
 import {
   LAND_DEAL_ICON,
+  landMapSummary,
   landNumber as formatNumber,
   landNumber,
   landPin,
@@ -286,6 +291,7 @@ const zones = computed(() => result.value?.zones ?? [])
 const located = computed(() => points.value.length)
 const hasPlaces = computed(() => points.value.length + zones.value.length > 0)
 const hasDeals = computed(() => points.value.some(({ level }) => level))
+const hasFrom = computed(() => points.value.some(({ from }) => from))
 /** Once drawn it stays: a filter that leaves it with no pins is taken out from its own bar. */
 const drawn = ref(false)
 watchEffect(() => {
@@ -298,12 +304,7 @@ const whereKey = computed(() => {
 })
 const summary = computed(() => {
   const current = result.value
-  if (!current) return ''
-  if (current.total === located.value)
-    return current.total === 1
-      ? 'El único aviso está en el mapa.'
-      : `Los ${formatNumber(current.total)} avisos están en el mapa.`
-  return `${formatNumber(located.value)} de ${formatNumber(current.total)} avisos publican su punto; los demás van agrupados por lugar.`
+  return current ? landMapSummary(current.total, located.value, current.unplaced) : ''
 })
 const pins = computed(() => points.value.map(landPin))
 const badges = computed(() => zones.value.map(landZonePin))

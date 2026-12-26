@@ -85,6 +85,10 @@ export function landPinLabel(usd: number, from = false): string {
   return `${prefix}US$ ${formatNumber(usd / 1_000_000, 2)}M`
 }
 
+/** The price of a pin, whole: «Desde» when it is the cheapest of several. */
+export const landPointPrice = (point: Pick<LandPoint, 'usd' | 'from'>): string =>
+  point.from ? `Desde US$ ${formatNumber(point.usd)}` : landUsd(point.usd)
+
 export const LAND_DEAL_ICON = 'mdi-tag-arrow-down-outline'
 /** The pin of an advert in `LocationsMap`: its price written on it, and a tag when it is an opportunity. */
 export function landPin(point: LandPoint) {
@@ -93,7 +97,7 @@ export function landPin(point: LandPoint) {
     origin: 'terrenos',
     label: landPinLabel(point.usd, point.from),
     name: [
-      landUsd(point.usd),
+      landPointPrice(point),
       landKindLabel(point.kind),
       point.m2 !== null && landSurface(point.m2),
       point.place,
@@ -125,6 +129,22 @@ export const landZonePin = (zone: LandZoneMarker) => ({
     .filter(Boolean)
     .join(' · '),
 })
+
+/** How many adverts of a search the map shows where they are, and what happens with the rest. */
+export function landMapSummary(total: number, located: number, unplaced: number): string {
+  if (total === located)
+    return total === 1
+      ? 'El único aviso está en el mapa.'
+      : `Los ${formatNumber(total)} avisos están en el mapa.`
+  // Whole sentences, with nothing but figures inside: that is how the machine translation finds them.
+  if (located + unplaced === total)
+    return `${formatNumber(located)} de ${formatNumber(total)} avisos publican su punto; a los demás no pudimos ubicarlos.`
+  if (!unplaced)
+    return `${formatNumber(located)} de ${formatNumber(total)} avisos publican su punto; los demás van agrupados por lugar.`
+  return unplaced === 1
+    ? `${formatNumber(located)} de ${formatNumber(total)} avisos publican su punto; los demás van agrupados por lugar, menos uno que no pudimos ubicar.`
+    : `${formatNumber(located)} de ${formatNumber(total)} avisos publican su punto; los demás van agrupados por lugar, menos ${formatNumber(unplaced)} que no pudimos ubicar.`
+}
 
 /** The place and the one around it, or the department when nothing contains it. */
 export const landPlace = (card: Pick<LandCard, 'place' | 'within' | 'department'>): string =>
@@ -260,15 +280,18 @@ export function landShownComparison(card: Pick<LandCard, 'compare'>): LandCompar
   return compare.gapPct <= LAND_GAP_ODD && compare.gapPct >= LAND_GAP_ABOVE ? compare : null
 }
 
-/** «32 % menos que 14 parecidos»; empty when there is nothing solid enough to compare it with. */
-export function landCompareLine(card: Pick<LandCard, 'compare'>): string {
-  const compare = landShownComparison(card)
-  if (!compare) return ''
+/** «Pide 32 % menos que 14 parecidos». */
+export function landGapText(compare: Pick<LandComparison, 'gapPct' | 'n'>): string {
   const gap = Math.abs(compare.gapPct)
   if (gap < 5) return `Pide lo mismo que ${formatNumber(compare.n)} parecidos`
   return compare.gapPct > 0
     ? `Pide ${formatNumber(gap)} % menos que ${formatNumber(compare.n)} parecidos`
     : `Pide ${formatNumber(gap)} % más que ${formatNumber(compare.n)} parecidos`
+}
+/** The same in a list: empty when there is nothing solid enough to compare it with. */
+export function landCompareLine(card: Pick<LandCard, 'compare'>): string {
+  const compare = landShownComparison(card)
+  return compare ? landGapText(compare) : ''
 }
 
 export const LAND_REASON_TEXT: Record<LandReason, { text: string; icon: string; note: string }> = {
@@ -285,7 +308,7 @@ export const LAND_REASON_TEXT: Record<LandReason, { text: string; icon: string; 
   growth: {
     text: 'La zona creció',
     icon: 'mdi-home-group',
-    note: 'Se construyó más que en el resto del país. No dice qué va a pasar con el precio.',
+    note: 'Entre 2011 y 2023 el lugar sumó al menos 25 % de viviendas, o al menos 25 % de lo que tiene construido es de 2015 en adelante. No dice qué va a pasar con el precio.',
   },
 }
 

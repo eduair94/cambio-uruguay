@@ -174,6 +174,7 @@ import {
   landDaysLabel,
   landInHectares,
   landMenu,
+  landMetres,
   landZoneIn,
   landZoneMenu,
   type LandMenuKey,
@@ -218,10 +219,7 @@ const typed = (value: number | null) => formatDecimalInput(value, true)
 const amount = (value: string) => parseDecimalInput(value, true)
 const surface = (value: number | null, hectares: boolean) =>
   typed(value !== null && hectares ? value / LAND_HECTARE : value)
-const metres = (value: string, hectares: boolean) => {
-  const shown = amount(value)
-  return shown !== null && hectares ? shown * LAND_HECTARE : shown
-}
+const metres = (value: string, hectares: boolean) => landMetres(amount(value), hectares)
 
 function toDraft(query: LandQuery) {
   const tipo = multiFilterList(query.tipo)
