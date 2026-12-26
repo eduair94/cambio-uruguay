@@ -346,7 +346,7 @@ function expectHitArea(css: string, selector: string, { library, placement }: Hi
   for (const side of ['width', 'height']) {
     const value = declaration(area, side) ?? ''
     // Sideways the area also takes half of the gap to each neighbour (`--chip-gap`).
-    const px = value.match(/^max\(100%(?: \+ var\(--chip-gap, 0px\))?,\s*(\d+)px\)$/)?.[1]
+    const px = value.match(/^max\(100%(?: \+ 2px \+ var\(--chip-gap, 0px\))?,\s*(\d+)px\)$/)?.[1]
     expect(Number(px), `${selector}${pseudo} ${side} = ${value}`).toBeGreaterThanOrEqual(44)
   }
   expect(declaration(area, 'left')).toBe('50%')
@@ -432,7 +432,7 @@ describe('the most tapped targets of the hero are 44 px for the finger', () => {
       expect(declaration(bodiesFor(home.css, `.${row}`), '--chip-gap')).toBe(`${Number(gap) * 4}px`)
     }
     const area = bodiesFor(home.css, '.preset-chip::before')
-    expect(declaration(area, 'width')).toContain('100% + var(--chip-gap')
+    expect(declaration(area, 'width')).toContain('100% + 2px + var(--chip-gap')
   })
 
   it('the preset amount chips and the pair shortcuts', () => {
