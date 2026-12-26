@@ -212,6 +212,7 @@
     />
 
     <SearchLandingsLinks
+      class="cu-gap-below"
       :landings="LAND_LANDINGS"
       :current="landing?.path"
       :heading="landing ? 'Otras búsquedas de terrenos' : undefined"

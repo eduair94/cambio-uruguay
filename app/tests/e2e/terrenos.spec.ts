@@ -8,7 +8,9 @@ import {
   landPath,
   type LandCard,
 } from '../../utils/land'
+import { landComparison } from '../../utils/landDetail'
 import { landMap, landPageOf, landSearch } from '../../utils/landSearch'
+import { landCompareLine, landGapText } from '../../utils/landText'
 import {
   landCard,
   landCoverage,
@@ -280,6 +282,23 @@ for (const theme of ['light', 'dark'] as const) {
     })
   }
 }
+
+// A list keeps quiet about a gap this odd; the page draws the comparison, so its sentence has to be there.
+test('the page says how much more an advert asks, however much it is', async ({ page }) => {
+  const odd = CARDS.find(card => landComparison(card) && !landCompareLine(card))!
+  await page.setViewportSize(size(360))
+  await open(page, landPath(odd.key), odd.place)
+  const sentence = landGapText(landComparison(odd)!)
+  await expect(page.locator('#precio')).toContainText(`${sentence}.`)
+})
+
+test('a map with nothing to draw says what to do', async ({ page }) => {
+  await page.setViewportSize(size(360))
+  await open(page, `${LAND_PATH}?vista=mapa&q=nadaquever`, 'Terrenos, chacras y campos en venta')
+  await expect(page.getByTestId('land-map-summary')).toContainText('Ningún aviso cumple')
+  await page.getByRole('button', { name: 'Ver la lista' }).click()
+  await expect(page.getByText('Ningún aviso con estos filtros')).toBeVisible()
+})
 
 test('an advert that left says so and leads back', async ({ page }) => {
   await page.setViewportSize(size(360))

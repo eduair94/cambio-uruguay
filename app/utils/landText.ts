@@ -132,18 +132,21 @@ export const landZonePin = (zone: LandZoneMarker) => ({
 
 /** How many adverts of a search the map shows where they are, and what happens with the rest. */
 export function landMapSummary(total: number, located: number, unplaced: number): string {
-  if (total === located)
-    return total === 1
-      ? 'El único aviso está en el mapa.'
-      : `Los ${formatNumber(total)} avisos están en el mapa.`
+  const grouped = total - located - unplaced
+  if (!total) return 'Ningún aviso cumple todos los filtros.'
+  if (total === 1) {
+    if (located) return 'El único aviso está en el mapa.'
+    return grouped
+      ? 'El único aviso no publica su punto: está en el grupo de su lugar.'
+      : 'No pudimos ubicar el único aviso.'
+  }
+  if (located === total) return `Los ${formatNumber(total)} avisos están en el mapa.`
   // Whole sentences, with nothing but figures inside: that is how the machine translation finds them.
-  if (located + unplaced === total)
-    return `${formatNumber(located)} de ${formatNumber(total)} avisos publican su punto; a los demás no pudimos ubicarlos.`
-  if (!unplaced)
-    return `${formatNumber(located)} de ${formatNumber(total)} avisos publican su punto; los demás van agrupados por lugar.`
-  return unplaced === 1
-    ? `${formatNumber(located)} de ${formatNumber(total)} avisos publican su punto; los demás van agrupados por lugar, menos uno que no pudimos ubicar.`
-    : `${formatNumber(located)} de ${formatNumber(total)} avisos publican su punto; los demás van agrupados por lugar, menos ${formatNumber(unplaced)} que no pudimos ubicar.`
+  if (!grouped)
+    return `De ${formatNumber(total)} avisos, ${formatNumber(located)} con su punto en el mapa y ${formatNumber(unplaced)} sin ubicar.`
+  return unplaced
+    ? `De ${formatNumber(total)} avisos, ${formatNumber(located)} con su punto en el mapa, ${formatNumber(grouped)} en el grupo de su lugar y ${formatNumber(unplaced)} sin ubicar.`
+    : `De ${formatNumber(total)} avisos, ${formatNumber(located)} con su punto en el mapa y ${formatNumber(grouped)} en el grupo de su lugar.`
 }
 
 /** The place and the one around it, or the department when nothing contains it. */
@@ -308,7 +311,7 @@ export const LAND_REASON_TEXT: Record<LandReason, { text: string; icon: string; 
   growth: {
     text: 'La zona creció',
     icon: 'mdi-home-group',
-    note: 'Entre 2011 y 2023 el lugar sumó al menos 25 % de viviendas, o al menos 25 % de lo que tiene construido es de 2015 en adelante. No dice qué va a pasar con el precio.',
+    note: 'Entre 2011 y 2023 el lugar sumó al menos 25 % de viviendas, o al menos 25 % de sus m² de vivienda son de 2015 en adelante. No dice qué va a pasar con el precio.',
   },
 }
 

@@ -23,8 +23,8 @@
       y lo que queda, repartido en esos m², es lo que habría para la obra.
     </p>
     <p>
-      En Uruguay ningún organismo oficial publica cuánto cuesta construir un m². Pedí presupuesto
-      con todo adentro: proyecto, permiso, aportes al BPS y conexiones de agua, luz y saneamiento.
+      No encontramos un costo oficial de construcción por m² en Uruguay. Pedí presupuesto con todo
+      adentro: proyecto, permiso, aportes al BPS y conexiones de agua, luz y saneamiento.
     </p>
 
     <h3 v-if="rents.length" class="text-subtitle-1 font-weight-bold">

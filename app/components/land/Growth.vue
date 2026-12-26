@@ -44,7 +44,7 @@ const stats = computed(() => {
           {
             label: 'Construido desde 2015',
             value: `${formatNumber(builtSince2015Pct)} %`,
-            note: 'De todos los m² construidos en el lugar',
+            note: 'De todos los m² de vivienda del lugar',
           },
         ]
       : []),

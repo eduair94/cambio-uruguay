@@ -16,7 +16,8 @@
       <VBtn variant="text" @click="refresh()">Reintentar</VBtn>
     </VAlert>
     <VAlert v-else-if="result && !hasPlaces && !pending" type="info" variant="tonal">
-      Ninguno de estos avisos dice dónde queda.
+      <span v-if="result.total">No pudimos ubicar ninguno de estos avisos.</span>
+      <span v-else>Sacá un filtro: la lista te dice cuántos aparecen sin cada uno.</span>
       <VBtn variant="text" @click="emit('list')">Ver la lista</VBtn>
     </VAlert>
     <ul v-if="hasPlaces" class="land-map__legend cu-list-reset">

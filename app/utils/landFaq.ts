@@ -119,7 +119,7 @@ export const LAND_REASON_RULES: ReadonlyArray<{
   },
   {
     reason: 'growth',
-    rule: 'La localidad sumó al menos 25 % de viviendas entre los censos de 2011 y 2023, o al menos 25 % de lo que tiene construido es de 2015 en adelante. En todo el país las viviendas crecieron 19 %.',
+    rule: 'La localidad sumó al menos 25 % de viviendas entre los censos de 2011 y 2023, o al menos 25 % de sus m² de vivienda son de 2015 en adelante. En todo el país las viviendas crecieron 19 %.',
     limit:
       'Nunca alcanza por sí solo: acompaña a uno de los otros dos. En Montevideo no hay dato, porque el censo la cuenta como una sola localidad.',
   },

@@ -168,22 +168,19 @@ describe('where it is', () => {
   })
 
   it.each([
+    [0, 0, 0, 'Ningún aviso cumple todos los filtros.'],
     [1, 1, 0, 'El único aviso está en el mapa.'],
+    [1, 0, 0, 'El único aviso no publica su punto: está en el grupo de su lugar.'],
+    [1, 0, 1, 'No pudimos ubicar el único aviso.'],
     [1_200, 1_200, 0, 'Los 1.200 avisos están en el mapa.'],
-    [64, 20, 0, '20 de 64 avisos publican su punto; los demás van agrupados por lugar.'],
+    [64, 20, 0, 'De 64 avisos, 20 con su punto en el mapa y 44 en el grupo de su lugar.'],
     [
       64,
       20,
       1,
-      '20 de 64 avisos publican su punto; los demás van agrupados por lugar, menos uno que no pudimos ubicar.',
+      'De 64 avisos, 20 con su punto en el mapa, 43 en el grupo de su lugar y 1 sin ubicar.',
     ],
-    [
-      64,
-      20,
-      3,
-      '20 de 64 avisos publican su punto; los demás van agrupados por lugar, menos 3 que no pudimos ubicar.',
-    ],
-    [5, 2, 3, '2 de 5 avisos publican su punto; a los demás no pudimos ubicarlos.'],
+    [5, 4, 1, 'De 5 avisos, 4 con su punto en el mapa y 1 sin ubicar.'],
   ])('of %d adverts, %d with a point and %d without a place', (total, located, unplaced, text) => {
     expect(landMapSummary(total, located, unplaced)).toBe(text)
   })
@@ -287,7 +284,6 @@ describe('the translation of these sentences', () => {
       compare(0),
       landMapSummary(64, 20, 0),
       landMapSummary(64, 20, 1),
-      landMapSummary(64, 20, 3),
       landMapSummary(64, 20, 44),
       landPriceText(price({ currency: 'UYU' })).note,
       landPriceText(price({ basis: 'per_hectare' })).note,
