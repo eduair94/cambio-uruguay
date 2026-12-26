@@ -56,6 +56,22 @@ describe('the makes of the hub', () => {
     ])
   })
 
+  it('adds the adverts that write the name of the make in another way', () => {
+    const totals = new Map([
+      ['Citroën', 90],
+      ['Citroen', 3],
+      ['BYD', 50],
+      ['Byd', 2],
+      ['BYD auto', 11],
+    ])
+    const listings = carModelBrands(rows, totals).map(brand => [brand.slug, brand.listings])
+    expect(listings).toEqual([
+      ['chevrolet', 480],
+      ['citroen', 93],
+      ['byd', 63],
+    ])
+  })
+
   it('indexes a make with two models and enough adverts', () => {
     expect(carBrandIndexable({ models: 2, listings: 20 })).toBe(true)
     expect(carBrandIndexable({ models: 1, listings: 300 })).toBe(false)
