@@ -120,7 +120,7 @@ for (const [width, theme] of [
     ])
     await expect(cards.nth(0)).toContainText('Pedía $ 55.000')
     await expect(cards.nth(2)).not.toContainText('Pedía')
-    await expect(cards.nth(3)).toContainText('Publicado hasta el 20 de diciembre')
+    await expect(cards.nth(3)).toContainText('Publicado por última vez: 20 de diciembre')
     await expect(cards.nth(3)).toContainText('2015 · 98.000 km')
     await expect(cards.nth(4).getByRole('link')).toHaveCount(0)
     const overflow = await page.evaluate(
